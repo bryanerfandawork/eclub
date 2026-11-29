@@ -14,12 +14,8 @@ import { PageHeader } from "@/components/ui";
 import { BOOK_EMOJI, ROLE_LABEL, catInfo, setEffect, setSummary, WALLET_LABEL, bookWallet, type Book, type Tx, type Wallet } from "@/lib/finance";
 import { getFinance, getMonthly, getViewTxs } from "@/lib/finance-server";
 import { getDreams } from "@/lib/data";
-<<<<<<< HEAD
 import { getAdvances, getBookAdvances } from "@/lib/networth-server";
-=======
-import { getAdvances } from "@/lib/networth-server";
 import { getProjectDue } from "@/lib/project-money-server";
->>>>>>> origin/main
 import { AdvanceActions } from "./kekayaan/client";
 import { earmarked } from "@/lib/pockets";
 import { rupiah, todayJakarta } from "@/lib/format";
