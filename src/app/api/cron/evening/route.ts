@@ -167,5 +167,18 @@ export async function GET(request: Request) {
     const [title, body] = pickLine(WINBACK[tier], nowDay);
     pushed += await sendPushToSubs(admin, subsOf(ids), { title, body, url: "/dashboard", tag: "winback" });
   }
-  return NextResponse.json({ ok: true, pushed, sunday, personal, generic: generic.length, winback: Object.fromEntries([...winback].map(([k, v]) => [k, v.length])) });
+  // Deposito jatuh tempo hari ini / 3 hari lagi (SQL 032): lonceng + push.
+  let deposits = 0;
+  {
+    const { data } = await admin.from("fin_assets").select("user_id, name, maturity_date").eq("status", "active").in("kind", ["deposit", "bond"]).in("maturity_date", [today, todayJakarta(3)]);
+    for (const d of (data ?? []) as { user_id: string; name: string; maturity_date: string }[]) {
+      const now = d.maturity_date === today;
+      const title = now ? `${d.name} jatuh tempo hari ini 🏦` : `${d.name} jatuh tempo 3 hari lagi 🏦`;
+      const body = now ? "Catat bunganya, lalu putuskan: diperpanjang atau dicairkan ke kantong." : "Siapkan keputusan: diperpanjang atau dicairkan. Bunga yang diterima dicatat sebagai penghasilan pasif.";
+      await admin.from("notifications").insert({ user_id: d.user_id, title, body, url: "/keuangan/kekayaan" });
+      pushed += await sendPushToSubs(admin, subsOf([d.user_id]), { title, body, url: "/keuangan/kekayaan", tag: "deposit" });
+      deposits++;
+    }
+  }
+  return NextResponse.json({ ok: true, pushed, deposits, sunday, personal, generic: generic.length, winback: Object.fromEntries([...winback].map(([k, v]) => [k, v.length])) });
 }

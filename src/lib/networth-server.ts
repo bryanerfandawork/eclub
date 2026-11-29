@@ -1,0 +1,90 @@
+import "server-only";
+import { cache } from "react";
+import { isDemoMode } from "./supabase/config";
+import { createClient } from "./supabase/server";
+import { getAccount, isAdmin } from "./plans";
+import { getBooks, getPockets } from "./finance-server";
+import { KINDS, groupOf, nowValue, type Asset } from "./networth";
+import { SOURCE_LABEL, cryptoPrice, goldPrice, stockPrice } from "./prices";
+
+/** Sisa talangan saya per buku usaha (piutang pribadi). Kosong bila SQL 032 belum dijalankan. */
+async function getAdvancesRaw(): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  if (isDemoMode) return new Map([["bk1", 350_000]]);
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("fin_advances").select("book_id, kind, amount").limit(10000);
+  if (error) return out;
+  for (const r of (data ?? []) as { book_id: string; kind: string; amount: number }[])
+    out.set(r.book_id, (out.get(r.book_id) ?? 0) + (r.kind === "lend" ? 1 : -1) * Number(r.amount));
+  for (const [k, v] of out) if (v <= 0) out.delete(k);
+  return out;
+}
+export const getAdvances = cache(getAdvancesRaw);
+
+const DEMO_ASSETS: Asset[] = [
+  { id: "a1", side: "asset", kind: "gold", name: "Emas Antam", quantity: 10, unit: "gram", ticker: null, cost: 12_500_000, value: 14_200_000, rate: null, maturity_date: null, note: null, status: "active", value_at: new Date().toISOString() },
+  { id: "a2", side: "asset", kind: "deposit", name: "Deposito BRI", quantity: null, unit: null, ticker: null, cost: 10_000_000, value: 10_000_000, rate: 4.5, maturity_date: "2027-02-15", note: null, status: "active", value_at: new Date().toISOString() },
+  { id: "a3", side: "asset", kind: "stock", name: "BBCA", quantity: 300, unit: "lembar", ticker: "BBCA", cost: 2_850_000, value: 2_640_000, rate: null, maturity_date: null, note: null, status: "active", value_at: new Date().toISOString() },
+  { id: "a4", side: "asset", kind: "vehicle", name: "Motor Vario", quantity: null, unit: null, ticker: null, cost: 0, value: 14_000_000, rate: null, maturity_date: null, note: null, status: "active", value_at: new Date().toISOString() },
+  { id: "a5", side: "debt", kind: "loan", name: "Cicilan motor", quantity: null, unit: null, ticker: null, cost: 0, value: 6_000_000, rate: null, maturity_date: null, note: null, status: "active", value_at: new Date().toISOString() },
+];
+
+/** Harga terkini untuk investasi yang bisa dihitung otomatis (khusus Plus). */
+async function withLive(list: Asset[]): Promise<Asset[]> {
+  const g = list.some((a) => a.kind === "gold" && a.quantity) ? await goldPrice() : null;
+  const gold = g?.buyback ?? null;
+  return Promise.all(
+    list.map(async (a) => {
+      const q = Number(a.quantity) || 0;
+      if (!q || a.status !== "active") return a;
+      let price: number | null = null;
+      if (a.kind === "gold") price = gold;
+      else if (a.kind === "stock" && a.ticker) price = await stockPrice(a.ticker);
+      else if (a.kind === "crypto" && a.ticker) price = await cryptoPrice(a.ticker);
+      const src = KINDS[a.kind].live;
+      return price && src ? { ...a, live: { price, value: Math.round(price * q), source: a.kind === "gold" && g ? `buyback · ${g.source}` : SOURCE_LABEL[src] } } : a;
+    }),
+  );
+}
+
+async function getAssetsRaw(): Promise<{ assets: Asset[]; ready: boolean; live: boolean }> {
+  const acc = await getAccount();
+  const plus = acc.plan === "plus" || isAdmin(acc.role);
+  if (isDemoMode) return { assets: DEMO_ASSETS, ready: true, live: plus };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("fin_assets").select("*").eq("status", "active").order("created_at");
+  if (error) return { assets: [], ready: false, live: false };
+  const list = ((data ?? []) as Asset[]).map((a) => ({ ...a, cost: Number(a.cost), value: Number(a.value), quantity: a.quantity == null ? null : Number(a.quantity), rate: a.rate == null ? null : Number(a.rate) }));
+  return { assets: plus ? await withLive(list) : list, ready: true, live: plus };
+}
+export const getAssets = cache(getAssetsRaw);
+
+export type NetWorth = {
+  cash: number;
+  receivable: number;
+  invest: number;
+  other: number;
+  debt: number;
+  net: number;
+  bizCash: number;
+  /** Termasuk kas usaha milik saya (talangan saling hapus). */
+  total: number;
+  investCost: number;
+};
+
+async function getNetWorthRaw(): Promise<NetWorth> {
+  const [pockets, books, adv, { assets }] = await Promise.all([getPockets(), getBooks(), getAdvances(), getAssets()]);
+  const mine = new Set(books.filter((b) => b.mine && b.kind === "business").map((b) => b.id));
+  const cash = pockets.filter((p) => !p.book_id && p.own !== false).reduce((n, p) => n + p.balance, 0);
+  const bizCash = pockets.filter((p) => p.book_id && mine.has(p.book_id)).reduce((n, p) => n + p.balance, 0);
+  const receivable = [...adv.values()].reduce((n, v) => n + v, 0);
+  const sum = (g: string) => assets.filter((a) => groupOf(a) === g).reduce((n, a) => n + nowValue(a), 0);
+  const invest = sum("invest");
+  const other = sum("asset");
+  const debt = sum("debt");
+  const net = cash + receivable + invest + other - debt;
+  const ownAdv = [...adv.entries()].filter(([k]) => mine.has(k)).reduce((n, [, v]) => n + v, 0);
+  const investCost = assets.filter((a) => groupOf(a) === "invest").reduce((n, a) => n + a.cost, 0);
+  return { cash, receivable, invest, other, debt, net, bizCash, total: net + bizCash - ownAdv, investCost };
+}
+export const getNetWorth = cache(getNetWorthRaw);

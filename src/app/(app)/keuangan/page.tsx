@@ -14,6 +14,8 @@ import { PageHeader } from "@/components/ui";
 import { BOOK_EMOJI, ROLE_LABEL, catInfo, setEffect, setSummary, WALLET_LABEL, bookWallet, type Book, type Tx, type Wallet } from "@/lib/finance";
 import { getFinance, getMonthly, getViewTxs } from "@/lib/finance-server";
 import { getDreams } from "@/lib/data";
+import { getAdvances } from "@/lib/networth-server";
+import { AdvanceActions } from "./kekayaan/client";
 import { earmarked } from "@/lib/pockets";
 import { rupiah, todayJakarta } from "@/lib/format";
 
@@ -39,7 +41,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const thisMonth = todayJakarta().slice(0, 7);
   const month = /^\d{4}-\d{2}$/.test(sp.m ?? "") && sp.m! <= thisMonth ? sp.m! : thisMonth;
-  const [{ hasAny, pockets, books: allBooks }, acc, dreams, me] = await Promise.all([getFinance(month), getAccount(), getDreams(), isDemoMode ? Promise.resolve({ user: null, row: null }) : getMe()]);
+  const [{ hasAny, pockets, books: allBooks }, acc, dreams, me, adv] = await Promise.all([getFinance(month), getAccount(), getDreams(), isDemoMode ? Promise.resolve({ user: null, row: null }) : getMe(), getAdvances()]);
   const plus = acc.plan === "plus" || isAdmin(acc.role);
   const books = allBooks.filter((b) => b.status === "active");
   const invites = allBooks.filter((b) => b.status === "invited");
@@ -195,6 +197,37 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
           </Link>
         </div>
       )}
+      {book && canManage && (adv.get(book.id) ?? 0) > 0 && (
+        <section className="mt-3 rounded-2xl border border-gold/50 bg-gold-soft/40 p-4">
+          <p className="text-sm text-heading">
+            🤝 <b>{book.name}</b> masih berutang ke Anda <b>{rupiah(adv.get(book.id) ?? 0)}</b> (biaya yang Anda talangi pakai uang pribadi).
+          </p>
+          <AdvanceActions
+            bookId={book.id}
+            left={adv.get(book.id) ?? 0}
+            bizPockets={myPockets.map((p) => ({ id: p.id, name: p.name, balance: p.balance }))}
+            personal={pockets.filter((p) => !p.book_id && p.own !== false && p.wallet === "personal").map((p) => ({ id: p.id, name: p.name, balance: p.balance }))}
+          />
+        </section>
+      )}
+      {view.key === "" && (
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          <Link href="/keuangan/kekayaan" className="card flex items-center gap-3 p-3.5 hover:border-gold">
+            <span className="text-2xl">💎</span>
+            <span className="text-sm leading-tight">
+              <b className="block text-heading">Kekayaan bersih</b>
+              <span className="text-xs text-muted">{adv.size ? `Piutang talangan ${compactRupiah([...adv.values()].reduce((n, v) => n + v, 0))}` : "Aset, investasi & utang"}</span>
+            </span>
+          </Link>
+          <Link href="/keuangan/laporan" className="card flex items-center gap-3 p-3.5 hover:border-gold">
+            <span className="text-2xl">📑</span>
+            <span className="text-sm leading-tight">
+              <b className="block text-heading">Laporan</b>
+              <span className="text-xs text-muted">Unduh Excel / PDF</span>
+            </span>
+          </Link>
+        </div>
+      )}
       {view.key === "" && books.length > 0 && !books.some((b) => b.kind === "family") && (
         <Link href="/keuangan/buku" className="mt-3 flex items-center gap-3 rounded-2xl border border-line bg-white p-3.5 hover:border-gold">
           <span className="text-2xl">👨‍👩‍👧</span>
@@ -270,6 +303,11 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
                   {rupiah(net)}
                 </span>
               </div>
+              {(s.advanceIn > 0 || s.advanceOut > 0) && (
+                <p className="mt-3 text-xs text-muted">
+                  🤝 {w === "business" ? `Biaya yang ditalangi pemilik: ${rupiah(s.advanceIn)}${s.advanceOut ? ` · talangan dikembalikan: ${rupiah(s.advanceOut)}` : ""}` : `Talangan untuk usaha: ${rupiah(s.advanceOut)}${s.advanceIn ? ` · dikembalikan: ${rupiah(s.advanceIn)}` : ""}`}
+                </p>
+              )}
               {(s.transferIn > 0 || s.transferOut > 0) && (
                 <p className="mt-3 text-xs text-muted">
                   {w === "business"

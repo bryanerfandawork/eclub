@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
-import { catInfo } from "./finance";
+import { catInfo, isFlow } from "./finance";
 import { todayJakarta } from "./format";
 import { EMPTY_PROFILE, cleanProfile, type IncomeProfile } from "./income";
 
@@ -47,7 +47,7 @@ export async function getFinanceHint(): Promise<{ out: { label: string; amount: 
   let income = 0;
   for (const r of rows) {
     if (r.kind === "in") {
-      if (!["saldo_awal", "modal"].includes(r.category)) income += Number(r.amount);
+      if (r.category !== "modal" && isFlow(r.category)) income += Number(r.amount);
     } else {
       const c = catInfo({ wallet: r.wallet, kind: r.kind, category: r.category });
       by.set(`${c.emoji} ${c.label}`, (by.get(`${c.emoji} ${c.label}`) ?? 0) + Number(r.amount));

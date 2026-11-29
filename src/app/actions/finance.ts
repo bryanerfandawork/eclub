@@ -62,6 +62,26 @@ export async function saveTx(_: FormState, formData: FormData): Promise<FormStat
     row = { kind, wallet, category, amount, note };
     const p = chosen ?? pick("", wallet, isOwn);
     if (p) row.pocket_id = p.id;
+    // Biaya usaha dibayar pakai uang pribadi = talangan (SQL 032).
+    const payId = String(formData.get("pay_personal") ?? "");
+    if (kind === "out" && payId && p?.book_id) {
+      const personal = pockets.find((x) => x.id === payId && !x.book_id && isOwn(x));
+      if (!personal) return { error: "Pilih kantong pribadi yang dipakai membayar." };
+      const src = String(formData.get("source") ?? "manual");
+      const { error } = await supabase.rpc("fin_advance_pay", {
+        p_personal: personal.id,
+        p_pocket: p.id,
+        p_amount: amount,
+        p_category: category,
+        p_note: note,
+        p_date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null,
+        p_source: SOURCES.includes(src) ? src : "manual",
+      });
+      if (error) return { error: /function|schema cache/i.test(error.message) ? "Fitur talangan aktif setelah SQL 032 dijalankan." : error.message };
+      revalidateFin();
+      revalidatePath("/keuangan/kekayaan");
+      return { message: "Tersimpan ✓" };
+    }
   } else return { error: "Jenis transaksi tidak valid." };
   const source = String(formData.get("source") ?? "manual");
   if (SOURCES.includes(source) && source !== "manual" && pockets.some((p) => p.book_id !== undefined)) row.source = source;
@@ -177,8 +197,14 @@ async function saveDreamFund(supabase: Sb, formData: FormData, amount: number): 
 export async function deleteTx(formData: FormData) {
   if (isDemoMode) return;
   const supabase = await createClient();
-  await supabase.from("fin_transactions").delete().eq("id", String(formData.get("id")));
+  const id = String(formData.get("id"));
+  // Catatan berpasangan (talangan): hapus keduanya supaya saldo & sisa talangan tetap benar.
+  const { data } = await supabase.from("fin_transactions").select("link_id").eq("id", id).maybeSingle();
+  const link = (data as { link_id?: string | null } | null)?.link_id;
+  await supabase.from("fin_transactions").delete().eq("id", id);
+  if (link) await supabase.from("fin_transactions").delete().eq("id", link);
   revalidateFin();
+  revalidatePath("/keuangan/kekayaan");
 }
 
 function revalidateFin() {

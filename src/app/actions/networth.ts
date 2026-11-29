@@ -1,0 +1,227 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { isDemoMode } from "@/lib/supabase/config";
+import { createClient } from "@/lib/supabase/server";
+import { getLimit } from "@/lib/plans";
+import { getPockets } from "@/lib/finance-server";
+import { KINDS, type AssetKind } from "@/lib/networth";
+import type { FormState } from "./auth";
+
+const DEMO: FormState = { error: "Mode demo: belum bisa disimpan." };
+const NEED_SQL = "Fitur ini aktif setelah SQL 032 dijalankan.";
+const money = (v: FormDataEntryValue | null) => Number(String(v ?? "").replace(/[^\d]/g, "")) || 0;
+const num = (v: FormDataEntryValue | null) => {
+  const n = Number(String(v ?? "").trim().replace(/\./g, "").replace(",", "."));
+  return Number.isFinite(n) && n > 0 ? n : 0;
+};
+const sqlErr = (m: string) => (/relation|schema cache|function|column/i.test(m) ? NEED_SQL : m);
+
+function refresh() {
+  for (const p of ["/keuangan", "/keuangan/kekayaan", "/keuangan/laporan", "/dashboard", "/today"]) revalidatePath(p);
+}
+
+/** Kantong pribadi milik saya (aset & investasi dicatat di keuangan Pribadi). */
+async function personalPocket(id: string) {
+  return (await getPockets()).find((p) => p.id === id && !p.book_id && p.own !== false && p.wallet === "personal");
+}
+
+// ---------------------------------------------------------------- Talangan
+export async function repayAdvance(_: FormState, fd: FormData): Promise<FormState> {
+  if (isDemoMode) return DEMO;
+  const supabase = await createClient();
+  const amount = money(fd.get("amount"));
+  if (!amount) return { error: "Isi nominalnya dulu." };
+  const { error } = await supabase.rpc("fin_advance_repay", { p_book: String(fd.get("book_id")), p_from: String(fd.get("from")), p_to: String(fd.get("to")), p_amount: amount });
+  if (error) return { error: sqlErr(error.message) };
+  refresh();
+  return { message: "Talangan dikembalikan ✓" };
+}
+
+export async function advanceToCapital(_: FormState, fd: FormData): Promise<FormState> {
+  if (isDemoMode) return DEMO;
+  const supabase = await createClient();
+  const amount = money(fd.get("amount"));
+  if (!amount) return { error: "Isi nominalnya dulu." };
+  const { error } = await supabase.rpc("fin_advance_capital", { p_book: String(fd.get("book_id")), p_amount: amount });
+  if (error) return { error: sqlErr(error.message) };
+  refresh();
+  return { message: "Dicatat sebagai tambahan modal ✓" };
+}
+
+// ---------------------------------------------------------------- Aset & investasi
+export async function addAsset(_: FormState, fd: FormData): Promise<FormState> {
+  if (isDemoMode) return DEMO;
+  const kind = String(fd.get("kind")) as AssetKind;
+  const info = KINDS[kind];
+  if (!info) return { error: "Pilih jenisnya." };
+  const debt = info.group === "debt";
+  const name = String(fd.get("name") ?? "").trim().slice(0, 60) || info.label;
+  const amount = money(fd.get("amount"));
+  if (!amount) return { error: debt ? "Isi sisa utangnya." : "Isi nilainya." };
+  const qty = info.qty ? num(fd.get("quantity")) : 0;
+  const mode = String(fd.get("mode") ?? "have"); // have = sudah punya, buy = beli sekarang dari kantong
+  const supabase = await createClient();
+  const limit = await getLimit("fin_assets");
+  if (limit !== null) {
+    const { count, error } = await supabase.from("fin_assets").select("id", { count: "exact", head: true }).eq("status", "active");
+    if (error) return { error: NEED_SQL };
+    if ((count ?? 0) >= limit) return { error: `Paket gratis bisa mencatat ${limit} aset/investasi/utang. Upgrade ke Plus untuk mencatat semuanya dan melihat harga terkini.` };
+  }
+  const pocket = mode === "buy" ? await personalPocket(String(fd.get("pocket_id") ?? "")) : null;
+  if (mode === "buy" && !pocket) return { error: "Pilih kantong pribadi asal uangnya." };
+  const costIn = money(fd.get("cost"));
+  const cost = debt ? 0 : mode === "buy" ? amount : costIn || amount;
+  const ticker = String(fd.get("ticker") ?? "").trim().slice(0, 40) || (kind === "stock" ? name.toUpperCase().slice(0, 4) : null);
+  const maturity = String(fd.get("maturity_date") ?? "");
+  const rate = num(fd.get("rate"));
+  const { data: a, error } = await supabase
+    .from("fin_assets")
+    .insert({
+      side: debt ? "debt" : "asset",
+      kind,
+      name,
+      quantity: qty || null,
+      unit: qty ? info.unit : null,
+      ticker: kind === "stock" || kind === "crypto" ? ticker : null,
+      cost,
+      value: amount,
+      rate: rate || null,
+      maturity_date: /^\d{4}-\d{2}-\d{2}$/.test(maturity) ? maturity : null,
+    })
+    .select("id")
+    .single();
+  if (error || !a) return { error: sqlErr(error?.message ?? "Gagal menyimpan.") };
+  let txId: string | null = null;
+  if (pocket) {
+    const row = debt
+      ? { kind: "in", wallet: "personal", pocket_id: pocket.id, category: "utang_masuk", amount, note: name }
+      : { kind: "out", wallet: "personal", pocket_id: pocket.id, category: "aset_beli", amount, note: name };
+    const { data: tx } = await supabase.from("fin_transactions").insert(row).select("id").single();
+    txId = tx?.id ?? null;
+  }
+  await supabase.from("fin_asset_events").insert({ asset_id: a.id, kind: debt && pocket ? "borrow" : pocket ? "buy" : "open", amount, quantity: qty || null, tx_id: txId });
+  refresh();
+  return { message: "Tersimpan ✓" };
+}
+
+async function loadAsset(id: string) {
+  const supabase = await createClient();
+  const { data } = await supabase.from("fin_assets").select("*").eq("id", id).maybeSingle();
+  if (!data) return null;
+  return { supabase, a: { ...data, cost: Number(data.cost), value: Number(data.value), quantity: data.quantity == null ? null : Number(data.quantity) } as { id: string; kind: AssetKind; side: string; name: string; cost: number; value: number; quantity: number | null } };
+}
+
+/** Perbarui nilai: harga per unit (emas/saham/reksa dana) atau nilai total. */
+export async function updateAssetValue(_: FormState, fd: FormData): Promise<FormState> {
+  if (isDemoMode) return DEMO;
+  const r = await loadAsset(String(fd.get("id")));
+  if (!r) return { error: "Data tidak ditemukan." };
+  const { supabase, a } = r;
+  const price = money(fd.get("price"));
+  const total = money(fd.get("value"));
+  const value = price && a.quantity ? Math.round(price * a.quantity) : total;
+  if (!value && a.side !== "debt") return { error: "Isi harga atau nilai terbarunya." };
+  await supabase.from("fin_assets").update({ value, value_at: new Date().toISOString(), status: a.side === "debt" && !value ? "closed" : "active" }).eq("id", a.id);
+  await supabase.from("fin_asset_events").insert({ asset_id: a.id, kind: "value", amount: value });
+  refresh();
+  return { message: "Nilai diperbarui ✓" };
+}
+
+/** Tambah (beli lagi) investasi, atau bayar cicilan utang. */
+export async function topUpAsset(_: FormState, fd: FormData): Promise<FormState> {
+  if (isDemoMode) return DEMO;
+  const r = await loadAsset(String(fd.get("id")));
+  if (!r) return { error: "Data tidak ditemukan." };
+  const { supabase, a } = r;
+  const amount = money(fd.get("amount"));
+  if (!amount) return { error: "Isi nominalnya dulu." };
+  const pocketId = String(fd.get("pocket_id") ?? "");
+  const pocket = pocketId ? await personalPocket(pocketId) : null;
+  if (pocketId && !pocket) return { error: "Pilih kantong pribadi." };
+  if (a.side === "debt") {
+    if (!pocket) return { error: "Pilih kantong yang dipakai membayar." };
+    const { data: tx } = await supabase.from("fin_transactions").insert({ kind: "out", wallet: "personal", pocket_id: pocket.id, category: "cicilan", amount, note: a.name }).select("id").single();
+    const left = Math.max(0, a.value - amount);
+    await supabase.from("fin_assets").update({ value: left, value_at: new Date().toISOString(), status: left ? "active" : "closed" }).eq("id", a.id);
+    await supabase.from("fin_asset_events").insert({ asset_id: a.id, kind: "pay", amount, tx_id: tx?.id ?? null });
+    refresh();
+    return { message: left ? "Cicilan tercatat ✓" : "Lunas! 🎉" };
+  }
+  const qty = num(fd.get("quantity"));
+  let txId: string | null = null;
+  if (pocket) {
+    const { data: tx } = await supabase.from("fin_transactions").insert({ kind: "out", wallet: "personal", pocket_id: pocket.id, category: "aset_beli", amount, note: a.name }).select("id").single();
+    txId = tx?.id ?? null;
+  }
+  await supabase
+    .from("fin_assets")
+    .update({ cost: a.cost + amount, value: a.value + amount, quantity: a.quantity != null || qty ? (a.quantity ?? 0) + qty : null, value_at: new Date().toISOString() })
+    .eq("id", a.id);
+  await supabase.from("fin_asset_events").insert({ asset_id: a.id, kind: "buy", amount, quantity: qty || null, tx_id: txId });
+  refresh();
+  return { message: "Tersimpan ✓" };
+}
+
+/** Jual / cairkan. Selisih dari modal = untung (penghasilan pasif) atau rugi. */
+export async function sellAsset(_: FormState, fd: FormData): Promise<FormState> {
+  if (isDemoMode) return DEMO;
+  const r = await loadAsset(String(fd.get("id")));
+  if (!r) return { error: "Data tidak ditemukan." };
+  const { supabase, a } = r;
+  const proceeds = money(fd.get("amount"));
+  if (!proceeds) return { error: "Isi uang yang Anda terima." };
+  const pocket = await personalPocket(String(fd.get("pocket_id") ?? ""));
+  if (!pocket) return { error: "Pilih kantong tujuan uangnya." };
+  const all = !a.quantity || fd.get("all") === "1";
+  const qty = all ? a.quantity ?? 0 : Math.min(num(fd.get("quantity")), a.quantity ?? 0);
+  if (!all && !qty) return { error: "Isi jumlah yang dijual." };
+  const share = all || !a.quantity ? 1 : qty / a.quantity;
+  const costPart = Math.round(a.cost * share);
+  const gain = proceeds - costPart;
+  const principal = Math.min(proceeds, costPart);
+  let txId: string | null = null;
+  if (principal > 0) {
+    const { data: tx } = await supabase.from("fin_transactions").insert({ kind: "in", wallet: "personal", pocket_id: pocket.id, category: "aset_jual", amount: principal, note: a.name }).select("id").single();
+    txId = tx?.id ?? null;
+  }
+  if (gain > 0) {
+    const { data: tx } = await supabase.from("fin_transactions").insert({ kind: "in", wallet: "personal", pocket_id: pocket.id, category: "investasi", amount: proceeds - principal, note: `Untung ${a.name}` }).select("id").single();
+    txId = txId ?? tx?.id ?? null;
+  }
+  const left = 1 - share;
+  await supabase
+    .from("fin_assets")
+    .update(
+      left <= 0.0001
+        ? { status: "closed", value: 0, cost: 0, quantity: a.quantity != null ? 0 : null }
+        : { cost: a.cost - costPart, value: Math.round(a.value * left), quantity: (a.quantity ?? 0) - qty, value_at: new Date().toISOString() },
+    )
+    .eq("id", a.id);
+  await supabase.from("fin_asset_events").insert({ asset_id: a.id, kind: "sell", amount: proceeds, quantity: qty || null, gain, tx_id: txId });
+  refresh();
+  return { message: gain >= 0 ? `Tercatat. Untung Rp${gain.toLocaleString("id-ID")} 🎉` : `Tercatat. Rugi Rp${Math.abs(gain).toLocaleString("id-ID")}` };
+}
+
+/** Hasil rutin: bunga deposito, dividen, sewa. Masuk sebagai penghasilan pasif. */
+export async function assetIncome(_: FormState, fd: FormData): Promise<FormState> {
+  if (isDemoMode) return DEMO;
+  const r = await loadAsset(String(fd.get("id")));
+  if (!r) return { error: "Data tidak ditemukan." };
+  const { supabase, a } = r;
+  const amount = money(fd.get("amount"));
+  if (!amount) return { error: "Isi nominalnya dulu." };
+  const pocket = await personalPocket(String(fd.get("pocket_id") ?? ""));
+  if (!pocket) return { error: "Pilih kantong tujuan uangnya." };
+  const { data: tx } = await supabase.from("fin_transactions").insert({ kind: "in", wallet: "personal", pocket_id: pocket.id, category: "investasi", amount, note: `Hasil ${a.name}` }).select("id").single();
+  await supabase.from("fin_asset_events").insert({ asset_id: a.id, kind: "income", amount, tx_id: tx?.id ?? null });
+  refresh();
+  return { message: "Penghasilan pasif tercatat ✓" };
+}
+
+export async function deleteAsset(fd: FormData) {
+  if (isDemoMode) return;
+  const supabase = await createClient();
+  await supabase.from("fin_assets").delete().eq("id", String(fd.get("id")));
+  refresh();
+}
