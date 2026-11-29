@@ -1,0 +1,184 @@
+import Link from "next/link";
+import { ArrowLeft, BookOpen, FileSpreadsheet, GraduationCap } from "lucide-react";
+import { PageHeader } from "@/components/ui";
+import { getBooks, getPockets } from "@/lib/finance-server";
+import { getAdvances, getAssets, getNetWorth } from "@/lib/networth-server";
+import { GROUP_LABEL, groupOf, nowValue, paperGain, type AssetGroup } from "@/lib/networth";
+import { getAccount, getLimit, isAdmin } from "@/lib/plans";
+import { listArticles } from "@/lib/articles";
+import { listCourses } from "@/lib/lms";
+import { rupiah } from "@/lib/format";
+import { AddAsset, AdvanceActions, AssetRow } from "./client";
+
+export const metadata = { title: "Kekayaan Bersih" };
+
+const LEARN = /invest|saham|emas|reksa|deposito|aset|pasif|passive|spread|kekayaan|dividen/i;
+
+export default async function KekayaanPage() {
+  const [nw, { assets, ready, live }, adv, pockets, books, acc, limit, articles, courses] = await Promise.all([
+    getNetWorth(),
+    getAssets(),
+    getAdvances(),
+    getPockets(),
+    getBooks(),
+    getAccount(),
+    getLimit("fin_assets"),
+    listArticles().catch(() => []),
+    listCourses().catch(() => []),
+  ]);
+  const plus = acc.plan === "plus" || isAdmin(acc.role);
+  const personal = pockets.filter((p) => !p.book_id && p.own !== false).map((p) => ({ id: p.id, name: p.name, balance: p.balance }));
+  const locked = limit !== null && assets.length >= limit ? `Paket gratis bisa mencatat ${limit} aset/investasi/utang. Dengan Plus, catat semuanya dan lihat harga emas, saham, dan kripto terkini otomatis.` : null;
+  const gain = assets.reduce((n, a) => n + paperGain(a), 0);
+  const learnArticles = articles.filter((a) => LEARN.test(`${a.title} ${a.category ?? ""} ${a.excerpt ?? ""}`) || a.sef_step === "investation").slice(0, 4);
+  const learnCourses = courses.filter((c) => LEARN.test(`${c.title} ${c.summary ?? ""} ${c.category ?? ""}`) || c.sef_step === "investation").slice(0, 3);
+
+  const parts: { label: string; value: number; emoji: string; tone?: string; hint?: string }[] = [
+    { label: "Uang di kantong pribadi", value: nw.cash, emoji: "👛" },
+    { label: "Piutang talangan (dipinjam usaha)", value: nw.receivable, emoji: "🤝", hint: "Uang pribadi yang dipakai untuk biaya usaha dan belum dikembalikan." },
+    { label: "Investasi", value: nw.invest, emoji: "📈" },
+    { label: "Aset lain", value: nw.other, emoji: "🏠" },
+    { label: "Utang", value: -nw.debt, emoji: "💳", tone: "text-danger" },
+  ];
+  const maxPart = Math.max(1, ...parts.map((p) => Math.abs(p.value)));
+
+  return (
+    <>
+      <Link href="/keuangan" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-heading">
+        <ArrowLeft className="h-4 w-4" /> Keuangan
+      </Link>
+      <PageHeader eyebrow="Keuangan" title="Kekayaan bersih" desc="Semua yang Anda miliki dikurangi semua utang. Ini angka yang sebenarnya, bukan hanya saldo dompet." />
+
+      <section className="relative overflow-hidden rounded-3xl bg-brand p-6 text-white shadow-lift">
+        <div className="pointer-events-none absolute -top-12 -right-12 h-40 w-40 rounded-full bg-gold/25 blur-2xl" />
+        <p className="text-xs font-semibold text-gold">Kekayaan bersih pribadi</p>
+        <p className={`mt-1 text-4xl font-bold tracking-tight ${nw.net < 0 ? "text-gold" : ""}`}>{rupiah(nw.net)}</p>
+        {nw.investCost > 0 && (
+          <p className="mt-2 text-sm text-white/80">
+            Investasi Anda {gain >= 0 ? "untung" : "rugi"} <b className={gain >= 0 ? "text-gold" : ""}>{rupiah(Math.abs(gain))}</b> di atas kertas (belum dijual).
+          </p>
+        )}
+        {nw.bizCash !== 0 && <p className="mt-1 text-xs text-white/60">Termasuk kas usaha milik Anda: {rupiah(nw.total)}</p>}
+      </section>
+
+      <section className="card mt-4 p-5">
+        <ul className="space-y-3">
+          {parts.map((p) => (
+            <li key={p.label}>
+              <div className="flex items-center justify-between text-sm">
+                <span className="flex items-center gap-2 text-ink">
+                  <span className="text-lg">{p.emoji}</span> {p.label}
+                </span>
+                <span className={`font-semibold ${p.tone ?? "text-heading"}`}>{rupiah(p.value)}</span>
+              </div>
+              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-paper">
+                <div className={`h-full rounded-full ${p.value < 0 ? "bg-danger/70" : "bg-gold"}`} style={{ width: `${(Math.abs(p.value) / maxPart) * 100}%` }} />
+              </div>
+              {p.hint && p.value > 0 && <p className="mt-0.5 text-[11px] text-muted">{p.hint}</p>}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4 flex items-center justify-between border-t border-dashed border-line pt-3">
+          <span className="font-bold text-heading">Kekayaan bersih</span>
+          <span className={`text-lg font-bold ${nw.net < 0 ? "text-danger" : "text-success"}`}>{rupiah(nw.net)}</span>
+        </div>
+      </section>
+
+      {adv.size > 0 && (
+        <section className="card mt-4 p-5">
+          <h2 className="font-bold text-heading">🤝 Talangan untuk usaha</h2>
+          <p className="mt-0.5 text-xs text-muted">Biaya usaha yang Anda bayar pakai uang pribadi. Usaha berutang ke Anda sebesar ini.</p>
+          <ul className="mt-3 space-y-4">
+            {[...adv.entries()].map(([bookId, left]) => {
+              const b = books.find((x) => x.id === bookId);
+              const biz = pockets.filter((p) => p.book_id === bookId).map((p) => ({ id: p.id, name: p.name, balance: p.balance }));
+              return (
+                <li key={bookId} className="rounded-2xl bg-paper p-3.5">
+                  <div className="flex items-center justify-between text-sm">
+                    <Link href={`/keuangan?b=${bookId}`} className="font-semibold text-heading hover:text-brand">🏪 {b?.name ?? "Usaha"}</Link>
+                    <span className="font-bold text-heading">{rupiah(left)}</span>
+                  </div>
+                  {b && b.role !== "recorder" && biz.length > 0 && <AdvanceActions bookId={bookId} left={left} bizPockets={biz} personal={personal} />}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      {!ready ? (
+        <section className="card mt-4 p-5 text-sm text-muted">Daftar aset & investasi aktif setelah pembaruan database (SQL 032) dijalankan.</section>
+      ) : (
+        <>
+          {(["invest", "asset", "debt"] as AssetGroup[]).map((g) => {
+            const list = assets.filter((a) => groupOf(a) === g);
+            if (!list.length) return null;
+            return (
+              <section key={g} className="card mt-4 p-5">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-bold text-heading">{GROUP_LABEL[g]}</h2>
+                  <span className={`text-sm font-bold ${g === "debt" ? "text-danger" : "text-heading"}`}>{rupiah((g === "debt" ? -1 : 1) * list.reduce((n, a) => n + nowValue(a), 0))}</span>
+                </div>
+                {g === "invest" && !live && list.some((a) => a.kind === "gold" || a.kind === "stock" || a.kind === "crypto") && (
+                  <Link href="/paket" className="mt-2 block rounded-xl bg-gold-soft/60 px-3 py-2 text-xs text-heading">
+                    🔒 Member <b>Plus</b> melihat harga emas, saham, dan kripto terkini otomatis setiap membuka aplikasi, jadi langsung tahu sedang untung atau rugi.
+                  </Link>
+                )}
+                <ul className="mt-1 divide-y divide-line">
+                  {list.map((a) => (
+                    <AssetRow key={a.id} a={a} pockets={personal} />
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+          <div className="mt-4">
+            <AddAsset pockets={personal} locked={locked} plus={plus} />
+          </div>
+        </>
+      )}
+
+      <section className="card mt-4 p-5 text-sm">
+        <h2 className="font-bold text-heading">Cara kerjanya</h2>
+        <ul className="mt-2 space-y-2 text-muted">
+          <li>📥 <b className="text-heading">Beli investasi bukan pengeluaran.</b> Uang tunai berkurang, investasi bertambah, jadi kekayaan Anda tetap sama.</li>
+          <li>📊 <b className="text-heading">Nilai naik-turun</b> hanya untung/rugi di atas kertas sampai benar-benar dijual.</li>
+          <li>💰 <b className="text-heading">Bunga, dividen, atau untung saat dijual</b> dicatat sebagai penghasilan pasif (tahap Spread Up).</li>
+          <li>🤝 <b className="text-heading">Biaya usaha yang dibayar pakai uang pribadi</b> menjadi piutang Anda sampai dikembalikan atau dijadikan modal.</li>
+        </ul>
+      </section>
+
+      {(learnArticles.length > 0 || learnCourses.length > 0) && (
+        <section className="card mt-4 p-5">
+          <h2 className="font-bold text-heading">Belajar mengembangkan aset</h2>
+          <ul className="mt-2 divide-y divide-line text-sm">
+            {learnCourses.map((c) => (
+              <li key={c.id}>
+                <Link href={`/learn/${c.slug}`} className="flex items-center gap-2 py-2.5 text-ink hover:text-brand">
+                  <GraduationCap className="h-4 w-4 shrink-0 text-brand" /> {c.title}
+                </Link>
+              </li>
+            ))}
+            {learnArticles.map((a) => (
+              <li key={a.id}>
+                <Link href={`/artikel/${a.slug}`} className="flex items-center gap-2 py-2.5 text-ink hover:text-brand">
+                  <BookOpen className="h-4 w-4 shrink-0 text-brand" /> {a.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link href="/learn" className="mt-2 inline-block text-xs font-semibold text-brand">Lihat semua kelas & artikel →</Link>
+        </section>
+      )}
+
+      <Link href="/keuangan/laporan" className="card mt-4 flex items-center gap-3 p-4 hover:border-gold">
+        <FileSpreadsheet className="h-6 w-6 text-brand" />
+        <span className="flex-1 text-sm">
+          <b className="block text-heading">Unduh laporan keuangan</b>
+          <span className="text-xs text-muted">Arus kas, laba rugi, dan neraca kekayaan dalam Excel atau PDF</span>
+        </span>
+      </Link>
+      <div className="h-16 lg:hidden" />
+    </>
+  );
+}

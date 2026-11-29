@@ -2,51 +2,18 @@ import Link from "next/link";
 import { ArrowLeft, ChevronLeft, ChevronRight, Crown } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { PrintButton } from "@/components/print-button";
-import { catInfo, setEffect, type Tx } from "@/lib/finance";
+import { catInfo } from "@/lib/finance";
+import { pl } from "@/lib/finance-report";
 import { getBooks, getFinance, getPockets, getViewTxs } from "@/lib/finance-server";
 import { rupiah, todayJakarta } from "@/lib/format";
 import { getAccount, isAdmin } from "@/lib/plans";
 
 export const metadata = { title: "Laba Rugi" };
 
-const REVENUE = ["penjualan", "jasa", "lain"];
-const COGS = ["bahan"];
-const NON_PL_OUT = ["cicilan"];
-
 function shift(month: string, d: number) {
   const [y, m] = month.split("-").map(Number);
   const t = new Date(Date.UTC(y, m - 1 + d, 1));
   return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, "0")}`;
-}
-
-function pl(txs: Tx[], set: Set<string> | null) {
-  // set = kantong satu buku usaha (SQL 029). null = semua dompet Usaha (cara lama).
-  const inSet = (t: Tx) => (set ? !!t.pocket_id && set.has(t.pocket_id) : t.wallet === "business");
-  const biz = set ? txs : txs.filter((t) => t.wallet === "business" || t.to_wallet === "business");
-  const sum = (f: (t: Tx) => boolean) => biz.filter(f).reduce((s, t) => s + t.amount, 0);
-  const tOut = (t: Tx) => t.kind === "transfer" && (set ? setEffect(t, set) < 0 : t.wallet === "business" && t.to_wallet !== "business");
-  const tIn = (t: Tx) => t.kind === "transfer" && (set ? setEffect(t, set) > 0 : t.to_wallet === "business" && t.wallet !== "business");
-  const revenue = new Map<string, number>();
-  const opex = new Map<string, number>();
-  for (const t of biz) {
-    if (t.kind === "in" && inSet(t) && REVENUE.includes(t.category)) revenue.set(t.category, (revenue.get(t.category) ?? 0) + t.amount);
-    if (t.kind === "out" && inSet(t) && !COGS.includes(t.category) && !NON_PL_OUT.includes(t.category)) opex.set(t.category, (opex.get(t.category) ?? 0) + t.amount);
-  }
-  const rev = [...revenue.values()].reduce((a, b) => a + b, 0);
-  const cogs = sum((t) => t.kind === "out" && inSet(t) && COGS.includes(t.category));
-  const op = [...opex.values()].reduce((a, b) => a + b, 0);
-  return {
-    revenue: [...revenue.entries()].sort((a, b) => b[1] - a[1]),
-    opex: [...opex.entries()].sort((a, b) => b[1] - a[1]),
-    rev,
-    cogs,
-    gross: rev - cogs,
-    op,
-    net: rev - cogs - op,
-    owner: sum(tOut),
-    capitalIn: sum((t) => tIn(t) || (t.kind === "in" && inSet(t) && t.category === "modal")),
-    debt: sum((t) => t.kind === "out" && inSet(t) && NON_PL_OUT.includes(t.category)),
-  };
 }
 
 function Row({ label, value, bold, sub, tone }: { label: string; value: number; bold?: boolean; sub?: boolean; tone?: string }) {
@@ -89,7 +56,7 @@ export default async function LabaRugiPage({ searchParams }: { searchParams: Pro
       <Link href={book ? `/keuangan?b=${book.id}` : "/keuangan?w=business"} className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-heading print:hidden">
         <ArrowLeft className="h-4 w-4" /> Keuangan
       </Link>
-      <PageHeader eyebrow="Keuangan usaha" title="Laba rugi" desc={`Dihitung otomatis dari catatan ${book ? `"${book.name}"` : "dompet Usaha"}. Tidak perlu paham akuntansi.`} action={plus ? <PrintButton /> : undefined} />
+      <PageHeader eyebrow="Keuangan usaha" title="Laba rugi" desc={`Dihitung otomatis dari catatan ${book ? `"${book.name}"` : "dompet Usaha"}. Tidak perlu paham akuntansi.`} action={plus ? <span className="flex gap-2"><Link href={`/keuangan/laporan?m=${month}${book ? `&b=${book.id}` : ""}`} className="btn-ghost py-2 text-sm">Excel & laporan lain</Link><PrintButton /></span> : undefined} />
 
       <div className="mb-4 flex items-center justify-between rounded-2xl border border-line bg-white px-2 py-1.5 print:hidden">
         <Link href={`/keuangan/laba-rugi?m=${shift(month, -1)}${q}`} className="grid h-9 w-9 place-items-center rounded-full hover:bg-paper" aria-label="Bulan sebelumnya">
@@ -130,6 +97,8 @@ export default async function LabaRugiPage({ searchParams }: { searchParams: Pro
               <Row label="🧑‍💼 Gaji diri sendiri (diambil pemilik)" value={r.owner} sub />
               <Row label="🏦 Modal / pinjaman masuk" value={r.capitalIn} sub />
               <Row label="💳 Cicilan usaha" value={r.debt} sub />
+              {r.advanceIn > 0 && <Row label="🤝 Biaya ditalangi pemilik (uang pribadi)" value={r.advanceIn} sub />}
+              {r.advanceOut > 0 && <Row label="↩️ Talangan dikembalikan ke pemilik" value={r.advanceOut} sub />}
             </div>
           </section>
           <aside className="space-y-4 lg:col-span-2 print:hidden">

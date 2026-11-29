@@ -27,7 +27,7 @@ import {
   Users,
   Wallet,
   type LucideIcon,
-} from "lucide-react";
+ Landmark } from "lucide-react";
 
 export type NavItem = {
   label: string;
@@ -71,6 +71,7 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
       { label: "Cek Posisi", href: "/posisi", icon: Compass },
       { label: "Peta Income", href: "/income", icon: TrendingUp },
       { label: "Keuangan", href: "/keuangan", icon: Wallet },
+      { label: "Kekayaan Bersih", href: "/keuangan/kekayaan", icon: Landmark },
     ],
   },
   {

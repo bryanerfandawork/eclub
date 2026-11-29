@@ -4,7 +4,7 @@ import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 import { todayJakarta } from "./format";
 import { getMe } from "./me";
-import { setSummary, type Book, type Tx, type Wallet } from "./finance";
+import { isFlow, setSummary, type Book, type Tx, type Wallet } from "./finance";
 import type { Earmark, Pocket } from "./pockets";
 
 /**
@@ -190,7 +190,7 @@ async function getFinTodayRaw(): Promise<{ reported: boolean; noTx: boolean; in:
     supabase.from("fin_checks").select("check_date").eq("check_date", today).maybeSingle(),
   ]);
   const rows = (t.data ?? []) as { kind: string; amount: number; category: string }[];
-  const sum = (k: string) => rows.filter((r) => r.kind === k && r.category !== "saldo_awal").reduce((n, r) => n + Number(r.amount), 0);
+  const sum = (k: string) => rows.filter((r) => r.kind === k && isFlow(r.category)).reduce((n, r) => n + Number(r.amount), 0);
   return { reported: rows.length > 0 || !!c.data, noTx: !!c.data, in: sum("in"), out: sum("out"), count: rows.length };
 }
 
@@ -199,7 +199,8 @@ export function monthSummary(txs: Tx[], w: Wallet) {
   let income = 0, expense = 0, transferIn = 0, transferOut = 0;
   const byCat = new Map<string, number>();
   for (const t of txs) {
-    if (t.kind === "in" && t.wallet === w && t.category !== "saldo_awal") income += t.amount;
+    if (!isFlow(t.category) || (t.kind === "transfer" && (t.category === "talangan" || t.category === "talangan_kembali"))) continue;
+    if (t.kind === "in" && t.wallet === w) income += t.amount;
     else if (t.kind === "out" && t.wallet === w) {
       expense += t.amount;
       byCat.set(t.category, (byCat.get(t.category) ?? 0) + t.amount);

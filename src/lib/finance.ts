@@ -85,7 +85,21 @@ export const TRANSFERS = [
 /** Pindah antar kantong (misal tarik tunai dari ATM, isi saldo e-wallet). Khusus Plus. */
 export const MOVE = { key: "pindah", label: "Pindah antar kantong", emoji: "🔁", hint: "Tarik tunai, setor ke bank, isi saldo e-wallet." };
 
+/** Catatan khusus (talangan, aset & investasi): bukan pemasukan/pengeluaran biasa. */
+export const SPECIAL: Record<string, Cat> = {
+  talangan: { key: "talangan", label: "Talangan biaya usaha", emoji: "🤝" },
+  talangan_kembali: { key: "talangan_kembali", label: "Talangan dikembalikan", emoji: "↩️" },
+  aset_beli: { key: "aset_beli", label: "Beli aset / investasi", emoji: "📥" },
+  aset_jual: { key: "aset_jual", label: "Aset / investasi dicairkan", emoji: "📤" },
+  utang_masuk: { key: "utang_masuk", label: "Pinjaman diterima", emoji: "🏦" },
+};
+/** Bukan pemasukan/pengeluaran (hanya pindah bentuk uang): tidak dihitung di ringkasan. */
+const NON_FLOW = new Set(["saldo_awal", "aset_beli", "aset_jual", "utang_masuk"]);
+export const isFlow = (category: string) => !NON_FLOW.has(category);
+export const isAdvance = (category: string) => category === "talangan" || category === "talangan_kembali";
+
 export function catInfo(t: Pick<Tx, "wallet" | "kind" | "category">): Cat {
+  if (SPECIAL[t.category]) return SPECIAL[t.category];
   if (t.kind === "transfer") {
     const tr = TRANSFERS.find((x) => x.key === t.category);
     return { key: t.category, label: tr?.label ?? MOVE.label, emoji: tr?.emoji ?? MOVE.emoji };
@@ -112,11 +126,19 @@ export function setEffect(t: Tx, ids: Set<string>): number {
 
 /** Ringkasan bulan untuk sekumpulan kantong. */
 export function setSummary(txs: Tx[], ids: Set<string>) {
-  let income = 0, expense = 0, transferIn = 0, transferOut = 0;
+  let income = 0, expense = 0, transferIn = 0, transferOut = 0, advanceIn = 0, advanceOut = 0;
   const byCat = new Map<string, number>();
   for (const t of txs) {
+    if (t.kind === "transfer" && isAdvance(t.category)) {
+      // Talangan: + = uang talangan masuk ke kumpulan ini, - = keluar.
+      const v = setEffect(t, ids);
+      if (v > 0) advanceIn += v;
+      if (v < 0) advanceOut -= v;
+      continue;
+    }
     const inSet = !!t.pocket_id && ids.has(t.pocket_id);
-    if (t.kind === "in" && inSet && t.category !== "saldo_awal") income += t.amount;
+    if (!isFlow(t.category)) continue;
+    if (t.kind === "in" && inSet) income += t.amount;
     else if (t.kind === "out" && inSet) {
       expense += t.amount;
       byCat.set(t.category, (byCat.get(t.category) ?? 0) + t.amount);
@@ -127,5 +149,5 @@ export function setSummary(txs: Tx[], ids: Set<string>) {
     }
   }
   const top = [...byCat.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
-  return { income, expense, transferIn, transferOut, top };
+  return { income, expense, transferIn, transferOut, advanceIn, advanceOut, top };
 }

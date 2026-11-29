@@ -1,0 +1,119 @@
+import { NextResponse } from "next/server";
+import ExcelJS from "exceljs";
+import { catInfo, setEffect } from "@/lib/finance";
+import { buildReport, type Line } from "@/lib/finance-report";
+import { getAdvances, getAssets, getNetWorth } from "@/lib/networth-server";
+import { KINDS, groupOf, nowValue } from "@/lib/networth";
+import { getAccount, isAdmin } from "@/lib/plans";
+import { getPockets } from "@/lib/finance-server";
+
+export const runtime = "nodejs";
+
+/** Laporan keuangan (arus kas, laba rugi, neraca, daftar transaksi) dalam satu file Excel. Khusus Plus. */
+export async function GET(request: Request) {
+  const acc = await getAccount();
+  if (acc.plan !== "plus" && !isAdmin(acc.role)) return NextResponse.json({ error: "Khusus member Plus" }, { status: 403 });
+  const url = new URL(request.url);
+  const m = url.searchParams.get("m") ?? "";
+  if (!/^\d{4}(-\d{2})?$/.test(m)) return NextResponse.json({ error: "periode" }, { status: 400 });
+  const { report: r } = await buildReport(url.searchParams.get("b") ?? "", m);
+  const personal = r.scope.key === "";
+
+  const wb = new ExcelJS.Workbook();
+  wb.creator = "EClub";
+  const RP = '"Rp"#,##0;[Red]-"Rp"#,##0';
+  const sheet = (name: string) => {
+    const ws = wb.addWorksheet(name);
+    ws.columns = [{ width: 46 }, { width: 20 }];
+    ws.addRow([`${name} · ${r.scope.label}`]).font = { bold: true, size: 14 };
+    ws.addRow([r.label]).font = { color: { argb: "FF666666" } };
+    ws.addRow([]);
+    return ws;
+  };
+  const row = (ws: ExcelJS.Worksheet, label: string, v: number | null, bold = false, indent = false) => {
+    const x = ws.addRow([indent ? `   ${label}` : label, v]);
+    x.getCell(2).numFmt = RP;
+    if (bold) x.font = { bold: true };
+  };
+  const lines = (ws: ExcelJS.Worksheet, list: Line[]) => list.forEach((l) => row(ws, l.label.replace(/^\S+\s/, ""), l.amount, false, true));
+
+  // Arus kas
+  const cf = sheet("Arus Kas");
+  row(cf, "Saldo awal", r.cf.opening, true);
+  row(cf, "Kegiatan sehari-hari", null, true);
+  lines(cf, r.cf.operating);
+  row(cf, "Bersih kegiatan sehari-hari", r.cf.opNet, true);
+  row(cf, "Investasi & aset", null, true);
+  lines(cf, r.cf.investing);
+  row(cf, "Bersih investasi", r.cf.invNet, true);
+  row(cf, "Pindah dana, modal & pinjaman", null, true);
+  lines(cf, r.cf.financing);
+  row(cf, "Bersih pendanaan", r.cf.finNet, true);
+  row(cf, "Saldo akhir", r.cf.closing, true);
+
+  // Laba rugi (buku usaha)
+  if (r.pl) {
+    const ws = sheet("Laba Rugi");
+    row(ws, "Pendapatan", r.pl.rev, true);
+    r.pl.revenue.forEach(([k, v]) => row(ws, catInfo({ wallet: "business", kind: "in", category: k }).label, v, false, true));
+    row(ws, "Modal bahan (HPP)", -r.pl.cogs, true);
+    row(ws, "Laba kotor", r.pl.gross, true);
+    row(ws, "Biaya operasional", -r.pl.op, true);
+    r.pl.opex.forEach(([k, v]) => row(ws, catInfo({ wallet: "business", kind: "out", category: k }).label, -v, false, true));
+    row(ws, "Laba bersih", r.pl.net, true);
+    ws.addRow([]);
+    row(ws, "Di luar laba rugi", null, true);
+    row(ws, "Gaji diri sendiri (diambil pemilik)", r.pl.owner, false, true);
+    row(ws, "Modal / pinjaman masuk", r.pl.capitalIn, false, true);
+    row(ws, "Cicilan usaha", r.pl.debt, false, true);
+    row(ws, "Biaya ditalangi pemilik", r.pl.advanceIn, false, true);
+    row(ws, "Talangan dikembalikan", r.pl.advanceOut, false, true);
+  }
+
+  // Neraca (posisi hari ini)
+  const nr = sheet("Neraca");
+  nr.getRow(2).getCell(1).value = "Posisi per hari ini";
+  if (personal) {
+    const [nw, { assets }] = await Promise.all([getNetWorth(), getAssets()]);
+    row(nr, "Aset", null, true);
+    row(nr, "Uang di kantong", nw.cash, false, true);
+    row(nr, "Piutang talangan usaha", nw.receivable, false, true);
+    for (const a of assets.filter((x) => groupOf(x) !== "debt")) row(nr, `${KINDS[a.kind].label}: ${a.name}`, nowValue(a), false, true);
+    row(nr, "Total aset", nw.cash + nw.receivable + nw.invest + nw.other, true);
+    row(nr, "Utang", null, true);
+    for (const a of assets.filter((x) => groupOf(x) === "debt")) row(nr, `${KINDS[a.kind].label}: ${a.name}`, nowValue(a), false, true);
+    row(nr, "Total utang", nw.debt, true);
+    row(nr, "Kekayaan bersih", nw.net, true);
+  } else {
+    const adv = (await getAdvances()).get(r.scope.key) ?? 0;
+    row(nr, "Kas & rekening", r.scope.balance, false, true);
+    row(nr, "Utang ke pemilik (talangan)", adv, false, true);
+    row(nr, "Modal bersih", r.scope.balance - adv, true);
+  }
+
+  // Transaksi
+  const pname = new Map((await getPockets()).map((p) => [p.id, p.name]));
+  const set = new Set(r.scope.ids);
+  const tx = wb.addWorksheet("Transaksi");
+  tx.columns = [
+    { header: "Tanggal", width: 12 },
+    { header: "Kategori", width: 28 },
+    { header: "Kantong", width: 22 },
+    { header: "Masuk/keluar", width: 16 },
+    { header: "Catatan", width: 40 },
+  ];
+  tx.getRow(1).font = { bold: true };
+  for (const t of r.cf.txs) {
+    const x = tx.addRow([t.tx_date, catInfo(t).label, t.kind === "transfer" ? `${pname.get(t.pocket_id ?? "") ?? "-"} → ${pname.get(t.to_pocket_id ?? "") ?? "-"}` : pname.get(t.pocket_id ?? "") ?? "", setEffect(t, set), t.note ?? ""]);
+    x.getCell(4).numFmt = RP;
+  }
+
+  const buf = await wb.xlsx.writeBuffer();
+  const slug = (r.scope.label || "pribadi").replace(/[^a-z0-9]+/gi, "-").toLowerCase();
+  return new NextResponse(buf as ArrayBuffer, {
+    headers: {
+      "content-type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "content-disposition": `attachment; filename="laporan-keuangan-${slug}-${m}.xlsx"`,
+    },
+  });
+}

@@ -259,6 +259,8 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
   const first = (w: Wallet) => (w === "personal" ? groups.find((x) => x.wallet === "personal")?.pockets[0]?.id : movable.find((p) => p.wallet === w)?.id) ?? "";
   const [pocket, setPocket] = useState(preset.pocket_id && g.pockets.some((p) => p.id === preset.pocket_id) ? preset.pocket_id : (g.pockets[0]?.id ?? ""));
   const [fromP, setFromP] = useState("");
+  // Biaya usaha dibayar pakai uang pribadi (talangan).
+  const [payPersonal, setPayPersonal] = useState("");
   const [toP, setToP] = useState("");
   const amountRef = useRef<HTMLInputElement>(null);
 
@@ -275,6 +277,8 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
   const cats = kind === "transfer" ? [] : CATEGORIES[wallet][kind];
   const ownPockets = pockets.filter((p) => p.own !== false);
   const date = day === "custom" ? custom : jakarta(Number(day));
+  const personalPockets = pockets.filter((p) => !p.book_id && p.own !== false && p.wallet === "personal");
+  const canAdvance = kind === "out" && !!g.key && wallet === "business" && managed.has(g.key) && personalPockets.length > 0;
   const tone = kind === "in" ? "text-success" : kind === "out" ? "text-brand" : "text-heading";
 
   if (state?.message)
@@ -320,7 +324,10 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
           <input type="hidden" name="to_pocket_id" value={toP} />
         </>
       ) : (
-        <input type="hidden" name="pocket_id" value={pocket} />
+        <>
+          <input type="hidden" name="pocket_id" value={pocket} />
+          {canAdvance && payPersonal && <input type="hidden" name="pay_personal" value={payPersonal} />}
+        </>
       )}
 
       <div className="grid grid-cols-3 gap-1 rounded-2xl bg-paper p-1">
@@ -359,6 +366,27 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
         </div>
       )}
       {kind !== "transfer" && <WalletPockets teaserKeys={teaser} list={g.pockets} value={pocket} onChange={setPocket} plus={plus || (!!g.key && books.some((b) => b.id === g.key && b.owner_plus))} onLocked={() => setUpsell(true)} />}
+      {canAdvance && (
+        <div className="mt-3 rounded-2xl bg-paper p-3">
+          <p className="mb-1.5 text-xs font-medium text-muted">Dibayar pakai:</p>
+          <div className="grid grid-cols-2 gap-1 rounded-xl bg-white p-1 text-sm font-semibold">
+            <button type="button" onClick={() => setPayPersonal("")} className={`rounded-lg py-1.5 ${!payPersonal ? "bg-brand text-white" : "text-muted"}`}>
+              🏪 Kas usaha
+            </button>
+            <button type="button" onClick={() => setPayPersonal(personalPockets[0].id)} className={`rounded-lg py-1.5 ${payPersonal ? "bg-brand text-white" : "text-muted"}`}>
+              🙂 Uang pribadi
+            </button>
+          </div>
+          {payPersonal && (
+            <>
+              <PocketPick label="Dari kantong pribadi:" list={personalPockets} value={payPersonal} onChange={setPayPersonal} />
+              <p className="mt-2 text-xs text-muted">
+                Biaya tetap masuk laporan {g.label}, saldo pribadi berkurang, dan dicatat sebagai <b className="text-heading">talangan</b> (usaha berutang ke Anda). Nanti bisa dikembalikan atau dijadikan modal di halaman Kekayaan Bersih.
+              </p>
+            </>
+          )}
+        </div>
+      )}
 
       <label className="mt-5 block">
         <span className="text-xs font-medium text-muted">Nominal</span>
