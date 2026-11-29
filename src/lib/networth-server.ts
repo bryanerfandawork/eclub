@@ -6,6 +6,7 @@ import { getAccount, isAdmin } from "./plans";
 import { getBooks, getPockets } from "./finance-server";
 import { KINDS, groupOf, nowValue, type Asset } from "./networth";
 import { SOURCE_LABEL, cryptoPrice, goldPrice, stockPrice } from "./prices";
+import { getProjectDue } from "./project-money-server";
 
 /** Sisa talangan saya per buku usaha (piutang pribadi). Kosong bila SQL 032 belum dijalankan. */
 async function getAdvancesRaw(): Promise<Map<string, number>> {
@@ -62,6 +63,8 @@ export const getAssets = cache(getAssetsRaw);
 export type NetWorth = {
   cash: number;
   receivable: number;
+  /** Nilai project yang belum dibayar klien (SQL 033). */
+  projectDue: number;
   invest: number;
   other: number;
   debt: number;
@@ -73,7 +76,7 @@ export type NetWorth = {
 };
 
 async function getNetWorthRaw(): Promise<NetWorth> {
-  const [pockets, books, adv, { assets }] = await Promise.all([getPockets(), getBooks(), getAdvances(), getAssets()]);
+  const [pockets, books, adv, { assets }, due] = await Promise.all([getPockets(), getBooks(), getAdvances(), getAssets(), getProjectDue()]);
   const mine = new Set(books.filter((b) => b.mine && b.kind === "business").map((b) => b.id));
   const cash = pockets.filter((p) => !p.book_id && p.own !== false).reduce((n, p) => n + p.balance, 0);
   const bizCash = pockets.filter((p) => p.book_id && mine.has(p.book_id)).reduce((n, p) => n + p.balance, 0);
@@ -82,9 +85,10 @@ async function getNetWorthRaw(): Promise<NetWorth> {
   const invest = sum("invest");
   const other = sum("asset");
   const debt = sum("debt");
-  const net = cash + receivable + invest + other - debt;
+  const projectDue = isDemoMode ? 0 : due.left;
+  const net = cash + receivable + projectDue + invest + other - debt;
   const ownAdv = [...adv.entries()].filter(([k]) => mine.has(k)).reduce((n, [, v]) => n + v, 0);
   const investCost = assets.filter((a) => groupOf(a) === "invest").reduce((n, a) => n + a.cost, 0);
-  return { cash, receivable, invest, other, debt, net, bizCash, total: net + bizCash - ownAdv, investCost };
+  return { cash, receivable, projectDue, invest, other, debt, net, bizCash, total: net + bizCash - ownAdv, investCost };
 }
 export const getNetWorth = cache(getNetWorthRaw);

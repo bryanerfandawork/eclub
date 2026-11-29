@@ -24,7 +24,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   const L = levelName(ws.kind);
   const today = todayJakarta();
   const owner = role === "owner";
-  const askResult = owner && t.status === "done" && !t.result_state;
+  const askResult = owner && ws.kind === "company" && t.status === "done" && !t.result_state;
   const [dreams, pockets] = askResult ? await Promise.all([getDreams(), getPockets().then((l) => l.filter((p) => p.own !== false))]) : [[], []];
   const section = sections?.find((x) => x.id === t.section_id)?.name;
   const goal = goals.find((g) => g.id === t.goal_id)?.title;
@@ -226,7 +226,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
             </section>
           )}
 
-          {owner && t.status === "done" && (
+          {owner && ws.kind === "company" && t.status === "done" && (
             <section id="hasil" className="scroll-mt-24 rounded-2xl border border-gold/50 bg-gold-soft p-5 lg:p-6">
               <h2 className="flex items-center gap-2 font-bold text-heading">
                 <Sparkles className="h-5 w-5 text-gold" /> Hasil pekerjaan ini menambah tabungan mimpi?

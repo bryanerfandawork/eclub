@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { MessageCircle } from "lucide-react";
-import { addCost, addPayment, markReminded, saveDeal, saveDreamSplit, saveReminder, saveToDreams } from "@/app/actions/project-money";
+import { addCost, addPayment, createProject, markReminded, saveDeal, saveDreamSplit, saveReminder, saveToDreams } from "@/app/actions/project-money";
 import { MoneyInput } from "@/components/money-input";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
@@ -263,5 +263,44 @@ export function ReminderBox({
         </form>
       </details>
     </div>
+  );
+}
+
+/** Buat project baru dari menu Keuangan (sekaligus ruang kerja Project + data klien). */
+export function NewProjectForm() {
+  const [state, action] = useActionState<FormState, FormData>(createProject, undefined);
+  return (
+    <form action={action} className="space-y-3">
+      <label className="block">
+        <span className="label">Nama project</span>
+        <input name="name" className="input" maxLength={60} required placeholder="mis. Pelatihan UMKM Kota Jogja / Wedding Andi & Sari" />
+      </label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="block">
+          <span className="label">Nilai project</span>
+          <MoneyInput name="value" placeholder="mis. 4.000.000" />
+        </label>
+        <label className="block">
+          <span className="label">Tanggal selesai (opsional)</span>
+          <input type="date" name="end_date" className="input" />
+        </label>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-[auto_1fr]">
+        <select name="client_type" defaultValue="client" className="input" aria-label="Jenis">
+          {(Object.keys(CLIENT_LABEL) as ClientType[]).map((k) => (
+            <option key={k} value={k}>
+              {CLIENT_LABEL[k]}
+            </option>
+          ))}
+        </select>
+        <input name="client_name" className="input" maxLength={120} placeholder="Nama instansi / klien / kolaborator" />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <input name="pic_name" className="input" maxLength={80} placeholder="Nama PIC" />
+        <input name="pic_wa" className="input" inputMode="tel" maxLength={20} placeholder="WA PIC, mis. 0812 3456 7890" />
+      </div>
+      <SubmitButton>Buat project</SubmitButton>
+      <FormMessage state={state} />
+    </form>
   );
 }

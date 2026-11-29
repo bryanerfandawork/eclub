@@ -78,8 +78,9 @@ export async function GET(request: Request) {
     row(nr, "Aset", null, true);
     row(nr, "Uang di kantong", nw.cash, false, true);
     row(nr, "Piutang talangan usaha", nw.receivable, false, true);
+    if (nw.projectDue > 0) row(nr, "Piutang project (belum dibayar klien)", nw.projectDue, false, true);
     for (const a of assets.filter((x) => groupOf(x) !== "debt")) row(nr, `${KINDS[a.kind].label}: ${a.name}`, nowValue(a), false, true);
-    row(nr, "Total aset", nw.cash + nw.receivable + nw.invest + nw.other, true);
+    row(nr, "Total aset", nw.cash + nw.receivable + nw.projectDue + nw.invest + nw.other, true);
     row(nr, "Utang", null, true);
     for (const a of assets.filter((x) => groupOf(x) === "debt")) row(nr, `${KINDS[a.kind].label}: ${a.name}`, nowValue(a), false, true);
     row(nr, "Total utang", nw.debt, true);

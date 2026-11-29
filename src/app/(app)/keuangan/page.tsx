@@ -15,6 +15,7 @@ import { BOOK_EMOJI, ROLE_LABEL, catInfo, setEffect, setSummary, WALLET_LABEL, b
 import { getFinance, getMonthly, getViewTxs } from "@/lib/finance-server";
 import { getDreams } from "@/lib/data";
 import { getAdvances } from "@/lib/networth-server";
+import { getProjectDue } from "@/lib/project-money-server";
 import { AdvanceActions } from "./kekayaan/client";
 import { earmarked } from "@/lib/pockets";
 import { rupiah, todayJakarta } from "@/lib/format";
@@ -41,7 +42,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const thisMonth = todayJakarta().slice(0, 7);
   const month = /^\d{4}-\d{2}$/.test(sp.m ?? "") && sp.m! <= thisMonth ? sp.m! : thisMonth;
-  const [{ hasAny, pockets, books: allBooks }, acc, dreams, me, adv] = await Promise.all([getFinance(month), getAccount(), getDreams(), isDemoMode ? Promise.resolve({ user: null, row: null }) : getMe(), getAdvances()]);
+  const [{ hasAny, pockets, books: allBooks }, acc, dreams, me, adv, projectDue] = await Promise.all([getFinance(month), getAccount(), getDreams(), isDemoMode ? Promise.resolve({ user: null, row: null }) : getMe(), getAdvances(), getProjectDue()]);
   const plus = acc.plan === "plus" || isAdmin(acc.role);
   const books = allBooks.filter((b) => b.status === "active");
   const invites = allBooks.filter((b) => b.status === "invited");
@@ -209,6 +210,18 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
             personal={pockets.filter((p) => !p.book_id && p.own !== false && p.wallet === "personal").map((p) => ({ id: p.id, name: p.name, balance: p.balance }))}
           />
         </section>
+      )}
+      {view.key === "" && (
+        <Link href="/keuangan/project" className="mt-3 flex items-center gap-3 rounded-2xl border border-line bg-white p-3.5 hover:border-gold">
+          <span className="text-2xl">📁</span>
+          <span className="flex-1 text-sm">
+            <b className="block text-heading">Project & piutang</b>
+            <span className={`text-xs ${projectDue.left > 0 ? "font-semibold text-danger" : "text-muted"}`}>
+              {projectDue.left > 0 ? `${projectDue.count} project belum dibayar · ${rupiah(projectDue.left)}` : "Nilai project, biaya, laba bersih & tagihan ke klien"}
+            </span>
+          </span>
+          <ChevronRight className="h-4 w-4 text-muted" />
+        </Link>
       )}
       {view.key === "" && (
         <div className="mt-3 grid grid-cols-2 gap-3">
