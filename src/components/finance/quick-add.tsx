@@ -365,25 +365,36 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
           ))}
         </div>
       )}
-      {kind !== "transfer" && <WalletPockets teaserKeys={teaser} list={g.pockets} value={pocket} onChange={setPocket} plus={plus || (!!g.key && books.some((b) => b.id === g.key && b.owner_plus))} onLocked={() => setUpsell(true)} />}
+      {kind !== "transfer" && !canAdvance && <WalletPockets teaserKeys={teaser} list={g.pockets} value={pocket} onChange={setPocket} plus={plus || (!!g.key && books.some((b) => b.id === g.key && b.owner_plus))} onLocked={() => setUpsell(true)} />}
       {canAdvance && (
-        <div className="mt-3 rounded-2xl bg-paper p-3">
+        <div className="mt-3">
           <p className="mb-1.5 text-xs font-medium text-muted">Dibayar pakai:</p>
-          <div className="grid grid-cols-2 gap-1 rounded-xl bg-white p-1 text-sm font-semibold">
-            <button type="button" onClick={() => setPayPersonal("")} className={`rounded-lg py-1.5 ${!payPersonal ? "bg-brand text-white" : "text-muted"}`}>
-              {wallet === "business" ? "🏪 Kas usaha" : "👨‍👩‍👧 Kas keluarga"}
-            </button>
-            <button type="button" onClick={() => setPayPersonal(personalPockets[0].id)} className={`rounded-lg py-1.5 ${payPersonal ? "bg-brand text-white" : "text-muted"}`}>
-              🙂 Uang pribadi
-            </button>
+          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+            {g.pockets.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => { setPocket(p.id); setPayPersonal(""); }}
+                className={`flex shrink-0 items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-sm font-semibold transition ${!payPersonal && pocket === p.id ? "border-brand bg-brand/5 text-heading" : "border-line text-ink hover:bg-paper"}`}
+              >
+                <PocketBadge type={p.type} provider={p.provider} size={26} /> {p.name}
+              </button>
+            ))}
+            {personalPockets.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setPayPersonal(p.id)}
+                className={`flex shrink-0 items-center gap-2 rounded-full border border-dashed py-1 pr-3 pl-1 text-sm font-semibold transition ${payPersonal === p.id ? "border-gold bg-gold-soft/50 text-heading" : "border-line text-ink hover:bg-paper"}`}
+              >
+                <PocketBadge type={p.type} provider={p.provider} size={26} /> {p.name} <span className="text-[11px] font-medium text-muted">· pribadi</span>
+              </button>
+            ))}
           </div>
           {payPersonal && (
-            <>
-              <PocketPick label="Dari kantong pribadi:" list={personalPockets} value={payPersonal} onChange={setPayPersonal} />
-              <p className="mt-2 text-xs text-muted">
-                Biaya tetap masuk laporan {g.label}, saldo pribadi berkurang, dan dicatat sebagai <b className="text-heading">talangan</b> ({g.label} berutang ke Anda). Anggota lain hanya melihat &quot;Diambil dari {personalPockets.find((p) => p.id === payPersonal)?.name ?? "kantong"} Anda&quot;, tanpa saldonya. Nanti bisa dikembalikan atau dijadikan modal.
-              </p>
-            </>
+            <p className="mt-2 rounded-xl bg-gold-soft/40 px-3 py-2 text-xs text-muted">
+              🤝 Pakai uang pribadi: biaya tetap masuk laporan {g.label}, saldo {personalPockets.find((p) => p.id === payPersonal)?.name} berkurang, dan dicatat sebagai <b className="text-heading">talangan</b> ({g.label} berutang ke Anda). Anggota lain hanya melihat &quot;Diambil dari {personalPockets.find((p) => p.id === payPersonal)?.name} Anda&quot;, tanpa saldonya.
+            </p>
           )}
         </div>
       )}
