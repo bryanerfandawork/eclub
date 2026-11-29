@@ -7,7 +7,7 @@ import type { Factor } from "./disc/score";
 
 export type IncomeKind = "active" | "massive" | "passive";
 /** Satu kesibukan + penghasilannya. amount = rata-rata per bulan (untuk penghasilan tidak tetap: rata-rata dari months). */
-export type Source = { kind: IncomeKind; name: string; amount: number; role?: string; irregular?: boolean; months?: number[]; monthsAt?: string };
+export type Source = { kind: IncomeKind; name: string; amount: number; role?: string; irregular?: boolean; months?: number[]; monthsAt?: string; /** Terhubung ke Ruang Kerja (perusahaan/project), satu sumber data dengan tim & keuangan project. */ ws?: string };
 export type Expense = { name: string; amount: number };
 export type Plan = { name: string; target: number };
 export type Situation = { role: string; detail: string };
@@ -332,6 +332,7 @@ export function cleanProfile(raw: unknown): IncomeProfile {
         const row: Source = { kind: kinds.includes(s?.kind as IncomeKind) ? (s.kind as IncomeKind) : "active", name: String(s?.name ?? "").trim().slice(0, 60), amount: months?.length ? avgMonths(months) : num(s?.amount) };
         const role = String(s?.role ?? "").trim().slice(0, 60);
         if (role) row.role = role;
+        if (/^[0-9a-f-]{36}$/.test(String(s?.ws ?? ""))) row.ws = String(s.ws);
         if (irregular) {
           row.irregular = true;
           if (months?.length) row.months = months;

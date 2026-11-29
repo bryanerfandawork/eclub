@@ -5,14 +5,37 @@ import { getDiscResult } from "@/lib/disc/server";
 import type { Factor } from "@/lib/disc/score";
 import { DEFAULT_EXPENSES, EMPTY_PROFILE, recommend } from "@/lib/income";
 import { getFinanceHint, getIncomeProfile } from "@/lib/income-server";
-import { getLimit } from "@/lib/plans";
 import { isEmergency } from "@/lib/types";
+import { getMyWorkspaces } from "@/lib/team";
+import { getDealSummaries } from "@/lib/project-money-server";
+import { getBooks } from "@/lib/finance-server";
+import { getAccount, getLimit, isAdmin } from "@/lib/plans";
+import { PAY_LABEL } from "@/lib/project-money";
+import { rupiah } from "@/lib/format";
 
 const GENERIC = ["Reseller / dropship produk", "Makanan beku / katering online", "Jasa kelola media sosial", "Kelas online kecil", "Produk digital (template, ebook)"];
 
 /** Halaman Peta Income: mode "kondisi" (langkah 2) atau "rencana" (langkah 4). */
 export async function IncomePage({ mode }: { mode: "kondisi" | "rencana" }) {
-  const [saved, dreams, disc, hint, recoLimit] = await Promise.all([getIncomeProfile(), getDreams(), getDiscResult(), getFinanceHint(), getLimit("income_reco")]);
+  const [saved, dreams, disc, hint, recoLimit, wsList, books, acc] = await Promise.all([getIncomeProfile(), getDreams(), getDiscResult(), getFinanceHint(), getLimit("income_reco"), getMyWorkspaces(), getBooks(), getAccount()]);
+  // Kesibukan ↔ Ruang Kerja: ringkasan project (pemilik) atau buku usaha yang terhubung.
+  const deals = await getDealSummaries(wsList.filter((w) => w.role === "owner" && w.kind === "project").map((w) => w.id));
+  const workspaces = wsList
+    .filter((w) => !w.archived)
+    .map((w) => {
+      const d = deals[w.id];
+      const book = books.find((b) => b.workspace_id === w.id && b.status === "active");
+      const info =
+        d && d.status !== "none"
+          ? `Nilai ${rupiah(d.value)} · laba ${rupiah(d.net)} · ${d.closed ? "selesai" : PAY_LABEL[d.status].toLowerCase()}${d.left > 0 && !d.closed ? ` (sisa ${rupiah(d.left)})` : ""}.`
+          : book
+            ? `Keuangan usaha tercatat di buku "${book.name}".`
+            : w.role !== "owner"
+              ? `Anda ikut tim di sini · ${w.mine} tugas untuk Anda.`
+              : null;
+      const href = w.kind === "project" && w.role === "owner" ? `/tim/${w.id}?tab=keuangan` : book ? `/keuangan?b=${book.id}` : `/tim/${w.id}`;
+      return { id: w.id, name: w.name, kind: w.kind, info, href };
+    });
   const initial = saved ?? { ...EMPTY_PROFILE, expenses: DEFAULT_EXPENSES.map((name) => ({ name, amount: 0 })) };
   const nat = disc?.result?.natural;
   const order = nat?.values ? (Object.entries(nat.values) as [Factor, number][]).sort((a, b) => b[1] - a[1]).map(([f]) => f) : [];
@@ -36,6 +59,8 @@ export async function IncomePage({ mode }: { mode: "kondisi" | "rencana" }) {
           return e ? { id: e.id, target: e.target_amount ?? 0, saved: e.saved_amount } : null;
         })()}
         ideas={ideas}
+        workspaces={workspaces}
+        canCreateWs={acc.plan === "plus" || isAdmin(acc.role)}
       />
     </>
   );

@@ -1,5 +1,6 @@
 import {
   Award,
+  Briefcase,
   BarChart3,
   BookOpen,
   Radar,
@@ -72,6 +73,7 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
       { label: "Peta Income", href: "/income", icon: TrendingUp },
       { label: "Keuangan", href: "/keuangan", icon: Wallet },
       { label: "Kekayaan Bersih", href: "/keuangan/kekayaan", icon: Landmark },
+      { label: "Project & Piutang", href: "/keuangan/project", icon: Briefcase },
     ],
   },
   {

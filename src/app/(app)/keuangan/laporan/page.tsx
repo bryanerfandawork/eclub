@@ -151,10 +151,11 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
               <>
                 <Row label="Uang di kantong" value={nw.cash} sub />
                 <Row label="Piutang talangan usaha" value={nw.receivable} sub />
+                {nw.projectDue > 0 && <Row label="Piutang project (belum dibayar klien)" value={nw.projectDue} sub />}
                 {assets.filter((a) => groupOf(a) !== "debt").map((a) => (
                   <Row key={a.id} label={`${KINDS[a.kind].emoji} ${a.name}`} value={nowValue(a)} sub />
                 ))}
-                <Row label="Total aset" value={nw.cash + nw.receivable + nw.invest + nw.other} bold />
+                <Row label="Total aset" value={nw.cash + nw.receivable + nw.projectDue + nw.invest + nw.other} bold />
                 {assets.filter((a) => groupOf(a) === "debt").map((a) => (
                   <Row key={a.id} label={`${KINDS[a.kind].emoji} ${a.name}`} value={-nowValue(a)} sub />
                 ))}

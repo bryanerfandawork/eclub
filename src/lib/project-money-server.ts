@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 import { dealSummary, type Deal, type DealCost, type DealDream, type DealPayment } from "./project-money";
@@ -40,4 +41,45 @@ export async function getDealSummaries(ws: string[]) {
     out[id] = { ...dealSummary({ value: Number(row.value) }, costs, pays), closed: !!row.closed_at };
   }
   return out;
+}
+
+export type MyProject = { id: string; name: string; end_date: string | null; archived: boolean; client: string | null; pay_due: string | null; work_done: boolean } & ReturnType<typeof dealSummary> & { closed: boolean };
+
+/** Semua project milik saya + status bayarnya (halaman Keuangan › Project, kekayaan bersih, pengingat). */
+async function getMyProjectsRaw(): Promise<MyProject[] | null> {
+  if (isDemoMode) return [];
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return [];
+  const [{ data: ws }, d, c, p] = await Promise.all([
+    supabase.from("workspaces").select("id, name, end_date, archived").eq("owner_id", user.id).eq("kind", "project").order("created_at", { ascending: false }),
+    supabase.from("ws_deals").select("workspace_id, value, client_name, pay_due, work_done_at, closed_at"),
+    supabase.from("ws_deal_costs").select("workspace_id, amount"),
+    supabase.from("ws_deal_payments").select("workspace_id, amount"),
+  ]);
+  if (d.error) return null;
+  const deals = (d.data ?? []) as { workspace_id: string; value: number; client_name: string | null; pay_due: string | null; work_done_at: string | null; closed_at: string | null }[];
+  return ((ws ?? []) as { id: string; name: string; end_date: string | null; archived: boolean }[]).map((w) => {
+    const deal = deals.find((x) => x.workspace_id === w.id);
+    const costs = ((c.data ?? []) as { workspace_id: string; amount: number }[]).filter((x) => x.workspace_id === w.id);
+    const pays = ((p.data ?? []) as { workspace_id: string; amount: number }[]).filter((x) => x.workspace_id === w.id);
+    return {
+      ...w,
+      client: deal?.client_name ?? null,
+      pay_due: deal?.pay_due ?? null,
+      work_done: !!deal?.work_done_at,
+      closed: !!deal?.closed_at,
+      ...dealSummary(deal ? { value: Number(deal.value) } : null, costs, pays),
+    };
+  });
+}
+export const getMyProjects = cache(getMyProjectsRaw);
+
+/** Uang project yang belum dibayar klien (piutang project). */
+export async function getProjectDue() {
+  const list = (await getMyProjects()) ?? [];
+  const open = list.filter((x) => !x.closed && (x.status === "unpaid" || x.status === "partial"));
+  return { count: open.length, left: open.reduce((n, x) => n + x.left, 0), list: open };
 }

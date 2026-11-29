@@ -107,7 +107,7 @@ export default async function WorkspacePage({
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-heading lg:text-3xl">{ws.name}</h1>
         {ws.description && <p className="mt-1 max-w-2xl text-sm text-muted">{ws.description}</p>}
-        {owner && (
+        {owner && ws.kind === "company" && (
           <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-gold-soft px-3 py-1 text-xs font-semibold text-heading">
             <Sparkles className="h-3.5 w-3.5 text-gold" />
             {dreamTitle ? `Mendukung mimpi: ${dreamTitle}` : <Link href={`/tim/${id}?tab=pengaturan`}>Kaitkan ke mimpi Anda (opsional) ›</Link>}
@@ -753,7 +753,18 @@ export default async function WorkspacePage({
             )}
           </section>
 
-          {owner && (
+          {owner && ws.kind === "project" && (
+            <section className="rounded-2xl border border-gold/50 bg-gold-soft p-5">
+              <h2 className="flex items-center gap-2 font-bold text-heading">
+                <Sparkles className="h-5 w-5 text-gold" /> Uang project & mimpi
+              </h2>
+              <p className="mt-1 text-sm text-ink">Nilai, biaya, laba bersih, pembayaran klien, dan pembagian laba ke mimpi Anda ada di tab Keuangan.</p>
+              <Link href={`/tim/${id}?tab=keuangan`} className="mt-2 inline-block text-sm font-semibold text-brand">
+                Buka Keuangan project ›
+              </Link>
+            </section>
+          )}
+          {owner && ws.kind === "company" && (
             <section className="rounded-2xl border border-gold/50 bg-gold-soft p-5">
               <h2 className="flex items-center gap-2 font-bold text-heading">
                 <Sparkles className="h-5 w-5 text-gold" /> Hasil kerja untuk mimpi
