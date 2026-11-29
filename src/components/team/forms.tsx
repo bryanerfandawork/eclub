@@ -4,6 +4,8 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { Send, UserPlus } from "lucide-react";
 import { addComment, addGoal, addItem, postMessage, addSection, addTask, createWorkspace, inviteByUsername, joinByCode, saveTaskResult, setTaskStatus, setUsername, updateTask, updateWorkspace } from "@/app/actions/team";
 import { rupiah } from "@/lib/format";
+import { MoneyInput } from "@/components/money-input";
+import { CLIENT_LABEL, type ClientType } from "@/lib/project-money";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
 import type { FormState } from "@/app/actions/auth";
@@ -169,26 +171,35 @@ function useResetOnSuccess(state: FormState) {
   return ref;
 }
 
-export function CreateWorkspaceForm({ dreams }: { dreams: Opt[] }) {
+/**
+ * Satu-satunya form untuk membuat Perusahaan / Project. Dipakai di menu Tim dan di Keuangan › Project,
+ * hasilnya sama persis (ruang kerja + data klien & nilai untuk project).
+ * `kind` diisi = jenisnya dikunci (mis. dari Keuangan › Project).
+ */
+export function CreateWorkspaceForm({ dreams, kind: fixed }: { dreams: Opt[]; kind?: "company" | "project" }) {
   const [state, action] = useActionState<FormState, FormData>(createWorkspace, undefined);
-  const [kind, setKind] = useState<"company" | "project">("company");
+  const [kind, setKind] = useState<"company" | "project">(fixed ?? "company");
   return (
     <form action={action} className="space-y-3">
-      <div className="grid grid-cols-2 gap-2">
-        {(
-          [
-            ["company", "🏢 Perusahaan", "Jangka panjang, mis. usaha Anda"],
-            ["project", "🎯 Project", "Ada tanggal selesai, mis. event"],
-          ] as const
-        ).map(([k, t, d]) => (
-          <label key={k} className={`cursor-pointer rounded-xl border p-3 text-sm ${kind === k ? "border-brand bg-brand/5" : "border-line"}`}>
-            <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="sr-only" />
-            <b className="block text-heading">{t}</b>
-            <span className="text-xs text-muted">{d}</span>
-          </label>
-        ))}
-      </div>
-      <input name="name" className="input" placeholder={kind === "project" ? "Nama project, mis. Bazar Ramadan 2027" : "Nama perusahaan, mis. Katering Bu Ani"} maxLength={60} required />
+      {fixed ? (
+        <input type="hidden" name="kind" value={fixed} />
+      ) : (
+        <div className="grid grid-cols-2 gap-2">
+          {(
+            [
+              ["company", "🏢 Perusahaan", "Jangka panjang, mis. usaha Anda"],
+              ["project", "🎯 Project", "Ada tanggal selesai, mis. event"],
+            ] as const
+          ).map(([k, t, d]) => (
+            <label key={k} className={`cursor-pointer rounded-xl border p-3 text-sm ${kind === k ? "border-brand bg-brand/5" : "border-line"}`}>
+              <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="sr-only" />
+              <b className="block text-heading">{t}</b>
+              <span className="text-xs text-muted">{d}</span>
+            </label>
+          ))}
+        </div>
+      )}
+      <input name="name" className="input" placeholder={kind === "project" ? "Nama project, mis. Pelatihan UMKM Kota Jogja" : "Nama perusahaan, mis. Katering Bu Ani"} maxLength={60} required />
       {kind === "project" && (
         <label className="block">
           <span className="label">Tanggal selesai (boleh dikosongkan)</span>
@@ -196,8 +207,36 @@ export function CreateWorkspaceForm({ dreams }: { dreams: Opt[] }) {
         </label>
       )}
       <textarea name="description" rows={2} className="input text-sm" placeholder="Keterangan singkat (opsional)" maxLength={300} />
-      <DreamSelect dreams={dreams} />
-      <SubmitButton className="btn-primary w-full">Buat ruang kerja</SubmitButton>
+      {kind === "project" ? (
+        <fieldset className="space-y-3 rounded-xl bg-paper p-3">
+          <legend className="sr-only">Uang project</legend>
+          <p className="text-sm font-semibold text-heading">
+            💰 Uang project <span className="font-normal text-muted">(opsional, bisa diisi nanti)</span>
+          </p>
+          <p className="-mt-2 text-xs text-muted">🔒 Hanya Anda yang melihat. Laba nanti bisa dibagi ke beberapa mimpi di tab Keuangan.</p>
+          <label className="block">
+            <span className="label">Nilai project</span>
+            <MoneyInput name="value" placeholder="mis. 4.000.000" />
+          </label>
+          <div className="grid gap-3 sm:grid-cols-[auto_1fr]">
+            <select name="client_type" defaultValue="client" className="input" aria-label="Jenis klien">
+              {(Object.keys(CLIENT_LABEL) as ClientType[]).map((k) => (
+                <option key={k} value={k}>
+                  {CLIENT_LABEL[k]}
+                </option>
+              ))}
+            </select>
+            <input name="client_name" className="input" maxLength={120} placeholder="Nama instansi / klien / kolaborator" />
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <input name="pic_name" className="input" maxLength={80} placeholder="Nama PIC" />
+            <input name="pic_wa" className="input" inputMode="tel" maxLength={20} placeholder="WA PIC, mis. 0812 3456 7890" />
+          </div>
+        </fieldset>
+      ) : (
+        <DreamSelect dreams={dreams} />
+      )}
+      <SubmitButton className="btn-primary w-full">{kind === "project" ? "Buat project" : "Buat ruang kerja"}</SubmitButton>
       <FormMessage state={state} />
     </form>
   );

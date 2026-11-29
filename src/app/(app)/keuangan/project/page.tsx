@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, ChevronRight } from "lucide-react";
 import { PageHeader } from "@/components/ui";
-import { NewProjectForm } from "@/components/team/project-money-forms";
+import { CreateWorkspaceForm } from "@/components/team/forms";
 import { getAccount, isAdmin } from "@/lib/plans";
 import { getMyProjects } from "@/lib/project-money-server";
 import { PAY_LABEL } from "@/lib/project-money";
@@ -77,9 +77,9 @@ export default async function ProjectMoneyPage() {
         <aside className="lg:col-span-2">
           <section className="card p-5">
             <h2 className="mb-1 font-bold text-heading">Project baru</h2>
-            <p className="mb-3 text-xs text-muted">Project otomatis jadi Ruang Kerja: Anda bisa memecah tugas, mengajak tim, dan mencatat pembayaran di tempat yang sama.</p>
+            <p className="mb-3 text-xs text-muted">Form ini sama dengan form Buat ruang kerja di menu Tim. Project otomatis jadi Ruang Kerja: Anda bisa memecah tugas, mengajak tim, dan mencatat pembayaran di tempat yang sama.</p>
             {plus ? (
-              <NewProjectForm />
+              <CreateWorkspaceForm dreams={[]} kind="project" />
             ) : (
               <p className="rounded-xl bg-gold-soft p-3 text-sm text-heading">
                 Membuat project khusus member Plus. <Link href="/paket" className="font-semibold text-brand">Lihat paket Plus ›</Link>

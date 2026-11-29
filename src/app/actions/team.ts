@@ -7,6 +7,7 @@ import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { notifyTeam } from "@/lib/team-notify";
 import { todayJakarta } from "@/lib/format";
+import { normalizeWa } from "@/lib/project-money";
 import type { FormState } from "./auth";
 
 const DEMO = "Mode demo: data belum bisa disimpan.";
@@ -45,13 +46,30 @@ export async function createWorkspace(_: FormState, f: FormData): Promise<FormSt
   const name = str(f, "name", 60);
   const kind = str(f, "kind") === "project" ? "project" : "company";
   const end = str(f, "end_date");
-  if (!name) return { error: "Tulis nama perusahaan atau project-nya." };
+  if (!name) return { error: kind === "project" ? "Tulis nama project-nya." : "Tulis nama perusahaan atau project-nya." };
   if (kind === "project" && end && !isDate(end)) return { error: "Tanggal selesai tidak valid." };
+  // Data uang project (opsional). Dicek dulu supaya ruang kerja tidak terlanjur dibuat bila WA salah.
+  const waRaw = kind === "project" ? str(f, "pic_wa", 30) : "";
+  const wa = waRaw ? normalizeWa(waRaw) : null;
+  if (waRaw && !wa) return { error: "Nomor WA PIC belum benar. Contoh: 0812 3456 7890." };
+  const value = kind === "project" ? Math.max(0, Math.round(Number(String(f.get("value") ?? "").replace(/\D/g, "")) || 0)) : 0;
   const { supabase } = await me();
-  const { data, error } = await supabase.rpc("ws_create", { p_name: name, p_kind: kind, p_end: end || null, p_desc: str(f, "description", 300) || null, p_dream: isId(str(f, "dream_id")) ? str(f, "dream_id") : null });
+  const { data, error } = await supabase.rpc("ws_create", { p_name: name, p_kind: kind, p_end: end || null, p_desc: str(f, "description", 300) || null, p_dream: kind === "company" && isId(str(f, "dream_id")) ? str(f, "dream_id") : null });
   if (error || !data) return { error: dbError(error, "Gagal membuat ruang kerja. Coba lagi.") };
+  const client = str(f, "client_name", 120);
+  const pic = str(f, "pic_name", 80);
+  let money = false;
+  if (kind === "project" && (value > 0 || client || pic || wa)) {
+    const type = str(f, "client_type");
+    // Gagal diam-diam bila SQL 033 belum dijalankan: ruang kerjanya tetap jadi.
+    const { error: e } = await supabase
+      .from("ws_deals")
+      .upsert({ workspace_id: data, client_type: ["instansi", "client", "kolaborator"].includes(type) ? type : "client", client_name: client || null, pic_name: pic || null, pic_wa: wa, value }, { onConflict: "workspace_id" });
+    money = !e;
+  }
   refresh();
-  redirect(`/tim/${data}?tab=anggota&baru=1`);
+  if (kind === "project") revalidatePath("/keuangan", "layout");
+  redirect(money ? `/tim/${data}?tab=keuangan&baru=1` : `/tim/${data}?tab=anggota&baru=1`);
 }
 
 export async function updateWorkspace(_: FormState, f: FormData): Promise<FormState> {

@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { todayJakarta } from "@/lib/format";
@@ -230,33 +229,4 @@ export async function markReminded(ws: string) {
   const { supabase } = await me();
   await supabase.from("ws_deals").upsert({ workspace_id: ws, reminded_at: new Date().toISOString() }, { onConflict: "workspace_id" });
   revalidatePath(`/tim/${ws}`);
-}
-
-/** Buat project langsung dari menu Keuangan: ruang kerja jenis Project + data klien & nilai sekaligus. */
-export async function createProject(_: FormState, f: FormData): Promise<FormState> {
-  if (isDemoMode) return { error: DEMO };
-  const name = str(f, "name", 60);
-  const end = str(f, "end_date");
-  if (!name) return { error: "Tulis nama project-nya." };
-  const waRaw = str(f, "pic_wa", 30);
-  const wa = waRaw ? normalizeWa(waRaw) : null;
-  if (waRaw && !wa) return { error: "Nomor WA belum benar. Contoh: 0812 3456 7890." };
-  const { supabase } = await me();
-  const { data: id, error } = await supabase.rpc("ws_create", { p_name: name, p_kind: "project", p_end: isDate(end) ? end : null, p_desc: null, p_dream: null });
-  if (error || !id) return { error: error?.code === "P0001" && error.message ? error.message : "Gagal membuat project. Membuat project/ruang kerja khusus member Plus." };
-  const type = str(f, "client_type");
-  await supabase.from("ws_deals").upsert(
-    {
-      workspace_id: id,
-      client_type: ["instansi", "client", "kolaborator"].includes(type) ? type : "client",
-      client_name: str(f, "client_name", 120) || null,
-      pic_name: str(f, "pic_name", 80) || null,
-      pic_wa: wa,
-      value: money(f, "value"),
-    },
-    { onConflict: "workspace_id" },
-  );
-  refresh(id as string);
-  revalidatePath("/keuangan/project");
-  redirect(`/tim/${id}?tab=keuangan`);
 }
