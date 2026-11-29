@@ -14,7 +14,7 @@ import { PageHeader } from "@/components/ui";
 import { BOOK_EMOJI, ROLE_LABEL, catInfo, setEffect, setSummary, WALLET_LABEL, bookWallet, type Book, type Tx, type Wallet } from "@/lib/finance";
 import { getFinance, getMonthly, getViewTxs } from "@/lib/finance-server";
 import { getDreams } from "@/lib/data";
-import { getAdvances } from "@/lib/networth-server";
+import { getAdvances, getBookAdvances } from "@/lib/networth-server";
 import { getProjectDue } from "@/lib/project-money-server";
 import { AdvanceActions } from "./kekayaan/client";
 import { earmarked } from "@/lib/pockets";
@@ -87,6 +87,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
   }
   const who = (t: Tx) => (book && t.user_id && t.user_id !== me.user?.id ? people.get(t.user_id) : null);
 
+  const bookAdv = book && canManage ? await getBookAdvances(book.id) : [];
   const groups = new Map<string, Tx[]>();
   for (const t of mine) groups.set(t.tx_date, [...(groups.get(t.tx_date) ?? []), t]);
 
@@ -198,17 +199,27 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
           </Link>
         </div>
       )}
-      {book && canManage && (adv.get(book.id) ?? 0) > 0 && (
+      {book && bookAdv.length > 0 && (
         <section className="mt-3 rounded-2xl border border-gold/50 bg-gold-soft/40 p-4">
-          <p className="text-sm text-heading">
-            🤝 <b>{book.name}</b> masih berutang ke Anda <b>{rupiah(adv.get(book.id) ?? 0)}</b> (biaya yang Anda talangi pakai uang pribadi).
-          </p>
-          <AdvanceActions
-            bookId={book.id}
-            left={adv.get(book.id) ?? 0}
-            bizPockets={myPockets.map((p) => ({ id: p.id, name: p.name, balance: p.balance }))}
-            personal={pockets.filter((p) => !p.book_id && p.own !== false && p.wallet === "personal").map((p) => ({ id: p.id, name: p.name, balance: p.balance }))}
-          />
+          <p className="text-sm font-bold text-heading">🤝 Utang {book.name} ke anggota (talangan)</p>
+          <p className="text-xs text-muted">Biaya yang dibayar pakai uang pribadi anggota dan belum dikembalikan.</p>
+          <ul className="mt-2 space-y-1 text-sm">
+            {bookAdv.map((a) => (
+              <li key={a.user_id} className="flex items-center justify-between">
+                <span className="text-ink">{a.name}</span>
+                <b className="text-heading">{rupiah(a.left)}</b>
+              </li>
+            ))}
+          </ul>
+          {(adv.get(book.id) ?? 0) > 0 && (
+            <AdvanceActions
+              bookId={book.id}
+              left={adv.get(book.id) ?? 0}
+              bizPockets={myPockets.map((p) => ({ id: p.id, name: p.name, balance: p.balance }))}
+              personal={pockets.filter((p) => !p.book_id && p.own !== false && p.wallet === "personal").map((p) => ({ id: p.id, name: p.name, balance: p.balance }))}
+            />
+          )}
+          {bookAdv.some((a) => !a.me) && <p className="mt-2 text-[11px] text-muted">Talangan anggota lain dikembalikan oleh anggota itu sendiri dari akunnya.</p>}
         </section>
       )}
       {view.key === "" && (
@@ -438,7 +449,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
                             <span className="min-w-0 flex-1">
                               <span className="block truncate text-sm font-semibold text-heading">{c.label}</span>
                               <span className="block truncate text-xs text-muted">
-                                {[t.kind === "transfer" && t.to_pocket_id ? `${pname(t.pocket_id) ?? "Pribadi"} → ${pname(t.to_pocket_id) ?? "Pribadi"}` : pname(t.pocket_id), t.note, who(t) ? `oleh ${who(t)}` : null, t.source === "scan" ? "📸" : t.source === "chat" ? "💬" : null].filter(Boolean).join(" · ")}
+                                {[t.payer_label && t.kind === "out" ? `Diambil dari ${t.payer_label}` : t.kind === "transfer" && t.to_pocket_id ? `${pname(t.pocket_id) ?? t.payer_label ?? "Pribadi"} → ${pname(t.to_pocket_id) ?? "Pribadi"}` : pname(t.pocket_id), t.note, who(t) ? `oleh ${who(t)}` : null, t.source === "scan" ? "📸" : t.source === "chat" ? "💬" : null].filter(Boolean).join(" · ")}
                               </span>
                             </span>
                             {t.kind === "transfer" && v === 0 ? (

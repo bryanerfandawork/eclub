@@ -278,7 +278,7 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
   const ownPockets = pockets.filter((p) => p.own !== false);
   const date = day === "custom" ? custom : jakarta(Number(day));
   const personalPockets = pockets.filter((p) => !p.book_id && p.own !== false && p.wallet === "personal");
-  const canAdvance = kind === "out" && !!g.key && wallet === "business" && managed.has(g.key) && personalPockets.length > 0;
+  const canAdvance = kind === "out" && !!g.key && managed.has(g.key) && personalPockets.length > 0;
   const tone = kind === "in" ? "text-success" : kind === "out" ? "text-brand" : "text-heading";
 
   if (state?.message)
@@ -371,7 +371,7 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
           <p className="mb-1.5 text-xs font-medium text-muted">Dibayar pakai:</p>
           <div className="grid grid-cols-2 gap-1 rounded-xl bg-white p-1 text-sm font-semibold">
             <button type="button" onClick={() => setPayPersonal("")} className={`rounded-lg py-1.5 ${!payPersonal ? "bg-brand text-white" : "text-muted"}`}>
-              🏪 Kas usaha
+              {wallet === "business" ? "🏪 Kas usaha" : "👨‍👩‍👧 Kas keluarga"}
             </button>
             <button type="button" onClick={() => setPayPersonal(personalPockets[0].id)} className={`rounded-lg py-1.5 ${payPersonal ? "bg-brand text-white" : "text-muted"}`}>
               🙂 Uang pribadi
@@ -381,7 +381,7 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
             <>
               <PocketPick label="Dari kantong pribadi:" list={personalPockets} value={payPersonal} onChange={setPayPersonal} />
               <p className="mt-2 text-xs text-muted">
-                Biaya tetap masuk laporan {g.label}, saldo pribadi berkurang, dan dicatat sebagai <b className="text-heading">talangan</b> (usaha berutang ke Anda). Nanti bisa dikembalikan atau dijadikan modal di halaman Kekayaan Bersih.
+                Biaya tetap masuk laporan {g.label}, saldo pribadi berkurang, dan dicatat sebagai <b className="text-heading">talangan</b> ({g.label} berutang ke Anda). Anggota lain hanya melihat &quot;Diambil dari {personalPockets.find((p) => p.id === payPersonal)?.name ?? "kantong"} Anda&quot;, tanpa saldonya. Nanti bisa dikembalikan atau dijadikan modal.
               </p>
             </>
           )}

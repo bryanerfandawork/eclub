@@ -4,6 +4,7 @@ import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 import { getAccount, isAdmin } from "./plans";
 import { getBooks, getPockets } from "./finance-server";
+import { getMe } from "./me";
 import { KINDS, groupOf, nowValue, type Asset } from "./networth";
 import { SOURCE_LABEL, cryptoPrice, goldPrice, stockPrice } from "./prices";
 import { getProjectDue } from "./project-money-server";
@@ -12,8 +13,9 @@ import { getProjectDue } from "./project-money-server";
 async function getAdvancesRaw(): Promise<Map<string, number>> {
   const out = new Map<string, number>();
   if (isDemoMode) return new Map([["bk1", 350_000]]);
-  const supabase = await createClient();
-  const { data, error } = await supabase.from("fin_advances").select("book_id, kind, amount").limit(10000);
+  const [supabase, me] = await Promise.all([createClient(), getMe()]);
+  // Hanya talangan saya sendiri (pengelola buku juga bisa melihat talangan anggota lain, SQL 033).
+  const { data, error } = await supabase.from("fin_advances").select("book_id, kind, amount").eq("user_id", me.user?.id ?? "").limit(10000);
   if (error) return out;
   for (const r of (data ?? []) as { book_id: string; kind: string; amount: number }[])
     out.set(r.book_id, (out.get(r.book_id) ?? 0) + (r.kind === "lend" ? 1 : -1) * Number(r.amount));
@@ -92,3 +94,21 @@ async function getNetWorthRaw(): Promise<NetWorth> {
   return { cash, receivable, projectDue, invest, other, debt, net, bizCash, total: net + bizCash - ownAdv, investCost };
 }
 export const getNetWorth = cache(getNetWorthRaw);
+
+/** Talangan semua anggota di satu buku (untuk pemilik/pengelola): siapa menalangi berapa. */
+export async function getBookAdvances(bookId: string): Promise<{ user_id: string; name: string; left: number; me: boolean }[]> {
+  if (isDemoMode) return [{ user_id: "demo", name: "Anda", left: 350_000, me: true }];
+  const [supabase, me] = await Promise.all([createClient(), getMe()]);
+  const [{ data, error }, { data: people }] = await Promise.all([
+    supabase.from("fin_advances").select("user_id, kind, amount").eq("book_id", bookId).limit(10000),
+    supabase.rpc("fin_book_people", { p_book: bookId }),
+  ]);
+  if (error) return [];
+  const sum = new Map<string, number>();
+  for (const r of (data ?? []) as { user_id: string; kind: string; amount: number }[]) sum.set(r.user_id, (sum.get(r.user_id) ?? 0) + (r.kind === "lend" ? 1 : -1) * Number(r.amount));
+  const names = new Map(((people ?? []) as { user_id: string; full_name: string | null }[]).map((p) => [p.user_id, (p.full_name ?? "Anggota").split(" ")[0]]));
+  return [...sum.entries()]
+    .filter(([, v]) => v > 0)
+    .map(([uid, left]) => ({ user_id: uid, name: uid === me.user?.id ? "Anda" : names.get(uid) ?? "Anggota", left, me: uid === me.user?.id }))
+    .sort((a, b) => Number(b.me) - Number(a.me) || b.left - a.left);
+}
