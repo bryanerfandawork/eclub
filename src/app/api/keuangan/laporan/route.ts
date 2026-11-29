@@ -104,7 +104,7 @@ export async function GET(request: Request) {
   ];
   tx.getRow(1).font = { bold: true };
   for (const t of r.cf.txs) {
-    const x = tx.addRow([t.tx_date, catInfo(t).label, t.kind === "transfer" ? `${pname.get(t.pocket_id ?? "") ?? "-"} → ${pname.get(t.to_pocket_id ?? "") ?? "-"}` : pname.get(t.pocket_id ?? "") ?? "", setEffect(t, set), t.note ?? ""]);
+    const x = tx.addRow([t.tx_date, catInfo(t).label, t.kind === "transfer" ? `${pname.get(t.pocket_id ?? "") ?? t.payer_label ?? "-"} → ${pname.get(t.to_pocket_id ?? "") ?? "-"}` : t.payer_label ? `${pname.get(t.pocket_id ?? "") ?? ""} (diambil dari ${t.payer_label})` : pname.get(t.pocket_id ?? "") ?? "", setEffect(t, set), t.note ?? ""]);
     x.getCell(4).numFmt = RP;
   }
 
