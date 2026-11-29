@@ -232,7 +232,7 @@ export function WorkspaceSettingsForm({ id, name, kind, end, description, dreams
         <span className="label">Keterangan</span>
         <textarea name="description" rows={2} defaultValue={description ?? ""} className="input text-sm" maxLength={300} />
       </label>
-      <DreamSelect dreams={dreams} value={dreamId} />
+      {k === "company" ? <DreamSelect dreams={dreams} value={dreamId} /> : <p className="rounded-xl bg-paper p-3 text-xs text-muted">Untuk project, laba bisa dibagi ke beberapa mimpi di tab <b>Keuangan</b>.</p>}
       {requireProof !== undefined && (
         <label className="flex items-start gap-2 rounded-xl bg-paper p-3 text-sm">
           <input type="hidden" name="proof_field" value="1" />

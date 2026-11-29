@@ -20,6 +20,7 @@ import { isDemoMode } from "@/lib/supabase/config";
 import type { DailyAction } from "@/lib/types";
 import { getManagedAlerts, getMyTeamItems, getMyTeamTasks, getTeamState } from "@/lib/team";
 import { toggleItem } from "@/app/actions/team";
+import { getProjectDue } from "@/lib/project-money-server";
 import { NeedsAction } from "@/components/team/needs-action";
 import { TaskRow } from "@/components/team/task-row";
 import { FolderKanban } from "lucide-react";
@@ -42,7 +43,10 @@ export default async function TodayPage() {
     getLimit("daily_action"),
   ]);
   const [fin, finToday, acc, teamTasks, team] = await Promise.all([getFinance(today.slice(0, 7)), getFinToday(), getAccount(), getMyTeamTasks(today, tomorrow), getTeamState(), ]);
-  const teamItems = (await getMyTeamItems(today, tomorrow)).filter((i) => (i.plan_date ?? today) <= today);
+  const [teamItemsAll, projectDue] = await Promise.all([getMyTeamItems(today, tomorrow), getProjectDue()]);
+  const teamItems = teamItemsAll.filter((i) => (i.plan_date ?? today) <= today);
+  // Project yang sudah waktunya dibayar (perkiraan tanggal bayar / tanggal selesai lewat) tapi belum lunas.
+  const toCollect = projectDue.list.filter((p) => (p.pay_due ?? p.end_date ?? "9999") <= today);
   const alerts = await getManagedAlerts(today);
   const simple = team.simple;
   const teamNow = teamTasks.filter((t) => t.plan_date <= today);
@@ -111,7 +115,7 @@ export default async function TodayPage() {
   };
 
   // Pekerjaan Tim: tugas dari ruang kerja, terpisah dari rencana pribadi dan tidak dihitung di batas paket gratis.
-  const teamSection = (teamTasks.length > 0 || teamItems.length > 0 || simple || team.workspaces > 0) && (
+  const teamSection = (teamTasks.length > 0 || teamItems.length > 0 || toCollect.length > 0 || simple || team.workspaces > 0) && (
     <section className="card p-5 lg:p-6">
       <div className="flex items-center justify-between">
         <h2 className="flex items-center gap-2 font-bold text-heading">
@@ -160,6 +164,15 @@ export default async function TodayPage() {
             ))}
           </ul>
         </div>
+      )}
+      {toCollect.length > 0 && (
+        <Link href="/keuangan/project" className="mt-3 block rounded-xl border border-danger/30 bg-danger/5 p-3 text-sm">
+          <b className="text-danger">💰 {toCollect.length} project sudah waktunya dibayar</b>
+          <span className="block text-xs text-ink">
+            {toCollect.slice(0, 2).map((p) => `${p.name} (sisa ${rupiah(p.left)})`).join(", ")}
+            {toCollect.length > 2 ? ", …" : ""} · Ingatkan klien lewat WA ›
+          </span>
+        </Link>
       )}
       {teamTomorrow.length > 0 && <p className="mt-2 text-xs text-muted">Besok: {teamTomorrow.length} tugas tim menunggu.</p>}
       <Link href="/tim" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand">

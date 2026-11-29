@@ -16,7 +16,13 @@ type Props = {
   mode: "kondisi" | "rencana";
   ideas: string[];
   emergency?: { id: string; target: number; saved: number } | null;
+  /** Ruang kerja saya (perusahaan/project) untuk dihubungkan ke kesibukan. */
+  workspaces?: { id: string; name: string; kind: "company" | "project"; info: string | null; href: string }[];
+  canCreateWs?: boolean;
 };
+
+/** Kesibukan yang wajar punya perusahaan/project sendiri atau ikut tim. */
+const NO_WS_ROLES = ["Pelajar / mahasiswa", "Ibu / bapak rumah tangga", "Sedang mencari kerja", "Investasi / sewa aset"];
 
 const rp = (n: number) => (n < 0 ? "-" : "") + "Rp" + Math.abs(Math.round(n)).toLocaleString("id-ID");
 const KINDS: IncomeKind[] = ["active", "massive", "passive"];
@@ -148,7 +154,7 @@ function CatchUp({ at, behind, onSave }: { at: string; behind: number; onSave: (
   );
 }
 
-export function IncomeMap({ initial, isNew, dreams, hint, mode, ideas, emergency }: Props) {
+export function IncomeMap({ initial, isNew, dreams, hint, mode, ideas, emergency, workspaces = [], canCreateWs = false }: Props) {
   const [sources, setSources] = useState(() => {
     const rows = toRows(initial.situation, initial.sources);
     return withIds(rows.length ? rows : [{ kind: "active" as IncomeKind, name: "", amount: 0, role: "" }]);
@@ -234,6 +240,46 @@ export function IncomeMap({ initial, isNew, dreams, hint, mode, ideas, emergency
                       placeholder="Ceritakan singkat. Misal: staf admin di toko bangunan"
                       className="input mt-2 py-2"
                     />
+                    {x.role && !NO_WS_ROLES.includes(x.role) && (workspaces.length > 0 || canCreateWs) && (
+                      <div className="mt-2 rounded-lg bg-white p-2.5">
+                        <p className="text-[11px] font-semibold text-heading">Perusahaan / project di EClub (opsional)</p>
+                        {workspaces.length > 0 && (
+                          <select value={x.ws ?? ""} onChange={(e) => set({ ws: e.target.value || undefined })} className="input mt-1 py-2 text-sm">
+                            <option value="">Tidak dihubungkan</option>
+                            {workspaces.map((w) => (
+                              <option key={w.id} value={w.id}>
+                                {w.kind === "project" ? "🎯" : "🏢"} {w.name}
+                              </option>
+                            ))}
+                          </select>
+                        )}
+                        {(() => {
+                          const w = workspaces.find((v) => v.id === x.ws);
+                          if (w)
+                            return (
+                              <p className="mt-1 text-[11px] text-muted">
+                                {w.info ?? (w.kind === "project" ? "Isi nilai & biaya project di tab Keuangan." : "Tugas tim & keuangan usaha terhubung.")}{" "}
+                                <Link href={w.href} className="font-semibold text-brand">
+                                  Buka ›
+                                </Link>
+                              </p>
+                            );
+                          return canCreateWs ? (
+                            <p className="mt-1 text-[11px] text-muted">
+                              Punya usaha atau sering dapat project? Buat{" "}
+                              <Link href="/tim" className="font-semibold text-brand">
+                                perusahaan
+                              </Link>{" "}
+                              atau{" "}
+                              <Link href="/keuangan/project" className="font-semibold text-brand">
+                                project
+                              </Link>{" "}
+                              supaya tugas, tim, dan uangnya tercatat rapi.
+                            </p>
+                          ) : null;
+                        })()}
+                      </div>
+                    )}
 
                     <p className="mt-3 text-xs font-semibold text-heading">Penghasilan dari kesibukan ini</p>
                     <label className="mt-1.5 flex cursor-pointer items-center gap-2 text-xs text-ink">

@@ -5,6 +5,9 @@ import { PageHeader } from "@/components/ui";
 import { PendingButton } from "@/components/pending-button";
 import { CreateWorkspaceForm } from "@/components/team/forms";
 import { getAccount, isAdmin } from "@/lib/plans";
+import { getDealSummaries } from "@/lib/project-money-server";
+import { PAY_LABEL } from "@/lib/project-money";
+import { rupiah } from "@/lib/format";
 import { KIND_LABEL, ROLE_LABEL, getMyInvites, getMyWorkspaces, getNotices, getTeamState } from "@/lib/team";
 import { tanggalPendek } from "@/lib/format";
 import { getDreams } from "@/lib/data";
@@ -25,6 +28,7 @@ export default async function TeamPage() {
   const active = list.filter((w) => !w.archived);
   const archived = list.filter((w) => w.archived);
   const unread = notices.filter((n) => !n.read_at).length;
+  const deals = await getDealSummaries(list.filter((w) => w.role === "owner" && w.kind === "project").map((w) => w.id));
 
   return (
     <>
@@ -93,6 +97,11 @@ export default async function TeamPage() {
                       {w.late > 0 && (w.role !== "member" ? <b className="text-danger"> · {w.late} terlambat</b> : null)}
                       {w.kind === "project" && w.end_date ? ` · selesai ${tanggalPendek(w.end_date)}` : ""}
                     </span>
+                    {deals[w.id] && deals[w.id].status !== "none" && (
+                      <span className={`mt-2 self-start rounded-full px-2.5 py-0.5 text-xs font-semibold ${deals[w.id].closed || deals[w.id].status === "paid" ? "bg-success/10 text-success" : "bg-danger/10 text-danger"}`}>
+                        💰 {deals[w.id].closed ? "Selesai & lunas" : deals[w.id].status === "paid" ? "Lunas" : `${PAY_LABEL[deals[w.id].status]} · sisa ${rupiah(deals[w.id].left)}`}
+                      </span>
+                    )}
                     <span className="mt-auto inline-flex items-center gap-1 pt-3 text-sm font-semibold text-brand">
                       Buka <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
                     </span>

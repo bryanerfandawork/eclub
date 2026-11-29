@@ -1,4 +1,4 @@
--- 033: Talangan di buku bersama (usaha & keluarga).
+-- 034: Talangan di buku bersama (usaha & keluarga).
 --   - Pemilik/pengelola buku boleh membayar biaya buku pakai kantong pribadinya sendiri.
 --   - Anggota lain melihat "Diambil dari <nama kantong> <nama>", tanpa bisa melihat saldo kantong pribadi itu.
 --   - Pemilik/pengelola buku melihat daftar "Utang ke anggota" (siapa menalangi berapa).

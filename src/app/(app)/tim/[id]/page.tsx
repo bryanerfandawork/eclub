@@ -18,6 +18,8 @@ import { SITE } from "@/lib/share";
 import { rupiah, tanggalPendek, todayJakarta } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { WsFinanceLink } from "@/components/finance/ws-finance-link";
+import { ProjectMoney } from "@/components/team/project-money";
+import { DealChip } from "@/components/team/deal-chip";
 
 export const metadata = { title: "Ruang Kerja" };
 
@@ -26,6 +28,7 @@ const TABS = [
   ["tugas", "Tugas"],
   ["diskusi", "Diskusi"],
   ["progres", "Progres"],
+  ["keuangan", "Keuangan"],
   ["pengaturan", "Pengaturan"],
 ] as const;
 type Tab = (typeof TABS)[number][0];
@@ -58,7 +61,7 @@ export default async function WorkspacePage({
   const manage = canManage(role);
   const owner = role === "owner";
   const others = people.filter((p) => p.user_id !== me);
-  const allowed = TABS.filter(([k]) => k !== "pengaturan" || owner).map(([k]) => k as Tab);
+  const allowed = TABS.filter(([k]) => (k !== "pengaturan" || owner) && (k !== "keuangan" || (owner && ws.kind === "project"))).map(([k]) => k as Tab);
   const tab: Tab = allowed.includes(sp.tab as Tab) ? (sp.tab as Tab) : manage && others.length === 0 ? "anggota" : "tugas";
   const view = sp.lihat === "saya" ? "saya" : sp.lihat === "arsip" ? "arsip" : "semua";
   const active = people.filter((p) => p.status === "active");
@@ -104,13 +107,14 @@ export default async function WorkspacePage({
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-heading lg:text-3xl">{ws.name}</h1>
         {ws.description && <p className="mt-1 max-w-2xl text-sm text-muted">{ws.description}</p>}
-        {owner && (
+        {owner && ws.kind === "company" && (
           <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-gold-soft px-3 py-1 text-xs font-semibold text-heading">
             <Sparkles className="h-3.5 w-3.5 text-gold" />
             {dreamTitle ? `Mendukung mimpi: ${dreamTitle}` : <Link href={`/tim/${id}?tab=pengaturan`}>Kaitkan ke mimpi Anda (opsional) ›</Link>}
           </p>
         )}
         <WsFinanceLink ws={id} kind={ws.kind} owner={owner} />
+        {owner && ws.kind === "project" && <DealChip ws={id} />}
         {ws.archived && <p className="mt-2 ml-2 inline-block rounded-full bg-paper px-3 py-1 text-xs font-semibold text-muted">Diarsipkan</p>}
       </div>
 
@@ -274,6 +278,15 @@ export default async function WorkspacePage({
       )}
 
       {tab === "diskusi" && <Discussion />}
+      {tab === "keuangan" && (
+        <ProjectMoney
+          ws={id}
+          name={ws.name}
+          ownerName={personName(people.find((p) => p.user_id === me))}
+          allDone={live.length > 0 && live.every((t) => t.status !== "open")}
+          openTasks={live.filter((t) => t.status === "open").length}
+        />
+      )}
 
       {tab === "tugas" && !((board || calendar) && sections !== null) && (
         <div className="grid gap-5 lg:grid-cols-5 lg:gap-6">
@@ -740,7 +753,18 @@ export default async function WorkspacePage({
             )}
           </section>
 
-          {owner && (
+          {owner && ws.kind === "project" && (
+            <section className="rounded-2xl border border-gold/50 bg-gold-soft p-5">
+              <h2 className="flex items-center gap-2 font-bold text-heading">
+                <Sparkles className="h-5 w-5 text-gold" /> Uang project & mimpi
+              </h2>
+              <p className="mt-1 text-sm text-ink">Nilai, biaya, laba bersih, pembayaran klien, dan pembagian laba ke mimpi Anda ada di tab Keuangan.</p>
+              <Link href={`/tim/${id}?tab=keuangan`} className="mt-2 inline-block text-sm font-semibold text-brand">
+                Buka Keuangan project ›
+              </Link>
+            </section>
+          )}
+          {owner && ws.kind === "company" && (
             <section className="rounded-2xl border border-gold/50 bg-gold-soft p-5">
               <h2 className="flex items-center gap-2 font-bold text-heading">
                 <Sparkles className="h-5 w-5 text-gold" /> Hasil kerja untuk mimpi

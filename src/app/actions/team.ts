@@ -64,7 +64,7 @@ export async function updateWorkspace(_: FormState, f: FormData): Promise<FormSt
   const kind = str(f, "kind") === "project" ? "project" : "company";
   const { error } = await supabase
     .from("workspaces")
-    .update({ name, kind, description: str(f, "description", 300) || null, end_date: kind === "project" && isDate(end) ? end : null, dream_id: isId(str(f, "dream_id")) ? str(f, "dream_id") : null, ...(f.has("proof_field") ? { require_proof: f.get("require_proof") === "on" } : {}) })
+    .update({ name, kind, description: str(f, "description", 300) || null, end_date: kind === "project" && isDate(end) ? end : null, ...(f.has("dream_id") ? { dream_id: isId(str(f, "dream_id")) ? str(f, "dream_id") : null } : {}), ...(f.has("proof_field") ? { require_proof: f.get("require_proof") === "on" } : {}) })
     .eq("id", id);
   if (error) return { error: dbError(error, "Gagal menyimpan.") };
   refresh(id);

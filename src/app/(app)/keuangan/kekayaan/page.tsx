@@ -36,6 +36,7 @@ export default async function KekayaanPage() {
   const parts: { label: string; value: number; emoji: string; tone?: string; hint?: string }[] = [
     { label: "Uang di kantong pribadi", value: nw.cash, emoji: "👛" },
     { label: "Piutang talangan (dipinjam usaha)", value: nw.receivable, emoji: "🤝", hint: "Uang pribadi yang dipakai untuk biaya usaha dan belum dikembalikan." },
+    ...(nw.projectDue > 0 ? [{ label: "Piutang project (belum dibayar klien)", value: nw.projectDue, emoji: "📁", hint: "Sisa nilai project yang belum dibayar. Rinciannya di Keuangan › Project." }] : []),
     { label: "Investasi", value: nw.invest, emoji: "📈" },
     { label: "Aset lain", value: nw.other, emoji: "🏠" },
     { label: "Utang", value: -nw.debt, emoji: "💳", tone: "text-danger" },
