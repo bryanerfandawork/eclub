@@ -223,6 +223,10 @@ export async function adminSaveAssistant(_: FormState, formData: FormData): Prom
     ["work_ideas", text("work_ideas", 1500)],
     ["habit_ideas", text("habit_ideas", 1500)],
     ["landing_highlights", text("landing_highlights", 3000)],
+    // Cadangan harga emas Antam bila situs Logam Mulia tidak bisa dibaca otomatis.
+    ["gold_antam_buy", Number(String(formData.get("gold_antam_buy") ?? "").replace(/[^\d]/g, "")) || 0],
+    ["gold_antam_buyback", Number(String(formData.get("gold_antam_buyback") ?? "").replace(/[^\d]/g, "")) || 0],
+    ["gold_antam_date", new Date().toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" })],
   ];
   for (const [skey, svalue] of settings) {
     const { error } = await supabase.rpc("admin_set_setting", { skey, svalue });

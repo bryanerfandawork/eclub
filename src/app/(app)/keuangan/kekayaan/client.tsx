@@ -7,7 +7,7 @@ import { MoneyInput } from "@/components/money-input";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
 import type { FormState } from "@/app/actions/auth";
-import { FUND_TYPES, GOLD_TYPES } from "@/lib/instruments";
+import { BOND_TYPES, FUND_TYPES, GOLD_TYPES } from "@/lib/instruments";
 import { KINDS, fmtQty, groupOf, nowValue, paperGain, type Asset, type AssetGroup, type AssetKind } from "@/lib/networth";
 
 type PocketOpt = { id: string; name: string; balance: number };
@@ -110,6 +110,7 @@ export function AddAsset({ pockets, locked, plus, start }: { pockets: PocketOpt[
   const [qty, setQty] = useState("");
   const [mode, setMode] = useState<"have" | "buy">("have");
   const [price, setPrice] = useState<number | null>(null);
+  const [gold, setGold] = useState<{ buy: number | null; source: string | null } | null>(null);
   const info = KINDS[kind];
   useEffect(() => {
     setPrice(null);
@@ -117,7 +118,10 @@ export function AddAsset({ pockets, locked, plus, start }: { pockets: PocketOpt[
     if (info.live !== "gold" && !ticker) return;
     fetch(`/api/keuangan/instrumen?type=${info.live}${ticker ? `&code=${encodeURIComponent(ticker)}` : ""}`)
       .then((r) => r.json())
-      .then((j) => setPrice(j.price ?? null))
+      .then((j) => {
+        setPrice(j.price ?? null);
+        setGold(info.live === "gold" ? { buy: j.buy ?? null, source: j.source ?? null } : null);
+      })
       .catch(() => {});
   }, [kind, ticker, plus, info.live]);
   useEffect(() => {
@@ -184,9 +188,9 @@ export function AddAsset({ pockets, locked, plus, start }: { pockets: PocketOpt[
           }}
         />
       )}
-      {(kind === "gold" || kind === "fund") && (
+      {(kind === "gold" || kind === "fund" || kind === "bond") && (
         <div className="flex flex-wrap gap-1.5">
-          {(kind === "gold" ? GOLD_TYPES : FUND_TYPES).map((t) => (
+          {(kind === "gold" ? GOLD_TYPES : kind === "fund" ? FUND_TYPES : BOND_TYPES).map((t) => (
             <button key={t} type="button" onClick={() => setName(t)} className={`rounded-full border px-2.5 py-1 text-xs ${name === t ? "border-brand bg-white font-semibold" : "border-line bg-white/60"}`}>
               {t}
             </button>
@@ -202,9 +206,18 @@ export function AddAsset({ pockets, locked, plus, start }: { pockets: PocketOpt[
       )}
       {price && (
         <p className="rounded-xl bg-white px-3 py-2 text-xs text-heading">
-          Harga terkini: <b>{rp(price)}</b> per {info.unit}
-          {q > 0 && <> · nilai sekarang ≈ <b>{rp(price * q)}</b></>}
-          {kind === "gold" && <span className="block text-muted">Perkiraan dari harga emas dunia, bisa beda dengan harga buyback toko.</span>}
+          {kind === "gold" ? (
+            <>
+              Harga Antam hari ini: beli <b>{rp(gold?.buy ?? price)}</b>/gram · buyback <b>{rp(price)}</b>/gram
+              {q > 0 && <> · nilai emas Anda (buyback) ≈ <b>{rp(price * q)}</b></>}
+              {gold?.source && <span className="block text-muted">Sumber: {gold.source}</span>}
+            </>
+          ) : (
+            <>
+              Harga terkini: <b>{rp(price)}</b> per {info.unit}
+              {q > 0 && <> · nilai sekarang ≈ <b>{rp(price * q)}</b></>}
+            </>
+          )}
         </p>
       )}
 
@@ -235,14 +248,14 @@ export function AddAsset({ pockets, locked, plus, start }: { pockets: PocketOpt[
         </label>
       )}
       {mode === "buy" && group !== "asset" && <PocketSelect pockets={pockets} label={group === "debt" ? "Masuk ke kantong" : "Diambil dari kantong"} />}
-      {(kind === "deposit" || kind === "loan") && (
+      {(kind === "deposit" || kind === "bond" || kind === "loan") && (
         <div className="grid grid-cols-2 gap-2">
           <label className="block">
-            <span className="text-xs font-medium text-muted">Bunga % per tahun</span>
+            <span className="text-xs font-medium text-muted">{kind === "bond" ? "Kupon" : "Bunga"} % per tahun</span>
             <input name="rate" inputMode="decimal" className="input mt-1" placeholder="Misal 4,5" />
           </label>
           <label className="block">
-            <span className="text-xs font-medium text-muted">{kind === "deposit" ? "Jatuh tempo" : "Lunas pada"}</span>
+            <span className="text-xs font-medium text-muted">{kind === "loan" ? "Lunas pada" : "Jatuh tempo"}</span>
             <input name="maturity_date" type="date" className="input mt-1" />
           </label>
         </div>
@@ -276,7 +289,7 @@ export function AssetRow({ a, pockets }: { a: Asset; pockets: PocketOpt[] }) {
     g === "debt"
       ? [["pay", "Bayar cicilan"], ["value", "Ubah sisa utang"]]
       : g === "invest"
-        ? [["value", "Perbarui nilai"], ["add", "Beli lagi"], ["income", a.kind === "deposit" ? "Catat bunga" : "Catat hasil (dividen/bunga)"], ["sell", a.kind === "deposit" ? "Cairkan" : "Jual"]]
+        ? [["value", "Perbarui nilai"], ["add", "Beli lagi"], ["income", a.kind === "deposit" ? "Catat bunga" : a.kind === "bond" ? "Catat kupon" : "Catat hasil (dividen/bunga)"], ["sell", a.kind === "deposit" || a.kind === "bond" ? "Cairkan" : "Jual"]]
         : [["value", "Perbarui nilai"], ["sell", "Jual"]];
   return (
     <li className="py-3">

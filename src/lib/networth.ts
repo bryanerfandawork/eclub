@@ -1,6 +1,6 @@
 /** Kekayaan bersih: jenis aset, investasi & utang (SQL 032). Dipakai di server dan klien. */
 export type AssetSide = "asset" | "debt";
-export type AssetKind = "gold" | "deposit" | "stock" | "fund" | "crypto" | "property" | "vehicle" | "equipment" | "receivable" | "other" | "loan" | "credit" | "debt_other";
+export type AssetKind = "gold" | "deposit" | "bond" | "stock" | "fund" | "crypto" | "property" | "vehicle" | "equipment" | "receivable" | "other" | "loan" | "credit" | "debt_other";
 export type AssetGroup = "invest" | "asset" | "debt";
 
 export type Asset = {
@@ -25,10 +25,11 @@ export type Asset = {
 export type KindInfo = { label: string; emoji: string; group: AssetGroup; unit?: string; qty?: boolean; hint: string; live?: "stock" | "gold" | "crypto" };
 
 export const KINDS: Record<AssetKind, KindInfo> = {
-  gold: { label: "Emas", emoji: "🥇", group: "invest", unit: "gram", qty: true, live: "gold", hint: "Emas batangan / perhiasan. Isi beratnya dalam gram." },
+  gold: { label: "Emas", emoji: "🥇", group: "invest", unit: "gram", qty: true, live: "gold", hint: "Emas batangan / perhiasan. Isi beratnya dalam gram. Nilainya mengikuti harga buyback Antam hari ini." },
   deposit: { label: "Deposito", emoji: "🏦", group: "invest", hint: "Isi bunga per tahun dan tanggal jatuh tempo, nanti diingatkan." },
+  bond: { label: "Obligasi / SBN", emoji: "📜", group: "invest", hint: "ORI, SBR, ST, sukuk, obligasi korporasi. Isi kupon % per tahun dan tanggal jatuh tempo. Nilainya tetap sesuai pokok sampai jatuh tempo." },
   stock: { label: "Saham", emoji: "📈", group: "invest", unit: "lembar", qty: true, live: "stock", hint: "Isi kode saham (misal BBCA) dan jumlah lembar (1 lot = 100 lembar)." },
-  fund: { label: "Reksa dana", emoji: "📊", group: "invest", unit: "unit", qty: true, hint: "Isi jumlah unit. Nilai terbaru dilihat di aplikasi reksa dana Anda." },
+  fund: { label: "Reksa dana", emoji: "📊", group: "invest", unit: "unit", qty: true, hint: "Isi jumlah unit. Harga per unit (NAB) dilihat di aplikasi reksa dana Anda, lalu tekan Perbarui nilai sebulan sekali." },
   crypto: { label: "Kripto", emoji: "🪙", group: "invest", unit: "koin", qty: true, live: "crypto", hint: "Isi nama koin (misal bitcoin) dan jumlahnya." },
   property: { label: "Rumah / tanah", emoji: "🏠", group: "asset", hint: "Isi perkiraan harga jual saat ini." },
   vehicle: { label: "Kendaraan", emoji: "🛵", group: "asset", hint: "Isi perkiraan harga jual saat ini (cek harga bekas)." },

@@ -5,7 +5,7 @@ import { createClient } from "./supabase/server";
 import { getAccount, isAdmin } from "./plans";
 import { getBooks, getPockets } from "./finance-server";
 import { KINDS, groupOf, nowValue, type Asset } from "./networth";
-import { SOURCE_LABEL, cryptoPrice, goldPerGram, stockPrice } from "./prices";
+import { SOURCE_LABEL, cryptoPrice, goldPrice, stockPrice } from "./prices";
 
 /** Sisa talangan saya per buku usaha (piutang pribadi). Kosong bila SQL 032 belum dijalankan. */
 async function getAdvancesRaw(): Promise<Map<string, number>> {
@@ -31,7 +31,8 @@ const DEMO_ASSETS: Asset[] = [
 
 /** Harga terkini untuk investasi yang bisa dihitung otomatis (khusus Plus). */
 async function withLive(list: Asset[]): Promise<Asset[]> {
-  const gold = list.some((a) => a.kind === "gold" && a.quantity) ? await goldPerGram() : null;
+  const g = list.some((a) => a.kind === "gold" && a.quantity) ? await goldPrice() : null;
+  const gold = g?.buyback ?? null;
   return Promise.all(
     list.map(async (a) => {
       const q = Number(a.quantity) || 0;
@@ -41,7 +42,7 @@ async function withLive(list: Asset[]): Promise<Asset[]> {
       else if (a.kind === "stock" && a.ticker) price = await stockPrice(a.ticker);
       else if (a.kind === "crypto" && a.ticker) price = await cryptoPrice(a.ticker);
       const src = KINDS[a.kind].live;
-      return price && src ? { ...a, live: { price, value: Math.round(price * q), source: SOURCE_LABEL[src] } } : a;
+      return price && src ? { ...a, live: { price, value: Math.round(price * q), source: a.kind === "gold" && g ? `buyback · ${g.source}` : SOURCE_LABEL[src] } } : a;
     }),
   );
 }

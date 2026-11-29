@@ -40,4 +40,5 @@ export const CRYPTOS: [string, string][] = [
 
 /** Pilihan cepat emas & reksa dana (nama saja; reksa dana dinilai manual). */
 export const GOLD_TYPES = ["Emas Antam", "Emas UBS", "Emas Galeri 24", "Tabungan emas Pegadaian", "Emas digital (aplikasi)", "Perhiasan emas"];
-export const FUND_TYPES = ["Reksa dana pasar uang", "Reksa dana pendapatan tetap", "Reksa dana campuran", "Reksa dana saham", "Reksa dana syariah", "SBN ritel (ORI/SBR/ST)"];
+export const FUND_TYPES = ["Reksa dana pasar uang", "Reksa dana pendapatan tetap", "Reksa dana campuran", "Reksa dana saham", "Reksa dana syariah", "Reksa dana indeks"]
+export const BOND_TYPES = ["ORI (Obligasi Negara Ritel)", "SBR (Savings Bond Ritel)", "Sukuk Ritel (SR)", "Sukuk Tabungan (ST)", "Obligasi korporasi"];;

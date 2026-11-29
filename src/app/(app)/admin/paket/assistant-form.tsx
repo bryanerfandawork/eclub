@@ -9,7 +9,7 @@ import type { FormState } from "@/app/actions/auth";
 import type { Highlight } from "@/lib/assistant-config";
 import { PROVIDERS } from "@/lib/pockets";
 
-export function AssistantForm({ teaser, workIdeas, habitIdeas, highlights }: { teaser: string[]; workIdeas: string[]; habitIdeas: [string, string][]; highlights: Highlight[] }) {
+export function AssistantForm({ teaser, workIdeas, habitIdeas, highlights, goldBuy = 0, goldBuyback = 0, goldDate = "" }: { teaser: string[]; workIdeas: string[]; habitIdeas: [string, string][]; highlights: Highlight[]; goldBuy?: number; goldBuyback?: number; goldDate?: string }) {
   const [state, action] = useActionState<FormState, FormData>(adminSaveAssistant, {});
   return (
     <form action={action} className="card mb-6 space-y-5 p-5 lg:p-6">
@@ -27,6 +27,20 @@ export function AssistantForm({ teaser, workIdeas, habitIdeas, highlights }: { t
               <PocketBadge type={p.type} provider={p.key} size={24} /> {p.label}
             </label>
           ))}
+        </div>
+      </div>
+      <div>
+        <p className="label">Harga emas Antam (cadangan)</p>
+        <p className="mb-2 text-xs text-muted">Aplikasi otomatis membaca harga Antam hari ini dari logammulia.com. Isi ini hanya dipakai bila situs tersebut sedang tidak bisa dibaca.{goldDate ? ` Terakhir diisi ${goldDate}.` : ""}</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block">
+            <span className="text-xs text-muted">Harga beli 1 gram</span>
+            <input name="gold_antam_buy" inputMode="numeric" defaultValue={goldBuy || ""} className="input mt-1" placeholder="Misal 2350000" />
+          </label>
+          <label className="block">
+            <span className="text-xs text-muted">Harga buyback per gram</span>
+            <input name="gold_antam_buyback" inputMode="numeric" defaultValue={goldBuyback || ""} className="input mt-1" placeholder="Misal 2180000" />
+          </label>
         </div>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">

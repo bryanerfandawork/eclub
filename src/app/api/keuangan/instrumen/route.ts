@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { CRYPTOS, IDX_STOCKS } from "@/lib/instruments";
 import { getAccount, isAdmin } from "@/lib/plans";
-import { cryptoPrice, goldPerGram, stockPrice } from "@/lib/prices";
+import { cryptoPrice, goldPrice, stockPrice } from "@/lib/prices";
 
 type Hit = { code: string; name: string };
 
@@ -14,7 +14,11 @@ export async function GET(request: Request) {
   if (code || type === "gold") {
     const acc = await getAccount();
     if (acc.plan !== "plus" && !isAdmin(acc.role)) return NextResponse.json({ price: null, plus: false });
-    const price = type === "gold" ? await goldPerGram() : type === "crypto" ? await cryptoPrice(code) : await stockPrice(code);
+    if (type === "gold") {
+      const g = await goldPrice();
+      return NextResponse.json({ price: g?.buyback ?? null, buy: g?.buy ?? null, source: g?.source ?? null, plus: true });
+    }
+    const price = type === "crypto" ? await cryptoPrice(code) : await stockPrice(code);
     return NextResponse.json({ price, plus: true });
   }
   const low = q.toLowerCase();

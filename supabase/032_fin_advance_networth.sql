@@ -93,7 +93,7 @@ create table if not exists public.fin_assets (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade default auth.uid(),
   side text not null default 'asset' check (side in ('asset', 'debt')),
-  kind text not null check (kind in ('gold', 'deposit', 'stock', 'fund', 'crypto', 'property', 'vehicle', 'equipment', 'receivable', 'other', 'loan', 'credit', 'debt_other')),
+  kind text not null check (kind in ('gold', 'deposit', 'bond', 'stock', 'fund', 'crypto', 'property', 'vehicle', 'equipment', 'receivable', 'other', 'loan', 'credit', 'debt_other')),
   name text not null check (char_length(name) between 1 and 60),
   quantity numeric,            -- gram emas, lembar saham, unit reksa dana
   unit text,
@@ -108,8 +108,11 @@ create table if not exists public.fin_assets (
   created_at timestamptz not null default now()
 );
 alter table public.fin_assets add column if not exists ticker text;
+-- Daftar jenis terbaru (bila tabel sudah dibuat versi sebelumnya).
+alter table public.fin_assets drop constraint if exists fin_assets_kind_check;
+alter table public.fin_assets add constraint fin_assets_kind_check check (kind in ('gold', 'deposit', 'bond', 'stock', 'fund', 'crypto', 'property', 'vehicle', 'equipment', 'receivable', 'other', 'loan', 'credit', 'debt_other'));
 create index if not exists fin_assets_user_idx on public.fin_assets (user_id, status);
-create index if not exists fin_assets_maturity_idx on public.fin_assets (maturity_date) where status = 'active' and kind = 'deposit';
+create index if not exists fin_assets_maturity_idx on public.fin_assets (maturity_date) where status = 'active';
 
 create table if not exists public.fin_asset_events (
   id uuid primary key default gen_random_uuid(),

@@ -170,7 +170,7 @@ export async function GET(request: Request) {
   // Deposito jatuh tempo hari ini / 3 hari lagi (SQL 032): lonceng + push.
   let deposits = 0;
   {
-    const { data } = await admin.from("fin_assets").select("user_id, name, maturity_date").eq("status", "active").eq("kind", "deposit").in("maturity_date", [today, todayJakarta(3)]);
+    const { data } = await admin.from("fin_assets").select("user_id, name, maturity_date").eq("status", "active").in("kind", ["deposit", "bond"]).in("maturity_date", [today, todayJakarta(3)]);
     for (const d of (data ?? []) as { user_id: string; name: string; maturity_date: string }[]) {
       const now = d.maturity_date === today;
       const title = now ? `${d.name} jatuh tempo hari ini 🏦` : `${d.name} jatuh tempo 3 hari lagi 🏦`;
