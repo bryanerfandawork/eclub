@@ -5,20 +5,23 @@ import { getAssistantStats, getSyukurToday, getWorks, statusOf } from "@/lib/ass
 import { getDailyRange } from "@/lib/data";
 import { demoDaily } from "@/lib/demo";
 import { getFinance, getFinToday } from "@/lib/finance-server";
+import { getAdvances } from "@/lib/networth-server";
 import { compactRupiah, rupiah, todayJakarta } from "@/lib/format";
 import { isDemoMode } from "@/lib/supabase/config";
 
 /** Home: ritual harian (keuangan, rencana aksi & kebiasaan, syukur) + ringkasan asisten. */
 export async function AssistantHome({ streak, hero = true }: { streak: number; hero?: boolean }) {
   const today = todayJakarta();
-  const [stats, works, items, fin, finToday, syukur] = await Promise.all([
+  const [stats, works, items, fin, finToday, syukur, adv] = await Promise.all([
     getAssistantStats(),
     getWorks(),
     isDemoMode ? Promise.resolve(demoDaily) : getDailyRange(today, today),
     getFinance(today.slice(0, 7)),
     getFinToday(),
     getSyukurToday(),
+    getAdvances(),
   ]);
+  const owed = [...adv.values()].reduce((n, v) => n + v, 0);
   const open = items.filter((a) => a.action_date === today && statusOf(a) === "open").slice(0, 4);
   const workName = (id?: string | null) => works.find((w) => w.id === id)?.name;
   const plansDone = stats.today.total > 0 && stats.today.open === 0;
@@ -29,8 +32,9 @@ export async function AssistantHome({ streak, hero = true }: { streak: number; h
       title: "Lapor keuangan",
       done: finToday.reported,
       sub: finToday.count ? `${finToday.count} catatan hari ini` : finToday.noTx ? "Hari ini tanpa transaksi" : `Pribadi ${compactRupiah(fin.balances.personal)} · Usaha ${compactRupiah(fin.balances.business)}`,
-      href: "/today#keuangan",
-      cta: "Catat",
+      // Ke dashboard Keuangan: catat, lihat saldo, laporan & kekayaan bersih di satu tempat.
+      href: "/keuangan",
+      cta: "Lapor",
     },
     {
       emoji: "✅",
@@ -98,6 +102,10 @@ export async function AssistantHome({ streak, hero = true }: { streak: number; h
               </Link>
             ))}
           </div>
+          <Link href="/keuangan/kekayaan" className="mt-2 flex items-center justify-between rounded-xl bg-paper px-3 py-2 text-xs hover:bg-gold-soft/40">
+            <span className="text-muted">{owed > 0 ? <>🤝 Piutang talangan <b className="text-heading">{rupiah(owed)}</b></> : "💎 Aset, investasi & utang"}</span>
+            <span className="font-semibold text-brand">Kekayaan bersih ›</span>
+          </Link>
           <div className="mt-4 flex items-center justify-between">
             <h3 className="font-bold text-heading">Rencana aksi hari ini</h3>
             <Link href="/today" className="text-xs font-semibold text-brand">

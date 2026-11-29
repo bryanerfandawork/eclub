@@ -4,7 +4,7 @@ import { PocketBadge } from "@/components/finance/pocket-badge";
 import { getAccount, getSettings, isAdmin } from "@/lib/plans";
 import { assistantConfig } from "@/lib/assistant-config";
 import { compactRupiah } from "@/lib/format";
-import { deleteTx } from "@/app/actions/finance";
+import { deleteTx, markNoTx } from "@/app/actions/finance";
 import { respondBook } from "@/app/actions/finance-books";
 import { createClient } from "@/lib/supabase/server";
 import { isDemoMode } from "@/lib/supabase/config";
@@ -12,7 +12,7 @@ import { getMe } from "@/lib/me";
 import { CatatButton, DeleteTx, QuickAdd } from "@/components/finance/quick-add";
 import { PageHeader } from "@/components/ui";
 import { BOOK_EMOJI, ROLE_LABEL, catInfo, setEffect, setSummary, WALLET_LABEL, bookWallet, type Book, type Tx, type Wallet } from "@/lib/finance";
-import { getFinance, getMonthly, getViewTxs } from "@/lib/finance-server";
+import { getFinToday, getFinance, getMonthly, getViewTxs } from "@/lib/finance-server";
 import { getDreams } from "@/lib/data";
 import { getAdvances, getBookAdvances } from "@/lib/networth-server";
 import { getProjectDue } from "@/lib/project-money-server";
@@ -43,6 +43,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
   const thisMonth = todayJakarta().slice(0, 7);
   const month = /^\d{4}-\d{2}$/.test(sp.m ?? "") && sp.m! <= thisMonth ? sp.m! : thisMonth;
   const [{ hasAny, pockets, books: allBooks }, acc, dreams, me, adv, projectDue] = await Promise.all([getFinance(month), getAccount(), getDreams(), isDemoMode ? Promise.resolve({ user: null, row: null }) : getMe(), getAdvances(), getProjectDue()]);
+  const finToday = await getFinToday();
   const plus = acc.plan === "plus" || isAdmin(acc.role);
   const books = allBooks.filter((b) => b.status === "active");
   const invites = allBooks.filter((b) => b.status === "invited");
@@ -99,6 +100,25 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
         desc="Pribadi, setiap usaha, dan keuangan keluarga punya dompet sendiri. Di dalamnya ada kantong: uang tunai, rekening bank, atau e-wallet. Lapor setiap hari, cukup 1 menit."
       />
 
+      {/* Laporan keuangan harian (dari Home): catat, atau tandai hari ini tanpa transaksi. */}
+      {hasAny && !finToday.reported && (
+        <section className="mb-3 flex flex-wrap items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft/40 p-3.5">
+          <span className="text-2xl">💰</span>
+          <p className="min-w-0 flex-1 text-sm text-heading">
+            <b>Lapor keuangan hari ini</b>
+            <span className="block text-xs text-muted">Catat uang masuk/keluar, 1 menit saja.</span>
+          </p>
+          <span className="flex gap-2">
+            <CatatButton preset={{ wallet: w, book: view.key }} className="btn-primary py-2 text-sm">Catat</CatatButton>
+            <form action={markNoTx}>
+              <button className="btn-ghost py-2 text-sm">Tidak ada transaksi</button>
+            </form>
+          </span>
+        </section>
+      )}
+      {finToday.reported && month === thisMonth && (
+        <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold text-success">✓ Keuangan hari ini sudah dilaporkan{finToday.noTx ? " (tanpa transaksi)" : ` · ${finToday.count} catatan`}</p>
+      )}
       {invites.map((b) => (
         <section key={b.id} className="mb-3 flex flex-wrap items-center gap-3 rounded-2xl border border-gold bg-gold-soft/50 p-4">
           <span className="text-2xl">{BOOK_EMOJI[b.kind]}</span>
