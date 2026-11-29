@@ -10,6 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getBooks, getPockets } from "@/lib/finance-server";
 import { getMe } from "@/lib/me";
 import type { FormState } from "./auth";
+import { buyInvestmentFromCatat } from "./networth";
 
 type PK = { id: string; wallet: Wallet; book_id?: string | null };
 const SOURCES = ["manual", "scan", "chat"];
@@ -24,6 +25,8 @@ export async function saveTx(_: FormState, formData: FormData): Promise<FormStat
   const note = String(formData.get("note") ?? "").trim().slice(0, 200) || null;
   const supabase = await createClient();
   if (kind === "transfer" && category === "tabung") return saveDreamFund(supabase, formData, amount);
+  // Beli investasi: pindah bentuk uang ke investasi, bukan pengeluaran (SQL 032).
+  if (kind === "out" && category === "aset_beli") return buyInvestmentFromCatat(formData);
   // Kantong (SQL 022). Sebelum SQL dijalankan, daftar kantong kosong dan transaksi disimpan seperti dulu.
   // Setelah SQL 029 daftar ini juga berisi kantong buku bersama yang boleh saya pakai.
   const [all, books] = await Promise.all([getPockets(), getBooks()]);

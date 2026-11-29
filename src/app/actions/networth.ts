@@ -225,3 +225,55 @@ export async function deleteAsset(fd: FormData) {
   await supabase.from("fin_assets").delete().eq("id", String(fd.get("id")));
   refresh();
 }
+
+/**
+ * Catat > Pengeluaran > Beli investasi: uang keluar dari kantong pribadi menjadi investasi
+ * (bukan pengeluaran). Investasi dengan jenis & nama yang sama ditambahkan ke catatan yang sudah ada.
+ */
+export async function buyInvestmentFromCatat(fd: FormData): Promise<FormState> {
+  if (isDemoMode) return DEMO;
+  const kind = String(fd.get("asset_kind") ?? "") as AssetKind;
+  const info = KINDS[kind];
+  if (!info || info.group !== "invest") return { error: "Pilih jenis investasinya." };
+  const name = String(fd.get("asset_name") ?? "").trim().slice(0, 60) || info.label;
+  const amount = money(fd.get("amount"));
+  if (!amount) return { error: "Isi nominalnya dulu." };
+  const pocket = await personalPocket(String(fd.get("pocket_id") ?? ""));
+  if (!pocket) return { error: "Beli investasi dicatat dari kantong Pribadi. Pilih kantong pribadi Anda." };
+  const qty = info.qty ? num(fd.get("asset_qty")) : 0;
+  const supabase = await createClient();
+  const { data: same, error: e0 } = await supabase.from("fin_assets").select("id, cost, value, quantity").eq("status", "active").eq("kind", kind).ilike("name", name).limit(1);
+  if (e0) return { error: NEED_SQL };
+  const date = String(fd.get("tx_date") ?? "");
+  const { data: tx, error: e1 } = await supabase
+    .from("fin_transactions")
+    .insert({ kind: "out", wallet: "personal", pocket_id: pocket.id, category: "aset_beli", amount, note: name, ...(/^\d{4}-\d{2}-\d{2}$/.test(date) ? { tx_date: date } : {}) })
+    .select("id")
+    .single();
+  if (e1 || !tx) return { error: "Gagal menyimpan. Coba lagi." };
+  const a = same?.[0] as { id: string; cost: number; value: number; quantity: number | null } | undefined;
+  if (a) {
+    await supabase
+      .from("fin_assets")
+      .update({ cost: Number(a.cost) + amount, value: Number(a.value) + amount, quantity: a.quantity != null || qty ? Number(a.quantity ?? 0) + qty : null, value_at: new Date().toISOString() })
+      .eq("id", a.id);
+    await supabase.from("fin_asset_events").insert({ asset_id: a.id, kind: "buy", amount, quantity: qty || null, tx_id: tx.id });
+  } else {
+    const limit = await getLimit("fin_assets");
+    if (limit !== null) {
+      const { count } = await supabase.from("fin_assets").select("id", { count: "exact", head: true }).eq("status", "active");
+      if ((count ?? 0) >= limit) {
+        await supabase.from("fin_transactions").delete().eq("id", tx.id);
+        return { error: `Paket gratis bisa mencatat ${limit} aset/investasi/utang. Tambahkan ke investasi yang sudah ada (nama yang sama), atau upgrade ke Plus.` };
+      }
+    }
+    const { data: na } = await supabase
+      .from("fin_assets")
+      .insert({ side: "asset", kind, name, quantity: qty || null, unit: qty ? info.unit : null, ticker: kind === "stock" ? name.toUpperCase().slice(0, 4) : null, cost: amount, value: amount })
+      .select("id")
+      .single();
+    if (na) await supabase.from("fin_asset_events").insert({ asset_id: na.id, kind: "buy", amount, quantity: qty || null, tx_id: tx.id });
+  }
+  refresh();
+  return { message: "Tersimpan ✓" };
+}

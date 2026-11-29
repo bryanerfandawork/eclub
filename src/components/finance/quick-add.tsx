@@ -530,6 +530,7 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
               </button>
             ))}
           </div>
+          {kind === "out" && wallet === "personal" && !g.key && <InvestPick active={category === "aset_beli"} onPick={() => setCategory(category === "aset_beli" ? "" : "aset_beli")} />}
           {category === "tabungan" && dreams.length > 0 && (
             <p className="mt-2 rounded-xl bg-gold-soft/50 px-3 py-2 text-xs text-heading">
               Tip: pakai <b>Pindah dana › Tabung untuk mimpi</b> supaya uangnya tetap di kantong Anda dan tercatat sebagai tabungan mimpi.
@@ -607,6 +608,57 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
 
       <SubmitButton className="btn-primary mt-5 w-full py-3.5 text-base">Simpan</SubmitButton>
     </form>
+  );
+}
+
+const INVEST_KINDS: [string, string, string, string | null][] = [
+  ["gold", "🥇", "Emas", "gram"],
+  ["stock", "📈", "Saham", "lembar"],
+  ["fund", "📊", "Reksa dana", "unit"],
+  ["deposit", "🏦", "Deposito", null],
+  ["bond", "📜", "Obligasi / SBN", null],
+  ["crypto", "🪙", "Kripto", "koin"],
+];
+
+/** Pengeluaran > Beli investasi (pribadi): bukan pengeluaran, tapi pindah bentuk ke investasi. */
+function InvestPick({ active, onPick }: { active: boolean; onPick: () => void }) {
+  const [k, setK] = useState("gold");
+  const [ready, setReady] = useState<{ strong: boolean; reasons: string[] } | null>(null);
+  useEffect(() => {
+    if (!active || ready) return;
+    fetch("/api/keuangan/kesiapan").then((r) => r.json()).then(setReady).catch(() => setReady({ strong: false, reasons: [] }));
+  }, [active, ready]);
+  const info = INVEST_KINDS.find((x) => x[0] === k)!;
+  return (
+    <div className="mt-3">
+      <button type="button" onClick={onPick} className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition ${active ? "border-brand bg-brand/5" : "border-dashed border-line hover:bg-paper"}`}>
+        <span className="text-2xl">📥</span>
+        <span className="flex-1">
+          <span className="block text-sm font-semibold text-heading">Beli investasi</span>
+          <span className="block text-xs text-muted">Emas, saham, reksa dana, deposito, SBN. Tidak dihitung sebagai pengeluaran.</span>
+        </span>
+      </button>
+      {active && (
+        <div className="mt-2 space-y-2.5 rounded-2xl bg-paper p-3">
+          <input type="hidden" name="asset_kind" value={k} />
+          <div className="flex flex-wrap gap-1.5">
+            {INVEST_KINDS.map(([key, e, l]) => (
+              <button key={key} type="button" onClick={() => setK(key)} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${k === key ? "border-brand bg-white text-heading" : "border-line bg-white/60 text-ink"}`}>
+                {e} {l}
+              </button>
+            ))}
+          </div>
+          <input name="asset_name" maxLength={60} className="input" placeholder={k === "stock" ? "Kode saham, misal BBRI" : k === "gold" ? "Misal: Emas Antam" : k === "fund" ? "Nama reksa dana" : k === "deposit" ? "Misal: Deposito BRI" : k === "bond" ? "Misal: ORI026" : "Misal: bitcoin"} />
+          {info[3] && <input name="asset_qty" inputMode="decimal" className="input" placeholder={`Jumlah ${info[3]}${k === "stock" ? " (1 lot = 100 lembar)" : ""}`} />}
+          <p className="text-[11px] text-muted">Kalau nama & jenisnya sama dengan investasi yang sudah ada, otomatis ditambahkan ke sana. Detail (bunga, jatuh tempo, harga terkini) ada di halaman Kekayaan Bersih.</p>
+          <div className={`rounded-xl px-3 py-2 text-xs ${ready?.strong ? "border border-gold bg-gold-soft/60 text-heading" : "bg-white text-muted"}`}>
+            🧭 <b>Di peta SEF, investasi dipelajari paling akhir</b> (tahap Spread Up). Pastikan penghasilan, arus kas, dan dana darurat aman lebih dulu.
+            {ready?.strong && ready.reasons.length > 0 && <span className="mt-1 block">Catatan untuk Anda: {ready.reasons.join(", ")}.</span>}
+            <Link href="/artikel/cara-mencatat-investasi-dan-kekayaan-bersih" className="mt-1 block font-semibold text-brand">Baca panduannya →</Link>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
