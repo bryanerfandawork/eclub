@@ -9,9 +9,9 @@ import { respondBook } from "@/app/actions/finance-books";
 import { createClient } from "@/lib/supabase/server";
 import { isDemoMode } from "@/lib/supabase/config";
 import { getMe } from "@/lib/me";
-import { CatatButton, DeleteTx, QuickAdd } from "@/components/finance/quick-add";
+import { CatatButton, DeleteTx, EditTx, QuickAdd } from "@/components/finance/quick-add";
 import { PageHeader } from "@/components/ui";
-import { BOOK_EMOJI, ROLE_LABEL, isEntrusted, catInfo, setEffect, setSummary, WALLET_LABEL, bookWallet, type Book, type Tx, type Wallet } from "@/lib/finance";
+import { BOOK_EMOJI, ROLE_LABEL, isEntrusted, LINKED_CATS, catInfo, setEffect, setSummary, WALLET_LABEL, bookWallet, type Book, type Tx, type Wallet } from "@/lib/finance";
 import { getFinToday, getFinance, getMonthly, getViewTxs } from "@/lib/finance-server";
 import { getDreams } from "@/lib/data";
 import { getAdvances, getBookAdvances, getDueSoon } from "@/lib/networth-server";
@@ -506,6 +506,9 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
                                 {v >= 0 ? "+" : "−"}
                                 {rupiah(Math.abs(v))}
                               </span>
+                            )}
+                            {(canManage || t.user_id === me.user?.id) && (t.kind === "in" || t.kind === "out") && !t.link_id && !t.payer_label && !LINKED_CATS.includes(t.category) && (
+                              <EditTx preset={{ edit: t.id, kind: t.kind, wallet: t.wallet, book: books.length ? (t.book_id ?? "") : t.wallet, category: t.category, amount: Number(t.amount), pocket_id: t.pocket_id ?? null, date: t.tx_date, note: t.note ?? "" }} />
                             )}
                             {(canManage || t.user_id === me.user?.id) && <DeleteTx id={t.id} action={deleteTx} />}
                           </li>

@@ -15,7 +15,7 @@ import { SubmitButton } from "@/components/submit-button";
 import type { FormState } from "@/app/actions/auth";
 
 /** book: "" = Pribadi, id buku, atau (sebelum SQL 029) "personal"/"business". */
-export type QuickPreset = { kind?: TxKind; wallet?: Wallet; category?: string; book?: string; amount?: number; pocket_id?: string | null; date?: string; note?: string; source?: "scan" | "chat"; step?: string; said?: string };
+export type QuickPreset = { kind?: TxKind; wallet?: Wallet; category?: string; book?: string; amount?: number; pocket_id?: string | null; date?: string; note?: string; source?: "scan" | "chat"; step?: string; said?: string; pay_personal?: string | null; edit?: string };
 const EVENT = "eclub:catat";
 
 /** Buka lembar "Catat" dari mana saja (tombol petunjuk, kartu kosong, dll). */
@@ -45,7 +45,7 @@ export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [],
   const active = books.filter((b) => b.status === "active");
   const groupOf = (d: Draft) => {
     const p = pockets.find((x) => x.id === d.pocket_id);
-    if (active.length) return p?.book_id ?? "";
+    if (active.length) return p ? (p.book_id ?? "") : (d.book_id ?? "");
     return d.wallet;
   };
   const toPreset = (d: Draft, src: "scan" | "chat", i: number, total: number, said?: string): QuickPreset => ({
@@ -57,6 +57,7 @@ export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [],
     pocket_id: d.pocket_id,
     date: d.date,
     note: d.note,
+    pay_personal: d.pay_personal ?? null,
     source: src,
     step: total > 1 ? `${i + 1} dari ${total}` : undefined,
     said,
@@ -260,7 +261,7 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
   const [pocket, setPocket] = useState(preset.pocket_id && g.pockets.some((p) => p.id === preset.pocket_id) ? preset.pocket_id : (g.pockets[0]?.id ?? ""));
   const [fromP, setFromP] = useState("");
   // Biaya usaha dibayar pakai uang pribadi (talangan).
-  const [payPersonal, setPayPersonal] = useState("");
+  const [payPersonal, setPayPersonal] = useState(preset.pay_personal && !preset.edit && pockets.some((p) => p.id === preset.pay_personal && !p.book_id && p.own !== false) ? preset.pay_personal : "");
   const [toP, setToP] = useState("");
   const amountRef = useRef<HTMLInputElement>(null);
 
@@ -278,7 +279,7 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
   const ownPockets = pockets.filter((p) => p.own !== false);
   const date = day === "custom" ? custom : jakarta(Number(day));
   const personalPockets = pockets.filter((p) => !p.book_id && p.own !== false && p.wallet === "personal");
-  const canAdvance = kind === "out" && !!g.key && managed.has(g.key) && personalPockets.length > 0;
+  const canAdvance = !preset.edit && kind === "out" && !!g.key && managed.has(g.key) && personalPockets.length > 0;
   const tone = kind === "in" ? "text-success" : kind === "out" ? "text-brand" : "text-heading";
 
   if (state?.message)
@@ -286,7 +287,7 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
       <div className="py-10 text-center">
         <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-success/10 text-3xl">✓</div>
         <p className="mt-4 text-lg font-bold text-heading">Tersimpan</p>
-        <p className="text-sm text-muted">{left > 0 ? `Lanjut ke transaksi berikutnya (${left} lagi)…` : "Catatan Anda sudah masuk."}</p>
+        <p className="text-sm text-muted">{preset.edit ? "Perubahan sudah disimpan." : left > 0 ? `Lanjut ke transaksi berikutnya (${left} lagi)…` : "Catatan Anda sudah masuk."}</p>
       </div>
     );
 
@@ -294,7 +295,7 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
     <form action={action}>
       {upsell && <Upsell onClose={() => setUpsell(false)} teaser={teaser} chat={upsell === "chat"} />}
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-lg font-bold text-heading">Catat transaksi</h2>
+        <h2 className="text-lg font-bold text-heading">{preset.edit ? "Ubah transaksi" : "Catat transaksi"}</h2>
         <button type="button" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-paper" aria-label="Tutup">
           <X className="h-5 w-5" />
         </button>
@@ -308,9 +309,10 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
           </AssistantBubble>
         </div>
       ) : (
-        !preset.kind && !preset.category && <SmartBar onDrafts={onDrafts} plus={plus} onLocked={() => setUpsell("chat")} />
+        !preset.kind && !preset.category && !preset.edit && <SmartBar onDrafts={onDrafts} plus={plus} onLocked={() => setUpsell("chat")} />
       )}
       <input type="hidden" name="kind" value={kind} />
+      {preset.edit && <input type="hidden" name="id" value={preset.edit} />}
       {preset.source && <input type="hidden" name="source" value={preset.source} />}
       <input type="hidden" name="wallet" value={wallet} />
       <input type="hidden" name="category" value={category} />
@@ -330,8 +332,8 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
         </>
       )}
 
-      <div className="grid grid-cols-3 gap-1 rounded-2xl bg-paper p-1">
-        {KINDS.map((x) => (
+      <div className={`grid ${preset.edit ? "grid-cols-2" : "grid-cols-3"} gap-1 rounded-2xl bg-paper p-1`}>
+        {KINDS.filter((x) => !preset.edit || x.k !== "transfer").map((x) => (
           <button
             key={x.k}
             type="button"
@@ -531,8 +533,8 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
               </button>
             ))}
           </div>
-          {kind === "out" && wallet === "personal" && !g.key && category === "cicilan" && <DebtPick onAmount={(n) => !amount && setAmount(n.toLocaleString("id-ID"))} />}
-          {kind === "out" && wallet === "personal" && !g.key && <InvestPick active={category === "aset_beli"} onPick={() => setCategory(category === "aset_beli" ? "" : "aset_beli")} />}
+          {!preset.edit && kind === "out" && wallet === "personal" && !g.key && category === "cicilan" && <DebtPick onAmount={(n) => !amount && setAmount(n.toLocaleString("id-ID"))} />}
+          {!preset.edit && kind === "out" && wallet === "personal" && !g.key && <InvestPick active={category === "aset_beli"} onPick={() => setCategory(category === "aset_beli" ? "" : "aset_beli")} />}
           {category === "tabungan" && dreams.length > 0 && (
             <p className="mt-2 rounded-xl bg-gold-soft/50 px-3 py-2 text-xs text-heading">
               Tip: pakai <b>Pindah dana › Tabung untuk mimpi</b> supaya uangnya tetap di kantong Anda dan tercatat sebagai tabungan mimpi.
@@ -541,7 +543,7 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
           {(() => {
             const p = pockets.find((x) => x.id === pocket);
             const amt = Number(amount.replace(/[^\d]/g, "")) || 0;
-            if (kind !== "out" || !p || !p.earmarks?.length || amt <= Math.max(0, freeBalance(p))) return null;
+            if (preset.edit || kind !== "out" || !p || !p.earmarks?.length || amt <= Math.max(0, freeBalance(p))) return null;
             const over = Math.min(amt - Math.max(0, freeBalance(p)), earmarked(p));
             const marks = p.earmarks;
             return (
@@ -608,7 +610,7 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
 
       {state?.error && <p className="mt-4 rounded-xl bg-danger/10 px-3.5 py-2.5 text-sm text-danger">{state?.error}</p>}
 
-      <SubmitButton className="btn-primary mt-5 w-full py-3.5 text-base">Simpan</SubmitButton>
+      <SubmitButton className="btn-primary mt-5 w-full py-3.5 text-base">{preset.edit ? "Simpan perubahan" : "Simpan"}</SubmitButton>
     </form>
   );
 }
@@ -702,6 +704,15 @@ function InvestPick({ active, onPick }: { active: boolean; onPick: () => void })
         </div>
       )}
     </div>
+  );
+}
+
+/** Tombol ✏️ di Riwayat: buka lembar Catat berisi transaksi ini untuk diubah. */
+export function EditTx({ preset }: { preset: QuickPreset }) {
+  return (
+    <button type="button" onClick={() => openQuickAdd(preset)} className="rounded-lg px-2 py-1 text-xs text-muted hover:bg-paper hover:text-brand" aria-label="Ubah">
+      ✏️
+    </button>
   );
 }
 
