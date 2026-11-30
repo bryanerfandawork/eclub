@@ -5,6 +5,7 @@ import { toggleHabit } from "@/app/actions/habits";
 import { markNoTx } from "@/app/actions/finance";
 import { CatatButton, QuickAdd } from "@/components/finance/quick-add";
 import { getFinance, getFinToday } from "@/lib/finance-server";
+import { BOOK_EMOJI } from "@/lib/finance";
 import { getAccount, getLimit, getSettings, isAdmin } from "@/lib/plans";
 import { assistantConfig } from "@/lib/assistant-config";
 import { rupiah } from "@/lib/format";
@@ -254,13 +255,13 @@ export default async function TodayPage() {
             </div>
             {(() => {
               // Buku bersama (keluarga, atau usaha orang lain tempat saya ikut mencatat).
-              const shared = fin.books.filter((b) => b.status === "active" && (b.kind === "family" || !b.mine));
+              const shared = fin.books.filter((b) => b.status === "active" && (b.kind !== "business" || !b.mine));
               if (!shared.length) return null;
               return (
                 <div className="mt-2 flex flex-wrap gap-2">
                   {shared.map((b) => (
                     <Link key={b.id} href={`/keuangan?b=${b.id}`} className="rounded-full bg-paper px-3 py-1.5 text-xs font-semibold text-heading hover:bg-gold-soft/50">
-                      {b.kind === "family" ? "👨‍👩‍👧" : "🏪"} {b.name}: {rupiah(fin.pockets.filter((p) => p.book_id === b.id).reduce((n, p) => n + p.balance, 0))}
+                      {BOOK_EMOJI[b.kind]} {b.name}: {rupiah(fin.pockets.filter((p) => p.book_id === b.id).reduce((n, p) => n + p.balance, 0))}
                     </Link>
                   ))}
                 </div>

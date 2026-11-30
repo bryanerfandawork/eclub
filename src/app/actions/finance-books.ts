@@ -16,16 +16,21 @@ function refresh() {
   for (const p of ["/keuangan", "/keuangan/buku", "/keuangan/kantong", "/dashboard", "/today"]) revalidatePath(p);
 }
 
-/** Buat buku usaha / keluarga. */
+/** Buat buku usaha / keluarga / kas bersama (titipan). */
 export async function createBook(_: FormState, f: FormData): Promise<FormState> {
   if (isDemoMode) return DEMO;
   const name = str(f, "name").slice(0, 40);
-  const kind = str(f, "kind") === "family" ? "family" : "business";
-  if (!name) return { error: kind === "family" ? "Beri nama, misal: Keluarga Santoso." : "Tulis nama usahanya, misal: Toko Kue Bunda." };
+  const k = str(f, "kind");
+  const kind = k === "family" || k === "fund" ? k : "business";
+  if (!name) return { error: kind === "family" ? "Beri nama, misal: Keluarga Santoso." : kind === "fund" ? "Beri nama, misal: Kas RT 05 atau Arisan Ibu-ibu." : "Tulis nama usahanya, misal: Toko Kue Bunda." };
   const supabase = await createClient();
   const { error } = await supabase.rpc("fin_book_create", { p_kind: kind, p_name: name });
-  if (error) return { error: error.message.includes("function") ? "Fitur ini aktif setelah SQL 029 dijalankan." : clean(error.message) };
+  if (error) {
+    if (kind === "fund" && /tidak valid|check constraint/i.test(error.message)) return { error: "Buku kas bersama aktif setelah SQL 035 dijalankan." };
+    return { error: error.message.includes("function") ? "Fitur ini aktif setelah SQL 029 dijalankan." : clean(error.message) };
+  }
   refresh();
+  if (kind === "fund") return { message: "Buku kas bersama dibuat ✓ Catat saldo awalnya, lalu ajak pengurus lain bila perlu." };
   return { message: kind === "family" ? "Buku keluarga dibuat ✓ Sekarang ajak pasangan Anda." : "Usaha ditambahkan ✓" };
 }
 

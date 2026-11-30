@@ -119,6 +119,11 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
       {finToday.reported && month === thisMonth && (
         <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold text-success">✓ Keuangan hari ini sudah dilaporkan{finToday.noTx ? " (tanpa transaksi)" : ` · ${finToday.count} catatan`}</p>
       )}
+      {book?.kind === "fund" && (
+        <p className="mb-3 rounded-2xl border border-line bg-paper px-4 py-3 text-xs text-muted">
+          📒 <b className="text-heading">Uang titipan.</b> Anda hanya mengelola uang ini (kas, arisan, iuran, infaq). Uang ini tidak dihitung sebagai uang atau kekayaan Anda, dan tidak bisa dipakai untuk tabungan mimpi.
+        </p>
+      )}
       {invites.map((b) => (
         <section key={b.id} className="mb-3 flex flex-wrap items-center gap-3 rounded-2xl border border-gold bg-gold-soft/50 p-4">
           <span className="text-2xl">{BOOK_EMOJI[b.kind]}</span>
@@ -272,6 +277,16 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
           </Link>
         </div>
       )}
+      {view.key === "" && books.length > 0 && !books.some((b) => b.kind === "fund") && (
+        <Link href="/keuangan/buku?new=fund" className="mt-3 flex items-center gap-3 rounded-2xl border border-line bg-white p-3.5 hover:border-gold">
+          <span className="text-2xl">📒</span>
+          <span className="flex-1 text-sm">
+            <b className="block text-heading">Pegang uang kas, arisan, atau infaq?</b>
+            <span className="text-xs text-muted">Catat di buku kas bersama. Terpisah dari uang Anda, tidak dihitung ke kekayaan Anda.</span>
+          </span>
+          <ChevronRight className="h-4 w-4 text-muted" />
+        </Link>
+      )}
       {view.key === "" && books.length > 0 && !books.some((b) => b.kind === "family") && (
         <Link href="/keuangan/buku" className="mt-3 flex items-center gap-3 rounded-2xl border border-line bg-white p-3.5 hover:border-gold">
           <span className="text-2xl">👨‍👩‍👧</span>
@@ -349,12 +364,14 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
               </div>
               {(s.advanceIn > 0 || s.advanceOut > 0) && (
                 <p className="mt-3 text-xs text-muted">
-                  🤝 {w === "business" ? `Biaya yang ditalangi pemilik: ${rupiah(s.advanceIn)}${s.advanceOut ? ` · talangan dikembalikan: ${rupiah(s.advanceOut)}` : ""}` : `Talangan untuk usaha: ${rupiah(s.advanceOut)}${s.advanceIn ? ` · dikembalikan: ${rupiah(s.advanceIn)}` : ""}`}
+                  🤝 {w === "business" || book ? `Biaya yang ditalangi ${book && book.kind !== "business" ? "anggota" : "pemilik"}: ${rupiah(s.advanceIn)}${s.advanceOut ? ` · talangan dikembalikan: ${rupiah(s.advanceOut)}` : ""}` : `Talangan untuk usaha: ${rupiah(s.advanceOut)}${s.advanceIn ? ` · dikembalikan: ${rupiah(s.advanceIn)}` : ""}`}
                 </p>
               )}
               {(s.transferIn > 0 || s.transferOut > 0) && (
                 <p className="mt-3 text-xs text-muted">
-                  {w === "business"
+                  {book && book.kind !== "business"
+                    ? `Pindah dana keluar: ${rupiah(s.transferOut)}${s.transferIn ? ` · masuk: ${rupiah(s.transferIn)}` : ""}`
+                    : w === "business"
                     ? `Gaji diri sendiri / pindah ke pribadi: ${rupiah(s.transferOut)}${s.transferIn ? ` · modal masuk dari pribadi: ${rupiah(s.transferIn)}` : ""}`
                     : `Dari usaha (gaji diri sendiri): ${rupiah(s.transferIn)}${s.transferOut ? ` · ditambahkan ke modal usaha: ${rupiah(s.transferOut)}` : ""}`}
                 </p>

@@ -1,4 +1,4 @@
-import { CATEGORIES, type Book, type TxKind, type Wallet } from "./finance";
+import { catList, type Book, type TxKind, type Wallet } from "./finance";
 import { PROVIDERS, type Pocket } from "./pockets";
 
 /** Hasil baca catat pintar: sudah terisi, tinggal dikonfirmasi pengguna di lembar Catat. */
@@ -85,10 +85,15 @@ const IN_KEYWORDS: Record<Wallet, Record<string, string[]>> = {
   personal: { gaji: ["gaji", "gajian"], bonus: ["bonus", "thr", "hadiah", "angpao"], sampingan: ["freelance", "sampingan", "proyek", "project", "honor", "fee"], investasi: ["dividen", "bunga", "imbal hasil"] },
   business: { penjualan: ["jual", "penjualan", "terjual", "omzet", "omset", "laku", "order", "pesanan"], jasa: ["jasa", "fee", "honor", "proyek", "project"], modal: ["modal", "pinjaman", "investor", "suntikan dana"] },
 };
+/** Buku kas bersama / titipan (SQL 035). */
+const FUND_KEYWORDS: Record<"in" | "out", Record<string, string[]>> = {
+  in: { iuran: ["iuran", "setoran", "uang kas", "bayar kas"], arisan_setor: ["arisan"], donasi: ["infaq", "infak", "sedekah", "sumbangan", "donasi", "zakat", "kotak amal"], dana_kantor: ["dana kantor", "dari kantor", "dana operasional"] },
+  out: { arisan_bayar: ["pemenang arisan", "dapat arisan", "narik arisan", "arisan"], salur: ["santunan", "salur", "bantuan", "yatim", "dhuafa"], kegiatan: ["acara", "kegiatan", "rapat", "lomba", "agustusan", "pengajian"], konsumsi_kas: ["konsumsi", "snack", "makan", "nasi kotak", "minum"], perlengkapan: ["atk", "perlengkapan", "kertas", "spanduk"], biaya_admin: ["admin", "biaya transfer"], kembali_anggota: ["kembalikan", "dikembalikan"] },
+};
+const FUND_WORDS = /\b(kas rt|kas kantor|uang kas|arisan|iuran|infaq|infak|sedekah jamaah|kotak amal|kas masjid|kas kelas|kas komunitas)\b/;
 
-
-function guessCategory(t: string, w: Wallet, kind: "in" | "out") {
-  const map = kind === "out" ? KEYWORDS[w] : IN_KEYWORDS[w];
+function guessCategory(t: string, w: Wallet, kind: "in" | "out", fund = false) {
+  const map = fund ? FUND_KEYWORDS[kind] : kind === "out" ? KEYWORDS[w] : IN_KEYWORDS[w];
   let best = "";
   let len = 0;
   for (const [k, words] of Object.entries(map)) for (const word of words) if (t.includes(word) && word.length > len) { best = k; len = word.length; }
@@ -127,6 +132,7 @@ export function parseText(text: string, pockets: Pocket[], books: Book[]): (Draf
   // Buku yang disebut namanya ("toko kue", "keluarga").
   let book = active.slice().sort((a, b) => b.name.length - a.name.length).find((b) => t.includes(b.name.toLowerCase())) ?? null;
   if (!book && /\b(keluarga|rumah tangga|bareng istri|bareng suami)\b/.test(t)) book = active.find((b) => b.kind === "family") ?? null;
+  if (!book && FUND_WORDS.test(t)) book = active.find((b) => b.kind === "fund") ?? null;
   const bizWords = /\b(usaha|bisnis|kantor|toko|warung saya|outlet|karyawan|pelanggan|customer|kas usaha|modal usaha|jual|terjual|laku|omzet|omset|pesanan|orderan|kulakan|stok)\b/.test(t);
   if (!book && bizWords && !/\bpribadi\b/.test(t)) book = active.find((b) => b.kind === "business" && b.mine) ?? active.find((b) => b.kind === "business") ?? null;
   const personal = !book;
@@ -135,7 +141,7 @@ export function parseText(text: string, pockets: Pocket[], books: Book[]): (Draf
   const inWords = /\b(terima|dapat|dapet|masuk|gajian|jual|terjual|laku|dibayar|pemasukan|omzet|omset|transferan dari)\b/.test(t);
   const outWords = /\b(beli|bayar|habis|keluar|belanja|buat|untuk|isi|top ?up|sewa|kirim|pengeluaran|jajan)\b/.test(t);
   const kind: "in" | "out" = inWords && !/\b(beli|bayar)\b/.test(t) ? "in" : "out";
-  const category = guessCategory(t, wallet, kind);
+  const category = guessCategory(t, wallet, kind, book?.kind === "fund");
   const pocket = findPocket(t, list) ?? list[0] ?? null;
   const date = /\bkemarin\b/.test(t) ? jakarta(-1) : /\b(2|dua) hari lalu\b/.test(t) ? jakarta(-2) : jakarta(0);
   const note = text.trim().replace(/\s+/g, " ").slice(0, 120);
@@ -154,7 +160,7 @@ export function sanitize(d: Partial<Draft> & { book_id?: string | null }, pocket
   const list = pockets.filter((p) => (book ? p.book_id === book.id : !p.book_id && p.own !== false));
   pocket = pocket ?? list[0] ?? null;
   const wallet: Wallet = pocket?.wallet ?? (book?.kind === "business" ? "business" : "personal");
-  const cats = CATEGORIES[wallet][kind];
+  const cats = catList(wallet, kind, book?.kind);
   const category = cats.some((c) => c.key === d.category) ? String(d.category) : kind === "out" ? (wallet === "business" ? "operasional" : "lain") : "lain";
   const date = /^\d{4}-\d{2}-\d{2}$/.test(String(d.date ?? "")) && String(d.date) <= jakarta(0) && String(d.date) >= jakarta(-366) ? String(d.date) : jakarta(0);
   return { kind, amount, category, wallet, pocket_id: pocket?.id ?? null, date, note: String(d.note ?? "").slice(0, 200) };

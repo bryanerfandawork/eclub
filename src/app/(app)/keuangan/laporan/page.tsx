@@ -73,8 +73,7 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
       <div className="-mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1 print:hidden">
         {scopes.map((s) => (
           <Link key={s.key} href={q({ b: s.key })} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-semibold ${s.key === r.scope.key ? "border-brand bg-brand text-white" : "border-line bg-white text-ink"}`}>
-            {s.key ? (s.business ? "🏪 " : "👨‍👩‍👧 ") : "🙂 "}
-            {s.label}
+            {s.emoji} {s.label}
           </Link>
         ))}
       </div>
@@ -146,7 +145,7 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
 
           <section className="card p-5">
             <h2 className="text-lg font-bold text-heading">Neraca {personal ? "(kekayaan bersih)" : ""}</h2>
-            <p className="mb-2 text-xs text-muted">Posisi per hari ini.</p>
+            <p className="mb-2 text-xs text-muted">Posisi per hari ini.{r.scope.fund ? " Uang titipan: bukan milik pribadi pengelola." : ""}</p>
             {personal && nw ? (
               <>
                 <Row label="Uang di kantong" value={nw.cash} sub />
@@ -168,9 +167,9 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
             ) : (
               <>
                 <Row label="Kas & rekening" value={r.scope.balance} sub />
-                {bookAdv > 0 && <Row label="Utang ke pemilik (talangan)" value={-bookAdv} sub />}
+                {bookAdv > 0 && <Row label={r.scope.business ? "Utang ke pemilik (talangan)" : "Utang ke anggota (talangan)"} value={-bookAdv} sub />}
                 <div className="mt-2 flex items-center justify-between rounded-xl bg-paper px-4 py-3">
-                  <span className="font-bold text-heading">Modal bersih</span>
+                  <span className="font-bold text-heading">{r.scope.fund ? "Dana titipan yang dikelola" : "Modal bersih"}</span>
                   <span className="text-lg font-bold text-heading">{rupiah(r.scope.balance - bookAdv)}</span>
                 </div>
               </>

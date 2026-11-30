@@ -3,6 +3,7 @@ import { ArrowLeft, BookOpen, FileSpreadsheet, GraduationCap } from "lucide-reac
 import { PageHeader } from "@/components/ui";
 import { getBooks, getPockets } from "@/lib/finance-server";
 import { getAdvances, getAssets, getNetWorth } from "@/lib/networth-server";
+import { BOOK_EMOJI } from "@/lib/finance";
 import { GROUP_LABEL, groupOf, nowValue, paperGain, type AssetGroup } from "@/lib/networth";
 import { getAccount, getLimit, isAdmin } from "@/lib/plans";
 import { listArticles } from "@/lib/articles";
@@ -87,7 +88,7 @@ export default async function KekayaanPage() {
 
       {adv.size > 0 && (
         <section className="card mt-4 p-5">
-          <h2 className="font-bold text-heading">🤝 Talangan untuk usaha & keluarga</h2>
+          <h2 className="font-bold text-heading">🤝 Talangan untuk usaha, keluarga & kas</h2>
           <p className="mt-0.5 text-xs text-muted">Biaya buku usaha/keluarga yang Anda bayar pakai uang pribadi. Buku tersebut berutang ke Anda sebesar ini.</p>
           <ul className="mt-3 space-y-4">
             {[...adv.entries()].map(([bookId, left]) => {
@@ -96,7 +97,7 @@ export default async function KekayaanPage() {
               return (
                 <li key={bookId} className="rounded-2xl bg-paper p-3.5">
                   <div className="flex items-center justify-between text-sm">
-                    <Link href={`/keuangan?b=${bookId}`} className="font-semibold text-heading hover:text-brand">{b?.kind === "family" ? "👨‍👩‍👧" : "🏪"} {b?.name ?? "Usaha"}</Link>
+                    <Link href={`/keuangan?b=${bookId}`} className="font-semibold text-heading hover:text-brand">{BOOK_EMOJI[b?.kind ?? "business"]} {b?.name ?? "Usaha"}</Link>
                     <span className="font-bold text-heading">{rupiah(left)}</span>
                   </div>
                   {b && b.role !== "recorder" && biz.length > 0 && <AdvanceActions bookId={bookId} left={left} bizPockets={biz} personal={personal} />}
