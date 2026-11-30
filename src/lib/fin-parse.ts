@@ -11,6 +11,10 @@ export type Draft = {
   to_pocket_id?: string | null;
   date: string;
   note: string;
+  /** Biaya buku usaha/keluarga yang dibayar pakai kantong pribadi (talangan). */
+  pay_personal?: string | null;
+  /** false = belum jelas uang masuk atau keluar: Asisten bertanya dulu. */
+  kind_sure?: boolean;
 };
 
 /** "5rb", "5 ribu", "1,5jt", "Rp 25.000", "25000", "2 juta 500 ribu" -> rupiah. 0 bila tidak ada. */
@@ -92,7 +96,7 @@ const FUND_KEYWORDS: Record<"in" | "out", Record<string, string[]>> = {
 };
 const FUND_WORDS = /\b(kas rt|kas kantor|uang kas|arisan|iuran|infaq|infak|sedekah jamaah|kotak amal|kas masjid|kas kelas|kas komunitas)\b/;
 
-function guessCategory(t: string, w: Wallet, kind: "in" | "out", fund = false) {
+export function guessCategory(t: string, w: Wallet, kind: "in" | "out", fund = false) {
   const map = fund ? FUND_KEYWORDS[kind] : kind === "out" ? KEYWORDS[w] : IN_KEYWORDS[w];
   let best = "";
   let len = 0;
@@ -105,7 +109,7 @@ function jakarta(offset: number) {
 }
 
 /** Cari kantong yang disebut ("cash", "bank jago", "gopay", nama kantong). */
-function findPocket(t: string, list: Pocket[]) {
+function findPocket(t: string, list: Pocket[], generic = true) {
   let best: Pocket | null = null;
   let score = 0;
   for (const p of list) {
@@ -113,15 +117,91 @@ function findPocket(t: string, list: Pocket[]) {
     const words = [p.name.toLowerCase(), prov?.label.toLowerCase(), p.provider ?? undefined].filter(Boolean) as string[];
     for (const w of words) if (w.length >= 2 && t.includes(w) && w.length > score) { best = p; score = w.length; }
   }
+  if (!generic) return best;
   if (!best && /\b(cash|tunai|uang cash|dompet)\b/.test(t)) best = list.find((p) => p.type === "cash") ?? null;
   if (!best && /\b(transfer|tf|bank|rekening)\b/.test(t)) best = list.find((p) => p.type === "bank") ?? null;
   if (!best && /\b(e-?wallet|qris)\b/.test(t)) best = list.find((p) => p.type === "ewallet") ?? null;
   return best;
 }
 
+/** Kata yang menandakan uang MASUK. */
+const IN_RE = new RegExp(
+  "\\b(" +
+    [
+      "terima", "diterima", "nerima", "menerima", "dapat", "dapet", "mendapat", "memperoleh", "masuk", "uang masuk", "pemasukan", "pendapatan", "penghasilan",
+      "gaji", "gajian", "honor", "upah saya", "fee saya", "komisi saya", "bonus", "thr", "angpao", "cair", "pencairan", "dicairkan",
+      "jual", "jualan", "terjual", "laku", "laris", "omzet", "omset", "penjualan", "dibayar", "dibayarin", "dilunasi", "pelunasan dari", "dp dari", "dp masuk",
+      "transfer masuk", "transferan", "transferan dari", "ditransfer", "dikirimi", "dikirim ke saya", "kiriman dari", "dikasih", "diberi", "hadiah dari",
+      "refund", "cashback", "kembalian", "pengembalian", "untung", "laba", "keuntungan", "hasil panen", "setoran dari", "bayaran", "imbalan", "dividen", "bunga deposito",
+      "pinjaman masuk", "dipinjami", "modal masuk", "suntikan dana", "pesanan masuk", "orderan masuk", "order masuk",
+    ].join("|") +
+    ")\\b",
+);
+/** Kata yang menandakan uang KELUAR. */
+const OUT_RE = new RegExp(
+  "\\b(" +
+    [
+      "beli", "membeli", "dibeli", "belanja", "belanjain", "bayar", "bayarin", "membayar", "dibayarkan", "habis", "keluar", "uang keluar", "pengeluaran", "biaya", "ongkos", "ongkir",
+      "kirim ke", "transfer ke", "tf ke", "kirim uang", "ngirim", "kasih ke", "ngasih", "memberi", "traktir", "jajan", "jajanin", "isi", "top ?up", "topup", "sewa", "nyewa",
+      "cicil", "cicilan", "angsuran", "nyicil", "lunasin", "melunasi", "tagihan", "iuran", "donasi", "sedekah", "zakat", "infaq", "infak", "sumbang", "kondangan",
+      "servis", "service", "ganti", "perbaiki", "potong rambut", "langganan", "pesan", "order", "checkout", "kulakan", "restock", "kebutuhan", "keperluan", "buat beli", "untuk beli",
+      "rugi", "kehilangan", "hilang", "dipotong", "potongan", "denda", "pajak", "admin bank",
+    ].join("|") +
+    ")\\b",
+);
+const BIZ_RE = /\b(usaha|bisnis|kantor|toko|store|shop|olshop|online shop|warung saya|warung kami|kedai|cafe|kafe|resto saya|outlet|cabang|gudang|produksi|studio|butik|bengkel saya|karyawan|pegawai|staf|pelanggan|customer|konsumen|klien|kas usaha|modal usaha|kas toko|uang toko|uang usaha|jual|jualan|terjual|laku|omzet|omset|pesanan|orderan|kulakan|stok|restock|dagangan|barang dagang|supplier|reseller)\b/;
+const PERSONAL_PAY = /\b(uang pribadi|duit pribadi|dana pribadi|kantong pribadi|rekening pribadi|uang sendiri|duit sendiri|uang saya|duit saya|pribadi|talangin|talangan|nalangin|ditalangi)\b/;
+
+/** Kata unik nama buku ("Garuda Store dan MU" -> garuda, store, mu). */
+function bookTokens(name: string) {
+  const stop = new Set(["dan", "the", "toko", "usaha", "kas", "buku", "keluarga", "&", "-", "of", "rt", "ibu", "bapak"]);
+  return name
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w && !stop.has(w) && (w.length >= 4 || /^[a-z]{2,3}$/.test(w)));
+}
+
+/** Buku yang paling cocok dengan kalimat: nama lengkap dulu, lalu kata unik dari namanya. */
+function matchBook(t: string, active: Book[]) {
+  const full = active.slice().sort((a, b) => b.name.length - a.name.length).find((b) => t.includes(b.name.toLowerCase()));
+  if (full) return full;
+  let best: Book | null = null;
+  let score = 0;
+  for (const b of active) {
+    let s = 0;
+    for (const w of bookTokens(b.name)) {
+      // Kata pendek (mis. "MU") harus berdiri sendiri, kata panjang boleh menempel.
+      const hit = w.length >= 4 ? t.includes(w) : new RegExp(`\\b${w}\\b`).test(t);
+      if (hit) s += w.length >= 4 ? w.length : 2;
+    }
+    if (s > score) { best = b; score = s; }
+  }
+  return score >= 3 ? best : null;
+}
+
+/** Tentukan uang masuk atau keluar. sure=false bila tidak ada petunjuk atau petunjuknya bertentangan. */
+export function guessKind(text: string): { kind: "in" | "out"; sure: boolean } {
+  const t = ` ${text.toLowerCase()} `;
+  const inHit = IN_RE.test(t);
+  const outHit = OUT_RE.test(t);
+  if (inHit && !outHit) return { kind: "in", sure: true };
+  if (outHit && !inHit) return { kind: "out", sure: true };
+  if (inHit && outHit) {
+    // "beli ... dari hasil jual": kata kerja pertama yang menentukan.
+    const first = (re: RegExp) => { const m = re.exec(t); return m ? m.index : Infinity; };
+    const strongOut = /\b(beli|bayar|belanja|kirim ke|transfer ke|cicil|sewa)\b/;
+    const strongIn = /\b(terima|diterima|dapat|dapet|gajian|terjual|dibayar|cair|transfer masuk|uang masuk|pemasukan)\b/;
+    const a = first(strongIn), b = first(strongOut);
+    if (a !== b) return { kind: a < b ? "in" : "out", sure: true };
+    return { kind: "out", sure: false };
+  }
+  return { kind: "out", sure: false };
+}
+
 /**
  * Pembaca kalimat sederhana (tanpa AI, gratis & tanpa batas). Contoh:
- * "aku habis beli minum harga 5rb pake uang pribadi cash", "bayar listrik kantor 1 juta pakai transfer bank jago".
+ * "aku habis beli minum harga 5rb pake uang pribadi cash", "bayar listrik kantor 1 juta pakai transfer bank jago",
+ * "kebutuhan store 200rb pakai uang mandiri pribadi" (biaya toko dibayar pakai Bank Mandiri pribadi = talangan).
  * Mengembalikan null bila nominal tidak ditemukan.
  */
 export function parseText(text: string, pockets: Pocket[], books: Book[]): (Draft & { sure: boolean }) | null {
@@ -129,24 +209,33 @@ export function parseText(text: string, pockets: Pocket[], books: Book[]): (Draf
   const amount = parseAmount(t);
   if (!amount) return null;
   const active = books.filter((b) => b.status === "active");
-  // Buku yang disebut namanya ("toko kue", "keluarga").
-  let book = active.slice().sort((a, b) => b.name.length - a.name.length).find((b) => t.includes(b.name.toLowerCase())) ?? null;
+  const { kind, sure: kindSure } = guessKind(t);
+  // Buku yang disebut namanya ("garuda store", "keluarga").
+  let book = matchBook(t, active);
   if (!book && /\b(keluarga|rumah tangga|bareng istri|bareng suami)\b/.test(t)) book = active.find((b) => b.kind === "family") ?? null;
   if (!book && FUND_WORDS.test(t)) book = active.find((b) => b.kind === "fund") ?? null;
-  const bizWords = /\b(usaha|bisnis|kantor|toko|warung saya|outlet|karyawan|pelanggan|customer|kas usaha|modal usaha|jual|terjual|laku|omzet|omset|pesanan|orderan|kulakan|stok)\b/.test(t);
-  if (!book && bizWords && !/\bpribadi\b/.test(t)) book = active.find((b) => b.kind === "business" && b.mine) ?? active.find((b) => b.kind === "business") ?? null;
-  const personal = !book;
-  const list = pockets.filter((p) => (personal ? !p.book_id && p.own !== false : p.book_id === book!.id));
+  if (!book && BIZ_RE.test(t) && !(kind === "in" && /\bpribadi\b/.test(t))) {
+    const biz = active.filter((b) => b.kind === "business");
+    book = biz.find((b) => b.mine) ?? biz[0] ?? null;
+  }
+  const own = pockets.filter((p) => !p.book_id && p.own !== false);
+  const list = book ? pockets.filter((p) => p.book_id === book!.id) : own;
   const wallet: Wallet = book?.kind === "business" ? "business" : "personal";
-  const inWords = /\b(terima|dapat|dapet|masuk|gajian|jual|terjual|laku|dibayar|pemasukan|omzet|omset|transferan dari)\b/.test(t);
-  const outWords = /\b(beli|bayar|habis|keluar|belanja|buat|untuk|isi|top ?up|sewa|kirim|pengeluaran|jajan)\b/.test(t);
-  const kind: "in" | "out" = inWords && !/\b(beli|bayar)\b/.test(t) ? "in" : "out";
-  const category = guessCategory(t, wallet, kind, book?.kind === "fund");
-  const pocket = findPocket(t, list) ?? list[0] ?? null;
+  // Nama buku ("Keluarga …", "… Store") bukan petunjuk kategori.
+  const bare = book ? [book.name.toLowerCase(), "keluarga", "rumah tangga"].reduce((x, w) => x.split(w).join(" "), t) : t;
+  const category = guessCategory(bare, wallet, kind, book?.kind === "fund");
+  // Biaya buku bersama dibayar pakai uang pribadi = talangan (hanya pemilik/pengelola).
+  let payPersonal: Pocket | null = null;
+  if (book && kind === "out" && book.role !== "recorder" && own.length) {
+    const named = findPocket(t, own, false);
+    const bookPocket = findPocket(t, list, false);
+    if (PERSONAL_PAY.test(t) || (named && !bookPocket)) payPersonal = named ?? findPocket(t, own) ?? own[0];
+  }
+  const pocket = (payPersonal ? null : findPocket(t, list)) ?? list[0] ?? null;
   const date = /\bkemarin\b/.test(t) ? jakarta(-1) : /\b(2|dua) hari lalu\b/.test(t) ? jakarta(-2) : jakarta(0);
   const note = text.trim().replace(/\s+/g, " ").slice(0, 120);
-  const sure = (inWords || outWords) && category !== "lain" && category !== "operasional";
-  return { kind, amount, category, wallet, pocket_id: pocket?.id ?? null, date, note, sure };
+  const sure = kindSure && category !== "lain" && category !== "operasional";
+  return { kind, amount, category, wallet, pocket_id: pocket?.id ?? null, date, note, sure, kind_sure: kindSure, pay_personal: payPersonal?.id ?? null };
 }
 
 /** Pastikan hasil AI hanya memakai kategori & kantong yang benar-benar ada. */
@@ -163,5 +252,7 @@ export function sanitize(d: Partial<Draft> & { book_id?: string | null }, pocket
   const cats = catList(wallet, kind, book?.kind);
   const category = cats.some((c) => c.key === d.category) ? String(d.category) : kind === "out" ? (wallet === "business" ? "operasional" : "lain") : "lain";
   const date = /^\d{4}-\d{2}-\d{2}$/.test(String(d.date ?? "")) && String(d.date) <= jakarta(0) && String(d.date) >= jakarta(-366) ? String(d.date) : jakarta(0);
-  return { kind, amount, category, wallet, pocket_id: pocket?.id ?? null, date, note: String(d.note ?? "").slice(0, 200) };
+  // Talangan hanya untuk biaya buku bersama, dibayar dari kantong pribadi milik sendiri, oleh pemilik/pengelola.
+  const pay = book && kind === "out" && book.role !== "recorder" ? pockets.find((p) => p.id === d.pay_personal && !p.book_id && p.own !== false) : null;
+  return { kind, amount, category, wallet, pocket_id: pocket?.id ?? null, date, note: String(d.note ?? "").slice(0, 200), pay_personal: pay?.id ?? null, kind_sure: d.kind_sure ?? true };
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Camera, Loader2, Lock, SendHorizontal, Sparkles } from "lucide-react";
-import type { Draft } from "@/lib/fin-parse";
+import { guessCategory, type Draft } from "@/lib/fin-parse";
 
 type Status = { ai: boolean; plus?: boolean; used: number; limit: number | null };
 
@@ -56,6 +56,15 @@ export function SmartBar({ onDrafts, plus, onLocked }: { onDrafts: (d: Draft[], 
   const [busy, setBusy] = useState<"" | "scan" | "chat">("");
   const [err, setErr] = useState("");
   const [st, setSt] = useState<Status | null>(null);
+  // Belum jelas masuk atau keluar: tanya dulu sebelum mengisi formulir.
+  const [ask, setAsk] = useState<{ drafts: Draft[]; src: "scan" | "chat"; said?: string } | null>(null);
+  const answer = (k: "in" | "out") => {
+    if (!ask) return;
+    const t = ` ${(ask.said ?? "").toLowerCase()} `;
+    const list = ask.drafts.map((d) => (d.kind_sure === false && d.kind !== k ? { ...d, kind: k, category: guessCategory(t, d.wallet, k), pay_personal: k === "in" ? null : d.pay_personal, kind_sure: true } : { ...d, kind_sure: true }));
+    setAsk(null);
+    onDrafts(list, ask.src, ask.said);
+  };
   const file = useRef<HTMLInputElement>(null);
   const open = plus && st?.plus !== false;
 
@@ -79,6 +88,7 @@ export function SmartBar({ onDrafts, plus, onLocked }: { onDrafts: (d: Draft[], 
       if (!r.ok || !j.drafts?.length) return setErr(j.error ?? "Belum berhasil. Coba lagi.");
       if (j.used != null && st) setSt({ ...st, used: j.used });
       setText("");
+      if (j.drafts.some((d) => d.kind_sure === false)) return setAsk({ drafts: j.drafts, src, said: body.text });
       onDrafts(j.drafts, src, body.text);
     } catch {
       setErr("Koneksi terputus. Coba lagi.");
@@ -104,6 +114,19 @@ export function SmartBar({ onDrafts, plus, onLocked }: { onDrafts: (d: Draft[], 
           </AssistantBubble>
         )}
         {err && <AssistantBubble>{err}</AssistantBubble>}
+        {ask && (
+          <AssistantBubble>
+            Ini uang <b>masuk</b> atau uang <b>keluar</b>?
+            <span className="mt-2 flex gap-2">
+              <button type="button" onClick={() => answer("in")} className="rounded-full bg-success/10 px-3 py-1.5 text-xs font-bold text-success ring-1 ring-success/30">
+                💰 Uang masuk
+              </button>
+              <button type="button" onClick={() => answer("out")} className="rounded-full bg-brand/5 px-3 py-1.5 text-xs font-bold text-brand ring-1 ring-brand/30">
+                💸 Uang keluar
+              </button>
+            </span>
+          </AssistantBubble>
+        )}
         {!plus && (
           <AssistantBubble>
             Fitur ini khusus <b>EClub Plus</b>. Di paket gratis, isi formulir di bawah ya, tetap tercatat rapi.

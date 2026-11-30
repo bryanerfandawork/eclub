@@ -15,6 +15,9 @@ export const bookKindLabel = (b: Pick<Book, "kind" | "managed">) => (b.kind === 
 export const ROLE_LABEL: Record<BookRole, string> = { owner: "Pemilik", manager: "Pengelola", recorder: "Pencatat" };
 export const bookWallet = (k: BookKind): Wallet => (k === "business" ? "business" : "personal");
 
+/** Kategori yang terhubung ke catatan lain (investasi, utang). Diubah lewat halamannya, bukan dari Riwayat. */
+export const LINKED_CATS = ["aset_beli", "aset_jual", "utang_bayar", "piutang_terima"];
+
 export const WALLET_LABEL: Record<Wallet, string> = { personal: "Pribadi", business: "Usaha" };
 
 export const CATEGORIES: Record<Wallet, { out: Cat[]; in: Cat[] }> = {
