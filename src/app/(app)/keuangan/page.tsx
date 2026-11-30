@@ -251,7 +251,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
         <Link href="/keuangan/project" className="mt-3 flex items-center gap-3 rounded-2xl border border-line bg-white p-3.5 hover:border-gold">
           <span className="text-2xl">📁</span>
           <span className="flex-1 text-sm">
-            <b className="block text-heading">Project & piutang</b>
+            <b className="block text-heading">Keuangan project</b>
             <span className={`text-xs ${projectDue.left > 0 ? "font-semibold text-danger" : "text-muted"}`}>
               {projectDue.left > 0 ? `${projectDue.count} project belum dibayar · ${rupiah(projectDue.left)}` : "Nilai project, biaya, laba bersih & tagihan ke klien"}
             </span>
