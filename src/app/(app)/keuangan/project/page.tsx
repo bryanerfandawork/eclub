@@ -7,7 +7,7 @@ import { getMyProjects } from "@/lib/project-money-server";
 import { PAY_LABEL } from "@/lib/project-money";
 import { rupiah, tanggalPendek, todayJakarta } from "@/lib/format";
 
-export const metadata = { title: "Project & piutang" };
+export const metadata = { title: "Keuangan Project" };
 
 /**
  * Keuangan › Project: semua project milik saya beserta nilai, laba bersih, dan sisa yang belum dibayar.
@@ -28,7 +28,7 @@ export default async function ProjectMoneyPage() {
       <Link href="/keuangan" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-heading">
         <ArrowLeft className="h-4 w-4" /> Keuangan
       </Link>
-      <PageHeader eyebrow="Keuangan" title="Project & piutang" desc="Nilai tiap project, biaya, laba bersih, dan mana yang belum dibayar. Pekerjaan & timnya diatur di Ruang Kerja yang sama." />
+      <PageHeader eyebrow="Keuangan" title="Keuangan project" desc="Nilai tiap project, biaya, dan laba bersih. Project yang belum dibayar klien otomatis masuk ke Tagihan & Piutang. Pekerjaan & timnya diatur di Ruang Kerja yang sama." />
       {list === null && <p className="mb-5 rounded-2xl border border-gold/50 bg-gold-soft p-4 text-sm text-heading">Fitur ini aktif setelah SQL 033 dijalankan.</p>}
 
       <div className="grid gap-5 lg:grid-cols-5 lg:gap-6">
