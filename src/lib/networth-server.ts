@@ -79,7 +79,7 @@ export type NetWorth = {
 
 async function getNetWorthRaw(): Promise<NetWorth> {
   const [pockets, books, adv, { assets }, due] = await Promise.all([getPockets(), getBooks(), getAdvances(), getAssets(), getProjectDue()]);
-  const mine = new Set(books.filter((b) => b.mine && b.kind === "business").map((b) => b.id));
+  const mine = new Set(books.filter((b) => b.mine && b.kind === "business" && !b.managed).map((b) => b.id));
   const cash = pockets.filter((p) => !p.book_id && p.own !== false).reduce((n, p) => n + p.balance, 0);
   const bizCash = pockets.filter((p) => p.book_id && mine.has(p.book_id)).reduce((n, p) => n + p.balance, 0);
   const receivable = [...adv.values()].reduce((n, v) => n + v, 0);

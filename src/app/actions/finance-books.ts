@@ -1,11 +1,11 @@
 "use server";
-
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendPushToSubs } from "@/lib/push";
+import { getAccount, isAdmin } from "@/lib/plans";
 import type { FormState } from "./auth";
 
 const DEMO = { error: "Mode demo: belum bisa disimpan." };
@@ -34,7 +34,7 @@ export async function createBook(_: FormState, f: FormData): Promise<FormState> 
   return { message: kind === "family" ? "Buku keluarga dibuat ✓ Sekarang ajak pasangan Anda." : "Usaha ditambahkan ✓" };
 }
 
-/** Ganti nama buku / hubungkan ke Ruang Kerja (pemilik). */
+/** Ganti nama buku / hubungkan ke Ruang Kerja / tandai "hanya dikelola" (pemilik). */
 export async function updateBook(_: FormState, f: FormData): Promise<FormState> {
   if (isDemoMode) return DEMO;
   const id = str(f, "id");
@@ -47,8 +47,15 @@ export async function updateBook(_: FormState, f: FormData): Promise<FormState> 
     const { data } = await supabase.from("workspaces").select("id").eq("id", ws).maybeSingle();
     if (!data) return { error: "Ruang kerja tidak ditemukan." };
   }
+  const { data: cur } = await supabase.from("fin_books").select("kind").eq("id", id).maybeSingle();
   const { error } = await supabase.from("fin_books").update({ name, workspace_id: ws }).eq("id", id);
   if (error) return { error: "Gagal menyimpan. Hanya pemilik yang bisa mengubah." };
+  if (cur?.kind === "business") {
+    // Usaha yang hanya dikelola (SQL 036).
+    const { error: me } = await supabase.from("fin_books").update({ managed_only: f.get("managed_only") === "on" }).eq("id", id);
+    if (me && f.get("managed_only") === "on") return { error: "Nama tersimpan. Pilihan \"hanya mengelola\" aktif setelah SQL 036 dijalankan." };
+    for (const p of ["/keuangan/kekayaan", "/keuangan/laporan"]) revalidatePath(p);
+  }
   refresh();
   if (ws) revalidatePath(`/tim/${ws}`);
   return { message: "Tersimpan ✓" };
@@ -59,6 +66,23 @@ export async function archiveBook(f: FormData) {
   if (isDemoMode) return;
   const supabase = await createClient();
   await supabase.from("fin_books").update({ archived: true }).eq("id", str(f, "id"));
+  refresh();
+}
+
+/** Pulihkan buku yang diarsipkan (pemilik). Paket gratis tetap dibatasi 1 usaha & 1 kas bersama aktif. */
+export async function restoreBook(f: FormData) {
+  if (isDemoMode) return;
+  const id = str(f, "id");
+  const supabase = await createClient();
+  const { data: b } = await supabase.from("fin_books").select("id, kind, owner_id").eq("id", id).eq("archived", true).maybeSingle();
+  if (!b) return;
+  const acc = await getAccount();
+  if (acc.plan !== "plus" && !isAdmin(acc.role)) {
+    if (b.kind === "family") return;
+    const { count } = await supabase.from("fin_books").select("id", { count: "exact", head: true }).eq("owner_id", b.owner_id).eq("kind", b.kind).eq("archived", false);
+    if ((count ?? 0) >= 1) return;
+  }
+  await supabase.from("fin_books").update({ archived: false }).eq("id", id);
   refresh();
 }
 

@@ -116,7 +116,7 @@ export function BookSettings({ book, workspaces }: { book: Book; workspaces: { i
   if (!open)
     return (
       <button type="button" onClick={() => setOpen(true)} className="mt-3 text-xs font-semibold text-muted hover:text-heading">
-        ⚙️ Ganti nama{book.kind === "business" ? " / hubungkan ke Ruang Kerja" : ""}
+        ⚙️ Ganti nama{book.kind !== "family" ? " / pengaturan / Ruang Kerja" : ""}
       </button>
     );
   return (
@@ -124,8 +124,17 @@ export function BookSettings({ book, workspaces }: { book: Book; workspaces: { i
       <input type="hidden" name="id" value={book.id} />
       <input name="name" defaultValue={book.name} maxLength={40} className="input" />
       {book.kind === "business" && (
+        <label className="flex items-start gap-2.5 rounded-xl bg-white p-3 text-sm">
+          <input type="checkbox" name="managed_only" defaultChecked={!!book.managed} className="mt-0.5 h-4 w-4 accent-[var(--color-brand)]" />
+          <span>
+            <b className="block text-heading">Saya hanya mengelola, bukan pemilik usaha ini</b>
+            <span className="text-xs text-muted">Misal Anda mengurus keuangan toko milik orang lain. Laba rugi tetap ada, tapi uangnya tidak dihitung ke kekayaan Anda dan tidak bisa untuk tabungan mimpi.</span>
+          </span>
+        </label>
+      )}
+      {book.kind !== "family" && (
         <label className="block">
-          <span className="text-xs font-medium text-muted">Ruang Kerja perusahaan (opsional)</span>
+          <span className="text-xs font-medium text-muted">Hubungkan ke Ruang Kerja (opsional, supaya tim melapor di sana)</span>
           <select name="workspace_id" defaultValue={book.workspace_id ?? ""} className="input mt-1">
             <option value="">Tidak dihubungkan</option>
             {workspaces.map((w) => (

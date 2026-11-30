@@ -11,7 +11,7 @@ import { isDemoMode } from "@/lib/supabase/config";
 import { getMe } from "@/lib/me";
 import { CatatButton, DeleteTx, QuickAdd } from "@/components/finance/quick-add";
 import { PageHeader } from "@/components/ui";
-import { BOOK_EMOJI, ROLE_LABEL, catInfo, setEffect, setSummary, WALLET_LABEL, bookWallet, type Book, type Tx, type Wallet } from "@/lib/finance";
+import { BOOK_EMOJI, ROLE_LABEL, isEntrusted, catInfo, setEffect, setSummary, WALLET_LABEL, bookWallet, type Book, type Tx, type Wallet } from "@/lib/finance";
 import { getFinToday, getFinance, getMonthly, getViewTxs } from "@/lib/finance-server";
 import { getDreams } from "@/lib/data";
 import { getAdvances, getBookAdvances } from "@/lib/networth-server";
@@ -119,9 +119,9 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
       {finToday.reported && month === thisMonth && (
         <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold text-success">✓ Keuangan hari ini sudah dilaporkan{finToday.noTx ? " (tanpa transaksi)" : ` · ${finToday.count} catatan`}</p>
       )}
-      {book?.kind === "fund" && (
+      {book && isEntrusted(book) && (
         <p className="mb-3 rounded-2xl border border-line bg-paper px-4 py-3 text-xs text-muted">
-          📒 <b className="text-heading">Uang titipan.</b> Anda hanya mengelola uang ini (kas, arisan, iuran, infaq). Uang ini tidak dihitung sebagai uang atau kekayaan Anda, dan tidak bisa dipakai untuk tabungan mimpi.
+          {book.kind === "fund" ? "📒" : "🤝"} <b className="text-heading">{book.kind === "fund" ? "Uang titipan." : "Usaha yang Anda kelola."}</b> {book.kind === "fund" ? "Anda hanya mengelola uang ini (kas, arisan, iuran, infaq)." : "Laba rugi tetap dihitung untuk pemiliknya."} Uang ini tidak dihitung sebagai uang atau kekayaan Anda, dan tidak bisa dipakai untuk tabungan mimpi.
         </p>
       )}
       {invites.map((b) => (
@@ -379,7 +379,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
             </section>
 
             {/* Petunjuk gaji diri sendiri */}
-            {month === thisMonth && !paidSelf && w === "business" && canManage && (!book || book.mine) && view.balance > 0 && (
+            {month === thisMonth && !paidSelf && w === "business" && canManage && (!book || (book.mine && !book.managed)) && view.balance > 0 && (
               <section className="flex items-start gap-3 rounded-2xl border border-gold/40 bg-gold-soft p-4">
                 <span className="text-2xl">🧑‍💼</span>
                 <div className="flex-1 text-sm">

@@ -255,7 +255,7 @@ export default async function TodayPage() {
             </div>
             {(() => {
               // Buku bersama (keluarga, atau usaha orang lain tempat saya ikut mencatat).
-              const shared = fin.books.filter((b) => b.status === "active" && (b.kind !== "business" || !b.mine));
+              const shared = fin.books.filter((b) => b.status === "active" && (b.kind !== "business" || !b.mine || b.managed));
               if (!shared.length) return null;
               return (
                 <div className="mt-2 flex flex-wrap gap-2">
