@@ -120,9 +120,12 @@ export const SPECIAL: Record<string, Cat> = {
   aset_beli: { key: "aset_beli", label: "Beli aset / investasi", emoji: "📥" },
   aset_jual: { key: "aset_jual", label: "Aset / investasi dicairkan", emoji: "📤" },
   utang_masuk: { key: "utang_masuk", label: "Pinjaman diterima", emoji: "🏦" },
+  utang_bayar: { key: "utang_bayar", label: "Bayar tagihan (pokok)", emoji: "🧾" },
+  piutang_beri: { key: "piutang_beri", label: "Meminjamkan uang", emoji: "🤲" },
+  piutang_terima: { key: "piutang_terima", label: "Piutang dibayar", emoji: "💵" },
 };
 /** Bukan pemasukan/pengeluaran (hanya pindah bentuk uang): tidak dihitung di ringkasan. */
-const NON_FLOW = new Set(["saldo_awal", "aset_beli", "aset_jual", "utang_masuk"]);
+const NON_FLOW = new Set(["saldo_awal", "aset_beli", "aset_jual", "utang_masuk", "utang_bayar", "piutang_beri", "piutang_terima"]);
 export const isFlow = (category: string) => !NON_FLOW.has(category);
 export const isAdvance = (category: string) => category === "talangan" || category === "talangan_kembali";
 

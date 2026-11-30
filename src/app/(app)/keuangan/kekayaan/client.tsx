@@ -136,7 +136,7 @@ export function AddAsset({ pockets, locked, plus, start }: { pockets: PocketOpt[
   if (!open)
     return (
       <button type="button" onClick={() => setOpen(true)} className="btn-primary w-full py-3">
-        + Catat aset, investasi, atau utang
+        + Catat aset atau investasi
       </button>
     );
   if (locked)
@@ -152,7 +152,9 @@ export function AddAsset({ pockets, locked, plus, start }: { pockets: PocketOpt[
       <input type="hidden" name="mode" value={group === "asset" ? "have" : mode} />
       <input type="hidden" name="ticker" value={ticker} />
       <div className="grid grid-cols-3 gap-1 rounded-2xl bg-white p-1">
-        {(["invest", "asset", "debt"] as AssetGroup[]).map((g) => (
+        {(["invest", "asset", "debt"] as AssetGroup[]).map((g) => g === "debt" ? (
+          <a key={g} href="/keuangan/tagihan#tambah" className="rounded-xl py-2 text-center text-sm font-semibold text-muted">💳 Utang</a>
+        ) : (
           <button
             key={g}
             type="button"
@@ -170,7 +172,7 @@ export function AddAsset({ pockets, locked, plus, start }: { pockets: PocketOpt[
       </div>
       <div className="flex flex-wrap gap-1.5">
         {(Object.keys(KINDS) as AssetKind[])
-          .filter((k) => KINDS[k].group === group)
+          .filter((k) => KINDS[k].group === group && k !== "receivable")
           .map((k) => (
             <button key={k} type="button" onClick={() => { setKind(k); setTicker(""); setName(""); }} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${kind === k ? "border-brand bg-white text-heading" : "border-line bg-white/60 text-ink"}`}>
               {KINDS[k].emoji} {KINDS[k].label}

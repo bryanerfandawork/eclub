@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { todayJakarta } from "@/lib/format";
 import { sendPushToSubs } from "@/lib/push";
+import { sendDebtReminders } from "@/lib/debt-reminders";
 import { EVENING, WINBACK, pickLine, winbackTier } from "@/lib/nudges";
 
 export const runtime = "nodejs";
@@ -180,5 +181,14 @@ export async function GET(request: Request) {
       deposits++;
     }
   }
-  return NextResponse.json({ ok: true, pushed, deposits, sunday, personal, generic: generic.length, winback: Object.fromEntries([...winback].map(([k, v]) => [k, v.length])) });
+  // Tagihan jatuh tempo besok & 3 hari lagi (SQL 037).
+  let bills = 0;
+  try {
+    const r = await sendDebtReminders(admin, [1, 3]);
+    pushed += r.pushed;
+    bills = r.sent;
+  } catch (e) {
+    console.error("debt push", e);
+  }
+  return NextResponse.json({ ok: true, pushed, deposits, bills, sunday, personal, generic: generic.length, winback: Object.fromEntries([...winback].map(([k, v]) => [k, v.length])) });
 }

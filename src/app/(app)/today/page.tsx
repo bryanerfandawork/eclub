@@ -22,6 +22,7 @@ import type { DailyAction } from "@/lib/types";
 import { getManagedAlerts, getMyTeamItems, getMyTeamTasks, getTeamState } from "@/lib/team";
 import { toggleItem } from "@/app/actions/team";
 import { getProjectDue } from "@/lib/project-money-server";
+import { getDueSoon } from "@/lib/networth-server";
 import { NeedsAction } from "@/components/team/needs-action";
 import { TaskRow } from "@/components/team/task-row";
 import { FolderKanban } from "lucide-react";
@@ -44,7 +45,7 @@ export default async function TodayPage() {
     getLimit("daily_action"),
   ]);
   const [fin, finToday, acc, teamTasks, team] = await Promise.all([getFinance(today.slice(0, 7)), getFinToday(), getAccount(), getMyTeamTasks(today, tomorrow), getTeamState(), ]);
-  const [teamItemsAll, projectDue] = await Promise.all([getMyTeamItems(today, tomorrow), getProjectDue()]);
+  const [teamItemsAll, projectDue, dueSoon] = await Promise.all([getMyTeamItems(today, tomorrow), getProjectDue(), getDueSoon(3)]);
   const teamItems = teamItemsAll.filter((i) => (i.plan_date ?? today) <= today);
   // Project yang sudah waktunya dibayar (perkiraan tanggal bayar / tanggal selesai lewat) tapi belum lunas.
   const toCollect = projectDue.list.filter((p) => (p.pay_due ?? p.end_date ?? "9999") <= today);
@@ -267,6 +268,20 @@ export default async function TodayPage() {
                 </div>
               );
             })()}
+            {dueSoon.list.length > 0 && (
+              <Link href="/keuangan/tagihan" className="mt-3 block rounded-xl border border-gold bg-gold-soft/40 p-3 text-sm hover:bg-gold-soft/70">
+                <b className="text-heading">⏰ Tagihan & piutang 3 hari ke depan</b>
+                <ul className="mt-1 space-y-0.5 text-xs text-ink">
+                  {dueSoon.list.slice(0, 4).map((d) => (
+                    <li key={d.id} className="flex justify-between gap-2">
+                      <span className="truncate">{d.kind === "receivable" ? "🤲 " : "🧾 "}{d.name}{d.due < today ? " (terlewat)" : d.due === today ? " (hari ini)" : ""}</span>
+                      <span className="shrink-0 font-semibold">{rupiah(Math.min(d.value, d.installment || d.value))}</span>
+                    </li>
+                  ))}
+                </ul>
+                <span className="mt-1 block text-xs font-semibold text-brand">Bayar / catat pembayaran ›</span>
+              </Link>
+            )}
             <p className="mt-3 text-sm text-muted">
               {finToday.count > 0
                 ? `Hari ini: ${finToday.count} catatan · masuk ${rupiah(finToday.in)} · keluar ${rupiah(finToday.out)}.`

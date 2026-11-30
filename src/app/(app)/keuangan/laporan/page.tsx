@@ -154,11 +154,11 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
                 {assets.filter((a) => groupOf(a) !== "debt").map((a) => (
                   <Row key={a.id} label={`${KINDS[a.kind].emoji} ${a.name}`} value={nowValue(a)} sub />
                 ))}
-                <Row label="Total aset" value={nw.cash + nw.receivable + nw.projectDue + nw.invest + nw.other} bold />
+                <Row label="Total aset" value={nw.cash + nw.receivable + nw.lent + nw.projectDue + nw.invest + nw.other} bold />
                 {assets.filter((a) => groupOf(a) === "debt").map((a) => (
                   <Row key={a.id} label={`${KINDS[a.kind].emoji} ${a.name}`} value={-nowValue(a)} sub />
                 ))}
-                <Row label="Total utang" value={-nw.debt} bold />
+                <Row label="Total utang & tagihan" value={-nw.debt} bold />
                 <div className="mt-2 flex items-center justify-between rounded-xl bg-paper px-4 py-3">
                   <span className="font-bold text-heading">Kekayaan bersih</span>
                   <span className={`text-lg font-bold ${nw.net < 0 ? "text-danger" : "text-success"}`}>{rupiah(nw.net)}</span>

@@ -48,7 +48,7 @@ export async function getFinanceHint(): Promise<{ out: { label: string; amount: 
   for (const r of rows) {
     if (r.kind === "in") {
       if (r.category !== "modal" && isFlow(r.category)) income += Number(r.amount);
-    } else {
+    } else if (isFlow(r.category)) {
       const c = catInfo({ wallet: r.wallet, kind: r.kind, category: r.category });
       by.set(`${c.emoji} ${c.label}`, (by.get(`${c.emoji} ${c.label}`) ?? 0) + Number(r.amount));
     }

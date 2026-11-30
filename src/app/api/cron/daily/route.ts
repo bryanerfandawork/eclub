@@ -4,6 +4,7 @@ import { sendWa, waConfigured } from "@/lib/whatsapp";
 import { todayJakarta } from "@/lib/format";
 import { motivationOfDay } from "@/lib/motivation";
 import { sendPushToSubs, subsFor } from "@/lib/push";
+import { sendDebtReminders } from "@/lib/debt-reminders";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -42,6 +43,12 @@ export async function GET(request: Request) {
     }
   } catch (e) {
     console.error("push cron", e);
+  }
+  // Tagihan & piutang jatuh tempo hari ini (SQL 037).
+  try {
+    pushed += (await sendDebtReminders(admin, [0])).pushed;
+  } catch (e) {
+    console.error("debt push", e);
   }
   // Tanggal 1: pengingat isi hasil bulan lalu untuk yang punya penghasilan tidak tetap (rata-rata tetap segar).
   if (today.endsWith("-01")) {

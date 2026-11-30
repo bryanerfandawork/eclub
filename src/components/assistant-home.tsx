@@ -5,14 +5,14 @@ import { getAssistantStats, getSyukurToday, getWorks, statusOf } from "@/lib/ass
 import { getDailyRange } from "@/lib/data";
 import { demoDaily } from "@/lib/demo";
 import { getFinance, getFinToday } from "@/lib/finance-server";
-import { getAdvances } from "@/lib/networth-server";
+import { getAdvances, getDueSoon } from "@/lib/networth-server";
 import { compactRupiah, rupiah, todayJakarta } from "@/lib/format";
 import { isDemoMode } from "@/lib/supabase/config";
 
 /** Home: ritual harian (keuangan, rencana aksi & kebiasaan, syukur) + ringkasan asisten. */
 export async function AssistantHome({ streak, hero = true }: { streak: number; hero?: boolean }) {
   const today = todayJakarta();
-  const [stats, works, items, fin, finToday, syukur, adv] = await Promise.all([
+  const [stats, works, items, fin, finToday, syukur, adv, dueSoon] = await Promise.all([
     getAssistantStats(),
     getWorks(),
     isDemoMode ? Promise.resolve(demoDaily) : getDailyRange(today, today),
@@ -20,6 +20,7 @@ export async function AssistantHome({ streak, hero = true }: { streak: number; h
     getFinToday(),
     getSyukurToday(),
     getAdvances(),
+    getDueSoon(3),
   ]);
   const owed = [...adv.values()].reduce((n, v) => n + v, 0);
   const open = items.filter((a) => a.action_date === today && statusOf(a) === "open").slice(0, 4);
@@ -106,6 +107,16 @@ export async function AssistantHome({ streak, hero = true }: { streak: number; h
             <span className="text-muted">{owed > 0 ? <>🤝 Piutang talangan <b className="text-heading">{rupiah(owed)}</b></> : "💎 Aset, investasi & utang"}</span>
             <span className="font-semibold text-brand">Kekayaan bersih ›</span>
           </Link>
+          {dueSoon.list.length > 0 && (
+            <Link href="/keuangan/tagihan" className="mt-2 flex items-center justify-between gap-2 rounded-xl border border-gold bg-gold-soft/40 px-3 py-2 text-xs hover:bg-gold-soft/70">
+              <span className="min-w-0 truncate text-ink">
+                ⏰ {dueSoon.list[0].kind === "receivable" ? "Jadwal piutang" : "Tagihan"} <b className="text-heading">{dueSoon.list[0].name}</b>
+                {dueSoon.list[0].due <= today ? " jatuh tempo hari ini" : " segera jatuh tempo"}
+                {dueSoon.list.length > 1 ? ` +${dueSoon.list.length - 1} lainnya` : ""}
+              </span>
+              <span className="shrink-0 font-semibold text-brand">Lihat ›</span>
+            </Link>
+          )}
           <div className="mt-4 flex items-center justify-between">
             <h3 className="font-bold text-heading">Rencana aksi hari ini</h3>
             <Link href="/today" className="text-xs font-semibold text-brand">

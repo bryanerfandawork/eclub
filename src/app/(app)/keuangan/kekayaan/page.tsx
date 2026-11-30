@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, BookOpen, FileSpreadsheet, GraduationCap } from "lucide-react";
+import { ArrowLeft, BookOpen, ChevronRight, FileSpreadsheet, GraduationCap } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { getBooks, getPockets } from "@/lib/finance-server";
 import { getAdvances, getAssets, getNetWorth } from "@/lib/networth-server";
@@ -29,7 +29,8 @@ export default async function KekayaanPage() {
   ]);
   const plus = acc.plan === "plus" || isAdmin(acc.role);
   const personal = pockets.filter((p) => !p.book_id && p.own !== false).map((p) => ({ id: p.id, name: p.name, balance: p.balance }));
-  const locked = limit !== null && assets.length >= limit ? `Paket gratis bisa mencatat ${limit} aset/investasi/utang. Dengan Plus, catat semuanya dan lihat harga emas, saham, dan kripto terkini otomatis.` : null;
+  const owned = assets.filter((a) => a.side === "asset" && a.kind !== "receivable");
+  const locked = limit !== null && owned.length >= limit ? `Paket gratis bisa mencatat ${limit} aset/investasi. Dengan Plus, catat semuanya dan lihat harga emas, saham, dan kripto terkini otomatis.` : null;
   const gain = assets.reduce((n, a) => n + paperGain(a), 0);
   const learnArticles = articles.filter((a) => LEARN.test(`${a.title} ${a.category ?? ""} ${a.excerpt ?? ""}`) || a.sef_step === "investation").slice(0, 4);
   const learnCourses = courses.filter((c) => LEARN.test(`${c.title} ${c.summary ?? ""} ${c.category ?? ""}`) || c.sef_step === "investation").slice(0, 3);
@@ -38,9 +39,10 @@ export default async function KekayaanPage() {
     { label: "Uang di kantong pribadi", value: nw.cash, emoji: "👛" },
     { label: "Piutang talangan (dipinjam usaha)", value: nw.receivable, emoji: "🤝", hint: "Uang pribadi yang dipakai untuk biaya usaha dan belum dikembalikan." },
     ...(nw.projectDue > 0 ? [{ label: "Piutang project (belum dibayar klien)", value: nw.projectDue, emoji: "📁", hint: "Sisa nilai project yang belum dibayar. Rinciannya di Keuangan › Project." }] : []),
+    ...(nw.lent > 0 ? [{ label: "Piutang ke orang lain", value: nw.lent, emoji: "🤲", hint: "Uang Anda yang sedang dipinjam orang. Rinciannya di Tagihan & Piutang." }] : []),
     { label: "Investasi", value: nw.invest, emoji: "📈" },
     { label: "Aset lain", value: nw.other, emoji: "🏠" },
-    { label: "Utang", value: -nw.debt, emoji: "💳", tone: "text-danger" },
+    { label: "Utang & tagihan", value: -nw.debt, emoji: "💳", tone: "text-danger" },
   ];
   const maxPart = Math.max(1, ...parts.map((p) => Math.abs(p.value)));
 
@@ -112,14 +114,28 @@ export default async function KekayaanPage() {
         <section className="card mt-4 p-5 text-sm text-muted">Daftar aset & investasi aktif setelah pembaruan database (SQL 032) dijalankan.</section>
       ) : (
         <>
-          {(["invest", "asset", "debt"] as AssetGroup[]).map((g) => {
-            const list = assets.filter((a) => groupOf(a) === g);
+          {(nw.debt > 0 || nw.lent > 0) && (
+            <Link href="/keuangan/tagihan" className="card mt-4 flex items-center gap-3 p-4 hover:border-gold">
+              <span className="text-2xl">🧾</span>
+              <span className="flex-1 text-sm">
+                <b className="block text-heading">Tagihan & Piutang</b>
+                <span className="text-xs text-muted">
+                  {nw.debt > 0 && `Sisa tagihan ${rupiah(nw.debt)}`}
+                  {nw.debt > 0 && nw.lent > 0 && " · "}
+                  {nw.lent > 0 && `Piutang ${rupiah(nw.lent)}`} · bayar, terima pembayaran & pengingat jatuh tempo
+                </span>
+              </span>
+              <ChevronRight className="h-4 w-4 text-muted" />
+            </Link>
+          )}
+          {(["invest", "asset"] as AssetGroup[]).map((g) => {
+            const list = assets.filter((a) => groupOf(a) === g && a.kind !== "receivable");
             if (!list.length) return null;
             return (
               <section key={g} className="card mt-4 p-5">
                 <div className="flex items-center justify-between">
                   <h2 className="font-bold text-heading">{GROUP_LABEL[g]}</h2>
-                  <span className={`text-sm font-bold ${g === "debt" ? "text-danger" : "text-heading"}`}>{rupiah((g === "debt" ? -1 : 1) * list.reduce((n, a) => n + nowValue(a), 0))}</span>
+                  <span className="text-sm font-bold text-heading">{rupiah(list.reduce((n, a) => n + nowValue(a), 0))}</span>
                 </div>
                 {g === "invest" && !live && list.some((a) => a.kind === "gold" || a.kind === "stock" || a.kind === "crypto") && (
                   <Link href="/paket" className="mt-2 block rounded-xl bg-gold-soft/60 px-3 py-2 text-xs text-heading">
