@@ -45,7 +45,7 @@ export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [],
   const active = books.filter((b) => b.status === "active");
   const groupOf = (d: Draft) => {
     const p = pockets.find((x) => x.id === d.pocket_id);
-    if (active.length) return p?.book_id ?? "";
+    if (active.length) return p ? (p.book_id ?? "") : (d.book_id ?? "");
     return d.wallet;
   };
   const toPreset = (d: Draft, src: "scan" | "chat", i: number, total: number, said?: string): QuickPreset => ({

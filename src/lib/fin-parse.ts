@@ -13,6 +13,10 @@ export type Draft = {
   note: string;
   /** Biaya buku usaha/keluarga yang dibayar pakai kantong pribadi (talangan). */
   pay_personal?: string | null;
+  /** Buku tujuan (null = Pribadi). Dipakai bila kantongnya belum dipilih. */
+  book_id?: string | null;
+  /** Lebih dari 1 buku cocok (mis. beberapa toko): Asisten bertanya dulu "untuk yang mana?". */
+  book_choices?: { id: string; name: string }[];
   /** false = belum jelas uang masuk atau keluar: Asisten bertanya dulu. */
   kind_sure?: boolean;
 };
@@ -152,31 +156,47 @@ const OUT_RE = new RegExp(
 const BIZ_RE = /\b(usaha|bisnis|kantor|toko|store|shop|olshop|online shop|warung saya|warung kami|kedai|cafe|kafe|resto saya|outlet|cabang|gudang|produksi|studio|butik|bengkel saya|karyawan|pegawai|staf|pelanggan|customer|konsumen|klien|kas usaha|modal usaha|kas toko|uang toko|uang usaha|jual|jualan|terjual|laku|omzet|omset|pesanan|orderan|kulakan|stok|restock|dagangan|barang dagang|supplier|reseller)\b/;
 const PERSONAL_PAY = /\b(uang pribadi|duit pribadi|dana pribadi|kantong pribadi|rekening pribadi|uang sendiri|duit sendiri|uang saya|duit saya|pribadi|talangin|talangan|nalangin|ditalangi)\b/;
 
-/** Kata unik nama buku ("Garuda Store dan MU" -> garuda, store, mu). */
+/** Kata umum usaha (toko = store = shop, dst.): bukan pembeda antar buku, hanya penanda "ini urusan usaha". */
+const GENERIC = new Set([
+  "dan", "the", "of", "and", "&", "-", "buku", "kas", "keluarga", "rt", "rw", "ibu", "bapak", "pak", "bu",
+  "toko", "store", "shop", "olshop", "online", "usaha", "bisnis", "kedai", "warung", "cafe", "kafe", "resto", "outlet", "cabang", "gudang", "studio", "butik", "official", "mart", "grosir", "pt", "cv", "ud",
+]);
+
+/** Kata pembeda nama buku ("Toko Hijau" -> hijau, "Toko Merah Jaya" -> merah, jaya). */
 function bookTokens(name: string) {
-  const stop = new Set(["dan", "the", "toko", "usaha", "kas", "buku", "keluarga", "&", "-", "of", "rt", "ibu", "bapak"]);
   return name
     .toLowerCase()
     .split(/[^a-z0-9]+/)
-    .filter((w) => w && !stop.has(w) && (w.length >= 4 || /^[a-z]{2,3}$/.test(w)));
+    .filter((w) => w && !GENERIC.has(w) && w.length >= 2);
 }
 
-/** Buku yang paling cocok dengan kalimat: nama lengkap dulu, lalu kata unik dari namanya. */
-function matchBook(t: string, active: Book[]) {
+/**
+ * Buku yang disebut di kalimat. Nama lengkap dulu, lalu kata pembeda dari namanya
+ * ("pengeluaran storeku hijau" -> "Toko Hijau"). Hasil: 1 buku = pasti, >1 = seri (perlu ditanyakan).
+ */
+function matchBooks(t: string, active: Book[]): Book[] {
   const full = active.slice().sort((a, b) => b.name.length - a.name.length).find((b) => t.includes(b.name.toLowerCase()));
-  if (full) return full;
-  let best: Book | null = null;
+  if (full) return [full];
+  let best: Book[] = [];
   let score = 0;
+  // Sebagian nama cukup bila ada penanda usaha/keluarga/kas ("storeku hijau"). Tanpa penanda, semua kata pembeda
+  // harus disebut, supaya "beli kue" tidak masuk ke "Toko Kue Bunda".
+  const hint = BIZ_RE.test(t) || FUND_WORDS.test(t) || /\b(keluarga|rumah tangga)\b/.test(t);
   for (const b of active) {
     let s = 0;
-    for (const w of bookTokens(b.name)) {
-      // Kata pendek (mis. "MU") harus berdiri sendiri, kata panjang boleh menempel.
+    const words = bookTokens(b.name);
+    let all = words.length > 0;
+    for (const w of words) {
+      // Kata pendek harus berdiri sendiri; kata panjang boleh menempel ("hijauku").
       const hit = w.length >= 4 ? t.includes(w) : new RegExp(`\\b${w}\\b`).test(t);
-      if (hit) s += w.length >= 4 ? w.length : 2;
+      if (hit) s += w.length;
+      else all = false;
     }
-    if (s > score) { best = b; score = s; }
+    if (!hint && !all) s = 0;
+    if (s > 0 && s > score) { best = [b]; score = s; }
+    else if (s > 0 && s === score) best.push(b);
   }
-  return score >= 3 ? best : null;
+  return best;
 }
 
 /** Tentukan uang masuk atau keluar. sure=false bila tidak ada petunjuk atau petunjuknya bertentangan. */
@@ -201,7 +221,7 @@ export function guessKind(text: string): { kind: "in" | "out"; sure: boolean } {
 /**
  * Pembaca kalimat sederhana (tanpa AI, gratis & tanpa batas). Contoh:
  * "aku habis beli minum harga 5rb pake uang pribadi cash", "bayar listrik kantor 1 juta pakai transfer bank jago",
- * "kebutuhan store 200rb pakai uang mandiri pribadi" (biaya toko dibayar pakai Bank Mandiri pribadi = talangan).
+ * "kebutuhan store 200rb pakai uang BCA pribadi" (biaya toko dibayar pakai kantong pribadi = talangan).
  * Mengembalikan null bila nominal tidak ditemukan.
  */
 export function parseText(text: string, pockets: Pocket[], books: Book[]): (Draft & { sure: boolean }) | null {
@@ -210,14 +230,20 @@ export function parseText(text: string, pockets: Pocket[], books: Book[]): (Draf
   if (!amount) return null;
   const active = books.filter((b) => b.status === "active");
   const { kind, sure: kindSure } = guessKind(t);
-  // Buku yang disebut namanya ("garuda store", "keluarga").
-  let book = matchBook(t, active);
+  // Buku yang disebut namanya ("toko hijau", "hijau", "keluarga").
+  const named = matchBooks(t, active);
+  let book = named.length === 1 ? named[0] : null;
+  // Beberapa buku sama cocoknya: tanyakan pilihannya.
+  let choices: Book[] = named.length > 1 ? named : [];
   if (!book && /\b(keluarga|rumah tangga|bareng istri|bareng suami)\b/.test(t)) book = active.find((b) => b.kind === "family") ?? null;
   if (!book && FUND_WORDS.test(t)) book = active.find((b) => b.kind === "fund") ?? null;
   if (!book && BIZ_RE.test(t) && !(kind === "in" && /\bpribadi\b/.test(t))) {
+    // Hanya 1 usaha: langsung ke sana. Lebih dari 1 dan tidak ada nama yang disebut: tanyakan.
     const biz = active.filter((b) => b.kind === "business");
-    book = biz.find((b) => b.mine) ?? biz[0] ?? null;
+    if (biz.length === 1) book = biz[0];
+    else if (biz.length > 1) choices = biz;
   }
+  if (choices.length) book = choices[0];
   const own = pockets.filter((p) => !p.book_id && p.own !== false);
   const list = book ? pockets.filter((p) => p.book_id === book!.id) : own;
   const wallet: Wallet = book?.kind === "business" ? "business" : "personal";
@@ -227,15 +253,19 @@ export function parseText(text: string, pockets: Pocket[], books: Book[]): (Draf
   // Biaya buku bersama dibayar pakai uang pribadi = talangan (hanya pemilik/pengelola).
   let payPersonal: Pocket | null = null;
   if (book && kind === "out" && book.role !== "recorder" && own.length) {
-    const named = findPocket(t, own, false);
+    const mine = findPocket(t, own, false);
     const bookPocket = findPocket(t, list, false);
-    if (PERSONAL_PAY.test(t) || (named && !bookPocket)) payPersonal = named ?? findPocket(t, own) ?? own[0];
+    if (PERSONAL_PAY.test(t) || (mine && !bookPocket)) payPersonal = mine ?? findPocket(t, own) ?? own[0];
   }
   const pocket = (payPersonal ? null : findPocket(t, list)) ?? list[0] ?? null;
   const date = /\bkemarin\b/.test(t) ? jakarta(-1) : /\b(2|dua) hari lalu\b/.test(t) ? jakarta(-2) : jakarta(0);
   const note = text.trim().replace(/\s+/g, " ").slice(0, 120);
   const sure = kindSure && category !== "lain" && category !== "operasional";
-  return { kind, amount, category, wallet, pocket_id: pocket?.id ?? null, date, note, sure, kind_sure: kindSure, pay_personal: payPersonal?.id ?? null };
+  return {
+    kind, amount, category, wallet, pocket_id: pocket?.id ?? null, date, note,
+    sure: sure && !choices.length, kind_sure: kindSure, pay_personal: payPersonal?.id ?? null,
+    book_id: book?.id ?? null, book_choices: choices.length ? choices.map((b) => ({ id: b.id, name: b.name })) : undefined,
+  };
 }
 
 /** Pastikan hasil AI hanya memakai kategori & kantong yang benar-benar ada. */
@@ -254,5 +284,5 @@ export function sanitize(d: Partial<Draft> & { book_id?: string | null }, pocket
   const date = /^\d{4}-\d{2}-\d{2}$/.test(String(d.date ?? "")) && String(d.date) <= jakarta(0) && String(d.date) >= jakarta(-366) ? String(d.date) : jakarta(0);
   // Talangan hanya untuk biaya buku bersama, dibayar dari kantong pribadi milik sendiri, oleh pemilik/pengelola.
   const pay = book && kind === "out" && book.role !== "recorder" ? pockets.find((p) => p.id === d.pay_personal && !p.book_id && p.own !== false) : null;
-  return { kind, amount, category, wallet, pocket_id: pocket?.id ?? null, date, note: String(d.note ?? "").slice(0, 200), pay_personal: pay?.id ?? null, kind_sure: d.kind_sure ?? true };
+  return { kind, amount, category, wallet, pocket_id: pocket?.id ?? null, date, note: String(d.note ?? "").slice(0, 200), pay_personal: pay?.id ?? null, kind_sure: d.kind_sure ?? true, book_id: book?.id ?? null };
 }
