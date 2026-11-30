@@ -3,11 +3,12 @@ export type TxKind = "in" | "out" | "transfer";
 export type Tx = { payer_label?: string | null; link_id?: string | null; book_id?: string | null; user_id?: string; source?: string; id: string; wallet: Wallet; kind: TxKind; to_wallet: Wallet | null; amount: number; category: string; note: string | null; tx_date: string; pocket_id?: string | null; to_pocket_id?: string | null };
 export type Cat = { key: string; label: string; emoji: string };
 
-export type BookKind = "business" | "family";
+export type BookKind = "business" | "family" | "fund";
 export type BookRole = "owner" | "manager" | "recorder";
 /** Buku keuangan bersama (SQL 029). Pribadi bukan buku: selalu rahasia. */
 export type Book = { id: string; kind: BookKind; name: string; owner_id: string; owner_name: string | null; role: BookRole; status: "invited" | "active"; pocket_ids: string[] | null; owner_plus: boolean; workspace_id: string | null; members: number; mine: boolean };
-export const BOOK_EMOJI: Record<BookKind, string> = { business: "🏪", family: "👨‍👩‍👧" };
+export const BOOK_EMOJI: Record<BookKind, string> = { business: "🏪", family: "👨‍👩‍👧", fund: "📒" };
+export const BOOK_KIND_LABEL: Record<BookKind, string> = { business: "Usaha", family: "Keluarga", fund: "Kas bersama / titipan" };
 export const ROLE_LABEL: Record<BookRole, string> = { owner: "Pemilik", manager: "Pengelola", recorder: "Pencatat" };
 export const bookWallet = (k: BookKind): Wallet => (k === "business" ? "business" : "personal");
 
@@ -78,6 +79,30 @@ export const CATEGORIES: Record<Wallet, { out: Cat[]; in: Cat[] }> = {
   },
 };
 
+/** Kategori buku kas bersama / titipan (SQL 035): kas kantor, RT, arisan, iuran, infaq jamaah. */
+export const FUND_CATS: { out: Cat[]; in: Cat[] } = {
+  in: [
+    { key: "iuran", label: "Iuran / setoran anggota", emoji: "🧾" },
+    { key: "arisan_setor", label: "Setoran arisan", emoji: "🔄" },
+    { key: "donasi", label: "Sumbangan / infaq / sedekah", emoji: "🤲" },
+    { key: "dana_kantor", label: "Dana dari kantor / lembaga", emoji: "🏢" },
+    { key: "saldo_awal", label: "Saldo awal", emoji: "💰" },
+    { key: "lain", label: "Lainnya", emoji: "➕" },
+  ],
+  out: [
+    { key: "arisan_bayar", label: "Arisan diberikan ke pemenang", emoji: "🏆" },
+    { key: "salur", label: "Disalurkan / santunan", emoji: "🎁" },
+    { key: "kegiatan", label: "Kegiatan & acara", emoji: "🎪" },
+    { key: "konsumsi_kas", label: "Konsumsi", emoji: "☕" },
+    { key: "perlengkapan", label: "Perlengkapan & ATK", emoji: "✏️" },
+    { key: "biaya_admin", label: "Biaya admin & transfer", emoji: "🏧" },
+    { key: "kembali_anggota", label: "Dikembalikan ke anggota", emoji: "↩️" },
+    { key: "lain", label: "Lainnya", emoji: "📦" },
+  ],
+};
+/** Daftar kategori untuk dompet + jenis buku. Buku titipan memakai kategorinya sendiri. */
+export const catList = (w: Wallet, k: "in" | "out", book?: BookKind | null): Cat[] => (book === "fund" ? FUND_CATS[k] : CATEGORIES[w][k]);
+
 export const TRANSFERS = [
   { key: "gaji_diri", label: "Gaji diri sendiri", emoji: "🧑‍💼", from: "business" as Wallet, to: "personal" as Wallet, hint: "Ambil uang dari usaha untuk kebutuhan pribadi, tercatat rapi." },
   { key: "tambah_modal", label: "Tambah modal usaha", emoji: "🌱", from: "personal" as Wallet, to: "business" as Wallet, hint: "Masukkan uang pribadi ke usaha sebagai modal." },
@@ -104,7 +129,7 @@ export function catInfo(t: Pick<Tx, "wallet" | "kind" | "category">): Cat {
     const tr = TRANSFERS.find((x) => x.key === t.category);
     return { key: t.category, label: tr?.label ?? MOVE.label, emoji: tr?.emoji ?? MOVE.emoji };
   }
-  return CATEGORIES[t.wallet][t.kind].find((c) => c.key === t.category) ?? { key: t.category, label: "Lainnya", emoji: "📦" };
+  return CATEGORIES[t.wallet][t.kind].find((c) => c.key === t.category) ?? FUND_CATS[t.kind].find((c) => c.key === t.category) ?? { key: t.category, label: "Lainnya", emoji: "📦" };
 }
 
 /** Pengaruh transaksi terhadap saldo dompet tertentu. */

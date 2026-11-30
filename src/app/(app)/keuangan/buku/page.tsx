@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChevronLeft, ShieldCheck } from "lucide-react";
 import { archiveBook, removeBookMember, respondBook } from "@/app/actions/finance-books";
 import { PageHeader } from "@/components/ui";
-import { BOOK_EMOJI, ROLE_LABEL, type Book } from "@/lib/finance";
+import { BOOK_EMOJI, BOOK_KIND_LABEL, ROLE_LABEL, type Book } from "@/lib/finance";
 import { getBooks, getPockets } from "@/lib/finance-server";
 import { rupiah } from "@/lib/format";
 import { getMe } from "@/lib/me";
@@ -15,7 +15,8 @@ export const metadata = { title: "Buku Keuangan Bersama" };
 
 type Person = { user_id: string; full_name: string | null; username: string | null; role: Book["role"]; status: "invited" | "active"; pocket_ids: string[] | null };
 
-export default async function BukuPage() {
+export default async function BukuPage({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
+  const sp = await searchParams;
   const [books, pockets, acc, me] = await Promise.all([getBooks(), getPockets(), getAccount(), isDemoMode ? Promise.resolve({ user: null, row: null }) : getMe()]);
   const plus = acc.plan === "plus" || isAdmin(acc.role);
   const active = books.filter((b) => b.status === "active");
@@ -30,6 +31,7 @@ export default async function BukuPage() {
     workspaces = (data ?? []) as { id: string; name: string }[];
   }
   const ownBiz = active.filter((b) => b.mine && b.kind === "business").length;
+  const ownFund = active.filter((b) => b.mine && b.kind === "fund").length;
 
   return (
     <>
@@ -38,8 +40,8 @@ export default async function BukuPage() {
       </Link>
       <PageHeader
         eyebrow="Keuangan · Bersama"
-        title="Usaha & keuangan keluarga"
-        desc="Punya lebih dari satu usaha? Buat buku untuk masing-masing. Kelola uang keluarga bersama pasangan, atau ajak staf keuangan mencatat transaksi usaha."
+        title="Usaha, keluarga & kas bersama"
+        desc="Punya lebih dari satu usaha? Buat buku untuk masing-masing. Kelola uang keluarga bersama pasangan, catat uang titipan (kas kantor, arisan, iuran, infaq), atau ajak staf keuangan mencatat transaksi usaha."
       />
 
       {books.length === 0 && <div className="card p-6 text-sm text-muted">Fitur ini aktif setelah pembaruan database (SQL 029) dijalankan.</div>}
@@ -67,7 +69,7 @@ export default async function BukuPage() {
               <section key={b.id} id={b.id} className="card scroll-mt-24 p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-muted">{b.kind === "business" ? "Usaha" : "Keluarga"}{!b.mine && ` · milik ${b.owner_name ?? "orang lain"}`}</p>
+                    <p className="text-xs font-semibold text-muted">{BOOK_KIND_LABEL[b.kind]}{!b.mine && ` · milik ${b.owner_name ?? "orang lain"}`}</p>
                     <h2 className="truncate text-lg font-bold text-heading">
                       {BOOK_EMOJI[b.kind]} {b.name}
                     </h2>
@@ -134,7 +136,7 @@ export default async function BukuPage() {
               </section>
             );
           })}
-          <NewBookForm plus={plus} ownBiz={ownBiz} />
+          <NewBookForm plus={plus} ownBiz={ownBiz} ownFund={ownFund} initial={sp.new === "fund" || sp.new === "family" ? sp.new : "business"} />
         </div>
       )}
 

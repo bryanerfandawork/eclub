@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { CATEGORIES, MOVE, TRANSFERS, type TxKind, type Wallet } from "@/lib/finance";
+import { CATEGORIES, MOVE, catList, TRANSFERS, type TxKind, type Wallet } from "@/lib/finance";
 import { todayJakarta } from "@/lib/format";
 import { getAccount, getLimit, isAdmin } from "@/lib/plans";
 import { PROVIDERS, type PocketType } from "@/lib/pockets";
@@ -61,7 +61,8 @@ export async function saveTx(_: FormState, formData: FormData): Promise<FormStat
     const chosen = pockets.find((p) => p.id === String(formData.get("pocket_id") ?? ""));
     if (chosen) wallet = chosen.wallet;
     if (!(wallet in CATEGORIES)) return { error: "Pilih dompet." };
-    if (!CATEGORIES[wallet][kind].some((c) => c.key === category)) return { error: "Pilih kategori." };
+    const bookKind = chosen?.book_id ? books.find((b) => b.id === chosen.book_id)?.kind : null;
+    if (!catList(wallet, kind, bookKind).some((c) => c.key === category)) return { error: "Pilih kategori." };
     row = { kind, wallet, category, amount, note };
     const p = chosen ?? pick("", wallet, isOwn);
     if (p) row.pocket_id = p.id;

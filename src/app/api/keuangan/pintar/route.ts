@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
 import { AI_MODEL, aiConfigured } from "@/lib/ai";
-import { CATEGORIES } from "@/lib/finance";
+import { BOOK_KIND_LABEL, CATEGORIES, FUND_CATS } from "@/lib/finance";
 import { getBooks, getPockets } from "@/lib/finance-server";
 import { parseText, sanitize, type Draft } from "@/lib/fin-parse";
 import { getAccount, getLimit, isAdmin } from "@/lib/plans";
@@ -111,7 +111,7 @@ export async function POST(req: Request) {
 
   const books_txt = [
     `- book_id "pribadi": Keuangan Pribadi (kategori pribadi)`,
-    ...active.map((b) => `- book_id "${b.id}": ${b.kind === "business" ? "Usaha" : "Keluarga"} "${b.name}" (kategori ${b.kind === "business" ? "usaha" : "pribadi"})`),
+    ...active.map((b) => `- book_id "${b.id}": ${BOOK_KIND_LABEL[b.kind]} "${b.name}" (kategori ${b.kind === "business" ? "usaha" : b.kind === "fund" ? "kas bersama" : "pribadi"})`),
   ].join("\n");
   const pockets_txt = usable
     .map((p) => `- pocket_id "${p.id}": ${p.name}${p.provider ? ` (${providerOf(p.provider)?.label ?? p.provider})` : ""}, jenis ${p.type}, milik book_id "${p.book_id ?? "pribadi"}"`)
@@ -129,11 +129,13 @@ Kategori pengeluaran pribadi (kind out): ${cat("personal", "out")}
 Kategori pemasukan pribadi (kind in): ${cat("personal", "in")}
 Kategori pengeluaran usaha (kind out): ${cat("business", "out")}
 Kategori pemasukan usaha (kind in): ${cat("business", "in")}
+Kategori pengeluaran kas bersama (kind out): ${FUND_CATS.out.map((c) => `${c.key} (${c.label})`).join(", ")}
+Kategori pemasukan kas bersama (kind in): ${FUND_CATS.in.map((c) => `${c.key} (${c.label})`).join(", ")}
 
 Aturan:
 - amount dalam rupiah, bilangan bulat (5rb = 5000, 1,5jt = 1500000).
 - Nota/struk belanja: satu transaksi "out" dengan TOTAL yang dibayar (bukan subtotal sebelum diskon). note = nama toko + 2-4 barang utama, singkat.
-- Pilih book_id dari daftar. Kata "kantor", "usaha", "toko", "bisnis", pelanggan, atau nama usaha = buku usaha. "keluarga" = buku keluarga. Selain itu "pribadi". Untuk nota tanpa petunjuk, pakai "pribadi" kecuali isinya jelas kebutuhan usaha (bahan baku, kemasan, ATK kantor).
+- Pilih book_id dari daftar. Kata "kantor", "usaha", "toko", "bisnis", pelanggan, atau nama usaha = buku usaha. "keluarga" = buku keluarga. Kas RT/kantor/kelas, arisan, iuran, infaq jamaah = buku kas bersama. Selain itu "pribadi". Untuk nota tanpa petunjuk, pakai "pribadi" kecuali isinya jelas kebutuhan usaha (bahan baku, kemasan, ATK kantor).
 - pocket_id harus kantong milik buku tersebut. "cash/tunai" = kantong jenis cash, nama bank/e-wallet = kantong tersebut. Kosongkan ("") bila tidak disebut.
 - category harus salah satu key dari daftar yang sesuai buku & kind.
 - date format YYYY-MM-DD ("kemarin" = sehari sebelum hari ini). Untuk nota, pakai tanggal di nota bila terbaca, selain itu hari ini.

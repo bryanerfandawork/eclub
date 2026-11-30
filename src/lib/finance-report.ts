@@ -2,7 +2,7 @@ import "server-only";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 import { todayJakarta } from "./format";
-import { catInfo, isAdvance, isFlow, setEffect, type Tx } from "./finance";
+import { BOOK_EMOJI, catInfo, isAdvance, isFlow, setEffect, type Tx } from "./finance";
 import { getBooks, getPockets, getViewTxs } from "./finance-server";
 
 const REVENUE = ["penjualan", "jasa", "lain"];
@@ -43,17 +43,17 @@ export function pl(txs: Tx[], set: Set<string> | null) {
 }
 export type PL = ReturnType<typeof pl>;
 
-export type Scope = { key: string; label: string; business: boolean; ids: string[]; balance: number };
+export type Scope = { key: string; label: string; business: boolean; fund?: boolean; emoji: string; ids: string[]; balance: number };
 
 /** Pilihan laporan: Pribadi + buku yang boleh saya kelola. */
 export async function getScopes(): Promise<Scope[]> {
   const [pockets, books] = await Promise.all([getPockets(), getBooks()]);
   const sum = (ids: string[]) => pockets.filter((p) => ids.includes(p.id)).reduce((n, p) => n + p.balance, 0);
   const personal = pockets.filter((p) => !p.book_id && p.own !== false).map((p) => p.id);
-  const out: Scope[] = [{ key: "", label: "Pribadi", business: false, ids: personal, balance: sum(personal) }];
+  const out: Scope[] = [{ key: "", label: "Pribadi", business: false, emoji: "🙂", ids: personal, balance: sum(personal) }];
   for (const b of books.filter((x) => x.status === "active" && x.role !== "recorder")) {
     const ids = pockets.filter((p) => p.book_id === b.id).map((p) => p.id);
-    out.push({ key: b.id, label: b.name, business: b.kind === "business", ids, balance: sum(ids) });
+    out.push({ key: b.id, label: b.name, business: b.kind === "business", fund: b.kind === "fund", emoji: BOOK_EMOJI[b.kind], ids, balance: sum(ids) });
   }
   return out;
 }

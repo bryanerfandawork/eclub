@@ -31,6 +31,7 @@ async function getBooksRaw(): Promise<Book[]> {
 const DEMO_BOOKS: Book[] = [
   { id: "bk1", kind: "business", name: "Usaha saya", owner_id: "demo", owner_name: "Anda", role: "owner", status: "active", pocket_ids: null, owner_plus: true, workspace_id: null, members: 2, mine: true },
   { id: "bk2", kind: "family", name: "Keluarga kita", owner_id: "demo", owner_name: "Anda", role: "owner", status: "active", pocket_ids: null, owner_plus: true, workspace_id: null, members: 2, mine: true },
+  { id: "bk3", kind: "fund", name: "Kas Arisan RT 05", owner_id: "demo", owner_name: "Anda", role: "owner", status: "active", pocket_ids: null, owner_plus: true, workspace_id: null, members: 3, mine: true },
 ];
 
 /** Catatan satu bulan yang menyentuh kantong tertentu (satu buku, atau Pribadi). */
@@ -126,6 +127,7 @@ const DEMO_POCKETS = (bal: Record<Wallet, number>): Pocket[] => [
   { id: "pk4", wallet: "business", name: "BRI usaha", type: "bank", provider: "bri", balance: bal.business - Math.round(bal.business * 0.2) - 250_000, book_id: "bk1" },
   { id: "pk5", wallet: "business", name: "GoPay", type: "ewallet", provider: "gopay", balance: 250_000, book_id: "bk1" },
   { id: "pk6", wallet: "personal", name: "Kas keluarga", type: "cash", provider: null, balance: 1_750_000, book_id: "bk2" },
+  { id: "pk7", wallet: "personal", name: "Uang kas", type: "cash", provider: null, balance: 2_400_000, book_id: "bk3" },
 ];
 
 /**
@@ -133,7 +135,7 @@ const DEMO_POCKETS = (bal: Record<Wallet, number>): Pocket[] => [
  * dan buku "Usaha saya" (SQL 029). Kosong bila SQL 022 belum dijalankan.
  */
 async function getPocketsRaw(): Promise<Pocket[]> {
-  if (isDemoMode) return DEMO_POCKETS((await getFinance(todayJakarta().slice(0, 7))).balances).map((p) => ({ ...p, own: true }));
+  if (isDemoMode) return DEMO_POCKETS((await getFinance(todayJakarta().slice(0, 7))).balances).map((p) => ({ ...p, own: p.book_id !== "bk3" }));
   const supabase = await createClient();
   const cols = "id, wallet, name, type, provider, book_id";
   const load = async () => {
@@ -155,7 +157,8 @@ async function getPocketsRaw(): Promise<Pocket[]> {
     }
     res = (await load()) ?? res;
   }
-  const mineBooks = new Set(books.filter((b) => b.mine).map((b) => b.id));
+  // Buku titipan (kas bersama, arisan, dll.) bukan milik saya walau saya pemiliknya: tidak masuk keuangan & tabungan mimpi.
+  const mineBooks = new Set(books.filter((b) => b.mine && b.kind !== "fund").map((b) => b.id));
   const [{ data: bal }, funds] = await Promise.all([supabase.rpc("fin_pocket_balances"), getDreamFunds()]);
   const m = new Map(((bal ?? []) as { pocket_id: string; balance: number }[]).map((r) => [r.pocket_id, Number(r.balance) || 0]));
   return res.data.map((p) => ({ ...p, balance: m.get(p.id) ?? 0, earmarks: funds.get(p.id) ?? [], own: !p.book_id || mineBooks.has(p.book_id) }));

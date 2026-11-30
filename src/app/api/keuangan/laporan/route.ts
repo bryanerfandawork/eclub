@@ -88,8 +88,8 @@ export async function GET(request: Request) {
   } else {
     const adv = (await getAdvances()).get(r.scope.key) ?? 0;
     row(nr, "Kas & rekening", r.scope.balance, false, true);
-    row(nr, "Utang ke pemilik (talangan)", adv, false, true);
-    row(nr, "Modal bersih", r.scope.balance - adv, true);
+    row(nr, r.scope.business ? "Utang ke pemilik (talangan)" : "Utang ke anggota (talangan)", adv, false, true);
+    row(nr, r.scope.fund ? "Dana titipan yang dikelola" : "Modal bersih", r.scope.balance - adv, true);
   }
 
   // Transaksi

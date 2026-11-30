@@ -62,11 +62,11 @@ function Access({ pockets, role, setRole, init }: { pockets: Pocket[]; role: Boo
 export function InviteForm({ bookId, kind, pockets }: { bookId: string; kind: BookKind; pockets: Pocket[] }) {
   const [state, action] = useActionState<FormState, FormData>(inviteToBook, {});
   const [open, setOpen] = useState(false);
-  const [role, setRole] = useState<BookRole>(kind === "family" ? "manager" : "recorder");
+  const [role, setRole] = useState<BookRole>(kind === "business" ? "recorder" : "manager");
   if (!open)
     return (
       <button type="button" onClick={() => setOpen(true)} className="mt-3 w-full rounded-xl border border-dashed border-line py-3 text-sm font-semibold text-brand hover:border-gold">
-        + {kind === "family" ? "Ajak pasangan / anggota keluarga" : "Ajak partner atau staf keuangan"}
+        + {kind === "family" ? "Ajak pasangan / anggota keluarga" : kind === "fund" ? "Ajak bendahara / pengurus lain" : "Ajak partner atau staf keuangan"}
       </button>
     );
   return (
@@ -147,20 +147,21 @@ export function BookSettings({ book, workspaces }: { book: Book; workspaces: { i
   );
 }
 
-export function NewBookForm({ plus, ownBiz }: { plus: boolean; ownBiz: number }) {
+export function NewBookForm({ plus, ownBiz, ownFund, initial }: { plus: boolean; ownBiz: number; ownFund: number; initial: BookKind }) {
   const [state, action] = useActionState<FormState, FormData>(createBook, {});
-  const [kind, setKind] = useState<BookKind>("business");
-  const locked = !plus && (kind === "family" || ownBiz >= 1);
+  const [kind, setKind] = useState<BookKind>(initial);
+  const locked = !plus && (kind === "family" || (kind === "business" && ownBiz >= 1) || (kind === "fund" && ownFund >= 1));
   return (
     <section className="card p-5">
       <h2 className="font-bold text-heading">+ Tambah buku</h2>
       <form action={action} className="mt-3 space-y-3">
         <input type="hidden" name="kind" value={kind} />
-        <div className="grid grid-cols-2 gap-1 rounded-2xl bg-paper p-1">
+        <div className="grid grid-cols-3 gap-1 rounded-2xl bg-paper p-1">
           {(
             [
-              ["business", "🏪 Usaha lain"],
+              ["business", "🏪 Usaha"],
               ["family", "👨‍👩‍👧 Keluarga"],
+              ["fund", "📒 Kas bersama"],
             ] as const
           ).map(([k, l]) => (
             <button key={k} type="button" onClick={() => setKind(k)} className={`rounded-xl py-2 text-sm font-semibold transition ${kind === k ? "bg-white text-heading shadow-soft" : "text-muted"}`}>
@@ -170,14 +171,19 @@ export function NewBookForm({ plus, ownBiz }: { plus: boolean; ownBiz: number })
         </div>
         {locked ? (
           <div className="rounded-xl bg-gold-soft/60 p-3 text-sm text-heading">
-            {kind === "family" ? "Keuangan keluarga bersama pasangan khusus member Plus." : "Paket gratis punya 1 usaha. Dengan Plus, catat semua usaha Anda terpisah, masing-masing dengan laba ruginya."}{" "}
+            {kind === "family" ? "Keuangan keluarga bersama pasangan khusus member Plus." : kind === "fund" ? "Paket gratis punya 1 buku kas bersama. Dengan Plus, buat sebanyak yang Anda kelola dan ajak pengurus lain ikut mencatat." : "Paket gratis punya 1 usaha. Dengan Plus, catat semua usaha Anda terpisah, masing-masing dengan laba ruginya."}{" "}
             <Link href="/paket" className="font-semibold text-brand">
               Lihat Plus ›
             </Link>
           </div>
         ) : (
           <>
-            <input name="name" maxLength={40} className="input" placeholder={kind === "family" ? "Misal: Keluarga Santoso" : "Misal: Toko Kue Bunda"} />
+            {kind === "fund" && (
+              <p className="rounded-xl bg-paper p-3 text-xs text-muted">
+                Untuk uang yang Anda <b className="text-heading">kelola tapi bukan milik Anda</b>: kas kantor, kas RT/komunitas, arisan, iuran kumpulan, infaq atau sedekah jamaah. Uangnya dicatat rapi dan bisa dilaporkan, tapi <b className="text-heading">tidak dihitung ke kekayaan Anda</b> dan tidak bisa untuk tabungan mimpi.
+              </p>
+            )}
+            <input name="name" maxLength={40} className="input" placeholder={kind === "family" ? "Misal: Keluarga Santoso" : kind === "fund" ? "Misal: Kas RT 05, Arisan Ibu-ibu" : "Misal: Toko Kue Bunda"} />
             <SubmitButton className="btn-primary w-full">Buat buku</SubmitButton>
           </>
         )}
