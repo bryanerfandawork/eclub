@@ -37,7 +37,7 @@ export default async function ContactPage() {
         </div>
         {address && (
           <p className="mt-6 text-[15px] leading-relaxed text-ink">
-            <b className="text-heading">Alamat usaha:</b> {address}
+            <b className="text-heading">Lokasi:</b> {address}
           </p>
         )}
       </article>
