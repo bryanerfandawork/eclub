@@ -1,11 +1,11 @@
 "use server";
-
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendPushToSubs } from "@/lib/push";
+import { getAccount, isAdmin } from "@/lib/plans";
 import type { FormState } from "./auth";
 
 const DEMO = { error: "Mode demo: belum bisa disimpan." };
@@ -66,6 +66,23 @@ export async function archiveBook(f: FormData) {
   if (isDemoMode) return;
   const supabase = await createClient();
   await supabase.from("fin_books").update({ archived: true }).eq("id", str(f, "id"));
+  refresh();
+}
+
+/** Pulihkan buku yang diarsipkan (pemilik). Paket gratis tetap dibatasi 1 usaha & 1 kas bersama aktif. */
+export async function restoreBook(f: FormData) {
+  if (isDemoMode) return;
+  const id = str(f, "id");
+  const supabase = await createClient();
+  const { data: b } = await supabase.from("fin_books").select("id, kind, owner_id").eq("id", id).eq("archived", true).maybeSingle();
+  if (!b) return;
+  const acc = await getAccount();
+  if (acc.plan !== "plus" && !isAdmin(acc.role)) {
+    if (b.kind === "family") return;
+    const { count } = await supabase.from("fin_books").select("id", { count: "exact", head: true }).eq("owner_id", b.owner_id).eq("kind", b.kind).eq("archived", false);
+    if ((count ?? 0) >= 1) return;
+  }
+  await supabase.from("fin_books").update({ archived: false }).eq("id", id);
   refresh();
 }
 

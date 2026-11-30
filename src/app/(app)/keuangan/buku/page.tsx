@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronLeft, ShieldCheck } from "lucide-react";
-import { archiveBook, removeBookMember, respondBook } from "@/app/actions/finance-books";
+import { archiveBook, removeBookMember, respondBook, restoreBook } from "@/app/actions/finance-books";
 import { PageHeader } from "@/components/ui";
 import { BOOK_EMOJI, bookKindLabel, ROLE_LABEL, type Book } from "@/lib/finance";
 import { getBooks, getPockets } from "@/lib/finance-server";
@@ -24,11 +24,14 @@ export default async function BukuPage({ searchParams }: { searchParams: Promise
   const supabase = isDemoMode ? null : await createClient();
   const people = new Map<string, Person[]>();
   let workspaces: { id: string; name: string }[] = [];
+  let archived: { id: string; kind: Book["kind"]; name: string }[] = [];
   if (supabase) {
     const res = await Promise.all(active.map((b) => supabase.rpc("fin_book_people", { p_book: b.id })));
     active.forEach((b, i) => people.set(b.id, (res[i].data ?? []) as Person[]));
     const { data } = await supabase.from("workspaces").select("id, name").eq("owner_id", me.user?.id ?? "").eq("kind", "company").eq("archived", false);
     workspaces = (data ?? []) as { id: string; name: string }[];
+    const { data: arch } = await supabase.from("fin_books").select("id, kind, name").eq("owner_id", me.user?.id ?? "").eq("archived", true).order("created_at");
+    archived = (arch ?? []) as typeof archived;
   }
   const ownBiz = active.filter((b) => b.mine && b.kind === "business").length;
   const ownBooks = active.filter((b) => b.mine).length;
@@ -139,6 +142,30 @@ export default async function BukuPage({ searchParams }: { searchParams: Promise
             );
           })}
           <NewBookForm plus={plus} ownBiz={ownBiz} ownFund={ownFund} initial={sp.new === "fund" || sp.new === "family" ? sp.new : "business"} />
+          {archived.length > 0 && (
+            <section className="card p-5">
+              <h2 className="font-bold text-heading">Buku diarsipkan</h2>
+              <p className="mt-0.5 text-xs text-muted">Catatannya masih tersimpan. Pulihkan untuk memakainya lagi.{!plus && " Paket gratis: maksimal 1 usaha & 1 kas bersama aktif."}</p>
+              <ul className="mt-2 divide-y divide-line">
+                {archived.map((a) => {
+                  const blocked = !plus && (a.kind === "family" || active.some((b) => b.mine && b.kind === a.kind));
+                  return (
+                    <li key={a.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                      <span className="min-w-0 truncate text-ink">{BOOK_EMOJI[a.kind]} {a.name}</span>
+                      {blocked ? (
+                        <Link href="/paket" className="shrink-0 text-xs font-semibold text-brand">Pulihkan dengan Plus ›</Link>
+                      ) : (
+                        <form action={restoreBook}>
+                          <input type="hidden" name="id" value={a.id} />
+                          <button className="btn-ghost shrink-0 py-1.5 text-xs">Pulihkan</button>
+                        </form>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
         </div>
       )}
 
