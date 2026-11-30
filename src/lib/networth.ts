@@ -18,6 +18,15 @@ export type Asset = {
   note: string | null;
   status: "active" | "closed";
   value_at: string;
+  // Tagihan & piutang (SQL 037).
+  party_type?: string | null;
+  party_name?: string | null;
+  party_wa?: string | null;
+  principal?: number | null;
+  installment?: number | null;
+  tenor?: number | null;
+  paid_count?: number;
+  due_day?: number | null;
   /** Harga per unit terkini dari internet (Plus), bila tersedia. */
   live?: { price: number; value: number; source: string } | null;
 };
@@ -34,7 +43,7 @@ export const KINDS: Record<AssetKind, KindInfo> = {
   property: { label: "Rumah / tanah", emoji: "🏠", group: "asset", hint: "Isi perkiraan harga jual saat ini." },
   vehicle: { label: "Kendaraan", emoji: "🛵", group: "asset", hint: "Isi perkiraan harga jual saat ini (cek harga bekas)." },
   equipment: { label: "Peralatan", emoji: "🔧", group: "asset", hint: "Laptop, mesin, peralatan usaha milik pribadi." },
-  receivable: { label: "Piutang lain", emoji: "🤲", group: "asset", hint: "Uang Anda yang dipinjam orang lain." },
+  receivable: { label: "Piutang ke orang lain", emoji: "🤲", group: "asset", hint: "Uang Anda yang dipinjam orang lain. Dicatat di Tagihan & Piutang." },
   other: { label: "Aset lain", emoji: "🗃️", group: "asset", hint: "Barang berharga lainnya." },
   loan: { label: "Pinjaman / KPR / leasing", emoji: "🏛️", group: "debt", hint: "Isi sisa pokok utang saat ini." },
   credit: { label: "Kartu kredit / paylater", emoji: "💳", group: "debt", hint: "Isi tagihan yang belum dibayar." },

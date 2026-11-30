@@ -80,10 +80,10 @@ export async function GET(request: Request) {
     row(nr, "Piutang talangan usaha", nw.receivable, false, true);
     if (nw.projectDue > 0) row(nr, "Piutang project (belum dibayar klien)", nw.projectDue, false, true);
     for (const a of assets.filter((x) => groupOf(x) !== "debt")) row(nr, `${KINDS[a.kind].label}: ${a.name}`, nowValue(a), false, true);
-    row(nr, "Total aset", nw.cash + nw.receivable + nw.projectDue + nw.invest + nw.other, true);
+    row(nr, "Total aset", nw.cash + nw.receivable + nw.lent + nw.projectDue + nw.invest + nw.other, true);
     row(nr, "Utang", null, true);
     for (const a of assets.filter((x) => groupOf(x) === "debt")) row(nr, `${KINDS[a.kind].label}: ${a.name}`, nowValue(a), false, true);
-    row(nr, "Total utang", nw.debt, true);
+    row(nr, "Total utang & tagihan", nw.debt, true);
     row(nr, "Kekayaan bersih", nw.net, true);
   } else {
     const adv = (await getAdvances()).get(r.scope.key) ?? 0;

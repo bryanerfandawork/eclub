@@ -531,6 +531,7 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
               </button>
             ))}
           </div>
+          {kind === "out" && wallet === "personal" && !g.key && category === "cicilan" && <DebtPick onAmount={(n) => !amount && setAmount(n.toLocaleString("id-ID"))} />}
           {kind === "out" && wallet === "personal" && !g.key && <InvestPick active={category === "aset_beli"} onPick={() => setCategory(category === "aset_beli" ? "" : "aset_beli")} />}
           {category === "tabungan" && dreams.length > 0 && (
             <p className="mt-2 rounded-xl bg-gold-soft/50 px-3 py-2 text-xs text-heading">
@@ -622,6 +623,47 @@ const INVEST_KINDS: [string, string, string, string | null][] = [
 ];
 
 /** Pengeluaran > Beli investasi (pribadi): bukan pengeluaran, tapi pindah bentuk ke investasi. */
+/** Catat › Cicilan & utang: pilih tagihan yang dibayar supaya sisa utang ikut berkurang (SQL 037). */
+function DebtPick({ onAmount }: { onAmount: (n: number) => void }) {
+  const [list, setList] = useState<{ id: string; name: string; value: number; installment: number | null }[] | null>(null);
+  const [pick, setPick] = useState("");
+  useEffect(() => {
+    fetch("/api/keuangan/tagihan")
+      .then((r) => r.json())
+      .then((j) => setList(j.debts ?? []))
+      .catch(() => setList([]));
+  }, []);
+  if (!list) return null;
+  return (
+    <div className="mt-3 rounded-2xl bg-paper p-3">
+      <input type="hidden" name="debt_id" value={pick} />
+      <p className="mb-1.5 text-xs font-medium text-muted">Bayar tagihan yang mana?</p>
+      {list.length === 0 ? (
+        <p className="text-xs text-muted">
+          Belum ada tagihan tercatat. <a href="/keuangan/tagihan#tambah" className="font-semibold text-brand">Catat tagihan</a> supaya sisa utang berkurang otomatis dan diingatkan sebelum jatuh tempo.
+        </p>
+      ) : (
+        <div className="flex flex-wrap gap-1.5">
+          {list.map((d) => (
+            <button
+              key={d.id}
+              type="button"
+              onClick={() => {
+                setPick(pick === d.id ? "" : d.id);
+                if (pick !== d.id) onAmount(Math.min(d.value, d.installment || d.value));
+              }}
+              className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${pick === d.id ? "border-brand bg-white text-heading" : "border-line bg-white/60 text-ink"}`}
+            >
+              🧾 {d.name} · sisa Rp{d.value.toLocaleString("id-ID")}
+            </button>
+          ))}
+        </div>
+      )}
+      {pick && <p className="mt-1.5 text-[11px] text-muted">Sisa utang berkurang otomatis. Bayar pokok bukan pengeluaran, jadi kekayaan bersih Anda tetap.</p>}
+    </div>
+  );
+}
+
 function InvestPick({ active, onPick }: { active: boolean; onPick: () => void }) {
   const [k, setK] = useState("gold");
   const [ready, setReady] = useState<{ strong: boolean; reasons: string[] } | null>(null);

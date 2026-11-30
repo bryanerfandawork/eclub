@@ -14,7 +14,7 @@ import { PageHeader } from "@/components/ui";
 import { BOOK_EMOJI, ROLE_LABEL, isEntrusted, catInfo, setEffect, setSummary, WALLET_LABEL, bookWallet, type Book, type Tx, type Wallet } from "@/lib/finance";
 import { getFinToday, getFinance, getMonthly, getViewTxs } from "@/lib/finance-server";
 import { getDreams } from "@/lib/data";
-import { getAdvances, getBookAdvances } from "@/lib/networth-server";
+import { getAdvances, getBookAdvances, getDueSoon } from "@/lib/networth-server";
 import { getProjectDue } from "@/lib/project-money-server";
 import { AdvanceActions } from "./kekayaan/client";
 import { earmarked } from "@/lib/pockets";
@@ -42,7 +42,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const thisMonth = todayJakarta().slice(0, 7);
   const month = /^\d{4}-\d{2}$/.test(sp.m ?? "") && sp.m! <= thisMonth ? sp.m! : thisMonth;
-  const [{ hasAny, pockets, books: allBooks }, acc, dreams, me, adv, projectDue] = await Promise.all([getFinance(month), getAccount(), getDreams(), isDemoMode ? Promise.resolve({ user: null, row: null }) : getMe(), getAdvances(), getProjectDue()]);
+  const [{ hasAny, pockets, books: allBooks }, acc, dreams, me, adv, projectDue, dueSoon] = await Promise.all([getFinance(month), getAccount(), getDreams(), isDemoMode ? Promise.resolve({ user: null, row: null }) : getMe(), getAdvances(), getProjectDue(), getDueSoon(7)]);
   const finToday = await getFinToday();
   const plus = acc.plan === "plus" || isAdmin(acc.role);
   const books = allBooks.filter((b) => b.status === "active");
@@ -274,6 +274,16 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
               <b className="block text-heading">Laporan</b>
               <span className="text-xs text-muted">Unduh Excel / PDF</span>
             </span>
+          </Link>
+          <Link href="/keuangan/tagihan" className="card col-span-2 flex items-center gap-3 p-3.5 hover:border-gold">
+            <span className="text-2xl">🧾</span>
+            <span className="flex-1 text-sm leading-tight">
+              <b className="block text-heading">Tagihan & Piutang</b>
+              <span className={`text-xs ${dueSoon.list.length ? "font-semibold text-danger" : "text-muted"}`}>
+                {dueSoon.list.length ? `${dueSoon.list.length} jatuh tempo dalam 7 hari · ${rupiah(dueSoon.owe + dueSoon.lend)}` : "Cicilan, pinjaman, paylater & uang yang dipinjam orang, dengan pengingat"}
+              </span>
+            </span>
+            <ChevronRight className="h-4 w-4 text-muted" />
           </Link>
         </div>
       )}
