@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChevronLeft, ShieldCheck } from "lucide-react";
 import { archiveBook, removeBookMember, respondBook } from "@/app/actions/finance-books";
 import { PageHeader } from "@/components/ui";
-import { BOOK_EMOJI, BOOK_KIND_LABEL, ROLE_LABEL, type Book } from "@/lib/finance";
+import { BOOK_EMOJI, bookKindLabel, ROLE_LABEL, type Book } from "@/lib/finance";
 import { getBooks, getPockets } from "@/lib/finance-server";
 import { rupiah } from "@/lib/format";
 import { getMe } from "@/lib/me";
@@ -31,6 +31,7 @@ export default async function BukuPage({ searchParams }: { searchParams: Promise
     workspaces = (data ?? []) as { id: string; name: string }[];
   }
   const ownBiz = active.filter((b) => b.mine && b.kind === "business").length;
+  const ownBooks = active.filter((b) => b.mine).length;
   const ownFund = active.filter((b) => b.mine && b.kind === "fund").length;
 
   return (
@@ -69,7 +70,7 @@ export default async function BukuPage({ searchParams }: { searchParams: Promise
               <section key={b.id} id={b.id} className="card scroll-mt-24 p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-muted">{BOOK_KIND_LABEL[b.kind]}{!b.mine && ` · milik ${b.owner_name ?? "orang lain"}`}</p>
+                    <p className="text-xs font-semibold text-muted">{bookKindLabel(b)}{!b.mine && ` · milik ${b.owner_name ?? "orang lain"}`}</p>
                     <h2 className="truncate text-lg font-bold text-heading">
                       {BOOK_EMOJI[b.kind]} {b.name}
                     </h2>
@@ -127,7 +128,8 @@ export default async function BukuPage({ searchParams }: { searchParams: Promise
                     </Link>
                   ))}
                 {b.mine && <BookSettings book={b} workspaces={workspaces} />}
-                {b.mine && !(b.kind === "business" && ownBiz <= 1) && (
+                {/* Buku terakhir milik sendiri tidak bisa diarsipkan: EClub otomatis membuat "Usaha saya" lagi bila tidak ada buku sama sekali. */}
+                {b.mine && ownBooks > 1 && (
                   <form action={archiveBook} className="mt-2 text-right">
                     <input type="hidden" name="id" value={b.id} />
                     <button className="text-xs font-semibold text-muted hover:text-danger">Arsipkan buku ini</button>

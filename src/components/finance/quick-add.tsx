@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Plus, X, ArrowRight } from "lucide-react";
 import { saveTx } from "@/app/actions/finance";
-import { BOOK_EMOJI, MOVE, catList, type BookKind, TRANSFERS, WALLET_LABEL, bookWallet, type Book, type TxKind, type Wallet } from "@/lib/finance";
+import { BOOK_EMOJI, MOVE, catList, isEntrusted, type BookKind, TRANSFERS, WALLET_LABEL, bookWallet, type Book, type TxKind, type Wallet } from "@/lib/finance";
 import type { Draft } from "@/lib/fin-parse";
 import { AssistantBubble, SmartBar, UserBubble } from "./smart-bar";
 import Link from "next/link";
@@ -219,14 +219,14 @@ function Upsell({ onClose, teaser, chat = false }: { onClose: () => void; teaser
   );
 }
 
-type Group = { key: string; label: string; emoji: string; wallet: Wallet; pockets: Pocket[]; book?: BookKind };
+type Group = { key: string; label: string; emoji: string; wallet: Wallet; pockets: Pocket[]; book?: BookKind; entrusted?: boolean };
 
 function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dreams, teaser, onDone, onClose, onDrafts, left }: { preset: QuickPreset; defaultWallet: Wallet; defaultBook?: string; pockets: Pocket[]; books: Book[]; plus: boolean; dreams: DreamOpt[]; teaser: string[]; onDone: () => void; onClose: () => void; onDrafts: (d: Draft[], src: "scan" | "chat", said?: string) => void; left: number }) {
   // Dompet = Pribadi + buku usaha/keluarga (SQL 029). Sebelum itu: Pribadi & Usaha seperti dulu.
   const groups: Group[] = books.length
     ? [
         { key: "", label: "Pribadi", emoji: "🙂", wallet: "personal", pockets: pockets.filter((p) => !p.book_id && p.own !== false) },
-        ...books.map((b) => ({ key: b.id, label: b.name, emoji: BOOK_EMOJI[b.kind], wallet: bookWallet(b.kind), book: b.kind, pockets: pockets.filter((p) => p.book_id === b.id) })),
+        ...books.map((b) => ({ key: b.id, label: b.name, emoji: BOOK_EMOJI[b.kind], wallet: bookWallet(b.kind), book: b.kind, entrusted: isEntrusted(b), pockets: pockets.filter((p) => p.book_id === b.id) })),
       ]
     : (["personal", "business"] as Wallet[]).map((w) => ({ key: w, label: WALLET_LABEL[w], emoji: w === "personal" ? "🙂" : "🏪", wallet: w, pockets: pockets.filter((p) => p.wallet === w) }));
   const bookName = (id?: string | null) => books.find((b) => b.id === id)?.name;
@@ -365,7 +365,7 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
           ))}
         </div>
       )}
-      {kind !== "transfer" && g.book === "fund" && <p className="mt-1 text-[11px] text-muted">📒 Uang titipan: dicatat rapi, tapi tidak dihitung sebagai uang atau kekayaan Anda.</p>}
+      {kind !== "transfer" && g.entrusted && <p className="mt-1 text-[11px] text-muted">{g.book === "fund" ? "📒 Uang titipan" : "🤝 Usaha yang Anda kelola"}: dicatat rapi, tapi tidak dihitung sebagai uang atau kekayaan Anda.</p>}
       {kind !== "transfer" && !canAdvance && <WalletPockets teaserKeys={teaser} list={g.pockets} value={pocket} onChange={setPocket} plus={plus || (!!g.key && books.some((b) => b.id === g.key && b.owner_plus))} onLocked={() => setUpsell(true)} />}
       {canAdvance && (
         <div className="mt-3">

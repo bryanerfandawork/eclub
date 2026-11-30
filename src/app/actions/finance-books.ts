@@ -34,7 +34,7 @@ export async function createBook(_: FormState, f: FormData): Promise<FormState> 
   return { message: kind === "family" ? "Buku keluarga dibuat ✓ Sekarang ajak pasangan Anda." : "Usaha ditambahkan ✓" };
 }
 
-/** Ganti nama buku / hubungkan ke Ruang Kerja (pemilik). */
+/** Ganti nama buku / hubungkan ke Ruang Kerja / tandai "hanya dikelola" (pemilik). */
 export async function updateBook(_: FormState, f: FormData): Promise<FormState> {
   if (isDemoMode) return DEMO;
   const id = str(f, "id");
@@ -47,8 +47,15 @@ export async function updateBook(_: FormState, f: FormData): Promise<FormState> 
     const { data } = await supabase.from("workspaces").select("id").eq("id", ws).maybeSingle();
     if (!data) return { error: "Ruang kerja tidak ditemukan." };
   }
+  const { data: cur } = await supabase.from("fin_books").select("kind").eq("id", id).maybeSingle();
   const { error } = await supabase.from("fin_books").update({ name, workspace_id: ws }).eq("id", id);
   if (error) return { error: "Gagal menyimpan. Hanya pemilik yang bisa mengubah." };
+  if (cur?.kind === "business") {
+    // Usaha yang hanya dikelola (SQL 036).
+    const { error: me } = await supabase.from("fin_books").update({ managed_only: f.get("managed_only") === "on" }).eq("id", id);
+    if (me && f.get("managed_only") === "on") return { error: "Nama tersimpan. Pilihan \"hanya mengelola\" aktif setelah SQL 036 dijalankan." };
+    for (const p of ["/keuangan/kekayaan", "/keuangan/laporan"]) revalidatePath(p);
+  }
   refresh();
   if (ws) revalidatePath(`/tim/${ws}`);
   return { message: "Tersimpan ✓" };

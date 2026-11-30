@@ -4,7 +4,7 @@ import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 import { todayJakarta } from "./format";
 import { getMe } from "./me";
-import { isFlow, setSummary, type Book, type Tx, type Wallet } from "./finance";
+import { isEntrusted, isFlow, setSummary, type Book, type Tx, type Wallet } from "./finance";
 import type { Earmark, Pocket } from "./pockets";
 
 /**
@@ -25,7 +25,11 @@ async function getBooksRaw(): Promise<Book[]> {
   const [supabase, me] = await Promise.all([createClient(), getMe()]);
   const { data, error } = await supabase.rpc("fin_my_books");
   if (error) return [];
-  return ((data ?? []) as Omit<Book, "mine">[]).map((b) => ({ ...b, members: Number(b.members) || 1, mine: b.owner_id === me.user?.id }));
+  const list = (data ?? []) as Omit<Book, "mine">[];
+  // Usaha yang hanya dikelola (SQL 036). Kosong bila kolomnya belum ada.
+  const flags = list.length ? await supabase.from("fin_books").select("id, managed_only").in("id", list.map((b) => b.id)) : null;
+  const managed = new Set(((flags?.error ? [] : flags?.data) ?? []).filter((r: { managed_only: boolean }) => r.managed_only).map((r: { id: string }) => r.id));
+  return list.map((b) => ({ ...b, members: Number(b.members) || 1, mine: b.owner_id === me.user?.id, managed: managed.has(b.id) }));
 }
 
 const DEMO_BOOKS: Book[] = [
@@ -157,8 +161,8 @@ async function getPocketsRaw(): Promise<Pocket[]> {
     }
     res = (await load()) ?? res;
   }
-  // Buku titipan (kas bersama, arisan, dll.) bukan milik saya walau saya pemiliknya: tidak masuk keuangan & tabungan mimpi.
-  const mineBooks = new Set(books.filter((b) => b.mine && b.kind !== "fund").map((b) => b.id));
+  // Buku titipan (kas bersama, arisan, usaha yang hanya dikelola) bukan milik saya walau saya pemiliknya: tidak masuk keuangan & tabungan mimpi.
+  const mineBooks = new Set(books.filter((b) => b.mine && !isEntrusted(b)).map((b) => b.id));
   const [{ data: bal }, funds] = await Promise.all([supabase.rpc("fin_pocket_balances"), getDreamFunds()]);
   const m = new Map(((bal ?? []) as { pocket_id: string; balance: number }[]).map((r) => [r.pocket_id, Number(r.balance) || 0]));
   return res.data.map((p) => ({ ...p, balance: m.get(p.id) ?? 0, earmarks: funds.get(p.id) ?? [], own: !p.book_id || mineBooks.has(p.book_id) }));

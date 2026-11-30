@@ -6,9 +6,12 @@ export type Cat = { key: string; label: string; emoji: string };
 export type BookKind = "business" | "family" | "fund";
 export type BookRole = "owner" | "manager" | "recorder";
 /** Buku keuangan bersama (SQL 029). Pribadi bukan buku: selalu rahasia. */
-export type Book = { id: string; kind: BookKind; name: string; owner_id: string; owner_name: string | null; role: BookRole; status: "invited" | "active"; pocket_ids: string[] | null; owner_plus: boolean; workspace_id: string | null; members: number; mine: boolean };
+export type Book = { id: string; kind: BookKind; name: string; owner_id: string; owner_name: string | null; role: BookRole; status: "invited" | "active"; pocket_ids: string[] | null; owner_plus: boolean; workspace_id: string | null; members: number; mine: boolean; managed?: boolean };
 export const BOOK_EMOJI: Record<BookKind, string> = { business: "🏪", family: "👨‍👩‍👧", fund: "📒" };
 export const BOOK_KIND_LABEL: Record<BookKind, string> = { business: "Usaha", family: "Keluarga", fund: "Kas bersama / titipan" };
+/** Uang yang saya kelola tapi bukan milik saya: kas bersama, atau usaha yang "hanya dikelola" (SQL 036). */
+export const isEntrusted = (b: Pick<Book, "kind" | "managed">) => b.kind === "fund" || !!b.managed;
+export const bookKindLabel = (b: Pick<Book, "kind" | "managed">) => (b.kind === "business" && b.managed ? "Usaha · hanya dikelola" : BOOK_KIND_LABEL[b.kind]);
 export const ROLE_LABEL: Record<BookRole, string> = { owner: "Pemilik", manager: "Pengelola", recorder: "Pencatat" };
 export const bookWallet = (k: BookKind): Wallet => (k === "business" ? "business" : "personal");
 
