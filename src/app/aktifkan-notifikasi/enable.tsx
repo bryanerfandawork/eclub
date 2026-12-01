@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bell, Loader2, Share, SquarePlus } from "lucide-react";
+import { Bell, ExternalLink, Loader2, Share, SquarePlus } from "lucide-react";
 import { savePushSubscription, skipPushStep, testPushToMe } from "@/app/actions/push";
+import { addPushDismiss, chromeIntentUrl, clearPushDismiss, isAndroid, isInAppBrowser, pushDismissCount } from "@/lib/browser";
+import { NotifUnblockGuide } from "@/components/notif-unblock-guide";
 
-type State = "loading" | "ready" | "ios-install" | "unsupported" | "denied";
+type State = "loading" | "ready" | "ios-install" | "unsupported" | "inapp" | "denied" | "no-popup";
 
 function b64ToUint8(base64: string) {
   const pad = "=".repeat((4 - (base64.length % 4)) % 4);
@@ -19,14 +21,39 @@ export function EnablePush({ publicKey, next }: { publicKey: string | null; next
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
 
+  const [android, setAndroid] = useState(false);
+
   useEffect(() => {
-    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
-    const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
-    if (ios && !standalone) setState("ios-install");
-    else if (!supported) setState("unsupported");
-    else if (Notification.permission === "denied") setState("denied");
-    else setState("ready");
+    setAndroid(isAndroid());
+    const check = () => {
+      const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
+      const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+      if (ios && !standalone) setState("ios-install");
+      else if (!supported) setState(isInAppBrowser() ? "inapp" : "unsupported");
+      else if (Notification.permission === "denied") setState("denied");
+      // Jendela izin sudah 2x ditutup tanpa memilih: jangan minta lagi (Chrome memblokir otomatis di kali ke-3).
+      else if (Notification.permission === "default" && pushDismissCount() >= 2) setState("no-popup");
+      else setState("ready");
+    };
+    check();
+    // Saat pengguna kembali dari pengaturan Chrome/HP, cek ulang tanpa perlu muat ulang.
+    const onVisible = () => document.visibilityState === "visible" && check();
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", check);
+    let status: PermissionStatus | null = null;
+    navigator.permissions
+      ?.query({ name: "notifications" as PermissionName })
+      .then((s) => {
+        status = s;
+        s.onchange = check;
+      })
+      .catch(() => {});
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", check);
+      if (status) status.onchange = null;
+    };
   }, []);
 
   async function enable() {
@@ -35,7 +62,12 @@ export function EnablePush({ publicKey, next }: { publicKey: string | null; next
     try {
       const perm = await Notification.requestPermission();
       if (perm === "denied") return setState("denied");
-      if (perm !== "granted") return setMsg("Pilih \"Izinkan\" (Allow) agar notifikasi bisa aktif.");
+      if (perm !== "granted") {
+        addPushDismiss();
+        if (pushDismissCount() >= 2) return setState("no-popup");
+        return setMsg("Jendela izin tertutup. Coba sekali lagi dan pilih \"Izinkan\" (Allow).");
+      }
+      clearPushDismiss();
       if (!publicKey) return setMsg("Server notifikasi belum siap. Coba muat ulang halaman sebentar lagi.");
       const reg = (await navigator.serviceWorker.getRegistration()) ?? (await navigator.serviceWorker.register("/sw.js"));
       await navigator.serviceWorker.ready;
@@ -54,9 +86,20 @@ export function EnablePush({ publicKey, next }: { publicKey: string | null; next
   }
 
   const skip = (
+    <form action={skipPushStep.bind(null, next)} className="mt-3">
+      <button className="btn-ghost w-full py-3">Lanjutkan tanpa notifikasi</button>
+      <p className="mt-2 text-center text-xs text-muted">Bisa diaktifkan nanti dari menu Profil.</p>
+    </form>
+  );
+  const smallSkip = (
     <form action={skipPushStep.bind(null, next)} className="mt-4 text-center">
       <button className="text-sm font-medium text-muted underline hover:text-brand">Lanjutkan tanpa notifikasi</button>
     </form>
+  );
+  const openChrome = android && (
+    <a href={chromeIntentUrl("/aktifkan-notifikasi")} className="btn-primary mt-4 w-full py-3">
+      <ExternalLink className="h-5 w-5" /> Buka di aplikasi Chrome
+    </a>
   );
 
   if (state === "loading") return <div className="card mt-6 h-40 animate-pulse" />;
@@ -92,20 +135,53 @@ export function EnablePush({ publicKey, next }: { publicKey: string | null; next
       </div>
     );
 
-  if (state === "unsupported" || state === "denied")
+  if (state === "denied")
     return (
       <div className="card mt-6 p-5 lg:p-7">
-        <p className="font-bold text-heading">{state === "denied" ? "Notifikasi diblokir di browser ini" : "Browser ini belum bisa menerima notifikasi"}</p>
+        <p className="font-bold text-heading">Notifikasi untuk EClub sedang diblokir</p>
         <p className="mt-2 text-sm leading-relaxed text-muted">
-          {state === "denied"
-            ? "Buka pengaturan situs di browser (ikon gembok di samping alamat), ubah Notifikasi menjadi Izinkan, lalu muat ulang halaman ini."
-            : "Mode penyamaran (incognito) tidak bisa menerima notifikasi. Buka EClub di jendela Chrome biasa (Android atau laptop), atau pasang EClub ke layar utama HP Anda."}
+          Tidak apa-apa, ini bisa dibuka dalam satu menit. Ikuti langkah di bawah, atau lanjutkan dulu tanpa notifikasi.
         </p>
-        {state === "denied" && (
-          <button onClick={() => location.reload()} className="btn-primary mt-4 w-full py-3">
-            Sudah diizinkan, muat ulang
-          </button>
-        )}
+        <NotifUnblockGuide />
+        <button onClick={() => location.reload()} className="btn-primary mt-5 w-full py-3">
+          Sudah saya izinkan, cek lagi
+        </button>
+        {skip}
+      </div>
+    );
+
+  if (state === "no-popup")
+    return (
+      <div className="card mt-6 p-5 lg:p-7">
+        <p className="font-bold text-heading">Jendela izin tidak muncul atau tertutup?</p>
+        <p className="mt-2 text-sm leading-relaxed text-muted">
+          Kalau jendela izin ditutup beberapa kali, Chrome bisa memblokir EClub secara otomatis. Supaya tidak terjadi, izinkan lewat pengaturan berikut.
+          Kadang Chrome juga hanya menampilkan ikon lonceng kecil di kolom alamat; ketuk ikon itu lalu pilih <b>Izinkan</b>.
+        </p>
+        <NotifUnblockGuide />
+        <button
+          onClick={() => {
+            clearPushDismiss();
+            setState("ready");
+          }}
+          className="btn-primary mt-5 w-full py-3"
+        >
+          Coba sekali lagi
+        </button>
+        {skip}
+      </div>
+    );
+
+  if (state === "inapp" || state === "unsupported")
+    return (
+      <div className="card mt-6 p-5 lg:p-7">
+        <p className="font-bold text-heading">{state === "inapp" ? "Anda sedang membuka EClub dari dalam aplikasi lain" : "Browser ini belum bisa menerima notifikasi"}</p>
+        <p className="mt-2 text-sm leading-relaxed text-muted">
+          {state === "inapp"
+            ? "Browser di dalam aplikasi (Gmail, WhatsApp, Instagram, dan lainnya) tidak bisa menerima notifikasi. Buka EClub di aplikasi Chrome, lalu aktifkan notifikasi di sana. Jika diminta, masuk dengan email dan kata sandi Anda."
+            : "Mode penyamaran (incognito) dan beberapa browser tidak bisa menerima notifikasi. Buka EClub di Chrome biasa (Android atau laptop), atau pasang EClub ke layar utama HP Anda."}
+        </p>
+        {openChrome}
         {skip}
       </div>
     );
@@ -120,6 +196,7 @@ export function EnablePush({ publicKey, next }: { publicKey: string | null; next
         {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Bell className="h-5 w-5" />} Aktifkan notifikasi
       </button>
       {msg && <p className="mt-3 text-sm text-danger">{msg}</p>}
+      {msg && smallSkip}
     </div>
   );
 }
