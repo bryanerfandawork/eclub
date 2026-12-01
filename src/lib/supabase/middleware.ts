@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_ANON_KEY, SUPABASE_URL, isDemoMode } from "./config";
 
-const PROTECTED = ["/dashboard", "/journey", "/goals", "/learn", "/profile", "/today", "/wheel-of-life", "/progress", "/my-life", "/assessment", "/admin", "/paket", "/beli", "/pesanan", "/posisi", "/disc", "/gaya-diri", "/potensi", "/keuangan", "/affiliate", "/mentoring", "/event", "/kebiasaan", "/sertifikat", "/komunitas", "/target", "/income", "/rencana", "/rutinitas", "/rekap", "/evaluasi", "/lengkapi", "/aktifkan-notifikasi", "/tim"];
+const PROTECTED = ["/dashboard", "/journey", "/goals", "/learn", "/profile", "/today", "/wheel-of-life", "/progress", "/my-life", "/assessment", "/admin", "/paket", "/beli", "/pesanan", "/posisi", "/disc", "/gaya-diri", "/potensi", "/keuangan", "/affiliate", "/mentoring", "/event", "/kebiasaan", "/sertifikat", "/komunitas", "/target", "/income", "/rencana", "/rutinitas", "/rekap", "/evaluasi", "/lengkapi", "/aktifkan-notifikasi", "/tim", "/mulai"];
 const AUTH_PAGES = ["/masuk", "/daftar"];
 /** [halaman aplikasi, halaman pratinjau publik] */
 const PUBLIC_PREVIEW: [string, string][] = [
@@ -58,7 +58,7 @@ export async function updateSession(request: NextRequest) {
     if (PROTECTED.some((p) => path === p || path.startsWith(p + "/"))) return redirectTo("/masuk", "?next=" + encodeURIComponent(path));
   }
   if (user) {
-    if (AUTH_PAGES.includes(path) || path === "/") return redirectTo("/dashboard");
+    if (AUTH_PAGES.includes(path) || path === "/") return redirectTo("/mulai");
     // Member yang membuka link pratinjau langsung diarahkan ke versi di dalam aplikasi.
     const app = PUBLIC_PREVIEW.find(([, to]) => path === to || path.startsWith(to + "/"));
     if (app) return redirectTo(app[0] + path.slice(app[1].length));

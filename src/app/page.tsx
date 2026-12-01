@@ -69,6 +69,9 @@ const FEATURE_GROUPS: { step: string; items: Feature[] }[] = [
       { icon: Wallet, title: "Kantong & Tabungan Mimpi", desc: "Pisahkan uang pribadi dan usaha per kantong. Sisihkan untuk mimpi, lengkap dengan HPP dan laba rugi.", plan: "Gratis + Plus" },
       { icon: MessageSquareText, title: "Asisten Catat", desc: "Cukup cerita transaksi seperti chat. Asisten yang mengisi dan merapikan laporan keuangan Anda.", plan: "Plus" },
       { icon: Users, title: "Keuangan Usaha & Keluarga", desc: "Tambah banyak usaha, kelola keuangan keluarga bersama pasangan, dan ajak staf ikut mencatat.", plan: "Plus" },
+      { icon: Gem, title: "Kekayaan Bersih", desc: "Emas, saham, reksa dana, kripto, deposito, aset, dan utang jadi satu angka. Harga emas & saham diperbarui otomatis di Plus.", plan: "Gratis + Plus" },
+      { icon: Bell, title: "Tagihan, Piutang & Talangan", desc: "Cicilan dan tagihan diingatkan sebelum jatuh tempo. Uang pribadi yang dipakai usaha tercatat rapi.", plan: "Gratis + Plus" },
+      { icon: HandCoins, title: "Kas Bersama & Titipan", desc: "Kas RT, kas kantor, arisan, iuran, infaq. Terpisah dari uang pribadi dan bisa diurus bersama pengurus.", plan: "Gratis + Plus" },
     ],
   },
   {
@@ -83,7 +86,7 @@ const FEATURE_GROUPS: { step: string; items: Feature[] }[] = [
     step: "Action plan & harian",
     items: [
       { icon: Crosshair, title: "Target Jualan Harian", desc: "Dari mimpi ke angka harian: berapa yang disisihkan dan berapa produk yang harus terjual hari ini.", plan: "Gratis" },
-      { icon: CalendarCheck2, title: "Asisten & Laporan Harian", desc: "Rencana aksi, pekerjaan rutin, dan kebiasaan yang terhubung ke mimpi. Diingatkan pagi dan malam.", plan: "Gratis + Plus" },
+      { icon: CalendarCheck2, title: "Halaman Hari ini", desc: "Mimpi yang sedang diupayakan, rencana pribadi dan tugas aktivitas dalam satu daftar, kebiasaan, dan lapor keuangan. Diingatkan pagi dan malam.", plan: "Gratis + Plus" },
       { icon: Heart, title: "Kebiasaan & Jurnal Syukur", desc: "Pantau kebiasaan baik setiap hari dan tutup hari dengan rasa syukur supaya semangat tetap menyala.", plan: "Gratis + Plus" },
       { icon: FolderKanban, title: "Aktivitas", desc: "Usaha, project, kuliah, komunitas, pengajian, atau buatan sendiri: bagian, tugas, checklist, papan, tugas berulang, dan diskusi.", plan: "Plus" },
     ],
@@ -92,7 +95,8 @@ const FEATURE_GROUPS: { step: string; items: Feature[] }[] = [
     step: "Evaluasi & tumbuh",
     items: [
       { icon: BarChart3, title: "Rapor Mingguan & Progres", desc: "Setiap Minggu: berapa persen rencana selesai dan mimpi mana yang paling maju.", plan: "Gratis" },
-      { icon: Wallet, title: "Laba Rugi & HPP", desc: "Hitung HPP per produk, simpan daftar produk, dan lihat laba rugi otomatis yang bisa dicetak.", plan: "Gratis + Plus" },
+      { icon: Wallet, title: "Laporan Keuangan & HPP", desc: "HPP per produk, arus kas, laba rugi, dan neraca. Unduh Excel atau PDF.", plan: "Gratis + Plus" },
+      { icon: FolderKanban, title: "Keuangan Project", desc: "Klien, nilai project, biaya, pembayaran bertahap, dan bagi laba ke mimpi.", plan: "Plus" },
       { icon: BookOpen, title: "Kelas Berjenjang & Sertifikat", desc: "Kelas mengikuti tahapan SEF. Tuntaskan satu tahap, dapat sertifikat yang bisa dicek keasliannya.", plan: "Gratis + Plus" },
       { icon: Users, title: "Mentoring, Event & Komunitas", desc: "Sesi 1-on-1, workshop di kota Anda, dan ruang berbagi dengan sesama member.", plan: "Gratis + Plus" },
       { icon: HandCoins, title: "Affiliate & Kupon", desc: "Member Plus punya link dan kupon sendiri. Teman hemat, Anda dapat bagi hasil.", plan: "Plus" },
@@ -134,25 +138,30 @@ function PhoneMockup() {
               <Flame className="h-3 w-3" /> 12
             </span>
           </div>
-          <div className="rounded-2xl bg-brand p-3.5 text-white">
-            <p className="text-[9px] font-semibold tracking-widest text-gold uppercase">Perjalanan 5 Langkah</p>
-            <p className="mt-1 text-sm font-bold">Langkah 4 · Action Plan</p>
-            <div className="mt-2.5 flex gap-1">
-              {[1, 1, 1, 0, 0].map((on, i) => (
-                <span key={i} className={`h-1 flex-1 rounded-full ${on ? "bg-gold" : "bg-white/20"}`} />
-              ))}
+          <div className="flex gap-2 overflow-hidden">
+            <div className="w-[85%] shrink-0 rounded-2xl bg-brand p-3.5 text-white">
+              <p className="text-[9px] font-semibold tracking-widest text-gold uppercase">Mimpi · Ibadah</p>
+              <p className="mt-0.5 text-sm font-bold">Umroh berdua</p>
+              <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/20">
+                <div className="h-full w-[38%] rounded-full bg-gold" />
+              </div>
+              <p className="mt-1 text-[9px] text-white/75">Rp23 jt dari Rp60 jt · 38%</p>
             </div>
+            <div className="w-[85%] shrink-0 rounded-2xl bg-brand/80 p-3.5" />
           </div>
           <div className="rounded-2xl border border-line bg-white p-3">
-            <p className="text-[11px] font-bold text-heading">Ritual harian · 1/3</p>
+            <p className="text-[11px] font-bold text-heading">Yang dikerjakan hari ini · 1/3</p>
             {[
-              ["Lapor keuangan", true],
-              ["Rencana & kebiasaan", false],
-              ["Syukur harian", false],
-            ].map(([t, done]) => (
+              ["Posting promo keripik", "🎯 Jualan online", true],
+              ["Kirim proposal ke klien", "🏢 Project Wedding", false],
+              ["Rapat pengurus jam 8", "🕌 Pengajian", false],
+            ].map(([t, label, done]) => (
               <p key={String(t)} className="mt-2 flex items-center gap-2 text-[11px]">
-                {done ? <CheckCircle2 className="h-3.5 w-3.5 text-success" /> : <Circle className="h-3.5 w-3.5 text-line" />}
-                <span className={done ? "text-muted line-through" : "text-ink"}>{t}</span>
+                {done ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-success" /> : <Circle className="h-3.5 w-3.5 shrink-0 text-line" />}
+                <span className="min-w-0">
+                  <span className={`block truncate ${done ? "text-muted line-through" : "text-ink"}`}>{t}</span>
+                  <span className="block text-[9px] text-muted">{label}</span>
+                </span>
               </p>
             ))}
           </div>
@@ -210,7 +219,11 @@ export default async function Home() {
     "Mimpi, rencana aksi harian & kebiasaan tanpa batas",
     `Aktivitas: buat usaha, project, kuliah, komunitas, pengajian, ajak hingga ${teamY} anggota (tahunan)`,
     "Kantong bank & e-wallet tanpa batas, grafik 6 bulan & ekspor",
-    "Produk HPP tanpa batas & laporan laba rugi",
+    "Kekayaan bersih tanpa batas dengan harga emas, saham & kripto otomatis",
+    "Tagihan & piutang tanpa batas, diingatkan sebelum jatuh tempo",
+    "Kas bersama tanpa batas (RT, arisan, kantor) + undang pengurus",
+    "Keuangan project & laporan arus kas, laba rugi, neraca (Excel/PDF)",
+    "Produk HPP tanpa batas",
     "Laporan lengkap Tes Gaya Diri + rekomendasi karier",
     "9 ide income personal di Peta Income",
     "Kelas khusus Plus & sertifikat tahap SEF",
@@ -359,7 +372,7 @@ export default async function Home() {
         <div className="mx-auto max-w-2xl text-center">
           <p className="eyebrow">Fitur unggulan</p>
           <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Asisten pribadi yang menemani setiap hari</h2>
-          <p className="mt-4 text-[17px] leading-relaxed text-muted">Mimpi tidak tercapai dalam sehari, tetapi dibangun dari kebiasaan kecil setiap hari. Cukup 3 menit: keuangan, rencana aksi, dan syukur.</p>
+          <p className="mt-4 text-[17px] leading-relaxed text-muted">Mimpi tidak tercapai dalam sehari, tetapi dibangun dari kebiasaan kecil setiap hari. Begitu dibuka, EClub langsung menampilkan halaman Hari ini: mimpi yang sedang diupayakan, rencana dan tugas dalam satu daftar, kebiasaan, lalu lapor keuangan.</p>
         </div>
 
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -430,6 +443,33 @@ export default async function Home() {
                 </div>
               ),
             )}
+          </div>
+        </div>
+
+        <div className="mt-6">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="eyebrow">Keuangan lengkap</p>
+            <h3 className="mt-2 text-2xl font-bold tracking-tight text-heading sm:text-3xl">Dari uang jajan sampai kekayaan bersih, semua di satu tempat</h3>
+            <p className="mt-3 text-[15px] leading-relaxed text-muted">Bukan cuma catat masuk dan keluar. Setiap rupiah tetap terhubung ke mimpi Anda.</p>
+          </div>
+          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {(
+              [
+                ["💎", "Kekayaan bersih", "Emas (harga buyback Antam harian), saham, reksa dana, kripto, deposito, aset, dan utang dalam satu angka.", "Gratis 3 aset · Plus tanpa batas + harga otomatis"],
+                ["⏰", "Tagihan & piutang", "Cicilan, tagihan rutin, dan uang yang dipinjam orang. Diingatkan sebelum jatuh tempo.", "Gratis terbatas · Plus semua + pengingat"],
+                ["🤝", "Talangan pribadi", "Bayar keperluan usaha pakai uang pribadi? Tercatat sebagai piutang, lalu kembalikan atau jadikan modal.", "Gratis"],
+                ["📒", "Kas bersama & titipan", "Kas RT, kas kantor, arisan, iuran, infaq jamaah. Terpisah dari uang pribadi, bisa diurus bersama.", "Gratis 1 buku · Plus tanpa batas + undang pengurus"],
+                ["💼", "Keuangan project", "Nilai project, klien, biaya, pembayaran bertahap, lalu laba dibagi ke mimpi-mimpi Anda.", "Plus"],
+                ["📊", "Laporan siap cetak", "Arus kas, laba rugi, dan neraca. Unduh Excel atau PDF untuk bank, investor, atau pajak.", "Plus"],
+              ] as const
+            ).map(([emoji, title, desc, plan]) => (
+              <div key={title} className="card flex flex-col p-5">
+                <span className="text-2xl">{emoji}</span>
+                <h4 className="mt-2 font-bold text-heading">{title}</h4>
+                <p className="mt-1 flex-1 text-sm leading-relaxed text-muted">{desc}</p>
+                <p className={`mt-3 text-xs font-semibold ${plan === "Gratis" ? "text-success" : "text-brand"}`}>{plan.includes("Plus") && <Crown className="mr-1 inline h-3.5 w-3.5 text-gold" />}{plan}</p>
+              </div>
+            ))}
           </div>
         </div>
 

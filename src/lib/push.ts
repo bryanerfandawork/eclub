@@ -36,7 +36,7 @@ export async function sendPushToSubs(admin: SupabaseClient, subs: Sub[], payload
   const vapid = await getVapid(admin);
   if (!vapid || !subs.length) return 0;
   webpush.setVapidDetails(SUBJECT, vapid.publicKey, vapid.privateKey);
-  const body = JSON.stringify({ title: payload.title, body: payload.body, url: payload.url ?? "/dashboard", tag: payload.tag });
+  const body = JSON.stringify({ title: payload.title, body: payload.body, url: payload.url ?? "/mulai", tag: payload.tag });
   let ok = 0;
   const dead: string[] = [];
   for (let i = 0; i < subs.length; i += 50) {

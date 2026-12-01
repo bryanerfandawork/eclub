@@ -77,13 +77,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       {justDone && journey.setupDone && (
         <section className="animate-rise rounded-2xl border border-gold/50 bg-gold-soft p-4 text-sm text-heading">
-          <b>🎉 Selamat, perjalanan 5 langkah Anda selesai!</b> Mulai sekarang Home fokus pada ritual harian Anda: lapor keuangan, checklist rencana aksi, dan syukur. Cukup 3 menit sehari.
+          <b>🎉 Selamat, perjalanan 5 langkah Anda selesai!</b> Mulai sekarang EClub langsung membuka halaman <b>Hari ini</b>: rencana, tugas, kebiasaan, dan lapor keuangan. Home tetap berisi gambaran besar dan statistik Anda.
         </section>
       )}
 
       {!journey.setupDone && <JourneyCard j={journey} />}
-
-      <AssistantHome streak={stats.streak} hero={journey.setupDone} />
 
       {/* Mimpi tampil di Home (menu Goals di HP digabung ke sini & ke Hari ini). */}
       <div className="grid gap-5 lg:grid-cols-3 lg:gap-6">
@@ -138,6 +136,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           )}
         </section>
       </div>
+
+      <AssistantHome streak={stats.streak} />
 
       <TeamCard />
 
@@ -272,8 +272,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 <span className="mt-1 block text-sm text-muted">Catat masuk-keluar 5 detik. Angkanya otomatis membantu Peta Income.</span>
               </>
             )}
-            <span className="mt-auto inline-flex items-center gap-1 pt-3 text-sm font-semibold text-brand">
-              Catat <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+            <span className="mt-auto flex items-center justify-between gap-2 pt-3 text-sm font-semibold text-brand">
+              <span className="inline-flex items-center gap-1">Buka keuangan <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" /></span>
+              <span className="text-xs text-muted">Kekayaan bersih & laporan ada di dalam</span>
             </span>
           </Link>
           <Link href="/target" className="group flex flex-col rounded-2xl border border-gold/40 bg-gold-soft p-5 transition hover:brightness-95">
