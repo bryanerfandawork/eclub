@@ -146,25 +146,30 @@ function PhoneMockup() {
               <Flame className="h-3 w-3" /> 12
             </span>
           </div>
-          <div className="rounded-2xl bg-brand p-3.5 text-white">
-            <p className="text-[9px] font-semibold tracking-widest text-gold uppercase">Perjalanan 5 Langkah</p>
-            <p className="mt-1 text-sm font-bold">Langkah 4 · Action Plan</p>
-            <div className="mt-2.5 flex gap-1">
-              {[1, 1, 1, 0, 0].map((on, i) => (
-                <span key={i} className={`h-1 flex-1 rounded-full ${on ? "bg-gold" : "bg-white/20"}`} />
-              ))}
+          <div className="flex gap-2 overflow-hidden">
+            <div className="w-[85%] shrink-0 rounded-2xl bg-brand p-3.5 text-white">
+              <p className="text-[9px] font-semibold tracking-widest text-gold uppercase">Mimpi · Ibadah</p>
+              <p className="mt-0.5 text-sm font-bold">Umroh berdua</p>
+              <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/20">
+                <div className="h-full w-[38%] rounded-full bg-gold" />
+              </div>
+              <p className="mt-1 text-[9px] text-white/75">Rp23 jt dari Rp60 jt · 38%</p>
             </div>
+            <div className="w-[85%] shrink-0 rounded-2xl bg-brand/80 p-3.5" />
           </div>
           <div className="rounded-2xl border border-line bg-white p-3">
-            <p className="text-[11px] font-bold text-heading">Ritual harian · 1/3</p>
+            <p className="text-[11px] font-bold text-heading">Yang dikerjakan hari ini · 1/3</p>
             {[
-              ["Lapor keuangan", true],
-              ["Rencana & kebiasaan", false],
-              ["Syukur harian", false],
-            ].map(([t, done]) => (
+              ["Posting promo keripik", "🎯 Jualan online", true],
+              ["Kirim proposal ke klien", "🏢 Project Wedding", false],
+              ["Rapat pengurus jam 8", "🕌 Pengajian", false],
+            ].map(([t, label, done]) => (
               <p key={String(t)} className="mt-2 flex items-center gap-2 text-[11px]">
-                {done ? <CheckCircle2 className="h-3.5 w-3.5 text-success" /> : <Circle className="h-3.5 w-3.5 text-line" />}
-                <span className={done ? "text-muted line-through" : "text-ink"}>{t}</span>
+                {done ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-success" /> : <Circle className="h-3.5 w-3.5 shrink-0 text-line" />}
+                <span className="min-w-0">
+                  <span className={`block truncate ${done ? "text-muted line-through" : "text-ink"}`}>{t}</span>
+                  <span className="block text-[9px] text-muted">{label}</span>
+                </span>
               </p>
             ))}
           </div>

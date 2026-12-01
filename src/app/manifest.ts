@@ -8,7 +8,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     name: "EClub · Personal Growth Companion",
     short_name: "EClub",
     description: "Find Your Path. Build Your Success.",
-    start_url: "/dashboard",
+    start_url: "/mulai",
     display: "standalone",
     background_color: "#faf8f4",
     theme_color: "#8b2220",

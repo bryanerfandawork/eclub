@@ -20,7 +20,7 @@ const RHYTHM = [
     when: "Setiap hari · 3 menit",
     title: "Laporan harian",
     body: "Lapor keuangan hari ini, centang kebiasaan, laporkan rencana aksi (selesai, lanjut besok, atau tutup), lalu tulis 3 hal yang disyukuri. Pukul 19.00 kami ingatkan yang belum selesai.",
-    links: [["Buka laporan harian", "/today"], ["Jurnal syukur", "/kebiasaan"]],
+    links: [["Buka Hari ini", "/today"], ["Jurnal syukur", "/kebiasaan"]],
   },
   {
     icon: CalendarDays,
@@ -99,18 +99,18 @@ export default async function EvaluasiPage() {
         {ready ? (
           <>
             <p className="text-lg font-bold text-success">✓ Anda siap menjalankan ritme ini</p>
-            <p className="mx-auto mt-1 max-w-md text-sm text-muted">Mulai hari ini, cukup buka Laporan Harian setiap hari: lapor keuangan, checklist rencana aksi & kebiasaan, lalu syukur.</p>
+            <p className="mx-auto mt-1 max-w-md text-sm text-muted">Mulai hari ini, cukup buka halaman Hari ini setiap hari: centang rencana & tugas, kebiasaan, syukur, lalu lapor keuangan.</p>
             <Link href="/today" className="btn-primary mt-4 py-3">
-              Buka laporan hari ini <ArrowRight className="h-4 w-4" />
+              Buka Hari ini <ArrowRight className="h-4 w-4" />
             </Link>
           </>
         ) : (
           <>
             <p className="text-lg font-bold">Siap menjalankan ritme ini?</p>
-            <p className="mx-auto mt-1 max-w-md text-sm text-white/75">Dengan menekan tombol di bawah, perjalanan 5 langkah Anda selesai. Selanjutnya Home fokus pada laporan harian Anda.</p>
+            <p className="mx-auto mt-1 max-w-md text-sm text-white/75">Dengan menekan tombol di bawah, perjalanan 5 langkah Anda selesai. Selanjutnya EClub langsung membuka halaman Hari ini: rencana, tugas, kebiasaan, dan lapor keuangan.</p>
             <form action={ackStep} className="mt-4">
               <input type="hidden" name="step" value="ritme" />
-              <input type="hidden" name="next" value="/dashboard?selesai=1" />
+              <input type="hidden" name="next" value="/today?selesai=1" />
               <PendingButton className="btn-gold w-full py-3 sm:w-auto">Saya paham & siap rutin mengisi ✓</PendingButton>
             </form>
           </>

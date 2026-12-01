@@ -258,7 +258,7 @@ export function IncomeMap({ initial, isNew, dreams, hint, mode, ideas, emergency
                           if (w)
                             return (
                               <p className="mt-1 text-[11px] text-muted">
-                                {w.info ?? (w.kind === "project" ? "Isi nilai & biaya project di tab Keuangan." : w.kind === "company" ? "Tugas tim & keuangan usaha terhubung." : "Tugas & jadwalnya muncul di Laporan Harian.")}{" "}
+                                {w.info ?? (w.kind === "project" ? "Isi nilai & biaya project di tab Keuangan." : w.kind === "company" ? "Tugas tim & keuangan usaha terhubung." : "Tugas & jadwalnya muncul di halaman Hari ini.")}{" "}
                                 <Link href={w.href} className="font-semibold text-brand">
                                   Buka ›
                                 </Link>

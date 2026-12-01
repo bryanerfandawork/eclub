@@ -51,7 +51,7 @@ export default async function JoinPage({ params }: { params: Promise<{ code: str
               </p>
               <h1 className="mt-1 text-2xl font-bold text-heading">{info.name}</h1>
               <p className="mt-2 text-sm leading-relaxed text-muted">
-                {info.owner_name ? <b className="text-heading">{info.owner_name}</b> : "Pemiliknya"} mengajak Anda bergabung ({info.members} orang sudah di dalam). Tugas untuk Anda akan muncul langsung di Laporan Harian Anda, dan Anda bisa berdiskusi di setiap tugas.
+                {info.owner_name ? <b className="text-heading">{info.owner_name}</b> : "Pemiliknya"} mengajak Anda bergabung ({info.members} orang sudah di dalam). Tugas untuk Anda akan muncul langsung di halaman Hari ini Anda, dan Anda bisa berdiskusi di setiap tugas.
               </p>
               <div className="mt-6">
                 {loggedIn ? (

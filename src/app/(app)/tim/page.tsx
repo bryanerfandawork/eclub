@@ -35,7 +35,7 @@ export default async function TeamPage() {
       <PageHeader
         eyebrow="Kerja bareng, sendiri atau bersama"
         title="Aktivitas"
-        desc="Usaha, project, kuliah, komunitas, pengajian, atau apa pun yang Anda jalani. Bagi menjadi bagian → tugas (siapa & tenggat) → checklist. Tugas otomatis muncul di Laporan Harian orang yang mengerjakan."
+        desc="Usaha, project, kuliah, komunitas, pengajian, atau apa pun yang Anda jalani. Bagi menjadi bagian → tugas (siapa & tenggat) → checklist. Tugas otomatis muncul di halaman Hari ini orang yang mengerjakan."
       />
       {!state.ready && (
         <p className="mb-5 rounded-2xl border border-gold/50 bg-gold-soft p-4 text-sm text-heading">Fitur aktivitas sedang disiapkan. Admin perlu menjalankan SQL 024 terlebih dahulu.</p>

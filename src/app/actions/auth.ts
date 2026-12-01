@@ -10,7 +10,7 @@ export type FormState = { error?: string; message?: string } | undefined;
 const DEMO_MSG = "Mode demo: login belum aktif karena database belum disambungkan.";
 
 export async function signIn(_: FormState, formData: FormData): Promise<FormState> {
-  if (isDemoMode) redirect("/dashboard");
+  if (isDemoMode) redirect("/mulai");
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   if (!email || !password) return { error: "Email dan kata sandi wajib diisi." };
@@ -25,7 +25,7 @@ export async function signIn(_: FormState, formData: FormData): Promise<FormStat
   const jar = await cookies();
   const next = jar.get("eclub_next")?.value;
   if (next) jar.delete("eclub_next");
-  redirect(next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard");
+  redirect(next && next.startsWith("/") && !next.startsWith("//") ? next : "/mulai");
 }
 
 export async function signUp(_: FormState, formData: FormData): Promise<FormState> {
