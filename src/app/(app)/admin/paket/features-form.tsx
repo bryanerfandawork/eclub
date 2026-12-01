@@ -144,8 +144,12 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
 
         <section className="card p-5 lg:p-6">
           <h2 className="font-bold text-heading">Aktivitas (ruang kerja)</h2>
-          <p className="mt-1 text-sm text-muted">Hanya member Plus yang bisa membuat aktivitas. Batas anggota (selain pemilik) per aktivitas. Anggota boleh akun gratis.</p>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <p className="mt-1 text-sm text-muted">Member Plus bisa membuat semua jenis aktivitas. Akun gratis hanya bisa membuat Project, sebanyak angka kolom Gratis pada fitur &quot;Aktivitas&quot; di tabel fitur (0 = terkunci). Batas anggota (selain pemilik) per aktivitas. Anggota boleh akun gratis.</p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            <div>
+              <label className="label">Maks. anggota · project gratis</label>
+              <input name="team_max_free" inputMode="numeric" defaultValue={String(settings.team_max_free ?? "3")} className="input" />
+            </div>
             <div>
               <label className="label">Maks. anggota · Plus bulanan</label>
               <input name="team_max_monthly" inputMode="numeric" defaultValue={String(settings.team_max_monthly ?? "5")} className="input" />

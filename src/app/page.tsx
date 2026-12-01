@@ -243,9 +243,9 @@ export default async function Home() {
 
   const FAQ = [
     { q: "Apakah EClub hanya untuk pengusaha?", a: "Tidak. EClub untuk siapa saja yang ingin bertumbuh: pelajar, karyawan, profesional, freelancer, maupun pemilik bisnis. Yang kami latih adalah pola pikir entrepreneur, dan kendaraannya bisa karier, usaha, investasi, atau gabungannya." },
-    { q: "Apakah versi gratis benar-benar bisa dipakai?", a: "Ya, gratis selamanya: Perjalanan 5 Langkah, Cek Posisi, Peta Income, Dream Planner, Target Jualan Harian, kalkulator HPP 3 produk, kantong tunai pribadi & usaha, Asisten Harian (3 rencana aksi baru per hari, kebiasaan tidak dihitung), catat keuangan lewat formulir, jurnal syukur, Rapor Mingguan, komunitas, kelas gratis, dan Tes Gaya Diri (hasil dasar). Anda juga bisa bergabung ke aktivitas orang lain secara gratis." },
+    { q: "Apakah versi gratis benar-benar bisa dipakai?", a: "Ya, gratis selamanya: Perjalanan 5 Langkah, Cek Posisi, Peta Income, Dream Planner, Target Jualan Harian, kalkulator HPP 3 produk, kantong tunai pribadi & usaha, Asisten Harian (3 rencana aksi baru per hari, kebiasaan tidak dihitung), catat keuangan lewat formulir, jurnal syukur, Rapor Mingguan, komunitas, kelas gratis, dan Tes Gaya Diri (hasil dasar). Anda juga bisa membuat 1 project dan bergabung ke aktivitas orang lain secara gratis." },
     { q: "Apa bedanya Plus bulanan dan tahunan?", a: `Isinya sama. Tahunan ${saveRp ? `lebih hemat ${rupiah(saveRp)} (${save}%)` : "lebih hemat"} dan pemilik aktivitas bisa mengajak hingga ${teamY} anggota per aktivitas, sedangkan bulanan hingga ${teamM} anggota.` },
-    { q: "Siapa yang perlu Plus di Aktivitas?", a: "Hanya pembuat aktivitas. Anggota yang diundang bisa memakai akun gratis. Tugas bersama muncul di Laporan Harian masing-masing anggota. Pemilik aktivitas tidak bisa melihat mimpi, keuangan, atau kebiasaan pribadi anggota." },
+    { q: "Siapa yang perlu Plus di Aktivitas?", a: "Akun gratis bisa membuat 1 project. Untuk perusahaan, kuliah, komunitas, pengajian, jenis buatan sendiri, dan aktivitas tanpa batas, pembuatnya perlu Plus. Anggota yang diundang bisa memakai akun gratis. Tugas bersama muncul di Laporan Harian masing-masing anggota. Pemilik aktivitas tidak bisa melihat mimpi, keuangan, atau kebiasaan pribadi anggota." },
     { q: "Apakah uang saya disimpan di EClub?", a: "Tidak. EClub hanya mencatat: uang Anda tetap di dompet, rekening, atau e-wallet Anda sendiri. Kantong dan tabungan mimpi membantu Anda tahu persis berapa uang di setiap tempat dan untuk apa." },
     ...(promo ? [{ q: `Bagaimana cara dapat potongan ${coupon.pct}%?`, a: `Di halaman pembayaran, masukkan kode kupon dari teman Anda yang sudah member Plus. Belum punya? Pakai kode ${coupon.code}. Keduanya sama-sama memotong ${coupon.pct}% harga paket Plus.` }] : []),
     { q: "Bagaimana cara bayar Plus?", a: "Lewat QRIS atau transfer bank. Setelah pembayaran dikonfirmasi admin, Plus langsung aktif di akun Anda." },
@@ -560,7 +560,7 @@ export default async function Home() {
                 "Bukti hasil saat tugas selesai, sebut @nama di komentar, dan CC checklist ke rekan",
                 "Peran Pemilik, Editor, dan Anggota",
                 "Progres per orang, target tim, dan hasil tugas bisa jadi tabungan mimpi",
-                "Anggota cukup akun gratis, hanya pembuat aktivitas yang perlu Plus",
+                "Anggota cukup akun gratis; akun gratis juga bisa membuat 1 project",
                 "Privasi terjaga: mimpi, keuangan, dan kebiasaan anggota tetap pribadi",
               ].map((t) => (
                 <li key={t} className="flex gap-2">
@@ -778,7 +778,7 @@ export default async function Home() {
                   "Asisten Harian (3 rencana baru/hari)",
                   "Rapor Mingguan & jurnal syukur",
                   "Tes Gaya Diri (hasil dasar) & 8 Wheel",
-                  "Gabung aktivitas orang lain",
+                  "1 project berjalan + gabung aktivitas orang lain",
                   "Komunitas & kelas gratis",
                 ].map((p) => (
                   <li key={p} className="flex gap-2">

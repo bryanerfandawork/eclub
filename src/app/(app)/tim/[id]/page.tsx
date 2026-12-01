@@ -13,7 +13,7 @@ import { getMessages, levelName, boardCol, onTask, whoLabel } from "@/lib/team";
 import { hasDream, levelEx, presetOf, taskEx } from "@/lib/activity";
 import { MessageForm } from "@/components/team/forms";
 import { deleteMessage, setTaskStatus } from "@/app/actions/team";
-import { ROLE_LABEL, wsIcon, wsKindLabel, byPriority, canManage, getWorkspace, isLate, jktDay, personName, type TeamTask } from "@/lib/team";
+import { ROLE_LABEL, getCreateAllowance, wsIcon, wsKindLabel, byPriority, canManage, getWorkspace, isLate, jktDay, personName, type TeamTask } from "@/lib/team";
 import { getDreams } from "@/lib/data";
 import { SITE } from "@/lib/share";
 import { rupiah, tanggalPendek, todayJakarta } from "@/lib/format";
@@ -72,6 +72,7 @@ export default async function WorkspacePage({
   const live = tasks.filter((t) => !t.archived);
   const late = live.filter((t) => isLate(t, today)).sort(byPriority);
   const ownerDreams = owner ? (await getDreams()).filter((d) => d.status === "active") : [];
+  const ownerPlus = owner ? (await getCreateAllowance()).plus : true;
   const dreamTitle = ws.dream_id ? ownerDreams.find((d) => d.id === ws.dream_id)?.title : undefined;
 
   // Langkah awal untuk pemilik: undang anggota → buat poin → isi pekerjaan.
@@ -457,7 +458,7 @@ export default async function WorkspacePage({
             <h2 className="mb-3 flex items-center gap-2 font-bold text-heading">
               <Settings2 className="h-5 w-5 text-brand" /> Pengaturan aktivitas
             </h2>
-            <WorkspaceSettingsForm id={id} name={ws.name} kind={ws.kind} end={ws.end_date} description={ws.description} dreams={ownerDreams.map((d) => ({ id: d.id, name: d.title }))} dreamId={ws.dream_id ?? null} requireProof={collab ? !!ws.require_proof : undefined} act={"icon" in ws ? { icon: wsIcon(ws), kind_label: ws.kind_label ?? null, level_label: ws.level_label ?? null, act_type: ws.act_type ?? null } : undefined} />
+            <WorkspaceSettingsForm id={id} name={ws.name} kind={ws.kind} end={ws.end_date} description={ws.description} dreams={ownerDreams.map((d) => ({ id: d.id, name: d.title }))} dreamId={ws.dream_id ?? null} requireProof={collab ? !!ws.require_proof : undefined} plus={ownerPlus} act={"icon" in ws ? { icon: wsIcon(ws), kind_label: ws.kind_label ?? null, level_label: ws.level_label ?? null, act_type: ws.act_type ?? null } : undefined} />
           </section>
           <section className="card h-fit p-5 lg:col-span-2">
             <h2 className="font-bold text-heading">{ws.archived ? "Aktifkan lagi" : "Arsipkan"}</h2>

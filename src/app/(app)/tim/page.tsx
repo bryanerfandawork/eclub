@@ -4,11 +4,10 @@ import { readAllNotices, respondInvite } from "@/app/actions/team";
 import { PageHeader } from "@/components/ui";
 import { PendingButton } from "@/components/pending-button";
 import { CreateWorkspaceForm } from "@/components/team/forms";
-import { getAccount, isAdmin } from "@/lib/plans";
 import { getDealSummaries } from "@/lib/project-money-server";
 import { PAY_LABEL } from "@/lib/project-money";
 import { rupiah } from "@/lib/format";
-import { ROLE_LABEL, activitiesReady, getMyInvites, getMyWorkspaces, getNotices, getTeamState, wsIcon, wsKindLabel } from "@/lib/team";
+import { ROLE_LABEL, activitiesReady, getCreateAllowance, getMyInvites, getMyWorkspaces, getNotices, getTeamState, wsIcon, wsKindLabel } from "@/lib/team";
 import { tanggalPendek } from "@/lib/format";
 import { getDreams } from "@/lib/data";
 
@@ -23,8 +22,9 @@ const ago = (iso: string) => {
 };
 
 export default async function TeamPage() {
-  const [state, list, invites, notices, acc, dreams, acts] = await Promise.all([getTeamState(), getMyWorkspaces(), getMyInvites(), getNotices(15), getAccount(), getDreams(), activitiesReady()]);
-  const plus = acc.plan === "plus" || isAdmin(acc.role);
+  const [state, list, invites, notices, allow, dreams, acts] = await Promise.all([getTeamState(), getMyWorkspaces(), getMyInvites(), getNotices(15), getCreateAllowance(), getDreams(), activitiesReady()]);
+  const plus = allow.plus;
+  const canCreate = plus || allow.freeLeft > 0;
   const active = list.filter((w) => !w.archived);
   const archived = list.filter((w) => w.archived);
   const unread = notices.filter((n) => !n.read_at).length;
@@ -80,7 +80,7 @@ export default async function TeamPage() {
                 <FolderKanban className="h-8 w-8 text-gold" />
                 <p className="font-semibold text-heading">Belum ada aktivitas</p>
                 <p className="max-w-sm text-sm text-muted">
-                  {plus ? "Buat aktivitas untuk usaha, project, kuliah, komunitas, atau apa pun, lalu ajak orang lain bila perlu." : "Kalau ada yang mengundang Anda, aktivitasnya akan muncul di sini."}
+                  {plus ? "Buat aktivitas untuk usaha, project, kuliah, komunitas, atau apa pun, lalu ajak orang lain bila perlu." : canCreate ? "Buat 1 project gratis, lalu ajak orang lain bila perlu. Kalau ada yang mengundang Anda, aktivitasnya juga muncul di sini." : "Kalau ada yang mengundang Anda, aktivitasnya akan muncul di sini."}
                 </p>
               </div>
             ) : (
@@ -130,13 +130,18 @@ export default async function TeamPage() {
             <h2 className="flex items-center gap-2 font-bold text-heading">
               <Briefcase className="h-5 w-5 text-brand" /> Buat aktivitas baru
             </h2>
-            {plus ? (
+            {canCreate ? (
               <div className="mt-3">
-                <CreateWorkspaceForm dreams={dreams.filter((d) => d.status === "active").map((d) => ({ id: d.id, name: d.title }))} acts={acts} />
+                <CreateWorkspaceForm dreams={dreams.filter((d) => d.status === "active").map((d) => ({ id: d.id, name: d.title }))} acts={acts} plus={plus} freeLimit={allow.freeLimit} />
               </div>
             ) : (
               <div className="mt-2 text-sm text-muted">
-                <p>Membuat aktivitas dan membagi tugas adalah fitur member Plus. Anggota yang Anda undang boleh memakai akun gratis.</p>
+                <p>
+                  {allow.freeLimit > 0
+                    ? `Akun gratis bisa punya ${allow.freeLimit} project berjalan, dan jatah itu sudah terpakai. Arsipkan project yang sudah selesai, atau upgrade ke Plus untuk membuat perusahaan, kuliah, komunitas, pengajian, dan project tanpa batas.`
+                    : "Membuat aktivitas dan membagi tugas adalah fitur member Plus."}{" "}
+                  Anggota yang Anda undang boleh memakai akun gratis.
+                </p>
                 <Link href="/paket" className="btn-gold mt-3">
                   <Crown className="h-4 w-4" /> Lihat paket Plus
                 </Link>

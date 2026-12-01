@@ -3,6 +3,7 @@ import { cache } from "react";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 import { getMe } from "./me";
+import { getAccount, getFeatures, isAdmin } from "./plans";
 import type { WsKind } from "./activity";
 export { levelName, wsIcon, wsKindLabel } from "./activity";
 
@@ -328,4 +329,17 @@ export const activitiesReady = cache(async () => {
   const supabase = await createClient();
   const { error } = await supabase.from("workspaces").select("icon").limit(1);
   return !error;
+});
+
+/**
+ * Boleh membuat aktivitas? Plus/staf: semua jenis. Akun gratis: hanya Project, sebanyak batas Gratis
+ * fitur "Aktivitas" di Admin > Paket (SQL 040), dihitung dari aktivitas milik sendiri yang belum diarsipkan.
+ */
+export const getCreateAllowance = cache(async (): Promise<{ plus: boolean; freeLimit: number; freeLeft: number }> => {
+  const [acc, features, list] = await Promise.all([getAccount(), getFeatures(), getMyWorkspaces()]);
+  const plus = acc.plan === "plus" || isAdmin(acc.role);
+  const f = features.find((x) => x.key === "team_workspace");
+  const freeLimit = f?.free_limit ?? 1;
+  const owned = list.filter((w) => w.role === "owner" && !w.archived).length;
+  return { plus, freeLimit, freeLeft: plus ? 0 : Math.max(0, freeLimit - owned) };
 });
