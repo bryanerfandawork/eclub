@@ -32,6 +32,12 @@ import {
   Ticket,
   BarChart3,
   Bell,
+  Landmark,
+  Receipt,
+  PiggyBank,
+  HandHeart,
+  FileSpreadsheet,
+  Briefcase,
 } from "lucide-react";
 import { aiConfigured } from "@/lib/ai";
 import { DreamCalc } from "@/components/landing/dream-calc";
@@ -69,6 +75,9 @@ const FEATURE_GROUPS: { step: string; items: Feature[] }[] = [
       { icon: Wallet, title: "Kantong & Tabungan Mimpi", desc: "Pisahkan uang pribadi dan usaha per kantong. Sisihkan untuk mimpi, lengkap dengan HPP dan laba rugi.", plan: "Gratis + Plus" },
       { icon: MessageSquareText, title: "Asisten Catat", desc: "Cukup cerita transaksi seperti chat. Asisten yang mengisi dan merapikan laporan keuangan Anda.", plan: "Plus" },
       { icon: Users, title: "Keuangan Usaha & Keluarga", desc: "Tambah banyak usaha, kelola keuangan keluarga bersama pasangan, dan ajak staf ikut mencatat.", plan: "Plus" },
+      { icon: HandHeart, title: "Kas Bersama & Titipan", desc: "Kas kantor, kas RT, arisan, iuran, atau infaq jamaah. Tercatat rapi dan tidak tercampur uang pribadi.", plan: "Gratis + Plus" },
+      { icon: Landmark, title: "Kekayaan Bersih", desc: "Emas, deposito, saham, reksa dana, kripto, aset, dan utang dalam satu angka. Plus: harga terkini otomatis.", plan: "Gratis + Plus" },
+      { icon: Receipt, title: "Tagihan & Piutang", desc: "Cicilan, paylater, pinjaman, dan uang yang Anda pinjamkan, lengkap dengan pengingat jatuh tempo.", plan: "Gratis + Plus" },
     ],
   },
   {
@@ -86,6 +95,7 @@ const FEATURE_GROUPS: { step: string; items: Feature[] }[] = [
       { icon: CalendarCheck2, title: "Asisten & Laporan Harian", desc: "Rencana aksi, pekerjaan rutin, dan kebiasaan yang terhubung ke mimpi. Diingatkan pagi dan malam.", plan: "Gratis + Plus" },
       { icon: Heart, title: "Kebiasaan & Jurnal Syukur", desc: "Pantau kebiasaan baik setiap hari dan tutup hari dengan rasa syukur supaya semangat tetap menyala.", plan: "Gratis + Plus" },
       { icon: FolderKanban, title: "Aktivitas", desc: "Usaha, project, kuliah, komunitas, pengajian, atau buatan sendiri: bagian, tugas, checklist, papan, tugas berulang, dan diskusi.", plan: "Plus" },
+      { icon: Briefcase, title: "Keuangan Project", desc: "Nilai project, biaya, pembayaran klien, laba bersih, lalu bagi labanya ke mimpi-mimpi Anda.", plan: "Plus" },
     ],
   },
   {
@@ -93,6 +103,7 @@ const FEATURE_GROUPS: { step: string; items: Feature[] }[] = [
     items: [
       { icon: BarChart3, title: "Rapor Mingguan & Progres", desc: "Setiap Minggu: berapa persen rencana selesai dan mimpi mana yang paling maju.", plan: "Gratis" },
       { icon: Wallet, title: "Laba Rugi & HPP", desc: "Hitung HPP per produk, simpan daftar produk, dan lihat laba rugi otomatis yang bisa dicetak.", plan: "Gratis + Plus" },
+      { icon: FileSpreadsheet, title: "Laporan Keuangan Lengkap", desc: "Arus kas, laba rugi, dan neraca otomatis dari catatan harian. Unduh Excel atau PDF.", plan: "Plus" },
       { icon: BookOpen, title: "Kelas Berjenjang & Sertifikat", desc: "Kelas mengikuti tahapan SEF. Tuntaskan satu tahap, dapat sertifikat yang bisa dicek keasliannya.", plan: "Gratis + Plus" },
       { icon: Users, title: "Mentoring, Event & Komunitas", desc: "Sesi 1-on-1, workshop di kota Anda, dan ruang berbagi dengan sesama member.", plan: "Gratis + Plus" },
       { icon: HandCoins, title: "Affiliate & Kupon", desc: "Member Plus punya link dan kupon sendiri. Teman hemat, Anda dapat bagi hasil.", plan: "Plus" },
@@ -105,6 +116,7 @@ const PAINS = [
   { pain: "Punya banyak mimpi, tapi selalu tertunda karena tidak tahu mulai dari mana.", gain: "Mimpi dipecah jadi angka, tanggal, tabungan harian, dan langkah aksi yang bisa langsung dijadwalkan hari ini." },
   { pain: "Semangat di awal, lalu hilang setelah seminggu.", gain: "Laporan Harian 3 menit, pengingat pagi dan malam, serta Rapor Mingguan menjaga api tetap menyala." },
   { pain: "Sudah jualan, tapi tidak tahu sebenarnya untung berapa.", gain: "Kalkulator HPP, kantong usaha terpisah, dan Target Harian menunjukkan untung per produk dan target jual hari ini." },
+  { pain: "Uang pribadi, usaha, dan titipan orang tercampur jadi satu.", gain: "Buku usaha, keluarga, dan kas bersama dipisah. Talangan pribadi untuk usaha tercatat sebagai piutang, jadi tidak ada yang hilang jejak." },
   { pain: "Tim jalan sendiri-sendiri, tugas sering lupa dikerjakan.", gain: "Aktivitas membagi tugas lengkap dengan PIC dan tenggat, dan tugas itu langsung muncul di Laporan Harian tiap anggota." },
   { pain: "Ikut banyak seminar, tapi ilmunya tidak pernah dipraktikkan.", gain: "Setiap materi kelas bisa dijadikan rencana aksi besok dengan satu tombol, lalu dikawal sampai selesai." },
 ];
@@ -192,6 +204,7 @@ export default async function Home() {
   const teamM = Number(settings.team_max_monthly) || 5;
   const teamY = Number(settings.team_max_yearly) || 15;
   const ai = aiConfigured();
+  const lim = (key: string) => features.find((f) => f.key === key)?.free_limit ?? 3;
   type PubEvent = { id: string; title: string; speaker: string | null; starts_at: string; price: number; plus_price: number; regency: string | null; location: string | null };
   let events: PubEvent[] = [];
   if (!isDemoMode) {
@@ -207,10 +220,14 @@ export default async function Home() {
   const PLUS_PERKS = [
     "Asisten Catat: cerita transaksi lewat chat, laporan keuangan langsung rapi",
     "Tambah usaha tanpa batas & keuangan keluarga bersama pasangan",
+    "Laporan arus kas, laba rugi & neraca (Excel + PDF)",
+    "Kekayaan bersih tanpa batas + harga emas, saham & kripto terkini",
+    "Tagihan & piutang tanpa batas dengan pengingat jatuh tempo",
+    "Keuangan project: pembayaran klien & bagi laba ke mimpi",
     "Mimpi, rencana aksi harian & kebiasaan tanpa batas",
     `Aktivitas: buat usaha, project, kuliah, komunitas, pengajian, ajak hingga ${teamY} anggota (tahunan)`,
     "Kantong bank & e-wallet tanpa batas, grafik 6 bulan & ekspor",
-    "Produk HPP tanpa batas & laporan laba rugi",
+    "Produk HPP tanpa batas",
     "Laporan lengkap Tes Gaya Diri + rekomendasi karier",
     "9 ide income personal di Peta Income",
     "Kelas khusus Plus & sertifikat tahap SEF",
@@ -242,7 +259,8 @@ export default async function Home() {
           <nav className="hidden items-center gap-6 text-sm font-medium text-muted lg:flex">
             <a href="#terhubung" className="hover:text-brand">Cara kerja</a>
             <a href="#unggulan" className="hover:text-brand">Fitur unggulan</a>
-            <a href="#tim" className="hover:text-brand">Untuk tim</a>
+            <a href="#keuangan" className="hover:text-brand">Keuangan</a>
+            <a href="#tim" className="hover:text-brand">Aktivitas</a>
             <a href="#paket" className="hover:text-brand">Harga</a>
             <Link href="/kelas" className="hover:text-brand">Kelas</Link>
             <a href="#faq" className="hover:text-brand">FAQ</a>
@@ -266,7 +284,7 @@ export default async function Home() {
             <span className="text-brand">Lalu dikawal sampai tercapai.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-xl animate-rise text-[17px] leading-relaxed text-muted lg:mx-0">
-            Banyak orang stuck bukan karena kurang modal, tetapi karena kehilangan <b className="text-heading">spark</b>. EClub menyalakannya lagi lewat mimpi Anda, lalu menghubungkan semuanya ke mimpi itu: tabungan, target jualan, rencana harian, kebiasaan, sampai tugas tim.
+            Banyak orang stuck bukan karena kurang modal, tetapi karena kehilangan <b className="text-heading">spark</b>. EClub menyalakannya lagi lewat mimpi Anda, lalu menghubungkan semuanya ke mimpi itu: keuangan, target jualan, rencana harian, kebiasaan, sampai tugas bersama.
           </p>
           <div className="mt-8 flex animate-rise flex-col justify-center gap-3 sm:flex-row lg:justify-start">
             <Link href="/daftar" className="btn-primary px-7 py-3.5 text-[15px]">
@@ -437,6 +455,85 @@ export default async function Home() {
           <Link href="/daftar" className="btn-primary px-7 py-3.5">
             Coba gratis sekarang <ArrowRight className="h-4 w-4" />
           </Link>
+        </div>
+      </section>
+
+      {/* Keuangan lengkap */}
+      <section id="keuangan" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 lg:px-10 lg:pt-28">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="eyebrow">Baru · Keuangan lengkap</p>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Semua uang Anda jelas tempat dan tujuannya</h2>
+          <p className="mt-4 text-[17px] leading-relaxed text-muted">
+            Pribadi, usaha, keluarga, sampai uang titipan orang lain, dicatat terpisah tanpa ribet. Lalu lihat gambaran utuhnya: berapa kekayaan bersih Anda dan seberapa dekat dengan mimpi.
+          </p>
+        </div>
+
+        <div className="mt-12 grid items-start gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {[
+              { icon: Users, t: "Buku usaha & keluarga", d: "Tiap usaha punya bukunya sendiri. Kelola keuangan rumah tangga bersama pasangan, atau ajak staf ikut mencatat.", plan: "Gratis + Plus" },
+              { icon: HandHeart, t: "Kas bersama & titipan", d: "Kas kantor, kas RT, arisan, iuran, infaq jamaah. Bisa dicatat beberapa pengurus, tidak ikut dihitung sebagai uang Anda.", plan: "Gratis + Plus" },
+              { icon: HandCoins, t: "Talangan", d: "Bayar keperluan usaha pakai uang pribadi? Tercatat sebagai piutang usaha ke Anda, tinggal dikembalikan atau dijadikan modal.", plan: "Gratis" },
+              { icon: Receipt, t: "Tagihan & piutang", d: "Cicilan, kartu kredit, paylater, dan uang yang dipinjam teman. EClub mengingatkan sebelum jatuh tempo.", plan: "Gratis + Plus" },
+              { icon: Landmark, t: "Kekayaan bersih", d: "Emas, deposito, saham, reksa dana, kripto, kendaraan, dikurangi utang. Satu angka yang jujur tentang posisi Anda.", plan: "Gratis + Plus" },
+              { icon: FileSpreadsheet, t: "Laporan keuangan", d: "Arus kas, laba rugi, dan neraca tersusun otomatis dari catatan harian. Unduh Excel atau PDF untuk bank dan mitra.", plan: "Plus" },
+              { icon: Briefcase, t: "Keuangan project", d: "Catat nilai project, biaya, dan pembayaran klien. Saat lunas, bagi labanya langsung ke tabungan mimpi.", plan: "Plus" },
+              { icon: PiggyBank, t: "Tabungan mimpi", d: "Sisihkan saldo untuk mimpi tertentu. Kalau terpakai untuk hal lain, EClub bertanya dulu supaya mimpi tidak tergerus.", plan: "Gratis" },
+            ].map(({ icon: Icon, t, d, plan }) => (
+              <div key={t} className="card flex flex-col p-4 sm:p-5">
+                <div className="flex items-center gap-3 sm:justify-between">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-gold-soft text-brand sm:h-11 sm:w-11">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <h3 className="flex-1 font-bold text-heading sm:hidden">{t}</h3>
+                  <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${plan === "Plus" ? "bg-brand text-white" : "bg-gold-soft text-brand"}`}>{plan}</span>
+                </div>
+                <h3 className="mt-4 hidden font-bold text-heading sm:block">{t}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted sm:mt-1.5">{d}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="space-y-4 lg:sticky lg:top-24">
+            <div className="rounded-3xl bg-heading p-6 text-white shadow-lift">
+              <p className="text-xs font-semibold tracking-widest text-gold uppercase">Contoh · Kekayaan bersih</p>
+              <p className="mt-2 text-3xl font-bold">Rp187.450.000</p>
+              <p className="mt-1 flex items-center gap-1.5 text-xs text-white/70">
+                <TrendingUp className="h-3.5 w-3.5 text-gold" /> semua aset dikurangi utang
+              </p>
+              <div className="mt-5 space-y-2.5 text-sm">
+                {[
+                  ["Kantong & rekening", "Rp23.300.000", 0],
+                  ["Emas Antam 25 gram", "Rp48.750.000", 1],
+                  ["Reksa dana & saham", "Rp31.400.000", 1],
+                  ["Motor & peralatan usaha", "Rp42.000.000", 0],
+                  ["Piutang (talangan & klien)", "Rp57.000.000", 0],
+                  ["Cicilan motor", "−Rp15.000.000", 0],
+                ].map(([k, v, live]) => (
+                  <div key={k as string} className="flex items-center justify-between gap-3 border-b border-white/10 pb-2 last:border-0">
+                    <span className="text-white/80">
+                      {k}
+                      {live ? <span className="ml-1.5 rounded bg-gold/20 px-1.5 py-0.5 text-[9px] font-bold text-gold">harga terkini</span> : null}
+                    </span>
+                    <span className="font-semibold">{v}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="card p-5">
+              <p className="flex items-center gap-2 text-sm font-bold text-heading">
+                <Bell className="h-4 w-4 text-gold" /> Pengingat yang muncul di Hari Ini
+              </p>
+              <ul className="mt-3 space-y-2 text-sm text-ink">
+                {["Cicilan motor jatuh tempo 3 hari lagi", "Klien CV Maju belum melunasi Rp12 juta", "Keuangan hari ini belum dilaporkan"].map((t) => (
+                  <li key={t} className="flex gap-2">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" /> {t}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-[11px] text-muted">Contoh tampilan. Uang Anda tetap di rekening sendiri, EClub hanya mencatat.</p>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -645,7 +742,22 @@ export default async function Home() {
             <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Gratis untuk memulai. Plus untuk melaju.</h2>
             <p className="mx-auto mt-3 max-w-xl text-[15px] text-muted">Mulai gratis dulu. Saat Anda siap mengejar mimpi lebih cepat dan bersama tim, upgrade kapan saja.</p>
           </div>
-          <div className="mt-12 grid items-stretch gap-5 lg:grid-cols-3">
+          <div className="mx-auto mt-10 grid max-w-5xl gap-3 sm:grid-cols-3">
+            {[
+              { icon: Sparkles, t: "Satu aplikasi, bukan lima", d: "Catatan keuangan, laporan, investasi, to-do, dan kerja tim yang biasanya terpisah, di sini saling terhubung ke mimpi Anda." },
+              { icon: Users, t: "Satu akun Plus untuk semua", d: "Anggota aktivitas, pasangan, dan staf yang Anda ajak cukup memakai akun gratis." },
+              { icon: Flame, t: perDay ? `Kurang dari ${rupiah(perDay)} sehari` : "Hemat dengan paket tahunan", d: "Dengan paket tahunan. Mulai gratis dulu, upgrade saat merasa manfaatnya." },
+            ].map(({ icon: Icon, t, d }) => (
+              <div key={t} className="flex gap-3 rounded-2xl border border-line bg-white p-4">
+                <Icon className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
+                <div>
+                  <p className="text-sm font-bold text-heading">{t}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted">{d}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-8 grid items-stretch gap-5 lg:grid-cols-3">
             <div className="flex flex-col rounded-3xl border border-line bg-white p-7">
               <p className="text-sm font-bold text-heading">EClub Free</p>
               <p className="mt-3 text-4xl font-bold text-heading">Gratis</p>
@@ -656,7 +768,8 @@ export default async function Home() {
                   "Dream Planner & Target Jualan Harian",
                   "Peta Income: active, massive, passive",
                   "Kantong tunai pribadi & 1 usaha + tabung untuk mimpi",
-                  "Catat keuangan lewat formulir",
+                  "Catat keuangan lewat formulir & talangan",
+                  `Kas bersama, ${lim("fin_assets")} aset & ${lim("fin_debts")} tagihan/piutang`,
                   "Asisten Harian (3 rencana baru/hari)",
                   "Rapor Mingguan & jurnal syukur",
                   "Tes Gaya Diri (hasil dasar) & 8 Wheel",
