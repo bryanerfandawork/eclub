@@ -28,14 +28,14 @@ language sql stable security definer set search_path = '' as $$
   );
 $$;
 
--- Batas anggota: project gratis memakai "Maks. anggota · akun gratis" (default 3).
+-- Batas anggota: project gratis memakai "Maks. anggota · project gratis" (default 1, ubah di Admin > Paket).
 create or replace function public.ws_member_cap(p_ws uuid) returns int
 language plpgsql stable security definer set search_path = '' as $$
 declare p record; v_month int; v_year int; v_free int;
 begin
   select coalesce((select (value #>> '{}')::int from public.app_settings where key = 'team_max_monthly'), 5),
          coalesce((select (value #>> '{}')::int from public.app_settings where key = 'team_max_yearly'), 15),
-         coalesce((select (value #>> '{}')::int from public.app_settings where key = 'team_max_free'), 3)
+         coalesce((select (value #>> '{}')::int from public.app_settings where key = 'team_max_free'), 1)
     into v_month, v_year, v_free;
   select pr.role, pr.plan, pr.plan_expires_at, w.free_slot into p
     from public.workspaces w join public.profiles pr on pr.id = w.owner_id where w.id = p_ws;
