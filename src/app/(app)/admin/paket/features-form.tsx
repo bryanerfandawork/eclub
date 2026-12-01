@@ -148,7 +148,7 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
             <div>
               <label className="label">Maks. anggota · project gratis</label>
-              <input name="team_max_free" inputMode="numeric" defaultValue={String(settings.team_max_free ?? "3")} className="input" />
+              <input name="team_max_free" inputMode="numeric" defaultValue={String(settings.team_max_free ?? "1")} className="input" />
             </div>
             <div>
               <label className="label">Maks. anggota · Plus bulanan</label>
