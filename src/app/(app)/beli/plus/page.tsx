@@ -17,7 +17,7 @@ export default async function BuyPlus() {
   const perks = [
     "Asisten Catat: cerita transaksi lewat chat, langsung rapi",
     "Tambah usaha tanpa batas & keuangan keluarga bersama",
-    "Ruang Kerja Tim: tugas, papan, kalender & diskusi",
+    "Aktivitas bersama (usaha, project, kuliah, komunitas): tugas, papan, kalender & diskusi",
     "Mimpi, rencana harian & kebiasaan tanpa batas",
     "Laporan lengkap Gaya Diri & 9 ide Peta Income",
     "Laba rugi otomatis, grafik 6 bulan & ekspor",

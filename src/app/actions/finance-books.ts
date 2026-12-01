@@ -45,7 +45,7 @@ export async function updateBook(_: FormState, f: FormData): Promise<FormState> 
   if (ws) {
     // Hanya ruang kerja yang saya miliki.
     const { data } = await supabase.from("workspaces").select("id").eq("id", ws).maybeSingle();
-    if (!data) return { error: "Ruang kerja tidak ditemukan." };
+    if (!data) return { error: "Aktivitas tidak ditemukan." };
   }
   const { data: cur } = await supabase.from("fin_books").select("kind").eq("id", id).maybeSingle();
   const { error } = await supabase.from("fin_books").update({ name, workspace_id: ws }).eq("id", id);

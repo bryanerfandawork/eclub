@@ -11,7 +11,7 @@ import { CommentForm, DoneForm, EditTaskForm, ItemForm, ResultForm } from "@/com
 import { canManage, getTask, isLate, levelName, onTask, personName, REPEAT_LABEL } from "@/lib/team";
 import { tanggalPendek, todayJakarta } from "@/lib/format";
 
-export const metadata = { title: "Tugas tim" };
+export const metadata = { title: "Tugas" };
 
 const STATUS = { open: "Berjalan", done: "Selesai", closed: "Dibatalkan" } as const;
 const waktu = (iso: string) => new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
@@ -21,7 +21,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   const data = await getTask(id, taskId);
   if (!data) notFound();
   const { ws, task: t, people, role, me, list, sections, goals, taskItems, collab } = data;
-  const L = levelName(ws.kind);
+  const L = levelName(ws);
   const today = todayJakarta();
   const owner = role === "owner";
   const askResult = owner && ws.kind === "company" && t.status === "done" && !t.result_state;
@@ -110,7 +110,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
             )}
             {canAct && collab && t.status === "open" && (
               <div className="mt-3">
-                {sp.selesai === "1" && <p className="mb-2 rounded-lg bg-gold-soft px-3 py-2 text-sm font-semibold text-heading">Ruang kerja ini meminta bukti. Isi rangkuman atau link hasil kerja dulu, lalu tandai selesai.</p>}
+                {sp.selesai === "1" && <p className="mb-2 rounded-lg bg-gold-soft px-3 py-2 text-sm font-semibold text-heading">Aktivitas ini meminta bukti. Isi rangkuman atau link hasil kerja dulu, lalu tandai selesai.</p>}
                 <DoneForm task={t.id} required={!!ws.require_proof} link={t.proof_link} note={t.proof_note} />
               </div>
             )}

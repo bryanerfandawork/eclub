@@ -10,9 +10,10 @@ import { NeedsAction } from "@/components/team/needs-action";
 import { TeamCalendar } from "@/components/team/calendar";
 import { AddTaskForm, GoalForm, InviteForm, SectionForm, WorkspaceSettingsForm } from "@/components/team/forms";
 import { getMessages, levelName, boardCol, onTask, whoLabel } from "@/lib/team";
+import { hasDream, levelEx, presetOf, taskEx } from "@/lib/activity";
 import { MessageForm } from "@/components/team/forms";
 import { deleteMessage, setTaskStatus } from "@/app/actions/team";
-import { KIND_LABEL, ROLE_LABEL, byPriority, canManage, getWorkspace, isLate, jktDay, personName, type TeamTask } from "@/lib/team";
+import { ROLE_LABEL, wsIcon, wsKindLabel, byPriority, canManage, getWorkspace, isLate, jktDay, personName, type TeamTask } from "@/lib/team";
 import { getDreams } from "@/lib/data";
 import { SITE } from "@/lib/share";
 import { rupiah, tanggalPendek, todayJakarta } from "@/lib/format";
@@ -21,7 +22,7 @@ import { WsFinanceLink } from "@/components/finance/ws-finance-link";
 import { ProjectMoney } from "@/components/team/project-money";
 import { DealChip } from "@/components/team/deal-chip";
 
-export const metadata = { title: "Ruang Kerja" };
+export const metadata = { title: "Aktivitas" };
 
 const TABS = [
   ["anggota", "Anggota"],
@@ -53,7 +54,7 @@ export default async function WorkspacePage({
   const data = await getWorkspace(id);
   if (!data) notFound();
   const { ws, people, role, me, tasks, comments, sections, goals, items, collab } = data;
-  const L = levelName(ws.kind);
+  const L = levelName(ws);
   const board = sp.v === "papan";
   const calendar = sp.v === "kalender";
   const today = todayJakarta();
@@ -75,8 +76,8 @@ export default async function WorkspacePage({
 
   // Langkah awal untuk pemilik: undang anggota → buat poin → isi pekerjaan.
   const setup = [
-    { done: others.length > 0, label: "Undang anggota tim", href: `/tim/${id}?tab=anggota` },
-    { done: (sections?.length ?? 0) > 0, label: ws.kind === "project" ? "Buat tahapan (milestone)" : "Buat area kerja", href: `/tim/${id}?tab=tugas#tahapan`, hide: sections === null },
+    { done: others.length > 0, label: "Undang anggota", href: `/tim/${id}?tab=anggota` },
+    { done: (sections?.length ?? 0) > 0, label: ws.kind === "project" ? "Buat tahapan (milestone)" : `Buat ${L.toLowerCase()}`, href: `/tim/${id}?tab=tugas#tahapan`, hide: sections === null },
     { done: tasks.length > 0, label: "Isi tugas + deadline", href: `/tim/${id}?tab=tugas` },
   ].filter((s) => !s.hide);
   const setupLeft = manage && setup.some((s) => !s.done);
@@ -98,16 +99,16 @@ export default async function WorkspacePage({
   return (
     <>
       <Link href="/tim" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-heading">
-        <ArrowLeft className="h-4 w-4" /> Semua ruang kerja
+        <ArrowLeft className="h-4 w-4" /> Semua aktivitas
       </Link>
       <div className="mb-5">
         <p className="eyebrow">
-          {ws.kind === "project" ? "🎯" : "🏢"} {KIND_LABEL[ws.kind]} · {ROLE_LABEL[role]}
-          {ws.kind === "project" && ws.end_date ? ` · selesai ${tanggalPendek(ws.end_date)}` : ""}
+          {wsIcon(ws)} {wsKindLabel(ws)} · {ROLE_LABEL[role]}
+          {ws.kind !== "company" && ws.end_date ? ` · selesai ${tanggalPendek(ws.end_date)}` : ""}
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-heading lg:text-3xl">{ws.name}</h1>
         {ws.description && <p className="mt-1 max-w-2xl text-sm text-muted">{ws.description}</p>}
-        {owner && ws.kind === "company" && (
+        {owner && hasDream(ws.kind) && (
           <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-gold-soft px-3 py-1 text-xs font-semibold text-heading">
             <Sparkles className="h-3.5 w-3.5 text-gold" />
             {dreamTitle ? `Mendukung mimpi: ${dreamTitle}` : <Link href={`/tim/${id}?tab=pengaturan`}>Kaitkan ke mimpi Anda (opsional) ›</Link>}
@@ -126,7 +127,7 @@ export default async function WorkspacePage({
 
       {setupLeft && (
         <section className="mb-5 rounded-2xl border border-gold/50 bg-gold-soft/60 p-4">
-          <p className="text-sm font-bold text-heading">{sp.baru === "1" ? "🎉 Ruang kerja dibuat. Siapkan dalam 3 langkah:" : "Langkah awal ruang kerja"}</p>
+          <p className="text-sm font-bold text-heading">{sp.baru === "1" ? "🎉 Aktivitas dibuat. Siapkan dalam 3 langkah:" : "Langkah awal aktivitas"}</p>
           <ol className="mt-2 grid gap-1.5 sm:grid-cols-3">
             {setup.map((s, i) => (
               <li key={s.label}>
@@ -194,7 +195,7 @@ export default async function WorkspacePage({
                           <form action={removeMember}>
                             <input type="hidden" name="ws" value={id} />
                             <input type="hidden" name="user" value={p.user_id} />
-                            <PendingButton className="flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-muted hover:border-danger hover:text-danger" title={p.status === "invited" ? "Batalkan undangan" : "Keluarkan dari tim"}>
+                            <PendingButton className="flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-muted hover:border-danger hover:text-danger" title={p.status === "invited" ? "Batalkan undangan" : "Keluarkan"}>
                               <UserMinus className="h-3.5 w-3.5" /> {p.status === "invited" ? "Batalkan undangan" : "Keluarkan"}
                             </PendingButton>
                           </form>
@@ -219,7 +220,7 @@ export default async function WorkspacePage({
                 <input type="hidden" name="ws" value={id} />
                 <input type="hidden" name="user" value={me} />
                 <PendingButton className="btn-ghost text-sm text-danger">
-                  <LogOut className="h-4 w-4" /> Keluar dari ruang kerja ini
+                  <LogOut className="h-4 w-4" /> Keluar dari aktivitas ini
                 </PendingButton>
               </form>
             )}
@@ -243,9 +244,9 @@ export default async function WorkspacePage({
                 <h2 className="flex items-center gap-2 font-bold text-heading">
                   <Link2 className="h-5 w-5 text-brand" /> Link undangan
                 </h2>
-                <p className="mt-0.5 text-xs text-muted">Kirim lewat WhatsApp. Yang belum punya akun bisa daftar gratis lalu langsung masuk tim.</p>
+                <p className="mt-0.5 text-xs text-muted">Kirim lewat WhatsApp. Yang belum punya akun bisa daftar gratis lalu langsung bergabung.</p>
                 <p className="mt-2 truncate rounded-xl bg-paper px-3 py-2 font-mono text-xs text-heading">{inviteUrl}</p>
-                <ShareRef url={inviteUrl} text={`Halo! Yuk gabung ke tim *${ws.name}* di EClub. Tugas kita nanti muncul langsung di HP masing-masing. Klik link ini:`} />
+                <ShareRef url={inviteUrl} text={`Halo! Yuk gabung ke *${ws.name}* di EClub. Tugas kita nanti muncul langsung di HP masing-masing. Klik link ini:`} />
                 {owner && (
                   <form action={resetInviteLink} className="mt-3">
                     <input type="hidden" name="id" value={id} />
@@ -341,7 +342,7 @@ export default async function WorkspacePage({
                   <section className="rounded-2xl border border-dashed border-gold/60 bg-gold-soft/40 p-5 text-sm text-heading">
                     <b className="block">Mulai dari {L.toLowerCase()}</b>
                     <span className="mt-1 block text-muted">
-                      Susunannya: <b>{ws.name}</b> → {L.toLowerCase()} (mis. {ws.kind === "project" ? "Melengkapi dokumen" : "Pengerjaan orderan"}) → tugas (mis. {ws.kind === "project" ? "Mendaftarkan NIB" : "Press pin orderan 50 pcs"}) lengkap dengan siapa yang mengerjakan dan deadline-nya.
+                      Susunannya: <b>{ws.name}</b> → {L.toLowerCase()} (mis. {levelEx(ws)}) → tugas (mis. {taskEx(ws)}) lengkap dengan siapa yang mengerjakan dan deadline-nya.
                     </span>
                   </section>
                 )}
@@ -411,9 +412,11 @@ export default async function WorkspacePage({
                     <p className="mt-0.5 mb-3 text-xs text-muted">
                       {ws.kind === "project"
                         ? "Tahapan = langkah besar (milestone) project ini. Di dalam setiap tahapan, isi tugas: siapa yang mengerjakan dan deadline-nya."
-                        : "Area kerja = jenis pekerjaan yang terus berjalan di perusahaan, mis. pengerjaan orderan atau promosi. Di dalamnya isi tugas, termasuk tugas rutin yang berulang."}
+                        : ws.kind === "company"
+                          ? "Area kerja = jenis pekerjaan yang terus berjalan di perusahaan, mis. pengerjaan orderan atau promosi. Di dalamnya isi tugas, termasuk tugas rutin yang berulang."
+                          : `${L} = kelompok kegiatan di ${ws.name}, mis. ${levelEx(ws)}. Di dalamnya isi tugas: siapa yang mengerjakan dan tenggatnya. Kegiatan rutin bisa dibuat berulang.`}
                     </p>
-                    <SectionForm ws={id} existing={sections.map((x) => x.name)} kind={ws.kind} />
+                    <SectionForm ws={id} existing={sections.map((x) => x.name)} w={ws} />
                   </section>
                 )}
                 {manage && live.some((t) => t.status !== "open") && (
@@ -434,8 +437,13 @@ export default async function WorkspacePage({
                 ⚠️ {late.length} tugas terlambat perlu tindakan <span>›</span>
               </Link>
             )}
+            {ws.kind === "activity" && (
+              <section className="rounded-2xl border border-gold/50 bg-gold-soft/60 p-5 text-sm text-ink">
+                <b className="text-heading">💡 Saran untuk {wsKindLabel(ws).toLowerCase()}:</b> {presetOf(ws).tip}
+              </section>
+            )}
             <section className="rounded-2xl border border-line bg-white p-5 text-sm text-muted">
-              <b className="text-heading">Cara kerjanya:</b> {ws.kind === "project" ? "Project" : "Perusahaan"} → {L.toLowerCase()} → tugas → checklist. Tugas muncul di Laporan Harian orang yang mengerjakan mulai tanggal yang dipilih. Ia menandai selesai atau &quot;lanjut besok&quot;, dan pemberi tugas langsung dapat notifikasi. Yang terlambat ditandai merah. Klik tugas untuk berdiskusi.
+              <b className="text-heading">Cara kerjanya:</b> {wsKindLabel(ws)} → {L.toLowerCase()} → tugas → checklist. Tugas muncul di Laporan Harian orang yang mengerjakan mulai tanggal yang dipilih. Ia menandai selesai atau &quot;lanjut besok&quot;, dan pemberi tugas langsung dapat notifikasi. Yang terlambat ditandai merah. Klik tugas untuk berdiskusi.
             </section>
           </aside>
         </div>
@@ -447,19 +455,19 @@ export default async function WorkspacePage({
         <div className="grid gap-5 lg:grid-cols-5 lg:gap-6">
           <section className="card p-5 lg:col-span-3 lg:p-6">
             <h2 className="mb-3 flex items-center gap-2 font-bold text-heading">
-              <Settings2 className="h-5 w-5 text-brand" /> Pengaturan ruang kerja
+              <Settings2 className="h-5 w-5 text-brand" /> Pengaturan aktivitas
             </h2>
-            <WorkspaceSettingsForm id={id} name={ws.name} kind={ws.kind} end={ws.end_date} description={ws.description} dreams={ownerDreams.map((d) => ({ id: d.id, name: d.title }))} dreamId={ws.dream_id ?? null} requireProof={collab ? !!ws.require_proof : undefined} />
+            <WorkspaceSettingsForm id={id} name={ws.name} kind={ws.kind} end={ws.end_date} description={ws.description} dreams={ownerDreams.map((d) => ({ id: d.id, name: d.title }))} dreamId={ws.dream_id ?? null} requireProof={collab ? !!ws.require_proof : undefined} act={"icon" in ws ? { icon: wsIcon(ws), kind_label: ws.kind_label ?? null, level_label: ws.level_label ?? null, act_type: ws.act_type ?? null } : undefined} />
           </section>
           <section className="card h-fit p-5 lg:col-span-2">
             <h2 className="font-bold text-heading">{ws.archived ? "Aktifkan lagi" : "Arsipkan"}</h2>
             <p className="mt-1 text-sm text-muted">
-              {ws.archived ? "Ruang kerja kembali aktif dan tugasnya muncul lagi di Laporan Harian anggota." : "Untuk project yang sudah selesai. Tugas tidak lagi muncul di Laporan Harian anggota, tapi riwayat dan statusnya tetap tersimpan."}
+              {ws.archived ? "Aktivitas kembali berjalan dan tugasnya muncul lagi di Laporan Harian anggota." : "Untuk yang sudah selesai. Tugas tidak lagi muncul di Laporan Harian anggota, tapi riwayat dan statusnya tetap tersimpan."}
             </p>
             <form action={archiveWorkspace} className="mt-3">
               <input type="hidden" name="id" value={id} />
               {ws.archived && <input type="hidden" name="restore" value="1" />}
-              <PendingButton className="btn-ghost">{ws.archived ? "Aktifkan lagi" : "Arsipkan ruang kerja"}</PendingButton>
+              <PendingButton className="btn-ghost">{ws.archived ? "Aktifkan lagi" : "Arsipkan aktivitas ini"}</PendingButton>
             </form>
           </section>
         </div>
@@ -543,7 +551,7 @@ export default async function WorkspacePage({
     const waktu = (iso: string) => new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
     return (
       <section className="card mx-auto max-w-3xl p-5 lg:p-6">
-        <h2 className="font-bold text-heading">Diskusi tim</h2>
+        <h2 className="font-bold text-heading">Diskusi</h2>
         <p className="mt-0.5 text-xs text-muted">Untuk kabar dan koordinasi umum. Bahas tugas tertentu di kolom komentar tugasnya, supaya mudah dicari.</p>
         <ul className="mt-4 space-y-3">
           {msgs.map((m) => {
@@ -566,7 +574,7 @@ export default async function WorkspacePage({
               </li>
             );
           })}
-          {msgs.length === 0 && <li className="text-sm text-muted">Belum ada pesan. Sapa tim Anda di sini 👋</li>}
+          {msgs.length === 0 && <li className="text-sm text-muted">Belum ada pesan. Sapa anggota lain di sini 👋</li>}
         </ul>
         <div className="mt-4">
           <MessageForm ws={id} mentions={people.filter((p) => p.user_id !== me && p.username && p.status === "active").map((p) => ({ u: p.username as string, name: personName(p) }))} />
@@ -693,7 +701,7 @@ export default async function WorkspacePage({
         <aside className="space-y-5 lg:col-span-2">
           <section className="card p-5">
             <h2 className="flex items-center gap-2 font-bold text-heading">
-              <Target className="h-5 w-5 text-brand" /> Target tim
+              <Target className="h-5 w-5 text-brand" /> Target bersama
             </h2>
             <p className="mt-0.5 text-xs text-muted">Target besar yang dikejar. Kaitkan tugas ke target saat membuat tugas.</p>
             <ul className="mt-3 space-y-4">

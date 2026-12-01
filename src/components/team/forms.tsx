@@ -6,6 +6,7 @@ import { addComment, addGoal, addItem, postMessage, addSection, addTask, createW
 import { rupiah } from "@/lib/format";
 import { MoneyInput } from "@/components/money-input";
 import { CLIENT_LABEL, type ClientType } from "@/lib/project-money";
+import { ACT_PRESETS, CUSTOM, ICONS, hasDream, hasEnd, levelEx, levelIdeas, levelName, type WsKind } from "@/lib/activity";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
 import type { FormState } from "@/app/actions/auth";
@@ -41,10 +42,10 @@ function MentionBar({ people, target }: { people: Mention[]; target: React.RefOb
   );
 }
 
-function DreamSelect({ dreams, value }: { dreams: Opt[]; value?: string | null }) {
+function DreamSelect({ dreams, value, question }: { dreams: Opt[]; value?: string | null; question?: string }) {
   return (
     <label className="block">
-      <span className="label">Pekerjaan ini mendukung mimpi apa?</span>
+      <span className="label">{question ?? "Pekerjaan ini mendukung mimpi apa?"}</span>
       <select name="dream_id" defaultValue={value ?? ""} className="input">
         <option value="">Tidak dikaitkan ke mimpi (tidak apa-apa)</option>
         {dreams.map((d) => (
@@ -53,7 +54,7 @@ function DreamSelect({ dreams, value }: { dreams: Opt[]; value?: string | null }
           </option>
         ))}
       </select>
-      <span className="mt-1 block text-xs text-muted">Hanya Anda yang melihat mimpi ini, bukan anggota tim.</span>
+      <span className="mt-1 block text-xs text-muted">Hanya Anda yang melihat mimpi ini, bukan anggota lain.</span>
     </label>
   );
 }
@@ -171,42 +172,106 @@ function useResetOnSuccess(state: FormState) {
   return ref;
 }
 
+/** Pilih ikon aktivitas. */
+function IconPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <div>
+      <span className="label">Ikon</span>
+      <input type="hidden" name="icon" value={value} />
+      <div className="flex flex-wrap gap-1.5">
+        {ICONS.map((i) => (
+          <button key={i} type="button" onClick={() => onChange(i)} aria-label={`Ikon ${i}`} className={`flex h-8 w-8 items-center justify-center rounded-lg border text-base ${value === i ? "border-brand bg-brand/10" : "border-line bg-white"}`}>
+            {i}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const BASE_CHOICES = [
+  ["company", "🏢", "Perusahaan", "Jangka panjang, mis. usaha Anda"],
+  ["project", "🎯", "Project", "Ada nilai & klien, mis. event"],
+] as const;
+
 /**
- * Satu-satunya form untuk membuat Perusahaan / Project. Dipakai di menu Tim dan di Keuangan › Project,
- * hasilnya sama persis (ruang kerja + data klien & nilai untuk project).
- * `kind` diisi = jenisnya dikunci (mis. dari Keuangan › Project).
+ * Satu-satunya form untuk membuat Aktivitas: Perusahaan, Project, Kuliah, Komunitas, Pengajian, … atau buatan sendiri.
+ * Dipakai di menu Aktivitas dan di Keuangan › Project, hasilnya sama persis.
+ * `kind` diisi = jenisnya dikunci (mis. "project" dari Keuangan). `acts` = SQL 038 sudah jalan.
  */
-export function CreateWorkspaceForm({ dreams, kind: fixed }: { dreams: Opt[]; kind?: "company" | "project" }) {
+export function CreateWorkspaceForm({ dreams, kind: fixed, acts = true }: { dreams: Opt[]; kind?: "company" | "project"; acts?: boolean }) {
   const [state, action] = useActionState<FormState, FormData>(createWorkspace, undefined);
-  const [kind, setKind] = useState<"company" | "project">(fixed ?? "company");
+  const [type, setType] = useState<string>(fixed ?? "company");
+  const kind = type === "company" || type === "project" ? type : "activity";
+  const preset = kind === "activity" && type !== CUSTOM ? ACT_PRESETS[type] : null;
+  const [icon, setIcon] = useState("📌");
+  const [starter, setStarter] = useState(true);
+  const pick = (t: string) => {
+    setType(t);
+    setIcon(ACT_PRESETS[t]?.icon ?? "📌");
+  };
+  const choices: [string, string, string, string][] = [
+    ...BASE_CHOICES.map((c) => [...c] as [string, string, string, string]),
+    ...(acts ? Object.entries(ACT_PRESETS).map(([k, p]) => [k, p.icon, p.label, p.desc] as [string, string, string, string]) : []),
+    ...(acts ? [[CUSTOM, "✏️", "Buat sendiri", "Nama & ikon pilihan Anda"] as [string, string, string, string]] : []),
+  ];
+  const label = kind === "company" ? "perusahaan" : kind === "project" ? "project" : preset ? preset.label.toLowerCase() : "aktivitas";
   return (
     <form action={action} className="space-y-3">
-      {fixed ? (
-        <input type="hidden" name="kind" value={fixed} />
-      ) : (
-        <div className="grid grid-cols-2 gap-2">
-          {(
-            [
-              ["company", "🏢 Perusahaan", "Jangka panjang, mis. usaha Anda"],
-              ["project", "🎯 Project", "Ada tanggal selesai, mis. event"],
-            ] as const
-          ).map(([k, t, d]) => (
-            <label key={k} className={`cursor-pointer rounded-xl border p-3 text-sm ${kind === k ? "border-brand bg-brand/5" : "border-line"}`}>
-              <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="sr-only" />
-              <b className="block text-heading">{t}</b>
+      <input type="hidden" name="kind" value={kind} />
+      {kind === "activity" && <input type="hidden" name="act_type" value={type} />}
+      {preset && <input type="hidden" name="kind_label" value={preset.label} />}
+      {!fixed && (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {choices.map(([k, ic, t, d]) => (
+            <button key={k} type="button" onClick={() => pick(k)} className={`rounded-xl border p-3 text-left text-sm ${type === k ? "border-brand bg-brand/5" : "border-line"}`}>
+              <b className="block text-heading">
+                {ic} {t}
+              </b>
               <span className="text-xs text-muted">{d}</span>
-            </label>
+            </button>
           ))}
         </div>
       )}
-      <input name="name" className="input" placeholder={kind === "project" ? "Nama project, mis. Pelatihan UMKM Kota Jogja" : "Nama perusahaan, mis. Katering Bu Ani"} maxLength={60} required />
-      {kind === "project" && (
+      {type === CUSTOM && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block">
+            <span className="label">Jenis aktivitas</span>
+            <input name="kind_label" className="input" maxLength={30} required placeholder="mis. Arisan RT, Futsal, Les musik" />
+          </label>
+          <label className="block">
+            <span className="label">Nama bagian di dalamnya</span>
+            <input name="level_label" className="input" maxLength={30} placeholder="mis. Bagian, Sesi, Divisi" />
+          </label>
+        </div>
+      )}
+      {kind === "activity" && <IconPicker value={icon} onChange={setIcon} />}
+      <input
+        name="name"
+        className="input"
+        placeholder={
+          kind === "project" ? "Nama project, mis. Pelatihan UMKM Kota Jogja" : kind === "company" ? "Nama perusahaan, mis. Katering Bu Ani" : type === "kuliah" ? "mis. Semester 5 Manajemen UGM" : type === "pengajian" ? "mis. Kajian Ahad Pagi Masjid Al-Ikhlas" : type === "komunitas" ? "mis. Komunitas UMKM Jogja" : type === "organisasi" ? "mis. Karang Taruna RW 05" : type === "keluarga" ? "mis. Keluarga Bryan & Ridha" : "Nama aktivitas"
+        }
+        maxLength={60}
+        required
+      />
+      {hasEnd(kind) && (
         <label className="block">
-          <span className="label">Tanggal selesai (boleh dikosongkan)</span>
+          <span className="label">{kind === "activity" ? "Tanggal selesai (boleh dikosongkan bila rutin terus)" : "Tanggal selesai (boleh dikosongkan)"}</span>
           <input type="date" name="end_date" className="input" />
         </label>
       )}
       <textarea name="description" rows={2} className="input text-sm" placeholder="Keterangan singkat (opsional)" maxLength={300} />
+      {preset && preset.sections.length > 0 && (
+        <label className="flex items-start gap-2 rounded-xl bg-paper p-3 text-sm">
+          <input type="checkbox" name="starter" checked={starter} onChange={(e) => setStarter(e.target.checked)} className="mt-0.5 h-4 w-4 accent-brand" />
+          {starter && preset.sections.map((x) => <input key={x} type="hidden" name="section" value={x} />)}
+          <span>
+            Langsung buat {preset.level.toLowerCase()}: <b className="text-heading">{preset.sections.join(", ")}</b>
+            <span className="block text-xs text-muted">Bisa diubah atau ditambah nanti.</span>
+          </span>
+        </label>
+      )}
       {kind === "project" ? (
         <fieldset className="space-y-3 rounded-xl bg-paper p-3">
           <legend className="sr-only">Uang project</legend>
@@ -234,17 +299,38 @@ export function CreateWorkspaceForm({ dreams, kind: fixed }: { dreams: Opt[]; ki
           </div>
         </fieldset>
       ) : (
-        <DreamSelect dreams={dreams} />
+        <DreamSelect dreams={dreams} question={kind === "company" ? undefined : "Aktivitas ini mendukung mimpi apa?"} />
       )}
-      <SubmitButton className="btn-primary w-full">{kind === "project" ? "Buat project" : "Buat ruang kerja"}</SubmitButton>
+      <SubmitButton className="btn-primary w-full">Buat {label}</SubmitButton>
       <FormMessage state={state} />
     </form>
   );
 }
 
-export function WorkspaceSettingsForm({ id, name, kind, end, description, dreams, dreamId, requireProof }: { id: string; name: string; kind: "company" | "project"; end: string | null; description: string | null; dreams: Opt[]; dreamId: string | null; /** undefined = SQL 028 belum jalan. */ requireProof?: boolean }) {
+export function WorkspaceSettingsForm({
+  id,
+  name,
+  kind,
+  end,
+  description,
+  dreams,
+  dreamId,
+  requireProof,
+  act,
+}: {
+  id: string;
+  name: string;
+  kind: WsKind;
+  end: string | null;
+  description: string | null;
+  dreams: Opt[];
+  dreamId: string | null;
+  /** undefined = SQL 028 belum jalan. */ requireProof?: boolean;
+  /** undefined = SQL 038 belum jalan. */ act?: { icon: string; kind_label: string | null; level_label: string | null; act_type: string | null };
+}) {
   const [state, action] = useActionState<FormState, FormData>(updateWorkspace, undefined);
-  const [k, setK] = useState(kind);
+  const [k, setK] = useState<WsKind>(kind);
+  const [icon, setIcon] = useState(act?.icon ?? "📌");
   return (
     <form action={action} className="space-y-3">
       <input type="hidden" name="id" value={id} />
@@ -255,23 +341,40 @@ export function WorkspaceSettingsForm({ id, name, kind, end, description, dreams
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block">
           <span className="label">Jenis</span>
-          <select name="kind" value={k} onChange={(e) => setK(e.target.value as "company" | "project")} className="input">
+          <select name="kind" value={k} onChange={(e) => setK(e.target.value as WsKind)} className="input">
             <option value="company">Perusahaan (jangka panjang)</option>
-            <option value="project">Project (ada tanggal selesai)</option>
+            <option value="project">Project (ada nilai & klien)</option>
+            {(act || kind === "activity") && <option value="activity">Aktivitas lain (kuliah, komunitas, …)</option>}
           </select>
         </label>
-        {k === "project" && (
+        {hasEnd(k) && (
           <label className="block">
             <span className="label">Tanggal selesai</span>
             <input type="date" name="end_date" defaultValue={end ?? ""} className="input" />
           </label>
         )}
       </div>
+      {act && k === "activity" && (
+        <>
+          <input type="hidden" name="act_field" value="1" />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block">
+              <span className="label">Jenis aktivitas</span>
+              <input name="kind_label" defaultValue={act.kind_label ?? ""} className="input" maxLength={30} placeholder="mis. Kuliah, Arisan RT" />
+            </label>
+            <label className="block">
+              <span className="label">Nama bagian di dalamnya</span>
+              <input name="level_label" defaultValue={act.level_label ?? ""} className="input" maxLength={30} placeholder={levelName({ kind: "activity", act_type: act.act_type })} />
+            </label>
+          </div>
+          <IconPicker value={icon} onChange={setIcon} />
+        </>
+      )}
       <label className="block">
         <span className="label">Keterangan</span>
         <textarea name="description" rows={2} defaultValue={description ?? ""} className="input text-sm" maxLength={300} />
       </label>
-      {k === "company" ? <DreamSelect dreams={dreams} value={dreamId} /> : <p className="rounded-xl bg-paper p-3 text-xs text-muted">Untuk project, laba bisa dibagi ke beberapa mimpi di tab <b>Keuangan</b>.</p>}
+      {hasDream(k) ? <DreamSelect dreams={dreams} value={dreamId} question={k === "company" ? undefined : "Aktivitas ini mendukung mimpi apa?"} /> : <p className="rounded-xl bg-paper p-3 text-xs text-muted">Untuk project, laba bisa dibagi ke beberapa mimpi di tab <b>Keuangan</b>.</p>}
       {requireProof !== undefined && (
         <label className="flex items-start gap-2 rounded-xl bg-paper p-3 text-sm">
           <input type="hidden" name="proof_field" value="1" />
@@ -465,7 +568,7 @@ export function UsernameForm({ current }: { current: string | null }) {
     <form action={action} id="username" className="card mt-5 scroll-mt-24 space-y-3 p-5 lg:p-7">
       <div>
         <h2 className="font-bold text-heading">Username EClub</h2>
-        <p className="mt-0.5 text-xs text-muted">Dipakai teman untuk mengundang Anda ke ruang kerja tim. Huruf kecil, angka, titik, atau garis bawah.</p>
+        <p className="mt-0.5 text-xs text-muted">Dipakai teman untuk mengundang Anda ke aktivitas mereka. Huruf kecil, angka, titik, atau garis bawah.</p>
       </div>
       <div className="flex gap-2">
         <div className="relative flex-1">
@@ -479,25 +582,20 @@ export function UsernameForm({ current }: { current: string | null }) {
   );
 }
 
-const TAHAPAN_IDEAS = {
-  project: ["Persiapan", "Melengkapi dokumen", "Pelaksanaan", "Promosi", "Laporan & evaluasi"],
-  company: ["Pengerjaan orderan", "Promosi & konten", "Pengadaan bahan", "Pengiriman", "Administrasi & keuangan", "Rutin harian"],
-} as const;
-
 /** Tambah tahapan (project) atau area kerja (perusahaan). Bisa ketuk contoh, atau tulis beberapa sekaligus dipisah koma. */
-export function SectionForm({ ws, existing, kind }: { ws: string; existing: string[]; kind: "company" | "project" }) {
+export function SectionForm({ ws, existing, w }: { ws: string; existing: string[]; w: { kind: string; act_type?: string | null; level_label?: string | null } }) {
   const [state, action] = useActionState<FormState, FormData>(addSection, undefined);
   const ref = useResetOnSuccess(state);
   const [val, setVal] = useState("");
   useEffect(() => {
     if (state?.message) setVal("");
   }, [state]);
-  const ideas = TAHAPAN_IDEAS[kind].filter((i) => !existing.some((e) => e.toLowerCase() === i.toLowerCase()));
+  const ideas = levelIdeas(w).filter((i) => !existing.some((e) => e.toLowerCase() === i.toLowerCase()));
   return (
     <form ref={ref} action={action} className="space-y-2">
       <input type="hidden" name="ws" value={ws} />
       <div className="flex gap-2">
-        <input name="name" value={val} onChange={(e) => setVal(e.target.value)} className="input" placeholder={kind === "project" ? "Tahapan, mis. Melengkapi dokumen" : "Area kerja, mis. Pengerjaan orderan"} maxLength={200} required />
+        <input name="name" value={val} onChange={(e) => setVal(e.target.value)} className="input" placeholder={`${levelName(w)}, mis. ${levelEx(w)}`} maxLength={200} required />
         <SubmitButton className="btn-primary shrink-0" pendingText="">
           Tambah
         </SubmitButton>
@@ -639,7 +737,7 @@ export function MessageForm({ ws, mentions = [] }: { ws: string; mentions?: Ment
     <form ref={ref} action={action} className="space-y-2">
       <input type="hidden" name="ws" value={ws} />
       <div className="flex items-end gap-2">
-        <textarea ref={box} name="body" rows={2} className="input text-sm" placeholder="Tulis pesan untuk tim… ketik @username untuk menyebut orang" maxLength={2000} required />
+        <textarea ref={box} name="body" rows={2} className="input text-sm" placeholder="Tulis pesan untuk semua anggota… ketik @username untuk menyebut orang" maxLength={2000} required />
         <SubmitButton className="btn-primary shrink-0 px-3" pendingText="">
           <Send className="h-4 w-4" />
           <span className="sr-only">Kirim</span>

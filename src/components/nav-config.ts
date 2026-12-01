@@ -45,7 +45,7 @@ export type NavItem = {
 /** Menu bawah HP. Mimpi (Goals) ada di Home & Hari ini, dan tetap di Menu / sidebar. */
 export const mobileNav: NavItem[] = [
   { label: "Home", href: "/dashboard", icon: Home },
-  { label: "Tim", href: "/tim", icon: FolderKanban },
+  { label: "Aktivitas", href: "/tim", icon: FolderKanban },
   { label: "Hari ini", href: "/today", icon: CalendarCheck2, primary: true },
   { label: "Learn", href: "/learn", icon: BookOpen },
   { label: "Profile", href: "/profile", icon: User },
@@ -57,7 +57,7 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
     items: [
       { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
       { label: "Perjalanan 5 Langkah", href: "/journey", icon: Route },
-      { label: "Ruang Kerja Tim", href: "/tim", icon: FolderKanban, team: true },
+      { label: "Aktivitas", href: "/tim", icon: FolderKanban, team: true },
     ],
   },
   {
@@ -129,7 +129,7 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
 /** Tampilan sederhana untuk member yang bergabung lewat undangan tim (belum menyusun mimpi). */
 export const simpleMobileNav: NavItem[] = [
   { label: "Home", href: "/dashboard", icon: Home },
-  { label: "Tim", href: "/tim", icon: FolderKanban },
+  { label: "Aktivitas", href: "/tim", icon: FolderKanban },
   { label: "Hari ini", href: "/today", icon: CalendarCheck2, primary: true },
   { label: "5 Langkah", href: "/journey", icon: Route },
   { label: "Profile", href: "/profile", icon: User },
@@ -141,7 +141,7 @@ export const simpleSidebarNav: { section: string; items: NavItem[] }[] = [
     items: [
       { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
       { label: "Laporan Harian", href: "/today", icon: CalendarCheck2 },
-      { label: "Ruang Kerja Tim", href: "/tim", icon: FolderKanban },
+      { label: "Aktivitas", href: "/tim", icon: FolderKanban },
     ],
   },
   {

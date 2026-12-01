@@ -17,12 +17,12 @@ type Props = {
   ideas: string[];
   emergency?: { id: string; target: number; saved: number } | null;
   /** Ruang kerja saya (perusahaan/project) untuk dihubungkan ke kesibukan. */
-  workspaces?: { id: string; name: string; kind: "company" | "project"; info: string | null; href: string }[];
+  workspaces?: { id: string; name: string; kind: string; icon: string; info: string | null; href: string }[];
   canCreateWs?: boolean;
 };
 
 /** Kesibukan yang wajar punya perusahaan/project sendiri atau ikut tim. */
-const NO_WS_ROLES = ["Pelajar / mahasiswa", "Ibu / bapak rumah tangga", "Sedang mencari kerja", "Investasi / sewa aset"];
+const NO_WS_ROLES = ["Sedang mencari kerja", "Investasi / sewa aset"];
 
 const rp = (n: number) => (n < 0 ? "-" : "") + "Rp" + Math.abs(Math.round(n)).toLocaleString("id-ID");
 const KINDS: IncomeKind[] = ["active", "massive", "passive"];
@@ -242,13 +242,13 @@ export function IncomeMap({ initial, isNew, dreams, hint, mode, ideas, emergency
                     />
                     {x.role && !NO_WS_ROLES.includes(x.role) && (workspaces.length > 0 || canCreateWs) && (
                       <div className="mt-2 rounded-lg bg-white p-2.5">
-                        <p className="text-[11px] font-semibold text-heading">Perusahaan / project di EClub (opsional)</p>
+                        <p className="text-[11px] font-semibold text-heading">Aktivitas di EClub (opsional)</p>
                         {workspaces.length > 0 && (
                           <select value={x.ws ?? ""} onChange={(e) => set({ ws: e.target.value || undefined })} className="input mt-1 py-2 text-sm">
                             <option value="">Tidak dihubungkan</option>
                             {workspaces.map((w) => (
                               <option key={w.id} value={w.id}>
-                                {w.kind === "project" ? "🎯" : "🏢"} {w.name}
+                                {w.icon} {w.name}
                               </option>
                             ))}
                           </select>
@@ -258,7 +258,7 @@ export function IncomeMap({ initial, isNew, dreams, hint, mode, ideas, emergency
                           if (w)
                             return (
                               <p className="mt-1 text-[11px] text-muted">
-                                {w.info ?? (w.kind === "project" ? "Isi nilai & biaya project di tab Keuangan." : "Tugas tim & keuangan usaha terhubung.")}{" "}
+                                {w.info ?? (w.kind === "project" ? "Isi nilai & biaya project di tab Keuangan." : w.kind === "company" ? "Tugas tim & keuangan usaha terhubung." : "Tugas & jadwalnya muncul di Laporan Harian.")}{" "}
                                 <Link href={w.href} className="font-semibold text-brand">
                                   Buka ›
                                 </Link>
@@ -266,15 +266,11 @@ export function IncomeMap({ initial, isNew, dreams, hint, mode, ideas, emergency
                             );
                           return canCreateWs ? (
                             <p className="mt-1 text-[11px] text-muted">
-                              Punya usaha atau sering dapat project? Buat{" "}
+                              Buat{" "}
                               <Link href="/tim" className="font-semibold text-brand">
-                                perusahaan
+                                aktivitas
                               </Link>{" "}
-                              atau{" "}
-                              <Link href="/keuangan/project" className="font-semibold text-brand">
-                                project
-                              </Link>{" "}
-                              supaya tugas, tim, dan uangnya tercatat rapi.
+                              (usaha, project, kuliah, komunitas, dll.) supaya tugas, jadwal, dan uangnya tercatat rapi.
                             </p>
                           ) : null;
                         })()}

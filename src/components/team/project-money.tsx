@@ -44,7 +44,7 @@ export async function ProjectMoney({ ws, name, ownerName, allDone, openTasks }: 
             <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${tone}`}>{PAY_LABEL[sum.status]}</span>
             {closed && <span className="rounded-full bg-success/10 px-2.5 py-1 text-xs font-bold text-success">Project selesai</span>}
           </div>
-          <p className="mt-0.5 text-xs text-muted">🔒 Hanya Anda (pemilik) yang bisa melihat bagian ini. Anggota tim tidak melihat angka apa pun.</p>
+          <p className="mt-0.5 text-xs text-muted">🔒 Hanya Anda (pemilik) yang bisa melihat bagian ini. Anggota lain tidak melihat angka apa pun.</p>
           <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
             <div>
               <dt className="text-xs text-muted">Nilai project</dt>
