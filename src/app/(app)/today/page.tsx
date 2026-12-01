@@ -121,7 +121,7 @@ export default async function TodayPage() {
     <section className="card p-5 lg:p-6">
       <div className="flex items-center justify-between">
         <h2 className="flex items-center gap-2 font-bold text-heading">
-          <FolderKanban className="h-5 w-5 text-brand" /> Pekerjaan Tim
+          <FolderKanban className="h-5 w-5 text-brand" /> Tugas Aktivitas
         </h2>
         <span className="text-xs font-medium text-muted">
           {teamDone}/{teamNow.length} selesai
@@ -133,7 +133,7 @@ export default async function TodayPage() {
         </div>
       )}
       {teamNow.length === 0 ? (
-        <p className="mt-3 text-sm text-muted">Belum ada tugas tim untuk hari ini.</p>
+        <p className="mt-3 text-sm text-muted">Belum ada tugas aktivitas untuk hari ini.</p>
       ) : (
         <ul className="mt-1 divide-y divide-line">
           {teamNow.map((t) => (
@@ -176,9 +176,9 @@ export default async function TodayPage() {
           </span>
         </Link>
       )}
-      {teamTomorrow.length > 0 && <p className="mt-2 text-xs text-muted">Besok: {teamTomorrow.length} tugas tim menunggu.</p>}
+      {teamTomorrow.length > 0 && <p className="mt-2 text-xs text-muted">Besok: {teamTomorrow.length} tugas aktivitas menunggu.</p>}
       <Link href="/tim" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand">
-        Buka ruang kerja <ArrowRight className="h-4 w-4" />
+        Buka aktivitas <ArrowRight className="h-4 w-4" />
       </Link>
     </section>
   );
@@ -335,7 +335,7 @@ export default async function TodayPage() {
 
           {alerts.length > 0 && (
             <div id="tim-tindakan" className="scroll-mt-24">
-              <NeedsAction items={alerts} today={today} tomorrow={tomorrow} showWs title="Tugas tim yang perlu tindakan" />
+              <NeedsAction items={alerts} today={today} tomorrow={tomorrow} showWs title="Tugas aktivitas yang perlu tindakan" />
             </div>
           )}
 

@@ -28,7 +28,7 @@ export default async function ProjectMoneyPage() {
       <Link href="/keuangan" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-heading">
         <ArrowLeft className="h-4 w-4" /> Keuangan
       </Link>
-      <PageHeader eyebrow="Keuangan" title="Keuangan project" desc="Nilai tiap project, biaya, dan laba bersih. Project yang belum dibayar klien otomatis masuk ke Tagihan & Piutang. Pekerjaan & timnya diatur di Ruang Kerja yang sama." />
+      <PageHeader eyebrow="Keuangan" title="Keuangan project" desc="Nilai tiap project, biaya, dan laba bersih. Project yang belum dibayar klien otomatis masuk ke Tagihan & Piutang. Pekerjaan & timnya diatur di Aktivitas yang sama." />
       {list === null && <p className="mb-5 rounded-2xl border border-gold/50 bg-gold-soft p-4 text-sm text-heading">Fitur ini aktif setelah SQL 033 dijalankan.</p>}
 
       <div className="grid gap-5 lg:grid-cols-5 lg:gap-6">
@@ -77,7 +77,7 @@ export default async function ProjectMoneyPage() {
         <aside className="lg:col-span-2">
           <section className="card p-5">
             <h2 className="mb-1 font-bold text-heading">Project baru</h2>
-            <p className="mb-3 text-xs text-muted">Form ini sama dengan form Buat ruang kerja di menu Tim. Project otomatis jadi Ruang Kerja: Anda bisa memecah tugas, mengajak tim, dan mencatat pembayaran di tempat yang sama.</p>
+            <p className="mb-3 text-xs text-muted">Form ini sama dengan form Buat aktivitas di menu Aktivitas. Project otomatis muncul di Aktivitas: Anda bisa memecah tugas, mengajak tim, dan mencatat pembayaran di tempat yang sama.</p>
             {plus ? (
               <CreateWorkspaceForm dreams={[]} kind="project" />
             ) : (

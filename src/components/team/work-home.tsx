@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { wsIcon } from "@/lib/activity";
 import { ArrowRight, CalendarCheck2, FolderKanban, Sprout } from "lucide-react";
 import { TaskRow } from "./task-row";
 import { ProgressBar } from "@/components/ui";
@@ -31,7 +32,7 @@ export async function WorkHome() {
 
       {invites.length > 0 && (
         <Link href="/tim" className="flex items-center justify-between gap-3 rounded-2xl border border-gold/50 bg-gold-soft px-5 py-4 text-sm font-semibold text-heading">
-          <span>📩 Ada {invites.length} undangan tim menunggu jawaban Anda.</span>
+          <span>📩 Ada {invites.length} undangan aktivitas menunggu jawaban Anda.</span>
           <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
         </Link>
       )}
@@ -43,7 +44,7 @@ export async function WorkHome() {
               <FolderKanban className="h-5 w-5 text-brand" /> Target harian
             </h2>
             <span className="text-xs font-medium text-muted">
-              {done}/{now.length} tugas tim selesai
+              {done}/{now.length} tugas bersama selesai
             </span>
           </div>
           {now.length > 0 && (
@@ -52,7 +53,7 @@ export async function WorkHome() {
             </div>
           )}
           {now.length === 0 ? (
-            <p className="mt-3 text-sm text-muted">Belum ada tugas tim untuk hari ini. Tugas baru akan muncul di sini, dan Anda mendapat notifikasi di HP.</p>
+            <p className="mt-3 text-sm text-muted">Belum ada tugas bersama untuk hari ini. Tugas baru akan muncul di sini, dan Anda mendapat notifikasi di HP.</p>
           ) : (
             <ul className="mt-1 divide-y divide-line">
               {now.map((t) => (
@@ -72,14 +73,14 @@ export async function WorkHome() {
 
         <aside className="space-y-5 lg:col-span-2">
           <section className="card p-5">
-            <h2 className="font-bold text-heading">Ruang kerja saya</h2>
+            <h2 className="font-bold text-heading">Aktivitas saya</h2>
             <ul className="mt-2 space-y-2">
               {list
                 .filter((w) => !w.archived)
                 .map((w) => (
                   <li key={w.id}>
                     <Link href={`/tim/${w.id}`} className="flex items-center gap-3 rounded-xl border border-line p-3 text-sm hover:border-gold">
-                      <span className="text-lg">{w.kind === "project" ? "🎯" : "🏢"}</span>
+                      <span className="text-lg">{wsIcon(w)}</span>
                       <span className="min-w-0 flex-1">
                         <b className="block truncate text-heading">{w.name}</b>
                         <span className="text-xs text-muted">
@@ -90,7 +91,7 @@ export async function WorkHome() {
                     </Link>
                   </li>
                 ))}
-              {list.length === 0 && <li className="text-sm text-muted">Belum tergabung di ruang kerja mana pun.</li>}
+              {list.length === 0 && <li className="text-sm text-muted">Belum tergabung di aktivitas mana pun.</li>}
             </ul>
           </section>
 

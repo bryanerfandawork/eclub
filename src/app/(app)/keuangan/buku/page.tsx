@@ -28,7 +28,7 @@ export default async function BukuPage({ searchParams }: { searchParams: Promise
   if (supabase) {
     const res = await Promise.all(active.map((b) => supabase.rpc("fin_book_people", { p_book: b.id })));
     active.forEach((b, i) => people.set(b.id, (res[i].data ?? []) as Person[]));
-    const { data } = await supabase.from("workspaces").select("id, name").eq("owner_id", me.user?.id ?? "").eq("kind", "company").eq("archived", false);
+    const { data } = await supabase.from("workspaces").select("id, name").eq("owner_id", me.user?.id ?? "").neq("kind", "project").eq("archived", false);
     workspaces = (data ?? []) as { id: string; name: string }[];
     const { data: arch } = await supabase.from("fin_books").select("id, kind, name").eq("owner_id", me.user?.id ?? "").eq("archived", true).order("created_at");
     archived = (arch ?? []) as typeof archived;
@@ -87,7 +87,7 @@ export default async function BukuPage({ searchParams }: { searchParams: Promise
                 </p>
                 {b.workspace_id && (
                   <Link href={`/tim/${b.workspace_id}`} className="mt-2 inline-flex items-center gap-1 rounded-full bg-paper px-3 py-1 text-xs font-semibold text-brand">
-                    👥 Terhubung ke Ruang Kerja tim
+                    👥 Terhubung ke Aktivitas
                   </Link>
                 )}
 

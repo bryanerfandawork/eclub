@@ -116,7 +116,7 @@ export function BookSettings({ book, workspaces }: { book: Book; workspaces: { i
   if (!open)
     return (
       <button type="button" onClick={() => setOpen(true)} className="mt-3 text-xs font-semibold text-muted hover:text-heading">
-        ⚙️ Ganti nama{book.kind !== "family" ? " / pengaturan / Ruang Kerja" : ""}
+        ⚙️ Ganti nama{book.kind !== "family" ? " / pengaturan / Aktivitas" : ""}
       </button>
     );
   return (
@@ -134,7 +134,7 @@ export function BookSettings({ book, workspaces }: { book: Book; workspaces: { i
       )}
       {book.kind !== "family" && (
         <label className="block">
-          <span className="text-xs font-medium text-muted">Hubungkan ke Ruang Kerja (opsional, supaya tim melapor di sana)</span>
+          <span className="text-xs font-medium text-muted">Hubungkan ke Aktivitas (opsional, supaya anggota melapor di sana)</span>
           <select name="workspace_id" defaultValue={book.workspace_id ?? ""} className="input mt-1">
             <option value="">Tidak dihubungkan</option>
             {workspaces.map((w) => (
@@ -145,7 +145,7 @@ export function BookSettings({ book, workspaces }: { book: Book; workspaces: { i
           </select>
           {workspaces.length === 0 && (
             <span className="mt-1 block text-[11px] text-muted">
-              Belum punya Ruang Kerja perusahaan. <Link href="/tim" className="font-semibold text-brand">Buat di menu Tim ›</Link>
+              Belum punya aktivitas (perusahaan, komunitas, pengajian, dll.). <Link href="/tim" className="font-semibold text-brand">Buat di menu Aktivitas ›</Link>
             </span>
           )}
         </label>

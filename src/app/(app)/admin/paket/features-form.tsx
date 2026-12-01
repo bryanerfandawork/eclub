@@ -143,8 +143,8 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
         </section>
 
         <section className="card p-5 lg:p-6">
-          <h2 className="font-bold text-heading">Ruang Kerja Tim</h2>
-          <p className="mt-1 text-sm text-muted">Hanya member Plus yang bisa membuat ruang kerja. Batas anggota (selain pemilik) per ruang kerja. Anggota boleh akun gratis.</p>
+          <h2 className="font-bold text-heading">Aktivitas (ruang kerja)</h2>
+          <p className="mt-1 text-sm text-muted">Hanya member Plus yang bisa membuat aktivitas. Batas anggota (selain pemilik) per aktivitas. Anggota boleh akun gratis.</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
               <label className="label">Maks. anggota · Plus bulanan</label>

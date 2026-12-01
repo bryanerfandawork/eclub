@@ -65,7 +65,7 @@ export async function DreamLinks({ dreamId, hasTarget, hasSavings }: { dreamId: 
     },
     {
       icon: FolderKanban,
-      title: "Ruang kerja tim",
+      title: "Aktivitas",
       ok: myWs.length > 0,
       body: myWs.length
         ? myWs.map((w) => `${w.name}${w.open ? ` (${w.open} tugas terbuka)` : ""}`).join(" · ")

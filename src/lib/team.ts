@@ -3,13 +3,15 @@ import { cache } from "react";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 import { getMe } from "./me";
+import type { WsKind } from "./activity";
+export { levelName, wsIcon, wsKindLabel } from "./activity";
 
 export type WsRole = "owner" | "admin" | "member";
 export type Workspace = {
   id: string;
   owner_id: string;
   name: string;
-  kind: "company" | "project";
+  kind: WsKind;
   description: string | null;
   end_date: string | null;
   invite_code: string;
@@ -17,6 +19,11 @@ export type Workspace = {
   created_at: string;
   /** SQL 028: wajib isi bukti saat menandai selesai. */
   require_proof?: boolean;
+  /** SQL 038: ikon & jenis aktivitas. */
+  icon?: string | null;
+  act_type?: string | null;
+  kind_label?: string | null;
+  level_label?: string | null;
 };
 export type MyWorkspace = Workspace & { role: WsRole; open: number; mine: number; late: number };
 export type Person = { user_id: string; full_name: string | null; username: string | null; role: WsRole; status: "invited" | "active"; joined_at: string | null; /** Plus aktif (SQL 027). */ plus?: boolean };
@@ -53,8 +60,6 @@ export type TeamTask = {
 export const onTask = (t: Pick<TeamTask, "assignee_id" | "helpers">, uid: string) => t.assignee_id === uid || (t.helpers ?? []).includes(uid);
 export type TaskItem = { id: string; task_id: string; title: string; done: boolean; sort: number; /** SQL 028: di-CC ke orang lain. */ assignee_id?: string | null; plan_date?: string | null; done_at?: string | null };
 export type TeamMessage = { id: string; user_id: string; body: string; created_at: string };
-/** Nama tingkat ke-2: Project → Tahapan, Perusahaan → Area kerja. */
-export const levelName = (kind: "company" | "project") => (kind === "project" ? "Tahapan" : "Area kerja");
 export const REPEAT_LABEL = { daily: "Setiap hari", weekly: "Setiap minggu", monthly: "Setiap bulan" } as const;
 /** Kolom papan: Belum mulai → Dikerjakan → Selesai. */
 export const boardCol = (t: Pick<TeamTask, "status" | "started_at">) => (t.status === "done" ? "done" : t.status === "closed" ? "closed" : t.started_at ? "doing" : "todo");
@@ -67,11 +72,10 @@ export const jktDay = (iso: string | null) => (iso ? new Date(iso).toLocaleDateS
 /** Urutan tampil: penting dulu, lalu tanggal. */
 export const byPriority = (a: TeamTask, b: TeamTask) => Number(!!b.important) - Number(!!a.important) || a.plan_date.localeCompare(b.plan_date) || a.created_at.localeCompare(b.created_at);
 export type TaskComment = { id: string; task_id: string; user_id: string; body: string; created_at: string };
-export type Invite = { workspace_id: string; name: string; kind: string; inviter: string; created_at: string };
+export type Invite = { workspace_id: string; name: string; kind: string; inviter: string; created_at: string; icon?: string | null; kind_label?: string | null };
 export type Notice = { id: string; title: string; body: string | null; url: string | null; read_at: string | null; created_at: string };
 
 export const ROLE_LABEL: Record<WsRole, string> = { owner: "Pemilik", admin: "Editor", member: "Anggota" };
-export const KIND_LABEL = { company: "Perusahaan", project: "Project" } as const;
 export const canManage = (r?: WsRole | null) => r === "owner" || r === "admin";
 
 export type TeamState = {
@@ -317,3 +321,11 @@ export async function getMessages(ws: string): Promise<TeamMessage[] | null> {
   const { data, error } = await supabase.from("ws_messages").select("id, user_id, body, created_at").eq("workspace_id", ws).order("created_at", { ascending: false }).limit(100);
   return error ? null : ((data ?? []) as TeamMessage[]).reverse();
 }
+
+/** SQL 038 sudah dijalankan? (jenis Aktivitas selain Perusahaan & Project) */
+export const activitiesReady = cache(async () => {
+  if (isDemoMode) return true;
+  const supabase = await createClient();
+  const { error } = await supabase.from("workspaces").select("icon").limit(1);
+  return !error;
+});

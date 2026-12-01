@@ -6,7 +6,7 @@ import type { Factor } from "@/lib/disc/score";
 import { DEFAULT_EXPENSES, EMPTY_PROFILE, recommend } from "@/lib/income";
 import { getFinanceHint, getIncomeProfile } from "@/lib/income-server";
 import { isEmergency } from "@/lib/types";
-import { getMyWorkspaces } from "@/lib/team";
+import { getMyWorkspaces, wsIcon } from "@/lib/team";
 import { getDealSummaries } from "@/lib/project-money-server";
 import { getBooks } from "@/lib/finance-server";
 import { getAccount, getLimit, isAdmin } from "@/lib/plans";
@@ -18,7 +18,7 @@ const GENERIC = ["Reseller / dropship produk", "Makanan beku / katering online",
 /** Halaman Peta Income: mode "kondisi" (langkah 2) atau "rencana" (langkah 4). */
 export async function IncomePage({ mode }: { mode: "kondisi" | "rencana" }) {
   const [saved, dreams, disc, hint, recoLimit, wsList, books, acc] = await Promise.all([getIncomeProfile(), getDreams(), getDiscResult(), getFinanceHint(), getLimit("income_reco"), getMyWorkspaces(), getBooks(), getAccount()]);
-  // Kesibukan ↔ Ruang Kerja: ringkasan project (pemilik) atau buku usaha yang terhubung.
+  // Kesibukan ↔ Aktivitas: ringkasan project (pemilik) atau buku usaha yang terhubung.
   const deals = await getDealSummaries(wsList.filter((w) => w.role === "owner" && w.kind === "project").map((w) => w.id));
   const workspaces = wsList
     .filter((w) => !w.archived)
@@ -31,10 +31,10 @@ export async function IncomePage({ mode }: { mode: "kondisi" | "rencana" }) {
           : book
             ? `Keuangan usaha tercatat di buku "${book.name}".`
             : w.role !== "owner"
-              ? `Anda ikut tim di sini · ${w.mine} tugas untuk Anda.`
+              ? `Anda ikut di sini · ${w.mine} tugas untuk Anda.`
               : null;
       const href = w.kind === "project" && w.role === "owner" ? `/tim/${w.id}?tab=keuangan` : book ? `/keuangan?b=${book.id}` : `/tim/${w.id}`;
-      return { id: w.id, name: w.name, kind: w.kind, info, href };
+      return { id: w.id, name: w.name, kind: w.kind, icon: wsIcon(w), info, href };
     });
   const initial = saved ?? { ...EMPTY_PROFILE, expenses: DEFAULT_EXPENSES.map((name) => ({ name, amount: 0 })) };
   const nat = disc?.result?.natural;

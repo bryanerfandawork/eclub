@@ -85,7 +85,7 @@ const FEATURE_GROUPS: { step: string; items: Feature[] }[] = [
       { icon: Crosshair, title: "Target Jualan Harian", desc: "Dari mimpi ke angka harian: berapa yang disisihkan dan berapa produk yang harus terjual hari ini.", plan: "Gratis" },
       { icon: CalendarCheck2, title: "Asisten & Laporan Harian", desc: "Rencana aksi, pekerjaan rutin, dan kebiasaan yang terhubung ke mimpi. Diingatkan pagi dan malam.", plan: "Gratis + Plus" },
       { icon: Heart, title: "Kebiasaan & Jurnal Syukur", desc: "Pantau kebiasaan baik setiap hari dan tutup hari dengan rasa syukur supaya semangat tetap menyala.", plan: "Gratis + Plus" },
-      { icon: FolderKanban, title: "Ruang Kerja Tim", desc: "Project dan perusahaan: tahapan, tugas, checklist, papan, tugas berulang, dan diskusi tim.", plan: "Plus" },
+      { icon: FolderKanban, title: "Aktivitas", desc: "Usaha, project, kuliah, komunitas, pengajian, atau buatan sendiri: bagian, tugas, checklist, papan, tugas berulang, dan diskusi.", plan: "Plus" },
     ],
   },
   {
@@ -105,7 +105,7 @@ const PAINS = [
   { pain: "Punya banyak mimpi, tapi selalu tertunda karena tidak tahu mulai dari mana.", gain: "Mimpi dipecah jadi angka, tanggal, tabungan harian, dan langkah aksi yang bisa langsung dijadwalkan hari ini." },
   { pain: "Semangat di awal, lalu hilang setelah seminggu.", gain: "Laporan Harian 3 menit, pengingat pagi dan malam, serta Rapor Mingguan menjaga api tetap menyala." },
   { pain: "Sudah jualan, tapi tidak tahu sebenarnya untung berapa.", gain: "Kalkulator HPP, kantong usaha terpisah, dan Target Harian menunjukkan untung per produk dan target jual hari ini." },
-  { pain: "Tim jalan sendiri-sendiri, tugas sering lupa dikerjakan.", gain: "Ruang Kerja Tim membagi tugas lengkap dengan PIC dan tenggat, dan tugas itu langsung muncul di Laporan Harian tiap anggota." },
+  { pain: "Tim jalan sendiri-sendiri, tugas sering lupa dikerjakan.", gain: "Aktivitas membagi tugas lengkap dengan PIC dan tenggat, dan tugas itu langsung muncul di Laporan Harian tiap anggota." },
   { pain: "Ikut banyak seminar, tapi ilmunya tidak pernah dipraktikkan.", gain: "Setiap materi kelas bisa dijadikan rencana aksi besok dengan satu tombol, lalu dikawal sampai selesai." },
 ];
 
@@ -208,7 +208,7 @@ export default async function Home() {
     "Asisten Catat: cerita transaksi lewat chat, laporan keuangan langsung rapi",
     "Tambah usaha tanpa batas & keuangan keluarga bersama pasangan",
     "Mimpi, rencana aksi harian & kebiasaan tanpa batas",
-    `Ruang Kerja Tim: buat project & perusahaan, ajak hingga ${teamY} anggota (tahunan)`,
+    `Aktivitas: buat usaha, project, kuliah, komunitas, pengajian, ajak hingga ${teamY} anggota (tahunan)`,
     "Kantong bank & e-wallet tanpa batas, grafik 6 bulan & ekspor",
     "Produk HPP tanpa batas & laporan laba rugi",
     "Laporan lengkap Tes Gaya Diri + rekomendasi karier",
@@ -221,9 +221,9 @@ export default async function Home() {
 
   const FAQ = [
     { q: "Apakah EClub hanya untuk pengusaha?", a: "Tidak. EClub untuk siapa saja yang ingin bertumbuh: pelajar, karyawan, profesional, freelancer, maupun pemilik bisnis. Yang kami latih adalah pola pikir entrepreneur, dan kendaraannya bisa karier, usaha, investasi, atau gabungannya." },
-    { q: "Apakah versi gratis benar-benar bisa dipakai?", a: "Ya, gratis selamanya: Perjalanan 5 Langkah, Cek Posisi, Peta Income, Dream Planner, Target Jualan Harian, kalkulator HPP 3 produk, kantong tunai pribadi & usaha, Asisten Harian (3 rencana aksi baru per hari, kebiasaan tidak dihitung), catat keuangan lewat formulir, jurnal syukur, Rapor Mingguan, komunitas, kelas gratis, dan Tes Gaya Diri (hasil dasar). Anda juga bisa bergabung ke ruang kerja tim orang lain secara gratis." },
-    { q: "Apa bedanya Plus bulanan dan tahunan?", a: `Isinya sama. Tahunan ${saveRp ? `lebih hemat ${rupiah(saveRp)} (${save}%)` : "lebih hemat"} dan pemilik ruang kerja tim bisa mengajak hingga ${teamY} anggota per ruang kerja, sedangkan bulanan hingga ${teamM} anggota.` },
-    { q: "Siapa yang perlu Plus di Ruang Kerja Tim?", a: "Hanya pembuat ruang kerja. Anggota yang diundang bisa memakai akun gratis. Tugas tim muncul di Laporan Harian masing-masing anggota. Pemilik ruang kerja tidak bisa melihat mimpi, keuangan, atau kebiasaan pribadi anggota." },
+    { q: "Apakah versi gratis benar-benar bisa dipakai?", a: "Ya, gratis selamanya: Perjalanan 5 Langkah, Cek Posisi, Peta Income, Dream Planner, Target Jualan Harian, kalkulator HPP 3 produk, kantong tunai pribadi & usaha, Asisten Harian (3 rencana aksi baru per hari, kebiasaan tidak dihitung), catat keuangan lewat formulir, jurnal syukur, Rapor Mingguan, komunitas, kelas gratis, dan Tes Gaya Diri (hasil dasar). Anda juga bisa bergabung ke aktivitas orang lain secara gratis." },
+    { q: "Apa bedanya Plus bulanan dan tahunan?", a: `Isinya sama. Tahunan ${saveRp ? `lebih hemat ${rupiah(saveRp)} (${save}%)` : "lebih hemat"} dan pemilik aktivitas bisa mengajak hingga ${teamY} anggota per aktivitas, sedangkan bulanan hingga ${teamM} anggota.` },
+    { q: "Siapa yang perlu Plus di Aktivitas?", a: "Hanya pembuat aktivitas. Anggota yang diundang bisa memakai akun gratis. Tugas bersama muncul di Laporan Harian masing-masing anggota. Pemilik aktivitas tidak bisa melihat mimpi, keuangan, atau kebiasaan pribadi anggota." },
     { q: "Apakah uang saya disimpan di EClub?", a: "Tidak. EClub hanya mencatat: uang Anda tetap di dompet, rekening, atau e-wallet Anda sendiri. Kantong dan tabungan mimpi membantu Anda tahu persis berapa uang di setiap tempat dan untuk apa." },
     ...(promo ? [{ q: `Bagaimana cara dapat potongan ${coupon.pct}%?`, a: `Di halaman pembayaran, masukkan kode kupon dari teman Anda yang sudah member Plus. Belum punya? Pakai kode ${coupon.code}. Keduanya sama-sama memotong ${coupon.pct}% harga paket Plus.` }] : []),
     { q: "Bagaimana cara bayar Plus?", a: "Lewat QRIS atau transfer bank. Setelah pembayaran dikonfirmasi admin, Plus langsung aktif di akun Anda." },
@@ -440,25 +440,25 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Ruang Kerja Tim */}
+      {/* Aktivitas */}
       <section id="tim" className="mt-20 scroll-mt-20 bg-heading py-20 text-white lg:mt-28 lg:py-28">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 lg:grid-cols-[1fr_1fr] lg:px-10">
           <div>
-            <p className="eyebrow">Baru · Ruang Kerja Tim</p>
+            <p className="eyebrow">Baru · Aktivitas</p>
             <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Mimpi besar jarang dicapai sendirian.</h2>
             <p className="mt-4 text-[17px] leading-relaxed text-white/75">
-              Buat ruang kerja untuk usaha (Perusahaan) atau kegiatan dengan tenggat (Project), ajak tim lewat link, dan bagi tugas. Tugas setiap anggota langsung masuk ke Laporan Harian mereka, jadi tidak ada yang lupa.
+              Buat aktivitas untuk usaha, project, kuliah, komunitas, pengajian, atau buat jenis sendiri dengan ikon pilihan Anda. Ajak orang lewat link, lalu bagi tugas. Tugas setiap anggota langsung masuk ke Laporan Harian mereka, jadi tidak ada yang lupa.
             </p>
             <ul className="mt-6 space-y-2.5 text-sm text-white/85">
               {[
-                "Project → Tahapan → Tugas → Checklist; Perusahaan → Area kerja",
+                "Aktivitas → Bagian → Tugas → Checklist (Project → Tahapan, Kuliah → Mata kuliah, Pengajian → Agenda)",
                 "Setiap tugas punya PIC dan tenggat, yang telat ditandai merah",
                 "Papan Belum mulai / Dikerjakan / Selesai, tugas berulang, dan diskusi tim",
                 "Kalender minggu, bulan & tahun; satu tugas bisa dikerjakan beberapa orang",
                 "Bukti hasil saat tugas selesai, sebut @nama di komentar, dan CC checklist ke rekan",
                 "Peran Pemilik, Editor, dan Anggota",
                 "Progres per orang, target tim, dan hasil tugas bisa jadi tabungan mimpi",
-                "Anggota cukup akun gratis, hanya pembuat ruang kerja yang perlu Plus",
+                "Anggota cukup akun gratis, hanya pembuat aktivitas yang perlu Plus",
                 "Privasi terjaga: mimpi, keuangan, dan kebiasaan anggota tetap pribadi",
               ].map((t) => (
                 <li key={t} className="flex gap-2">
@@ -467,7 +467,7 @@ export default async function Home() {
               ))}
             </ul>
             <Link href="/daftar?next=/tim" className="btn-gold mt-8 px-7 py-3.5">
-              Buat ruang kerja tim <ArrowRight className="h-4 w-4" />
+              Buat aktivitas <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
           <div className="rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur">
@@ -660,7 +660,7 @@ export default async function Home() {
                   "Asisten Harian (3 rencana baru/hari)",
                   "Rapor Mingguan & jurnal syukur",
                   "Tes Gaya Diri (hasil dasar) & 8 Wheel",
-                  "Gabung ruang kerja tim orang lain",
+                  "Gabung aktivitas orang lain",
                   "Komunitas & kelas gratis",
                 ].map((p) => (
                   <li key={p} className="flex gap-2">
@@ -718,7 +718,7 @@ export default async function Home() {
               </p>
               <p className="mt-1 text-sm text-muted">{promo ? `Dengan kupon ${coupon.pct}% · fleksibel, perpanjang tiap bulan` : "Fleksibel, perpanjang tiap bulan"}</p>
               <ul className="mt-5 flex-1 space-y-2 text-sm text-ink">
-                {["Semua fitur Plus", `Ruang Kerja Tim hingga ${teamM} anggota per ruang kerja`, "Cocok untuk mencoba Plus dulu"].map((p) => (
+                {["Semua fitur Plus", `Aktivitas hingga ${teamM} anggota per aktivitas`, "Cocok untuk mencoba Plus dulu"].map((p) => (
                   <li key={p} className="flex gap-2">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" /> {p}
                   </li>

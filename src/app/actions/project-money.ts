@@ -25,7 +25,7 @@ async function me() {
 function err(e: { code?: string; message?: string } | null, fallback: string) {
   if (!e) return fallback;
   if (e.code === "42P01" || /does not exist|schema cache/i.test(e.message ?? "")) return NO_SQL;
-  if (e.code === "42501") return "Hanya pemilik ruang kerja yang bisa mengatur keuangan project.";
+  if (e.code === "42501") return "Hanya pemilik project yang bisa mengatur keuangan project.";
   if (e.code === "P0001" && e.message) return e.message;
   return fallback;
 }

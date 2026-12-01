@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { wsIcon } from "@/lib/activity";
 import { ArrowRight, FolderKanban } from "lucide-react";
 import { getAccount, isAdmin } from "@/lib/plans";
 import { getManagedAlerts, getMyTeamTasks, getMyWorkspaces, getTeamState } from "@/lib/team";
@@ -21,8 +22,8 @@ export async function TeamCard({ variant = "home" }: { variant?: "home" | "compa
           <FolderKanban className="h-5 w-5" />
         </span>
         <span className="min-w-0 flex-1 text-sm">
-          <b className="block text-heading">Kerja bareng tim?</b>
-          <span className="text-muted">Buat ruang kerja untuk usaha atau project Anda, susun tahapan dan tugas, pantau progresnya.</span>
+          <b className="block text-heading">Punya kegiatan bersama?</b>
+          <span className="text-muted">Buat aktivitas untuk usaha, project, kuliah, komunitas, atau pengajian. Susun bagian dan tugas, pantau progresnya.</span>
         </span>
         <ArrowRight className="h-5 w-5 shrink-0 text-brand" />
       </Link>
@@ -40,9 +41,9 @@ export async function TeamCard({ variant = "home" }: { variant?: "home" | "compa
           <FolderKanban className="h-5 w-5" />
         </span>
         <span className="min-w-0 flex-1 text-sm">
-          <b className="block text-heading">Ruang Kerja Tim</b>
+          <b className="block text-heading">Aktivitas</b>
           <span className="text-muted">
-            {now.length ? (left ? `${left} dari ${now.length} tugas Anda hari ini belum selesai` : `Semua ${now.length} tugas Anda hari ini selesai ✓`) : "Tidak ada tugas tim untuk Anda hari ini"}
+            {now.length ? (left ? `${left} dari ${now.length} tugas Anda hari ini belum selesai` : `Semua ${now.length} tugas Anda hari ini selesai ✓`) : "Tidak ada tugas bersama untuk Anda hari ini"}
             {state.invites ? ` · ${state.invites} undangan baru` : ""}
           </span>
         </span>
@@ -52,14 +53,14 @@ export async function TeamCard({ variant = "home" }: { variant?: "home" | "compa
       </div>
       {alerts.length > 0 && (
         <Link href={alerts.length && new Set(alerts.map((a) => a.workspace_id)).size === 1 ? `/tim/${alerts[0].workspace_id}?tab=progres` : "/today#tim-tindakan"} className="mt-3 flex items-center justify-between rounded-xl bg-danger/5 px-3 py-2 text-sm font-semibold text-danger">
-          ⚠️ {alerts.length} tugas tim terlambat, perlu tindakan <span>›</span>
+          ⚠️ {alerts.length} tugas bersama terlambat, perlu tindakan <span>›</span>
         </Link>
       )}
       {variant === "home" && live.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5">
           {live.slice(0, 6).map((w) => (
             <Link key={w.id} href={`/tim/${w.id}`} className="rounded-full border border-line px-3 py-1 text-xs font-semibold text-heading hover:border-gold">
-              {w.kind === "project" ? "🎯" : "🏢"} {w.name}
+              {wsIcon(w)} {w.name}
               {w.late > 0 && w.role !== "member" ? <span className="ml-1 text-danger">• {w.late}</span> : null}
             </Link>
           ))}

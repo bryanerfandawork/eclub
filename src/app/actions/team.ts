@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { notifyTeam } from "@/lib/team-notify";
 import { todayJakarta } from "@/lib/format";
 import { normalizeWa } from "@/lib/project-money";
+import { ACT_PRESETS, CUSTOM, hasDream, hasEnd } from "@/lib/activity";
 import type { FormState } from "./auth";
 
 const DEMO = "Mode demo: data belum bisa disimpan.";
@@ -41,21 +42,39 @@ function refresh(ws?: string) {
 
 /* ---------------- Ruang kerja ---------------- */
 
+const KINDS = ["company", "project", "activity"] as const;
+const kindOf = (f: FormData) => (KINDS as readonly string[]).includes(str(f, "kind")) ? (str(f, "kind") as (typeof KINDS)[number]) : "company";
+/** Ikon: 1 emoji pendek saja. */
+const iconOf = (f: FormData) => {
+  const v = str(f, "icon", 16);
+  return v && !/[<>"'`]/.test(v) ? v : null;
+};
+
 export async function createWorkspace(_: FormState, f: FormData): Promise<FormState> {
   if (isDemoMode) return { error: DEMO };
   const name = str(f, "name", 60);
-  const kind = str(f, "kind") === "project" ? "project" : "company";
+  const kind = kindOf(f);
   const end = str(f, "end_date");
-  if (!name) return { error: kind === "project" ? "Tulis nama project-nya." : "Tulis nama perusahaan atau project-nya." };
-  if (kind === "project" && end && !isDate(end)) return { error: "Tanggal selesai tidak valid." };
+  if (!name) return { error: kind === "project" ? "Tulis nama project-nya." : kind === "company" ? "Tulis nama perusahaannya." : "Tulis nama aktivitasnya." };
+  if (hasEnd(kind) && end && !isDate(end)) return { error: "Tanggal selesai tidak valid." };
+  const actType = kind === "activity" ? (/^[a-z]{2,20}$/.test(str(f, "act_type")) ? str(f, "act_type") : CUSTOM) : null;
+  const kindLabel = kind === "activity" ? str(f, "kind_label", 30) || (actType && ACT_PRESETS[actType]?.label) || "" : "";
+  if (kind === "activity" && !kindLabel) return { error: "Tulis jenis aktivitasnya, mis. Arisan RT." };
   // Data uang project (opsional). Dicek dulu supaya ruang kerja tidak terlanjur dibuat bila WA salah.
   const waRaw = kind === "project" ? str(f, "pic_wa", 30) : "";
   const wa = waRaw ? normalizeWa(waRaw) : null;
   if (waRaw && !wa) return { error: "Nomor WA PIC belum benar. Contoh: 0812 3456 7890." };
   const value = kind === "project" ? Math.max(0, Math.round(Number(String(f.get("value") ?? "").replace(/\D/g, "")) || 0)) : 0;
   const { supabase } = await me();
-  const { data, error } = await supabase.rpc("ws_create", { p_name: name, p_kind: kind, p_end: end || null, p_desc: str(f, "description", 300) || null, p_dream: kind === "company" && isId(str(f, "dream_id")) ? str(f, "dream_id") : null });
-  if (error || !data) return { error: dbError(error, "Gagal membuat ruang kerja. Coba lagi.") };
+  const base = { p_name: name, p_kind: kind, p_end: hasEnd(kind) && end ? end : null, p_desc: str(f, "description", 300) || null, p_dream: hasDream(kind) && isId(str(f, "dream_id")) ? str(f, "dream_id") : null };
+  let res = await supabase.rpc("ws_create", { ...base, p_icon: kind === "activity" ? iconOf(f) : null, p_act_type: actType, p_kind_label: kindLabel || null, p_level_label: kind === "activity" ? str(f, "level_label", 30) || null : null });
+  // SQL 038 belum dijalankan: Perusahaan/Project tetap bisa dibuat lewat fungsi lama.
+  if (res.error && kind !== "activity" && (res.error.code === "PGRST202" || /function|schema cache/i.test(res.error.message ?? ""))) res = await supabase.rpc("ws_create", base);
+  const { data, error } = res;
+  if (error || !data) return { error: kind === "activity" && error && /function|schema cache|PGRST202/i.test(`${error.code} ${error.message}`) ? "Aktivitas jenis ini aktif setelah SQL 038 dijalankan." : dbError(error, "Gagal membuat aktivitas. Coba lagi.") };
+  // Bagian awal (mis. Kajian rutin, Konsumsi & tempat, Kas & infaq).
+  const sections = f.getAll("section").map((x) => String(x).trim().slice(0, 40)).filter(Boolean).slice(0, 8);
+  if (sections.length) await supabase.from("ws_sections").insert(sections.map((n, i) => ({ workspace_id: data, name: n, sort: i })));
   const client = str(f, "client_name", 120);
   const pic = str(f, "pic_name", 80);
   let money = false;
@@ -79,12 +98,21 @@ export async function updateWorkspace(_: FormState, f: FormData): Promise<FormSt
   const end = str(f, "end_date");
   if (!isId(id) || !name) return { error: "Nama wajib diisi." };
   const { supabase } = await me();
-  const kind = str(f, "kind") === "project" ? "project" : "company";
+  const kind = kindOf(f);
+  const act = f.has("act_field") ? { icon: iconOf(f), kind_label: str(f, "kind_label", 30) || null, level_label: str(f, "level_label", 30) || null } : {};
   const { error } = await supabase
     .from("workspaces")
-    .update({ name, kind, description: str(f, "description", 300) || null, end_date: kind === "project" && isDate(end) ? end : null, ...(f.has("dream_id") ? { dream_id: isId(str(f, "dream_id")) ? str(f, "dream_id") : null } : {}), ...(f.has("proof_field") ? { require_proof: f.get("require_proof") === "on" } : {}) })
+    .update({
+      name,
+      kind,
+      description: str(f, "description", 300) || null,
+      end_date: hasEnd(kind) && isDate(end) ? end : null,
+      ...(f.has("dream_id") ? { dream_id: isId(str(f, "dream_id")) ? str(f, "dream_id") : null } : {}),
+      ...(f.has("proof_field") ? { require_proof: f.get("require_proof") === "on" } : {}),
+      ...act,
+    })
     .eq("id", id);
-  if (error) return { error: dbError(error, "Gagal menyimpan.") };
+  if (error) return { error: kind === "activity" && /kind_check|violates check/i.test(error.message ?? "") ? "Jenis Aktivitas aktif setelah SQL 038 dijalankan." : dbError(error, "Gagal menyimpan.") };
   refresh(id);
   return { message: "Tersimpan ✓" };
 }
@@ -117,7 +145,7 @@ export async function inviteByUsername(_: FormState, f: FormData): Promise<FormS
   const { data: target, error } = await supabase.rpc("ws_invite", { p_ws: ws, p_username: username });
   if (error || !target) return { error: dbError(error, "Gagal mengundang. Coba lagi.") };
   const { data: w } = await supabase.from("workspaces").select("name").eq("id", ws).maybeSingle();
-  await notifyTeam(ws, [target as string], uid, "Undangan bergabung ke tim", `Anda diundang bergabung ke ${w?.name ?? "ruang kerja"} di EClub. Buka untuk menerima.`, "/tim");
+  await notifyTeam(ws, [target as string], uid, "Undangan bergabung", `Anda diundang bergabung ke ${w?.name ?? "sebuah aktivitas"} di EClub. Buka untuk menerima.`, "/tim");
   refresh(ws);
   return { message: `Undangan terkirim ke @${username}. Tunggu sampai diterima ya.` };
 }
@@ -390,7 +418,7 @@ export async function addSection(_: FormState, f: FormData): Promise<FormState> 
   if (!names.length) return { error: "Tulis nama tahapannya, mis. Melengkapi dokumen." };
   const { supabase } = await me();
   const { count } = await supabase.from("ws_sections").select("id", { count: "exact", head: true }).eq("workspace_id", ws).eq("archived", false);
-  if ((count ?? 0) + names.length > 30) return { error: "Maksimal 30 tahapan per ruang kerja. Hapus tahapan yang sudah selesai." };
+  if ((count ?? 0) + names.length > 30) return { error: "Maksimal 30 bagian per aktivitas. Hapus yang sudah selesai." };
   const { error } = await supabase.from("ws_sections").insert(names.map((name, i) => ({ workspace_id: ws, name, sort: (count ?? 0) + i })));
   if (error) return { error: error.code === "42P01" ? "Fitur tahapan aktif setelah SQL 025 dijalankan." : dbError(error, "Gagal menyimpan tahapan.") };
   refresh(ws);
