@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, ChevronRight } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { CreateWorkspaceForm } from "@/components/team/forms";
-import { getAccount, isAdmin } from "@/lib/plans";
+import { getCreateAllowance } from "@/lib/team";
 import { getMyProjects } from "@/lib/project-money-server";
 import { PAY_LABEL } from "@/lib/project-money";
 import { rupiah, tanggalPendek, todayJakarta } from "@/lib/format";
@@ -14,8 +14,7 @@ export const metadata = { title: "Keuangan Project" };
  * Satu sumber data dengan tab Keuangan di Ruang Kerja (project = ruang kerja jenis Project).
  */
 export default async function ProjectMoneyPage() {
-  const [list, acc] = await Promise.all([getMyProjects(), getAccount()]);
-  const plus = acc.plan === "plus" || isAdmin(acc.role);
+  const [list, allow] = await Promise.all([getMyProjects(), getCreateAllowance()]);
   const today = todayJakarta();
   const projects = (list ?? []).filter((p) => !p.archived || (!p.closed && p.left > 0));
   const open = projects.filter((p) => !p.closed && (p.status === "unpaid" || p.status === "partial"));
@@ -78,11 +77,14 @@ export default async function ProjectMoneyPage() {
           <section className="card p-5">
             <h2 className="mb-1 font-bold text-heading">Project baru</h2>
             <p className="mb-3 text-xs text-muted">Form ini sama dengan form Buat aktivitas di menu Aktivitas. Project otomatis muncul di Aktivitas: Anda bisa memecah tugas, mengajak tim, dan mencatat pembayaran di tempat yang sama.</p>
-            {plus ? (
-              <CreateWorkspaceForm dreams={[]} kind="project" />
+            {allow.plus || allow.freeLeft > 0 ? (
+              <>
+                {!allow.plus && <p className="mb-3 rounded-xl bg-paper p-3 text-xs text-muted">Akun gratis bisa punya {allow.freeLimit} project berjalan.</p>}
+                <CreateWorkspaceForm dreams={[]} kind="project" plus={allow.plus} freeLimit={allow.freeLimit} />
+              </>
             ) : (
               <p className="rounded-xl bg-gold-soft p-3 text-sm text-heading">
-                Membuat project khusus member Plus. <Link href="/paket" className="font-semibold text-brand">Lihat paket Plus ›</Link>
+                Jatah {allow.freeLimit} project berjalan untuk akun gratis sudah terpakai. Arsipkan project yang selesai, atau upgrade ke Plus untuk project tanpa batas. <Link href="/paket" className="font-semibold text-brand">Lihat paket Plus ›</Link>
               </p>
             )}
           </section>

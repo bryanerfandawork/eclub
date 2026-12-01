@@ -199,14 +199,17 @@ const BASE_CHOICES = [
  * Dipakai di menu Aktivitas dan di Keuangan › Project, hasilnya sama persis.
  * `kind` diisi = jenisnya dikunci (mis. "project" dari Keuangan). `acts` = SQL 038 sudah jalan.
  */
-export function CreateWorkspaceForm({ dreams, kind: fixed, acts = true }: { dreams: Opt[]; kind?: "company" | "project"; acts?: boolean }) {
+export function CreateWorkspaceForm({ dreams, kind: fixed, acts = true, plus = true, freeLimit = 1 }: { dreams: Opt[]; kind?: "company" | "project"; acts?: boolean; /** false = akun gratis: hanya Project. */ plus?: boolean; freeLimit?: number }) {
   const [state, action] = useActionState<FormState, FormData>(createWorkspace, undefined);
-  const [type, setType] = useState<string>(fixed ?? "company");
+  const [type, setType] = useState<string>(fixed ?? (plus ? "company" : "project"));
+  const [locked, setLocked] = useState<string | null>(null);
   const kind = type === "company" || type === "project" ? type : "activity";
   const preset = kind === "activity" && type !== CUSTOM ? ACT_PRESETS[type] : null;
   const [icon, setIcon] = useState("📌");
   const [starter, setStarter] = useState(true);
   const pick = (t: string) => {
+    if (!plus && t !== "project") return setLocked(t);
+    setLocked(null);
     setType(t);
     setIcon(ACT_PRESETS[t]?.icon ?? "📌");
   };
@@ -224,14 +227,24 @@ export function CreateWorkspaceForm({ dreams, kind: fixed, acts = true }: { drea
       {!fixed && (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {choices.map(([k, ic, t, d]) => (
-            <button key={k} type="button" onClick={() => pick(k)} className={`rounded-xl border p-3 text-left text-sm ${type === k ? "border-brand bg-brand/5" : "border-line"}`}>
+            <button key={k} type="button" onClick={() => pick(k)} className={`rounded-xl border p-3 text-left text-sm ${type === k ? "border-brand bg-brand/5" : "border-line"} ${!plus && k !== "project" ? "opacity-60" : ""}`}>
               <b className="block text-heading">
                 {ic} {t}
+                {!plus && k !== "project" && <span className="ml-1 text-xs">🔒</span>}
               </b>
               <span className="text-xs text-muted">{d}</span>
             </button>
           ))}
         </div>
+      )}
+      {!plus && !fixed && (
+        <p className={`rounded-xl p-3 text-xs ${locked ? "bg-gold-soft text-heading" : "bg-paper text-muted"}`}>
+          {locked ? <b>🔒 {choices.find((c) => c[0] === locked)?.[2]} khusus member Plus. </b> : null}
+          Akun gratis bisa membuat {freeLimit} project berjalan. Perusahaan, Kuliah, Komunitas, Pengajian, dan jenis lain tersedia di Plus.{" "}
+          <a href="/paket" className="font-semibold text-brand">
+            Lihat paket Plus ›
+          </a>
+        </p>
       )}
       {type === CUSTOM && (
         <div className="grid gap-3 sm:grid-cols-2">
@@ -317,6 +330,7 @@ export function WorkspaceSettingsForm({
   dreamId,
   requireProof,
   act,
+  plus = true,
 }: {
   id: string;
   name: string;
@@ -327,6 +341,7 @@ export function WorkspaceSettingsForm({
   dreamId: string | null;
   /** undefined = SQL 028 belum jalan. */ requireProof?: boolean;
   /** undefined = SQL 038 belum jalan. */ act?: { icon: string; kind_label: string | null; level_label: string | null; act_type: string | null };
+  /** false = akun gratis: jenis lain terkunci. */ plus?: boolean;
 }) {
   const [state, action] = useActionState<FormState, FormData>(updateWorkspace, undefined);
   const [k, setK] = useState<WsKind>(kind);
@@ -342,9 +357,15 @@ export function WorkspaceSettingsForm({
         <label className="block">
           <span className="label">Jenis</span>
           <select name="kind" value={k} onChange={(e) => setK(e.target.value as WsKind)} className="input">
-            <option value="company">Perusahaan (jangka panjang)</option>
+            <option value="company" disabled={!plus && kind !== "company"}>
+              Perusahaan (jangka panjang){!plus && kind !== "company" ? " 🔒 Plus" : ""}
+            </option>
             <option value="project">Project (ada nilai & klien)</option>
-            {(act || kind === "activity") && <option value="activity">Aktivitas lain (kuliah, komunitas, …)</option>}
+            {(act || kind === "activity") && (
+              <option value="activity" disabled={!plus && kind !== "activity"}>
+                Aktivitas lain (kuliah, komunitas, …){!plus && kind !== "activity" ? " 🔒 Plus" : ""}
+              </option>
+            )}
           </select>
         </label>
         {hasEnd(k) && (
