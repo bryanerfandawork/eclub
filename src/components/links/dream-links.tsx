@@ -82,7 +82,7 @@ export async function DreamLinks({ dreamId, hasTarget, hasSavings }: { dreamId: 
         <h2 className="font-bold text-heading">Yang menggerakkan mimpi ini</h2>
         <span className="text-xs font-medium text-muted">{linked}/{rows.length} terhubung</span>
       </div>
-      <p className="mt-1 text-sm text-muted">Semakin banyak yang terhubung, semakin besar peluang mimpi ini tercapai. Semua yang terhubung ikut muncul di Laporan Harian.</p>
+      <p className="mt-1 text-sm text-muted">Semakin banyak yang terhubung, semakin besar peluang mimpi ini tercapai. Semua yang terhubung ikut muncul di halaman Hari ini.</p>
       <ul className="mt-4 divide-y divide-line">
         {rows.map((r) => (
           <li key={r.title} className="flex items-start gap-3 py-3">

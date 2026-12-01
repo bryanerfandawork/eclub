@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, Circle, Map, RefreshCw } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { JourneyCard } from "@/components/journey-card";
+import { JourneyUpdate } from "@/components/journey-update";
 import { getJourney } from "@/lib/steps-server";
 
 export const metadata = { title: "Perjalanan 5 Langkah" };
@@ -15,7 +16,7 @@ export default async function JourneyPage() {
         title="Satu jalur, dari mimpi sampai evaluasi"
         desc="Semua fitur EClub tersusun dalam 5 langkah yang saling terhubung. Ikuti berurutan: tentukan arah, kenali titik awal, kenali bekal, susun rencana, lalu evaluasi rutin."
       />
-      <JourneyCard j={j} />
+      {j.setupDone ? <JourneyUpdate /> : <JourneyCard j={j} />}
       <ol className="relative mt-6 space-y-4">
         <span className="absolute top-6 bottom-6 left-[23px] w-px bg-line lg:left-[27px]" aria-hidden />
         {j.steps.map((s) => (

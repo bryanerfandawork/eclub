@@ -77,7 +77,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                 <dd className="font-semibold text-heading">{personName(person(t.created_by))}</dd>
               </div>
               <div>
-                <dt className="text-xs text-muted">Di Laporan Harian</dt>
+                <dt className="text-xs text-muted">Di halaman Hari ini</dt>
                 <dd className="font-semibold text-heading">{t.plan_date === today ? "Hari ini" : tanggalPendek(t.plan_date)}</dd>
               </div>
               <div>
@@ -193,7 +193,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                           <input type="hidden" name="ws" value={id} />
                           <input type="hidden" name="task" value={t.id} />
                           <input type="hidden" name="id" value={i.id} />
-                          <p className="text-xs text-muted">Langkah ini masuk ke Laporan Harian orang yang dipilih.</p>
+                          <p className="text-xs text-muted">Langkah ini masuk ke halaman Hari ini orang yang dipilih.</p>
                           <select name="user" defaultValue={i.assignee_id ?? ""} className="input h-9 text-sm">
                             <option value="">Tanpa CC</option>
                             {activePeople.map((p) => (

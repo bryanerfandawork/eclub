@@ -18,18 +18,22 @@ import { demoDaily } from "@/lib/demo";
 import { tanggalPanjang, todayJakarta } from "@/lib/format";
 import { isDemoMode } from "@/lib/supabase/config";
 import type { DailyAction } from "@/lib/types";
-import { getManagedAlerts, getMyTeamItems, getMyTeamTasks, getTeamState } from "@/lib/team";
+import { getManagedAlerts, getMyTeamItems, getMyTeamTasks, getTeamState, isLate } from "@/lib/team";
 import { toggleItem } from "@/app/actions/team";
 import { getProjectDue } from "@/lib/project-money-server";
 import { getDueSoon } from "@/lib/networth-server";
 import { NeedsAction } from "@/components/team/needs-action";
 import { TaskRow } from "@/components/team/task-row";
+import { getJourney } from "@/lib/steps-server";
+import { getLastReview, getNextLesson } from "@/lib/overview-server";
+import { getEvents } from "@/lib/schedule";
 
 export const metadata = { title: "Hari ini" };
 
 const jktDate = (iso: string) => (iso ? new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }) : "");
 
-export default async function TodayPage() {
+export default async function TodayPage({ searchParams }: { searchParams: Promise<{ selesai?: string }> }) {
+  const justDone = (await searchParams).selesai === "1";
   const today = todayJakarta();
   const tomorrow = todayJakarta(1);
   const [items, works, allDreams, { habits, logs }, limit, syukur] = await Promise.all([
@@ -42,11 +46,22 @@ export default async function TodayPage() {
   ]);
   const [fin, finToday, acc, teamTasks, team] = await Promise.all([getFinance(today.slice(0, 7)), getFinToday(), getAccount(), getMyTeamTasks(today, tomorrow), getTeamState()]);
   const [teamItemsAll, projectDue, dueSoon, alerts] = await Promise.all([getMyTeamItems(today, tomorrow), getProjectDue(), getDueSoon(3), getManagedAlerts(today)]);
+  const [journey, lesson, review, events] = await Promise.all([getJourney(), getNextLesson(), getLastReview(), getEvents()]);
+  // Minggu (WIB): saatnya Rapor Mingguan bila belum diisi 6 hari terakhir.
+  const sunday = new Date(`${today}T00:00:00Z`).getUTCDay() === 0;
+  const reviewDue = sunday && (!review || Date.now() - new Date(review.created_at).getTime() > 6 * 86_400_000);
+  // Event yang tinggal kurang dari 3 hari.
+  const soonEvents = (events ?? []).filter((e) => {
+    const d = new Date(e.starts_at).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+    return d >= today && daysBetween(today, d) < 3 && new Date(e.starts_at).getTime() + e.duration_min * 60_000 > Date.now();
+  });
   const teamItems = teamItemsAll.filter((i) => (i.plan_date ?? today) <= today);
   // Project yang sudah waktunya dibayar (perkiraan tanggal bayar / tanggal selesai lewat) tapi belum lunas.
   const toCollect = projectDue.list.filter((p) => (p.pay_due ?? p.end_date ?? "9999") <= today);
   const simple = team.simple;
   const teamNow = teamTasks.filter((t) => t.plan_date <= today);
+  const teamLate = teamNow.filter((t) => isLate(t, today));
+  const teamOnTime = teamNow.filter((t) => !isLate(t, today));
   const teamTomorrow = teamTasks.filter((t) => t.plan_date > today && t.status === "open");
   const plus = acc.plan === "plus" || isAdmin(acc.role);
   const dreams = allDreams.filter((d) => d.status === "active");
@@ -72,8 +87,8 @@ export default async function TodayPage() {
     const work = workOf(a.work_id)?.name;
     const meta = [dreamOf(a) && `✨ ${dreamOf(a)}`, (a.followups ?? 0) > 0 && `dilanjutkan ${a.followups}x`, age > 0 && st === "open" && `${age} hari berjalan`].filter(Boolean);
     return (
-      <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
-        {mode === "today" ? (
+      <li className={`flex flex-wrap items-center gap-x-3 gap-y-2 py-3 ${mode === "overdue" ? "-mx-2 rounded-xl bg-danger/5 px-2" : ""}`}>
+        {mode !== "later" ? (
           <form action={toggleDaily} className="shrink-0">
             <input type="hidden" name="id" value={a.id} />
             <input type="hidden" name="done" value={String(st === "done")} />
@@ -82,13 +97,13 @@ export default async function TodayPage() {
             </PendingButton>
           </form>
         ) : (
-          <Clock className={`ml-2 h-5 w-5 shrink-0 ${mode === "overdue" ? "text-gold" : "text-muted"}`} />
+          <Clock className="ml-2 h-5 w-5 shrink-0 text-muted" />
         )}
         <span className="min-w-0 flex-1">
           <span className={`block text-[15px] ${st === "done" ? "text-muted line-through" : "text-ink"}`}>{a.title}</span>
           <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted">
             <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-semibold text-heading">🎯 {work ?? "Rencana pribadi"}</span>
-            {meta.length > 0 && <span>{meta.join(" · ")}</span>}
+            {meta.length > 0 && <span className={mode === "overdue" ? "font-medium text-danger" : ""}>{meta.join(" · ")}</span>}
           </span>
         </span>
         {st === "open" && mode !== "later" && (
@@ -97,13 +112,13 @@ export default async function TodayPage() {
               <input type="hidden" name="id" value={a.id} />
               <input type="hidden" name="to" value={mode === "overdue" ? "today" : "tomorrow"} />
               <PendingButton className="rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-heading hover:border-gold">
-                {mode === "overdue" ? "Kerjakan hari ini" : "Lanjut besok"}
+                {mode === "overdue" ? "Jadwal ulang ke hari ini" : "Lanjut besok"}
               </PendingButton>
             </form>
             <form action={closeDaily}>
               <input type="hidden" name="id" value={a.id} />
               <PendingButton className="flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-muted hover:border-danger hover:text-danger" title="Tutup: tidak dilanjutkan">
-                <X className="h-3.5 w-3.5" /> Tutup
+                <X className="h-3.5 w-3.5" /> {mode === "overdue" ? "Batal" : "Tutup"}
               </PendingButton>
             </form>
           </span>
@@ -136,6 +151,39 @@ export default async function TodayPage() {
         <p className="eyebrow">Hari ini</p>
         <h1 className="text-2xl font-bold tracking-tight text-heading">{tanggalPanjang(today)}</h1>
       </header>
+
+      {justDone && (
+        <section className="rounded-2xl border border-gold/50 bg-gold-soft p-4 text-sm text-heading">
+          <b>🎉 Selamat, perjalanan 5 langkah Anda selesai!</b> Mulai sekarang EClub langsung membuka halaman ini setiap kali dibuka. Statistik dan gambaran besar ada di Home, termasuk tombol untuk memperbarui langkah-langkah Anda.
+        </section>
+      )}
+
+      {!journey.setupDone && !simple && journey.next && (
+        <Link href={journey.next.href} className="flex items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft px-4 py-3 text-sm hover:brightness-95">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-white">{journey.current}/5</span>
+          <span className="min-w-0 flex-1">
+            <b className="block text-heading">Setup Anda belum selesai ({journey.pct}%)</b>
+            <span className="block truncate text-xs text-muted">Berikutnya: {journey.next.label}</span>
+          </span>
+          <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
+        </Link>
+      )}
+
+      {soonEvents.map((e) => {
+        const d = daysBetween(today, new Date(e.starts_at).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }));
+        return (
+          <Link key={e.id} href="/event" className="flex items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3 text-sm hover:border-gold">
+            <span className="text-xl">📅</span>
+            <span className="min-w-0 flex-1">
+              <b className="block truncate text-heading">{e.title}</b>
+              <span className="text-xs text-muted">
+                {d === 0 ? "Hari ini" : d === 1 ? "Besok" : "Lusa"}, {new Date(e.starts_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" })} WIB · {e.registered ? "Anda terdaftar ✓" : "belum daftar"}
+              </span>
+            </span>
+            <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
+          </Link>
+        );
+      })}
 
       {/* 1. Mimpi yang sedang diupayakan: geser ke samping, hemat tempat. */}
       {!simple && (
@@ -196,13 +244,27 @@ export default async function TodayPage() {
             <ProgressBar value={pct} tone="brand" />
           </div>
         )}
+        {(overdue.length > 0 || teamLate.length > 0) && (
+          <div className="mt-3 rounded-xl border border-danger/30 p-3">
+            <p className="text-sm font-bold text-danger">⚠️ Terlambat ({overdue.length + teamLate.length})</p>
+            <p className="text-xs text-muted">Sudah selesai? Centang. Masih perlu? Jadwal ulang ke hari ini. Sudah tidak perlu? Batalkan. Membatalkan bukan gagal.</p>
+            <ul className="mt-1 divide-y divide-line">
+              {overdue.map((a) => (
+                <Row key={a.id} a={a} mode="overdue" />
+              ))}
+              {teamLate.map((t) => (
+                <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} />
+              ))}
+            </ul>
+          </div>
+        )}
         {total === 0 && <p className="mt-3 text-sm text-muted">{simple ? "Belum ada tugas untuk hari ini." : "Belum ada rencana untuk hari ini. Tulis 1 sampai 3 hal terpenting dulu."}</p>}
         {total > 0 && (
           <ul className="mt-1 divide-y divide-line">
             {todays.filter((a) => statusOf(a) !== "done").map((a) => (
               <Row key={a.id} a={a} mode="today" />
             ))}
-            {teamNow.filter((t) => t.status !== "done").map((t) => (
+            {teamOnTime.filter((t) => t.status !== "done").map((t) => (
               <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} />
             ))}
             {todays.filter((a) => statusOf(a) === "done").map((a) => (
@@ -241,17 +303,6 @@ export default async function TodayPage() {
           </div>
         )}
 
-        {overdue.length > 0 && (
-          <div className="mt-4 rounded-xl border border-gold/40 p-3">
-            <p className="text-sm font-bold text-heading">⏳ Tertunda dari hari sebelumnya ({overdue.length})</p>
-            <p className="text-xs text-muted">Kerjakan hari ini, atau tutup kalau memang sudah tidak perlu. Menutup bukan gagal.</p>
-            <ul className="mt-1 divide-y divide-line">
-              {overdue.map((a) => (
-                <Row key={a.id} a={a} mode="overdue" />
-              ))}
-            </ul>
-          </div>
-        )}
 
         {(later.length > 0 || teamTomorrow.length > 0) && (
           <details className="mt-3 rounded-xl bg-paper px-3 py-2">
@@ -406,6 +457,29 @@ export default async function TodayPage() {
           <span className="mt-1 block text-muted">Selain tugas kerja, EClub membantu Anda menulis mimpi, merapikan keuangan, dan membuat rencana harian menuju mimpi itu. Pelan-pelan saja, 5 langkah.</span>
           <span className="mt-2 inline-flex items-center gap-1 font-semibold text-brand">
             Lihat 5 langkahnya <ArrowRight className="h-4 w-4" />
+          </span>
+        </Link>
+      )}
+
+      {reviewDue && !simple && (
+        <Link href="/evaluasi#mingguan" className="flex items-center gap-3 rounded-2xl bg-brand p-4 text-white shadow-soft hover:brightness-110">
+          <span className="text-2xl">🏆</span>
+          <span className="min-w-0 flex-1 text-sm">
+            <b className="block">Hari Minggu: waktunya Rapor Mingguan</b>
+            <span className="text-white/75">2 menit: apa yang berhasil, apa yang diperbaiki, fokus minggu depan.</span>
+          </span>
+          <ArrowRight className="h-5 w-5 shrink-0 text-gold" />
+        </Link>
+      )}
+
+      {lesson && !simple && (
+        <Link href={`/learn/${lesson.slug}/${lesson.lessonId}`} className="flex items-center gap-2 rounded-xl px-1 text-sm hover:underline">
+          <span>🎓</span>
+          <span className="min-w-0 flex-1 truncate text-muted">
+            Lanjut belajar: <b className="text-heading">{lesson.title}</b>
+          </span>
+          <span className="shrink-0 text-xs text-muted">
+            {lesson.done}/{lesson.total}
           </span>
         </Link>
       )}

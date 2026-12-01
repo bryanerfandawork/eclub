@@ -5,7 +5,10 @@ import { compactRupiah, dreamProgress, greeting, rupiah, todayJakarta } from "@/
 import { AssistantHome } from "@/components/assistant-home";
 import { getJourney } from "@/lib/steps-server";
 import { getMe } from "@/lib/me";
-import { JourneyCard, JourneyMini } from "@/components/journey-card";
+import { JourneyCard } from "@/components/journey-card";
+import { JourneyUpdate } from "@/components/journey-update";
+import { HomeOverview } from "@/components/home-overview";
+import { getAffiliate } from "@/lib/affiliate";
 import { PLACEMENT_KEY } from "@/lib/placement";
 import { getDiscResult } from "@/lib/disc/server";
 import { DiscSummary } from "@/components/disc-summary";
@@ -30,8 +33,7 @@ import { WorkHome } from "@/components/team/work-home";
 
 export const metadata = { title: "Dashboard" };
 
-export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ selesai?: string }> }) {
-  const justDone = (await searchParams).selesai === "1";
+export default async function DashboardPage() {
   const today = todayJakarta();
   // Member dari undangan tim yang belum menulis mimpi: Home sederhana (target harian & pekerjaan saja).
   const team = await getTeamState();
@@ -55,8 +57,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     isDemoMode ? null : getMe(),
   ]);
   const incomeSum = income ? summarize(income, dreams) : null;
+  const aff = share.eligible && share.code ? await getAffiliate() : null;
   const nowMs = Date.now();
-  const nextEvent = (events ?? []).filter((e) => new Date(e.starts_at).getTime() + e.duration_min * 60_000 > nowMs).sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0];
+  const upcoming = (events ?? []).filter((e) => new Date(e.starts_at).getTime() + e.duration_min * 60_000 > nowMs).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  const nextEvent = upcoming[0];
   const eventDays = nextEvent ? Math.round((new Date(new Date(nextEvent.starts_at).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" })).getTime() - new Date(today).getTime()) / 86_400_000) : 0;
   const eventPrice = nextEvent ? (account.plan === "plus" ? nextEvent.plus_price : nextEvent.price) : 0;
   const b = me?.row;
@@ -74,12 +78,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <h1 className="text-[28px] font-bold tracking-tight text-heading lg:text-[34px]">{firstName} 👋</h1>
         <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted italic">✨ {motivationOfDay(today)}</p>
       </section>
-
-      {justDone && journey.setupDone && (
-        <section className="animate-rise rounded-2xl border border-gold/50 bg-gold-soft p-4 text-sm text-heading">
-          <b>🎉 Selamat, perjalanan 5 langkah Anda selesai!</b> Mulai sekarang EClub langsung membuka halaman <b>Hari ini</b>: rencana, tugas, kebiasaan, dan lapor keuangan. Home tetap berisi gambaran besar dan statistik Anda.
-        </section>
-      )}
 
       {!journey.setupDone && <JourneyCard j={journey} />}
 
@@ -139,6 +137,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       <AssistantHome streak={stats.streak} />
 
+      <HomeOverview />
+
+      {journey.setupDone && <JourneyUpdate />}
+
       <TeamCard />
 
       <PushToggle publicKey={vapid} variant="card" />
@@ -169,6 +171,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </span>
           </span>
           <ArrowRight className="h-5 w-5 shrink-0 text-brand" />
+        </Link>
+      )}
+
+      {upcoming.length > 1 && (
+        <Link href="/event" className="-mt-3 block px-1 text-xs font-semibold text-brand lg:-mt-5">
+          +{upcoming.length - 1} event lainnya: {upcoming.slice(1, 3).map((e) => e.title).join(", ")}
+          {upcoming.length > 3 ? ", …" : ""} ›
         </Link>
       )}
 
@@ -300,6 +309,23 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 <Link href="/affiliate" className="font-semibold text-brand">Link kelas & event ›</Link>
               </p>
             </div>
+            {aff && (
+              <Link href="/affiliate" className="grid grid-cols-3 gap-2 text-center text-xs lg:w-72">
+                {(
+                  [
+                    ["Siap dicairkan", aff.available],
+                    ["Menunggu", aff.pending],
+                    ["Sudah cair", aff.paid],
+                  ] as const
+                ).map(([l, v]) => (
+                  <span key={l} className="rounded-xl bg-white/80 px-2 py-2">
+                    <b className="block text-sm text-heading">{compactRupiah(v)}</b>
+                    <span className="text-muted">{l}</span>
+                  </span>
+                ))}
+                <span className="col-span-3 text-muted">{aff.referrals} teman mendaftar · {aff.buyers} membeli</span>
+              </Link>
+            )}
             <ShareRef url={refUrl("/", share.code)} text={`Aku pakai EClub buat menata mimpi, keuangan, dan belajar bisnis step by step. Coba gratis ya. Pakai kode *${share.code}* biar hemat ${share.discount}% kalau upgrade:`} compact />
           </div>
         </section>
@@ -314,7 +340,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </Link>
       )}
 
-      {journey.setupDone && <JourneyMini />}
     </div>
   );
 }

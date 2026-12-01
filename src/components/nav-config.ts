@@ -55,7 +55,8 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
   {
     section: "Utama",
     items: [
-      { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+      { label: "Hari ini", href: "/today", icon: CalendarCheck2 },
+      { label: "Home & statistik", href: "/dashboard", icon: LayoutDashboard },
       { label: "Perjalanan 5 Langkah", href: "/journey", icon: Route },
       { label: "Aktivitas", href: "/tim", icon: FolderKanban, team: true },
     ],
@@ -100,7 +101,6 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
   {
     section: "5 · Evaluasi",
     items: [
-      { label: "Laporan Harian", href: "/today", icon: CalendarCheck2 },
       { label: "Jurnal Syukur", href: "/kebiasaan", icon: HandHeart },
       { label: "Evaluasi Berkala", href: "/evaluasi", icon: Route },
       { label: "My Progress", href: "/progress", icon: BarChart3 },
@@ -139,8 +139,8 @@ export const simpleSidebarNav: { section: string; items: NavItem[] }[] = [
   {
     section: "Pekerjaan",
     items: [
-      { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-      { label: "Laporan Harian", href: "/today", icon: CalendarCheck2 },
+      { label: "Hari ini", href: "/today", icon: CalendarCheck2 },
+      { label: "Home", href: "/dashboard", icon: LayoutDashboard },
       { label: "Aktivitas", href: "/tim", icon: FolderKanban },
     ],
   },

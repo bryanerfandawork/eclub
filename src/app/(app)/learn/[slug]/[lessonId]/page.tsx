@@ -90,7 +90,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
       {canWatch && (
         <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-gold/40 bg-gold-soft p-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-heading">
-            <b>Ilmu baru terasa setelah dipraktikkan.</b> Jadikan satu rencana aksi besok, nanti diingatkan di Laporan Harian.
+            <b>Ilmu baru terasa setelah dipraktikkan.</b> Jadikan satu rencana aksi besok, nanti diingatkan di halaman Hari ini.
           </p>
           <QuickPlan title={`Praktik: ${lesson.title}`} date={todayJakarta(1)} label="Praktikkan besok" />
         </div>

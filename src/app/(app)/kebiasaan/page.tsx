@@ -41,7 +41,7 @@ export default async function SyukurPage() {
             <Repeat className="h-5 w-5 shrink-0 text-gold" />
             <span className="min-w-0 flex-1 text-sm">
               <span className="block font-semibold text-heading">Kebiasaan & rencana aksi</span>
-              <span className="block text-muted">Sekarang dicentang di Laporan Harian.</span>
+              <span className="block text-muted">Sekarang dicentang di halaman Hari ini.</span>
             </span>
             <ArrowRight className="h-4 w-4 text-muted" />
           </Link>

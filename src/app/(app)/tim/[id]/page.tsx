@@ -121,7 +121,7 @@ export default async function WorkspacePage({
 
       {sp.gabung === "1" && (
         <p className="mb-5 rounded-2xl border border-gold/50 bg-gold-soft p-4 text-sm text-heading">
-          🎉 Anda sudah bergabung. Tugas untuk Anda akan muncul otomatis di <Link href="/today" className="font-semibold text-brand">Laporan Harian</Link>.
+          🎉 Anda sudah bergabung. Tugas untuk Anda akan muncul otomatis di <Link href="/today" className="font-semibold text-brand">halaman Hari ini</Link>.
         </p>
       )}
 
@@ -443,7 +443,7 @@ export default async function WorkspacePage({
               </section>
             )}
             <section className="rounded-2xl border border-line bg-white p-5 text-sm text-muted">
-              <b className="text-heading">Cara kerjanya:</b> {wsKindLabel(ws)} → {L.toLowerCase()} → tugas → checklist. Tugas muncul di Laporan Harian orang yang mengerjakan mulai tanggal yang dipilih. Ia menandai selesai atau &quot;lanjut besok&quot;, dan pemberi tugas langsung dapat notifikasi. Yang terlambat ditandai merah. Klik tugas untuk berdiskusi.
+              <b className="text-heading">Cara kerjanya:</b> {wsKindLabel(ws)} → {L.toLowerCase()} → tugas → checklist. Tugas muncul di halaman Hari ini orang yang mengerjakan mulai tanggal yang dipilih. Ia menandai selesai atau &quot;lanjut besok&quot;, dan pemberi tugas langsung dapat notifikasi. Yang terlambat ditandai merah. Klik tugas untuk berdiskusi.
             </section>
           </aside>
         </div>
@@ -462,7 +462,7 @@ export default async function WorkspacePage({
           <section className="card h-fit p-5 lg:col-span-2">
             <h2 className="font-bold text-heading">{ws.archived ? "Aktifkan lagi" : "Arsipkan"}</h2>
             <p className="mt-1 text-sm text-muted">
-              {ws.archived ? "Aktivitas kembali berjalan dan tugasnya muncul lagi di Laporan Harian anggota." : "Untuk yang sudah selesai. Tugas tidak lagi muncul di Laporan Harian anggota, tapi riwayat dan statusnya tetap tersimpan."}
+              {ws.archived ? "Aktivitas kembali berjalan dan tugasnya muncul lagi di halaman Hari ini anggota." : "Untuk yang sudah selesai. Tugas tidak lagi muncul di halaman Hari ini anggota, tapi riwayat dan statusnya tetap tersimpan."}
             </p>
             <form action={archiveWorkspace} className="mt-3">
               <input type="hidden" name="id" value={id} />

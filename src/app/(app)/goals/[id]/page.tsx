@@ -120,7 +120,7 @@ export default async function DreamDetailPage({ params, searchParams }: { params
           </ul>
           {actions.length === 0 && <p className="mt-2 text-sm text-muted">Pecah mimpi ini menjadi langkah kecil yang bisa dikerjakan minggu ini.</p>}
           <AddActionForm dreamId={d.id} />
-          {actions.some((a) => !a.done) && <p className="mt-2 text-xs text-muted">Tekan “Kerjakan hari ini” supaya langkah masuk ke Laporan Harian dan diingatkan malam hari.</p>}
+          {actions.some((a) => !a.done) && <p className="mt-2 text-xs text-muted">Tekan “Kerjakan hari ini” supaya langkah masuk ke halaman Hari ini dan diingatkan malam hari.</p>}
         </section>
 
         <aside className="space-y-5 lg:col-span-2">

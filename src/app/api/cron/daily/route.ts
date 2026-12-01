@@ -62,6 +62,22 @@ export async function GET(request: Request) {
     } catch (e) {
       console.error("income month push", e);
     }
+    // Member yang sudah menyelesaikan setup 5 langkah (ritme_ack): ajakan bulanan memperbarui kondisi & rencana.
+    // Yang berpenghasilan tidak tetap sudah mendapat pengingat di atas, jadi tidak dikirimi dua kali.
+    try {
+      const [{ data: done }, { data: irr }] = await Promise.all([
+        admin.from("assessment_results").select("user_id").eq("assessment_key", "ritme_ack").limit(20000),
+        admin.from("income_profiles").select("user_id").contains("sources", [{ irregular: true }]),
+      ]);
+      const skip = new Set((irr ?? []).map((r) => r.user_id as string));
+      const ids = [...new Set((done ?? []).map((r) => r.user_id as string))].filter((id) => !skip.has(id));
+      for (let i = 0; i < ids.length; i += 200) {
+        const { data: subs } = await admin.from("push_subscriptions").select("id, user_id, endpoint, p256dh, auth").in("user_id", ids.slice(i, i + 200));
+        if (subs?.length) pushed += await sendPushToSubs(admin, subs, { title: "Bulan baru, cek arah lagi 🧭", body: "Ada yang berubah bulan lalu? Perbarui penghasilan, pengeluaran, dan rencana Anda. 2 menit saja.", url: "/dashboard#perbarui", tag: "journey-month" });
+      }
+    } catch (e) {
+      console.error("journey month push", e);
+    }
   }
   if (!waConfigured()) return NextResponse.json({ ok: true, pushed, sent: 0 });
   MAX_PER_RUN = Math.min(70, Math.max(1, Number(setting("wa_daily_max")) || 40));

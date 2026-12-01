@@ -85,7 +85,7 @@ export default async function RutinitasPage() {
       <section className="mt-5 flex gap-3 rounded-2xl border border-gold/40 bg-gold-soft/40 p-4 text-sm text-ink lg:mt-6">
         <BellRing className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
         <p>
-          <b>Setelah ini, EClub jadi asisten harian Anda.</b> Setiap hari Anda cukup membuka <Link href="/today" className="font-semibold text-brand underline">Laporan Harian</Link>: centang kebiasaan, tulis rencana aksi per pekerjaan, lalu tandai selesai, lanjut besok, atau tutup. Malam hari kami ingatkan yang belum selesai.
+          <b>Setelah ini, EClub jadi asisten harian Anda.</b> Setiap hari Anda cukup membuka <Link href="/today" className="font-semibold text-brand underline">halaman Hari ini</Link>: centang kebiasaan, tulis rencana aksi per pekerjaan, lalu tandai selesai, lanjut besok, atau tutup. Malam hari kami ingatkan yang belum selesai.
         </p>
       </section>
       {dreams.length === 0 && (

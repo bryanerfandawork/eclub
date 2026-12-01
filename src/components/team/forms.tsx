@@ -132,7 +132,7 @@ function TaskFields({
               </label>
             ))}
           </div>
-          <p className="mt-1 text-[11px] text-muted">Tugas juga muncul di Laporan Harian mereka, dan mereka bisa menandai selesai.</p>
+          <p className="mt-1 text-[11px] text-muted">Tugas juga muncul di halaman Hari ini mereka, dan mereka bisa menandai selesai.</p>
         </details>
       )}
       {sections !== null && (
