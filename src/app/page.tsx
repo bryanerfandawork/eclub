@@ -92,16 +92,16 @@ const FEATURE_GROUPS: { step: string; items: Feature[] }[] = [
     step: "Action plan & harian",
     items: [
       { icon: Crosshair, title: "Target Jualan Harian", desc: "Dari mimpi ke angka harian: berapa yang disisihkan dan berapa produk yang harus terjual hari ini.", plan: "Gratis" },
-      { icon: CalendarCheck2, title: "Asisten & Laporan Harian", desc: "Rencana aksi, pekerjaan rutin, dan kebiasaan yang terhubung ke mimpi. Diingatkan pagi dan malam.", plan: "Gratis + Plus" },
+      { icon: CalendarCheck2, title: "Asisten Hari ini", desc: "Satu halaman tiap pagi: mimpi yang diupayakan, rencana aksi & tugas aktivitas dalam satu daftar, kebiasaan, dan lapor keuangan.", plan: "Gratis + Plus" },
       { icon: Heart, title: "Kebiasaan & Jurnal Syukur", desc: "Pantau kebiasaan baik setiap hari dan tutup hari dengan rasa syukur supaya semangat tetap menyala.", plan: "Gratis + Plus" },
-      { icon: FolderKanban, title: "Aktivitas", desc: "Usaha, project, kuliah, komunitas, pengajian, atau buatan sendiri: bagian, tugas, checklist, papan, tugas berulang, dan diskusi.", plan: "Plus" },
+      { icon: FolderKanban, title: "Aktivitas", desc: "Usaha, project, kuliah, komunitas, pengajian, atau buatan sendiri: bagian, tugas, checklist, papan, tugas berulang, dan diskusi. Akun gratis bisa mulai dengan project.", plan: "Gratis + Plus" },
       { icon: Briefcase, title: "Keuangan Project", desc: "Nilai project, biaya, pembayaran klien, laba bersih, lalu bagi labanya ke mimpi-mimpi Anda.", plan: "Plus" },
     ],
   },
   {
     step: "Evaluasi & tumbuh",
     items: [
-      { icon: BarChart3, title: "Rapor Mingguan & Progres", desc: "Setiap Minggu: berapa persen rencana selesai dan mimpi mana yang paling maju.", plan: "Gratis" },
+      { icon: BarChart3, title: "Rapor Mingguan & Gambaran Besar", desc: "Setiap Minggu: berapa persen rencana selesai dan mimpi mana paling maju. Home merangkum posisi SEF, kekayaan bersih, dan utang-piutang.", plan: "Gratis" },
       { icon: Wallet, title: "Laba Rugi & HPP", desc: "Hitung HPP per produk, simpan daftar produk, dan lihat laba rugi otomatis yang bisa dicetak.", plan: "Gratis + Plus" },
       { icon: FileSpreadsheet, title: "Laporan Keuangan Lengkap", desc: "Arus kas, laba rugi, dan neraca otomatis dari catatan harian. Unduh Excel atau PDF.", plan: "Plus" },
       { icon: BookOpen, title: "Kelas Berjenjang & Sertifikat", desc: "Kelas mengikuti tahapan SEF. Tuntaskan satu tahap, dapat sertifikat yang bisa dicek keasliannya.", plan: "Gratis + Plus" },
@@ -114,10 +114,10 @@ const FEATURE_GROUPS: { step: string; items: Feature[] }[] = [
 const PAINS = [
   { pain: "Sibuk setiap hari, tapi tidak yakin sedang menuju ke mana.", gain: "My Life dan Dream Planner merumuskan arah, lalu setiap rencana harian ditautkan ke mimpi yang ingin Anda capai." },
   { pain: "Punya banyak mimpi, tapi selalu tertunda karena tidak tahu mulai dari mana.", gain: "Mimpi dipecah jadi angka, tanggal, tabungan harian, dan langkah aksi yang bisa langsung dijadwalkan hari ini." },
-  { pain: "Semangat di awal, lalu hilang setelah seminggu.", gain: "Laporan Harian 3 menit, pengingat pagi dan malam, serta Rapor Mingguan menjaga api tetap menyala." },
+  { pain: "Semangat di awal, lalu hilang setelah seminggu.", gain: "Halaman Hari ini cukup 3 menit, pengingat pagi dan malam, serta Rapor Mingguan menjaga api tetap menyala." },
   { pain: "Sudah jualan, tapi tidak tahu sebenarnya untung berapa.", gain: "Kalkulator HPP, kantong usaha terpisah, dan Target Harian menunjukkan untung per produk dan target jual hari ini." },
   { pain: "Uang pribadi, usaha, dan titipan orang tercampur jadi satu.", gain: "Buku usaha, keluarga, dan kas bersama dipisah. Talangan pribadi untuk usaha tercatat sebagai piutang, jadi tidak ada yang hilang jejak." },
-  { pain: "Tim jalan sendiri-sendiri, tugas sering lupa dikerjakan.", gain: "Aktivitas membagi tugas lengkap dengan PIC dan tenggat, dan tugas itu langsung muncul di Laporan Harian tiap anggota." },
+  { pain: "Tim jalan sendiri-sendiri, tugas sering lupa dikerjakan.", gain: "Aktivitas membagi tugas lengkap dengan PIC dan tenggat, dan tugas itu langsung muncul di halaman Hari ini tiap anggota." },
   { pain: "Ikut banyak seminar, tapi ilmunya tidak pernah dipraktikkan.", gain: "Setiap materi kelas bisa dijadikan rencana aksi besok dengan satu tombol, lalu dikawal sampai selesai." },
 ];
 
@@ -126,7 +126,7 @@ const CHAIN: { icon: typeof Heart; title: string; desc: string }[] = [
   { icon: Wallet, title: "Tabungan di kantong", desc: "Rp33.000 per hari disisihkan di kantong pilihan." },
   { icon: Crosshair, title: "Target harian", desc: "Cukup jual 7 keripik hari ini." },
   { icon: CalendarCheck2, title: "Rencana & kebiasaan", desc: "Aksi hari ini dan kebiasaan yang mendukung mimpi." },
-  { icon: FolderKanban, title: "Tugas tim", desc: "Pekerjaan tim ikut masuk laporan harian." },
+  { icon: FolderKanban, title: "Tugas tim", desc: "Tugas aktivitas ikut masuk daftar Hari ini, diberi label." },
   { icon: BarChart3, title: "Rapor Mingguan", desc: "Lihat mimpi mana yang paling maju minggu ini." },
 ];
 
@@ -173,15 +173,16 @@ function PhoneMockup() {
               </p>
             ))}
           </div>
-          <div className="flex items-center gap-2 rounded-2xl border border-line bg-white p-2.5">
-            <div className="flex h-12 w-16 shrink-0 items-end justify-center gap-1">
-              {[["#b42318", 70], ["#c6a15b", 90], ["#2f7d5b", 40], ["#1f4f8b", 55]].map(([c, h]) => (
-                <span key={c} className="w-2.5 rounded-t" style={{ background: c as string, height: `${h}%` }} />
-              ))}
+          <div className="grid grid-cols-2 gap-2">
+            <div className="rounded-2xl border border-line bg-white p-2.5">
+              <p className="text-[9px] font-semibold tracking-widest text-gold uppercase">Kebiasaan</p>
+              <p className="mt-0.5 text-sm font-bold text-heading">2/3</p>
+              <p className="text-[9px] text-muted">Tahajud ✓ · Baca ✓</p>
             </div>
-            <div>
-              <p className="text-[9px] font-semibold tracking-widest text-gold uppercase">Gaya Diri</p>
-              <p className="text-sm font-bold text-heading">Si Penyemangat</p>
+            <div className="rounded-2xl border border-gold/50 bg-white p-2.5">
+              <p className="text-[9px] font-semibold tracking-widest text-gold uppercase">Keuangan</p>
+              <p className="mt-0.5 text-sm font-bold text-heading">+Rp450rb</p>
+              <p className="text-[9px] font-semibold text-brand">Belum lapor</p>
             </div>
           </div>
         </div>
@@ -209,6 +210,9 @@ export default async function Home() {
   const teamM = Number(settings.team_max_monthly) || 5;
   const teamY = Number(settings.team_max_yearly) || 15;
   const ai = aiConfigured();
+  const freeProj = features.find((f) => f.key === "team_workspace")?.free_limit ?? 1;
+  const freeMem = Number(settings.team_max_free) || 1;
+  const freeProjText = freeProj > 0 ? `${freeProj} project dengan ${freeMem} anggota` : "";
   const lim = (key: string) => features.find((f) => f.key === key)?.free_limit ?? 3;
   type PubEvent = { id: string; title: string; speaker: string | null; starts_at: string; price: number; plus_price: number; regency: string | null; location: string | null };
   let events: PubEvent[] = [];
@@ -243,9 +247,9 @@ export default async function Home() {
 
   const FAQ = [
     { q: "Apakah EClub hanya untuk pengusaha?", a: "Tidak. EClub untuk siapa saja yang ingin bertumbuh: pelajar, karyawan, profesional, freelancer, maupun pemilik bisnis. Yang kami latih adalah pola pikir entrepreneur, dan kendaraannya bisa karier, usaha, investasi, atau gabungannya." },
-    { q: "Apakah versi gratis benar-benar bisa dipakai?", a: "Ya, gratis selamanya: Perjalanan 5 Langkah, Cek Posisi, Peta Income, Dream Planner, Target Jualan Harian, kalkulator HPP 3 produk, kantong tunai pribadi & usaha, Asisten Harian (3 rencana aksi baru per hari, kebiasaan tidak dihitung), catat keuangan lewat formulir, jurnal syukur, Rapor Mingguan, komunitas, kelas gratis, dan Tes Gaya Diri (hasil dasar). Anda juga bisa membuat 1 project dan bergabung ke aktivitas orang lain secara gratis." },
+    { q: "Apakah versi gratis benar-benar bisa dipakai?", a: `Ya, gratis selamanya: Perjalanan 5 Langkah, Cek Posisi, Peta Income, Dream Planner, Target Jualan Harian, kalkulator HPP 3 produk, kantong tunai pribadi & usaha, Asisten Harian (3 rencana aksi baru per hari, kebiasaan tidak dihitung), catat keuangan lewat formulir, jurnal syukur, Rapor Mingguan, komunitas, kelas gratis, dan Tes Gaya Diri (hasil dasar). Anda juga bisa ${freeProjText ? `membuat ${freeProjText} dan ` : ""}bergabung ke aktivitas orang lain secara gratis.` },
     { q: "Apa bedanya Plus bulanan dan tahunan?", a: `Isinya sama. Tahunan ${saveRp ? `lebih hemat ${rupiah(saveRp)} (${save}%)` : "lebih hemat"} dan pemilik aktivitas bisa mengajak hingga ${teamY} anggota per aktivitas, sedangkan bulanan hingga ${teamM} anggota.` },
-    { q: "Siapa yang perlu Plus di Aktivitas?", a: "Akun gratis bisa membuat 1 project. Untuk perusahaan, kuliah, komunitas, pengajian, jenis buatan sendiri, dan aktivitas tanpa batas, pembuatnya perlu Plus. Anggota yang diundang bisa memakai akun gratis. Tugas bersama muncul di Laporan Harian masing-masing anggota. Pemilik aktivitas tidak bisa melihat mimpi, keuangan, atau kebiasaan pribadi anggota." },
+    { q: "Siapa yang perlu Plus di Aktivitas?", a: `${freeProjText ? `Akun gratis bisa membuat ${freeProjText}. ` : ""}Untuk perusahaan, kuliah, komunitas, pengajian, jenis buatan sendiri, anggota lebih banyak, dan aktivitas tanpa batas, pembuatnya perlu Plus. Anggota yang diundang bisa memakai akun gratis. Tugas bersama muncul di halaman Hari ini masing-masing anggota. Pemilik aktivitas tidak bisa melihat mimpi, keuangan, atau kebiasaan pribadi anggota.` },
     { q: "Apakah uang saya disimpan di EClub?", a: "Tidak. EClub hanya mencatat: uang Anda tetap di dompet, rekening, atau e-wallet Anda sendiri. Kantong dan tabungan mimpi membantu Anda tahu persis berapa uang di setiap tempat dan untuk apa." },
     ...(promo ? [{ q: `Bagaimana cara dapat potongan ${coupon.pct}%?`, a: `Di halaman pembayaran, masukkan kode kupon dari teman Anda yang sudah member Plus. Belum punya? Pakai kode ${coupon.code}. Keduanya sama-sama memotong ${coupon.pct}% harga paket Plus.` }] : []),
     { q: "Bagaimana cara bayar Plus?", a: "Lewat QRIS atau transfer bank. Setelah pembayaran dikonfirmasi admin, Plus langsung aktif di akun Anda." },
@@ -549,7 +553,7 @@ export default async function Home() {
             <p className="eyebrow">Baru · Aktivitas</p>
             <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Mimpi besar jarang dicapai sendirian.</h2>
             <p className="mt-4 text-[17px] leading-relaxed text-white/75">
-              Buat aktivitas untuk usaha, project, kuliah, komunitas, pengajian, atau buat jenis sendiri dengan ikon pilihan Anda. Ajak orang lewat link, lalu bagi tugas. Tugas setiap anggota langsung masuk ke Laporan Harian mereka, jadi tidak ada yang lupa.
+              Buat aktivitas untuk usaha, project, kuliah, komunitas, pengajian, atau buat jenis sendiri dengan ikon pilihan Anda. Ajak orang lewat link, lalu bagi tugas. Tugas setiap anggota langsung masuk ke halaman Hari ini mereka, jadi tidak ada yang lupa.
             </p>
             <ul className="mt-6 space-y-2.5 text-sm text-white/85">
               {[
@@ -560,7 +564,7 @@ export default async function Home() {
                 "Bukti hasil saat tugas selesai, sebut @nama di komentar, dan CC checklist ke rekan",
                 "Peran Pemilik, Editor, dan Anggota",
                 "Progres per orang, target tim, dan hasil tugas bisa jadi tabungan mimpi",
-                "Anggota cukup akun gratis; akun gratis juga bisa membuat 1 project",
+                freeProjText ? `Anggota cukup akun gratis; akun gratis juga bisa membuat ${freeProjText}` : "Anggota cukup akun gratis, hanya pembuat aktivitas yang perlu Plus",
                 "Privasi terjaga: mimpi, keuangan, dan kebiasaan anggota tetap pribadi",
               ].map((t) => (
                 <li key={t} className="flex gap-2">
@@ -778,7 +782,7 @@ export default async function Home() {
                   "Asisten Harian (3 rencana baru/hari)",
                   "Rapor Mingguan & jurnal syukur",
                   "Tes Gaya Diri (hasil dasar) & 8 Wheel",
-                  "1 project berjalan + gabung aktivitas orang lain",
+                  freeProjText ? `${freeProjText} + gabung aktivitas orang lain` : "Gabung aktivitas orang lain",
                   "Komunitas & kelas gratis",
                 ].map((p) => (
                   <li key={p} className="flex gap-2">
