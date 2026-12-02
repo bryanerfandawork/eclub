@@ -23,6 +23,23 @@ function slugify(s: string) {
     .slice(0, 70);
 }
 
+type Db = Awaited<ReturnType<typeof createClient>>;
+
+/** Course hanya boleh Terbit bila punya lesson dan SEMUA lesson sudah ada videonya. */
+async function missingVideos(supabase: Db, courseId: string) {
+  const { data: ls } = await supabase.from("lessons").select("id, title").eq("course_id", courseId).order("sort");
+  const ids = (ls ?? []).map((l) => l.id);
+  const { data: vids } = ids.length ? await supabase.from("lesson_videos").select("lesson_id").in("lesson_id", ids) : { data: [] };
+  const has = new Set((vids ?? []).map((v) => v.lesson_id));
+  return { total: ids.length, missing: (ls ?? []).filter((l) => !has.has(l.id)).map((l) => l.title as string) };
+}
+
+function notReadyMsg(r: { total: number; missing: string[] }) {
+  if (!r.total) return "belum ada lesson";
+  const names = r.missing.slice(0, 3).map((t) => `"${t}"`).join(", ");
+  return `${r.missing.length} lesson belum ada videonya (${names}${r.missing.length > 3 ? ", dst." : ""})`;
+}
+
 export async function toggleLessonDone(formData: FormData) {
   if (isDemoMode) return;
   const lessonId = String(formData.get("lesson_id"));
@@ -56,6 +73,14 @@ export async function saveCourse(_: FormState, formData: FormData): Promise<Form
     sef_step: SEF_KEYS.includes(String(formData.get("sef_step"))) ? String(formData.get("sef_step")) : null,
   };
   const supabase = await createClient();
+  let held = "";
+  if (row.status === "published") {
+    const r = id ? await missingVideos(supabase, id) : { total: 0, missing: [] };
+    if (!r.total || r.missing.length) {
+      row.status = "draft";
+      held = notReadyMsg(r);
+    }
+  }
   const res = id
     ? await supabase.from("courses").update(row).eq("id", id).select("id").single()
     : await supabase.from("courses").insert(row).select("id").single();
@@ -63,7 +88,8 @@ export async function saveCourse(_: FormState, formData: FormData): Promise<Form
   revalidatePath("/learn", "layout");
   revalidatePath("/admin/kursus", "layout");
   if (!id) redirect(`/admin/kursus/${res.data.id}`);
-  return { message: "Course tersimpan." };
+  if (held) return { error: `Course tersimpan sebagai Draf karena ${held}. Lengkapi videonya dulu, lalu pilih Terbit lagi.` };
+  return { message: row.status === "published" ? "Course tersimpan dan sudah tampil ke member." : "Course tersimpan sebagai Draf (belum tampil ke member)." };
 }
 
 export async function deleteCourse(formData: FormData) {
@@ -107,9 +133,21 @@ export async function saveLesson(_: FormState, formData: FormData): Promise<Form
   } else if (id && formData.get("clear_video") === "on") {
     await supabase.from("lesson_videos").delete().eq("lesson_id", lessonId);
   }
+  // Lesson tanpa video di course yang sudah Terbit: course otomatis kembali jadi Draf supaya member tidak melihat materi yang belum siap.
+  let hidden = false;
+  const { data: course } = await supabase.from("courses").select("status").eq("id", courseId).maybeSingle();
+  if (course?.status === "published") {
+    const r = await missingVideos(supabase, courseId);
+    if (r.missing.length) {
+      await supabase.from("courses").update({ status: "draft" }).eq("id", courseId);
+      hidden = true;
+    }
+  }
   revalidatePath("/learn", "layout");
-  revalidatePath(`/admin/kursus/${courseId}`);
-  return { message: id ? "Lesson diperbarui." : "Lesson ditambahkan." };
+  revalidatePath("/admin/kursus", "layout");
+  const base = id ? "Lesson diperbarui." : "Lesson ditambahkan.";
+  if (hidden) return { error: `${base} Course ini otomatis kembali jadi Draf (disembunyikan dari member) karena ada lesson yang belum punya video. Terbitkan lagi setelah semua video lengkap.` };
+  return { message: base };
 }
 
 export async function deleteLesson(formData: FormData) {
