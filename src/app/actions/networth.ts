@@ -66,7 +66,7 @@ export async function addAsset(_: FormState, fd: FormData): Promise<FormState> {
   if (limit !== null) {
     const { count, error } = await supabase.from("fin_assets").select("id", { count: "exact", head: true }).eq("status", "active").eq("side", "asset").neq("kind", "receivable");
     if (error) return { error: NEED_SQL };
-    if ((count ?? 0) >= limit) return { error: `Paket gratis bisa mencatat ${limit} aset/investasi. Upgrade ke Plus untuk mencatat semuanya dan melihat harga terkini.` };
+    if ((count ?? 0) >= limit) return { error: limit === 0 ? "Catat aset & investasi khusus member Plus. Upgrade atau coba Trial Plus untuk membukanya." : `Paket gratis bisa mencatat ${limit} aset/investasi. Upgrade ke Plus untuk mencatat semuanya dan melihat harga terkini.` };
   }
   const pocket = mode === "buy" ? await personalPocket(String(fd.get("pocket_id") ?? "")) : null;
   if (mode === "buy" && !pocket) return { error: "Pilih kantong pribadi asal uangnya." };
@@ -264,7 +264,7 @@ export async function buyInvestmentFromCatat(fd: FormData): Promise<FormState> {
       const { count } = await supabase.from("fin_assets").select("id", { count: "exact", head: true }).eq("status", "active").eq("side", "asset").neq("kind", "receivable");
       if ((count ?? 0) >= limit) {
         await supabase.from("fin_transactions").delete().eq("id", tx.id);
-        return { error: `Paket gratis bisa mencatat ${limit} aset/investasi. Tambahkan ke investasi yang sudah ada (nama yang sama), atau upgrade ke Plus.` };
+        return { error: limit === 0 ? "Catat investasi khusus member Plus. Upgrade atau coba Trial Plus untuk membukanya." : `Paket gratis bisa mencatat ${limit} aset/investasi. Tambahkan ke investasi yang sudah ada (nama yang sama), atau upgrade ke Plus.` };
       }
     }
     const { data: na } = await supabase

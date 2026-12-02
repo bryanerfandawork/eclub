@@ -8,6 +8,7 @@ import { getIncomeProfile } from "./income-server";
 import { sourcesFilled } from "./income";
 import { isEmergency } from "./types";
 import { PLACEMENT_KEY } from "./placement";
+import { getLimit } from "./plans";
 
 export const REVIEW_KEY = "weekly_review";
 export const REKAP_KEY = "rekap_ack";
@@ -36,7 +37,7 @@ async function countRows() {
 
 async function getDoneMapRaw(): Promise<Record<string, boolean>> {
   const counts = isDemoMode ? null : countRows();
-  const [profile, dreams, stats, disc, ew, placed, income, review, rekapAck, ritmeAck] = await Promise.all([
+  const [profile, dreams, stats, disc, ew, placed, income, review, rekapAck, ritmeAck, discLimit] = await Promise.all([
     getProfile(),
     getDreams(),
     getProgressStats(),
@@ -47,6 +48,7 @@ async function getDoneMapRaw(): Promise<Record<string, boolean>> {
     getAssessmentResults(REVIEW_KEY, 1),
     getAssessmentResults(REKAP_KEY, 1),
     getAssessmentResults(RITME_KEY, 1),
+    getLimit("disc_test"),
   ]);
   let finance = false;
   let habit = false;
@@ -78,6 +80,8 @@ async function getDoneMapRaw(): Promise<Record<string, boolean>> {
     income: !!income && !!(income.situation.role || income.sources.some((x) => x.role)) && sourcesFilled(income.sources) && income.expenses.some((e) => e.amount > 0),
     finance,
     gaya: !!disc,
+    // Tes Gaya Diri khusus Plus: bagi akun gratis jadi opsional, tidak menahan perjalanan.
+    gaya_locked: !disc && discLimit === 0,
     minat: chips >= 3,
     swot: !!sw && sw.s.length > 0 && sw.w.length > 0 && sw.o.length + sw.t.length > 0,
     aset: !!as && [as.capital, as.social, as.human, as.physical].filter((x) => x.length).length >= 3,
@@ -102,7 +106,7 @@ async function getDoneMapRaw(): Promise<Record<string, boolean>> {
 async function getJourneyRaw(): Promise<Journey> {
   const done = await getDoneMap();
   const steps: JourneyStep[] = STEPS.map((s) => {
-    const items = s.items.map((i) => ({ ...i, done: !!done[i.key] }));
+    const items = s.items.map((i) => ({ ...i, done: !!done[i.key], optional: i.optional || !!done[`${i.key}_locked`], locked: !!done[`${i.key}_locked`] }));
     const req = items.filter((i) => !i.optional);
     const d = req.filter((i) => i.done).length;
     return { ...s, items, done: d, total: req.length, complete: req.length > 0 && d === req.length };

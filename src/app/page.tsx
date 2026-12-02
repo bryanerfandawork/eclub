@@ -47,7 +47,8 @@ import { createClient } from "@/lib/supabase/server";
 import { regencyName } from "@/lib/regions";
 import { Logo } from "@/components/logo";
 import { SEF_PHASES, SEF_STEPS, SPARK } from "@/lib/sef";
-import { couponInfo, getFeatures, getSettings, visibleFeatures } from "@/lib/plans";
+import { trialConfig } from "@/lib/trial";
+import { couponInfo, DEFAULT_FEATURES, getFeatures, getSettings, visibleFeatures } from "@/lib/plans";
 import { listTestimonials } from "@/lib/testimonials";
 import { rupiah } from "@/lib/format";
 import { SEGMENTS } from "@/lib/types";
@@ -76,16 +77,16 @@ const FEATURE_GROUPS: { step: string; items: Feature[] }[] = [
       { icon: MessageSquareText, title: "Asisten Catat", desc: "Cukup cerita transaksi seperti chat. Asisten yang mengisi dan merapikan laporan keuangan Anda.", plan: "Plus" },
       { icon: Users, title: "Keuangan Usaha & Keluarga", desc: "Tambah banyak usaha, kelola keuangan keluarga bersama pasangan, dan ajak staf ikut mencatat.", plan: "Plus" },
       { icon: HandHeart, title: "Kas Bersama & Titipan", desc: "Kas kantor, kas RT, arisan, iuran, atau infaq jamaah. Tercatat rapi dan tidak tercampur uang pribadi.", plan: "Gratis + Plus" },
-      { icon: Landmark, title: "Kekayaan Bersih", desc: "Emas, deposito, saham, reksa dana, kripto, aset, dan utang dalam satu angka. Plus: harga terkini otomatis.", plan: "Gratis + Plus" },
+      { icon: Landmark, title: "Kekayaan Bersih", desc: "Emas, deposito, saham, reksa dana, kripto, aset, dan utang dalam satu angka, lengkap dengan harga terkini otomatis.", plan: "Plus" },
       { icon: Receipt, title: "Tagihan & Piutang", desc: "Cicilan, paylater, pinjaman, dan uang yang Anda pinjamkan, lengkap dengan pengingat jatuh tempo.", plan: "Gratis + Plus" },
     ],
   },
   {
     step: "Potensi diri",
     items: [
-      { icon: PieChart, title: "Tes Gaya Diri", desc: "Kenali cara Anda mengambil keputusan, bergaul, dan bekerja. Hasil dasar gratis, laporan lengkap di Plus.", plan: "Gratis + Plus" },
+      { icon: PieChart, title: "Tes Gaya Diri", desc: "Kenali cara Anda mengambil keputusan, bergaul, dan bekerja, lengkap dengan laporan dan rekomendasi karier.", plan: "Plus" },
       { icon: Sparkles, title: "Personal SWOT & Peta Aset", desc: "Minat, bakat, kekuatan, peluang, dan aset yang sudah Anda punya untuk dijadikan modal.", plan: "Gratis" },
-      { icon: Radar, title: "8 Wheel Entrepreneur", desc: "Refleksi 8 kompetensi entrepreneur. Ulangi tiap 3 bulan dan lihat perkembangannya.", plan: "Gratis" },
+      { icon: Radar, title: "8 Wheel Entrepreneur", desc: "Refleksi 8 kompetensi entrepreneur. Ulangi tiap 3 bulan dan lihat perkembangannya.", plan: "Plus" },
     ],
   },
   {
@@ -94,7 +95,7 @@ const FEATURE_GROUPS: { step: string; items: Feature[] }[] = [
       { icon: Crosshair, title: "Target Jualan Harian", desc: "Dari mimpi ke angka harian: berapa yang disisihkan dan berapa produk yang harus terjual hari ini.", plan: "Gratis" },
       { icon: CalendarCheck2, title: "Asisten Hari ini", desc: "Satu halaman tiap pagi: mimpi yang diupayakan, rencana aksi & tugas aktivitas dalam satu daftar, kebiasaan, dan lapor keuangan.", plan: "Gratis + Plus" },
       { icon: Heart, title: "Kebiasaan & Jurnal Syukur", desc: "Pantau kebiasaan baik setiap hari dan tutup hari dengan rasa syukur supaya semangat tetap menyala.", plan: "Gratis + Plus" },
-      { icon: FolderKanban, title: "Aktivitas", desc: "Usaha, project, kuliah, komunitas, pengajian, atau buatan sendiri: bagian, tugas, checklist, papan, tugas berulang, dan diskusi. Akun gratis bisa mulai dengan project.", plan: "Gratis + Plus" },
+      { icon: FolderKanban, title: "Aktivitas", desc: "Usaha, project, kuliah, komunitas, pengajian, atau buatan sendiri: bagian, tugas, checklist, papan, tugas berulang, dan diskusi. Anggota yang diundang boleh akun gratis.", plan: "Plus" },
       { icon: Briefcase, title: "Keuangan Project", desc: "Nilai project, biaya, pembayaran klien, laba bersih, lalu bagi labanya ke mimpi-mimpi Anda.", plan: "Plus" },
     ],
   },
@@ -210,10 +211,11 @@ export default async function Home() {
   const teamM = Number(settings.team_max_monthly) || 5;
   const teamY = Number(settings.team_max_yearly) || 15;
   const ai = aiConfigured();
-  const freeProj = features.find((f) => f.key === "team_workspace")?.free_limit ?? 1;
+  const freeProj = features.find((f) => f.key === "team_workspace")?.free_limit ?? 0;
   const freeMem = Number(settings.team_max_free) || 1;
   const freeProjText = freeProj > 0 ? `${freeProj} project dengan ${freeMem} anggota` : "";
-  const lim = (key: string) => features.find((f) => f.key === key)?.free_limit ?? 3;
+  const trialCfg = trialConfig(settings);
+  const lim = (key: string) => (features.find((f) => f.key === key) ?? DEFAULT_FEATURES.find((f) => f.key === key))?.free_limit ?? 0;
   type PubEvent = { id: string; title: string; speaker: string | null; starts_at: string; price: number; plus_price: number; regency: string | null; location: string | null };
   let events: PubEvent[] = [];
   if (!isDemoMode) {
@@ -237,7 +239,7 @@ export default async function Home() {
     `Aktivitas: buat usaha, project, kuliah, komunitas, pengajian, ajak hingga ${teamY} anggota (tahunan)`,
     "Kantong bank & e-wallet tanpa batas, grafik 6 bulan & ekspor",
     "Produk HPP tanpa batas",
-    "Laporan lengkap Tes Gaya Diri + rekomendasi karier",
+    "Tes Gaya Diri lengkap + 8 Wheel Entrepreneur",
     "9 ide income personal di Peta Income",
     "Kelas khusus Plus & sertifikat tahap SEF",
     "Harga khusus mentoring & event",
@@ -247,11 +249,12 @@ export default async function Home() {
 
   const FAQ = [
     { q: "Apakah EClub hanya untuk pengusaha?", a: "Tidak. EClub untuk siapa saja yang ingin bertumbuh: pelajar, karyawan, profesional, freelancer, maupun pemilik bisnis. Yang kami latih adalah pola pikir entrepreneur, dan kendaraannya bisa karier, usaha, investasi, atau gabungannya." },
-    { q: "Apakah versi gratis benar-benar bisa dipakai?", a: `Ya, gratis selamanya: Perjalanan 5 Langkah, Cek Posisi, Peta Income, Dream Planner, Target Jualan Harian, kalkulator HPP 3 produk, kantong tunai pribadi & usaha, Asisten Harian (3 rencana aksi baru per hari, kebiasaan tidak dihitung), catat keuangan lewat formulir, jurnal syukur, Rapor Mingguan, komunitas, kelas gratis, dan Tes Gaya Diri (hasil dasar). Anda juga bisa ${freeProjText ? `membuat ${freeProjText} dan ` : ""}bergabung ke aktivitas orang lain secara gratis.` },
+    { q: "Apakah versi gratis benar-benar bisa dipakai?", a: `Ya, gratis selamanya: Perjalanan 5 Langkah, Cek Posisi, Peta Income, Dream Planner, Target Jualan Harian, kalkulator HPP 3 produk, kantong tunai pribadi & usaha, Asisten Harian (3 rencana aksi baru per hari, kebiasaan tidak dihitung), catat keuangan lewat formulir, jurnal syukur, Rapor Mingguan, dan kelas gratis. Anda juga bisa ${freeProjText ? `membuat ${freeProjText} dan ` : ""}bergabung ke aktivitas orang lain secara gratis.` },
     { q: "Apa bedanya Plus bulanan dan tahunan?", a: `Isinya sama. Tahunan ${saveRp ? `lebih hemat ${rupiah(saveRp)} (${save}%)` : "lebih hemat"} dan pemilik aktivitas bisa mengajak hingga ${teamY} anggota per aktivitas, sedangkan bulanan hingga ${teamM} anggota.` },
-    { q: "Siapa yang perlu Plus di Aktivitas?", a: `${freeProjText ? `Akun gratis bisa membuat ${freeProjText}. ` : ""}Untuk perusahaan, kuliah, komunitas, pengajian, jenis buatan sendiri, anggota lebih banyak, dan aktivitas tanpa batas, pembuatnya perlu Plus. Anggota yang diundang bisa memakai akun gratis. Tugas bersama muncul di halaman Hari ini masing-masing anggota. Pemilik aktivitas tidak bisa melihat mimpi, keuangan, atau kebiasaan pribadi anggota.` },
+    { q: "Siapa yang perlu Plus di Aktivitas?", a: `${freeProjText ? `Akun gratis bisa membuat ${freeProjText}. Untuk perusahaan, kuliah, komunitas, pengajian, jenis buatan sendiri, anggota lebih banyak, dan aktivitas tanpa batas, pembuatnya perlu Plus.` : "Pembuat aktivitas (perusahaan, project, kuliah, komunitas, pengajian, atau buatan sendiri) perlu Plus."} Anggota yang diundang bisa memakai akun gratis. Tugas bersama muncul di halaman Hari ini masing-masing anggota. Pemilik aktivitas tidak bisa melihat mimpi, keuangan, atau kebiasaan pribadi anggota.` },
     { q: "Apakah uang saya disimpan di EClub?", a: "Tidak. EClub hanya mencatat: uang Anda tetap di dompet, rekening, atau e-wallet Anda sendiri. Kantong dan tabungan mimpi membantu Anda tahu persis berapa uang di setiap tempat dan untuk apa." },
     ...(promo ? [{ q: `Bagaimana cara dapat potongan ${coupon.pct}%?`, a: `Di halaman pembayaran, masukkan kode kupon dari teman Anda yang sudah member Plus. Belum punya? Pakai kode ${coupon.code}. Keduanya sama-sama memotong ${coupon.pct}% harga paket Plus.` }] : []),
+    ...(trialCfg.enabled ? [{ q: "Bisa mencoba Plus dulu?", a: `Bisa. Member gratis yang sudah ${trialCfg.minAge} hari bergabung dan aktif di ${trialCfg.minActive} hari berbeda otomatis mendapat tawaran Trial Plus ${trialCfg.days} hari di aplikasi, gratis dan sekali per akun. Setelah selesai, akun kembali ke paket gratis dan data Anda tetap aman.` }] : []),
     { q: "Bagaimana cara bayar Plus?", a: "Lewat QRIS atau transfer bank. Setelah pembayaran dikonfirmasi admin, Plus langsung aktif di akun Anda." },
     { q: "Apakah data saya aman?", a: "Data tersimpan terenkripsi dan setiap akun hanya bisa mengakses datanya sendiri. Tim admin tidak membaca isi mimpi, jawaban tes, atau catatan pribadi Anda." },
     { q: "Bisakah dipakai di HP?", a: "Bisa. EClub dirancang seperti aplikasi di HP dan bisa dipasang ke layar utama tanpa unduh dari Play Store atau App Store. Pengingat datang lewat notifikasi HP." },
@@ -481,10 +484,10 @@ export default async function Home() {
           <div className="grid gap-4 sm:grid-cols-2">
             {[
               { icon: Users, t: "Buku usaha & keluarga", d: "Tiap usaha punya bukunya sendiri. Kelola keuangan rumah tangga bersama pasangan, atau ajak staf ikut mencatat.", plan: "Gratis + Plus" },
-              { icon: HandHeart, t: "Kas bersama & titipan", d: "Kas kantor, kas RT, arisan, iuran, infaq jamaah. Bisa dicatat beberapa pengurus, tidak ikut dihitung sebagai uang Anda.", plan: "Gratis + Plus" },
+              { icon: HandHeart, t: "Kas bersama & titipan", d: "Kas kantor, kas RT, arisan, iuran, infaq jamaah. Bisa dicatat beberapa pengurus, tidak ikut dihitung sebagai uang Anda.", plan: "Plus" },
               { icon: HandCoins, t: "Talangan", d: "Bayar keperluan usaha pakai uang pribadi? Tercatat sebagai piutang usaha ke Anda, tinggal dikembalikan atau dijadikan modal.", plan: "Gratis" },
               { icon: Receipt, t: "Tagihan & piutang", d: "Cicilan, kartu kredit, paylater, dan uang yang dipinjam teman. EClub mengingatkan sebelum jatuh tempo.", plan: "Gratis + Plus" },
-              { icon: Landmark, t: "Kekayaan bersih", d: "Emas, deposito, saham, reksa dana, kripto, kendaraan, dikurangi utang. Satu angka yang jujur tentang posisi Anda.", plan: "Gratis + Plus" },
+              { icon: Landmark, t: "Kekayaan bersih", d: "Emas, deposito, saham, reksa dana, kripto, kendaraan, dikurangi utang. Satu angka yang jujur tentang posisi Anda.", plan: "Plus" },
               { icon: FileSpreadsheet, t: "Laporan keuangan", d: "Arus kas, laba rugi, dan neraca tersusun otomatis dari catatan harian. Unduh Excel atau PDF untuk bank dan mitra.", plan: "Plus" },
               { icon: Briefcase, t: "Keuangan project", d: "Catat nilai project, biaya, dan pembayaran klien. Saat lunas, bagi labanya langsung ke tabungan mimpi.", plan: "Plus" },
               { icon: PiggyBank, t: "Tabungan mimpi", d: "Sisihkan saldo untuk mimpi tertentu. Kalau terpakai untuk hal lain, EClub bertanya dulu supaya mimpi tidak tergerus.", plan: "Gratis" },
@@ -778,10 +781,10 @@ export default async function Home() {
                   "Peta Income: active, massive, passive",
                   "Kantong tunai pribadi & 1 usaha + tabung untuk mimpi",
                   "Catat keuangan lewat formulir & talangan",
-                  `Kas bersama, ${lim("fin_assets")} aset & ${lim("fin_debts")} tagihan/piutang`,
+                  [lim("fin_fund") ? `${lim("fin_fund")} kas bersama` : "", lim("fin_assets") ? `${lim("fin_assets")} aset` : "", `${lim("fin_debts")} tagihan/piutang`].filter(Boolean).join(", ").replace(/^./, (c) => c.toUpperCase()),
                   "Asisten Harian (3 rencana baru/hari)",
                   "Rapor Mingguan & jurnal syukur",
-                  "Tes Gaya Diri (hasil dasar) & 8 Wheel",
+                  "Laporan Harian: rencana, keuangan & syukur",
                   freeProjText ? `${freeProjText} + gabung aktivitas orang lain` : "Gabung aktivitas orang lain",
                   "Komunitas & kelas gratis",
                 ].map((p) => (

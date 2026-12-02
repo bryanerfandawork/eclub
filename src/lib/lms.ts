@@ -183,3 +183,20 @@ export async function sefLockedStep(course: Course, isStaff: boolean): Promise<s
   const idx = SEF_STEPS.findIndex((s) => s.key === blocking?.key);
   return SEF_STEPS[Math.max(0, idx - 1)]?.name ?? "sebelumnya";
 }
+
+/** Untuk admin: jumlah lesson & yang sudah ada videonya per course. Course siap terbit = semua lesson ada video. */
+export async function courseVideoStats(courseIds: string[]): Promise<Record<string, { total: number; withVideo: number }>> {
+  const out: Record<string, { total: number; withVideo: number }> = {};
+  if (isDemoMode || !courseIds.length) return out;
+  const supabase = await createClient();
+  const { data: ls } = await supabase.from("lessons").select("id, course_id").in("course_id", courseIds);
+  const ids = (ls ?? []).map((l) => l.id);
+  const { data: vids } = ids.length ? await supabase.from("lesson_videos").select("lesson_id").in("lesson_id", ids) : { data: [] };
+  const has = new Set((vids ?? []).map((v) => v.lesson_id));
+  for (const l of ls ?? []) {
+    out[l.course_id] ??= { total: 0, withVideo: 0 };
+    out[l.course_id].total++;
+    if (has.has(l.id)) out[l.course_id].withVideo++;
+  }
+  return out;
+}

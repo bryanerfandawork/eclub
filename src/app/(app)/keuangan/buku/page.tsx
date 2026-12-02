@@ -6,7 +6,7 @@ import { BOOK_EMOJI, bookKindLabel, ROLE_LABEL, type Book } from "@/lib/finance"
 import { getBooks, getPockets } from "@/lib/finance-server";
 import { rupiah } from "@/lib/format";
 import { getMe } from "@/lib/me";
-import { getAccount, isAdmin } from "@/lib/plans";
+import { getAccount, getLimit, isAdmin } from "@/lib/plans";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { BookSettings, InviteForm, MemberAccess, NewBookForm } from "./client";
@@ -17,7 +17,7 @@ type Person = { user_id: string; full_name: string | null; username: string | nu
 
 export default async function BukuPage({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
   const sp = await searchParams;
-  const [books, pockets, acc, me] = await Promise.all([getBooks(), getPockets(), getAccount(), isDemoMode ? Promise.resolve({ user: null, row: null }) : getMe()]);
+  const [books, pockets, acc, me, bizLimit, fundLimit] = await Promise.all([getBooks(), getPockets(), getAccount(), isDemoMode ? Promise.resolve({ user: null, row: null }) : getMe(), getLimit("fin_books"), getLimit("fin_fund")]);
   const plus = acc.plan === "plus" || isAdmin(acc.role);
   const active = books.filter((b) => b.status === "active");
   const invites = books.filter((b) => b.status === "invited");
@@ -141,7 +141,7 @@ export default async function BukuPage({ searchParams }: { searchParams: Promise
               </section>
             );
           })}
-          <NewBookForm plus={plus} ownBiz={ownBiz} ownFund={ownFund} initial={sp.new === "fund" || sp.new === "family" ? sp.new : "business"} />
+          <NewBookForm plus={plus} ownBiz={ownBiz} ownFund={ownFund} bizLimit={bizLimit} fundLimit={fundLimit} initial={sp.new === "fund" || sp.new === "family" ? sp.new : "business"} />
           {archived.length > 0 && (
             <section className="card p-5">
               <h2 className="font-bold text-heading">Buku diarsipkan</h2>
