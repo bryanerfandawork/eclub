@@ -38,9 +38,12 @@ import {
   HandHeart,
   FileSpreadsheet,
   Briefcase,
+  Smartphone,
+  Monitor,
 } from "lucide-react";
 import { aiConfigured } from "@/lib/ai";
 import { DreamCalc } from "@/components/landing/dream-calc";
+import { DevicesMockup } from "@/components/landing/devices";
 import { InquiryForm } from "@/components/landing/inquiry-form";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
@@ -262,7 +265,7 @@ export default async function Home() {
     ...(trialCfg.enabled ? [{ q: "Bisa mencoba Plus dulu?", a: `Bisa. Member gratis yang sudah ${trialCfg.minAge} hari bergabung dan aktif di ${trialCfg.minActive} hari berbeda otomatis mendapat tawaran Trial Plus ${trialCfg.days} hari di aplikasi, gratis dan sekali per akun. Setelah selesai, akun kembali ke paket gratis dan data Anda tetap aman.` }] : []),
     { q: "Bagaimana cara bayar Plus?", a: "Lewat QRIS atau transfer bank. Setelah pembayaran dikonfirmasi admin, Plus langsung aktif di akun Anda." },
     { q: "Apakah data saya aman?", a: "Data tersimpan terenkripsi dan setiap akun hanya bisa mengakses datanya sendiri. Tim admin tidak membaca isi mimpi, jawaban tes, atau catatan pribadi Anda." },
-    { q: "Bisakah dipakai di HP?", a: "Bisa. EClub dirancang seperti aplikasi di HP dan bisa dipasang ke layar utama tanpa unduh dari Play Store atau App Store. Pengingat datang lewat notifikasi HP." },
+    { q: "Bisakah dipakai di HP, tablet, dan laptop?", a: "Bisa. Satu akun bisa dibuka di HP, tablet, maupun laptop, dan datanya selalu sama. Di HP, EClub bisa dipasang ke layar utama tanpa unduh dari Play Store atau App Store. Di laptop cukup buka eclub.co.id di browser. Pengingat datang lewat notifikasi HP." },
     { q: "Bagaimana cara kerja affiliate?", a: `Setiap member Plus otomatis punya link dan kode kupon pribadi. Teman yang memakai kupon hemat ${couponOff}% untuk paket Plus, dan Anda mendapat ${rate}% dari setiap transaksinya. Saldo bisa dicairkan setiap kelipatan Rp100.000.` },
     { q: "Apakah EClub bisa mengisi pelatihan di kantor atau komunitas kami?", a: "Bisa. Kami menerima in-house training, workshop, undangan pembicara, dan kemitraan. Isi formulir di bagian Kolaborasi, tim kami akan menghubungi lewat WhatsApp." },
     { q: "Apakah Tes Gaya Diri dan 8 Wheel itu tes psikologi?", a: "Bukan. Keduanya alat refleksi diri untuk membantu Anda mengenali kecenderungan dan area yang perlu dikembangkan, bukan diagnosis psikologis." },
@@ -310,7 +313,7 @@ export default async function Home() {
             <a href="#hitung" className="btn-ghost px-7 py-3.5 text-[15px]">Hitung target mimpi saya</a>
           </div>
           <ul className="mt-5 flex animate-rise flex-wrap justify-center gap-x-5 gap-y-1.5 text-xs text-muted lg:justify-start">
-            {["Gratis selamanya untuk fitur dasar", "Tanpa kartu kredit", "Cukup 3 menit sehari", "Bisa dipasang di HP"].map((t) => (
+            {["Gratis selamanya untuk fitur dasar", "Tanpa kartu kredit", "Cukup 3 menit sehari", "Bisa di HP, tablet & laptop"].map((t) => (
               <li key={t} className="flex items-center gap-1.5">
                 <Check className="h-3.5 w-3.5 text-success" /> {t}
               </li>
@@ -375,6 +378,36 @@ export default async function Home() {
         <p className="mt-4 text-center text-sm text-muted">
           <Repeat className="mr-1 inline h-4 w-4 text-gold" /> Dan kembali lagi: tabungan, aksi, dan tugas yang selesai menggerakkan progres mimpi Anda.
         </p>
+      </section>
+
+      {/* Di mana saja: HP, tablet, laptop */}
+      <section id="perangkat" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 lg:px-10 lg:pt-28">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="eyebrow">Bisa diakses di mana saja</p>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Satu akun. Buka di HP, tablet, atau laptop.</h2>
+          <p className="mt-4 text-[17px] leading-relaxed text-muted">
+            Catat keuangan di HP saat di jalan, cek laporan di laptop saat di kantor, rapikan tugas tim dari tablet di rumah. Semua data langsung sama di setiap perangkat.
+          </p>
+        </div>
+        <div className="mt-10 sm:mt-14">
+          <DevicesMockup />
+        </div>
+        <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {[
+            { icon: Repeat, t: "Data selalu sama", d: "Catat di HP, langsung muncul di laptop. Tidak perlu kirim-kirim file." },
+            { icon: Smartphone, t: "Pasang tanpa Play Store", d: "Tambahkan EClub ke layar utama HP, terasa seperti aplikasi tanpa memenuhi memori." },
+            { icon: Monitor, t: "Laptop tanpa instal", d: "Cukup buka eclub.co.id di browser, masuk, dan lanjutkan dari terakhir." },
+            { icon: Bell, t: "Pengingat ikut ke HP", d: "Pengingat pagi, malam, tagihan, dan acara datang lewat notifikasi." },
+          ].map(({ icon: Icon, t, d }) => (
+            <div key={t} className="card p-4 sm:p-5">
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-gold-soft text-brand sm:h-10 sm:w-10 sm:rounded-2xl">
+                <Icon className="h-5 w-5" />
+              </span>
+              <h3 className="mt-3 text-[15px] font-bold text-heading sm:text-base">{t}</h3>
+              <p className="mt-1 text-[13px] leading-relaxed text-muted sm:text-sm">{d}</p>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* Lead magnet: kalkulator mimpi */}
