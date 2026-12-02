@@ -29,6 +29,8 @@ import { TaskRow } from "@/components/team/task-row";
 import { getJourney } from "@/lib/steps-server";
 import { getLastReview, getNextLesson } from "@/lib/overview-server";
 import { getEvents } from "@/lib/schedule";
+import { dayOf, getMyAgenda } from "@/lib/agenda";
+import { AgendaRow } from "@/components/agenda/agenda-row";
 
 export const metadata = { title: "Hari ini" };
 
@@ -49,8 +51,11 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   ]);
   const [fin, finToday, acc, teamTasks, team] = await Promise.all([getFinance(today.slice(0, 7)), getFinToday(), getAccount(), getMyTeamTasks(today, tomorrow), getTeamState()]);
   const [teamItemsAll, projectDue, dueSoon, alerts] = await Promise.all([getMyTeamItems(today, tomorrow), getProjectDue(), getDueSoon(3), getManagedAlerts(today)]);
-  const [journey, lesson, review, events, trial, settings] = await Promise.all([getJourney(), getNextLesson(), getLastReview(), getEvents(), getTrial(), getSettings()]);
+  const [journey, lesson, review, events, trial, settings, agenda] = await Promise.all([getJourney(), getNextLesson(), getLastReview(), getEvents(), getTrial(), getSettings(), getMyAgenda(new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(`${todayJakarta(2)}T00:00:00+07:00`).toISOString())]);
   const coupon = couponInfo(settings);
+  // Acara (Aktivitas → Acara): hari ini + jumlah besok. Undangan yang ditolak tidak ditampilkan.
+  const agToday = agenda.filter((a) => dayOf(a.starts_at) === today && a.my !== "declined");
+  const agTomorrow = agenda.filter((a) => dayOf(a.starts_at) === tomorrow && a.my !== "declined").length;
   // Minggu (WIB): saatnya Rapor Mingguan bila belum diisi 6 hari terakhir.
   const sunday = new Date(`${today}T00:00:00Z`).getUTCDay() === 0;
   const reviewDue = sunday && (!review || Date.now() - new Date(review.created_at).getTime() > 6 * 86_400_000);
@@ -190,6 +195,26 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           </Link>
         );
       })}
+
+      {(agToday.length > 0 || agTomorrow > 0) && (
+        <section className="card p-4" aria-label="Acara hari ini">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-bold text-heading">🗓️ Acara hari ini {agToday.length > 0 && <span className="font-normal text-muted">({agToday.length})</span>}</h2>
+            <Link href="/tim/acara" className="text-xs font-semibold text-brand">
+              {agTomorrow > 0 ? `Besok ${agTomorrow} acara ›` : "Semua acara ›"}
+            </Link>
+          </div>
+          {agToday.length === 0 ? (
+            <p className="mt-1 text-xs text-muted">Tidak ada acara hari ini.</p>
+          ) : (
+            <ul className="mt-1 divide-y divide-line">
+              {agToday.map((a) => (
+                <AgendaRow key={a.id} a={a} />
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       {/* 1. Mimpi yang sedang diupayakan: geser ke samping, hemat tempat. */}
       {!simple && (

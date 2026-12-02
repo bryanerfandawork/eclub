@@ -6,6 +6,7 @@ import {
   Heart,
   CalendarCheck2,
   CalendarDays,
+  CalendarClock,
   Crosshair,
   FolderKanban,
   Coins,
@@ -59,6 +60,7 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
       { label: "Home & statistik", href: "/dashboard", icon: LayoutDashboard },
       { label: "Perjalanan 5 Langkah", href: "/journey", icon: Route },
       { label: "Aktivitas", href: "/tim", icon: FolderKanban, team: true },
+      { label: "Acara", href: "/tim/acara", icon: CalendarClock },
     ],
   },
   {
@@ -142,6 +144,7 @@ export const simpleSidebarNav: { section: string; items: NavItem[] }[] = [
       { label: "Hari ini", href: "/today", icon: CalendarCheck2 },
       { label: "Home", href: "/dashboard", icon: LayoutDashboard },
       { label: "Aktivitas", href: "/tim", icon: FolderKanban },
+      { label: "Acara", href: "/tim/acara", icon: CalendarClock },
     ],
   },
   {

@@ -21,6 +21,7 @@ import { createClient } from "@/lib/supabase/server";
 import { WsFinanceLink } from "@/components/finance/ws-finance-link";
 import { ProjectMoney } from "@/components/team/project-money";
 import { DealChip } from "@/components/team/deal-chip";
+import { agendaReady, dayLabel, getAgendaAllowance, getMyAgenda, isPast, timeRange } from "@/lib/agenda";
 
 export const metadata = { title: "Aktivitas" };
 
@@ -73,6 +74,8 @@ export default async function WorkspacePage({
   const late = live.filter((t) => isLate(t, today)).sort(byPriority);
   const ownerDreams = owner ? (await getDreams()).filter((d) => d.status === "active") : [];
   const ownerPlus = owner ? (await getCreateAllowance()).plus : true;
+  const [agReady, agAllow, wsAgenda] = await Promise.all([agendaReady(), getAgendaAllowance(), getMyAgenda(new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(Date.now() + 60 * 86_400_000).toISOString(), { ws: id })]);
+  const agNext = wsAgenda.filter((a) => !isPast(a));
   const dreamTitle = ws.dream_id ? ownerDreams.find((d) => d.id === ws.dream_id)?.title : undefined;
 
   // Langkah awal untuk pemilik: undang anggota → buat poin → isi pekerjaan.
@@ -119,6 +122,31 @@ export default async function WorkspacePage({
         {owner && ws.kind === "project" && <DealChip ws={id} />}
         {ws.archived && <p className="mt-2 ml-2 inline-block rounded-full bg-paper px-3 py-1 text-xs font-semibold text-muted">Diarsipkan</p>}
       </div>
+
+      {agReady && !ws.archived && (agNext.length > 0 || agAllow.left !== 0) && (
+        <section className="mb-5 flex items-center gap-3 overflow-x-auto rounded-2xl border border-line bg-card px-4 py-3 text-sm">
+          <span className="shrink-0 font-bold text-heading">🗓️ Acara</span>
+          {agNext.length === 0 ? (
+            <span className="min-w-0 flex-1 truncate text-muted">Belum ada acara (rapat, kunjungan, kajian)</span>
+          ) : (
+            <span className="flex min-w-0 flex-1 gap-2">
+              {agNext.slice(0, 3).map((a) => (
+                <Link key={a.id} href={`/tim/acara/${a.id}`} className="shrink-0 rounded-xl bg-paper px-3 py-1.5 hover:bg-gold-soft">
+                  <b className="block max-w-[11rem] truncate text-heading">{a.title}</b>
+                  <span className="text-[11px] text-muted">
+                    {dayLabel(a.starts_at)} · {timeRange(a).replace(" WIB", "")}
+                  </span>
+                </Link>
+              ))}
+            </span>
+          )}
+          {agAllow.left !== 0 && (
+            <Link href={`/tim/acara?ws=${id}#baru`} className="shrink-0 rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-brand hover:border-gold">
+              + Acara
+            </Link>
+          )}
+        </section>
+      )}
 
       {sp.gabung === "1" && (
         <p className="mb-5 rounded-2xl border border-gold/50 bg-gold-soft p-4 text-sm text-heading">
