@@ -10,6 +10,8 @@ import type { Factor } from "@/lib/disc/score";
 import { discPrice, getDiscResult, hasDiscReport } from "@/lib/disc/server";
 import { DiscQuiz } from "./quiz";
 import { aiConfigured } from "@/lib/ai";
+import { getLimit } from "@/lib/plans";
+import { PlusLock } from "@/components/plus-lock";
 
 export const metadata = { title: "Tes Gaya Diri" };
 
@@ -27,17 +29,26 @@ function List({ items }: { items: string[] }) {
 
 export default async function DiscPage({ searchParams }: { searchParams: Promise<{ ulang?: string }> }) {
   const { ulang } = await searchParams;
-  const latest = await getDiscResult();
+  const [latest, testLimit] = await Promise.all([getDiscResult(), getLimit("disc_test")]);
 
   if (!latest || ulang) {
+    const locked = testLimit === 0;
     return (
       <>
         <PageHeader
           eyebrow="Spark · Kenali diri"
           title="Tes Gaya Diri"
-          desc="Pahami gaya perilaku alami Anda: cara Anda mengambil keputusan, bergaul, bekerja, dan menghadapi tekanan. Tes dan hasil dasar gratis."
+          desc="Pahami gaya perilaku alami Anda: cara Anda mengambil keputusan, bergaul, bekerja, dan menghadapi tekanan."
         />
-        <DiscQuiz questions={DISC_QUESTIONS.map((q) => q.options)} />
+        {locked ? (
+          <PlusLock
+            title="Kenali gaya diri Anda dengan Tes Gaya Diri"
+            desc="Tes singkat yang memetakan cara Anda mengambil keputusan, bergaul, bekerja, dan menghadapi tekanan, lalu dipakai EClub untuk menyarankan rencana yang paling cocok."
+            points={["Grafik diri alami & diri di lingkungan", "Kekuatan, titik buta, dan cara Anda berkomunikasi", "Rekomendasi karier, bisnis, dan ide Peta Income yang cocok"]}
+          />
+        ) : (
+          <DiscQuiz questions={DISC_QUESTIONS.map((q) => q.options)} />
+        )}
       </>
     );
   }

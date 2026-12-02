@@ -84,7 +84,7 @@ export default async function ProjectMoneyPage() {
               </>
             ) : (
               <p className="rounded-xl bg-gold-soft p-3 text-sm text-heading">
-                Jatah {allow.freeLimit} project berjalan untuk akun gratis sudah terpakai. Arsipkan project yang selesai, atau upgrade ke Plus untuk project tanpa batas. <Link href="/paket" className="font-semibold text-brand">Lihat paket Plus ›</Link>
+                {allow.freeLimit > 0 ? `Jatah ${allow.freeLimit} project berjalan untuk akun gratis sudah terpakai. Arsipkan project yang selesai, atau upgrade ke Plus untuk project tanpa batas.` : "Mencatat keuangan project (nilai, klien, pembayaran, dan pembagian laba) khusus member Plus."} <Link href="/paket" className="font-semibold text-brand">Lihat paket Plus ›</Link>
               </p>
             )}
           </section>

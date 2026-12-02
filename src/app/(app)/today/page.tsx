@@ -6,7 +6,9 @@ import { markNoTx } from "@/app/actions/finance";
 import { CatatButton, QuickAdd } from "@/components/finance/quick-add";
 import { getFinance, getFinToday } from "@/lib/finance-server";
 import { BOOK_EMOJI } from "@/lib/finance";
-import { getAccount, getLimit, getSettings, isAdmin } from "@/lib/plans";
+import { couponInfo, getAccount, getLimit, getSettings, isAdmin } from "@/lib/plans";
+import { getTrial } from "@/lib/trial";
+import { TrialCard } from "@/components/trial-card";
 import { assistantConfig } from "@/lib/assistant-config";
 import { compactRupiah, dreamProgress, rupiah } from "@/lib/format";
 import { PendingButton } from "@/components/pending-button";
@@ -32,8 +34,9 @@ export const metadata = { title: "Hari ini" };
 
 const jktDate = (iso: string) => (iso ? new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }) : "");
 
-export default async function TodayPage({ searchParams }: { searchParams: Promise<{ selesai?: string }> }) {
-  const justDone = (await searchParams).selesai === "1";
+export default async function TodayPage({ searchParams }: { searchParams: Promise<{ selesai?: string; trial?: string }> }) {
+  const sp = await searchParams;
+  const justDone = sp.selesai === "1";
   const today = todayJakarta();
   const tomorrow = todayJakarta(1);
   const [items, works, allDreams, { habits, logs }, limit, syukur] = await Promise.all([
@@ -46,7 +49,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   ]);
   const [fin, finToday, acc, teamTasks, team] = await Promise.all([getFinance(today.slice(0, 7)), getFinToday(), getAccount(), getMyTeamTasks(today, tomorrow), getTeamState()]);
   const [teamItemsAll, projectDue, dueSoon, alerts] = await Promise.all([getMyTeamItems(today, tomorrow), getProjectDue(), getDueSoon(3), getManagedAlerts(today)]);
-  const [journey, lesson, review, events] = await Promise.all([getJourney(), getNextLesson(), getLastReview(), getEvents()]);
+  const [journey, lesson, review, events, trial, settings] = await Promise.all([getJourney(), getNextLesson(), getLastReview(), getEvents(), getTrial(), getSettings()]);
+  const coupon = couponInfo(settings);
   // Minggu (WIB): saatnya Rapor Mingguan bila belum diisi 6 hari terakhir.
   const sunday = new Date(`${today}T00:00:00Z`).getUTCDay() === 0;
   const reviewDue = sunday && (!review || Date.now() - new Date(review.created_at).getTime() > 6 * 86_400_000);
@@ -157,6 +161,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           <b>🎉 Selamat, perjalanan 5 langkah Anda selesai!</b> Mulai sekarang EClub langsung membuka halaman ini setiap kali dibuka. Statistik dan gambaran besar ada di Home, termasuk tombol untuk memperbarui langkah-langkah Anda.
         </section>
       )}
+
+      <TrialCard trial={trial} welcome={sp.trial === "mulai"} coupon={coupon} />
 
       {!journey.setupDone && !simple && journey.next && (
         <Link href={journey.next.href} className="flex items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft px-4 py-3 text-sm hover:brightness-95">
@@ -494,7 +500,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         ))}
       </nav>
 
-      <QuickAdd defaultWallet="personal" pockets={fin.pockets} books={fin.books} plus={plus} teaser={assistantConfig(await getSettings()).teaser} fab={false} dreams={dreams.map((d) => ({ id: d.id, title: d.title }))} />
+      <QuickAdd defaultWallet="personal" pockets={fin.pockets} books={fin.books} plus={plus} teaser={assistantConfig(settings).teaser} fab={false} dreams={dreams.map((d) => ({ id: d.id, title: d.title }))} />
     </div>
   );
 }

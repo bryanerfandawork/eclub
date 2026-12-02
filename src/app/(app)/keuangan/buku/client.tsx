@@ -156,10 +156,10 @@ export function BookSettings({ book, workspaces }: { book: Book; workspaces: { i
   );
 }
 
-export function NewBookForm({ plus, ownBiz, ownFund, initial }: { plus: boolean; ownBiz: number; ownFund: number; initial: BookKind }) {
+export function NewBookForm({ plus, ownBiz, ownFund, bizLimit = 1, fundLimit = 0, initial }: { plus: boolean; ownBiz: number; ownFund: number; bizLimit?: number | null; fundLimit?: number | null; initial: BookKind }) {
   const [state, action] = useActionState<FormState, FormData>(createBook, {});
   const [kind, setKind] = useState<BookKind>(initial);
-  const locked = !plus && (kind === "family" || (kind === "business" && ownBiz >= 1) || (kind === "fund" && ownFund >= 1));
+  const locked = !plus && (kind === "family" || (kind === "business" && bizLimit !== null && ownBiz >= bizLimit) || (kind === "fund" && fundLimit !== null && ownFund >= fundLimit));
   return (
     <section className="card p-5">
       <h2 className="font-bold text-heading">+ Tambah buku</h2>
@@ -180,7 +180,7 @@ export function NewBookForm({ plus, ownBiz, ownFund, initial }: { plus: boolean;
         </div>
         {locked ? (
           <div className="rounded-xl bg-gold-soft/60 p-3 text-sm text-heading">
-            {kind === "family" ? "Keuangan keluarga bersama pasangan khusus member Plus." : kind === "fund" ? "Paket gratis punya 1 buku kas bersama. Dengan Plus, buat sebanyak yang Anda kelola dan ajak pengurus lain ikut mencatat." : "Paket gratis punya 1 usaha. Dengan Plus, catat semua usaha Anda terpisah, masing-masing dengan laba ruginya."}{" "}
+            {kind === "family" ? "Keuangan keluarga bersama pasangan khusus member Plus." : kind === "fund" ? (fundLimit ? `Paket gratis punya ${fundLimit} buku kas bersama. Dengan Plus, buat sebanyak yang Anda kelola dan ajak pengurus lain ikut mencatat.` : "Kas bersama (kas kantor, RT, arisan, iuran, infaq) khusus member Plus. Catat rapi, buat laporan, dan ajak pengurus lain ikut mencatat.") : `Paket gratis punya ${bizLimit ?? 1} usaha. Dengan Plus, catat semua usaha Anda terpisah, masing-masing dengan laba ruginya.`}{" "}
             <Link href="/paket" className="font-semibold text-brand">
               Lihat Plus ›
             </Link>

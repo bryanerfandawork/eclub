@@ -7,6 +7,7 @@ import { getAssessment } from "@/lib/assessments";
 import { getAssessmentResults } from "@/lib/data";
 import { getLimit } from "@/lib/plans";
 import { Quiz } from "./quiz";
+import { PlusLock } from "@/components/plus-lock";
 
 export default async function AssessmentPage({
   params,
@@ -55,6 +56,8 @@ export default async function AssessmentPage({
           <h2 className="text-lg font-bold text-heading">Materi sedang disiapkan</h2>
           <p className="max-w-sm text-sm text-muted">Pertanyaan untuk assessment ini sedang disusun oleh tim EClub. Kami akan memberi tahu saat sudah bisa diikuti.</p>
         </div>
+      ) : !latest && !canRetake ? (
+        <PlusLock title={`${a.title} khusus member Plus`} desc={a.subtitle ?? "Refleksi kompetensi Anda, diulang tiap 3 bulan untuk melihat perkembangan."} points={["Skor tiap kompetensi dan grafik perbandingan", "Saran latihan untuk kompetensi terlemah", "Riwayat tes tiap 3 bulan"]} />
       ) : latest && (!ulang || !canRetake) ? (
         <>
           <div className={`mb-5 flex flex-col gap-1 rounded-xl px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between ${due ? "bg-gold-soft text-heading" : "bg-white text-muted"}`}>
