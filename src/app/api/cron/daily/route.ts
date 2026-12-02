@@ -134,19 +134,40 @@ export async function GET(request: Request) {
     .gt("plan_expires_at", new Date(Date.now() - 2 * 86_400_000).toISOString())
     .lt("plan_expires_at", new Date(Date.now() + 31 * 86_400_000).toISOString())
     .limit(200);
+  // Yang masih dalam Trial Plus mendapat pesan khusus trial (kolom dari SQL 041; diabaikan bila belum ada).
+  const trialIds = new Set<string>();
+  if (subs?.length) {
+    const { data: tr } = await admin.from("profiles").select("id, trial_ends_at, plan_expires_at").in("id", subs.map((u) => u.id));
+    for (const t of (tr ?? []) as { id: string; trial_ends_at: string | null; plan_expires_at: string | null }[]) {
+      if (t.trial_ends_at && t.trial_ends_at === t.plan_expires_at) trialIds.add(t.id);
+    }
+  }
+  const coupon = await (async () => {
+    const { data: c } = await admin.from("app_settings").select("key, value").in("key", ["general_coupon_code", "coupon_discount"]);
+    const get = (k: string) => (c ?? []).find((x) => x.key === k)?.value as unknown;
+    const code = String(get("general_coupon_code") ?? "NEWECLUB").trim().toUpperCase();
+    const pct = Number(get("coupon_discount") ?? 50);
+    return code && pct > 0 ? `\n\nPakai kupon *${code}* supaya hemat ${pct}%.` : "";
+  })();
   for (const u of subs ?? []) {
     if (sent >= MAX_PER_RUN) break;
     const exp = new Date(u.plan_expires_at as string);
     const expDay = exp.toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
     const days = Math.round((new Date(expDay + "T00:00:00Z").getTime() - new Date(today + "T00:00:00Z").getTime()) / 86_400_000);
     const ended = days === -1;
-    if (!ended && !renewalDays.includes(days)) continue;
-    const kind = ended ? "renew_ended" : `renew_${days}`;
+    const trial = trialIds.has(u.id);
+    // Trial: cukup 2 pesan, H-1 dan sehari setelah berakhir.
+    if (trial ? !ended && days !== 1 : !ended && !renewalDays.includes(days)) continue;
+    const kind = (trial ? "trial_" : "") + (ended ? "renew_ended" : `renew_${days}`);
     const { data: logs } = await admin.from("notification_log").select("id").eq("user_id", u.id).eq("kind", kind).gte("created_at", new Date(Date.now() - 5 * 86_400_000).toISOString()).limit(1);
     if (logs?.length) continue;
     const name = (u.full_name || "Sahabat").split(" ")[0];
     const tgl = exp.toLocaleDateString("id-ID", { day: "numeric", month: "long", timeZone: "Asia/Jakarta" });
-    const msg = ended
+    const msg = trial
+      ? ended
+        ? `Halo ${name}, Trial EClub Plus Anda selesai kemarin. Semua data Anda tetap aman, tapi fitur Plus (Asisten Catat, laporan keuangan, kekayaan bersih, ide Peta Income) sekarang terkunci lagi.${coupon}\n\nBuka lagi di sini: ${SITE}/beli/plus`
+        : `Halo ${name} 👋 Trial EClub Plus Anda berakhir besok (${tgl}).\n\nSupaya Asisten Catat, laporan keuangan, dan semua fitur Plus tetap terbuka tanpa jeda, lanjutkan Plus sekarang.${coupon}\n\n${SITE}/beli/plus`
+      : ended
       ? `Halo ${name}, masa EClub Plus Anda berakhir kemarin. Data Anda tetap aman, tapi fitur Plus (laporan laba rugi, affiliate, harga khusus mentoring) sedang terkunci.\n\nAktifkan lagi di sini: ${SITE}/beli/plus`
       : `Halo ${name} 👋 EClub Plus Anda berakhir ${days === 1 ? "besok" : `dalam ${days} hari`} (${tgl}).\n\nPerpanjang sekarang supaya laporan keuangan, kode kupon affiliate, dan komisi Anda tetap aktif tanpa jeda:\n${SITE}/beli/plus`;
     const ok = await sendWa(u.whatsapp as string, msg);

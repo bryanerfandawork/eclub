@@ -99,6 +99,10 @@ export async function saveFeatures(_: FormState, formData: FormData): Promise<Fo
     ["admin_whatsapp", String(formData.get("admin_whatsapp") ?? "").replace(/[^\d+]/g, "").slice(0, 20)],
     ["qris_image_url", (() => { const v = String(formData.get("qris_image_url") ?? "").trim(); return /^(https:\/\/|\/)/.test(v) ? v.slice(0, 500) : ""; })()],
     ["bank_accounts", String(formData.get("bank_accounts") ?? "").trim().slice(0, 1000)],
+    ["trial_enabled", formData.get("trial_enabled") !== "false"],
+    ["trial_days", Math.min(60, Math.max(1, Number(String(formData.get("trial_days") ?? "").replace(/[^\d]/g, "")) || 7))],
+    ["trial_min_age", Math.min(365, Math.max(0, Number(String(formData.get("trial_min_age") ?? "").replace(/[^\d]/g, "") || 7)))],
+    ["trial_min_active", Math.min(365, Math.max(0, Number(String(formData.get("trial_min_active") ?? "").replace(/[^\d]/g, "") || 5)))],
     ...promoSettings(formData),
   ];
   for (const [skey, svalue] of settings) {

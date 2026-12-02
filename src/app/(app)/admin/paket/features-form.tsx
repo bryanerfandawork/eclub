@@ -110,6 +110,33 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
         <PromoFields settings={settings} />
 
         <section className="card p-5 lg:p-6">
+          <h2 className="font-bold text-heading">Trial Plus</h2>
+          <p className="mt-1 text-sm text-muted">Member gratis yang sudah cukup lama dan cukup aktif mendapat tawaran mencoba Plus gratis, sekali per akun. Tawaran muncul di Hari ini dan halaman Paket. Yang pernah membeli Plus tidak mendapat trial. Setelah habis, akun otomatis kembali ke gratis dan datanya tetap aman.</p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-4">
+            <div>
+              <label className="label">Status</label>
+              <select name="trial_enabled" defaultValue={settings.trial_enabled === false || settings.trial_enabled === "false" ? "false" : "true"} className="input">
+                <option value="true">Aktif</option>
+                <option value="false">Mati</option>
+              </select>
+            </div>
+            <div>
+              <label className="label">Lama trial (hari)</label>
+              <input name="trial_days" inputMode="numeric" defaultValue={String(settings.trial_days ?? "7")} className="input" />
+            </div>
+            <div>
+              <label className="label">Umur akun minimal (hari)</label>
+              <input name="trial_min_age" inputMode="numeric" defaultValue={String(settings.trial_min_age ?? "7")} className="input" />
+            </div>
+            <div>
+              <label className="label">Hari aktif minimal</label>
+              <input name="trial_min_active" inputMode="numeric" defaultValue={String(settings.trial_min_active ?? "5")} className="input" />
+              <p className="mt-1 text-[11px] text-muted">Jumlah hari berbeda member membuka EClub.</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="card p-5 lg:p-6">
           <h2 className="font-bold text-heading">Affiliate & kode kupon</h2>
           <p className="mt-1 text-xs text-muted">Berlaku untuk transaksi berikutnya. Komisi yang sudah tercatat tidak berubah. Pembeli yang datang dari link affiliate tetap tercatat ke affiliate tersebut walau memakai kode umum.</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

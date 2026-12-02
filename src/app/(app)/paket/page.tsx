@@ -5,6 +5,8 @@ import { PageHeader } from "@/components/ui";
 import { couponInfo, getAccount, getFeatures, getSettings, visibleFeatures, type PlanFeature } from "@/lib/plans";
 import { aiConfigured } from "@/lib/ai";
 import { rupiah } from "@/lib/format";
+import { getTrial } from "@/lib/trial";
+import { TrialCard } from "@/components/trial-card";
 
 export const metadata = { title: "Paket" };
 
@@ -19,7 +21,7 @@ function Cell({ f, limit }: { f: PlanFeature; limit: number | null }) {
 }
 
 export default async function PlansPage() {
-  const [features, settings, account] = await Promise.all([getFeatures(), getSettings(), getAccount()]);
+  const [features, settings, account, trial] = await Promise.all([getFeatures(), getSettings(), getAccount(), getTrial()]);
   const monthly = Number(settings.plus_price_monthly) || 0;
   const yearly = Number(settings.plus_price_yearly) || 0;
   const c = couponInfo(settings);
@@ -35,7 +37,10 @@ export default async function PlansPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Paket" title="Pilih cara Anda bertumbuh" desc="Versi gratis sudah benar-benar berguna. EClub Plus membuka batas dan fitur lanjutan." />
+      <PageHeader eyebrow="Paket" title="Pilih cara Anda bertumbuh" desc="Versi gratis untuk memulai. EClub Plus membuka semua fitur dan batas, supaya mimpi Anda benar-benar dikawal." />
+      <div className="mb-4">
+        <TrialCard trial={trial} coupon={c} showLocked />
+      </div>
       <div className="grid gap-4 md:grid-cols-2">
         <section className={`card p-6 ${account.plan === "free" ? "ring-2 ring-line" : ""}`}>
           <p className="eyebrow">EClub Free</p>

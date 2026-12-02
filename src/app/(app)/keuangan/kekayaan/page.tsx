@@ -30,7 +30,7 @@ export default async function KekayaanPage() {
   const plus = acc.plan === "plus" || isAdmin(acc.role);
   const personal = pockets.filter((p) => !p.book_id && p.own !== false).map((p) => ({ id: p.id, name: p.name, balance: p.balance }));
   const owned = assets.filter((a) => a.side === "asset" && a.kind !== "receivable");
-  const locked = limit !== null && owned.length >= limit ? `Paket gratis bisa mencatat ${limit} aset/investasi. Dengan Plus, catat semuanya dan lihat harga emas, saham, dan kripto terkini otomatis.` : null;
+  const locked = limit !== null && owned.length >= limit ? (limit === 0 ? "Catat aset & investasi (emas, deposito, saham, reksa dana, kripto, kendaraan) khusus member Plus, lengkap dengan harga terkini otomatis. Saldo kantong Anda tetap dihitung di kekayaan bersih." : `Paket gratis bisa mencatat ${limit} aset/investasi. Dengan Plus, catat semuanya dan lihat harga emas, saham, dan kripto terkini otomatis.`) : null;
   const gain = assets.reduce((n, a) => n + paperGain(a), 0);
   const learnArticles = articles.filter((a) => LEARN.test(`${a.title} ${a.category ?? ""} ${a.excerpt ?? ""}`) || a.sef_step === "investation").slice(0, 4);
   const learnCourses = courses.filter((c) => LEARN.test(`${c.title} ${c.summary ?? ""} ${c.category ?? ""}`) || c.sef_step === "investation").slice(0, 3);

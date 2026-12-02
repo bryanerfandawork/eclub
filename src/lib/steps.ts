@@ -3,7 +3,7 @@
  * 1 Mimpi (arah) -> 2 Kondisi Saat Ini (titik awal) -> 3 Potensi Diri (bekal) -> 4 Action Plan (jembatan) -> 5 Evaluasi Berkala (kompas).
  * Langkah 5 berulang: setiap minggu/bulan kembali ke langkah 2-4 dengan data baru.
  */
-export type StepItem = { key: string; label: string; href: string; optional?: boolean; /** tidak tampil sebagai chip di atas halaman */ hidden?: boolean };
+export type StepItem = { key: string; label: string; href: string; optional?: boolean; /** khusus Plus, terkunci di akun gratis */ locked?: boolean; /** tidak tampil sebagai chip di atas halaman */ hidden?: boolean };
 export type Step = { no: number; key: string; title: string; q: string; why: string; items: StepItem[] };
 
 export const STEPS: Step[] = [
@@ -94,8 +94,9 @@ export function nextFrom(path: string, done: Record<string, boolean>): NextInfo 
   const here = FLOW.map((x, i) => ({ x, i })).filter(({ x }) => at(x.href));
   if (!here.length) return null;
   const pos = here[here.length - 1].i;
-  const blocked = here.map(({ x }) => x).find((x) => !x.optional && !done[x.key]) ?? null;
-  const open = (x: (typeof FLOW)[number]) => !x.optional && !done[x.key] && !at(x.href);
+  const req = (x: StepItem) => !x.optional && !done[`${x.key}_locked`];
+  const blocked = here.map(({ x }) => x).find((x) => req(x) && !done[x.key]) ?? null;
+  const open = (x: (typeof FLOW)[number]) => req(x) && !done[x.key] && !at(x.href);
   // Dari rencana income, mampir ke Target Harian (opsional, tapi penting untuk menyambungkan mimpi dan rencana).
   const after = FLOW.slice(pos + 1).find((x) => open(x) || (x.key === "target" && FLOW[pos].key === "plan" && !at(x.href)));
   const before = FLOW.slice(0, pos).find(open);

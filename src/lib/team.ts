@@ -339,7 +339,7 @@ export const getCreateAllowance = cache(async (): Promise<{ plus: boolean; freeL
   const [acc, features, list] = await Promise.all([getAccount(), getFeatures(), getMyWorkspaces()]);
   const plus = acc.plan === "plus" || isAdmin(acc.role);
   const f = features.find((x) => x.key === "team_workspace");
-  const freeLimit = f?.free_limit ?? 1;
+  const freeLimit = f?.free_limit ?? 0;
   const owned = list.filter((w) => w.role === "owner" && !w.archived).length;
   return { plus, freeLimit, freeLeft: plus ? 0 : Math.max(0, freeLimit - owned) };
 });
