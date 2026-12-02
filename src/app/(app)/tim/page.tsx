@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Bell, Briefcase, Crown, FolderKanban, Users } from "lucide-react";
+import { ArrowRight, Bell, Briefcase, CalendarDays, Crown, FolderKanban, Users } from "lucide-react";
 import { readAllNotices, respondInvite } from "@/app/actions/team";
 import { PageHeader } from "@/components/ui";
 import { PendingButton } from "@/components/pending-button";
@@ -10,6 +10,9 @@ import { rupiah } from "@/lib/format";
 import { ROLE_LABEL, activitiesReady, getCreateAllowance, getMyInvites, getMyWorkspaces, getNotices, getTeamState, wsIcon, wsKindLabel } from "@/lib/team";
 import { tanggalPendek } from "@/lib/format";
 import { getDreams } from "@/lib/data";
+import { agendaReady, getAgendaAllowance, getMyAgenda, isPast } from "@/lib/agenda";
+import { AgendaRow } from "@/components/agenda/agenda-row";
+import { todayJakarta } from "@/lib/format";
 
 export const metadata = { title: "Aktivitas" };
 
@@ -28,6 +31,9 @@ export default async function TeamPage() {
   const active = list.filter((w) => !w.archived);
   const archived = list.filter((w) => w.archived);
   const unread = notices.filter((n) => !n.read_at).length;
+  const [agReady, agAllow, agenda] = await Promise.all([agendaReady(), getAgendaAllowance(), getMyAgenda(new Date(`${todayJakarta()}T00:00:00+07:00`).toISOString(), new Date(Date.now() + 14 * 86_400_000).toISOString())]);
+  const agNext = agenda.filter((a) => !isPast(a) && a.my !== "declined");
+  const agInvites = agNext.filter((a) => !a.mine && a.my === "invited").length;
   const deals = await getDealSummaries(list.filter((w) => w.role === "owner" && w.kind === "project").map((w) => w.id));
 
   return (
@@ -151,6 +157,34 @@ export default async function TeamPage() {
         </div>
 
         <aside className="space-y-5 lg:col-span-2">
+          <section className="card p-5">
+            <div className="flex items-center justify-between">
+              <h2 className="flex items-center gap-2 font-bold text-heading">
+                <CalendarDays className="h-5 w-5 text-brand" /> Acara
+              </h2>
+              {agAllow.left !== 0 && (
+                <Link href="/tim/acara?baru=1#baru" className="text-sm font-semibold text-brand">
+                  + Tambah
+                </Link>
+              )}
+            </div>
+            {!agReady ? (
+              <p className="mt-2 text-sm text-muted">Segera hadir: catat rapat, kajian, dan janji temu lengkap dengan pengingat HP.</p>
+            ) : agNext.length === 0 ? (
+              <p className="mt-2 text-sm text-muted">{agAllow.left === 0 ? "Tidak ada acara 2 minggu ke depan. Kalau Anda diundang ke rapat atau kajian, acaranya muncul di sini dan Anda diingatkan lewat notifikasi HP." : "Tidak ada acara 2 minggu ke depan. Catat rapat, kajian, atau janji temu, lalu EClub mengingatkan lewat notifikasi HP."}</p>
+            ) : (
+              <ul className="mt-1 divide-y divide-line">
+                {agNext.slice(0, 4).map((a) => (
+                  <AgendaRow key={a.id} a={a} showDay />
+                ))}
+              </ul>
+            )}
+            {agInvites > 0 && <p className="mt-2 rounded-lg bg-gold-soft px-3 py-1.5 text-xs font-semibold text-heading">📨 {agInvites} undangan acara menunggu jawaban Anda</p>}
+            <Link href="/tim/acara" className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-brand">
+              Semua acara & sambung Google Calendar <ArrowRight className="h-4 w-4" />
+            </Link>
+          </section>
+
           <section className="card p-5">
             <p className="text-xs text-muted">Username Anda</p>
             <p className="mt-0.5 text-lg font-bold text-heading">{state.username ? `@${state.username}` : "–"}</p>

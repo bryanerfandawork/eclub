@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getAgendaAllowance } from "@/lib/agenda";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CheckCircle2, ListChecks, MessageCircle, Play, Trash2 } from "lucide-react";
 import { archiveTask, ccItem, deleteComment, deleteItem, deleteTask, rescheduleTask, setTaskStatus, toggleItem } from "@/app/actions/team";
@@ -86,6 +87,11 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
               </div>
             </dl>
             {t.followups > 0 && <p className="mt-3 text-xs text-muted">Sudah dilanjutkan {t.followups}x.</p>}
+            {t.status === "open" && !t.archived && (await getAgendaAllowance()).left !== 0 && (
+              <Link href={`/tim/acara?ws=${id}&task=${t.id}#baru`} className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-heading hover:border-gold">
+                📅 Jadikan acara (rapat/kunjungan + pengingat HP)
+              </Link>
+            )}
             {canAct && (
               <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-4">
                 {t.status === "open" ? (
