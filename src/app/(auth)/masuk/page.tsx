@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { SignInForm } from "./form";
+import { GoogleButton } from "@/components/google-button";
+import { googleLoginEnabled } from "@/lib/google-auth";
 
 export const metadata = { title: "Masuk" };
 
 export default async function SignInPage({ searchParams }: { searchParams: Promise<{ error?: string; info?: string }> }) {
   const { error, info } = await searchParams;
+  const google = await googleLoginEnabled();
   return (
     <div className="animate-rise">
       <h1 className="text-[28px] font-bold tracking-tight text-heading">Selamat datang kembali</h1>
@@ -14,7 +17,8 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
           <b>✅ Email Anda sudah terverifikasi.</b> Silakan masuk dengan email dan kata sandi yang tadi Anda daftarkan.
         </div>
       )}
-      <SignInForm initialError={error ? "Tautan konfirmasi sudah kedaluwarsa atau sudah pernah dipakai. Coba masuk dengan email dan kata sandi Anda. Jika belum bisa, daftar ulang untuk mendapat tautan baru." : undefined} />
+      {google && <GoogleButton />}
+      <SignInForm initialError={error === "google" ? "Masuk dengan Google belum berhasil. Coba lagi, atau masuk dengan email dan kata sandi." : error ? "Tautan konfirmasi sudah kedaluwarsa atau sudah pernah dipakai. Coba masuk dengan email dan kata sandi Anda. Jika belum bisa, daftar ulang untuk mendapat tautan baru." : undefined} />
       <p className="mt-6 text-center text-sm text-muted">
         Belum punya akun?{" "}
         <Link href="/daftar" className="font-semibold text-heading hover:underline">
