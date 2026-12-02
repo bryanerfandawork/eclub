@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { Bell, BellOff, Loader2, Smartphone } from "lucide-react";
 import { removePushSubscription, savePushSubscription, testPushToMe } from "@/app/actions/push";
+import { addPushDismiss, clearPushDismiss, isInAppBrowser } from "@/lib/browser";
+import { NotifUnblockGuide } from "./notif-unblock-guide";
 
 type State = "loading" | "unsupported" | "ios-install" | "denied" | "off" | "on";
 
@@ -45,9 +47,14 @@ export function PushToggle({ publicKey, variant = "settings" }: { publicKey: str
     try {
       const perm = await Notification.requestPermission();
       if (perm !== "granted") {
+        if (perm === "default") {
+          addPushDismiss();
+          setMsg("Jendela izin tertutup. Jika tidak muncul, ketuk ikon lonceng di kolom alamat lalu pilih Izinkan.");
+        }
         setState(perm === "denied" ? "denied" : "off");
         return;
       }
+      clearPushDismiss();
       const reg = await registration();
       await navigator.serviceWorker.ready;
       const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToUint8(publicKey) }));
@@ -84,7 +91,9 @@ export function PushToggle({ publicKey, variant = "settings" }: { publicKey: str
       <div className="flex items-start gap-4 rounded-2xl border border-gold/40 bg-gold-soft p-5 text-sm">
         <BellOff className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
         <p className="text-heading">
-          <b>Penyemangat pagi belum aktif.</b> <span className="text-muted">Notifikasi diblokir di browser ini. Izinkan Notifikasi untuk EClub di pengaturan situs (ikon gembok di samping alamat), lalu muat ulang halaman.</span>
+          <b>Penyemangat pagi belum aktif.</b> <span className="text-muted">Notifikasi untuk EClub sedang diblokir di browser ini. Lihat cara membukanya di </span>
+          <a href="/profile" className="font-semibold text-brand underline">Profil</a>
+          <span className="text-muted">.</span>
         </p>
       </div>
     );
@@ -136,9 +145,19 @@ export function PushToggle({ publicKey, variant = "settings" }: { publicKey: str
             </button>
           </>
         ) : state === "denied" ? (
-          <p className="text-sm text-muted">Notifikasi diblokir di browser ini. Buka pengaturan situs di browser Anda, izinkan Notifikasi untuk EClub, lalu muat ulang halaman.</p>
+          <div className="w-full text-sm">
+            <p className="text-muted">Notifikasi untuk EClub sedang diblokir di browser ini. Cara membukanya:</p>
+            <NotifUnblockGuide />
+            <button onClick={() => location.reload()} className="btn-primary mt-4">
+              Sudah saya izinkan, cek lagi
+            </button>
+          </div>
         ) : state === "unsupported" ? (
-          <p className="text-sm text-muted">Browser ini belum mendukung notifikasi. Coba buka EClub di Chrome (Android/laptop) atau pasang ke layar utama.</p>
+          <p className="text-sm text-muted">
+            {isInAppBrowser()
+              ? "Anda membuka EClub dari dalam aplikasi lain (misalnya Gmail atau WhatsApp). Buka EClub di aplikasi Chrome untuk mengaktifkan notifikasi."
+              : "Browser ini belum mendukung notifikasi. Coba buka EClub di Chrome (Android/laptop) atau pasang ke layar utama."}
+          </p>
         ) : (
           <button onClick={enable} disabled={busy} className="btn-primary">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bell className="h-4 w-4" />} Aktifkan notifikasi

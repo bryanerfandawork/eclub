@@ -5,13 +5,15 @@ import { PLACEMENT_KEY } from "@/lib/placement";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { OnboardingForm } from "./form";
+import { VerifiedNotice } from "./verified-notice";
 import { Logo } from "@/components/logo";
 import { signOut } from "@/app/actions/auth";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Lengkapi data diri" };
 
-export default async function OnboardingPage() {
+export default async function OnboardingPage({ searchParams }: { searchParams: Promise<{ verified?: string; app?: string }> }) {
+  const sp = await searchParams;
   const [profile, placed] = await Promise.all([
     getProfile(),
     getAssessmentResults(PLACEMENT_KEY, 1),
@@ -41,6 +43,7 @@ export default async function OnboardingPage() {
     <div className="min-h-dvh bg-paper px-5 py-8 lg:py-14">
       <div className="mx-auto max-w-lg">
         <Logo />
+        {sp.verified && <VerifiedNotice fromApp={sp.app === "1"} />}
         <div className="mt-8" />
         <p className="eyebrow">
           {placed.length ? "Data diri" : "Langkah 1 dari 3"}
