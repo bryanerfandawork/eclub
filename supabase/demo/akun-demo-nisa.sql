@@ -1,9 +1,9 @@
 -- =====================================================================
--- AKUN DEMO "NISA" untuk promosi (eclubsukses@gmail.com)
+-- AKUN DEMO "NISA" untuk promosi (eclubteam001@gmail.com)
 -- =====================================================================
 -- Cara pakai:
 --   1. Daftar dulu seperti member biasa di https://www.eclub.co.id/daftar
---      memakai email eclubsukses@gmail.com (password minimal 6 karakter),
+--      memakai email eclubteam001@gmail.com (password minimal 6 karakter),
 --      lalu klik link verifikasi di email.
 --   2. Salin SELURUH isi file ini ke Supabase > SQL Editor, lalu tekan Run.
 --   3. Masuk ke EClub dengan akun itu. Semua fitur sudah berisi data contoh.
@@ -44,7 +44,7 @@ end $$;
 
 do $$
 declare
-  v_email text := 'eclubsukses@gmail.com';
+  v_email text := 'eclubteam001@gmail.com';
   v_uid uuid;
   t date := (now() at time zone 'Asia/Jakarta')::date;  -- hari ini (WIB)
   v_code text;
@@ -717,8 +717,8 @@ end $$;
 
 -- =====================================================================
 -- PEMBERSIHAN (opsional): hapus semua data demo.
--- Hapus tanda "--" di 3 baris di bawah, lalu Run. Akun eclubsukses@gmail.com tetap ada, hanya isinya dikosongkan.
+-- Hapus tanda "--" di 3 baris di bawah, lalu Run. Akun eclubteam001@gmail.com tetap ada, hanya isinya dikosongkan.
 -- =====================================================================
 -- delete from auth.users where email in ('fajar@demo.eclub.co.id', 'rina@demo.eclub.co.id', 'dewi@demo.eclub.co.id');
 -- delete from public.orders where provider = 'demo';
--- update public.profiles set plan = 'free', plan_expires_at = null where id = (select id from auth.users where lower(email) = 'eclubsukses@gmail.com');
+-- update public.profiles set plan = 'free', plan_expires_at = null where id = (select id from auth.users where lower(email) = 'eclubteam001@gmail.com');
