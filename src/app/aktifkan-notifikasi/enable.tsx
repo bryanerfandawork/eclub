@@ -15,11 +15,24 @@ function b64ToUint8(base64: string) {
   return Uint8Array.from(raw, (c) => c.charCodeAt(0));
 }
 
+/** Langkah browser yang kadang tidak pernah selesai (mis. Chrome laptop, izin notifikasi macOS mati): batasi waktunya. */
+class Timeout extends Error {}
+function within<T>(p: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const t = setTimeout(() => reject(new Timeout()), ms);
+    p.then(
+      (v) => (clearTimeout(t), resolve(v)),
+      (e) => (clearTimeout(t), reject(e)),
+    );
+  });
+}
+
 export function EnablePush({ publicKey, next }: { publicKey: string | null; next: string }) {
   const router = useRouter();
   const [state, setState] = useState<State>("loading");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+  const [slow, setSlow] = useState(false);
 
   const [android, setAndroid] = useState(false);
 
@@ -59,8 +72,12 @@ export function EnablePush({ publicKey, next }: { publicKey: string | null; next
   async function enable() {
     setBusy(true);
     setMsg("");
+    setSlow(false);
+    // Kalau lama tidak ada kabar, tampilkan jalan keluar supaya tidak terkunci di halaman ini.
+    const slowTimer = setTimeout(() => setSlow(true), 8000);
+    let step: "perm" | "sub" = "perm";
     try {
-      const perm = await Notification.requestPermission();
+      const perm = await within(Notification.requestPermission(), 30000);
       if (perm === "denied") return setState("denied");
       if (perm !== "granted") {
         addPushDismiss();
@@ -69,19 +86,41 @@ export function EnablePush({ publicKey, next }: { publicKey: string | null; next
       }
       clearPushDismiss();
       if (!publicKey) return setMsg("Server notifikasi belum siap. Coba muat ulang halaman sebentar lagi.");
-      const reg = (await navigator.serviceWorker.getRegistration()) ?? (await navigator.serviceWorker.register("/sw.js"));
-      await navigator.serviceWorker.ready;
-      const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToUint8(publicKey) }));
-      const r = await savePushSubscription(JSON.parse(JSON.stringify(sub)), navigator.userAgent);
+      step = "sub";
+      const reg = await within(
+        (async () => {
+          if (!(await navigator.serviceWorker.getRegistration())) await navigator.serviceWorker.register("/sw.js");
+          // Pakai pendaftaran yang sudah aktif, supaya langganan push tidak menunggu selamanya.
+          const ready = await navigator.serviceWorker.ready;
+          return ready;
+        })(),
+        20000,
+      );
+      const sub = await within(
+        (async () => (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToUint8(publicKey) })))(),
+        20000,
+      );
+      const r = await within(savePushSubscription(JSON.parse(JSON.stringify(sub)), navigator.userAgent), 20000);
       if (!r.ok) return setMsg(r.error ?? "Gagal mengaktifkan. Coba lagi.");
-      await testPushToMe();
+      // Notifikasi uji tidak perlu ditunggu.
+      testPushToMe().catch(() => {});
       router.replace(next);
       router.refresh();
-    } catch {
-      // Misalnya mode penyamaran (incognito) atau browser tanpa layanan push.
-      setState("unsupported");
+    } catch (e) {
+      if (e instanceof Timeout) {
+        setMsg(
+          step === "perm"
+            ? "Jendela izin belum muncul. Cek ikon lonceng kecil di kolom alamat (atas) lalu pilih \"Izinkan\", atau lanjutkan dulu tanpa notifikasi."
+            : "Browser belum berhasil menyambung ke layanan notifikasi. Di laptop Mac, pastikan notifikasi untuk Google Chrome diizinkan (Pengaturan Sistem › Notifikasi › Google Chrome), lalu coba lagi. Atau lanjutkan dulu tanpa notifikasi.",
+        );
+      } else {
+        // Misalnya mode penyamaran (incognito) atau browser tanpa layanan push.
+        setState("unsupported");
+      }
     } finally {
+      clearTimeout(slowTimer);
       setBusy(false);
+      setSlow(false);
     }
   }
 
@@ -196,7 +235,8 @@ export function EnablePush({ publicKey, next }: { publicKey: string | null; next
         {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Bell className="h-5 w-5" />} Aktifkan notifikasi
       </button>
       {msg && <p className="mt-3 text-sm text-danger">{msg}</p>}
-      {msg && smallSkip}
+      {busy && slow && <p className="mt-3 text-sm text-muted">Masih menunggu browser… Kalau jendela izin tidak muncul, cek ikon lonceng di kolom alamat.</p>}
+      {(msg || (busy && slow)) && smallSkip}
     </div>
   );
 }
