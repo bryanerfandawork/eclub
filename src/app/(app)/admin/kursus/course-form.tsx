@@ -91,6 +91,7 @@ export function CourseForm({ course }: { course?: Course }) {
             <option value="draft">Draf (belum tampil)</option>
             <option value="published">Terbit</option>
           </select>
+          <p className="mt-1 text-xs text-muted">Terbit hanya bisa bila semua lesson sudah ada videonya.</p>
         </div>
         <div>
           <label className="label">Urutan tampil</label>
