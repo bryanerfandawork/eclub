@@ -82,6 +82,7 @@ export function UserRow({ u, canSetRole }: { u: AdminUser; canSetRole: boolean }
               <select name="plan" defaultValue={activePlus ? "plus" : "free"} className="input w-auto py-2 text-sm">
                 <option value="free">Gratis</option>
                 <option value="plus">Plus</option>
+                <option value="pro">Pro AI</option>
               </select>
               <select name="months" defaultValue="1" className="input w-auto py-2 text-sm">
                 <option value="1">1 bulan</option>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AskAi } from "@/components/ai/ask-ai";
 import { BarChart3, ChevronLeft, ChevronRight, Download, Lock, Plus, Settings2, ShieldCheck, Users } from "lucide-react";
 import { PocketBadge } from "@/components/finance/pocket-badge";
 import { getAccount, getSettings, isAdmin } from "@/lib/plans";
@@ -98,6 +99,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
         eyebrow="Keuangan"
         title="Uang Anda, rapi & terpisah"
         desc="Pribadi, setiap usaha, dan keuangan keluarga punya dompet sendiri. Di dalamnya ada kantong: uang tunai, rekening bank, atau e-wallet. Lapor setiap hari, cukup 1 menit."
+        action={hasAny ? <AskAi q="Bulan ini saya boros di mana? Beri 3 saran hemat yang realistis dari catatan saya.">Analisis dengan AI</AskAi> : undefined}
       />
 
       {/* Laporan keuangan harian (dari Home): catat, atau tandai hari ini tanpa transaksi. */}

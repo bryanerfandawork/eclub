@@ -24,6 +24,13 @@ export function openQuickAdd(preset: QuickPreset = {}) {
   window.dispatchEvent(new CustomEvent(EVENT, { detail: preset }));
 }
 
+const DRAFTS_EVENT = "eclub:catat-drafts";
+
+/** Buka lembar "Catat" berisi hasil bacaan (mis. dari Asisten Pro AI): tinggal dicek lalu disimpan. */
+export function openQuickAddDrafts(drafts: Draft[], said?: string) {
+  window.dispatchEvent(new CustomEvent(DRAFTS_EVENT, { detail: { drafts, said } }));
+}
+
 export function CatatButton({ preset, className, children }: { preset?: QuickPreset; className?: string; children: React.ReactNode }) {
   return (
     <button type="button" onClick={() => openQuickAdd(preset)} className={className}>
@@ -73,6 +80,8 @@ export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [],
     }
     oneByOne(list, src, said);
   };
+  const onDraftsRef = useRef(onDrafts);
+  onDraftsRef.current = onDrafts;
   const oneByOne = (list: Draft[], src: "scan" | "chat", said?: string) => {
     setBatch(null);
     const all = list.map((d, i) => toPreset(d, src, i, list.length, said));
@@ -96,8 +105,18 @@ export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [],
       setN((x) => x + 1);
       setOpen(true);
     };
+    const hd = (e: Event) => {
+      const { drafts, said } = (e as CustomEvent<{ drafts: Draft[]; said?: string }>).detail ?? { drafts: [] };
+      if (!drafts?.length) return;
+      onDraftsRef.current(drafts, "chat", said);
+      setOpen(true);
+    };
     window.addEventListener(EVENT, h);
-    return () => window.removeEventListener(EVENT, h);
+    window.addEventListener(DRAFTS_EVENT, hd);
+    return () => {
+      window.removeEventListener(EVENT, h);
+      window.removeEventListener(DRAFTS_EVENT, hd);
+    };
   }, []);
 
   useEffect(() => {

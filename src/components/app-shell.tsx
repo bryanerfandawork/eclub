@@ -16,7 +16,6 @@ import { PlanBadge } from "./plan-badge";
 import { InstallPrompt } from "./install-prompt";
 import { NavProgress } from "./nav-progress";
 import { Suspense } from "react";
-import { AiChat } from "./ai-chat";
 import { Logo } from "./logo";
 import { StepBar, StepNext } from "./step-bar";
 import { mobileNav, sidebarNav, simpleMobileNav, simpleSidebarNav } from "./nav-config";
@@ -34,6 +33,7 @@ export function AppShell({
   email,
   demo,
   plan,
+  tier = plan,
   admin,
   ai = true,
   team = false,
@@ -45,6 +45,8 @@ export function AppShell({
   email: string;
   demo: boolean;
   plan: "free" | "plus";
+  /** Pro AI = Plus + asisten AI. */
+  tier?: "free" | "plus" | "pro";
   admin: boolean;
   ai?: boolean;
   /** Tampilkan menu Ruang Kerja Tim. */
@@ -56,12 +58,11 @@ export function AppShell({
   /** (Tidak dipakai lagi: Tim kini selalu ada di menu bawah HP.) */
   teamNav?: boolean;
 }) {
-  const groups = (simple ? simpleSidebarNav : sidebarNav).map((g) => ({ ...g, items: g.items.filter((i) => !i.team || team) }));
+  const groups = (simple ? simpleSidebarNav : sidebarNav).map((g) => ({ ...g, items: g.items.filter((i) => (!i.team || team) && (!i.ai || ai)) }));
   const bottom = simple ? simpleMobileNav : mobileNav;
   // Member dari undangan tim: Laporan Harian tampil sebagai daftar kerja biasa dulu, tanpa penunjuk 5 langkah.
   const pathname = usePathname();
   const hideSteps = simple && pathname.startsWith("/today");
-  const [aiOpen, setAiOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const initials = name
     .split(" ")
@@ -168,7 +169,7 @@ export function AppShell({
                     Admin
                   </span>
                 ) : (
-                  <PlanBadge plan={plan} />
+                  <PlanBadge plan={tier} />
                 )}
               </p>
               <p className="truncate text-xs text-muted">{email}</p>
@@ -296,17 +297,18 @@ export function AppShell({
         {!hideSteps && <StepNext />}
       </main>
 
-      {/* AI Companion (disembunyikan sampai fitur AI dinyalakan, lihat aiConfigured) */}
-      {ai && (
-        <button
-          onClick={() => setAiOpen(true)}
+      {/* Asisten Pro AI (disembunyikan sampai fitur AI dinyalakan, lihat aiConfigured). Member non-Pro melihat penjelasannya. */}
+      {ai && !pathname.startsWith("/asisten") && (
+        <Link
+          href="/asisten"
           className="print:hidden fixed right-5 bottom-[112px] z-30 grid h-14 w-14 place-items-center rounded-full bg-gold text-heading shadow-lift transition hover:scale-105 active:scale-95 lg:right-8 lg:bottom-8"
-          aria-label="AI Companion"
+          aria-label="Asisten Pro AI"
+          title="Asisten Pro AI"
         >
           <Sparkles className="h-6 w-6" strokeWidth={2} />
-        </button>
+          {tier === "pro" && <span className="absolute -top-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-paper bg-success" />}
+        </Link>
       )}
-      {aiOpen && <AiChat onClose={() => setAiOpen(false)} />}
 
       <InstallPrompt />
 

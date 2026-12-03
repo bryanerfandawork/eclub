@@ -74,8 +74,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           <CheckCircle2 className="mx-auto h-14 w-14 text-success" />
           <h1 className="mt-4 text-2xl font-bold text-heading">Pembayaran diterima</h1>
           <p className="mt-2 text-muted">{o.title} sudah aktif. Terima kasih!</p>
-          <Link href={o.product === "course" ? "/learn" : o.product === "mentoring" ? "/mentoring" : o.product === "event" ? "/event" : "/dashboard"} className="btn-primary mt-6">
-            {o.product === "course" ? "Mulai belajar" : o.product === "mentoring" ? "Lihat jadwal mentoring" : o.product === "event" ? "Lihat event" : "Ke dashboard"}
+          <Link href={o.product === "course" ? "/learn" : o.product === "mentoring" ? "/mentoring" : o.product === "event" ? "/event" : o.product.startsWith("plus_pro") ? "/asisten" : "/dashboard"} className="btn-primary mt-6">
+            {o.product === "course" ? "Mulai belajar" : o.product === "mentoring" ? "Lihat jadwal mentoring" : o.product === "event" ? "Lihat event" : o.product.startsWith("plus_pro") ? "Buka Asisten Pro AI" : "Ke dashboard"}
           </Link>
           {o.product.startsWith("plus") && (
             <Link href="/affiliate" className="mt-5 block rounded-xl bg-gold-soft p-4 text-left text-sm text-heading hover:brightness-95">
@@ -88,7 +88,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           <XCircle className="mx-auto h-12 w-12 text-muted" />
           <h1 className="mt-4 text-xl font-bold text-heading">Pesanan {status === "expired" ? "kedaluwarsa" : "dibatalkan"}</h1>
           <p className="mt-2 text-sm text-muted">Jika Anda sudah terlanjur transfer, hubungi admin dengan bukti transfer.</p>
-          <Link href={o.product === "course" ? "/learn" : "/beli/plus"} className="btn-primary mt-6">
+          <Link href={o.product === "course" ? "/learn" : o.product.startsWith("plus_pro") ? "/beli/pro" : "/beli/plus"} className="btn-primary mt-6">
             Buat pesanan baru
           </Link>
         </div>

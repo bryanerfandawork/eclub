@@ -11,6 +11,10 @@ import { createClient } from "@/lib/supabase/server";
 import { todayJakarta } from "@/lib/format";
 import { ReviewForm } from "./form";
 import { DreamProgress } from "@/components/links/dream-progress";
+import { RaporAiCard } from "@/components/ai/rapor-ai";
+import { AskAi } from "@/components/ai/ask-ai";
+import { aiConfigured } from "@/lib/ai";
+import { getAccount, isAdmin } from "@/lib/plans";
 
 export const metadata = { title: "Evaluasi Berkala" };
 
@@ -39,7 +43,8 @@ const RHYTHM = [
 ];
 
 export default async function EvaluasiPage() {
-  const [stats, ritme] = await Promise.all([getProgressStats(), getAssessmentResults(RITME_KEY, 1)]);
+  const [stats, ritme, acc] = await Promise.all([getProgressStats(), getAssessmentResults(RITME_KEY, 1), getAccount()]);
+  const proAi = aiConfigured() && (acc.tier === "pro" || isAdmin(acc.role));
   const ready = ritme.length > 0;
   let syukur = 0;
   let habitDays = 0;
@@ -69,7 +74,13 @@ export default async function EvaluasiPage() {
         eyebrow="Langkah 5 · Evaluasi Berkala"
         title="Evaluasi bukan isian, tapi ritme"
         desc="Langkah 1 sampai 4 adalah peta. Langkah 5 menjaga Anda tetap di jalur: sedikit setiap hari, sejenak setiap minggu, dan tinjau ulang setiap bulan."
+        action={!proAi ? <AskAi q="Bantu saya mengevaluasi minggu ini: apa yang berjalan baik dan apa yang perlu diperbaiki?">Evaluasi dengan AI</AskAi> : undefined}
       />
+      {proAi && (
+        <div className="mb-8">
+          <RaporAiCard />
+        </div>
+      )}
       <div className="mb-8 grid gap-4 lg:grid-cols-3">
         {RHYTHM.map((r, i) => (
           <section key={r.title} className="card flex flex-col p-5">

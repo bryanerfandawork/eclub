@@ -16,15 +16,20 @@ function limitValue(v: FormDataEntryValue | null) {
 
 export async function setUserPlan(_: FormState, formData: FormData): Promise<FormState> {
   if (isDemoMode) return { error: DEMO_MSG };
-  const plan = String(formData.get("plan"));
-  if (!["free", "plus"].includes(plan)) return { error: "Paket tidak valid." };
+  const choice = String(formData.get("plan"));
+  if (!["free", "plus", "pro"].includes(choice)) return { error: "Paket tidak valid." };
+  // Pro AI = Plus + masa aktif AI (SQL 046).
+  const plan = choice === "free" ? "free" : "plus";
   const months = Number(formData.get("months") ?? 0);
   const expires = plan === "plus" && months > 0 ? new Date(Date.now() + months * 30.44 * 86_400_000).toISOString() : null;
   const supabase = await createClient();
-  const { error } = await supabase.rpc("admin_set_plan", { target: String(formData.get("id")), new_plan: plan, expires });
+  const target = String(formData.get("id"));
+  const { error } = await supabase.rpc("admin_set_plan", { target, new_plan: plan, expires });
   if (error) return { error: "Gagal: " + error.message };
+  const pro = await supabase.rpc("admin_set_pro", { target, until: choice === "pro" ? (expires ?? "2099-12-31T00:00:00Z") : null });
+  if (pro.error && choice === "pro") return { error: "Plus diberikan, tapi Pro AI gagal: jalankan SQL 046 dulu." };
   revalidatePath("/admin", "layout");
-  return { message: plan === "plus" ? "Paket Plus diberikan." : "Paket diubah ke Gratis." };
+  return { message: choice === "pro" ? "Paket Pro AI diberikan." : plan === "plus" ? "Paket Plus diberikan." : "Paket diubah ke Gratis." };
 }
 
 export async function setUserRole(_: FormState, formData: FormData): Promise<FormState> {
@@ -77,10 +82,14 @@ export async function saveFeatures(_: FormState, formData: FormData): Promise<Fo
       new_description: String(formData.get(`desc_${key}`) ?? "") || null,
     });
     if (error) return { error: "Gagal menyimpan " + key + ": " + error.message };
+    // Kolom Pro AI (SQL 046). Sebelum SQL dijalankan, abaikan.
+    if (formData.has(`pro_${key}`)) await supabase.rpc("admin_update_feature_pro", { fkey: key, new_pro: limitValue(formData.get(`pro_${key}`)) });
   }
   const settings: [string, unknown][] = [
     ["plus_price_monthly", Number(String(formData.get("plus_price_monthly") ?? "").replace(/[^\d]/g, "")) || 0],
     ["plus_price_yearly", Number(String(formData.get("plus_price_yearly") ?? "").replace(/[^\d]/g, "")) || 0],
+    ["pro_price_monthly", Number(String(formData.get("pro_price_monthly") ?? "").replace(/[^\d]/g, "")) || 298000],
+    ["pro_price_yearly", Number(String(formData.get("pro_price_yearly") ?? "").replace(/[^\d]/g, "")) || 2780000],
     ["upgrade_contact", String(formData.get("upgrade_contact") ?? "").trim().slice(0, 200)],
     ["disc_report_price", Number(String(formData.get("disc_report_price") ?? "").replace(/[^\d]/g, "")) || 49000],
     ["affiliate_rate", Math.min(50, Math.max(0, Number(String(formData.get("affiliate_rate") ?? "").replace(/[^\d]/g, "")) || 20))],

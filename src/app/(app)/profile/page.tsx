@@ -51,7 +51,7 @@ export default async function ProfilePage() {
             <span className="mt-3 inline-block rounded-full bg-paper px-3 py-1 text-xs font-semibold text-heading">{profile.segment}</span>
           )}
           <div className="mt-4 flex justify-center">
-            <PlanBadge plan={account.plan} />
+            <PlanBadge plan={account.tier} />
           </div>
           <div className="mt-5 space-y-2 border-t border-line pt-4">
             <Link href="/paket" className="btn-ghost w-full">

@@ -41,6 +41,8 @@ export type NavItem = {
   soon?: boolean;
   /** Hanya tampil bila member punya / tergabung di ruang kerja tim (atau Plus). */
   team?: boolean;
+  /** Hanya tampil bila fitur AI dinyalakan. */
+  ai?: boolean;
 };
 
 /** Menu bawah HP. Mimpi (Goals) ada di Home & Hari ini, dan tetap di Menu / sidebar. */
@@ -57,6 +59,7 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
     section: "Utama",
     items: [
       { label: "Hari ini", href: "/today", icon: CalendarCheck2 },
+      { label: "Asisten Pro AI", href: "/asisten", icon: Sparkles, ai: true },
       { label: "Home & statistik", href: "/dashboard", icon: LayoutDashboard },
       { label: "Perjalanan 5 Langkah", href: "/journey", icon: Route },
       { label: "Aktivitas", href: "/tim", icon: FolderKanban, team: true },
