@@ -50,7 +50,7 @@ export function parseAmount(text: string): number {
 const KEYWORDS: Record<Wallet, Record<string, string[]>> = {
   personal: {
     makan: ["makan", "minum", "kopi", "jajan", "sarapan", "nasi", "bakso", "mie", "warung", "resto", "gofood", "grabfood", "snack", "teh", "es ", "ayam", "martabak"],
-    belanja: ["belanja", "indomaret", "alfamart", "supermarket", "pasar", "sayur", "beras", "minyak", "telur", "sabun", "galon"],
+    belanja: ["belanja", "indomaret", "alfamart", "supermarket", "pasar", "sayur", "beras", "minyak", "telur", "sabun", "galon", "bawang", "cabe", "cabai", "tomat", "garam", "gula", "kecap", "bumbu", "daging", "ikan", "tahu", "tempe", "buah", "terigu", "tepung", "santan", "mentega", "susu", "gas elpiji", "elpiji", "lpg"],
     tagihan: ["listrik", "pln", "token", "pdam", "air", "kontrakan", "kos", "sewa rumah", "ipl", "wifi", "indihome", "tagihan"],
     transport: ["bensin", "pertalite", "pertamax", "parkir", "ojek", "gojek", "grab", "tol", "kereta", "krl", "bus", "taksi", "transport", "angkot"],
     pulsa: ["pulsa", "kuota", "paket data", "internet"],
@@ -71,7 +71,7 @@ const KEYWORDS: Record<Wallet, Record<string, string[]>> = {
     tabungan: ["nabung", "tabung", "tabungan", "investasi", "reksadana", "emas"],
   },
   business: {
-    bahan: ["bahan", "stok", "kulakan", "tepung", "gula", "telur", "bahan baku", "restock", "barang dagangan"],
+    bahan: ["bahan", "stok", "kulakan", "tepung", "terigu", "gula", "telur", "bahan baku", "restock", "barang dagangan", "bawang", "cabe", "cabai", "tomat", "garam", "kecap", "bumbu", "daging", "ayam", "ikan", "tahu", "tempe", "sayur", "beras", "minyak", "santan", "mentega", "margarin", "susu", "keju", "coklat", "cokelat", "buah", "kopi bubuk", "biji kopi", "gas elpiji", "elpiji", "lpg"],
     gaji_karyawan: ["gaji karyawan", "gaji pegawai", "upah", "bayar karyawan", "gaji tim", "thr"],
     sewa: ["sewa", "kontrak toko", "sewa toko", "sewa kantor", "sewa ruko"],
     utilitas: ["listrik", "pln", "token", "air", "pdam", "wifi", "internet", "indihome"],
@@ -225,11 +225,25 @@ export function guessKind(text: string): { kind: "in" | "out"; sure: boolean } {
  * Mengembalikan null bila nominal tidak ditemukan.
  */
 export function parseText(text: string, pockets: Pocket[], books: Book[]): (Draft & { sure: boolean }) | null {
-  const t = ` ${text.toLowerCase()} `;
-  const amount = parseAmount(t);
+  return parseItem(text, "", pockets, books);
+}
+
+/**
+ * Baca satu transaksi. seg = bagian kalimat milik transaksi ini ("bensin 50rb pakai OVO"),
+ * ctx = keterangan bersama untuk semua transaksi ("pakai uang pribadi untuk kebutuhan bisnis").
+ * Petunjuk di seg menang atas ctx (kantong, masuk/keluar). carry = jenis transaksi sebelumnya
+ * ("beli bawang 5rb, cabe 10rb": cabe ikut "beli").
+ */
+function parseItem(seg: string, ctx: string, pockets: Pocket[], books: Book[], carry?: "in" | "out"): (Draft & { sure: boolean }) | null {
+  const s = ` ${seg.toLowerCase()} `;
+  const c = ctx ? ` ${ctx.toLowerCase()} ` : " ";
+  const t = `${s}${c}`;
+  const amount = parseAmount(s);
   if (!amount) return null;
   const active = books.filter((b) => b.status === "active");
-  const { kind, sure: kindSure } = guessKind(t);
+  let { kind, sure: kindSure } = guessKind(s);
+  if (!kindSure && carry) { kind = carry; kindSure = true; }
+  else if (!kindSure && ctx) ({ kind, sure: kindSure } = guessKind(t));
   // Buku yang disebut namanya ("toko hijau", "hijau", "keluarga").
   const named = matchBooks(t, active);
   let book = named.length === 1 ? named[0] : null;
@@ -247,25 +261,113 @@ export function parseText(text: string, pockets: Pocket[], books: Book[]): (Draf
   const own = pockets.filter((p) => !p.book_id && p.own !== false);
   const list = book ? pockets.filter((p) => p.book_id === book!.id) : own;
   const wallet: Wallet = book?.kind === "business" ? "business" : "personal";
-  // Nama buku ("Keluarga …", "… Store") bukan petunjuk kategori.
-  const bare = book ? [book.name.toLowerCase(), "keluarga", "rumah tangga"].reduce((x, w) => x.split(w).join(" "), t) : t;
-  const category = guessCategory(bare, wallet, kind, book?.kind === "fund");
+  // Nama buku ("Keluarga …", "… Store") bukan petunjuk kategori. Kategori dibaca dari bagian transaksi ini dulu.
+  const strip = (x: string) => (book ? [book.name.toLowerCase(), "keluarga", "rumah tangga"].reduce((y, w) => y.split(w).join(" "), x) : x);
+  const fund = book?.kind === "fund";
+  let category = guessCategory(strip(s), wallet, kind, fund);
+  if (ctx && (category === "lain" || category === "operasional")) category = guessCategory(strip(t), wallet, kind, fund);
+  // Kantong yang disebut di bagian ini menang atas keterangan bersama.
+  const mineSeg = findPocket(s, own, false);
+  const bookSeg = book ? findPocket(s, list, false) : null;
   // Biaya buku bersama dibayar pakai uang pribadi = talangan (hanya pemilik/pengelola).
   let payPersonal: Pocket | null = null;
   if (book && kind === "out" && book.role !== "recorder" && own.length) {
-    const mine = findPocket(t, own, false);
-    const bookPocket = findPocket(t, list, false);
-    if (PERSONAL_PAY.test(t) || (mine && !bookPocket)) payPersonal = mine ?? findPocket(t, own) ?? own[0];
+    if (PERSONAL_PAY.test(s) || (mineSeg && !bookSeg)) payPersonal = mineSeg ?? findPocket(c, own, false) ?? findPocket(s, own) ?? findPocket(c, own) ?? own[0];
+    else if (!bookSeg && ctx) {
+      const mine = findPocket(c, own, false);
+      const bookPocket = findPocket(c, list, false);
+      if (PERSONAL_PAY.test(c) || (mine && !bookPocket)) payPersonal = mine ?? findPocket(c, own) ?? own[0];
+    }
   }
-  const pocket = (payPersonal ? null : findPocket(t, list)) ?? list[0] ?? null;
+  const pocket = (payPersonal ? null : (book ? bookSeg : mineSeg) ?? findPocket(s, list) ?? findPocket(c, list)) ?? list[0] ?? null;
   const date = /\bkemarin\b/.test(t) ? jakarta(-1) : /\b(2|dua) hari lalu\b/.test(t) ? jakarta(-2) : jakarta(0);
-  const note = text.trim().replace(/\s+/g, " ").slice(0, 120);
+  const note = seg.trim().replace(/\s+/g, " ").replace(/^(?:dan|sama|terus|trus|lalu|plus|serta)\s+/i, "").replace(/^[,;:.+\-\s]+|[,;:.+\-\s]+$/g, "").slice(0, 120);
   const sure = kindSure && category !== "lain" && category !== "operasional";
   return {
     kind, amount, category, wallet, pocket_id: pocket?.id ?? null, date, note,
     sure: sure && !choices.length, kind_sure: kindSure, pay_personal: payPersonal?.id ?? null,
     book_id: book?.id ?? null, book_choices: choices.length ? choices.map((b) => ({ id: b.id, name: b.name })) : undefined,
   };
+}
+
+/** Posisi akhir tiap nominal di kalimat ("2 juta 500 ribu" dihitung satu). Angka kecil tanpa satuan (jumlah barang) diabaikan. */
+function amountEnds(t: string): number[] {
+  const re = /(\d+(?:[.,]\d+)*)\s*(jt|juta|rb|ribu|k|miliar|milyar)?(?![a-z0-9])/g;
+  const rank = (u: string) => (u === "jt" || u === "juta" ? 2 : u === "miliar" || u === "milyar" ? 3 : u ? 1 : 0);
+  const ends: number[] = [];
+  let last: { u: number; end: number } | null = null;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(t))) {
+    const u = rank(m[2] ?? "");
+    const raw = m[1];
+    const n = u ? 1 : /^\d{1,3}([.,]\d{3})+$/.test(raw) ? Number(raw.replace(/[.,]/g, "")) : Number(raw.replace(",", "."));
+    if (!u && n < 500) continue;
+    const end = m.index + m[0].length;
+    // Lanjutan nominal yang sama ("2 juta 500 ribu"): satuan makin kecil dan berdempetan.
+    if (last && u && last.u > u && m.index - last.end <= 2) { ends[ends.length - 1] = end; last = { u, end }; continue; }
+    ends.push(end);
+    last = { u, end };
+  }
+  return ends;
+}
+
+/**
+ * Beberapa transaksi dalam satu kalimat:
+ * "beli bawang 5rb, cabe 10rb, bensin 50rb pakai OVO. Pake uang pribadi untuk kebutuhan bisnis."
+ * -> 3 transaksi. Bagian tanpa nominal ("pake uang pribadi untuk bisnis") berlaku untuk semua,
+ * petunjuk di dalam bagian satu transaksi ("bensin ... pakai OVO") hanya untuk transaksi itu.
+ * Satu nominal saja = sama seperti parseText.
+ */
+export function parseMany(text: string, pockets: Pocket[], books: Book[]): (Draft & { sure: boolean })[] {
+  const clean = text.replace(/[ \t]+/g, " ").trim();
+  // Pecah per kalimat/koma: koma, titik, titik koma, baris baru. Titik/koma di dalam angka ("25.000", "1,5jt") tidak memecah.
+  const parts = clean.split(/(?<!\d)[.,]|[.,](?!\d)|[;\n]/).map((x) => x.trim()).filter(Boolean);
+  const hasAmount = (x: string) => amountEnds(x.toLowerCase().replace(/rp\.?\s*/g, (r) => " ".repeat(r.length))).length > 0;
+  const items: string[] = [];
+  const shared: string[] = [];
+  for (const p of parts) {
+    // Bagian tanpa nominal sama sekali ("pake uang pribadi untuk bisnis") = keterangan untuk semua transaksi.
+    if (!hasAmount(p)) { shared.push(p); continue; }
+    // Di dalam satu bagian: pecah di "dan/sama/terus/lalu/+"; potongan tanpa nominal ikut potongan berikutnya
+    // ("bawang dan cabe 15rb" = satu transaksi), atau potongan sebelumnya bila paling akhir ("gaji 5jt dan masuk BCA").
+    const bits = p.split(/\s(?:dan|sama|terus|trus|lalu|plus|serta)\s|\s\+\s/i).map((x) => x.trim()).filter(Boolean);
+    const chunks: string[] = [];
+    let pend = "";
+    for (const x of bits) {
+      if (hasAmount(x)) { chunks.push(pend ? `${pend} dan ${x}` : x); pend = ""; }
+      else pend = pend ? `${pend} dan ${x}` : x;
+    }
+    if (pend) chunks[chunks.length - 1] += ` ${pend}`;
+    // Beberapa nominal tanpa pemisah ("bawang 5rb cabe 10rb"): pecah setelah tiap nominal, sisa ikut yang terakhir.
+    for (const ch of chunks) {
+      const ends = amountEnds(ch.toLowerCase().replace(/rp\.?\s*/g, (r) => " ".repeat(r.length)));
+      let from = 0;
+      ends.forEach((e, i) => {
+        const to = i === ends.length - 1 ? ch.length : e;
+        items.push(ch.slice(from, to));
+        from = to;
+      });
+    }
+  }
+  if (items.length <= 1) {
+    const one = parseText(text, pockets, books);
+    return one ? [one] : [];
+  }
+  const ctx = shared.join(". ");
+  // Kata kerja pembuka ("beli ...") berlaku untuk transaksi berikutnya yang tidak menyebut sendiri.
+  const out: (Draft & { sure: boolean })[] = [];
+  let carry: "in" | "out" | undefined;
+  let day = "";
+  for (const seg of items.slice(0, 12)) {
+    const d = parseItem(seg, ctx, pockets, books, carry);
+    if (!d) continue;
+    if (d.kind_sure !== false) carry = d.kind as "in" | "out";
+    // "kemarin beli sayur 25rb, kopi 5rb": tanggalnya ikut ke transaksi berikutnya, kecuali disebut lain.
+    if (day && d.date === jakarta(0) && !/\b(hari ini|tadi)\b/i.test(seg)) d.date = day;
+    day = d.date;
+    out.push(d);
+  }
+  return out;
 }
 
 /** Pastikan hasil AI hanya memakai kategori & kantong yang benar-benar ada. */

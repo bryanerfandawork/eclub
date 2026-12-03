@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Camera, Loader2, Lock, SendHorizontal, Sparkles } from "lucide-react";
+import { Camera, Loader2, SendHorizontal, Sparkles } from "lucide-react";
 import { guessCategory, type Draft } from "@/lib/fin-parse";
 
 type Status = { ai: boolean; plus?: boolean; used: number; limit: number | null };
@@ -24,7 +24,7 @@ async function shrink(file: File): Promise<{ data: string; media: string }> {
   return { data: c.toDataURL("image/jpeg", 0.82).split(",")[1], media: "image/jpeg" };
 }
 
-const EXAMPLES = ["beli bensin 30rb cash", "gaji masuk 5jt ke BCA", "jual 10 kue 150rb usaha"];
+const EXAMPLES = ["beli bawang 5rb, cabe 10rb, bensin 50rb", "gaji masuk 5jt ke BCA", "jual 10 kue 150rb usaha"];
 
 /** Gelembung chat dari asisten. */
 export function AssistantBubble({ children }: { children: React.ReactNode }) {
@@ -47,8 +47,8 @@ export function UserBubble({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * Asisten Catat (khusus Plus): cerita transaksi seperti chat, formulir terisi otomatis.
- * Paket gratis melihat sapaannya, lalu diarahkan ke Plus. Mereka tetap bisa isi formulir di bawah.
+ * Asisten Catat: cerita transaksi seperti chat, formulir terisi otomatis. Bisa beberapa transaksi sekaligus.
+ * Ketik biasa gratis untuk semua (pembaca sederhana tanpa AI). Foto nota & pembacaan AI khusus Plus.
  */
 export function SmartBar({ onDrafts, plus, onLocked }: { onDrafts: (d: Draft[], src: "scan" | "chat", said?: string) => void; plus: boolean; onLocked: () => void }) {
   const [text, setText] = useState("");
@@ -67,18 +67,18 @@ export function SmartBar({ onDrafts, plus, onLocked }: { onDrafts: (d: Draft[], 
   };
   const answer = (k: "in" | "out") => {
     if (!ask) return;
-    const t = ` ${(ask.said ?? "").toLowerCase()} `;
-    next(ask.drafts.map((d) => (d.kind_sure === false && d.kind !== k ? { ...d, kind: k, category: guessCategory(t, d.wallet, k), pay_personal: k === "in" ? null : d.pay_personal, kind_sure: true } : { ...d, kind_sure: true })));
+    const many = ask.drafts.length > 1;
+    next(ask.drafts.map((d) => (d.kind_sure === false && d.kind !== k ? { ...d, kind: k, category: guessCategory(` ${(many ? d.note : (ask.said ?? d.note)).toLowerCase()} `, d.wallet, k), pay_personal: k === "in" ? null : d.pay_personal, kind_sure: true } : { ...d, kind_sure: true })));
   };
   const pickBook = (id: string) => {
     if (!ask) return;
     next(ask.drafts.map((d) => (d.book_choices?.length ? { ...d, book_id: id, pocket_id: d.book_id === id ? d.pocket_id : null, book_choices: undefined } : d)));
   };
   const file = useRef<HTMLInputElement>(null);
-  const open = plus && st?.plus !== false;
+  // Ketik terbuka untuk semua. Foto nota hanya Plus (dan saat AI aktif).
+  const smart = plus && st?.plus !== false;
 
   useEffect(() => {
-    if (!plus) return;
     fetch("/api/keuangan/pintar")
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => j && setSt(j))
@@ -86,14 +86,13 @@ export function SmartBar({ onDrafts, plus, onLocked }: { onDrafts: (d: Draft[], 
   }, [plus]);
 
   const send = async (body: Record<string, string>, src: "scan" | "chat") => {
-    if (!open) return onLocked();
     setBusy(src);
     setErr("");
     if (body.text) setSaid(body.text);
     try {
       const r = await fetch("/api/keuangan/pintar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       const j = (await r.json().catch(() => ({}))) as { drafts?: Draft[]; error?: string; used?: number; limit?: number | null; plus?: boolean };
-      if (j.plus === false) return onLocked();
+      if (j.plus === false && body.image) return onLocked();
       if (!r.ok || !j.drafts?.length) return setErr(j.error ?? "Belum berhasil. Coba lagi.");
       if (j.used != null && st) setSt({ ...st, used: j.used });
       setText("");
@@ -110,11 +109,10 @@ export function SmartBar({ onDrafts, plus, onLocked }: { onDrafts: (d: Draft[], 
     <div className="mb-4 rounded-3xl bg-gold-soft/40 p-3 ring-1 ring-gold/40">
       <p className="mb-2.5 flex items-center gap-1.5 px-1 text-xs font-bold text-heading">
         <span className="h-2 w-2 rounded-full bg-success" /> Asisten Catat
-        {!plus && <span className="ml-auto rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold text-white">Plus</span>}
       </p>
       <div className="space-y-2">
         <AssistantBubble>
-          Halo! 👋 Cerita aja transaksimu, <b>aku yang catat dan rapikan laporan keuanganmu.</b>
+          Halo! 👋 Cerita aja transaksimu, <b>aku yang catat dan rapikan laporan keuanganmu.</b> Bisa beberapa sekaligus, misal <i>&quot;beli bawang 5rb, cabe 10rb, bensin 50rb&quot;</i>.
         </AssistantBubble>
         {said && <UserBubble>{said}</UserBubble>}
         {busy === "chat" && (
@@ -147,13 +145,8 @@ export function SmartBar({ onDrafts, plus, onLocked }: { onDrafts: (d: Draft[], 
             </span>
           </AssistantBubble>
         )}
-        {!plus && (
-          <AssistantBubble>
-            Fitur ini khusus <b>EClub Plus</b>. Di paket gratis, isi formulir di bawah ya, tetap tercatat rapi.
-          </AssistantBubble>
-        )}
       </div>
-      {open && !said && (
+      {!said && (
         <div className="mt-2.5 -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5">
           {EXAMPLES.map((x) => (
             <button key={x} type="button" onClick={() => setText(x)} className="shrink-0 rounded-full border border-gold/60 bg-white px-3 py-1 text-xs font-medium text-ink hover:bg-paper">
@@ -163,7 +156,7 @@ export function SmartBar({ onDrafts, plus, onLocked }: { onDrafts: (d: Draft[], 
         </div>
       )}
       <div className="mt-2.5 flex items-end gap-2">
-        {open && st?.ai && (
+        {smart && st?.ai && (
           <button type="button" disabled={!!busy} onClick={() => file.current?.click()} aria-label="Foto nota" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-brand shadow-soft disabled:opacity-60">
             {busy === "scan" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
           </button>
@@ -171,11 +164,9 @@ export function SmartBar({ onDrafts, plus, onLocked }: { onDrafts: (d: Draft[], 
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
-          onFocus={() => !open && onLocked()}
-          readOnly={!open}
           rows={1}
           maxLength={1000}
-          placeholder={open ? "Ketik transaksimu di sini…" : "Ketik transaksimu… (Plus)"}
+          placeholder="Ketik transaksimu di sini…"
           className="input min-h-[44px] flex-1 resize-none rounded-3xl bg-white py-2.5 text-sm"
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey && text.trim()) {
@@ -187,11 +178,11 @@ export function SmartBar({ onDrafts, plus, onLocked }: { onDrafts: (d: Draft[], 
         <button
           type="button"
           aria-label="Kirim"
-          disabled={open && (!text.trim() || !!busy)}
-          onClick={() => (open ? send({ text: text.trim() }, "chat") : onLocked())}
+          disabled={!text.trim() || !!busy}
+          onClick={() => send({ text: text.trim() }, "chat")}
           className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand text-white shadow-soft transition hover:bg-brand-soft disabled:opacity-50"
         >
-          {open ? <SendHorizontal className="h-4 w-4" /> : <Lock className="h-4 w-4 text-gold" />}
+          <SendHorizontal className="h-4 w-4" />
         </button>
       </div>
       <input

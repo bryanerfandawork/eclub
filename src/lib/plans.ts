@@ -35,7 +35,7 @@ export const DEFAULT_FEATURES: PlanFeature[] = [
   { key: "fin_assets", label: "Kekayaan bersih: aset & investasi", description: "Catat emas, deposito, saham, reksa dana, kendaraan, dan aset lain, lengkap dengan harga emas, saham & kripto terkini otomatis.", free_limit: 0, plus_limit: null, unit: "catatan", enforced: true, sort: 34 },
   { key: "fin_debts", label: "Tagihan & piutang", description: "Catat cicilan, pinjaman, kartu kredit/paylater, dan uang yang Anda pinjamkan, lengkap dengan pengingat jatuh tempo.", free_limit: 2, plus_limit: null, unit: "catatan", enforced: true, sort: 35 },
   { key: "fin_fund", label: "Kas bersama / titipan", description: "Buku kas kantor, RT, arisan, iuran, atau infaq jamaah yang bisa dikelola bersama pengurus lain.", free_limit: 0, plus_limit: null, unit: "buku", enforced: true, sort: 33 },
-  { key: "fin_smart", label: "Asisten Catat (catat lewat chat)", description: "Cukup cerita transaksi Anda seperti chat, asisten yang mengisi dan merapikan laporan keuangan. Paket gratis mencatat lewat formulir.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 33 },
+  { key: "fin_smart", label: "Foto nota & AI catat pintar", description: "Foto nota/struk langsung jadi catatan, dan AI membaca kalimat yang rumit. Ketik transaksi biasa (bisa banyak sekaligus) gratis untuk semua.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 33 },
   { key: "income_reco", label: "Rekomendasi Peta Income", description: "Ide active, massive, dan passive income yang dipersonalisasi dari Gaya Diri, minat, dan mimpi", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 37 },
   { key: "team_workspace", label: "Aktivitas", description: "Buat aktivitas (perusahaan, project, kuliah, komunitas, pengajian, dll.), undang orang, bagi tugas & diskusi. Anggota yang diundang boleh akun gratis.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 38 },
   { key: "agenda", label: "Acara & pengingat", description: "Buat acara (rapat, kajian, janji temu) dengan tanggal, jam, pengingat HP, dan undang orang lain. Yang diundang boleh akun gratis: tetap bisa menjawab hadir, diingatkan, dan melihatnya di Hari ini.", free_limit: 0, plus_limit: null, unit: "acara mendatang", enforced: true, sort: 39 },
@@ -90,7 +90,7 @@ export function isAdmin(role: Role) {
 
 /** Fitur yang sedang disembunyikan (AI) tidak ditampilkan di tabel perbandingan. */
 export function visibleFeatures(list: PlanFeature[], ai: boolean) {
-  return list.filter((f) => ai || f.key !== "ai_messages");
+  return list.filter((f) => ai || (f.key !== "ai_messages" && f.key !== "fin_smart"));
 }
 
 /** Info kupon untuk halaman harga: kode umum, potongan Plus & produk lain. */

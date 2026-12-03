@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { AI_MODEL, aiConfigured } from "@/lib/ai";
 import { BOOK_KIND_LABEL, CATEGORIES, FUND_CATS } from "@/lib/finance";
 import { getBooks, getPockets } from "@/lib/finance-server";
-import { parseText, sanitize, type Draft } from "@/lib/fin-parse";
+import { parseMany, sanitize, type Draft } from "@/lib/fin-parse";
 import { getAccount, getLimit, isAdmin } from "@/lib/plans";
 import { providerOf } from "@/lib/pockets";
 import { isDemoMode } from "@/lib/supabase/config";
@@ -18,7 +18,10 @@ function today() {
   return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
 }
 
-/** Asisten Catat khusus Plus (dan admin). Gratis: isi formulir. */
+/**
+ * Fitur pintar (AI & foto nota) khusus Plus (dan admin), diatur di Admin > Paket (fin_smart).
+ * Ketik biasa (pembaca sederhana tanpa AI, termasuk banyak transaksi sekaligus) gratis untuk semua.
+ */
 async function allowed() {
   const [acc, limit] = await Promise.all([getAccount(), getLimit("fin_smart")]);
   return acc.plan === "plus" || isAdmin(acc.role) || limit !== 0;
@@ -37,7 +40,7 @@ export async function GET() {
   if (isDemoMode) return NextResponse.json({ ai: false, plus: true, used: 0, limit: null });
   const supabase = await createClient();
   const [q, plus] = await Promise.all([quota(supabase), allowed()]);
-  return NextResponse.json({ ai: aiConfigured(), plus, ...q });
+  return NextResponse.json({ ai: aiConfigured(), plus, typing: true, ...q });
 }
 
 const SCHEMA = {
@@ -70,31 +73,39 @@ const SCHEMA = {
 const plain = (r: Draft & { sure: boolean }): Draft => ({ kind: r.kind, amount: r.amount, category: r.category, wallet: r.wallet, pocket_id: r.pocket_id, date: r.date, note: r.note, pay_personal: r.pay_personal ?? null, kind_sure: r.kind_sure, book_id: r.book_id ?? null, book_choices: r.book_choices });
 
 export async function POST(req: Request) {
-  if (isDemoMode) return NextResponse.json({ error: "Mode demo: catat pintar belum aktif." }, { status: 400 });
+  if (isDemoMode) {
+    // Mode demo: pembaca sederhana saja (tanpa AI).
+    const text = String(((await req.json().catch(() => ({}))) as { text?: unknown }).text ?? "").slice(0, 1000);
+    const [pockets, books] = await Promise.all([getPockets(), getBooks()]);
+    const drafts = parseMany(text, pockets, books.filter((b) => b.status === "active")).map(plain);
+    return drafts.length ? NextResponse.json({ drafts, ai: false }) : NextResponse.json({ error: "Mode demo: tulis nominalnya, misal \"beli makan 25rb\"." }, { status: 422 });
+  }
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Silakan masuk dulu." }, { status: 401 });
-  if (!(await allowed())) return NextResponse.json({ error: "Asisten Catat khusus member EClub Plus. Sementara ini, isi formulir di bawah ya.", plus: false }, { status: 403 });
+  const plus = await allowed();
 
   const body = (await req.json().catch(() => ({}))) as { text?: unknown; image?: unknown; media?: unknown };
   const text = String(body.text ?? "").trim().slice(0, 1000);
   const image = typeof body.image === "string" ? body.image.replace(/^data:[^,]+,/, "") : "";
   const media = MEDIA.find((m) => m === body.media) ?? "image/jpeg";
   if (!text && !image) return NextResponse.json({ error: "Tulis transaksinya atau foto notanya dulu." }, { status: 400 });
+  if (image && !plus) return NextResponse.json({ error: "Foto nota khusus member EClub Plus. Ketik saja transaksinya ya.", plus: false }, { status: 403 });
   if (image.length > 7_000_000) return NextResponse.json({ error: "Foto terlalu besar. Coba foto ulang lebih dekat." }, { status: 413 });
 
   const [pockets, books] = await Promise.all([getPockets(), getBooks()]);
   const active = books.filter((b) => b.status === "active");
   const usable = pockets.filter((p) => !p.book_id || active.some((b) => b.id === p.book_id));
 
-  // 1. Ketik: coba pembaca sederhana dulu (gratis, tanpa batas).
-  const rule = text && !image ? parseText(text, usable, active) : null;
+  // 1. Ketik: coba pembaca sederhana dulu (gratis untuk semua, tanpa batas). Bisa beberapa transaksi sekaligus.
+  const rules = text && !image ? parseMany(text, usable, active) : [];
+  const rule = rules.length ? rules : null;
+  const ruleReply = () => NextResponse.json({ drafts: rules.map(plain), ai: false });
   // Beberapa usaha sama cocoknya: pengguna yang memilih, bukan ditebak AI.
-  if (rule?.sure || rule?.book_choices?.length || (rule && !aiConfigured())) {
-    return NextResponse.json({ drafts: [plain(rule)], ai: false });
-  }
+  if (rule && (rules.every((r) => r.sure) || rules.some((r) => r.book_choices?.length) || !aiConfigured() || !plus)) return ruleReply();
+  if (!plus) return NextResponse.json({ error: "Hmm, nominalnya belum kebaca. Coba tulis begini: \"beli bawang 5rb, cabe 10rb pakai cash\"." }, { status: 422 });
   if (!aiConfigured()) {
     return NextResponse.json(
       { error: image ? "Foto nota belum tersedia. Ceritakan saja transaksinya lewat chat ya." : "Hmm, nominalnya belum kebaca. Coba tulis begini: \"beli makan 25rb pakai cash\"." },
@@ -105,9 +116,7 @@ export async function POST(req: Request) {
   // 2. AI (foto nota, atau kalimat yang belum terbaca).
   const { used, limit } = await quota(supabase);
   if (limit != null && used >= limit) {
-    if (rule) {
-      return NextResponse.json({ drafts: [plain(rule)], ai: false });
-    }
+    if (rule) return ruleReply();
     return NextResponse.json({ error: `Kuota hari ini (${limit}x) sudah habis. Coba lagi besok.`, limited: true }, { status: 429 });
   }
 
@@ -144,7 +153,8 @@ Aturan:
 - Talangan: bila biaya buku usaha/keluarga/kas bersama dibayar pakai uang PRIBADI (misal "kebutuhan toko pakai uang BCA pribadi"), tetap pilih book_id buku tersebut, kosongkan pocket_id, dan isi pay_personal_pocket_id dengan kantong pribadi yang disebut (milik book_id "pribadi"). Selain itu pay_personal_pocket_id = "".
 - category harus salah satu key dari daftar yang sesuai buku & kind.
 - date format YYYY-MM-DD ("kemarin" = sehari sebelum hari ini). Untuk nota, pakai tanggal di nota bila terbaca, selain itu hari ini.
-- Bila beberapa transaksi disebut sekaligus, buat beberapa item. Bila tidak ada transaksi yang bisa dibaca, kembalikan transactions kosong.`;
+- Bila beberapa barang/transaksi dengan nominal masing-masing disebut sekaligus (misal "beli bawang 5rb, cabe 10rb, bensin 50rb"), buat SATU item per nominal, masing-masing dengan kategorinya sendiri dan note = nama barangnya. Keterangan bersama di kalimat (misal "pakai uang pribadi untuk kebutuhan bisnis", "kemarin") berlaku untuk semua item, kecuali item itu menyebut kantongnya sendiri (misal "bensin 50rb pakai OVO" = hanya bensin yang pakai OVO). Nota/struk tetap satu item total.
+- Bila tidak ada transaksi yang bisa dibaca, kembalikan transactions kosong.`;
 
   const content: Anthropic.ContentBlockParam[] = [];
   if (image) content.push({ type: "image", source: { type: "base64", media_type: media, data: image } });
@@ -164,26 +174,27 @@ Aturan:
     const txt = res.content.find((b): b is Anthropic.TextBlock => b.type === "text")?.text ?? "{}";
     const parsed = JSON.parse(txt) as { transactions?: (Partial<Draft> & { book_id?: string; pay_personal_pocket_id?: string })[] };
     const drafts = (parsed.transactions ?? [])
-      .slice(0, 8)
+      .slice(0, 12)
       .map((d) => sanitize({ ...d, book_id: d.book_id === "pribadi" ? null : d.book_id, pocket_id: d.pocket_id || null, pay_personal: d.pay_personal_pocket_id || null }, usable, active))
       .filter((d): d is Draft => !!d);
     // Pembaca sederhana sudah menemukan talangan untuk buku yang sama: pakai itu bila AI melewatkannya.
-    if (drafts.length === 1 && rule?.pay_personal && !drafts[0].pay_personal && drafts[0].kind === "out") {
-      const same = usable.find((p) => p.id === drafts[0].pocket_id)?.book_id === usable.find((p) => p.id === rule.pocket_id)?.book_id;
-      if (same) drafts[0].pay_personal = rule.pay_personal;
+    // Jumlahnya sama dengan hasil pembaca sederhana: pasangkan per baris.
+    if (rule && drafts.length === rules.length) {
+      drafts.forEach((d, i) => {
+        const r = rules[i];
+        if (!r.pay_personal || d.pay_personal || d.kind !== "out") return;
+        const same = usable.find((p) => p.id === d.pocket_id)?.book_id === usable.find((p) => p.id === r.pocket_id)?.book_id;
+        if (same) d.pay_personal = r.pay_personal;
+      });
     }
     if (!drafts.length) {
-      if (rule) {
-        return NextResponse.json({ drafts: [plain(rule)], ai: false });
-      }
+      if (rule) return ruleReply();
       return NextResponse.json({ error: image ? "Nota belum terbaca. Pastikan fotonya terang dan total belanja terlihat jelas." : "Belum ada transaksi yang terbaca. Coba sebutkan nominal dan untuk apa." }, { status: 422 });
     }
     return NextResponse.json({ drafts, ai: true, used: used + 1, limit });
   } catch (e) {
     console.error("fin pintar", e);
-    if (rule) {
-      return NextResponse.json({ drafts: [plain(rule)], ai: false });
-    }
+    if (rule) return ruleReply();
     const msg = e instanceof Anthropic.RateLimitError ? "AI sedang ramai. Coba lagi sebentar lagi." : e instanceof Anthropic.AuthenticationError ? "Kunci AI tidak valid. Hubungi admin." : "Belum berhasil membaca. Coba lagi, atau isi manual.";
     return NextResponse.json({ error: msg }, { status: 502 });
   }

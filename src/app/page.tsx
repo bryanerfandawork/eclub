@@ -77,7 +77,7 @@ const FEATURE_GROUPS: { step: string; items: Feature[] }[] = [
       { icon: Radar, title: "Cek Posisi SEF", desc: "10 pertanyaan singkat menempatkan Anda di peta Sustainable Entrepreneur Framework dan langkah paling tepat berikutnya.", plan: "Gratis" },
       { icon: TrendingUp, title: "Peta Income", desc: "Petakan penghasilan aktif, masif, dan pasif, lalu hitung jarak ke mimpi. Plus mendapat 9 ide income personal.", plan: "Gratis + Plus" },
       { icon: Wallet, title: "Kantong & Tabungan Mimpi", desc: "Pisahkan uang pribadi dan usaha per kantong. Sisihkan untuk mimpi, lengkap dengan HPP dan laba rugi.", plan: "Gratis + Plus" },
-      { icon: MessageSquareText, title: "Asisten Catat", desc: "Cukup cerita transaksi seperti chat. Asisten yang mengisi dan merapikan laporan keuangan Anda.", plan: "Plus" },
+      { icon: MessageSquareText, title: "Asisten Catat", desc: "Cukup cerita transaksi seperti chat, bisa banyak sekaligus (\"beli bawang 5rb, cabe 10rb, bensin 50rb\"). Asisten yang mengisi dan merapikan laporan keuangan Anda.", plan: "Gratis" },
       { icon: Users, title: "Keuangan Usaha & Keluarga", desc: "Tambah banyak usaha, kelola keuangan keluarga bersama pasangan, dan ajak staf ikut mencatat.", plan: "Plus" },
       { icon: HandHeart, title: "Kas Bersama & Titipan", desc: "Kas kantor, kas RT, arisan, iuran, atau infaq jamaah. Tercatat rapi dan tidak tercampur uang pribadi.", plan: "Plus" },
       { icon: Landmark, title: "Kekayaan Bersih", desc: "Emas, deposito, saham, reksa dana, kripto, aset, dan utang dalam satu angka, lengkap dengan harga terkini otomatis.", plan: "Plus" },
@@ -237,7 +237,6 @@ export default async function Home() {
   const PLUS_PERKS = [
     `Aktivitas: usaha, project, kuliah, komunitas, pengajian, ajak hingga ${teamY} anggota (tahunan)`,
     "Acara dengan undangan & pengingat HP, tersambung ke Google Calendar",
-    "Asisten Catat: cerita transaksi lewat chat, laporan keuangan langsung rapi",
     "Tambah usaha tanpa batas & keuangan keluarga bersama pasangan",
     "Laporan arus kas, laba rugi & neraca (Excel + PDF)",
     "Kekayaan bersih tanpa batas + harga emas, saham & kripto terkini",
@@ -257,7 +256,7 @@ export default async function Home() {
 
   const FAQ = [
     { q: "Apakah EClub hanya untuk pengusaha?", a: "Tidak. EClub untuk siapa saja yang ingin bertumbuh: pelajar, karyawan, profesional, freelancer, maupun pemilik bisnis. Yang kami latih adalah pola pikir entrepreneur, dan kendaraannya bisa karier, usaha, investasi, atau gabungannya." },
-    { q: "Apakah versi gratis benar-benar bisa dipakai?", a: `Ya, gratis selamanya: Perjalanan 5 Langkah, Cek Posisi, Peta Income, Dream Planner, Target Jualan Harian, kalkulator HPP 3 produk, kantong tunai pribadi & usaha, Asisten Harian (3 rencana aksi baru per hari, kebiasaan tidak dihitung), catat keuangan lewat formulir, jurnal syukur, Rapor Mingguan, dan kelas gratis. Anda juga bisa ${freeProjText ? `membuat ${freeProjText} dan ` : ""}ikut aktivitas dan acara yang mengundang Anda secara gratis.` },
+    { q: "Apakah versi gratis benar-benar bisa dipakai?", a: `Ya, gratis selamanya: Perjalanan 5 Langkah, Cek Posisi, Peta Income, Dream Planner, Target Jualan Harian, kalkulator HPP 3 produk, kantong tunai pribadi & usaha, Asisten Harian (3 rencana aksi baru per hari, kebiasaan tidak dihitung), catat keuangan cukup diketik seperti chat (bisa banyak transaksi sekaligus), jurnal syukur, Rapor Mingguan, dan kelas gratis. Anda juga bisa ${freeProjText ? `membuat ${freeProjText} dan ` : ""}ikut aktivitas dan acara yang mengundang Anda secara gratis.` },
     { q: "Apa bedanya Plus bulanan dan tahunan?", a: `Isinya sama. Tahunan ${saveRp ? `lebih hemat ${rupiah(saveRp)} (${save}%)` : "lebih hemat"} dan pemilik aktivitas bisa mengajak hingga ${teamY} anggota per aktivitas, sedangkan bulanan hingga ${teamM} anggota.` },
     { q: "Siapa yang perlu Plus di Aktivitas dan Acara?", a: `${freeProjText ? `Akun gratis bisa membuat ${freeProjText}. Untuk perusahaan, kuliah, komunitas, pengajian, jenis buatan sendiri, anggota lebih banyak, dan aktivitas tanpa batas, pembuatnya perlu Plus.` : "Pembuat aktivitas (perusahaan, project, kuliah, komunitas, pengajian, atau buatan sendiri) dan pembuat acara perlu Plus."} Anggota yang diundang bisa memakai akun gratis. Tugas bersama muncul di halaman Hari ini masing-masing anggota. Pemilik aktivitas tidak bisa melihat mimpi, keuangan, atau kebiasaan pribadi anggota.` },
     { q: "Apakah uang saya disimpan di EClub?", a: "Tidak. EClub hanya mencatat: uang Anda tetap di dompet, rekening, atau e-wallet Anda sendiri. Kantong dan tabungan mimpi membantu Anda tahu persis berapa uang di setiap tempat dan untuk apa." },
@@ -471,11 +470,11 @@ export default async function Home() {
         </div>
         <div className="mt-4 grid items-center gap-8 overflow-hidden rounded-3xl bg-brand p-7 text-white lg:grid-cols-2 lg:p-10">
           <div>
-            <p className="eyebrow flex items-center gap-1.5"><Crown className="h-3.5 w-3.5" /> Baru di Plus</p>
-            <h3 className="mt-3 text-2xl font-bold sm:text-3xl">Asisten Catat: cukup cerita, laporan keuangan langsung rapi</h3>
-            <p className="mt-3 text-[15px] leading-relaxed text-white/80">Tidak perlu isi formulir. Ketik seperti chat ke teman, asisten langsung mengisi jumlah, kategori, kantong, dan buku usaha atau keluarga yang tepat. Tinggal cek lalu simpan.</p>
+            <p className="eyebrow flex items-center gap-1.5"><Crown className="h-3.5 w-3.5" /> Gratis untuk semua</p>
+            <h3 className="mt-3 text-2xl font-bold sm:text-3xl">Asisten Catat: cukup cerita, banyak transaksi sekaligus langsung rapi</h3>
+            <p className="mt-3 text-[15px] leading-relaxed text-white/80">Tidak perlu isi formulir. Ketik seperti chat ke teman, bahkan beberapa belanjaan dalam satu kalimat. Asisten memecahnya per transaksi, lengkap dengan jumlah, kategori, kantong, dan buku usaha atau keluarga yang tepat. Tinggal cek lalu simpan semua.</p>
             <ul className="mt-5 grid gap-2 text-sm text-white/90 sm:grid-cols-2">
-              {["Tambah usaha tanpa batas", "Keuangan keluarga bersama pasangan", "Ajak staf ikut mencatat", "Laba rugi, grafik & ekspor"].map((t) => (
+              {["Banyak transaksi dalam satu kalimat", "Talangan uang pribadi terbaca otomatis", "Plus: usaha tanpa batas & keluarga", "Plus: laba rugi, grafik & ekspor"].map((t) => (
                 <li key={t} className="flex items-center gap-2"><Check className="h-4 w-4 text-gold" /> {t}</li>
               ))}
             </ul>
@@ -485,7 +484,8 @@ export default async function Home() {
               ["a", "Halo! 👋 Cerita aja transaksimu, aku yang catat dan rapikan laporan keuanganmu."],
               ["u", "jual 12 kue 180rb, transfer ke BCA, usaha"],
               ["a", "Siap, sudah aku catat ✍️ Pemasukan usaha Rp180.000 ke BCA, kategori Penjualan."],
-              ["u", "beli bensin 30rb cash"],
+              ["u", "beli bawang 5rb, cabe 10rb, bensin 50rb. pakai uang pribadi buat usaha"],
+              ["a", "Siap, aku pecah jadi 3 transaksi ✍️ Bahan baku, bahan baku, ongkir & transport. Dibayar pakai uang pribadi (talangan)."],
             ].map(([w, t], i) =>
               w === "a" ? (
                 <div key={i} className="flex items-end gap-2">
@@ -826,7 +826,7 @@ export default async function Home() {
                   `Hari ini: ${lim("daily_action")} rencana baru/hari & ${lim("habits")} kebiasaan`,
                   "Laporan Harian, Rapor Mingguan & jurnal syukur",
                   "Peta Income: hitung active, massive, passive",
-                  `${lim("fin_pockets")} kantong + ${lim("fin_books")} buku usaha, catat lewat formulir`,
+                  `${lim("fin_pockets")} kantong + ${lim("fin_books")} buku usaha, catat cukup diketik seperti chat`,
                   [lim("fin_fund") ? `${lim("fin_fund")} kas bersama` : "", lim("fin_assets") ? `${lim("fin_assets")} aset` : "", `${lim("fin_debts")} tagihan/piutang`].filter(Boolean).join(", ").replace(/^./, (c) => c.toUpperCase()) + " dengan pengingat",
                   freeProjText ? `${freeProjText} + ikut aktivitas & acara orang lain` : "Ikut aktivitas & acara yang mengundang Anda",
                   "Kelas gratis & event terbuka",

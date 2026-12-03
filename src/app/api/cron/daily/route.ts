@@ -165,8 +165,8 @@ export async function GET(request: Request) {
     const tgl = exp.toLocaleDateString("id-ID", { day: "numeric", month: "long", timeZone: "Asia/Jakarta" });
     const msg = trial
       ? ended
-        ? `Halo ${name}, Trial EClub Plus Anda selesai kemarin. Semua data Anda tetap aman, tapi fitur Plus (Asisten Catat, laporan keuangan, kekayaan bersih, ide Peta Income) sekarang terkunci lagi.${coupon}\n\nBuka lagi di sini: ${SITE}/beli/plus`
-        : `Halo ${name} 👋 Trial EClub Plus Anda berakhir besok (${tgl}).\n\nSupaya Asisten Catat, laporan keuangan, dan semua fitur Plus tetap terbuka tanpa jeda, lanjutkan Plus sekarang.${coupon}\n\n${SITE}/beli/plus`
+        ? `Halo ${name}, Trial EClub Plus Anda selesai kemarin. Semua data Anda tetap aman, tapi fitur Plus (laporan keuangan, kekayaan bersih, ide Peta Income) sekarang terkunci lagi.${coupon}\n\nBuka lagi di sini: ${SITE}/beli/plus`
+        : `Halo ${name} 👋 Trial EClub Plus Anda berakhir besok (${tgl}).\n\nSupaya laporan keuangan, kekayaan bersih, dan semua fitur Plus tetap terbuka tanpa jeda, lanjutkan Plus sekarang.${coupon}\n\n${SITE}/beli/plus`
       : ended
       ? `Halo ${name}, masa EClub Plus Anda berakhir kemarin. Data Anda tetap aman, tapi fitur Plus (laporan laba rugi, affiliate, harga khusus mentoring) sedang terkunci.\n\nAktifkan lagi di sini: ${SITE}/beli/plus`
       : `Halo ${name} 👋 EClub Plus Anda berakhir ${days === 1 ? "besok" : `dalam ${days} hari`} (${tgl}).\n\nPerpanjang sekarang supaya laporan keuangan, kode kupon affiliate, dan komisi Anda tetap aktif tanpa jeda:\n${SITE}/beli/plus`;

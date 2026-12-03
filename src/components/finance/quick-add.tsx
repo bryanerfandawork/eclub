@@ -4,9 +4,10 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Plus, X, ArrowRight } from "lucide-react";
 import { saveTx } from "@/app/actions/finance";
-import { BOOK_EMOJI, MOVE, catList, isEntrusted, type BookKind, TRANSFERS, WALLET_LABEL, bookWallet, type Book, type TxKind, type Wallet } from "@/lib/finance";
+import { MOVE, catList, TRANSFERS, WALLET_LABEL, type Book, type TxKind, type Wallet } from "@/lib/finance";
 import type { Draft } from "@/lib/fin-parse";
 import { AssistantBubble, SmartBar, UserBubble } from "./smart-bar";
+import { BatchSheet, buildGroups, type Group } from "./batch-sheet";
 import Link from "next/link";
 import { earmarked, freeBalance, providerOf, type Pocket, type PocketType } from "@/lib/pockets";
 import { DEFAULT_TEASER } from "@/lib/assistant-config";
@@ -62,7 +63,18 @@ export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [],
     step: total > 1 ? `${i + 1} dari ${total}` : undefined,
     said,
   });
+  // Beberapa transaksi sekaligus: tampil sebagai daftar dengan "Simpan semua".
+  const [batch, setBatch] = useState<{ drafts: Draft[]; src: "scan" | "chat"; said?: string } | null>(null);
   const onDrafts = (list: Draft[], src: "scan" | "chat", said?: string) => {
+    if (list.length > 1) {
+      setBatch({ drafts: list, src, said });
+      setN((x) => x + 1);
+      return;
+    }
+    oneByOne(list, src, said);
+  };
+  const oneByOne = (list: Draft[], src: "scan" | "chat", said?: string) => {
+    setBatch(null);
     const all = list.map((d, i) => toPreset(d, src, i, list.length, said));
     setQueue(all.slice(1));
     setPreset(all[0]);
@@ -80,6 +92,7 @@ export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [],
     const h = (e: Event) => {
       setPreset((e as CustomEvent<QuickPreset>).detail ?? {});
       setQueue([]);
+      setBatch(null);
       setN((x) => x + 1);
       setOpen(true);
     };
@@ -107,7 +120,11 @@ export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [],
         createPortal(
           <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-[2px] sm:items-center" onClick={() => setOpen(false)}>
             <div onClick={(e) => e.stopPropagation()} className="max-h-[92dvh] w-full max-w-lg animate-rise overflow-y-auto rounded-t-3xl bg-white p-5 pb-8 shadow-lift sm:rounded-3xl sm:p-6">
+              {batch ? (
+                <BatchSheet key={n} drafts={batch.drafts} said={batch.said} source={batch.src} books={active} pockets={pockets} groupOf={groupOf} onClose={() => { setBatch(null); setOpen(false); }} onDone={() => { setBatch(null); setOpen(false); }} onForm={(d) => oneByOne(d, batch.src, batch.said)} />
+              ) : (
               <Sheet key={n} preset={preset} defaultWallet={defaultWallet} defaultBook={defaultBook} pockets={pockets} books={active} plus={plus} dreams={dreams} teaser={teaser} onDone={done} onClose={() => { setQueue([]); setOpen(false); }} onDrafts={onDrafts} left={queue.length} />
+              )}
             </div>
           </div>,
           document.body,
@@ -220,16 +237,8 @@ function Upsell({ onClose, teaser, chat = false }: { onClose: () => void; teaser
   );
 }
 
-type Group = { key: string; label: string; emoji: string; wallet: Wallet; pockets: Pocket[]; book?: BookKind; entrusted?: boolean };
-
 function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dreams, teaser, onDone, onClose, onDrafts, left }: { preset: QuickPreset; defaultWallet: Wallet; defaultBook?: string; pockets: Pocket[]; books: Book[]; plus: boolean; dreams: DreamOpt[]; teaser: string[]; onDone: () => void; onClose: () => void; onDrafts: (d: Draft[], src: "scan" | "chat", said?: string) => void; left: number }) {
-  // Dompet = Pribadi + buku usaha/keluarga (SQL 029). Sebelum itu: Pribadi & Usaha seperti dulu.
-  const groups: Group[] = books.length
-    ? [
-        { key: "", label: "Pribadi", emoji: "🙂", wallet: "personal", pockets: pockets.filter((p) => !p.book_id && p.own !== false) },
-        ...books.map((b) => ({ key: b.id, label: b.name, emoji: BOOK_EMOJI[b.kind], wallet: bookWallet(b.kind), book: b.kind, entrusted: isEntrusted(b), pockets: pockets.filter((p) => p.book_id === b.id) })),
-      ]
-    : (["personal", "business"] as Wallet[]).map((w) => ({ key: w, label: WALLET_LABEL[w], emoji: w === "personal" ? "🙂" : "🏪", wallet: w, pockets: pockets.filter((p) => p.wallet === w) }));
+  const groups: Group[] = buildGroups(books, pockets);
   const bookName = (id?: string | null) => books.find((b) => b.id === id)?.name;
   const nameOf = (p: Pocket) => (p.book_id && books.length > 1 ? `${p.name} · ${bookName(p.book_id)}` : p.name);
   const managed = new Set(books.filter((b) => b.role !== "recorder").map((b) => b.id));
