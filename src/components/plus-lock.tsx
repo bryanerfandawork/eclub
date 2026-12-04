@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Crown, Lock } from "lucide-react";
+import { Crown, Lock, Sparkles } from "lucide-react";
+import { aiConfigured } from "@/lib/ai";
 import { getTrial } from "@/lib/trial";
 import { TrialButton } from "./trial-button";
 
@@ -11,7 +12,7 @@ export async function PlusLock({ title, desc, points = [] }: { title: string; de
       <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-gold-soft text-brand">
         <Lock className="h-7 w-7" />
       </div>
-      <p className="eyebrow mt-4">Khusus EClub Plus</p>
+      <p className="eyebrow mt-4">Khusus EClub Plus{aiConfigured() ? " & Pro AI" : ""}</p>
       <h2 className="mt-1 text-lg font-bold text-heading">{title}</h2>
       <p className="mt-2 text-sm text-muted">{desc}</p>
       {points.length > 0 && (
@@ -32,6 +33,11 @@ export async function PlusLock({ title, desc, points = [] }: { title: string; de
         ) : (
           <Link href="/paket" className="btn-gold w-full">
             <Crown className="h-4 w-4" /> Buka dengan EClub Plus
+          </Link>
+        )}
+        {aiConfigured() && (
+          <Link href="/paket#pro-ai" className="flex items-center justify-center gap-1.5 pt-1 text-xs font-semibold text-brand hover:underline">
+            <Sparkles className="h-3.5 w-3.5 text-gold" /> Atau langsung EClub Pro AI: semua fitur Plus + asisten AI
           </Link>
         )}
       </div>

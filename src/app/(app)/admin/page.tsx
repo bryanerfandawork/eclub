@@ -30,7 +30,7 @@ export default async function AdminHome() {
   if (!stats) return <p className="card p-6 text-sm text-danger">Gagal memuat ringkasan: {error}</p>;
   const tiles = [
     { icon: Users, label: "Total pengguna", value: stats.users },
-    { icon: Crown, label: "Member Plus aktif", value: stats.plus },
+    { icon: Crown, label: "Member berbayar aktif (Plus + Pro AI)", value: stats.plus },
     { icon: UserPlus, label: "Pengguna baru (7 hari)", value: stats.new_7d },
     { icon: Gem, label: "Mimpi dibuat", value: stats.dreams },
     { icon: CalendarCheck2, label: "Aksi harian selesai (7 hari)", value: stats.daily_done_7d },
@@ -71,11 +71,11 @@ export default async function AdminHome() {
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <Link href="/admin/pengguna" className="card p-5 hover:shadow-lift">
           <p className="font-bold text-heading">Kelola pengguna</p>
-          <p className="mt-1 text-sm text-muted">Cari pengguna, berikan paket Plus, atur peran admin atau mentor.</p>
+          <p className="mt-1 text-sm text-muted">Cari pengguna, berikan paket Plus atau Pro AI, atur peran admin atau mentor.</p>
         </Link>
         <Link href="/admin/paket" className="card p-5 hover:shadow-lift">
           <p className="font-bold text-heading">Atur paket & fitur</p>
-          <p className="mt-1 text-sm text-muted">Ubah batas fitur Gratis dan Plus, harga, dan kontak upgrade.</p>
+          <p className="mt-1 text-sm text-muted">Ubah batas fitur Gratis, Plus & Pro AI, harga, dan kontak upgrade.</p>
         </Link>
       </div>
       <p className="mt-5 text-xs text-muted">Demi privasi, admin tidak bisa membaca isi mimpi, jawaban tes, atau catatan pribadi pengguna.</p>

@@ -27,10 +27,11 @@ export default function TermsPage() {
           ],
         },
         {
-          h: "EClub Plus dan pembayaran",
+          h: "EClub Plus, EClub Pro AI, dan pembayaran",
           p: [
             [
-              "EClub Plus berlaku sesuai periode yang dibeli (bulanan atau tahunan) sejak pembayaran dikonfirmasi.",
+              "EClub Plus dan EClub Pro AI adalah dua keanggotaan berbayar yang terpisah. Pro AI sudah mencakup semua fitur Plus, ditambah asisten AI dengan batas pemakaian wajar per hari yang tertera di halaman Paket.",
+              "Keanggotaan berlaku sesuai periode yang dibeli (bulanan atau tahunan) sejak pembayaran dikonfirmasi.",
               "Harga dapat berubah sewaktu-waktu. Perubahan tidak memengaruhi periode yang sudah dibayar.",
               "Pengembalian dana mengikuti Kebijakan Pengembalian Dana di eclub.co.id/kebijakan-pengembalian.",
               "Langganan tidak diperpanjang otomatis. Anda memilih sendiri kapan memperpanjang.",
@@ -48,7 +49,7 @@ export default function TermsPage() {
           h: "Program affiliate dan kupon",
           p: [
             [
-              "Program affiliate tersedia bagi member Plus yang aktif. Besaran komisi dan potongan kupon mengikuti pengaturan yang tampil di menu Affiliate.",
+              "Program affiliate tersedia bagi member Plus atau Pro AI yang aktif. Besaran komisi dan potongan kupon mengikuti pengaturan yang tampil di menu Affiliate.",
               "Komisi dihitung dari transaksi yang sudah dibayar dan dapat dicairkan sesuai ketentuan minimal pencairan.",
               "Dilarang membeli lewat link atau kupon sendiri, membuat akun palsu, atau mempromosikan EClub dengan klaim yang menyesatkan. Komisi dari pelanggaran akan dibatalkan.",
             ],

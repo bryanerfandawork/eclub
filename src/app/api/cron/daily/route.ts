@@ -136,10 +136,16 @@ export async function GET(request: Request) {
     .limit(200);
   // Yang masih dalam Trial Plus mendapat pesan khusus trial (kolom dari SQL 041; diabaikan bila belum ada).
   const trialIds = new Set<string>();
+  // Member Pro AI yang masa Pro-nya berakhir bersamaan dengan masa paketnya: pesan & link Pro AI (SQL 046; diabaikan bila belum ada).
+  const proIds = new Set<string>();
   if (subs?.length) {
     const { data: tr } = await admin.from("profiles").select("id, trial_ends_at, plan_expires_at").in("id", subs.map((u) => u.id));
     for (const t of (tr ?? []) as { id: string; trial_ends_at: string | null; plan_expires_at: string | null }[]) {
       if (t.trial_ends_at && t.trial_ends_at === t.plan_expires_at) trialIds.add(t.id);
+    }
+    const { data: pr } = await admin.from("profiles").select("id, pro_until, plan_expires_at").in("id", subs.map((u) => u.id));
+    for (const t of (pr ?? []) as { id: string; pro_until: string | null; plan_expires_at: string | null }[]) {
+      if (t.pro_until && t.plan_expires_at && Math.abs(new Date(t.pro_until).getTime() - new Date(t.plan_expires_at).getTime()) < 86_400_000) proIds.add(t.id);
     }
   }
   const coupon = await (async () => {
@@ -158,15 +164,20 @@ export async function GET(request: Request) {
     const trial = trialIds.has(u.id);
     // Trial: cukup 2 pesan, H-1 dan sehari setelah berakhir.
     if (trial ? !ended && days !== 1 : !ended && !renewalDays.includes(days)) continue;
-    const kind = (trial ? "trial_" : "") + (ended ? "renew_ended" : `renew_${days}`);
+    const kind = (trial ? "trial_" : proIds.has(u.id) ? "pro_" : "") + (ended ? "renew_ended" : `renew_${days}`);
     const { data: logs } = await admin.from("notification_log").select("id").eq("user_id", u.id).eq("kind", kind).gte("created_at", new Date(Date.now() - 5 * 86_400_000).toISOString()).limit(1);
     if (logs?.length) continue;
     const name = (u.full_name || "Sahabat").split(" ")[0];
     const tgl = exp.toLocaleDateString("id-ID", { day: "numeric", month: "long", timeZone: "Asia/Jakarta" });
+    const pro = proIds.has(u.id);
     const msg = trial
       ? ended
         ? `Halo ${name}, Trial EClub Plus Anda selesai kemarin. Semua data Anda tetap aman, tapi fitur Plus (laporan keuangan, kekayaan bersih, ide Peta Income) sekarang terkunci lagi.${coupon}\n\nBuka lagi di sini: ${SITE}/beli/plus`
         : `Halo ${name} 👋 Trial EClub Plus Anda berakhir besok (${tgl}).\n\nSupaya laporan keuangan, kekayaan bersih, dan semua fitur Plus tetap terbuka tanpa jeda, lanjutkan Plus sekarang.${coupon}\n\n${SITE}/beli/plus`
+      : pro
+      ? ended
+        ? `Halo ${name}, masa EClub Pro AI Anda berakhir kemarin. Data dan riwayat Anda tetap aman, tapi asisten AI dan fitur Plus (laporan laba rugi, affiliate, harga khusus mentoring) sedang terkunci.\n\nAktifkan lagi di sini: ${SITE}/beli/pro`
+        : `Halo ${name} 👋 EClub Pro AI Anda berakhir ${days === 1 ? "besok" : `dalam ${days} hari`} (${tgl}).\n\nPerpanjang sekarang supaya asisten AI, pengingat cerdas, laporan keuangan, dan komisi affiliate Anda tetap jalan tanpa jeda:\n${SITE}/beli/pro`
       : ended
       ? `Halo ${name}, masa EClub Plus Anda berakhir kemarin. Data Anda tetap aman, tapi fitur Plus (laporan laba rugi, affiliate, harga khusus mentoring) sedang terkunci.\n\nAktifkan lagi di sini: ${SITE}/beli/plus`
       : `Halo ${name} 👋 EClub Plus Anda berakhir ${days === 1 ? "besok" : `dalam ${days} hari`} (${tgl}).\n\nPerpanjang sekarang supaya laporan keuangan, kode kupon affiliate, dan komisi Anda tetap aktif tanpa jeda:\n${SITE}/beli/plus`;

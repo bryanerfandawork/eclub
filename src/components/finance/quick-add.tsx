@@ -226,10 +226,10 @@ function Upsell({ onClose, teaser, chat = false }: { onClose: () => void; teaser
       <div onClick={(e) => e.stopPropagation()} className="w-full max-w-sm animate-rise rounded-3xl bg-white p-5 text-center shadow-lift">
         {chat ? (
           <>
-            <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-brand text-2xl">💬</div>
-            <p className="mt-4 text-lg font-bold text-heading">Catat cukup lewat chat</p>
+            <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-brand text-2xl">🧾</div>
+            <p className="mt-4 text-lg font-bold text-heading">Foto nota, langsung tercatat</p>
             <p className="mt-1 text-sm text-muted">
-              Dengan <b className="text-heading">EClub Plus</b>, cukup ketik seperti ngobrol, misal <i>&quot;beli bahan kue 85rb pakai BCA, usaha&quot;</i>. Asisten Catat langsung mengisi jumlah, kategori, kantong, dan buku usaha/keluarga yang tepat. Laporan keuangan Anda rapi tanpa isi formulir.
+              Dengan <b className="text-heading">EClub Pro AI</b>, cukup foto struk belanja: jumlah, kategori, dan kantongnya terisi sendiri. Di Pro AI Anda juga bisa cerita atau kirim pesan suara, lalu AI yang mencatat dan menyusun rencana. Semua fitur Plus sudah termasuk.
             </p>
           </>
         ) : (
@@ -245,8 +245,8 @@ function Upsell({ onClose, teaser, chat = false }: { onClose: () => void; teaser
         </p>
         </>
         )}
-        <Link href="/paket" className="btn-primary mt-4 w-full py-3">
-          Upgrade ke Plus
+        <Link href={chat ? "/paket#pro-ai" : "/paket"} className="btn-primary mt-4 w-full py-3">
+          {chat ? "Lihat EClub Pro AI" : "Upgrade ke Plus"}
         </Link>
         <button type="button" onClick={onClose} className="mt-2 w-full py-2 text-sm font-semibold text-muted">
           Nanti saja
