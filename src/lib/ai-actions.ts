@@ -64,6 +64,8 @@ export const AI_CREDIT_COST: Record<string, number> = {
   ai_rapor: 25,
   ai_voice: 0,
   ai_reminder: 0,
+  /** Asisten WhatsApp: per pesan yang diproses (bisa diubah di Admin > Paket). */
+  wa_assistant: 1,
 };
 /** Kredit bulanan bawaan Pro AI (bisa diubah di Admin > Paket). */
 export const DEFAULT_MONTHLY_CREDITS = 750;

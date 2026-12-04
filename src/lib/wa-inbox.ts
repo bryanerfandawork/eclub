@@ -50,6 +50,8 @@ nihil
 
 ☀️ Ringkasan pagi: balas *stop pagi* untuk berhenti, *mulai pagi* untuk menyalakan lagi.
 
+💳 Setiap pesan memakai Kredit AI Pro (menu & stop pagi gratis).
+
 Ketik *menu* untuk melihat panduan ini lagi.
 Panduan lengkap: https://www.eclub.co.id/panduan-wa`;
 

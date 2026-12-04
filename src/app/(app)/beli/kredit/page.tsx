@@ -4,6 +4,7 @@ import { OrderButton } from "@/components/order-button";
 import { PageHeader } from "@/components/ui";
 import { aiQuota } from "@/lib/ai";
 import { AI_CREDIT_COST, DEFAULT_MONTHLY_CREDITS, creditPacks } from "@/lib/ai-actions";
+import { waCreditCost } from "@/lib/pro-ai";
 import { rupiah } from "@/lib/format";
 import { getAccount, getSettings } from "@/lib/plans";
 import { isDemoMode } from "@/lib/supabase/config";
@@ -76,6 +77,7 @@ export default async function BuyCredits() {
             <li>• 1 kredit = 1 pesan (Teman Cerita, Jurnal, Bantu tulis) atau 1 foto nota.</li>
             <li>• Coach bisnis & Rapor AI memakai AI versi pintar: {AI_CREDIT_COST.ai_coach} kredit sekali pakai.</li>
             <li>• Pengingat pagi dan pesan suara tidak memotong kredit.</li>
+            {waCreditCost(s) > 0 && <li>• Asisten WhatsApp: {waCreditCost(s)} kredit per pesan yang diproses (menu & stop pagi gratis).</li>}
             <li>• Kredit tambahan tidak hangus tiap bulan, berlaku selama langganan Pro AI Anda aktif.</li>
             <li>• Harga sudah harga promo, jadi kupon tidak berlaku untuk Kredit AI.</li>
           </ul>

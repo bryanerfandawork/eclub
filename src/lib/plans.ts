@@ -38,6 +38,7 @@ export const DEFAULT_FEATURES: PlanFeature[] = [
   { key: "ai_coach", label: "Coach bisnis & analisis mendalam", description: "AI versi pintar untuk SWOT, strategi naik level SEF, harga jual, rencana 90 hari, dan analisis keuangan mendalam.", free_limit: 0, plus_limit: 0, pro_limit: 3, unit: "sesi/hari", enforced: true, sort: 64 },
   { key: "ai_rapor", label: "Rapor Mingguan AI", description: "AI membaca seminggu Anda lalu memberi 3 saran yang langsung bisa dijadikan rencana.", free_limit: 0, plus_limit: 0, pro_limit: 1, unit: "kali/minggu", enforced: true, sort: 65 },
   { key: "ai_reminder", label: "Pengingat cerdas", description: "Sapaan pagi personal di Hari ini: kerjaan tertunda, tagihan, dan saran perbaikan.", free_limit: 0, plus_limit: 0, pro_limit: null, unit: null, enforced: true, sort: 66 },
+  { key: "wa_assistant", label: "Asisten WhatsApp", description: "Catat keuangan, rencana, kebiasaan & syukur cukup dengan membalas WA. Setiap pagi dapat daftar kerja hari ini + yang terlewat.", free_limit: 0, plus_limit: 0, pro_limit: null, unit: null, enforced: true, sort: 66 },
   { key: "finance", label: "Keuangan pribadi & usaha", description: "Dompet pribadi & usaha, laporan harian, ringkasan bulanan, kalkulator HPP", free_limit: null, plus_limit: null, unit: null, enforced: true, sort: 35 },
   { key: "finance_reports", label: "Laporan laba rugi & simpan produk", description: "Laba rugi otomatis, cetak PDF, daftar produk & HPP", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 36 },
   { key: "fin_pockets", label: "Kantong keuangan", description: "Dompet, rekening bank, dan e-wallet (pribadi & usaha). Plus: pindah antar kantong, grafik & ekspor", free_limit: 2, plus_limit: null, unit: "kantong", enforced: true, sort: 31 },
@@ -118,7 +119,7 @@ async function getProUntil(id: string): Promise<string | null> {
 }
 
 /** Fitur yang ditambahkan setelah tabel paket dibuat: pakai nilai bawaan sampai SQL-nya dijalankan. */
-const NEW_KEYS = ["cv"];
+const NEW_KEYS = ["cv", "wa_assistant"];
 
 /** Kunci fitur AI (hanya tampil bila AI dinyalakan, lihat aiConfigured). */
 export const AI_KEYS = ["ai_messages", "ai_journal", "ai_receipt", "ai_voice", "ai_coach", "ai_rapor", "ai_reminder"];
@@ -154,7 +155,7 @@ export function isAdmin(role: Role) {
 /** Fitur yang sedang disembunyikan (AI) tidak ditampilkan di tabel perbandingan. */
 export function visibleFeatures(list: PlanFeature[], ai: boolean) {
   // fin_smart digantikan baris Foto nota (ai_receipt) & Jurnal (ai_journal) sejak Pro AI.
-  return list.filter((f) => f.key !== "fin_smart" && (ai || !AI_KEYS.includes(f.key)));
+  return list.filter((f) => f.key !== "fin_smart" && (ai || (!AI_KEYS.includes(f.key) && f.key !== "wa_assistant")));
 }
 
 /** Info kupon untuk halaman harga: kode umum, potongan Plus & produk lain. */
