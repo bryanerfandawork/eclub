@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
-import { AI_MODEL, AI_SMART, aiConfigured, aiQuota, buildTodayContext, buildUserContext, quotaMsg, recordUsage, SYSTEM_PROMPT } from "@/lib/ai";
+import { AI_MODEL, AI_SMART, aiConfigured, aiQuota, buildTodayContext, buildUserContext, quotaMsg, recordUsage, systemPrompt } from "@/lib/ai";
 import { DATA_SEP, MODES, cleanActions, type ChatMode } from "@/lib/ai-actions";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
@@ -109,7 +109,7 @@ export async function POST(req: Request) {
   if (insErr) return NextResponse.json({ error: "Gagal menyimpan pesan. Pastikan SQL 046 sudah dijalankan." }, { status: 500 });
 
   const [profile, today] = await Promise.all([buildUserContext().catch(() => ""), buildTodayContext().catch(() => "")]);
-  const system = `${SYSTEM_PROMPT}
+  const system = `${await systemPrompt()}
 
 Anda adalah Asisten Pro AI. Anda sudah kenal pengguna lewat data EClub di bawah, jadi jangan menanyakan ulang hal yang sudah ada. Jangan pernah menampilkan ID mentah kepada pengguna.
 Bila ada yang bisa dicatat (rencana, kebiasaan, transaksi, syukur, langkah mimpi), tulis jawaban Anda dulu, lalu panggil alat usulkan_aksi di akhir. Jangan bilang sudah menyimpan: pengguna yang menekan Simpan.

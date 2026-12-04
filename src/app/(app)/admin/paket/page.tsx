@@ -5,6 +5,8 @@ import { BrandForm } from "./brand-form";
 import { WaStatus } from "./wa-status";
 import { AssistantForm } from "./assistant-form";
 import { assistantConfig } from "@/lib/assistant-config";
+import { AiPersonaForm } from "./ai-persona-form";
+import { AI_PERSONA_DEFAULT } from "@/lib/ai";
 
 export const metadata = { title: "Admin · Paket" };
 
@@ -25,6 +27,7 @@ export default async function AdminPlans() {
       {account.role === "super_admin" && <BrandForm logo={String(settings.logo_url ?? "")} logoDark={String(settings.logo_dark_url ?? "")} icon={String(settings.icon_url ?? "")} />}
       {account.role === "super_admin" && <QrisForm current={String(settings.qris_image_url ?? "")} />}
       {account.role === "super_admin" && <AssistantForm {...assistantConfig(settings)} goldBuy={Number(settings.gold_antam_buy) || 0} goldBuyback={Number(settings.gold_antam_buyback) || 0} goldDate={String(settings.gold_antam_date ?? "")} />}
+      {account.role === "super_admin" && <AiPersonaForm value={String(settings.ai_persona ?? "")} fallback={AI_PERSONA_DEFAULT} />}
       <FeaturesForm features={features} settings={settings} canEdit={account.role === "super_admin"} />
     </>
   );

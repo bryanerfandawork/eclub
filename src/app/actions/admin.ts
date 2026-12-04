@@ -249,3 +249,15 @@ export async function adminSaveAssistant(_: FormState, formData: FormData): Prom
   revalidatePath("/", "layout");
   return { message: "Tersimpan. Perubahan langsung tampil di aplikasi dan halaman depan." };
 }
+
+/** Admin > Pengaturan: kepribadian Asisten Pro AI. Kosong / "reset" = kembali ke teks bawaan. */
+export async function adminSaveAiPersona(_: FormState, formData: FormData): Promise<FormState> {
+  if (isDemoMode) return { error: DEMO_MSG };
+  const supabase = await createClient();
+  const reset = formData.get("reset") === "1";
+  const svalue = reset ? "" : String(formData.get("ai_persona") ?? "").replace(/\r/g, "").trim().slice(0, 4000);
+  const { error } = await supabase.rpc("admin_set_setting", { skey: "ai_persona", svalue });
+  if (error) return { error: "Gagal menyimpan: " + error.message };
+  revalidatePath("/admin/paket");
+  return { message: reset ? "Kembali ke kepribadian bawaan. Muat ulang halaman untuk melihatnya." : "Tersimpan. Percakapan berikutnya langsung memakai kepribadian ini." };
+}
