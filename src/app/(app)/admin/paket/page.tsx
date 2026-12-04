@@ -7,6 +7,7 @@ import { AssistantForm } from "./assistant-form";
 import { assistantConfig } from "@/lib/assistant-config";
 import { AiPersonaForm } from "./ai-persona-form";
 import { AI_PERSONA_DEFAULT, aiFlagOn } from "@/lib/ai";
+import { waWebhookUrl } from "@/lib/wa-inbox";
 
 export const metadata = { title: "Admin · Paket" };
 
@@ -16,6 +17,7 @@ export default async function AdminPlans() {
     <>
       {account.role === "super_admin" && (
         <WaStatus
+          webhookUrl={waWebhookUrl()}
           env={[
             { label: "FONNTE_TOKEN", ok: !!process.env.FONNTE_TOKEN },
             { label: "CRON_SECRET", ok: !!process.env.CRON_SECRET },

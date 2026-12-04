@@ -234,6 +234,8 @@ export function parseText(text: string, pockets: Pocket[], books: Book[]): (Draf
  * Petunjuk di seg menang atas ctx (kantong, masuk/keluar). carry = jenis transaksi sebelumnya
  * ("beli bawang 5rb, cabe 10rb": cabe ikut "beli").
  */
+const NEVER_SOLD = ["tagihan", "transport", "pulsa", "kesehatan", "pendidikan", "langganan", "kendaraan", "asuransi", "sedekah", "cicilan", "gaji_karyawan", "sewa", "utilitas", "ongkir", "marketing"];
+
 function parseItem(seg: string, ctx: string, pockets: Pocket[], books: Book[], carry?: "in" | "out"): (Draft & { sure: boolean }) | null {
   const s = ` ${seg.toLowerCase()} `;
   const c = ctx ? ` ${ctx.toLowerCase()} ` : " ";
@@ -242,6 +244,15 @@ function parseItem(seg: string, ctx: string, pockets: Pocket[], books: Book[], c
   if (!amount) return null;
   const active = books.filter((b) => b.status === "active");
   let { kind, sure: kindSure } = guessKind(s);
+  // Tanpa kata kerja, kata bendanya sering sudah jelas ("bensin 20rb" = keluar, "omzet 1jt" = masuk).
+  // Dicek sebelum ikut jenis transaksi sebelumnya, supaya "jualan 350rb, bensin 20rb" tidak jadi dua pemasukan.
+  if (!kindSure) {
+    const outCats = [guessCategory(s, "personal", "out"), guessCategory(s, "business", "out")].filter((x) => x !== "lain" && x !== "operasional");
+    const inHit = guessCategory(s, "personal", "in") !== "lain" || guessCategory(s, "business", "in") !== "lain";
+    // Setelah "jual ...", barang ("gula 30rb") kemungkinan ikut terjual; hanya biaya yang jelas bukan dagangan yang dibalik.
+    const outHit = carry === "in" ? outCats.some((x) => NEVER_SOLD.includes(x)) : outCats.length > 0;
+    if (outHit !== inHit) { kind = outHit ? "out" : "in"; kindSure = true; }
+  }
   if (!kindSure && carry) { kind = carry; kindSure = true; }
   else if (!kindSure && ctx) ({ kind, sure: kindSure } = guessKind(t));
   // Buku yang disebut namanya ("toko hijau", "hijau", "keluarga").
