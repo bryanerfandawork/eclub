@@ -52,7 +52,7 @@ import { regencyName } from "@/lib/regions";
 import { Logo } from "@/components/logo";
 import { SEF_PHASES, SEF_STEPS, SPARK } from "@/lib/sef";
 import { trialConfig } from "@/lib/trial";
-import { couponInfo, DEFAULT_FEATURES, getFeatures, getSettings, limitFor, visibleFeatures } from "@/lib/plans";
+import { communityWaUrl, couponInfo, DEFAULT_FEATURES, getFeatures, getSettings, limitFor, visibleFeatures } from "@/lib/plans";
 import { PRO_FLOW, PRO_PERKS, proFairUse, waCreditCost } from "@/lib/pro-ai";
 import { listTestimonials } from "@/lib/testimonials";
 import { rupiah } from "@/lib/format";
@@ -60,6 +60,7 @@ import { SEGMENTS } from "@/lib/types";
 import { assistantConfig } from "@/lib/assistant-config";
 import { PROVIDERS } from "@/lib/pockets";
 import { PocketBadge } from "@/components/finance/pocket-badge";
+import { WEEK_LIBUR, WEEK_TARGET } from "@/lib/consistency";
 
 export const dynamic = "force-dynamic";
 
@@ -141,7 +142,7 @@ const AI_PAIN = { pain: "Malas mencatat dan mengisi aplikasi satu per satu.", ga
 const PAINS = [
   { pain: "Sibuk setiap hari, tapi tidak yakin sedang menuju ke mana.", gain: "My Life dan Dream Planner merumuskan arah, lalu setiap rencana harian ditautkan ke mimpi yang ingin Anda capai." },
   { pain: "Punya banyak mimpi, tapi selalu tertunda karena tidak tahu mulai dari mana.", gain: "Mimpi dipecah jadi angka, tanggal, tabungan harian, dan langkah aksi yang bisa langsung dijadwalkan hari ini." },
-  { pain: "Semangat di awal, lalu hilang setelah seminggu.", gain: "Halaman Hari ini cukup 3 menit, pengingat pagi dan malam, serta Rapor Mingguan menjaga api tetap menyala." },
+  { pain: "Semangat di awal, lalu hilang setelah seminggu.", gain: "Targetnya ramah: cukup 5 dari 7 hari, ada 2 jatah libur, jadi bolos sehari tidak membuat Anda mulai dari nol. Pengingat pagi dan malam, sambutan hangat saat kembali, dan Rapor Mingguan menjaga api tetap menyala." },
   { pain: "Sudah jualan, tapi tidak tahu sebenarnya untung berapa.", gain: "Kalkulator HPP, kantong usaha terpisah, dan Target Harian menunjukkan untung per produk dan target jual hari ini." },
   { pain: "Uang pribadi, usaha, dan titipan orang tercampur jadi satu.", gain: "Buku usaha, keluarga, dan kas bersama dipisah. Talangan pribadi untuk usaha tercatat sebagai piutang, jadi tidak ada yang hilang jejak." },
   { pain: "Tim jalan sendiri-sendiri, tugas sering lupa dikerjakan.", gain: "Aktivitas membagi tugas lengkap dengan PIC dan tenggat, dan tugas itu langsung muncul di halaman Hari ini tiap anggota." },
@@ -259,6 +260,8 @@ export default async function Home() {
   const freeProjText = freeProj > 0 ? `${freeProj} project dengan ${freeMem} anggota` : "";
   const trialCfg = trialConfig(settings);
   const waCost = waCreditCost(settings);
+  const communityUrl = communityWaUrl(settings);
+  const waHour = `${String(Math.min(10, Math.max(4, Number(settings.wa_morning_hour) || 6))).padStart(2, "0")}.00`;
   const lim = (key: string) => (features.find((f) => f.key === key) ?? DEFAULT_FEATURES.find((f) => f.key === key))?.free_limit ?? 0;
   type PubEvent = { id: string; title: string; speaker: string | null; starts_at: string; price: number; plus_price: number; regency: string | null; location: string | null };
   let events: PubEvent[] = [];
@@ -296,6 +299,8 @@ export default async function Home() {
   const FAQ = [
     { q: "Apakah EClub hanya untuk pengusaha?", a: "Tidak. EClub untuk siapa saja yang ingin bertumbuh: pelajar, karyawan, profesional, freelancer, maupun pemilik bisnis. Yang kami latih adalah pola pikir entrepreneur, dan kendaraannya bisa karier, usaha, investasi, atau gabungannya." },
     { q: "Apakah versi gratis benar-benar bisa dipakai?", a: `Ya, gratis selamanya: Perjalanan 5 Langkah, Cek Posisi, Peta Income, Dream Planner, Target Jualan Harian, kalkulator HPP 3 produk, kantong tunai pribadi & usaha, Asisten Harian (3 rencana aksi baru per hari, kebiasaan tidak dihitung), catat keuangan cukup diketik seperti chat (bisa banyak transaksi sekaligus), jurnal syukur, Rapor Mingguan, dan kelas gratis. Anda juga bisa ${freeProjText ? `membuat ${freeProjText} dan ` : ""}ikut aktivitas dan acara yang mengundang Anda secara gratis.` },
+    { q: "Bagaimana kalau saya bolong beberapa hari?", a: `Tidak apa-apa. EClub tidak menghitung "hari berturut-turut" yang hangus karena bolos sehari. Targetnya ${WEEK_TARGET} dari 7 hari per minggu dengan ${WEEK_LIBUR} jatah libur. Kalau Anda pergi 3 hari atau lebih, Anda disambut kartu "Selamat datang lagi": tugas lama dirapikan, dan cukup mulai dari 1 hal kecil. Semua catatan tetap tersimpan.` },
+    ...(communityUrl ? [{ q: "Apakah ada grup komunitasnya?", a: "Ada, WhatsApp Community EClub Bertumbuh, gratis untuk semua member. Isinya tantangan kecil, cerita progres sesama member, dan info event. Tombol gabung ada di halaman depan ini, di Profil, dan di menu Komunitas aplikasi." }] : []),
     { q: "Apa bedanya Plus bulanan dan tahunan?", a: `Isinya sama. Tahunan ${saveRp ? `lebih hemat ${rupiah(saveRp)} (${save}%)` : "lebih hemat"} dan pemilik aktivitas bisa mengajak hingga ${teamY} anggota per aktivitas, sedangkan bulanan hingga ${teamM} anggota.` },
     { q: "Siapa yang perlu Plus di Aktivitas dan Acara?", a: `${freeProjText ? `Akun gratis bisa membuat ${freeProjText}. Untuk perusahaan, kuliah, komunitas, pengajian, jenis buatan sendiri, anggota lebih banyak, dan aktivitas tanpa batas, pembuatnya perlu Plus.` : "Pembuat aktivitas (perusahaan, project, kuliah, komunitas, pengajian, atau buatan sendiri) dan pembuat acara perlu Plus."} Anggota yang diundang bisa memakai akun gratis. Tugas bersama muncul di halaman Hari ini masing-masing anggota. Pemilik aktivitas tidak bisa melihat mimpi, keuangan, atau kebiasaan pribadi anggota.` },
     { q: "Apakah uang saya disimpan di EClub?", a: "Tidak. EClub hanya mencatat: uang Anda tetap di dompet, rekening, atau e-wallet Anda sendiri. Kantong dan tabungan mimpi membantu Anda tahu persis berapa uang di setiap tempat dan untuk apa." },
@@ -374,7 +379,7 @@ export default async function Home() {
             )}
           </div>
           <ul className="mt-5 flex animate-rise flex-wrap justify-center gap-x-5 gap-y-1.5 text-xs text-muted lg:justify-start">
-            {["Gratis selamanya untuk fitur dasar", "Tanpa kartu kredit", "Cukup 3 menit sehari", "Bisa di HP, tablet & laptop"].map((t) => (
+            {["Gratis selamanya untuk fitur dasar", "Tanpa kartu kredit", "Cukup 3 menit sehari", "Bisa di HP, tablet & laptop", ...(ai ? ["Pro AI: catat cukup lewat WhatsApp"] : [])].map((t) => (
               <li key={t} className="flex items-center gap-1.5">
                 <Check className="h-3.5 w-3.5 text-success" /> {t}
               </li>
@@ -505,6 +510,71 @@ export default async function Home() {
                   <p className="mt-1 text-[13px] leading-relaxed text-white/70">{p.desc}</p>
                 </div>
               ))}
+            </div>
+
+            <div id="asisten-wa" className="mt-12 grid scroll-mt-20 items-center gap-8 rounded-3xl bg-white/[0.06] p-6 ring-1 ring-white/10 lg:grid-cols-2 lg:p-10">
+              <div>
+                <p className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-3 py-1 text-xs font-bold text-white">
+                  <MessageCircle className="h-3.5 w-3.5" /> Asisten WhatsApp
+                </p>
+                <h3 className="mt-4 text-2xl font-bold leading-tight sm:text-3xl">
+                  Tidak sempat buka aplikasi?
+                  <br />
+                  <span className="text-gold">Cukup balas WhatsApp.</span>
+                </h3>
+                <p className="mt-3 text-[15px] leading-relaxed text-white/80">
+                  Setiap pagi jam {waHour} EClub mengirim daftar kerja hari ini, acara, kebiasaan, dan yang terlewat. Balas seperti chat biasa, semuanya langsung tercatat di aplikasi.
+                </p>
+                <ul className="mt-5 space-y-2 text-sm text-white/90">
+                  {[
+                    ["catat jualan 350rb, bensin 20rb", "masuk ke Keuangan"],
+                    ["rencana: telepon supplier", "masuk ke Hari ini"],
+                    ["selesai 1", "rencana nomor 1 dicentang"],
+                    ["syukur: anak sehat", "masuk ke Jurnal Syukur"],
+                  ].map(([cmd, where]) => (
+                    <li key={cmd} className="flex flex-wrap items-center gap-2">
+                      <code className="rounded-lg bg-white/10 px-2 py-0.5 text-[13px] text-white">{cmd}</code>
+                      <span className="text-white/60">→ {where}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-5 text-xs text-white/60">
+                  Khusus member Pro AI{waCost ? ` · setiap pesan memakai ${waCost} kredit AI` : " · tidak memotong kredit AI"}.{" "}
+                  <Link href="/panduan-wa" className="font-semibold text-gold underline underline-offset-2">Lihat panduan lengkap</Link>
+                </p>
+              </div>
+              <div className="mx-auto w-full max-w-sm overflow-hidden rounded-3xl bg-[#ECE5DD] text-[13px] text-ink shadow-lift">
+                <div className="flex items-center gap-2 bg-[#075E54] px-4 py-3 text-white">
+                  <span className="grid h-8 w-8 place-items-center rounded-full bg-white text-xs font-bold text-brand">EC</span>
+                  <span>
+                    <span className="block text-sm font-bold">EClub</span>
+                    <span className="block text-[11px] text-white/70">online</span>
+                  </span>
+                </div>
+                <div className="space-y-2 p-3">
+                  <div className="max-w-[90%] rounded-xl rounded-tl-sm bg-white px-3 py-2 shadow-sm">
+                    <p>Selamat pagi, Rina ☀️</p>
+                    <p className="mt-1.5 font-bold">📝 Hari ini</p>
+                    <p>1. Posting promo keripik</p>
+                    <p>2. Kirim proposal ke klien</p>
+                    <p className="mt-1.5 font-bold">⚠️ Terlewat</p>
+                    <p>3. Bayar listrik toko</p>
+                    <p className="mt-1.5 font-bold">🔁 Kebiasaan</p>
+                    <p>🌙 Tahajud · 📖 Baca 10 halaman</p>
+                    <p className="mt-1 text-right text-[10px] text-muted">{waHour}</p>
+                  </div>
+                  <div className="ml-auto w-fit max-w-[85%] rounded-xl rounded-tr-sm bg-[#DCF8C6] px-3 py-2 shadow-sm">
+                    selesai 1
+                    <p className="text-right text-[10px] text-muted">09.12 ✓✓</p>
+                  </div>
+                  <div className="w-fit max-w-[85%] rounded-xl rounded-tl-sm bg-white px-3 py-2 shadow-sm">✅ Posting promo keripik selesai. Mantap, 1 langkah lebih dekat ke mimpi!</div>
+                  <div className="ml-auto w-fit max-w-[85%] rounded-xl rounded-tr-sm bg-[#DCF8C6] px-3 py-2 shadow-sm">
+                    catat jualan 350rb, bensin 20rb
+                    <p className="text-right text-[10px] text-muted">12.40 ✓✓</p>
+                  </div>
+                  <div className="w-fit max-w-[85%] rounded-xl rounded-tl-sm bg-white px-3 py-2 shadow-sm">✍️ 2 catatan tersimpan: pemasukan Rp350.000 dan bensin Rp20.000.</div>
+                </div>
+              </div>
             </div>
 
             <div className="mt-12 rounded-3xl bg-white/[0.06] p-6 ring-1 ring-white/10 lg:p-8">
@@ -663,6 +733,69 @@ export default async function Home() {
           <Link href="/daftar" className="btn-primary px-7 py-3.5">
             Coba gratis sekarang <ArrowRight className="h-4 w-4" />
           </Link>
+        </div>
+      </section>
+
+      {/* Bikin betah: konsisten ramah, sambutan kembali, pengingat, komunitas */}
+      <section id="betah" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 lg:px-10 lg:pt-28">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="eyebrow">Dibuat supaya Anda betah</p>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Rajin tanpa rasa bersalah. Bolong sehari? Tidak apa-apa.</h2>
+          <p className="mt-4 text-[17px] leading-relaxed text-muted">Kebanyakan aplikasi membuat Anda merasa gagal saat lupa sehari. EClub justru menyambut Anda kembali, supaya membuka aplikasi terasa ringan setiap hari.</p>
+        </div>
+        <div className="mt-12 grid items-start gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+          <div className="space-y-3">
+            <div className="card p-5">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm font-bold text-heading">Konsisten minggu ini · 4/{WEEK_TARGET}</p>
+                <span className="rounded-full bg-gold-soft px-2.5 py-1 text-xs font-semibold text-heading">🔥 18 hari konsisten</span>
+              </div>
+              <div className="mt-4 grid grid-cols-7 gap-1.5 text-center text-[11px] text-muted">
+                {[["Sen", "ok"], ["Sel", "ok"], ["Rab", "libur"], ["Kam", "ok"], ["Jum", "ok"], ["Sab", "today"], ["Min", "next"]].map(([d, st]) => (
+                  <div key={d}>
+                    <span className={`mx-auto grid h-9 w-9 place-items-center rounded-full text-sm font-bold ${st === "ok" ? "bg-success text-white" : st === "libur" ? "bg-gold-soft text-brand" : st === "today" ? "border-2 border-dashed border-brand text-brand" : "bg-paper text-line"}`}>
+                      {st === "ok" ? "✓" : st === "libur" ? "☕" : "·"}
+                    </span>
+                    <span className="mt-1 block">{d}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-3 text-xs text-muted">☕ Rabu memakai jatah libur, rangkaian tidak putus. Sisa {WEEK_LIBUR - 1} jatah libur minggu ini.</p>
+            </div>
+            <div className="rounded-2xl bg-brand p-5 text-white shadow-soft">
+              <p className="text-lg font-bold">Selamat datang lagi, Rina 👋</p>
+              <p className="mt-1 text-sm text-white/85">Tidak perlu mengejar yang tertinggal. Semua catatan masih tersimpan rapi. Hari ini cukup mulai dari <b className="text-gold">1 hal kecil</b>:</p>
+              <div className="mt-3 grid grid-cols-3 gap-2 text-[12px] font-semibold">
+                {["✅ Centang 1 kebiasaan", "🙏 Tulis 1 syukur", "💸 Catat 1 transaksi"].map((t) => (
+                  <span key={t} className="rounded-xl bg-white/10 px-2.5 py-2">{t}</span>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {[
+              { e: "🎯", t: `Cukup ${WEEK_TARGET} dari 7 hari`, d: `Target mingguan yang masuk akal, dengan ${WEEK_LIBUR} jatah libur. Bolos sehari tidak menghapus usaha Anda.`, plan: "Gratis" },
+              { e: "🤗", t: "Disambut, bukan dimarahi", d: "Pergi 3 hari atau lebih? Tugas lama dirapikan, tidak ada tumpukan merah. Mulai lagi dari 1 hal kecil.", plan: "Gratis" },
+              { e: "🔔", t: "Pengingat yang ramah", d: "Notifikasi pagi untuk rencana, malam untuk lapor keuangan & syukur. Bahasanya menyemangati.", plan: "Gratis" },
+              { e: "📊", t: "Rapor Mingguan", d: "Tiap Minggu lihat mimpi mana yang paling maju dan apa yang perlu diperbaiki.", plan: "Gratis" },
+              ...(ai ? [{ e: "📲", t: "Isi lewat WhatsApp", d: `Daftar kerja dikirim tiap pagi jam ${waHour}. Cukup balas "selesai 1" atau "catat bensin 20rb".`, plan: "Pro AI" }] : []),
+              ...(communityUrl ? [{ e: "🤝", t: "Komunitas EClub Bertumbuh", d: "Grup WhatsApp untuk saling menyemangati, berbagi progres, dan ikut tantangan kecil bersama.", plan: "Gratis" }] : []),
+            ].map((f) => (
+              <div key={f.t} className="card p-5">
+                <div className="flex items-start justify-between gap-2">
+                  <span className="text-2xl">{f.e}</span>
+                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${f.plan === "Pro AI" ? "bg-brand text-white" : "bg-success/10 text-success"}`}>{f.plan}</span>
+                </div>
+                <h3 className="mt-2 font-bold text-heading">{f.t}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted">{f.d}</p>
+              </div>
+            ))}
+            {communityUrl && (
+              <a href={communityUrl} target="_blank" rel="noopener noreferrer" className="btn flex items-center justify-center gap-2 bg-[#25D366] py-3.5 text-[15px] font-semibold text-white hover:brightness-95 sm:col-span-2">
+                <Users className="h-4 w-4" /> Gabung Komunitas WhatsApp (gratis)
+              </a>
+            )}
+          </div>
         </div>
       </section>
 
@@ -1290,6 +1423,8 @@ export default async function Home() {
           <Logo />
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
             <a href="#fitur" className="hover:text-brand">Fitur</a>
+            {ai && <Link href="/panduan-wa" className="hover:text-brand">Asisten WhatsApp</Link>}
+            {communityUrl && <a href={communityUrl} target="_blank" rel="noopener noreferrer" className="hover:text-brand">Komunitas WA</a>}
             <a href="#paket" className="hover:text-brand">Harga</a>
             <a href="#kolaborasi" className="hover:text-brand">Kolaborasi</a>
             <Link href="/artikel" className="hover:text-brand">Artikel</Link>
