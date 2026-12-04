@@ -33,6 +33,7 @@ import { dayOf, getMyAgenda } from "@/lib/agenda";
 import { AgendaRow } from "@/components/agenda/agenda-row";
 import { SmartNudge } from "@/components/ai/smart-nudge";
 import { aiConfigured } from "@/lib/ai";
+import { ProTeaser } from "@/components/ai/pro-teaser";
 
 export const metadata = { title: "Hari ini" };
 
@@ -518,6 +519,15 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
             {lesson.done}/{lesson.total}
           </span>
         </Link>
+      )}
+
+      {/* Ajakan Pro AI untuk member Gratis & Plus: cerita sekali, rencana/uang/syukur tersusun sendiri. */}
+      {aiConfigured() && acc.tier !== "pro" && !isAdmin(acc.role) && !simple && (
+        <ProTeaser
+          title="Malas mengisi satu per satu? Cukup cerita."
+          desc="Asisten Pro AI menyusun rencana, catatan uang, kebiasaan & syukur dari cerita Anda."
+          cta="Coba Pro AI"
+        />
       )}
 
       {/* 5. Tombol kecil ke fitur lain. */}

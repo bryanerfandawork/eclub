@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Crown, LogOut, Mail, MessageCircle, ShieldCheck } from "lucide-react";
+import { Crown, LogOut, Mail, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
+import { aiConfigured } from "@/lib/ai";
 import { PlanBadge } from "@/components/plan-badge";
 import { getAccount, getSettings, isAdmin } from "@/lib/plans";
 import { signOut } from "@/app/actions/auth";
@@ -21,7 +22,8 @@ export default async function ProfilePage() {
   const [profile, account, vapid, team, settings] = await Promise.all([getProfile(), getAccount(), isDemoMode ? null : getVapidPublicKey(), getTeamState(), getSettings()]);
   // Bantuan prioritas: member Plus bisa langsung chat admin lewat WhatsApp.
   const adminWa = String(settings.admin_whatsapp ?? "").replace(/[^\d]/g, "").replace(/^0/, "62");
-  const supportHref = account.plan === "plus" && adminWa ? `https://wa.me/${adminWa}?text=${encodeURIComponent(`Halo Tim EClub, saya member Plus (${profile.email}). Saya butuh bantuan:`)}` : null;
+  const supportHref = account.plan === "plus" && adminWa ? `https://wa.me/${adminWa}?text=${encodeURIComponent(`Halo Tim EClub, saya member ${account.tier === "pro" ? "Pro AI" : "Plus"} (${profile.email}). Saya butuh bantuan:`)}` : null;
+  const ai = aiConfigured();
   let wa: WaSettings = { whatsapp: null, wa_opt_in: false, wa_daily: true };
   let bio: Bio = { birth_date: null, province: null, regency: null };
   if (!isDemoMode) {
@@ -55,8 +57,18 @@ export default async function ProfilePage() {
           </div>
           <div className="mt-5 space-y-2 border-t border-line pt-4">
             <Link href="/paket" className="btn-ghost w-full">
-              <Crown className="h-4 w-4 text-gold" /> {account.plan === "plus" ? "Paket saya" : "Upgrade ke Plus"}
+              <Crown className="h-4 w-4 text-gold" /> {account.plan === "plus" ? "Paket saya" : ai ? "Upgrade paket" : "Upgrade ke Plus"}
             </Link>
+            {ai && account.tier !== "pro" && !isAdmin(account.role) && (
+              <Link href={account.tier === "plus" ? "/beli/pro" : "/paket#pro-ai"} className="btn w-full bg-gradient-to-r from-brand-deep to-brand text-white hover:brightness-110">
+                <Sparkles className="h-4 w-4 text-gold" /> {account.tier === "plus" ? "Naik ke Pro AI" : "Kenalan dengan Pro AI"}
+              </Link>
+            )}
+            {account.tier === "pro" && (
+              <Link href="/asisten" className="btn-ghost w-full">
+                <Sparkles className="h-4 w-4 text-gold" /> Buka Asisten Pro AI
+              </Link>
+            )}
             {supportHref && (
               <a href={supportHref} target="_blank" rel="noopener noreferrer" className="btn-ghost w-full">
                 <MessageCircle className="h-4 w-4 text-success" /> Bantuan prioritas (WhatsApp)

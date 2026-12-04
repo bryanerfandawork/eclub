@@ -13,6 +13,7 @@ import { ReviewForm } from "./form";
 import { DreamProgress } from "@/components/links/dream-progress";
 import { RaporAiCard } from "@/components/ai/rapor-ai";
 import { AskAi } from "@/components/ai/ask-ai";
+import { ProTeaser } from "@/components/ai/pro-teaser";
 import { aiConfigured } from "@/lib/ai";
 import { getAccount, isAdmin } from "@/lib/plans";
 
@@ -76,10 +77,16 @@ export default async function EvaluasiPage() {
         desc="Langkah 1 sampai 4 adalah peta. Langkah 5 menjaga Anda tetap di jalur: sedikit setiap hari, sejenak setiap minggu, dan tinjau ulang setiap bulan."
         action={!proAi ? <AskAi q="Bantu saya mengevaluasi minggu ini: apa yang berjalan baik dan apa yang perlu diperbaiki?">Evaluasi dengan AI</AskAi> : undefined}
       />
-      {proAi && (
+      {proAi ? (
         <div className="mb-8">
           <RaporAiCard />
         </div>
+      ) : (
+        aiConfigured() && (
+          <div className="mb-8">
+            <ProTeaser title="Rapor Mingguan AI" desc="AI membaca seminggu Anda lalu memberi 3 saran yang langsung jadi rencana besok. Khusus EClub Pro AI." href="/paket#pro-ai" />
+          </div>
+        )
       )}
       <div className="mb-8 grid gap-4 lg:grid-cols-3">
         {RHYTHM.map((r, i) => (

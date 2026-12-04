@@ -52,7 +52,7 @@ import { Logo } from "@/components/logo";
 import { SEF_PHASES, SEF_STEPS, SPARK } from "@/lib/sef";
 import { trialConfig } from "@/lib/trial";
 import { couponInfo, DEFAULT_FEATURES, getFeatures, getSettings, limitFor, visibleFeatures } from "@/lib/plans";
-import { PRO_PERKS } from "@/lib/pro-ai";
+import { PRO_FLOW, PRO_PERKS } from "@/lib/pro-ai";
 import { listTestimonials } from "@/lib/testimonials";
 import { rupiah } from "@/lib/format";
 import { SEGMENTS } from "@/lib/types";
@@ -62,7 +62,7 @@ import { PocketBadge } from "@/components/finance/pocket-badge";
 
 export const dynamic = "force-dynamic";
 
-type Feature = { icon: typeof Heart; title: string; desc: string; plan: "Gratis" | "Plus" | "Gratis + Plus" };
+type Feature = { icon: typeof Heart; title: string; desc: string; plan: "Gratis" | "Plus" | "Gratis + Plus" | "Pro AI" };
 
 const FEATURE_GROUPS: { step: string; items: Feature[] }[] = [
   {
@@ -117,6 +117,21 @@ const FEATURE_GROUPS: { step: string; items: Feature[] }[] = [
     ],
   },
 ];
+
+/** Kelompok fitur Pro AI (tampil hanya bila AI menyala). Setiap fitur memakai data & fitur yang sudah ada. */
+const AI_GROUP: { step: string; items: Feature[] } = {
+  step: "Asisten AI pribadi (Pro AI)",
+  items: [
+    { icon: MessageCircle, title: "Teman Cerita", desc: "Curhat & diskusi dengan AI yang sudah kenal mimpi, posisi SEF, Gaya Diri, dan keuangan Anda. Tidak perlu menjelaskan ulang.", plan: "Pro AI" },
+    { icon: MessageSquareText, title: "Jurnal jadi sistem", desc: "Tulis seperti diary atau kirim pesan suara. Rencana, catatan uang, kebiasaan, dan syukur tersusun sendiri, tinggal setujui.", plan: "Pro AI" },
+    { icon: Receipt, title: "Foto nota", desc: "Foto struk belanja, langsung jadi catatan keuangan di kantong dan buku yang tepat.", plan: "Pro AI" },
+    { icon: Bell, title: "Pengingat cerdas", desc: "Tiap pagi di Hari ini: kerjaan tertunda, tagihan dekat, dan saran perbaikan yang personal.", plan: "Pro AI" },
+    { icon: BarChart3, title: "Rapor Mingguan AI", desc: "AI membaca seminggu Anda lalu memberi 3 saran yang langsung bisa jadi rencana besok.", plan: "Pro AI" },
+    { icon: Briefcase, title: "Coach bisnis", desc: "SWOT, harga jual, strategi naik level SEF, rencana 90 hari, dan rencana pelunasan utang.", plan: "Pro AI" },
+    { icon: Gem, title: "Analisis & simulasi mimpi", desc: "\"Bulan ini boros di mana?\" \"Kalau nabung 500rb, kapan tercapai?\" Dijawab dari data Anda sendiri.", plan: "Pro AI" },
+    { icon: Sparkles, title: "Bantu tulis", desc: "Caption jualan, pesan tagihan yang sopan, bio usaha, dan penawaran kerja sama.", plan: "Pro AI" },
+  ],
+};
 
 const PAINS = [
   { pain: "Sibuk setiap hari, tapi tidak yakin sedang menuju ke mana.", gain: "My Life dan Dream Planner merumuskan arah, lalu setiap rencana harian ditautkan ke mimpi yang ingin Anda capai." },
@@ -265,13 +280,13 @@ export default async function Home() {
     { q: "Apa bedanya Plus bulanan dan tahunan?", a: `Isinya sama. Tahunan ${saveRp ? `lebih hemat ${rupiah(saveRp)} (${save}%)` : "lebih hemat"} dan pemilik aktivitas bisa mengajak hingga ${teamY} anggota per aktivitas, sedangkan bulanan hingga ${teamM} anggota.` },
     { q: "Siapa yang perlu Plus di Aktivitas dan Acara?", a: `${freeProjText ? `Akun gratis bisa membuat ${freeProjText}. Untuk perusahaan, kuliah, komunitas, pengajian, jenis buatan sendiri, anggota lebih banyak, dan aktivitas tanpa batas, pembuatnya perlu Plus.` : "Pembuat aktivitas (perusahaan, project, kuliah, komunitas, pengajian, atau buatan sendiri) dan pembuat acara perlu Plus."} Anggota yang diundang bisa memakai akun gratis. Tugas bersama muncul di halaman Hari ini masing-masing anggota. Pemilik aktivitas tidak bisa melihat mimpi, keuangan, atau kebiasaan pribadi anggota.` },
     { q: "Apakah uang saya disimpan di EClub?", a: "Tidak. EClub hanya mencatat: uang Anda tetap di dompet, rekening, atau e-wallet Anda sendiri. Kantong dan tabungan mimpi membantu Anda tahu persis berapa uang di setiap tempat dan untuk apa." },
-    ...(promo ? [{ q: `Bagaimana cara dapat potongan ${coupon.pct}%?`, a: `Di halaman pembayaran, masukkan kode kupon dari teman Anda yang sudah member Plus. Belum punya? Pakai kode ${coupon.code}. Keduanya sama-sama memotong ${coupon.pct}% harga paket Plus.` }] : []),
+    ...(promo ? [{ q: `Bagaimana cara dapat potongan ${coupon.pct}%?`, a: `Di halaman pembayaran, masukkan kode kupon dari teman Anda yang sudah member Plus. Belum punya? Pakai kode ${coupon.code}. Keduanya sama-sama memotong ${coupon.pct}% harga paket Plus${ai ? " maupun Pro AI" : ""}.` }] : []),
     ...(trialCfg.enabled ? [{ q: "Bisa mencoba Plus dulu?", a: `Bisa. Member gratis yang sudah ${trialCfg.minAge} hari bergabung dan aktif di ${trialCfg.minActive} hari berbeda otomatis mendapat tawaran Trial Plus ${trialCfg.days} hari di aplikasi, gratis dan sekali per akun. Setelah selesai, akun kembali ke paket gratis dan data Anda tetap aman.` }] : []),
-    ...(ai ? [{ q: "Apa itu EClub Pro AI?", a: `Paket ketiga: semua fitur Plus ditambah asisten AI pribadi yang sudah kenal mimpi, rencana, dan keuangan Anda. Cukup cerita atau bicara, lalu AI menyiapkan rencana, catatan uang, kebiasaan, dan syukur yang tinggal Anda setujui. Ada juga foto nota, coach bisnis, Rapor Mingguan AI, dan pengingat cerdas tiap pagi. Harganya ${rupiah(proM)}/bulan${promo ? " dengan kupon" : ""}, dengan batas pemakaian wajar per hari supaya tetap terjangkau.` }] : []),
-    { q: "Bagaimana cara bayar Plus?", a: "Lewat QRIS atau transfer bank. Setelah pembayaran dikonfirmasi admin, Plus langsung aktif di akun Anda." },
+    ...(ai ? [{ q: "Apa itu EClub Pro AI?", a: `Keanggotaan ketiga yang berdiri sendiri: sudah berisi semua fitur Plus (tidak perlu beli Plus terpisah), ditambah asisten AI pribadi yang sudah kenal mimpi, rencana, dan keuangan Anda. Cukup cerita atau bicara, lalu AI menyiapkan rencana, catatan uang, kebiasaan, dan syukur yang tinggal Anda setujui. Ada juga foto nota, coach bisnis, Rapor Mingguan AI, dan pengingat cerdas tiap pagi. Harganya ${rupiah(proM)}/bulan${promo ? " dengan kupon" : ""}, dengan batas pemakaian wajar per hari supaya tetap terjangkau.` }, { q: "Saya sudah member Plus. Bisa pindah ke Pro AI?", a: "Bisa, kapan saja dari menu Paket atau tombol Naik ke Pro AI. Pro AI aktif sejak hari pembayaran, semua fitur dan data Plus Anda tetap jalan, dan masa Plus Anda tidak terpotong." }, { q: "Apakah AI membaca semua data saya?", a: "AI hanya membaca ringkasan data Anda sendiri (mimpi, rencana, keuangan, posisi SEF) saat Anda mengobrol, supaya jawabannya personal. Setiap usulan AI baru tersimpan setelah Anda setujui, dan riwayat obrolan bisa Anda hapus kapan saja." }] : []),
+    { q: ai ? "Bagaimana cara bayar Plus atau Pro AI?" : "Bagaimana cara bayar Plus?", a: `Lewat QRIS atau transfer bank. Setelah pembayaran dikonfirmasi admin, ${ai ? "paket pilihan Anda" : "Plus"} langsung aktif di akun Anda.` },
     { q: "Apakah data saya aman?", a: "Data tersimpan terenkripsi dan setiap akun hanya bisa mengakses datanya sendiri. Tim admin tidak membaca isi mimpi, jawaban tes, atau catatan pribadi Anda." },
     { q: "Bisakah dipakai di HP, tablet, dan laptop?", a: "Bisa. Satu akun bisa dibuka di HP, tablet, maupun laptop, dan datanya selalu sama. Di HP, EClub bisa dipasang ke layar utama tanpa unduh dari Play Store atau App Store. Di laptop cukup buka eclub.co.id di browser. Pengingat datang lewat notifikasi HP." },
-    { q: "Bagaimana cara kerja affiliate?", a: `Setiap member Plus otomatis punya link dan kode kupon pribadi. Teman yang memakai kupon hemat ${couponOff}% untuk paket Plus, dan Anda mendapat ${rate}% dari setiap transaksinya. Saldo bisa dicairkan setiap kelipatan Rp100.000.` },
+    { q: "Bagaimana cara kerja affiliate?", a: `Setiap member Plus${ai ? " dan Pro AI" : ""} otomatis punya link dan kode kupon pribadi. Teman yang memakai kupon hemat ${couponOff}% untuk paket Plus${ai ? " maupun Pro AI" : ""}, dan Anda mendapat ${rate}% dari setiap transaksinya. Saldo bisa dicairkan setiap kelipatan Rp100.000.` },
     { q: "Apakah EClub bisa mengisi pelatihan di kantor atau komunitas kami?", a: "Bisa. Kami menerima in-house training, workshop, undangan pembicara, dan kemitraan. Isi formulir di bagian Kolaborasi, tim kami akan menghubungi lewat WhatsApp." },
     { q: "Apakah Tes Gaya Diri dan 8 Wheel itu tes psikologi?", a: "Bukan. Keduanya alat refleksi diri untuk membantu Anda mengenali kecenderungan dan area yang perlu dikembangkan, bukan diagnosis psikologis." },
   ];
@@ -325,6 +340,11 @@ export default async function Home() {
               </li>
             ))}
           </ul>
+          {ai && (
+            <a href="#pro-ai" className="mt-6 inline-flex animate-rise items-center gap-2 rounded-full bg-gradient-to-r from-brand-deep to-brand px-4 py-2 text-left text-sm font-semibold text-white shadow-lift transition hover:brightness-110">
+              <Sparkles className="h-4 w-4 shrink-0 text-gold" /> <span>Baru: EClub Pro AI. Cukup cerita, AI yang merapikan.</span> <ArrowRight className="h-4 w-4 shrink-0 text-gold" />
+            </a>
+          )}
         </div>
         <PhoneMockup />
       </section>
@@ -733,7 +753,7 @@ export default async function Home() {
             <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Semua yang Anda butuhkan untuk bertumbuh, dalam satu aplikasi</h2>
           </div>
           <div className="mt-12 space-y-10">
-            {FEATURE_GROUPS.map((g, gi) => (
+            {(ai ? [...FEATURE_GROUPS, AI_GROUP] : FEATURE_GROUPS).map((g, gi) => (
               <div key={g.step}>
                 <p className="text-xs font-bold tracking-widest text-gold uppercase">
                   {gi + 1} · {g.step}
@@ -745,7 +765,7 @@ export default async function Home() {
                         <div className="grid h-11 w-11 place-items-center rounded-2xl bg-brand text-white">
                           <Icon className="h-5 w-5" />
                         </div>
-                        <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${plan === "Plus" ? "bg-brand text-white" : "bg-gold-soft text-brand"}`}>{plan}</span>
+                        <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${plan === "Pro AI" ? "bg-gradient-to-r from-brand-deep to-brand text-gold" : plan === "Plus" ? "bg-brand text-white" : "bg-gold-soft text-brand"}`}>{plan === "Plus" && ai ? "Plus & Pro AI" : plan}</span>
                       </div>
                       <h3 className="mt-4 font-bold text-heading">{title}</h3>
                       <p className="mt-1.5 text-sm leading-relaxed text-muted">{desc}</p>
@@ -757,7 +777,7 @@ export default async function Home() {
           </div>
           <p className="mt-8 text-sm text-muted">
             <Bell className="mr-1 inline h-4 w-4 text-gold" /> Pengingat lewat notifikasi HP setiap pagi dan malam, plus WhatsApp untuk info penting.
-            {ai && " AI Companion siap menjadi teman diskusi 24 jam."}
+            {ai && " Di Pro AI, asisten AI siap menjadi teman cerita dan pencatat 24 jam."}
           </p>
         </div>
       </section>
@@ -793,13 +813,109 @@ export default async function Home() {
         </section>
       )}
 
+      {/* Pro AI: brosur keanggotaan ketiga (tampil bila AI menyala) */}
+      {ai && (
+        <section id="pro-ai" className="relative scroll-mt-20 overflow-hidden bg-gradient-to-br from-brand-deep via-brand-deep to-brand py-20 text-white lg:py-28">
+          <div className="pointer-events-none absolute -top-32 -right-24 h-96 w-96 rounded-full bg-gold/25 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-32 -left-24 h-80 w-80 rounded-full bg-brand-soft/40 blur-3xl" />
+          <div className="relative mx-auto max-w-6xl px-5 lg:px-10">
+            <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+              <div>
+                <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-bold text-gold ring-1 ring-white/15">
+                  <Sparkles className="h-3.5 w-3.5" /> Baru · EClub Pro AI
+                </p>
+                <h2 className="mt-5 text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+                  Cukup cerita.
+                  <br />
+                  <span className="text-gold">AI yang merapikan hidup Anda.</span>
+                </h2>
+                <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-white/80">
+                  Asisten pribadi yang sudah kenal mimpi, posisi SEF, Gaya Diri, rencana, dan keuangan Anda. Ceritakan hari Anda, ketik atau bicara, lalu rencana, catatan uang, kebiasaan, dan syukur tersusun sendiri. Anda tinggal setuju.
+                </p>
+                <p className="mt-4 max-w-xl rounded-2xl bg-white/10 px-4 py-3 text-sm text-white/90 ring-1 ring-white/15">
+                  <b className="text-gold">Keanggotaan tersendiri.</b> Pro AI sudah berisi <b>semua fitur Plus</b>, jadi tidak perlu membeli Plus terpisah.
+                </p>
+              </div>
+              <div className="rounded-3xl bg-white p-5 text-ink shadow-lift sm:p-6">
+                <div className="flex items-center gap-2 border-b border-line pb-3">
+                  <span className="grid h-9 w-9 place-items-center rounded-full bg-gold text-heading">
+                    <Sparkles className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-bold text-heading">Asisten Pro AI</p>
+                    <p className="text-[11px] text-muted">Teman cerita · pencatat · coach</p>
+                  </div>
+                </div>
+                <div className="mt-4 space-y-2.5 text-sm">
+                  <p className="ml-auto w-fit max-w-[88%] rounded-2xl rounded-br-md bg-brand px-3 py-2 text-white">Tadi ketemu klien, besok kirim proposal. Makan siang 30rb pakai OVO. Capek tapi senang 😅</p>
+                  <p className="w-fit max-w-[92%] rounded-2xl rounded-bl-md bg-paper px-3 py-2">Keren, satu langkah lebih dekat ke mimpi buka cabang! Istirahat yang cukup ya. Ini yang saya siapkan, tinggal setujui:</p>
+                  <div className="space-y-1.5">
+                    {[
+                      ["📌", "Kirim proposal ke klien", "Hari ini · besok"],
+                      ["💸", "Makan siang Rp30.000", "Keuangan · OVO"],
+                      ["🙏", "Bersyukur bisa bertemu klien baru", "Jurnal syukur"],
+                    ].map(([e, t, where]) => (
+                      <div key={t} className="flex items-center gap-2 rounded-xl border border-line px-3 py-2">
+                        <span>{e}</span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[13px] font-semibold text-heading">{t}</span>
+                          <span className="block text-[11px] text-muted">{where}</span>
+                        </span>
+                        <span className="rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-bold text-success">Setuju</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-14 grid grid-cols-2 gap-3 lg:grid-cols-5">
+              {PRO_PERKS.map((p) => (
+                <div key={p.title} className="rounded-2xl bg-white/[0.07] p-4 ring-1 ring-white/10">
+                  <span className="text-2xl">{p.emoji}</span>
+                  <p className="mt-2 font-bold">{p.title}</p>
+                  <p className="mt-1 text-[13px] leading-relaxed text-white/70">{p.desc}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-12 rounded-3xl bg-white/[0.06] p-6 ring-1 ring-white/10 lg:p-8">
+              <p className="text-center text-xs font-bold tracking-widest text-gold uppercase">Bukan chatbot terpisah. Semua tersambung.</p>
+              <p className="mx-auto mt-2 max-w-2xl text-center text-[15px] text-white/80">Apa pun yang Anda ceritakan langsung masuk ke fitur EClub yang sudah Anda pakai, dan AI membaca data itu untuk memberi saran berikutnya.</p>
+              <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+                {PRO_FLOW.map((f) => (
+                  <div key={f.title} className="rounded-2xl bg-white p-3 text-center text-ink">
+                    <span className="text-xl">{f.emoji}</span>
+                    <p className="mt-1 text-sm font-bold text-heading">{f.title}</p>
+                    <p className="text-[11px] text-muted">{f.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-10 flex flex-col items-center gap-3 text-center">
+              <p className="text-white/80">
+                Mulai <b className="text-2xl text-white">{rupiah(proM)}</b>/bulan{promo ? <> <s className="text-white/50">{rupiah(proListM)}</s></> : ""}, atau {rupiah(proY)} per tahun{promo ? " dengan kupon" : ""}.
+              </p>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Link href="/daftar?next=/beli/pro" className="btn-gold px-7 py-3.5 text-[15px]">
+                  Pilih Pro AI <ArrowRight className="h-4 w-4" />
+                </Link>
+                <a href="#paket" className="btn px-7 py-3.5 text-[15px] text-white ring-1 ring-white/30 hover:bg-white/10">Bandingkan 3 paket</a>
+              </div>
+              <p className="text-xs text-white/55">Batas pemakaian wajar per hari (misal 50 pesan curhat) supaya harga tetap terjangkau. Data Anda tidak dipakai untuk melatih AI.</p>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Paket: tahunan sebagai pilihan utama */}
       <section id="paket" className="scroll-mt-20 py-20 lg:py-28">
         <div className="mx-auto max-w-6xl px-5 lg:px-10">
           <div className="text-center">
             <p className="eyebrow">Harga</p>
             <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Gratis untuk memulai. Plus untuk melaju.{ai ? " Pro AI untuk ditemani." : ""}</h2>
-            <p className="mx-auto mt-3 max-w-xl text-[15px] text-muted">Versi gratis berisi dasar-dasarnya. Plus membuka semua fitur supaya mimpi Anda dikawal penuh, sendiri maupun bersama tim.</p>
+            <p className="mx-auto mt-3 max-w-xl text-[15px] text-muted">{ai ? "Tiga keanggotaan, pilih satu. Gratis berisi dasar-dasarnya. Plus membuka semua fitur supaya mimpi Anda dikawal penuh. Pro AI berisi semua fitur Plus ditambah asisten AI pribadi." : "Versi gratis berisi dasar-dasarnya. Plus membuka semua fitur supaya mimpi Anda dikawal penuh, sendiri maupun bersama tim."}</p>
             {trialCfg.enabled && (
               <p className="mx-auto mt-4 inline-flex items-center gap-2 rounded-full bg-gold-soft px-4 py-2 text-sm font-semibold text-heading">
                 🎁 Member aktif bisa mencoba Plus gratis {trialCfg.days} hari
@@ -809,7 +925,7 @@ export default async function Home() {
           <div className="mx-auto mt-10 grid max-w-5xl gap-3 sm:grid-cols-3">
             {[
               { icon: Sparkles, t: "Satu aplikasi, bukan lima", d: "Catatan keuangan, laporan, investasi, to-do, dan kerja tim yang biasanya terpisah, di sini saling terhubung ke mimpi Anda." },
-              { icon: Users, t: "Satu akun Plus untuk semua", d: "Anggota aktivitas, pasangan, dan staf yang Anda ajak cukup memakai akun gratis." },
+              { icon: Users, t: ai ? "Satu akun berbayar untuk semua" : "Satu akun Plus untuk semua", d: "Anggota aktivitas, pasangan, dan staf yang Anda ajak cukup memakai akun gratis." },
               { icon: Flame, t: perDay ? `Kurang dari ${rupiah(perDay)} sehari` : "Hemat dengan paket tahunan", d: "Dengan paket tahunan. Mulai gratis dulu, upgrade saat merasa manfaatnya." },
             ].map(({ icon: Icon, t, d }) => (
               <div key={t} className="flex gap-3 rounded-2xl border border-line bg-white p-4">
@@ -850,7 +966,7 @@ export default async function Home() {
               <div className="pointer-events-none absolute -top-16 -right-10 h-48 w-48 rounded-full bg-gold/25 blur-3xl" />
               <span className="absolute top-6 right-6 rounded-full bg-gold px-2.5 py-1 text-[11px] font-bold text-brand-deep">Paling hemat{save > 0 ? ` · ${save}%` : ""}</span>
               <p className="flex items-center gap-1.5 text-sm font-bold text-gold">
-                <Crown className="h-4 w-4" /> Plus Tahunan
+                <Crown className="h-4 w-4" /> {ai ? "EClub Plus · Tahunan" : "Plus Tahunan"}
               </p>
               {promo && <p className="mt-3 text-sm text-white/60"><s>{rupiah(Math.round(listYearly / 12 / 100) * 100)}/bulan</s></p>}
               <p className={`${promo ? "" : "mt-3 "}text-4xl font-bold`}>
@@ -880,8 +996,47 @@ export default async function Home() {
               <Link href="/daftar?next=/beli/plus" className="btn-gold mt-6 w-full py-3.5">
                 Pilih Plus Tahunan <ArrowRight className="h-4 w-4" />
               </Link>
+              {ai && (
+                <Link href="/daftar?next=/beli/plus" className="mt-2 text-center text-sm text-white/80 underline-offset-2 hover:underline">
+                  atau bulanan {rupiah(monthly)}/bulan (hingga {teamM} anggota per aktivitas)
+                </Link>
+              )}
             </div>
 
+            {ai && (
+              <div className="relative flex flex-col overflow-hidden rounded-3xl bg-gradient-to-br from-brand-deep via-brand-deep to-brand p-7 text-white shadow-lift ring-2 ring-gold">
+                <div className="pointer-events-none absolute -top-16 -right-10 h-48 w-48 rounded-full bg-gold/30 blur-3xl" />
+                <span className="absolute top-6 right-6 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-brand-deep">Paling lengkap · Baru</span>
+                <p className="flex items-center gap-1.5 text-sm font-bold text-gold">
+                  <Sparkles className="h-4 w-4" /> EClub Pro AI
+                </p>
+                {promo && <p className="mt-3 text-sm text-white/60"><s>{rupiah(proListM)}/bulan</s></p>}
+                <p className={`${promo ? "" : "mt-3 "}text-4xl font-bold`}>
+                  {rupiah(proM)}
+                  <span className="text-base font-medium text-white/60">/bulan</span>
+                </p>
+                <p className="mt-1 text-sm text-white/75">
+                  atau {rupiah(proY)} per tahun{proY ? ` · setara ${rupiah(Math.round(proY / 12 / 100) * 100)}/bulan` : ""}
+                </p>
+                {promo && <p className="mt-2 text-xs text-white/70">Harga dengan kupon {coupon.pct}%: kode teman atau <b>{coupon.code}</b>.</p>}
+                <ul className="mt-5 flex-1 space-y-2 text-sm text-white/90">
+                  <li className="flex gap-2 font-semibold">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-gold" /> Semua fitur Plus sudah termasuk, plus:
+                  </li>
+                  {PRO_PERKS.map((p) => (
+                    <li key={p.title} className="flex gap-2">
+                      <span className="w-4 shrink-0 text-center">{p.emoji}</span> <span><b>{p.title}</b> <span className="text-white/65">· {p.desc}</span></span>
+                    </li>
+                  ))}
+                </ul>
+                <Link href="/daftar?next=/beli/pro" className="btn-gold mt-6 w-full py-3.5">
+                  Pilih Pro AI <ArrowRight className="h-4 w-4" />
+                </Link>
+                <p className="mt-2 text-center text-[11px] text-white/60">Keanggotaan tersendiri, tidak perlu beli Plus. Batas pemakaian wajar per hari.</p>
+              </div>
+            )}
+
+            {!ai && (
             <div className="flex flex-col rounded-3xl border border-line bg-white p-7">
               <p className="flex items-center gap-1.5 text-sm font-bold text-heading">
                 <Crown className="h-4 w-4 text-gold" /> Plus Bulanan
@@ -904,58 +1059,12 @@ export default async function Home() {
               </p>
               <Link href="/daftar?next=/beli/plus" className="btn-ghost mt-4 w-full py-3">Pilih bulanan</Link>
             </div>
+            )}
           </div>
-
-          {ai && (
-            <div id="pro-ai" className="relative mt-10 scroll-mt-20 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-deep via-brand to-brand-soft p-7 text-white shadow-lift lg:p-10">
-              <div className="pointer-events-none absolute -top-24 -right-20 h-72 w-72 rounded-full bg-gold/30 blur-3xl" />
-              <div className="relative grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
-                <div>
-                  <p className="flex items-center gap-2 text-sm font-bold text-gold">
-                    <Sparkles className="h-4 w-4" /> Baru · EClub Pro AI
-                  </p>
-                  <h3 className="mt-2 text-2xl font-bold leading-tight sm:text-3xl">Cukup cerita. Asisten AI yang merapikan hidup Anda.</h3>
-                  <p className="mt-2 max-w-xl text-[15px] text-white/80">Semua fitur Plus, ditambah AI yang sudah kenal mimpi, rencana, dan keuangan Anda. Ceritakan hari Anda, lalu rencana, catatan uang, dan syukur tersusun sendiri, tinggal setuju.</p>
-                  <ul className="mt-5 grid gap-2.5 sm:grid-cols-2">
-                    {PRO_PERKS.map((p) => (
-                      <li key={p.title} className="flex gap-2 text-sm">
-                        <span>{p.emoji}</span>
-                        <span>
-                          <b>{p.title}.</b> <span className="text-white/75">{p.desc}</span>
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="rounded-2xl bg-white p-6 text-ink shadow-lift">
-                  <div className="space-y-2 text-sm">
-                    <p className="ml-auto w-fit max-w-[90%] rounded-2xl rounded-br-md bg-brand px-3 py-2 text-white">Tadi ketemu klien, besok kirim proposal. Makan siang 30rb pakai OVO.</p>
-                    <p className="w-fit max-w-[90%] rounded-2xl rounded-bl-md bg-paper px-3 py-2">Mantap, makin dekat ke mimpi buka cabang! Ini yang saya siapkan:</p>
-                    <div className="flex flex-wrap gap-1.5 text-xs font-semibold">
-                      <span className="rounded-full border border-line px-2.5 py-1">📌 Kirim proposal · Besok</span>
-                      <span className="rounded-full border border-line px-2.5 py-1">💸 Makan 30rb · OVO</span>
-                    </div>
-                  </div>
-                  <div className="mt-5 border-t border-line pt-5">
-                    {promo && <p className="text-sm text-muted"><s>{rupiah(proListM)}/bulan</s></p>}
-                    <p className="text-3xl font-bold text-heading">
-                      {rupiah(proM)}
-                      <span className="text-base font-medium text-muted">/bulan</span>
-                    </p>
-                    <p className="mt-1 text-sm text-muted">atau {rupiah(proY)} per tahun{promo ? ` dengan kupon ${coupon.code}` : ""}</p>
-                    <Link href="/daftar?next=/beli/pro" className="btn-primary mt-4 w-full py-3.5">
-                      Pilih Pro AI <ArrowRight className="h-4 w-4" />
-                    </Link>
-                    <p className="mt-2 text-center text-[11px] text-muted">Batas pemakaian wajar per hari, misal 50 pesan curhat.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
 
           <details className="group mt-10 overflow-hidden rounded-2xl border border-line bg-white">
             <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 font-semibold text-heading">
-              Bandingkan batas Free vs Plus{ai ? " vs Pro AI" : ""}
+              Bandingkan isi Free vs Plus{ai ? " vs Pro AI" : ""}
               <ChevronDown className="h-5 w-5 text-muted transition group-open:rotate-180" />
             </summary>
             <div className="overflow-x-auto"><table className="w-full text-left text-sm">
@@ -1131,7 +1240,7 @@ export default async function Home() {
             <Link href="/daftar" className="btn-gold px-8 py-3.5 text-[15px]">
               Daftar gratis <ArrowRight className="h-4 w-4" />
             </Link>
-            <a href="#paket" className="btn px-8 py-3.5 text-[15px] text-white ring-1 ring-white/30 hover:bg-white/10">Lihat harga Plus</a>
+            <a href="#paket" className="btn px-8 py-3.5 text-[15px] text-white ring-1 ring-white/30 hover:bg-white/10">{ai ? "Lihat harga Plus & Pro AI" : "Lihat harga Plus"}</a>
           </div>
         </div>
       </section>

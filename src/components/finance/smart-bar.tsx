@@ -48,7 +48,7 @@ export function UserBubble({ children }: { children: React.ReactNode }) {
 
 /**
  * Asisten Catat: cerita transaksi seperti chat, formulir terisi otomatis. Bisa beberapa transaksi sekaligus.
- * Ketik biasa gratis untuk semua (pembaca sederhana tanpa AI). Foto nota & pembacaan AI khusus Plus.
+ * Ketik biasa gratis untuk semua (pembaca sederhana tanpa AI). Foto nota & pembacaan AI khusus Pro AI (tombol kamera tetap tampil untuk member lain sebagai ajakan).
  */
 export function SmartBar({ onDrafts, plus, onLocked }: { onDrafts: (d: Draft[], src: "scan" | "chat", said?: string) => void; plus: boolean; onLocked: () => void }) {
   const [text, setText] = useState("");
@@ -156,8 +156,9 @@ export function SmartBar({ onDrafts, plus, onLocked }: { onDrafts: (d: Draft[], 
         </div>
       )}
       <div className="mt-2.5 flex items-end gap-2">
-        {smart && st?.ai && (
-          <button type="button" disabled={!!busy} onClick={() => file.current?.click()} aria-label="Foto nota" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-brand shadow-soft disabled:opacity-60">
+        {st?.ai && (
+          <button type="button" disabled={!!busy} onClick={() => (smart ? file.current?.click() : onLocked())} aria-label="Foto nota" title={smart ? "Foto nota" : "Foto nota (Pro AI)"} className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-brand shadow-soft disabled:opacity-60">
+            {!smart && <span className="absolute -top-1 -right-1 rounded-full bg-gold px-1 text-[8px] leading-3 font-bold text-heading">AI</span>}
             {busy === "scan" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
           </button>
         )}

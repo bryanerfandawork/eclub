@@ -16,7 +16,7 @@ export default async function BuyPro() {
   const promo = !!c.code && c.pct > 0;
   return (
     <>
-      <PageHeader eyebrow="EClub Pro AI" title="Pilih periode langganan" desc="Semua fitur Plus + asisten AI pribadi. Bayar lewat transfer bank, paket aktif setelah pembayaran terkonfirmasi." />
+      <PageHeader eyebrow="EClub Pro AI" title="Pilih periode langganan" desc="Keanggotaan tersendiri: semua fitur Plus sudah termasuk, ditambah asisten AI pribadi. Tidak perlu beli Plus terpisah. Bayar lewat QRIS atau transfer bank, aktif setelah pembayaran terkonfirmasi." />
       {acc.tier === "pro" && acc.proUntil && (
         <p className="mb-5 max-w-3xl rounded-2xl bg-success/10 px-4 py-3 text-sm text-heading">
           ✨ Pro AI Anda aktif sampai <b>{new Date(acc.proUntil).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</b>. Membeli lagi akan menyambung masa aktifnya.
@@ -24,7 +24,7 @@ export default async function BuyPro() {
       )}
       {acc.tier === "plus" && (
         <p className="mb-5 max-w-3xl rounded-2xl bg-paper px-4 py-3 text-sm text-heading">
-          Anda member Plus. Pro AI berlaku mulai hari pembayaran, dan masa Plus Anda tidak berkurang.
+          Anda member Plus. Pindah ke Pro AI berlaku mulai hari pembayaran: semua fitur Plus tetap jalan, ditambah asisten AI. Masa Plus Anda tidak terpotong: bila tanggal Plus lebih lama dari Pro AI, setelah Pro AI selesai Anda tetap Plus sampai tanggal itu.
         </p>
       )}
       {promo && (
@@ -64,7 +64,7 @@ export default async function BuyPro() {
           </li>
         ))}
         <li className="flex items-center gap-2 text-sm text-ink">
-          <Check className="h-4 w-4 text-success" /> <b className="text-heading">Semua fitur EClub Plus</b>
+          <Check className="h-4 w-4 text-success" /> <b className="text-heading">Semua fitur EClub Plus sudah termasuk</b>
         </li>
       </ul>
     </>

@@ -15,6 +15,7 @@ export default function RefundPage() {
           p: [
             [
               "EClub Plus (langganan bulanan atau tahunan): akses fitur lanjutan di aplikasi EClub.",
+              "EClub Pro AI (langganan bulanan atau tahunan): semua fitur Plus ditambah asisten AI pribadi.",
               "Laporan lengkap Tes Gaya Diri dan kelas (course) berbayar: produk digital yang langsung bisa diakses setelah pembayaran dikonfirmasi.",
               "Mentoring 1-on-1 dan event: layanan dengan jadwal tertentu.",
             ],
@@ -27,7 +28,7 @@ export default function RefundPage() {
               "Pembayaran terpotong dua kali, atau nominal yang Anda bayar lebih besar dari tagihan: kelebihannya kami kembalikan penuh.",
               "Pembayaran sudah berhasil, tetapi paket atau produk tidak aktif dan tidak bisa kami perbaiki dalam 3 hari kerja: dana dikembalikan penuh.",
               "EClub membatalkan sesi mentoring atau event: Anda bisa memilih jadwal ulang atau pengembalian dana penuh.",
-              "EClub Plus yang baru dibeli dan belum dipakai sama sekali, dengan permintaan paling lambat 3 hari setelah aktif: dana dikembalikan penuh.",
+              "EClub Plus atau Pro AI yang baru dibeli dan belum dipakai sama sekali, dengan permintaan paling lambat 3 hari setelah aktif: dana dikembalikan penuh.",
             ],
           ],
         },
@@ -35,7 +36,7 @@ export default function RefundPage() {
           h: "Yang tidak dapat dikembalikan",
           p: [
             [
-              "Langganan Plus yang sudah dipakai. Anda tetap bisa memakai Plus sampai periodenya berakhir, dan langganan tidak diperpanjang otomatis.",
+              "Langganan Plus atau Pro AI yang sudah dipakai. Anda tetap bisa memakai paket Anda sampai periodenya berakhir, dan langganan tidak diperpanjang otomatis.",
               "Laporan Gaya Diri atau kelas yang sudah dibuka, karena produk digital sudah diterima.",
               "Mentoring atau event yang tidak Anda hadiri tanpa pemberitahuan paling lambat 24 jam sebelumnya.",
             ],

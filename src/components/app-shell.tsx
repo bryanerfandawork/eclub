@@ -136,7 +136,15 @@ export function AppShell({
               href="/paket"
               className="flex items-center gap-3 rounded-xl bg-gold-soft px-3 py-2.5 text-[14px] font-semibold text-brand hover:brightness-95"
             >
-              <Crown className="h-[18px] w-[18px] text-gold" /> Upgrade ke Plus
+              <Crown className="h-[18px] w-[18px] text-gold" /> {ai ? "Upgrade paket" : "Upgrade ke Plus"}
+            </Link>
+          )}
+          {ai && tier === "plus" && !admin && (
+            <Link
+              href="/beli/pro"
+              className="flex items-center gap-3 rounded-xl bg-gradient-to-r from-brand-deep to-brand px-3 py-2.5 text-[14px] font-semibold text-white hover:brightness-110"
+            >
+              <Sparkles className="h-[18px] w-[18px] text-gold" /> Naik ke Pro AI
             </Link>
           )}
           {admin && (
@@ -268,7 +276,16 @@ export function AppShell({
                 onClick={() => setMenuOpen(false)}
                 className="btn-gold"
               >
-                <Crown className="h-4 w-4" /> Upgrade ke Plus
+                <Crown className="h-4 w-4" /> {ai ? "Upgrade paket" : "Upgrade ke Plus"}
+              </Link>
+            )}
+            {ai && tier === "plus" && !admin && (
+              <Link
+                href="/beli/pro"
+                onClick={() => setMenuOpen(false)}
+                className="btn-gold"
+              >
+                <Sparkles className="h-4 w-4" /> Naik ke Pro AI
               </Link>
             )}
             {admin && (

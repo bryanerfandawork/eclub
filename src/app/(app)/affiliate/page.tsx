@@ -53,7 +53,7 @@ export default async function AffiliatePage() {
 
   const how = [
     { icon: Gift, t: "Bagikan link Anda", d: "Ke teman, grup WhatsApp, atau media sosial." },
-    { icon: Users, t: "Teman daftar & berlangganan", d: `Setiap pembelian mereka (Plus, course, laporan) selama ${months} bulan pertama.` },
+    { icon: Users, t: "Teman daftar & berlangganan", d: `Setiap pembelian mereka (Plus, Pro AI, course, laporan) selama ${months} bulan pertama.` },
     { icon: Wallet, t: `Anda dapat ${rate}%`, d: `Siap cair ${hold} hari setelah lunas, kelipatan Rp100.000.` },
   ];
 
@@ -65,9 +65,9 @@ export default async function AffiliatePage() {
         <section className="card overflow-hidden">
           <div className="bg-brand p-6 text-white lg:p-8">
             <Crown className="h-8 w-8 text-gold" />
-            <h2 className="mt-3 text-xl font-bold">Khusus member EClub Plus</h2>
+            <h2 className="mt-3 text-xl font-bold">Khusus member EClub Plus & Pro AI</h2>
             <p className="mt-1 max-w-lg text-sm text-white/75">
-              Member Plus mendapat link affiliate pribadi. Contoh: 1 teman ambil Plus tahunan {rupiah(yearly)}, Anda dapat {rupiah(Math.floor((yearly * rate) / 100))}. Ajak 5 teman, langganan Anda sudah terbayar kembali.
+              Member Plus dan Pro AI mendapat link affiliate pribadi. Contoh: 1 teman ambil Plus tahunan {rupiah(yearly)}, Anda dapat {rupiah(Math.floor((yearly * rate) / 100))}. Ajak 5 teman, langganan Anda sudah terbayar kembali.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <Link href="/beli/plus" className="btn-gold">
@@ -105,7 +105,7 @@ export default async function AffiliatePage() {
               <p className="text-xs font-semibold text-gold">🎟️ Kode kupon pribadi Anda</p>
               <p className="mt-1 text-2xl font-bold tracking-wider text-heading">{aff.code}</p>
               <p className="mt-1 text-sm text-muted">
-                Teman hemat <b className="text-heading">{disc}%</b> untuk paket Plus saat memasukkan kode ini di halaman pembayaran, dan Anda tetap mendapat komisi {rate}%. Kupon aktif otomatis selama Anda member Plus. Cocok dibagikan lewat status WA atau live jualan.
+                Teman hemat <b className="text-heading">{disc}%</b> untuk paket Plus maupun Pro AI saat memasukkan kode ini di halaman pembayaran, dan Anda tetap mendapat komisi {rate}%. Kupon aktif otomatis selama Anda member Plus atau Pro AI. Cocok dibagikan lewat status WA atau live jualan.
               </p>
               {canChange && <ChangeCodeForm current={aff.code} />}
             </section>
@@ -128,7 +128,7 @@ export default async function AffiliatePage() {
                 ))}
               </ol>
               <p className="mt-4 text-xs text-muted">
-                Komisi dihitung dari harga yang dibayar teman (tanpa kode unik), selama status Plus Anda aktif. Mengajak diri sendiri tidak dihitung.{" "}
+                Komisi dihitung dari harga yang dibayar teman (tanpa kode unik), selama keanggotaan Plus atau Pro AI Anda aktif. Mengajak diri sendiri tidak dihitung.{" "}
                 <Link href="/syarat-affiliate" className="font-semibold text-brand">Baca syarat lengkap ›</Link>
               </p>
             </section>
