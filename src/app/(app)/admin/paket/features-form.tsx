@@ -125,6 +125,14 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
               <label className="label">No. WhatsApp admin</label>
               <input name="admin_whatsapp" defaultValue={String(settings.admin_whatsapp ?? "")} className="input" placeholder="081234567890" />
             </div>
+            <div>
+              <label className="label">Isi lewat WhatsApp</label>
+              <select name="wa_inbox" defaultValue={settings.wa_inbox === true || settings.wa_inbox === "true" ? "true" : "false"} className="input">
+                <option value="false">Belum aktif</option>
+                <option value="true">Aktif (webhook Fonnte sudah dipasang)</option>
+              </select>
+              <p className="mt-1 text-[11px] text-muted">Aktif = kartu &quot;Catat lewat WhatsApp&quot; tampil di Profil & Hari ini, memakai No. WhatsApp admin.</p>
+            </div>
             <div className="sm:col-span-3">
               <label className="label">Link grup komunitas WhatsApp <span className="font-normal text-muted">(kosongkan untuk menyembunyikan)</span></label>
               <input name="community_wa_url" defaultValue={String(settings.community_wa_url ?? "")} className="input" placeholder="https://chat.whatsapp.com/…" />

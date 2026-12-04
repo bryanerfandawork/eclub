@@ -6,7 +6,7 @@ import { markNoTx } from "@/app/actions/finance";
 import { CatatButton, QuickAdd } from "@/components/finance/quick-add";
 import { getFinance, getFinToday } from "@/lib/finance-server";
 import { BOOK_EMOJI } from "@/lib/finance";
-import { communityWaUrl, couponInfo, getAccount, getLimit, getSettings, isAdmin } from "@/lib/plans";
+import { waInboxNumber, communityWaUrl, couponInfo, getAccount, getLimit, getSettings, isAdmin } from "@/lib/plans";
 import { getTrial } from "@/lib/trial";
 import { TrialCard } from "@/components/trial-card";
 import { assistantConfig } from "@/lib/assistant-config";
@@ -17,6 +17,7 @@ import { ProgressBar } from "@/components/ui";
 import { daysBetween, getHabitsToday, getSyukurToday, getWorks, originOf, statusOf } from "@/lib/assistant";
 import { getConsistency, getDailyRange, getDreams, getProfile } from "@/lib/data";
 import { COMEBACK_DAYS, weekLine } from "@/lib/consistency";
+import { WaInboxCard } from "@/components/wa-inbox-card";
 import { demoDaily } from "@/lib/demo";
 import { tanggalPanjang, todayJakarta } from "@/lib/format";
 import { isDemoMode } from "@/lib/supabase/config";
@@ -570,6 +571,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           <ArrowRight className="h-5 w-5 shrink-0 text-gold" />
         </Link>
       )}
+
+      {!simple && <WaInboxCard number={waInboxNumber(settings)} compact />}
 
       {lesson && !simple && (
         <Link href={`/learn/${lesson.slug}/${lesson.lessonId}`} className="flex items-center gap-2 rounded-xl px-1 text-sm hover:underline">
