@@ -12,7 +12,7 @@ export const metadata = { title: "My Progress" };
 export default async function ProgressPage() {
   const [stats, disc] = await Promise.all([getProgressStats(), getDiscResult()]);
   const tiles = [
-    { icon: Flame, value: `${stats.streak} hari`, label: "Rangkaian konsisten" },
+    { icon: Flame, value: `${stats.streak} hari`, label: "Hari konsisten" },
     { icon: CheckCircle2, value: stats.dailyDone30, label: "Aksi harian selesai (30 hari)" },
     { icon: Gem, value: stats.dreamsActive, label: "Mimpi aktif" },
     { icon: Trophy, value: stats.dreamsAchieved, label: "Mimpi tercapai" },

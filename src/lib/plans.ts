@@ -71,8 +71,15 @@ export const getFeatures = cache(async (): Promise<PlanFeature[]> => {
   return [...rows.filter((r) => !missing.some((m) => m.key === r.key)), ...missing].sort((a, b) => a.sort - b.sort);
 });
 
+/** Link WhatsApp Community "EClub Bertumbuh". Bisa diganti di Admin > Paket > Pengaturan (kosong = disembunyikan). */
+export const COMMUNITY_WA_DEFAULT = "https://chat.whatsapp.com/KFOxxpF3Uv5AzKrAzY7mkm";
+export const communityWaUrl = (settings: Record<string, unknown>) => {
+  const v = String(settings.community_wa_url ?? "").trim();
+  return /^https:\/\//.test(v) ? v : null;
+};
+
 export const getSettings = cache(async (): Promise<Record<string, unknown>> => {
-  const defaults = { plus_price_monthly: 158000, plus_price_yearly: 1380000, pro_price_monthly: 298000, pro_price_yearly: 2780000, upgrade_contact: "", bank_accounts: "", disc_report_price: 49000, payment_mode: "manual", admin_whatsapp: "", qris_image_url: "", coupon_discount: 50, coupon_discount_other: 10, general_coupon_code: "NEWECLUB", business_address: "Yogyakarta", affiliate_rate: 20, affiliate_hold_days: 7, affiliate_months: 12, renewal_days: "7,3,1", wa_daily_max: 40, wa_motivation: true, trial_enabled: true, trial_days: 7, trial_min_age: 7, trial_min_active: 5 };
+  const defaults = { plus_price_monthly: 158000, plus_price_yearly: 1380000, pro_price_monthly: 298000, pro_price_yearly: 2780000, upgrade_contact: "", bank_accounts: "", disc_report_price: 49000, payment_mode: "manual", admin_whatsapp: "", qris_image_url: "", coupon_discount: 50, coupon_discount_other: 10, general_coupon_code: "NEWECLUB", business_address: "Yogyakarta", affiliate_rate: 20, affiliate_hold_days: 7, affiliate_months: 12, renewal_days: "7,3,1", wa_daily_max: 40, wa_motivation: true, trial_enabled: true, trial_days: 7, trial_min_age: 7, trial_min_active: 5, community_wa_url: COMMUNITY_WA_DEFAULT };
   if (isDemoMode) return defaults;
   const supabase = await createClient();
   const { data } = await supabase.from("app_settings").select("key, value");

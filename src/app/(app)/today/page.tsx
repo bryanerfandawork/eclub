@@ -6,7 +6,7 @@ import { markNoTx } from "@/app/actions/finance";
 import { CatatButton, QuickAdd } from "@/components/finance/quick-add";
 import { getFinance, getFinToday } from "@/lib/finance-server";
 import { BOOK_EMOJI } from "@/lib/finance";
-import { couponInfo, getAccount, getLimit, getSettings, isAdmin } from "@/lib/plans";
+import { communityWaUrl, couponInfo, getAccount, getLimit, getSettings, isAdmin } from "@/lib/plans";
 import { getTrial } from "@/lib/trial";
 import { TrialCard } from "@/components/trial-card";
 import { assistantConfig } from "@/lib/assistant-config";
@@ -15,7 +15,8 @@ import { PendingButton } from "@/components/pending-button";
 import { AddPlanForm } from "@/components/plan-form";
 import { ProgressBar } from "@/components/ui";
 import { daysBetween, getHabitsToday, getSyukurToday, getWorks, originOf, statusOf } from "@/lib/assistant";
-import { getDailyRange, getDreams } from "@/lib/data";
+import { getConsistency, getDailyRange, getDreams, getProfile } from "@/lib/data";
+import { COMEBACK_DAYS, weekLine } from "@/lib/consistency";
 import { demoDaily } from "@/lib/demo";
 import { tanggalPanjang, todayJakarta } from "@/lib/format";
 import { isDemoMode } from "@/lib/supabase/config";
@@ -56,6 +57,12 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const [teamItemsAll, projectDue, dueSoon, alerts] = await Promise.all([getMyTeamItems(today, tomorrow), getProjectDue(), getDueSoon(3), getManagedAlerts(today)]);
   const [journey, lesson, review, events, trial, settings, agenda] = await Promise.all([getJourney(), getNextLesson(), getLastReview(), getEvents(), getTrial(), getSettings(), getMyAgenda(new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(`${todayJakarta(2)}T00:00:00+07:00`).toISOString())]);
   const coupon = couponInfo(settings);
+  const [cons, profile] = await Promise.all([getConsistency(), getProfile()]);
+  const waUrl = communityWaUrl(settings);
+  // Sambutan kembali: lama tidak mengisi (3+ hari) dan hari ini belum mengisi apa pun.
+  // Tugas lama yang terlambat disimpan dulu (tidak ditampilkan merah) supaya tidak terasa seperti tagihan.
+  const comeback = cons.daysAway !== null && cons.daysAway >= COMEBACK_DAYS && !cons.filledToday;
+  const firstName = (profile.full_name ?? "").trim().split(/\s+/)[0] || "";
   // Acara (Aktivitas → Acara): hari ini + jumlah besok. Undangan yang ditolak tidak ditampilkan.
   const agToday = agenda.filter((a) => dayOf(a.starts_at) === today && a.my !== "declined");
   const agTomorrow = agenda.filter((a) => dayOf(a.starts_at) === tomorrow && a.my !== "declined").length;
@@ -170,6 +177,48 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         </section>
       )}
 
+      {comeback && !simple && (
+        <section className="rounded-2xl bg-brand p-5 text-white shadow-soft" aria-label="Selamat datang kembali">
+          <p className="text-lg font-bold">Selamat datang lagi{firstName ? `, ${firstName}` : ""} 👋</p>
+          <p className="mt-1 text-sm text-white/85">
+            Senang Anda kembali. Tidak perlu mengejar yang tertinggal. Semua catatan Anda masih tersimpan rapi. Hari ini cukup mulai dari <b className="text-gold">1 hal kecil</b>:
+          </p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-3">
+            <a href="#kebiasaan" className="rounded-xl bg-white/10 px-3 py-2.5 text-sm font-semibold hover:bg-white/20">✅ Centang 1 kebiasaan</a>
+            <Link href="/kebiasaan" className="rounded-xl bg-white/10 px-3 py-2.5 text-sm font-semibold hover:bg-white/20">🙏 Tulis 1 syukur</Link>
+            <CatatButton className="rounded-xl bg-white/10 px-3 py-2.5 text-left text-sm font-semibold hover:bg-white/20">💸 Catat 1 transaksi</CatatButton>
+          </div>
+          {waUrl && (
+            <p className="mt-3 text-xs text-white/75">
+              Butuh teman supaya lebih semangat?{" "}
+              <a href={waUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-gold underline">
+                Gabung grup WhatsApp EClub
+              </a>
+            </p>
+          )}
+        </section>
+      )}
+
+      {!simple && (cons.daysAway !== null || cons.filledToday) && (
+        <section className="card px-4 py-3" aria-label="Konsisten minggu ini">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex gap-1" aria-hidden>
+              {cons.week.map((d, i) => (
+                <span key={d.date} className="flex flex-col items-center gap-0.5">
+                  <span className={`grid h-7 w-7 place-items-center rounded-full text-[11px] font-bold ${d.filled ? "bg-success text-white" : d.today ? "border-2 border-gold text-heading" : d.future ? "bg-paper text-muted" : "border border-line text-muted"}`}>
+                    {d.filled ? "✓" : "SSRKJSM"[i]}
+                  </span>
+                </span>
+              ))}
+            </div>
+            {cons.streak > 0 && <span className="shrink-0 rounded-full bg-gold-soft px-2.5 py-1 text-xs font-semibold text-heading">🔥 {cons.streak} hari konsisten</span>}
+          </div>
+          <p className="mt-2 text-xs text-muted">
+            {weekLine(cons)} {cons.weekFilled < cons.weekTarget && cons.liburLeft > 0 && `Masih ada ${cons.liburLeft} jatah libur minggu ini, jadi bolos sehari tidak apa-apa.`}
+          </p>
+        </section>
+      )}
+
       <TrialCard trial={trial} welcome={sp.trial === "mulai"} coupon={coupon} />
 
       {/* Pengingat cerdas Pro AI: dibuat sekali sehari, dimuat belakangan supaya halaman tetap cepat. */}
@@ -281,7 +330,20 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
             <ProgressBar value={pct} tone="brand" />
           </div>
         )}
-        {(overdue.length > 0 || teamLate.length > 0) && (
+        {comeback && (overdue.length > 0 || teamLate.length > 0) && (
+          <details className="mt-3 rounded-xl bg-paper px-3 py-2">
+            <summary className="cursor-pointer text-xs font-semibold text-muted">📦 {overdue.length + teamLate.length} rencana lama disimpan dulu. Buka kapan saja kalau sudah siap.</summary>
+            <ul className="mt-1 divide-y divide-line">
+              {overdue.map((a) => (
+                <Row key={a.id} a={a} mode="overdue" />
+              ))}
+              {teamLate.map((t) => (
+                <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} />
+              ))}
+            </ul>
+          </details>
+        )}
+        {!comeback && (overdue.length > 0 || teamLate.length > 0) && (
           <div className="mt-3 rounded-xl border border-danger/30 p-3">
             <p className="text-sm font-bold text-danger">⚠️ Terlambat ({overdue.length + teamLate.length})</p>
             <p className="text-xs text-muted">Sudah selesai? Centang. Masih perlu? Jadwal ulang ke hari ini. Sudah tidak perlu? Batalkan. Membatalkan bukan gagal.</p>
@@ -376,7 +438,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
 
       {/* 3. Kebiasaan (+ syukur). */}
       {!simple && (
-        <section className="card p-5 lg:p-6">
+        <section id="kebiasaan" className="card scroll-mt-24 p-5 lg:p-6">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 font-bold text-heading">
               <Repeat className="h-5 w-5 text-gold" /> Kebiasaan hari ini

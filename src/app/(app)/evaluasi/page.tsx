@@ -67,7 +67,7 @@ export default async function EvaluasiPage() {
     { label: "Hari dengan rencana selesai", value: `${actionDays}/7`, ok: actionDays >= 3, href: "/today" },
     { label: "Hari kebiasaan dicentang", value: `${habitDays}/7`, ok: habitDays >= 3, href: "/today" },
     { label: "Catatan syukur", value: `${syukur}`, ok: syukur > 0, href: "/kebiasaan" },
-    { label: "Rangkaian konsisten", value: `${stats.streak} hari`, ok: stats.streak >= 3, href: "/progress" },
+    { label: "Konsisten minggu ini", value: `${stats.consistency.weekFilled} dari ${stats.consistency.weekTarget} hari`, ok: stats.consistency.weekFilled >= stats.consistency.weekTarget, href: "/today" },
   ];
   return (
     <>

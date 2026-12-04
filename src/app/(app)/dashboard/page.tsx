@@ -22,7 +22,8 @@ import { getEvents } from "@/lib/schedule";
 import { myShare, refUrl } from "@/lib/share";
 import { ShareRef } from "@/components/share-ref";
 import { Gift } from "lucide-react";
-import { getAccount } from "@/lib/plans";
+import { communityWaUrl, getAccount, getSettings } from "@/lib/plans";
+import { CommunityWa } from "@/components/community-wa";
 import { regencyName } from "@/lib/regions";
 import { getIncomeProfile } from "@/lib/income-server";
 import { summarize } from "@/lib/income";
@@ -142,6 +143,8 @@ export default async function DashboardPage() {
       {journey.setupDone && <JourneyUpdate />}
 
       <TeamCard />
+
+      <CommunityWa url={communityWaUrl(await getSettings())} dismissKey="eclub_wa_community_home" />
 
       <PushToggle publicKey={vapid} variant="card" />
 

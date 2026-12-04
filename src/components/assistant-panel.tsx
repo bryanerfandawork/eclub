@@ -20,7 +20,7 @@ export function AssistantPanel({ stats, streak }: { stats: AssistantStats; strea
         ))}
       </div>
       <p className="mt-3 flex items-center gap-1.5 text-sm text-white/85">
-        <Flame className="h-4 w-4 text-gold" /> {streak} hari berturut-turut · kebiasaan {stats.habits.rate7}% (7 hari)
+        <Flame className="h-4 w-4 text-gold" /> {streak} hari konsisten (boleh libur 2 hari/minggu) · kebiasaan {stats.habits.rate7}% (7 hari)
       </p>
       {stats.longest.length > 0 && (
         <div className="mt-4 rounded-xl bg-white/5 p-3">

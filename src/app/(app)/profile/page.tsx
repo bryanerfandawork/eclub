@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChevronRight, Crown, FileText, LogOut, Mail, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
 import { aiConfigured } from "@/lib/ai";
 import { PlanBadge } from "@/components/plan-badge";
-import { getAccount, getSettings, isAdmin } from "@/lib/plans";
+import { getAccount, getSettings, isAdmin, communityWaUrl } from "@/lib/plans";
 import { signOut } from "@/app/actions/auth";
 import { PageHeader } from "@/components/ui";
 import { getProfile } from "@/lib/data";
@@ -68,6 +68,11 @@ export default async function ProfilePage() {
               <Link href="/asisten" className="btn-ghost w-full">
                 <Sparkles className="h-4 w-4 text-gold" /> Buka Asisten Pro AI
               </Link>
+            )}
+            {communityWaUrl(settings) && (
+              <a href={communityWaUrl(settings)!} target="_blank" rel="noopener noreferrer" className="btn-ghost w-full">
+                <MessageCircle className="h-4 w-4 text-success" /> Gabung grup WhatsApp EClub
+              </a>
             )}
             {supportHref && (
               <a href={supportHref} target="_blank" rel="noopener noreferrer" className="btn-ghost w-full">
