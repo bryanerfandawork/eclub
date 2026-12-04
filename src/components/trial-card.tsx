@@ -5,7 +5,6 @@ import { TrialButton } from "./trial-button";
 
 /** Fitur Plus yang paling terasa bedanya, untuk dicoba selama trial. */
 export const PLUS_TOUR: [string, string, string][] = [
-  ["💬", "Catat keuangan cukup lewat chat (Asisten Catat)", "/keuangan"],
   ["📊", "Laporan arus kas, laba rugi & neraca", "/keuangan/laporan"],
   ["💎", "Kekayaan bersih + harga emas & saham terkini", "/keuangan/kekayaan"],
   ["💡", "9 ide Peta Income khusus untuk Anda", "/income"],

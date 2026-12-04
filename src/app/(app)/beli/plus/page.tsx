@@ -15,7 +15,6 @@ export default async function BuyPlus() {
   const c = couponInfo(s);
   const rate = Number(s.affiliate_rate) || 20;
   const perks = [
-    "Asisten Catat: cerita transaksi lewat chat, langsung rapi",
     "Tambah usaha tanpa batas & keuangan keluarga bersama",
     "Aktivitas bersama (usaha, project, kuliah, komunitas): tugas, papan, kalender & diskusi",
     "Mimpi, rencana harian & kebiasaan tanpa batas",
