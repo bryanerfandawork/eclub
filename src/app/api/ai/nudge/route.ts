@@ -59,7 +59,7 @@ Keadaan hari ini:
 ${ctx}`,
       messages: [{ role: "user", content: "Buatkan pengingat pagi saya untuk hari ini." }],
     });
-    await recordUsage(supabase, "ai_reminder", AI_MODEL, res.usage);
+    await recordUsage(supabase, "ai_reminder", AI_MODEL, res.usage, 1, { cost: 0, source: "plan" });
     const txt = res.content.find((b): b is Anthropic.TextBlock => b.type === "text")?.text ?? "{}";
     const nudge = JSON.parse(txt) as Nudge;
     nudge.poin = (nudge.poin ?? []).slice(0, 3);

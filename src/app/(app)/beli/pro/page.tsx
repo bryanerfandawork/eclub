@@ -3,7 +3,7 @@ import { OrderButton } from "@/components/order-button";
 import { PageHeader } from "@/components/ui";
 import { rupiah } from "@/lib/format";
 import { couponInfo, getAccount, getSettings } from "@/lib/plans";
-import { PRO_PERKS } from "@/lib/pro-ai";
+import { PRO_PERKS, proFairUse } from "@/lib/pro-ai";
 
 export const metadata = { title: "Beli EClub Pro AI" };
 
@@ -65,6 +65,9 @@ export default async function BuyPro() {
         ))}
         <li className="flex items-center gap-2 text-sm text-ink">
           <Check className="h-4 w-4 text-success" /> <b className="text-heading">Semua fitur EClub Plus sudah termasuk</b>
+        </li>
+        <li className="flex items-start gap-2 text-sm text-ink sm:col-span-2">
+          <span>🔋</span> <span>{proFairUse(s)}</span>
         </li>
       </ul>
     </>

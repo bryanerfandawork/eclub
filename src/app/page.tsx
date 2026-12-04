@@ -52,7 +52,7 @@ import { Logo } from "@/components/logo";
 import { SEF_PHASES, SEF_STEPS, SPARK } from "@/lib/sef";
 import { trialConfig } from "@/lib/trial";
 import { couponInfo, DEFAULT_FEATURES, getFeatures, getSettings, limitFor, visibleFeatures } from "@/lib/plans";
-import { PRO_FLOW, PRO_PERKS } from "@/lib/pro-ai";
+import { PRO_FLOW, PRO_PERKS, proFairUse } from "@/lib/pro-ai";
 import { listTestimonials } from "@/lib/testimonials";
 import { rupiah } from "@/lib/format";
 import { SEGMENTS } from "@/lib/types";
@@ -295,7 +295,7 @@ export default async function Home() {
     { q: "Apakah uang saya disimpan di EClub?", a: "Tidak. EClub hanya mencatat: uang Anda tetap di dompet, rekening, atau e-wallet Anda sendiri. Kantong dan tabungan mimpi membantu Anda tahu persis berapa uang di setiap tempat dan untuk apa." },
     ...(promo ? [{ q: `Bagaimana cara dapat potongan ${coupon.pct}%?`, a: `Di halaman pembayaran, masukkan kode kupon dari teman Anda yang sudah member Plus. Belum punya? Pakai kode ${coupon.code}. Keduanya sama-sama memotong ${coupon.pct}% harga paket Plus${ai ? " maupun Pro AI" : ""}.` }] : []),
     ...(trialCfg.enabled ? [{ q: "Bisa mencoba Plus dulu?", a: `Bisa. Member gratis yang sudah ${trialCfg.minAge} hari bergabung dan aktif di ${trialCfg.minActive} hari berbeda otomatis mendapat tawaran Trial Plus ${trialCfg.days} hari di aplikasi, gratis dan sekali per akun. Setelah selesai, akun kembali ke paket gratis dan data Anda tetap aman.` }] : []),
-    ...(ai ? [{ q: "Apa itu EClub Pro AI?", a: `Keanggotaan ketiga yang berdiri sendiri: sudah berisi semua fitur Plus (tidak perlu beli Plus terpisah), ditambah asisten AI pribadi yang sudah kenal mimpi, rencana, dan keuangan Anda. Cukup cerita atau bicara, lalu AI menyiapkan rencana, catatan uang, kebiasaan, dan syukur yang tinggal Anda setujui. Ada juga foto nota, coach bisnis, Rapor Mingguan AI, dan pengingat cerdas tiap pagi. Harganya ${rupiah(proM)}/bulan${promo ? " dengan kupon" : ""}, dengan batas pemakaian wajar per hari supaya tetap terjangkau.` }, { q: "Saya sudah member Plus. Bisa pindah ke Pro AI?", a: "Bisa, kapan saja dari menu Paket atau tombol Naik ke Pro AI. Pro AI aktif sejak hari pembayaran, semua fitur dan data Plus Anda tetap jalan, dan masa Plus Anda tidak terpotong." }, { q: "Apakah AI membaca semua data saya?", a: "AI hanya membaca ringkasan data Anda sendiri (mimpi, rencana, keuangan, posisi SEF) saat Anda mengobrol, supaya jawabannya personal. Setiap usulan AI baru tersimpan setelah Anda setujui, dan riwayat obrolan bisa Anda hapus kapan saja." }] : []),
+    ...(ai ? [{ q: "Apa itu EClub Pro AI?", a: `Keanggotaan ketiga yang berdiri sendiri: sudah berisi semua fitur Plus (tidak perlu beli Plus terpisah), ditambah asisten AI pribadi yang sudah kenal mimpi, rencana, dan keuangan Anda. Cukup cerita atau bicara, lalu AI menyiapkan rencana, catatan uang, kebiasaan, dan syukur yang tinggal Anda setujui. Ada juga foto nota, coach bisnis, Rapor Mingguan AI, dan pengingat cerdas tiap pagi. Harganya ${rupiah(proM)}/bulan${promo ? " dengan kupon" : ""}, dengan batas pemakaian wajar supaya tetap terjangkau.` }, { q: "Apakah Pro AI tanpa batas?", a: `Tidak, supaya harganya tetap terjangkau untuk semua. ${proFairUse(settings)} Kredit tambahan berlaku selama langganan Pro AI Anda aktif. Pengingat pagi dan pesan suara tidak memotong kredit.` }, { q: "Saya sudah member Plus. Bisa pindah ke Pro AI?", a: "Bisa, kapan saja dari menu Paket atau tombol Naik ke Pro AI. Pro AI aktif sejak hari pembayaran, semua fitur dan data Plus Anda tetap jalan, dan masa Plus Anda tidak terpotong." }, { q: "Apakah AI membaca semua data saya?", a: "AI hanya membaca ringkasan data Anda sendiri (mimpi, rencana, keuangan, posisi SEF) saat Anda mengobrol, supaya jawabannya personal. Setiap usulan AI baru tersimpan setelah Anda setujui, dan riwayat obrolan bisa Anda hapus kapan saja." }] : []),
     { q: ai ? "Bagaimana cara bayar Plus atau Pro AI?" : "Bagaimana cara bayar Plus?", a: `Lewat QRIS atau transfer bank. Setelah pembayaran dikonfirmasi admin, ${ai ? "paket pilihan Anda" : "Plus"} langsung aktif di akun Anda.` },
     { q: "Apakah data saya aman?", a: "Data tersimpan terenkripsi dan setiap akun hanya bisa mengakses datanya sendiri. Tim admin tidak membaca isi mimpi, jawaban tes, atau catatan pribadi Anda." },
     { q: "Bisakah dipakai di HP, tablet, dan laptop?", a: "Bisa. Satu akun bisa dibuka di HP, tablet, maupun laptop, dan datanya selalu sama. Di HP, EClub bisa dipasang ke layar utama tanpa unduh dari Play Store atau App Store. Di laptop cukup buka eclub.co.id di browser. Pengingat datang lewat notifikasi HP." },
@@ -525,7 +525,7 @@ export default async function Home() {
                 </Link>
                 <a href="#paket" className="btn px-7 py-3.5 text-[15px] text-white ring-1 ring-white/30 hover:bg-white/10">Bandingkan 3 paket</a>
               </div>
-              <p className="text-xs text-white/55">Batas pemakaian wajar per hari (misal 50 pesan curhat) supaya harga tetap terjangkau. Data Anda tidak dipakai untuk melatih AI.</p>
+              <p className="max-w-xl text-xs text-white/55">{proFairUse(settings)} Data Anda tidak dipakai untuk melatih AI.</p>
             </div>
           </div>
         </section>
@@ -1061,7 +1061,7 @@ export default async function Home() {
                 <Link href="/daftar?next=/beli/pro" className="btn-gold mt-6 w-full py-3.5">
                   Pilih Pro AI <ArrowRight className="h-4 w-4" />
                 </Link>
-                <p className="mt-2 text-center text-[11px] text-white/60">Keanggotaan tersendiri, tidak perlu beli Plus. Batas pemakaian wajar per hari.</p>
+                <p className="mt-2 text-center text-[11px] text-white/60">Keanggotaan tersendiri, tidak perlu beli Plus. {proFairUse(settings)}</p>
               </div>
             )}
 

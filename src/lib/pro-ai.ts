@@ -24,3 +24,12 @@ export const PRO_FLOW: { emoji: string; title: string; desc: string }[] = [
 
 /** Nama paket untuk tampilan. Pro AI adalah keanggotaan tersendiri (sudah termasuk semua fitur Plus). */
 export const TIER_NAME = { free: "EClub Free", plus: "EClub Plus", pro: "EClub Pro AI" } as const;
+
+/** Kalimat jujur soal batas wajar Pro AI (kredit bulanan dari Admin > Paket). */
+export function proFairUse(settings: Record<string, unknown>) {
+  const v = settings.ai_monthly_credits;
+  const pool = v === null || v === "" ? null : Number(v ?? 750);
+  return pool == null
+    ? "Dipakai dengan batas wajar harian. Butuh lebih? Tambah Kredit AI kapan saja."
+    : `Termasuk ${pool.toLocaleString("id-ID")} kredit AI per bulan (±${pool.toLocaleString("id-ID")} pesan) dengan batas wajar harian. Butuh lebih? Tambah Kredit AI kapan saja.`;
+}

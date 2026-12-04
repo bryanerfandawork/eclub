@@ -19,6 +19,9 @@ export const PRODUCT_LABEL: Record<string, string> = {
   plus_yearly: "EClub Plus 1 tahun",
   plus_pro_monthly: "EClub Pro AI 1 bulan",
   plus_pro_yearly: "EClub Pro AI 1 tahun",
+  ai_credit_s: "Kredit AI",
+  ai_credit_m: "Kredit AI",
+  ai_credit_l: "Kredit AI",
   course: "Course",
   disc_report: "Laporan Gaya Diri",
 };

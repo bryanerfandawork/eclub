@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { CREDIT_PACKS } from "@/lib/ai-actions";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "./auth";
@@ -90,6 +91,7 @@ export async function saveFeatures(_: FormState, formData: FormData): Promise<Fo
     ["plus_price_yearly", Number(String(formData.get("plus_price_yearly") ?? "").replace(/[^\d]/g, "")) || 0],
     ["pro_price_monthly", Number(String(formData.get("pro_price_monthly") ?? "").replace(/[^\d]/g, "")) || 298000],
     ["pro_price_yearly", Number(String(formData.get("pro_price_yearly") ?? "").replace(/[^\d]/g, "")) || 2780000],
+    ...aiCreditSettings(formData),
     ["upgrade_contact", String(formData.get("upgrade_contact") ?? "").trim().slice(0, 200)],
     ["disc_report_price", Number(String(formData.get("disc_report_price") ?? "").replace(/[^\d]/g, "")) || 49000],
     ["affiliate_rate", Math.min(50, Math.max(0, Number(String(formData.get("affiliate_rate") ?? "").replace(/[^\d]/g, "")) || 20))],
@@ -260,4 +262,20 @@ export async function adminSaveAiPersona(_: FormState, formData: FormData): Prom
   if (error) return { error: "Gagal menyimpan: " + error.message };
   revalidatePath("/admin/paket");
   return { message: reset ? "Kembali ke kepribadian bawaan. Muat ulang halaman untuk melihatnya." : "Tersimpan. Percakapan berikutnya langsung memakai kepribadian ini." };
+}
+
+/** Admin > Paket: kuota kredit bulanan Pro AI & paket Kredit AI tambahan. */
+function aiCreditSettings(fd: FormData): [string, unknown][] {
+  if (!fd.has("ai_monthly_credits")) return [];
+  const n = (k: string) => {
+    const raw = String(fd.get(k) ?? "").replace(/[^\d]/g, "");
+    return raw === "" ? null : Math.min(100_000_000, Number(raw));
+  };
+  const out: [string, unknown][] = [["ai_monthly_credits", n("ai_monthly_credits") ?? ""]];
+  for (const p of CREDIT_PACKS) {
+    out.push([`ai_credit_${p.key}_qty`, n(`ai_credit_${p.key}_qty`) ?? 0]);
+    out.push([`ai_credit_${p.key}_list`, n(`ai_credit_${p.key}_list`) ?? 0]);
+    out.push([`ai_credit_${p.key}_price`, n(`ai_credit_${p.key}_price`) ?? 0]);
+  }
+  return out;
 }
