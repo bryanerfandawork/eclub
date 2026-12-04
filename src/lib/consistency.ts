@@ -1,0 +1,100 @@
+/**
+ * Hitungan konsisten yang RAMAH (bukan "hari berturut-turut" yang hangus karena bolos sehari).
+ *
+ * Dasar: membentuk kebiasaan rata-rata butuh 66 hari, dan bolos satu hari tidak merusaknya (studi Lally, UCL).
+ * Yang merusak adalah rasa "sudah terlanjur gagal". Jadi:
+ * - Target mingguan: 5 dari 7 hari terisi (Senin–Minggu, WIB).
+ * - Setiap minggu ada 2 jatah libur. Hari bolos memakai jatah libur dan rangkaian TIDAK putus.
+ * - Rangkaian baru putus kalau bolos lebih dari 2 hari dalam satu minggu yang sama.
+ *
+ * "Terisi" = ada salah satu: rencana dicentang selesai, kebiasaan dicentang, syukur ditulis,
+ * transaksi dicatat, atau menandai "tidak ada transaksi".
+ */
+
+export const WEEK_TARGET = 5;
+export const WEEK_LIBUR = 2;
+export const COMEBACK_DAYS = 3;
+
+export type Consistency = {
+  /** Hari terisi dalam rangkaian ramah (hari libur tidak dihitung, tapi tidak memutus). */
+  streak: number;
+  /** Hari terisi minggu ini (Senin s.d. hari ini). */
+  weekFilled: number;
+  weekTarget: number;
+  /** Sisa jatah libur minggu ini (0–2). */
+  liburLeft: number;
+  /** Minggu berturut-turut yang mencapai 5 dari 7 (minggu ini ikut dihitung bila sudah tercapai). */
+  weeksConsistent: number;
+  /** 7 titik Senin–Minggu minggu ini. */
+  week: { date: string; filled: boolean; future: boolean; today: boolean }[];
+  filledToday: boolean;
+  /** Hari sejak terakhir mengisi (null = belum pernah mengisi). */
+  daysAway: number | null;
+};
+
+const DAY = 86_400_000;
+const toMs = (d: string) => Date.parse(`${d}T00:00:00Z`);
+const toDate = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+/** 0 = Senin ... 6 = Minggu */
+const weekdayMon = (d: string) => (new Date(toMs(d)).getUTCDay() + 6) % 7;
+const mondayOf = (d: string) => toDate(toMs(d) - weekdayMon(d) * DAY);
+
+export function computeConsistency(active: Iterable<string>, today: string): Consistency {
+  const set = new Set(active);
+  const filledToday = set.has(today);
+  const sorted = [...set].filter((d) => d <= today).sort();
+  const first = sorted[0] ?? null;
+  const last = sorted[sorted.length - 1] ?? null;
+
+  // Minggu ini.
+  const mon = mondayOf(today);
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const date = toDate(toMs(mon) + i * DAY);
+    return { date, filled: set.has(date), future: date > today, today: date === today };
+  });
+  const weekFilled = week.filter((d) => d.filled).length;
+  // Hari bolos minggu ini yang sudah lewat (hari ini belum dihitung bolos).
+  const missedThisWeek = first ? week.filter((d) => d.date < today && !d.filled && d.date >= first).length : 0;
+  const liburLeft = Math.max(0, WEEK_LIBUR - missedThisWeek);
+
+  // Rangkaian ramah: mundur dari hari ini (hari ini yang belum terisi tidak memutus).
+  let streak = 0;
+  if (first) {
+    const missesByWeek = new Map<string, number>();
+    for (let ms = toMs(today); ms >= toMs(first); ms -= DAY) {
+      const d = toDate(ms);
+      if (set.has(d)) {
+        streak++;
+        continue;
+      }
+      if (d === today) continue;
+      const wk = mondayOf(d);
+      const used = (missesByWeek.get(wk) ?? 0) + 1;
+      if (used > WEEK_LIBUR) break;
+      missesByWeek.set(wk, used);
+    }
+  }
+
+  // Minggu konsisten berturut-turut (minggu lalu ke belakang, + minggu ini bila sudah 5).
+  let weeksConsistent = weekFilled >= WEEK_TARGET ? 1 : 0;
+  if (first) {
+    for (let wk = toMs(mon) - 7 * DAY; wk >= toMs(mondayOf(first)); wk -= 7 * DAY) {
+      let n = 0;
+      for (let i = 0; i < 7; i++) if (set.has(toDate(wk + i * DAY))) n++;
+      if (n < WEEK_TARGET) break;
+      weeksConsistent++;
+    }
+  }
+
+  const daysAway = last ? Math.round((toMs(today) - toMs(last)) / DAY) : null;
+  return { streak, weekFilled, weekTarget: WEEK_TARGET, liburLeft, weeksConsistent, week, filledToday, daysAway };
+}
+
+/** Kalimat singkat status minggu ini, nada mengajak (bukan menyalahkan). */
+export function weekLine(c: Consistency): string {
+  if (c.weekFilled >= c.weekTarget) return `Target minggu ini tercapai (${c.weekFilled} dari 7 hari). Hebat!`;
+  const need = c.weekTarget - c.weekFilled;
+  const daysLeft = c.week.filter((d) => d.future || (d.today && !d.filled)).length;
+  if (daysLeft < need) return `Minggu ini ${c.weekFilled} hari terisi. Setiap hari yang terisi tetap berarti, dan Senin nanti mulai lembar baru.`;
+  return `Minggu ini ${c.weekFilled} dari ${c.weekTarget} hari. ${need} hari lagi menuju target.`;
+}

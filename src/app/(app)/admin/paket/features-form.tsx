@@ -125,6 +125,11 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
               <label className="label">No. WhatsApp admin</label>
               <input name="admin_whatsapp" defaultValue={String(settings.admin_whatsapp ?? "")} className="input" placeholder="081234567890" />
             </div>
+            <div className="sm:col-span-3">
+              <label className="label">Link grup komunitas WhatsApp <span className="font-normal text-muted">(kosongkan untuk menyembunyikan)</span></label>
+              <input name="community_wa_url" defaultValue={String(settings.community_wa_url ?? "")} className="input" placeholder="https://chat.whatsapp.com/…" />
+              <p className="mt-1 text-[11px] text-muted">Tampil di Hari ini (saat member kembali), Home, Profil, dan Komunitas.</p>
+            </div>
             <div>
               <label className="label">Link gambar QRIS <span className="font-normal text-muted">(opsional)</span></label>
               <input name="qris_image_url" defaultValue={String(settings.qris_image_url ?? "")} className="input" placeholder="https://… atau /payments/qris.png" />

@@ -7,6 +7,7 @@ import { demoActions, demoDaily, demoDreams, demoLifePlan, demoProfile, demoWhee
 import type { DailyAction, Dream, DreamAction, LifePlan, Profile, WheelAssessment } from "./types";
 import { todayJakarta } from "./format";
 import { getMe } from "./me";
+import { computeConsistency, type Consistency } from "./consistency";
 
 export const getProfile = cache(async (): Promise<Profile & { email: string }> => {
   if (isDemoMode) return { ...demoProfile, email: "demo@eclub.id" };
@@ -108,10 +109,9 @@ async function getProgressStatsRaw() {
     const { count } = await supabase.from("dream_actions").select("id", { count: "exact", head: true }).eq("done", true);
     dreamActionsDone = count ?? 0;
   }
-  const doneDays = new Set(daily.filter((a) => a.done).map((a) => a.action_date));
-  let streak = 0;
-  // Hari ini belum selesai tidak memutus rangkaian; mulai hitung dari kemarin bila perlu.
-  for (let i = doneDays.has(today) ? 0 : 1; i < 30 && doneDays.has(todayJakarta(-i)); i++) streak++;
+  // Hitungan konsisten ramah: 5 dari 7 hari + 2 jatah libur per minggu (lihat lib/consistency.ts).
+  const consistency = await getConsistency();
+  const streak = consistency.streak;
   const last7 = Array.from({ length: 7 }, (_, i) => {
     const date = todayJakarta(i - 6);
     const items = daily.filter((a) => a.action_date === date);
@@ -119,6 +119,7 @@ async function getProgressStatsRaw() {
   });
   return {
     streak,
+    consistency,
     last7,
     dailyDone30: daily.filter((a) => a.done).length,
     dailyTotal30: daily.length,
@@ -152,6 +153,35 @@ async function getAssessmentResultsRaw(key: string, limit = 5): Promise<Assessme
 // Satu kali per permintaan (halaman memanggilnya dari beberapa komponen).
 export const getDreams = cache(getDreamsRaw);
 export const getProgressStats = cache(getProgressStatsRaw);
+
+/**
+ * Tanggal-tanggal "terisi" 13 minggu terakhir: rencana selesai, kebiasaan, syukur, transaksi, atau tanda tanpa transaksi.
+ * Dipakai untuk hitungan konsisten ramah dan sambutan kembali di Hari ini.
+ */
+async function getConsistencyRaw(): Promise<Consistency> {
+  const today = todayJakarta();
+  const from = todayJakarta(-90);
+  if (isDemoMode) return computeConsistency(demoDaily.filter((a) => a.done).map((a) => a.action_date), today);
+  const supabase = await createClient();
+  const { user } = await getMe();
+  const uid = user?.id ?? "";
+  const [d, h, g, t, c] = await Promise.all([
+    supabase.from("daily_actions").select("action_date").eq("done", true).gte("action_date", from).lte("action_date", today),
+    supabase.from("habit_logs").select("log_date").eq("user_id", uid).gte("log_date", from).lte("log_date", today),
+    supabase.from("gratitude_entries").select("entry_date").eq("user_id", uid).gte("entry_date", from).lte("entry_date", today),
+    supabase.from("fin_transactions").select("tx_date").eq("user_id", uid).gte("tx_date", from).lte("tx_date", today),
+    supabase.from("fin_checks").select("check_date").gte("check_date", from).lte("check_date", today),
+  ]);
+  const dates: string[] = [
+    ...((d.data ?? []) as { action_date: string }[]).map((r) => r.action_date),
+    ...((h.data ?? []) as { log_date: string }[]).map((r) => r.log_date),
+    ...((g.data ?? []) as { entry_date: string }[]).map((r) => r.entry_date),
+    ...((t.data ?? []) as { tx_date: string }[]).map((r) => r.tx_date),
+    ...((c.data ?? []) as { check_date: string }[]).map((r) => r.check_date),
+  ];
+  return computeConsistency(dates, today);
+}
+export const getConsistency = cache(getConsistencyRaw);
 export const getDailyRange = cache(getDailyRangeRaw);
 export const getAssessmentResults = cache(getAssessmentResultsRaw);
 export const getOpenActions = cache(getOpenActionsRaw);

@@ -166,7 +166,7 @@ export async function GET(request: Request) {
   }
   for (const [tier, ids] of winback) {
     const [title, body] = pickLine(WINBACK[tier], nowDay);
-    pushed += await sendPushToSubs(admin, subsOf(ids), { title, body, url: "/dashboard", tag: "winback" });
+    pushed += await sendPushToSubs(admin, subsOf(ids), { title, body, url: "/today", tag: "winback" });
   }
   // Deposito jatuh tempo hari ini / 3 hari lagi (SQL 032): lonceng + push.
   let deposits = 0;

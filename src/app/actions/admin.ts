@@ -107,6 +107,7 @@ export async function saveFeatures(_: FormState, formData: FormData): Promise<Fo
     ["wa_daily_max", Math.min(70, Math.max(1, Number(String(formData.get("wa_daily_max") ?? "").replace(/[^\d]/g, "")) || 40))],
     ["birthday_promo", String(formData.get("birthday_promo") ?? "").trim().slice(0, 300)],
     ["payment_mode", formData.get("payment_mode") === "auto" ? "auto" : "manual"],
+    ["community_wa_url", (() => { const v = String(formData.get("community_wa_url") ?? "").trim(); return /^https:\/\//.test(v) ? v.slice(0, 300) : ""; })()],
     ["admin_whatsapp", String(formData.get("admin_whatsapp") ?? "").replace(/[^\d+]/g, "").slice(0, 20)],
     ["qris_image_url", (() => { const v = String(formData.get("qris_image_url") ?? "").trim(); return /^(https:\/\/|\/)/.test(v) ? v.slice(0, 500) : ""; })()],
     ["bank_accounts", String(formData.get("bank_accounts") ?? "").trim().slice(0, 1000)],
