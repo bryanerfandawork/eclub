@@ -13,6 +13,7 @@ export type AdminUser = {
   role: string;
   plan: string;
   plan_expires_at: string | null;
+  pro_until?: string | null;
   created_at: string;
   last_sign_in_at: string | null;
   last_active?: string | null;
@@ -51,6 +52,7 @@ export function UserRow({ u, canSetRole }: { u: AdminUser; canSetRole: boolean }
   const days = u.last_active ? (Date.now() - new Date(u.last_active).getTime()) / 864e5 : Infinity;
   const dot = days < 3 ? "bg-success" : days < 14 ? "bg-gold" : "bg-line";
   const activePlus = u.plan === "plus" && (!u.plan_expires_at || new Date(u.plan_expires_at) > new Date());
+  const activePro = activePlus && !!u.pro_until && new Date(u.pro_until) > new Date();
   const msg = planState ?? roleState;
 
   return (
@@ -70,7 +72,7 @@ export function UserRow({ u, canSetRole }: { u: AdminUser; canSetRole: boolean }
           <p>Daftar {d(u.created_at)}</p>
         </div>
         {u.role !== "member" && <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-[11px] font-semibold text-brand">{ROLES.find((r) => r[0] === u.role)?.[1]}</span>}
-        <PlanBadge plan={activePlus ? "plus" : "free"} />
+        <PlanBadge plan={activePro ? "pro" : activePlus ? "plus" : "free"} />
       </button>
 
       {open && (
@@ -79,7 +81,7 @@ export function UserRow({ u, canSetRole }: { u: AdminUser; canSetRole: boolean }
             <input type="hidden" name="id" value={u.id} />
             <p className="text-xs font-semibold text-muted uppercase">Paket</p>
             <div className="flex flex-wrap gap-2">
-              <select name="plan" defaultValue={activePlus ? "plus" : "free"} className="input w-auto py-2 text-sm">
+              <select name="plan" defaultValue={activePro ? "pro" : activePlus ? "plus" : "free"} className="input w-auto py-2 text-sm">
                 <option value="free">Gratis</option>
                 <option value="plus">Plus</option>
                 <option value="pro">Pro AI</option>
@@ -93,7 +95,11 @@ export function UserRow({ u, canSetRole }: { u: AdminUser; canSetRole: boolean }
               </select>
               <SubmitButton className="btn-primary py-2" pendingText="…">Simpan</SubmitButton>
             </div>
-            {activePlus && <p className="text-xs text-muted">Plus aktif {u.plan_expires_at ? `sampai ${d(u.plan_expires_at)}` : "tanpa batas waktu"}</p>}
+            {activePlus && (
+              <p className="text-xs text-muted">
+                {activePro ? "Pro AI" : "Plus"} aktif {activePro ? (u.pro_until && u.pro_until < "2099" ? `sampai ${d(u.pro_until)}` : "tanpa batas waktu") : u.plan_expires_at ? `sampai ${d(u.plan_expires_at)}` : "tanpa batas waktu"}
+              </p>
+            )}
           </form>
           {canSetRole && (
             <form action={roleAction} className="space-y-2">
