@@ -334,7 +334,7 @@ export default async function DashboardPage() {
           <Gift className="h-6 w-6 shrink-0 text-brand" />
           <span className="flex-1 text-sm">
             <b className="block text-heading">Dapat penghasilan dari EClub</b>
-            <span className="text-muted">Member Plus mendapat komisi {share.rate}% setiap teman yang bergabung lewat link mereka.</span>
+            <span className="text-muted">Member Plus & Pro AI mendapat komisi {share.rate}% setiap teman yang bergabung lewat link mereka.</span>
           </span>
           <ArrowRight className="h-5 w-5 shrink-0 text-brand" />
         </Link>

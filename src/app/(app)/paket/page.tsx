@@ -1,6 +1,7 @@
 import { PromoBadge } from "@/components/promo-badge";
 import Link from "next/link";
-import { Check, Crown, Minus } from "lucide-react";
+import { Check, Crown, Minus, Sparkles } from "lucide-react";
+import { PRO_PERKS } from "@/lib/pro-ai";
 import { PageHeader } from "@/components/ui";
 import { couponInfo, getAccount, getFeatures, getSettings, limitFor, visibleFeatures, type PlanFeature } from "@/lib/plans";
 import { ProPitch } from "@/components/ai/pro-pitch";
@@ -27,7 +28,7 @@ export default async function PlansPage() {
   const yearly = Number(settings.plus_price_yearly) || 0;
   const c = couponInfo(settings);
   const adminWa = String(settings.admin_whatsapp ?? "").replace(/[^\d]/g, "").replace(/^0/, "62");
-  const supportHref = adminWa ? `https://wa.me/${adminWa}?text=${encodeURIComponent("Halo Tim EClub, saya member Plus. Saya butuh bantuan:")}` : null;
+  const supportHref = adminWa ? `https://wa.me/${adminWa}?text=${encodeURIComponent(`Halo Tim EClub, saya member ${account.tier === "pro" ? "Pro AI" : "Plus"}. Saya butuh bantuan:`)}` : null;
   const promo = !!c.code && c.pct > 0;
   const ai = aiConfigured();
   const contact = String(settings.upgrade_contact ?? "");
@@ -37,20 +38,31 @@ export default async function PlansPage() {
       ? contact
       : null;
 
+  const proM = Number(settings.pro_price_monthly) || 0;
+  const proY = Number(settings.pro_price_yearly) || 0;
+  const tgl = (iso: string) => new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+  const isPro = account.tier === "pro";
+  const isPlus = account.tier === "plus";
+
   return (
     <>
-      <PageHeader eyebrow="Paket" title="Pilih cara Anda bertumbuh" desc="Versi gratis untuk memulai. EClub Plus membuka semua fitur dan batas, supaya mimpi Anda benar-benar dikawal." />
+      <PageHeader
+        eyebrow="Paket"
+        title="Pilih cara Anda bertumbuh"
+        desc={ai ? "Tiga keanggotaan, pilih satu: Free untuk memulai, Plus membuka semua fitur, Pro AI berisi semua fitur Plus ditambah asisten AI pribadi." : "Versi gratis untuk memulai. EClub Plus membuka semua fitur dan batas, supaya mimpi Anda benar-benar dikawal."}
+      />
       <div className="mb-4">
         <TrialCard trial={trial} coupon={c} showLocked />
       </div>
-      <div className="grid gap-4 md:grid-cols-2">
-        <section className={`card p-6 ${account.plan === "free" ? "ring-2 ring-line" : ""}`}>
+      <div className={`grid gap-4 ${ai ? "lg:grid-cols-3" : "md:grid-cols-2"}`}>
+        <section className={`card flex flex-col p-6 ${account.plan === "free" ? "ring-2 ring-line" : ""}`}>
           <p className="eyebrow">EClub Free</p>
           <p className="mt-2 text-3xl font-bold text-heading">Gratis</p>
-          <p className="mt-1 text-sm text-muted">Selamanya, untuk memulai perjalanan.</p>
+          <p className="mt-1 text-sm text-muted">Selamanya, untuk memulai perjalanan: mimpi, Hari ini, catat keuangan, dan Cek Posisi.</p>
           {account.plan === "free" && <p className="mt-4 text-sm font-semibold text-brand">Paket Anda saat ini</p>}
         </section>
-        <section className="relative overflow-hidden rounded-2xl bg-brand p-6 text-white shadow-lift">
+
+        <section className="relative flex flex-col overflow-hidden rounded-2xl bg-brand p-6 text-white shadow-lift">
           <div className="pointer-events-none absolute -top-16 -right-10 h-48 w-48 rounded-full bg-gold/25 blur-3xl" />
           <p className="eyebrow flex items-center gap-1.5">
             <Crown className="h-3.5 w-3.5" /> EClub Plus
@@ -61,51 +73,90 @@ export default async function PlansPage() {
             <span className="text-base font-medium text-white/60"> /bulan</span>
           </p>
           <p className="mt-1 text-sm text-white/70">atau {rupiah(promo ? c.after(yearly) : yearly)} per tahun{promo ? ` dengan kupon (kode ${c.code} atau kode teman, hemat ${c.pct}%)` : ""}</p>
-          {account.plan !== "plus" && <PromoBadge tone="dark" className="mt-4" />}
-          {account.plan === "plus" ? (
-            <>
-              <p className="mt-4 text-sm font-semibold text-gold">
-                Paket Anda saat ini{account.tier === "pro" ? " (termasuk dalam Pro AI)" : ""}{account.expiresAt ? ` · aktif sampai ${new Date(account.expiresAt).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}` : ""}
-              </p>
-              {supportHref && (
-                <a href={supportHref} target="_blank" rel="noopener noreferrer" className="btn-gold mt-4">
-                  Bantuan prioritas via WhatsApp
-                </a>
-              )}
-            </>
-          ) : (
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <Link href="/beli/plus" className="btn-gold">
-                Upgrade sekarang
-              </Link>
-              {contactHref && (
-                <a href={contactHref} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-white/80 underline-offset-2 hover:underline">
-                  Tanya admin dulu
-                </a>
-              )}
-            </div>
-          )}
+          <p className="mt-3 text-sm text-white/85">Semua fitur & batas terbuka: Aktivitas, Acara, laporan keuangan lengkap, kekayaan bersih, Tes Gaya Diri, affiliate.</p>
+          {account.plan === "free" && <PromoBadge tone="dark" className="mt-4" />}
+          <div className="mt-auto pt-5">
+            {isPlus ? (
+              <>
+                <p className="text-sm font-semibold text-gold">Paket Anda saat ini{account.expiresAt ? ` · aktif sampai ${tgl(account.expiresAt)}` : ""}</p>
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  {supportHref && (
+                    <a href={supportHref} target="_blank" rel="noopener noreferrer" className="btn-gold">
+                      Bantuan prioritas via WhatsApp
+                    </a>
+                  )}
+                  <Link href="/beli/plus" className="text-sm font-medium text-white/80 underline-offset-2 hover:underline">Perpanjang</Link>
+                </div>
+              </>
+            ) : isPro ? (
+              <p className="text-sm text-white/75">✓ Sudah termasuk di keanggotaan Pro AI Anda.</p>
+            ) : (
+              <div className="flex flex-wrap items-center gap-3">
+                <Link href="/beli/plus" className="btn-gold">
+                  Pilih Plus
+                </Link>
+                {contactHref && (
+                  <a href={contactHref} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-white/80 underline-offset-2 hover:underline">
+                    Tanya admin dulu
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
         </section>
-      </div>
 
-      {ai &&
-        (account.tier === "pro" ? (
-          <section className="mt-4 rounded-2xl bg-gradient-to-br from-brand-deep to-brand p-6 text-white shadow-lift">
-            <p className="eyebrow text-gold">✨ EClub Pro AI</p>
-            <p className="mt-2 text-lg font-bold">Paket Anda saat ini</p>
-            <p className="text-sm text-white/75">
-              Asisten AI aktif{account.proUntil ? ` sampai ${new Date(account.proUntil).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}` : ""}.
+        {ai && (
+          <section id="pro-ai" className="relative flex scroll-mt-24 flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-brand-deep via-brand-deep to-brand p-6 text-white shadow-lift ring-2 ring-gold">
+            <div className="pointer-events-none absolute -top-16 -right-10 h-48 w-48 rounded-full bg-gold/30 blur-3xl" />
+            <span className="absolute top-5 right-5 rounded-full bg-gold px-2.5 py-1 text-[11px] font-bold text-brand-deep">Paling lengkap</span>
+            <p className="eyebrow flex items-center gap-1.5 text-gold">
+              <Sparkles className="h-3.5 w-3.5" /> EClub Pro AI
             </p>
-            <div className="mt-4 flex flex-wrap gap-3">
-              <Link href="/asisten" className="btn-gold">Buka Asisten</Link>
-              <Link href="/beli/pro" className="text-sm font-medium text-white/80 underline-offset-2 hover:underline">Perpanjang</Link>
+            {promo && <p className="mt-2 text-sm text-white/60 line-through">{rupiah(proM)} /bulan</p>}
+            <p className={promo ? "text-3xl font-bold" : "mt-2 text-3xl font-bold"}>
+              {rupiah(promo ? c.after(proM) : proM)}
+              <span className="text-base font-medium text-white/60"> /bulan</span>
+            </p>
+            <p className="mt-1 text-sm text-white/70">atau {rupiah(promo ? c.after(proY) : proY)} per tahun{promo ? " dengan kupon" : ""}</p>
+            <p className="mt-3 text-sm text-white/85">
+              Keanggotaan tersendiri: <b className="text-white">semua fitur Plus sudah termasuk</b>, ditambah asisten AI yang kenal hidup Anda.
+            </p>
+            <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs text-white/85">
+              {PRO_PERKS.slice(0, 8).map((p) => (
+                <li key={p.title} className="flex gap-1.5">
+                  <span>{p.emoji}</span> {p.title}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-auto pt-5">
+              {isPro ? (
+                <>
+                  <p className="text-sm font-semibold text-gold">Paket Anda saat ini{account.proUntil ? ` · aktif sampai ${tgl(account.proUntil)}` : ""}</p>
+                  <div className="mt-3 flex flex-wrap items-center gap-3">
+                    <Link href="/asisten" className="btn-gold">Buka Asisten</Link>
+                    {supportHref && (
+                      <a href={supportHref} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-white/80 underline-offset-2 hover:underline">
+                        Bantuan prioritas
+                      </a>
+                    )}
+                    <Link href="/beli/pro" className="text-sm font-medium text-white/80 underline-offset-2 hover:underline">Perpanjang</Link>
+                  </div>
+                </>
+              ) : (
+                <Link href="/beli/pro" className="btn-gold">
+                  {isPlus ? "Naik ke Pro AI" : "Pilih Pro AI"}
+                </Link>
+              )}
             </div>
           </section>
-        ) : (
-          <div className="mt-4">
-            <ProPitch settings={settings} current={account.plan} compact />
-          </div>
-        ))}
+        )}
+      </div>
+
+      {ai && !isPro && (
+        <div className="mt-4">
+          <ProPitch settings={settings} current={account.plan} hidePrice />
+        </div>
+      )}
 
       <section className="card mt-6 overflow-x-auto">
         <table className="w-full text-left">

@@ -3,14 +3,14 @@ import { Check, Crown } from "lucide-react";
 import { OrderButton } from "@/components/order-button";
 import { PageHeader } from "@/components/ui";
 import { rupiah } from "@/lib/format";
-import { couponInfo, getSettings } from "@/lib/plans";
+import { couponInfo, getAccount, getSettings } from "@/lib/plans";
 import { aiConfigured } from "@/lib/ai";
 import Link from "next/link";
 
 export const metadata = { title: "Beli EClub Plus" };
 
 export default async function BuyPlus() {
-  const s = await getSettings();
+  const [s, acc] = await Promise.all([getSettings(), getAccount()]);
   const monthly = Number(s.plus_price_monthly) || 0;
   const yearly = Number(s.plus_price_yearly) || 0;
   const save = monthly && yearly ? Math.round((1 - yearly / (monthly * 12)) * 100) : 0;
@@ -29,6 +29,12 @@ export default async function BuyPlus() {
   return (
     <>
       <PageHeader eyebrow="EClub Plus" title="Pilih periode langganan" desc="Bayar lewat transfer bank. Paket aktif otomatis setelah pembayaran terdeteksi." />
+      {acc.tier === "pro" && (
+        <p className="mb-5 max-w-3xl rounded-2xl bg-success/10 px-4 py-3 text-sm text-heading">
+          ✨ Anda member <b>EClub Pro AI</b>, jadi semua fitur Plus sudah terbuka. Tidak perlu membeli Plus.{" "}
+          <Link href="/beli/pro" className="font-semibold text-brand underline-offset-2 hover:underline">Perpanjang Pro AI ›</Link>
+        </p>
+      )}
       <PromoBadge className="mb-5 max-w-3xl" />
       {c.code && c.pct > 0 && (
         <p className="mb-5 max-w-3xl rounded-2xl border-2 border-dashed border-gold bg-gold-soft/60 px-4 py-3 text-sm text-heading">
@@ -87,7 +93,7 @@ export default async function BuyPlus() {
         <Link href="/beli/pro" className="mt-6 flex max-w-3xl items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft/50 p-4 text-sm text-heading hover:brightness-95">
           <span className="text-2xl">✨</span>
           <span className="flex-1">
-            <b>Mau asisten AI pribadi juga?</b> EClub Pro AI = semua fitur Plus + teman cerita, jurnal jadi rencana, foto nota, pesan suara, coach bisnis, dan Rapor AI.
+            <b>Mau sekalian ditemani asisten AI?</b> Pilih EClub Pro AI: keanggotaan tersendiri yang sudah berisi semua fitur Plus, ditambah teman cerita, jurnal jadi rencana, foto nota, pesan suara, coach bisnis, dan Rapor AI. Tidak perlu beli Plus lagi.
           </span>
           <span className="font-semibold text-brand">Lihat ›</span>
         </Link>

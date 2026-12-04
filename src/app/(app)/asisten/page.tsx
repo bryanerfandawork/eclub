@@ -31,7 +31,7 @@ export default async function AsistenPage({ searchParams }: { searchParams: Prom
     return (
       <>
         <PageHeader eyebrow="Asisten Pro AI" title="Cerita saja, biar AI yang merapikan" desc="Teman cerita, pencatat, dan coach dalam satu chat. Khusus member EClub Pro AI." />
-        <ProPitch settings={settings} current={acc.plan} />
+        <ProPitch settings={settings} current={acc.plan} q={sp.q?.slice(0, 300)} />
       </>
     );
   }
