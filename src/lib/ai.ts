@@ -27,7 +27,8 @@ export type AiFeature = "ai_messages" | "ai_journal" | "ai_receipt" | "ai_coach"
  * Aktif hanya bila ANTHROPIC_API_KEY diisi DAN AI_FEATURES=on di Vercel,
  * jadi memasang kunci saja tidak langsung memunculkan fitur AI.
  */
-export const aiConfigured = () => !!process.env.ANTHROPIC_API_KEY && process.env.AI_FEATURES === "on";
+export const aiFlagOn = () => /^(on|true|1|yes|ya)$/i.test((process.env.AI_FEATURES ?? "").trim().replace(/^["']|["']$/g, ""));
+export const aiConfigured = () => !!process.env.ANTHROPIC_API_KEY?.trim() && aiFlagOn();
 
 /**
  * Kepribadian & gaya Asisten (bisa diubah super admin di Admin > Pengaturan, kunci app_settings "ai_persona").
