@@ -230,6 +230,11 @@ export default async function TeamPage() {
           <section className="rounded-2xl border border-line bg-white p-5 text-sm text-muted">
             <b className="text-heading">Privasi terjaga.</b> Pemilik aktivitas hanya melihat tugas bersama. Mimpi, keuangan, dan kebiasaan pribadi Anda tetap hanya untuk Anda.
           </section>
+          {(archived.length > 0 || active.length > 0) && (
+            <Link href="/profile/cv" className="block rounded-2xl border border-gold/40 bg-gold-soft p-5 text-sm text-heading hover:border-gold">
+              <b>📄 Jadikan pengalaman di CV.</b> Aktivitas & project Anda, lengkap dengan tanggal, peran, dan jumlah tugas yang selesai, bisa masuk ke CV Saya. <span className="font-semibold text-brand">Buka CV →</span>
+            </Link>
+          )}
         </aside>
       </div>
     </>

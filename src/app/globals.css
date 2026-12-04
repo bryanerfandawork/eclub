@@ -61,3 +61,8 @@ body {
 
 /* Isi grid tidak boleh melebarkan kolom (mencegah geser horizontal di HP). */
 .grid > * { min-width: 0; }
+
+/* CV Saya: judul bagian & ukuran kertas A4 saat dicetak. */
+.cv-doc .cv-h { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; border-bottom: 1px solid #999; padding-bottom: 2px; }
+@page cv { size: A4; margin: 14mm; }
+@media print { .cv-doc { page: cv; } }

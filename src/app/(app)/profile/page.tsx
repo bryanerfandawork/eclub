@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Crown, LogOut, Mail, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
+import { ChevronRight, Crown, FileText, LogOut, Mail, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
 import { aiConfigured } from "@/lib/ai";
 import { PlanBadge } from "@/components/plan-badge";
 import { getAccount, getSettings, isAdmin } from "@/lib/plans";
@@ -87,6 +87,19 @@ export default async function ProfilePage() {
           </form>
         </aside>
         <div className="lg:col-span-2">
+          <Link href="/profile/cv" className="card mb-5 flex items-center gap-4 p-5 transition hover:border-gold">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gold-soft text-brand">
+              <FileText className="h-6 w-6" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center gap-2 font-bold text-heading">
+                CV Saya
+                {account.plan !== "plus" && !isAdmin(account.role) && <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-bold text-brand">PLUS</span>}
+              </span>
+              <span className="mt-0.5 block text-sm text-muted">Pengalaman, project, kelas & sertifikat Anda di EClub tersusun jadi CV standar perusahaan. Anda yang memilih isinya.</span>
+            </span>
+            <ChevronRight className="h-5 w-5 shrink-0 text-muted" />
+          </Link>
           <ProfileForm profile={profile} />
           {team.ready && <UsernameForm current={team.username} />}
           <PushToggle publicKey={vapid} />

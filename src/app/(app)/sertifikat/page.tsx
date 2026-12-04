@@ -64,6 +64,11 @@ export default async function SertifikatPage() {
           );
         })}
       </div>
+      {issued.size > 0 && (
+        <Link href="/profile/cv" className="mt-5 block rounded-2xl border border-gold/40 bg-gold-soft px-5 py-4 text-sm text-heading hover:border-gold">
+          📄 Sertifikat Anda bisa langsung dimasukkan ke <b>CV Saya</b>, lengkap dengan nomor untuk cek keaslian. <span className="font-semibold text-brand">Buka CV →</span>
+        </Link>
+      )}
     </>
   );
 }
