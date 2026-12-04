@@ -3,6 +3,7 @@ import { Download, Search } from "lucide-react";
 import { getAccount } from "@/lib/plans";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { UserRow, type AdminUser } from "./user-row";
 
 export const metadata = { title: "Admin · Pengguna" };
@@ -48,6 +49,13 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
     } else {
       users = (r.data ?? []) as AdminUser[];
       total = Number((r.data?.[0] as { total?: number })?.total ?? 0);
+    }
+    // Masa aktif Pro AI (SQL 046) dibaca terpisah supaya label Pro AI tampil di daftar.
+    const admin = createAdminClient();
+    if (admin && users.length) {
+      const { data: pro } = await admin.from("profiles").select("id, pro_until").in("id", users.map((u) => u.id));
+      const map = new Map((pro ?? []).map((x) => [x.id as string, (x.pro_until as string | null) ?? null]));
+      users = users.map((u) => ({ ...u, pro_until: map.get(u.id) ?? null }));
     }
   }
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));

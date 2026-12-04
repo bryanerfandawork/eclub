@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
-import { AI_SMART, aiConfigured, aiQuota, buildTodayContext, buildUserContext, recordUsage, SYSTEM_PROMPT } from "@/lib/ai";
+import { AI_SMART, aiConfigured, aiQuota, buildTodayContext, buildUserContext, recordUsage, systemPrompt } from "@/lib/ai";
 import { todayJakarta } from "@/lib/format";
 import type { RaporAi } from "@/lib/ai-actions";
 import { isDemoMode } from "@/lib/supabase/config";
@@ -93,7 +93,7 @@ export async function POST() {
       model: AI_SMART,
       max_tokens: 6000,
       output_config: { effort: "medium", format: { type: "json_schema", schema: SCHEMA } },
-      system: `${SYSTEM_PROMPT}
+      system: `${await systemPrompt()}
 
 Anda menulis Rapor Mingguan AI: membaca seminggu hidup pengguna lalu memberi umpan balik yang jujur, hangat, dan konkret.
 - judul: satu kalimat pendek yang menggambarkan minggunya.
