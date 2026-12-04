@@ -131,7 +131,22 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
                 <option value="false">Belum aktif</option>
                 <option value="true">Aktif (webhook Fonnte sudah dipasang)</option>
               </select>
-              <p className="mt-1 text-[11px] text-muted">Aktif = kartu &quot;Catat lewat WhatsApp&quot; tampil di Profil & Hari ini, memakai No. WhatsApp admin.</p>
+              <p className="mt-1 text-[11px] text-muted">Aktif = kartu &quot;Asisten WhatsApp&quot; tampil di Profil & Hari ini, memakai No. WhatsApp admin. Siapa yang dapat: baris &quot;Asisten WhatsApp&quot; di tabel fitur (0 = tidak dapat).</p>
+            </div>
+            <div>
+              <label className="label">Ringkasan pagi lewat WA</label>
+              <div className="flex gap-2">
+                <select name="wa_morning" defaultValue={settings.wa_morning === false || settings.wa_morning === "false" ? "false" : "true"} className="input">
+                  <option value="true">Kirim</option>
+                  <option value="false">Jangan kirim</option>
+                </select>
+                <select name="wa_morning_hour" defaultValue={String(settings.wa_morning_hour ?? 6)} className="input w-28" aria-label="Jam mulai kirim">
+                  {[4, 5, 6, 7, 8, 9, 10].map((h) => (
+                    <option key={h} value={h}>{String(h).padStart(2, "0")}.00</option>
+                  ))}
+                </select>
+              </div>
+              <p className="mt-1 text-[11px] text-muted">Daftar kerja hari ini + yang terlewat, dikirim bertahap mulai jam ini (WIB) ke member yang dapat Asisten WhatsApp & mengizinkan notifikasi WA.</p>
             </div>
             <div className="sm:col-span-3">
               <label className="label">Link grup komunitas WhatsApp <span className="font-normal text-muted">(kosongkan untuk menyembunyikan)</span></label>

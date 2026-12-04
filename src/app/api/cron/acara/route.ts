@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { sendPushToSubs } from "@/lib/push";
 import { syncCalendar } from "@/lib/calendar";
 import { remindBase, timeRange, type Agenda } from "@/lib/agenda-shared";
+import { sendMorningBriefs } from "@/lib/wa-morning";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -116,5 +117,12 @@ export async function GET(request: Request) {
       if ((await syncCalendar(admin, l.user_id, l.import_url)).ok) synced++;
     }
   }
-  return NextResponse.json({ ok: true, due: due.length, pushed, synced });
+  // Ringkasan pagi Asisten WhatsApp: dicicil tiap 5 menit pada jam pagi, sedikit demi sedikit (aman dari batas waktu & limit WA).
+  let briefs = 0;
+  try {
+    briefs = await sendMorningBriefs(admin);
+  } catch (e) {
+    console.error("wa pagi", e);
+  }
+  return NextResponse.json({ ok: true, due: due.length, pushed, synced, briefs });
 }

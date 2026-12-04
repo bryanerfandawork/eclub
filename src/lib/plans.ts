@@ -86,7 +86,7 @@ export const waInboxNumber = (settings: Record<string, unknown>) => {
 };
 
 export const getSettings = cache(async (): Promise<Record<string, unknown>> => {
-  const defaults = { plus_price_monthly: 158000, plus_price_yearly: 1380000, pro_price_monthly: 298000, pro_price_yearly: 2780000, upgrade_contact: "", bank_accounts: "", disc_report_price: 49000, payment_mode: "manual", admin_whatsapp: "", qris_image_url: "", coupon_discount: 50, coupon_discount_other: 10, general_coupon_code: "NEWECLUB", business_address: "Yogyakarta", affiliate_rate: 20, affiliate_hold_days: 7, affiliate_months: 12, renewal_days: "7,3,1", wa_daily_max: 40, wa_motivation: true, trial_enabled: true, trial_days: 7, trial_min_age: 7, trial_min_active: 5, community_wa_url: COMMUNITY_WA_DEFAULT, wa_inbox: false };
+  const defaults = { plus_price_monthly: 158000, plus_price_yearly: 1380000, pro_price_monthly: 298000, pro_price_yearly: 2780000, upgrade_contact: "", bank_accounts: "", disc_report_price: 49000, payment_mode: "manual", admin_whatsapp: "", qris_image_url: "", coupon_discount: 50, coupon_discount_other: 10, general_coupon_code: "NEWECLUB", business_address: "Yogyakarta", affiliate_rate: 20, affiliate_hold_days: 7, affiliate_months: 12, renewal_days: "7,3,1", wa_daily_max: 40, wa_motivation: true, trial_enabled: true, trial_days: 7, trial_min_age: 7, trial_min_active: 5, community_wa_url: COMMUNITY_WA_DEFAULT, wa_inbox: false, wa_morning: true, wa_morning_hour: 6 };
   if (isDemoMode) return defaults;
   const supabase = await createClient();
   const { data } = await supabase.from("app_settings").select("key, value");
@@ -127,6 +127,15 @@ export const AI_KEYS = ["ai_messages", "ai_journal", "ai_receipt", "ai_voice", "
 export function limitFor(f: PlanFeature, tier: Tier): number | null {
   if (tier === "pro") return f.pro_limit === undefined ? f.plus_limit : f.pro_limit;
   return tier === "plus" ? f.plus_limit : f.free_limit;
+}
+
+/** Asisten WhatsApp (SQL 050, Admin > Paket): 0 = tidak dapat. Sebelum SQL: khusus Pro AI. Admin selalu boleh. */
+export async function canUseWaAssistant(): Promise<boolean> {
+  const [features, account] = await Promise.all([getFeatures(), getAccount()]);
+  if (isAdmin(account.role)) return true;
+  const f = features.find((x) => x.key === "wa_assistant");
+  if (!f) return account.tier === "pro";
+  return !f.enforced || limitFor(f, account.tier) !== 0;
 }
 
 /** Batas fitur untuk pengguna ini. null = tanpa batas. */

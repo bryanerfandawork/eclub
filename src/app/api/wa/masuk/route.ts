@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { normalizeWa, sendWa, waConfigured } from "@/lib/whatsapp";
-import { WA_DAILY_MAX, handleWaMessage, isWaCommand, waWebhookKey } from "@/lib/wa-inbox";
+import { WA_DAILY_MAX, handleWaMessage, isWaCommand, tierOf, waAllowedTiers, waCan, waWebhookKey } from "@/lib/wa-inbox";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -60,7 +60,7 @@ export async function POST(req: Request) {
     logId = (data?.id as number | undefined) ?? null;
   }
 
-  const { data: prof } = await admin.from("profiles").select("id, full_name, plan, plan_expires_at").eq("whatsapp", sender).limit(1).maybeSingle();
+  const { data: prof } = await admin.from("profiles").select("id, full_name, plan, plan_expires_at, pro_until, role").eq("whatsapp", sender).limit(1).maybeSingle();
   let reply: string | null;
   if (!prof && !isWaCommand(message)) {
     // Bukan perintah EClub (mis. calon member bertanya ke admin): dibiarkan untuk dibalas manusia.
@@ -76,10 +76,17 @@ export async function POST(req: Request) {
     const since = new Date(Date.now() - 24 * 3_600_000).toISOString();
     const { count } = await admin.from("wa_inbox").select("id", { count: "exact", head: true }).eq("user_id", prof.id).gte("created_at", since);
     if ((count ?? 0) >= WA_DAILY_MAX) reply = null;
-    else {
-      const expired = prof.plan_expires_at ? new Date(prof.plan_expires_at as string) < new Date() : false;
+    else if (!isWaCommand(message)) reply = null;
+    else if (!waCan(prof, await waAllowedTiers(admin))) {
+      // Belum termasuk paket yang mendapat Asisten WhatsApp: beri tahu sekali per hari.
+      const { count: told } = await admin.from("wa_inbox").select("id", { count: "exact", head: true }).eq("user_id", prof.id).not("reply", "is", null).gte("created_at", since);
+      reply = told
+        ? null
+        : `Halo ${((prof.full_name as string) || "Kak").split(" ")[0]} 👋 Asisten WhatsApp (catat & ringkasan pagi lewat WA) khusus member *EClub Pro AI*.\n\nLihat paketnya di sini: ${SITE()}/paket#pro-ai\n\nSementara itu, Anda tetap bisa mencatat di aplikasi: ${SITE()}/today`;
+    } else {
+      const tier = tierOf(prof);
       try {
-        reply = await handleWaMessage(admin, { id: prof.id as string, name: (prof.full_name as string) ?? "", plan: prof.plan === "plus" && !expired ? "plus" : "free" }, message);
+        reply = await handleWaMessage(admin, { id: prof.id as string, name: (prof.full_name as string) ?? "", plan: tier === "free" ? "free" : "plus" }, message);
       } catch (e) {
         console.error("wa masuk", e);
         reply = "Maaf, ada gangguan saat mencatat. Coba lagi sebentar lagi ya 🙏";
