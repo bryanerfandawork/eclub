@@ -7,7 +7,7 @@ import { guessCategory, type Draft } from "@/lib/fin-parse";
 type Status = { ai: boolean; plus?: boolean; used: number; limit: number | null };
 
 /** Perkecil foto di HP sebelum dikirim (lebih cepat & hemat kuota internet). */
-async function shrink(file: File): Promise<{ data: string; media: string }> {
+export async function shrink(file: File): Promise<{ data: string; media: string }> {
   const bmp = await createImageBitmap(file).catch(() => null);
   if (!bmp) {
     const buf = await file.arrayBuffer();
@@ -75,8 +75,8 @@ export function SmartBar({ onDrafts, plus, onLocked }: { onDrafts: (d: Draft[], 
     next(ask.drafts.map((d) => (d.book_choices?.length ? { ...d, book_id: id, pocket_id: d.book_id === id ? d.pocket_id : null, book_choices: undefined } : d)));
   };
   const file = useRef<HTMLInputElement>(null);
-  // Ketik terbuka untuk semua. Foto nota hanya Plus (dan saat AI aktif).
-  const smart = plus && st?.plus !== false;
+  // Ketik terbuka untuk semua. Foto nota hanya Pro AI (server yang menentukan, dan saat AI aktif).
+  const smart = st?.plus === true;
 
   useEffect(() => {
     fetch("/api/keuangan/pintar")

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AskAi } from "@/components/ai/ask-ai";
 import { ArrowLeft, ChevronRight } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { getBooks, getPockets } from "@/lib/finance-server";
@@ -55,7 +56,7 @@ export default async function TagihanPage({ searchParams }: { searchParams: Prom
       <Link href="/keuangan" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-heading">
         <ArrowLeft className="h-4 w-4" /> Keuangan
       </Link>
-      <PageHeader eyebrow="Keuangan" title="Tagihan & Piutang" desc="Cicilan, pinjaman, kartu kredit/paylater, dan uang yang Anda pinjamkan. EClub mengingatkan sebelum jatuh tempo." />
+      <PageHeader eyebrow="Keuangan" title="Tagihan & Piutang" desc="Cicilan, pinjaman, kartu kredit/paylater, dan uang yang Anda pinjamkan. EClub mengingatkan sebelum jatuh tempo." action={<AskAi mode="coach" q="Buatkan rencana pelunasan tagihan saya: mana yang dilunasi dulu, berapa per bulan, dan kapan perkiraan lunas.">Rencana pelunasan AI</AskAi>} />
 
       {!ready && <section className="card mb-4 p-5 text-sm text-muted">Fitur ini aktif setelah pembaruan database (SQL 032 dan 037) dijalankan.</section>}
 

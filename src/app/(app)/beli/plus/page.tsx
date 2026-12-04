@@ -4,6 +4,8 @@ import { OrderButton } from "@/components/order-button";
 import { PageHeader } from "@/components/ui";
 import { rupiah } from "@/lib/format";
 import { couponInfo, getSettings } from "@/lib/plans";
+import { aiConfigured } from "@/lib/ai";
+import Link from "next/link";
 
 export const metadata = { title: "Beli EClub Plus" };
 
@@ -81,6 +83,15 @@ export default async function BuyPlus() {
           </li>
         ))}
       </ul>
+      {aiConfigured() && (
+        <Link href="/beli/pro" className="mt-6 flex max-w-3xl items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft/50 p-4 text-sm text-heading hover:brightness-95">
+          <span className="text-2xl">✨</span>
+          <span className="flex-1">
+            <b>Mau asisten AI pribadi juga?</b> EClub Pro AI = semua fitur Plus + teman cerita, jurnal jadi rencana, foto nota, pesan suara, coach bisnis, dan Rapor AI.
+          </span>
+          <span className="font-semibold text-brand">Lihat ›</span>
+        </Link>
+      )}
     </>
   );
 }

@@ -64,7 +64,7 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
     <form action={action} className="space-y-5">
       <fieldset disabled={!canEdit} className="space-y-5">
         <section className="card p-5 lg:p-6">
-          <h2 className="font-bold text-heading">Harga EClub Plus</h2>
+          <h2 className="font-bold text-heading">Harga EClub Plus & Pro AI</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
             <div>
               <label className="label">Bulanan (Rp)</label>
@@ -73,6 +73,15 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
             <div>
               <label className="label">Tahunan (Rp)</label>
               <input name="plus_price_yearly" inputMode="numeric" defaultValue={String(settings.plus_price_yearly ?? "")} className="input" />
+            </div>
+            <div>
+              <label className="label">Pro AI bulanan (Rp)</label>
+              <input name="pro_price_monthly" inputMode="numeric" defaultValue={String(settings.pro_price_monthly ?? "298000")} className="input" />
+            </div>
+            <div>
+              <label className="label">Pro AI tahunan (Rp)</label>
+              <input name="pro_price_yearly" inputMode="numeric" defaultValue={String(settings.pro_price_yearly ?? "2780000")} className="input" />
+              <p className="mt-1 text-[11px] text-muted">Harga coret. Kupon paket Plus juga berlaku untuk Pro AI.</p>
             </div>
             <div>
               <label className="label">Laporan DISC (Rp)</label>
@@ -215,11 +224,11 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
         <section className="card overflow-hidden">
           <div className="p-5 lg:p-6">
             <h2 className="font-bold text-heading">Batas fitur per paket</h2>
-            <p className="mt-1 text-xs text-muted">Kosongkan = tanpa batas. Isi 0 = terkunci. Fitur bertanda &quot;Segera&quot; belum aktif di aplikasi.</p>
+            <p className="mt-1 text-xs text-muted">Kosongkan = tanpa batas. Isi 0 = terkunci. Fitur bertanda &quot;Segera&quot; belum aktif di aplikasi. Kolom Pro AI berlaku untuk member Pro AI (semua fitur Plus + AI). Batas AI dihitung per hari (Rapor AI per minggu).</p>
           </div>
           <div className="divide-y divide-line border-t border-line">
             {features.map((f) => (
-              <div key={f.key} className="grid gap-3 p-5 sm:grid-cols-[1fr_110px_110px] sm:items-center">
+              <div key={f.key} className="grid gap-3 p-5 sm:grid-cols-[1fr_100px_100px_100px] sm:items-center">
                 <input type="hidden" name="key" value={f.key} />
                 <div className="space-y-1.5">
                   <input name={`label_${f.key}`} defaultValue={f.label} className="input py-1.5 font-semibold" />
@@ -233,6 +242,10 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
                 <label className="block">
                   <span className="mb-1 block text-xs font-semibold text-brand">Plus</span>
                   <input name={`plus_${f.key}`} defaultValue={v(f.plus_limit)} placeholder="∞" inputMode="numeric" className="input py-1.5 text-center" />
+                </label>
+                <label className="block">
+                  <span className="mb-1 block text-xs font-semibold text-brand-deep">Pro AI</span>
+                  <input name={`pro_${f.key}`} defaultValue={v(f.pro_limit === undefined ? f.plus_limit : f.pro_limit)} placeholder="∞" inputMode="numeric" className="input py-1.5 text-center" />
                 </label>
               </div>
             ))}

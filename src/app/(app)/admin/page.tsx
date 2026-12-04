@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Admin" };
 
-type AiUsage = { today: number; month: number; tokens_in: number; tokens_out: number };
+type AiUsage = { today: number; month: number; pro_members?: number; users?: number; tokens_in?: number; tokens_out?: number; by_model?: { model: string | null; tokens_in: number; tokens_out: number }[] };
 type Stats = { users: number; plus: number; new_7d: number; dreams: number; daily_done_7d: number; assessments: number };
 
 export default async function AdminHome() {
@@ -20,7 +20,13 @@ export default async function AdminHome() {
     ai = (u.data as AiUsage | null) ?? null;
   }
   // Perkiraan biaya Claude Haiku 5.5: $0.10 per 1 juta token masuk, $0.50 per 1 juta token keluar.
-  const aiCostUsd = ai ? (ai.tokens_in * 0.1 + ai.tokens_out * 0.5) / 1_000_000 : 0;
+  // Harga per 1 juta token (USD): Haiku 0,10/0,50 · Sonnet 2/10.
+  const price = (m: string | null) => (m?.includes("sonnet") ? [2, 10] : [0.1, 0.5]);
+  const aiCostUsd = ai
+    ? ai.by_model
+      ? ai.by_model.reduce((n, r) => n + (Number(r.tokens_in) * price(r.model)[0] + Number(r.tokens_out) * price(r.model)[1]) / 1_000_000, 0)
+      : ((ai.tokens_in ?? 0) * 0.1 + (ai.tokens_out ?? 0) * 0.5) / 1_000_000
+    : 0;
   if (!stats) return <p className="card p-6 text-sm text-danger">Gagal memuat ringkasan: {error}</p>;
   const tiles = [
     { icon: Users, label: "Total pengguna", value: stats.users },
@@ -44,16 +50,21 @@ export default async function AdminHome() {
       {ai && (
         <div className="card mt-5 flex flex-wrap items-center gap-x-8 gap-y-2 p-5 text-sm">
           <p className="flex items-center gap-2 font-bold text-heading">
-            <Sparkles className="h-4 w-4 text-gold" /> AI Companion
+            <Sparkles className="h-4 w-4 text-gold" /> Pro AI
+          </p>
+          {ai.pro_members != null && (
+            <p className="text-muted">
+              Member Pro AI <b className="text-heading">{ai.pro_members}</b>
+            </p>
+          )}
+          <p className="text-muted">
+            Hari ini <b className="text-heading">{ai.today}</b> pemakaian
           </p>
           <p className="text-muted">
-            Hari ini <b className="text-heading">{ai.today}</b> pesan
+            30 hari <b className="text-heading">{ai.month}</b> pemakaian{ai.users != null ? ` · ${ai.users} orang` : ""}
           </p>
           <p className="text-muted">
-            30 hari <b className="text-heading">{ai.month}</b> pesan
-          </p>
-          <p className="text-muted">
-            Perkiraan biaya 30 hari <b className="text-heading">${aiCostUsd.toFixed(2)}</b>
+            Perkiraan biaya 30 hari <b className="text-heading">${aiCostUsd.toFixed(2)}</b> (±Rp{Math.round(aiCostUsd * 18500).toLocaleString("id-ID")})
           </p>
         </div>
       )}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AskAi } from "@/components/ai/ask-ai";
 import { notFound } from "next/navigation";
 import { CalendarDays, CheckCircle2, ChevronLeft, Circle, Trash2 } from "lucide-react";
 import { deleteAction, deleteDream, setDreamStatus, toggleAction } from "@/app/actions/dreams";
@@ -39,6 +40,7 @@ export default async function DreamDetailPage({ params, searchParams }: { params
         <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-gold">{d.category}</span>
         <h1 className="mt-3 max-w-2xl text-2xl font-bold tracking-tight lg:text-3xl">{d.title}</h1>
         {d.why && <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/70">“{d.why}”</p>}
+        <AskAi onDark className="relative mt-4" q={`Simulasikan mimpi "${d.title}": dengan kondisi keuangan saya, berapa yang perlu ditabung per bulan, kapan perkiraan tercapai, dan bagaimana kalau saya menabung lebih banyak?`}>Simulasi mimpi dengan AI</AskAi>
         {d.target_amount ? (
           <div className="mt-6 max-w-xl">
             <div className="mb-2 flex flex-wrap items-end justify-between gap-x-3">

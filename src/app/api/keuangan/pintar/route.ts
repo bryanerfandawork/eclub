@@ -1,10 +1,9 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
-import { AI_MODEL, aiConfigured } from "@/lib/ai";
+import { AI_MODEL, aiConfigured, aiQuota, recordUsage } from "@/lib/ai";
 import { BOOK_KIND_LABEL, CATEGORIES, FUND_CATS } from "@/lib/finance";
 import { getBooks, getPockets } from "@/lib/finance-server";
 import { parseMany, sanitize, type Draft } from "@/lib/fin-parse";
-import { getAccount, getLimit, isAdmin } from "@/lib/plans";
 import { providerOf } from "@/lib/pockets";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
@@ -19,28 +18,20 @@ function today() {
 }
 
 /**
- * Fitur pintar (AI & foto nota) khusus Plus (dan admin), diatur di Admin > Paket (fin_smart).
+ * Foto nota & pembacaan AI khusus EClub Pro AI (kuota ai_receipt & ai_journal di Admin > Paket).
  * Ketik biasa (pembaca sederhana tanpa AI, termasuk banyak transaksi sekaligus) gratis untuk semua.
  */
-async function allowed() {
-  const [acc, limit] = await Promise.all([getAccount(), getLimit("fin_smart")]);
-  return acc.plan === "plus" || isAdmin(acc.role) || limit !== 0;
-}
-
-/** Kuota pemakaian AI per hari (hanya bila fitur AI dinyalakan). */
-async function quota(supabase: Awaited<ReturnType<typeof createClient>>) {
-  const limit = 50;
-  const start = new Date(today() + "T00:00:00+07:00").toISOString();
-  const { count, error } = await supabase.from("fin_ai_usage").select("id", { count: "exact", head: true }).gte("created_at", start);
-  return { used: error ? 0 : (count ?? 0), limit };
+async function smartLimits(supabase: Awaited<ReturnType<typeof createClient>>) {
+  const [scan, chat] = await Promise.all([aiQuota(supabase, "ai_receipt"), aiQuota(supabase, "ai_journal")]);
+  return { scan, chat };
 }
 
 /** Status untuk tombol di lembar Catat: AI aktif? sisa kuota hari ini? */
 export async function GET() {
   if (isDemoMode) return NextResponse.json({ ai: false, plus: true, used: 0, limit: null });
   const supabase = await createClient();
-  const [q, plus] = await Promise.all([quota(supabase), allowed()]);
-  return NextResponse.json({ ai: aiConfigured(), plus, typing: true, ...q });
+  const { scan } = await smartLimits(supabase);
+  return NextResponse.json({ ai: aiConfigured(), plus: scan.limit !== 0, typing: true, used: scan.used, limit: scan.limit });
 }
 
 const SCHEMA = {
@@ -85,14 +76,16 @@ export async function POST(req: Request) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Silakan masuk dulu." }, { status: 401 });
-  const plus = await allowed();
+  const lim = await smartLimits(supabase);
 
   const body = (await req.json().catch(() => ({}))) as { text?: unknown; image?: unknown; media?: unknown };
   const text = String(body.text ?? "").trim().slice(0, 1000);
   const image = typeof body.image === "string" ? body.image.replace(/^data:[^,]+,/, "") : "";
   const media = MEDIA.find((m) => m === body.media) ?? "image/jpeg";
   if (!text && !image) return NextResponse.json({ error: "Tulis transaksinya atau foto notanya dulu." }, { status: 400 });
-  if (image && !plus) return NextResponse.json({ error: "Foto nota khusus member EClub Plus. Ketik saja transaksinya ya.", plus: false }, { status: 403 });
+  const q = image ? lim.scan : lim.chat;
+  const plus = q.limit !== 0;
+  if (image && !plus) return NextResponse.json({ error: "Foto nota khusus member EClub Pro AI. Ketik saja transaksinya ya.", plus: false }, { status: 403 });
   if (image.length > 7_000_000) return NextResponse.json({ error: "Foto terlalu besar. Coba foto ulang lebih dekat." }, { status: 413 });
 
   const [pockets, books] = await Promise.all([getPockets(), getBooks()]);
@@ -114,10 +107,10 @@ export async function POST(req: Request) {
   }
 
   // 2. AI (foto nota, atau kalimat yang belum terbaca).
-  const { used, limit } = await quota(supabase);
-  if (limit != null && used >= limit) {
+  const { used, limit } = q;
+  if (q.left === 0) {
     if (rule) return ruleReply();
-    return NextResponse.json({ error: `Kuota hari ini (${limit}x) sudah habis. Coba lagi besok.`, limited: true }, { status: 429 });
+    return NextResponse.json({ error: `Kuota ${image ? "foto nota" : "AI"} hari ini (${limit}x) sudah habis. Ketik saja transaksinya ya, tetap bisa.`, limited: true }, { status: 429 });
   }
 
   const books_txt = [
@@ -169,7 +162,7 @@ Aturan:
       system,
       messages: [{ role: "user", content }],
     });
-    await supabase.from("fin_ai_usage").insert({ kind: image ? "scan" : "chat", input_tokens: res.usage.input_tokens, output_tokens: res.usage.output_tokens });
+    await recordUsage(supabase, image ? "ai_receipt" : "ai_journal", AI_MODEL, res.usage);
     if (res.stop_reason === "refusal") throw new Error("refusal");
     const txt = res.content.find((b): b is Anthropic.TextBlock => b.type === "text")?.text ?? "{}";
     const parsed = JSON.parse(txt) as { transactions?: (Partial<Draft> & { book_id?: string; pay_personal_pocket_id?: string })[] };

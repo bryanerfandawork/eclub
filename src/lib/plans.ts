@@ -10,6 +10,8 @@ export type PlanFeature = {
   description: string | null;
   free_limit: number | null;
   plus_limit: number | null;
+  /** Batas paket Pro AI (SQL 046). Belum ada = sama dengan Plus. */
+  pro_limit?: number | null;
   unit: string | null;
   enforced: boolean;
   sort: number;
@@ -17,6 +19,8 @@ export type PlanFeature = {
 
 export type Role = "member" | "mentor" | "admin" | "super_admin";
 export type PlanKey = "free" | "plus";
+/** Tingkat paket: Pro AI = semua fitur Plus + asisten AI. */
+export type Tier = "free" | "plus" | "pro";
 
 /** Nilai bawaan bila tabel paket belum dibuat (dipakai juga di mode demo). */
 export const DEFAULT_FEATURES: PlanFeature[] = [
@@ -27,7 +31,13 @@ export const DEFAULT_FEATURES: PlanFeature[] = [
   { key: "disc_test", label: "Tes Gaya Diri", description: "Tes gaya perilaku: grafik diri alami & di lingkungan, kekuatan, dan cara berkomunikasi", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 44 },
   { key: "disc_report", label: "Laporan lengkap Gaya Diri", description: "Interpretasi mendalam, rekomendasi karier & bisnis", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 45 },
   { key: "assessment_attempts", label: "8 Wheel Entrepreneur", description: "Jumlah tes dalam 3 bulan", free_limit: 0, plus_limit: null, unit: "kali / 3 bulan", enforced: true, sort: 50 },
-  { key: "ai_messages", label: "AI Companion", description: "Kuota pesan AI per hari", free_limit: 5, plus_limit: 50, unit: "pesan/hari", enforced: true, sort: 60 },
+  { key: "ai_messages", label: "Teman Cerita AI", description: "Curhat & diskusi dengan AI yang sudah kenal mimpi, kondisi, dan gaya diri Anda. Analisis keuangan & simulasi mimpi juga lewat sini.", free_limit: 0, plus_limit: 0, pro_limit: 50, unit: "pesan/hari", enforced: true, sort: 60 },
+  { key: "ai_journal", label: "Jurnal jadi sistem & Bantu tulis", description: "Tulis seperti diary, AI menyusun rencana, kebiasaan, catatan uang, dan syukur untuk Anda setujui. Termasuk bantu tulis caption & pesan.", free_limit: 0, plus_limit: 0, pro_limit: 30, unit: "kali/hari", enforced: true, sort: 61 },
+  { key: "ai_receipt", label: "Foto nota", description: "Foto nota/struk langsung jadi catatan keuangan.", free_limit: 0, plus_limit: 0, pro_limit: 15, unit: "foto/hari", enforced: true, sort: 62 },
+  { key: "ai_voice", label: "Pesan suara", description: "Cukup bicara, AI yang mencatat.", free_limit: 0, plus_limit: 0, pro_limit: null, unit: null, enforced: true, sort: 63 },
+  { key: "ai_coach", label: "Coach bisnis & analisis mendalam", description: "AI versi pintar untuk SWOT, strategi naik level SEF, harga jual, rencana 90 hari, dan analisis keuangan mendalam.", free_limit: 0, plus_limit: 0, pro_limit: 3, unit: "sesi/hari", enforced: true, sort: 64 },
+  { key: "ai_rapor", label: "Rapor Mingguan AI", description: "AI membaca seminggu Anda lalu memberi 3 saran yang langsung bisa dijadikan rencana.", free_limit: 0, plus_limit: 0, pro_limit: 1, unit: "kali/minggu", enforced: true, sort: 65 },
+  { key: "ai_reminder", label: "Pengingat cerdas", description: "Sapaan pagi personal di Hari ini: kerjaan tertunda, tagihan, dan saran perbaikan.", free_limit: 0, plus_limit: 0, pro_limit: null, unit: null, enforced: true, sort: 66 },
   { key: "finance", label: "Keuangan pribadi & usaha", description: "Dompet pribadi & usaha, laporan harian, ringkasan bulanan, kalkulator HPP", free_limit: null, plus_limit: null, unit: null, enforced: true, sort: 35 },
   { key: "finance_reports", label: "Laporan laba rugi & simpan produk", description: "Laba rugi otomatis, cetak PDF, daftar produk & HPP", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 36 },
   { key: "fin_pockets", label: "Kantong keuangan", description: "Dompet, rekening bank, dan e-wallet (pribadi & usaha). Plus: pindah antar kantong, grafik & ekspor", free_limit: 2, plus_limit: null, unit: "kantong", enforced: true, sort: 31 },
@@ -52,36 +62,61 @@ export const getFeatures = cache(async (): Promise<PlanFeature[]> => {
   if (isDemoMode) return DEFAULT_FEATURES;
   const supabase = await createClient();
   const { data, error } = await supabase.from("plan_features").select("*").order("sort");
-  return error || !data?.length ? DEFAULT_FEATURES : (data as PlanFeature[]);
+  if (error || !data?.length) return DEFAULT_FEATURES;
+  const rows = data as PlanFeature[];
+  // Sebelum SQL 046: belum ada kolom pro_limit & baris fitur AI. Pakai nilai bawaan.
+  const missing = DEFAULT_FEATURES.filter((d) => AI_KEYS.includes(d.key) && !rows.some((r) => r.key === d.key && "pro_limit" in r));
+  return [...rows.filter((r) => !missing.some((m) => m.key === r.key)), ...missing].sort((a, b) => a.sort - b.sort);
 });
 
 export const getSettings = cache(async (): Promise<Record<string, unknown>> => {
-  const defaults = { plus_price_monthly: 158000, plus_price_yearly: 1380000, upgrade_contact: "", bank_accounts: "", disc_report_price: 49000, payment_mode: "manual", admin_whatsapp: "", qris_image_url: "", coupon_discount: 50, coupon_discount_other: 10, general_coupon_code: "NEWECLUB", business_address: "Yogyakarta", affiliate_rate: 20, affiliate_hold_days: 7, affiliate_months: 12, renewal_days: "7,3,1", wa_daily_max: 40, wa_motivation: true, trial_enabled: true, trial_days: 7, trial_min_age: 7, trial_min_active: 5 };
+  const defaults = { plus_price_monthly: 158000, plus_price_yearly: 1380000, pro_price_monthly: 298000, pro_price_yearly: 2780000, upgrade_contact: "", bank_accounts: "", disc_report_price: 49000, payment_mode: "manual", admin_whatsapp: "", qris_image_url: "", coupon_discount: 50, coupon_discount_other: 10, general_coupon_code: "NEWECLUB", business_address: "Yogyakarta", affiliate_rate: 20, affiliate_hold_days: 7, affiliate_months: 12, renewal_days: "7,3,1", wa_daily_max: 40, wa_motivation: true, trial_enabled: true, trial_days: 7, trial_min_age: 7, trial_min_active: 5 };
   if (isDemoMode) return defaults;
   const supabase = await createClient();
   const { data } = await supabase.from("app_settings").select("key, value");
   return { ...defaults, ...Object.fromEntries((data ?? []).map((r) => [r.key, r.value])) };
 });
 
-/** Paket & peran pengguna yang sedang login. */
-export const getAccount = cache(async (): Promise<{ role: Role; plan: PlanKey; expiresAt: string | null }> => {
-  if (isDemoMode) return { role: "super_admin", plan: "free", expiresAt: null };
+/** Paket & peran pengguna yang sedang login. tier "pro" = Plus + Pro AI (SQL 046). */
+export const getAccount = cache(async (): Promise<{ role: Role; plan: PlanKey; tier: Tier; expiresAt: string | null; proUntil: string | null }> => {
+  if (isDemoMode) return { role: "super_admin", plan: "free", tier: "free", expiresAt: null, proUntil: null };
   const { user, row: data } = await getMe();
-  if (!user) return { role: "member", plan: "free", expiresAt: null };
+  if (!user) return { role: "member", plan: "free", tier: "free", expiresAt: null, proUntil: null };
   const expired = data?.plan_expires_at ? new Date(data.plan_expires_at) < new Date() : false;
+  const plan: PlanKey = data?.plan === "plus" && !expired ? "plus" : "free";
+  const proUntil = plan === "plus" ? await getProUntil(user.id) : null;
   return {
     role: (data?.role as Role) ?? "member",
-    plan: data?.plan === "plus" && !expired ? "plus" : "free",
+    plan,
+    tier: plan === "plus" && proUntil && new Date(proUntil) > new Date() ? "pro" : plan,
     expiresAt: data?.plan_expires_at ?? null,
+    proUntil,
   };
 });
+
+/** Dibaca terpisah supaya aplikasi tetap jalan sebelum SQL 046 dijalankan. */
+async function getProUntil(id: string): Promise<string | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("profiles").select("pro_until").eq("id", id).maybeSingle();
+  return error ? null : ((data?.pro_until as string | null) ?? null);
+}
+
+/** Kunci fitur AI (hanya tampil bila AI dinyalakan, lihat aiConfigured). */
+export const AI_KEYS = ["ai_messages", "ai_journal", "ai_receipt", "ai_voice", "ai_coach", "ai_rapor", "ai_reminder"];
+
+/** Batas satu fitur untuk tingkat paket tertentu. null = tanpa batas. */
+export function limitFor(f: PlanFeature, tier: Tier): number | null {
+  if (tier === "pro") return f.pro_limit === undefined ? f.plus_limit : f.pro_limit;
+  return tier === "plus" ? f.plus_limit : f.free_limit;
+}
 
 /** Batas fitur untuk pengguna ini. null = tanpa batas. */
 export async function getLimit(key: string): Promise<number | null> {
   const [features, account] = await Promise.all([getFeatures(), getAccount()]);
   const f = features.find((x) => x.key === key);
   if (!f || !f.enforced) return null;
-  return account.plan === "plus" ? f.plus_limit : f.free_limit;
+  // Admin boleh mencoba fitur AI dengan batas Pro.
+  return limitFor(f, isAdmin(account.role) && AI_KEYS.includes(key) ? "pro" : account.tier);
 }
 
 export function isAdmin(role: Role) {
@@ -90,7 +125,8 @@ export function isAdmin(role: Role) {
 
 /** Fitur yang sedang disembunyikan (AI) tidak ditampilkan di tabel perbandingan. */
 export function visibleFeatures(list: PlanFeature[], ai: boolean) {
-  return list.filter((f) => ai || (f.key !== "ai_messages" && f.key !== "fin_smart"));
+  // fin_smart digantikan baris Foto nota (ai_receipt) & Jurnal (ai_journal) sejak Pro AI.
+  return list.filter((f) => f.key !== "fin_smart" && (ai || !AI_KEYS.includes(f.key)));
 }
 
 /** Info kupon untuk halaman harga: kode umum, potongan Plus & produk lain. */

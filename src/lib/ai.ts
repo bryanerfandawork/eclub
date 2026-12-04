@@ -7,10 +7,21 @@ import { DISC_TYPES } from "./disc/data";
 import { getIncomeProfile } from "./income-server";
 import { summarize } from "./income";
 import { getLimit } from "./plans";
+import { getAssistantStats, getHabitsToday } from "./assistant";
+import { getFinance, monthSummary } from "./finance-server";
+import { getDueSoon } from "./networth-server";
+import { getMyTeamTasks, isLate } from "./team";
+import { todayJakarta } from "./format";
 import { PLACEMENT_COPY, PLACEMENT_KEY, type Placement } from "./placement";
 import { rupiah } from "./format";
 
+/** Model hemat untuk pekerjaan harian (curhat, catat, foto nota, pengingat). */
 export const AI_MODEL = "claude-haiku-5-5";
+/** Model pintar khusus Coach bisnis & Rapor Mingguan AI (lebih mahal, kuota kecil). */
+export const AI_SMART = "claude-sonnet-5-5";
+
+/** Fitur AI yang dihitung kuotanya (lihat plan_features, SQL 046). */
+export type AiFeature = "ai_messages" | "ai_journal" | "ai_receipt" | "ai_coach" | "ai_rapor" | "ai_reminder";
 /**
  * Fitur AI (AI Companion & Foto nota) sengaja disembunyikan dulu.
  * Aktif hanya bila ANTHROPIC_API_KEY diisi DAN AI_FEATURES=on di Vercel,
@@ -40,13 +51,31 @@ Cara Anda membantu:
 - Untuk keputusan keuangan, hukum, atau kesehatan yang serius, beri gambaran umum dan sarankan berkonsultasi dengan profesional berlisensi.
 - Jika pengguna menunjukkan tanda krisis atau ingin menyakiti diri, tanggapi dengan empati dan sarankan segera menghubungi orang terdekat atau layanan darurat 119 ext 8.`;
 
-/** Kuota pesan hari ini (zona Jakarta). */
-export async function aiQuota(supabase: SupabaseClient) {
-  const limit = await getLimit("ai_messages");
-  const start = new Date(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }) + "T00:00:00+07:00").toISOString();
-  const { count } = await supabase.from("ai_messages").select("id", { count: "exact", head: true }).eq("role", "user").gte("created_at", start);
-  return { used: count ?? 0, limit };
+/** Awal periode kuota (WIB): harian, atau mingguan (Senin) untuk Rapor AI. */
+function periodStart(feature: AiFeature) {
+  const today = todayJakarta();
+  if (feature !== "ai_rapor") return new Date(`${today}T00:00:00+07:00`).toISOString();
+  const dow = (new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7; // Senin = 0
+  return new Date(Date.parse(`${today}T00:00:00+07:00`) - dow * 86_400_000).toISOString();
 }
+
+/** Pemakaian & batas satu fitur AI. limit 0 = terkunci (bukan Pro AI), null = tanpa batas. */
+export async function aiQuota(supabase: SupabaseClient, feature: AiFeature = "ai_messages") {
+  const limit = await getLimit(feature);
+  if (limit === 0) return { used: 0, limit, left: 0 };
+  const { data, error } = await supabase.from("ai_usage").select("units").eq("feature", feature).gte("created_at", periodStart(feature)).limit(2000);
+  const used = error ? 0 : (data ?? []).reduce((n, r) => n + (Number(r.units) || 1), 0);
+  return { used, limit, left: limit == null ? null : Math.max(0, limit - used) };
+}
+
+/** Catat satu pemakaian AI (dasar kuota & biaya). */
+export async function recordUsage(supabase: SupabaseClient, feature: AiFeature, model: string, usage?: { input_tokens?: number | null; output_tokens?: number | null } | null, units = 1): Promise<number | null> {
+  const { data } = await supabase.from("ai_usage").insert({ feature, units, model, input_tokens: usage?.input_tokens ?? null, output_tokens: usage?.output_tokens ?? null }).select("id").maybeSingle();
+  return (data?.id as number | undefined) ?? null;
+}
+
+/** Pesan saat kuota habis. */
+export const quotaMsg = (limit: number | null, what = "pesan") => `Kuota ${limit} ${what} hari ini sudah habis. Besok terisi lagi ya. Semua fitur lain tetap bisa dipakai seperti biasa.`;
 
 /** Ringkasan data pengguna untuk personalisasi (hanya jika pengguna mengizinkan). */
 export async function buildUserContext(): Promise<string> {
@@ -89,4 +118,44 @@ export async function buildUserContext(): Promise<string> {
     if (inc.plans.length) lines.push(`Rencana massive income: ${inc.plans.map((x) => `${x.name} (target Rp${x.target}/bln)`).join("; ")}`);
   }
   return lines.length ? lines.join("\n") : "";
+}
+
+/**
+ * Keadaan hari ini: rencana (termasuk yang tertunda), kebiasaan, keuangan bulan ini, tagihan, tugas Aktivitas.
+ * Dipakai asisten Pro AI supaya tidak perlu bertanya ulang.
+ */
+export async function buildTodayContext(): Promise<string> {
+  const today = todayJakarta();
+  const [stats, hb, fin, due, team, dreams] = await Promise.all([
+    getAssistantStats().catch(() => null),
+    getHabitsToday().catch(() => null),
+    getFinance(today.slice(0, 7)).catch(() => null),
+    getDueSoon(7).catch(() => null),
+    getMyTeamTasks(today, todayJakarta(1)).catch(() => []),
+    getDreams(),
+  ]);
+  const lines: string[] = [`Hari ini ${today} (WIB).`];
+  lines.push("ID mimpi (untuk dream_id): " + (dreams.filter((d) => d.status === "active").map((d) => `"${d.id}" = ${d.title}`).join("; ") || "belum ada"));
+  if (stats) {
+    lines.push(`Rencana hari ini: ${stats.today.total} (selesai ${stats.today.done}, belum ${stats.today.open}). Tingkat selesai 30 hari ${stats.rate}%. Minggu ini ${stats.week.done}/${stats.week.total}.`);
+    if (stats.overdue.length) lines.push("Rencana tertunda: " + stats.overdue.slice(0, 6).map((a) => `"${a.title}" (sejak ${a.action_date})`).join("; "));
+    if (stats.longest.length) lines.push("Paling lama tertunda: " + stats.longest.map((a) => `"${a.title}" ${a.age} hari, ditunda ${a.followups ?? 0}x`).join("; "));
+  }
+  if (hb?.habits.length) {
+    const doneIds = new Set(hb.logs.filter((l) => l.log_date === today).map((l) => l.habit_id));
+    lines.push("Kebiasaan: " + hb.habits.map((h) => `${h.emoji ?? ""}${h.name}${doneIds.has(h.id) ? " ✓" : ""}`).join(", ") + (stats ? ` (konsisten 7 hari ${stats.habits.rate7}%)` : ""));
+  }
+  if (fin?.hasAny) {
+    const own = fin.txs.filter((t) => !t.book_id);
+    const p = monthSummary(own, "personal");
+    const b = monthSummary(fin.txs, "business");
+    lines.push(`Keuangan pribadi bulan ini: masuk ${rupiah(p.income)}, keluar ${rupiah(p.expense)}${p.top.length ? `, terbesar: ${p.top.map(([k, v]) => `${k} ${rupiah(v)}`).join(", ")}` : ""}.`);
+    if (b.income || b.expense) lines.push(`Usaha bulan ini: masuk ${rupiah(b.income)}, keluar ${rupiah(b.expense)}${b.top.length ? `, biaya terbesar: ${b.top.map(([k, v]) => `${k} ${rupiah(v)}`).join(", ")}` : ""}.`);
+    const bal = fin.pockets.filter((x) => !x.book_id && x.own !== false).slice(0, 8);
+    if (bal.length) lines.push("Saldo kantong pribadi: " + bal.map((x) => `${x.name} ${rupiah(x.balance ?? 0)}`).join(", "));
+  }
+  if (due?.list.length) lines.push("Tagihan/piutang 7 hari ke depan: " + due.list.slice(0, 6).map((d) => `${d.kind === "receivable" ? "piutang" : "tagihan"} ${d.name} ${rupiah(d.installment || d.value)} tgl ${d.due}`).join("; "));
+  const tasks = team.filter((t) => t.status === "open");
+  if (tasks.length) lines.push("Tugas Aktivitas: " + tasks.slice(0, 8).map((t) => `"${t.title}" (${t.ws_name}${isLate(t, today) ? ", TERLAMBAT" : ""})`).join("; "));
+  return lines.join("\n");
 }

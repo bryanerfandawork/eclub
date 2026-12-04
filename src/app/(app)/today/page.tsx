@@ -31,6 +31,8 @@ import { getLastReview, getNextLesson } from "@/lib/overview-server";
 import { getEvents } from "@/lib/schedule";
 import { dayOf, getMyAgenda } from "@/lib/agenda";
 import { AgendaRow } from "@/components/agenda/agenda-row";
+import { SmartNudge } from "@/components/ai/smart-nudge";
+import { aiConfigured } from "@/lib/ai";
 
 export const metadata = { title: "Hari ini" };
 
@@ -168,6 +170,9 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       )}
 
       <TrialCard trial={trial} welcome={sp.trial === "mulai"} coupon={coupon} />
+
+      {/* Pengingat cerdas Pro AI: dibuat sekali sehari, dimuat belakangan supaya halaman tetap cepat. */}
+      {aiConfigured() && (acc.tier === "pro" || isAdmin(acc.role)) && !simple && <SmartNudge />}
 
       {!journey.setupDone && !simple && journey.next && (
         <Link href={journey.next.href} className="flex items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft px-4 py-3 text-sm hover:brightness-95">
