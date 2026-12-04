@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Check, Sparkles } from "lucide-react";
 import { rupiah } from "@/lib/format";
 import { couponInfo } from "@/lib/plans";
-import { PRO_FLOW, PRO_PERKS } from "@/lib/pro-ai";
+import { PRO_FLOW, PRO_PERKS, proFairUse } from "@/lib/pro-ai";
 
 /** Penjelasan & ajakan EClub Pro AI untuk member yang belum Pro. */
 export function ProPitch({ settings, current, compact = false, q, hidePrice = false }: { settings: Record<string, unknown>; current?: "free" | "plus"; compact?: boolean; q?: string; hidePrice?: boolean }) {
@@ -50,6 +50,10 @@ export function ProPitch({ settings, current, compact = false, q, hidePrice = fa
           <span className="text-white/90">
             <b>Semua fitur EClub Plus</b> sudah termasuk, tidak perlu beli Plus terpisah.
           </span>
+        </li>
+        <li className="flex gap-2.5 text-sm sm:col-span-2">
+          <span className="text-base leading-5">🔋</span>
+          <span className="text-white/75">{proFairUse(settings)}</span>
         </li>
       </ul>
 

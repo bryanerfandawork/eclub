@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { Camera, Copy, Loader2, Mic, MicOff, RotateCcw, SendHorizontal, Sparkles } from "lucide-react";
 import { DATA_SEP, MODES, cleanActions, type AiAction, type ChatMode } from "@/lib/ai-actions";
 import type { Draft } from "@/lib/fin-parse";
@@ -10,7 +11,7 @@ import { ActionCards } from "./action-cards";
 import { Rich } from "./rich";
 
 type Msg = { role: "user" | "assistant"; content: string; mode?: string | null; actions?: AiAction[] | null };
-type Quota = { used: number; limit: number | null; left: number | null };
+type Quota = { used: number; limit: number | null; left: number | null; cost?: number; pool?: number | null; poolLeft?: number | null; balance?: number; ok?: boolean };
 
 const SUGGEST: Record<ChatMode, string[]> = {
   cerita: ["Hari ini aku capek banget, boleh cerita?", "Bulan ini aku boros di mana?", "Kalau aku nabung 500rb per bulan, kapan mimpiku tercapai?", "Apa yang paling perlu aku kerjakan hari ini?"],
@@ -33,6 +34,7 @@ export function AsistenChat({ firstName, dreams, initialQ, initialMode }: { firs
   const [busy, setBusy] = useState<"" | "chat" | "scan">("");
   const [quotas, setQuotas] = useState<Record<string, Quota>>({});
   const [error, setError] = useState("");
+  const [topup, setTopup] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [listening, setListening] = useState(false);
   const [voiceOk, setVoiceOk] = useState(false);
@@ -74,16 +76,18 @@ export function AsistenChat({ firstName, dreams, initialQ, initialMode }: { firs
     const message = text.trim();
     if (!message || busy) return;
     setError("");
+    setTopup(false);
     setInput("");
     setMsgs((m) => [...m, { role: "user", content: message, mode }, { role: "assistant", content: "", mode }]);
     setBusy("chat");
     try {
       const r = await fetch("/api/ai/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message, mode }) });
       if (!r.ok || !r.body) {
-        const j = (await r.json().catch(() => ({}))) as { error?: string };
+        const j = (await r.json().catch(() => ({}))) as { error?: string; topup?: boolean };
         setMsgs((m) => m.slice(0, -2));
         setInput(message);
         setError(j.error ?? "Gagal mengirim. Coba lagi.");
+        setTopup(!!j.topup);
         return;
       }
       const reader = r.body.getReader();
@@ -100,9 +104,13 @@ export function AsistenChat({ firstName, dreams, initialQ, initialMode }: { firs
       let actions: AiAction[] = [];
       if (data) {
         try {
-          const j = JSON.parse(data) as { actions?: unknown; feature?: string; left?: number | null; limit?: number | null };
+          const j = JSON.parse(data) as { actions?: unknown; feature?: string; quota?: Quota | null };
           actions = cleanActions(j.actions);
-          if (j.feature) setQuotas((qs) => ({ ...qs, [j.feature!]: { used: (qs[j.feature!]?.used ?? 0) + 1, limit: j.limit ?? null, left: j.left ?? null } }));
+          if (j.feature && j.quota) {
+            const nq = j.quota;
+            // Kredit bulanan & saldo berlaku untuk semua mode: perbarui juga mode lain.
+            setQuotas((qs) => Object.fromEntries([...Object.entries(qs).map(([k, v]) => [k, { ...v, poolLeft: nq.poolLeft, balance: nq.balance }]), [j.feature!, nq]]));
+          }
         } catch {}
       }
       setMsgs((m) => [...m.slice(0, -1), { role: "assistant", content: shown, mode, actions }]);
@@ -228,7 +236,16 @@ export function AsistenChat({ firstName, dreams, initialQ, initialMode }: { firs
             <Loader2 className="h-4 w-4 animate-spin" /> Membaca nota…
           </p>
         )}
-        {error && <p className="rounded-2xl bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>}
+        {error && (
+          <div className="rounded-2xl bg-danger/10 px-4 py-3 text-sm text-danger">
+            <p>{error}</p>
+            {topup && (
+              <Link href="/beli/kredit" className="btn-gold mt-3 w-full py-2.5 text-sm">
+                <Sparkles className="h-4 w-4" /> Tambah Kredit AI
+              </Link>
+            )}
+          </div>
+        )}
         <div ref={endRef} />
       </div>
 
@@ -262,7 +279,18 @@ export function AsistenChat({ firstName, dreams, initialQ, initialMode }: { firs
           </button>
         </div>
         <p className="mt-1.5 text-center text-[11px] text-muted">
-          {q?.limit != null ? `Sisa ${q.left ?? q.limit} dari ${q.limit} ${mode === "coach" ? "sesi coach" : "pesan"} hari ini · ` : ""}AI bisa keliru, cek lagi sebelum menyimpan.
+          {q?.poolLeft != null && (
+            <>
+              Kredit bulan ini {q.poolLeft}
+              {q.balance ? ` + ${q.balance} tambahan` : ""}
+              {q.cost && q.cost > 1 ? ` (1 sesi = ${q.cost} kredit)` : ""} ·{" "}
+              <Link href="/beli/kredit" className="font-semibold text-brand underline-offset-2 hover:underline">
+                Tambah
+              </Link>{" "}
+              ·{" "}
+            </>
+          )}
+          AI bisa keliru, cek lagi sebelum menyimpan.
         </p>
       </div>
       <input

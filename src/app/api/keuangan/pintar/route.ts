@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
-import { AI_MODEL, aiConfigured, aiQuota, recordUsage } from "@/lib/ai";
+import { AI_MODEL, aiConfigured, aiQuota, chargeAi, recordUsage } from "@/lib/ai";
 import { BOOK_KIND_LABEL, CATEGORIES, FUND_CATS } from "@/lib/finance";
 import { getBooks, getPockets } from "@/lib/finance-server";
 import { parseMany, sanitize, type Draft } from "@/lib/fin-parse";
@@ -108,9 +108,10 @@ export async function POST(req: Request) {
 
   // 2. AI (foto nota, atau kalimat yang belum terbaca).
   const { used, limit } = q;
-  if (q.left === 0) {
+  if (!q.ok || !(await chargeAi(supabase, q, image ? "ai_receipt" : "ai_journal"))) {
     if (rule) return ruleReply();
-    return NextResponse.json({ error: `Kuota ${image ? "foto nota" : "AI"} hari ini (${limit}x) sudah habis. Ketik saja transaksinya ya, tetap bisa.`, limited: true }, { status: 429 });
+    const why = q.left === 0 ? `Batas wajar ${image ? "foto nota" : "AI"} hari ini (${limit}x) sudah tercapai.` : "Kredit AI bulan ini sudah terpakai semua.";
+    return NextResponse.json({ error: `${why} Ketik saja transaksinya ya, tetap bisa. Atau tambah Kredit AI di menu Paket.`, limited: true, topup: true }, { status: 429 });
   }
 
   const books_txt = [
@@ -162,7 +163,7 @@ Aturan:
       system,
       messages: [{ role: "user", content }],
     });
-    await recordUsage(supabase, image ? "ai_receipt" : "ai_journal", AI_MODEL, res.usage);
+    await recordUsage(supabase, image ? "ai_receipt" : "ai_journal", AI_MODEL, res.usage, 1, q);
     if (res.stop_reason === "refusal") throw new Error("refusal");
     const txt = res.content.find((b): b is Anthropic.TextBlock => b.type === "text")?.text ?? "{}";
     const parsed = JSON.parse(txt) as { transactions?: (Partial<Draft> & { book_id?: string; pay_personal_pocket_id?: string })[] };

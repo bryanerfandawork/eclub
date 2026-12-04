@@ -5,6 +5,7 @@ import { saveFeatures } from "@/app/actions/admin";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
 import type { PlanFeature } from "@/lib/plans";
+import { AI_CREDIT_COST, CREDIT_PACKS, DEFAULT_MONTHLY_CREDITS } from "@/lib/ai-actions";
 import { useState } from "react";
 
 function PromoFields({ settings }: { settings: Record<string, unknown> }) {
@@ -82,6 +83,26 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
               <label className="label">Pro AI tahunan (Rp)</label>
               <input name="pro_price_yearly" inputMode="numeric" defaultValue={String(settings.pro_price_yearly ?? "2780000")} className="input" />
               <p className="mt-1 text-[11px] text-muted">Harga coret. Kupon paket Plus juga berlaku untuk Pro AI.</p>
+            </div>
+            <div className="col-span-full rounded-xl border border-line p-3">
+              <p className="text-sm font-bold text-heading">Kredit AI Pro</p>
+              <p className="mt-0.5 text-[11px] text-muted">1 pesan / foto nota = 1 kredit, Coach & Rapor AI = {AI_CREDIT_COST.ai_coach} kredit, pengingat & suara gratis. Kuota bulanan habis → member bisa beli kredit tambahan (tanpa kupon & komisi). Batas harian per fitur ada di tabel di bawah.</p>
+              <div className="mt-3 grid gap-3 sm:grid-cols-4">
+                <div>
+                  <label className="label">Kredit per bulan</label>
+                  <input name="ai_monthly_credits" inputMode="numeric" defaultValue={settings.ai_monthly_credits === null || settings.ai_monthly_credits === "" ? "" : String(settings.ai_monthly_credits ?? DEFAULT_MONTHLY_CREDITS)} placeholder="∞" className="input" />
+                  <p className="mt-1 text-[11px] text-muted">Kosong = tanpa batas.</p>
+                </div>
+                {CREDIT_PACKS.map((p) => (
+                  <div key={p.key} className="space-y-1">
+                    <label className="label">Paket {p.name}</label>
+                    <input name={`ai_credit_${p.key}_qty`} inputMode="numeric" defaultValue={String(settings[`ai_credit_${p.key}_qty`] ?? p.qty)} className="input py-1.5" aria-label="Jumlah kredit" placeholder="Jumlah kredit" />
+                    <input name={`ai_credit_${p.key}_list`} inputMode="numeric" defaultValue={String(settings[`ai_credit_${p.key}_list`] ?? p.list)} className="input py-1.5" aria-label="Harga coret" placeholder="Harga coret" />
+                    <input name={`ai_credit_${p.key}_price`} inputMode="numeric" defaultValue={String(settings[`ai_credit_${p.key}_price`] ?? p.price)} className="input py-1.5" aria-label="Harga jual" placeholder="Harga jual" />
+                    <p className="text-[11px] text-muted">Kredit · harga coret · harga jual. Jumlah 0 = paket disembunyikan.</p>
+                  </div>
+                ))}
+              </div>
             </div>
             <div>
               <label className="label">Laporan DISC (Rp)</label>

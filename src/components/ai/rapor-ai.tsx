@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Check, Loader2, Plus, Sparkles } from "lucide-react";
 import { applyAiAction } from "@/app/actions/ai";
 import type { RaporAi } from "@/lib/ai-actions";
@@ -11,6 +12,7 @@ export function RaporAiCard() {
   const [state, setState] = useState<"loading" | "idle" | "busy">("loading");
   const [left, setLeft] = useState<number | null>(1);
   const [err, setErr] = useState("");
+  const [topup, setTopup] = useState(false);
   const [added, setAdded] = useState<Record<number, "busy" | "ok" | string>>({});
   useEffect(() => {
     fetch("/api/ai/rapor")
@@ -25,7 +27,8 @@ export function RaporAiCard() {
     setState("busy");
     setErr("");
     const x = await fetch("/api/ai/rapor", { method: "POST" });
-    const j = (await x.json().catch(() => ({}))) as { rapor?: RaporAi; error?: string };
+    const j = (await x.json().catch(() => ({}))) as { rapor?: RaporAi; error?: string; topup?: boolean };
+    setTopup(!!j.topup);
     if (j.rapor) setR(j.rapor);
     else setErr(j.error ?? "Belum berhasil. Coba lagi.");
     setState("idle");
@@ -56,7 +59,16 @@ export function RaporAiCard() {
           <>
             <p className="mt-2 text-lg font-bold">Biar AI membaca minggu Anda</p>
             <p className="mt-1 text-sm text-white/75">Rencana, kebiasaan, syukur, dan keuangan 7 hari terakhir dirangkum jadi rapor, lengkap dengan 3 saran untuk minggu depan.</p>
-            {err && <p className="mt-2 rounded-xl bg-white/10 px-3 py-2 text-sm">{err}</p>}
+            {err && (
+              <p className="mt-2 rounded-xl bg-white/10 px-3 py-2 text-sm">
+                {err}{" "}
+                {topup && (
+                  <Link href="/beli/kredit" className="font-bold text-gold underline">
+                    Tambah Kredit AI
+                  </Link>
+                )}
+              </p>
+            )}
             <button type="button" onClick={make} disabled={state === "busy" || left === 0} className="btn-gold mt-4">
               {state === "busy" ? (
                 <>

@@ -14,6 +14,7 @@ import { getMyTeamTasks, isLate } from "./team";
 import { todayJakarta } from "./format";
 import { PLACEMENT_COPY, PLACEMENT_KEY, type Placement } from "./placement";
 import { rupiah } from "./format";
+import { AI_CREDIT_COST, DEFAULT_MONTHLY_CREDITS } from "./ai-actions";
 
 /** Model hemat untuk pekerjaan harian (curhat, catat, foto nota, pengingat). */
 export const AI_MODEL = "claude-haiku-5-5";
@@ -27,7 +28,8 @@ export type AiFeature = "ai_messages" | "ai_journal" | "ai_receipt" | "ai_coach"
  * Aktif hanya bila ANTHROPIC_API_KEY diisi DAN AI_FEATURES=on di Vercel,
  * jadi memasang kunci saja tidak langsung memunculkan fitur AI.
  */
-export const aiConfigured = () => !!process.env.ANTHROPIC_API_KEY && process.env.AI_FEATURES === "on";
+export const aiFlagOn = () => /^(on|true|1|yes|ya)$/i.test((process.env.AI_FEATURES ?? "").trim().replace(/^["']|["']$/g, ""));
+export const aiConfigured = () => !!process.env.ANTHROPIC_API_KEY?.trim() && aiFlagOn();
 
 /**
  * Kepribadian & gaya Asisten (bisa diubah super admin di Admin > Pengaturan, kunci app_settings "ai_persona").
@@ -90,23 +92,95 @@ function periodStart(feature: AiFeature) {
   return new Date(Date.parse(`${today}T00:00:00+07:00`) - dow * 86_400_000).toISOString();
 }
 
-/** Pemakaian & batas satu fitur AI. limit 0 = terkunci (bukan Pro AI), null = tanpa batas. */
-export async function aiQuota(supabase: SupabaseClient, feature: AiFeature = "ai_messages") {
+/** Awal bulan ini (WIB): dasar kuota kredit bulanan Pro AI. */
+function monthStart() {
+  return new Date(`${todayJakarta().slice(0, 7)}-01T00:00:00+07:00`).toISOString();
+}
+
+/** Saldo Kredit AI tambahan (hasil beli top-up). 0 bila SQL 047 belum dijalankan. */
+export async function creditBalance(supabase: SupabaseClient): Promise<number> {
+  const { data, error } = await supabase.rpc("ai_credit_balance");
+  return error ? 0 : Number(data) || 0;
+}
+
+export type AiQuota = {
+  /** Pemakaian & batas harian fitur ini (null = tanpa batas, 0 = terkunci/bukan Pro). */
+  used: number;
+  limit: number | null;
+  left: number | null;
+  /** Kredit yang dipakai satu kali pakai fitur ini. */
+  cost: number;
+  /** Kredit bulanan bawaan paket (null = tanpa batas) & sisanya. */
+  pool: number | null;
+  poolLeft: number | null;
+  /** Saldo Kredit AI tambahan. */
+  balance: number;
+  /** Sumber pemakaian berikutnya: kuota paket, kredit tambahan, atau null (habis). */
+  source: "plan" | "topup" | null;
+  ok: boolean;
+};
+
+/**
+ * Pemakaian & batas satu fitur AI.
+ * Urutan: kuota bulanan paket dulu (dan batas harian sebagai batas wajar),
+ * lalu Kredit AI tambahan yang dibeli. Habis semua → tawarkan Tambah Kredit AI.
+ */
+export async function aiQuota(supabase: SupabaseClient, feature: AiFeature = "ai_messages"): Promise<AiQuota> {
+  const cost = AI_CREDIT_COST[feature] ?? 1;
   const limit = await getLimit(feature);
-  if (limit === 0) return { used: 0, limit, left: 0 };
-  const { data, error } = await supabase.from("ai_usage").select("units").eq("feature", feature).gte("created_at", periodStart(feature)).limit(2000);
-  const used = error ? 0 : (data ?? []).reduce((n, r) => n + (Number(r.units) || 1), 0);
-  return { used, limit, left: limit == null ? null : Math.max(0, limit - used) };
+  if (limit === 0) return { used: 0, limit, left: 0, cost, pool: 0, poolLeft: 0, balance: 0, source: null, ok: false };
+  const settings = await getSettings().catch(() => ({}) as Record<string, unknown>);
+  const rawPool = settings.ai_monthly_credits;
+  const pool = rawPool === null || rawPool === "" ? null : Number(rawPool ?? DEFAULT_MONTHLY_CREDITS);
+  const [daily, month, balance] = await Promise.all([
+    supabase.from("ai_usage").select("units").eq("feature", feature).gte("created_at", periodStart(feature)).limit(2000),
+    cost > 0 && pool != null ? supabase.from("ai_usage").select("credits").eq("source", "plan").gte("created_at", monthStart()).limit(5000) : Promise.resolve({ data: [], error: null }),
+    creditBalance(supabase),
+  ]);
+  const used = daily.error ? 0 : (daily.data ?? []).reduce((n, r) => n + (Number(r.units) || 1), 0);
+  const left = limit == null ? null : Math.max(0, limit - used);
+  // Sebelum SQL 047 kolom credits belum ada: kuota bulanan belum berlaku.
+  const poolUsed = month.error ? 0 : ((month.data ?? []) as { credits?: number }[]).reduce((n, r) => n + (Number(r.credits) || 0), 0);
+  const poolLeft = pool == null || month.error ? null : Math.max(0, pool - poolUsed);
+  const inPlan = (left == null || left > 0) && (cost === 0 || poolLeft == null || poolLeft >= cost);
+  const source = inPlan ? "plan" : cost > 0 && balance >= cost ? "topup" : null;
+  return { used, limit, left, cost, pool, poolLeft, balance, source, ok: source != null };
+}
+
+/**
+ * Bayar satu pemakaian: dari kredit tambahan bila kuota paket habis.
+ * Mengembalikan false bila saldo kredit ternyata tidak cukup.
+ */
+export async function chargeAi(supabase: SupabaseClient, q: AiQuota, feature: AiFeature): Promise<boolean> {
+  if (q.source !== "topup") return q.source === "plan";
+  const { data, error } = await supabase.rpc("ai_credit_spend", { n: q.cost, what: feature });
+  return !error && data === true;
 }
 
 /** Catat satu pemakaian AI (dasar kuota & biaya). */
-export async function recordUsage(supabase: SupabaseClient, feature: AiFeature, model: string, usage?: { input_tokens?: number | null; output_tokens?: number | null } | null, units = 1): Promise<number | null> {
-  const { data } = await supabase.from("ai_usage").insert({ feature, units, model, input_tokens: usage?.input_tokens ?? null, output_tokens: usage?.output_tokens ?? null }).select("id").maybeSingle();
+export async function recordUsage(
+  supabase: SupabaseClient,
+  feature: AiFeature,
+  model: string,
+  usage?: { input_tokens?: number | null; output_tokens?: number | null } | null,
+  units = 1,
+  q?: Pick<AiQuota, "cost" | "source"> | null,
+): Promise<number | null> {
+  const row = { feature, units, model, input_tokens: usage?.input_tokens ?? null, output_tokens: usage?.output_tokens ?? null };
+  const credits = q ? (q.source === "plan" ? q.cost * units : 0) : (AI_CREDIT_COST[feature] ?? 1) * units;
+  const first = await supabase.from("ai_usage").insert({ ...row, credits, source: q?.source ?? "plan" }).select("id").maybeSingle();
+  if (!first.error) return (first.data?.id as number | undefined) ?? null;
+  // SQL 047 belum dijalankan: simpan tanpa kolom kredit.
+  const { data } = await supabase.from("ai_usage").insert(row).select("id").maybeSingle();
   return (data?.id as number | undefined) ?? null;
 }
 
-/** Pesan saat kuota habis. */
-export const quotaMsg = (limit: number | null, what = "pesan") => `Kuota ${limit} ${what} hari ini sudah habis. Besok terisi lagi ya. Semua fitur lain tetap bisa dipakai seperti biasa.`;
+/** Pesan saat kuota & kredit habis. */
+export function outOfCredit(q: AiQuota, what = "pesan") {
+  if (q.left === 0) return `Batas wajar ${q.limit} ${what} hari ini sudah tercapai. Besok terisi lagi, atau tambah Kredit AI untuk lanjut sekarang.`;
+  return `Kredit AI bulan ini sudah terpakai semua. Tambah Kredit AI untuk lanjut, atau tunggu kuota baru tanggal 1. Semua fitur lain tetap bisa dipakai seperti biasa.`;
+}
+
 
 /** Ringkasan data pengguna untuk personalisasi (hanya jika pengguna mengizinkan). */
 export async function buildUserContext(): Promise<string> {

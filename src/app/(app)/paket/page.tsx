@@ -1,7 +1,7 @@
 import { PromoBadge } from "@/components/promo-badge";
 import Link from "next/link";
 import { Check, Crown, Minus, Sparkles } from "lucide-react";
-import { PRO_PERKS } from "@/lib/pro-ai";
+import { PRO_PERKS, proFairUse } from "@/lib/pro-ai";
 import { PageHeader } from "@/components/ui";
 import { couponInfo, getAccount, getFeatures, getSettings, limitFor, visibleFeatures, type PlanFeature } from "@/lib/plans";
 import { ProPitch } from "@/components/ai/pro-pitch";
@@ -128,6 +128,7 @@ export default async function PlansPage() {
                 </li>
               ))}
             </ul>
+            <p className="mt-3 text-xs text-white/70">🔋 {proFairUse(settings)}</p>
             <div className="mt-auto pt-5">
               {isPro ? (
                 <>
@@ -140,6 +141,7 @@ export default async function PlansPage() {
                       </a>
                     )}
                     <Link href="/beli/pro" className="text-sm font-medium text-white/80 underline-offset-2 hover:underline">Perpanjang</Link>
+                    <Link href="/beli/kredit" className="text-sm font-medium text-white/80 underline-offset-2 hover:underline">Tambah Kredit AI</Link>
                   </div>
                 </>
               ) : (

@@ -6,7 +6,7 @@ import { WaStatus } from "./wa-status";
 import { AssistantForm } from "./assistant-form";
 import { assistantConfig } from "@/lib/assistant-config";
 import { AiPersonaForm } from "./ai-persona-form";
-import { AI_PERSONA_DEFAULT } from "@/lib/ai";
+import { AI_PERSONA_DEFAULT, aiFlagOn } from "@/lib/ai";
 
 export const metadata = { title: "Admin · Paket" };
 
@@ -21,7 +21,7 @@ export default async function AdminPlans() {
             { label: "CRON_SECRET", ok: !!process.env.CRON_SECRET },
             { label: "SUPABASE_SERVICE_ROLE_KEY", ok: !!process.env.SUPABASE_SERVICE_ROLE_KEY },
             { label: "ANTHROPIC_API_KEY (AI)", ok: !!process.env.ANTHROPIC_API_KEY },
-            { label: "AI_FEATURES = on", ok: process.env.AI_FEATURES === "on" },
+            { label: "AI_FEATURES = on", ok: aiFlagOn() },
           ]}
         />
       )}

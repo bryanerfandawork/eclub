@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
-import { AI_MODEL, AI_SMART, aiConfigured, aiQuota, buildTodayContext, buildUserContext, quotaMsg, recordUsage, systemPrompt } from "@/lib/ai";
+import { AI_MODEL, AI_SMART, aiConfigured, aiQuota, buildTodayContext, buildUserContext, chargeAi, outOfCredit, recordUsage, systemPrompt } from "@/lib/ai";
 import { DATA_SEP, MODES, cleanActions, type ChatMode } from "@/lib/ai-actions";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
@@ -97,7 +97,9 @@ export async function POST(req: Request) {
 
   const q = await aiQuota(supabase, feature);
   if (q.limit === 0) return NextResponse.json({ error: "Asisten AI khusus member EClub Pro AI.", pro: false }, { status: 403 });
-  if (q.left === 0) return NextResponse.json({ error: quotaMsg(q.limit, mode === "coach" ? "sesi coach" : "pesan") }, { status: 429 });
+  const what = mode === "coach" ? "sesi coach" : "pesan";
+  if (!q.ok) return NextResponse.json({ error: outOfCredit(q, what), topup: true }, { status: 429 });
+  if (!(await chargeAi(supabase, q, feature))) return NextResponse.json({ error: outOfCredit({ ...q, left: null }, what), topup: true }, { status: 429 });
 
   const { data: past } = await supabase.from("ai_messages").select("role, content").order("created_at", { ascending: false }).limit(12);
   const history = (past ?? []).reverse() as { role: "user" | "assistant"; content: string }[];
@@ -105,7 +107,7 @@ export async function POST(req: Request) {
 
   // Catat lebih dulu agar kuota tidak bisa diakali dengan kirim bersamaan.
   const model = mode === "coach" ? AI_SMART : AI_MODEL;
-  const [{ error: insErr }, usageId] = await Promise.all([supabase.from("ai_messages").insert({ role: "user", content: message, mode }), recordUsage(supabase, feature, model)]);
+  const [{ error: insErr }, usageId] = await Promise.all([supabase.from("ai_messages").insert({ role: "user", content: message, mode }), recordUsage(supabase, feature, model, null, 1, q)]);
   if (insErr) return NextResponse.json({ error: "Gagal menyimpan pesan. Pastikan SQL 046 sudah dijalankan." }, { status: 500 });
 
   const [profile, today] = await Promise.all([buildUserContext().catch(() => ""), buildTodayContext().catch(() => "")]);
@@ -179,8 +181,7 @@ ${today}`;
         console.error("AI error", e);
         controller.enqueue(encoder.encode((text ? "\n\n" : "") + "⚠️ " + msg));
       } finally {
-        const left = q.left == null ? null : Math.max(0, q.left - 1);
-        controller.enqueue(encoder.encode(DATA_SEP + JSON.stringify({ actions, feature, left, limit: q.limit })));
+        controller.enqueue(encoder.encode(DATA_SEP + JSON.stringify({ actions, feature, quota: await aiQuota(supabase, feature).catch(() => null) })));
         controller.close();
       }
     },

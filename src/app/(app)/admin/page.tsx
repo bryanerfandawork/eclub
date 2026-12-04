@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Admin" };
 
-type AiUsage = { today: number; month: number; pro_members?: number; users?: number; tokens_in?: number; tokens_out?: number; by_model?: { model: string | null; tokens_in: number; tokens_out: number }[] };
+type AiUsage = { today: number; month: number; pro_members?: number; users?: number; tokens_in?: number; tokens_out?: number; by_model?: { model: string | null; tokens_in: number; tokens_out: number }[]; credits_sold?: number; credits_used?: number };
 type Stats = { users: number; plus: number; new_7d: number; dreams: number; daily_done_7d: number; assessments: number };
 
 export default async function AdminHome() {
@@ -63,6 +63,11 @@ export default async function AdminHome() {
           <p className="text-muted">
             30 hari <b className="text-heading">{ai.month}</b> pemakaian{ai.users != null ? ` · ${ai.users} orang` : ""}
           </p>
+          {ai.credits_sold != null && (
+            <p className="text-muted">
+              Kredit AI tambahan 30 hari: terjual <b className="text-heading">{ai.credits_sold}</b> · terpakai <b className="text-heading">{ai.credits_used ?? 0}</b>
+            </p>
+          )}
           <p className="text-muted">
             Perkiraan biaya 30 hari <b className="text-heading">${aiCostUsd.toFixed(2)}</b> (±Rp{Math.round(aiCostUsd * 18500).toLocaleString("id-ID")})
           </p>

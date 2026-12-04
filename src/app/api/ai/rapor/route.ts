@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
-import { AI_SMART, aiConfigured, aiQuota, buildTodayContext, buildUserContext, recordUsage, systemPrompt } from "@/lib/ai";
+import { AI_SMART, aiConfigured, aiQuota, buildTodayContext, buildUserContext, chargeAi, outOfCredit, recordUsage, systemPrompt } from "@/lib/ai";
 import { todayJakarta } from "@/lib/format";
 import type { RaporAi } from "@/lib/ai-actions";
 import { isDemoMode } from "@/lib/supabase/config";
@@ -83,8 +83,9 @@ export async function POST() {
   if (!user) return NextResponse.json({ error: "Silakan masuk dulu." }, { status: 401 });
   const q = await aiQuota(supabase, "ai_rapor");
   if (q.limit === 0) return NextResponse.json({ error: "Rapor AI khusus member EClub Pro AI.", pro: false }, { status: 403 });
-  if (q.left === 0) return NextResponse.json({ error: "Rapor AI minggu ini sudah dibuat. Minggu depan bisa dibuat lagi." }, { status: 429 });
-  const usageId = await recordUsage(supabase, "ai_rapor", AI_SMART);
+  if (!q.ok) return NextResponse.json({ error: q.left === 0 ? "Rapor AI minggu ini sudah dibuat. Minggu depan bisa dibuat lagi, atau tambah Kredit AI untuk membuat ulang." : outOfCredit(q), topup: true }, { status: 429 });
+  if (!(await chargeAi(supabase, q, "ai_rapor"))) return NextResponse.json({ error: outOfCredit({ ...q, left: null }), topup: true }, { status: 429 });
+  const usageId = await recordUsage(supabase, "ai_rapor", AI_SMART, null, 1, q);
 
   const [profile, today, week] = await Promise.all([buildUserContext().catch(() => ""), buildTodayContext().catch(() => ""), weekData(supabase)]);
   try {

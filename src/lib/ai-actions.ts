@@ -50,3 +50,35 @@ export function cleanActions(raw: unknown): AiAction[] {
 
 export type RaporAi = { judul: string; ringkasan: string; menang: string[]; perhatian: string[]; saran: { judul: string; alasan: string; rencana: string }[] };
 export type Nudge = { sapaan: string; poin: { teks: string; rencana: string }[] };
+
+/**
+ * Kredit AI: 1 kredit = 1 pesan biasa (Teman Cerita, Jurnal, Bantu tulis, Foto nota).
+ * Coach & Rapor memakai model pintar yang ±25x lebih mahal, jadi 25 kredit.
+ * Pengingat pagi & suara gratis (tidak memotong kredit).
+ */
+export const AI_CREDIT_COST: Record<string, number> = {
+  ai_messages: 1,
+  ai_journal: 1,
+  ai_receipt: 1,
+  ai_coach: 25,
+  ai_rapor: 25,
+  ai_voice: 0,
+  ai_reminder: 0,
+};
+/** Kredit bulanan bawaan Pro AI (bisa diubah di Admin > Paket). */
+export const DEFAULT_MONTHLY_CREDITS = 750;
+/** Paket Kredit AI tambahan bawaan (jumlah, harga coret, harga jual: bisa diubah di Admin > Paket). */
+export const CREDIT_PACKS = [
+  { product: "ai_credit_s", key: "s", name: "Kecil", qty: 200, list: 29000, price: 19000 },
+  { product: "ai_credit_m", key: "m", name: "Sedang", qty: 500, list: 69000, price: 45000 },
+  { product: "ai_credit_l", key: "l", name: "Besar", qty: 1000, list: 129000, price: 79000 },
+] as const;
+
+/** Paket kredit dengan angka terbaru dari pengaturan (app_settings ai_credit_<key>_qty/_list/_price). */
+export function creditPacks(settings: Record<string, unknown>) {
+  const num = (k: string, d: number) => {
+    const v = Number(settings[k]);
+    return Number.isFinite(v) && v >= 0 && settings[k] !== null && settings[k] !== "" && settings[k] !== undefined ? v : d;
+  };
+  return CREDIT_PACKS.map((p) => ({ ...p, qty: num(`ai_credit_${p.key}_qty`, p.qty), list: num(`ai_credit_${p.key}_list`, p.list), price: num(`ai_credit_${p.key}_price`, p.price) })).filter((p) => p.qty > 0 && p.price > 0);
+}
