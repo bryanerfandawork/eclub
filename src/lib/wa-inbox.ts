@@ -34,8 +34,10 @@ catat jualan 350rb, bensin 20rb, makan siang 25rb
 📝 *Rencana hari ini*:
 rencana: telepon supplier, kirim 5 paket
 
-✅ *Tandai selesai*:
-selesai supplier
+✅ *Tandai selesai* (rencana & tugas Aktivitas):
+selesai 1   ← nomor dari ringkasan pagi
+selesai supplier   ← atau kata kuncinya
+selesai   ← lihat daftar yang belum selesai
 
 🔁 *Kebiasaan*:
 centang olahraga
@@ -46,9 +48,40 @@ syukur: anak sehat, ada pelanggan baru
 🚫 Tidak ada transaksi hari ini:
 nihil
 
-Ketik *menu* untuk melihat panduan ini lagi.`;
+☀️ Ringkasan pagi: balas *stop pagi* untuk berhenti, *mulai pagi* untuk menyalakan lagi.
+
+Ketik *menu* untuk melihat panduan ini lagi.
+Panduan lengkap: https://www.eclub.co.id/panduan-wa`;
 
 type Admin = SupabaseClient;
+
+export const WA_FEATURE = "wa_assistant";
+type Prof = { plan?: string | null; plan_expires_at?: string | null; pro_until?: string | null; role?: string | null };
+
+/** Paket pengguna dari baris profil (service role). */
+export function tierOf(p: Prof): "free" | "plus" | "pro" {
+  const now = Date.now();
+  const plus = p.plan === "plus" && (!p.plan_expires_at || Date.parse(p.plan_expires_at) > now);
+  if (!plus) return "free";
+  return p.pro_until && Date.parse(p.pro_until) > now ? "pro" : "plus";
+}
+
+/**
+ * Siapa yang boleh memakai Asisten WhatsApp: diatur di Admin > Paket (fitur wa_assistant, kolom Gratis/Plus/Pro AI;
+ * 0 = tidak dapat). Sebelum SQL 050: khusus Pro AI. Admin selalu boleh (untuk uji coba).
+ */
+export async function waAllowedTiers(admin: Admin): Promise<Set<string>> {
+  const { data } = await admin.from("plan_features").select("free_limit, plus_limit, pro_limit, enforced").eq("key", WA_FEATURE).maybeSingle();
+  if (!data) return new Set(["pro"]);
+  if (data.enforced === false) return new Set(["free", "plus", "pro"]);
+  const on = (v: unknown) => v === null || v === undefined || Number(v) > 0;
+  const out = new Set<string>();
+  if (on(data.free_limit)) out.add("free");
+  if (on(data.plus_limit)) out.add("plus");
+  if (on(data.pro_limit === undefined ? data.plus_limit : data.pro_limit)) out.add("pro");
+  return out;
+}
+export const waCan = (p: Prof, tiers: Set<string>) => p.role === "admin" || p.role === "super_admin" || tiers.has(tierOf(p));
 type Who = { id: string; name: string; plan: string | null };
 
 const first = (n: string | null | undefined) => ((n ?? "").trim().split(/\s+/)[0] || "Kak");
@@ -63,7 +96,7 @@ const splitList = (t: string) =>
  * Nomor EClub juga dipakai admin untuk melayani member (konfirmasi bayar, pertanyaan). Jadi bot HANYA menjawab pesan
  * yang diawali kata perintah. Pesan lain dibiarkan untuk dibalas manusia.
  */
-const COMMAND = /^(menu|catat|rencana|plan|todo|tugas|selesai|done|beres|centang|kebiasaan|syukur|bersyukur|nihil|tidak ada transaksi)\b/i;
+const COMMAND = /^(menu|stop pagi|mulai pagi|catat|rencana|plan|todo|tugas|selesai|done|beres|centang|kebiasaan|syukur|bersyukur|nihil|tidak ada transaksi)\b/i;
 export const isWaCommand = (text: string) => COMMAND.test(text.trim());
 
 /** Proses satu pesan masuk. Mengembalikan teks balasan (null = bukan perintah, biarkan admin yang membalas). */
@@ -73,6 +106,11 @@ export async function handleWaMessage(admin: Admin, who: Who, raw: string): Prom
   const name = first(who.name);
   if (!isWaCommand(text)) return null;
   if (/^menu\b/i.test(low)) return `Halo ${name} 👋\n\n${WA_HELP}`;
+  if (/^(stop|mulai) pagi\b/i.test(low)) {
+    const on = /^mulai/i.test(low);
+    await admin.from("profiles").update({ wa_daily: on }).eq("id", who.id);
+    return on ? "☀️ Ringkasan pagi dinyalakan lagi. Sampai besok pagi!" : "👍 Ringkasan pagi dihentikan. Anda tetap bisa mencatat lewat WA kapan saja. Balas *mulai pagi* untuk menyalakan lagi.";
+  }
   if (/^(syukur|bersyukur|alhamdulillah)\b/i.test(low)) return syukur(admin, who, text.replace(/^(syukur|bersyukur)\s*[:\-]?\s*/i, ""));
   if (/^(rencana|plan|todo|to do|tugas)\b/i.test(low)) return rencana(admin, who, text.replace(/^(rencana|plan|todo|to do|tugas)\s*(hari ini)?\s*[:\-]?\s*/i, ""));
   if (/^(selesai|done|beres|sudah)\b/i.test(low)) return selesai(admin, who, text.replace(/^(selesai|done|beres|sudah)\s*[:\-]?\s*/i, ""));
@@ -125,25 +163,123 @@ async function rencana(admin: Admin, who: Who, body: string): Promise<string> {
   return `📝 ${take.length} rencana hari ini tersimpan:\n${take.map((t) => `• ${short(t, 60)}`).join("\n")}${note}\n\nKalau sudah beres, balas *selesai* + kata kuncinya.`;
 }
 
-type Plan = { id: string; title: string; done: boolean; status?: string | null };
+type Plan = { id: string; title: string; done: boolean; status?: string | null; action_date: string };
+type TaskRow = { id: string; title: string; plan_date: string; due_date: string | null; status: string; workspace_id: string; created_by: string | null; assignee_id: string | null; archived?: boolean; workspaces: { name: string; archived: boolean; owner_id: string; require_proof?: boolean } | null };
+
+/** Satu baris daftar kerja: rencana pribadi atau tugas Aktivitas. Nomor urutnya dipakai "selesai 2". */
+export type OpenItem = { kind: "plan" | "task"; id: string; title: string; date: string; late: boolean; ws?: string; wsId?: string; proof?: boolean; notify?: string[] };
+
+/** Rencana & tugas yang belum selesai: hari ini dulu, lalu yang terlewat (paling lama di atas). Maks. 7 hari ke belakang untuk rencana pribadi. */
+export async function openItems(admin: Admin, uid: string): Promise<OpenItem[]> {
+  const today = todayJakarta();
+  const [{ data: pl }, { data: tk }] = await Promise.all([
+    admin.from("daily_actions").select("*").eq("user_id", uid).lte("action_date", today).gte("action_date", todayJakarta(-7)).order("action_date").order("created_at"),
+    admin.from("ws_tasks").select("*, workspaces(name, archived, owner_id, require_proof)").eq("assignee_id", uid).eq("status", "open").lte("plan_date", today).order("plan_date").limit(40),
+  ]);
+  const plans: OpenItem[] = ((pl ?? []) as Plan[])
+    .filter((p) => !p.done && p.status !== "closed")
+    .map((p) => ({ kind: "plan", id: p.id, title: p.title, date: p.action_date, late: p.action_date < today }));
+  const tasks: OpenItem[] = ((tk ?? []) as TaskRow[])
+    .filter((t) => t.workspaces && !t.workspaces.archived && !t.archived)
+    .map((t) => ({
+      kind: "task",
+      id: t.id,
+      title: t.title,
+      date: t.plan_date,
+      late: t.plan_date < today || (!!t.due_date && t.due_date < today),
+      ws: t.workspaces!.name,
+      wsId: t.workspace_id,
+      proof: !!t.workspaces!.require_proof,
+      notify: [t.created_by, t.workspaces!.owner_id].filter((x): x is string => !!x && x !== uid),
+    }));
+  const all = [...plans, ...tasks];
+  return [...all.filter((x) => !x.late), ...all.filter((x) => x.late).sort((a, b) => a.date.localeCompare(b.date))].slice(0, 15);
+}
+
+const daysAgo = (d: string) => Math.max(1, Math.round((Date.parse(todayJakarta()) - Date.parse(d)) / 86_400_000));
+const itemLine = (x: OpenItem, i: number) => `${i + 1}. ${x.late ? "⚠️ " : ""}${short(x.title, 55)}${x.ws ? ` _(${short(x.ws, 20)})_` : ""}${x.late ? ` _terlewat ${daysAgo(x.date)} hari_` : ""}`;
 
 async function selesai(admin: Admin, who: Who, body: string): Promise<string> {
-  const today = todayJakarta();
-  const { data } = await admin.from("daily_actions").select("*").eq("user_id", who.id).lte("action_date", today).gte("action_date", todayJakarta(-7)).order("action_date", { ascending: false });
-  const open = ((data ?? []) as Plan[]).filter((p) => !p.done && p.status !== "closed");
+  const open = await openItems(admin, who.id);
   if (!open.length) return "Semua rencana sudah beres 🎉 Mau tambah? Balas *rencana: ...*";
   const q = body.toLowerCase().trim();
-  const list = () => open.slice(0, 8).map((p, i) => `${i + 1}. ${short(p.title, 50)}`).join("\n");
-  if (!q) return `Rencana yang belum selesai:\n${list()}\n\nBalas *selesai* + nomor atau kata kuncinya, contoh: *selesai 1* atau *selesai semua*.`;
-  let pick: Plan[] = [];
+  const list = () => open.map(itemLine).join("\n");
+  if (!q) return `Yang belum selesai:\n${list()}\n\nBalas *selesai* + nomor atau kata kuncinya, contoh: *selesai 1* atau *selesai 1 3*.`;
+  let pick: OpenItem[] = [];
   if (/^semua$/.test(q)) pick = open;
-  else if (/^[\d\s,]+$/.test(q)) pick = q.split(/[\s,]+/).map(Number).map((n) => open.slice(0, 8)[n - 1]).filter(Boolean);
+  else if (/^[\d\s,]+$/.test(q)) pick = [...new Set(q.split(/[\s,]+/).map(Number))].map((n) => open[n - 1]).filter(Boolean);
   else pick = open.filter((p) => p.title.toLowerCase().includes(q)).slice(0, 1);
-  if (!pick.length) return `Tidak ketemu rencana "${short(body, 30)}". Yang belum selesai:\n${list()}`;
-  const { error } = await admin.from("daily_actions").update({ done: true }).in("id", pick.map((p) => p.id)).eq("user_id", who.id);
-  if (error) return "Maaf, belum berhasil ditandai. Coba lagi ya.";
-  const left = open.length - pick.length;
-  return `✅ Selesai: ${pick.map((p) => short(p.title, 40)).join(", ")}.${left ? ` Tinggal ${left} lagi.` : " Semua beres, hebat! 🎉"}`;
+  if (!pick.length) return `Tidak ketemu "${short(body, 30)}". Yang belum selesai:\n${list()}`;
+  const done: string[] = [];
+  const needApp: OpenItem[] = [];
+  const plans = pick.filter((p) => p.kind === "plan");
+  if (plans.length) {
+    const { error } = await admin.from("daily_actions").update({ done: true }).in("id", plans.map((p) => p.id)).eq("user_id", who.id);
+    if (!error) done.push(...plans.map((p) => p.title));
+  }
+  for (const t of pick.filter((p) => p.kind === "task")) {
+    // Aktivitas yang mewajibkan bukti selesai: harus lewat aplikasi (isi link/rangkuman hasil).
+    if (t.proof) { needApp.push(t); continue; }
+    const { error } = await admin.from("ws_tasks").update({ status: "done" }).eq("id", t.id).eq("assignee_id", who.id).eq("status", "open");
+    if (error) continue;
+    done.push(t.title);
+    if (t.notify?.length)
+      await admin.from("notifications").insert([...new Set(t.notify)].map((user_id) => ({ user_id, title: `✅ Tugas selesai · ${t.ws ?? "Aktivitas"}`, body: `${first(who.name)}: ${t.title} (lewat WhatsApp)`, url: `/tim/${t.wsId}/tugas/${t.id}` })));
+  }
+  const left = open.length - done.length;
+  return [
+    done.length ? `✅ Selesai: ${done.map((t) => short(t, 40)).join(", ")}.${left ? ` Tinggal ${left} lagi.` : " Semua beres, hebat! 🎉"}` : "",
+    needApp.length ? `📎 ${needApp.map((t) => short(t.title, 40)).join(", ")} perlu bukti hasil kerja. Tandai selesai di aplikasi: ${SITE()}/tim/${needApp[0].wsId}/tugas/${needApp[0].id}` : "",
+  ].filter(Boolean).join("\n\n") || "Maaf, belum berhasil ditandai. Coba lagi ya.";
+}
+
+/**
+ * Ringkasan pagi untuk Asisten WhatsApp: daftar kerja hari ini + yang terlewat (⚠️), kebiasaan, acara,
+ * lalu link penting dan cara membalas. null = tidak ada yang perlu dikirim (tetap dikirim sapaan singkat).
+ */
+export async function morningBrief(admin: Admin, uid: string, name: string): Promise<string> {
+  const today = todayJakarta();
+  const start = new Date(`${today}T00:00:00+07:00`).toISOString();
+  const end = new Date(`${todayJakarta(1)}T00:00:00+07:00`).toISOString();
+  const [items, { data: hb }, { data: own }, { data: gs }] = await Promise.all([
+    openItems(admin, uid),
+    admin.from("habits").select("name, emoji").eq("user_id", uid).eq("archived", false),
+    admin.from("agenda").select("id, title, starts_at, all_day").eq("owner_id", uid).gte("starts_at", start).lt("starts_at", end),
+    admin.from("agenda_guests").select("agenda_id, status").eq("user_id", uid).neq("status", "declined"),
+  ]);
+  type Ag = { id: string; title: string; starts_at: string; all_day: boolean };
+  let agenda = (own ?? []) as Ag[];
+  const guestIds = ((gs ?? []) as { agenda_id: string }[]).map((g) => g.agenda_id).filter((id) => !agenda.some((a) => a.id === id));
+  if (guestIds.length) {
+    const { data } = await admin.from("agenda").select("id, title, starts_at, all_day").in("id", guestIds.slice(0, 50)).gte("starts_at", start).lt("starts_at", end);
+    agenda = [...agenda, ...((data ?? []) as Ag[])];
+  }
+  agenda.sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  const habits = (hb ?? []) as { name: string; emoji: string }[];
+  const todays = items.filter((x) => !x.late);
+  const late = items.filter((x) => x.late);
+  const jam = (iso: string) => new Date(iso).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
+  const tgl = new Date(`${today}T00:00:00+07:00`).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Jakarta" });
+  const parts: string[] = [`Selamat pagi, ${first(name)} ☀️\nIni daftar Anda untuk *${tgl}*:`];
+  if (agenda.length) parts.push(`🗓️ *Acara*\n${agenda.slice(0, 6).map((a) => `• ${a.all_day ? "Seharian" : jam(a.starts_at)} ${short(a.title, 50)}`).join("\n")}`);
+  if (todays.length) parts.push(`📝 *Hari ini*\n${todays.map((x) => itemLine(x, items.indexOf(x))).join("\n")}`);
+  if (late.length) parts.push(`⚠️ *Terlewat* (selesaikan, atau tutup di aplikasi kalau sudah tidak perlu)\n${late.map((x) => itemLine(x, items.indexOf(x))).join("\n")}`);
+  if (!items.length) parts.push("📝 Belum ada rencana untuk hari ini. Tulis 1–3 hal terpenting dengan membalas:\n*rencana: ...*");
+  if (habits.length) parts.push(`🔁 *Kebiasaan*\n${habits.slice(0, 8).map((h) => `${h.emoji} ${h.name}`).join(" · ")}`);
+  parts.push(
+    [
+      "💬 *Cukup balas pesan ini, EClub yang mencatat:*",
+      items.length ? "• *selesai 1* (pakai nomor di atas)" : "",
+      "• *rencana: ...* untuk menambah rencana",
+      habits.length ? `• *centang ${habits[0].name.toLowerCase()}*` : "",
+      "• *catat jualan 350rb, bensin 20rb*",
+      "• *syukur: ...*",
+    ]
+      .filter(Boolean)
+      .join("\n"),
+  );
+  parts.push(`🔗 Hari ini: ${SITE()}/today\n💰 Keuangan: ${SITE()}/keuangan\n✨ Mimpi: ${SITE()}/goals\n📖 Panduan: ${SITE()}/panduan-wa\n\nTidak ingin ringkasan pagi? Balas *stop pagi*.`);
+  return parts.join("\n\n");
 }
 
 async function kebiasaan(admin: Admin, who: Who, body: string): Promise<string> {

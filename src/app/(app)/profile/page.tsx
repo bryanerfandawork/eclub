@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChevronRight, Crown, FileText, LogOut, Mail, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
 import { aiConfigured } from "@/lib/ai";
 import { PlanBadge } from "@/components/plan-badge";
-import { getAccount, getSettings, isAdmin, communityWaUrl, waInboxNumber } from "@/lib/plans";
+import { getAccount, getSettings, isAdmin, communityWaUrl, waInboxNumber, canUseWaAssistant } from "@/lib/plans";
 import { WaInboxCard } from "@/components/wa-inbox-card";
 import { signOut } from "@/app/actions/auth";
 import { PageHeader } from "@/components/ui";
@@ -110,7 +110,7 @@ export default async function ProfilePage() {
           {team.ready && <UsernameForm current={team.username} />}
           <PushToggle publicKey={vapid} />
           <WhatsAppForm s={wa} />
-          {wa.whatsapp && <WaInboxCard number={waInboxNumber(settings)} />}
+          <WaInboxCard number={waInboxNumber(settings)} allowed={await canUseWaAssistant()} />
           <BioForm bio={bio} />
         </div>
       </div>
