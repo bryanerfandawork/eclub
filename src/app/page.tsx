@@ -37,6 +37,7 @@ import {
   PiggyBank,
   HandHeart,
   FileSpreadsheet,
+  FileText,
   Briefcase,
   Smartphone,
   Monitor,
@@ -111,6 +112,7 @@ const FEATURE_GROUPS: { step: string; items: Feature[] }[] = [
       { icon: BarChart3, title: "Rapor Mingguan & Gambaran Besar", desc: "Setiap Minggu: berapa persen rencana selesai dan mimpi mana paling maju. Home merangkum posisi SEF, kekayaan bersih, dan utang-piutang.", plan: "Gratis" },
       { icon: Wallet, title: "Laba Rugi & HPP", desc: "Hitung HPP per produk, simpan daftar produk, dan lihat laba rugi otomatis yang bisa dicetak.", plan: "Gratis + Plus" },
       { icon: FileSpreadsheet, title: "Laporan Keuangan Lengkap", desc: "Arus kas, laba rugi, dan neraca otomatis dari catatan harian. Unduh Excel atau PDF.", plan: "Plus" },
+      { icon: FileText, title: "CV Otomatis", desc: "Aktivitas, project, acara, kelas, dan sertifikat Anda tersusun jadi CV standar perusahaan, lengkap dengan tanggal, narasi capaian, dan analisis kelebihan. Anda yang memilih isinya, lalu simpan PDF.", plan: "Plus" },
       { icon: BookOpen, title: "Kelas Berjenjang & Sertifikat", desc: "Kelas mengikuti tahapan SEF. Tuntaskan satu tahap, dapat sertifikat yang bisa dicek keasliannya.", plan: "Gratis + Plus" },
       { icon: Users, title: "Mentoring, Event & Komunitas", desc: "Sesi 1-on-1, workshop di kota Anda, dan ruang berbagi dengan sesama member.", plan: "Gratis + Plus" },
       { icon: HandCoins, title: "Affiliate & Kupon", desc: "Member Plus punya link dan kupon sendiri. Teman hemat, Anda dapat bagi hasil.", plan: "Plus" },
@@ -130,6 +132,7 @@ const AI_GROUP: { step: string; items: Feature[] } = {
     { icon: Briefcase, title: "Coach bisnis", desc: "SWOT, harga jual, strategi naik level SEF, rencana 90 hari, dan rencana pelunasan utang.", plan: "Pro AI" },
     { icon: Gem, title: "Analisis & simulasi mimpi", desc: "\"Bulan ini boros di mana?\" \"Kalau nabung 500rb, kapan tercapai?\" Dijawab dari data Anda sendiri.", plan: "Pro AI" },
     { icon: Sparkles, title: "Bantu tulis", desc: "Caption jualan, pesan tagihan yang sopan, bio usaha, dan penawaran kerja sama.", plan: "Pro AI" },
+    { icon: FileText, title: "CV dipoles AI", desc: "AI menulis ringkasan profil, memoles narasi capaian, dan menganalisis CV Anda: kelebihan, kekurangan, dan posisi yang cocok.", plan: "Pro AI" },
   ],
 };
 
@@ -282,6 +285,7 @@ export default async function Home() {
     "Tes Gaya Diri lengkap + 8 Wheel Entrepreneur",
     "9 ide income personal di Peta Income",
     "Kelas khusus Plus & sertifikat tahap SEF",
+    "CV otomatis standar perusahaan dari aktivitas, kelas & sertifikat (cetak PDF)",
     "Harga khusus mentoring & event",
     `Kupon pribadi: teman hemat ${couponOff}%, Anda dapat bagi hasil ${rate}%`,
     "Bantuan prioritas lewat WhatsApp",

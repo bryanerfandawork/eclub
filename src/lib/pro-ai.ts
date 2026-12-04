@@ -10,6 +10,7 @@ export const PRO_PERKS: { emoji: string; title: string; desc: string }[] = [
   { emoji: "💎", title: "Simulasi mimpi", desc: "\"Kalau nabung 500rb, kapan tercapai?\" Langsung dihitung dari target mimpi Anda." },
   { emoji: "🧭", title: "Coach bisnis", desc: "SWOT, harga jual, rencana 90 hari dari posisi SEF, dan rencana pelunasan utang." },
   { emoji: "✍️", title: "Bantu tulis", desc: "Caption jualan, pesan tagihan yang sopan, bio usaha, penawaran kerja sama." },
+  { emoji: "📄", title: "CV dipoles AI", desc: "Ringkasan profil, narasi capaian, dan analisis CV ditulis AI dari perjalanan Anda di EClub." },
 ];
 
 /** Ke mana hasil obrolan Pro AI masuk: semuanya tersambung ke fitur yang sudah ada. */

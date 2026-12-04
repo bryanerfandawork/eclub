@@ -50,6 +50,7 @@ export const DEFAULT_FEATURES: PlanFeature[] = [
   { key: "team_workspace", label: "Aktivitas", description: "Buat aktivitas (perusahaan, project, kuliah, komunitas, pengajian, dll.), undang orang, bagi tugas & diskusi. Anggota yang diundang boleh akun gratis.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 38 },
   { key: "agenda", label: "Acara & pengingat", description: "Buat acara (rapat, kajian, janji temu) dengan tanggal, jam, pengingat HP, dan undang orang lain. Yang diundang boleh akun gratis: tetap bisa menjawab hadir, diingatkan, dan melihatnya di Hari ini.", free_limit: 0, plus_limit: null, unit: "acara mendatang", enforced: true, sort: 39 },
   { key: "calendar_sync", label: "Sambung Google Calendar", description: "Acara EClub tampil di Google/Apple Calendar, dan acara dari Google Calendar otomatis masuk ke EClub.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 40 },
+  { key: "cv", label: "CV otomatis", description: "CV standar perusahaan (ramah ATS) yang tersusun dari Aktivitas, Acara, kelas, dan sertifikat Anda. Anda memilih mana yang masuk, lengkap dengan narasi capaian, analisis kelebihan & kekurangan, dan cetak PDF. Pro AI: AI memoles narasi & ringkasan.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 41 },
   { key: "community", label: "Komunitas & event gratis", description: "Circle per fase SEF, event terbuka", free_limit: null, plus_limit: null, unit: null, enforced: true, sort: 85 },
   { key: "mentoring_price", label: "Harga khusus mentoring & event", description: "Potongan harga sesi 1-on-1 dan webinar berbayar", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 86 },
   { key: "affiliate", label: "Program affiliate", description: "Bagi hasil dari setiap teman yang membeli lewat link Anda", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 90 },
@@ -65,7 +66,8 @@ export const getFeatures = cache(async (): Promise<PlanFeature[]> => {
   if (error || !data?.length) return DEFAULT_FEATURES;
   const rows = data as PlanFeature[];
   // Sebelum SQL 046: belum ada kolom pro_limit & baris fitur AI. Pakai nilai bawaan.
-  const missing = DEFAULT_FEATURES.filter((d) => AI_KEYS.includes(d.key) && !rows.some((r) => r.key === d.key && "pro_limit" in r));
+  // Fitur baru yang barisnya belum ada (mis. 'cv' sebelum SQL 048) juga memakai nilai bawaan.
+  const missing = DEFAULT_FEATURES.filter((d) => (AI_KEYS.includes(d.key) && !rows.some((r) => r.key === d.key && "pro_limit" in r)) || (NEW_KEYS.includes(d.key) && !rows.some((r) => r.key === d.key)));
   return [...rows.filter((r) => !missing.some((m) => m.key === r.key)), ...missing].sort((a, b) => a.sort - b.sort);
 });
 
@@ -100,6 +102,9 @@ async function getProUntil(id: string): Promise<string | null> {
   const { data, error } = await supabase.from("profiles").select("pro_until").eq("id", id).maybeSingle();
   return error ? null : ((data?.pro_until as string | null) ?? null);
 }
+
+/** Fitur yang ditambahkan setelah tabel paket dibuat: pakai nilai bawaan sampai SQL-nya dijalankan. */
+const NEW_KEYS = ["cv"];
 
 /** Kunci fitur AI (hanya tampil bila AI dinyalakan, lihat aiConfigured). */
 export const AI_KEYS = ["ai_messages", "ai_journal", "ai_receipt", "ai_voice", "ai_coach", "ai_rapor", "ai_reminder"];
