@@ -86,12 +86,15 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
             </div>
             <div className="col-span-full rounded-xl border border-line p-3">
               <p className="text-sm font-bold text-heading">Kredit AI Pro</p>
-              <p className="mt-0.5 text-[11px] text-muted">1 pesan / foto nota = 1 kredit, Coach & Rapor AI = {AI_CREDIT_COST.ai_coach} kredit, pengingat & suara gratis. Kuota bulanan habis → member bisa beli kredit tambahan (tanpa kupon & komisi). Batas harian per fitur ada di tabel di bawah.</p>
+              <p className="mt-0.5 text-[11px] text-muted">1 pesan / foto nota = 1 kredit, Coach & Rapor AI = {AI_CREDIT_COST.ai_coach} kredit, pesan Asisten WhatsApp = sesuai isian di bawah, pengingat & suara gratis. Kuota bulanan habis → member bisa beli kredit tambahan (tanpa kupon & komisi). Batas harian per fitur ada di tabel di bawah.</p>
               <div className="mt-3 grid gap-3 sm:grid-cols-4">
                 <div>
                   <label className="label">Kredit per bulan</label>
                   <input name="ai_monthly_credits" inputMode="numeric" defaultValue={settings.ai_monthly_credits === null || settings.ai_monthly_credits === "" ? "" : String(settings.ai_monthly_credits ?? DEFAULT_MONTHLY_CREDITS)} placeholder="∞" className="input" />
                   <p className="mt-1 text-[11px] text-muted">Kosong = tanpa batas.</p>
+                  <label className="label mt-3">Kredit per pesan WA</label>
+                  <input name="wa_credit_cost" inputMode="numeric" defaultValue={String(settings.wa_credit_cost ?? AI_CREDIT_COST.wa_assistant)} className="input" />
+                  <p className="mt-1 text-[11px] text-muted">Asisten WhatsApp. 0 = gratis. Menu & stop/mulai pagi tidak dipotong.</p>
                 </div>
                 {CREDIT_PACKS.map((p) => (
                   <div key={p.key} className="space-y-1">

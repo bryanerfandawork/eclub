@@ -2,6 +2,7 @@ import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 import { PublicShell } from "@/components/public-shell";
 import { getSettings } from "@/lib/plans";
+import { waCreditCost } from "@/lib/pro-ai";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Panduan Asisten WhatsApp", description: "Cara mencatat keuangan, rencana, kebiasaan, dan syukur EClub cukup lewat WhatsApp." };
@@ -16,6 +17,7 @@ const STEPS: { icon: string; title: string; say: string[]; note: string }[] = [
 
 export default async function PanduanWaPage() {
   const s = await getSettings();
+  const waCost = waCreditCost(s);
   const wa = String(s.admin_whatsapp ?? "").replace(/[^\d]/g, "").replace(/^0/, "62");
   return (
     <PublicShell>
@@ -31,6 +33,7 @@ export default async function PanduanWaPage() {
           <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm text-ink">
             <li>Pastikan nomor WhatsApp tersimpan dan notifikasi WA diizinkan di <Link href="/profile" className="font-semibold text-brand">Profil</Link>.</li>
             <li>Simpan nomor EClub{wa ? ` (+${wa})` : ""} di kontak HP Anda.</li>
+            {waCost > 0 && <li>Setiap pesan yang diproses memakai <b>{waCost} Kredit AI</b> dari kuota bulanan Pro AI Anda. Pesan <b>menu</b>, <b>stop pagi</b>, dan <b>mulai pagi</b> gratis. Sisa kredit terlihat di <Link href="/beli/kredit" className="font-semibold text-brand">Kredit AI</Link>.</li>}
             <li>Setiap pesan harus <b>diawali kata perintah</b> (catat, rencana, selesai, centang, syukur, nihil, menu). Pesan lain dibalas oleh tim EClub, bukan bot.</li>
           </ol>
         </section>

@@ -276,6 +276,7 @@ function aiCreditSettings(fd: FormData): [string, unknown][] {
     return raw === "" ? null : Math.min(100_000_000, Number(raw));
   };
   const out: [string, unknown][] = [["ai_monthly_credits", n("ai_monthly_credits") ?? ""]];
+  if (fd.has("wa_credit_cost")) out.push(["wa_credit_cost", n("wa_credit_cost") ?? 0]);
   for (const p of CREDIT_PACKS) {
     out.push([`ai_credit_${p.key}_qty`, n(`ai_credit_${p.key}_qty`) ?? 0]);
     out.push([`ai_credit_${p.key}_list`, n(`ai_credit_${p.key}_list`) ?? 0]);
