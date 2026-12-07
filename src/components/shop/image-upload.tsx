@@ -5,7 +5,7 @@ import { ImagePlus, Loader2, X } from "lucide-react";
 import { uploadShopImage } from "@/app/actions/shop";
 
 /** Perkecil foto di HP dulu (maks 1400px, WEBP) supaya cepat diunggah dan hemat kuota. */
-async function shrink(file: File, max = 1400): Promise<File> {
+export async function shrink(file: File, max = 1400): Promise<File> {
   try {
     const bmp = await createImageBitmap(file);
     const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));

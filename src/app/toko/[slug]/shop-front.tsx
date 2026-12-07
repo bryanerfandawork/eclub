@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, ChevronLeft, ChevronRight, Loader2, Minus, Package, Plus, Search, ShoppingBag, X } from "lucide-react";
-import { placeOrder } from "@/app/actions/shop";
-import { orderWaText, pctLabel, priceAfter, type ShopProduct } from "@/lib/shop";
+import { BadgeCheck, CheckCircle2, ChevronLeft, ChevronRight, Loader2, Minus, Package, Plus, Search, ShoppingBag, Tag, X } from "lucide-react";
+import { checkMemberCode, placeOrder } from "@/app/actions/shop";
+import { TIER_LABEL, orderWaText, pctLabel, priceAfter, type ShopProduct } from "@/lib/shop";
 
 type ShopInfo = { id: string; slug: string; name: string; whatsapp: string | null; accent: string; published: boolean };
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
@@ -159,6 +159,20 @@ function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, onAdd, onClose
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [done, setDone] = useState<{ code: string; url: string } | null>(null);
+  const [promo, setPromo] = useState("");
+  const [applied, setApplied] = useState<{ code: string; name: string; tier: string; pct: number } | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [promoErr, setPromoErr] = useState<string | null>(null);
+  const pct = applied ? applied.pct : disc;
+  async function applyCode() {
+    setChecking(true);
+    setPromoErr(null);
+    const r = await checkMemberCode(shop.id, promo);
+    setChecking(false);
+    if (!r.ok) return setPromoErr(r.error ?? "Kode tidak dikenal.");
+    setApplied({ code: promo.trim(), name: r.name ?? "Member", tier: r.tier ?? "free", pct: r.pct ?? 0 });
+    if (!r.pct) setPromoErr(`Kode valid (${TIER_LABEL[r.tier ?? "free"]}), tapi toko ini belum memberi diskon untuk tingkat tersebut.`);
+  }
   useEffect(() => {
     try {
       const s = JSON.parse(localStorage.getItem("eclub_buyer") ?? "{}");
@@ -167,7 +181,7 @@ function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, onAdd, onClose
       if (s.address) setAddress(s.address);
     } catch {}
   }, [buyer.name, buyer.wa]);
-  const discount = Math.floor((sub * disc) / 100);
+  const discount = Math.floor((sub * pct) / 100);
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!shop.whatsapp) return setErr("Penjual belum mengisi nomor WhatsApp.");
@@ -176,10 +190,10 @@ function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, onAdd, onClose
     try {
       localStorage.setItem("eclub_buyer", JSON.stringify({ name, wa, address }));
     } catch {}
-    const r = await placeOrder({ shopId: shop.id, items: lines.map((l) => ({ id: l.p.id, qty: l.qty })), name, wa, address, note });
+    const r = await placeOrder({ shopId: shop.id, items: lines.map((l) => ({ id: l.p.id, qty: l.qty })), name, wa, address, note, code: applied?.code });
     setBusy(false);
     if (r.error || !r.code) return setErr(r.error ?? "Gagal membuat pesanan.");
-    const text = orderWaText({ code: r.code, shop: shop.name, name, items: lines.map((l) => ({ id: l.p.id, name: l.p.name, price: l.p.price, qty: l.qty })), subtotal: r.subtotal ?? sub, discount: r.discount ?? 0, pct: r.pct ?? 0, total: r.total ?? sub, address, note, memberNo: r.memberNo, tier: r.tier });
+    const text = orderWaText({ code: r.code, shop: shop.name, name, items: lines.map((l) => ({ id: l.p.id, name: l.p.name, price: l.p.price, qty: l.qty })), subtotal: r.subtotal ?? sub, discount: r.discount ?? 0, pct: r.pct ?? 0, total: r.total ?? sub, address, note, memberNo: r.memberNo, tier: r.tier, promo: applied?.code ?? null, promoName: r.codeName ?? null });
     const url = `https://wa.me/${shop.whatsapp}?text=${encodeURIComponent(text)}`;
     setDone({ code: r.code, url });
     onDone();
@@ -220,11 +234,31 @@ function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, onAdd, onClose
             </ul>
             <div className="mt-3 space-y-1 rounded-2xl bg-paper p-4 text-sm">
               <div className="flex justify-between"><span className="text-muted">Subtotal</span><span>{rp(sub)}</span></div>
-              {disc > 0 && <div className="flex justify-between text-success"><span>Diskon member {pctLabel(disc)}</span><span>-{rp(discount)}</span></div>}
+              {pct > 0 && <div className="flex justify-between text-success"><span>Diskon {applied ? TIER_LABEL[applied.tier] : "member"} {pctLabel(pct)}</span><span>-{rp(discount)}</span></div>}
               <div className="flex justify-between border-t border-line pt-2 text-base font-extrabold text-heading"><span>Total</span><span>{rp(sub - discount)}</span></div>
               <p className="text-[11px] text-muted">Ongkir & cara bayar dikonfirmasi langsung oleh penjual di WhatsApp.</p>
             </div>
-            {!tier && !isOwner && <p className="mt-3 rounded-xl bg-gold-soft px-3 py-2 text-xs text-brand-deep">Member EClub bisa dapat harga khusus. <a href={`/masuk?next=/toko/${shop.slug}`} className="font-bold underline">Masuk dulu</a> bila Anda member.</p>}
+            {!isOwner && (
+              <div className="mt-3 rounded-2xl border border-gold/40 bg-gold-soft/50 p-3">
+                {applied ? (
+                  <div className="flex items-center gap-2 text-sm">
+                    <BadgeCheck className="h-5 w-5 shrink-0 text-success" />
+                    <span className="min-w-0 flex-1"><b className="text-heading">{applied.code}</b> · {applied.name} ({TIER_LABEL[applied.tier]})</span>
+                    <button type="button" onClick={() => { setApplied(null); setPromo(""); setPromoErr(null); }} className="text-xs font-semibold text-muted hover:text-danger">Hapus</button>
+                  </div>
+                ) : (
+                  <>
+                    <label className="flex items-center gap-1.5 text-xs font-bold text-brand-deep"><Tag className="h-3.5 w-3.5" /> Kode diskon member EClub</label>
+                    <div className="mt-1.5 flex gap-2">
+                      <input value={promo} onChange={(e) => setPromo(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (promo.trim()) applyCode(); } }} placeholder="Username atau nomor member" className="input bg-white py-2" />
+                      <button type="button" onClick={applyCode} disabled={!promo.trim() || checking} className="btn-primary shrink-0 py-2">{checking ? <Loader2 className="h-4 w-4 animate-spin" /> : "Pakai"}</button>
+                    </div>
+                    {tier ? <p className="mt-1.5 text-[11px] text-muted">Anda sudah masuk: harga member Anda sudah terpasang otomatis.</p> : <p className="mt-1.5 text-[11px] text-muted">Atau <a href={`/masuk?next=/toko/${shop.slug}`} className="font-semibold underline">masuk ke akun EClub</a> supaya terpasang otomatis.</p>}
+                  </>
+                )}
+                {promoErr && <p className="mt-1.5 text-xs text-danger">{promoErr}</p>}
+              </div>
+            )}
             <div className="mt-4 space-y-3">
               <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Nama Anda" maxLength={80} className="input" />
               <input value={wa} onChange={(e) => setWa(e.target.value)} placeholder="No. WhatsApp Anda (opsional)" inputMode="tel" className="input" />

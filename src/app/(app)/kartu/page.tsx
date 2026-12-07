@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Crown, Store, Tag } from "lucide-react";
 import { MemberCard } from "@/components/member-card";
+import { AvatarPicker } from "@/components/shop/avatar-picker";
 import { PageHeader } from "@/components/ui";
 import { getMemberCard, memberQr } from "@/lib/member";
 import { listShops } from "@/lib/shop-server";
@@ -13,11 +14,14 @@ export default async function KartuPage() {
   const promos = shops.filter((s) => discFor(s, card.tier) > 0).slice(0, 6);
   return (
     <>
-      <PageHeader eyebrow="EClub Membership" title="Kartu Member" desc="Nomor member Anda berlaku di seluruh merchant EClub. Tunjukkan QR di kasir, atau masuk dulu sebelum memesan online supaya harga member langsung terpasang." />
+      <PageHeader eyebrow="EClub Membership" title="Kartu Member" desc="Nomor member Anda berlaku di seluruh merchant EClub. Belanja langsung: tunjukkan QR di kasir. Belanja online: masuk dulu ke akun, atau ketik username / nomor member Anda di kolom kode diskon." />
       <div className="grid gap-6 lg:grid-cols-2">
         <div>
           {card.ready ? (
-            <MemberCard no={card.no} name={card.name} tier={card.tier} since={card.since} qr={qr} />
+            <>
+              <MemberCard no={card.no} name={card.name} tier={card.tier} since={card.since} qr={qr} avatar={card.avatar} />
+              <div className="mx-auto max-w-sm"><AvatarPicker has={!!card.avatar} /></div>
+            </>
           ) : (
             <div className="card p-6 text-center text-sm text-muted">Kartu member aktif setelah SQL 056 dijalankan.</div>
           )}

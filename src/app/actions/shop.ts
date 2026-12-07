@@ -6,7 +6,6 @@ import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { getAccount, isAdmin } from "@/lib/plans";
 import { getMe } from "@/lib/me";
-import { memberQr } from "@/lib/member";
 import { getPockets } from "@/lib/finance-server";
 import { getMyShop } from "@/lib/shop-server";
 import { RESERVED_SLUGS, SHOP_CATEGORIES, SLUG_RE, normWa, slugify, type OrderItem, type OrderStatus } from "@/lib/shop";
@@ -24,9 +23,18 @@ function refreshBiz(slug?: string) {
   if (slug) revalidatePath(`/toko/${slug}`);
 }
 
-/** QR kartu member yang baru (dipanggil tiap 60 detik oleh kartu). */
-export async function refreshMemberQr() {
-  return memberQr();
+/** Simpan foto profil (tampil di kartu member & saat QR dipindai). */
+export async function setAvatar(url: string): Promise<{ error?: string }> {
+  if (isDemoMode) return { error: DEMO };
+  const { user } = await getMe();
+  if (!user) return { error: "Silakan masuk dulu." };
+  if (url && !url.startsWith(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/shop/${user.id}/`)) return { error: "Foto tidak valid." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("profiles").update({ avatar_url: url || null }).eq("id", user.id);
+  if (error) return { error: NOT_READY };
+  revalidatePath("/kartu");
+  revalidatePath("/profile");
+  return {};
 }
 
 async function canSell() {
@@ -106,7 +114,8 @@ export async function togglePublish(f: FormData) {
 /** Unggah gambar (sudah diperkecil di HP) ke folder milik sendiri. */
 export async function uploadShopImage(f: FormData): Promise<{ url?: string; error?: string }> {
   if (isDemoMode) return { error: DEMO };
-  if (!(await canSell())) return { error: "Khusus member Plus & Pro AI." };
+  const avatar = f.get("kind") === "avatar";
+  if (!avatar && !(await canSell())) return { error: "Khusus member Plus & Pro AI." };
   const file = f.get("file");
   if (!(file instanceof File) || file.size === 0) return { error: "Pilih foto dulu." };
   if (!/^image\/(png|jpe?g|webp)$/.test(file.type)) return { error: "Format foto harus JPG, PNG, atau WEBP." };
@@ -115,7 +124,7 @@ export async function uploadShopImage(f: FormData): Promise<{ url?: string; erro
   if (!user) return { error: "Silakan masuk dulu." };
   const supabase = await createClient();
   const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-  const path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const path = `${user.id}/${avatar ? "avatar-" : ""}${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const { error } = await supabase.storage.from("shop").upload(path, file, { contentType: file.type, cacheControl: "31536000" });
   if (error) return { error: /bucket|not found/i.test(error.message) ? NOT_READY : "Gagal mengunggah: " + error.message };
   return { url: supabase.storage.from("shop").getPublicUrl(path).data.publicUrl };
@@ -179,10 +188,23 @@ export async function deleteShopProduct(f: FormData) {
 // ---------------------------------------------------------------------------
 // Pesanan
 // ---------------------------------------------------------------------------
-export type PlaceResult = { error?: string; code?: string; id?: string; subtotal?: number; discount?: number; pct?: number; total?: number; memberNo?: string | null; tier?: string | null };
+export type PlaceResult = { error?: string; code?: string; id?: string; subtotal?: number; discount?: number; pct?: number; total?: number; memberNo?: string | null; tier?: string | null; codeName?: string | null };
+
+/** Cek kode diskon (username EClub atau nomor member) sebelum memesan. */
+export async function checkMemberCode(shopId: string, code: string): Promise<{ ok: boolean; name?: string; tier?: string; pct?: number; error?: string }> {
+  if (isDemoMode) return { ok: false, error: DEMO };
+  const c = code.trim().slice(0, 30);
+  if (!c) return { ok: false, error: "Ketik username atau nomor member." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("shop_check_code", { p_shop: shopId, p_code: c });
+  if (error) return { ok: false, error: "Kode belum bisa dicek. Coba lagi." };
+  const r = (Array.isArray(data) ? data[0] : data) as { ok: boolean; member_name: string | null; tier: string | null; pct: number; message: string | null } | null;
+  if (!r?.ok) return { ok: false, error: r?.message ?? "Kode tidak dikenal." };
+  return { ok: true, name: r.member_name ?? "Member", tier: r.tier ?? "free", pct: Number(r.pct) || 0 };
+}
 
 /** Dipanggil dari etalase umum (boleh tanpa login). Harga & diskon dihitung di database. */
-export async function placeOrder(input: { shopId: string; items: { id: string; qty: number }[]; name: string; wa: string; address: string; note: string }): Promise<PlaceResult> {
+export async function placeOrder(input: { shopId: string; items: { id: string; qty: number }[]; name: string; wa: string; address: string; note: string; code?: string }): Promise<PlaceResult> {
   if (isDemoMode) return { error: DEMO };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("shop_place_order", {
@@ -192,12 +214,13 @@ export async function placeOrder(input: { shopId: string; items: { id: string; q
     p_wa: input.wa.slice(0, 20),
     p_address: input.address.slice(0, 400),
     p_note: input.note.slice(0, 400),
+    p_code: input.code?.trim().slice(0, 30) || null,
   });
   if (error) return { error: error.message.replace(/^.*?:\s*/, "") || "Gagal membuat pesanan." };
-  const r = (Array.isArray(data) ? data[0] : data) as { order_id: string; order_code: string; subtotal: number; discount_pct: number; discount: number; total: number; member_no: string | null; tier: string | null };
+  const r = (Array.isArray(data) ? data[0] : data) as { order_id: string; order_code: string; subtotal: number; discount_pct: number; discount: number; total: number; member_no: string | null; tier: string | null; code_name: string | null };
   revalidatePath("/bisnis");
   revalidatePath("/bisnis/pesanan");
-  return { id: r.order_id, code: r.order_code, subtotal: Number(r.subtotal), discount: Number(r.discount), pct: Number(r.discount_pct), total: Number(r.total), memberNo: r.member_no, tier: r.tier };
+  return { id: r.order_id, code: r.order_code, subtotal: Number(r.subtotal), discount: Number(r.discount), pct: Number(r.discount_pct), total: Number(r.total), memberNo: r.member_no, tier: r.tier, codeName: r.code_name };
 }
 
 export async function setOrderStatus(f: FormData) {

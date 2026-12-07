@@ -33,6 +33,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                 {order.buyer_member_no && (
                   <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-gold-soft px-2 py-0.5 text-xs font-bold text-brand"><BadgeCheck className="h-3.5 w-3.5" /> {TIER_LABEL[order.buyer_tier ?? "free"]} · {order.buyer_member_no}</p>
                 )}
+                {order.member_code && <p className="mt-1 text-xs text-muted">Memakai kode diskon <b className="text-heading">{order.member_code}</b>. Bila ragu, minta pembeli menunjukkan Kartu Member.</p>}
               </div>
               <span className={`rounded-full px-3 py-1 text-sm font-bold ${STATUS[order.status].tone}`}>{STATUS[order.status].label}</span>
             </div>

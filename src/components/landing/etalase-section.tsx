@@ -71,7 +71,7 @@ export async function EtalaseSection() {
           <div className="rounded-3xl bg-heading p-6 text-white shadow-lift lg:p-8">
             <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-gold"><QrCode className="h-4 w-4" /> Kartu Member EClub · untuk semua</p>
             <h3 className="mt-2 text-2xl font-bold">Setiap member punya nomor & kartu digital</h3>
-            <p className="mt-2 text-sm text-white/75">Nomor berisi tahun bergabung, kode plat daerah, dan urutan Anda se-Indonesia. Tunjukkan QR di kasir merchant EClub untuk harga member. QR berganti tiap 60 detik, jadi aman.</p>
+            <p className="mt-2 text-sm text-white/75">Nomor berisi tahun bergabung, kode plat daerah, dan urutan Anda se-Indonesia. Tunjukkan QR di kasir merchant EClub untuk harga member. Kartu memuat foto, nama, dan tingkat member, dan bisa dicetak seperti kartu ATM. QR-nya dikunci khusus, jadi tidak bisa dipalsukan.</p>
             <div className="mt-6">
               <MemberCard no="26AB000027" name="Nisa Rahmawati" tier="plus" since={2026} compact />
             </div>

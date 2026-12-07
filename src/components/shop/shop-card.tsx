@@ -49,7 +49,12 @@ export function ProductTile({ p, shop }: { p: ShopProduct; shop?: Shop }) {
       <div className="p-3">
         <p className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold text-heading">{p.name}</p>
         <p className="mt-1 font-extrabold text-brand">{rp(p.price)}</p>
-        {shop && <p className="mt-0.5 truncate text-[11px] text-muted">{shop.name}</p>}
+        {shop && (
+          <p className="mt-1.5 flex items-center gap-1.5 truncate text-[11px] text-muted">
+            <span className="grid h-4 w-4 shrink-0 place-items-center overflow-hidden rounded bg-paper">{shop.logo_url ? <img src={shop.logo_url} alt="" className="h-full w-full object-cover" /> : <Store className="h-2.5 w-2.5" />}</span>
+            <span className="truncate">{shop.name}</span>
+          </p>
+        )}
       </div>
     </Link>
   );

@@ -97,7 +97,7 @@ export default async function ProfilePage() {
         <div className="lg:col-span-2">
           {card.ready && (
             <Link href="/kartu" className="mb-5 block transition hover:opacity-95">
-              <MemberCard no={card.no} name={card.name} tier={card.tier} since={card.since} compact />
+              <MemberCard no={card.no} name={card.name} tier={card.tier} since={card.since} avatar={card.avatar} compact />
               <p className="mt-2 text-center text-xs font-semibold text-brand">Buka kartu & QR member →</p>
             </Link>
           )}

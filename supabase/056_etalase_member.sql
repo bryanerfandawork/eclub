@@ -14,7 +14,10 @@ create sequence if not exists public.member_seq;
 alter table public.profiles add column if not exists member_seq bigint;
 alter table public.profiles add column if not exists member_year smallint;
 alter table public.profiles add column if not exists member_plate text;
+alter table public.profiles add column if not exists avatar_url text;
 create unique index if not exists profiles_member_seq_key on public.profiles (member_seq);
+-- Foto profil (tampil di kartu member & saat QR dipindai merchant).
+grant update (avatar_url) on public.profiles to authenticated;
 
 -- Member lama: urut sesuai tanggal daftar.
 do $$ declare r record; begin
@@ -167,6 +170,8 @@ create table if not exists public.shop_orders (
   total bigint not null default 0,
   buyer_tier text,
   buyer_member_no text,
+  member_code text,
+  code_member_id uuid references auth.users (id) on delete set null,
   status text not null default 'new' check (status in ('new', 'process', 'sent', 'done', 'cancel')),
   pocket_id uuid references public.fin_pockets (id) on delete set null,
   tx_id uuid references public.fin_transactions (id) on delete set null,
@@ -176,6 +181,7 @@ create table if not exists public.shop_orders (
 );
 create index if not exists shop_orders_owner_idx on public.shop_orders (owner_id, status, created_at desc);
 create index if not exists shop_orders_shop_idx on public.shop_orders (shop_id, created_at desc);
+create index if not exists shop_orders_code_idx on public.shop_orders (shop_id, code_member_id, created_at desc);
 create index if not exists shop_orders_buyer_idx on public.shop_orders (buyer_id, created_at desc);
 alter table public.shop_orders enable row level security;
 
@@ -188,10 +194,48 @@ create policy shop_orders_update on public.shop_orders for update
 drop policy if exists shop_orders_delete on public.shop_orders;
 create policy shop_orders_delete on public.shop_orders for delete using (owner_id = auth.uid());
 
+
+-- Cari member dari kode diskon: username EClub atau nomor member (mis. 26AB000001).
+create or replace function public.member_by_code(p_code text) returns uuid
+language plpgsql stable security definer set search_path = '' as $$
+declare c text := lower(regexp_replace(coalesce(p_code, ''), '[\s@]', '', 'g')); v uuid; m text[];
+begin
+  if c = '' then return null; end if;
+  m := regexp_match(upper(c), '^(\d{2})([A-Z]{1,2})(\d{6,})$');
+  if m is not null then
+    select id into v from public.profiles
+      where member_seq = m[3]::bigint and lpad(coalesce(member_year, 0)::text, 2, '0') = m[1] and coalesce(member_plate, 'ID') = m[2];
+    if v is not null then return v; end if;
+  end if;
+  select id into v from public.profiles where lower(username) = c;
+  return v;
+end $$;
+revoke execute on function public.member_by_code(text) from public, anon, authenticated;
+
+-- Cek kode diskon di sebuah etalase (dipakai tombol "Pakai" di halaman pesan). Nama disamarkan.
+create or replace function public.shop_check_code(p_shop uuid, p_code text)
+returns table (ok boolean, member_name text, tier text, pct numeric, message text)
+language plpgsql stable security definer set search_path = '' as $$
+declare s public.shops; v uuid; t text; n text;
+begin
+  select * into s from public.shops where id = p_shop and published;
+  if s.id is null then return query select false, null::text, null::text, 0::numeric, 'Etalase tidak ditemukan'; return; end if;
+  v := public.member_by_code(p_code);
+  if v is null then return query select false, null::text, null::text, 0::numeric, 'Kode tidak dikenal. Pakai username EClub atau nomor member.'; return; end if;
+  if v = s.owner_id then return query select false, null::text, null::text, 0::numeric, 'Kode pemilik toko tidak bisa dipakai di tokonya sendiri.'; return; end if;
+  t := public.member_tier(v);
+  select split_part(coalesce(full_name, 'Member'), ' ', 1) || coalesce(' ' || left(nullif(split_part(full_name, ' ', 2), ''), 1) || '.', '') into n from public.profiles where id = v;
+  return query select true, n, t, (case t when 'pro' then s.disc_pro when 'plus' then s.disc_plus else s.disc_free end)::numeric, null::text;
+end $$;
+grant execute on function public.shop_check_code(uuid, text) to anon, authenticated;
+
+drop function if exists public.shop_place_order(uuid, jsonb, text, text, text, text);
+
 -- Buat pesanan. p_items = [{"id": "<produk>", "qty": 2}, ...]. Bisa dipanggil tanpa login.
 -- Pembeli yang login sebagai member otomatis mendapat diskon sesuai tingkatnya (bukan untuk tokonya sendiri).
-create or replace function public.shop_place_order(p_shop uuid, p_items jsonb, p_name text, p_wa text, p_address text, p_note text)
-returns table (order_id uuid, order_code text, subtotal bigint, discount_pct numeric, discount bigint, total bigint, member_no text, tier text)
+-- p_code = kode diskon (username / nomor member) untuk pembeli yang tidak login. Maks 3x per kode per toko per hari.
+create or replace function public.shop_place_order(p_shop uuid, p_items jsonb, p_name text, p_wa text, p_address text, p_note text, p_code text default null)
+returns table (order_id uuid, order_code text, subtotal bigint, discount_pct numeric, discount bigint, total bigint, member_no text, tier text, code_name text)
 language plpgsql security definer set search_path = '' as $$
 declare
   s public.shops;
@@ -207,6 +251,9 @@ declare
   v_code text;
   v_id uuid;
   me uuid := auth.uid();
+  v_member uuid := null;
+  v_code_member uuid := null;
+  v_code_name text := null;
 begin
   select * into s from public.shops where id = p_shop;
   if s.id is null or not s.published or not public.shop_owner_active(s.owner_id) then raise exception 'Etalase tidak ditemukan atau sedang tutup'; end if;
@@ -225,21 +272,34 @@ begin
     end if;
   end loop;
   if jsonb_array_length(lines) = 0 then raise exception 'Produk yang dipilih sudah tidak tersedia'; end if;
-  if me is not null and me <> s.owner_id then
-    select public.member_tier(me) into v_tier;
+  -- Siapa member yang diskonnya dipakai: kode diskon (bila diisi), atau pembeli yang login.
+  if coalesce(trim(p_code), '') <> '' then
+    v_code_member := public.member_by_code(p_code);
+    if v_code_member is null then raise exception 'Kode diskon tidak dikenal'; end if;
+    if v_code_member = s.owner_id then raise exception 'Kode pemilik toko tidak bisa dipakai di tokonya sendiri'; end if;
+    if (select count(*) from public.shop_orders o where o.shop_id = p_shop and o.code_member_id = v_code_member and o.created_at > now() - interval '1 day') >= 3 then
+      raise exception 'Kode ini sudah dipakai 3 kali hari ini di toko ini';
+    end if;
+    v_member := v_code_member;
+    select full_name into v_code_name from public.profiles where id = v_code_member;
+  elsif me is not null and me <> s.owner_id then
+    v_member := me;
+  end if;
+  if v_member is not null then
+    select public.member_tier(v_member) into v_tier;
     select (lpad(coalesce(p.member_year, 0)::text, 2, '0') || coalesce(p.member_plate, 'ID') || lpad(p.member_seq::text, 6, '0'))
-      into v_no from public.profiles p where p.id = me;
+      into v_no from public.profiles p where p.id = v_member;
     pct := case v_tier when 'pro' then s.disc_pro when 'plus' then s.disc_plus else s.disc_free end;
     disc := floor(sub * pct / 100);
   end if;
   v_code := upper(substr(md5(random()::text || clock_timestamp()::text), 1, 6));
-  insert into public.shop_orders (code, shop_id, owner_id, buyer_id, buyer_name, buyer_wa, buyer_address, note, items, subtotal, discount_pct, discount, total, buyer_tier, buyer_member_no)
+  insert into public.shop_orders (code, shop_id, owner_id, buyer_id, buyer_name, buyer_wa, buyer_address, note, items, subtotal, discount_pct, discount, total, buyer_tier, buyer_member_no, member_code, code_member_id)
   values (v_code, p_shop, s.owner_id, me, left(trim(p_name), 80), left(nullif(trim(p_wa), ''), 20), left(nullif(trim(p_address), ''), 400), left(nullif(trim(p_note), ''), 400),
-          lines, sub, pct, disc, sub - disc, v_tier, v_no)
+          lines, sub, pct, disc, sub - disc, v_tier, v_no, left(nullif(trim(p_code), ''), 30), v_code_member)
   returning id into v_id;
-  return query select v_id, v_code, sub, pct, disc, sub - disc, v_no, v_tier;
+  return query select v_id, v_code, sub, pct, disc, sub - disc, v_no, v_tier, v_code_name;
 end $$;
-grant execute on function public.shop_place_order(uuid, jsonb, text, text, text, text) to anon, authenticated;
+grant execute on function public.shop_place_order(uuid, jsonb, text, text, text, text, text) to anon, authenticated;
 
 -- Hitung kunjungan etalase.
 create or replace function public.shop_view(p_shop uuid) returns void
@@ -257,13 +317,28 @@ drop policy if exists "shop dibaca publik" on storage.objects;
 create policy "shop dibaca publik" on storage.objects for select using (bucket_id = 'shop');
 drop policy if exists "shop unggah sendiri" on storage.objects;
 create policy "shop unggah sendiri" on storage.objects for insert to authenticated
-  with check (bucket_id = 'shop' and (storage.foldername(name))[1] = auth.uid()::text and (public.has_plus() or public.is_staff()));
+  with check (bucket_id = 'shop' and (storage.foldername(name))[1] = auth.uid()::text
+    and (public.has_plus() or public.is_staff() or storage.filename(name) like 'avatar-%'));
 drop policy if exists "shop ubah sendiri" on storage.objects;
 create policy "shop ubah sendiri" on storage.objects for update to authenticated
   using (bucket_id = 'shop' and (storage.foldername(name))[1] = auth.uid()::text);
 drop policy if exists "shop hapus sendiri" on storage.objects;
 create policy "shop hapus sendiri" on storage.objects for delete to authenticated
   using (bucket_id = 'shop' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- Pemilik usaha = sudah punya catatan pemasukan/pengeluaran di buku usaha miliknya sendiri
+-- (bukan usaha yang hanya dikelola). Tanpa perlu pertanyaan tambahan.
+create or replace function public.is_business_owner(p_uid uuid default auth.uid()) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.fin_transactions t
+    join public.fin_books b on b.id = t.book_id
+    where b.owner_id = (case when public.is_staff() then coalesce(p_uid, auth.uid()) else auth.uid() end) and b.kind = 'business' and not coalesce(b.managed_only, false)
+      and t.kind in ('in', 'out') and t.category <> 'saldo_awal'
+  );
+$$;
+revoke execute on function public.is_business_owner(uuid) from public, anon;
+grant execute on function public.is_business_owner(uuid) to authenticated, service_role;
 
 -- =====================================================================
 -- 5. Izin & paket

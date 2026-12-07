@@ -66,6 +66,7 @@ export type ShopOrder = {
   total: number;
   buyer_tier: string | null;
   buyer_member_no: string | null;
+  member_code?: string | null;
   status: OrderStatus;
   pocket_id: string | null;
   tx_id: string | null;
@@ -133,7 +134,7 @@ export const RESERVED_SLUGS = ["admin", "eclub", "toko", "etalase", "bisnis", "a
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
 
 /** Pesan WhatsApp yang rapi untuk penjual. */
-export function orderWaText(o: { code: string; shop: string; name: string; items: OrderItem[]; subtotal: number; discount: number; pct: number; total: number; address?: string | null; note?: string | null; memberNo?: string | null; tier?: string | null; link?: string }) {
+export function orderWaText(o: { code: string; shop: string; name: string; items: OrderItem[]; subtotal: number; discount: number; pct: number; total: number; address?: string | null; note?: string | null; memberNo?: string | null; tier?: string | null; promo?: string | null; promoName?: string | null; link?: string }) {
   const lines = [
     `Halo *${o.shop}*, saya mau pesan 🙏`,
     ``,
@@ -146,7 +147,7 @@ export function orderWaText(o: { code: string; shop: string; name: string; items
     `Nama: ${o.name}`,
     ...(o.address ? [`Alamat: ${o.address}`] : []),
     ...(o.note ? [`Catatan: ${o.note}`] : []),
-    ...(o.memberNo ? [`No. Member EClub: ${o.memberNo}`] : []),
+    ...(o.promo ? [`Kode diskon member: ${o.promo}${o.promoName ? ` (a.n. ${o.promoName}, ${o.memberNo ?? ""})` : ""}`] : o.memberNo ? [`No. Member EClub: ${o.memberNo}`] : []),
     `Kode pesanan: #${o.code}`,
     ...(o.link ? [``, `Lihat pesanan: ${o.link}`] : []),
   ];

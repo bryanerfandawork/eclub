@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import QRCode from "qrcode";
-import { RefreshCw, ShieldCheck } from "lucide-react";
-import { refreshMemberQr } from "@/app/actions/shop";
+import { Printer, ShieldCheck, User } from "lucide-react";
 
 type Tier = "free" | "plus" | "pro";
 
@@ -16,30 +16,14 @@ const SKIN: Record<Tier, { bg: string; text: string; sub: string; chip: string; 
 /** Tampilan nomor member dengan spasi: 26 AB 000001. */
 const pretty = (no: string | null) => no?.replace(/^(\d{2})([A-Z]{1,2})(\d+)$/, "$1 $2 $3") ?? "Sedang disiapkan";
 
-export function MemberCard({ no, name, tier, since, qr, compact = false }: { no: string | null; name: string; tier: Tier; since: number | null; qr?: { url: string; exp: number } | null; compact?: boolean }) {
+export function MemberCard({ no, name, tier, since, qr, avatar, compact = false }: { no: string | null; name: string; tier: Tier; since: number | null; qr?: { url: string } | null; avatar?: string | null; compact?: boolean }) {
   const s = SKIN[tier];
-  const [code, setCode] = useState(qr ?? null);
   const [img, setImg] = useState<string | null>(null);
-  const [left, setLeft] = useState(60);
 
   useEffect(() => {
-    if (!code) return;
-    QRCode.toDataURL(code.url, { margin: 1, width: 360, color: { dark: "#2a1d1c", light: "#ffffff" }, errorCorrectionLevel: "M" }).then(setImg);
-  }, [code]);
-
-  useEffect(() => {
-    if (compact || !qr) return;
-    const t = setInterval(() => {
-      setLeft((n) => {
-        if (n <= 1) {
-          refreshMemberQr().then((r) => r && setCode(r));
-          return 60;
-        }
-        return n - 1;
-      });
-    }, 1000);
-    return () => clearInterval(t);
-  }, [compact, qr]);
+    if (!qr) return;
+    QRCode.toDataURL(qr.url, { margin: 1, width: 360, color: { dark: "#2a1d1c", light: "#ffffff" }, errorCorrectionLevel: "M" }).then(setImg);
+  }, [qr]);
 
   return (
     <div className="mx-auto w-full max-w-sm">
@@ -56,11 +40,16 @@ export function MemberCard({ no, name, tier, since, qr, compact = false }: { no:
             <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${s.chip}`}>{s.label}</span>
           </div>
           <div className="mt-auto flex items-end justify-between gap-3">
-            <div className="min-w-0">
+            <div className="flex min-w-0 items-end gap-3">
+              <div className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-white/20 ring-2 ring-white/40">
+                {avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : <User className="h-6 w-6 opacity-70" />}
+              </div>
+              <div className="min-w-0">
               <p className={`text-[10px] uppercase tracking-[0.18em] ${s.sub}`}>No. Member</p>
               <p className="font-mono text-[22px] font-bold leading-tight tracking-wider">{pretty(no)}</p>
               <p className="mt-1.5 truncate text-sm font-semibold">{name}</p>
               {since && <p className={`text-[11px] ${s.sub}`}>Member sejak {since}</p>}
+              </div>
             </div>
             {compact && img && <img src={img} alt="" className="h-16 w-16 rounded-lg bg-white p-1" />}
           </div>
@@ -72,9 +61,8 @@ export function MemberCard({ no, name, tier, since, qr, compact = false }: { no:
           <p className="mt-3 flex items-center justify-center gap-1.5 text-sm font-semibold text-heading">
             <ShieldCheck className="h-4 w-4 text-success" /> Tunjukkan ke kasir merchant EClub
           </p>
-          <p className="mt-1 flex items-center justify-center gap-1 text-xs text-muted">
-            <RefreshCw className="h-3 w-3" /> Kode berganti otomatis dalam {left} detik, jadi tangkapan layar tidak bisa dipakai orang lain.
-          </p>
+          <p className="mt-1 text-xs text-muted">Saat dipindai, kasir melihat foto, nama, dan tingkat member Anda untuk dicocokkan. QR ini tetap, jadi kartu bisa dicetak.</p>
+          <Link href="/kartu/cetak" className="btn-ghost mt-3 w-full"><Printer className="h-4 w-4" /> Cetak kartu</Link>
         </div>
       )}
     </div>

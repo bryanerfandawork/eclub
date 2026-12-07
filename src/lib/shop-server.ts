@@ -91,3 +91,17 @@ export function monthSales(orders: ShopOrder[], month: string) {
   const done = orders.filter((o) => o.status === "done" && (o.done_at ?? o.created_at).slice(0, 7) === month);
   return { count: done.length, total: done.reduce((n, o) => n + o.total, 0) };
 }
+
+/** Pemilik usaha = sudah ada catatan pemasukan/pengeluaran di buku usaha miliknya sendiri (SQL 056). */
+export const isBusinessOwner = cache(async (): Promise<boolean> => {
+  if (isDemoMode) return false;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("is_business_owner");
+  return !error && data === true;
+});
+
+/** Sudah punya etalase? (ringan, untuk ajakan di Hari ini). */
+export const hasShop = cache(async (): Promise<boolean> => {
+  const { shop } = await getMyShop();
+  return !!shop;
+});
