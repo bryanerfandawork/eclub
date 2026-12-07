@@ -3,6 +3,7 @@ import { ArrowRight, CalendarDays, MapPin, Circle, Gem, Plus, Quote } from "luci
 import { getAssessmentResults, getDreams, getOpenActions, getProfile, getProgressStats } from "@/lib/data";
 import { compactRupiah, dreamProgress, greeting, rupiah, todayJakarta } from "@/lib/format";
 import { AssistantHome } from "@/components/assistant-home";
+import { BizHomeCard } from "@/components/shop/biz-home-card";
 import { getJourney } from "@/lib/steps-server";
 import { getMe } from "@/lib/me";
 import { JourneyCard } from "@/components/journey-card";
@@ -137,6 +138,8 @@ export default async function DashboardPage() {
       </div>
 
       <AssistantHome streak={stats.streak} />
+
+      <BizHomeCard />
 
       <HomeOverview />
 

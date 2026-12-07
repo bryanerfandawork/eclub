@@ -10,6 +10,7 @@ import {
   LogOut,
   ShieldCheck,
   Sparkles,
+  Store,
   X,
 } from "lucide-react";
 import { PlanBadge } from "./plan-badge";
@@ -39,6 +40,7 @@ export function AppShell({
   team = false,
   simple = false,
   unread = 0,
+  biz = false,
 }: {
   children: React.ReactNode;
   name: string;
@@ -55,6 +57,8 @@ export function AppShell({
   simple?: boolean;
   /** Pemberitahuan tim yang belum dibaca. */
   unread?: number;
+  /** Tampilkan tombol Bisnisku (ikon toko) di header HP: pemilik usaha / Plus. */
+  biz?: boolean;
   /** (Tidak dipakai lagi: Tim kini selalu ada di menu bawah HP.) */
   teamNav?: boolean;
 }) {
@@ -215,6 +219,11 @@ export function AppShell({
           >
             <LayoutGrid className="h-4 w-4 text-brand" /> Menu
           </button>
+          {biz && !simple && (
+            <Link href="/bisnis" className={`grid h-9 w-9 place-items-center rounded-full border ${pathname.startsWith("/bisnis") ? "border-brand bg-brand text-white" : "border-line bg-white text-brand"}`} aria-label="Bisnisku">
+              <Store className="h-4 w-4" />
+            </Link>
+          )}
           <Link
             href="/profile"
             className="grid h-9 w-9 place-items-center rounded-full bg-gold-soft text-xs font-bold text-heading"
