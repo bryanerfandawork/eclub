@@ -31,7 +31,7 @@ export default async function CetakKartu() {
           <div style={{ height: "54mm" }} className="flex items-center gap-4 rounded-[22px] border border-line bg-white p-4 outline outline-1 outline-dashed outline-line">
             {img && <img src={img} alt="QR member" style={{ width: "34mm", height: "34mm" }} />}
             <div className="min-w-0 text-[10px] leading-snug text-ink">
-              <p className="text-sm font-extrabold text-brand">EClub Indonesia Member Card</p>
+              <p className="text-sm font-extrabold text-brand">EClub Member Card</p>
               <p className="font-semibold text-heading">Personal Growth Companion</p>
               <p className="mt-2">Pindai QR untuk cek keaslian member dan harga khusus di merchant EClub.</p>
               <p className="mt-2 font-mono font-bold text-heading">{card.no?.replace(/^(\d{2})([A-Z]{1,2})(\d+)$/, "$1 $2 $3")}</p>
