@@ -67,8 +67,8 @@ export type TeamMessage = { id: string; user_id: string; body: string; created_a
 export const REPEAT_LABEL = { daily: "Setiap hari", weekly: "Setiap minggu", monthly: "Setiap bulan" } as const;
 /** Kolom papan: Belum mulai → Dikerjakan → Selesai. */
 export const boardCol = (t: Pick<TeamTask, "status" | "started_at">) => (t.status === "done" ? "done" : t.status === "closed" ? "closed" : t.started_at ? "doing" : "todo");
-export type Section = { id: string; name: string; sort: number };
-export type Goal = { id: string; title: string; target_value: number | null; current_value: number; unit: string | null; due_date: string | null; status: "active" | "achieved" | "dropped" };
+export type Section = { id: string; name: string; sort: number; delete_requested_by?: string | null };
+export type Goal = { id: string; title: string; target_value: number | null; current_value: number; unit: string | null; due_date: string | null; status: "active" | "achieved" | "dropped"; delete_requested_by?: string | null };
 
 /** Perlu tindakan: belum selesai padahal jadwal atau tenggatnya sudah lewat. */
 export const isLate = (t: Pick<TeamTask, "status" | "plan_date" | "due_date">, today: string) => t.status === "open" && (t.plan_date < today || (!!t.due_date && t.due_date < today));
@@ -164,8 +164,8 @@ export async function getWorkspace(id: string) {
     supabase.from("workspaces").select("*").eq("id", id).maybeSingle(),
     supabase.rpc("ws_people", { p_ws: id }),
     supabase.from("ws_tasks").select("*").eq("workspace_id", id).order("plan_date").order("created_at").limit(1000),
-    supabase.from("ws_sections").select("id, name, sort").eq("workspace_id", id).eq("archived", false).order("sort").order("created_at"),
-    supabase.from("ws_goals").select("id, title, target_value, current_value, unit, due_date, status").eq("workspace_id", id).neq("status", "dropped").order("created_at"),
+    supabase.from("ws_sections").select("*").eq("workspace_id", id).eq("archived", false).order("sort").order("created_at"),
+    supabase.from("ws_goals").select("*").eq("workspace_id", id).neq("status", "dropped").order("created_at"),
   ]);
   if (!ws) return null;
   const ppl = (people ?? []) as Person[];

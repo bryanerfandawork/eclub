@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getAgendaAllowance } from "@/lib/agenda";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CheckCircle2, ListChecks, MessageCircle, Play, Trash2 } from "lucide-react";
-import { archiveTask, ccItem, decideDeleteTask, deleteComment, deleteItem, deleteTask, rescheduleTask, setTaskStatus, toggleItem } from "@/app/actions/team";
+import { archiveTask, ccItem, decideDelete, deleteComment, deleteItem, deleteTask, rescheduleTask, setTaskStatus, toggleItem } from "@/app/actions/team";
 import { getDreams } from "@/lib/data";
 import { getPockets } from "@/lib/finance-server";
 import { rupiah } from "@/lib/format";
@@ -60,7 +60,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
               </p>
               <div className="mt-3 flex gap-2">
                 {(["1", "0"] as const).map((ok) => (
-                  <form key={ok} action={decideDeleteTask}>
+                  <form key={ok} action={decideDelete}>
                     <input type="hidden" name="ws" value={id} />
                     <input type="hidden" name="id" value={t.id} />
                     <input type="hidden" name="ok" value={ok} />
@@ -327,7 +327,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
               <div className="rounded-2xl bg-paper p-3 text-sm">
                 <p className="text-muted">⏳ Menunggu izin pemilik untuk menghapus tugas ini.</p>
                 {t.delete_requested_by === me && (
-                  <form action={decideDeleteTask} className="mt-2">
+                  <form action={decideDelete} className="mt-2">
                     <input type="hidden" name="ws" value={id} />
                     <input type="hidden" name="id" value={t.id} />
                     <PendingButton className="text-xs font-semibold text-brand">Batalkan permintaan</PendingButton>
