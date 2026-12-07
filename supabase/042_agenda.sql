@@ -84,6 +84,11 @@ alter table public.agenda_guests enable row level security;
 alter table public.agenda_reminded enable row level security;
 alter table public.calendar_links enable row level security;
 revoke all on public.agenda_reminded from anon, authenticated;
+-- Izin akses aplikasi (perlu karena "Grant API access" tidak dicentang di proyek ini).
+grant select, insert, update, delete on public.agenda to authenticated;
+grant select, insert, update, delete on public.agenda_guests to authenticated;
+grant select, insert, update, delete on public.calendar_links to authenticated;
+grant all on public.agenda, public.agenda_guests, public.agenda_reminded, public.calendar_links to service_role;
 
 drop policy if exists ag_select on public.agenda;
 create policy ag_select on public.agenda for select using (public.agenda_can_see(id));
