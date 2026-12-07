@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getAgendaAllowance } from "@/lib/agenda";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CheckCircle2, ListChecks, MessageCircle, Play, Trash2 } from "lucide-react";
-import { archiveTask, ccItem, deleteComment, deleteItem, deleteTask, rescheduleTask, setTaskStatus, toggleItem } from "@/app/actions/team";
+import { archiveTask, ccItem, decideDelete, deleteComment, deleteItem, deleteTask, rescheduleTask, setTaskStatus, toggleItem } from "@/app/actions/team";
 import { getDreams } from "@/lib/data";
 import { getPockets } from "@/lib/finance-server";
 import { rupiah } from "@/lib/format";
@@ -53,6 +53,23 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
       </Link>
       <div className="grid gap-5 lg:grid-cols-5 lg:gap-6">
         <div className="space-y-5 lg:col-span-3">
+          {owner && t.delete_requested_by && (
+            <section className="rounded-2xl border border-danger/40 bg-danger/5 p-4">
+              <p className="text-sm text-heading">
+                🗑️ <b>{person(t.delete_requested_by) ? personName(person(t.delete_requested_by)!) : "Pengelola"}</b> minta izin menghapus tugas ini.
+              </p>
+              <div className="mt-3 flex gap-2">
+                {(["1", "0"] as const).map((ok) => (
+                  <form key={ok} action={decideDelete}>
+                    <input type="hidden" name="ws" value={id} />
+                    <input type="hidden" name="id" value={t.id} />
+                    <input type="hidden" name="ok" value={ok} />
+                    <PendingButton className={ok === "1" ? "btn-primary px-4 py-2 text-sm" : "btn-ghost px-4 py-2 text-sm"}>{ok === "1" ? "Setujui, hapus" : "Tolak, biarkan"}</PendingButton>
+                  </form>
+                ))}
+              </div>
+            </section>
+          )}
           <section className="card p-5 lg:p-6">
             <div className="flex flex-wrap gap-1.5">
               <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${late ? "bg-danger/10 text-danger" : t.status === "done" ? "bg-success/10 text-success" : t.status === "closed" ? "bg-paper text-muted" : "bg-gold-soft text-brand"}`}>{late ? "Terlambat" : STATUS[t.status]}</span>
@@ -298,13 +315,26 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                 collab={collab}
               />
             </section>
-            <form action={deleteTask}>
-              <input type="hidden" name="ws" value={id} />
-              <input type="hidden" name="id" value={t.id} />
-              <PendingButton className="flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-danger">
-                <Trash2 className="h-4 w-4" /> Hapus tugas ini
-              </PendingButton>
-            </form>
+            {owner || !t.delete_requested_by ? (
+              <form action={deleteTask}>
+                <input type="hidden" name="ws" value={id} />
+                <input type="hidden" name="id" value={t.id} />
+                <PendingButton className="flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-danger">
+                  <Trash2 className="h-4 w-4" /> {owner ? "Hapus tugas ini" : "Minta izin hapus ke pemilik"}
+                </PendingButton>
+              </form>
+            ) : (
+              <div className="rounded-2xl bg-paper p-3 text-sm">
+                <p className="text-muted">⏳ Menunggu izin pemilik untuk menghapus tugas ini.</p>
+                {t.delete_requested_by === me && (
+                  <form action={decideDelete} className="mt-2">
+                    <input type="hidden" name="ws" value={id} />
+                    <input type="hidden" name="id" value={t.id} />
+                    <PendingButton className="text-xs font-semibold text-brand">Batalkan permintaan</PendingButton>
+                  </form>
+                )}
+              </div>
+            )}
           </aside>
         )}
       </div>

@@ -68,7 +68,7 @@ export const ACT_PRESETS: Record<string, Preset> = {
     taskEx: "Buat poster acara",
     sections: ["Rapat", "Program kerja", "Kas"],
     ideas: ["Rapat", "Program kerja", "Kas", "Humas", "Acara"],
-    tip: "Buat 1 bagian per divisi, jadikan ketua divisi Editor supaya bisa membagi tugas sendiri.",
+    tip: "Buat 1 bagian per divisi, jadikan ketua divisi Pengelola supaya bisa membagi tugas sendiri.",
   },
   keluarga: {
     label: "Keluarga",

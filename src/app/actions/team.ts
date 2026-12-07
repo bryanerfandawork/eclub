@@ -342,13 +342,80 @@ export async function setTaskStatus(f: FormData) {
   revalidatePath(`/tim/${t.workspace_id}/tugas/${id}`);
 }
 
+/* ---------------- Hapus: pemilik langsung, Pengelola minta izin (SQL 052) ---------------- */
+
+const DEL = {
+  task: { table: "ws_tasks", col: "title", label: "tugas" },
+  section: { table: "ws_sections", col: "name", label: "tahapan" },
+  goal: { table: "ws_goals", col: "title", label: "target" },
+} as const;
+type DelKind = keyof typeof DEL;
+const delKind = (f: FormData): DelKind => (str(f, "kind") in DEL ? (str(f, "kind") as DelKind) : "task");
+const delUrl = (k: DelKind, ws: string, id: string) => (k === "task" ? `/tim/${ws}/tugas/${id}` : k === "goal" ? `/tim/${ws}?tab=target` : `/tim/${ws}?tab=tugas`);
+
+/** Benar-benar menghapus (dipanggil hanya untuk pemilik). Target "dihapus" = dibatalkan. */
+async function hardDelete(supabase: Awaited<ReturnType<typeof createClient>>, k: DelKind, id: string) {
+  if (k === "goal") await supabase.from("ws_goals").update({ status: "dropped", delete_requested_by: null, delete_requested_at: null }).eq("id", id);
+  else await supabase.from(DEL[k].table).delete().eq("id", id);
+}
+
+/** Pemilik: hapus langsung. Pengelola: kirim permintaan izin hapus ke pemilik. Mengembalikan true bila terhapus. */
+async function deleteOrAsk(k: DelKind, ws: string, id: string) {
+  const { supabase, uid } = await me();
+  const { data: w } = await supabase.from("workspaces").select("name, owner_id").eq("id", ws).maybeSingle();
+  if (!w) return false;
+  if (w.owner_id === uid) {
+    await hardDelete(supabase, k, id);
+    refresh(ws);
+    return true;
+  }
+  const { data: row } = await supabase.from(DEL[k].table).update({ delete_requested_by: uid, delete_requested_at: new Date().toISOString() }).eq("id", id).select(DEL[k].col).maybeSingle();
+  if (row) {
+    const { data: p } = await supabase.from("profiles").select("full_name").eq("id", uid).maybeSingle();
+    const name = (row as Record<string, string>)[DEL[k].col];
+    await notifyTeam(ws, [w.owner_id], uid, `🗑️ Minta izin hapus ${DEL[k].label} · ${w.name}`, `${p?.full_name ?? "Pengelola"} ingin menghapus ${DEL[k].label}: ${name}. Setujui atau tolak.`, delUrl(k, ws, id));
+  }
+  refresh(ws);
+  return false;
+}
+
 export async function deleteTask(f: FormData) {
   if (isDemoMode) return;
   const ws = str(f, "ws");
-  const { supabase } = await me();
-  await supabase.from("ws_tasks").delete().eq("id", str(f, "id"));
+  const id = str(f, "id");
+  if (await deleteOrAsk("task", ws, id)) redirect(`/tim/${ws}`);
+  revalidatePath(`/tim/${ws}/tugas/${id}`);
+}
+
+/** Pemilik menyetujui / menolak permintaan hapus. Pengelola juga bisa membatalkan permintaannya sendiri. */
+export async function decideDelete(f: FormData) {
+  if (isDemoMode) return;
+  const k = delKind(f);
+  const ws = str(f, "ws");
+  const id = str(f, "id");
+  const ok = str(f, "ok") === "1";
+  const { supabase, uid } = await me();
+  const [{ data: w }, { data: r }] = await Promise.all([
+    supabase.from("workspaces").select("name, owner_id").eq("id", ws).maybeSingle(),
+    supabase.from(DEL[k].table).select(`${DEL[k].col}, delete_requested_by`).eq("id", id).maybeSingle(),
+  ]);
+  const row = r as Record<string, string | null> | null;
+  const by = row?.delete_requested_by;
+  if (!w || !row || !by) return;
+  const owner = w.owner_id === uid;
+  if (!owner && by !== uid) return;
+  const name = row[DEL[k].col] ?? "";
+  if (owner && ok) {
+    await hardDelete(supabase, k, id);
+    await notifyTeam(ws, [by], uid, `✅ ${DEL[k].label[0].toUpperCase()}${DEL[k].label.slice(1)} dihapus · ${w.name}`, `Pemilik menyetujui penghapusan: ${name}`, `/tim/${ws}`);
+    refresh(ws);
+    if (k === "task") redirect(`/tim/${ws}`);
+    return;
+  }
+  await supabase.from(DEL[k].table).update({ delete_requested_by: null, delete_requested_at: null }).eq("id", id);
+  if (owner) await notifyTeam(ws, [by], uid, `↩️ Tidak jadi dihapus · ${w.name}`, `Pemilik ingin ${DEL[k].label} ini tetap ada: ${name}`, delUrl(k, ws, id));
   refresh(ws);
-  redirect(`/tim/${ws}`);
+  if (k === "task") revalidatePath(`/tim/${ws}/tugas/${id}`);
 }
 
 /* ---------------- Komentar ---------------- */
@@ -439,9 +506,7 @@ export async function renameSection(f: FormData) {
 export async function deleteSection(f: FormData) {
   if (isDemoMode) return;
   const ws = str(f, "ws");
-  const { supabase } = await me();
-  await supabase.from("ws_sections").delete().eq("id", str(f, "id"));
-  refresh(ws);
+  await deleteOrAsk("section", ws, str(f, "id"));
 }
 
 /** Jadwal ulang (pemilik/admin): tugas pindah ke tanggal baru, penanggung jawab diberi tahu. */
@@ -543,6 +608,11 @@ export async function updateGoal(f: FormData) {
   if (isDemoMode) return;
   const ws = str(f, "ws");
   const { supabase } = await me();
+  // Membatalkan target = menghapus: pemilik langsung, Pengelola minta izin (SQL 052).
+  if (str(f, "status") === "dropped") {
+    await deleteOrAsk("goal", ws, str(f, "id"));
+    return;
+  }
   const patch: Record<string, unknown> = {};
   if (f.has("current")) patch.current_value = Number(String(f.get("current") ?? "").replace(/[^\d.]/g, "")) || 0;
   if (f.has("status")) patch.status = ["active", "achieved", "dropped"].includes(str(f, "status")) ? str(f, "status") : "active";
