@@ -216,8 +216,10 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
                     <summary className="cursor-pointer font-semibold text-brand">Cara mengambil alamatnya</summary>
                     <ol className="mt-1 list-decimal space-y-0.5 pl-4">
                       <li>Buka calendar.google.com di browser (di HP: pilih &quot;Situs desktop&quot;).</li>
-                      <li>Klik ⚙️ Setelan → di kiri, klik nama kalender Anda.</li>
-                      <li>Gulir ke bawah: &quot;Alamat rahasia dalam format iCal&quot; → salin.</li>
+                      <li>Klik ⚙️ (gerigi) → <b>Setelan</b> (Settings).</li>
+                      <li>Di kiri, gulir ke bawah ke &quot;Setelan untuk kalender saya&quot;, lalu klik email/nama kalender Anda.</li>
+                      <li>Klik <b>Integrasikan kalender</b> (Integrate calendar).</li>
+                      <li>Salin <b>Alamat rahasia dalam format iCal</b> (Secret address in iCal format).</li>
                       <li>Tempel di bawah ini, lalu Sambungkan.</li>
                     </ol>
                   </details>
