@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { ChevronRight, Crown, FileText, LogOut, Mail, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
+import { ChevronRight, Crown, FileText, LogOut, Mail, MessageCircle, ShieldCheck, Sparkles, Store } from "lucide-react";
+import { MemberCard } from "@/components/member-card";
+import { getMemberCard } from "@/lib/member";
 import { aiConfigured } from "@/lib/ai";
 import { PlanBadge } from "@/components/plan-badge";
 import { getAccount, getSettings, isAdmin, communityWaUrl, waInboxNumber, canUseWaAssistant } from "@/lib/plans";
@@ -20,7 +22,7 @@ import { getTeamState } from "@/lib/team";
 export const metadata = { title: "Profil" };
 
 export default async function ProfilePage() {
-  const [profile, account, vapid, team, settings] = await Promise.all([getProfile(), getAccount(), isDemoMode ? null : getVapidPublicKey(), getTeamState(), getSettings()]);
+  const [profile, account, vapid, team, settings, card] = await Promise.all([getProfile(), getAccount(), isDemoMode ? null : getVapidPublicKey(), getTeamState(), getSettings(), getMemberCard()]);
   // Bantuan prioritas: member Plus bisa langsung chat admin lewat WhatsApp.
   const adminWa = String(settings.admin_whatsapp ?? "").replace(/[^\d]/g, "").replace(/^0/, "62");
   const supportHref = account.plan === "plus" && adminWa ? `https://wa.me/${adminWa}?text=${encodeURIComponent(`Halo Tim EClub, saya member ${account.tier === "pro" ? "Pro AI" : "Plus"} (${profile.email}). Saya butuh bantuan:`)}` : null;
@@ -93,6 +95,25 @@ export default async function ProfilePage() {
           </form>
         </aside>
         <div className="lg:col-span-2">
+          {card.ready && (
+            <Link href="/kartu" className="mb-5 block transition hover:opacity-95">
+              <MemberCard no={card.no} name={card.name} tier={card.tier} since={card.since} avatar={card.avatar} compact />
+              <p className="mt-2 text-center text-xs font-semibold text-brand">Buka kartu & QR member →</p>
+            </Link>
+          )}
+          <Link href="/bisnis" className="card mb-5 flex items-center gap-4 p-5 transition hover:border-gold">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gold-soft text-brand">
+              <Store className="h-6 w-6" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center gap-2 font-bold text-heading">
+                Bisnis Saya · Etalase online
+                {account.plan !== "plus" && !isAdmin(account.role) && <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-bold text-brand">PLUS</span>}
+              </span>
+              <span className="mt-0.5 block text-sm text-muted">Link toko sendiri, foto produk, pesanan langsung ke WhatsApp dan tercatat di Keuangan.</span>
+            </span>
+            <ChevronRight className="h-5 w-5 shrink-0 text-muted" />
+          </Link>
           <Link href="/profile/cv" className="card mb-5 flex items-center gap-4 p-5 transition hover:border-gold">
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gold-soft text-brand">
               <FileText className="h-6 w-6" />
