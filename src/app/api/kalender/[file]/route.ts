@@ -20,7 +20,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ file: st
   const { data: link } = await admin.from("calendar_links").select("user_id").eq("feed_token", token).maybeSingle();
   if (!link) return empty;
   const uid = link.user_id as string;
-  // Penanda "sudah tersambung": catat saat aplikasi kalender (bukan browser biasa) mengambil tautan ini. Butuh SQL 052.
+  // Penanda "sudah tersambung": catat saat aplikasi kalender (bukan browser biasa) mengambil tautan ini. Butuh SQL 055.
   if (/google|calendar|dataaccessd|ical|outlook|caldav/i.test(req.headers.get("user-agent") ?? "")) {
     await admin.from("calendar_links").update({ feed_seen_at: new Date().toISOString() }).eq("user_id", uid);
   }
