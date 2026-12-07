@@ -10,6 +10,8 @@ import { ACT_PRESETS, CUSTOM, ICONS, hasDream, hasEnd, levelEx, levelIdeas, leve
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
 import type { FormState } from "@/app/actions/auth";
+import { RepeatFields, type ChecklistTpl } from "./repeat";
+import { isoDay } from "@/lib/repeat";
 
 type Opt = { id: string; name: string };
 type Person = { id: string; name: string; pending?: boolean };
@@ -152,18 +154,21 @@ function TaskFields({
   fixedSection,
   level = "Tahapan",
   collab = false,
+  repeat,
 }: {
   people: Person[];
   sections: Opt[] | null;
   goals: Opt[];
   me?: string;
-  d?: { assignee_id: string | null; section_id?: string | null; goal_id?: string | null; important?: boolean; repeat?: string | null; helpers?: string[] };
+  d?: { assignee_id: string | null; section_id?: string | null; goal_id?: string | null; important?: boolean; helpers?: string[] };
   /** SQL 028 aktif: bisa ajak lebih dari 1 orang. */
   collab?: boolean;
   /** Form di dalam kartu tahapan/area: sudah pasti. */
   fixedSection?: string;
   /** "Tahapan" (project) atau "Area kerja" (perusahaan). */
   level?: string;
+  /** Pilihan Tugas Rutin (SQL 054). Tidak diisi = disembunyikan. */
+  repeat?: React.ReactNode;
 }) {
   return (
     <>
@@ -230,18 +235,13 @@ function TaskFields({
               ))}
             </select>
           )}
-          <select name="repeat" className="input w-auto text-sm" defaultValue={d?.repeat ?? ""} aria-label="Berulang">
-            <option value="">Sekali saja</option>
-            <option value="daily">🔁 Setiap hari</option>
-            <option value="weekly">🔁 Setiap minggu</option>
-            <option value="monthly">🔁 Setiap bulan</option>
-          </select>
           <input type="hidden" name="important_field" value="1" />
           <label className="flex items-center gap-2 text-sm font-semibold text-heading">
             <input type="checkbox" name="important" defaultChecked={d?.important} className="h-4 w-4 accent-[#8B2220]" /> Penting
           </label>
         </div>
       )}
+      {repeat}
     </>
   );
 }
@@ -526,9 +526,12 @@ export function AddTaskForm({
   collapsed = false,
   level,
   collab,
+  templates,
 }: {
   ws: string;
   collab?: boolean;
+  /** Template checklist untuk Tugas Rutin. undefined = SQL 054 belum jalan (pilihan rutin disembunyikan). */
+  templates?: ChecklistTpl[];
   people: Person[];
   me: string;
   today: string;
@@ -544,6 +547,15 @@ export function AddTaskForm({
   const ref = useResetOnSuccess(state);
   const [more, setMore] = useState(false);
   const [open, setOpen] = useState(!collapsed);
+  const [rep, setRep] = useState("");
+  const [start, setStart] = useState(today);
+  const [round, setRound] = useState(0);
+  useEffect(() => {
+    if (!state?.message) return;
+    setRep("");
+    setStart(today);
+    setRound((n) => n + 1);
+  }, [state, today]);
   if (!open)
     return (
       <button type="button" onClick={() => setOpen(true)} className="mt-3 w-full rounded-xl border border-dashed border-line py-2.5 text-sm font-semibold text-muted hover:border-gold hover:text-heading">
@@ -554,16 +566,29 @@ export function AddTaskForm({
     <form ref={ref} action={action} className="mt-3 space-y-2 rounded-2xl bg-paper p-3.5">
       <input type="hidden" name="ws" value={ws} />
       <input name="title" className="input" placeholder="Tugas, mis. Mendaftarkan NIB / Press pin order 50 pcs" maxLength={160} required autoFocus={collapsed} />
-      <TaskFields people={people} sections={sections} goals={goals} me={me} fixedSection={section} level={level} collab={collab} />
+      <TaskFields
+        people={people}
+        sections={sections}
+        goals={goals}
+        me={me}
+        fixedSection={section}
+        level={level}
+        collab={collab}
+        repeat={templates && <RepeatFields key={round} templates={templates} startDay={isoDay(start)} onChange={setRep} />}
+      />
       <div className="grid grid-cols-2 gap-2">
         <label className="block">
-          <span className="text-xs text-muted">Mulai dikerjakan</span>
-          <input type="date" name="plan_date" defaultValue={today} min={today} className="input text-sm" />
+          <span className="text-xs text-muted">{rep ? "Mulai tanggal" : "Mulai dikerjakan"}</span>
+          <input type="date" name="plan_date" value={start} onChange={(e) => setStart(e.target.value || today)} min={today} className="input text-sm" />
         </label>
-        <label className="block">
-          <span className="text-xs text-muted">Deadline *</span>
-          <input type="date" name="due_date" min={today} className="input text-sm" required />
-        </label>
+        {rep ? (
+          <p className="self-end pb-2 text-xs text-muted">Deadline otomatis: hari itu juga.</p>
+        ) : (
+          <label className="block">
+            <span className="text-xs text-muted">Deadline *</span>
+            <input type="date" name="due_date" min={today} className="input text-sm" required />
+          </label>
+        )}
       </div>
       {more ? (
         <textarea name="description" rows={3} className="input text-sm" placeholder="Detail tugas (opsional)" maxLength={2000} />
@@ -573,7 +598,7 @@ export function AddTaskForm({
         </button>
       )}
       <div className="flex gap-2">
-        <SubmitButton className="btn-primary flex-1">Tambah tugas</SubmitButton>
+        <SubmitButton className="btn-primary flex-1">{rep ? "Buat tugas rutin" : "Tambah tugas"}</SubmitButton>
         {collapsed && (
           <button type="button" onClick={() => setOpen(false)} className="btn-ghost">
             Tutup
@@ -593,14 +618,17 @@ export function EditTaskForm({
   goals,
   level,
   collab,
+  repeatReady,
 }: {
   ws: string;
   collab?: boolean;
-  task: { id: string; title: string; description: string | null; assignee_id: string | null; plan_date: string; due_date: string | null; section_id?: string | null; goal_id?: string | null; important?: boolean; repeat?: string | null; helpers?: string[] };
+  task: { id: string; title: string; description: string | null; assignee_id: string | null; plan_date: string; due_date: string | null; section_id?: string | null; goal_id?: string | null; important?: boolean; helpers?: string[]; repeat_id?: string | null };
   people: Person[];
   sections: Opt[] | null;
   goals: Opt[];
   level?: string;
+  /** SQL 054 aktif: tugas biasa bisa dijadikan rutin. */
+  repeatReady?: boolean;
 }) {
   const [state, action] = useActionState<FormState, FormData>(updateTask, undefined);
   return (
@@ -615,7 +643,24 @@ export function EditTaskForm({
         <span className="label">Detail</span>
         <textarea name="description" rows={3} defaultValue={task.description ?? ""} className="input text-sm" maxLength={2000} />
       </label>
-      <TaskFields people={people} sections={sections} goals={goals} d={task} level={level} collab={collab} />
+      <TaskFields
+        people={people}
+        sections={sections}
+        goals={goals}
+        d={task}
+        level={level}
+        collab={collab}
+        repeat={
+          task.repeat_id ? (
+            <p className="text-xs text-muted">🔁 Ini tugas rutin. Jadwal & checklist tiap kali diatur di halaman tugas rutinnya (lihat kartu 🔁 di atas).</p>
+          ) : repeatReady ? (
+            <div>
+              <RepeatFields withItems={false} startDay={isoDay(task.plan_date)} />
+              <p className="mt-1 text-[11px] text-muted">Pilih 🔁 untuk menjadikan tugas ini rutin. Checklist-nya sekarang ikut terbawa tiap kali.</p>
+            </div>
+          ) : null
+        }
+      />
       <div className="grid grid-cols-2 gap-2">
         <label className="block">
           <span className="text-xs text-muted">Jadwal dikerjakan</span>

@@ -10,7 +10,9 @@ import { Sparkles } from "lucide-react";
 import { PendingButton } from "@/components/pending-button";
 import { CommentForm, DoneForm, EditTaskForm, ItemForm, ResultForm } from "@/components/team/forms";
 import { ChecklistEditor, ChecklistTemplates } from "@/components/team/templates";
-import { canManage, getTemplates, getTask, isLate, levelName, onTask, personName, REPEAT_LABEL } from "@/lib/team";
+import { canManage, getTemplates, getTask, isLate, levelName, onTask, personName } from "@/lib/team";
+import { repeatStats, ruleLabel } from "@/lib/repeat";
+import { RunDots, runsOf } from "@/components/team/repeat-card";
 import { tanggalPendek, todayJakarta } from "@/lib/format";
 
 export const metadata = { title: "Tugas" };
@@ -22,7 +24,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   const [{ id, taskId }, sp] = await Promise.all([params, searchParams]);
   const data = await getTask(id, taskId);
   if (!data) notFound();
-  const { ws, task: t, people, role, me, list, sections, goals, taskItems, collab } = data;
+  const { ws, task: t, people, role, me, list, sections, goals, taskItems, collab, repeats, tasks } = data;
   const L = levelName(ws);
   const today = todayJakarta();
   const owner = role === "owner";
@@ -38,6 +40,10 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   const activePeople = people.filter((p) => p.status === "active");
   const canAct = manage || mine;
   const person = (uid: string | null) => people.find((p) => p.user_id === uid);
+  // Tugas Rutin (SQL 054): aturan asal + riwayat konsisten.
+  const rule = t.repeat_id ? repeats?.find((r) => r.id === t.repeat_id) : undefined;
+  const rStats = rule ? repeatStats(runsOf(tasks, rule.id), today) : null;
+  const missed = t.status === "closed" && !!t.repeat_id;
   const tpls = canAct && taskItems ? ((await getTemplates(id, "checklist")) ?? null) : null;
 
   const Btn = ({ to, children, tone = "ghost" }: { to: string; children: React.ReactNode; tone?: "ghost" | "primary" }) => (
@@ -74,11 +80,11 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
           )}
           <section className="card p-5 lg:p-6">
             <div className="flex flex-wrap gap-1.5">
-              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${late ? "bg-danger/10 text-danger" : t.status === "done" ? "bg-success/10 text-success" : t.status === "closed" ? "bg-paper text-muted" : "bg-gold-soft text-brand"}`}>{late ? "Terlambat" : STATUS[t.status]}</span>
+              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${late ? "bg-danger/10 text-danger" : t.status === "done" ? "bg-success/10 text-success" : t.status === "closed" ? "bg-paper text-muted" : "bg-gold-soft text-brand"}`}>{late ? "Terlambat" : missed ? "Terlewat" : STATUS[t.status]}</span>
               {t.important && <span className="rounded-full bg-danger/10 px-2.5 py-1 text-xs font-bold text-danger">Penting</span>}
               {t.status === "open" && t.started_at && <span className="rounded-full bg-brand/10 px-2.5 py-1 text-xs font-semibold text-brand">▶ Sedang dikerjakan</span>}
               {section && <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-heading">📌 {L}: {section}</span>}
-              {t.repeat && <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-heading">🔁 {REPEAT_LABEL[t.repeat as keyof typeof REPEAT_LABEL] ?? t.repeat}</span>}
+              {rule && <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-heading">🔁 {ruleLabel(rule)}</span>}
               {goal && <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-heading">🎯 {goal}</span>}
               {t.archived && <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-muted">Diarsipkan</span>}
             </div>
@@ -128,6 +134,10 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                     {t.plan_date <= today ? <Btn to="tomorrow">Lanjut besok</Btn> : <Btn to="today">Kerjakan hari ini</Btn>}
                     {manage && <Btn to="closed">Batalkan</Btn>}
                   </>
+                ) : missed ? (
+                  <Btn to="done" tone="primary">
+                    <CheckCircle2 className="h-4 w-4" /> Ternyata sudah dikerjakan
+                  </Btn>
                 ) : (
                   <Btn to="open">Buka lagi</Btn>
                 )}
@@ -168,6 +178,27 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
               </div>
             )}
           </section>
+          {rule && rStats && (
+            <section className="rounded-2xl border border-gold/50 bg-gold-soft/50 p-4">
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-sm text-heading">
+                  🔁 <b>Tugas rutin</b> · {rule.active ? ruleLabel(rule) : "dijeda"}
+                  <span className="block text-xs text-muted">
+                    {rStats.streak > 0 ? `🔥 ${rStats.streak}x berturut-turut · ` : ""}
+                    {rStats.done}/{rStats.total} jadwal selesai
+                  </span>
+                </p>
+                <Link href={`/tim/${id}/rutin/${rule.id}`} className="shrink-0 text-xs font-semibold text-brand">
+                  {manage ? "Atur & riwayat ›" : "Riwayat ›"}
+                </Link>
+              </div>
+              {rStats.last.length > 0 && (
+                <div className="mt-2">
+                  <RunDots runs={rStats.last} today={today} />
+                </div>
+              )}
+            </section>
+          )}
 
           {taskItems && (
             <section className="card p-5 lg:p-6">
@@ -327,6 +358,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                 goals={goals.filter((g) => g.status === "active").map((g) => ({ id: g.id, name: g.title }))}
                 level={L}
                 collab={collab}
+                repeatReady={repeats !== null}
               />
             </section>
             {owner || !t.delete_requested_by ? (

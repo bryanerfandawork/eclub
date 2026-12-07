@@ -13,6 +13,7 @@ import { getMessages, levelName, boardCol, onTask, whoLabel } from "@/lib/team";
 import { hasDream, levelEx, presetOf, taskEx } from "@/lib/activity";
 import { MessageForm } from "@/components/team/forms";
 import { ActivityTemplates } from "@/components/team/templates";
+import { RepeatCard } from "@/components/team/repeat-card";
 import { getTemplates } from "@/lib/team";
 import { deleteMessage, setTaskStatus } from "@/app/actions/team";
 import { ROLE_LABEL, getCreateAllowance, wsIcon, wsKindLabel, byPriority, canManage, getWorkspace, isLate, jktDay, personName, type TeamTask } from "@/lib/team";
@@ -56,7 +57,7 @@ export default async function WorkspacePage({
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const data = await getWorkspace(id);
   if (!data) notFound();
-  const { ws, people, role, me, tasks, comments, sections, goals, items, collab } = data;
+  const { ws, people, role, me, tasks, comments, sections, goals, items, collab, repeats } = data;
   const L = levelName(ws);
   const board = sp.v === "papan";
   const calendar = sp.v === "kalender";
@@ -107,6 +108,11 @@ export default async function WorkspacePage({
   const sectionOpts = sections?.map((s) => ({ id: s.id, name: s.name })) ?? null;
   const goalOpts = goals.filter((g) => g.status === "active").map((g) => ({ id: g.id, name: g.title }));
   const actTpls = tab === "tugas" && manage && !ws.archived ? await getTemplates(id, "activity") : null;
+  // Tugas Rutin (SQL 054): template checklist untuk diisi otomatis tiap kali.
+  const checkTpls =
+    tab === "tugas" && manage && !ws.archived && repeats !== null
+      ? ((await getTemplates(id, "checklist")) ?? []).map((x) => ({ id: x.id, name: x.name, items: x.data.items ?? [] }))
+      : undefined;
   const row = (t: TeamTask, withSection = false) => (
     <TaskRow key={t.id} t={t} today={today} canAct={manage || onTask(t, me)} who={whoLabel(t, nameOf)} comments={comments[t.id] ?? 0} section={withSection ? secName(t.section_id) : undefined} items={items[t.id]} />
   );
@@ -379,7 +385,7 @@ export default async function WorkspacePage({
             {manage && !ws.archived && view !== "arsip" && sections === null && (
               <section className="card p-5 lg:p-6">
                 <h2 className="mb-1 font-bold text-heading">Bagi tugas</h2>
-                <AddTaskForm ws={id} me={me} today={today} people={pickPeople} sections={null} goals={goalOpts} collab={collab} />
+                <AddTaskForm ws={id} me={me} today={today} people={pickPeople} sections={null} goals={goalOpts} collab={collab} templates={checkTpls} />
               </section>
             )}
 
@@ -450,7 +456,7 @@ export default async function WorkspacePage({
                       {fin.length > 10 && <p className="mt-2 text-xs text-muted">+{fin.length - 10} tugas selesai lainnya. Arsipkan supaya daftar rapi.</p>}
                       {manage && !ws.archived && sec.id && view !== "saya" && (
                         <>
-                          <AddTaskForm ws={id} me={me} today={today} people={pickPeople} sections={sectionOpts} goals={goalOpts} section={sec.id} collapsed level={L} collab={collab} />
+                          <AddTaskForm ws={id} me={me} today={today} people={pickPeople} sections={sectionOpts} goals={goalOpts} section={sec.id} collapsed level={L} collab={collab} templates={checkTpls} />
                           <details className="mt-2 text-xs">
                             <summary className="cursor-pointer text-muted hover:text-heading">Ubah / hapus {L.toLowerCase()}</summary>
                             <div className="mt-2 flex items-center gap-1.5">
@@ -510,6 +516,9 @@ export default async function WorkspacePage({
               <Link href={`/tim/${id}?tab=progres`} className="flex items-center justify-between rounded-2xl border border-danger/40 bg-danger/5 px-4 py-3 text-sm font-semibold text-danger">
                 ⚠️ {late.length} tugas terlambat perlu tindakan <span>›</span>
               </Link>
+            )}
+            {repeats !== null && (repeats.length > 0 || (manage && !ws.archived)) && (
+              <RepeatCard ws={id} rules={repeats} tasks={tasks} today={today} nameOf={nameOf} manage={manage} />
             )}
             {actTpls !== null && (
               <ActivityTemplates
@@ -608,7 +617,7 @@ export default async function WorkspacePage({
                             {t.title}
                           </span>
                           <span className={`mt-1 block text-[11px] ${isLate(t, today) ? "font-semibold text-danger" : "text-muted"}`}>
-                            {[`👤 ${whoLabel(t, nameOf)}`, t.due_date && `⏰ ${tanggalPendek(t.due_date)}`, t.repeat && "🔁", it?.total ? `☑ ${it.done}/${it.total}` : null, comments[t.id] ? `💬 ${comments[t.id]}` : null].filter(Boolean).join(" · ")}
+                            {[`👤 ${whoLabel(t, nameOf)}`, t.due_date && `⏰ ${tanggalPendek(t.due_date)}`, t.repeat_id && "🔁", it?.total ? `☑ ${it.done}/${it.total}` : null, comments[t.id] ? `💬 ${comments[t.id]}` : null].filter(Boolean).join(" · ")}
                           </span>
                         </Link>
                         {act && c.k !== "done" && (

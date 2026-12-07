@@ -46,7 +46,7 @@ export const ACT_PRESETS: Record<string, Preset> = {
     taskEx: "Booking tempat",
     sections: ["Acara", "Anggota & relawan", "Kas & iuran"],
     ideas: ["Acara", "Anggota & relawan", "Kas & iuran", "Publikasi", "Kolaborasi"],
-    tip: "Agenda rutin pakai tugas berulang. Kas & iuran bisa dicatat rapi di Keuangan › Uang titipan, lalu dihubungkan ke aktivitas ini.",
+    tip: "Agenda rutin cukup dibuat sekali sebagai tugas rutin 🔁, nanti muncul sendiri sesuai jadwal. Kas & iuran bisa dicatat rapi di Keuangan › Uang titipan, lalu dihubungkan ke aktivitas ini.",
   },
   pengajian: {
     label: "Pengajian",
@@ -57,7 +57,7 @@ export const ACT_PRESETS: Record<string, Preset> = {
     taskEx: "Hubungi ustaz pengisi",
     sections: ["Kajian rutin", "Konsumsi & tempat", "Kas & infaq"],
     ideas: ["Kajian rutin", "Konsumsi & tempat", "Kas & infaq", "Santunan", "Hari besar"],
-    tip: "Kajian mingguan pakai tugas berulang (setiap minggu). Infaq & kas dicatat di Keuangan › Uang titipan supaya tidak tercampur uang pribadi.",
+    tip: "Kajian mingguan cukup dibuat sekali sebagai tugas rutin 🔁 (pilih harinya), nanti muncul sendiri tiap pekan. Infaq & kas dicatat di Keuangan › Uang titipan supaya tidak tercampur uang pribadi.",
   },
   organisasi: {
     label: "Organisasi",
@@ -79,7 +79,7 @@ export const ACT_PRESETS: Record<string, Preset> = {
     taskEx: "Bayar listrik",
     sections: ["Rumah", "Anak", "Belanja"],
     ideas: ["Rumah", "Anak", "Belanja", "Kesehatan", "Liburan"],
-    tip: "Pekerjaan rumah rutin pakai tugas berulang. Keuangan keluarga bisa dibuka di Keuangan › Buku keluarga.",
+    tip: "Pekerjaan rumah rutin cukup dibuat sekali sebagai tugas rutin 🔁 lengkap dengan checklist. Keuangan keluarga bisa dibuka di Keuangan › Buku keluarga.",
   },
 };
 export const CUSTOM = "lainnya";
