@@ -30,6 +30,8 @@ import {
   type LucideIcon,
   Landmark,
   Receipt,
+  Store,
+  IdCard,
 } from "lucide-react";
 
 export type NavItem = {
@@ -64,6 +66,7 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
       { label: "Perjalanan 5 Langkah", href: "/journey", icon: Route },
       { label: "Aktivitas", href: "/tim", icon: FolderKanban, team: true },
       { label: "Acara", href: "/tim/acara", icon: CalendarClock },
+      { label: "Bisnis Saya", href: "/bisnis", icon: Store },
     ],
   },
   {
@@ -125,6 +128,7 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
   {
     section: "Akun",
     items: [
+      { label: "Kartu Member", href: "/kartu", icon: IdCard },
       { label: "Ajak Teman · Komisi", href: "/affiliate", icon: Gift },
       { label: "Profile & Settings", href: "/profile", icon: User },
     ],
@@ -159,6 +163,9 @@ export const simpleSidebarNav: { section: string; items: NavItem[] }[] = [
   },
   {
     section: "Akun",
-    items: [{ label: "Profile & Settings", href: "/profile", icon: User }],
+    items: [
+      { label: "Kartu Member", href: "/kartu", icon: IdCard },
+      { label: "Profile & Settings", href: "/profile", icon: User },
+    ],
   },
 ];

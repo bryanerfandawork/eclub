@@ -1,4 +1,5 @@
 import { PromoBadge } from "@/components/promo-badge";
+import { EtalaseSection } from "@/components/landing/etalase-section";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -277,6 +278,8 @@ export default async function Home() {
   const PLUS_PERKS = [
     `Aktivitas: usaha, project, kuliah, komunitas, pengajian, ajak hingga ${teamY} anggota (tahunan)`,
     "Acara dengan undangan & pengingat HP, tersambung ke Google Calendar",
+    "Etalase Bisnis: toko online sendiri, pesanan langsung ke WhatsApp & tercatat di Keuangan",
+    "Jadi merchant EClub: atur harga khusus member & tampil di Etalase EClub",
     "Tambah usaha tanpa batas & keuangan keluarga bersama pasangan",
     "Laporan arus kas, laba rugi & neraca (Excel + PDF)",
     "Kekayaan bersih tanpa batas + harga emas, saham & kripto terkini",
@@ -302,6 +305,8 @@ export default async function Home() {
     ...(communityUrl ? [{ q: "Apakah ada grup komunitasnya?", a: "Ada, WhatsApp Community EClub Bertumbuh, gratis untuk semua member. Isinya tantangan kecil, cerita progres sesama member, dan info event. Tombol gabung ada di halaman depan ini, di Profil, dan di menu Komunitas aplikasi." }] : []),
     { q: "Apa bedanya Plus bulanan dan tahunan?", a: `Isinya sama. Tahunan ${saveRp ? `lebih hemat ${rupiah(saveRp)} (${save}%)` : "lebih hemat"} dan pemilik aktivitas bisa mengajak hingga ${teamY} anggota per aktivitas, sedangkan bulanan hingga ${teamM} anggota.` },
     { q: "Siapa yang perlu Plus di Aktivitas dan Acara?", a: `${freeProjText ? `Akun gratis bisa membuat ${freeProjText}. Untuk perusahaan, kuliah, komunitas, pengajian, jenis buatan sendiri, anggota lebih banyak, dan aktivitas tanpa batas, pembuatnya perlu Plus.` : "Pembuat aktivitas (perusahaan, project, kuliah, komunitas, pengajian, atau buatan sendiri) dan pembuat acara perlu Plus."} Anggota yang diundang bisa memakai akun gratis, termasuk asisten yang Anda jadikan Pengelola: ia bisa menambah & mengubah tugas, sedangkan menghapus tugas, tahapan, atau target tetap menunggu persetujuan Anda. Tugas bersama muncul di halaman Hari ini masing-masing anggota. Pemilik aktivitas tidak bisa melihat mimpi, keuangan, atau kebiasaan pribadi anggota.` },
+    { q: "Apa itu Etalase Bisnis dan Kartu Member?", a: "Semua member EClub otomatis punya nomor member (tahun gabung + kode plat daerah + urutan se-Indonesia, mis. 26AB000027) dan kartu digital ber-QR. Member Plus dan Pro AI bisa membuka Etalase Bisnis: toko online sendiri di eclub.co.id/toko/nama-usaha, lengkap dengan foto produk, harga, alamat & Maps. Pembeli menekan Pesan, pesanannya langsung masuk ke WhatsApp penjual dan tercatat di menu Bisnis Saya. Saat ditandai selesai, uangnya langsung tercatat di kantong keuangan yang dipilih." },
+    { q: "Apakah pembeli di etalase harus member EClub?", a: "Tidak. Siapa saja bisa melihat etalase dan memesan tanpa daftar. Bedanya, pembeli yang masuk ke akun EClub otomatis mendapat harga khusus member sesuai tingkatnya (Gratis, Plus, atau Pro AI) bila merchant memberikannya. Untuk belanja langsung di toko, cukup tunjukkan QR Kartu Member ke kasir. EClub tidak memotong komisi dan tidak memegang uang pembeli: pembayaran langsung ke penjual." },
     { q: "Apakah uang saya disimpan di EClub?", a: "Tidak. EClub hanya mencatat: uang Anda tetap di dompet, rekening, atau e-wallet Anda sendiri. Kantong dan tabungan mimpi membantu Anda tahu persis berapa uang di setiap tempat dan untuk apa." },
     ...(promo ? [{ q: `Bagaimana cara dapat potongan ${coupon.pct}%?`, a: `Di halaman pembayaran, masukkan kode kupon dari teman Anda yang sudah member Plus. Belum punya? Pakai kode ${coupon.code}. Keduanya sama-sama memotong ${coupon.pct}% harga paket Plus${ai ? " maupun Pro AI" : ""}.` }] : []),
     ...(trialCfg.enabled ? [{ q: "Bisa mencoba Plus dulu?", a: `Bisa. Member gratis yang sudah ${trialCfg.minAge} hari bergabung dan aktif di ${trialCfg.minActive} hari berbeda otomatis mendapat tawaran Trial Plus ${trialCfg.days} hari di aplikasi, gratis dan sekali per akun. Setelah selesai, akun kembali ke paket gratis dan data Anda tetap aman.` }] : []),
@@ -329,6 +334,7 @@ export default async function Home() {
             <a href="#terhubung" className="hover:text-brand">Cara kerja</a>
             <a href="#unggulan" className="hover:text-brand">Fitur unggulan</a>
             <a href="#keuangan" className="hover:text-brand">Keuangan</a>
+            <a href="#etalase" className="hover:text-brand">Etalase</a>
             <a href="#tim" className="hover:text-brand">Aktivitas</a>
             <a href="#paket" className="hover:text-brand">Harga</a>
             <Link href="/kelas" className="hover:text-brand">Kelas</Link>
@@ -874,6 +880,8 @@ export default async function Home() {
         </div>
       </section>
 
+      <EtalaseSection />
+
       {/* Aktivitas */}
       <section id="tim" className="mt-20 scroll-mt-20 bg-heading py-20 text-white lg:mt-28 lg:py-28">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 lg:grid-cols-[1fr_1fr] lg:px-10">
@@ -1113,6 +1121,7 @@ export default async function Home() {
                 {[
                   "Perjalanan 5 Langkah & Cek Posisi SEF",
                   `Dream Planner (${lim("dreams")} mimpi) & Target Jualan Harian`,
+                  "Nomor & Kartu Member + harga khusus di merchant EClub",
                   `Hari ini: ${lim("daily_action")} rencana baru/hari & ${lim("habits")} kebiasaan`,
                   "Laporan Harian, Rapor Mingguan & jurnal syukur",
                   "Peta Income: hitung active, massive, passive",
@@ -1425,6 +1434,7 @@ export default async function Home() {
             {ai && <a href="#asisten-wa" className="hover:text-brand">Asisten WhatsApp</a>}
             {communityUrl && <a href={communityUrl} target="_blank" rel="noopener noreferrer" className="hover:text-brand">Komunitas WA</a>}
             <a href="#paket" className="hover:text-brand">Harga</a>
+            <Link href="/etalase" className="hover:text-brand">Etalase Member</Link>
             <a href="#kolaborasi" className="hover:text-brand">Kolaborasi</a>
             <Link href="/artikel" className="hover:text-brand">Artikel</Link>
             <Link href="/kelas" className="hover:text-brand">Kelas</Link>

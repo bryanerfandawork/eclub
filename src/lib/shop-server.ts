@@ -1,0 +1,93 @@
+import "server-only";
+import { cache } from "react";
+import { isDemoMode } from "./supabase/config";
+import { createClient } from "./supabase/server";
+import { getMe } from "./me";
+import type { Shop, ShopOrder, ShopProduct } from "./shop";
+
+const num = <T extends Record<string, unknown>>(r: T, keys: string[]) => {
+  const o: Record<string, unknown> = { ...r };
+  for (const k of keys) if (o[k] !== null && o[k] !== undefined) o[k] = Number(o[k]);
+  return o as T;
+};
+const toShop = (r: Record<string, unknown>) => num(r, ["disc_free", "disc_plus", "disc_pro", "views"]) as unknown as Shop;
+const toProduct = (r: Record<string, unknown>) => num(r, ["price", "compare_price", "sort"]) as unknown as ShopProduct;
+const toOrder = (r: Record<string, unknown>) => num(r, ["subtotal", "discount_pct", "discount", "total"]) as unknown as ShopOrder;
+
+/** ready=false: SQL 056 belum dijalankan. */
+export const getMyShop = cache(async (): Promise<{ ready: boolean; shop: Shop | null; products: ShopProduct[] }> => {
+  if (isDemoMode) return { ready: false, shop: null, products: [] };
+  const { user } = await getMe();
+  if (!user) return { ready: true, shop: null, products: [] };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("shops").select("*").eq("owner_id", user.id).maybeSingle();
+  if (error) return { ready: false, shop: null, products: [] };
+  if (!data) return { ready: true, shop: null, products: [] };
+  const { data: prods } = await supabase.from("shop_products").select("*").eq("shop_id", data.id).order("sort").order("created_at");
+  return { ready: true, shop: toShop(data), products: (prods ?? []).map(toProduct) };
+});
+
+export async function getShopBySlug(slug: string): Promise<{ shop: Shop; products: ShopProduct[] } | null> {
+  if (isDemoMode || !/^[a-z0-9-]{3,30}$/.test(slug)) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.from("shops").select("*").eq("slug", slug).maybeSingle();
+  if (!data) return null;
+  const { data: prods } = await supabase.from("shop_products").select("*").eq("shop_id", data.id).order("featured", { ascending: false }).order("sort").order("created_at");
+  return { shop: toShop(data), products: (prods ?? []).map(toProduct) };
+}
+
+/** Etalase yang tampil untuk umum (terbit + pemilik masih Plus). */
+export async function listShops(opts: { q?: string; category?: string; limit?: number } = {}): Promise<Shop[]> {
+  if (isDemoMode) return [];
+  const supabase = await createClient();
+  let q = supabase.from("shops").select("*").eq("published", true).order("updated_at", { ascending: false }).limit(opts.limit ?? 60);
+  if (opts.category) q = q.eq("category", opts.category);
+  if (opts.q) q = q.or(`name.ilike.%${opts.q.replace(/[%,()]/g, " ")}%,tagline.ilike.%${opts.q.replace(/[%,()]/g, " ")}%`);
+  const { data, error } = await q;
+  if (error) return [];
+  return (data ?? []).map(toShop);
+}
+
+/** Produk dari etalase-etalase yang tampil. */
+export async function listProducts(shopIds: string[], opts: { q?: string; limit?: number } = {}): Promise<ShopProduct[]> {
+  if (isDemoMode || !shopIds.length) return [];
+  const supabase = await createClient();
+  let q = supabase.from("shop_products").select("*").in("shop_id", shopIds).eq("available", true).order("featured", { ascending: false }).order("created_at", { ascending: false }).limit(opts.limit ?? 48);
+  if (opts.q) q = q.ilike("name", `%${opts.q.replace(/[%,()]/g, " ")}%`);
+  const { data, error } = await q;
+  if (error) return [];
+  return (data ?? []).map(toProduct);
+}
+
+export async function getMyOrders(limit = 100): Promise<ShopOrder[]> {
+  if (isDemoMode) return [];
+  const { user } = await getMe();
+  if (!user) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("shop_orders").select("*").eq("owner_id", user.id).order("created_at", { ascending: false }).limit(limit);
+  if (error) return [];
+  return (data ?? []).map(toOrder);
+}
+
+export async function getOrder(id: string): Promise<ShopOrder | null> {
+  if (isDemoMode) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.from("shop_orders").select("*").eq("id", id).maybeSingle();
+  return data ? toOrder(data) : null;
+}
+
+/** Jumlah pesanan baru (untuk Hari ini). 0 bila SQL belum dijalankan. */
+export const countNewOrders = cache(async (): Promise<number> => {
+  if (isDemoMode) return 0;
+  const { user } = await getMe();
+  if (!user) return 0;
+  const supabase = await createClient();
+  const { count, error } = await supabase.from("shop_orders").select("id", { count: "exact", head: true }).eq("owner_id", user.id).eq("status", "new");
+  return error ? 0 : (count ?? 0);
+});
+
+/** Omzet pesanan selesai bulan ini (WIB). */
+export function monthSales(orders: ShopOrder[], month: string) {
+  const done = orders.filter((o) => o.status === "done" && (o.done_at ?? o.created_at).slice(0, 7) === month);
+  return { count: done.length, total: done.reduce((n, o) => n + o.total, 0) };
+}
