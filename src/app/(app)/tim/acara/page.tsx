@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { ArrowLeft, CalendarPlus, Crown, Link2, RefreshCw } from "lucide-react";
+import { ArrowLeft, CalendarPlus, Crown, Link2 } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { PendingButton } from "@/components/pending-button";
-import { AgendaForm, ImportForm, type AgendaInit } from "@/components/agenda/agenda-form";
+import { AgendaForm, ImportForm, SyncNowForm, type AgendaInit } from "@/components/agenda/agenda-form";
 import { AgendaRow } from "@/components/agenda/agenda-row";
 import { CopyButton } from "@/components/agenda/copy-button";
-import { makeFeed, respondAgenda, stopImport, syncNow } from "@/app/actions/agenda";
+import { makeFeed, respondAgenda, stopImport } from "@/app/actions/agenda";
 import { agendaReady, dayOf, getAgendaAllowance, getAgendaWorkspaces, getCalendarLink, getMyAgenda, isPast, timeRange, dayLabel, type MyAgenda } from "@/lib/agenda";
 import { getTask } from "@/lib/team";
 import { getDreams } from "@/lib/data";
@@ -15,6 +15,10 @@ import { SITE } from "@/lib/share";
 import { tanggalPanjang, todayJakarta } from "@/lib/format";
 
 export const metadata = { title: "Acara" };
+// Menyambungkan kalender mengambil acara dari Google, beri waktu cukup.
+export const maxDuration = 60;
+
+const wibTime = (iso: string) => new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }) + " WIB";
 
 const isId = (v?: string) => !!v && /^[0-9a-f-]{36}$/.test(v);
 
@@ -193,6 +197,11 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
                         </a>
                         <CopyButton text={`https://${feed}`} />
                       </div>
+                      {link.feed_seen_at ? (
+                        <p className="mt-2 rounded-xl bg-success/10 px-3 py-2 text-xs font-semibold text-success">✓ Tersambung. Kalender HP Anda terakhir mengambil acara EClub {wibTime(link.feed_seen_at)}.</p>
+                      ) : (
+                        <p className="mt-2 rounded-xl bg-gold-soft px-3 py-2 text-xs text-heading">⏳ Belum terdeteksi. Setelah menekan + Google Calendar lalu &quot;Tambah&quot;, Google butuh beberapa jam untuk mulai membaca. Penanda ini akan berubah hijau sendiri.</p>
+                      )}
                       <p className="mt-1.5 text-[11px] text-muted">Google memperbarui kalender langganan beberapa jam sekali (bukan langsung). Tautan ini rahasia: siapa pun yang memegangnya bisa melihat acara Anda.</p>
                       <form action={makeFeed} className="mt-1">
                         <input type="hidden" name="reset" value="1" />
@@ -212,22 +221,35 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
                       <li>Tempel di bawah ini, lalu Sambungkan.</li>
                     </ol>
                   </details>
-                  <div className="mt-2">
-                    <ImportForm current={link?.import_url} />
-                  </div>
-                  {link?.import_url && (
-                    <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
-                      <span className={link.last_error ? "text-danger" : "text-muted"}>
-                        {link.last_error ? `⚠️ ${link.last_error}` : link.last_import_at ? `Terakhir diambil ${new Date(link.last_import_at).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" })} WIB · otomatis tiap jam` : "Menunggu diambil"}
-                      </span>
-                      <form action={syncNow}>
-                        <PendingButton className="inline-flex items-center gap-1 font-semibold text-brand">
-                          <RefreshCw className="h-3.5 w-3.5" /> Ambil sekarang
-                        </PendingButton>
-                      </form>
+                  {link?.import_url ? (
+                    <div className="mt-2 space-y-2">
+                      <div className={`rounded-xl px-3 py-2.5 text-xs ${link.last_error ? "bg-danger/8 text-danger" : "bg-success/10 text-success"}`}>
+                        {link.last_error ? (
+                          <>
+                            <p className="font-semibold">⚠️ Tersambung, tapi terakhir gagal mengambil acara.</p>
+                            <p className="mt-0.5">{link.last_error}</p>
+                          </>
+                        ) : (
+                          <>
+                            <p className="font-semibold">✓ Google Calendar Anda sudah tersambung</p>
+                            <p className="mt-0.5">{link.last_import_at ? `Terakhir diambil ${wibTime(link.last_import_at)}.` : "Menunggu diambil."} Tidak perlu disambungkan lagi: acara baru di Google ikut masuk otomatis.</p>
+                          </>
+                        )}
+                      </div>
+                      <SyncNowForm />
+                      <details className="text-xs">
+                        <summary className="cursor-pointer font-semibold text-muted">Ganti alamat kalender</summary>
+                        <div className="mt-2">
+                          <ImportForm current={link.import_url} />
+                        </div>
+                      </details>
                       <form action={stopImport}>
-                        <PendingButton className="font-semibold text-muted underline">Putuskan</PendingButton>
+                        <PendingButton className="text-xs font-semibold text-muted underline">Putuskan sambungan</PendingButton>
                       </form>
+                    </div>
+                  ) : (
+                    <div className="mt-2">
+                      <ImportForm />
                     </div>
                   )}
                   <p className="mt-1.5 text-[11px] text-muted">Acara dari Google bisa diubah di EClub (pengingat, undangan, kaitkan ke aktivitas). Perubahan di EClub tidak mengubah Google Calendar.</p>

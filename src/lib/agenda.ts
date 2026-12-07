@@ -92,12 +92,12 @@ export const getAgendaAllowance = cache(async () => {
   return { plus, limit, used, left: limit === null ? null : Math.max(0, limit - used), sync: plus || syncLimit === null || syncLimit > 0 };
 });
 
-export type CalendarLink = { feed_token: string; import_url: string | null; last_import_at: string | null; last_error: string | null };
+export type CalendarLink = { feed_token: string; import_url: string | null; last_import_at: string | null; last_error: string | null; feed_seen_at?: string | null };
 
 export async function getCalendarLink(): Promise<CalendarLink | null> {
   if (isDemoMode) return null;
   const supabase = await createClient();
-  const { data } = await supabase.from("calendar_links").select("feed_token, import_url, last_import_at, last_error").maybeSingle();
+  const { data } = await supabase.from("calendar_links").select("*").maybeSingle();
   return (data as CalendarLink | null) ?? null;
 }
 

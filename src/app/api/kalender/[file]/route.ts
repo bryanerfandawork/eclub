@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
  * Google/Apple Calendar membuka tautan ini berkala dan menampilkan acara EClub (milik sendiri + undangan yang tidak ditolak).
  * Fitur Plus: bila Plus berakhir, kalender tetap terbaca tapi kosong.
  */
-export async function GET(_: Request, { params }: { params: Promise<{ file: string }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ file: string }> }) {
   const token = (await params).file.replace(/\.ics$/i, "");
   const empty = new Response("Not found", { status: 404 });
   if (!/^[0-9a-f]{20,80}$/.test(token)) return empty;
@@ -20,6 +20,10 @@ export async function GET(_: Request, { params }: { params: Promise<{ file: stri
   const { data: link } = await admin.from("calendar_links").select("user_id").eq("feed_token", token).maybeSingle();
   if (!link) return empty;
   const uid = link.user_id as string;
+  // Penanda "sudah tersambung": catat saat aplikasi kalender (bukan browser biasa) mengambil tautan ini. Butuh SQL 052.
+  if (/google|calendar|dataaccessd|ical|outlook|caldav/i.test(req.headers.get("user-agent") ?? "")) {
+    await admin.from("calendar_links").update({ feed_seen_at: new Date().toISOString() }).eq("user_id", uid);
+  }
 
   const [{ data: prof }, { data: feat }] = await Promise.all([
     admin.from("profiles").select("plan, plan_expires_at, role").eq("id", uid).maybeSingle(),
