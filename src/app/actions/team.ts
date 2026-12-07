@@ -342,13 +342,52 @@ export async function setTaskStatus(f: FormData) {
   revalidatePath(`/tim/${t.workspace_id}/tugas/${id}`);
 }
 
+/** Hapus tugas. Pemilik langsung menghapus; Pengelola mengajukan izin hapus ke pemilik (SQL 052). */
 export async function deleteTask(f: FormData) {
   if (isDemoMode) return;
   const ws = str(f, "ws");
-  const { supabase } = await me();
-  await supabase.from("ws_tasks").delete().eq("id", str(f, "id"));
+  const id = str(f, "id");
+  const { supabase, uid } = await me();
+  const { data: w } = await supabase.from("workspaces").select("name, owner_id").eq("id", ws).maybeSingle();
+  if (!w) return;
+  if (w.owner_id === uid) {
+    await supabase.from("ws_tasks").delete().eq("id", id);
+    refresh(ws);
+    redirect(`/tim/${ws}`);
+  }
+  const { data: t } = await supabase.from("ws_tasks").update({ delete_requested_by: uid, delete_requested_at: new Date().toISOString() }).eq("id", id).select("title").maybeSingle();
+  if (t) {
+    const { data: p } = await supabase.from("profiles").select("full_name").eq("id", uid).maybeSingle();
+    await notifyTeam(ws, [w.owner_id], uid, `🗑️ Minta izin hapus tugas · ${w.name}`, `${p?.full_name ?? "Pengelola"} ingin menghapus: ${t.title}. Setujui atau tolak.`, `/tim/${ws}/tugas/${id}`);
+  }
   refresh(ws);
-  redirect(`/tim/${ws}`);
+  revalidatePath(`/tim/${ws}/tugas/${id}`);
+}
+
+/** Pemilik menyetujui / menolak permintaan hapus. Pengelola juga bisa membatalkan permintaannya sendiri. */
+export async function decideDeleteTask(f: FormData) {
+  if (isDemoMode) return;
+  const ws = str(f, "ws");
+  const id = str(f, "id");
+  const ok = str(f, "ok") === "1";
+  const { supabase, uid } = await me();
+  const [{ data: w }, { data: t }] = await Promise.all([
+    supabase.from("workspaces").select("name, owner_id").eq("id", ws).maybeSingle(),
+    supabase.from("ws_tasks").select("title, delete_requested_by").eq("id", id).maybeSingle(),
+  ]);
+  if (!w || !t?.delete_requested_by) return;
+  const owner = w.owner_id === uid;
+  if (!owner && t.delete_requested_by !== uid) return;
+  if (owner && ok) {
+    await supabase.from("ws_tasks").delete().eq("id", id);
+    await notifyTeam(ws, [t.delete_requested_by], uid, `✅ Tugas dihapus · ${w.name}`, `Pemilik menyetujui penghapusan: ${t.title}`, `/tim/${ws}`);
+    refresh(ws);
+    redirect(`/tim/${ws}`);
+  }
+  await supabase.from("ws_tasks").update({ delete_requested_by: null, delete_requested_at: null }).eq("id", id);
+  if (owner) await notifyTeam(ws, [t.delete_requested_by], uid, `↩️ Tugas tidak jadi dihapus · ${w.name}`, `Pemilik ingin tugas ini tetap ada: ${t.title}`, `/tim/${ws}/tugas/${id}`);
+  refresh(ws);
+  revalidatePath(`/tim/${ws}/tugas/${id}`);
 }
 
 /* ---------------- Komentar ---------------- */

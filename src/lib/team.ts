@@ -56,6 +56,9 @@ export type TeamTask = {
   helpers?: string[];
   proof_link?: string | null;
   proof_note?: string | null;
+  /** Kolom SQL 052: Pengelola minta izin hapus ke pemilik. */
+  delete_requested_by?: string | null;
+  delete_requested_at?: string | null;
 };
 /** Saya penanggung jawab atau ikut mengerjakan tugas ini? */
 export const onTask = (t: Pick<TeamTask, "assignee_id" | "helpers">, uid: string) => t.assignee_id === uid || (t.helpers ?? []).includes(uid);
@@ -76,7 +79,7 @@ export type TaskComment = { id: string; task_id: string; user_id: string; body: 
 export type Invite = { workspace_id: string; name: string; kind: string; inviter: string; created_at: string; icon?: string | null; kind_label?: string | null };
 export type Notice = { id: string; title: string; body: string | null; url: string | null; read_at: string | null; created_at: string };
 
-export const ROLE_LABEL: Record<WsRole, string> = { owner: "Pemilik", admin: "Editor", member: "Anggota" };
+export const ROLE_LABEL: Record<WsRole, string> = { owner: "Pemilik", admin: "Pengelola", member: "Anggota" };
 export const canManage = (r?: WsRole | null) => r === "owner" || r === "admin";
 
 export type TeamState = {
@@ -183,7 +186,7 @@ export async function getWorkspace(id: string) {
   return {
     ws: ws as Workspace & { dream_id?: string | null },
     people: ppl,
-    // Editor yang Plus-nya habis: haknya kembali seperti anggota (database juga begitu, SQL 027).
+    // Pengelola tanpa Plus (pemilik & dirinya sama-sama tidak Plus): haknya seperti anggota (SQL 027/052).
     role: (me.role === "admin" && me.plus === false ? "member" : me.role) as WsRole,
     me: user.id,
     tasks: (tasks ?? []) as TeamTask[],

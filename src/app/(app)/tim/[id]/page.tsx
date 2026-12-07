@@ -72,6 +72,7 @@ export default async function WorkspacePage({
   const secName = (sid?: string | null) => sections?.find((s) => s.id === sid)?.name;
   const live = tasks.filter((t) => !t.archived);
   const late = live.filter((t) => isLate(t, today)).sort(byPriority);
+  const delReq = owner ? tasks.filter((t) => t.delete_requested_by) : [];
   const ownerDreams = owner ? (await getDreams()).filter((d) => d.status === "active") : [];
   const ownerPlus = owner ? (await getCreateAllowance()).plus : true;
   const [agReady, agAllow, wsAgenda] = await Promise.all([agendaReady(), getAgendaAllowance(), getMyAgenda(new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(Date.now() + 60 * 86_400_000).toISOString(), { ws: id })]);
@@ -154,6 +155,21 @@ export default async function WorkspacePage({
         </p>
       )}
 
+      {delReq.length > 0 && (
+        <section className="mb-5 rounded-2xl border border-danger/40 bg-danger/5 p-4">
+          <p className="text-sm font-bold text-heading">🗑️ {delReq.length} tugas menunggu izin hapus dari Anda</p>
+          <ul className="mt-2 space-y-1 text-sm">
+            {delReq.map((t) => (
+              <li key={t.id}>
+                <Link href={`/tim/${id}/tugas/${t.id}`} className="font-semibold text-brand">
+                  {t.title} ›
+                </Link>{" "}
+                <span className="text-xs text-muted">diminta {nameOf(t.delete_requested_by ?? null)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {setupLeft && (
         <section className="mb-5 rounded-2xl border border-gold/50 bg-gold-soft/60 p-4">
           <p className="text-sm font-bold text-heading">{sp.baru === "1" ? "🎉 Aktivitas dibuat. Siapkan dalam 3 langkah:" : "Langkah awal aktivitas"}</p>
@@ -204,12 +220,12 @@ export default async function WorkspacePage({
                       {p.status === "invited" ? (
                         <span className="text-gold">Menunggu diterima · sudah bisa diberi tugas</span>
                       ) : p.role === "admin" && p.plus === false ? (
-                        <span className="text-gold">Editor · Plus habis, sementara seperti anggota</span>
+                        <span className="text-gold">Pengelola · butuh Plus pemilik, sementara seperti anggota</span>
                       ) : (
                         ROLE_LABEL[p.role]
                       )}
                     </p>
-                    {owner && p.role === "member" && p.status === "active" && p.plus === false && <p className="mt-0.5 text-[11px] text-muted">Bisa dijadikan Editor bila akunnya Plus.</p>}
+                    {owner && p.role === "member" && p.status === "active" && p.plus === false && <p className="mt-0.5 text-[11px] text-muted">Bisa dijadikan Pengelola bila Anda berlangganan Plus.</p>}
                     {(canRole || canRemove) && (
                       <div className="mt-2 flex flex-wrap gap-2">
                         {canRole && (
@@ -217,7 +233,7 @@ export default async function WorkspacePage({
                             <input type="hidden" name="ws" value={id} />
                             <input type="hidden" name="user" value={p.user_id} />
                             <input type="hidden" name="role" value={p.role === "admin" ? "member" : "admin"} />
-                            <PendingButton className="rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-heading hover:border-gold">{p.role === "admin" ? "Jadikan anggota" : "Jadikan Editor"}</PendingButton>
+                            <PendingButton className="rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-heading hover:border-gold">{p.role === "admin" ? "Jadikan anggota" : "Jadikan Pengelola"}</PendingButton>
                           </form>
                         )}
                         {canRemove && (
@@ -237,7 +253,7 @@ export default async function WorkspacePage({
               })}
             </ul>
             <p className="mt-3 text-xs text-muted">
-              <b>Pemilik</b> mengatur semuanya. <b>Editor</b> (harus akun Plus, diangkat pemilik) boleh mengelola tugas, tahapan, target, dan mengundang. <b>Anggota</b> mengerjakan tugas dan berkomentar.
+              <b>Pemilik</b> mengatur semuanya. <b>Pengelola</b> (diangkat pemilik, boleh akun gratis, misal asisten Anda) boleh menambah & mengubah tugas, tahapan, target, dan mengundang. Menghapus tugas perlu persetujuan pemilik. <b>Anggota</b> mengerjakan tugas dan berkomentar.
             </p>
             {manage && others.length > 0 && (
               <Link href={`/tim/${id}?tab=tugas`} className="btn-primary mt-4">
