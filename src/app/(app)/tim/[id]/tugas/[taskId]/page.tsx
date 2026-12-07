@@ -9,7 +9,8 @@ import { rupiah } from "@/lib/format";
 import { Sparkles } from "lucide-react";
 import { PendingButton } from "@/components/pending-button";
 import { CommentForm, DoneForm, EditTaskForm, ItemForm, ResultForm } from "@/components/team/forms";
-import { canManage, getTask, isLate, levelName, onTask, personName, REPEAT_LABEL } from "@/lib/team";
+import { ChecklistEditor, ChecklistTemplates } from "@/components/team/templates";
+import { canManage, getTemplates, getTask, isLate, levelName, onTask, personName, REPEAT_LABEL } from "@/lib/team";
 import { tanggalPendek, todayJakarta } from "@/lib/format";
 
 export const metadata = { title: "Tugas" };
@@ -33,10 +34,11 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   const manage = canManage(role);
   const mine = onTask(t, me);
   const helpers = (t.helpers ?? []).filter((h) => h !== t.assignee_id);
-  const mentions = people.filter((p) => p.user_id !== me && p.username && p.status === "active").map((p) => ({ u: p.username as string, name: personName(p) }));
+  const mentions = people.filter((p) => p.user_id !== me && p.status === "active").map((p) => ({ id: p.user_id, u: p.username, name: personName(p) }));
   const activePeople = people.filter((p) => p.status === "active");
   const canAct = manage || mine;
   const person = (uid: string | null) => people.find((p) => p.user_id === uid);
+  const tpls = canAct && taskItems ? ((await getTemplates(id, "checklist")) ?? null) : null;
 
   const Btn = ({ to, children, tone = "ghost" }: { to: string; children: React.ReactNode; tone?: "ghost" | "primary" }) => (
     <form action={setTaskStatus}>
@@ -182,6 +184,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                   <div className="h-full bg-success" style={{ width: `${Math.round((taskItems.filter((i) => i.done).length / taskItems.length) * 100)}%` }} />
                 </div>
               )}
+              <ChecklistEditor ws={id} task={t.id} items={canAct ? taskItems.map((i) => ({ id: i.id, title: i.title })) : []}>
               <ul className="mt-3 space-y-1.5">
                 {taskItems.map((i) => (
                   <li key={i.id} className="flex items-center gap-2">
@@ -246,6 +249,15 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                 {taskItems.length === 0 && <li className="text-sm text-muted">Pecah tugas ini jadi langkah-langkah kecil supaya lebih mudah dikerjakan dan dipantau.</li>}
               </ul>
               {canAct && <ItemForm ws={id} task={t.id} />}
+              </ChecklistEditor>
+              {canAct && tpls !== null && (
+                <ChecklistTemplates
+                  ws={id}
+                  task={t.id}
+                  canSave={taskItems.length > 0}
+                  templates={tpls.map((x) => ({ id: x.id, name: x.name, count: x.data.items?.length ?? 0, mine: x.owner_id === me }))}
+                />
+              )}
             </section>
           )}
 
@@ -280,7 +292,9 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                       <p className={`text-[11px] font-semibold ${own ? "text-gold" : "text-muted"}`}>
                         {own ? "Saya" : personName(person(c.user_id))} · {waktu(c.created_at)}
                       </p>
-                      <p className="mt-0.5 whitespace-pre-line">{c.body}</p>
+                      <p className="mt-0.5 whitespace-pre-line">
+                        {c.body.split(/(@[\p{L}0-9_.]+)/u).map((part, k) => (part.startsWith("@") ? <b key={k}>{part}</b> : part))}
+                      </p>
                       {(own || manage) && (
                         <form action={deleteComment} className="mt-1 text-right">
                           <input type="hidden" name="id" value={c.id} />

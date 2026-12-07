@@ -226,12 +226,15 @@ function helpersOf(f: FormData) {
   return [...new Set(f.getAll("helpers").map(String).filter((x) => isId(x) && x !== main))].slice(0, 20);
 }
 
-/** @username di teks → id anggota tim yang disebut. */
-async function mentioned(supabase: Awaited<ReturnType<typeof createClient>>, ws: string, body: string) {
+/** @username di teks + orang yang dipilih dari saran @ (mention_ids) → id anggota aktif yang disebut. */
+async function mentioned(supabase: Awaited<ReturnType<typeof createClient>>, ws: string, body: string, f?: FormData) {
   const names = [...new Set((body.toLowerCase().match(/@([a-z0-9_.]{3,20})/g) ?? []).map((m) => m.slice(1).replace(/\.+$/, "")))];
-  if (!names.length) return [] as string[];
+  const ids = new Set((f?.getAll("mention_ids") ?? []).map(String).filter(isId));
+  if (!names.length && !ids.size) return [] as string[];
   const { data } = await supabase.rpc("ws_people", { p_ws: ws });
-  return ((data ?? []) as { user_id: string; username: string | null }[]).filter((p) => p.username && names.includes(p.username)).map((p) => p.user_id);
+  return ((data ?? []) as { user_id: string; username: string | null; status?: string }[])
+    .filter((p) => p.status !== "invited" && ((p.username && names.includes(p.username.toLowerCase())) || ids.has(p.user_id)))
+    .map((p) => p.user_id);
 }
 
 export async function addTask(_: FormState, f: FormData): Promise<FormState> {
@@ -436,9 +439,9 @@ export async function addComment(_: FormState, f: FormData): Promise<FormState> 
   ]);
   if (t) {
     const name = p?.full_name ?? "Anggota";
-    const tagged = (await mentioned(supabase, ws, body)).filter((x) => x !== uid);
+    const tagged = (await mentioned(supabase, ws, body, f)).filter((x) => x !== uid);
     const to = [t.assignee_id, ...((t.helpers as string[] | undefined) ?? []), t.created_by, ...((others ?? []) as { user_id: string }[]).map((o) => o.user_id)].filter((x) => x && !tagged.includes(x));
-    if (tagged.length) await notifyTeam(ws, tagged, uid, `🔔 ${name} menyebut Anda`, `${t.title}: ${body.slice(0, 120)}`, `/tim/${ws}/tugas/${task}`);
+    if (tagged.length) await notifyTeam(ws, tagged, uid, `🔔 ${name} menyebut Anda`, `${t.title}: ${body.slice(0, 120)}`, `/tim/${ws}/tugas/${task}`, `sebut-${Date.now()}`);
     if (to.length) await notifyTeam(ws, to, uid, `💬 ${name} berkomentar`, `${t.title}: ${body.slice(0, 120)}`, `/tim/${ws}/tugas/${task}`);
   }
   revalidatePath(`/tim/${ws}/tugas/${task}`);
@@ -674,8 +677,8 @@ export async function postMessage(_: FormState, f: FormData): Promise<FormState>
     supabase.from("profiles").select("full_name").eq("id", uid).maybeSingle(),
     supabase.from("workspace_members").select("user_id").eq("workspace_id", ws).eq("status", "active"),
   ]);
-  const tagged = (await mentioned(supabase, ws, body)).filter((x) => x !== uid);
-  if (tagged.length) await notifyTeam(ws, tagged, uid, `🔔 ${p?.full_name ?? "Anggota"} menyebut Anda · ${w?.name ?? "Tim"}`, body.slice(0, 140), `/tim/${ws}?tab=diskusi`);
+  const tagged = (await mentioned(supabase, ws, body, f)).filter((x) => x !== uid);
+  if (tagged.length) await notifyTeam(ws, tagged, uid, `🔔 ${p?.full_name ?? "Anggota"} menyebut Anda · ${w?.name ?? "Tim"}`, body.slice(0, 140), `/tim/${ws}?tab=diskusi`, `sebut-${Date.now()}`);
   const rest = ((m ?? []) as { user_id: string }[]).map((x) => x.user_id).filter((x) => !tagged.includes(x));
   if (rest.length) await notifyTeam(ws, rest, uid, `💬 ${w?.name ?? "Tim"}`, `${p?.full_name ?? "Anggota"}: ${body.slice(0, 140)}`, `/tim/${ws}?tab=diskusi`);
   revalidatePath(`/tim/${ws}`);
