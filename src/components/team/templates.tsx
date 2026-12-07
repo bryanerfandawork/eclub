@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, GripVertical, Pencil } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, GripVertical } from "lucide-react";
 import { applyActivityTemplate, applyChecklistTemplate, deleteTemplate, saveActivityTemplate, saveChecklist, saveChecklistTemplate } from "@/app/actions/team-templates";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
@@ -59,9 +59,9 @@ export function ChecklistEditor({ ws, task, items, children }: { ws: string; tas
               setRows(items);
               setEditing(true);
             }}
-            className="mt-2 inline-flex items-center gap-1 rounded-full border border-line px-3 py-1 text-xs font-semibold text-heading hover:border-gold"
+            className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-gold/70 bg-gold-soft/50 px-3 py-2 text-sm font-semibold text-heading hover:border-gold"
           >
-            <Pencil className="h-3.5 w-3.5" /> Ubah & urutkan
+            <ArrowUpDown className="h-4 w-4 text-brand" /> Ubah teks & urutan checklist
           </button>
         ) : null}
         {children}
