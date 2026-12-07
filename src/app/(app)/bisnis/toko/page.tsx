@@ -18,7 +18,7 @@ export default async function TokoPage() {
   const opts = await shopOptions();
   return (
     <>
-      <PageHeader eyebrow="Bisnis Saya" title="Pengaturan toko" desc="Semua yang tampil di etalase Anda diatur di sini." />
+      <PageHeader eyebrow="Bisnisku" title="Pengaturan toko" desc="Semua yang tampil di etalase Anda diatur di sini." />
       <ShopForm shop={shop} {...opts} defaults={{ name: me.row?.full_name ?? "", whatsapp: me.row?.whatsapp ?? "", province: me.row?.regency?.split(".")[0] ?? "", regency: me.row?.regency ?? "" }} />
     </>
   );

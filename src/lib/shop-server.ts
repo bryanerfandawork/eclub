@@ -3,7 +3,7 @@ import { cache } from "react";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 import { getMe } from "./me";
-import type { Shop, ShopOrder, ShopProduct } from "./shop";
+import { isOnline, type Shop, type ShopCustomer, type ShopOrder, type ShopProduct, type StockMove } from "./shop";
 
 const num = <T extends Record<string, unknown>>(r: T, keys: string[]) => {
   const o: Record<string, unknown> = { ...r };
@@ -11,8 +11,8 @@ const num = <T extends Record<string, unknown>>(r: T, keys: string[]) => {
   return o as T;
 };
 const toShop = (r: Record<string, unknown>) => num(r, ["disc_free", "disc_plus", "disc_pro", "views"]) as unknown as Shop;
-const toProduct = (r: Record<string, unknown>) => num(r, ["price", "compare_price", "sort"]) as unknown as ShopProduct;
-const toOrder = (r: Record<string, unknown>) => num(r, ["subtotal", "discount_pct", "discount", "total"]) as unknown as ShopOrder;
+const toProduct = (r: Record<string, unknown>) => num(r, ["price", "compare_price", "sort", "cost", "stock", "min_stock"]) as unknown as ShopProduct;
+const toOrder = (r: Record<string, unknown>) => num(r, ["subtotal", "discount_pct", "discount", "total", "cost_total", "extra_discount", "paid"]) as unknown as ShopOrder;
 
 /** ready=false: SQL 056 belum dijalankan. */
 export const getMyShop = cache(async (): Promise<{ ready: boolean; shop: Shop | null; products: ShopProduct[] }> => {
@@ -33,7 +33,7 @@ export async function getShopBySlug(slug: string): Promise<{ shop: Shop; product
   const { data } = await supabase.from("shops").select("*").eq("slug", slug).maybeSingle();
   if (!data) return null;
   const { data: prods } = await supabase.from("shop_products").select("*").eq("shop_id", data.id).order("featured", { ascending: false }).order("sort").order("created_at");
-  return { shop: toShop(data), products: (prods ?? []).map(toProduct) };
+  return { shop: toShop(data), products: (prods ?? []).map(toProduct).filter((p) => p.online !== false) };
 }
 
 /** Etalase yang tampil untuk umum (terbit + pemilik masih Plus). */
@@ -56,7 +56,7 @@ export async function listProducts(shopIds: string[], opts: { q?: string; limit?
   if (opts.q) q = q.ilike("name", `%${opts.q.replace(/[%,()]/g, " ")}%`);
   const { data, error } = await q;
   if (error) return [];
-  return (data ?? []).map(toProduct);
+  return (data ?? []).map(toProduct).filter(isOnline);
 }
 
 export async function getMyOrders(limit = 100): Promise<ShopOrder[]> {
@@ -104,4 +104,54 @@ export const isBusinessOwner = cache(async (): Promise<boolean> => {
 export const hasShop = cache(async (): Promise<boolean> => {
   const { shop } = await getMyShop();
   return !!shop;
+});
+
+/** Pelanggan usaha (SQL 057). null = SQL belum dijalankan. */
+export async function getCustomers(limit = 500): Promise<ShopCustomer[] | null> {
+  if (isDemoMode) return [];
+  const { user } = await getMe();
+  if (!user) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("shop_customers").select("*").eq("owner_id", user.id).order("last_at", { ascending: false, nullsFirst: false }).limit(limit);
+  if (error) return null;
+  return (data ?? []).map((r) => num(r, ["visits", "total_spent"]) as unknown as ShopCustomer);
+}
+
+export async function getStockMoves(limit = 100, productId?: string): Promise<StockMove[]> {
+  if (isDemoMode) return [];
+  const { user } = await getMe();
+  if (!user) return [];
+  const supabase = await createClient();
+  let q = supabase.from("shop_stock_moves").select("*").eq("owner_id", user.id).order("created_at", { ascending: false }).limit(limit);
+  if (productId) q = q.eq("product_id", productId);
+  const { data, error } = await q;
+  if (error) return [];
+  return (data ?? []).map((r) => num(r, ["qty", "unit_cost", "total"]) as unknown as StockMove);
+}
+
+/** Pesanan selesai dalam rentang tanggal (WIB, YYYY-MM-DD). */
+export async function getDoneOrders(from: string, to: string): Promise<ShopOrder[]> {
+  if (isDemoMode) return [];
+  const { user } = await getMe();
+  if (!user) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("shop_orders")
+    .select("*")
+    .eq("owner_id", user.id)
+    .eq("status", "done")
+    .gte("done_at", `${from}T00:00:00+07:00`)
+    .lte("done_at", `${to}T23:59:59+07:00`)
+    .order("done_at", { ascending: false })
+    .limit(5000);
+  if (error) return [];
+  return (data ?? []).map(toOrder);
+}
+
+/** Sudah menjalankan SQL 057? */
+export const bizV2Ready = cache(async (): Promise<boolean> => {
+  if (isDemoMode) return false;
+  const supabase = await createClient();
+  const { error } = await supabase.from("shop_customers").select("id", { head: true, count: "exact" }).limit(1);
+  return !error;
 });

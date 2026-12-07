@@ -132,7 +132,7 @@ const AI_GROUP: { step: string; items: Feature[] } = {
     { icon: MessageCircle, title: "Asisten WhatsApp", desc: "Tidak sempat buka aplikasi? Balas WA \"catat bensin 20rb\" atau \"selesai 1\", EClub yang mencatat. Tiap pagi dapat daftar kerja hari ini + yang terlewat.", plan: "Pro AI" },
     { icon: Bell, title: "Pengingat cerdas", desc: "Tiap pagi di Hari ini: kerjaan tertunda, tagihan dekat, dan saran perbaikan yang personal.", plan: "Pro AI" },
     { icon: BarChart3, title: "Rapor Mingguan AI", desc: "AI membaca seminggu Anda lalu memberi 3 saran yang langsung bisa jadi rencana besok.", plan: "Pro AI" },
-    { icon: Briefcase, title: "Coach bisnis", desc: "SWOT, harga jual, strategi naik level SEF, rencana 90 hari, dan rencana pelunasan utang.", plan: "Pro AI" },
+    { icon: Briefcase, title: "Coach & Analisis Bisnis", desc: "AI membaca omzet, modal, laba per produk, pelanggan & stok dari Bisnisku, lalu memberi 3 strategi berikutnya. Plus SWOT, harga jual, dan rencana 90 hari.", plan: "Pro AI" },
     { icon: Gem, title: "Analisis & simulasi mimpi", desc: "\"Bulan ini boros di mana?\" \"Kalau nabung 500rb, kapan tercapai?\" Dijawab dari data Anda sendiri.", plan: "Pro AI" },
     { icon: Sparkles, title: "Bantu tulis", desc: "Caption jualan, pesan tagihan yang sopan, bio usaha, dan penawaran kerja sama.", plan: "Pro AI" },
     { icon: FileText, title: "CV dipoles AI", desc: "AI menulis ringkasan profil, memoles narasi capaian, dan menganalisis CV Anda: kelebihan, kekurangan, dan posisi yang cocok.", plan: "Pro AI" },
@@ -278,7 +278,8 @@ export default async function Home() {
   const PLUS_PERKS = [
     `Aktivitas: usaha, project, kuliah, komunitas, pengajian, ajak hingga ${teamY} anggota (tahunan)`,
     "Acara dengan undangan & pengingat HP, tersambung ke Google Calendar",
-    "Etalase Bisnis: toko online sendiri, pesanan langsung ke WhatsApp & tercatat di Keuangan",
+    "Bisnisku: Kasir di HP (scan Kartu Member), stok & modal, pelanggan, laporan laba",
+    "Etalase online sendiri, pesanan ke WhatsApp & otomatis tercatat di Keuangan",
     "Jadi merchant EClub: atur harga khusus member & tampil di Etalase EClub",
     "Tambah usaha tanpa batas & keuangan keluarga bersama pasangan",
     "Laporan arus kas, laba rugi & neraca (Excel + PDF)",
@@ -305,7 +306,8 @@ export default async function Home() {
     ...(communityUrl ? [{ q: "Apakah ada grup komunitasnya?", a: "Ada, WhatsApp Community EClub Bertumbuh, gratis untuk semua member. Isinya tantangan kecil, cerita progres sesama member, dan info event. Tombol gabung ada di halaman depan ini, di Profil, dan di menu Komunitas aplikasi." }] : []),
     { q: "Apa bedanya Plus bulanan dan tahunan?", a: `Isinya sama. Tahunan ${saveRp ? `lebih hemat ${rupiah(saveRp)} (${save}%)` : "lebih hemat"} dan pemilik aktivitas bisa mengajak hingga ${teamY} anggota per aktivitas, sedangkan bulanan hingga ${teamM} anggota.` },
     { q: "Siapa yang perlu Plus di Aktivitas dan Acara?", a: `${freeProjText ? `Akun gratis bisa membuat ${freeProjText}. Untuk perusahaan, kuliah, komunitas, pengajian, jenis buatan sendiri, anggota lebih banyak, dan aktivitas tanpa batas, pembuatnya perlu Plus.` : "Pembuat aktivitas (perusahaan, project, kuliah, komunitas, pengajian, atau buatan sendiri) dan pembuat acara perlu Plus."} Anggota yang diundang bisa memakai akun gratis, termasuk asisten yang Anda jadikan Pengelola: ia bisa menambah & mengubah tugas, sedangkan menghapus tugas, tahapan, atau target tetap menunggu persetujuan Anda. Tugas bersama muncul di halaman Hari ini masing-masing anggota. Pemilik aktivitas tidak bisa melihat mimpi, keuangan, atau kebiasaan pribadi anggota.` },
-    { q: "Apa itu Etalase Bisnis dan Kartu Member?", a: "Semua member EClub otomatis punya nomor member (tahun gabung + kode plat daerah + urutan se-Indonesia, mis. 26AB000027) dan kartu digital ber-QR dengan foto, yang juga bisa dicetak. Member Plus dan Pro AI bisa membuka Etalase Bisnis: toko online sendiri di eclub.co.id/toko/nama-usaha, lengkap dengan foto produk, harga, alamat & Maps. Pembeli menekan Pesan, pesanannya langsung masuk ke WhatsApp penjual dan tercatat di menu Bisnis Saya. Saat ditandai selesai, uangnya langsung tercatat di kantong keuangan yang dipilih." },
+    { q: "Apa itu Bisnisku?", a: "Bisnisku adalah ruang usaha di EClub untuk member Plus dan Pro AI: Kasir di HP, stok & modal, data pelanggan, laporan laba, dan etalase online, semuanya satu daftar produk. Saat Anda menekan Bayar di Kasir, stok berkurang, pelanggan tercatat, dan uang masuk ke dompet usaha yang Anda pilih di Keuangan, jadi tidak perlu mencatat dua kali. Belanja stok otomatis jadi uang keluar \"Bahan baku & stok\". Member Pro AI bisa meminta AI membaca laporan usaha dan memberi 3 strategi berikutnya." },
+    { q: "Apa itu Etalase Bisnis dan Kartu Member?", a: "Semua member EClub otomatis punya nomor member (tahun gabung + kode plat daerah + urutan se-Indonesia, mis. 26AB000027) dan kartu digital ber-QR dengan foto, yang juga bisa dicetak. Di toko merchant EClub, kasir cukup scan kartu itu dari menu Kasir dan diskon member langsung terpasang. Member Plus dan Pro AI juga bisa membuka etalase online di eclub.co.id/toko/nama-usaha. Pembeli menekan Pesan, pesanannya masuk ke WhatsApp penjual dan tercatat di Bisnisku." },
     { q: "Apakah pembeli di etalase harus member EClub?", a: "Tidak. Siapa saja bisa melihat etalase dan memesan tanpa daftar. Bedanya, pembeli yang masuk ke akun EClub otomatis mendapat harga khusus member sesuai tingkatnya (Gratis, Plus, atau Pro AI) bila merchant memberikannya. Bisa juga mengetik kode diskon berupa username EClub atau nomor member, lalu total langsung terpotong dan harga potongannya ikut tertulis di WhatsApp. Untuk belanja langsung di toko, cukup tunjukkan QR Kartu Member ke kasir. EClub tidak memotong komisi dan tidak memegang uang pembeli: pembayaran langsung ke penjual." },
     { q: "Apakah uang saya disimpan di EClub?", a: "Tidak. EClub hanya mencatat: uang Anda tetap di dompet, rekening, atau e-wallet Anda sendiri. Kantong dan tabungan mimpi membantu Anda tahu persis berapa uang di setiap tempat dan untuk apa." },
     ...(promo ? [{ q: `Bagaimana cara dapat potongan ${coupon.pct}%?`, a: `Di halaman pembayaran, masukkan kode kupon dari teman Anda yang sudah member Plus. Belum punya? Pakai kode ${coupon.code}. Keduanya sama-sama memotong ${coupon.pct}% harga paket Plus${ai ? " maupun Pro AI" : ""}.` }] : []),
@@ -334,7 +336,7 @@ export default async function Home() {
             <a href="#terhubung" className="hover:text-brand">Cara kerja</a>
             <a href="#unggulan" className="hover:text-brand">Fitur unggulan</a>
             <a href="#keuangan" className="hover:text-brand">Keuangan</a>
-            <a href="#etalase" className="hover:text-brand">Etalase</a>
+            <a href="#bisnisku" className="hover:text-brand">Bisnisku</a>
             <a href="#tim" className="hover:text-brand">Aktivitas</a>
             <a href="#paket" className="hover:text-brand">Harga</a>
             <Link href="/kelas" className="hover:text-brand">Kelas</Link>
@@ -365,7 +367,7 @@ export default async function Home() {
             <span className="text-brand">Lalu dikawal sampai tercapai.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-xl animate-rise text-[17px] leading-relaxed text-muted lg:mx-0">
-            Banyak orang stuck bukan karena kurang modal, tetapi karena kehilangan <b className="text-heading">spark</b>. EClub menyalakannya lagi lewat mimpi Anda, lalu menghubungkan semuanya ke mimpi itu: keuangan, target jualan, rencana harian, kebiasaan, sampai tugas bersama.
+            Banyak orang stuck bukan karena kurang modal, tetapi karena kehilangan <b className="text-heading">spark</b>. EClub menyalakannya lagi lewat mimpi Anda, lalu menghubungkan semuanya ke mimpi itu: keuangan, usaha (kasir, stok & laporan laba), rencana harian, kebiasaan, sampai tugas bersama.
             {ai && (
               <>
                 {" "}Kini dengan <b className="text-heading">Pro AI</b>, cukup ceritakan hari Anda: rencana, catatan uang, dan syukur tersusun sendiri.
@@ -385,7 +387,7 @@ export default async function Home() {
             )}
           </div>
           <ul className="mt-5 flex animate-rise flex-wrap justify-center gap-x-5 gap-y-1.5 text-xs text-muted lg:justify-start">
-            {["Gratis selamanya untuk fitur dasar", "Tanpa kartu kredit", "Cukup 3 menit sehari", "Bisa di HP, tablet & laptop", ...(ai ? ["Pro AI: catat cukup lewat WhatsApp"] : [])].map((t) => (
+            {["Gratis selamanya untuk fitur dasar", "Tanpa kartu kredit", "Cukup 3 menit sehari", "Bisa di HP, tablet & laptop", "Kasir & stok usaha di HP", ...(ai ? ["Pro AI: catat cukup lewat WhatsApp"] : [])].map((t) => (
               <li key={t} className="flex items-center gap-1.5">
                 <Check className="h-3.5 w-3.5 text-success" /> {t}
               </li>

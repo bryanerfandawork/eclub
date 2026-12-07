@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { voidOrder } from "@/app/actions/bisnis";
 import { notFound } from "next/navigation";
 import { ArrowLeft, BadgeCheck, ClipboardList, MapPin, MessageCircle, Wallet } from "lucide-react";
 import { getMyShop, getOrder } from "@/lib/shop-server";
@@ -72,6 +73,11 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
               <p className="flex items-center gap-2 font-bold text-success"><Wallet className="h-4 w-4" /> Pesanan selesai</p>
               <p className="mt-1 text-muted">{order.tx_id ? `${rupiah(order.total)} sudah tercatat sebagai pemasukan${pocketName ? ` di ${pocketName}` : ""}.` : "Tidak dicatat ke Keuangan."}</p>
               {order.tx_id && <Link href="/keuangan" className="mt-3 inline-block font-semibold text-brand">Lihat di Keuangan →</Link>}
+              <form action={voidOrder} className="mt-4 border-t border-line pt-3">
+                <input type="hidden" name="id" value={order.id} />
+                <button className="text-xs font-semibold text-danger">Batalkan transaksi ini (salah input / retur)</button>
+                <p className="mt-1 text-[11px] text-muted">Stok dikembalikan dan catatan uangnya di Keuangan dihapus.</p>
+              </form>
             </section>
           )}
           {!done && (

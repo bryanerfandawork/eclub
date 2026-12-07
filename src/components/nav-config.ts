@@ -32,6 +32,9 @@ import {
   Receipt,
   Store,
   IdCard,
+  ScanLine,
+  Boxes,
+  Calculator,
 } from "lucide-react";
 
 export type NavItem = {
@@ -66,7 +69,16 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
       { label: "Perjalanan 5 Langkah", href: "/journey", icon: Route },
       { label: "Aktivitas", href: "/tim", icon: FolderKanban, team: true },
       { label: "Acara", href: "/tim/acara", icon: CalendarClock },
-      { label: "Bisnis Saya", href: "/bisnis", icon: Store },
+    ],
+  },
+  {
+    section: "Bisnisku",
+    items: [
+      { label: "Ringkasan bisnis", href: "/bisnis", icon: Store },
+      { label: "Kasir", href: "/bisnis/kasir", icon: ScanLine },
+      { label: "Stok & produk", href: "/bisnis/stok", icon: Boxes },
+      { label: "Laporan usaha", href: "/bisnis/laporan", icon: BarChart3 },
+      { label: "Kalkulator HPP", href: "/keuangan/hpp", icon: Calculator },
     ],
   },
   {

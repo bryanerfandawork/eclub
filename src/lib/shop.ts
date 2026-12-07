@@ -45,9 +45,16 @@ export type ShopProduct = {
   available: boolean;
   featured: boolean;
   sort: number;
+  /** SQL 057: modal per item, stok, tampil online. */
+  sku?: string | null;
+  cost?: number;
+  track_stock?: boolean;
+  stock?: number;
+  min_stock?: number;
+  online?: boolean;
 };
 
-export type OrderItem = { id: string; name: string; price: number; qty: number };
+export type OrderItem = { id: string; name: string; price: number; qty: number; cost?: number };
 export type OrderStatus = "new" | "process" | "sent" | "done" | "cancel";
 
 export type ShopOrder = {
@@ -67,6 +74,13 @@ export type ShopOrder = {
   buyer_tier: string | null;
   buyer_member_no: string | null;
   member_code?: string | null;
+  /** SQL 057 */
+  channel?: "online" | "pos";
+  customer_id?: string | null;
+  cost_total?: number;
+  extra_discount?: number;
+  paid?: number | null;
+  stock_done?: boolean;
   status: OrderStatus;
   pocket_id: string | null;
   tx_id: string | null;
@@ -165,3 +179,46 @@ export const THEMES: Record<string, { name: string; a: string; b: string; accent
   charcoal: { name: "Hitam", a: "#3a3436", b: "#151213", accent: "#c6a15b" },
 };
 export const themeOf = (k: string | null | undefined) => THEMES[k ?? ""] ?? THEMES.maroon;
+
+/** Produk tampil di etalase online? (SQL 057: produk "khusus kasir" disembunyikan dari umum.) */
+export const isOnline = (p: Pick<ShopProduct, "available" | "online">) => p.available && p.online !== false;
+/** Stok menipis (hanya produk yang dipantau stoknya). */
+export const lowStock = (p: Pick<ShopProduct, "track_stock" | "stock" | "min_stock">) => !!p.track_stock && Number(p.stock ?? 0) <= Number(p.min_stock ?? 0);
+export const qtyLabel = (n: number) => (Number.isInteger(n) ? n.toLocaleString("id-ID") : n.toLocaleString("id-ID", { maximumFractionDigits: 2 }));
+
+export type ShopCustomer = {
+  id: string;
+  name: string;
+  wa: string | null;
+  member_id: string | null;
+  member_no: string | null;
+  member_tier: string | null;
+  note: string | null;
+  visits: number;
+  total_spent: number;
+  last_at: string | null;
+  created_at: string;
+};
+
+export type StockMove = { id: string; product_id: string | null; kind: "buy" | "sale" | "adjust" | "cancel"; qty: number; unit_cost: number; total: number; order_id: string | null; note: string | null; created_at: string };
+export const MOVE_LABEL: Record<StockMove["kind"], string> = { buy: "Belanja stok", sale: "Terjual", adjust: "Penyesuaian", cancel: "Batal" };
+
+/** Teks struk untuk dibagikan lewat WhatsApp. */
+export function receiptText(o: { shop: string; code: string; date: string; items: OrderItem[]; subtotal: number; discountPct: number; memberDisc: number; extra: number; total: number; paid?: number | null; pocket?: string | null; member?: string | null }) {
+  const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
+  const lines = [
+    `*${o.shop}*`,
+    `Struk #${o.code} · ${o.date}`,
+    "",
+    ...o.items.map((i) => `${qtyLabel(i.qty)}x ${i.name}  ${rp(i.price * i.qty)}`),
+    "",
+    `Subtotal: ${rp(o.subtotal)}`,
+  ];
+  if (o.memberDisc > 0) lines.push(`Diskon member${o.member ? ` (${o.member})` : ""} ${o.discountPct}%: -${rp(o.memberDisc)}`);
+  if (o.extra > 0) lines.push(`Potongan: -${rp(o.extra)}`);
+  lines.push(`*Total: ${rp(o.total)}*`);
+  if (o.paid && o.paid > o.total) lines.push(`Dibayar: ${rp(o.paid)} · Kembali: ${rp(o.paid - o.total)}`);
+  if (o.pocket) lines.push(`Bayar via: ${o.pocket}`);
+  lines.push("", "Terima kasih 🙏");
+  return lines.join("\n");
+}

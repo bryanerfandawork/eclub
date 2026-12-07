@@ -19,7 +19,7 @@ const money = (v: FormDataEntryValue | null) => Math.max(0, Number(String(v ?? "
 const url = (v: string | null) => (v && /^https?:\/\//i.test(v) ? v : v ? `https://${v}` : null);
 
 function refreshBiz(slug?: string) {
-  for (const p of ["/bisnis", "/bisnis/produk", "/bisnis/pesanan", "/bisnis/toko", "/etalase", "/", "/today"]) revalidatePath(p);
+  for (const p of ["/bisnis", "/bisnis/produk", "/bisnis/pesanan", "/bisnis/toko", "/bisnis/stok", "/bisnis/kasir", "/bisnis/laporan", "/bisnis/pelanggan", "/etalase", "/", "/today"]) revalidatePath(p);
   if (slug) revalidatePath(`/toko/${slug}`);
 }
 
@@ -135,7 +135,7 @@ export async function uploadShopImage(f: FormData): Promise<{ url?: string; erro
 // ---------------------------------------------------------------------------
 export async function saveShopProduct(_: FormState, f: FormData): Promise<FormState> {
   if (isDemoMode) return { error: DEMO };
-  const { shop, ready } = await getMyShop();
+  const { shop, ready, products } = await getMyShop();
   if (!ready) return { error: NOT_READY };
   if (!shop) return { error: "Buat etalase dulu." };
   const name = txt(f, "name", 80);
@@ -162,8 +162,21 @@ export async function saveShopProduct(_: FormState, f: FormData): Promise<FormSt
   };
   const id = String(f.get("id") ?? "");
   const supabase = await createClient();
-  const { error } = id ? await supabase.from("shop_products").update(row).eq("id", id) : await supabase.from("shop_products").insert(row);
+  // SQL 057: modal, stok, tampil online.
+  const track = f.get("track_stock") === "on";
+  const dec = (k: string) => Math.max(0, Math.round((Number(String(f.get(k) ?? "").replace(",", ".")) || 0) * 100) / 100);
+  const v2: Record<string, unknown> = { cost: money(f.get("cost")), sku: txt(f, "sku", 40), online: f.get("online") === "on", track_stock: track, min_stock: dec("min_stock") };
+  const before = id ? products.find((p) => p.id === id) : null;
+  const wantStock = dec("stock");
+  if (track && !before?.track_stock) v2.stock = wantStock;
+  let res = id ? await supabase.from("shop_products").update({ ...row, ...v2 }).eq("id", id).select("id").single() : await supabase.from("shop_products").insert({ ...row, ...v2 }).select("id").single();
+  if (res.error && /column|schema cache/i.test(res.error.message)) res = id ? await supabase.from("shop_products").update(row).eq("id", id).select("id").single() : await supabase.from("shop_products").insert(row).select("id").single();
+  const error = res.error;
   if (error) return { error: "Gagal menyimpan: " + error.message };
+  // Stok diubah langsung pada produk yang sudah dipantau → catat sebagai penyesuaian.
+  if (track && before?.track_stock && f.get("stock") !== null && wantStock !== Number(before.stock ?? 0)) {
+    await supabase.rpc("shop_stock_in", { p_items: [{ id, qty: Math.round((wantStock - Number(before.stock ?? 0)) * 100) / 100 }], p_kind: "adjust", p_note: "Diubah di halaman Produk" });
+  }
   await supabase.from("shops").update({ updated_at: new Date().toISOString() }).eq("id", shop.id);
   refreshBiz(shop.slug);
   return { message: id ? "Produk diperbarui ✓" : "Produk ditambahkan ✓" };
@@ -228,7 +241,9 @@ export async function setOrderStatus(f: FormData) {
   const status = String(f.get("status")) as OrderStatus;
   if (!["new", "process", "sent", "cancel"].includes(status)) return;
   const supabase = await createClient();
-  await supabase.from("shop_orders").update({ status, updated_at: new Date().toISOString() }).eq("id", String(f.get("id"))).neq("status", "done");
+  const id = String(f.get("id"));
+  await supabase.from("shop_orders").update({ status, updated_at: new Date().toISOString() }).eq("id", id).neq("status", "done");
+  if (status === "cancel") await supabase.rpc("shop_stock_back", { p_order: id });
   refreshBiz();
   revalidatePath(`/bisnis/pesanan/${f.get("id")}`);
 }
@@ -294,6 +309,8 @@ export async function completeOrder(_: FormState, f: FormData): Promise<FormStat
   }
   const { error } = await supabase.from("shop_orders").update({ status: "done", done_at: new Date().toISOString(), tx_id: txId, pocket_id: pocketId, updated_at: new Date().toISOString() }).eq("id", id);
   if (error) return { error: "Gagal menyimpan: " + error.message };
+  // SQL 057: kurangi stok, simpan modal terjual, catat pelanggan. Diam saja bila SQL belum dijalankan.
+  await supabase.rpc("shop_stock_out", { p_order: id });
   for (const p of ["/keuangan", "/keuangan/kantong", "/dashboard"]) revalidatePath(p);
   revalidatePath(`/bisnis/pesanan/${id}`);
   refreshBiz();

@@ -1,0 +1,170 @@
+import "server-only";
+import { isDemoMode } from "./supabase/config";
+import { createClient } from "./supabase/server";
+import { todayJakarta } from "./format";
+import { catInfo, type Tx } from "./finance";
+import { pl } from "./finance-report";
+import { getPockets } from "./finance-server";
+import { getCustomers, getDoneOrders, getMyShop } from "./shop-server";
+import { lowStock } from "./shop";
+
+export type Period = { key: string; label: string; from: string; to: string; prevFrom: string; prevTo: string };
+
+const shift = (iso: string, days: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+const monthEnd = (ym: string) => {
+  const [y, m] = ym.split("-").map(Number);
+  return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+};
+const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+export function periodOf(p?: string): Period {
+  const today = todayJakarta();
+  if (p === "7" || p === "30" || p === "90") {
+    const n = Number(p);
+    const from = shift(today, -(n - 1));
+    return { key: p, label: `${n} hari terakhir`, from, to: today, prevFrom: shift(from, -n), prevTo: shift(from, -1) };
+  }
+  const ym = p && /^\d{4}-\d{2}$/.test(p) ? p : today.slice(0, 7);
+  const from = `${ym}-01`;
+  const to = ym === today.slice(0, 7) ? today : monthEnd(ym);
+  const prevYm = shift(from, -1).slice(0, 7);
+  const [y, m] = ym.split("-").map(Number);
+  return { key: ym, label: `${BULAN[m - 1]} ${y}`, from, to, prevFrom: `${prevYm}-01`, prevTo: ym === today.slice(0, 7) ? shift(`${prevYm}-01`, Number(today.slice(8)) - 1) : monthEnd(prevYm) };
+}
+
+export type BizReport = Awaited<ReturnType<typeof bizReport>>;
+
+/** Laporan usaha: penjualan (kasir + online), modal terjual, laba kotor, biaya dari buku usaha, produk, pelanggan, stok. */
+export async function bizReport(period: Period) {
+  const [{ shop, products }, orders, prevOrders, customers, pockets] = await Promise.all([
+    getMyShop(),
+    getDoneOrders(period.from, period.to),
+    getDoneOrders(period.prevFrom, period.prevTo),
+    getCustomers(2000),
+    getPockets(),
+  ]);
+  const costNow = new Map(products.map((p) => [p.id, Number(p.cost ?? 0)]));
+  const orderCost = (o: (typeof orders)[number]) =>
+    o.stock_done ? Number(o.cost_total ?? 0) : o.items.reduce((n, i) => n + (Number(i.cost ?? costNow.get(i.id) ?? 0) || 0) * i.qty, 0);
+  const sum = (os: typeof orders) => {
+    const revenue = os.reduce((n, o) => n + o.total, 0);
+    const cost = os.reduce((n, o) => n + orderCost(o), 0);
+    return { revenue, cost, gross: revenue - cost, count: os.length };
+  };
+  const now = sum(orders);
+  const prev = sum(prevOrders);
+  const discount = orders.reduce((n, o) => n + o.discount, 0);
+  const memberOrders = orders.filter((o) => o.buyer_member_no);
+  const byChannel = { pos: sum(orders.filter((o) => o.channel === "pos")), online: sum(orders.filter((o) => o.channel !== "pos")) };
+
+  // Produk
+  const prod = new Map<string, { name: string; qty: number; revenue: number; cost: number }>();
+  for (const o of orders) {
+    const ratio = o.subtotal > 0 ? o.total / o.subtotal : 1;
+    for (const i of o.items) {
+      const k = i.id && i.id !== "manual" ? i.id : `m:${i.name}`;
+      const r = prod.get(k) ?? { name: i.name, qty: 0, revenue: 0, cost: 0 };
+      r.qty += i.qty;
+      r.revenue += i.price * i.qty * ratio;
+      r.cost += (Number(i.cost ?? costNow.get(i.id) ?? 0) || 0) * i.qty;
+      prod.set(k, r);
+    }
+  }
+  const topProducts = [...prod.values()].map((r) => ({ ...r, profit: r.revenue - r.cost, margin: r.revenue > 0 ? (r.revenue - r.cost) / r.revenue : 0 })).sort((a, b) => b.revenue - a.revenue);
+
+  // Per hari
+  const days: { date: string; revenue: number; count: number }[] = [];
+  for (let d = period.from; d <= period.to; d = shift(d, 1)) days.push({ date: d, revenue: 0, count: 0 });
+  for (const o of orders) {
+    const d = new Date(o.done_at ?? o.created_at).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+    const x = days.find((y) => y.date === d);
+    if (x) {
+      x.revenue += o.total;
+      x.count += 1;
+    }
+  }
+  const hours = Array.from({ length: 24 }, () => 0);
+  for (const o of orders) hours[Number(new Date(o.done_at ?? o.created_at).toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: "Asia/Jakarta" })) % 24] += 1;
+  const busyHour = orders.length ? hours.indexOf(Math.max(...hours)) : null;
+
+  // Pelanggan
+  const custSpend = new Map<string, number>();
+  for (const o of orders) if (o.customer_id) custSpend.set(o.customer_id, (custSpend.get(o.customer_id) ?? 0) + o.total);
+  const cs = customers ?? [];
+  const topCustomers = [...custSpend.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([id, v]) => ({ name: cs.find((c) => c.id === id)?.name ?? "Pelanggan", total: v }));
+  const newCustomers = cs.filter((c) => c.created_at >= `${period.from}T00:00:00+07:00` && c.created_at <= `${period.to}T23:59:59+07:00`).length;
+  const repeat = cs.filter((c) => c.visits >= 2).length;
+
+  // Kantong tujuan
+  const byPocket = new Map<string, number>();
+  for (const o of orders) {
+    const name = o.pocket_id ? pockets.find((p) => p.id === o.pocket_id)?.name ?? "Kantong lain" : "Tidak dicatat";
+    byPocket.set(name, (byPocket.get(name) ?? 0) + o.total);
+  }
+
+  // Biaya dari buku usaha yang tersambung (kantong utama toko)
+  let book: { id: string; opex: [string, number][]; op: number; cogsCash: number; revCash: number } | null = null;
+  const main = shop?.pocket_id ? pockets.find((p) => p.id === shop.pocket_id) : null;
+  if (main?.book_id && !isDemoMode) {
+    const ids = pockets.filter((p) => p.book_id === main.book_id).map((p) => p.id);
+    const supabase = await createClient();
+    const list = ids.join(",");
+    const { data } = await supabase
+      .from("fin_transactions")
+      .select("id, wallet, kind, to_wallet, amount, category, note, tx_date, pocket_id, to_pocket_id")
+      .gte("tx_date", period.from)
+      .lte("tx_date", period.to)
+      .or(`pocket_id.in.(${list}),to_pocket_id.in.(${list})`)
+      .limit(8000);
+    const txs = ((data ?? []) as Tx[]).map((t) => ({ ...t, amount: Number(t.amount) }));
+    const r = pl(txs, new Set(ids));
+    book = { id: main.book_id, opex: r.opex.map(([k, v]) => [catInfo({ wallet: "business", kind: "out", category: k }).label, v]), op: r.op, cogsCash: r.cogs, revCash: r.rev };
+  }
+
+  const tracked = products.filter((p) => p.track_stock);
+  return {
+    shop,
+    period,
+    now,
+    prev,
+    growth: prev.revenue > 0 ? (now.revenue - prev.revenue) / prev.revenue : null,
+    avg: now.count ? now.revenue / now.count : 0,
+    margin: now.revenue > 0 ? now.gross / now.revenue : 0,
+    discount,
+    memberOrders: memberOrders.length,
+    memberRevenue: memberOrders.reduce((n, o) => n + o.total, 0),
+    byChannel,
+    topProducts,
+    days,
+    busyHour,
+    topCustomers,
+    newCustomers,
+    repeat,
+    customers: cs.length,
+    byPocket: [...byPocket.entries()].sort((a, b) => b[1] - a[1]),
+    book,
+    net: book ? now.gross - book.op : null,
+    stockValue: tracked.reduce((n, p) => n + Math.max(0, Number(p.stock ?? 0)) * Number(p.cost ?? 0), 0),
+    lowStock: tracked.filter(lowStock).map((p) => ({ name: p.name, stock: Number(p.stock ?? 0) })),
+    noCost: products.filter((p) => p.available && !Number(p.cost ?? 0)).length,
+    products: products.length,
+  };
+}
+
+/** Ringkasan teks untuk AI (tanpa data pribadi pelanggan). */
+export function reportForAi(r: BizReport) {
+  const rp = (n: number) => `Rp${Math.round(n).toLocaleString("id-ID")}`;
+  const pc = (x: number) => `${Math.round(x * 100)}%`;
+  return [
+    `Usaha: ${r.shop?.name ?? "-"} (kategori ${r.shop?.category ?? "-"}). Periode: ${r.period.label} (${r.period.from} s/d ${r.period.to}).`,
+    `Omzet ${rp(r.now.revenue)} dari ${r.now.count} transaksi (periode sebelumnya ${rp(r.prev.revenue)}, ${r.prev.count} transaksi${r.growth != null ? `, perubahan ${pc(r.growth)}` : ""}).`,
+    `Modal barang terjual ${rp(r.now.cost)}, laba kotor ${rp(r.now.gross)} (margin ${pc(r.margin)}). Rata-rata per transaksi ${rp(r.avg)}.`,
+    r.book ? `Biaya operasional dari buku usaha: ${rp(r.book.op)} (${r.book.opex.slice(0, 6).map(([k, v]) => `${k} ${rp(v)}`).join(", ") || "-"}). Perkiraan laba bersih ${rp(r.net ?? 0)}.` : "Biaya operasional belum tersambung (kantong utama toko belum dipilih).",
+    `Kasir ${rp(r.byChannel.pos.revenue)} (${r.byChannel.pos.count} trx), online ${rp(r.byChannel.online.revenue)} (${r.byChannel.online.count} trx).`,
+    `Diskon diberikan ${rp(r.discount)}. Transaksi member EClub: ${r.memberOrders} (${rp(r.memberRevenue)}).`,
+    `Produk teratas: ${r.topProducts.slice(0, 8).map((p) => `${p.name} terjual ${Math.round(p.qty)} omzet ${rp(p.revenue)} margin ${pc(p.margin)}`).join("; ") || "-"}.`,
+    `Produk margin terendah: ${[...r.topProducts].filter((p) => p.revenue > 0).sort((a, b) => a.margin - b.margin).slice(0, 3).map((p) => `${p.name} ${pc(p.margin)}`).join("; ") || "-"}.`,
+    `Pelanggan tercatat ${r.customers}, baru periode ini ${r.newCustomers}, belanja 2x+ ${r.repeat}. Jam paling ramai: ${r.busyHour != null ? `${r.busyHour}.00` : "-"}.`,
+    `Nilai stok ${rp(r.stockValue)}. Stok menipis: ${r.lowStock.map((p) => p.name).join(", ") || "tidak ada"}. Produk belum diisi modal: ${r.noCost} dari ${r.products}.`,
+  ].join("\n");
+}
