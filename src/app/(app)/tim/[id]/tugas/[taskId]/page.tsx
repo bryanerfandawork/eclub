@@ -2,14 +2,17 @@ import Link from "next/link";
 import { getAgendaAllowance } from "@/lib/agenda";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CheckCircle2, ListChecks, MessageCircle, Play, Trash2 } from "lucide-react";
-import { archiveTask, ccItem, deleteComment, deleteItem, deleteTask, rescheduleTask, setTaskStatus, toggleItem } from "@/app/actions/team";
+import { archiveTask, ccItem, decideDelete, deleteComment, deleteItem, deleteTask, rescheduleTask, setTaskStatus, toggleItem } from "@/app/actions/team";
 import { getDreams } from "@/lib/data";
 import { getPockets } from "@/lib/finance-server";
 import { rupiah } from "@/lib/format";
 import { Sparkles } from "lucide-react";
 import { PendingButton } from "@/components/pending-button";
 import { CommentForm, DoneForm, EditTaskForm, ItemForm, ResultForm } from "@/components/team/forms";
-import { canManage, getTask, isLate, levelName, onTask, personName, REPEAT_LABEL } from "@/lib/team";
+import { ChecklistEditor, ChecklistTemplates } from "@/components/team/templates";
+import { canManage, getTemplates, getTask, isLate, levelName, onTask, personName } from "@/lib/team";
+import { repeatStats, ruleLabel } from "@/lib/repeat";
+import { RunDots, runsOf } from "@/components/team/repeat-card";
 import { tanggalPendek, todayJakarta } from "@/lib/format";
 
 export const metadata = { title: "Tugas" };
@@ -21,7 +24,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   const [{ id, taskId }, sp] = await Promise.all([params, searchParams]);
   const data = await getTask(id, taskId);
   if (!data) notFound();
-  const { ws, task: t, people, role, me, list, sections, goals, taskItems, collab } = data;
+  const { ws, task: t, people, role, me, list, sections, goals, taskItems, collab, repeats, tasks } = data;
   const L = levelName(ws);
   const today = todayJakarta();
   const owner = role === "owner";
@@ -33,10 +36,15 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   const manage = canManage(role);
   const mine = onTask(t, me);
   const helpers = (t.helpers ?? []).filter((h) => h !== t.assignee_id);
-  const mentions = people.filter((p) => p.user_id !== me && p.username && p.status === "active").map((p) => ({ u: p.username as string, name: personName(p) }));
+  const mentions = people.filter((p) => p.user_id !== me && p.status === "active").map((p) => ({ id: p.user_id, u: p.username, name: personName(p) }));
   const activePeople = people.filter((p) => p.status === "active");
   const canAct = manage || mine;
   const person = (uid: string | null) => people.find((p) => p.user_id === uid);
+  // Tugas Rutin (SQL 054): aturan asal + riwayat konsisten.
+  const rule = t.repeat_id ? repeats?.find((r) => r.id === t.repeat_id) : undefined;
+  const rStats = rule ? repeatStats(runsOf(tasks, rule.id), today) : null;
+  const missed = t.status === "closed" && !!t.repeat_id;
+  const tpls = canAct && taskItems ? ((await getTemplates(id, "checklist")) ?? null) : null;
 
   const Btn = ({ to, children, tone = "ghost" }: { to: string; children: React.ReactNode; tone?: "ghost" | "primary" }) => (
     <form action={setTaskStatus}>
@@ -53,13 +61,30 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
       </Link>
       <div className="grid gap-5 lg:grid-cols-5 lg:gap-6">
         <div className="space-y-5 lg:col-span-3">
+          {owner && t.delete_requested_by && (
+            <section className="rounded-2xl border border-danger/40 bg-danger/5 p-4">
+              <p className="text-sm text-heading">
+                🗑️ <b>{person(t.delete_requested_by) ? personName(person(t.delete_requested_by)!) : "Pengelola"}</b> minta izin menghapus tugas ini.
+              </p>
+              <div className="mt-3 flex gap-2">
+                {(["1", "0"] as const).map((ok) => (
+                  <form key={ok} action={decideDelete}>
+                    <input type="hidden" name="ws" value={id} />
+                    <input type="hidden" name="id" value={t.id} />
+                    <input type="hidden" name="ok" value={ok} />
+                    <PendingButton className={ok === "1" ? "btn-primary px-4 py-2 text-sm" : "btn-ghost px-4 py-2 text-sm"}>{ok === "1" ? "Setujui, hapus" : "Tolak, biarkan"}</PendingButton>
+                  </form>
+                ))}
+              </div>
+            </section>
+          )}
           <section className="card p-5 lg:p-6">
             <div className="flex flex-wrap gap-1.5">
-              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${late ? "bg-danger/10 text-danger" : t.status === "done" ? "bg-success/10 text-success" : t.status === "closed" ? "bg-paper text-muted" : "bg-gold-soft text-brand"}`}>{late ? "Terlambat" : STATUS[t.status]}</span>
+              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${late ? "bg-danger/10 text-danger" : t.status === "done" ? "bg-success/10 text-success" : t.status === "closed" ? "bg-paper text-muted" : "bg-gold-soft text-brand"}`}>{late ? "Terlambat" : missed ? "Terlewat" : STATUS[t.status]}</span>
               {t.important && <span className="rounded-full bg-danger/10 px-2.5 py-1 text-xs font-bold text-danger">Penting</span>}
               {t.status === "open" && t.started_at && <span className="rounded-full bg-brand/10 px-2.5 py-1 text-xs font-semibold text-brand">▶ Sedang dikerjakan</span>}
               {section && <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-heading">📌 {L}: {section}</span>}
-              {t.repeat && <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-heading">🔁 {REPEAT_LABEL[t.repeat as keyof typeof REPEAT_LABEL] ?? t.repeat}</span>}
+              {rule && <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-heading">🔁 {ruleLabel(rule)}</span>}
               {goal && <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-heading">🎯 {goal}</span>}
               {t.archived && <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-muted">Diarsipkan</span>}
             </div>
@@ -109,6 +134,10 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                     {t.plan_date <= today ? <Btn to="tomorrow">Lanjut besok</Btn> : <Btn to="today">Kerjakan hari ini</Btn>}
                     {manage && <Btn to="closed">Batalkan</Btn>}
                   </>
+                ) : missed ? (
+                  <Btn to="done" tone="primary">
+                    <CheckCircle2 className="h-4 w-4" /> Ternyata sudah dikerjakan
+                  </Btn>
                 ) : (
                   <Btn to="open">Buka lagi</Btn>
                 )}
@@ -149,6 +178,27 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
               </div>
             )}
           </section>
+          {rule && rStats && (
+            <section className="rounded-2xl border border-gold/50 bg-gold-soft/50 p-4">
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-sm text-heading">
+                  🔁 <b>Tugas rutin</b> · {rule.active ? ruleLabel(rule) : "dijeda"}
+                  <span className="block text-xs text-muted">
+                    {rStats.streak > 0 ? `🔥 ${rStats.streak}x berturut-turut · ` : ""}
+                    {rStats.done}/{rStats.total} jadwal selesai
+                  </span>
+                </p>
+                <Link href={`/tim/${id}/rutin/${rule.id}`} className="shrink-0 text-xs font-semibold text-brand">
+                  {manage ? "Atur & riwayat ›" : "Riwayat ›"}
+                </Link>
+              </div>
+              {rStats.last.length > 0 && (
+                <div className="mt-2">
+                  <RunDots runs={rStats.last} today={today} />
+                </div>
+              )}
+            </section>
+          )}
 
           {taskItems && (
             <section className="card p-5 lg:p-6">
@@ -165,6 +215,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                   <div className="h-full bg-success" style={{ width: `${Math.round((taskItems.filter((i) => i.done).length / taskItems.length) * 100)}%` }} />
                 </div>
               )}
+              <ChecklistEditor ws={id} task={t.id} items={canAct ? taskItems.map((i) => ({ id: i.id, title: i.title })) : []}>
               <ul className="mt-3 space-y-1.5">
                 {taskItems.map((i) => (
                   <li key={i.id} className="flex items-center gap-2">
@@ -229,6 +280,15 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                 {taskItems.length === 0 && <li className="text-sm text-muted">Pecah tugas ini jadi langkah-langkah kecil supaya lebih mudah dikerjakan dan dipantau.</li>}
               </ul>
               {canAct && <ItemForm ws={id} task={t.id} />}
+              </ChecklistEditor>
+              {canAct && tpls !== null && (
+                <ChecklistTemplates
+                  ws={id}
+                  task={t.id}
+                  canSave={taskItems.length > 0}
+                  templates={tpls.map((x) => ({ id: x.id, name: x.name, count: x.data.items?.length ?? 0, mine: x.owner_id === me }))}
+                />
+              )}
             </section>
           )}
 
@@ -263,7 +323,9 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                       <p className={`text-[11px] font-semibold ${own ? "text-gold" : "text-muted"}`}>
                         {own ? "Saya" : personName(person(c.user_id))} · {waktu(c.created_at)}
                       </p>
-                      <p className="mt-0.5 whitespace-pre-line">{c.body}</p>
+                      <p className="mt-0.5 whitespace-pre-line">
+                        {c.body.split(/(@[\p{L}0-9_.]+)/u).map((part, k) => (part.startsWith("@") ? <b key={k}>{part}</b> : part))}
+                      </p>
                       {(own || manage) && (
                         <form action={deleteComment} className="mt-1 text-right">
                           <input type="hidden" name="id" value={c.id} />
@@ -296,15 +358,29 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                 goals={goals.filter((g) => g.status === "active").map((g) => ({ id: g.id, name: g.title }))}
                 level={L}
                 collab={collab}
+                repeatReady={repeats !== null}
               />
             </section>
-            <form action={deleteTask}>
-              <input type="hidden" name="ws" value={id} />
-              <input type="hidden" name="id" value={t.id} />
-              <PendingButton className="flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-danger">
-                <Trash2 className="h-4 w-4" /> Hapus tugas ini
-              </PendingButton>
-            </form>
+            {owner || !t.delete_requested_by ? (
+              <form action={deleteTask}>
+                <input type="hidden" name="ws" value={id} />
+                <input type="hidden" name="id" value={t.id} />
+                <PendingButton className="flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-danger">
+                  <Trash2 className="h-4 w-4" /> {owner ? "Hapus tugas ini" : "Minta izin hapus ke pemilik"}
+                </PendingButton>
+              </form>
+            ) : (
+              <div className="rounded-2xl bg-paper p-3 text-sm">
+                <p className="text-muted">⏳ Menunggu izin pemilik untuk menghapus tugas ini.</p>
+                {t.delete_requested_by === me && (
+                  <form action={decideDelete} className="mt-2">
+                    <input type="hidden" name="ws" value={id} />
+                    <input type="hidden" name="id" value={t.id} />
+                    <PendingButton className="text-xs font-semibold text-brand">Batalkan permintaan</PendingButton>
+                  </form>
+                )}
+              </div>
+            )}
           </aside>
         )}
       </div>

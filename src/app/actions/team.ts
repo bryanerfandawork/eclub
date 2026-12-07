@@ -9,6 +9,7 @@ import { notifyTeam } from "@/lib/team-notify";
 import { todayJakarta } from "@/lib/format";
 import { normalizeWa } from "@/lib/project-money";
 import { ACT_PRESETS, CUSTOM, hasDream, hasEnd } from "@/lib/activity";
+import { parseItems, ruleLabel, type RepeatFreq } from "@/lib/repeat";
 import type { FormState } from "./auth";
 
 const DEMO = "Mode demo: data belum bisa disimpan.";
@@ -215,7 +216,6 @@ function extra(f: FormData) {
   if (f.has("section_id")) o.section_id = isId(str(f, "section_id")) ? str(f, "section_id") : null;
   if (f.has("goal_id")) o.goal_id = isId(str(f, "goal_id")) ? str(f, "goal_id") : null;
   if (f.has("important_field")) o.important = f.get("important") === "on";
-  if (f.has("repeat")) o.repeat = ["daily", "weekly", "monthly"].includes(str(f, "repeat")) ? str(f, "repeat") : null;
   if (f.has("helpers_field")) o.helpers = helpersOf(f);
   return o;
 }
@@ -226,12 +226,15 @@ function helpersOf(f: FormData) {
   return [...new Set(f.getAll("helpers").map(String).filter((x) => isId(x) && x !== main))].slice(0, 20);
 }
 
-/** @username di teks → id anggota tim yang disebut. */
-async function mentioned(supabase: Awaited<ReturnType<typeof createClient>>, ws: string, body: string) {
+/** @username di teks + orang yang dipilih dari saran @ (mention_ids) → id anggota aktif yang disebut. */
+async function mentioned(supabase: Awaited<ReturnType<typeof createClient>>, ws: string, body: string, f?: FormData) {
   const names = [...new Set((body.toLowerCase().match(/@([a-z0-9_.]{3,20})/g) ?? []).map((m) => m.slice(1).replace(/\.+$/, "")))];
-  if (!names.length) return [] as string[];
+  const ids = new Set((f?.getAll("mention_ids") ?? []).map(String).filter(isId));
+  if (!names.length && !ids.size) return [] as string[];
   const { data } = await supabase.rpc("ws_people", { p_ws: ws });
-  return ((data ?? []) as { user_id: string; username: string | null }[]).filter((p) => p.username && names.includes(p.username)).map((p) => p.user_id);
+  return ((data ?? []) as { user_id: string; username: string | null; status?: string }[])
+    .filter((p) => p.status !== "invited" && ((p.username && names.includes(p.username.toLowerCase())) || ids.has(p.user_id)))
+    .map((p) => p.user_id);
 }
 
 export async function addTask(_: FormState, f: FormData): Promise<FormState> {
@@ -243,6 +246,8 @@ export async function addTask(_: FormState, f: FormData): Promise<FormState> {
   const due = str(f, "due_date");
   if (!title) return { error: "Tulis nama tugasnya." };
   if (!isDate(plan) || (due && !isDate(due))) return { error: "Tanggal tidak valid." };
+  const freq = freqOf(f);
+  if (freq) return addRepeat(f, ws, title, assignee, plan, freq);
   const need = needed(f, assignee, due);
   if (need) return { error: need };
   const { supabase, uid } = await me();
@@ -283,6 +288,19 @@ export async function updateTask(_: FormState, f: FormData): Promise<FormState> 
     .update({ title, description: str(f, "description", 2000) || null, assignee_id: isId(assignee) ? assignee : null, plan_date: plan, due_date: due || null, ...extra(f) })
     .eq("id", id);
   if (error) return { error: dbError(error, "Gagal menyimpan.") };
+  const freq = freqOf(f);
+  let made = "";
+  if (freq && before && !before.repeat_id) {
+    const { data: its } = await supabase.from("ws_task_items").select("title").eq("task_id", id).order("sort").order("created_at");
+    const { data: rule, error: re } = await supabase
+      .from("ws_repeats")
+      .insert({ ...ruleBase(f, ws, title, assignee), freq, days: daysOf(f, freq, plan), items: ((its ?? []) as { title: string }[]).map((i) => i.title), start_date: plan, last_date: plan, created_by: uid })
+      .select("id")
+      .single();
+    if (re || !rule) return { error: repeatError(re) };
+    await supabase.from("ws_tasks").update({ repeat_id: rule.id, repeat_date: plan, due_date: due || plan }).eq("id", id);
+    made = ` Sekarang jadi tugas rutin: ${ruleLabel({ freq, days: daysOf(f, freq, plan), start_date: plan })}.`;
+  }
   const old = new Set<string>([before?.assignee_id, ...((before?.helpers as string[] | undefined) ?? [])].filter(Boolean));
   const fresh = [assignee, ...(f.has("helpers_field") ? helpersOf(f) : [])].filter((x) => isId(x) && x !== uid && !old.has(x));
   if (fresh.length) {
@@ -290,7 +308,121 @@ export async function updateTask(_: FormState, f: FormData): Promise<FormState> 
     await notifyTeam(ws, fresh, uid, `Tugas untuk Anda · ${w?.name ?? "Tim"}`, title, `/tim/${ws}/tugas/${id}`);
   }
   refresh(ws);
-  return { message: "Tersimpan ✓" };
+  return { message: `Tersimpan ✓${made}` };
+}
+
+/* ---------------- Tugas Rutin (SQL 054) ---------------- */
+
+const FREQS: RepeatFreq[] = ["daily", "days", "monthly"];
+/** Pilihan "Ulangi" di form. "" = sekali saja. Nilai lama weekly → hari tertentu. */
+function freqOf(f: FormData): RepeatFreq | null {
+  if (!f.has("repeat_field")) return null;
+  const v = str(f, "repeat");
+  if (v === "weekly") return "days";
+  return (FREQS as string[]).includes(v) ? (v as RepeatFreq) : null;
+}
+function daysOf(f: FormData, freq: RepeatFreq, start: string) {
+  if (freq !== "days") return [];
+  const d = [...new Set(f.getAll("repeat_days").map(Number).filter((n) => n >= 1 && n <= 7))].sort();
+  return d.length ? d : [((new Date(`${start}T00:00:00Z`).getUTCDay() + 6) % 7) + 1];
+}
+function ruleBase(f: FormData, ws: string, title: string, assignee: string) {
+  return {
+    workspace_id: ws,
+    title,
+    description: str(f, "description", 2000) || null,
+    assignee_id: isId(assignee) ? assignee : null,
+    helpers: f.has("helpers_field") || f.has("helpers") ? helpersOf(f) : [],
+    section_id: isId(str(f, "section_id")) ? str(f, "section_id") : null,
+    goal_id: isId(str(f, "goal_id")) ? str(f, "goal_id") : null,
+    important: f.get("important") === "on",
+  };
+}
+function repeatError(e: { message?: string; code?: string } | null) {
+  if (e && (e.code === "42P01" || /does not exist|schema cache/i.test(e.message ?? ""))) return "Tugas rutin aktif setelah SQL 054 dijalankan.";
+  if (e?.code === "42501") return "Hanya pemilik/Pengelola yang bisa membuat tugas rutin, dan paket Plus pemilik harus aktif.";
+  return dbError(e, "Gagal menyimpan tugas rutin.");
+}
+
+/** Tambah tugas dengan pilihan 🔁: simpan aturannya, lalu buat tugas hari ini bila jatuh hari ini. */
+async function addRepeat(f: FormData, ws: string, title: string, assignee: string, start: string, freq: RepeatFreq): Promise<FormState> {
+  if (!isId(assignee)) return { error: "Pilih siapa yang mengerjakan." };
+  if (f.has("section_id") && !isId(str(f, "section_id"))) return { error: "Pilih tahapan untuk tugas ini." };
+  const { supabase, uid } = await me();
+  const days = daysOf(f, freq, start);
+  const { error } = await supabase.from("ws_repeats").insert({ ...ruleBase(f, ws, title, assignee), freq, days, items: parseItems(str(f, "repeat_items", 4000)), start_date: start, created_by: uid });
+  if (error) return { error: repeatError(error) };
+  const { data: made } = await supabase.rpc("ws_repeat_run", { p_ws: ws });
+  const to = [assignee, ...helpersOf(f)].filter((x) => isId(x) && x !== uid);
+  if (to.length) {
+    const { data: w } = await supabase.from("workspaces").select("name").eq("id", ws).maybeSingle();
+    await notifyTeam(ws, to, uid, `🔁 Tugas rutin baru · ${w?.name ?? "Aktivitas"}`, `${title} · ${ruleLabel({ freq, days, start_date: start })}`, `/tim/${ws}?tab=tugas#rutin`);
+  }
+  refresh(ws);
+  return { message: `Tugas rutin dibuat ✓ ${ruleLabel({ freq, days, start_date: start })}.${Number(made) > 0 ? " Tugas hari ini sudah muncul." : " Muncul otomatis di Hari ini sesuai jadwal."}` };
+}
+
+/** Ubah aturan tugas rutin (pemilik/Pengelola). */
+export async function saveRepeat(_: FormState, f: FormData): Promise<FormState> {
+  if (isDemoMode) return { error: DEMO };
+  const ws = str(f, "ws");
+  const id = str(f, "id");
+  const title = str(f, "title", 160);
+  const assignee = str(f, "assignee");
+  const end = str(f, "end_date");
+  const freq = freqOf(f) ?? "daily";
+  if (!title) return { error: "Tulis nama tugasnya." };
+  if (!isId(assignee)) return { error: "Pilih siapa yang mengerjakan." };
+  if (end && !isDate(end)) return { error: "Tanggal berhenti tidak valid." };
+  const { supabase } = await me();
+  const { data: r } = await supabase.from("ws_repeats").select("start_date").eq("id", id).maybeSingle();
+  if (!r) return { error: "Tugas rutin tidak ditemukan." };
+  const base = ruleBase(f, ws, title, assignee);
+  const items = parseItems(str(f, "repeat_items", 4000));
+  const { error } = await supabase
+    .from("ws_repeats")
+    .update({ ...base, workspace_id: undefined, goal_id: undefined, freq, days: daysOf(f, freq, r.start_date), items, end_date: end || null })
+    .eq("id", id);
+  if (error) return { error: repeatError(error) };
+  if (f.get("apply_today") === "on") {
+    const today = todayJakarta();
+    const { data: t } = await supabase.from("ws_tasks").select("id").eq("repeat_id", id).eq("repeat_date", today).eq("status", "open").maybeSingle();
+    if (t) {
+      await supabase.from("ws_tasks").update({ title, description: base.description, assignee_id: base.assignee_id, helpers: base.helpers, section_id: base.section_id, important: base.important }).eq("id", t.id);
+      const { data: its } = await supabase.from("ws_task_items").select("id, done").eq("task_id", t.id);
+      const list = (its ?? []) as { id: string; done: boolean }[];
+      if (!list.some((i) => i.done)) {
+        if (list.length) await supabase.from("ws_task_items").delete().eq("task_id", t.id);
+        if (items.length) await supabase.from("ws_task_items").insert(items.map((title, i) => ({ task_id: t.id, workspace_id: ws, title, sort: i })));
+      }
+    }
+  }
+  refresh(ws);
+  revalidatePath(`/tim/${ws}/rutin/${id}`);
+  return { message: "Tugas rutin disimpan ✓" };
+}
+
+/** Jeda / lanjutkan tugas rutin. */
+export async function toggleRepeat(f: FormData) {
+  if (isDemoMode) return;
+  const ws = str(f, "ws");
+  const id = str(f, "id");
+  const { supabase } = await me();
+  const on = f.get("on") === "1";
+  await supabase.from("ws_repeats").update(on ? { active: true, end_date: null } : { active: false }).eq("id", id);
+  if (on) await supabase.rpc("ws_repeat_run", { p_ws: ws });
+  refresh(ws);
+  revalidatePath(`/tim/${ws}/rutin/${id}`);
+}
+
+/** Hapus aturan (hanya pemilik). Tugas yang sudah dibuat tetap ada sebagai tugas biasa. */
+export async function deleteRepeat(f: FormData) {
+  if (isDemoMode) return;
+  const ws = str(f, "ws");
+  const { supabase } = await me();
+  const { error } = await supabase.from("ws_repeats").delete().eq("id", str(f, "id"));
+  refresh(ws);
+  if (!error) redirect(`/tim/${ws}?tab=tugas#rutin`);
 }
 
 /** Selesai / buka lagi / lanjut besok / tutup. Pemberi tugas diberi tahu. */
@@ -342,13 +474,80 @@ export async function setTaskStatus(f: FormData) {
   revalidatePath(`/tim/${t.workspace_id}/tugas/${id}`);
 }
 
+/* ---------------- Hapus: pemilik langsung, Pengelola minta izin (SQL 052) ---------------- */
+
+const DEL = {
+  task: { table: "ws_tasks", col: "title", label: "tugas" },
+  section: { table: "ws_sections", col: "name", label: "tahapan" },
+  goal: { table: "ws_goals", col: "title", label: "target" },
+} as const;
+type DelKind = keyof typeof DEL;
+const delKind = (f: FormData): DelKind => (str(f, "kind") in DEL ? (str(f, "kind") as DelKind) : "task");
+const delUrl = (k: DelKind, ws: string, id: string) => (k === "task" ? `/tim/${ws}/tugas/${id}` : k === "goal" ? `/tim/${ws}?tab=target` : `/tim/${ws}?tab=tugas`);
+
+/** Benar-benar menghapus (dipanggil hanya untuk pemilik). Target "dihapus" = dibatalkan. */
+async function hardDelete(supabase: Awaited<ReturnType<typeof createClient>>, k: DelKind, id: string) {
+  if (k === "goal") await supabase.from("ws_goals").update({ status: "dropped", delete_requested_by: null, delete_requested_at: null }).eq("id", id);
+  else await supabase.from(DEL[k].table).delete().eq("id", id);
+}
+
+/** Pemilik: hapus langsung. Pengelola: kirim permintaan izin hapus ke pemilik. Mengembalikan true bila terhapus. */
+async function deleteOrAsk(k: DelKind, ws: string, id: string) {
+  const { supabase, uid } = await me();
+  const { data: w } = await supabase.from("workspaces").select("name, owner_id").eq("id", ws).maybeSingle();
+  if (!w) return false;
+  if (w.owner_id === uid) {
+    await hardDelete(supabase, k, id);
+    refresh(ws);
+    return true;
+  }
+  const { data: row } = await supabase.from(DEL[k].table).update({ delete_requested_by: uid, delete_requested_at: new Date().toISOString() }).eq("id", id).select(DEL[k].col).maybeSingle();
+  if (row) {
+    const { data: p } = await supabase.from("profiles").select("full_name").eq("id", uid).maybeSingle();
+    const name = (row as Record<string, string>)[DEL[k].col];
+    await notifyTeam(ws, [w.owner_id], uid, `🗑️ Minta izin hapus ${DEL[k].label} · ${w.name}`, `${p?.full_name ?? "Pengelola"} ingin menghapus ${DEL[k].label}: ${name}. Setujui atau tolak.`, delUrl(k, ws, id));
+  }
+  refresh(ws);
+  return false;
+}
+
 export async function deleteTask(f: FormData) {
   if (isDemoMode) return;
   const ws = str(f, "ws");
-  const { supabase } = await me();
-  await supabase.from("ws_tasks").delete().eq("id", str(f, "id"));
+  const id = str(f, "id");
+  if (await deleteOrAsk("task", ws, id)) redirect(`/tim/${ws}`);
+  revalidatePath(`/tim/${ws}/tugas/${id}`);
+}
+
+/** Pemilik menyetujui / menolak permintaan hapus. Pengelola juga bisa membatalkan permintaannya sendiri. */
+export async function decideDelete(f: FormData) {
+  if (isDemoMode) return;
+  const k = delKind(f);
+  const ws = str(f, "ws");
+  const id = str(f, "id");
+  const ok = str(f, "ok") === "1";
+  const { supabase, uid } = await me();
+  const [{ data: w }, { data: r }] = await Promise.all([
+    supabase.from("workspaces").select("name, owner_id").eq("id", ws).maybeSingle(),
+    supabase.from(DEL[k].table).select(`${DEL[k].col}, delete_requested_by`).eq("id", id).maybeSingle(),
+  ]);
+  const row = r as Record<string, string | null> | null;
+  const by = row?.delete_requested_by;
+  if (!w || !row || !by) return;
+  const owner = w.owner_id === uid;
+  if (!owner && by !== uid) return;
+  const name = row[DEL[k].col] ?? "";
+  if (owner && ok) {
+    await hardDelete(supabase, k, id);
+    await notifyTeam(ws, [by], uid, `✅ ${DEL[k].label[0].toUpperCase()}${DEL[k].label.slice(1)} dihapus · ${w.name}`, `Pemilik menyetujui penghapusan: ${name}`, `/tim/${ws}`);
+    refresh(ws);
+    if (k === "task") redirect(`/tim/${ws}`);
+    return;
+  }
+  await supabase.from(DEL[k].table).update({ delete_requested_by: null, delete_requested_at: null }).eq("id", id);
+  if (owner) await notifyTeam(ws, [by], uid, `↩️ Tidak jadi dihapus · ${w.name}`, `Pemilik ingin ${DEL[k].label} ini tetap ada: ${name}`, delUrl(k, ws, id));
   refresh(ws);
-  redirect(`/tim/${ws}`);
+  if (k === "task") revalidatePath(`/tim/${ws}/tugas/${id}`);
 }
 
 /* ---------------- Komentar ---------------- */
@@ -369,9 +568,9 @@ export async function addComment(_: FormState, f: FormData): Promise<FormState> 
   ]);
   if (t) {
     const name = p?.full_name ?? "Anggota";
-    const tagged = (await mentioned(supabase, ws, body)).filter((x) => x !== uid);
+    const tagged = (await mentioned(supabase, ws, body, f)).filter((x) => x !== uid);
     const to = [t.assignee_id, ...((t.helpers as string[] | undefined) ?? []), t.created_by, ...((others ?? []) as { user_id: string }[]).map((o) => o.user_id)].filter((x) => x && !tagged.includes(x));
-    if (tagged.length) await notifyTeam(ws, tagged, uid, `🔔 ${name} menyebut Anda`, `${t.title}: ${body.slice(0, 120)}`, `/tim/${ws}/tugas/${task}`);
+    if (tagged.length) await notifyTeam(ws, tagged, uid, `🔔 ${name} menyebut Anda`, `${t.title}: ${body.slice(0, 120)}`, `/tim/${ws}/tugas/${task}`, `sebut-${Date.now()}`);
     if (to.length) await notifyTeam(ws, to, uid, `💬 ${name} berkomentar`, `${t.title}: ${body.slice(0, 120)}`, `/tim/${ws}/tugas/${task}`);
   }
   revalidatePath(`/tim/${ws}/tugas/${task}`);
@@ -439,9 +638,7 @@ export async function renameSection(f: FormData) {
 export async function deleteSection(f: FormData) {
   if (isDemoMode) return;
   const ws = str(f, "ws");
-  const { supabase } = await me();
-  await supabase.from("ws_sections").delete().eq("id", str(f, "id"));
-  refresh(ws);
+  await deleteOrAsk("section", ws, str(f, "id"));
 }
 
 /** Jadwal ulang (pemilik/admin): tugas pindah ke tanggal baru, penanggung jawab diberi tahu. */
@@ -543,6 +740,11 @@ export async function updateGoal(f: FormData) {
   if (isDemoMode) return;
   const ws = str(f, "ws");
   const { supabase } = await me();
+  // Membatalkan target = menghapus: pemilik langsung, Pengelola minta izin (SQL 052).
+  if (str(f, "status") === "dropped") {
+    await deleteOrAsk("goal", ws, str(f, "id"));
+    return;
+  }
   const patch: Record<string, unknown> = {};
   if (f.has("current")) patch.current_value = Number(String(f.get("current") ?? "").replace(/[^\d.]/g, "")) || 0;
   if (f.has("status")) patch.status = ["active", "achieved", "dropped"].includes(str(f, "status")) ? str(f, "status") : "active";
@@ -604,8 +806,8 @@ export async function postMessage(_: FormState, f: FormData): Promise<FormState>
     supabase.from("profiles").select("full_name").eq("id", uid).maybeSingle(),
     supabase.from("workspace_members").select("user_id").eq("workspace_id", ws).eq("status", "active"),
   ]);
-  const tagged = (await mentioned(supabase, ws, body)).filter((x) => x !== uid);
-  if (tagged.length) await notifyTeam(ws, tagged, uid, `🔔 ${p?.full_name ?? "Anggota"} menyebut Anda · ${w?.name ?? "Tim"}`, body.slice(0, 140), `/tim/${ws}?tab=diskusi`);
+  const tagged = (await mentioned(supabase, ws, body, f)).filter((x) => x !== uid);
+  if (tagged.length) await notifyTeam(ws, tagged, uid, `🔔 ${p?.full_name ?? "Anggota"} menyebut Anda · ${w?.name ?? "Tim"}`, body.slice(0, 140), `/tim/${ws}?tab=diskusi`, `sebut-${Date.now()}`);
   const rest = ((m ?? []) as { user_id: string }[]).map((x) => x.user_id).filter((x) => !tagged.includes(x));
   if (rest.length) await notifyTeam(ws, rest, uid, `💬 ${w?.name ?? "Tim"}`, `${p?.full_name ?? "Anggota"}: ${body.slice(0, 140)}`, `/tim/${ws}?tab=diskusi`);
   revalidatePath(`/tim/${ws}`);

@@ -22,6 +22,11 @@ export async function GET(request: Request) {
   if (!admin) return NextResponse.json({ ok: false, error: "not configured" }, { status: 500 });
 
   const today = todayJakarta();
+  // Tugas Rutin (SQL 054): cadangan bila jadwal pg_cron 00.01 WIB belum aktif. Error = SQL belum jalan, abaikan.
+  await admin.rpc("ws_repeat_run", { p_ws: null }).then(
+    () => undefined,
+    () => undefined,
+  );
   const { data: cfg } = await admin.from("app_settings").select("key, value").in("key", ["wa_daily_max", "renewal_days", "birthday_promo", "push_morning", "push_morning_title"]);
   const setting = (k: string) => (cfg ?? []).find((c) => c.key === k)?.value as unknown;
 
