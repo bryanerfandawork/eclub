@@ -5,7 +5,8 @@ import { toggleHabit } from "@/app/actions/habits";
 import { markNoTx } from "@/app/actions/finance";
 import { CatatButton, QuickAdd } from "@/components/finance/quick-add";
 import { getFinance, getFinToday } from "@/lib/finance-server";
-import { countNewOrders, hasShop, isBusinessOwner } from "@/lib/shop-server";
+import { countNewOrders, getMyShop, hasShop, isBusinessOwner } from "@/lib/shop-server";
+import { lowStock } from "@/lib/shop";
 import { BOOK_EMOJI } from "@/lib/finance";
 import { canUseWaAssistant, waInboxNumber, communityWaUrl, couponInfo, getAccount, getLimit, getSettings, isAdmin } from "@/lib/plans";
 import { getTrial } from "@/lib/trial";
@@ -59,7 +60,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const [teamItemsAll, projectDue, dueSoon, alerts] = await Promise.all([getMyTeamItems(today, tomorrow), getProjectDue(), getDueSoon(3), getManagedAlerts(today)]);
   const [journey, lesson, review, events, trial, settings, agenda] = await Promise.all([getJourney(), getNextLesson(), getLastReview(), getEvents(), getTrial(), getSettings(), getMyAgenda(new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(`${todayJakarta(2)}T00:00:00+07:00`).toISOString())]);
   const coupon = couponInfo(settings);
-  const [cons, profile, newOrders, bizOwner, shopExists] = await Promise.all([getConsistency(), getProfile(), countNewOrders(), isBusinessOwner(), hasShop()]);
+  const [cons, profile, newOrders, bizOwner, shopExists, myShop] = await Promise.all([getConsistency(), getProfile(), countNewOrders(), isBusinessOwner(), hasShop(), getMyShop()]);
+  const lowItems = myShop.products.filter(lowStock);
   const waUrl = communityWaUrl(settings);
   // Sambutan kembali: lama tidak mengisi (3+ hari) dan hari ini belum mengisi apa pun.
   // Tugas lama yang terlambat disimpan dulu (tidak ditampilkan merah) supaya tidak terasa seperti tagihan.
@@ -573,12 +575,23 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         </Link>
       )}
 
+      {lowItems.length > 0 && (
+        <Link href="/bisnis/stok" className="flex items-center gap-3 rounded-2xl border border-danger/30 bg-danger/5 p-4 shadow-soft hover:border-danger/50">
+          <span className="text-2xl">📦</span>
+          <span className="min-w-0 flex-1 text-sm">
+            <b className="block text-heading">{lowItems.length} produk stoknya menipis</b>
+            <span className="text-muted">{lowItems.slice(0, 3).map((p) => p.name).join(", ")}. Belanja stok supaya tidak kehabisan saat ramai.</span>
+          </span>
+          <ArrowRight className="h-5 w-5 shrink-0 text-brand" />
+        </Link>
+      )}
+
       {bizOwner && !shopExists && !simple && (
         <Link href="/bisnis" className="flex items-center gap-3 rounded-2xl border border-line bg-card p-4 shadow-soft hover:border-gold">
           <span className="text-2xl">🏪</span>
           <span className="min-w-0 flex-1 text-sm">
-            <b className="block text-heading">Usaha Anda sudah jalan. Saatnya punya etalase online</b>
-            <span className="text-muted">Link toko sendiri, pesanan langsung ke WhatsApp, dan tampil di Etalase EClub.</span>
+            <b className="block text-heading">Usaha Anda sudah jalan. Saatnya buka Bisnisku</b>
+            <span className="text-muted">Kasir di HP, stok, pelanggan, laporan laba, dan etalase online. Semua otomatis masuk Keuangan.</span>
           </span>
           <ArrowRight className="h-5 w-5 shrink-0 text-brand" />
         </Link>

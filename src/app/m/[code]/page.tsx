@@ -36,7 +36,8 @@ export default async function CheckMember({ params }: { params: Promise<{ code: 
                 <div className="mt-5 rounded-2xl bg-paper p-4">
                   <p className="text-sm text-muted">Diskon member di {shop.name}</p>
                   <p className="text-4xl font-extrabold text-success">{pctLabel(discFor(shop, v.tier))}</p>
-                  {discFor(shop, v.tier) === 0 && <p className="mt-1 text-xs text-muted">Belum ada diskon untuk tingkat ini. Atur di Bisnis Saya &gt; Toko.</p>}
+                  {discFor(shop, v.tier) === 0 && <p className="mt-1 text-xs text-muted">Belum ada diskon untuk tingkat ini. Atur di Bisnisku &gt; Toko.</p>}
+                  <Link href={`/bisnis/kasir?m=${encodeURIComponent(code)}`} className="btn-primary mt-4 w-full">Pakai di Kasir</Link>
                 </div>
               ) : (
                 <p className="mt-5 text-sm text-muted">Merchant EClub: masuk ke akun Anda untuk langsung melihat besar diskon member ini.</p>

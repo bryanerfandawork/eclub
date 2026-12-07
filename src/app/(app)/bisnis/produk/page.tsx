@@ -9,7 +9,7 @@ export const metadata = { title: "Produk Etalase" };
 
 export default async function ProdukPage() {
   const { ready, shop, products } = await getMyShop();
-  if (!ready) return <div className="card p-6 text-sm text-muted">Etalase Bisnis aktif setelah SQL 056 dijalankan.</div>;
+  if (!ready) return <div className="card p-6 text-sm text-muted">Bisnisku aktif setelah SQL 056 dijalankan.</div>;
   if (!shop) redirect("/bisnis");
   let hpp: { id: string; name: string; hpp: number; price: number }[] = [];
   if (!isDemoMode) {
@@ -19,7 +19,7 @@ export default async function ProdukPage() {
   }
   return (
     <>
-      <PageHeader eyebrow="Bisnis Saya" title="Produk" desc="Produk yang tampil di etalase. Sambungkan ke Kalkulator HPP supaya untung per item langsung terlihat." />
+      <PageHeader eyebrow="Bisnisku" title="Produk" desc="Satu daftar produk untuk Kasir dan Etalase online. Isi modal per item (atau ambil dari Kalkulator HPP) supaya laba per produk langsung terlihat." />
       <ProductManager products={products} hpp={hpp} />
     </>
   );

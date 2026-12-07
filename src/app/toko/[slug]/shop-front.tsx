@@ -266,7 +266,7 @@ function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, onAdd, onClose
               <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Catatan untuk penjual (opsional)" maxLength={400} className="input" />
             </div>
             {err && <p className="mt-3 rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">{err}</p>}
-            {isOwner && <p className="mt-3 text-xs text-muted">Anda pemilik toko ini. Pesanan uji coba tetap tercatat di Bisnis Saya dan bisa dihapus.</p>}
+            {isOwner && <p className="mt-3 text-xs text-muted">Anda pemilik toko ini. Pesanan uji coba tetap tercatat di Bisnisku dan bisa dihapus.</p>}
             <button disabled={busy || !lines.length} className="btn mt-4 w-full py-3.5 text-base text-white" style={{ background: "#25D366" }}>
               {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z" /></svg>}
               Kirim pesanan lewat WhatsApp

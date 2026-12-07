@@ -7,7 +7,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
 import { MoneyInput } from "@/components/money-input";
 import { PhotoList } from "@/components/shop/image-upload";
-import type { ShopProduct } from "@/lib/shop";
+import { lowStock, qtyLabel, type ShopProduct } from "@/lib/shop";
 
 type Hpp = { id: string; name: string; hpp: number; price: number };
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
@@ -17,7 +17,7 @@ export function ProductManager({ products, hpp }: { products: ShopProduct[]; hpp
   return (
     <>
       <div className="mb-4 flex items-center justify-between gap-3">
-        <p className="text-sm text-muted">{products.length} produk · ketuk untuk mengubah</p>
+        <p className="text-sm text-muted">{products.length} produk · dipakai di Kasir & etalase · ketuk untuk mengubah</p>
         <button type="button" onClick={() => setEdit("new")} className="btn-primary"><Plus className="h-4 w-4" /> Tambah produk</button>
       </div>
       {products.length === 0 ? (
@@ -41,7 +41,9 @@ export function ProductManager({ products, hpp }: { products: ShopProduct[]; hpp
                   <div className="p-3">
                     <p className="line-clamp-2 text-sm font-semibold text-heading">{p.name}</p>
                     <p className="mt-1 font-bold text-brand">{rp(p.price)}{p.unit && <span className="text-xs font-normal text-muted"> /{p.unit}</span>}</p>
-                    {h && h.hpp > 0 && <p className={`mt-0.5 text-[11px] font-semibold ${p.price - h.hpp > 0 ? "text-success" : "text-danger"}`}>Untung {rp(p.price - h.hpp)}/item</p>}
+                    {(p.cost || h?.hpp || 0) > 0 && <p className={`mt-0.5 text-[11px] font-semibold ${p.price - (p.cost || h?.hpp || 0) > 0 ? "text-success" : "text-danger"}`}>Untung {rp(p.price - (p.cost || h?.hpp || 0))}/item</p>}
+                    {p.track_stock && <p className={`mt-0.5 text-[11px] font-semibold ${lowStock(p) ? "text-danger" : "text-muted"}`}>Stok {qtyLabel(Number(p.stock ?? 0))}</p>}
+                    {p.online === false && <p className="mt-0.5 text-[11px] text-muted">Khusus kasir</p>}
                   </div>
                 </button>
                 <div className="flex border-t border-line">
@@ -69,6 +71,8 @@ function ProductSheet({ product, hpp, onClose }: { product: ShopProduct | null; 
   const [name, setName] = useState(product?.name ?? "");
   const [price, setPrice] = useState(product?.price ?? 0);
   const h = hpp.find((x) => x.id === link);
+  const [cost, setCost] = useState(product?.cost || h?.hpp || 0);
+  const [track, setTrack] = useState(!!product?.track_stock);
   useEffect(() => {
     if (state?.message) onClose();
   }, [state, onClose]);
@@ -99,6 +103,7 @@ function ProductSheet({ product, hpp, onClose }: { product: ShopProduct | null; 
                   if (x) {
                     if (!name) setName(x.name);
                     if (!price && x.price) setPrice(x.price);
+                    if (x.hpp) setCost(x.hpp);
                   }
                 }}
                 className="input bg-white"
@@ -122,14 +127,40 @@ function ProductSheet({ product, hpp, onClose }: { product: ShopProduct | null; 
               <MoneyInput id="compare_price" name="compare_price" defaultValue={product?.compare_price ?? undefined} />
             </div>
           </div>
-          {h && h.hpp > 0 && (
-            <p className={`rounded-xl px-3 py-2 text-sm font-semibold ${price - h.hpp > 0 ? "bg-success/10 text-success" : "bg-danger/10 text-danger"}`}>
-              {price - h.hpp > 0 ? `Untung ${rp(price - h.hpp)} per item (${Math.round(((price - h.hpp) / Math.max(price, 1)) * 100)}% dari harga jual)` : `Harga jual di bawah HPP (${rp(h.hpp)}). Anda rugi per item.`}
+          <div>
+            <label className="label" htmlFor="cost">Modal per item (HPP)</label>
+            <MoneyInput key={`c-${link}-${cost === (h?.hpp ?? -1)}`} id="cost" name="cost" defaultValue={cost} onValue={setCost} placeholder="Harga beli / biaya buat 1 item" />
+          </div>
+          {cost > 0 && price > 0 && (
+            <p className={`rounded-xl px-3 py-2 text-sm font-semibold ${price - cost > 0 ? "bg-success/10 text-success" : "bg-danger/10 text-danger"}`}>
+              {price - cost > 0 ? `Untung ${rp(price - cost)} per item (${Math.round(((price - cost) / Math.max(price, 1)) * 100)}% dari harga jual)` : `Harga jual di bawah modal (${rp(cost)}). Anda rugi per item.`}
             </p>
           )}
-          <div>
-            <label className="label" htmlFor="unit">Satuan (opsional)</label>
-            <input id="unit" name="unit" maxLength={20} defaultValue={product?.unit ?? ""} placeholder="mis. porsi, pcs, kg, sesi" className="input" />
+          <div className="rounded-xl border border-line p-3">
+            <label className="flex items-center gap-2 text-sm font-semibold text-heading"><input type="checkbox" name="track_stock" checked={track} onChange={(e) => setTrack(e.target.checked)} className="h-4 w-4 accent-brand" /> Pantau stok produk ini</label>
+            {track && (
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <div>
+                  <label className="label text-xs" htmlFor="stock">{product?.track_stock ? "Stok sekarang" : "Stok awal"}</label>
+                  <input id="stock" name="stock" inputMode="decimal" defaultValue={product?.track_stock ? String(product.stock ?? 0) : ""} className="input" />
+                </div>
+                <div>
+                  <label className="label text-xs" htmlFor="min_stock">Ingatkan bila sisa</label>
+                  <input id="min_stock" name="min_stock" inputMode="decimal" defaultValue={String(product?.min_stock ?? 0)} className="input" />
+                </div>
+                <p className="col-span-2 text-[11px] text-muted">Stok berkurang otomatis setiap terjual. Untuk barang yang dibeli, pakai menu Stok › Belanja stok supaya uang keluarnya ikut tercatat.</p>
+              </div>
+            )}
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="label" htmlFor="unit">Satuan (opsional)</label>
+              <input id="unit" name="unit" maxLength={20} defaultValue={product?.unit ?? ""} placeholder="porsi, pcs, kg" className="input" />
+            </div>
+            <div>
+              <label className="label" htmlFor="sku">Kode / SKU (opsional)</label>
+              <input id="sku" name="sku" maxLength={40} defaultValue={product?.sku ?? ""} placeholder="mis. KPI-01" className="input" />
+            </div>
           </div>
           <div>
             <label className="label" htmlFor="description">Deskripsi</label>
@@ -137,7 +168,8 @@ function ProductSheet({ product, hpp, onClose }: { product: ShopProduct | null; 
           </div>
           <div className="flex flex-wrap gap-4 text-sm">
             <label className="flex items-center gap-2"><input type="checkbox" name="featured" defaultChecked={product?.featured} className="h-4 w-4 accent-brand" /> Jadikan produk unggulan</label>
-            <label className="flex items-center gap-2"><input type="checkbox" name="available" defaultChecked={product ? product.available : true} className="h-4 w-4 accent-brand" /> Tampilkan di etalase</label>
+            <label className="flex items-center gap-2"><input type="checkbox" name="available" defaultChecked={product ? product.available : true} className="h-4 w-4 accent-brand" /> Aktif dijual</label>
+            <label className="flex items-center gap-2"><input type="checkbox" name="online" defaultChecked={product ? product.online !== false : true} className="h-4 w-4 accent-brand" /> Tampil di etalase online</label>
           </div>
           <FormMessage state={state} />
           <div className="flex gap-2">

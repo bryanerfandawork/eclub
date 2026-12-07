@@ -107,10 +107,10 @@ export default async function ProfilePage() {
             </span>
             <span className="min-w-0 flex-1">
               <span className="flex items-center gap-2 font-bold text-heading">
-                Bisnis Saya · Etalase online
+                Bisnisku · Kasir, stok & etalase
                 {account.plan !== "plus" && !isAdmin(account.role) && <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-bold text-brand">PLUS</span>}
               </span>
-              <span className="mt-0.5 block text-sm text-muted">Link toko sendiri, foto produk, pesanan langsung ke WhatsApp dan tercatat di Keuangan.</span>
+              <span className="mt-0.5 block text-sm text-muted">Kasir dengan scan Kartu Member, stok & modal, pelanggan, etalase online, dan laporan laba. Semua otomatis masuk Keuangan.</span>
             </span>
             <ChevronRight className="h-5 w-5 shrink-0 text-muted" />
           </Link>

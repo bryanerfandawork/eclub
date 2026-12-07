@@ -75,3 +75,17 @@ export async function verifyMemberQr(code: string): Promise<VerifiedMember> {
     regency: (data.regency as string | null) ?? null,
   };
 }
+
+/** Id member dari isi QR kartu (link /m/<seq>.<tanda> atau kodenya saja). Dipakai Kasir. */
+export async function memberIdFromQr(text: string): Promise<string | null> {
+  const code = text.trim().split(/[/?#]/).filter(Boolean).find((x) => /^\d{1,9}\.[\w-]{12}$/.test(x)) ?? "";
+  const m = code.match(/^(\d{1,9})\.([\w-]{12})$/);
+  if (!m) return null;
+  const a = Buffer.from(sign(m[1]));
+  const b = Buffer.from(m[2]);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  const admin = createAdminClient();
+  if (!admin) return null;
+  const { data } = await admin.from("profiles").select("id").eq("member_seq", Number(m[1])).maybeSingle();
+  return (data?.id as string | undefined) ?? null;
+}

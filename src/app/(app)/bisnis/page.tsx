@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, Check, Crown, Eye, Gem, Package, Plus, Receipt, Share2, Store, TrendingUp } from "lucide-react";
+import { AlertTriangle, ArrowRight, BarChart3, Boxes, Check, Crown, Eye, Gem, Package, Plus, Receipt, ScanLine, Share2, Store, TrendingUp, Users } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { CopyButton } from "@/components/agenda/copy-button";
 import { BizPitch } from "@/components/shop/biz-pitch";
@@ -10,22 +10,22 @@ import { getMyOrders, getMyShop, monthSales } from "@/lib/shop-server";
 import { shopOptions } from "@/lib/shop-options";
 import { SITE } from "@/lib/share";
 import { rupiah, todayJakarta } from "@/lib/format";
-import { STATUS, themeOf } from "@/lib/shop";
+import { STATUS, lowStock, themeOf } from "@/lib/shop";
 import { togglePublish } from "@/app/actions/shop";
 import { ShopForm } from "./toko/shop-form";
 
-export const metadata = { title: "Bisnis Saya" };
+export const metadata = { title: "Bisnisku" };
 
 export default async function BisnisPage() {
   const [{ ready, shop, products }, account, me] = await Promise.all([getMyShop(), getAccount(), getMe()]);
-  if (!ready) return <div className="card p-6 text-sm text-muted">Bisnis Saya aktif setelah SQL 056 dijalankan.</div>;
+  if (!ready) return <div className="card p-6 text-sm text-muted">Bisnisku aktif setelah SQL 056 dijalankan.</div>;
   const seller = account.plan === "plus" || isAdmin(account.role);
 
   if (!shop) {
     if (!seller)
       return (
         <>
-          <PageHeader eyebrow="Bisnis Saya" title="Etalase Bisnis" />
+          <PageHeader eyebrow="Bisnisku" title="Usaha Anda, rapi dalam satu tempat" />
           <BizPitch />
           <p className="mt-4 text-center text-sm text-muted">
             Ingin lihat contohnya? <Link href="/etalase" className="font-semibold text-brand">Buka Etalase Bisnis Member EClub</Link>
@@ -36,11 +36,11 @@ export default async function BisnisPage() {
     return (
       <>
         <div className="mb-6 overflow-hidden rounded-3xl bg-[radial-gradient(120%_140%_at_0%_0%,#a83430_0%,#8b2220_40%,#4d1110_100%)] p-6 text-white lg:p-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">Bisnis Saya</p>
-          <h1 className="mt-2 text-2xl font-bold lg:text-3xl">Buka etalase online Anda dalam 5 menit</h1>
-          <p className="mt-2 max-w-xl text-sm text-white/80">Isi nama usaha & WhatsApp, simpan, lalu tambahkan produk. Link toko bisa langsung dibagikan ke status WA, Instagram, dan grup.</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">Bisnisku</p>
+          <h1 className="mt-2 text-2xl font-bold lg:text-3xl">Mulai Bisnisku dalam 5 menit</h1>
+          <p className="mt-2 max-w-xl text-sm text-white/80">Isi nama usaha & WhatsApp lalu simpan. Setelah itu tambahkan produk, dan Anda bisa langsung jualan lewat Kasir di HP. Etalase online bisa ditayangkan kapan saja.</p>
           <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
-            {["Gratis untuk member Plus", "Pesanan langsung ke WhatsApp", "Tercatat di Keuangan"].map((t) => (
+            {["Kasir + scan Kartu Member", "Stok & laporan laba", "Etalase online ke WhatsApp", "Otomatis masuk Keuangan"].map((t) => (
               <span key={t} className="flex items-center gap-1 rounded-full bg-white/10 px-3 py-1"><Check className="h-3 w-3 text-gold" />{t}</span>
             ))}
           </div>
@@ -63,10 +63,12 @@ export default async function BisnisPage() {
     { done: !!shop.logo_url, label: "Pasang logo", href: "/bisnis/toko" },
     { done: products.length >= 3, label: `Tambah minimal 3 produk (${products.length}/3)`, href: "/bisnis/produk" },
     { done: products.some((p) => p.photos.length > 0), label: "Beri foto produk", href: "/bisnis/produk" },
+    { done: products.length > 0 && products.every((p) => Number(p.cost ?? 0) > 0), label: "Isi modal per produk (untuk laporan laba)", href: "/bisnis/produk" },
     { done: shop.disc_free + shop.disc_plus + shop.disc_pro > 0, label: "Beri harga khusus member (opsional)", href: "/bisnis/toko" },
     { done: shop.published, label: "Tayangkan etalase", href: "/bisnis/toko" },
   ];
   const progress = steps.filter((s) => s.done).length;
+  const low = products.filter(lowStock);
 
   return (
     <>
@@ -110,10 +112,32 @@ export default async function BisnisPage() {
         )}
       </section>
 
+      <div className="mt-5 grid grid-cols-4 gap-2">
+        {[
+          { href: "/bisnis/kasir", icon: ScanLine, label: "Kasir", main: true },
+          { href: "/bisnis/stok", icon: Boxes, label: "Stok" },
+          { href: "/bisnis/pelanggan", icon: Users, label: "Pelanggan" },
+          { href: "/bisnis/laporan", icon: BarChart3, label: "Laporan" },
+        ].map((a) => (
+          <Link key={a.href} href={a.href} className={`flex flex-col items-center gap-1.5 rounded-2xl p-3 text-center text-xs font-bold transition hover:-translate-y-0.5 ${a.main ? "bg-brand text-white shadow-lift" : "card text-heading"}`}>
+            <a.icon className={`h-6 w-6 ${a.main ? "text-gold" : "text-brand"}`} />
+            {a.label}
+          </Link>
+        ))}
+      </div>
+
+      {low.length > 0 && (
+        <Link href="/bisnis/stok" className="mt-4 flex items-center gap-3 rounded-2xl border border-danger/30 bg-danger/5 p-4 text-sm hover:border-danger/50">
+          <AlertTriangle className="h-5 w-5 shrink-0 text-danger" />
+          <span className="flex-1"><b className="text-heading">{low.length} produk stoknya menipis:</b> <span className="text-muted">{low.slice(0, 3).map((p) => p.name).join(", ")}{low.length > 3 ? ", …" : ""}</span></span>
+          <ArrowRight className="h-4 w-4 text-muted" />
+        </Link>
+      )}
+
       <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
           { icon: Receipt, label: "Pesanan baru", value: String(fresh.length), href: "/bisnis/pesanan", tone: fresh.length ? "text-brand" : "text-heading" },
-          { icon: TrendingUp, label: "Omzet bulan ini", value: rupiah(sales.total), href: "/bisnis/pesanan?s=done", tone: "text-success" },
+          { icon: TrendingUp, label: "Omzet bulan ini", value: rupiah(sales.total), href: "/bisnis/laporan", tone: "text-success" },
           { icon: Eye, label: "Kunjungan etalase", value: shop.views.toLocaleString("id-ID"), href: `/toko/${shop.slug}`, tone: "text-heading" },
           { icon: Package, label: "Produk aktif", value: String(products.filter((p) => p.available).length), href: "/bisnis/produk", tone: "text-heading" },
         ].map((s) => (
@@ -165,7 +189,7 @@ export default async function BisnisPage() {
         <div className="space-y-5">
           {progress < steps.length && (
             <section className="card p-5">
-              <h2 className="font-bold text-heading">Etalase siap jualan</h2>
+              <h2 className="font-bold text-heading">Bisnisku siap jualan</h2>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-paper"><div className="h-full rounded-full bg-gold" style={{ width: `${(progress / steps.length) * 100}%` }} /></div>
               <ul className="mt-3 space-y-2">
                 {steps.map((s) => (
@@ -184,7 +208,7 @@ export default async function BisnisPage() {
             {dream ? (
               <Link href={`/goals/${dream.id}`} className="mt-2 block rounded-xl bg-paper p-3 hover:bg-gold-soft">
                 <p className="font-semibold text-heading">{dream.title}</p>
-                <p className="mt-1 text-xs text-muted">Omzet bulan ini {rupiah(sales.total)} dari {sales.count} pesanan selesai. Sisihkan sebagian keuntungan ke tabungan mimpi ini.</p>
+                <p className="mt-1 text-xs text-muted">Omzet bulan ini {rupiah(sales.total)} dari {sales.count} transaksi. Sisihkan sebagian keuntungan ke tabungan mimpi ini.</p>
               </Link>
             ) : (
               <p className="mt-2 text-sm text-muted">Pilih mimpi yang ingin dicapai dari usaha ini di <Link href="/bisnis/toko" className="font-semibold text-brand">Pengaturan toko</Link>, supaya setiap pesanan terasa bermakna.</p>

@@ -21,14 +21,14 @@ const FILTERS: { key: string; label: string }[] = [
 export default async function PesananPage({ searchParams }: { searchParams: Promise<{ s?: string }> }) {
   const { s = "aktif" } = await searchParams;
   const { ready, shop } = await getMyShop();
-  if (!ready) return <div className="card p-6 text-sm text-muted">Etalase Bisnis aktif setelah SQL 056 dijalankan.</div>;
+  if (!ready) return <div className="card p-6 text-sm text-muted">Bisnisku aktif setelah SQL 056 dijalankan.</div>;
   if (!shop) redirect("/bisnis");
   const all = await getMyOrders(300);
   const list = all.filter((o) => (s === "semua" ? true : s === "aktif" ? ["new", "process", "sent"].includes(o.status) : o.status === (s as OrderStatus)));
   const count = (k: string) => all.filter((o) => (k === "semua" ? true : k === "aktif" ? ["new", "process", "sent"].includes(o.status) : o.status === k)).length;
   return (
     <>
-      <PageHeader eyebrow="Bisnis Saya" title="Pesanan" desc="Setiap pembeli yang menekan Pesan di etalase tercatat di sini, sekaligus terkirim ke WhatsApp Anda." />
+      <PageHeader eyebrow="Bisnisku" title="Pesanan" desc="Pesanan dari etalase online (sekaligus terkirim ke WhatsApp Anda) dan transaksi Kasir tercatat di sini." />
       <div className="no-scrollbar -mx-1 mb-4 flex gap-2 overflow-x-auto px-1">
         {FILTERS.map((f) => (
           <Link key={f.key} href={`/bisnis/pesanan?s=${f.key}`} className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${s === f.key ? "bg-heading text-white" : "border border-line bg-white text-muted hover:text-heading"}`}>
@@ -44,6 +44,7 @@ export default async function PesananPage({ searchParams }: { searchParams: Prom
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2 text-sm font-semibold text-heading">
                   <span className="truncate">{o.buyer_name}</span>
+                  {o.channel === "pos" && <span className="shrink-0 rounded-full bg-paper px-1.5 py-0.5 text-[10px] font-bold text-muted">KASIR</span>}
                   {o.buyer_member_no && <span className="shrink-0 rounded-full bg-gold-soft px-1.5 py-0.5 text-[10px] font-bold text-brand">MEMBER</span>}
                 </span>
                 <span className="block truncate text-xs text-muted">#{o.code} · {new Date(o.created_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · {o.items.map((i) => `${i.qty}x ${i.name}`).join(", ")}</span>
