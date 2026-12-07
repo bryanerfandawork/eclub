@@ -35,7 +35,7 @@ export function MemberCard({ no, name, tier, since, qr, avatar, compact = false 
           <div className="flex items-start justify-between">
             <div>
               <p className="text-lg font-extrabold tracking-tight">EClub</p>
-              <p className={`text-[10px] font-semibold uppercase tracking-[0.2em] ${s.sub}`}>Member Card</p>
+              <p className={`text-[10px] font-semibold uppercase tracking-[0.2em] ${s.sub}`}>Indonesia Member Card</p>
             </div>
             <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${s.chip}`}>{s.label}</span>
           </div>
