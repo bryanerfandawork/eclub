@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { saveAgenda, inviteAgenda, saveImport } from "@/app/actions/agenda";
+import { saveAgenda, inviteAgenda, saveImport, syncNow } from "@/app/actions/agenda";
 import { REMIND_OPTS } from "@/lib/agenda-shared";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
@@ -161,8 +161,21 @@ export function ImportForm({ current }: { current?: string | null }) {
   return (
     <form action={action} className="space-y-2">
       <input name="url" className="input text-sm" defaultValue={current ?? ""} placeholder="https://calendar.google.com/calendar/ical/…/private-…/basic.ics" autoCapitalize="none" autoCorrect="off" maxLength={600} required />
-      <SubmitButton className="btn-primary w-full" pendingText="Mengambil acara…">
-        {current ? "Simpan & ambil ulang" : "Sambungkan"}
+      <SubmitButton className="btn-primary w-full" pendingText="Menyambungkan & mengambil acara…">
+        {current ? "Simpan alamat baru" : "Sambungkan"}
+      </SubmitButton>
+      <FormMessage state={state} />
+    </form>
+  );
+}
+
+/** Tombol "Sinkronkan sekarang" dengan pesan hasil. */
+export function SyncNowForm() {
+  const [state, action] = useActionState<FormState, FormData>(syncNow, undefined);
+  return (
+    <form action={action} className="space-y-2">
+      <SubmitButton className="btn border border-line bg-white w-full text-sm text-heading" pendingText="Menyinkronkan…">
+        🔄 Sinkronkan sekarang
       </SubmitButton>
       <FormMessage state={state} />
     </form>

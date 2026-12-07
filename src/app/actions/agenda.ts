@@ -205,8 +205,11 @@ export async function removeGuest(f: FormData) {
 /* ---------------- Sambung kalender ---------------- */
 
 async function ensureLink(supabase: Awaited<ReturnType<typeof createClient>>, uid: string) {
-  const { data } = await supabase.from("calendar_links").select("user_id").maybeSingle();
-  if (!data) await supabase.from("calendar_links").insert({ user_id: uid });
+  const { data, error } = await supabase.from("calendar_links").select("user_id").maybeSingle();
+  if (error) return error;
+  if (data) return null;
+  const { error: e2 } = await supabase.from("calendar_links").insert({ user_id: uid });
+  return e2;
 }
 
 /** Buat (atau buat ulang) tautan langganan .ics. */
@@ -224,29 +227,36 @@ export async function makeFeed(f: FormData) {
 export async function saveImport(_: FormState, f: FormData): Promise<FormState> {
   if (isDemoMode) return { error: DEMO };
   const { supabase, uid } = await me();
+  if (!uid) return { error: "Silakan masuk dulu." };
   const allow = await getAgendaAllowance();
   if (!allow.sync) return { error: "Sambung Google Calendar adalah fitur Plus." };
   const url = safeCalendarUrl(str(f, "url", 600));
-  if (!url) return { error: "Tempel alamat yang diawali https:// (Google: \"Alamat rahasia dalam format iCal\")." };
-  await ensureLink(supabase, uid);
-  const { error } = await supabase.from("calendar_links").update({ import_url: url }).eq("user_id", uid);
-  if (error) return { error: dbError(error, "Gagal menyimpan alamat kalender.") };
+  if (!url) return { error: "Alamat belum benar. Tempel alamat yang diawali https:// (Google: \"Alamat rahasia dalam format iCal\")." };
+  const e1 = await ensureLink(supabase, uid);
+  if (e1) return { error: dbError(e1, "Gagal menyimpan alamat kalender. Coba lagi.") };
+  const { data, error } = await supabase.from("calendar_links").update({ import_url: url, last_error: null }).eq("user_id", uid).select("user_id");
+  if (error || !data?.length) return { error: dbError(error, "Gagal menyimpan alamat kalender. Coba lagi, atau hubungi admin.") };
+  refresh();
   const admin = createAdminClient();
-  if (!admin) return { message: "Tersimpan. Acara akan diambil otomatis." };
+  if (!admin) return { message: "Tersambung ✓ Acara akan diambil otomatis." };
   const res = await syncCalendar(admin, uid, url);
   refresh();
-  return res.ok ? { message: `Tersambung ✓ ${res.count} acara (90 hari ke depan) masuk ke EClub.` } : { error: res.error };
+  return res.ok ? { message: `Tersambung ✓ ${res.count} acara (90 hari ke depan) masuk ke EClub.` } : { error: `Alamat tersimpan, tapi acaranya belum bisa diambil: ${res.error}` };
 }
 
-export async function syncNow() {
-  if (isDemoMode) return;
+/** Ambil ulang acara dari Google Calendar sekarang juga. */
+export async function syncNow(_: FormState, _f: FormData): Promise<FormState> {
+  if (isDemoMode) return { error: DEMO };
   const { supabase, uid } = await me();
   const allow = await getAgendaAllowance();
-  if (!allow.sync) return;
+  if (!uid || !allow.sync) return { error: "Sambung Google Calendar adalah fitur Plus." };
   const { data } = await supabase.from("calendar_links").select("import_url").maybeSingle();
   const admin = createAdminClient();
-  if (data?.import_url && admin) await syncCalendar(admin, uid, data.import_url);
+  if (!data?.import_url) return { error: "Belum ada kalender yang tersambung." };
+  if (!admin) return { error: "Server belum siap. Coba lagi nanti." };
+  const res = await syncCalendar(admin, uid, data.import_url);
   refresh();
+  return res.ok ? { message: `Selesai ✓ ${res.count} acara (90 hari ke depan) sudah sama dengan Google Calendar.` } : { error: res.error };
 }
 
 /** Putuskan impor: alamat dihapus, acara hasil impor yang belum diubah ikut dihapus. */
