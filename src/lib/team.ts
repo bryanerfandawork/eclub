@@ -346,3 +346,16 @@ export const getCreateAllowance = cache(async (): Promise<{ plus: boolean; freeL
   const owned = list.filter((w) => w.role === "owner" && !w.archived).length;
   return { plus, freeLimit, freeLeft: plus ? 0 : Math.max(0, freeLimit - owned) };
 });
+
+export type WsTemplate = { id: string; owner_id: string; workspace_id: string | null; kind: "checklist" | "activity"; name: string; data: { items?: string[]; sections?: { name: string; tasks: { t: string; items?: string[] }[] }[] }; uses: number; created_at: string };
+
+/** Template (SQL 053) yang bisa dipakai di aktivitas ini: milik saya + yang disimpan di aktivitas ini. null = SQL belum jalan. */
+export async function getTemplates(wsId: string, kind: WsTemplate["kind"]): Promise<WsTemplate[] | null> {
+  if (isDemoMode) return null;
+  const { user } = await getMe();
+  if (!user) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("ws_templates").select("*").eq("kind", kind).or(`owner_id.eq.${user.id},workspace_id.eq.${wsId}`).order("uses", { ascending: false }).order("created_at", { ascending: false }).limit(50);
+  if (error) return null;
+  return (data ?? []) as WsTemplate[];
+}

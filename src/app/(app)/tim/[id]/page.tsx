@@ -12,6 +12,8 @@ import { AddTaskForm, GoalForm, InviteForm, SectionForm, WorkspaceSettingsForm }
 import { getMessages, levelName, boardCol, onTask, whoLabel } from "@/lib/team";
 import { hasDream, levelEx, presetOf, taskEx } from "@/lib/activity";
 import { MessageForm } from "@/components/team/forms";
+import { ActivityTemplates } from "@/components/team/templates";
+import { getTemplates } from "@/lib/team";
 import { deleteMessage, setTaskStatus } from "@/app/actions/team";
 import { ROLE_LABEL, getCreateAllowance, wsIcon, wsKindLabel, byPriority, canManage, getWorkspace, isLate, jktDay, personName, type TeamTask } from "@/lib/team";
 import { getDreams } from "@/lib/data";
@@ -104,6 +106,7 @@ export default async function WorkspacePage({
   const pickPeople = people.map((p) => ({ id: p.user_id, name: personName(p), pending: p.status === "invited" }));
   const sectionOpts = sections?.map((s) => ({ id: s.id, name: s.name })) ?? null;
   const goalOpts = goals.filter((g) => g.status === "active").map((g) => ({ id: g.id, name: g.title }));
+  const actTpls = tab === "tugas" && manage && !ws.archived ? await getTemplates(id, "activity") : null;
   const row = (t: TeamTask, withSection = false) => (
     <TaskRow key={t.id} t={t} today={today} canAct={manage || onTask(t, me)} who={whoLabel(t, nameOf)} comments={comments[t.id] ?? 0} section={withSection ? secName(t.section_id) : undefined} items={items[t.id]} />
   );
@@ -508,6 +511,22 @@ export default async function WorkspacePage({
                 ⚠️ {late.length} tugas terlambat perlu tindakan <span>›</span>
               </Link>
             )}
+            {actTpls !== null && (
+              <ActivityTemplates
+                ws={id}
+                me={me}
+                today={today}
+                level={L}
+                people={active.map((p) => ({ id: p.user_id, name: p.user_id === me ? `${personName(p)} (saya)` : personName(p) }))}
+                templates={actTpls.map((x) => ({
+                  id: x.id,
+                  name: x.name,
+                  mine: x.owner_id === me,
+                  count: (x.data.sections ?? []).reduce((a, sct) => a + (sct.tasks?.length ?? 0), 0),
+                  note: x.workspace_id && x.workspace_id !== id ? "dari aktivitas lain" : undefined,
+                }))}
+              />
+            )}
             {ws.kind === "activity" && (
               <section className="rounded-2xl border border-gold/50 bg-gold-soft/60 p-5 text-sm text-ink">
                 <b className="text-heading">💡 Saran untuk {wsKindLabel(ws).toLowerCase()}:</b> {presetOf(ws).tip}
@@ -648,7 +667,7 @@ export default async function WorkspacePage({
           {msgs.length === 0 && <li className="text-sm text-muted">Belum ada pesan. Sapa anggota lain di sini 👋</li>}
         </ul>
         <div className="mt-4">
-          <MessageForm ws={id} mentions={people.filter((p) => p.user_id !== me && p.username && p.status === "active").map((p) => ({ u: p.username as string, name: personName(p) }))} />
+          <MessageForm ws={id} mentions={people.filter((p) => p.user_id !== me && p.status === "active").map((p) => ({ id: p.user_id, u: p.username, name: personName(p) }))} />
         </div>
       </section>
     );
