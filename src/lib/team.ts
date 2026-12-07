@@ -5,6 +5,7 @@ import { createClient } from "./supabase/server";
 import { getMe } from "./me";
 import { getAccount, getFeatures, isAdmin } from "./plans";
 import type { WsKind } from "./activity";
+import type { RepeatRule } from "./repeat";
 export { levelName, wsIcon, wsKindLabel } from "./activity";
 
 export type WsRole = "owner" | "admin" | "member";
@@ -59,12 +60,14 @@ export type TeamTask = {
   /** Kolom SQL 052: Pengelola minta izin hapus ke pemilik. */
   delete_requested_by?: string | null;
   delete_requested_at?: string | null;
+  /** Kolom SQL 054: tugas ini dibuat otomatis dari aturan Tugas Rutin. */
+  repeat_id?: string | null;
+  repeat_date?: string | null;
 };
 /** Saya penanggung jawab atau ikut mengerjakan tugas ini? */
 export const onTask = (t: Pick<TeamTask, "assignee_id" | "helpers">, uid: string) => t.assignee_id === uid || (t.helpers ?? []).includes(uid);
 export type TaskItem = { id: string; task_id: string; title: string; done: boolean; sort: number; /** SQL 028: di-CC ke orang lain. */ assignee_id?: string | null; plan_date?: string | null; done_at?: string | null };
 export type TeamMessage = { id: string; user_id: string; body: string; created_at: string };
-export const REPEAT_LABEL = { daily: "Setiap hari", weekly: "Setiap minggu", monthly: "Setiap bulan" } as const;
 /** Kolom papan: Belum mulai → Dikerjakan → Selesai. */
 export const boardCol = (t: Pick<TeamTask, "status" | "started_at">) => (t.status === "done" ? "done" : t.status === "closed" ? "closed" : t.started_at ? "doing" : "todo");
 export type Section = { id: string; name: string; sort: number; delete_requested_by?: string | null };
@@ -123,10 +126,23 @@ export const getTeamState = cache(async (): Promise<TeamState> => {
   };
 });
 
+/**
+ * Tugas Rutin (SQL 054): buat tugas hari ini dari aturan rutin di semua aktivitas saya.
+ * Jadwal otomatis (pg_cron) sudah melakukannya tiap 00.01 WIB; ini cadangan saat halaman dibuka. Sekali per request.
+ */
+export const runRepeats = cache(async () => {
+  if (isDemoMode) return;
+  const { user } = await getMe();
+  if (!user) return;
+  const supabase = await createClient();
+  await supabase.rpc("ws_repeat_run", { p_ws: null });
+});
+
 export const getMyWorkspaces = cache(async (): Promise<MyWorkspace[]> => {
   if (isDemoMode) return [];
   const { user } = await getMe();
   if (!user) return [];
+  await runRepeats();
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("workspace_members")
@@ -159,13 +175,15 @@ export async function getWorkspace(id: string) {
   if (isDemoMode || !/^[0-9a-f-]{36}$/.test(id)) return null;
   const { user } = await getMe();
   if (!user) return null;
+  await runRepeats();
   const supabase = await createClient();
-  const [{ data: ws }, { data: people }, { data: tasks }, sec, gl] = await Promise.all([
+  const [{ data: ws }, { data: people }, { data: tasks }, sec, gl, rp] = await Promise.all([
     supabase.from("workspaces").select("*").eq("id", id).maybeSingle(),
     supabase.rpc("ws_people", { p_ws: id }),
     supabase.from("ws_tasks").select("*").eq("workspace_id", id).order("plan_date").order("created_at").limit(1000),
     supabase.from("ws_sections").select("*").eq("workspace_id", id).eq("archived", false).order("sort").order("created_at"),
     supabase.from("ws_goals").select("*").eq("workspace_id", id).neq("status", "dropped").order("created_at"),
+    supabase.from("ws_repeats").select("*").eq("workspace_id", id).order("active", { ascending: false }).order("created_at"),
   ]);
   if (!ws) return null;
   const ppl = (people ?? []) as Person[];
@@ -196,6 +214,8 @@ export async function getWorkspace(id: string) {
     /** SQL 028 aktif: banyak pengerjaan, bukti, CC checklist. */
     collab: "require_proof" in (ws as object),
     sections: sec.error ? null : ((sec.data ?? []) as Section[]),
+    /** Aturan Tugas Rutin (SQL 054). null = SQL belum dijalankan. */
+    repeats: rp.error ? null : ((rp.data ?? []) as RepeatRule[]).map((r) => ({ ...r, items: Array.isArray(r.items) ? r.items.map(String) : [], days: (r.days ?? []).map(Number) })),
     goals: gl.error ? [] : ((gl.data ?? []) as Goal[]).map((g) => ({ ...g, target_value: g.target_value === null ? null : Number(g.target_value), current_value: Number(g.current_value) })),
   };
 }
@@ -220,6 +240,7 @@ export const getMyTeamTasks = cache(async (today: string, tomorrow: string): Pro
   if (isDemoMode) return [];
   const { user } = await getMe();
   if (!user) return [];
+  await runRepeats();
   const supabase = await createClient();
   const startJkt = new Date(`${today}T00:00:00+07:00`).toISOString();
   const when = `and(status.eq.open,plan_date.lte.${tomorrow}),and(status.eq.done,done_at.gte."${startJkt}")`;

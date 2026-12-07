@@ -9,6 +9,7 @@ import { notifyTeam } from "@/lib/team-notify";
 import { todayJakarta } from "@/lib/format";
 import { normalizeWa } from "@/lib/project-money";
 import { ACT_PRESETS, CUSTOM, hasDream, hasEnd } from "@/lib/activity";
+import { parseItems, ruleLabel, type RepeatFreq } from "@/lib/repeat";
 import type { FormState } from "./auth";
 
 const DEMO = "Mode demo: data belum bisa disimpan.";
@@ -215,7 +216,6 @@ function extra(f: FormData) {
   if (f.has("section_id")) o.section_id = isId(str(f, "section_id")) ? str(f, "section_id") : null;
   if (f.has("goal_id")) o.goal_id = isId(str(f, "goal_id")) ? str(f, "goal_id") : null;
   if (f.has("important_field")) o.important = f.get("important") === "on";
-  if (f.has("repeat")) o.repeat = ["daily", "weekly", "monthly"].includes(str(f, "repeat")) ? str(f, "repeat") : null;
   if (f.has("helpers_field")) o.helpers = helpersOf(f);
   return o;
 }
@@ -246,6 +246,8 @@ export async function addTask(_: FormState, f: FormData): Promise<FormState> {
   const due = str(f, "due_date");
   if (!title) return { error: "Tulis nama tugasnya." };
   if (!isDate(plan) || (due && !isDate(due))) return { error: "Tanggal tidak valid." };
+  const freq = freqOf(f);
+  if (freq) return addRepeat(f, ws, title, assignee, plan, freq);
   const need = needed(f, assignee, due);
   if (need) return { error: need };
   const { supabase, uid } = await me();
@@ -286,6 +288,19 @@ export async function updateTask(_: FormState, f: FormData): Promise<FormState> 
     .update({ title, description: str(f, "description", 2000) || null, assignee_id: isId(assignee) ? assignee : null, plan_date: plan, due_date: due || null, ...extra(f) })
     .eq("id", id);
   if (error) return { error: dbError(error, "Gagal menyimpan.") };
+  const freq = freqOf(f);
+  let made = "";
+  if (freq && before && !before.repeat_id) {
+    const { data: its } = await supabase.from("ws_task_items").select("title").eq("task_id", id).order("sort").order("created_at");
+    const { data: rule, error: re } = await supabase
+      .from("ws_repeats")
+      .insert({ ...ruleBase(f, ws, title, assignee), freq, days: daysOf(f, freq, plan), items: ((its ?? []) as { title: string }[]).map((i) => i.title), start_date: plan, last_date: plan, created_by: uid })
+      .select("id")
+      .single();
+    if (re || !rule) return { error: repeatError(re) };
+    await supabase.from("ws_tasks").update({ repeat_id: rule.id, repeat_date: plan, due_date: due || plan }).eq("id", id);
+    made = ` Sekarang jadi tugas rutin: ${ruleLabel({ freq, days: daysOf(f, freq, plan), start_date: plan })}.`;
+  }
   const old = new Set<string>([before?.assignee_id, ...((before?.helpers as string[] | undefined) ?? [])].filter(Boolean));
   const fresh = [assignee, ...(f.has("helpers_field") ? helpersOf(f) : [])].filter((x) => isId(x) && x !== uid && !old.has(x));
   if (fresh.length) {
@@ -293,7 +308,121 @@ export async function updateTask(_: FormState, f: FormData): Promise<FormState> 
     await notifyTeam(ws, fresh, uid, `Tugas untuk Anda · ${w?.name ?? "Tim"}`, title, `/tim/${ws}/tugas/${id}`);
   }
   refresh(ws);
-  return { message: "Tersimpan ✓" };
+  return { message: `Tersimpan ✓${made}` };
+}
+
+/* ---------------- Tugas Rutin (SQL 054) ---------------- */
+
+const FREQS: RepeatFreq[] = ["daily", "days", "monthly"];
+/** Pilihan "Ulangi" di form. "" = sekali saja. Nilai lama weekly → hari tertentu. */
+function freqOf(f: FormData): RepeatFreq | null {
+  if (!f.has("repeat_field")) return null;
+  const v = str(f, "repeat");
+  if (v === "weekly") return "days";
+  return (FREQS as string[]).includes(v) ? (v as RepeatFreq) : null;
+}
+function daysOf(f: FormData, freq: RepeatFreq, start: string) {
+  if (freq !== "days") return [];
+  const d = [...new Set(f.getAll("repeat_days").map(Number).filter((n) => n >= 1 && n <= 7))].sort();
+  return d.length ? d : [((new Date(`${start}T00:00:00Z`).getUTCDay() + 6) % 7) + 1];
+}
+function ruleBase(f: FormData, ws: string, title: string, assignee: string) {
+  return {
+    workspace_id: ws,
+    title,
+    description: str(f, "description", 2000) || null,
+    assignee_id: isId(assignee) ? assignee : null,
+    helpers: f.has("helpers_field") || f.has("helpers") ? helpersOf(f) : [],
+    section_id: isId(str(f, "section_id")) ? str(f, "section_id") : null,
+    goal_id: isId(str(f, "goal_id")) ? str(f, "goal_id") : null,
+    important: f.get("important") === "on",
+  };
+}
+function repeatError(e: { message?: string; code?: string } | null) {
+  if (e && (e.code === "42P01" || /does not exist|schema cache/i.test(e.message ?? ""))) return "Tugas rutin aktif setelah SQL 054 dijalankan.";
+  if (e?.code === "42501") return "Hanya pemilik/Pengelola yang bisa membuat tugas rutin, dan paket Plus pemilik harus aktif.";
+  return dbError(e, "Gagal menyimpan tugas rutin.");
+}
+
+/** Tambah tugas dengan pilihan 🔁: simpan aturannya, lalu buat tugas hari ini bila jatuh hari ini. */
+async function addRepeat(f: FormData, ws: string, title: string, assignee: string, start: string, freq: RepeatFreq): Promise<FormState> {
+  if (!isId(assignee)) return { error: "Pilih siapa yang mengerjakan." };
+  if (f.has("section_id") && !isId(str(f, "section_id"))) return { error: "Pilih tahapan untuk tugas ini." };
+  const { supabase, uid } = await me();
+  const days = daysOf(f, freq, start);
+  const { error } = await supabase.from("ws_repeats").insert({ ...ruleBase(f, ws, title, assignee), freq, days, items: parseItems(str(f, "repeat_items", 4000)), start_date: start, created_by: uid });
+  if (error) return { error: repeatError(error) };
+  const { data: made } = await supabase.rpc("ws_repeat_run", { p_ws: ws });
+  const to = [assignee, ...helpersOf(f)].filter((x) => isId(x) && x !== uid);
+  if (to.length) {
+    const { data: w } = await supabase.from("workspaces").select("name").eq("id", ws).maybeSingle();
+    await notifyTeam(ws, to, uid, `🔁 Tugas rutin baru · ${w?.name ?? "Aktivitas"}`, `${title} · ${ruleLabel({ freq, days, start_date: start })}`, `/tim/${ws}?tab=tugas#rutin`);
+  }
+  refresh(ws);
+  return { message: `Tugas rutin dibuat ✓ ${ruleLabel({ freq, days, start_date: start })}.${Number(made) > 0 ? " Tugas hari ini sudah muncul." : " Muncul otomatis di Hari ini sesuai jadwal."}` };
+}
+
+/** Ubah aturan tugas rutin (pemilik/Pengelola). */
+export async function saveRepeat(_: FormState, f: FormData): Promise<FormState> {
+  if (isDemoMode) return { error: DEMO };
+  const ws = str(f, "ws");
+  const id = str(f, "id");
+  const title = str(f, "title", 160);
+  const assignee = str(f, "assignee");
+  const end = str(f, "end_date");
+  const freq = freqOf(f) ?? "daily";
+  if (!title) return { error: "Tulis nama tugasnya." };
+  if (!isId(assignee)) return { error: "Pilih siapa yang mengerjakan." };
+  if (end && !isDate(end)) return { error: "Tanggal berhenti tidak valid." };
+  const { supabase } = await me();
+  const { data: r } = await supabase.from("ws_repeats").select("start_date").eq("id", id).maybeSingle();
+  if (!r) return { error: "Tugas rutin tidak ditemukan." };
+  const base = ruleBase(f, ws, title, assignee);
+  const items = parseItems(str(f, "repeat_items", 4000));
+  const { error } = await supabase
+    .from("ws_repeats")
+    .update({ ...base, workspace_id: undefined, goal_id: undefined, freq, days: daysOf(f, freq, r.start_date), items, end_date: end || null })
+    .eq("id", id);
+  if (error) return { error: repeatError(error) };
+  if (f.get("apply_today") === "on") {
+    const today = todayJakarta();
+    const { data: t } = await supabase.from("ws_tasks").select("id").eq("repeat_id", id).eq("repeat_date", today).eq("status", "open").maybeSingle();
+    if (t) {
+      await supabase.from("ws_tasks").update({ title, description: base.description, assignee_id: base.assignee_id, helpers: base.helpers, section_id: base.section_id, important: base.important }).eq("id", t.id);
+      const { data: its } = await supabase.from("ws_task_items").select("id, done").eq("task_id", t.id);
+      const list = (its ?? []) as { id: string; done: boolean }[];
+      if (!list.some((i) => i.done)) {
+        if (list.length) await supabase.from("ws_task_items").delete().eq("task_id", t.id);
+        if (items.length) await supabase.from("ws_task_items").insert(items.map((title, i) => ({ task_id: t.id, workspace_id: ws, title, sort: i })));
+      }
+    }
+  }
+  refresh(ws);
+  revalidatePath(`/tim/${ws}/rutin/${id}`);
+  return { message: "Tugas rutin disimpan ✓" };
+}
+
+/** Jeda / lanjutkan tugas rutin. */
+export async function toggleRepeat(f: FormData) {
+  if (isDemoMode) return;
+  const ws = str(f, "ws");
+  const id = str(f, "id");
+  const { supabase } = await me();
+  const on = f.get("on") === "1";
+  await supabase.from("ws_repeats").update(on ? { active: true, end_date: null } : { active: false }).eq("id", id);
+  if (on) await supabase.rpc("ws_repeat_run", { p_ws: ws });
+  refresh(ws);
+  revalidatePath(`/tim/${ws}/rutin/${id}`);
+}
+
+/** Hapus aturan (hanya pemilik). Tugas yang sudah dibuat tetap ada sebagai tugas biasa. */
+export async function deleteRepeat(f: FormData) {
+  if (isDemoMode) return;
+  const ws = str(f, "ws");
+  const { supabase } = await me();
+  const { error } = await supabase.from("ws_repeats").delete().eq("id", str(f, "id"));
+  refresh(ws);
+  if (!error) redirect(`/tim/${ws}?tab=tugas#rutin`);
 }
 
 /** Selesai / buka lagi / lanjut besok / tutup. Pemberi tugas diberi tahu. */
