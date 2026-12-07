@@ -13,7 +13,7 @@ import { getMe } from "@/lib/me";
 import { CatatButton, DeleteTx, EditTx, QuickAdd } from "@/components/finance/quick-add";
 import { PageHeader } from "@/components/ui";
 import { BOOK_EMOJI, ROLE_LABEL, isEntrusted, LINKED_CATS, catInfo, setEffect, setSummary, WALLET_LABEL, bookWallet, type Book, type Tx, type Wallet } from "@/lib/finance";
-import { getFinToday, getFinance, getMonthly, getViewTxs } from "@/lib/finance-server";
+import { getFinToday, getFinance, getMonthly, getTxMonths, getViewTxs } from "@/lib/finance-server";
 import { getDreams } from "@/lib/data";
 import { getAdvances, getBookAdvances, getDueSoon } from "@/lib/networth-server";
 import { getProjectDue } from "@/lib/project-money-server";
@@ -64,7 +64,8 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
   const w = view.wallet;
   const book = view.book;
   const set = new Set(view.ids);
-  const txs = await getViewTxs(month, view.ids.join(","));
+  const [txs, txMonths] = await Promise.all([getViewTxs(month, view.ids.join(",")), getTxMonths(view.ids)]);
+  const shortMonth = (m: string) => new Date(m + "-01T00:00:00").toLocaleDateString("id-ID", { month: "short", year: "2-digit" });
   const monthly = plus ? await getMonthly(view.ids) : [];
   const maxM = Math.max(1, ...monthly.flatMap((x) => [x.income, x.expense]));
   const myPockets = pockets.filter((p) => set.has(p.id));
@@ -357,6 +358,18 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
                   <span className="h-9 w-9" />
                 )}
               </div>
+              {txMonths.length > 0 && (txMonths.length > 1 || txMonths[0].month !== month) && (
+                <div className="mt-3">
+                  <p className="text-[11px] text-muted">Bulan yang ada catatannya:</p>
+                  <div className="mt-1 flex gap-1.5 overflow-x-auto pb-1">
+                    {txMonths.slice(0, 24).map((x) => (
+                      <Link key={x.month} href={href({ m: x.month })} scroll={false} className={`shrink-0 rounded-full border px-2.5 py-1 text-xs capitalize ${x.month === month ? "border-brand bg-brand text-white" : "border-line text-heading hover:bg-paper"}`}>
+                        {shortMonth(x.month)} · {x.count}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
               <div className="mt-4 grid grid-cols-2 gap-3">
                 <div className="rounded-xl bg-success/8 p-3">
                   <p className="text-xs text-muted">{w === "business" ? "Uang masuk" : "Pemasukan"}</p>
@@ -477,6 +490,13 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
             {mine.length === 0 ? (
               <div className="py-10 text-center text-sm text-muted">
                 Belum ada catatan di bulan ini.
+                {txMonths[0] && txMonths[0].month !== month && (
+                  <div className="mt-2">
+                    <Link href={href({ m: txMonths[0].month })} scroll={false} className="font-semibold text-brand capitalize">
+                      Lihat catatan terakhir ({monthName(txMonths[0].month)}) →
+                    </Link>
+                  </div>
+                )}
                 <div className="mt-3">
                   <CatatButton preset={{ wallet: w, book: view.key }} className="btn-ghost">
                     Catat sekarang
