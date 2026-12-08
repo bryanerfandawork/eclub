@@ -71,3 +71,14 @@ export function CouponForm({ orderId, action, suggested, general, pct }: { order
     </form>
   );
 }
+
+export function NewQrButton({ orderId, action }: { orderId: string; action: (s: { error?: string; message?: string } | undefined, fd: FormData) => Promise<{ error?: string; message?: string } | undefined> }) {
+  const [state, run, pending] = useActionState(action, undefined);
+  return (
+    <form action={run}>
+      <input type="hidden" name="order" value={orderId} />
+      <button disabled={pending} className="btn-primary px-4 py-2 text-sm">{pending ? "Membuat QR…" : "Buat QR baru"}</button>
+      {state?.error && <p className="mt-2 text-xs text-danger">{state.error}</p>}
+    </form>
+  );
+}

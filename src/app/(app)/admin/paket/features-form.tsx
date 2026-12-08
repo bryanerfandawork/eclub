@@ -121,7 +121,8 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
               <label className="label">Cara konfirmasi bayar</label>
               <select name="payment_mode" defaultValue={String(settings.payment_mode ?? "manual")} className="input">
                 <option value="manual">Manual (konfirmasi via WhatsApp)</option>
-                <option value="auto">Otomatis (Moota/penyedia)</option>
+                <option value="mutasiku">Otomatis: QRIS Mutasiku (disarankan)</option>
+                <option value="auto">Otomatis lama (Moota)</option>
               </select>
             </div>
             <div>

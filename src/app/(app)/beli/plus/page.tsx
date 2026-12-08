@@ -1,3 +1,4 @@
+import { payAuto } from "@/lib/payments/mutasiku";
 import { PromoBadge } from "@/components/promo-badge";
 import { Check, Crown } from "lucide-react";
 import { OrderButton } from "@/components/order-button";
@@ -28,7 +29,7 @@ export default async function BuyPlus() {
   ];
   return (
     <>
-      <PageHeader eyebrow="EClub Plus" title="Pilih periode langganan" desc="Bayar lewat transfer bank. Paket aktif otomatis setelah pembayaran terdeteksi." />
+      <PageHeader eyebrow="EClub Plus" title="Pilih periode langganan" desc={payAuto(s) ? "Bayar scan QRIS dari bank atau e-wallet apa pun. Paket aktif otomatis dalam hitungan detik." : "Bayar lewat QRIS atau transfer bank. Paket aktif setelah pembayaran dikonfirmasi."} />
       {acc.tier === "pro" && (
         <p className="mb-5 max-w-3xl rounded-2xl bg-success/10 px-4 py-3 text-sm text-heading">
           ✨ Anda member <b>EClub Pro AI</b>, jadi semua fitur Plus sudah terbuka. Tidak perlu membeli Plus.{" "}
