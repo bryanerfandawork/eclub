@@ -107,6 +107,7 @@ export async function saveFeatures(_: FormState, formData: FormData): Promise<Fo
     ["wa_daily_max", Math.min(70, Math.max(1, Number(String(formData.get("wa_daily_max") ?? "").replace(/[^\d]/g, "")) || 40))],
     ["birthday_promo", String(formData.get("birthday_promo") ?? "").trim().slice(0, 300)],
     ["payment_mode", ["auto", "mutasiku"].includes(String(formData.get("payment_mode"))) ? String(formData.get("payment_mode")) : "manual"],
+    ["pay_manual_fallback", formData.get("pay_manual_fallback") === "true"],
     ["wa_inbox", formData.get("wa_inbox") === "true"],
     ["wa_morning", formData.get("wa_morning") !== "false"],
     ["wa_morning_hour", Math.min(10, Math.max(4, Number(String(formData.get("wa_morning_hour") ?? "").replace(/[^\d]/g, "")) || 6))],

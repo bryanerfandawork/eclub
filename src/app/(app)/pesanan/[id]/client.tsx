@@ -82,3 +82,21 @@ export function NewQrButton({ orderId, action }: { orderId: string; action: (s: 
     </form>
   );
 }
+
+/** Tombol yang membuka & menggulir ke bagian <details id=...> (mis. "Cara pembayaran"). */
+export function OpenDetailsButton({ target, className, children }: { target: string; className?: string; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      className={className}
+      onClick={() => {
+        const el = document.getElementById(target) as HTMLDetailsElement | null;
+        if (!el) return;
+        el.open = true;
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }}
+    >
+      {children}
+    </button>
+  );
+}

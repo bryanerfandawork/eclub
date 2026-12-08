@@ -11,7 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 import { mutasikuReady } from "@/lib/payments/mutasiku";
 import { createMutasikuQr, qrValid, syncMutasikuOrder, type PayOrder } from "@/lib/payments/mutasiku-order";
 import { newMutasikuQr } from "@/app/actions/orders";
-import { AutoRefresh, CopyButton, CouponForm, NewQrButton, SaveWaForm } from "./client";
+import { AutoRefresh, CopyButton, CouponForm, NewQrButton, OpenDetailsButton, SaveWaForm } from "./client";
 
 export const metadata = { title: "Pesanan" };
 
@@ -81,6 +81,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const qrisDownload = qris ? (qris.includes("/storage/v1/object/public/") ? `${qris}${qris.includes("?") ? "&" : "?"}download=QRIS-EClub.png` : qris) : "";
   const adminWa = String(settings.admin_whatsapp ?? "").replace(/[^\d]/g, "").replace(/^0/, "62");
   const code = o.id.slice(0, 8).toUpperCase();
+  const helpText = encodeURIComponent(`Halo Admin EClub, saya butuh bantuan membayar.\n\nKode pesanan: ${code}\nProduk: ${o.title}`);
+  const showManual = settings.pay_manual_fallback === true || settings.pay_manual_fallback === "true";
   const waText = encodeURIComponent(`Halo Admin EClub, saya sudah membayar.\n\nKode pesanan: ${code}\nProduk: ${o.title}\nNominal: Rp${o.amount.toLocaleString("id-ID")}\n\nBerikut bukti pembayarannya:`);
   let userWa: string | null = null;
   if (!isDemoMode) {
@@ -253,47 +255,75 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                       ) : (
                         <p className="mt-3 text-sm text-muted">Tekan tombol di bawah untuk memilih cara bayar (QRIS, e-wallet, atau virtual account).</p>
                       )}
-                      <p className="mt-3 text-2xl font-extrabold text-heading">Rp{idr(o.pay_total ?? o.base_amount)}</p>
-                      <p className="text-xs text-muted">Nominal sudah ada di dalam QR. Tidak perlu mengetik apa pun.</p>
-                      <div className="mt-3 flex flex-wrap justify-center gap-2">
-                        {o.pay_url && (
-                          <a href={o.pay_url} target="_blank" rel="noopener noreferrer" className="btn-primary px-4 py-2 text-sm">
-                            Buka halaman bayar
-                          </a>
-                        )}
-                        {o.pay_qr && (
-                          <a href={o.pay_qr} download="QRIS-EClub.png" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3.5 py-2 text-xs font-semibold text-heading hover:bg-paper">
-                            <Download className="h-3.5 w-3.5" /> Unduh QR
-                          </a>
-                        )}
+                      <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                        <p className="text-2xl font-extrabold text-heading">Rp{idr(o.pay_total ?? o.base_amount)}</p>
+                        <CopyButton value={String(o.pay_total ?? o.base_amount)} />
                       </div>
-                      <p className="mt-3 text-xs leading-relaxed text-muted">
-                        Scan pakai aplikasi bank atau e-wallet apa pun (GoPay, OVO, DANA, ShopeePay, m-banking). Bayar dari HP yang sama? Unduh QR, lalu pilih gambarnya dari galeri di menu scan.
-                        {o.pay_expires_at && <> QR berlaku sampai <b className="text-heading">{fmtTime(o.pay_expires_at)} WIB</b>.</>}
-                      </p>
+                      <p className="text-xs text-muted">Nominal sudah ada di dalam QR. Bila aplikasi meminta, tempel nominal ini.</p>
+                      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                        {o.pay_qr && (
+                          <a href={`/api/payments/mutasiku/qr/${o.id}`} download={`QRIS-EClub-${code}.png`} className="btn-primary w-full py-2.5 text-sm">
+                            <Download className="h-4 w-4" /> Unduh QR
+                          </a>
+                        )}
+                        <OpenDetailsButton target="cara-bayar" className="btn-ghost w-full py-2.5 text-sm">
+                          Cara pembayaran
+                        </OpenDetailsButton>
+                      </div>
+                      {o.pay_expires_at && (
+                        <p className="mt-3 text-xs text-muted">
+                          QR berlaku sampai <b className="text-heading">{fmtTime(o.pay_expires_at)} WIB</b>.
+                        </p>
+                      )}
                     </>
                   ) : (
                     <div className="mt-3 space-y-3">
-                      <p className="text-sm text-muted">{gwError ? `QR belum bisa dibuat (${gwError}). Coba lagi, atau pakai transfer manual di bawah.` : "QR sebelumnya sudah lewat waktu. Buat QR baru, nominalnya tetap sama."}</p>
+                      <p className="text-sm text-muted">{gwError ? `QR belum bisa dibuat (${gwError}). Coba lagi sebentar, atau hubungi admin di bawah.` : "QR sebelumnya sudah lewat waktu. Buat QR baru, nominalnya tetap sama."}</p>
                       <NewQrButton orderId={o.id} action={newMutasikuQr} />
                     </div>
                   )}
                 </div>
                 <ol className="grid grid-cols-3 gap-2 text-center text-[11px] font-semibold text-muted">
-                  {["Scan QR", "Bayar di aplikasi", "Aktif otomatis"].map((t, i) => (
+                  {["Scan / unduh QR", "Bayar di aplikasi", "Aktif otomatis"].map((t, i) => (
                     <li key={t} className="rounded-xl bg-paper px-2 py-2.5">
                       <span className="mx-auto mb-1 grid h-6 w-6 place-items-center rounded-full bg-brand text-white">{i + 1}</span>
                       {t}
                     </li>
                   ))}
                 </ol>
-                <details className="rounded-xl border border-line p-4">
-                  <summary className="cursor-pointer text-sm font-semibold text-heading">Tidak bisa scan? Transfer bank manual</summary>
-                  <div className="mt-4 space-y-5">
-                    <p className="text-xs leading-relaxed text-muted">
-                      Transfer tepat <b className="text-heading">Rp{idr(o.amount)}</b> (3 angka terakhir = kode unik), lalu kirim bukti lewat WhatsApp. Cara ini dicek admin, jadi lebih lama.
-                    </p>
-                    {manualBlock}
+                <details id="cara-bayar" className="scroll-mt-24 rounded-xl border border-line p-4 open:bg-paper/50">
+                  <summary className="cursor-pointer text-sm font-semibold text-heading">Cara pembayaran</summary>
+                  <div className="mt-3 space-y-4 text-sm leading-relaxed text-ink">
+                    <div>
+                      <p className="font-bold text-heading">A. Scan dari HP lain / layar laptop</p>
+                      <ol className="mt-1 list-decimal space-y-0.5 pl-5">
+                        <li>Buka aplikasi bank atau e-wallet (GoPay, OVO, DANA, ShopeePay, m-banking).</li>
+                        <li>Pilih menu <b>Scan / Bayar QRIS</b>, arahkan ke QR di atas.</li>
+                        <li>Cek nominal Rp{idr(o.pay_total ?? o.base_amount)}, lalu bayar.</li>
+                      </ol>
+                    </div>
+                    <div>
+                      <p className="font-bold text-heading">B. Bayar dari HP yang sama</p>
+                      <ol className="mt-1 list-decimal space-y-0.5 pl-5">
+                        <li>Tekan <b>Unduh QR</b>. Gambar tersimpan di galeri.</li>
+                        <li>Buka aplikasi bank atau e-wallet, pilih <b>Scan QRIS</b>.</li>
+                        <li>Tekan ikon <b>galeri / gambar</b> di layar scan, pilih QR tadi, lalu bayar.</li>
+                      </ol>
+                    </div>
+                    <p>Selesai bayar? Kembali ke halaman ini. Paket aktif sendiri dalam hitungan detik, tanpa kirim bukti.</p>
+                    {adminWa.length > 8 && (
+                      <a href={`https://wa.me/${adminWa}?text=${helpText}`} target="_blank" rel="noopener noreferrer" className="btn w-full bg-[#25D366] py-3 text-white hover:brightness-95">
+                        <MessageCircle className="h-4 w-4" /> Ada kendala? Hubungi admin
+                      </a>
+                    )}
+                    {showManual && (
+                      <div className="space-y-5 border-t border-line pt-4">
+                        <p className="text-xs leading-relaxed text-muted">
+                          Tidak bisa pakai QRIS? Transfer tepat <b className="text-heading">Rp{idr(o.amount)}</b> (3 angka terakhir = kode unik), lalu kirim bukti lewat WhatsApp. Cara ini dicek admin, jadi lebih lama.
+                        </p>
+                        {manualBlock}
+                      </div>
+                    )}
                   </div>
                 </details>
               </>
