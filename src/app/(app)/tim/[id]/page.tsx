@@ -24,6 +24,11 @@ import { createClient } from "@/lib/supabase/server";
 import { WsFinanceLink } from "@/components/finance/ws-finance-link";
 import { ProjectMoney } from "@/components/team/project-money";
 import { DealChip } from "@/components/team/deal-chip";
+import { getChildren, getParentChoices, getParentInfo } from "@/lib/team-induk";
+import { ChildrenPanel, ParentBadge, ParentCard } from "@/components/team/induk";
+import { attachGoal } from "@/app/actions/team-induk";
+import { getAccount } from "@/lib/plans";
+import { getMyWorkspaces } from "@/lib/team";
 import { agendaReady, dayLabel, getAgendaAllowance, getMyAgenda, isPast, timeRange } from "@/lib/agenda";
 
 export const metadata = { title: "Aktivitas" };
@@ -33,6 +38,7 @@ const TABS = [
   ["tugas", "Tugas"],
   ["diskusi", "Diskusi"],
   ["progres", "Progres"],
+  ["bawah", "Tim di bawah"],
   ["keuangan", "Keuangan"],
   ["pengaturan", "Pengaturan"],
 ] as const;
@@ -66,7 +72,11 @@ export default async function WorkspacePage({
   const manage = canManage(role);
   const owner = role === "owner";
   const others = people.filter((p) => p.user_id !== me);
-  const allowed = TABS.filter(([k]) => (k !== "pengaturan" || owner) && (k !== "keuangan" || (owner && ws.kind === "project"))).map(([k]) => k as Tab);
+  // Aktivitas Induk (SQL 059): induk dari aktivitas ini & tim di bawahnya (undefined/null = belum aktif).
+  const [parentInfo, kids] = await Promise.all([getParentInfo(id), manage ? getChildren(id) : Promise.resolve(null)]);
+  const kidsPending = owner ? (kids?.children.filter((c) => c.status === "pending").length ?? 0) : 0;
+  const showBawah = !!kids && (owner || kids.children.length > 0);
+  const allowed = TABS.filter(([k]) => (k !== "pengaturan" || owner) && (k !== "keuangan" || (owner && ws.kind === "project")) && (k !== "bawah" || showBawah)).map(([k]) => k as Tab);
   const tab: Tab = allowed.includes(sp.tab as Tab) ? (sp.tab as Tab) : manage && others.length === 0 ? "anggota" : "tugas";
   const view = sp.lihat === "saya" ? "saya" : sp.lihat === "arsip" ? "arsip" : "semua";
   const active = people.filter((p) => p.status === "active");
@@ -135,6 +145,7 @@ export default async function WorkspacePage({
             {dreamTitle ? `Mendukung mimpi: ${dreamTitle}` : <Link href={`/tim/${id}?tab=pengaturan`}>Kaitkan ke mimpi Anda (opsional) ›</Link>}
           </p>
         )}
+        <ParentBadge info={parentInfo} />
         <WsFinanceLink ws={id} kind={ws.kind} owner={owner} />
         {owner && ws.kind === "project" && <DealChip ws={id} />}
         {ws.archived && <p className="mt-2 ml-2 inline-block rounded-full bg-paper px-3 py-1 text-xs font-semibold text-muted">Diarsipkan</p>}
@@ -222,6 +233,7 @@ export default async function WorkspacePage({
           <Link key={k} href={`/tim/${id}?tab=${k}`} className={`flex-1 rounded-xl px-3 py-2 text-center text-sm font-semibold whitespace-nowrap ${tab === k ? "bg-brand text-white" : "text-muted hover:text-heading"}`}>
             {TABS.find(([x]) => x === k)?.[1]}
             {k === "anggota" ? ` (${people.length})` : ""}
+            {k === "bawah" && kidsPending > 0 ? <span className={`ml-1 rounded-full px-1.5 text-[11px] ${tab === k ? "bg-white text-brand" : "bg-gold text-heading"}`}>{kidsPending}</span> : null}
             {k === "progres" && manage && late.length > 0 ? <span className={`ml-1 rounded-full px-1.5 text-[11px] ${tab === k ? "bg-white text-danger" : "bg-danger text-white"}`}>{late.length}</span> : null}
           </Link>
         ))}
@@ -550,6 +562,8 @@ export default async function WorkspacePage({
 
       {tab === "progres" && <Progress />}
 
+      {tab === "bawah" && kids && <ChildrenPanel ws={id} data={kids} owner={owner} goals={goals} inviteUrl={inviteUrl} pro={(await getAccount()).tier === "pro"} />}
+
       {tab === "pengaturan" && owner && (
         <div className="grid gap-5 lg:grid-cols-5 lg:gap-6">
           <section className="card p-5 lg:col-span-3 lg:p-6">
@@ -558,7 +572,9 @@ export default async function WorkspacePage({
             </h2>
             <WorkspaceSettingsForm id={id} name={ws.name} kind={ws.kind} end={ws.end_date} description={ws.description} dreams={ownerDreams.map((d) => ({ id: d.id, name: d.title }))} dreamId={ws.dream_id ?? null} requireProof={collab ? !!ws.require_proof : undefined} plus={ownerPlus} act={"icon" in ws ? { icon: wsIcon(ws), kind_label: ws.kind_label ?? null, level_label: ws.level_label ?? null, act_type: ws.act_type ?? null } : undefined} />
           </section>
-          <section className="card h-fit p-5 lg:col-span-2">
+          <div className="space-y-5 lg:col-span-2">
+          {parentInfo !== undefined && !ws.archived && <ParentCard ws={id} info={parentInfo} choices={parentInfo ? [] : await getParentChoices(id, await getMyWorkspaces())} plus={ownerPlus} />}
+          <section className="card h-fit p-5">
             <h2 className="font-bold text-heading">{ws.archived ? "Aktifkan lagi" : "Arsipkan"}</h2>
             <p className="mt-1 text-sm text-muted">
               {ws.archived ? "Aktivitas kembali berjalan dan tugasnya muncul lagi di halaman Hari ini anggota." : "Untuk yang sudah selesai. Tugas tidak lagi muncul di halaman Hari ini anggota, tapi riwayat dan statusnya tetap tersimpan."}
@@ -569,6 +585,7 @@ export default async function WorkspacePage({
               <PendingButton className="btn-ghost">{ws.archived ? "Aktifkan lagi" : "Arsipkan aktivitas ini"}</PendingButton>
             </form>
           </section>
+          </div>
         </div>
       )}
     </>
@@ -809,6 +826,9 @@ export default async function WorkspacePage({
                 const ld = linked.filter((t) => t.status === "done").length;
                 const pctG = g.target_value ? Math.min(100, Math.round((g.current_value / g.target_value) * 100)) : linked.length ? Math.round((ld / linked.length) * 100) : 0;
                 const money = /^rp$/i.test(g.unit ?? "");
+                // Aktivitas Induk: capaian dijumlah otomatis dari target tim di bawah / bagian dari target induk.
+                const parts = kids?.goals.filter((x) => x.parent_goal_id === g.id) ?? [];
+                const upGoal = g.parent_goal_id ? parentInfo?.goals.find((x) => x.id === g.parent_goal_id) : undefined;
                 const fmt = (n: number) => (money ? rupiah(n) : `${n.toLocaleString("id-ID")}${g.unit ? ` ${g.unit}` : ""}`);
                 return (
                   <li key={g.id} className={g.status === "achieved" ? "opacity-70" : ""}>
@@ -824,9 +844,26 @@ export default async function WorkspacePage({
                       {g.due_date ? ` · sampai ${tanggalPendek(g.due_date)}` : ""}
                     </p>
                     <ProgressBar value={pctG} />
+                    {parts.length > 0 && <p className="mt-1 text-[11px] text-muted">🔗 Dihitung otomatis dari {parts.length} tim di bawah. <Link href={`/tim/${id}?tab=bawah`} className="font-semibold text-brand">Rincian ›</Link></p>}
+                    {upGoal && <p className="mt-1 text-[11px] text-muted">⬆️ Bagian dari target induk &quot;{upGoal.title}&quot;. Capaian di sini ikut dijumlah ke sana.</p>}
+                    {manage && g.status === "active" && parentInfo?.status === "active" && parentInfo.goals.length > 0 && (
+                      <form action={attachGoal} className="mt-2 flex items-center gap-1.5">
+                        <input type="hidden" name="ws" value={id} />
+                        <input type="hidden" name="id" value={g.id} />
+                        <select name="parent_goal" defaultValue={g.parent_goal_id ?? ""} className="h-8 min-w-0 flex-1 rounded-lg border border-line bg-white px-2 text-xs" aria-label="Bagian dari target induk">
+                          <option value="">Tidak terkait target induk</option>
+                          {parentInfo.goals.map((pg) => (
+                            <option key={pg.id} value={pg.id}>
+                              ⬆️ {pg.title}
+                            </option>
+                          ))}
+                        </select>
+                        <PendingButton className="rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-heading hover:border-gold">Simpan</PendingButton>
+                      </form>
+                    )}
                     {manage && g.status === "active" && (
                       <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                        {g.target_value !== null && (
+                        {g.target_value !== null && parts.length === 0 && (
                           <form action={updateGoal} className="flex items-center gap-1.5">
                             <input type="hidden" name="ws" value={id} />
                             <input type="hidden" name="id" value={g.id} />

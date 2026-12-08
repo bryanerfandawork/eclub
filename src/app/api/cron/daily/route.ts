@@ -6,6 +6,7 @@ import { todayJakarta } from "@/lib/format";
 import { motivationOfDay } from "@/lib/motivation";
 import { sendPushToSubs, subsFor } from "@/lib/push";
 import { sendDebtReminders } from "@/lib/debt-reminders";
+import { sendLeaderWeekly } from "@/lib/team-weekly";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -83,6 +84,14 @@ export async function GET(request: Request) {
       }
     } catch (e) {
       console.error("journey month push", e);
+    }
+  }
+  // Senin: ringkasan mingguan untuk pimpinan Aktivitas Induk (SQL 059). Error = SQL belum jalan, abaikan.
+  if (new Date(today + "T00:00:00Z").getUTCDay() === 1) {
+    try {
+      pushed += (await sendLeaderWeekly(admin, today)).pushed;
+    } catch (e) {
+      console.error("tim weekly", e);
     }
   }
   if (!waConfigured()) return NextResponse.json({ ok: true, pushed, sent: 0 });
