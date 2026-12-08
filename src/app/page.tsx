@@ -362,11 +362,6 @@ export default async function Home() {
           </h1>
           <p className="mx-auto mt-6 max-w-xl animate-rise text-[17px] leading-relaxed text-muted lg:mx-0">
             Mimpi, keuangan, kegiatan & tugas tim, kalender, CV, sampai kasir toko. Biasanya butuh banyak aplikasi berbayar, di EClub cukup <b className="text-heading">satu</b>, dan semuanya bekerja untuk satu hal: <b className="text-heading">Anda bertumbuh</b> sampai mimpi tercapai.
-            {dayPrice > 0 && (
-              <>
-                {" "}Semua fitur Plus hanya <b className="text-brand">{rupiah(dayPrice)} per hari</b>{dayNote}{dayPrice < PARKIR_MOTOR ? ", lebih murah dari bayar parkir." : "."}
-              </>
-            )}
           </p>
           <div className="mt-8 flex animate-rise flex-col justify-center gap-3 sm:flex-row lg:justify-start">
             <Link href="/daftar" className="btn-primary px-7 py-3.5 text-[15px]">
@@ -376,8 +371,16 @@ export default async function Home() {
               Lihat semua isinya
             </a>
           </div>
+          <p className="mt-4 animate-rise text-sm text-muted">
+            <b className="text-success">Gratis selamanya</b> untuk fitur dasar, tanpa kartu kredit.
+            {dayPrice > 0 && (
+              <>
+                {" "}Mau semua fitur? Cukup <b className="text-brand">{rupiah(dayPrice)}/hari</b>{dayNote}{dayPrice < PARKIR_MOTOR ? ", lebih murah dari bayar parkir." : "."}
+              </>
+            )}
+          </p>
           <ul className="mt-5 flex animate-rise flex-wrap justify-center gap-x-5 gap-y-1.5 text-xs text-muted lg:justify-start">
-            {[`${featureCount}+ fitur dalam 1 aplikasi`, "Gratis selamanya untuk fitur dasar", "Tanpa kartu kredit", "Bisa di HP, tablet & laptop", ...(ai ? ["Pro AI: catat cukup lewat WhatsApp"] : [])].map((t) => (
+            {[`${featureCount}+ fitur dalam 1 aplikasi`, ...(trialCfg.enabled ? [`Member aktif bisa coba Plus ${trialCfg.days} hari gratis`] : []), "Bisa di HP, tablet & laptop", ...(ai ? ["Pro AI: catat cukup lewat WhatsApp"] : [])].map((t) => (
               <li key={t} className="flex items-center gap-1.5">
                 <Check className="h-3.5 w-3.5 text-success" /> {t}
               </li>
@@ -562,10 +565,27 @@ export default async function Home() {
       <section id="hemat" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 lg:px-10 lg:pt-28">
         <div className="mx-auto max-w-2xl text-center">
           <p className="eyebrow">Sekarang soal harga</p>
-          <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Semua itu, {dayPrice > 0 && dayPrice < PARKIR_MOTOR ? "lebih murah dari bayar parkir." : "dengan harga yang masuk akal."}</h2>
-          <p className="mt-4 text-[17px] leading-relaxed text-muted">Kalau dibeli terpisah, aplikasi sejenis biasanya ditagih sendiri-sendiri setiap bulan. Di EClub, satu langganan membuka semuanya.</p>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Mulai gratis. Mau semuanya? {dayPrice > 0 && dayPrice < PARKIR_MOTOR ? "Lebih murah dari bayar parkir." : "Harganya masuk akal."}</h2>
+          <p className="mt-4 text-[17px] leading-relaxed text-muted">Tidak perlu memutuskan sekarang. Pakai gratis dulu sampai terasa manfaatnya, lalu buka semuanya saat Anda siap.</p>
         </div>
-        <div className="mt-12 grid items-stretch gap-5 lg:grid-cols-2">
+        <div className="mt-10 grid items-center gap-6 rounded-3xl border-2 border-success/30 bg-success/5 p-6 sm:p-8 lg:grid-cols-[auto_1fr_auto]">
+          <div className="text-center lg:text-left">
+            <p className="text-xs font-bold tracking-widest text-success uppercase">Langkah 1 · EClub Free</p>
+            <p className="mt-1 text-5xl font-bold text-heading">Rp0</p>
+            <p className="text-sm text-muted">selamanya, tanpa kartu kredit</p>
+          </div>
+          <ul className="grid gap-2 text-sm text-ink sm:grid-cols-2">
+            {["Dream Planner & Cek Posisi", "Hari ini: rencana, kebiasaan & syukur", "Catat keuangan cukup diketik", "Kartu Member + harga khusus member", "Ikut aktivitas & acara yang mengundang Anda", "Kelas gratis & komunitas"].map((t) => (
+              <li key={t} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-success" /> {t}</li>
+            ))}
+            {trialCfg.enabled && (
+              <li className="flex gap-2 font-semibold text-heading sm:col-span-2">🎁 Rajin dipakai? Anda akan ditawari coba Plus {trialCfg.days} hari, gratis.</li>
+            )}
+          </ul>
+          <Link href="/daftar" className="btn-primary px-7 py-3.5">Daftar gratis <ArrowRight className="h-4 w-4" /></Link>
+        </div>
+        <p className="mt-12 text-center text-xs font-bold tracking-widest text-gold uppercase">Langkah 2 · Saat siap membuka semuanya</p>
+        <div className="mt-4 grid items-stretch gap-5 lg:grid-cols-2">
           <div className="card p-6 sm:p-7">
             <p className="text-sm font-bold text-heading">Kalau langganan terpisah</p>
             <ul className="mt-4 divide-y divide-line text-sm">
