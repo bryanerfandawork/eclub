@@ -3,6 +3,7 @@ import { FeaturesForm } from "./features-form";
 import { QrisForm } from "./qris-form";
 import { BrandForm } from "./brand-form";
 import { WaStatus } from "./wa-status";
+import { MutasikuStatus } from "./mutasiku-status";
 import { AssistantForm } from "./assistant-form";
 import { assistantConfig } from "@/lib/assistant-config";
 import { AiPersonaForm } from "./ai-persona-form";
@@ -24,6 +25,18 @@ export default async function AdminPlans() {
             { label: "SUPABASE_SERVICE_ROLE_KEY", ok: !!process.env.SUPABASE_SERVICE_ROLE_KEY },
             { label: "ANTHROPIC_API_KEY (AI)", ok: !!process.env.ANTHROPIC_API_KEY },
             { label: "AI_FEATURES = on", ok: aiFlagOn() },
+          ]}
+        />
+      )}
+      {account.role === "super_admin" && (
+        <MutasikuStatus
+          mode={String(settings.payment_mode ?? "manual")}
+          webhookUrl={`${process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.eclub.co.id"}/api/payments/mutasiku`}
+          lastWebhook={(settings.mutasiku_last_webhook as { at?: string; type?: string; signed?: boolean } | undefined) ?? null}
+          env={[
+            { label: "MUTASIKU_API_KEY", ok: !!process.env.MUTASIKU_API_KEY },
+            { label: "MUTASIKU_WEBHOOK_SECRET", ok: !!process.env.MUTASIKU_WEBHOOK_SECRET },
+            { label: "SUPABASE_SERVICE_ROLE_KEY", ok: !!process.env.SUPABASE_SERVICE_ROLE_KEY },
           ]}
         />
       )}

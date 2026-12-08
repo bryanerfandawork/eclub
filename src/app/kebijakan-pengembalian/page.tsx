@@ -25,7 +25,7 @@ export default function RefundPage() {
           h: "Kapan dana dikembalikan",
           p: [
             [
-              "Pembayaran terpotong dua kali, atau nominal yang Anda bayar lebih besar dari tagihan: kelebihannya kami kembalikan penuh.",
+              "Pembayaran terpotong dua kali (termasuk membayar QR lama dan QR baru untuk pesanan yang sama), atau nominal yang Anda bayar lebih besar dari tagihan: kelebihannya kami kembalikan penuh.",
               "Pembayaran sudah berhasil, tetapi paket atau produk tidak aktif dan tidak bisa kami perbaiki dalam 3 hari kerja: dana dikembalikan penuh.",
               "EClub membatalkan sesi mentoring atau event: Anda bisa memilih jadwal ulang atau pengembalian dana penuh.",
               "EClub Plus atau Pro AI yang baru dibeli dan belum dipakai sama sekali, dengan permintaan paling lambat 3 hari setelah aktif: dana dikembalikan penuh.",

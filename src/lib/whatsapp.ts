@@ -1,3 +1,4 @@
+import { payAutoFor } from "@/lib/payments/mutasiku";
 import "server-only";
 import { createAdminClient } from "./supabase/admin";
 import { rupiah } from "./format";
@@ -53,7 +54,7 @@ const idr = (n: number) => "Rp" + n.toLocaleString("id-ID");
 async function orderContext(orderId: string) {
   const admin = createAdminClient();
   if (!admin || !waConfigured()) return null;
-  const { data: order } = await admin.from("orders").select("id, user_id, title, amount, status, created_at, expires_at").eq("id", orderId).maybeSingle();
+  const { data: order } = await admin.from("orders").select("id, user_id, title, amount, base_amount, status, created_at, expires_at").eq("id", orderId).maybeSingle();
   if (!order) return null;
   const { data: p } = await admin.from("profiles").select("full_name, whatsapp").eq("id", order.user_id).maybeSingle();
   const { data: s } = await admin.from("app_settings").select("value").eq("key", "admin_whatsapp").maybeSingle();
@@ -67,14 +68,17 @@ export async function notifyOrderCreated(orderId: string, notifyAdmin = true) {
     const c = await orderContext(orderId);
     if (!c) return;
     const link = `${SITE()}/pesanan/${c.order.id}`;
+    const auto = await payAutoFor(c.admin);
     if (c.userWa) {
       const ok = await sendWa(
         c.userWa,
-        `Halo ${c.name}, pesanan *${c.order.title}* sudah dibuat.\n\nTotal bayar: *${idr(c.order.amount)}* (mohon transfer persis termasuk 3 angka terakhir).\n\nCara bayar & konfirmasi: ${link}\n\nSetelah membayar, kirim bukti transfer lewat tombol "Konfirmasi via WhatsApp" di halaman tersebut.`,
+        auto
+          ? `Halo ${c.name}, pesanan *${c.order.title}* sudah dibuat.\n\nTotal bayar: *${idr(c.order.base_amount)}*.\n\nBuka link ini lalu scan QRIS-nya (bisa pakai aplikasi bank atau e-wallet apa pun):\n${link}\n\nPaket aktif otomatis dalam hitungan detik setelah bayar, tanpa perlu kirim bukti.`
+          : `Halo ${c.name}, pesanan *${c.order.title}* sudah dibuat.\n\nTotal bayar: *${idr(c.order.amount)}* (mohon transfer persis termasuk 3 angka terakhir).\n\nCara bayar & konfirmasi: ${link}\n\nSetelah membayar, kirim bukti transfer lewat tombol "Konfirmasi via WhatsApp" di halaman tersebut.`,
       );
       await c.admin.from("notification_log").insert({ user_id: c.order.user_id, kind: "order_created", status: ok ? "sent" : "failed" });
     }
-    if (notifyAdmin && c.adminWa) await sendWa(c.adminWa, `🛒 Pesanan baru: ${c.order.title} · ${idr(c.order.amount)} dari ${c.name}.\nKode: ${c.order.id.slice(0, 8).toUpperCase()}\nCek di ${SITE()}/admin/pesanan`);
+    if (notifyAdmin && c.adminWa) await sendWa(c.adminWa, `🛒 Pesanan baru: ${c.order.title} · ${idr(auto ? c.order.base_amount : c.order.amount)} dari ${c.name}.\nKode: ${c.order.id.slice(0, 8).toUpperCase()}\nCek di ${SITE()}/admin/pesanan`);
   } catch (e) {
     console.error("notifyOrderCreated", e);
   }

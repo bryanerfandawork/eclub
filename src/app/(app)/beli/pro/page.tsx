@@ -1,3 +1,4 @@
+import { payAuto } from "@/lib/payments/mutasiku";
 import { Check, Sparkles } from "lucide-react";
 import { OrderButton } from "@/components/order-button";
 import { PageHeader } from "@/components/ui";
@@ -16,7 +17,7 @@ export default async function BuyPro() {
   const promo = !!c.code && c.pct > 0;
   return (
     <>
-      <PageHeader eyebrow="EClub Pro AI" title="Pilih periode langganan" desc="Keanggotaan tersendiri: semua fitur Plus sudah termasuk, ditambah asisten AI pribadi. Tidak perlu beli Plus terpisah. Bayar lewat QRIS atau transfer bank, aktif setelah pembayaran terkonfirmasi." />
+      <PageHeader eyebrow="EClub Pro AI" title="Pilih periode langganan" desc={`Keanggotaan tersendiri: semua fitur Plus sudah termasuk, ditambah asisten AI pribadi. Tidak perlu beli Plus terpisah. ${payAuto(s) ? "Bayar scan QRIS, aktif otomatis dalam hitungan detik." : "Bayar lewat QRIS atau transfer bank, aktif setelah pembayaran terkonfirmasi."}`} />
       {acc.tier === "pro" && acc.proUntil && (
         <p className="mb-5 max-w-3xl rounded-2xl bg-success/10 px-4 py-3 text-sm text-heading">
           ✨ Pro AI Anda aktif sampai <b>{new Date(acc.proUntil).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</b>. Membeli lagi akan menyambung masa aktifnya.

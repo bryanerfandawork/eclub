@@ -90,6 +90,9 @@ All accounts below belong to Ridha (GitHub account `bryanerfandawork`). The old 
 | `RESEND_API_KEY` | **not set yet** (added 22 Nov) | order emails (created / paid / cancelled) via Resend API, `src/lib/email.ts`; skipped silently if missing |
 | `ANTHROPIC_API_KEY` | **not set** | AI Companion |
 | `MOOTA_WEBHOOK_SECRET` | not set (Moota paused) | Moota webhook |
+| `MUTASIKU_API_KEY` | set by Ridha (Dec 2026) | Mutasiku QRIS: create payments + status check |
+| `MUTASIKU_WEBHOOK_SECRET` | set by Ridha | Mutasiku webhook signature (X-Webhook-Signature) |
+| `MUTASIKU_ACCOUNT_ID` / `MUTASIKU_TYPE` | optional | empty = first QRIS merchant account (ShopeePay Merchant), type QRIS-DYNAMIC; `GATEWAY` = Mutasiku Payment Gateway |
 | `NEXT_PUBLIC_SITE_URL` | optional | defaults to https://www.eclub.co.id |
 
 After changing env variables, **Redeploy** in Vercel.
@@ -130,6 +133,7 @@ After changing env variables, **Redeploy** in Vercel.
   - Limits come from the `plan_features` table (null = unlimited, 0 = locked) and are edited in Admin.
   - Prices are set in `app_settings`.
   - Purchase pages are `/paket` and `/beli/*`. `/pesanan/[id]` shows the unique transfer amount for an order.
+- **Mutasiku QRIS** (PR Dec 2026, SQL 058): Admin > Paket > Cara konfirmasi bayar = "Otomatis: QRIS Mutasiku". `/pesanan/[id]` creates a dynamic QRIS per order (amount = base_amount after coupon; recreated when coupon changes it; "Buat QR baru" after expiry), polls status every 10 s, webhook `/api/payments/mutasiku` (`payment.completed`, re-checked via GET /payments/status) → RPC `apply_gateway_payment` → `fulfill_order` (commission/coupon/trial logic unchanged). Manual bank transfer stays as fallback inside the page. Status card + test QR Rp1.000 in Admin > Paket. Copy (landing FAQ/pricing strip, /beli, WA/email/cron reminders) switches via `payAuto`/`payAutoFor`.
 - **Moota payments** (code ready, paused):
   - Each order gets a unique code (+1 to 499 added to the price).
   - Webhook: `/api/payments/moota` checks an HMAC of the request, then calls `apply_bank_mutation`, which calls `fulfill_order`.

@@ -71,3 +71,32 @@ export function CouponForm({ orderId, action, suggested, general, pct }: { order
     </form>
   );
 }
+
+export function NewQrButton({ orderId, action }: { orderId: string; action: (s: { error?: string; message?: string } | undefined, fd: FormData) => Promise<{ error?: string; message?: string } | undefined> }) {
+  const [state, run, pending] = useActionState(action, undefined);
+  return (
+    <form action={run}>
+      <input type="hidden" name="order" value={orderId} />
+      <button disabled={pending} className="btn-primary px-4 py-2 text-sm">{pending ? "Membuat QR…" : "Buat QR baru"}</button>
+      {state?.error && <p className="mt-2 text-xs text-danger">{state.error}</p>}
+    </form>
+  );
+}
+
+/** Tombol yang membuka & menggulir ke bagian <details id=...> (mis. "Cara pembayaran"). */
+export function OpenDetailsButton({ target, className, children }: { target: string; className?: string; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      className={className}
+      onClick={() => {
+        const el = document.getElementById(target) as HTMLDetailsElement | null;
+        if (!el) return;
+        el.open = true;
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }}
+    >
+      {children}
+    </button>
+  );
+}

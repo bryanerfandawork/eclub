@@ -53,6 +53,7 @@ import { regencyName } from "@/lib/regions";
 import { Logo } from "@/components/logo";
 import { SEF_PHASES, SEF_STEPS, SPARK } from "@/lib/sef";
 import { trialConfig } from "@/lib/trial";
+import { payAuto, payCopy } from "@/lib/payments/mutasiku";
 import { communityWaUrl, couponInfo, DEFAULT_FEATURES, getFeatures, getSettings, limitFor, visibleFeatures } from "@/lib/plans";
 import { PRO_FLOW, PRO_PERKS } from "@/lib/pro-ai";
 import { listTestimonials } from "@/lib/testimonials";
@@ -306,7 +307,7 @@ export default async function Home() {
     ...(promo ? [{ q: `Bagaimana cara dapat potongan ${coupon.pct}%?`, a: `Di halaman pembayaran, masukkan kode kupon dari teman Anda yang sudah member Plus. Belum punya? Pakai kode ${coupon.code}. Keduanya sama-sama memotong ${coupon.pct}% harga paket Plus${ai ? " maupun Pro AI" : ""}.` }] : []),
     ...(trialCfg.enabled ? [{ q: "Bisa mencoba Plus dulu?", a: `Bisa. Member gratis yang sudah ${trialCfg.minAge} hari bergabung dan aktif di ${trialCfg.minActive} hari berbeda otomatis mendapat tawaran Trial Plus ${trialCfg.days} hari di aplikasi, gratis dan sekali per akun. Setelah selesai, akun kembali ke paket gratis dan data Anda tetap aman.` }] : []),
     ...(ai ? [{ q: "Apa itu EClub Pro AI?", a: `Keanggotaan ketiga yang berdiri sendiri: sudah berisi semua fitur Plus (tidak perlu beli Plus terpisah), ditambah asisten AI pribadi yang sudah kenal mimpi, rencana, dan keuangan Anda. Cukup cerita atau bicara, lalu AI menyiapkan rencana, catatan uang, kebiasaan, dan syukur yang tinggal Anda setujui. Ada juga foto nota, coach bisnis, Rapor Mingguan AI, dan pengingat cerdas tiap pagi. Harganya ${rupiah(proM)}/bulan${promo ? " dengan kupon" : ""}, dengan batas pemakaian wajar supaya tetap terjangkau.` }, { q: "Apakah pemakaian AI-nya dibatasi?", a: "Sangat longgar untuk kebutuhan sehari-hari, cukup untuk mengobrol dan mencatat setiap hari. Pengingat pagi, pesan suara, dan Asisten WhatsApp sudah termasuk. Kalau suatu saat Anda butuh lebih, bisa ditambah kapan saja dengan harga terjangkau." }, { q: "Bisa mencatat lewat WhatsApp?", a: `Bisa, sudah termasuk di Pro AI. Cukup kirim pesan ke nomor EClub, misalnya "catat jualan 350rb, bensin 20rb", "rencana: telepon supplier", "selesai 1", atau "syukur: anak sehat". EClub langsung mencatat ke Keuangan, Hari ini, Kebiasaan, dan Jurnal Syukur. Setiap pagi Anda juga mendapat daftar kerja hari ini dan yang terlewat.` }, { q: "Saya sudah member Plus. Bisa pindah ke Pro AI?", a: "Bisa, kapan saja dari menu Paket atau tombol Naik ke Pro AI. Pro AI aktif sejak hari pembayaran, semua fitur dan data Plus Anda tetap jalan, dan masa Plus Anda tidak terpotong." }, { q: "Apakah AI membaca semua data saya?", a: "AI hanya membaca ringkasan data Anda sendiri (mimpi, rencana, keuangan, posisi SEF) saat Anda mengobrol, supaya jawabannya personal. Setiap usulan AI baru tersimpan setelah Anda setujui, dan riwayat obrolan bisa Anda hapus kapan saja." }] : []),
-    { q: ai ? "Bagaimana cara bayar Plus atau Pro AI?" : "Bagaimana cara bayar Plus?", a: `Lewat QRIS atau transfer bank. Setelah pembayaran dikonfirmasi admin, ${ai ? "paket pilihan Anda" : "Plus"} langsung aktif di akun Anda.` },
+    { q: ai ? "Bagaimana cara bayar Plus atau Pro AI?" : "Bagaimana cara bayar Plus?", a: `${payCopy(settings)}${payAuto(settings) ? "" : ` (${ai ? "Plus atau Pro AI" : "Plus"})`} Kupon tetap bisa dipakai di halaman pembayaran.` },
     { q: "Pekerjaan saya sering berulang. Apakah harus diketik ulang terus?", a: "Tidak perlu. Untuk pekerjaan harian atau mingguan (mis. posting konten, laporan tiap Senin), buat sekali sebagai tugas rutin 🔁: pilih setiap hari, hari tertentu, atau setiap bulan, lalu isi checklist-nya. Tugasnya muncul sendiri di Hari ini orang yang mengerjakan, dan riwayatnya menghitung berapa kali berturut-turut dikerjakan. Untuk alur yang lebih besar, simpan checklist sebuah tugas, atau seluruh isi aktivitas (bagian, tugas, dan checklist-nya), sebagai template. Lain kali cukup pilih \"Tambah dari template\", tentukan siapa yang mengerjakan dan tanggal mulainya, semua tugas langsung dibuat lengkap dengan deadline. Cocok untuk alur pesanan, event bulanan, atau kegiatan rutin komunitas." },
     { q: "Apakah data saya aman?", a: "Data tersimpan terenkripsi dan setiap akun hanya bisa mengakses datanya sendiri. Tim admin tidak membaca isi mimpi, jawaban tes, atau catatan pribadi Anda." },
     { q: "Bisakah dipakai di HP, tablet, dan laptop?", a: "Bisa. Satu akun bisa dibuka di HP, tablet, maupun laptop, dan datanya selalu sama. Di HP, EClub bisa dipasang ke layar utama tanpa unduh dari Play Store atau App Store. Di laptop cukup buka eclub.co.id di browser. Pengingat datang lewat notifikasi HP." },
@@ -1480,6 +1481,14 @@ export default async function Home() {
             </div>
             )}
           </div>
+
+          {payAuto(settings) && (
+            <p className="mx-auto mt-8 flex max-w-2xl flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-2xl border border-gold/50 bg-gold-soft px-5 py-3 text-center text-sm text-heading">
+              <span>⚡ <b>Bayar QRIS</b> dari bank & e-wallet apa pun</span>
+              <span>✅ Aktif otomatis dalam hitungan detik</span>
+              <span>🧾 Tanpa kirim bukti transfer</span>
+            </p>
+          )}
 
           <details className="group mt-10 overflow-hidden rounded-2xl border border-line bg-white">
             <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 font-semibold text-heading">
