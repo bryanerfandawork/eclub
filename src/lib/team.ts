@@ -71,7 +71,7 @@ export type TeamMessage = { id: string; user_id: string; body: string; created_a
 /** Kolom papan: Belum mulai → Dikerjakan → Selesai. */
 export const boardCol = (t: Pick<TeamTask, "status" | "started_at">) => (t.status === "done" ? "done" : t.status === "closed" ? "closed" : t.started_at ? "doing" : "todo");
 export type Section = { id: string; name: string; sort: number; delete_requested_by?: string | null };
-export type Goal = { id: string; title: string; target_value: number | null; current_value: number; unit: string | null; due_date: string | null; status: "active" | "achieved" | "dropped"; delete_requested_by?: string | null };
+export type Goal = { id: string; title: string; target_value: number | null; current_value: number; unit: string | null; due_date: string | null; status: "active" | "achieved" | "dropped"; delete_requested_by?: string | null; /** SQL 059: bagian dari target aktivitas induk. */ parent_goal_id?: string | null };
 
 /** Perlu tindakan: belum selesai padahal jadwal atau tenggatnya sudah lewat. */
 export const isLate = (t: Pick<TeamTask, "status" | "plan_date" | "due_date">, today: string) => t.status === "open" && (t.plan_date < today || (!!t.due_date && t.due_date < today));

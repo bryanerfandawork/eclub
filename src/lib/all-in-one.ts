@@ -55,6 +55,7 @@ export const ALL_IN_ONE: AioGroup[] = [
     replaces: "Aplikasi tugas tim & kalender",
     items: [
       { name: "Aktivitas: usaha, project, kuliah, komunitas", tier: "Plus" },
+      { name: "Aktivitas Induk: pantau semua tim & cabang", tier: "Plus" },
       { name: "Tugas rutin yang muncul sendiri", tier: "Plus" },
       { name: "Template tugas & checklist", tier: "Plus" },
       { name: "Pengelola: asisten bantu kelola tugas", tier: "Plus" },
