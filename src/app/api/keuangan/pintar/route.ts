@@ -37,26 +37,52 @@ export async function GET() {
 const SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["store", "receipt_total", "transactions"],
+  required: ["transactions"],
   properties: {
-    store: { type: "string" },
-    receipt_total: { type: "integer" },
     transactions: {
       type: "array",
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["kind", "amount", "qty", "category", "book_id", "pocket_id", "pay_personal_pocket_id", "date", "note"],
+        required: ["kind", "amount", "category", "book_id", "pocket_id", "pay_personal_pocket_id", "date", "note"],
         properties: {
           kind: { type: "string", enum: ["in", "out"] },
           amount: { type: "integer" },
-          qty: { type: "integer" },
           category: { type: "string" },
           book_id: { type: "string" },
           pocket_id: { type: "string" },
           pay_personal_pocket_id: { type: "string" },
           date: { type: "string" },
           note: { type: "string" },
+        },
+      },
+    },
+  },
+} as const;
+
+/** Foto nota: selalu daftar barang per baris (bukan satu total), plus total akhir di nota. */
+const RECEIPT_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["store", "receipt_total", "date", "book_id", "pocket_id", "pay_personal_pocket_id", "items"],
+  properties: {
+    store: { type: "string" },
+    receipt_total: { type: "integer" },
+    date: { type: "string" },
+    book_id: { type: "string" },
+    pocket_id: { type: "string" },
+    pay_personal_pocket_id: { type: "string" },
+    items: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["name", "qty", "amount", "category"],
+        properties: {
+          name: { type: "string" },
+          qty: { type: "integer" },
+          amount: { type: "integer" },
+          category: { type: "string" },
         },
       },
     },
@@ -164,9 +190,6 @@ Kategori pemasukan kas bersama (kind in): ${FUND_CATS.in.map((c) => `${c.key} ($
 
 Aturan:
 - amount dalam rupiah, bilangan bulat (5rb = 5000, 1,5jt = 1500000).
-- Nota/struk belanja: SATU transaksi "out" PER BARIS BARANG di nota. note = nama barang (rapikan singkatan seperlunya, tanpa jumlah), qty = jumlah barang, amount = harga total baris itu (qty x harga satuan, sudah dipotong diskon khusus barang itu). Pajak (PPN/PB1), service charge, ongkir, biaya admin/kemasan = transaksi tersendiri. JANGAN buat baris untuk subtotal, total, tunai, kembalian, metode bayar, atau diskon/voucher seluruh nota. store = nama toko. receipt_total = TOTAL AKHIR yang dibayar (setelah semua diskon & pajak). Kategori dipilih per barang (misal makanan vs kebutuhan rumah). Semua barang satu nota memakai book_id, pocket_id, dan date yang sama.
-- Bila nama barang/harga per barang tidak terbaca jelas, kembalikan SATU transaksi total saja dengan note = nama toko + 2-4 barang utama.
-- Untuk catatan yang bukan foto nota: store = "" dan receipt_total = 0, qty = 1.
 - Pilih book_id dari daftar. Kata "kantor", "usaha", "toko", "bisnis", pelanggan, atau nama usaha = buku usaha. "keluarga" = buku keluarga. Kas RT/kantor/kelas, arisan, iuran, infaq jamaah = buku kas bersama. Selain itu "pribadi". Untuk nota tanpa petunjuk, pakai "pribadi" kecuali isinya jelas kebutuhan usaha (bahan baku, kemasan, ATK kantor).
 - Kata masuk/terima/dapat/cair/gaji/jual/terjual/dibayar/transferan dari/refund/cashback = kind "in". Kata beli/bayar/belanja/habis/keluar/kirim ke/transfer ke/biaya/ongkos/sewa/cicil/kebutuhan/keperluan = kind "out".
 - Nama buku boleh disebut sebagian. Toko/store/shop/usaha/bisnis artinya sama; yang membedakan adalah kata unik di nama buku (misal "pengeluaran storeku hijau" = buku "Toko Hijau"). Bila hanya ada 1 buku usaha, kata toko/store/usaha langsung berarti buku itu.
@@ -174,8 +197,20 @@ Aturan:
 - Talangan: bila biaya buku usaha/keluarga/kas bersama dibayar pakai uang PRIBADI (misal "kebutuhan toko pakai uang BCA pribadi"), tetap pilih book_id buku tersebut, kosongkan pocket_id, dan isi pay_personal_pocket_id dengan kantong pribadi yang disebut (milik book_id "pribadi"). Selain itu pay_personal_pocket_id = "".
 - category harus salah satu key dari daftar yang sesuai buku & kind.
 - date format YYYY-MM-DD ("kemarin" = sehari sebelum hari ini). Untuk nota, pakai tanggal di nota bila terbaca, selain itu hari ini.
-- Bila beberapa barang/transaksi dengan nominal masing-masing disebut sekaligus (misal "beli bawang 5rb, cabe 10rb, bensin 50rb"), buat SATU item per nominal, masing-masing dengan kategorinya sendiri dan note = nama barangnya. Keterangan bersama di kalimat (misal "pakai uang pribadi untuk kebutuhan bisnis", "kemarin") berlaku untuk semua item, kecuali item itu menyebut kantongnya sendiri (misal "bensin 50rb pakai OVO" = hanya bensin yang pakai OVO). (Ini untuk kalimat ketikan; foto nota mengikuti aturan nota di atas.)
+- Bila beberapa barang/transaksi dengan nominal masing-masing disebut sekaligus (misal "beli bawang 5rb, cabe 10rb, bensin 50rb"), buat SATU item per nominal, masing-masing dengan kategorinya sendiri dan note = nama barangnya. Keterangan bersama di kalimat (misal "pakai uang pribadi untuk kebutuhan bisnis", "kemarin") berlaku untuk semua item, kecuali item itu menyebut kantongnya sendiri (misal "bensin 50rb pakai OVO" = hanya bensin yang pakai OVO). Nota/struk tetap satu item total.
 - Bila tidak ada transaksi yang bisa dibaca, kembalikan transactions kosong.`;
+
+  // Foto nota: aturan khusus. Selalu rinci per barang; server yang menyamakan dengan total nota.
+  const receiptRules = `
+
+FOTO NOTA (abaikan aturan "satu item total" di atas, pakai format JSON nota):
+- items = SETIAP baris barang yang tercetak di nota, berurutan, walau namanya disingkat atau sebagian terpotong. Jangan pernah meringkas beberapa barang jadi satu.
+- name = nama barang yang dirapikan supaya mudah dipahami (misal "TA DOUB.CH ROL" = "Double choco roll", "BLCKPPR" = "Blackpepper"), tanpa jumlah. qty = jumlah barang. amount = harga total baris itu (qty x harga satuan). Bila tepat di bawah sebuah barang ada potongan khusus barang itu, kurangkan ke amount barang itu.
+- Pajak yang DITAMBAHKAN ke total (PB1, service charge), ongkir, biaya admin = item tersendiri. PPN/DPP yang hanya keterangan (sudah termasuk harga) JANGAN dijadikan item.
+- JANGAN jadikan item: subtotal, total, tunai/non tunai, kembalian, "anda hemat", metode bayar, diskon/voucher seluruh nota.
+- receipt_total = TOTAL AKHIR yang dibayar (setelah semua diskon). store = nama toko singkat (misal "Indomaret Sewon").
+- category = key kategori yang paling cocok untuk barang itu, sesuai buku. book_id, pocket_id, pay_personal_pocket_id, date berlaku untuk seluruh nota (date dari nota bila terbaca, selain itu hari ini).
+- Hanya bila tidak ada satu pun barang yang terbaca, items = [] dan isi receipt_total saja.`;
 
   const content: Anthropic.ContentBlockParam[] = [];
   if (image) content.push({ type: "image", source: { type: "base64", media_type: media, data: image } });
@@ -186,23 +221,41 @@ Aturan:
     const res = await client.messages.create({
       model: AI_MODEL,
       max_tokens: image ? 8000 : 4000,
-      output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
-      system,
+      output_config: { effort: "low", format: { type: "json_schema", schema: image ? RECEIPT_SCHEMA : SCHEMA } },
+      system: image ? system + receiptRules : system,
       messages: [{ role: "user", content }],
     });
     await recordUsage(supabase, image ? "ai_receipt" : "ai_journal", AI_MODEL, res.usage, 1, q);
     if (res.stop_reason === "refusal") throw new Error("refusal");
     const txt = res.content.find((b): b is Anthropic.TextBlock => b.type === "text")?.text ?? "{}";
-    const parsed = JSON.parse(txt) as { store?: string; receipt_total?: number; transactions?: (Partial<Draft> & { qty?: number; book_id?: string; pay_personal_pocket_id?: string })[] };
-    let drafts = (parsed.transactions ?? [])
+    type Raw = Partial<Draft> & { book_id?: string; pay_personal_pocket_id?: string };
+    const parsed = JSON.parse(txt) as {
+      transactions?: Raw[];
+      store?: string; receipt_total?: number; date?: string; book_id?: string; pocket_id?: string; pay_personal_pocket_id?: string;
+      items?: { name?: string; qty?: number; amount?: number; category?: string }[];
+    };
+    let raws: Raw[] = parsed.transactions ?? [];
+    if (image) {
+      const store = String(parsed.store ?? "").trim().slice(0, 80);
+      const total = Math.round(Number(parsed.receipt_total) || 0);
+      const base = { kind: "out" as const, date: parsed.date, book_id: parsed.book_id, pocket_id: parsed.pocket_id, pay_personal_pocket_id: parsed.pay_personal_pocket_id };
+      const items = (parsed.items ?? []).filter((it) => Number(it.amount) > 0);
+      raws = items.length
+        ? items.map((it) => {
+            const qty = Math.round(Number(it.qty) || 1);
+            return { ...base, amount: it.amount, category: it.category, note: `${String(it.name ?? "").trim() || "Barang"}${qty > 1 ? ` (${qty}x)` : ""}` };
+          })
+        : total > 0
+          ? [{ ...base, amount: total, category: "", note: store || "Belanja" }]
+          : [];
+      parsed.store = store;
+      parsed.receipt_total = total;
+    }
+    let drafts = raws
       .slice(0, image ? 60 : 12)
-      .map((d) => {
-        const qty = Math.round(Number(d.qty) || 1);
-        const note = image && qty > 1 ? `${String(d.note ?? "").trim()} (${qty}x)` : d.note;
-        return sanitize({ ...d, note, book_id: d.book_id === "pribadi" ? null : d.book_id, pocket_id: d.pocket_id || null, pay_personal: d.pay_personal_pocket_id || null }, usable, active);
-      })
+      .map((d) => sanitize({ ...d, book_id: d.book_id === "pribadi" ? null : d.book_id, pocket_id: d.pocket_id || null, pay_personal: d.pay_personal_pocket_id || null }, usable, active))
       .filter((d): d is Draft => !!d);
-    if (image) drafts = fitReceipt(drafts, String(parsed.store ?? "").trim().slice(0, 80), Math.round(Number(parsed.receipt_total) || 0));
+    if (image) drafts = fitReceipt(drafts, parsed.store ?? "", parsed.receipt_total ?? 0);
     // Pembaca sederhana sudah menemukan talangan untuk buku yang sama: pakai itu bila AI melewatkannya.
     // Jumlahnya sama dengan hasil pembaca sederhana: pasangkan per baris.
     if (rule && drafts.length === rules.length) {
