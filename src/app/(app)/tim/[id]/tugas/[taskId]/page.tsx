@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getAgendaAllowance } from "@/lib/agenda";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CheckCircle2, ListChecks, MessageCircle, Play, Trash2 } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ChevronDown, Pencil, ListChecks, MessageCircle, Play, Trash2 } from "lucide-react";
 import { archiveTask, ccItem, decideDelete, deleteComment, deleteItem, deleteTask, rescheduleTask, setTaskStatus, toggleItem } from "@/app/actions/team";
 import { getDreams } from "@/lib/data";
 import { getPockets } from "@/lib/finance-server";
@@ -348,8 +348,16 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
 
         {manage && (
           <aside className="space-y-5 lg:col-span-2">
-            <section className="card p-5">
-              <h2 className="mb-3 font-bold text-heading">Ubah tugas</h2>
+            <details className="card group p-0">
+              <summary className="flex cursor-pointer list-none items-center gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
+                <Pencil className="h-4 w-4 shrink-0 text-brand" />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-bold text-heading">Ubah tugas</span>
+                  <span className="block text-xs text-muted">Judul, petugas, jadwal & deadline. Ketuk untuk membuka.</span>
+                </span>
+                <ChevronDown className="h-5 w-5 shrink-0 text-muted transition group-open:rotate-180" />
+              </summary>
+              <div className="border-t border-line px-5 pb-5 pt-4">
               <EditTaskForm
                 ws={id}
                 task={t}
@@ -360,27 +368,28 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                 collab={collab}
                 repeatReady={repeats !== null}
               />
-            </section>
-            {owner || !t.delete_requested_by ? (
-              <form action={deleteTask}>
-                <input type="hidden" name="ws" value={id} />
-                <input type="hidden" name="id" value={t.id} />
-                <PendingButton className="flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-danger">
-                  <Trash2 className="h-4 w-4" /> {owner ? "Hapus tugas ini" : "Minta izin hapus ke pemilik"}
-                </PendingButton>
-              </form>
-            ) : (
-              <div className="rounded-2xl bg-paper p-3 text-sm">
-                <p className="text-muted">⏳ Menunggu izin pemilik untuk menghapus tugas ini.</p>
-                {t.delete_requested_by === me && (
-                  <form action={decideDelete} className="mt-2">
-                    <input type="hidden" name="ws" value={id} />
-                    <input type="hidden" name="id" value={t.id} />
-                    <PendingButton className="text-xs font-semibold text-brand">Batalkan permintaan</PendingButton>
-                  </form>
-                )}
+              {owner || !t.delete_requested_by ? (
+                <form action={deleteTask} className="mt-5 border-t border-line pt-4">
+                  <input type="hidden" name="ws" value={id} />
+                  <input type="hidden" name="id" value={t.id} />
+                  <PendingButton className="flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-danger">
+                    <Trash2 className="h-4 w-4" /> {owner ? "Hapus tugas ini" : "Minta izin hapus ke pemilik"}
+                  </PendingButton>
+                </form>
+              ) : (
+                <div className="mt-5 rounded-2xl bg-paper p-3 text-sm">
+                  <p className="text-muted">⏳ Menunggu izin pemilik untuk menghapus tugas ini.</p>
+                  {t.delete_requested_by === me && (
+                    <form action={decideDelete} className="mt-2">
+                      <input type="hidden" name="ws" value={id} />
+                      <input type="hidden" name="id" value={t.id} />
+                      <PendingButton className="text-xs font-semibold text-brand">Batalkan permintaan</PendingButton>
+                    </form>
+                  )}
+                </div>
+              )}
               </div>
-            )}
+            </details>
           </aside>
         )}
       </div>
