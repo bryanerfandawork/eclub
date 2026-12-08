@@ -594,6 +594,25 @@ export async function readAllNotices() {
   revalidatePath("/", "layout");
 }
 
+/** Daftar pemberitahuan untuk pop-up lonceng (sumber data sama dengan halaman Aktivitas). */
+export async function myNotices(): Promise<import("@/lib/team").Notice[]> {
+  const { getNotices } = await import("@/lib/team");
+  return getNotices(20);
+}
+
+/** Tandai satu pemberitahuan dibaca (saat diklik). */
+export async function readNotice(id: string) {
+  if (isDemoMode || !id) return;
+  const { supabase, uid } = await me();
+  await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("id", id).eq("user_id", uid).is("read_at", null);
+  revalidatePath("/", "layout");
+}
+
+/** Versi tanpa form untuk tombol "Tandai semua dibaca" di pop-up. */
+export async function readAllNoticesNow() {
+  await readAllNotices();
+}
+
 export async function setUsername(_: FormState, f: FormData): Promise<FormState> {
   if (isDemoMode) return { error: DEMO };
   const { supabase } = await me();

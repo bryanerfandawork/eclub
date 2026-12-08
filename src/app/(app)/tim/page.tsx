@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Bell, Briefcase, CalendarDays, Crown, FolderKanban, Users } from "lucide-react";
 import { readAllNotices, respondInvite } from "@/app/actions/team";
 import { PageHeader } from "@/components/ui";
+import { NoticeList } from "@/components/notice-bell";
 import { PendingButton } from "@/components/pending-button";
 import { CreateWorkspaceForm } from "@/components/team/forms";
 import { getDealSummaries } from "@/lib/project-money-server";
@@ -16,16 +17,8 @@ import { todayJakarta } from "@/lib/format";
 
 export const metadata = { title: "Aktivitas" };
 
-const ago = (iso: string) => {
-  const m = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
-  if (m < 1) return "baru saja";
-  if (m < 60) return `${m} menit lalu`;
-  if (m < 1440) return `${Math.round(m / 60)} jam lalu`;
-  return new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: "Asia/Jakarta" });
-};
-
 export default async function TeamPage() {
-  const [state, list, invites, notices, allow, dreams, acts] = await Promise.all([getTeamState(), getMyWorkspaces(), getMyInvites(), getNotices(15), getCreateAllowance(), getDreams(), activitiesReady()]);
+  const [state, list, invites, notices, allow, dreams, acts] = await Promise.all([getTeamState(), getMyWorkspaces(), getMyInvites(), getNotices(50), getCreateAllowance(), getDreams(), activitiesReady()]);
   const plus = allow.plus;
   const canCreate = plus || allow.freeLeft > 0;
   const active = list.filter((w) => !w.archived);
@@ -196,7 +189,7 @@ export default async function TeamPage() {
             </p>
           </section>
 
-          <section className="card p-5">
+          <section id="pemberitahuan" className="card scroll-mt-20 p-5">
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-2 font-bold text-heading">
                 <Bell className="h-5 w-5 text-gold" /> Pemberitahuan
@@ -207,24 +200,9 @@ export default async function TeamPage() {
                 </form>
               )}
             </div>
-            {notices.length === 0 ? (
-              <p className="mt-2 text-sm text-muted">Belum ada pemberitahuan.</p>
-            ) : (
-              <ul className="mt-2 divide-y divide-line">
-                {notices.map((n) => (
-                  <li key={n.id}>
-                    <Link href={n.url || "/tim"} className="flex gap-2 py-2.5">
-                      <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${n.read_at ? "bg-transparent" : "bg-brand"}`} />
-                      <span className="min-w-0 flex-1 text-sm">
-                        <b className="block text-heading">{n.title}</b>
-                        {n.body && <span className="line-clamp-2 block text-muted">{n.body}</span>}
-                        <span className="text-[11px] text-muted">{ago(n.created_at)}</span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <div className="mt-2">
+              <NoticeList notices={notices} />
+            </div>
           </section>
 
           <section className="rounded-2xl border border-line bg-white p-5 text-sm text-muted">

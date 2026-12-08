@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
-  Bell,
   Crown,
   LayoutGrid,
   LogOut,
@@ -13,6 +12,7 @@ import {
   Store,
   X,
 } from "lucide-react";
+import { NoticeBell } from "./notice-bell";
 import { PlanBadge } from "./plan-badge";
 import { InstallPrompt } from "./install-prompt";
 import { NavProgress } from "./nav-progress";
@@ -82,10 +82,11 @@ export function AppShell({
       </Suspense>
       {/* Sidebar desktop */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden print:!hidden w-[264px] flex-col border-r border-line bg-white lg:flex">
-        <div className="px-6 pt-6 pb-4">
+        <div className="flex items-center justify-between gap-2 px-6 pt-6 pb-4">
           <Link href="/dashboard">
             <Logo />
           </Link>
+          {team && <NoticeBell unread={unread} />}
         </div>
         <nav className="flex-1 overflow-y-auto px-3 pb-4">
           {groups.map((group) => (
@@ -205,12 +206,7 @@ export function AppShell({
           <Logo />
         </Link>
         <div className="flex items-center gap-2">
-          {team && !simple && (
-            <Link href="/tim" className="relative grid h-9 w-9 place-items-center rounded-full border border-line bg-white text-heading" aria-label="Aktivitas">
-              <Bell className="h-4 w-4 text-brand" />
-              {unread > 0 && <span className="absolute -top-0.5 -right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-gold px-1 text-[10px] font-bold text-heading">{unread}</span>}
-            </Link>
-          )}
+          {team && <NoticeBell unread={unread} />}
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
