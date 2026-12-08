@@ -39,7 +39,7 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "Buku pribadi, usaha & keluarga" },
       { name: "Kantong tunai, bank & e-wallet" },
       { name: "Catat banyak transaksi sekaligus, cukup diketik" },
-      { name: "Foto nota langsung tercatat", tier: "Pro AI", ai: true },
+      { name: "Foto nota, semua barang terinci otomatis", tier: "Pro AI", ai: true },
       { name: "Talangan uang pribadi untuk usaha" },
       { name: "Tagihan, cicilan & piutang + pengingat" },
       { name: "Kas bersama: kantor, RT, arisan, infaq", tier: "Plus" },

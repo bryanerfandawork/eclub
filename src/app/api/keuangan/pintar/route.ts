@@ -37,17 +37,20 @@ export async function GET() {
 const SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["transactions"],
+  required: ["store", "receipt_total", "transactions"],
   properties: {
+    store: { type: "string" },
+    receipt_total: { type: "integer" },
     transactions: {
       type: "array",
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["kind", "amount", "category", "book_id", "pocket_id", "pay_personal_pocket_id", "date", "note"],
+        required: ["kind", "amount", "qty", "category", "book_id", "pocket_id", "pay_personal_pocket_id", "date", "note"],
         properties: {
           kind: { type: "string", enum: ["in", "out"] },
           amount: { type: "integer" },
+          qty: { type: "integer" },
           category: { type: "string" },
           book_id: { type: "string" },
           pocket_id: { type: "string" },
@@ -62,6 +65,28 @@ const SCHEMA = {
 
 /** Hasil pembaca sederhana tanpa penanda "yakin". */
 const plain = (r: Draft & { sure: boolean }): Draft => ({ kind: r.kind, amount: r.amount, category: r.category, wallet: r.wallet, pocket_id: r.pocket_id, date: r.date, note: r.note, pay_personal: r.pay_personal ?? null, kind_sure: r.kind_sure, book_id: r.book_id ?? null, book_choices: r.book_choices });
+
+/**
+ * Rincian foto nota: pastikan jumlah semua baris = total akhir di nota.
+ * Diskon seluruh nota dibagi rata (sebanding harga) ke tiap barang; kekurangan (pajak/biaya yang terlewat) jadi satu baris tambahan.
+ */
+function fitReceipt(items: Draft[], store: string, total: number): Draft[] {
+  if (!items.length) return items;
+  const sum = items.reduce((n, d) => n + d.amount, 0);
+  const meta = { store, total: total > 0 ? total : sum };
+  const tag = (list: Draft[]) => list.map((d) => ({ ...d, receipt: meta }));
+  if (items.length < 2 || total <= 0 || items.some((d) => d.kind !== "out")) return tag(items);
+  const diff = total - sum;
+  // Selisih terlalu jauh: kemungkinan salah baca. Biarkan apa adanya, pengguna melihat tanda "belum cocok".
+  if (diff === 0 || Math.abs(diff) > sum * 0.5) return tag(items);
+  if (diff > 0) return tag([...items, { ...items[items.length - 1], amount: diff, note: "Pajak/biaya lain di nota", category: items[items.length - 1].wallet === "business" ? "operasional" : "lain" }]);
+  // Diskon nota: potong sebanding, sisa pembulatan ke barang termahal.
+  const out = items.map((d) => ({ ...d, amount: Math.max(1, Math.round((d.amount * total) / sum)) }));
+  const rest = total - out.reduce((n, d) => n + d.amount, 0);
+  const big = out.reduce((b, d, i) => (d.amount > out[b].amount ? i : b), 0);
+  out[big] = { ...out[big], amount: Math.max(1, out[big].amount + rest) };
+  return tag(out);
+}
 
 export async function POST(req: Request) {
   if (isDemoMode) {
@@ -139,7 +164,9 @@ Kategori pemasukan kas bersama (kind in): ${FUND_CATS.in.map((c) => `${c.key} ($
 
 Aturan:
 - amount dalam rupiah, bilangan bulat (5rb = 5000, 1,5jt = 1500000).
-- Nota/struk belanja: satu transaksi "out" dengan TOTAL yang dibayar (bukan subtotal sebelum diskon). note = nama toko + 2-4 barang utama, singkat.
+- Nota/struk belanja: SATU transaksi "out" PER BARIS BARANG di nota. note = nama barang (rapikan singkatan seperlunya, tanpa jumlah), qty = jumlah barang, amount = harga total baris itu (qty x harga satuan, sudah dipotong diskon khusus barang itu). Pajak (PPN/PB1), service charge, ongkir, biaya admin/kemasan = transaksi tersendiri. JANGAN buat baris untuk subtotal, total, tunai, kembalian, metode bayar, atau diskon/voucher seluruh nota. store = nama toko. receipt_total = TOTAL AKHIR yang dibayar (setelah semua diskon & pajak). Kategori dipilih per barang (misal makanan vs kebutuhan rumah). Semua barang satu nota memakai book_id, pocket_id, dan date yang sama.
+- Bila nama barang/harga per barang tidak terbaca jelas, kembalikan SATU transaksi total saja dengan note = nama toko + 2-4 barang utama.
+- Untuk catatan yang bukan foto nota: store = "" dan receipt_total = 0, qty = 1.
 - Pilih book_id dari daftar. Kata "kantor", "usaha", "toko", "bisnis", pelanggan, atau nama usaha = buku usaha. "keluarga" = buku keluarga. Kas RT/kantor/kelas, arisan, iuran, infaq jamaah = buku kas bersama. Selain itu "pribadi". Untuk nota tanpa petunjuk, pakai "pribadi" kecuali isinya jelas kebutuhan usaha (bahan baku, kemasan, ATK kantor).
 - Kata masuk/terima/dapat/cair/gaji/jual/terjual/dibayar/transferan dari/refund/cashback = kind "in". Kata beli/bayar/belanja/habis/keluar/kirim ke/transfer ke/biaya/ongkos/sewa/cicil/kebutuhan/keperluan = kind "out".
 - Nama buku boleh disebut sebagian. Toko/store/shop/usaha/bisnis artinya sama; yang membedakan adalah kata unik di nama buku (misal "pengeluaran storeku hijau" = buku "Toko Hijau"). Bila hanya ada 1 buku usaha, kata toko/store/usaha langsung berarti buku itu.
@@ -147,7 +174,7 @@ Aturan:
 - Talangan: bila biaya buku usaha/keluarga/kas bersama dibayar pakai uang PRIBADI (misal "kebutuhan toko pakai uang BCA pribadi"), tetap pilih book_id buku tersebut, kosongkan pocket_id, dan isi pay_personal_pocket_id dengan kantong pribadi yang disebut (milik book_id "pribadi"). Selain itu pay_personal_pocket_id = "".
 - category harus salah satu key dari daftar yang sesuai buku & kind.
 - date format YYYY-MM-DD ("kemarin" = sehari sebelum hari ini). Untuk nota, pakai tanggal di nota bila terbaca, selain itu hari ini.
-- Bila beberapa barang/transaksi dengan nominal masing-masing disebut sekaligus (misal "beli bawang 5rb, cabe 10rb, bensin 50rb"), buat SATU item per nominal, masing-masing dengan kategorinya sendiri dan note = nama barangnya. Keterangan bersama di kalimat (misal "pakai uang pribadi untuk kebutuhan bisnis", "kemarin") berlaku untuk semua item, kecuali item itu menyebut kantongnya sendiri (misal "bensin 50rb pakai OVO" = hanya bensin yang pakai OVO). Nota/struk tetap satu item total.
+- Bila beberapa barang/transaksi dengan nominal masing-masing disebut sekaligus (misal "beli bawang 5rb, cabe 10rb, bensin 50rb"), buat SATU item per nominal, masing-masing dengan kategorinya sendiri dan note = nama barangnya. Keterangan bersama di kalimat (misal "pakai uang pribadi untuk kebutuhan bisnis", "kemarin") berlaku untuk semua item, kecuali item itu menyebut kantongnya sendiri (misal "bensin 50rb pakai OVO" = hanya bensin yang pakai OVO). (Ini untuk kalimat ketikan; foto nota mengikuti aturan nota di atas.)
 - Bila tidak ada transaksi yang bisa dibaca, kembalikan transactions kosong.`;
 
   const content: Anthropic.ContentBlockParam[] = [];
@@ -158,7 +185,7 @@ Aturan:
     const client = new Anthropic();
     const res = await client.messages.create({
       model: AI_MODEL,
-      max_tokens: 4000,
+      max_tokens: image ? 8000 : 4000,
       output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
       system,
       messages: [{ role: "user", content }],
@@ -166,11 +193,16 @@ Aturan:
     await recordUsage(supabase, image ? "ai_receipt" : "ai_journal", AI_MODEL, res.usage, 1, q);
     if (res.stop_reason === "refusal") throw new Error("refusal");
     const txt = res.content.find((b): b is Anthropic.TextBlock => b.type === "text")?.text ?? "{}";
-    const parsed = JSON.parse(txt) as { transactions?: (Partial<Draft> & { book_id?: string; pay_personal_pocket_id?: string })[] };
-    const drafts = (parsed.transactions ?? [])
-      .slice(0, 12)
-      .map((d) => sanitize({ ...d, book_id: d.book_id === "pribadi" ? null : d.book_id, pocket_id: d.pocket_id || null, pay_personal: d.pay_personal_pocket_id || null }, usable, active))
+    const parsed = JSON.parse(txt) as { store?: string; receipt_total?: number; transactions?: (Partial<Draft> & { qty?: number; book_id?: string; pay_personal_pocket_id?: string })[] };
+    let drafts = (parsed.transactions ?? [])
+      .slice(0, image ? 60 : 12)
+      .map((d) => {
+        const qty = Math.round(Number(d.qty) || 1);
+        const note = image && qty > 1 ? `${String(d.note ?? "").trim()} (${qty}x)` : d.note;
+        return sanitize({ ...d, note, book_id: d.book_id === "pribadi" ? null : d.book_id, pocket_id: d.pocket_id || null, pay_personal: d.pay_personal_pocket_id || null }, usable, active);
+      })
       .filter((d): d is Draft => !!d);
+    if (image) drafts = fitReceipt(drafts, String(parsed.store ?? "").trim().slice(0, 80), Math.round(Number(parsed.receipt_total) || 0));
     // Pembaca sederhana sudah menemukan talangan untuk buku yang sama: pakai itu bila AI melewatkannya.
     // Jumlahnya sama dengan hasil pembaca sederhana: pasangkan per baris.
     if (rule && drafts.length === rules.length) {

@@ -19,6 +19,8 @@ export type Draft = {
   book_choices?: { id: string; name: string }[];
   /** false = belum jelas uang masuk atau keluar: Asisten bertanya dulu. */
   kind_sure?: boolean;
+  /** Baris dari foto nota: nama toko & total akhir di nota (untuk cek "cocok dengan nota"). */
+  receipt?: { store: string; total: number };
 };
 
 /** "5rb", "5 ribu", "1,5jt", "Rp 25.000", "25000", "2 juta 500 ribu" -> rupiah. 0 bila tidak ada. */
