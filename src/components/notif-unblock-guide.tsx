@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { isAndroid } from "@/lib/browser";
+import { isAndroid, isIos, isMacSafari } from "@/lib/browser";
 
 function Step({ n, children }: { n: number; children: React.ReactNode }) {
   return (
@@ -20,11 +20,46 @@ function Step({ n, children }: { n: number; children: React.ReactNode }) {
  * harus diizinkan sendiri.
  */
 export function NotifUnblockGuide() {
-  const [android, setAndroid] = useState<boolean | null>(null);
-  useEffect(() => setAndroid(isAndroid()), []);
-  if (android === null) return null;
+  const [os, setOs] = useState<"android" | "ios" | "mac-safari" | "other" | null>(null);
+  useEffect(() => setOs(isAndroid() ? "android" : isIos() ? "ios" : isMacSafari() ? "mac-safari" : "other"), []);
+  if (os === null) return null;
 
-  if (!android)
+  if (os === "ios")
+    return (
+      <div className="mt-4 space-y-4 text-sm text-ink">
+        <ol className="space-y-3">
+          <Step n={1}>
+            Buka aplikasi <b>Pengaturan</b> iPhone &gt; <b>Notifikasi</b>.
+          </Step>
+          <Step n={2}>
+            Cari <b>EClub</b> di daftar aplikasi, ketuk, lalu nyalakan <b>Izinkan Notifikasi</b>.
+          </Step>
+          <Step n={3}>Kembali ke EClub. Halaman akan mengecek ulang dengan sendirinya.</Step>
+        </ol>
+        <div className="rounded-xl bg-paper p-3 text-xs leading-relaxed text-muted">
+          <p className="font-semibold text-heading">EClub tidak ada di daftar Notifikasi?</p>
+          <p className="mt-1">
+            Tekan lama ikon EClub di layar utama &gt; <b>Hapus</b>. Lalu pasang lagi dari Safari atau Chrome: <b>Bagikan</b> &gt; <b>Tambah ke Layar Utama</b>, buka ikonnya, dan pilih <b>Izinkan</b>.
+            Data Anda aman, karena tersimpan di akun, bukan di ikon.
+          </p>
+        </div>
+      </div>
+    );
+
+  if (os === "mac-safari")
+    return (
+      <ol className="mt-4 space-y-3 text-sm text-ink">
+        <Step n={1}>
+          Di menu atas, klik <b>Safari</b> &gt; <b>Pengaturan</b> (Settings) &gt; tab <b>Situs Web</b> (Websites).
+        </Step>
+        <Step n={2}>
+          Pilih <b>Notifikasi</b> di kiri, cari <b>eclub.co.id</b>, ubah menjadi <b>Izinkan</b>.
+        </Step>
+        <Step n={3}>Kembali ke halaman ini. Halaman akan mengecek ulang dengan sendirinya.</Step>
+      </ol>
+    );
+
+  if (os === "other")
     return (
       <ol className="mt-4 space-y-3 text-sm text-ink">
         <Step n={1}>

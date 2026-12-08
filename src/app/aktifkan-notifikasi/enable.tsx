@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bell, ExternalLink, Loader2, Share, SquarePlus } from "lucide-react";
+import { Bell, ExternalLink, Loader2 } from "lucide-react";
 import { savePushSubscription, skipPushStep, testPushToMe } from "@/app/actions/push";
-import { addPushDismiss, chromeIntentUrl, clearPushDismiss, isAndroid, isInAppBrowser, pushDismissCount } from "@/lib/browser";
+import { addPushDismiss, chromeIntentUrl, clearPushDismiss, isAndroid, isInAppBrowser, isIos, isStandalone, pushDismissCount } from "@/lib/browser";
 import { NotifUnblockGuide } from "@/components/notif-unblock-guide";
+import { IosPushGuide } from "@/components/ios-push-guide";
 
 type State = "loading" | "ready" | "ios-install" | "unsupported" | "inapp" | "denied" | "no-popup";
 
@@ -35,14 +36,17 @@ export function EnablePush({ publicKey, next }: { publicKey: string | null; next
   const [slow, setSlow] = useState(false);
 
   const [android, setAndroid] = useState(false);
+  const [iosApp, setIosApp] = useState(false);
 
   useEffect(() => {
     setAndroid(isAndroid());
     const check = () => {
-      const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-      const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
+      const ios = isIos();
+      const standalone = isStandalone();
       const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
-      if (ios && !standalone) setState("ios-install");
+      setIosApp(ios && standalone);
+      // iPhone: notifikasi hanya bisa dari ikon di layar utama. iOS lama (di bawah 16.4) juga diarahkan ke panduan (isinya: perbarui iOS).
+      if (ios && (!standalone || !supported)) setState("ios-install");
       else if (!supported) setState(isInAppBrowser() ? "inapp" : "unsupported");
       else if (Notification.permission === "denied") setState("denied");
       // Jendela izin sudah 2x ditutup tanpa memilih: jangan minta lagi (Chrome memblokir otomatis di kali ke-3).
@@ -127,7 +131,7 @@ export function EnablePush({ publicKey, next }: { publicKey: string | null; next
   const skip = (
     <form action={skipPushStep.bind(null, next)} className="mt-3">
       <button className="btn-ghost w-full py-3">Lanjutkan tanpa notifikasi</button>
-      <p className="mt-2 text-center text-xs text-muted">Bisa diaktifkan nanti dari menu Profil.</p>
+      <p className="mt-2 text-center text-xs text-muted">Bisa diaktifkan kapan saja dari menu Profil › Notifikasi HP.</p>
     </form>
   );
   const smallSkip = (
@@ -147,29 +151,8 @@ export function EnablePush({ publicKey, next }: { publicKey: string | null; next
     return (
       <div className="card mt-6 p-5 lg:p-7">
         <p className="font-bold text-heading">Di iPhone, pasang EClub ke layar utama dulu</p>
-        <ol className="mt-4 space-y-3 text-sm text-ink">
-          <li className="flex gap-3">
-            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-white">1</span>
-            <span>Buka halaman ini di <b>Safari</b>.</span>
-          </li>
-          <li className="flex gap-3">
-            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-white">2</span>
-            <span>
-              Ketuk tombol <b>Bagikan</b> <Share className="inline h-4 w-4 text-brand" /> di bawah layar.
-            </span>
-          </li>
-          <li className="flex gap-3">
-            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-white">3</span>
-            <span>
-              Pilih <b>Tambah ke Layar Utama</b> <SquarePlus className="inline h-4 w-4 text-brand" />, lalu ketuk <b>Tambah</b>.
-            </span>
-          </li>
-          <li className="flex gap-3">
-            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-white">4</span>
-            <span>Buka EClub dari ikon di layar utama, lalu aktifkan notifikasi di halaman ini.</span>
-          </li>
-        </ol>
-        <p className="mt-4 text-xs text-muted">Butuh iOS 16.4 atau lebih baru (Pengaturan, Umum, Info).</p>
+        <p className="mt-1 text-sm text-muted">Hanya 1 menit, dan setelah itu EClub terbuka layar penuh seperti aplikasi.</p>
+        <IosPushGuide />
         {skip}
       </div>
     );
@@ -230,7 +213,10 @@ export function EnablePush({ publicKey, next }: { publicKey: string | null; next
       <span className="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-gold-soft text-brand">
         <Bell className="h-8 w-8" />
       </span>
-      <p className="mt-4 text-sm text-muted">Setelah tombol diklik, pilih <b>Izinkan</b> (Allow) pada jendela yang muncul.</p>
+      {iosApp && <p className="mt-4 font-bold text-heading">Mantap, EClub sudah terpasang di layar utama 🎉</p>}
+      <p className={iosApp ? "mt-1 text-sm text-muted" : "mt-4 text-sm text-muted"}>
+        {iosApp ? "Tinggal satu ketukan. " : ""}Setelah tombol diklik, pilih <b>Izinkan</b> (Allow) pada jendela yang muncul.
+      </p>
       <button onClick={enable} disabled={busy} className="btn-primary mt-5 w-full py-3.5 text-[15px]">
         {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Bell className="h-5 w-5" />} Aktifkan notifikasi
       </button>
