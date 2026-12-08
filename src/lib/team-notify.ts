@@ -8,7 +8,7 @@ import { sendPushToSubs } from "./push";
  * Kirim pemberitahuan ke anggota tim: masuk ke lonceng di aplikasi (lewat fungsi database yang
  * memastikan penerima satu tim) + notifikasi HP. Pengirim tidak ikut menerima.
  */
-export async function notifyTeam(ws: string, users: (string | null | undefined)[], me: string, title: string, body: string, url: string) {
+export async function notifyTeam(ws: string, users: (string | null | undefined)[], me: string, title: string, body: string, url: string, tag?: string) {
   const ids = [...new Set(users.filter((u): u is string => !!u && u !== me))];
   if (!ids.length) return;
   const supabase = await createClient();
@@ -19,6 +19,6 @@ export async function notifyTeam(ws: string, users: (string | null | undefined)[
     const admin = createAdminClient();
     if (!admin) return;
     const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth").in("user_id", ids);
-    if (subs?.length) await sendPushToSubs(admin, subs, { title, body, url, tag: `tim-${ws}` }).catch(() => 0);
+    if (subs?.length) await sendPushToSubs(admin, subs, { title, body, url, tag: tag ?? `tim-${ws}` }).catch(() => 0);
   });
 }

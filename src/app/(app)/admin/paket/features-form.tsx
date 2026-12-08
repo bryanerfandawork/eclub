@@ -121,8 +121,14 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
               <label className="label">Cara konfirmasi bayar</label>
               <select name="payment_mode" defaultValue={String(settings.payment_mode ?? "manual")} className="input">
                 <option value="manual">Manual (konfirmasi via WhatsApp)</option>
-                <option value="auto">Otomatis (Moota/penyedia)</option>
+                <option value="mutasiku">Otomatis: QRIS Mutasiku (disarankan)</option>
+                <option value="auto">Otomatis lama (Moota)</option>
               </select>
+              <select name="pay_manual_fallback" defaultValue={settings.pay_manual_fallback === true || settings.pay_manual_fallback === "true" ? "true" : "false"} className="input mt-2" aria-label="Transfer manual saat QRIS otomatis">
+                <option value="false">QRIS otomatis saja (transfer manual disembunyikan)</option>
+                <option value="true">Tampilkan juga transfer manual di &quot;Cara pembayaran&quot;</option>
+              </select>
+              <p className="mt-1 text-[11px] text-muted">Pilihan kedua hanya berlaku saat mode QRIS Mutasiku. Tombol Hubungi admin selalu tampil.</p>
             </div>
             <div>
               <label className="label">No. WhatsApp admin</label>

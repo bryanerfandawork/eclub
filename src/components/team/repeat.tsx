@@ -1,0 +1,182 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { saveRepeat } from "@/app/actions/team";
+import { DAY_SHORT, type RepeatFreq } from "@/lib/repeat";
+import { SubmitButton } from "@/components/submit-button";
+import { FormMessage } from "@/components/ui";
+import type { FormState } from "@/app/actions/auth";
+
+export type ChecklistTpl = { id: string; name: string; items: string[] };
+type Opt = { id: string; name: string };
+
+/**
+ * Pilihan "Ulangi" untuk tugas: sekali saja / setiap hari / hari tertentu / setiap bulan,
+ * plus checklist yang selalu ikut tiap kali tugasnya muncul (bisa diisi dari template checklist).
+ */
+export function RepeatFields({
+  d,
+  templates = [],
+  startDay = 1,
+  withItems = true,
+  onChange,
+  allowNone = true,
+}: {
+  d?: { freq?: RepeatFreq | null; days?: number[]; items?: string[] };
+  templates?: ChecklistTpl[];
+  /** Hari mulai (1 = Senin) → pilihan awal untuk "hari tertentu". */
+  startDay?: number;
+  withItems?: boolean;
+  onChange?: (freq: string) => void;
+  allowNone?: boolean;
+}) {
+  const [freq, setFreq] = useState<string>(d?.freq ?? (allowNone ? "" : "daily"));
+  const [days, setDays] = useState<number[]>(d?.days?.length ? d.days : [startDay]);
+  const [items, setItems] = useState((d?.items ?? []).join("\n"));
+  const pick = (v: string) => {
+    setFreq(v);
+    onChange?.(v);
+  };
+  const toggle = (n: number) => setDays((x) => (x.includes(n) ? (x.length > 1 ? x.filter((y) => y !== n) : x) : [...x, n].sort()));
+  return (
+    <div className="space-y-2">
+      <input type="hidden" name="repeat_field" value="1" />
+      <select name="repeat" value={freq} onChange={(e) => pick(e.target.value)} className="input w-auto text-sm" aria-label="Ulangi">
+        {allowNone && <option value="">Sekali saja</option>}
+        <option value="daily">🔁 Setiap hari</option>
+        <option value="days">🔁 Hari tertentu / mingguan</option>
+        <option value="monthly">🔁 Setiap bulan</option>
+      </select>
+      {freq === "days" && (
+        <div className="flex flex-wrap gap-1.5">
+          {DAY_SHORT.map((l, i) => (
+            <label key={l} className={`cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold ${days.includes(i + 1) ? "border-brand bg-brand text-white" : "border-line bg-white text-muted"}`}>
+              <input type="checkbox" name="repeat_days" value={i + 1} checked={days.includes(i + 1)} onChange={() => toggle(i + 1)} className="sr-only" />
+              {l}
+            </label>
+          ))}
+        </div>
+      )}
+      {freq !== "" && withItems && (
+        <div className="rounded-xl border border-line bg-white p-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-heading">Checklist tiap kali (opsional)</span>
+            {templates.length > 0 && (
+              <select
+                className="input h-8 w-auto py-0 text-xs"
+                value=""
+                aria-label="Pakai template checklist"
+                onChange={(e) => {
+                  const t = templates.find((x) => x.id === e.target.value);
+                  if (t) setItems(t.items.join("\n"));
+                }}
+              >
+                <option value="">📋 Pakai template…</option>
+                {templates.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+          <textarea name="repeat_items" rows={3} value={items} onChange={(e) => setItems(e.target.value)} className="input mt-2 text-sm" placeholder={"Satu langkah per baris, mis.\nIde\nDesain\nCaption\nPosting"} maxLength={4000} />
+          <p className="mt-1 text-[11px] text-muted">Tiap jadwal, tugas ini muncul sendiri di Hari ini orang yang mengerjakan, lengkap dengan checklist kosong.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Ubah aturan tugas rutin (halaman Tugas Rutin). */
+export function RepeatRuleForm({
+  ws,
+  rule,
+  people,
+  sections,
+  level,
+  templates,
+}: {
+  ws: string;
+  rule: { id: string; title: string; description: string | null; assignee_id: string | null; helpers: string[]; section_id: string | null; important: boolean; freq: RepeatFreq; days: number[]; items: string[]; end_date: string | null };
+  people: Opt[];
+  sections: Opt[] | null;
+  level: string;
+  templates: ChecklistTpl[];
+}) {
+  const [state, action] = useActionState<FormState, FormData>(saveRepeat, undefined);
+  return (
+    <form action={action} className="space-y-3">
+      <input type="hidden" name="ws" value={ws} />
+      <input type="hidden" name="id" value={rule.id} />
+      <label className="block">
+        <span className="label">Nama tugas</span>
+        <input name="title" defaultValue={rule.title} className="input" maxLength={160} required />
+      </label>
+      <label className="block">
+        <span className="label">Detail (opsional)</span>
+        <textarea name="description" rows={2} defaultValue={rule.description ?? ""} className="input text-sm" maxLength={2000} />
+      </label>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <label className="block">
+          <span className="text-xs text-muted">Dikerjakan oleh *</span>
+          <select name="assignee" className="input text-sm" required defaultValue={rule.assignee_id ?? ""}>
+            <option value="" disabled>
+              Pilih orang
+            </option>
+            {people.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        {sections !== null && (
+          <label className="block">
+            <span className="text-xs text-muted">{level}</span>
+            <select name="section_id" className="input text-sm" defaultValue={rule.section_id ?? ""}>
+              <option value="">Tanpa {level.toLowerCase()}</option>
+              {sections.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+      </div>
+      {people.length > 1 && (
+        <details className="rounded-xl border border-line bg-white px-3 py-2" open={rule.helpers.length > 0}>
+          <summary className="cursor-pointer text-xs font-semibold text-brand">＋ Ikut mengerjakan (opsional)</summary>
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5">
+            {people.map((p) => (
+              <label key={p.id} className="flex items-center gap-1.5 text-sm text-ink">
+                <input type="checkbox" name="helpers" value={p.id} defaultChecked={rule.helpers.includes(p.id)} className="h-4 w-4 accent-brand" />
+                {p.name}
+              </label>
+            ))}
+          </div>
+        </details>
+      )}
+      <div>
+        <span className="label">Jadwal</span>
+        <RepeatFields d={rule} templates={templates} allowNone={false} />
+      </div>
+      <div className="flex flex-wrap items-center gap-4">
+        <label className="flex items-center gap-2 text-sm font-semibold text-heading">
+          <input type="checkbox" name="important" defaultChecked={rule.important} className="h-4 w-4 accent-[#8B2220]" /> Penting
+        </label>
+        <label className="flex items-center gap-2 text-sm text-muted">
+          Berhenti otomatis tgl
+          <input type="date" name="end_date" defaultValue={rule.end_date ?? ""} className="input h-9 w-auto py-1 text-sm" />
+        </label>
+      </div>
+      <label className="flex items-start gap-2 rounded-xl bg-paper p-3 text-sm text-ink">
+        <input type="checkbox" name="apply_today" defaultChecked className="mt-0.5 h-4 w-4 accent-brand" />
+        <span>Ubah juga tugas hari ini yang belum selesai. Kalau tidak dicentang, perubahan berlaku mulai jadwal berikutnya.</span>
+      </label>
+      <SubmitButton className="btn-primary w-full">Simpan tugas rutin</SubmitButton>
+      <FormMessage state={state} />
+    </form>
+  );
+}

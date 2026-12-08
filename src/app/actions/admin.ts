@@ -106,7 +106,8 @@ export async function saveFeatures(_: FormState, formData: FormData): Promise<Fo
     ["team_max_yearly", Math.min(500, Math.max(1, Number(String(formData.get("team_max_yearly") ?? "").replace(/[^\d]/g, "")) || 15))],
     ["wa_daily_max", Math.min(70, Math.max(1, Number(String(formData.get("wa_daily_max") ?? "").replace(/[^\d]/g, "")) || 40))],
     ["birthday_promo", String(formData.get("birthday_promo") ?? "").trim().slice(0, 300)],
-    ["payment_mode", formData.get("payment_mode") === "auto" ? "auto" : "manual"],
+    ["payment_mode", ["auto", "mutasiku"].includes(String(formData.get("payment_mode"))) ? String(formData.get("payment_mode")) : "manual"],
+    ["pay_manual_fallback", formData.get("pay_manual_fallback") === "true"],
     ["wa_inbox", formData.get("wa_inbox") === "true"],
     ["wa_morning", formData.get("wa_morning") !== "false"],
     ["wa_morning_hour", Math.min(10, Math.max(4, Number(String(formData.get("wa_morning_hour") ?? "").replace(/[^\d]/g, "")) || 6))],
@@ -283,4 +284,20 @@ function aiCreditSettings(fd: FormData): [string, unknown][] {
     out.push([`ai_credit_${p.key}_price`, n(`ai_credit_${p.key}_price`) ?? 0]);
   }
   return out;
+}
+
+/** Cek sambungan Mutasiku: API key benar? akun ShopeePay/merchant terbaca? Bisa juga buat QR uji Rp1.000. */
+export async function testMutasiku(_: FormState, formData: FormData): Promise<FormState & { qr?: string; url?: string }> {
+  if (isDemoMode) return { error: DEMO_MSG };
+  const { getAccount } = await import("@/lib/plans");
+  if ((await getAccount()).role !== "super_admin") return { error: "Hanya super admin." };
+  const m = await import("@/lib/payments/mutasiku");
+  if (!m.mutasikuReady()) return { error: "MUTASIKU_API_KEY belum diisi di Vercel (lalu Redeploy)." };
+  const acc = await m.targetAccount();
+  if (!acc.ok) return { error: acc.error };
+  if (formData.get("mode") !== "qr") return { message: `Tersambung ✓ Uang masuk ke: ${acc.data.label}.` };
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.eclub.co.id";
+  const r = await m.createPayment({ amount: 1000, orderId: `uji-${Date.now().toString(36)}`, description: "Uji sambungan EClub", redirectUrl: `${site}/admin/paket`, metadata: { eclub_test: "1" } });
+  if (!r.ok) return { error: r.error };
+  return { message: `QR uji Rp${(r.data.totalAmount ?? 1000).toLocaleString("id-ID")} siap. Bayar, lalu muat ulang halaman ini: "Webhook terakhir" harus berubah.`, qr: r.data.qrisImage ?? undefined, url: r.data.paymentUrl ?? undefined };
 }

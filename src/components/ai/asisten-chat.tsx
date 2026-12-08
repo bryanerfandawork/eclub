@@ -151,7 +151,7 @@ export function AsistenChat({ firstName, dreams, initialQ, initialMode }: { firs
       const r = await fetch("/api/keuangan/pintar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ image: img.data, media: img.media }) });
       const j = (await r.json().catch(() => ({}))) as { drafts?: Draft[]; error?: string };
       if (!r.ok || !j.drafts?.length) return setError(j.error ?? "Nota belum terbaca.");
-      openQuickAddDrafts(j.drafts);
+      openQuickAddDrafts(j.drafts, undefined, "scan");
     } catch {
       setError("Foto tidak bisa dibuka. Coba foto ulang.");
     } finally {

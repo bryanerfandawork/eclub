@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import { Bell, BellOff, Loader2, Smartphone } from "lucide-react";
 import { removePushSubscription, savePushSubscription, testPushToMe } from "@/app/actions/push";
-import { addPushDismiss, clearPushDismiss, isInAppBrowser } from "@/lib/browser";
+import { addPushDismiss, clearPushDismiss, isInAppBrowser, isIos, isStandalone } from "@/lib/browser";
 import { NotifUnblockGuide } from "./notif-unblock-guide";
+import { IosPushGuide } from "./ios-push-guide";
 
 type State = "loading" | "unsupported" | "ios-install" | "denied" | "off" | "on";
 
@@ -26,18 +27,24 @@ export function PushToggle({ publicKey, variant = "settings" }: { publicKey: str
   const [msg, setMsg] = useState("");
 
   useEffect(() => {
-    (async () => {
-      const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-      const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
-      if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
-        setState(ios && !standalone ? "ios-install" : "unsupported");
-        return;
-      }
+    const check = async () => {
+      const ios = isIos();
+      const standalone = isStandalone();
+      const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+      // iPhone: notifikasi hanya bisa dari ikon EClub di layar utama (iOS 16.4+).
+      if (ios && (!standalone || !supported)) return setState("ios-install");
+      if (!supported) return setState("unsupported");
       if (Notification.permission === "denied") return setState("denied");
       const reg = await navigator.serviceWorker.getRegistration();
       const sub = await reg?.pushManager.getSubscription();
       setState(sub ? "on" : "off");
-    })().catch(() => setState("unsupported"));
+    };
+    const run = () => check().catch(() => setState("unsupported"));
+    run();
+    // Kembali dari Pengaturan HP/browser: cek ulang tanpa muat ulang.
+    const onVisible = () => document.visibilityState === "visible" && run();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
   }, []);
 
   async function enable() {
@@ -92,22 +99,33 @@ export function PushToggle({ publicKey, variant = "settings" }: { publicKey: str
         <BellOff className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
         <p className="text-heading">
           <b>Penyemangat pagi belum aktif.</b> <span className="text-muted">Notifikasi untuk EClub sedang diblokir di browser ini. Lihat cara membukanya di </span>
-          <a href="/profile" className="font-semibold text-brand underline">Profil</a>
+          <a href="/profile#notifikasi" className="font-semibold text-brand underline">Profil</a>
           <span className="text-muted">.</span>
         </p>
       </div>
     );
 
   if (state === "ios-install") {
-    return (
-      <div className={variant === "card" ? "flex items-start gap-4 rounded-2xl border border-gold/40 bg-gold-soft p-5" : "flex items-start gap-3 rounded-xl bg-paper p-4"}>
-        <Smartphone className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
-        <div className="text-sm text-heading">
-          <p className="font-bold">Mau dapat penyemangat setiap pagi di iPhone?</p>
-          <p className="mt-1 text-muted">
-            Buka EClub di Safari, ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas), pilih <b>Tambah ke Layar Utama</b>. Buka EClub dari ikon di layar utama, lalu aktifkan notifikasi di sini. Butuh iOS 16.4 atau lebih baru.
-          </p>
+    if (variant === "card")
+      return (
+        <div className="flex items-start gap-4 rounded-2xl border border-gold/40 bg-gold-soft p-5">
+          <Smartphone className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
+          <div className="min-w-0 flex-1 text-sm text-heading">
+            <p className="font-bold">Mau dapat penyemangat setiap pagi di iPhone?</p>
+            <p className="mt-1 text-muted">Pasang EClub ke layar utama dulu (1 menit), lalu izinkan notifikasi dari ikonnya.</p>
+            <details className="mt-2">
+              <summary className="cursor-pointer font-semibold text-brand">Lihat caranya</summary>
+              <IosPushGuide compact />
+            </details>
+          </div>
         </div>
+      );
+    return (
+      <div id="notifikasi" className="card mt-5 scroll-mt-24 p-5 lg:p-7">
+        <h2 className="font-bold text-heading">Notifikasi HP</h2>
+        <p className="mt-0.5 text-xs text-muted">Penyemangat setiap pagi pukul 07.00 WIB dan kabar penting dari EClub.</p>
+        <p className="mt-4 text-sm font-semibold text-heading">Di iPhone, notifikasi aktif setelah EClub dipasang ke layar utama:</p>
+        <IosPushGuide />
       </div>
     );
   }
@@ -131,10 +149,13 @@ export function PushToggle({ publicKey, variant = "settings" }: { publicKey: str
   }
 
   return (
-    <div className="card mt-5 p-5 lg:p-7">
+    <div id="notifikasi" className="card mt-5 scroll-mt-24 p-5 lg:p-7">
       <h2 className="font-bold text-heading">Notifikasi HP</h2>
       <p className="mt-0.5 text-xs text-muted">Penyemangat setiap pagi pukul 07.00 WIB dan kabar penting dari EClub. Berlaku untuk perangkat yang sedang Anda pakai.</p>
       <div className="mt-4 flex flex-wrap items-center gap-3">
+        {state === "off" && (
+          <p className="w-full text-sm text-muted">Belum aktif di perangkat ini. Dulu sempat dilewati? Tidak apa-apa, aktifkan sekarang:</p>
+        )}
         {state === "on" ? (
           <>
             <span className="flex items-center gap-1.5 text-sm font-semibold text-success">
@@ -146,7 +167,7 @@ export function PushToggle({ publicKey, variant = "settings" }: { publicKey: str
           </>
         ) : state === "denied" ? (
           <div className="w-full text-sm">
-            <p className="text-muted">Notifikasi untuk EClub sedang diblokir di browser ini. Cara membukanya:</p>
+            <p className="text-muted">Notifikasi untuk EClub sedang diblokir di perangkat ini. Cara membukanya:</p>
             <NotifUnblockGuide />
             <button onClick={() => location.reload()} className="btn-primary mt-4">
               Sudah saya izinkan, cek lagi

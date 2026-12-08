@@ -30,6 +30,11 @@ import {
   type LucideIcon,
   Landmark,
   Receipt,
+  Store,
+  IdCard,
+  ScanLine,
+  Boxes,
+  Calculator,
 } from "lucide-react";
 
 export type NavItem = {
@@ -64,6 +69,16 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
       { label: "Perjalanan 5 Langkah", href: "/journey", icon: Route },
       { label: "Aktivitas", href: "/tim", icon: FolderKanban, team: true },
       { label: "Acara", href: "/tim/acara", icon: CalendarClock },
+    ],
+  },
+  {
+    section: "Bisnisku",
+    items: [
+      { label: "Ringkasan bisnis", href: "/bisnis", icon: Store },
+      { label: "Kasir", href: "/bisnis/kasir", icon: ScanLine },
+      { label: "Stok & produk", href: "/bisnis/stok", icon: Boxes },
+      { label: "Laporan usaha", href: "/bisnis/laporan", icon: BarChart3 },
+      { label: "Kalkulator HPP", href: "/keuangan/hpp", icon: Calculator },
     ],
   },
   {
@@ -125,6 +140,7 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
   {
     section: "Akun",
     items: [
+      { label: "Kartu Member", href: "/kartu", icon: IdCard },
       { label: "Ajak Teman · Komisi", href: "/affiliate", icon: Gift },
       { label: "Profile & Settings", href: "/profile", icon: User },
     ],
@@ -159,6 +175,9 @@ export const simpleSidebarNav: { section: string; items: NavItem[] }[] = [
   },
   {
     section: "Akun",
-    items: [{ label: "Profile & Settings", href: "/profile", icon: User }],
+    items: [
+      { label: "Kartu Member", href: "/kartu", icon: IdCard },
+      { label: "Profile & Settings", href: "/profile", icon: User },
+    ],
   },
 ];

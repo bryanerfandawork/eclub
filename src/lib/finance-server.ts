@@ -60,6 +60,22 @@ async function getViewTxsRaw(month: string, key: string): Promise<Tx[]> {
 /** key = id kantong dipisah koma (supaya bisa di-cache per permintaan). */
 export const getViewTxs = cache(getViewTxsRaw);
 
+// Bulan-bulan (terbaru dulu) yang punya catatan di kantong-kantong ini, untuk lompat cepat ke riwayat lama.
+export async function getTxMonths(ids: string[]): Promise<{ month: string; count: number }[]> {
+  if (!ids.length) return [];
+  let dates: string[] = [];
+  if (isDemoMode) dates = demoTxs().filter((t) => ids.includes(t.pocket_id ?? "") || ids.includes(t.to_pocket_id ?? "")).map((t) => t.tx_date);
+  else {
+    const supabase = await createClient();
+    const list = ids.join(",");
+    const { data } = await supabase.from("fin_transactions").select("tx_date").or(`pocket_id.in.(${list}),to_pocket_id.in.(${list})`).order("tx_date", { ascending: false }).limit(5000);
+    dates = ((data ?? []) as { tx_date: string }[]).map((r) => r.tx_date);
+  }
+  const m = new Map<string, number>();
+  for (const d of dates) m.set(d.slice(0, 7), (m.get(d.slice(0, 7)) ?? 0) + 1);
+  return [...m.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([month, count]) => ({ month, count }));
+}
+
 function monthRange(month: string) {
   const [y, m] = month.split("-").map(Number);
   const next = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;

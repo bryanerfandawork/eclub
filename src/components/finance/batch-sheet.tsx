@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, Trash2, X } from "lucide-react";
+import { Combine, Loader2, Trash2, X } from "lucide-react";
 import { saveTx } from "@/app/actions/finance";
 import { BOOK_EMOJI, LINKED_CATS, WALLET_LABEL, bookWallet, catList, isEntrusted, type Book, type BookKind, type Wallet } from "@/lib/finance";
 import type { Draft } from "@/lib/fin-parse";
@@ -20,7 +20,7 @@ export function buildGroups(books: Book[], pockets: Pocket[]): Group[] {
     : (["personal", "business"] as Wallet[]).map((w) => ({ key: w, label: WALLET_LABEL[w], emoji: w === "personal" ? "🙂" : "🏪", wallet: w, pockets: pockets.filter((p) => p.wallet === w) }));
 }
 
-type Row = { id: number; kind: "in" | "out"; amount: number; note: string; group: string; category: string; pocket: string; pay: string; date: string; err?: string };
+type Row = { id: number; on: boolean; kind: "in" | "out"; amount: number; note: string; group: string; category: string; pocket: string; pay: string; date: string; err?: string };
 
 const rp = (n: number) => `Rp${Math.max(0, n).toLocaleString("id-ID")}`;
 
@@ -59,7 +59,7 @@ export function BatchSheet({
       const g = gOf(group);
       const pocket = d.pocket_id && g.pockets.some((p) => p.id === d.pocket_id) ? d.pocket_id : (g.pockets[0]?.id ?? "");
       const pay = d.pay_personal && personal.some((p) => p.id === d.pay_personal) ? d.pay_personal : "";
-      return fixCat({ id: i, kind: d.kind === "in" ? "in" : "out", amount: d.amount, note: d.note, group: g.key, category: d.category, pocket, pay, date: d.date });
+      return fixCat({ id: i, on: true, kind: d.kind === "in" ? "in" : "out", amount: d.amount, note: d.note, group: g.key, category: d.category, pocket, pay, date: d.date });
     }),
   );
   const [busy, setBusy] = useState(false);
@@ -67,7 +67,27 @@ export function BatchSheet({
   const [allDone, setAllDone] = useState(false);
   const set = (id: number, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.id === id ? fixCat({ ...r, ...patch, err: undefined }) : r)));
   const canPay = (r: Row) => r.kind === "out" && !!r.group && managed.has(r.group) && personal.length > 0;
-  const total = (k: "in" | "out") => rows.filter((r) => r.kind === k).reduce((n, r) => n + r.amount, 0);
+  const picked = rows.filter((r) => r.on);
+  const total = (k: "in" | "out") => picked.filter((r) => r.kind === k).reduce((n, r) => n + r.amount, 0);
+  // Dari foto nota: bandingkan jumlah semua baris dengan total di nota.
+  const receipt = source === "scan" ? drafts[0]?.receipt : undefined;
+  const sumAll = rows.reduce((n, r) => n + (r.kind === "out" ? r.amount : -r.amount), 0);
+  const allOn = rows.length > 0 && rows.every((r) => r.on);
+  const setPicked = (patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.on ? fixCat({ ...r, ...patch, err: undefined }) : r)));
+  // Ubah sekaligus: kategori & kantong hanya bila semua yang dicentang ada di dompet yang sama.
+  const sameGroup = picked.length > 0 && picked.every((r) => r.group === picked[0].group) ? picked[0].group : null;
+  const sameKind = picked.length > 0 && picked.every((r) => r.kind === picked[0].kind) ? picked[0].kind : null;
+  const bulkCats = sameGroup !== null && sameKind ? catsOf({ group: sameGroup, kind: sameKind }) : [];
+  const same = <K extends keyof Row>(k: K) => (picked.length && picked.every((r) => r[k] === picked[0][k]) ? String(picked[0][k]) : "");
+  const merge = () => {
+    if (picked.length < 2) return;
+    const first = picked[0];
+    const names = picked.map((r) => r.note.trim()).filter(Boolean).join(", ");
+    const note = (receipt?.store ? `${receipt.store}: ${names}` : names).slice(0, 200);
+    const amount = picked.reduce((n, r) => n + (r.kind === first.kind ? r.amount : -r.amount), 0);
+    const row = fixCat({ ...first, amount: Math.abs(amount), kind: amount < 0 ? (first.kind === "out" ? "in" : "out") : first.kind, note, err: undefined });
+    setRows((rs) => [row, ...rs.filter((r) => !r.on)]);
+  };
 
   const toDraft = (r: Row): Draft => ({
     kind: r.kind, amount: r.amount, category: r.category, wallet: gOf(r.group).wallet, pocket_id: r.pocket || null, date: r.date, note: r.note,
@@ -75,12 +95,12 @@ export function BatchSheet({
   });
 
   const saveAll = async () => {
-    if (busy || !rows.length) return;
-    if (rows.some((r) => !r.amount)) return setRows((rs) => rs.map((r) => (r.amount ? r : { ...r, err: "Isi nominalnya dulu." })));
+    if (busy || !picked.length) return;
+    if (picked.some((r) => !r.amount)) return setRows((rs) => rs.map((r) => (!r.on || r.amount ? r : { ...r, err: "Isi nominalnya dulu." })));
     setBusy(true);
     const left: Row[] = [];
     let ok = 0;
-    for (const r of rows) {
+    for (const r of picked) {
       const g = gOf(r.group);
       const f = new FormData();
       f.set("kind", r.kind);
@@ -123,7 +143,7 @@ export function BatchSheet({
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-lg font-bold text-heading">Catat {rows.length} transaksi</h2>
+        <h2 className="text-lg font-bold text-heading">{receipt ? `Rincian nota (${rows.length} baris)` : `Catat ${rows.length} transaksi`}</h2>
         <button type="button" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-paper" aria-label="Tutup">
           <X className="h-5 w-5" />
         </button>
@@ -134,10 +154,64 @@ export function BatchSheet({
           {saved > 0 ? (
             <>{saved} sudah tersimpan ✓. Sisanya perlu dicek dulu, lihat keterangan merah di bawah.</>
           ) : (
-            <>Siap, aku pecah jadi <b>{drafts.length} transaksi</b> ✍️ Cek sebentar, ubah bila perlu, lalu tekan <b>Simpan semua</b>.</>
+            receipt ? (
+              <>Nota{receipt.store ? <> dari <b>{receipt.store}</b></> : null} sudah aku rinci jadi <b>{drafts.length} barang</b> 🧾 Hapus centang yang tidak mau dicatat, ubah bila perlu, lalu tekan <b>Simpan</b>. Mau satu catatan saja? Tekan <b>Gabungkan</b>.</>
+            ) : (
+              <>Siap, aku pecah jadi <b>{drafts.length} transaksi</b> ✍️ Cek sebentar, ubah bila perlu, lalu tekan <b>Simpan semua</b>.</>
+            )
           )}
         </AssistantBubble>
       </div>
+
+      {receipt && rows.length > 0 && (
+        <div className={`mb-3 flex items-center justify-between rounded-2xl px-4 py-2 text-xs ${sumAll === receipt.total ? "bg-success/10 text-success" : "bg-gold-soft text-heading"}`}>
+          <span>Total di nota <b>{rp(receipt.total)}</b></span>
+          <span className="font-semibold">{sumAll === receipt.total ? "✓ Cocok" : `Rincian ${rp(sumAll)} (selisih ${rp(Math.abs(receipt.total - sumAll))})`}</span>
+        </div>
+      )}
+
+      {rows.length > 1 && (
+        <div className="mb-3 rounded-2xl border border-line bg-paper p-3">
+          <div className="flex items-center justify-between gap-2">
+            <label className="flex items-center gap-2 text-sm font-semibold text-heading">
+              <input type="checkbox" checked={allOn} onChange={() => setRows((rs) => rs.map((r) => ({ ...r, on: !allOn })))} className="h-4 w-4 accent-brand" />
+              Pilih semua <span className="font-normal text-muted">({picked.length}/{rows.length})</span>
+            </label>
+            <button type="button" disabled={picked.length < 2} onClick={merge} className="flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-brand shadow-soft disabled:opacity-40">
+              <Combine className="h-3.5 w-3.5" /> Gabungkan jadi 1
+            </button>
+          </div>
+          {picked.length > 1 && (
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <p className="col-span-2 text-[11px] font-medium text-muted">Ubah sekaligus untuk {picked.length} yang dicentang:</p>
+              <select value={sameGroup ?? ""} onChange={(e) => setPicked({ group: e.target.value, pocket: gOf(e.target.value).pockets[0]?.id ?? "", pay: "" })} className="input py-2 text-sm">
+                {sameGroup === null && <option value="">Dompet…</option>}
+                {groups.map((x) => (
+                  <option key={x.key} value={x.key}>{x.emoji} {x.label}</option>
+                ))}
+              </select>
+              {bulkCats.length > 0 ? (
+                <select value={same("category")} onChange={(e) => setPicked({ category: e.target.value })} className="input py-2 text-sm">
+                  {!same("category") && <option value="">Kategori…</option>}
+                  {bulkCats.map((c) => (
+                    <option key={c.key} value={c.key}>{c.emoji} {c.label}</option>
+                  ))}
+                </select>
+              ) : (
+                <p className="self-center text-[11px] text-muted">Samakan dompet dulu untuk ubah kategori.</p>
+              )}
+              {sameGroup !== null && gOf(sameGroup).pockets.length > 1 && (
+                <select value={same("pocket")} onChange={(e) => setPicked({ pocket: e.target.value, pay: "" })} className="input col-span-2 py-2 text-sm">
+                  {!same("pocket") && <option value="">{sameKind === "in" ? "Masuk ke…" : "Dibayar pakai…"}</option>}
+                  {gOf(sameGroup).pockets.map((p) => (
+                    <option key={p.id} value={p.id}>{p.name}</option>
+                  ))}
+                </select>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="space-y-3">
         {rows.map((r, i) => {
@@ -145,9 +219,13 @@ export function BatchSheet({
           const cats = catsOf(r);
           const pay = canPay(r);
           return (
-            <div key={r.id} className={`rounded-2xl border p-3 ${r.err ? "border-brand/50 bg-brand/5" : "border-line bg-white"}`}>
+            <div key={r.id} className={`rounded-2xl border p-3 transition ${r.err ? "border-brand/50 bg-brand/5" : "border-line bg-white"} ${r.on ? "" : "opacity-50"}`}>
               <div className="flex items-center gap-2">
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-paper text-[11px] font-bold text-muted">{i + 1}</span>
+                {rows.length > 1 ? (
+                  <input type="checkbox" checked={r.on} onChange={() => set(r.id, { on: !r.on })} aria-label="Pilih baris" className="h-5 w-5 shrink-0 accent-brand" />
+                ) : (
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-paper text-[11px] font-bold text-muted">{i + 1}</span>
+                )}
                 <input value={r.note} maxLength={200} onChange={(e) => set(r.id, { note: e.target.value })} placeholder="Keterangan" className="min-w-0 flex-1 bg-transparent text-sm font-semibold text-heading outline-none" />
                 <button type="button" onClick={() => setRows((rs) => rs.filter((x) => x.id !== r.id))} aria-label="Hapus baris" className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted hover:bg-paper hover:text-brand">
                   <Trash2 className="h-4 w-4" />
@@ -218,9 +296,9 @@ export function BatchSheet({
         })}
       </div>
 
-      {rows.length > 0 && (
+      {picked.length > 0 && (
         <div className="mt-4 flex items-center justify-between rounded-2xl bg-paper px-4 py-2.5 text-sm">
-          <span className="text-muted">Total</span>
+          <span className="text-muted">{picked.length < rows.length ? `Total ${picked.length} yang dicentang` : "Total"}</span>
           <span className="font-bold">
             {total("out") > 0 && <span className="text-brand">−{rp(total("out"))}</span>}
             {total("out") > 0 && total("in") > 0 && <span className="text-muted"> · </span>}
@@ -233,8 +311,8 @@ export function BatchSheet({
           Lanjutkan sisanya lewat formulir
         </button>
       )}
-      <button type="button" disabled={busy || !rows.length} onClick={saveAll} className="btn-primary mt-3 w-full py-3.5 disabled:opacity-60">
-        {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Menyimpan…</> : rows.length ? `Simpan semua (${rows.length})` : "Tidak ada transaksi"}
+      <button type="button" disabled={busy || !picked.length} onClick={saveAll} className="btn-primary mt-3 w-full py-3.5 disabled:opacity-60">
+        {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Menyimpan…</> : !picked.length ? "Belum ada yang dicentang" : picked.length < rows.length ? `Simpan ${picked.length} yang dicentang` : `Simpan semua (${picked.length})`}
       </button>
     </div>
   );

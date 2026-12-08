@@ -76,3 +76,22 @@ export async function applyCoupon(_: FormState, formData: FormData): Promise<For
   revalidatePath(`/pesanan/${order}`);
   return { message: "Kupon dipakai ✓ Total bayar sudah dipotong." };
 }
+
+/** Buat QRIS Mutasiku baru untuk pesanan yang QR-nya sudah lewat waktu. */
+export async function newMutasikuQr(_: FormState, formData: FormData): Promise<FormState> {
+  if (isDemoMode) return { error: "Mode demo." };
+  const id = String(formData.get("order") ?? "");
+  const supabase = await createClient();
+  // Dibaca dengan akun pembeli (RLS): hanya pesanan miliknya sendiri.
+  const { data: o } = await supabase.from("orders").select("*").eq("id", id).maybeSingle();
+  if (!o || o.status !== "pending" || new Date(o.expires_at) <= new Date()) return { error: "Pesanan sudah tidak bisa dibayar. Buat pesanan baru." };
+  const { createMutasikuQr, syncMutasikuOrder } = await import("@/lib/payments/mutasiku-order");
+  if (await syncMutasikuOrder(o)) {
+    revalidatePath(`/pesanan/${id}`);
+    return { message: "Pembayaran sudah diterima." };
+  }
+  const r = await createMutasikuQr(o);
+  if (!r.ok) return { error: r.error };
+  revalidatePath(`/pesanan/${id}`);
+  return { message: "QR baru siap." };
+}

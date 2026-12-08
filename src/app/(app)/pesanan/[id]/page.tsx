@@ -8,7 +8,10 @@ import { parseBankAccounts } from "@/lib/banks";
 import { couponInfo, getSettings } from "@/lib/plans";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
-import { AutoRefresh, CopyButton, CouponForm, SaveWaForm } from "./client";
+import { mutasikuReady } from "@/lib/payments/mutasiku";
+import { createMutasikuQr, qrValid, syncMutasikuOrder, type PayOrder } from "@/lib/payments/mutasiku-order";
+import { newMutasikuQr } from "@/app/actions/orders";
+import { AutoRefresh, CopyButton, CouponForm, NewQrButton, OpenDetailsButton, SaveWaForm } from "./client";
 
 export const metadata = { title: "Pesanan" };
 
@@ -25,6 +28,12 @@ type Order = {
   course_id: string | null;
   coupon_code?: string | null;
   discount?: number;
+  pay_ref?: string | null;
+  pay_url?: string | null;
+  pay_qr?: string | null;
+  pay_amount?: number | null;
+  pay_total?: number | null;
+  pay_expires_at?: string | null;
 };
 
 const idr = (n: number) => n.toLocaleString("id-ID");
@@ -42,7 +51,26 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   if (!o) notFound();
   const settings = await getSettings();
   const banks = String(settings.bank_accounts ?? "").trim() || (isDemoMode ? "BCA 1234567890 a.n. PT EClub Indonesia\nMandiri 1230009876543 a.n. PT EClub Indonesia" : "");
-  const manual = String(settings.payment_mode ?? "manual") !== "auto";
+  const mode = String(settings.payment_mode ?? "manual");
+  // Mutasiku: QRIS otomatis. Bila kunci belum diisi di Vercel, kembali ke cara manual.
+  const gw = mode === "mutasiku" && mutasikuReady() && !isDemoMode;
+  const manual = mode === "manual" || (mode === "mutasiku" && !gw);
+  let gwError = "";
+  if (gw && o.status === "pending") {
+    // 1) Sudah dibayar? Tanya Mutasiku langsung (cadangan bila webhook terlambat).
+    if (o.pay_ref && (await syncMutasikuOrder(o as PayOrder))) {
+      const supabase = await createClient();
+      const { data } = await supabase.from("orders").select("*").eq("id", id).maybeSingle();
+      if (data) o = data as Order;
+    }
+    // 2) Belum ada QR, atau nominal berubah karena kupon: buat QR baru.
+    if (o.status === "pending" && new Date(o.expires_at) > new Date() && (!o.pay_ref || o.pay_amount !== o.base_amount)) {
+      const r = await createMutasikuQr(o as PayOrder);
+      if (r.ok) o = { ...o, ...r.order } as Order;
+      else gwError = r.error;
+    }
+  }
+  const qrOk = gw && !!o.pay_ref && qrValid(o as PayOrder);
   const parsed = parseBankAccounts(banks);
   const accounts = parsed.accounts;
   // Baris terpisah "a.n. Nama" berlaku untuk semua rekening: tampilkan besar di tengah, bukan sebagai catatan kecil.
@@ -53,6 +81,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const qrisDownload = qris ? (qris.includes("/storage/v1/object/public/") ? `${qris}${qris.includes("?") ? "&" : "?"}download=QRIS-EClub.png` : qris) : "";
   const adminWa = String(settings.admin_whatsapp ?? "").replace(/[^\d]/g, "").replace(/^0/, "62");
   const code = o.id.slice(0, 8).toUpperCase();
+  const helpText = encodeURIComponent(`Halo Admin EClub, saya butuh bantuan membayar.\n\nKode pesanan: ${code}\nProduk: ${o.title}`);
+  const showManual = settings.pay_manual_fallback === true || settings.pay_manual_fallback === "true";
   const waText = encodeURIComponent(`Halo Admin EClub, saya sudah membayar.\n\nKode pesanan: ${code}\nProduk: ${o.title}\nNominal: Rp${o.amount.toLocaleString("id-ID")}\n\nBerikut bukti pembayarannya:`);
   let userWa: string | null = null;
   if (!isDemoMode) {
@@ -64,59 +94,11 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const coupon = couponInfo(settings);
   const expired = o.status === "pending" && new Date(o.expires_at) < new Date();
   const status = expired ? "expired" : o.status;
+  const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
   const fmt = (iso: string) => new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
 
-  return (
-    <div className="mx-auto max-w-lg">
-      <AutoRefresh active={status === "pending"} />
-      {status === "paid" ? (
-        <div className="card animate-rise p-8 text-center">
-          <CheckCircle2 className="mx-auto h-14 w-14 text-success" />
-          <h1 className="mt-4 text-2xl font-bold text-heading">Pembayaran diterima</h1>
-          <p className="mt-2 text-muted">{o.title} sudah aktif. Terima kasih!</p>
-          <Link href={o.product === "course" ? "/learn" : o.product === "mentoring" ? "/mentoring" : o.product === "event" ? "/event" : o.product.startsWith("plus_pro") || o.product.startsWith("ai_credit") ? "/asisten" : "/dashboard"} className="btn-primary mt-6">
-            {o.product === "course" ? "Mulai belajar" : o.product === "mentoring" ? "Lihat jadwal mentoring" : o.product === "event" ? "Lihat event" : o.product.startsWith("plus_pro") || o.product.startsWith("ai_credit") ? "Buka Asisten Pro AI" : "Ke dashboard"}
-          </Link>
-          {o.product.startsWith("plus") && (
-            <Link href="/affiliate" className="mt-5 block rounded-xl bg-gold-soft p-4 text-left text-sm text-heading hover:brightness-95">
-              🎁 <b>Bonus untuk member Plus:</b> sekarang Anda punya link & kode kupon pribadi. Ajak teman dan dapatkan komisi dari setiap pembelian mereka. <span className="font-semibold text-brand">Lihat kode saya ›</span>
-            </Link>
-          )}
-        </div>
-      ) : status !== "pending" ? (
-        <div className="card p-8 text-center">
-          <XCircle className="mx-auto h-12 w-12 text-muted" />
-          <h1 className="mt-4 text-xl font-bold text-heading">Pesanan {status === "expired" ? "kedaluwarsa" : "dibatalkan"}</h1>
-          <p className="mt-2 text-sm text-muted">Jika Anda sudah terlanjur transfer, hubungi admin dengan bukti transfer.</p>
-          <Link href={o.product === "course" ? "/learn" : o.product.startsWith("plus_pro") ? "/beli/pro" : o.product.startsWith("ai_credit") ? "/beli/kredit" : "/beli/plus"} className="btn-primary mt-6">
-            Buat pesanan baru
-          </Link>
-        </div>
-      ) : (
-        <div className="card overflow-hidden">
-          <div className="bg-brand p-6 text-white">
-            <p className="eyebrow">Menunggu pembayaran</p>
-            <p className="mt-1 font-semibold">{o.title}</p>
-            <p className="mt-4 text-sm text-white/70">Transfer tepat sebesar</p>
-            <div className="mt-1 flex flex-wrap items-center gap-3">
-              <p className="text-4xl font-bold tracking-tight">
-                Rp{idr(o.amount).slice(0, -3)}
-                <span className="rounded-md bg-gold px-1 text-brand-deep">{idr(o.amount).slice(-3)}</span>
-              </p>
-              <CopyButton value={String(o.amount)} />
-            </div>
-            {o.coupon_code && (
-              <p className="mt-2 inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
-                🎟️ Kupon {o.coupon_code}: hemat Rp{idr(o.discount ?? 0)}
-              </p>
-            )}
-            <p className="mt-3 text-xs leading-relaxed text-white/75">
-              Tiga angka terakhir (<b>{String(o.amount).slice(-3)}</b>) adalah kode unik agar pembayaran Anda mudah dikenali. Mohon bayar persis sampai angka terakhir.
-            </p>
-            {o.product.startsWith("plus") && <PromoBadge tone="dark" className="mt-4" />}
-          </div>
-          <div className="space-y-5 p-6">
-            {!o.coupon_code && status === "pending" && !o.product.startsWith("ai_credit") && <CouponForm orderId={o.id} action={applyCoupon} suggested={refCookie} general={coupon.code} pct={o.product.startsWith("plus") ? coupon.pct : coupon.other} />}
+  const manualBlock = (
+    <>
             {manual && (
               <ol className="grid grid-cols-3 gap-2 text-center text-[11px] font-semibold text-muted">
                 {["Bayar", "Kirim bukti via WA", "Admin konfirmasi"].map((t, i) => (
@@ -127,7 +109,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                 ))}
               </ol>
             )}
-            {qris && (
+            {qris && !gw && (
               <div>
                 <p className="flex items-center gap-2 text-sm font-bold text-heading">
                   <QrCode className="h-4 w-4 text-gold" /> Bayar dengan QRIS
@@ -144,7 +126,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             )}
             <div>
               <p className="flex items-center gap-2 text-sm font-bold text-heading">
-                <Landmark className="h-4 w-4 text-gold" /> {qris ? "Atau transfer ke rekening" : "Rekening tujuan"}
+                <Landmark className="h-4 w-4 text-gold" /> {qris && !gw ? "Atau transfer ke rekening" : "Rekening tujuan"}
               </p>
               {accounts.length > 0 && (() => {
                 const holders = [...new Set(accounts.map((a) => a.holder || commonHolder).filter(Boolean))];
@@ -185,17 +167,177 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
               )}
               {accounts.length > 0 && bankNotes.length > 0 && <p className="mt-2 text-center text-sm leading-relaxed whitespace-pre-line text-ink">{bankNotes.join("\n")}</p>}
             </div>
-            {manual && adminWa.length > 8 && (
+            {(manual || gw) && adminWa.length > 8 && (
               <a href={`https://wa.me/${adminWa}?text=${waText}`} target="_blank" rel="noopener noreferrer" className="btn w-full bg-[#25D366] py-3 text-white hover:brightness-95">
                 <MessageCircle className="h-4 w-4" /> Sudah bayar? Konfirmasi via WhatsApp
               </a>
+            )}
+    </>
+  );
+
+  return (
+    <div className="mx-auto max-w-lg">
+      <AutoRefresh active={status === "pending"} />
+      {status === "paid" ? (
+        <div className="card animate-rise p-8 text-center">
+          <CheckCircle2 className="mx-auto h-14 w-14 text-success" />
+          <h1 className="mt-4 text-2xl font-bold text-heading">Pembayaran diterima</h1>
+          <p className="mt-2 text-muted">{o.title} sudah aktif. Terima kasih!</p>
+          <Link href={o.product === "course" ? "/learn" : o.product === "mentoring" ? "/mentoring" : o.product === "event" ? "/event" : o.product.startsWith("plus_pro") || o.product.startsWith("ai_credit") ? "/asisten" : "/dashboard"} className="btn-primary mt-6">
+            {o.product === "course" ? "Mulai belajar" : o.product === "mentoring" ? "Lihat jadwal mentoring" : o.product === "event" ? "Lihat event" : o.product.startsWith("plus_pro") || o.product.startsWith("ai_credit") ? "Buka Asisten Pro AI" : "Ke dashboard"}
+          </Link>
+          {o.product.startsWith("plus") && (
+            <Link href="/affiliate" className="mt-5 block rounded-xl bg-gold-soft p-4 text-left text-sm text-heading hover:brightness-95">
+              🎁 <b>Bonus untuk member Plus:</b> sekarang Anda punya link & kode kupon pribadi. Ajak teman dan dapatkan komisi dari setiap pembelian mereka. <span className="font-semibold text-brand">Lihat kode saya ›</span>
+            </Link>
+          )}
+        </div>
+      ) : status !== "pending" ? (
+        <div className="card p-8 text-center">
+          <XCircle className="mx-auto h-12 w-12 text-muted" />
+          <h1 className="mt-4 text-xl font-bold text-heading">Pesanan {status === "expired" ? "kedaluwarsa" : "dibatalkan"}</h1>
+          <p className="mt-2 text-sm text-muted">Jika Anda sudah terlanjur transfer, hubungi admin dengan bukti transfer.</p>
+          <Link href={o.product === "course" ? "/learn" : o.product.startsWith("plus_pro") ? "/beli/pro" : o.product.startsWith("ai_credit") ? "/beli/kredit" : "/beli/plus"} className="btn-primary mt-6">
+            Buat pesanan baru
+          </Link>
+        </div>
+      ) : (
+        <div className="card overflow-hidden">
+          <div className="bg-brand p-6 text-white">
+            <p className="eyebrow">Menunggu pembayaran</p>
+            <p className="mt-1 font-semibold">{o.title}</p>
+            {gw ? (
+              <>
+                <p className="mt-4 text-sm text-white/70">Total bayar</p>
+                <p className="mt-1 text-4xl font-bold tracking-tight">Rp{idr(o.pay_total ?? o.base_amount)}</p>
+                {o.coupon_code && (
+                  <p className="mt-2 inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
+                    🎟️ Kupon {o.coupon_code}: hemat Rp{idr(o.discount ?? 0)}
+                  </p>
+                )}
+                <p className="mt-3 text-xs leading-relaxed text-white/75">Scan QRIS di bawah. Paket aktif sendiri dalam hitungan detik setelah bayar, tanpa kirim bukti.</p>
+              </>
+            ) : (
+              <>
+                <p className="mt-4 text-sm text-white/70">Transfer tepat sebesar</p>
+            <div className="mt-1 flex flex-wrap items-center gap-3">
+              <p className="text-4xl font-bold tracking-tight">
+                Rp{idr(o.amount).slice(0, -3)}
+                <span className="rounded-md bg-gold px-1 text-brand-deep">{idr(o.amount).slice(-3)}</span>
+              </p>
+              <CopyButton value={String(o.amount)} />
+            </div>
+            {o.coupon_code && (
+              <p className="mt-2 inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
+                🎟️ Kupon {o.coupon_code}: hemat Rp{idr(o.discount ?? 0)}
+              </p>
+            )}
+            <p className="mt-3 text-xs leading-relaxed text-white/75">
+              Tiga angka terakhir (<b>{String(o.amount).slice(-3)}</b>) adalah kode unik agar pembayaran Anda mudah dikenali. Mohon bayar persis sampai angka terakhir.
+            </p>
+              </>
+            )}
+            {o.product.startsWith("plus") && <PromoBadge tone="dark" className="mt-4" />}
+          </div>
+          <div className="space-y-5 p-6">
+            {!o.coupon_code && status === "pending" && !o.product.startsWith("ai_credit") && <CouponForm orderId={o.id} action={applyCoupon} suggested={refCookie} general={coupon.code} pct={o.product.startsWith("plus") ? coupon.pct : coupon.other} />}
+            {gw ? (
+              <>
+                <div className="rounded-2xl border-2 border-gold/60 bg-white p-4 text-center">
+                  <p className="flex items-center justify-center gap-2 text-sm font-bold text-heading">
+                    <QrCode className="h-4 w-4 text-gold" /> Scan QRIS, lunas otomatis
+                  </p>
+                  {qrOk ? (
+                    <>
+                      {o.pay_qr ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={o.pay_qr} alt="QRIS pembayaran EClub" className="mx-auto mt-3 w-full max-w-[260px] rounded-xl border border-line bg-white p-2" />
+                      ) : (
+                        <p className="mt-3 text-sm text-muted">Tekan tombol di bawah untuk memilih cara bayar (QRIS, e-wallet, atau virtual account).</p>
+                      )}
+                      <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                        <p className="text-2xl font-extrabold text-heading">Rp{idr(o.pay_total ?? o.base_amount)}</p>
+                        <CopyButton value={String(o.pay_total ?? o.base_amount)} />
+                      </div>
+                      <p className="text-xs text-muted">Nominal sudah ada di dalam QR. Bila aplikasi meminta, tempel nominal ini.</p>
+                      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                        {o.pay_qr && (
+                          <a href={`/api/payments/mutasiku/qr/${o.id}`} download={`QRIS-EClub-${code}.png`} className="btn-primary w-full py-2.5 text-sm">
+                            <Download className="h-4 w-4" /> Unduh QR
+                          </a>
+                        )}
+                        <OpenDetailsButton target="cara-bayar" className="btn-ghost w-full py-2.5 text-sm">
+                          Cara pembayaran
+                        </OpenDetailsButton>
+                      </div>
+                      {o.pay_expires_at && (
+                        <p className="mt-3 text-xs text-muted">
+                          QR berlaku sampai <b className="text-heading">{fmtTime(o.pay_expires_at)} WIB</b>.
+                        </p>
+                      )}
+                    </>
+                  ) : (
+                    <div className="mt-3 space-y-3">
+                      <p className="text-sm text-muted">{gwError ? `QR belum bisa dibuat (${gwError}). Coba lagi sebentar, atau hubungi admin di bawah.` : "QR sebelumnya sudah lewat waktu. Buat QR baru, nominalnya tetap sama."}</p>
+                      <NewQrButton orderId={o.id} action={newMutasikuQr} />
+                    </div>
+                  )}
+                </div>
+                <ol className="grid grid-cols-3 gap-2 text-center text-[11px] font-semibold text-muted">
+                  {["Scan / unduh QR", "Bayar di aplikasi", "Aktif otomatis"].map((t, i) => (
+                    <li key={t} className="rounded-xl bg-paper px-2 py-2.5">
+                      <span className="mx-auto mb-1 grid h-6 w-6 place-items-center rounded-full bg-brand text-white">{i + 1}</span>
+                      {t}
+                    </li>
+                  ))}
+                </ol>
+                <details id="cara-bayar" className="scroll-mt-24 rounded-xl border border-line p-4 open:bg-paper/50">
+                  <summary className="cursor-pointer text-sm font-semibold text-heading">Cara pembayaran</summary>
+                  <div className="mt-3 space-y-4 text-sm leading-relaxed text-ink">
+                    <div>
+                      <p className="font-bold text-heading">A. Scan dari HP lain / layar laptop</p>
+                      <ol className="mt-1 list-decimal space-y-0.5 pl-5">
+                        <li>Buka aplikasi bank atau e-wallet (GoPay, OVO, DANA, ShopeePay, m-banking).</li>
+                        <li>Pilih menu <b>Scan / Bayar QRIS</b>, arahkan ke QR di atas.</li>
+                        <li>Cek nominal Rp{idr(o.pay_total ?? o.base_amount)}, lalu bayar.</li>
+                      </ol>
+                    </div>
+                    <div>
+                      <p className="font-bold text-heading">B. Bayar dari HP yang sama</p>
+                      <ol className="mt-1 list-decimal space-y-0.5 pl-5">
+                        <li>Tekan <b>Unduh QR</b>. Gambar tersimpan di galeri.</li>
+                        <li>Buka aplikasi bank atau e-wallet, pilih <b>Scan QRIS</b>.</li>
+                        <li>Tekan ikon <b>galeri / gambar</b> di layar scan, pilih QR tadi, lalu bayar.</li>
+                      </ol>
+                    </div>
+                    <p>Selesai bayar? Kembali ke halaman ini. Paket aktif sendiri dalam hitungan detik, tanpa kirim bukti.</p>
+                    {adminWa.length > 8 && (
+                      <a href={`https://wa.me/${adminWa}?text=${helpText}`} target="_blank" rel="noopener noreferrer" className="btn w-full bg-[#25D366] py-3 text-white hover:brightness-95">
+                        <MessageCircle className="h-4 w-4" /> Ada kendala? Hubungi admin
+                      </a>
+                    )}
+                    {showManual && (
+                      <div className="space-y-5 border-t border-line pt-4">
+                        <p className="text-xs leading-relaxed text-muted">
+                          Tidak bisa pakai QRIS? Transfer tepat <b className="text-heading">Rp{idr(o.amount)}</b> (3 angka terakhir = kode unik), lalu kirim bukti lewat WhatsApp. Cara ini dicek admin, jadi lebih lama.
+                        </p>
+                        {manualBlock}
+                      </div>
+                    )}
+                  </div>
+                </details>
+              </>
+            ) : (
+              manualBlock
             )}
             {!userWa && !isDemoMode && <SaveWaForm orderId={o.id} action={saveOrderWa} />}
             <p className="flex items-center gap-2 text-sm text-muted">
               <Clock className="h-4 w-4" /> Bayar sebelum {fmt(o.expires_at)} WIB · Kode pesanan <b className="text-heading">{code}</b>
             </p>
             <p className="rounded-xl border border-dashed border-line p-4 text-xs leading-relaxed text-muted">
-              {manual
+              {gw
+                ? "Setelah QRIS dibayar, halaman ini berubah sendiri dalam hitungan detik dan paket langsung aktif. Anda boleh menutup halaman ini; kami juga mengabari lewat WhatsApp dan email."
+                : manual
                 ? "Setelah admin memeriksa bukti pembayaran (biasanya kurang dari 1×24 jam pada hari kerja), paket Anda aktif dan halaman ini berubah otomatis. Kami juga mengabari lewat WhatsApp."
                 : "Halaman ini akan berubah otomatis setelah pembayaran terdeteksi (biasanya 5–15 menit setelah transfer). Anda boleh menutup halaman ini; paket tetap aktif otomatis."}
             </p>

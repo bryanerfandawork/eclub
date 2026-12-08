@@ -1,3 +1,4 @@
+import { payAutoFor } from "@/lib/payments/mutasiku";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendWa, waConfigured } from "@/lib/whatsapp";
@@ -22,6 +23,11 @@ export async function GET(request: Request) {
   if (!admin) return NextResponse.json({ ok: false, error: "not configured" }, { status: 500 });
 
   const today = todayJakarta();
+  // Tugas Rutin (SQL 054): cadangan bila jadwal pg_cron 00.01 WIB belum aktif. Error = SQL belum jalan, abaikan.
+  await admin.rpc("ws_repeat_run", { p_ws: null }).then(
+    () => undefined,
+    () => undefined,
+  );
   const { data: cfg } = await admin.from("app_settings").select("key, value").in("key", ["wa_daily_max", "renewal_days", "birthday_promo", "push_morning", "push_morning_title"]);
   const setting = (k: string) => (cfg ?? []).find((c) => c.key === k)?.value as unknown;
 
@@ -88,12 +94,13 @@ export async function GET(request: Request) {
   // Pengingat pesanan yang belum dibayar (notifikasi transaksi: cukup nomor WA tersimpan, tanpa opt-in harian).
   const { data: pend } = await admin
     .from("orders")
-    .select("id, user_id, title, amount")
+    .select("id, user_id, title, amount, base_amount")
     .eq("status", "pending")
     .gt("expires_at", new Date().toISOString())
     .lt("created_at", new Date(Date.now() - 3 * 3_600_000).toISOString())
     .limit(50);
   const reminded = new Set<string>();
+  const autoPay = await payAutoFor(admin);
   for (const o of pend ?? []) {
     if (sent >= MAX_PER_RUN || reminded.has(o.user_id)) continue;
     const { data: logs } = await admin.from("notification_log").select("id").eq("user_id", o.user_id).eq("kind", "order_reminder").gte("created_at", new Date(Date.now() - 20 * 3_600_000).toISOString()).limit(1);
@@ -101,7 +108,12 @@ export async function GET(request: Request) {
     const { data: pr } = await admin.from("profiles").select("full_name, whatsapp").eq("id", o.user_id).maybeSingle();
     if (!pr?.whatsapp) continue;
     const name = (pr.full_name || "Sahabat").split(" ")[0];
-    const ok = await sendWa(pr.whatsapp, `Halo ${name}, pesanan *${o.title}* (Rp${o.amount.toLocaleString("id-ID")}) masih menunggu pembayaran. Lanjutkan di sini:\n${SITE}/pesanan/${o.id}\n\nSudah bayar? Kirim bukti lewat tombol "Konfirmasi via WhatsApp" di halaman itu.`);
+    const ok = await sendWa(
+      pr.whatsapp,
+      autoPay
+        ? `Halo ${name}, pesanan *${o.title}* (Rp${(o.base_amount ?? o.amount).toLocaleString("id-ID")}) masih menunggu pembayaran. Tinggal scan QRIS di sini, aktif otomatis:\n${SITE}/pesanan/${o.id}`
+        : `Halo ${name}, pesanan *${o.title}* (Rp${o.amount.toLocaleString("id-ID")}) masih menunggu pembayaran. Lanjutkan di sini:\n${SITE}/pesanan/${o.id}\n\nSudah bayar? Kirim bukti lewat tombol "Konfirmasi via WhatsApp" di halaman itu.`,
+    );
     await admin.from("notification_log").insert({ user_id: o.user_id, kind: "order_reminder", status: ok ? "sent" : "failed" });
     reminded.add(o.user_id);
     if (ok) sent++;

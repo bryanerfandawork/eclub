@@ -90,6 +90,9 @@ All accounts below belong to Ridha (GitHub account `bryanerfandawork`). The old 
 | `RESEND_API_KEY` | **not set yet** (added 22 Nov) | order emails (created / paid / cancelled) via Resend API, `src/lib/email.ts`; skipped silently if missing |
 | `ANTHROPIC_API_KEY` | **not set** | AI Companion |
 | `MOOTA_WEBHOOK_SECRET` | not set (Moota paused) | Moota webhook |
+| `MUTASIKU_API_KEY` | set by Ridha (Dec 2026) | Mutasiku QRIS: create payments + status check |
+| `MUTASIKU_WEBHOOK_SECRET` | set by Ridha | Mutasiku webhook signature (X-Webhook-Signature) |
+| `MUTASIKU_ACCOUNT_ID` / `MUTASIKU_TYPE` | optional | empty = first QRIS merchant account (ShopeePay Merchant), type QRIS-DYNAMIC; `GATEWAY` = Mutasiku Payment Gateway |
 | `NEXT_PUBLIC_SITE_URL` | optional | defaults to https://www.eclub.co.id |
 
 After changing env variables, **Redeploy** in Vercel.
@@ -130,6 +133,7 @@ After changing env variables, **Redeploy** in Vercel.
   - Limits come from the `plan_features` table (null = unlimited, 0 = locked) and are edited in Admin.
   - Prices are set in `app_settings`.
   - Purchase pages are `/paket` and `/beli/*`. `/pesanan/[id]` shows the unique transfer amount for an order.
+- **Mutasiku QRIS** (PR Dec 2026, SQL 058): Admin > Paket > Cara konfirmasi bayar = "Otomatis: QRIS Mutasiku". `/pesanan/[id]` creates a dynamic QRIS per order (amount = base_amount after coupon; recreated when coupon changes it; "Buat QR baru" after expiry), polls status every 10 s, webhook `/api/payments/mutasiku` (`payment.completed`, re-checked via GET /payments/status) → RPC `apply_gateway_payment` → `fulfill_order` (commission/coupon/trial logic unchanged). Manual bank transfer stays as fallback inside the page. Status card + test QR Rp1.000 in Admin > Paket. Copy (landing FAQ/pricing strip, /beli, WA/email/cron reminders) switches via `payAuto`/`payAutoFor`.
 - **Moota payments** (code ready, paused):
   - Each order gets a unique code (+1 to 499 added to the price).
   - Webhook: `/api/payments/moota` checks an HMAC of the request, then calls `apply_bank_mutation`, which calls `fulfill_order`.
@@ -189,7 +193,7 @@ After changing env variables, **Redeploy** in Vercel.
 - **Logo dari admin**: Admin > Pengaturan > Logo EClub uploads `logo_url` (light bg), `logo_dark_url` (maroon bg), `icon_url` (square, favicon/PWA/manifest) to the `assets` bucket. `BrandProvider` in the root layout feeds `Logo`/`LogoMark`. Stable URL for emails: `/api/brand/logo?v=dark|light|icon` (302 to the uploaded file or the default).
 - **Legal & SEO**: `/kebijakan-privasi`, `/syarat-ketentuan` (contact from admin_whatsapp setting), consent line on signup, `robots.ts`, `sitemap.ts` (includes articles).
 - AI Companion button is hidden from members while ANTHROPIC_API_KEY is missing (admins still see it).
-- **Landing page** (`src/app/page.tsx`): funnel order: hero (CTA Cek Posisi) -> pains -> dream calculator lead magnet (`DreamCalc`, no login) -> philosophy -> 12 features -> SEF map -> 4-step journey -> testimonials (real only) -> pricing + table -> classes/mentoring -> nearest events (`public_events`, anon) -> affiliate -> kolaborasi form -> FAQ -> CTA.
+- **Landing page** (`src/app/page.tsx`, reordered 8 Dec 2026 "semua dalam satu genggaman"): hero (all-in-one + Plus per day) -> untuk siapa (6 personas, not only business) -> masalah (too many separate apps) -> #semua WOW grid from `src/lib/all-in-one.ts` (also feeds feature count; details toggle holds FEATURE_GROUPS) -> #terhubung personal-growth differentiation + dream chain -> #hemat price anchor (public price ranges + `perDayPrice(yearly)` vs `PARKIR_MOTOR`; uses after-coupon price when general coupon active, always says "dengan kupon") -> Pro AI -> harian highlights (`landing_highlights`) -> betah -> keuangan (+ Asisten Catat demo) -> Aktivitas -> karier (CV, Gaya Diri, 8 Wheel) -> Bisnisku/Etalase -> perangkat -> DreamCalc -> SEF -> 5 langkah -> kelas/mentoring -> events -> testimonials (real only) -> affiliate -> pricing + table -> FAQ -> CTA -> kolaborasi form. /paket Plus card shows the same per-day line.
 
 - **WhatsApp (Fonnte), transactional only**: order created (buyer + admin), unpaid > 3 hours reminder, paid, cancelled, birthday promo, Plus renewal (`renewal_days`, default 7,3,1, plus day after expiry), mentoring/event reminders within 24h, affiliate notices, event city announcements. Sent by actions and the 07:00 cron (`/api/cron/daily`, cap `wa_daily_max`), logged in `notification_log`.
 - **Order page (22 Nov)**: QRIS download button; bank accounts parsed from `app_settings.bank_accounts` (one per line "BANK number a.n. holder", `src/lib/banks.ts`) and shown per bank with a coloured bank badge and a copy button. Buyer always gets WA + email info on "Beli" (also when an unpaid order is reused); admin WA only for new orders.
@@ -240,6 +244,7 @@ All files are in `supabase/`. **Everything is run except `008_ai_companion.sql` 
 | `022_fin_pockets.sql` | Kantong keuangan: `fin_pockets` (wallet personal/business, type cash/bank/ewallet/other, provider key), `fin_transactions.pocket_id/to_pocket_id` (transfer within one wallet allowed between different pockets), default pockets + backfill for existing users, RPC `fin_pocket_balances()`, `fin_checks` ("tidak ada transaksi hari ini"), plan feature `fin_pockets` free 2. App falls back to old 2-wallet mode until run. | ⏳ **not run yet** (added 23 Nov) |
 | `021_daily_assistant.sql` | Asisten harian: table `works` (pekerjaan/aktivitas → dream), `habits.dream_id`, `daily_actions` status open/done/closed + `work_id`, `origin_date`, `followups`, `closed_at`; plan feature `daily_action` free 3/day; `profiles.ref_code_changed` + RPC `set_my_ref_code` (Plus, once, only if unused, unique). App falls back gracefully until run. | ⏳ **not run yet** (added 22 Nov) |
 | `018_blasting_users.sql` | `blasts` history, `profiles.email_opt_out`, RPCs `admin_blast_features/feature_users/tests/courses`; `profiles.last_seen_at` + `touch_last_seen()` (called by the app layout), `admin_users(search, sort, dir, lim, off)` | ⏳ **not run yet** (added 22 Nov) |
+| `052_ws_pengelola.sql` | Peran **Pengelola** Aktivitas (dulu Editor, DB tetap `admin`): `ws_admin_ok` = Plus sendiri ATAU pemilik Plus, jadi pemilik Plus bisa mengangkat akun gratis (asisten); `ws_people.plus` = bisa jadi Pengelola. `delete_requested_by/at` di ws_tasks, ws_sections, ws_goals; hapus tugas/tahapan + batalkan target hanya pemilik (policy + trigger `ws_goals_drop_guard`), Pengelola minta izin (actions `deleteOrAsk`/`decideDelete`). | ⏳ belum |
 
 New migrations go in `supabase/018_*.sql` and onward. Every migration must include explicit `GRANT` statements (to `authenticated`, `anon` where needed, and `service_role`), because "Grant API access" was unchecked when the project was created. Seed inserts should be idempotent (`on conflict do nothing`).
 

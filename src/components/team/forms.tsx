@@ -10,34 +10,119 @@ import { ACT_PRESETS, CUSTOM, ICONS, hasDream, hasEnd, levelEx, levelIdeas, leve
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
 import type { FormState } from "@/app/actions/auth";
+import { RepeatFields, type ChecklistTpl } from "./repeat";
+import { isoDay } from "@/lib/repeat";
 
 type Opt = { id: string; name: string };
 type Person = { id: string; name: string; pending?: boolean };
-/** Orang yang bisa di-@mention. */
-export type Mention = { u: string; name: string };
+/** Orang yang bisa di-@mention. `u` = username (boleh kosong: pakai nama). */
+export type Mention = { id: string; u: string | null; name: string };
 
-/** Deretan chip @nama: ketuk untuk menyebut orang di komentar/pesan (dapat notifikasi HP). */
-function MentionBar({ people, target }: { people: Mention[]; target: React.RefObject<HTMLTextAreaElement | null> }) {
-  if (!people.length) return null;
+const tagOf = (p: Mention) => p.u ?? p.name.replace(/\s+/g, "");
+
+/**
+ * Kotak tulis dengan saran @anggota: ketik @ → muncul semua anggota, ketik @bud → tinggal yang cocok.
+ * Orang yang dipilih ikut dikirim (mention_ids) supaya dapat notifikasi HP, walau belum punya username.
+ */
+function MentionBox({ people, name, placeholder, maxLength, clear }: { people: Mention[]; name: string; placeholder: string; maxLength: number; clear: unknown }) {
+  const box = useRef<HTMLTextAreaElement>(null);
+  const [text, setText] = useState("");
+  const [q, setQ] = useState<string | null>(null);
+  const [at, setAt] = useState(0);
+  const [hi, setHi] = useState(0);
+  const [picked, setPicked] = useState<Mention[]>([]);
+
+  useEffect(() => {
+    if (clear) {
+      setText("");
+      setPicked([]);
+      setQ(null);
+    }
+  }, [clear]);
+
+  const look = (v: string, caret: number) => {
+    const m = /(^|\s)@([\p{L}0-9_.]*)$/u.exec(v.slice(0, caret));
+    if (m) {
+      setQ(m[2].toLowerCase());
+      setAt(caret - m[2].length - 1);
+      setHi(0);
+    } else setQ(null);
+  };
+
+  const list =
+    q === null
+      ? []
+      : people
+          .filter((p) => !q || (p.u ?? "").toLowerCase().startsWith(q) || p.name.toLowerCase().split(/\s+/).some((w) => w.startsWith(q)) || tagOf(p).toLowerCase().includes(q))
+          .slice(0, 8);
+
+  const pick = (p: Mention) => {
+    const el = box.current;
+    const caret = el?.selectionStart ?? text.length;
+    const ins = `@${tagOf(p)} `;
+    const v = text.slice(0, at) + ins + text.slice(caret);
+    setText(v.slice(0, maxLength));
+    setPicked((x) => (x.some((y) => y.id === p.id) ? x : [...x, p]));
+    setQ(null);
+    requestAnimationFrame(() => {
+      el?.focus();
+      const pos = at + ins.length;
+      el?.setSelectionRange(pos, pos);
+    });
+  };
+
   return (
-    <div className="flex flex-wrap items-center gap-1.5 text-xs">
-      <span className="text-muted">Sebut:</span>
-      {people.map((p) => (
-        <button
-          key={p.u}
-          type="button"
-          onClick={() => {
-            const el = target.current;
-            if (!el) return;
-            const pre = el.value && !/\s$/.test(el.value) ? " " : "";
-            el.value = `${el.value}${pre}@${p.u} `;
-            el.focus();
-          }}
-          className="rounded-full border border-line bg-white px-2 py-0.5 font-semibold text-heading hover:border-gold"
-        >
-          @{p.name}
-        </button>
-      ))}
+    <div className="relative min-w-0 flex-1">
+      {picked
+        .filter((p) => text.includes(`@${tagOf(p)}`))
+        .map((p) => (
+          <input key={p.id} type="hidden" name="mention_ids" value={p.id} />
+        ))}
+      {list.length > 0 && (
+        <ul role="listbox" className="absolute bottom-full left-0 z-20 mb-1 max-h-60 w-full overflow-y-auto rounded-xl border border-line bg-white py-1 shadow-soft">
+          {list.map((p, i) => (
+            <li key={p.id}>
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => pick(p)}
+                className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm ${i === hi ? "bg-gold-soft" : "hover:bg-paper"}`}
+              >
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand/10 text-xs font-bold text-brand">{p.name.slice(0, 1).toUpperCase()}</span>
+                <span className="min-w-0">
+                  <span className="block truncate font-semibold text-heading">{p.name}</span>
+                  <span className="block truncate text-xs text-muted">@{tagOf(p)}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <textarea
+        ref={box}
+        name={name}
+        rows={2}
+        value={text}
+        onChange={(e) => {
+          setText(e.target.value);
+          look(e.target.value, e.target.selectionStart ?? e.target.value.length);
+        }}
+        onClick={(e) => look(text, e.currentTarget.selectionStart ?? text.length)}
+        onBlur={() => setTimeout(() => setQ(null), 150)}
+        onKeyDown={(e) => {
+          if (!list.length) return;
+          if (e.key === "Escape") return setQ(null);
+          if (!["ArrowDown", "ArrowUp", "Enter", "Tab"].includes(e.key)) return;
+          e.preventDefault();
+          if (e.key === "ArrowDown") setHi((h) => (h + 1) % list.length);
+          else if (e.key === "ArrowUp") setHi((h) => (h - 1 + list.length) % list.length);
+          else pick(list[hi]);
+        }}
+        className="input text-sm"
+        placeholder={placeholder}
+        maxLength={maxLength}
+        required
+      />
     </div>
   );
 }
@@ -69,18 +154,21 @@ function TaskFields({
   fixedSection,
   level = "Tahapan",
   collab = false,
+  repeat,
 }: {
   people: Person[];
   sections: Opt[] | null;
   goals: Opt[];
   me?: string;
-  d?: { assignee_id: string | null; section_id?: string | null; goal_id?: string | null; important?: boolean; repeat?: string | null; helpers?: string[] };
+  d?: { assignee_id: string | null; section_id?: string | null; goal_id?: string | null; important?: boolean; helpers?: string[] };
   /** SQL 028 aktif: bisa ajak lebih dari 1 orang. */
   collab?: boolean;
   /** Form di dalam kartu tahapan/area: sudah pasti. */
   fixedSection?: string;
   /** "Tahapan" (project) atau "Area kerja" (perusahaan). */
   level?: string;
+  /** Pilihan Tugas Rutin (SQL 054). Tidak diisi = disembunyikan. */
+  repeat?: React.ReactNode;
 }) {
   return (
     <>
@@ -147,18 +235,13 @@ function TaskFields({
               ))}
             </select>
           )}
-          <select name="repeat" className="input w-auto text-sm" defaultValue={d?.repeat ?? ""} aria-label="Berulang">
-            <option value="">Sekali saja</option>
-            <option value="daily">🔁 Setiap hari</option>
-            <option value="weekly">🔁 Setiap minggu</option>
-            <option value="monthly">🔁 Setiap bulan</option>
-          </select>
           <input type="hidden" name="important_field" value="1" />
           <label className="flex items-center gap-2 text-sm font-semibold text-heading">
             <input type="checkbox" name="important" defaultChecked={d?.important} className="h-4 w-4 accent-[#8B2220]" /> Penting
           </label>
         </div>
       )}
+      {repeat}
     </>
   );
 }
@@ -443,9 +526,12 @@ export function AddTaskForm({
   collapsed = false,
   level,
   collab,
+  templates,
 }: {
   ws: string;
   collab?: boolean;
+  /** Template checklist untuk Tugas Rutin. undefined = SQL 054 belum jalan (pilihan rutin disembunyikan). */
+  templates?: ChecklistTpl[];
   people: Person[];
   me: string;
   today: string;
@@ -461,6 +547,15 @@ export function AddTaskForm({
   const ref = useResetOnSuccess(state);
   const [more, setMore] = useState(false);
   const [open, setOpen] = useState(!collapsed);
+  const [rep, setRep] = useState("");
+  const [start, setStart] = useState(today);
+  const [round, setRound] = useState(0);
+  useEffect(() => {
+    if (!state?.message) return;
+    setRep("");
+    setStart(today);
+    setRound((n) => n + 1);
+  }, [state, today]);
   if (!open)
     return (
       <button type="button" onClick={() => setOpen(true)} className="mt-3 w-full rounded-xl border border-dashed border-line py-2.5 text-sm font-semibold text-muted hover:border-gold hover:text-heading">
@@ -471,16 +566,29 @@ export function AddTaskForm({
     <form ref={ref} action={action} className="mt-3 space-y-2 rounded-2xl bg-paper p-3.5">
       <input type="hidden" name="ws" value={ws} />
       <input name="title" className="input" placeholder="Tugas, mis. Mendaftarkan NIB / Press pin order 50 pcs" maxLength={160} required autoFocus={collapsed} />
-      <TaskFields people={people} sections={sections} goals={goals} me={me} fixedSection={section} level={level} collab={collab} />
+      <TaskFields
+        people={people}
+        sections={sections}
+        goals={goals}
+        me={me}
+        fixedSection={section}
+        level={level}
+        collab={collab}
+        repeat={templates && <RepeatFields key={round} templates={templates} startDay={isoDay(start)} onChange={setRep} />}
+      />
       <div className="grid grid-cols-2 gap-2">
         <label className="block">
-          <span className="text-xs text-muted">Mulai dikerjakan</span>
-          <input type="date" name="plan_date" defaultValue={today} min={today} className="input text-sm" />
+          <span className="text-xs text-muted">{rep ? "Mulai tanggal" : "Mulai dikerjakan"}</span>
+          <input type="date" name="plan_date" value={start} onChange={(e) => setStart(e.target.value || today)} min={today} className="input text-sm" />
         </label>
-        <label className="block">
-          <span className="text-xs text-muted">Deadline *</span>
-          <input type="date" name="due_date" min={today} className="input text-sm" required />
-        </label>
+        {rep ? (
+          <p className="self-end pb-2 text-xs text-muted">Deadline otomatis: hari itu juga.</p>
+        ) : (
+          <label className="block">
+            <span className="text-xs text-muted">Deadline *</span>
+            <input type="date" name="due_date" min={today} className="input text-sm" required />
+          </label>
+        )}
       </div>
       {more ? (
         <textarea name="description" rows={3} className="input text-sm" placeholder="Detail tugas (opsional)" maxLength={2000} />
@@ -490,7 +598,7 @@ export function AddTaskForm({
         </button>
       )}
       <div className="flex gap-2">
-        <SubmitButton className="btn-primary flex-1">Tambah tugas</SubmitButton>
+        <SubmitButton className="btn-primary flex-1">{rep ? "Buat tugas rutin" : "Tambah tugas"}</SubmitButton>
         {collapsed && (
           <button type="button" onClick={() => setOpen(false)} className="btn-ghost">
             Tutup
@@ -510,14 +618,17 @@ export function EditTaskForm({
   goals,
   level,
   collab,
+  repeatReady,
 }: {
   ws: string;
   collab?: boolean;
-  task: { id: string; title: string; description: string | null; assignee_id: string | null; plan_date: string; due_date: string | null; section_id?: string | null; goal_id?: string | null; important?: boolean; repeat?: string | null; helpers?: string[] };
+  task: { id: string; title: string; description: string | null; assignee_id: string | null; plan_date: string; due_date: string | null; section_id?: string | null; goal_id?: string | null; important?: boolean; helpers?: string[]; repeat_id?: string | null };
   people: Person[];
   sections: Opt[] | null;
   goals: Opt[];
   level?: string;
+  /** SQL 054 aktif: tugas biasa bisa dijadikan rutin. */
+  repeatReady?: boolean;
 }) {
   const [state, action] = useActionState<FormState, FormData>(updateTask, undefined);
   return (
@@ -532,7 +643,24 @@ export function EditTaskForm({
         <span className="label">Detail</span>
         <textarea name="description" rows={3} defaultValue={task.description ?? ""} className="input text-sm" maxLength={2000} />
       </label>
-      <TaskFields people={people} sections={sections} goals={goals} d={task} level={level} collab={collab} />
+      <TaskFields
+        people={people}
+        sections={sections}
+        goals={goals}
+        d={task}
+        level={level}
+        collab={collab}
+        repeat={
+          task.repeat_id ? (
+            <p className="text-xs text-muted">🔁 Ini tugas rutin. Jadwal & checklist tiap kali diatur di halaman tugas rutinnya (lihat kartu 🔁 di atas).</p>
+          ) : repeatReady ? (
+            <div>
+              <RepeatFields withItems={false} startDay={isoDay(task.plan_date)} />
+              <p className="mt-1 text-[11px] text-muted">Pilih 🔁 untuk menjadikan tugas ini rutin. Checklist-nya sekarang ikut terbawa tiap kali.</p>
+            </div>
+          ) : null
+        }
+      />
       <div className="grid grid-cols-2 gap-2">
         <label className="block">
           <span className="text-xs text-muted">Jadwal dikerjakan</span>
@@ -552,19 +680,18 @@ export function EditTaskForm({
 export function CommentForm({ ws, task, mentions = [] }: { ws: string; task: string; mentions?: Mention[] }) {
   const [state, action] = useActionState<FormState, FormData>(addComment, undefined);
   const ref = useResetOnSuccess(state);
-  const box = useRef<HTMLTextAreaElement>(null);
   return (
     <form ref={ref} action={action} className="space-y-2">
       <input type="hidden" name="ws" value={ws} />
       <input type="hidden" name="task" value={task} />
       <div className="flex items-end gap-2">
-        <textarea ref={box} name="body" rows={2} className="input text-sm" placeholder="Tulis komentar… ketik @username untuk menyebut orang" maxLength={1000} required />
+        <MentionBox people={mentions} name="body" placeholder={mentions.length ? "Tulis komentar… ketik @ untuk menyebut anggota" : "Tulis komentar…"} maxLength={1000} clear={state?.message ? state : null} />
         <SubmitButton className="btn-primary shrink-0 px-3" pendingText="">
           <Send className="h-4 w-4" />
           <span className="sr-only">Kirim</span>
         </SubmitButton>
       </div>
-      <MentionBar people={mentions} target={box} />
+      {mentions.length > 0 && <p className="text-[11px] text-muted">Ketik @ lalu pilih nama. Yang disebut langsung dapat notifikasi di HP.</p>}
       {state?.error && <FormMessage state={state} />}
     </form>
   );
@@ -753,18 +880,17 @@ export function ItemForm({ ws, task }: { ws: string; task: string }) {
 export function MessageForm({ ws, mentions = [] }: { ws: string; mentions?: Mention[] }) {
   const [state, action] = useActionState<FormState, FormData>(postMessage, undefined);
   const ref = useResetOnSuccess(state);
-  const box = useRef<HTMLTextAreaElement>(null);
   return (
     <form ref={ref} action={action} className="space-y-2">
       <input type="hidden" name="ws" value={ws} />
       <div className="flex items-end gap-2">
-        <textarea ref={box} name="body" rows={2} className="input text-sm" placeholder="Tulis pesan untuk semua anggota… ketik @username untuk menyebut orang" maxLength={2000} required />
+        <MentionBox people={mentions} name="body" placeholder={mentions.length ? "Tulis pesan untuk semua anggota… ketik @ untuk menyebut orang" : "Tulis pesan untuk semua anggota…"} maxLength={2000} clear={state?.message ? state : null} />
         <SubmitButton className="btn-primary shrink-0 px-3" pendingText="">
           <Send className="h-4 w-4" />
           <span className="sr-only">Kirim</span>
         </SubmitButton>
       </div>
-      <MentionBar people={mentions} target={box} />
+      {mentions.length > 0 && <p className="text-[11px] text-muted">Ketik @ lalu pilih nama. Yang disebut langsung dapat notifikasi di HP.</p>}
       {state?.error && <FormMessage state={state} />}
     </form>
   );

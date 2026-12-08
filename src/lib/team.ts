@@ -5,6 +5,7 @@ import { createClient } from "./supabase/server";
 import { getMe } from "./me";
 import { getAccount, getFeatures, isAdmin } from "./plans";
 import type { WsKind } from "./activity";
+import type { RepeatRule } from "./repeat";
 export { levelName, wsIcon, wsKindLabel } from "./activity";
 
 export type WsRole = "owner" | "admin" | "member";
@@ -56,16 +57,21 @@ export type TeamTask = {
   helpers?: string[];
   proof_link?: string | null;
   proof_note?: string | null;
+  /** Kolom SQL 052: Pengelola minta izin hapus ke pemilik. */
+  delete_requested_by?: string | null;
+  delete_requested_at?: string | null;
+  /** Kolom SQL 054: tugas ini dibuat otomatis dari aturan Tugas Rutin. */
+  repeat_id?: string | null;
+  repeat_date?: string | null;
 };
 /** Saya penanggung jawab atau ikut mengerjakan tugas ini? */
 export const onTask = (t: Pick<TeamTask, "assignee_id" | "helpers">, uid: string) => t.assignee_id === uid || (t.helpers ?? []).includes(uid);
 export type TaskItem = { id: string; task_id: string; title: string; done: boolean; sort: number; /** SQL 028: di-CC ke orang lain. */ assignee_id?: string | null; plan_date?: string | null; done_at?: string | null };
 export type TeamMessage = { id: string; user_id: string; body: string; created_at: string };
-export const REPEAT_LABEL = { daily: "Setiap hari", weekly: "Setiap minggu", monthly: "Setiap bulan" } as const;
 /** Kolom papan: Belum mulai → Dikerjakan → Selesai. */
 export const boardCol = (t: Pick<TeamTask, "status" | "started_at">) => (t.status === "done" ? "done" : t.status === "closed" ? "closed" : t.started_at ? "doing" : "todo");
-export type Section = { id: string; name: string; sort: number };
-export type Goal = { id: string; title: string; target_value: number | null; current_value: number; unit: string | null; due_date: string | null; status: "active" | "achieved" | "dropped" };
+export type Section = { id: string; name: string; sort: number; delete_requested_by?: string | null };
+export type Goal = { id: string; title: string; target_value: number | null; current_value: number; unit: string | null; due_date: string | null; status: "active" | "achieved" | "dropped"; delete_requested_by?: string | null };
 
 /** Perlu tindakan: belum selesai padahal jadwal atau tenggatnya sudah lewat. */
 export const isLate = (t: Pick<TeamTask, "status" | "plan_date" | "due_date">, today: string) => t.status === "open" && (t.plan_date < today || (!!t.due_date && t.due_date < today));
@@ -76,7 +82,7 @@ export type TaskComment = { id: string; task_id: string; user_id: string; body: 
 export type Invite = { workspace_id: string; name: string; kind: string; inviter: string; created_at: string; icon?: string | null; kind_label?: string | null };
 export type Notice = { id: string; title: string; body: string | null; url: string | null; read_at: string | null; created_at: string };
 
-export const ROLE_LABEL: Record<WsRole, string> = { owner: "Pemilik", admin: "Editor", member: "Anggota" };
+export const ROLE_LABEL: Record<WsRole, string> = { owner: "Pemilik", admin: "Pengelola", member: "Anggota" };
 export const canManage = (r?: WsRole | null) => r === "owner" || r === "admin";
 
 export type TeamState = {
@@ -120,10 +126,23 @@ export const getTeamState = cache(async (): Promise<TeamState> => {
   };
 });
 
+/**
+ * Tugas Rutin (SQL 054): buat tugas hari ini dari aturan rutin di semua aktivitas saya.
+ * Jadwal otomatis (pg_cron) sudah melakukannya tiap 00.01 WIB; ini cadangan saat halaman dibuka. Sekali per request.
+ */
+export const runRepeats = cache(async () => {
+  if (isDemoMode) return;
+  const { user } = await getMe();
+  if (!user) return;
+  const supabase = await createClient();
+  await supabase.rpc("ws_repeat_run", { p_ws: null });
+});
+
 export const getMyWorkspaces = cache(async (): Promise<MyWorkspace[]> => {
   if (isDemoMode) return [];
   const { user } = await getMe();
   if (!user) return [];
+  await runRepeats();
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("workspace_members")
@@ -156,13 +175,15 @@ export async function getWorkspace(id: string) {
   if (isDemoMode || !/^[0-9a-f-]{36}$/.test(id)) return null;
   const { user } = await getMe();
   if (!user) return null;
+  await runRepeats();
   const supabase = await createClient();
-  const [{ data: ws }, { data: people }, { data: tasks }, sec, gl] = await Promise.all([
+  const [{ data: ws }, { data: people }, { data: tasks }, sec, gl, rp] = await Promise.all([
     supabase.from("workspaces").select("*").eq("id", id).maybeSingle(),
     supabase.rpc("ws_people", { p_ws: id }),
     supabase.from("ws_tasks").select("*").eq("workspace_id", id).order("plan_date").order("created_at").limit(1000),
-    supabase.from("ws_sections").select("id, name, sort").eq("workspace_id", id).eq("archived", false).order("sort").order("created_at"),
-    supabase.from("ws_goals").select("id, title, target_value, current_value, unit, due_date, status").eq("workspace_id", id).neq("status", "dropped").order("created_at"),
+    supabase.from("ws_sections").select("*").eq("workspace_id", id).eq("archived", false).order("sort").order("created_at"),
+    supabase.from("ws_goals").select("*").eq("workspace_id", id).neq("status", "dropped").order("created_at"),
+    supabase.from("ws_repeats").select("*").eq("workspace_id", id).order("active", { ascending: false }).order("created_at"),
   ]);
   if (!ws) return null;
   const ppl = (people ?? []) as Person[];
@@ -183,7 +204,7 @@ export async function getWorkspace(id: string) {
   return {
     ws: ws as Workspace & { dream_id?: string | null },
     people: ppl,
-    // Editor yang Plus-nya habis: haknya kembali seperti anggota (database juga begitu, SQL 027).
+    // Pengelola tanpa Plus (pemilik & dirinya sama-sama tidak Plus): haknya seperti anggota (SQL 027/052).
     role: (me.role === "admin" && me.plus === false ? "member" : me.role) as WsRole,
     me: user.id,
     tasks: (tasks ?? []) as TeamTask[],
@@ -193,6 +214,8 @@ export async function getWorkspace(id: string) {
     /** SQL 028 aktif: banyak pengerjaan, bukti, CC checklist. */
     collab: "require_proof" in (ws as object),
     sections: sec.error ? null : ((sec.data ?? []) as Section[]),
+    /** Aturan Tugas Rutin (SQL 054). null = SQL belum dijalankan. */
+    repeats: rp.error ? null : ((rp.data ?? []) as RepeatRule[]).map((r) => ({ ...r, items: Array.isArray(r.items) ? r.items.map(String) : [], days: (r.days ?? []).map(Number) })),
     goals: gl.error ? [] : ((gl.data ?? []) as Goal[]).map((g) => ({ ...g, target_value: g.target_value === null ? null : Number(g.target_value), current_value: Number(g.current_value) })),
   };
 }
@@ -217,6 +240,7 @@ export const getMyTeamTasks = cache(async (today: string, tomorrow: string): Pro
   if (isDemoMode) return [];
   const { user } = await getMe();
   if (!user) return [];
+  await runRepeats();
   const supabase = await createClient();
   const startJkt = new Date(`${today}T00:00:00+07:00`).toISOString();
   const when = `and(status.eq.open,plan_date.lte.${tomorrow}),and(status.eq.done,done_at.gte."${startJkt}")`;
@@ -343,3 +367,16 @@ export const getCreateAllowance = cache(async (): Promise<{ plus: boolean; freeL
   const owned = list.filter((w) => w.role === "owner" && !w.archived).length;
   return { plus, freeLimit, freeLeft: plus ? 0 : Math.max(0, freeLimit - owned) };
 });
+
+export type WsTemplate = { id: string; owner_id: string; workspace_id: string | null; kind: "checklist" | "activity"; name: string; data: { items?: string[]; sections?: { name: string; tasks: { t: string; items?: string[] }[] }[] }; uses: number; created_at: string };
+
+/** Template (SQL 053) yang bisa dipakai di aktivitas ini: milik saya + yang disimpan di aktivitas ini. null = SQL belum jalan. */
+export async function getTemplates(wsId: string, kind: WsTemplate["kind"]): Promise<WsTemplate[] | null> {
+  if (isDemoMode) return null;
+  const { user } = await getMe();
+  if (!user) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("ws_templates").select("*").eq("kind", kind).or(`owner_id.eq.${user.id},workspace_id.eq.${wsId}`).order("uses", { ascending: false }).order("created_at", { ascending: false }).limit(50);
+  if (error) return null;
+  return (data ?? []) as WsTemplate[];
+}

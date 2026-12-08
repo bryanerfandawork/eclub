@@ -1,0 +1,96 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { AlertTriangle, Boxes, Coins, PackageCheck } from "lucide-react";
+import { BizPitch } from "@/components/shop/biz-pitch";
+import { NeedSql } from "@/components/shop/need-sql";
+import { getAccount, isAdmin } from "@/lib/plans";
+import { bizV2Ready, getMyShop, getStockMoves } from "@/lib/shop-server";
+import { getBooks, getPockets } from "@/lib/finance-server";
+import { MOVE_LABEL, lowStock, qtyLabel } from "@/lib/shop";
+import { rupiah } from "@/lib/format";
+import { StockTable, RestockButton } from "./stock-client";
+
+export const metadata = { title: "Stok · Bisnisku" };
+
+export default async function StokPage() {
+  const [{ ready, shop, products }, account] = await Promise.all([getMyShop(), getAccount()]);
+  if (!ready) return <NeedSql n="056" />;
+  if (!shop) redirect("/bisnis");
+  if (!(account.plan === "plus" || isAdmin(account.role))) return <BizPitch />;
+  if (!(await bizV2Ready())) return <NeedSql n="057" />;
+  const [moves, pockets, books] = await Promise.all([getStockMoves(60), getPockets(), getBooks()]);
+  const bookName = (id?: string | null) => (id ? books.find((b) => b.id === id)?.name ?? "Buku" : "Pribadi");
+  const opts = pockets
+    .filter((p) => p.own !== false || p.book_id)
+    .sort((a, b) => Number(b.wallet === "business") - Number(a.wallet === "business"))
+    .map((p) => ({ id: p.id, label: `${p.name} · ${p.wallet === "business" ? bookName(p.book_id) : "Pribadi"}` }));
+  const tracked = products.filter((p) => p.track_stock);
+  const low = tracked.filter(lowStock);
+  const value = tracked.reduce((n, p) => n + Math.max(0, Number(p.stock ?? 0)) * Number(p.cost ?? 0), 0);
+  const name = (id: string | null) => products.find((p) => p.id === id)?.name ?? "Produk terhapus";
+  const lite = products.map((p) => ({ id: p.id, name: p.name, cost: Number(p.cost ?? 0), stock: Number(p.stock ?? 0), track: !!p.track_stock, min: Number(p.min_stock ?? 0), unit: p.unit }));
+
+  return (
+    <>
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="eyebrow">Bisnisku</p>
+          <h1 className="text-2xl font-bold text-heading">Stok & modal</h1>
+          <p className="mt-1 max-w-xl text-sm text-muted">Belanja stok otomatis tercatat sebagai uang keluar &quot;Bahan baku & stok&quot; di Keuangan. Setiap penjualan mengurangi stok sendiri.</p>
+        </div>
+        <RestockButton products={lite} pockets={opts} defaultPocket={shop.pocket_id} />
+      </div>
+
+      <div className="grid grid-cols-3 gap-3">
+        {[
+          { icon: Coins, label: "Nilai stok (modal)", value: rupiah(value) },
+          { icon: Boxes, label: "Produk dipantau", value: `${tracked.length}/${products.length}` },
+          { icon: AlertTriangle, label: "Stok menipis", value: String(low.length), tone: low.length ? "text-danger" : "text-heading" },
+        ].map((s) => (
+          <div key={s.label} className="card p-4">
+            <s.icon className="h-5 w-5 text-gold" />
+            <p className={`mt-2 text-lg font-extrabold lg:text-xl ${s.tone ?? "text-heading"}`}>{s.value}</p>
+            <p className="text-xs text-muted">{s.label}</p>
+          </div>
+        ))}
+      </div>
+
+      {low.length > 0 && (
+        <div className="mt-4 rounded-2xl border border-danger/30 bg-danger/5 p-4 text-sm">
+          <p className="flex items-center gap-2 font-bold text-danger"><AlertTriangle className="h-4 w-4" /> Segera belanja stok</p>
+          <p className="mt-1 text-heading">{low.map((p) => `${p.name} (sisa ${qtyLabel(Number(p.stock))})`).join(", ")}</p>
+        </div>
+      )}
+
+      {products.length === 0 ? (
+        <Link href="/bisnis/produk" className="card mt-5 block border-dashed p-8 text-center text-sm text-muted hover:border-brand/40">
+          <PackageCheck className="mx-auto h-8 w-8 text-gold" />
+          <p className="mt-2 font-bold text-heading">Tambahkan produk dulu</p>
+          Stok dihitung per produk.
+        </Link>
+      ) : (
+        <StockTable products={lite} />
+      )}
+
+      <section className="card mt-5 p-5">
+        <h2 className="font-bold text-heading">Riwayat stok</h2>
+        {moves.length === 0 ? (
+          <p className="mt-2 text-sm text-muted">Belum ada pergerakan stok.</p>
+        ) : (
+          <ul className="mt-2 divide-y divide-line text-sm">
+            {moves.map((m) => (
+              <li key={m.id} className="flex items-center gap-3 py-2">
+                <span className={`w-16 shrink-0 text-right font-bold ${m.qty > 0 ? "text-success" : "text-danger"}`}>{m.qty > 0 ? "+" : ""}{qtyLabel(m.qty)}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold text-heading">{name(m.product_id)}</span>
+                  <span className="block truncate text-xs text-muted">{MOVE_LABEL[m.kind]}{m.note ? ` · ${m.note}` : ""} · {new Date(m.created_at).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" })}</span>
+                </span>
+                {m.kind === "buy" && <span className="text-xs font-semibold text-muted">{rupiah(m.total)}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
+  );
+}

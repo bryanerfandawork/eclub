@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Archive, ArrowLeft, CheckCircle2, Circle, Link2, LogOut, Settings2, Sparkles, Target, Trash2, UserMinus } from "lucide-react";
-import { archiveFinished, archiveTask, archiveWorkspace, deleteSection, removeMember, renameSection, resetInviteLink, setMemberRole, updateGoal } from "@/app/actions/team";
+import { archiveFinished, archiveTask, archiveWorkspace, decideDelete, deleteSection, removeMember, renameSection, resetInviteLink, setMemberRole, updateGoal } from "@/app/actions/team";
 import { ProgressBar } from "@/components/ui";
 import { PendingButton } from "@/components/pending-button";
 import { ShareRef } from "@/components/share-ref";
@@ -12,6 +12,9 @@ import { AddTaskForm, GoalForm, InviteForm, SectionForm, WorkspaceSettingsForm }
 import { getMessages, levelName, boardCol, onTask, whoLabel } from "@/lib/team";
 import { hasDream, levelEx, presetOf, taskEx } from "@/lib/activity";
 import { MessageForm } from "@/components/team/forms";
+import { ActivityTemplates } from "@/components/team/templates";
+import { RepeatCard } from "@/components/team/repeat-card";
+import { getTemplates } from "@/lib/team";
 import { deleteMessage, setTaskStatus } from "@/app/actions/team";
 import { ROLE_LABEL, getCreateAllowance, wsIcon, wsKindLabel, byPriority, canManage, getWorkspace, isLate, jktDay, personName, type TeamTask } from "@/lib/team";
 import { getDreams } from "@/lib/data";
@@ -54,7 +57,7 @@ export default async function WorkspacePage({
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const data = await getWorkspace(id);
   if (!data) notFound();
-  const { ws, people, role, me, tasks, comments, sections, goals, items, collab } = data;
+  const { ws, people, role, me, tasks, comments, sections, goals, items, collab, repeats } = data;
   const L = levelName(ws);
   const board = sp.v === "papan";
   const calendar = sp.v === "kalender";
@@ -72,6 +75,14 @@ export default async function WorkspacePage({
   const secName = (sid?: string | null) => sections?.find((s) => s.id === sid)?.name;
   const live = tasks.filter((t) => !t.archived);
   const late = live.filter((t) => isLate(t, today)).sort(byPriority);
+  // Permintaan izin hapus dari Pengelola (SQL 052).
+  const delReq = owner
+    ? [
+        ...tasks.filter((t) => t.delete_requested_by).map((t) => ({ kind: "task", id: t.id, label: `Tugas: ${t.title}`, by: t.delete_requested_by ?? null })),
+        ...(sections ?? []).filter((x) => x.delete_requested_by).map((x) => ({ kind: "section", id: x.id, label: `${L}: ${x.name}`, by: x.delete_requested_by ?? null })),
+        ...goals.filter((g) => g.delete_requested_by).map((g) => ({ kind: "goal", id: g.id, label: `Target: ${g.title}`, by: g.delete_requested_by ?? null })),
+      ]
+    : [];
   const ownerDreams = owner ? (await getDreams()).filter((d) => d.status === "active") : [];
   const ownerPlus = owner ? (await getCreateAllowance()).plus : true;
   const [agReady, agAllow, wsAgenda] = await Promise.all([agendaReady(), getAgendaAllowance(), getMyAgenda(new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(Date.now() + 60 * 86_400_000).toISOString(), { ws: id })]);
@@ -96,6 +107,12 @@ export default async function WorkspacePage({
   const pickPeople = people.map((p) => ({ id: p.user_id, name: personName(p), pending: p.status === "invited" }));
   const sectionOpts = sections?.map((s) => ({ id: s.id, name: s.name })) ?? null;
   const goalOpts = goals.filter((g) => g.status === "active").map((g) => ({ id: g.id, name: g.title }));
+  const actTpls = tab === "tugas" && manage && !ws.archived ? await getTemplates(id, "activity") : null;
+  // Tugas Rutin (SQL 054): template checklist untuk diisi otomatis tiap kali.
+  const checkTpls =
+    tab === "tugas" && manage && !ws.archived && repeats !== null
+      ? ((await getTemplates(id, "checklist")) ?? []).map((x) => ({ id: x.id, name: x.name, items: x.data.items ?? [] }))
+      : undefined;
   const row = (t: TeamTask, withSection = false) => (
     <TaskRow key={t.id} t={t} today={today} canAct={manage || onTask(t, me)} who={whoLabel(t, nameOf)} comments={comments[t.id] ?? 0} section={withSection ? secName(t.section_id) : undefined} items={items[t.id]} />
   );
@@ -154,6 +171,36 @@ export default async function WorkspacePage({
         </p>
       )}
 
+      {delReq.length > 0 && (
+        <section className="mb-5 rounded-2xl border border-danger/40 bg-danger/5 p-4">
+          <p className="text-sm font-bold text-heading">🗑️ {delReq.length} permintaan izin hapus</p>
+          <ul className="mt-2 divide-y divide-danger/10 text-sm">
+            {delReq.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center gap-2 py-2">
+                <span className="min-w-0 flex-1">
+                  {r.kind === "task" ? (
+                    <Link href={`/tim/${id}/tugas/${r.id}`} className="font-semibold text-brand">
+                      {r.label} ›
+                    </Link>
+                  ) : (
+                    <b className="text-heading">{r.label}</b>
+                  )}
+                  <span className="block text-xs text-muted">diminta {nameOf(r.by)}</span>
+                </span>
+                {(["1", "0"] as const).map((ok) => (
+                  <form key={ok} action={decideDelete}>
+                    <input type="hidden" name="kind" value={r.kind} />
+                    <input type="hidden" name="ws" value={id} />
+                    <input type="hidden" name="id" value={r.id} />
+                    <input type="hidden" name="ok" value={ok} />
+                    <PendingButton className={ok === "1" ? "rounded-lg bg-danger px-3 py-1.5 text-xs font-semibold text-white" : "rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-heading"}>{ok === "1" ? "Setujui, hapus" : "Tolak"}</PendingButton>
+                  </form>
+                ))}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {setupLeft && (
         <section className="mb-5 rounded-2xl border border-gold/50 bg-gold-soft/60 p-4">
           <p className="text-sm font-bold text-heading">{sp.baru === "1" ? "🎉 Aktivitas dibuat. Siapkan dalam 3 langkah:" : "Langkah awal aktivitas"}</p>
@@ -204,12 +251,12 @@ export default async function WorkspacePage({
                       {p.status === "invited" ? (
                         <span className="text-gold">Menunggu diterima · sudah bisa diberi tugas</span>
                       ) : p.role === "admin" && p.plus === false ? (
-                        <span className="text-gold">Editor · Plus habis, sementara seperti anggota</span>
+                        <span className="text-gold">Pengelola · butuh Plus pemilik, sementara seperti anggota</span>
                       ) : (
                         ROLE_LABEL[p.role]
                       )}
                     </p>
-                    {owner && p.role === "member" && p.status === "active" && p.plus === false && <p className="mt-0.5 text-[11px] text-muted">Bisa dijadikan Editor bila akunnya Plus.</p>}
+                    {owner && p.role === "member" && p.status === "active" && p.plus === false && <p className="mt-0.5 text-[11px] text-muted">Bisa dijadikan Pengelola bila Anda berlangganan Plus.</p>}
                     {(canRole || canRemove) && (
                       <div className="mt-2 flex flex-wrap gap-2">
                         {canRole && (
@@ -217,7 +264,7 @@ export default async function WorkspacePage({
                             <input type="hidden" name="ws" value={id} />
                             <input type="hidden" name="user" value={p.user_id} />
                             <input type="hidden" name="role" value={p.role === "admin" ? "member" : "admin"} />
-                            <PendingButton className="rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-heading hover:border-gold">{p.role === "admin" ? "Jadikan anggota" : "Jadikan Editor"}</PendingButton>
+                            <PendingButton className="rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-heading hover:border-gold">{p.role === "admin" ? "Jadikan anggota" : "Jadikan Pengelola"}</PendingButton>
                           </form>
                         )}
                         {canRemove && (
@@ -237,7 +284,7 @@ export default async function WorkspacePage({
               })}
             </ul>
             <p className="mt-3 text-xs text-muted">
-              <b>Pemilik</b> mengatur semuanya. <b>Editor</b> (harus akun Plus, diangkat pemilik) boleh mengelola tugas, tahapan, target, dan mengundang. <b>Anggota</b> mengerjakan tugas dan berkomentar.
+              <b>Pemilik</b> mengatur semuanya. <b>Pengelola</b> (diangkat pemilik, boleh akun gratis, misal asisten Anda) boleh menambah & mengubah tugas, tahapan, target, dan mengundang. Menghapus tugas, tahapan, atau target perlu persetujuan pemilik. <b>Anggota</b> mengerjakan tugas dan berkomentar.
             </p>
             {manage && others.length > 0 && (
               <Link href={`/tim/${id}?tab=tugas`} className="btn-primary mt-4">
@@ -338,7 +385,7 @@ export default async function WorkspacePage({
             {manage && !ws.archived && view !== "arsip" && sections === null && (
               <section className="card p-5 lg:p-6">
                 <h2 className="mb-1 font-bold text-heading">Bagi tugas</h2>
-                <AddTaskForm ws={id} me={me} today={today} people={pickPeople} sections={null} goals={goalOpts} collab={collab} />
+                <AddTaskForm ws={id} me={me} today={today} people={pickPeople} sections={null} goals={goalOpts} collab={collab} templates={checkTpls} />
               </section>
             )}
 
@@ -409,7 +456,7 @@ export default async function WorkspacePage({
                       {fin.length > 10 && <p className="mt-2 text-xs text-muted">+{fin.length - 10} tugas selesai lainnya. Arsipkan supaya daftar rapi.</p>}
                       {manage && !ws.archived && sec.id && view !== "saya" && (
                         <>
-                          <AddTaskForm ws={id} me={me} today={today} people={pickPeople} sections={sectionOpts} goals={goalOpts} section={sec.id} collapsed level={L} collab={collab} />
+                          <AddTaskForm ws={id} me={me} today={today} people={pickPeople} sections={sectionOpts} goals={goalOpts} section={sec.id} collapsed level={L} collab={collab} templates={checkTpls} />
                           <details className="mt-2 text-xs">
                             <summary className="cursor-pointer text-muted hover:text-heading">Ubah / hapus {L.toLowerCase()}</summary>
                             <div className="mt-2 flex items-center gap-1.5">
@@ -419,13 +466,17 @@ export default async function WorkspacePage({
                                 <input name="name" defaultValue={sec.name} maxLength={40} className="input h-9 py-1 text-sm" aria-label="Nama" />
                                 <PendingButton className="rounded-lg border border-line px-2 text-xs font-semibold text-muted hover:text-heading">Simpan</PendingButton>
                               </form>
-                              <form action={deleteSection}>
-                                <input type="hidden" name="ws" value={id} />
-                                <input type="hidden" name="id" value={sec.id} />
-                                <PendingButton className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:text-danger" title="Hapus (tugasnya tetap ada)">
-                                  <Trash2 className="h-4 w-4" />
-                                </PendingButton>
-                              </form>
+                              {!owner && sec.delete_requested_by ? (
+                                <span className="text-[11px] text-muted" title="Menunggu izin pemilik">⏳ izin hapus</span>
+                              ) : (
+                                <form action={deleteSection}>
+                                  <input type="hidden" name="ws" value={id} />
+                                  <input type="hidden" name="id" value={sec.id} />
+                                  <PendingButton className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:text-danger" title={owner ? "Hapus (tugasnya tetap ada)" : "Minta izin hapus ke pemilik"}>
+                                    <Trash2 className="h-4 w-4" />
+                                  </PendingButton>
+                                </form>
+                              )}
                             </div>
                           </details>
                         </>
@@ -465,6 +516,25 @@ export default async function WorkspacePage({
               <Link href={`/tim/${id}?tab=progres`} className="flex items-center justify-between rounded-2xl border border-danger/40 bg-danger/5 px-4 py-3 text-sm font-semibold text-danger">
                 ⚠️ {late.length} tugas terlambat perlu tindakan <span>›</span>
               </Link>
+            )}
+            {repeats !== null && (repeats.length > 0 || (manage && !ws.archived)) && (
+              <RepeatCard ws={id} rules={repeats} tasks={tasks} today={today} nameOf={nameOf} manage={manage} />
+            )}
+            {actTpls !== null && (
+              <ActivityTemplates
+                ws={id}
+                me={me}
+                today={today}
+                level={L}
+                people={active.map((p) => ({ id: p.user_id, name: p.user_id === me ? `${personName(p)} (saya)` : personName(p) }))}
+                templates={actTpls.map((x) => ({
+                  id: x.id,
+                  name: x.name,
+                  mine: x.owner_id === me,
+                  count: (x.data.sections ?? []).reduce((a, sct) => a + (sct.tasks?.length ?? 0), 0),
+                  note: x.workspace_id && x.workspace_id !== id ? "dari aktivitas lain" : undefined,
+                }))}
+              />
             )}
             {ws.kind === "activity" && (
               <section className="rounded-2xl border border-gold/50 bg-gold-soft/60 p-5 text-sm text-ink">
@@ -547,7 +617,7 @@ export default async function WorkspacePage({
                             {t.title}
                           </span>
                           <span className={`mt-1 block text-[11px] ${isLate(t, today) ? "font-semibold text-danger" : "text-muted"}`}>
-                            {[`👤 ${whoLabel(t, nameOf)}`, t.due_date && `⏰ ${tanggalPendek(t.due_date)}`, t.repeat && "🔁", it?.total ? `☑ ${it.done}/${it.total}` : null, comments[t.id] ? `💬 ${comments[t.id]}` : null].filter(Boolean).join(" · ")}
+                            {[`👤 ${whoLabel(t, nameOf)}`, t.due_date && `⏰ ${tanggalPendek(t.due_date)}`, t.repeat_id && "🔁", it?.total ? `☑ ${it.done}/${it.total}` : null, comments[t.id] ? `💬 ${comments[t.id]}` : null].filter(Boolean).join(" · ")}
                           </span>
                         </Link>
                         {act && c.k !== "done" && (
@@ -606,7 +676,7 @@ export default async function WorkspacePage({
           {msgs.length === 0 && <li className="text-sm text-muted">Belum ada pesan. Sapa anggota lain di sini 👋</li>}
         </ul>
         <div className="mt-4">
-          <MessageForm ws={id} mentions={people.filter((p) => p.user_id !== me && p.username && p.status === "active").map((p) => ({ u: p.username as string, name: personName(p) }))} />
+          <MessageForm ws={id} mentions={people.filter((p) => p.user_id !== me && p.status === "active").map((p) => ({ id: p.user_id, u: p.username, name: personName(p) }))} />
         </div>
       </section>
     );
@@ -770,12 +840,16 @@ export default async function WorkspacePage({
                           <input type="hidden" name="status" value="achieved" />
                           <PendingButton className="rounded-lg px-2 py-1.5 text-xs font-semibold text-success">Tercapai ✓</PendingButton>
                         </form>
-                        <form action={updateGoal}>
-                          <input type="hidden" name="ws" value={id} />
-                          <input type="hidden" name="id" value={g.id} />
-                          <input type="hidden" name="status" value="dropped" />
-                          <PendingButton className="rounded-lg px-2 py-1.5 text-xs text-muted hover:text-danger">Hapus</PendingButton>
-                        </form>
+                        {!owner && g.delete_requested_by ? (
+                          <span className="px-2 text-xs text-muted">⏳ Menunggu izin pemilik untuk dihapus</span>
+                        ) : (
+                          <form action={updateGoal}>
+                            <input type="hidden" name="ws" value={id} />
+                            <input type="hidden" name="id" value={g.id} />
+                            <input type="hidden" name="status" value="dropped" />
+                            <PendingButton className="rounded-lg px-2 py-1.5 text-xs text-muted hover:text-danger">{owner ? "Hapus" : "Minta izin hapus"}</PendingButton>
+                          </form>
+                        )}
                       </div>
                     )}
                   </li>

@@ -1,3 +1,4 @@
+import { payAutoFor } from "@/lib/payments/mutasiku";
 import "server-only";
 import { createAdminClient } from "./supabase/admin";
 
@@ -56,7 +57,7 @@ export async function emailOrder(orderId: string, kind: "created" | "paid" | "ca
   try {
     const admin = createAdminClient();
     if (!admin || !emailConfigured()) return;
-    const { data: o } = await admin.from("orders").select("id, user_id, title, amount, expires_at").eq("id", orderId).maybeSingle();
+    const { data: o } = await admin.from("orders").select("id, user_id, title, amount, base_amount, expires_at").eq("id", orderId).maybeSingle();
     if (!o) return;
     const [{ data: u }, { data: prof }] = await Promise.all([admin.auth.admin.getUserById(o.user_id), admin.from("profiles").select("full_name").eq("id", o.user_id).maybeSingle()]);
     const to = u?.user?.email;
@@ -64,7 +65,9 @@ export async function emailOrder(orderId: string, kind: "created" | "paid" | "ca
     const name = esc(((prof?.full_name as string) || "Sahabat").split(" ")[0]);
     const code = String(o.id).slice(0, 8).toUpperCase();
     const link = `${SITE()}/pesanan/${o.id}`;
-    const table = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 4px;padding:6px 16px;background:#faf6f1;border-radius:12px;">${row("Produk", esc(o.title))}${row("Kode pesanan", code)}${row("Total", idr(o.amount))}</table>`;
+    const auto = await payAutoFor(admin);
+    const total = auto && kind === "created" ? Number(o.base_amount) || o.amount : o.amount;
+    const table = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 4px;padding:6px 16px;background:#faf6f1;border-radius:12px;">${row("Produk", esc(o.title))}${row("Kode pesanan", code)}${row("Total", idr(total))}</table>`;
     let ok = false;
     if (kind === "created") {
       const until = new Date(o.expires_at).toLocaleString("id-ID", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
@@ -73,10 +76,12 @@ export async function emailOrder(orderId: string, kind: "created" | "paid" | "ca
         `Menunggu pembayaran: ${o.title} (${code})`,
         layout(
           "Pesanan Anda sudah dibuat",
-          `Total bayar ${idr(o.amount)}. Selesaikan sebelum ${until} WIB.`,
+          `Total bayar ${idr(total)}. Selesaikan sebelum ${until} WIB.`,
           p(`Halo ${name}, terima kasih! Pesanan Anda sudah kami catat.`) +
             table +
-            p(`Mohon bayar <b>persis ${idr(o.amount)}</b> (termasuk 3 angka terakhir) sebelum <b>${until} WIB</b>. Pilihan QRIS dan nomor rekening ada di halaman pembayaran. Setelah membayar, kirim bukti lewat tombol <b>Konfirmasi via WhatsApp</b>.`),
+            (auto
+              ? p(`Buka halaman pembayaran, lalu scan QRIS-nya dengan aplikasi bank atau e-wallet apa pun. Paket aktif <b>otomatis dalam hitungan detik</b>, tanpa perlu kirim bukti.`)
+              : p(`Mohon bayar <b>persis ${idr(o.amount)}</b> (termasuk 3 angka terakhir) sebelum <b>${until} WIB</b>. Pilihan QRIS dan nomor rekening ada di halaman pembayaran. Setelah membayar, kirim bukti lewat tombol <b>Konfirmasi via WhatsApp</b>.`)),
           { href: link, label: "Lihat cara bayar" },
         ),
       );
