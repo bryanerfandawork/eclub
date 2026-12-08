@@ -9,6 +9,7 @@ import { aiConfigured } from "@/lib/ai";
 import { rupiah } from "@/lib/format";
 import { getTrial } from "@/lib/trial";
 import { TrialCard } from "@/components/trial-card";
+import { PARKIR_MOTOR, perDayPrice } from "@/lib/all-in-one";
 
 export const metadata = { title: "Paket" };
 
@@ -73,7 +74,13 @@ export default async function PlansPage() {
             <span className="text-base font-medium text-white/60"> /bulan</span>
           </p>
           <p className="mt-1 text-sm text-white/70">atau {rupiah(promo ? c.after(yearly) : yearly)} per tahun{promo ? ` dengan kupon (kode ${c.code} atau kode teman, hemat ${c.pct}%)` : ""}</p>
-          <p className="mt-3 text-sm text-white/85">Semua fitur & batas terbuka: Aktivitas, Acara, laporan keuangan lengkap, kekayaan bersih, Tes Gaya Diri, affiliate.</p>
+          <p className="mt-3 text-sm text-white/85">Semua dalam satu aplikasi, semua batas terbuka: Aktivitas & Acara + Google Calendar, keuangan lengkap & kekayaan bersih, Bisnisku (kasir, stok, etalase), CV Saya, Tes Gaya Diri, affiliate.</p>
+          {perDayPrice(promo ? c.after(yearly) : yearly) > 0 && (
+            <p className="mt-2 text-sm font-semibold text-gold">
+              Tahunan hanya {rupiah(perDayPrice(promo ? c.after(yearly) : yearly))} per hari{promo ? " dengan kupon" : ""}
+              {perDayPrice(promo ? c.after(yearly) : yearly) < PARKIR_MOTOR ? ", lebih murah dari bayar parkir." : "."}
+            </p>
+          )}
           {account.plan === "free" && <PromoBadge tone="dark" className="mt-4" />}
           <div className="mt-auto pt-5">
             {isPlus ? (

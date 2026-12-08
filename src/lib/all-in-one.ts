@@ -1,0 +1,114 @@
+/**
+ * "Semua dalam satu genggaman": daftar fitur EClub per kebutuhan.
+ * Dipakai di halaman depan (bagian "Semua jadi satu") dan halaman Paket,
+ * supaya keduanya selalu menyebut fitur yang sama.
+ */
+export type Tier = "Gratis" | "Plus" | "Pro AI";
+export type AioItem = { name: string; tier?: Tier; ai?: boolean };
+export type AioGroup = { emoji: string; title: string; replaces: string; items: AioItem[] };
+
+export const ALL_IN_ONE: AioGroup[] = [
+  {
+    emoji: "💎",
+    title: "Mimpi & arah hidup",
+    replaces: "Planner & buku target",
+    items: [
+      { name: "Dream Planner: mimpi jadi angka & tanggal" },
+      { name: "Tabungan mimpi di kantong" },
+      { name: "Target jualan harian dari mimpi" },
+      { name: "My Life: nilai, visi & prioritas" },
+      { name: "Cek Posisi & perjalanan SEF" },
+    ],
+  },
+  {
+    emoji: "☀️",
+    title: "Hari ini",
+    replaces: "To-do list & habit tracker",
+    items: [
+      { name: "Rencana harian + tugas tim jadi satu daftar" },
+      { name: "Kebiasaan baik & jurnal syukur" },
+      { name: "Laporan harian & Rapor Mingguan" },
+      { name: "Pengingat pagi & malam di HP" },
+    ],
+  },
+  {
+    emoji: "💰",
+    title: "Keuangan lengkap",
+    replaces: "Aplikasi catatan keuangan & akuntansi",
+    items: [
+      { name: "Buku pribadi, usaha & keluarga" },
+      { name: "Kantong tunai, bank & e-wallet" },
+      { name: "Catat banyak transaksi sekaligus, cukup diketik" },
+      { name: "Foto nota langsung tercatat", tier: "Pro AI", ai: true },
+      { name: "Talangan uang pribadi untuk usaha" },
+      { name: "Tagihan, cicilan & piutang + pengingat" },
+      { name: "Kas bersama: kantor, RT, arisan, infaq", tier: "Plus" },
+      { name: "Kekayaan bersih: emas, saham, kripto", tier: "Plus" },
+      { name: "Arus kas, laba rugi & neraca (Excel/PDF)", tier: "Plus" },
+      { name: "HPP & laba per produk" },
+      { name: "Keuangan project & bagi laba ke mimpi", tier: "Plus" },
+    ],
+  },
+  {
+    emoji: "🗂️",
+    title: "Kerja & aktivitas",
+    replaces: "Aplikasi tugas tim & kalender",
+    items: [
+      { name: "Aktivitas: usaha, project, kuliah, komunitas", tier: "Plus" },
+      { name: "Tugas rutin yang muncul sendiri", tier: "Plus" },
+      { name: "Template tugas & checklist", tier: "Plus" },
+      { name: "Pengelola: asisten bantu kelola tugas", tier: "Plus" },
+      { name: "Acara, undangan & pengingat HP", tier: "Plus" },
+      { name: "Sinkron dengan Google Calendar", tier: "Plus" },
+    ],
+  },
+  {
+    emoji: "🏪",
+    title: "Usaha (Bisnisku)",
+    replaces: "Aplikasi kasir, stok & toko online",
+    items: [
+      { name: "Kasir di HP", tier: "Plus" },
+      { name: "Stok & modal (inventory)", tier: "Plus" },
+      { name: "Data pelanggan", tier: "Plus" },
+      { name: "Laporan laba per produk", tier: "Plus" },
+      { name: "Etalase / katalog online + pesan via WA", tier: "Plus" },
+      { name: "Kartu Member ber-QR + diskon member" },
+    ],
+  },
+  {
+    emoji: "🎓",
+    title: "Karier & potensi diri",
+    replaces: "Pembuat CV & kelas online",
+    items: [
+      { name: "CV Saya: CV standar perusahaan (PDF)", tier: "Plus" },
+      { name: "Tes Gaya Diri + rekomendasi karier", tier: "Plus" },
+      { name: "8 Wheel Entrepreneur", tier: "Plus" },
+      { name: "Personal SWOT & Peta Income" },
+      { name: "Kelas berjenjang & sertifikat" },
+    ],
+  },
+  {
+    emoji: "🤝",
+    title: "Teman bertumbuh",
+    replaces: "Asisten AI & grup belajar",
+    items: [
+      { name: "Asisten WhatsApp: catat cukup balas WA", tier: "Pro AI", ai: true },
+      { name: "Teman cerita & coach bisnis AI", tier: "Pro AI", ai: true },
+      { name: "Komunitas, mentoring & event" },
+      { name: "Affiliate: ajak teman, dapat bagi hasil", tier: "Plus" },
+    ],
+  },
+];
+
+/** Grup fitur yang tampil (fitur AI disembunyikan bila AI dimatikan). */
+export function allInOne(ai: boolean): AioGroup[] {
+  return ALL_IN_ONE.map((g) => ({ ...g, items: g.items.filter((i) => ai || !i.ai) })).filter((g) => g.items.length > 0);
+}
+
+/** Tarif parkir motor sekali parkir yang umum (pembanding harga harian). */
+export const PARKIR_MOTOR = 2000;
+
+/** Harga Plus tahunan per hari (dibulatkan ke rupiah terdekat). 0 bila harga belum diisi. */
+export function perDayPrice(yearly: number): number {
+  return yearly > 0 ? Math.round(yearly / 365) : 0;
+}

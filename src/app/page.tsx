@@ -57,10 +57,8 @@ import { communityWaUrl, couponInfo, DEFAULT_FEATURES, getFeatures, getSettings,
 import { PRO_FLOW, PRO_PERKS } from "@/lib/pro-ai";
 import { listTestimonials } from "@/lib/testimonials";
 import { rupiah } from "@/lib/format";
-import { SEGMENTS } from "@/lib/types";
+import { allInOne, PARKIR_MOTOR, perDayPrice } from "@/lib/all-in-one";
 import { assistantConfig } from "@/lib/assistant-config";
-import { PROVIDERS } from "@/lib/pockets";
-import { PocketBadge } from "@/components/finance/pocket-badge";
 import { WEEK_LIBUR, WEEK_TARGET } from "@/lib/consistency";
 
 export const dynamic = "force-dynamic";
@@ -139,22 +137,10 @@ const AI_GROUP: { step: string; items: Feature[] } = {
   ],
 };
 
-const AI_PAIN = { pain: "Malas mencatat dan mengisi aplikasi satu per satu.", gain: "Dengan Pro AI, cukup cerita atau kirim pesan suara. Rencana, catatan uang, kebiasaan, dan syukur tersusun sendiri, tinggal Anda setujui." };
-const PAINS = [
-  { pain: "Sibuk setiap hari, tapi tidak yakin sedang menuju ke mana.", gain: "My Life dan Dream Planner merumuskan arah, lalu setiap rencana harian ditautkan ke mimpi yang ingin Anda capai." },
-  { pain: "Punya banyak mimpi, tapi selalu tertunda karena tidak tahu mulai dari mana.", gain: "Mimpi dipecah jadi angka, tanggal, tabungan harian, dan langkah aksi yang bisa langsung dijadwalkan hari ini." },
-  { pain: "Semangat di awal, lalu hilang setelah seminggu.", gain: "Targetnya ramah: cukup 5 dari 7 hari, ada 2 jatah libur, jadi bolos sehari tidak membuat Anda mulai dari nol. Pengingat pagi dan malam, sambutan hangat saat kembali, dan Rapor Mingguan menjaga api tetap menyala." },
-  { pain: "Sudah jualan, tapi tidak tahu sebenarnya untung berapa.", gain: "Kalkulator HPP, kantong usaha terpisah, dan Target Harian menunjukkan untung per produk dan target jual hari ini." },
-  { pain: "Uang pribadi, usaha, dan titipan orang tercampur jadi satu.", gain: "Buku usaha, keluarga, dan kas bersama dipisah. Talangan pribadi untuk usaha tercatat sebagai piutang, jadi tidak ada yang hilang jejak." },
-  { pain: "Tim jalan sendiri-sendiri, tugas sering lupa dikerjakan.", gain: "Aktivitas membagi tugas lengkap dengan PIC dan tenggat, dan tugas itu langsung muncul di halaman Hari ini tiap anggota." },
-  { pain: "Sering lupa rapat, kajian, atau janji temu.", gain: "Acara dicatat lengkap dengan jam dan undangan, diingatkan lewat HP, muncul di halaman Hari ini, dan bisa tersambung ke Google Calendar." },
-  { pain: "Ikut banyak seminar, tapi ilmunya tidak pernah dipraktikkan.", gain: "Setiap materi kelas bisa dijadikan rencana aksi besok dengan satu tombol, lalu dikawal sampai selesai." },
-];
-
 const CHAIN: { icon: typeof Heart; title: string; desc: string }[] = [
   { icon: Gem, title: "Mimpi", desc: "Umroh 2 orang, Rp60 juta, 5 tahun lagi." },
   { icon: Wallet, title: "Tabungan di kantong", desc: "Rp33.000 per hari disisihkan di kantong pilihan." },
-  { icon: Crosshair, title: "Target harian", desc: "Cukup jual 7 keripik hari ini." },
+  { icon: Crosshair, title: "Target harian", desc: "Sisihkan dari gaji, atau bila berjualan, cukup jual 7 keripik hari ini." },
   { icon: CalendarCheck2, title: "Rencana & kebiasaan", desc: "Aksi hari ini dan kebiasaan yang mendukung mimpi." },
   { icon: FolderKanban, title: "Tugas tim", desc: "Tugas aktivitas ikut masuk daftar Hari ini, diberi label." },
   { icon: BarChart3, title: "Rapor Mingguan", desc: "Lihat mimpi mana yang paling maju minggu ini." },
@@ -245,13 +231,18 @@ export default async function Home() {
   const save = monthly && yearly ? Math.round((1 - yearly / (monthly * 12)) * 100) : 0;
   const saveRp = monthly && yearly ? monthly * 12 - yearly : 0;
   const perMonth = yearly ? Math.round(yearly / 12 / 100) * 100 : 0;
-  const perDay = yearly ? Math.ceil(yearly / 365 / 100) * 100 : 0;
   const rate = Number(settings.affiliate_rate) || 20;
   const highlights = assistantConfig(settings).highlights;
+  // Harga Plus tahunan per hari dari Admin > Paket. Bila kupon umum aktif, pakai harga setelah kupon
+  // (siapa pun bisa memakai kodenya), dan selalu disebut "dengan kupon".
+  const dayPrice = perDayPrice(yearly);
+  const dayNote = promo ? ` dengan kupon ${coupon.code}` : "";
   const couponOff = Number(settings.coupon_discount) || 10;
   const teamM = Number(settings.team_max_monthly) || 5;
   const teamY = Number(settings.team_max_yearly) || 15;
   const ai = aiConfigured();
+  const aio = allInOne(ai);
+  const featureCount = Math.floor(aio.reduce((n, g) => n + g.items.length, 0) / 5) * 5;
   const proListM = Number(settings.pro_price_monthly) || 0;
   const proListY = Number(settings.pro_price_yearly) || 0;
   const proM = promo ? coupon.after(proListM) : proListM;
@@ -300,6 +291,8 @@ export default async function Home() {
   ];
 
   const FAQ = [
+    { q: "Benarkah semua ini ada dalam satu aplikasi?", a: `Benar. Mimpi, Hari ini, keuangan (buku, kantong, tagihan, kas bersama, kekayaan bersih, laporan), Aktivitas & Acara yang tersambung ke Google Calendar, CV, Tes Gaya Diri, kelas, sampai Bisnisku (kasir, stok, pelanggan, etalase) ada di satu akun EClub. Datanya saling tersambung, jadi tidak perlu mencatat dua kali.${ai ? " Asisten WhatsApp dan AI pribadi ada di paket Pro AI." : ""}` },
+    ...(dayPrice ? [{ q: "Kenapa bisa semurah itu?", a: `Karena satu aplikasi menggantikan banyak langganan. Plus tahunan ${rupiah(yearly)} per tahun${dayNote}, kalau dibagi 365 hari hanya ${rupiah(dayPrice)} per hari${dayPrice < PARKIR_MOTOR ? ", lebih murah dari sekali bayar parkir motor" : ""}. Anggota tim, pasangan, dan staf yang Anda ajak cukup memakai akun gratis. Mau coba dulu? Fitur dasarnya gratis selamanya.` }] : []),
     { q: "Apakah EClub hanya untuk pengusaha?", a: "Tidak. EClub untuk siapa saja yang ingin bertumbuh: pelajar, karyawan, profesional, freelancer, maupun pemilik bisnis. Yang kami latih adalah pola pikir entrepreneur, dan kendaraannya bisa karier, usaha, investasi, atau gabungannya." },
     { q: "Apakah versi gratis benar-benar bisa dipakai?", a: `Ya, gratis selamanya: Perjalanan 5 Langkah, Cek Posisi, Peta Income, Dream Planner, Target Jualan Harian, kalkulator HPP 3 produk, kantong tunai pribadi & usaha, Asisten Harian (3 rencana aksi baru per hari, kebiasaan tidak dihitung), catat keuangan cukup diketik seperti chat (bisa banyak transaksi sekaligus), jurnal syukur, Rapor Mingguan, dan kelas gratis. Anda juga bisa ${freeProjText ? `membuat ${freeProjText} dan ` : ""}ikut aktivitas dan acara yang mengundang Anda secara gratis.` },
     { q: "Bagaimana kalau saya bolong beberapa hari?", a: `Tidak apa-apa. EClub tidak menghitung "hari berturut-turut" yang hangus karena bolos sehari. Targetnya ${WEEK_TARGET} dari 7 hari per minggu dengan ${WEEK_LIBUR} jatah libur. Kalau Anda pergi 3 hari atau lebih, Anda disambut kartu "Selamat datang lagi": tugas lama dirapikan, dan cukup mulai dari 1 hal kecil. Semua catatan tetap tersimpan.` },
@@ -324,6 +317,7 @@ export default async function Home() {
 
   return (
     <div className="min-h-dvh overflow-x-hidden pb-20 lg:pb-0">
+
       <header className="sticky top-0 z-30 border-b border-line/60 bg-paper/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5 lg:px-10">
           <Logo />
@@ -333,13 +327,13 @@ export default async function Home() {
                 <Sparkles className="h-3.5 w-3.5 text-gold" /> Pro AI
               </a>
             )}
-            <a href="#terhubung" className="hover:text-brand">Cara kerja</a>
-            <a href="#unggulan" className="hover:text-brand">Fitur unggulan</a>
+            <a href="#semua" className="hover:text-brand">Semua fitur</a>
+            <a href="#terhubung" className="hover:text-brand">Bedanya</a>
+            <a href="#hemat" className="hover:text-brand">Hemat</a>
             <a href="#keuangan" className="hover:text-brand">Keuangan</a>
             <a href="#bisnisku" className="hover:text-brand">Bisnisku</a>
             <a href="#tim" className="hover:text-brand">Aktivitas</a>
             <a href="#paket" className="hover:text-brand">Harga</a>
-            <Link href="/kelas" className="hover:text-brand">Kelas</Link>
             <a href="#faq" className="hover:text-brand">FAQ</a>
           </nav>
           <div className="flex items-center gap-2">
@@ -349,7 +343,7 @@ export default async function Home() {
         </div>
       </header>
 
-      {/* Hero: satu janji yang jelas + satu tombol utama */}
+      {/* 1. Hero: janji besar "semua dalam satu genggaman" + harga harian */}
       <section className="mx-auto grid max-w-6xl items-center gap-14 px-5 pt-12 pb-16 lg:grid-cols-[1.1fr_0.9fr] lg:px-10 lg:pt-20 lg:pb-24">
         <div className="text-center lg:text-left">
           {ai ? (
@@ -361,33 +355,32 @@ export default async function Home() {
               <Sparkles className="h-3.5 w-3.5 text-gold" /> Personal Growth Companion<span className="hidden sm:inline"> · Find Your Path. Build Your Success.</span>
             </span>
           )}
-          <h1 className="mt-6 animate-rise text-[40px] leading-[1.08] font-bold tracking-tight text-heading sm:text-[56px]">
-            Mimpi jadi target harian.
+          <h1 className="mt-6 animate-rise text-[38px] leading-[1.08] font-bold tracking-tight text-heading sm:text-[54px]">
+            Semua yang Anda butuhkan untuk bertumbuh.
             <br />
-            <span className="text-brand">Lalu dikawal sampai tercapai.</span>
+            <span className="text-brand">Dalam satu genggaman.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-xl animate-rise text-[17px] leading-relaxed text-muted lg:mx-0">
-            Banyak orang stuck bukan karena kurang modal, tetapi karena kehilangan <b className="text-heading">spark</b>. EClub menyalakannya lagi lewat mimpi Anda, lalu menghubungkan semuanya ke mimpi itu: keuangan, usaha (kasir, stok & laporan laba), rencana harian, kebiasaan, sampai tugas bersama.
-            {ai && (
-              <>
-                {" "}Kini dengan <b className="text-heading">Pro AI</b>, cukup ceritakan hari Anda: rencana, catatan uang, dan syukur tersusun sendiri.
-              </>
-            )}
+            Mimpi, keuangan, kegiatan & tugas tim, kalender, CV, sampai kasir toko. Biasanya butuh banyak aplikasi berbayar, di EClub cukup <b className="text-heading">satu</b>, dan semuanya bekerja untuk satu hal: <b className="text-heading">Anda bertumbuh</b> sampai mimpi tercapai.
           </p>
           <div className="mt-8 flex animate-rise flex-col justify-center gap-3 sm:flex-row lg:justify-start">
             <Link href="/daftar" className="btn-primary px-7 py-3.5 text-[15px]">
-              Mulai gratis & cek posisi saya <ArrowRight className="h-4 w-4" />
+              Daftar gratis sekarang <ArrowRight className="h-4 w-4" />
             </Link>
-            {ai ? (
-              <a href="#pro-ai" className="btn-ghost px-7 py-3.5 text-[15px]">
-                <Sparkles className="h-4 w-4 text-gold" /> Lihat cara kerja Pro AI
-              </a>
-            ) : (
-              <a href="#hitung" className="btn-ghost px-7 py-3.5 text-[15px]">Hitung target mimpi saya</a>
-            )}
+            <a href="#semua" className="btn-ghost px-7 py-3.5 text-[15px]">
+              Lihat semua isinya
+            </a>
           </div>
+          <p className="mt-4 animate-rise text-sm text-muted">
+            <b className="text-success">Gratis selamanya</b> untuk fitur dasar, tanpa kartu kredit.
+            {dayPrice > 0 && (
+              <>
+                {" "}Mau semua fitur? Cukup <b className="text-brand">{rupiah(dayPrice)}/hari</b>{dayNote}{dayPrice < PARKIR_MOTOR ? ", lebih murah dari bayar parkir." : "."}
+              </>
+            )}
+          </p>
           <ul className="mt-5 flex animate-rise flex-wrap justify-center gap-x-5 gap-y-1.5 text-xs text-muted lg:justify-start">
-            {["Gratis selamanya untuk fitur dasar", "Tanpa kartu kredit", "Cukup 3 menit sehari", "Bisa di HP, tablet & laptop", "Kasir & stok usaha di HP", ...(ai ? ["Pro AI: catat cukup lewat WhatsApp"] : [])].map((t) => (
+            {[`${featureCount}+ fitur dalam 1 aplikasi`, ...(trialCfg.enabled ? [`Member aktif bisa coba Plus ${trialCfg.days} hari gratis`] : []), "Bisa di HP, tablet & laptop", ...(ai ? ["Pro AI: catat cukup lewat WhatsApp"] : [])].map((t) => (
               <li key={t} className="flex items-center gap-1.5">
                 <Check className="h-3.5 w-3.5 text-success" /> {t}
               </li>
@@ -397,34 +390,135 @@ export default async function Home() {
         <PhoneMockup ai={ai} />
       </section>
 
-      {/* Segmen */}
-      <section className="border-y border-line bg-white py-8">
-        <div className="mx-auto max-w-6xl px-5 text-center lg:px-10">
-          <p className="text-sm font-medium text-muted">Untuk siapa saja yang ingin bertumbuh</p>
-          <div className="mt-4 flex flex-wrap justify-center gap-2">
-            {SEGMENTS.map((s) => (
-              <span key={s} className="rounded-full border border-line bg-paper px-4 py-2 text-sm font-semibold text-heading">{s}</span>
+      {/* Untuk siapa: bukan hanya pengusaha */}
+      <section id="untuk-siapa" className="border-y border-line bg-white py-16 lg:py-20">
+        <div className="mx-auto max-w-6xl px-5 lg:px-10">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="eyebrow">Bukan hanya untuk pengusaha</p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Siapa pun Anda, masa depan dibangun dari diri sendiri.</h2>
+            <p className="mt-4 text-[17px] leading-relaxed text-muted">EClub adalah pendamping bertumbuh (personal growth). Mahasiswa, karyawan, ibu rumah tangga, pengurus pengajian, sampai pemilik usaha memakai aplikasi yang sama, dengan cara masing-masing.</p>
+          </div>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              { e: "🎓", t: "Mahasiswa & pelajar", d: "Aktivitas kuliah per mata kuliah, tugas kelompok yang tidak lupa, atur uang saku, dan CV dari organisasi & kepanitiaan." },
+              { e: "💼", t: "Karyawan & profesional", d: "Rencana harian yang terarah, tabungan mimpi (rumah, umroh, nikah), kekayaan bersih, plus CV & Tes Gaya Diri untuk naik karier." },
+              { e: "🏠", t: "Ibu rumah tangga & keluarga", d: "Keuangan keluarga bersama pasangan, tagihan & cicilan dengan pengingat, kebiasaan baik, dan jurnal syukur." },
+              { e: "🕌", t: "Pengurus pengajian & komunitas", d: "Kas & infaq jamaah tercatat rapi, agenda kajian dengan undangan & pengingat HP, dan pembagian tugas pengurus." },
+              { e: "🧑‍💻", t: "Freelancer", d: "Keuangan per project, pembayaran klien, jadwal sinkron Google Calendar, lalu laba dibagi ke tabungan mimpi." },
+              { e: "🏪", t: "Pemilik usaha", d: "Kasir, stok, pelanggan, etalase online, dan laporan laba. Uang pribadi dan usaha tidak tercampur lagi." },
+            ].map((p) => (
+              <div key={p.t} className="rounded-2xl border border-line bg-paper p-5">
+                <span className="text-3xl">{p.e}</span>
+                <h3 className="mt-2 font-bold text-heading">{p.t}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted">{p.d}</p>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Masalah -> solusi */}
-      <section className="mx-auto max-w-6xl px-5 pt-20 lg:px-10 lg:pt-28">
+      {/* 2. Masalah: terlalu banyak aplikasi terpisah */}
+      <section id="masalah" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 lg:px-10 lg:pt-28">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="eyebrow">Apakah ini Anda?</p>
-          <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Yang hilang bukan modal. Yang hilang adalah spark.</h2>
-          <p className="mt-4 text-[17px] leading-relaxed text-muted">Saat ditelusuri, akar masalahnya sering bukan akses modal atau pemasaran, melainkan hilangnya arah dan cita-cita. Karena itu EClub memulai dari Anda.</p>
+          <p className="eyebrow">Coba jujur sebentar</p>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Ada berapa aplikasi di HP Anda hanya untuk mengatur hidup sehari-hari?</h2>
+          <p className="mt-4 text-[17px] leading-relaxed text-muted">Satu untuk catat uang. Satu untuk to-do. Satu untuk kalender dan pengingat kajian. Satu untuk tugas kuliah atau kantor. Satu lagi untuk bikin CV, belajar, kasir, stok... Masing-masing minta diisi, minta login, dan banyak yang minta bayar.</p>
         </div>
-        <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {(ai ? [AI_PAIN, ...PAINS] : PAINS).map(({ pain, gain }) => (
-            <div key={pain} className="card p-6">
-              <p className="text-[15px] font-semibold text-heading">“{pain}”</p>
-              <p className="mt-3 flex gap-2 text-sm leading-relaxed text-muted">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" /> {gain}
-              </p>
+        <div className="mx-auto mt-10 flex max-w-4xl flex-wrap justify-center gap-2.5">
+          {["📒 Catatan keuangan", "✅ To-do & tugas tim", "📅 Kalender", "🧾 Aplikasi kasir", "📦 Buku stok", "🛍️ Katalog online", "📄 Pembuat CV", "🎯 Planner target", "🔁 Habit tracker", "🎓 Kelas online", "💳 Kartu member", ...(ai ? ["🤖 Asisten AI"] : [])].map((t) => (
+            <span key={t} className="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-heading shadow-soft">{t}</span>
+          ))}
+        </div>
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { e: "💸", t: "Langganan di mana-mana", d: "Tiap aplikasi ditagih sendiri. Kecil-kecil, tapi kalau dijumlah bikin kaget." },
+            { e: "🔁", t: "Catat dua kali", d: "Jualan di kasir, lalu dicatat lagi di buku keuangan. Datanya tidak nyambung." },
+            { e: "😮‍💨", t: "Capek pindah-pindah", d: "Terlalu banyak yang harus dibuka, akhirnya semua ditinggal setelah seminggu." },
+            { e: "🧭", t: "Lupa tujuan awal", d: "Sibuk tiap hari, tapi tidak terasa makin dekat ke mimpi. Spark pelan-pelan padam." },
+          ].map((p) => (
+            <div key={p.t} className="card p-5">
+              <span className="text-2xl">{p.e}</span>
+              <h3 className="mt-2 font-bold text-heading">{p.t}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-muted">{p.d}</p>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* 3. WOW: semuanya jadi satu */}
+      <section id="semua" className="relative mt-20 scroll-mt-20 overflow-hidden bg-gradient-to-br from-brand-deep via-brand to-brand-deep py-20 text-white lg:mt-28 lg:py-28">
+        <div className="pointer-events-none absolute -top-32 -right-24 h-96 w-96 rounded-full bg-gold/25 blur-3xl" />
+        <div className="relative mx-auto max-w-6xl px-5 lg:px-10">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-bold text-gold ring-1 ring-white/15">
+              <Sparkles className="h-3.5 w-3.5" /> Di EClub, semuanya jadi satu
+            </p>
+            <h2 className="mt-5 text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+              {featureCount}+ fitur. <span className="text-gold">1 aplikasi.</span> 1 akun.
+            </h2>
+            <p className="mt-4 text-[17px] leading-relaxed text-white/80">Hapus aplikasi yang tidak perlu. Semua yang Anda butuhkan untuk mengatur mimpi, uang, pekerjaan, dan usaha sudah ada di sini.</p>
+          </div>
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {aio.map((g) => (
+              <div key={g.title} className={`rounded-3xl bg-white p-5 text-ink shadow-lift sm:p-6 ${g.items.length > 7 ? "lg:row-span-2" : ""}`}>
+                <div className="flex items-center gap-3">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gold-soft text-2xl">{g.emoji}</span>
+                  <div>
+                    <h3 className="font-bold text-heading">{g.title}</h3>
+                    <p className="text-xs text-muted">Pengganti: {g.replaces}</p>
+                  </div>
+                </div>
+                <ul className="mt-4 space-y-2 text-sm">
+                  {g.items.map((it) => (
+                    <li key={it.name} className="flex items-start gap-2">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+                      <span className="flex-1">{it.name}</span>
+                      {it.tier && it.tier !== "Gratis" && (
+                        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${it.tier === "Pro AI" ? "bg-gradient-to-r from-brand-deep to-brand text-gold" : "bg-brand/10 text-brand"}`}>{it.tier}</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <p className="mt-6 text-center text-sm text-white/70">Tanpa label = bisa dipakai gratis (dengan batas wajar). Label Plus{ai ? " / Pro AI" : ""} = terbuka penuh di paket tersebut.</p>
+
+          <details className="group mt-8 overflow-hidden rounded-3xl bg-white text-ink">
+            <summary className="flex cursor-pointer list-none items-center justify-between px-6 py-4 font-semibold text-heading">
+              Lihat penjelasan tiap fitur
+              <ChevronDown className="h-5 w-5 text-muted transition group-open:rotate-180" />
+            </summary>
+            <div id="fitur" className="space-y-10 border-t border-line px-6 py-8">
+              {(ai ? [...FEATURE_GROUPS, AI_GROUP] : FEATURE_GROUPS).map((g, gi) => (
+                <div key={g.step}>
+                  <p className="text-xs font-bold tracking-widest text-gold uppercase">
+                    {gi + 1} · {g.step}
+                  </p>
+                  <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    {g.items.map(({ icon: Icon, title, desc, plan }) => (
+                      <div key={title} className="rounded-2xl border border-line bg-paper p-5">
+                        <div className="flex items-center justify-between">
+                          <div className="grid h-11 w-11 place-items-center rounded-2xl bg-brand text-white">
+                            <Icon className="h-5 w-5" />
+                          </div>
+                          <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${plan === "Pro AI" ? "bg-gradient-to-r from-brand-deep to-brand text-gold" : plan === "Plus" ? "bg-brand text-white" : "bg-gold-soft text-brand"}`}>{plan === "Plus" && ai ? "Plus & Pro AI" : plan}</span>
+                        </div>
+                        <h3 className="mt-4 font-bold text-heading">{title}</h3>
+                        <p className="mt-1.5 text-sm leading-relaxed text-muted">{desc}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </details>
+
+          <div className="mt-10 text-center">
+            <Link href="/daftar" className="btn-gold px-8 py-3.5 text-[15px]">
+              Mau semuanya? Daftar gratis <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -432,12 +526,25 @@ export default async function Home() {
       <section id="terhubung" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 lg:px-10 lg:pt-28">
         <div className="mx-auto max-w-2xl text-center">
           <p className="eyebrow">Yang membuat EClub berbeda</p>
-          <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Satu mimpi. Semua fitur bekerja untuknya.</h2>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Aplikasi lain hanya mencatat. EClub membuat Anda bertumbuh.</h2>
           <p className="mt-4 text-[17px] leading-relaxed text-muted">
-            Biasanya catatan keuangan, to-do list, kelas, dan aplikasi tim berdiri sendiri-sendiri. Di EClub semuanya tersambung ke mimpi Anda, jadi setiap rupiah yang ditabung dan setiap tugas yang selesai terlihat mendekatkan Anda ke sana.
+            Banyak orang stuck bukan karena kurang aplikasi atau modal, tetapi karena kehilangan <b className="text-heading">spark</b>: arah dan cita-cita. Karena itu EClub tidak dimulai dari alat, tetapi dari Anda.
           </p>
         </div>
-        <ol className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+        <div className="mx-auto mt-10 grid max-w-4xl gap-3 sm:grid-cols-3">
+          {[
+            ["Dimulai dari diri Anda", "Mimpi, nilai hidup, dan gaya diri dulu. Baru alatnya mengikuti."],
+            ["Semua untuk satu mimpi", "Uang yang ditabung dan tugas yang selesai terlihat mendekatkan Anda ke mimpi."],
+            ["Ada jalur tumbuhnya", "Cek Posisi, kelas berjenjang, dan Rapor Mingguan menunjukkan langkah berikutnya."],
+          ].map(([t, d]) => (
+            <div key={t} className="rounded-2xl border border-gold/40 bg-gold-soft/40 p-4 text-center">
+              <p className="font-bold text-heading">{t}</p>
+              <p className="mt-1 text-sm leading-relaxed text-muted">{d}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-12 text-center text-sm font-semibold text-heading">Contoh: satu mimpi, semua fitur bekerja untuknya</p>
+        <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
           {CHAIN.map((c, i) => (
             <li key={c.title} className="relative rounded-2xl border border-line bg-white p-5 shadow-soft">
               <span className="absolute top-4 right-4 text-xs font-bold text-gold">{i + 1}</span>
@@ -452,6 +559,90 @@ export default async function Home() {
         <p className="mt-4 text-center text-sm text-muted">
           <Repeat className="mr-1 inline h-4 w-4 text-gold" /> Dan kembali lagi: tabungan, aksi, dan tugas yang selesai menggerakkan progres mimpi Anda.
         </p>
+      </section>
+
+      {/* 4. Jangkar harga: dibanding langganan terpisah & bayar parkir */}
+      <section id="hemat" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 lg:px-10 lg:pt-28">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="eyebrow">Sekarang soal harga</p>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Mulai gratis. Mau semuanya? {dayPrice > 0 && dayPrice < PARKIR_MOTOR ? "Lebih murah dari bayar parkir." : "Harganya masuk akal."}</h2>
+          <p className="mt-4 text-[17px] leading-relaxed text-muted">Tidak perlu memutuskan sekarang. Pakai gratis dulu sampai terasa manfaatnya, lalu buka semuanya saat Anda siap.</p>
+        </div>
+        <div className="mt-10 grid items-center gap-6 rounded-3xl border-2 border-success/30 bg-success/5 p-6 sm:p-8 lg:grid-cols-[auto_1fr_auto]">
+          <div className="text-center lg:text-left">
+            <p className="text-xs font-bold tracking-widest text-success uppercase">Langkah 1 · EClub Free</p>
+            <p className="mt-1 text-5xl font-bold text-heading">Rp0</p>
+            <p className="text-sm text-muted">selamanya, tanpa kartu kredit</p>
+          </div>
+          <ul className="grid gap-2 text-sm text-ink sm:grid-cols-2">
+            {["Dream Planner & Cek Posisi", "Hari ini: rencana, kebiasaan & syukur", "Catat keuangan cukup diketik", "Kartu Member + harga khusus member", "Ikut aktivitas & acara yang mengundang Anda", "Kelas gratis & komunitas"].map((t) => (
+              <li key={t} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-success" /> {t}</li>
+            ))}
+            {trialCfg.enabled && (
+              <li className="flex gap-2 font-semibold text-heading sm:col-span-2">🎁 Rajin dipakai? Anda akan ditawari coba Plus {trialCfg.days} hari, gratis.</li>
+            )}
+          </ul>
+          <Link href="/daftar" className="btn-primary px-7 py-3.5">Daftar gratis <ArrowRight className="h-4 w-4" /></Link>
+        </div>
+        <p className="mt-12 text-center text-xs font-bold tracking-widest text-gold uppercase">Langkah 2 · Saat siap membuka semuanya</p>
+        <div className="mt-4 grid items-stretch gap-5 lg:grid-cols-2">
+          <div className="card p-6 sm:p-7">
+            <p className="text-sm font-bold text-heading">Kalau langganan terpisah</p>
+            <ul className="mt-4 divide-y divide-line text-sm">
+              {[
+                ["✅ Aplikasi tugas & kegiatan tim", "± US$5–10/orang/bulan"],
+                ["📒 Catatan keuangan premium", "berbayar terpisah"],
+                ["📄 Pembuat CV", "berbayar terpisah"],
+                ["📅 Kalender, habit, planner", "aplikasi lain lagi"],
+                ["🧾 Aplikasi kasir & stok (usaha)", "± Rp100rb–300rb/bulan"],
+                ["🛍️ Katalog / toko online", "berbayar terpisah"],
+              ].map(([k, v]) => (
+                <li key={k} className="flex items-center justify-between gap-3 py-2.5">
+                  <span className="text-ink">{k}</span>
+                  <span className="text-right font-semibold text-muted line-through decoration-brand/50">{v}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 rounded-2xl bg-paper p-3 text-sm text-heading">Untuk usaha kecil, aplikasi tugas tim + kasir saja sudah bisa <b>lebih dari Rp180.000 per bulan</b>. Itu pun datanya tidak saling nyambung, dan belum ada yang membantu Anda bertumbuh.</p>
+            <p className="mt-3 text-[11px] leading-relaxed text-muted">Kisaran harga paket dasar aplikasi sejenis dari sumber publik (Des 2026). Harga tiap aplikasi bisa berbeda.</p>
+          </div>
+          <div className="relative flex flex-col overflow-hidden rounded-3xl bg-brand p-6 text-white shadow-lift sm:p-8">
+            <div className="pointer-events-none absolute -top-16 -right-10 h-48 w-48 rounded-full bg-gold/30 blur-3xl" />
+            <p className="flex items-center gap-1.5 text-sm font-bold text-gold"><Crown className="h-4 w-4" /> EClub Plus · semua fitur di atas</p>
+            {dayPrice > 0 ? (
+              <>
+                <p className="mt-4 text-5xl font-bold sm:text-6xl">{rupiah(dayPrice)}</p>
+                <p className="mt-1 text-lg text-white/80">per hari, dengan paket tahunan</p>
+                <p className="mt-1 text-sm text-white/60">{rupiah(yearly)} per tahun{promo ? <> <s>{rupiah(listYearly)}</s></> : ""} · setara {rupiah(Math.round(yearly / 12 / 100) * 100)}/bulan{dayNote}</p>
+              </>
+            ) : (
+              <p className="mt-4 text-2xl font-bold">Harga spesial paket tahunan</p>
+            )}
+            {dayPrice > 0 && dayPrice < PARKIR_MOTOR && (
+              <div className="mt-6 grid grid-cols-2 gap-3 text-center">
+                <div className="rounded-2xl bg-white/10 p-4 ring-1 ring-white/15">
+                  <p className="text-3xl">🛵</p>
+                  <p className="mt-1 text-xs text-white/70">Parkir motor, sekali</p>
+                  <p className="text-lg font-bold">± {rupiah(PARKIR_MOTOR)}</p>
+                </div>
+                <div className="rounded-2xl bg-gold p-4 text-brand-deep">
+                  <p className="text-3xl">📱</p>
+                  <p className="mt-1 text-xs font-semibold">EClub Plus, sehari penuh</p>
+                  <p className="text-lg font-bold">{rupiah(dayPrice)}</p>
+                </div>
+              </div>
+            )}
+            <ul className="mt-6 space-y-2 text-sm text-white/90">
+              {["Satu tagihan untuk semuanya", "Anggota tim, pasangan & staf cukup akun gratis", "Data tersambung, tidak perlu catat dua kali", "Mulai gratis dulu, upgrade saat terasa manfaatnya"].map((t) => (
+                <li key={t} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-gold" /> {t}</li>
+              ))}
+            </ul>
+            <div className="mt-auto flex flex-col gap-2 pt-6 sm:flex-row">
+              <Link href="/daftar?next=/beli/plus" className="btn-gold flex-1 py-3.5">Ambil Plus Tahunan <ArrowRight className="h-4 w-4" /></Link>
+              <Link href="/daftar" className="btn flex-1 py-3.5 text-white ring-1 ring-white/30 hover:bg-white/10">Coba gratis dulu</Link>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* Pro AI: brosur keanggotaan ketiga (tampil bila AI menyala) */}
@@ -611,50 +802,8 @@ export default async function Home() {
         </section>
       )}
 
-      {/* Di mana saja: HP, tablet, laptop */}
-      <section id="perangkat" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 lg:px-10 lg:pt-28">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="eyebrow">Bisa diakses di mana saja</p>
-          <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Satu akun. Buka di HP, tablet, atau laptop.</h2>
-          <p className="mt-4 text-[17px] leading-relaxed text-muted">
-            Catat keuangan di HP saat di jalan, cek laporan di laptop saat di kantor, rapikan tugas tim dari tablet di rumah. Semua data langsung sama di setiap perangkat.
-          </p>
-        </div>
-        <div className="mt-10 sm:mt-14">
-          <DevicesMockup />
-        </div>
-        <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {[
-            { icon: Repeat, t: "Data selalu sama", d: "Catat di HP, langsung muncul di laptop. Tidak perlu kirim-kirim file." },
-            { icon: Smartphone, t: "Pasang tanpa Play Store", d: "Tambahkan EClub ke layar utama HP, terasa seperti aplikasi tanpa memenuhi memori." },
-            { icon: Monitor, t: "Laptop tanpa instal", d: "Cukup buka eclub.co.id di browser, masuk, dan lanjutkan dari terakhir." },
-            { icon: Bell, t: "Pengingat ikut ke HP", d: "Pengingat pagi, malam, tagihan, dan acara datang lewat notifikasi." },
-          ].map(({ icon: Icon, t, d }) => (
-            <div key={t} className="card p-4 sm:p-5">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-gold-soft text-brand sm:h-10 sm:w-10 sm:rounded-2xl">
-                <Icon className="h-5 w-5" />
-              </span>
-              <h3 className="mt-3 text-[15px] font-bold text-heading sm:text-base">{t}</h3>
-              <p className="mt-1 text-[13px] leading-relaxed text-muted sm:text-sm">{d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Lead magnet: kalkulator mimpi */}
-      <section id="hitung" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 lg:px-10 lg:pt-28">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="eyebrow">Coba sekarang, tanpa daftar</p>
-          <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Mimpi Anda, berapa yang harus terjual hari ini?</h2>
-          <p className="mt-4 text-[17px] leading-relaxed text-muted">Mimpi terasa jauh karena belum jadi angka. Masukkan mimpi dan produk Anda, lihat target harian yang bisa langsung dikejar mulai besok.</p>
-        </div>
-        <div className="mt-10">
-          <DreamCalc />
-        </div>
-      </section>
-
-      {/* Fitur unggulan */}
-      <section id="unggulan" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 lg:px-10 lg:pt-28">
+      {/* Asisten harian: sorotan dari Admin > Paket */}
+      <section id="harian" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 lg:px-10 lg:pt-28">
         <div className="mx-auto max-w-2xl text-center">
           <p className="eyebrow">Fitur unggulan</p>
           <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Asisten pribadi yang menemani setiap hari</h2>
@@ -671,73 +820,6 @@ export default async function Home() {
           ))}
         </div>
 
-        <div className="mt-6 grid gap-4 lg:grid-cols-2">
-          <div className="card p-7">
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand text-white">
-              <Wallet className="h-5 w-5" />
-            </span>
-            <h3 className="mt-5 text-xl font-bold text-heading">Kantong & Tabungan Mimpi</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted">Pisahkan uang pribadi dan usaha. Tandai sebagian saldo untuk mimpi tertentu, dan saat uang itu terpakai untuk hal lain, EClub menanyakannya dulu supaya mimpi tidak diam-diam tergerus.</p>
-            <div className="mt-5 flex flex-wrap items-center gap-2 text-xs text-muted">
-              {["cash", ...PROVIDERS.filter((p) => ["bca", "bri", "mandiri", "bni", "bsi", "gopay", "ovo", "dana", "shopeepay"].includes(p.key)).map((p) => p.key)].map((k) => (
-                <PocketBadge key={k} type="cash" provider={k === "cash" ? null : k} size={28} />
-              ))}
-              <span>dan lainnya</span>
-            </div>
-          </div>
-          <div className="card p-7">
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand text-white">
-              <PieChart className="h-5 w-5" />
-            </span>
-            <h3 className="mt-5 text-xl font-bold text-heading">Tes Gaya Diri & Potensi</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted">Kenali gaya alami Anda dalam mengambil keputusan, bergaul, dan bekerja. Hasilnya langsung dipakai untuk Personal SWOT, memilih kendaraan income, dan kelas yang tepat.</p>
-            <ul className="mt-5 grid gap-2 text-sm text-ink sm:grid-cols-2">
-              {["Laporan lengkap gaya diri Anda", "Grafik diri alami & di lingkungan", "Rekomendasi karier & ide usaha", "Bisa dibahas dengan mentor"].map((t) => (
-                <li key={t} className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-success" /> {t}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-        <div className="mt-4 grid items-center gap-8 overflow-hidden rounded-3xl bg-brand p-7 text-white lg:grid-cols-2 lg:p-10">
-          <div>
-            <p className="eyebrow flex items-center gap-1.5"><Crown className="h-3.5 w-3.5" /> Gratis untuk semua</p>
-            <h3 className="mt-3 text-2xl font-bold sm:text-3xl">Asisten Catat: cukup cerita, banyak transaksi sekaligus langsung rapi</h3>
-            <p className="mt-3 text-[15px] leading-relaxed text-white/80">Tidak perlu isi formulir. Ketik seperti chat ke teman, bahkan beberapa belanjaan dalam satu kalimat. Asisten memecahnya per transaksi, lengkap dengan jumlah, kategori, kantong, dan buku usaha atau keluarga yang tepat. Tinggal cek lalu simpan semua.</p>
-            <ul className="mt-5 grid gap-2 text-sm text-white/90 sm:grid-cols-2">
-              {["Banyak transaksi dalam satu kalimat", "Talangan uang pribadi terbaca otomatis", "Plus: usaha tanpa batas & keluarga", "Plus: laba rugi, grafik & ekspor"].map((t) => (
-                <li key={t} className="flex items-center gap-2"><Check className="h-4 w-4 text-gold" /> {t}</li>
-              ))}
-            </ul>
-          </div>
-          <div className="space-y-2.5 rounded-3xl bg-white/95 p-4 text-sm text-heading shadow-lift">
-            {[
-              ["a", "Halo! 👋 Cerita aja transaksimu, aku yang catat dan rapikan laporan keuanganmu."],
-              ["u", "jual 12 kue 180rb, transfer ke BCA, usaha"],
-              ["a", "Siap, sudah aku catat ✍️ Pemasukan usaha Rp180.000 ke BCA, kategori Penjualan."],
-              ["u", "beli bawang 5rb, cabe 10rb, bensin 50rb. pakai uang pribadi buat usaha"],
-              ["a", "Siap, aku pecah jadi 3 transaksi ✍️ Bahan baku, bahan baku, ongkir & transport. Dibayar pakai uang pribadi (talangan)."],
-            ].map(([w, t], i) =>
-              w === "a" ? (
-                <div key={i} className="flex items-end gap-2">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand text-gold"><Sparkles className="h-3.5 w-3.5" /></span>
-                  <p className="max-w-[85%] rounded-2xl rounded-bl-md bg-paper px-3.5 py-2.5">{t}</p>
-                </div>
-              ) : (
-                <div key={i} className="flex justify-end">
-                  <p className="max-w-[85%] rounded-2xl rounded-br-md bg-brand px-3.5 py-2.5 text-white">{t}</p>
-                </div>
-              ),
-            )}
-          </div>
-        </div>
-
-        <div className="mt-8 text-center">
-          <Link href="/daftar" className="btn-primary px-7 py-3.5">
-            Coba gratis sekarang <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
       </section>
 
       {/* Bikin betah: konsisten ramah, sambutan kembali, pengingat, komunitas */}
@@ -880,9 +962,40 @@ export default async function Home() {
             </div>
           </div>
         </div>
-      </section>
+        <div className="mt-6 grid items-center gap-8 overflow-hidden rounded-3xl bg-brand p-7 text-white lg:grid-cols-2 lg:p-10">
+          <div>
+            <p className="eyebrow flex items-center gap-1.5"><Crown className="h-3.5 w-3.5" /> Gratis untuk semua</p>
+            <h3 className="mt-3 text-2xl font-bold sm:text-3xl">Asisten Catat: cukup cerita, banyak transaksi sekaligus langsung rapi</h3>
+            <p className="mt-3 text-[15px] leading-relaxed text-white/80">Tidak perlu isi formulir. Ketik seperti chat ke teman, bahkan beberapa belanjaan dalam satu kalimat. Asisten memecahnya per transaksi, lengkap dengan jumlah, kategori, kantong, dan buku usaha atau keluarga yang tepat. Tinggal cek lalu simpan semua.</p>
+            <ul className="mt-5 grid gap-2 text-sm text-white/90 sm:grid-cols-2">
+              {["Banyak transaksi dalam satu kalimat", "Talangan uang pribadi terbaca otomatis", "Plus: usaha tanpa batas & keluarga", "Plus: laba rugi, grafik & ekspor"].map((t) => (
+                <li key={t} className="flex items-center gap-2"><Check className="h-4 w-4 text-gold" /> {t}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="space-y-2.5 rounded-3xl bg-white/95 p-4 text-sm text-heading shadow-lift">
+            {[
+              ["a", "Halo! 👋 Cerita aja transaksimu, aku yang catat dan rapikan laporan keuanganmu."],
+              ["u", "jual 12 kue 180rb, transfer ke BCA, usaha"],
+              ["a", "Siap, sudah aku catat ✍️ Pemasukan usaha Rp180.000 ke BCA, kategori Penjualan."],
+              ["u", "beli bawang 5rb, cabe 10rb, bensin 50rb. pakai uang pribadi buat usaha"],
+              ["a", "Siap, aku pecah jadi 3 transaksi ✍️ Bahan baku, bahan baku, ongkir & transport. Dibayar pakai uang pribadi (talangan)."],
+            ].map(([w, t], i) =>
+              w === "a" ? (
+                <div key={i} className="flex items-end gap-2">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand text-gold"><Sparkles className="h-3.5 w-3.5" /></span>
+                  <p className="max-w-[85%] rounded-2xl rounded-bl-md bg-paper px-3.5 py-2.5">{t}</p>
+                </div>
+              ) : (
+                <div key={i} className="flex justify-end">
+                  <p className="max-w-[85%] rounded-2xl rounded-br-md bg-brand px-3.5 py-2.5 text-white">{t}</p>
+                </div>
+              ),
+            )}
+          </div>
+        </div>
 
-      <EtalaseSection />
+      </section>
 
       {/* Aktivitas */}
       <section id="tim" className="mt-20 scroll-mt-20 bg-heading py-20 text-white lg:mt-28 lg:py-28">
@@ -943,6 +1056,75 @@ export default async function Home() {
             </div>
             <p className="mt-4 text-[11px] text-white/50">Contoh tampilan papan tugas.</p>
           </div>
+        </div>
+      </section>
+
+      {/* Karier & potensi diri: CV Saya, Tes Gaya Diri, 8 Wheel */}
+      <section id="karier" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 lg:px-10 lg:pt-28">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="eyebrow">Karier & potensi diri</p>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Kenali diri Anda. CV-nya tersusun sendiri.</h2>
+          <p className="mt-4 text-[17px] leading-relaxed text-muted">Tidak perlu aplikasi pembuat CV atau tes kepribadian terpisah. Semua yang Anda kerjakan di EClub ikut membangun profil Anda.</p>
+        </div>
+        <div className="mt-12 grid gap-4 lg:grid-cols-3">
+          {[
+            { icon: FileText, t: "CV Saya", d: "Aktivitas, project, acara, kelas, dan sertifikat Anda tersusun jadi CV standar perusahaan, lengkap dengan tanggal dan narasi capaian. Pilih isinya, lalu simpan PDF.", plan: ai ? "Plus · dipoles AI di Pro AI" : "Plus" },
+            { icon: PieChart, t: "Tes Gaya Diri", d: "Kenali cara Anda mengambil keputusan, bergaul, dan bekerja. Hasilnya langsung dipakai untuk SWOT, pilihan income, dan rekomendasi karier.", plan: "Plus" },
+            { icon: Radar, t: "8 Wheel Entrepreneur", d: "Refleksi 8 kompetensi entrepreneur. Ulangi tiap 3 bulan dan lihat bagian mana yang sudah tumbuh.", plan: "Plus" },
+          ].map(({ icon: Icon, t, d, plan }) => (
+            <div key={t} className="card flex flex-col p-6">
+              <div className="flex items-center justify-between gap-2">
+                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand text-white"><Icon className="h-5 w-5" /></span>
+                <span className="rounded-full bg-brand/10 px-2.5 py-1 text-[11px] font-bold text-brand">{plan}</span>
+              </div>
+              <h3 className="mt-4 text-lg font-bold text-heading">{t}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted">{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <EtalaseSection />
+
+      {/* Di mana saja: HP, tablet, laptop */}
+      <section id="perangkat" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 lg:px-10 lg:pt-28">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="eyebrow">Bisa diakses di mana saja</p>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Satu akun. Buka di HP, tablet, atau laptop.</h2>
+          <p className="mt-4 text-[17px] leading-relaxed text-muted">
+            Catat keuangan di HP saat di jalan, cek laporan di laptop saat di kantor, rapikan tugas tim dari tablet di rumah. Semua data langsung sama di setiap perangkat.
+          </p>
+        </div>
+        <div className="mt-10 sm:mt-14">
+          <DevicesMockup />
+        </div>
+        <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {[
+            { icon: Repeat, t: "Data selalu sama", d: "Catat di HP, langsung muncul di laptop. Tidak perlu kirim-kirim file." },
+            { icon: Smartphone, t: "Pasang tanpa Play Store", d: "Tambahkan EClub ke layar utama HP, terasa seperti aplikasi tanpa memenuhi memori." },
+            { icon: Monitor, t: "Laptop tanpa instal", d: "Cukup buka eclub.co.id di browser, masuk, dan lanjutkan dari terakhir." },
+            { icon: Bell, t: "Pengingat ikut ke HP", d: "Pengingat pagi, malam, tagihan, dan acara datang lewat notifikasi." },
+          ].map(({ icon: Icon, t, d }) => (
+            <div key={t} className="card p-4 sm:p-5">
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-gold-soft text-brand sm:h-10 sm:w-10 sm:rounded-2xl">
+                <Icon className="h-5 w-5" />
+              </span>
+              <h3 className="mt-3 text-[15px] font-bold text-heading sm:text-base">{t}</h3>
+              <p className="mt-1 text-[13px] leading-relaxed text-muted sm:text-sm">{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Lead magnet: kalkulator mimpi */}
+      <section id="hitung" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 lg:px-10 lg:pt-28">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="eyebrow">Coba sekarang, tanpa daftar</p>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Mimpi Anda, berapa yang perlu disisihkan hari ini?</h2>
+          <p className="mt-4 text-[17px] leading-relaxed text-muted">Mimpi terasa jauh karena belum jadi angka. Masukkan mimpi Anda, lihat berapa yang perlu disisihkan per hari. Kalau Anda berjualan, sekalian lihat berapa produk yang perlu terjual.</p>
+        </div>
+        <div className="mt-10">
+          <DreamCalc />
         </div>
       </section>
 
@@ -1018,41 +1200,67 @@ export default async function Home() {
         </ol>
       </section>
 
-      {/* Semua fitur, dikelompokkan per langkah */}
-      <section id="fitur" className="scroll-mt-20 bg-white py-20 lg:py-28">
-        <div className="mx-auto max-w-6xl px-5 lg:px-10">
-          <div className="max-w-2xl">
-            <p className="eyebrow">Semua fitur</p>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Semua yang Anda butuhkan untuk bertumbuh, dalam satu aplikasi</h2>
+      {/* Kelas & mentoring */}
+      <section className="mx-auto max-w-6xl px-5 lg:px-10">
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="card p-7">
+            <div className="grid h-12 w-12 place-items-center rounded-2xl bg-gold-soft text-brand">
+              <BookOpen className="h-5 w-5" />
+            </div>
+            <h3 className="mt-5 text-xl font-bold text-heading">Kelas sesuai tahap Anda</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted">Setelah Cek Posisi, EClub merekomendasikan kelas yang paling Anda butuhkan sekarang. Setiap materi bisa langsung dijadikan rencana aksi besok supaya benar-benar dipraktikkan.</p>
+            <Link href="/kelas" className="btn-ghost mt-6">Lihat kelas <ArrowRight className="h-4 w-4" /></Link>
           </div>
-          <div className="mt-12 space-y-10">
-            {(ai ? [...FEATURE_GROUPS, AI_GROUP] : FEATURE_GROUPS).map((g, gi) => (
-              <div key={g.step}>
-                <p className="text-xs font-bold tracking-widest text-gold uppercase">
-                  {gi + 1} · {g.step}
+          <div className="relative overflow-hidden rounded-2xl bg-heading p-7 text-white">
+            <div className="pointer-events-none absolute -right-10 -bottom-16 h-56 w-56 rounded-full bg-brand/40 blur-3xl" />
+            <div className="relative grid h-12 w-12 place-items-center rounded-2xl bg-white/10 text-gold">
+              <Users className="h-5 w-5" />
+            </div>
+            <h3 className="relative mt-5 text-xl font-bold">Mentoring 1-on-1</h3>
+            <p className="relative mt-2 text-sm leading-relaxed text-white/70">Bawa hasil Cek Posisi, Tes Gaya Diri, dan target harian Anda ke mentor EClub, lalu susun langkah 90 hari ke depan. Member Plus mendapat harga khusus.</p>
+            <Link href="/mentoring-1on1" className="btn-gold relative mt-6">
+              <MessageCircle className="h-4 w-4" /> Lihat mentoring
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Event terdekat */}
+      <section id="event" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 lg:px-10 lg:pt-28">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-2xl">
+            <p className="eyebrow">Event terdekat</p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Belajar langsung, bertemu sesama pejuang</h2>
+          </div>
+          <Link href="/acara" className="btn-ghost">Lihat semua event <ArrowRight className="h-4 w-4" /></Link>
+        </div>
+        {events.length > 0 ? (
+          <div className="mt-10 grid gap-4 md:grid-cols-3">
+            {events.map((e) => (
+              <div key={e.id} className="card flex flex-col p-6">
+                <p className="flex items-center gap-1.5 text-xs font-semibold text-brand">
+                  <CalendarDays className="h-3.5 w-3.5" /> {tgl(e.starts_at)} WIB
                 </p>
-                <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  {g.items.map(({ icon: Icon, title, desc, plan }) => (
-                    <div key={title} className="group rounded-2xl border border-line bg-paper p-5 transition hover:-translate-y-1 hover:bg-white hover:shadow-lift">
-                      <div className="flex items-center justify-between">
-                        <div className="grid h-11 w-11 place-items-center rounded-2xl bg-brand text-white">
-                          <Icon className="h-5 w-5" />
-                        </div>
-                        <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${plan === "Pro AI" ? "bg-gradient-to-r from-brand-deep to-brand text-gold" : plan === "Plus" ? "bg-brand text-white" : "bg-gold-soft text-brand"}`}>{plan === "Plus" && ai ? "Plus & Pro AI" : plan}</span>
-                      </div>
-                      <h3 className="mt-4 font-bold text-heading">{title}</h3>
-                      <p className="mt-1.5 text-sm leading-relaxed text-muted">{desc}</p>
-                    </div>
-                  ))}
-                </div>
+                <h3 className="mt-3 text-lg font-bold text-heading">{e.title}</h3>
+                {e.speaker && <p className="mt-1 text-sm text-muted">bersama {e.speaker}</p>}
+                <p className="mt-2 flex items-center gap-1.5 text-sm text-muted">
+                  <MapPin className="h-3.5 w-3.5" /> {e.location || (e.regency ? regencyName(e.regency) : "Online")}
+                </p>
+                <p className="mt-auto pt-5 text-sm font-semibold text-heading">
+                  {e.price ? rupiah(e.price) : "Gratis"}
+                  {e.price > 0 && e.plus_price < e.price && <span className="ml-2 text-xs font-medium text-brand">Plus {e.plus_price ? rupiah(e.plus_price) : "gratis"}</span>}
+                </p>
               </div>
             ))}
           </div>
-          <p className="mt-8 text-sm text-muted">
-            <Bell className="mr-1 inline h-4 w-4 text-gold" /> Pengingat lewat notifikasi HP setiap pagi dan malam, plus WhatsApp untuk info penting.
-            {ai && " Di Pro AI, asisten AI siap menjadi teman cerita dan pencatat 24 jam, dan Anda bisa mencatat cukup dengan membalas WhatsApp."}
-          </p>
-        </div>
+        ) : (
+          <div className="card mt-10 flex flex-col items-start gap-3 p-6 sm:flex-row sm:items-center">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gold-soft text-brand">
+              <CalendarDays className="h-5 w-5" />
+            </span>
+            <p className="text-sm leading-relaxed text-muted">Jadwal workshop dan webinar berikutnya segera diumumkan. Daftar dan isi kota domisili Anda, kami kabari lewat WhatsApp saat ada event di kota Anda.</p>
+          </div>
+        )}
       </section>
 
       {testimonials.length > 0 && (
@@ -1086,6 +1294,39 @@ export default async function Home() {
         </section>
       )}
 
+      {/* Affiliate */}
+      <section className="mx-auto max-w-6xl px-5 pt-20 lg:px-10 lg:pt-28">
+        <div className="relative overflow-hidden rounded-3xl bg-gold-soft p-7 sm:p-10">
+          <div className="grid items-center gap-8 lg:grid-cols-[1.2fr_0.8fr]">
+            <div>
+              <p className="eyebrow">Affiliate EClub</p>
+              <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Puas? Ajak teman, dapat bagi hasil {rate}%.</h2>
+              <p className="mt-4 text-[17px] leading-relaxed text-muted">
+                Setiap member Plus otomatis punya link dan kode kupon pribadi. Teman Anda hemat {couponOff}% untuk paket Plus, Anda mendapat {rate}% dari setiap pembelian mereka.
+              </p>
+              <div className="mt-6 flex flex-wrap items-center gap-4">
+                <Link href="/daftar" className="btn-primary">Daftar & mulai</Link>
+                <Link href="/syarat-affiliate" className="text-sm font-semibold text-brand hover:underline">Baca syarat program affiliate ›</Link>
+              </div>
+            </div>
+            <ul className="space-y-3">
+              {[
+                [Gift, `Teman dapat potongan ${couponOff}% dengan kupon Anda`],
+                [Repeat, "Komisi juga dari pembelian berikutnya"],
+                [HandCoins, "Cairkan ke rekening setiap kelipatan Rp100.000"],
+              ].map(([I, t]) => {
+                const Icon = I as typeof Gift;
+                return (
+                  <li key={t as string} className="flex items-center gap-3 rounded-2xl bg-white p-4 text-sm font-semibold text-heading shadow-soft">
+                    <Icon className="h-5 w-5 shrink-0 text-brand" /> {t as string}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      </section>
+
       {/* Paket: tahunan sebagai pilihan utama */}
       <section id="paket" className="scroll-mt-20 py-20 lg:py-28">
         <div className="mx-auto max-w-6xl px-5 lg:px-10">
@@ -1101,9 +1342,9 @@ export default async function Home() {
           </div>
           <div className="mx-auto mt-10 grid max-w-5xl gap-3 sm:grid-cols-3">
             {[
-              { icon: Sparkles, t: "Satu aplikasi, bukan lima", d: "Catatan keuangan, laporan, investasi, to-do, dan kerja tim yang biasanya terpisah, di sini saling terhubung ke mimpi Anda." },
+              { icon: Sparkles, t: `Satu aplikasi, ${featureCount}+ fitur`, d: "Keuangan, tugas & kegiatan, kalender, CV, sampai kasir & stok yang biasanya terpisah, di sini saling terhubung ke mimpi Anda." },
               { icon: Users, t: ai ? "Satu akun berbayar untuk semua" : "Satu akun Plus untuk semua", d: "Anggota aktivitas, pasangan, dan staf yang Anda ajak cukup memakai akun gratis." },
-              { icon: Flame, t: perDay ? `Kurang dari ${rupiah(perDay)} sehari` : "Hemat dengan paket tahunan", d: "Dengan paket tahunan. Mulai gratis dulu, upgrade saat merasa manfaatnya." },
+              { icon: Flame, t: dayPrice ? `Hanya ${rupiah(dayPrice)} sehari` : "Hemat dengan paket tahunan", d: dayPrice && dayPrice < PARKIR_MOTOR ? "Dengan paket tahunan, lebih murah dari bayar parkir. Mulai gratis dulu, upgrade saat terasa manfaatnya." : "Dengan paket tahunan. Mulai gratis dulu, upgrade saat terasa manfaatnya." },
             ].map(({ icon: Icon, t, d }) => (
               <div key={t} className="flex gap-3 rounded-2xl border border-line bg-white p-4">
                 <Icon className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
@@ -1152,7 +1393,7 @@ export default async function Home() {
                 <span className="text-base font-medium text-white/60">/bulan</span>
               </p>
               <p className="mt-1 text-sm text-white/75">
-                dibayar {rupiah(yearly)} per tahun · kurang dari {rupiah(perDay)} per hari
+                dibayar {rupiah(yearly)} per tahun · hanya {rupiah(dayPrice)} per hari
               </p>
               {saveRp > 0 && <p className="mt-2 text-sm font-semibold text-gold">Hemat {rupiah(saveRp)} dibanding bulanan</p>}
               {promo && (
@@ -1272,98 +1513,43 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Kelas & mentoring */}
-      <section className="mx-auto max-w-6xl px-5 lg:px-10">
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="card p-7">
-            <div className="grid h-12 w-12 place-items-center rounded-2xl bg-gold-soft text-brand">
-              <BookOpen className="h-5 w-5" />
-            </div>
-            <h3 className="mt-5 text-xl font-bold text-heading">Kelas sesuai tahap Anda</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted">Setelah Cek Posisi, EClub merekomendasikan kelas yang paling Anda butuhkan sekarang. Setiap materi bisa langsung dijadikan rencana aksi besok supaya benar-benar dipraktikkan.</p>
-            <Link href="/kelas" className="btn-ghost mt-6">Lihat kelas <ArrowRight className="h-4 w-4" /></Link>
-          </div>
-          <div className="relative overflow-hidden rounded-2xl bg-heading p-7 text-white">
-            <div className="pointer-events-none absolute -right-10 -bottom-16 h-56 w-56 rounded-full bg-brand/40 blur-3xl" />
-            <div className="relative grid h-12 w-12 place-items-center rounded-2xl bg-white/10 text-gold">
-              <Users className="h-5 w-5" />
-            </div>
-            <h3 className="relative mt-5 text-xl font-bold">Mentoring 1-on-1</h3>
-            <p className="relative mt-2 text-sm leading-relaxed text-white/70">Bawa hasil Cek Posisi, Tes Gaya Diri, dan target harian Anda ke mentor EClub, lalu susun langkah 90 hari ke depan. Member Plus mendapat harga khusus.</p>
-            <Link href="/mentoring-1on1" className="btn-gold relative mt-6">
-              <MessageCircle className="h-4 w-4" /> Lihat mentoring
+      {/* FAQ */}
+      <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-5 py-20 lg:py-28">
+        <div className="text-center">
+          <p className="eyebrow">FAQ</p>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Pertanyaan yang sering diajukan</h2>
+        </div>
+        <div className="mt-10 space-y-3">
+          {FAQ.map(({ q, a }) => (
+            <details key={q} className="group card p-5 open:shadow-lift">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-heading">
+                {q}
+                <ChevronDown className="h-5 w-5 shrink-0 text-muted transition group-open:rotate-180" />
+              </summary>
+              <p className="mt-3 text-sm leading-relaxed text-muted">{a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      {/* CTA akhir */}
+      <section className="px-5 pb-20">
+        <div className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl bg-brand px-6 py-14 text-center text-white shadow-lift sm:px-12">
+          <div className="pointer-events-none absolute -bottom-24 -left-10 h-72 w-72 rounded-full bg-gold/25 blur-3xl" />
+          <h2 className="relative text-3xl font-bold tracking-tight sm:text-4xl">Satu aplikasi untuk mimpi, uang, kerja, dan usaha Anda.</h2>
+          <p className="relative mx-auto mt-3 max-w-lg text-white/80">
+            Daftar gratis dalam 1 menit, tulis mimpi pertama, dan rasakan sendiri.{dayPrice > 0 ? ` Saat siap, buka semuanya hanya ${rupiah(dayPrice)} per hari${dayNote}.` : ""} One day, or day one. Anda yang memilih.
+          </p>
+          <div className="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+            <Link href="/daftar" className="btn-gold px-8 py-3.5 text-[15px]">
+              Daftar gratis sekarang <ArrowRight className="h-4 w-4" />
             </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Event terdekat */}
-      <section id="event" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 lg:px-10 lg:pt-28">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="max-w-2xl">
-            <p className="eyebrow">Event terdekat</p>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Belajar langsung, bertemu sesama pejuang</h2>
-          </div>
-          <Link href="/acara" className="btn-ghost">Lihat semua event <ArrowRight className="h-4 w-4" /></Link>
-        </div>
-        {events.length > 0 ? (
-          <div className="mt-10 grid gap-4 md:grid-cols-3">
-            {events.map((e) => (
-              <div key={e.id} className="card flex flex-col p-6">
-                <p className="flex items-center gap-1.5 text-xs font-semibold text-brand">
-                  <CalendarDays className="h-3.5 w-3.5" /> {tgl(e.starts_at)} WIB
-                </p>
-                <h3 className="mt-3 text-lg font-bold text-heading">{e.title}</h3>
-                {e.speaker && <p className="mt-1 text-sm text-muted">bersama {e.speaker}</p>}
-                <p className="mt-2 flex items-center gap-1.5 text-sm text-muted">
-                  <MapPin className="h-3.5 w-3.5" /> {e.location || (e.regency ? regencyName(e.regency) : "Online")}
-                </p>
-                <p className="mt-auto pt-5 text-sm font-semibold text-heading">
-                  {e.price ? rupiah(e.price) : "Gratis"}
-                  {e.price > 0 && e.plus_price < e.price && <span className="ml-2 text-xs font-medium text-brand">Plus {e.plus_price ? rupiah(e.plus_price) : "gratis"}</span>}
-                </p>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="card mt-10 flex flex-col items-start gap-3 p-6 sm:flex-row sm:items-center">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gold-soft text-brand">
-              <CalendarDays className="h-5 w-5" />
-            </span>
-            <p className="text-sm leading-relaxed text-muted">Jadwal workshop dan webinar berikutnya segera diumumkan. Daftar dan isi kota domisili Anda, kami kabari lewat WhatsApp saat ada event di kota Anda.</p>
-          </div>
-        )}
-      </section>
-
-      {/* Affiliate */}
-      <section className="mx-auto max-w-6xl px-5 pt-20 lg:px-10 lg:pt-28">
-        <div className="relative overflow-hidden rounded-3xl bg-gold-soft p-7 sm:p-10">
-          <div className="grid items-center gap-8 lg:grid-cols-[1.2fr_0.8fr]">
-            <div>
-              <p className="eyebrow">Affiliate EClub</p>
-              <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Puas? Ajak teman, dapat bagi hasil {rate}%.</h2>
-              <p className="mt-4 text-[17px] leading-relaxed text-muted">
-                Setiap member Plus otomatis punya link dan kode kupon pribadi. Teman Anda hemat {couponOff}% untuk paket Plus, Anda mendapat {rate}% dari setiap pembelian mereka.
-              </p>
-              <div className="mt-6 flex flex-wrap items-center gap-4">
-                <Link href="/daftar" className="btn-primary">Daftar & mulai</Link>
-                <Link href="/syarat-affiliate" className="text-sm font-semibold text-brand hover:underline">Baca syarat program affiliate ›</Link>
-              </div>
-            </div>
-            <ul className="space-y-3">
-              {[
-                [Gift, `Teman dapat potongan ${couponOff}% dengan kupon Anda`],
-                [Repeat, "Komisi juga dari pembelian berikutnya"],
-                [HandCoins, "Cairkan ke rekening setiap kelipatan Rp100.000"],
-              ].map(([I, t]) => {
-                const Icon = I as typeof Gift;
-                return (
-                  <li key={t as string} className="flex items-center gap-3 rounded-2xl bg-white p-4 text-sm font-semibold text-heading shadow-soft">
-                    <Icon className="h-5 w-5 shrink-0 text-brand" /> {t as string}
-                  </li>
-                );
-              })}
-            </ul>
+            {ai && (
+              <Link href="/daftar?next=/beli/pro" className="btn px-8 py-3.5 text-[15px] text-white ring-1 ring-gold/70 hover:bg-white/10">
+                <Sparkles className="h-4 w-4 text-gold" /> Langsung Pro AI
+              </Link>
+            )}
+            <a href="#paket" className="btn px-8 py-3.5 text-[15px] text-white ring-1 ring-white/30 hover:bg-white/10">{ai ? "Bandingkan 3 paket" : "Lihat harga Plus"}</a>
           </div>
         </div>
       </section>
@@ -1385,45 +1571,6 @@ export default async function Home() {
           </div>
           <div className="card p-6 sm:p-7">
             <InquiryForm />
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-5 py-20 lg:py-28">
-        <div className="text-center">
-          <p className="eyebrow">FAQ</p>
-          <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Pertanyaan yang sering diajukan</h2>
-        </div>
-        <div className="mt-10 space-y-3">
-          {FAQ.map(({ q, a }) => (
-            <details key={q} className="group card p-5 open:shadow-lift">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-heading">
-                {q}
-                <ChevronDown className="h-5 w-5 shrink-0 text-muted transition group-open:rotate-180" />
-              </summary>
-              <p className="mt-3 text-sm leading-relaxed text-muted">{a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="px-5 pb-20">
-        <div className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl bg-brand px-6 py-14 text-center text-white shadow-lift sm:px-12">
-          <div className="pointer-events-none absolute -bottom-24 -left-10 h-72 w-72 rounded-full bg-gold/25 blur-3xl" />
-          <h2 className="relative text-3xl font-bold tracking-tight sm:text-4xl">Perjalanan Anda dimulai hari ini.</h2>
-          <p className="relative mx-auto mt-3 max-w-lg text-white/75">One day, or day one. Anda yang memilih. Daftar gratis, tulis mimpi pertama, dan lihat target harian Anda dalam 5 menit.</p>
-          <div className="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <Link href="/daftar" className="btn-gold px-8 py-3.5 text-[15px]">
-              Daftar gratis <ArrowRight className="h-4 w-4" />
-            </Link>
-            {ai && (
-              <Link href="/daftar?next=/beli/pro" className="btn px-8 py-3.5 text-[15px] text-white ring-1 ring-gold/70 hover:bg-white/10">
-                <Sparkles className="h-4 w-4 text-gold" /> Langsung Pro AI
-              </Link>
-            )}
-            <a href="#paket" className="btn px-8 py-3.5 text-[15px] text-white ring-1 ring-white/30 hover:bg-white/10">{ai ? "Bandingkan 3 paket" : "Lihat harga Plus"}</a>
           </div>
         </div>
       </section>
@@ -1474,3 +1621,4 @@ export default async function Home() {
     </div>
   );
 }
+
