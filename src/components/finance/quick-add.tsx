@@ -27,8 +27,8 @@ export function openQuickAdd(preset: QuickPreset = {}) {
 const DRAFTS_EVENT = "eclub:catat-drafts";
 
 /** Buka lembar "Catat" berisi hasil bacaan (mis. dari Asisten Pro AI): tinggal dicek lalu disimpan. */
-export function openQuickAddDrafts(drafts: Draft[], said?: string) {
-  window.dispatchEvent(new CustomEvent(DRAFTS_EVENT, { detail: { drafts, said } }));
+export function openQuickAddDrafts(drafts: Draft[], said?: string, src: "scan" | "chat" = "chat") {
+  window.dispatchEvent(new CustomEvent(DRAFTS_EVENT, { detail: { drafts, said, src } }));
 }
 
 export function CatatButton({ preset, className, children }: { preset?: QuickPreset; className?: string; children: React.ReactNode }) {
@@ -106,9 +106,9 @@ export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [],
       setOpen(true);
     };
     const hd = (e: Event) => {
-      const { drafts, said } = (e as CustomEvent<{ drafts: Draft[]; said?: string }>).detail ?? { drafts: [] };
+      const { drafts, said, src } = (e as CustomEvent<{ drafts: Draft[]; said?: string; src?: "scan" | "chat" }>).detail ?? { drafts: [] };
       if (!drafts?.length) return;
-      onDraftsRef.current(drafts, "chat", said);
+      onDraftsRef.current(drafts, src ?? "chat", said);
       setOpen(true);
     };
     window.addEventListener(EVENT, h);
@@ -229,7 +229,7 @@ function Upsell({ onClose, teaser, chat = false }: { onClose: () => void; teaser
             <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-brand text-2xl">🧾</div>
             <p className="mt-4 text-lg font-bold text-heading">Foto nota, langsung tercatat</p>
             <p className="mt-1 text-sm text-muted">
-              Dengan <b className="text-heading">EClub Pro AI</b>, cukup foto struk belanja: jumlah, kategori, dan kantongnya terisi sendiri. Di Pro AI Anda juga bisa cerita atau kirim pesan suara, lalu AI yang mencatat dan menyusun rencana. Semua fitur Plus sudah termasuk.
+              Dengan <b className="text-heading">EClub Pro AI</b>, cukup foto struk belanja: setiap barang terinci sendiri (nama, jumlah, harga, kategori), tinggal centang lalu simpan sekaligus. Di Pro AI Anda juga bisa cerita atau kirim pesan suara, lalu AI yang mencatat dan menyusun rencana. Semua fitur Plus sudah termasuk.
             </p>
           </>
         ) : (
