@@ -10,6 +10,7 @@ import { cookies } from "next/headers";
 import { aiConfigured } from "@/lib/ai";
 import { getMe } from "@/lib/me";
 import { getTeamState } from "@/lib/team";
+import { hasShop, isBusinessOwner } from "@/lib/shop-server";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const [profile, account, team] = await Promise.all([getProfile(), getAccount(), getTeamState()]);
@@ -28,8 +29,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     // Notifikasi HP wajib diaktifkan, kecuali perangkat tidak mendukung / izin diblokir (cookie dari halaman aktivasi).
     if (push && !push.error && !push.count) redirect("/aktifkan-notifikasi");
   }
+  const biz = account.plan === "plus" || isAdmin(account.role) || (await hasShop()) || (await isBusinessOwner());
   return (
-    <AppShell name={profile.full_name || "Sahabat EClub"} email={profile.email} demo={isDemoMode} plan={account.plan} tier={account.tier} admin={isAdmin(account.role)} ai={isDemoMode || aiConfigured()} team={team.ready} simple={team.simple} unread={team.unread} teamNav={team.workspaces + team.invites > 0}>
+    <AppShell biz={biz} name={profile.full_name || "Sahabat EClub"} email={profile.email} demo={isDemoMode} plan={account.plan} tier={account.tier} admin={isAdmin(account.role)} ai={isDemoMode || aiConfigured()} team={team.ready} simple={team.simple} unread={team.unread} teamNav={team.workspaces + team.invites > 0}>
       {children}
     </AppShell>
   );
