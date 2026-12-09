@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { ServiceWorker } from "@/components/service-worker";
+import { UtmCapture } from "@/components/utm-capture";
 import { BrandProvider } from "@/components/brand";
 import { getSettings } from "@/lib/plans";
 import "./globals.css";
@@ -43,6 +44,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body className={`${jakarta.variable} antialiased`}>
         <BrandProvider value={brand}>{children}</BrandProvider>
         <ServiceWorker />
+        <UtmCapture />
       </body>
     </html>
   );

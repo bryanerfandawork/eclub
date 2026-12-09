@@ -49,14 +49,14 @@ export function SaveWaForm({ orderId, action }: { orderId: string; action: (s: {
   );
 }
 
-export function CouponForm({ orderId, action, suggested, general, pct }: { orderId: string; action: (s: { error?: string; message?: string } | undefined, fd: FormData) => Promise<{ error?: string; message?: string } | undefined>; suggested?: string; general?: string; pct?: number }) {
+export function CouponForm({ orderId, action, suggested, fromFriend = true, general, pct }: { orderId: string; fromFriend?: boolean; action: (s: { error?: string; message?: string } | undefined, fd: FormData) => Promise<{ error?: string; message?: string } | undefined>; suggested?: string; general?: string; pct?: number }) {
   const [state, run] = useActionState(action, undefined);
   const off = pct ? ` diskon ${pct}%` : " diskon";
   return (
     <form action={run} className="rounded-xl border-2 border-dashed border-gold bg-gold-soft/60 p-3.5">
       <input type="hidden" name="order" value={orderId} />
       <label htmlFor="coupon" className="mb-2 block text-xs font-semibold text-heading">
-        {suggested ? `🎟️ Kode kupon dari teman Anda sudah terisi. Tekan Pakai untuk${off}` : "🎟️ Kode kupon / promo"}
+        {suggested ? `🎟️ Kode kupon ${fromFriend ? "dari teman Anda" : "promo Anda"} sudah terisi. Tekan Pakai untuk${off}` : "🎟️ Kode kupon / promo"}
       </label>
       <div className="flex gap-2">
         <input id="coupon" name="code" defaultValue={suggested ?? ""} autoCapitalize="characters" className="input min-w-0 flex-1 uppercase" placeholder={general ? `Misal: ${general}` : "Misal: BUDIEC123"} />

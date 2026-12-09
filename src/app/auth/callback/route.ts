@@ -45,6 +45,9 @@ async function googleDone(request: NextRequest, supabase: Awaited<ReturnType<typ
     if (Object.keys(meta).length) await supabase.auth.updateUser({ data: meta });
     // Pendaftaran Google tidak membawa kode affiliate saat akun dibuat, jadi dicatat di sini (SQL 044).
     if (ref) await supabase.rpc("claim_referral", { p_code: ref });
+    // Asal pendaftar (UTM) dari cookie, dibaca di server setelah kembali dari Google (SQL 060).
+    const { recordAcquisition } = await import("@/lib/acquisition-server");
+    await recordAcquisition(user.id);
     return NextResponse.redirect(`${origin}/lengkapi`);
   }
   const res = NextResponse.redirect(`${origin}${next && next.startsWith("/") && !next.startsWith("//") ? next : "/mulai"}`);

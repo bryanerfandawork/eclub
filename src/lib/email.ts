@@ -10,14 +10,14 @@ const FROM = "EClub Indonesia <noreply@eclub.co.id>";
 const idr = (n: number) => "Rp" + n.toLocaleString("id-ID");
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
-export async function sendEmail(to: string, subject: string, html: string): Promise<boolean> {
+export async function sendEmail(to: string, subject: string, html: string, attachments?: { filename: string; content: string }[]): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   if (!key) return false;
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: FROM, to: [to], subject, html }),
+      body: JSON.stringify({ from: FROM, to: [to], subject, html, ...(attachments?.length ? { attachments } : {}) }),
     });
     if (!res.ok) console.error("sendEmail", res.status, await res.text().catch(() => ""));
     return res.ok;

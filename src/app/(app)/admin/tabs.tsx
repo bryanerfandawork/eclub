@@ -11,6 +11,7 @@ const TABS = [
   { href: "/admin/pesanan", label: "Pesanan" },
   { href: "/admin/jadwal", label: "Mentoring & Event" },
   { href: "/admin/affiliate", label: "Affiliate" },
+  { href: "/admin/sumber", label: "Sumber" },
   { href: "/admin/kolaborasi", label: "Kolaborasi" },
   { href: "/admin/notifikasi", label: "Notifikasi" },
   { href: "/admin/blasting", label: "Blasting" },

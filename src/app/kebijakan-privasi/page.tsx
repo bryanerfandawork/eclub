@@ -7,7 +7,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Kebijakan Privasi"
-      updated="21 November 2026"
+      updated="9 Desember 2026"
       intro="EClub Indonesia (EClub) menghargai privasi Anda. Kebijakan ini menjelaskan data apa yang kami kumpulkan, untuk apa, bagaimana kami menjaganya, dan hak Anda atas data tersebut, dengan mengacu pada Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi."
       sections={[
         {
@@ -19,6 +19,7 @@ export default function PrivacyPage() {
               "Data yang Anda isi di aplikasi: mimpi, target, aksi harian, kebiasaan, jurnal syukur, catatan keuangan, produk dan HPP, jawaban tes, serta tulisan di komunitas.",
               "Data transaksi: pesanan, pembayaran, kupon, dan komisi affiliate.",
               "Data perangkat untuk notifikasi HP: alamat langganan notifikasi dari browser Anda.",
+              "Asal kunjungan: dari mana Anda mengenal EClub (misalnya link di Instagram atau TikTok), disimpan dalam cookie di browser Anda selama 30 hari, serta jawaban opsional \"Tahu EClub dari mana?\". Laporan asal kunjungan dibuat tanpa nama, email, atau nomor HP.",
             ],
           ],
         },

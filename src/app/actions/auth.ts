@@ -51,6 +51,11 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
     if (error.message.toLowerCase().includes("registered")) return { error: "Email ini sudah terdaftar. Silakan masuk." };
     return { error: "Pendaftaran gagal. Coba lagi sebentar lagi." };
   }
+  // Asal pendaftar (UTM) dicatat sekarang: tautan konfirmasi email bisa terbuka di browser lain tanpa cookie.
+  if (data.user?.identities?.length) {
+    const { recordAcquisition } = await import("@/lib/acquisition-server");
+    await recordAcquisition(data.user.id);
+  }
   if (data.session) redirect("/lengkapi");
   return { message: "Hampir selesai! Kami mengirim tautan konfirmasi ke email Anda. Klik tautan itu untuk mengaktifkan akun." };
 }
