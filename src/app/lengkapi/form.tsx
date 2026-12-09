@@ -5,6 +5,7 @@ import { completeOnboarding } from "@/app/actions/profile";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
 import { PROVINCES, REGENCIES } from "@/lib/regions";
+import { HEARD_FROM } from "@/lib/acquisition";
 
 type Init = {
   whatsapp: string;
@@ -99,6 +100,19 @@ export function OnboardingForm({ init, next }: { init: Init; next: string }) {
               ))}
             </select>
           </div>
+        </div>
+        <div>
+          <label className="label" htmlFor="heard_from">
+            Tahu EClub dari mana? <span className="font-normal text-muted">(boleh dilewati)</span>
+          </label>
+          <select id="heard_from" name="heard_from" defaultValue="" className="input">
+            <option value="">Pilih salah satu</option>
+            {HEARD_FROM.map(([v, l]) => (
+              <option key={v} value={v}>
+                {l}
+              </option>
+            ))}
+          </select>
         </div>
         <label className="flex items-start gap-2.5 text-sm text-ink">
           <input

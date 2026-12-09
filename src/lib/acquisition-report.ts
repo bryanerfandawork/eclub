@@ -1,0 +1,86 @@
+import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { heardLabel } from "./acquisition";
+
+export type AcqRow = {
+  row_type: "daftar" | "upgrade";
+  signup_at: string;
+  first_utm_source: string | null;
+  first_utm_medium: string | null;
+  first_utm_campaign: string | null;
+  first_utm_content: string | null;
+  last_utm_source: string | null;
+  heard_from: string | null;
+  upgraded: boolean;
+  paket: string | null;
+  kupon: string | null;
+  nominal: number | null;
+  paid_at: string | null;
+};
+
+const PAKET: Record<string, string> = {
+  plus_monthly: "Plus bulanan",
+  plus_yearly: "Plus tahunan",
+  plus_pro_monthly: "Pro AI bulanan",
+  plus_pro_yearly: "Pro AI tahunan",
+};
+export const paketLabel = (p: string | null) => (p ? (PAKET[p] ?? p) : "");
+
+/** Senin 00.00 WIB minggu yang berisi tanggal `ymd` (YYYY-MM-DD, WIB). Hasil: rentang [from, to) dalam ISO UTC. */
+export function weekRange(ymd: string) {
+  const d = new Date(ymd + "T00:00:00+07:00");
+  const dow = (new Date(ymd + "T12:00:00Z").getUTCDay() + 6) % 7; // 0 = Senin
+  const from = new Date(d.getTime() - dow * 86_400_000);
+  const to = new Date(from.getTime() + 7 * 86_400_000);
+  const day = (t: Date) => new Date(t.getTime() + 7 * 3600e3).toISOString().slice(0, 10);
+  return { from: from.toISOString(), to: to.toISOString(), start: day(from), end: day(new Date(to.getTime() - 1)) };
+}
+
+/** Minggu lalu (Senin–Minggu) dilihat dari hari ini WIB. */
+export function lastWeekYmd() {
+  return new Date(Date.now() + 7 * 3600e3 - 7 * 86_400_000).toISOString().slice(0, 10);
+}
+
+export async function loadAcqReport(sb: SupabaseClient, from: string, to: string) {
+  const { data, error } = await sb.rpc("admin_acquisition_report", { p_from: from, p_to: to });
+  return { rows: (data ?? []) as AcqRow[], error: error?.message ?? null };
+}
+
+/** Waktu WIB "YYYY-MM-DD HH:MM". */
+export const wib = (iso: string | null) => (iso ? new Date(new Date(iso).getTime() + 7 * 3600e3).toISOString().slice(0, 16).replace("T", " ") : "");
+
+export const CSV_HEADER = [
+  "jenis", "signup_at", "first_utm_source", "first_utm_medium", "first_utm_campaign", "first_utm_content",
+  "last_utm_source", "heard_from", "upgraded", "paket", "kupon", "nominal", "paid_at",
+];
+
+/** CSV tanpa nama/email/HP. Waktu dalam WIB. */
+export function toCsv(rows: AcqRow[]) {
+  const q = (v: unknown) => {
+    const s = v === null || v === undefined ? "" : String(v);
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const lines = rows.map((r) =>
+    [
+      r.row_type, wib(r.signup_at), r.first_utm_source, r.first_utm_medium, r.first_utm_campaign, r.first_utm_content,
+      r.last_utm_source, heardLabel(r.heard_from), r.upgraded ? "ya" : "tidak", paketLabel(r.paket), r.kupon, r.nominal, wib(r.paid_at),
+    ].map(q).join(","),
+  );
+  return "﻿" + [CSV_HEADER.join(","), ...lines].join("\n") + "\n";
+}
+
+/** Ringkasan per sumber (sumber pertama; bila kosong pakai jawaban "Tahu dari mana", lalu "langsung"). */
+export function summarize(rows: AcqRow[]) {
+  const m = new Map<string, { signups: number; upgrades: number; revenue: number }>();
+  for (const r of rows) {
+    const key = r.first_utm_source ?? (r.heard_from ? `(jawab) ${heardLabel(r.heard_from)}` : "langsung / tidak diketahui");
+    const x = m.get(key) ?? { signups: 0, upgrades: 0, revenue: 0 };
+    if (r.row_type === "daftar") x.signups++;
+    if (r.upgraded && r.paid_at) {
+      x.upgrades++;
+      x.revenue += r.nominal ?? 0;
+    }
+    m.set(key, x);
+  }
+  return [...m.entries()].sort((a, b) => b[1].signups - a[1].signups || b[1].upgrades - a[1].upgrades);
+}

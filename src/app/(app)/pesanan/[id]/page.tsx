@@ -92,6 +92,19 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   }
   const refCookie = (await cookies()).get("eclub_ref")?.value;
   const coupon = couponInfo(settings);
+  // Tanpa kode teman: sarankan kupon platform sesuai sumber kunjungan (cookie UTM, SQL 060).
+  let platformCoupon: { code: string; pct: number | null } | null = null;
+  if (!refCookie && !isDemoMode && o.product.startsWith("plus") && !o.coupon_code) {
+    const jar = await cookies();
+    const { PLATFORM_COUPON, UTM_FIRST, UTM_LAST, parseUtmCookie } = await import("@/lib/acquisition");
+    const src = (parseUtmCookie(jar.get(UTM_LAST)?.value) ?? parseUtmCookie(jar.get(UTM_FIRST)?.value))?.utm_source;
+    const code = src ? PLATFORM_COUPON[src] : undefined;
+    if (code) {
+      const { createAdminClient } = await import("@/lib/supabase/admin");
+      const { data: c } = (await createAdminClient()?.from("campaign_coupons").select("code, discount_pct").eq("code", code).eq("active", true).maybeSingle()) ?? { data: null };
+      if (c) platformCoupon = { code: c.code as string, pct: (c.discount_pct as number | null) ?? null };
+    }
+  }
   const expired = o.status === "pending" && new Date(o.expires_at) < new Date();
   const status = expired ? "expired" : o.status;
   const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
@@ -240,7 +253,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             {o.product.startsWith("plus") && <PromoBadge tone="dark" className="mt-4" />}
           </div>
           <div className="space-y-5 p-6">
-            {!o.coupon_code && status === "pending" && !o.product.startsWith("ai_credit") && <CouponForm orderId={o.id} action={applyCoupon} suggested={refCookie} general={coupon.code} pct={o.product.startsWith("plus") ? coupon.pct : coupon.other} />}
+            {!o.coupon_code && status === "pending" && !o.product.startsWith("ai_credit") && <CouponForm orderId={o.id} action={applyCoupon} suggested={refCookie ?? platformCoupon?.code} fromFriend={!!refCookie} general={coupon.code} pct={platformCoupon?.pct ?? (o.product.startsWith("plus") ? coupon.pct : coupon.other)} />}
             {gw ? (
               <>
                 <div className="rounded-2xl border-2 border-gold/60 bg-white p-4 text-center">

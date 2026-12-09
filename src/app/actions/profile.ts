@@ -45,7 +45,10 @@ export async function updateWhatsApp(_: FormState, formData: FormData): Promise<
     .eq("id", user.id);
   if (error) return { error: "Gagal menyimpan. Pastikan SQL tahap 9 sudah dijalankan." };
   if (wa) {
-    const { notifyWelcome } = await import("@/lib/whatsapp");
+    // Asal pendaftar: jawaban "Tahu EClub dari mana?" + cookie UTM (cadangan bila belum tercatat saat daftar).
+  const { recordAcquisition } = await import("@/lib/acquisition-server");
+  await recordAcquisition(user.id, String(formData.get("heard_from") ?? "") || null);
+  const { notifyWelcome } = await import("@/lib/whatsapp");
     await notifyWelcome(user.id, wa);
   }
   revalidatePath("/profile");
