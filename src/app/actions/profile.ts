@@ -45,10 +45,7 @@ export async function updateWhatsApp(_: FormState, formData: FormData): Promise<
     .eq("id", user.id);
   if (error) return { error: "Gagal menyimpan. Pastikan SQL tahap 9 sudah dijalankan." };
   if (wa) {
-    // Asal pendaftar: jawaban "Tahu EClub dari mana?" + cookie UTM (cadangan bila belum tercatat saat daftar).
-  const { recordAcquisition } = await import("@/lib/acquisition-server");
-  await recordAcquisition(user.id, String(formData.get("heard_from") ?? "") || null);
-  const { notifyWelcome } = await import("@/lib/whatsapp");
+    const { notifyWelcome } = await import("@/lib/whatsapp");
     await notifyWelcome(user.id, wa);
   }
   revalidatePath("/profile");
@@ -98,6 +95,9 @@ export async function completeOnboarding(_: FormState, formData: FormData): Prom
     .update({ whatsapp: wa, wa_opt_in: formData.get("wa_opt_in") === "on", birth_date: birth, province, regency })
     .eq("id", user.id);
   if (error) return { error: "Gagal menyimpan. Coba lagi sebentar lagi." };
+  // Asal pendaftar: jawaban "Tahu EClub dari mana?" + cookie UTM (cadangan bila belum tercatat saat daftar).
+  const { recordAcquisition } = await import("@/lib/acquisition-server");
+  await recordAcquisition(user.id, String(formData.get("heard_from") ?? "") || null);
   const { notifyWelcome } = await import("@/lib/whatsapp");
   await notifyWelcome(user.id, wa);
   revalidatePath("/", "layout");
