@@ -10,6 +10,10 @@ export type AcqRow = {
   first_utm_campaign: string | null;
   first_utm_content: string | null;
   last_utm_source: string | null;
+  last_utm_medium?: string | null;
+  last_utm_campaign?: string | null;
+  last_utm_content?: string | null;
+  landing_page?: string | null;
   heard_from: string | null;
   upgraded: boolean;
   paket: string | null;
@@ -42,31 +46,44 @@ export function lastWeekYmd() {
 }
 
 export async function loadAcqReport(sb: SupabaseClient, from: string, to: string) {
-  const { data, error } = await sb.rpc("admin_acquisition_report", { p_from: from, p_to: to });
+  // SQL 061: kolom lengkap (last_* + landing_page). Sebelum 061: fungsi lama dari SQL 060.
+  let { data, error } = await sb.rpc("admin_acquisition_rows", { p_from: from, p_to: to });
+  if (error) ({ data, error } = await sb.rpc("admin_acquisition_report", { p_from: from, p_to: to }));
   return { rows: (data ?? []) as AcqRow[], error: error?.message ?? null };
 }
 
 /** Waktu WIB "YYYY-MM-DD HH:MM". */
 export const wib = (iso: string | null) => (iso ? new Date(new Date(iso).getTime() + 7 * 3600e3).toISOString().slice(0, 16).replace("T", " ") : "");
 
+/** Senin (WIB, YYYY-MM-DD) dari minggu tempat waktu ini jatuh. */
+export function weekOf(iso: string | null) {
+  return iso ? weekRange(new Date(new Date(iso).getTime() + 7 * 3600e3).toISOString().slice(0, 10)).start : "";
+}
+
 export const CSV_HEADER = [
-  "jenis", "signup_at", "first_utm_source", "first_utm_medium", "first_utm_campaign", "first_utm_content",
-  "last_utm_source", "heard_from", "upgraded", "paket", "kupon", "nominal", "paid_at",
+  "signup_at", "first_utm_source", "first_utm_medium", "first_utm_campaign", "first_utm_content",
+  "last_utm_source", "last_utm_medium", "last_utm_campaign", "last_utm_content", "heard_from", "landing_page",
+  "upgraded", "paket", "kupon", "nominal", "paid_at", "jenis", "minggu",
 ];
 
-/** CSV tanpa nama/email/HP. Waktu dalam WIB. */
-export function toCsv(rows: AcqRow[]) {
+/**
+ * CSV tanpa nama/email/HP. Waktu dalam WIB. Kolom tambahan di akhir: "jenis" (daftar / upgrade akun lama)
+ * dan "minggu" (Senin minggu daftar, atau minggu bayar untuk baris upgrade).
+ */
+export function toCsv(rows: AcqRow[], bom = true) {
   const q = (v: unknown) => {
     const s = v === null || v === undefined ? "" : String(v);
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const lines = rows.map((r) =>
     [
-      r.row_type, wib(r.signup_at), r.first_utm_source, r.first_utm_medium, r.first_utm_campaign, r.first_utm_content,
-      r.last_utm_source, heardLabel(r.heard_from), r.upgraded ? "ya" : "tidak", paketLabel(r.paket), r.kupon, r.nominal, wib(r.paid_at),
+      wib(r.signup_at), r.first_utm_source, r.first_utm_medium, r.first_utm_campaign, r.first_utm_content,
+      r.last_utm_source, r.last_utm_medium, r.last_utm_campaign, r.last_utm_content, heardLabel(r.heard_from), r.landing_page,
+      r.upgraded ? "ya" : "tidak", paketLabel(r.paket), r.kupon, r.nominal, wib(r.paid_at),
+      r.row_type, weekOf(r.row_type === "upgrade" ? r.paid_at : r.signup_at),
     ].map(q).join(","),
   );
-  return "﻿" + [CSV_HEADER.join(","), ...lines].join("\n") + "\n";
+  return (bom ? "\uFEFF" : "") + [CSV_HEADER.join(","), ...lines].join("\n") + "\n";
 }
 
 /** Ringkasan per sumber (sumber pertama; bila kosong pakai jawaban "Tahu dari mana", lalu "langsung"). */

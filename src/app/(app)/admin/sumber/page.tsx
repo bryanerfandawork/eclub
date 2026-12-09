@@ -5,6 +5,9 @@ import { createClient } from "@/lib/supabase/server";
 import { heardLabel } from "@/lib/acquisition";
 import { lastWeekYmd, loadAcqReport, paketLabel, summarize, weekRange, wib, type AcqRow } from "@/lib/acquisition-report";
 import { CampaignCouponsForm, type Camp } from "./coupons-form";
+import { FeedLink } from "./feed-link";
+import { getFeedToken } from "@/lib/acquisition-feed";
+import { rotateFeedLink } from "@/app/actions/acquisition";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin · Sumber pendaftar" };
@@ -32,6 +35,8 @@ export default async function AdminSumber({ searchParams }: { searchParams: Prom
     camps = ((cc ?? []) as Omit<Camp, "used">[]).map((c) => ({ ...c, used: count.get(c.code) ?? 0 }));
   }
   const general = couponInfo(await getSettings());
+  const token = isDemoMode ? null : await getFeedToken();
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.eclub.co.id";
   const sum = summarize(rows);
   const signups = rows.filter((r) => r.row_type === "daftar").length;
   const upgrades = rows.filter((r) => r.paid_at && r.paid_at >= range.from && r.paid_at < range.to).length;
@@ -131,6 +136,23 @@ export default async function AdminSumber({ searchParams }: { searchParams: Prom
         <p className="mt-4 text-[11px] leading-relaxed text-muted">
           Setiap Senin sekitar 04.00 WIB, file CSV minggu lalu juga dikirim otomatis ke email Super Admin. Contoh link: eclub.co.id/?utm_source=tiktok&utm_medium=bio&utm_campaign=launch_des26&utm_content=bio
         </p>
+      </section>
+
+      <section className="card p-5 lg:p-6">
+        <h2 className="text-lg font-bold text-heading">Google Sheet otomatis</h2>
+        <p className="text-sm text-muted">
+          Satu Google Sheet yang terisi sendiri: buka sheets.new dengan akun Google Bryan, tempel rumus di bawah ke sel A1, beri nama file, lalu bagikan linknya. Google memperbarui datanya kira-kira tiap jam (semua minggu sejak 1 Des 2026, baris baru otomatis bertambah). Tanpa nama, email, atau nomor HP.
+        </p>
+        {token ? (
+          <>
+            <FeedLink url={`${site}/api/sumber-feed/${token}`} />
+            <form action={rotateFeedLink} className="mt-3">
+              <button className="text-xs font-semibold text-muted underline hover:text-brand">Ganti link (link lama langsung mati, rumus di Sheet perlu diganti)</button>
+            </form>
+          </>
+        ) : (
+          <p className="mt-3 text-sm text-muted">Link belum bisa dibuat (kunci server Supabase belum diatur).</p>
+        )}
       </section>
 
       <section className="card p-5 lg:p-6">

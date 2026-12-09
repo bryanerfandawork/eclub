@@ -30,3 +30,12 @@ export async function saveCampaignCoupons(_: FormState, formData: FormData): Pro
   revalidatePath("/admin/sumber");
   return { message: "Tersimpan ✓" };
 }
+
+/** Ganti link rahasia Google Sheets (link lama langsung mati). */
+export async function rotateFeedLink(): Promise<void> {
+  if (isDemoMode) return;
+  if (!isAdmin((await getAccount()).role)) return;
+  const { getFeedToken } = await import("@/lib/acquisition-feed");
+  await getFeedToken(true);
+  revalidatePath("/admin/sumber");
+}
