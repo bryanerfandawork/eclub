@@ -157,12 +157,15 @@ function TaskFields({
   level = "Tahapan",
   collab = false,
   repeat,
+  acc = false,
 }: {
   people: Person[];
   sections: Opt[] | null;
   goals: Opt[];
   me?: string;
-  d?: { assignee_id: string | null; section_id?: string | null; goal_id?: string | null; important?: boolean; helpers?: string[] };
+  d?: { assignee_id: string | null; section_id?: string | null; goal_id?: string | null; important?: boolean; helpers?: string[]; need_approval?: boolean };
+  /** SQL 066: aktivitas memakai ACC atasan "hanya tugas tertentu" → tampilkan centang per tugas. */
+  acc?: boolean;
   /** SQL 028 aktif: bisa ajak lebih dari 1 orang. */
   collab?: boolean;
   /** Form di dalam kartu tahapan/area: sudah pasti. */
@@ -243,8 +246,23 @@ function TaskFields({
           </label>
         </div>
       )}
+      {acc && <AccCheckbox checked={d?.need_approval} />}
       {repeat}
     </>
+  );
+}
+
+/** Centang "Perlu ACC atasan" untuk satu tugas / tugas rutin (SQL 066). */
+export function AccCheckbox({ checked }: { checked?: boolean }) {
+  return (
+    <label className="flex items-start gap-2 rounded-xl border border-gold/50 bg-gold-soft/50 px-3 py-2 text-sm">
+      <input type="hidden" name="acc_field" value="1" />
+      <input type="checkbox" name="need_approval" defaultChecked={checked} className="mt-0.5 h-4 w-4 accent-brand" />
+      <span>
+        <b className="text-heading">🟡 Perlu ACC atasan</b>
+        <span className="block text-[11px] text-muted">Saat selesai, tugas dicek atasan dulu sebelum dihitung selesai.</span>
+      </span>
+    </label>
   );
 }
 
@@ -529,9 +547,12 @@ export function AddTaskForm({
   level,
   collab,
   templates,
+  acc = false,
 }: {
   ws: string;
   collab?: boolean;
+  /** SQL 066: tampilkan centang "Perlu ACC atasan". */
+  acc?: boolean;
   /** Template checklist untuk Tugas Rutin. undefined = SQL 054 belum jalan (pilihan rutin disembunyikan). */
   templates?: ChecklistTpl[];
   people: Person[];
@@ -576,6 +597,7 @@ export function AddTaskForm({
         fixedSection={section}
         level={level}
         collab={collab}
+        acc={acc}
         repeat={templates && <RepeatFields key={round} templates={templates} startDay={isoDay(start)} onChange={setRep} />}
       />
       <div className="grid grid-cols-2 gap-2">
@@ -621,10 +643,13 @@ export function EditTaskForm({
   level,
   collab,
   repeatReady,
+  acc = false,
 }: {
   ws: string;
   collab?: boolean;
-  task: { id: string; title: string; description: string | null; assignee_id: string | null; plan_date: string; due_date: string | null; section_id?: string | null; goal_id?: string | null; important?: boolean; helpers?: string[]; repeat_id?: string | null };
+  /** SQL 066: tampilkan centang "Perlu ACC atasan". */
+  acc?: boolean;
+  task: { id: string; title: string; description: string | null; assignee_id: string | null; plan_date: string; due_date: string | null; section_id?: string | null; goal_id?: string | null; important?: boolean; helpers?: string[]; repeat_id?: string | null; need_approval?: boolean };
   people: Person[];
   sections: Opt[] | null;
   goals: Opt[];
@@ -652,6 +677,7 @@ export function EditTaskForm({
         d={task}
         level={level}
         collab={collab}
+        acc={acc && !task.repeat_id}
         repeat={
           task.repeat_id ? (
             <p className="text-xs text-muted">🔁 Ini tugas rutin. Jadwal diatur di halaman tugas rutinnya (kartu 🔁 di atas). Checklist yang diubah di tugas ini otomatis dipakai juga untuk jadwal berikutnya.</p>

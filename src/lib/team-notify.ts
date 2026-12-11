@@ -22,3 +22,27 @@ export async function notifyTeam(ws: string, users: (string | null | undefined)[
     if (subs?.length) await sendPushToSubs(admin, subs, { title, body, url, tag: tag ?? `tim-${ws}` }).catch(() => 0);
   });
 }
+
+/** Notifikasi HP saja (lonceng sudah diisi oleh fungsi database), mis. untuk ACC atasan (SQL 066). */
+export function pushUsers(users: (string | null | undefined)[], title: string, body: string, url: string, tag?: string) {
+  const ids = [...new Set(users.filter((u): u is string => !!u))];
+  if (!ids.length) return;
+  after(async () => {
+    const admin = createAdminClient();
+    if (!admin) return;
+    const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth").in("user_id", ids);
+    if (subs?.length) await sendPushToSubs(admin, subs, { title, body, url, tag: tag ?? `acc-${Date.now()}` }).catch(() => 0);
+  });
+}
+
+/** Setelah tugas ditandai selesai: kalau ternyata masuk "Menunggu ACC", kabari atasannya (lonceng + HP). */
+export async function notifyAcc(task: string, actor?: string) {
+  const supabase = actor ? createAdminClient() : await createClient();
+  if (!supabase) return false;
+  const { data: t } = await supabase.from("ws_tasks").select("title, status, workspaces(name)").eq("id", task).maybeSingle();
+  if (!t || t.status !== "review") return false;
+  const { data: to } = await supabase.rpc("ws_acc_notify", { p_task: task, p_actor: actor ?? null });
+  const ws = (t.workspaces as unknown as { name: string } | null)?.name ?? "Aktivitas";
+  if (Array.isArray(to) && to.length) pushUsers(to as string[], `🟡 Perlu ACC · ${ws}`, `${t.title}. Cek lalu setujui atau kembalikan.`, "/today#acc", `acc-${task}`);
+  return true;
+}

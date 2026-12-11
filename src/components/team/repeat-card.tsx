@@ -10,9 +10,9 @@ export function RunDots({ runs, today, size = "sm" }: { runs: RepeatRun[]; today
     <span className="flex flex-wrap gap-1">
       {runs.map((r) => {
         const open = r.status === "open";
-        const cls = r.status === "done" ? "bg-success text-white" : open && r.repeat_date >= today ? "border border-line bg-white text-muted" : "bg-danger/15 text-danger";
+        const cls = r.status === "done" ? "bg-success text-white" : r.status === "review" ? "bg-gold text-heading" : open && r.repeat_date >= today ? "border border-line bg-white text-muted" : "bg-danger/15 text-danger";
         return (
-          <span key={r.id} title={`${tanggalPendek(r.repeat_date)} · ${r.status === "done" ? "selesai" : open && r.repeat_date >= today ? "belum" : "terlewat"}`} className={`grid place-items-center rounded-full font-bold ${box} ${cls}`}>
+          <span key={r.id} title={`${tanggalPendek(r.repeat_date)} · ${r.status === "done" ? "selesai" : r.status === "review" ? "menunggu ACC" : open && r.repeat_date >= today ? "belum" : "terlewat"}`} className={`grid place-items-center rounded-full font-bold ${box} ${cls}`}>
             {size === "lg" ? Number(r.repeat_date.slice(8, 10)) : ""}
           </span>
         );

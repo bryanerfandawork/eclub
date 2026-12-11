@@ -84,7 +84,7 @@ export default async function RepeatPage({ params }: { params: Promise<{ id: str
                       <Link href={`/tim/${id}/tugas/${r.id}`} className="flex items-center justify-between py-2 hover:text-brand">
                         <span>{tanggalPendek(r.repeat_date)}</span>
                         <span className={r.status === "done" ? "font-semibold text-success" : r.status === "open" ? "text-muted" : "text-danger"}>
-                          {r.status === "done" ? "✓ Selesai" : r.status === "open" ? (r.repeat_date < today ? "Belum selesai" : "Belum") : "Terlewat"} ›
+                          {r.status === "done" ? "✓ Selesai" : r.status === "review" ? "🟡 Menunggu ACC" : r.status === "open" ? (r.repeat_date < today ? "Belum selesai" : "Belum") : "Terlewat"} ›
                         </span>
                       </Link>
                     </li>
@@ -107,6 +107,7 @@ export default async function RepeatPage({ params }: { params: Promise<{ id: str
                   sections={sections?.map((x) => ({ id: x.id, name: x.name })) ?? null}
                   level={L}
                   templates={tpls}
+                  acc={ws.approval === "some"}
                 />
               </section>
               <div className="flex flex-wrap items-center gap-4">

@@ -49,7 +49,7 @@ export function TeamCalendar({
   const anchor = at && /^\d{4}-\d{2}-\d{2}$/.test(at) ? at : today;
   const list = tasks.filter((t) => t.status !== "closed" && (!mineOnly || onTask(t, me)));
   const end = (t: TeamTask) => (t.due_date && t.due_date > t.plan_date ? t.due_date : t.plan_date);
-  const running = (day: string) => list.filter((t) => t.plan_date <= day && end(t) >= day && (t.status === "open" || (t.done_at ?? "").slice(0, 10) >= day));
+  const running = (day: string) => list.filter((t) => t.plan_date <= day && end(t) >= day && (t.status === "open" || t.status === "review" || (t.done_at ?? "").slice(0, 10) >= day));
   const dueOn = (day: string) => list.filter((t) => (t.due_date ?? t.plan_date) === day);
   const href = (m: Mode, d: string) => `/tim/${ws}?tab=tugas&v=kalender&cal=${m}&d=${d}${mineOnly ? "&lihat=saya" : ""}`;
 

@@ -24,7 +24,8 @@ import { demoDaily } from "@/lib/demo";
 import { tanggalPanjang, tanggalPendek, todayJakarta } from "@/lib/format";
 import { isDemoMode } from "@/lib/supabase/config";
 import type { DailyAction } from "@/lib/types";
-import { getManagedAlerts, getMyTeamItems, getMyTeamTasks, getTeamState, isLate } from "@/lib/team";
+import { getAccQueue, getManagedAlerts, getMyTeamItems, getMyTeamTasks, getTeamState, isLate } from "@/lib/team";
+import { AccQueue } from "@/components/team/acc-queue";
 import { toggleItem } from "@/app/actions/team";
 import { getProjectDue } from "@/lib/project-money-server";
 import { getDueSoon } from "@/lib/networth-server";
@@ -59,6 +60,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   ]);
   const [fin, finToday, acc, teamTasks, team] = await Promise.all([getFinance(today.slice(0, 7)), getFinToday(), getAccount(), getMyTeamTasks(today, tomorrow), getTeamState()]);
   const [teamItemsAll, projectDue, dueSoon, alerts] = await Promise.all([getMyTeamItems(today, todayJakarta(3)), getProjectDue(), getDueSoon(3), getManagedAlerts(today)]);
+  const accQueue = await getAccQueue();
   const [journey, lesson, review, events, trial, settings, agenda] = await Promise.all([getJourney(), getNextLesson(), getLastReview(), getEvents(), getTrial(), getSettings(), getMyAgenda(new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(`${todayJakarta(2)}T00:00:00+07:00`).toISOString())]);
   const coupon = couponInfo(settings);
   const [cons, profile, newOrders, bizOwner, shopExists, myShop] = await Promise.all([getConsistency(), getProfile(), countNewOrders(), isBusinessOwner(), hasShop(), getMyShop()]);
@@ -105,7 +107,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
 
   // Rencana pribadi + tugas aktivitas jadi SATU daftar. Labelnya menunjukkan asalnya. Yang belum selesai di atas.
   const total = todays.length + teamNow.length;
-  const doneAll = todays.filter((a) => statusOf(a) === "done").length + teamNow.filter((t) => t.status === "done").length;
+  const doneAll = todays.filter((a) => statusOf(a) === "done").length + teamNow.filter((t) => t.status === "done" || t.status === "review").length;
   const pct = total ? Math.round((doneAll / total) * 100) : 0;
 
   const Row = ({ a, mode }: { a: DailyAction; mode: "today" | "overdue" | "later" }) => {
@@ -445,6 +447,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           </details>
         )}
       </section>
+
+      <AccQueue items={accQueue} showWs />
 
       {alerts.length > 0 && (
         <div id="tim-tindakan" className="scroll-mt-24">

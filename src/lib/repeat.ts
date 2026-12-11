@@ -18,6 +18,8 @@ export type RepeatRule = {
   start_date: string;
   end_date: string | null;
   active: boolean;
+  /** SQL 066: tugas dari aturan ini perlu ACC atasan. */
+  need_approval?: boolean;
   last_date: string | null;
   created_by: string | null;
   created_at: string;
@@ -62,16 +64,17 @@ export function nextDue(r: Pick<RepeatRule, "freq" | "days" | "start_date" | "en
   return null;
 }
 
-export type RepeatRun = { id: string; repeat_date: string; status: "open" | "done" | "closed" };
+export type RepeatRun = { id: string; repeat_date: string; status: "open" | "done" | "closed" | "review" };
 export type RepeatStats = { streak: number; done: number; total: number; best: number; last: RepeatRun[] };
 
 /**
  * Hitungan konsisten dari riwayat tugas rutin.
  * Tugas hari ini yang belum selesai tidak memutus rantai (masih ada waktu).
+ * Yang masih "Menunggu ACC" (SQL 066) juga belum dihitung: dihitung setelah disetujui atasan.
  */
 export function repeatStats(runs: RepeatRun[], today: string): RepeatStats {
   const list = [...runs].sort((a, b) => b.repeat_date.localeCompare(a.repeat_date));
-  const counted = list.filter((r) => !(r.repeat_date === today && r.status === "open"));
+  const counted = list.filter((r) => r.status !== "review" && !(r.repeat_date === today && r.status === "open"));
   let streak = 0;
   for (const r of counted) {
     if (r.status !== "done") break;

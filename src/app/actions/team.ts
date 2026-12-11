@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
-import { notifyTeam } from "@/lib/team-notify";
+import { notifyAcc, notifyTeam } from "@/lib/team-notify";
 import { todayJakarta } from "@/lib/format";
 import { normalizeWa } from "@/lib/project-money";
 import { ACT_PRESETS, CUSTOM, hasDream, hasEnd } from "@/lib/activity";
@@ -220,6 +220,8 @@ function extra(f: FormData) {
   if (f.has("goal_id")) o.goal_id = isId(str(f, "goal_id")) ? str(f, "goal_id") : null;
   if (f.has("important_field")) o.important = f.get("important") === "on";
   if (f.has("helpers_field")) o.helpers = helpersOf(f);
+  // ACC atasan untuk tugas ini (SQL 066, mode "hanya tugas tertentu").
+  if (f.has("acc_field")) o.need_approval = f.get("need_approval") === "on";
   return o;
 }
 
@@ -339,6 +341,7 @@ function ruleBase(f: FormData, ws: string, title: string, assignee: string) {
     section_id: isId(str(f, "section_id")) ? str(f, "section_id") : null,
     goal_id: isId(str(f, "goal_id")) ? str(f, "goal_id") : null,
     important: f.get("important") === "on",
+    ...(f.has("acc_field") ? { need_approval: f.get("need_approval") === "on" } : {}),
   };
 }
 function repeatError(e: { message?: string; code?: string } | null) {
@@ -462,7 +465,9 @@ export async function setTaskStatus(f: FormData) {
               : null;
   if (!patch) return;
   const { error } = await supabase.from("ws_tasks").update(patch).eq("id", id);
-  if (!error && (to === "done" || to === "tomorrow")) {
+  // ACC atasan (SQL 066): kalau masuk "Menunggu ACC", yang dikabari atasannya saja.
+  const waiting = !error && to === "done" && (await notifyAcc(id));
+  if (!error && !waiting && (to === "done" || to === "tomorrow")) {
     const w = wsRow;
     const { data: p } = await supabase.from("profiles").select("full_name").eq("id", uid).maybeSingle();
     const who = p?.full_name ?? "Anggota";
@@ -854,6 +859,9 @@ export async function toggleItem(f: FormData) {
       `${p?.full_name ?? "Anggota"} mencentang poin terakhir: ${before.title}`,
       `/tim/${ws}/tugas/${task}`,
     );
+    refresh(ws);
+  } else if (after?.status === "review") {
+    await notifyAcc(task);
     refresh(ws);
   } else if (w?.require_proof) {
     // Semua poin beres, tapi aktivitas ini wajib bukti: arahkan ke isian bukti.

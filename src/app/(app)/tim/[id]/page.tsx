@@ -30,6 +30,10 @@ import { ChildrenPanel, ParentBadge, ParentCard } from "@/components/team/induk"
 import { attachGoal } from "@/app/actions/team-induk";
 import { getAccount } from "@/lib/plans";
 import { getMyWorkspaces } from "@/lib/team";
+import { accReady, getAccQueue } from "@/lib/team";
+import { getFeatures } from "@/lib/plans";
+import { AccSettingsForm } from "@/components/team/acc";
+import { AccQueue } from "@/components/team/acc-queue";
 import { agendaReady, dayLabel, getAgendaAllowance, getMyAgenda, isPast, timeRange } from "@/lib/agenda";
 
 export const metadata = { title: "Aktivitas" };
@@ -96,6 +100,10 @@ export default async function WorkspacePage({
     : [];
   const ownerDreams = owner ? (await getDreams()).filter((d) => d.status === "active") : [];
   const ownerPlus = owner ? (await getCreateAllowance()).plus : true;
+  // ACC atasan (SQL 066): antrean milik saya di aktivitas ini + pengaturan untuk pemilik.
+  const accQ = (await getAccQueue()).filter((q) => q.ws === id);
+  const accOn = tab === "pengaturan" && owner ? await accReady() : false;
+  const accAllowed = ownerPlus || ((await getFeatures()).find((x) => x.key === "ws_approval")?.free_limit ?? 0) !== 0;
   const [agReady, agAllow, wsAgenda] = await Promise.all([agendaReady(), getAgendaAllowance(), getMyAgenda(new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(Date.now() + 60 * 86_400_000).toISOString(), { ws: id })]);
   const agNext = wsAgenda.filter((a) => !isPast(a));
   const dreamTitle = ws.dream_id ? ownerDreams.find((d) => d.id === ws.dream_id)?.title : undefined;
@@ -212,6 +220,11 @@ export default async function WorkspacePage({
             ))}
           </ul>
         </section>
+      )}
+      {accQ.length > 0 && (
+        <div className="mb-5">
+          <AccQueue items={accQ} />
+        </div>
       )}
       {setupLeft && (
         <section className="mb-5 rounded-2xl border border-gold/50 bg-gold-soft/60 p-4">
@@ -398,7 +411,7 @@ export default async function WorkspacePage({
             {manage && !ws.archived && view !== "arsip" && sections === null && (
               <section className="card p-5 lg:p-6">
                 <h2 className="mb-1 font-bold text-heading">Bagi tugas</h2>
-                <AddTaskForm ws={id} me={me} today={today} people={pickPeople} sections={null} goals={goalOpts} collab={collab} templates={checkTpls} />
+                <AddTaskForm ws={id} me={me} today={today} people={pickPeople} sections={null} goals={goalOpts} collab={collab} templates={checkTpls} acc={ws.approval === "some"} />
               </section>
             )}
 
@@ -471,7 +484,7 @@ export default async function WorkspacePage({
                       {fin.length > 10 && <p className="mt-2 text-xs text-muted">+{fin.length - 10} tugas selesai lainnya. Arsipkan supaya daftar rapi.</p>}
                       {manage && !ws.archived && sec.id && view !== "saya" && (
                         <>
-                          <AddTaskForm ws={id} me={me} today={today} people={pickPeople} sections={sectionOpts} goals={goalOpts} section={sec.id} collapsed level={L} collab={collab} templates={checkTpls} />
+                          <AddTaskForm ws={id} me={me} today={today} people={pickPeople} sections={sectionOpts} goals={goalOpts} section={sec.id} collapsed level={L} collab={collab} templates={checkTpls} acc={ws.approval === "some"} />
                           <details className="mt-2 text-xs">
                             <summary className="cursor-pointer text-muted hover:text-heading">Ubah / hapus {L.toLowerCase()}</summary>
                             <div className="mt-2 flex items-center gap-1.5">
@@ -576,6 +589,23 @@ export default async function WorkspacePage({
             <WorkspaceSettingsForm id={id} name={ws.name} kind={ws.kind} end={ws.end_date} description={ws.description} dreams={ownerDreams.map((d) => ({ id: d.id, name: d.title }))} dreamId={ws.dream_id ?? null} requireProof={collab ? !!ws.require_proof : undefined} plus={ownerPlus} act={"icon" in ws ? { icon: wsIcon(ws), kind_label: ws.kind_label ?? null, level_label: ws.level_label ?? null, act_type: ws.act_type ?? null } : undefined} />
           </section>
           <div className="space-y-5 lg:col-span-2">
+          {accOn && (
+            <section className="card h-fit p-5" id="acc">
+              <h2 className="font-bold text-heading">🟡 ACC atasan</h2>
+              <p className="mt-1 text-sm text-muted">Tugas yang selesai dicek atasan dulu. Atasan bisa menyetujui, atau mengembalikan dengan catatan perbaikan.</p>
+              <AccSettingsForm
+                ws={id}
+                mode={ws.approval ?? "off"}
+                approvers={ws.approvers ?? []}
+                parent={!!ws.approval_parent}
+                hasParent={parentInfo?.status === "active"}
+                people={active.filter((p) => p.user_id !== me).map((p) => ({ id: p.user_id, name: personName(p) }))}
+                sections={(sections ?? []).map((x) => ({ id: x.id, name: x.name, approver_id: x.approver_id ?? null }))}
+                level={L}
+                plus={accAllowed}
+              />
+            </section>
+          )}
           {!ws.archived && <WsManagedCard ws={id} />}
           {parentInfo !== undefined && !ws.archived && <ParentCard ws={id} info={parentInfo} choices={parentInfo ? [] : await getParentChoices(id, await getMyWorkspaces())} plus={ownerPlus} />}
           <section className="card h-fit p-5">

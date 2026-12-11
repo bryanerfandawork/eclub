@@ -113,6 +113,16 @@ export async function GET(request: Request) {
   } catch (e) {
     console.error("checklist deadline push", e);
   }
+  // ACC atasan (SQL 066): tugas yang sudah 2 hari menunggu ACC → ingatkan atasannya. Error = SQL belum jalan, abaikan.
+  try {
+    const { data: rem } = await admin.rpc("ws_acc_remind");
+    for (const r of (Array.isArray(rem) ? rem : []) as { to: string[]; title: string; ws_name: string }[]) {
+      const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth").in("user_id", r.to);
+      if (subs?.length) pushed += await sendPushToSubs(admin, subs, { title: `⏰ Masih menunggu ACC · ${r.ws_name}`, body: `${r.title} sudah 2 hari menunggu ACC Anda.`, url: "/today#acc", tag: "acc-ingat" });
+    }
+  } catch (e) {
+    console.error("acc remind", e);
+  }
   // Senin: ringkasan mingguan untuk pimpinan Aktivitas Induk (SQL 059). Error = SQL belum jalan, abaikan.
   if (new Date(today + "T00:00:00Z").getUTCDay() === 1) {
     try {
