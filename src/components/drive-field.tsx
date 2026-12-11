@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, ExternalLink, Loader2, Paperclip, UploadCloud, X } from "lucide-react";
-import { driveConfig, hasToken, isProofUrl, loadGis, requestToken, uploadToDrive, type DriveConfig } from "@/lib/drive";
+import { DRIVE_FOLDER, driveConfig, hasToken, isProofUrl, loadGis, requestToken, uploadToDrive, type DriveConfig } from "@/lib/drive";
 
 /**
  * Kolom bukti: tombol "Upload ke Google Drive" (file masuk ke Drive member sendiri, EClub simpan linknya)
@@ -13,6 +13,8 @@ export function DriveField({
   name,
   defaultValue,
   label = "Bukti",
+  folder = [DRIVE_FOLDER.lain],
+  capture,
   accept = "image/*,application/pdf",
   pendingFile,
   pendingLabel = "Simpan foto nota ini ke Drive",
@@ -22,8 +24,12 @@ export function DriveField({
 }: {
   name: string;
   defaultValue?: string | null;
-  /** Awalan nama file di Drive, mis. "Nota" atau "Bukti kerja". */
+  /** Tempat upload, dipakai di nama file Drive, mis. "Keuangan - Nota" atau "Toko Ridha - Upload IG". */
   label?: string;
+  /** Folder di dalam "EClub", mis. ["Bukti Tugas", "Toko Ridha"] atau ["Bukti Keuangan"]. */
+  folder?: string[];
+  /** Langsung buka kamera di HP (foto/video). */
+  capture?: "environment" | "user";
   accept?: string;
   /** File yang sudah ada (mis. foto nota yang baru dibaca AI): cukup satu tekan untuk disimpan ke Drive. */
   pendingFile?: File | null;
@@ -67,7 +73,7 @@ export function DriveField({
       if (!hasToken()) setBusy("login");
       const t = await requestToken(cfg.clientId);
       setBusy("upload");
-      const r = await uploadToDrive(t, f, label);
+      const r = await uploadToDrive(t, f, label, folder);
       setUrl(r.url);
       setFile(null);
       if (!r.shared) setNote("Hanya Anda yang bisa membuka file ini (aturan Drive kantor/sekolah).");
@@ -126,6 +132,7 @@ export function DriveField({
                 ref={pick}
                 type="file"
                 accept={accept}
+                {...(capture ? { capture } : {})}
                 className="hidden"
                 onChange={(e) => {
                   onPick(e.target.files?.[0]);

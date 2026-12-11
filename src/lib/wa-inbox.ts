@@ -1,4 +1,5 @@
 import "server-only";
+import { plainTitle, proofKindOf } from "./proof";
 import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CATEGORIES, catList, type Book } from "./finance";
@@ -171,7 +172,7 @@ type Plan = { id: string; title: string; done: boolean; status?: string | null; 
 type TaskRow = { id: string; title: string; plan_date: string; due_date: string | null; status: string; workspace_id: string; created_by: string | null; assignee_id: string | null; archived?: boolean; workspaces: { name: string; archived: boolean; owner_id: string; require_proof?: boolean } | null };
 
 /** Satu baris daftar kerja: rencana pribadi atau tugas Aktivitas. Nomor urutnya dipakai "selesai 2". */
-export type OpenItem = { kind: "plan" | "task" | "item"; id: string; title: string; date: string; late: boolean; ws?: string; wsId?: string; proof?: boolean; notify?: string[] };
+export type OpenItem = { kind: "plan" | "task" | "item"; id: string; title: string; date: string; late: boolean; ws?: string; wsId?: string; proof?: boolean; notify?: string[]; taskId?: string };
 
 /** Rencana & tugas yang belum selesai: hari ini dulu, lalu yang terlewat (paling lama di atas). Maks. 7 hari ke belakang untuk rencana pribadi. */
 export async function openItems(admin: Admin, uid: string): Promise<OpenItem[]> {
@@ -198,10 +199,10 @@ export async function openItems(admin: Admin, uid: string): Promise<OpenItem[]> 
       proof: !!t.workspaces!.require_proof,
       notify: [t.created_by, t.workspaces!.owner_id].filter((x): x is string => !!x && x !== uid),
     }));
-  type ItemRow = { id: string; title: string; plan_date: string; is_heading?: boolean; ws_tasks: { title: string; status: string; archived?: boolean; workspace_id: string; workspaces: { name: string; archived: boolean } | null } | null };
+  type ItemRow = { id: string; task_id: string; title: string; plan_date: string; is_heading?: boolean; proof_kind?: string | null; ws_tasks: { title: string; status: string; archived?: boolean; workspace_id: string; workspaces: { name: string; archived: boolean } | null } | null };
   const points: OpenItem[] = ((it ?? []) as ItemRow[])
     .filter((i) => !i.is_heading && i.ws_tasks && i.ws_tasks.status === "open" && !i.ws_tasks.archived && i.ws_tasks.workspaces && !i.ws_tasks.workspaces.archived)
-    .map((i) => ({ kind: "item", id: i.id, title: `☑ ${i.title} (${short(i.ws_tasks!.title, 25)})`, date: i.plan_date, late: i.plan_date < today, ws: i.ws_tasks!.workspaces!.name, wsId: i.ws_tasks!.workspace_id }));
+    .map((i) => ({ kind: "item", id: i.id, title: `☑ ${plainTitle(i.title)} (${short(i.ws_tasks!.title, 25)})`, date: i.plan_date, late: i.plan_date < today, ws: i.ws_tasks!.workspaces!.name, wsId: i.ws_tasks!.workspace_id, taskId: i.task_id, proof: !!proofKindOf(i) }));
   const all = [...plans, ...tasks, ...points];
   return [...all.filter((x) => !x.late), ...all.filter((x) => x.late).sort((a, b) => a.date.localeCompare(b.date))].slice(0, 15);
 }
@@ -229,7 +230,9 @@ async function selesai(admin: Admin, who: Who, body: string): Promise<string> {
     const { error } = await admin.from("daily_actions").update({ done: true }).in("id", plans.map((p) => p.id)).eq("user_id", who.id);
     if (!error) done.push(...plans.map((p) => p.title));
   }
-  const pts = pick.filter((p) => p.kind === "item");
+  // Poin wajib bukti (SQL 068): harus diisi buktinya di aplikasi.
+  const needProof = pick.filter((p) => p.kind === "item" && p.proof);
+  const pts = pick.filter((p) => p.kind === "item" && !p.proof);
   if (pts.length) {
     // Poin checklist: tugasnya otomatis selesai bila semua poin sudah dicentang (SQL 065).
     const { error } = await admin.from("ws_task_items").update({ done: true }).in("id", pts.map((p) => p.id)).eq("assignee_id", who.id);
@@ -260,6 +263,7 @@ async function selesai(admin: Admin, who: Who, body: string): Promise<string> {
     waiting.length ? `🟡 Diajukan ke atasan untuk di-ACC: ${waiting.map((t) => short(t, 40)).join(", ")}. Nanti Anda dikabari hasilnya.` : "",
     done.length ? `✅ Selesai: ${done.map((t) => short(t, 40)).join(", ")}.${left ? ` Tinggal ${left} lagi.` : " Semua beres, hebat! 🎉"}` : "",
     needList.length ? `☑ ${needList.map((t) => short(t.title, 40)).join(", ")} masih punya checklist yang belum dicentang. Centang di aplikasi, nanti tugasnya selesai sendiri: ${SITE()}/tim/${needList[0].wsId}/tugas/${needList[0].id}#checklist` : "",
+    needProof.length ? `📷 ${needProof.map((t) => short(t.title, 40)).join(", ")} wajib bukti (foto/link/catatan). Isi buktinya di aplikasi, nanti otomatis tercentang: ${SITE()}/tim/${needProof[0].wsId}/tugas/${needProof[0].taskId}?bukti=${needProof[0].id}#poin-${needProof[0].id}` : "",
     needApp.length ? `📎 ${needApp.map((t) => short(t.title, 40)).join(", ")} perlu bukti hasil kerja. Tandai selesai di aplikasi: ${SITE()}/tim/${needApp[0].wsId}/tugas/${needApp[0].id}` : "",
   ].filter(Boolean).join("\n\n") || "Maaf, belum berhasil ditandai. Coba lagi ya.";
 }

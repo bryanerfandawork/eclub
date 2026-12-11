@@ -81,8 +81,8 @@ export function RepeatFields({
               </select>
             )}
           </div>
-          <textarea name="repeat_items" rows={3} value={items} onChange={(e) => setItems(e.target.value)} className="input mt-2 text-sm" placeholder={"Satu poin per baris. Awali # untuk judul grup, mis.\n# Konten\nUpload Instagram\nUpload TikTok\n# Kebersihan\nMenyapu toko"} maxLength={4000} />
-          <p className="mt-1 text-[11px] text-muted">Tulis <b># Judul</b> untuk membuat grup. Tiap jadwal, tugas ini muncul sendiri di Hari ini orang yang mengerjakan, lengkap dengan checklist kosong.</p>
+          <textarea name="repeat_items" rows={3} value={items} onChange={(e) => setItems(e.target.value)} className="input mt-2 text-sm" placeholder={"Satu poin per baris. Awali # untuk judul grup, mis.\n# Konten\nUpload Instagram (bukti: link)\nUpload TikTok\n# Kebersihan\nMenyapu toko (bukti: foto)"} maxLength={4000} />
+          <p className="mt-1 text-[11px] text-muted">Tulis <b># Judul</b> untuk membuat grup. Tambahkan <b>(bukti: foto)</b> di akhir poin supaya wajib bukti. Jenis bukti: foto, video, dokumen, link, catatan, angka, lokasi. Tiap jadwal, tugas ini muncul sendiri di Hari ini orang yang mengerjakan, lengkap dengan checklist kosong.</p>
         </div>
       )}
     </div>

@@ -4,6 +4,8 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { Send, UserPlus } from "lucide-react";
 import { DriveField } from "@/components/drive-field";
+import { DRIVE_FOLDER } from "@/lib/drive";
+import { PROOF_KIND_LIST, PROOF_KINDS } from "@/lib/proof";
 import { addComment, addGoal, addItem, postMessage, addSection, addTask, createWorkspace, inviteByUsername, joinByCode, saveTaskResult, setTaskStatus, setUsername, updateTask, updateWorkspace } from "@/app/actions/team";
 import { rupiah } from "@/lib/format";
 import { MoneyInput } from "@/components/money-input";
@@ -901,6 +903,23 @@ function KindButton({ kind, children }: { kind: "item" | "head"; children: React
  * Tambah checklist. Tanpa `group`: pilih "+ Poin" atau "+ Judul grup" (mis. Konten, Kebersihan).
  * Dengan `group`: form kecil di bawah judul grup, poin baru masuk ke grup itu.
  */
+/** Pilihan "wajib bukti" untuk poin checklist (SQL 068). */
+export function ProofKindSelect({ defaultValue = "", compact = false }: { defaultValue?: string | null; compact?: boolean }) {
+  return (
+    <label className={`flex items-center gap-2 text-xs font-semibold text-heading ${compact ? "" : "rounded-lg bg-paper px-2 py-1"}`}>
+      <span className="shrink-0">Wajib bukti</span>
+      <select name="proof_kind" defaultValue={defaultValue ?? ""} className="input h-8 py-0 text-xs font-normal">
+        <option value="">Tidak perlu</option>
+        {PROOF_KIND_LIST.map((k) => (
+          <option key={k} value={k}>
+            {PROOF_KINDS[k].icon} {PROOF_KINDS[k].label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 export function ItemForm({ ws, task, group, label }: { ws: string; task: string; group?: string; label?: string }) {
   const [state, action] = useActionState<FormState, FormData>(addItem, undefined);
   const ref = useResetOnSuccess(state);
@@ -917,6 +936,7 @@ export function ItemForm({ ws, task, group, label }: { ws: string; task: string;
       <input type="hidden" name="task" value={task} />
       {group && <input type="hidden" name="group" value={group} />}
       <input name="title" className="input h-10 text-sm" placeholder={group ? `Poin baru di ${label ?? "grup ini"}` : "Tulis poin, mis. Upload Instagram"} maxLength={158} required autoFocus={!!group} />
+      <ProofKindSelect />
       <div className="flex gap-2">
         <KindButton kind="item">+ Poin</KindButton>
         {!group ? (
@@ -953,13 +973,13 @@ export function MessageForm({ ws, mentions = [] }: { ws: string; mentions?: Ment
 }
 
 /** Tandai selesai + bukti (link hasil kerja / rangkuman). */
-export function DoneForm({ task, required, link, note }: { task: string; required: boolean; link?: string | null; note?: string | null }) {
+export function DoneForm({ task, required, link, note, wsName = "Aktivitas", title = "Bukti kerja" }: { task: string; required: boolean; link?: string | null; note?: string | null; wsName?: string; title?: string }) {
   return (
     <form action={setTaskStatus} id="selesai" className="scroll-mt-24 space-y-2 rounded-2xl border border-success/30 bg-success/5 p-3.5">
       <input type="hidden" name="id" value={task} />
       <input type="hidden" name="to" value="done" />
       <p className="text-sm font-bold text-heading">Bukti pekerjaan selesai {required ? "*" : "(opsional)"}</p>
-      <DriveField name="proof_link" defaultValue={link} label="Bukti kerja" accept="image/*,video/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" placeholder="Tempel link hasil kerja, mis. Google Drive / postingan / foto" />
+      <DriveField name="proof_link" defaultValue={link} label={title} folder={[DRIVE_FOLDER.tugas, wsName]} accept="image/*,video/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" placeholder="Tempel link hasil kerja, mis. Google Drive / postingan / foto" />
       <textarea name="proof_note" rows={2} defaultValue={note ?? ""} className="input text-sm" placeholder="Rangkuman singkat, mis. 50 pcs sudah dikirim via JNE, resi 123…" maxLength={2000} />
       {required && <p className="text-[11px] text-muted">Wajib isi salah satu: upload/link bukti atau rangkuman.</p>}
       <SubmitButton className="btn-primary w-full">✓ Tandai selesai</SubmitButton>

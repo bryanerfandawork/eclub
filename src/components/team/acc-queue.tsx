@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { AccDecideForm } from "@/components/team/acc";
 import type { AccItem } from "@/lib/team";
+import { ProofView } from "@/components/team/item-proof";
+import { plainTitle } from "@/lib/proof";
 
 const waktu = (iso: string) => new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
 const safeLink = (u: string | null) => (u && /^https?:\/\//i.test(u) ? u : null);
@@ -37,6 +39,17 @@ export function AccQueue({ items, showWs = false }: { items: AccItem[]; showWs?:
                       </a>
                     )}
                   </p>
+                )}
+                {(q.item_proofs ?? []).length > 0 && (
+                  <div className="mt-1.5 space-y-1 rounded-lg bg-paper px-3 py-2">
+                    <p className="text-[11px] font-bold text-heading">Bukti per poin ({q.item_proofs!.length})</p>
+                    {q.item_proofs!.slice(0, 12).map((p, i) => (
+                      <div key={i}>
+                        <span className="block text-xs text-ink">☑ {plainTitle(p.title)}</span>
+                        <ProofView kind={p.kind} value={p.value} small />
+                      </div>
+                    ))}
+                  </div>
                 )}
               </div>
               <AccDecideForm task={q.id} />

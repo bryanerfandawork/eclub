@@ -27,6 +27,7 @@ import type { DailyAction } from "@/lib/types";
 import { getAccQueue, getManagedAlerts, getMyTeamItems, getMyTeamTasks, getTeamState, isLate } from "@/lib/team";
 import { AccQueue } from "@/components/team/acc-queue";
 import { toggleItem } from "@/app/actions/team";
+import { PROOF_KINDS, plainTitle, proofKindOf } from "@/lib/proof";
 import { getProjectDue } from "@/lib/project-money-server";
 import { getDueSoon } from "@/lib/networth-server";
 import { NeedsAction } from "@/components/team/needs-action";
@@ -398,6 +399,12 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
             <ul className="mt-1.5 space-y-1.5">
               {teamItems.map((i) => (
                 <li key={i.id} className="flex items-center gap-2">
+                  {/* Wajib bukti (SQL 068): isi bukti di halaman tugas, lalu otomatis tercentang. */}
+                  {!i.done && proofKindOf(i) ? (
+                    <Link href={`/tim/${i.workspace_id}/tugas/${i.task_id}?bukti=${i.id}#poin-${i.id}`} className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 border-dashed border-gold bg-gold-soft text-[11px]" aria-label="Isi bukti">
+                      {PROOF_KINDS[proofKindOf(i)!].icon}
+                    </Link>
+                  ) : (
                   <form action={toggleItem}>
                     <input type="hidden" name="ws" value={i.workspace_id} />
                     <input type="hidden" name="task" value={i.task_id} />
@@ -407,8 +414,9 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
                       {i.done ? "✓" : ""}
                     </PendingButton>
                   </form>
+                  )}
                   <Link href={`/tim/${i.workspace_id}/tugas/${i.task_id}`} className="min-w-0 flex-1 text-sm">
-                    <span className={`block truncate ${i.done ? "text-muted line-through" : "text-ink"}`}>{i.title}</span>
+                    <span className={`block truncate ${i.done ? "text-muted line-through" : "text-ink"}`}>{plainTitle(i.title)}</span>
                     <span className={`block truncate text-[11px] ${i.plan_date && i.plan_date < today && !i.done ? "font-semibold text-danger" : "text-muted"}`}>
                       {i.plan_date && !i.done ? (i.plan_date < today ? "⚠️ terlambat · " : i.plan_date === today ? "⏰ deadline hari ini · " : `⏰ deadline ${tanggalPendek(i.plan_date)} · `) : ""}
                       🏢 {i.ws_name} · {i.task_title}

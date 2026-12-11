@@ -15,7 +15,7 @@ import { PocketBadge } from "./pocket-badge";
 import { SubmitButton } from "@/components/submit-button";
 import type { FormState } from "@/app/actions/auth";
 import { DriveField } from "@/components/drive-field";
-import { getLastReceipt } from "@/lib/drive";
+import { DRIVE_FOLDER, getLastReceipt } from "@/lib/drive";
 
 /** book: "" = Pribadi, id buku, atau (sebelum SQL 029) "personal"/"business". */
 export type QuickPreset = { kind?: TxKind; wallet?: Wallet; category?: string; book?: string; amount?: number; pocket_id?: string | null; date?: string; note?: string; source?: "scan" | "chat"; step?: string; said?: string; pay_personal?: string | null; edit?: string; proof_url?: string | null };
@@ -644,7 +644,7 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
         (proofOpen ? (
           <div className="mt-4 rounded-2xl border border-line p-3">
             <p className="mb-2 text-sm font-semibold text-heading">📎 Bukti / foto nota <span className="font-normal text-muted">(opsional)</span></p>
-            <DriveField name="proof_url" defaultValue={preset.proof_url} label="Nota" pendingFile={receiptFile} placeholder="Tempel link foto nota / bukti transfer" />
+            <DriveField name="proof_url" defaultValue={preset.proof_url} label="Keuangan - Nota" folder={[DRIVE_FOLDER.keuangan]} pendingFile={receiptFile} placeholder="Tempel link foto nota / bukti transfer" />
           </div>
         ) : (
           <button type="button" onClick={() => setProofOpen(true)} className="mt-3 block text-sm font-semibold text-brand/80 hover:text-brand">

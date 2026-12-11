@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { setTxProof } from "@/app/actions/finance";
 import { DriveField } from "@/components/drive-field";
+import { DRIVE_FOLDER } from "@/lib/drive";
 import { SubmitButton } from "@/components/submit-button";
 import type { FormState } from "@/app/actions/auth";
 
@@ -60,8 +61,8 @@ function ProofForm({ id, url, label, onClose }: { id: string; url?: string | nul
         </button>
       </div>
       <p className="text-sm text-muted">{label}</p>
-      <DriveField name="proof_url" defaultValue={url} label="Nota" placeholder="Tempel link foto nota / bukti transfer" />
-      <p className="text-[11px] text-muted">File tersimpan di Google Drive Anda sendiri (folder &quot;EClub Bukti&quot;). EClub hanya menyimpan linknya.</p>
+      <DriveField name="proof_url" defaultValue={url} label={`Keuangan - ${label}`} folder={[DRIVE_FOLDER.keuangan]} placeholder="Tempel link foto nota / bukti transfer" />
+      <p className="text-[11px] text-muted">File tersimpan di Google Drive Anda sendiri (folder &quot;EClub &gt; Bukti Keuangan&quot;). EClub hanya menyimpan linknya.</p>
       {state?.error && <p className="rounded-xl bg-danger/10 px-3.5 py-2.5 text-sm text-danger">{state.error}</p>}
       {state?.message && <p className="rounded-xl bg-success/10 px-3.5 py-2.5 text-sm font-semibold text-success">{state.message}</p>}
       <SubmitButton className="btn-primary w-full py-3">Simpan bukti</SubmitButton>

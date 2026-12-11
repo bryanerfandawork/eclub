@@ -8,7 +8,7 @@ import type { Draft } from "@/lib/fin-parse";
 import type { Pocket } from "@/lib/pockets";
 import { AssistantBubble, UserBubble } from "./smart-bar";
 import { DriveField } from "@/components/drive-field";
-import { getLastReceipt } from "@/lib/drive";
+import { DRIVE_FOLDER, getLastReceipt } from "@/lib/drive";
 
 export type Group = { key: string; label: string; emoji: string; wallet: Wallet; pockets: Pocket[]; book?: BookKind; entrusted?: boolean };
 
@@ -320,7 +320,7 @@ export function BatchSheet({
       {proofOpen ? (
         <div className="mt-3 rounded-2xl border border-line p-3">
           <p className="mb-2 text-sm font-semibold text-heading">📎 Bukti / foto nota <span className="font-normal text-muted">(ikut tersimpan di semua baris)</span></p>
-          <DriveField name="batch_proof" label="Nota" pendingFile={receiptFile} onChange={setProof} placeholder="Tempel link foto nota / bukti transfer" />
+          <DriveField name="batch_proof" label="Keuangan - Nota" folder={[DRIVE_FOLDER.keuangan]} pendingFile={receiptFile} onChange={setProof} placeholder="Tempel link foto nota / bukti transfer" />
         </div>
       ) : (
         <button type="button" onClick={() => setProofOpen(true)} className="mt-3 block text-sm font-semibold text-brand/80 hover:text-brand">

@@ -17,13 +17,16 @@ import { repeatStats, ruleLabel } from "@/lib/repeat";
 import { RunDots, runsOf } from "@/components/team/repeat-card";
 import { tanggalPendek, todayJakarta } from "@/lib/format";
 import { checkable, groupItems, headText, isHead } from "@/lib/checklist";
+import { PROOF_KINDS, plainTitle, proofKindOf } from "@/lib/proof";
+import { ItemProofForm, ProofView } from "@/components/team/item-proof";
+import { ProofKindSelect } from "@/components/team/forms";
 
 export const metadata = { title: "Tugas" };
 
 const STATUS = { open: "Berjalan", done: "Selesai", closed: "Dibatalkan", review: "Menunggu ACC" } as const;
 const waktu = (iso: string) => new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
 
-export default async function TaskPage({ params, searchParams }: { params: Promise<{ id: string; taskId: string }>; searchParams: Promise<{ selesai?: string; belum?: string }> }) {
+export default async function TaskPage({ params, searchParams }: { params: Promise<{ id: string; taskId: string }>; searchParams: Promise<{ selesai?: string; belum?: string; bukti?: string }> }) {
   const [{ id, taskId }, sp] = await Promise.all([params, searchParams]);
   const data = await getTask(id, taskId);
   // Tugas yang sudah dihapus (atau tidak bisa dibuka lagi): pesan ramah, bukan "halaman tidak ditemukan".
@@ -207,7 +210,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
             {canAct && collab && t.status === "open" && left === 0 && (
               <div className="mt-3">
                 {sp.selesai === "1" && <p className="mb-2 rounded-lg bg-gold-soft px-3 py-2 text-sm font-semibold text-heading">Aktivitas ini meminta bukti. Isi rangkuman atau link hasil kerja dulu, lalu tandai selesai.</p>}
-                <DoneForm task={t.id} required={!!ws.require_proof} link={t.proof_link} note={t.proof_note} />
+                <DoneForm task={t.id} required={!!ws.require_proof && !points.some((p) => !!p.proof_value)} link={t.proof_link} note={t.proof_note} wsName={ws.name} title={t.title} />
               </div>
             )}
             {t.status === "done" && (t.proof_link || t.proof_note) && (
@@ -277,7 +280,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                 </div>
               )}
               {sp.belum && left > 0 && <p className="mt-3 rounded-lg bg-gold-soft px-3 py-2 text-sm font-semibold text-heading">Masih ada {left} poin yang belum dicentang. Tugas ini otomatis selesai begitu semua poin dicentang.</p>}
-              {!sp.belum && t.status === "open" && left > 0 && <p className="mt-2 text-xs text-muted">✨ Tugas otomatis selesai saat semua poin dicentang{ws.require_proof ? " (lalu isi bukti hasil kerja)" : ""}.</p>}
+              {!sp.belum && t.status === "open" && left > 0 && <p className="mt-2 text-xs text-muted">✨ Tugas otomatis selesai saat semua poin dicentang{ws.require_proof && !points.some((p) => proofKindOf(p)) ? " (lalu isi bukti hasil kerja)" : ""}.{points.some((p) => proofKindOf(p) && !p.done) ? " Poin bertanda 📷/🔗/📝 baru bisa dicentang setelah buktinya diisi: ketuk kotaknya." : ""}</p>}
               <ChecklistEditor ws={id} task={t.id} items={canAct ? taskItems.map((i) => ({ id: i.id, title: i.title, head: isHead(i) })) : []}>
               <div className="mt-3 space-y-3">
                 {groups.map((g, gi) => {
@@ -303,9 +306,17 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                       <ul className="mt-1.5 space-y-1.5">
                         {g.items.map((i) => {
                           const iLate = !i.done && !!i.plan_date && i.plan_date < today;
+                          // Wajib bukti per poin (SQL 068): belum ada bukti → kotak centang diganti tombol isi bukti.
+                          const pk = proofKindOf(i);
+                          const canTick = canAct || i.assignee_id === me;
+                          const askProof = canTick && !!pk && sp.bukti === i.id;
                           return (
-                            <li key={i.id} className="flex items-start gap-2">
-                              {canAct || i.assignee_id === me ? (
+                            <li key={i.id} id={`poin-${i.id}`} className="flex scroll-mt-24 flex-wrap items-start gap-2">
+                              {canTick && pk && !i.done ? (
+                                <Link href={`/tim/${id}/tugas/${t.id}?bukti=${i.id}#poin-${i.id}`} scroll={false} className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 border-dashed border-gold bg-gold-soft text-[11px]" aria-label={`Isi bukti ${PROOF_KINDS[pk].label}`} title={`Isi bukti ${PROOF_KINDS[pk].label} untuk mencentang`}>
+                                  {PROOF_KINDS[pk].icon}
+                                </Link>
+                              ) : canTick ? (
                                 <form action={toggleItem}>
                                   <input type="hidden" name="ws" value={id} />
                                   <input type="hidden" name="task" value={t.id} />
@@ -318,10 +329,15 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                               ) : (
                                 <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 text-xs ${i.done ? "border-success bg-success text-white" : "border-line"}`}>{i.done ? "✓" : ""}</span>
                               )}
-                              <span className={`min-w-0 flex-1 text-sm ${i.done ? "text-muted line-through" : "text-ink"}`}>
-                                {i.title}
-                                {(i.assignee_id || i.plan_date) && (
+                              <span className={`min-w-0 flex-1 text-sm ${i.done ? "text-muted" : "text-ink"}`}>
+                                <span className={i.done ? "line-through" : ""}>{plainTitle(i.title)}</span>
+                                {(i.assignee_id || i.plan_date || pk) && (
                                   <span className="mt-0.5 flex flex-wrap gap-1 no-underline">
+                                    {pk && !i.proof_value && (
+                                      <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-semibold text-brand">
+                                        {PROOF_KINDS[pk].icon} wajib bukti {PROOF_KINDS[pk].label.toLowerCase()}
+                                      </span>
+                                    )}
                                     {i.assignee_id && <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-semibold text-heading">👤 {i.assignee_id === me ? "saya" : personName(person(i.assignee_id))}</span>}
                                     {i.plan_date && (
                                       <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${iLate ? "bg-danger/10 text-danger" : "bg-paper text-heading"}`}>
@@ -331,8 +347,14 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                                     )}
                                   </span>
                                 )}
+                                {i.proof_value && <ProofView kind={pk} value={i.proof_value} at={i.proof_at} />}
+                                {canTick && pk && i.proof_value && sp.bukti !== i.id && (
+                                  <Link href={`/tim/${id}/tugas/${t.id}?bukti=${i.id}#poin-${i.id}`} scroll={false} className="mt-0.5 inline-block text-[11px] font-semibold text-brand/80 hover:text-brand">
+                                    Ganti bukti
+                                  </Link>
+                                )}
                               </span>
-                              {canAct && collab && !i.done && (
+                              {canAct && collab && (!i.done || !!pk) && (
                                 <details className="relative">
                                   <summary className="cursor-pointer list-none rounded-md px-1.5 py-0.5 text-xs font-semibold text-brand hover:bg-paper" title="CC ke orang & deadline">
                                     Atur
@@ -357,7 +379,8 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                                       Deadline
                                       <input type="date" name="date" defaultValue={i.plan_date ?? ""} className="input mt-1 h-9 text-sm font-normal" />
                                     </label>
-                                    <p className="text-[11px] text-muted">Orang yang di-CC dapat notifikasi, dan poin ini muncul di halaman Hari ini-nya sampai dicentang.</p>
+                                    <ProofKindSelect defaultValue={i.proof_kind ?? pk} compact />
+                                    <p className="text-[11px] text-muted">Orang yang di-CC dapat notifikasi, dan poin ini muncul di halaman Hari ini-nya sampai dicentang. Wajib bukti = poin baru bisa dicentang setelah buktinya diisi.</p>
                                     <PendingButton className="btn-primary w-full py-2 text-sm">Simpan</PendingButton>
                                   </form>
                                 </details>
@@ -371,6 +394,11 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                                     <Trash2 className="h-3.5 w-3.5" />
                                   </PendingButton>
                                 </form>
+                              )}
+                              {askProof && pk && (
+                                <div className="w-full pl-8">
+                                  <ItemProofForm ws={id} task={t.id} id={i.id} kind={pk} value={i.proof_value} wsName={ws.name} label={`${t.title} - ${plainTitle(i.title)}`} />
+                                </div>
                               )}
                             </li>
                           );
