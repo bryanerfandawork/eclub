@@ -12,7 +12,7 @@ import { ACT_PRESETS, CUSTOM, hasDream, hasEnd } from "@/lib/activity";
 import { parseItems, ruleLabel, type RepeatFreq } from "@/lib/repeat";
 import { headText, isHead, toLine } from "@/lib/checklist";
 import { checkProof, isProofKind, proofKindOf, withProof } from "@/lib/proof";
-import { syncRepeatInstance, syncRuleFromTask, todayInstance } from "@/lib/repeat-sync";
+import { lineCtx, syncRepeatInstance, syncRuleFromTask, todayInstance } from "@/lib/repeat-sync";
 import type { TaskItem } from "@/lib/team";
 import type { FormState } from "./auth";
 
@@ -298,9 +298,10 @@ export async function updateTask(_: FormState, f: FormData): Promise<FormState> 
   let made = "";
   if (freq && before && !before.repeat_id) {
     const { data: its } = await supabase.from("ws_task_items").select("*").eq("task_id", id).order("sort").order("created_at");
+    const ctx = await lineCtx(supabase, ws, plan);
     const { data: rule, error: re } = await supabase
       .from("ws_repeats")
-      .insert({ ...ruleBase(f, ws, title, assignee), freq, days: daysOf(f, freq, plan), items: ((its ?? []) as TaskItem[]).map(toLine), start_date: plan, last_date: plan, created_by: uid })
+      .insert({ ...ruleBase(f, ws, title, assignee), freq, days: daysOf(f, freq, plan), items: ((its ?? []) as TaskItem[]).map((i) => toLine(i, ctx)), start_date: plan, last_date: plan, created_by: uid })
       .select("id")
       .single();
     if (re || !rule) return { error: repeatError(re) };

@@ -1,6 +1,6 @@
 import "server-only";
 import type { createClient } from "./supabase/server";
-import { headText, isHead, toLine } from "./checklist";
+import { headText, isHead, toLine, type LineCtx } from "./checklist";
 import { plainTitle } from "./proof";
 
 type Db = Awaited<ReturnType<typeof createClient>>;
@@ -39,12 +39,25 @@ export async function todayInstance(supabase: Db, ruleId: string, today: string)
  * supaya jadwal berikutnya memakai checklist terbaru. Hanya pemilik/Pengelola (RLS ws_repeats).
  */
 export async function syncRuleFromTask(supabase: Db, taskId: string) {
-  const { data: t } = await supabase.from("ws_tasks").select("repeat_id").eq("id", taskId).maybeSingle();
-  const rid = (t as { repeat_id?: string | null } | null)?.repeat_id;
+  const { data: t } = await supabase.from("ws_tasks").select("repeat_id, workspace_id, plan_date").eq("id", taskId).maybeSingle();
+  const tk = t as { repeat_id?: string | null; workspace_id: string; plan_date: string } | null;
+  const rid = tk?.repeat_id;
   if (!rid) return;
   const { data } = await supabase.from("ws_task_items").select("*").eq("task_id", taskId).order("sort").order("created_at");
-  const lines = ((data ?? []) as Old[]).map(toLine).slice(0, 50);
+  // Semua pengaturan poin ikut: bukti, CC, deadline (relatif tanggal tugas).
+  const ctx = await lineCtx(supabase, tk.workspace_id, tk.plan_date);
+  const lines = ((data ?? []) as Old[]).map((i) => toLine(i, ctx)).slice(0, 50);
   await supabase.from("ws_repeats").update({ items: lines }).eq("id", rid);
+}
+
+/**
+ * Cara menulis CC & deadline poin sebagai teks (template / Tugas Rutin): CC = "@username" (atau id bila belum punya username),
+ * deadline = selisih hari dari tanggal tugas `base`.
+ */
+export async function lineCtx(supabase: Db, ws: string, base?: string | null): Promise<LineCtx> {
+  const { data } = await supabase.rpc("ws_people", { p_ws: ws });
+  const users = new Map(((data ?? []) as { user_id: string; username: string | null }[]).map((p) => [p.user_id, p.username]));
+  return { base: base ?? null, cc: (uid) => (users.get(uid) ? `@${users.get(uid)}` : uid) };
 }
 
 /** Simpan template: nama sama di aktivitas yang sama (milik saya) = timpa, bukan dobel. Mengembalikan error atau null. */

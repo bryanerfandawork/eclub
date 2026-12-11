@@ -123,7 +123,7 @@ export default async function WorkspacePage({
     cap = Number(c ?? 0);
   }
   const inviteUrl = `${SITE}/gabung/${ws.invite_code}`;
-  const pickPeople = people.map((p) => ({ id: p.user_id, name: personName(p), pending: p.status === "invited" }));
+  const pickPeople = people.map((p) => ({ id: p.user_id, u: p.username, name: personName(p), pending: p.status === "invited" }));
   const sectionOpts = sections?.map((s) => ({ id: s.id, name: s.name })) ?? null;
   const goalOpts = goals.filter((g) => g.status === "active").map((g) => ({ id: g.id, name: g.title }));
   const actTpls = tab === "tugas" && manage && !ws.archived ? await getTemplates(id, "activity") : null;

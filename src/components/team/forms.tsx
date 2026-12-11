@@ -18,7 +18,7 @@ import { RepeatFields, type ChecklistTpl } from "./repeat";
 import { isoDay } from "@/lib/repeat";
 
 type Opt = { id: string; name: string };
-type Person = { id: string; name: string; pending?: boolean };
+type Person = { id: string; name: string; pending?: boolean; u?: string | null };
 /** Orang yang bisa di-@mention. `u` = username (boleh kosong: pakai nama). */
 export type Mention = { id: string; u: string | null; name: string };
 
@@ -600,7 +600,7 @@ export function AddTaskForm({
         level={level}
         collab={collab}
         acc={acc}
-        repeat={templates && <RepeatFields key={round} templates={templates} startDay={isoDay(start)} onChange={setRep} />}
+        repeat={templates && <RepeatFields key={round} templates={templates} startDay={isoDay(start)} onChange={setRep} people={people.filter((p) => !p.pending)} />}
       />
       <div className="grid grid-cols-2 gap-2">
         <label className="block">

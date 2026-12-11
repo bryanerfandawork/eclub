@@ -17,24 +17,66 @@ export type ProofKind = keyof typeof PROOF_KINDS;
 export const PROOF_KIND_LIST = Object.keys(PROOF_KINDS) as ProofKind[];
 export const isProofKind = (v: unknown): v is ProofKind => typeof v === "string" && v in PROOF_KINDS;
 
-const SUFFIX = /\s*\(\s*bukti\s*:\s*(foto|video|dokumen|file|link|catatan|teks|angka|lokasi)\s*\)\s*$/i;
+/**
+ * Pengaturan poin yang ikut ke template & Tugas Rutin, ditulis di akhir teks poin (SQL 068/069):
+ *   "Foto etalase (bukti: foto) (cc: @rina) (deadline: +1 hari)"
+ * Database mengubahnya jadi kolom proof_kind, assignee_id (CC), plan_date (deadline relatif tanggal tugas).
+ */
+const TAG = /\s*\(\s*(bukti|cc|deadline)\s*:\s*([^()]*?)\s*\)\s*$/i;
 const ALIAS: Record<string, ProofKind> = { file: "dokumen", teks: "catatan" };
+
+export type LineMeta = { title: string; kind: ProofKind | null; cc: string | null; due: number | null };
+
+/** Baca teks poin: judul + bukti + CC (@username / id) + deadline (+N hari dari tanggal tugas). */
+export function parseLine(text: string): LineMeta {
+  let t = text.trim();
+  const out: LineMeta = { title: t, kind: null, cc: null, due: null };
+  for (let n = 0; n < 4; n++) {
+    const m = t.match(TAG);
+    if (!m) break;
+    const [key, val] = [m[1].toLowerCase(), m[2].trim()];
+    if (key === "bukti") {
+      const k = val.toLowerCase();
+      const kind = ALIAS[k] ?? k;
+      if (isProofKind(kind)) out.kind ??= kind;
+    } else if (key === "cc") out.cc ??= val || null;
+    else {
+      const d = /hari (ini|itu)|^h$|^0$/i.test(val) ? 0 : Number(val.match(/\d+/)?.[0] ?? NaN);
+      if (Number.isFinite(d)) out.due ??= Math.min(365, d);
+    }
+    t = t.replace(TAG, "").trim();
+  }
+  out.title = t;
+  return out;
+}
+
+/** Susun lagi teks poin dari judul + pengaturannya. */
+export function formatLine(m: { title: string; kind?: string | null; cc?: string | null; due?: number | null }) {
+  const tags: string[] = [];
+  if (isProofKind(m.kind)) tags.push(`(bukti: ${m.kind})`);
+  if (m.cc) tags.push(`(cc: ${m.cc})`);
+  if (m.due != null && m.due >= 0) tags.push(`(deadline: ${m.due === 0 ? "hari itu" : `+${m.due} hari`})`);
+  // Baris maks. 160 huruf (batas Tugas Rutin): judul yang dipendekkan, pengaturannya tetap utuh.
+  const room = 160 - tags.join(" ").length - (tags.length ? 1 : 0);
+  return [m.title.trim().slice(0, Math.max(20, room)), ...tags].join(" ");
+}
 
 /** "Foto etalase (bukti: foto)" → { title: "Foto etalase", kind: "foto" }. */
 export function splitProof(title: string): { title: string; kind: ProofKind | null } {
-  const m = title.match(SUFFIX);
-  if (!m) return { title, kind: null };
-  const k = m[1].toLowerCase();
-  return { title: title.replace(SUFFIX, "").trim(), kind: (ALIAS[k] ?? k) as ProofKind };
+  const m = parseLine(title);
+  return { title: m.title, kind: m.kind };
 }
 
 type Row = { title: string; proof_kind?: string | null };
 /** Jenis bukti poin ini (kolom database, atau dari teks sebelum SQL 068 dijalankan). */
 export const proofKindOf = (i: Row): ProofKind | null => (isProofKind(i.proof_kind) ? i.proof_kind : splitProof(i.title).kind);
-/** Judul tanpa "(bukti: ...)". */
-export const plainTitle = (title: string) => splitProof(title).title;
+/** Judul tanpa "(bukti: ...)", "(cc: ...)", "(deadline: ...)". */
+export const plainTitle = (title: string) => parseLine(title).title;
 /** Teks untuk template / Tugas Rutin. */
-export const withProof = (title: string, kind: string | null | undefined) => (isProofKind(kind) && !SUFFIX.test(title) ? `${title} (bukti: ${kind})` : title);
+export const withProof = (title: string, kind: string | null | undefined) => {
+  const m = parseLine(title);
+  return isProofKind(kind) && !m.kind ? formatLine({ ...m, kind }) : title;
+};
 
 const num = (v: string) => Number(v.replace(/\./g, "").replace(",", "."));
 

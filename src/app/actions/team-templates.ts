@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { notifyTeam } from "@/lib/team-notify";
 import { todayJakarta } from "@/lib/format";
 import { toLine } from "@/lib/checklist";
-import { syncRepeatInstance, syncRuleFromTask, todayInstance, upsertTemplate } from "@/lib/repeat-sync";
+import { syncRepeatInstance, syncRuleFromTask, todayInstance, upsertTemplate, lineCtx } from "@/lib/repeat-sync";
 import type { FormState } from "./auth";
 
 /* Checklist bisa diubah & diurutkan, dan template checklist / aktivitas (SQL 053). */
@@ -72,7 +72,10 @@ export async function saveChecklistTemplate(_: FormState, f: FormData): Promise<
   if (!name) return { error: "Beri nama templatenya, mis. Alur pesanan kaos." };
   const { supabase, uid } = await me();
   const { data: items } = await supabase.from("ws_task_items").select("*").eq("task_id", task).order("sort").order("created_at");
-  const titles = ((items ?? []) as { title: string; is_heading?: boolean }[]).map(toLine);
+  // Pengaturan poin ikut tersimpan: bukti, CC, deadline (relatif tanggal tugas).
+  const { data: tk } = await supabase.from("ws_tasks").select("plan_date").eq("id", task).maybeSingle();
+  const ctx = await lineCtx(supabase, ws, (tk as { plan_date?: string } | null)?.plan_date);
+  const titles = ((items ?? []) as { title: string; is_heading?: boolean }[]).map((i) => toLine(i, ctx));
   if (!titles.length) return { error: "Checklist masih kosong." };
   const { error, replaced } = await upsertTemplate(supabase, { owner_id: uid, workspace_id: ws, kind: "checklist", name, data: { items: titles } });
   if (error) return { error: missing(error) ? NO_SQL : "Gagal menyimpan template." };
@@ -140,7 +143,9 @@ export async function saveActivityTemplate(_: FormState, f: FormData): Promise<F
   );
   const live = [...((tasks ?? []) as T[]).filter((t) => !t.archived && !t.repeat_id), ...rules];
   const byTask: Record<string, string[]> = {};
-  for (const i of (items ?? []) as { task_id: string; title: string; is_heading?: boolean }[]) (byTask[i.task_id] ??= []).push(toLine(i));
+  const ctx = await lineCtx(supabase, ws);
+  const planOf = new Map(((tasks ?? []) as T[]).map((t) => [t.id, t.plan_date]));
+  for (const i of (items ?? []) as { task_id: string; title: string; is_heading?: boolean }[]) (byTask[i.task_id] ??= []).push(toLine(i, { ...ctx, base: planOf.get(i.task_id) }));
   const toTpl = (t: T): TplTask => ({ t: t.title, d: t.description, imp: !!t.important, rep: t.repeat ?? null, days: t.due_date ? Math.max(0, daysBetween(t.plan_date, t.due_date)) : 7, items: t.items ?? byTask[t.id] ?? [] });
   const list = (secs ?? []) as { id: string; name: string }[];
   const data: TplData = {
