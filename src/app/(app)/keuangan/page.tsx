@@ -6,6 +6,7 @@ import { getAccount, getSettings, isAdmin } from "@/lib/plans";
 import { assistantConfig } from "@/lib/assistant-config";
 import { compactRupiah } from "@/lib/format";
 import { deleteTx, markNoTx } from "@/app/actions/finance";
+import { TxProof } from "@/components/finance/tx-proof";
 import { respondBook } from "@/app/actions/finance-books";
 import { createClient } from "@/lib/supabase/server";
 import { isDemoMode } from "@/lib/supabase/config";
@@ -529,8 +530,9 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
                                 {rupiah(Math.abs(v))}
                               </span>
                             )}
+                            <TxProof id={t.id} url={t.proof_url} label={`${c.label} · ${rupiah(t.amount)}${t.note ? ` · ${t.note}` : ""}`} canEdit={canManage || t.user_id === me.user?.id} />
                             {(canManage || t.user_id === me.user?.id) && (t.kind === "in" || t.kind === "out") && !t.link_id && !t.payer_label && !LINKED_CATS.includes(t.category) && (
-                              <EditTx preset={{ edit: t.id, kind: t.kind, wallet: t.wallet, book: books.length ? (t.book_id ?? "") : t.wallet, category: t.category, amount: Number(t.amount), pocket_id: t.pocket_id ?? null, date: t.tx_date, note: t.note ?? "" }} />
+                              <EditTx preset={{ edit: t.id, kind: t.kind, wallet: t.wallet, book: books.length ? (t.book_id ?? "") : t.wallet, category: t.category, amount: Number(t.amount), pocket_id: t.pocket_id ?? null, date: t.tx_date, note: t.note ?? "", proof_url: t.proof_url ?? null }} />
                             )}
                             {(canManage || t.user_id === me.user?.id) && <DeleteTx id={t.id} action={deleteTx} />}
                           </li>

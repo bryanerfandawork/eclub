@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Send, UserPlus } from "lucide-react";
+import { DriveField } from "@/components/drive-field";
 import { addComment, addGoal, addItem, postMessage, addSection, addTask, createWorkspace, inviteByUsername, joinByCode, saveTaskResult, setTaskStatus, setUsername, updateTask, updateWorkspace } from "@/app/actions/team";
 import { rupiah } from "@/lib/format";
 import { MoneyInput } from "@/components/money-input";
@@ -903,8 +904,9 @@ export function DoneForm({ task, required, link, note }: { task: string; require
       <input type="hidden" name="id" value={task} />
       <input type="hidden" name="to" value="done" />
       <p className="text-sm font-bold text-heading">Bukti pekerjaan selesai {required ? "*" : "(opsional)"}</p>
-      <input name="proof_link" type="url" defaultValue={link ?? ""} className="input text-sm" placeholder="Link hasil kerja, mis. Google Drive / postingan / foto" maxLength={500} />
-      <textarea name="proof_note" rows={2} defaultValue={note ?? ""} className="input text-sm" placeholder="Rangkuman singkat, mis. 50 pcs sudah dikirim via JNE, resi 123…" maxLength={2000} required={required} />
+      <DriveField name="proof_link" defaultValue={link} label="Bukti kerja" accept="image/*,video/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" placeholder="Tempel link hasil kerja, mis. Google Drive / postingan / foto" />
+      <textarea name="proof_note" rows={2} defaultValue={note ?? ""} className="input text-sm" placeholder="Rangkuman singkat, mis. 50 pcs sudah dikirim via JNE, resi 123…" maxLength={2000} />
+      {required && <p className="text-[11px] text-muted">Wajib isi salah satu: upload/link bukti atau rangkuman.</p>}
       <SubmitButton className="btn-primary w-full">✓ Tandai selesai</SubmitButton>
     </form>
   );

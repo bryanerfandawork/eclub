@@ -1,6 +1,6 @@
 export type Wallet = "personal" | "business";
 export type TxKind = "in" | "out" | "transfer";
-export type Tx = { payer_label?: string | null; link_id?: string | null; book_id?: string | null; user_id?: string; source?: string; id: string; wallet: Wallet; kind: TxKind; to_wallet: Wallet | null; amount: number; category: string; note: string | null; tx_date: string; pocket_id?: string | null; to_pocket_id?: string | null };
+export type Tx = { proof_url?: string | null; payer_label?: string | null; link_id?: string | null; book_id?: string | null; user_id?: string; source?: string; id: string; wallet: Wallet; kind: TxKind; to_wallet: Wallet | null; amount: number; category: string; note: string | null; tx_date: string; pocket_id?: string | null; to_pocket_id?: string | null };
 export type Cat = { key: string; label: string; emoji: string };
 
 export type BookKind = "business" | "family" | "fund";

@@ -4,7 +4,7 @@
  * supaya keduanya selalu menyebut fitur yang sama.
  */
 export type Tier = "Gratis" | "Plus" | "Pro AI";
-export type AioItem = { name: string; tier?: Tier; ai?: boolean };
+export type AioItem = { name: string; tier?: Tier; ai?: boolean; /** Kunci fitur di Admin > Paket: Gratis 0 = tampil "Plus". */ feature?: string };
 export type AioGroup = { emoji: string; title: string; replaces: string; items: AioItem[] };
 
 export const ALL_IN_ONE: AioGroup[] = [
@@ -40,6 +40,7 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "Kantong tunai, bank & e-wallet" },
       { name: "Catat banyak transaksi sekaligus, cukup diketik" },
       { name: "Foto nota, semua barang terinci otomatis", tier: "Pro AI", ai: true },
+      { name: "Bukti & nota tersimpan di Google Drive Anda", feature: "drive_upload" },
       { name: "Talangan uang pribadi untuk usaha" },
       { name: "Tagihan, cicilan & piutang + pengingat" },
       { name: "Kas bersama: kantor, RT, arisan, infaq", tier: "Plus" },
@@ -58,6 +59,7 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "Aktivitas Induk: pantau semua tim & cabang", tier: "Plus" },
       { name: "Tugas rutin yang muncul sendiri", tier: "Plus" },
       { name: "Template tugas & checklist", tier: "Plus" },
+      { name: "Bukti kerja langsung upload ke Google Drive", feature: "drive_upload" },
       { name: "Pengelola: asisten bantu kelola tugas", tier: "Plus" },
       { name: "Acara, undangan & pengingat HP", tier: "Plus" },
       { name: "Sinkron dengan Google Calendar", tier: "Plus" },
@@ -102,8 +104,8 @@ export const ALL_IN_ONE: AioGroup[] = [
 ];
 
 /** Grup fitur yang tampil (fitur AI disembunyikan bila AI dimatikan). */
-export function allInOne(ai: boolean): AioGroup[] {
-  return ALL_IN_ONE.map((g) => ({ ...g, items: g.items.filter((i) => ai || !i.ai) })).filter((g) => g.items.length > 0);
+export function allInOne(ai: boolean, plusOnly: string[] = []): AioGroup[] {
+  return ALL_IN_ONE.map((g) => ({ ...g, items: g.items.filter((i) => ai || !i.ai).map((i) => (i.feature && plusOnly.includes(i.feature) ? { ...i, tier: "Plus" as Tier } : i)) })).filter((g) => g.items.length > 0);
 }
 
 /** Tarif parkir motor sekali parkir yang umum (pembanding harga harian). */

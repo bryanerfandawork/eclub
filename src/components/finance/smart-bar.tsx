@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Camera, Loader2, SendHorizontal, Sparkles } from "lucide-react";
 import { guessCategory, type Draft } from "@/lib/fin-parse";
+import { setLastReceipt } from "@/lib/drive";
 
 type Status = { ai: boolean; plus?: boolean; used: number; limit: number | null };
 
@@ -196,6 +197,7 @@ export function SmartBar({ onDrafts, plus, onLocked }: { onDrafts: (d: Draft[], 
           const f = e.target.files?.[0];
           e.target.value = "";
           if (!f) return;
+          setLastReceipt(f);
           setBusy("scan");
           const img = await shrink(f).catch(() => null);
           if (!img) {

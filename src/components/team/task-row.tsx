@@ -72,6 +72,11 @@ export function TaskRow({
         </span>
         {meta.length > 0 && <span className={`block text-xs ${dueLate || red ? "font-medium text-danger" : "text-muted"}`}>{meta.join(" · ")}</span>}
       </Link>
+      {done && t.proof_link && (
+        <a href={t.proof_link} target="_blank" rel="noopener noreferrer nofollow" title="Buka bukti" aria-label="Buka bukti" className="grid h-8 w-8 place-items-center rounded-full text-base hover:bg-paper">
+          📎
+        </a>
+      )}
       {comments > 0 && (
         <Link href={`/tim/${t.workspace_id}/tugas/${t.id}`} className="flex items-center gap-1 text-xs font-semibold text-muted hover:text-brand">
           <MessageCircle className="h-4 w-4" /> {comments}
