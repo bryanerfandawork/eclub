@@ -17,7 +17,13 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (!r) return NextResponse.json({ error: "Aktivitas tidak ditemukan atau Anda bukan anggotanya." }, { status: 404 });
   if (!r.allowed) return NextResponse.redirect(new URL("/paket?dari=laporan-aktivitas", url), 303);
   const pptx = q.get("f") === "pptx";
-  const buf = pptx ? await reportPptx(r) : await reportPdf(r);
+  let buf: Buffer;
+  try {
+    buf = pptx ? await reportPptx(r) : await reportPdf(r);
+  } catch (e) {
+    console.error("laporan aktivitas", e);
+    return new NextResponse("Maaf, laporan gagal dibuat. Coba lagi sebentar lagi, atau hubungi admin EClub.", { status: 500, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  }
   const slug = r.ws.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "aktivitas";
   const file = `Laporan-${slug}-${period.from}_${period.to}.${pptx ? "pptx" : "pdf"}`;
   return new NextResponse(new Uint8Array(buf), {
