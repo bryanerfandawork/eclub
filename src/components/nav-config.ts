@@ -181,3 +181,47 @@ export const simpleSidebarNav: { section: string; items: NavItem[] }[] = [
     ],
   },
 ];
+
+/**
+ * Tampilan Sederhana untuk akun Gratis (Ridha, 11 Des 2026): hanya fitur dasar, supaya orang awam tidak bingung.
+ * Plus, Pro AI, Trial Plus, dan admin tetap melihat menu lengkap (sidebarNav). Fitur lain tidak dihapus:
+ * halamannya tetap bisa dibuka dan dikenalkan lewat tombol "Lihat fitur Plus" (/fitur-plus).
+ * `member: true` = hanya tampil bila tergabung / diundang ke Aktivitas orang lain.
+ */
+export type LiteItem = NavItem & { member?: boolean };
+
+export function liteMobileNav(member: boolean): NavItem[] {
+  return member
+    ? [
+        { label: "Mimpi", href: "/goals", icon: Gem },
+        { label: "Aktivitas", href: "/tim", icon: FolderKanban },
+        { label: "Hari ini", href: "/today", icon: CalendarCheck2, primary: true },
+        { label: "Keuangan", href: "/keuangan", icon: Wallet },
+        { label: "Profil", href: "/profile", icon: User },
+      ]
+    : [
+        { label: "Mimpi", href: "/goals", icon: Gem },
+        { label: "Keuangan", href: "/keuangan", icon: Wallet },
+        { label: "Hari ini", href: "/today", icon: CalendarCheck2, primary: true },
+        { label: "Belajar", href: "/learn", icon: GraduationCap },
+        { label: "Profil", href: "/profile", icon: User },
+      ];
+}
+
+export const liteSidebarNav: { section: string; items: LiteItem[] }[] = [
+  {
+    section: "Menu",
+    items: [
+      { label: "Hari ini", href: "/today", icon: CalendarCheck2 },
+      { label: "Home", href: "/dashboard", icon: Home },
+      { label: "Mimpi Saya", href: "/goals", icon: Gem },
+      { label: "Keuangan", href: "/keuangan", icon: Wallet },
+      { label: "Aktivitas", href: "/tim", icon: FolderKanban, member: true },
+      { label: "Cek Posisi", href: "/posisi", icon: Compass },
+      { label: "Perjalanan 5 Langkah", href: "/journey", icon: Route },
+      { label: "Belajar", href: "/learn", icon: GraduationCap },
+      { label: "Komunitas", href: "/komunitas", icon: MessagesSquare },
+      { label: "Profil", href: "/profile", icon: User },
+    ],
+  },
+];
