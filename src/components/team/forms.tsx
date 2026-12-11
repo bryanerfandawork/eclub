@@ -654,7 +654,7 @@ export function EditTaskForm({
         collab={collab}
         repeat={
           task.repeat_id ? (
-            <p className="text-xs text-muted">🔁 Ini tugas rutin. Jadwal & checklist tiap kali diatur di halaman tugas rutinnya (lihat kartu 🔁 di atas).</p>
+            <p className="text-xs text-muted">🔁 Ini tugas rutin. Jadwal diatur di halaman tugas rutinnya (kartu 🔁 di atas). Checklist yang diubah di tugas ini otomatis dipakai juga untuk jadwal berikutnya.</p>
           ) : repeatReady ? (
             <div>
               <RepeatFields withItems={false} startDay={isoDay(task.plan_date)} />

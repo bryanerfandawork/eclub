@@ -11,6 +11,7 @@ import { normalizeWa } from "@/lib/project-money";
 import { ACT_PRESETS, CUSTOM, hasDream, hasEnd } from "@/lib/activity";
 import { parseItems, ruleLabel, type RepeatFreq } from "@/lib/repeat";
 import { headText, isHead, toLine } from "@/lib/checklist";
+import { syncRepeatInstance, syncRuleFromTask, todayInstance } from "@/lib/repeat-sync";
 import type { TaskItem } from "@/lib/team";
 import type { FormState } from "./auth";
 
@@ -388,15 +389,11 @@ export async function saveRepeat(_: FormState, f: FormData): Promise<FormState> 
   if (error) return { error: repeatError(error) };
   if (f.get("apply_today") === "on") {
     const today = todayJakarta();
-    const { data: t } = await supabase.from("ws_tasks").select("id").eq("repeat_id", id).eq("repeat_date", today).eq("status", "open").maybeSingle();
-    if (t) {
-      await supabase.from("ws_tasks").update({ title, description: base.description, assignee_id: base.assignee_id, helpers: base.helpers, section_id: base.section_id, important: base.important }).eq("id", t.id);
-      const { data: its } = await supabase.from("ws_task_items").select("id, done").eq("task_id", t.id);
-      const list = (its ?? []) as { id: string; done: boolean }[];
-      if (!list.some((i) => i.done)) {
-        if (list.length) await supabase.from("ws_task_items").delete().eq("task_id", t.id);
-        if (items.length) await supabase.from("ws_task_items").insert(items.map((title, i) => ({ task_id: t.id, workspace_id: ws, title, sort: i })));
-      }
+    const tid = await todayInstance(supabase, id, today);
+    if (tid) {
+      await supabase.from("ws_tasks").update({ title, description: base.description, assignee_id: base.assignee_id, helpers: base.helpers, section_id: base.section_id, important: base.important }).eq("id", tid);
+      // Checklist ikut berubah; poin yang sudah dicentang tetap tercentang.
+      await syncRepeatInstance(supabase, ws, tid, items);
     }
   }
   refresh(ws);
@@ -814,6 +811,7 @@ export async function addItem(_: FormState, f: FormData): Promise<FormState> {
     const ids = [...list.slice(0, at).map((x) => x.id), ...((made ?? []) as { id: string }[]).map((x) => x.id), ...list.slice(at).map((x) => x.id)];
     await Promise.all(ids.map((id, i) => supabase.from("ws_task_items").update({ sort: i }).eq("id", id).eq("task_id", task)));
   }
+  await syncRuleFromTask(supabase, task);
   revalidatePath(`/tim/${ws}/tugas/${task}`);
   revalidatePath(`/tim/${ws}`);
   return { message: "ok" };
@@ -860,6 +858,7 @@ export async function deleteItem(f: FormData) {
   const task = str(f, "task");
   const { supabase } = await me();
   await supabase.from("ws_task_items").delete().eq("id", str(f, "id"));
+  await syncRuleFromTask(supabase, task);
   revalidatePath(`/tim/${ws}/tugas/${task}`);
 }
 
