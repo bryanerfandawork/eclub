@@ -11,7 +11,8 @@ export type Draft = {
   to_pocket_id?: string | null;
   date: string;
   note: string;
-  /** Biaya buku usaha/keluarga yang dibayar pakai kantong pribadi (talangan). */
+  /** Biaya buku usaha/keluarga yang dibayar pakai kantong pribadi (talangan),
+   *  atau pemasukan buku yang diterima di kantong pribadi (kind "in", SQL 071). */
   pay_personal?: string | null;
   /** Buku tujuan (null = Pribadi). Dipakai bila kantongnya belum dipilih. */
   book_id?: string | null;
@@ -157,6 +158,8 @@ const OUT_RE = new RegExp(
 );
 const BIZ_RE = /\b(usaha|bisnis|kantor|toko|store|shop|olshop|online shop|warung saya|warung kami|kedai|cafe|kafe|resto saya|outlet|cabang|gudang|produksi|studio|butik|bengkel saya|karyawan|pegawai|staf|pelanggan|customer|konsumen|klien|kas usaha|modal usaha|kas toko|uang toko|uang usaha|jual|jualan|terjual|laku|omzet|omset|pesanan|orderan|kulakan|stok|restock|dagangan|barang dagang|supplier|reseller)\b/;
 const PERSONAL_PAY = /\b(uang pribadi|duit pribadi|dana pribadi|kantong pribadi|rekening pribadi|uang sendiri|duit sendiri|uang saya|duit saya|pribadi|talangin|talangan|nalangin|ditalangi)\b/;
+/** Pemasukan usaha yang masuk ke rekening/dompet pribadi ("omzet toko 500rb masuk rekening pribadi"). */
+const RECV_PERSONAL = /\b(masuk|diterima|terima|ditransfer|transfer|dibayar|dibayarkan)\s+(ke\s+)?(rekening|rek|uang|kantong|dompet|duit|akun|saldo)?\s*(pribadi|sendiri|saya)\b/;
 
 /** Kata umum usaha (toko = store = shop, dst.): bukan pembeda antar buku, hanya penanda "ini urusan usaha". */
 const GENERIC = new Set([
@@ -212,7 +215,7 @@ export function guessKind(text: string): { kind: "in" | "out"; sure: boolean } {
     // "beli ... dari hasil jual": kata kerja pertama yang menentukan.
     const first = (re: RegExp) => { const m = re.exec(t); return m ? m.index : Infinity; };
     const strongOut = /\b(beli|bayar|belanja|kirim ke|transfer ke|cicil|sewa)\b/;
-    const strongIn = /\b(terima|diterima|dapat|dapet|gajian|terjual|dibayar|cair|transfer masuk|uang masuk|pemasukan)\b/;
+    const strongIn = /\b(jual|jualan|menjual|terima|diterima|dapat|dapet|gajian|terjual|dibayar|cair|transfer masuk|uang masuk|pemasukan)\b/;
     const a = first(strongIn), b = first(strongOut);
     if (a !== b) return { kind: a < b ? "in" : "out", sure: true };
     return { kind: "out", sure: false };
@@ -264,7 +267,7 @@ function parseItem(seg: string, ctx: string, pockets: Pocket[], books: Book[], c
   let choices: Book[] = named.length > 1 ? named : [];
   if (!book && /\b(keluarga|rumah tangga|bareng istri|bareng suami)\b/.test(t)) book = active.find((b) => b.kind === "family") ?? null;
   if (!book && FUND_WORDS.test(t)) book = active.find((b) => b.kind === "fund") ?? null;
-  if (!book && BIZ_RE.test(t) && !(kind === "in" && /\bpribadi\b/.test(t))) {
+  if (!book && BIZ_RE.test(t) && !(kind === "in" && /\bpribadi\b/.test(t) && !RECV_PERSONAL.test(t))) {
     // Hanya 1 usaha: langsung ke sana. Lebih dari 1 dan tidak ada nama yang disebut: tanyakan.
     const biz = active.filter((b) => b.kind === "business");
     if (biz.length === 1) book = biz[0];
@@ -290,6 +293,15 @@ function parseItem(seg: string, ctx: string, pockets: Pocket[], books: Book[], c
       const mine = findPocket(c, own, false);
       const bookPocket = findPocket(c, list, false);
       if (PERSONAL_PAY.test(c) || (mine && !bookPocket)) payPersonal = mine ?? findPocket(c, own) ?? own[0];
+    }
+  }
+  // Pemasukan buku yang diterima di kantong pribadi (hanya pemilik/pengelola, SQL 071).
+  if (book && kind === "in" && book.role !== "recorder" && own.length) {
+    if (RECV_PERSONAL.test(s) || (mineSeg && !bookSeg)) payPersonal = mineSeg ?? findPocket(c, own, false) ?? findPocket(s, own) ?? own[0];
+    else if (!bookSeg && ctx) {
+      const mine = findPocket(c, own, false);
+      const bookPocket = findPocket(c, list, false);
+      if (RECV_PERSONAL.test(c) || (mine && !bookPocket)) payPersonal = mine ?? findPocket(c, own) ?? own[0];
     }
   }
   const pocket = (payPersonal ? null : (book ? bookSeg : mineSeg) ?? findPocket(s, list) ?? findPocket(c, list)) ?? list[0] ?? null;
@@ -398,6 +410,6 @@ export function sanitize(d: Partial<Draft> & { book_id?: string | null }, pocket
   const category = cats.some((c) => c.key === d.category) ? String(d.category) : kind === "out" ? (wallet === "business" ? "operasional" : "lain") : "lain";
   const date = /^\d{4}-\d{2}-\d{2}$/.test(String(d.date ?? "")) && String(d.date) <= jakarta(0) && String(d.date) >= jakarta(-366) ? String(d.date) : jakarta(0);
   // Talangan hanya untuk biaya buku bersama, dibayar dari kantong pribadi milik sendiri, oleh pemilik/pengelola.
-  const pay = book && kind === "out" && book.role !== "recorder" ? pockets.find((p) => p.id === d.pay_personal && !p.book_id && p.own !== false) : null;
+  const pay = book && book.role !== "recorder" ? pockets.find((p) => p.id === d.pay_personal && !p.book_id && p.own !== false) : null;
   return { kind, amount, category, wallet, pocket_id: pocket?.id ?? null, date, note: String(d.note ?? "").slice(0, 200), pay_personal: pay?.id ?? null, kind_sure: d.kind_sure ?? true, book_id: book?.id ?? null };
 }

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import ExcelJS from "exceljs";
 import { catInfo, setEffect } from "@/lib/finance";
 import { buildReport, type Line } from "@/lib/finance-report";
-import { getAdvances, getAssets, getNetWorth } from "@/lib/networth-server";
+import { getAdvances, getAssets, getHolds, getNetWorth } from "@/lib/networth-server";
 import { KINDS, groupOf, nowValue } from "@/lib/networth";
 import { getAccount, isAdmin } from "@/lib/plans";
 import { getPockets } from "@/lib/finance-server";
@@ -68,6 +68,8 @@ export async function GET(request: Request) {
     row(ws, "Cicilan usaha", r.pl.debt, false, true);
     row(ws, "Biaya ditalangi pemilik", r.pl.advanceIn, false, true);
     row(ws, "Talangan dikembalikan", r.pl.advanceOut, false, true);
+    row(ws, "Pemasukan diterima di uang pribadi", r.pl.holdOut, false, true);
+    row(ws, "Uang usaha disetor", r.pl.holdIn, false, true);
   }
 
   // Neraca (posisi hari ini)
@@ -83,13 +85,16 @@ export async function GET(request: Request) {
     row(nr, "Total aset", nw.cash + nw.receivable + nw.lent + nw.projectDue + nw.invest + nw.other, true);
     row(nr, "Utang", null, true);
     for (const a of assets.filter((x) => groupOf(x) === "debt")) row(nr, `${KINDS[a.kind].label}: ${a.name}`, nowValue(a), false, true);
-    row(nr, "Total utang & tagihan", nw.debt, true);
+    if (nw.held > 0) row(nr, "Uang usaha di kantong pribadi (belum disetor)", nw.held, false, true);
+    row(nr, "Total utang & tagihan", nw.debt + nw.held, true);
     row(nr, "Kekayaan bersih", nw.net, true);
   } else {
     const adv = (await getAdvances()).get(r.scope.key) ?? 0;
+    const held = (await getHolds()).get(r.scope.key) ?? 0;
     row(nr, "Kas & rekening", r.scope.balance, false, true);
+    if (held > 0) row(nr, "Uang usaha di kantong pribadi (belum disetor)", held, false, true);
     row(nr, r.scope.business ? "Utang ke pemilik (talangan)" : "Utang ke anggota (talangan)", adv, false, true);
-    row(nr, r.scope.fund ? "Dana titipan yang dikelola" : "Modal bersih", r.scope.balance - adv, true);
+    row(nr, r.scope.fund ? "Dana titipan yang dikelola" : "Modal bersih", r.scope.balance + held - adv, true);
   }
 
   // Transaksi
@@ -105,7 +110,7 @@ export async function GET(request: Request) {
   ];
   tx.getRow(1).font = { bold: true };
   for (const t of r.cf.txs) {
-    const x = tx.addRow([t.tx_date, catInfo(t).label, t.kind === "transfer" ? `${pname.get(t.pocket_id ?? "") ?? t.payer_label ?? "-"} → ${pname.get(t.to_pocket_id ?? "") ?? "-"}` : t.payer_label ? `${pname.get(t.pocket_id ?? "") ?? ""} (diambil dari ${t.payer_label})` : pname.get(t.pocket_id ?? "") ?? "", setEffect(t, set), t.note ?? ""]);
+    const x = tx.addRow([t.tx_date, catInfo(t).label, t.kind === "transfer" ? `${pname.get(t.pocket_id ?? "") ?? t.payer_label ?? "-"} → ${pname.get(t.to_pocket_id ?? "") ?? (t.category === "titipan" ? t.payer_label : null) ?? "-"}` : t.payer_label ? `${pname.get(t.pocket_id ?? "") ?? ""} (${t.kind === "in" ? "diterima di" : "diambil dari"} ${t.payer_label})` : pname.get(t.pocket_id ?? "") ?? "", setEffect(t, set), t.note ?? ""]);
     x.getCell(4).numFmt = RP;
   }
 

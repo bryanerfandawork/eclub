@@ -194,7 +194,7 @@ Aturan:
 - Kata masuk/terima/dapat/cair/gaji/jual/terjual/dibayar/transferan dari/refund/cashback = kind "in". Kata beli/bayar/belanja/habis/keluar/kirim ke/transfer ke/biaya/ongkos/sewa/cicil/kebutuhan/keperluan = kind "out".
 - Nama buku boleh disebut sebagian. Toko/store/shop/usaha/bisnis artinya sama; yang membedakan adalah kata unik di nama buku (misal "pengeluaran storeku hijau" = buku "Toko Hijau"). Bila hanya ada 1 buku usaha, kata toko/store/usaha langsung berarti buku itu.
 - pocket_id harus kantong milik buku tersebut. "cash/tunai" = kantong jenis cash, nama bank/e-wallet = kantong tersebut. Kosongkan ("") bila tidak disebut.
-- Talangan: bila biaya buku usaha/keluarga/kas bersama dibayar pakai uang PRIBADI (misal "kebutuhan toko pakai uang BCA pribadi"), tetap pilih book_id buku tersebut, kosongkan pocket_id, dan isi pay_personal_pocket_id dengan kantong pribadi yang disebut (milik book_id "pribadi"). Selain itu pay_personal_pocket_id = "".
+- Talangan: bila biaya buku usaha/keluarga/kas bersama dibayar pakai uang PRIBADI (misal "kebutuhan toko pakai uang BCA pribadi"), tetap pilih book_id buku tersebut, kosongkan pocket_id, dan isi pay_personal_pocket_id dengan kantong pribadi yang disebut (milik book_id "pribadi"). Sama untuk PEMASUKAN buku yang uangnya diterima di rekening/dompet PRIBADI (misal "omzet toko 500rb masuk rekening BCA pribadi"): kind "in", book_id buku tersebut, pocket_id "", pay_personal_pocket_id = kantong pribadi penerima. Selain itu pay_personal_pocket_id = "".
 - category harus salah satu key dari daftar yang sesuai buku & kind.
 - date format YYYY-MM-DD ("kemarin" = sehari sebelum hari ini). Untuk nota, pakai tanggal di nota bila terbaca, selain itu hari ini.
 - Bila beberapa barang/transaksi dengan nominal masing-masing disebut sekaligus (misal "beli bawang 5rb, cabe 10rb, bensin 50rb"), buat SATU item per nominal, masing-masing dengan kategorinya sendiri dan note = nama barangnya. Keterangan bersama di kalimat (misal "pakai uang pribadi untuk kebutuhan bisnis", "kemarin") berlaku untuk semua item, kecuali item itu menyebut kantongnya sendiri (misal "bensin 50rb pakai OVO" = hanya bensin yang pakai OVO). Nota/struk tetap satu item total.
@@ -261,7 +261,7 @@ FOTO NOTA (abaikan aturan "satu item total" di atas, pakai format JSON nota):
     if (rule && drafts.length === rules.length) {
       drafts.forEach((d, i) => {
         const r = rules[i];
-        if (!r.pay_personal || d.pay_personal || d.kind !== "out") return;
+        if (!r.pay_personal || d.pay_personal || d.kind !== r.kind) return;
         const same = usable.find((p) => p.id === d.pocket_id)?.book_id === usable.find((p) => p.id === r.pocket_id)?.book_id;
         if (same) d.pay_personal = r.pay_personal;
       });

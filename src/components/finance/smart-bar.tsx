@@ -69,7 +69,7 @@ export function SmartBar({ onDrafts, plus, onLocked }: { onDrafts: (d: Draft[], 
   const answer = (k: "in" | "out") => {
     if (!ask) return;
     const many = ask.drafts.length > 1;
-    next(ask.drafts.map((d) => (d.kind_sure === false && d.kind !== k ? { ...d, kind: k, category: guessCategory(` ${(many ? d.note : (ask.said ?? d.note)).toLowerCase()} `, d.wallet, k), pay_personal: k === "in" ? null : d.pay_personal, kind_sure: true } : { ...d, kind_sure: true })));
+    next(ask.drafts.map((d) => (d.kind_sure === false && d.kind !== k ? { ...d, kind: k, category: guessCategory(` ${(many ? d.note : (ask.said ?? d.note)).toLowerCase()} `, d.wallet, k), pay_personal: d.pay_personal, kind_sure: true } : { ...d, kind_sure: true })));
   };
   const pickBook = (id: string) => {
     if (!ask) return;

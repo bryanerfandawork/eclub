@@ -202,9 +202,10 @@ export const GUIDE: GuideArticle[] = [
   },
   {
     id: "talangan", section: "keuangan", title: "Talangan & keuangan project", plan: "plus", href: "/keuangan/project",
-    summary: "Belanja usaha pakai uang pribadi tercatat sebagai talangan. Project klien dibayar bertahap tetap rapi.",
-    steps: ["Catat pengeluaran usaha, di Dibayar pakai pilih Uang pribadi.", "Nanti pilih Kembalikan atau Jadikan modal.", "Project: tab Keuangan di aktivitas Project (hanya pemilik)."],
-    kw: "talangan modal pinjam uang pribadi klien termin",
+    summary: "Belanja usaha pakai uang pribadi tercatat sebagai talangan. Uang jualan yang masuk ke rekening pribadi tetap masuk laporan usaha. Project klien dibayar bertahap tetap rapi.",
+    steps: ["Belanja usaha pakai uang pribadi: catat pengeluaran di buku usaha, di Dibayar pakai pilih kantong pribadi. Nanti pilih Kembalikan talangan atau Jadikan modal.", "Uang usaha masuk ke rekening pribadi: catat pemasukan di buku usaha, di Diterima di pilih kantong pribadi. Nanti tekan Setor ke usaha (atau Anggap sudah saya ambil, khusus pemilik buku) di Kekayaan Bersih.", "Project: tab Keuangan di aktivitas Project (hanya pemilik)."],
+    tip: "Bisa juga diketik: \"omzet toko 500rb masuk rekening pribadi\".",
+    kw: "talangan modal pinjam uang pribadi klien termin rekening pribadi masuk pribadi diterima setor titip uang usaha omzet transfer ke rekening saya",
   },
   {
     id: "kekayaan", section: "keuangan", title: "Kekayaan bersih & laporan", plan: "plus", href: "/keuangan/kekayaan",

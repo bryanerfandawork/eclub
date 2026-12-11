@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/ui";
 import { PrintButton } from "@/components/print-button";
 import { catInfo } from "@/lib/finance";
 import { buildReport, type Line } from "@/lib/finance-report";
-import { getAdvances, getAssets, getNetWorth } from "@/lib/networth-server";
+import { getAdvances, getAssets, getHolds, getNetWorth } from "@/lib/networth-server";
 import { KINDS, groupOf, nowValue } from "@/lib/networth";
 import { rupiah, todayJakarta } from "@/lib/format";
 import { getAccount, isAdmin } from "@/lib/plans";
@@ -48,6 +48,8 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
   const next = shift(period, 1);
   const canNext = yearly ? next <= thisYear : next <= thisMonth;
   const bookAdv = r.scope.key ? adv.get(r.scope.key) ?? 0 : 0;
+  // Uang buku yang masih dipegang di kantong pribadi (SQL 071) = piutang buku.
+  const bookHeld = r.scope.key ? (await getHolds()).get(r.scope.key) ?? 0 : 0;
 
   return (
     <>
@@ -158,7 +160,8 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
                 {assets.filter((a) => groupOf(a) === "debt").map((a) => (
                   <Row key={a.id} label={`${KINDS[a.kind].emoji} ${a.name}`} value={-nowValue(a)} sub />
                 ))}
-                <Row label="Total utang & tagihan" value={-nw.debt} bold />
+                {nw.held > 0 && <Row label="📲 Uang usaha di kantong pribadi (belum disetor)" value={-nw.held} sub />}
+                <Row label="Total utang & tagihan" value={-(nw.debt + nw.held)} bold />
                 <div className="mt-2 flex items-center justify-between rounded-xl bg-paper px-4 py-3">
                   <span className="font-bold text-heading">Kekayaan bersih</span>
                   <span className={`text-lg font-bold ${nw.net < 0 ? "text-danger" : "text-success"}`}>{rupiah(nw.net)}</span>
@@ -167,10 +170,11 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
             ) : (
               <>
                 <Row label="Kas & rekening" value={r.scope.balance} sub />
+                {bookHeld > 0 && <Row label="Uang usaha di kantong pribadi (belum disetor)" value={bookHeld} sub />}
                 {bookAdv > 0 && <Row label={r.scope.business ? "Utang ke pemilik (talangan)" : "Utang ke anggota (talangan)"} value={-bookAdv} sub />}
                 <div className="mt-2 flex items-center justify-between rounded-xl bg-paper px-4 py-3">
                   <span className="font-bold text-heading">{r.scope.fund ? "Dana titipan yang dikelola" : "Modal bersih"}</span>
-                  <span className="text-lg font-bold text-heading">{rupiah(r.scope.balance - bookAdv)}</span>
+                  <span className="text-lg font-bold text-heading">{rupiah(r.scope.balance + bookHeld - bookAdv)}</span>
                 </div>
               </>
             )}

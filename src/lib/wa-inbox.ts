@@ -369,7 +369,7 @@ async function keuangan(admin: Admin, who: Who, text: string): Promise<string> {
   for (const d of drafts) {
     // Talangan (biaya usaha dibayar uang pribadi) perlu pilihan kantong: catat lewat aplikasi.
     if (d.pay_personal) {
-      skipped.push(`${short(d.note || "talangan", 30)} (talangan, catat di aplikasi)`);
+      skipped.push(d.kind === "in" ? `${short(d.note || "pemasukan", 30)} (diterima di uang pribadi, catat di aplikasi)` : `${short(d.note || "talangan", 30)} (talangan, catat di aplikasi)`);
       continue;
     }
     const s = sanitize({ ...d, book_id: d.book_choices?.length ? null : d.book_id }, pockets, books);

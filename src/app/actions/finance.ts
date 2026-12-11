@@ -71,8 +71,28 @@ export async function saveTx(_: FormState, formData: FormData): Promise<FormStat
     row = { kind, wallet, category, amount, note };
     const p = chosen ?? pick("", wallet, isOwn);
     if (p) row.pocket_id = p.id;
-    // Biaya usaha dibayar pakai uang pribadi = talangan (SQL 032).
+    // Pemasukan buku yang diterima di kantong pribadi = uang usaha di tangan pribadi (SQL 071).
     const payId = String(formData.get("pay_personal") ?? "");
+    if (kind === "in" && payId && p?.book_id) {
+      const personal = pockets.find((x) => x.id === payId && !x.book_id && isOwn(x));
+      if (!personal) return { error: "Pilih kantong pribadi tempat uang diterima." };
+      const src = String(formData.get("source") ?? "manual");
+      const { data: inId, error } = await supabase.rpc("fin_hold_receive", {
+        p_personal: personal.id,
+        p_pocket: p.id,
+        p_amount: amount,
+        p_category: category,
+        p_note: note,
+        p_date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null,
+        p_source: SOURCES.includes(src) ? src : "manual",
+      });
+      if (error) return { error: /function|schema cache|fin_hold/i.test(error.message) ? "Fitur \"Diterima di uang pribadi\" aktif setelah SQL 071 dijalankan." : error.message };
+      if (proof && inId) await supabase.from("fin_transactions").update({ proof_url: proof }).eq("id", String(inId));
+      revalidateFin();
+      revalidatePath("/keuangan/kekayaan");
+      return { message: "Tersimpan ✓" };
+    }
+    // Biaya usaha dibayar pakai uang pribadi = talangan (SQL 032).
     if (kind === "out" && payId && p?.book_id) {
       const personal = pockets.find((x) => x.id === payId && !x.book_id && isOwn(x));
       if (!personal) return { error: "Pilih kantong pribadi yang dipakai membayar." };

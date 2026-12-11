@@ -2,7 +2,7 @@ import "server-only";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 import { todayJakarta } from "./format";
-import { BOOK_EMOJI, catInfo, isAdvance, isFlow, setEffect, type Tx } from "./finance";
+import { BOOK_EMOJI, catInfo, isAdvance, isFlow, isHold, setEffect, type Tx } from "./finance";
 import { getBooks, getPockets, getViewTxs } from "./finance-server";
 
 const REVENUE = ["penjualan", "jasa", "lain"];
@@ -15,8 +15,8 @@ export function pl(txs: Tx[], set: Set<string> | null) {
   const biz = set ? txs : txs.filter((t) => t.wallet === "business" || t.to_wallet === "business");
   const sum = (f: (t: Tx) => boolean) => biz.filter(f).reduce((s, t) => s + t.amount, 0);
   const eff = (t: Tx) => (set ? setEffect(t, set) : t.wallet === "business" && t.to_wallet !== "business" ? -1 : t.to_wallet === "business" && t.wallet !== "business" ? 1 : 0);
-  const tOut = (t: Tx) => t.kind === "transfer" && !isAdvance(t.category) && eff(t) < 0;
-  const tIn = (t: Tx) => t.kind === "transfer" && !isAdvance(t.category) && eff(t) > 0;
+  const tOut = (t: Tx) => t.kind === "transfer" && !isAdvance(t.category) && !isHold(t.category) && eff(t) < 0;
+  const tIn = (t: Tx) => t.kind === "transfer" && !isAdvance(t.category) && !isHold(t.category) && eff(t) > 0;
   const revenue = new Map<string, number>();
   const opex = new Map<string, number>();
   for (const t of biz) {
@@ -39,6 +39,9 @@ export function pl(txs: Tx[], set: Set<string> | null) {
     debt: sum((t) => t.kind === "out" && inSet(t) && NON_PL_OUT.includes(t.category)),
     advanceIn: sum((t) => t.kind === "transfer" && t.category === "talangan" && eff(t) > 0),
     advanceOut: sum((t) => t.kind === "transfer" && t.category === "talangan_kembali" && eff(t) < 0),
+    /** Pemasukan yang uangnya diterima di kantong pribadi pemilik/pengelola (SQL 071) & setorannya. */
+    holdOut: sum((t) => t.kind === "transfer" && t.category === "titipan" && eff(t) < 0),
+    holdIn: sum((t) => t.kind === "transfer" && t.category === "titipan_setor" && eff(t) > 0),
   };
 }
 export type PL = ReturnType<typeof pl>;

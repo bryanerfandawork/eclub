@@ -26,6 +26,38 @@ async function getAdvancesRaw(): Promise<Map<string, number>> {
 }
 export const getAdvances = cache(getAdvancesRaw);
 
+/** Uang buku yang masih saya pegang di kantong pribadi, per buku (SQL 071). Kosong bila SQL belum dijalankan. */
+async function getHoldsRaw(): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  if (isDemoMode) return out;
+  const [supabase, me] = await Promise.all([createClient(), getMe()]);
+  const { data, error } = await supabase.from("fin_holds").select("book_id, kind, amount").eq("user_id", me.user?.id ?? "").limit(10000);
+  if (error) return out;
+  for (const r of (data ?? []) as { book_id: string; kind: string; amount: number }[])
+    out.set(r.book_id, (out.get(r.book_id) ?? 0) + (r.kind === "hold" ? 1 : -1) * Number(r.amount));
+  for (const [k, v] of out) if (v <= 0) out.delete(k);
+  return out;
+}
+export const getHolds = cache(getHoldsRaw);
+
+/** Uang buku yang dipegang tiap anggota (untuk pemilik/pengelola). */
+export async function getBookHolds(bookId: string): Promise<{ user_id: string; name: string; left: number; me: boolean }[]> {
+  if (isDemoMode) return [];
+  const [supabase, me] = await Promise.all([createClient(), getMe()]);
+  const [{ data, error }, { data: people }] = await Promise.all([
+    supabase.from("fin_holds").select("user_id, kind, amount").eq("book_id", bookId).limit(10000),
+    supabase.rpc("fin_book_people", { p_book: bookId }),
+  ]);
+  if (error) return [];
+  const sum = new Map<string, number>();
+  for (const r of (data ?? []) as { user_id: string; kind: string; amount: number }[]) sum.set(r.user_id, (sum.get(r.user_id) ?? 0) + (r.kind === "hold" ? 1 : -1) * Number(r.amount));
+  const names = new Map(((people ?? []) as { user_id: string; full_name: string | null }[]).map((p) => [p.user_id, (p.full_name ?? "Anggota").split(" ")[0]]));
+  return [...sum.entries()]
+    .filter(([, v]) => v > 0)
+    .map(([uid, left]) => ({ user_id: uid, name: uid === me.user?.id ? "Anda" : names.get(uid) ?? "Anggota", left, me: uid === me.user?.id }))
+    .sort((a, b) => Number(b.me) - Number(a.me) || b.left - a.left);
+}
+
 const DEMO_ASSETS: Asset[] = [
   { id: "a1", side: "asset", kind: "gold", name: "Emas Antam", quantity: 10, unit: "gram", ticker: null, cost: 12_500_000, value: 14_200_000, rate: null, maturity_date: null, note: null, status: "active", value_at: new Date().toISOString() },
   { id: "a2", side: "asset", kind: "deposit", name: "Deposito BRI", quantity: null, unit: null, ticker: null, cost: 10_000_000, value: 10_000_000, rate: 4.5, maturity_date: "2027-02-15", note: null, status: "active", value_at: new Date().toISOString() },
@@ -77,6 +109,8 @@ export type NetWorth = {
   invest: number;
   other: number;
   debt: number;
+  /** Uang usaha/buku yang masih saya pegang di kantong pribadi (SQL 071): bukan milik pribadi. */
+  held: number;
   net: number;
   bizCash: number;
   /** Termasuk kas usaha milik saya (talangan saling hapus). */
@@ -85,7 +119,7 @@ export type NetWorth = {
 };
 
 async function getNetWorthRaw(): Promise<NetWorth> {
-  const [pockets, books, adv, { assets }, due] = await Promise.all([getPockets(), getBooks(), getAdvances(), getAssets(), getProjectDue()]);
+  const [pockets, books, adv, held, { assets }, due] = await Promise.all([getPockets(), getBooks(), getAdvances(), getHolds(), getAssets(), getProjectDue()]);
   const mine = new Set(books.filter((b) => b.mine && b.kind === "business" && !b.managed).map((b) => b.id));
   const cash = pockets.filter((p) => !p.book_id && p.own !== false).reduce((n, p) => n + p.balance, 0);
   const bizCash = pockets.filter((p) => p.book_id && mine.has(p.book_id)).reduce((n, p) => n + p.balance, 0);
@@ -96,10 +130,13 @@ async function getNetWorthRaw(): Promise<NetWorth> {
   const other = sum("asset") - lent;
   const debt = sum("debt");
   const projectDue = isDemoMode ? 0 : due.left;
-  const net = cash + receivable + lent + projectDue + invest + other - debt;
+  // Uang buku yang saya pegang ada di saldo pribadi, tapi bukan milik saya: dikurangkan (tidak dihitung dua kali).
+  const heldSum = [...held.values()].reduce((n, v) => n + v, 0);
+  const net = cash + receivable + lent + projectDue + invest + other - debt - heldSum;
   const ownAdv = [...adv.entries()].filter(([k]) => mine.has(k)).reduce((n, [, v]) => n + v, 0);
+  const ownHeld = [...held.entries()].filter(([k]) => mine.has(k)).reduce((n, [, v]) => n + v, 0);
   const investCost = assets.filter((a) => groupOf(a) === "invest").reduce((n, a) => n + a.cost, 0);
-  return { cash, receivable, lent, projectDue, invest, other, debt, net, bizCash, total: net + bizCash - ownAdv, investCost };
+  return { cash, receivable, lent, projectDue, invest, other, debt, held: heldSum, net, bizCash, total: net + bizCash - ownAdv + ownHeld, investCost };
 }
 export const getNetWorth = cache(getNetWorthRaw);
 

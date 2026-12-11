@@ -4,7 +4,7 @@ import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 import { todayJakarta } from "./format";
 import { getMe } from "./me";
-import { isEntrusted, isFlow, setSummary, type Book, type Tx, type Wallet } from "./finance";
+import { isAdvance, isEntrusted, isFlow, isHold, setSummary, type Book, type Tx, type Wallet } from "./finance";
 import type { Earmark, Pocket } from "./pockets";
 
 /**
@@ -222,7 +222,7 @@ export function monthSummary(txs: Tx[], w: Wallet) {
   let income = 0, expense = 0, transferIn = 0, transferOut = 0;
   const byCat = new Map<string, number>();
   for (const t of txs) {
-    if (!isFlow(t.category) || (t.kind === "transfer" && (t.category === "talangan" || t.category === "talangan_kembali"))) continue;
+    if (!isFlow(t.category) || (t.kind === "transfer" && (isAdvance(t.category) || isHold(t.category)))) continue;
     if (t.kind === "in" && t.wallet === w) income += t.amount;
     else if (t.kind === "out" && t.wallet === w) {
       expense += t.amount;

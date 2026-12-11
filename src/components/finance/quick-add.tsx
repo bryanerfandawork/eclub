@@ -311,7 +311,8 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
   const ownPockets = pockets.filter((p) => p.own !== false);
   const date = day === "custom" ? custom : jakarta(Number(day));
   const personalPockets = pockets.filter((p) => !p.book_id && p.own !== false && p.wallet === "personal");
-  const canAdvance = !preset.edit && kind === "out" && !!g.key && managed.has(g.key) && personalPockets.length > 0;
+  // Keluar: dibayar pakai uang pribadi (talangan). Masuk: diterima di kantong pribadi (uang usaha di tangan pribadi, SQL 071).
+  const canAdvance = !preset.edit && (kind === "out" || kind === "in") && !!g.key && managed.has(g.key) && personalPockets.length > 0;
   const tone = kind === "in" ? "text-success" : kind === "out" ? "text-brand" : "text-heading";
 
   if (state?.message)
@@ -403,7 +404,7 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
       {kind !== "transfer" && !canAdvance && <WalletPockets teaserKeys={teaser} list={g.pockets} value={pocket} onChange={setPocket} plus={plus || (!!g.key && books.some((b) => b.id === g.key && b.owner_plus))} onLocked={() => setUpsell(true)} />}
       {canAdvance && (
         <div className="mt-3">
-          <p className="mb-1.5 text-xs font-medium text-muted">Dibayar pakai:</p>
+          <p className="mb-1.5 text-xs font-medium text-muted">{kind === "in" ? "Diterima di:" : "Dibayar pakai:"}</p>
           <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
             {g.pockets.map((p) => (
               <button
@@ -426,7 +427,12 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
               </button>
             ))}
           </div>
-          {payPersonal && (
+          {payPersonal && kind === "in" && (
+            <p className="mt-2 rounded-xl bg-gold-soft/40 px-3 py-2 text-xs text-muted">
+              📲 Diterima di uang pribadi: pemasukan tetap masuk laporan {g.label}, saldo {personalPockets.find((p) => p.id === payPersonal)?.name} bertambah, dan dicatat sebagai <b className="text-heading">uang usaha di kantong pribadi</b> (belum disetor). Nanti tinggal tekan &quot;Setor ke usaha&quot;. Kekayaan bersih tidak dihitung dua kali.
+            </p>
+          )}
+          {payPersonal && kind === "out" && (
             <p className="mt-2 rounded-xl bg-gold-soft/40 px-3 py-2 text-xs text-muted">
               🤝 Pakai uang pribadi: biaya tetap masuk laporan {g.label}, saldo {personalPockets.find((p) => p.id === payPersonal)?.name} berkurang, dan dicatat sebagai <b className="text-heading">talangan</b> ({g.label} berutang ke Anda). Anggota lain hanya melihat &quot;Diambil dari {personalPockets.find((p) => p.id === payPersonal)?.name} Anda&quot;, tanpa saldonya.
             </p>
