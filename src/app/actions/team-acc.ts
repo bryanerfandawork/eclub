@@ -1,0 +1,75 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { isDemoMode } from "@/lib/supabase/config";
+import { createClient } from "@/lib/supabase/server";
+import { pushUsers } from "@/lib/team-notify";
+import type { FormState } from "./auth";
+
+/* ACC atasan (SQL 066): pengaturan per aktivitas + keputusan atasan. */
+
+const str = (f: FormData, k: string, max = 200) => String(f.get(k) ?? "").trim().slice(0, max);
+const isId = (v: string) => /^[0-9a-f-]{36}$/.test(v);
+const MODES = ["off", "all", "some"] as const;
+
+function refresh(ws?: string, task?: string) {
+  revalidatePath("/today");
+  revalidatePath("/tim");
+  if (ws) revalidatePath(`/tim/${ws}`, "layout");
+  if (ws && task) revalidatePath(`/tim/${ws}/tugas/${task}`);
+}
+
+/** Pemilik mengatur: mode ACC, siapa atasannya, atasan per tahapan, pimpinan induk ikut ACC. */
+export async function saveApproval(_: FormState, f: FormData): Promise<FormState> {
+  if (isDemoMode) return { error: "Mode demo: data belum bisa disimpan." };
+  const ws = str(f, "ws");
+  if (!isId(ws)) return { error: "Aktivitas tidak ditemukan." };
+  const mode = (MODES as readonly string[]).includes(str(f, "approval")) ? (str(f, "approval") as (typeof MODES)[number]) : "off";
+  const approvers = f.getAll("approver").map(String).filter(isId).slice(0, 30);
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("workspaces")
+    .update({ approval: mode, approvers, approval_parent: mode !== "off" && f.get("approval_parent") === "on" })
+    .eq("id", ws);
+  if (error) {
+    if (/Plus/i.test(error.message ?? "")) return { error: "ACC atasan butuh EClub Plus. Upgrade dulu ya." };
+    if (/approval|schema cache|does not exist/i.test(error.message ?? "")) return { error: "Fitur ACC atasan aktif setelah SQL 066 dijalankan." };
+    return { error: "Gagal menyimpan." };
+  }
+  // Atasan khusus per tahapan: field "sec_<id>" (kosong = ikut atasan umum).
+  const secs = [...f.keys()].filter((k) => k.startsWith("sec_"));
+  await Promise.all(
+    secs.map((k) => {
+      const id = k.slice(4);
+      const v = str(f, k);
+      return isId(id) ? supabase.from("ws_sections").update({ approver_id: isId(v) ? v : null }).eq("id", id).eq("workspace_id", ws) : null;
+    }),
+  );
+  refresh(ws);
+  return { message: mode === "off" ? "Tersimpan ✓ ACC atasan dimatikan." : "Tersimpan ✓ ACC atasan aktif." };
+}
+
+/** Atasan: setujui atau kembalikan (wajib catatan). */
+export async function accDecide(_: FormState, f: FormData): Promise<FormState> {
+  if (isDemoMode) return { error: "Mode demo: data belum bisa disimpan." };
+  const task = str(f, "task");
+  const ok = str(f, "ok") === "1";
+  const note = str(f, "note", 500);
+  if (!isId(task)) return { error: "Tugas tidak ditemukan." };
+  if (!ok && !note) return { error: "Tulis dulu apa yang perlu diperbaiki." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("ws_acc_decide", { p_task: task, p_ok: ok, p_note: note || null });
+  if (error) return { error: error.code === "P0001" && error.message ? error.message : "Gagal menyimpan. Coba lagi." };
+  const r = data as { ws: string; to: string[]; title: string; ws_name: string; by: string } | null;
+  if (r?.to?.length) {
+    pushUsers(
+      r.to,
+      ok ? `✅ Di-ACC · ${r.ws_name}` : `↩️ Dikembalikan · ${r.ws_name}`,
+      ok ? `${r.by} menyetujui: ${r.title}` : `${r.by} minta diperbaiki: ${r.title}. ${note}`.slice(0, 180),
+      `/tim/${r.ws}/tugas/${task}`,
+      `acc-${task}`,
+    );
+  }
+  refresh(r?.ws, task);
+  return { message: ok ? "✅ Disetujui. Tugas resmi selesai." : "↩️ Dikembalikan. Anggota sudah diberi tahu." };
+}

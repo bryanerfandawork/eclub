@@ -33,7 +33,7 @@ export type Children = { allowed: boolean; children: ChildCard[]; goals: ChildGo
 export type ChildTask = {
   id: string;
   title: string;
-  status: "open" | "done";
+  status: "open" | "done" | "review";
   who: string;
   helpers: number;
   plan_date: string;

@@ -32,12 +32,17 @@ export function TaskRow({
   items?: { done: number; total: number };
 }) {
   const done = t.status === "done";
+  /** Menunggu ACC atasan (SQL 066). */
+  const review = t.status === "review";
+  const returned = t.status === "open" && (t.review_count ?? 0) > 0 && !!t.review_note;
   /** Tugas rutin yang tidak dikerjakan di harinya (SQL 054): masih bisa ditandai selesai. */
   const missed = t.status === "closed" && !!t.repeat_id;
   const late = t.status === "open" && t.plan_date < today ? daysBetween(t.plan_date, today) : 0;
   const dueLate = t.status === "open" && t.due_date && t.due_date < today;
   const red = isLate(t, today);
   const meta = [
+    review && "🟡 Menunggu ACC atasan",
+    returned && `↩️ Dikembalikan: ${(t.review_note ?? "").slice(0, 60)}`,
     t.status === "open" && t.started_at && "▶ dikerjakan",
     section && `📌 ${section}`,
     (t.repeat_id || t.repeat) && "🔁 rutin",
@@ -51,7 +56,11 @@ export function TaskRow({
   ].filter(Boolean);
   return (
     <li className={`flex flex-wrap items-center gap-x-3 gap-y-2 py-3 ${red ? "-mx-2 rounded-xl bg-danger/5 px-2" : ""}`}>
-      {canAct && (t.status !== "closed" || missed) ? (
+      {review ? (
+        <span className="grid h-9 w-9 shrink-0 place-items-center text-lg" title="Menunggu ACC atasan" aria-label="Menunggu ACC atasan">
+          ⏳
+        </span>
+      ) : canAct && (t.status !== "closed" || missed) ? (
         <form action={setTaskStatus} className="shrink-0">
           <input type="hidden" name="id" value={t.id} />
           <input type="hidden" name="to" value={done ? "open" : "done"} />
@@ -70,9 +79,9 @@ export function TaskRow({
           {t.title}
           {t.status === "closed" && <span className="ml-1.5 text-xs no-underline">{missed ? "(terlewat)" : "(batal)"}</span>}
         </span>
-        {meta.length > 0 && <span className={`block text-xs ${dueLate || red ? "font-medium text-danger" : "text-muted"}`}>{meta.join(" · ")}</span>}
+        {meta.length > 0 && <span className={`block text-xs ${dueLate || red || returned ? "font-medium text-danger" : review ? "font-medium text-heading" : "text-muted"}`}>{meta.join(" · ")}</span>}
       </Link>
-      {done && t.proof_link && (
+      {(done || review) && t.proof_link && (
         <a href={t.proof_link} target="_blank" rel="noopener noreferrer nofollow" title="Buka bukti" aria-label="Buka bukti" className="grid h-8 w-8 place-items-center rounded-full text-base hover:bg-paper">
           📎
         </a>

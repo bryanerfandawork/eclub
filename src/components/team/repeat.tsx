@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { saveRepeat } from "@/app/actions/team";
+import { AccCheckbox } from "@/components/team/forms";
 import { DAY_SHORT, type RepeatFreq } from "@/lib/repeat";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
@@ -96,9 +97,12 @@ export function RepeatRuleForm({
   sections,
   level,
   templates,
+  acc = false,
 }: {
   ws: string;
-  rule: { id: string; title: string; description: string | null; assignee_id: string | null; helpers: string[]; section_id: string | null; important: boolean; freq: RepeatFreq; days: number[]; items: string[]; end_date: string | null };
+  /** SQL 066: aktivitas memakai ACC "hanya tugas tertentu". */
+  acc?: boolean;
+  rule: { id: string; title: string; description: string | null; assignee_id: string | null; helpers: string[]; section_id: string | null; important: boolean; freq: RepeatFreq; days: number[]; items: string[]; end_date: string | null; need_approval?: boolean };
   people: Opt[];
   sections: Opt[] | null;
   level: string;
@@ -171,6 +175,7 @@ export function RepeatRuleForm({
           <input type="date" name="end_date" defaultValue={rule.end_date ?? ""} className="input h-9 w-auto py-1 text-sm" />
         </label>
       </div>
+      {acc && <AccCheckbox checked={rule.need_approval} />}
       <label className="flex items-start gap-2 rounded-xl bg-paper p-3 text-sm text-ink">
         <input type="checkbox" name="apply_today" defaultChecked className="mt-0.5 h-4 w-4 accent-brand" />
         <span>Ubah juga tugas hari ini yang belum selesai. Kalau tidak dicentang, perubahan berlaku mulai jadwal berikutnya.</span>

@@ -78,6 +78,7 @@ export default async function ChildTasksPage({ params, searchParams }: { params:
                           t.section && `📌 ${t.section}`,
                           t.status === "done" ? t.done_at && `selesai ${tanggalPendek(t.done_at.slice(0, 10))}` : t.due_date ? `⏰ ${tanggalPendek(t.due_date)}` : `📅 ${tanggalPendek(t.plan_date)}`,
                           t.status === "open" && t.started_at && "▶ dikerjakan",
+                          t.status === "review" && "🟡 menunggu ACC",
                           t.repeat_id && "🔁",
                         ]
                           .filter(Boolean)

@@ -6,6 +6,7 @@ import { parseAmount, parseMany, sanitize } from "./fin-parse";
 import type { Pocket } from "./pockets";
 import { rupiah, todayJakarta } from "./format";
 import { isHead } from "./checklist";
+import { notifyAcc } from "./team-notify";
 
 /**
  * "Isi lewat WhatsApp": member membalas/mengirim pesan ke nomor EClub (Fonnte), lalu otomatis tercatat.
@@ -220,6 +221,7 @@ async function selesai(admin: Admin, who: Who, body: string): Promise<string> {
   else pick = open.filter((p) => p.title.toLowerCase().includes(q)).slice(0, 1);
   if (!pick.length) return `Tidak ketemu "${short(body, 30)}". Yang belum selesai:\n${list()}`;
   const done: string[] = [];
+  const waiting: string[] = [];
   const needApp: OpenItem[] = [];
   const needList: OpenItem[] = [];
   const plans = pick.filter((p) => p.kind === "plan");
@@ -241,14 +243,21 @@ async function selesai(admin: Admin, who: Who, body: string): Promise<string> {
     if (t.proof) { needApp.push(t); continue; }
     // Checklist belum lengkap: centang poinnya dulu di aplikasi.
     if (busy.has(t.id)) { needList.push(t); continue; }
-    const { error } = await admin.from("ws_tasks").update({ status: "done" }).eq("id", t.id).eq("assignee_id", who.id).eq("status", "open");
-    if (error) continue;
+    const { data: upd, error } = await admin.from("ws_tasks").update({ status: "done" }).eq("id", t.id).eq("assignee_id", who.id).eq("status", "open").select("status").maybeSingle();
+    if (error || !upd) continue;
+    // ACC atasan (SQL 066): masuk "Menunggu ACC", atasannya yang dikabari.
+    if (upd.status === "review") {
+      waiting.push(t.title);
+      await notifyAcc(t.id, who.id).catch(() => false);
+      continue;
+    }
     done.push(t.title);
     if (t.notify?.length)
       await admin.from("notifications").insert([...new Set(t.notify)].map((user_id) => ({ user_id, title: `✅ Tugas selesai · ${t.ws ?? "Aktivitas"}`, body: `${first(who.name)}: ${t.title} (lewat WhatsApp)`, url: `/tim/${t.wsId}/tugas/${t.id}` })));
   }
-  const left = open.length - done.length;
+  const left = open.length - done.length - waiting.length;
   return [
+    waiting.length ? `🟡 Diajukan ke atasan untuk di-ACC: ${waiting.map((t) => short(t, 40)).join(", ")}. Nanti Anda dikabari hasilnya.` : "",
     done.length ? `✅ Selesai: ${done.map((t) => short(t, 40)).join(", ")}.${left ? ` Tinggal ${left} lagi.` : " Semua beres, hebat! 🎉"}` : "",
     needList.length ? `☑ ${needList.map((t) => short(t.title, 40)).join(", ")} masih punya checklist yang belum dicentang. Centang di aplikasi, nanti tugasnya selesai sendiri: ${SITE()}/tim/${needList[0].wsId}/tugas/${needList[0].id}#checklist` : "",
     needApp.length ? `📎 ${needApp.map((t) => short(t.title, 40)).join(", ")} perlu bukti hasil kerja. Tandai selesai di aplikasi: ${SITE()}/tim/${needApp[0].wsId}/tugas/${needApp[0].id}` : "",

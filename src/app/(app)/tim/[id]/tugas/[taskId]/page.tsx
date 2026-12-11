@@ -8,6 +8,8 @@ import { getPockets } from "@/lib/finance-server";
 import { rupiah } from "@/lib/format";
 import { Sparkles } from "lucide-react";
 import { PendingButton } from "@/components/pending-button";
+import { AccDecideForm } from "@/components/team/acc";
+import { createClient } from "@/lib/supabase/server";
 import { CommentForm, DoneForm, EditTaskForm, ItemForm, ResultForm } from "@/components/team/forms";
 import { ChecklistEditor, ChecklistTemplates } from "@/components/team/templates";
 import { canManage, getTemplates, getTask, isLate, levelName, onTask, personName } from "@/lib/team";
@@ -18,7 +20,7 @@ import { checkable, groupItems, headText, isHead } from "@/lib/checklist";
 
 export const metadata = { title: "Tugas" };
 
-const STATUS = { open: "Berjalan", done: "Selesai", closed: "Dibatalkan" } as const;
+const STATUS = { open: "Berjalan", done: "Selesai", closed: "Dibatalkan", review: "Menunggu ACC" } as const;
 const waktu = (iso: string) => new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
 
 export default async function TaskPage({ params, searchParams }: { params: Promise<{ id: string; taskId: string }>; searchParams: Promise<{ selesai?: string; belum?: string }> }) {
@@ -51,6 +53,12 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   const pointsDone = points.filter((i) => i.done).length;
   const left = points.length - pointsDone;
   const groups = taskItems ? groupItems(taskItems) : [];
+  // ACC atasan (SQL 066).
+  const review = t.status === "review";
+  const needsAcc = ws.approval === "all" || (ws.approval === "some" && (!!t.need_approval || !!rule?.need_approval));
+  const canAcc = review ? !!(await (await createClient()).rpc("ws_can_acc", { p_task: t.id, p_user: me })).data : false;
+  const returned = t.status === "open" && (t.review_count ?? 0) > 0 && !!t.review_note;
+  const accBy = (uid?: string | null) => (uid ? personName(person(uid)) : "Atasan");
 
   const Btn = ({ to, children, tone = "ghost" }: { to: string; children: React.ReactNode; tone?: "ghost" | "primary" }) => (
     <form action={setTaskStatus}>
@@ -84,17 +92,46 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
               </div>
             </section>
           )}
+          {review && (
+            <section className="rounded-2xl border border-gold/60 bg-gold-soft/60 p-4">
+              <p className="text-sm text-heading">
+                🟡 <b>Menunggu ACC atasan</b>
+                {t.review_at ? ` sejak ${waktu(t.review_at)}` : ""}. Belum dihitung selesai sampai disetujui.
+              </p>
+              {canAcc && (
+                <div className="mt-3">
+                  <AccDecideForm task={t.id} />
+                </div>
+              )}
+            </section>
+          )}
+          {returned && (
+            <section className="rounded-2xl border border-danger/40 bg-danger/5 p-4 text-sm text-heading">
+              ↩️ <b>Dikembalikan oleh {accBy(t.reviewed_by)}</b>
+              {t.reviewed_at ? ` · ${waktu(t.reviewed_at)}` : ""}
+              <span className="mt-1 block whitespace-pre-line">Catatan: {t.review_note}</span>
+              <span className="mt-1 block text-xs text-muted">Perbaiki dulu, lalu tandai selesai lagi supaya dicek ulang.</span>
+            </section>
+          )}
+          {t.status === "done" && t.reviewed_by && (
+            <p className="rounded-2xl bg-success/10 px-4 py-3 text-sm text-success">
+              ✅ Di-ACC oleh <b>{accBy(t.reviewed_by)}</b>
+              {t.reviewed_at ? ` · ${waktu(t.reviewed_at)}` : ""}
+              {t.review_note ? ` · ${t.review_note}` : ""}
+            </p>
+          )}
           <section className="card p-5 lg:p-6">
             <div className="flex flex-wrap gap-1.5">
-              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${late ? "bg-danger/10 text-danger" : t.status === "done" ? "bg-success/10 text-success" : t.status === "closed" ? "bg-paper text-muted" : "bg-gold-soft text-brand"}`}>{late ? "Terlambat" : missed ? "Terlewat" : STATUS[t.status]}</span>
+              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${late ? "bg-danger/10 text-danger" : t.status === "done" ? "bg-success/10 text-success" : t.status === "closed" ? "bg-paper text-muted" : review ? "bg-gold text-heading" : "bg-gold-soft text-brand"}`}>{late ? "Terlambat" : missed ? "Terlewat" : STATUS[t.status]}</span>
               {t.important && <span className="rounded-full bg-danger/10 px-2.5 py-1 text-xs font-bold text-danger">Penting</span>}
+              {needsAcc && !review && t.status !== "done" && <span className="rounded-full bg-gold-soft px-2.5 py-1 text-xs font-semibold text-heading">🟡 Perlu ACC atasan</span>}
               {t.status === "open" && t.started_at && <span className="rounded-full bg-brand/10 px-2.5 py-1 text-xs font-semibold text-brand">▶ Sedang dikerjakan</span>}
               {section && <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-heading">📌 {L}: {section}</span>}
               {rule && <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-heading">🔁 {ruleLabel(rule)}</span>}
               {goal && <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-heading">🎯 {goal}</span>}
               {t.archived && <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-muted">Diarsipkan</span>}
             </div>
-            <h1 className={`mt-3 text-xl font-bold text-heading lg:text-2xl ${t.status !== "open" ? "line-through decoration-2 opacity-70" : ""}`}>{t.title}</h1>
+            <h1 className={`mt-3 text-xl font-bold text-heading lg:text-2xl ${t.status === "done" || t.status === "closed" ? "line-through decoration-2 opacity-70" : ""}`}>{t.title}</h1>
             {t.description && <p className="mt-2 text-[15px] leading-relaxed whitespace-pre-line text-ink">{t.description}</p>}
             <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
               <div>
@@ -134,7 +171,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                     )}
                     {!collab && left === 0 && (
                       <Btn to="done" tone="primary">
-                        <CheckCircle2 className="h-4 w-4" /> Tandai selesai
+                        <CheckCircle2 className="h-4 w-4" /> {needsAcc && !owner ? "Selesai, ajukan ACC" : "Tandai selesai"}
                       </Btn>
                     )}
                     {left > 0 && (
@@ -149,6 +186,8 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                   <Btn to="done" tone="primary">
                     <CheckCircle2 className="h-4 w-4" /> Ternyata sudah dikerjakan
                   </Btn>
+                ) : review ? (
+                  mine && <Btn to="open">Batalkan pengajuan</Btn>
                 ) : (
                   <Btn to="open">Buka lagi</Btn>
                 )}
@@ -178,7 +217,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                   <input type="date" name="date" defaultValue={todayJakarta(1)} min={today} required className="h-9 rounded-lg border border-line bg-white px-2 text-sm" aria-label="Tanggal baru" />
                   <PendingButton className="btn-ghost px-3 py-2 text-sm">Jadwal ulang</PendingButton>
                 </form>
-                {t.status !== "open" && (
+                {t.status !== "open" && t.status !== "review" && (
                   <form action={archiveTask}>
                     <input type="hidden" name="ws" value={id} />
                     <input type="hidden" name="id" value={t.id} />
@@ -420,6 +459,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                 level={L}
                 collab={collab}
                 repeatReady={repeats !== null}
+                acc={ws.approval === "some"}
               />
               {owner || !t.delete_requested_by ? (
                 <form action={deleteTask} className="mt-5 border-t border-line pt-4">

@@ -27,6 +27,10 @@ export type Workspace = {
   act_type?: string | null;
   kind_label?: string | null;
   level_label?: string | null;
+  /** SQL 066: ACC atasan. off = mati, all = semua tugas, some = tugas yang dicentang saja. */
+  approval?: "off" | "all" | "some";
+  approvers?: string[];
+  approval_parent?: boolean;
 };
 export type MyWorkspace = Workspace & { role: WsRole; open: number; mine: number; late: number };
 export type Person = { user_id: string; full_name: string | null; username: string | null; role: WsRole; status: "invited" | "active"; joined_at: string | null; /** Plus aktif (SQL 027). */ plus?: boolean };
@@ -39,7 +43,8 @@ export type TeamTask = {
   created_by: string | null;
   plan_date: string;
   due_date: string | null;
-  status: "open" | "done" | "closed";
+  /** "review" = Menunggu ACC atasan (SQL 066). */
+  status: "open" | "done" | "closed" | "review";
   followups: number;
   done_at: string | null;
   created_at: string;
@@ -64,6 +69,14 @@ export type TeamTask = {
   /** Kolom SQL 054: tugas ini dibuat otomatis dari aturan Tugas Rutin. */
   repeat_id?: string | null;
   repeat_date?: string | null;
+  /** SQL 066: ACC atasan. */
+  need_approval?: boolean;
+  review_at?: string | null;
+  submitted_by?: string | null;
+  reviewed_by?: string | null;
+  reviewed_at?: string | null;
+  review_note?: string | null;
+  review_count?: number;
 };
 /** Saya penanggung jawab atau ikut mengerjakan tugas ini? */
 export const onTask = (t: Pick<TeamTask, "assignee_id" | "helpers">, uid: string) => t.assignee_id === uid || (t.helpers ?? []).includes(uid);
@@ -83,8 +96,8 @@ export type TaskItem = {
 };
 export type TeamMessage = { id: string; user_id: string; body: string; created_at: string };
 /** Kolom papan: Belum mulai → Dikerjakan → Selesai. */
-export const boardCol = (t: Pick<TeamTask, "status" | "started_at">) => (t.status === "done" ? "done" : t.status === "closed" ? "closed" : t.started_at ? "doing" : "todo");
-export type Section = { id: string; name: string; sort: number; delete_requested_by?: string | null };
+export const boardCol = (t: Pick<TeamTask, "status" | "started_at">) => (t.status === "done" || t.status === "review" ? "done" : t.status === "closed" ? "closed" : t.started_at ? "doing" : "todo");
+export type Section = { id: string; name: string; sort: number; delete_requested_by?: string | null; /** SQL 066: atasan khusus tahapan ini. */ approver_id?: string | null };
 export type Goal = { id: string; title: string; target_value: number | null; current_value: number; unit: string | null; due_date: string | null; status: "active" | "achieved" | "dropped"; delete_requested_by?: string | null; /** SQL 059: bagian dari target aktivitas induk. */ parent_goal_id?: string | null };
 
 /** Perlu tindakan: belum selesai padahal jadwal atau tenggatnya sudah lewat. */
@@ -258,7 +271,7 @@ export const getMyTeamTasks = cache(async (today: string, tomorrow: string): Pro
   await runRepeats();
   const supabase = await createClient();
   const startJkt = new Date(`${today}T00:00:00+07:00`).toISOString();
-  const when = `and(status.eq.open,plan_date.lte.${tomorrow}),and(status.eq.done,done_at.gte."${startJkt}")`;
+  const when = `and(status.eq.open,plan_date.lte.${tomorrow}),and(status.eq.done,done_at.gte."${startJkt}"),status.eq.review`;
   const [{ data, error }, helping] = await Promise.all([
     supabase.from("ws_tasks").select("*, workspaces(name, archived)").eq("assignee_id", user.id).or(when).order("plan_date").limit(100),
     // Tugas di mana saya ikut mengerjakan (SQL 028). Error = kolom belum ada, abaikan.
@@ -395,3 +408,40 @@ export async function getTemplates(wsId: string, kind: WsTemplate["kind"]): Prom
   if (error) return null;
   return (data ?? []) as WsTemplate[];
 }
+
+/* ---------------- ACC atasan (SQL 066) ---------------- */
+
+export type AccItem = {
+  id: string;
+  ws: string;
+  ws_name: string;
+  title: string;
+  review_at: string;
+  who: string;
+  proof_link: string | null;
+  proof_note: string | null;
+  review_count: number;
+  items_done: number;
+  items_total: number;
+  /** Saya anggota aktivitas ini (bisa buka detail tugas). Pimpinan induk = false. */
+  member: boolean;
+};
+
+/** Tugas yang menunggu ACC saya. Kosong bila SQL 066 belum jalan. */
+export const getAccQueue = cache(async (): Promise<AccItem[]> => {
+  if (isDemoMode) return [];
+  const { user } = await getMe();
+  if (!user) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("ws_acc_queue");
+  if (error || !Array.isArray(data)) return [];
+  return data as AccItem[];
+});
+
+/** Fitur ACC atasan sudah aktif di database (SQL 066)? */
+export const accReady = cache(async () => {
+  if (isDemoMode) return false;
+  const supabase = await createClient();
+  const { error } = await supabase.from("workspaces").select("approval").limit(1);
+  return !error;
+});

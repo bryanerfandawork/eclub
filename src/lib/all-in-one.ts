@@ -57,6 +57,7 @@ export const ALL_IN_ONE: AioGroup[] = [
     items: [
       { name: "Aktivitas: usaha, project, kuliah, komunitas", tier: "Plus" },
       { name: "Aktivitas Induk: pantau semua tim & cabang", tier: "Plus" },
+      { name: "ACC atasan: hasil kerja dicek sebelum selesai", feature: "ws_approval" },
       { name: "Tugas rutin yang muncul sendiri", tier: "Plus" },
       { name: "Checklist bergrup, CC & deadline per poin", tier: "Plus" },
       { name: "Template tugas & checklist", tier: "Plus" },
