@@ -430,3 +430,6 @@ Setelah membaca HANDOFF, ringkas dalam 5 poin apa yang kamu pahami, lalu tanya s
 - Halaman tugas: "+ Poin" / "+ Judul grup", "+ Poin di <grup>" (disisipkan di akhir grup, urutan dirapikan), progres per grup, tombol "Atur" per poin = CC ke anggota + deadline (`plan_date`, kini boleh tanpa CC).
 - Selesai otomatis: trigger `ws_items_autodone` menandai tugas selesai saat poin terakhir dicentang (kecuali aktivitas wajib bukti & bukti kosong → diarahkan ke isian bukti). `setTaskStatus` menolak "selesai" bila masih ada poin belum dicentang (redirect `?belum=N#checklist`); WA "selesai" juga.
 - Poin ber-CC tampil di Hari ini orangnya (deadline ≤ 3 hari lagi atau tanpa deadline; terlambat merah), ikut di ringkasan pagi WA (bisa "selesai N"), dan cron harian mengirim lonceng + push "⏰ N poin checklist deadline hari ini".
+## Akun baru dari link undangan otomatis jadi anggota (11 Des, tanpa SQL)
+- Undang lewat username tetap menunggu diterima (keputusan Ridha).
+- Daftar akun baru dari link `/gabung/<kode>`: kode disimpan di `user_metadata.invite_code` saat daftar (email & Google), lalu `autoJoinInvite` (src/lib/invite-join.ts) memanggil `ws_join` setelah sesi ada (signUp dgn sesi, callback verifikasi email, signIn, Google akun baru) dan menghapus kodenya. Tetap jalan walau verifikasi email dibuka di browser lain.

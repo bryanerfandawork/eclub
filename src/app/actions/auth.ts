@@ -4,6 +4,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
+import { autoJoinInvite, inviteCodeFrom } from "@/lib/invite-join";
 
 export type FormState = { error?: string; message?: string } | undefined;
 
@@ -22,6 +23,7 @@ export async function signIn(_: FormState, formData: FormData): Promise<FormStat
       return { error: "Email belum dikonfirmasi. Cek kotak masuk email Anda." };
     return { error: "Email atau kata sandi salah." };
   }
+  await autoJoinInvite(supabase);
   const jar = await cookies();
   const next = jar.get("eclub_next")?.value;
   if (next) jar.delete("eclub_next");
@@ -41,11 +43,13 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
   const ref = jar.get("eclub_ref")?.value;
   // Daftar dari link undangan tim: dashboard awal dibuat sederhana (lihat SQL 024, ws_join).
   const viaInvite = jar.get("eclub_next")?.value?.startsWith("/gabung/");
+  // Kode undangan ikut disimpan supaya akun baru otomatis jadi anggota setelah aktif.
+  const inviteCode = inviteCodeFrom(jar.get("eclub_next")?.value);
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { full_name: fullName, ...(ref ? { ref } : {}), ...(viaInvite ? { via_invite: "1" } : {}) }, emailRedirectTo: `${origin}/auth/callback` },
+    options: { data: { full_name: fullName, ...(ref ? { ref } : {}), ...(viaInvite ? { via_invite: "1" } : {}), ...(inviteCode ? { invite_code: inviteCode } : {}) }, emailRedirectTo: `${origin}/auth/callback` },
   });
   if (error) {
     if (error.message.toLowerCase().includes("registered")) return { error: "Email ini sudah terdaftar. Silakan masuk." };
@@ -56,7 +60,10 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
     const { recordAcquisition } = await import("@/lib/acquisition-server");
     await recordAcquisition(data.user.id);
   }
-  if (data.session) redirect("/lengkapi");
+  if (data.session) {
+    await autoJoinInvite(supabase);
+    redirect("/lengkapi");
+  }
   return { message: "Hampir selesai! Kami mengirim tautan konfirmasi ke email Anda. Klik tautan itu untuk mengaktifkan akun." };
 }
 

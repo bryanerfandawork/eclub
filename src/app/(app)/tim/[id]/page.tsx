@@ -22,6 +22,7 @@ import { SITE } from "@/lib/share";
 import { rupiah, tanggalPendek, todayJakarta } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { WsFinanceLink } from "@/components/finance/ws-finance-link";
+import { WsManagedCard } from "@/components/finance/ws-managed-card";
 import { ProjectMoney } from "@/components/team/project-money";
 import { DealChip } from "@/components/team/deal-chip";
 import { getChildren, getParentChoices, getParentInfo } from "@/lib/team-induk";
@@ -573,6 +574,7 @@ export default async function WorkspacePage({
             <WorkspaceSettingsForm id={id} name={ws.name} kind={ws.kind} end={ws.end_date} description={ws.description} dreams={ownerDreams.map((d) => ({ id: d.id, name: d.title }))} dreamId={ws.dream_id ?? null} requireProof={collab ? !!ws.require_proof : undefined} plus={ownerPlus} act={"icon" in ws ? { icon: wsIcon(ws), kind_label: ws.kind_label ?? null, level_label: ws.level_label ?? null, act_type: ws.act_type ?? null } : undefined} />
           </section>
           <div className="space-y-5 lg:col-span-2">
+          {!ws.archived && <WsManagedCard ws={id} />}
           {parentInfo !== undefined && !ws.archived && <ParentCard ws={id} info={parentInfo} choices={parentInfo ? [] : await getParentChoices(id, await getMyWorkspaces())} plus={ownerPlus} />}
           <section className="card h-fit p-5">
             <h2 className="font-bold text-heading">{ws.archived ? "Aktifkan lagi" : "Arsipkan"}</h2>
