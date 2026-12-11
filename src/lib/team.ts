@@ -93,6 +93,11 @@ export type TaskItem = {
   done_at?: string | null;
   /** SQL 065: judul grup checklist. */
   is_heading?: boolean | null;
+  /** SQL 068: wajib bukti (foto/video/dokumen/link/catatan/angka/lokasi) + isinya. */
+  proof_kind?: string | null;
+  proof_value?: string | null;
+  proof_at?: string | null;
+  proof_by?: string | null;
 };
 export type TeamMessage = { id: string; user_id: string; body: string; created_at: string };
 /** Kolom papan: Belum mulai → Dikerjakan → Selesai. */
@@ -423,6 +428,8 @@ export type AccItem = {
   review_count: number;
   items_done: number;
   items_total: number;
+  /** SQL 068: bukti per poin checklist. */
+  item_proofs?: { title: string; kind: string | null; value: string }[];
   /** Saya anggota aktivitas ini (bisa buka detail tugas). Pimpinan induk = false. */
   member: boolean;
 };

@@ -11,6 +11,7 @@ import { normalizeWa } from "@/lib/project-money";
 import { ACT_PRESETS, CUSTOM, hasDream, hasEnd } from "@/lib/activity";
 import { parseItems, ruleLabel, type RepeatFreq } from "@/lib/repeat";
 import { headText, isHead, toLine } from "@/lib/checklist";
+import { checkProof, isProofKind, proofKindOf, withProof } from "@/lib/proof";
 import { syncRepeatInstance, syncRuleFromTask, todayInstance } from "@/lib/repeat-sync";
 import type { TaskItem } from "@/lib/team";
 import type { FormState } from "./auth";
@@ -441,12 +442,15 @@ export async function setTaskStatus(f: FormData) {
   const proof = to === "done" && "proof_link" in t ? { ...(f.has("proof_link") ? { proof_link: link || null } : {}), ...(f.has("proof_note") ? { proof_note: note || null } : {}) } : {};
   const wsRow = t.workspaces as { name: string; owner_id: string; require_proof?: boolean } | null;
   // Tugas dengan checklist baru bisa selesai setelah semua poin dicentang.
+  let itemProof = false;
   if (to === "done" && t.status === "open") {
     const { data: its } = await supabase.from("ws_task_items").select("*").eq("task_id", id);
     const left = ((its ?? []) as TaskItem[]).filter((i) => !isHead(i) && !i.done).length;
     if (left > 0) redirect(`/tim/${t.workspace_id}/tugas/${id}?belum=${left}#checklist`);
+    // Bukti per poin (SQL 068) sudah dihitung sebagai bukti tugas.
+    itemProof = ((its ?? []) as TaskItem[]).some((i) => !!i.proof_value);
   }
-  if (to === "done" && wsRow?.require_proof && !link && !note && !t.proof_link && !t.proof_note) {
+  if (to === "done" && wsRow?.require_proof && !itemProof && !link && !note && !t.proof_link && !t.proof_note) {
     redirect(`/tim/${t.workspace_id}/tugas/${id}?selesai=1#selesai`);
   }
   const patch =
@@ -804,7 +808,8 @@ export async function addItem(_: FormState, f: FormData): Promise<FormState> {
     .filter(Boolean)
     .slice(0, 20)
     // Judul grup disimpan sebagai "# Judul" → SQL 065 mengubahnya jadi is_heading.
-    .map((t) => (head ? `# ${headText(t) || t}` : t));
+    // Wajib bukti ditulis "(bukti: foto)" → SQL 068 mengubahnya jadi proof_kind.
+    .map((t) => (head ? `# ${headText(t) || t}` : withProof(t, str(f, "proof_kind"))));
   if (!titles.length) return { error: head ? "Tulis judul grupnya dulu, mis. Konten." : "Tulis poinnya dulu." };
   const { supabase } = await me();
   const { data: cur } = await supabase.from("ws_task_items").select("*").eq("task_id", task).order("sort").order("created_at");
@@ -831,23 +836,17 @@ export async function addItem(_: FormState, f: FormData): Promise<FormState> {
   return { message: "ok" };
 }
 
-/** Centang poin. Bila semua poin sudah dicentang, tugas otomatis selesai (SQL 065) dan tim diberi kabar. */
-export async function toggleItem(f: FormData) {
-  if (isDemoMode) return;
-  const ws = str(f, "ws");
-  const task = str(f, "task");
-  const ticking = f.get("done") !== "1";
-  const { supabase, uid } = await me();
-  const { data: before } = await supabase.from("ws_tasks").select("status, title, created_by, assignee_id, helpers, workspaces(name, owner_id, require_proof)").eq("id", task).maybeSingle();
-  await supabase.from("ws_task_items").update({ done: ticking }).eq("id", str(f, "id"));
-  revalidatePath(`/tim/${ws}/tugas/${task}`);
-  revalidatePath(`/tim/${ws}`);
-  revalidatePath("/today");
-  if (!ticking || before?.status !== "open") return;
+type Db = Awaited<ReturnType<typeof createClient>>;
+const BEFORE_COLS = "status, title, created_by, assignee_id, helpers, workspaces(name, owner_id, require_proof)";
+type Before = { status: string; title: string; created_by: string | null; assignee_id: string | null; helpers?: string[] | null; workspaces: unknown } | null;
+
+/** Setelah poin dicentang: bila itu poin terakhir, tugas otomatis selesai (SQL 065) → kabari tim / atasan. */
+async function afterTick(supabase: Db, uid: string, ws: string, task: string, before: Before) {
+  if (before?.status !== "open") return;
   const { data: rest } = await supabase.from("ws_task_items").select("*").eq("task_id", task);
   const left = ((rest ?? []) as TaskItem[]).filter((i) => !isHead(i) && !i.done).length;
   if (left > 0) return;
-  const w = before.workspaces as unknown as { name: string; owner_id: string; require_proof?: boolean } | null;
+  const w = before.workspaces as { name: string; owner_id: string; require_proof?: boolean } | null;
   const { data: after } = await supabase.from("ws_tasks").select("status").eq("id", task).maybeSingle();
   if (after?.status === "done") {
     const { data: p } = await supabase.from("profiles").select("full_name").eq("id", uid).maybeSingle();
@@ -867,6 +866,49 @@ export async function toggleItem(f: FormData) {
     // Semua poin beres, tapi aktivitas ini wajib bukti: arahkan ke isian bukti.
     redirect(`/tim/${ws}/tugas/${task}?selesai=1#selesai`);
   }
+}
+
+/** Centang poin. Bila semua poin sudah dicentang, tugas otomatis selesai (SQL 065) dan tim diberi kabar. */
+export async function toggleItem(f: FormData) {
+  if (isDemoMode) return;
+  const ws = str(f, "ws");
+  const task = str(f, "task");
+  const id = str(f, "id");
+  const ticking = f.get("done") !== "1";
+  const { supabase, uid } = await me();
+  const { data: before } = await supabase.from("ws_tasks").select(BEFORE_COLS).eq("id", task).maybeSingle();
+  const { error } = await supabase.from("ws_task_items").update({ done: ticking }).eq("id", id);
+  revalidatePath(`/tim/${ws}/tugas/${task}`);
+  revalidatePath(`/tim/${ws}`);
+  revalidatePath("/today");
+  // Poin wajib bukti (SQL 068): buka isian buktinya.
+  if (error && /wajib bukti/i.test(error.message ?? "")) redirect(`/tim/${ws}/tugas/${task}?bukti=${id}#poin-${id}`);
+  if (!ticking || error) return;
+  await afterTick(supabase, uid, ws, task, before as Before);
+}
+
+/** Isi bukti poin checklist (SQL 068) → poin otomatis tercentang. */
+export async function proveItem(_: FormState, f: FormData): Promise<FormState> {
+  if (isDemoMode) return { error: DEMO };
+  const ws = str(f, "ws");
+  const task = str(f, "task");
+  const id = str(f, "id");
+  const { supabase, uid } = await me();
+  const { data: it } = await supabase.from("ws_task_items").select("*").eq("id", id).maybeSingle();
+  if (!it) return { error: "Poin ini sudah tidak ada." };
+  const kind = proofKindOf(it as TaskItem);
+  if (!kind) return { error: "Poin ini tidak meminta bukti." };
+  const chk = checkProof(kind, String(f.get("value") ?? ""));
+  if (chk.error) return { error: chk.error };
+  const { data: before } = await supabase.from("ws_tasks").select(BEFORE_COLS).eq("id", task).maybeSingle();
+  const wasDone = !!(it as TaskItem).done;
+  const { error } = await supabase.from("ws_task_items").update({ proof_value: chk.value, done: true }).eq("id", id);
+  if (error) return { error: error.code === "42703" ? "Bukti per poin aktif setelah SQL 068 dijalankan." : error.code === "P0001" ? error.message : "Gagal menyimpan bukti. Coba lagi." };
+  revalidatePath(`/tim/${ws}/tugas/${task}`);
+  revalidatePath(`/tim/${ws}`);
+  revalidatePath("/today");
+  if (!wasDone) await afterTick(supabase, uid, ws, task, before as Before);
+  return { message: "Bukti tersimpan ✓" };
 }
 
 export async function deleteItem(f: FormData) {
@@ -917,12 +959,24 @@ export async function ccItem(f: FormData) {
   const date = str(f, "date");
   const { supabase, uid } = await me();
   const who = isId(user) ? user : null;
-  const { data: it, error } = await supabase
+  // Wajib bukti per poin (SQL 068). Kosong = tidak wajib.
+  const pk = str(f, "proof_kind");
+  const proof = f.has("proof_kind") ? { proof_kind: isProofKind(pk) ? pk : null } : {};
+  let { data: it, error } = await supabase
+    .from("ws_task_items")
+    .update({ assignee_id: who, plan_date: isDate(date) ? date : null, ...proof })
+    .eq("id", str(f, "id"))
+    .select("title")
+    .maybeSingle();
+  // Sebelum SQL 068: simpan CC & deadline saja.
+  if (error?.code === "42703" || error?.code === "PGRST204")
+    ({ data: it, error } = await supabase
     .from("ws_task_items")
     .update({ assignee_id: who, plan_date: isDate(date) ? date : null })
     .eq("id", str(f, "id"))
     .select("title")
-    .maybeSingle();
+    .maybeSingle());
+  await syncRuleFromTask(supabase, task);
   if (!error && it && who && who !== uid) {
     const { data: t } = await supabase.from("ws_tasks").select("title").eq("id", task).maybeSingle();
     await notifyTeam(ws, [who], uid, "📋 Poin checklist untuk Anda", `${it.title}${isDate(date) ? ` · deadline ${date.slice(8, 10)}/${date.slice(5, 7)}` : ""} (tugas: ${t?.title ?? "Tim"})`, `/tim/${ws}/tugas/${task}`, `poin-${str(f, "id")}`);

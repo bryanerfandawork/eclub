@@ -10,7 +10,7 @@ export const metadata = { title: "Panduan Asisten WhatsApp", description: "Cara 
 const STEPS: { icon: string; title: string; say: string[]; note: string }[] = [
   { icon: "💸", title: "Catat uang masuk & keluar", say: ["catat jualan 350rb, bensin 20rb", "catat gaji 5jt masuk BCA", "catat kemarin beli sayur 25rb"], note: "Boleh banyak sekaligus, pisahkan dengan koma. Sebut nama kantong (BCA, OVO, tunai) kalau perlu. Tanpa transaksi hari ini? Kirim nihil." },
   { icon: "📝", title: "Tambah rencana hari ini", say: ["rencana: telepon supplier, kirim 5 paket"], note: "Rencana langsung muncul di halaman Hari ini." },
-  { icon: "✅", title: "Tandai selesai", say: ["selesai 1", "selesai 1 3", "selesai supplier", "selesai"], note: "Nomornya mengikuti daftar di ringkasan pagi. Berlaku untuk rencana pribadi dan tugas Aktivitas. Kirim selesai saja untuk melihat daftar yang belum selesai." },
+  { icon: "✅", title: "Tandai selesai", say: ["selesai 1", "selesai 1 3", "selesai supplier", "selesai"], note: "Nomornya mengikuti daftar di ringkasan pagi. Berlaku untuk rencana pribadi dan tugas Aktivitas. Kirim selesai saja untuk melihat daftar yang belum selesai. Poin checklist yang wajib bukti (foto, link, lokasi, dll.) diisi lewat aplikasi: balasan WA memberi link langsung ke isiannya." },
   { icon: "🔁", title: "Centang kebiasaan", say: ["centang olahraga", "centang semua"], note: "Kirim centang saja untuk melihat daftar kebiasaan Anda." },
   { icon: "🙏", title: "Tulis syukur", say: ["syukur: anak sehat, ada pelanggan baru"], note: "Masuk ke catatan syukur hari ini." },
 ];

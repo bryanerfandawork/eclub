@@ -1,11 +1,12 @@
 import "server-only";
 import type { createClient } from "./supabase/server";
-import { headText, isHead } from "./checklist";
+import { headText, isHead, toLine } from "./checklist";
+import { plainTitle } from "./proof";
 
 type Db = Awaited<ReturnType<typeof createClient>>;
-type Old = { title: string; done: boolean; is_heading?: boolean | null; assignee_id?: string | null; plan_date?: string | null };
+type Old = { title: string; done: boolean; is_heading?: boolean | null; assignee_id?: string | null; plan_date?: string | null; proof_kind?: string | null; proof_value?: string | null; proof_at?: string | null; proof_by?: string | null };
 
-const key = (t: string) => headText(t).toLowerCase();
+const key = (t: string) => plainTitle(headText(t)).toLowerCase();
 
 /**
  * Samakan checklist tugas hari ini dari tugas rutin dengan daftar terbaru.
@@ -20,7 +21,9 @@ export async function syncRepeatInstance(supabase: Db, ws: string, taskId: strin
   await supabase.from("ws_task_items").insert(
     items.map((title, i) => {
       const o = isHead({ title }) ? undefined : keep.get(key(title));
-      return { task_id: taskId, workspace_id: ws, title, sort: i, done: !!o?.done, assignee_id: o?.assignee_id ?? null, plan_date: o?.plan_date ?? null };
+      // Bukti yang sudah diisi ikut dipertahankan (SQL 068).
+      const proof = o?.proof_value ? { proof_value: o.proof_value, proof_at: o.proof_at ?? null, proof_by: o.proof_by ?? null } : {};
+      return { task_id: taskId, workspace_id: ws, title, sort: i, done: !!o?.done, assignee_id: o?.assignee_id ?? null, plan_date: o?.plan_date ?? null, ...proof };
     }),
   );
 }
@@ -40,7 +43,7 @@ export async function syncRuleFromTask(supabase: Db, taskId: string) {
   const rid = (t as { repeat_id?: string | null } | null)?.repeat_id;
   if (!rid) return;
   const { data } = await supabase.from("ws_task_items").select("*").eq("task_id", taskId).order("sort").order("created_at");
-  const lines = ((data ?? []) as Old[]).map((i) => (isHead(i) ? `# ${headText(i.title)}` : i.title)).slice(0, 50);
+  const lines = ((data ?? []) as Old[]).map(toLine).slice(0, 50);
   await supabase.from("ws_repeats").update({ items: lines }).eq("id", rid);
 }
 

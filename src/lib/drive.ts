@@ -9,8 +9,13 @@
 export type DriveConfig = { clientId: string | null; allowed: boolean };
 
 const SCOPE = "https://www.googleapis.com/auth/drive.file";
-const FOLDER = "EClub Bukti";
-const FOLDER_KEY = "eclub_drive_folder";
+/** Folder induk bermerek di Drive member: EClub > Bukti Tugas / Bukti Keuangan / Bukti Lainnya. */
+const ROOT = "EClub";
+const LEGACY = "EClub Bukti"; // nama folder lama (sebelum 11 Des 2026): diganti nama jadi "EClub"
+const FOLDERS_KEY = "eclub_drive_folders";
+const BRAND_NOTE = "Dibuat otomatis oleh EClub (eclub.co.id) - Personal Growth Companion. Isinya bukti yang Anda upload dari aplikasi EClub. Hanya Anda pemilik file ini.";
+/** Folder bawaan. Tambahan per aktivitas dibuat otomatis, mis. ["Bukti Tugas", "Toko Ridha"]. */
+export const DRIVE_FOLDER = { tugas: "Bukti Tugas", keuangan: "Bukti Keuangan", lain: "Bukti Lainnya" } as const;
 
 let configP: Promise<DriveConfig> | null = null;
 /** Dibaca sekali per halaman. */
@@ -100,25 +105,67 @@ async function api(path: string, t: string, init: RequestInit = {}) {
   return r;
 }
 
-async function folderId(t: string): Promise<string | null> {
-  const cached = localStorage.getItem(FOLDER_KEY);
-  if (cached) {
-    const r = await api(`/drive/v3/files/${cached}?fields=id,trashed`, t);
-    if (r.ok && !(await r.json()).trashed) return cached;
+const q = (v: string) => v.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+const cleanName = (v: string) => v.replace(/[\\/:*?"<>|\n\r]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80) || "Tanpa nama";
+
+function folderCache(): Record<string, string> {
+  try {
+    return JSON.parse(localStorage.getItem(FOLDERS_KEY) ?? "{}") as Record<string, string>;
+  } catch {
+    return {};
   }
-  const q = encodeURIComponent(`name='${FOLDER}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
-  const found = await api(`/drive/v3/files?q=${q}&fields=files(id)&pageSize=1`, t);
-  let id: string | null = found.ok ? ((await found.json()).files?.[0]?.id ?? null) : null;
+}
+
+async function alive(t: string, id: string) {
+  const r = await api(`/drive/v3/files/${id}?fields=id,trashed`, t);
+  return r.ok && !(await r.json()).trashed;
+}
+
+async function findFolder(t: string, name: string, parent: string | null) {
+  const where = `name='${q(name)}' and mimeType='application/vnd.google-apps.folder' and trashed=false${parent ? ` and '${parent}' in parents` : ""}`;
+  const r = await api(`/drive/v3/files?q=${encodeURIComponent(where)}&fields=files(id)&pageSize=1`, t);
+  return r.ok ? (((await r.json()).files?.[0]?.id as string | undefined) ?? null) : null;
+}
+
+async function makeFolder(t: string, name: string, parent: string | null) {
+  const r = await api("/drive/v3/files?fields=id", t, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    // Warna folder merah marun EClub (Drive memakai warna terdekat dari palet-nya).
+    body: JSON.stringify({ name, mimeType: "application/vnd.google-apps.folder", description: BRAND_NOTE, folderColorRgb: "#8B2220", ...(parent ? { parents: [parent] } : {}) }),
+  });
+  return r.ok ? ((await r.json()).id as string) : null;
+}
+
+/** Folder "EClub" di Drive member (folder lama "EClub Bukti" diganti nama). */
+async function rootId(t: string): Promise<string | null> {
+  let id = await findFolder(t, ROOT, "root");
   if (!id) {
-    const made = await api("/drive/v3/files?fields=id", t, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: FOLDER, mimeType: "application/vnd.google-apps.folder" }),
-    });
-    id = made.ok ? (await made.json()).id : null;
+    const old = localStorage.getItem("eclub_drive_folder") || (await findFolder(t, LEGACY, "root"));
+    if (old && (await alive(t, old))) {
+      const r = await api(`/drive/v3/files/${old}?fields=id`, t, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: ROOT, description: BRAND_NOTE, folderColorRgb: "#8B2220" }) });
+      if (r.ok) id = old;
+    }
   }
-  if (id) localStorage.setItem(FOLDER_KEY, id);
-  return id;
+  return id ?? (await makeFolder(t, ROOT, null));
+}
+
+/** Pastikan folder EClub > a > b ada. Hasil: id folder terdalam (disimpan supaya cepat). */
+async function folderPath(t: string, path: string[]): Promise<string | null> {
+  const names = path.map(cleanName).slice(0, 3);
+  const cache = folderCache();
+  const key = [ROOT, ...names].join("/");
+  if (cache[key] && (await alive(t, cache[key]))) return cache[key];
+  let parent = await rootId(t);
+  if (!parent) return null;
+  for (const n of names) {
+    const next: string | null = (await findFolder(t, n, parent)) ?? (await makeFolder(t, n, parent));
+    if (!next) break;
+    parent = next;
+  }
+  cache[key] = parent;
+  localStorage.setItem(FOLDERS_KEY, JSON.stringify(cache));
+  return parent;
 }
 
 /** Foto besar dari HP diperkecil dulu (lebih cepat, hemat kuota). PDF & file lain dikirim apa adanya. */
@@ -135,25 +182,46 @@ async function prepare(file: File): Promise<Blob> {
   return out && out.size < file.size ? out : file;
 }
 
-export const MAX_MB = 25;
+export const MAX_MB = 100;
+const SMALL = 5 * 1024 * 1024;
 
-/** Upload ke folder "EClub Bukti" di Drive member. Hasil: link Drive (siapa pun yang punya link bisa melihat). */
-export async function uploadToDrive(t: string, file: File, label: string): Promise<{ url: string; shared: boolean }> {
+/** "2026-12-11 14.05" (WIB). */
+function stamp() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day} ${p.hour === "24" ? "00" : p.hour}.${p.minute}`;
+}
+
+/** Kirim file: kecil (<5 MB) sekali kirim; besar (video) lewat upload bertahap. */
+async function send(t: string, meta: Record<string, unknown>, blob: Blob) {
+  const type = blob.type || "application/octet-stream";
+  if (blob.size <= SMALL) {
+    const b = "eclub" + Math.random().toString(36).slice(2);
+    const body = new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: ${type}\r\n\r\n`, blob, `\r\n--${b}--`]);
+    return api("/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink", t, { method: "POST", headers: { "Content-Type": `multipart/related; boundary=${b}` }, body });
+  }
+  const start = await api("/upload/drive/v3/files?uploadType=resumable&fields=id,webViewLink", t, {
+    method: "POST",
+    headers: { "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": type, "X-Upload-Content-Length": String(blob.size) },
+    body: JSON.stringify(meta),
+  });
+  const loc = start.ok ? start.headers.get("Location") : null;
+  if (!loc) return start.ok ? new Response(null, { status: 500 }) : start;
+  return fetch(loc, { method: "PUT", headers: { "Content-Type": type }, body: blob });
+}
+
+/**
+ * Upload ke Drive member: EClub > folder (mis. Bukti Tugas > Toko Ridha).
+ * Nama file: "2026-12-11 14.05 - <tempat upload> - <nama file asli>". Hasil: link Drive (siapa pun yang punya link bisa melihat).
+ */
+export async function uploadToDrive(t: string, file: File, label: string, folder: string[] = [DRIVE_FOLDER.lain]): Promise<{ url: string; shared: boolean }> {
   if (file.size > MAX_MB * 1024 * 1024) throw new Error(`File terlalu besar (maks ${MAX_MB} MB).`);
   const blob = await prepare(file);
-  const parent = await folderId(t);
-  const day = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
-  const ext = blob !== file ? ".jpg" : "";
-  const base = file.name && !/^(image|blob)(\.\w+)?$/i.test(file.name) ? file.name.replace(/\.\w+$/, "") : "foto";
-  const name = `${label} ${day} ${base}`.slice(0, 120) + (ext || (file.name.match(/\.\w+$/)?.[0] ?? ""));
-  const meta = { name, ...(parent ? { parents: [parent] } : {}) };
-  const b = "eclub" + Math.random().toString(36).slice(2);
-  const body = new Blob([
-    `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: ${blob.type || "application/octet-stream"}\r\n\r\n`,
-    blob,
-    `\r\n--${b}--`,
-  ]);
-  const r = await api("/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink", t, { method: "POST", headers: { "Content-Type": `multipart/related; boundary=${b}` }, body });
+  const parent = await folderPath(t, folder);
+  const ext = blob !== file ? ".jpg" : (file.name.match(/\.\w+$/)?.[0] ?? "");
+  const base = file.name && !/^(image|blob)(\.\w+)?$/i.test(file.name) ? file.name.replace(/\.\w+$/, "") : "";
+  const name = [stamp(), cleanName(label), base && cleanName(base)].filter(Boolean).join(" - ").slice(0, 150) + ext;
+  const meta = { name, description: BRAND_NOTE, ...(parent ? { parents: [parent] } : {}) };
+  const r = await send(t, meta, blob);
   if (!r.ok) {
     if (r.status === 403) throw new Error("Google Drive menolak. Pastikan Drive Anda tidak penuh, lalu coba lagi.");
     if (r.status === 401) throw new Error("Sesi Google habis. Tekan upload lagi.");

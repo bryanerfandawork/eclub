@@ -1,4 +1,5 @@
 import "server-only";
+import { PROOF_KINDS, plainTitle, proofHref, proofKindOf, proofText } from "./proof";
 import { createClient } from "./supabase/server";
 import { getAccount, getLimit, isAdmin } from "./plans";
 import { canManage, getWorkspace, isLate, jktDay, levelName, onTask, personName, wsIcon, wsKindLabel, type TeamTask } from "./team";
@@ -68,8 +69,8 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
   const st = (t: TeamTask) => t.status as string;
 
   // Poin checklist (judul grup tidak dihitung).
-  const { data: itemRows } = await supabase.from("ws_task_items").select("task_id, title, done, done_at, is_heading, assignee_id").eq("workspace_id", wsId).limit(8000);
-  type It = { task_id: string; title: string; done: boolean; done_at: string | null; is_heading?: boolean | null; assignee_id?: string | null };
+  const { data: itemRows } = await supabase.from("ws_task_items").select("*").eq("workspace_id", wsId).limit(8000);
+  type It = { task_id: string; title: string; done: boolean; done_at: string | null; is_heading?: boolean | null; assignee_id?: string | null; proof_kind?: string | null; proof_value?: string | null; proof_at?: string | null; proof_by?: string | null };
   const items = ((itemRows ?? []) as It[]).filter((i) => !isHead(i));
   const itemsOf = (tid: string) => items.filter((i) => i.task_id === tid);
   const itemLine = (tid: string) => {
@@ -155,7 +156,24 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
       pct: g.target_value ? Math.min(100, Math.round((g.current_value / g.target_value) * 100)) : g.status === "achieved" ? 100 : 0,
     }));
 
-  const proofs = doneIn.filter((t) => t.proof_link || t.proof_note).map((t) => ({ title: t.title, who: who(t), date: jktDay(t.done_at), link: t.proof_link ?? null, note: t.proof_note ?? null }));
+  const taskProofs = doneIn.filter((t) => t.proof_link || t.proof_note).map((t) => ({ title: t.title, who: who(t), date: jktDay(t.done_at), link: t.proof_link ?? null, note: t.proof_note ?? null }));
+  // Bukti per poin checklist (SQL 068): foto/video/dokumen/link → link; lokasi → Google Maps; angka/catatan → teks.
+  const taskTitle = new Map(T.map((t) => [t.id, t.title]));
+  const itemProofs = items
+    .filter((i) => i.proof_value && taskTitle.has(i.task_id) && inRange(jktDay(i.proof_at ?? i.done_at)))
+    .map((i) => {
+      const k = proofKindOf(i);
+      const link = proofHref(k, i.proof_value);
+      const label = k ? `${PROOF_KINDS[k].icon} ${PROOF_KINDS[k].label}: ` : "";
+      return {
+        title: `${taskTitle.get(i.task_id)} › ${plainTitle(i.title)}`,
+        who: nameOf(i.proof_by ?? i.assignee_id),
+        date: jktDay(i.proof_at ?? i.done_at),
+        link: k === "lokasi" ? null : link,
+        note: k === "lokasi" || !link ? `${label}${proofText(k, i.proof_value)}${k === "lokasi" && link ? ` ${link}` : ""}` : null,
+      };
+    });
+  const proofs = [...taskProofs, ...itemProofs].sort((a, b) => (a.date ?? "").localeCompare(b.date ?? ""));
 
   const agenda = skip.has("acara")
     ? []

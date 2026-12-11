@@ -6,14 +6,16 @@
 /** "# Konten" atau "#Konten" (tanpa spasi juga boleh). */
 export const HEAD_RE = /^#+\s*(?=\S)/;
 
-type Row = { title: string; is_heading?: boolean | null };
+import { withProof } from "./proof";
+
+type Row = { title: string; is_heading?: boolean | null; proof_kind?: string | null };
 
 /** Poin ini judul grup? */
 export const isHead = (i: Row) => !!i.is_heading || HEAD_RE.test(i.title);
 /** Judul tanpa tanda "#". */
 export const headText = (title: string) => title.replace(HEAD_RE, "").trim();
 /** Bentuk teks untuk template / Tugas Rutin. */
-export const toLine = (i: Row) => (isHead(i) ? `# ${headText(i.title)}` : i.title);
+export const toLine = (i: Row) => (isHead(i) ? `# ${headText(i.title)}` : withProof(i.title, i.proof_kind));
 /** Hanya poin yang bisa dicentang (tanpa judul grup). */
 export const checkable = <T extends Row>(list: T[]) => list.filter((i) => !isHead(i));
 
