@@ -141,14 +141,14 @@ export async function inviteByUsername(_: FormState, f: FormData): Promise<FormS
   if (isDemoMode) return { error: DEMO };
   const ws = str(f, "ws");
   const username = str(f, "username", 30).replace(/^@/, "");
-  if (!username) return { error: "Tulis username EClub orang yang mau diundang." };
+  if (!username) return { error: "Tulis username EClub orang yang mau ditambahkan." };
   const { supabase, uid } = await me();
   const { data: target, error } = await supabase.rpc("ws_invite", { p_ws: ws, p_username: username });
   if (error || !target) return { error: dbError(error, "Gagal mengundang. Coba lagi.") };
   const { data: w } = await supabase.from("workspaces").select("name").eq("id", ws).maybeSingle();
-  await notifyTeam(ws, [target as string], uid, "Undangan bergabung", `Anda diundang bergabung ke ${w?.name ?? "sebuah aktivitas"} di EClub. Buka untuk menerima.`, "/tim");
+  await notifyTeam(ws, [target as string], uid, "Anda ditambahkan ke aktivitas", `Anda sekarang anggota ${w?.name ?? "sebuah aktivitas"} di EClub. Tugas untuk Anda muncul di halaman Hari ini.`, `/tim/${ws}`);
   refresh(ws);
-  return { message: `Undangan terkirim ke @${username}. Tunggu sampai diterima ya.` };
+  return { message: `@${username} sudah menjadi anggota dan bisa langsung diberi tugas.` };
 }
 
 export async function respondInvite(f: FormData) {

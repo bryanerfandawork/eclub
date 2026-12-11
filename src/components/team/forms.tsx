@@ -508,7 +508,7 @@ export function InviteForm({ ws }: { ws: string }) {
           <input name="username" className="input pl-7" placeholder="username EClub" autoCapitalize="none" autoCorrect="off" maxLength={30} required />
         </div>
         <SubmitButton className="btn-primary shrink-0" pendingText="">
-          <UserPlus className="h-4 w-4" /> Undang
+          <UserPlus className="h-4 w-4" /> Tambah
         </SubmitButton>
       </div>
       <FormMessage state={state} />

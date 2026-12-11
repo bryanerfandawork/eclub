@@ -316,8 +316,8 @@ export default async function WorkspacePage({
           {manage && !ws.archived && (
             <aside className="space-y-5 lg:col-span-2">
               <section className="card p-5">
-                <h2 className="font-bold text-heading">Undang lewat username</h2>
-                <p className="mt-0.5 mb-3 text-xs text-muted">Untuk yang sudah punya akun EClub (username ada di menu Profile). Namanya langsung muncul di daftar dan sudah bisa diberi tugas sambil menunggu ia menerima.</p>
+                <h2 className="font-bold text-heading">Tambah lewat username</h2>
+                <p className="mt-0.5 mb-3 text-xs text-muted">Untuk yang sudah punya akun EClub (username ada di menu Profile). Orangnya langsung menjadi anggota dan bisa diberi tugas. Yang belum punya akun: kirim link undangan, setelah daftar ia otomatis masuk.</p>
                 <InviteForm ws={id} />
                 <p className="mt-3 text-xs text-muted">
                   Terpakai {people.filter((p) => p.role !== "owner").length} dari {cap} anggota.{" "}
