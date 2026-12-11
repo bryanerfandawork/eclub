@@ -4,6 +4,8 @@ import { useActionState, useState } from "react";
 import { saveRepeat } from "@/app/actions/team";
 import { AccCheckbox } from "@/components/team/forms";
 import { DAY_SHORT, type RepeatFreq } from "@/lib/repeat";
+import { HEAD_RE } from "@/lib/checklist";
+import { PROOF_KIND_LIST, PROOF_KINDS, splitProof, withProof } from "@/lib/proof";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
 import type { FormState } from "@/app/actions/auth";
@@ -82,9 +84,47 @@ export function RepeatFields({
             )}
           </div>
           <textarea name="repeat_items" rows={3} value={items} onChange={(e) => setItems(e.target.value)} className="input mt-2 text-sm" placeholder={"Satu poin per baris. Awali # untuk judul grup, mis.\n# Konten\nUpload Instagram (bukti: link)\nUpload TikTok\n# Kebersihan\nMenyapu toko (bukti: foto)"} maxLength={4000} />
-          <p className="mt-1 text-[11px] text-muted">Tulis <b># Judul</b> untuk membuat grup. Tambahkan <b>(bukti: foto)</b> di akhir poin supaya wajib bukti. Jenis bukti: foto, video, dokumen, link, catatan, angka, lokasi. Tiap jadwal, tugas ini muncul sendiri di Hari ini orang yang mengerjakan, lengkap dengan checklist kosong.</p>
+          <p className="mt-1 text-[11px] text-muted">Tulis <b># Judul</b> untuk membuat grup. Tiap jadwal, tugas ini muncul sendiri di Hari ini orang yang mengerjakan, lengkap dengan checklist kosong.</p>
+          <ProofPicker text={items} onChange={setItems} />
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * Wajib bukti per poin untuk checklist tugas rutin / template (SQL 068).
+ * Pilihan disimpan sebagai teks "(bukti: foto)" di akhir poin, jadi ikut ke setiap jadwal berikutnya.
+ */
+function ProofPicker({ text, onChange }: { text: string; onChange: (v: string) => void }) {
+  const lines = text.split(/\r?\n/);
+  const rows = lines.map((l, i) => ({ i, raw: l.trim() })).filter((r) => r.raw && !HEAD_RE.test(r.raw));
+  if (!rows.length) return null;
+  const set = (i: number, kind: string) => {
+    const next = [...lines];
+    next[i] = withProof(splitProof(next[i].trim()).title, kind || null);
+    onChange(next.join("\n"));
+  };
+  return (
+    <div className="mt-2 space-y-1.5 rounded-lg bg-paper p-2.5">
+      <p className="text-[11px] font-bold text-heading">📷 Wajib bukti per poin (ikut setiap hari)</p>
+      {rows.map((r) => {
+        const { title, kind } = splitProof(r.raw);
+        return (
+          <div key={r.i} className="flex items-center gap-2">
+            <span className="min-w-0 flex-1 truncate text-xs text-ink">{title.replace(/^[-•*\d.)\s]+/, "")}</span>
+            <select value={kind ?? ""} onChange={(e) => set(r.i, e.target.value)} className="input h-8 w-36 shrink-0 py-0 text-xs" aria-label={`Wajib bukti untuk ${title}`}>
+              <option value="">Tidak perlu bukti</option>
+              {PROOF_KIND_LIST.map((k) => (
+                <option key={k} value={k}>
+                  {PROOF_KINDS[k].icon} {PROOF_KINDS[k].label}
+                </option>
+              ))}
+            </select>
+          </div>
+        );
+      })}
+      <p className="text-[10px] text-muted">Poin wajib bukti baru bisa dicentang setelah foto / link / catatan dll. diisi.</p>
     </div>
   );
 }
