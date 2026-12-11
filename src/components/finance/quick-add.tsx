@@ -14,9 +14,11 @@ import { DEFAULT_TEASER } from "@/lib/assistant-config";
 import { PocketBadge } from "./pocket-badge";
 import { SubmitButton } from "@/components/submit-button";
 import type { FormState } from "@/app/actions/auth";
+import { DriveField } from "@/components/drive-field";
+import { getLastReceipt } from "@/lib/drive";
 
 /** book: "" = Pribadi, id buku, atau (sebelum SQL 029) "personal"/"business". */
-export type QuickPreset = { kind?: TxKind; wallet?: Wallet; category?: string; book?: string; amount?: number; pocket_id?: string | null; date?: string; note?: string; source?: "scan" | "chat"; step?: string; said?: string; pay_personal?: string | null; edit?: string };
+export type QuickPreset = { kind?: TxKind; wallet?: Wallet; category?: string; book?: string; amount?: number; pocket_id?: string | null; date?: string; note?: string; source?: "scan" | "chat"; step?: string; said?: string; pay_personal?: string | null; edit?: string; proof_url?: string | null };
 const EVENT = "eclub:catat";
 
 /** Buka lembar "Catat" dari mana saja (tombol petunjuk, kartu kosong, dll). */
@@ -284,6 +286,8 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
   const [custom, setCustom] = useState(preset.date ?? jakarta(0));
   const [note, setNote] = useState(!!preset.note);
   const [noteText, setNoteText] = useState(preset.note ?? "");
+  const [proofOpen, setProofOpen] = useState(!!preset.proof_url || preset.source === "scan");
+  const [receiptFile] = useState(() => (preset.source === "scan" ? getLastReceipt() : null));
   const [state, action] = useActionState<FormState, FormData>(saveTx, {});
   const first = (w: Wallet) => (w === "personal" ? groups.find((x) => x.wallet === "personal")?.pockets[0]?.id : movable.find((p) => p.wallet === w)?.id) ?? "";
   const [pocket, setPocket] = useState(preset.pocket_id && g.pockets.some((p) => p.id === preset.pocket_id) ? preset.pocket_id : (g.pockets[0]?.id ?? ""));
@@ -635,6 +639,18 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
           + Tambah catatan
         </button>
       )}
+
+      {(kind === "in" || kind === "out") &&
+        (proofOpen ? (
+          <div className="mt-4 rounded-2xl border border-line p-3">
+            <p className="mb-2 text-sm font-semibold text-heading">📎 Bukti / foto nota <span className="font-normal text-muted">(opsional)</span></p>
+            <DriveField name="proof_url" defaultValue={preset.proof_url} label="Nota" pendingFile={receiptFile} placeholder="Tempel link foto nota / bukti transfer" />
+          </div>
+        ) : (
+          <button type="button" onClick={() => setProofOpen(true)} className="mt-3 block text-sm font-semibold text-brand/80 hover:text-brand">
+            + Lampirkan bukti / foto nota
+          </button>
+        ))}
 
       {state?.error && <p className="mt-4 rounded-xl bg-danger/10 px-3.5 py-2.5 text-sm text-danger">{state?.error}</p>}
 
