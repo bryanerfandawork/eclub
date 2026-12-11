@@ -40,19 +40,19 @@ const STEPS: Step[] = [
     body: () => "Halaman yang kamu buka setiap hari. Rencana, kebiasaan, tugas tim, acara, dan pengingat keuangan ada di satu daftar. Tinggal centang yang selesai.",
   },
   {
-    targets: ["/goals", "menu"],
+    targets: ["/goals", "menu-strip", "menu"],
     title: "Mimpi",
-    body: ({ viaMenu }) => `Jantung EClub. Tulis mimpimu, beri harga dan tanggal, EClub menghitung tabungan per hari dan menghubungkannya ke rencanamu.${viaMenu ? " Bukanya lewat tombol Menu ini." : ""}`,
+    body: ({ viaMenu }) => `Jantung EClub. Tulis mimpimu, beri harga dan tanggal, EClub menghitung tabungan per hari dan menghubungkannya ke rencanamu.${viaMenu ? " Bukanya lewat tombol menu ini." : ""}`,
   },
   {
-    targets: ["/keuangan", "menu"],
+    targets: ["/keuangan", "menu-strip", "menu"],
     title: "Keuangan",
-    body: ({ viaMenu }) => `Catat uang semudah chat, misalnya "bensin 30rb, kopi 15rb". Uang pribadi dan usaha terpisah rapi.${viaMenu ? " Ada di Menu." : ""}`,
+    body: ({ viaMenu }) => `Catat uang semudah chat, misalnya "bensin 30rb, kopi 15rb". Uang pribadi dan usaha terpisah rapi.${viaMenu ? " Ada di daftar menu ini." : ""}`,
   },
   {
-    targets: ["/dashboard", "menu"],
+    targets: ["/dashboard", "menu-strip", "menu"],
     title: "Home",
-    body: ({ viaMenu }) => (viaMenu ? "Home ada di Menu. " : "") + "Tempat melihat gambaran besar: statistik 30 hari, posisimu di peta SEF, dan kemajuanmu. Selama setup belum selesai, kartu 5 langkah di Home memandumu.",
+    body: ({ viaMenu }) => (viaMenu ? "Home ada di daftar menu ini. " : "") + "Tempat melihat gambaran besar: statistik 30 hari, posisimu di peta SEF, dan kemajuanmu. Selama setup belum selesai, kartu 5 langkah di Home memandumu.",
   },
   {
     targets: ["/tim"],
@@ -80,9 +80,10 @@ const STEPS: Step[] = [
     body: () => "Menu kamu sengaja dibuat sederhana. Fitur lain seperti Aktivitas tim, Bisnisku, dan laporan keuangan lengkap bisa dilihat di sini.",
   },
   {
-    targets: ["menu"],
-    title: "Menu",
-    body: ({ lite }) => (lite ? "Semua menu kamu ada di sini, termasuk Lihat fitur Plus." : "Semua fitur lain ada di sini, dikelompokkan per langkah."),
+    targets: ["menu-strip", "menu"],
+    title: "Semua menu",
+    body: ({ lite }) =>
+      `Bar kecil ini berisi menu yang paling sering kamu buka, dan otomatis menyesuaikan kebiasaanmu. Tekan "Semua" untuk membuka daftar lengkap dari bawah layar, ada kolom cari juga${lite ? ", termasuk Lihat fitur Plus" : ""}.`,
   },
   {
     targets: ["/profile"],
@@ -195,7 +196,7 @@ export function WelcomeTour({ auto, lite, name }: { auto: boolean; lite: boolean
   const s = STEPS[step];
   const last = step === STEPS.length - 1;
   const centered = !s.targets || !rect;
-  const body = s.body({ lite, name: first, viaMenu: via === "menu" && !s.targets?.[0].startsWith("menu") });
+  const body = s.body({ lite, name: first, viaMenu: via.startsWith("menu") && !s.targets?.[0].startsWith("menu") });
   const pad = 6;
 
   // Posisi bubble: di bawah target bila muat, kalau tidak di atasnya.
