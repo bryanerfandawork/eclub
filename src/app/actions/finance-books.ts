@@ -140,3 +140,17 @@ export async function removeBookMember(f: FormData) {
   await supabase.rpc("fin_book_remove", { p_book: str(f, "book_id"), p_user: str(f, "user_id") });
   refresh();
 }
+
+/** Ubah "Saya hanya mengelola" dari halaman Aktivitas (pengaturan yang sama dengan Keuangan › Kelola buku). Hanya pemilik buku usaha. */
+export async function setBookManaged(f: FormData) {
+  if (isDemoMode) return;
+  const id = str(f, "id");
+  const supabase = await createClient();
+  const { data: me } = await supabase.auth.getUser();
+  const { data: b } = await supabase.from("fin_books").select("kind, owner_id, workspace_id").eq("id", id).maybeSingle();
+  if (!b || b.kind !== "business" || b.owner_id !== me.user?.id) return;
+  await supabase.from("fin_books").update({ managed_only: f.get("managed_only") === "1" }).eq("id", id);
+  refresh();
+  for (const p of ["/keuangan/kekayaan", "/keuangan/laporan"]) revalidatePath(p);
+  if (b.workspace_id) revalidatePath(`/tim/${b.workspace_id}`);
+}
