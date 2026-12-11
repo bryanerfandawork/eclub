@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CalendarCheck2, Wallet as WalletIcon, CheckCircle2, Circle, Clock, Gem, Plus, Repeat, X } from "lucide-react";
+import { ArrowRight, CalendarCheck2, Wallet as WalletIcon, CheckCircle2, Circle, Clock, Gem, Plus, Repeat, Sparkles, X } from "lucide-react";
 import { closeDaily, followupDaily, toggleDaily } from "@/app/actions/growth";
 import { toggleHabit } from "@/app/actions/habits";
 import { markNoTx } from "@/app/actions/finance";
@@ -38,6 +38,7 @@ import { AgendaRow } from "@/components/agenda/agenda-row";
 import { SmartNudge } from "@/components/ai/smart-nudge";
 import { aiConfigured } from "@/lib/ai";
 import { ProTeaser } from "@/components/ai/pro-teaser";
+import { isLite } from "@/lib/lite";
 
 export const metadata = { title: "Hari ini" };
 
@@ -62,6 +63,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const coupon = couponInfo(settings);
   const [cons, profile, newOrders, bizOwner, shopExists, myShop] = await Promise.all([getConsistency(), getProfile(), countNewOrders(), isBusinessOwner(), hasShop(), getMyShop()]);
   const lowItems = myShop.products.filter(lowStock);
+  // Tampilan Sederhana (akun Gratis): hanya kartu dasar, ajakan Plus cukup satu kartu kecil.
+  const lite = await isLite();
   const waUrl = communityWaUrl(settings);
   // Sambutan kembali: lama tidak mengisi (3+ hari) dan hari ini belum mengisi apa pun.
   // Tugas lama yang terlambat disimpan dulu (tidak ditampilkan merah) supaya tidak terasa seperti tagihan.
@@ -150,7 +153,14 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     );
   };
 
-  const shortcuts: [string, string, string][] = simple
+  const shortcuts: [string, string, string][] = lite
+    ? [
+        ["✨", "Mimpi", "/goals"],
+        ["💰", "Keuangan", "/keuangan"],
+        ["🧭", "Cek Posisi", "/posisi"],
+        ["🎓", "Belajar", "/learn"],
+      ]
+    : simple
     ? [
         ["📁", "Aktivitas", "/tim"],
         ["🌱", "5 langkah", "/journey"],
@@ -586,7 +596,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         </Link>
       )}
 
-      {bizOwner && !shopExists && !simple && (
+      {bizOwner && !shopExists && !simple && !lite && (
         <Link href="/bisnis" className="flex items-center gap-3 rounded-2xl border border-line bg-card p-4 shadow-soft hover:border-gold">
           <span className="text-2xl">🏪</span>
           <span className="min-w-0 flex-1 text-sm">
@@ -597,7 +607,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         </Link>
       )}
 
-      {reviewDue && !simple && (
+      {reviewDue && !simple && !lite && (
         <Link href="/evaluasi#mingguan" className="flex items-center gap-3 rounded-2xl bg-brand p-4 text-white shadow-soft hover:brightness-110">
           <span className="text-2xl">🏆</span>
           <span className="min-w-0 flex-1 text-sm">
@@ -608,7 +618,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         </Link>
       )}
 
-      {!simple && <WaInboxCard number={waInboxNumber(settings)} allowed={await canUseWaAssistant()} compact />}
+      {!simple && !lite && <WaInboxCard number={waInboxNumber(settings)} allowed={await canUseWaAssistant()} compact />}
 
       {lesson && !simple && (
         <Link href={`/learn/${lesson.slug}/${lesson.lessonId}`} className="flex items-center gap-2 rounded-xl px-1 text-sm hover:underline">
@@ -623,7 +633,21 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       )}
 
       {/* Ajakan Pro AI untuk member Gratis & Plus: cerita sekali, rencana/uang/syukur tersusun sendiri. */}
-      {aiConfigured() && acc.tier !== "pro" && !isAdmin(acc.role) && !simple && (
+      {/* Akun Gratis: satu ajakan kecil saja (bila kartu Trial tidak sedang tampil). */}
+      {lite && trial.state !== "eligible" && (
+        <Link href="/fitur-plus" className="flex items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft/50 px-4 py-3 text-sm hover:bg-gold-soft">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-gold">
+            <Sparkles className="h-4 w-4" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <b className="block text-heading">Mau lebih lengkap?</b>
+            <span className="block text-xs text-muted">Lihat apa saja yang terbuka di EClub Plus.</span>
+          </span>
+          <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
+        </Link>
+      )}
+
+      {aiConfigured() && acc.tier !== "pro" && !isAdmin(acc.role) && !simple && !lite && (
         <ProTeaser
           title="Malas mengisi satu per satu? Cukup cerita."
           desc="Asisten Pro AI menyusun rencana, catatan uang, kebiasaan & syukur dari cerita Anda."

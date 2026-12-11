@@ -32,6 +32,7 @@ import { TrendingUp } from "lucide-react";
 import { getTeamState } from "@/lib/team";
 import { TeamCard } from "@/components/team/team-card";
 import { WorkHome } from "@/components/team/work-home";
+import { isLite } from "@/lib/lite";
 
 export const metadata = { title: "Dashboard" };
 
@@ -71,6 +72,8 @@ export default async function DashboardPage() {
   const ewDue = ew[0] ? Date.now() - new Date(ew[0].created_at).getTime() > 90 * 86_400_000 : false;
   const firstName = (profile.full_name || "Sahabat").split(" ")[0];
   const active = dreams.filter((d) => d.status === "active");
+  // Tampilan Sederhana (akun Gratis): sembunyikan kartu fitur Plus (Bisnisku, Tes Gaya Diri, 8 Wheel, komisi).
+  const lite = await isLite();
 
 
   return (
@@ -139,7 +142,7 @@ export default async function DashboardPage() {
 
       <AssistantHome streak={stats.streak} />
 
-      <BizHomeCard />
+      {!lite && <BizHomeCard />}
 
       <HomeOverview />
 
@@ -151,7 +154,7 @@ export default async function DashboardPage() {
 
       <PushToggle publicKey={vapid} variant="card" />
 
-      {ewDue && (
+      {ewDue && !lite && (
         <Link href="/assessment/8-wheel-entrepreneur?ulang=1" className="flex items-center justify-between gap-3 rounded-2xl border border-gold/40 bg-gold-soft px-5 py-4 text-sm font-medium text-heading hover:brightness-95">
           <span>Sudah 3 bulan sejak tes 8 Wheel Entrepreneur terakhir. Yuk ukur perkembangan Anda.</span>
           <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
@@ -194,7 +197,7 @@ export default async function DashboardPage() {
         </Link>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-3 lg:gap-6">
+      <div className={`grid gap-5 lg:gap-6 ${lite ? "lg:grid-cols-2" : "lg:grid-cols-3"}`}>
           <section className="card p-6">
             <h3 className="font-bold text-heading">Langkah mimpi berikutnya</h3>
             <ul className="mt-3 space-y-1">
@@ -213,7 +216,7 @@ export default async function DashboardPage() {
             </ul>
           </section>
 
-        <DiscSummary result={disc?.result ?? null} />
+        {!lite && <DiscSummary result={disc?.result ?? null} />}
 
         {profile.success_definition ? (
           <section className="card flex gap-4 p-6">
@@ -335,7 +338,7 @@ export default async function DashboardPage() {
             <ShareRef url={refUrl("/", share.code)} text={`Aku pakai EClub buat menata mimpi, keuangan, dan belajar bisnis step by step. Coba gratis ya. Pakai kode *${share.code}* biar hemat ${share.discount}% kalau upgrade:`} compact />
           </div>
         </section>
-      ) : (
+      ) : lite ? null : (
         <Link href="/affiliate" className="flex items-center gap-4 rounded-2xl border border-dashed border-gold/60 p-5 transition hover:bg-gold-soft/40">
           <Gift className="h-6 w-6 shrink-0 text-brand" />
           <span className="flex-1 text-sm">

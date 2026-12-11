@@ -19,7 +19,7 @@ import { NavProgress } from "./nav-progress";
 import { Suspense } from "react";
 import { Logo } from "./logo";
 import { StepBar, StepNext } from "./step-bar";
-import { mobileNav, sidebarNav, simpleMobileNav, simpleSidebarNav } from "./nav-config";
+import { liteMobileNav, liteSidebarNav, mobileNav, sidebarNav, simpleMobileNav, simpleSidebarNav } from "./nav-config";
 import { signOut } from "@/app/actions/auth";
 
 function isActive(pathname: string, href: string) {
@@ -39,6 +39,8 @@ export function AppShell({
   ai = true,
   team = false,
   simple = false,
+  lite = false,
+  member = false,
   unread = 0,
   biz = false,
 }: {
@@ -55,6 +57,10 @@ export function AppShell({
   team?: boolean;
   /** Menu sederhana (member dari undangan tim). */
   simple?: boolean;
+  /** Tampilan Sederhana: akun Gratis (bukan admin). Menu dasar saja + tombol "Lihat fitur Plus". */
+  lite?: boolean;
+  /** Tergabung / diundang ke Aktivitas (untuk menu Aktivitas di Tampilan Sederhana). */
+  member?: boolean;
   /** Pemberitahuan tim yang belum dibaca. */
   unread?: number;
   /** Tampilkan tombol Bisnisku (ikon toko) di header HP: pemilik usaha / Plus. */
@@ -62,8 +68,12 @@ export function AppShell({
   /** (Tidak dipakai lagi: Tim kini selalu ada di menu bawah HP.) */
   teamNav?: boolean;
 }) {
-  const groups = (simple ? simpleSidebarNav : sidebarNav).map((g) => ({ ...g, items: g.items.filter((i) => (!i.team || team) && (!i.ai || ai)) }));
-  const bottom = simple ? simpleMobileNav : mobileNav;
+  const groups = simple
+    ? simpleSidebarNav.map((g) => ({ ...g, items: g.items.filter((i) => !i.team || team) }))
+    : lite
+      ? liteSidebarNav.map((g) => ({ ...g, items: g.items.filter((i) => !i.member || member) }))
+      : sidebarNav.map((g) => ({ ...g, items: g.items.filter((i) => (!i.team || team) && (!i.ai || ai)) }));
+  const bottom = simple ? simpleMobileNav : lite ? liteMobileNav(member) : mobileNav;
   // Member dari undangan tim: Laporan Harian tampil sebagai daftar kerja biasa dulu, tanpa penunjuk 5 langkah.
   const pathname = usePathname();
   const hideSteps = simple && pathname.startsWith("/today");
@@ -136,13 +146,22 @@ export function AppShell({
           ))}
         </nav>
         <div className="space-y-1 px-3 pb-3">
-          {plan === "free" && !admin && (
+          {lite ? (
             <Link
-              href="/paket"
-              className="flex items-center gap-3 rounded-xl bg-gold-soft px-3 py-2.5 text-[14px] font-semibold text-brand hover:brightness-95"
+              href="/fitur-plus"
+              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-semibold transition ${pathname.startsWith("/fitur-plus") ? "bg-brand text-white" : "bg-gold-soft text-brand hover:brightness-95"}`}
             >
-              <Crown className="h-[18px] w-[18px] text-gold" /> {ai ? "Upgrade paket" : "Upgrade ke Plus"}
+              <Sparkles className="h-[18px] w-[18px] text-gold" /> Lihat fitur Plus
             </Link>
+          ) : (
+            plan === "free" && !admin && (
+              <Link
+                href="/paket"
+                className="flex items-center gap-3 rounded-xl bg-gold-soft px-3 py-2.5 text-[14px] font-semibold text-brand hover:brightness-95"
+              >
+                <Crown className="h-[18px] w-[18px] text-gold" /> {ai ? "Upgrade paket" : "Upgrade ke Plus"}
+              </Link>
+            )
           )}
           {ai && tier === "plus" && !admin && (
             <Link
@@ -215,7 +234,7 @@ export function AppShell({
           >
             <LayoutGrid className="h-4 w-4 text-brand" /> Menu
           </button>
-          {biz && !simple && (
+          {biz && !simple && !lite && (
             <Link href="/bisnis" className={`grid h-9 w-9 place-items-center rounded-full border ${pathname.startsWith("/bisnis") ? "border-brand bg-brand text-white" : "border-line bg-white text-brand"}`} aria-label="Bisnisku">
               <Store className="h-4 w-4" />
             </Link>
@@ -243,6 +262,21 @@ export function AppShell({
               <X className="h-5 w-5" />
             </button>
           </div>
+          {lite && (
+            <Link
+              href="/fitur-plus"
+              onClick={() => setMenuOpen(false)}
+              className="mt-5 flex items-center gap-3 rounded-2xl bg-brand-deep p-4 text-white shadow-soft"
+            >
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gold text-heading">
+                <Sparkles className="h-5 w-5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <b className="block text-sm">Lihat fitur Plus</b>
+                <span className="block text-xs text-white/75">Aktivitas tim, Bisnisku, laporan keuangan lengkap, dan lainnya</span>
+              </span>
+            </Link>
+          )}
           {groups.map((group) => (
             <div key={group.section} className="mt-6">
               <p className="eyebrow mb-2">{group.section}</p>
@@ -275,7 +309,7 @@ export function AppShell({
             </div>
           ))}
           <div className="mt-6 grid grid-cols-2 gap-2.5">
-            {plan === "free" && !admin && (
+            {plan === "free" && !admin && !lite && (
               <Link
                 href="/paket"
                 onClick={() => setMenuOpen(false)}
@@ -320,7 +354,7 @@ export function AppShell({
       </main>
 
       {/* Asisten Pro AI (disembunyikan sampai fitur AI dinyalakan, lihat aiConfigured). Member non-Pro melihat penjelasannya. */}
-      {ai && !pathname.startsWith("/asisten") && (
+      {ai && !lite && !pathname.startsWith("/asisten") && (
         <Link
           href="/asisten"
           className="print:hidden fixed right-5 bottom-[112px] z-30 grid h-14 w-14 place-items-center rounded-full bg-gold text-heading shadow-lift transition hover:scale-105 active:scale-95 lg:right-8 lg:bottom-8"

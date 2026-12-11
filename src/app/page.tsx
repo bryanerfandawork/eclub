@@ -295,6 +295,7 @@ export default async function Home() {
     { q: "Benarkah semua ini ada dalam satu aplikasi?", a: `Benar. Mimpi, Hari ini, keuangan (buku, kantong, tagihan, kas bersama, kekayaan bersih, laporan), Aktivitas & Acara yang tersambung ke Google Calendar, CV, Tes Gaya Diri, kelas, sampai Bisnisku (kasir, stok, pelanggan, etalase) ada di satu akun EClub. Datanya saling tersambung, jadi tidak perlu mencatat dua kali.${ai ? " Asisten WhatsApp dan AI pribadi ada di paket Pro AI." : ""}` },
     ...(dayPrice ? [{ q: "Kenapa bisa semurah itu?", a: `Karena satu aplikasi menggantikan banyak langganan. Plus tahunan ${rupiah(yearly)} per tahun${dayNote}, kalau dibagi 365 hari hanya ${rupiah(dayPrice)} per hari${dayPrice < PARKIR_MOTOR ? ", lebih murah dari sekali bayar parkir motor" : ""}. Anggota tim, pasangan, dan staf yang Anda ajak cukup memakai akun gratis. Mau coba dulu? Fitur dasarnya gratis selamanya.` }] : []),
     { q: "Apakah EClub hanya untuk pengusaha?", a: "Tidak. EClub untuk siapa saja yang ingin bertumbuh: pelajar, karyawan, profesional, freelancer, maupun pemilik bisnis. Yang kami latih adalah pola pikir entrepreneur, dan kendaraannya bisa karier, usaha, investasi, atau gabungannya." },
+    { q: "Kenapa menu di akun gratis lebih sedikit?", a: `Supaya mudah untuk pemula. Akun gratis memakai Tampilan Simpel: hanya Hari ini, Mimpi, Keuangan, Cek Posisi, Belajar, dan Profil, tanpa tombol yang membingungkan. Aktivitas tetap muncul kalau Anda diundang ke aktivitas orang lain. Penasaran fitur lainnya? Ketuk "Lihat fitur Plus" di menu. Setelah upgrade${trialCfg.enabled ? " atau selama Trial Plus" : ""}, menu lengkap langsung muncul dan semua data Anda tetap aman.` },
     { q: "Apakah versi gratis benar-benar bisa dipakai?", a: `Ya, gratis selamanya: Perjalanan 5 Langkah, Cek Posisi, Peta Income, Dream Planner, Target Jualan Harian, kalkulator HPP 3 produk, kantong tunai pribadi & usaha, Asisten Harian (3 rencana aksi baru per hari, kebiasaan tidak dihitung), catat keuangan cukup diketik seperti chat (bisa banyak transaksi sekaligus), jurnal syukur, Rapor Mingguan, dan kelas gratis. Anda juga bisa ${freeProjText ? `membuat ${freeProjText} dan ` : ""}ikut aktivitas dan acara yang mengundang Anda secara gratis.` },
     { q: "Bagaimana kalau saya bolong beberapa hari?", a: `Tidak apa-apa. EClub tidak menghitung "hari berturut-turut" yang hangus karena bolos sehari. Targetnya ${WEEK_TARGET} dari 7 hari per minggu dengan ${WEEK_LIBUR} jatah libur. Kalau Anda pergi 3 hari atau lebih, Anda disambut kartu "Selamat datang lagi": tugas lama dirapikan, dan cukup mulai dari 1 hal kecil. Semua catatan tetap tersimpan.` },
     ...(communityUrl ? [{ q: "Apakah ada grup komunitasnya?", a: "Ada, WhatsApp Community EClub Bertumbuh, gratis untuk semua member. Isinya tantangan kecil, cerita progres sesama member, dan info event. Tombol gabung ada di halaman depan ini, di Profil, dan di menu Komunitas aplikasi." }] : []),
@@ -374,7 +375,7 @@ export default async function Home() {
             </a>
           </div>
           <p className="mt-4 animate-rise text-sm text-muted">
-            <b className="text-success">Gratis selamanya</b> untuk fitur dasar, tanpa kartu kredit.
+            <b className="text-success">Gratis selamanya</b> untuk fitur dasar, tampilannya simpel & mudah, tanpa kartu kredit.
             {dayPrice > 0 && (
               <>
                 {" "}Mau semua fitur? Cukup <b className="text-brand">{rupiah(dayPrice)}/hari</b>{dayNote}{dayPrice < PARKIR_MOTOR ? ", lebih murah dari bayar parkir." : "."}
@@ -577,7 +578,7 @@ export default async function Home() {
             <p className="text-sm text-muted">selamanya, tanpa kartu kredit</p>
           </div>
           <ul className="grid gap-2 text-sm text-ink sm:grid-cols-2">
-            {["Dream Planner & Cek Posisi", "Hari ini: rencana, kebiasaan & syukur", "Catat keuangan cukup diketik", "Kartu Member + harga khusus member", "Ikut aktivitas & acara yang mengundang Anda", "Kelas gratis & komunitas"].map((t) => (
+            {["Tampilan simpel, mudah untuk pemula", "Dream Planner & Cek Posisi", "Hari ini: rencana, kebiasaan & syukur", "Catat keuangan cukup diketik", "Kartu Member + harga khusus member", "Ikut aktivitas & acara yang mengundang Anda", "Kelas gratis & komunitas"].map((t) => (
               <li key={t} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-success" /> {t}</li>
             ))}
             {trialCfg.enabled && (
@@ -1365,6 +1366,7 @@ export default async function Home() {
               <p className="mt-1 text-sm text-muted">Selamanya</p>
               <ul className="mt-5 flex-1 space-y-2 text-sm text-ink">
                 {[
+                  "Tampilan simpel: menu dasar saja, mudah untuk pemula",
                   "Perjalanan 5 Langkah & Cek Posisi SEF",
                   `Dream Planner (${lim("dreams")} mimpi) & Target Jualan Harian`,
                   "Nomor & Kartu Member + harga khusus di merchant EClub",
@@ -1406,6 +1408,9 @@ export default async function Home() {
               )}
               <PromoBadge tone="dark" className="mt-4" />
               <ul className="mt-5 flex-1 space-y-2 text-sm text-white/90">
+                <li className="flex gap-2 font-semibold">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-gold" /> Tampilan lengkap terbuka otomatis
+                </li>
                 <li className="flex gap-2 font-semibold">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-gold" /> Semua fitur Free, plus:
                 </li>

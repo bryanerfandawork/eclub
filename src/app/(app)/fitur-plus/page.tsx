@@ -1,0 +1,154 @@
+import Link from "next/link";
+import { ArrowRight, Check, Crown, Lock, Sparkles } from "lucide-react";
+import { PageHeader } from "@/components/ui";
+import { TrialCard } from "@/components/trial-card";
+import { getTrial } from "@/lib/trial";
+import { couponInfo, getAccount, getSettings, isAdmin } from "@/lib/plans";
+import { aiConfigured } from "@/lib/ai";
+import { myShare } from "@/lib/share";
+
+export const metadata = { title: "Fitur Plus" };
+
+type Item = [emoji: string, title: string, desc: string, href: string];
+
+/**
+ * "Lihat fitur Plus": satu pintu untuk akun Gratis (Tampilan Sederhana) melihat semua fitur yang
+ * tidak tampil di menunya. Setiap kartu membuka halamannya (fitur terkunci menampilkan PlusLock + Trial).
+ * Jaga tetap sinkron dengan menu lengkap (nav-config sidebarNav), landing, dan halaman Paket.
+ */
+export default async function FiturPlusPage() {
+  const [trial, acc, settings, share] = await Promise.all([getTrial(), getAccount(), getSettings(), myShare()]);
+  const plus = acc.plan === "plus" || isAdmin(acc.role);
+  const ai = aiConfigured();
+  const coupon = couponInfo(settings);
+
+  const groups: { title: string; note: string; items: Item[]; pro?: boolean }[] = [
+    {
+      title: "Kerja bareng tim",
+      note: "Untuk usaha, project, kuliah, komunitas, pengajian, atau keluarga.",
+      items: [
+        ["📁", "Aktivitas", "Bagi tugas, pantau progres, ajak anggota (anggota gratis tetap bisa ikut).", "/tim"],
+        ["🗓️", "Acara + Google Calendar", "Undang orang, pengingat otomatis, muncul di kalender HP.", "/tim/acara"],
+      ],
+    },
+    {
+      title: "Keuangan lengkap",
+      note: "Bukan cuma catat, tapi tahu kondisi uang yang sebenarnya.",
+      items: [
+        ["📊", "Laporan keuangan", "Arus kas, laba rugi, dan neraca otomatis.", "/keuangan/laporan"],
+        ["💎", "Kekayaan bersih", "Aset, emas, saham, dan utang dalam satu angka.", "/keuangan/kekayaan"],
+        ["🤝", "Kas bersama & buku keluarga", "Catat uang bersama pasangan, keluarga, atau komunitas.", "/keuangan"],
+      ],
+    },
+    {
+      title: "Bisnisku",
+      note: "Untuk Anda yang punya usaha.",
+      items: [
+        ["🧾", "Kasir di HP", "Jualan langsung tercatat ke Keuangan.", "/bisnis/kasir"],
+        ["📦", "Stok & produk", "Tahu barang yang hampir habis.", "/bisnis/stok"],
+        ["🏪", "Etalase online", "Toko online sendiri, pesanan masuk lewat WhatsApp.", "/bisnis"],
+        ["📈", "Laporan usaha", "Laba, produk terlaris, dan pelanggan setia.", "/bisnis/laporan"],
+      ],
+    },
+    {
+      title: "Kenali diri lebih dalam",
+      note: "Supaya langkah Anda sesuai dengan diri Anda.",
+      items: [
+        ["🧭", "Tes Gaya Diri", "Kenali cara kerja dan berkomunikasi Anda.", "/gaya-diri"],
+        ["🎡", "8 Wheel Entrepreneur", "Cek 8 sisi kesiapan Anda sebagai pengusaha.", "/assessment/8-wheel-entrepreneur"],
+        ["💡", "Ide Peta Income lengkap", "Ide penghasilan yang cocok untuk Anda.", "/income"],
+      ],
+    },
+    {
+      title: "Lebih leluasa",
+      note: "Batas paket gratis dibuka.",
+      items: [
+        ["✨", "Mimpi & kebiasaan tanpa batas", "Tulis semua mimpi dan rutinitas Anda.", "/goals/baru"],
+        ["📄", "CV Saya", "CV rapi dari perjalanan Anda, siap dibagikan.", "/profile/cv"],
+        ["🎁", "Ajak teman, dapat komisi", `Dapat ${share.rate}% dari setiap pembelian teman Anda.`, "/affiliate"],
+      ],
+    },
+  ];
+  if (ai) {
+    groups.push({
+      title: "EClub Pro AI",
+      note: "Semua fitur Plus, ditambah asisten AI pribadi.",
+      pro: true,
+      items: [
+        ["💬", "Cukup cerita", "Rencana, catatan uang, kebiasaan, dan syukur tersusun sendiri.", "/asisten"],
+        ["📸", "Foto nota", "Foto struk belanja, langsung jadi catatan per barang.", "/asisten"],
+        ["📱", "Asisten WhatsApp", "Catat dan dapat ringkasan pagi lewat WhatsApp.", "/panduan-wa"],
+      ],
+    });
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl">
+      <PageHeader
+        eyebrow="Fitur Plus"
+        title={plus ? "Semua fitur ini sudah terbuka untuk Anda" : "Siap melangkah lebih jauh?"}
+        desc={plus ? "Tampilan Anda sudah lengkap. Ketuk kartu mana saja untuk langsung mencoba." : "Paket gratis Anda sengaja dibuat simpel. Saat upgrade, menu lengkap langsung muncul dan semua fitur di bawah ini terbuka."}
+      />
+
+      {!plus && (
+        <section className="card mb-5 p-5">
+          <p className="text-sm font-bold text-heading">Yang sudah bisa Anda pakai gratis</p>
+          <ul className="mt-2 grid gap-1.5 text-sm text-ink sm:grid-cols-2">
+            {["Menulis mimpi", "Rencana & kebiasaan Hari ini", "Laporan Harian & syukur", "Catat keuangan sederhana", "Cek Posisi", "Kelas gratis & artikel"].map((t) => (
+              <li key={t} className="flex items-center gap-2">
+                <Check className="h-4 w-4 shrink-0 text-success" /> {t}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <div className="mb-5">
+        <TrialCard trial={trial} coupon={coupon} />
+      </div>
+
+      <div className="space-y-6">
+        {groups.map((g) => (
+          <section key={g.title}>
+            <h2 className="flex items-center gap-2 font-bold text-heading">
+              {g.pro && <Sparkles className="h-4 w-4 text-gold" />} {g.title}
+            </h2>
+            <p className="text-xs text-muted">{g.note}</p>
+            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              {g.items.map(([e, t, d, href]) => (
+                <Link key={t} href={href} className={`flex items-start gap-3 rounded-2xl border p-3.5 transition hover:border-gold ${g.pro ? "border-gold/40 bg-gold-soft/30" : "border-line bg-card"}`}>
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-paper text-xl">{e}</span>
+                  <span className="min-w-0 flex-1">
+                    <b className="flex items-center gap-1.5 text-sm text-heading">
+                      {t} {!plus && <Lock className="h-3 w-3 text-muted" />}
+                    </b>
+                    <span className="mt-0.5 block text-xs text-muted">{d}</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      {!plus && (
+        <div className="sticky bottom-24 z-10 mt-8 lg:bottom-6">
+          <div className="rounded-2xl bg-brand-deep p-4 text-white shadow-lift">
+            <p className="text-sm font-bold">Buka semuanya sekarang</p>
+            <p className="text-xs text-white/75">Menu lengkap muncul otomatis setelah upgrade. Data Anda tetap aman.</p>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <Link href="/paket" className="btn-gold">
+                <Crown className="h-4 w-4" /> Lihat harga Plus
+              </Link>
+              {ai && (
+                <Link href="/paket#pro-ai" className="btn border border-white/30 text-white hover:bg-white/10">
+                  <Sparkles className="h-4 w-4 text-gold" /> Lihat Pro AI <ArrowRight className="h-4 w-4" />
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

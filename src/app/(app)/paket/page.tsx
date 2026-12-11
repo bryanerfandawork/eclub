@@ -59,7 +59,7 @@ export default async function PlansPage() {
         <section className={`card flex flex-col p-6 ${account.plan === "free" ? "ring-2 ring-line" : ""}`}>
           <p className="eyebrow">EClub Free</p>
           <p className="mt-2 text-3xl font-bold text-heading">Gratis</p>
-          <p className="mt-1 text-sm text-muted">Selamanya, untuk memulai perjalanan: mimpi, Hari ini, catat keuangan, dan Cek Posisi.</p>
+          <p className="mt-1 text-sm text-muted">Selamanya, untuk memulai perjalanan: mimpi, Hari ini, catat keuangan, dan Cek Posisi. Tampilannya simpel, menu dasar saja.</p>
           {account.plan === "free" && <p className="mt-4 text-sm font-semibold text-brand">Paket Anda saat ini</p>}
         </section>
 
@@ -74,7 +74,7 @@ export default async function PlansPage() {
             <span className="text-base font-medium text-white/60"> /bulan</span>
           </p>
           <p className="mt-1 text-sm text-white/70">atau {rupiah(promo ? c.after(yearly) : yearly)} per tahun{promo ? ` dengan kupon (kode ${c.code} atau kode teman, hemat ${c.pct}%)` : ""}</p>
-          <p className="mt-3 text-sm text-white/85">Semua dalam satu aplikasi, semua batas terbuka: Aktivitas & Acara + Google Calendar, keuangan lengkap & kekayaan bersih, Bisnisku (kasir, stok, etalase), CV Saya, Tes Gaya Diri, affiliate.</p>
+          <p className="mt-3 text-sm text-white/85">Tampilan lengkap terbuka otomatis. Semua dalam satu aplikasi, semua batas terbuka: Aktivitas & Acara + Google Calendar, keuangan lengkap & kekayaan bersih, Bisnisku (kasir, stok, etalase), CV Saya, Tes Gaya Diri, affiliate.</p>
           {perDayPrice(promo ? c.after(yearly) : yearly) > 0 && (
             <p className="mt-2 text-sm font-semibold text-gold">
               Tahunan hanya {rupiah(perDayPrice(promo ? c.after(yearly) : yearly))} per hari{promo ? " dengan kupon" : ""}
