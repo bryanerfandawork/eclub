@@ -2,7 +2,7 @@
 --   - Checklist bisa diberi JUDUL GRUP (mis. "Konten", "Kebersihan"); poin di bawahnya ikut grup itu.
 --   - Tiap poin bisa di-CC ke anggota + diberi DEADLINE (kolom plan_date yang sudah ada, kini boleh tanpa CC).
 --   - Tugas OTOMATIS SELESAI saat semua poin dicentang (kecuali aktivitas wajib bukti & bukti belum diisi).
---   - Teks "# Judul" (pagar + spasi) di template / Tugas Rutin otomatis jadi judul grup.
+--   - Teks "# Judul" atau "#Judul" di template / Tugas Rutin otomatis jadi judul grup.
 -- Butuh SQL 026 & 028. Aman dijalankan ulang.
 
 -- 1. Kolom judul grup
@@ -13,9 +13,9 @@ create or replace function public.ws_items_guard() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
   -- "# Konten" → judul grup "Konten" (dipakai template & Tugas Rutin).
-  if tg_op = 'INSERT' and not new.is_heading and new.title ~ '^#\s+\S' then
+  if tg_op = 'INSERT' and not new.is_heading and new.title ~ '^#+\s*\S' then
     new.is_heading := true;
-    new.title := left(btrim(regexp_replace(new.title, '^#\s+', '')), 160);
+    new.title := left(btrim(regexp_replace(new.title, '^#+\s*', '')), 160);
   end if;
   if new.is_heading then
     new.done := false;
@@ -60,6 +60,12 @@ begin
 end $$;
 drop trigger if exists ws_items_autodone_trg on public.ws_task_items;
 create trigger ws_items_autodone_trg after update of done on public.ws_task_items for each row execute function public.ws_items_autodone();
+
+-- 3b. Poin lama yang ditulis "#Judul" / "# Judul" → jadi judul grup (perbaikan 11 Des).
+update public.ws_task_items
+  set is_heading = true, done = false, assignee_id = null, plan_date = null,
+      title = left(btrim(regexp_replace(title, '^#+\s*', '')), 160)
+  where not is_heading and title ~ '^#+\s*\S';
 
 create index if not exists ws_task_items_due_idx on public.ws_task_items (plan_date) where not done and not is_heading;
 

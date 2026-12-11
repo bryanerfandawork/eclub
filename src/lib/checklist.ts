@@ -1,9 +1,10 @@
 /**
  * Checklist bergrup (SQL 065). Judul grup disimpan sebagai poin dengan is_heading = true.
- * Di template & Tugas Rutin judul grup ditulis sebagai teks "# Konten" (pagar + spasi).
+ * Di template & Tugas Rutin judul grup ditulis sebagai teks "# Konten" atau "#Konten".
  * Sebelum SQL 065 dijalankan, teks "# ..." tetap tampil sebagai judul grup (fallback).
  */
-export const HEAD_RE = /^#\s+(?=\S)/;
+/** "# Konten" atau "#Konten" (tanpa spasi juga boleh). */
+export const HEAD_RE = /^#+\s*(?=\S)/;
 
 type Row = { title: string; is_heading?: boolean | null };
 
