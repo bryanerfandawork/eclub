@@ -7,6 +7,7 @@ import { motivationOfDay } from "@/lib/motivation";
 import { sendPushToSubs, subsFor } from "@/lib/push";
 import { sendDebtReminders } from "@/lib/debt-reminders";
 import { sendLeaderWeekly } from "@/lib/team-weekly";
+import { sendScheduledReports } from "@/lib/team-report-cron";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -119,6 +120,12 @@ export async function GET(request: Request) {
     } catch (e) {
       console.error("tim weekly", e);
     }
+  }
+  // Laporan Aktivitas otomatis (SQL 067): Senin & tanggal 1. Error = SQL belum jalan, abaikan.
+  try {
+    pushed += await sendScheduledReports(admin, today);
+  } catch (e) {
+    console.error("laporan aktivitas", e);
   }
   if (!waConfigured()) return NextResponse.json({ ok: true, pushed, sent: 0 });
   MAX_PER_RUN = Math.min(70, Math.max(1, Number(setting("wa_daily_max")) || 40));

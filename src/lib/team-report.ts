@@ -1,0 +1,282 @@
+import "server-only";
+import { createClient } from "./supabase/server";
+import { getAccount, getLimit, isAdmin } from "./plans";
+import { canManage, getWorkspace, isLate, jktDay, levelName, onTask, personName, wsIcon, wsKindLabel, type TeamTask } from "./team";
+import { isHead } from "./checklist";
+import { getMyAgenda } from "./agenda";
+import { getChildren, getChildTasks } from "./team-induk";
+import { cashFlowRange, getScopes, pl } from "./finance-report";
+import { catInfo } from "./finance";
+import { getDeal } from "./project-money-server";
+import { todayJakarta } from "./format";
+
+/**
+ * Laporan Aktivitas siap unduh (PDF / PowerPoint): rangkuman satu Aktivitas untuk satu periode.
+ * Semua data dibaca dengan sesi pengguna, jadi hanya yang memang boleh dia lihat yang masuk laporan.
+ */
+
+export const REPORT_PARTS = [
+  ["orang", "Per orang"],
+  ["bagian", "Per bagian / tahapan"],
+  ["selesai", "Daftar tugas selesai"],
+  ["telat", "Tugas terlambat & belum selesai"],
+  ["checklist", "Checklist"],
+  ["rutin", "Tugas Rutin (konsistensi)"],
+  ["target", "Target bersama"],
+  ["bukti", "Bukti (link Drive)"],
+  ["acara", "Acara"],
+  ["keuangan", "Keuangan terhubung"],
+  ["bawah", "Tim di bawah"],
+] as const;
+export type ReportPart = (typeof REPORT_PARTS)[number][0];
+
+export { reportPeriod, type PeriodKey } from "./team-report-period";
+import { reportPeriod } from "./team-report-period";
+const addDays = (d: string, n: number) => new Date(Date.parse(d + "T00:00:00Z") + n * 86_400_000).toISOString().slice(0, 10);
+
+export type ReportTask = { title: string; who: string; area: string | null; date: string | null; due: string | null; proof: string | null; lateDays: number; acc: string | null; items: string | null; important: boolean };
+export type ActivityReport = NonNullable<Awaited<ReturnType<typeof buildActivityReport>>>;
+
+/** Boleh unduh laporan? Plus (atau pemilik aktivitasnya Plus). */
+export async function reportAllowed(ownerPlus: boolean | undefined) {
+  const acc = await getAccount();
+  if (isAdmin(acc.role) || ownerPlus) return true;
+  const lim = await getLimit("ws_report");
+  return lim === null || lim > 0;
+}
+
+export async function buildActivityReport(wsId: string, period: ReturnType<typeof reportPeriod>, skip: Set<string> = new Set()) {
+  const data = await getWorkspace(wsId);
+  if (!data) return null;
+  const { ws, people, role, me, tasks, sections, goals, repeats } = data;
+  const supabase = await createClient();
+  const { from, to } = period;
+  const today = todayJakarta();
+  const asOf = to < today ? addDays(to, 1) : today; // "terlambat" dinilai per akhir periode
+  const manage = canManage(role);
+  const ownerP = people.find((p) => p.role === "owner");
+  const allowed = await reportAllowed(ownerP?.plus === true);
+  const nameOf = (uid: string | null | undefined) => (uid ? personName(people.find((p) => p.user_id === uid)) : "Belum ditentukan");
+  const secName = (sid?: string | null) => sections?.find((s) => s.id === sid)?.name ?? null;
+  const who = (t: TeamTask) => {
+    const n = (t.helpers ?? []).filter((h) => h !== t.assignee_id).length;
+    return n ? `${nameOf(t.assignee_id)} +${n}` : nameOf(t.assignee_id);
+  };
+  type AccTask = TeamTask & { reviewed_by?: string | null; reviewed_at?: string | null; review_count?: number | null; need_approval?: boolean | null };
+  const T = tasks as AccTask[];
+  const inRange = (d: string | null | undefined) => !!d && d >= from && d <= to;
+  const st = (t: TeamTask) => t.status as string;
+
+  // Poin checklist (judul grup tidak dihitung).
+  const { data: itemRows } = await supabase.from("ws_task_items").select("task_id, title, done, done_at, is_heading, assignee_id").eq("workspace_id", wsId).limit(8000);
+  type It = { task_id: string; title: string; done: boolean; done_at: string | null; is_heading?: boolean | null; assignee_id?: string | null };
+  const items = ((itemRows ?? []) as It[]).filter((i) => !isHead(i));
+  const itemsOf = (tid: string) => items.filter((i) => i.task_id === tid);
+  const itemLine = (tid: string) => {
+    const l = itemsOf(tid);
+    return l.length ? `${l.filter((i) => i.done).length}/${l.length} poin` : null;
+  };
+
+  const doneIn = T.filter((t) => st(t) === "done" && inRange(jktDay(t.done_at)));
+  const review = T.filter((t) => st(t) === "review" && !t.archived);
+  const openAll = T.filter((t) => st(t) === "open" && !t.archived && t.plan_date <= to);
+  const late = openAll.filter((t) => isLate(t, asOf));
+  const notLate = openAll.filter((t) => !isLate(t, asOf));
+  const closedIn = T.filter((t) => st(t) === "closed" && inRange(jktDay(t.updated_at)));
+  const createdIn = T.filter((t) => inRange(jktDay(t.created_at))).length;
+  const daysBetween = (a: string, b: string) => Math.max(0, Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000));
+  const lateDone = doneIn.filter((t) => (t.due_date ?? t.plan_date) < jktDay(t.done_at));
+  const base = doneIn.length + openAll.length + review.length;
+  const pct = base ? Math.round((doneIn.length / base) * 100) : 0;
+  const onTime = doneIn.length ? Math.round(((doneIn.length - lateDone.length) / doneIn.length) * 100) : null;
+
+  const toRow = (t: AccTask, kind: "done" | "late" | "open"): ReportTask => {
+    const due = t.due_date ?? t.plan_date;
+    return {
+      title: t.title,
+      who: who(t),
+      area: secName(t.section_id),
+      date: kind === "done" ? jktDay(t.done_at) : t.plan_date,
+      due,
+      proof: t.proof_link ?? null,
+      lateDays: kind === "late" ? daysBetween(due, asOf) : kind === "done" ? daysBetween(due, jktDay(t.done_at)) : 0,
+      acc: t.reviewed_by ? `ACC ${nameOf(t.reviewed_by)}${t.review_count ? ` · ${t.review_count}x dikembalikan` : ""}` : null,
+      items: itemLine(t.id),
+      important: !!t.important,
+    };
+  };
+
+  const active = people.filter((p) => p.status === "active");
+  const perPerson = active
+    .map((p) => {
+      const mine = (l: TeamTask[]) => l.filter((t) => onTask(t, p.user_id)).length;
+      const d = mine(doneIn), o = mine(notLate), l = mine(late), r = mine(review);
+      const pts = items.filter((i) => i.assignee_id === p.user_id && i.done && inRange(jktDay(i.done_at))).length;
+      const total = d + o + l + r;
+      return { name: personName(p), role: p.role, done: d, open: o, late: l, review: r, points: pts, pct: total ? Math.round((d / total) * 100) : 0 };
+    })
+    .filter((p) => p.done + p.open + p.late + p.review + p.points > 0)
+    .sort((a, b) => b.done - a.done || a.late - b.late);
+
+  const areas = [...(sections ?? []).map((s) => ({ id: s.id, name: s.name })), { id: "", name: `Tanpa ${levelName(ws).toLowerCase()}` }]
+    .map((g) => {
+      const of = (l: TeamTask[]) => l.filter((t) => (t.section_id && secName(t.section_id) ? t.section_id : "") === g.id).length;
+      const d = of(doneIn), o = of(notLate) + of(review), l = of(late);
+      return { name: g.name, done: d, open: o, late: l, pct: d + o + l ? Math.round((d / (d + o + l)) * 100) : 0 };
+    })
+    .filter((g) => g.done + g.open + g.late > 0);
+
+  // Checklist: poin yang dicentang dalam periode + tugas yang masih punya poin terbuka.
+  const pointsDone = items.filter((i) => i.done && inRange(jktDay(i.done_at))).length;
+  const checklist = [...openAll, ...review, ...doneIn]
+    .map((t) => ({ title: t.title, who: who(t), done: itemsOf(t.id).filter((i) => i.done).length, total: itemsOf(t.id).length, status: st(t) }))
+    .filter((c) => c.total > 0)
+    .slice(0, 30);
+
+  // Tugas Rutin: berapa kali muncul dalam periode & berapa yang selesai.
+  const routines = (repeats ?? [])
+    .map((r) => {
+      const inst = T.filter((t) => t.repeat_id === r.id && inRange(t.repeat_date ?? t.plan_date) && st(t) !== "closed");
+      const d = inst.filter((t) => st(t) === "done").length;
+      return { title: r.title, who: nameOf(r.assignee_id), total: inst.length, done: d, pct: inst.length ? Math.round((d / inst.length) * 100) : 0 };
+    })
+    .filter((r) => r.total > 0)
+    .sort((a, b) => a.pct - b.pct);
+
+  const goalRows = goals
+    .filter((g) => g.status !== "dropped")
+    .map((g) => ({
+      title: g.title,
+      current: g.current_value,
+      target: g.target_value,
+      unit: g.unit,
+      due: g.due_date,
+      achieved: g.status === "achieved",
+      pct: g.target_value ? Math.min(100, Math.round((g.current_value / g.target_value) * 100)) : g.status === "achieved" ? 100 : 0,
+    }));
+
+  const proofs = doneIn.filter((t) => t.proof_link || t.proof_note).map((t) => ({ title: t.title, who: who(t), date: jktDay(t.done_at), link: t.proof_link ?? null, note: t.proof_note ?? null }));
+
+  const agenda = skip.has("acara")
+    ? []
+    : (await getMyAgenda(new Date(`${from}T00:00:00+07:00`).toISOString(), new Date(`${addDays(to, 1)}T00:00:00+07:00`).toISOString(), { ws: wsId })).map((a) => ({
+        title: a.title,
+        when: a.starts_at,
+        allDay: a.all_day,
+        place: a.location,
+      }));
+
+  // Keuangan dari buku yang terhubung (hanya bila saya boleh melihat laporannya).
+  let finance: null | {
+    book: string;
+    kind: string;
+    opening: number;
+    closing: number;
+    income: number;
+    expense: number;
+    pl: { rev: number; cogs: number; gross: number; op: number; net: number } | null;
+    topIn: { label: string; amount: number }[];
+    topOut: { label: string; amount: number }[];
+    count: number;
+  } = null;
+  let project: null | { value: number; paid: number; costs: number; due: number; profit: number } = null;
+  if (manage && !skip.has("keuangan")) {
+    try {
+      const { data: bk } = await supabase.from("fin_books").select("id, kind").eq("workspace_id", wsId).eq("archived", false).limit(1).maybeSingle();
+      const book = bk as { id: string; kind: string } | null;
+      const scope = book ? (await getScopes()).find((s) => s.key === book.id) : undefined;
+      if (scope) {
+        const cf = await cashFlowRange(scope, from, addDays(to, 1));
+        const set = new Set(scope.ids);
+        const flowTx = cf.txs.filter((t) => t.kind !== "transfer");
+        const sumBy = (kind: "in" | "out") => {
+          const m = new Map<string, number>();
+          for (const t of flowTx.filter((x) => x.kind === kind && x.pocket_id && set.has(x.pocket_id))) {
+            const label = catInfo(t).label;
+            m.set(label, (m.get(label) ?? 0) + t.amount);
+          }
+          return [...m.entries()].map(([label, amount]) => ({ label, amount })).sort((a, b) => b.amount - a.amount);
+        };
+        const ins = sumBy("in"), outs = sumBy("out");
+        const p = scope.business ? pl(cf.txs, set) : null;
+        finance = {
+          book: scope.label,
+          kind: scope.business ? "Buku usaha" : scope.fund ? "Kas bersama" : "Buku",
+          opening: cf.opening,
+          closing: cf.closing,
+          income: ins.reduce((n, x) => n + x.amount, 0),
+          expense: outs.reduce((n, x) => n + x.amount, 0),
+          pl: p ? { rev: p.rev, cogs: p.cogs, gross: p.gross, op: p.op, net: p.net } : null,
+          topIn: ins.slice(0, 6),
+          topOut: outs.slice(0, 8),
+          count: cf.txs.length,
+        };
+      }
+    } catch (e) {
+      console.error("laporan keuangan", e);
+    }
+    if (ws.kind === "project" && role === "owner") {
+      const d = await getDeal(wsId).catch(() => null);
+      if (d?.deal) {
+        project = { value: d.sum.value, paid: d.sum.paid, costs: d.sum.cost, due: d.sum.left, profit: d.sum.net };
+      }
+    }
+  }
+
+  // Tim di bawah (Aktivitas Induk).
+  let children: { name: string; members: number; done: number; open: number; late: number; pct: number }[] = [];
+  if (manage && !skip.has("bawah")) {
+    const kids = await getChildren(wsId).catch(() => null);
+    const act = (kids?.children ?? []).filter((c) => c.status === "active" && !c.archived).slice(0, 20);
+    children = (
+      await Promise.all(
+        act.map(async (c) => {
+          const list = (await getChildTasks(wsId, c.id)) ?? [];
+          const d = list.filter((t) => t.status === "done" && inRange(jktDay(t.done_at))).length;
+          const open = list.filter((t) => t.status === "open" && t.plan_date <= to);
+          const l = open.filter((t) => t.plan_date < asOf || (!!t.due_date && t.due_date < asOf)).length;
+          return { name: c.name, members: c.members, done: d, open: open.length - l, late: l, pct: d + open.length ? Math.round((d / (d + open.length)) * 100) : 0 };
+        }),
+      )
+    ).sort((a, b) => b.late - a.late);
+  }
+
+  // Sorotan otomatis (kalimat pendek, tanpa AI).
+  const highlights: string[] = [];
+  if (doneIn.length) highlights.push(`${doneIn.length} tugas selesai${onTime !== null ? `, ${onTime}% tepat waktu` : ""}.`);
+  const star = perPerson[0];
+  if (star && star.done > 0) highlights.push(`Paling banyak menyelesaikan: ${star.name} (${star.done} tugas).`);
+  if (late.length) highlights.push(`${late.length} tugas terlambat perlu perhatian.`);
+  else if (openAll.length) highlights.push("Tidak ada tugas yang terlambat. Pertahankan!");
+  if (review.length) highlights.push(`${review.length} tugas menunggu ACC.`);
+  const weakRoutine = routines.find((r) => r.pct < 70);
+  if (weakRoutine) highlights.push(`Tugas rutin "${weakRoutine.title}" baru ${weakRoutine.pct}% konsisten.`);
+  if (finance) highlights.push(`Keuangan: masuk ${finance.income.toLocaleString("id-ID")}, keluar ${finance.expense.toLocaleString("id-ID")}.`);
+
+  const { data: meProf } = await supabase.from("profiles").select("full_name").eq("id", me).maybeSingle();
+
+  return {
+    allowed,
+    manage,
+    ws: { id: ws.id, name: ws.name, icon: wsIcon(ws), kind: wsKindLabel(ws), level: levelName(ws), description: ws.description, owner: personName(ownerP), members: active.length },
+    period,
+    by: (meProf as { full_name?: string | null } | null)?.full_name || "Anggota",
+    made: new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+    skip: [...skip],
+    summary: { done: doneIn.length, open: notLate.length, late: late.length, review: review.length, closed: closedIn.length, created: createdIn, pct, onTime, lateDone: lateDone.length, pointsDone },
+    highlights,
+    people: perPerson,
+    areas,
+    done: doneIn.sort((a, b) => (b.done_at ?? "").localeCompare(a.done_at ?? "")).map((t) => toRow(t, "done")),
+    late: late.sort((a, b) => (a.due_date ?? a.plan_date).localeCompare(b.due_date ?? b.plan_date)).map((t) => toRow(t, "late")),
+    open: [...review.map((t) => ({ ...toRow(t, "open"), acc: "Menunggu ACC" })), ...notLate.sort((a, b) => a.plan_date.localeCompare(b.plan_date)).map((t) => toRow(t, "open"))],
+    checklist,
+    routines,
+    goals: goalRows,
+    proofs,
+    agenda,
+    finance,
+    project,
+    children,
+  };
+}

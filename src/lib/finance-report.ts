@@ -91,6 +91,11 @@ export type CashFlow = { opening: number; closing: number; operating: Line[]; in
 /** Laporan arus kas sederhana: saldo awal, operasional, investasi, pendanaan, saldo akhir. */
 export async function cashFlow(scope: Scope, period: string): Promise<CashFlow> {
   const { from, to } = periodRange(period);
+  return cashFlowRange(scope, from, to);
+}
+
+/** Arus kas untuk rentang tanggal bebas: from (termasuk) … to (tidak termasuk), format YYYY-MM-DD. */
+export async function cashFlowRange(scope: Scope, from: string, to: string): Promise<CashFlow> {
   const set = new Set(scope.ids);
   const since = await txsSince(scope.ids, from);
   const after = since.filter((t) => t.tx_date >= to).reduce((n, t) => n + setEffect(t, set), 0);

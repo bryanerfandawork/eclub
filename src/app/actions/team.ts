@@ -922,3 +922,17 @@ export async function ccItem(f: FormData) {
   revalidatePath(`/tim/${ws}/tugas/${task}`);
   revalidatePath("/today");
 }
+
+/* ---------------- Laporan Aktivitas (SQL 067) ---------------- */
+
+/** Jadwal laporan otomatis: off / weekly (tiap Senin) / monthly (tiap tanggal 1). Hanya pemilik. */
+export async function setReportEvery(f: FormData) {
+  if (isDemoMode) return;
+  const id = str(f, "ws");
+  const every = str(f, "every");
+  if (!isId(id) || !["off", "weekly", "monthly"].includes(every)) return;
+  const { supabase, uid } = await me();
+  await supabase.from("workspaces").update({ report_every: every }).eq("id", id).eq("owner_id", uid);
+  revalidatePath(`/tim/${id}/laporan`);
+  redirect(`/tim/${id}/laporan?jadwal=${every}`);
+}

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Archive, ArrowLeft, CheckCircle2, Circle, Link2, LogOut, Settings2, Sparkles, Target, Trash2, UserMinus } from "lucide-react";
+import { Archive, ArrowLeft, FileDown, CheckCircle2, Circle, Link2, LogOut, Settings2, Sparkles, Target, Trash2, UserMinus } from "lucide-react";
 import { archiveFinished, archiveTask, archiveWorkspace, decideDelete, deleteSection, removeMember, renameSection, resetInviteLink, setMemberRole, updateGoal } from "@/app/actions/team";
 import { ProgressBar } from "@/components/ui";
 import { PendingButton } from "@/components/pending-button";
@@ -405,7 +405,9 @@ export default async function WorkspacePage({
             {view === "arsip" ? (
               <section className="card p-5 lg:p-6">
                 <h2 className="font-bold text-heading">Arsip ({tasks.filter((t) => t.archived).length})</h2>
-                <p className="mt-0.5 text-xs text-muted">Status tugas tetap tersimpan dan tetap dihitung di Progres.</p>
+                <p className="mt-0.5 text-xs text-muted">
+                  Tugas di sini tidak terhapus: tetap tersimpan, dihitung di Progres, dan ikut di <Link href={`/tim/${id}/laporan`} className="font-semibold text-brand">Laporan siap unduh ›</Link>
+                </p>
                 <div className="mt-1 divide-y divide-line">
                   {tasks
                     .filter((t) => t.archived)
@@ -739,6 +741,9 @@ export default async function WorkspacePage({
                 {l}
               </Link>
             ))}
+            <Link href={`/tim/${id}/laporan?p=${p === "bulan" ? "bulan-ini" : "minggu-ini"}`} className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-gold px-3 py-1.5 font-semibold text-heading">
+              <FileDown className="h-4 w-4" /> Unduh laporan
+            </Link>
           </div>
           <section className="card p-5 lg:p-6">
             <div className="flex items-end justify-between">
