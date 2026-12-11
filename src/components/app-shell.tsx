@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   Crown,
+  HelpCircle,
   LayoutGrid,
   LogOut,
   ShieldCheck,
@@ -23,6 +24,7 @@ import { Logo } from "./logo";
 import { StepBar, StepNext } from "./step-bar";
 import { liteMobileNav, liteSidebarNav, mobileNav, sidebarNav, simpleMobileNav, simpleSidebarNav } from "./nav-config";
 import { signOut } from "@/app/actions/auth";
+import { WelcomeTour } from "./help/welcome-tour";
 
 function isActive(pathname: string, href: string) {
   const base = href.split("#")[0];
@@ -45,6 +47,7 @@ export function AppShell({
   member = false,
   unread = 0,
   biz = false,
+  tour = false,
 }: {
   children: React.ReactNode;
   name: string;
@@ -67,6 +70,8 @@ export function AppShell({
   unread?: number;
   /** Tampilkan tombol Bisnisku (ikon toko) di header HP: pemilik usaha / Plus. */
   biz?: boolean;
+  /** Akun baru: tur sambutan Salsa muncul otomatis sekali (lihat help/welcome-tour.tsx). */
+  tour?: boolean;
   /** (Tidak dipakai lagi: Tim kini selalu ada di menu bawah HP.) */
   teamNav?: boolean;
 }) {
@@ -92,6 +97,7 @@ export function AppShell({
       <Suspense fallback={null}>
         <NavProgress />
         <Toaster />
+        <WelcomeTour auto={tour} lite={lite} name={name} />
       </Suspense>
       <FormBusy />
       {/* Sidebar desktop */}
@@ -141,7 +147,7 @@ export function AppShell({
                     {inner}
                   </span>
                 ) : (
-                  <Link key={item.label} href={item.href} className={cls}>
+                  <Link key={item.label} href={item.href} className={cls} data-tour={item.href}>
                     {inner}
                   </Link>
                 );
@@ -150,9 +156,17 @@ export function AppShell({
           ))}
         </nav>
         <div className="space-y-1 px-3 pb-3">
+          <Link
+            href="/pusat-informasi"
+            data-tour="help"
+            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium transition ${pathname.startsWith("/pusat-informasi") ? "bg-brand text-white" : "text-ink/80 hover:bg-paper hover:text-heading"}`}
+          >
+            <HelpCircle className={`h-[18px] w-[18px] ${pathname.startsWith("/pusat-informasi") ? "text-gold" : "text-muted"}`} strokeWidth={1.8} /> Pusat Informasi
+          </Link>
           {lite ? (
             <Link
               href="/fitur-plus"
+              data-tour="plus"
               className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-semibold transition ${pathname.startsWith("/fitur-plus") ? "bg-brand text-white" : "bg-gold-soft text-brand hover:brightness-95"}`}
             >
               <Sparkles className="h-[18px] w-[18px] text-gold" /> Lihat fitur Plus
@@ -230,8 +244,18 @@ export function AppShell({
         </Link>
         <div className="flex items-center gap-2">
           {team && <NoticeBell unread={unread} />}
+          <Link
+            href="/pusat-informasi"
+            data-tour="help"
+            className={`grid h-9 w-9 place-items-center rounded-full border ${pathname.startsWith("/pusat-informasi") ? "border-brand bg-brand text-white" : "border-line bg-white text-brand"}`}
+            aria-label="Pusat Informasi (bantuan)"
+            title="Pusat Informasi"
+          >
+            <HelpCircle className="h-4 w-4" />
+          </Link>
           <button
             type="button"
+            data-tour="menu"
             onClick={() => setMenuOpen(true)}
             className="flex h-9 items-center gap-1.5 rounded-full border border-line bg-white px-3 text-xs font-semibold text-heading"
             aria-label="Semua menu"
@@ -239,12 +263,13 @@ export function AppShell({
             <LayoutGrid className="h-4 w-4 text-brand" /> Menu
           </button>
           {biz && !simple && !lite && (
-            <Link href="/bisnis" className={`grid h-9 w-9 place-items-center rounded-full border ${pathname.startsWith("/bisnis") ? "border-brand bg-brand text-white" : "border-line bg-white text-brand"}`} aria-label="Bisnisku">
+            <Link href="/bisnis" data-tour="/bisnis" className={`grid h-9 w-9 place-items-center rounded-full border ${pathname.startsWith("/bisnis") ? "border-brand bg-brand text-white" : "border-line bg-white text-brand"}`} aria-label="Bisnisku">
               <Store className="h-4 w-4" />
             </Link>
           )}
           <Link
             href="/profile"
+            data-tour="/profile"
             className="grid h-9 w-9 place-items-center rounded-full bg-gold-soft text-xs font-bold text-heading"
             aria-label="Profil"
           >
@@ -313,6 +338,9 @@ export function AppShell({
             </div>
           ))}
           <div className="mt-6 grid grid-cols-2 gap-2.5">
+            <Link href="/pusat-informasi" onClick={() => setMenuOpen(false)} className="btn-ghost">
+              <HelpCircle className="h-4 w-4" /> Pusat Informasi
+            </Link>
             {plan === "free" && !admin && !lite && (
               <Link
                 href="/paket"
@@ -361,6 +389,7 @@ export function AppShell({
       {ai && !lite && !pathname.startsWith("/asisten") && (
         <Link
           href="/asisten"
+          data-tour="/asisten"
           className="print:hidden fixed right-5 bottom-[112px] z-30 grid h-14 w-14 place-items-center rounded-full bg-gold text-heading shadow-lift transition hover:scale-105 active:scale-95 lg:right-8 lg:bottom-8"
           aria-label="Asisten Pro AI"
           title="Asisten Pro AI"
@@ -393,6 +422,7 @@ export function AppShell({
                   <li key={item.href} className="relative">
                     <Link
                       href={item.href}
+                      data-tour={item.href}
                       aria-label={item.label}
                       aria-current={active ? "page" : undefined}
                       className={`absolute -top-[18px] left-1/2 grid h-[52px] w-[52px] -translate-x-1/2 place-items-center rounded-full bg-gradient-to-b from-[#d8b673] to-gold text-brand-deep shadow-[0_6px_16px_rgba(198,161,91,0.45)] transition active:scale-95 ${active ? "ring-2 ring-white/70 ring-offset-0" : ""}`}
@@ -407,6 +437,7 @@ export function AppShell({
                 <li key={item.href}>
                   <Link
                     href={item.href}
+                    data-tour={item.href}
                     aria-current={active ? "page" : undefined}
                     className="flex h-full flex-col items-center justify-center gap-1 transition active:scale-95"
                   >

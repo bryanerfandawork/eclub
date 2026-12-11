@@ -3,7 +3,7 @@ import { cache } from "react";
 import { createClient } from "./supabase/server";
 
 export type Me = {
-  user: { id: string; email: string; full_name: string | null } | null;
+  user: { id: string; email: string; full_name: string | null; created_at: string | null } | null;
   row: {
     full_name: string | null;
     segment: string | null;
@@ -29,5 +29,5 @@ export const getMe = cache(async (): Promise<Me> => {
     .select("full_name, segment, success_definition, role, plan, plan_expires_at, whatsapp, birth_date, regency")
     .eq("id", user.id)
     .maybeSingle();
-  return { user: { id: user.id, email: user.email ?? "", full_name: (user.user_metadata?.full_name as string | undefined) ?? null }, row: (data as Me["row"]) ?? null };
+  return { user: { id: user.id, email: user.email ?? "", full_name: (user.user_metadata?.full_name as string | undefined) ?? null, created_at: user.created_at ?? null }, row: (data as Me["row"]) ?? null };
 });
