@@ -424,3 +424,7 @@ Setelah membaca HANDOFF, ringkas dalam 5 poin apa yang kamu pahami, lalu tanya s
 - Gating: fitur `drive_upload` di tabel Paket (default Gratis & Plus tanpa batas; Gratis 0 = khusus Plus). Tempel link selalu gratis.
 - Keuangan: kolom `fin_transactions.proof_url` (SQL 063). Lembar Catat (+ Lampirkan bukti), Simpan semua (bukti ikut ke semua baris), Riwayat 📎 (`TxProof`, action `setTxProof`, juga untuk talangan). Foto nota AI: foto terakhir (`setLastReceipt`, 15 menit) bisa langsung "Simpan foto nota ini ke Drive".
 - Aktivitas: memakai kolom lama `ws_tasks.proof_link` (SQL 028) di `DoneForm`; daftar tugas menampilkan 📎 untuk tugas selesai yang ada buktinya.
+
+## Akun baru dari link undangan otomatis jadi anggota (11 Des, tanpa SQL)
+- Undang lewat username tetap menunggu diterima (keputusan Ridha).
+- Daftar akun baru dari link `/gabung/<kode>`: kode disimpan di `user_metadata.invite_code` saat daftar (email & Google), lalu `autoJoinInvite` (src/lib/invite-join.ts) memanggil `ws_join` setelah sesi ada (signUp dgn sesi, callback verifikasi email, signIn, Google akun baru) dan menghapus kodenya. Tetap jalan walau verifikasi email dibuka di browser lain.
