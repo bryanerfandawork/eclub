@@ -511,12 +511,21 @@ async function deleteOrAsk(k: DelKind, ws: string, id: string) {
   return false;
 }
 
-export async function deleteTask(f: FormData) {
-  if (isDemoMode) return;
+/**
+ * Hapus tugas (pemilik) atau minta izin hapus (Pengelola). Tidak memakai redirect dari server:
+ * tombol di klien yang memindahkan halaman + menampilkan pesan, supaya selalu ada respons.
+ */
+export async function deleteTask(f: FormData): Promise<{ deleted: boolean; error?: string }> {
+  if (isDemoMode) return { deleted: false, error: DEMO };
   const ws = str(f, "ws");
   const id = str(f, "id");
-  if (await deleteOrAsk("task", ws, id)) redirect(`/tim/${ws}`);
-  revalidatePath(`/tim/${ws}/tugas/${id}`);
+  try {
+    const deleted = await deleteOrAsk("task", ws, id);
+    if (!deleted) revalidatePath(`/tim/${ws}/tugas/${id}`);
+    return { deleted };
+  } catch {
+    return { deleted: false, error: "Gagal menghapus. Periksa koneksi lalu coba lagi." };
+  }
 }
 
 /** Pemilik menyetujui / menolak permintaan hapus. Pengelola juga bisa membatalkan permintaannya sendiri. */
@@ -541,7 +550,7 @@ export async function decideDelete(f: FormData) {
     await hardDelete(supabase, k, id);
     await notifyTeam(ws, [by], uid, `✅ ${DEL[k].label[0].toUpperCase()}${DEL[k].label.slice(1)} dihapus · ${w.name}`, `Pemilik menyetujui penghapusan: ${name}`, `/tim/${ws}`);
     refresh(ws);
-    if (k === "task") redirect(`/tim/${ws}`);
+    if (k === "task") redirect(`/tim/${ws}?pesan=${encodeURIComponent("Tugas sudah dihapus")}`);
     return;
   }
   await supabase.from(DEL[k].table).update({ delete_requested_by: null, delete_requested_at: null }).eq("id", id);
