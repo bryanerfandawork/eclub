@@ -1,3 +1,4 @@
+import { BookLinksForm } from "@/components/team/task-money";
 import Link from "next/link";
 import { ChevronLeft, ShieldCheck } from "lucide-react";
 import { archiveBook, removeBookMember, respondBook, restoreBook } from "@/app/actions/finance-books";
@@ -23,13 +24,25 @@ export default async function BukuPage({ searchParams }: { searchParams: Promise
   const invites = books.filter((b) => b.status === "invited");
   const supabase = isDemoMode ? null : await createClient();
   const people = new Map<string, Person[]>();
-  let workspaces: { id: string; name: string }[] = [];
+  let workspaces: { id: string; name: string; note?: string }[] = [];
+  const links = new Map<string, string[]>();
   let archived: { id: string; kind: Book["kind"]; name: string }[] = [];
   if (supabase) {
     const res = await Promise.all(active.map((b) => supabase.rpc("fin_book_people", { p_book: b.id })));
     active.forEach((b, i) => people.set(b.id, (res[i].data ?? []) as Person[]));
-    const { data } = await supabase.from("workspaces").select("id, name").eq("owner_id", me.user?.id ?? "").neq("kind", "project").eq("archived", false);
-    workspaces = (data ?? []) as { id: string; name: string }[];
+    // Aktivitas yang boleh saya hubungkan (SQL 070): milik saya / saya Pengelola, plus tim di bawahnya (Aktivitas Induk).
+    const { data: mem } = await supabase.from("workspace_members").select("role, workspaces(id, name, kind, archived)").eq("user_id", me.user?.id ?? "").eq("status", "active").in("role", ["owner", "admin"]);
+    const lead = ((mem ?? []) as unknown as { workspaces: { id: string; name: string; kind: string; archived: boolean } | null }[])
+      .map((m) => m.workspaces)
+      .filter((w): w is { id: string; name: string; kind: string; archived: boolean } => !!w && w.kind !== "project" && !w.archived);
+    workspaces = lead.map((w) => ({ id: w.id, name: w.name }));
+    const kidsRes = await Promise.all(lead.map((w) => supabase.rpc("ws_children", { p_parent: w.id })));
+    kidsRes.forEach((r, i) => {
+      const kids = ((r.data as { children?: { id: string; name: string; status: string; archived?: boolean; kind?: string }[] } | null)?.children ?? []).filter((c) => c.status === "active" && !c.archived && c.kind !== "project");
+      for (const c of kids) if (!workspaces.some((w) => w.id === c.id)) workspaces.push({ id: c.id, name: c.name, note: `Tim di bawah ${lead[i].name}` });
+    });
+    const { data: lk } = await supabase.from("ws_fin_links").select("workspace_id, book_id");
+    for (const l of (lk ?? []) as { workspace_id: string; book_id: string }[]) links.set(l.book_id, [...(links.get(l.book_id) ?? []), l.workspace_id]);
     const { data: arch } = await supabase.from("fin_books").select("id, kind, name").eq("owner_id", me.user?.id ?? "").eq("archived", true).order("created_at");
     archived = (arch ?? []) as typeof archived;
   }
@@ -130,7 +143,20 @@ export default async function BukuPage({ searchParams }: { searchParams: Promise
                       Ajak pasangan atau staf keuangan mengelola buku ini dengan <b>EClub Plus</b>. Yang diajak boleh akun gratis. <span className="font-semibold text-brand">Lihat Plus ›</span>
                     </Link>
                   ))}
-                {b.mine && <BookSettings book={b} workspaces={workspaces} />}
+                {b.kind !== "family" && (b.role === "owner" || b.role === "manager") && (
+                  <details className="mt-3 rounded-2xl bg-paper p-3" id={`aktivitas-${b.id}`}>
+                    <summary className="cursor-pointer text-sm font-semibold text-heading">
+                      🔗 Aktivitas yang memakai buku ini{(links.get(b.id) ?? []).length ? ` (${(links.get(b.id) ?? []).length})` : ""}
+                    </summary>
+                    <p className="mt-1 mb-2 text-xs text-muted">Boleh lebih dari satu, mis. kantor pusat + toko. Saat tugas selesai, tim mengisi uang masuk/keluar ke buku ini tanpa bisa melihat saldo. Atur wajib/tidaknya di Aktivitas › Pengaturan.</p>
+                    {workspaces.length || (links.get(b.id) ?? []).length ? (
+                      <BookLinksForm book={b.id} linked={links.get(b.id) ?? []} choices={[...workspaces, ...(links.get(b.id) ?? []).filter((x) => !workspaces.some((w) => w.id === x)).map((x) => ({ id: x, name: "Aktivitas lain" }))]} />
+                    ) : (
+                      <Link href="/tim" className="text-xs font-semibold text-brand">Belum punya aktivitas. Buat di menu Aktivitas ›</Link>
+                    )}
+                  </details>
+                )}
+                {b.mine && <BookSettings book={b} />}
                 {/* Buku terakhir milik sendiri tidak bisa diarsipkan: EClub otomatis membuat "Usaha saya" lagi bila tidak ada buku sama sekali. */}
                 {b.mine && ownBooks > 1 && (
                   <form action={archiveBook} className="mt-2 text-right">

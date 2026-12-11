@@ -254,6 +254,13 @@ export const GUIDE: GuideArticle[] = [
     kw: "acc approve setuju atasan laporan pdf powerpoint ppt rapat",
   },
   {
+    id: "uang-tugas", section: "aktivitas", title: "Uang dari tugas ke buku keuangan", plan: "plus", href: "/tim",
+    summary: "Satu buku keuangan bisa dipakai beberapa aktivitas. Saat tugas selesai, tim mengisi uang masuk/keluar tanpa melihat saldo.",
+    steps: ["Aktivitas › Pengaturan › Uang dari tugas: pilih buku keuangan usaha atau kas bersama.", "Pilih Wajib dijawab, Ditanya saja, atau Mati. Boleh batasi kantong yang bisa dipilih.", "Saat tugas selesai, yang ditugaskan pilih Tidak ada, atau isi berapa, untuk apa, dari kantong mana.", "Catatan langsung masuk ke buku dan pemilik buku dapat notifikasi."],
+    tip: "Punya kantor pusat dan toko? Hubungkan keduanya ke buku yang sama, dari Keuangan › Buku › Aktivitas yang memakai buku ini.",
+    kw: "uang tugas pemasukan pengeluaran buku keuangan dompet kantong saldo toko cabang kas",
+  },
+  {
     id: "tugas-rutin", section: "aktivitas", title: "Tugas rutin, diskusi & induk", plan: "plus", href: "/tim",
     summary: "Pekerjaan berulang dibuat otomatis, obrolan tim tidak tercecer, banyak cabang bisa dipantau.",
     steps: ["Tab Tugas › Tugas rutin: pilih jadwal harian, mingguan, bulanan.", "Tab Diskusi untuk obrolan tim.", "Punya cabang? Pengaturan › Aktivitas induk, kirim permintaan ke induk."],

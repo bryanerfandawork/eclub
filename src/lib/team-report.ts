@@ -200,7 +200,11 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
   let project: null | { value: number; paid: number; costs: number; due: number; profit: number } = null;
   if (manage && !skip.has("keuangan")) {
     try {
-      const { data: bk } = await supabase.from("fin_books").select("id, kind").eq("workspace_id", wsId).eq("archived", false).limit(1).maybeSingle();
+      // Buku yang terhubung (SQL 070: satu buku bisa dipakai beberapa aktivitas), atau tautan lama.
+      const { data: lk } = await supabase.from("ws_fin_links").select("book_id").eq("workspace_id", wsId).maybeSingle();
+      const { data: bk } = lk?.book_id
+        ? await supabase.from("fin_books").select("id, kind").eq("id", lk.book_id).eq("archived", false).maybeSingle()
+        : await supabase.from("fin_books").select("id, kind").eq("workspace_id", wsId).eq("archived", false).limit(1).maybeSingle();
       const book = bk as { id: string; kind: string } | null;
       const scope = book ? (await getScopes()).find((s) => s.key === book.id) : undefined;
       if (scope) {

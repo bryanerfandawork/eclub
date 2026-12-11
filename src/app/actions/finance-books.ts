@@ -48,7 +48,8 @@ export async function updateBook(_: FormState, f: FormData): Promise<FormState> 
     if (!data) return { error: "Aktivitas tidak ditemukan." };
   }
   const { data: cur } = await supabase.from("fin_books").select("kind").eq("id", id).maybeSingle();
-  const { error } = await supabase.from("fin_books").update({ name, workspace_id: ws }).eq("id", id);
+  // Aktivitas sekarang diatur lewat "Aktivitas yang memakai buku ini" (SQL 070); kolom lama hanya diubah bila dikirim.
+  const { error } = await supabase.from("fin_books").update(f.has("workspace_id") ? { name, workspace_id: ws } : { name }).eq("id", id);
   if (error) return { error: "Gagal menyimpan. Hanya pemilik yang bisa mengubah." };
   if (cur?.kind === "business") {
     // Usaha yang hanya dikelola (SQL 036).

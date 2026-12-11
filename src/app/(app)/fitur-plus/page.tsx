@@ -30,6 +30,7 @@ export default async function FiturPlusPage() {
         ["📁", "Aktivitas", "Bagi tugas, pantau progres, ajak anggota (anggota gratis tetap bisa ikut).", "/tim"],
         ["✅", "Checklist bergrup + bukti", "Poin per grup dengan CC & deadline, wajib bukti foto/video/link/lokasi.", "/tim"],
         ["🟡", "ACC atasan", "Hasil kerja dicek atasan dulu: Setujui, atau Kembalikan dengan catatan.", "/tim"],
+        ["💰", "Uang dari tugas", "1 buku keuangan untuk beberapa aktivitas. Tim isi uang masuk/keluar saat tugas selesai, tanpa lihat saldo.", "/tim"],
         ["📄", "Laporan untuk atasan", "PDF & PowerPoint rapi sekali klik, bisa dikirim otomatis tiap minggu/bulan.", "/tim"],
         ["🗓️", "Acara + Google Calendar", "Undang orang, pengingat otomatis, muncul di kalender HP.", "/tim/acara"],
       ],
