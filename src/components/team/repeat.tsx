@@ -5,13 +5,13 @@ import { saveRepeat } from "@/app/actions/team";
 import { AccCheckbox } from "@/components/team/forms";
 import { DAY_SHORT, type RepeatFreq } from "@/lib/repeat";
 import { HEAD_RE } from "@/lib/checklist";
-import { PROOF_KIND_LIST, PROOF_KINDS, splitProof, withProof } from "@/lib/proof";
+import { PROOF_KIND_LIST, PROOF_KINDS, formatLine, parseLine, type LineMeta } from "@/lib/proof";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
 import type { FormState } from "@/app/actions/auth";
 
 export type ChecklistTpl = { id: string; name: string; items: string[] };
-type Opt = { id: string; name: string };
+type Opt = { id: string; name: string; /** username, untuk CC di teks poin. */ u?: string | null };
 
 /**
  * Pilihan "Ulangi" untuk tugas: sekali saja / setiap hari / hari tertentu / setiap bulan,
@@ -24,6 +24,7 @@ export function RepeatFields({
   withItems = true,
   onChange,
   allowNone = true,
+  people,
 }: {
   d?: { freq?: RepeatFreq | null; days?: number[]; items?: string[] };
   templates?: ChecklistTpl[];
@@ -32,6 +33,8 @@ export function RepeatFields({
   withItems?: boolean;
   onChange?: (freq: string) => void;
   allowNone?: boolean;
+  /** Anggota aktif, untuk CC per poin. */
+  people?: Opt[];
 }) {
   const [freq, setFreq] = useState<string>(d?.freq ?? (allowNone ? "" : "daily"));
   const [days, setDays] = useState<number[]>(d?.days?.length ? d.days : [startDay]);
@@ -85,7 +88,7 @@ export function RepeatFields({
           </div>
           <textarea name="repeat_items" rows={3} value={items} onChange={(e) => setItems(e.target.value)} className="input mt-2 text-sm" placeholder={"Satu poin per baris. Awali # untuk judul grup, mis.\n# Konten\nUpload Instagram (bukti: link)\nUpload TikTok\n# Kebersihan\nMenyapu toko (bukti: foto)"} maxLength={4000} />
           <p className="mt-1 text-[11px] text-muted">Tulis <b># Judul</b> untuk membuat grup. Tiap jadwal, tugas ini muncul sendiri di Hari ini orang yang mengerjakan, lengkap dengan checklist kosong.</p>
-          <ProofPicker text={items} onChange={setItems} />
+          <PointPicker text={items} onChange={setItems} people={people} />
         </div>
       )}
     </div>
@@ -93,38 +96,63 @@ export function RepeatFields({
 }
 
 /**
- * Wajib bukti per poin untuk checklist tugas rutin / template (SQL 068).
- * Pilihan disimpan sebagai teks "(bukti: foto)" di akhir poin, jadi ikut ke setiap jadwal berikutnya.
+ * Pengaturan per poin untuk checklist tugas rutin: wajib bukti, CC orang, deadline (SQL 068/069).
+ * Disimpan sebagai teks di akhir poin, mis. "(bukti: foto) (cc: @rina) (deadline: +1 hari)", jadi ikut ke setiap jadwal berikutnya.
  */
-function ProofPicker({ text, onChange }: { text: string; onChange: (v: string) => void }) {
+function PointPicker({ text, onChange, people = [] }: { text: string; onChange: (v: string) => void; people?: Opt[] }) {
   const lines = text.split(/\r?\n/);
   const rows = lines.map((l, i) => ({ i, raw: l.trim() })).filter((r) => r.raw && !HEAD_RE.test(r.raw));
   if (!rows.length) return null;
-  const set = (i: number, kind: string) => {
+  const ccOf = (p: Opt) => (p.u ? `@${p.u}` : p.id);
+  const set = (i: number, patch: Partial<LineMeta>) => {
     const next = [...lines];
-    next[i] = withProof(splitProof(next[i].trim()).title, kind || null);
+    next[i] = formatLine({ ...parseLine(next[i]), ...patch });
     onChange(next.join("\n"));
   };
   return (
-    <div className="mt-2 space-y-1.5 rounded-lg bg-paper p-2.5">
-      <p className="text-[11px] font-bold text-heading">📷 Wajib bukti per poin (ikut setiap hari)</p>
+    <div className="mt-2 space-y-2 rounded-lg bg-paper p-2.5">
+      <p className="text-[11px] font-bold text-heading">⚙️ Pengaturan tiap poin (ikut setiap jadwal)</p>
       {rows.map((r) => {
-        const { title, kind } = splitProof(r.raw);
+        const m = parseLine(r.raw);
+        const who = m.cc ? people.find((p) => ccOf(p).toLowerCase() === m.cc!.toLowerCase() || p.id === m.cc) : undefined;
         return (
-          <div key={r.i} className="flex items-center gap-2">
-            <span className="min-w-0 flex-1 truncate text-xs text-ink">{title.replace(/^[-•*\d.)\s]+/, "")}</span>
-            <select value={kind ?? ""} onChange={(e) => set(r.i, e.target.value)} className="input h-8 w-36 shrink-0 py-0 text-xs" aria-label={`Wajib bukti untuk ${title}`}>
-              <option value="">Tidak perlu bukti</option>
-              {PROOF_KIND_LIST.map((k) => (
-                <option key={k} value={k}>
-                  {PROOF_KINDS[k].icon} {PROOF_KINDS[k].label}
-                </option>
-              ))}
-            </select>
+          <div key={r.i} className="space-y-1 border-b border-line/70 pb-2 last:border-0 last:pb-0">
+            <p className="truncate text-xs font-semibold text-ink">{m.title.replace(/^[-•*\d.)\s]+/, "")}</p>
+            <div className="flex flex-wrap gap-1.5">
+              <select value={m.kind ?? ""} onChange={(e) => set(r.i, { kind: (e.target.value || null) as LineMeta["kind"] })} className="input h-8 w-auto py-0 text-xs" aria-label={`Wajib bukti untuk ${m.title}`}>
+                <option value="">Tanpa bukti</option>
+                {PROOF_KIND_LIST.map((k) => (
+                  <option key={k} value={k}>
+                    {PROOF_KINDS[k].icon} Bukti {PROOF_KINDS[k].label.toLowerCase()}
+                  </option>
+                ))}
+              </select>
+              {people.length > 0 && (
+                <select value={who?.id ?? (m.cc ? "?" : "")} onChange={(e) => set(r.i, { cc: e.target.value ? ccOf(people.find((p) => p.id === e.target.value)!) : null })} className="input h-8 w-auto py-0 text-xs" aria-label={`CC untuk ${m.title}`}>
+                  <option value="">Tanpa CC</option>
+                  {m.cc && !who && <option value="?">👤 {m.cc}</option>}
+                  {people.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      👤 {p.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+              <select value={m.due == null ? "" : String(m.due)} onChange={(e) => set(r.i, { due: e.target.value === "" ? null : Number(e.target.value) })} className="input h-8 w-auto py-0 text-xs" aria-label={`Deadline untuk ${m.title}`}>
+                <option value="">Tanpa deadline</option>
+                <option value="0">⏰ Hari itu juga</option>
+                {[1, 2, 3, 7].map((n) => (
+                  <option key={n} value={n}>
+                    ⏰ {n} hari kemudian
+                  </option>
+                ))}
+                {m.due != null && ![0, 1, 2, 3, 7].includes(m.due) && <option value={m.due}>⏰ {m.due} hari kemudian</option>}
+              </select>
+            </div>
           </div>
         );
       })}
-      <p className="text-[10px] text-muted">Poin wajib bukti baru bisa dicentang setelah foto / link / catatan dll. diisi.</p>
+      <p className="text-[10px] text-muted">Poin wajib bukti baru bisa dicentang setelah buktinya diisi. Orang yang di-CC dapat poinnya di Hari ini-nya setiap jadwal.</p>
     </div>
   );
 }
@@ -204,7 +232,7 @@ export function RepeatRuleForm({
       )}
       <div>
         <span className="label">Jadwal</span>
-        <RepeatFields d={rule} templates={templates} allowNone={false} />
+        <RepeatFields d={rule} templates={templates} allowNone={false} people={people} />
       </div>
       <div className="flex flex-wrap items-center gap-4">
         <label className="flex items-center gap-2 text-sm font-semibold text-heading">

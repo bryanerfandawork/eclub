@@ -103,7 +103,7 @@ export default async function RepeatPage({ params }: { params: Promise<{ id: str
                 <RepeatRuleForm
                   ws={id}
                   rule={rule}
-                  people={people.filter((p) => p.status === "active").map((p) => ({ id: p.user_id, name: p.user_id === me ? `${personName(p)} (saya)` : personName(p) }))}
+                  people={people.filter((p) => p.status === "active").map((p) => ({ id: p.user_id, u: p.username, name: p.user_id === me ? `${personName(p)} (saya)` : personName(p) }))}
                   sections={sections?.map((x) => ({ id: x.id, name: x.name })) ?? null}
                   level={L}
                   templates={tpls}
