@@ -28,6 +28,7 @@ export default async function FiturPlusPage() {
       note: "Untuk usaha, project, kuliah, komunitas, pengajian, atau keluarga.",
       items: [
         ["📁", "Aktivitas", "Bagi tugas, pantau progres, ajak anggota (anggota gratis tetap bisa ikut).", "/tim"],
+        ["📄", "Laporan untuk atasan", "PDF & PowerPoint rapi sekali klik, bisa dikirim otomatis tiap minggu/bulan.", "/tim"],
         ["🗓️", "Acara + Google Calendar", "Undang orang, pengingat otomatis, muncul di kalender HP.", "/tim/acara"],
       ],
     },
