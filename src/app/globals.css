@@ -66,3 +66,24 @@ body {
 .cv-doc .cv-h { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; border-bottom: 1px solid #999; padding-bottom: 2px; }
 @page cv { size: A4; margin: 14mm; }
 @media print { .cv-doc { page: cv; } }
+
+/* Tombol form yang sedang diproses (lihat components/form-busy.tsx). */
+button[data-busy] { cursor: progress; opacity: .7; }
+button[data-busy]:not(:has(.animate-spin))::after {
+  content: "";
+  display: inline-block;
+  width: .9em;
+  height: .9em;
+  margin-left: .45em;
+  vertical-align: -0.1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 9999px;
+  animation: eclubspin .7s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes eclubspin { to { transform: rotate(360deg); } }
+@keyframes toastin {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
