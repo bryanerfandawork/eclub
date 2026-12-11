@@ -16,6 +16,8 @@ import { NoticeBell } from "./notice-bell";
 import { PlanBadge } from "./plan-badge";
 import { InstallPrompt } from "./install-prompt";
 import { NavProgress } from "./nav-progress";
+import { FormBusy } from "./form-busy";
+import { Toaster } from "./toast";
 import { Suspense } from "react";
 import { Logo } from "./logo";
 import { StepBar, StepNext } from "./step-bar";
@@ -89,7 +91,9 @@ export function AppShell({
     <div className="min-h-dvh lg:pl-[264px] print:pl-0">
       <Suspense fallback={null}>
         <NavProgress />
+        <Toaster />
       </Suspense>
+      <FormBusy />
       {/* Sidebar desktop */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden print:!hidden w-[264px] flex-col border-r border-line bg-white lg:flex">
         <div className="flex items-center justify-between gap-2 px-6 pt-6 pb-4">

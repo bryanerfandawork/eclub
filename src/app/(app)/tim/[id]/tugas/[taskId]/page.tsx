@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { getAgendaAllowance } from "@/lib/agenda";
-import { notFound } from "next/navigation";
 import { ArrowLeft, CheckCircle2, ChevronDown, Pencil, ListChecks, MessageCircle, Play, Trash2 } from "lucide-react";
-import { archiveTask, ccItem, decideDelete, deleteComment, deleteItem, deleteTask, rescheduleTask, setTaskStatus, toggleItem } from "@/app/actions/team";
+import { archiveTask, ccItem, decideDelete, deleteComment, deleteItem, rescheduleTask, setTaskStatus, toggleItem } from "@/app/actions/team";
 import { getDreams } from "@/lib/data";
 import { getPockets } from "@/lib/finance-server";
 import { rupiah } from "@/lib/format";
@@ -10,6 +9,7 @@ import { Sparkles } from "lucide-react";
 import { PendingButton } from "@/components/pending-button";
 import { AccDecideForm } from "@/components/team/acc";
 import { createClient } from "@/lib/supabase/server";
+import { DeleteTaskButton } from "@/components/team/delete-task";
 import { CommentForm, DoneForm, EditTaskForm, ItemForm, ResultForm } from "@/components/team/forms";
 import { ChecklistEditor, ChecklistTemplates } from "@/components/team/templates";
 import { canManage, getTemplates, getTask, isLate, levelName, onTask, personName } from "@/lib/team";
@@ -26,7 +26,18 @@ const waktu = (iso: string) => new Date(iso).toLocaleString("id-ID", { day: "num
 export default async function TaskPage({ params, searchParams }: { params: Promise<{ id: string; taskId: string }>; searchParams: Promise<{ selesai?: string; belum?: string }> }) {
   const [{ id, taskId }, sp] = await Promise.all([params, searchParams]);
   const data = await getTask(id, taskId);
-  if (!data) notFound();
+  // Tugas yang sudah dihapus (atau tidak bisa dibuka lagi): pesan ramah, bukan "halaman tidak ditemukan".
+  if (!data)
+    return (
+      <div className="mx-auto max-w-md py-16 text-center">
+        <p className="text-4xl">🗑️</p>
+        <h1 className="mt-3 text-xl font-bold text-ink">Tugas ini sudah tidak ada</h1>
+        <p className="mt-2 text-sm text-muted">Kemungkinan sudah dihapus, atau Anda tidak lagi menjadi anggota aktivitas ini.</p>
+        <Link href={`/tim/${id}`} className="btn-primary mt-6 inline-flex">
+          <ArrowLeft className="h-4 w-4" /> Kembali ke aktivitas
+        </Link>
+      </div>
+    );
   const { ws, task: t, people, role, me, list, sections, goals, taskItems, collab, repeats, tasks } = data;
   const L = levelName(ws);
   const today = todayJakarta();
@@ -462,13 +473,9 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                 acc={ws.approval === "some"}
               />
               {owner || !t.delete_requested_by ? (
-                <form action={deleteTask} className="mt-5 border-t border-line pt-4">
-                  <input type="hidden" name="ws" value={id} />
-                  <input type="hidden" name="id" value={t.id} />
-                  <PendingButton className="flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-danger">
-                    <Trash2 className="h-4 w-4" /> {owner ? "Hapus tugas ini" : "Minta izin hapus ke pemilik"}
-                  </PendingButton>
-                </form>
+                <div className="mt-5 border-t border-line pt-4">
+                  <DeleteTaskButton ws={id} id={t.id} owner={owner} />
+                </div>
               ) : (
                 <div className="mt-5 rounded-2xl bg-paper p-3 text-sm">
                   <p className="text-muted">⏳ Menunggu izin pemilik untuk menghapus tugas ini.</p>
