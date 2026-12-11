@@ -2,24 +2,25 @@ import Link from "next/link";
 import { ArrowLeft, BookOpen, ChevronRight, FileSpreadsheet, GraduationCap } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { getBooks, getPockets } from "@/lib/finance-server";
-import { getAdvances, getAssets, getNetWorth } from "@/lib/networth-server";
+import { getAdvances, getAssets, getHolds, getNetWorth } from "@/lib/networth-server";
 import { BOOK_EMOJI } from "@/lib/finance";
 import { GROUP_LABEL, groupOf, nowValue, paperGain, type AssetGroup } from "@/lib/networth";
 import { getAccount, getLimit, isAdmin } from "@/lib/plans";
 import { listArticles } from "@/lib/articles";
 import { listCourses } from "@/lib/lms";
 import { rupiah } from "@/lib/format";
-import { AddAsset, AdvanceActions, AssetRow } from "./client";
+import { AddAsset, AdvanceActions, AssetRow, HoldActions } from "./client";
 
 export const metadata = { title: "Kekayaan Bersih" };
 
 const LEARN = /invest|saham|emas|reksa|deposito|aset|pasif|passive|spread|kekayaan|dividen/i;
 
 export default async function KekayaanPage() {
-  const [nw, { assets, ready, live }, adv, pockets, books, acc, limit, articles, courses] = await Promise.all([
+  const [nw, { assets, ready, live }, adv, held, pockets, books, acc, limit, articles, courses] = await Promise.all([
     getNetWorth(),
     getAssets(),
     getAdvances(),
+    getHolds(),
     getPockets(),
     getBooks(),
     getAccount(),
@@ -43,6 +44,7 @@ export default async function KekayaanPage() {
     { label: "Investasi", value: nw.invest, emoji: "📈" },
     { label: "Aset lain", value: nw.other, emoji: "🏠" },
     { label: "Utang & tagihan", value: -nw.debt, emoji: "💳", tone: "text-danger" },
+    ...(nw.held > 0 ? [{ label: "Uang usaha di kantong pribadi", value: -nw.held, emoji: "📲", tone: "text-danger", hint: "Pemasukan usaha yang diterima di rekening pribadi dan belum disetor. Sudah ikut di saldo kantong, jadi dikurangkan di sini." }] : []),
   ];
   const maxPart = Math.max(1, ...parts.map((p) => Math.abs(p.value)));
 
@@ -78,7 +80,7 @@ export default async function KekayaanPage() {
               <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-paper">
                 <div className={`h-full rounded-full ${p.value < 0 ? "bg-danger/70" : "bg-gold"}`} style={{ width: `${(Math.abs(p.value) / maxPart) * 100}%` }} />
               </div>
-              {p.hint && p.value > 0 && <p className="mt-0.5 text-[11px] text-muted">{p.hint}</p>}
+              {p.hint && p.value !== 0 && <p className="mt-0.5 text-[11px] text-muted">{p.hint}</p>}
             </li>
           ))}
         </ul>
@@ -103,6 +105,28 @@ export default async function KekayaanPage() {
                     <span className="font-bold text-heading">{rupiah(left)}</span>
                   </div>
                   {b && b.role !== "recorder" && biz.length > 0 && <AdvanceActions bookId={bookId} left={left} bizPockets={biz} personal={personal} />}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      {held.size > 0 && (
+        <section className="card mt-4 p-5">
+          <h2 className="font-bold text-heading">📲 Uang usaha di kantong pribadi</h2>
+          <p className="mt-0.5 text-xs text-muted">Pemasukan buku usaha/keluarga yang diterima di rekening atau dompet pribadi Anda. Uangnya milik buku tersebut sampai disetor.</p>
+          <ul className="mt-3 space-y-4">
+            {[...held.entries()].map(([bookId, left]) => {
+              const b = books.find((x) => x.id === bookId);
+              const biz = pockets.filter((p) => p.book_id === bookId).map((p) => ({ id: p.id, name: p.name, balance: p.balance }));
+              return (
+                <li key={bookId} className="rounded-2xl bg-paper p-3.5">
+                  <div className="flex items-center justify-between text-sm">
+                    <Link href={`/keuangan?b=${bookId}`} className="font-semibold text-heading hover:text-brand">{BOOK_EMOJI[b?.kind ?? "business"]} {b?.name ?? "Usaha"}</Link>
+                    <span className="font-bold text-heading">{rupiah(left)}</span>
+                  </div>
+                  {b && b.role !== "recorder" && biz.length > 0 && <HoldActions bookId={bookId} left={left} bizPockets={biz} personal={personal} owner={b.role === "owner"} />}
                 </li>
               );
             })}

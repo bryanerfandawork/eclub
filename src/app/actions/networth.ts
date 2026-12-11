@@ -49,6 +49,31 @@ export async function advanceToCapital(_: FormState, fd: FormData): Promise<Form
   return { message: "Dicatat sebagai tambahan modal ✓" };
 }
 
+// ---------------------------------------------------------------- Uang usaha di kantong pribadi (SQL 071)
+const holdErr = (m: string) => (/fin_hold|function|schema cache/i.test(m) ? "Fitur ini aktif setelah SQL 071 dijalankan." : m);
+
+export async function depositHold(_: FormState, fd: FormData): Promise<FormState> {
+  if (isDemoMode) return DEMO;
+  const supabase = await createClient();
+  const amount = money(fd.get("amount"));
+  if (!amount) return { error: "Isi nominalnya dulu." };
+  const { error } = await supabase.rpc("fin_hold_deposit", { p_book: String(fd.get("book_id")), p_from: String(fd.get("from")), p_to: String(fd.get("to")), p_amount: amount });
+  if (error) return { error: holdErr(error.message) };
+  refresh();
+  return { message: "Sudah disetor ke usaha ✓" };
+}
+
+export async function drawHold(_: FormState, fd: FormData): Promise<FormState> {
+  if (isDemoMode) return DEMO;
+  const supabase = await createClient();
+  const amount = money(fd.get("amount"));
+  if (!amount) return { error: "Isi nominalnya dulu." };
+  const { error } = await supabase.rpc("fin_hold_draw", { p_book: String(fd.get("book_id")), p_amount: amount });
+  if (error) return { error: holdErr(error.message) };
+  refresh();
+  return { message: "Dicatat sudah diambil ✓" };
+}
+
 // ---------------------------------------------------------------- Aset & investasi
 export async function addAsset(_: FormState, fd: FormData): Promise<FormState> {
   if (isDemoMode) return DEMO;

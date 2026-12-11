@@ -71,7 +71,8 @@ export function BatchSheet({
   const [saved, setSaved] = useState(0);
   const [allDone, setAllDone] = useState(false);
   const set = (id: number, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.id === id ? fixCat({ ...r, ...patch, err: undefined }) : r)));
-  const canPay = (r: Row) => r.kind === "out" && !!r.group && managed.has(r.group) && personal.length > 0;
+  // Keluar: talangan. Masuk: diterima di kantong pribadi (SQL 071).
+  const canPay = (r: Row) => (r.kind === "out" || r.kind === "in") && !!r.group && managed.has(r.group) && personal.length > 0;
   const picked = rows.filter((r) => r.on);
   const total = (k: "in" | "out") => picked.filter((r) => r.kind === k).reduce((n, r) => n + r.amount, 0);
   // Dari foto nota: bandingkan jumlah semua baris dengan total di nota.
@@ -290,12 +291,13 @@ export function BatchSheet({
                       <option key={p.id} value={p.id}>{p.name}</option>
                     ))}
                     {pay && personal.map((p) => (
-                      <option key={p.id} value={`p:${p.id}`}>{p.name} · uang pribadi (talangan)</option>
+                      <option key={p.id} value={`p:${p.id}`}>{p.name} · {r.kind === "in" ? "diterima di uang pribadi" : "uang pribadi (talangan)"}</option>
                     ))}
                   </select>
                 </label>
               )}
-              {pay && r.pay && rows.findIndex((x) => canPay(x) && x.pay) === i && <p className="mt-1.5 text-[11px] text-muted">🤝 Talangan: tetap masuk laporan {g.label}, dan {g.label} tercatat berutang ke Anda.</p>}
+              {pay && r.pay && r.kind === "out" && rows.findIndex((x) => canPay(x) && x.pay && x.kind === "out") === i && <p className="mt-1.5 text-[11px] text-muted">🤝 Talangan: tetap masuk laporan {g.label}, dan {g.label} tercatat berutang ke Anda.</p>}
+              {pay && r.pay && r.kind === "in" && rows.findIndex((x) => canPay(x) && x.pay && x.kind === "in") === i && <p className="mt-1.5 text-[11px] text-muted">📲 Diterima di uang pribadi: tetap masuk laporan {g.label}, dan tercatat sebagai uang {g.label} yang belum disetor.</p>}
               {r.err && <p className="mt-2 text-xs font-semibold text-brand">{r.err}</p>}
             </div>
           );

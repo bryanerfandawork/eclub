@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { Search } from "lucide-react";
-import { addAsset, advanceToCapital, assetIncome, deleteAsset, repayAdvance, sellAsset, topUpAsset, updateAssetValue } from "@/app/actions/networth";
+import { addAsset, advanceToCapital, assetIncome, deleteAsset, depositHold, drawHold, repayAdvance, sellAsset, topUpAsset, updateAssetValue } from "@/app/actions/networth";
 import { MoneyInput } from "@/components/money-input";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
@@ -55,6 +55,44 @@ export function AdvanceActions({ bookId, left, bizPockets, personal }: { bookId:
             </div>
           ) : (
             <p className="text-xs text-muted">Talangan ini tidak perlu dikembalikan. Uang Anda dianggap sebagai modal tambahan di usaha, jadi piutang pribadi berkurang.</p>
+          )}
+          <FormMessage state={state} />
+          <SubmitButton className="btn-primary w-full py-2.5">Simpan</SubmitButton>
+        </form>
+      )}
+    </div>
+  );
+}
+
+/** Uang usaha yang diterima di kantong pribadi: setor ke usaha atau anggap sudah diambil (SQL 071). */
+export function HoldActions({ bookId, left, bizPockets, personal, owner }: { bookId: string; left: number; bizPockets: PocketOpt[]; personal: PocketOpt[]; owner: boolean }) {
+  const [mode, setMode] = useState<"" | "deposit" | "draw">("");
+  const [s1, deposit] = useActionState<FormState, FormData>(depositHold, {});
+  const [s2, draw] = useActionState<FormState, FormData>(drawHold, {});
+  const state = mode === "deposit" ? s1 : s2;
+  return (
+    <div className="mt-3">
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={() => setMode(mode === "deposit" ? "" : "deposit")} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${mode === "deposit" ? "border-brand bg-brand text-white" : "border-line bg-white text-ink"}`}>
+          🏦 Setor ke usaha
+        </button>
+        {owner && (
+          <button type="button" onClick={() => setMode(mode === "draw" ? "" : "draw")} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${mode === "draw" ? "border-brand bg-brand text-white" : "border-line bg-white text-ink"}`}>
+            🧑‍💼 Anggap sudah saya ambil
+          </button>
+        )}
+      </div>
+      {mode && (
+        <form action={mode === "deposit" ? deposit : draw} className="mt-3 space-y-2.5 rounded-2xl bg-white p-3 ring-1 ring-line">
+          <input type="hidden" name="book_id" value={bookId} />
+          <MoneyInput name="amount" defaultValue={left} />
+          {mode === "deposit" ? (
+            <div className="grid gap-2 sm:grid-cols-2">
+              <PocketSelect pockets={personal} name="from" label="Diambil dari kantong pribadi" />
+              <PocketSelect pockets={bizPockets} name="to" label="Masuk ke kas usaha" />
+            </div>
+          ) : (
+            <p className="text-xs text-muted">Uang ini tidak disetor. Dianggap sudah Anda ambil dari usaha (seperti gaji diri), jadi tetap di kantong pribadi dan menjadi milik Anda.</p>
           )}
           <FormMessage state={state} />
           <SubmitButton className="btn-primary w-full py-2.5">Simpan</SubmitButton>

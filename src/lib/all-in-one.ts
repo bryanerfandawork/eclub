@@ -41,7 +41,7 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "Catat banyak transaksi sekaligus, cukup diketik" },
       { name: "Foto nota, semua barang terinci otomatis", tier: "Pro AI", ai: true },
       { name: "Bukti & nota tersimpan di Google Drive Anda", feature: "drive_upload" },
-      { name: "Talangan uang pribadi untuk usaha" },
+      { name: "Talangan & uang usaha di rekening pribadi" },
       { name: "Tagihan, cicilan & piutang + pengingat" },
       { name: "Kas bersama: kantor, RT, arisan, infaq", tier: "Plus" },
       { name: "Kekayaan bersih: emas, saham, kripto", tier: "Plus" },
