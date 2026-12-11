@@ -8,6 +8,7 @@ const TABS = [
   { href: "/admin/pengguna", label: "Pengguna" },
   { href: "/admin/kursus", label: "Course" },
   { href: "/admin/artikel", label: "Artikel" },
+  { href: "/admin/keuangan", label: "Keuangan", superOnly: true },
   { href: "/admin/pesanan", label: "Pesanan" },
   { href: "/admin/jadwal", label: "Mentoring & Event" },
   { href: "/admin/affiliate", label: "Affiliate" },
@@ -19,11 +20,11 @@ const TABS = [
   { href: "/admin/testimoni", label: "Testimoni" },
 ];
 
-export function AdminTabs() {
+export function AdminTabs({ superAdmin = false }: { superAdmin?: boolean }) {
   const path = usePathname();
   return (
     <nav className="flex gap-1 overflow-x-auto rounded-xl border border-line bg-white p-1">
-      {TABS.map((t) => (
+      {TABS.filter((t) => superAdmin || !("superOnly" in t)).map((t) => (
         <Link
           key={t.href}
           href={t.href}

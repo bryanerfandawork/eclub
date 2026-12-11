@@ -20,7 +20,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           Kembali ke aplikasi
         </Link>
       </div>
-      <AdminTabs />
+      <AdminTabs superAdmin={account.role === "super_admin"} />
       <div className="mt-6">{children}</div>
     </>
   );
