@@ -111,7 +111,7 @@ export default async function DreamDetailPage({ params, searchParams }: { params
                 </form>
                 <span className={`flex-1 text-[15px] ${a.done ? "text-muted line-through" : "text-ink"}`}>{a.title}</span>
                 {!a.done && d.status === "active" && <QuickPlan compact title={a.title} date={todayJakarta()} dreamId={d.id} label="Kerjakan hari ini" />}
-                <form action={deleteAction}>
+                <form action={deleteAction} data-confirm="Yakin hapus langkah ini?">
                   <input type="hidden" name="id" value={a.id} />
                   <button className="rounded-lg p-1.5 text-muted opacity-60 hover:bg-paper hover:text-danger lg:opacity-0 lg:group-hover:opacity-100" aria-label="Hapus langkah">
                     <Trash2 className="h-4 w-4" />
@@ -156,7 +156,7 @@ export default async function DreamDetailPage({ params, searchParams }: { params
                 </form>
               ))}
             </div>
-            <form action={deleteDream} className="mt-5 border-t border-line pt-4">
+            <form action={deleteDream} data-confirm="Yakin hapus mimpi ini? Langkah-langkahnya ikut terhapus." className="mt-5 border-t border-line pt-4">
               <input type="hidden" name="id" value={d.id} />
               <button className="flex items-center gap-2 text-sm font-medium text-danger/80 hover:text-danger">
                 <Trash2 className="h-4 w-4" /> Hapus mimpi ini

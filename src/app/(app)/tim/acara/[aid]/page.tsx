@@ -120,7 +120,7 @@ export default async function AgendaDetail({ params, searchParams }: { params: P
               </span>
               <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${g.status === "going" ? "bg-success/10 text-success" : g.status === "declined" ? "bg-danger/10 text-danger" : "bg-paper text-muted"}`}>{GUEST_LABEL[g.status as GuestStatus]}</span>
               {(mine || g.user_id === me) && (
-                <form action={removeGuest}>
+                <form action={removeGuest} data-confirm="Yakin hapus tamu ini dari acara?">
                   <input type="hidden" name="id" value={a.id} />
                   <input type="hidden" name="user" value={g.user_id} />
                   <PendingButton className="grid h-7 w-7 place-items-center rounded-lg text-muted hover:text-danger" aria-label={g.user_id === me ? "Keluar dari acara" : "Keluarkan"} title={g.user_id === me ? "Keluar dari acara" : "Keluarkan"}>
@@ -167,7 +167,7 @@ export default async function AgendaDetail({ params, searchParams }: { params: P
               today={todayJakarta()}
             />
           </div>
-          <form action={deleteAgenda} className="mt-4 border-t border-line pt-3">
+          <form action={deleteAgenda} data-confirm="Yakin hapus acara ini?" className="mt-4 border-t border-line pt-3">
             <input type="hidden" name="id" value={a.id} />
             <PendingButton className="inline-flex items-center gap-1.5 text-sm font-semibold text-danger">
               <Trash2 className="h-4 w-4" /> Hapus acara{guests.length ? " (tamu diberi tahu)" : ""}

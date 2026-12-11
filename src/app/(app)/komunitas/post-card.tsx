@@ -62,7 +62,7 @@ export function PostCard({ p, uid, staff, full }: { p: Post; uid: string | null;
             </form>
           )}
           {(staff || p.user_id === uid) && (
-            <form action={deletePost}>
+            <form action={deletePost} data-confirm="Yakin hapus postingan ini?">
               <input type="hidden" name="id" value={p.id} />
               <button className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-paper hover:text-danger" title="Hapus">
                 <Trash2 className="h-4 w-4" />

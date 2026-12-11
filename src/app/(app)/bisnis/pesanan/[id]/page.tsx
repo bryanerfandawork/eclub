@@ -95,7 +95,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                     <input type="hidden" name="status" value="new" />
                     <button className="btn-ghost w-full">Aktifkan lagi</button>
                   </form>
-                  <form action={deleteOrder} className="flex-1">
+                  <form action={deleteOrder} data-confirm="Yakin hapus pesanan ini?" className="flex-1">
                     <input type="hidden" name="id" value={order.id} />
                     <button className="btn-ghost w-full text-danger">Hapus</button>
                   </form>

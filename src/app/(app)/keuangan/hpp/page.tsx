@@ -51,7 +51,7 @@ export default async function HppPage({ searchParams }: { searchParams: Promise<
                       HPP {rupiah(p.hpp)} · jual {rupiah(p.price)} · untung {m}%
                     </span>
                   </Link>
-                  <DeleteTx id={p.id} action={deleteProduct} />
+                  <DeleteTx id={p.id} action={deleteProduct} message="Yakin hapus produk ini?" />
                 </li>
               );
             })}

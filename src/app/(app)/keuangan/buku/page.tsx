@@ -108,7 +108,7 @@ export default async function BukuPage({ searchParams }: { searchParams: Promise
                           </span>
                         </span>
                         {p.role !== "owner" && (b.mine || p.user_id === me.user?.id) && (
-                          <form action={removeBookMember}>
+                          <form action={removeBookMember} data-confirm={p.user_id === me.user?.id ? "Yakin keluar dari buku ini?" : p.status === "invited" ? "Batalkan undangan ini?" : "Yakin keluarkan anggota ini dari buku?"} data-confirm-ok={p.user_id === me.user?.id ? "Ya, keluar" : p.status === "invited" ? "Ya, batalkan" : "Ya, keluarkan"}>
                             <input type="hidden" name="book_id" value={b.id} />
                             <input type="hidden" name="user_id" value={p.user_id} />
                             <button className="rounded-lg px-2 py-1 text-xs font-semibold text-muted hover:bg-paper hover:text-danger">

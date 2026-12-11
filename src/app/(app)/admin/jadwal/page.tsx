@@ -59,7 +59,7 @@ export default async function AdminJadwal() {
                   )}
                 </span>
                 {!s.booking && (
-                  <form action={adminDeleteSlot}>
+                  <form action={adminDeleteSlot} data-confirm="Yakin hapus jadwal ini?">
                     <input type="hidden" name="id" value={s.id} />
                     <button className="btn-ghost py-1.5 text-xs">Hapus</button>
                   </form>
@@ -96,7 +96,7 @@ export default async function AdminJadwal() {
                       <button className="btn-ghost py-1.5 text-xs">Kabari kota via WA</button>
                     </form>
                   )}
-                  <form action={adminDeleteEvent}>
+                  <form action={adminDeleteEvent} data-confirm="Yakin hapus acara ini?">
                     <input type="hidden" name="id" value={e.id} />
                     <button className="btn-ghost py-1.5 text-xs">Hapus</button>
                   </form>

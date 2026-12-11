@@ -81,9 +81,9 @@ export function DebtRow({ d, today, pockets, myName }: { d: Debt; today: string;
         <button type="button" onClick={() => setAct(act === "left" ? "" : "left")} className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${act === "left" ? "border-brand bg-brand text-white" : "border-line text-ink hover:bg-paper"}`}>
           Ubah sisa
         </button>
-        <form action={deleteAsset}>
+        <form action={deleteAsset} data-confirm="Yakin hapus catatan ini? Riwayat transaksi di kantong tetap ada.">
           <input type="hidden" name="id" value={d.id} />
-          <button className="rounded-full px-2.5 py-1 text-[11px] text-muted hover:text-danger" onClick={(e) => { if (!confirm("Hapus catatan ini? Riwayat transaksi di kantong tetap ada.")) e.preventDefault(); }}>
+          <button className="rounded-full px-2.5 py-1 text-[11px] text-muted hover:text-danger">
             Hapus
           </button>
         </form>

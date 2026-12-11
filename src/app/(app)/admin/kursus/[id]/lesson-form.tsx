@@ -86,7 +86,7 @@ export function LessonForm({ courseId, lesson, video, nextSort }: { courseId: st
           <form action={action} className="space-y-3">
             {fields}
           </form>
-          <form action={deleteLesson}>
+          <form action={deleteLesson} data-confirm="Yakin hapus materi ini?">
             <input type="hidden" name="id" value={lesson.id} />
             <input type="hidden" name="course_id" value={courseId} />
             <button className="flex items-center gap-1.5 text-xs font-medium text-danger/80 hover:text-danger">

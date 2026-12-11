@@ -34,7 +34,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
                 <p className="mt-0.5 text-sm whitespace-pre-line text-ink">{c.body}</p>
               </div>
               {(staff || c.user_id === uid) && (
-                <form action={deleteComment}>
+                <form action={deleteComment} data-confirm="Yakin hapus komentar ini?">
                   <input type="hidden" name="id" value={c.id} />
                   <input type="hidden" name="post" value={id} />
                   <button className="grid h-8 w-8 place-items-center rounded-full text-muted hover:text-danger" title="Hapus">

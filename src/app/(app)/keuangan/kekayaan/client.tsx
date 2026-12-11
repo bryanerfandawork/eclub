@@ -325,9 +325,9 @@ export function AssetRow({ a, pockets }: { a: Asset; pockets: PocketOpt[] }) {
             {l}
           </button>
         ))}
-        <form action={deleteAsset}>
+        <form action={deleteAsset} data-confirm="Yakin hapus catatan ini? Riwayat transaksi di kantong tetap ada.">
           <input type="hidden" name="id" value={a.id} />
-          <button className="rounded-full px-2.5 py-1 text-[11px] text-muted hover:text-danger" onClick={(e) => { if (!confirm("Hapus catatan ini? Riwayat transaksi di kantong tetap ada.")) e.preventDefault(); }}>
+          <button className="rounded-full px-2.5 py-1 text-[11px] text-muted hover:text-danger">
             Hapus
           </button>
         </form>

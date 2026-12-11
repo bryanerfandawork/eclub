@@ -77,7 +77,7 @@ export function CustomerList({ customers, history, shopName, shopSlug }: { custo
                     </ul>
                     <div className="flex gap-2">
                       <button type="button" onClick={() => setEdit(c)} className="btn-ghost py-1.5 text-xs"><Pencil className="h-3.5 w-3.5" /> Ubah</button>
-                      <form action={deleteCustomer} onSubmit={(e) => { if (!window.confirm("Hapus pelanggan ini? Riwayat pesanan tetap ada.")) e.preventDefault(); }}>
+                      <form action={deleteCustomer} data-confirm="Yakin hapus pelanggan ini? Riwayat pesanan tetap ada.">
                         <input type="hidden" name="id" value={c.id} />
                         <button className="btn-ghost py-1.5 text-xs text-danger"><Trash2 className="h-3.5 w-3.5" /> Hapus</button>
                       </form>

@@ -237,7 +237,7 @@ export function ActivityTemplates({
               .map((t) => (
                 <li key={t.id} className="flex items-center justify-between gap-2 text-sm">
                   <span className="min-w-0 truncate text-ink">{t.name}</span>
-                  <form action={deleteTemplate}>
+                  <form action={deleteTemplate} data-confirm="Yakin hapus template ini?">
                     <input type="hidden" name="ws" value={ws} />
                     <input type="hidden" name="id" value={t.id} />
                     <button className="text-xs font-semibold text-muted hover:text-danger">Hapus</button>

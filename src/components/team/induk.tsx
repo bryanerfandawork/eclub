@@ -39,7 +39,7 @@ export function ParentCard({ ws, info, choices, plus }: { ws: string; info: Pare
               ? "Pimpinan di sana melihat progres, tugas terlambat, dan target tim ini (baca saja). Tugas tetap dikerjakan di sini."
               : `Dikirim ${tanggalPendek(info.created_at.slice(0, 10))}. Pemilik aktivitas induk akan mendapat notifikasi.`}
           </p>
-          <form action={removeLink} className="mt-3">
+          <form action={removeLink} className="mt-3" data-confirm={info.status === "active" ? "Yakin lepas dari aktivitas induk?" : "Batalkan permintaan ini?"} data-confirm-ok={info.status === "active" ? "Ya, lepas" : "Ya, batalkan"}>
             <input type="hidden" name="child" value={ws} />
             <PendingButton className="btn-ghost text-sm">{info.status === "active" ? "Lepas dari aktivitas induk" : "Batalkan permintaan"}</PendingButton>
           </form>
@@ -254,7 +254,7 @@ export function ChildrenPanel({ ws, data, owner, goals, inviteUrl, pro }: { ws: 
                   {active.map((c) => (
                     <li key={c.id} className="flex items-center justify-between gap-2">
                       <span className="truncate text-heading">{c.name}</span>
-                      <form action={removeLink}>
+                      <form action={removeLink} data-confirm={`Yakin lepas tim ${c.name} dari aktivitas ini?`} data-confirm-ok="Ya, lepas">
                         <input type="hidden" name="ws" value={ws} />
                         <input type="hidden" name="child" value={c.id} />
                         <PendingButton className="rounded-lg px-2 py-1 text-xs text-muted hover:text-danger">Lepas</PendingButton>

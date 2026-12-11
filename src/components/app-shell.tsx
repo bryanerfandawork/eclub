@@ -18,6 +18,7 @@ import { PlanBadge } from "./plan-badge";
 import { InstallPrompt } from "./install-prompt";
 import { NavProgress } from "./nav-progress";
 import { FormBusy } from "./form-busy";
+import { ConfirmHost } from "./confirm";
 import { Toaster } from "./toast";
 import { Suspense } from "react";
 import { Logo } from "./logo";
@@ -100,6 +101,7 @@ export function AppShell({
         <WelcomeTour auto={tour} lite={lite} name={name} />
       </Suspense>
       <FormBusy />
+      <ConfirmHost />
       {/* Sidebar desktop */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden print:!hidden w-[264px] flex-col border-r border-line bg-white lg:flex">
         <div className="flex items-center justify-between gap-2 px-6 pt-6 pb-4">

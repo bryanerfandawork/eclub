@@ -128,7 +128,7 @@ export default async function RepeatPage({ params }: { params: Promise<{ id: str
                   </PendingButton>
                 </form>
                 {owner && (
-                  <form action={deleteRepeat}>
+                  <form action={deleteRepeat} data-confirm="Yakin hapus tugas rutin ini? Tugas yang sudah dibuat tetap ada.">
                     <input type="hidden" name="ws" value={id} />
                     <input type="hidden" name="id" value={rule.id} />
                     <PendingButton className="flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-danger">
