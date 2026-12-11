@@ -57,7 +57,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
                   <input type="hidden" name="id" value={r.id} />
                   <button className="rounded-lg bg-success px-3 py-1.5 text-xs font-semibold text-white">Tandai lunas</button>
                 </form>
-                <form action={adminCancelOrder}>
+                <form action={adminCancelOrder} data-confirm="Yakin batalkan pesanan ini?" data-confirm-ok="Ya, batalkan">
                   <input type="hidden" name="id" value={r.id} />
                   <button className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-muted">Batalkan</button>
                 </form>

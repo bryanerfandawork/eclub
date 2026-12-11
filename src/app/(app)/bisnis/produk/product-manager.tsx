@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { Calculator, Eye, EyeOff, Package, Pencil, Plus, Star, Trash2, X } from "lucide-react";
 import { deleteShopProduct, saveShopProduct, toggleShopProduct } from "@/app/actions/shop";
 import { SubmitButton } from "@/components/submit-button";
+import { askConfirm } from "@/components/confirm";
 import { FormMessage } from "@/components/ui";
 import { MoneyInput } from "@/components/money-input";
 import { PhotoList } from "@/components/shop/image-upload";
@@ -179,7 +180,15 @@ function ProductSheet({ product, hpp, onClose }: { product: ShopProduct | null; 
                 type="submit"
                 formAction={deleteShopProduct}
                 formNoValidate
-                onClick={(e) => { if (!window.confirm("Hapus produk ini dari etalase?")) e.preventDefault(); else setTimeout(onClose, 300); }}
+                onClick={(e) => {
+                  e.preventDefault();
+                  const btn = e.currentTarget;
+                  askConfirm("Yakin hapus produk ini dari etalase?").then((yes) => {
+                    if (!yes || !btn.form) return;
+                    btn.form.requestSubmit(btn);
+                    setTimeout(onClose, 300);
+                  });
+                }}
                 className="btn-ghost text-danger"
               >
                 <Trash2 className="h-4 w-4" /> Hapus

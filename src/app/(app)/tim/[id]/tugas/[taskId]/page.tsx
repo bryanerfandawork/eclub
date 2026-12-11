@@ -293,7 +293,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                           <span className="flex-1 text-sm font-bold text-brand">{headText(g.head.title)}</span>
                           {g.items.length > 0 && <span className={`text-xs font-semibold ${gDone === g.items.length ? "text-success" : "text-muted"}`}>{gDone === g.items.length ? "✓ beres" : `${gDone}/${g.items.length}`}</span>}
                           {canAct && (
-                            <form action={deleteItem}>
+                            <form action={deleteItem} data-confirm="Yakin hapus judul grup ini? Poin di bawahnya tetap ada.">
                               <input type="hidden" name="ws" value={id} />
                               <input type="hidden" name="task" value={t.id} />
                               <input type="hidden" name="id" value={g.head.id} />
@@ -384,7 +384,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                                 </Popover>
                               )}
                               {canAct && (
-                                <form action={deleteItem}>
+                                <form action={deleteItem} data-confirm="Yakin hapus poin checklist ini?">
                                   <input type="hidden" name="ws" value={id} />
                                   <input type="hidden" name="task" value={t.id} />
                                   <input type="hidden" name="id" value={i.id} />
@@ -456,7 +456,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                         {c.body.split(/(@[\p{L}0-9_.]+)/u).map((part, k) => (part.startsWith("@") ? <b key={k}>{part}</b> : part))}
                       </p>
                       {(own || manage) && (
-                        <form action={deleteComment} className="mt-1 text-right">
+                        <form action={deleteComment} data-confirm="Yakin hapus komentar ini?" className="mt-1 text-right">
                           <input type="hidden" name="id" value={c.id} />
                           <input type="hidden" name="ws" value={id} />
                           <input type="hidden" name="task" value={t.id} />

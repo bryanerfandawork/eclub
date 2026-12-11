@@ -49,7 +49,7 @@ export default async function AdminCourseEdit({ params }: { params: Promise<{ id
           <h2 className="font-bold text-heading">Pengaturan course</h2>
           <CourseForm course={course} />
           <GrantForm courseId={id} />
-          <form action={deleteCourse} className="text-right">
+          <form action={deleteCourse} data-confirm="Yakin hapus kelas ini beserta semua materinya?" className="text-right">
             <input type="hidden" name="id" value={id} />
             <button className="inline-flex items-center gap-1.5 text-sm font-medium text-danger/80 hover:text-danger">
               <Trash2 className="h-4 w-4" /> Hapus course

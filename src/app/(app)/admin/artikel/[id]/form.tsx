@@ -80,7 +80,7 @@ export function ArticleForm({ row }: { row: ArticleRow }) {
         </div>
       </form>
       {row.id && (
-        <form action={deleteArticle} className="mt-6 border-t border-line pt-4">
+        <form action={deleteArticle} data-confirm="Yakin hapus artikel ini?" className="mt-6 border-t border-line pt-4">
           <input type="hidden" name="id" value={row.id} />
           <button className="text-sm font-medium text-danger hover:underline">Hapus artikel</button>
         </form>

@@ -294,7 +294,7 @@ export default async function WorkspacePage({
                           </form>
                         )}
                         {canRemove && (
-                          <form action={removeMember}>
+                          <form action={removeMember} data-confirm={p.status === "invited" ? "Batalkan undangan ini?" : "Yakin keluarkan anggota ini dari aktivitas?"} data-confirm-ok={p.status === "invited" ? "Ya, batalkan" : "Ya, keluarkan"}>
                             <input type="hidden" name="ws" value={id} />
                             <input type="hidden" name="user" value={p.user_id} />
                             <PendingButton className="flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-muted hover:border-danger hover:text-danger" title={p.status === "invited" ? "Batalkan undangan" : "Keluarkan"}>
@@ -318,7 +318,7 @@ export default async function WorkspacePage({
               </Link>
             )}
             {!owner && (
-              <form action={removeMember} className="mt-4">
+              <form action={removeMember} data-confirm="Yakin keluar dari aktivitas ini?" data-confirm-ok="Ya, keluar" className="mt-4">
                 <input type="hidden" name="ws" value={id} />
                 <input type="hidden" name="user" value={me} />
                 <PendingButton className="btn-ghost text-sm text-danger">
@@ -497,7 +497,7 @@ export default async function WorkspacePage({
                               {!owner && sec.delete_requested_by ? (
                                 <span className="text-[11px] text-muted" title="Menunggu izin pemilik">⏳ izin hapus</span>
                               ) : (
-                                <form action={deleteSection}>
+                                <form action={deleteSection} data-confirm={owner ? "Yakin hapus tahapan ini? Tugasnya tetap ada." : "Kirim permintaan hapus tahapan ini ke pemilik?"} data-confirm-ok={owner ? "Ya, hapus" : "Ya, kirim"}>
                                   <input type="hidden" name="ws" value={id} />
                                   <input type="hidden" name="id" value={sec.id} />
                                   <PendingButton className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:text-danger" title={owner ? "Hapus (tugasnya tetap ada)" : "Minta izin hapus ke pemilik"}>
@@ -714,7 +714,7 @@ export default async function WorkspacePage({
                   </p>
                   <p className="mt-0.5 whitespace-pre-line">{m.body}</p>
                   {(own || manage) && (
-                    <form action={deleteMessage} className="mt-1 text-right">
+                    <form action={deleteMessage} data-confirm="Yakin hapus pesan ini?" className="mt-1 text-right">
                       <input type="hidden" name="ws" value={id} />
                       <input type="hidden" name="id" value={m.id} />
                       <PendingButton className={`text-[11px] ${own ? "text-white/70" : "text-muted"} hover:underline`}>Hapus</PendingButton>

@@ -5,6 +5,7 @@ import { useActionState, useEffect, useRef, useState, useTransition } from "reac
 import { ArrowDown, ArrowUp, Check, ChevronDown, EyeOff, Loader2, Pencil, Plus, RefreshCw, RotateCcw, Sparkles, X } from "lucide-react";
 import { addSkill, moveEntry, pickSource, refreshEntry, saveCvProfile, saveEntry, setIncluded } from "@/app/actions/cv";
 import { SubmitButton } from "@/components/submit-button";
+import { askConfirm } from "@/components/confirm";
 import { FormMessage } from "@/components/ui";
 import { bullets, dateRange, duration, SECTIONS, sectionOf, type CvAiAnalysis, type CvEntry, type CvProfile, type CvSection, type CvSuggestion } from "@/lib/cv";
 
@@ -346,7 +347,7 @@ function EntryRow({ e, ai, first, last }: { e: CvEntry; ai: AiMode; first: boole
             <RefreshCw className="h-3.5 w-3.5" /> Susun ulang dari data terbaru
           </button>
         )}
-        <button type="button" disabled={pending} onClick={() => run(() => setIncluded(e.id, false))} className="inline-flex items-center gap-1 text-muted">
+        <button type="button" disabled={pending} onClick={async () => { if (e.source === "manual" && !(await askConfirm("Yakin hapus isian ini dari CV?"))) return; run(() => setIncluded(e.id, false)); }} className="inline-flex items-center gap-1 text-muted">
           {e.source === "manual" ? <X className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />} {e.source === "manual" ? "Hapus" : "Keluarkan dari CV"}
         </button>
       </div>

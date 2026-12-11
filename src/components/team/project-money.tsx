@@ -112,7 +112,7 @@ export async function ProjectMoney({ ws, name, ownerName, allDone, openTasks }: 
                     <span className="text-xs text-muted">{c.tx_id ? "✓ sudah dibayar, tercatat di keuangan" : "perkiraan / belum dibayar"}</span>
                   </span>
                   <span className="font-semibold text-heading">{rupiah(c.amount)}</span>
-                  <form action={deleteCost}>
+                  <form action={deleteCost} data-confirm="Yakin hapus biaya ini?">
                     <input type="hidden" name="ws" value={ws} />
                     <input type="hidden" name="id" value={c.id} />
                     <PendingButton className="p-1 text-muted hover:text-danger" aria-label="Hapus biaya">
@@ -145,7 +145,7 @@ export async function ProjectMoney({ ws, name, ownerName, allDone, openTasks }: 
                       {p.note ? ` · ${p.note}` : ""}
                     </span>
                   </span>
-                  <form action={deletePayment}>
+                  <form action={deletePayment} data-confirm="Yakin hapus pembayaran ini?">
                     <input type="hidden" name="ws" value={ws} />
                     <input type="hidden" name="id" value={p.id} />
                     <PendingButton className="p-1 text-muted hover:text-danger" aria-label="Hapus pembayaran">

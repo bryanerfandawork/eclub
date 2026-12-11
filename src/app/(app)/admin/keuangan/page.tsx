@@ -245,7 +245,7 @@ export default async function AdminKeuangan({ searchParams }: { searchParams: Pr
                 </label>
                 <input type="hidden" name="note" value={c.note ?? ""} />
                 <button className="btn-primary px-3 py-2 text-xs">Simpan</button>
-                <button formAction={deleteCost} className="rounded-lg border border-line px-3 py-2 text-xs font-semibold text-muted hover:text-danger">Hapus</button>
+                <button formAction={deleteCost} data-confirm="Yakin hapus biaya ini?" className="rounded-lg border border-line px-3 py-2 text-xs font-semibold text-muted hover:text-danger">Hapus</button>
               </form>
               {c.note && <p className="mt-1.5 text-[11px] text-muted">{c.note}</p>}
             </li>

@@ -760,20 +760,12 @@ export function EditTx({ preset }: { preset: QuickPreset }) {
   );
 }
 
-export function DeleteTx({ id, action }: { id: string; action: (fd: FormData) => Promise<void> }) {
-  const [ask, setAsk] = useState(false);
-  if (!ask)
-    return (
-      <button type="button" onClick={() => setAsk(true)} className="rounded-lg px-2 py-1 text-xs text-muted hover:bg-paper hover:text-danger" aria-label="Hapus">
-        ✕
-      </button>
-    );
+export function DeleteTx({ id, action, message = "Yakin hapus catatan ini?" }: { id: string; action: (fd: FormData) => Promise<void>; message?: string }) {
   return (
-    <form action={action} className="flex items-center gap-1">
+    <form action={action} data-confirm={message}>
       <input type="hidden" name="id" value={id} />
-      <button className="rounded-lg bg-danger px-2 py-1 text-xs font-semibold text-white">Hapus</button>
-      <button type="button" onClick={() => setAsk(false)} className="rounded-lg px-2 py-1 text-xs text-muted">
-        Batal
+      <button className="rounded-lg px-2 py-1 text-xs text-muted hover:bg-paper hover:text-danger" aria-label="Hapus">
+        ✕
       </button>
     </form>
   );
