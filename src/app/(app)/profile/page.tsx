@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, Crown, FileText, LogOut, Mail, MessageCircle, ShieldCheck, Sparkles, Store } from "lucide-react";
+import { ChevronRight, Crown, FileText, HelpCircle, LogOut, Mail, MessageCircle, ShieldCheck, Sparkles, Store } from "lucide-react";
 import { MemberCard } from "@/components/member-card";
 import { getMemberCard } from "@/lib/member";
 import { aiConfigured } from "@/lib/ai";
@@ -16,6 +16,7 @@ import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { getVapidPublicKey } from "@/lib/push";
 import { PushToggle } from "@/components/push-toggle";
+import { SalsaAvatar } from "@/components/help/salsa-avatar";
 import { UsernameForm } from "@/components/team/forms";
 import { getTeamState } from "@/lib/team";
 
@@ -95,6 +96,15 @@ export default async function ProfilePage() {
           </form>
         </aside>
         <div className="lg:col-span-2">
+          {/* Pusat Informasi (Ridha, 11 Des): bantuan ada di Profil, dikenalkan di akhir tur sambutan. */}
+          <Link href="/pusat-informasi" className="mb-5 flex items-center gap-4 rounded-3xl bg-gradient-to-r from-brand-deep to-brand p-5 text-white shadow-soft transition hover:brightness-110">
+            <SalsaAvatar size={48} />
+            <span className="min-w-0 flex-1">
+              <b className="block">Pusat Informasi</b>
+              <span className="block text-sm text-white/75">Panduan singkat tiap fitur, tanya Salsa, atau chat admin. Putar ulang tur juga di sini.</span>
+            </span>
+            <HelpCircle className="h-6 w-6 shrink-0 text-gold" />
+          </Link>
           {card.ready && (
             <Link href="/kartu" className="mb-5 block transition hover:opacity-95">
               <MemberCard no={card.no} name={card.name} tier={card.tier} since={card.since} avatar={card.avatar} compact />

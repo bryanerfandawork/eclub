@@ -1,0 +1,461 @@
+/**
+ * Pusat Informasi EClub (Ridha, 11 Des 2026), ada di Profil.
+ * Artikel pendek per fitur, dipakai oleh: halaman /pusat-informasi, pencarian, Salsa (asisten bantuan TANPA AI, kata kunci), dan tur sambutan.
+ * Bisa dibaca di server maupun di browser (tanpa database), jadi pencarian Salsa gratis & instan.
+ * Video per bagian: tempat sudah disiapkan (app_settings "guide_videos" { bagian: link YouTube }); kosong = tidak tampil apa-apa.
+ * Ridha (11 Des): video belum pasti dibuat, jadi belum ada form Admin dan tidak ada label "segera hadir".
+ * Saat fitur berubah, perbarui juga artikel di sini (dan buku panduan PDF).
+ */
+
+export type GuidePlan = "free" | "plus" | "pro" | "mix";
+
+export type GuideSection = { id: string; title: string; emoji: string; blurb: string };
+
+export type GuideArticle = {
+  id: string;
+  section: string;
+  title: string;
+  plan: GuidePlan;
+  summary: string;
+  steps: string[];
+  tip?: string;
+  /** Halaman fiturnya (tombol "Buka fitur"). */
+  href?: string;
+  /** Kata lain yang sering dipakai orang saat mencari. */
+  kw?: string;
+};
+
+export const GUIDE_SECTIONS: GuideSection[] = [
+  { id: "mulai", title: "Mulai di sini", emoji: "🚀", blurb: "Daftar, notifikasi, kenali menu, dan titik awal Anda." },
+  { id: "mimpi", title: "Mimpi jadi rencana", emoji: "💎", blurb: "Tulis mimpi, hitung dananya, pecah jadi langkah kecil." },
+  { id: "harian", title: "Kebiasaan setiap hari", emoji: "☀️", blurb: "Hari ini, kebiasaan, syukur, dan evaluasi." },
+  { id: "keuangan", title: "Keuangan", emoji: "💰", blurb: "Catat uang, kantong, tagihan, dan laporan." },
+  { id: "belajar", title: "Belajar & komunitas", emoji: "🎓", blurb: "Kelas SEF, artikel, event, mentoring, komunitas." },
+  { id: "aktivitas", title: "Aktivitas & tim", emoji: "👥", blurb: "Kerja bareng tim, project, komunitas, keluarga, acara." },
+  { id: "bisnis", title: "Bisnisku", emoji: "🏪", blurb: "Kasir, stok, pesanan, pelanggan, etalase." },
+  { id: "diri", title: "Kembangkan diri", emoji: "🌱", blurb: "Tes Gaya Diri, CV Saya, ajak teman." },
+  { id: "pro", title: "Pro AI", emoji: "✨", blurb: "Asisten Pro AI, Asisten WhatsApp, kredit AI." },
+  { id: "akun", title: "Akun & paket", emoji: "👤", blurb: "Paket, cara bayar, trial, profil, dan bantuan." },
+];
+
+export const PLAN_LABEL: Record<GuidePlan, string> = { free: "Gratis", plus: "Plus", pro: "Pro AI", mix: "Gratis + Plus" };
+
+export const GUIDE: GuideArticle[] = [
+  // ---------- Mulai di sini ----------
+  {
+    id: "daftar-akun", section: "mulai", title: "Daftar & lengkapi akun", plan: "free", href: "/profile",
+    summary: "Daftar gratis pakai email atau akun Google, lalu lengkapi data diri sekali saja.",
+    steps: ["Buka eclub.co.id/daftar, isi nama, email, kata sandi. Atau tekan tombol Google.", "Buka email dari EClub, tekan tautan konfirmasi.", "Isi nomor WhatsApp, tanggal lahir, provinsi & kota.", "Ubah data kapan saja di Profil."],
+    kw: "register daftar akun baru email konfirmasi verifikasi google login masuk",
+  },
+  {
+    id: "pasang-di-hp", section: "mulai", title: "Pasang EClub di layar HP", plan: "free",
+    summary: "EClub bisa dipasang seperti aplikasi, tanpa Play Store atau App Store.",
+    steps: ["Android (Chrome): menu titik tiga › Tambahkan ke layar utama.", "iPhone: tombol Bagikan › Tambah ke Layar Utama.", "Buka EClub dari ikon itu agar notifikasi bisa jalan (wajib di iPhone)."],
+    tip: "Pasang dari alamat www.eclub.co.id supaya login dan notifikasi tersimpan.",
+    kw: "install aplikasi apk playstore appstore ikon layar utama homescreen pwa",
+  },
+  {
+    id: "notifikasi", section: "mulai", title: "Nyalakan notifikasi HP", plan: "free", href: "/profile#notifikasi",
+    summary: "Notifikasi = teman pengingat: semangat pagi, pengingat rencana jam 19.00, tugas tim, acara, tagihan.",
+    steps: ["Saat diminta, tekan Izinkan.", "Android terlanjur diblokir: ikon di kiri alamat situs › Notifikasi › Izinkan, lalu tekan Sudah saya izinkan.", "iPhone: pasang dulu ke layar utama, buka dari ikonnya, lalu izinkan.", "Mau menyalakan nanti? Profil › Notifikasi HP."],
+    kw: "notif pemberitahuan pengingat reminder blokir izin push tidak muncul bunyi",
+  },
+  {
+    id: "kenali-menu", section: "mulai", title: "Kenali Home, Hari ini & lonceng", plan: "free", href: "/today",
+    summary: "Hari ini untuk bertindak, Home untuk melihat gambaran besar.",
+    steps: ["Hari ini (tombol bulat emas di tengah menu bawah): semua yang dikerjakan hari ini.", "Home: statistik 30 hari, posisi Anda, kekayaan bersih, rapor terakhir.", "Lonceng di kanan atas: pemberitahuan tugas, undangan, pesanan.", "Tombol Menu membuka semua fitur."],
+    tip: "Selama setup belum selesai, EClub membuka Home dengan kartu 5 langkah. Setelah selesai, aplikasi langsung membuka Hari ini.",
+    kw: "menu navigasi beranda dashboard lonceng bel tampilan bingung mulai dari mana",
+  },
+  {
+    id: "lonceng", section: "mulai", title: "Lonceng pemberitahuan", plan: "free",
+    summary: "Semua kabar penting dari tim, undangan, @sebutan, dan pesanan berkumpul di lonceng.",
+    steps: ["Tekan ikon lonceng di kanan atas (HP) atau di samping logo (laptop).", "Angka emas = belum dibaca.", "Tekan satu pemberitahuan untuk langsung membuka halamannya."],
+    kw: "lonceng bel pemberitahuan notifikasi inbox kabar sebutan mention",
+  },
+  {
+    id: "laptop", section: "mulai", title: "Pakai di HP, tablet & laptop", plan: "free",
+    summary: "Satu akun bisa dibuka di semua perangkat, datanya selalu sama.",
+    steps: ["Di laptop, buka www.eclub.co.id lalu Masuk dengan akun yang sama.", "Menu ada di samping kiri layar.", "Di HP, menu utama ada di bawah dan tombol Menu di kanan atas."],
+    kw: "laptop komputer pc tablet perangkat lain sinkron",
+  },
+  {
+    id: "tampilan-sederhana", section: "mulai", title: "Tampilan Sederhana & fitur Plus", plan: "free", href: "/fitur-plus",
+    summary: "Akun Gratis sengaja dibuat simpel: hanya menu yang dipakai sehari-hari.",
+    steps: ["Menu Gratis: Hari ini, Home, Mimpi, Keuangan, Cek Posisi, 5 Langkah, Belajar, Komunitas, Profil.", "Aktivitas muncul kalau Anda diundang ke salah satunya.", "Ingin tahu fitur lain? Menu › Lihat fitur Plus.", "Setelah Plus, Pro AI, atau Trial Plus, menu lengkap langsung muncul. Data tetap aman."],
+    kw: "menu sedikit fitur hilang kurang gratis free lengkap",
+  },
+  {
+    id: "cek-posisi", section: "mulai", title: "Cek Posisi: titik awal Anda", plan: "free", href: "/posisi",
+    summary: "10 pertanyaan, sekitar 3 menit. EClub menempatkan Anda di peta SEF: Spark, Survive, Sustain, Scale Up, atau Spread Up.",
+    steps: ["Buka Menu › Cek Posisi, tekan Mulai.", "Jawab jujur sesuai kondisi sekarang.", "Lihat posisi Anda dan alasannya.", "Tekan Lanjutkan setup untuk meneruskan."],
+    kw: "tes posisi sef spark survive sustain scale spread level tahap",
+  },
+  {
+    id: "lima-langkah", section: "mulai", title: "Perjalanan 5 Langkah", plan: "free", href: "/journey",
+    summary: "Semua fitur disusun dalam 5 langkah berurutan, jadi Anda tidak perlu menebak harus membuka apa.",
+    steps: ["Mimpi: tulis mimpi, angka & tanggal.", "Kondisi Saat Ini: Cek Posisi, penghasilan, keuangan.", "Potensi Diri: minat, bakat, SWOT, aset.", "Action Plan: rencana income, target harian, kebiasaan.", "Evaluasi Berkala: harian, mingguan, bulanan."],
+    tip: "Bar Langkah X dari 5 ada di atas halaman. Hidup berubah? Tekan Perbarui di kartu Perbarui perjalanan Anda di Home.",
+    kw: "journey setup langkah perjalanan tahap urutan",
+  },
+  // ---------- Mimpi ----------
+  {
+    id: "tulis-mimpi", section: "mimpi", title: "Tulis mimpi Anda", plan: "mix", href: "/goals",
+    summary: "Mimpi jadi angka, tanggal, dan langkah jelas. EClub menghitung tabungan per bulan dan per hari.",
+    steps: ["Buka Mimpi, tekan + Mimpi baru.", "Tulis mimpinya dan mengapa itu penting.", "Isi kebutuhan dana dan tanggal target.", "Tambahkan langkah aksi, tekan Kerjakan hari ini."],
+    tip: "Gratis: 1 mimpi. Plus & Pro AI: tanpa batas.",
+    kw: "dream goal cita cita impian target tujuan tabungan",
+  },
+  {
+    id: "my-life", section: "mimpi", title: "My Life: dokumen hidup", plan: "free", href: "/my-life",
+    summary: "Satu halaman berisi definisi sukses, nilai, visi 10 tahun, dan prioritas.",
+    steps: ["Buka Menu › My Life, tekan Ubah.", "Tulis definisi sukses versi Anda.", "Pilih 5 nilai hidup, tulis visi dan 3 prioritas.", "Tekan Cetak / PDF bila ingin ditempel."],
+    kw: "visi misi nilai hidup definisi sukses prioritas",
+  },
+  {
+    id: "peta-income", section: "mimpi", title: "Peta Income", plan: "mix", href: "/income",
+    summary: "Lihat dari mana uang datang, ke mana perginya, dan seberapa jauh dari mimpi.",
+    steps: ["Buka Menu › Peta Income.", "Isi kesibukan dan penghasilannya (tidak tetap? isi rata-rata).", "Isi pengeluaran bulanan.", "Lihat posisi income Anda: Active, Massive, Passive."],
+    tip: "Plus: 9 ide income yang cocok dengan Gaya Diri dan mimpi Anda.",
+    kw: "penghasilan pendapatan gaji income pengeluaran passive",
+  },
+  {
+    id: "potensi-diri", section: "mimpi", title: "Potensi Diri", plan: "mix", href: "/potensi",
+    summary: "Kenali bekal Anda: minat, bakat, kekuatan, kelemahan, dan aset.",
+    steps: ["Buka Menu › Potensi Diri.", "Pilih minat, hobi, bakat & passion.", "Isi Personal SWOT, EClub menyusun strateginya.", "Isi Peta Aset: uang, relasi, keahlian, barang."],
+    kw: "swot bakat minat hobi passion aset kekuatan",
+  },
+  {
+    id: "target-harian", section: "mimpi", title: "Target Harian & Rencana Income", plan: "free", href: "/target",
+    summary: "Mimpi besar dipecah jadi berapa yang perlu dijual atau dikumpulkan hari ini.",
+    steps: ["Rencana Income: tulis sumber penghasilan tambahan.", "Target Harian: pilih mimpi, isi produk, harga, modal.", "EClub menghitung unit per hari.", "Tekan Tambahkan ke aksi hari ini."],
+    kw: "target jualan penjualan per hari omzet",
+  },
+  {
+    id: "rutinitas", section: "mimpi", title: "Rutinitas: pekerjaan & kebiasaan", plan: "mix", href: "/rutinitas",
+    summary: "Tulis pekerjaan dan kebiasaan harian, hubungkan ke mimpi, lalu centang di Hari ini.",
+    steps: ["Buka Menu › Rutinitas Harian.", "Tambah pekerjaan dan pilih mimpi yang didukung.", "Tambah kebiasaan kecil, misal Olahraga 15 menit.", "Mulai besok muncul di Hari ini."],
+    tip: "Gratis: 2 kebiasaan. Mulai dari 2 saja, yang penting rutin.",
+    kw: "habit kebiasaan rutin pekerjaan harian",
+  },
+  // ---------- Harian ----------
+  {
+    id: "hari-ini", section: "harian", title: "Hari ini: rencana & Laporan Harian", plan: "mix", href: "/today",
+    summary: "Halaman yang paling sering dibuka: rencana, tugas tim, kebiasaan, acara, dan pengingat keuangan di satu tempat.",
+    steps: ["Tekan tombol bulat emas Hari ini.", "Centang yang selesai. Belum sempat? Lanjut besok. Tidak perlu? Tutup.", "Yang terlambat ada di paling atas.", "Tekan + Tambah rencana untuk rencana baru."],
+    tip: "Gratis: 3 rencana baru per hari (kebiasaan dan tugas tim tidak dihitung). Jam 19.00 EClub mengingatkan yang belum selesai.",
+    kw: "tambah rencana buat rencana todo to do list tugas harian centang checklist plan",
+  },
+  {
+    id: "konsisten", section: "harian", title: "Konsisten 5 dari 7 hari", plan: "free", href: "/today",
+    summary: "Tidak perlu sempurna. Cukup isi 5 dari 7 hari dalam seminggu, ada 2 jatah libur.",
+    steps: ["Titik minggu ini ada di Hari ini.", "Hari terisi = ada rencana selesai, kebiasaan, syukur, atau catatan keuangan.", "Lama tidak membuka? Ada sambutan kembali, tugas lama dirapikan, tidak ada tanda merah yang menumpuk."],
+    kw: "streak konsisten rajin lupa malas libur",
+  },
+  {
+    id: "syukur-evaluasi", section: "harian", title: "Jurnal Syukur & Evaluasi", plan: "free", href: "/evaluasi",
+    summary: "Ritme sederhana: harian 1 menit, mingguan 3 menit, bulanan 10 menit.",
+    steps: ["Malam: Menu › Jurnal Syukur, tulis 3 hal baik.", "Minggu: Evaluasi Berkala, isi yang berhasil dan satu fokus minggu depan.", "Setiap Minggu Anda mendapat Rapor Mingguan."],
+    kw: "syukur gratitude evaluasi refleksi rapor mingguan jurnal diary",
+  },
+  {
+    id: "home", section: "harian", title: "Home: lihat kemajuan", plan: "mix", href: "/dashboard",
+    summary: "Lihat dari atas: apakah saya bergerak ke arah yang benar?",
+    steps: ["Tekan Home.", "Baca statistik 30 hari: rencana selesai, yang mendukung mimpi, hari konsisten.", "Lihat posisi SEF, kekayaan bersih 6 bulan, rapor terakhir."],
+    kw: "statistik progres kemajuan grafik dashboard",
+  },
+  // ---------- Keuangan ----------
+  {
+    id: "catat-keuangan", section: "keuangan", title: "Catat pemasukan & pengeluaran", plan: "free", href: "/keuangan",
+    summary: "Pribadi dan usaha punya dompet sendiri, jadi uang tidak tercampur.",
+    steps: ["Buka Keuangan, tekan + Catat.", "Pilih Pengeluaran, Pemasukan, atau Pindah dana.", "Pilih dompet (Pribadi / usaha), kantong, nominal, kategori. Simpan.", "Ambil uang usaha? Pakai Pindah dana › Gaji diri sendiri."],
+    tip: "Salah catat? Buka Riwayat, tekan ikon pensil.",
+    kw: "uang duit transaksi catat belanja pemasukan pengeluaran hapus ubah edit salah",
+  },
+  {
+    id: "catat-banyak", section: "keuangan", title: "Catat banyak sekaligus & Foto nota", plan: "mix", href: "/keuangan",
+    summary: "Ketik seperti chat, satu kalimat jadi beberapa catatan. Pro AI bisa foto struk.",
+    steps: ["Tekan + Catat, di kotak Asisten Catat ketik: bensin 30rb pakai OVO, kopi 15rb.", "Cek hasilnya, ubah bila perlu.", "Tekan Simpan semua.", "Pro AI: tekan ikon kamera untuk Foto nota, tiap baris struk jadi catatan."],
+    kw: "struk nota foto scan kalimat cepat sekaligus banyak",
+  },
+  {
+    id: "kantong", section: "keuangan", title: "Kantong & tabungan mimpi", plan: "mix", href: "/keuangan/kantong",
+    summary: "Daftarkan dompet, rekening, dan e-wallet sebagai kantong agar saldo cocok dengan kenyataan.",
+    steps: ["Keuangan › Kelola kantong › + Tambah kantong, isi saldo awal.", "Menabung: Catat › Pindah dana › Tabung untuk mimpi.", "Uangnya tetap di kantong yang sama, tapi ditandai untuk mimpi."],
+    tip: "Gratis: 2 kantong. Plus: tanpa batas.",
+    kw: "dompet rekening bank ewallet ovo gopay dana saldo nabung tabungan",
+  },
+  {
+    id: "tagihan", section: "keuangan", title: "Tagihan & piutang", plan: "mix", href: "/keuangan/tagihan",
+    summary: "Cicilan, pinjaman, kartu kredit, paylater, dan uang yang Anda pinjamkan, dengan pengingat jatuh tempo.",
+    steps: ["Buka Tagihan & Piutang, tekan + Catat.", "Isi nama, jumlah, cicilan, tanggal jatuh tempo.", "Saat membayar, tekan Bayar.", "Piutang: tekan Ingatkan via WA."],
+    tip: "Gratis: 2 catatan. Plus: tanpa batas.",
+    kw: "utang hutang cicilan kredit paylater pinjaman piutang jatuh tempo",
+  },
+  {
+    id: "buku-bersama", section: "keuangan", title: "Buku usaha, keluarga & kas bersama", plan: "plus", href: "/keuangan/buku",
+    summary: "Kelola beberapa usaha, keuangan keluarga bersama pasangan, dan kas RT, arisan, iuran, infaq.",
+    steps: ["Keuangan › Buku › + Tambah buku.", "Pilih Usaha, Keluarga, atau Kas bersama.", "Ajak partner lewat username: Pengelola atau Pencatat."],
+    tip: "Keuangan Pribadi selalu rahasia.",
+    kw: "kas arisan rt iuran infaq bendahara pasangan keluarga partner",
+  },
+  {
+    id: "talangan", section: "keuangan", title: "Talangan & keuangan project", plan: "plus", href: "/keuangan/project",
+    summary: "Belanja usaha pakai uang pribadi tercatat sebagai talangan. Project klien dibayar bertahap tetap rapi.",
+    steps: ["Catat pengeluaran usaha, di Dibayar pakai pilih Uang pribadi.", "Nanti pilih Kembalikan atau Jadikan modal.", "Project: tab Keuangan di aktivitas Project (hanya pemilik)."],
+    kw: "talangan modal pinjam uang pribadi klien termin",
+  },
+  {
+    id: "kekayaan", section: "keuangan", title: "Kekayaan bersih & laporan", plan: "plus", href: "/keuangan/kekayaan",
+    summary: "Semua yang dimiliki dikurangi utang, plus laporan arus kas, laba rugi, dan neraca.",
+    steps: ["Buka Kekayaan Bersih.", "+ Catat aset: emas, deposito, saham, kendaraan.", "Keuangan › Laporan, unduh Excel atau PDF."],
+    kw: "aset kekayaan net worth laporan laba rugi neraca excel emas saham",
+  },
+  {
+    id: "hpp", section: "keuangan", title: "Kalkulator HPP (harga pokok)", plan: "mix", href: "/keuangan/hpp",
+    summary: "Hitung modal per produk dan harga jual yang sehat sebelum berjualan.",
+    steps: ["Buka Menu › Kalkulator HPP.", "Isi bahan, kemasan, dan biaya lain per produk.", "Lihat modal per item dan saran harga jual.", "Pakai angka modalnya di Target Harian atau Produk Bisnisku."],
+    kw: "hpp modal harga pokok harga jual margin untung laba resep",
+  },
+  // ---------- Belajar ----------
+  {
+    id: "belajar", section: "belajar", title: "Kelas, artikel & sertifikat", plan: "mix", href: "/learn",
+    summary: "Kelas mengikuti tahapan SEF, jadi Anda belajar hal yang tepat di waktu yang tepat.",
+    steps: ["Tekan Belajar / Learn.", "Ikuti kelas berurutan, tahap berikutnya terbuka setelah selesai.", "Tekan Praktikkan besok agar masuk ke Hari ini.", "Selesai satu tahap? Ambil sertifikat."],
+    kw: "kelas kursus course video materi sertifikat artikel belajar",
+  },
+  {
+    id: "event-mentoring", section: "belajar", title: "Event, mentoring & komunitas", plan: "mix", href: "/komunitas",
+    summary: "Ikut event, mentoring 1-on-1, dan ngobrol di komunitas sesuai fase Anda.",
+    steps: ["Event & Mentoring: pilih jadwal lalu daftar.", "Komunitas: bagikan cerita atau pertanyaan.", "Gabung grup WhatsApp komunitas dari halaman Komunitas."],
+    tip: "Plus & Pro AI mendapat harga khusus mentoring dan event.",
+    kw: "event webinar mentoring coaching komunitas grup gathering",
+  },
+  // ---------- Aktivitas ----------
+  {
+    id: "buat-aktivitas", section: "aktivitas", title: "Buat aktivitas & ajak tim", plan: "plus", href: "/tim",
+    summary: "Satu tempat untuk mengatur orang dan pekerjaan: usaha, project, kuliah, komunitas, pengajian, keluarga.",
+    steps: ["Tekan Aktivitas › Buat aktivitas baru, pilih jenisnya.", "Isi nama dan mimpi yang didukung, tekan Buat.", "Tab Anggota: undang lewat username atau bagikan link ke WhatsApp.", "Jadikan orang kepercayaan Pengelola."],
+    tip: "Yang diundang boleh akun Gratis. Pemilik tidak bisa melihat data pribadi anggota.",
+    kw: "tim team project organisasi undang anggota member karyawan kelompok",
+  },
+  {
+    id: "tugas", section: "aktivitas", title: "Tugas, checklist & template", plan: "plus", href: "/tim",
+    summary: "Susunan rapi: Aktivitas › Tahapan atau Area kerja › Tugas › Checklist.",
+    steps: ["Buat Tahapan atau Area kerja.", "Tambah tugas: judul, penanggung jawab, deadline.", "Pecah jadi checklist, bisa per grup dan bukti per poin.", "Simpan susunan sebagai template untuk dipakai lagi."],
+    tip: "Ketik @nama di komentar agar orangnya diberi tahu.",
+    kw: "tugas task checklist template deadline bukti foto upload drive",
+  },
+  {
+    id: "acc-laporan", section: "aktivitas", title: "ACC atasan & laporan PDF", plan: "plus", href: "/tim",
+    summary: "Tugas selesai dicek atasan dulu, dan laporan kegiatan jadi sekali klik.",
+    steps: ["Pengaturan › ACC atasan: pilih tugas mana yang perlu ACC.", "Atasan melihat kartu Perlu ACC di Hari ini: Setujui atau Kembalikan.", "Tab Progres › Unduh laporan: PDF atau PowerPoint.", "Bisa dikirim otomatis tiap minggu atau bulan."],
+    kw: "acc approve setuju atasan laporan pdf powerpoint ppt rapat",
+  },
+  {
+    id: "tugas-rutin", section: "aktivitas", title: "Tugas rutin, diskusi & induk", plan: "plus", href: "/tim",
+    summary: "Pekerjaan berulang dibuat otomatis, obrolan tim tidak tercecer, banyak cabang bisa dipantau.",
+    steps: ["Tab Tugas › Tugas rutin: pilih jadwal harian, mingguan, bulanan.", "Tab Diskusi untuk obrolan tim.", "Punya cabang? Pengaturan › Aktivitas induk, kirim permintaan ke induk."],
+    kw: "rutin berulang otomatis diskusi chat cabang divisi induk",
+  },
+  {
+    id: "bukti-drive", section: "aktivitas", title: "Bukti tugas & Google Drive", plan: "mix", href: "/tim",
+    summary: "Tugas atau poin checklist bisa wajib bukti: foto, video, dokumen, link, catatan, angka, atau lokasi.",
+    steps: ["Saat mencentang poin berbukti, isi buktinya dulu.", "Ada tombol Upload ke Google Drive? File tersimpan di Drive Anda sendiri, folder EClub › Bukti Tugas.", "Tidak ada tombolnya? Tempel link (Drive, foto, dokumen) secara manual."],
+    kw: "bukti upload foto video dokumen drive google lampiran lokasi gps",
+  },
+  {
+    id: "acara", section: "aktivitas", title: "Acara & Google Calendar", plan: "plus", href: "/tim/acara",
+    summary: "Rapat, kajian, janji temu dengan undangan, jawaban hadir, dan pengingat otomatis.",
+    steps: ["Aktivitas › Acara › + Tambah.", "Isi judul, tanggal, jam, tempat atau link.", "Undang orang: Hadir, Mungkin, Tidak bisa.", "Sambungkan Google Calendar agar tampil di kalender HP."],
+    tip: "Yang diundang boleh akun Gratis.",
+    kw: "acara rapat meeting jadwal kalender google calendar undangan",
+  },
+  {
+    id: "diundang", section: "aktivitas", title: "Diundang ke Aktivitas orang lain", plan: "free", href: "/tim",
+    summary: "Akun Gratis tetap bisa ikut penuh di Aktivitas yang mengundang Anda.",
+    steps: ["Buka lonceng atau Aktivitas, terima undangan.", "Tugas Anda muncul di Hari ini dengan nama aktivitasnya.", "Centang, isi bukti, dan komentar seperti biasa."],
+    kw: "undangan diundang gabung join link terima",
+  },
+  // ---------- Bisnisku ----------
+  {
+    id: "toko", section: "bisnis", title: "Siapkan toko & produk", plan: "plus", href: "/bisnis",
+    summary: "Isi identitas toko dan daftar produk, dipakai di Kasir dan Etalase sekaligus.",
+    steps: ["Menu › Bisnisku, ikuti kartu Bisnisku siap jualan.", "Pengaturan toko: nama, logo, jam buka, WhatsApp.", "Produk › Tambah produk: nama, harga, modal, foto."],
+    kw: "toko usaha bisnis produk jualan umkm",
+  },
+  {
+    id: "kasir-stok", section: "bisnis", title: "Kasir & stok", plan: "plus", href: "/bisnis/kasir",
+    summary: "Kasir di HP, stok berkurang otomatis, penjualan langsung tercatat di Keuangan.",
+    steps: ["Bisnisku › Kasir: tekan produk, isi uang dibayar, tekan Bayar.", "Kirim struk ke WhatsApp pembeli.", "Bisnisku › Stok › Belanja stok saat membeli bahan."],
+    kw: "kasir pos struk stok barang gudang hpp",
+  },
+  {
+    id: "pesanan", section: "bisnis", title: "Pesanan, pelanggan & laporan usaha", plan: "plus", href: "/bisnis/pesanan",
+    summary: "Pesanan online, data pelanggan, dan omzet tersusun otomatis.",
+    steps: ["Pesanan masuk ke Bisnisku › Pesanan dan WhatsApp Anda.", "Ubah status sampai Selesai.", "Bisnisku › Laporan: omzet, laba, produk terlaris."],
+    kw: "pesanan order pelanggan customer omzet laporan usaha",
+  },
+  {
+    id: "etalase-kartu", section: "bisnis", title: "Etalase & Kartu Member", plan: "mix", href: "/kartu",
+    summary: "Jualan ke sesama member EClub, dan belanja dengan harga member.",
+    steps: ["Penjual (Plus): Pengaturan toko › Tayangkan etalase.", "Pembeli: Profil › Kartu Member, tunjukkan QR ke kasir.", "Belanja online: ketik nomor member di kolom kode diskon."],
+    kw: "etalase marketplace kartu member diskon qr",
+  },
+  // ---------- Diri ----------
+  {
+    id: "gaya-diri", section: "diri", title: "Tes Gaya Diri", plan: "plus", href: "/gaya-diri",
+    summary: "Kenali gaya alami Anda: Daya Dorong, Daya Pikat, Daya Tahan, Daya Cermat.",
+    steps: ["Buka Tes Gaya Diri, jawab 24 pilihan.", "Lihat hasil dan nama gaya Anda.", "Tekan Pakai hasil ini untuk ide income yang cocok."],
+    kw: "tes kepribadian karakter gaya diri psikologi",
+  },
+  {
+    id: "cv", section: "diri", title: "CV Saya", plan: "plus", href: "/profile/cv",
+    summary: "CV yang tersusun dari perjalanan Anda di EClub, siap dicetak PDF.",
+    steps: ["Profil › CV Saya.", "Pilih pengalaman yang disarankan dari Aktivitas & sertifikat.", "Lengkapi data, tekan Lihat & cetak CV."],
+    kw: "cv resume lamaran kerja",
+  },
+  {
+    id: "affiliate", section: "diri", title: "Ajak teman, dapat komisi", plan: "mix", href: "/affiliate",
+    summary: "Teman yang membeli lewat link atau kode Anda memberi komisi untuk Anda.",
+    steps: ["Menu › Ajak Teman · Komisi.", "Salin link atau kode kupon pribadi.", "Bagikan ke WhatsApp, cairkan komisi setelah masa tunggu."],
+    kw: "affiliate komisi referral kupon ajak teman cuan",
+  },
+  // ---------- Pro AI ----------
+  {
+    id: "asisten-pro", section: "pro", title: "Asisten Pro AI", plan: "pro", href: "/asisten",
+    summary: "Asisten pribadi yang mengenal mimpi, rencana, dan keuangan Anda: ngobrol, jurnal, coach bisnis, bantu tulis.",
+    steps: ["Tekan tombol emas ✦ atau Menu › Asisten Pro AI.", "Pilih mode, lalu ketik atau bicara.", "Usulan asisten (rencana, catatan keuangan) tinggal ditekan untuk disimpan."],
+    tip: "Beda dengan Salsa: Salsa menunjukkan cara memakai EClub (gratis, semua akun). Asisten Pro AI membantu hidup & usaha Anda secara pribadi.",
+    kw: "ai chat asisten coach curhat konsultasi bisnis tulis caption",
+  },
+  {
+    id: "asisten-wa", section: "pro", title: "Asisten WhatsApp", plan: "pro", href: "/panduan-wa",
+    summary: "Catat dan cek rencana lewat chat WhatsApp, plus ringkasan pagi.",
+    steps: ["Pastikan nomor WA tersimpan di Profil.", "Simpan nomor EClub di kontak.", "Awali pesan dengan: catat, rencana, selesai, centang, syukur, atau menu."],
+    kw: "whatsapp wa chat bot catat lewat wa ringkasan pagi",
+  },
+  {
+    id: "kredit-ai", section: "pro", title: "Kredit AI", plan: "pro", href: "/beli/kredit",
+    summary: "Pro AI mendapat kredit bulanan. Habis sebelum bulan berganti? Tambah kredit.",
+    steps: ["1 pesan chat atau 1 foto nota = 1 kredit. Coach dan Rapor AI lebih banyak.", "Sisa kredit terlihat di halaman asisten.", "Tambah lewat Beli kredit AI."],
+    kw: "kredit token kuota habis ai",
+  },
+  // ---------- Akun & paket ----------
+  {
+    id: "paket", section: "akun", title: "Pilih paket & cara bayar", plan: "mix", href: "/paket",
+    summary: "Gratis untuk memulai, Plus membuka semua fitur, Pro AI berisi semua Plus ditambah asisten AI.",
+    steps: ["Buka Paket, pilih Plus atau Pro AI, bulanan atau tahunan.", "Punya kupon? Masukkan di halaman pesanan.", "Scan QRIS dengan aplikasi bank atau e-wallet. Terkonfirmasi otomatis.", "Ada kendala bayar? Tekan Hubungi admin."],
+    kw: "harga bayar pembayaran upgrade langganan qris transfer kupon diskon plus pro premium",
+  },
+  {
+    id: "trial", section: "akun", title: "Coba Plus gratis", plan: "free", href: "/paket",
+    summary: "Akun Gratis yang rutin dipakai mendapat tawaran Trial Plus sekali per akun.",
+    steps: ["Pakai EClub rutin beberapa hari.", "Kartu Coba Plus gratis muncul di Hari ini.", "Tekan Mulai Trial Plus. Setelah habis kembali ke Gratis, data aman."],
+    kw: "trial coba gratis plus percobaan",
+  },
+  {
+    id: "profil-sandi", section: "akun", title: "Ubah profil, nomor WhatsApp & kata sandi", plan: "free", href: "/profile",
+    summary: "Data diri, nomor WhatsApp, notifikasi, dan kata sandi diatur di Profil.",
+    steps: ["Tekan Profil.", "Ubah nama, WhatsApp, kota, lalu Simpan.", "Lupa kata sandi? Buka eclub.co.id/lupa-sandi, isi email, lalu buka tautan di email."],
+    kw: "password sandi lupa ganti ubah email nama nomor whatsapp hp profil akun keluar logout",
+  },
+  {
+    id: "bantuan", section: "akun", title: "Masih bingung? Minta bantuan", plan: "free", href: "/pusat-informasi",
+    summary: "Cari di Pusat Informasi, tanya Salsa, atau chat admin lewat WhatsApp.",
+    steps: ["Buka Profil › Pusat Informasi (atau tanda ? di atas).", "Tanya Salsa: ketik yang Anda cari, Salsa menunjukkan artikelnya.", "Belum terjawab? Tekan Chat admin di WhatsApp.", "Mau lihat tur sambutan lagi? Tekan Putar ulang tur."],
+    kw: "bantuan help cs admin kontak tanya bingung tidak bisa error masalah tur",
+  },
+];
+
+/* ------------------------------------------------------------------ */
+/* Pencarian sederhana (tanpa AI): dipakai kolom cari & Salsa.         */
+/* ------------------------------------------------------------------ */
+
+const STOP = new Set(
+  "cara bagaimana gimana gmn gmana bagaimanakah apa apakah saya aku gue gw kita kami anda kamu di ke dari yang untuk utk buat bikin mau ingin pengen pingin dong ya yah kok sih nih tuh deh kah lah pun dan atau dengan ini itu ada bisa bisakah boleh tolong mohon min kak halo hai hi tidak nggak gak ga enggak belum sudah udah jadi kalau kalo kalau gmna mana kenapa mengapa kapan berapa sama juga lagi aja saja nya eclub pakai pake caranya dimana gimanakah".split(" "),
+);
+
+/** Kata sinonim → kata yang dipakai di panduan. */
+const SYN: Record<string, string> = {
+  duit: "uang", hutang: "utang", notif: "notifikasi", reminder: "pengingat", password: "sandi", pw: "sandi", login: "masuk", signup: "daftar",
+  harga: "paket", upgrade: "paket", premium: "paket", langganan: "paket",  tf: "transfer", team: "tim", grup: "tim",
+  todo: "rencana", plan: "rencana", habit: "kebiasaan", goal: "mimpi", dream: "mimpi", impian: "mimpi", cita: "mimpi", jualan: "kasir",
+  hp: "layar", android: "layar", iphone: "layar", apk: "aplikasi", dompet: "kantong", rekening: "kantong", wa: "whatsapp", chatbot: "asisten",
+  kursus: "kelas", course: "kelas", video: "kelas", meeting: "acara", rapat: "acara", jadwal: "acara",
+};
+
+export function normalize(s: string) {
+  return s.toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+}
+
+export function tokens(q: string) {
+  return normalize(q)
+    .split(" ")
+    .filter((w) => w.length > 1 && !STOP.has(w))
+    .map((w) => SYN[w] ?? w);
+}
+
+const HAY = GUIDE.map((a) => ({
+  a,
+  title: normalize(a.title),
+  kw: normalize(`${a.kw ?? ""} ${GUIDE_SECTIONS.find((s) => s.id === a.section)?.title ?? ""}`),
+  body: normalize(`${a.summary} ${a.steps.join(" ")} ${a.tip ?? ""}`),
+}));
+
+const has = (hay: string, w: string) => (w.length >= 4 ? hay.includes(w) : ` ${hay} `.includes(` ${w} `));
+
+export type GuideHit = { article: GuideArticle; score: number; covered: number };
+
+/** Urutkan artikel menurut kecocokan. covered = berapa kata pertanyaan yang ditemukan. */
+export function searchGuide(q: string, limit = 6): { hits: GuideHit[]; words: number } {
+  const ws = [...new Set(tokens(q))];
+  if (!ws.length) return { hits: [], words: 0 };
+  const hits = HAY.map(({ a, title, kw, body }) => {
+    let score = 0;
+    let covered = 0;
+    for (const w of ws) {
+      const s = (has(title, w) ? 4 : 0) + (has(kw, w) ? 3 : 0) + (has(body, w) ? 1 : 0);
+      if (s) covered++;
+      score += s;
+    }
+    return { article: a, score, covered };
+  })
+    .filter((h) => h.score > 0)
+    .sort((x, y) => y.score - x.score || y.covered - x.covered)
+    .slice(0, limit);
+  return { hits, words: ws.length };
+}
+
+/** Yakin = skor cukup dan sebagian besar kata pertanyaan ditemukan di artikel teratas. */
+export function confidentHit(q: string) {
+  const { hits, words } = searchGuide(q, 3);
+  const top = hits[0];
+  if (!top) return { top: null, hits, sure: false };
+  const sure = top.score >= 4 && top.covered >= Math.max(1, Math.ceil(words * 0.6));
+  return { top: top.article, hits, sure };
+}
+
+/** Ambil ID video YouTube dari berbagai bentuk link. */
+export function youtubeId(url: unknown): string | null {
+  const s = String(url ?? "").trim();
+  if (!s) return null;
+  const m = s.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/);
+  return m ? m[1] : /^[\w-]{11}$/.test(s) ? s : null;
+}
+
+/** Video per bagian dari app_settings.guide_videos ({ bagian: link }). */
+export function guideVideos(settings: Record<string, unknown>): Record<string, string> {
+  const raw = settings.guide_videos;
+  const obj = typeof raw === "string" ? (() => { try { return JSON.parse(raw); } catch { return {}; } })() : raw;
+  const out: Record<string, string> = {};
+  if (obj && typeof obj === "object") for (const [k, v] of Object.entries(obj as Record<string, unknown>)) { const id = youtubeId(v); if (id) out[k] = id; }
+  return out;
+}
+
+/** Nomor WhatsApp admin untuk tombol "Chat admin" (format 62…). */
+export function adminWa(settings: Record<string, unknown>) {
+  const n = String(settings.admin_whatsapp ?? "").replace(/[^\d]/g, "").replace(/^0/, "62");
+  return /^62\d{8,13}$/.test(n) ? n : "6289623552030";
+}

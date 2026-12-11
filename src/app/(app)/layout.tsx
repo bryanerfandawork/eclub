@@ -32,9 +32,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
   // Tampilan Sederhana untuk akun Gratis. Trial Plus = plan "plus", jadi otomatis melihat tampilan lengkap.
   const lite = await isLite();
+  // Tur sambutan Salsa: otomatis sekali untuk akun baru (≤ 14 hari), bukan admin. Selalu bisa diputar ulang dari Pusat Informasi.
+  const created = isDemoMode ? null : (await getMe()).user?.created_at;
+  const tour = !isDemoMode && !isAdmin(account.role) && !!created && Date.now() - Date.parse(created) < 14 * 86_400_000;
   const biz = account.plan === "plus" || isAdmin(account.role) || (await hasShop()) || (await isBusinessOwner());
   return (
-    <AppShell biz={biz} name={profile.full_name || "Sahabat EClub"} email={profile.email} demo={isDemoMode} plan={account.plan} tier={account.tier} admin={isAdmin(account.role)} ai={isDemoMode || aiConfigured()} team={team.ready} simple={team.simple} lite={lite} member={team.workspaces + team.invites > 0} unread={team.unread} teamNav={team.workspaces + team.invites > 0}>
+    <AppShell biz={biz} name={profile.full_name || "Sahabat EClub"} email={profile.email} demo={isDemoMode} plan={account.plan} tier={account.tier} admin={isAdmin(account.role)} ai={isDemoMode || aiConfigured()} team={team.ready} simple={team.simple} lite={lite} member={team.workspaces + team.invites > 0} unread={team.unread} teamNav={team.workspaces + team.invites > 0} tour={tour}>
       {children}
     </AppShell>
   );
