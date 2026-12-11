@@ -1,4 +1,4 @@
--- 062: Bukti / nota di Google Drive (link disimpan di EClub).
+-- 063: Bukti / nota di Google Drive (link disimpan di EClub).
 -- File disimpan di Google Drive milik member sendiri. EClub hanya menyimpan link-nya.
 -- Aktivitas sudah punya kolom ws_tasks.proof_link (SQL 028), jadi di sini hanya Keuangan.
 

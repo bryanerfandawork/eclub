@@ -119,7 +119,7 @@ export async function saveTx(_: FormState, formData: FormData): Promise<FormStat
     return { error: "Uang ini sebagian disisihkan untuk mimpi. Pilih dulu: untuk mimpi tersebut, atau keperluan lain (dan mimpi mana yang dikorbankan)." };
   if (proof) row.proof_url = proof;
   const { data: tx, error } = await supabase.from("fin_transactions").insert(row).select("id").single();
-  if (error && proof && /proof_url/.test(error.message)) return { error: "Simpan bukti aktif setelah SQL 062 dijalankan. Hapus link bukti dulu untuk menyimpan." };
+  if (error && proof && /proof_url/.test(error.message)) return { error: "Simpan bukti aktif setelah SQL 063 dijalankan. Hapus link bukti dulu untuk menyimpan." };
   if (error) return { error: /kantong|buku/i.test(error.message) ? error.message : "Gagal menyimpan. Pastikan SQL tahap 12 sudah dijalankan." };
   if (overlap > 0 && fromPocket) {
     if (kind === "out") await consumeMarks(supabase, fromPocket, marks, overlap, pickDream, mode === "for", tx?.id ?? null);
@@ -162,7 +162,7 @@ async function updateTx(supabase: Sb, id: string, formData: FormData, kind: TxKi
   if (/^\d{4}-\d{2}-\d{2}$/.test(date)) row.tx_date = date;
   if (formData.has("proof_url")) row.proof_url = proofOf(formData);
   const { data: done, error } = await supabase.from("fin_transactions").update(row).eq("id", id).select("id");
-  if (error && /proof_url/.test(error.message)) return { error: "Simpan bukti aktif setelah SQL 062 dijalankan." };
+  if (error && /proof_url/.test(error.message)) return { error: "Simpan bukti aktif setelah SQL 063 dijalankan." };
   if (!error && !done?.length) return { error: "Anda tidak punya akses untuk mengubah catatan ini." };
   if (error) return { error: /kantong|buku/i.test(error.message) ? error.message : "Gagal menyimpan perubahan. Hanya pencatat atau pengelola buku yang bisa mengubah." };
   revalidateFin();
@@ -184,7 +184,7 @@ export async function setTxProof(_: FormState, formData: FormData): Promise<Form
   if (raw && !proof) return { error: "Link harus diawali https://" };
   const supabase = await createClient();
   const { data, error } = await supabase.from("fin_transactions").update({ proof_url: proof }).eq("id", id).select("id");
-  if (error) return { error: /proof_url/.test(error.message) ? "Simpan bukti aktif setelah SQL 062 dijalankan." : "Gagal menyimpan bukti." };
+  if (error) return { error: /proof_url/.test(error.message) ? "Simpan bukti aktif setelah SQL 063 dijalankan." : "Gagal menyimpan bukti." };
   if (!data?.length) return { error: "Anda tidak punya akses untuk mengubah catatan ini." };
   revalidateFin();
   return { message: proof ? "Bukti tersimpan ✓" : "Bukti dihapus" };
