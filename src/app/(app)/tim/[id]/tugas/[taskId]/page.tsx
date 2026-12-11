@@ -20,6 +20,7 @@ import { checkable, groupItems, headText, isHead } from "@/lib/checklist";
 import { PROOF_KINDS, plainTitle, proofKindOf } from "@/lib/proof";
 import { ItemProofForm, ProofView } from "@/components/team/item-proof";
 import { ProofKindSelect } from "@/components/team/forms";
+import { Popover } from "@/components/popover";
 
 export const metadata = { title: "Tugas" };
 
@@ -355,11 +356,8 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                                 )}
                               </span>
                               {canAct && collab && (!i.done || !!pk) && (
-                                <details className="relative">
-                                  <summary className="cursor-pointer list-none rounded-md px-1.5 py-0.5 text-xs font-semibold text-brand hover:bg-paper" title="CC ke orang & deadline">
-                                    Atur
-                                  </summary>
-                                  <form action={ccItem} className="absolute right-0 z-10 mt-1 w-64 space-y-2 rounded-xl border border-line bg-white p-3 shadow-soft">
+                                <Popover label="Atur" title="Atur poin" hint="CC ke orang, deadline & wajib bukti">
+                                  <form action={ccItem} className="space-y-2">
                                     <input type="hidden" name="ws" value={id} />
                                     <input type="hidden" name="task" value={t.id} />
                                     <input type="hidden" name="id" value={i.id} />
@@ -383,7 +381,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                                     <p className="text-[11px] text-muted">Orang yang di-CC dapat notifikasi, dan poin ini muncul di halaman Hari ini-nya sampai dicentang. Wajib bukti = poin baru bisa dicentang setelah buktinya diisi.</p>
                                     <PendingButton className="btn-primary w-full py-2 text-sm">Simpan</PendingButton>
                                   </form>
-                                </details>
+                                </Popover>
                               )}
                               {canAct && (
                                 <form action={deleteItem}>
