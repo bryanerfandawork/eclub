@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useMemo } from "react";
 import {
   Crown,
   HelpCircle,
@@ -11,7 +11,6 @@ import {
   ShieldCheck,
   Sparkles,
   Store,
-  X,
 } from "lucide-react";
 import { NoticeBell } from "./notice-bell";
 import { PlanBadge } from "./plan-badge";
@@ -25,6 +24,7 @@ import { StepBar, StepNext } from "./step-bar";
 import { liteMobileNav, liteSidebarNav, mobileNav, sidebarNav, simpleMobileNav, simpleSidebarNav } from "./nav-config";
 import { signOut } from "@/app/actions/auth";
 import { WelcomeTour } from "./help/welcome-tour";
+import { MenuSheet, MenuStrip, MenuUsageTracker, openMenu } from "./menu-sheet";
 
 function isActive(pathname: string, href: string) {
   const base = href.split("#")[0];
@@ -84,7 +84,10 @@ export function AppShell({
   // Member dari undangan tim: Laporan Harian tampil sebagai daftar kerja biasa dulu, tanpa penunjuk 5 langkah.
   const pathname = usePathname();
   const hideSteps = simple && pathname.startsWith("/today");
-  const [menuOpen, setMenuOpen] = useState(false);
+  const bottomHrefs = useMemo(() => bottom.map((i) => i.href), [bottom]);
+  const allItems = useMemo(() => groups.flatMap((g) => g.items), [groups]);
+  // Bar menu mini hanya di halaman yang paling sering dibuka (Hari ini & Home).
+  const showStrip = pathname === "/today" || pathname === "/dashboard";
   const initials = name
     .split(" ")
     .map((w) => w[0])
@@ -256,7 +259,7 @@ export function AppShell({
           <button
             type="button"
             data-tour="menu"
-            onClick={() => setMenuOpen(true)}
+            onClick={openMenu}
             className="flex h-9 items-center gap-1.5 rounded-full border border-line bg-white px-3 text-xs font-semibold text-heading"
             aria-label="Semua menu"
           >
@@ -278,99 +281,16 @@ export function AppShell({
         </div>
       </header>
 
-      {menuOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-paper px-5 pt-4 pb-28 lg:hidden">
-          <div className="flex items-center justify-between">
-            <Logo />
-            <button
-              type="button"
-              onClick={() => setMenuOpen(false)}
-              className="grid h-10 w-10 place-items-center rounded-full bg-white text-heading shadow-soft"
-              aria-label="Tutup menu"
-            >
-              <X className="h-5 w-5" />
-            </button>
-          </div>
-          {lite && (
-            <Link
-              href="/fitur-plus"
-              onClick={() => setMenuOpen(false)}
-              className="mt-5 flex items-center gap-3 rounded-2xl bg-brand-deep p-4 text-white shadow-soft"
-            >
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gold text-heading">
-                <Sparkles className="h-5 w-5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <b className="block text-sm">Lihat fitur Plus</b>
-                <span className="block text-xs text-white/75">Aktivitas tim, Bisnisku, laporan keuangan lengkap, dan lainnya</span>
-              </span>
-            </Link>
-          )}
-          {groups.map((group) => (
-            <div key={group.section} className="mt-6">
-              <p className="eyebrow mb-2">{group.section}</p>
-              <div className="grid grid-cols-3 gap-2.5">
-                {group.items
-                  .filter((i) => !i.soon)
-                  .map((item) => {
-                    const Icon = item.icon;
-                    const active = isActive(pathname, item.href);
-                    return (
-                      <Link
-                        key={item.label}
-                        href={item.href}
-                        onClick={() => setMenuOpen(false)}
-                        className={`flex flex-col items-center gap-2 rounded-2xl border p-3 text-center transition active:scale-95 ${active ? "border-brand bg-brand text-white" : "border-line bg-white"}`}
-                      >
-                        <Icon
-                          className={`h-6 w-6 ${active ? "text-gold" : "text-brand"}`}
-                          strokeWidth={1.8}
-                        />
-                        <span
-                          className={`text-[11px] leading-tight font-semibold ${active ? "text-white" : "text-heading"}`}
-                        >
-                          {item.label}
-                        </span>
-                      </Link>
-                    );
-                  })}
-              </div>
-            </div>
-          ))}
-          <div className="mt-6 grid grid-cols-2 gap-2.5">
-            <Link href="/pusat-informasi" onClick={() => setMenuOpen(false)} className="btn-ghost">
-              <HelpCircle className="h-4 w-4" /> Pusat Informasi
-            </Link>
-            {plan === "free" && !admin && !lite && (
-              <Link
-                href="/paket"
-                onClick={() => setMenuOpen(false)}
-                className="btn-gold"
-              >
-                <Crown className="h-4 w-4" /> {ai ? "Upgrade paket" : "Upgrade ke Plus"}
-              </Link>
-            )}
-            {ai && tier === "plus" && !admin && (
-              <Link
-                href="/beli/pro"
-                onClick={() => setMenuOpen(false)}
-                className="btn-gold"
-              >
-                <Sparkles className="h-4 w-4" /> Naik ke Pro AI
-              </Link>
-            )}
-            {admin && (
-              <Link
-                href="/admin"
-                onClick={() => setMenuOpen(false)}
-                className="btn-ghost"
-              >
-                <ShieldCheck className="h-4 w-4" /> Panel Admin
-              </Link>
-            )}
-          </div>
-        </div>
-      )}
+      <MenuSheet
+        groups={groups}
+        exclude={bottomHrefs}
+        lite={lite}
+        showUpgrade={plan === "free" && !admin && !lite}
+        showPro={ai && tier === "plus" && !admin}
+        admin={admin}
+        ai={ai}
+      />
+      <MenuUsageTracker all={allItems} />
 
       {demo && (
         <div className="print:hidden border-b border-gold/30 bg-gold-soft px-5 py-2 text-center text-xs font-medium text-heading">
@@ -380,6 +300,7 @@ export function AppShell({
       )}
 
       <main className="mx-auto w-full max-w-6xl px-5 pt-6 pb-32 lg:px-10 lg:pt-10 lg:pb-16 print:p-0">
+        {showStrip && <MenuStrip groups={groups} exclude={bottomHrefs} />}
         {!hideSteps && <StepBar />}
         {children}
         {!hideSteps && <StepNext />}

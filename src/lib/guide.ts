@@ -64,9 +64,9 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "kenali-menu", section: "mulai", title: "Kenali Home, Hari ini & lonceng", plan: "free", href: "/today",
     summary: "Hari ini untuk bertindak, Home untuk melihat gambaran besar.",
-    steps: ["Hari ini (tombol bulat emas di tengah menu bawah): semua yang dikerjakan hari ini.", "Home: statistik 30 hari, posisi Anda, kekayaan bersih, rapor terakhir.", "Lonceng di kanan atas: pemberitahuan tugas, undangan, pesanan.", "Tombol Menu membuka semua fitur."],
+    steps: ["Hari ini (tombol bulat emas di tengah menu bawah): semua yang dikerjakan hari ini.", "Home: statistik 30 hari, posisi Anda, kekayaan bersih, rapor terakhir.", "Lonceng di kanan atas: pemberitahuan tugas, undangan, pesanan.", "Bar menu mini di paling atas Hari ini & Home: 4 menu yang paling sering Anda buka (menyesuaikan otomatis) + tombol Semua.", "Tombol Semua (atau Menu di kanan atas) membuka daftar semua fitur dari bawah layar, lengkap dengan kolom cari."],
     tip: "Selama setup belum selesai, EClub membuka Home dengan kartu 5 langkah. Setelah selesai, aplikasi langsung membuka Hari ini.",
-    kw: "menu navigasi beranda dashboard lonceng bel tampilan bingung mulai dari mana",
+    kw: "menu navigasi beranda dashboard lonceng bel tampilan bingung mulai dari mana semua menu cari menu bar mini sering dipakai",
   },
   {
     id: "lonceng", section: "mulai", title: "Lonceng pemberitahuan", plan: "free",
@@ -77,7 +77,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "laptop", section: "mulai", title: "Pakai di HP, tablet & laptop", plan: "free",
     summary: "Satu akun bisa dibuka di semua perangkat, datanya selalu sama.",
-    steps: ["Di laptop, buka www.eclub.co.id lalu Masuk dengan akun yang sama.", "Menu ada di samping kiri layar.", "Di HP, menu utama ada di bawah dan tombol Menu di kanan atas."],
+    steps: ["Di laptop, buka www.eclub.co.id lalu Masuk dengan akun yang sama.", "Menu ada di samping kiri layar.", "Di HP, menu utama ada di bawah; menu lain lewat bar menu mini di atas Hari ini & Home (tombol Semua) atau tombol Menu di kanan atas."],
     kw: "laptop komputer pc tablet perangkat lain sinkron",
   },
   {
