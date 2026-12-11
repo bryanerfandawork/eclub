@@ -27,7 +27,9 @@ export default async function FiturPlusPage() {
       title: "Kerja bareng tim",
       note: "Untuk usaha, project, kuliah, komunitas, pengajian, atau keluarga.",
       items: [
-        ["📁", "Aktivitas", "Bagi tugas, pantau progres, minta bukti foto/link/lokasi per poin, ajak anggota (anggota gratis tetap bisa ikut).", "/tim"],
+        ["📁", "Aktivitas", "Bagi tugas, pantau progres, ajak anggota (anggota gratis tetap bisa ikut).", "/tim"],
+        ["✅", "Checklist bergrup + bukti", "Poin per grup dengan CC & deadline, wajib bukti foto/video/link/lokasi.", "/tim"],
+        ["🟡", "ACC atasan", "Hasil kerja dicek atasan dulu: Setujui, atau Kembalikan dengan catatan.", "/tim"],
         ["📄", "Laporan untuk atasan", "PDF & PowerPoint rapi sekali klik, bisa dikirim otomatis tiap minggu/bulan.", "/tim"],
         ["🗓️", "Acara + Google Calendar", "Undang orang, pengingat otomatis, muncul di kalender HP.", "/tim/acara"],
       ],
