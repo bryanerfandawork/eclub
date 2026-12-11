@@ -54,6 +54,7 @@ export const DEFAULT_FEATURES: PlanFeature[] = [
   { key: "calendar_sync", label: "Sambung Google Calendar", description: "Acara EClub tampil di Google/Apple Calendar, dan acara dari Google Calendar otomatis masuk ke EClub.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 40 },
   { key: "cv", label: "CV otomatis", description: "CV standar perusahaan (ramah ATS) yang tersusun dari Aktivitas, Acara, kelas, dan sertifikat Anda. Anda memilih mana yang masuk, lengkap dengan narasi capaian, analisis kelebihan & kekurangan, dan cetak PDF. Pro AI: AI memoles narasi & ringkasan.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 41 },
   { key: "shop", label: "Bisnisku: etalase, kasir, stok & laporan", description: "Etalase online sendiri (eclub.co.id/toko/nama, pesan ke WhatsApp) + Kasir di HP (scan Kartu Member, diskon otomatis, bayar ke dompet, struk WA), stok & modal, data pelanggan, dan laporan laba per produk. Semua otomatis masuk Keuangan.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 42 },
+  { key: "drive_upload", label: "Upload bukti ke Google Drive", description: "Foto nota & bukti pekerjaan langsung tersimpan di Google Drive Anda sendiri, linknya otomatis tercatat di Keuangan dan Aktivitas. Tempel link manual selalu gratis.", free_limit: null, plus_limit: null, unit: null, enforced: true, sort: 43 },
   { key: "community", label: "Komunitas & event gratis", description: "Circle per fase SEF, event terbuka", free_limit: null, plus_limit: null, unit: null, enforced: true, sort: 85 },
   { key: "mentoring_price", label: "Harga khusus mentoring & event", description: "Potongan harga sesi 1-on-1 dan webinar berbayar", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 86 },
   { key: "affiliate", label: "Program affiliate", description: "Bagi hasil dari setiap teman yang membeli lewat link Anda", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 90 },
@@ -89,7 +90,7 @@ export const waInboxNumber = (settings: Record<string, unknown>) => {
 };
 
 export const getSettings = cache(async (): Promise<Record<string, unknown>> => {
-  const defaults = { plus_price_monthly: 158000, plus_price_yearly: 1380000, pro_price_monthly: 298000, pro_price_yearly: 2780000, upgrade_contact: "", bank_accounts: "", disc_report_price: 49000, payment_mode: "manual", admin_whatsapp: "", qris_image_url: "", coupon_discount: 50, coupon_discount_other: 10, general_coupon_code: "NEWECLUB", business_address: "Yogyakarta", affiliate_rate: 20, affiliate_hold_days: 7, affiliate_months: 12, renewal_days: "7,3,1", wa_daily_max: 40, wa_motivation: true, trial_enabled: true, trial_days: 7, trial_min_age: 7, trial_min_active: 5, community_wa_url: COMMUNITY_WA_DEFAULT, wa_inbox: false, wa_morning: true, wa_morning_hour: 6 };
+  const defaults = { plus_price_monthly: 158000, plus_price_yearly: 1380000, pro_price_monthly: 298000, pro_price_yearly: 2780000, upgrade_contact: "", bank_accounts: "", disc_report_price: 49000, payment_mode: "manual", admin_whatsapp: "", qris_image_url: "", coupon_discount: 50, coupon_discount_other: 10, general_coupon_code: "NEWECLUB", business_address: "Yogyakarta", affiliate_rate: 20, affiliate_hold_days: 7, affiliate_months: 12, renewal_days: "7,3,1", wa_daily_max: 40, wa_motivation: true, trial_enabled: true, trial_days: 7, trial_min_age: 7, trial_min_active: 5, community_wa_url: COMMUNITY_WA_DEFAULT, google_drive_client_id: "", wa_inbox: false, wa_morning: true, wa_morning_hour: 6 };
   if (isDemoMode) return defaults;
   const supabase = await createClient();
   const { data } = await supabase.from("app_settings").select("key, value");
@@ -121,7 +122,7 @@ async function getProUntil(id: string): Promise<string | null> {
 }
 
 /** Fitur yang ditambahkan setelah tabel paket dibuat: pakai nilai bawaan sampai SQL-nya dijalankan. */
-const NEW_KEYS = ["cv", "wa_assistant", "shop"];
+const NEW_KEYS = ["cv", "wa_assistant", "shop", "drive_upload"];
 
 /** Kunci fitur AI (hanya tampil bila AI dinyalakan, lihat aiConfigured). */
 export const AI_KEYS = ["ai_messages", "ai_journal", "ai_receipt", "ai_voice", "ai_coach", "ai_rapor", "ai_reminder"];
@@ -169,3 +170,9 @@ export function couponInfo(s: Record<string, unknown>) {
 }
 
 export const UPGRADE_HINT = "Upgrade ke EClub Plus untuk membuka batas ini.";
+
+/** Client ID Google (OAuth, tipe Web) untuk tombol "Upload ke Google Drive". Admin > Paket > Pengaturan, atau env NEXT_PUBLIC_GOOGLE_CLIENT_ID. */
+export const googleDriveClientId = (settings: Record<string, unknown>) => {
+  const v = String(settings.google_drive_client_id ?? "").trim() || String(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "").trim();
+  return /^[\w.-]+\.apps\.googleusercontent\.com$/.test(v) ? v : null;
+};

@@ -7,6 +7,8 @@ import { BOOK_EMOJI, LINKED_CATS, WALLET_LABEL, bookWallet, catList, isEntrusted
 import type { Draft } from "@/lib/fin-parse";
 import type { Pocket } from "@/lib/pockets";
 import { AssistantBubble, UserBubble } from "./smart-bar";
+import { DriveField } from "@/components/drive-field";
+import { getLastReceipt } from "@/lib/drive";
 
 export type Group = { key: string; label: string; emoji: string; wallet: Wallet; pockets: Pocket[]; book?: BookKind; entrusted?: boolean };
 
@@ -63,6 +65,9 @@ export function BatchSheet({
     }),
   );
   const [busy, setBusy] = useState(false);
+  const [proof, setProof] = useState("");
+  const [proofOpen, setProofOpen] = useState(source === "scan");
+  const [receiptFile] = useState(() => (source === "scan" ? getLastReceipt() : null));
   const [saved, setSaved] = useState(0);
   const [allDone, setAllDone] = useState(false);
   const set = (id: number, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.id === id ? fixCat({ ...r, ...patch, err: undefined }) : r)));
@@ -110,6 +115,7 @@ export function BatchSheet({
       f.set("tx_date", r.date);
       f.set("note", r.note);
       f.set("source", source);
+      if (/^https:\/\//.test(proof.trim())) f.set("proof_url", proof.trim());
       if (r.pocket) f.set("pocket_id", r.pocket);
       if (canPay(r) && r.pay) f.set("pay_personal", r.pay);
       try {
@@ -309,6 +315,16 @@ export function BatchSheet({
       {needsForm && (
         <button type="button" onClick={() => onForm(rows.map(toDraft))} className="mt-3 w-full rounded-2xl border border-brand py-3 text-sm font-bold text-brand">
           Lanjutkan sisanya lewat formulir
+        </button>
+      )}
+      {proofOpen ? (
+        <div className="mt-3 rounded-2xl border border-line p-3">
+          <p className="mb-2 text-sm font-semibold text-heading">📎 Bukti / foto nota <span className="font-normal text-muted">(ikut tersimpan di semua baris)</span></p>
+          <DriveField name="batch_proof" label="Nota" pendingFile={receiptFile} onChange={setProof} placeholder="Tempel link foto nota / bukti transfer" />
+        </div>
+      ) : (
+        <button type="button" onClick={() => setProofOpen(true)} className="mt-3 block text-sm font-semibold text-brand/80 hover:text-brand">
+          + Lampirkan bukti / foto nota
         </button>
       )}
       <button type="button" disabled={busy || !picked.length} onClick={saveAll} className="btn-primary mt-3 w-full py-3.5 disabled:opacity-60">

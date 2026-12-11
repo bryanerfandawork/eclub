@@ -24,6 +24,7 @@ export async function saveTx(_: FormState, formData: FormData): Promise<FormStat
   const category = String(formData.get("category") ?? "");
   const date = String(formData.get("tx_date") ?? "");
   const note = String(formData.get("note") ?? "").trim().slice(0, 200) || null;
+  const proof = proofOf(formData);
   const supabase = await createClient();
   const editId = String(formData.get("id") ?? "");
   if (editId) return updateTx(supabase, editId, formData, kind, amount, category, date, note);
@@ -86,6 +87,11 @@ export async function saveTx(_: FormState, formData: FormData): Promise<FormStat
         p_source: SOURCES.includes(src) ? src : "manual",
       });
       if (error) return { error: /function|schema cache/i.test(error.message) ? "Fitur talangan aktif setelah SQL 032 dijalankan." : error.message };
+      if (proof) {
+        // Bukti nota ditempel ke catatan pengeluaran usaha yang baru dibuat.
+        const { data: last } = await supabase.from("fin_transactions").select("id").eq("pocket_id", p.id).eq("kind", "out").eq("amount", amount).order("created_at", { ascending: false }).limit(1).maybeSingle();
+        if (last) await supabase.from("fin_transactions").update({ proof_url: proof }).eq("id", last.id);
+      }
       revalidateFin();
       revalidatePath("/keuangan/kekayaan");
       return { message: "Tersimpan ✓" };
@@ -111,7 +117,9 @@ export async function saveTx(_: FormState, formData: FormData): Promise<FormStat
   const pickDream = String(formData.get("dream_pick") ?? "");
   if (overlap > 0 && kind === "out" && !(["for", "other"].includes(mode) && marks.some((m) => m.dream_id === pickDream)))
     return { error: "Uang ini sebagian disisihkan untuk mimpi. Pilih dulu: untuk mimpi tersebut, atau keperluan lain (dan mimpi mana yang dikorbankan)." };
+  if (proof) row.proof_url = proof;
   const { data: tx, error } = await supabase.from("fin_transactions").insert(row).select("id").single();
+  if (error && proof && /proof_url/.test(error.message)) return { error: "Simpan bukti aktif setelah SQL 063 dijalankan. Hapus link bukti dulu untuk menyimpan." };
   if (error) return { error: /kantong|buku/i.test(error.message) ? error.message : "Gagal menyimpan. Pastikan SQL tahap 12 sudah dijalankan." };
   if (overlap > 0 && fromPocket) {
     if (kind === "out") await consumeMarks(supabase, fromPocket, marks, overlap, pickDream, mode === "for", tx?.id ?? null);
@@ -152,11 +160,34 @@ async function updateTx(supabase: Sb, id: string, formData: FormData, kind: TxKi
   const row: Record<string, unknown> = { kind, wallet, category, amount, note, to_wallet: null, to_pocket_id: null };
   if (chosen) row.pocket_id = chosen.id;
   if (/^\d{4}-\d{2}-\d{2}$/.test(date)) row.tx_date = date;
+  if (formData.has("proof_url")) row.proof_url = proofOf(formData);
   const { data: done, error } = await supabase.from("fin_transactions").update(row).eq("id", id).select("id");
+  if (error && /proof_url/.test(error.message)) return { error: "Simpan bukti aktif setelah SQL 063 dijalankan." };
   if (!error && !done?.length) return { error: "Anda tidak punya akses untuk mengubah catatan ini." };
   if (error) return { error: /kantong|buku/i.test(error.message) ? error.message : "Gagal menyimpan perubahan. Hanya pencatat atau pengelola buku yang bisa mengubah." };
   revalidateFin();
   return { message: "Tersimpan ✓" };
+}
+
+/** Link bukti/nota (Google Drive atau link lain). Hanya https, maks 500 huruf. */
+function proofOf(f: FormData): string | null {
+  const v = String(f.get("proof_url") ?? "").trim();
+  return /^https:\/\/\S+$/.test(v) && v.length <= 500 ? v : null;
+}
+
+/** Tempel / ganti / hapus bukti di satu catatan (dari Riwayat). Semua jenis catatan boleh, termasuk talangan. */
+export async function setTxProof(_: FormState, formData: FormData): Promise<FormState> {
+  if (isDemoMode) return { error: "Mode demo: belum bisa disimpan." };
+  const id = String(formData.get("id") ?? "");
+  const raw = String(formData.get("proof_url") ?? "").trim();
+  const proof = proofOf(formData);
+  if (raw && !proof) return { error: "Link harus diawali https://" };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("fin_transactions").update({ proof_url: proof }).eq("id", id).select("id");
+  if (error) return { error: /proof_url/.test(error.message) ? "Simpan bukti aktif setelah SQL 063 dijalankan." : "Gagal menyimpan bukti." };
+  if (!data?.length) return { error: "Anda tidak punya akses untuk mengubah catatan ini." };
+  revalidateFin();
+  return { message: proof ? "Bukti tersimpan ✓" : "Bukti dihapus" };
 }
 
 type Mark = { dream_id: string; amount: number };

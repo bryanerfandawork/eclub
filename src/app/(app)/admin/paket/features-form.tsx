@@ -162,6 +162,11 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
               <input name="community_wa_url" defaultValue={String(settings.community_wa_url ?? "")} className="input" placeholder="https://chat.whatsapp.com/…" />
               <p className="mt-1 text-[11px] text-muted">Tampil di Hari ini (saat member kembali), Home, Profil, dan Komunitas.</p>
             </div>
+            <div className="sm:col-span-3">
+              <label className="label">Google Client ID untuk &quot;Upload ke Google Drive&quot; <span className="font-normal text-muted">(kosong = member tempel link manual)</span></label>
+              <input name="google_drive_client_id" defaultValue={String(settings.google_drive_client_id ?? "")} className="input" placeholder="123456789-abc….apps.googleusercontent.com" />
+              <p className="mt-1 text-[11px] text-muted">Dari Google Cloud › Credentials › OAuth client (Web application). Isi &quot;Authorized JavaScript origins&quot; dengan https://www.eclub.co.id dan nyalakan Google Drive API. Siapa yang boleh: baris &quot;Upload bukti ke Google Drive&quot; di tabel fitur (0 = khusus Plus).</p>
+            </div>
             <div>
               <label className="label">Link gambar QRIS <span className="font-normal text-muted">(opsional)</span></label>
               <input name="qris_image_url" defaultValue={String(settings.qris_image_url ?? "")} className="input" placeholder="https://… atau /payments/qris.png" />

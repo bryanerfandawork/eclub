@@ -6,6 +6,7 @@ import { Camera, Copy, Loader2, Mic, MicOff, RotateCcw, SendHorizontal, Sparkles
 import { DATA_SEP, MODES, cleanActions, type AiAction, type ChatMode } from "@/lib/ai-actions";
 import type { Draft } from "@/lib/fin-parse";
 import { shrink } from "@/components/finance/smart-bar";
+import { setLastReceipt } from "@/lib/drive";
 import { openQuickAddDrafts } from "@/components/finance/quick-add";
 import { ActionCards } from "./action-cards";
 import { Rich } from "./rich";
@@ -146,6 +147,7 @@ export function AsistenChat({ firstName, dreams, initialQ, initialMode }: { firs
   async function scan(f: File) {
     setBusy("scan");
     setError("");
+    setLastReceipt(f);
     try {
       const img = await shrink(f);
       const r = await fetch("/api/keuangan/pintar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ image: img.data, media: img.media }) });

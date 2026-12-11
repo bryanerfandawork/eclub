@@ -42,6 +42,7 @@ import {
   Briefcase,
   Smartphone,
   Monitor,
+  CloudUpload,
 } from "lucide-react";
 import { aiConfigured } from "@/lib/ai";
 import { DreamCalc } from "@/components/landing/dream-calc";
@@ -85,6 +86,7 @@ const FEATURE_GROUPS: { step: string; items: Feature[] }[] = [
       { icon: HandHeart, title: "Kas Bersama & Titipan", desc: "Kas kantor, kas RT, arisan, iuran, atau infaq jamaah. Tercatat rapi dan tidak tercampur uang pribadi.", plan: "Plus" },
       { icon: Landmark, title: "Kekayaan Bersih", desc: "Emas, deposito, saham, reksa dana, kripto, aset, dan utang dalam satu angka, lengkap dengan harga terkini otomatis.", plan: "Plus" },
       { icon: Receipt, title: "Tagihan & Piutang", desc: "Cicilan, paylater, pinjaman, dan uang yang Anda pinjamkan, lengkap dengan pengingat jatuh tempo.", plan: "Gratis + Plus" },
+      { icon: CloudUpload, title: "Bukti ke Google Drive", desc: "Foto nota, bukti transfer, atau bukti kerja langsung tersimpan di Google Drive Anda sendiri. Linknya otomatis menempel di catatan keuangan dan tugas, jadi tidak ada lagi nota hilang.", plan: "Gratis" },
     ],
   },
   {
@@ -101,7 +103,7 @@ const FEATURE_GROUPS: { step: string; items: Feature[] }[] = [
       { icon: Crosshair, title: "Target Jualan Harian", desc: "Dari mimpi ke angka harian: berapa yang disisihkan dan berapa produk yang harus terjual hari ini.", plan: "Gratis" },
       { icon: CalendarCheck2, title: "Asisten Hari ini", desc: "Satu halaman tiap pagi: mimpi yang diupayakan, rencana aksi & tugas aktivitas dalam satu daftar, kebiasaan, dan lapor keuangan.", plan: "Gratis + Plus" },
       { icon: Heart, title: "Kebiasaan & Jurnal Syukur", desc: "Pantau kebiasaan baik setiap hari dan tutup hari dengan rasa syukur supaya semangat tetap menyala.", plan: "Gratis + Plus" },
-      { icon: FolderKanban, title: "Aktivitas", desc: "Usaha, project, kuliah, komunitas, pengajian, atau buatan sendiri: bagian, tugas, checklist, papan, tugas rutin yang muncul sendiri tiap hari, template siap pakai, diskusi dengan @sebut nama, dan Aktivitas Induk untuk memantau semua tim dari satu layar. Anggota yang diundang boleh akun gratis.", plan: "Plus" },
+      { icon: FolderKanban, title: "Aktivitas", desc: "Usaha, project, kuliah, komunitas, pengajian, atau buatan sendiri: bagian, tugas, checklist, papan, tugas rutin yang muncul sendiri tiap hari, template siap pakai, diskusi dengan @sebut nama, bukti kerja langsung ke Google Drive, dan Aktivitas Induk untuk memantau semua tim dari satu layar. Anggota yang diundang boleh akun gratis.", plan: "Plus" },
       { icon: CalendarDays, title: "Acara & Pengingat", desc: "Rapat, kajian, janji temu, atau acara keluarga: tanggal, jam, undangan, dan pengingat HP. Yang diundang boleh akun gratis.", plan: "Plus" },
       { icon: CalendarCheck2, title: "Sambung Google Calendar", desc: "Acara EClub tampil di Google atau Apple Calendar, dan acara dari Google Calendar ikut masuk ke EClub.", plan: "Plus" },
       { icon: Briefcase, title: "Keuangan Project", desc: "Nilai project, biaya, pembayaran klien, laba bersih, lalu bagi labanya ke mimpi-mimpi Anda.", plan: "Plus" },
@@ -242,7 +244,9 @@ export default async function Home() {
   const teamM = Number(settings.team_max_monthly) || 5;
   const teamY = Number(settings.team_max_yearly) || 15;
   const ai = aiConfigured();
-  const aio = allInOne(ai);
+  // Upload bukti ke Google Drive: Gratis 0 di Admin > Paket = khusus Plus.
+  const driveFree = features.find((f) => f.key === "drive_upload")?.free_limit !== 0;
+  const aio = allInOne(ai, driveFree ? [] : ["drive_upload"]);
   const featureCount = Math.floor(aio.reduce((n, g) => n + g.items.length, 0) / 5) * 5;
   const proListM = Number(settings.pro_price_monthly) || 0;
   const proListY = Number(settings.pro_price_yearly) || 0;
@@ -304,6 +308,7 @@ export default async function Home() {
     { q: "Apa itu Bisnisku?", a: "Bisnisku adalah ruang usaha di EClub untuk member Plus dan Pro AI: Kasir di HP, stok & modal, data pelanggan, laporan laba, dan etalase online, semuanya satu daftar produk. Saat Anda menekan Bayar di Kasir, stok berkurang, pelanggan tercatat, dan uang masuk ke dompet usaha yang Anda pilih di Keuangan, jadi tidak perlu mencatat dua kali. Belanja stok otomatis jadi uang keluar \"Bahan baku & stok\". Member Pro AI bisa meminta AI membaca laporan usaha dan memberi 3 strategi berikutnya." },
     { q: "Apa itu Etalase Bisnis dan Kartu Member?", a: "Semua member EClub otomatis punya nomor member (tahun gabung + kode plat daerah + urutan se-Indonesia, mis. 26AB000027) dan kartu digital ber-QR dengan foto, yang juga bisa dicetak. Di toko merchant EClub, kasir cukup scan kartu itu dari menu Kasir dan diskon member langsung terpasang. Member Plus dan Pro AI juga bisa membuka etalase online di eclub.co.id/toko/nama-usaha. Pembeli menekan Pesan, pesanannya masuk ke WhatsApp penjual dan tercatat di Bisnisku." },
     { q: "Apakah pembeli di etalase harus member EClub?", a: "Tidak. Siapa saja bisa melihat etalase dan memesan tanpa daftar. Bedanya, pembeli yang masuk ke akun EClub otomatis mendapat harga khusus member sesuai tingkatnya (Gratis, Plus, atau Pro AI) bila merchant memberikannya. Bisa juga mengetik kode diskon berupa username EClub atau nomor member, lalu total langsung terpotong dan harga potongannya ikut tertulis di WhatsApp. Untuk belanja langsung di toko, cukup tunjukkan QR Kartu Member ke kasir. EClub tidak memotong komisi dan tidak memegang uang pembeli: pembayaran langsung ke penjual." },
+    { q: "Bisa menyimpan foto nota dan bukti kerja?", a: `Bisa${driveFree ? ", gratis" : " (upload langsung untuk member Plus)"}. Tekan "Upload ke Google Drive" saat mencatat keuangan atau saat menandai tugas selesai. Fotonya tersimpan di Google Drive Anda sendiri (folder "EClub Bukti"), dan linknya otomatis menempel di catatan, jadi pengelola buku atau tim bisa langsung membukanya. EClub hanya bisa melihat file yang Anda upload dari EClub, bukan isi Drive Anda yang lain. Tidak pakai Google Drive? Tempel saja link bukti dari mana pun.${ai ? " Pakai Foto nota AI? Fotonya bisa ikut disimpan ke Drive dengan sekali tekan." : ""}` },
     { q: "Apakah uang saya disimpan di EClub?", a: "Tidak. EClub hanya mencatat: uang Anda tetap di dompet, rekening, atau e-wallet Anda sendiri. Kantong dan tabungan mimpi membantu Anda tahu persis berapa uang di setiap tempat dan untuk apa." },
     ...(promo ? [{ q: `Bagaimana cara dapat potongan ${coupon.pct}%?`, a: `Di halaman pembayaran, masukkan kode kupon dari teman Anda yang sudah member Plus. Belum punya? Pakai kode ${coupon.code}. Keduanya sama-sama memotong ${coupon.pct}% harga paket Plus${ai ? " maupun Pro AI" : ""}.` }] : []),
     ...(trialCfg.enabled ? [{ q: "Bisa mencoba Plus dulu?", a: `Bisa. Member gratis yang sudah ${trialCfg.minAge} hari bergabung dan aktif di ${trialCfg.minActive} hari berbeda otomatis mendapat tawaran Trial Plus ${trialCfg.days} hari di aplikasi, gratis dan sekali per akun. Setelah selesai, akun kembali ke paket gratis dan data Anda tetap aman.` }] : []),
@@ -493,7 +498,7 @@ export default async function Home() {
               <ChevronDown className="h-5 w-5 text-muted transition group-open:rotate-180" />
             </summary>
             <div id="fitur" className="space-y-10 border-t border-line px-6 py-8">
-              {(ai ? [...FEATURE_GROUPS, AI_GROUP] : FEATURE_GROUPS).map((g, gi) => (
+              {(ai ? [...FEATURE_GROUPS, AI_GROUP] : FEATURE_GROUPS).map((g) => ({ ...g, items: g.items.map((i) => (i.title === "Bukti ke Google Drive" && !driveFree ? { ...i, plan: "Plus" as const } : i)) })).map((g, gi) => (
                 <div key={g.step}>
                   <p className="text-xs font-bold tracking-widest text-gold uppercase">
                     {gi + 1} · {g.step}
@@ -909,6 +914,7 @@ export default async function Home() {
               { icon: FileSpreadsheet, t: "Laporan keuangan", d: "Arus kas, laba rugi, dan neraca tersusun otomatis dari catatan harian. Unduh Excel atau PDF untuk bank dan mitra.", plan: "Plus" },
               { icon: Briefcase, t: "Keuangan project", d: "Catat nilai project, biaya, dan pembayaran klien. Saat lunas, bagi labanya langsung ke tabungan mimpi.", plan: "Plus" },
               { icon: PiggyBank, t: "Tabungan mimpi", d: "Sisihkan saldo untuk mimpi tertentu. Kalau terpakai untuk hal lain, EClub bertanya dulu supaya mimpi tidak tergerus.", plan: "Gratis" },
+              { icon: CloudUpload, t: "Nota tidak hilang lagi", d: "Foto nota atau bukti transfer langsung tersimpan di Google Drive Anda, linknya menempel di catatan. Pengelola buku tinggal klik untuk mengecek.", plan: driveFree ? "Gratis" : "Plus" },
             ].map(({ icon: Icon, t, d, plan }) => (
               <div key={t} className="card flex flex-col p-4 sm:p-5">
                 <div className="flex items-center gap-3 sm:justify-between">

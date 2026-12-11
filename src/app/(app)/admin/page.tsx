@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { CalendarCheck2, ClipboardList, Crown, Gem, Sparkles, UserPlus, Users } from "lucide-react";
+import { aiCostUsd as aiCost } from "@/lib/admin-finance";
+import { getSettings } from "@/lib/plans";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
@@ -19,14 +21,8 @@ export default async function AdminHome() {
     error = r.error?.message ?? null;
     ai = (u.data as AiUsage | null) ?? null;
   }
-  // Perkiraan biaya Claude Haiku 5.5: $0.10 per 1 juta token masuk, $0.50 per 1 juta token keluar.
-  // Harga per 1 juta token (USD): Haiku 0,10/0,50 · Sonnet 2/10.
-  const price = (m: string | null) => (m?.includes("sonnet") ? [2, 10] : [0.1, 0.5]);
-  const aiCostUsd = ai
-    ? ai.by_model
-      ? ai.by_model.reduce((n, r) => n + (Number(r.tokens_in) * price(r.model)[0] + Number(r.tokens_out) * price(r.model)[1]) / 1_000_000, 0)
-      : ((ai.tokens_in ?? 0) * 0.1 + (ai.tokens_out ?? 0) * 0.5) / 1_000_000
-    : 0;
+  const usdRate = Number((await getSettings()).usd_idr_rate) || 16500;
+  const aiCostUsd = ai ? (ai.by_model ? aiCost(ai.by_model) : ((ai.tokens_in ?? 0) * 0.1 + (ai.tokens_out ?? 0) * 0.5) / 1_000_000) : 0;
   if (!stats) return <p className="card p-6 text-sm text-danger">Gagal memuat ringkasan: {error}</p>;
   const tiles = [
     { icon: Users, label: "Total pengguna", value: stats.users },
@@ -69,11 +65,15 @@ export default async function AdminHome() {
             </p>
           )}
           <p className="text-muted">
-            Perkiraan biaya 30 hari <b className="text-heading">${aiCostUsd.toFixed(2)}</b> (±Rp{Math.round(aiCostUsd * 18500).toLocaleString("id-ID")})
+            Perkiraan biaya 30 hari <b className="text-heading">${aiCostUsd.toFixed(2)}</b> (±Rp{Math.round(aiCostUsd * usdRate).toLocaleString("id-ID")})
           </p>
         </div>
       )}
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        <Link href="/admin/keuangan" className="card p-5 hover:shadow-lift sm:col-span-2">
+          <p className="font-bold text-heading">Keuangan EClub (Super Admin)</p>
+          <p className="mt-1 text-sm text-muted">Berapa member yang bayar, uang masuk per bulan, biaya, dan perkiraan untung bersih.</p>
+        </Link>
         <Link href="/admin/pengguna" className="card p-5 hover:shadow-lift">
           <p className="font-bold text-heading">Kelola pengguna</p>
           <p className="mt-1 text-sm text-muted">Cari pengguna, berikan paket Plus atau Pro AI, atur peran admin atau mentor.</p>
