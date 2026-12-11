@@ -23,13 +23,22 @@ export function NavProgress() {
       if (url.pathname === location.pathname && url.search === location.search) return;
       setActive(true);
     };
+    // Form yang sedang dikirim (lihat form-busy.tsx) juga menyalakan garis progres.
+    const onBusy = () => setActive(true);
+    const onIdle = () => setActive(false);
     document.addEventListener("click", onClick, true);
-    return () => document.removeEventListener("click", onClick, true);
+    window.addEventListener("eclub:busy", onBusy);
+    window.addEventListener("eclub:idle", onIdle);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      window.removeEventListener("eclub:busy", onBusy);
+      window.removeEventListener("eclub:idle", onIdle);
+    };
   }, []);
 
   useEffect(() => {
     if (!active) return;
-    const t = setTimeout(() => setActive(false), 8000); // pengaman bila navigasi dibatalkan
+    const t = setTimeout(() => setActive(false), 20000); // pengaman bila navigasi dibatalkan
     return () => clearTimeout(t);
   }, [active]);
 
