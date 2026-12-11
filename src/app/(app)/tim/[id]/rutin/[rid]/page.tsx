@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { groupItems, headText } from "@/lib/checklist";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Pause, Play, Trash2 } from "lucide-react";
 import { deleteRepeat, toggleRepeat } from "@/app/actions/team";
@@ -147,11 +148,16 @@ export default async function RepeatPage({ params }: { params: Promise<{ id: str
           {rule.items.length > 0 && (
             <section className="card p-5">
               <h2 className="font-bold text-heading">Checklist tiap kali</h2>
-              <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-ink">
-                {rule.items.map((x, i) => (
-                  <li key={i}>{x}</li>
-                ))}
-              </ol>
+              {groupItems(rule.items.map((title) => ({ title }))).map((g, k) => (
+                <div key={k} className="mt-2">
+                  {g.head && <p className="text-xs font-bold tracking-wide text-brand uppercase">{headText(g.head.title)}</p>}
+                  <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-ink">
+                    {g.items.map((x, i) => (
+                      <li key={i}>{x.title}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </section>
           )}
         </aside>

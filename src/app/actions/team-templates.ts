@@ -5,6 +5,7 @@ import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { notifyTeam } from "@/lib/team-notify";
 import { todayJakarta } from "@/lib/format";
+import { toLine } from "@/lib/checklist";
 import type { FormState } from "./auth";
 
 /* Checklist bisa diubah & diurutkan, dan template checklist / aktivitas (SQL 053). */
@@ -68,8 +69,8 @@ export async function saveChecklistTemplate(_: FormState, f: FormData): Promise<
   const name = str(f, "name", 80);
   if (!name) return { error: "Beri nama templatenya, mis. Alur pesanan kaos." };
   const { supabase, uid } = await me();
-  const { data: items } = await supabase.from("ws_task_items").select("title").eq("task_id", task).order("sort").order("created_at");
-  const titles = ((items ?? []) as { title: string }[]).map((i) => i.title);
+  const { data: items } = await supabase.from("ws_task_items").select("*").eq("task_id", task).order("sort").order("created_at");
+  const titles = ((items ?? []) as { title: string; is_heading?: boolean }[]).map(toLine);
   if (!titles.length) return { error: "Checklist masih kosong." };
   const { error } = await supabase.from("ws_templates").insert({ owner_id: uid, workspace_id: ws, kind: "checklist", name, data: { items: titles } });
   if (error) return { error: missing(error) ? NO_SQL : "Gagal menyimpan template." };
@@ -92,7 +93,7 @@ export async function applyChecklistTemplate(_: FormState, f: FormData): Promise
   if (error) return { error: error.code === "42501" ? "Hanya penanggung jawab atau pemilik/Pengelola yang bisa menambah checklist." : "Gagal memakai template." };
   await supabase.from("ws_templates").update({ uses: (t.uses ?? 0) + 1 }).eq("id", tpl);
   refreshTask(ws, task);
-  return { message: `${titles.length} langkah dari "${t.name}" ditambahkan ✓` };
+  return { message: `${titles.length} baris dari "${t.name}" ditambahkan ✓` };
 }
 
 /* ---------------- Template aktivitas ---------------- */
@@ -125,7 +126,7 @@ export async function saveActivityTemplate(_: FormState, f: FormData): Promise<F
   const [{ data: secs }, { data: tasks }, { data: items }, rp] = await Promise.all([
     supabase.from("ws_sections").select("id, name").eq("workspace_id", ws).eq("archived", false).order("sort").order("created_at"),
     supabase.from("ws_tasks").select("*").eq("workspace_id", ws).neq("status", "closed").order("plan_date").order("created_at").limit(500),
-    supabase.from("ws_task_items").select("task_id, title").eq("workspace_id", ws).order("sort").order("created_at").limit(5000),
+    supabase.from("ws_task_items").select("*").eq("workspace_id", ws).order("sort").order("created_at").limit(5000),
     supabase.from("ws_repeats").select("*").eq("workspace_id", ws).eq("active", true),
   ]);
   type T = { id: string; title: string; description: string | null; important?: boolean; repeat?: string | null; section_id?: string | null; plan_date: string; due_date: string | null; archived?: boolean; repeat_id?: string | null; items?: string[] };
@@ -136,7 +137,7 @@ export async function saveActivityTemplate(_: FormState, f: FormData): Promise<F
   );
   const live = [...((tasks ?? []) as T[]).filter((t) => !t.archived && !t.repeat_id), ...rules];
   const byTask: Record<string, string[]> = {};
-  for (const i of (items ?? []) as { task_id: string; title: string }[]) (byTask[i.task_id] ??= []).push(i.title);
+  for (const i of (items ?? []) as { task_id: string; title: string; is_heading?: boolean }[]) (byTask[i.task_id] ??= []).push(toLine(i));
   const toTpl = (t: T): TplTask => ({ t: t.title, d: t.description, imp: !!t.important, rep: t.repeat ?? null, days: t.due_date ? Math.max(0, daysBetween(t.plan_date, t.due_date)) : 7, items: t.items ?? byTask[t.id] ?? [] });
   const list = (secs ?? []) as { id: string; name: string }[];
   const data: TplData = {

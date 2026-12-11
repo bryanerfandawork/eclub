@@ -6,6 +6,7 @@ import { getMe } from "./me";
 import { getAccount, getFeatures, isAdmin } from "./plans";
 import type { WsKind } from "./activity";
 import type { RepeatRule } from "./repeat";
+import { isHead } from "./checklist";
 export { levelName, wsIcon, wsKindLabel } from "./activity";
 
 export type WsRole = "owner" | "admin" | "member";
@@ -66,7 +67,20 @@ export type TeamTask = {
 };
 /** Saya penanggung jawab atau ikut mengerjakan tugas ini? */
 export const onTask = (t: Pick<TeamTask, "assignee_id" | "helpers">, uid: string) => t.assignee_id === uid || (t.helpers ?? []).includes(uid);
-export type TaskItem = { id: string; task_id: string; title: string; done: boolean; sort: number; /** SQL 028: di-CC ke orang lain. */ assignee_id?: string | null; plan_date?: string | null; done_at?: string | null };
+export type TaskItem = {
+  id: string;
+  task_id: string;
+  title: string;
+  done: boolean;
+  sort: number;
+  /** SQL 028: di-CC ke orang lain. */
+  assignee_id?: string | null;
+  /** Deadline poin (SQL 028; sejak SQL 065 boleh tanpa CC). */
+  plan_date?: string | null;
+  done_at?: string | null;
+  /** SQL 065: judul grup checklist. */
+  is_heading?: boolean | null;
+};
 export type TeamMessage = { id: string; user_id: string; body: string; created_at: string };
 /** Kolom papan: Belum mulai → Dikerjakan → Selesai. */
 export const boardCol = (t: Pick<TeamTask, "status" | "started_at">) => (t.status === "done" ? "done" : t.status === "closed" ? "closed" : t.started_at ? "doing" : "todo");
@@ -191,12 +205,13 @@ export async function getWorkspace(id: string) {
   if (!me) return null;
   const [{ data: cc }, it] = await Promise.all([
     supabase.from("ws_comments").select("task_id").eq("workspace_id", id).limit(3000),
-    supabase.from("ws_task_items").select("task_id, done").eq("workspace_id", id).limit(5000),
+    supabase.from("ws_task_items").select("*").eq("workspace_id", id).limit(5000),
   ]);
   const comments: Record<string, number> = {};
   for (const c of (cc ?? []) as { task_id: string }[]) comments[c.task_id] = (comments[c.task_id] ?? 0) + 1;
   const items: Record<string, { done: number; total: number }> = {};
-  for (const i of (it.error ? [] : (it.data ?? [])) as { task_id: string; done: boolean }[]) {
+  for (const i of (it.error ? [] : (it.data ?? [])) as TaskItem[]) {
+    if (isHead(i)) continue;
     const x = (items[i.task_id] ??= { done: 0, total: 0 });
     x.total++;
     if (i.done) x.done++;
@@ -264,8 +279,8 @@ export const getMyTeamTasks = cache(async (today: string, tomorrow: string): Pro
 
 export type MyTeamItem = TaskItem & { task_title: string; workspace_id: string; ws_name: string };
 
-/** Langkah checklist yang di-CC ke saya (SQL 028): belum dicentang sampai besok, plus yang dicentang hari ini. */
-export const getMyTeamItems = cache(async (today: string, tomorrow: string): Promise<MyTeamItem[]> => {
+/** Poin checklist yang di-CC ke saya (SQL 028/064): belum dicentang (deadline sampai `until`), plus yang dicentang hari ini. */
+export const getMyTeamItems = cache(async (today: string, until: string): Promise<MyTeamItem[]> => {
   if (isDemoMode) return [];
   const { user } = await getMe();
   if (!user) return [];
@@ -275,13 +290,13 @@ export const getMyTeamItems = cache(async (today: string, tomorrow: string): Pro
     .from("ws_task_items")
     .select("*, ws_tasks(title, status, archived, workspaces(name, archived))")
     .eq("assignee_id", user.id)
-    .lte("plan_date", tomorrow)
     .or(`done.eq.false,done_at.gte."${startJkt}"`)
-    .order("plan_date")
-    .limit(60);
+    .order("plan_date", { nullsFirst: true })
+    .limit(80);
   if (error || !data) return [];
   type Row = TaskItem & { workspace_id: string; ws_tasks: { title: string; status: string; archived?: boolean; workspaces: { name: string; archived: boolean } | null } | null };
   return (data as unknown as Row[])
+    .filter((i) => !isHead(i) && (!i.plan_date || i.plan_date <= until || i.done))
     .filter((i) => i.ws_tasks && i.ws_tasks.status !== "closed" && !i.ws_tasks.archived && i.ws_tasks.workspaces && !i.ws_tasks.workspaces.archived)
     .map(({ ws_tasks, ...i }) => ({ ...i, task_title: ws_tasks?.title ?? "Tugas", ws_name: ws_tasks?.workspaces?.name ?? "Tim" }));
 });

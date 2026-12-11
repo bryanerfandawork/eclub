@@ -5,6 +5,7 @@ import { CATEGORIES, catList, type Book } from "./finance";
 import { parseAmount, parseMany, sanitize } from "./fin-parse";
 import type { Pocket } from "./pockets";
 import { rupiah, todayJakarta } from "./format";
+import { isHead } from "./checklist";
 
 /**
  * "Isi lewat WhatsApp": member membalas/mengirim pesan ke nomor EClub (Fonnte), lalu otomatis tercatat.
@@ -169,14 +170,16 @@ type Plan = { id: string; title: string; done: boolean; status?: string | null; 
 type TaskRow = { id: string; title: string; plan_date: string; due_date: string | null; status: string; workspace_id: string; created_by: string | null; assignee_id: string | null; archived?: boolean; workspaces: { name: string; archived: boolean; owner_id: string; require_proof?: boolean } | null };
 
 /** Satu baris daftar kerja: rencana pribadi atau tugas Aktivitas. Nomor urutnya dipakai "selesai 2". */
-export type OpenItem = { kind: "plan" | "task"; id: string; title: string; date: string; late: boolean; ws?: string; wsId?: string; proof?: boolean; notify?: string[] };
+export type OpenItem = { kind: "plan" | "task" | "item"; id: string; title: string; date: string; late: boolean; ws?: string; wsId?: string; proof?: boolean; notify?: string[] };
 
 /** Rencana & tugas yang belum selesai: hari ini dulu, lalu yang terlewat (paling lama di atas). Maks. 7 hari ke belakang untuk rencana pribadi. */
 export async function openItems(admin: Admin, uid: string): Promise<OpenItem[]> {
   const today = todayJakarta();
-  const [{ data: pl }, { data: tk }] = await Promise.all([
+  const [{ data: pl }, { data: tk }, { data: it }] = await Promise.all([
     admin.from("daily_actions").select("*").eq("user_id", uid).lte("action_date", today).gte("action_date", todayJakarta(-7)).order("action_date").order("created_at"),
     admin.from("ws_tasks").select("*, workspaces(name, archived, owner_id, require_proof)").eq("assignee_id", uid).eq("status", "open").lte("plan_date", today).order("plan_date").limit(40),
+    // Poin checklist yang di-CC ke saya dengan deadline hari ini / lewat (SQL 028/064).
+    admin.from("ws_task_items").select("*, ws_tasks(title, status, archived, workspace_id, workspaces(name, archived))").eq("assignee_id", uid).eq("done", false).lte("plan_date", today).order("plan_date").limit(20),
   ]);
   const plans: OpenItem[] = ((pl ?? []) as Plan[])
     .filter((p) => !p.done && p.status !== "closed")
@@ -194,7 +197,11 @@ export async function openItems(admin: Admin, uid: string): Promise<OpenItem[]> 
       proof: !!t.workspaces!.require_proof,
       notify: [t.created_by, t.workspaces!.owner_id].filter((x): x is string => !!x && x !== uid),
     }));
-  const all = [...plans, ...tasks];
+  type ItemRow = { id: string; title: string; plan_date: string; is_heading?: boolean; ws_tasks: { title: string; status: string; archived?: boolean; workspace_id: string; workspaces: { name: string; archived: boolean } | null } | null };
+  const points: OpenItem[] = ((it ?? []) as ItemRow[])
+    .filter((i) => !i.is_heading && i.ws_tasks && i.ws_tasks.status === "open" && !i.ws_tasks.archived && i.ws_tasks.workspaces && !i.ws_tasks.workspaces.archived)
+    .map((i) => ({ kind: "item", id: i.id, title: `☑ ${i.title} (${short(i.ws_tasks!.title, 25)})`, date: i.plan_date, late: i.plan_date < today, ws: i.ws_tasks!.workspaces!.name, wsId: i.ws_tasks!.workspace_id }));
+  const all = [...plans, ...tasks, ...points];
   return [...all.filter((x) => !x.late), ...all.filter((x) => x.late).sort((a, b) => a.date.localeCompare(b.date))].slice(0, 15);
 }
 
@@ -214,14 +221,26 @@ async function selesai(admin: Admin, who: Who, body: string): Promise<string> {
   if (!pick.length) return `Tidak ketemu "${short(body, 30)}". Yang belum selesai:\n${list()}`;
   const done: string[] = [];
   const needApp: OpenItem[] = [];
+  const needList: OpenItem[] = [];
   const plans = pick.filter((p) => p.kind === "plan");
   if (plans.length) {
     const { error } = await admin.from("daily_actions").update({ done: true }).in("id", plans.map((p) => p.id)).eq("user_id", who.id);
     if (!error) done.push(...plans.map((p) => p.title));
   }
-  for (const t of pick.filter((p) => p.kind === "task")) {
+  const pts = pick.filter((p) => p.kind === "item");
+  if (pts.length) {
+    // Poin checklist: tugasnya otomatis selesai bila semua poin sudah dicentang (SQL 065).
+    const { error } = await admin.from("ws_task_items").update({ done: true }).in("id", pts.map((p) => p.id)).eq("assignee_id", who.id);
+    if (!error) done.push(...pts.map((p) => p.title));
+  }
+  const tks = pick.filter((p) => p.kind === "task");
+  const { data: openPts } = tks.length ? await admin.from("ws_task_items").select("*").in("task_id", tks.map((t) => t.id)).eq("done", false) : { data: [] };
+  const busy = new Set(((openPts ?? []) as { task_id: string; title: string; is_heading?: boolean }[]).filter((i) => !isHead(i)).map((i) => i.task_id));
+  for (const t of tks) {
     // Aktivitas yang mewajibkan bukti selesai: harus lewat aplikasi (isi link/rangkuman hasil).
     if (t.proof) { needApp.push(t); continue; }
+    // Checklist belum lengkap: centang poinnya dulu di aplikasi.
+    if (busy.has(t.id)) { needList.push(t); continue; }
     const { error } = await admin.from("ws_tasks").update({ status: "done" }).eq("id", t.id).eq("assignee_id", who.id).eq("status", "open");
     if (error) continue;
     done.push(t.title);
@@ -231,6 +250,7 @@ async function selesai(admin: Admin, who: Who, body: string): Promise<string> {
   const left = open.length - done.length;
   return [
     done.length ? `✅ Selesai: ${done.map((t) => short(t, 40)).join(", ")}.${left ? ` Tinggal ${left} lagi.` : " Semua beres, hebat! 🎉"}` : "",
+    needList.length ? `☑ ${needList.map((t) => short(t.title, 40)).join(", ")} masih punya checklist yang belum dicentang. Centang di aplikasi, nanti tugasnya selesai sendiri: ${SITE()}/tim/${needList[0].wsId}/tugas/${needList[0].id}#checklist` : "",
     needApp.length ? `📎 ${needApp.map((t) => short(t.title, 40)).join(", ")} perlu bukti hasil kerja. Tandai selesai di aplikasi: ${SITE()}/tim/${needApp[0].wsId}/tugas/${needApp[0].id}` : "",
   ].filter(Boolean).join("\n\n") || "Maaf, belum berhasil ditandai. Coba lagi ya.";
 }

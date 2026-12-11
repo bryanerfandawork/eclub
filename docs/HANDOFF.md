@@ -424,3 +424,9 @@ Setelah membaca HANDOFF, ringkas dalam 5 poin apa yang kamu pahami, lalu tanya s
 - Gating: fitur `drive_upload` di tabel Paket (default Gratis & Plus tanpa batas; Gratis 0 = khusus Plus). Tempel link selalu gratis.
 - Keuangan: kolom `fin_transactions.proof_url` (SQL 063). Lembar Catat (+ Lampirkan bukti), Simpan semua (bukti ikut ke semua baris), Riwayat 📎 (`TxProof`, action `setTxProof`, juga untuk talangan). Foto nota AI: foto terakhir (`setLastReceipt`, 15 menit) bisa langsung "Simpan foto nota ini ke Drive".
 - Aktivitas: memakai kolom lama `ws_tasks.proof_link` (SQL 028) di `DoneForm`; daftar tugas menampilkan 📎 untuk tugas selesai yang ada buktinya.
+
+### Checklist bergrup di tugas (11 Des, SQL 065)
+- `ws_task_items.is_heading` = judul grup (poin sesudahnya ikut grup itu sampai judul berikutnya). Helper `src/lib/checklist.ts` (`isHead`, `groupItems`, `checkable`, `toLine`). Teks `# Judul` (pagar + spasi) di template & Tugas Rutin otomatis jadi judul grup lewat trigger `ws_items_guard` saat insert; sebelum SQL 065, teks `# ...` tetap tampil sebagai judul (fallback).
+- Halaman tugas: "+ Poin" / "+ Judul grup", "+ Poin di <grup>" (disisipkan di akhir grup, urutan dirapikan), progres per grup, tombol "Atur" per poin = CC ke anggota + deadline (`plan_date`, kini boleh tanpa CC).
+- Selesai otomatis: trigger `ws_items_autodone` menandai tugas selesai saat poin terakhir dicentang (kecuali aktivitas wajib bukti & bukti kosong → diarahkan ke isian bukti). `setTaskStatus` menolak "selesai" bila masih ada poin belum dicentang (redirect `?belum=N#checklist`); WA "selesai" juga.
+- Poin ber-CC tampil di Hari ini orangnya (deadline ≤ 3 hari lagi atau tanpa deadline; terlambat merah), ikut di ringkasan pagi WA (bisa "selesai N"), dan cron harian mengirim lonceng + push "⏰ N poin checklist deadline hari ini".
