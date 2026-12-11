@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { notifyTeam } from "@/lib/team-notify";
 import { todayJakarta } from "@/lib/format";
 import { toLine } from "@/lib/checklist";
+import { syncRepeatInstance, syncRuleFromTask, todayInstance, upsertTemplate } from "@/lib/repeat-sync";
 import type { FormState } from "./auth";
 
 /* Checklist bisa diubah & diurutkan, dan template checklist / aktivitas (SQL 053). */
@@ -56,6 +57,7 @@ export async function saveChecklist(_: FormState, f: FormData): Promise<FormStat
   const res = await Promise.all(rows.map((r, i) => supabase.from("ws_task_items").update({ title: String(r.title).trim().slice(0, 160), sort: i }).eq("id", r.id).eq("task_id", task)));
   const bad = res.find((r) => r.error);
   if (bad?.error) return { error: bad.error.code === "P0001" ? bad.error.message : "Hanya penanggung jawab atau pemilik/Pengelola yang bisa mengubah checklist." };
+  await syncRuleFromTask(supabase, task);
   refreshTask(ws, task);
   return { message: "Checklist disimpan ✓" };
 }
@@ -72,10 +74,10 @@ export async function saveChecklistTemplate(_: FormState, f: FormData): Promise<
   const { data: items } = await supabase.from("ws_task_items").select("*").eq("task_id", task).order("sort").order("created_at");
   const titles = ((items ?? []) as { title: string; is_heading?: boolean }[]).map(toLine);
   if (!titles.length) return { error: "Checklist masih kosong." };
-  const { error } = await supabase.from("ws_templates").insert({ owner_id: uid, workspace_id: ws, kind: "checklist", name, data: { items: titles } });
+  const { error, replaced } = await upsertTemplate(supabase, { owner_id: uid, workspace_id: ws, kind: "checklist", name, data: { items: titles } });
   if (error) return { error: missing(error) ? NO_SQL : "Gagal menyimpan template." };
   refreshTask(ws, task);
-  return { message: `Template "${name}" disimpan ✓` };
+  return { message: replaced ? `Template "${name}" diperbarui ✓` : `Template "${name}" disimpan ✓` };
 }
 
 export async function applyChecklistTemplate(_: FormState, f: FormData): Promise<FormState> {
@@ -92,6 +94,7 @@ export async function applyChecklistTemplate(_: FormState, f: FormData): Promise
   const { error } = await supabase.from("ws_task_items").insert(titles.map((title, i) => ({ task_id: task, workspace_id: ws, title, sort: (count ?? 0) + i })));
   if (error) return { error: error.code === "42501" ? "Hanya penanggung jawab atau pemilik/Pengelola yang bisa menambah checklist." : "Gagal memakai template." };
   await supabase.from("ws_templates").update({ uses: (t.uses ?? 0) + 1 }).eq("id", tpl);
+  await syncRuleFromTask(supabase, task);
   refreshTask(ws, task);
   return { message: `${titles.length} baris dari "${t.name}" ditambahkan ✓` };
 }
@@ -147,11 +150,11 @@ export async function saveActivityTemplate(_: FormState, f: FormData): Promise<F
     ].filter((s) => s.name || s.tasks.length),
   };
   if (!data.sections.length) return { error: "Aktivitas ini belum punya tahapan atau tugas untuk disimpan." };
-  const { error } = await supabase.from("ws_templates").insert({ owner_id: uid, workspace_id: ws, kind: "activity", name, data });
+  const { error, replaced } = await upsertTemplate(supabase, { owner_id: uid, workspace_id: ws, kind: "activity", name, data });
   if (error) return { error: missing(error) ? NO_SQL : "Gagal menyimpan template." };
   revalidatePath(`/tim/${ws}`);
   const n = data.sections.reduce((a, s) => a + s.tasks.length, 0);
-  return { message: `Template "${name}" disimpan ✓ (${data.sections.filter((s) => s.name).length} bagian, ${n} tugas)` };
+  return { message: `Template "${name}" ${replaced ? "diperbarui" : "disimpan"} ✓ (${data.sections.filter((s) => s.name).length} bagian, ${n} tugas)` };
 }
 
 /** Tambahkan isi template ke aktivitas: bagian yang namanya sama dipakai ulang, tugas baru dibuat lengkap dengan checklist. */
@@ -171,6 +174,8 @@ export async function applyActivityTemplate(_: FormState, f: FormData): Promise<
   const { data: existing } = await supabase.from("ws_sections").select("id, name").eq("workspace_id", ws).eq("archived", false);
   const secs = [...((existing ?? []) as { id: string; name: string }[])];
   let made = 0;
+  let updated = 0;
+  const { data: rules } = await supabase.from("ws_repeats").select("id, title, assignee_id").eq("workspace_id", ws);
   for (const s of data.sections ?? []) {
     let sid: string | null = null;
     if (s.name) {
@@ -186,6 +191,22 @@ export async function applyActivityTemplate(_: FormState, f: FormData): Promise<
     for (const k of (s.tasks ?? []).slice(0, 200)) {
       const rule = repeatOf(k.rep, start);
       if (rule) {
+        const title = String(k.t).slice(0, 160);
+        const items = (k.items ?? []).map((x) => String(x).trim().slice(0, 160)).filter(Boolean).slice(0, 50);
+        // Sudah ada tugas rutin bernama sama untuk orang yang sama? Perbarui, jangan dobel.
+        const same = (rules ?? []).find((r) => r.title.trim().toLowerCase() === title.trim().toLowerCase() && r.assignee_id === assignee);
+        if (same) {
+          const { error } = await supabase
+            .from("ws_repeats")
+            .update({ description: k.d ? String(k.d).slice(0, 2000) : null, section_id: sid, important: !!k.imp, ...rule, items, active: true })
+            .eq("id", same.id);
+          if (!error) {
+            const tid = await todayInstance(supabase, same.id, todayJakarta());
+            if (tid) await syncRepeatInstance(supabase, ws, tid, items);
+            updated++;
+            continue;
+          }
+        }
         const { error } = await supabase.from("ws_repeats").insert({
           workspace_id: ws,
           title: String(k.t).slice(0, 160),
@@ -194,7 +215,7 @@ export async function applyActivityTemplate(_: FormState, f: FormData): Promise<
           section_id: sid,
           important: !!k.imp,
           ...rule,
-          items: (k.items ?? []).map((x) => String(x).trim().slice(0, 160)).filter(Boolean).slice(0, 50),
+          items,
           start_date: start,
           created_by: uid,
         });
@@ -233,7 +254,7 @@ export async function applyActivityTemplate(_: FormState, f: FormData): Promise<
   }
   refreshTask(ws);
   revalidatePath("/tim");
-  return { message: `Template "${t.name}" ditambahkan ✓ (${made} tugas)` };
+  return { message: `Template "${t.name}" dipakai ✓ (${made} tugas baru${updated ? `, ${updated} tugas rutin diperbarui` : ""})` };
 }
 
 export async function deleteTemplate(f: FormData) {
