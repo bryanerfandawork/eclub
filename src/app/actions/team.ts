@@ -14,6 +14,7 @@ import { headText, isHead, toLine } from "@/lib/checklist";
 import { checkProof, isProofKind, proofKindOf, withProof } from "@/lib/proof";
 import { lineCtx, syncRepeatInstance, syncRuleFromTask, todayInstance } from "@/lib/repeat-sync";
 import type { TaskItem } from "@/lib/team";
+import { moneyOn, type WsMoney } from "@/lib/ws-money";
 import type { FormState } from "./auth";
 
 const DEMO = "Mode demo: data belum bisa disimpan.";
@@ -454,6 +455,12 @@ export async function setTaskStatus(f: FormData) {
   if (to === "done" && wsRow?.require_proof && !itemProof && !link && !note && !t.proof_link && !t.proof_note) {
     redirect(`/tim/${t.workspace_id}/tugas/${id}?selesai=1#selesai`);
   }
+  // Uang dari tugas (SQL 070): "Ada uang masuk/keluar?" Wajib dijawab dulu bila aktivitas mengaturnya.
+  const money = to === "done" && (t.status === "open" || t.status === "closed") && !t.fin_state ? await moneyAsk(supabase, t.workspace_id) : null;
+  if (money?.ask === "must") {
+    if (Object.keys(proof).length) await supabase.from("ws_tasks").update(proof).eq("id", id);
+    redirect(`/tim/${t.workspace_id}/tugas/${id}?uang=1#uang`);
+  }
   const patch =
     to === "done"
       ? { status: "done", ...proof }
@@ -487,6 +494,16 @@ export async function setTaskStatus(f: FormData) {
   }
   refresh(t.workspace_id);
   revalidatePath(`/tim/${t.workspace_id}/tugas/${id}`);
+  // "Ditanya saja": tugas tetap selesai, lalu pertanyaan uang ditampilkan.
+  if (!error && money) redirect(`/tim/${t.workspace_id}/tugas/${id}?uang=1#uang`);
+}
+
+/** Pertanyaan uang aktif untuk aktivitas ini? (null bila tidak / SQL 070 belum dijalankan) */
+async function moneyAsk(supabase: Db, ws: string): Promise<WsMoney | null> {
+  const { data, error } = await supabase.rpc("ws_fin_info", { p_ws: ws });
+  if (error || !data) return null;
+  const m = data as WsMoney;
+  return moneyOn(m) ? m : null;
 }
 
 /* ---------------- Hapus: pemilik langsung, Pengelola minta izin (SQL 052) ---------------- */
@@ -848,7 +865,9 @@ async function afterTick(supabase: Db, uid: string, ws: string, task: string, be
   const left = ((rest ?? []) as TaskItem[]).filter((i) => !isHead(i) && !i.done).length;
   if (left > 0) return;
   const w = before.workspaces as { name: string; owner_id: string; require_proof?: boolean } | null;
-  const { data: after } = await supabase.from("ws_tasks").select("status").eq("id", task).maybeSingle();
+  const { data: after } = await supabase.from("ws_tasks").select("*").eq("id", task).maybeSingle();
+  // Uang dari tugas (SQL 070): tugas selesai lewat checklist → tanyakan uang masuk/keluar.
+  const askMoney = (after?.status === "done" || after?.status === "review") && !after?.fin_state && !!(await moneyAsk(supabase, ws));
   if (after?.status === "done") {
     const { data: p } = await supabase.from("profiles").select("full_name").eq("id", uid).maybeSingle();
     await notifyTeam(
@@ -867,6 +886,7 @@ async function afterTick(supabase: Db, uid: string, ws: string, task: string, be
     // Semua poin beres, tapi aktivitas ini wajib bukti: arahkan ke isian bukti.
     redirect(`/tim/${ws}/tugas/${task}?selesai=1#selesai`);
   }
+  if (askMoney) redirect(`/tim/${ws}/tugas/${task}?uang=1#uang`);
 }
 
 /** Centang poin. Bila semua poin sudah dicentang, tugas otomatis selesai (SQL 065) dan tim diberi kabar. */

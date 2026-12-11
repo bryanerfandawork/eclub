@@ -23,6 +23,7 @@ import { rupiah, tanggalPendek, todayJakarta } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { WsFinanceLink } from "@/components/finance/ws-finance-link";
 import { WsManagedCard } from "@/components/finance/ws-managed-card";
+import { WsMoneyCard } from "@/components/finance/ws-money-card";
 import { ProjectMoney } from "@/components/team/project-money";
 import { DealChip } from "@/components/team/deal-chip";
 import { getChildren, getParentChoices, getParentInfo } from "@/lib/team-induk";
@@ -606,6 +607,7 @@ export default async function WorkspacePage({
               />
             </section>
           )}
+          {!ws.archived && <WsMoneyCard ws={id} kind={ws.kind} plus={ownerPlus} />}
           {!ws.archived && <WsManagedCard ws={id} />}
           {parentInfo !== undefined && !ws.archived && <ParentCard ws={id} info={parentInfo} choices={parentInfo ? [] : await getParentChoices(id, await getMyWorkspaces())} plus={ownerPlus} />}
           <section className="card h-fit p-5">

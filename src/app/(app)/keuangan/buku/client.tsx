@@ -110,13 +110,13 @@ export function MemberAccess({ bookId, person, pockets }: { bookId: string; pers
   );
 }
 
-export function BookSettings({ book, workspaces }: { book: Book; workspaces: { id: string; name: string }[] }) {
+export function BookSettings({ book }: { book: Book }) {
   const [state, action] = useActionState<FormState, FormData>(updateBook, {});
   const [open, setOpen] = useState(false);
   if (!open)
     return (
       <button type="button" onClick={() => setOpen(true)} className="mt-3 text-xs font-semibold text-muted hover:text-heading">
-        ⚙️ Ganti nama{book.kind !== "family" ? " / pengaturan / Aktivitas" : ""}
+        ⚙️ Ganti nama{book.kind === "business" ? " / pengaturan" : ""}
       </button>
     );
   return (
@@ -130,24 +130,6 @@ export function BookSettings({ book, workspaces }: { book: Book; workspaces: { i
             <b className="block text-heading">Saya hanya mengelola, bukan pemilik usaha ini</b>
             <span className="text-xs text-muted">Misal Anda mengurus keuangan toko milik orang lain. Laba rugi tetap ada, tapi uangnya tidak dihitung ke kekayaan Anda dan tidak bisa untuk tabungan mimpi.</span>
           </span>
-        </label>
-      )}
-      {book.kind !== "family" && (
-        <label className="block">
-          <span className="text-xs font-medium text-muted">Hubungkan ke Aktivitas (opsional, supaya anggota melapor di sana)</span>
-          <select name="workspace_id" defaultValue={book.workspace_id ?? ""} className="input mt-1">
-            <option value="">Tidak dihubungkan</option>
-            {workspaces.map((w) => (
-              <option key={w.id} value={w.id}>
-                {w.name}
-              </option>
-            ))}
-          </select>
-          {workspaces.length === 0 && (
-            <span className="mt-1 block text-[11px] text-muted">
-              Belum punya aktivitas (perusahaan, komunitas, pengajian, dll.). <Link href="/tim" className="font-semibold text-brand">Buat di menu Aktivitas ›</Link>
-            </span>
-          )}
         </label>
       )}
       <SubmitButton className="btn-primary w-full">Simpan</SubmitButton>

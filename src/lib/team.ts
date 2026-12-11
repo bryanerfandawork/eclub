@@ -55,6 +55,8 @@ export type TeamTask = {
   important?: boolean;
   archived?: boolean;
   result_state?: "saved" | "skipped" | null;
+  /** Uang dari tugas (SQL 070): none = "Tidak ada", recorded = sudah dicatat ke buku. */
+  fin_state?: "none" | "recorded" | null;
   result_amount?: number | null;
   /** Kolom SQL 026. */
   started_at?: string | null;

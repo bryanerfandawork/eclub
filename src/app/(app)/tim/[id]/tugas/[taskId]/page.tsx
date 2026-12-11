@@ -21,13 +21,16 @@ import { PROOF_KINDS, plainTitle, proofKindOf } from "@/lib/proof";
 import { ItemProofForm, ProofView } from "@/components/team/item-proof";
 import { ProofKindSelect } from "@/components/team/forms";
 import { Popover } from "@/components/popover";
+import { TaskMoneyCard } from "@/components/team/task-money";
+import { moneyCats, moneyOn } from "@/lib/ws-money";
+import { getTaskMoney, getWsMoney } from "@/lib/ws-money-server";
 
 export const metadata = { title: "Tugas" };
 
 const STATUS = { open: "Berjalan", done: "Selesai", closed: "Dibatalkan", review: "Menunggu ACC" } as const;
 const waktu = (iso: string) => new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
 
-export default async function TaskPage({ params, searchParams }: { params: Promise<{ id: string; taskId: string }>; searchParams: Promise<{ selesai?: string; belum?: string; bukti?: string }> }) {
+export default async function TaskPage({ params, searchParams }: { params: Promise<{ id: string; taskId: string }>; searchParams: Promise<{ selesai?: string; belum?: string; bukti?: string; uang?: string }> }) {
   const [{ id, taskId }, sp] = await Promise.all([params, searchParams]);
   const data = await getTask(id, taskId);
   // Tugas yang sudah dihapus (atau tidak bisa dibuka lagi): pesan ramah, bukan "halaman tidak ditemukan".
@@ -46,7 +49,12 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   const L = levelName(ws);
   const today = todayJakarta();
   const owner = role === "owner";
-  const askResult = owner && ws.kind === "company" && t.status === "done" && !t.result_state;
+  // Uang dari tugas (SQL 070): buku keuangan yang terhubung ke aktivitas ini.
+  const money = await getWsMoney(id);
+  const moneyActive = moneyOn(money);
+  const moneyRecords = money ? await getTaskMoney(t.id) : [];
+  // Tabungan mimpi pemilik tidak ditanyakan lagi kalau pertanyaan uang aktivitas sudah aktif (tidak dobel).
+  const askResult = owner && ws.kind === "company" && t.status === "done" && !t.result_state && !moneyActive;
   const [dreams, pockets] = askResult ? await Promise.all([getDreams(), getPockets().then((l) => l.filter((p) => p.own !== false))]) : [[], []];
   const section = sections?.find((x) => x.id === t.section_id)?.name;
   const goal = goals.find((g) => g.id === t.goal_id)?.title;
@@ -421,7 +429,25 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
             </section>
           )}
 
-          {owner && ws.kind === "company" && t.status === "done" && (
+          {money && (moneyRecords.length > 0 || (moneyActive && canAct && (t.status === "done" || t.status === "review" || sp.uang === "1"))) && (
+            <TaskMoneyCard
+              ws={id}
+              task={t.id}
+              bookName={money.book_name}
+              ask={money.ask}
+              pockets={money.pockets}
+              cats={{ in: moneyCats(money.book_kind, "in"), out: moneyCats(money.book_kind, "out") }}
+              records={moneyRecords}
+              answered={t.fin_state ?? null}
+              canRecord={canAct && moneyActive && !t.archived}
+              finish={(t.status === "open" || missed) && sp.uang === "1"}
+              highlight={sp.uang === "1"}
+              names={Object.fromEntries(people.map((p) => [p.user_id, personName(p)]))}
+              me={me}
+              manage={manage}
+            />
+          )}
+          {owner && ws.kind === "company" && t.status === "done" && (!moneyActive || !!t.result_state) && (
             <section id="hasil" className="scroll-mt-24 rounded-2xl border border-gold/50 bg-gold-soft p-5 lg:p-6">
               <h2 className="flex items-center gap-2 font-bold text-heading">
                 <Sparkles className="h-5 w-5 text-gold" /> Hasil pekerjaan ini menambah tabungan mimpi?

@@ -74,7 +74,7 @@ export default async function PlansPage() {
             <span className="text-base font-medium text-white/60"> /bulan</span>
           </p>
           <p className="mt-1 text-sm text-white/70">atau {rupiah(promo ? c.after(yearly) : yearly)} per tahun{promo ? ` dengan kupon (kode ${c.code} atau kode teman, hemat ${c.pct}%)` : ""}</p>
-          <p className="mt-3 text-sm text-white/85">Tampilan lengkap terbuka otomatis. Semua dalam satu aplikasi, semua batas terbuka: Aktivitas (checklist + bukti per poin, ACC atasan, laporan PDF & PowerPoint) & Acara + Google Calendar, keuangan lengkap & kekayaan bersih, Bisnisku (kasir, stok, etalase), CV Saya, Tes Gaya Diri, affiliate.</p>
+          <p className="mt-3 text-sm text-white/85">Tampilan lengkap terbuka otomatis. Semua dalam satu aplikasi, semua batas terbuka: Aktivitas (checklist + bukti per poin, ACC atasan, uang dari tugas ke buku keuangan, laporan PDF & PowerPoint) & Acara + Google Calendar, keuangan lengkap & kekayaan bersih, Bisnisku (kasir, stok, etalase), CV Saya, Tes Gaya Diri, affiliate.</p>
           {perDayPrice(promo ? c.after(yearly) : yearly) > 0 && (
             <p className="mt-2 text-sm font-semibold text-gold">
               Tahunan hanya {rupiah(perDayPrice(promo ? c.after(yearly) : yearly))} per hari{promo ? " dengan kupon" : ""}
