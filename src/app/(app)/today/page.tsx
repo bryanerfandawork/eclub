@@ -21,7 +21,7 @@ import { getConsistency, getDailyRange, getDreams, getProfile } from "@/lib/data
 import { COMEBACK_DAYS, weekLine } from "@/lib/consistency";
 import { WaInboxCard } from "@/components/wa-inbox-card";
 import { demoDaily } from "@/lib/demo";
-import { tanggalPanjang, todayJakarta } from "@/lib/format";
+import { tanggalPanjang, tanggalPendek, todayJakarta } from "@/lib/format";
 import { isDemoMode } from "@/lib/supabase/config";
 import type { DailyAction } from "@/lib/types";
 import { getManagedAlerts, getMyTeamItems, getMyTeamTasks, getTeamState, isLate } from "@/lib/team";
@@ -58,7 +58,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     getSyukurToday(),
   ]);
   const [fin, finToday, acc, teamTasks, team] = await Promise.all([getFinance(today.slice(0, 7)), getFinToday(), getAccount(), getMyTeamTasks(today, tomorrow), getTeamState()]);
-  const [teamItemsAll, projectDue, dueSoon, alerts] = await Promise.all([getMyTeamItems(today, tomorrow), getProjectDue(), getDueSoon(3), getManagedAlerts(today)]);
+  const [teamItemsAll, projectDue, dueSoon, alerts] = await Promise.all([getMyTeamItems(today, todayJakarta(3)), getProjectDue(), getDueSoon(3), getManagedAlerts(today)]);
   const [journey, lesson, review, events, trial, settings, agenda] = await Promise.all([getJourney(), getNextLesson(), getLastReview(), getEvents(), getTrial(), getSettings(), getMyAgenda(new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(`${todayJakarta(2)}T00:00:00+07:00`).toISOString())]);
   const coupon = couponInfo(settings);
   const [cons, profile, newOrders, bizOwner, shopExists, myShop] = await Promise.all([getConsistency(), getProfile(), countNewOrders(), isBusinessOwner(), hasShop(), getMyShop()]);
@@ -81,7 +81,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     const d = new Date(e.starts_at).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
     return d >= today && daysBetween(today, d) < 3 && new Date(e.starts_at).getTime() + e.duration_min * 60_000 > Date.now();
   });
-  const teamItems = teamItemsAll.filter((i) => (i.plan_date ?? today) <= today);
+  // Poin checklist untuk saya: deadline ≤ 3 hari lagi (atau tanpa deadline), yang terlambat di atas.
+  const teamItems = [...teamItemsAll].sort((a, b) => Number(a.done) - Number(b.done) || (a.plan_date ?? today).localeCompare(b.plan_date ?? today));
   // Project yang sudah waktunya dibayar (perkiraan tanggal bayar / tanggal selesai lewat) tapi belum lunas.
   const toCollect = projectDue.list.filter((p) => (p.pay_due ?? p.end_date ?? "9999") <= today);
   const simple = team.simple;
@@ -391,7 +392,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
 
         {teamItems.length > 0 && (
           <div className="mt-3 rounded-xl bg-paper p-3">
-            <p className="text-xs font-bold text-heading">📋 Langkah yang di-CC ke Anda</p>
+            <p className="text-xs font-bold text-heading">📋 Poin checklist untuk Anda</p>
             <ul className="mt-1.5 space-y-1.5">
               {teamItems.map((i) => (
                 <li key={i.id} className="flex items-center gap-2">
@@ -406,7 +407,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
                   </form>
                   <Link href={`/tim/${i.workspace_id}/tugas/${i.task_id}`} className="min-w-0 flex-1 text-sm">
                     <span className={`block truncate ${i.done ? "text-muted line-through" : "text-ink"}`}>{i.title}</span>
-                    <span className={`block truncate text-[11px] ${(i.plan_date ?? today) < today && !i.done ? "font-semibold text-danger" : "text-muted"}`}>
+                    <span className={`block truncate text-[11px] ${i.plan_date && i.plan_date < today && !i.done ? "font-semibold text-danger" : "text-muted"}`}>
+                      {i.plan_date && !i.done ? (i.plan_date < today ? "⚠️ terlambat · " : i.plan_date === today ? "⏰ deadline hari ini · " : `⏰ deadline ${tanggalPendek(i.plan_date)} · `) : ""}
                       🏢 {i.ws_name} · {i.task_title}
                     </span>
                   </Link>

@@ -58,6 +58,7 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "Aktivitas: usaha, project, kuliah, komunitas", tier: "Plus" },
       { name: "Aktivitas Induk: pantau semua tim & cabang", tier: "Plus" },
       { name: "Tugas rutin yang muncul sendiri", tier: "Plus" },
+      { name: "Checklist bergrup, CC & deadline per poin", tier: "Plus" },
       { name: "Template tugas & checklist", tier: "Plus" },
       { name: "Bukti kerja langsung upload ke Google Drive", feature: "drive_upload" },
       { name: "Pengelola: asisten bantu kelola tugas", tier: "Plus" },

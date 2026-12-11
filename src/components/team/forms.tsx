@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
+import { useFormStatus } from "react-dom";
 import { Send, UserPlus } from "lucide-react";
 import { DriveField } from "@/components/drive-field";
 import { addComment, addGoal, addItem, postMessage, addSection, addTask, createWorkspace, inviteByUsername, joinByCode, saveTaskResult, setTaskStatus, setUsername, updateTask, updateWorkspace } from "@/app/actions/team";
@@ -860,19 +861,47 @@ export function ResultForm({ ws, task, pockets, dreams, dreamId }: { ws: string;
 }
 
 /** Tambah langkah checklist (boleh beberapa baris sekaligus). */
-export function ItemForm({ ws, task }: { ws: string; task: string }) {
+/** Tombol kirim yang membawa jenis isian (poin / judul grup). */
+function KindButton({ kind, children }: { kind: "item" | "head"; children: React.ReactNode }) {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" name="kind" value={kind} disabled={pending} className={`${kind === "item" ? "btn-primary" : "btn-ghost"} flex-1 px-3 py-2 text-sm`}>
+      {children}
+    </button>
+  );
+}
+
+/**
+ * Tambah checklist. Tanpa `group`: pilih "+ Poin" atau "+ Judul grup" (mis. Konten, Kebersihan).
+ * Dengan `group`: form kecil di bawah judul grup, poin baru masuk ke grup itu.
+ */
+export function ItemForm({ ws, task, group, label }: { ws: string; task: string; group?: string; label?: string }) {
   const [state, action] = useActionState<FormState, FormData>(addItem, undefined);
   const ref = useResetOnSuccess(state);
+  const [open, setOpen] = useState(false);
+  if (group && !open)
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="mt-1 ml-8 text-xs font-semibold text-brand hover:underline">
+        + Poin di {label ?? "grup ini"}
+      </button>
+    );
   return (
-    <form ref={ref} action={action} className="mt-2 space-y-1">
+    <form ref={ref} action={action} className={group ? "mt-1 ml-8 space-y-1" : "mt-3 space-y-1.5 border-t border-line pt-3"}>
       <input type="hidden" name="ws" value={ws} />
       <input type="hidden" name="task" value={task} />
+      {group && <input type="hidden" name="group" value={group} />}
+      <input name="title" className="input h-10 text-sm" placeholder={group ? `Poin baru di ${label ?? "grup ini"}` : "Tulis poin, mis. Upload Instagram"} maxLength={158} required autoFocus={!!group} />
       <div className="flex gap-2">
-        <input name="title" className="input h-10 text-sm" placeholder="+ Langkah kecil, mis. Siapkan KTP" maxLength={160} required />
-        <SubmitButton className="btn-ghost shrink-0 px-3 text-sm" pendingText="">
-          Tambah
-        </SubmitButton>
+        <KindButton kind="item">+ Poin</KindButton>
+        {!group ? (
+          <KindButton kind="head">+ Judul grup</KindButton>
+        ) : (
+          <button type="button" onClick={() => setOpen(false)} className="px-3 text-xs font-semibold text-muted">
+            Tutup
+          </button>
+        )}
       </div>
+      {!group && <p className="text-[11px] text-muted">Judul grup untuk mengelompokkan, mis. <b>Konten</b> lalu poin Upload Instagram, Upload TikTok.</p>}
       {state?.error && <FormMessage state={state} />}
     </form>
   );

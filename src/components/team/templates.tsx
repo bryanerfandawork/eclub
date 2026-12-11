@@ -7,7 +7,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
 import type { FormState } from "@/app/actions/auth";
 
-type Item = { id: string; title: string };
+type Item = { id: string; title: string; head?: boolean };
 type Tpl = { id: string; name: string; count: number; mine: boolean; note?: string };
 
 /**
@@ -61,7 +61,7 @@ export function ChecklistEditor({ ws, task, items, children }: { ws: string; tas
             }}
             className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-gold/70 bg-gold-soft/50 px-3 py-2 text-sm font-semibold text-heading hover:border-gold"
           >
-            <ArrowUpDown className="h-4 w-4 text-brand" /> Ubah teks & urutan checklist
+            <ArrowUpDown className="h-4 w-4 text-brand" /> Ubah teks, urutan & grup
           </button>
         ) : null}
         {children}
@@ -73,7 +73,7 @@ export function ChecklistEditor({ ws, task, items, children }: { ws: string; tas
       <input type="hidden" name="ws" value={ws} />
       <input type="hidden" name="task" value={task} />
       <input type="hidden" name="items" value={JSON.stringify(rows)} />
-      <p className="text-xs text-muted">Ubah teksnya langsung. Untuk mengubah urutan, tahan ⋮⋮ lalu geser, atau ketuk panah.</p>
+      <p className="text-xs text-muted">Ubah teksnya langsung. Untuk mengubah urutan (termasuk memindah poin ke grup lain), tahan ⋮⋮ lalu geser, atau ketuk panah. Baris berwarna = judul grup.</p>
       <ul className="space-y-1.5" onPointerMove={onMove} onPointerUp={() => setDrag(null)} onPointerCancel={() => setDrag(null)}>
         {rows.map((r, i) => (
           <li
@@ -81,7 +81,7 @@ export function ChecklistEditor({ ws, task, items, children }: { ws: string; tas
             ref={(el) => {
               refs.current[i] = el;
             }}
-            className={`flex items-center gap-1.5 rounded-xl border bg-white p-1.5 ${drag === i ? "border-gold shadow-soft" : "border-line"}`}
+            className={`flex items-center gap-1.5 rounded-xl border p-1.5 ${drag === i ? "border-gold shadow-soft" : "border-line"} ${r.head ? "bg-gold-soft/60" : "bg-white"}`}
           >
             <span
               onPointerDown={(e) => {
@@ -97,8 +97,8 @@ export function ChecklistEditor({ ws, task, items, children }: { ws: string; tas
               value={r.title}
               onChange={(e) => setRows((x) => x.map((y, k) => (k === i ? { ...y, title: e.target.value } : y)))}
               maxLength={160}
-              className="input h-9 min-w-0 flex-1 py-1 text-sm"
-              aria-label={`Langkah ${i + 1}`}
+              className={`input h-9 min-w-0 flex-1 py-1 text-sm ${r.head ? "font-bold text-brand" : ""}`}
+              aria-label={r.head ? `Judul grup ${i + 1}` : `Poin ${i + 1}`}
             />
             <button type="button" onClick={() => move(i, i - 1)} disabled={i === 0} className="grid h-9 w-8 place-items-center rounded-lg text-muted hover:bg-paper disabled:opacity-30" aria-label="Naikkan">
               <ArrowUp className="h-4 w-4" />
@@ -138,11 +138,11 @@ export function ChecklistTemplates({ ws, task, templates, canSave }: { ws: strin
               </option>
               {templates.map((t) => (
                 <option key={t.id} value={t.id}>
-                  {t.name} ({t.count} langkah)
+                  {t.name} ({t.count} poin)
                 </option>
               ))}
             </select>
-            <SubmitButton className="btn-primary w-full py-2 text-sm">Tambahkan langkahnya</SubmitButton>
+            <SubmitButton className="btn-primary w-full py-2 text-sm">Tambahkan poinnya</SubmitButton>
             <FormMessage state={useState_} />
           </form>
         </details>

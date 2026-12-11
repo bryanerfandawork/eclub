@@ -86,6 +86,32 @@ export async function GET(request: Request) {
       console.error("journey month push", e);
     }
   }
+  // Poin checklist yang deadline-nya hari ini (SQL 028/064): kabari orang yang di-CC (lonceng + HP).
+  try {
+    const { data: due } = await admin.from("ws_task_items").select("assignee_id, title, task_id, workspace_id, ws_tasks(status, archived)").eq("plan_date", today).eq("done", false).not("assignee_id", "is", null).limit(3000);
+    type Due = { assignee_id: string; title: string; task_id: string; workspace_id: string; ws_tasks: { status: string; archived?: boolean } | null };
+    const byUser = new Map<string, Due[]>();
+    for (const d of (due ?? []) as unknown as Due[]) if (d.ws_tasks?.status === "open" && !d.ws_tasks.archived) byUser.set(d.assignee_id, [...(byUser.get(d.assignee_id) ?? []), d]);
+    if (byUser.size) {
+      const rows = [...byUser].map(([user_id, l]) => ({
+        user_id,
+        title: `⏰ ${l.length} poin checklist deadline hari ini`,
+        body: l.slice(0, 3).map((x) => x.title).join(", ") + (l.length > 3 ? ` +${l.length - 3} lagi` : ""),
+        url: l.length === 1 ? `/tim/${l[0].workspace_id}/tugas/${l[0].task_id}#checklist` : "/today",
+      }));
+      await admin.from("notifications").insert(rows);
+      const ids = rows.map((r) => r.user_id);
+      for (let i = 0; i < ids.length; i += 200) {
+        const { data: subs } = await admin.from("push_subscriptions").select("id, user_id, endpoint, p256dh, auth").in("user_id", ids.slice(i, i + 200));
+        for (const r of rows.slice(i, i + 200)) {
+          const mine = (subs ?? []).filter((x) => x.user_id === r.user_id);
+          if (mine.length) pushed += await sendPushToSubs(admin, mine, { title: r.title, body: r.body, url: r.url, tag: "poin-deadline" });
+        }
+      }
+    }
+  } catch (e) {
+    console.error("checklist deadline push", e);
+  }
   // Senin: ringkasan mingguan untuk pimpinan Aktivitas Induk (SQL 059). Error = SQL belum jalan, abaikan.
   if (new Date(today + "T00:00:00Z").getUTCDay() === 1) {
     try {

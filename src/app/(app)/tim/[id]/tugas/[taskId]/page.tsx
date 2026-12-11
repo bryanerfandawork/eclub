@@ -14,13 +14,14 @@ import { canManage, getTemplates, getTask, isLate, levelName, onTask, personName
 import { repeatStats, ruleLabel } from "@/lib/repeat";
 import { RunDots, runsOf } from "@/components/team/repeat-card";
 import { tanggalPendek, todayJakarta } from "@/lib/format";
+import { checkable, groupItems, headText, isHead } from "@/lib/checklist";
 
 export const metadata = { title: "Tugas" };
 
 const STATUS = { open: "Berjalan", done: "Selesai", closed: "Dibatalkan" } as const;
 const waktu = (iso: string) => new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
 
-export default async function TaskPage({ params, searchParams }: { params: Promise<{ id: string; taskId: string }>; searchParams: Promise<{ selesai?: string }> }) {
+export default async function TaskPage({ params, searchParams }: { params: Promise<{ id: string; taskId: string }>; searchParams: Promise<{ selesai?: string; belum?: string }> }) {
   const [{ id, taskId }, sp] = await Promise.all([params, searchParams]);
   const data = await getTask(id, taskId);
   if (!data) notFound();
@@ -45,6 +46,11 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   const rStats = rule ? repeatStats(runsOf(tasks, rule.id), today) : null;
   const missed = t.status === "closed" && !!t.repeat_id;
   const tpls = canAct && taskItems ? ((await getTemplates(id, "checklist")) ?? null) : null;
+  // Checklist bergrup (SQL 065): judul grup tidak dihitung; tugas selesai saat semua poin dicentang.
+  const points = taskItems ? checkable(taskItems) : [];
+  const pointsDone = points.filter((i) => i.done).length;
+  const left = points.length - pointsDone;
+  const groups = taskItems ? groupItems(taskItems) : [];
 
   const Btn = ({ to, children, tone = "ghost" }: { to: string; children: React.ReactNode; tone?: "ghost" | "primary" }) => (
     <form action={setTaskStatus}>
@@ -126,10 +132,15 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                         <Play className="h-4 w-4" /> Mulai kerjakan
                       </Btn>
                     )}
-                    {!collab && (
+                    {!collab && left === 0 && (
                       <Btn to="done" tone="primary">
                         <CheckCircle2 className="h-4 w-4" /> Tandai selesai
                       </Btn>
+                    )}
+                    {left > 0 && (
+                      <a href="#checklist" className="btn-ghost px-4 py-2 text-sm">
+                        <ListChecks className="h-4 w-4" /> Sisa {left} poin checklist
+                      </a>
                     )}
                     {t.plan_date <= today ? <Btn to="tomorrow">Lanjut besok</Btn> : <Btn to="today">Kerjakan hari ini</Btn>}
                     {manage && <Btn to="closed">Batalkan</Btn>}
@@ -143,7 +154,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                 )}
               </div>
             )}
-            {canAct && collab && t.status === "open" && (
+            {canAct && collab && t.status === "open" && left === 0 && (
               <div className="mt-3">
                 {sp.selesai === "1" && <p className="mb-2 rounded-lg bg-gold-soft px-3 py-2 text-sm font-semibold text-heading">Aktivitas ini meminta bukti. Isi rangkuman atau link hasil kerja dulu, lalu tandai selesai.</p>}
                 <DoneForm task={t.id} required={!!ws.require_proof} link={t.proof_link} note={t.proof_note} />
@@ -201,84 +212,126 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
           )}
 
           {taskItems && (
-            <section className="card p-5 lg:p-6">
+            <section id="checklist" className="card scroll-mt-24 p-5 lg:p-6">
               <h2 className="flex items-center gap-2 font-bold text-heading">
                 <ListChecks className="h-5 w-5 text-brand" /> Checklist
-                {taskItems.length > 0 && (
+                {points.length > 0 && (
                   <span className="text-sm font-semibold text-muted">
-                    {taskItems.filter((i) => i.done).length}/{taskItems.length}
+                    {pointsDone}/{points.length}
                   </span>
                 )}
               </h2>
-              {taskItems.length > 0 && (
+              {points.length > 0 && (
                 <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-paper">
-                  <div className="h-full bg-success" style={{ width: `${Math.round((taskItems.filter((i) => i.done).length / taskItems.length) * 100)}%` }} />
+                  <div className="h-full bg-success" style={{ width: `${Math.round((pointsDone / points.length) * 100)}%` }} />
                 </div>
               )}
-              <ChecklistEditor ws={id} task={t.id} items={canAct ? taskItems.map((i) => ({ id: i.id, title: i.title })) : []}>
-              <ul className="mt-3 space-y-1.5">
-                {taskItems.map((i) => (
-                  <li key={i.id} className="flex items-center gap-2">
-                    {canAct || i.assignee_id === me ? (
-                      <form action={toggleItem}>
-                        <input type="hidden" name="ws" value={id} />
-                        <input type="hidden" name="task" value={t.id} />
-                        <input type="hidden" name="id" value={i.id} />
-                        {i.done && <input type="hidden" name="done" value="1" />}
-                        <PendingButton className={`flex h-6 w-6 items-center justify-center rounded-md border-2 text-xs ${i.done ? "border-success bg-success text-white" : "border-line bg-white"}`} aria-label={i.done ? "Batal centang" : "Centang"}>
-                          {i.done ? "✓" : ""}
-                        </PendingButton>
-                      </form>
-                    ) : (
-                      <span className={`flex h-6 w-6 items-center justify-center rounded-md border-2 text-xs ${i.done ? "border-success bg-success text-white" : "border-line"}`}>{i.done ? "✓" : ""}</span>
-                    )}
-                    <span className={`flex-1 text-sm ${i.done ? "text-muted line-through" : "text-ink"}`}>
-                      {i.title}
-                      {i.assignee_id && (
-                        <span className="ml-1.5 rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-semibold text-heading no-underline">
-                          CC {i.assignee_id === me ? "saya" : personName(person(i.assignee_id))}
-                          {i.plan_date ? ` · ${i.plan_date === today ? "hari ini" : tanggalPendek(i.plan_date)}` : ""}
-                        </span>
+              {sp.belum && left > 0 && <p className="mt-3 rounded-lg bg-gold-soft px-3 py-2 text-sm font-semibold text-heading">Masih ada {left} poin yang belum dicentang. Tugas ini otomatis selesai begitu semua poin dicentang.</p>}
+              {!sp.belum && t.status === "open" && left > 0 && <p className="mt-2 text-xs text-muted">✨ Tugas otomatis selesai saat semua poin dicentang{ws.require_proof ? " (lalu isi bukti hasil kerja)" : ""}.</p>}
+              <ChecklistEditor ws={id} task={t.id} items={canAct ? taskItems.map((i) => ({ id: i.id, title: i.title, head: isHead(i) })) : []}>
+              <div className="mt-3 space-y-3">
+                {groups.map((g, gi) => {
+                  const gDone = g.items.filter((i) => i.done).length;
+                  return (
+                    <div key={g.head?.id ?? `g${gi}`}>
+                      {g.head && (
+                        <div className="flex items-center gap-2 border-b border-line pb-1">
+                          <span className="flex-1 text-sm font-bold text-brand">{headText(g.head.title)}</span>
+                          {g.items.length > 0 && <span className={`text-xs font-semibold ${gDone === g.items.length ? "text-success" : "text-muted"}`}>{gDone === g.items.length ? "✓ beres" : `${gDone}/${g.items.length}`}</span>}
+                          {canAct && (
+                            <form action={deleteItem}>
+                              <input type="hidden" name="ws" value={id} />
+                              <input type="hidden" name="task" value={t.id} />
+                              <input type="hidden" name="id" value={g.head.id} />
+                              <PendingButton className="text-xs text-muted hover:text-danger" aria-label="Hapus judul grup (poinnya tetap ada)" title="Hapus judul grup (poinnya tetap ada)">
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </PendingButton>
+                            </form>
+                          )}
+                        </div>
                       )}
-                    </span>
-                    {canAct && collab && !i.done && (
-                      <details className="relative">
-                        <summary className="cursor-pointer list-none rounded-md px-1.5 text-xs font-semibold text-brand hover:bg-paper" title="Jadikan rencana harian orang lain">
-                          CC
-                        </summary>
-                        <form action={ccItem} className="absolute right-0 z-10 mt-1 w-64 space-y-2 rounded-xl border border-line bg-white p-3 shadow-soft">
-                          <input type="hidden" name="ws" value={id} />
-                          <input type="hidden" name="task" value={t.id} />
-                          <input type="hidden" name="id" value={i.id} />
-                          <p className="text-xs text-muted">Langkah ini masuk ke halaman Hari ini orang yang dipilih.</p>
-                          <select name="user" defaultValue={i.assignee_id ?? ""} className="input h-9 text-sm">
-                            <option value="">Tanpa CC</option>
-                            {activePeople.map((p) => (
-                              <option key={p.user_id} value={p.user_id}>
-                                {personName(p)}
-                                {p.user_id === me ? " (saya)" : ""}
-                              </option>
-                            ))}
-                          </select>
-                          <input type="date" name="date" defaultValue={i.plan_date ?? today} className="input h-9 text-sm" aria-label="Tanggal" />
-                          <PendingButton className="btn-primary w-full py-2 text-sm">Simpan</PendingButton>
-                        </form>
-                      </details>
-                    )}
-                    {canAct && (
-                      <form action={deleteItem}>
-                        <input type="hidden" name="ws" value={id} />
-                        <input type="hidden" name="task" value={t.id} />
-                        <input type="hidden" name="id" value={i.id} />
-                        <PendingButton className="text-xs text-muted hover:text-danger" aria-label="Hapus langkah">
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </PendingButton>
-                      </form>
-                    )}
-                  </li>
-                ))}
-                {taskItems.length === 0 && <li className="text-sm text-muted">Pecah tugas ini jadi langkah-langkah kecil supaya lebih mudah dikerjakan dan dipantau.</li>}
-              </ul>
+                      <ul className="mt-1.5 space-y-1.5">
+                        {g.items.map((i) => {
+                          const iLate = !i.done && !!i.plan_date && i.plan_date < today;
+                          return (
+                            <li key={i.id} className="flex items-start gap-2">
+                              {canAct || i.assignee_id === me ? (
+                                <form action={toggleItem}>
+                                  <input type="hidden" name="ws" value={id} />
+                                  <input type="hidden" name="task" value={t.id} />
+                                  <input type="hidden" name="id" value={i.id} />
+                                  {i.done && <input type="hidden" name="done" value="1" />}
+                                  <PendingButton className={`flex h-6 w-6 items-center justify-center rounded-md border-2 text-xs ${i.done ? "border-success bg-success text-white" : "border-line bg-white"}`} aria-label={i.done ? "Batal centang" : "Centang"}>
+                                    {i.done ? "✓" : ""}
+                                  </PendingButton>
+                                </form>
+                              ) : (
+                                <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 text-xs ${i.done ? "border-success bg-success text-white" : "border-line"}`}>{i.done ? "✓" : ""}</span>
+                              )}
+                              <span className={`min-w-0 flex-1 text-sm ${i.done ? "text-muted line-through" : "text-ink"}`}>
+                                {i.title}
+                                {(i.assignee_id || i.plan_date) && (
+                                  <span className="mt-0.5 flex flex-wrap gap-1 no-underline">
+                                    {i.assignee_id && <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-semibold text-heading">👤 {i.assignee_id === me ? "saya" : personName(person(i.assignee_id))}</span>}
+                                    {i.plan_date && (
+                                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${iLate ? "bg-danger/10 text-danger" : "bg-paper text-heading"}`}>
+                                        ⏰ {iLate ? "terlambat · " : ""}
+                                        {i.plan_date === today ? "hari ini" : tanggalPendek(i.plan_date)}
+                                      </span>
+                                    )}
+                                  </span>
+                                )}
+                              </span>
+                              {canAct && collab && !i.done && (
+                                <details className="relative">
+                                  <summary className="cursor-pointer list-none rounded-md px-1.5 py-0.5 text-xs font-semibold text-brand hover:bg-paper" title="CC ke orang & deadline">
+                                    Atur
+                                  </summary>
+                                  <form action={ccItem} className="absolute right-0 z-10 mt-1 w-64 space-y-2 rounded-xl border border-line bg-white p-3 shadow-soft">
+                                    <input type="hidden" name="ws" value={id} />
+                                    <input type="hidden" name="task" value={t.id} />
+                                    <input type="hidden" name="id" value={i.id} />
+                                    <label className="block text-xs font-semibold text-heading">
+                                      CC ke
+                                      <select name="user" defaultValue={i.assignee_id ?? ""} className="input mt-1 h-9 text-sm font-normal">
+                                        <option value="">Tanpa CC</option>
+                                        {activePeople.map((p) => (
+                                          <option key={p.user_id} value={p.user_id}>
+                                            {personName(p)}
+                                            {p.user_id === me ? " (saya)" : ""}
+                                          </option>
+                                        ))}
+                                      </select>
+                                    </label>
+                                    <label className="block text-xs font-semibold text-heading">
+                                      Deadline
+                                      <input type="date" name="date" defaultValue={i.plan_date ?? ""} className="input mt-1 h-9 text-sm font-normal" />
+                                    </label>
+                                    <p className="text-[11px] text-muted">Orang yang di-CC dapat notifikasi, dan poin ini muncul di halaman Hari ini-nya sampai dicentang.</p>
+                                    <PendingButton className="btn-primary w-full py-2 text-sm">Simpan</PendingButton>
+                                  </form>
+                                </details>
+                              )}
+                              {canAct && (
+                                <form action={deleteItem}>
+                                  <input type="hidden" name="ws" value={id} />
+                                  <input type="hidden" name="task" value={t.id} />
+                                  <input type="hidden" name="id" value={i.id} />
+                                  <PendingButton className="pt-0.5 text-xs text-muted hover:text-danger" aria-label="Hapus poin">
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </PendingButton>
+                                </form>
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                      {canAct && g.head && <ItemForm ws={id} task={t.id} group={g.head.id} label={headText(g.head.title)} />}
+                    </div>
+                  );
+                })}
+                {taskItems.length === 0 && <p className="text-sm text-muted">Pecah tugas ini jadi poin-poin kecil. Bisa dikelompokkan dengan judul, mis. Konten (Upload Instagram, Upload TikTok) dan Kebersihan (Menyapu toko).</p>}
+              </div>
               {canAct && <ItemForm ws={id} task={t.id} />}
               </ChecklistEditor>
               {canAct && tpls !== null && (
@@ -286,7 +339,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                   ws={id}
                   task={t.id}
                   canSave={taskItems.length > 0}
-                  templates={tpls.map((x) => ({ id: x.id, name: x.name, count: x.data.items?.length ?? 0, mine: x.owner_id === me }))}
+                  templates={tpls.map((x) => ({ id: x.id, name: x.name, count: checkable((x.data.items ?? []).map((title) => ({ title }))).length, mine: x.owner_id === me }))}
                 />
               )}
             </section>

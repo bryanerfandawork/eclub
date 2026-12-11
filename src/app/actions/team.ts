@@ -10,6 +10,8 @@ import { todayJakarta } from "@/lib/format";
 import { normalizeWa } from "@/lib/project-money";
 import { ACT_PRESETS, CUSTOM, hasDream, hasEnd } from "@/lib/activity";
 import { parseItems, ruleLabel, type RepeatFreq } from "@/lib/repeat";
+import { headText, isHead, toLine } from "@/lib/checklist";
+import type { TaskItem } from "@/lib/team";
 import type { FormState } from "./auth";
 
 const DEMO = "Mode demo: data belum bisa disimpan.";
@@ -291,10 +293,10 @@ export async function updateTask(_: FormState, f: FormData): Promise<FormState> 
   const freq = freqOf(f);
   let made = "";
   if (freq && before && !before.repeat_id) {
-    const { data: its } = await supabase.from("ws_task_items").select("title").eq("task_id", id).order("sort").order("created_at");
+    const { data: its } = await supabase.from("ws_task_items").select("*").eq("task_id", id).order("sort").order("created_at");
     const { data: rule, error: re } = await supabase
       .from("ws_repeats")
-      .insert({ ...ruleBase(f, ws, title, assignee), freq, days: daysOf(f, freq, plan), items: ((its ?? []) as { title: string }[]).map((i) => i.title), start_date: plan, last_date: plan, created_by: uid })
+      .insert({ ...ruleBase(f, ws, title, assignee), freq, days: daysOf(f, freq, plan), items: ((its ?? []) as TaskItem[]).map(toLine), start_date: plan, last_date: plan, created_by: uid })
       .select("id")
       .single();
     if (re || !rule) return { error: repeatError(re) };
@@ -438,6 +440,12 @@ export async function setTaskStatus(f: FormData) {
   const note = str(f, "proof_note", 2000);
   const proof = to === "done" && "proof_link" in t ? { ...(f.has("proof_link") ? { proof_link: link || null } : {}), ...(f.has("proof_note") ? { proof_note: note || null } : {}) } : {};
   const wsRow = t.workspaces as { name: string; owner_id: string; require_proof?: boolean } | null;
+  // Tugas dengan checklist baru bisa selesai setelah semua poin dicentang.
+  if (to === "done" && t.status === "open") {
+    const { data: its } = await supabase.from("ws_task_items").select("*").eq("task_id", id);
+    const left = ((its ?? []) as TaskItem[]).filter((i) => !isHead(i) && !i.done).length;
+    if (left > 0) redirect(`/tim/${t.workspace_id}/tugas/${id}?belum=${left}#checklist`);
+  }
   if (to === "done" && wsRow?.require_proof && !link && !note && !t.proof_link && !t.proof_note) {
     redirect(`/tim/${t.workspace_id}/tugas/${id}?selesai=1#selesai`);
   }
@@ -777,30 +785,73 @@ export async function addItem(_: FormState, f: FormData): Promise<FormState> {
   if (isDemoMode) return { error: DEMO };
   const ws = str(f, "ws");
   const task = str(f, "task");
+  const head = str(f, "kind") === "head";
+  const group = str(f, "group");
   const titles = String(f.get("title") ?? "")
     .split("\n")
-    .map((t) => t.trim().slice(0, 160))
+    .map((t) => t.trim().slice(0, 158))
     .filter(Boolean)
-    .slice(0, 20);
-  if (!titles.length) return { error: "Tulis langkahnya dulu." };
+    .slice(0, 20)
+    // Judul grup disimpan sebagai "# Judul" → SQL 065 mengubahnya jadi is_heading.
+    .map((t) => (head ? `# ${headText(t) || t}` : t));
+  if (!titles.length) return { error: head ? "Tulis judul grupnya dulu, mis. Konten." : "Tulis poinnya dulu." };
   const { supabase } = await me();
-  const { count } = await supabase.from("ws_task_items").select("id", { count: "exact", head: true }).eq("task_id", task);
-  const { error } = await supabase.from("ws_task_items").insert(titles.map((title, i) => ({ task_id: task, workspace_id: ws, title, sort: (count ?? 0) + i })));
-  if (error) return { error: error.code === "42P01" ? "Checklist aktif setelah SQL 026 dijalankan." : error.code === "42501" ? "Hanya penanggung jawab atau pemilik/editor yang bisa menambah checklist." : dbError(error, "Gagal menyimpan.") };
+  const { data: cur } = await supabase.from("ws_task_items").select("*").eq("task_id", task).order("sort").order("created_at");
+  const list = (cur ?? []) as { id: string; title: string; sort: number; is_heading?: boolean }[];
+  // Tambah ke grup tertentu: sisipkan di akhir grup itu, lalu urutan semua poin dirapikan.
+  const gi = isId(group) ? list.findIndex((x) => x.id === group) : -1;
+  let at = list.length;
+  if (gi >= 0 && !head) {
+    at = gi + 1;
+    while (at < list.length && !isHead(list[at])) at++;
+  }
+  const { data: made, error } = await supabase
+    .from("ws_task_items")
+    .insert(titles.map((title, i) => ({ task_id: task, workspace_id: ws, title, sort: at + i })))
+    .select("id");
+  if (error) return { error: error.code === "42P01" ? "Checklist aktif setelah SQL 026 dijalankan." : error.code === "42501" ? "Hanya penanggung jawab atau pemilik/Pengelola yang bisa menambah checklist." : dbError(error, "Gagal menyimpan.") };
+  if (at < list.length) {
+    const ids = [...list.slice(0, at).map((x) => x.id), ...((made ?? []) as { id: string }[]).map((x) => x.id), ...list.slice(at).map((x) => x.id)];
+    await Promise.all(ids.map((id, i) => supabase.from("ws_task_items").update({ sort: i }).eq("id", id).eq("task_id", task)));
+  }
   revalidatePath(`/tim/${ws}/tugas/${task}`);
   revalidatePath(`/tim/${ws}`);
   return { message: "ok" };
 }
 
+/** Centang poin. Bila semua poin sudah dicentang, tugas otomatis selesai (SQL 065) dan tim diberi kabar. */
 export async function toggleItem(f: FormData) {
   if (isDemoMode) return;
   const ws = str(f, "ws");
   const task = str(f, "task");
-  const { supabase } = await me();
-  await supabase.from("ws_task_items").update({ done: f.get("done") !== "1" }).eq("id", str(f, "id"));
+  const ticking = f.get("done") !== "1";
+  const { supabase, uid } = await me();
+  const { data: before } = await supabase.from("ws_tasks").select("status, title, created_by, assignee_id, helpers, workspaces(name, owner_id, require_proof)").eq("id", task).maybeSingle();
+  await supabase.from("ws_task_items").update({ done: ticking }).eq("id", str(f, "id"));
   revalidatePath(`/tim/${ws}/tugas/${task}`);
   revalidatePath(`/tim/${ws}`);
   revalidatePath("/today");
+  if (!ticking || before?.status !== "open") return;
+  const { data: rest } = await supabase.from("ws_task_items").select("*").eq("task_id", task);
+  const left = ((rest ?? []) as TaskItem[]).filter((i) => !isHead(i) && !i.done).length;
+  if (left > 0) return;
+  const w = before.workspaces as unknown as { name: string; owner_id: string; require_proof?: boolean } | null;
+  const { data: after } = await supabase.from("ws_tasks").select("status").eq("id", task).maybeSingle();
+  if (after?.status === "done") {
+    const { data: p } = await supabase.from("profiles").select("full_name").eq("id", uid).maybeSingle();
+    await notifyTeam(
+      ws,
+      [before.created_by, w?.owner_id, before.assignee_id, ...((before.helpers as string[] | undefined) ?? [])],
+      uid,
+      `✅ Tugas selesai · ${w?.name ?? "Tim"}`,
+      `${p?.full_name ?? "Anggota"} mencentang poin terakhir: ${before.title}`,
+      `/tim/${ws}/tugas/${task}`,
+    );
+    refresh(ws);
+  } else if (w?.require_proof) {
+    // Semua poin beres, tapi aktivitas ini wajib bukti: arahkan ke isian bukti.
+    redirect(`/tim/${ws}/tugas/${task}?selesai=1#selesai`);
+  }
 }
 
 export async function deleteItem(f: FormData) {
@@ -841,7 +892,7 @@ export async function deleteMessage(f: FormData) {
   revalidatePath(`/tim/${ws}`);
 }
 
-/** CC satu langkah checklist ke anggota lain: muncul di Laporan Harian-nya pada tanggal itu (SQL 028). */
+/** Atur poin checklist: CC ke anggota dan/atau deadline (SQL 028/064). Poin ber-CC muncul di Hari ini orangnya. */
 export async function ccItem(f: FormData) {
   if (isDemoMode) return;
   const ws = str(f, "ws");
@@ -849,16 +900,16 @@ export async function ccItem(f: FormData) {
   const user = str(f, "user");
   const date = str(f, "date");
   const { supabase, uid } = await me();
-  const clear = !isId(user);
+  const who = isId(user) ? user : null;
   const { data: it, error } = await supabase
     .from("ws_task_items")
-    .update(clear ? { assignee_id: null, plan_date: null } : { assignee_id: user, plan_date: isDate(date) ? date : todayJakarta() })
+    .update({ assignee_id: who, plan_date: isDate(date) ? date : null })
     .eq("id", str(f, "id"))
     .select("title")
     .maybeSingle();
-  if (!error && it && !clear && user !== uid) {
+  if (!error && it && who && who !== uid) {
     const { data: t } = await supabase.from("ws_tasks").select("title").eq("id", task).maybeSingle();
-    await notifyTeam(ws, [user], uid, "📋 Langkah untuk Anda", `${it.title} (dari tugas: ${t?.title ?? "Tim"})`, `/tim/${ws}/tugas/${task}`);
+    await notifyTeam(ws, [who], uid, "📋 Poin checklist untuk Anda", `${it.title}${isDate(date) ? ` · deadline ${date.slice(8, 10)}/${date.slice(5, 7)}` : ""} (tugas: ${t?.title ?? "Tim"})`, `/tim/${ws}/tugas/${task}`, `poin-${str(f, "id")}`);
   }
   revalidatePath(`/tim/${ws}/tugas/${task}`);
   revalidatePath("/today");
