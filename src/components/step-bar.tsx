@@ -6,15 +6,36 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowRight, CheckCircle2, Lock } from "lucide-react";
 import { STEPS, base, nextFrom, stepOfPath } from "@/lib/steps";
 
-/** Status isian dari server; dimuat ulang saat pindah halaman, saat kembali ke tab, dan setelah isian disimpan. */
+const SETUP_KEY = "eclub_setup_done";
+
+/**
+ * Status isian dari server; dimuat ulang saat pindah halaman, saat kembali ke tab, dan setelah isian disimpan.
+ * setupDone: 5 Langkah awal sudah selesai (sama dengan syarat aplikasi dibuka di Hari ini). Diingat di perangkat
+ * supaya penunjuk langkah tidak sempat berkedip muncul sebelum data datang.
+ */
 function useDone() {
   const path = usePathname();
   const [done, setDone] = useState<Record<string, boolean> | null>(null);
+  const [setupDone, setSetupDone] = useState<boolean | null>(null);
   const load = useCallback(() => {
     fetch("/api/journey", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : { done: null }))
-      .then((d) => setDone(d.done ?? {}))
+      .then((d) => {
+        setDone(d.done ?? {});
+        if (typeof d.setupDone === "boolean") {
+          setSetupDone(d.setupDone);
+          try {
+            localStorage.setItem(SETUP_KEY, d.setupDone ? "1" : "0");
+          } catch {}
+        }
+      })
       .catch(() => setDone({}));
+  }, []);
+  useEffect(() => {
+    try {
+      const v = localStorage.getItem(SETUP_KEY);
+      if (v) setSetupDone((cur) => cur ?? v === "1");
+    } catch {}
   }, []);
   useEffect(() => {
     load();
@@ -28,7 +49,7 @@ function useDone() {
       window.removeEventListener("eclub:saved", on);
     };
   }, [load]);
-  return done;
+  return { done, setupDone };
 }
 
 /** Beri tahu tombol Lanjut bahwa ada isian yang baru tersimpan. */
@@ -36,12 +57,16 @@ export function notifySaved() {
   if (typeof window !== "undefined") window.dispatchEvent(new Event("eclub:saved"));
 }
 
-/** Penunjuk "Langkah X dari 5" di atas setiap fitur, supaya fitur terasa satu perjalanan. */
+/**
+ * Penunjuk "Langkah X dari 5" di atas setiap fitur, supaya fitur terasa satu perjalanan.
+ * Hanya untuk setup awal: setelah 5 Langkah selesai, tidak tampil lagi di halaman mana pun
+ * (memperbarui langkah tetap bisa lewat kartu "Perbarui perjalanan Anda" di Home).
+ */
 export function StepBar() {
   const path = usePathname();
-  const done = useDone();
+  const { done, setupDone } = useDone();
   const step = stepOfPath(path);
-  if (!step) return null;
+  if (!step || setupDone !== false) return null;
   return (
     <div className="mb-5 rounded-2xl border border-line bg-white/70 p-3 print:hidden">
       <div className="flex items-center gap-3">
@@ -78,11 +103,14 @@ export function StepBar() {
   );
 }
 
-/** Tombol "Lanjut" lebar penuh di bawah setiap fitur. Terkunci sampai isian wajib di halaman ini selesai. */
+/**
+ * Tombol "Lanjut" lebar penuh di bawah setiap fitur. Terkunci sampai isian wajib di halaman ini selesai.
+ * Sama seperti StepBar: hilang setelah setup awal selesai.
+ */
 export function StepNext({ inline = false }: { inline?: boolean } = {}) {
   const path = usePathname();
-  const done = useDone();
-  const info = done ? nextFrom(path, done) : null;
+  const { done, setupDone } = useDone();
+  const info = done && setupDone === false ? nextFrom(path, done) : null;
   const blockedKey = info?.blocked?.key;
   // Selama terkunci, cek ulang berkala (isian yang disimpan lewat formulir biasa tidak memicu event).
   useEffect(() => {
@@ -99,8 +127,9 @@ export function StepNext({ inline = false }: { inline?: boolean } = {}) {
   if (!inline && path === "/posisi") return null;
   if (!info) return null;
   const { blocked, target } = info;
+  // mb-16 di HP: beri ruang supaya tombol tidak tertutup tombol Catat / Asisten yang melayang.
   return (
-    <div className={`${inline ? "" : "mt-10"} print:hidden`}>
+    <div className={`${inline ? "" : "mt-10 mb-16 lg:mb-0"} print:hidden`}>
       {blocked ? (
         <>
           <button type="button" disabled className="btn w-full cursor-not-allowed bg-line py-4 text-base text-muted">

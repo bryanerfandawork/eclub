@@ -89,15 +89,15 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "cek-posisi", section: "mulai", title: "Cek Posisi: titik awal Anda", plan: "free", href: "/posisi",
     summary: "10 pertanyaan, sekitar 3 menit. EClub menempatkan Anda di peta SEF: Spark, Survive, Sustain, Scale Up, atau Spread Up.",
-    steps: ["Buka Menu › Cek Posisi, tekan Mulai.", "Jawab jujur sesuai kondisi sekarang.", "Lihat posisi Anda dan alasannya.", "Tekan Lanjutkan setup untuk meneruskan."],
+    steps: ["Buka Menu › Cek Posisi, tekan Mulai.", "Jawab jujur sesuai kondisi sekarang.", "Lihat posisi Anda dan alasannya.", "Selama setup awal belum selesai, tekan Lanjutkan setup untuk meneruskan."],
     kw: "tes posisi sef spark survive sustain scale spread level tahap",
   },
   {
     id: "lima-langkah", section: "mulai", title: "Perjalanan 5 Langkah", plan: "free", href: "/journey",
     summary: "Semua fitur disusun dalam 5 langkah berurutan, jadi Anda tidak perlu menebak harus membuka apa.",
     steps: ["Mimpi: tulis mimpi, angka & tanggal.", "Kondisi Saat Ini: Cek Posisi, penghasilan, keuangan.", "Potensi Diri: minat, bakat, SWOT, aset.", "Action Plan: rencana income, target harian, kebiasaan.", "Evaluasi Berkala: harian, mingguan, bulanan."],
-    tip: "Bar Langkah X dari 5 ada di atas halaman. Hidup berubah? Tekan Perbarui di kartu Perbarui perjalanan Anda di Home.",
-    kw: "journey setup langkah perjalanan tahap urutan",
+    tip: "Selama setup awal, bar Langkah X dari 5 ada di atas halaman dan tombol Lanjut di bawahnya. Setelah 5 langkah selesai, keduanya hilang supaya tampilan bersih. Hidup berubah? Tekan Perbarui di kartu Perbarui perjalanan Anda di Home.",
+    kw: "journey setup langkah perjalanan tahap urutan lanjut hilang sudah beres",
   },
   // ---------- Mimpi ----------
   {
