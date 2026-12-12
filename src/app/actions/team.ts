@@ -476,6 +476,8 @@ export async function setTaskStatus(f: FormData) {
               ? { status: "open", plan_date: todayJakarta() }
               : null;
   if (!patch) return;
+  // Tugas rutin: besok sudah ada jadwalnya sendiri, jadi tidak bisa "Lanjut besok" (mencegah dobel).
+  if (to === "tomorrow" && t.repeat_id) return;
   const { error } = await supabase.from("ws_tasks").update(patch).eq("id", id);
   // ACC atasan (SQL 066): kalau masuk "Menunggu ACC", yang dikabari atasannya saja.
   const waiting = !error && to === "done" && (await notifyAcc(id));
