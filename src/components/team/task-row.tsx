@@ -39,12 +39,19 @@ export function TaskRow({
   /** Menunggu ACC atasan (SQL 066). */
   const review = t.status === "review";
   const returned = t.status === "open" && (t.review_count ?? 0) > 0 && !!t.review_note;
-  /** Tugas rutin yang tidak dikerjakan di harinya (SQL 054): masih bisa ditandai selesai. */
-  const missed = t.status === "closed" && !!t.repeat_id;
-  const late = t.status === "open" && t.plan_date < today ? daysBetween(t.plan_date, today) : 0;
+  /** Tugas rutin yang lewat tenggat (SQL 077; data lama: semua rutin yang ditutup). */
+  const missed = t.status === "closed" && !!t.repeat_id && (t.late_state === undefined || t.late_state === "missed");
+  /** Tugas rutin kemarin yang belum beres, masih dalam tenggat (SQL 077). */
+  const rutinLate = t.status === "open" && !!t.repeat_id && (t.repeat_date ?? t.plan_date) < today;
+  const lateDone = t.status === "done" && (t.late_state === "late" || t.late_state === "accepted");
+  const late = t.status === "open" && t.plan_date < today && !rutinLate ? daysBetween(t.plan_date, today) : 0;
+  const ago = rutinLate ? daysBetween(t.repeat_date ?? t.plan_date, today) : 0;
   const dueLate = t.status === "open" && t.due_date && t.due_date < today;
   const red = isLate(t, today);
   const meta = [
+    rutinLate &&
+      `${ago === 1 ? "Kemarin" : `${ago} hari lalu`} ${t.items_left ? `kurang ${t.items_left} poin` : "belum selesai"}${t.late_until ? ` · selesaikan ${t.late_until === today ? "hari ini" : `sampai ${tanggal(t.late_until)}`}` : ""}`,
+    lateDone && (t.late_state === "accepted" ? "✅ Diterima atasan" : "⏰ Selesai terlambat"),
     review && "🟡 Menunggu ACC atasan",
     returned && `↩️ Dikembalikan: ${(t.review_note ?? "").slice(0, 60)}`,
     t.status === "open" && t.started_at && "▶ dikerjakan",
@@ -54,7 +61,7 @@ export function TaskRow({
     label && `🏢 ${label}`,
     who && `👤 ${who}`,
     t.plan_date > today && t.status === "open" && `mulai ${tanggal(t.plan_date)}`,
-    t.due_date && `tenggat ${tanggal(t.due_date)}`,
+    t.due_date && !rutinLate && `tenggat ${tanggal(t.due_date)}`,
     late > 0 && `tertunda ${late} hari`,
     t.followups > 0 && `dilanjutkan ${t.followups}x`,
     (t.work_seconds ?? 0) > 0 && `⏱ ${fmtDurShort(t.work_seconds ?? 0)}`,
@@ -66,7 +73,7 @@ export function TaskRow({
         <span className="grid h-9 w-9 shrink-0 place-items-center text-lg" title="Menunggu ACC atasan" aria-label="Menunggu ACC atasan">
           ⏳
         </span>
-      ) : canAct && (t.status !== "closed" || missed) ? (
+      ) : canAct && t.status !== "closed" ? (
         <form action={setTaskStatus} className="shrink-0">
           <input type="hidden" name="id" value={t.id} />
           <input type="hidden" name="to" value={done ? "open" : "done"} />

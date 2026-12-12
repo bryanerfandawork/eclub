@@ -202,9 +202,17 @@ export async function reportPptx(r: ActivityReport): Promise<Buffer> {
   if (show("rutin"))
     blocks.push({
       title: "Konsistensi Tugas Rutin",
-      head: ["Tugas rutin", "Dikerjakan", "Selesai", "Konsisten"],
-      rows: r.routines.map((x) => [{ text: x.title }, { text: x.who }, { text: `${x.done}/${x.total}` }, { text: `${x.pct}%`, options: { bold: true, color: x.pct >= 80 ? C.success : x.pct >= 50 ? C.heading : C.danger } }]),
-      colW: [6, 3, 1.6, 1.73],
+      head: ["Tugas rutin", "Dikerjakan", "Tepat", "Telat", "Lewat", "Konsisten"],
+      rows: r.routines.map((x) => [{ text: x.title }, { text: x.who }, { text: String(x.ontime) }, { text: String(x.late) }, { text: String(x.missed) }, { text: `${x.pct}%`, options: { bold: true, color: x.pct >= 80 ? C.success : x.pct >= 50 ? C.heading : C.danger } }]),
+      colW: [4.6, 2.6, 1.1, 1.1, 1.1, 1.83],
+    });
+  if (show("rutin") && r.routinePeople.length)
+    blocks.push({
+      title: "Tugas Rutin per Orang",
+      note: "Tepat waktu · selesai terlambat · terlewat",
+      head: ["Nama", "Tepat waktu", "Terlambat", "Terlewat", "Selesai"],
+      rows: r.routinePeople.map((x) => [{ text: x.name }, { text: String(x.ontime) }, { text: String(x.late) }, { text: String(x.missed), options: x.missed ? { bold: true, color: C.danger } : undefined }, { text: `${x.pct}%` }]),
+      colW: [4.73, 2, 2, 2, 1.6],
     });
   if (show("checklist"))
     blocks.push({

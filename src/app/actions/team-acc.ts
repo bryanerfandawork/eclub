@@ -111,3 +111,50 @@ export async function accDecideMany(_: FormState, f: FormData): Promise<FormStat
   if (!ok) return { error: "Belum ada yang berhasil di-ACC. Coba lagi." };
   return { message: `✅ ${ok} tugas di-ACC dan resmi selesai.${ok < tasks.length ? ` ${tasks.length - ok} gagal, coba lagi satu per satu.` : ""}` };
 }
+
+/* ---------------- Tugas rutin yang terlewat / kurang poin (SQL 077) ---------------- */
+
+const lateMissing = (e: { code?: string; message?: string } | null) => !!e && (e.code === "PGRST202" || /does not exist|schema cache/i.test(e.message ?? ""));
+
+/** Atasan: Terima saja (anggap selesai) atau Minta lengkapi (dibuka lagi + diberi waktu). Catatan opsional. */
+export async function lateDecide(_: FormState, f: FormData): Promise<FormState> {
+  if (isDemoMode) return { error: "Mode demo: data belum bisa disimpan." };
+  const task = str(f, "task");
+  const ok = str(f, "ok") === "1";
+  const note = str(f, "note", 500);
+  if (!isId(task)) return { error: "Tugas tidak ditemukan." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("ws_late_decide", { p_task: task, p_ok: ok, p_note: note || null });
+  if (error) {
+    if (lateMissing(error)) return { error: "Fitur ini aktif setelah SQL 077 dijalankan." };
+    return { error: error.code === "P0001" && error.message ? error.message : "Gagal menyimpan. Coba lagi." };
+  }
+  const r = data as { ws: string; to: string[]; title: string; ws_name: string; by: string } | null;
+  if (r?.to?.length) {
+    pushUsers(
+      r.to,
+      ok ? `✅ Diterima · ${r.ws_name}` : `↩️ Minta dilengkapi · ${r.ws_name}`,
+      (ok ? `${r.by} menerima: ${r.title}` : `${r.by} minta dilengkapi: ${r.title}${note ? `. ${note}` : ""}`).slice(0, 180),
+      `/tim/${r.ws}/tugas/${task}`,
+      `late-${task}`,
+    );
+  }
+  refresh(r?.ws, task);
+  return { message: ok ? "✅ Diterima. Tercatat selesai (diterima atasan)." : "↩️ Terkirim. Tugasnya dibuka lagi dan orangnya sudah diberi tahu." };
+}
+
+/** Pemilik / Pengelola: berapa hari tugas rutin yang belum beres masih boleh diselesaikan (-1 = tanpa batas). */
+export async function saveLateDays(_: FormState, f: FormData): Promise<FormState> {
+  if (isDemoMode) return { error: "Mode demo: data belum bisa disimpan." };
+  const ws = str(f, "ws");
+  const days = Number(str(f, "late_days"));
+  if (!isId(ws) || !Number.isInteger(days) || days < -1 || days > 30) return { error: "Pilihan tidak valid." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("ws_set_late_days", { p_ws: ws, p_days: days });
+  if (error) {
+    if (lateMissing(error)) return { error: "Fitur ini aktif setelah SQL 077 dijalankan." };
+    return { error: error.code === "P0001" && error.message ? error.message : "Gagal menyimpan." };
+  }
+  refresh(ws);
+  return { message: "Tenggat tersimpan ✓" };
+}

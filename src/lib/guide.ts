@@ -284,8 +284,8 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "tugas-rutin", section: "aktivitas", title: "Tugas rutin, diskusi & induk", plan: "plus", href: "/tim",
     summary: "Pekerjaan berulang dibuat otomatis, obrolan tim tidak tercecer, banyak cabang bisa dipantau.",
-    steps: ["Tab Tugas › Tugas rutin: pilih jadwal harian, mingguan, bulanan.", "Tugas rutin tidak bisa dilanjut besok: besok sudah ada jadwal baru. Yang tidak selesai tercatat Terlewat.", "Tab Diskusi untuk obrolan tim.", "Punya cabang? Pengaturan › Aktivitas induk, kirim permintaan ke induk."],
-    kw: "rutin berulang otomatis diskusi chat cabang divisi induk",
+    steps: ["Tab Tugas › Tugas rutin: pilih jadwal harian, mingguan, bulanan.", "Tugas rutin tidak bisa dilanjut besok: besok sudah ada jadwal baru.", "Belum beres di harinya? Tugasnya muncul merah di Hari ini (mis. \"Kemarin kurang 1 poin\") dan masih bisa diselesaikan sampai tenggat, tercatat Selesai terlambat. Lewat tenggat tercatat Terlewat lalu masuk Arsip.", "Tenggat diatur pemilik atau Pengelola di kartu Tugas rutin (bawaan 1 hari), bisa beda per tugas rutin.", "Atasan dapat pemberitahuan poin yang kurang, lalu pilih Terima saja atau Minta lengkapi. Laporan menghitung tepat waktu, terlambat, terlewat per orang.", "Tab Diskusi untuk obrolan tim.", "Punya cabang? Pengaturan › Aktivitas induk, kirim permintaan ke induk."],
+    kw: "rutin berulang otomatis diskusi chat cabang divisi induk terlewat terlambat kurang poin tenggat lengkapi terima",
   },
   {
     id: "bukti-drive", section: "aktivitas", title: "Bukti tugas & Google Drive", plan: "mix", href: "/tim",

@@ -5,7 +5,7 @@ import { ArrowLeft, Pause, Play, Trash2 } from "lucide-react";
 import { deleteRepeat, toggleRepeat } from "@/app/actions/team";
 import { PendingButton } from "@/components/pending-button";
 import { RepeatRuleForm } from "@/components/team/repeat";
-import { RunDots } from "@/components/team/repeat-card";
+import { RunDots, runInfo } from "@/components/team/repeat-card";
 import { accPerTask, canManage, getTemplates, getWorkspace, levelName, personName } from "@/lib/team";
 import { nextDue, repeatStats, ruleLabel, type RepeatRun } from "@/lib/repeat";
 import { createClient } from "@/lib/supabase/server";
@@ -23,8 +23,9 @@ export default async function RepeatPage({ params }: { params: Promise<{ id: str
   const manage = canManage(role) && !ws.archived;
   const owner = role === "owner";
   const supabase = await createClient();
-  const { data: rows } = await supabase.from("ws_tasks").select("id, repeat_date, status").eq("repeat_id", rid).order("repeat_date", { ascending: false }).limit(120);
+  const { data: rows } = await supabase.from("ws_tasks").select("*").eq("repeat_id", rid).order("repeat_date", { ascending: false }).limit(120);
   const runs = ((rows ?? []) as RepeatRun[]).filter((r) => r.repeat_date);
+  const lateReady = (rows ?? []).some((r) => "late_state" in r);
   const st = repeatStats(runs, today);
   const rate = st.total ? Math.round((st.done / st.total) * 100) : 0;
   const next = rule.active ? nextDue(rule, today) : null;
@@ -67,11 +68,18 @@ export default async function RepeatPage({ params }: { params: Promise<{ id: str
             <p className="mt-3 text-xs text-muted">
               {st.streak >= 3 ? "Mantap, ritmenya terjaga. Jangan putus rantainya ya." : st.total ? "Setiap jadwal yang diselesaikan menambah rantai 🔥. Yang terlewat memutus rantai." : "Riwayat muncul setelah jadwal pertama."}
             </p>
+            {lateReady && st.total > 0 && (
+              <p className="mt-2 flex flex-wrap gap-1.5 text-xs">
+                <span className="rounded-full bg-success/10 px-2.5 py-1 font-semibold text-success">✓ Tepat waktu {st.ontime}</span>
+                <span className="rounded-full bg-gold-soft px-2.5 py-1 font-semibold text-heading">⏰ Terlambat {st.late}</span>
+                <span className="rounded-full bg-danger/10 px-2.5 py-1 font-semibold text-danger">✗ Terlewat {st.missed}</span>
+              </p>
+            )}
           </section>
 
           <section className="card p-5 lg:p-6">
             <h2 className="font-bold text-heading">Riwayat</h2>
-            <p className="mt-0.5 text-xs text-muted">Hijau = selesai · merah = terlewat · putih = hari ini, belum. Angka = tanggal.</p>
+            <p className="mt-0.5 text-xs text-muted">Hijau = tepat waktu · kuning = selesai terlambat · merah = terlewat · putih = belum. Angka = tanggal.</p>
             {runs.length === 0 ? (
               <p className="mt-3 text-sm text-muted">Belum ada. Tugas pertama muncul {next ? (next === today ? "hari ini" : tanggalPendek(next)) : "saat jadwal berikutnya"}.</p>
             ) : (
@@ -84,8 +92,12 @@ export default async function RepeatPage({ params }: { params: Promise<{ id: str
                     <li key={r.id}>
                       <Link href={`/tim/${id}/tugas/${r.id}`} className="flex items-center justify-between py-2 hover:text-brand">
                         <span>{tanggalPendek(r.repeat_date)}</span>
-                        <span className={r.status === "done" ? "font-semibold text-success" : r.status === "open" ? "text-muted" : "text-danger"}>
-                          {r.status === "done" ? "✓ Selesai" : r.status === "review" ? "🟡 Menunggu ACC" : r.status === "open" ? (r.repeat_date < today ? "Belum selesai" : "Belum") : "Terlewat"} ›
+                        <span className={r.status === "done" ? "font-semibold text-success" : r.status === "open" && r.repeat_date >= today ? "text-muted" : "text-danger"}>
+                          {(() => {
+                            const l = runInfo(r, today).label;
+                            return l.charAt(0).toUpperCase() + l.slice(1);
+                          })()}{" "}
+                          ›
                         </span>
                       </Link>
                     </li>
@@ -109,6 +121,7 @@ export default async function RepeatPage({ params }: { params: Promise<{ id: str
                   level={L}
                   templates={tpls}
                   acc={accTask}
+                  late={"late_days" in ws ? { value: rule.late_days ?? null, wsDays: ws.late_days ?? 1 } : undefined}
                 />
               </section>
               <div className="flex flex-wrap items-center gap-4">

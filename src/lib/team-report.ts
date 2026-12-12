@@ -139,15 +139,33 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
     .filter((c) => c.total > 0)
     .slice(0, 30);
 
-  // Tugas Rutin: berapa kali muncul dalam periode & berapa yang selesai.
+  // Tugas Rutin (SQL 054 + 077): tiap jadwal dalam periode = tepat waktu / selesai terlambat / terlewat.
+  // Yang masih berjalan, menunggu ACC, atau dibatalkan pemilik belum/tidak dihitung.
+  const runState = (t: AccTask): "ontime" | "late" | "missed" | null => {
+    if (st(t) === "done") {
+      if (t.late_state === "late" || t.late_state === "accepted") return "late";
+      if (t.late_state === "ontime") return "ontime";
+      return jktDay(t.done_at) > (t.repeat_date ?? t.plan_date) ? "late" : "ontime";
+    }
+    if (st(t) === "closed") return t.late_state === undefined || t.late_state === "missed" ? "missed" : null;
+    return null;
+  };
+  const runs = T.filter((t) => t.repeat_id && inRange(t.repeat_date ?? t.plan_date)).map((t) => ({ t, s: runState(t) })).filter((x) => x.s !== null);
+  const tally = (l: typeof runs) => {
+    const ontime = l.filter((x) => x.s === "ontime").length;
+    const lateN = l.filter((x) => x.s === "late").length;
+    const missed = l.filter((x) => x.s === "missed").length;
+    const total = l.length;
+    return { total, done: ontime + lateN, ontime, late: lateN, missed, pct: total ? Math.round(((ontime + lateN) / total) * 100) : 0 };
+  };
   const routines = (repeats ?? [])
-    .map((r) => {
-      const inst = T.filter((t) => t.repeat_id === r.id && inRange(t.repeat_date ?? t.plan_date) && st(t) !== "closed");
-      const d = inst.filter((t) => st(t) === "done").length;
-      return { title: r.title, who: nameOf(r.assignee_id), total: inst.length, done: d, pct: inst.length ? Math.round((d / inst.length) * 100) : 0 };
-    })
+    .map((r) => ({ title: r.title, who: nameOf(r.assignee_id), ...tally(runs.filter((x) => x.t.repeat_id === r.id)) }))
     .filter((r) => r.total > 0)
     .sort((a, b) => a.pct - b.pct);
+  // Per orang: tepat waktu, terlambat, terlewat.
+  const routinePeople = [...new Set(runs.map((x) => x.t.assignee_id ?? ""))]
+    .map((uid) => ({ name: nameOf(uid || null), ...tally(runs.filter((x) => (x.t.assignee_id ?? "") === uid)) }))
+    .sort((a, b) => b.ontime - a.ontime || a.missed - b.missed);
 
   const goalRows = goals
     .filter((g) => g.status !== "dropped")
@@ -321,6 +339,8 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
   else if (openAll.length) highlights.push("Tidak ada tugas yang terlambat. Pertahankan!");
   if (review.length) highlights.push(`${review.length} tugas menunggu ACC.`);
   if (work.total) highlights.push(`Total jam kerja tercatat: ${work.total}${work.people[0] ? ` (terbanyak ${work.people[0].name}, ${work.people[0].hours})` : ""}.`);
+  const missedRuns = runs.filter((x) => x.s === "missed").length;
+  if (missedRuns) highlights.push(`${missedRuns} jadwal tugas rutin terlewat${runs.some((x) => x.s === "late") ? `, ${runs.filter((x) => x.s === "late").length} selesai terlambat` : ""}.`);
   const weakRoutine = routines.find((r) => r.pct < 70);
   if (weakRoutine) highlights.push(`Tugas rutin "${weakRoutine.title}" baru ${weakRoutine.pct}% konsisten.`);
   if (finance) highlights.push(`Keuangan: masuk ${finance.income.toLocaleString("id-ID")}, keluar ${finance.expense.toLocaleString("id-ID")}.`);
@@ -345,6 +365,7 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
     open: [...review.map((t) => ({ ...toRow(t, "open"), acc: "Menunggu ACC" })), ...notLate.sort((a, b) => a.plan_date.localeCompare(b.plan_date)).map((t) => toRow(t, "open"))],
     checklist,
     routines,
+    routinePeople,
     goals: goalRows,
     proofs,
     agenda,

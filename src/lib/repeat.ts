@@ -20,6 +20,8 @@ export type RepeatRule = {
   active: boolean;
   /** SQL 066: tugas dari aturan ini perlu ACC atasan. */
   need_approval?: boolean;
+  /** SQL 077: tenggat menyelesaikan bila terlewat (hari). null = ikut aktivitas, -1 = tanpa batas. */
+  late_days?: number | null;
   last_date: string | null;
   created_by: string | null;
   created_at: string;
@@ -64,17 +66,37 @@ export function nextDue(r: Pick<RepeatRule, "freq" | "days" | "start_date" | "en
   return null;
 }
 
-export type RepeatRun = { id: string; repeat_date: string; status: "open" | "done" | "closed" | "review" };
-export type RepeatStats = { streak: number; done: number; total: number; best: number; last: RepeatRun[] };
+/** SQL 077: ontime = tepat waktu, late = selesai terlambat, accepted = diterima atasan walau kurang, missed = terlewat. */
+export type LateState = "ontime" | "late" | "accepted" | "missed";
+export type RepeatRun = { id: string; repeat_date: string; status: "open" | "done" | "closed" | "review"; late_state?: LateState | null };
+export type RepeatStats = { streak: number; done: number; total: number; best: number; ontime: number; late: number; missed: number; last: RepeatRun[] };
+
+/** Pilihan tenggat (hari) untuk tugas rutin yang belum beres di harinya. */
+export const LATE_OPTIONS: [number, string][] = [
+  [0, "Hari itu saja"],
+  [1, "1 hari (sampai besok)"],
+  [2, "2 hari"],
+  [3, "3 hari"],
+  [7, "7 hari"],
+  [-1, "Tanpa batas"],
+];
+export const lateDaysLabel = (d: number | null | undefined) => LATE_OPTIONS.find(([v]) => v === (d ?? 1))?.[1] ?? `${d} hari`;
+
+/** Jadwal ini selesai tapi terlambat / diterima atasan walau kurang? */
+export const isLateDone = (r: Pick<RepeatRun, "status" | "late_state">) => r.status === "done" && (r.late_state === "late" || r.late_state === "accepted");
+/** Terlewat (lewat tenggat). Data lama tanpa SQL 077: semua yang ditutup = terlewat. */
+export const isMissed = (r: Pick<RepeatRun, "status" | "late_state">) => r.status === "closed" && (r.late_state === undefined || r.late_state === "missed");
 
 /**
  * Hitungan konsisten dari riwayat tugas rutin.
- * Tugas hari ini yang belum selesai tidak memutus rantai (masih ada waktu).
+ * Yang masih terbuka (hari ini, atau kemarin tapi masih dalam tenggat) belum dihitung: masih ada waktu.
  * Yang masih "Menunggu ACC" (SQL 066) juga belum dihitung: dihitung setelah disetujui atasan.
+ * Dibatalkan pemilik (bukan terlewat) tidak dihitung. Selesai terlambat tetap menyambung rantai 🔥, tapi dicatat terpisah.
  */
 export function repeatStats(runs: RepeatRun[], today: string): RepeatStats {
   const list = [...runs].sort((a, b) => b.repeat_date.localeCompare(a.repeat_date));
-  const counted = list.filter((r) => r.status !== "review" && !(r.repeat_date === today && r.status === "open"));
+  const counted = list.filter((r) => r.status === "done" || isMissed(r));
+  void today;
   let streak = 0;
   for (const r of counted) {
     if (r.status !== "done") break;
@@ -86,7 +108,9 @@ export function repeatStats(runs: RepeatRun[], today: string): RepeatStats {
     run = r.status === "done" ? run + 1 : 0;
     best = Math.max(best, run);
   }
-  return { streak, best, done: counted.filter((r) => r.status === "done").length, total: counted.length, last: list.slice(0, 14).reverse() };
+  const done = counted.filter((r) => r.status === "done");
+  const late = done.filter(isLateDone).length;
+  return { streak, best, done: done.length, total: counted.length, ontime: done.length - late, late, missed: counted.length - done.length, last: list.slice(0, 14).reverse() };
 }
 
 /** Isi checklist dari teks: satu langkah per baris (atau dipisah koma bila satu baris). */

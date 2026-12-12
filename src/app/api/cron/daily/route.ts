@@ -30,6 +30,19 @@ export async function GET(request: Request) {
     () => undefined,
     () => undefined,
   );
+  // Tugas rutin belum lengkap / terlewat (SQL 077): lonceng sudah diisi database tadi malam, kirim juga ke HP.
+  {
+    const since = new Date(`${today}T00:00:00+07:00`).toISOString();
+    const { data: notes } = await admin.from("notifications").select("user_id, title, body, url").gte("created_at", since).or('title.ilike."*rutin belum lengkap*",title.ilike."*rutin terlewat*",title.ilike."*lengkapi tugas rutin*"').limit(500);
+    const rows = (notes ?? []) as { user_id: string; title: string; body: string | null; url: string | null }[];
+    if (rows.length) {
+      const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth, user_id").in("user_id", [...new Set(rows.map((r) => r.user_id))]);
+      for (const r of rows.slice(0, 200)) {
+        const mine = (subs ?? []).filter((x) => x.user_id === r.user_id);
+        if (mine.length) await sendPushToSubs(admin, mine, { title: r.title, body: (r.body ?? "").slice(0, 180), url: r.url ?? "/today", tag: `rutin-${r.user_id}-${r.title.slice(0, 12)}` }).catch(() => 0);
+      }
+    }
+  }
   const { data: cfg } = await admin.from("app_settings").select("key, value").in("key", ["wa_daily_max", "renewal_days", "birthday_promo", "push_morning", "push_morning_title"]);
   const setting = (k: string) => (cfg ?? []).find((c) => c.key === k)?.value as unknown;
 

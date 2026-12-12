@@ -36,6 +36,8 @@ export type Workspace = {
   dream_id?: string | null;
   /** SQL 076: tugas selesai pindah ke Arsip otomatis. next = besoknya, now = langsung, off = manual. */
   auto_archive?: "next" | "now" | "off";
+  /** SQL 077: tugas rutin yang belum beres masih boleh diselesaikan berapa hari (-1 = tanpa batas). */
+  late_days?: number;
 };
 export type MyWorkspace = Workspace & { role: WsRole; open: number; mine: number; late: number };
 export type Person = { user_id: string; full_name: string | null; username: string | null; role: WsRole; status: "invited" | "active"; joined_at: string | null; /** Plus aktif (SQL 027). */ plus?: boolean };
@@ -92,6 +94,12 @@ export type TeamTask = {
   /** SQL 075: atasan mengubah catatan/bukti sebelum ACC. */
   acc_edited_at?: string | null;
   review_count?: number;
+  /** SQL 077: tugas rutin tepat waktu / selesai terlambat / diterima atasan / terlewat + batas menyelesaikan. */
+  late_state?: "ontime" | "late" | "accepted" | "missed" | null;
+  late_until?: string | null;
+  late_asked_at?: string | null;
+  /** Diisi getMyTeamTasks untuk tugas rutin yang lewat harinya: poin checklist yang belum dicentang. */
+  items_left?: number;
 };
 /** Saya penanggung jawab atau ikut mengerjakan tugas ini? */
 export const onTask = (t: Pick<TeamTask, "assignee_id" | "helpers">, uid: string) => t.assignee_id === uid || (t.helpers ?? []).includes(uid);
@@ -313,7 +321,14 @@ export const getMyTeamTasks = cache(async (today: string, tomorrow: string): Pro
     const { data: cc } = await supabase.from("ws_comments").select("task_id").in("task_id", ids);
     for (const c of (cc ?? []) as { task_id: string }[]) counts[c.task_id] = (counts[c.task_id] ?? 0) + 1;
   }
-  return rows.map(({ workspaces, ...t }) => ({ ...t, ws_name: workspaces?.name ?? "Tim", comments: counts[t.id] ?? 0 }));
+  // Tugas rutin yang lewat harinya (SQL 077): berapa poin yang masih kurang.
+  const left: Record<string, number> = {};
+  const lateIds = rows.filter((r) => r.repeat_id && r.status === "open" && (r.repeat_date ?? r.plan_date) < today).map((r) => r.id);
+  if (lateIds.length) {
+    const { data: it } = await supabase.from("ws_task_items").select("task_id, done, is_heading").in("task_id", lateIds);
+    for (const i of (it ?? []) as { task_id: string; done: boolean; is_heading?: boolean | null }[]) if (!i.done && !i.is_heading) left[i.task_id] = (left[i.task_id] ?? 0) + 1;
+  }
+  return rows.map(({ workspaces, ...t }) => ({ ...t, ws_name: workspaces?.name ?? "Tim", comments: counts[t.id] ?? 0, ...(lateIds.includes(t.id) ? { items_left: left[t.id] ?? 0 } : {}) }));
 });
 
 export type MyTeamItem = TaskItem & { task_title: string; workspace_id: string; ws_name: string };
@@ -469,6 +484,34 @@ export const getAccQueue = cache(async (): Promise<AccItem[]> => {
   const { data, error } = await supabase.rpc("ws_acc_queue");
   if (error || !Array.isArray(data)) return [];
   return data as AccItem[];
+});
+
+/** Tugas rutin yang lewat harinya & belum lengkap, menunggu keputusan atasan (SQL 077). */
+export type LateItem = {
+  id: string;
+  ws: string;
+  ws_name: string;
+  title: string;
+  repeat_date: string;
+  status: "open" | "closed";
+  late_until: string | null;
+  asked_at: string | null;
+  who: string;
+  items_done: number;
+  items_total: number;
+  missing: string[];
+  member: boolean;
+};
+
+/** Daftar "Tugas rutin belum lengkap" milik atasan. Kosong bila SQL 077 belum jalan. */
+export const getLateQueue = cache(async (): Promise<LateItem[]> => {
+  if (isDemoMode) return [];
+  const { user } = await getMe();
+  if (!user) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("ws_late_queue");
+  if (error || !Array.isArray(data)) return [];
+  return data as LateItem[];
 });
 
 /** Fitur ACC atasan sudah aktif di database (SQL 066)? */

@@ -2,7 +2,8 @@
 
 import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
-import { accDecide, accDecideMany, accEdit, saveApproval } from "@/app/actions/team-acc";
+import { accDecide, accDecideMany, accEdit, lateDecide, saveApproval, saveLateDays } from "@/app/actions/team-acc";
+import { LATE_OPTIONS } from "@/lib/repeat";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
 import type { FormState } from "@/app/actions/auth";
@@ -221,6 +222,72 @@ export function AccSettingsForm({
         </>
       )}
       <SubmitButton>Simpan</SubmitButton>
+      <FormMessage state={state} />
+    </form>
+  );
+}
+
+/** Atasan, tugas rutin yang lewat harinya (SQL 077): ✅ Terima saja atau ↩️ Minta lengkapi (catatan opsional). */
+export function LateDecideForm({ task, compact = false }: { task: string; compact?: boolean }) {
+  const [state, action] = useActionState<FormState, FormData>(lateDecide, undefined);
+  const [ask, setAsk] = useState(false);
+  if (state?.message) return <p className="rounded-xl bg-success/10 px-3.5 py-2.5 text-sm font-semibold text-success">{state.message}</p>;
+  const sz = compact ? "px-3 py-1.5 text-xs" : "px-4 py-2 text-sm";
+  return (
+    <div className="space-y-2">
+      {!ask ? (
+        <div className="flex flex-wrap gap-2">
+          <form action={action}>
+            <input type="hidden" name="task" value={task} />
+            <input type="hidden" name="ok" value="1" />
+            <SubmitButton className={`btn-primary ${sz}`} pendingText="Menyimpan…">
+              ✅ Terima saja
+            </SubmitButton>
+          </form>
+          <button type="button" onClick={() => setAsk(true)} className={`btn-ghost ${sz}`}>
+            ↩️ Minta lengkapi
+          </button>
+        </div>
+      ) : (
+        <form action={action} className="space-y-2">
+          <input type="hidden" name="task" value={task} />
+          <input type="hidden" name="ok" value="0" />
+          <textarea name="note" rows={2} maxLength={500} autoFocus className="input text-sm" placeholder="Catatan (opsional), mis. Tolong upload TikTok-nya hari ini ya." />
+          <div className="flex gap-2">
+            <SubmitButton className={`btn-primary ${sz}`} pendingText="Mengirim…">
+              Kirim
+            </SubmitButton>
+            <button type="button" onClick={() => setAsk(false)} className={`btn-ghost ${sz}`}>
+              Batal
+            </button>
+          </div>
+        </form>
+      )}
+      <FormMessage state={state} />
+    </div>
+  );
+}
+
+/** Pemilik / Pengelola: tenggat menyelesaikan tugas rutin yang belum beres di harinya (SQL 077). */
+export function LateDaysForm({ ws, value }: { ws: string; value: number }) {
+  const [state, action] = useActionState<FormState, FormData>(saveLateDays, undefined);
+  return (
+    <form action={action} className="mt-3 rounded-xl bg-paper p-3">
+      <input type="hidden" name="ws" value={ws} />
+      <label className="block text-xs font-semibold text-heading" htmlFor={`late-${ws}`}>
+        ⏰ Kalau belum beres di harinya, masih boleh diselesaikan
+      </label>
+      <div className="mt-1.5 flex flex-wrap items-center gap-2">
+        <select id={`late-${ws}`} name="late_days" defaultValue={String(value)} className="input h-9 w-auto py-0 text-sm">
+          {LATE_OPTIONS.map(([v, l]) => (
+            <option key={v} value={v}>
+              {l}
+            </option>
+          ))}
+        </select>
+        <SubmitButton className="btn-primary px-3 py-1.5 text-xs">Simpan</SubmitButton>
+      </div>
+      <p className="mt-1.5 text-[11px] text-muted">Berlaku untuk semua tugas rutin di aktivitas ini (bisa diatur beda per tugas rutin). Selesai dalam tenggat = &quot;Selesai terlambat&quot;. Lewat tenggat = &quot;Terlewat&quot;, lalu masuk Arsip. Atasan diberi tahu poin yang kurang.</p>
       <FormMessage state={state} />
     </form>
   );

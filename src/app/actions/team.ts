@@ -388,9 +388,11 @@ export async function saveRepeat(_: FormState, f: FormData): Promise<FormState> 
   if (!r) return { error: "Tugas rutin tidak ditemukan." };
   const base = ruleBase(f, ws, title, assignee);
   const items = parseItems(str(f, "repeat_items", 4000));
+  const lateRaw = str(f, "late_days");
+  const late = f.has("late_field") ? { late_days: lateRaw === "" ? null : Math.max(-1, Math.min(30, Math.trunc(Number(lateRaw)) || 0)) } : {};
   const { error } = await supabase
     .from("ws_repeats")
-    .update({ ...base, workspace_id: undefined, goal_id: undefined, freq, days: daysOf(f, freq, r.start_date), items, end_date: end || null })
+    .update({ ...base, ...late, workspace_id: undefined, goal_id: undefined, freq, days: daysOf(f, freq, r.start_date), items, end_date: end || null })
     .eq("id", id);
   if (error) return { error: repeatError(error) };
   if (f.get("apply_today") === "on") {
@@ -402,6 +404,8 @@ export async function saveRepeat(_: FormState, f: FormData): Promise<FormState> 
       await syncRepeatInstance(supabase, ws, tid, items);
     }
   }
+  // Tenggat berubah → tugas yang sedang terlambat ikut disesuaikan (SQL 077).
+  if (f.has("late_field")) await supabase.rpc("ws_repeat_late", { p_ws: ws });
   refresh(ws);
   revalidatePath(`/tim/${ws}/rutin/${id}`);
   return { message: "Tugas rutin disimpan ✓" };
