@@ -244,9 +244,9 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "tugas", section: "aktivitas", title: "Tugas, checklist & template", plan: "plus", href: "/tim",
     summary: "Susunan rapi: Aktivitas › Tahapan atau Area kerja › Tugas › Checklist.",
-    steps: ["Buat Tahapan atau Area kerja.", "Tambah tugas: judul, penanggung jawab, deadline.", "Pecah jadi checklist, bisa per grup dan bukti per poin.", "Simpan susunan sebagai template untuk dipakai lagi."],
+    steps: ["Buat Tahapan atau Area kerja.", "Tambah tugas: judul, penanggung jawab, deadline.", "Pecah jadi checklist, bisa per grup dan bukti per poin.", "Yang mengerjakan tekan Mulai kerjakan, atau langsung centang poin pertama: semua anggota melihat Sedang dikerjakan, siapa yang memulai, dan jamnya.", "Simpan susunan sebagai template untuk dipakai lagi."],
     tip: "Ketik @nama di komentar agar orangnya diberi tahu.",
-    kw: "tugas task checklist template deadline bukti foto upload drive",
+    kw: "tugas task checklist template deadline bukti foto upload drive mulai kerjakan sedang dikerjakan status berjalan",
   },
   {
     id: "acc-laporan", section: "aktivitas", title: "ACC atasan & laporan PDF", plan: "plus", href: "/tim",

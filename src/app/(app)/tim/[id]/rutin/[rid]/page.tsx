@@ -55,8 +55,8 @@ export default async function RepeatPage({ params }: { params: Promise<{ id: str
                 <p className="text-[11px] text-muted">berturut-turut</p>
               </div>
               <div className="rounded-2xl bg-paper p-3">
-                <p className="text-2xl font-bold text-heading">{st.done}/{st.total}</p>
-                <p className="text-[11px] text-muted">jadwal selesai ({rate}%)</p>
+                <p className="text-2xl font-bold text-heading">{st.total ? `${st.done}/${st.total}` : "–"}</p>
+                <p className="text-[11px] text-muted">{st.total ? `jadwal selesai (${rate}%)` : "belum ada riwayat"}</p>
               </div>
               <div className="rounded-2xl bg-paper p-3">
                 <p className="text-2xl font-bold text-heading">🏆 {st.best}</p>

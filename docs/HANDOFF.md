@@ -462,3 +462,9 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Acara: tombol "Catat rapat ini" di detail acara (`?acara=`), dan "Jadikan acara" dari rapat.
 - Induk: `ws_meet_child_stats` (kartu tim + panel "Rapat tim 30 hari"), `ws_child_meetings` (daftar keputusan di `/tim/[id]/bawah/[child]#rapat`), jumlah rapat di ringkasan Senin (team-weekly). Laporan PDF/PPT punya bagian "Catatan rapat".
 - Fitur Admin > Paket: `ws_meeting` (Gratis 0 = Plus), `ai_rapat` (Pro 10/hari).
+
+## Status "Sedang dikerjakan" jujur di semua akun (12 Des, SQL 073)
+- Tugas dianggap sedang dikerjakan bila `started_at` terisi ATAU ada poin checklist tercentang.
+- Poin pertama dicentang → `started_at` diisi (app `markStarted` + trigger `ws_items_autostart`). `ws_tasks.started_by` diisi trigger dari `auth.uid()`.
+- Tombol "Mulai kerjakan" hanya untuk yang mengerjakan (assignee/helper) atau bila belum ada penanggung jawab. Pemilik/Pengelola melihat "Sedang dikerjakan · dimulai oleh … · jam" atau "Belum mulai dikerjakan oleh …".
+- Kartu Tugas rutin: hari pertama tampil "Jadwal pertama hari ini" (bukan 0/0).

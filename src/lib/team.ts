@@ -60,6 +60,8 @@ export type TeamTask = {
   result_amount?: number | null;
   /** Kolom SQL 026. */
   started_at?: string | null;
+  /** Siapa yang mulai mengerjakan (SQL 073). */
+  started_by?: string | null;
   repeat?: "daily" | "weekly" | "monthly" | null;
   /** Kolom SQL 028: rekan yang ikut mengerjakan, bukti selesai. */
   helpers?: string[];

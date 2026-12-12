@@ -694,7 +694,7 @@ export default async function WorkspacePage({
                             {[`👤 ${whoLabel(t, nameOf)}`, t.due_date && `⏰ ${tanggalPendek(t.due_date)}`, t.repeat_id && "🔁", it?.total ? `☑ ${it.done}/${it.total}` : null, comments[t.id] ? `💬 ${comments[t.id]}` : null].filter(Boolean).join(" · ")}
                           </span>
                         </Link>
-                        {act && c.k !== "done" && (
+                        {act && c.k !== "done" && (c.k !== "todo" || onTask(t, me) || !t.assignee_id) && (
                           <form action={setTaskStatus} className="mt-2">
                             <input type="hidden" name="id" value={t.id} />
                             <input type="hidden" name="to" value={c.k === "todo" ? "start" : "done"} />

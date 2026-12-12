@@ -905,6 +905,7 @@ export async function toggleItem(f: FormData) {
   // Poin wajib bukti (SQL 068): buka isian buktinya.
   if (error && /wajib bukti/i.test(error.message ?? "")) redirect(`/tim/${ws}/tugas/${task}?bukti=${id}#poin-${id}`);
   if (!ticking || error) return;
+  await markStarted(supabase, task);
   await afterTick(supabase, uid, ws, task, before as Before);
 }
 
@@ -928,8 +929,16 @@ export async function proveItem(_: FormState, f: FormData): Promise<FormState> {
   revalidatePath(`/tim/${ws}/tugas/${task}`);
   revalidatePath(`/tim/${ws}`);
   revalidatePath("/today");
-  if (!wasDone) await afterTick(supabase, uid, ws, task, before as Before);
+  if (!wasDone) {
+    await markStarted(supabase, task);
+    await afterTick(supabase, uid, ws, task, before as Before);
+  }
   return { message: "Bukti tersimpan ✓" };
+}
+
+/** Poin checklist pertama dicentang → tugas dianggap "sedang dikerjakan" (SQL 073 juga melakukannya lewat trigger). */
+async function markStarted(supabase: Db, task: string) {
+  await supabase.from("ws_tasks").update({ started_at: new Date().toISOString() }).eq("id", task).eq("status", "open").is("started_at", null);
 }
 
 export async function deleteItem(f: FormData) {

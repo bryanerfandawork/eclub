@@ -82,6 +82,11 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   const canAcc = review ? !!(await (await createClient()).rpc("ws_can_acc", { p_task: t.id, p_user: me })).data : false;
   const returned = t.status === "open" && (t.review_count ?? 0) > 0 && !!t.review_note;
   const accBy = (uid?: string | null) => (uid ? personName(person(uid)) : "Atasan");
+  // "Sedang dikerjakan": sudah ditekan Mulai, atau ada poin checklist yang dicentang (SQL 073).
+  const started = t.status === "open" && (!!t.started_at || pointsDone > 0);
+  const starter = t.started_by ? personName(person(t.started_by)) : null;
+  // Tombol Mulai hanya untuk yang mengerjakan (atau bila belum ada penanggung jawab), bukan untuk pemberi tugas.
+  const canStart = !started && (mine || !t.assignee_id);
 
   const Btn = ({ to, children, tone = "ghost" }: { to: string; children: React.ReactNode; tone?: "ghost" | "primary" }) => (
     <form action={setTaskStatus}>
@@ -148,7 +153,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
               <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${late ? "bg-danger/10 text-danger" : t.status === "done" ? "bg-success/10 text-success" : t.status === "closed" ? "bg-paper text-muted" : review ? "bg-gold text-heading" : "bg-gold-soft text-brand"}`}>{late ? "Terlambat" : missed ? "Terlewat" : STATUS[t.status]}</span>
               {t.important && <span className="rounded-full bg-danger/10 px-2.5 py-1 text-xs font-bold text-danger">Penting</span>}
               {needsAcc && !review && t.status !== "done" && <span className="rounded-full bg-gold-soft px-2.5 py-1 text-xs font-semibold text-heading">🟡 Perlu ACC atasan</span>}
-              {t.status === "open" && t.started_at && <span className="rounded-full bg-brand/10 px-2.5 py-1 text-xs font-semibold text-brand">▶ Sedang dikerjakan</span>}
+              {started && <span className="rounded-full bg-brand/10 px-2.5 py-1 text-xs font-semibold text-brand">▶ Sedang dikerjakan</span>}
               {section && <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-heading">📌 {L}: {section}</span>}
               {rule && <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-heading">🔁 {ruleLabel(rule)}</span>}
               {goal && <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-heading">🎯 {goal}</span>}
@@ -183,11 +188,22 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                 📅 Jadikan acara (rapat/kunjungan + pengingat HP)
               </Link>
             )}
+            {started && (
+              <p className="mt-4 rounded-xl bg-brand/5 px-3 py-2 text-sm text-heading">
+                ▶ <b>Sedang dikerjakan</b>
+                {starter ? ` · dimulai oleh ${starter}` : ""}
+                {t.started_at ? ` · ${waktu(t.started_at)}` : ""}
+                {points.length > 0 ? ` · checklist ${pointsDone}/${points.length}` : ""}
+              </p>
+            )}
+            {t.status === "open" && !started && !canStart && (
+              <p className="mt-4 rounded-xl bg-paper px-3 py-2 text-sm text-muted">⏳ Belum mulai dikerjakan oleh {t.assignee_id ? personName(person(t.assignee_id)) : "tim"}.</p>
+            )}
             {canAct && (
               <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-4">
                 {t.status === "open" ? (
                   <>
-                    {!t.started_at && (
+                    {canStart && (
                       <Btn to="start">
                         <Play className="h-4 w-4" /> Mulai kerjakan
                       </Btn>
@@ -258,7 +274,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                   🔁 <b>Tugas rutin</b> · {rule.active ? ruleLabel(rule) : "dijeda"}
                   <span className="block text-xs text-muted">
                     {rStats.streak > 0 ? `🔥 ${rStats.streak}x berturut-turut · ` : ""}
-                    {rStats.done}/{rStats.total} jadwal selesai
+                    {rStats.total > 0 ? `${rStats.done}/${rStats.total} jadwal selesai` : "Jadwal pertama hari ini · riwayat mulai dihitung besok"}
                   </span>
                 </p>
                 <Link href={`/tim/${id}/rutin/${rule.id}`} className="shrink-0 text-xs font-semibold text-brand">
