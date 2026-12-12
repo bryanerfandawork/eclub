@@ -223,8 +223,8 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "belajar", section: "belajar", title: "Kelas, artikel & sertifikat", plan: "mix", href: "/learn",
     summary: "Kelas mengikuti tahapan SEF, jadi Anda belajar hal yang tepat di waktu yang tepat.",
-    steps: ["Tekan Belajar / Learn.", "Ikuti kelas berurutan, tahap berikutnya terbuka setelah selesai.", "Tekan Praktikkan besok agar masuk ke Hari ini.", "Selesai satu tahap? Ambil sertifikat."],
-    kw: "kelas kursus course video materi sertifikat artikel belajar",
+    steps: ["Tekan Belajar / Learn.", "Ikuti kelas berurutan, tahap berikutnya terbuka setelah selesai.", "Tekan Praktikkan besok agar masuk ke Hari ini.", "Selesai satu tahap? Ambil sertifikat.", "Artikel bisa dibaca siapa saja di eclub.co.id/artikel. Tekan Bagikan untuk kirim ke teman lewat WhatsApp."],
+    kw: "kelas kursus course video materi sertifikat artikel belajar bagikan share kolaborasi",
   },
   {
     id: "event-mentoring", section: "belajar", title: "Event, mentoring & komunitas", plan: "mix", href: "/komunitas",

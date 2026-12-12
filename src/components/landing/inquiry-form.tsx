@@ -5,14 +5,16 @@ import { submitInquiry } from "@/app/actions/collab";
 import { SubmitButton } from "@/components/submit-button";
 import type { FormState } from "@/app/actions/auth";
 
-export function InquiryForm() {
+export function InquiryForm({ defaultKind = "inhouse", from }: { defaultKind?: string; from?: string }) {
   const [state, action] = useActionState<FormState, FormData>(submitInquiry, {});
   if (state?.message) return <div className="rounded-2xl bg-success/10 p-6 text-center font-semibold text-success">{state.message}</div>;
   return (
     <form action={action} className="grid gap-3 sm:grid-cols-2">
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
-      <select name="kind" className="input sm:col-span-2" defaultValue="inhouse">
+      {from && <input type="hidden" name="from" value={from} />}
+      <select name="kind" className="input sm:col-span-2" defaultValue={defaultKind}>
         <option value="inhouse">In-house training untuk tim / karyawan</option>
+        <option value="kampus">Pelatihan / program bersama kampus (dosen, akademisi)</option>
         <option value="workshop">Workshop atau seminar untuk komunitas</option>
         <option value="speaker">Undang pembicara EClub</option>
         <option value="partner">Kemitraan / sponsor / kolaborasi program</option>

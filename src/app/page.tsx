@@ -359,6 +359,7 @@ export default async function Home() {
             <a href="#faq" className="hover:text-brand">FAQ</a>
           </nav>
           <div className="flex items-center gap-2">
+            <Link href="/artikel" className="btn text-heading hover:bg-white">Artikel</Link>
             <Link href="/masuk" className="btn hidden text-heading hover:bg-white sm:inline-flex">Masuk</Link>
             <Link href="/daftar" className="btn-primary">Daftar gratis</Link>
           </div>
@@ -1630,7 +1631,7 @@ export default async function Home() {
             {communityUrl && <a href={communityUrl} target="_blank" rel="noopener noreferrer" className="hover:text-brand">Komunitas WA</a>}
             <a href="#paket" className="hover:text-brand">Harga</a>
             <Link href="/etalase" className="hover:text-brand">Etalase Member</Link>
-            <a href="#kolaborasi" className="hover:text-brand">Kolaborasi</a>
+            <Link href="/kolaborasi" className="hover:text-brand">Kolaborasi</Link>
             <Link href="/artikel" className="hover:text-brand">Artikel</Link>
             <Link href="/kelas" className="hover:text-brand">Kelas</Link>
             <Link href="/acara" className="hover:text-brand">Event</Link>

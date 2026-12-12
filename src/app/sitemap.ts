@@ -21,6 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE}/syarat-ketentuan`, priority: 0.2 },
     { url: `${SITE}/kebijakan-pengembalian`, priority: 0.2 },
     { url: `${SITE}/kontak`, priority: 0.3 },
+    { url: `${SITE}/kolaborasi`, priority: 0.6 },
     { url: `${SITE}/panduan-wa`, priority: 0.4 },
     { url: `${SITE}/etalase`, changeFrequency: "daily", priority: 0.8 },
     ...shops.map((s) => ({ url: `${SITE}/toko/${s.slug}`, lastModified: s.updated_at, priority: 0.6 })),
