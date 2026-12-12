@@ -6,24 +6,28 @@ import { createClient } from "@/lib/supabase/server";
 import { notifyInquiry } from "@/lib/whatsapp";
 import type { FormState } from "./auth";
 
-const KIND_LABEL: Record<string, string> = { inhouse: "In-house training", workshop: "Workshop / seminar", speaker: "Undang pembicara", partner: "Kemitraan", lainnya: "Lainnya" };
+const KIND_LABEL: Record<string, string> = { inhouse: "In-house training", workshop: "Workshop / seminar", speaker: "Undang pembicara", partner: "Kemitraan", kampus: "Kolaborasi kampus", lainnya: "Lainnya" };
 
 export async function submitInquiry(_: FormState, formData: FormData): Promise<FormState> {
   if (isDemoMode) return { message: "Terima kasih! (mode demo, data tidak disimpan)" };
   const f = (k: string) => String(formData.get(k) ?? "").trim();
   if (f("website")) return { message: "Terima kasih!" }; // jebakan bot
+  // "kampus" disimpan sebagai kemitraan (tanpa ubah database), ditandai di pesan.
+  const kampus = f("kind") === "kampus";
+  const from = f("from").slice(0, 120);
+  const note = [kampus ? "[Kampus/akademisi]" : "", from ? `[Dari artikel: ${from}]` : "", f("message")].filter(Boolean).join(" ");
   const supabase = await createClient();
   const { error } = await supabase.rpc("submit_inquiry", {
-    p_kind: f("kind"),
+    p_kind: kampus ? "partner" : f("kind"),
     p_name: f("name"),
     p_org: f("organization"),
     p_wa: f("whatsapp"),
     p_participants: Number(f("participants")) || null,
     p_city: f("city"),
-    p_message: f("message"),
+    p_message: note,
   });
   if (error) return { error: error.message.includes("function") ? "Form belum aktif. Hubungi kami lewat WhatsApp." : error.message };
-  await notifyInquiry(`${KIND_LABEL[f("kind")] ?? "Kolaborasi"} · ${f("name")}${f("organization") ? ` (${f("organization")})` : ""} · WA ${f("whatsapp")}${f("participants") ? ` · ${f("participants")} peserta` : ""}${f("city") ? ` · ${f("city")}` : ""}${f("message") ? `\n"${f("message").slice(0, 300)}"` : ""}`);
+  await notifyInquiry(`${KIND_LABEL[f("kind")] ?? "Kolaborasi"} · ${f("name")}${f("organization") ? ` (${f("organization")})` : ""} · WA ${f("whatsapp")}${f("participants") ? ` · ${f("participants")} peserta` : ""}${f("city") ? ` · ${f("city")}` : ""}${note ? `\n"${note.slice(0, 300)}"` : ""}`);
   return { message: "Terima kasih! Tim EClub akan menghubungi Anda lewat WhatsApp dalam 1×24 jam kerja." };
 }
 

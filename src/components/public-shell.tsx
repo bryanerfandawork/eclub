@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 
-export function PublicShell({ children }: { children: React.ReactNode }) {
+/** member = sudah login: tombol Masuk/Daftar diganti "Buka aplikasi". */
+export function PublicShell({ children, member = false }: { children: React.ReactNode; member?: boolean }) {
   return (
     <div className="min-h-dvh bg-paper">
       <header className="sticky top-0 z-30 border-b border-line/60 bg-paper/85 backdrop-blur-xl">
@@ -12,9 +13,15 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
           <nav className="flex items-center gap-2">
             <Link href="/etalase" className="btn hidden text-heading hover:bg-white md:inline-flex">Etalase</Link>
             <Link href="/kelas" className="btn hidden text-heading hover:bg-white md:inline-flex">Kelas</Link>
-            <Link href="/artikel" className="btn hidden text-heading hover:bg-white sm:inline-flex">Artikel</Link>
-            <Link href="/masuk" className="btn text-heading hover:bg-white">Masuk</Link>
-            <Link href="/daftar" className="btn-primary">Daftar gratis</Link>
+            <Link href="/artikel" className="btn text-heading hover:bg-white">Artikel</Link>
+            {member ? (
+              <Link href="/today" className="btn-primary">Buka aplikasi</Link>
+            ) : (
+              <>
+                <Link href="/masuk" className="btn hidden text-heading hover:bg-white sm:inline-flex">Masuk</Link>
+                <Link href="/daftar" className="btn-primary">Daftar gratis</Link>
+              </>
+            )}
           </nav>
         </div>
       </header>
@@ -25,6 +32,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
           <Link href="/artikel" className="hover:text-brand">Artikel</Link>
           <Link href="/kelas" className="hover:text-brand">Kelas</Link>
           <Link href="/acara" className="hover:text-brand">Event</Link>
+          <Link href="/kolaborasi" className="hover:text-brand">Kolaborasi</Link>
           <Link href="/syarat-affiliate" className="hover:text-brand">Program Affiliate</Link>
           <Link href="/kebijakan-privasi" className="hover:text-brand">Kebijakan Privasi</Link>
           <Link href="/syarat-ketentuan" className="hover:text-brand">Syarat & Ketentuan</Link>

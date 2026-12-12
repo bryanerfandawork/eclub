@@ -3,7 +3,12 @@ import { Crown } from "lucide-react";
 import { listArticles } from "@/lib/articles";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Artikel", description: "Artikel EClub tentang spark, keuangan usaha, penjualan, sistem, dan investasi." };
+export const metadata = {
+  title: "Artikel",
+  description: "Artikel EClub tentang spark, mimpi, keuangan usaha, penjualan, sistem, dan pengembangan diri. Gratis dibaca.",
+  alternates: { canonical: "/artikel" },
+  openGraph: { title: "Artikel EClub: bacaan untuk bertumbuh", description: "Spark, mimpi, keuangan usaha, penjualan, sistem, dan pengembangan diri.", url: "/artikel", siteName: "EClub", locale: "id_ID", type: "website" },
+};
 
 export default async function ArticlesPage({ searchParams }: { searchParams: Promise<{ k?: string }> }) {
   const { k } = await searchParams;

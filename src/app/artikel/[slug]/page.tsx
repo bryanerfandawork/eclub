@@ -4,6 +4,12 @@ import { ArrowRight, ChevronLeft, Crown, Lock } from "lucide-react";
 import { getArticle, listArticles } from "@/lib/articles";
 import { ArticleBody } from "@/components/article-body";
 import { HELP } from "@/lib/income";
+import { getMe } from "@/lib/me";
+import { isDemoMode } from "@/lib/supabase/config";
+import { ArticleShare } from "@/components/article/share";
+import { ArticleGuestCta } from "@/components/article/guest-cta";
+
+const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.eclub.co.id";
 
 const FILL: Record<string, string> = { self: "/potensi#minat", sources: "/income#penghasilan", expenses: "/income#pengeluaran", plans: "/rencana", dreams: "/rencana#mimpi", dana: "/goals/baru" };
 
@@ -11,18 +17,54 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const a = await getArticle((await params).slug);
-  return a ? { title: a.title, description: a.excerpt ?? undefined } : { title: "Artikel" };
+  if (!a) return { title: "Artikel" };
+  const description = a.excerpt ?? undefined;
+  return {
+    title: a.title,
+    description,
+    alternates: { canonical: `/artikel/${a.slug}` },
+    openGraph: { type: "article", title: a.title, description, url: `/artikel/${a.slug}`, siteName: "EClub", locale: "id_ID", publishedTime: a.published_at, section: a.category ?? undefined },
+    twitter: { card: "summary_large_image", title: a.title, description },
+  };
 }
 
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const [a, all] = await Promise.all([getArticle(slug), listArticles()]);
+  const [a, all, me] = await Promise.all([getArticle(slug), listArticles(), isDemoMode ? Promise.resolve({ user: null }) : getMe()]);
   if (!a) notFound();
+  const member = !!me.user;
+  const url = `${SITE}/artikel/${a.slug}`;
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: a.title,
+      description: a.excerpt ?? undefined,
+      datePublished: a.published_at,
+      articleSection: a.category ?? undefined,
+      inLanguage: "id-ID",
+      isAccessibleForFree: a.access !== "plus",
+      mainEntityOfPage: url,
+      image: `${url}/opengraph-image`,
+      author: { "@type": "Organization", name: "EClub", url: SITE },
+      publisher: { "@type": "Organization", name: "EClub", url: SITE },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "EClub", item: SITE },
+        { "@type": "ListItem", position: 2, name: "Artikel", item: `${SITE}/artikel` },
+        { "@type": "ListItem", position: 3, name: a.title, item: url },
+      ],
+    },
+  ];
   const helpKey = (Object.keys(HELP) as (keyof typeof HELP)[]).find((k) => HELP[k].slug === slug);
   const fill = helpKey ? FILL[helpKey] : null;
   const more = all.filter((x) => x.slug !== slug && (x.category === a.category || x.access === "free")).slice(0, 3);
   return (
     <article className="mx-auto max-w-2xl">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <Link href="/artikel" className="inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-brand">
         <ChevronLeft className="h-4 w-4" /> Semua artikel
       </Link>
@@ -49,14 +91,19 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
               <Link href="/paket" className="btn-gold">
                 <Crown className="h-4 w-4" /> Lihat paket Plus
               </Link>
-              <Link href="/daftar" className="btn border border-white/30 text-white hover:bg-white/10">Daftar gratis dulu</Link>
+              {!member && <Link href="/daftar" className="btn border border-white/30 text-white hover:bg-white/10">Daftar gratis dulu</Link>}
             </div>
           </div>
         ) : (
           <ArticleBody text={a.body} />
         )}
       </div>
-      {fill ? (
+      <div className="mt-10 border-t border-line pt-6">
+        <ArticleShare url={url} title={a.title} slug={a.slug} />
+      </div>
+      {!member ? (
+        <ArticleGuestCta slug={a.slug} />
+      ) : fill ? (
         <div className="mt-10 flex flex-col items-start gap-3 rounded-3xl bg-brand p-6 text-white shadow-lift sm:flex-row sm:items-center">
           <div className="flex-1">
             <p className="font-bold">Sudah lebih jelas? Isi sekarang</p>
@@ -70,10 +117,10 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         <div className="card mt-10 flex flex-col items-start gap-3 p-6 sm:flex-row sm:items-center">
           <div className="flex-1">
             <p className="font-bold text-heading">Ubah bacaan jadi langkah nyata</p>
-            <p className="mt-1 text-sm text-muted">Cek posisi Anda di peta SEF dan hitung target jualan harian, gratis.</p>
+            <p className="mt-1 text-sm text-muted">Tulis satu hal yang mau Anda praktikkan di rencana Hari ini.</p>
           </div>
-          <Link href={`/daftar?next=${encodeURIComponent("/dashboard")}`} className="btn-primary">
-            Mulai gratis <ArrowRight className="h-4 w-4" />
+          <Link href="/today" className="btn-primary">
+            Buka Hari ini <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       )}
