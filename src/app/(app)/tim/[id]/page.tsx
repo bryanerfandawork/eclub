@@ -39,6 +39,7 @@ import { agendaReady, dayLabel, getAgendaAllowance, getMyAgenda, isPast, timeRan
 import { canWriteMeeting, getChildMeetStats, listMeetings, meetingPlanOk, meetingsReady } from "@/lib/meeting";
 import { MeetingList } from "@/components/meeting/meeting-list";
 import { setMeetWriter } from "@/app/actions/meeting";
+import { SoloActivity } from "@/components/team/solo-activity";
 
 export const metadata = { title: "Aktivitas" };
 
@@ -74,6 +75,8 @@ export default async function WorkspacePage({
   const data = await getWorkspace(id);
   if (!data) notFound();
   const { ws, people, role, me, tasks, comments, sections, goals, items, collab, repeats } = data;
+  // Aktivitas sendiri (SQL 074): halaman ringan, tanpa tab tim.
+  if (ws.solo) return <SoloActivity ws={ws} owner={role === "owner"} />;
   const L = levelName(ws);
   const board = sp.v === "papan";
   const calendar = sp.v === "kalender";

@@ -44,7 +44,7 @@ export function AddWork({ existing, dreams, ideas }: { existing: string[]; dream
   if (!open)
     return (
       <button type="button" onClick={() => setOpen(true)} className="mt-3 w-full rounded-xl border border-dashed border-line py-3 text-sm font-semibold text-muted hover:border-gold hover:text-heading">
-        + Tambah pekerjaan / aktivitas
+        + Tambah aktivitas sendiri
       </button>
     );
   return (
@@ -61,7 +61,7 @@ export function AddWork({ existing, dreams, ideas }: { existing: string[]; dream
       <input name="name" value={name} onChange={(e) => setName(e.target.value)} className="input" placeholder="Misal: Usaha katering, Latihan sepak bola" maxLength={60} />
       <DreamSelect dreams={dreams} />
       <SubmitButton className="btn-primary w-full" pendingText="Menyimpan…">
-        Simpan pekerjaan
+        Simpan aktivitas
       </SubmitButton>
       <FormMessage state={state} />
     </form>

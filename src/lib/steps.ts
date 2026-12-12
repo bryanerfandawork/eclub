@@ -50,11 +50,11 @@ export const STEPS: Step[] = [
     key: "aksi",
     title: "Action Plan",
     q: "Apa langkah nyata berikutnya?",
-    why: "Mimpi dipecah menjadi rencana income, pekerjaan rutin, dan kebiasaan kecil. Semuanya jadi pengingat dan laporan harian Anda.",
+    why: "Mimpi dipecah menjadi rencana income, aktivitas harian, dan kebiasaan kecil. Semuanya jadi pengingat dan laporan harian Anda.",
     items: [
       { key: "plan", label: "Tentukan rencana income", href: "/rencana" },
       { key: "target", label: "Pecah mimpi jadi target harian", href: "/target", optional: true },
-      { key: "rutinitas", label: "Pekerjaan & kebiasaan harian", href: "/rutinitas" },
+      { key: "rutinitas", label: "Aktivitas & kebiasaan harian", href: "/rutinitas" },
       { key: "rekap", label: "Rekap & rekomendasi untuk Anda", href: "/rekap", hidden: true },
     ],
   },

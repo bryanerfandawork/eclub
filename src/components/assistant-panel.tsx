@@ -37,7 +37,7 @@ export function AssistantPanel({ stats, streak }: { stats: AssistantStats; strea
       )}
       {stats.byWork.length > 0 && (
         <div className="mt-4 space-y-2">
-          <p className="text-xs font-semibold text-gold">Per pekerjaan</p>
+          <p className="text-xs font-semibold text-gold">Per aktivitas</p>
           {stats.byWork.map((w) => (
             <div key={w.id}>
               <div className="flex justify-between text-xs">

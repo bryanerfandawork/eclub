@@ -76,7 +76,7 @@ export async function GET(request: Request) {
   }
 
   // Data laporan harian para pengguna aktif (select * agar tetap jalan sebelum/ sesudah SQL 021).
-  type Row = { user_id: string; title: string; done: boolean; status?: string; dream_id: string | null; work_id?: string | null; action_date: string };
+  type Row = { user_id: string; title: string; done: boolean; status?: string; dream_id: string | null; workspace_id?: string | null; action_date: string };
   const rows: Row[] = [];
   const habitsOf = new Map<string, number>();
   const logsOf = new Map<string, number>();
@@ -89,7 +89,7 @@ export async function GET(request: Request) {
       admin.from("daily_actions").select("*").in("user_id", ids).gte("action_date", sunday ? todayJakarta(-6) : today).lte("action_date", today),
       admin.from("habits").select("user_id").in("user_id", ids).eq("archived", false),
       admin.from("habit_logs").select("user_id").in("user_id", ids).eq("log_date", today),
-      admin.from("works").select("id, dream_id").in("user_id", ids),
+      admin.from("workspaces").select("id, dream_id").in("owner_id", ids).not("dream_id", "is", null),
       admin.from("fin_transactions").select("user_id").in("user_id", ids).eq("tx_date", today),
       admin.from("fin_checks").select("user_id").in("user_id", ids).eq("check_date", today),
     ]);
@@ -129,7 +129,7 @@ export async function GET(request: Request) {
       const done = week.filter((r) => st(r) === "done");
       const per = new Map<string, number>();
       for (const r of done) {
-        const dr = r.dream_id || (r.work_id ? workDream.get(r.work_id) : null);
+        const dr = r.dream_id || (r.workspace_id ? workDream.get(r.workspace_id) : null);
         if (dr) per.set(dr, (per.get(dr) ?? 0) + 1);
       }
       const top = [...per.entries()].sort((a, b) => b[1] - a[1])[0];

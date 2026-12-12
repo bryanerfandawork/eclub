@@ -63,8 +63,8 @@ export const demoWheel: WheelAssessment[] = [
 ];
 
 export const demoWorks: Work[] = [
-  { id: "w1", name: "Usaha kedai kopi", dream_id: "demo-1" },
-  { id: "w2", name: "Latihan & kesehatan", dream_id: null },
+  { id: "w1", name: "Usaha kedai kopi", dream_id: "demo-1", solo: true },
+  { id: "w2", name: "Latihan & kesehatan", dream_id: null, solo: true },
 ];
 export const demoHabits: HabitItem[] = [
   { id: "h1", name: "Ibadah tepat waktu", emoji: "🙏", dream_id: null },
@@ -72,8 +72,8 @@ export const demoHabits: HabitItem[] = [
   { id: "h3", name: "Follow-up 5 pelanggan", emoji: "📞", dream_id: "demo-1" },
 ];
 
-const da = (id: string, title: string, o: number, done: boolean, work_id: string | null, dream_id: string | null, origin = o, followups = 0): DailyAction => ({
-  id, title, action_date: dayIso(o), done, dream_id, created_at: "", work_id, status: done ? "done" : "open", origin_date: dayIso(origin), followups,
+const da = (id: string, title: string, o: number, done: boolean, workspace_id: string | null, dream_id: string | null, origin = o, followups = 0): DailyAction => ({
+  id, title, action_date: dayIso(o), done, dream_id, created_at: "", workspace_id, status: done ? "done" : "open", origin_date: dayIso(origin), followups,
 });
 export const demoDaily: DailyAction[] = [
   da("d1", "Olahraga pagi 20 menit", 0, true, "w2", null),

@@ -84,11 +84,11 @@ export async function getChildTasks(parent: string, child: string): Promise<Chil
 }
 
 /** Aktivitas yang bisa dipilih sebagai induk: yang saya ikuti, bukan dirinya sendiri dan belum diarsipkan. */
-export async function getParentChoices(ws: string, mine: { id: string; name: string; archived: boolean; icon?: string | null }[]) {
+export async function getParentChoices(ws: string, mine: { id: string; name: string; archived: boolean; icon?: string | null; solo?: boolean }[]) {
   if (isDemoMode) return [];
   const supabase = await createClient();
   // Jangan tawarkan anak-anak aktivitas ini (mencegah putaran; database juga menolak).
   const { data } = await supabase.from("ws_links").select("child_id").eq("parent_id", ws);
   const kids = new Set(((data ?? []) as { child_id: string }[]).map((r) => r.child_id));
-  return mine.filter((w) => w.id !== ws && !w.archived && !kids.has(w.id)).map((w) => ({ id: w.id, name: `${w.icon ?? "📁"} ${w.name}` }));
+  return mine.filter((w) => w.id !== ws && !w.archived && !w.solo && !kids.has(w.id)).map((w) => ({ id: w.id, name: `${w.icon ?? "📁"} ${w.name}` }));
 }

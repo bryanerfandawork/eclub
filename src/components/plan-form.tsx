@@ -9,7 +9,7 @@ import { FormMessage } from "./ui";
 
 type Opt = { id: string; title: string };
 
-/** Form tambah rencana aksi: pilih pekerjaan (mimpi ikut otomatis) atau mimpi langsung. */
+/** Form tambah rencana aksi: pilih aktivitas (mimpi ikut otomatis) atau mimpi langsung. */
 export function AddPlanForm({ date, works, dreams, left }: { date: string; works: Opt[]; dreams: Opt[]; left: number | null }) {
   const [state, action] = useActionState(addDaily, undefined);
   const ref = useRef<HTMLFormElement>(null);
@@ -28,22 +28,22 @@ export function AddPlanForm({ date, works, dreams, left }: { date: string; works
       </div>
       <div className="grid gap-2 sm:grid-cols-2">
         {works.length > 0 ? (
-          <select name="work_id" className="input text-sm" defaultValue={works[0].id}>
+          <select name="workspace_id" className="input text-sm" defaultValue={works[0].id}>
             {works.map((w) => (
               <option key={w.id} value={w.id}>
                 Bagian dari: {w.title}
               </option>
             ))}
-            <option value="">Lainnya (tanpa pekerjaan)</option>
+            <option value="">Lainnya (tanpa aktivitas)</option>
           </select>
         ) : (
           <Link href="/rutinitas" className="input flex items-center text-sm text-muted">
-            + Buat daftar pekerjaan dulu
+            + Tulis aktivitas Anda dulu
           </Link>
         )}
         {dreams.length > 0 && (
           <select name="dream_id" className="input text-sm text-muted" defaultValue="">
-            <option value="">Mimpi: ikut pekerjaan</option>
+            <option value="">Mimpi: ikut aktivitas</option>
             {dreams.map((d) => (
               <option key={d.id} value={d.id}>
                 Mimpi: {d.title}

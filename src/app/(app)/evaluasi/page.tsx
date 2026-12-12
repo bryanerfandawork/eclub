@@ -160,7 +160,7 @@ export default async function EvaluasiPage() {
                 ["Perbarui penghasilan & pengeluaran", "/income"],
                 ["Perbarui rencana income", "/rencana"],
                 ["Perbarui target harian", "/target"],
-                ["Perbarui pekerjaan & kebiasaan", "/rutinitas"],
+                ["Perbarui aktivitas & kebiasaan", "/rutinitas"],
                 ["Cek saldo kantong & tabungan mimpi", "/keuangan"],
                 ["Cek tugas & progres tim", "/tim"],
               ].map(([l, h]) => (

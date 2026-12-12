@@ -31,6 +31,9 @@ export type Workspace = {
   approval?: "off" | "all" | "some";
   approvers?: string[];
   approval_parent?: boolean;
+  /** SQL 074: Aktivitas sendiri (pribadi, tanpa tim). */
+  solo?: boolean;
+  dream_id?: string | null;
 };
 export type MyWorkspace = Workspace & { role: WsRole; open: number; mine: number; late: number };
 export type Person = { user_id: string; full_name: string | null; username: string | null; role: WsRole; status: "invited" | "active"; joined_at: string | null; /** Plus aktif (SQL 027). */ plus?: boolean };
@@ -401,7 +404,7 @@ export const getCreateAllowance = cache(async (): Promise<{ plus: boolean; freeL
   const plus = acc.plan === "plus" || isAdmin(acc.role);
   const f = features.find((x) => x.key === "team_workspace");
   const freeLimit = f?.free_limit ?? 0;
-  const owned = list.filter((w) => w.role === "owner" && !w.archived).length;
+  const owned = list.filter((w) => w.role === "owner" && !w.archived && !w.solo).length;
   return { plus, freeLimit, freeLeft: plus ? 0 : Math.max(0, freeLimit - owned) };
 });
 

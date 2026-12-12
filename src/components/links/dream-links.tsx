@@ -1,37 +1,28 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, Briefcase, CalendarCheck2, Crosshair, FolderKanban, Sprout, Wallet } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarCheck2, Crosshair, FolderKanban, Sprout, Wallet } from "lucide-react";
 import { getDailyRange } from "@/lib/data";
-import { getHabitsToday, getWorks, statusOf } from "@/lib/assistant";
+import { getHabitsToday, statusOf } from "@/lib/assistant";
 import { getMyWorkspaces } from "@/lib/team";
 import { todayJakarta } from "@/lib/format";
 
 /**
  * "Yang menggerakkan mimpi ini": satu tempat yang menunjukkan semua fitur yang terhubung
- * ke sebuah mimpi (pekerjaan rutin, kebiasaan, rencana aksi, ruang kerja tim, tabungan),
+ * ke sebuah mimpi (aktivitas, kebiasaan, rencana aksi, tabungan),
  * dan tombol untuk menyambungkan yang belum.
  */
 export async function DreamLinks({ dreamId, hasTarget, hasSavings }: { dreamId: string; hasTarget: boolean; hasSavings: boolean }) {
   const today = todayJakarta();
-  const [works, hb, wss, daily] = await Promise.all([getWorks(), getHabitsToday(), getMyWorkspaces(), getDailyRange(todayJakarta(-6), todayJakarta(7))]);
-  const myWorks = works.filter((w) => w.dream_id === dreamId);
-  const workIds = new Set(myWorks.map((w) => w.id));
+  const [hb, wss, daily] = await Promise.all([getHabitsToday(), getMyWorkspaces(), getDailyRange(todayJakarta(-6), todayJakarta(7))]);
   const myHabits = hb.habits.filter((h) => h.dream_id === dreamId);
-  // workspaces(*) ikut membawa dream_id (SQL 025), walau belum ada di tipe Workspace.
-  const myWs = wss.filter((w) => (w as typeof w & { dream_id?: string | null }).dream_id === dreamId && !w.archived);
-  const plans = daily.filter((a) => (a.dream_id === dreamId || (a.work_id && workIds.has(a.work_id))) && statusOf(a) !== "closed");
+  // workspaces(*) ikut membawa dream_id (SQL 025). Termasuk Aktivitas sendiri (SQL 074).
+  const myWs = wss.filter((w) => w.dream_id === dreamId && !w.archived);
+  const workIds = new Set(myWs.map((w) => w.id));
+  const plans = daily.filter((a) => (a.dream_id === dreamId || (a.workspace_id && workIds.has(a.workspace_id))) && statusOf(a) !== "closed");
   const weekDone = plans.filter((a) => a.action_date <= today && statusOf(a) === "done").length;
   const upcoming = plans.filter((a) => a.action_date >= today && statusOf(a) === "open").slice(0, 4);
   const habitDays = (id: string) => hb.logs.filter((l) => l.habit_id === id && l.log_date >= todayJakarta(-6)).length;
 
   const rows: { icon: typeof Sprout; title: string; ok: boolean; body: React.ReactNode; href: string; cta: string }[] = [
-    {
-      icon: Briefcase,
-      title: "Pekerjaan & aktivitas rutin",
-      ok: myWorks.length > 0,
-      body: myWorks.length ? myWorks.map((w) => w.name).join(" · ") : "Belum ada. Kaitkan pekerjaan (usaha, kuliah, karier) yang membawa Anda ke mimpi ini.",
-      href: "/rutinitas",
-      cta: myWorks.length ? "Atur" : "Kaitkan",
-    },
     {
       icon: Sprout,
       title: "Kebiasaan pendukung",
@@ -69,9 +60,9 @@ export async function DreamLinks({ dreamId, hasTarget, hasSavings }: { dreamId: 
       ok: myWs.length > 0,
       body: myWs.length
         ? myWs.map((w) => `${w.name}${w.open ? ` (${w.open} tugas terbuka)` : ""}`).join(" · ")
-        : "Mimpi besar jarang dicapai sendirian. Buat project atau perusahaan, ajak tim, dan kaitkan ke mimpi ini.",
-      href: myWs.length === 1 ? `/tim/${myWs[0].id}` : "/tim",
-      cta: myWs.length ? "Buka" : "Buat",
+        : "Belum ada. Kaitkan aktivitas yang membawa Anda ke mimpi ini: usaha, kuliah, karier, atau project bersama tim.",
+      href: myWs.length === 1 ? `/tim/${myWs[0].id}` : myWs.length ? "/tim" : "/rutinitas",
+      cta: myWs.length ? "Buka" : "Kaitkan",
     },
   ];
   const linked = rows.filter((r) => r.ok).length;
