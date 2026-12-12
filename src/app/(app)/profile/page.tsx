@@ -16,6 +16,7 @@ import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { getVapidPublicKey } from "@/lib/push";
 import { PushToggle } from "@/components/push-toggle";
+import { DriveShareAll } from "@/components/drive-share-all";
 import { SalsaAvatar } from "@/components/help/salsa-avatar";
 import { UsernameForm } from "@/components/team/forms";
 import { getTeamState } from "@/lib/team";
@@ -142,6 +143,7 @@ export default async function ProfilePage() {
           <PushToggle publicKey={vapid} />
           <WhatsAppForm s={wa} />
           <WaInboxCard number={waInboxNumber(settings)} allowed={await canUseWaAssistant()} />
+          <DriveShareAll />
           <BioForm bio={bio} />
         </div>
       </div>

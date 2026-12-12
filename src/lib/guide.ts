@@ -283,7 +283,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "bukti-drive", section: "aktivitas", title: "Bukti tugas & Google Drive", plan: "mix", href: "/tim",
     summary: "Tugas atau poin checklist bisa wajib bukti: foto, video, dokumen, link, catatan, angka, atau lokasi.",
-    steps: ["Saat mencentang poin berbukti, isi buktinya dulu.", "Ada tombol Upload ke Google Drive? File tersimpan di Drive Anda sendiri, folder EClub › Bukti Tugas.", "Tidak ada tombolnya? Tempel link (Drive, foto, dokumen) secara manual."],
+    steps: ["Saat mencentang poin berbukti, isi buktinya dulu.", "Ada tombol Upload ke Google Drive? File tersimpan di Drive Anda sendiri, folder EClub › Bukti Tugas.", "Tidak ada tombolnya? Tempel link (Drive, foto, dokumen) secara manual.", "File yang diupload otomatis bisa dilihat siapa pun yang punya link (tidak bisa diubah), jadi atasan tidak perlu minta izin.", "Bukti lama masih minta izin? Buka Profil › Bukti di Google Drive › Buka akses semua bukti saya."],
     kw: "bukti upload foto video dokumen drive google lampiran lokasi gps",
   },
   {

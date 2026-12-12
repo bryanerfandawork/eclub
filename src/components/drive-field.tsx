@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, ExternalLink, Loader2, Paperclip, UploadCloud, X } from "lucide-react";
-import { DRIVE_FOLDER, driveConfig, hasToken, isProofUrl, loadGis, requestToken, uploadToDrive, type DriveConfig } from "@/lib/drive";
+import { DRIVE_FOLDER, driveConfig, driveFileId, hasToken, isProofUrl, loadGis, requestToken, shareFile, uploadToDrive, type DriveConfig } from "@/lib/drive";
 
 /**
  * Kolom bukti: tombol "Upload ke Google Drive" (file masuk ke Drive member sendiri, EClub simpan linknya)
@@ -44,6 +44,9 @@ export function DriveField({
   const [busy, setBusy] = useState<"" | "login" | "upload">("");
   const [err, setErr] = useState("");
   const [note, setNote] = useState("");
+  /** File Drive yang aksesnya belum terbuka untuk "siapa pun yang punya link". */
+  const [locked, setLocked] = useState(false);
+  const [opening, setOpening] = useState(false);
   const [manual, setManual] = useState(autoOpen || (!!defaultValue && !/drive\.google\.com/.test(defaultValue)));
   const pick = useRef<HTMLInputElement>(null);
   const setUrl = (v: string) => {
@@ -76,11 +79,30 @@ export function DriveField({
       const r = await uploadToDrive(t, f, label, folder);
       setUrl(r.url);
       setFile(null);
-      if (!r.shared) setNote("Hanya Anda yang bisa membuka file ini (aturan Drive kantor/sekolah).");
+      setLocked(!r.shared);
+      setNote(r.shared ? "✓ Siapa pun yang punya link bisa melihat bukti ini." : (r.reason ?? "Akses belum terbuka."));
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Upload gagal. Coba lagi.");
     } finally {
       setBusy("");
+    }
+  };
+
+  /** Buka akses lihat untuk siapa pun yang punya link (file yang baru diupload, atau bukti lama yang masih terkunci). */
+  const openAccess = async () => {
+    const id = driveFileId(url);
+    if (!cfg?.clientId || !id) return;
+    setErr("");
+    setOpening(true);
+    try {
+      const t = await requestToken(cfg.clientId);
+      const r = await shareFile(t, id);
+      setLocked(!r.ok);
+      setNote(r.ok ? "✓ Sekarang siapa pun yang punya link bisa melihat bukti ini." : (r.reason ?? "Akses belum terbuka."));
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Gagal membuka akses. Coba lagi.");
+    } finally {
+      setOpening(false);
     }
   };
 
@@ -106,7 +128,7 @@ export function DriveField({
               Buka bukti <ExternalLink className="h-3 w-3 shrink-0" />
             </a>
           </span>
-          <button type="button" onClick={() => setUrl("")} className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-white" aria-label="Hapus bukti">
+          <button type="button" onClick={() => { setUrl(""); setLocked(false); setNote(""); }} className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-white" aria-label="Hapus bukti">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -170,7 +192,13 @@ export function DriveField({
           {url && !ok && <p className="text-xs text-danger">Link harus diawali https://</p>}
         </>
       )}
-      {note && <p className="text-[11px] text-muted">{note}</p>}
+      {ok && canDrive && driveFileId(url) && /drive\.google\.com/.test(url) && (locked || !note) && (
+        <button type="button" disabled={opening} onClick={openAccess} className={`flex items-center gap-1 text-xs font-semibold ${locked ? "text-danger" : "text-brand/80 hover:text-brand"} disabled:opacity-60`}>
+          {opening && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+          {locked ? "🔒 Bukti masih terkunci. Tekan untuk buka akses" : "Orang lain diminta izin saat membuka? Tekan untuk buka akses"}
+        </button>
+      )}
+      {note && <p className={`text-[11px] ${locked ? "text-danger" : "text-muted"}`}>{note}</p>}
       {err && <p className="rounded-lg bg-danger/10 px-3 py-2 text-xs text-danger">{err}</p>}
     </div>
   );

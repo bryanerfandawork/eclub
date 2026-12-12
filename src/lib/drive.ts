@@ -13,7 +13,8 @@ const SCOPE = "https://www.googleapis.com/auth/drive.file";
 const ROOT = "EClub";
 const LEGACY = "EClub Bukti"; // nama folder lama (sebelum 11 Des 2026): diganti nama jadi "EClub"
 const FOLDERS_KEY = "eclub_drive_folders";
-const BRAND_NOTE = "Dibuat otomatis oleh EClub (eclub.co.id) - Personal Growth Companion. Isinya bukti yang Anda upload dari aplikasi EClub. Hanya Anda pemilik file ini.";
+const BRAND_NOTE = "Dibuat otomatis oleh EClub (eclub.co.id) - Personal Growth Companion. Isinya bukti yang Anda upload dari aplikasi EClub. Anda pemiliknya; siapa pun yang punya link bisa melihat (tidak bisa mengubah).";
+const PUBLIC_KEY = "eclub_drive_public"; // id folder EClub yang sudah dibuka untuk "siapa pun yang punya link"
 /** Folder bawaan. Tambahan per aktivitas dibuat otomatis, mis. ["Bukti Tugas", "Toko Ridha"]. */
 export const DRIVE_FOLDER = { tugas: "Bukti Tugas", keuangan: "Bukti Keuangan", lain: "Bukti Lainnya" } as const;
 
@@ -213,7 +214,7 @@ async function send(t: string, meta: Record<string, unknown>, blob: Blob) {
  * Upload ke Drive member: EClub > folder (mis. Bukti Tugas > Toko Ridha).
  * Nama file: "2026-12-11 14.05 - <tempat upload> - <nama file asli>". Hasil: link Drive (siapa pun yang punya link bisa melihat).
  */
-export async function uploadToDrive(t: string, file: File, label: string, folder: string[] = [DRIVE_FOLDER.lain]): Promise<{ url: string; shared: boolean }> {
+export async function uploadToDrive(t: string, file: File, label: string, folder: string[] = [DRIVE_FOLDER.lain]): Promise<{ id: string; url: string; shared: boolean; reason?: string }> {
   if (file.size > MAX_MB * 1024 * 1024) throw new Error(`File terlalu besar (maks ${MAX_MB} MB).`);
   const blob = await prepare(file);
   const parent = await folderPath(t, folder);
@@ -228,9 +229,84 @@ export async function uploadToDrive(t: string, file: File, label: string, folder
     throw new Error("Upload gagal. Cek internet lalu coba lagi.");
   }
   const f = (await r.json()) as { id: string; webViewLink?: string };
-  // Supaya tim / pengelola buku bisa membuka buktinya lewat link.
-  const p = await api(`/drive/v3/files/${f.id}/permissions`, t, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ role: "reader", type: "anyone" }) }).catch(() => null);
-  return { url: f.webViewLink ?? `https://drive.google.com/file/d/${f.id}/view`, shared: !!p?.ok };
+  // Supaya tim / atasan / pengelola buku bisa membuka buktinya lewat link tanpa minta izin.
+  // 1) file ini sendiri, 2) folder "EClub" (semua bukti lama di dalamnya ikut terbuka).
+  const s = await shareFile(t, f.id);
+  await sharedRoot(t).catch(() => {});
+  return { id: f.id, url: f.webViewLink ?? `https://drive.google.com/file/d/${f.id}/view`, shared: s.ok, reason: s.reason };
+}
+
+/* ---------- Akses "siapa pun yang punya link bisa melihat" ---------- */
+export type ShareResult = { ok: boolean; reason?: string };
+
+const wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
+
+/** Alasan gagal dari Google, diubah ke bahasa sederhana. */
+function shareReason(code: string | undefined): string {
+  switch (code) {
+    case "publishOutNotPermitted":
+    case "domainPolicy":
+    case "teamDrivesSharingRestrictionNotAllowed":
+    case "cannotShareTeamDriveWithNonGoogleAccounts":
+      return "Akun Google ini akun kantor/sekolah yang melarang berbagi ke luar. Pakai akun Gmail pribadi, atau minta admin kantor mengizinkan.";
+    case "sharingRateLimitExceeded":
+    case "rateLimitExceeded":
+    case "userRateLimitExceeded":
+      return "Google sedang membatasi. Tunggu 1 menit lalu tekan \"Buka akses\" lagi.";
+    case "insufficientFilePermissions":
+    case "insufficientPermissions":
+    case "appNotAuthorizedToFile":
+      return "File ini dibuat di luar EClub, jadi EClub tidak boleh mengubah aksesnya. Buka di Drive > Bagikan > \"Siapa saja yang memiliki link\".";
+    case "notFound":
+      return "File tidak ditemukan di Drive (mungkin sudah dihapus).";
+    default:
+      return "Akses belum terbuka. Tekan \"Buka akses\" untuk mencoba lagi.";
+  }
+}
+
+/** Buka akses lihat untuk siapa pun yang punya link. Dicoba sampai 3 kali (Google kadang menolak sesaat setelah upload). */
+export async function shareFile(t: string, id: string): Promise<ShareResult> {
+  let code: string | undefined;
+  for (let i = 0; i < 3; i++) {
+    if (i) await wait(800 * i);
+    const r = await api(`/drive/v3/files/${id}/permissions?fields=id&supportsAllDrives=true`, t, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ role: "reader", type: "anyone", allowFileDiscovery: false }),
+    }).catch(() => null);
+    if (r?.ok) return { ok: true };
+    if (r) {
+      const body = (await r.json().catch(() => null)) as { error?: { errors?: { reason?: string }[]; status?: string } } | null;
+      code = body?.error?.errors?.[0]?.reason ?? (r.status === 404 ? "notFound" : undefined);
+      if (typeof console !== "undefined") console.warn("[EClub Drive] gagal membuka akses", r.status, code);
+      // Aturan kantor/sekolah atau file bukan milik EClub: percuma diulang.
+      if (r.status === 401 || r.status === 404 || code === "publishOutNotPermitted" || code === "domainPolicy" || code === "insufficientFilePermissions" || code === "appNotAuthorizedToFile") break;
+    }
+  }
+  return { ok: false, reason: shareReason(code) };
+}
+
+/** Ambil id file dari link Drive (…/file/d/<id>/…, ?id=<id>). */
+export function driveFileId(url: string): string | null {
+  const m = url.match(/\/d\/([\w-]{10,})/) ?? url.match(/[?&]id=([\w-]{10,})/);
+  return m?.[1] ?? null;
+}
+
+/**
+ * Buka akses folder "EClub" (dan folder lama "EClub Bukti" bila masih ada) untuk siapa pun yang punya link.
+ * Di Drive, isi folder ikut aksesnya, jadi SEMUA bukti lama di dalamnya ikut bisa dilihat.
+ * Folder-nya sendiri tidak pernah dibagikan ke siapa pun (link folder tidak disimpan di EClub).
+ * Cukup sekali per perangkat; `force` untuk tombol "Buka akses semua bukti".
+ */
+export async function sharedRoot(t: string, force = false): Promise<ShareResult> {
+  const root = await rootId(t);
+  if (!root) return { ok: false, reason: shareReason(undefined) };
+  if (!force && localStorage.getItem(PUBLIC_KEY) === root) return { ok: true };
+  const res = await shareFile(t, root);
+  const legacy = await findFolder(t, LEGACY, "root");
+  if (legacy) await shareFile(t, legacy);
+  if (res.ok) localStorage.setItem(PUBLIC_KEY, root);
+  return res;
 }
 
 /** Link bukti yang boleh disimpan: hanya https. */
