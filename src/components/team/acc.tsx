@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
-import { accDecide, saveApproval } from "@/app/actions/team-acc";
+import { accDecide, accDecideMany, accEdit, saveApproval } from "@/app/actions/team-acc";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
 import type { FormState } from "@/app/actions/auth";
@@ -49,6 +49,73 @@ export function AccDecideForm({ task }: { task: string }) {
   );
 }
 
+/** Atasan: ubah catatan pengerjaan / link bukti sebelum menyetujui (SQL 075). */
+export function AccEditForm({ task, note, link }: { task: string; note?: string | null; link?: string | null }) {
+  const [state, action] = useActionState<FormState, FormData>(accEdit, undefined);
+  const [open, setOpen] = useState(false);
+  if (!open)
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="text-xs font-semibold text-brand">
+        ✏️ Ubah catatan / bukti dulu
+      </button>
+    );
+  return (
+    <form action={action} className="space-y-2 rounded-xl bg-white p-3">
+      <input type="hidden" name="task" value={task} />
+      <label className="block">
+        <span className="text-xs text-muted">Catatan pengerjaan</span>
+        <textarea name="proof_note" rows={3} maxLength={2000} defaultValue={note ?? ""} className="input text-sm" />
+      </label>
+      <label className="block">
+        <span className="text-xs text-muted">Link bukti</span>
+        <input name="proof_link" maxLength={500} defaultValue={link ?? ""} className="input text-sm" placeholder="https://..." />
+      </label>
+      <p className="text-[11px] text-muted">Catatan uang bisa diubah di kartu 💰 di bawah (hapus ✕ lalu catat ulang).</p>
+      <div className="flex gap-2">
+        <SubmitButton className="btn-primary px-4 py-2 text-sm">Simpan perubahan</SubmitButton>
+        <button type="button" onClick={() => setOpen(false)} className="btn-ghost px-4 py-2 text-sm">
+          Tutup
+        </button>
+      </div>
+      <FormMessage state={state} />
+    </form>
+  );
+}
+
+/**
+ * ACC beberapa sekaligus: kotak centang di tiap tugas memakai atribut form="acc-bulk".
+ * Bar ini menghitung yang dicentang, bisa "Pilih semua", lalu menyetujui semuanya.
+ */
+export function AccBulkBar({ total }: { total: number }) {
+  const [state, action] = useActionState<FormState, FormData>(accDecideMany, undefined);
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    const count = () => setN(document.querySelectorAll<HTMLInputElement>('input[form="acc-bulk"]:checked').length);
+    document.addEventListener("change", count);
+    count();
+    return () => document.removeEventListener("change", count);
+  }, []);
+  const all = (on: boolean) => {
+    document.querySelectorAll<HTMLInputElement>('input[form="acc-bulk"]').forEach((x) => (x.checked = on));
+    setN(on ? total : 0);
+  };
+  if (total < 2) return null;
+  return (
+    <form id="acc-bulk" action={action} className="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-gold-soft/60 px-3 py-2">
+      <button type="button" onClick={() => all(n < total)} className="text-xs font-semibold text-brand">
+        {n < total ? "☑ Pilih semua" : "Batal pilih"}
+      </button>
+      <span className="text-xs text-muted">{n} dipilih</span>
+      <SubmitButton className="btn-primary ml-auto px-4 py-1.5 text-sm" pendingText="Menyetujui…">
+        ✅ ACC {n > 0 ? n : ""} tugas
+      </SubmitButton>
+      <div className="w-full">
+        <FormMessage state={state} />
+      </div>
+    </form>
+  );
+}
+
 /** Pengaturan ACC atasan di tab Pengaturan aktivitas (khusus pemilik). */
 export function AccSettingsForm({
   ws,
@@ -92,7 +159,7 @@ export function AccSettingsForm({
           [
             ["off", "Tidak perlu", "Tugas langsung selesai saat ditandai (seperti biasa)."],
             ["all", "Semua tugas", "Setiap tugas yang selesai dicek atasan dulu."],
-            ["some", "Hanya tugas tertentu", "Centang “Perlu ACC atasan” di tugas atau tugas rutin yang dipilih."],
+            ["some", "Pilih per tugas", "Hanya tugas yang dicentang “Perlu ACC atasan” (saat membuat / mengubah tugas atau tugas rutin)."],
           ] as const
         ).map(([k, t, d]) => (
           <label key={k} className={`flex items-start gap-2 rounded-xl border px-3 py-2 text-sm ${m === k ? "border-brand bg-brand/5" : "border-line bg-white"}`}>

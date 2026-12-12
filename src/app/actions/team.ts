@@ -442,7 +442,12 @@ export async function setTaskStatus(f: FormData) {
   const link = str(f, "proof_link", 500);
   const note = str(f, "proof_note", 2000);
   const proof = to === "done" && "proof_link" in t ? { ...(f.has("proof_link") ? { proof_link: link || null } : {}), ...(f.has("proof_note") ? { proof_note: note || null } : {}) } : {};
-  const wsRow = t.workspaces as { name: string; owner_id: string; require_proof?: boolean } | null;
+  const wsRow = t.workspaces as { name: string; owner_id: string; require_proof?: boolean; solo?: boolean } | null;
+  // Pekerjaan Selesai (SQL 075): aktivitas bersama tim selesai lewat isian lengkap (catatan, bukti, uang),
+  // bukan satu ketukan. Tombol cepat "Selesai" di daftar membuka isian itu. Aktivitas sendiri tetap satu ketukan.
+  if (to === "done" && (t.status === "open" || t.status === "closed") && str(f, "finish") !== "1" && !wsRow?.solo) {
+    redirect(`/tim/${t.workspace_id}/tugas/${id}?selesai=1#selesai`);
+  }
   // Tugas dengan checklist baru bisa selesai setelah semua poin dicentang.
   let itemProof = false;
   if (to === "done" && t.status === "open") {
@@ -459,7 +464,7 @@ export async function setTaskStatus(f: FormData) {
   const money = to === "done" && (t.status === "open" || t.status === "closed") && !t.fin_state ? await moneyAsk(supabase, t.workspace_id) : null;
   if (money?.ask === "must") {
     if (Object.keys(proof).length) await supabase.from("ws_tasks").update(proof).eq("id", id);
-    redirect(`/tim/${t.workspace_id}/tugas/${id}?uang=1#uang`);
+    redirect(`/tim/${t.workspace_id}/tugas/${id}?selesai=1#selesai`);
   }
   const patch =
     to === "done"
@@ -498,6 +503,59 @@ export async function setTaskStatus(f: FormData) {
   revalidatePath(`/tim/${t.workspace_id}/tugas/${id}`);
   // "Ditanya saja": tugas tetap selesai, lalu pertanyaan uang ditampilkan.
   if (!error && money) redirect(`/tim/${t.workspace_id}/tugas/${id}?uang=1#uang`);
+}
+
+/**
+ * "Pekerjaan Selesai" (SQL 075): satu isian lengkap sebelum tugas selesai / diajukan ACC.
+ * Isi: catatan pengerjaan, bukti (link/upload), dan jawaban "ada uang masuk/keluar?".
+ */
+export async function finishTask(_: FormState, f: FormData): Promise<FormState> {
+  if (isDemoMode) return { error: DEMO };
+  const id = str(f, "id");
+  if (!isId(id)) return { error: "Tugas tidak ditemukan." };
+  const { supabase } = await me();
+  const { data: t } = await supabase.from("ws_tasks").select("*, workspaces(*)").eq("id", id).maybeSingle();
+  if (!t) return { error: "Tugas ini sudah tidak ada." };
+  if (t.status === "review") return { error: "Tugas ini sudah dikirim dan sedang menunggu ACC atasan." };
+  if (t.status === "done") return { error: "Tugas ini sudah selesai." };
+  const w = t.workspaces as { require_proof?: boolean } | null;
+  const link = str(f, "proof_link", 500);
+  const note = str(f, "proof_note", 2000);
+  const { data: its } = await supabase.from("ws_task_items").select("*").eq("task_id", id);
+  const items = (its ?? []) as TaskItem[];
+  const left = items.filter((i) => !isHead(i) && !i.done).length;
+  if (left > 0) return { error: `Masih ada ${left} poin checklist yang belum dicentang.` };
+  const itemProof = items.some((i) => !!i.proof_value);
+  if (w?.require_proof && !itemProof && !link && !note) return { error: "Aktivitas ini meminta bukti. Isi catatan pengerjaan atau upload/link bukti dulu." };
+  // Uang masuk/keluar (SQL 070).
+  const money = !t.fin_state ? await moneyAsk(supabase, t.workspace_id) : null;
+  if (money) {
+    const dir = str(f, "money");
+    if (dir === "in" || dir === "out") {
+      const amount = Number(str(f, "amount").replace(/[^\d]/g, ""));
+      const mnote = str(f, "money_note", 200);
+      const pocket = str(f, "pocket");
+      if (!amount || amount <= 0) return { error: "Isi jumlah uangnya." };
+      if (!mnote) return { error: dir === "in" ? "Tulis uangnya dari apa, mis. penjualan 20 cup." : "Tulis uangnya untuk apa, mis. beli gelas plastik." };
+      if (!isId(pocket)) return { error: "Pilih kantong (dompet) yang dipakai." };
+      const { error } = await supabase.rpc("ws_task_fin_record", { p_task: id, p_kind: dir, p_amount: amount, p_note: mnote, p_pocket: pocket, p_category: str(f, "category") || "lain" });
+      if (error) return { error: error.code === "P0001" && error.message ? error.message : "Gagal mencatat uang. Coba lagi." };
+    } else if (dir === "none" || money.ask !== "must") {
+      await supabase.rpc("ws_task_fin_none", { p_task: id });
+    } else {
+      return { error: "Jawab dulu: ada uang masuk/keluar dari tugas ini?" };
+    }
+  }
+  const fd = new FormData();
+  fd.set("id", id);
+  fd.set("to", "done");
+  fd.set("finish", "1");
+  fd.set("proof_link", link);
+  fd.set("proof_note", note);
+  await setTaskStatus(fd);
+  const { data: after } = await supabase.from("ws_tasks").select("status").eq("id", id).maybeSingle();
+  const msg = after?.status === "review" ? "Terkirim ke atasan untuk di-ACC ✓" : "Pekerjaan selesai ✓";
+  redirect(`/tim/${t.workspace_id}/tugas/${id}?pesan=${encodeURIComponent(msg)}`);
 }
 
 /** Pertanyaan uang aktif untuk aktivitas ini? (null bila tidak / SQL 070 belum dijalankan) */
@@ -860,38 +918,49 @@ type Db = Awaited<ReturnType<typeof createClient>>;
 const BEFORE_COLS = "status, title, created_by, assignee_id, helpers, workspaces(name, owner_id, require_proof)";
 type Before = { status: string; title: string; created_by: string | null; assignee_id: string | null; helpers?: string[] | null; workspaces: unknown } | null;
 
-/** Setelah poin dicentang: bila itu poin terakhir, tugas otomatis selesai (SQL 065) → kabari tim / atasan. */
+/**
+ * Setelah poin dicentang: bila itu poin terakhir, tugas TIDAK otomatis selesai (SQL 075).
+ * Yang mengerjakan langsung dibawa ke isian "Pekerjaan Selesai"; kalau yang mencentang orang lain (mis. di-CC),
+ * penanggung jawabnya diberi kabar.
+ */
 async function afterTick(supabase: Db, uid: string, ws: string, task: string, before: Before) {
   if (before?.status !== "open") return;
   const { data: rest } = await supabase.from("ws_task_items").select("*").eq("task_id", task);
   const left = ((rest ?? []) as TaskItem[]).filter((i) => !isHead(i) && !i.done).length;
   if (left > 0) return;
-  const w = before.workspaces as { name: string; owner_id: string; require_proof?: boolean } | null;
-  const { data: after } = await supabase.from("ws_tasks").select("*").eq("id", task).maybeSingle();
-  // Uang dari tugas (SQL 070): tugas selesai lewat checklist → tanyakan uang masuk/keluar.
-  const askMoney = (after?.status === "done" || after?.status === "review") && !after?.fin_state && !!(await moneyAsk(supabase, ws));
+  const w = before.workspaces as { name: string; owner_id: string } | null;
+  const { data: after } = await supabase.from("ws_tasks").select("status").eq("id", task).maybeSingle();
+  // Database lama (SQL 075 belum jalan) masih otomatis selesai: cukup kabari seperti dulu.
+  if (after?.status === "review") {
+    await notifyAcc(task);
+    refresh(ws);
+    return;
+  }
   if (after?.status === "done") {
+    refresh(ws);
+    return;
+  }
+  const doer = uid === before.assignee_id || ((before.helpers as string[] | undefined) ?? []).includes(uid) || uid === w?.owner_id || !before.assignee_id;
+  let manager = false;
+  if (!doer) {
+    const { data: m } = await supabase.from("workspace_members").select("role").eq("workspace_id", ws).eq("user_id", uid).maybeSingle();
+    manager = m?.role === "admin" || m?.role === "owner";
+  }
+  if (doer || manager) redirect(`/tim/${ws}/tugas/${task}?selesai=1#selesai`);
+  if (before.assignee_id) {
     const { data: p } = await supabase.from("profiles").select("full_name").eq("id", uid).maybeSingle();
     await notifyTeam(
       ws,
-      [before.created_by, w?.owner_id, before.assignee_id, ...((before.helpers as string[] | undefined) ?? [])],
+      [before.assignee_id],
       uid,
-      `✅ Tugas selesai · ${w?.name ?? "Tim"}`,
-      `${p?.full_name ?? "Anggota"} mencentang poin terakhir: ${before.title}`,
-      `/tim/${ws}/tugas/${task}`,
+      `☑ Checklist lengkap · ${w?.name ?? "Tim"}`,
+      `${p?.full_name ?? "Anggota"} mencentang poin terakhir: ${before.title}. Tekan "Pekerjaan Selesai" untuk mengisi catatan & mengirim.`,
+      `/tim/${ws}/tugas/${task}?selesai=1#selesai`,
     );
-    refresh(ws);
-  } else if (after?.status === "review") {
-    await notifyAcc(task);
-    refresh(ws);
-  } else if (w?.require_proof) {
-    // Semua poin beres, tapi aktivitas ini wajib bukti: arahkan ke isian bukti.
-    redirect(`/tim/${ws}/tugas/${task}?selesai=1#selesai`);
   }
-  if (askMoney) redirect(`/tim/${ws}/tugas/${task}?uang=1#uang`);
 }
 
-/** Centang poin. Bila semua poin sudah dicentang, tugas otomatis selesai (SQL 065) dan tim diberi kabar. */
+/** Centang poin. Bila semua poin sudah dicentang, muncul isian "Pekerjaan Selesai" (SQL 075). */
 export async function toggleItem(f: FormData) {
   if (isDemoMode) return;
   const ws = str(f, "ws");

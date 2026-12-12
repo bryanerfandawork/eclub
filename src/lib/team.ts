@@ -83,6 +83,8 @@ export type TeamTask = {
   reviewed_by?: string | null;
   reviewed_at?: string | null;
   review_note?: string | null;
+  /** SQL 075: atasan mengubah catatan/bukti sebelum ACC. */
+  acc_edited_at?: string | null;
   review_count?: number;
 };
 /** Saya penanggung jawab atau ikut mengerjakan tugas ini? */
@@ -437,6 +439,11 @@ export type AccItem = {
   items_total: number;
   /** SQL 068: bukti per poin checklist. */
   item_proofs?: { title: string; kind: string | null; value: string }[];
+  /** SQL 075: jawaban uang + catatan uang dari tugas, dan apakah atasan sudah mengubah catatan. */
+  fin_state?: "none" | "recorded" | null;
+  money_on?: boolean;
+  money?: { id: string; kind: "in" | "out"; amount: number; note: string | null; pocket: string | null }[];
+  edited?: boolean;
   /** Saya anggota aktivitas ini (bisa buka detail tugas). Pimpinan induk = false. */
   member: boolean;
 };
@@ -459,3 +466,13 @@ export const accReady = cache(async () => {
   const { error } = await supabase.from("workspaces").select("approval").limit(1);
   return !error;
 });
+
+/**
+ * Tampilkan kotak "Perlu ACC atasan" di tugas / tugas rutin? (SQL 066 + 075)
+ * Ya di mode "Pilih per tugas", dan juga saat ACC belum dipakai: mencentangnya otomatis menyalakan mode per tugas.
+ */
+export async function accPerTask(ws: Workspace, role: string | null | undefined): Promise<boolean> {
+  if (ws.approval === "some") return true;
+  if (ws.approval !== "off" || ws.solo || !("require_proof" in ws)) return false;
+  return role === "owner" ? (await getCreateAllowance()).plus : true;
+}
