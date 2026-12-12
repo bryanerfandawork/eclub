@@ -1,13 +1,13 @@
 import type { ChildCard } from "./team-induk";
 
 /** Ringkasan tim di bawah dalam teks polos: dipakai saran AI dan ringkasan mingguan pimpinan. */
-export function childrenText(list: Pick<ChildCard, "name" | "members" | "stats">[]) {
+export function childrenText(list: (Pick<ChildCard, "name" | "members" | "stats"> & { meetings?: number })[]) {
   return list
     .map((c) => {
       const s = c.stats;
       if (!s) return `- ${c.name}: belum ada data`;
       const pct = s.total ? Math.round((s.done / s.total) * 100) : 0;
-      return `- ${c.name} (${c.members} anggota): progres ${pct}% (${s.done}/${s.total} tugas), ${s.open} berjalan, ${s.late} terlambat, ${s.done_week} selesai minggu ini${s.busiest ? `, paling sibuk ${s.busiest.name} (${s.busiest.open} tugas)` : ""}`;
+      return `- ${c.name} (${c.members} anggota): progres ${pct}% (${s.done}/${s.total} tugas), ${s.open} berjalan, ${s.late} terlambat, ${s.done_week} selesai minggu ini${s.busiest ? `, paling sibuk ${s.busiest.name} (${s.busiest.open} tugas)` : ""}${c.meetings !== undefined ? `, ${c.meetings} rapat tercatat` : ""}`;
     })
     .join("\n");
 }

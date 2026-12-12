@@ -40,6 +40,7 @@ export default async function ReportPage({ params, searchParams }: { params: Pro
     target: r.goals.length,
     bukti: r.proofs.length,
     acara: r.agenda.length,
+    rapat: r.meetings.length,
     keuangan: r.finance || r.project ? null : 0,
     bawah: r.children.length,
   };

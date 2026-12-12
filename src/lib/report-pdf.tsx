@@ -324,6 +324,22 @@ function ReportDoc({ r }: { r: ActivityReport }) {
           </Section>
         )}
 
+        {show("rapat") && r.meetings.length > 0 && (
+          <Section title="Catatan rapat" note={`${r.meetings.length} rapat`}>
+            <Table
+              rows={r.meetings}
+              empty=""
+              cols={[
+                { label: "Rapat", w: 30, get: (m) => <Text style={{ fontFamily: "Helvetica-Bold" }}>{clean(m.title)}</Text> },
+                { label: "Tanggal", w: 12, get: (m) => tgl(m.date) },
+                { label: "Hadir", w: 8, get: (m) => String(m.present) },
+                { label: "Keputusan", w: 34, get: (m) => clean(m.decisions.slice(0, 3).join("; ") + (m.decisions.length > 3 ? ` (+${m.decisions.length - 3})` : "")) || "-" },
+                { label: "Tindak lanjut", w: 16, get: (m) => (m.actions ? `${m.actionsDone}/${m.actions} selesai` : "-") },
+              ]}
+            />
+          </Section>
+        )}
+
         {show("keuangan") && (r.finance || r.project) && (
           <Section title="Keuangan" note={r.finance ? `${r.finance.kind}: ${clean(r.finance.book)}` : "Project"}>
             {r.finance && (

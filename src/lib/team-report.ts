@@ -26,6 +26,7 @@ export const REPORT_PARTS = [
   ["target", "Target bersama"],
   ["bukti", "Bukti (link Drive)"],
   ["acara", "Acara"],
+  ["rapat", "Catatan rapat"],
   ["keuangan", "Keuangan terhubung"],
   ["bawah", "Tim di bawah"],
 ] as const;
@@ -184,6 +185,34 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
         place: a.location,
       }));
 
+  // Catatan rapat (SQL 072): rapat yang selesai di periode ini + progres tindak lanjutnya.
+  let meetings: { title: string; date: string; minutes: number | null; present: number; decisions: string[]; actions: number; actionsDone: number; secret: boolean }[] = [];
+  if (!skip.has("rapat")) {
+    const { data: mt } = await supabase
+      .from("ws_meetings")
+      .select("id, title, meet_date, started_at, ended_at, decided, secret, ws_meeting_people(status), ws_meeting_actions(status, ref_task)")
+      .eq("workspace_id", wsId)
+      .eq("status", "closed")
+      .gte("meet_date", from)
+      .lte("meet_date", to)
+      .order("meet_date")
+      .limit(100);
+    type M = { title: string; meet_date: string; started_at: string | null; ended_at: string | null; decided: string | null; secret: boolean; ws_meeting_people: { status: string }[]; ws_meeting_actions: { status: string; ref_task: string | null }[] };
+    meetings = ((mt ?? []) as M[]).map((m) => {
+      const acts = (m.ws_meeting_actions ?? []).filter((a) => a.status === "done" && a.ref_task);
+      return {
+        title: m.title,
+        date: m.meet_date,
+        minutes: m.started_at && m.ended_at ? Math.round((Date.parse(m.ended_at) - Date.parse(m.started_at)) / 60000) : null,
+        present: (m.ws_meeting_people ?? []).filter((p) => p.status === "hadir").length,
+        decisions: (m.decided ?? "").split(/\n+/).map((x) => x.replace(/^\s*(?:[-•*]|\d+[.)])\s*/, "").trim()).filter(Boolean),
+        actions: acts.length,
+        actionsDone: acts.filter((a) => T.find((t) => t.id === a.ref_task)?.status === "done").length,
+        secret: !!m.secret,
+      };
+    });
+  }
+
   // Keuangan dari buku yang terhubung (hanya bila saya boleh melihat laporannya).
   let finance: null | {
     book: string;
@@ -297,6 +326,7 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
     goals: goalRows,
     proofs,
     agenda,
+    meetings,
     finance,
     project,
     children,

@@ -37,6 +37,7 @@ export const DEFAULT_FEATURES: PlanFeature[] = [
   { key: "ai_voice", label: "Pesan suara", description: "Cukup bicara, AI yang mencatat.", free_limit: 0, plus_limit: 0, pro_limit: null, unit: null, enforced: true, sort: 63 },
   { key: "ai_coach", label: "Coach bisnis & analisis mendalam", description: "AI versi pintar untuk SWOT, strategi naik level SEF, harga jual, rencana 90 hari, analisis keuangan mendalam, dan Analisis Bisnis AI di Bisnisku › Laporan.", free_limit: 0, plus_limit: 0, pro_limit: 3, unit: "sesi/hari", enforced: true, sort: 64 },
   { key: "ai_rapor", label: "Rapor Mingguan AI", description: "AI membaca seminggu Anda lalu memberi 3 saran yang langsung bisa dijadikan rencana.", free_limit: 0, plus_limit: 0, pro_limit: 1, unit: "kali/minggu", enforced: true, sort: 65 },
+  { key: "ai_rapat", label: "Action plan AI dari rapat", description: "AI membaca catatan rapat lalu mengusulkan tugas lengkap (PIC, tenggat, checklist, bukti, ACC), tahapan baru, dan acara. Anda tinggal setujui atau ubah.", free_limit: 0, plus_limit: 0, pro_limit: 10, unit: "kali/hari", enforced: true, sort: 67 },
   { key: "ai_reminder", label: "Pengingat cerdas", description: "Sapaan pagi personal di Hari ini: kerjaan tertunda, tagihan, dan saran perbaikan.", free_limit: 0, plus_limit: 0, pro_limit: null, unit: null, enforced: true, sort: 66 },
   { key: "wa_assistant", label: "Asisten WhatsApp", description: "Catat keuangan, rencana, kebiasaan & syukur cukup dengan membalas WA. Setiap pagi dapat daftar kerja hari ini + yang terlewat.", free_limit: 0, plus_limit: 0, pro_limit: null, unit: null, enforced: true, sort: 66 },
   { key: "finance", label: "Keuangan pribadi & usaha", description: "Dompet pribadi & usaha, laporan harian, ringkasan bulanan, kalkulator HPP", free_limit: null, plus_limit: null, unit: null, enforced: true, sort: 35 },
@@ -52,6 +53,7 @@ export const DEFAULT_FEATURES: PlanFeature[] = [
   { key: "ws_parent", label: "Aktivitas Induk (pantau banyak tim)", description: "Satu aktivitas pimpinan memantau progres, tugas terlambat, dan target semua tim di bawahnya secara langsung, tanpa laporan manual.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 40 },
   { key: "ws_money", label: "Uang dari tugas ke buku keuangan", description: "Satu buku keuangan untuk beberapa aktivitas. Saat tugas selesai, tim mengisi uang masuk/keluar tanpa bisa melihat saldo.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 42 },
   { key: "ws_approval", label: "ACC atasan untuk tugas", description: "Tugas yang selesai dicek dulu oleh atasan: disetujui, atau dikembalikan dengan catatan perbaikan.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 41 },
+  { key: "ws_meeting", label: "Catatan rapat", description: "Catat rapat tim lengkap (peserta hadir/izin, durasi, Dibahas, Diputuskan, Tindak lanjut), diskusi, riwayat rapat, lalu jadikan tugas, tahapan, dan acara sekali tekan. Ringkasan terkirim ke peserta.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 41 },
   { key: "ws_report", label: "Laporan Aktivitas (PDF & PowerPoint)", description: "Sekali klik jadi laporan rapi untuk atasan: tugas selesai/terlambat per orang, checklist, tugas rutin, target, bukti, acara, keuangan yang terhubung, dan tim di bawah. Bisa dikirim otomatis tiap minggu atau tiap bulan.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 40 },
   { key: "agenda", label: "Acara & pengingat", description: "Buat acara (rapat, kajian, janji temu) dengan tanggal, jam, pengingat HP, dan undang orang lain. Yang diundang boleh akun gratis: tetap bisa menjawab hadir, diingatkan, dan melihatnya di Hari ini.", free_limit: 0, plus_limit: null, unit: "acara mendatang", enforced: true, sort: 39 },
   { key: "calendar_sync", label: "Sambung Google Calendar", description: "Acara EClub tampil di Google/Apple Calendar, dan acara dari Google Calendar otomatis masuk ke EClub.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 40 },
@@ -128,7 +130,7 @@ async function getProUntil(id: string): Promise<string | null> {
 const NEW_KEYS = ["cv", "wa_assistant", "shop", "drive_upload"];
 
 /** Kunci fitur AI (hanya tampil bila AI dinyalakan, lihat aiConfigured). */
-export const AI_KEYS = ["ai_messages", "ai_journal", "ai_receipt", "ai_voice", "ai_coach", "ai_rapor", "ai_reminder"];
+export const AI_KEYS = ["ai_messages", "ai_journal", "ai_receipt", "ai_voice", "ai_coach", "ai_rapor", "ai_reminder", "ai_rapat"];
 
 /** Batas satu fitur untuk tingkat paket tertentu. null = tanpa batas. */
 export function limitFor(f: PlanFeature, tier: Tier): number | null {

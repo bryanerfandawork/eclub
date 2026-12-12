@@ -252,7 +252,20 @@ export const GUIDE: GuideArticle[] = [
     id: "acc-laporan", section: "aktivitas", title: "ACC atasan & laporan PDF", plan: "plus", href: "/tim",
     summary: "Tugas selesai dicek atasan dulu, dan laporan kegiatan jadi sekali klik.",
     steps: ["Pengaturan › ACC atasan: pilih tugas mana yang perlu ACC.", "Atasan melihat kartu Perlu ACC di Hari ini: Setujui atau Kembalikan.", "Tab Progres › Unduh laporan: PDF atau PowerPoint.", "Bisa dikirim otomatis tiap minggu atau bulan."],
-    kw: "acc approve setuju atasan laporan pdf powerpoint ppt rapat",
+    kw: "acc approve setuju atasan laporan pdf powerpoint ppt",
+  },
+  {
+    id: "catatan-rapat", section: "aktivitas", title: "Catatan rapat & action plan", plan: "mix", href: "/tim",
+    summary: "Catat siapa hadir, berapa lama, apa yang diputuskan. Tindak lanjutnya langsung jadi tugas, tahapan, atau acara.",
+    steps: [
+      "Aktivitas › tab Rapat › + Mulai rapat (atau dari Acara › Catat rapat ini). Pilih template bila perlu.",
+      "Centang peserta Hadir / Izin / Tidak hadir. Timer menghitung durasi sendiri.",
+      "Isi Dibahas, Diputuskan (satu baris satu keputusan), dan Tindak lanjut. Tersimpan otomatis.",
+      "Tekan Selesai & tutup rapat: ringkasan terkirim ke HP peserta.",
+      "Susun action plan: Buat dari Tindak lanjut (mis. \"@andi kirim proposal Jumat\"), atau Buatkan dengan AI di Pro AI. Periksa, ubah, lalu Jadikan.",
+    ],
+    tip: "Rapat berikutnya: tekan Buat rapat lanjutan. Tindak lanjut rapat lalu yang belum selesai langsung terlihat, dan rangkaiannya tampil di Riwayat rapat. Yang bisa menulis: pemilik, Pengelola, dan anggota Plus yang diberi izin di tab Anggota. Anggota lain bisa membaca & berdiskusi.",
+    kw: "rapat meeting notulen notulis catatan rapat minutes action plan tindak lanjut keputusan hadir izin absen durasi timer notulensi",
   },
   {
     id: "uang-tugas", section: "aktivitas", title: "Uang dari tugas ke buku keuangan", plan: "plus", href: "/tim",
@@ -278,7 +291,7 @@ export const GUIDE: GuideArticle[] = [
     summary: "Rapat, kajian, janji temu dengan undangan, jawaban hadir, dan pengingat otomatis.",
     steps: ["Aktivitas › Acara › + Tambah.", "Isi judul, tanggal, jam, tempat atau link.", "Undang orang: Hadir, Mungkin, Tidak bisa.", "Sambungkan Google Calendar agar tampil di kalender HP."],
     tip: "Yang diundang boleh akun Gratis.",
-    kw: "acara rapat meeting jadwal kalender google calendar undangan",
+    kw: "acara jadwal kalender google calendar undangan janji temu",
   },
   {
     id: "diundang", section: "aktivitas", title: "Diundang ke Aktivitas orang lain", plan: "free", href: "/tim",

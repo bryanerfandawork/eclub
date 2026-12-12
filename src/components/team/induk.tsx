@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ChildMeetStats } from "@/lib/meeting-shared";
 import { Network } from "lucide-react";
 import { decideLink, removeLink } from "@/app/actions/team-induk";
 import { PendingButton } from "@/components/pending-button";
@@ -55,7 +56,10 @@ export function ParentCard({ ws, info, choices, plus }: { ws: string; info: Pare
 }
 
 /** Tab "Tim di bawah" di aktivitas induk. */
-export function ChildrenPanel({ ws, data, owner, goals, inviteUrl, pro }: { ws: string; data: Children; owner: boolean; goals: Goal[]; inviteUrl: string; pro: boolean }) {
+const tglPendek = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: "UTC" });
+
+export function ChildrenPanel({ ws, data, owner, goals, inviteUrl, pro, meet }: { ws: string; data: Children; owner: boolean; goals: Goal[]; inviteUrl: string; pro: boolean; /** Ringkasan catatan rapat tiap tim (SQL 072). */ meet?: ChildMeetStats[] | null }) {
+  const meetOf = (id: string) => meet?.find((x) => x.child_id === id);
   const pending = data.children.filter((c) => c.status === "pending");
   const active = data.children.filter((c) => c.status === "active" && !c.archived);
   const sum = active.reduce((a, c) => ({ total: a.total + (c.stats?.total ?? 0), done: a.done + (c.stats?.done ?? 0), late: a.late + (c.stats?.late ?? 0), week: a.week + (c.stats?.done_week ?? 0) }), { total: 0, done: 0, late: 0, week: 0 });
@@ -165,6 +169,16 @@ export function ChildrenPanel({ ws, data, owner, goals, inviteUrl, pro }: { ws: 
                       🔥 Paling sibuk: <b className="text-heading">{s.busiest.name}</b> ({s.busiest.open} tugas)
                     </p>
                   )}
+                  {meet && (() => {
+                    const mt = meetOf(c.id);
+                    if (!mt || !mt.month) return <p className="mt-1 text-[11px] text-muted">📝 Belum ada catatan rapat 30 hari terakhir</p>;
+                    return (
+                      <p className="mt-1 truncate text-[11px] text-muted">
+                        📝 <b className="text-heading">{mt.week}</b> rapat minggu ini · tindak lanjut {mt.actions ? `${mt.actions_done}/${mt.actions} selesai` : "-"}
+                        {mt.last ? ` · terakhir ${tglPendek(mt.last.date)}` : ""}
+                      </p>
+                    );
+                  })()}
                 </Link>
               );
             })}
@@ -188,6 +202,36 @@ export function ChildrenPanel({ ws, data, owner, goals, inviteUrl, pro }: { ws: 
 
       <aside className="space-y-5 lg:col-span-2">
         {data.allowed && active.length > 0 && <TeamAiCard ws={ws} pro={pro} />}
+        {data.allowed && active.length > 0 && meet && (
+          <section className="card p-5">
+            <h2 className="font-bold text-heading">📝 Rapat tim (30 hari)</h2>
+            <p className="mt-0.5 text-xs text-muted">Seberapa rutin tiap tim rapat, berapa keputusan, dan apakah tindak lanjutnya dikerjakan. Rapat rahasia hanya dihitung jumlahnya.</p>
+            <ul className="mt-3 divide-y divide-line text-sm">
+              {active.map((c) => {
+                const mt = meetOf(c.id);
+                const pct = mt?.actions ? Math.round((mt.actions_done / mt.actions) * 100) : null;
+                return (
+                  <li key={c.id} className="py-2">
+                    <Link href={`/tim/${ws}/bawah/${c.id}#rapat`} className="flex items-center gap-2 hover:text-brand">
+                      <span className="min-w-0 flex-1 truncate font-semibold text-heading">
+                        {c.icon ?? "📁"} {c.name}
+                      </span>
+                      <span className={`shrink-0 text-xs ${!mt?.month ? "font-semibold text-danger" : "text-muted"}`}>{mt?.month ? `${mt.month} rapat · ${mt.decisions} keputusan` : "belum rapat"}</span>
+                    </Link>
+                    {pct !== null && (
+                      <div className="mt-1 flex items-center gap-2 text-[11px] text-muted">
+                        <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-paper">
+                          <span className={`block h-full rounded-full ${pct >= 80 ? "bg-success" : pct >= 50 ? "bg-gold" : "bg-danger"}`} style={{ width: `${pct}%` }} />
+                        </span>
+                        tindak lanjut {pct}%
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
         {data.allowed && active.length > 0 && (
           <section className="card p-5">
             <h2 className="font-bold text-heading">🎯 Target turun ke tim</h2>

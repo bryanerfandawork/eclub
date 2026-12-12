@@ -36,12 +36,16 @@ import { getFeatures } from "@/lib/plans";
 import { AccSettingsForm } from "@/components/team/acc";
 import { AccQueue } from "@/components/team/acc-queue";
 import { agendaReady, dayLabel, getAgendaAllowance, getMyAgenda, isPast, timeRange } from "@/lib/agenda";
+import { canWriteMeeting, getChildMeetStats, listMeetings, meetingPlanOk, meetingsReady } from "@/lib/meeting";
+import { MeetingList } from "@/components/meeting/meeting-list";
+import { setMeetWriter } from "@/app/actions/meeting";
 
 export const metadata = { title: "Aktivitas" };
 
 const TABS = [
   ["anggota", "Anggota"],
   ["tugas", "Tugas"],
+  ["rapat", "Rapat"],
   ["diskusi", "Diskusi"],
   ["progres", "Progres"],
   ["bawah", "Tim di bawah"],
@@ -64,7 +68,7 @@ export default async function WorkspacePage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ tab?: string; lihat?: string; baru?: string; gabung?: string; p?: string; v?: string; cal?: string; d?: string }>;
+  searchParams: Promise<{ tab?: string; lihat?: string; baru?: string; gabung?: string; p?: string; v?: string; cal?: string; d?: string; q?: string }>;
 }) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const data = await getWorkspace(id);
@@ -82,7 +86,10 @@ export default async function WorkspacePage({
   const [parentInfo, kids] = await Promise.all([getParentInfo(id), manage ? getChildren(id) : Promise.resolve(null)]);
   const kidsPending = owner ? (kids?.children.filter((c) => c.status === "pending").length ?? 0) : 0;
   const showBawah = !!kids && (owner || kids.children.length > 0);
-  const allowed = TABS.filter(([k]) => (k !== "pengaturan" || owner) && (k !== "keuangan" || (owner && ws.kind === "project")) && (k !== "bawah" || showBawah)).map(([k]) => k as Tab);
+  // Catatan rapat (SQL 072): tab Rapat muncul setelah SQL dijalankan.
+  const [meetOn, meetWrite] = await Promise.all([meetingsReady(), canWriteMeeting(id)]);
+  const writers = new Set((ws as { meet_writers?: string[] }).meet_writers ?? []);
+  const allowed = TABS.filter(([k]) => (k !== "pengaturan" || owner) && (k !== "keuangan" || (owner && ws.kind === "project")) && (k !== "bawah" || showBawah) && (k !== "rapat" || meetOn)).map(([k]) => k as Tab);
   const tab: Tab = allowed.includes(sp.tab as Tab) ? (sp.tab as Tab) : manage && others.length === 0 ? "anggota" : "tugas";
   const view = sp.lihat === "saya" ? "saya" : sp.lihat === "arsip" ? "arsip" : "semua";
   const active = people.filter((p) => p.status === "active");
@@ -265,6 +272,8 @@ export default async function WorkspacePage({
               {[...active, ...invited].map((p) => {
                 const canRole = owner && p.role !== "owner" && p.status === "active" && (p.role === "admin" || p.plus !== false);
                 const canRemove = p.role !== "owner" && p.user_id !== me && (owner || (role === "admin" && p.role === "member"));
+                // Penulis catatan rapat (SQL 072): anggota Plus yang ditunjuk pemilik/Pengelola.
+                const canWriter = meetOn && manage && !ws.archived && p.role === "member" && p.status === "active" && (p.plus !== false || writers.has(p.user_id));
                 const initials = (personName(p).replace(/[^\p{L}\p{N}]/gu, "") || "?").slice(0, 2).toUpperCase();
                 return (
                 <li key={p.user_id} className="flex items-start gap-3 py-3">
@@ -284,8 +293,19 @@ export default async function WorkspacePage({
                       )}
                     </p>
                     {owner && p.role === "member" && p.status === "active" && p.plus === false && <p className="mt-0.5 text-[11px] text-muted">Bisa dijadikan Pengelola bila Anda berlangganan Plus.</p>}
-                    {(canRole || canRemove) && (
+                    {meetOn && p.role === "member" && writers.has(p.user_id) && <p className="mt-0.5 text-[11px] font-semibold text-brand">📝 Penulis catatan rapat</p>}
+                    {(canRole || canRemove || canWriter) && (
                       <div className="mt-2 flex flex-wrap gap-2">
+                        {canWriter && (
+                          <form action={setMeetWriter}>
+                            <input type="hidden" name="ws" value={id} />
+                            <input type="hidden" name="user" value={p.user_id} />
+                            <input type="hidden" name="on" value={writers.has(p.user_id) ? "0" : "1"} />
+                            <PendingButton className="rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-heading hover:border-gold" title="Anggota Plus yang ditunjuk boleh menulis catatan rapat">
+                              {writers.has(p.user_id) ? "Cabut izin tulis rapat" : "📝 Izinkan tulis catatan rapat"}
+                            </PendingButton>
+                          </form>
+                        )}
                         {canRole && (
                           <form action={setMemberRole}>
                             <input type="hidden" name="ws" value={id} />
@@ -311,7 +331,7 @@ export default async function WorkspacePage({
               })}
             </ul>
             <p className="mt-3 text-xs text-muted">
-              <b>Pemilik</b> mengatur semuanya. <b>Pengelola</b> (diangkat pemilik, boleh akun gratis, misal asisten Anda) boleh menambah & mengubah tugas, tahapan, target, dan mengundang. Menghapus tugas, tahapan, atau target perlu persetujuan pemilik. <b>Anggota</b> mengerjakan tugas dan berkomentar.
+              <b>Pemilik</b> mengatur semuanya. <b>Pengelola</b> (diangkat pemilik, boleh akun gratis, misal asisten Anda) boleh menambah & mengubah tugas, tahapan, target, dan mengundang. Menghapus tugas, tahapan, atau target perlu persetujuan pemilik. <b>Anggota</b> mengerjakan tugas, berkomentar, dan membaca catatan rapat. Anggota Plus bisa diberi izin <b>menulis catatan rapat</b>.
             </p>
             {manage && others.length > 0 && (
               <Link href={`/tim/${id}?tab=tugas`} className="btn-primary mt-4">
@@ -382,6 +402,7 @@ export default async function WorkspacePage({
       )}
 
       {tab === "diskusi" && <Discussion />}
+      {tab === "rapat" && <Meetings />}
       {tab === "keuangan" && (
         <ProjectMoney
           ws={id}
@@ -579,7 +600,7 @@ export default async function WorkspacePage({
 
       {tab === "progres" && <Progress />}
 
-      {tab === "bawah" && kids && <ChildrenPanel ws={id} data={kids} owner={owner} goals={goals} inviteUrl={inviteUrl} pro={(await getAccount()).tier === "pro"} />}
+      {tab === "bawah" && kids && <ChildrenPanel ws={id} data={kids} owner={owner} goals={goals} inviteUrl={inviteUrl} pro={(await getAccount()).tier === "pro"} meet={meetOn ? await getChildMeetStats(id) : null} />}
 
       {tab === "pengaturan" && owner && (
         <div className="grid gap-5 lg:grid-cols-5 lg:gap-6">
@@ -694,6 +715,21 @@ export default async function WorkspacePage({
         {manage && <p className="mt-2 text-xs text-muted">Tambah tugas baru lewat tampilan Daftar, di dalam {L.toLowerCase()}-nya.</p>}
       </>
     );
+  }
+
+  /** Tab Rapat: catatan rapat + Riwayat rapat (SQL 072). */
+  async function Meetings() {
+    const list = await listMeetings(id, tasks, today, sp.q);
+    if (list === null) return <p className="card p-5 text-sm text-muted">Catatan rapat aktif setelah SQL 072 dijalankan.</p>;
+    const planOk = meetWrite || (await meetingPlanOk());
+    const hint = meetWrite
+      ? null
+      : !planOk
+        ? "Catatan rapat adalah fitur Plus. Anda tetap bisa membaca catatan rapat dan ikut berdiskusi."
+        : manage
+          ? "Pengelola bisa menulis catatan rapat bila pemilik aktivitas berlangganan Plus."
+          : "Anda bisa membaca & berdiskusi. Untuk menulis catatan rapat, minta pemilik atau Pengelola menunjuk Anda (tab Anggota).";
+    return <MeetingList ws={id} list={list} canWrite={meetWrite && !ws.archived} hint={hint} q={sp.q ?? ""} today={today} />;
   }
 
   /** Diskusi tim: obrolan satu ruang kerja (selain komentar per tugas). */

@@ -8,6 +8,8 @@ import { GUEST_LABEL, dayOf, getAgendaDetail, getAgendaWorkspaces, isPast, remin
 import { personName } from "@/lib/team";
 import { getDreams } from "@/lib/data";
 import { tanggalPanjang, todayJakarta } from "@/lib/format";
+import { canWriteMeeting, meetingsReady } from "@/lib/meeting";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Acara" };
 
@@ -23,6 +25,15 @@ export default async function AgendaDetail({ params, searchParams }: { params: P
   const isUrl = a.location && /^https?:\/\//i.test(a.location);
   const count = (s: GuestStatus) => guests.filter((g) => g.status === s).length;
   const wsPeople = wsOpts.find((w) => w.id === a.workspace_id)?.people ?? [];
+  // Catatan rapat (SQL 072) yang tersambung ke acara ini, atau tombol untuk mencatatnya.
+  let meet: { id: string } | null = null;
+  let canMeet = false;
+  if (ws && (await meetingsReady())) {
+    const supabase = await createClient();
+    const { data } = await supabase.from("ws_meetings").select("id").eq("agenda_id", a.id).limit(1).maybeSingle();
+    meet = (data as { id: string } | null) ?? null;
+    canMeet = !meet && (await canWriteMeeting(ws.id));
+  }
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
@@ -69,6 +80,16 @@ export default async function AgendaDetail({ params, searchParams }: { params: P
             {ws && (
               <Link href={`/tim/${ws.id}`} className="rounded-full bg-paper px-3 py-1 text-heading hover:bg-gold-soft">
                 📁 {ws.name}
+              </Link>
+            )}
+            {ws && meet && (
+              <Link href={`/tim/${ws.id}/rapat/${meet.id}`} className="rounded-full bg-brand px-3 py-1 text-white">
+                📝 Buka catatan rapat
+              </Link>
+            )}
+            {ws && canMeet && (
+              <Link href={`/tim/${ws.id}/rapat/baru?acara=${a.id}`} className="rounded-full border border-brand px-3 py-1 text-brand hover:bg-brand hover:text-white">
+                📝 Catat rapat ini
               </Link>
             )}
             {task && (
