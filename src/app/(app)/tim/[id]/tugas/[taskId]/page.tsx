@@ -196,6 +196,9 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                 {points.length > 0 ? ` · checklist ${pointsDone}/${points.length}` : ""}
               </p>
             )}
+            {canAct && t.status === "open" && left > 0 && (
+              <p className="mt-3 text-xs text-muted">✨ Tidak perlu tombol Selesai: tugas otomatis {needsAcc && !owner ? "selesai dan diajukan ke atasan untuk ACC" : "selesai"} begitu semua poin checklist dicentang.</p>
+            )}
             {t.status === "open" && !started && !canStart && (
               <p className="mt-4 rounded-xl bg-paper px-3 py-2 text-sm text-muted">⏳ Belum mulai dikerjakan oleh {t.assignee_id ? personName(person(t.assignee_id)) : "tim"}.</p>
             )}
@@ -214,8 +217,8 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                       </Btn>
                     )}
                     {left > 0 && (
-                      <a href="#checklist" className="btn-ghost px-4 py-2 text-sm">
-                        <ListChecks className="h-4 w-4" /> Sisa {left} poin checklist
+                      <a href="#checklist" className="btn-primary px-4 py-2 text-sm">
+                        <ListChecks className="h-4 w-4" /> Centang {left} poin lagi untuk selesai
                       </a>
                     )}
                     {t.plan_date <= today ? <Btn to="tomorrow">Lanjut besok</Btn> : <Btn to="today">Kerjakan hari ini</Btn>}
