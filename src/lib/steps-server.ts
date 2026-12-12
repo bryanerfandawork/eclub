@@ -30,7 +30,8 @@ async function countRows() {
       supabase.from("fin_transactions").select("id", { count: "exact", head: true }).gte("tx_date", todayJakarta(-30)),
       supabase.from("habits").select("id", { count: "exact", head: true }).eq("archived", false),
       supabase.from("gratitude_entries").select("id", { count: "exact", head: true }).gte("entry_date", todayJakarta(-6)),
-      supabase.from("works").select("id", { count: "exact", head: true }).eq("archived", false),
+      // SQL 074: "Pekerjaan" kini = Aktivitas (sendiri atau tim) yang saya ikuti.
+      supabase.from("workspaces").select("id", { count: "exact", head: true }).eq("archived", false),
       supabase.from("fin_products").select("id", { count: "exact", head: true }),
       // Target Harian: tombol "Jadikan aksi harian" membuat rencana "Jual ..."; atau produk HPP tersimpan.
       supabase.from("daily_actions").select("id", { count: "exact", head: true }).ilike("title", "Jual %"),

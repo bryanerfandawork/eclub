@@ -14,14 +14,19 @@ import { getDreams } from "@/lib/data";
 import { agendaReady, getAgendaAllowance, getMyAgenda, isPast } from "@/lib/agenda";
 import { AgendaRow } from "@/components/agenda/agenda-row";
 import { todayJakarta } from "@/lib/format";
+import { AddWork } from "@/app/(app)/rutinitas/client";
+import { getSettings } from "@/lib/plans";
+import { assistantConfig } from "@/lib/assistant-config";
 
 export const metadata = { title: "Aktivitas" };
 
 export default async function TeamPage() {
-  const [state, list, invites, notices, allow, dreams, acts] = await Promise.all([getTeamState(), getMyWorkspaces(), getMyInvites(), getNotices(50), getCreateAllowance(), getDreams(), activitiesReady()]);
+  const [state, list, invites, notices, allow, dreams, acts, settings] = await Promise.all([getTeamState(), getMyWorkspaces(), getMyInvites(), getNotices(50), getCreateAllowance(), getDreams(), activitiesReady(), getSettings()]);
+  const workIdeas = assistantConfig(settings).workIdeas;
   const plus = allow.plus;
   const canCreate = plus || allow.freeLeft > 0;
-  const active = list.filter((w) => !w.archived);
+  // Aktivitas sendiri (SQL 074) tampil duluan.
+  const active = list.filter((w) => !w.archived).sort((a, b) => Number(!!b.solo) - Number(!!a.solo));
   const archived = list.filter((w) => w.archived);
   const unread = notices.filter((n) => !n.read_at).length;
   const [agReady, agAllow, agenda] = await Promise.all([agendaReady(), getAgendaAllowance(), getMyAgenda(new Date(`${todayJakarta()}T00:00:00+07:00`).toISOString(), new Date(Date.now() + 14 * 86_400_000).toISOString())]);
@@ -32,9 +37,9 @@ export default async function TeamPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Kerja bareng, sendiri atau bersama"
+        eyebrow="Sendiri atau bersama tim"
         title="Aktivitas"
-        desc="Usaha, project, kuliah, komunitas, pengajian, atau apa pun yang Anda jalani. Bagi menjadi bagian → tugas (siapa & tenggat) → checklist. Tugas otomatis muncul di halaman Hari ini orang yang mengerjakan."
+        desc="Usaha, kerja, kuliah, komunitas, pengajian, atau apa pun yang Anda jalani. Mulai sendiri (gratis) untuk rencana harian. Saat butuh bantuan, ajak tim: bagi tugas, tenggat, laporan, dan rapat."
       />
       {!state.ready && (
         <p className="mb-5 rounded-2xl border border-gold/50 bg-gold-soft p-4 text-sm text-heading">Fitur aktivitas sedang disiapkan. Admin perlu menjalankan SQL 024 terlebih dahulu.</p>
@@ -79,7 +84,7 @@ export default async function TeamPage() {
                 <FolderKanban className="h-8 w-8 text-gold" />
                 <p className="font-semibold text-heading">Belum ada aktivitas</p>
                 <p className="max-w-sm text-sm text-muted">
-                  {plus ? "Buat aktivitas untuk usaha, project, kuliah, komunitas, atau apa pun, lalu ajak orang lain bila perlu." : canCreate ? "Buat 1 project gratis, lalu ajak orang lain bila perlu. Kalau ada yang mengundang Anda, aktivitasnya juga muncul di sini." : "Kalau ada yang mengundang Anda, aktivitasnya akan muncul di sini."}
+                  Tulis aktivitas sendiri di bawah (gratis), misalnya usaha atau kuliah Anda. Kalau ada yang mengundang Anda ke tim, aktivitasnya juga muncul di sini.
                 </p>
               </div>
             ) : (
@@ -90,14 +95,18 @@ export default async function TeamPage() {
                       <span>
                         {wsIcon(w)} {wsKindLabel(w)}
                       </span>
-                      <span className="rounded-full bg-paper px-2 py-0.5 tracking-normal text-muted normal-case">{ROLE_LABEL[w.role]}</span>
+                      <span className="rounded-full bg-paper px-2 py-0.5 tracking-normal text-muted normal-case">{w.solo ? "Sendiri" : ROLE_LABEL[w.role]}</span>
                     </span>
                     <b className="mt-1.5 block text-heading">{w.name}</b>
+                    {w.solo ? (
+                      <span className="mt-1 text-sm text-muted">Rencana harian pribadi · bisa ajak tim kapan saja</span>
+                    ) : (
                     <span className="mt-1 text-sm text-muted">
                       {w.open} tugas berjalan{w.mine ? ` · ${w.mine} untuk saya` : ""}
                       {w.late > 0 && (w.role !== "member" ? <b className="text-danger"> · {w.late} terlambat</b> : null)}
                       {w.kind !== "company" && w.end_date ? ` · selesai ${tanggalPendek(w.end_date)}` : ""}
                     </span>
+                    )}
                     {deals[w.id] && deals[w.id].status !== "none" && (
                       <span className={`mt-2 self-start rounded-full px-2.5 py-0.5 text-xs font-semibold ${deals[w.id].closed || deals[w.id].status === "paid" ? "bg-success/10 text-success" : "bg-danger/10 text-danger"}`}>
                         💰 {deals[w.id].closed ? "Selesai & lunas" : deals[w.id].status === "paid" ? "Lunas" : `${PAY_LABEL[deals[w.id].status]} · sisa ${rupiah(deals[w.id].left)}`}
@@ -127,7 +136,15 @@ export default async function TeamPage() {
 
           <section className="card p-5 lg:p-6">
             <h2 className="flex items-center gap-2 font-bold text-heading">
-              <Briefcase className="h-5 w-5 text-brand" /> Buat aktivitas baru
+              <span className="text-lg">💼</span> Aktivitas sendiri <span className="rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success">Gratis</span>
+            </h2>
+            <p className="mt-1 text-sm text-muted">Untuk yang Anda jalani sendiri. Cukup nama dan mimpi, lalu pilih saat menulis rencana di Hari ini.</p>
+            <AddWork existing={active.map((w) => w.name)} dreams={dreams.filter((d) => d.status === "active").map((d) => ({ id: d.id, title: d.title }))} ideas={workIdeas} />
+          </section>
+
+          <section className="card p-5 lg:p-6">
+            <h2 className="flex items-center gap-2 font-bold text-heading">
+              <Briefcase className="h-5 w-5 text-brand" /> Aktivitas bersama tim
             </h2>
             {canCreate ? (
               <div className="mt-3">
@@ -138,7 +155,7 @@ export default async function TeamPage() {
                 <p>
                   {allow.freeLimit > 0
                     ? `Akun gratis bisa punya ${allow.freeLimit} project berjalan, dan jatah itu sudah terpakai. Arsipkan project yang sudah selesai, atau upgrade ke Plus untuk membuat perusahaan, kuliah, komunitas, pengajian, dan project tanpa batas.`
-                    : "Membuat aktivitas dan membagi tugas adalah fitur member Plus."}{" "}
+                    : "Aktivitas bersama tim (bagi tugas, laporan, ACC, rapat) khusus member Plus. Aktivitas sendiri tetap gratis."}{" "}
                   Anggota yang Anda undang boleh memakai akun gratis.
                 </p>
                 <Link href="/paket" className="btn-gold mt-3">

@@ -97,7 +97,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const dreams = allDreams.filter((d) => d.status === "active");
   const dreamTitle = (id?: string | null) => allDreams.find((d) => d.id === id)?.title;
   const workOf = (id?: string | null) => works.find((w) => w.id === id);
-  const dreamOf = (a: DailyAction) => dreamTitle(a.dream_id) ?? dreamTitle(workOf(a.work_id)?.dream_id);
+  const dreamOf = (a: DailyAction) => dreamTitle(a.dream_id) ?? dreamTitle(workOf(a.workspace_id)?.dream_id);
 
   const todays = items.filter((a) => a.action_date === today && statusOf(a) !== "closed");
   const overdue = items.filter((a) => a.action_date < today && statusOf(a) === "open");
@@ -114,7 +114,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const Row = ({ a, mode }: { a: DailyAction; mode: "today" | "overdue" | "later" }) => {
     const st = statusOf(a);
     const age = daysBetween(originOf(a), today);
-    const work = workOf(a.work_id)?.name;
+    const work = workOf(a.workspace_id)?.name;
     const meta = [dreamOf(a) && `✨ ${dreamOf(a)}`, (a.followups ?? 0) > 0 && `dilanjutkan ${a.followups}x`, age > 0 && st === "open" && `${age} hari berjalan`].filter(Boolean);
     return (
       <li className={`flex flex-wrap items-center gap-x-3 gap-y-2 py-3 ${mode === "overdue" ? "-mx-2 rounded-xl bg-danger/5 px-2" : ""}`}>
@@ -334,7 +334,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       )}
 
       {/* 2. Rencana aksi + tugas aktivitas, satu daftar. */}
-      <section className="card p-5 lg:p-6">
+      <section id="rencana" className="card scroll-mt-24 p-5 lg:p-6">
         <div className="flex items-center justify-between">
           <h2 className="flex items-center gap-2 font-bold text-heading">
             <CalendarCheck2 className="h-5 w-5 text-brand" /> Yang dikerjakan hari ini

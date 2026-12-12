@@ -45,7 +45,7 @@ export function AssistantForm({ teaser, workIdeas, habitIdeas, highlights, goldB
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <label className="block">
-          <span className="label">Contoh pekerjaan (satu per baris)</span>
+          <span className="label">Contoh aktivitas sendiri (satu per baris)</span>
           <textarea name="work_ideas" rows={8} defaultValue={workIdeas.join("\n")} className="input mt-1 font-mono text-sm" />
         </label>
         <label className="block">

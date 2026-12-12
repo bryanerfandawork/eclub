@@ -12,11 +12,17 @@ export const statusOf = (a: DailyAction) => (a.status === "closed" ? "closed" : 
 export const originOf = (a: DailyAction) => a.origin_date || a.created_at?.slice(0, 10) || a.action_date;
 export const daysBetween = (from: string, to: string) => Math.max(0, Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000));
 
+/**
+ * Pilihan "Bagian dari" untuk rencana harian: Aktivitas sendiri dulu, lalu aktivitas tim yang saya ikuti
+ * (SQL 074 menggabungkan "Pekerjaan & aktivitas" lama ke menu Aktivitas).
+ */
 async function getWorksRaw(): Promise<Work[]> {
   if (isDemoMode) return demoWorks;
-  const supabase = await createClient();
-  const { data, error } = await supabase.from("works").select("id, name, dream_id").eq("archived", false).order("created_at");
-  return error ? [] : ((data ?? []) as Work[]);
+  const { getMyWorkspaces } = await import("./team");
+  const list = (await getMyWorkspaces()).filter((w) => !w.archived);
+  return list
+    .map((w) => ({ id: w.id, name: w.name, dream_id: w.dream_id ?? null, solo: !!w.solo, icon: w.icon ?? null }))
+    .sort((a, b) => Number(b.solo) - Number(a.solo) || a.name.localeCompare(b.name));
 }
 
 async function getHabitsTodayRaw(): Promise<{ habits: HabitItem[]; logs: { habit_id: string; log_date: string }[] }> {
@@ -55,7 +61,7 @@ async function getAssistantStatsRaw(): Promise<AssistantStats> {
     getHabitsToday(),
   ]);
   const workDream = new Map(works.map((w) => [w.id, w.dream_id]));
-  const dreamOf = (a: DailyAction) => a.dream_id || (a.work_id ? workDream.get(a.work_id) : null) || null;
+  const dreamOf = (a: DailyAction) => a.dream_id || (a.workspace_id ? workDream.get(a.workspace_id) : null) || null;
   const due = items.filter((a) => a.action_date <= today);
   const done = due.filter((a) => statusOf(a) === "done");
   const closed = due.filter((a) => statusOf(a) === "closed");
@@ -89,7 +95,7 @@ async function getAssistantStatsRaw(): Promise<AssistantStats> {
       .slice(0, 3),
     byWork: works
       .map((w) => {
-        const mine = due.filter((a) => a.work_id === w.id);
+        const mine = due.filter((a) => a.workspace_id === w.id);
         return { id: w.id, name: w.name, total: mine.length, done: mine.filter((a) => statusOf(a) === "done").length };
       })
       .filter((w) => w.total > 0),

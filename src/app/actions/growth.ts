@@ -51,14 +51,17 @@ export async function addDaily(_: FormState, formData: FormData): Promise<FormSt
     if ((count ?? 0) >= limit)
       return { error: `Paket gratis bisa menambah ${limit} rencana aksi baru per hari. Selesaikan atau lanjutkan yang ada, atau upgrade ke Plus untuk tanpa batas.` };
   }
-  const workId = String(formData.get("work_id") ?? "") || null;
+  // SQL 074: "Bagian dari" = aktivitas (sendiri atau tim). Form lama masih mengirim work_id.
+  const wsRaw = String(formData.get("workspace_id") ?? formData.get("work_id") ?? "");
+  const wsId = /^[0-9a-f-]{36}$/.test(wsRaw) ? wsRaw : null;
   let dreamId = String(formData.get("dream_id") ?? "") || null;
-  if (workId && !dreamId) {
-    const { data } = await supabase.from("works").select("dream_id").eq("id", workId).maybeSingle();
+  if (wsId && !dreamId) {
+    const { data } = await supabase.from("workspaces").select("dream_id").eq("id", wsId).maybeSingle();
     dreamId = (data?.dream_id as string | null) ?? null;
   }
   const row = { title: title.slice(0, 160), action_date: date, dream_id: dreamId };
-  let { error } = await supabase.from("daily_actions").insert({ ...row, work_id: workId, origin_date: date, status: "open" });
+  let { error } = await supabase.from("daily_actions").insert({ ...row, workspace_id: wsId, origin_date: date, status: "open" });
+  if (error) ({ error } = await supabase.from("daily_actions").insert({ ...row, origin_date: date, status: "open" })); // sebelum SQL 074
   if (error) ({ error } = await supabase.from("daily_actions").insert(row)); // sebelum SQL 021
   if (error) return { error: "Gagal menambah rencana aksi. Coba lagi sebentar." };
   revalidateDaily();

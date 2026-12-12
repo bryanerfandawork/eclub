@@ -82,12 +82,15 @@ export type DailyAction = {
   created_at: string;
   /** Kolom SQL 021 (opsional agar tetap jalan sebelum SQL dijalankan). */
   work_id?: string | null;
+  /** SQL 074: rencana ini "Bagian dari" aktivitas mana (pengganti work_id). */
+  workspace_id?: string | null;
   status?: "open" | "done" | "closed";
   origin_date?: string | null;
   followups?: number;
 };
 
-export type Work = { id: string; name: string; dream_id: string | null };
+/** Aktivitas yang bisa dipilih untuk rencana harian (Aktivitas sendiri + aktivitas tim yang saya ikuti). */
+export type Work = { id: string; name: string; dream_id: string | null; solo?: boolean; icon?: string | null };
 export type HabitItem = { id: string; name: string; emoji: string; dream_id?: string | null };
 
 export type LifePlan = {

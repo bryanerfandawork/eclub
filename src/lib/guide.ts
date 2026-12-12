@@ -133,11 +133,11 @@ export const GUIDE: GuideArticle[] = [
     kw: "target jualan penjualan per hari omzet",
   },
   {
-    id: "rutinitas", section: "mimpi", title: "Rutinitas: pekerjaan & kebiasaan", plan: "mix", href: "/rutinitas",
-    summary: "Tulis pekerjaan dan kebiasaan harian, hubungkan ke mimpi, lalu centang di Hari ini.",
-    steps: ["Buka Menu › Rutinitas Harian.", "Tambah pekerjaan dan pilih mimpi yang didukung.", "Tambah kebiasaan kecil, misal Olahraga 15 menit.", "Mulai besok muncul di Hari ini."],
-    tip: "Gratis: 2 kebiasaan. Mulai dari 2 saja, yang penting rutin.",
-    kw: "habit kebiasaan rutin pekerjaan harian",
+    id: "rutinitas", section: "mimpi", title: "Rutinitas: aktivitas & kebiasaan", plan: "mix", href: "/rutinitas",
+    summary: "Tulis aktivitas yang Anda jalani (usaha, kerja, kuliah) dan kebiasaan harian, hubungkan ke mimpi, lalu centang di Hari ini.",
+    steps: ["Buka Menu › Rutinitas Harian.", "Tambah aktivitas sendiri, misal Usaha katering, dan pilih mimpi yang didukung.", "Tambah kebiasaan kecil, misal Olahraga 15 menit.", "Di Hari ini, rencana baru bisa dipilih \"Bagian dari\" aktivitas tersebut."],
+    tip: "Aktivitas sendiri gratis dan juga muncul di menu Aktivitas. Gratis: 2 kebiasaan.",
+    kw: "habit kebiasaan rutin pekerjaan harian aktivitas sendiri bagian dari",
   },
   // ---------- Harian ----------
   {
@@ -235,11 +235,11 @@ export const GUIDE: GuideArticle[] = [
   },
   // ---------- Aktivitas ----------
   {
-    id: "buat-aktivitas", section: "aktivitas", title: "Buat aktivitas & ajak tim", plan: "plus", href: "/tim",
-    summary: "Satu tempat untuk mengatur orang dan pekerjaan: usaha, project, kuliah, komunitas, pengajian, keluarga.",
-    steps: ["Tekan Aktivitas › Buat aktivitas baru, pilih jenisnya.", "Isi nama dan mimpi yang didukung, tekan Buat.", "Tab Anggota: undang lewat username atau bagikan link ke WhatsApp.", "Jadikan orang kepercayaan Pengelola."],
-    tip: "Yang diundang boleh akun Gratis. Pemilik tidak bisa melihat data pribadi anggota.",
-    kw: "tim team project organisasi undang anggota member karyawan kelompok",
+    id: "buat-aktivitas", section: "aktivitas", title: "Aktivitas: sendiri atau bersama tim", plan: "mix", href: "/tim",
+    summary: "Satu tempat untuk semua yang Anda jalani: usaha, kerja, project, kuliah, komunitas, pengajian, keluarga. Mulai sendiri, ajak tim saat perlu.",
+    steps: ["Aktivitas sendiri (gratis): tekan Aktivitas › Tambah aktivitas sendiri, isi nama dan mimpi. Dipakai untuk rencana harian Anda.", "Butuh bantuan orang lain? Buka aktivitasnya, tekan Ajak tim (Plus). Rencana lama tetap tersimpan.", "Atau langsung buat Aktivitas bersama tim, pilih jenisnya, lalu undang lewat username atau link WhatsApp.", "Jadikan orang kepercayaan Pengelola."],
+    tip: "Aktivitas sendiri gratis. Aktivitas bersama tim khusus Plus, tapi yang diundang boleh akun Gratis. Pemilik tidak bisa melihat data pribadi anggota.",
+    kw: "tim team project organisasi undang anggota member karyawan kelompok sendiri pribadi pekerjaan ajak tim",
   },
   {
     id: "tugas", section: "aktivitas", title: "Tugas, checklist & template", plan: "plus", href: "/tim",

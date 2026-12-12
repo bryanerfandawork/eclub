@@ -60,7 +60,7 @@ export async function JourneyUpdate({ compact = false }: { compact?: boolean }) 
     {
       no: 4,
       title: "Rencana & rutinitas",
-      sub: `${income?.plans.length ?? 0} rencana income · pekerjaan & kebiasaan`,
+      sub: `${income?.plans.length ?? 0} rencana income · aktivitas & kebiasaan`,
       href: "/rencana",
       cta: "Perbarui",
       due: incAge === null || incAge > 30 ? "Tinjau rencana income dengan angka terbaru." : null,

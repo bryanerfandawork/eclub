@@ -468,3 +468,13 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Poin pertama dicentang → `started_at` diisi (app `markStarted` + trigger `ws_items_autostart`). `ws_tasks.started_by` diisi trigger dari `auth.uid()`.
 - Tombol "Mulai kerjakan" hanya untuk yang mengerjakan (assignee/helper) atau bila belum ada penanggung jawab. Pemilik/Pengelola melihat "Sedang dikerjakan · dimulai oleh … · jam" atau "Belum mulai dikerjakan oleh …".
 - Kartu Tugas rutin: hari pertama tampil "Jadwal pertama hari ini" (bukan 0/0).
+
+## Aktivitas sendiri: "Pekerjaan" digabung ke Aktivitas (12 Des, SQL 074)
+- Masalah: Langkah 4 punya "Pekerjaan & aktivitas" (tabel `works`, hanya nama + mimpi, dipilih sebagai "Bagian dari" rencana harian), sedangkan menu Aktivitas (`workspaces`) adalah ruang kerja tim. Kata sama, dua hal. Keputusan Ridha: gabung jadi satu Aktivitas.
+- `workspaces.solo = true` = **Aktivitas sendiri**: gratis untuk semua (maks. 12 berjalan), tidak dihitung batas `team_workspace` maupun batas 20 aktivitas tim. Dibuat lewat RPC `ws_create_solo(p_name, p_dream, p_icon)` (kind `activity`, act_type `custom`, kind_label `Pribadi`, ikon default 💼).
+- `/tim/[id]` untuk solo merender `SoloActivity` (components/team/solo-activity.tsx): rencana harian 30 hari, ubah nama/ikon/mimpi, arsip, tombol **Ajak tim** (Plus; `makeTeam` set `solo=false`, lalu tab Anggota). Free melihat tombol ke /fitur-plus.
+- Trigger `ws_solo_guard`: tim tidak bisa diubah jadi solo, solo→tim hanya Plus/staf, buka arsip dibatasi 12. Trigger `ws_solo_member_guard`: tidak ada anggota selain pemilik selama masih solo.
+- `daily_actions.workspace_id` menggantikan `work_id`. Form Hari ini mengirim `workspace_id`; pilihan "Bagian dari" = Aktivitas sendiri + aktivitas tim yang saya ikuti (`getWorks()` di lib/assistant.ts kini dari `getMyWorkspaces`).
+- Migrasi: semua baris `works` (termasuk arsip) → workspace solo + member pemilik; `works.workspace_id` menyimpan pasangannya (idempoten); `daily_actions.workspace_id` diisi dari `work_id`. Tabel `works` tidak dihapus (cadangan), app tidak memakainya lagi.
+- /rutinitas: kartu "Aktivitas Anda" (sendiri + tim) menggantikan "Pekerjaan & aktivitas" dan kartu TeamCard kecil. /tim: kartu solo berlabel "Sendiri", kotak "Aktivitas sendiri (Gratis)" + "Aktivitas bersama tim".
+- Sinkron: landing (kartu fitur Gratis + Plus, section #tim, daftar Gratis, FAQ), plan_features `team_workspace` label "Aktivitas bersama tim", /fitur-plus, guide.ts (rutinitas, buat-aktivitas), DreamLinks (baris Pekerjaan digabung ke baris Aktivitas), cron evening (mimpi dari workspaces).
