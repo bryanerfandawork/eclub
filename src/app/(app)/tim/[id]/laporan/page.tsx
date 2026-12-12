@@ -32,6 +32,7 @@ export default async function ReportPage({ params, searchParams }: { params: Pro
   const query = `dari=${period.from}&sampai=${period.to}&p=${period.key}`;
   const counts: Record<string, number | null> = {
     orang: r.people.length,
+    jam: r.work.people.length,
     bagian: r.areas.length,
     selesai: r.done.length,
     telat: r.late.length + r.open.length,

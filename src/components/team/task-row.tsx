@@ -5,6 +5,7 @@ import { PendingButton } from "@/components/pending-button";
 import { daysBetween } from "@/lib/assistant";
 import { tanggalPendek as tanggal } from "@/lib/format";
 import { isLate, type TeamTask } from "@/lib/team";
+import { fmtDurShort } from "@/lib/worktime";
 
 /** Satu baris tugas tim: centang selesai, lanjut besok, dan buka detail (komentar). */
 export function TaskRow({
@@ -16,6 +17,7 @@ export function TaskRow({
   comments = 0,
   section,
   items,
+  start = false,
 }: {
   t: TeamTask;
   today: string;
@@ -30,6 +32,8 @@ export function TaskRow({
   section?: string;
   /** Checklist: selesai / total. */
   items?: { done: number; total: number };
+  /** Saya yang mengerjakan → tampilkan tombol hijau "Mulai" (timer kerja, SQL 076). */
+  start?: boolean;
 }) {
   const done = t.status === "done";
   /** Menunggu ACC atasan (SQL 066). */
@@ -53,7 +57,9 @@ export function TaskRow({
     t.due_date && `tenggat ${tanggal(t.due_date)}`,
     late > 0 && `tertunda ${late} hari`,
     t.followups > 0 && `dilanjutkan ${t.followups}x`,
+    (t.work_seconds ?? 0) > 0 && `⏱ ${fmtDurShort(t.work_seconds ?? 0)}`,
   ].filter(Boolean);
+  const showStart = start && t.status === "open" && !t.started_at && t.plan_date <= today;
   return (
     <li className={`flex flex-wrap items-center gap-x-3 gap-y-2 py-3 ${red ? "-mx-2 rounded-xl bg-danger/5 px-2" : ""}`}>
       {review ? (
@@ -90,6 +96,14 @@ export function TaskRow({
         <Link href={`/tim/${t.workspace_id}/tugas/${t.id}`} className="flex items-center gap-1 text-xs font-semibold text-muted hover:text-brand">
           <MessageCircle className="h-4 w-4" /> {comments}
         </Link>
+      )}
+      {showStart && (
+        <form action={setTaskStatus}>
+          <input type="hidden" name="id" value={t.id} />
+          <input type="hidden" name="to" value="start" />
+          <input type="hidden" name="go" value="1" />
+          <PendingButton className="rounded-lg bg-success px-3 py-1.5 text-xs font-bold text-white shadow-sm ring-2 ring-success/25">▶ Mulai</PendingButton>
+        </form>
       )}
       {canAct && t.status === "open" && t.plan_date <= today && !t.repeat_id && (
         <form action={setTaskStatus}>

@@ -34,6 +34,8 @@ export type Workspace = {
   /** SQL 074: Aktivitas sendiri (pribadi, tanpa tim). */
   solo?: boolean;
   dream_id?: string | null;
+  /** SQL 076: tugas selesai pindah ke Arsip otomatis. next = besoknya, now = langsung, off = manual. */
+  auto_archive?: "next" | "now" | "off";
 };
 export type MyWorkspace = Workspace & { role: WsRole; open: number; mine: number; late: number };
 export type Person = { user_id: string; full_name: string | null; username: string | null; role: WsRole; status: "invited" | "active"; joined_at: string | null; /** Plus aktif (SQL 027). */ plus?: boolean };
@@ -78,6 +80,10 @@ export type TeamTask = {
   repeat_date?: string | null;
   /** SQL 066: ACC atasan. */
   need_approval?: boolean;
+  /** SQL 076: dikembalikan dari arsip (tidak diarsip otomatis lagi) + total waktu pengerjaan (detik). */
+  archive_hold?: boolean;
+  archived_at?: string | null;
+  work_seconds?: number;
   review_at?: string | null;
   submitted_by?: string | null;
   reviewed_by?: string | null;
@@ -177,6 +183,8 @@ export const runRepeats = cache(async () => {
   if (!user) return;
   const supabase = await createClient();
   await supabase.rpc("ws_repeat_run", { p_ws: null });
+  // SQL 076: tugas selesai kemarin pindah ke Arsip + timer yang lupa dihentikan ditutup (maks 12 jam).
+  await supabase.rpc("ws_tidy", { p_ws: null });
 });
 
 export const getMyWorkspaces = cache(async (): Promise<MyWorkspace[]> => {
@@ -221,7 +229,11 @@ export async function getWorkspace(id: string) {
   const [{ data: ws }, { data: people }, { data: tasks }, sec, gl, rp] = await Promise.all([
     supabase.from("workspaces").select("*").eq("id", id).maybeSingle(),
     supabase.rpc("ws_people", { p_ws: id }),
-    supabase.from("ws_tasks").select("*").eq("workspace_id", id).order("plan_date").order("created_at").limit(1000),
+    // Tugas aktif semuanya; arsip cukup yang terbaru (tugas rutin bisa menumpuk ratusan).
+    Promise.all([
+      supabase.from("ws_tasks").select("*").eq("workspace_id", id).eq("archived", false).order("plan_date").order("created_at").limit(1500),
+      supabase.from("ws_tasks").select("*").eq("workspace_id", id).eq("archived", true).order("updated_at", { ascending: false }).limit(600),
+    ]).then(([a, b]) => ({ data: [...(a.data ?? []), ...(b.data ?? [])] })),
     supabase.from("ws_sections").select("*").eq("workspace_id", id).eq("archived", false).order("sort").order("created_at"),
     supabase.from("ws_goals").select("*").eq("workspace_id", id).neq("status", "dropped").order("created_at"),
     supabase.from("ws_repeats").select("*").eq("workspace_id", id).order("active", { ascending: false }).order("created_at"),

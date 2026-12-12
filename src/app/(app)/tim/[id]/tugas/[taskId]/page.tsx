@@ -25,13 +25,15 @@ import { TaskMoneyCard } from "@/components/team/task-money";
 import { FinishTask } from "@/components/team/finish";
 import { moneyCats, moneyOn } from "@/lib/ws-money";
 import { getTaskMoney, getWsMoney } from "@/lib/ws-money-server";
+import { getTaskLogs } from "@/lib/worktime-server";
+import { TaskTimerCard, TimerControls } from "@/components/team/work-timer";
 
 export const metadata = { title: "Tugas" };
 
 const STATUS = { open: "Berjalan", done: "Selesai", closed: "Dibatalkan", review: "Menunggu ACC" } as const;
 const waktu = (iso: string) => new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
 
-export default async function TaskPage({ params, searchParams }: { params: Promise<{ id: string; taskId: string }>; searchParams: Promise<{ selesai?: string; belum?: string; bukti?: string; uang?: string }> }) {
+export default async function TaskPage({ params, searchParams }: { params: Promise<{ id: string; taskId: string }>; searchParams: Promise<{ selesai?: string; belum?: string; bukti?: string; uang?: string; rangkuman?: string }> }) {
   const [{ id, taskId }, sp] = await Promise.all([params, searchParams]);
   const data = await getTask(id, taskId);
   // Tugas yang sudah dihapus (atau tidak bisa dibuka lagi): pesan ramah, bukan "halaman tidak ditemukan".
@@ -91,6 +93,9 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   // Aktivitas sendiri (SQL 074): tetap satu ketukan, tanpa isian Pekerjaan Selesai.
   const solo = !!ws.solo;
   const accTask = manage ? await accPerTask(ws, role) : false;
+  // Timer kerja (SQL 076): null = SQL belum dijalankan (pakai tombol Mulai lama).
+  const logs = await getTaskLogs(t.id);
+  const canTime = logs !== null && (mine || !t.assignee_id);
 
   const Btn = ({ to, children, tone = "ghost" }: { to: string; children: React.ReactNode; tone?: "ghost" | "primary" }) => (
     <form action={setTaskStatus}>
@@ -233,10 +238,18 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
               <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-4">
                 {t.status === "open" ? (
                   <>
-                    {canStart && (
-                      <Btn to="start">
-                        <Play className="h-4 w-4" /> Mulai kerjakan
-                      </Btn>
+                    {canTime ? (
+                      <TimerControls task={t.id} logs={logs ?? []} me={me} started={started} />
+                    ) : (
+                      canStart && (
+                        <form action={setTaskStatus}>
+                          <input type="hidden" name="id" value={t.id} />
+                          <input type="hidden" name="to" value="start" />
+                          <PendingButton className="btn-start px-4 py-2 text-sm">
+                            <Play className="h-4 w-4" /> Mulai kerjakan
+                          </PendingButton>
+                        </form>
+                      )
                     )}
                     {left === 0 &&
                       (solo ? (
@@ -299,6 +312,9 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
               </div>
             )}
           </section>
+          {logs !== null && (
+            <TaskTimerCard title={t.title} logs={logs} me={me} nameOf={(u) => personName(person(u))} open={t.status === "open"} justFinished={sp.rangkuman === "1"} />
+          )}
           {rule && rStats && (
             <section className="rounded-2xl border border-gold/50 bg-gold-soft/50 p-4">
               <div className="flex items-start justify-between gap-2">

@@ -164,7 +164,7 @@ export async function reportPptx(r: ActivityReport): Promise<Buffer> {
   };
   const taskRows = (list: ReportTask[], kind: "done" | "late" | "open"): Cell[][] =>
     list.slice(0, 52).map((t) => {
-      const name = { text: `${t.important ? "❗ " : ""}${t.title}${t.items ? `  ·  ${t.items}` : ""}${t.acc ? `  ·  ${t.acc}` : ""}` };
+      const name = { text: `${t.important ? "❗ " : ""}${t.title}${t.items ? `  ·  ${t.items}` : ""}${t.time ? `  ·  ⏱ ${t.time}` : ""}${t.acc ? `  ·  ${t.acc}` : ""}` };
       const last: Cell =
         kind === "done"
           ? t.proof
@@ -178,6 +178,22 @@ export async function reportPptx(r: ActivityReport): Promise<Buffer> {
   const taskHead = (kind: "done" | "late" | "open") => ["Tugas", "Dikerjakan", r.ws.level, kind === "done" ? "Selesai" : "Tenggat", kind === "done" ? "Bukti" : kind === "late" ? "Terlambat" : "Status"];
   const TW = [5.2, 2.3, 2.0, 1.3, 1.53];
   const blocks: Block[] = [];
+  if (show("jam") && r.work.people.length) {
+    blocks.push({
+      title: "Jam kerja per orang",
+      note: r.work.total ? `total ${r.work.total}` : undefined,
+      head: ["Nama", "Total jam kerja", "Hari kerja", "Rata-rata/hari", "Tugas"],
+      rows: r.work.people.map((x) => [{ text: x.name, options: { bold: true } }, { text: x.hours, options: { bold: true, color: C.success } }, { text: String(x.days) }, { text: x.avg }, { text: String(x.tasks) }]),
+      colW: [4.5, 2.6, 1.8, 2.0, 1.43],
+    });
+    blocks.push({
+      title: "Presensi harian",
+      note: "mulai pertama · selesai terakhir · total tanpa jeda",
+      head: ["Tanggal", "Nama", "Mulai", "Selesai", "Total", "Tugas"],
+      rows: r.work.days.slice(0, 120).map((d) => [{ text: d.day.split("-").reverse().join("/") }, { text: d.name }, { text: d.first }, { text: d.last }, { text: d.auto ? `${d.total} *` : d.total, options: d.auto ? { color: C.danger } : {} }, { text: String(d.tasks) }]),
+      colW: [1.8, 4.0, 1.5, 2.0, 1.83, 1.2],
+    });
+  }
   if (show("selesai")) blocks.push({ title: "Tugas selesai", note: `${r.done.length} tugas`, head: taskHead("done"), rows: taskRows(r.done, "done"), colW: TW });
   if (show("telat")) {
     blocks.push({ title: "Tugas terlambat", note: r.late.length ? `${r.late.length} tugas` : undefined, head: taskHead("late"), rows: r.late.length ? taskRows(r.late, "late") : [[{ text: "Tidak ada tugas terlambat. Mantap! 👏", options: { colspan: 5, color: C.success, bold: true } }]], colW: TW });
