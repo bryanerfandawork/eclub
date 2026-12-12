@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Archive, ArrowLeft, FileDown, CheckCircle2, Circle, Link2, LogOut, Settings2, Sparkles, Target, Trash2, UserMinus } from "lucide-react";
-import { archiveFinished, archiveTask, archiveWorkspace, decideDelete, deleteSection, removeMember, renameSection, resetInviteLink, setMemberRole, updateGoal } from "@/app/actions/team";
+import { archiveFinished, archiveTask, archiveWorkspace, decideDelete, deleteSection, moveSection, removeMember, renameSection, resetInviteLink, setAutoArchive, setMemberRole, updateGoal } from "@/app/actions/team";
+import { getMyRunning, getWsLogs } from "@/lib/worktime-server";
+import { RunningBar } from "@/components/team/work-timer";
+import { attendance, clock, fmtDur, fmtDurShort, secondsByUser } from "@/lib/worktime";
 import { ProgressBar } from "@/components/ui";
 import { PendingButton } from "@/components/pending-button";
 import { ShareRef } from "@/components/share-ref";
@@ -69,7 +72,7 @@ export default async function WorkspacePage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ tab?: string; lihat?: string; baru?: string; gabung?: string; p?: string; v?: string; cal?: string; d?: string; q?: string }>;
+  searchParams: Promise<{ tab?: string; lihat?: string; baru?: string; gabung?: string; p?: string; v?: string; cal?: string; d?: string; q?: string; n?: string }>;
 }) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const data = await getWorkspace(id);
@@ -100,6 +103,12 @@ export default async function WorkspacePage({
   const nameOf = (uid: string | null) => (uid ? personName(people.find((p) => p.user_id === uid)) : "Belum ditentukan");
   const secName = (sid?: string | null) => sections?.find((s) => s.id === sid)?.name;
   const live = tasks.filter((t) => !t.archived);
+  // Arsip (SQL 076): terbaru di atas, 100 dulu supaya ringan.
+  const archived = tasks.filter((t) => t.archived).sort((a, b) => (b.archived_at ?? b.done_at ?? b.updated_at).localeCompare(a.archived_at ?? a.done_at ?? a.updated_at));
+  const canSort = manage && !ws.archived && view !== "saya" && (sections?.length ?? 0) > 1;
+  const archShow = Math.min(2000, Math.max(100, Number(sp.n) || 100));
+  // Timer kerja (SQL 076): timer saya yang sedang berjalan.
+  const running = await getMyRunning();
   const late = live.filter((t) => isLate(t, today)).sort(byPriority);
   // Permintaan izin hapus dari Pengelola (SQL 052).
   const delReq = owner
@@ -145,7 +154,7 @@ export default async function WorkspacePage({
       ? ((await getTemplates(id, "checklist")) ?? []).map((x) => ({ id: x.id, name: x.name, items: x.data.items ?? [] }))
       : undefined;
   const row = (t: TeamTask, withSection = false) => (
-    <TaskRow key={t.id} t={t} today={today} canAct={manage || onTask(t, me)} who={whoLabel(t, nameOf)} comments={comments[t.id] ?? 0} section={withSection ? secName(t.section_id) : undefined} items={items[t.id]} />
+    <TaskRow key={t.id} t={t} today={today} canAct={manage || onTask(t, me)} who={whoLabel(t, nameOf)} comments={comments[t.id] ?? 0} section={withSection ? secName(t.section_id) : undefined} items={items[t.id]} start={!t.archived && onTask(t, me)} />
   );
 
   return (
@@ -400,9 +409,10 @@ export default async function WorkspacePage({
         </div>
       )}
 
+      {tab === "tugas" && running && <RunningBar r={running} back={`/tim/${id}?tab=tugas`} />}
       {tab === "tugas" && board && sections !== null && <Board />}
       {tab === "tugas" && calendar && sections !== null && (
-        <TeamCalendar ws={id} tasks={live} today={today} me={me} mode={sp.cal} at={sp.d} mineOnly={view === "saya"} nameOf={(t) => whoLabel(t, nameOf)} />
+        <TeamCalendar ws={id} tasks={tasks} today={today} me={me} mode={sp.cal} at={sp.d} mineOnly={view === "saya"} nameOf={(t) => whoLabel(t, nameOf)} />
       )}
 
       {tab === "diskusi" && <Discussion />}
@@ -443,28 +453,44 @@ export default async function WorkspacePage({
 
             {view === "arsip" ? (
               <section className="card p-5 lg:p-6">
-                <h2 className="font-bold text-heading">Arsip ({tasks.filter((t) => t.archived).length})</h2>
+                <h2 className="font-bold text-heading">Arsip ({archived.length}{archived.length >= 600 ? "+" : ""})</h2>
                 <p className="mt-0.5 text-xs text-muted">
-                  Tugas di sini tidak terhapus: tetap tersimpan, dihitung di Progres, dan ikut di <Link href={`/tim/${id}/laporan`} className="font-semibold text-brand">Laporan siap unduh ›</Link>
+                  {ws.auto_archive === "off"
+                    ? "Arsip otomatis dimatikan. Arsipkan manual tugas yang sudah selesai."
+                    : ws.auto_archive === "now"
+                      ? "Tugas yang selesai (dan sudah di-ACC bila perlu ACC) langsung pindah ke sini."
+                      : "Tugas yang selesai (dan sudah di-ACC bila perlu ACC), dibatalkan, atau terlewat pindah ke sini sendiri keesokan harinya."}{" "}
+                  Tidak terhapus: tetap dihitung di Progres dan ikut di <Link href={`/tim/${id}/laporan`} className="font-semibold text-brand">Laporan siap unduh ›</Link>
+                  {owner && (
+                    <>
+                      {" "}
+                      <Link href={`/tim/${id}?tab=pengaturan#arsip`} className="font-semibold text-brand">Atur arsip otomatis ›</Link>
+                    </>
+                  )}
                 </p>
+                {archived.length === 0 && <p className="mt-3 text-sm text-muted">Belum ada tugas di arsip.</p>}
                 <div className="mt-1 divide-y divide-line">
-                  {tasks
-                    .filter((t) => t.archived)
-                    .sort((a, b) => b.updated_at.localeCompare(a.updated_at))
-                    .map((t) => (
-                      <div key={t.id} className="flex items-center gap-2">
-                        <ul className="min-w-0 flex-1">{row(t, true)}</ul>
-                        {manage && (
-                          <form action={archiveTask}>
-                            <input type="hidden" name="ws" value={id} />
-                            <input type="hidden" name="id" value={t.id} />
-                            <input type="hidden" name="restore" value="1" />
-                            <PendingButton className="text-xs font-semibold text-brand">Kembalikan</PendingButton>
-                          </form>
-                        )}
-                      </div>
-                    ))}
+                  {archived.slice(0, archShow).map((t) => (
+                    <div key={t.id} className="flex items-center gap-2">
+                      <ul className="min-w-0 flex-1">{row(t, true)}</ul>
+                      {manage && (
+                        <form action={archiveTask}>
+                          <input type="hidden" name="ws" value={id} />
+                          <input type="hidden" name="id" value={t.id} />
+                          <input type="hidden" name="restore" value="1" />
+                          <PendingButton className="shrink-0 rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-brand hover:border-gold" title="Kembalikan ke daftar tugas aktif">
+                            ↩ Ke aktif
+                          </PendingButton>
+                        </form>
+                      )}
+                    </div>
+                  ))}
                 </div>
+                {archived.length > archShow && (
+                  <Link href={`/tim/${id}?tab=tugas&lihat=arsip&n=${archShow + 100}`} className="mt-3 inline-block text-sm font-semibold text-brand">
+                    Tampilkan lebih banyak ({archived.length - archShow} lagi) ›
+                  </Link>
+                )}
               </section>
             ) : (
               <>
@@ -490,8 +516,26 @@ export default async function WorkspacePage({
                           {sec.id ? "📌 " : ""}
                           {sec.name}
                         </h2>
-                        <span className="shrink-0 text-xs font-medium text-muted">
+                        <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-muted">
                           {doneN}/{countable} selesai
+                          {canSort && sec.id && (
+                            <>
+                              {(["up", "down"] as const).map((dir) => {
+                                const idx = sections!.findIndex((x) => x.id === sec.id);
+                                const off = dir === "up" ? idx === 0 : idx === sections!.length - 1;
+                                return (
+                                  <form key={dir} action={moveSection}>
+                                    <input type="hidden" name="ws" value={id} />
+                                    <input type="hidden" name="id" value={sec.id} />
+                                    <input type="hidden" name="dir" value={dir} />
+                                    <PendingButton disabled={off} className="ml-0.5 grid h-7 w-7 place-items-center rounded-lg border border-line bg-white text-sm text-heading hover:border-gold disabled:opacity-30" title={dir === "up" ? `Naikkan ${L.toLowerCase()} ini` : `Turunkan ${L.toLowerCase()} ini`} aria-label={dir === "up" ? "Naikkan" : "Turunkan"}>
+                                      {dir === "up" ? "▲" : "▼"}
+                                    </PendingButton>
+                                  </form>
+                                );
+                              })}
+                            </>
+                          )}
                         </span>
                       </div>
                       {countable > 0 && (
@@ -512,7 +556,15 @@ export default async function WorkspacePage({
                         <>
                           <AddTaskForm ws={id} me={me} today={today} people={pickPeople} sections={sectionOpts} goals={goalOpts} section={sec.id} collapsed level={L} collab={collab} templates={checkTpls} acc={accTask} />
                           <details className="mt-2 text-xs">
-                            <summary className="cursor-pointer text-muted hover:text-heading">Ubah / hapus {L.toLowerCase()}</summary>
+                            <summary className="cursor-pointer text-muted hover:text-heading">Ubah / urutkan / hapus {L.toLowerCase()}</summary>
+                            {sections!.findIndex((x) => x.id === sec.id) > 0 && (
+                              <form action={moveSection} className="mt-2">
+                                <input type="hidden" name="ws" value={id} />
+                                <input type="hidden" name="id" value={sec.id} />
+                                <input type="hidden" name="dir" value="top" />
+                                <PendingButton className="rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-heading hover:border-gold">⏫ Jadikan paling atas (prioritas)</PendingButton>
+                              </form>
+                            )}
                             <div className="mt-2 flex items-center gap-1.5">
                               <form action={renameSection} className="flex flex-1 gap-1.5">
                                 <input type="hidden" name="ws" value={id} />
@@ -634,6 +686,31 @@ export default async function WorkspacePage({
           )}
           {!ws.archived && <WsMoneyCard ws={id} kind={ws.kind} plus={ownerPlus} />}
           {!ws.archived && <WsManagedCard ws={id} />}
+          {"auto_archive" in ws && (
+            <section className="card h-fit scroll-mt-24 p-5" id="arsip">
+              <h2 className="font-bold text-heading">🗄️ Arsip otomatis</h2>
+              <p className="mt-1 text-sm text-muted">Tugas yang sudah selesai (dan sudah di-ACC bila perlu ACC), dibatalkan, atau terlewat pindah sendiri ke tab Arsip supaya daftar tidak menumpuk. Bisa dikembalikan ke aktif kapan saja.</p>
+              <form action={setAutoArchive} className="mt-3 space-y-2">
+                <input type="hidden" name="ws" value={id} />
+                {(
+                  [
+                    ["next", "Besoknya (disarankan)", "Hari ini tim masih melihat yang sudah beres. Tengah malam pindah ke Arsip."],
+                    ["now", "Langsung setelah selesai", "Daftar paling bersih."],
+                    ["off", "Manual", "Saya arsipkan sendiri."],
+                  ] as const
+                ).map(([v, l, d]) => (
+                  <label key={v} className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-line p-3 text-sm has-[:checked]:border-brand has-[:checked]:bg-brand/5">
+                    <input type="radio" name="mode" value={v} defaultChecked={(ws.auto_archive ?? "next") === v} className="mt-0.5 accent-[var(--color-brand)]" />
+                    <span>
+                      <b className="block text-heading">{l}</b>
+                      <span className="text-xs text-muted">{d}</span>
+                    </span>
+                  </label>
+                ))}
+                <PendingButton className="btn-primary px-4 py-2 text-sm">Simpan</PendingButton>
+              </form>
+            </section>
+          )}
           {parentInfo !== undefined && !ws.archived && <ParentCard ws={id} info={parentInfo} choices={parentInfo ? [] : await getParentChoices(id, await getMyWorkspaces())} plus={ownerPlus} />}
           <section className="card h-fit p-5">
             <h2 className="font-bold text-heading">{ws.archived ? "Aktifkan lagi" : "Arsipkan"}</h2>
@@ -702,7 +779,8 @@ export default async function WorkspacePage({
                           <form action={setTaskStatus} className="mt-2">
                             <input type="hidden" name="id" value={t.id} />
                             <input type="hidden" name="to" value={c.k === "todo" ? "start" : "done"} />
-                            <PendingButton className={`w-full rounded-lg py-1.5 text-xs font-semibold ${c.k === "todo" ? "border border-line text-heading hover:border-gold" : "bg-success/10 text-success hover:bg-success/20"}`}>
+                            {c.k === "todo" && <input type="hidden" name="go" value="1" />}
+                            <PendingButton className={`w-full rounded-lg py-1.5 text-xs font-semibold ${c.k === "todo" ? "bg-success font-bold text-white shadow-sm ring-2 ring-success/25 hover:brightness-110" : "border border-success/40 bg-white text-success hover:bg-success/10"}`}>
                               {c.k === "todo" ? "▶ Mulai kerjakan" : "✓ Selesai"}
                             </PendingButton>
                           </form>
@@ -776,9 +854,14 @@ export default async function WorkspacePage({
   }
 
   /** Tab Progres: rapor periode (minggu/bulan/semua), perlu tindakan, per tahapan, per orang, target tim, hasil untuk mimpi. */
-  function Progress() {
+  async function Progress() {
     const p = ["bulan", "semua"].includes(sp.p ?? "") ? sp.p! : "minggu";
     const from = periodStart(today, p);
+    // Timer kerja (SQL 076): jam kerja & presensi per orang. Anggota biasa hanya melihat miliknya sendiri.
+    const logsAll = await getWsLogs(id, from < "2000-01-01" ? todayJakarta(-365) : from, today);
+    const logs = logsAll ? (manage ? logsAll : logsAll.filter((l) => l.user_id === me)) : null;
+    const workBy = logs ? [...secondsByUser(logs)].sort((a, b) => b[1] - a[1]) : [];
+    const att = logs ? attendance(logs) : [];
     const dayOf = (t: TeamTask) => (t.status === "done" ? jktDay(t.done_at) : t.status === "closed" ? jktDay(t.updated_at) : (t.due_date ?? t.plan_date));
     const inPeriod = tasks.filter((t) => {
       const d = dayOf(t);
@@ -863,6 +946,74 @@ export default async function WorkspacePage({
                   </li>
                 ))}
               </ul>
+            </section>
+          )}
+
+          {logs && (
+            <section className="card p-5 lg:p-6" id="jam-kerja">
+              <h2 className="font-bold text-heading">⏱️ Jam kerja & presensi</h2>
+              <p className="mt-0.5 text-xs text-muted">
+                Dari timer &quot;Mulai kerjakan&quot; sampai &quot;Pekerjaan Selesai&quot; (jeda tidak dihitung).{manage ? "" : " Anda hanya melihat jam kerja Anda sendiri."}
+              </p>
+              {workBy.length === 0 ? (
+                <p className="mt-3 text-sm text-muted">Belum ada jam kerja tercatat di periode ini. Minta tim menekan tombol hijau <b>Mulai kerjakan</b> saat mulai mengerjakan tugas.</p>
+              ) : (
+                <>
+                  <ul className="mt-2 divide-y divide-line">
+                    {workBy.map(([uid, sec]) => {
+                      const days = new Set(att.filter((a) => a.user_id === uid).map((a) => a.day)).size;
+                      const run = att.some((a) => a.user_id === uid && a.running);
+                      return (
+                        <li key={uid} className="flex items-center gap-3 py-2.5 text-sm">
+                          <span className="min-w-0 flex-1 truncate text-heading">
+                            {run && <span className="mr-1 inline-block h-2 w-2 animate-pulse rounded-full bg-success align-middle" aria-label="sedang bekerja" />}
+                            {uid === me ? "Saya" : nameOf(uid)}
+                          </span>
+                          <span className="shrink-0 text-right text-xs text-muted">
+                            <b className="text-sm text-heading">{fmtDur(sec, false)}</b>
+                            <span className="block">
+                              {days} hari kerja · rata-rata {fmtDurShort(days ? sec / days : 0)}/hari
+                            </span>
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <details className="mt-3 text-sm">
+                    <summary className="cursor-pointer font-semibold text-brand">Lihat presensi harian ({att.length})</summary>
+                    <div className="mt-2 overflow-x-auto">
+                      <table className="w-full min-w-[420px] text-left text-xs">
+                        <thead className="text-muted">
+                          <tr>
+                            <th className="py-1.5 pr-2 font-semibold">Tanggal</th>
+                            <th className="py-1.5 pr-2 font-semibold">Nama</th>
+                            <th className="py-1.5 pr-2 font-semibold">Mulai</th>
+                            <th className="py-1.5 pr-2 font-semibold">Selesai</th>
+                            <th className="py-1.5 pr-2 font-semibold">Total kerja</th>
+                            <th className="py-1.5 font-semibold">Tugas</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-line">
+                          {att.slice(0, 300).map((a) => (
+                            <tr key={`${a.user_id}-${a.day}`}>
+                              <td className="py-1.5 pr-2 whitespace-nowrap">{tanggalPendek(a.day)}</td>
+                              <td className="py-1.5 pr-2 text-heading">{a.user_id === me ? "Saya" : nameOf(a.user_id)}</td>
+                              <td className="py-1.5 pr-2">{clock(a.first)}</td>
+                              <td className="py-1.5 pr-2">{a.running ? <span className="font-semibold text-success">masih bekerja</span> : clock(a.last)}</td>
+                              <td className="py-1.5 pr-2 font-semibold text-heading">
+                                {fmtDurShort(a.seconds)}
+                                {a.auto && <span className="ml-1 font-normal text-danger" title="Timer lupa dihentikan, dihitung maksimal 12 jam">⚠</span>}
+                              </td>
+                              <td className="py-1.5">{a.tasks}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <p className="mt-2 text-[11px] text-muted">⚠ = timer lupa dihentikan, dihitung maksimal 12 jam. Rinciannya ikut di Laporan siap unduh (PDF/PowerPoint).</p>
+                  </details>
+                </>
+              )}
             </section>
           )}
 

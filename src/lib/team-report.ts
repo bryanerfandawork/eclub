@@ -10,6 +10,8 @@ import { cashFlowRange, getScopes, pl } from "./finance-report";
 import { catInfo } from "./finance";
 import { getDeal } from "./project-money-server";
 import { todayJakarta } from "./format";
+import { getWsLogs } from "./worktime-server";
+import { attendance, clock, fmtDur, fmtDurShort, secondsByUser } from "./worktime";
 
 /**
  * Laporan Aktivitas siap unduh (PDF / PowerPoint): rangkuman satu Aktivitas untuk satu periode.
@@ -18,6 +20,7 @@ import { todayJakarta } from "./format";
 
 export const REPORT_PARTS = [
   ["orang", "Per orang"],
+  ["jam", "Jam kerja & presensi"],
   ["bagian", "Per bagian / tahapan"],
   ["selesai", "Daftar tugas selesai"],
   ["telat", "Tugas terlambat & belum selesai"],
@@ -36,7 +39,7 @@ export { reportPeriod, type PeriodKey } from "./team-report-period";
 import { reportPeriod } from "./team-report-period";
 const addDays = (d: string, n: number) => new Date(Date.parse(d + "T00:00:00Z") + n * 86_400_000).toISOString().slice(0, 10);
 
-export type ReportTask = { title: string; who: string; area: string | null; date: string | null; due: string | null; proof: string | null; lateDays: number; acc: string | null; items: string | null; important: boolean };
+export type ReportTask = { title: string; who: string; area: string | null; date: string | null; due: string | null; proof: string | null; lateDays: number; acc: string | null; items: string | null; important: boolean; /** Lama pengerjaan dari timer (SQL 076). */ time: string | null };
 export type ActivityReport = NonNullable<Awaited<ReturnType<typeof buildActivityReport>>>;
 
 /** Boleh unduh laporan? Plus (atau pemilik aktivitasnya Plus). */
@@ -105,6 +108,7 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
       acc: t.reviewed_by ? `ACC ${nameOf(t.reviewed_by)}${t.review_count ? ` · ${t.review_count}x dikembalikan` : ""}` : null,
       items: itemLine(t.id),
       important: !!t.important,
+      time: (t.work_seconds ?? 0) > 0 ? fmtDurShort(t.work_seconds ?? 0) : null,
     };
   };
 
@@ -292,6 +296,22 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
     ).sort((a, b) => b.late - a.late);
   }
 
+  // Jam kerja & presensi dari timer "Mulai kerjakan" (SQL 076). Data dibaca sesuai hak pengguna.
+  const logs = (await getWsLogs(wsId, from, to)) ?? [];
+  const att = attendance(logs);
+  const work = {
+    total: logs.length ? fmtDur([...secondsByUser(logs).values()].reduce((a, b) => a + b, 0), false) : null,
+    people: [...secondsByUser(logs)]
+      .sort((a, b) => b[1] - a[1])
+      .map(([uid, sec]) => {
+        const days = new Set(att.filter((a) => a.user_id === uid).map((a) => a.day)).size;
+        return { name: nameOf(uid), hours: fmtDur(sec, false), days, avg: fmtDurShort(days ? sec / days : 0), tasks: new Set(logs.filter((l) => l.user_id === uid).map((l) => l.task_id)).size };
+      }),
+    days: att
+      .slice(0, 400)
+      .map((a) => ({ day: a.day, name: nameOf(a.user_id), first: clock(a.first), last: a.running ? "masih bekerja" : clock(a.last), total: fmtDurShort(a.seconds), tasks: a.tasks, auto: a.auto })),
+  };
+
   // Sorotan otomatis (kalimat pendek, tanpa AI).
   const highlights: string[] = [];
   if (doneIn.length) highlights.push(`${doneIn.length} tugas selesai${onTime !== null ? `, ${onTime}% tepat waktu` : ""}.`);
@@ -300,6 +320,7 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
   if (late.length) highlights.push(`${late.length} tugas terlambat perlu perhatian.`);
   else if (openAll.length) highlights.push("Tidak ada tugas yang terlambat. Pertahankan!");
   if (review.length) highlights.push(`${review.length} tugas menunggu ACC.`);
+  if (work.total) highlights.push(`Total jam kerja tercatat: ${work.total}${work.people[0] ? ` (terbanyak ${work.people[0].name}, ${work.people[0].hours})` : ""}.`);
   const weakRoutine = routines.find((r) => r.pct < 70);
   if (weakRoutine) highlights.push(`Tugas rutin "${weakRoutine.title}" baru ${weakRoutine.pct}% konsisten.`);
   if (finance) highlights.push(`Keuangan: masuk ${finance.income.toLocaleString("id-ID")}, keluar ${finance.expense.toLocaleString("id-ID")}.`);
@@ -317,6 +338,7 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
     summary: { done: doneIn.length, open: notLate.length, late: late.length, review: review.length, closed: closedIn.length, created: createdIn, pct, onTime, lateDone: lateDone.length, pointsDone },
     highlights,
     people: perPerson,
+    work,
     areas,
     done: doneIn.sort((a, b) => (b.done_at ?? "").localeCompare(a.done_at ?? "")).map((t) => toRow(t, "done")),
     late: late.sort((a, b) => (a.due_date ?? a.plan_date).localeCompare(b.due_date ?? b.plan_date)).map((t) => toRow(t, "late")),

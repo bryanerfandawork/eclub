@@ -91,7 +91,7 @@ const taskCols = (kind: "done" | "late" | "open", level: string): Col<ReportTask
           {t.important ? "! " : ""}
           {clean(t.title)}
         </Text>
-        {t.items || t.acc ? <Text style={{ ...s.muted, fontSize: 7.5 }}>{[t.items, t.acc].filter(Boolean).join(" · ")}</Text> : null}
+        {t.items || t.acc || t.time ? <Text style={{ ...s.muted, fontSize: 7.5 }}>{[t.items, t.time && `dikerjakan ${t.time}`, t.acc].filter(Boolean).join(" · ")}</Text> : null}
       </View>
     ),
   },
@@ -220,6 +220,37 @@ function ReportDoc({ r }: { r: ActivityReport }) {
                 <Bar pct={g.pct} color={g.achieved ? C.success : C.gold} />
               </View>
             ))}
+          </Section>
+        )}
+
+        {show("jam") && r.work.people.length > 0 && (
+          <Section title="Jam kerja & presensi" note={`total ${clean(r.work.total ?? "-")} · dari timer Mulai kerjakan`}>
+            <Table
+              rows={r.work.people}
+              empty=""
+              cols={[
+                { label: "Nama", w: 34, get: (p) => <Text style={{ fontFamily: "Helvetica-Bold" }}>{clean(p.name)}</Text> },
+                { label: "Total jam kerja", w: 22, get: (p) => <Text style={{ fontFamily: "Helvetica-Bold", color: C.success }}>{p.hours}</Text> },
+                { label: "Hari kerja", w: 14, align: "center", get: (p) => String(p.days) },
+                { label: "Rata-rata/hari", w: 16, align: "center", get: (p) => p.avg },
+                { label: "Tugas", w: 14, align: "center", get: (p) => String(p.tasks) },
+              ]}
+            />
+            <Text style={{ ...s.muted, fontSize: 8, marginTop: 8, marginBottom: 4 }}>Presensi harian (jam mulai pertama, selesai terakhir, total kerja tanpa jeda)</Text>
+            <Table
+              rows={r.work.days}
+              empty=""
+              max={120}
+              cols={[
+                { label: "Tanggal", w: 18, get: (d) => d.day.split("-").reverse().join("/") },
+                { label: "Nama", w: 30, get: (d) => clean(d.name) },
+                { label: "Mulai", w: 12, align: "center", get: (d) => d.first },
+                { label: "Selesai", w: 16, align: "center", get: (d) => d.last },
+                { label: "Total", w: 14, align: "center", get: (d) => <Text style={{ textAlign: "center", color: d.auto ? C.danger : C.ink }}>{d.total}{d.auto ? " *" : ""}</Text> },
+                { label: "Tugas", w: 10, align: "center", get: (d) => String(d.tasks) },
+              ]}
+            />
+            {r.work.days.some((d) => d.auto) && <Text style={{ ...s.muted, fontSize: 7, marginTop: 4 }}>* timer lupa dihentikan, dihitung maksimal 12 jam.</Text>}
           </Section>
         )}
 

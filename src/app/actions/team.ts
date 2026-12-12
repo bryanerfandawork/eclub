@@ -484,6 +484,14 @@ export async function setTaskStatus(f: FormData) {
   // Tugas rutin: besok sudah ada jadwalnya sendiri, jadi tidak bisa "Lanjut besok" (mencegah dobel).
   if (to === "tomorrow" && t.repeat_id) return;
   const { error } = await supabase.from("ws_tasks").update(patch).eq("id", id);
+  // Timer kerja (SQL 076): "Mulai kerjakan" menyalakan timer saya. Dari daftar → buka tugasnya supaya timer terlihat.
+  if (!error && to === "start") {
+    const { error: te } = await supabase.rpc("ws_time_start", { p_task: id });
+    refresh(t.workspace_id);
+    revalidatePath(`/tim/${t.workspace_id}/tugas/${id}`);
+    if (!te && str(f, "go") === "1") redirect(`/tim/${t.workspace_id}/tugas/${id}?pesan=${encodeURIComponent("Timer mulai berjalan ⏱️")}`);
+    return;
+  }
   // ACC atasan (SQL 066): kalau masuk "Menunggu ACC", yang dikabari atasannya saja.
   const waiting = !error && to === "done" && (await notifyAcc(id));
   if (!error && !waiting && (to === "done" || to === "tomorrow")) {
@@ -555,7 +563,8 @@ export async function finishTask(_: FormState, f: FormData): Promise<FormState> 
   await setTaskStatus(fd);
   const { data: after } = await supabase.from("ws_tasks").select("status").eq("id", id).maybeSingle();
   const msg = after?.status === "review" ? "Terkirim ke atasan untuk di-ACC ✓" : "Pekerjaan selesai ✓";
-  redirect(`/tim/${t.workspace_id}/tugas/${id}?pesan=${encodeURIComponent(msg)}`);
+  // Timer kerja (SQL 076): halaman tugas menampilkan rangkuman "Anda mengerjakan … selama …".
+  redirect(`/tim/${t.workspace_id}/tugas/${id}?pesan=${encodeURIComponent(msg)}&rangkuman=1#waktu`);
 }
 
 /** Pertanyaan uang aktif untuk aktivitas ini? (null bila tidak / SQL 070 belum dijalankan) */
@@ -752,6 +761,57 @@ export async function renameSection(f: FormData) {
   const { supabase } = await me();
   await supabase.from("ws_sections").update({ name }).eq("id", str(f, "id"));
   refresh(ws);
+}
+
+/**
+ * Atur urutan area kerja / tahapan: naik, turun, atau paling atas (prioritas).
+ * Semua urutan ditulis ulang 0..n supaya rapi.
+ */
+export async function moveSection(f: FormData) {
+  if (isDemoMode) return;
+  const ws = str(f, "ws");
+  const id = str(f, "id");
+  const dir = str(f, "dir");
+  const { supabase } = await me();
+  const { data } = await supabase.from("ws_sections").select("id, sort").eq("workspace_id", ws).eq("archived", false).order("sort").order("created_at");
+  const ids = ((data ?? []) as { id: string }[]).map((x) => x.id);
+  const i = ids.indexOf(id);
+  if (i < 0) return;
+  ids.splice(i, 1);
+  const at = dir === "top" ? 0 : dir === "up" ? Math.max(0, i - 1) : dir === "bottom" ? ids.length : Math.min(ids.length, i + 1);
+  ids.splice(at, 0, id);
+  await Promise.all(ids.map((sid, n) => supabase.from("ws_sections").update({ sort: n }).eq("id", sid)));
+  refresh(ws);
+}
+
+/** Pemilik: kapan tugas yang selesai pindah ke Arsip (SQL 076). */
+export async function setAutoArchive(f: FormData) {
+  if (isDemoMode) return;
+  const ws = str(f, "ws");
+  const mode = str(f, "mode");
+  if (!["next", "now", "off"].includes(mode)) return;
+  const { supabase } = await me();
+  const { error } = await supabase.from("workspaces").update({ auto_archive: mode }).eq("id", ws);
+  if (!error && mode !== "off") await supabase.rpc("ws_tidy", { p_ws: ws });
+  refresh(ws);
+  redirect(`/tim/${ws}?tab=pengaturan&pesan=${encodeURIComponent(error ? "Gagal menyimpan. Sudah jalankan SQL 076?" : "Pengaturan arsip tersimpan ✓")}#arsip`);
+}
+
+/** Timer kerja (SQL 076): jeda / lanjutkan timer saya di satu tugas. */
+export async function taskTimer(f: FormData) {
+  if (isDemoMode) return;
+  const id = str(f, "id");
+  const op = str(f, "op");
+  const { supabase } = await me();
+  const { data: t } = await supabase.from("ws_tasks").select("workspace_id").eq("id", id).maybeSingle();
+  if (!t) return;
+  const { error } = op === "pause" ? await supabase.rpc("ws_time_pause", { p_task: id }) : await supabase.rpc("ws_time_start", { p_task: id });
+  refresh(t.workspace_id);
+  revalidatePath(`/tim/${t.workspace_id}/tugas/${id}`);
+  const msg = error ? (error.code === "P0001" ? error.message : "Timer aktif setelah SQL 076 dijalankan.") : op === "pause" ? "Timer dijeda ⏸" : "Timer berjalan lagi ⏱️";
+  const back = str(f, "back", 300);
+  if (back.startsWith("/") && !back.startsWith("//")) redirect(`${back}${back.includes("?") ? "&" : "?"}pesan=${encodeURIComponent(msg)}`);
+  redirect(`/tim/${t.workspace_id}/tugas/${id}?pesan=${encodeURIComponent(msg)}#waktu`);
 }
 
 /** Hapus poin: pekerjaannya tetap ada, pindah ke "Tanpa tahapan". */
@@ -1010,6 +1070,12 @@ export async function proveItem(_: FormState, f: FormData): Promise<FormState> {
 /** Poin checklist pertama dicentang → tugas dianggap "sedang dikerjakan" (SQL 073 juga melakukannya lewat trigger). */
 async function markStarted(supabase: Db, task: string) {
   await supabase.from("ws_tasks").update({ started_at: new Date().toISOString() }).eq("id", task).eq("status", "open").is("started_at", null);
+  // Timer kerja (SQL 076): lupa menekan Mulai? Centang pertama oleh yang mengerjakan menyalakan timernya.
+  const { data: auth } = await supabase.auth.getUser();
+  const uid = auth.user?.id;
+  if (!uid) return;
+  const { count, error } = await supabase.from("ws_time_logs").select("id", { count: "exact", head: true }).eq("task_id", task).eq("user_id", uid);
+  if (!error && (count ?? 0) === 0) await supabase.rpc("ws_time_start", { p_task: task });
 }
 
 export async function deleteItem(f: FormData) {

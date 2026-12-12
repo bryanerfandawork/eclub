@@ -244,9 +244,16 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "tugas", section: "aktivitas", title: "Tugas, checklist & template", plan: "plus", href: "/tim",
     summary: "Susunan rapi: Aktivitas › Tahapan atau Area kerja › Tugas › Checklist.",
-    steps: ["Buat Tahapan atau Area kerja.", "Tambah tugas: judul, penanggung jawab, deadline.", "Pecah jadi checklist, bisa per grup dan bukti per poin.", "Yang mengerjakan tekan Mulai kerjakan, atau langsung centang poin pertama: semua anggota melihat Sedang dikerjakan, siapa yang memulai, dan jamnya.", "Semua poin beres? Tekan Pekerjaan Selesai, tulis catatan pengerjaan, tambah bukti, dan jawab ada uang masuk/keluar. Baru tugasnya selesai (atau dikirim ke atasan untuk ACC).", "Simpan susunan sebagai template untuk dipakai lagi."],
-    tip: "Ketik @nama di komentar agar orangnya diberi tahu.",
-    kw: "tugas task checklist template deadline bukti foto upload drive mulai kerjakan sedang dikerjakan status berjalan pekerjaan selesai tandai selesai catatan pengerjaan",
+    steps: ["Buat Tahapan atau Area kerja.", "Tambah tugas: judul, penanggung jawab, deadline.", "Pecah jadi checklist, bisa per grup dan bukti per poin.", "Yang mengerjakan tekan tombol hijau Mulai kerjakan: timer berjalan, dan semua anggota melihat Sedang dikerjakan, siapa yang memulai, dan jamnya.", "Semua poin beres? Tekan Pekerjaan Selesai, tulis catatan pengerjaan, tambah bukti, dan jawab ada uang masuk/keluar. Baru tugasnya selesai (atau dikirim ke atasan untuk ACC).", "Tugas yang sudah selesai pindah sendiri ke tab Arsip besoknya. Perlu dibuka lagi? Tekan Ke aktif.", "Urutkan area kerja / tahapan dengan tombol ▲▼, atau Ubah › Jadikan paling atas.", "Simpan susunan sebagai template untuk dipakai lagi."],
+    tip: "Ketik @nama di komentar agar orangnya diberi tahu. Arsip otomatis bisa diatur langsung / besoknya / manual di Pengaturan aktivitas.",
+    kw: "tugas task checklist template deadline bukti foto upload drive mulai kerjakan sedang dikerjakan status berjalan pekerjaan selesai tandai selesai catatan pengerjaan arsip arsipkan kembalikan urutan urutkan prioritas area kerja tahapan",
+  },
+  {
+    id: "timer-kerja", section: "aktivitas", title: "Timer kerja, jam kerja & presensi", plan: "plus", href: "/tim",
+    summary: "Tahu berapa lama setiap tugas dikerjakan dan berapa jam tiap orang bekerja, tanpa absen manual.",
+    steps: ["Buka tugas Anda, tekan tombol hijau Mulai kerjakan. Timer berjalan (juga terlihat di Hari ini).", "Istirahat? Tekan Jeda. Kembali bekerja? Tekan Lanjut kerjakan. Mulai tugas lain = timer tugas sebelumnya otomatis dijeda.", "Dikerjakan beberapa orang? Timer tiap orang dihitung sendiri.", "Tekan Pekerjaan Selesai: timer berhenti dan muncul rangkuman \"Anda mengerjakan … selama …\".", "Pemilik & Pengelola: tab Progres › Jam kerja & presensi (jam mulai, jam selesai, total per hari). Ikut juga di laporan PDF/PowerPoint."],
+    tip: "Lupa menekan Mulai? Mencentang poin checklist pertama juga menyalakan timer. Timer yang lupa dimatikan dihitung maksimal 12 jam dan ditandai ⚠.",
+    kw: "timer waktu jam kerja presensi absen absensi durasi lama mengerjakan jeda lanjut stopwatch lembur",
   },
   {
     id: "acc-laporan", section: "aktivitas", title: "ACC atasan & laporan PDF", plan: "plus", href: "/tim",

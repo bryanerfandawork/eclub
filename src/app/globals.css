@@ -87,3 +87,5 @@ button[data-busy]:not(:has(.animate-spin))::after {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
+/* Tombol "Mulai kerjakan": hijau mencolok supaya langsung terlihat (timer kerja, SQL 076). */
+@utility btn-start { @apply btn bg-success text-white shadow-md ring-4 ring-success/20 hover:brightness-110; }

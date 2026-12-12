@@ -56,6 +56,7 @@ export const ALL_IN_ONE: AioGroup[] = [
     replaces: "Aplikasi tugas tim & kalender",
     items: [
       { name: "Aktivitas: usaha, project, kuliah, komunitas", tier: "Plus" },
+      { name: "Timer kerja: jam kerja & presensi tim tercatat sendiri", tier: "Plus" },
       { name: "Checklist bergrup: CC & deadline per poin", tier: "Plus" },
       { name: "Bukti wajib per poin: foto, video, link, lokasi", tier: "Plus" },
       { name: "Catatan rapat yang langsung jadi tugas", feature: "ws_meeting" },
@@ -66,6 +67,7 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "Aktivitas Induk: pantau semua tim & cabang", tier: "Plus" },
       { name: "Tugas rutin yang muncul sendiri", tier: "Plus" },
       { name: "Template tugas & checklist", tier: "Plus" },
+      { name: "Arsip otomatis & area kerja bisa diurutkan", tier: "Plus" },
       { name: "Bukti kerja langsung upload ke Google Drive", feature: "drive_upload" },
       { name: "Pengelola: asisten bantu kelola tugas", tier: "Plus" },
       { name: "Acara, undangan & pengingat HP", tier: "Plus" },
