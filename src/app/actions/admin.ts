@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { CREDIT_PACKS } from "@/lib/ai-actions";
+import { AI_CREDIT_COST, CREDIT_PACKS } from "@/lib/ai-actions";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "./auth";
@@ -279,6 +279,7 @@ function aiCreditSettings(fd: FormData): [string, unknown][] {
   };
   const out: [string, unknown][] = [["ai_monthly_credits", n("ai_monthly_credits") ?? ""]];
   if (fd.has("wa_credit_cost")) out.push(["wa_credit_cost", n("wa_credit_cost") ?? 0]);
+  if (fd.has("ai_rapat_credits")) out.push(["ai_rapat_credits", n("ai_rapat_credits") ?? AI_CREDIT_COST.ai_rapat]);
   for (const p of CREDIT_PACKS) {
     out.push([`ai_credit_${p.key}_qty`, n(`ai_credit_${p.key}_qty`) ?? 0]);
     out.push([`ai_credit_${p.key}_list`, n(`ai_credit_${p.key}_list`) ?? 0]);

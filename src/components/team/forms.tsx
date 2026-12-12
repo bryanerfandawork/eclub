@@ -28,7 +28,7 @@ const tagOf = (p: Mention) => p.u ?? p.name.replace(/\s+/g, "");
  * Kotak tulis dengan saran @anggota: ketik @ → muncul semua anggota, ketik @bud → tinggal yang cocok.
  * Orang yang dipilih ikut dikirim (mention_ids) supaya dapat notifikasi HP, walau belum punya username.
  */
-function MentionBox({ people, name, placeholder, maxLength, clear }: { people: Mention[]; name: string; placeholder: string; maxLength: number; clear: unknown }) {
+export function MentionBox({ people, name, placeholder, maxLength, clear }: { people: Mention[]; name: string; placeholder: string; maxLength: number; clear: unknown }) {
   const box = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState("");
   const [q, setQ] = useState<string | null>(null);

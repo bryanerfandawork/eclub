@@ -5,13 +5,14 @@ import { ProgressBar } from "@/components/ui";
 import { getWorkspace, isLate } from "@/lib/team";
 import { childPct, getChildTasks, getChildren } from "@/lib/team-induk";
 import { tanggalPendek, todayJakarta } from "@/lib/format";
+import { durationLabel, getChildMeetings, lines } from "@/lib/meeting";
 
 export const metadata = { title: "Tim di bawah" };
 
 /** Aktivitas Induk: pimpinan melihat daftar tugas satu tim di bawahnya (baca saja). */
 export default async function ChildTasksPage({ params, searchParams }: { params: Promise<{ id: string; child: string }>; searchParams: Promise<{ f?: string }> }) {
   const [{ id, child }, sp] = await Promise.all([params, searchParams]);
-  const [base, kids, tasks] = await Promise.all([getWorkspace(id), getChildren(id), getChildTasks(id, child)]);
+  const [base, kids, tasks, meets] = await Promise.all([getWorkspace(id), getChildren(id), getChildTasks(id, child), getChildMeetings(id, child)]);
   const team = kids?.children.find((c) => c.id === child && c.status === "active");
   if (!base || !kids?.allowed || !team || tasks === null) notFound();
   const today = todayJakarta();
@@ -91,6 +92,41 @@ export default async function ChildTasksPage({ params, searchParams }: { params:
             ),
           )}
           {tasks.length === 0 && <p className="card p-5 text-sm text-muted">Tim ini belum punya tugas.</p>}
+          {meets && (
+            <section id="rapat" className="card scroll-mt-24 p-4">
+              <h2 className="text-sm font-bold text-heading">
+                📝 Catatan rapat 90 hari terakhir <span className="font-normal text-muted">({meets.length})</span>
+              </h2>
+              {meets.length === 0 ? (
+                <p className="mt-1 text-sm text-muted">Tim ini belum mencatat rapat (rapat rahasia tidak ditampilkan).</p>
+              ) : (
+                <ul className="mt-1 divide-y divide-line">
+                  {meets.map((m) => {
+                    const dur = m.started_at && m.ended_at ? Math.round((Date.parse(m.ended_at) - Date.parse(m.started_at)) / 60000) : null;
+                    const dec = lines(m.decided);
+                    return (
+                      <li key={m.id} className="py-2.5 text-sm">
+                        <p className="font-semibold text-heading">{m.title}</p>
+                        <p className="mt-0.5 text-[11px] text-muted">
+                          {[tanggalPendek(m.meet_date), dur != null && `⏱ ${durationLabel(dur)}`, `👥 ${m.present} hadir`, m.actions ? `🚀 ${m.actions_done}/${m.actions} tindak lanjut selesai` : null].filter(Boolean).join(" · ")}
+                        </p>
+                        {dec.length > 0 && (
+                          <details className="mt-1 text-xs">
+                            <summary className="cursor-pointer font-semibold text-brand">✅ {dec.length} keputusan</summary>
+                            <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-ink">
+                              {dec.map((x, i) => (
+                                <li key={i}>{x}</li>
+                              ))}
+                            </ol>
+                          </details>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+          )}
         </div>
 
         <aside className="space-y-5 lg:col-span-2">

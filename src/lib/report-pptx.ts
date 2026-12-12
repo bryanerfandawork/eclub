@@ -213,6 +213,14 @@ export async function reportPptx(r: ActivityReport): Promise<Buffer> {
       rows: r.agenda.map((a) => [a.title, new Date(a.when).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", weekday: "short", day: "numeric", month: "short", ...(a.allDay ? {} : { hour: "2-digit", minute: "2-digit" }) }), a.place ?? "-"].map((t) => ({ text: t }))),
       colW: [6, 3.3, 3.03],
     });
+  if (show("rapat") && r.meetings.length)
+    blocks.push({
+      title: "Catatan rapat",
+      note: `${r.meetings.length} rapat`,
+      head: ["Rapat", "Tanggal", "Hadir", "Keputusan", "Tindak lanjut"],
+      rows: r.meetings.map((m) => [m.title, tgl(m.date), String(m.present), m.decisions.slice(0, 3).join("; ") + (m.decisions.length > 3 ? ` (+${m.decisions.length - 3})` : "") || "-", m.actions ? `${m.actionsDone}/${m.actions} selesai` : "-"].map((t) => ({ text: t }))),
+      colW: [3, 1.5, 1, 4.83, 2],
+    });
   pack(blocks);
 
   // 8. Keuangan

@@ -95,6 +95,9 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
                   <label className="label mt-3">Kredit per pesan WA</label>
                   <input name="wa_credit_cost" inputMode="numeric" defaultValue={String(settings.wa_credit_cost ?? AI_CREDIT_COST.wa_assistant)} className="input" />
                   <p className="mt-1 text-[11px] text-muted">Asisten WhatsApp. 0 = gratis. Menu & stop/mulai pagi tidak dipotong.</p>
+                  <label className="label mt-3">Kredit action plan rapat</label>
+                  <input name="ai_rapat_credits" inputMode="numeric" defaultValue={String(settings.ai_rapat_credits ?? AI_CREDIT_COST.ai_rapat)} className="input" />
+                  <p className="mt-1 text-[11px] text-muted">Sekali &quot;Buatkan action plan&quot; dari catatan rapat. 0 = gratis.</p>
                 </div>
                 {CREDIT_PACKS.map((p) => (
                   <div key={p.key} className="space-y-1">

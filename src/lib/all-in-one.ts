@@ -58,6 +58,8 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "Aktivitas: usaha, project, kuliah, komunitas", tier: "Plus" },
       { name: "Checklist bergrup: CC & deadline per poin", tier: "Plus" },
       { name: "Bukti wajib per poin: foto, video, link, lokasi", tier: "Plus" },
+      { name: "Catatan rapat yang langsung jadi tugas", feature: "ws_meeting" },
+      { name: "Action plan rapat disusun AI", tier: "Pro AI", ai: true },
       { name: "ACC atasan: hasil kerja dicek sebelum selesai", feature: "ws_approval" },
       { name: "Uang dari tugas langsung ke buku keuangan", feature: "ws_money" },
       { name: "Laporan PDF & PowerPoint, terkirim otomatis", feature: "ws_report" },

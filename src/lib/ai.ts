@@ -22,7 +22,7 @@ export const AI_MODEL = "claude-haiku-5-5";
 export const AI_SMART = "claude-sonnet-5-5";
 
 /** Fitur AI yang dihitung kuotanya (lihat plan_features, SQL 046). */
-export type AiFeature = "ai_messages" | "ai_journal" | "ai_receipt" | "ai_coach" | "ai_rapor" | "ai_reminder";
+export type AiFeature = "ai_messages" | "ai_journal" | "ai_receipt" | "ai_coach" | "ai_rapor" | "ai_reminder" | "ai_rapat";
 /**
  * Fitur AI (AI Companion & Foto nota) sengaja disembunyikan dulu.
  * Aktif hanya bila ANTHROPIC_API_KEY diisi DAN AI_FEATURES=on di Vercel,
@@ -92,6 +92,13 @@ function periodStart(feature: AiFeature) {
   return new Date(Date.parse(`${today}T00:00:00+07:00`) - dow * 86_400_000).toISOString();
 }
 
+/** Kredit per pemakaian. Action plan rapat bisa diubah di Admin > Paket (ai_rapat_credits). */
+export function creditCost(feature: AiFeature, settings: Record<string, unknown>) {
+  const v = feature === "ai_rapat" ? settings.ai_rapat_credits : undefined;
+  if (v !== undefined && v !== null && v !== "" && Number.isFinite(Number(v))) return Math.max(0, Math.round(Number(v)));
+  return AI_CREDIT_COST[feature] ?? 1;
+}
+
 /** Awal bulan ini (WIB): dasar kuota kredit bulanan Pro AI. */
 function monthStart() {
   return new Date(`${todayJakarta().slice(0, 7)}-01T00:00:00+07:00`).toISOString();
@@ -126,10 +133,10 @@ export type AiQuota = {
  * lalu Kredit AI tambahan yang dibeli. Habis semua → tawarkan Tambah Kredit AI.
  */
 export async function aiQuota(supabase: SupabaseClient, feature: AiFeature = "ai_messages"): Promise<AiQuota> {
-  const cost = AI_CREDIT_COST[feature] ?? 1;
   const limit = await getLimit(feature);
-  if (limit === 0) return { used: 0, limit, left: 0, cost, pool: 0, poolLeft: 0, balance: 0, source: null, ok: false };
+  if (limit === 0) return { used: 0, limit, left: 0, cost: AI_CREDIT_COST[feature] ?? 1, pool: 0, poolLeft: 0, balance: 0, source: null, ok: false };
   const settings = await getSettings().catch(() => ({}) as Record<string, unknown>);
+  const cost = creditCost(feature, settings);
   const rawPool = settings.ai_monthly_credits;
   const pool = rawPool === null || rawPool === "" ? null : Number(rawPool ?? DEFAULT_MONTHLY_CREDITS);
   const [daily, month, balance] = await Promise.all([

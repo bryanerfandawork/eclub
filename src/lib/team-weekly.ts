@@ -10,7 +10,7 @@ import type { ChildStats } from "./team-induk";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.eclub.co.id";
 type Prof = { id: string; full_name: string | null; whatsapp: string | null; plan: string | null; plan_expires_at: string | null; pro_until: string | null; role: string | null; wa_opt_in: boolean | null };
-type Team = { id: string; name: string; members: number; stats: ChildStats };
+type Team = { id: string; name: string; members: number; stats: ChildStats; /** Rapat tercatat minggu lalu (SQL 072). */ meetings?: number };
 
 /** Saran singkat AI untuk pimpinan Pro AI (2-3 kalimat). Termasuk paket Pro AI, tidak memotong kredit. */
 async function aiAdvice(parent: string, teams: Team[]): Promise<string> {
@@ -48,6 +48,9 @@ export async function sendLeaderWeekly(admin: SupabaseClient, monday: string): P
     admin.from("workspace_members").select("workspace_id, user_id, role").in("workspace_id", [...parentIds, ...childIds]).eq("status", "active"),
     admin.from("ws_tasks").select("workspace_id, assignee_id, status, plan_date, due_date, done_at, archived").in("workspace_id", childIds).neq("status", "closed").limit(20000),
   ]);
+  // Catatan rapat minggu lalu (SQL 072). Error = SQL belum dijalankan, abaikan.
+  const { data: meets } = await admin.from("ws_meetings").select("workspace_id").in("workspace_id", childIds).eq("status", "closed").gte("meet_date", new Date(Date.parse(`${monday}T00:00:00Z`) - 7 * 86_400_000).toISOString().slice(0, 10)).lt("meet_date", monday).limit(5000);
+  const meetN = (ws: string) => (meets ?? []).filter((m) => m.workspace_id === ws).length;
   const wsOf = new Map((wss ?? []).map((w) => [w.id as string, w as { id: string; name: string; owner_id: string; archived: boolean }]));
   const userIds = [...new Set([...(mems ?? []).map((m) => m.user_id as string)])];
   const profs = new Map<string, Prof>();
@@ -79,6 +82,7 @@ export async function sendLeaderWeekly(admin: SupabaseClient, monday: string): P
           id: w.id,
           name: w.name,
           members: (mems ?? []).filter((m) => m.workspace_id === w.id).length,
+          meetings: meets ? meetN(w.id) : undefined,
           stats: {
             total: ts.length,
             done: ts.filter((t) => t.status === "done").length,
@@ -94,7 +98,8 @@ export async function sendLeaderWeekly(admin: SupabaseClient, monday: string): P
     const lateAll = teams.reduce((n, t) => n + t.stats.late, 0);
     const help = needsHelp(teams);
     const title = `Ringkasan tim minggu lalu · ${parent.name}`.slice(0, 120);
-    const body = `${doneWeek} tugas selesai, ${lateAll} terlambat di ${teams.length} tim.${help ? ` Perlu dibantu: ${help.name} (${help.stats.late} terlambat).` : " Semua tim on track 👏"}`;
+    const meetAll = teams.reduce((n, t) => n + (t.meetings ?? 0), 0);
+    const body = `${doneWeek} tugas selesai, ${lateAll} terlambat di ${teams.length} tim.${meets ? ` ${meetAll} rapat tercatat.` : ""}${help ? ` Perlu dibantu: ${help.name} (${help.stats.late} terlambat).` : " Semua tim on track 👏"}`;
     const url = `/tim/${pid}?tab=bawah`;
     const leaders = (mems ?? []).filter((m) => m.workspace_id === pid && (m.role === "owner" || m.role === "admin")).map((m) => m.user_id as string);
     const { data: logged } = await admin.from("notification_log").select("user_id").eq("kind", kind).in("user_id", leaders);
@@ -111,7 +116,7 @@ export async function sendLeaderWeekly(admin: SupabaseClient, monday: string): P
       const name = (p.full_name || "Pimpinan").split(" ")[0];
       const lines = teams
         .sort((a, b) => b.stats.late - a.stats.late)
-        .map((t) => `${t.stats.late ? "🔴" : "🟢"} *${t.name}*: ${t.stats.total ? Math.round((t.stats.done / t.stats.total) * 100) : 0}% · ${t.stats.done_week} selesai · ${t.stats.late} terlambat`)
+        .map((t) => `${t.stats.late ? "🔴" : "🟢"} *${t.name}*: ${t.stats.total ? Math.round((t.stats.done / t.stats.total) * 100) : 0}% · ${t.stats.done_week} selesai · ${t.stats.late} terlambat${t.meetings !== undefined ? ` · ${t.meetings} rapat` : ""}`)
         .join("\n");
       const ok = await sendWa(p.whatsapp as string, `Selamat pagi, ${name} 👋\nRingkasan tim minggu lalu di *${parent.name}*:\n\n${lines}${advice ? `\n\n✨ Saran AI:\n${advice}` : ""}\n\nRincian: ${SITE}${url}`);
       if (ok) out.wa++;

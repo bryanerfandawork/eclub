@@ -62,6 +62,8 @@ export const AI_CREDIT_COST: Record<string, number> = {
   ai_receipt: 1,
   ai_coach: 25,
   ai_rapor: 25,
+  /** Action plan dari catatan rapat (bisa diubah di Admin > Paket). */
+  ai_rapat: 10,
   ai_voice: 0,
   ai_reminder: 0,
   /** Asisten WhatsApp: per pesan yang diproses (bisa diubah di Admin > Paket). */
