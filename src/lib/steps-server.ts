@@ -13,6 +13,8 @@ import { getLimit } from "./plans";
 export const REVIEW_KEY = "weekly_review";
 export const REKAP_KEY = "rekap_ack";
 export const RITME_KEY = "ritme_ack";
+/** Penanda permanen: setup awal 5 Langkah pernah selesai (penunjuk langkah & tombol Lanjut tidak muncul lagi). */
+export const SETUP_KEY = "setup_done";
 import { todayJakarta } from "./format";
 import { STEPS, type Step, type StepItem } from "./steps";
 
@@ -122,7 +124,18 @@ async function getJourneyRaw(): Promise<Journey> {
   const req = steps.flatMap((s) => s.items.filter((i) => !i.optional));
   const pct = Math.round((req.filter((i) => i.done).length / req.length) * 100);
   const firstOpen = steps.find((s) => !s.complete);
-  return { steps, next, current: firstOpen ? firstOpen.no : 5, pct, setupDone: !firstOpen };
+  // Sekali selesai, tetap selesai: beberapa isian berbasis waktu (mis. catatan keuangan 30 hari terakhir) bisa
+  // "kedaluwarsa", tapi panduan setup awal tidak boleh muncul lagi. Disimpan sebagai baris assessment_results.
+  let setupDone = !firstOpen;
+  if (!isDemoMode) {
+    const mark = await getAssessmentResults(SETUP_KEY, 1);
+    if (mark.length) setupDone = true;
+    else if (setupDone) {
+      const supabase = await createClient();
+      await supabase.from("assessment_results").insert({ assessment_key: SETUP_KEY, answers: {}, scores: {} });
+    }
+  }
+  return { steps, next, current: firstOpen ? firstOpen.no : 5, pct, setupDone };
 }
 
 // Satu kali per permintaan (halaman memanggilnya dari beberapa komponen).
