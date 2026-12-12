@@ -277,7 +277,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "tugas-rutin", section: "aktivitas", title: "Tugas rutin, diskusi & induk", plan: "plus", href: "/tim",
     summary: "Pekerjaan berulang dibuat otomatis, obrolan tim tidak tercecer, banyak cabang bisa dipantau.",
-    steps: ["Tab Tugas › Tugas rutin: pilih jadwal harian, mingguan, bulanan.", "Tab Diskusi untuk obrolan tim.", "Punya cabang? Pengaturan › Aktivitas induk, kirim permintaan ke induk."],
+    steps: ["Tab Tugas › Tugas rutin: pilih jadwal harian, mingguan, bulanan.", "Tugas rutin tidak bisa dilanjut besok: besok sudah ada jadwal baru. Yang tidak selesai tercatat Terlewat.", "Tab Diskusi untuk obrolan tim.", "Punya cabang? Pengaturan › Aktivitas induk, kirim permintaan ke induk."],
     kw: "rutin berulang otomatis diskusi chat cabang divisi induk",
   },
   {

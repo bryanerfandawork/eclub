@@ -199,6 +199,9 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
             {canAct && t.status === "open" && left > 0 && (
               <p className="mt-3 text-xs text-muted">✨ Tidak perlu tombol Selesai: tugas otomatis {needsAcc && !owner ? "selesai dan diajukan ke atasan untuk ACC" : "selesai"} begitu semua poin checklist dicentang.</p>
             )}
+            {canAct && t.status === "open" && t.repeat_id && t.plan_date <= today && (
+              <p className="mt-2 text-xs text-muted">🔁 Tugas rutin tidak bisa dilanjut besok, karena besok sudah ada jadwalnya sendiri. Kalau hari ini tidak selesai, tercatat &quot;Terlewat&quot; dan masih bisa ditandai &quot;Ternyata sudah dikerjakan&quot;.</p>
+            )}
             {t.status === "open" && !started && !canStart && (
               <p className="mt-4 rounded-xl bg-paper px-3 py-2 text-sm text-muted">⏳ Belum mulai dikerjakan oleh {t.assignee_id ? personName(person(t.assignee_id)) : "tim"}.</p>
             )}
@@ -221,7 +224,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                         <ListChecks className="h-4 w-4" /> Centang {left} poin lagi untuk selesai
                       </a>
                     )}
-                    {t.plan_date <= today ? <Btn to="tomorrow">Lanjut besok</Btn> : <Btn to="today">Kerjakan hari ini</Btn>}
+                    {t.plan_date > today ? <Btn to="today">Kerjakan hari ini</Btn> : !t.repeat_id && <Btn to="tomorrow">Lanjut besok</Btn>}
                     {manage && <Btn to="closed">Batalkan</Btn>}
                   </>
                 ) : missed ? (

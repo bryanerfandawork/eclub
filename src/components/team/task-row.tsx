@@ -91,7 +91,7 @@ export function TaskRow({
           <MessageCircle className="h-4 w-4" /> {comments}
         </Link>
       )}
-      {canAct && t.status === "open" && t.plan_date <= today && (
+      {canAct && t.status === "open" && t.plan_date <= today && !t.repeat_id && (
         <form action={setTaskStatus}>
           <input type="hidden" name="id" value={t.id} />
           <input type="hidden" name="to" value="tomorrow" />
