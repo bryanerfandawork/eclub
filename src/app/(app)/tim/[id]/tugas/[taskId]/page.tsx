@@ -7,7 +7,7 @@ import { getPockets } from "@/lib/finance-server";
 import { rupiah } from "@/lib/format";
 import { Sparkles } from "lucide-react";
 import { PendingButton } from "@/components/pending-button";
-import { AccDecideForm, AccEditForm } from "@/components/team/acc";
+import { AccDecideForm, AccEditForm, LateDecideForm } from "@/components/team/acc";
 import { createClient } from "@/lib/supabase/server";
 import { DeleteTaskButton } from "@/components/team/delete-task";
 import { CommentForm, EditTaskForm, ItemForm, ResultForm } from "@/components/team/forms";
@@ -72,7 +72,13 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   // Tugas Rutin (SQL 054): aturan asal + riwayat konsisten.
   const rule = t.repeat_id ? repeats?.find((r) => r.id === t.repeat_id) : undefined;
   const rStats = rule ? repeatStats(runsOf(tasks, rule.id), today) : null;
-  const missed = t.status === "closed" && !!t.repeat_id;
+  /** Tugas rutin lewat tenggat (SQL 077; data lama: semua rutin yang ditutup). */
+  const missed = t.status === "closed" && !!t.repeat_id && (t.late_state === undefined || t.late_state === "missed");
+  /** Tugas rutin yang lewat harinya tapi masih dalam tenggat (SQL 077). */
+  const rutinLate = t.status === "open" && !!t.repeat_id && (t.repeat_date ?? t.plan_date) < today;
+  const lateReady = "late_state" in t;
+  /** Atasan boleh memutuskan Terima saja / Minta lengkapi. */
+  const lateDecider = lateReady && (rutinLate || missed) && !mine && (owner || manage || (ws.approvers ?? []).includes(me));
   const tpls = canAct && taskItems ? ((await getTemplates(id, "checklist")) ?? null) : null;
   // Checklist bergrup (SQL 065): judul grup tidak dihitung; tugas selesai saat semua poin dicentang.
   const points = taskItems ? checkable(taskItems) : [];
@@ -179,7 +185,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
           )}
           <section className="card p-5 lg:p-6">
             <div className="flex flex-wrap gap-1.5">
-              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${late ? "bg-danger/10 text-danger" : t.status === "done" ? "bg-success/10 text-success" : t.status === "closed" ? "bg-paper text-muted" : review ? "bg-gold text-heading" : "bg-gold-soft text-brand"}`}>{late ? "Terlambat" : missed ? "Terlewat" : STATUS[t.status]}</span>
+              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${late ? "bg-danger/10 text-danger" : t.status === "done" ? "bg-success/10 text-success" : t.status === "closed" ? "bg-paper text-muted" : review ? "bg-gold text-heading" : "bg-gold-soft text-brand"}`}>{rutinLate ? "Belum lengkap" : late ? "Terlambat" : missed ? "Terlewat" : t.status === "done" && t.late_state === "late" ? "Selesai terlambat" : t.status === "done" && t.late_state === "accepted" ? "Diterima atasan" : STATUS[t.status]}</span>
               {t.important && <span className="rounded-full bg-danger/10 px-2.5 py-1 text-xs font-bold text-danger">Penting</span>}
               {needsAcc && !review && t.status !== "done" && <span className="rounded-full bg-gold-soft px-2.5 py-1 text-xs font-semibold text-heading">🟡 Perlu ACC atasan</span>}
               {started && <span className="rounded-full bg-brand/10 px-2.5 py-1 text-xs font-semibold text-brand">▶ Sedang dikerjakan</span>}
@@ -228,8 +234,38 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
             {canAct && t.status === "open" && left > 0 && !solo && (
               <p className="mt-3 text-xs text-muted">✨ Setelah semua poin dicentang, tekan <b>Pekerjaan Selesai</b> lalu isi catatan, bukti & uang{needsAcc && !owner ? ". Baru dikirim ke atasan untuk ACC" : ""}.</p>
             )}
-            {canAct && t.status === "open" && t.repeat_id && t.plan_date <= today && (
-              <p className="mt-2 text-xs text-muted">🔁 Tugas rutin tidak bisa dilanjut besok, karena besok sudah ada jadwalnya sendiri. Kalau hari ini tidak selesai, tercatat &quot;Terlewat&quot; dan masih bisa ditandai &quot;Ternyata sudah dikerjakan&quot;.</p>
+            {canAct && t.status === "open" && t.repeat_id && !rutinLate && t.plan_date <= today && (
+              <p className="mt-2 text-xs text-muted">
+                🔁 Tugas rutin tidak bisa dilanjut besok, karena besok sudah ada jadwalnya sendiri.{" "}
+                {lateReady
+                  ? `Kalau hari ini belum beres, masih bisa diselesaikan ${(rule?.late_days ?? ws.late_days ?? 1) === -1 ? "kapan saja" : (rule?.late_days ?? ws.late_days ?? 1) === 0 ? "hari ini saja" : `sampai ${rule?.late_days ?? ws.late_days ?? 1} hari setelahnya`} (tercatat "Selesai terlambat"). Lewat dari itu tercatat "Terlewat".`
+                  : `Kalau hari ini tidak selesai, tercatat "Terlewat".`}
+              </p>
+            )}
+            {rutinLate && (
+              <div className="mt-3 rounded-xl border border-danger/30 bg-danger/5 px-3 py-2.5 text-sm text-heading">
+                ⚠️ <b>Jadwal {tanggalPendek(t.repeat_date ?? t.plan_date)} belum lengkap{left > 0 ? `, kurang ${left} poin` : ""}.</b>{" "}
+                {t.late_until ? `Masih bisa diselesaikan sampai ${t.late_until === today ? "hari ini" : tanggalPendek(t.late_until)}. ` : "Masih bisa diselesaikan. "}
+                Selesai sekarang = tercatat &quot;Selesai terlambat&quot;.
+                {lateDecider && (
+                  <div className="mt-2.5">
+                    <p className="mb-1.5 text-xs text-muted">Sebagai atasan, Anda juga bisa langsung memutuskan:</p>
+                    <LateDecideForm task={t.id} />
+                  </div>
+                )}
+              </div>
+            )}
+            {missed && lateReady && (
+              <div className="mt-3 rounded-xl bg-paper px-3 py-2.5 text-sm text-heading">
+                ⛔ <b>Terlewat.</b> Jadwal {tanggalPendek(t.repeat_date ?? t.plan_date)} tidak selesai sampai batas waktunya{left > 0 ? `, kurang ${left} poin` : ""}.
+                {lateDecider ? (
+                  <div className="mt-2.5">
+                    <LateDecideForm task={t.id} />
+                  </div>
+                ) : (
+                  <span className="mt-1 block text-xs text-muted">Sudah dikerjakan? Minta atasan memilih &quot;Minta lengkapi&quot; supaya bisa diselesaikan.</span>
+                )}
+              </div>
             )}
             {t.status === "open" && !started && !canStart && (
               <p className="mt-4 rounded-xl bg-paper px-3 py-2 text-sm text-muted">⏳ Belum mulai dikerjakan oleh {t.assignee_id ? personName(person(t.assignee_id)) : "tim"}.</p>
@@ -268,7 +304,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                     {manage && <Btn to="closed">Batalkan</Btn>}
                   </>
                 ) : missed ? (
-                  solo ? (
+                  lateReady && !manage ? null : solo ? (
                     <Btn to="done" tone="primary">
                       <CheckCircle2 className="h-4 w-4" /> Ternyata sudah dikerjakan
                     </Btn>

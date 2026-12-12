@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { saveRepeat } from "@/app/actions/team";
 import { AccCheckbox } from "@/components/team/forms";
-import { DAY_SHORT, type RepeatFreq } from "@/lib/repeat";
+import { DAY_SHORT, LATE_OPTIONS, lateDaysLabel, type RepeatFreq } from "@/lib/repeat";
 import { HEAD_RE } from "@/lib/checklist";
 import { PROOF_KIND_LIST, PROOF_KINDS, formatLine, parseLine, type LineMeta } from "@/lib/proof";
 import { SubmitButton } from "@/components/submit-button";
@@ -166,8 +166,11 @@ export function RepeatRuleForm({
   level,
   templates,
   acc = false,
+  late,
 }: {
   ws: string;
+  /** SQL 077: tenggat bila terlewat. value null = ikut aktivitas (wsDays). Tidak dikirim = SQL belum jalan. */
+  late?: { value: number | null; wsDays: number };
   /** SQL 066: aktivitas memakai ACC "hanya tugas tertentu". */
   acc?: boolean;
   rule: { id: string; title: string; description: string | null; assignee_id: string | null; helpers: string[]; section_id: string | null; important: boolean; freq: RepeatFreq; days: number[]; items: string[]; end_date: string | null; need_approval?: boolean };
@@ -243,6 +246,21 @@ export function RepeatRuleForm({
           <input type="date" name="end_date" defaultValue={rule.end_date ?? ""} className="input h-9 w-auto py-1 text-sm" />
         </label>
       </div>
+      {late && (
+        <label className="block rounded-xl border border-line bg-white p-3">
+          <input type="hidden" name="late_field" value="1" />
+          <span className="text-xs font-semibold text-heading">⏰ Kalau belum beres di harinya, masih boleh diselesaikan</span>
+          <select name="late_days" defaultValue={late.value === null ? "" : String(late.value)} className="input mt-1.5 text-sm">
+            <option value="">Ikut pengaturan aktivitas ({lateDaysLabel(late.wsDays).toLowerCase()})</option>
+            {LATE_OPTIONS.map(([v, l]) => (
+              <option key={v} value={v}>
+                {l}
+              </option>
+            ))}
+          </select>
+          <span className="mt-1 block text-[11px] text-muted">Diselesaikan dalam tenggat = &quot;Selesai terlambat&quot;. Lewat tenggat = &quot;Terlewat&quot; lalu masuk Arsip. Atasan diberi tahu poin yang kurang.</span>
+        </label>
+      )}
       {acc && <AccCheckbox checked={rule.need_approval} />}
       <label className="flex items-start gap-2 rounded-xl bg-paper p-3 text-sm text-ink">
         <input type="checkbox" name="apply_today" defaultChecked className="mt-0.5 h-4 w-4 accent-brand" />

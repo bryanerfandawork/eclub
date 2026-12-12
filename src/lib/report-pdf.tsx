@@ -279,9 +279,11 @@ function ReportDoc({ r }: { r: ActivityReport }) {
               rows={r.routines}
               empty=""
               cols={[
-                { label: "Tugas rutin", w: 40, get: (x) => <Text style={{ fontFamily: "Helvetica-Bold" }}>{clean(x.title)}</Text> },
-                { label: "Dikerjakan", w: 22, get: (x) => clean(x.who) },
-                { label: "Selesai", w: 13, align: "center", get: (x) => `${x.done}/${x.total}` },
+                { label: "Tugas rutin", w: 30, get: (x) => <Text style={{ fontFamily: "Helvetica-Bold" }}>{clean(x.title)}</Text> },
+                { label: "Dikerjakan", w: 18, get: (x) => clean(x.who) },
+                { label: "Tepat", w: 9, align: "center", get: (x) => String(x.ontime) },
+                { label: "Telat", w: 9, align: "center", get: (x) => String(x.late) },
+                { label: "Lewat", w: 9, align: "center", get: (x) => String(x.missed) },
                 {
                   label: "Konsisten",
                   w: 25,
@@ -294,6 +296,22 @@ function ReportDoc({ r }: { r: ActivityReport }) {
                 },
               ]}
             />
+                      {r.routinePeople.length > 0 && (
+              <View style={{ marginTop: 8 }}>
+                <Text style={{ fontSize: 9, fontFamily: "Helvetica-Bold", color: C.heading, marginBottom: 3 }}>Per orang</Text>
+                <Table
+                  rows={r.routinePeople}
+                  empty=""
+                  cols={[
+                    { label: "Nama", w: 40, get: (x) => <Text style={{ fontFamily: "Helvetica-Bold" }}>{clean(x.name)}</Text> },
+                    { label: "Tepat waktu", w: 15, align: "center", get: (x) => String(x.ontime) },
+                    { label: "Terlambat", w: 15, align: "center", get: (x) => String(x.late) },
+                    { label: "Terlewat", w: 15, align: "center", get: (x) => <Text style={{ color: x.missed ? C.danger : C.heading }}>{x.missed}</Text> },
+                    { label: "Selesai", w: 15, align: "center", get: (x) => `${x.pct}%` },
+                  ]}
+                />
+              </View>
+            )}
           </Section>
         )}
 

@@ -34,10 +34,11 @@ import { ChildrenPanel, ParentBadge, ParentCard } from "@/components/team/induk"
 import { attachGoal } from "@/app/actions/team-induk";
 import { getAccount } from "@/lib/plans";
 import { getMyWorkspaces } from "@/lib/team";
-import { accReady, getAccQueue } from "@/lib/team";
+import { accReady, getAccQueue, getLateQueue } from "@/lib/team";
 import { getFeatures } from "@/lib/plans";
 import { AccSettingsForm } from "@/components/team/acc";
 import { AccQueue } from "@/components/team/acc-queue";
+import { LateQueue } from "@/components/team/late-queue";
 import { agendaReady, dayLabel, getAgendaAllowance, getMyAgenda, isPast, timeRange } from "@/lib/agenda";
 import { canWriteMeeting, getChildMeetStats, listMeetings, meetingPlanOk, meetingsReady } from "@/lib/meeting";
 import { MeetingList } from "@/components/meeting/meeting-list";
@@ -122,6 +123,7 @@ export default async function WorkspacePage({
   const ownerPlus = owner ? (await getCreateAllowance()).plus : true;
   // ACC atasan (SQL 066): antrean milik saya di aktivitas ini + pengaturan untuk pemilik.
   const accQ = (await getAccQueue()).filter((q) => q.ws === id);
+  const lateQ = (await getLateQueue()).filter((q) => q.ws === id);
   const accOn = tab === "pengaturan" && owner ? await accReady() : false;
   const accTask = await accPerTask(ws, role);
   const accAllowed = ownerPlus || ((await getFeatures()).find((x) => x.key === "ws_approval")?.free_limit ?? 0) !== 0;
@@ -245,6 +247,11 @@ export default async function WorkspacePage({
       {accQ.length > 0 && (
         <div className="mb-5">
           <AccQueue items={accQ} />
+        </div>
+      )}
+      {lateQ.length > 0 && (
+        <div className="mb-5">
+          <LateQueue items={lateQ} today={todayJakarta()} />
         </div>
       )}
       {setupLeft && (
@@ -624,7 +631,7 @@ export default async function WorkspacePage({
               </Link>
             )}
             {repeats !== null && (repeats.length > 0 || (manage && !ws.archived)) && (
-              <RepeatCard ws={id} rules={repeats} tasks={tasks} today={today} nameOf={nameOf} manage={manage} />
+              <RepeatCard ws={id} rules={repeats} tasks={tasks} today={today} nameOf={nameOf} manage={manage} lateDays={!ws.archived && "late_days" in ws ? (ws.late_days ?? 1) : undefined} />
             )}
             {actTpls !== null && (
               <ActivityTemplates
