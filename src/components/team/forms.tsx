@@ -3,10 +3,8 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { Send, UserPlus } from "lucide-react";
-import { DriveField } from "@/components/drive-field";
-import { DRIVE_FOLDER } from "@/lib/drive";
 import { PROOF_KIND_LIST, PROOF_KINDS } from "@/lib/proof";
-import { addComment, addGoal, addItem, postMessage, addSection, addTask, createWorkspace, inviteByUsername, joinByCode, saveTaskResult, setTaskStatus, setUsername, updateTask, updateWorkspace } from "@/app/actions/team";
+import { addComment, addGoal, addItem, postMessage, addSection, addTask, createWorkspace, inviteByUsername, joinByCode, saveTaskResult, setUsername, updateTask, updateWorkspace } from "@/app/actions/team";
 import { rupiah } from "@/lib/format";
 import { MoneyInput } from "@/components/money-input";
 import { CLIENT_LABEL, type ClientType } from "@/lib/project-money";
@@ -972,17 +970,3 @@ export function MessageForm({ ws, mentions = [] }: { ws: string; mentions?: Ment
   );
 }
 
-/** Tandai selesai + bukti (link hasil kerja / rangkuman). */
-export function DoneForm({ task, required, link, note, wsName = "Aktivitas", title = "Bukti kerja" }: { task: string; required: boolean; link?: string | null; note?: string | null; wsName?: string; title?: string }) {
-  return (
-    <form action={setTaskStatus} id="selesai" className="scroll-mt-24 space-y-2 rounded-2xl border border-success/30 bg-success/5 p-3.5">
-      <input type="hidden" name="id" value={task} />
-      <input type="hidden" name="to" value="done" />
-      <p className="text-sm font-bold text-heading">Bukti pekerjaan selesai {required ? "*" : "(opsional)"}</p>
-      <DriveField name="proof_link" defaultValue={link} label={title} folder={[DRIVE_FOLDER.tugas, wsName]} accept="image/*,video/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" placeholder="Tempel link hasil kerja, mis. Google Drive / postingan / foto" />
-      <textarea name="proof_note" rows={2} defaultValue={note ?? ""} className="input text-sm" placeholder="Rangkuman singkat, mis. 50 pcs sudah dikirim via JNE, resi 123…" maxLength={2000} />
-      {required && <p className="text-[11px] text-muted">Wajib isi salah satu: upload/link bukti atau rangkuman.</p>}
-      <SubmitButton className="btn-primary w-full">✓ Tandai selesai</SubmitButton>
-    </form>
-  );
-}

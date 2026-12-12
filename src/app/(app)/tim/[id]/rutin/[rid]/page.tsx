@@ -6,7 +6,7 @@ import { deleteRepeat, toggleRepeat } from "@/app/actions/team";
 import { PendingButton } from "@/components/pending-button";
 import { RepeatRuleForm } from "@/components/team/repeat";
 import { RunDots } from "@/components/team/repeat-card";
-import { canManage, getTemplates, getWorkspace, levelName, personName } from "@/lib/team";
+import { accPerTask, canManage, getTemplates, getWorkspace, levelName, personName } from "@/lib/team";
 import { nextDue, repeatStats, ruleLabel, type RepeatRun } from "@/lib/repeat";
 import { createClient } from "@/lib/supabase/server";
 import { tanggalPendek, todayJakarta } from "@/lib/format";
@@ -31,6 +31,7 @@ export default async function RepeatPage({ params }: { params: Promise<{ id: str
   const nameOf = (uid: string | null) => (uid ? personName(people.find((p) => p.user_id === uid)) : "Belum ditentukan");
   const tpls = manage ? ((await getTemplates(id, "checklist")) ?? []).map((x) => ({ id: x.id, name: x.name, items: x.data.items ?? [] })) : [];
   const L = levelName(ws);
+  const accTask = manage ? await accPerTask(ws, role) : false;
 
   return (
     <>
@@ -107,7 +108,7 @@ export default async function RepeatPage({ params }: { params: Promise<{ id: str
                   sections={sections?.map((x) => ({ id: x.id, name: x.name })) ?? null}
                   level={L}
                   templates={tpls}
-                  acc={ws.approval === "some"}
+                  acc={accTask}
                 />
               </section>
               <div className="flex flex-wrap items-center gap-4">

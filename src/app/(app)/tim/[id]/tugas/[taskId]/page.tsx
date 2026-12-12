@@ -7,12 +7,12 @@ import { getPockets } from "@/lib/finance-server";
 import { rupiah } from "@/lib/format";
 import { Sparkles } from "lucide-react";
 import { PendingButton } from "@/components/pending-button";
-import { AccDecideForm } from "@/components/team/acc";
+import { AccDecideForm, AccEditForm } from "@/components/team/acc";
 import { createClient } from "@/lib/supabase/server";
 import { DeleteTaskButton } from "@/components/team/delete-task";
-import { CommentForm, DoneForm, EditTaskForm, ItemForm, ResultForm } from "@/components/team/forms";
+import { CommentForm, EditTaskForm, ItemForm, ResultForm } from "@/components/team/forms";
 import { ChecklistEditor, ChecklistTemplates } from "@/components/team/templates";
-import { canManage, getTemplates, getTask, isLate, levelName, onTask, personName } from "@/lib/team";
+import { accPerTask, canManage, getTemplates, getTask, isLate, levelName, onTask, personName } from "@/lib/team";
 import { repeatStats, ruleLabel } from "@/lib/repeat";
 import { RunDots, runsOf } from "@/components/team/repeat-card";
 import { tanggalPendek, todayJakarta } from "@/lib/format";
@@ -22,6 +22,7 @@ import { ItemProofForm, ProofView } from "@/components/team/item-proof";
 import { ProofKindSelect } from "@/components/team/forms";
 import { Popover } from "@/components/popover";
 import { TaskMoneyCard } from "@/components/team/task-money";
+import { FinishTask } from "@/components/team/finish";
 import { moneyCats, moneyOn } from "@/lib/ws-money";
 import { getTaskMoney, getWsMoney } from "@/lib/ws-money-server";
 
@@ -87,6 +88,9 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   const starter = t.started_by ? personName(person(t.started_by)) : null;
   // Tombol Mulai hanya untuk yang mengerjakan (atau bila belum ada penanggung jawab), bukan untuk pemberi tugas.
   const canStart = !started && (mine || !t.assignee_id);
+  // Aktivitas sendiri (SQL 074): tetap satu ketukan, tanpa isian Pekerjaan Selesai.
+  const solo = !!ws.solo;
+  const accTask = manage ? await accPerTask(ws, role) : false;
 
   const Btn = ({ to, children, tone = "ghost" }: { to: string; children: React.ReactNode; tone?: "ghost" | "primary" }) => (
     <form action={setTaskStatus}>
@@ -94,6 +98,24 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
       <input type="hidden" name="to" value={to} />
       <PendingButton className={tone === "primary" ? "btn-primary px-4 py-2 text-sm" : "btn-ghost px-4 py-2 text-sm"}>{children}</PendingButton>
     </form>
+  );
+
+  // Pekerjaan Selesai (SQL 075): satu isian lengkap (catatan, bukti, uang) sebelum selesai / ACC.
+  const finishBox = (label?: string) => (
+    <FinishTask
+      task={t.id}
+      wsName={ws.name}
+      title={t.title}
+      open={sp.selesai === "1"}
+      toAcc={needsAcc && !owner}
+      proofRequired={!!ws.require_proof && !points.some((p) => !!p.proof_value)}
+      points={points.length}
+      itemProofs={points.filter((p) => !!p.proof_value).length}
+      link={t.proof_link}
+      note={t.proof_note}
+      money={moneyActive && money && !t.fin_state ? { ask: money.ask, bookName: money.book_name, pockets: money.pockets, cats: { in: moneyCats(money.book_kind, "in"), out: moneyCats(money.book_kind, "out") } } : null}
+      label={label}
+    />
   );
 
   return (
@@ -127,7 +149,9 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                 {t.review_at ? ` sejak ${waktu(t.review_at)}` : ""}. Belum dihitung selesai sampai disetujui.
               </p>
               {canAcc && (
-                <div className="mt-3">
+                <div className="mt-3 space-y-2">
+                  <p className="text-xs text-muted">Cek checklist, bukti, catatan pengerjaan & uang di bawah. Perlu dibetulkan sedikit? Ubah dulu, lalu setujui.</p>
+                  <AccEditForm task={t.id} note={t.proof_note} link={t.proof_link} />
                   <AccDecideForm task={t.id} />
                 </div>
               )}
@@ -138,7 +162,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
               ↩️ <b>Dikembalikan oleh {accBy(t.reviewed_by)}</b>
               {t.reviewed_at ? ` · ${waktu(t.reviewed_at)}` : ""}
               <span className="mt-1 block whitespace-pre-line">Catatan: {t.review_note}</span>
-              <span className="mt-1 block text-xs text-muted">Perbaiki dulu, lalu tandai selesai lagi supaya dicek ulang.</span>
+              <span className="mt-1 block text-xs text-muted">Perbaiki dulu, lalu tekan Pekerjaan Selesai lagi supaya dicek ulang.</span>
             </section>
           )}
           {t.status === "done" && t.reviewed_by && (
@@ -196,8 +220,8 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                 {points.length > 0 ? ` · checklist ${pointsDone}/${points.length}` : ""}
               </p>
             )}
-            {canAct && t.status === "open" && left > 0 && (
-              <p className="mt-3 text-xs text-muted">✨ Tidak perlu tombol Selesai: tugas otomatis {needsAcc && !owner ? "selesai dan diajukan ke atasan untuk ACC" : "selesai"} begitu semua poin checklist dicentang.</p>
+            {canAct && t.status === "open" && left > 0 && !solo && (
+              <p className="mt-3 text-xs text-muted">✨ Setelah semua poin dicentang, tekan <b>Pekerjaan Selesai</b> lalu isi catatan, bukti & uang{needsAcc && !owner ? ". Baru dikirim ke atasan untuk ACC" : ""}.</p>
             )}
             {canAct && t.status === "open" && t.repeat_id && t.plan_date <= today && (
               <p className="mt-2 text-xs text-muted">🔁 Tugas rutin tidak bisa dilanjut besok, karena besok sudah ada jadwalnya sendiri. Kalau hari ini tidak selesai, tercatat &quot;Terlewat&quot; dan masih bisa ditandai &quot;Ternyata sudah dikerjakan&quot;.</p>
@@ -214,11 +238,14 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                         <Play className="h-4 w-4" /> Mulai kerjakan
                       </Btn>
                     )}
-                    {!collab && left === 0 && (
-                      <Btn to="done" tone="primary">
-                        <CheckCircle2 className="h-4 w-4" /> {needsAcc && !owner ? "Selesai, ajukan ACC" : "Tandai selesai"}
-                      </Btn>
-                    )}
+                    {left === 0 &&
+                      (solo ? (
+                        <Btn to="done" tone="primary">
+                          <CheckCircle2 className="h-4 w-4" /> Tandai selesai
+                        </Btn>
+                      ) : (
+                        finishBox()
+                      ))}
                     {left > 0 && (
                       <a href="#checklist" className="btn-primary px-4 py-2 text-sm">
                         <ListChecks className="h-4 w-4" /> Centang {left} poin lagi untuk selesai
@@ -228,9 +255,13 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                     {manage && <Btn to="closed">Batalkan</Btn>}
                   </>
                 ) : missed ? (
-                  <Btn to="done" tone="primary">
-                    <CheckCircle2 className="h-4 w-4" /> Ternyata sudah dikerjakan
-                  </Btn>
+                  solo ? (
+                    <Btn to="done" tone="primary">
+                      <CheckCircle2 className="h-4 w-4" /> Ternyata sudah dikerjakan
+                    </Btn>
+                  ) : (
+                    finishBox("Ternyata sudah dikerjakan")
+                  )
                 ) : review ? (
                   mine && <Btn to="open">Batalkan pengajuan</Btn>
                 ) : (
@@ -238,15 +269,10 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                 )}
               </div>
             )}
-            {canAct && collab && t.status === "open" && left === 0 && (
-              <div className="mt-3">
-                {sp.selesai === "1" && <p className="mb-2 rounded-lg bg-gold-soft px-3 py-2 text-sm font-semibold text-heading">Aktivitas ini meminta bukti. Isi rangkuman atau link hasil kerja dulu, lalu tandai selesai.</p>}
-                <DoneForm task={t.id} required={!!ws.require_proof && !points.some((p) => !!p.proof_value)} link={t.proof_link} note={t.proof_note} wsName={ws.name} title={t.title} />
-              </div>
-            )}
-            {t.status === "done" && (t.proof_link || t.proof_note) && (
+            {(t.status === "done" || review) && (t.proof_link || t.proof_note) && (
               <div className="mt-4 rounded-2xl border border-success/30 bg-success/5 p-3.5 text-sm">
-                <p className="font-bold text-heading">✅ Bukti selesai</p>
+                <p className="font-bold text-heading">📝 Catatan pengerjaan & bukti</p>
+                {t.acc_edited_at && <p className="text-[11px] text-muted">Diperbarui atasan {waktu(t.acc_edited_at)}</p>}
                 {t.proof_note && <p className="mt-1 whitespace-pre-line text-ink">{t.proof_note}</p>}
                 {t.proof_link && (
                   <a href={t.proof_link} target="_blank" rel="noopener noreferrer nofollow" className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-semibold text-brand ring-1 ring-line">
@@ -310,8 +336,8 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                   <div className="h-full bg-success" style={{ width: `${Math.round((pointsDone / points.length) * 100)}%` }} />
                 </div>
               )}
-              {sp.belum && left > 0 && <p className="mt-3 rounded-lg bg-gold-soft px-3 py-2 text-sm font-semibold text-heading">Masih ada {left} poin yang belum dicentang. Tugas ini otomatis selesai begitu semua poin dicentang.</p>}
-              {!sp.belum && t.status === "open" && left > 0 && <p className="mt-2 text-xs text-muted">✨ Tugas otomatis selesai saat semua poin dicentang{ws.require_proof && !points.some((p) => proofKindOf(p)) ? " (lalu isi bukti hasil kerja)" : ""}.{points.some((p) => proofKindOf(p) && !p.done) ? " Poin bertanda 📷/🔗/📝 baru bisa dicentang setelah buktinya diisi: ketuk kotaknya." : ""}</p>}
+              {sp.belum && left > 0 && <p className="mt-3 rounded-lg bg-gold-soft px-3 py-2 text-sm font-semibold text-heading">Masih ada {left} poin yang belum dicentang. Centang semua dulu, lalu tekan {solo ? "Tandai selesai" : "Pekerjaan Selesai"}.</p>}
+              {!sp.belum && t.status === "open" && left > 0 && <p className="mt-2 text-xs text-muted">✨ Centang semua poin, lalu tekan {solo ? "Tandai selesai" : "Pekerjaan Selesai (isi catatan, bukti & uang)"}.{points.some((p) => proofKindOf(p) && !p.done) ? " Poin bertanda 📷/🔗/📝 baru bisa dicentang setelah buktinya diisi: ketuk kotaknya." : ""}</p>}
               <ChecklistEditor ws={id} task={t.id} items={canAct ? taskItems.map((i) => ({ id: i.id, title: i.title, head: isHead(i) })) : []}>
               <div className="mt-3 space-y-3">
                 {groups.map((g, gi) => {
@@ -451,7 +477,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
             </section>
           )}
 
-          {money && (moneyRecords.length > 0 || (moneyActive && canAct && (t.status === "done" || t.status === "review" || sp.uang === "1"))) && (
+          {money && (moneyRecords.length > 0 || (moneyActive && (canAct || canAcc) && (t.status === "done" || review))) && (
             <TaskMoneyCard
               ws={id}
               task={t.id}
@@ -461,12 +487,12 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
               cats={{ in: moneyCats(money.book_kind, "in"), out: moneyCats(money.book_kind, "out") }}
               records={moneyRecords}
               answered={t.fin_state ?? null}
-              canRecord={canAct && moneyActive && !t.archived}
-              finish={(t.status === "open" || missed) && sp.uang === "1"}
-              highlight={sp.uang === "1"}
+              canRecord={(canAct || canAcc) && moneyActive && !t.archived}
+              finish={false}
+              highlight={false}
               names={Object.fromEntries(people.map((p) => [p.user_id, personName(p)]))}
               me={me}
-              manage={manage}
+              manage={manage || canAcc}
             />
           )}
           {owner && ws.kind === "company" && t.status === "done" && (!moneyActive || !!t.result_state) && (
@@ -544,7 +570,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                 level={L}
                 collab={collab}
                 repeatReady={repeats !== null}
-                acc={ws.approval === "some"}
+                acc={accTask}
               />
               {owner || !t.delete_requested_by ? (
                 <div className="mt-5 border-t border-line pt-4">

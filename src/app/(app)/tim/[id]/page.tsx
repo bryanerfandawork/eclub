@@ -16,7 +16,7 @@ import { ActivityTemplates } from "@/components/team/templates";
 import { RepeatCard } from "@/components/team/repeat-card";
 import { getTemplates } from "@/lib/team";
 import { deleteMessage, setTaskStatus } from "@/app/actions/team";
-import { ROLE_LABEL, getCreateAllowance, wsIcon, wsKindLabel, byPriority, canManage, getWorkspace, isLate, jktDay, personName, type TeamTask } from "@/lib/team";
+import { ROLE_LABEL, accPerTask, getCreateAllowance, wsIcon, wsKindLabel, byPriority, canManage, getWorkspace, isLate, jktDay, personName, type TeamTask } from "@/lib/team";
 import { getDreams } from "@/lib/data";
 import { SITE } from "@/lib/share";
 import { rupiah, tanggalPendek, todayJakarta } from "@/lib/format";
@@ -114,6 +114,7 @@ export default async function WorkspacePage({
   // ACC atasan (SQL 066): antrean milik saya di aktivitas ini + pengaturan untuk pemilik.
   const accQ = (await getAccQueue()).filter((q) => q.ws === id);
   const accOn = tab === "pengaturan" && owner ? await accReady() : false;
+  const accTask = await accPerTask(ws, role);
   const accAllowed = ownerPlus || ((await getFeatures()).find((x) => x.key === "ws_approval")?.free_limit ?? 0) !== 0;
   const [agReady, agAllow, wsAgenda] = await Promise.all([agendaReady(), getAgendaAllowance(), getMyAgenda(new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(Date.now() + 60 * 86_400_000).toISOString(), { ws: id })]);
   const agNext = wsAgenda.filter((a) => !isPast(a));
@@ -436,7 +437,7 @@ export default async function WorkspacePage({
             {manage && !ws.archived && view !== "arsip" && sections === null && (
               <section className="card p-5 lg:p-6">
                 <h2 className="mb-1 font-bold text-heading">Bagi tugas</h2>
-                <AddTaskForm ws={id} me={me} today={today} people={pickPeople} sections={null} goals={goalOpts} collab={collab} templates={checkTpls} acc={ws.approval === "some"} />
+                <AddTaskForm ws={id} me={me} today={today} people={pickPeople} sections={null} goals={goalOpts} collab={collab} templates={checkTpls} acc={accTask} />
               </section>
             )}
 
@@ -509,7 +510,7 @@ export default async function WorkspacePage({
                       {fin.length > 10 && <p className="mt-2 text-xs text-muted">+{fin.length - 10} tugas selesai lainnya. Arsipkan supaya daftar rapi.</p>}
                       {manage && !ws.archived && sec.id && view !== "saya" && (
                         <>
-                          <AddTaskForm ws={id} me={me} today={today} people={pickPeople} sections={sectionOpts} goals={goalOpts} section={sec.id} collapsed level={L} collab={collab} templates={checkTpls} acc={ws.approval === "some"} />
+                          <AddTaskForm ws={id} me={me} today={today} people={pickPeople} sections={sectionOpts} goals={goalOpts} section={sec.id} collapsed level={L} collab={collab} templates={checkTpls} acc={accTask} />
                           <details className="mt-2 text-xs">
                             <summary className="cursor-pointer text-muted hover:text-heading">Ubah / hapus {L.toLowerCase()}</summary>
                             <div className="mt-2 flex items-center gap-1.5">

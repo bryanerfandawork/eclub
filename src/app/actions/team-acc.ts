@@ -73,3 +73,41 @@ export async function accDecide(_: FormState, f: FormData): Promise<FormState> {
   refresh(r?.ws, task);
   return { message: ok ? "✅ Disetujui. Tugas resmi selesai." : "↩️ Dikembalikan. Anggota sudah diberi tahu." };
 }
+
+/** Atasan mengubah catatan pengerjaan / link bukti sebelum ACC (SQL 075). */
+export async function accEdit(_: FormState, f: FormData): Promise<FormState> {
+  if (isDemoMode) return { error: "Mode demo: data belum bisa disimpan." };
+  const task = str(f, "task");
+  if (!isId(task)) return { error: "Tugas tidak ditemukan." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("ws_acc_edit", { p_task: task, p_note: str(f, "proof_note", 2000), p_link: str(f, "proof_link", 500) });
+  if (error) {
+    if (error.code === "PGRST202" || /does not exist|schema cache/i.test(error.message ?? "")) return { error: "Fitur ini aktif setelah SQL 075 dijalankan." };
+    return { error: error.code === "P0001" && error.message ? error.message : "Gagal menyimpan. Coba lagi." };
+  }
+  const { data: t } = await supabase.from("ws_tasks").select("workspace_id").eq("id", task).maybeSingle();
+  refresh(t?.workspace_id, task);
+  return { message: "Perubahan tersimpan ✓ Sekarang tinggal setujui." };
+}
+
+/** Atasan meng-ACC beberapa tugas sekaligus (centang di daftar "Perlu ACC"). */
+export async function accDecideMany(_: FormState, f: FormData): Promise<FormState> {
+  if (isDemoMode) return { error: "Mode demo: data belum bisa disimpan." };
+  const tasks = [...new Set(f.getAll("task").map(String).filter(isId))].slice(0, 50);
+  if (!tasks.length) return { error: "Centang dulu tugas yang mau di-ACC." };
+  const supabase = await createClient();
+  let ok = 0;
+  const wss = new Set<string>();
+  for (const task of tasks) {
+    const { data, error } = await supabase.rpc("ws_acc_decide", { p_task: task, p_ok: true, p_note: null });
+    if (error) continue;
+    ok++;
+    const r = data as { ws: string; to: string[]; title: string; ws_name: string; by: string } | null;
+    if (r?.ws) wss.add(r.ws);
+    if (r?.to?.length) pushUsers(r.to, `✅ Di-ACC · ${r.ws_name}`, `${r.by} menyetujui: ${r.title}`, `/tim/${r.ws}/tugas/${task}`, `acc-${task}`);
+  }
+  refresh();
+  for (const ws of wss) refresh(ws);
+  if (!ok) return { error: "Belum ada yang berhasil di-ACC. Coba lagi." };
+  return { message: `✅ ${ok} tugas di-ACC dan resmi selesai.${ok < tasks.length ? ` ${tasks.length - ok} gagal, coba lagi satu per satu.` : ""}` };
+}

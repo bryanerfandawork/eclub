@@ -244,15 +244,15 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "tugas", section: "aktivitas", title: "Tugas, checklist & template", plan: "plus", href: "/tim",
     summary: "Susunan rapi: Aktivitas › Tahapan atau Area kerja › Tugas › Checklist.",
-    steps: ["Buat Tahapan atau Area kerja.", "Tambah tugas: judul, penanggung jawab, deadline.", "Pecah jadi checklist, bisa per grup dan bukti per poin.", "Yang mengerjakan tekan Mulai kerjakan, atau langsung centang poin pertama: semua anggota melihat Sedang dikerjakan, siapa yang memulai, dan jamnya.", "Simpan susunan sebagai template untuk dipakai lagi."],
+    steps: ["Buat Tahapan atau Area kerja.", "Tambah tugas: judul, penanggung jawab, deadline.", "Pecah jadi checklist, bisa per grup dan bukti per poin.", "Yang mengerjakan tekan Mulai kerjakan, atau langsung centang poin pertama: semua anggota melihat Sedang dikerjakan, siapa yang memulai, dan jamnya.", "Semua poin beres? Tekan Pekerjaan Selesai, tulis catatan pengerjaan, tambah bukti, dan jawab ada uang masuk/keluar. Baru tugasnya selesai (atau dikirim ke atasan untuk ACC).", "Simpan susunan sebagai template untuk dipakai lagi."],
     tip: "Ketik @nama di komentar agar orangnya diberi tahu.",
-    kw: "tugas task checklist template deadline bukti foto upload drive mulai kerjakan sedang dikerjakan status berjalan",
+    kw: "tugas task checklist template deadline bukti foto upload drive mulai kerjakan sedang dikerjakan status berjalan pekerjaan selesai tandai selesai catatan pengerjaan",
   },
   {
     id: "acc-laporan", section: "aktivitas", title: "ACC atasan & laporan PDF", plan: "plus", href: "/tim",
-    summary: "Tugas selesai dicek atasan dulu, dan laporan kegiatan jadi sekali klik.",
-    steps: ["Pengaturan › ACC atasan: pilih tugas mana yang perlu ACC.", "Atasan melihat kartu Perlu ACC di Hari ini: Setujui atau Kembalikan.", "Tab Progres › Unduh laporan: PDF atau PowerPoint.", "Bisa dikirim otomatis tiap minggu atau bulan."],
-    kw: "acc approve setuju atasan laporan pdf powerpoint ppt",
+    summary: "Tugas selesai dicek atasan dulu, lengkap dengan bukti, catatan & uang. Laporan kegiatan jadi sekali klik.",
+    steps: ["Pilih per tugas: centang Perlu ACC atasan saat membuat/mengubah tugas. Atau Pengaturan › ACC atasan untuk semua tugas.", "Anggota tekan Pekerjaan Selesai: checklist, bukti, catatan pengerjaan & uang masuk/keluar terkirim jadi satu paket.", "Atasan melihat kartu Perlu ACC di Hari ini: Setujui, Kembalikan, atau ubah catatan dulu. Banyak tugas? Centang lalu ACC sekaligus.", "Tab Progres › Unduh laporan: PDF atau PowerPoint.", "Bisa dikirim otomatis tiap minggu atau bulan."],
+    kw: "acc approve setuju atasan laporan pdf powerpoint ppt pekerjaan selesai acc sekaligus per tugas",
   },
   {
     id: "catatan-rapat", section: "aktivitas", title: "Catatan rapat & action plan", plan: "mix", href: "/tim",
