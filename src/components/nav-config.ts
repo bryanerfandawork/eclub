@@ -124,7 +124,6 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
     items: [
       { label: "Jurnal Syukur", href: "/kebiasaan", icon: HandHeart },
       { label: "Evaluasi Berkala", href: "/evaluasi", icon: Route },
-      { label: "My Progress", href: "/progress", icon: BarChart3 },
     ],
   },
   {

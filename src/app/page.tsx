@@ -106,7 +106,7 @@ const FEATURE_GROUPS: { step: string; items: Feature[] }[] = [
       { icon: CalendarCheck2, title: "Asisten Hari ini", desc: "Satu halaman tiap pagi: tulis \"Ada kabar apa hari ini?\" lalu EClub menyarankan isian syukur, kebiasaan, rencana & uang. Rencana dan tugas aktivitas dalam satu daftar, hal yang butuh tindakan dikumpulkan jadi satu.", plan: "Gratis + Plus" },
       { icon: Heart, title: "Kebiasaan & Jurnal Syukur", desc: "Pantau kebiasaan baik setiap hari dan tutup hari dengan rasa syukur supaya semangat tetap menyala.", plan: "Gratis + Plus" },
       { icon: FolderKanban, title: "Aktivitas", desc: "Satu tempat untuk semua yang Anda jalani. Mulai sendiri (gratis) untuk rencana harian, lalu tekan Ajak tim saat butuh bantuan. Usaha, project, kuliah, komunitas, pengajian, atau buatan sendiri: bagian, tugas, checklist bergrup dengan deadline, CC & bukti wajib per poin (foto, video, link, lokasi, dll.), papan, tugas rutin yang muncul sendiri tiap hari, template siap pakai, diskusi dengan @sebut nama, bukti kerja (foto, video, dokumen) yang langsung bisa dibuka atasan tanpa minta akses, catatan rapat (siapa hadir, berapa lama, apa yang diputuskan) yang tindak lanjutnya langsung jadi tugas, laporan PDF & PowerPoint siap kirim ke atasan sekali klik, ACC atasan untuk mengecek hasil kerja, uang masuk/keluar dari tugas langsung tercatat ke buku keuangan (tim tidak melihat saldo), dan Aktivitas Induk untuk memantau semua tim dari satu layar. Anggota yang diundang boleh akun gratis.", plan: "Gratis + Plus" },
-      { icon: CalendarDays, title: "Acara & Pengingat", desc: "Rapat, kajian, janji temu, atau acara keluarga: tanggal, jam, undangan, dan pengingat HP. Yang diundang boleh akun gratis.", plan: "Plus" },
+      { icon: CalendarDays, title: "Acara & Pengingat", desc: "Rapat, kajian, janji temu, atau acara keluarga: tanggal, jam, undangan, dan pengingat HP dari 10 menit sampai 1 minggu sebelumnya. Acara 3 hari ke depan selalu tampil di Hari ini. Yang diundang boleh akun gratis.", plan: "Plus" },
       { icon: CalendarCheck2, title: "Sambung Google Calendar", desc: "Acara EClub tampil di Google atau Apple Calendar, dan acara dari Google Calendar ikut masuk ke EClub.", plan: "Plus" },
       { icon: Briefcase, title: "Keuangan Project", desc: "Nilai project, biaya, pembayaran klien, laba bersih, lalu bagi labanya ke mimpi-mimpi Anda.", plan: "Plus" },
     ],
@@ -114,7 +114,7 @@ const FEATURE_GROUPS: { step: string; items: Feature[] }[] = [
   {
     step: "Evaluasi & tumbuh",
     items: [
-      { icon: BarChart3, title: "Rapor Mingguan & Taman Tumbuh", desc: "Setiap Minggu: berapa persen rencana selesai dan mimpi mana paling maju. Taman Tumbuh menampilkan avatar Teman Tumbuh, peta mimpi, dan posisi SEF Anda.", plan: "Gratis" },
+      { icon: BarChart3, title: "Rapor Mingguan & Taman Tumbuh", desc: "Setiap Minggu: berapa persen rencana selesai dan mimpi mana paling maju. Taman Tumbuh menampilkan avatar Teman Tumbuh, peta mimpi, posisi SEF, dan Kartu Karakter dari hasil tes Anda.", plan: "Gratis" },
       { icon: Wallet, title: "Laba Rugi & HPP", desc: "Hitung HPP per produk, simpan daftar produk, dan lihat laba rugi otomatis yang bisa dicetak.", plan: "Gratis + Plus" },
       { icon: FileSpreadsheet, title: "Laporan Keuangan Lengkap", desc: "Arus kas, laba rugi, dan neraca otomatis dari catatan harian. Unduh Excel atau PDF.", plan: "Plus" },
       { icon: FileText, title: "CV Otomatis", desc: "Aktivitas, project, acara, kelas, dan sertifikat Anda tersusun jadi CV standar perusahaan, lengkap dengan tanggal, narasi capaian, dan analisis kelebihan. Anda yang memilih isinya, lalu simpan PDF.", plan: "Plus" },
@@ -1292,7 +1292,7 @@ export default async function Home() {
             ["Mimpi", "Tulis mimpi-mimpi Anda, beri angka dan tanggal, lalu rumuskan arti sukses versi Anda."],
             ["Kondisi Saat Ini", "Cek Posisi di peta SEF, Peta Income, dan kantong keuangan: di mana Anda hari ini."],
             ["Potensi Diri", "Tes Gaya Diri, minat dan bakat, Personal SWOT, serta Peta Aset. Kenali bekal Anda."],
-            ["Action Plan", "Rencana income, target harian, aktivitas (sendiri atau bersama tim), dan kebiasaan yang terhubung ke mimpi."],
+            ["Action Plan", "Rencana income, target jualan harian dari mimpi (progresnya terisi dari Kasir), aktivitas (sendiri atau bersama tim), dan kebiasaan."],
             ["Evaluasi Berkala", "Laporan harian, Rapor Mingguan setiap Minggu, dan tinjauan bulanan. Arah selalu terjaga."],
           ].map(([t, d], i) => (
             <li key={t} className="card p-6">

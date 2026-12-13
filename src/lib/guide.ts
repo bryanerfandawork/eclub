@@ -108,6 +108,13 @@ export const GUIDE: GuideArticle[] = [
     kw: "avatar game karakter teman tumbuh peta perjalanan makan lapar sedih lesu kenyang hijab warna baju gamification lahir",
   },
   {
+    id: "kartu-karakter", section: "mulai", title: "Kartu Karakter", plan: "mix", href: "/dashboard#karakter",
+    summary: "Semua hasil tes Anda dalam satu kartu di Taman Tumbuh: jenis karakter, kekuatan usaha, keseimbangan hidup, dan wilayah.",
+    steps: ["Buka Taman Tumbuh, gulir ke Kartu Karakter.", "Jenis karakter dari Tes Gaya Diri (Plus).", "Kekuatan usaha dari 8 Wheel Entrepreneur (Plus).", "Keseimbangan hidup dari Wheel of Life (Gratis).", "Wilayah dari Cek Posisi (Gratis).", "Slot kosong? Tekan untuk mengisi tesnya. Setelah 3 bulan muncul tanda Waktunya tes ulang."],
+    tip: "Statistik 30 hari (rencana selesai, hari konsisten) sekarang ada di Evaluasi › Progres 30 hari.",
+    kw: "kartu karakter tes gaya diri 8 wheel wheel of life cek posisi statistik my progress tes ulang",
+  },
+  {
     id: "misi-poin", section: "mulai", title: "Misi harian, poin, level & perisai", plan: "mix", href: "/today#misi",
     summary: "Setiap hari ada 3 misi kecil di Hari ini. Ambil poinnya, buka peti, naik level.",
     steps: ["Buka Hari ini: kartu Misi hari ini ada di bagian atas (muncul setelah 5 langkah setup selesai).", "Misi beres? Tekan Ambil +15. Ketiganya beres: tekan Buka peti +25.", "Poin juga datang sendiri dari laporan harian: 10 poin per jenis laporan (rencana, kebiasaan, syukur, uang) dan +20 kalau keempatnya lengkap.", "Level naik dari Tunas, Bibit Tangguh, Pohon Muda, Pohon Rindang, sampai Pohon Berbuah. Lihat di kartu avatar di Taman Tumbuh.", "Perisai api: setiap minggu mencapai 5 dari 7 hari, dapat 1 perisai (maks 3). Kalau bolos melebihi 2 hari libur seminggu, perisai terpakai otomatis dan api tidak padam.", "Plus: Layar Mulai Hari menyapa setiap pagi dengan tema hari itu dan hadiah kejutan 5 sampai 30 poin. Bisa dimatikan di Profil."],
@@ -151,8 +158,9 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "target-harian", section: "mimpi", title: "Target Harian & Rencana Income", plan: "free", href: "/target",
     summary: "Mimpi besar dipecah jadi berapa yang perlu dijual atau dikumpulkan hari ini.",
-    steps: ["Rencana Income: tulis sumber penghasilan tambahan.", "Target Harian: pilih mimpi, isi produk, harga, modal.", "EClub menghitung unit per hari.", "Tekan Tambahkan ke aksi hari ini."],
-    kw: "target jualan penjualan per hari omzet",
+    steps: ["Rencana Income: tulis sumber penghasilan tambahan.", "Target Harian: pilih mimpi, isi produk, harga, modal.", "EClub menghitung unit per hari.", "Tekan Simpan target harian. Kartu Target hari ini muncul di Hari ini dan terisi sendiri dari Kasir & catatan uang masuk usaha.", "Plus: centang Buat tugas otomatis setiap hari, pilih Aktivitas usaha. Tugas Jual N produk muncul setiap pagi."],
+    tip: "Cukup sekali saja? Tekan Cukup tambahkan sekali ke rencana hari ini.",
+    kw: "target jualan penjualan per hari omzet tugas otomatis kasir",
   },
   {
     id: "rutinitas", section: "mimpi", title: "Rutinitas: aktivitas & kebiasaan", plan: "mix", href: "/rutinitas",
@@ -184,7 +192,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "home", section: "harian", title: "Taman Tumbuh: lihat kemajuan", plan: "mix", href: "/dashboard",
     summary: "Lihat dari atas: apakah saya bergerak ke arah yang benar? Taman Tumbuh sengaja tanpa deretan angka.",
-    steps: ["Tekan Taman Tumbuh: Teman Tumbuh menunjukkan laporan hari ini, Peta Mimpi menunjukkan langkah mimpi berikutnya, wilayah menunjukkan posisi SEF & kemajuan kelas.", "Statistik 30 hari (rencana selesai, hari konsisten): Menu › My Progress.", "Kekayaan bersih 6 bulan: Keuangan. Rapor terakhir: Evaluasi. Perbarui 5 langkah: Profil."],
+    steps: ["Tekan Taman Tumbuh: Teman Tumbuh menunjukkan laporan hari ini, Peta Mimpi menunjukkan langkah mimpi berikutnya, wilayah menunjukkan posisi SEF & kemajuan kelas.", "Statistik 30 hari (rencana selesai, hari konsisten): Evaluasi › Progres 30 hari. Kartu Karakter (hasil tes): Taman Tumbuh.", "Kekayaan bersih 6 bulan: Keuangan. Rapor terakhir: Evaluasi. Perbarui 5 langkah: Profil."],
     kw: "statistik progres kemajuan grafik dashboard angka hilang pindah",
   },
   // ---------- Keuangan ----------
@@ -318,8 +326,8 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "acara", section: "aktivitas", title: "Acara & Google Calendar", plan: "plus", href: "/tim/acara",
     summary: "Rapat, kajian, janji temu dengan undangan, jawaban hadir, dan pengingat otomatis.",
-    steps: ["Aktivitas › Acara › + Tambah.", "Isi judul, tanggal, jam, tempat atau link.", "Undang orang: Hadir, Mungkin, Tidak bisa.", "Sambungkan Google Calendar agar tampil di kalender HP."],
-    tip: "Yang diundang boleh akun Gratis.",
+    steps: ["Aktivitas › Acara › + Tambah.", "Isi judul, tanggal, jam, tempat atau link.", "Pilih pengingat: 10 menit sampai 1 minggu sebelum.", "Undang orang: Hadir, Mungkin, Tidak bisa.", "Sambungkan Google Calendar agar tampil di kalender HP."],
+    tip: "Yang diundang boleh akun Gratis. Acara 3 hari ke depan selalu tampil di Hari ini. Event resmi EClub diingatkan H-3, H-1, dan hari H lewat notifikasi HP & WhatsApp.",
     kw: "acara jadwal kalender google calendar undangan janji temu",
   },
   {

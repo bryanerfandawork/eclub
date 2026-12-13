@@ -62,6 +62,7 @@ export default async function FiturPlusPage() {
       items: [
         ["🧭", "Tes Gaya Diri", "Kenali cara kerja dan berkomunikasi Anda.", "/gaya-diri"],
         ["🎡", "8 Wheel Entrepreneur", "Cek 8 sisi kesiapan Anda sebagai pengusaha.", "/assessment/8-wheel-entrepreneur"],
+        ["🃏", "Kartu Karakter lengkap", "Jenis karakter & kekuatan usaha ikut mengisi Kartu Karakter di Taman Tumbuh.", "/dashboard#karakter"],
         ["💡", "Ide Peta Income lengkap", "Ide penghasilan yang cocok untuk Anda.", "/income"],
       ],
     },
@@ -69,6 +70,7 @@ export default async function FiturPlusPage() {
       title: "Lebih leluasa",
       note: "Batas paket gratis dibuka.",
       items: [
+        ["🎯", "Target Harian otomatis", "Target jualan dari mimpi jadi tugas setiap hari di Aktivitas usaha, progres terisi dari Kasir.", "/target"],
         ["🌅", "Layar Mulai Hari", "Setiap pagi Teman Tumbuh menyapa: tema hari itu, misi hari ini, api semangat, dan hadiah kejutan poin.", "/today"],
         ["🎨", "Dandani Teman Tumbuh", "Pilih warna kulit, rambut/hijab & baju avatar Anda, dan buka seluruh wilayah Peta Perjalanan.", "/avatar"],
         ["✨", "Mimpi & kebiasaan tanpa batas", "Tulis semua mimpi dan rutinitas Anda.", "/goals/baru"],

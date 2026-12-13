@@ -38,12 +38,12 @@ export async function GET(request: Request) {
   }
 
   const now = Date.now();
-  // Acara yang mulai antara 20 menit lalu s.d. 2 hari lagi (pengingat terjauh = 1 hari; acara sepanjang hari +7 jam).
+  // Acara yang mulai antara 20 menit lalu s.d. 8 hari lagi (pengingat terjauh = 1 minggu; acara sepanjang hari +7 jam).
   const { data: rows, error } = await admin
     .from("agenda")
     .select("id, owner_id, title, location, starts_at, ends_at, all_day, remind")
     .gte("starts_at", new Date(now - 20 * MIN - 7 * 3600_000).toISOString())
-    .lte("starts_at", new Date(now + 2 * 86_400_000).toISOString())
+    .lte("starts_at", new Date(now + 8 * 86_400_000).toISOString())
     .limit(3000);
   if (error) return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
 

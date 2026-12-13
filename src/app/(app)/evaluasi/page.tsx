@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, CalendarDays, CalendarRange, RefreshCw, Sun } from "lucide-react";
+import { ArrowRight, CalendarDays, CalendarRange, CheckCircle2, Flame, Gem, RefreshCw, Sun, Trophy } from "lucide-react";
+import { WeekBars } from "@/components/week-bars";
 import { PageHeader } from "@/components/ui";
 import { getProgressStats } from "@/lib/data";
 import { REVIEW_KEY, RITME_KEY } from "@/lib/steps-server";
@@ -41,7 +42,7 @@ const RHYTHM = [
     when: "Setiap bulan · 10 menit",
     title: "Progres bulanan",
     body: "Lihat grafik progres sebulan, lalu perbarui langkah 2 sampai 4 bila ada yang berubah: penghasilan, rencana income, pekerjaan, atau kebiasaan. Tiap 3 bulan, ulangi tes 8 Wheel.",
-    links: [["Lihat progres", "/progress"], ["Atur rutinitas", "/rutinitas"], ["Kelas berikutnya", "/learn"]],
+    links: [["Lihat progres 30 hari", "#progres"], ["Atur rutinitas", "/rutinitas"], ["Kelas berikutnya", "/learn"]],
   },
 ];
 
@@ -70,6 +71,13 @@ export default async function EvaluasiPage() {
     { label: "Hari kebiasaan dicentang", value: `${habitDays}/7`, ok: habitDays >= 3, href: "/today" },
     { label: "Catatan syukur", value: `${syukur}`, ok: syukur > 0, href: "/kebiasaan" },
     { label: "Konsisten minggu ini", value: `${stats.consistency.weekFilled} dari ${stats.consistency.weekTarget} hari`, ok: stats.consistency.weekFilled >= stats.consistency.weekTarget, href: "/today" },
+  ];
+  const rate = stats.dailyTotal30 ? Math.round((stats.dailyDone30 / stats.dailyTotal30) * 100) : 0;
+  const progress = [
+    { icon: Flame, value: `${stats.streak} hari`, label: "Hari konsisten" },
+    { icon: CheckCircle2, value: stats.dailyDone30, label: "Rencana selesai (30 hari)" },
+    { icon: Gem, value: stats.dreamsActive, label: "Mimpi aktif" },
+    { icon: Trophy, value: stats.dreamsAchieved, label: "Mimpi tercapai" },
   ];
   return (
     <>
@@ -148,6 +156,35 @@ export default async function EvaluasiPage() {
           </Link>
         ))}
       </div>
+      <section id="progres" className="card mt-5 scroll-mt-24 p-5 lg:p-6">
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-bold text-heading">Progres 30 hari</h2>
+          <span className="text-xs text-muted">
+            Tingkat selesai: <b className="text-heading">{rate}%</b> · {stats.dreamActionsDone} langkah mimpi selesai
+          </span>
+        </div>
+        <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {progress.map(({ icon: Icon, value, label }) => (
+            <div key={label} className="rounded-2xl bg-paper p-4">
+              <Icon className="h-5 w-5 text-gold" />
+              <p className="mt-2 text-xl font-bold text-heading">{value}</p>
+              <p className="mt-0.5 text-xs text-muted">{label}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mb-2 text-xs font-semibold text-muted">Aksi 7 hari terakhir</p>
+        <WeekBars days={stats.last7} />
+        <div className="mt-4 flex flex-wrap gap-2">
+          {[
+            ["Kartu Karakter", "/dashboard#karakter"],
+            ["Sertifikat SEF", "/sertifikat"],
+          ].map(([l, h]) => (
+            <Link key={h} href={h} className="rounded-full bg-paper px-3 py-1.5 text-xs font-semibold text-brand hover:bg-gold-soft">
+              {l} ›
+            </Link>
+          ))}
+        </div>
+      </section>
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <ReviewForm done={doneThisWeek} />
         <aside className="space-y-4">
