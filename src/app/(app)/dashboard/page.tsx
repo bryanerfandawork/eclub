@@ -1,3 +1,7 @@
+import { CharacterCard } from "@/components/avatar/character-card";
+import { getDiscResult } from "@/lib/disc/server";
+import { getLimit } from "@/lib/plans";
+import { getWheelHistory } from "@/lib/data";
 import { getBirthday, getGame } from "@/lib/game-server";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Gift } from "lucide-react";
@@ -35,7 +39,7 @@ export default async function DashboardPage() {
   const team = await getTeamState();
   if (team.simple) return <WorkHome />;
   // Semua data diambil bersamaan (bukan satu per satu) supaya Home cepat terbuka.
-  const [profile, dreams, cons, placed, events, share, journey, av, lite, courses, game, bday] = await Promise.all([
+  const [profile, dreams, cons, placed, events, share, journey, av, lite, courses, game, bday, disc, ewRes, wheelHist, discLimit, ewLimit] = await Promise.all([
     getProfile(),
     getDreams(),
     getConsistency(),
@@ -48,6 +52,11 @@ export default async function DashboardPage() {
     listCourses(),
     getGame(),
     getBirthday(),
+    getDiscResult(),
+    getAssessmentResults("8-wheel-entrepreneur", 1),
+    getWheelHistory(1),
+    getLimit("disc_test"),
+    getLimit("assessment_attempts"),
   ]);
   const [paths, prog, aff] = await Promise.all([getDreamPaths(dreams), getSefProgress(courses), share.eligible && share.code ? getAffiliate() : null]);
 
@@ -66,6 +75,9 @@ export default async function DashboardPage() {
   const askGender = av.ready && !av.gender;
 
   const map = <JourneyMap paths={paths} a={a} placement={placement} stepPct={prog.stepPct} full={av.full} lite={lite} />;
+  const ew = ewRes[0] ? { scores: ewRes[0].scores as unknown as Record<string, number>, created_at: ewRes[0].created_at as string } : null;
+  const wheel = wheelHist[0] ? { scores: wheelHist[0].scores as unknown as Record<string, number>, created_at: wheelHist[0].created_at } : null;
+  const character = <CharacterCard a={a} disc={disc} discLocked={discLimit === 0} ew={ew} ewLocked={ewLimit === 0} wheel={wheel} placement={placement} />;
 
   return (
     <div className="space-y-6 lg:space-y-8">
@@ -118,6 +130,8 @@ export default async function DashboardPage() {
           <div className="mx-auto max-w-3xl">
             <div className="space-y-6">
               {map}
+
+              {character}
 
               {nextEvent && eventDays <= 14 && (
                 <Link href="/event" className="flex items-center gap-3 rounded-2xl border border-gold/40 bg-card px-4 py-3 text-sm hover:shadow-soft">

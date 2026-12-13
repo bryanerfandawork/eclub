@@ -510,7 +510,7 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Fitur paket `avatar_game` (Gratis 0): Gratis = warna bawaan + peta wilayah sampai posisi Cek Posisi (min. Spark + Personal Mapping); Plus/Pro/Trial = warna + seluruh peta. Admin > Paket.
 - Mood (src/lib/avatar.ts `moodOf`): "makan" = 4 jenis laporan hari ini (rencana selesai, kebiasaan, syukur, lapor uang/tanpa transaksi), dihitung di `getConsistency().feed` tanpa query tambahan. 3+ = girang, 1-2 = senang, 0: pagi ceria, siang lapar, sore sedih, malam lesu; 3+ hari absen = kangen.
 - Home (/dashboard): avatar + Peta Mimpi (langkah mimpi = titik) + Wilayah SEF + papan pengumuman event + kartu affiliate. Sebelum setup selesai: avatar tidur + peta berkabut. Setelah setup: `BirthOverlay` sekali (born_at + localStorage eclub_avatar_born). Langkah 5 "Saya paham" kini ke /dashboard.
-- Pindahan dari Home: kekayaan bersih + tren → Keuangan (`NetWorthTrend`), Rapor terakhir → Evaluasi, Perbarui perjalanan → Profil (link ke /journey), statistik 30 hari → My Progress.
+- Pindahan dari Home: kekayaan bersih + tren → Keuangan (`NetWorthTrend`), Rapor terakhir → Evaluasi, Perbarui perjalanan → Profil (link ke /journey), statistik 30 hari → My Progress (13 Des: sekarang Evaluasi › Progres 30 hari).
 - Member lama tanpa gender ditanya sekali di Home (`GenderAsk`); member baru di /lengkapi. Edit: /avatar, Profil › Data diri.
 - Tahap berikut: poin/level/misi + Layar Mulai Hari + ulang tahun (2), Toko Avatar + affiliate (3), lencana/Wrapped/papan juara (4).
 
@@ -531,3 +531,9 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Slider mimpi pindah ke Peta Mimpi: kartu digeser, grafik Dana & Langkah + persen (`DreamPath.fundPct/stepPct`).
 - `main` pb-44 di HP supaya isi terakhir tidak tertutup tombol AI melayang.
 - Pembagian paket: semua perubahan ini Gratis (tidak ada fitur paket baru).
+
+## 13 Des 2026 · Kartu Karakter, My Progress → Evaluasi, Target Harian tersambung, pengingat acara (SQL 084)
+- **Kartu Karakter** (`src/components/avatar/character-card.tsx`, Taman Tumbuh `#karakter`): Tes Gaya Diri (Plus), 8 Wheel (Plus), Wheel of Life (Gratis), Cek Posisi (Gratis). Slot terkunci → /fitur-plus. Badge "Waktunya tes ulang" setelah 90 hari.
+- **My Progress** digabung ke Evaluasi (`/evaluasi#progres`, "Progres 30 hari"). `/progress` sekarang redirect. Menu dihapus.
+- **Target Harian** (SQL `084_target_harian.sql`, tabel `daily_targets`, satu per member): Gratis = simpan target + kartu `TargetBar` di Hari ini (omzet = uang masuk usaha hari ini dari Kasir & Catat, tanpa modal/saldo awal). Plus (fitur `target_auto`) = juga jadi `ws_repeats` harian di Aktivitas pilihan (atau buat "Usaha saya" solo). Actions `src/app/actions/target.ts`, loader `src/lib/target-server.ts`.
+- **Pengingat acara**: pilihan 3 hari & 1 minggu (`REMIND_OPTS`), cron acara melihat 8 hari ke depan. Event EClub: cron harian kirim H-3, H-1, hari H (push + WA, dedupe `notification_log` kind `event_<id>_h<n>`). Acara 3 hari ke depan tampil terbuka di Hari ini.

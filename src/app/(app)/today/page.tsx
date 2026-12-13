@@ -2,6 +2,8 @@ import { getBirthday, getGame } from "@/lib/game-server";
 import { BirthdayCard } from "@/components/game/birthday-card";
 import { getAvatarState } from "@/lib/avatar-server";
 import { MissionCard } from "@/components/game/mission-card";
+import { TargetBar } from "@/components/today/target-bar";
+import { getTargetToday } from "@/lib/target-server";
 import { StartDay } from "@/components/game/start-day";
 import Link from "next/link";
 import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
@@ -72,7 +74,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     [teamItemsAll, projectDue, dueSoon, alerts, running],
     [accQueue, lateQueue],
     [journey, lesson, review, events, trial, settings, agenda],
-    [cons, profile, newOrders, bizOwner, shopExists, myShop, lite, waAllowed, game, av, bday],
+    [cons, profile, newOrders, bizOwner, shopExists, myShop, lite, waAllowed, game, av, bday, target],
   ] = await Promise.all([
     Promise.all([
       isDemoMode ? Promise.resolve(demoDaily) : getDailyRange(todayJakarta(-29), tomorrow),
@@ -87,7 +89,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     Promise.all([afterTick(() => getAccQueue()), afterTick(() => getLateQueue())]),
     Promise.all([getJourney(), getNextLesson(), getLastReview(), getEvents(), getTrial(), getSettings(), getMyAgenda(new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(`${todayJakarta(2)}T00:00:00+07:00`).toISOString())]),
     // Tampilan Sederhana (akun Gratis): hanya kartu dasar, ajakan Plus cukup satu kartu kecil.
-    Promise.all([getConsistency(), getProfile(), countNewOrders(), isBusinessOwner(), hasShop(), getMyShop(), isLite(), canUseWaAssistant(), getGame(), getAvatarState(), getBirthday()]),
+    Promise.all([getConsistency(), getProfile(), countNewOrders(), isBusinessOwner(), hasShop(), getMyShop(), isLite(), canUseWaAssistant(), getGame(), getAvatarState(), getBirthday(), getTargetToday()]),
   ]);
   const coupon = couponInfo(settings);
   const lowItems = myShop.products.filter(lowStock);
@@ -221,7 +223,6 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     lowItems.length > 0 ? 1 : 0,
     dueSoon.list.length > 0 ? 1 : 0,
     toCollect.length > 0 ? 1 : 0,
-    soonEvents.length,
     !journey.setupDone && !simple && journey.next ? 1 : 0,
   ].reduce<number>((n, x) => n + x, 0);
   const urgent = accQueue.length + lateQueue.length + alerts.length > 0 || toCollect.length > 0 || dueSoon.list.some((d) => d.due <= today);
@@ -280,6 +281,23 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
 
       {/* Hadiah ulang tahun (SQL 083): ucapan + kode diskon tambahan paket tahunan, beberapa hari sejak hari ulang tahun. */}
       {bday && <BirthdayCard g={bday} first={firstName || "Sahabat"} showPrices={acc.tier !== "pro" && !isAdmin(acc.role)} />}
+
+      {/* Event EClub 3 hari ke depan selalu tampil (tidak dilipat) supaya tidak lupa (13 Des 2026, Ridha). */}
+      {soonEvents.map((e) => {
+        const d = daysBetween(today, new Date(e.starts_at).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }));
+        return (
+          <Link key={e.id} href="/event" className="flex items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3 text-sm hover:border-gold">
+            <span className="text-xl">📅</span>
+            <span className="min-w-0 flex-1">
+              <b className="block truncate text-heading">{e.title}</b>
+              <span className="text-xs text-muted">
+                {d === 0 ? "Hari ini" : d === 1 ? "Besok" : "Lusa"}, {new Date(e.starts_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" })} WIB · {e.registered ? "Anda terdaftar ✓" : "belum daftar"}
+              </span>
+            </span>
+            <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
+          </Link>
+        );
+      })}
 
       {/* Semua yang butuh tindakan (ACC, tugas tim, tagihan, pesanan, pengumuman) jadi satu lipatan. */}
       {attention > 0 && (
@@ -361,21 +379,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
               </span>
             </Link>
           )}
-      {soonEvents.map((e) => {
-        const d = daysBetween(today, new Date(e.starts_at).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }));
-        return (
-          <Link key={e.id} href="/event" className="flex items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3 text-sm hover:border-gold">
-            <span className="text-xl">📅</span>
-            <span className="min-w-0 flex-1">
-              <b className="block truncate text-heading">{e.title}</b>
-              <span className="text-xs text-muted">
-                {d === 0 ? "Hari ini" : d === 1 ? "Besok" : "Lusa"}, {new Date(e.starts_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" })} WIB · {e.registered ? "Anda terdaftar ✓" : "belum daftar"}
-              </span>
-            </span>
-            <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
-          </Link>
-        );
-      })}
+
           </div>
         </details>
       )}
@@ -390,6 +394,9 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       {game.ready && game.startScreen && !simple && journey.setupDone && !comeback && (
         <StartDay a={av.avatar} first={firstName || "Sahabat"} day={today} streak={cons.streak} shields={cons.shields} missions={game.missions} gift={game.gift} giftClaimed={game.giftClaimed} hat={!!bday} />
       )}
+
+      {/* Target Harian dari mimpi (SQL 084): progres dari uang masuk usaha hari ini. */}
+      {target && <TargetBar t={target} />}
 
       {/* 2. Rencana aksi + tugas aktivitas, satu daftar. */}
       <section id="rencana" className="card scroll-mt-24 p-5 lg:p-6">

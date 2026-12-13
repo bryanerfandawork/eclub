@@ -32,6 +32,8 @@ export const REMIND_OPTS: [number, string][] = [
   [60, "1 jam sebelum"],
   [180, "3 jam sebelum"],
   [1440, "1 hari sebelum"],
+  [4320, "3 hari sebelum"],
+  [10080, "1 minggu sebelum"],
 ];
 export const remindLabel = (m: number) => REMIND_OPTS.find(([v]) => v === m)?.[1] ?? (m % 1440 === 0 ? `${m / 1440} hari sebelum` : m % 60 === 0 ? `${m / 60} jam sebelum` : `${m} menit sebelum`);
 

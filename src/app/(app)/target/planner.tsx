@@ -2,8 +2,10 @@
 
 import { useMemo, useState, useActionState } from "react";
 import Link from "next/link";
-import { ArrowRight, Plus, Trash2 } from "lucide-react";
+import { ArrowRight, Lock, Plus, Target, Trash2 } from "lucide-react";
 import { addDaily } from "@/app/actions/growth";
+import { saveTarget, stopTarget } from "@/app/actions/target";
+import type { DailyTarget } from "@/lib/target-server";
 import { SubmitButton } from "@/components/submit-button";
 import type { FormState } from "@/app/actions/auth";
 
@@ -19,11 +21,29 @@ function jakartaToday() {
   return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
 }
 
-export function TargetPlanner({ dreams, products, profitPerDay }: { dreams: DreamLite[]; products: ProductLite[]; profitPerDay: number | null }) {
+type Place = { id: string; name: string; solo: boolean };
+
+export function TargetPlanner({
+  dreams,
+  products,
+  profitPerDay,
+  current,
+  places,
+  autoAllowed,
+}: {
+  dreams: DreamLite[];
+  products: ProductLite[];
+  profitPerDay: number | null;
+  current: DailyTarget | null;
+  places: Place[];
+  autoAllowed: boolean;
+}) {
   const [dreamId, setDreamId] = useState(dreams[0]?.id ?? "manual");
   const [manual, setManual] = useState({ title: "Umroh 2 orang", target: 60_000_000, years: 5 });
   const [rows, setRows] = useState<Row[]>(products.length ? products.slice(0, 3).map((p) => ({ name: p.name, hpp: p.hpp, price: p.price })) : [{ name: "Keripik", hpp: 0, price: 5000 }]);
   const [state, action] = useActionState<FormState, FormData>(addDaily, {});
+  const [tState, tAction] = useActionState<FormState, FormData>(saveTarget, {});
+  const [auto, setAuto] = useState(autoAllowed && (!current || !!current.repeat_id));
 
   const dream = dreams.find((d) => d.id === dreamId);
   const calc = useMemo(() => {
@@ -179,17 +199,65 @@ export function TargetPlanner({ dreams, products, profitPerDay }: { dreams: Drea
             </p>
           )}
         </section>
+        {current && (
+          <div className="card border-gold/40 p-4 text-sm">
+            <p className="flex items-center gap-2 font-bold text-heading">
+              <Target className="h-4 w-4 text-brand" /> Target aktif: jual {current.units} {current.product}/hari
+            </p>
+            <p className="mt-1 text-xs text-muted">
+              {current.dream_title ? `Untuk “${current.dream_title}”. ` : ""}
+              {current.repeat_id ? "Tugas otomatis muncul setiap hari di Aktivitas." : "Progres tampil di Hari ini."}
+            </p>
+            <form action={stopTarget} className="mt-2">
+              <button className="text-xs font-semibold text-muted hover:text-danger">Hentikan target</button>
+            </form>
+          </div>
+        )}
         {best?.units && (
-          <form action={action} className="card p-4">
+          <form action={tAction} className="card space-y-3 p-4">
+            <input type="hidden" name="product" value={best.name || "produk"} />
+            <input type="hidden" name="units" value={best.units} />
+            <input type="hidden" name="price" value={best.price} />
+            <input type="hidden" name="per_day" value={calc.perDay} />
+            <input type="hidden" name="dream_id" value={dream?.id ?? ""} />
+            <input type="hidden" name="dream_title" value={calc.title} />
+            <p className="text-sm text-ink">
+              {current ? "Perbarui" : "Jadikan"} target harian: <b>Jual {best.units} {best.name || "produk"}/hari</b>
+            </p>
+            <label className={`flex items-start gap-2 rounded-xl p-3 text-sm ${autoAllowed ? "bg-paper" : "bg-paper/60 text-muted"}`}>
+              <input type="checkbox" name="auto" checked={auto} disabled={!autoAllowed} onChange={(e) => setAuto(e.target.checked)} className="mt-0.5 accent-[#8b2220]" />
+              <span>
+                <b className="text-heading">Buat tugas otomatis setiap hari</b> di Aktivitas usaha
+                {!autoAllowed && (
+                  <Link href="/fitur-plus" className="ml-1 inline-flex items-center gap-0.5 text-xs font-semibold text-gold">
+                    <Lock className="h-3 w-3" /> Plus
+                  </Link>
+                )}
+              </span>
+            </label>
+            {auto && autoAllowed && (
+              <select name="workspace_id" defaultValue={current?.workspace_id ?? places[0]?.id ?? "new"} className="input">
+                {places.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                    {p.solo ? " (sendiri)" : ""}
+                  </option>
+                ))}
+                <option value="new">+ Buat Aktivitas baru “Usaha saya”</option>
+              </select>
+            )}
+            {tState?.message ? <p className="text-sm font-semibold text-success">{tState.message}</p> : <SubmitButton className="btn-primary w-full">Simpan target harian</SubmitButton>}
+            {tState?.error && <p className="text-xs text-danger">{tState.error}</p>}
+          </form>
+        )}
+        {best?.units && (
+          <form action={action} className="px-1">
             <input type="hidden" name="title" value={`Jual ${best.units} ${best.name || "produk"} hari ini (target ${calc.title})`} />
             <input type="hidden" name="dream_id" value={dream?.id ?? ""} />
-            <p className="text-sm text-ink">
-              Jadikan aksi harian: <b>Jual {best.units} {best.name || "produk"}</b>
-            </p>
             {state?.message ? (
-              <p className="mt-2 text-sm font-semibold text-success">✓ Ditambahkan ke halaman Hari ini.</p>
+              <p className="text-xs font-semibold text-success">✓ Ditambahkan ke rencana Hari ini.</p>
             ) : (
-              <SubmitButton className="btn-primary mt-3 w-full">Tambahkan ke aksi hari ini</SubmitButton>
+              <button className="text-xs font-semibold text-muted hover:text-brand">Cukup tambahkan sekali ke rencana hari ini ›</button>
             )}
             {state?.error && <p className="mt-2 text-xs text-danger">{state.error}</p>}
           </form>

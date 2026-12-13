@@ -26,14 +26,14 @@ export async function saveWheel(_: FormState, formData: FormData): Promise<FormS
   });
   if (error) return { error: "Gagal menyimpan. Pastikan tabel tahap 2 sudah dibuat di Supabase." };
   revalidatePath("/dashboard");
-  revalidatePath("/progress");
+  revalidatePath("/evaluasi");
   redirect("/wheel-of-life?tersimpan=1");
 }
 
 function revalidateDaily() {
   revalidatePath("/dashboard");
   revalidatePath("/today");
-  revalidatePath("/progress");
+  revalidatePath("/evaluasi");
 }
 
 export async function addDaily(_: FormState, formData: FormData): Promise<FormState> {
