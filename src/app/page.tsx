@@ -1,15 +1,17 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, CalendarDays, Check, CheckCircle2, ChevronDown, Circle, Crown, Flame, Gift, MessageCircle, Quote, Sparkles, Ticket, Users, Building2 } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarDays, Check, CheckCircle2, ChevronDown, Circle, Crown, Flame, Gift, MessageCircle, Quote, Sparkles, Ticket, Users, Building2, Smartphone, Monitor, Repeat, Bell } from "lucide-react";
 import { PromoBadge } from "@/components/promo-badge";
 import { EtalaseSection } from "@/components/landing/etalase-section";
 import { aiConfigured } from "@/lib/ai";
 import { DreamCalc } from "@/components/landing/dream-calc";
+import { DevicesMockup } from "@/components/landing/devices";
+import { InquiryForm } from "@/components/landing/inquiry-form";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { regencyName } from "@/lib/regions";
 import { Logo } from "@/components/logo";
-import { SEF_PHASES, SPARK } from "@/lib/sef";
+import { SEF_PHASES, SEF_STEPS, SPARK } from "@/lib/sef";
 import { trialConfig } from "@/lib/trial";
 import { payAuto, payCopy } from "@/lib/payments/mutasiku";
 import { communityWaUrl, couponInfo, DEFAULT_FEATURES, getFeatures, getSettings, limitFor, visibleFeatures } from "@/lib/plans";
@@ -27,8 +29,8 @@ export const dynamic = "force-dynamic";
 /**
  * Halaman depan (versi ringkas, 13 Des 2026, Ridha): tamu → daftar gratis → berbayar.
  * Alur: hero → "ganti banyak aplikasi" → 4 fitur unggulan (Teman Tumbuh, Keuangan, Aktivitas, Bisnisku)
- * → Pro AI → semua fitur (chip, semuanya tetap terlihat) → mulai dari mimpi (SEF + kalkulator)
- * → harga → ekosistem → FAQ → CTA. Penjelasan detail tiap fitur ada di Pusat Informasi (lib/guide.ts),
+ * → Pro AI → semua fitur (chip, semuanya tetap terlihat) → perangkat → SEF (Bryan Erfanda Putra) → kalkulator
+ * → harga → ekosistem → kolaborasi (formulir) → FAQ → CTA. Penjelasan detail tiap fitur ada di Pusat Informasi (lib/guide.ts),
  * bukan di sini. Saat fitur berubah: perbarui lib/all-in-one.ts, PLUS_PERKS di bawah, /fitur-plus, dan /paket.
  */
 
@@ -256,7 +258,7 @@ export default async function Home() {
     { q: "Apakah data dan uang saya aman?", a: "Aman. Semua koneksi memakai https, setiap akun hanya bisa mengakses datanya sendiri, dan tim admin tidak membaca isi mimpi atau catatan pribadi Anda. EClub hanya mencatat: uang Anda tetap di dompet, rekening, atau e-wallet Anda sendiri." },
     { q: "Bisa dipakai di HP, tablet, dan laptop?", a: "Bisa. Satu akun, data selalu sama. Di Android maupun iPhone, EClub bisa dipasang ke layar utama tanpa Play Store atau App Store, dan EClub menunjukkan caranya. Di laptop cukup buka eclub.co.id. Pengingat datang lewat notifikasi HP." },
     { q: "Saya baru. Ada panduannya?", a: "Ada. Saat pertama masuk, Salsa mengajak tur singkat sekitar 1 menit. Setelah itu semua panduan ada di Profil › Pusat Informasi, dan admin siap membantu lewat WhatsApp." },
-    { q: "Bisa mengisi pelatihan di kantor atau komunitas kami?", a: "Bisa. Kami menerima in-house training, workshop, undangan pembicara, dan kemitraan. Isi formulir di halaman Kolaborasi, tim kami menghubungi lewat WhatsApp." },
+    { q: "Bisa mengisi pelatihan di kantor atau komunitas kami?", a: "Bisa. Kami menerima in-house training, workshop, undangan pembicara, dan kemitraan. Isi formulir di bagian Kolaborasi di atas, tim kami menghubungi lewat WhatsApp." },
   ];
 
   return (
@@ -274,6 +276,7 @@ export default async function Home() {
                 <Sparkles className="h-3.5 w-3.5 text-gold" /> Pro AI
               </a>
             )}
+            <a href="#metode" className="hover:text-brand">SEF</a>
             <a href="#paket" className="hover:text-brand">Harga</a>
           </nav>
           <div className="flex items-center gap-2">
@@ -310,7 +313,7 @@ export default async function Home() {
               </a>
             </div>
             <p className="mt-4 animate-rise text-sm text-white/75">
-              <b className="text-white">Gratis selamanya</b>, tanpa kartu kredit.
+              <b className="text-white">Gratis selamanya</b>, tanpa kartu kredit, bisa di HP, tablet & laptop.
               {dayPrice > 0 && (
                 <>
                   {" "}Mau semua fitur? Cukup <b className="text-gold">{rupiah(dayPrice)}/hari</b>{dayNote}.
@@ -594,24 +597,87 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 6. Mulai dari mimpi: metode SEF + kalkulator (coba tanpa daftar) */}
-      <section id="metode" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-16 lg:px-10 lg:pt-24">
+      {/* 6a. Bisa dibuka di semua perangkat */}
+      <section id="perangkat" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-16 lg:px-10 lg:pt-24">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="eyebrow">Yang membuat EClub berbeda</p>
-          <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Aplikasi lain hanya mencatat. EClub membuat Anda bertumbuh.</h2>
-          <p className="mt-4 text-[17px] leading-relaxed text-muted">Banyak orang stuck bukan karena kurang modal, tetapi karena kehilangan <b className="text-heading">spark</b>. EClub dimulai dari mimpi Anda, lalu memandu langkahnya lewat Sustainable Entrepreneur Framework.</p>
+          <p className="eyebrow">Di mana saja</p>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Satu akun. Buka di HP, tablet, atau laptop.</h2>
+          <p className="mt-4 text-[17px] leading-relaxed text-muted">Catat uang di HP saat di jalan, cek laporan di laptop saat di kantor. Datanya langsung sama di semua perangkat.</p>
         </div>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-2 text-sm font-semibold">
-          <span className="rounded-full bg-gold px-3.5 py-1.5 text-brand-deep">🔥 {SPARK.name}</span>
-          {SEF_PHASES.map((p) => (
-            <span key={p.key} className="flex items-center gap-2">
-              <ArrowRight className="h-4 w-4 text-gold" />
-              <span className="rounded-full bg-brand px-3.5 py-1.5 text-white">{p.name}</span>
+        <div className="mt-10">
+          <DevicesMockup />
+        </div>
+        <div className="mt-8 flex flex-wrap justify-center gap-2 text-sm font-semibold text-heading">
+          {[
+            [Smartphone, "Pasang di HP tanpa Play Store / App Store"],
+            [Monitor, "Laptop cukup buka eclub.co.id"],
+            [Repeat, "Data selalu sama"],
+            [Bell, "Pengingat datang ke HP"],
+          ].map(([I, t]) => {
+            const Icon = I as typeof Bell;
+            return (
+              <span key={t as string} className="flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 shadow-soft">
+                <Icon className="h-4 w-4 text-brand" /> {t as string}
+              </span>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 6b. Metode: Sustainable Entrepreneur Framework (dirancang Bryan Erfanda Putra) */}
+      <section id="metode" className="mt-16 scroll-mt-20 bg-brand py-16 text-white lg:mt-24 lg:py-24">
+        <div className="relative mx-auto max-w-6xl px-5 lg:px-10">
+          <div className="pointer-events-none absolute -top-20 right-0 h-72 w-72 rounded-full bg-gold/20 blur-3xl" />
+          <div className="relative max-w-3xl">
+            <p className="eyebrow">Metode EClub · yang membuat EClub berbeda</p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-5xl">Tumbuh dengan Sustainable Entrepreneur Framework (SEF)</h2>
+            <p className="mt-4 text-[17px] leading-relaxed text-white/80">
+              Framework baru yang dirancang langsung oleh pencetusnya, <b className="text-white">Bryan Erfanda Putra</b>. Fokusnya pertumbuhan diri <b className="text-white">entrepreneur</b>-nya, bukan hanya bisnisnya. Aplikasi lain hanya mencatat, EClub memandu Anda bertumbuh tahap demi tahap.
+            </p>
+            <p className="mt-4 text-lg font-semibold text-gold">&ldquo;Entrepreneurnya dulu, bisnis hanya kendaraan.&rdquo;</p>
+          </div>
+
+          <div className="relative mt-10 flex items-start gap-4 rounded-3xl bg-gold p-5 text-brand-deep sm:p-6">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand text-white">
+              <Flame className="h-5 w-5 text-gold" />
             </span>
-          ))}
+            <div>
+              <p className="text-xs font-bold tracking-wide uppercase">Langkah awal</p>
+              <p className="mt-0.5 text-xl font-bold">{SPARK.name}: {SPARK.sub}</p>
+              <p className="mt-1 text-sm leading-relaxed text-brand-deep/80">Banyak orang stuck bukan karena modal, tetapi kehilangan spark. Temukan lagi cita-cita dan alasan Anda bertumbuh.</p>
+            </div>
+          </div>
+
+          <ol className="relative mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {SEF_PHASES.map((phase, i) => (
+              <li key={phase.key} className="rounded-3xl bg-white/[0.07] p-5 ring-1 ring-white/10">
+                <p className="text-xs font-semibold text-white/50">Fase {i + 1}</p>
+                <p className="mt-1 text-2xl font-bold text-gold">{phase.name}</p>
+                <p className="mt-1 inline-block rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-white/80">{phase.income}</p>
+                <ul className="mt-4 space-y-2">
+                  {SEF_STEPS.filter((st) => st.phase === phase.key).map((st) => (
+                    <li key={st.key} className="flex items-center gap-2.5 rounded-xl bg-white/10 px-3 py-2">
+                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-gold text-[11px] font-bold text-brand-deep">{st.no}</span>
+                      <span className="text-sm font-semibold">{st.name}</span>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ol>
+          <div className="relative mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+            <Link href="/daftar" className="btn-gold px-7 py-3.5">
+              Cek posisi SEF saya, gratis <ArrowRight className="h-4 w-4" />
+            </Link>
+            <p className="text-sm text-white/65">10 pertanyaan. Hasilnya langsung, beserta langkah dan kelas berikutnya.</p>
+          </div>
         </div>
-        <p className="mt-10 text-center text-sm font-semibold text-heading">Coba sekarang, tanpa daftar: mimpi Anda, berapa yang perlu disisihkan hari ini?</p>
-        <div className="mt-4">
+      </section>
+
+      {/* 6c. Kalkulator mimpi: coba tanpa daftar */}
+      <section id="hitung" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-16 lg:px-10 lg:pt-24">
+        <p className="text-center text-xl font-bold text-heading sm:text-2xl">Coba sekarang, tanpa daftar: mimpi Anda, berapa yang perlu disisihkan hari ini?</p>
+        <div className="mt-6">
           <DreamCalc />
         </div>
       </section>
@@ -829,9 +895,10 @@ export default async function Home() {
             { icon: CalendarDays, t: nextEvent ? nextEvent.title : "Event & workshop", d: nextEvent ? `${tgl(nextEvent.starts_at)} WIB · ${nextEvent.location || (nextEvent.regency ? regencyName(nextEvent.regency) : "Online")}` : "Bertemu sesama member di kota Anda.", href: "/acara" },
             ...(communityUrl ? [{ icon: MessageCircle, t: "Komunitas WhatsApp", d: "Gratis: tantangan kecil & cerita progres.", href: communityUrl }] : []),
             { icon: Gift, t: `Affiliate ${rate}%`, d: `Teman hemat ${couponOff}%, Anda dapat bagi hasil.`, href: "/syarat-affiliate" },
-            { icon: Building2, t: "Kolaborasi", d: "In-house training, workshop & pembicara.", href: "/kolaborasi" },
+            { icon: Building2, t: "Kolaborasi", d: "In-house training, workshop & pembicara.", href: "#kolaborasi" },
           ].map(({ icon: Icon, t, d, href }) => {
             const ext = href.startsWith("http");
+            const hash = href.startsWith("#");
             const inner = (
               <>
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-gold-soft text-brand"><Icon className="h-5 w-5" /></span>
@@ -839,12 +906,34 @@ export default async function Home() {
                 <span className="mt-1 block text-[13px] leading-relaxed text-muted">{d}</span>
               </>
             );
+            if (hash) return <a key={t} href={href} className="card p-4 transition hover:border-gold sm:p-5">{inner}</a>;
             return ext ? (
               <a key={t} href={href} target="_blank" rel="noopener noreferrer" className="card p-4 transition hover:border-gold sm:p-5">{inner}</a>
             ) : (
               <Link key={t} href={href} className="card p-4 transition hover:border-gold sm:p-5">{inner}</Link>
             );
           })}
+        </div>
+      </section>
+
+      {/* 8b. Kolaborasi: pelatihan, in-house training, pembicara */}
+      <section id="kolaborasi" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-16 lg:px-10 lg:pt-24">
+        <div className="grid gap-8 rounded-3xl bg-gold-soft/60 p-6 sm:p-8 lg:grid-cols-[0.9fr_1.1fr] lg:p-10">
+          <div>
+            <p className="eyebrow">Kolaborasi</p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Bawa EClub ke kantor, komunitas, atau acara Anda</h2>
+            <p className="mt-4 text-[17px] leading-relaxed text-muted">Materi mengikuti Sustainable Entrepreneur Framework dan disesuaikan dengan kebutuhan peserta.</p>
+            <ul className="mt-6 space-y-2.5 text-[15px] text-ink">
+              {["Pelatihan & in-house training perusahaan / instansi", "Workshop komunitas & UMKM binaan", "Undangan pembicara seminar & webinar", "Kemitraan program"].map((t) => (
+                <li key={t} className="flex items-center gap-2.5">
+                  <Building2 className="h-4 w-4 shrink-0 text-brand" /> {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="card p-5 sm:p-6">
+            <InquiryForm />
+          </div>
         </div>
       </section>
 
