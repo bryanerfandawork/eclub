@@ -23,6 +23,7 @@ export function StartDay({
   missions,
   gift,
   giftClaimed,
+  hat = false,
 }: {
   a: AvatarConfig;
   first: string;
@@ -32,6 +33,7 @@ export function StartDay({
   missions: MissionState[];
   gift: number;
   giftClaimed: boolean;
+  hat?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [got, setGot] = useState<number | null>(giftClaimed ? 0 : null);
@@ -73,7 +75,7 @@ export function StartDay({
 
         <div className="mt-3 flex items-end justify-center gap-4">
           <div className="av-hop">
-            <TemanTumbuh a={a} mood="girang" size={130} />
+            <TemanTumbuh a={a} mood="girang" size={130} hat={hat} />
           </div>
           <div className="mb-4 space-y-1.5 text-left text-xs font-semibold">
             <p className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1">

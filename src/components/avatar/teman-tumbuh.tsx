@@ -22,7 +22,7 @@ function shade(hex: string, amt: number) {
  * Kesan "mainan 3D": gradasi, kilau, bayangan lembut, mata besar berkilau.
  * Bisa dipakai di server maupun klien.
  */
-export function TemanTumbuh({ a, mood = "ceria", size = 160, still = false, className = "" }: { a: AvatarConfig; mood?: Mood; size?: number; still?: boolean; className?: string }) {
+export function TemanTumbuh({ a, mood = "ceria", size = 160, still = false, className = "", hat = false }: { a: AvatarConfig; mood?: Mood; size?: number; still?: boolean; className?: string; hat?: boolean }) {
   const hijab = a.style === "hijab";
   const up = mood === "girang";
   const happy = mood === "girang" || mood === "senang" || mood === "ceria" || mood === "kangen";
@@ -109,6 +109,15 @@ export function TemanTumbuh({ a, mood = "ceria", size = 160, still = false, clas
           <path d="M38 28 Q48 21 60 21" fill="none" stroke="#fff" strokeOpacity=".35" strokeWidth="3" strokeLinecap="round" />
           {a.style === "kuncir" && <circle cx="88" cy="34" r="4.2" fill={GOLD} stroke={shade(GOLD, -0.3)} strokeWidth=".8" />}
         </>
+      )}
+
+      {/* Topi ulang tahun (hadiah ulang tahun, SQL 083) */}
+      {hat && (
+        <g>
+          <path d="M50 27 L70 4 L84 24 Q67 32 50 27 Z" fill={GOLD} stroke={shade(GOLD, -0.35)} strokeWidth="1" strokeLinejoin="round" />
+          <path d="M56 21 L74 11 M61 27 L78 16 M69 29 L82 21" stroke="#8B2220" strokeWidth="2.2" strokeLinecap="round" />
+          <circle cx="70" cy="4" r="3.6" fill="#E5677D" stroke="#fff" strokeWidth=".8" />
+        </g>
       )}
 
       {/* Wajah */}

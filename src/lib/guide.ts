@@ -114,6 +114,13 @@ export const GUIDE: GuideArticle[] = [
     tip: "Misi berganti setiap hari dengan pola tetap. Sabtu dan Minggu ada misi Beri 4 makanan lengkap. Poin nanti bisa dipakai di Toko Avatar.",
     kw: "misi poin level perisai api semangat peti hadiah game layar mulai hari pagi kejutan streak",
   },
+  {
+    id: "ulang-tahun", section: "mulai", title: "Hadiah ulang tahun", plan: "free", href: "/today",
+    summary: "Di hari ulang tahun, EClub mengirim ucapan dan kode diskon pribadi untuk paket tahunan.",
+    steps: ["Pastikan tanggal lahir dan nomor WhatsApp terisi di Profil › Data diri.", "Pagi hari ulang tahun (07.00 WIB), ucapan dan kode ULTAH-xxxxxx dikirim lewat WhatsApp.", "Di Hari ini muncul kartu ulang tahun: harga coret Plus dan Pro AI tahunan, kode yang bisa disalin, dan hitung mundur masa berlaku.", "Teman Tumbuh memakai topi pesta selama masa hadiah.", "Cara pakai: pilih Plus atau Pro AI tahunan, lalu tempel kode di kolom kupon sebelum membayar."],
+    tip: "Kode ulang tahun memberi diskon tambahan di atas diskon kupon, hanya untuk pemiliknya, dan berlaku beberapa hari sejak hari ulang tahun (diatur admin).",
+    kw: "ulang tahun ultah birthday hadiah kode diskon kupon tahunan topi",
+  },
   // ---------- Mimpi ----------
   {
     id: "tulis-mimpi", section: "mimpi", title: "Tulis mimpi Anda", plan: "mix", href: "/goals",

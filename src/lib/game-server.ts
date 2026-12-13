@@ -3,7 +3,7 @@ import { cache } from "react";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 import { getMe } from "./me";
-import { getLimit } from "./plans";
+import { getLimit, getSettings } from "./plans";
 import { getConsistency } from "./data";
 import { todayJakarta } from "./format";
 import { POINT_FULL_DAY, POINT_REPORT, levelOf, missionDone, missionsOf, morningGift, type GameState } from "./game";
@@ -66,4 +66,64 @@ export const getStartScreen = cache(async (): Promise<{ allowed: boolean; on: bo
   const supabase = await createClient();
   const { data, error } = await supabase.from("profiles").select("start_screen").eq("id", me.user.id).maybeSingle();
   return { allowed, on: error ? true : data?.start_screen !== false, ready: !error };
+});
+
+export type BirthdayGift = {
+  code: string | null;
+  validUntil: string;
+  /** Diskon tambahan ulang tahun (%), di atas diskon kupon. */
+  extra: number;
+  coupon: number;
+  plus: { list: number; after: number };
+  pro: { list: number; after: number };
+};
+
+/** Hari dalam masa hadiah ulang tahun (sejak hari ulang tahun, N hari)? Dihitung di sini dulu supaya RPC hanya dipanggil saat perlu. */
+function inBirthdayWindow(birth: string | null | undefined, today: string, days: number) {
+  if (!birth) return false;
+  const md = birth.slice(5, 10);
+  const y = Number(today.slice(0, 4));
+  for (const yr of [y, y - 1]) {
+    const d = md === "02-29" && !(yr % 4 === 0 && (yr % 100 !== 0 || yr % 400 === 0)) ? `${yr}-02-28` : `${yr}-${md}`;
+    const diff = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${d}T00:00:00Z`)) / 86_400_000);
+    if (diff >= 0 && diff < days) return true;
+  }
+  return false;
+}
+
+/**
+ * Hadiah ulang tahun (SQL 083): kode pribadi ULTAH-xxxxxx untuk Plus / Pro AI tahunan, diskon tambahan di atas kupon.
+ * null = bukan masa ulang tahun. Kode null = SQL 083 belum dijalankan (kartu tetap tampil tanpa kode).
+ */
+export const getBirthday = cache(async (): Promise<BirthdayGift | null> => {
+  if (isDemoMode) return null;
+  const [me, settings] = await Promise.all([getMe(), getSettings()]);
+  if (!me.user) return null;
+  const days = Math.min(14, Math.max(1, Number(settings.birthday_days ?? 3) || 3));
+  const today = todayJakarta();
+  if (!inBirthdayWindow(me.row?.birth_date, today, days)) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("birthday_code_for", { p_user: me.user.id });
+  const r = (error ? null : data) as { code?: string; valid_until?: string } | null;
+  const coupon = Math.min(90, Math.max(0, Number(settings.coupon_discount ?? 50)));
+  const extra = Math.min(90, Math.max(0, Number(settings.birthday_discount ?? 40)));
+  const after = (list: number) => Math.round((list * (100 - coupon) * (100 - extra)) / 10000 / 1000) * 1000;
+  const plusList = Number(settings.plus_price_yearly) || 0;
+  const proList = Number(settings.pro_price_yearly) || 0;
+  const birthDay = me.row?.birth_date ?? today;
+  // Batas berlaku: dari RPC; sebelum SQL 083 dijalankan, perkiraan dari tanggal lahir.
+  const fallbackEnd = (() => {
+    const y = Number(today.slice(0, 4));
+    let start = `${y}-${birthDay.slice(5, 10)}`;
+    if (start > today) start = `${y - 1}-${birthDay.slice(5, 10)}`;
+    return new Date(Date.parse(`${start}T00:00:00+07:00`) + days * 86_400_000).toISOString();
+  })();
+  return {
+    code: r?.code ?? null,
+    validUntil: r?.valid_until ?? fallbackEnd,
+    extra,
+    coupon,
+    plus: { list: plusList, after: after(plusList) },
+    pro: { list: proList, after: after(proList) },
+  };
 });

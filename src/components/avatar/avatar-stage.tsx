@@ -14,7 +14,7 @@ const SKY = {
 /** Panggung Teman Tumbuh di Home: avatar + suasana hati + 4 "makanan" laporan harian hari ini. */
 export type StageGame = { level: number; title: string; pct: number; points: number; missionsDone: number; shields: number };
 
-export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game }: { a: AvatarConfig; mood: Mood; line: string; feed: Feed; streak: number; weekFilled: number; sky: keyof typeof SKY; game?: StageGame }) {
+export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game, hat = false }: { a: AvatarConfig; mood: Mood; line: string; feed: Feed; streak: number; weekFilled: number; sky: keyof typeof SKY; game?: StageGame; hat?: boolean }) {
   const fed = FOODS.filter((f) => feed[f.key]).length;
   const night = sky === "malam";
   return (
@@ -63,7 +63,7 @@ export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game
           <span className={`absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 ${night ? "bg-white/10" : "bg-white"}`} />
         </div>
         <AvatarScene sky={sky} height={200}>
-          <TemanTumbuh a={a} mood={mood} size={140} />
+          <TemanTumbuh a={a} mood={mood} size={140} hat={hat} />
         </AvatarScene>
       </div>
 

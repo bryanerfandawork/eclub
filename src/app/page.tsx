@@ -631,6 +631,7 @@ export default async function Home() {
               { e: "🧭", t: "Wilayah Spark sampai Spread Up", d: "Avatar berdiri di wilayah hasil Cek Posisi Anda. Wilayah berikutnya terbuka seiring Anda bertumbuh.", plan: "Gratis" },
               { e: "🎉", t: "Avatar lahir setelah 5 langkah", d: "Selesaikan setup awal, lalu saksikan Teman Tumbuh Anda bangun dan siap menemani setiap hari.", plan: "Gratis" },
               { e: "🎯", t: "Misi harian, poin & level", d: "3 misi kecil setiap hari. Ambil poinnya, buka peti hadiah, naik level dari Tunas sampai Pohon Berbuah. Api semangat dijaga perisai.", plan: "Gratis" },
+              { e: "🎂", t: "Hadiah ulang tahun", d: "Di hari ulang tahun Anda: ucapan lewat WhatsApp, topi pesta untuk avatar, dan kode diskon tambahan untuk paket tahunan.", plan: "Gratis" },
               { e: "🌅", t: "Layar Mulai Hari", d: "Setiap pagi Teman Tumbuh menyapa dengan tema hari itu, misi hari ini, dan hadiah kejutan poin.", plan: "Plus" },
               { e: "🎨", t: "Dandani sesuka hati", d: "Laki-laki atau perempuan, berhijab atau tidak. Plus: pilih warna kulit, rambut/hijab, baju, dan buka seluruh peta.", plan: "Plus" },
             ].map((f) => (
