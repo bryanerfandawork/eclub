@@ -94,6 +94,7 @@ All accounts below belong to Ridha (GitHub account `bryanerfandawork`). The old 
 | `MUTASIKU_WEBHOOK_SECRET` | set by Ridha | Mutasiku webhook signature (X-Webhook-Signature) |
 | `MUTASIKU_ACCOUNT_ID` / `MUTASIKU_TYPE` | optional | empty = first QRIS merchant account (ShopeePay Merchant), type QRIS-DYNAMIC; `GATEWAY` = Mutasiku Payment Gateway |
 | `NEXT_PUBLIC_SITE_URL` | optional | defaults to https://www.eclub.co.id |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY` | not set yet (13 Dec) | Cloudflare Turnstile anti robot on /daftar, /masuk, /lupa-sandi, kolaborasi form, toko checkout (`src/components/turnstile.tsx`, `src/lib/turnstile.ts`). Empty = widget hidden, nothing checked. ORDER: set both in Vercel + Redeploy FIRST, then Supabase > Authentication > Attack Protection > Captcha (Turnstile + same secret). Captcha on in Supabase without the site key in Vercel = email login/signup/reset fail. Google login is not affected. |
 
 After changing env variables, **Redeploy** in Vercel.
 

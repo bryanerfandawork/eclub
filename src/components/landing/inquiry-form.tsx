@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { submitInquiry } from "@/app/actions/collab";
 import { SubmitButton } from "@/components/submit-button";
+import { Turnstile } from "@/components/turnstile";
 import type { FormState } from "@/app/actions/auth";
 
 export function InquiryForm({ defaultKind = "inhouse", from }: { defaultKind?: string; from?: string }) {
@@ -28,6 +29,7 @@ export function InquiryForm({ defaultKind = "inhouse", from }: { defaultKind?: s
         <input name="city" className="input" placeholder="Kota" />
       </div>
       <textarea name="message" rows={3} className="input sm:col-span-2" placeholder="Ceritakan kebutuhan atau tantangan tim Anda (opsional)" />
+      <Turnstile resetOn={state} className="sm:col-span-2" />
       {state?.error && <p className="text-sm text-danger sm:col-span-2">{state.error}</p>}
       <SubmitButton className="btn-primary py-3 sm:col-span-2" pendingText="Mengirim…">
         Kirim permintaan

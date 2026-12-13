@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { BadgeCheck, CheckCircle2, ChevronLeft, ChevronRight, Loader2, Minus, Package, Plus, Search, ShoppingBag, Tag, X } from "lucide-react";
 import { checkMemberCode, placeOrder } from "@/app/actions/shop";
+import { Turnstile } from "@/components/turnstile";
 import { TIER_LABEL, orderWaText, pctLabel, priceAfter, type ShopProduct } from "@/lib/shop";
 
 type ShopInfo = { id: string; slug: string; name: string; whatsapp: string | null; accent: string; published: boolean };
@@ -163,6 +164,8 @@ function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, onAdd, onClose
   const [applied, setApplied] = useState<{ code: string; name: string; tier: string; pct: number } | null>(null);
   const [checking, setChecking] = useState(false);
   const [promoErr, setPromoErr] = useState<string | null>(null);
+  const [captcha, setCaptcha] = useState("");
+  const [tries, setTries] = useState(0);
   const pct = applied ? applied.pct : disc;
   async function applyCode() {
     setChecking(true);
@@ -190,8 +193,9 @@ function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, onAdd, onClose
     try {
       localStorage.setItem("eclub_buyer", JSON.stringify({ name, wa, address }));
     } catch {}
-    const r = await placeOrder({ shopId: shop.id, items: lines.map((l) => ({ id: l.p.id, qty: l.qty })), name, wa, address, note, code: applied?.code });
+    const r = await placeOrder({ shopId: shop.id, items: lines.map((l) => ({ id: l.p.id, qty: l.qty })), name, wa, address, note, code: applied?.code, captcha });
     setBusy(false);
+    setTries((n) => n + 1);
     if (r.error || !r.code) return setErr(r.error ?? "Gagal membuat pesanan.");
     const text = orderWaText({ code: r.code, shop: shop.name, name, items: lines.map((l) => ({ id: l.p.id, name: l.p.name, price: l.p.price, qty: l.qty })), subtotal: r.subtotal ?? sub, discount: r.discount ?? 0, pct: r.pct ?? 0, total: r.total ?? sub, address, note, memberNo: r.memberNo, tier: r.tier, promo: applied?.code ?? null, promoName: r.codeName ?? null });
     const url = `https://wa.me/${shop.whatsapp}?text=${encodeURIComponent(text)}`;
@@ -265,6 +269,7 @@ function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, onAdd, onClose
               <textarea value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Alamat pengiriman (kosongkan bila ambil sendiri)" rows={2} maxLength={400} className="input" />
               <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Catatan untuk penjual (opsional)" maxLength={400} className="input" />
             </div>
+            <Turnstile resetOn={tries} onToken={setCaptcha} className="mt-3" />
             {err && <p className="mt-3 rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">{err}</p>}
             {isOwner && <p className="mt-3 text-xs text-muted">Anda pemilik toko ini. Pesanan uji coba tetap tercatat di Bisnisku dan bisa dihapus.</p>}
             <button disabled={busy || !lines.length} className="btn mt-4 w-full py-3.5 text-base text-white" style={{ background: "#25D366" }}>

@@ -6,6 +6,7 @@ import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { safePath } from "@/lib/safe-path";
 import { autoJoinInvite, inviteCodeFrom } from "@/lib/invite-join";
+import { CAPTCHA_FAIL, CAPTCHA_WAIT, captchaFrom, captchaOn, isCaptchaError } from "@/lib/turnstile";
 
 export type FormState = { error?: string; message?: string } | undefined;
 
@@ -16,10 +17,13 @@ export async function signIn(_: FormState, formData: FormData): Promise<FormStat
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   if (!email || !password) return { error: "Email dan kata sandi wajib diisi." };
+  const captchaToken = captchaFrom(formData);
+  if (captchaOn() && !captchaToken) return { error: CAPTCHA_WAIT };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({ email, password, options: captchaToken ? { captchaToken } : undefined });
   if (error) {
+    if (isCaptchaError(error)) return { error: CAPTCHA_FAIL };
     if (error.message.toLowerCase().includes("email not confirmed"))
       return { error: "Email belum dikonfirmasi. Cek kotak masuk email Anda." };
     return { error: "Email atau kata sandi salah." };
@@ -38,6 +42,8 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
   const password = String(formData.get("password") ?? "");
   if (!fullName || !email) return { error: "Nama dan email wajib diisi." };
   if (password.length < 8) return { error: "Kata sandi minimal 8 karakter." };
+  const captchaToken = captchaFrom(formData);
+  if (captchaOn() && !captchaToken) return { error: CAPTCHA_WAIT };
 
   const origin = (await headers()).get("origin") ?? "";
   const jar = await cookies();
@@ -50,9 +56,10 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { full_name: fullName, ...(ref ? { ref } : {}), ...(viaInvite ? { via_invite: "1" } : {}), ...(inviteCode ? { invite_code: inviteCode } : {}) }, emailRedirectTo: `${origin}/auth/callback` },
+    options: { data: { full_name: fullName, ...(ref ? { ref } : {}), ...(viaInvite ? { via_invite: "1" } : {}), ...(inviteCode ? { invite_code: inviteCode } : {}) }, emailRedirectTo: `${origin}/auth/callback`, ...(captchaToken ? { captchaToken } : {}) },
   });
   if (error) {
+    if (isCaptchaError(error)) return { error: CAPTCHA_FAIL };
     if (error.message.toLowerCase().includes("registered")) return { error: "Email ini sudah terdaftar. Silakan masuk." };
     return { error: "Pendaftaran gagal. Coba lagi sebentar lagi." };
   }
@@ -80,9 +87,12 @@ export async function requestPasswordReset(_: FormState, formData: FormData): Pr
   if (isDemoMode) return { error: DEMO_MSG };
   const email = String(formData.get("email") ?? "").trim();
   if (!email) return { error: "Isi email Anda." };
+  const captchaToken = captchaFrom(formData);
+  if (captchaOn() && !captchaToken) return { error: CAPTCHA_WAIT };
   const origin = (await headers()).get("origin") ?? "";
   const supabase = await createClient();
-  await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${origin}/auth/callback?next=/atur-sandi` });
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${origin}/auth/callback?next=/atur-sandi`, ...(captchaToken ? { captchaToken } : {}) });
+  if (isCaptchaError(error)) return { error: CAPTCHA_FAIL };
   // Pesan sama untuk email terdaftar maupun tidak, supaya daftar member tidak bisa ditebak.
   return { message: "Jika email ini terdaftar, kami sudah mengirim tautan untuk membuat kata sandi baru. Cek kotak masuk atau folder spam." };
 }
