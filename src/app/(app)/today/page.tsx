@@ -1,3 +1,8 @@
+import { getBirthday, getGame } from "@/lib/game-server";
+import { BirthdayCard } from "@/components/game/birthday-card";
+import { getAvatarState } from "@/lib/avatar-server";
+import { MissionCard } from "@/components/game/mission-card";
+import { StartDay } from "@/components/game/start-day";
 import Link from "next/link";
 import { ArrowRight, CalendarCheck2, Wallet as WalletIcon, CheckCircle2, Circle, Clock, Gem, Plus, Repeat, Sparkles, X } from "lucide-react";
 import { closeDaily, followupDaily, toggleDaily } from "@/app/actions/growth";
@@ -64,7 +69,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     [teamItemsAll, projectDue, dueSoon, alerts, running],
     [accQueue, lateQueue],
     [journey, lesson, review, events, trial, settings, agenda],
-    [cons, profile, newOrders, bizOwner, shopExists, myShop, lite, waAllowed],
+    [cons, profile, newOrders, bizOwner, shopExists, myShop, lite, waAllowed, game, av, bday],
   ] = await Promise.all([
     Promise.all([
       isDemoMode ? Promise.resolve(demoDaily) : getDailyRange(todayJakarta(-29), tomorrow),
@@ -79,7 +84,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     Promise.all([afterTick(() => getAccQueue()), afterTick(() => getLateQueue())]),
     Promise.all([getJourney(), getNextLesson(), getLastReview(), getEvents(), getTrial(), getSettings(), getMyAgenda(new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(`${todayJakarta(2)}T00:00:00+07:00`).toISOString())]),
     // Tampilan Sederhana (akun Gratis): hanya kartu dasar, ajakan Plus cukup satu kartu kecil.
-    Promise.all([getConsistency(), getProfile(), countNewOrders(), isBusinessOwner(), hasShop(), getMyShop(), isLite(), canUseWaAssistant()]),
+    Promise.all([getConsistency(), getProfile(), countNewOrders(), isBusinessOwner(), hasShop(), getMyShop(), isLite(), canUseWaAssistant(), getGame(), getAvatarState(), getBirthday()]),
   ]);
   const coupon = couponInfo(settings);
   const lowItems = myShop.products.filter(lowStock);
@@ -260,6 +265,17 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
             {weekLine(cons)} {cons.weekFilled < cons.weekTarget && cons.liburLeft > 0 && `Masih ada ${cons.liburLeft} jatah libur minggu ini, jadi bolos sehari tidak apa-apa.`}
           </p>
         </section>
+      )}
+
+      {/* Hadiah ulang tahun (SQL 083): ucapan + kode diskon tambahan paket tahunan, beberapa hari sejak hari ulang tahun. */}
+      {bday && <BirthdayCard g={bday} first={firstName || "Sahabat"} showPrices={acc.tier !== "pro" && !isAdmin(acc.role)} />}
+
+      {/* Misi harian + poin + level (game tahap 2, SQL 082). Tampil setelah setup selesai. */}
+      {game.ready && !simple && journey.setupDone && (
+        <MissionCard missions={game.missions} chestClaimed={game.chestClaimed} points={game.points} level={game.level.level} title={game.level.title} pct={game.level.pct} shields={cons.shields} />
+      )}
+      {game.ready && game.startScreen && !simple && journey.setupDone && !comeback && (
+        <StartDay a={av.avatar} first={firstName || "Sahabat"} day={today} streak={cons.streak} shields={cons.shields} missions={game.missions} gift={game.gift} giftClaimed={game.giftClaimed} hat={!!bday} />
       )}
 
       <TrialCard trial={trial} welcome={sp.trial === "mulai"} coupon={coupon} />

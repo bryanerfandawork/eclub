@@ -44,7 +44,7 @@ export async function GET(request: Request) {
       }
     }
   }
-  const { data: cfg } = await admin.from("app_settings").select("key, value").in("key", ["wa_daily_max", "renewal_days", "birthday_promo", "push_morning", "push_morning_title"]);
+  const { data: cfg } = await admin.from("app_settings").select("key, value").in("key", ["wa_daily_max", "renewal_days", "birthday_promo", "push_morning", "push_morning_title", "birthday_discount", "coupon_discount", "plus_price_yearly"]);
   const setting = (k: string) => (cfg ?? []).find((c) => c.key === k)?.value as unknown;
 
   // Notifikasi HP: pengumuman terjadwal untuk hari ini, lalu penyemangat pagi (kecuali diganti pengumuman).
@@ -202,7 +202,18 @@ export async function GET(request: Request) {
     const { data: logs } = await admin.from("notification_log").select("id").eq("user_id", u.id).eq("kind", kind).limit(1);
     if (logs?.length) continue;
     const name = (u.full_name || "Sahabat").split(" ")[0];
-    const ok = await sendWa(u.whatsapp as string, `Selamat ulang tahun, ${name}! 🎂🎉\n\nSemoga tahun ini penuh berkah, sehat, dan satu per satu mimpi Anda terwujud. Tim EClub bangga berjalan bersama Anda.${promo ? `\n\n🎁 ${promo}` : ""}\n\n${SITE}/dashboard`);
+    // Kode pribadi ulang tahun (SQL 083): diskon tambahan di atas kupon, khusus paket tahunan. Error = SQL belum dijalankan.
+    const extra = Math.min(90, Math.max(0, Number(setting("birthday_discount") ?? 40)));
+    const gift = extra > 0 ? await admin.rpc("birthday_code_for", { p_user: u.id }).then((r) => (r.error ? null : (r.data as { code?: string; valid_until?: string } | null)), () => null) : null;
+    let giftText = "";
+    if (gift?.code) {
+      const list = Number(setting("plus_price_yearly") ?? 1380000) || 1380000;
+      const coupon = Math.min(90, Math.max(0, Number(setting("coupon_discount") ?? 50)));
+      const after = Math.round((list * (100 - coupon) * (100 - extra)) / 10000 / 1000) * 1000;
+      const until = gift.valid_until ? new Date(gift.valid_until).toLocaleDateString("id-ID", { day: "numeric", month: "long", timeZone: "Asia/Jakarta" }) : "";
+      giftText = `\n\n🎁 Hadiah ulang tahun: diskon tambahan ${extra}% untuk EClub Plus / Pro AI tahunan. Plus tahunan dari ~Rp${list.toLocaleString("id-ID")}~ jadi *Rp${after.toLocaleString("id-ID")}*.\nKode: *${gift.code}*${until ? ` (berlaku sampai ${until})` : ""}`;
+    }
+    const ok = await sendWa(u.whatsapp as string, `Selamat ulang tahun, ${name}! 🎂🎉\n\nSemoga tahun ini penuh berkah, sehat, dan satu per satu mimpi Anda terwujud. Tim EClub bangga berjalan bersama Anda.${giftText}${promo ? `\n\n🎁 ${promo}` : ""}\n\n${SITE}/today`);
     await admin.from("notification_log").insert({ user_id: u.id, kind, status: ok ? "sent" : "failed" });
     if (ok) sent++;
     await new Promise((r) => setTimeout(r, 700));

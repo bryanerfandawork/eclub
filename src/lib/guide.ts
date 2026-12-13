@@ -107,6 +107,20 @@ export const GUIDE: GuideArticle[] = [
     tip: "Gratis: avatar dengan warna bawaan dan peta sampai wilayah Anda. Plus: pilih warna kulit, rambut/hijab & baju, dan seluruh wilayah peta terbuka.",
     kw: "avatar game karakter teman tumbuh peta perjalanan makan lapar sedih lesu kenyang hijab warna baju gamification lahir",
   },
+  {
+    id: "misi-poin", section: "mulai", title: "Misi harian, poin, level & perisai", plan: "mix", href: "/today#misi",
+    summary: "Setiap hari ada 3 misi kecil di Hari ini. Ambil poinnya, buka peti, naik level.",
+    steps: ["Buka Hari ini: kartu Misi hari ini ada di bagian atas (muncul setelah 5 langkah setup selesai).", "Misi beres? Tekan Ambil +15. Ketiganya beres: tekan Buka peti +25.", "Poin juga datang sendiri dari laporan harian: 10 poin per jenis laporan (rencana, kebiasaan, syukur, uang) dan +20 kalau keempatnya lengkap.", "Level naik dari Tunas, Bibit Tangguh, Pohon Muda, Pohon Rindang, sampai Pohon Berbuah. Lihat di kartu avatar di Playground.", "Perisai api: setiap minggu mencapai 5 dari 7 hari, dapat 1 perisai (maks 3). Kalau bolos melebihi 2 hari libur seminggu, perisai terpakai otomatis dan api tidak padam.", "Plus: Layar Mulai Hari menyapa setiap pagi dengan tema hari itu dan hadiah kejutan 5 sampai 30 poin. Bisa dimatikan di Profil."],
+    tip: "Misi berganti setiap hari dengan pola tetap. Sabtu dan Minggu ada misi Beri 4 makanan lengkap. Poin nanti bisa dipakai di Toko Avatar.",
+    kw: "misi poin level perisai api semangat peti hadiah game layar mulai hari pagi kejutan streak",
+  },
+  {
+    id: "ulang-tahun", section: "mulai", title: "Hadiah ulang tahun", plan: "free", href: "/today",
+    summary: "Di hari ulang tahun, EClub mengirim ucapan dan kode diskon pribadi untuk paket tahunan.",
+    steps: ["Pastikan tanggal lahir dan nomor WhatsApp terisi di Profil › Data diri.", "Pagi hari ulang tahun (07.00 WIB), ucapan dan kode ULTAH-xxxxxx dikirim lewat WhatsApp.", "Di Hari ini muncul kartu ulang tahun: harga coret Plus dan Pro AI tahunan, kode yang bisa disalin, dan hitung mundur masa berlaku.", "Teman Tumbuh memakai topi pesta selama masa hadiah.", "Cara pakai: pilih Plus atau Pro AI tahunan, lalu tempel kode di kolom kupon sebelum membayar."],
+    tip: "Kode ulang tahun memberi diskon tambahan di atas diskon kupon, hanya untuk pemiliknya, dan berlaku beberapa hari sejak hari ulang tahun (diatur admin).",
+    kw: "ulang tahun ultah birthday hadiah kode diskon kupon tahunan topi",
+  },
   // ---------- Mimpi ----------
   {
     id: "tulis-mimpi", section: "mimpi", title: "Tulis mimpi Anda", plan: "mix", href: "/goals",

@@ -286,6 +286,17 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
               <p className="rounded-xl bg-paper px-3 py-2.5 text-sm text-muted">Sekarang dikirim lewat notifikasi HP. Atur di tab <a href="/admin/notifikasi" className="font-semibold text-brand">Notifikasi</a>.</p>
             </div>
           </div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="label">Diskon ulang tahun (%) di atas diskon kupon</label>
+              <input name="birthday_discount" inputMode="numeric" defaultValue={String(settings.birthday_discount ?? 40)} className="input" />
+              <p className="mt-1 text-[11px] text-muted">Khusus Plus / Pro AI tahunan, kode pribadi ULTAH-xxxxxx. 0 = tanpa diskon (ucapan tetap dikirim).</p>
+            </div>
+            <div>
+              <label className="label">Kode berlaku (hari sejak ulang tahun)</label>
+              <input name="birthday_days" inputMode="numeric" defaultValue={String(settings.birthday_days ?? 3)} className="input" />
+            </div>
+          </div>
           <div className="mt-4">
             <label className="label">Promo ulang tahun (ditambahkan di ucapan WA)</label>
             <textarea name="birthday_promo" rows={2} defaultValue={String(settings.birthday_promo ?? "")} className="input resize-y" placeholder="Misal: Diskon 20% EClub Plus tahunan khusus minggu ini. Balas pesan ini untuk klaim." />

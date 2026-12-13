@@ -1,0 +1,63 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { isDemoMode } from "@/lib/supabase/config";
+import { createClient } from "@/lib/supabase/server";
+import { getGame } from "@/lib/game-server";
+import { POINT_CHEST, POINT_MISSION, type MissionKey } from "@/lib/game";
+
+export type ClaimResult = { ok: boolean; points?: number; error?: string };
+
+const NOT_READY = "Poin & misi belum aktif. Admin perlu menjalankan SQL 082.";
+
+/**
+ * Ambil hadiah game hari ini. Poin dihitung di server (bukan dari klien), dan hanya bila syaratnya terpenuhi:
+ *  - "misi_<kunci>": misi itu ada di daftar hari ini dan sudah beres.
+ *  - "peti": ketiga misi hari ini sudah beres.
+ *  - "pagi": hadiah kejutan Layar Mulai Hari (khusus Plus).
+ * Satu jenis hadiah sekali per hari (kunci tabel game_claims).
+ */
+export async function claimGame(kind: string): Promise<ClaimResult> {
+  if (isDemoMode) return { ok: false, error: "Mode demo." };
+  const g = await getGame();
+  if (!g.ready) return { ok: false, error: NOT_READY };
+  let points = 0;
+  if (kind === "peti") {
+    if (!g.missions.every((m) => m.done)) return { ok: false, error: "Selesaikan ketiga misi dulu." };
+    points = POINT_CHEST;
+  } else if (kind === "pagi") {
+    if (!g.startAllowed) return { ok: false, error: "Hadiah pagi khusus member Plus." };
+    points = g.gift;
+  } else if (kind.startsWith("misi_")) {
+    const m = g.missions.find((x) => x.key === (kind.slice(5) as MissionKey));
+    if (!m) return { ok: false, error: "Misi ini bukan untuk hari ini." };
+    if (!m.done) return { ok: false, error: "Misi ini belum beres." };
+    points = POINT_MISSION;
+  } else {
+    return { ok: false, error: "Hadiah tidak dikenal." };
+  }
+  const supabase = await createClient();
+  const { error } = await supabase.from("game_claims").insert({ kind, points, day: g.day });
+  if (error) {
+    // 23505 = sudah diambil hari ini.
+    if (error.code === "23505") return { ok: true, points: 0 };
+    return { ok: false, error: NOT_READY };
+  }
+  revalidatePath("/today");
+  revalidatePath("/dashboard");
+  return { ok: true, points };
+}
+
+/** Nyala/matikan Layar Mulai Hari (Profil). */
+export async function setStartScreen(on: boolean): Promise<{ ok: boolean; error?: string }> {
+  if (isDemoMode) return { ok: false, error: "Mode demo." };
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: "Sesi berakhir. Silakan masuk lagi." };
+  const { error } = await supabase.from("profiles").update({ start_screen: on }).eq("id", user.id);
+  if (error) return { ok: false, error: NOT_READY };
+  revalidatePath("/profile");
+  return { ok: true };
+}

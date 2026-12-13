@@ -1,3 +1,4 @@
+import { getBirthday, getGame } from "@/lib/game-server";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Gift } from "lucide-react";
 import { getAssessmentResults, getConsistency, getDreams, getProfile } from "@/lib/data";
@@ -34,7 +35,7 @@ export default async function DashboardPage() {
   const team = await getTeamState();
   if (team.simple) return <WorkHome />;
   // Semua data diambil bersamaan (bukan satu per satu) supaya Home cepat terbuka.
-  const [profile, dreams, cons, placed, events, share, journey, av, lite, courses] = await Promise.all([
+  const [profile, dreams, cons, placed, events, share, journey, av, lite, courses, game, bday] = await Promise.all([
     getProfile(),
     getDreams(),
     getConsistency(),
@@ -45,6 +46,8 @@ export default async function DashboardPage() {
     getAvatarState(),
     isLite(),
     listCourses(),
+    getGame(),
+    getBirthday(),
   ]);
   const [paths, prog, aff] = await Promise.all([getDreamPaths(dreams), getSefProgress(courses), share.eligible && share.code ? getAffiliate() : null]);
 
@@ -85,7 +88,7 @@ export default async function DashboardPage() {
               </div>
             ) : (
               <>
-                <AvatarStage a={a} mood={mood} line={moodLine(mood, a.name, firstName)} feed={feed} streak={cons.streak} weekFilled={cons.weekFilled} sky={skyOf(hour)} />
+                <AvatarStage a={a} mood={mood} line={moodLine(mood, a.name, firstName)} feed={feed} streak={cons.streak} weekFilled={cons.weekFilled} sky={skyOf(hour)} game={game.ready ? { level: game.level.level, title: game.level.title, pct: game.level.pct, points: game.points, missionsDone: game.missions.filter((m) => m.done).length, shields: cons.shields } : undefined} hat={!!bday} />
                 {!av.full && (
                   <Link href="/fitur-plus" className="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 text-sm ring-1 ring-gold/40 hover:bg-white/15">
                     <span className="text-xl">🎨</span>

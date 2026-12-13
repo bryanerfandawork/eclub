@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Flame, Palette } from "lucide-react";
+import { ArrowRight, Flame, Palette, Shield } from "lucide-react";
 import { TemanTumbuh } from "./teman-tumbuh";
 import { AvatarScene } from "./avatar-scene";
 import { FOODS, type AvatarConfig, type Feed, type Mood } from "@/lib/avatar";
@@ -12,7 +12,9 @@ const SKY = {
 } as const;
 
 /** Panggung Teman Tumbuh di Home: avatar + suasana hati + 4 "makanan" laporan harian hari ini. */
-export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky }: { a: AvatarConfig; mood: Mood; line: string; feed: Feed; streak: number; weekFilled: number; sky: keyof typeof SKY }) {
+export type StageGame = { level: number; title: string; pct: number; points: number; missionsDone: number; shields: number };
+
+export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game, hat = false }: { a: AvatarConfig; mood: Mood; line: string; feed: Feed; streak: number; weekFilled: number; sky: keyof typeof SKY; game?: StageGame; hat?: boolean }) {
   const fed = FOODS.filter((f) => feed[f.key]).length;
   const night = sky === "malam";
   return (
@@ -28,11 +30,27 @@ export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky }: { 
         <div>
           <p className={`text-[11px] font-bold tracking-wider uppercase ${night ? "text-gold" : "text-brand"}`}>Teman Tumbuh</p>
           <p className="text-xl font-extrabold">{a.name}</p>
+          {game && (
+            <div className="mt-1 w-40" title={`${game.pct}% menuju level ${game.level + 1}`}>
+              <p className={`text-[11px] font-bold ${night ? "text-white/85" : "text-heading/80"}`}>
+                Lv {game.level} · {game.title}
+              </p>
+              <div className={`mt-0.5 h-1.5 overflow-hidden rounded-full ${night ? "bg-white/15" : "bg-white/70"}`}>
+                <div className="h-full rounded-full bg-gold" style={{ width: `${Math.min(100, game.pct)}%` }} />
+              </div>
+              <p className={`mt-0.5 text-[10px] ${night ? "text-white/60" : "text-muted"}`}>{game.points.toLocaleString("id-ID")} poin</p>
+            </div>
+          )}
         </div>
         <div className="flex items-center gap-2">
           <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${night ? "bg-white/10" : "bg-white/70"}`} title="Hari terisi berturut-turut (bolos 2 hari seminggu tidak memutus)">
             <Flame className="h-3.5 w-3.5 text-[#E07A3F]" /> {streak} hari
           </span>
+          {game && game.shields > 0 && (
+            <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${night ? "bg-white/10" : "bg-white/70"}`} title="Perisai api: +1 setiap minggu mencapai 5 dari 7 hari. Menjaga api saat bolos melebihi jatah libur.">
+              <Shield className="h-3.5 w-3.5 text-brand" /> {game.shields}
+            </span>
+          )}
           <Link href="/avatar" aria-label="Ubah tampilan avatar" className={`grid h-8 w-8 place-items-center rounded-full ${night ? "bg-white/10 hover:bg-white/20" : "bg-white/70 hover:bg-white"}`}>
             <Palette className="h-4 w-4" />
           </Link>
@@ -45,7 +63,7 @@ export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky }: { 
           <span className={`absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 ${night ? "bg-white/10" : "bg-white"}`} />
         </div>
         <AvatarScene sky={sky} height={200}>
-          <TemanTumbuh a={a} mood={mood} size={140} />
+          <TemanTumbuh a={a} mood={mood} size={140} hat={hat} />
         </AvatarScene>
       </div>
 
@@ -66,6 +84,12 @@ export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky }: { 
             </Link>
           ))}
         </div>
+        {game && (
+          <Link href="/today#misi" className={`mt-2 flex items-center justify-between rounded-2xl px-3 py-2 text-xs font-semibold ${night ? "bg-white/10 hover:bg-white/20" : "bg-white/70 hover:bg-white"}`}>
+            <span>🎯 Misi hari ini {game.missionsDone}/3 {game.missionsDone === 3 ? "· peti hadiah siap!" : ""}</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        )}
         {fed < 4 && (
           <Link href="/today" className="btn-primary mt-3 w-full py-3">
             {fed === 0 ? `Beri makan ${a.name}` : "Tambah laporan"} di Hari ini <ArrowRight className="h-4 w-4" />
