@@ -527,7 +527,10 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
 
           {/* Riwayat */}
           <section className="card p-5 lg:col-span-3">
-            <h3 className="font-bold text-heading">Riwayat {view.label}</h3>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="font-bold text-heading">Riwayat {view.label}</h3>
+              <Link href="/bukti?kind=keuangan" className="text-xs font-semibold text-brand">📎 Backup foto nota ›</Link>
+            </div>
             {mine.length === 0 ? (
               <div className="py-10 text-center text-sm text-muted">
                 Belum ada catatan di bulan ini.

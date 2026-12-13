@@ -113,6 +113,7 @@ export async function saveFeatures(_: FormState, formData: FormData): Promise<Fo
     ["wa_morning_hour", Math.min(10, Math.max(4, Number(String(formData.get("wa_morning_hour") ?? "").replace(/[^\d]/g, "")) || 6))],
     ["community_wa_url", (() => { const v = String(formData.get("community_wa_url") ?? "").trim(); return /^https:\/\//.test(v) ? v.slice(0, 300) : ""; })()],
     ["google_drive_client_id", (() => { const v = String(formData.get("google_drive_client_id") ?? "").trim(); return /^[\w.-]+\.apps\.googleusercontent\.com$/.test(v) ? v.slice(0, 200) : ""; })()],
+    ["google_api_key", (() => { const v = String(formData.get("google_api_key") ?? "").trim(); return /^AIza[\w-]{30,}$/.test(v) ? v.slice(0, 80) : ""; })()],
     ["admin_whatsapp", String(formData.get("admin_whatsapp") ?? "").replace(/[^\d+]/g, "").slice(0, 20)],
     ["qris_image_url", (() => { const v = String(formData.get("qris_image_url") ?? "").trim(); return /^(https:\/\/|\/)/.test(v) ? v.slice(0, 500) : ""; })()],
     ["bank_accounts", String(formData.get("bank_accounts") ?? "").trim().slice(0, 1000)],

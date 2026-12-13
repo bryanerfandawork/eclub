@@ -8,6 +8,7 @@ import { sendPushToSubs, subsFor } from "@/lib/push";
 import { sendDebtReminders } from "@/lib/debt-reminders";
 import { sendLeaderWeekly } from "@/lib/team-weekly";
 import { sendScheduledReports } from "@/lib/team-report-cron";
+import { runProofRetention } from "@/lib/proof-retention";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -149,6 +150,12 @@ export async function GET(request: Request) {
     pushed += await sendScheduledReports(admin, today);
   } catch (e) {
     console.error("laporan aktivitas", e);
+  }
+  // Bukti di Drive EClub (SQL 080): pengingat sebelum dihapus + hapus yang sudah lewat waktunya.
+  try {
+    pushed += (await runProofRetention(admin)).reminded;
+  } catch (e) {
+    console.error("bukti drive", e);
   }
   if (!waConfigured()) return NextResponse.json({ ok: true, pushed, sent: 0 });
   MAX_PER_RUN = Math.min(70, Math.max(1, Number(setting("wa_daily_max")) || 40));
