@@ -10,7 +10,7 @@ import { regencyName } from "@/lib/regions";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Event & Webinar" };
+export const metadata = { title: "Event EClub" };
 
 export default async function EventPage() {
   const [acc, events] = await Promise.all([getAccount(), getEvents()]);
