@@ -128,7 +128,7 @@ export function Turnstile({ resetOn, onToken, className = "" }: { resetOn?: unkn
   return (
     <div className={className}>
       <input type="hidden" name="cf-turnstile-response" value={token} />
-      <div ref={box} className="flex justify-center empty:hidden" />
+      <div ref={box} className="flex justify-center" />
       {err !== null ? (
         <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-xs leading-relaxed text-heading">
           Pengecekan keamanan gagal: {errorHint(err)}{err && err !== "script" ? ` (kode ${err})` : ""}.{" "}
