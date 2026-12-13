@@ -63,10 +63,10 @@ export const GUIDE: GuideArticle[] = [
     kw: "notif pemberitahuan pengingat reminder blokir izin push tidak muncul bunyi",
   },
   {
-    id: "kenali-menu", section: "mulai", title: "Kenali Playground, Hari ini & lonceng", plan: "free", href: "/today",
-    summary: "Hari ini untuk bertindak, Playground untuk melihat perjalanan Anda bersama Teman Tumbuh.",
-    steps: ["Hari ini (tombol bulat emas di tengah menu bawah): semua yang dikerjakan hari ini.", "Playground: Teman Tumbuh (avatar) + Peta Perjalanan (mimpi & wilayah SEF). Angka-angka ada di Keuangan (kekayaan bersih), Evaluasi (rapor terakhir), dan Profil (perbarui perjalanan).", "Lonceng di kanan atas: pemberitahuan tugas, undangan, pesanan.", "Bar menu mini di bagian bawah Hari ini & Playground: 4 menu yang paling sering Anda buka (menyesuaikan otomatis) + tombol Semua.", "Tombol Semua (atau Menu di kanan atas) membuka daftar semua fitur dari bawah layar, lengkap dengan kolom cari.", "Supaya layar tidak penuh, info tambahan dilipat: di Hari ini ada Pengumuman & info lainnya, di Profil ada Data diri, WhatsApp & Drive, di Aktivitas ada Buat aktivitas baru. Tekan judulnya untuk membuka."],
-    tip: "Selama setup belum selesai, EClub membuka Playground dengan kartu 5 langkah. Setelah selesai, aplikasi langsung membuka Hari ini.",
+    id: "kenali-menu", section: "mulai", title: "Kenali Taman Tumbuh, Hari ini & lonceng", plan: "free", href: "/today",
+    summary: "Hari ini untuk bertindak, Taman Tumbuh untuk melihat perjalanan Anda bersama Teman Tumbuh.",
+    steps: ["Hari ini (tombol bulat emas di tengah menu bawah): semua yang dikerjakan hari ini.", "Taman Tumbuh: Teman Tumbuh (avatar) + Peta Perjalanan (mimpi & wilayah SEF). Angka-angka ada di Keuangan (kekayaan bersih), Evaluasi (rapor terakhir), dan Profil (perbarui perjalanan).", "Lonceng di kanan atas: pemberitahuan tugas, undangan, pesanan.", "Hari ini punya ikon layanan unggulan + tombol Semua. Di Taman Tumbuh, bar menu mini di bagian bawah berisi 4 menu yang paling sering Anda buka.", "Tombol Semua (atau Menu di kanan atas) membuka daftar semua fitur dari bawah layar, lengkap dengan kolom cari.", "Supaya layar tidak penuh, info tambahan dilipat: di Hari ini ada N hal butuh perhatianmu, di Profil ada Data diri, WhatsApp & Drive, di Aktivitas ada Buat aktivitas baru. Tekan judulnya untuk membuka."],
+    tip: "Selama setup belum selesai, EClub membuka Taman Tumbuh dengan kartu 5 langkah. Setelah selesai, aplikasi langsung membuka Hari ini.",
     kw: "menu navigasi beranda dashboard lonceng bel tampilan bingung mulai dari mana semua menu cari menu bar mini sering dipakai",
   },
   {
@@ -78,13 +78,13 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "laptop", section: "mulai", title: "Pakai di HP, tablet & laptop", plan: "free",
     summary: "Satu akun bisa dibuka di semua perangkat, datanya selalu sama.",
-    steps: ["Di laptop, buka www.eclub.co.id lalu Masuk dengan akun yang sama.", "Menu ada di samping kiri layar.", "Di HP, menu utama ada di bawah; menu lain lewat bar menu mini di bagian bawah Hari ini & Playground (tombol Semua) atau tombol Menu di kanan atas."],
+    steps: ["Di laptop, buka www.eclub.co.id lalu Masuk dengan akun yang sama.", "Menu ada di samping kiri layar.", "Di HP, menu utama ada di bawah; menu lain lewat ikon layanan di Hari ini (tombol Semua) atau tombol Menu di kanan atas."],
     kw: "laptop komputer pc tablet perangkat lain sinkron",
   },
   {
     id: "tampilan-sederhana", section: "mulai", title: "Tampilan Sederhana & fitur Plus", plan: "free", href: "/fitur-plus",
     summary: "Akun Gratis sengaja dibuat simpel: hanya menu yang dipakai sehari-hari.",
-    steps: ["Menu Gratis: Hari ini, Playground, Mimpi, Keuangan, Cek Posisi, 5 Langkah, Belajar, Komunitas, Profil.", "Aktivitas muncul kalau Anda diundang ke salah satunya.", "Ingin tahu fitur lain? Menu › Lihat fitur Plus.", "Setelah Plus, Pro AI, atau Trial Plus, menu lengkap langsung muncul. Data tetap aman."],
+    steps: ["Menu Gratis: Hari ini, Taman Tumbuh, Mimpi, Keuangan, Cek Posisi, 5 Langkah, Belajar, Komunitas, Profil.", "Aktivitas muncul kalau Anda diundang ke salah satunya.", "Ingin tahu fitur lain? Menu › Lihat fitur Plus.", "Setelah Plus, Pro AI, atau Trial Plus, menu lengkap langsung muncul. Data tetap aman."],
     kw: "menu sedikit fitur hilang kurang gratis free lengkap",
   },
   {
@@ -97,20 +97,20 @@ export const GUIDE: GuideArticle[] = [
     id: "lima-langkah", section: "mulai", title: "Perjalanan 5 Langkah", plan: "free", href: "/journey",
     summary: "Semua fitur disusun dalam 5 langkah berurutan, jadi Anda tidak perlu menebak harus membuka apa.",
     steps: ["Mimpi: tulis mimpi, angka & tanggal.", "Kondisi Saat Ini: Cek Posisi, penghasilan, keuangan.", "Potensi Diri: minat, bakat, SWOT, aset.", "Action Plan: rencana income, target harian, kebiasaan.", "Evaluasi Berkala: harian, mingguan, bulanan."],
-    tip: "Selama setup awal, bar Langkah X dari 5 ada di atas halaman dan tombol Lanjut di bawahnya. Setelah 5 langkah selesai, keduanya hilang supaya tampilan bersih. Hidup berubah? Buka Profil › Perbarui perjalanan Anda. Begitu 5 langkah selesai, Teman Tumbuh (avatar) Anda lahir di Playground.",
+    tip: "Selama setup awal, bar Langkah X dari 5 ada di atas halaman dan tombol Lanjut di bawahnya. Setelah 5 langkah selesai, keduanya hilang supaya tampilan bersih. Hidup berubah? Buka Profil › Perbarui perjalanan Anda. Begitu 5 langkah selesai, Teman Tumbuh (avatar) Anda lahir di Taman Tumbuh.",
     kw: "journey setup langkah perjalanan tahap urutan lanjut hilang sudah beres",
   },
   {
     id: "teman-tumbuh", section: "mulai", title: "Teman Tumbuh & Peta Perjalanan", plan: "mix", href: "/dashboard",
-    summary: "Avatar Anda di Playground. Setiap laporan harian jadi makanannya: makin lengkap, makin bahagia.",
-    steps: ["Selesaikan 5 langkah setup: Teman Tumbuh lahir dan menyapa Anda, lalu tekan Mulai Perjalanan.", "4 makanan harian: rencana selesai 🍚, kebiasaan 🥗, syukur 🍎, lapor uang 🥛. Semuanya diisi di Hari ini.", "Pagi avatar ceria. Kalau seharian belum diisi, malamnya lesu. Besok pagi segar lagi.", "Peta Mimpi: setiap langkah mimpi = satu titik. Avatar berdiri di langkah yang sedang dikerjakan.", "Wilayah perjalanan: Spark sampai Spread Up, posisi mengikuti Cek Posisi.", "Ubah nama, jenis (laki-laki/perempuan) & gaya (termasuk hijab) lewat ikon palet di kartu avatar atau Profil › Ubah avatar."],
+    summary: "Avatar Anda di Taman Tumbuh. Setiap laporan harian jadi makanannya: makin lengkap, makin bahagia.",
+    steps: ["Selesaikan 5 langkah setup: Teman Tumbuh lahir dan menyapa Anda, lalu tekan Mulai Perjalanan.", "4 makanan harian: rencana selesai 🍚, kebiasaan 🥗, syukur 🍎, lapor uang 🥛. Semuanya diisi di Hari ini.", "Pagi avatar ceria. Kalau seharian belum diisi, malamnya lesu. Besok pagi segar lagi.", "Peta Mimpi: setiap langkah mimpi = satu titik. Avatar berdiri di langkah yang sedang dikerjakan. Di bawahnya grafik Dana dan Langkah beserta persentasenya; geser ke samping untuk mimpi lain.", "Wilayah perjalanan: Spark sampai Spread Up, posisi mengikuti Cek Posisi.", "Ubah nama, jenis (laki-laki/perempuan) & gaya (termasuk hijab) lewat ikon palet di kartu avatar atau Profil › Ubah avatar."],
     tip: "Gratis: avatar dengan warna bawaan dan peta sampai wilayah Anda. Plus: pilih warna kulit, rambut/hijab & baju, dan seluruh wilayah peta terbuka.",
     kw: "avatar game karakter teman tumbuh peta perjalanan makan lapar sedih lesu kenyang hijab warna baju gamification lahir",
   },
   {
     id: "misi-poin", section: "mulai", title: "Misi harian, poin, level & perisai", plan: "mix", href: "/today#misi",
     summary: "Setiap hari ada 3 misi kecil di Hari ini. Ambil poinnya, buka peti, naik level.",
-    steps: ["Buka Hari ini: kartu Misi hari ini ada di bagian atas (muncul setelah 5 langkah setup selesai).", "Misi beres? Tekan Ambil +15. Ketiganya beres: tekan Buka peti +25.", "Poin juga datang sendiri dari laporan harian: 10 poin per jenis laporan (rencana, kebiasaan, syukur, uang) dan +20 kalau keempatnya lengkap.", "Level naik dari Tunas, Bibit Tangguh, Pohon Muda, Pohon Rindang, sampai Pohon Berbuah. Lihat di kartu avatar di Playground.", "Perisai api: setiap minggu mencapai 5 dari 7 hari, dapat 1 perisai (maks 3). Kalau bolos melebihi 2 hari libur seminggu, perisai terpakai otomatis dan api tidak padam.", "Plus: Layar Mulai Hari menyapa setiap pagi dengan tema hari itu dan hadiah kejutan 5 sampai 30 poin. Bisa dimatikan di Profil."],
+    steps: ["Buka Hari ini: kartu Misi hari ini ada di bagian atas (muncul setelah 5 langkah setup selesai).", "Misi beres? Tekan Ambil +15. Ketiganya beres: tekan Buka peti +25.", "Poin juga datang sendiri dari laporan harian: 10 poin per jenis laporan (rencana, kebiasaan, syukur, uang) dan +20 kalau keempatnya lengkap.", "Level naik dari Tunas, Bibit Tangguh, Pohon Muda, Pohon Rindang, sampai Pohon Berbuah. Lihat di kartu avatar di Taman Tumbuh.", "Perisai api: setiap minggu mencapai 5 dari 7 hari, dapat 1 perisai (maks 3). Kalau bolos melebihi 2 hari libur seminggu, perisai terpakai otomatis dan api tidak padam.", "Plus: Layar Mulai Hari menyapa setiap pagi dengan tema hari itu dan hadiah kejutan 5 sampai 30 poin. Bisa dimatikan di Profil."],
     tip: "Misi berganti setiap hari dengan pola tetap. Sabtu dan Minggu ada misi Beri 4 makanan lengkap. Poin nanti bisa dipakai di Toko Avatar.",
     kw: "misi poin level perisai api semangat peti hadiah game layar mulai hari pagi kejutan streak",
   },
@@ -165,7 +165,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "hari-ini", section: "harian", title: "Hari ini: rencana & Laporan Harian", plan: "mix", href: "/today",
     summary: "Halaman yang paling sering dibuka: rencana, tugas tim, kebiasaan, acara, dan pengingat keuangan di satu tempat.",
-    steps: ["Tekan tombol bulat emas Hari ini.", "Centang yang selesai. Belum sempat? Lanjut besok. Tidak perlu? Tutup.", "Yang terlambat ada di paling atas.", "Tekan + Tambah rencana untuk rencana baru."],
+    steps: ["Tekan tombol bulat emas Hari ini.", "Paling atas: kotak \"Ada kabar apa hari ini?\". Cerita saja, misalnya \"Alhamdulillah jualan laris, sholat subuh di masjid, bensin 30rb, besok mau ke supplier\". EClub menyarankan isian syukur, kebiasaan, rencana, dan catatan uang. Pilih yang benar, lalu Simpan.", "Di bawahnya ikon layanan yang sering dibuka (Bisnis, Keuangan, Aktivitas, Mimpi, CV, Acara, Evaluasi) dan tombol Semua.", "\"N hal butuh perhatianmu\": ACC, tugas tim, tagihan, pesanan, dan pengumuman dikumpulkan jadi satu. Tekan untuk membuka.", "Daftar Yang dikerjakan hari ini: centang yang selesai. Belum sempat? Lanjut besok. Tidak perlu? Tutup. Yang terlambat ada di paling atas.", "Di bawahnya laporan harian yang ringkas: Kebiasaan, Syukur, dan Keuangan hari ini."],
     tip: "Gratis: 3 rencana baru per hari (kebiasaan dan tugas tim tidak dihitung). Jam 19.00 EClub mengingatkan yang belum selesai.",
     kw: "tambah rencana buat rencana todo to do list tugas harian centang checklist plan",
   },
@@ -182,9 +182,9 @@ export const GUIDE: GuideArticle[] = [
     kw: "syukur gratitude evaluasi refleksi rapor mingguan jurnal diary",
   },
   {
-    id: "home", section: "harian", title: "Playground: lihat kemajuan", plan: "mix", href: "/dashboard",
-    summary: "Lihat dari atas: apakah saya bergerak ke arah yang benar? Playground sengaja tanpa deretan angka.",
-    steps: ["Tekan Playground: Teman Tumbuh menunjukkan laporan hari ini, Peta Mimpi menunjukkan langkah mimpi berikutnya, wilayah menunjukkan posisi SEF & kemajuan kelas.", "Statistik 30 hari (rencana selesai, hari konsisten): Menu › My Progress.", "Kekayaan bersih 6 bulan: Keuangan. Rapor terakhir: Evaluasi. Perbarui 5 langkah: Profil."],
+    id: "home", section: "harian", title: "Taman Tumbuh: lihat kemajuan", plan: "mix", href: "/dashboard",
+    summary: "Lihat dari atas: apakah saya bergerak ke arah yang benar? Taman Tumbuh sengaja tanpa deretan angka.",
+    steps: ["Tekan Taman Tumbuh: Teman Tumbuh menunjukkan laporan hari ini, Peta Mimpi menunjukkan langkah mimpi berikutnya, wilayah menunjukkan posisi SEF & kemajuan kelas.", "Statistik 30 hari (rencana selesai, hari konsisten): Menu › My Progress.", "Kekayaan bersih 6 bulan: Keuangan. Rapor terakhir: Evaluasi. Perbarui 5 langkah: Profil."],
     kw: "statistik progres kemajuan grafik dashboard angka hilang pindah",
   },
   // ---------- Keuangan ----------

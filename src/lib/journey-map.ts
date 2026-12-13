@@ -6,7 +6,7 @@ import { dreamProgress } from "./format";
 import { isEmergency, type Dream } from "./types";
 
 export type PathStep = { id: string; title: string; done: boolean };
-export type DreamPath = { id: string; title: string; category: string; pct: number; steps: PathStep[]; emergency: boolean };
+export type DreamPath = { id: string; title: string; category: string; pct: number; steps: PathStep[]; emergency: boolean; target: number | null; saved: number; fundPct: number | null; stepPct: number | null };
 
 export const DREAM_ICON: Record<string, string> = {
   Karier: "🏢",
@@ -45,6 +45,17 @@ export async function getDreamPaths(dreams: Dream[], max = 4): Promise<DreamPath
     // Kemajuan = dana terkumpul bila ada target dana, selain itu langkah yang selesai.
     const byStep = steps.length ? Math.round((steps.filter((s) => s.done).length / steps.length) * 100) : 0;
     const pct = d.target_amount ? dreamProgress(d.target_amount, d.saved_amount) : byStep;
-    return { id: d.id, title: d.title, category: d.category, pct, steps, emergency: isEmergency(d) };
+    return {
+      id: d.id,
+      title: d.title,
+      category: d.category,
+      pct,
+      steps,
+      emergency: isEmergency(d),
+      target: d.target_amount ?? null,
+      saved: d.saved_amount ?? 0,
+      fundPct: d.target_amount ? dreamProgress(d.target_amount, d.saved_amount) : null,
+      stepPct: steps.length ? byStep : null,
+    };
   });
 }

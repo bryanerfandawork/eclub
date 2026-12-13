@@ -76,7 +76,7 @@ function Laptop() {
               Club
             </p>
             {[
-              [Home, "Playground", true],
+              [Home, "Taman Tumbuh", true],
               [CalendarCheck2, "Hari ini", false],
               [FolderKanban, "Aktivitas", false],
               [Wallet, "Keuangan", false],

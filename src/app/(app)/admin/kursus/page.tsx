@@ -13,7 +13,7 @@ export default async function AdminCourses() {
       <section className="space-y-3 lg:col-span-2">
         <h2 className="font-bold text-heading">Semua course ({courses.length})</h2>
         <p className="rounded-xl bg-gold-soft px-4 py-3 text-xs leading-relaxed text-heading">
-          Hanya course berstatus <b>Terbit</b> yang tampil ke member (Learning Center, halaman Kelas, rekomendasi Cek Posisi, Playground, dan landing). Course baru bisa diterbitkan setelah <b>semua lesson sudah ada videonya</b>.
+          Hanya course berstatus <b>Terbit</b> yang tampil ke member (Learning Center, halaman Kelas, rekomendasi Cek Posisi, Taman Tumbuh, dan landing). Course baru bisa diterbitkan setelah <b>semua lesson sudah ada videonya</b>.
         </p>
         {courses.map((c) => {
           const st = stats[c.id] ?? { total: 0, withVideo: 0 };

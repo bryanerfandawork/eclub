@@ -1,3 +1,4 @@
+import { compactRupiah } from "@/lib/format";
 import Link from "next/link";
 import { Check, Lock, Plus } from "lucide-react";
 import { TemanTumbuh } from "./teman-tumbuh";
@@ -16,6 +17,22 @@ const LANDMARK: Record<"spark" | SefStepKey, string> = {
 };
 
 /** Jalur satu mimpi: Mulai → langkah-langkah → tujuan. Avatar berdiri di langkah yang sedang dikerjakan. */
+function Bar({ label, value, note }: { label: string; value: number | null; note: string }) {
+  return (
+    <div>
+      <p className="flex items-center justify-between text-[11px] text-muted">
+        <span>
+          <b className="text-heading">{label}</b> · {note}
+        </span>
+        {value !== null && <b className="text-heading">{value}%</b>}
+      </p>
+      <div className="mt-1 h-2 overflow-hidden rounded-full bg-paper">
+        <div className={`h-full rounded-full ${value === null ? "" : "bg-gradient-to-r from-gold to-brand"}`} style={{ width: `${value === null ? 0 : Math.max(value, 2)}%` }} />
+      </div>
+    </div>
+  );
+}
+
 function DreamTrail({ p, a }: { p: DreamPath; a: AvatarConfig }) {
   const doneCount = p.steps.filter((s) => s.done).length;
   const cur = p.steps.findIndex((s) => !s.done);
@@ -27,6 +44,7 @@ function DreamTrail({ p, a }: { p: DreamPath; a: AvatarConfig }) {
     <div className="card p-4">
       <div className="flex items-center justify-between gap-2">
         <Link href={`/goals/${p.id}`} className="min-w-0 font-bold text-heading hover:text-brand">
+          <span className="block text-[10px] font-semibold tracking-wide text-gold uppercase">{p.category}</span>
           <span className="line-clamp-1">{p.title}</span>
         </Link>
         <span className="shrink-0 rounded-full bg-gold-soft px-2 py-0.5 text-xs font-bold text-heading">{p.pct}%</span>
@@ -52,8 +70,13 @@ function DreamTrail({ p, a }: { p: DreamPath; a: AvatarConfig }) {
         <Node label={p.emergency ? "Dana aman" : "Tujuan"} kind="goal" icon={DREAM_ICON[p.category] ?? "⭐"} avatar={allDone ? a : undefined} href={`/goals/${p.id}`} />
       </div>
       <p className="mt-1 text-xs text-muted">
-        {p.steps.length === 0 ? "Pecah mimpi ini jadi langkah kecil, lalu jalan selangkah demi selangkah." : allDone ? "Semua langkah selesai. Tambah langkah baru atau tandai mimpi tercapai 🎉" : `${doneCount} dari ${p.steps.length} langkah selesai · berikutnya: ${p.steps[cur]?.title}`}
+        {p.steps.length === 0 ? "Pecah mimpi ini jadi langkah kecil, lalu jalan selangkah demi selangkah." : allDone ? "Semua langkah selesai. Tambah langkah baru atau tandai mimpi tercapai 🎉" : `Berikutnya: ${p.steps[cur]?.title}`}
       </p>
+      {/* Grafik capaian (pindahan slider mimpi dari Hari ini, 13 Des 2026): dana terkumpul + langkah selesai. */}
+      <div className="mt-3 space-y-2 border-t border-line pt-3">
+        <Bar label="Dana" value={p.fundPct} note={p.target ? `${compactRupiah(p.saved)} dari ${compactRupiah(p.target)}` : "Belum ada angka kebutuhan dana"} />
+        <Bar label="Langkah" value={p.stepPct} note={p.steps.length ? `${doneCount} dari ${p.steps.length} selesai` : "Belum ada langkah"} />
+      </div>
     </div>
   );
 }
@@ -154,9 +177,15 @@ export function JourneyMap({ paths, a, placement, stepPct, full, lite }: { paths
           </Link>
         ) : (
           <div className="space-y-3">
-            {paths.map((p) => (
-              <DreamTrail key={p.id} p={p} a={a} />
-            ))}
+            {/* Slider: geser ke samping bila mimpi lebih dari satu. */}
+            <div className={paths.length > 1 ? "-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:scroll-px-0 sm:px-0" : ""}>
+              {paths.map((p) => (
+                <div key={p.id} className={paths.length > 1 ? "w-[86%] shrink-0 snap-start sm:w-[70%]" : ""}>
+                  <DreamTrail p={p} a={a} />
+                </div>
+              ))}
+            </div>
+            {paths.length > 1 && <p className="text-center text-[11px] text-muted">Geser untuk melihat mimpi lain ›</p>}
             {lite && (
               <Link href="/fitur-plus" className="block rounded-2xl border border-dashed border-gold/60 px-4 py-3 text-center text-xs font-semibold text-brand hover:bg-gold-soft/40">
                 🔒 Punya lebih dari 1 mimpi? Plus membuka tujuan tanpa batas di peta ›
