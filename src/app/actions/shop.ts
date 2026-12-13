@@ -9,6 +9,7 @@ import { getMe } from "@/lib/me";
 import { getPockets } from "@/lib/finance-server";
 import { getMyShop } from "@/lib/shop-server";
 import { RESERVED_SLUGS, SHOP_CATEGORIES, SLUG_RE, normWa, slugify, type OrderItem, type OrderStatus } from "@/lib/shop";
+import { CAPTCHA_FAIL, verifyCaptcha } from "@/lib/turnstile";
 import type { FormState } from "./auth";
 
 const DEMO = "Mode demo: belum bisa disimpan.";
@@ -217,8 +218,9 @@ export async function checkMemberCode(shopId: string, code: string): Promise<{ o
 }
 
 /** Dipanggil dari etalase umum (boleh tanpa login). Harga & diskon dihitung di database. */
-export async function placeOrder(input: { shopId: string; items: { id: string; qty: number }[]; name: string; wa: string; address: string; note: string; code?: string }): Promise<PlaceResult> {
+export async function placeOrder(input: { shopId: string; items: { id: string; qty: number }[]; name: string; wa: string; address: string; note: string; code?: string; captcha?: string }): Promise<PlaceResult> {
   if (isDemoMode) return { error: DEMO };
+  if (!(await verifyCaptcha(String(input.captcha ?? "").slice(0, 4096)))) return { error: CAPTCHA_FAIL };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("shop_place_order", {
     p_shop: input.shopId,

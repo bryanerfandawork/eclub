@@ -5,6 +5,7 @@ import { CheckCircle2, MailCheck } from "lucide-react";
 import { signUp } from "@/app/actions/auth";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
+import { Turnstile } from "@/components/turnstile";
 import { PasswordInput } from "@/components/password-input";
 
 export function SignUpForm() {
@@ -24,6 +25,7 @@ export function SignUpForm() {
         <label className="label" htmlFor="password">Kata sandi</label>
         <PasswordInput id="password" name="password" autoComplete="new-password" minLength={8} className="input" placeholder="Minimal 8 karakter" required />
       </div>
+      <Turnstile resetOn={state} />
       <FormMessage state={state} />
       <SubmitButton className="btn-primary w-full py-3" pendingText="Mendaftar…">Buat akun</SubmitButton>
       <p className="text-center text-xs leading-relaxed text-muted">

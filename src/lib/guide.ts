@@ -46,7 +46,8 @@ export const GUIDE: GuideArticle[] = [
     id: "daftar-akun", section: "mulai", title: "Daftar & lengkapi akun", plan: "free", href: "/profile",
     summary: "Daftar gratis pakai email atau akun Google, lalu lengkapi data diri sekali saja.",
     steps: ["Buka eclub.co.id/daftar, isi nama, email, kata sandi. Atau tekan tombol Google.", "Buka email dari EClub, tekan tautan konfirmasi.", "Isi nomor WhatsApp, tanggal lahir, provinsi & kota.", "Ubah data kapan saja di Profil."],
-    kw: "register daftar akun baru email konfirmasi verifikasi google login masuk",
+    tip: "Di halaman Daftar, Masuk, dan Lupa kata sandi ada pengecekan anti robot otomatis. Biasanya tidak perlu diklik. Kalau muncul kotak centang, centang saja lalu lanjutkan.",
+    kw: "register daftar akun baru email konfirmasi verifikasi google login masuk robot captcha centang keamanan",
   },
   {
     id: "pasang-di-hp", section: "mulai", title: "Pasang EClub di layar HP", plan: "free",

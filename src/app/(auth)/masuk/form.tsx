@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { signIn } from "@/app/actions/auth";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
+import { Turnstile } from "@/components/turnstile";
 import { PasswordInput } from "@/components/password-input";
 
 export function SignInForm({ initialError }: { initialError?: string }) {
@@ -22,6 +23,7 @@ export function SignInForm({ initialError }: { initialError?: string }) {
         </div>
         <PasswordInput id="password" name="password" autoComplete="current-password" className="input" required />
       </div>
+      <Turnstile resetOn={state} />
       <FormMessage state={state} />
       <SubmitButton className="btn-primary w-full py-3" pendingText="Masuk…">Masuk</SubmitButton>
     </form>
