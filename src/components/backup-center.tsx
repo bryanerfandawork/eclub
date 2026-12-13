@@ -57,7 +57,20 @@ export function BackupCenter({ ws, task, kind }: { ws: string | null; task: stri
       setRun({ key: g.key, done: 0, total: todo.length, failed: todo.map((f) => f.id), folder: null, finished: true, error: e instanceof Error ? e.message : "Gagal masuk Google." });
       return;
     }
-    const folder = await backupFolder(t, g.title).catch(() => null);
+    // Susunan sama dengan Drive EClub: Bukti Tugas > aktivitas > tugas, Bukti Keuangan > 2026-12, Bukti Lainnya.
+    const base = g.kind === "tugas" ? ["Bukti Tugas", g.title] : g.kind === "keuangan" ? ["Bukti Keuangan"] : ["Bukti Lainnya"];
+    const folder = await backupFolder(t, base).catch(() => null);
+    const subs = new Map<string, string>();
+    const subOf = async (f: F): Promise<string | null> => {
+      const extra = g.kind === "tugas" ? (f.task ? [f.task] : []) : g.kind === "keuangan" ? [f.createdAt.slice(0, 7)] : [];
+      if (!extra.length) return folder?.id ?? null;
+      const key = extra.join("/");
+      if (!subs.has(key)) {
+        const s = await backupFolder(t, [...base, ...extra]).catch(() => null);
+        if (s) subs.set(key, s.id);
+      }
+      return subs.get(key) ?? folder?.id ?? null;
+    };
     if (!folder) {
       setRun({ key: g.key, done: 0, total: todo.length, failed: todo.map((f) => f.id), folder: null, finished: true, error: "Gagal membuat folder di Drive Anda." });
       return;
@@ -69,7 +82,9 @@ export function BackupCenter({ ws, task, kind }: { ws: string | null; task: stri
       let ok = false;
       for (let i = 0; i < 3 && !ok; i++) {
         try {
-          const url = await backupOne(t, f, folder.id, cfg.apiKey);
+          const dest = await subOf(f);
+          if (!dest) throw new Error("Gagal membuat folder di Drive Anda.");
+          const url = await backupOne(t, f, dest, cfg.apiKey);
           const m = await fetch("/api/bukti/backup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: f.id, url, folder: folder.url }) });
           ok = m.ok;
         } catch (e) {

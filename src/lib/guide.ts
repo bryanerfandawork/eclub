@@ -291,7 +291,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "bukti-drive", section: "aktivitas", title: "Bukti tugas & backup ke Drive", plan: "mix", href: "/tim",
     summary: "Tugas atau poin checklist bisa wajib bukti: foto, video, dokumen, link, catatan, angka, atau lokasi.",
-    steps: ["Saat mencentang poin berbukti, isi buktinya dulu.", "Tekan Upload bukti: foto, video, atau dokumen tersimpan di Drive EClub dan langsung bisa dibuka atasan tanpa minta akses.", "Tidak ada tombolnya? Tempel link (Drive, YouTube, postingan) secara manual.", "Bukti tugas dihapus 7 hari setelah tugasnya diarsip, foto nota keuangan 6 bulan setelah dicatat. Ada pengingat sebelumnya.", "Mau disimpan selamanya? Buka Profil › Bukti & backup (atau tab Arsip di aktivitas), tekan Backup ke Drive saya. Tunggu sampai selesai, lalu buka link foldernya."],
+    steps: ["Saat mencentang poin berbukti, isi buktinya dulu.", "Tekan Upload bukti: foto, video, atau dokumen tersimpan di Drive EClub dan langsung bisa dibuka atasan tanpa minta akses.", "Tidak ada tombolnya? Tempel link (Drive, YouTube, postingan) secara manual.", "File tersusun rapi: Bukti Tugas › nama aktivitas › nama tugas, dan Bukti Keuangan › nama › bulan. Nama file: tanggal jam - tugas/poin - nama pengupload - nama asli. Backup ke Drive Anda memakai susunan yang sama di folder EClub Backup.", "Bukti tugas dihapus 7 hari setelah tugasnya diarsip, foto nota keuangan 6 bulan setelah dicatat. Ada pengingat sebelumnya.", "Mau disimpan selamanya? Buka Profil › Bukti & backup (atau tab Arsip di aktivitas), tekan Backup ke Drive saya. Tunggu sampai selesai, lalu buka link foldernya."],
     kw: "bukti upload foto video dokumen drive google lampiran lokasi gps backup arsip hapus",
   },
   {

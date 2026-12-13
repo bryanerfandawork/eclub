@@ -43,7 +43,7 @@ export function ProofView({ kind, value, at, small = false }: { kind: string | n
 }
 
 /** Isian bukti satu poin. Simpan = poin otomatis tercentang. */
-export function ItemProofForm({ ws, task, id, kind, value, wsName, label }: { ws: string; task: string; id: string; kind: ProofKind; value?: string | null; wsName: string; label: string }) {
+export function ItemProofForm({ ws, task, id, kind, value, wsName, label, taskTitle }: { ws: string; task: string; id: string; kind: ProofKind; value?: string | null; wsName: string; label: string; taskTitle?: string }) {
   const [state, action] = useActionState<FormState, FormData>(proveItem, undefined);
   const k = PROOF_KINDS[kind];
   const [loc, setLoc] = useState(kind === "lokasi" ? (value ?? "") : "");
@@ -82,7 +82,7 @@ export function ItemProofForm({ ws, task, id, kind, value, wsName, label }: { ws
           name="value"
           defaultValue={value}
           label={label}
-          folder={[DRIVE_FOLDER.tugas, wsName]}
+          folder={taskTitle ? [DRIVE_FOLDER.tugas, wsName, taskTitle] : [DRIVE_FOLDER.tugas, wsName]}
           accept={k.accept}
           capture={kind === "foto" ? "environment" : undefined}
           placeholder={`Tempel link ${k.label.toLowerCase()} (Google Drive, dll.)`}

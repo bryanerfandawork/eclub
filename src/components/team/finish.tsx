@@ -96,7 +96,7 @@ export function FinishTask({
             name="proof_link"
             defaultValue={link}
             label={title}
-            folder={[DRIVE_FOLDER.tugas, wsName]}
+            folder={[DRIVE_FOLDER.tugas, wsName, title]}
             accept="image/*,video/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
             placeholder="Tempel link hasil kerja, mis. Google Drive / postingan / foto"
           />

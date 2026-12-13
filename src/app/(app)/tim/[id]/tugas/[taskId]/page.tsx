@@ -510,7 +510,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                               )}
                               {askProof && pk && (
                                 <div className="w-full pl-8">
-                                  <ItemProofForm ws={id} task={t.id} id={i.id} kind={pk} value={i.proof_value} wsName={ws.name} label={`${t.title} - ${plainTitle(i.title)}`} />
+                                  <ItemProofForm ws={id} task={t.id} id={i.id} kind={pk} value={i.proof_value} wsName={ws.name} taskTitle={t.title} label={`${t.title} - ${plainTitle(i.title)}`} />
                                 </div>
                               )}
                             </li>

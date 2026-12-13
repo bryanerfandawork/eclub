@@ -363,12 +363,13 @@ export async function uploadEclub(file: File, label: string, folder: string[] = 
 }
 
 /* ---------- Backup dari Drive EClub ke Drive pribadi ---------- */
-/** Folder "EClub Backup > <nama>" di Drive pribadi. Hasil: id + link folder. */
-export async function backupFolder(t: string, name: string): Promise<{ id: string; url: string } | null> {
-  const root = (await findFolder(t, "EClub Backup", "root")) ?? (await makeFolder(t, "EClub Backup", null));
-  if (!root) return null;
-  const sub = cleanName(name);
-  const id = (await findFolder(t, sub, root)) ?? (await makeFolder(t, sub, root));
+/** Folder "EClub Backup > a > b > c" di Drive pribadi (dibuat bila belum ada). Hasil: id + link folder terdalam. */
+export async function backupFolder(t: string, path: string[]): Promise<{ id: string; url: string } | null> {
+  let id = (await findFolder(t, "EClub Backup", "root")) ?? (await makeFolder(t, "EClub Backup", null));
+  for (const n of path.map(cleanName)) {
+    if (!id) return null;
+    id = (await findFolder(t, n, id)) ?? (await makeFolder(t, n, id));
+  }
   return id ? { id, url: `https://drive.google.com/drive/folders/${id}` } : null;
 }
 
