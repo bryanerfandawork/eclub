@@ -19,6 +19,7 @@ import {
   TrendingUp,
   GraduationCap,
   Home,
+  Gamepad2,
   LayoutDashboard,
   MessagesSquare,
   Newspaper,
@@ -52,7 +53,7 @@ export type NavItem = {
 
 /** Menu bawah HP. Mimpi (Goals) ada di Home & Hari ini, dan tetap di Menu / sidebar. */
 export const mobileNav: NavItem[] = [
-  { label: "Home", href: "/dashboard", icon: Home },
+  { label: "Playground", href: "/dashboard", icon: Gamepad2 },
   { label: "Aktivitas", href: "/tim", icon: FolderKanban },
   { label: "Hari ini", href: "/today", icon: CalendarCheck2, primary: true },
   { label: "Learn", href: "/learn", icon: BookOpen },
@@ -65,7 +66,7 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
     items: [
       { label: "Hari ini", href: "/today", icon: CalendarCheck2 },
       { label: "Asisten Pro AI", href: "/asisten", icon: Sparkles, ai: true },
-      { label: "Home & peta perjalanan", href: "/dashboard", icon: LayoutDashboard },
+      { label: "Playground", href: "/dashboard", icon: Gamepad2 },
       { label: "Perjalanan 5 Langkah", href: "/journey", icon: Route },
       { label: "Aktivitas", href: "/tim", icon: FolderKanban, team: true },
       { label: "Acara", href: "/tim/acara", icon: CalendarClock },
@@ -149,7 +150,7 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
 
 /** Tampilan sederhana untuk member yang bergabung lewat undangan tim (belum menyusun mimpi). */
 export const simpleMobileNav: NavItem[] = [
-  { label: "Home", href: "/dashboard", icon: Home },
+  { label: "Playground", href: "/dashboard", icon: Gamepad2 },
   { label: "Aktivitas", href: "/tim", icon: FolderKanban },
   { label: "Hari ini", href: "/today", icon: CalendarCheck2, primary: true },
   { label: "5 Langkah", href: "/journey", icon: Route },
@@ -161,7 +162,7 @@ export const simpleSidebarNav: { section: string; items: NavItem[] }[] = [
     section: "Pekerjaan",
     items: [
       { label: "Hari ini", href: "/today", icon: CalendarCheck2 },
-      { label: "Home", href: "/dashboard", icon: LayoutDashboard },
+      { label: "Playground", href: "/dashboard", icon: Gamepad2 },
       { label: "Aktivitas", href: "/tim", icon: FolderKanban },
       { label: "Acara", href: "/tim/acara", icon: CalendarClock },
     ],
@@ -213,7 +214,7 @@ export const liteSidebarNav: { section: string; items: LiteItem[] }[] = [
     section: "Menu",
     items: [
       { label: "Hari ini", href: "/today", icon: CalendarCheck2 },
-      { label: "Home", href: "/dashboard", icon: Home },
+      { label: "Playground", href: "/dashboard", icon: Gamepad2 },
       { label: "Mimpi Saya", href: "/goals", icon: Gem },
       { label: "Keuangan", href: "/keuangan", icon: Wallet },
       { label: "Aktivitas", href: "/tim", icon: FolderKanban, member: true },

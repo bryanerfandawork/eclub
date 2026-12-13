@@ -104,5 +104,5 @@ export function nextFrom(path: string, done: Record<string, boolean>): NextInfo 
   const label = (x: (typeof FLOW)[number]) => (STEPS[x.step - 1].items[0].key === x.key || !here.some(({ x: h }) => h.step === x.step) ? `Langkah ${x.step} · ${x.label}` : x.label);
   if (t) return { blocked, target: { label: label(t), href: t.href } };
   if (path === "/evaluasi") return { blocked, target: { label: "Mulai laporan harian", href: "/today" } };
-  return { blocked, target: { label: "Kembali ke Home", href: "/dashboard" } };
+  return { blocked, target: { label: "Kembali ke Playground", href: "/dashboard" } };
 }

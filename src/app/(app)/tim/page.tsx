@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HashOpen } from "@/components/hash-open";
 import { ArrowRight, Bell, Briefcase, CalendarDays, Crown, FolderKanban, Users } from "lucide-react";
 import { readAllNotices, respondInvite } from "@/app/actions/team";
 import { PageHeader } from "@/components/ui";
@@ -134,6 +135,13 @@ export default async function TeamPage() {
             )}
           </section>
 
+          {/* Buat aktivitas baru: dilipat bila sudah punya aktivitas, supaya daftar yang dipakai tiap hari ada di atas (13 Des 2026, Ridha). */}
+          <details className="group space-y-5" open={active.length === 0 || undefined}>
+            <summary className="flex cursor-pointer list-none items-center justify-center gap-2 rounded-2xl border border-dashed border-gold bg-gold-soft/40 px-4 py-3 text-sm font-semibold text-brand hover:bg-gold-soft">
+              <span className="group-open:hidden">＋ Buat aktivitas baru (sendiri atau bersama tim)</span>
+              <span className="hidden group-open:inline">Tutup bagian buat aktivitas</span>
+            </summary>
+            <div className="mt-5 space-y-5">
           <section className="card p-5 lg:p-6">
             <h2 className="flex items-center gap-2 font-bold text-heading">
               <span className="text-lg">💼</span> Aktivitas sendiri <span className="rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success">Gratis</span>
@@ -164,9 +172,12 @@ export default async function TeamPage() {
               </div>
             )}
           </section>
+            </div>
+          </details>
         </div>
 
         <aside className="space-y-5 lg:col-span-2">
+          <HashOpen />
           <section className="card p-5">
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-2 font-bold text-heading">
@@ -195,6 +206,28 @@ export default async function TeamPage() {
             </Link>
           </section>
 
+          <details id="pemberitahuan" className="group card scroll-mt-20 p-5" open={unread > 0 || undefined}>
+            <summary className="flex cursor-pointer list-none items-center justify-between">
+              <h2 className="flex items-center gap-2 font-bold text-heading">
+                <Bell className="h-5 w-5 text-gold" /> Pemberitahuan {unread > 0 && <span className="rounded-full bg-danger px-2 py-0.5 text-[11px] text-white">{unread}</span>}
+              </h2>
+              {unread > 0 && (
+                <form action={readAllNotices}>
+                  <PendingButton className="text-xs font-semibold text-brand">Tandai dibaca</PendingButton>
+                </form>
+              )}
+            </summary>
+            <div className="mt-2">
+              <NoticeList notices={notices} />
+            </div>
+          </details>
+
+          <details className="group card p-5">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-bold text-heading">
+              <span>ℹ️ Username, privasi & CV</span>
+              <span className="text-xs font-semibold text-brand group-open:hidden">Buka ›</span>
+            </summary>
+            <div className="mt-3 space-y-3">
           <section className="card p-5">
             <p className="text-xs text-muted">Username Anda</p>
             <p className="mt-0.5 text-lg font-bold text-heading">{state.username ? `@${state.username}` : "–"}</p>
@@ -206,22 +239,6 @@ export default async function TeamPage() {
             </p>
           </section>
 
-          <section id="pemberitahuan" className="card scroll-mt-20 p-5">
-            <div className="flex items-center justify-between">
-              <h2 className="flex items-center gap-2 font-bold text-heading">
-                <Bell className="h-5 w-5 text-gold" /> Pemberitahuan
-              </h2>
-              {unread > 0 && (
-                <form action={readAllNotices}>
-                  <PendingButton className="text-xs font-semibold text-brand">Tandai dibaca</PendingButton>
-                </form>
-              )}
-            </div>
-            <div className="mt-2">
-              <NoticeList notices={notices} />
-            </div>
-          </section>
-
           <section className="rounded-2xl border border-line bg-white p-5 text-sm text-muted">
             <b className="text-heading">Privasi terjaga.</b> Pemilik aktivitas hanya melihat tugas bersama. Mimpi, keuangan, dan kebiasaan pribadi Anda tetap hanya untuk Anda.
           </section>
@@ -230,6 +247,8 @@ export default async function TeamPage() {
               <b>📄 Jadikan pengalaman di CV.</b> Aktivitas & project Anda, lengkap dengan tanggal, peran, dan jumlah tugas yang selesai, bisa masuk ke CV Saya. <span className="font-semibold text-brand">Buka CV →</span>
             </Link>
           )}
+            </div>
+          </details>
         </aside>
       </div>
     </>

@@ -63,10 +63,10 @@ export const GUIDE: GuideArticle[] = [
     kw: "notif pemberitahuan pengingat reminder blokir izin push tidak muncul bunyi",
   },
   {
-    id: "kenali-menu", section: "mulai", title: "Kenali Home, Hari ini & lonceng", plan: "free", href: "/today",
-    summary: "Hari ini untuk bertindak, Home untuk melihat perjalanan Anda bersama Teman Tumbuh.",
-    steps: ["Hari ini (tombol bulat emas di tengah menu bawah): semua yang dikerjakan hari ini.", "Home: Teman Tumbuh (avatar) + Peta Perjalanan (mimpi & wilayah SEF). Angka-angka ada di Keuangan (kekayaan bersih), Evaluasi (rapor terakhir), dan Profil (perbarui perjalanan).", "Lonceng di kanan atas: pemberitahuan tugas, undangan, pesanan.", "Bar menu mini di paling atas Hari ini & Home: 4 menu yang paling sering Anda buka (menyesuaikan otomatis) + tombol Semua.", "Tombol Semua (atau Menu di kanan atas) membuka daftar semua fitur dari bawah layar, lengkap dengan kolom cari."],
-    tip: "Selama setup belum selesai, EClub membuka Home dengan kartu 5 langkah. Setelah selesai, aplikasi langsung membuka Hari ini.",
+    id: "kenali-menu", section: "mulai", title: "Kenali Playground, Hari ini & lonceng", plan: "free", href: "/today",
+    summary: "Hari ini untuk bertindak, Playground untuk melihat perjalanan Anda bersama Teman Tumbuh.",
+    steps: ["Hari ini (tombol bulat emas di tengah menu bawah): semua yang dikerjakan hari ini.", "Playground: Teman Tumbuh (avatar) + Peta Perjalanan (mimpi & wilayah SEF). Angka-angka ada di Keuangan (kekayaan bersih), Evaluasi (rapor terakhir), dan Profil (perbarui perjalanan).", "Lonceng di kanan atas: pemberitahuan tugas, undangan, pesanan.", "Bar menu mini di bagian bawah Hari ini & Playground: 4 menu yang paling sering Anda buka (menyesuaikan otomatis) + tombol Semua.", "Tombol Semua (atau Menu di kanan atas) membuka daftar semua fitur dari bawah layar, lengkap dengan kolom cari.", "Supaya layar tidak penuh, info tambahan dilipat: di Hari ini ada Pengumuman & info lainnya, di Profil ada Data diri, WhatsApp & Drive, di Aktivitas ada Buat aktivitas baru. Tekan judulnya untuk membuka."],
+    tip: "Selama setup belum selesai, EClub membuka Playground dengan kartu 5 langkah. Setelah selesai, aplikasi langsung membuka Hari ini.",
     kw: "menu navigasi beranda dashboard lonceng bel tampilan bingung mulai dari mana semua menu cari menu bar mini sering dipakai",
   },
   {
@@ -78,13 +78,13 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "laptop", section: "mulai", title: "Pakai di HP, tablet & laptop", plan: "free",
     summary: "Satu akun bisa dibuka di semua perangkat, datanya selalu sama.",
-    steps: ["Di laptop, buka www.eclub.co.id lalu Masuk dengan akun yang sama.", "Menu ada di samping kiri layar.", "Di HP, menu utama ada di bawah; menu lain lewat bar menu mini di atas Hari ini & Home (tombol Semua) atau tombol Menu di kanan atas."],
+    steps: ["Di laptop, buka www.eclub.co.id lalu Masuk dengan akun yang sama.", "Menu ada di samping kiri layar.", "Di HP, menu utama ada di bawah; menu lain lewat bar menu mini di bagian bawah Hari ini & Playground (tombol Semua) atau tombol Menu di kanan atas."],
     kw: "laptop komputer pc tablet perangkat lain sinkron",
   },
   {
     id: "tampilan-sederhana", section: "mulai", title: "Tampilan Sederhana & fitur Plus", plan: "free", href: "/fitur-plus",
     summary: "Akun Gratis sengaja dibuat simpel: hanya menu yang dipakai sehari-hari.",
-    steps: ["Menu Gratis: Hari ini, Home, Mimpi, Keuangan, Cek Posisi, 5 Langkah, Belajar, Komunitas, Profil.", "Aktivitas muncul kalau Anda diundang ke salah satunya.", "Ingin tahu fitur lain? Menu › Lihat fitur Plus.", "Setelah Plus, Pro AI, atau Trial Plus, menu lengkap langsung muncul. Data tetap aman."],
+    steps: ["Menu Gratis: Hari ini, Playground, Mimpi, Keuangan, Cek Posisi, 5 Langkah, Belajar, Komunitas, Profil.", "Aktivitas muncul kalau Anda diundang ke salah satunya.", "Ingin tahu fitur lain? Menu › Lihat fitur Plus.", "Setelah Plus, Pro AI, atau Trial Plus, menu lengkap langsung muncul. Data tetap aman."],
     kw: "menu sedikit fitur hilang kurang gratis free lengkap",
   },
   {
@@ -97,12 +97,12 @@ export const GUIDE: GuideArticle[] = [
     id: "lima-langkah", section: "mulai", title: "Perjalanan 5 Langkah", plan: "free", href: "/journey",
     summary: "Semua fitur disusun dalam 5 langkah berurutan, jadi Anda tidak perlu menebak harus membuka apa.",
     steps: ["Mimpi: tulis mimpi, angka & tanggal.", "Kondisi Saat Ini: Cek Posisi, penghasilan, keuangan.", "Potensi Diri: minat, bakat, SWOT, aset.", "Action Plan: rencana income, target harian, kebiasaan.", "Evaluasi Berkala: harian, mingguan, bulanan."],
-    tip: "Selama setup awal, bar Langkah X dari 5 ada di atas halaman dan tombol Lanjut di bawahnya. Setelah 5 langkah selesai, keduanya hilang supaya tampilan bersih. Hidup berubah? Buka Profil › Perbarui perjalanan Anda. Begitu 5 langkah selesai, Teman Tumbuh (avatar) Anda lahir di Home.",
+    tip: "Selama setup awal, bar Langkah X dari 5 ada di atas halaman dan tombol Lanjut di bawahnya. Setelah 5 langkah selesai, keduanya hilang supaya tampilan bersih. Hidup berubah? Buka Profil › Perbarui perjalanan Anda. Begitu 5 langkah selesai, Teman Tumbuh (avatar) Anda lahir di Playground.",
     kw: "journey setup langkah perjalanan tahap urutan lanjut hilang sudah beres",
   },
   {
     id: "teman-tumbuh", section: "mulai", title: "Teman Tumbuh & Peta Perjalanan", plan: "mix", href: "/dashboard",
-    summary: "Avatar Anda di Home. Setiap laporan harian jadi makanannya: makin lengkap, makin bahagia.",
+    summary: "Avatar Anda di Playground. Setiap laporan harian jadi makanannya: makin lengkap, makin bahagia.",
     steps: ["Selesaikan 5 langkah setup: Teman Tumbuh lahir dan menyapa Anda, lalu tekan Mulai Perjalanan.", "4 makanan harian: rencana selesai 🍚, kebiasaan 🥗, syukur 🍎, lapor uang 🥛. Semuanya diisi di Hari ini.", "Pagi avatar ceria. Kalau seharian belum diisi, malamnya lesu. Besok pagi segar lagi.", "Peta Mimpi: setiap langkah mimpi = satu titik. Avatar berdiri di langkah yang sedang dikerjakan.", "Wilayah perjalanan: Spark sampai Spread Up, posisi mengikuti Cek Posisi.", "Ubah nama, jenis (laki-laki/perempuan) & gaya (termasuk hijab) lewat ikon palet di kartu avatar atau Profil › Ubah avatar."],
     tip: "Gratis: avatar dengan warna bawaan dan peta sampai wilayah Anda. Plus: pilih warna kulit, rambut/hijab & baju, dan seluruh wilayah peta terbuka.",
     kw: "avatar game karakter teman tumbuh peta perjalanan makan lapar sedih lesu kenyang hijab warna baju gamification lahir",
@@ -168,9 +168,9 @@ export const GUIDE: GuideArticle[] = [
     kw: "syukur gratitude evaluasi refleksi rapor mingguan jurnal diary",
   },
   {
-    id: "home", section: "harian", title: "Home: lihat kemajuan", plan: "mix", href: "/dashboard",
-    summary: "Lihat dari atas: apakah saya bergerak ke arah yang benar? Home sengaja tanpa deretan angka.",
-    steps: ["Tekan Home: Teman Tumbuh menunjukkan laporan hari ini, Peta Mimpi menunjukkan langkah mimpi berikutnya, wilayah menunjukkan posisi SEF & kemajuan kelas.", "Statistik 30 hari (rencana selesai, hari konsisten): Menu › My Progress.", "Kekayaan bersih 6 bulan: Keuangan. Rapor terakhir: Evaluasi. Perbarui 5 langkah: Profil."],
+    id: "home", section: "harian", title: "Playground: lihat kemajuan", plan: "mix", href: "/dashboard",
+    summary: "Lihat dari atas: apakah saya bergerak ke arah yang benar? Playground sengaja tanpa deretan angka.",
+    steps: ["Tekan Playground: Teman Tumbuh menunjukkan laporan hari ini, Peta Mimpi menunjukkan langkah mimpi berikutnya, wilayah menunjukkan posisi SEF & kemajuan kelas.", "Statistik 30 hari (rencana selesai, hari konsisten): Menu › My Progress.", "Kekayaan bersih 6 bulan: Keuangan. Rapor terakhir: Evaluasi. Perbarui 5 langkah: Profil."],
     kw: "statistik progres kemajuan grafik dashboard angka hilang pindah",
   },
   // ---------- Keuangan ----------

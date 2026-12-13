@@ -119,7 +119,7 @@ export default async function EvaluasiPage() {
         {ready ? (
           <>
             <p className="text-lg font-bold text-success">✓ Anda siap menjalankan ritme ini</p>
-            <p className="mx-auto mt-1 max-w-md text-sm text-muted">Mulai hari ini, cukup buka halaman Hari ini setiap hari: centang rencana & tugas, kebiasaan, syukur, lalu lapor keuangan. Setiap laporan = makanan untuk Teman Tumbuh Anda di Home.</p>
+            <p className="mx-auto mt-1 max-w-md text-sm text-muted">Mulai hari ini, cukup buka halaman Hari ini setiap hari: centang rencana & tugas, kebiasaan, syukur, lalu lapor keuangan. Setiap laporan = makanan untuk Teman Tumbuh Anda di Playground.</p>
             <Link href="/today" className="btn-primary mt-4 py-3">
               Buka Hari ini <ArrowRight className="h-4 w-4" />
             </Link>
@@ -198,7 +198,7 @@ export default async function EvaluasiPage() {
 
 const MOOD = ["", "😞", "😕", "😐", "🙂", "😄"];
 
-/** Rapor Mingguan terakhir (pindahan dari Home, 13 Des 2026). */
+/** Rapor Mingguan terakhir (pindahan dari Playground, 13 Des 2026). */
 async function LastReview() {
   const review = await getLastReview();
   if (!review) return null;
