@@ -34,8 +34,8 @@ export async function POST(req: Request) {
 
   const folder = (Array.isArray(b.folder) ? b.folder : []).slice(0, 3).map(String);
   const who = cleanName(row?.full_name || user.full_name || user.email.split("@")[0] || "Member");
-  // Keuangan dipisah per member; tugas per aktivitas (sudah ada di `folder`).
-  const path = folder[0] === "Bukti Keuangan" ? [folder[0], who] : folder.length ? folder : ["Bukti Lainnya"];
+  // Rapi: Bukti Tugas > aktivitas > tugas (dari `folder`), Bukti Keuangan > member > 2026-12, Bukti Lainnya.
+  const path = folder[0] === "Bukti Keuangan" ? [folder[0], who, stamp().slice(0, 7)] : folder.length ? folder : ["Bukti Lainnya"];
   const parent = await eclubFolder(t, path);
 
   const original = String(b.name ?? "");
