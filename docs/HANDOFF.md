@@ -557,3 +557,10 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Katalog: `rarity`, `max_supply`, `sell_from/sell_until`; `avatar_items.edition` + `active` (barang yang dihadiahkan tetap tercatat untuk hitungan poin terpakai). `avatar_buy` versi 088: cek masa jual & stok, nomor edisi. `avatar_supply()` = sisa edisi.
 - Item baru di `SHOP_ITEMS`: bunga_mawar, bintang_perdana (Edisi Perdana s.d. 31 Jan 2027, 1000), ketupat (Lebaran 2027), bendera (Agustus 2027). Album `SETS` (bonus 50 poin sekali, game_claims `set_<key>`, `claimSet`).
 - Hadiah: `avatar_gifts`, RPC `gift_send(key, username, note)` (Plus, maks 10/hari, notifikasi lonceng) dan `gift_answer(id, accept)` (penerima terima/tolak, pengirim batalkan). Barang pindah + dilepas dari avatar pengirim.
+
+## Pasar, Musim & Tantangan Tahunan (PR #128, SQL 089_pasar_musim)
+- `point_moves` = poin belanja tambahan (hasil jual Pasar, hadiah Musim). Tidak menaikkan level/tahap tumbuh. Saldo = `point_balance()` (terkumpul - terpakai + point_moves); `avatar_buy` memakainya. TS: `getAvatarShop().balance` ikut menjumlah point_moves (fallback 0 sebelum SQL).
+- Pasar `/avatar/pasar`: tabel `avatar_market`; RPC `market_list` (Plus, 10–5.000 poin, gaya/warna tidak bisa), `market_cancel`, `market_buy` (penjual +90% lewat point_moves `pasar_<id>`, 10% hangus, notifikasi). Trigger `gift_market_guard` mencegah hadiah untuk barang yang sedang dijual. Actions `marketList/marketCancel/marketBuy` di actions/avatar.ts.
+- Musim: `src/lib/season.ts` (kunci `YYYY-Qn`, Tanam/Tumbuh/Berbunga/Panen), RPC `season_progress` (45 hari terisi, 15 hari lengkap, 20 peti) + `season_claim` (100 semua / 150 emas Plus, sekali per musim). Kartu `components/game/season-card.tsx` di Taman Tumbuh `#musim`.
+- Tantangan Tahunan: `profiles.year_challenge` {years 1|3|5, dream_id, start}; `src/lib/year-challenge.ts`; kartu `components/game/year-card.tsx` `#tahunan` (gratis). Action `setYearChallenge(0)` = hentikan.
+- Paket: semua di bawah feature `avatar_shop` (Gratis 0 = lihat/coba/terima/jalur biasa; Plus = beli, kirim, Pasar, jalur emas). Next SQL = 090.

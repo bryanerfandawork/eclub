@@ -194,3 +194,46 @@ export async function claimSet(key: string): Promise<ShopResult & { points?: num
   revalidatePath("/avatar/toko");
   return { ok: true, points: set.bonus };
 }
+
+/** Pasang barang koleksi di Pasar (Plus, SQL 089). Penjual menerima 90% saat terjual. */
+export async function marketList(key: string, price: number): Promise<ShopResult> {
+  if (isDemoMode) return { ok: false, error: "Mode demo." };
+  if (!itemOf(key)) return { ok: false, error: "Barang tidak ditemukan." };
+  const p = Math.round(Number(price));
+  if (!Number.isFinite(p) || p < 10 || p > 5000) return { ok: false, error: "Harga 10 sampai 5.000 poin." };
+  const { supabase, id } = await uid();
+  if (!id) return { ok: false, error: "Sesi berakhir. Silakan masuk lagi." };
+  const { error } = await supabase.rpc("market_list", { p_key: key, p_price: p });
+  if (error) return { ok: false, error: /duplicate|unique/i.test(error.message) ? "Barang ini sudah dipasang di Pasar." : rpcError(error, "089") };
+  revalidatePath("/avatar/pasar");
+  revalidatePath("/avatar/toko");
+  return { ok: true };
+}
+
+/** Tarik barang dari Pasar. */
+export async function marketCancel(listingId: string): Promise<ShopResult> {
+  if (isDemoMode) return { ok: false, error: "Mode demo." };
+  if (!/^[0-9a-f-]{36}$/i.test(listingId)) return { ok: false, error: "Tidak ditemukan." };
+  const { supabase, id } = await uid();
+  if (!id) return { ok: false, error: "Sesi berakhir. Silakan masuk lagi." };
+  const { error } = await supabase.rpc("market_cancel", { p_id: listingId });
+  if (error) return { ok: false, error: rpcError(error, "089") };
+  revalidatePath("/avatar/pasar");
+  revalidatePath("/avatar/toko");
+  return { ok: true };
+}
+
+/** Beli barang dari member lain dengan poin (Plus). Barang langsung dipakai. */
+export async function marketBuy(listingId: string, key: string): Promise<ShopResult> {
+  if (isDemoMode) return { ok: false, error: "Mode demo: belanja belum bisa disimpan." };
+  if (!/^[0-9a-f-]{36}$/i.test(listingId) || !itemOf(key)) return { ok: false, error: "Tidak ditemukan." };
+  const { supabase, id } = await uid();
+  if (!id) return { ok: false, error: "Sesi berakhir. Silakan masuk lagi." };
+  const { data, error } = await supabase.rpc("market_buy", { p_id: listingId });
+  if (error) return { ok: false, error: rpcError(error, "089") };
+  await wearAvatarItem(itemOf(key)!.slot, key);
+  revalidatePath("/avatar/pasar");
+  revalidatePath("/avatar/toko");
+  revalidatePath("/dashboard");
+  return { ok: true, left: (data as { left?: number } | null)?.left };
+}

@@ -7,7 +7,9 @@ import { getLimit, getSettings } from "./plans";
 import { getConsistency, getDreams } from "./data";
 import { growthOf, type Growth } from "./growth";
 import { todayJakarta } from "./format";
-import { SHOP_ITEMS, parseAvatar, type AvatarConfig } from "./avatar";
+import { SHOP_ITEMS, itemOf, parseAvatar, type AvatarConfig } from "./avatar";
+import { seasonOf, type SeasonInfo, type SeasonProgress } from "./season";
+import { parseYearChallenge, yearView, type YearChallenge, type YearView } from "./year-challenge";
 import { POINT_FULL_DAY, POINT_REPORT, levelOf, missionDone, missionsOf, morningGift, type GameState } from "./game";
 
 /**
@@ -153,6 +155,10 @@ export type AvatarShop = {
   giftsOut: GiftOut[];
   /** Set album yang bonusnya sudah diambil. */
   setsClaimed: string[];
+  /** SQL 089: Pasar aktif (poin hasil jual & hadiah Musim ikut dihitung di saldo). */
+  market: boolean;
+  /** Barang milik sendiri yang sedang dipasang di Pasar. */
+  listed: string[];
 };
 
 type ItemRow = { item_key: string; price: number; edition?: number | null; active?: boolean };
@@ -171,24 +177,27 @@ export const getAvatarShop = cache(async (): Promise<AvatarShop> => {
   const [game, limit] = await Promise.all([getGame(), getLimit("avatar_shop")]);
   const canBuy = limit !== 0;
   const fallback = Object.fromEntries(SHOP_ITEMS.map((i) => [i.key, i.price]));
-  const empty: AvatarShop = { ready: false, collect: false, canBuy, owned: [], editions: {}, prices: fallback, sold: {}, earned: game.points, spent: 0, balance: game.points, giftsIn: [], giftsOut: [], setsClaimed: [] };
-  if (isDemoMode) return { ...empty, owned: ["peci", "buku", "tas"], editions: {}, spent: 240, balance: Math.max(0, game.points - 240), sold: { bintang_perdana: 128 } };
+  const empty: AvatarShop = { ready: false, collect: false, canBuy, owned: [], editions: {}, prices: fallback, sold: {}, earned: game.points, spent: 0, balance: game.points, giftsIn: [], giftsOut: [], setsClaimed: [], market: false, listed: [] };
+  if (isDemoMode) return { ...empty, owned: ["peci", "buku", "tas"], editions: {}, spent: 240, balance: Math.max(0, game.points - 240), sold: { bintang_perdana: 128 }, market: true, listed: ["tas"] };
   const me = await getMe();
   if (!me.user || !game.ready) return empty;
   const supabase = await createClient();
-  const [cat, items, gin, gout, sup, sets] = await Promise.all([
+  const [cat, items, gin, gout, sup, sets, moves, mine] = await Promise.all([
     supabase.from("avatar_catalog").select("key, price").eq("active", true),
     myItems(supabase, me.user.id),
     supabase.from("avatar_gifts").select("id, item_key, from_user, note, created_at").eq("to_user", me.user.id).eq("status", "pending").order("created_at", { ascending: false }).limit(20),
     supabase.from("avatar_gifts").select("id, item_key, to_user, created_at").eq("from_user", me.user.id).eq("status", "pending").limit(20),
     supabase.rpc("avatar_supply"),
     supabase.from("game_claims").select("kind").eq("user_id", me.user.id).like("kind", "set_%"),
+    supabase.from("point_moves").select("delta").eq("user_id", me.user.id),
+    supabase.from("avatar_market").select("item_key").eq("seller", me.user.id).eq("status", "open"),
   ]);
   if (cat.error || !items) return empty;
   const prices = { ...fallback, ...Object.fromEntries(((cat.data ?? []) as { key: string; price: number }[]).map((c) => [c.key, c.price])) };
   const rows = items.rows;
   const spent = rows.reduce((s, r) => s + Number(r.price), 0);
   const active = rows.filter((r) => r.active !== false);
+  const moved = moves.error ? 0 : ((moves.data ?? []) as { delta: number }[]).reduce((t, r) => t + Number(r.delta), 0);
   // Nama pengirim/penerima: nama depan saja.
   const ids = [...new Set([...((gin.data ?? []) as { from_user: string }[]).map((g) => g.from_user), ...((gout.data ?? []) as { to_user: string }[]).map((g) => g.to_user)])];
   const names: Record<string, string> = {};
@@ -206,7 +215,9 @@ export const getAvatarShop = cache(async (): Promise<AvatarShop> => {
     sold: sup.error ? {} : Object.fromEntries(((sup.data ?? []) as { key: string; sold: number }[]).map((r) => [r.key, r.sold])),
     earned: game.points,
     spent,
-    balance: Math.max(0, game.points - spent),
+    balance: Math.max(0, game.points - spent + moved),
+    market: !moves.error,
+    listed: mine.error ? [] : ((mine.data ?? []) as { item_key: string }[]).map((r) => r.item_key),
     giftsIn: gin.error ? [] : ((gin.data ?? []) as { id: string; item_key: string; from_user: string; note: string | null; created_at: string }[]).map((g) => ({ id: g.id, item: g.item_key, from: names[g.from_user] ?? "Teman", note: g.note, created_at: g.created_at })),
     giftsOut: gout.error ? [] : ((gout.data ?? []) as { id: string; item_key: string; to_user: string; created_at: string }[]).map((g) => ({ id: g.id, item: g.item_key, to: names[g.to_user] ?? "Teman", created_at: g.created_at })),
     setsClaimed: sets.error ? [] : ((sets.data ?? []) as { kind: string }[]).map((r) => r.kind.slice(4)),
@@ -244,4 +255,74 @@ export const getGrowth = cache(async (): Promise<Growth> => {
   const fundPct = dreams.reduce((m, d) => (d.target_amount ? Math.max(m, Math.round((Number(d.saved_amount) / Number(d.target_amount)) * 100)) : m), 0);
   const achieved = dreams.filter((d) => d.status === "achieved").length;
   return growthOf({ points: game.points, steps, fundPct, achieved });
+});
+
+export type MarketRow = { id: string; item: string; price: number; seller: string; mine: boolean; created_at: string };
+
+/** Pasar antar member (SQL 089): barang koleksi yang sedang dijual. Lihat = semua, jual/beli = Plus. */
+export async function getMarket(): Promise<{ ready: boolean; rows: MarketRow[]; sold: { item: string; price: number; sold_at: string }[] }> {
+  if (isDemoMode)
+    return {
+      ready: true,
+      rows: [
+        { id: "d1", item: "mahkota", price: 420, seller: "Rina", mine: false, created_at: new Date().toISOString() },
+        { id: "d2", item: "bunga_mawar", price: 180, seller: "Andi", mine: false, created_at: new Date().toISOString() },
+        { id: "d3", item: "tas", price: 90, seller: "Sahabat", mine: true, created_at: new Date().toISOString() },
+      ],
+      sold: [{ item: "buku", price: 70, sold_at: new Date().toISOString() }],
+    };
+  const me = await getMe();
+  if (!me.user) return { ready: false, rows: [], sold: [] };
+  const supabase = await createClient();
+  const [open, sold] = await Promise.all([
+    supabase.from("avatar_market").select("id, item_key, price, seller, created_at").eq("status", "open").order("created_at", { ascending: false }).limit(60),
+    supabase.from("avatar_market").select("item_key, price, sold_at").eq("seller", me.user.id).eq("status", "sold").order("sold_at", { ascending: false }).limit(10),
+  ]);
+  if (open.error) return { ready: false, rows: [], sold: [] };
+  const list = ((open.data ?? []) as { id: string; item_key: string; price: number; seller: string; created_at: string }[]).filter((r) => itemOf(r.item_key));
+  const ids = [...new Set(list.map((r) => r.seller))];
+  const names: Record<string, string> = {};
+  if (ids.length) {
+    const { data } = await supabase.from("profiles").select("id, full_name, username").in("id", ids);
+    for (const p of (data ?? []) as { id: string; full_name: string | null; username: string | null }[]) names[p.id] = (p.full_name || "").split(" ")[0] || p.username || "Teman";
+  }
+  return {
+    ready: true,
+    rows: list.map((r) => ({ id: r.id, item: r.item_key, price: r.price, seller: names[r.seller] ?? "Teman", mine: r.seller === me.user!.id, created_at: r.created_at })),
+    sold: sold.error ? [] : ((sold.data ?? []) as { item_key: string; price: number; sold_at: string }[]).map((r) => ({ item: r.item_key, price: r.price, sold_at: r.sold_at })),
+  };
+}
+
+/** Musim berjalan + progres (SQL 089). ready=false sebelum SQL dijalankan. */
+export const getSeason = cache(async (): Promise<{ ready: boolean; info: SeasonInfo; p: SeasonProgress }> => {
+  const info = seasonOf(todayJakarta());
+  const zero: SeasonProgress = { active: 0, full: 0, chests: 0, free: false, gold: false };
+  if (isDemoMode) return { ready: true, info, p: { active: 38, full: 11, chests: 16, free: false, gold: false } };
+  const me = await getMe();
+  if (!me.user) return { ready: false, info, p: zero };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("season_progress", { p_key: info.key });
+  if (error || !data) return { ready: false, info, p: zero };
+  const d = data as Record<string, unknown>;
+  return { ready: true, info, p: { active: Number(d.active ?? 0), full: Number(d.full ?? 0), chests: Number(d.chests ?? 0), free: !!d.free, gold: !!d.gold } };
+});
+
+export type YearState = { ready: boolean; c: YearChallenge | null; view: YearView | null; dream: { id: string; title: string; pct: number; achieved: boolean } | null };
+
+/** Tantangan Tahunan (SQL 089, gratis): 1/3/5 tahun untuk satu mimpi. */
+export const getYearChallenge = cache(async (): Promise<YearState> => {
+  const dreams = await getDreams();
+  const pick = (c: YearChallenge | null): YearState => {
+    if (!c) return { ready: true, c: null, view: null, dream: null };
+    const d = dreams.find((x) => x.id === c.dream_id);
+    const pct = d ? (d.status === "achieved" ? 100 : d.target_amount ? Math.min(100, Math.round((Number(d.saved_amount) / Number(d.target_amount)) * 100)) : 0) : 0;
+    return { ready: true, c, view: yearView(c, todayJakarta()), dream: d ? { id: d.id, title: d.title, pct, achieved: d.status === "achieved" } : null };
+  };
+  if (isDemoMode) return dreams[0] ? pick({ years: 3, dream_id: dreams[0].id, start: "2026-06-01" }) : pick(null);
+  const me = await getMe();
+  if (!me.user) return { ready: false, c: null, view: null, dream: null };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("profiles").select("year_challenge").eq("id", me.user.id).maybeSingle();
+  if (error) return { ready: false, c: null, view: null, dream: null };
+  return pick(parseYearChallenge(data?.year_challenge));
 });

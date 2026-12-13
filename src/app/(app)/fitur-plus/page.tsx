@@ -73,6 +73,8 @@ export default async function FiturPlusPage() {
         ["🎯", "Target Harian otomatis", "Target jualan dari mimpi jadi tugas setiap hari di Aktivitas usaha, progres terisi dari Kasir.", "/target"],
         ["🌅", "Layar Mulai Hari", "Setiap pagi Teman Tumbuh menyapa: tema hari itu, misi hari ini, api semangat, dan hadiah kejutan poin.", "/today"],
         ["🛍️", "Belanja di Toko Avatar", "Tukar poin dengan peci, mahkota, kacamata, piala, dan barang lucu lain untuk Teman Tumbuh.", "/avatar/toko"],
+        ["🪙", "Pasar Koleksi & kirim hadiah", "Jual-beli barang koleksi dengan member lain (penjual menerima 90%) dan hadiahkan barang ke teman lewat username.", "/avatar/pasar"],
+        ["🌾", "Jalur emas Musim", "Setiap 3 bulan, capai target musim dan ambil hadiah tambahan +150 poin.", "/dashboard#musim"],
         ["🗺️", "Peta Perjalanan penuh", "Seluruh wilayah Peta Perjalanan terbuka untuk Teman Tumbuh Anda.", "/dashboard"],
         ["✨", "Mimpi & kebiasaan tanpa batas", "Tulis semua mimpi dan rutinitas Anda.", "/goals/baru"],
         ["📄", "CV Saya", "CV rapi dari perjalanan Anda, siap dibagikan.", "/profile/cv"],

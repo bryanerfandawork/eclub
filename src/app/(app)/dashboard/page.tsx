@@ -1,12 +1,14 @@
 import { GrowUp } from "@/components/avatar/grow-up";
 import { BadgeShelf } from "@/components/game/badge-shelf";
 import { WeekCard } from "@/components/game/week-card";
+import { SeasonCard } from "@/components/game/season-card";
+import { YearCard } from "@/components/game/year-card";
 import { badgesOf } from "@/lib/badges";
 import { CharacterCard } from "@/components/avatar/character-card";
 import { getDiscResult } from "@/lib/disc/server";
 import { getLimit } from "@/lib/plans";
 import { getWheelHistory } from "@/lib/data";
-import { getAvatarShop, getBirthday, getGame, getGrowth } from "@/lib/game-server";
+import { getAvatarShop, getBirthday, getGame, getGrowth, getSeason, getYearChallenge } from "@/lib/game-server";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Gift } from "lucide-react";
 import { getAssessmentResults, getConsistency, getDreams, getProfile } from "@/lib/data";
@@ -43,7 +45,7 @@ export default async function DashboardPage() {
   const team = await getTeamState();
   if (team.simple) return <WorkHome />;
   // Semua data diambil bersamaan (bukan satu per satu) supaya Home cepat terbuka.
-  const [profile, dreams, cons, placed, events, share, journey, av, lite, courses, game, bday, disc, ewRes, wheelHist, discLimit, ewLimit, shop, growth] = await Promise.all([
+  const [profile, dreams, cons, placed, events, share, journey, av, lite, courses, game, bday, disc, ewRes, wheelHist, discLimit, ewLimit, shop, growth, season, yearCh] = await Promise.all([
     getProfile(),
     getDreams(),
     getConsistency(),
@@ -63,6 +65,8 @@ export default async function DashboardPage() {
     getLimit("assessment_attempts"),
     getAvatarShop(),
     getGrowth(),
+    getSeason(),
+    getYearChallenge(),
   ]);
   const [paths, prog, aff] = await Promise.all([getDreamPaths(dreams), getSefProgress(courses), share.eligible && share.code ? getAffiliate() : null]);
 
@@ -151,6 +155,10 @@ export default async function DashboardPage() {
               {map}
 
               {character}
+
+              {game.ready && <SeasonCard info={season.info} p={season.p} ready={season.ready} plus={shop.canBuy} />}
+
+              <YearCard y={yearCh} dreams={dreams.filter((d) => d.status !== "paused").map((d) => ({ id: d.id, title: d.title }))} />
 
               {game.ready && <BadgeShelf badges={badges} />}
 

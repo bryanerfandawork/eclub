@@ -110,9 +110,9 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "toko-avatar", section: "mulai", title: "Toko Avatar & kartu emas Jumat", plan: "mix", href: "/avatar/toko",
     summary: "Belanjakan poin untuk topi, kacamata, dan barang lucu Teman Tumbuh. Setiap Jumat ada kartu emas ajak teman.",
-    steps: ["Buka Taman Tumbuh, tekan ikon tas belanja (atau tekan angka poin di kartu Misi).", "Tekan barang untuk mencoba di avatar. Semua akun bisa mencoba.", "Plus: tekan Beli. Poin berkurang, barang langsung dipakai dan jadi milik Anda selamanya.", "Tekan Pakai / Lepas untuk mengganti gaya. Satu barang untuk kepala, wajah, dan barang bawaan.", "Koleksi: setiap barang punya kelangkaan (Biasa, Langka, Epik, Legenda). Edisi terbatas bernomor dan hanya dijual pada tanggal tertentu. Lengkapi satu set di Album koleksi untuk bonus poin.", "Hadiahkan (Plus): tekan Hadiahkan ke teman, ketik username teman. Barang pindah setelah teman menekan Terima. Menerima hadiah boleh semua akun.", "Jumat: kartu emas muncul di Hari ini. Bagikan link ke WhatsApp. Member Plus mendapat komisi dari teman yang upgrade."],
+    steps: ["Buka Taman Tumbuh, tekan ikon tas belanja (atau tekan angka poin di kartu Misi).", "Tekan barang untuk mencoba di avatar. Semua akun bisa mencoba.", "Plus: tekan Beli. Poin berkurang, barang langsung dipakai dan jadi milik Anda selamanya.", "Tekan Pakai / Lepas untuk mengganti gaya. Satu barang untuk kepala, wajah, dan barang bawaan.", "Koleksi: setiap barang punya kelangkaan (Biasa, Langka, Epik, Legenda). Edisi terbatas bernomor dan hanya dijual pada tanggal tertentu. Lengkapi satu set di Album koleksi untuk bonus poin.", "Hadiahkan (Plus): tekan Hadiahkan ke teman, ketik username teman. Barang pindah setelah teman menekan Terima. Menerima hadiah boleh semua akun.", "Pasar Koleksi (Plus): dari Toko tekan Pasar Koleksi. Pilih barangmu, tulis harga 10–5.000 poin, tekan Pasang. Saat terjual Anda menerima 90%. Beli barang member lain dengan tombol Beli. Semua akun bisa melihat.", "Jumat: kartu emas muncul di Hari ini. Bagikan link ke WhatsApp. Member Plus mendapat komisi dari teman yang upgrade."],
     tip: "Belanja tidak menurunkan level, karena level dihitung dari semua poin yang pernah terkumpul.",
-    kw: "koleksi album set edisi terbatas langka epik legenda hadiah kirim username terima toko avatar belanja poin topi peci mahkota kacamata piala celengan aksesori jumat kartu emas ajak teman komisi",
+    kw: "pasar jual beli tukar dagang member koleksi album set edisi terbatas langka epik legenda hadiah kirim username terima toko avatar belanja poin topi peci mahkota kacamata piala celengan aksesori jumat kartu emas ajak teman komisi",
   },
   {
     id: "lencana-juara", section: "mulai", title: "Lencana, Kartu Pekan Ini & Papan Juara", plan: "free", href: "/dashboard#lencana",
@@ -120,6 +120,13 @@ export const GUIDE: GuideArticle[] = [
     steps: ["Buka Taman Tumbuh, gulir ke Lencana. Lencana berikutnya dan caranya tertulis di bawahnya.", "Kartu Pekan Ini: ringkasan 7 hari terakhir (rencana, kebiasaan, syukur, lapor uang, poin). Tekan Bagikan untuk mengirim gambarnya ke WhatsApp atau status.", "Setiap Minggu, Hari ini mengingatkan Kartu Pekan Ini sudah jadi.", "Papan Juara: buka dari Lencana › Papan Juara pekan ini. Nyalakan Ikut Papan Juara bila mau tampil. Yang tampil hanya nama depan + inisial dan avatar."],
     tip: "Papan Juara tidak wajib. Bawaannya tidak ikut, dan bisa keluar kapan saja.",
     kw: "lencana badge prestasi kartu pekan ini wrapped ringkasan mingguan bagikan papan juara peringkat leaderboard",
+  },
+  {
+    id: "musim-tahunan", section: "mulai", title: "Musim & Tantangan Tahunan", plan: "mix", href: "/dashboard#musim",
+    summary: "Setiap 3 bulan ada Musim baru dengan hadiah poin. Tantangan Tahunan menantang Anda mewujudkan satu mimpi dalam 1, 3, atau 5 tahun.",
+    steps: ["Buka Taman Tumbuh, gulir ke kartu Musim (Musim Tanam Jan–Mar, Tumbuh Apr–Jun, Berbunga Jul–Sep, Panen Okt–Des).", "Capai 3 target musim: 45 hari terisi, 15 hari lengkap (4 laporan), dan 20 peti misi dibuka.", "Tekan Ambil di jalur biasa (+100 poin, semua akun). Member Plus juga mengambil jalur emas (+150 poin).", "Tantangan Tahunan: pilih satu mimpi dan 1, 3, atau 5 tahun, lalu tekan Mulai tantangan.", "Kartu menunjukkan tahun ke berapa Anda sekarang, sisa hari, dan persen mimpi. Bila mimpi tertinggal dari waktu, ada pengingat."],
+    tip: "Hadiah Musim menambah poin belanja, bukan level. Musim berganti otomatis tiap 3 bulan.",
+    kw: "musim tanam tumbuh berbunga panen hadiah poin jalur emas tantangan tahunan 1 3 5 tahun mimpi target season",
   },
   {
     id: "kartu-karakter", section: "mulai", title: "Kartu Karakter", plan: "mix", href: "/dashboard#karakter",

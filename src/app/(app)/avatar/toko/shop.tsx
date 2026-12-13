@@ -102,6 +102,14 @@ export function ShopView({ a, shop }: { a: AvatarConfig; shop: AvatarShop }) {
           </p>
           <p className="mt-1 text-[11px] text-muted">Poin datang dari laporan harian & misi. Belanja tidak menurunkan level.</p>
         </div>
+        <Link href="/avatar/pasar" className="mt-3 flex items-center gap-2 rounded-2xl border border-line bg-card p-3 text-sm text-heading hover:shadow-soft">
+          <span className="text-lg">🪙</span>
+          <span className="flex-1">
+            <b>Pasar Koleksi</b>
+            <span className="block text-xs text-muted">Jual-beli barang dengan member lain</span>
+          </span>
+          <span className="text-brand">›</span>
+        </Link>
         {!shop.canBuy && (
           <Link href="/fitur-plus" className="mt-3 flex items-center gap-2 rounded-2xl border border-gold/50 bg-gold-soft/50 p-3 text-sm text-heading">
             <Lock className="h-4 w-4 shrink-0 text-gold" />
@@ -233,7 +241,8 @@ export function ShopView({ a, shop }: { a: AvatarConfig; shop: AvatarShop }) {
                         </button>
                       )}
                     </div>
-                    {has && shop.canBuy && shop.collect && !giftsOut.some((g) => g.item === it.key) && (
+                    {has && shop.listed.includes(it.key) && <p className="mt-2 text-[11px] font-semibold text-gold">🪙 Sedang dijual di Pasar</p>}
+                    {has && shop.canBuy && shop.collect && !shop.listed.includes(it.key) && !giftsOut.some((g) => g.item === it.key) && (
                       giftFor === it.key ? (
                         <form
                           className="mt-2 space-y-1.5"
@@ -263,7 +272,7 @@ export function ShopView({ a, shop }: { a: AvatarConfig; shop: AvatarShop }) {
           </section>
         ))}
         <p className="flex items-center gap-1.5 text-xs text-muted">
-          <Sparkles className="h-3.5 w-3.5 text-gold" /> Barang baru & edisi terbatas terus ditambah. Barang milikmu bisa dihadiahkan ke teman (Plus); poin yang sudah dipakai tidak kembali.
+          <Sparkles className="h-3.5 w-3.5 text-gold" /> Barang baru & edisi terbatas terus ditambah. Barang milikmu bisa dihadiahkan ke teman atau dijual di Pasar (Plus).
         </p>
       </div>
     </div>
