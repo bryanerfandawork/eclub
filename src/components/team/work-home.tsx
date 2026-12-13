@@ -41,7 +41,7 @@ export async function WorkHome() {
         <section className="card p-5 lg:col-span-3 lg:p-6">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 font-bold text-heading">
-              <FolderKanban className="h-5 w-5 text-brand" /> Target harian
+              <FolderKanban className="h-5 w-5 text-brand" /> Tugas tim hari ini
             </h2>
             <span className="text-xs font-medium text-muted">
               {done}/{now.length} tugas bersama selesai
