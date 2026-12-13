@@ -1,5 +1,7 @@
 import { HashOpen } from "@/components/hash-open";
 import Link from "next/link";
+import { getStartScreen } from "@/lib/game-server";
+import { StartToggle } from "@/components/game/start-toggle";
 import { ChevronRight, Crown, FileText, HelpCircle, LogOut, Mail, MessageCircle, ShieldCheck, Sparkles, Store } from "lucide-react";
 import { MemberCard } from "@/components/member-card";
 import { getMemberCard } from "@/lib/member";
@@ -27,7 +29,7 @@ import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
 export const metadata = { title: "Profil" };
 
 export default async function ProfilePage() {
-  const [profile, account, vapid, team, settings, card, av] = await Promise.all([getProfile(), getAccount(), isDemoMode ? null : getVapidPublicKey(), getTeamState(), getSettings(), getMemberCard(), getAvatarState()]);
+  const [profile, account, vapid, team, settings, card, av, startScr] = await Promise.all([getProfile(), getAccount(), isDemoMode ? null : getVapidPublicKey(), getTeamState(), getSettings(), getMemberCard(), getAvatarState(), getStartScreen()]);
   // Bantuan prioritas: member Plus bisa langsung chat admin lewat WhatsApp.
   const adminWa = String(settings.admin_whatsapp ?? "").replace(/[^\d]/g, "").replace(/^0/, "62");
   const supportHref = account.plan === "plus" && adminWa ? `https://wa.me/${adminWa}?text=${encodeURIComponent(`Halo Tim EClub, saya member ${account.tier === "pro" ? "Pro AI" : "Plus"} (${profile.email}). Saya butuh bantuan:`)}` : null;
@@ -133,6 +135,7 @@ export default async function ProfilePage() {
             </Link>
           )}
           <PushToggle publicKey={vapid} />
+          {startScr.ready && startScr.allowed && <StartToggle on={startScr.on} />}
           {/* Pengaturan jarang diubah: dilipat, ditekan baru terbuka (13 Des 2026, Ridha). Link #id tetap membuka lipatannya (HashOpen). */}
           <HashOpen />
           <details className="group mt-5 rounded-3xl border border-line bg-card">

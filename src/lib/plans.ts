@@ -26,6 +26,7 @@ export type Tier = "free" | "plus" | "pro";
 export const DEFAULT_FEATURES: PlanFeature[] = [
   { key: "dreams", label: "Dream Planner", description: "Jumlah mimpi yang bisa direncanakan", free_limit: 1, plus_limit: null, unit: "mimpi", enforced: true, sort: 10 },
   { key: "avatar_game", label: "Teman Tumbuh & Peta Perjalanan lengkap", description: "Avatar yang ikut senang setiap Anda mengisi laporan harian. Plus: ganti warna kulit, rambut/hijab & baju, dan seluruh wilayah peta perjalanan terbuka.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 15 },
+  { key: "start_screen", label: "Layar Mulai Hari", description: "Sapaan game setiap pagi saat pertama membuka EClub: misi hari ini, api semangat, dan hadiah kejutan. Bisa dimatikan di Profil.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 16 },
   { key: "daily_action", label: "Rencana aksi harian", description: "Jumlah rencana aksi baru per hari (kebiasaan tidak dihitung)", free_limit: 3, plus_limit: null, unit: "rencana/hari", enforced: true, sort: 20 },
   { key: "habits", label: "Kebiasaan harian", description: "Jumlah kebiasaan yang dipantau", free_limit: 2, plus_limit: null, unit: "kebiasaan", enforced: true, sort: 25 },
   { key: "my_life", label: "My Life", description: "Definisi sukses, nilai, visi, dan dokumen hidup", free_limit: null, plus_limit: null, unit: null, enforced: true, sort: 30 },
@@ -128,7 +129,7 @@ async function getProUntil(id: string): Promise<string | null> {
 }
 
 /** Fitur yang ditambahkan setelah tabel paket dibuat: pakai nilai bawaan sampai SQL-nya dijalankan. */
-const NEW_KEYS = ["cv", "wa_assistant", "shop", "drive_upload", "avatar_game"];
+const NEW_KEYS = ["cv", "wa_assistant", "shop", "drive_upload", "avatar_game", "start_screen"];
 
 /** Kunci fitur AI (hanya tampil bila AI dinyalakan, lihat aiConfigured). */
 export const AI_KEYS = ["ai_messages", "ai_journal", "ai_receipt", "ai_voice", "ai_coach", "ai_rapor", "ai_reminder", "ai_rapat"];

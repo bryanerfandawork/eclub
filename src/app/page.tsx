@@ -250,7 +250,7 @@ export default async function Home() {
   const driveFree = features.find((f) => f.key === "drive_upload")?.free_limit !== 0;
   const moneyFree = ((features.find((f) => f.key === "ws_money") ?? DEFAULT_FEATURES.find((f) => f.key === "ws_money"))?.free_limit ?? 0) !== 0;
   // Fitur yang tier-nya diatur di Admin > Paket (Gratis 0 = tampil "Plus").
-  const plusOnly = ["drive_upload", "ws_approval", "ws_report", "ws_money", "ws_meeting", "avatar_game"].filter((k) => ((features.find((f) => f.key === k) ?? DEFAULT_FEATURES.find((f) => f.key === k))?.free_limit ?? null) === 0);
+  const plusOnly = ["drive_upload", "ws_approval", "ws_report", "ws_money", "ws_meeting", "avatar_game", "start_screen"].filter((k) => ((features.find((f) => f.key === k) ?? DEFAULT_FEATURES.find((f) => f.key === k))?.free_limit ?? null) === 0);
   const aio = allInOne(ai, plusOnly);
   const featureCount = Math.floor(aio.reduce((n, g) => n + g.items.length, 0) / 5) * 5;
   const proListM = Number(settings.pro_price_monthly) || 0;
@@ -290,6 +290,7 @@ export default async function Home() {
     "Keuangan project: pembayaran klien & bagi laba ke mimpi",
     "Mimpi, rencana aksi harian & kebiasaan tanpa batas",
     "Teman Tumbuh: dandani avatar (warna kulit, rambut/hijab, baju) & buka seluruh Peta Perjalanan",
+    "Layar Mulai Hari: sapaan pagi Teman Tumbuh + hadiah kejutan poin setiap hari",
     "Kas bersama / titipan: kas kantor, RT, arisan, infaq",
     "Kantong bank & e-wallet tanpa batas, grafik 6 bulan & ekspor",
     "Produk HPP tanpa batas",
@@ -309,7 +310,7 @@ export default async function Home() {
     { q: "Apakah EClub hanya untuk pengusaha?", a: "Tidak. EClub untuk siapa saja yang ingin bertumbuh: pelajar, karyawan, profesional, freelancer, maupun pemilik bisnis. Yang kami latih adalah pola pikir entrepreneur, dan kendaraannya bisa karier, usaha, investasi, atau gabungannya." },
     { q: "Kenapa menu di akun gratis lebih sedikit?", a: `Supaya mudah untuk pemula. Akun gratis memakai Tampilan Simpel: hanya menu dasar seperti Hari ini, Mimpi, Keuangan, Cek Posisi, Belajar, Komunitas, dan Profil, tanpa tombol yang membingungkan. Aktivitas tetap muncul kalau Anda diundang ke aktivitas orang lain. Penasaran fitur lainnya? Ketuk "Lihat fitur Plus" di menu. Setelah upgrade${trialCfg.enabled ? " atau selama Trial Plus" : ""}, menu lengkap langsung muncul dan semua data Anda tetap aman.` },
     { q: "Apakah versi gratis benar-benar bisa dipakai?", a: `Ya, gratis selamanya: Perjalanan 5 Langkah, Cek Posisi, Peta Income, Dream Planner, Target Jualan Harian, kalkulator HPP 3 produk, kantong tunai pribadi & usaha, Asisten Harian (3 rencana aksi baru per hari, kebiasaan tidak dihitung), Aktivitas sendiri untuk usaha, kerja, atau kuliah Anda, catat keuangan cukup diketik seperti chat (bisa banyak transaksi sekaligus), jurnal syukur, Rapor Mingguan, dan kelas gratis. Anda juga bisa ${freeProjText ? `membuat ${freeProjText} dan ` : ""}ikut aktivitas dan acara yang mengundang Anda secara gratis.` },
-    { q: "Apa itu Teman Tumbuh?", a: "Teman Tumbuh adalah avatar kartun Anda di EClub. Setiap laporan harian (rencana selesai, kebiasaan, syukur, lapor uang) jadi makanannya: makin lengkap, makin bahagia. Kalau seharian belum diisi, dia lesu, dan besok pagi segar lagi. Avatar berdiri di Peta Perjalanan: mimpi Anda jadi tujuan bergambar, langkah-langkahnya jadi jalur. Avatar lahir setelah 5 langkah setup selesai. Gratis untuk semua; Plus bisa memilih warna kulit, rambut/hijab, dan baju, serta membuka seluruh wilayah peta." },
+    { q: "Apa itu Teman Tumbuh?", a: "Teman Tumbuh adalah avatar kartun Anda di EClub. Setiap laporan harian (rencana selesai, kebiasaan, syukur, lapor uang) jadi makanannya: makin lengkap, makin bahagia. Kalau seharian belum diisi, dia lesu, dan besok pagi segar lagi. Avatar berdiri di Peta Perjalanan: mimpi Anda jadi tujuan bergambar, langkah-langkahnya jadi jalur. Avatar lahir setelah 5 langkah setup selesai. Setiap hari ada 3 misi kecil: ambil poinnya, buka peti hadiah, dan naik level. Api semangat Anda dijaga perisai (dapat 1 setiap minggu mencapai 5 dari 7 hari), jadi bolos sekali-sekali tidak memadamkannya. Gratis untuk semua; Plus bisa memilih warna kulit, rambut/hijab, dan baju, membuka seluruh wilayah peta, dan mendapat Layar Mulai Hari dengan hadiah kejutan setiap pagi." },
     { q: "Bagaimana kalau saya bolong beberapa hari?", a: `Tidak apa-apa. EClub tidak menghitung "hari berturut-turut" yang hangus karena bolos sehari. Targetnya ${WEEK_TARGET} dari 7 hari per minggu dengan ${WEEK_LIBUR} jatah libur. Kalau Anda pergi 3 hari atau lebih, Anda disambut kartu "Selamat datang lagi": tugas lama dirapikan, dan cukup mulai dari 1 hal kecil. Semua catatan tetap tersimpan.` },
     { q: "Apakah akun dan data saya aman?", a: `Aman. Semua koneksi memakai https, dan data pribadi Anda (mimpi, keuangan, kebiasaan) tidak terlihat oleh member lain, termasuk pemilik aktivitas yang Anda ikuti.${process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? " Halaman daftar dan masuk juga dijaga pengaman anti robot dari Cloudflare, supaya akun palsu dan percobaan menebak kata sandi tertolak otomatis." : ""}` },
     ...(communityUrl ? [{ q: "Apakah ada grup komunitasnya?", a: "Ada, WhatsApp Community EClub Bertumbuh, gratis untuk semua member. Isinya tantangan kecil, cerita progres sesama member, dan info event. Tombol gabung ada di halaman depan ini, di Profil, dan di menu Komunitas aplikasi." }] : []),
@@ -629,6 +630,8 @@ export default async function Home() {
               { e: "🗺️", t: "Mimpi jadi peta perjalanan", d: "Setiap langkah mimpi = satu titik di peta. Selesaikan langkahnya, avatar Anda ikut maju sampai ke tujuan.", plan: "Gratis" },
               { e: "🧭", t: "Wilayah Spark sampai Spread Up", d: "Avatar berdiri di wilayah hasil Cek Posisi Anda. Wilayah berikutnya terbuka seiring Anda bertumbuh.", plan: "Gratis" },
               { e: "🎉", t: "Avatar lahir setelah 5 langkah", d: "Selesaikan setup awal, lalu saksikan Teman Tumbuh Anda bangun dan siap menemani setiap hari.", plan: "Gratis" },
+              { e: "🎯", t: "Misi harian, poin & level", d: "3 misi kecil setiap hari. Ambil poinnya, buka peti hadiah, naik level dari Tunas sampai Pohon Berbuah. Api semangat dijaga perisai.", plan: "Gratis" },
+              { e: "🌅", t: "Layar Mulai Hari", d: "Setiap pagi Teman Tumbuh menyapa dengan tema hari itu, misi hari ini, dan hadiah kejutan poin.", plan: "Plus" },
               { e: "🎨", t: "Dandani sesuka hati", d: "Laki-laki atau perempuan, berhijab atau tidak. Plus: pilih warna kulit, rambut/hijab, baju, dan buka seluruh peta.", plan: "Plus" },
             ].map((f) => (
               <div key={f.t} className="card flex gap-4 p-4">

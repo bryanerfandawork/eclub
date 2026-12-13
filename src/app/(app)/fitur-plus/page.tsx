@@ -69,6 +69,7 @@ export default async function FiturPlusPage() {
       title: "Lebih leluasa",
       note: "Batas paket gratis dibuka.",
       items: [
+        ["🌅", "Layar Mulai Hari", "Setiap pagi Teman Tumbuh menyapa: tema hari itu, misi hari ini, api semangat, dan hadiah kejutan poin.", "/today"],
         ["🎨", "Dandani Teman Tumbuh", "Pilih warna kulit, rambut/hijab & baju avatar Anda, dan buka seluruh wilayah Peta Perjalanan.", "/avatar"],
         ["✨", "Mimpi & kebiasaan tanpa batas", "Tulis semua mimpi dan rutinitas Anda.", "/goals/baru"],
         ["📄", "CV Saya", "CV rapi dari perjalanan Anda, siap dibagikan.", "/profile/cv"],

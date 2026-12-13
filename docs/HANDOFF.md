@@ -513,3 +513,13 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Pindahan dari Home: kekayaan bersih + tren → Keuangan (`NetWorthTrend`), Rapor terakhir → Evaluasi, Perbarui perjalanan → Profil (link ke /journey), statistik 30 hari → My Progress.
 - Member lama tanpa gender ditanya sekali di Home (`GenderAsk`); member baru di /lengkapi. Edit: /avatar, Profil › Data diri.
 - Tahap berikut: poin/level/misi + Layar Mulai Hari + ulang tahun (2), Toko Avatar + affiliate (3), lencana/Wrapped/papan juara (4).
+
+## Playground + game tahap 2: poin, level, misi, perisai, Layar Mulai Hari (13 Des, SQL 082)
+- Home bernama **Playground** (ikon Gamepad2), atas merah penuh. Bar menu mini di BAWAH isi Hari ini & Playground. Info opsional dilipat (`<details>`) di Hari ini ("Pengumuman & info lainnya"), Aktivitas, Belajar (Peta kelas), Profil. `src/components/hash-open.tsx` membuka lipatan bila URL punya `#id` di dalamnya.
+- `src/lib/game.ts` (murni): poin (10/jenis laporan/hari, +20 lengkap, misi 15, peti 25, hadiah pagi 5–30 deterministik per user+hari), level `50*n*(n-1)`, judul Tunas..Pohon Berbuah, pola misi tetap per hari, tema Layar Mulai Hari per hari (Jumat disiapkan untuk kartu emas afiliasi, tahap 3).
+- `src/lib/game-server.ts` `getGame()`: HANYA membaca (RPC `game_base_points` + `game_claims` hari ini). Sebelum SQL 082: `ready=false`, tampilan game tahap 2 disembunyikan.
+- `src/app/actions/game.ts` `claimGame(kind)`: poin dihitung di server, syarat dicek ulang; `setStartScreen`.
+- Perisai api di `computeConsistency` (dihitung maju): +1 per minggu yang mencapai 5/7 (maks 3), terpakai otomatis saat bolos > 2 hari seminggu. Tanpa SQL.
+- UI: `MissionCard` (Hari ini #misi, setelah setup selesai), `StartDay` (Plus, sekali/hari via localStorage `eclub_start_day`, tidak muncul sebelum avatar lahir atau saat sambutan kembali), `StartToggle` (Profil), level/XP/perisai/misi di `AvatarStage`.
+- Fitur paket `start_screen` (Gratis 0). Sinkron: landing #teman-tumbuh + FAQ + PLUS_PERKS, all-in-one, fitur-plus, guide `misi-poin`.
+- Catatan keamanan: RLS game_claims hanya untuk hari ini & maks 50 poin/baris; member yang memanggil API langsung bisa mengambil hadiah tanpa syarat, dampaknya kecil (poin kosmetik). Kalau poin nanti bernilai uang, pindahkan cek ke RPC security definer.

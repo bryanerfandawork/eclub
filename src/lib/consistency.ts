@@ -14,6 +14,7 @@
 export const WEEK_TARGET = 5;
 export const WEEK_LIBUR = 2;
 export const COMEBACK_DAYS = 3;
+export const MAX_SHIELDS = 3;
 
 export type Consistency = {
   /** Hari terisi dalam rangkaian ramah (hari libur tidak dihitung, tapi tidak memutus). */
@@ -28,6 +29,10 @@ export type Consistency = {
   /** 7 titik Senin–Minggu minggu ini. */
   week: { date: string; filled: boolean; future: boolean; today: boolean }[];
   filledToday: boolean;
+  /** Perisai api tersisa (0–3): +1 setiap minggu yang mencapai target, terpakai otomatis saat bolos melebihi jatah. */
+  shields: number;
+  /** Perisai yang terpakai minggu ini (untuk pesan "perisai menyelamatkan api Anda"). */
+  shieldUsedThisWeek: number;
   /** Hari sejak terakhir mengisi (null = belum pernah mengisi). */
   daysAway: number | null;
   /** "Makanan" Teman Tumbuh hari ini: jenis laporan harian yang sudah diisi (lihat lib/avatar.ts). */
@@ -59,21 +64,38 @@ export function computeConsistency(active: Iterable<string>, today: string): Con
   const missedThisWeek = first ? week.filter((d) => d.date < today && !d.filled && d.date >= first).length : 0;
   const liburLeft = Math.max(0, WEEK_LIBUR - missedThisWeek);
 
-  // Rangkaian ramah: mundur dari hari ini (hari ini yang belum terisi tidak memutus).
+  // Rangkaian ramah, dihitung maju dari hari pertama: bolos memakai jatah libur, lalu perisai, baru putus.
+  // Hari ini yang belum terisi tidak dihitung bolos.
   let streak = 0;
+  let shields = 0;
+  let shieldUsedThisWeek = 0;
   if (first) {
-    const missesByWeek = new Map<string, number>();
-    for (let ms = toMs(today); ms >= toMs(first); ms -= DAY) {
+    let wk = mondayOf(first);
+    let misses = 0;
+    let filledInWeek = 0;
+    for (let ms = toMs(first); ms <= toMs(today); ms += DAY) {
       const d = toDate(ms);
+      const thisWk = mondayOf(d);
+      if (thisWk !== wk) {
+        if (filledInWeek >= WEEK_TARGET) shields = Math.min(MAX_SHIELDS, shields + 1);
+        wk = thisWk;
+        misses = 0;
+        filledInWeek = 0;
+      }
       if (set.has(d)) {
         streak++;
+        filledInWeek++;
         continue;
       }
       if (d === today) continue;
-      const wk = mondayOf(d);
-      const used = (missesByWeek.get(wk) ?? 0) + 1;
-      if (used > WEEK_LIBUR) break;
-      missesByWeek.set(wk, used);
+      misses++;
+      if (misses <= WEEK_LIBUR) continue;
+      if (shields > 0) {
+        shields--;
+        if (thisWk === mon) shieldUsedThisWeek++;
+        continue;
+      }
+      streak = 0;
     }
   }
 
@@ -89,7 +111,7 @@ export function computeConsistency(active: Iterable<string>, today: string): Con
   }
 
   const daysAway = last ? Math.round((toMs(today) - toMs(last)) / DAY) : null;
-  return { streak, weekFilled, weekTarget: WEEK_TARGET, liburLeft, weeksConsistent, week, filledToday, daysAway };
+  return { streak, weekFilled, weekTarget: WEEK_TARGET, liburLeft, weeksConsistent, week, filledToday, daysAway, shields, shieldUsedThisWeek };
 }
 
 /** Kalimat singkat status minggu ini, nada mengajak (bukan menyalahkan). */
