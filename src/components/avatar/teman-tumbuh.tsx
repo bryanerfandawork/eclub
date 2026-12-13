@@ -22,7 +22,12 @@ function shade(hex: string, amt: number) {
  * Kesan "mainan 3D": gradasi, kilau, bayangan lembut, mata besar berkilau.
  * Bisa dipakai di server maupun klien.
  */
-export function TemanTumbuh({ a, mood = "ceria", size = 160, still = false, className = "", hat = false }: { a: AvatarConfig; mood?: Mood; size?: number; still?: boolean; className?: string; hat?: boolean }) {
+export function TemanTumbuh({ a: a0, mood = "ceria", size = 160, still = false, className = "", hat = false, stage: stageProp }: { a: AvatarConfig; mood?: Mood; size?: number; still?: boolean; className?: string; hat?: boolean; stage?: number }) {
+  const stage = stageProp ?? a0.stage;
+  // Tahap tumbuh (lib/growth.ts): bayi = rambut jambul kecil + empeng; sesepuh = rambut perak.
+  const baby = stage !== undefined && stage <= 1;
+  const elder = stage !== undefined && stage >= 11 && a0.style !== "hijab";
+  const a: AvatarConfig = baby ? { ...a0, style: "pendek" } : elder ? { ...a0, hair: "#D9D6D0" } : a0;
   const hijab = a.style === "hijab";
   const up = mood === "girang";
   const happy = mood === "girang" || mood === "senang" || mood === "ceria" || mood === "kangen";
@@ -106,7 +111,9 @@ export function TemanTumbuh({ a, mood = "ceria", size = 160, still = false, clas
           <circle cx="27.5" cy="62" r="5.5" fill={skin} stroke={skinEdge} {...line} />
           <circle cx="92.5" cy="62" r="5.5" fill={skin} stroke={skinEdge} {...line} />
           <circle cx="60" cy="58" r="33" fill={skin} stroke={skinEdge} {...line} />
-          {a.style === "pendek" && <path d="M26 57 Q22 19 60 19 Q98 19 94 57 Q91 41 80 37 Q70 46 54 42 Q40 39 30 50 Z" fill={hair} stroke={hairEdge} {...line} />}
+          {a.style === "pendek" && !baby && <path d="M26 57 Q22 19 60 19 Q98 19 94 57 Q91 41 80 37 Q70 46 54 42 Q40 39 30 50 Z" fill={hair} stroke={hairEdge} {...line} />}
+          {baby && <path d="M55 27 Q52 15 62 14 Q70 14 68 21 Q64 17 60 20 Q63 24 58 28 Z" fill={hair} stroke={hairEdge} {...line} />}
+          {stage === 10 && !hijab && <path d="M40 30 Q50 24 62 23" fill="none" stroke="#E8E4DC" strokeWidth="2.4" strokeLinecap="round" />}
           {a.style === "jambul" && <path d="M26 57 Q22 22 49 18 Q55 3 75 11 Q98 20 94 57 Q89 39 76 37 Q62 43 48 39 Q35 41 26 57 Z" fill={hair} stroke={hairEdge} {...line} />}
           {(a.style === "panjang" || a.style === "kuncir") && <path d="M26 61 Q24 20 60 20 Q96 20 94 61 Q87 37 68 35 Q60 46 46 43 Q33 45 26 61 Z" fill={hair} stroke={hairEdge} {...line} />}
           <path d="M38 28 Q48 21 60 21" fill="none" stroke="#fff" strokeOpacity=".35" strokeWidth="3" strokeLinecap="round" />
@@ -128,6 +135,12 @@ export function TemanTumbuh({ a, mood = "ceria", size = 160, still = false, clas
 
       {/* Wajah */}
       <Face mood={mood} iris={`url(#${id}e)`} />
+      {stage === 0 && mood !== "girang" && (
+        <g>
+          <ellipse cx="60" cy="77" rx="7" ry="4.2" fill="#8DC2EE" stroke="#5E9BCB" strokeWidth=".8" />
+          <circle cx="60" cy="77" r="2.2" fill="#fff" opacity=".8" />
+        </g>
+      )}
       <ellipse cx="60" cy="69.5" rx="1.8" ry="1.2" fill={skinEdge} opacity=".6" />
       {happy && (
         <>

@@ -4,7 +4,8 @@ import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 import { getMe } from "./me";
 import { getLimit, getSettings } from "./plans";
-import { getConsistency } from "./data";
+import { getConsistency, getDreams } from "./data";
+import { growthOf, type Growth } from "./growth";
 import { todayJakarta } from "./format";
 import { SHOP_ITEMS, parseAvatar, type AvatarConfig } from "./avatar";
 import { POINT_FULL_DAY, POINT_REPORT, levelOf, missionDone, missionsOf, morningGift, type GameState } from "./game";
@@ -180,3 +181,18 @@ export async function getLeaderboard(): Promise<{ ready: boolean; joined: boolea
   const rows = ((board.data ?? []) as { rank: number; name: string; avatar: unknown; points: number; me: boolean }[]).map((r) => ({ ...r, avatar: parseAvatar(r.avatar, null) }));
   return { ready: true, joined: !!prof.data?.leaderboard, rows };
 }
+
+/** Tahap tumbuh Teman Tumbuh: poin (konsisten) + capaian mimpi. Hanya membaca. */
+export const getGrowth = cache(async (): Promise<Growth> => {
+  const [game, dreams] = await Promise.all([getGame(), getDreams()]);
+  let steps = 0;
+  if (isDemoMode) steps = 4;
+  else {
+    const supabase = await createClient();
+    const { count } = await supabase.from("dream_actions").select("id", { count: "exact", head: true }).eq("done", true);
+    steps = count ?? 0;
+  }
+  const fundPct = dreams.reduce((m, d) => (d.target_amount ? Math.max(m, Math.round((Number(d.saved_amount) / Number(d.target_amount)) * 100)) : m), 0);
+  const achieved = dreams.filter((d) => d.status === "achieved").length;
+  return growthOf({ points: game.points, steps, fundPct, achieved });
+});

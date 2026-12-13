@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { getAvatarState } from "@/lib/avatar-server";
-import { basicColors, itemOf, parseAvatar, type Gender, type WearSlot } from "@/lib/avatar";
+import { UNLOCK_KEYS, canUse, itemOf, keysOf, parseAvatar, unlockKey, type Gender, type UnlockField, type WearSlot } from "@/lib/avatar";
 import type { FormState } from "./auth";
 
 const NOT_READY = "Fitur avatar belum aktif. Admin perlu menjalankan SQL 081.";
@@ -54,7 +54,12 @@ export async function saveAvatar(_: FormState, formData: FormData): Promise<Form
     },
     st.gender,
   );
-  const saved = st.full ? next : basicColors(next);
+  // Gaya & warna yang belum dibuka (poin) tidak bisa disimpan; yang sudah tersimpan sebelumnya tetap boleh.
+  const owned = new Set(st.owned);
+  const savedKeys = keysOf(st.avatar);
+  const locked = (["style", "skin", "hair", "outfit"] as UnlockField[]).find((f) => !canUse(unlockKey(f, next[f], next.style), owned, savedKeys));
+  if (locked) return { error: "Ada pilihan yang masih terkunci. Buka dulu dengan poin (tombol gembok), lalu simpan." };
+  const saved = next;
   const { supabase, id } = await uid();
   if (!id) return { error: "Sesi berakhir. Silakan masuk lagi." };
   const { error } = await supabase.from("profiles").update({ avatar: saved }).eq("id", id);
@@ -123,4 +128,19 @@ export async function wearAvatarItem(slot: WearSlot, key: string | null): Promis
   revalidatePath("/dashboard");
   revalidatePath("/today");
   return { ok: true };
+}
+
+/** Buka gaya rambut/hijab atau warna dengan poin (semua paket, SQL 087). */
+export async function buyUnlock(key: string): Promise<ShopResult> {
+  if (isDemoMode) return { ok: false, error: "Mode demo: belum bisa disimpan." };
+  if (!UNLOCK_KEYS.includes(key)) return { ok: false, error: "Pilihan tidak ditemukan." };
+  const { supabase, id } = await uid();
+  if (!id) return { ok: false, error: "Sesi berakhir. Silakan masuk lagi." };
+  const { data, error } = await supabase.rpc("avatar_buy", { p_key: key });
+  if (error) {
+    if (/does not exist|schema cache|tidak ditemukan/i.test(error.message)) return { ok: false, error: "Buka gaya aktif setelah admin menjalankan SQL 087." };
+    return { ok: false, error: error.message.replace(/^.*?:\s*/, "") || "Gagal membuka." };
+  }
+  revalidatePath("/avatar");
+  return { ok: true, left: (data as { left?: number } | null)?.left };
 }

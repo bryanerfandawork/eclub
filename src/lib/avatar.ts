@@ -3,7 +3,7 @@
  * - Gender awal mengikuti gender member, lalu bisa diganti.
  * - "Makan" = laporan harian (rencana selesai, kebiasaan, syukur, lapor uang). Makin banyak, makin senang.
  * - Pagi selalu segar lagi; malam tanpa laporan jadi lesu (sedih yang lembut, bukan menghukum).
- * - Gratis: avatar dasar (warna bawaan). Plus: ganti warna kulit, rambut/hijab, dan baju.
+ * - Gaya rambut/hijab & warna dibuka dengan poin (semua paket, SQL 087). Plus: seluruh peta terbuka.
  */
 
 export type Gender = "L" | "P";
@@ -21,6 +21,8 @@ export type AvatarConfig = {
   born_at: string | null;
   /** Barang Toko Avatar yang sedang dipakai (SQL 085). */
   wear: Wear;
+  /** Tahap tumbuh (lib/growth.ts), diisi server untuk avatar milik sendiri. Tidak disimpan. */
+  stage?: number;
 };
 
 /** Toko Avatar (game tahap 3): 3 tempat pakai. Harga di sini = cadangan; harga resmi di tabel avatar_catalog. */
@@ -66,9 +68,10 @@ export const STYLES: Record<Gender, { key: HairStyle; label: string }[]> = {
     { key: "pendek", label: "Rambut pendek" },
     { key: "jambul", label: "Jambul" },
   ],
+  // Avatar baru mulai tanpa hijab (Ridha, 13 Des 2026); hijab dibuka dengan poin (murah).
   P: [
-    { key: "hijab", label: "Berhijab" },
     { key: "panjang", label: "Rambut panjang" },
+    { key: "hijab", label: "Berhijab" },
     { key: "kuncir", label: "Kuncir" },
   ],
 };
@@ -79,9 +82,9 @@ export function defaultAvatar(gender: Gender | null): AvatarConfig {
   const g: Gender = gender ?? "L";
   return {
     gender: g,
-    style: g === "P" ? "hijab" : "pendek",
+    style: g === "P" ? "panjang" : "pendek",
     skin: SKINS[1],
-    hair: g === "P" ? HIJABS[0] : HAIRS[0],
+    hair: HAIRS[0],
     outfit: g === "P" ? OUTFITS[1] : OUTFITS[0],
     name: DEFAULT_NAME,
     born_at: null,
@@ -111,10 +114,39 @@ export function parseAvatar(raw: unknown, gender: Gender | null): AvatarConfig {
   };
 }
 
-/** Warna bawaan untuk akun Gratis (gaya & nama tetap boleh dipilih). */
-export function basicColors(a: AvatarConfig): AvatarConfig {
-  const d = defaultAvatar(a.gender);
-  return { ...a, skin: d.skin, hair: a.style === "hijab" ? HIJABS[0] : HAIRS[0], outfit: d.outfit };
+/**
+ * Buka gaya pakai poin (semua paket, SQL 087): setiap gaya rambut/hijab & warna = satu "kunci" di avatar_items.
+ * Pilihan bawaan gratis. Pilihan yang sudah tersimpan sebelum aturan ini tetap boleh dipakai.
+ */
+export type UnlockField = "style" | "skin" | "hair" | "outfit";
+export function unlockKey(field: UnlockField, value: string, style: HairStyle): string {
+  if (field === "style") return `style_${value}`;
+  if (field === "skin") return `skin_${SKINS.indexOf(value)}`;
+  if (field === "outfit") return `outfit_${OUTFITS.indexOf(value)}`;
+  return style === "hijab" ? `hijab_${HIJABS.indexOf(value)}` : `hair_${HAIRS.indexOf(value)}`;
+}
+export const FREE_UNLOCKS = new Set(["style_pendek", "style_panjang", "skin_1", "hair_0", "hijab_0", "outfit_0", "outfit_1"]);
+export function unlockPrice(key: string): number {
+  if (FREE_UNLOCKS.has(key)) return 0;
+  if (key === "style_hijab") return 20;
+  if (key.startsWith("style_")) return 60;
+  if (key.startsWith("skin_")) return 40;
+  return 50;
+}
+/** Semua kunci gaya (untuk katalog SQL 087). */
+export const UNLOCK_KEYS: string[] = [
+  ...["pendek", "jambul", "panjang", "kuncir", "hijab"].map((s) => `style_${s}`),
+  ...SKINS.map((_, i) => `skin_${i}`),
+  ...HAIRS.map((_, i) => `hair_${i}`),
+  ...HIJABS.map((_, i) => `hijab_${i}`),
+  ...OUTFITS.map((_, i) => `outfit_${i}`),
+];
+/** Boleh dipakai? gratis, sudah dibuka, atau sama dengan yang sudah tersimpan. */
+export function canUse(key: string, owned: Set<string>, savedKeys: Set<string>): boolean {
+  return FREE_UNLOCKS.has(key) || owned.has(key) || savedKeys.has(key);
+}
+export function keysOf(a: AvatarConfig): Set<string> {
+  return new Set([unlockKey("style", a.style, a.style), unlockKey("skin", a.skin, a.style), unlockKey("hair", a.hair, a.style), unlockKey("outfit", a.outfit, a.style)]);
 }
 
 /** 4 "makanan" harian = 4 jenis laporan harian di Hari ini. */

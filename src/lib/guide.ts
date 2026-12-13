@@ -104,8 +104,8 @@ export const GUIDE: GuideArticle[] = [
     id: "teman-tumbuh", section: "mulai", title: "Teman Tumbuh & Peta Perjalanan", plan: "mix", href: "/dashboard",
     summary: "Avatar Anda di Taman Tumbuh. Setiap laporan harian jadi makanannya: makin lengkap, makin bahagia.",
     steps: ["Selesaikan 5 langkah setup: Teman Tumbuh lahir dan menyapa Anda, lalu tekan Mulai Perjalanan.", "4 makanan harian: rencana selesai 🍚, kebiasaan 🥗, syukur 🍎, lapor uang 🥛. Semuanya diisi di Hari ini.", "Pagi avatar ceria. Kalau seharian belum diisi, malamnya lesu. Besok pagi segar lagi.", "Peta Mimpi: setiap langkah mimpi = satu titik. Avatar berdiri di langkah yang sedang dikerjakan. Di bawahnya grafik Dana dan Langkah beserta persentasenya; geser ke samping untuk mimpi lain.", "Wilayah perjalanan: Spark sampai Spread Up, posisi mengikuti Cek Posisi.", "Ubah nama, jenis (laki-laki/perempuan) & gaya (termasuk hijab) lewat ikon palet di kartu avatar atau Profil › Ubah avatar."],
-    tip: "Gratis: avatar dengan warna bawaan dan peta sampai wilayah Anda. Plus: pilih warna kulit, rambut/hijab & baju, dan seluruh wilayah peta terbuka.",
-    kw: "avatar game karakter teman tumbuh peta perjalanan makan lapar sedih lesu kenyang hijab warna baju gamification lahir",
+    tip: "Avatar tumbuh 12 tahap: Baru lahir, Bayi, Batita, Prasekolah, Anak sekolah, Praremaja, Remaja awal, Remaja akhir, Dewasa muda, Dewasa awal, Dewasa madya, Sesepuh bijak. Naik tahap butuh poin dan kemajuan mimpi (mulai Remaja). Gaya rambut, hijab, warna kulit & baju dibuka dengan poin di Ubah tampilan (semua paket). Plus: seluruh wilayah peta terbuka.",
+    kw: "avatar game karakter teman tumbuh peta perjalanan makan lapar sedih lesu kenyang hijab warna baju gamification lahir bayi tumbuh dewasa sesepuh tahap tinggi buka poin",
   },
   {
     id: "toko-avatar", section: "mulai", title: "Toko Avatar & kartu emas Jumat", plan: "mix", href: "/avatar/toko",

@@ -3,6 +3,7 @@ import { ArrowRight, Flame, Palette, Shield, ShoppingBag } from "lucide-react";
 import { TemanTumbuh } from "./teman-tumbuh";
 import { AvatarScene } from "./avatar-scene";
 import { FOODS, type AvatarConfig, type Feed, type Mood } from "@/lib/avatar";
+import type { Growth } from "@/lib/growth";
 
 const SKY = {
   pagi: "from-[#FFF4DD] via-[#FDEBD0] to-[#F7DDBA] text-heading",
@@ -14,7 +15,7 @@ const SKY = {
 /** Panggung Teman Tumbuh di Home: avatar + suasana hati + 4 "makanan" laporan harian hari ini. */
 export type StageGame = { level: number; title: string; pct: number; points: number; missionsDone: number; shields: number };
 
-export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game, hat = false }: { a: AvatarConfig; mood: Mood; line: string; feed: Feed; streak: number; weekFilled: number; sky: keyof typeof SKY; game?: StageGame; hat?: boolean }) {
+export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game, hat = false, growth }: { a: AvatarConfig; mood: Mood; line: string; feed: Feed; streak: number; weekFilled: number; sky: keyof typeof SKY; game?: StageGame; hat?: boolean; growth?: Growth }) {
   const fed = FOODS.filter((f) => feed[f.key]).length;
   const night = sky === "malam";
   return (
@@ -66,8 +67,25 @@ export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game
           <span className={`absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 ${night ? "bg-white/10" : "bg-white"}`} />
         </div>
         <AvatarScene sky={sky} height={200}>
-          <TemanTumbuh a={a} mood={mood} size={140} hat={hat} />
+          <TemanTumbuh a={a} mood={mood} size={Math.round(140 * (growth?.scale ?? 1))} hat={hat} />
         </AvatarScene>
+        {growth && (
+          <div className={`mt-1 w-full max-w-xs rounded-2xl px-3 py-2 text-center text-xs ${night ? "bg-white/10" : "bg-white/70"}`}>
+            <p className="font-bold">
+              {growth.emoji} {growth.name} · tinggi {growth.height} cm
+            </p>
+            {growth.next && (
+              <>
+                <div className={`mt-1 h-1.5 overflow-hidden rounded-full ${night ? "bg-white/15" : "bg-white"}`}>
+                  <div className="h-full rounded-full bg-[#7BC47F]" style={{ width: `${Math.max(3, growth.pct)}%` }} />
+                </div>
+                <p className={`mt-1 text-[10px] ${night ? "text-white/70" : "text-muted"}`}>
+                  {growth.blocked ? `Poin cukup! Syarat tumbuh jadi ${growth.next.name}: ${growth.blocked}` : `${growth.next.need.toLocaleString("id-ID")} poin lagi menuju ${growth.next.emoji} ${growth.next.name}`}
+                </p>
+              </>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="relative mt-3">

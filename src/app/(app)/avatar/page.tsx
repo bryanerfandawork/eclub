@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/ui";
 import { getAvatarState } from "@/lib/avatar-server";
+import { getAvatarShop, getGrowth } from "@/lib/game-server";
 import { AvatarForm } from "./form";
 
 export const metadata = { title: "Teman Tumbuh" };
 
 export default async function AvatarPage() {
-  const st = await getAvatarState();
+  const [st, shop, g] = await Promise.all([getAvatarState(), getAvatarShop(), getGrowth()]);
   return (
     <>
       <PageHeader eyebrow="Teman Tumbuh" title={`Ubah tampilan ${st.avatar.name}`} />
@@ -17,7 +18,7 @@ export default async function AvatarPage() {
       <Link href="/avatar/toko" className="mb-5 flex items-center justify-between rounded-2xl border border-gold/50 bg-gold-soft/40 px-4 py-3 text-sm font-semibold text-heading hover:bg-gold-soft">
         🛍️ Toko Avatar: topi, kacamata & barang lucu dari poin <span className="text-brand">Buka ›</span>
       </Link>
-      <AvatarForm init={st.avatar} full={st.full} />
+      <AvatarForm init={st.avatar} owned={st.owned} points={shop.balance} scale={g.scale} />
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { GrowUp } from "@/components/avatar/grow-up";
 import { BadgeShelf } from "@/components/game/badge-shelf";
 import { WeekCard } from "@/components/game/week-card";
 import { badgesOf } from "@/lib/badges";
@@ -5,7 +6,7 @@ import { CharacterCard } from "@/components/avatar/character-card";
 import { getDiscResult } from "@/lib/disc/server";
 import { getLimit } from "@/lib/plans";
 import { getWheelHistory } from "@/lib/data";
-import { getAvatarShop, getBirthday, getGame } from "@/lib/game-server";
+import { getAvatarShop, getBirthday, getGame, getGrowth } from "@/lib/game-server";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Gift } from "lucide-react";
 import { getAssessmentResults, getConsistency, getDreams, getProfile } from "@/lib/data";
@@ -42,7 +43,7 @@ export default async function DashboardPage() {
   const team = await getTeamState();
   if (team.simple) return <WorkHome />;
   // Semua data diambil bersamaan (bukan satu per satu) supaya Home cepat terbuka.
-  const [profile, dreams, cons, placed, events, share, journey, av, lite, courses, game, bday, disc, ewRes, wheelHist, discLimit, ewLimit, shop] = await Promise.all([
+  const [profile, dreams, cons, placed, events, share, journey, av, lite, courses, game, bday, disc, ewRes, wheelHist, discLimit, ewLimit, shop, growth] = await Promise.all([
     getProfile(),
     getDreams(),
     getConsistency(),
@@ -61,6 +62,7 @@ export default async function DashboardPage() {
     getLimit("disc_test"),
     getLimit("assessment_attempts"),
     getAvatarShop(),
+    getGrowth(),
   ]);
   const [paths, prog, aff] = await Promise.all([getDreamPaths(dreams), getSefProgress(courses), share.eligible && share.code ? getAffiliate() : null]);
 
@@ -116,12 +118,13 @@ export default async function DashboardPage() {
               </div>
             ) : (
               <>
-                <AvatarStage a={a} mood={mood} line={moodLine(mood, a.name, firstName)} feed={feed} streak={cons.streak} weekFilled={cons.weekFilled} sky={skyOf(hour)} game={game.ready ? { level: game.level.level, title: game.level.title, pct: game.level.pct, points: game.points, missionsDone: game.missions.filter((m) => m.done).length, shields: cons.shields } : undefined} hat={!!bday} />
+                <AvatarStage a={a} mood={mood} line={moodLine(mood, a.name, firstName)} feed={feed} streak={cons.streak} weekFilled={cons.weekFilled} sky={skyOf(hour)} game={game.ready ? { level: game.level.level, title: game.level.title, pct: game.level.pct, points: game.points, missionsDone: game.missions.filter((m) => m.done).length, shields: cons.shields } : undefined} hat={!!bday} growth={growth} />
+                <GrowUp a={a} stage={growth.stage} name={growth.name} emoji={growth.emoji} />
                 {!av.full && (
                   <Link href="/fitur-plus" className="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 text-sm ring-1 ring-gold/40 hover:bg-white/15">
-                    <span className="text-xl">🎨</span>
+                    <span className="text-xl">🗺️</span>
                     <span className="flex-1">
-                      <b className="text-gold">Dandani {a.name}</b> dengan warna kulit, rambut/hijab & baju pilihanmu, dan buka seluruh peta. Khusus Plus.
+                      <b className="text-gold">Buka seluruh peta</b> untuk {a.name}. Khusus Plus. Gaya & warna bisa dibuka dengan poin.
                     </span>
                     <ArrowRight className="h-4 w-4 shrink-0 text-gold" />
                   </Link>
