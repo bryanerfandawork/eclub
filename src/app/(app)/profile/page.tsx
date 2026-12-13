@@ -1,3 +1,4 @@
+import { HashOpen } from "@/components/hash-open";
 import Link from "next/link";
 import { ChevronRight, Crown, FileText, HelpCircle, LogOut, Mail, MessageCircle, ShieldCheck, Sparkles, Store } from "lucide-react";
 import { MemberCard } from "@/components/member-card";
@@ -131,6 +132,40 @@ export default async function ProfilePage() {
               <p className="mt-2 text-center text-xs font-semibold text-brand">Buka kartu & QR member →</p>
             </Link>
           )}
+          <PushToggle publicKey={vapid} />
+          {/* Pengaturan jarang diubah: dilipat, ditekan baru terbuka (13 Des 2026, Ridha). Link #id tetap membuka lipatannya (HashOpen). */}
+          <HashOpen />
+          <details className="group mt-5 rounded-3xl border border-line bg-card">
+            <summary className="flex cursor-pointer list-none items-center gap-3 p-5 font-bold text-heading">
+              <span className="text-xl">👤</span>
+              <span className="min-w-0 flex-1">Data diri & arti sukses<span className="block text-xs font-normal text-muted">Nama, username, tanggal lahir, domisili, jenis kelamin</span></span>
+              <ChevronRight className="h-5 w-5 shrink-0 text-muted transition group-open:rotate-90" />
+            </summary>
+            <div className="px-3 pb-3 lg:px-4">
+              <ProfileForm profile={profile} />
+              {team.ready && <UsernameForm current={team.username} />}
+              <BioForm bio={bio} />
+            </div>
+          </details>
+          <details className="group mt-5 rounded-3xl border border-line bg-card">
+            <summary className="flex cursor-pointer list-none items-center gap-3 p-5 font-bold text-heading">
+              <span className="text-xl">💬</span>
+              <span className="min-w-0 flex-1">WhatsApp & Google Drive<span className="block text-xs font-normal text-muted">Pengingat WhatsApp, Asisten WA, folder bukti di Drive</span></span>
+              <ChevronRight className="h-5 w-5 shrink-0 text-muted transition group-open:rotate-90" />
+            </summary>
+            <div className="space-y-5 px-3 pb-3 lg:px-4">
+              <WhatsAppForm s={wa} />
+              <WaInboxCard number={waInboxNumber(settings)} allowed={await canUseWaAssistant()} />
+              <DriveShareAll />
+            </div>
+          </details>
+          <details className="group mt-5 rounded-3xl border border-line bg-card">
+            <summary className="flex cursor-pointer list-none items-center gap-3 p-5 font-bold text-heading">
+              <span className="text-xl">🧰</span>
+              <span className="min-w-0 flex-1">Fitur lain di Profil<span className="block text-xs font-normal text-muted">Bisnisku (kasir, stok, etalase) dan CV Saya</span></span>
+              <ChevronRight className="h-5 w-5 shrink-0 text-muted transition group-open:rotate-90" />
+            </summary>
+            <div className="px-3 pb-0 lg:px-4">
           <Link href="/bisnis" className="card mb-5 flex items-center gap-4 p-5 transition hover:border-gold">
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gold-soft text-brand">
               <Store className="h-6 w-6" />
@@ -157,13 +192,8 @@ export default async function ProfilePage() {
             </span>
             <ChevronRight className="h-5 w-5 shrink-0 text-muted" />
           </Link>
-          <ProfileForm profile={profile} />
-          {team.ready && <UsernameForm current={team.username} />}
-          <PushToggle publicKey={vapid} />
-          <WhatsAppForm s={wa} />
-          <WaInboxCard number={waInboxNumber(settings)} allowed={await canUseWaAssistant()} />
-          <DriveShareAll />
-          <BioForm bio={bio} />
+            </div>
+          </details>
         </div>
       </div>
     </>

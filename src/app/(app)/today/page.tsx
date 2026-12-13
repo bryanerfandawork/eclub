@@ -183,7 +183,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     ? [
         ["📁", "Aktivitas", "/tim"],
         ["🌱", "5 langkah", "/journey"],
-        ["🏠", "Home", "/dashboard"],
+        ["🏠", "Playground", "/dashboard"],
         ["🎓", "Belajar", "/learn"],
       ]
     : [
@@ -194,8 +194,15 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         ["🏆", "Evaluasi", "/evaluasi#mingguan"],
         ["⚙️", "Atur rutinitas", "/rutinitas"],
         ["🎯", "Target harian", "/target"],
-        ["📊", "Statistik", "/dashboard#statistik"],
+        ["📊", "Statistik", "/progress"],
       ];
+
+  const extraCount =
+    soonEvents.length +
+    (!simple && !lite ? 1 : 0) +
+    (lesson && !simple ? 1 : 0) +
+    (lite && trial.state !== "eligible" ? 1 : 0) +
+    (aiConfigured() && acc.tier !== "pro" && !isAdmin(acc.role) && !simple && !lite ? 1 : 0);
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
@@ -209,7 +216,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
 
       {justDone && (
         <section className="rounded-2xl border border-gold/50 bg-gold-soft p-4 text-sm text-heading">
-          <b>🎉 Selamat, perjalanan 5 langkah Anda selesai!</b> Mulai sekarang EClub langsung membuka halaman ini setiap kali dibuka. Teman Tumbuh dan Peta Perjalanan Anda ada di Home. Memperbarui langkah-langkah: Profil › Perbarui perjalanan.
+          <b>🎉 Selamat, perjalanan 5 langkah Anda selesai!</b> Mulai sekarang EClub langsung membuka halaman ini setiap kali dibuka. Teman Tumbuh dan Peta Perjalanan Anda ada di Playground. Memperbarui langkah-langkah: Profil › Perbarui perjalanan.
         </section>
       )}
 
@@ -270,22 +277,6 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
         </Link>
       )}
-
-      {soonEvents.map((e) => {
-        const d = daysBetween(today, new Date(e.starts_at).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }));
-        return (
-          <Link key={e.id} href="/event" className="flex items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3 text-sm hover:border-gold">
-            <span className="text-xl">📅</span>
-            <span className="min-w-0 flex-1">
-              <b className="block truncate text-heading">{e.title}</b>
-              <span className="text-xs text-muted">
-                {d === 0 ? "Hari ini" : d === 1 ? "Besok" : "Lusa"}, {new Date(e.starts_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" })} WIB · {e.registered ? "Anda terdaftar ✓" : "belum daftar"}
-              </span>
-            </span>
-            <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
-          </Link>
-        );
-      })}
 
       {(agToday.length > 0 || agTomorrow > 0) && (
         <section className="card p-4" aria-label="Acara hari ini">
@@ -651,6 +642,32 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         </Link>
       )}
 
+      {/* Info tambahan (pengumuman acara EClub, WA, kelas, tawaran) dilipat supaya Hari ini fokus ke yang dikerjakan.
+          Ditekan baru terbuka (13 Des 2026, Ridha). Acara EClub yang hari ini tetap tampil di luar lipatan. */}
+      {extraCount > 0 && (
+        <details className="group rounded-2xl border border-line bg-card px-4 py-3" open={soonEvents.some((e) => daysBetween(today, new Date(e.starts_at).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" })) === 0) || undefined}>
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-heading">
+            <span>📣 Pengumuman & info lainnya <span className="font-normal text-muted">({extraCount})</span></span>
+            <span className="text-xs text-brand group-open:hidden">Buka ›</span>
+            <span className="hidden text-xs text-muted group-open:inline">Tutup</span>
+          </summary>
+          <div className="mt-3 space-y-3">
+      {soonEvents.map((e) => {
+        const d = daysBetween(today, new Date(e.starts_at).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }));
+        return (
+          <Link key={e.id} href="/event" className="flex items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3 text-sm hover:border-gold">
+            <span className="text-xl">📅</span>
+            <span className="min-w-0 flex-1">
+              <b className="block truncate text-heading">{e.title}</b>
+              <span className="text-xs text-muted">
+                {d === 0 ? "Hari ini" : d === 1 ? "Besok" : "Lusa"}, {new Date(e.starts_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" })} WIB · {e.registered ? "Anda terdaftar ✓" : "belum daftar"}
+              </span>
+            </span>
+            <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
+          </Link>
+        );
+      })}
+
       {!simple && !lite && <WaInboxCard number={waInboxNumber(settings)} allowed={waAllowed} compact />}
 
       {lesson && !simple && (
@@ -686,6 +703,10 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           desc="Asisten Pro AI menyusun rencana, catatan uang, kebiasaan & syukur dari cerita Anda."
           cta="Coba Pro AI"
         />
+      )}
+
+          </div>
+        </details>
       )}
 
       {/* 5. Tombol kecil ke fitur lain. */}

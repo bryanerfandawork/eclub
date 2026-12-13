@@ -22,10 +22,10 @@ import { BirthOverlay } from "@/components/avatar/birth-overlay";
 import { GenderAsk } from "@/components/avatar/gender-ask";
 import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
 
-export const metadata = { title: "Home" };
+export const metadata = { title: "Playground" };
 
 /**
- * Home = Peta Perjalanan (Ridha, 13 Des 2026): Teman Tumbuh (avatar) + peta mimpi + wilayah SEF.
+ * Playground (dulu Home) = Peta Perjalanan (Ridha, 13 Des 2026): Teman Tumbuh (avatar) + peta mimpi + wilayah SEF.
  * Sengaja tanpa deretan angka. Isi harian tetap hanya di Hari ini; angka ada di Keuangan, Evaluasi & Profil.
  */
 export default async function DashboardPage() {
@@ -66,22 +66,44 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-6 lg:space-y-8">
-      <section className="animate-rise">
-        <p className="text-sm font-medium text-muted">{greeting()},</p>
-        <h1 className="text-[28px] font-bold tracking-tight text-heading lg:text-[34px]">{firstName} 👋</h1>
+      {/* Bagian atas merah penuh seperti layar game (Ridha, 13 Des 2026). */}
+      <section className="relative -mx-5 overflow-hidden rounded-b-[36px] bg-gradient-to-b from-brand-deep via-brand to-brand-deep px-5 pt-4 pb-7 text-white shadow-lift lg:-mx-10 lg:px-10 lg:pt-10">
+        <div aria-hidden className="pointer-events-none absolute -top-24 -right-20 h-64 w-64 rounded-full bg-gold/20 blur-3xl" />
+        <div className="relative mx-auto max-w-md">
+          <p className="text-[11px] font-bold tracking-[0.2em] text-gold uppercase">Playground</p>
+          <p className="mt-1 text-sm text-white/75">{greeting()},</p>
+          <h1 className="text-[28px] font-bold tracking-tight lg:text-[34px]">{firstName} 👋</h1>
+          <div className="mt-4 space-y-3">
+            {!journey.setupDone ? (
+              // Sebelum setup selesai: avatar masih "tidur" dan peta berkabut.
+              <div className="flex items-center gap-4 rounded-3xl bg-white/10 p-5 ring-1 ring-white/15">
+                <TemanTumbuh a={a} mood="lesu" size={84} still className="shrink-0 opacity-50 brightness-0 invert-[.15]" />
+                <div>
+                  <p className="font-bold">Teman Tumbuh-mu masih tertidur 💤</p>
+                  <p className="mt-1 text-sm text-white/75">Selesaikan 5 langkah di bawah ({journey.pct}%) untuk membangunkannya dan membuka Peta Perjalanan.</p>
+                </div>
+              </div>
+            ) : (
+              <>
+                <AvatarStage a={a} mood={mood} line={moodLine(mood, a.name, firstName)} feed={feed} streak={cons.streak} weekFilled={cons.weekFilled} sky={skyOf(hour)} />
+                {!av.full && (
+                  <Link href="/fitur-plus" className="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 text-sm ring-1 ring-gold/40 hover:bg-white/15">
+                    <span className="text-xl">🎨</span>
+                    <span className="flex-1">
+                      <b className="text-gold">Dandani {a.name}</b> dengan warna kulit, rambut/hijab & baju pilihanmu, dan buka seluruh peta. Khusus Plus.
+                    </span>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-gold" />
+                  </Link>
+                )}
+              </>
+            )}
+          </div>
+        </div>
       </section>
 
       {!journey.setupDone ? (
         <>
           <JourneyCard j={journey} />
-          {/* Sebelum setup selesai: avatar masih "tidur" dan peta berkabut. */}
-          <section className="flex items-center gap-4 rounded-3xl border border-dashed border-gold/60 bg-white p-5">
-            <TemanTumbuh a={a} mood="lesu" size={84} still className="shrink-0 opacity-40 brightness-0" />
-            <div>
-              <p className="font-bold text-heading">Teman Tumbuh-mu masih tertidur 💤</p>
-              <p className="mt-1 text-sm text-muted">Selesaikan 5 langkah di atas ({journey.pct}%) untuk membangunkannya dan membuka Peta Perjalanan.</p>
-            </div>
-          </section>
           <div aria-hidden className="pointer-events-none relative select-none">
             <div className="opacity-50 blur-[3px]">{map}</div>
             <div className="absolute inset-0 bg-gradient-to-b from-transparent via-paper/40 to-paper" />
@@ -90,19 +112,7 @@ export default async function DashboardPage() {
       ) : (
         <>
           {askGender && <GenderAsk />}
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:items-start">
-            <div className="space-y-4 lg:sticky lg:top-6">
-              <AvatarStage a={a} mood={mood} line={moodLine(mood, a.name, firstName)} feed={feed} streak={cons.streak} weekFilled={cons.weekFilled} sky={skyOf(hour)} />
-              {!av.full && (
-                <Link href="/fitur-plus" className="flex items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft/50 px-4 py-3 text-sm hover:brightness-95">
-                  <span className="text-xl">🎨</span>
-                  <span className="flex-1 text-heading">
-                    <b>Dandani {a.name}</b> dengan warna kulit, rambut/hijab & baju pilihanmu, dan buka seluruh peta. Khusus Plus.
-                  </span>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
-                </Link>
-              )}
-            </div>
+          <div className="mx-auto max-w-3xl">
             <div className="space-y-6">
               {map}
 

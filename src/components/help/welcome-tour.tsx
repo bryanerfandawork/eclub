@@ -8,12 +8,12 @@ import { SalsaAvatar } from "./salsa-avatar";
 
 /**
  * Tur sambutan (Ridha, 11 Des 2026): bubble chat dari Salsa yang menyorot menu asli satu per satu.
- * - Muncul sekali untuk akun baru (auto), hanya di Hari ini / Home, setelah alur daftar → lengkapi → notifikasi → Cek Posisi.
+ * - Muncul sekali untuk akun baru (auto), hanya di Hari ini / Playground, setelah alur daftar → lengkapi → notifikasi → Cek Posisi.
  * - Bisa dilewati; bisa diputar ulang dari Profil › Pusat Informasi (event "eclub:tour" atau ?tur=1).
  * - Target = elemen ber-atribut data-tour yang sedang terlihat (sidebar laptop / menu bawah HP / tombol header).
  *   Langkah yang menunya tidak ada di tampilan ini dilewati otomatis, jadi akun Gratis (Tampilan Sederhana)
  *   dan Plus mendapat tur sesuai menunya sendiri.
- * - Tidak menggantikan kartu setup 5 langkah di Home; tur hanya menunjuk ke sana.
+ * - Tidak menggantikan kartu setup 5 langkah di Playground; tur hanya menunjuk ke sana.
  * Saat menu berubah (nav-config.ts), cek daftar STEPS di sini.
  */
 
@@ -40,19 +40,19 @@ const STEPS: Step[] = [
     body: () => "Halaman yang kamu buka setiap hari. Rencana, kebiasaan, tugas tim, acara, dan pengingat keuangan ada di satu daftar. Tinggal centang yang selesai.",
   },
   {
-    targets: ["/goals", "menu-strip", "menu"],
+    targets: ["/goals", "menu", "menu-strip"],
     title: "Mimpi",
     body: ({ viaMenu }) => `Jantung EClub. Tulis mimpimu, beri harga dan tanggal, EClub menghitung tabungan per hari dan menghubungkannya ke rencanamu.${viaMenu ? " Bukanya lewat tombol menu ini." : ""}`,
   },
   {
-    targets: ["/keuangan", "menu-strip", "menu"],
+    targets: ["/keuangan", "menu", "menu-strip"],
     title: "Keuangan",
     body: ({ viaMenu }) => `Catat uang semudah chat, misalnya "bensin 30rb, kopi 15rb". Uang pribadi dan usaha terpisah rapi.${viaMenu ? " Ada di daftar menu ini." : ""}`,
   },
   {
-    targets: ["/dashboard", "menu-strip", "menu"],
-    title: "Home",
-    body: ({ viaMenu }) => (viaMenu ? "Home ada di daftar menu ini. " : "") + "Rumah Teman Tumbuh, avatarmu. Setiap laporan harian jadi makanannya, dan mimpimu jadi peta perjalanan. Selama setup belum selesai, kartu 5 langkah di Home memandumu, lalu avatarmu lahir.",
+    targets: ["/dashboard", "menu", "menu-strip"],
+    title: "Playground",
+    body: ({ viaMenu }) => (viaMenu ? "Playground ada di daftar menu ini. " : "") + "Rumah Teman Tumbuh, avatarmu. Setiap laporan harian jadi makanannya, dan mimpimu jadi peta perjalanan. Selama setup belum selesai, kartu 5 langkah di Playground memandumu, lalu avatarmu lahir.",
   },
   {
     targets: ["/tim"],
@@ -80,10 +80,10 @@ const STEPS: Step[] = [
     body: () => "Menu kamu sengaja dibuat sederhana. Fitur lain seperti Aktivitas tim, Bisnisku, dan laporan keuangan lengkap bisa dilihat di sini.",
   },
   {
-    targets: ["menu-strip", "menu"],
+    targets: ["menu", "menu-strip"],
     title: "Semua menu",
     body: ({ lite }) =>
-      `Bar kecil ini berisi menu yang paling sering kamu buka, dan otomatis menyesuaikan kebiasaanmu. Tekan "Semua" untuk membuka daftar lengkap dari bawah layar, ada kolom cari juga${lite ? ", termasuk Lihat fitur Plus" : ""}.`,
+      `Tombol ini membuka daftar semua menu dari bawah layar, lengkap dengan kolom cari${lite ? ", termasuk Lihat fitur Plus" : ""}. Menu yang paling sering kamu buka juga ada di bar kecil di bagian bawah Hari ini & Playground, dan otomatis menyesuaikan kebiasaanmu.`,
   },
   {
     targets: ["/profile"],
@@ -98,7 +98,7 @@ const STEPS: Step[] = [
   },
   {
     title: "Siap bertumbuh! 🚀",
-    body: () => "Langkah pertamamu: ikuti kartu 5 langkah di Home, lalu buka Hari ini setiap pagi. Tur ini bisa diputar ulang kapan saja dari Pusat Informasi.",
+    body: () => "Langkah pertamamu: ikuti kartu 5 langkah di Playground, lalu buka Hari ini setiap pagi. Tur ini bisa diputar ulang kapan saja dari Pusat Informasi.",
   },
 ];
 
@@ -157,7 +157,7 @@ export function WelcomeTour({ auto, lite, name }: { auto: boolean; lite: boolean
     router.replace(pathname, { scroll: false });
   }, [fromLink, pathname, router]);
 
-  // Mulai otomatis untuk akun baru, sekali saja, di Hari ini / Home.
+  // Mulai otomatis untuk akun baru, sekali saja, di Hari ini / Playground.
   useEffect(() => {
     if (!auto || (pathname !== "/today" && pathname !== "/dashboard")) return;
     let done = true;

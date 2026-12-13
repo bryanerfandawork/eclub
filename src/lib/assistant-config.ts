@@ -13,7 +13,7 @@ export const DEFAULT_HABIT_IDEAS: [string, string][] = [
 ];
 export type Highlight = { emoji: string; title: string; desc: string };
 export const DEFAULT_HIGHLIGHTS: Highlight[] = [
-  { emoji: "☀️", title: "Ritual harian 3 menit", desc: "Setiap hari cukup 3 hal: lapor keuangan, centang rencana aksi & kebiasaan, lalu tulis syukur. Home Anda berubah jadi asisten pribadi." },
+  { emoji: "☀️", title: "Ritual harian 3 menit", desc: "Setiap hari cukup 3 hal: lapor keuangan, centang rencana aksi & kebiasaan, lalu tulis syukur. Playground Anda berubah jadi asisten pribadi." },
   { emoji: "👛", title: "Kantong keuangan", desc: "Uang pribadi dan usaha terpisah, lengkap dengan kantongnya: tunai, rekening bank, sampai e-wallet. Saldo selalu cocok dengan aslinya." },
   { emoji: "🐷", title: "Tabung untuk mimpi", desc: "Tandai uang di kantong untuk mimpi tertentu. Kalau terpakai untuk hal lain, EClub bertanya mimpi mana yang dikorbankan, supaya Anda sadar setiap pilihan." },
   { emoji: "📊", title: "Rapor Mingguan", desc: "Setiap Minggu malam: berapa persen rencana selesai dan mimpi mana yang paling maju. Malam hari diingatkan yang belum beres." },

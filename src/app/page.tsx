@@ -114,7 +114,7 @@ const FEATURE_GROUPS: { step: string; items: Feature[] }[] = [
   {
     step: "Evaluasi & tumbuh",
     items: [
-      { icon: BarChart3, title: "Rapor Mingguan & Gambaran Besar", desc: "Setiap Minggu: berapa persen rencana selesai dan mimpi mana paling maju. Home merangkum posisi SEF, kekayaan bersih, dan utang-piutang.", plan: "Gratis" },
+      { icon: BarChart3, title: "Rapor Mingguan & Playground", desc: "Setiap Minggu: berapa persen rencana selesai dan mimpi mana paling maju. Playground menampilkan avatar Teman Tumbuh, peta mimpi, dan posisi SEF Anda.", plan: "Gratis" },
       { icon: Wallet, title: "Laba Rugi & HPP", desc: "Hitung HPP per produk, simpan daftar produk, dan lihat laba rugi otomatis yang bisa dicetak.", plan: "Gratis + Plus" },
       { icon: FileSpreadsheet, title: "Laporan Keuangan Lengkap", desc: "Arus kas, laba rugi, dan neraca otomatis dari catatan harian. Unduh Excel atau PDF.", plan: "Plus" },
       { icon: FileText, title: "CV Otomatis", desc: "Aktivitas, project, acara, kelas, dan sertifikat Anda tersusun jadi CV standar perusahaan, lengkap dengan tanggal, narasi capaian, dan analisis kelebihan. Anda yang memilih isinya, lalu simpan PDF.", plan: "Plus" },
