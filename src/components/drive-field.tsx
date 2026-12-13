@@ -48,6 +48,8 @@ export function DriveField({
   /** File Drive yang aksesnya belum terbuka untuk "siapa pun yang punya link". */
   const [locked, setLocked] = useState(false);
   const [opening, setOpening] = useState(false);
+  /** File sudah terupload tapi Google belum membuka aksesnya: link TIDAK disimpan sampai terbuka. */
+  const [held, setHeld] = useState<{ id: string; url: string; code?: string } | null>(null);
   const [manual, setManual] = useState(autoOpen || (!!defaultValue && !/drive\.google\.com/.test(defaultValue)));
   const pick = useRef<HTMLInputElement>(null);
   const setUrl = (v: string) => {
@@ -78,10 +80,18 @@ export function DriveField({
       const t = await requestToken(cfg.clientId);
       setBusy("upload");
       const r = await uploadToDrive(t, f, label, folder);
-      setUrl(r.url);
       setFile(null);
-      setLocked(!r.shared);
-      setNote(r.shared ? "✓ Siapa pun yang punya link bisa melihat bukti ini." : (r.reason ?? "Akses belum terbuka."));
+      if (r.shared) {
+        setHeld(null);
+        setUrl(r.url);
+        setLocked(false);
+        setNote("✓ Siapa pun yang punya link bisa melihat bukti ini.");
+      } else {
+        // Jangan simpan link yang terkunci: atasan nanti diminta "minta akses".
+        setHeld({ id: r.id, url: r.url, code: r.code });
+        setErr(r.reason ?? "Akses belum terbuka.");
+        setManual(true);
+      }
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Upload gagal. Coba lagi.");
     } finally {
@@ -91,13 +101,25 @@ export function DriveField({
 
   /** Buka akses lihat untuk siapa pun yang punya link (file yang baru diupload, atau bukti lama yang masih terkunci). */
   const openAccess = async () => {
-    const id = driveFileId(url);
+    const id = held?.id ?? driveFileId(url);
     if (!cfg?.clientId || !id) return;
     setErr("");
     setOpening(true);
     try {
       const t = await requestToken(cfg.clientId);
       const r = await shareFile(t, id);
+      if (held) {
+        if (r.ok) {
+          setUrl(held.url);
+          setHeld(null);
+          setLocked(false);
+          setNote("✓ Sekarang siapa pun yang punya link bisa melihat bukti ini.");
+        } else {
+          setHeld({ ...held, code: r.code });
+          setErr(r.reason ?? "Akses belum terbuka.");
+        }
+        return;
+      }
       setLocked(!r.ok);
       setNote(r.ok ? "✓ Sekarang siapa pun yang punya link bisa melihat bukti ini." : (r.reason ?? "Akses belum terbuka."));
     } catch (e) {
@@ -129,7 +151,7 @@ export function DriveField({
               Buka bukti <ExternalLink className="h-3 w-3 shrink-0" />
             </a>
           </span>
-          <button type="button" onClick={() => { setUrl(""); setLocked(false); setNote(""); }} className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-white" aria-label="Hapus bukti">
+          <button type="button" onClick={() => { setUrl(""); setLocked(false); setNote(""); setHeld(null); }} className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-white" aria-label="Hapus bukti">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -200,7 +222,22 @@ export function DriveField({
         </button>
       )}
       {note && <p className={`text-[11px] ${locked ? "text-danger" : "text-muted"}`}>{note}</p>}
-      {err && <p className="rounded-lg bg-danger/10 px-3 py-2 text-xs text-danger">{err}</p>}
+      {err && (
+        <div className="space-y-1.5 rounded-lg bg-danger/10 px-3 py-2 text-xs text-danger">
+          <p>{held ? <b>🔒 Bukti belum disimpan: file di Drive Anda masih terkunci.</b> : null} {err}</p>
+          {held && (
+            <>
+              <button type="button" disabled={opening} onClick={openAccess} className="btn-ghost w-full py-2 text-xs disabled:opacity-60">
+                {opening && <Loader2 className="h-3.5 w-3.5 animate-spin" />} Coba buka akses lagi
+              </button>
+              <p className="text-muted">
+                Masih gagal? Buka file di Google Drive, tekan Bagikan, lalu ubah ke &quot;Siapa saja yang memiliki link&quot;, salin linknya dan tempel di bawah. Atau upload ulang memakai akun Gmail pribadi.
+                {held.code && <span className="block opacity-70">Kode Google: {held.code}</span>}
+              </p>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }

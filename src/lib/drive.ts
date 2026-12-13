@@ -214,7 +214,7 @@ async function send(t: string, meta: Record<string, unknown>, blob: Blob) {
  * Upload ke Drive member: EClub > folder (mis. Bukti Tugas > Toko Ridha).
  * Nama file: "2026-12-11 14.05 - <tempat upload> - <nama file asli>". Hasil: link Drive (siapa pun yang punya link bisa melihat).
  */
-export async function uploadToDrive(t: string, file: File, label: string, folder: string[] = [DRIVE_FOLDER.lain]): Promise<{ id: string; url: string; shared: boolean; reason?: string }> {
+export async function uploadToDrive(t: string, file: File, label: string, folder: string[] = [DRIVE_FOLDER.lain]): Promise<{ id: string; url: string; shared: boolean; reason?: string; code?: string }> {
   if (file.size > MAX_MB * 1024 * 1024) throw new Error(`File terlalu besar (maks ${MAX_MB} MB).`);
   const blob = await prepare(file);
   const parent = await folderPath(t, folder);
@@ -233,11 +233,11 @@ export async function uploadToDrive(t: string, file: File, label: string, folder
   // 1) file ini sendiri, 2) folder "EClub" (semua bukti lama di dalamnya ikut terbuka).
   const s = await shareFile(t, f.id);
   await sharedRoot(t).catch(() => {});
-  return { id: f.id, url: f.webViewLink ?? `https://drive.google.com/file/d/${f.id}/view`, shared: s.ok, reason: s.reason };
+  return { id: f.id, url: f.webViewLink ?? `https://drive.google.com/file/d/${f.id}/view`, shared: s.ok, reason: s.reason, code: s.code };
 }
 
 /* ---------- Akses "siapa pun yang punya link bisa melihat" ---------- */
-export type ShareResult = { ok: boolean; reason?: string };
+export type ShareResult = { ok: boolean; reason?: string; code?: string };
 
 const wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 
@@ -257,6 +257,8 @@ function shareReason(code: string | undefined): string {
     case "insufficientPermissions":
     case "appNotAuthorizedToFile":
       return "File ini dibuat di luar EClub, jadi EClub tidak boleh mengubah aksesnya. Buka di Drive > Bagikan > \"Siapa saja yang memiliki link\".";
+    case "notPublicAfterShare":
+      return "Google belum membuka akses file ini. Biasanya karena akun kantor/sekolah. Coba lagi, atau pakai akun Gmail pribadi.";
     case "notFound":
       return "File tidak ditemukan di Drive (mungkin sudah dihapus).";
     default:
@@ -274,7 +276,13 @@ export async function shareFile(t: string, id: string): Promise<ShareResult> {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ role: "reader", type: "anyone", allowFileDiscovery: false }),
     }).catch(() => null);
-    if (r?.ok) return { ok: true };
+    if (r?.ok) {
+      // Cek ulang ke Google: benar-benar sudah "siapa saja yang memiliki link"?
+      const v = await isPublic(t, id);
+      if (v !== false) return { ok: true };
+      code = "notPublicAfterShare";
+      continue;
+    }
     if (r) {
       const body = (await r.json().catch(() => null)) as { error?: { errors?: { reason?: string }[]; status?: string } } | null;
       code = body?.error?.errors?.[0]?.reason ?? (r.status === 404 ? "notFound" : undefined);
@@ -283,7 +291,16 @@ export async function shareFile(t: string, id: string): Promise<ShareResult> {
       if (r.status === 401 || r.status === 404 || code === "publishOutNotPermitted" || code === "domainPolicy" || code === "insufficientFilePermissions" || code === "appNotAuthorizedToFile") break;
     }
   }
-  return { ok: false, reason: shareReason(code) };
+  return { ok: false, reason: shareReason(code), code: code ?? "unknown" };
+}
+
+/** true = sudah terbuka untuk siapa saja yang punya link; false = belum; null = tidak bisa dicek. */
+export async function isPublic(t: string, id: string): Promise<boolean | null> {
+  const r = await api(`/drive/v3/files/${id}?fields=permissions(type,role)&supportsAllDrives=true`, t).catch(() => null);
+  if (!r?.ok) return null;
+  const j = (await r.json().catch(() => null)) as { permissions?: { type?: string; role?: string }[] } | null;
+  if (!j?.permissions) return null;
+  return j.permissions.some((p) => p.type === "anyone");
 }
 
 /** Ambil id file dari link Drive (…/file/d/<id>/…, ?id=<id>). */
