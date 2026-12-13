@@ -61,3 +61,18 @@ export async function setStartScreen(on: boolean): Promise<{ ok: boolean; error?
   revalidatePath("/profile");
   return { ok: true };
 }
+
+/** Ikut / keluar dari Papan Juara mingguan (SQL 086). Bawaan: tidak ikut. */
+export async function setLeaderboard(on: boolean): Promise<{ ok: boolean; error?: string }> {
+  if (isDemoMode) return { ok: false, error: "Mode demo." };
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: "Sesi berakhir. Silakan masuk lagi." };
+  const { error } = await supabase.from("profiles").update({ leaderboard: on }).eq("id", user.id);
+  if (error) return { ok: false, error: "Papan Juara aktif setelah admin menjalankan SQL 086." };
+  revalidatePath("/juara");
+  revalidatePath("/dashboard");
+  return { ok: true };
+}

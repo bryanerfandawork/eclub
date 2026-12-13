@@ -345,6 +345,16 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           <ArrowRight className="h-5 w-5 shrink-0 text-gold" />
         </Link>
       )}
+      {weekdayMon(today) === 6 && journey.setupDone && !simple && (
+        <Link href="/dashboard#pekan" className="flex items-center gap-3 rounded-2xl border border-gold/50 bg-card px-4 py-3 text-sm hover:shadow-soft">
+          <span className="text-xl">📸</span>
+          <span className="min-w-0 flex-1">
+            <b className="block text-heading">Kartu Pekan Ini sudah jadi</b>
+            <span className="text-muted">Lihat ringkasan 7 hari Anda dan bagikan ke WhatsApp.</span>
+          </span>
+          <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
+        </Link>
+      )}
       {newOrders > 0 && (
         <Link href="/bisnis/pesanan?s=new" className="flex items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft p-4 shadow-soft hover:border-gold">
           <span className="text-2xl">🛍️</span>

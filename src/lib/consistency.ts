@@ -37,6 +37,23 @@ export type Consistency = {
   daysAway: number | null;
   /** "Makanan" Teman Tumbuh hari ini: jenis laporan harian yang sudah diisi (lihat lib/avatar.ts). */
   feed?: { rencana: boolean; kebiasaan: boolean; syukur: boolean; uang: boolean };
+  /** Ringkasan 7 hari terakhir (Kartu Pekan Ini, game tahap 4). */
+  week7?: Week7;
+};
+
+export type Week7 = {
+  from: string;
+  to: string;
+  /** Rencana selesai, kebiasaan dicentang, catatan syukur (jumlah baris). */
+  done: number;
+  habits: number;
+  syukur: number;
+  /** Hari lapor uang, hari terisi, hari lengkap 4 laporan. */
+  moneyDays: number;
+  activeDays: number;
+  fullDays: number;
+  /** Poin dari laporan 7 hari (10 per jenis per hari, +20 hari lengkap). */
+  points: number;
 };
 
 const DAY = 86_400_000;

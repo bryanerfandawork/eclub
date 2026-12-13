@@ -6,7 +6,7 @@ import { getMe } from "./me";
 import { getLimit, getSettings } from "./plans";
 import { getConsistency } from "./data";
 import { todayJakarta } from "./format";
-import { SHOP_ITEMS } from "./avatar";
+import { SHOP_ITEMS, parseAvatar, type AvatarConfig } from "./avatar";
 import { POINT_FULL_DAY, POINT_REPORT, levelOf, missionDone, missionsOf, morningGift, type GameState } from "./game";
 
 /**
@@ -20,11 +20,13 @@ export const getGame = cache(async (): Promise<GameState> => {
   const feed = cons.feed ?? { rencana: false, kebiasaan: false, syukur: false, uang: false };
   const uid = me?.user?.id ?? "demo";
   const startAllowed = startLimit !== 0;
-  const base = (claimed: Set<string>, points: number, ready: boolean, startOn: boolean): GameState => {
+  const base = (claimed: Set<string>, points: number, ready: boolean, startOn: boolean, reports = 0, fullDays = 0): GameState => {
     const missions = missionsOf(day).map((key) => ({ key, done: missionDone(key, feed), claimed: claimed.has(`misi_${key}`) }));
     return {
       ready,
       points,
+      reports,
+      fullDays,
       level: levelOf(points),
       missions,
       chestClaimed: claimed.has("peti"),
@@ -39,7 +41,7 @@ export const getGame = cache(async (): Promise<GameState> => {
   if (isDemoMode) {
     // Contoh tampilan: poin dari 90 hari data demo.
     const pts = cons.streak * (POINT_REPORT * 2) + cons.weeksConsistent * POINT_FULL_DAY;
-    return base(new Set(), pts, true, true);
+    return base(new Set(), pts, true, true, cons.streak * 2, cons.weeksConsistent);
   }
   if (!me?.user) return base(new Set(), 0, false, false);
 
@@ -54,7 +56,7 @@ export const getGame = cache(async (): Promise<GameState> => {
   const points = Number(r.reports ?? 0) * POINT_REPORT + Number(r.full_days ?? 0) * POINT_FULL_DAY + Number(r.claimed ?? 0);
   const claimed = new Set(((claims.data ?? []) as { kind: string }[]).map((c) => c.kind));
   const startOn = prof.error ? true : prof.data?.start_screen !== false;
-  return base(claimed, points, true, startOn);
+  return base(claimed, points, true, startOn, Number(r.reports ?? 0), Number(r.full_days ?? 0));
 });
 
 /** Ringan, untuk Profil: boleh pakai Layar Mulai Hari (Plus)? nyala? kolomnya sudah ada (SQL 082)? */
@@ -160,3 +162,21 @@ export const getAvatarShop = cache(async (): Promise<AvatarShop> => {
   const spent = rows.reduce((s, r) => s + Number(r.price), 0);
   return { ready: true, canBuy, owned: rows.map((r) => r.item_key), prices, earned: game.points, spent, balance: Math.max(0, game.points - spent) };
 });
+
+export type BoardRow = { rank: number; name: string; avatar: AvatarConfig; points: number; me: boolean };
+
+/** Papan Juara mingguan (SQL 086): hanya member yang memilih ikut. */
+export async function getLeaderboard(): Promise<{ ready: boolean; joined: boolean; rows: BoardRow[] }> {
+  if (isDemoMode) {
+    const names = ["Nisa A.", "Budi S.", "Rina K.", "Sahabat", "Dewi P."];
+    const pts = [410, 365, 320, 280, 240];
+    return { ready: true, joined: true, rows: names.map((name, i) => ({ rank: i + 1, name, avatar: parseAvatar({}, i % 2 ? "L" : "P"), points: pts[i], me: name === "Sahabat" })) };
+  }
+  const me = await getMe();
+  if (!me.user) return { ready: false, joined: false, rows: [] };
+  const supabase = await createClient();
+  const [prof, board] = await Promise.all([supabase.from("profiles").select("leaderboard").eq("id", me.user.id).maybeSingle(), supabase.rpc("leaderboard_week")]);
+  if (prof.error || board.error) return { ready: false, joined: false, rows: [] };
+  const rows = ((board.data ?? []) as { rank: number; name: string; avatar: unknown; points: number; me: boolean }[]).map((r) => ({ ...r, avatar: parseAvatar(r.avatar, null) }));
+  return { ready: true, joined: !!prof.data?.leaderboard, rows };
+}

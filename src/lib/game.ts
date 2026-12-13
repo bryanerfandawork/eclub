@@ -89,6 +89,9 @@ export type GameState = {
   /** false = SQL 082 belum dijalankan: poin & misi disembunyikan. */
   ready: boolean;
   points: number;
+  /** Seumur akun: jumlah laporan & hari lengkap (untuk lencana). */
+  reports: number;
+  fullDays: number;
   level: ReturnType<typeof levelOf>;
   missions: MissionState[];
   chestClaimed: boolean;

@@ -115,6 +115,13 @@ export const GUIDE: GuideArticle[] = [
     kw: "toko avatar belanja poin topi peci mahkota kacamata piala celengan aksesori jumat kartu emas ajak teman komisi",
   },
   {
+    id: "lencana-juara", section: "mulai", title: "Lencana, Kartu Pekan Ini & Papan Juara", plan: "free", href: "/dashboard#lencana",
+    summary: "13 lencana prestasi, ringkasan 7 hari yang bisa dibagikan, dan papan juara mingguan bagi yang mau ikut.",
+    steps: ["Buka Taman Tumbuh, gulir ke Lencana. Lencana berikutnya dan caranya tertulis di bawahnya.", "Kartu Pekan Ini: ringkasan 7 hari terakhir (rencana, kebiasaan, syukur, lapor uang, poin). Tekan Bagikan untuk mengirim gambarnya ke WhatsApp atau status.", "Setiap Minggu, Hari ini mengingatkan Kartu Pekan Ini sudah jadi.", "Papan Juara: buka dari Lencana › Papan Juara pekan ini. Nyalakan Ikut Papan Juara bila mau tampil. Yang tampil hanya nama depan + inisial dan avatar."],
+    tip: "Papan Juara tidak wajib. Bawaannya tidak ikut, dan bisa keluar kapan saja.",
+    kw: "lencana badge prestasi kartu pekan ini wrapped ringkasan mingguan bagikan papan juara peringkat leaderboard",
+  },
+  {
     id: "kartu-karakter", section: "mulai", title: "Kartu Karakter", plan: "mix", href: "/dashboard#karakter",
     summary: "Semua hasil tes Anda dalam satu kartu di Taman Tumbuh: jenis karakter, kekuatan usaha, keseimbangan hidup, dan wilayah.",
     steps: ["Buka Taman Tumbuh, gulir ke Kartu Karakter.", "Jenis karakter dari Tes Gaya Diri (Plus).", "Kekuatan usaha dari 8 Wheel Entrepreneur (Plus).", "Keseimbangan hidup dari Wheel of Life (Gratis).", "Wilayah dari Cek Posisi (Gratis).", "Slot kosong? Tekan untuk mengisi tesnya. Setelah 3 bulan muncul tanda Waktunya tes ulang."],

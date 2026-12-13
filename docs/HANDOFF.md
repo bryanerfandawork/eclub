@@ -543,3 +543,8 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Katalog & gambar di kode: `SHOP_ITEMS` di `src/lib/avatar.ts` (slot head/face/item), digambar di `teman-tumbuh.tsx` (HeadItem/FaceItem/HeldItem). `profiles.avatar.wear` = barang yang dipakai; topi ulang tahun didahulukan.
 - `/avatar/toko`: coba (semua akun), beli/pakai/lepas (`buyAvatarItem`, `wearAvatarItem` di `actions/avatar.ts`). Loader `getAvatarShop()` di `game-server.ts`. Level tetap dari poin terkumpul.
 - Jumat: `GoldInvite` (`components/game/gold-invite.tsx`) di Hari ini (semua) + di Layar Mulai Hari. Plus = link afiliasi (`myShare`), Gratis = link biasa.
+
+## 13 Des 2026 · Game tahap 4: Lencana, Kartu Pekan Ini, Papan Juara (SQL 086)
+- **Lencana** (`src/lib/badges.ts`, `BadgeShelf` di Taman Tumbuh `#lencana`): 13 lencana dihitung dari data yang ada (laporan, hari lengkap, api, perisai, level, mimpi tercapai, Kartu Karakter, Toko Avatar, ajak teman). Tanpa tabel baru. Gratis.
+- **Kartu Pekan Ini** (`WeekCard` `#pekan`): `Consistency.week7` dihitung di `getConsistency` tanpa query tambahan. Gambar 1080x1350 di `/api/kartu-pekan` (next/og, emoji twemoji), dibagikan via Web Share API atau diunduh. Minggu: link di Hari ini.
+- **Papan Juara** (SQL `086_papan_juara.sql`): `profiles.leaderboard` (bawaan false), RPC `leaderboard_week()` 20 besar + peringkat sendiri, nama depan + inisial. Halaman `/juara` dengan tombol ikut/keluar (`setLeaderboard`).
