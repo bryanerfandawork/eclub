@@ -27,6 +27,7 @@ import { moneyCats, moneyOn } from "@/lib/ws-money";
 import { getTaskMoney, getWsMoney } from "@/lib/ws-money-server";
 import { getTaskLogs } from "@/lib/worktime-server";
 import { TaskTimerCard, TimerControls } from "@/components/team/work-timer";
+import { safeHref } from "@/lib/safe-path";
 
 export const metadata = { title: "Tugas" };
 
@@ -323,9 +324,9 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                 <p className="font-bold text-heading">📝 Catatan pengerjaan & bukti</p>
                 {t.acc_edited_at && <p className="text-[11px] text-muted">Diperbarui atasan {waktu(t.acc_edited_at)}</p>}
                 {t.proof_note && <p className="mt-1 whitespace-pre-line text-ink">{t.proof_note}</p>}
-                {t.proof_link && (
-                  <a href={t.proof_link} target="_blank" rel="noopener noreferrer nofollow" className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-semibold text-brand ring-1 ring-line">
-                    📎 {/drive\.google\.com/.test(t.proof_link) ? "Buka bukti di Google Drive" : "Buka link bukti"}
+                {safeHref(t.proof_link) && (
+                  <a href={safeHref(t.proof_link) ?? undefined} target="_blank" rel="noopener noreferrer nofollow" className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-semibold text-brand ring-1 ring-line">
+                    📎 {/drive\.google\.com/.test(t.proof_link ?? "") ? "Buka bukti di Google Drive" : "Buka link bukti"}
                   </a>
                 )}
               </div>

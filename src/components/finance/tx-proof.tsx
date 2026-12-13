@@ -8,6 +8,7 @@ import { DriveField } from "@/components/drive-field";
 import { DRIVE_FOLDER } from "@/lib/drive";
 import { SubmitButton } from "@/components/submit-button";
 import type { FormState } from "@/app/actions/auth";
+import { safeHref } from "@/lib/safe-path";
 
 /** Riwayat: 📎 = buka bukti. Yang boleh mengubah bisa melampirkan / mengganti bukti (Google Drive atau link). */
 export function TxProof({ id, url, label, canEdit }: { id: string; url?: string | null; label: string; canEdit: boolean }) {
@@ -15,7 +16,7 @@ export function TxProof({ id, url, label, canEdit }: { id: string; url?: string 
   if (!url && !canEdit) return null;
   if (url && !canEdit)
     return (
-      <a href={url} target="_blank" rel="noopener noreferrer nofollow" title="Buka bukti" aria-label="Buka bukti" className="rounded-lg px-2 py-1 text-xs hover:bg-paper">
+      <a href={safeHref(url) ?? undefined} target="_blank" rel="noopener noreferrer nofollow" title="Buka bukti" aria-label="Buka bukti" className="rounded-lg px-2 py-1 text-xs hover:bg-paper">
         📎
       </a>
     );

@@ -8,6 +8,7 @@ import { OnboardingForm } from "./form";
 import { VerifiedNotice } from "./verified-notice";
 import { Logo } from "@/components/logo";
 import { signOut } from "@/app/actions/auth";
+import { safePath } from "@/lib/safe-path";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Lengkapi data diri" };
@@ -19,7 +20,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
     getAssessmentResults(PLACEMENT_KEY, 1),
   ]);
   const saved = (await cookies()).get("eclub_next")?.value;
-  const next = saved && saved.startsWith("/") && !saved.startsWith("//") ? saved : "/dashboard";
+  const next = safePath(saved);
   let init = { whatsapp: "", birth_date: "", province: "", regency: "" };
   if (!isDemoMode) {
     const supabase = await createClient();

@@ -26,7 +26,7 @@ export async function GET(request: Request) {
   const { data } = await q;
   const pname = new Map(pockets.map((p) => [p.id, p.name]));
   const bname = new Map(books.map((x) => [x.id, x.name]));
-  const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const esc = (v: unknown) => `"${(typeof v === "string" && /^[=+\-@\t\r]/.test(v) ? "'" : "") + String(v ?? "").replace(/"/g, '""')}"`;
   const KIND = { in: "Masuk", out: "Keluar", transfer: "Pindah" } as const;
   const lines = [["Tanggal", "Dompet", "Kantong", "Jenis", "Kategori", "Nominal", "Ke dompet", "Ke kantong", "Catatan"].map(esc).join(",")];
   for (const t of (data ?? []) as Tx[]) {

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
+import { safePath } from "@/lib/safe-path";
 import type { FormState } from "./auth";
 import { normalizeWa } from "@/lib/whatsapp";
 
@@ -105,6 +106,5 @@ export async function completeOnboarding(_: FormState, formData: FormData): Prom
 }
 
 function safeNext(v: FormDataEntryValue | null) {
-  const n = String(v ?? "");
-  return n.startsWith("/") && !n.startsWith("//") ? n : "/dashboard";
+  return safePath(v);
 }

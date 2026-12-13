@@ -72,7 +72,9 @@ export const CSV_HEADER = [
  */
 export function toCsv(rows: AcqRow[], bom = true) {
   const q = (v: unknown) => {
-    const s = v === null || v === undefined ? "" : String(v);
+    let s = v === null || v === undefined ? "" : String(v);
+    // Teks dari luar (mis. utm_*) yang diawali = + - @ bisa dibaca Excel/Sheets sebagai rumus: beri tanda kutip.
+    if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const lines = rows.map((r) =>

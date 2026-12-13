@@ -11,6 +11,7 @@ import { isDemoMode } from "@/lib/supabase/config";
 import { categoryInfo, discFor, maxDisc, pctLabel, themeOf } from "@/lib/shop";
 import { SITE } from "@/lib/share";
 import { ShopFront } from "./shop-front";
+import { safeHref } from "@/lib/safe-path";
 
 export const dynamic = "force-dynamic";
 
@@ -111,13 +112,13 @@ export default async function TokoPublic({ params }: { params: Promise<{ slug: s
             <div className="space-y-3 text-sm">
               {shop.address && <p className="flex gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand" />{shop.address}</p>}
               <div className="flex flex-wrap gap-2">
-                {shop.maps_url && <a href={shop.maps_url} target="_blank" rel="noopener noreferrer" className="btn-ghost py-2"><MapPin className="h-4 w-4" /> Buka Maps</a>}
+                {safeHref(shop.maps_url) && <a href={safeHref(shop.maps_url)!} target="_blank" rel="noopener noreferrer" className="btn-ghost py-2"><MapPin className="h-4 w-4" /> Buka Maps</a>}
                 {shop.whatsapp && <a href={`https://wa.me/${shop.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-ghost py-2"><MessageCircle className="h-4 w-4 text-success" /> Chat penjual</a>}
                 {L.instagram && <a href={`https://instagram.com/${L.instagram}`} target="_blank" rel="noopener noreferrer" className="btn-ghost py-2"><Instagram className="h-4 w-4" /> Instagram</a>}
                 {L.tiktok && <a href={`https://tiktok.com/@${L.tiktok}`} target="_blank" rel="noopener noreferrer" className="btn-ghost py-2">TikTok</a>}
-                {L.shopee && <a href={L.shopee} target="_blank" rel="noopener noreferrer" className="btn-ghost py-2">Shopee</a>}
-                {L.tokopedia && <a href={L.tokopedia} target="_blank" rel="noopener noreferrer" className="btn-ghost py-2">Tokopedia</a>}
-                {L.website && <a href={L.website} target="_blank" rel="noopener noreferrer" className="btn-ghost py-2"><Globe className="h-4 w-4" /> Website</a>}
+                {safeHref(L.shopee) && <a href={safeHref(L.shopee)!} target="_blank" rel="noopener noreferrer" className="btn-ghost py-2">Shopee</a>}
+                {safeHref(L.tokopedia) && <a href={safeHref(L.tokopedia)!} target="_blank" rel="noopener noreferrer" className="btn-ghost py-2">Tokopedia</a>}
+                {safeHref(L.website) && <a href={safeHref(L.website)!} target="_blank" rel="noopener noreferrer" className="btn-ghost py-2"><Globe className="h-4 w-4" /> Website</a>}
               </div>
             </div>
           </section>

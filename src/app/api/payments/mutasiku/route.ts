@@ -41,7 +41,8 @@ export async function POST(request: Request) {
   if (st.ok) {
     if (String(st.data.status).toUpperCase() !== "COMPLETED") return NextResponse.json({ received: true, skipped: "not completed" });
     amount = Number(st.data.amount) || amount;
-    orderRef = orderRef ?? st.data.orderId;
+    // Pakai nomor pesanan dari Mutasiku sendiri (terverifikasi), bukan dari isi webhook.
+    orderRef = st.data.orderId ?? orderRef;
   } else if (!signed) {
     return NextResponse.json({ ok: false, error: "Invalid signature" }, { status: 401 });
   }

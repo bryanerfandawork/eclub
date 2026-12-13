@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
-import { notifyTeam, pushUsers } from "@/lib/team-notify";
+import { notifyTeam, pushAgendaGuests } from "@/lib/team-notify";
 import { todayJakarta } from "@/lib/format";
 import { parseItems } from "@/lib/repeat";
 import { getAgendaAllowance } from "@/lib/agenda";
@@ -100,7 +100,7 @@ export async function createMeeting(_: FormState, f: FormData): Promise<FormStat
         await supabase.from("ws_meetings").update({ agenda_id: ag.id }).eq("id", mid);
         const guests = ids.filter((x) => x !== uid);
         if (guests.length) await supabase.rpc("agenda_add_guests", { p_id: ag.id, p_users: guests });
-        pushUsers(guests, "📅 Undangan rapat", `${title} · ${new Date(row.started_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`, `/tim/acara/${ag.id}`);
+        pushAgendaGuests(ag.id, guests, "📅 Undangan rapat", `${title} · ${new Date(row.started_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`, `/tim/acara/${ag.id}`);
       }
     }
   }
@@ -317,7 +317,7 @@ export async function meetingToAgenda(f: FormData) {
   const { data: ppl } = await supabase.from("ws_meeting_people").select("user_id").eq("meeting_id", id);
   const guests = ((ppl ?? []) as { user_id: string | null }[]).map((p) => p.user_id).filter((x): x is string => !!x && x !== uid);
   if (guests.length) await supabase.rpc("agenda_add_guests", { p_id: ag.id, p_users: guests });
-  pushUsers(guests, "📅 Undangan rapat", m.title, `/tim/acara/${ag.id}`);
+  pushAgendaGuests(ag.id, guests, "📅 Undangan rapat", m.title, `/tim/acara/${ag.id}`);
   refresh(ws, id);
   revalidatePath("/tim/acara");
   redirect(`/tim/${ws}/rapat/${id}?pesan=${encodeURIComponent("Acara dibuat ✓ Peserta diundang & diingatkan.")}`);
@@ -462,7 +462,7 @@ export async function applyMeetingPlan(ws: string, mid: string, list: Proposal[]
         if (error || !data) throw new Error(dbError(error, "acara gagal dibuat"));
         const guests = [...new Set((p.guests ?? []).filter((g) => isId(g) && g !== uid))].slice(0, 100);
         if (guests.length) await supabase.rpc("agenda_add_guests", { p_id: data.id, p_users: guests });
-        pushUsers(guests, "📅 Undangan acara", `${title} · ${new Date(t.started_at as string).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`, `/tim/acara/${data.id}`);
+        pushAgendaGuests(data.id, guests, "📅 Undangan acara", `${title} · ${new Date(t.started_at as string).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`, `/tim/acara/${data.id}`);
         made.agenda++;
         log.push({ meeting_id: mid, workspace_id: ws, kind: "agenda", title, data: p, status: "done", ref_agenda: data.id, created_by: uid, decided_by: uid, decided_at: new Date().toISOString() });
       }

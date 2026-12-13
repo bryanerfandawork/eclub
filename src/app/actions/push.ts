@@ -10,6 +10,7 @@ import { sendPushToSubs, subsFor } from "@/lib/push";
 import { todayJakarta } from "@/lib/format";
 import type { FormState } from "./auth";
 import { getAccount, isAdmin } from "@/lib/plans";
+import { safePath } from "@/lib/safe-path";
 
 type SubJson = { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
 
@@ -96,5 +97,5 @@ export async function adminCancelBroadcast(formData: FormData) {
 /** Perangkat tidak mendukung notifikasi atau izin diblokir: boleh lanjut, diingatkan lagi 30 hari kemudian. */
 export async function skipPushStep(next: string) {
   (await cookies()).set("eclub_push_skip", "1", { maxAge: 60 * 60 * 24 * 30, path: "/", sameSite: "lax" });
-  redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard");
+  redirect(safePath(next));
 }
