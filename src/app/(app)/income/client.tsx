@@ -545,7 +545,7 @@ export function IncomeMap({ initial, isNew, dreams, hint, mode, ideas, emergency
               <p className="mt-2 text-sm text-muted">
                 Belum ada mimpi dengan target dana.{" "}
                 <Link href="/goals" className="font-semibold text-brand">
-                  Beri angka & tanggal di My Dreams
+                  Beri angka & tanggal di Mimpi Saya
                 </Link>{" "}
                 agar EClub bisa menghitung berapa yang perlu disisihkan.
               </p>

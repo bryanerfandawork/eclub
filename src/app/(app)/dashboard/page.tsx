@@ -1,8 +1,14 @@
+import { GrowUp } from "@/components/avatar/grow-up";
+import { BadgeShelf } from "@/components/game/badge-shelf";
+import { WeekCard } from "@/components/game/week-card";
+import { SeasonCard } from "@/components/game/season-card";
+import { YearCard } from "@/components/game/year-card";
+import { badgesOf } from "@/lib/badges";
 import { CharacterCard } from "@/components/avatar/character-card";
 import { getDiscResult } from "@/lib/disc/server";
 import { getLimit } from "@/lib/plans";
 import { getWheelHistory } from "@/lib/data";
-import { getBirthday, getGame } from "@/lib/game-server";
+import { getAvatarShop, getBirthday, getGame, getGrowth, getSeason, getYearChallenge } from "@/lib/game-server";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Gift } from "lucide-react";
 import { getAssessmentResults, getConsistency, getDreams, getProfile } from "@/lib/data";
@@ -39,7 +45,7 @@ export default async function DashboardPage() {
   const team = await getTeamState();
   if (team.simple) return <WorkHome />;
   // Semua data diambil bersamaan (bukan satu per satu) supaya Home cepat terbuka.
-  const [profile, dreams, cons, placed, events, share, journey, av, lite, courses, game, bday, disc, ewRes, wheelHist, discLimit, ewLimit] = await Promise.all([
+  const [profile, dreams, cons, placed, events, share, journey, av, lite, courses, game, bday, disc, ewRes, wheelHist, discLimit, ewLimit, shop, growth, season, yearCh] = await Promise.all([
     getProfile(),
     getDreams(),
     getConsistency(),
@@ -57,6 +63,10 @@ export default async function DashboardPage() {
     getWheelHistory(1),
     getLimit("disc_test"),
     getLimit("assessment_attempts"),
+    getAvatarShop(),
+    getGrowth(),
+    getSeason(),
+    getYearChallenge(),
   ]);
   const [paths, prog, aff] = await Promise.all([getDreamPaths(dreams), getSefProgress(courses), share.eligible && share.code ? getAffiliate() : null]);
 
@@ -77,6 +87,18 @@ export default async function DashboardPage() {
   const map = <JourneyMap paths={paths} a={a} placement={placement} stepPct={prog.stepPct} full={av.full} lite={lite} />;
   const ew = ewRes[0] ? { scores: ewRes[0].scores as unknown as Record<string, number>, created_at: ewRes[0].created_at as string } : null;
   const wheel = wheelHist[0] ? { scores: wheelHist[0].scores as unknown as Record<string, number>, created_at: wheelHist[0].created_at } : null;
+  const badges = badgesOf({
+    reports: game.reports,
+    fullDays: game.fullDays,
+    streak: cons.streak,
+    shields: cons.shields,
+    weeksConsistent: cons.weeksConsistent,
+    level: game.level.level,
+    dreamsAchieved: dreams.filter((d) => d.status === "achieved").length,
+    traits: [disc, ew, wheel, placement].filter(Boolean).length,
+    items: shop.owned.length,
+    referrals: aff?.referrals ?? 0,
+  });
   const character = <CharacterCard a={a} disc={disc} discLocked={discLimit === 0} ew={ew} ewLocked={ewLimit === 0} wheel={wheel} placement={placement} />;
 
   return (
@@ -100,12 +122,13 @@ export default async function DashboardPage() {
               </div>
             ) : (
               <>
-                <AvatarStage a={a} mood={mood} line={moodLine(mood, a.name, firstName)} feed={feed} streak={cons.streak} weekFilled={cons.weekFilled} sky={skyOf(hour)} game={game.ready ? { level: game.level.level, title: game.level.title, pct: game.level.pct, points: game.points, missionsDone: game.missions.filter((m) => m.done).length, shields: cons.shields } : undefined} hat={!!bday} />
+                <AvatarStage a={a} mood={mood} line={moodLine(mood, a.name, firstName)} feed={feed} streak={cons.streak} weekFilled={cons.weekFilled} sky={skyOf(hour)} game={game.ready ? { level: game.level.level, title: game.level.title, pct: game.level.pct, points: game.points, missionsDone: game.missions.filter((m) => m.done).length, shields: cons.shields } : undefined} hat={!!bday} growth={growth} />
+                <GrowUp a={a} stage={growth.stage} name={growth.name} emoji={growth.emoji} />
                 {!av.full && (
                   <Link href="/fitur-plus" className="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 text-sm ring-1 ring-gold/40 hover:bg-white/15">
-                    <span className="text-xl">🎨</span>
+                    <span className="text-xl">🗺️</span>
                     <span className="flex-1">
-                      <b className="text-gold">Dandani {a.name}</b> dengan warna kulit, rambut/hijab & baju pilihanmu, dan buka seluruh peta. Khusus Plus.
+                      <b className="text-gold">Buka seluruh peta</b> untuk {a.name}. Khusus Plus. Gaya & warna bisa dibuka dengan poin.
                     </span>
                     <ArrowRight className="h-4 w-4 shrink-0 text-gold" />
                   </Link>
@@ -132,6 +155,14 @@ export default async function DashboardPage() {
               {map}
 
               {character}
+
+              {game.ready && <SeasonCard info={season.info} p={season.p} ready={season.ready} plus={shop.canBuy} />}
+
+              <YearCard y={yearCh} dreams={dreams.filter((d) => d.status !== "paused").map((d) => ({ id: d.id, title: d.title }))} />
+
+              {game.ready && <BadgeShelf badges={badges} />}
+
+              {cons.week7 && <WeekCard w={cons.week7} name={firstName} />}
 
               {nextEvent && eventDays <= 14 && (
                 <Link href="/event" className="flex items-center gap-3 rounded-2xl border border-gold/40 bg-card px-4 py-3 text-sm hover:shadow-soft">

@@ -53,7 +53,7 @@ export default async function ProfilePage() {
     .toUpperCase();
   return (
     <>
-      <PageHeader eyebrow="Profile & Settings" title="Profil saya" />
+      <PageHeader eyebrow="Profil & Pengaturan" title="Profil saya" />
       <div className="grid gap-5 lg:grid-cols-3 lg:gap-6">
         <aside className="card h-fit p-6 text-center">
           {/* Teman Tumbuh (avatar, SQL 081) menggantikan inisial. */}

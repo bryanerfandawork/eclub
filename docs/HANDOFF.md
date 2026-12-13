@@ -537,3 +537,30 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - **My Progress** digabung ke Evaluasi (`/evaluasi#progres`, "Progres 30 hari"). `/progress` sekarang redirect. Menu dihapus.
 - **Target Harian** (SQL `084_target_harian.sql`, tabel `daily_targets`, satu per member): Gratis = simpan target + kartu `TargetBar` di Hari ini (omzet = uang masuk usaha hari ini dari Kasir & Catat, tanpa modal/saldo awal). Plus (fitur `target_auto`) = juga jadi `ws_repeats` harian di Aktivitas pilihan (atau buat "Usaha saya" solo). Actions `src/app/actions/target.ts`, loader `src/lib/target-server.ts`.
 - **Pengingat acara**: pilihan 3 hari & 1 minggu (`REMIND_OPTS`), cron acara melihat 8 hari ke depan. Event EClub: cron harian kirim H-3, H-1, hari H (push + WA, dedupe `notification_log` kind `event_<id>_h<n>`). Acara 3 hari ke depan tampil terbuka di Hari ini.
+
+## 13 Des 2026 · Game tahap 3: Toko Avatar + kartu emas Jumat (SQL 085)
+- SQL `085_toko_avatar.sql`: `avatar_catalog` (harga resmi), `avatar_items` (milik, tanpa insert langsung), RPC `avatar_buy(key)` (Plus/staff, saldo = poin dari `game_base_points` − terpakai, advisory lock). Fitur paket `avatar_shop` (Gratis 0).
+- Katalog & gambar di kode: `SHOP_ITEMS` di `src/lib/avatar.ts` (slot head/face/item), digambar di `teman-tumbuh.tsx` (HeadItem/FaceItem/HeldItem). `profiles.avatar.wear` = barang yang dipakai; topi ulang tahun didahulukan.
+- `/avatar/toko`: coba (semua akun), beli/pakai/lepas (`buyAvatarItem`, `wearAvatarItem` di `actions/avatar.ts`). Loader `getAvatarShop()` di `game-server.ts`. Level tetap dari poin terkumpul.
+- Jumat: `GoldInvite` (`components/game/gold-invite.tsx`) di Hari ini (semua) + di Layar Mulai Hari. Plus = link afiliasi (`myShare`), Gratis = link biasa.
+
+## 13 Des 2026 · Game tahap 4: Lencana, Kartu Pekan Ini, Papan Juara (SQL 086)
+- **Lencana** (`src/lib/badges.ts`, `BadgeShelf` di Taman Tumbuh `#lencana`): 13 lencana dihitung dari data yang ada (laporan, hari lengkap, api, perisai, level, mimpi tercapai, Kartu Karakter, Toko Avatar, ajak teman). Tanpa tabel baru. Gratis.
+- **Kartu Pekan Ini** (`WeekCard` `#pekan`): `Consistency.week7` dihitung di `getConsistency` tanpa query tambahan. Gambar 1080x1350 di `/api/kartu-pekan` (next/og, emoji twemoji), dibagikan via Web Share API atau diunduh. Minggu: link di Hari ini.
+- **Papan Juara** (SQL `086_papan_juara.sql`): `profiles.leaderboard` (bawaan false), RPC `leaderboard_week()` 20 besar + peringkat sendiri, nama depan + inisial. Halaman `/juara` dengan tombol ikut/keluar (`setLeaderboard`).
+
+## 13 Des 2026 · Avatar tumbuh 12 tahap + buka gaya pakai poin (SQL 087)
+- `src/lib/growth.ts`: 12 tahap (Baru lahir … Sesepuh bijak), naik tahap = poin terkumpul + syarat mimpi mulai Remaja awal (langkah mimpi, dana 25/50%, mimpi tercapai). `getGrowth()` di `game-server.ts`; `getAvatarState` mengisi `avatar.stage` sehingga semua TemanTumbuh milik sendiri ikut tahapnya (bayi = jambul kecil + empeng, madya = uban, sesepuh = rambut perak). Ukuran avatar di Taman ikut `growth.scale`; tinggi badan (cm) naik pelan. Perayaan naik tahap: `GrowUp` (localStorage `eclub_stage`).
+- Buka gaya pakai poin (semua paket): kunci `style_*`, `skin_i`, `hair_i`, `hijab_i`, `outfit_i` di `avatar_catalog` (free_buy) → `avatar_buy` (diperbarui di 087). Bawaan gratis (`FREE_UNLOCKS`). Pilihan yang sudah tersimpan tetap boleh (grandfather). Perempuan baru mulai tanpa hijab; perempuan lama tanpa gaya tersimpan dikunci berhijab oleh SQL 087. `avatar_game` sekarang hanya peta penuh (Plus).
+
+## 13 Des 2026 · Koleksi + kirim hadiah (SQL 088)
+- Katalog: `rarity`, `max_supply`, `sell_from/sell_until`; `avatar_items.edition` + `active` (barang yang dihadiahkan tetap tercatat untuk hitungan poin terpakai). `avatar_buy` versi 088: cek masa jual & stok, nomor edisi. `avatar_supply()` = sisa edisi.
+- Item baru di `SHOP_ITEMS`: bunga_mawar, bintang_perdana (Edisi Perdana s.d. 31 Jan 2027, 1000), ketupat (Lebaran 2027), bendera (Agustus 2027). Album `SETS` (bonus 50 poin sekali, game_claims `set_<key>`, `claimSet`).
+- Hadiah: `avatar_gifts`, RPC `gift_send(key, username, note)` (Plus, maks 10/hari, notifikasi lonceng) dan `gift_answer(id, accept)` (penerima terima/tolak, pengirim batalkan). Barang pindah + dilepas dari avatar pengirim.
+
+## Pasar, Musim & Tantangan Tahunan (PR #128, SQL 089_pasar_musim)
+- `point_moves` = poin belanja tambahan (hasil jual Pasar, hadiah Musim). Tidak menaikkan level/tahap tumbuh. Saldo = `point_balance()` (terkumpul - terpakai + point_moves); `avatar_buy` memakainya. TS: `getAvatarShop().balance` ikut menjumlah point_moves (fallback 0 sebelum SQL).
+- Pasar `/avatar/pasar`: tabel `avatar_market`; RPC `market_list` (Plus, 10–5.000 poin, gaya/warna tidak bisa), `market_cancel`, `market_buy` (penjual +90% lewat point_moves `pasar_<id>`, 10% hangus, notifikasi). Trigger `gift_market_guard` mencegah hadiah untuk barang yang sedang dijual. Actions `marketList/marketCancel/marketBuy` di actions/avatar.ts.
+- Musim: `src/lib/season.ts` (kunci `YYYY-Qn`, Tanam/Tumbuh/Berbunga/Panen), RPC `season_progress` (45 hari terisi, 15 hari lengkap, 20 peti) + `season_claim` (100 semua / 150 emas Plus, sekali per musim). Kartu `components/game/season-card.tsx` di Taman Tumbuh `#musim`.
+- Tantangan Tahunan: `profiles.year_challenge` {years 1|3|5, dream_id, start}; `src/lib/year-challenge.ts`; kartu `components/game/year-card.tsx` `#tahunan` (gratis). Action `setYearChallenge(0)` = hentikan.
+- Paket: semua di bawah feature `avatar_shop` (Gratis 0 = lihat/coba/terima/jalur biasa; Plus = beli, kirim, Pasar, jalur emas). Next SQL = 090.

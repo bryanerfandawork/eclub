@@ -85,7 +85,7 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
   {
     section: "1 · Mimpi",
     items: [
-      { label: "My Dreams", href: "/goals", icon: Gem },
+      { label: "Mimpi Saya", href: "/goals", icon: Gem },
       { label: "My Life", href: "/my-life", icon: Heart },
     ],
   },
@@ -132,7 +132,7 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
       { label: "Learning Center", href: "/learn", icon: GraduationCap },
       { label: "Artikel", href: "/artikel", icon: Newspaper },
       { label: "Mentoring", href: "/mentoring", icon: Users },
-      { label: "Event & Webinar", href: "/event", icon: CalendarDays },
+      { label: "Event EClub", href: "/event", icon: CalendarDays },
       { label: "Komunitas", href: "/komunitas", icon: MessagesSquare },
       { label: "Sertifikat", href: "/sertifikat", icon: Award },
     ],
@@ -142,7 +142,7 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
     items: [
       { label: "Kartu Member", href: "/kartu", icon: IdCard },
       { label: "Ajak Teman · Komisi", href: "/affiliate", icon: Gift },
-      { label: "Profile & Settings", href: "/profile", icon: User },
+      { label: "Profil & Pengaturan", href: "/profile", icon: User },
     ],
   },
 ];
@@ -177,7 +177,7 @@ export const simpleSidebarNav: { section: string; items: NavItem[] }[] = [
     section: "Akun",
     items: [
       { label: "Kartu Member", href: "/kartu", icon: IdCard },
-      { label: "Profile & Settings", href: "/profile", icon: User },
+      { label: "Profil & Pengaturan", href: "/profile", icon: User },
     ],
   },
 ];

@@ -59,8 +59,8 @@ export function MissionCard({
               <Shield className="h-3 w-3 text-brand" /> {shields}
             </span>
           )}
-          <Link href="/dashboard" className="rounded-full bg-gold-soft px-2 py-0.5 hover:brightness-95">
-            Lv {level} · {pts.toLocaleString("id-ID")} poin
+          <Link href="/avatar/toko" title="Belanjakan poin di Toko Avatar" className="rounded-full bg-gold-soft px-2 py-0.5 hover:brightness-95">
+            Lv {level} · {pts.toLocaleString("id-ID")} poin 🛍️
           </Link>
         </span>
       </div>

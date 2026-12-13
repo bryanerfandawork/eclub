@@ -2,6 +2,9 @@ import { getBirthday, getGame } from "@/lib/game-server";
 import { BirthdayCard } from "@/components/game/birthday-card";
 import { getAvatarState } from "@/lib/avatar-server";
 import { MissionCard } from "@/components/game/mission-card";
+import { GoldInvite, type Invite } from "@/components/game/gold-invite";
+import { myShare, refUrl, SITE } from "@/lib/share";
+import { weekdayMon } from "@/lib/game";
 import { TargetBar } from "@/components/today/target-bar";
 import { getTargetToday } from "@/lib/target-server";
 import { StartDay } from "@/components/game/start-day";
@@ -74,7 +77,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     [teamItemsAll, projectDue, dueSoon, alerts, running],
     [accQueue, lateQueue],
     [journey, lesson, review, events, trial, settings, agenda],
-    [cons, profile, newOrders, bizOwner, shopExists, myShop, lite, waAllowed, game, av, bday, target],
+    [cons, profile, newOrders, bizOwner, shopExists, myShop, lite, waAllowed, game, av, bday, target, share],
   ] = await Promise.all([
     Promise.all([
       isDemoMode ? Promise.resolve(demoDaily) : getDailyRange(todayJakarta(-29), tomorrow),
@@ -89,9 +92,15 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     Promise.all([afterTick(() => getAccQueue()), afterTick(() => getLateQueue())]),
     Promise.all([getJourney(), getNextLesson(), getLastReview(), getEvents(), getTrial(), getSettings(), getMyAgenda(new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(`${todayJakarta(2)}T00:00:00+07:00`).toISOString())]),
     // Tampilan Sederhana (akun Gratis): hanya kartu dasar, ajakan Plus cukup satu kartu kecil.
-    Promise.all([getConsistency(), getProfile(), countNewOrders(), isBusinessOwner(), hasShop(), getMyShop(), isLite(), canUseWaAssistant(), getGame(), getAvatarState(), getBirthday(), getTargetToday()]),
+    Promise.all([getConsistency(), getProfile(), countNewOrders(), isBusinessOwner(), hasShop(), getMyShop(), isLite(), canUseWaAssistant(), getGame(), getAvatarState(), getBirthday(), getTargetToday(), weekdayMon(today) === 4 ? myShare() : Promise.resolve(null)]),
   ]);
   const coupon = couponInfo(settings);
+  // Jumat berkah (game tahap 3): kartu emas ajak teman. Plus = link afiliasi, Gratis = link biasa.
+  const invite: Invite | null = share
+    ? share.eligible && share.code
+      ? { url: refUrl("/", share.code), text: `Aku pakai EClub buat menata mimpi, keuangan, dan usaha. Coba gratis ya. Pakai kode *${share.code}* biar hemat ${share.discount}% kalau upgrade:`, plus: true, rate: share.rate }
+      : { url: SITE, text: "Aku pakai EClub buat menata mimpi, keuangan, dan usaha setiap hari. Gratis, yuk coba bareng:", plus: false, rate: share.rate }
+    : null;
   const lowItems = myShop.products.filter(lowStock);
   const waUrl = communityWaUrl(settings);
   // Sambutan kembali: lama tidak mengisi (3+ hari) dan hari ini belum mengisi apa pun.
@@ -336,6 +345,16 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           <ArrowRight className="h-5 w-5 shrink-0 text-gold" />
         </Link>
       )}
+      {weekdayMon(today) === 6 && journey.setupDone && !simple && (
+        <Link href="/dashboard#pekan" className="flex items-center gap-3 rounded-2xl border border-gold/50 bg-card px-4 py-3 text-sm hover:shadow-soft">
+          <span className="text-xl">📸</span>
+          <span className="min-w-0 flex-1">
+            <b className="block text-heading">Kartu Pekan Ini sudah jadi</b>
+            <span className="text-muted">Lihat ringkasan 7 hari Anda dan bagikan ke WhatsApp.</span>
+          </span>
+          <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
+        </Link>
+      )}
       {newOrders > 0 && (
         <Link href="/bisnis/pesanan?s=new" className="flex items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft p-4 shadow-soft hover:border-gold">
           <span className="text-2xl">🛍️</span>
@@ -392,8 +411,11 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         <MissionCard missions={game.missions} chestClaimed={game.chestClaimed} points={game.points} level={game.level.level} title={game.level.title} pct={game.level.pct} shields={cons.shields} />
       )}
       {game.ready && game.startScreen && !simple && journey.setupDone && !comeback && (
-        <StartDay a={av.avatar} first={firstName || "Sahabat"} day={today} streak={cons.streak} shields={cons.shields} missions={game.missions} gift={game.gift} giftClaimed={game.giftClaimed} hat={!!bday} />
+        <StartDay a={av.avatar} first={firstName || "Sahabat"} day={today} streak={cons.streak} shields={cons.shields} missions={game.missions} gift={game.gift} giftClaimed={game.giftClaimed} hat={!!bday} invite={invite} />
       )}
+
+      {/* Jumat: kartu emas ajak teman (semua akun). */}
+      {invite && journey.setupDone && !simple && <GoldInvite inv={invite} />}
 
       {/* Target Harian dari mimpi (SQL 084): progres dari uang masuk usaha hari ini. */}
       {target && <TargetBar t={target} />}

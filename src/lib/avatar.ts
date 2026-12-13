@@ -3,7 +3,7 @@
  * - Gender awal mengikuti gender member, lalu bisa diganti.
  * - "Makan" = laporan harian (rencana selesai, kebiasaan, syukur, lapor uang). Makin banyak, makin senang.
  * - Pagi selalu segar lagi; malam tanpa laporan jadi lesu (sedih yang lembut, bukan menghukum).
- * - Gratis: avatar dasar (warna bawaan). Plus: ganti warna kulit, rambut/hijab, dan baju.
+ * - Gaya rambut/hijab & warna dibuka dengan poin (semua paket, SQL 087). Plus: seluruh peta terbuka.
  */
 
 export type Gender = "L" | "P";
@@ -19,7 +19,62 @@ export type AvatarConfig = {
   name: string;
   /** ISO waktu Teman Tumbuh "lahir" (setelah 5 langkah selesai). */
   born_at: string | null;
+  /** Barang Toko Avatar yang sedang dipakai (SQL 085). */
+  wear: Wear;
+  /** Tahap tumbuh (lib/growth.ts), diisi server untuk avatar milik sendiri. Tidak disimpan. */
+  stage?: number;
 };
+
+/** Toko Avatar (game tahap 3): 3 tempat pakai. Harga di sini = cadangan; harga resmi di tabel avatar_catalog. */
+export type WearSlot = "head" | "face" | "item";
+export type Wear = Partial<Record<WearSlot, string>>;
+export type Rarity = "biasa" | "langka" | "epik" | "legenda";
+export const RARITY: Record<Rarity, { label: string; cls: string }> = {
+  biasa: { label: "Biasa", cls: "bg-paper text-muted" },
+  langka: { label: "Langka", cls: "bg-[#E3F0FB] text-[#2F6FA8]" },
+  epik: { label: "Epik", cls: "bg-[#F1E6FA] text-[#7A3FA8]" },
+  legenda: { label: "Legenda", cls: "bg-gold-soft text-[#8A6414]" },
+};
+export type ShopItem = { key: string; slot: WearSlot; label: string; price: number; note: string; rarity: Rarity; limited?: { max: number; from?: string; until?: string; label: string } };
+export const SLOT_LABEL: Record<WearSlot, string> = { head: "Kepala", face: "Wajah", item: "Barang bawaan" };
+export const SHOP_ITEMS: ShopItem[] = [
+  { key: "peci", slot: "head", label: "Peci", price: 60, note: "Rapi untuk Jumat & kajian.", rarity: "biasa" },
+  { key: "bros_bunga", slot: "head", label: "Bros bunga", price: 60, note: "Manis di rambut atau hijab.", rarity: "biasa" },
+  { key: "topi_pet", slot: "head", label: "Topi pet", price: 90, note: "Gaya santai pengusaha muda.", rarity: "biasa" },
+  { key: "topi_koki", slot: "head", label: "Topi koki", price: 120, note: "Untuk pejuang usaha kuliner.", rarity: "langka" },
+  { key: "topi_wisuda", slot: "head", label: "Topi wisuda", price: 250, note: "Tanda rajin belajar.", rarity: "epik" },
+  { key: "mahkota", slot: "head", label: "Mahkota emas", price: 500, note: "Untuk yang paling konsisten.", rarity: "legenda" },
+  { key: "kacamata", slot: "face", label: "Kacamata bulat", price: 80, note: "Terlihat cerdas & fokus.", rarity: "biasa" },
+  { key: "kacamata_hitam", slot: "face", label: "Kacamata hitam", price: 150, note: "Percaya diri maksimal.", rarity: "langka" },
+  { key: "buku", slot: "item", label: "Buku", price: 60, note: "Teman belajar setiap hari.", rarity: "biasa" },
+  { key: "celengan", slot: "item", label: "Celengan", price: 100, note: "Rajin menabung untuk mimpi.", rarity: "biasa" },
+  { key: "tas", slot: "item", label: "Tas ransel", price: 120, note: "Siap berangkat mengejar mimpi.", rarity: "langka" },
+  { key: "bunga_mawar", slot: "item", label: "Bunga mawar", price: 150, note: "Hadiah manis untuk teman.", rarity: "langka" },
+  { key: "piala", slot: "item", label: "Piala", price: 350, note: "Juara di perjalananmu sendiri.", rarity: "epik" },
+  { key: "bintang_perdana", slot: "item", label: "Bintang Perdana", price: 300, note: "Edisi perdana EClub, hanya sampai 31 Jan 2027.", rarity: "legenda", limited: { max: 1000, until: "2027-01-31", label: "Edisi Perdana" } },
+  { key: "ketupat", slot: "item", label: "Ketupat Lebaran", price: 200, note: "Edisi Lebaran 2027.", rarity: "epik", limited: { max: 500, from: "2027-03-01", until: "2027-04-15", label: "Edisi Lebaran" } },
+  { key: "bendera", slot: "item", label: "Bendera Merah Putih", price: 200, note: "Edisi 17 Agustus 2027.", rarity: "epik", limited: { max: 500, from: "2027-08-01", until: "2027-08-31", label: "Edisi Kemerdekaan" } },
+];
+
+/** Album koleksi: lengkapi satu set → bonus poin sekali (game_claims kind set_<key>). */
+export const SETS: { key: string; label: string; emoji: string; items: string[]; bonus: number }[] = [
+  { key: "pelajar", label: "Set Pelajar", emoji: "🎓", items: ["buku", "tas", "kacamata", "topi_wisuda"], bonus: 50 },
+  { key: "pengusaha", label: "Set Pengusaha", emoji: "💼", items: ["topi_pet", "celengan", "kacamata_hitam", "piala"], bonus: 50 },
+  { key: "juara", label: "Set Juara", emoji: "🏆", items: ["mahkota", "piala", "bintang_perdana"], bonus: 50 },
+  { key: "lebaran", label: "Set Lebaran", emoji: "🌙", items: ["peci", "bros_bunga", "ketupat"], bonus: 50 },
+];
+const ITEM_KEYS = new Set(SHOP_ITEMS.map((i) => i.key));
+export const itemOf = (key: string | undefined) => SHOP_ITEMS.find((i) => i.key === key);
+
+function parseWear(raw: unknown): Wear {
+  const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const out: Wear = {};
+  for (const slot of ["head", "face", "item"] as WearSlot[]) {
+    const k = r[slot];
+    if (typeof k === "string" && ITEM_KEYS.has(k) && itemOf(k)?.slot === slot) out[slot] = k;
+  }
+  return out;
+}
 
 export const SKINS = ["#F6D2B0", "#EBB98F", "#D69C6E", "#B67A4E", "#8A5A38"];
 export const HAIRS = ["#2E211A", "#5A3A26", "#8A5A2B", "#C9A24A", "#7A7A7A", "#8B2220"];
@@ -32,9 +87,10 @@ export const STYLES: Record<Gender, { key: HairStyle; label: string }[]> = {
     { key: "pendek", label: "Rambut pendek" },
     { key: "jambul", label: "Jambul" },
   ],
+  // Avatar baru mulai tanpa hijab (Ridha, 13 Des 2026); hijab dibuka dengan poin (murah).
   P: [
-    { key: "hijab", label: "Berhijab" },
     { key: "panjang", label: "Rambut panjang" },
+    { key: "hijab", label: "Berhijab" },
     { key: "kuncir", label: "Kuncir" },
   ],
 };
@@ -45,12 +101,13 @@ export function defaultAvatar(gender: Gender | null): AvatarConfig {
   const g: Gender = gender ?? "L";
   return {
     gender: g,
-    style: g === "P" ? "hijab" : "pendek",
+    style: g === "P" ? "panjang" : "pendek",
     skin: SKINS[1],
-    hair: g === "P" ? HIJABS[0] : HAIRS[0],
+    hair: HAIRS[0],
     outfit: g === "P" ? OUTFITS[1] : OUTFITS[0],
     name: DEFAULT_NAME,
     born_at: null,
+    wear: {},
   };
 }
 
@@ -72,13 +129,43 @@ export function parseAvatar(raw: unknown, gender: Gender | null): AvatarConfig {
     outfit: pick(r.outfit, OUTFITS, d.outfit),
     name: typeof r.name === "string" && r.name.trim() ? r.name.trim().slice(0, 16) : DEFAULT_NAME,
     born_at: typeof r.born_at === "string" ? r.born_at : null,
+    wear: parseWear(r.wear),
   };
 }
 
-/** Warna bawaan untuk akun Gratis (gaya & nama tetap boleh dipilih). */
-export function basicColors(a: AvatarConfig): AvatarConfig {
-  const d = defaultAvatar(a.gender);
-  return { ...a, skin: d.skin, hair: a.style === "hijab" ? HIJABS[0] : HAIRS[0], outfit: d.outfit };
+/**
+ * Buka gaya pakai poin (semua paket, SQL 087): setiap gaya rambut/hijab & warna = satu "kunci" di avatar_items.
+ * Pilihan bawaan gratis. Pilihan yang sudah tersimpan sebelum aturan ini tetap boleh dipakai.
+ */
+export type UnlockField = "style" | "skin" | "hair" | "outfit";
+export function unlockKey(field: UnlockField, value: string, style: HairStyle): string {
+  if (field === "style") return `style_${value}`;
+  if (field === "skin") return `skin_${SKINS.indexOf(value)}`;
+  if (field === "outfit") return `outfit_${OUTFITS.indexOf(value)}`;
+  return style === "hijab" ? `hijab_${HIJABS.indexOf(value)}` : `hair_${HAIRS.indexOf(value)}`;
+}
+export const FREE_UNLOCKS = new Set(["style_pendek", "style_panjang", "skin_1", "hair_0", "hijab_0", "outfit_0", "outfit_1"]);
+export function unlockPrice(key: string): number {
+  if (FREE_UNLOCKS.has(key)) return 0;
+  if (key === "style_hijab") return 20;
+  if (key.startsWith("style_")) return 60;
+  if (key.startsWith("skin_")) return 40;
+  return 50;
+}
+/** Semua kunci gaya (untuk katalog SQL 087). */
+export const UNLOCK_KEYS: string[] = [
+  ...["pendek", "jambul", "panjang", "kuncir", "hijab"].map((s) => `style_${s}`),
+  ...SKINS.map((_, i) => `skin_${i}`),
+  ...HAIRS.map((_, i) => `hair_${i}`),
+  ...HIJABS.map((_, i) => `hijab_${i}`),
+  ...OUTFITS.map((_, i) => `outfit_${i}`),
+];
+/** Boleh dipakai? gratis, sudah dibuka, atau sama dengan yang sudah tersimpan. */
+export function canUse(key: string, owned: Set<string>, savedKeys: Set<string>): boolean {
+  return FREE_UNLOCKS.has(key) || owned.has(key) || savedKeys.has(key);
+}
+export function keysOf(a: AvatarConfig): Set<string> {
+  return new Set([unlockKey("style", a.style, a.style), unlockKey("skin", a.skin, a.style), unlockKey("hair", a.hair, a.style), unlockKey("outfit", a.outfit, a.style)]);
 }
 
 /** 4 "makanan" harian = 4 jenis laporan harian di Hari ini. */
