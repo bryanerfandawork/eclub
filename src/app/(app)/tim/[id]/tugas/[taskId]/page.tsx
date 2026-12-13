@@ -327,7 +327,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                 {t.proof_note && <p className="mt-1 whitespace-pre-line text-ink">{t.proof_note}</p>}
                 {safeHref(t.proof_link) && (
                   <a href={safeHref(t.proof_link) ?? undefined} target="_blank" rel="noopener noreferrer nofollow" className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-semibold text-brand ring-1 ring-line">
-                    📎 {/drive\.google\.com/.test(t.proof_link ?? "") ? "Buka bukti di Google Drive" : "Buka link bukti"}
+                    📎 {/drive\.google\.com/.test(t.proof_link ?? "") ? "Buka bukti di Google Drive" : /\/storage\/v1\/object\/public\/bukti\//.test(t.proof_link ?? "") ? "Buka bukti" : "Buka link bukti"}
                   </a>
                 )}
               </div>

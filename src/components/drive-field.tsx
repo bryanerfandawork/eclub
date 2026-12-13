@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, ExternalLink, Loader2, Paperclip, UploadCloud, X } from "lucide-react";
-import { DRIVE_FOLDER, driveConfig, driveFileId, hasToken, isProofUrl, loadGis, requestToken, shareFile, uploadToDrive, type DriveConfig } from "@/lib/drive";
+import { DRIVE_FOLDER, driveConfig, driveFileId, isProofUrl, loadGis, requestToken, shareFile, uploadProof, type DriveConfig } from "@/lib/drive";
+import { isStoredProof } from "@/lib/proof-storage";
 import { safeHref } from "@/lib/safe-path";
 
 /**
- * Kolom bukti: tombol "Upload ke Google Drive" (file masuk ke Drive member sendiri, EClub simpan linknya)
+ * Kolom bukti: tombol "Upload bukti" (file masuk ke penyimpanan publik EClub, link selalu bisa dibuka siapa pun)
  * + selalu bisa tempel link manual. Nilai dikirim lewat input bernama `name`.
  */
 export function DriveField({
@@ -18,7 +19,7 @@ export function DriveField({
   capture,
   accept = "image/*,application/pdf",
   pendingFile,
-  pendingLabel = "Simpan foto nota ini ke Drive",
+  pendingLabel = "Simpan foto nota ini sebagai bukti",
   placeholder = "Tempel link bukti (Google Drive, foto, postingan)",
   onChange,
   autoOpen = false,
@@ -32,7 +33,7 @@ export function DriveField({
   /** Langsung buka kamera di HP (foto/video). */
   capture?: "environment" | "user";
   accept?: string;
-  /** File yang sudah ada (mis. foto nota yang baru dibaca AI): cukup satu tekan untuk disimpan ke Drive. */
+  /** File yang sudah ada (mis. foto nota yang baru dibaca AI): cukup satu tekan untuk disimpan sebagai bukti. */
   pendingFile?: File | null;
   pendingLabel?: string;
   placeholder?: string;
@@ -60,28 +61,29 @@ export function DriveField({
     driveConfig().then((c) => {
       if (!live) return;
       setCfg(c);
-      if (c.clientId && c.allowed) loadGis().catch(() => {});
+      // Google hanya untuk membuka akses bukti LAMA yang tersimpan di Drive.
+      if (c.clientId && defaultValue && /drive\.google\.com/.test(defaultValue)) loadGis().catch(() => {});
     });
     return () => {
       live = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const canDrive = !!cfg?.clientId && cfg.allowed;
+  /** Upload langsung (penyimpanan EClub, link selalu terbuka). Khusus paket yang diizinkan di Admin > Paket. */
+  const canDrive = !!cfg?.allowed;
 
   const upload = async (f: File) => {
-    if (!cfg?.clientId) return;
+    if (!cfg?.allowed) return;
     setErr("");
     setNote("");
     try {
-      if (!hasToken()) setBusy("login");
-      const t = await requestToken(cfg.clientId);
       setBusy("upload");
-      const r = await uploadToDrive(t, f, label, folder);
+      const r = await uploadProof(f, label, folder);
       setUrl(r.url);
       setFile(null);
-      setLocked(!r.shared);
-      setNote(r.shared ? "✓ Siapa pun yang punya link bisa melihat bukti ini." : (r.reason ?? "Akses belum terbuka."));
+      setLocked(false);
+      setNote("✓ Tersimpan. Siapa pun yang punya link bisa melihat bukti ini, tanpa minta izin.");
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Upload gagal. Coba lagi.");
     } finally {
@@ -107,12 +109,10 @@ export function DriveField({
     }
   };
 
-  // File dipilih: bila sudah pernah izin Google, langsung upload. Bila belum, perlu satu tekan lagi
-  // (jendela izin Google hanya boleh dibuka dari tombol yang ditekan).
+  // File dipilih: langsung upload (tidak perlu login Google lagi).
   const onPick = (f: File | undefined) => {
     if (!f) return;
-    if (hasToken()) upload(f);
-    else setFile(f);
+    upload(f);
   };
 
   const ok = isProofUrl(url);
@@ -124,7 +124,7 @@ export function DriveField({
         <div className="flex items-center gap-2 rounded-xl bg-success/10 px-3 py-2 text-sm">
           <Check className="h-4 w-4 shrink-0 text-success" />
           <span className="min-w-0 flex-1">
-            <span className="block font-semibold text-heading">{/drive\.google\.com/.test(url) ? "Terupload ke Google Drive" : "Link bukti tersimpan"}</span>
+            <span className="block font-semibold text-heading">{isStoredProof(url) ? "Bukti terupload" : /drive\.google\.com/.test(url) ? "Bukti di Google Drive" : "Link bukti tersimpan"}</span>
             <a href={safeHref(url) ?? undefined} target="_blank" rel="noopener noreferrer nofollow" className="flex items-center gap-1 truncate text-xs font-semibold text-brand underline">
               Buka bukti <ExternalLink className="h-3 w-3 shrink-0" />
             </a>
@@ -144,11 +144,11 @@ export function DriveField({
               )}
               {file ? (
                 <button type="button" disabled={!!busy} onClick={() => upload(file)} className="btn-primary flex-1 py-2.5 text-sm disabled:opacity-60">
-                  {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <UploadCloud className="h-4 w-4" />} Upload &quot;{file.name.slice(0, 24) || "foto"}&quot; ke Drive
+                  {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <UploadCloud className="h-4 w-4" />} Upload &quot;{file.name.slice(0, 24) || "foto"}&quot;
                 </button>
               ) : (
                 <button type="button" disabled={!!busy} onClick={() => pick.current?.click()} className={`${pendingFile ? "btn-ghost" : "btn-primary"} flex-1 py-2.5 text-sm disabled:opacity-60`}>
-                  {busy && !pendingFile ? <Loader2 className="h-4 w-4 animate-spin" /> : <UploadCloud className="h-4 w-4" />} {pendingFile ? "Pilih file lain" : "Upload ke Google Drive"}
+                  {busy && !pendingFile ? <Loader2 className="h-4 w-4 animate-spin" /> : <UploadCloud className="h-4 w-4" />} {pendingFile ? "Pilih file lain" : "Upload bukti"}
                 </button>
               )}
               <input
@@ -164,8 +164,7 @@ export function DriveField({
               />
             </div>
           )}
-          {busy && <p className="text-xs text-muted">{busy === "login" ? "Masuk ke Google… pilih akun Anda lalu izinkan." : "Mengupload ke Drive Anda…"}</p>}
-          {file && !busy && <p className="text-xs text-muted">Pertama kali: Google akan minta izin. EClub hanya bisa melihat file yang Anda upload dari sini.</p>}
+          {busy && <p className="text-xs text-muted">{busy === "login" ? "Masuk ke Google… pilih akun Anda lalu izinkan." : "Mengupload bukti…"}</p>}
           {manual || !canDrive ? (
             <input
               type="url"
@@ -181,9 +180,9 @@ export function DriveField({
               <Paperclip className="h-3.5 w-3.5" /> atau tempel link sendiri
             </button>
           )}
-          {cfg && !cfg.allowed && cfg.clientId && (
+          {cfg && !cfg.allowed && (
             <p className="text-[11px] text-muted">
-              🔒 Upload langsung ke Google Drive khusus member Plus.{" "}
+              🔒 Upload bukti langsung khusus member Plus.{" "}
               <Link href="/paket" className="font-semibold text-brand">
                 Lihat Plus
               </Link>
@@ -193,7 +192,7 @@ export function DriveField({
           {url && !ok && <p className="text-xs text-danger">Link harus diawali https://</p>}
         </>
       )}
-      {ok && canDrive && driveFileId(url) && /drive\.google\.com/.test(url) && (locked || !note) && (
+      {ok && !!cfg?.clientId && driveFileId(url) && /drive\.google\.com/.test(url) && (locked || !note) && (
         <button type="button" disabled={opening} onClick={openAccess} className={`flex items-center gap-1 text-xs font-semibold ${locked ? "text-danger" : "text-brand/80 hover:text-brand"} disabled:opacity-60`}>
           {opening && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
           {locked ? "🔒 Bukti masih terkunci. Tekan untuk buka akses" : "Orang lain diminta izin saat membuka? Tekan untuk buka akses"}

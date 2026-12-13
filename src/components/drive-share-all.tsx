@@ -39,13 +39,14 @@ export function DriveShareAll() {
   return (
     <div id="bukti-drive" className="card mt-5 scroll-mt-24 space-y-2 p-5 lg:p-7">
       <h2 className="flex items-center gap-2 font-bold text-heading">
-        <FolderOpen className="h-5 w-5 text-brand" /> Bukti di Google Drive
+        <FolderOpen className="h-5 w-5 text-brand" /> Bukti lama di Google Drive
       </h2>
-      <p className="text-sm text-muted">Atasan atau tim diminta izin saat membuka bukti Anda? Tekan sekali, semua bukti di folder EClub langsung bisa dilihat (tidak bisa diubah orang lain).</p>
+      <p className="text-sm text-muted">Bukti baru sekarang tersimpan di EClub dan selalu bisa dibuka. Bukti lama (sebelum 13 Des) masih di Google Drive Anda. Kalau atasan diminta izin, tekan tombol ini sekali.</p>
       <button type="button" disabled={busy} onClick={run} className="btn-ghost w-full py-2.5 text-sm disabled:opacity-60">
         {busy && <Loader2 className="h-4 w-4 animate-spin" />} Buka akses semua bukti saya
       </button>
       {msg && <p className={`text-xs ${msg.ok ? "text-success" : "text-danger"}`}>{msg.text}</p>}
+      {msg && !msg.ok && <p className="text-xs text-muted">Cara manual: buka Google Drive, tekan ⋮ di folder &quot;EClub&quot;, pilih Bagikan, lalu ubah Akses umum ke &quot;Siapa saja yang memiliki link&quot;.</p>}
     </div>
   );
 }

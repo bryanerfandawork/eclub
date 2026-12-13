@@ -59,7 +59,7 @@ export const DEFAULT_FEATURES: PlanFeature[] = [
   { key: "calendar_sync", label: "Sambung Google Calendar", description: "Acara EClub tampil di Google/Apple Calendar, dan acara dari Google Calendar otomatis masuk ke EClub.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 40 },
   { key: "cv", label: "CV otomatis", description: "CV standar perusahaan (ramah ATS) yang tersusun dari Aktivitas, Acara, kelas, dan sertifikat Anda. Anda memilih mana yang masuk, lengkap dengan narasi capaian, analisis kelebihan & kekurangan, dan cetak PDF. Pro AI: AI memoles narasi & ringkasan.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 41 },
   { key: "shop", label: "Bisnisku: etalase, kasir, stok & laporan", description: "Etalase online sendiri (eclub.co.id/toko/nama, pesan ke WhatsApp) + Kasir di HP (scan Kartu Member, diskon otomatis, bayar ke dompet, struk WA), stok & modal, data pelanggan, dan laporan laba per produk. Semua otomatis masuk Keuangan.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 42 },
-  { key: "drive_upload", label: "Upload bukti ke Google Drive", description: "Foto nota & bukti pekerjaan langsung tersimpan di Google Drive Anda sendiri, linknya otomatis tercatat di Keuangan dan Aktivitas. Tempel link manual selalu gratis.", free_limit: null, plus_limit: null, unit: null, enforced: true, sort: 43 },
+  { key: "drive_upload", label: "Upload bukti (foto, video, dokumen)", description: "Foto nota & bukti pekerjaan langsung tersimpan aman di EClub, linknya otomatis tercatat di Keuangan dan Aktivitas dan bisa dibuka atasan tanpa minta izin. Tempel link manual selalu gratis.", free_limit: null, plus_limit: null, unit: null, enforced: true, sort: 43 },
   { key: "community", label: "Komunitas & event gratis", description: "Circle per fase SEF, event terbuka", free_limit: null, plus_limit: null, unit: null, enforced: true, sort: 85 },
   { key: "mentoring_price", label: "Harga khusus mentoring & event", description: "Potongan harga sesi 1-on-1 dan webinar berbayar", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 86 },
   { key: "affiliate", label: "Program affiliate", description: "Bagi hasil dari setiap teman yang membeli lewat link Anda", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 90 },
@@ -176,7 +176,7 @@ export function couponInfo(s: Record<string, unknown>) {
 
 export const UPGRADE_HINT = "Upgrade ke EClub Plus untuk membuka batas ini.";
 
-/** Client ID Google (OAuth, tipe Web) untuk tombol "Upload ke Google Drive". Admin > Paket > Pengaturan, atau env NEXT_PUBLIC_GOOGLE_CLIENT_ID. */
+/** Client ID Google (OAuth, tipe Web) untuk tombol "Buka akses" bukti lama di Google Drive. Admin > Paket > Pengaturan, atau env NEXT_PUBLIC_GOOGLE_CLIENT_ID. */
 export const googleDriveClientId = (settings: Record<string, unknown>) => {
   const v = String(settings.google_drive_client_id ?? "").trim() || String(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "").trim();
   return /^[\w.-]+\.apps\.googleusercontent\.com$/.test(v) ? v : null;

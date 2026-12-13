@@ -5,7 +5,7 @@ import { getMe } from "@/lib/me";
 
 export const dynamic = "force-dynamic";
 
-/** Tombol "Upload ke Google Drive": Client ID (publik) + apakah member ini boleh memakainya (Admin > Paket). */
+/** Tombol "Upload bukti": apakah member ini boleh upload (Admin > Paket) + Client ID Google (hanya untuk membuka akses bukti lama di Drive). */
 export async function GET() {
   if (isDemoMode) return NextResponse.json({ clientId: null, allowed: false });
   const { user } = await getMe();

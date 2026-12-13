@@ -4,9 +4,9 @@
  */
 
 export const PROOF_KINDS = {
-  foto: { label: "Foto", icon: "📷", upload: true, accept: "image/*", hint: "Ambil / upload foto (masuk ke Google Drive Anda)" },
-  video: { label: "Video", icon: "🎥", upload: true, accept: "video/*", hint: "Upload video pendek (masuk ke Google Drive Anda)" },
-  dokumen: { label: "Dokumen", icon: "📄", upload: true, accept: "application/pdf,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,image/*", hint: "PDF, Word, Excel, dll. (masuk ke Google Drive Anda)" },
+  foto: { label: "Foto", icon: "📷", upload: true, accept: "image/*", hint: "Ambil / upload foto (bisa dibuka atasan tanpa minta izin)" },
+  video: { label: "Video", icon: "🎥", upload: true, accept: "video/*", hint: "Upload video pendek, maks 50 MB (lebih panjang: tempel link)" },
+  dokumen: { label: "Dokumen", icon: "📄", upload: true, accept: "application/pdf,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,image/*", hint: "PDF, Word, Excel, PowerPoint, atau foto" },
   link: { label: "Link", icon: "🔗", upload: false, accept: "", hint: "Tempel link, mis. postingan Instagram / TikTok" },
   catatan: { label: "Catatan", icon: "📝", upload: false, accept: "", hint: "Tulis laporan singkat" },
   angka: { label: "Angka", icon: "🔢", upload: false, accept: "", hint: "Isi angka, mis. jumlah pengunjung / omzet" },
@@ -116,11 +116,12 @@ export function proofText(kind: string | null | undefined, value: string | null 
   if (!value) return "";
   if (kind === "lokasi") return `Check-in ${value}`;
   if (kind === "angka" || kind === "catatan") return value;
-  return /drive\.google\.com/.test(value) ? "File di Google Drive" : value.replace(/^https?:\/\//, "").slice(0, 60);
+  return /\/storage\/v1\/object\/public\/bukti\//.test(value) ? "File bukti" : /drive\.google\.com/.test(value) ? "File di Google Drive" : value.replace(/^https?:\/\//, "").slice(0, 60);
 }
 
-/** Gambar kecil untuk foto di Google Drive (file dibagikan "siapa pun yang punya link"). */
+/** Gambar kecil: foto di penyimpanan EClub (link langsung) atau di Google Drive (bukti lama). */
 export function driveThumb(url: string | null | undefined): string | null {
+  if (url && /\/storage\/v1\/object\/public\/bukti\/\S+\.(jpe?g|png|webp|gif)$/i.test(url)) return url;
   const m = url?.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([\w-]{20,})/);
   return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w320` : null;
 }

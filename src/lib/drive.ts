@@ -1,5 +1,7 @@
 "use client";
 
+import { SUPABASE_ANON_KEY } from "@/lib/supabase/config";
+
 /**
  * Upload bukti ke Google Drive milik member sendiri (bukan Drive EClub).
  * Izin yang diminta hanya "drive.file": EClub hanya bisa melihat file yang diupload lewat EClub,
@@ -311,3 +313,32 @@ export async function sharedRoot(t: string, force = false): Promise<ShareResult>
 
 /** Link bukti yang boleh disimpan: hanya https. */
 export const isProofUrl = (v: string) => /^https:\/\/\S+$/.test(v.trim()) && v.trim().length <= 500;
+
+/* ---------- Upload ke penyimpanan EClub (sejak 13 Des 2026, menggantikan upload ke Drive anggota) ---------- */
+const EXT_TYPE: Record<string, string> = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", heic: "image/heic", heif: "image/heif", pdf: "application/pdf", mp4: "video/mp4", mov: "video/quicktime", webm: "video/webm", "3gp": "video/3gpp", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", xls: "application/vnd.ms-excel", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ppt: "application/vnd.ms-powerpoint", pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation" };
+
+/**
+ * Upload bukti ke folder publik "bukti" milik EClub. Link hasilnya SELALU bisa dibuka siapa pun
+ * (atasan, tim, pengelola buku) tanpa login dan tanpa "minta akses".
+ */
+export async function uploadProof(file: File, label: string, folder: string[] = [DRIVE_FOLDER.lain]): Promise<{ url: string }> {
+  const blob = await prepare(file);
+  const ext = blob !== file ? "jpg" : (file.name.match(/\.(\w+)$/)?.[1] ?? "").toLowerCase();
+  const type = (blob !== file ? "image/jpeg" : file.type) || EXT_TYPE[ext] || "";
+  const name = blob !== file ? file.name.replace(/\.\w+$/, "") + ".jpg" : file.name;
+  const r = await fetch("/api/bukti/upload", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, type, size: blob.size, label, folder }),
+  }).catch(() => null);
+  if (!r) throw new Error("Upload gagal. Cek internet lalu coba lagi.");
+  const j = (await r.json().catch(() => ({}))) as { uploadUrl?: string; url?: string; error?: string };
+  if (!r.ok || !j.uploadUrl || !j.url) throw new Error(j.error ?? "Upload gagal. Coba lagi.");
+  const put = await fetch(j.uploadUrl, {
+    method: "PUT",
+    headers: { "Content-Type": type, "x-upsert": "false", "cache-control": "max-age=31536000", ...(SUPABASE_ANON_KEY ? { apikey: SUPABASE_ANON_KEY } : {}) },
+    body: blob,
+  }).catch(() => null);
+  if (!put?.ok) throw new Error(put?.status === 413 ? "File terlalu besar. Coba file yang lebih kecil." : "Upload gagal di tengah jalan. Cek internet lalu coba lagi.");
+  return { url: j.url };
+}

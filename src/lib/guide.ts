@@ -289,9 +289,9 @@ export const GUIDE: GuideArticle[] = [
     kw: "rutin berulang otomatis diskusi chat cabang divisi induk terlewat terlambat kurang poin tenggat lengkapi terima",
   },
   {
-    id: "bukti-drive", section: "aktivitas", title: "Bukti tugas & Google Drive", plan: "mix", href: "/tim",
+    id: "bukti-drive", section: "aktivitas", title: "Bukti tugas (foto, video, dokumen)", plan: "mix", href: "/tim",
     summary: "Tugas atau poin checklist bisa wajib bukti: foto, video, dokumen, link, catatan, angka, atau lokasi.",
-    steps: ["Saat mencentang poin berbukti, isi buktinya dulu.", "Ada tombol Upload ke Google Drive? File tersimpan di Drive Anda sendiri, folder EClub › Bukti Tugas.", "Tidak ada tombolnya? Tempel link (Drive, foto, dokumen) secara manual.", "File yang diupload otomatis bisa dilihat siapa pun yang punya link (tidak bisa diubah), jadi atasan tidak perlu minta izin.", "Bukti lama masih minta izin? Buka Profil › Bukti di Google Drive › Buka akses semua bukti saya."],
+    steps: ["Saat mencentang poin berbukti, isi buktinya dulu.", "Tekan Upload bukti, pilih foto, video (maks 50 MB), atau dokumen.", "Bukti langsung bisa dibuka atasan dan tim tanpa minta izin.", "Tidak ada tombolnya? Tempel link (Drive, YouTube, postingan) secara manual.", "Bukti lama di Google Drive masih minta izin? Buka Profil › Bukti lama di Google Drive › Buka akses semua bukti saya."],
     kw: "bukti upload foto video dokumen drive google lampiran lokasi gps",
   },
   {

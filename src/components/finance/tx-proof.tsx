@@ -10,7 +10,7 @@ import { SubmitButton } from "@/components/submit-button";
 import type { FormState } from "@/app/actions/auth";
 import { safeHref } from "@/lib/safe-path";
 
-/** Riwayat: 📎 = buka bukti. Yang boleh mengubah bisa melampirkan / mengganti bukti (Google Drive atau link). */
+/** Riwayat: 📎 = buka bukti. Yang boleh mengubah bisa melampirkan / mengganti bukti (upload atau link). */
 export function TxProof({ id, url, label, canEdit }: { id: string; url?: string | null; label: string; canEdit: boolean }) {
   const [open, setOpen] = useState(false);
   if (!url && !canEdit) return null;
@@ -63,7 +63,7 @@ function ProofForm({ id, url, label, onClose }: { id: string; url?: string | nul
       </div>
       <p className="text-sm text-muted">{label}</p>
       <DriveField name="proof_url" defaultValue={url} label={`Keuangan - ${label}`} folder={[DRIVE_FOLDER.keuangan]} placeholder="Tempel link foto nota / bukti transfer" />
-      <p className="text-[11px] text-muted">File tersimpan di Google Drive Anda sendiri (folder &quot;EClub &gt; Bukti Keuangan&quot;). EClub hanya menyimpan linknya.</p>
+      <p className="text-[11px] text-muted">File tersimpan aman di EClub. Linknya bisa dibuka siapa pun yang Anda beri, tanpa minta izin.</p>
       {state?.error && <p className="rounded-xl bg-danger/10 px-3.5 py-2.5 text-sm text-danger">{state.error}</p>}
       {state?.message && <p className="rounded-xl bg-success/10 px-3.5 py-2.5 text-sm font-semibold text-success">{state.message}</p>}
       <SubmitButton className="btn-primary w-full py-3">Simpan bukti</SubmitButton>
