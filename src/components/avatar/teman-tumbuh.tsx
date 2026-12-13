@@ -1,88 +1,134 @@
 import type { AvatarConfig, Mood } from "@/lib/avatar";
 
-const INK = "#3B2320";
-const BLUSH = "#F08A8A";
+const INK = "#2B1715";
+const BLUSH = "#F2878A";
 const GOLD = "#D4A53A";
 
 /** Gerak halus sesuai suasana hati (lihat globals.css: av-bob, av-hop, av-sway). */
 const MOTION: Record<Mood, string> = { girang: "av-hop", senang: "av-bob", ceria: "av-bob", kangen: "av-bob", lapar: "av-bob", sedih: "av-sway", lesu: "av-sway" };
 
+/** Terangkan (amt > 0) atau gelapkan (amt < 0) warna hex. */
+function shade(hex: string, amt: number) {
+  const n = parseInt(hex.slice(1), 16);
+  const f = (c: number) => Math.max(0, Math.min(255, Math.round(amt > 0 ? c + (255 - c) * amt : c * (1 + amt))));
+  const r = f(n >> 16);
+  const g = f((n >> 8) & 255);
+  const b = f(n & 255);
+  return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, "0")}`;
+}
+
 /**
- * Teman Tumbuh: avatar kartun EClub (desain orisinal, SVG ringan tanpa gambar).
+ * Teman Tumbuh: avatar chibi EClub (desain orisinal, SVG ringan tanpa gambar).
+ * Kesan "mainan 3D": gradasi, kilau, bayangan lembut, mata besar berkilau.
  * Bisa dipakai di server maupun klien.
  */
 export function TemanTumbuh({ a, mood = "ceria", size = 160, still = false, className = "" }: { a: AvatarConfig; mood?: Mood; size?: number; still?: boolean; className?: string }) {
   const hijab = a.style === "hijab";
   const up = mood === "girang";
   const happy = mood === "girang" || mood === "senang" || mood === "ceria" || mood === "kangen";
+  // Id gradasi dari warnanya: avatar dengan warna sama boleh berbagi definisi yang sama.
+  const id = `tt${a.skin}${a.hair}${a.outfit}`.replace(/#/g, "");
+  const skin = `url(#${id}s)`;
+  const hair = `url(#${id}h)`;
+  const cloth = `url(#${id}o)`;
+  const skinEdge = shade(a.skin, -0.22);
+  const hairEdge = shade(a.hair, -0.35);
+  const clothEdge = shade(a.outfit, -0.35);
+  const line = { strokeWidth: 1.2, strokeLinejoin: "round" as const };
   return (
     <svg viewBox="0 0 120 140" width={size} height={(size * 140) / 120} role="img" aria-label={`${a.name}, Teman Tumbuh (${mood})`} className={`${still ? "" : MOTION[mood]} ${className}`}>
-      <ellipse cx="60" cy="134" rx="30" ry="4.5" fill="#000" opacity=".12" />
+      <defs>
+        <radialGradient id={`${id}s`} cx="40%" cy="35%" r="70%">
+          <stop offset="0" stopColor={shade(a.skin, 0.18)} />
+          <stop offset=".7" stopColor={a.skin} />
+          <stop offset="1" stopColor={shade(a.skin, -0.12)} />
+        </radialGradient>
+        <linearGradient id={`${id}h`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={shade(a.hair, 0.22)} />
+          <stop offset=".55" stopColor={a.hair} />
+          <stop offset="1" stopColor={shade(a.hair, -0.25)} />
+        </linearGradient>
+        <linearGradient id={`${id}o`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={shade(a.outfit, 0.18)} />
+          <stop offset="1" stopColor={shade(a.outfit, -0.22)} />
+        </linearGradient>
+        <radialGradient id={`${id}e`} cx="45%" cy="40%" r="65%">
+          <stop offset="0" stopColor="#7A4A2E" />
+          <stop offset=".6" stopColor="#3A2016" />
+          <stop offset="1" stopColor={INK} />
+        </radialGradient>
+      </defs>
+
+      <ellipse cx="60" cy="135" rx="28" ry="4" fill="#000" opacity=".16" />
 
       {/* Rambut belakang */}
-      {a.style === "panjang" && <path d="M24 58 Q22 20 60 20 Q98 20 96 58 L98 106 Q86 112 78 102 L42 102 Q34 112 22 106 Z" fill={a.hair} />}
-      {a.style === "kuncir" && <path d="M86 36 Q114 40 108 76 Q104 94 96 88 Q102 66 84 50 Z" fill={a.hair} />}
+      {a.style === "panjang" && <path d="M23 58 Q21 18 60 18 Q99 18 97 58 L99 104 Q87 112 78 102 L42 102 Q33 112 21 104 Z" fill={hair} stroke={hairEdge} {...line} />}
+      {a.style === "kuncir" && <path d="M86 34 Q116 38 109 76 Q105 96 96 89 Q103 66 84 49 Z" fill={hair} stroke={hairEdge} {...line} />}
 
       {/* Lengan */}
       {up ? (
         <>
-          <ellipse cx="30" cy="98" rx="6" ry="13" transform="rotate(40 30 98)" fill={a.outfit} />
-          <ellipse cx="90" cy="98" rx="6" ry="13" transform="rotate(-40 90 98)" fill={a.outfit} />
-          <circle cx="22" cy="88" r="5.5" fill={a.skin} />
-          <circle cx="98" cy="88" r="5.5" fill={a.skin} />
+          <ellipse cx="31" cy="99" rx="6.5" ry="13" transform="rotate(40 31 99)" fill={cloth} stroke={clothEdge} {...line} />
+          <ellipse cx="89" cy="99" rx="6.5" ry="13" transform="rotate(-40 89 99)" fill={cloth} stroke={clothEdge} {...line} />
+          <circle cx="23" cy="89" r="6" fill={skin} stroke={skinEdge} {...line} />
+          <circle cx="97" cy="89" r="6" fill={skin} stroke={skinEdge} {...line} />
         </>
       ) : (
         <>
-          <ellipse cx="35" cy="114" rx="6" ry="13" transform="rotate(14 35 114)" fill={a.outfit} />
-          <ellipse cx="85" cy="114" rx="6" ry="13" transform="rotate(-14 85 114)" fill={a.outfit} />
-          <circle cx="32" cy="126" r="5.5" fill={a.skin} />
-          <circle cx="88" cy="126" r="5.5" fill={a.skin} />
+          <ellipse cx="36" cy="114" rx="6.5" ry="13" transform="rotate(14 36 114)" fill={cloth} stroke={clothEdge} {...line} />
+          <ellipse cx="84" cy="114" rx="6.5" ry="13" transform="rotate(-14 84 114)" fill={cloth} stroke={clothEdge} {...line} />
+          <circle cx="33" cy="126" r="6" fill={skin} stroke={skinEdge} {...line} />
+          <circle cx="87" cy="126" r="6" fill={skin} stroke={skinEdge} {...line} />
         </>
       )}
 
       {/* Badan */}
-      <path d="M34 133 Q32 98 60 94 Q88 98 86 133 Z" fill={a.outfit} />
-      <path d="M52 97 L60 106 L68 97" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="72" cy="114" r="4.2" fill={GOLD} />
-      <text x="72" y="116.4" textAnchor="middle" fontSize="6" fontWeight="700" fill="#fff" fontFamily="sans-serif">E</text>
+      <path d="M35 134 Q33 98 60 94 Q87 98 85 134 Z" fill={cloth} stroke={clothEdge} {...line} />
+      <path d="M43 104 Q46 100 52 99" fill="none" stroke="#fff" strokeOpacity=".35" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M52 97 L60 106 L68 97" fill="none" stroke="#fff" strokeOpacity=".6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="72" cy="114" r="4.6" fill={GOLD} stroke={shade(GOLD, -0.3)} strokeWidth=".8" />
+      <circle cx="70.8" cy="112.6" r="1.3" fill="#fff" opacity=".6" />
+      <text x="72" y="116.4" textAnchor="middle" fontSize="6" fontWeight="800" fill="#fff" fontFamily="sans-serif">E</text>
 
       {/* Kepala */}
       {hijab ? (
         <>
-          <path d="M20 64 Q18 18 60 18 Q102 18 100 64 L103 100 Q60 114 17 100 Z" fill={a.hair} />
-          <circle cx="60" cy="61" r="26" fill={a.skin} />
-          <path d="M32 56 Q34 28 60 28 Q86 28 88 56 Q78 40 60 40 Q42 40 32 56 Z" fill={a.hair} />
-          <path d="M36 50 Q44 38 60 38" fill="none" stroke="#fff" strokeOpacity=".25" strokeWidth="2" strokeLinecap="round" />
+          <path d="M19 62 Q17 16 60 16 Q103 16 101 62 L104 100 Q60 115 16 100 Z" fill={hair} stroke={hairEdge} {...line} />
+          <circle cx="60" cy="60" r="27" fill={skin} stroke={skinEdge} {...line} />
+          <path d="M31 56 Q33 26 60 26 Q87 26 89 56 Q79 39 60 39 Q41 39 31 56 Z" fill={hair} stroke={hairEdge} {...line} />
+          <path d="M34 46 Q42 32 58 30" fill="none" stroke="#fff" strokeOpacity=".35" strokeWidth="3" strokeLinecap="round" />
         </>
       ) : (
         <>
-          <circle cx="28.5" cy="62" r="5" fill={a.skin} />
-          <circle cx="91.5" cy="62" r="5" fill={a.skin} />
-          <circle cx="60" cy="58" r="32" fill={a.skin} />
-          {a.style === "pendek" && <path d="M27 56 Q24 22 60 22 Q96 22 93 56 Q90 42 80 38 Q70 46 54 42 Q40 40 30 50 Z" fill={a.hair} />}
-          {a.style === "jambul" && <path d="M27 56 Q24 24 50 20 Q56 6 74 13 Q97 22 93 56 Q88 40 76 38 Q62 44 48 40 Q36 42 27 56 Z" fill={a.hair} />}
-          {(a.style === "panjang" || a.style === "kuncir") && <path d="M27 60 Q25 22 60 22 Q95 22 93 60 Q86 38 68 36 Q60 46 46 44 Q34 46 27 60 Z" fill={a.hair} />}
-          {a.style === "kuncir" && <circle cx="88" cy="36" r="4" fill={GOLD} />}
+          <circle cx="27.5" cy="62" r="5.5" fill={skin} stroke={skinEdge} {...line} />
+          <circle cx="92.5" cy="62" r="5.5" fill={skin} stroke={skinEdge} {...line} />
+          <circle cx="60" cy="58" r="33" fill={skin} stroke={skinEdge} {...line} />
+          {a.style === "pendek" && <path d="M26 57 Q22 19 60 19 Q98 19 94 57 Q91 41 80 37 Q70 46 54 42 Q40 39 30 50 Z" fill={hair} stroke={hairEdge} {...line} />}
+          {a.style === "jambul" && <path d="M26 57 Q22 22 49 18 Q55 3 75 11 Q98 20 94 57 Q89 39 76 37 Q62 43 48 39 Q35 41 26 57 Z" fill={hair} stroke={hairEdge} {...line} />}
+          {(a.style === "panjang" || a.style === "kuncir") && <path d="M26 61 Q24 20 60 20 Q96 20 94 61 Q87 37 68 35 Q60 46 46 43 Q33 45 26 61 Z" fill={hair} stroke={hairEdge} {...line} />}
+          <path d="M38 28 Q48 21 60 21" fill="none" stroke="#fff" strokeOpacity=".35" strokeWidth="3" strokeLinecap="round" />
+          {a.style === "kuncir" && <circle cx="88" cy="34" r="4.2" fill={GOLD} stroke={shade(GOLD, -0.3)} strokeWidth=".8" />}
         </>
       )}
 
       {/* Wajah */}
-      <Face mood={mood} />
+      <Face mood={mood} iris={`url(#${id}e)`} />
+      <ellipse cx="60" cy="69.5" rx="1.8" ry="1.2" fill={skinEdge} opacity=".6" />
       {happy && (
         <>
-          <ellipse cx="42" cy="72" rx="5" ry="3" fill={BLUSH} opacity=".45" />
-          <ellipse cx="78" cy="72" rx="5" ry="3" fill={BLUSH} opacity=".45" />
+          <ellipse cx="41" cy="72" rx="5.5" ry="3.2" fill={BLUSH} opacity=".5" />
+          <ellipse cx="79" cy="72" rx="5.5" ry="3.2" fill={BLUSH} opacity=".5" />
         </>
       )}
 
       {/* Tambahan suasana */}
       {mood === "girang" && (
         <g fill={GOLD}>
-          <path d="M14 30 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 Z" className="av-twinkle" />
-          <path d="M104 22 l1.5 4 l4 1.5 l-4 1.5 l-1.5 4 l-1.5 -4 l-4 -1.5 l4 -1.5 Z" className="av-twinkle" />
+          <path d="M12 30 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 Z" className="av-twinkle" />
+          <path d="M106 20 l1.5 4 l4 1.5 l-4 1.5 l-1.5 4 l-1.5 -4 l-4 -1.5 l4 -1.5 Z" className="av-twinkle" />
         </g>
       )}
-      {mood === "sedih" && <path d="M45 68 Q42 74 45 77 Q48 74 45 68 Z" fill="#7FB3E0" />}
+      {mood === "sedih" && <path d="M44 70 Q40.5 76.5 44 80 Q47.5 76.5 44 70 Z" fill="#8DC2EE" stroke="#5E9BCB" strokeWidth=".6" />}
       {mood === "lesu" && (
         <g fill={INK} opacity=".55" fontFamily="sans-serif" fontWeight="700">
           <text x="94" y="30" fontSize="10">z</text>
@@ -92,88 +138,88 @@ export function TemanTumbuh({ a, mood = "ceria", size = 160, still = false, clas
       {mood === "kangen" && <path d="M98 26 q-6 -7 -11 -2 q-5 5 11 15 q16 -10 11 -15 q-5 -5 -11 2 Z" fill="#E5677D" className="av-twinkle" />}
       {mood === "lapar" && (
         <g>
-          <circle cx="98" cy="30" r="9" fill="#fff" stroke={INK} strokeOpacity=".15" />
-          <text x="98" y="33.5" textAnchor="middle" fontSize="10">🍚</text>
+          <circle cx="99" cy="28" r="9.5" fill="#fff" stroke={INK} strokeOpacity=".15" />
+          <text x="99" y="31.5" textAnchor="middle" fontSize="10">🍚</text>
         </g>
       )}
     </svg>
   );
 }
 
-function Face({ mood }: { mood: Mood }) {
-  const stroke = { stroke: INK, strokeWidth: 2.6, strokeLinecap: "round" as const, fill: "none" };
-  const dot = (cx: number, r = 3.4) => (
-    <g key={cx}>
-      <circle cx={cx} cy="62" r={r} fill={INK} />
-      <circle cx={cx + 1.2} cy="60.6" r={r / 3} fill="#fff" />
+/** Mata besar berkilau (gaya chibi). */
+function Eye({ cx, iris, r = 5.2, cy = 62 }: { cx: number; iris: string; r?: number; cy?: number }) {
+  return (
+    <g>
+      <ellipse cx={cx} cy={cy} rx={r} ry={r * 1.15} fill={iris} />
+      <circle cx={cx + r * 0.32} cy={cy - r * 0.42} r={r * 0.4} fill="#fff" />
+      <circle cx={cx - r * 0.38} cy={cy + r * 0.45} r={r * 0.17} fill="#fff" opacity=".85" />
     </g>
   );
+}
+
+function Face({ mood, iris }: { mood: Mood; iris: string }) {
+  const stroke = { stroke: INK, strokeWidth: 2.6, strokeLinecap: "round" as const, fill: "none" };
   switch (mood) {
     case "girang":
       return (
         <>
-          <path d="M43 63 Q48 56 53 63" {...stroke} />
-          <path d="M67 63 Q72 56 77 63" {...stroke} />
-          <path d="M50 72 Q60 88 70 72 Z" fill={INK} />
-          <path d="M55 79 Q60 84 65 79 Q60 77 55 79 Z" fill="#E5677D" />
+          <path d="M42 63 Q47.5 55 53 63" {...stroke} strokeWidth={3} />
+          <path d="M67 63 Q72.5 55 78 63" {...stroke} strokeWidth={3} />
+          <path d="M50 73 Q60 89 70 73 Z" fill="#5A1E1C" stroke={INK} strokeWidth="1.2" strokeLinejoin="round" />
+          <path d="M54.5 80 Q60 85.5 65.5 80 Q60 77.5 54.5 80 Z" fill="#E5677D" />
+          <path d="M52 74 L68 74" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" opacity=".9" />
         </>
       );
     case "senang":
       return (
         <>
-          <path d="M44 63 Q48 58 52 63" {...stroke} />
-          <path d="M68 63 Q72 58 76 63" {...stroke} />
-          <path d="M52 73 Q60 81 68 73" {...stroke} />
+          <path d="M43 63 Q47.5 57 52 63" {...stroke} strokeWidth={2.8} />
+          <path d="M68 63 Q72.5 57 77 63" {...stroke} strokeWidth={2.8} />
+          <path d="M52 74 Q60 82 68 74" {...stroke} />
         </>
       );
     case "ceria":
       return (
         <>
-          {dot(48)}
-          {dot(72)}
-          <path d="M52 73 Q60 81 68 73" {...stroke} />
+          <Eye cx={47.5} iris={iris} />
+          <Eye cx={72.5} iris={iris} />
+          <path d="M53 74 Q60 80.5 67 74" {...stroke} />
         </>
       );
     case "lapar":
       return (
         <>
-          {dot(48)}
-          {dot(72)}
-          <path d="M54 76 Q57 74 60 76 Q63 78 66 76" {...stroke} strokeWidth={2.2} />
+          <Eye cx={47.5} iris={iris} r={4.8} />
+          <Eye cx={72.5} iris={iris} r={4.8} />
+          <path d="M54 77 Q57 75 60 77 Q63 79 66 77" {...stroke} strokeWidth={2.2} />
         </>
       );
     case "sedih":
       return (
         <>
-          <path d="M42 55 L52 52.5" {...stroke} strokeWidth={2} />
-          <path d="M78 55 L68 52.5" {...stroke} strokeWidth={2} />
-          {dot(48, 3)}
-          {dot(72, 3)}
-          <path d="M53 78 Q60 72 67 78" {...stroke} />
+          <path d="M41 54 L52 51" {...stroke} strokeWidth={2} />
+          <path d="M79 54 L68 51" {...stroke} strokeWidth={2} />
+          <Eye cx={47.5} cy={63} iris={iris} r={4.6} />
+          <Eye cx={72.5} cy={63} iris={iris} r={4.6} />
+          <path d="M53 79 Q60 73 67 79" {...stroke} />
         </>
       );
     case "lesu":
       return (
         <>
-          <path d="M43 62 Q48 65 53 62" {...stroke} />
-          <path d="M67 62 Q72 65 77 62" {...stroke} />
-          <ellipse cx="60" cy="77" rx="3" ry="3.6" fill={INK} />
+          <path d="M42 62 Q47.5 66 53 62" {...stroke} />
+          <path d="M67 62 Q72.5 66 78 62" {...stroke} />
+          <ellipse cx="60" cy="77.5" rx="3" ry="3.6" fill="#5A1E1C" />
         </>
       );
     case "kangen":
       return (
         <>
-          <path d="M42 53 L52 51" {...stroke} strokeWidth={2} />
-          <path d="M78 53 L68 51" {...stroke} strokeWidth={2} />
-          <g>
-            <circle cx="48" cy="62" r="4.8" fill={INK} />
-            <circle cx="49.6" cy="60.2" r="1.7" fill="#fff" />
-            <circle cx="46.6" cy="63.8" r=".9" fill="#fff" />
-            <circle cx="72" cy="62" r="4.8" fill={INK} />
-            <circle cx="73.6" cy="60.2" r="1.7" fill="#fff" />
-            <circle cx="70.6" cy="63.8" r=".9" fill="#fff" />
-          </g>
-          <path d="M54 75 Q60 79 66 75" {...stroke} />
+          <path d="M41 52 L52 50" {...stroke} strokeWidth={2} />
+          <path d="M79 52 L68 50" {...stroke} strokeWidth={2} />
+          <Eye cx={47.5} iris={iris} r={6} />
+          <Eye cx={72.5} iris={iris} r={6} />
+          <path d="M54 76 Q60 80 66 76" {...stroke} />
         </>
       );
   }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Flame, Palette } from "lucide-react";
 import { TemanTumbuh } from "./teman-tumbuh";
+import { AvatarScene } from "./avatar-scene";
 import { FOODS, type AvatarConfig, type Feed, type Mood } from "@/lib/avatar";
 
 const SKY = {
@@ -43,7 +44,9 @@ export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky }: { 
           {line}
           <span className={`absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 ${night ? "bg-white/10" : "bg-white"}`} />
         </div>
-        <TemanTumbuh a={a} mood={mood} size={150} className="mt-2" />
+        <AvatarScene sky={sky} height={200}>
+          <TemanTumbuh a={a} mood={mood} size={140} />
+        </AvatarScene>
       </div>
 
       <div className="relative mt-3">
