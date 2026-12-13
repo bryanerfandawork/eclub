@@ -186,10 +186,9 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
           )}
           <section className="card p-5 lg:p-6">
             <div className="flex flex-wrap gap-1.5">
-              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${late ? "bg-danger/10 text-danger" : t.status === "done" ? "bg-success/10 text-success" : t.status === "closed" ? "bg-paper text-muted" : review ? "bg-gold text-heading" : "bg-gold-soft text-brand"}`}>{rutinLate ? "Belum lengkap" : late ? "Terlambat" : missed ? "Terlewat" : t.status === "done" && t.late_state === "late" ? "Selesai terlambat" : t.status === "done" && t.late_state === "accepted" ? "Diterima atasan" : STATUS[t.status]}</span>
+              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${late ? "bg-danger/10 text-danger" : t.status === "done" ? "bg-success/10 text-success" : t.status === "closed" ? "bg-paper text-muted" : review ? "bg-gold text-heading" : started ? "bg-brand/10 text-brand" : "bg-paper text-muted"}`}>{rutinLate ? "Belum lengkap" : late ? "Terlambat" : missed ? "Terlewat" : t.status === "done" && t.late_state === "late" ? "Selesai terlambat" : t.status === "done" && t.late_state === "accepted" ? "Diterima atasan" : t.status === "open" ? (started ? "▶ Sedang dikerjakan" : "Belum mulai") : STATUS[t.status]}</span>
               {t.important && <span className="rounded-full bg-danger/10 px-2.5 py-1 text-xs font-bold text-danger">Penting</span>}
               {needsAcc && !review && t.status !== "done" && <span className="rounded-full bg-gold-soft px-2.5 py-1 text-xs font-semibold text-heading">🟡 Perlu ACC atasan</span>}
-              {started && <span className="rounded-full bg-brand/10 px-2.5 py-1 text-xs font-semibold text-brand">▶ Sedang dikerjakan</span>}
               {section && <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-heading">📌 {L}: {section}</span>}
               {rule && <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-heading">🔁 {ruleLabel(rule)}</span>}
               {goal && <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-heading">🎯 {goal}</span>}
@@ -288,7 +287,9 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                         </form>
                       )
                     )}
+                    {/* Pekerjaan Selesai baru muncul setelah tugas dimulai (timer kerja, SQL 076). */}
                     {left === 0 &&
+                      (started || solo) &&
                       (solo ? (
                         <Btn to="done" tone="primary">
                           <CheckCircle2 className="h-4 w-4" /> Tandai selesai
@@ -296,7 +297,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                       ) : (
                         finishBox()
                       ))}
-                    {left > 0 && (
+                    {left > 0 && (started || solo) && (
                       <a href="#checklist" className="btn-primary px-4 py-2 text-sm">
                         <ListChecks className="h-4 w-4" /> Centang {left} poin lagi untuk selesai
                       </a>
