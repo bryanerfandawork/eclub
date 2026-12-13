@@ -190,9 +190,16 @@ export const runRepeats = cache(async () => {
   const { user } = await getMe();
   if (!user) return;
   const supabase = await createClient();
-  await supabase.rpc("ws_repeat_run", { p_ws: null });
-  // SQL 076: tugas selesai kemarin pindah ke Arsip + timer yang lupa dihentikan ditutup (maks 12 jam).
-  await supabase.rpc("ws_tidy", { p_ws: null });
+  // SQL 078 (kecepatan): satu panggilan ringan. Di database dibatasi maks sekali per 3 jam per orang
+  // (dan selalu jalan lagi saat ganti hari), karena jadwal otomatis 00.01 WIB sudah mengerjakan semuanya.
+  const tick = await supabase.rpc("ws_auto_tick");
+  if (!tick.error) return;
+  // Cadangan bila SQL 078 belum dijalankan: cara lama, tapi keduanya bersamaan.
+  await Promise.all([
+    supabase.rpc("ws_repeat_run", { p_ws: null }),
+    // SQL 076: tugas selesai kemarin pindah ke Arsip + timer yang lupa dihentikan ditutup (maks 12 jam).
+    supabase.rpc("ws_tidy", { p_ws: null }),
+  ]);
 });
 
 export const getMyWorkspaces = cache(async (): Promise<MyWorkspace[]> => {

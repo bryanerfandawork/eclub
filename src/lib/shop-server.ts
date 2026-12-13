@@ -102,8 +102,13 @@ export const isBusinessOwner = cache(async (): Promise<boolean> => {
 
 /** Sudah punya etalase? (ringan, untuk ajakan di Hari ini). */
 export const hasShop = cache(async (): Promise<boolean> => {
-  const { shop } = await getMyShop();
-  return !!shop;
+  if (isDemoMode) return false;
+  const { user } = await getMe();
+  if (!user) return false;
+  // Cukup hitung (tanpa memuat produk) karena dipanggil di menu setiap halaman.
+  const supabase = await createClient();
+  const { count, error } = await supabase.from("shops").select("id", { count: "exact", head: true }).eq("owner_id", user.id);
+  return !error && (count ?? 0) > 0;
 });
 
 /** Pelanggan usaha (SQL 057). null = SQL belum dijalankan. */

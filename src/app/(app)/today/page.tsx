@@ -24,7 +24,7 @@ import { demoDaily } from "@/lib/demo";
 import { tanggalPanjang, tanggalPendek, todayJakarta } from "@/lib/format";
 import { isDemoMode } from "@/lib/supabase/config";
 import type { DailyAction } from "@/lib/types";
-import { getAccQueue, getLateQueue, getManagedAlerts, getMyTeamItems, getMyTeamTasks, getTeamState, isLate } from "@/lib/team";
+import { getAccQueue, getLateQueue, getManagedAlerts, getMyTeamItems, getMyTeamTasks, getTeamState, isLate, runRepeats } from "@/lib/team";
 import { AccQueue } from "@/components/team/acc-queue";
 import { LateQueue } from "@/components/team/late-queue";
 import { toggleItem } from "@/app/actions/team";
@@ -54,23 +54,35 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const justDone = sp.selesai === "1";
   const today = todayJakarta();
   const tomorrow = todayJakarta(1);
-  const [items, works, allDreams, { habits, logs }, limit, syukur] = await Promise.all([
-    isDemoMode ? Promise.resolve(demoDaily) : getDailyRange(todayJakarta(-29), tomorrow),
-    getWorks(),
-    getDreams(),
-    getHabitsToday(),
-    getLimit("daily_action"),
-    getSyukurToday(),
+  // Kecepatan (13 Des): semua data diambil BERSAMAAN dalam satu gelombang, bukan 6 gelombang berurutan.
+  // Hanya data tim yang menunggu "rapikan tugas rutin" (runRepeats, maks sekali per beberapa jam per orang).
+  const ticked = runRepeats();
+  const afterTick = <T,>(f: () => Promise<T>) => ticked.then(f);
+  const [
+    [items, works, allDreams, { habits, logs }, limit, syukur],
+    [fin, finToday, acc, teamTasks, team],
+    [teamItemsAll, projectDue, dueSoon, alerts, running],
+    [accQueue, lateQueue],
+    [journey, lesson, review, events, trial, settings, agenda],
+    [cons, profile, newOrders, bizOwner, shopExists, myShop, lite, waAllowed],
+  ] = await Promise.all([
+    Promise.all([
+      isDemoMode ? Promise.resolve(demoDaily) : getDailyRange(todayJakarta(-29), tomorrow),
+      getWorks(),
+      getDreams(),
+      getHabitsToday(),
+      getLimit("daily_action"),
+      getSyukurToday(),
+    ]),
+    Promise.all([getFinance(today.slice(0, 7)), getFinToday(), getAccount(), getMyTeamTasks(today, tomorrow), getTeamState()]),
+    Promise.all([afterTick(() => getMyTeamItems(today, todayJakarta(3))), getProjectDue(), getDueSoon(3), afterTick(() => getManagedAlerts(today)), getMyRunning()]),
+    Promise.all([afterTick(() => getAccQueue()), afterTick(() => getLateQueue())]),
+    Promise.all([getJourney(), getNextLesson(), getLastReview(), getEvents(), getTrial(), getSettings(), getMyAgenda(new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(`${todayJakarta(2)}T00:00:00+07:00`).toISOString())]),
+    // Tampilan Sederhana (akun Gratis): hanya kartu dasar, ajakan Plus cukup satu kartu kecil.
+    Promise.all([getConsistency(), getProfile(), countNewOrders(), isBusinessOwner(), hasShop(), getMyShop(), isLite(), canUseWaAssistant()]),
   ]);
-  const [fin, finToday, acc, teamTasks, team] = await Promise.all([getFinance(today.slice(0, 7)), getFinToday(), getAccount(), getMyTeamTasks(today, tomorrow), getTeamState()]);
-  const [teamItemsAll, projectDue, dueSoon, alerts, running] = await Promise.all([getMyTeamItems(today, todayJakarta(3)), getProjectDue(), getDueSoon(3), getManagedAlerts(today), getMyRunning()]);
-  const [accQueue, lateQueue] = await Promise.all([getAccQueue(), getLateQueue()]);
-  const [journey, lesson, review, events, trial, settings, agenda] = await Promise.all([getJourney(), getNextLesson(), getLastReview(), getEvents(), getTrial(), getSettings(), getMyAgenda(new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(`${todayJakarta(2)}T00:00:00+07:00`).toISOString())]);
   const coupon = couponInfo(settings);
-  const [cons, profile, newOrders, bizOwner, shopExists, myShop] = await Promise.all([getConsistency(), getProfile(), countNewOrders(), isBusinessOwner(), hasShop(), getMyShop()]);
   const lowItems = myShop.products.filter(lowStock);
-  // Tampilan Sederhana (akun Gratis): hanya kartu dasar, ajakan Plus cukup satu kartu kecil.
-  const lite = await isLite();
   const waUrl = communityWaUrl(settings);
   // Sambutan kembali: lama tidak mengisi (3+ hari) dan hari ini belum mengisi apa pun.
   // Tugas lama yang terlambat disimpan dulu (tidak ditampilkan merah) supaya tidak terasa seperti tagihan.
@@ -639,7 +651,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         </Link>
       )}
 
-      {!simple && !lite && <WaInboxCard number={waInboxNumber(settings)} allowed={await canUseWaAssistant()} compact />}
+      {!simple && !lite && <WaInboxCard number={waInboxNumber(settings)} allowed={waAllowed} compact />}
 
       {lesson && !simple && (
         <Link href={`/learn/${lesson.slug}/${lesson.lessonId}`} className="flex items-center gap-2 rounded-xl px-1 text-sm hover:underline">

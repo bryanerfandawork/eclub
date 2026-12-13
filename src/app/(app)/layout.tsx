@@ -14,11 +14,21 @@ import { isLite } from "@/lib/lite";
 import { hasShop, isBusinessOwner } from "@/lib/shop-server";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const [profile, account, team] = await Promise.all([getProfile(), getAccount(), getTeamState()]);
+  // Kecepatan (13 Des): semua yang dibutuhkan menu diambil bersamaan dalam satu gelombang.
+  const [profile, account, team, me, lite, shop, owner, pushSkip] = await Promise.all([
+    getProfile(),
+    getAccount(),
+    getTeamState(),
+    isDemoMode ? Promise.resolve(null) : getMe(),
+    isLite(),
+    hasShop(),
+    isBusinessOwner(),
+    cookies().then((c) => !!c.get("eclub_push_skip")),
+  ]);
   if (!isDemoMode) {
     const supabase = await createClient();
-    const b = (await getMe()).row;
-    const checkPush = !isAdmin(account.role) && !!b && !(await cookies()).get("eclub_push_skip");
+    const b = me?.row;
+    const checkPush = !isAdmin(account.role) && !!b && !pushSkip;
     // Semua dijalankan bersamaan supaya halaman cepat terbuka.
     const [, push] = await Promise.all([
       // Catat "terakhir aktif" (dibatasi tiap 10 menit di database). Abaikan bila SQL 018 belum dijalankan.
@@ -30,12 +40,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     // Notifikasi HP wajib diaktifkan, kecuali perangkat tidak mendukung / izin diblokir (cookie dari halaman aktivasi).
     if (push && !push.error && !push.count) redirect("/aktifkan-notifikasi");
   }
-  // Tampilan Sederhana untuk akun Gratis. Trial Plus = plan "plus", jadi otomatis melihat tampilan lengkap.
-  const lite = await isLite();
+  // Tampilan Sederhana untuk akun Gratis (lite). Trial Plus = plan "plus", jadi otomatis melihat tampilan lengkap.
   // Tur sambutan Salsa: otomatis sekali untuk akun baru (≤ 14 hari), bukan admin. Selalu bisa diputar ulang dari Pusat Informasi.
-  const created = isDemoMode ? null : (await getMe()).user?.created_at;
+  const created = me?.user?.created_at;
   const tour = !isDemoMode && !isAdmin(account.role) && !!created && Date.now() - Date.parse(created) < 14 * 86_400_000;
-  const biz = account.plan === "plus" || isAdmin(account.role) || (await hasShop()) || (await isBusinessOwner());
+  const biz = account.plan === "plus" || isAdmin(account.role) || shop || owner;
   return (
     <AppShell biz={biz} name={profile.full_name || "Sahabat EClub"} email={profile.email} demo={isDemoMode} plan={account.plan} tier={account.tier} admin={isAdmin(account.role)} ai={isDemoMode || aiConfigured()} team={team.ready} simple={team.simple} lite={lite} member={team.workspaces + team.invites > 0} unread={team.unread} teamNav={team.workspaces + team.invites > 0} tour={tour}>
       {children}
