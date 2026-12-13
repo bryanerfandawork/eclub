@@ -450,6 +450,10 @@ export async function setTaskStatus(f: FormData) {
   const wsRow = t.workspaces as { name: string; owner_id: string; require_proof?: boolean; solo?: boolean } | null;
   // Pekerjaan Selesai (SQL 075): aktivitas bersama tim selesai lewat isian lengkap (catatan, bukti, uang),
   // bukan satu ketukan. Tombol cepat "Selesai" di daftar membuka isian itu. Aktivitas sendiri tetap satu ketukan.
+  // Timer kerja (SQL 076): tugas tim baru bisa diselesaikan setelah ditekan "Mulai kerjakan" (atau poin pertama dicentang).
+  if (to === "done" && t.status === "open" && !t.started_at && !wsRow?.solo) {
+    redirect(`/tim/${t.workspace_id}/tugas/${id}?pesan=${encodeURIComponent("Tekan Mulai kerjakan dulu, supaya waktu kerjanya tercatat")}`);
+  }
   if (to === "done" && (t.status === "open" || t.status === "closed") && str(f, "finish") !== "1" && !wsRow?.solo) {
     redirect(`/tim/${t.workspace_id}/tugas/${id}?selesai=1#selesai`);
   }
@@ -531,6 +535,7 @@ export async function finishTask(_: FormState, f: FormData): Promise<FormState> 
   if (!t) return { error: "Tugas ini sudah tidak ada." };
   if (t.status === "review") return { error: "Tugas ini sudah dikirim dan sedang menunggu ACC atasan." };
   if (t.status === "done") return { error: "Tugas ini sudah selesai." };
+  if (t.status === "open" && !t.started_at && !(t.workspaces as { solo?: boolean } | null)?.solo) return { error: "Tekan Mulai kerjakan dulu, supaya waktu kerjanya tercatat." };
   const w = t.workspaces as { require_proof?: boolean } | null;
   const link = cleanLink(str(f, "proof_link", 500));
   const note = str(f, "proof_note", 2000);
