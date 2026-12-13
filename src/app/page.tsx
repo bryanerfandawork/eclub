@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, CalendarDays, Check, CheckCircle2, ChevronDown, Circle, Crown, Flame, Gift, MessageCircle, Quote, Sparkles, Ticket, Users, Building2, Smartphone, Monitor, Repeat, Bell } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarDays, Check, CheckCircle2, ChevronDown, Circle, Crown, Flame, Gift, MessageCircle, Quote, Sparkles, Ticket, Users, Building2, Smartphone, Monitor, Repeat, Bell, CalendarCheck2, HardDrive, FileSpreadsheet, LogIn, QrCode, FileText } from "lucide-react";
 import { PromoBadge } from "@/components/promo-badge";
 import { EtalaseSection } from "@/components/landing/etalase-section";
 import { aiConfigured } from "@/lib/ai";
@@ -23,6 +23,7 @@ import { assistantConfig } from "@/lib/assistant-config";
 import { WEEK_LIBUR, WEEK_TARGET } from "@/lib/consistency";
 import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
 import { defaultAvatar, type AvatarConfig } from "@/lib/avatar";
+import { parsePartners } from "@/lib/partners";
 
 export const dynamic = "force-dynamic";
 
@@ -206,6 +207,7 @@ export default async function Home() {
     events = (data as PubEvent[] | null) ?? [];
   }
   const nextEvent = events[0];
+  const partners = parsePartners(settings.landing_partners);
   const tgl = (iso: string) => new Date(iso).toLocaleString("id-ID", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
   const cell = (limit: number | null, unit: string | null) =>
     limit === 0 ? <span className="text-line">—</span> : limit == null ? (unit ? "Tanpa batas" : <Check className="mx-auto h-4 w-4 text-success" />) : `${limit} ${unit ?? ""}`;
@@ -329,6 +331,30 @@ export default async function Home() {
           <PhoneMockup ai={ai} />
         </div>
       </section>
+
+      {/* 1b. Bukti sosial: mitra kolaborasi (diatur di Admin > Kolaborasi) */}
+      {partners.length > 0 && (
+        <section aria-label="Telah berkolaborasi bersama" className="border-b border-line bg-paper py-8">
+          <div className="mx-auto max-w-6xl px-5 lg:px-10">
+            <p className="text-center text-xs font-bold tracking-widest text-muted uppercase">Telah berkolaborasi bersama</p>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-4 sm:gap-x-12">
+              {partners.map((p) => {
+                const inner = p.logo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={p.logo} alt={p.name} title={p.name} loading="lazy" className="h-10 w-auto max-w-[140px] object-contain opacity-80 grayscale transition hover:opacity-100 hover:grayscale-0 sm:h-12" />
+                ) : (
+                  <span className="text-center text-sm font-bold tracking-tight text-heading/70 sm:text-base">{p.name}</span>
+                );
+                return p.url ? (
+                  <a key={p.id} href={p.url} target="_blank" rel="noopener noreferrer">{inner}</a>
+                ) : (
+                  <span key={p.id}>{inner}</span>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* 2. Masalah → jawaban: banyak aplikasi jadi satu */}
       <section className="border-b border-line bg-white py-14 lg:py-16">
@@ -621,6 +647,32 @@ export default async function Home() {
               </span>
             );
           })}
+        </div>
+        <div className="mt-12 rounded-3xl border border-line bg-white p-5 sm:p-7">
+          <p className="text-center text-sm font-bold text-heading">Terhubung dengan aplikasi yang sudah Anda pakai</p>
+          <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+            {[
+              [CalendarCheck2, "Google Calendar", "#1A73E8"],
+              [HardDrive, "Google Drive", "#0F9D58"],
+              [FileSpreadsheet, "Google Sheet", "#188038"],
+              [LogIn, "Masuk dengan Google", "#EA4335"],
+              [MessageCircle, "WhatsApp", "#25D366"],
+              [QrCode, "Bayar QRIS", "#8B2220"],
+              [Bell, "Notifikasi Android & iPhone", "#D4A53A"],
+              [FileText, "Unduh PDF & PowerPoint", "#C2410C"],
+              ...(ai ? [[Sparkles, "AI Claude", "#D97757"]] : []),
+            ].map(([I, t, c]) => {
+              const Icon = I as typeof Bell;
+              return (
+                <span key={t as string} className="flex items-center gap-2 rounded-2xl bg-paper px-3 py-2.5 text-[13px] font-semibold text-heading">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl text-white" style={{ background: c as string }}>
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  {t as string}
+                </span>
+              );
+            })}
+          </div>
         </div>
       </section>
 

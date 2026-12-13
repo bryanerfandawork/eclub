@@ -1,6 +1,9 @@
 import { adminSetInquiry } from "@/app/actions/collab";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
+import { getSettings } from "@/lib/plans";
+import { parsePartners } from "@/lib/partners";
+import { PartnersAdmin } from "@/components/admin/partners-admin";
 
 export const metadata = { title: "Admin · Kolaborasi" };
 
@@ -15,7 +18,10 @@ export default async function AdminKolaborasi() {
     const { data } = await supabase.from("collab_inquiries").select("*").order("created_at", { ascending: false }).limit(100);
     rows = (data ?? []) as Inq[];
   }
+  const partners = parsePartners((await getSettings()).landing_partners);
   return (
+    <>
+    <PartnersAdmin partners={partners} />
     <section className="card p-5 lg:p-6">
       <h2 className="font-bold text-heading">Permintaan in-house training & kolaborasi</h2>
       <p className="mt-1 text-sm text-muted">Masuk dari form di halaman depan. Admin juga dikabari lewat WhatsApp.</p>
@@ -53,5 +59,6 @@ export default async function AdminKolaborasi() {
         </ul>
       )}
     </section>
+    </>
   );
 }
