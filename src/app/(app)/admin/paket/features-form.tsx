@@ -163,7 +163,7 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
             <div className="sm:col-span-3">
               <label className="label">Link grup komunitas WhatsApp <span className="font-normal text-muted">(kosongkan untuk menyembunyikan)</span></label>
               <input name="community_wa_url" defaultValue={String(settings.community_wa_url ?? "")} className="input" placeholder="https://chat.whatsapp.com/…" />
-              <p className="mt-1 text-[11px] text-muted">Tampil di Hari ini (saat member kembali), Playground, Profil, dan Komunitas.</p>
+              <p className="mt-1 text-[11px] text-muted">Tampil di Hari ini (saat member kembali), Taman Tumbuh, Profil, dan Komunitas.</p>
             </div>
             <div className="sm:col-span-3">
               <label className="label">Google Client ID <span className="font-normal text-muted">(upload & backup bukti ke Google Drive; kosong = tempel link manual)</span></label>

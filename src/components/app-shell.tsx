@@ -88,8 +88,9 @@ export function AppShell({
   const bottomHrefs = useMemo(() => bottom.map((i) => i.href), [bottom]);
   const allItems = useMemo(() => groups.flatMap((g) => g.items), [groups]);
   // Bar menu mini hanya di halaman yang paling sering dibuka (Hari ini & Home).
-  const showStrip = pathname === "/today" || pathname === "/dashboard";
-  // Playground (Home): bagian atas merah penuh seperti layar game, bar menu mini pindah ke bawah.
+  // Hari ini punya ikon layanan sendiri (ServiceGrid), jadi strip hanya di Taman Tumbuh.
+  const showStrip = pathname === "/dashboard";
+  // Taman Tumbuh (Home): bagian atas merah penuh seperti layar game, bar menu mini pindah ke bawah.
   const play = pathname === "/dashboard";
   const initials = name
     .split(" ")
@@ -303,7 +304,8 @@ export function AppShell({
         </div>
       )}
 
-      <main className={`mx-auto w-full max-w-6xl px-5 pb-32 lg:px-10 lg:pb-16 print:p-0 ${play ? "pt-0" : "pt-6 lg:pt-10"}`}>
+      {/* pb-44 di HP: isi paling bawah tidak tertutup tombol AI melayang (bottom 112px + 56px) dan menu bawah. */}
+      <main className={`mx-auto w-full max-w-6xl px-5 pb-44 lg:px-10 lg:pb-16 print:p-0 ${play ? "pt-0" : "pt-6 lg:pt-10"}`}>
         {!hideSteps && <StepBar />}
         {children}
         {/* Bar menu mini di bawah isi halaman (13 Des 2026, Ridha): bagian atas untuk yang dikerjakan / dilihat dulu. */}

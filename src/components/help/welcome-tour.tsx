@@ -8,12 +8,12 @@ import { SalsaAvatar } from "./salsa-avatar";
 
 /**
  * Tur sambutan (Ridha, 11 Des 2026): bubble chat dari Salsa yang menyorot menu asli satu per satu.
- * - Muncul sekali untuk akun baru (auto), hanya di Hari ini / Playground, setelah alur daftar → lengkapi → notifikasi → Cek Posisi.
+ * - Muncul sekali untuk akun baru (auto), hanya di Hari ini / Taman Tumbuh, setelah alur daftar → lengkapi → notifikasi → Cek Posisi.
  * - Bisa dilewati; bisa diputar ulang dari Profil › Pusat Informasi (event "eclub:tour" atau ?tur=1).
  * - Target = elemen ber-atribut data-tour yang sedang terlihat (sidebar laptop / menu bawah HP / tombol header).
  *   Langkah yang menunya tidak ada di tampilan ini dilewati otomatis, jadi akun Gratis (Tampilan Sederhana)
  *   dan Plus mendapat tur sesuai menunya sendiri.
- * - Tidak menggantikan kartu setup 5 langkah di Playground; tur hanya menunjuk ke sana.
+ * - Tidak menggantikan kartu setup 5 langkah di Taman Tumbuh; tur hanya menunjuk ke sana.
  * Saat menu berubah (nav-config.ts), cek daftar STEPS di sini.
  */
 
@@ -51,8 +51,8 @@ const STEPS: Step[] = [
   },
   {
     targets: ["/dashboard", "menu", "menu-strip"],
-    title: "Playground",
-    body: ({ viaMenu }) => (viaMenu ? "Playground ada di daftar menu ini. " : "") + "Rumah Teman Tumbuh, avatarmu. Setiap laporan harian jadi makanannya, dan mimpimu jadi peta perjalanan. Selama setup belum selesai, kartu 5 langkah di Playground memandumu, lalu avatarmu lahir.",
+    title: "Taman Tumbuh",
+    body: ({ viaMenu }) => (viaMenu ? "Taman Tumbuh ada di daftar menu ini. " : "") + "Rumah Teman Tumbuh, avatarmu. Setiap laporan harian jadi makanannya, dan mimpimu jadi peta perjalanan. Selama setup belum selesai, kartu 5 langkah di Taman Tumbuh memandumu, lalu avatarmu lahir.",
   },
   {
     targets: ["/tim"],
@@ -83,7 +83,7 @@ const STEPS: Step[] = [
     targets: ["menu", "menu-strip"],
     title: "Semua menu",
     body: ({ lite }) =>
-      `Tombol ini membuka daftar semua menu dari bawah layar, lengkap dengan kolom cari${lite ? ", termasuk Lihat fitur Plus" : ""}. Menu yang paling sering kamu buka juga ada di bar kecil di bagian bawah Hari ini & Playground, dan otomatis menyesuaikan kebiasaanmu.`,
+      `Tombol ini membuka daftar semua menu dari bawah layar, lengkap dengan kolom cari${lite ? ", termasuk Lihat fitur Plus" : ""}. Layanan yang sering dipakai juga ada sebagai ikon di Hari ini, lengkap dengan tombol Semua.`,
   },
   {
     targets: ["/profile"],
@@ -98,7 +98,7 @@ const STEPS: Step[] = [
   },
   {
     title: "Siap bertumbuh! 🚀",
-    body: () => "Langkah pertamamu: ikuti kartu 5 langkah di Playground, lalu buka Hari ini setiap pagi. Tur ini bisa diputar ulang kapan saja dari Pusat Informasi.",
+    body: () => "Langkah pertamamu: ikuti kartu 5 langkah di Taman Tumbuh, lalu buka Hari ini setiap pagi. Tur ini bisa diputar ulang kapan saja dari Pusat Informasi.",
   },
 ];
 
@@ -157,7 +157,7 @@ export function WelcomeTour({ auto, lite, name }: { auto: boolean; lite: boolean
     router.replace(pathname, { scroll: false });
   }, [fromLink, pathname, router]);
 
-  // Mulai otomatis untuk akun baru, sekali saja, di Hari ini / Playground.
+  // Mulai otomatis untuk akun baru, sekali saja, di Hari ini / Taman Tumbuh.
   useEffect(() => {
     if (!auto || (pathname !== "/today" && pathname !== "/dashboard")) return;
     let done = true;

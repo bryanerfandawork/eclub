@@ -31,6 +31,7 @@ export const ALL_IN_ONE: AioGroup[] = [
     title: "Hari ini",
     replaces: "To-do list & habit tracker",
     items: [
+      { name: "Ada kabar apa hari ini? Cerita sekali, isian tersaran sendiri" },
       { name: "Rencana harian + tugas tim jadi satu daftar" },
       { name: "Kebiasaan baik & jurnal syukur" },
       { name: "Laporan harian & Rapor Mingguan" },

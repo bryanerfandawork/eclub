@@ -23,10 +23,10 @@ import { BirthOverlay } from "@/components/avatar/birth-overlay";
 import { GenderAsk } from "@/components/avatar/gender-ask";
 import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
 
-export const metadata = { title: "Playground" };
+export const metadata = { title: "Taman Tumbuh" };
 
 /**
- * Playground (dulu Home) = Peta Perjalanan (Ridha, 13 Des 2026): Teman Tumbuh (avatar) + peta mimpi + wilayah SEF.
+ * Taman Tumbuh (dulu Home) = Peta Perjalanan (Ridha, 13 Des 2026): Teman Tumbuh (avatar) + peta mimpi + wilayah SEF.
  * Sengaja tanpa deretan angka. Isi harian tetap hanya di Hari ini; angka ada di Keuangan, Evaluasi & Profil.
  */
 export default async function DashboardPage() {
@@ -73,7 +73,7 @@ export default async function DashboardPage() {
       <section className="relative -mx-5 overflow-hidden rounded-b-[36px] bg-gradient-to-b from-brand-deep via-brand to-brand-deep px-5 pt-4 pb-7 text-white shadow-lift lg:-mx-10 lg:px-10 lg:pt-10">
         <div aria-hidden className="pointer-events-none absolute -top-24 -right-20 h-64 w-64 rounded-full bg-gold/20 blur-3xl" />
         <div className="relative mx-auto max-w-md">
-          <p className="text-[11px] font-bold tracking-[0.2em] text-gold uppercase">Playground</p>
+          <p className="text-[11px] font-bold tracking-[0.2em] text-gold uppercase">Taman Tumbuh</p>
           <p className="mt-1 text-sm text-white/75">{greeting()},</p>
           <h1 className="text-[28px] font-bold tracking-tight lg:text-[34px]">{firstName} 👋</h1>
           <div className="mt-4 space-y-3">

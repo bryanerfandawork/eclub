@@ -103,7 +103,7 @@ const FEATURE_GROUPS: { step: string; items: Feature[] }[] = [
     step: "Action plan & harian",
     items: [
       { icon: Crosshair, title: "Target Jualan Harian", desc: "Dari mimpi ke angka harian: berapa yang disisihkan dan berapa produk yang harus terjual hari ini.", plan: "Gratis" },
-      { icon: CalendarCheck2, title: "Asisten Hari ini", desc: "Satu halaman tiap pagi: mimpi yang diupayakan, rencana aksi & tugas aktivitas dalam satu daftar, kebiasaan, dan lapor keuangan.", plan: "Gratis + Plus" },
+      { icon: CalendarCheck2, title: "Asisten Hari ini", desc: "Satu halaman tiap pagi: tulis \"Ada kabar apa hari ini?\" lalu EClub menyarankan isian syukur, kebiasaan, rencana & uang. Rencana dan tugas aktivitas dalam satu daftar, hal yang butuh tindakan dikumpulkan jadi satu.", plan: "Gratis + Plus" },
       { icon: Heart, title: "Kebiasaan & Jurnal Syukur", desc: "Pantau kebiasaan baik setiap hari dan tutup hari dengan rasa syukur supaya semangat tetap menyala.", plan: "Gratis + Plus" },
       { icon: FolderKanban, title: "Aktivitas", desc: "Satu tempat untuk semua yang Anda jalani. Mulai sendiri (gratis) untuk rencana harian, lalu tekan Ajak tim saat butuh bantuan. Usaha, project, kuliah, komunitas, pengajian, atau buatan sendiri: bagian, tugas, checklist bergrup dengan deadline, CC & bukti wajib per poin (foto, video, link, lokasi, dll.), papan, tugas rutin yang muncul sendiri tiap hari, template siap pakai, diskusi dengan @sebut nama, bukti kerja (foto, video, dokumen) yang langsung bisa dibuka atasan tanpa minta akses, catatan rapat (siapa hadir, berapa lama, apa yang diputuskan) yang tindak lanjutnya langsung jadi tugas, laporan PDF & PowerPoint siap kirim ke atasan sekali klik, ACC atasan untuk mengecek hasil kerja, uang masuk/keluar dari tugas langsung tercatat ke buku keuangan (tim tidak melihat saldo), dan Aktivitas Induk untuk memantau semua tim dari satu layar. Anggota yang diundang boleh akun gratis.", plan: "Gratis + Plus" },
       { icon: CalendarDays, title: "Acara & Pengingat", desc: "Rapat, kajian, janji temu, atau acara keluarga: tanggal, jam, undangan, dan pengingat HP. Yang diundang boleh akun gratis.", plan: "Plus" },
@@ -114,7 +114,7 @@ const FEATURE_GROUPS: { step: string; items: Feature[] }[] = [
   {
     step: "Evaluasi & tumbuh",
     items: [
-      { icon: BarChart3, title: "Rapor Mingguan & Playground", desc: "Setiap Minggu: berapa persen rencana selesai dan mimpi mana paling maju. Playground menampilkan avatar Teman Tumbuh, peta mimpi, dan posisi SEF Anda.", plan: "Gratis" },
+      { icon: BarChart3, title: "Rapor Mingguan & Taman Tumbuh", desc: "Setiap Minggu: berapa persen rencana selesai dan mimpi mana paling maju. Taman Tumbuh menampilkan avatar Teman Tumbuh, peta mimpi, dan posisi SEF Anda.", plan: "Gratis" },
       { icon: Wallet, title: "Laba Rugi & HPP", desc: "Hitung HPP per produk, simpan daftar produk, dan lihat laba rugi otomatis yang bisa dicetak.", plan: "Gratis + Plus" },
       { icon: FileSpreadsheet, title: "Laporan Keuangan Lengkap", desc: "Arus kas, laba rugi, dan neraca otomatis dari catatan harian. Unduh Excel atau PDF.", plan: "Plus" },
       { icon: FileText, title: "CV Otomatis", desc: "Aktivitas, project, acara, kelas, dan sertifikat Anda tersusun jadi CV standar perusahaan, lengkap dengan tanggal, narasi capaian, dan analisis kelebihan. Anda yang memilih isinya, lalu simpan PDF.", plan: "Plus" },

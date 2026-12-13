@@ -15,7 +15,7 @@ const left = (until: string) => {
   return d > 0 ? `${d} hari ${h} jam` : `${h} jam ${m} menit`;
 };
 
-/** Kartu hadiah ulang tahun (Hari ini & Playground): ucapan, kode pribadi, harga coret, hitung mundur. */
+/** Kartu hadiah ulang tahun (Hari ini & Taman Tumbuh): ucapan, kode pribadi, harga coret, hitung mundur. */
 export function BirthdayCard({ g, first, showPrices }: { g: BirthdayGift; first: string; showPrices: boolean }) {
   const [, tick] = useState(0);
   useEffect(() => {
