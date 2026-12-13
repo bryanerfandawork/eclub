@@ -635,7 +635,7 @@ export default async function Home() {
               { e: "🎂", t: "Hadiah ulang tahun", d: "Di hari ulang tahun Anda: ucapan lewat WhatsApp, topi pesta untuk avatar, dan kode diskon tambahan untuk paket tahunan.", plan: "Gratis" },
               { e: "🌅", t: "Layar Mulai Hari", d: "Setiap pagi Teman Tumbuh menyapa dengan tema hari itu, misi hari ini, dan hadiah kejutan poin.", plan: "Plus" },
               { e: "🏅", t: "Lencana, Kartu Pekan Ini & Papan Juara", d: "13 lencana prestasi, ringkasan 7 hari yang bisa dibagikan ke WhatsApp, dan papan juara mingguan untuk yang mau ikut.", plan: "Gratis" },
-              { e: "🛍️", t: "Toko Avatar", d: "Tukar poin dengan peci, mahkota, kacamata, piala, dan barang lucu lain. Semua bisa mencoba; belanja dengan poin khusus Plus.", plan: "Plus" },
+              { e: "🛍️", t: "Toko Avatar & koleksi", d: "Tukar poin dengan peci, mahkota, piala, dan edisi terbatas bernomor. Lengkapi album untuk bonus, dan hadiahkan barang ke teman lewat username. Semua bisa mencoba & menerima hadiah; belanja & mengirim khusus Plus.", plan: "Plus" },
               { e: "🤲", t: "Kartu emas Jumat berkah", d: "Setiap Jumat, ajak satu teman tumbuh bersama lewat WhatsApp. Member Plus mendapat komisi dari teman yang upgrade.", plan: "Gratis + Plus" },
               { e: "👶", t: "Tumbuh dari bayi sampai sesepuh", d: "12 tahap tumbuh: bayi, batita, anak sekolah, remaja, dewasa, sampai sesepuh bijak. Naik tahap butuh konsisten DAN kemajuan mimpi, jadi perjalanannya bisa bertahun-tahun.", plan: "Gratis" },
               { e: "🎨", t: "Dandani pakai poin", d: "Mulai dari pilih laki-laki atau perempuan. Gaya rambut, hijab, warna kulit, dan baju dibuka dengan poin dari laporan harian. Plus: seluruh peta terbuka.", plan: "Gratis + Plus" },

@@ -5,7 +5,7 @@ import { createClient } from "./supabase/server";
 import { getMe } from "./me";
 import { getLimit } from "./plans";
 import { keysOf, parseAvatar, type AvatarConfig, type Gender } from "./avatar";
-import { getGrowth } from "./game-server";
+import { getAvatarShop, getGrowth } from "./game-server";
 
 export type AvatarState = {
   /** false = SQL 081 belum dijalankan (avatar tetap tampil dengan bawaan, tapi tidak bisa disimpan). */
@@ -29,9 +29,9 @@ export const getAvatarState = cache(async (): Promise<AvatarState> => {
   const { user } = await getMe();
   if (!user) return empty(parseAvatar({}, null));
   const supabase = await createClient();
-  const [p, items, g] = await Promise.all([supabase.from("profiles").select("gender, avatar").eq("id", user.id).maybeSingle(), supabase.from("avatar_items").select("item_key").eq("user_id", user.id), getGrowth()]);
+  const [p, items, g] = await Promise.all([supabase.from("profiles").select("gender, avatar").eq("id", user.id).maybeSingle(), getAvatarShop(), getGrowth()]);
   if (p.error) return empty(parseAvatar({}, null));
   const gender = p.data?.gender === "L" || p.data?.gender === "P" ? (p.data.gender as Gender) : null;
   const a = { ...parseAvatar(p.data?.avatar, gender), stage: g.stage };
-  return { ...empty(a, true, gender), owned: items.error ? [] : ((items.data ?? []) as { item_key: string }[]).map((r) => r.item_key) };
+  return { ...empty(a, true, gender), owned: items.owned };
 });

@@ -110,9 +110,9 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "toko-avatar", section: "mulai", title: "Toko Avatar & kartu emas Jumat", plan: "mix", href: "/avatar/toko",
     summary: "Belanjakan poin untuk topi, kacamata, dan barang lucu Teman Tumbuh. Setiap Jumat ada kartu emas ajak teman.",
-    steps: ["Buka Taman Tumbuh, tekan ikon tas belanja (atau tekan angka poin di kartu Misi).", "Tekan barang untuk mencoba di avatar. Semua akun bisa mencoba.", "Plus: tekan Beli. Poin berkurang, barang langsung dipakai dan jadi milik Anda selamanya.", "Tekan Pakai / Lepas untuk mengganti gaya. Satu barang untuk kepala, wajah, dan barang bawaan.", "Jumat: kartu emas muncul di Hari ini. Bagikan link ke WhatsApp. Member Plus mendapat komisi dari teman yang upgrade."],
+    steps: ["Buka Taman Tumbuh, tekan ikon tas belanja (atau tekan angka poin di kartu Misi).", "Tekan barang untuk mencoba di avatar. Semua akun bisa mencoba.", "Plus: tekan Beli. Poin berkurang, barang langsung dipakai dan jadi milik Anda selamanya.", "Tekan Pakai / Lepas untuk mengganti gaya. Satu barang untuk kepala, wajah, dan barang bawaan.", "Koleksi: setiap barang punya kelangkaan (Biasa, Langka, Epik, Legenda). Edisi terbatas bernomor dan hanya dijual pada tanggal tertentu. Lengkapi satu set di Album koleksi untuk bonus poin.", "Hadiahkan (Plus): tekan Hadiahkan ke teman, ketik username teman. Barang pindah setelah teman menekan Terima. Menerima hadiah boleh semua akun.", "Jumat: kartu emas muncul di Hari ini. Bagikan link ke WhatsApp. Member Plus mendapat komisi dari teman yang upgrade."],
     tip: "Belanja tidak menurunkan level, karena level dihitung dari semua poin yang pernah terkumpul.",
-    kw: "toko avatar belanja poin topi peci mahkota kacamata piala celengan aksesori jumat kartu emas ajak teman komisi",
+    kw: "koleksi album set edisi terbatas langka epik legenda hadiah kirim username terima toko avatar belanja poin topi peci mahkota kacamata piala celengan aksesori jumat kartu emas ajak teman komisi",
   },
   {
     id: "lencana-juara", section: "mulai", title: "Lencana, Kartu Pekan Ini & Papan Juara", plan: "free", href: "/dashboard#lencana",

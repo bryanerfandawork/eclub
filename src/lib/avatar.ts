@@ -28,21 +28,40 @@ export type AvatarConfig = {
 /** Toko Avatar (game tahap 3): 3 tempat pakai. Harga di sini = cadangan; harga resmi di tabel avatar_catalog. */
 export type WearSlot = "head" | "face" | "item";
 export type Wear = Partial<Record<WearSlot, string>>;
-export type ShopItem = { key: string; slot: WearSlot; label: string; price: number; note: string };
+export type Rarity = "biasa" | "langka" | "epik" | "legenda";
+export const RARITY: Record<Rarity, { label: string; cls: string }> = {
+  biasa: { label: "Biasa", cls: "bg-paper text-muted" },
+  langka: { label: "Langka", cls: "bg-[#E3F0FB] text-[#2F6FA8]" },
+  epik: { label: "Epik", cls: "bg-[#F1E6FA] text-[#7A3FA8]" },
+  legenda: { label: "Legenda", cls: "bg-gold-soft text-[#8A6414]" },
+};
+export type ShopItem = { key: string; slot: WearSlot; label: string; price: number; note: string; rarity: Rarity; limited?: { max: number; from?: string; until?: string; label: string } };
 export const SLOT_LABEL: Record<WearSlot, string> = { head: "Kepala", face: "Wajah", item: "Barang bawaan" };
 export const SHOP_ITEMS: ShopItem[] = [
-  { key: "peci", slot: "head", label: "Peci", price: 60, note: "Rapi untuk Jumat & kajian." },
-  { key: "bros_bunga", slot: "head", label: "Bros bunga", price: 60, note: "Manis di rambut atau hijab." },
-  { key: "topi_pet", slot: "head", label: "Topi pet", price: 90, note: "Gaya santai pengusaha muda." },
-  { key: "topi_koki", slot: "head", label: "Topi koki", price: 120, note: "Untuk pejuang usaha kuliner." },
-  { key: "topi_wisuda", slot: "head", label: "Topi wisuda", price: 250, note: "Tanda rajin belajar." },
-  { key: "mahkota", slot: "head", label: "Mahkota emas", price: 500, note: "Untuk yang paling konsisten." },
-  { key: "kacamata", slot: "face", label: "Kacamata bulat", price: 80, note: "Terlihat cerdas & fokus." },
-  { key: "kacamata_hitam", slot: "face", label: "Kacamata hitam", price: 150, note: "Percaya diri maksimal." },
-  { key: "buku", slot: "item", label: "Buku", price: 60, note: "Teman belajar setiap hari." },
-  { key: "celengan", slot: "item", label: "Celengan", price: 100, note: "Rajin menabung untuk mimpi." },
-  { key: "tas", slot: "item", label: "Tas ransel", price: 120, note: "Siap berangkat mengejar mimpi." },
-  { key: "piala", slot: "item", label: "Piala", price: 350, note: "Juara di perjalananmu sendiri." },
+  { key: "peci", slot: "head", label: "Peci", price: 60, note: "Rapi untuk Jumat & kajian.", rarity: "biasa" },
+  { key: "bros_bunga", slot: "head", label: "Bros bunga", price: 60, note: "Manis di rambut atau hijab.", rarity: "biasa" },
+  { key: "topi_pet", slot: "head", label: "Topi pet", price: 90, note: "Gaya santai pengusaha muda.", rarity: "biasa" },
+  { key: "topi_koki", slot: "head", label: "Topi koki", price: 120, note: "Untuk pejuang usaha kuliner.", rarity: "langka" },
+  { key: "topi_wisuda", slot: "head", label: "Topi wisuda", price: 250, note: "Tanda rajin belajar.", rarity: "epik" },
+  { key: "mahkota", slot: "head", label: "Mahkota emas", price: 500, note: "Untuk yang paling konsisten.", rarity: "legenda" },
+  { key: "kacamata", slot: "face", label: "Kacamata bulat", price: 80, note: "Terlihat cerdas & fokus.", rarity: "biasa" },
+  { key: "kacamata_hitam", slot: "face", label: "Kacamata hitam", price: 150, note: "Percaya diri maksimal.", rarity: "langka" },
+  { key: "buku", slot: "item", label: "Buku", price: 60, note: "Teman belajar setiap hari.", rarity: "biasa" },
+  { key: "celengan", slot: "item", label: "Celengan", price: 100, note: "Rajin menabung untuk mimpi.", rarity: "biasa" },
+  { key: "tas", slot: "item", label: "Tas ransel", price: 120, note: "Siap berangkat mengejar mimpi.", rarity: "langka" },
+  { key: "bunga_mawar", slot: "item", label: "Bunga mawar", price: 150, note: "Hadiah manis untuk teman.", rarity: "langka" },
+  { key: "piala", slot: "item", label: "Piala", price: 350, note: "Juara di perjalananmu sendiri.", rarity: "epik" },
+  { key: "bintang_perdana", slot: "item", label: "Bintang Perdana", price: 300, note: "Edisi perdana EClub, hanya sampai 31 Jan 2027.", rarity: "legenda", limited: { max: 1000, until: "2027-01-31", label: "Edisi Perdana" } },
+  { key: "ketupat", slot: "item", label: "Ketupat Lebaran", price: 200, note: "Edisi Lebaran 2027.", rarity: "epik", limited: { max: 500, from: "2027-03-01", until: "2027-04-15", label: "Edisi Lebaran" } },
+  { key: "bendera", slot: "item", label: "Bendera Merah Putih", price: 200, note: "Edisi 17 Agustus 2027.", rarity: "epik", limited: { max: 500, from: "2027-08-01", until: "2027-08-31", label: "Edisi Kemerdekaan" } },
+];
+
+/** Album koleksi: lengkapi satu set → bonus poin sekali (game_claims kind set_<key>). */
+export const SETS: { key: string; label: string; emoji: string; items: string[]; bonus: number }[] = [
+  { key: "pelajar", label: "Set Pelajar", emoji: "🎓", items: ["buku", "tas", "kacamata", "topi_wisuda"], bonus: 50 },
+  { key: "pengusaha", label: "Set Pengusaha", emoji: "💼", items: ["topi_pet", "celengan", "kacamata_hitam", "piala"], bonus: 50 },
+  { key: "juara", label: "Set Juara", emoji: "🏆", items: ["mahkota", "piala", "bintang_perdana"], bonus: 50 },
+  { key: "lebaran", label: "Set Lebaran", emoji: "🌙", items: ["peci", "bros_bunga", "ketupat"], bonus: 50 },
 ];
 const ITEM_KEYS = new Set(SHOP_ITEMS.map((i) => i.key));
 export const itemOf = (key: string | undefined) => SHOP_ITEMS.find((i) => i.key === key);

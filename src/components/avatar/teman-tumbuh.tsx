@@ -374,6 +374,39 @@ function HeldItem({ k, up }: { k: string; up: boolean }) {
           <rect x={x - 4} y={y - 1} width="10" height="6" rx="2" fill={shade(GOLD, -0.15)} />
         </g>
       );
+    case "bunga_mawar":
+      return (
+        <g>
+          <path d={`M${x} ${y + 9} L${x} ${y - 4}`} stroke="#3F8A4A" strokeWidth="1.8" />
+          <path d={`M${x} ${y + 2} Q${x + 6} ${y - 1} ${x + 7} ${y + 4} Q${x + 3} ${y + 5} ${x} ${y + 2} Z`} fill="#5DAA62" />
+          <circle cx={x} cy={y - 7} r="5.4" fill="#D94A5E" stroke="#A82D40" strokeWidth=".8" />
+          <path d={`M${x - 2.5} ${y - 7.5} Q${x} ${y - 10} ${x + 2.5} ${y - 7.5} Q${x} ${y - 5} ${x - 2.5} ${y - 7.5}`} fill="none" stroke="#A82D40" strokeWidth=".8" />
+        </g>
+      );
+    case "bintang_perdana":
+      return (
+        <g>
+          <path d={`M${x} ${y + 9} L${x} ${y - 2}`} stroke={shade(GOLD, -0.3)} strokeWidth="1.8" />
+          <path d={`M${x} ${y - 16} l3 6.5 l7 .8 l-5.3 4.7 l1.5 7 l-6.2 -3.6 l-6.2 3.6 l1.5 -7 l-5.3 -4.7 l7 -.8 Z`} fill={GOLD} stroke={shade(GOLD, -0.35)} strokeWidth=".9" strokeLinejoin="round" />
+          <circle cx={x - 1.5} cy={y - 9} r="1.3" fill="#fff" opacity=".7" />
+        </g>
+      );
+    case "ketupat":
+      return (
+        <g>
+          <path d={`M${x} ${y - 12} L${x + 9} ${y - 2} L${x} ${y + 8} L${x - 9} ${y - 2} Z`} fill="#9CC46B" stroke="#5E8A34" strokeWidth="1" />
+          <path d={`M${x - 4.5} ${y - 7} L${x + 4.5} ${y + 3} M${x + 4.5} ${y - 7} L${x - 4.5} ${y + 3}`} stroke="#5E8A34" strokeWidth="1" />
+          <path d={`M${x} ${y + 8} Q${x + 2} ${y + 12} ${x - 1} ${y + 14}`} stroke="#5E8A34" strokeWidth="1.2" fill="none" />
+        </g>
+      );
+    case "bendera":
+      return (
+        <g>
+          <path d={`M${x - 2} ${y + 9} L${x - 2} ${y - 18}`} stroke="#8A8A8A" strokeWidth="1.6" strokeLinecap="round" />
+          <rect x={x - 1.2} y={y - 17} width="15" height="5" fill="#D7262E" />
+          <rect x={x - 1.2} y={y - 12} width="15" height="5" fill="#FFFFFF" stroke="#E2E2E2" strokeWidth=".5" />
+        </g>
+      );
     case "piala":
       return (
         <g>

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { getAvatarState } from "@/lib/avatar-server";
-import { UNLOCK_KEYS, canUse, itemOf, keysOf, parseAvatar, unlockKey, type Gender, type UnlockField, type WearSlot } from "@/lib/avatar";
+import { SETS, UNLOCK_KEYS, canUse, itemOf, keysOf, parseAvatar, unlockKey, type Gender, type UnlockField, type WearSlot } from "@/lib/avatar";
 import type { FormState } from "./auth";
 
 const NOT_READY = "Fitur avatar belum aktif. Admin perlu menjalankan SQL 081.";
@@ -113,8 +113,9 @@ export async function wearAvatarItem(slot: WearSlot, key: string | null): Promis
   const { supabase, id } = await uid();
   if (!id) return { ok: false, error: "Sesi berakhir. Silakan masuk lagi." };
   if (key) {
-    const { data } = await supabase.from("avatar_items").select("item_key").eq("user_id", id).eq("item_key", key).maybeSingle();
-    if (!data) return { ok: false, error: "Beli barangnya dulu." };
+    const full = await supabase.from("avatar_items").select("item_key, active").eq("user_id", id).eq("item_key", key).maybeSingle();
+    const row = full.error ? (await supabase.from("avatar_items").select("item_key").eq("user_id", id).eq("item_key", key).maybeSingle()).data : full.data;
+    if (!row || (row as { active?: boolean }).active === false) return { ok: false, error: "Barang ini belum/tidak lagi milik Anda." };
   }
   const { data: p, error: e1 } = await supabase.from("profiles").select("avatar").eq("id", id).maybeSingle();
   if (e1) return { ok: false, error: NOT_READY };
@@ -143,4 +144,53 @@ export async function buyUnlock(key: string): Promise<ShopResult> {
   }
   revalidatePath("/avatar");
   return { ok: true, left: (data as { left?: number } | null)?.left };
+}
+
+const rpcError = (e: { message: string }, sql: string) => (/does not exist|schema cache/i.test(e.message) ? `Fitur ini aktif setelah admin menjalankan SQL ${sql}.` : e.message.replace(/^.*?:\s*/, "") || "Gagal.");
+
+/** Kirim barang koleksi ke username (Plus). Penerima menekan Terima dulu (SQL 088). */
+export async function sendGift(key: string, username: string, note: string): Promise<ShopResult & { to?: string }> {
+  if (isDemoMode) return { ok: false, error: "Mode demo." };
+  if (!itemOf(key)) return { ok: false, error: "Barang tidak ditemukan." };
+  const u = username.trim().replace(/^@/, "");
+  if (!/^[A-Za-z0-9_.]{2,40}$/.test(u)) return { ok: false, error: "Tulis username teman Anda (tanpa spasi)." };
+  const { supabase, id } = await uid();
+  if (!id) return { ok: false, error: "Sesi berakhir. Silakan masuk lagi." };
+  const { data, error } = await supabase.rpc("gift_send", { p_key: key, p_username: u, p_note: note.slice(0, 120) || null });
+  if (error) return { ok: false, error: rpcError(error, "088") };
+  revalidatePath("/avatar/toko");
+  return { ok: true, to: (data as { to?: string } | null)?.to };
+}
+
+/** Terima / tolak hadiah (penerima), atau batalkan kiriman (pengirim, accept = false). */
+export async function answerGift(giftId: string, accept: boolean): Promise<ShopResult> {
+  if (isDemoMode) return { ok: false, error: "Mode demo." };
+  if (!/^[0-9a-f-]{36}$/i.test(giftId)) return { ok: false, error: "Hadiah tidak ditemukan." };
+  const { supabase, id } = await uid();
+  if (!id) return { ok: false, error: "Sesi berakhir. Silakan masuk lagi." };
+  const { error } = await supabase.rpc("gift_answer", { p_id: giftId, p_accept: accept });
+  if (error) return { ok: false, error: rpcError(error, "088") };
+  revalidatePath("/avatar/toko");
+  revalidatePath("/dashboard");
+  return { ok: true };
+}
+
+/** Bonus album: satu set lengkap = poin sekali seumur akun. */
+export async function claimSet(key: string): Promise<ShopResult & { points?: number }> {
+  if (isDemoMode) return { ok: false, error: "Mode demo." };
+  const set = SETS.find((x) => x.key === key);
+  if (!set) return { ok: false, error: "Set tidak ditemukan." };
+  const { supabase, id } = await uid();
+  if (!id) return { ok: false, error: "Sesi berakhir. Silakan masuk lagi." };
+  const { data: rows, error: e1 } = await supabase.from("avatar_items").select("item_key, active").eq("user_id", id).in("item_key", set.items);
+  if (e1) return { ok: false, error: "Album aktif setelah admin menjalankan SQL 088." };
+  const have = new Set(((rows ?? []) as { item_key: string; active: boolean }[]).filter((r) => r.active).map((r) => r.item_key));
+  if (!set.items.every((k) => have.has(k))) return { ok: false, error: "Lengkapi dulu semua barang di set ini." };
+  const kind = `set_${key}`;
+  const { data: before } = await supabase.from("game_claims").select("kind").eq("user_id", id).eq("kind", kind).limit(1);
+  if (before?.length) return { ok: false, error: "Bonus set ini sudah diambil." };
+  const { error } = await supabase.from("game_claims").insert({ kind, points: set.bonus });
+  if (error) return { ok: false, error: "Gagal mengambil bonus. Coba lagi." };
+  revalidatePath("/avatar/toko");
+  return { ok: true, points: set.bonus };
 }

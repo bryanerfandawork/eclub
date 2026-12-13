@@ -132,36 +132,85 @@ export const getBirthday = cache(async (): Promise<BirthdayGift | null> => {
   };
 });
 
+export type GiftIn = { id: string; item: string; from: string; note: string | null; created_at: string };
+export type GiftOut = { id: string; item: string; to: string; created_at: string };
+
 export type AvatarShop = {
   /** false = SQL 085 belum dijalankan: toko hanya bisa dilihat & dicoba. */
   ready: boolean;
+  /** SQL 088: koleksi (edisi, hadiah) aktif. */
+  collect: boolean;
   canBuy: boolean;
   owned: string[];
+  editions: Record<string, number>;
   prices: Record<string, number>;
+  /** Edisi terbatas: berapa yang sudah terjual. */
+  sold: Record<string, number>;
   earned: number;
   spent: number;
   balance: number;
+  giftsIn: GiftIn[];
+  giftsOut: GiftOut[];
+  /** Set album yang bonusnya sudah diambil. */
+  setsClaimed: string[];
 };
 
-/** Toko Avatar (SQL 085): barang milik, harga resmi, saldo poin = terkumpul - terpakai. */
+type ItemRow = { item_key: string; price: number; edition?: number | null; active?: boolean };
+
+/** Barang milik sendiri. Sebelum SQL 088 kolom active/edition belum ada: baca tanpa kolom itu. */
+async function myItems(supabase: Awaited<ReturnType<typeof createClient>>, uid: string): Promise<{ rows: ItemRow[]; collect: boolean } | null> {
+  const full = await supabase.from("avatar_items").select("item_key, price, edition, active").eq("user_id", uid);
+  if (!full.error) return { rows: (full.data ?? []) as ItemRow[], collect: true };
+  const basic = await supabase.from("avatar_items").select("item_key, price").eq("user_id", uid);
+  if (basic.error) return null;
+  return { rows: (basic.data ?? []) as ItemRow[], collect: false };
+}
+
+/** Toko Avatar (SQL 085/088): barang milik, harga resmi, saldo poin = terkumpul - terpakai, hadiah. */
 export const getAvatarShop = cache(async (): Promise<AvatarShop> => {
   const [game, limit] = await Promise.all([getGame(), getLimit("avatar_shop")]);
   const canBuy = limit !== 0;
   const fallback = Object.fromEntries(SHOP_ITEMS.map((i) => [i.key, i.price]));
-  const empty = { ready: false, canBuy, owned: [], prices: fallback, earned: game.points, spent: 0, balance: game.points };
-  if (isDemoMode) return { ...empty, owned: ["peci", "buku"], spent: 120, balance: Math.max(0, game.points - 120) };
+  const empty: AvatarShop = { ready: false, collect: false, canBuy, owned: [], editions: {}, prices: fallback, sold: {}, earned: game.points, spent: 0, balance: game.points, giftsIn: [], giftsOut: [], setsClaimed: [] };
+  if (isDemoMode) return { ...empty, owned: ["peci", "buku", "tas"], editions: {}, spent: 240, balance: Math.max(0, game.points - 240), sold: { bintang_perdana: 128 } };
   const me = await getMe();
   if (!me.user || !game.ready) return empty;
   const supabase = await createClient();
-  const [cat, own] = await Promise.all([
+  const [cat, items, gin, gout, sup, sets] = await Promise.all([
     supabase.from("avatar_catalog").select("key, price").eq("active", true),
-    supabase.from("avatar_items").select("item_key, price").eq("user_id", me.user.id),
+    myItems(supabase, me.user.id),
+    supabase.from("avatar_gifts").select("id, item_key, from_user, note, created_at").eq("to_user", me.user.id).eq("status", "pending").order("created_at", { ascending: false }).limit(20),
+    supabase.from("avatar_gifts").select("id, item_key, to_user, created_at").eq("from_user", me.user.id).eq("status", "pending").limit(20),
+    supabase.rpc("avatar_supply"),
+    supabase.from("game_claims").select("kind").eq("user_id", me.user.id).like("kind", "set_%"),
   ]);
-  if (cat.error || own.error) return empty;
+  if (cat.error || !items) return empty;
   const prices = { ...fallback, ...Object.fromEntries(((cat.data ?? []) as { key: string; price: number }[]).map((c) => [c.key, c.price])) };
-  const rows = (own.data ?? []) as { item_key: string; price: number }[];
+  const rows = items.rows;
   const spent = rows.reduce((s, r) => s + Number(r.price), 0);
-  return { ready: true, canBuy, owned: rows.map((r) => r.item_key), prices, earned: game.points, spent, balance: Math.max(0, game.points - spent) };
+  const active = rows.filter((r) => r.active !== false);
+  // Nama pengirim/penerima: nama depan saja.
+  const ids = [...new Set([...((gin.data ?? []) as { from_user: string }[]).map((g) => g.from_user), ...((gout.data ?? []) as { to_user: string }[]).map((g) => g.to_user)])];
+  const names: Record<string, string> = {};
+  if (ids.length) {
+    const { data } = await supabase.from("profiles").select("id, full_name, username").in("id", ids);
+    for (const p of (data ?? []) as { id: string; full_name: string | null; username: string | null }[]) names[p.id] = (p.full_name || "").split(" ")[0] || p.username || "Teman";
+  }
+  return {
+    ready: true,
+    collect: items.collect,
+    canBuy,
+    owned: active.map((r) => r.item_key),
+    editions: Object.fromEntries(active.filter((r) => r.edition).map((r) => [r.item_key, Number(r.edition)])),
+    prices,
+    sold: sup.error ? {} : Object.fromEntries(((sup.data ?? []) as { key: string; sold: number }[]).map((r) => [r.key, r.sold])),
+    earned: game.points,
+    spent,
+    balance: Math.max(0, game.points - spent),
+    giftsIn: gin.error ? [] : ((gin.data ?? []) as { id: string; item_key: string; from_user: string; note: string | null; created_at: string }[]).map((g) => ({ id: g.id, item: g.item_key, from: names[g.from_user] ?? "Teman", note: g.note, created_at: g.created_at })),
+    giftsOut: gout.error ? [] : ((gout.data ?? []) as { id: string; item_key: string; to_user: string; created_at: string }[]).map((g) => ({ id: g.id, item: g.item_key, to: names[g.to_user] ?? "Teman", created_at: g.created_at })),
+    setsClaimed: sets.error ? [] : ((sets.data ?? []) as { kind: string }[]).map((r) => r.kind.slice(4)),
+  };
 });
 
 export type BoardRow = { rank: number; name: string; avatar: AvatarConfig; points: number; me: boolean };
