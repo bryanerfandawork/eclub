@@ -16,6 +16,7 @@ import { lineCtx, syncRepeatInstance, syncRuleFromTask, todayInstance } from "@/
 import type { TaskItem } from "@/lib/team";
 import { moneyOn, type WsMoney } from "@/lib/ws-money";
 import type { FormState } from "./auth";
+import { cleanLink, safePath } from "@/lib/safe-path";
 
 const DEMO = "Mode demo: data belum bisa disimpan.";
 const NO_SQL = "Fitur tim belum aktif. Jalankan SQL 024 dulu.";
@@ -443,7 +444,7 @@ export async function setTaskStatus(f: FormData) {
   const { data: t } = await supabase.from("ws_tasks").select("*, workspaces(*)").eq("id", id).maybeSingle();
   if (!t) return;
   // Bukti selesai (SQL 028): link hasil kerja dan/atau rangkuman.
-  const link = str(f, "proof_link", 500);
+  const link = cleanLink(str(f, "proof_link", 500));
   const note = str(f, "proof_note", 2000);
   const proof = to === "done" && "proof_link" in t ? { ...(f.has("proof_link") ? { proof_link: link || null } : {}), ...(f.has("proof_note") ? { proof_note: note || null } : {}) } : {};
   const wsRow = t.workspaces as { name: string; owner_id: string; require_proof?: boolean; solo?: boolean } | null;
@@ -531,7 +532,7 @@ export async function finishTask(_: FormState, f: FormData): Promise<FormState> 
   if (t.status === "review") return { error: "Tugas ini sudah dikirim dan sedang menunggu ACC atasan." };
   if (t.status === "done") return { error: "Tugas ini sudah selesai." };
   const w = t.workspaces as { require_proof?: boolean } | null;
-  const link = str(f, "proof_link", 500);
+  const link = cleanLink(str(f, "proof_link", 500));
   const note = str(f, "proof_note", 2000);
   const { data: its } = await supabase.from("ws_task_items").select("*").eq("task_id", id);
   const items = (its ?? []) as TaskItem[];
@@ -814,7 +815,7 @@ export async function taskTimer(f: FormData) {
   revalidatePath(`/tim/${t.workspace_id}/tugas/${id}`);
   const msg = error ? (error.code === "P0001" ? error.message : "Timer aktif setelah SQL 076 dijalankan.") : op === "pause" ? "Timer dijeda ⏸" : "Timer berjalan lagi ⏱️";
   const back = str(f, "back", 300);
-  if (back.startsWith("/") && !back.startsWith("//")) redirect(`${back}${back.includes("?") ? "&" : "?"}pesan=${encodeURIComponent(msg)}`);
+  if (back && safePath(back, "") === back) redirect(`${back}${back.includes("?") ? "&" : "?"}pesan=${encodeURIComponent(msg)}`);
   redirect(`/tim/${t.workspace_id}/tugas/${id}?pesan=${encodeURIComponent(msg)}#waktu`);
 }
 

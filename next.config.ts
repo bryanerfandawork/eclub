@@ -7,6 +7,24 @@ const nextConfig: NextConfig = {
   // Unggah gambar QRIS (maks 2 MB) lewat server action.
   experimental: { serverActions: { bodySizeLimit: "3mb" } },
   // Nama tes di tampilan: "Tes Gaya Diri". Tautan lama /disc tetap jalan.
+  // Header keamanan dasar untuk semua halaman (tidak mengubah tampilan):
+  // HSTS = selalu pakai https; nosniff; tidak boleh ditanam di situs lain (anti clickjacking);
+  // referrer dibatasi; kamera/mikrofon/lokasi hanya untuk EClub sendiri (kasir scan QR, foto nota, check-in lokasi).
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Strict-Transport-Security", value: "max-age=31536000" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=(self), payment=(), usb=(), interest-cohort=()" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'" },
+        ],
+      },
+    ];
+  },
   async redirects() {
     return [{ source: "/disc", destination: "/gaya-diri", permanent: true }];
   },

@@ -4,6 +4,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
+import { safePath } from "@/lib/safe-path";
 import { autoJoinInvite, inviteCodeFrom } from "@/lib/invite-join";
 
 export type FormState = { error?: string; message?: string } | undefined;
@@ -27,7 +28,7 @@ export async function signIn(_: FormState, formData: FormData): Promise<FormStat
   const jar = await cookies();
   const next = jar.get("eclub_next")?.value;
   if (next) jar.delete("eclub_next");
-  redirect(next && next.startsWith("/") && !next.startsWith("//") ? next : "/mulai");
+  redirect(safePath(next, "/mulai"));
 }
 
 export async function signUp(_: FormState, formData: FormData): Promise<FormState> {

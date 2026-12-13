@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { autoJoinInvite, inviteCodeFrom } from "@/lib/invite-join";
+import { safePath } from "@/lib/safe-path";
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
@@ -16,7 +17,7 @@ export async function GET(request: NextRequest) {
       if (viaGoogle) return googleDone(request, supabase, origin);
       // Daftar dari link undangan aktivitas: langsung jadi anggota.
       await autoJoinInvite(supabase);
-      if (next.startsWith("/") && !next.startsWith("//")) return NextResponse.redirect(`${origin}${next}`);
+      if (next && safePath(next, "") === next) return NextResponse.redirect(`${origin}${next}`);
       // Baru verifikasi email: tampilkan "akun sudah aktif" di Langkah 1.
       // Gmail Android membuka tautan di jendela Chrome kecil (Custom Tab) dengan referrer android-app://.
       const fromApp = (request.headers.get("referer") ?? "").startsWith("android-app://");
@@ -56,7 +57,7 @@ async function googleDone(request: NextRequest, supabase: Awaited<ReturnType<typ
     await recordAcquisition(user.id);
     return NextResponse.redirect(`${origin}/lengkapi`);
   }
-  const res = NextResponse.redirect(`${origin}${next && next.startsWith("/") && !next.startsWith("//") ? next : "/mulai"}`);
+  const res = NextResponse.redirect(`${origin}${safePath(next, "/mulai")}`);
   if (next) res.cookies.delete("eclub_next");
   return res;
 }

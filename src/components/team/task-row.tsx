@@ -6,6 +6,7 @@ import { daysBetween } from "@/lib/assistant";
 import { tanggalPendek as tanggal } from "@/lib/format";
 import { isLate, type TeamTask } from "@/lib/team";
 import { fmtDurShort } from "@/lib/worktime";
+import { safeHref } from "@/lib/safe-path";
 
 /** Satu baris tugas tim: centang selesai, lanjut besok, dan buka detail (komentar). */
 export function TaskRow({
@@ -94,8 +95,8 @@ export function TaskRow({
         </span>
         {meta.length > 0 && <span className={`block text-xs ${dueLate || red || returned ? "font-medium text-danger" : review ? "font-medium text-heading" : "text-muted"}`}>{meta.join(" · ")}</span>}
       </Link>
-      {(done || review) && t.proof_link && (
-        <a href={t.proof_link} target="_blank" rel="noopener noreferrer nofollow" title="Buka bukti" aria-label="Buka bukti" className="grid h-8 w-8 place-items-center rounded-full text-base hover:bg-paper">
+      {(done || review) && safeHref(t.proof_link) && (
+        <a href={safeHref(t.proof_link) ?? undefined} target="_blank" rel="noopener noreferrer nofollow" title="Buka bukti" aria-label="Buka bukti" className="grid h-8 w-8 place-items-center rounded-full text-base hover:bg-paper">
           📎
         </a>
       )}

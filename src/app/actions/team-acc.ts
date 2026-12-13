@@ -5,6 +5,7 @@ import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { pushUsers } from "@/lib/team-notify";
 import type { FormState } from "./auth";
+import { cleanLink } from "@/lib/safe-path";
 
 /* ACC atasan (SQL 066): pengaturan per aktivitas + keputusan atasan. */
 
@@ -80,7 +81,7 @@ export async function accEdit(_: FormState, f: FormData): Promise<FormState> {
   const task = str(f, "task");
   if (!isId(task)) return { error: "Tugas tidak ditemukan." };
   const supabase = await createClient();
-  const { error } = await supabase.rpc("ws_acc_edit", { p_task: task, p_note: str(f, "proof_note", 2000), p_link: str(f, "proof_link", 500) });
+  const { error } = await supabase.rpc("ws_acc_edit", { p_task: task, p_note: str(f, "proof_note", 2000), p_link: cleanLink(str(f, "proof_link", 500)) });
   if (error) {
     if (error.code === "PGRST202" || /does not exist|schema cache/i.test(error.message ?? "")) return { error: "Fitur ini aktif setelah SQL 075 dijalankan." };
     return { error: error.code === "P0001" && error.message ? error.message : "Gagal menyimpan. Coba lagi." };

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, ExternalLink, Loader2, Paperclip, UploadCloud, X } from "lucide-react";
 import { DRIVE_FOLDER, driveConfig, driveFileId, hasToken, isProofUrl, loadGis, requestToken, shareFile, uploadToDrive, type DriveConfig } from "@/lib/drive";
+import { safeHref } from "@/lib/safe-path";
 
 /**
  * Kolom bukti: tombol "Upload ke Google Drive" (file masuk ke Drive member sendiri, EClub simpan linknya)
@@ -124,7 +125,7 @@ export function DriveField({
           <Check className="h-4 w-4 shrink-0 text-success" />
           <span className="min-w-0 flex-1">
             <span className="block font-semibold text-heading">{/drive\.google\.com/.test(url) ? "Terupload ke Google Drive" : "Link bukti tersimpan"}</span>
-            <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="flex items-center gap-1 truncate text-xs font-semibold text-brand underline">
+            <a href={safeHref(url) ?? undefined} target="_blank" rel="noopener noreferrer nofollow" className="flex items-center gap-1 truncate text-xs font-semibold text-brand underline">
               Buka bukti <ExternalLink className="h-3 w-3 shrink-0" />
             </a>
           </span>

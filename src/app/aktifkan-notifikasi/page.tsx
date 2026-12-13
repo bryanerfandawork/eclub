@@ -8,6 +8,7 @@ import { getVapidPublicKey } from "@/lib/push";
 import { Logo } from "@/components/logo";
 import { signOut } from "@/app/actions/auth";
 import { EnablePush } from "./enable";
+import { safePath } from "@/lib/safe-path";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Aktifkan penyemangat pagi" };
@@ -15,7 +16,7 @@ export const metadata = { title: "Aktifkan penyemangat pagi" };
 export default async function EnablePushPage() {
   const [profile, placed, vapid] = await Promise.all([getProfile(), getAssessmentResults(PLACEMENT_KEY, 1), isDemoMode ? null : getVapidPublicKey()]);
   const saved = (await cookies()).get("eclub_next")?.value;
-  const next = saved && saved.startsWith("/") && !saved.startsWith("//") ? saved : "/dashboard";
+  const next = safePath(saved);
   const team = next.startsWith("/gabung/");
   if (!isDemoMode) {
     const supabase = await createClient();

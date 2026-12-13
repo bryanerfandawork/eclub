@@ -18,8 +18,27 @@ export async function notifyTeam(ws: string, users: (string | null | undefined)[
   after(async () => {
     const admin = createAdminClient();
     if (!admin) return;
-    const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth").in("user_id", ids);
+    // Notifikasi HP hanya untuk anggota aktivitas ini (sama seperti lonceng), bukan sembarang id yang dikirim.
+    const { data: mem } = await admin.from("workspace_members").select("user_id").eq("workspace_id", ws).in("user_id", ids);
+    const to = (mem ?? []).map((m) => m.user_id as string);
+    if (!to.length) return;
+    const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth").in("user_id", to);
     if (subs?.length) await sendPushToSubs(admin, subs, { title, body, url, tag: tag ?? `tim-${ws}` }).catch(() => 0);
+  });
+}
+
+/** Notifikasi HP undangan acara: hanya ke orang yang benar-benar tercatat sebagai tamu acara itu. */
+export function pushAgendaGuests(agenda: string, users: (string | null | undefined)[], title: string, body: string, url: string) {
+  const ids = [...new Set(users.filter((u): u is string => !!u))];
+  if (!ids.length) return;
+  after(async () => {
+    const admin = createAdminClient();
+    if (!admin) return;
+    const { data: g } = await admin.from("agenda_guests").select("user_id").eq("agenda_id", agenda).in("user_id", ids);
+    const to = (g ?? []).map((x) => x.user_id as string);
+    if (!to.length) return;
+    const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth").in("user_id", to);
+    if (subs?.length) await sendPushToSubs(admin, subs, { title, body, url, tag: url }).catch(() => 0);
   });
 }
 
