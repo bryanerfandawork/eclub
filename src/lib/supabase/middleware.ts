@@ -37,9 +37,11 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Kecepatan: getClaims() memeriksa tanda tangan token login langsung di server (tanpa bertanya ke
+  // server login Supabase setiap kali pindah halaman). Sesi yang kedaluwarsa tetap diperbarui otomatis.
+  // Bila proyek masih memakai kunci lama (HS256), Supabase otomatis kembali ke getUser().
+  const { data: claimData } = await supabase.auth.getClaims();
+  const user = claimData?.claims?.sub ? { id: claimData.claims.sub } : null;
 
   const path = request.nextUrl.pathname;
   const redirectTo = (to: string, search = "") => {
@@ -58,7 +60,10 @@ export async function updateSession(request: NextRequest) {
     if (PROTECTED.some((p) => path === p || path.startsWith(p + "/"))) return redirectTo("/masuk", "?next=" + encodeURIComponent(path));
   }
   if (user) {
-    if (AUTH_PAGES.includes(path) || path === "/") return redirectTo("/mulai");
+    // Setup 5 langkah sudah selesai (cookie dari /mulai): langsung ke Hari ini, tanpa mampir ke /mulai.
+    const start = request.cookies.get("eclub_start")?.value === "today" ? "/today" : "/mulai";
+    if (AUTH_PAGES.includes(path) || path === "/") return redirectTo(start);
+    if (path === "/mulai" && start === "/today") return redirectTo("/today");
     // Member yang membuka link pratinjau langsung diarahkan ke versi di dalam aplikasi.
     const app = PUBLIC_PREVIEW.find(([, to]) => path === to || path.startsWith(to + "/"));
     if (app) return redirectTo(app[0] + path.slice(app[1].length));

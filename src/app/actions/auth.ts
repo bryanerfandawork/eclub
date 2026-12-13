@@ -80,6 +80,8 @@ export async function signOut() {
     const supabase = await createClient();
     await supabase.auth.signOut();
   }
+  // Lupakan "langsung ke Hari ini" supaya akun lain di HP yang sama mulai dari /mulai.
+  (await cookies()).delete("eclub_start");
   redirect("/");
 }
 

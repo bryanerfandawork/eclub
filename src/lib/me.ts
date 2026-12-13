@@ -20,14 +20,16 @@ export type Me = {
 /** Satu kali cek login + satu kali baca profil per permintaan (dipakai layout, getProfile, getAccount). */
 export const getMe = cache(async (): Promise<Me> => {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { user: null, row: null };
+  // Kecepatan: token login diperiksa langsung (getClaims), tidak perlu bertanya ke server login setiap halaman.
+  const { data: claimData } = await supabase.auth.getClaims();
+  const c = claimData?.claims;
+  if (!c?.sub) return { user: null, row: null };
   const { data } = await supabase
     .from("profiles")
-    .select("full_name, segment, success_definition, role, plan, plan_expires_at, whatsapp, birth_date, regency")
-    .eq("id", user.id)
+    .select("full_name, segment, success_definition, role, plan, plan_expires_at, whatsapp, birth_date, regency, created_at")
+    .eq("id", c.sub)
     .maybeSingle();
-  return { user: { id: user.id, email: user.email ?? "", full_name: (user.user_metadata?.full_name as string | undefined) ?? null, created_at: user.created_at ?? null }, row: (data as Me["row"]) ?? null };
+  const { created_at, ...row } = (data ?? {}) as NonNullable<Me["row"]> & { created_at?: string | null };
+  const meta = (c.user_metadata ?? {}) as { full_name?: string };
+  return { user: { id: c.sub, email: (c.email as string | undefined) ?? "", full_name: meta.full_name ?? null, created_at: created_at ?? null }, row: data ? (row as Me["row"]) : null };
 });
