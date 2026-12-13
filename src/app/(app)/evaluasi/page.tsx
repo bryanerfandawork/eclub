@@ -16,6 +16,8 @@ import { AskAi } from "@/components/ai/ask-ai";
 import { ProTeaser } from "@/components/ai/pro-teaser";
 import { aiConfigured } from "@/lib/ai";
 import { getAccount, isAdmin } from "@/lib/plans";
+import { getLastReview } from "@/lib/overview-server";
+import { tanggalPendek } from "@/lib/format";
 
 export const metadata = { title: "Evaluasi Berkala" };
 
@@ -117,7 +119,7 @@ export default async function EvaluasiPage() {
         {ready ? (
           <>
             <p className="text-lg font-bold text-success">✓ Anda siap menjalankan ritme ini</p>
-            <p className="mx-auto mt-1 max-w-md text-sm text-muted">Mulai hari ini, cukup buka halaman Hari ini setiap hari: centang rencana & tugas, kebiasaan, syukur, lalu lapor keuangan.</p>
+            <p className="mx-auto mt-1 max-w-md text-sm text-muted">Mulai hari ini, cukup buka halaman Hari ini setiap hari: centang rencana & tugas, kebiasaan, syukur, lalu lapor keuangan. Setiap laporan = makanan untuk Teman Tumbuh Anda di Home.</p>
             <Link href="/today" className="btn-primary mt-4 py-3">
               Buka Hari ini <ArrowRight className="h-4 w-4" />
             </Link>
@@ -125,10 +127,10 @@ export default async function EvaluasiPage() {
         ) : (
           <>
             <p className="text-lg font-bold">Siap menjalankan ritme ini?</p>
-            <p className="mx-auto mt-1 max-w-md text-sm text-white/75">Dengan menekan tombol di bawah, perjalanan 5 langkah Anda selesai. Selanjutnya EClub langsung membuka halaman Hari ini: rencana, tugas, kebiasaan, dan lapor keuangan.</p>
+            <p className="mx-auto mt-1 max-w-md text-sm text-white/75">Dengan menekan tombol di bawah, perjalanan 5 langkah Anda selesai dan Teman Tumbuh (avatar) Anda bangun. Selanjutnya EClub langsung membuka halaman Hari ini: rencana, tugas, kebiasaan, dan lapor keuangan, yang sekaligus jadi makanan untuk avatar Anda.</p>
             <form action={ackStep} className="mt-4">
               <input type="hidden" name="step" value="ritme" />
-              <input type="hidden" name="next" value="/today?selesai=1" />
+              <input type="hidden" name="next" value="/dashboard" />
               <PendingButton className="btn-gold w-full py-3 sm:w-auto">Saya paham & siap rutin mengisi ✓</PendingButton>
             </form>
           </>
@@ -149,6 +151,7 @@ export default async function EvaluasiPage() {
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <ReviewForm done={doneThisWeek} />
         <aside className="space-y-4">
+          <LastReview />
           <DreamProgress title="Mimpi Anda minggu ini" />
           <div className="card p-5">
             <p className="flex items-center gap-2 font-bold text-heading">
@@ -190,5 +193,29 @@ export default async function EvaluasiPage() {
         </aside>
       </div>
     </>
+  );
+}
+
+const MOOD = ["", "😞", "😕", "😐", "🙂", "😄"];
+
+/** Rapor Mingguan terakhir (pindahan dari Home, 13 Des 2026). */
+async function LastReview() {
+  const review = await getLastReview();
+  if (!review) return null;
+  return (
+    <div className="card p-5">
+      <p className="font-bold text-heading">Rapor terakhir</p>
+      <p className="mt-0.5 text-xs text-muted">
+        {tanggalPendek(review.created_at.slice(0, 10))} · suasana hati {MOOD[review.mood]}
+      </p>
+      <p className="mt-2 text-sm text-ink">
+        <b className="text-heading">Berhasil:</b> {review.win}
+      </p>
+      {review.focus && (
+        <p className="mt-1 text-sm text-ink">
+          <b className="text-heading">Fokus:</b> {review.focus}
+        </p>
+      )}
+    </div>
   );
 }

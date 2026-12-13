@@ -20,11 +20,13 @@ import { DriveShareAll } from "@/components/drive-share-all";
 import { SalsaAvatar } from "@/components/help/salsa-avatar";
 import { UsernameForm } from "@/components/team/forms";
 import { getTeamState } from "@/lib/team";
+import { getAvatarState } from "@/lib/avatar-server";
+import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
 
 export const metadata = { title: "Profil" };
 
 export default async function ProfilePage() {
-  const [profile, account, vapid, team, settings, card] = await Promise.all([getProfile(), getAccount(), isDemoMode ? null : getVapidPublicKey(), getTeamState(), getSettings(), getMemberCard()]);
+  const [profile, account, vapid, team, settings, card, av] = await Promise.all([getProfile(), getAccount(), isDemoMode ? null : getVapidPublicKey(), getTeamState(), getSettings(), getMemberCard(), getAvatarState()]);
   // Bantuan prioritas: member Plus bisa langsung chat admin lewat WhatsApp.
   const adminWa = String(settings.admin_whatsapp ?? "").replace(/[^\d]/g, "").replace(/^0/, "62");
   const supportHref = account.plan === "plus" && adminWa ? `https://wa.me/${adminWa}?text=${encodeURIComponent(`Halo Tim EClub, saya member ${account.tier === "pro" ? "Pro AI" : "Plus"} (${profile.email}). Saya butuh bantuan:`)}` : null;
@@ -37,6 +39,8 @@ export default async function ProfilePage() {
     if (data) wa = data as WaSettings;
     const { data: b } = await supabase.from("profiles").select("birth_date, province, regency").eq("id", profile.id).maybeSingle();
     if (b) bio = b as Bio;
+    // Jenis kelamin (SQL 081). Sebelum SQL dijalankan kolomnya belum ada: pilihan disembunyikan.
+    if (av.ready) bio.gender = av.gender;
   }
   const initials = (profile.full_name || "E")
     .split(" ")
@@ -49,7 +53,13 @@ export default async function ProfilePage() {
       <PageHeader eyebrow="Profile & Settings" title="Profil saya" />
       <div className="grid gap-5 lg:grid-cols-3 lg:gap-6">
         <aside className="card h-fit p-6 text-center">
-          <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-gold-soft text-2xl font-bold text-heading">{initials}</div>
+          {/* Teman Tumbuh (avatar, SQL 081) menggantikan inisial. */}
+          <Link href="/avatar" className="group mx-auto block w-fit" aria-label={`Ubah avatar ${av.avatar.name}`}>
+            <span className="mx-auto grid h-24 w-24 place-items-center overflow-hidden rounded-full bg-gold-soft" title={initials}>
+              <TemanTumbuh a={av.avatar} mood="ceria" size={84} still className="mt-4" />
+            </span>
+            <span className="mt-1 block text-xs font-semibold text-brand group-hover:underline">Ubah avatar ({av.avatar.name})</span>
+          </Link>
           <p className="mt-4 text-lg font-bold text-heading">{profile.full_name || "Sahabat EClub"}</p>
           <p className="mt-0.5 flex items-center justify-center gap-1.5 text-sm text-muted">
             <Mail className="h-3.5 w-3.5" /> {profile.email}
@@ -105,6 +115,15 @@ export default async function ProfilePage() {
               <span className="block text-sm text-white/75">Panduan singkat tiap fitur, tanya Salsa, atau chat admin. Putar ulang tur juga di sini.</span>
             </span>
             <HelpCircle className="h-6 w-6 shrink-0 text-gold" />
+          </Link>
+          {/* Perbarui 5 langkah (pindahan dari Home, 13 Des 2026). */}
+          <Link href="/journey" className="card mb-5 flex items-center gap-4 p-5 transition hover:border-gold">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gold-soft text-2xl">🧭</span>
+            <span className="min-w-0 flex-1">
+              <b className="block text-heading">Perbarui perjalanan Anda</b>
+              <span className="mt-0.5 block text-sm text-muted">Hidup berubah? Perbarui mimpi, posisi, penghasilan, potensi & rencana per langkah. Yang mulai usang ditandai.</span>
+            </span>
+            <ChevronRight className="h-5 w-5 shrink-0 text-muted" />
           </Link>
           {card.ready && (
             <Link href="/kartu" className="mb-5 block transition hover:opacity-95">

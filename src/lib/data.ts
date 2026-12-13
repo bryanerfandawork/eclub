@@ -161,7 +161,10 @@ export const getProgressStats = cache(getProgressStatsRaw);
 async function getConsistencyRaw(): Promise<Consistency> {
   const today = todayJakarta();
   const from = todayJakarta(-90);
-  if (isDemoMode) return computeConsistency(demoDaily.filter((a) => a.done).map((a) => a.action_date), today);
+  if (isDemoMode) {
+    const done = demoDaily.filter((a) => a.done).map((a) => a.action_date);
+    return { ...computeConsistency(done, today), feed: { rencana: done.includes(today), kebiasaan: false, syukur: false, uang: false } };
+  }
   const supabase = await createClient();
   const { user } = await getMe();
   const uid = user?.id ?? "";
@@ -179,7 +182,14 @@ async function getConsistencyRaw(): Promise<Consistency> {
     ...((t.data ?? []) as { tx_date: string }[]).map((r) => r.tx_date),
     ...((c.data ?? []) as { check_date: string }[]).map((r) => r.check_date),
   ];
-  return computeConsistency(dates, today);
+  const has = (rows: unknown[] | null, k: string) => ((rows ?? []) as Record<string, string>[]).some((r) => r[k] === today);
+  const feed = {
+    rencana: has(d.data, "action_date"),
+    kebiasaan: has(h.data, "log_date"),
+    syukur: has(g.data, "entry_date"),
+    uang: has(t.data, "tx_date") || has(c.data, "check_date"),
+  };
+  return { ...computeConsistency(dates, today), feed };
 }
 export const getConsistency = cache(getConsistencyRaw);
 export const getDailyRange = cache(getDailyRangeRaw);

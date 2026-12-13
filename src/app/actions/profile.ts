@@ -69,6 +69,8 @@ export async function updateBio(_: FormState, formData: FormData): Promise<FormS
   if (!user) return { error: "Sesi berakhir. Silakan masuk lagi." };
   const { error } = await supabase.from("profiles").update({ birth_date: birth || null, province: province || null, regency: regency || null }).eq("id", user.id);
   if (error) return { error: "Gagal menyimpan. Pastikan SQL tahap 14 sudah dijalankan." };
+  const gender = String(formData.get("gender") ?? "");
+  if (gender === "L" || gender === "P") await supabase.from("profiles").update({ gender }).eq("id", user.id);
   revalidatePath("/profile");
   revalidatePath("/dashboard");
   return { message: "Data diri tersimpan." };
@@ -84,6 +86,8 @@ export async function completeOnboarding(_: FormState, formData: FormData): Prom
   const regency = String(formData.get("regency") ?? "");
   if (!wa) return { error: "Nomor WhatsApp tidak valid. Contoh: 081234567890" };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(birth) || birth > new Date().toISOString().slice(0, 10) || birth < "1920-01-01") return { error: "Isi tanggal lahir yang benar." };
+  const g = String(formData.get("gender") ?? "");
+  if (formData.has("gender_asked") && g !== "L" && g !== "P") return { error: "Pilih jenis kelamin." };
   if (!/^\d{2}$/.test(province)) return { error: "Pilih provinsi." };
   if (!/^\d{2}\.\d{2}$/.test(regency) || !regency.startsWith(province + ".")) return { error: "Pilih kota/kabupaten." };
   const supabase = await createClient();
@@ -96,6 +100,9 @@ export async function completeOnboarding(_: FormState, formData: FormData): Prom
     .update({ whatsapp: wa, wa_opt_in: formData.get("wa_opt_in") === "on", birth_date: birth, province, regency })
     .eq("id", user.id);
   if (error) return { error: "Gagal menyimpan. Coba lagi sebentar lagi." };
+  // Jenis kelamin (SQL 081) disimpan terpisah: bila SQL belum dijalankan, pendaftaran tetap jalan.
+  const gender = String(formData.get("gender") ?? "");
+  if (gender === "L" || gender === "P") await supabase.from("profiles").update({ gender }).eq("id", user.id);
   // Asal pendaftar: jawaban "Tahu EClub dari mana?" + cookie UTM (cadangan bila belum tercatat saat daftar).
   const { recordAcquisition } = await import("@/lib/acquisition-server");
   await recordAcquisition(user.id, String(formData.get("heard_from") ?? "") || null);

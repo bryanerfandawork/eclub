@@ -62,6 +62,8 @@ import { rupiah } from "@/lib/format";
 import { allInOne, PARKIR_MOTOR, perDayPrice } from "@/lib/all-in-one";
 import { assistantConfig } from "@/lib/assistant-config";
 import { WEEK_LIBUR, WEEK_TARGET } from "@/lib/consistency";
+import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
+import { defaultAvatar } from "@/lib/avatar";
 
 export const dynamic = "force-dynamic";
 
@@ -248,7 +250,7 @@ export default async function Home() {
   const driveFree = features.find((f) => f.key === "drive_upload")?.free_limit !== 0;
   const moneyFree = ((features.find((f) => f.key === "ws_money") ?? DEFAULT_FEATURES.find((f) => f.key === "ws_money"))?.free_limit ?? 0) !== 0;
   // Fitur yang tier-nya diatur di Admin > Paket (Gratis 0 = tampil "Plus").
-  const plusOnly = ["drive_upload", "ws_approval", "ws_report", "ws_money", "ws_meeting"].filter((k) => ((features.find((f) => f.key === k) ?? DEFAULT_FEATURES.find((f) => f.key === k))?.free_limit ?? null) === 0);
+  const plusOnly = ["drive_upload", "ws_approval", "ws_report", "ws_money", "ws_meeting", "avatar_game"].filter((k) => ((features.find((f) => f.key === k) ?? DEFAULT_FEATURES.find((f) => f.key === k))?.free_limit ?? null) === 0);
   const aio = allInOne(ai, plusOnly);
   const featureCount = Math.floor(aio.reduce((n, g) => n + g.items.length, 0) / 5) * 5;
   const proListM = Number(settings.pro_price_monthly) || 0;
@@ -287,6 +289,7 @@ export default async function Home() {
     "Tagihan & piutang tanpa batas dengan pengingat jatuh tempo",
     "Keuangan project: pembayaran klien & bagi laba ke mimpi",
     "Mimpi, rencana aksi harian & kebiasaan tanpa batas",
+    "Teman Tumbuh: dandani avatar (warna kulit, rambut/hijab, baju) & buka seluruh Peta Perjalanan",
     "Kas bersama / titipan: kas kantor, RT, arisan, infaq",
     "Kantong bank & e-wallet tanpa batas, grafik 6 bulan & ekspor",
     "Produk HPP tanpa batas",
@@ -306,6 +309,7 @@ export default async function Home() {
     { q: "Apakah EClub hanya untuk pengusaha?", a: "Tidak. EClub untuk siapa saja yang ingin bertumbuh: pelajar, karyawan, profesional, freelancer, maupun pemilik bisnis. Yang kami latih adalah pola pikir entrepreneur, dan kendaraannya bisa karier, usaha, investasi, atau gabungannya." },
     { q: "Kenapa menu di akun gratis lebih sedikit?", a: `Supaya mudah untuk pemula. Akun gratis memakai Tampilan Simpel: hanya menu dasar seperti Hari ini, Mimpi, Keuangan, Cek Posisi, Belajar, Komunitas, dan Profil, tanpa tombol yang membingungkan. Aktivitas tetap muncul kalau Anda diundang ke aktivitas orang lain. Penasaran fitur lainnya? Ketuk "Lihat fitur Plus" di menu. Setelah upgrade${trialCfg.enabled ? " atau selama Trial Plus" : ""}, menu lengkap langsung muncul dan semua data Anda tetap aman.` },
     { q: "Apakah versi gratis benar-benar bisa dipakai?", a: `Ya, gratis selamanya: Perjalanan 5 Langkah, Cek Posisi, Peta Income, Dream Planner, Target Jualan Harian, kalkulator HPP 3 produk, kantong tunai pribadi & usaha, Asisten Harian (3 rencana aksi baru per hari, kebiasaan tidak dihitung), Aktivitas sendiri untuk usaha, kerja, atau kuliah Anda, catat keuangan cukup diketik seperti chat (bisa banyak transaksi sekaligus), jurnal syukur, Rapor Mingguan, dan kelas gratis. Anda juga bisa ${freeProjText ? `membuat ${freeProjText} dan ` : ""}ikut aktivitas dan acara yang mengundang Anda secara gratis.` },
+    { q: "Apa itu Teman Tumbuh?", a: "Teman Tumbuh adalah avatar kartun Anda di EClub. Setiap laporan harian (rencana selesai, kebiasaan, syukur, lapor uang) jadi makanannya: makin lengkap, makin bahagia. Kalau seharian belum diisi, dia lesu, dan besok pagi segar lagi. Avatar berdiri di Peta Perjalanan: mimpi Anda jadi tujuan bergambar, langkah-langkahnya jadi jalur. Avatar lahir setelah 5 langkah setup selesai. Gratis untuk semua; Plus bisa memilih warna kulit, rambut/hijab, dan baju, serta membuka seluruh wilayah peta." },
     { q: "Bagaimana kalau saya bolong beberapa hari?", a: `Tidak apa-apa. EClub tidak menghitung "hari berturut-turut" yang hangus karena bolos sehari. Targetnya ${WEEK_TARGET} dari 7 hari per minggu dengan ${WEEK_LIBUR} jatah libur. Kalau Anda pergi 3 hari atau lebih, Anda disambut kartu "Selamat datang lagi": tugas lama dirapikan, dan cukup mulai dari 1 hal kecil. Semua catatan tetap tersimpan.` },
     { q: "Apakah akun dan data saya aman?", a: `Aman. Semua koneksi memakai https, dan data pribadi Anda (mimpi, keuangan, kebiasaan) tidak terlihat oleh member lain, termasuk pemilik aktivitas yang Anda ikuti.${process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? " Halaman daftar dan masuk juga dijaga pengaman anti robot dari Cloudflare, supaya akun palsu dan percobaan menebak kata sandi tertolak otomatis." : ""}` },
     ...(communityUrl ? [{ q: "Apakah ada grup komunitasnya?", a: "Ada, WhatsApp Community EClub Bertumbuh, gratis untuk semua member. Isinya tantangan kecil, cerita progres sesama member, dan info event. Tombol gabung ada di halaman depan ini, di Profil, dan di menu Komunitas aplikasi." }] : []),
@@ -404,7 +408,7 @@ export default async function Home() {
             )}
           </p>
           <ul className="mt-5 flex animate-rise flex-wrap justify-center gap-x-5 gap-y-1.5 text-xs text-muted lg:justify-start">
-            {[`${featureCount}+ fitur dalam 1 aplikasi`, ...(trialCfg.enabled ? [`Member aktif bisa coba Plus ${trialCfg.days} hari gratis`] : []), "Bisa di HP, tablet & laptop", ...(ai ? ["Pro AI: catat cukup lewat WhatsApp"] : [])].map((t) => (
+            {[`${featureCount}+ fitur dalam 1 aplikasi`, ...(trialCfg.enabled ? [`Member aktif bisa coba Plus ${trialCfg.days} hari gratis`] : []), "Bisa di HP, tablet & laptop", "Avatar Teman Tumbuh yang bikin semangat", ...(ai ? ["Pro AI: catat cukup lewat WhatsApp"] : [])].map((t) => (
               <li key={t} className="flex items-center gap-1.5">
                 <Check className="h-3.5 w-3.5 text-success" /> {t}
               </li>
@@ -583,6 +587,66 @@ export default async function Home() {
         <p className="mt-4 text-center text-sm text-muted">
           <Repeat className="mr-1 inline h-4 w-4 text-gold" /> Dan kembali lagi: tabungan, aksi, dan tugas yang selesai menggerakkan progres mimpi Anda.
         </p>
+      </section>
+
+      {/* Teman Tumbuh + Peta Perjalanan (13 Des 2026): bertumbuh terasa seperti main game. */}
+      <section id="teman-tumbuh" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 lg:px-10 lg:pt-28">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="eyebrow">Baru · Bertumbuh rasanya seperti main game</p>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight text-heading sm:text-4xl">Kenalkan Teman Tumbuh: avatar yang ikut bahagia setiap Anda melangkah.</h2>
+          <p className="mt-4 text-[17px] leading-relaxed text-muted">
+            Konsisten itu berat kalau sendirian. Di EClub, setiap laporan harian Anda jadi <b className="text-heading">makanan</b> untuk avatar Anda. Pagi dia ceria, kenyang kalau Anda melapor, dan lesu kalau seharian dilupakan. Mimpi Anda berubah jadi <b className="text-heading">peta bergambar</b>, dan avatar berjalan di jalurnya bersama Anda.
+          </p>
+        </div>
+        <div className="mt-12 grid items-center gap-8 lg:grid-cols-[1fr_1fr]">
+          <div className="rounded-3xl bg-gradient-to-b from-[#FFF4DD] to-[#F7DDBA] p-6 shadow-soft">
+            <div className="grid grid-cols-3 gap-2 text-center">
+              {(
+                [
+                  ["ceria", "Pagi: ceria", "P"],
+                  ["girang", "Sudah lapor: kenyang!", "L"],
+                  ["lesu", "Malam tanpa laporan: lesu", "P"],
+                ] as const
+              ).map(([m, t, g]) => (
+                <div key={m} className="flex flex-col items-center">
+                  <TemanTumbuh a={{ ...defaultAvatar(g), name: "Tumbu" }} mood={m} size={104} />
+                  <p className="mt-1 text-xs font-semibold text-heading">{t}</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-5 grid grid-cols-4 gap-2 text-center">
+              {[["🍚", "Rencana"], ["🥗", "Kebiasaan"], ["🍎", "Syukur"], ["🥛", "Lapor uang"]].map(([e, t], i) => (
+                <span key={t} className={`rounded-2xl py-2 text-[11px] font-semibold ${i < 3 ? "bg-gold text-white" : "bg-white/70 text-muted"}`}>
+                  <span className="block text-xl">{e}</span>
+                  {t}
+                </span>
+              ))}
+            </div>
+            <p className="mt-3 text-center text-xs font-semibold text-heading">4 makanan harian · makin lengkap, makin bahagia</p>
+          </div>
+          <div className="space-y-3">
+            {[
+              { e: "🗺️", t: "Mimpi jadi peta perjalanan", d: "Setiap langkah mimpi = satu titik di peta. Selesaikan langkahnya, avatar Anda ikut maju sampai ke tujuan.", plan: "Gratis" },
+              { e: "🧭", t: "Wilayah Spark sampai Spread Up", d: "Avatar berdiri di wilayah hasil Cek Posisi Anda. Wilayah berikutnya terbuka seiring Anda bertumbuh.", plan: "Gratis" },
+              { e: "🎉", t: "Avatar lahir setelah 5 langkah", d: "Selesaikan setup awal, lalu saksikan Teman Tumbuh Anda bangun dan siap menemani setiap hari.", plan: "Gratis" },
+              { e: "🎨", t: "Dandani sesuka hati", d: "Laki-laki atau perempuan, berhijab atau tidak. Plus: pilih warna kulit, rambut/hijab, baju, dan buka seluruh peta.", plan: "Plus" },
+            ].map((f) => (
+              <div key={f.t} className="card flex gap-4 p-4">
+                <span className="text-2xl">{f.e}</span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="font-bold text-heading">{f.t}</h3>
+                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${f.plan === "Plus" ? "bg-gold-soft text-brand" : "bg-success/10 text-success"}`}>{f.plan}</span>
+                  </div>
+                  <p className="mt-1 text-sm leading-relaxed text-muted">{f.d}</p>
+                </div>
+              </div>
+            ))}
+            <Link href="/daftar" className="btn-primary w-full py-3.5 text-[15px]">
+              Daftar gratis & bangunkan avatar Anda <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
       </section>
 
       {/* 4. Jangkar harga: dibanding langganan terpisah & bayar parkir */}

@@ -1,5 +1,8 @@
 "use client";
 
+import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
+import { defaultAvatar } from "@/lib/avatar";
+
 import { useEffect, useRef, useState } from "react";
 import {
   BarChart3,
@@ -10,7 +13,6 @@ import {
   FolderKanban,
   GraduationCap,
   Home,
-  TrendingUp,
   User,
   Wallet,
 } from "lucide-react";
@@ -58,10 +60,9 @@ export function DevicesMockup() {
   );
 }
 
-/* ---------- Laptop: Home (Gambaran besar) ---------- */
+/* ---------- Laptop: Home (Peta Perjalanan + Teman Tumbuh) ---------- */
 
 function Laptop() {
-  const bars = [52, 58, 61, 66, 72, 80];
   return (
     <div className="absolute" style={{ left: 150, top: 0, width: 700 }}>
       <div className="rounded-t-[22px] border-[12px] border-b-[14px] border-heading bg-heading shadow-lift">
@@ -92,12 +93,12 @@ function Laptop() {
               );
             })}
           </div>
-          {/* main */}
+          {/* main: Home = Peta Perjalanan + Teman Tumbuh */}
           <div className="flex-1 space-y-3 p-5">
             <div className="flex items-end justify-between">
               <div>
                 <p className="text-[10px] font-semibold tracking-widest text-gold uppercase">
-                  Gambaran besar
+                  Peta Perjalanan
                 </p>
                 <p className="text-[19px] font-bold text-heading">Halo, Rina</p>
               </div>
@@ -105,88 +106,47 @@ function Laptop() {
                 Plus
               </span>
             </div>
-            <div className="grid grid-cols-3 gap-3">
-              <div className="rounded-xl bg-brand p-3 text-white">
-                <p className="text-[9px] font-semibold tracking-widest text-gold uppercase">
-                  Posisi SEF
-                </p>
-                <p className="mt-1 text-[16px] font-bold">Sustain</p>
-                <p className="text-[10px] text-white/75">
-                  Level 3 · Systemation
-                </p>
-              </div>
-              <div className="rounded-xl border border-line bg-white p-3">
-                <p className="text-[9px] font-semibold tracking-widest text-gold uppercase">
-                  Rapor minggu ini
-                </p>
-                <p className="mt-1 text-[16px] font-bold text-heading">86%</p>
-                <p className="text-[10px] text-muted">
-                  12 dari 14 aksi selesai
-                </p>
-              </div>
-              <div className="rounded-xl border border-line bg-white p-3">
-                <p className="text-[9px] font-semibold tracking-widest text-gold uppercase">
-                  Mimpi terdekat
-                </p>
-                <p className="mt-1 text-[13px] font-bold text-heading">
-                  Umroh berdua
-                </p>
-                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line">
-                  <div className="h-full w-[38%] rounded-full bg-gold" />
+            <div className="grid grid-cols-[1fr_200px] gap-3">
+              <div className="space-y-2.5">
+                <div className="rounded-xl border border-line bg-white p-3">
+                  <p className="flex justify-between text-[11px] font-bold text-heading">
+                    Umroh berdua <span className="rounded-full bg-gold-soft px-1.5 text-[9px]">38%</span>
+                  </p>
+                  <div className="mt-2 flex items-center">
+                    {["done", "done", "now", "todo", "goal"].map((k, i) => (
+                      <div key={i} className="flex flex-1 items-center">
+                        {i > 0 && <span className={`h-1 flex-1 rounded-full ${k === "done" || k === "now" ? "bg-gold" : "bg-line"}`} />}
+                        <span
+                          className={`grid shrink-0 place-items-center rounded-full text-[9px] ${k === "goal" ? "h-7 w-7 rounded-lg bg-brand ring-2 ring-gold" : k === "done" ? "h-5 w-5 bg-gold text-white" : k === "now" ? "h-5 w-5 bg-white ring-2 ring-brand" : "h-5 w-5 bg-white ring-2 ring-line"}`}
+                        >
+                          {k === "goal" ? "🕋" : k === "done" ? "✓" : ""}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
+                {[
+                  ["🔥", "Spark", "bg-gold-soft"],
+                  ["⚙️", "Systemation · Anda di sini", "bg-brand text-white"],
+                  ["🔒", "Wilayah berkabut", "bg-line/60"],
+                ].map(([e, t, c]) => (
+                  <div key={t} className="flex items-center gap-2 rounded-xl border border-line bg-white p-2 text-[10px] font-semibold text-heading">
+                    <span className={`grid h-7 w-7 place-items-center rounded-lg ${c}`}>{e}</span> {t}
+                  </div>
+                ))}
               </div>
-            </div>
-            <div className="grid grid-cols-[1.4fr_1fr] gap-3">
-              <div className="rounded-xl border border-line bg-white p-3">
-                <p className="text-[9px] font-semibold tracking-widest text-gold uppercase">
-                  Kekayaan bersih
-                </p>
-                <p className="mt-0.5 text-[18px] font-bold text-heading">
-                  Rp187.450.000
-                </p>
-                <p className="flex items-center gap-1 text-[10px] text-success">
-                  <TrendingUp className="h-3 w-3" /> naik 11% dalam 6 bulan
-                </p>
-                <div className="mt-2 flex h-[92px] items-end gap-2.5">
-                  {bars.map((h, i) => (
-                    <div
-                      key={i}
-                      className="flex flex-1 flex-col items-center gap-1"
-                    >
-                      <div
-                        className={`w-full rounded-t-md ${i === bars.length - 1 ? "bg-brand" : "bg-brand/25"}`}
-                        style={{ height: h }}
-                      />
-                      <span className="text-[8px] text-muted">
-                        {["Jul", "Agu", "Sep", "Okt", "Nov", "Des"][i]}
-                      </span>
-                    </div>
+              <div className="flex flex-col items-center rounded-xl bg-gradient-to-b from-[#FFF4DD] to-[#F7DDBA] p-3">
+                <p className="w-full text-[9px] font-bold tracking-widest text-brand uppercase">Teman Tumbuh</p>
+                <p className="mt-1 rounded-lg bg-white px-2 py-1 text-center text-[9px] text-ink">Kenyang! Terima kasih, Rina ✨</p>
+                <MiniAvatar />
+                <div className="mt-1 grid w-full grid-cols-4 gap-1 text-center text-[13px]">
+                  {["🍚", "🥗", "🍎", "🥛"].map((f, i) => (
+                    <span key={f} className={`rounded-md py-0.5 ${i < 3 ? "bg-gold" : "bg-white/70 opacity-50"}`}>{f}</span>
                   ))}
                 </div>
-              </div>
-              <div className="space-y-2 rounded-xl border border-line bg-white p-3 text-[10px]">
-                <p className="text-[9px] font-semibold tracking-widest text-gold uppercase">
-                  Perbarui perjalanan
+                <p className="mt-1.5 flex items-center gap-1 text-[9px] font-bold text-heading">
+                  <Flame className="h-3 w-3 text-[#E07A3F]" /> 12 hari konsisten
                 </p>
-                {[
-                  ["Mimpi", true],
-                  ["Kondisi", true],
-                  ["Potensi", true],
-                  ["Action Plan", false],
-                  ["Evaluasi", false],
-                ].map(([t, ok]) => (
-                  <p
-                    key={t as string}
-                    className="flex items-center gap-1.5 text-ink"
-                  >
-                    {ok ? (
-                      <CheckCircle2 className="h-3 w-3 text-success" />
-                    ) : (
-                      <Circle className="h-3 w-3 text-line" />
-                    )}{" "}
-                    {t as string}
-                  </p>
-                ))}
               </div>
             </div>
           </div>
@@ -352,4 +312,8 @@ function Phone() {
       </div>
     </div>
   );
+}
+
+function MiniAvatar() {
+  return <TemanTumbuh a={{ ...defaultAvatar("P"), name: "Tumbu" }} mood="girang" size={92} />;
 }

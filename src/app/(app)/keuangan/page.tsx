@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { NetWorthTrend } from "@/components/finance/networth-trend";
 import { AskAi } from "@/components/ai/ask-ai";
 import { BarChart3, ChevronLeft, ChevronRight, Download, Lock, Plus, Settings2, ShieldCheck, Users } from "lucide-react";
 import { PocketBadge } from "@/components/finance/pocket-badge";
@@ -297,6 +299,12 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
           </span>
           <ChevronRight className="h-4 w-4 text-muted" />
         </Link>
+      )}
+      {/* Kekayaan bersih + tren 6 bulan (pindahan dari Home, 13 Des 2026). */}
+      {view.key === "" && (
+        <Suspense fallback={null}>
+          <NetWorthTrend />
+        </Suspense>
       )}
       {view.key === "" && (
         <div className="mt-3 grid grid-cols-2 gap-3">

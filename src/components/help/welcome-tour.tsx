@@ -52,7 +52,7 @@ const STEPS: Step[] = [
   {
     targets: ["/dashboard", "menu-strip", "menu"],
     title: "Home",
-    body: ({ viaMenu }) => (viaMenu ? "Home ada di daftar menu ini. " : "") + "Tempat melihat gambaran besar: statistik 30 hari, posisimu di peta SEF, dan kemajuanmu. Selama setup belum selesai, kartu 5 langkah di Home memandumu.",
+    body: ({ viaMenu }) => (viaMenu ? "Home ada di daftar menu ini. " : "") + "Rumah Teman Tumbuh, avatarmu. Setiap laporan harian jadi makanannya, dan mimpimu jadi peta perjalanan. Selama setup belum selesai, kartu 5 langkah di Home memandumu, lalu avatarmu lahir.",
   },
   {
     targets: ["/tim"],

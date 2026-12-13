@@ -89,3 +89,26 @@ button[data-busy]:not(:has(.animate-spin))::after {
 }
 /* Tombol "Mulai kerjakan": hijau mencolok supaya langsung terlihat (timer kerja, SQL 076). */
 @utility btn-start { @apply btn bg-success text-white shadow-md ring-4 ring-success/20 hover:brightness-110; }
+
+/* Teman Tumbuh (avatar, SQL 081): gerak halus sesuai suasana hati + momen "lahir". */
+@keyframes avbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes avhop { 0%, 100% { transform: translateY(0) scale(1); } 30% { transform: translateY(-10px) scale(1.02, .98); } 55% { transform: translateY(0) scale(1.03, .97); } }
+@keyframes avsway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+@keyframes avtwinkle { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+@keyframes avdawn { from { background-color: #120606; } to { background-color: #fbf6ee; } }
+@keyframes avwake { 0% { filter: brightness(0) blur(2px); transform: scale(.85); opacity: .6; } 60% { filter: brightness(0.4); } 100% { filter: none; transform: scale(1); opacity: 1; } }
+@keyframes avglow { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
+@keyframes avconfetti { from { transform: translateY(-20vh) rotate(0); opacity: 1; } to { transform: translateY(110vh) rotate(540deg); opacity: .8; } }
+.av-bob { animation: avbob 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+.av-hop { animation: avhop 1.6s ease-in-out infinite; transform-origin: 50% 100%; }
+.av-sway { animation: avsway 4.5s ease-in-out infinite; transform-origin: 50% 100%; }
+.av-twinkle { animation: avtwinkle 1.4s ease-in-out infinite; }
+.av-dawn { animation: avdawn 2.6s ease-in .2s both; }
+.av-wake { animation: avwake 2.6s ease-out .4s both; }
+.av-glow { animation: avglow 1.6s ease-out 1.6s both; }
+.av-later { animation: rise .6s cubic-bezier(0.2, 0.7, 0.2, 1) 2.6s both; }
+.av-confetti { animation: avconfetti 3.2s linear 2.4s both; }
+@media (prefers-reduced-motion: reduce) {
+  .av-bob, .av-hop, .av-sway, .av-twinkle, .av-confetti { animation: none; }
+  .av-dawn, .av-wake, .av-glow, .av-later { animation-duration: .01s; animation-delay: 0s; }
+}
