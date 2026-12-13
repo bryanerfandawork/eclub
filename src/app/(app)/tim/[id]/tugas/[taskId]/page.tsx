@@ -330,6 +330,11 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                     📎 {/drive\.google\.com/.test(t.proof_link ?? "") ? "Buka bukti di Google Drive" : "Buka link bukti"}
                   </a>
                 )}
+                {manage && (
+                  <Link href={`/bukti?task=${t.id}`} className="mt-2 block text-xs font-semibold text-brand">
+                    Backup bukti tugas ini ke Drive saya ›
+                  </Link>
+                )}
               </div>
             )}
             {manage && (

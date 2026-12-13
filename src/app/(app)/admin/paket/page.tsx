@@ -9,6 +9,8 @@ import { assistantConfig } from "@/lib/assistant-config";
 import { AiPersonaForm } from "./ai-persona-form";
 import { AI_PERSONA_DEFAULT, aiFlagOn } from "@/lib/ai";
 import { waWebhookUrl } from "@/lib/wa-inbox";
+import { DriveEclubStatus } from "./drive-eclub-status";
+import { googleDriveClientId } from "@/lib/plans";
 
 export const metadata = { title: "Admin · Paket" };
 
@@ -40,6 +42,7 @@ export default async function AdminPlans() {
           ]}
         />
       )}
+      {account.role === "super_admin" && <DriveEclubStatus clientId={!!googleDriveClientId(settings)} apiKey={!!String(settings.google_api_key ?? "").trim()} />}
       {account.role === "super_admin" && <BrandForm logo={String(settings.logo_url ?? "")} logoDark={String(settings.logo_dark_url ?? "")} icon={String(settings.icon_url ?? "")} />}
       {account.role === "super_admin" && <QrisForm current={String(settings.qris_image_url ?? "")} />}
       {account.role === "super_admin" && <AssistantForm {...assistantConfig(settings)} goldBuy={Number(settings.gold_antam_buy) || 0} goldBuyback={Number(settings.gold_antam_buyback) || 0} goldDate={String(settings.gold_antam_date ?? "")} />}

@@ -467,7 +467,9 @@ export default async function WorkspacePage({
                     : ws.auto_archive === "now"
                       ? "Tugas yang selesai (dan sudah di-ACC bila perlu ACC) langsung pindah ke sini."
                       : "Tugas yang selesai (dan sudah di-ACC bila perlu ACC), dibatalkan, atau terlewat pindah ke sini sendiri keesokan harinya."}{" "}
-                  Tidak terhapus: tetap dihitung di Progres dan ikut di <Link href={`/tim/${id}/laporan`} className="font-semibold text-brand">Laporan siap unduh ›</Link>
+                  Tidak terhapus: tetap dihitung di Progres dan ikut di <Link href={`/tim/${id}/laporan`} className="font-semibold text-brand">Laporan siap unduh ›</Link>{" "}
+                  File bukti (foto, video, dokumen) dihapus 7 hari setelah diarsip:{" "}
+                  <Link href={`/bukti?ws=${id}`} className="font-semibold text-brand">Backup bukti ke Drive saya ›</Link>
                   {owner && (
                     <>
                       {" "}

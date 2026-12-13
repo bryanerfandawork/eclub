@@ -289,10 +289,10 @@ export const GUIDE: GuideArticle[] = [
     kw: "rutin berulang otomatis diskusi chat cabang divisi induk terlewat terlambat kurang poin tenggat lengkapi terima",
   },
   {
-    id: "bukti-drive", section: "aktivitas", title: "Bukti tugas & Google Drive", plan: "mix", href: "/tim",
+    id: "bukti-drive", section: "aktivitas", title: "Bukti tugas & backup ke Drive", plan: "mix", href: "/tim",
     summary: "Tugas atau poin checklist bisa wajib bukti: foto, video, dokumen, link, catatan, angka, atau lokasi.",
-    steps: ["Saat mencentang poin berbukti, isi buktinya dulu.", "Ada tombol Upload ke Google Drive? File tersimpan di Drive Anda sendiri, folder EClub › Bukti Tugas.", "Tidak ada tombolnya? Tempel link (Drive, foto, dokumen) secara manual.", "File yang diupload otomatis bisa dilihat siapa pun yang punya link (tidak bisa diubah), jadi atasan tidak perlu minta izin.", "Kalau Google menolak membuka akses (biasanya akun kantor/sekolah), bukti tidak disimpan dan EClub menunjukkan cara memperbaikinya. Paling mudah: pakai akun Gmail pribadi.", "Bukti lama masih minta izin? Buka Profil › Bukti di Google Drive › Buka akses semua bukti saya."],
-    kw: "bukti upload foto video dokumen drive google lampiran lokasi gps",
+    steps: ["Saat mencentang poin berbukti, isi buktinya dulu.", "Tekan Upload bukti: foto, video, atau dokumen tersimpan di Drive EClub dan langsung bisa dibuka atasan tanpa minta akses.", "Tidak ada tombolnya? Tempel link (Drive, YouTube, postingan) secara manual.", "Bukti tugas dihapus 7 hari setelah tugasnya diarsip, foto nota keuangan 6 bulan setelah dicatat. Ada pengingat sebelumnya.", "Mau disimpan selamanya? Buka Profil › Bukti & backup (atau tab Arsip di aktivitas), tekan Backup ke Drive saya. Tunggu sampai selesai, lalu buka link foldernya."],
+    kw: "bukti upload foto video dokumen drive google lampiran lokasi gps backup arsip hapus",
   },
   {
     id: "acara", section: "aktivitas", title: "Acara & Google Calendar", plan: "plus", href: "/tim/acara",

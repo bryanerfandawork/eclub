@@ -6,7 +6,7 @@
  * tidak bisa membaca file lain di Drive member. EClub menyimpan link-nya saja.
  */
 
-export type DriveConfig = { clientId: string | null; allowed: boolean };
+export type DriveConfig = { clientId: string | null; allowed: boolean; eclub?: boolean; apiKey?: string | null };
 
 const SCOPE = "https://www.googleapis.com/auth/drive.file";
 /** Folder induk bermerek di Drive member: EClub > Bukti Tugas / Bukti Keuangan / Bukti Lainnya. */
@@ -328,3 +328,74 @@ export async function sharedRoot(t: string, force = false): Promise<ShareResult>
 
 /** Link bukti yang boleh disimpan: hanya https. */
 export const isProofUrl = (v: string) => /^https:\/\/\S+$/.test(v.trim()) && v.trim().length <= 500;
+
+/* ---------- Upload ke Drive EClub (SQL 080): file dari HP langsung ke Google, akses dibuka EClub ---------- */
+/**
+ * Hasil: link yang bisa dibuka siapa saja (tanpa minta akses), atau null bila Drive EClub belum
+ * dihubungkan (pakai cara lama: Drive member sendiri).
+ */
+export async function uploadEclub(file: File, label: string, folder: string[] = [DRIVE_FOLDER.lain], onProgress?: (pct: number) => void): Promise<string | null> {
+  if (file.size > MAX_MB * 1024 * 1024) throw new Error(`File terlalu besar (maks ${MAX_MB} MB).`);
+  const blob = await prepare(file);
+  const type = blob.type || file.type || "application/octet-stream";
+  const name = blob !== file ? file.name.replace(/\.\w+$/, "") + ".jpg" : file.name;
+  const r = await fetch("/api/bukti/upload", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, type, size: blob.size, label, folder }) }).catch(() => null);
+  if (!r) throw new Error("Upload gagal. Cek internet lalu coba lagi.");
+  const j = (await r.json().catch(() => ({}))) as { mode?: string; uploadUrl?: string; code?: string; error?: string };
+  if (!r.ok) throw new Error(j.error ?? "Upload gagal. Coba lagi.");
+  if (j.mode !== "eclub" || !j.uploadUrl || !j.code) return null;
+
+  // Kirim file langsung ke Google (dengan persen progres untuk video).
+  await new Promise<void>((ok, fail) => {
+    const x = new XMLHttpRequest();
+    x.open("PUT", j.uploadUrl!);
+    x.setRequestHeader("Content-Type", type);
+    x.upload.onprogress = (e) => e.lengthComputable && onProgress?.(Math.round((e.loaded / e.total) * 100));
+    x.onload = () => (x.status >= 200 && x.status < 300 ? ok() : fail(new Error("Upload terputus. Coba lagi.")));
+    x.onerror = () => fail(new Error("Upload terputus. Cek internet lalu coba lagi."));
+    x.send(blob);
+  });
+
+  const d = await fetch("/api/bukti/selesai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: j.code }) }).catch(() => null);
+  const dj = (await d?.json().catch(() => ({}))) as { url?: string; error?: string } | undefined;
+  if (!d?.ok || !dj?.url) throw new Error(dj?.error ?? "File terkirim, tapi gagal membuka akses. Coba lagi.");
+  return dj.url;
+}
+
+/* ---------- Backup dari Drive EClub ke Drive pribadi ---------- */
+/** Folder "EClub Backup > <nama>" di Drive pribadi. Hasil: id + link folder. */
+export async function backupFolder(t: string, name: string): Promise<{ id: string; url: string } | null> {
+  const root = (await findFolder(t, "EClub Backup", "root")) ?? (await makeFolder(t, "EClub Backup", null));
+  if (!root) return null;
+  const sub = cleanName(name);
+  const id = (await findFolder(t, sub, root)) ?? (await makeFolder(t, sub, root));
+  return id ? { id, url: `https://drive.google.com/drive/folders/${id}` } : null;
+}
+
+/** Ambil isi file dari Drive EClub: lewat API key (file publik), cadangan lewat server (file kecil). */
+async function fetchEclubFile(f: { id: string; driveId: string }, apiKey?: string | null): Promise<Blob> {
+  if (apiKey) {
+    const r = await fetch(`https://www.googleapis.com/drive/v3/files/${f.driveId}?alt=media&key=${encodeURIComponent(apiKey)}`).catch(() => null);
+    if (r?.ok) return r.blob();
+  }
+  const r = await fetch(`/api/bukti/unduh/${f.id}`).catch(() => null);
+  if (!r?.ok) {
+    const j = (await r?.json().catch(() => ({}))) as { error?: string } | undefined;
+    throw new Error(j?.error ?? "Gagal mengambil file dari Drive EClub.");
+  }
+  return r.blob();
+}
+
+/** Salin satu bukti ke folder backup di Drive pribadi. Hasil: link file di Drive pribadi. */
+export async function backupOne(t: string, f: { id: string; driveId: string; name: string | null; mime: string | null }, folderId: string, apiKey?: string | null): Promise<string> {
+  const blob = await fetchEclubFile(f, apiKey);
+  const typed = f.mime && !blob.type ? new Blob([blob], { type: f.mime }) : blob;
+  const r = await send(t, { name: f.name || "Bukti EClub", parents: [folderId], description: "Backup bukti dari aplikasi EClub (eclub.co.id). File ini milik Anda dan hanya bisa dibuka oleh Anda, kecuali Anda membagikannya." }, typed);
+  if (!r.ok) {
+    if (r.status === 403) throw new Error("Drive Anda menolak (mungkin penuh).");
+    if (r.status === 401) throw new Error("Sesi Google habis. Tekan Backup lagi.");
+    throw new Error("Gagal menyimpan ke Drive Anda.");
+  }
+  const j = (await r.json()) as { id: string; webViewLink?: string };
+  return j.webViewLink ?? `https://drive.google.com/file/d/${j.id}/view`;
+}

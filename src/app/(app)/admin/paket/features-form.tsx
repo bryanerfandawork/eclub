@@ -166,9 +166,14 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
               <p className="mt-1 text-[11px] text-muted">Tampil di Hari ini (saat member kembali), Home, Profil, dan Komunitas.</p>
             </div>
             <div className="sm:col-span-3">
-              <label className="label">Google Client ID untuk &quot;Upload ke Google Drive&quot; <span className="font-normal text-muted">(kosong = member tempel link manual)</span></label>
+              <label className="label">Google Client ID <span className="font-normal text-muted">(upload & backup bukti ke Google Drive; kosong = tempel link manual)</span></label>
               <input name="google_drive_client_id" defaultValue={String(settings.google_drive_client_id ?? "")} className="input" placeholder="123456789-abc….apps.googleusercontent.com" />
               <p className="mt-1 text-[11px] text-muted">Dari Google Cloud › Credentials › OAuth client (Web application). Isi &quot;Authorized JavaScript origins&quot; dengan https://www.eclub.co.id dan nyalakan Google Drive API. Siapa yang boleh: baris &quot;Upload bukti ke Google Drive&quot; di tabel fitur (0 = khusus Plus).</p>
+            </div>
+            <div className="sm:col-span-3">
+              <label className="label">Google API key <span className="font-normal text-muted">(untuk backup bukti ke Drive member)</span></label>
+              <input name="google_api_key" defaultValue={String(settings.google_api_key ?? "")} className="input" placeholder="AIza…" />
+              <p className="mt-1 text-[11px] text-muted">Google Cloud › Credentials › API key. Batasi: API = Google Drive API, Website = https://www.eclub.co.id/*. Tanpa ini, backup hanya bisa untuk file kecil (≤ 4 MB).</p>
             </div>
             <div>
               <label className="label">Link gambar QRIS <span className="font-normal text-muted">(opsional)</span></label>
