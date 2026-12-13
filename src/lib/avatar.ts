@@ -19,7 +19,41 @@ export type AvatarConfig = {
   name: string;
   /** ISO waktu Teman Tumbuh "lahir" (setelah 5 langkah selesai). */
   born_at: string | null;
+  /** Barang Toko Avatar yang sedang dipakai (SQL 085). */
+  wear: Wear;
 };
+
+/** Toko Avatar (game tahap 3): 3 tempat pakai. Harga di sini = cadangan; harga resmi di tabel avatar_catalog. */
+export type WearSlot = "head" | "face" | "item";
+export type Wear = Partial<Record<WearSlot, string>>;
+export type ShopItem = { key: string; slot: WearSlot; label: string; price: number; note: string };
+export const SLOT_LABEL: Record<WearSlot, string> = { head: "Kepala", face: "Wajah", item: "Barang bawaan" };
+export const SHOP_ITEMS: ShopItem[] = [
+  { key: "peci", slot: "head", label: "Peci", price: 60, note: "Rapi untuk Jumat & kajian." },
+  { key: "bros_bunga", slot: "head", label: "Bros bunga", price: 60, note: "Manis di rambut atau hijab." },
+  { key: "topi_pet", slot: "head", label: "Topi pet", price: 90, note: "Gaya santai pengusaha muda." },
+  { key: "topi_koki", slot: "head", label: "Topi koki", price: 120, note: "Untuk pejuang usaha kuliner." },
+  { key: "topi_wisuda", slot: "head", label: "Topi wisuda", price: 250, note: "Tanda rajin belajar." },
+  { key: "mahkota", slot: "head", label: "Mahkota emas", price: 500, note: "Untuk yang paling konsisten." },
+  { key: "kacamata", slot: "face", label: "Kacamata bulat", price: 80, note: "Terlihat cerdas & fokus." },
+  { key: "kacamata_hitam", slot: "face", label: "Kacamata hitam", price: 150, note: "Percaya diri maksimal." },
+  { key: "buku", slot: "item", label: "Buku", price: 60, note: "Teman belajar setiap hari." },
+  { key: "celengan", slot: "item", label: "Celengan", price: 100, note: "Rajin menabung untuk mimpi." },
+  { key: "tas", slot: "item", label: "Tas ransel", price: 120, note: "Siap berangkat mengejar mimpi." },
+  { key: "piala", slot: "item", label: "Piala", price: 350, note: "Juara di perjalananmu sendiri." },
+];
+const ITEM_KEYS = new Set(SHOP_ITEMS.map((i) => i.key));
+export const itemOf = (key: string | undefined) => SHOP_ITEMS.find((i) => i.key === key);
+
+function parseWear(raw: unknown): Wear {
+  const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const out: Wear = {};
+  for (const slot of ["head", "face", "item"] as WearSlot[]) {
+    const k = r[slot];
+    if (typeof k === "string" && ITEM_KEYS.has(k) && itemOf(k)?.slot === slot) out[slot] = k;
+  }
+  return out;
+}
 
 export const SKINS = ["#F6D2B0", "#EBB98F", "#D69C6E", "#B67A4E", "#8A5A38"];
 export const HAIRS = ["#2E211A", "#5A3A26", "#8A5A2B", "#C9A24A", "#7A7A7A", "#8B2220"];
@@ -51,6 +85,7 @@ export function defaultAvatar(gender: Gender | null): AvatarConfig {
     outfit: g === "P" ? OUTFITS[1] : OUTFITS[0],
     name: DEFAULT_NAME,
     born_at: null,
+    wear: {},
   };
 }
 
@@ -72,6 +107,7 @@ export function parseAvatar(raw: unknown, gender: Gender | null): AvatarConfig {
     outfit: pick(r.outfit, OUTFITS, d.outfit),
     name: typeof r.name === "string" && r.name.trim() ? r.name.trim().slice(0, 16) : DEFAULT_NAME,
     born_at: typeof r.born_at === "string" ? r.born_at : null,
+    wear: parseWear(r.wear),
   };
 }
 

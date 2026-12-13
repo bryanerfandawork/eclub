@@ -6,6 +6,7 @@ import { getMe } from "./me";
 import { getLimit, getSettings } from "./plans";
 import { getConsistency } from "./data";
 import { todayJakarta } from "./format";
+import { SHOP_ITEMS } from "./avatar";
 import { POINT_FULL_DAY, POINT_REPORT, levelOf, missionDone, missionsOf, morningGift, type GameState } from "./game";
 
 /**
@@ -126,4 +127,36 @@ export const getBirthday = cache(async (): Promise<BirthdayGift | null> => {
     plus: { list: plusList, after: after(plusList) },
     pro: { list: proList, after: after(proList) },
   };
+});
+
+export type AvatarShop = {
+  /** false = SQL 085 belum dijalankan: toko hanya bisa dilihat & dicoba. */
+  ready: boolean;
+  canBuy: boolean;
+  owned: string[];
+  prices: Record<string, number>;
+  earned: number;
+  spent: number;
+  balance: number;
+};
+
+/** Toko Avatar (SQL 085): barang milik, harga resmi, saldo poin = terkumpul - terpakai. */
+export const getAvatarShop = cache(async (): Promise<AvatarShop> => {
+  const [game, limit] = await Promise.all([getGame(), getLimit("avatar_shop")]);
+  const canBuy = limit !== 0;
+  const fallback = Object.fromEntries(SHOP_ITEMS.map((i) => [i.key, i.price]));
+  const empty = { ready: false, canBuy, owned: [], prices: fallback, earned: game.points, spent: 0, balance: game.points };
+  if (isDemoMode) return { ...empty, owned: ["peci", "buku"], spent: 120, balance: Math.max(0, game.points - 120) };
+  const me = await getMe();
+  if (!me.user || !game.ready) return empty;
+  const supabase = await createClient();
+  const [cat, own] = await Promise.all([
+    supabase.from("avatar_catalog").select("key, price").eq("active", true),
+    supabase.from("avatar_items").select("item_key, price").eq("user_id", me.user.id),
+  ]);
+  if (cat.error || own.error) return empty;
+  const prices = { ...fallback, ...Object.fromEntries(((cat.data ?? []) as { key: string; price: number }[]).map((c) => [c.key, c.price])) };
+  const rows = (own.data ?? []) as { item_key: string; price: number }[];
+  const spent = rows.reduce((s, r) => s + Number(r.price), 0);
+  return { ready: true, canBuy, owned: rows.map((r) => r.item_key), prices, earned: game.points, spent, balance: Math.max(0, game.points - spent) };
 });

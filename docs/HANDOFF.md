@@ -537,3 +537,9 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - **My Progress** digabung ke Evaluasi (`/evaluasi#progres`, "Progres 30 hari"). `/progress` sekarang redirect. Menu dihapus.
 - **Target Harian** (SQL `084_target_harian.sql`, tabel `daily_targets`, satu per member): Gratis = simpan target + kartu `TargetBar` di Hari ini (omzet = uang masuk usaha hari ini dari Kasir & Catat, tanpa modal/saldo awal). Plus (fitur `target_auto`) = juga jadi `ws_repeats` harian di Aktivitas pilihan (atau buat "Usaha saya" solo). Actions `src/app/actions/target.ts`, loader `src/lib/target-server.ts`.
 - **Pengingat acara**: pilihan 3 hari & 1 minggu (`REMIND_OPTS`), cron acara melihat 8 hari ke depan. Event EClub: cron harian kirim H-3, H-1, hari H (push + WA, dedupe `notification_log` kind `event_<id>_h<n>`). Acara 3 hari ke depan tampil terbuka di Hari ini.
+
+## 13 Des 2026 · Game tahap 3: Toko Avatar + kartu emas Jumat (SQL 085)
+- SQL `085_toko_avatar.sql`: `avatar_catalog` (harga resmi), `avatar_items` (milik, tanpa insert langsung), RPC `avatar_buy(key)` (Plus/staff, saldo = poin dari `game_base_points` − terpakai, advisory lock). Fitur paket `avatar_shop` (Gratis 0).
+- Katalog & gambar di kode: `SHOP_ITEMS` di `src/lib/avatar.ts` (slot head/face/item), digambar di `teman-tumbuh.tsx` (HeadItem/FaceItem/HeldItem). `profiles.avatar.wear` = barang yang dipakai; topi ulang tahun didahulukan.
+- `/avatar/toko`: coba (semua akun), beli/pakai/lepas (`buyAvatarItem`, `wearAvatarItem` di `actions/avatar.ts`). Loader `getAvatarShop()` di `game-server.ts`. Level tetap dari poin terkumpul.
+- Jumat: `GoldInvite` (`components/game/gold-invite.tsx`) di Hari ini (semua) + di Layar Mulai Hari. Plus = link afiliasi (`myShare`), Gratis = link biasa.

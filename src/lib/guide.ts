@@ -108,6 +108,13 @@ export const GUIDE: GuideArticle[] = [
     kw: "avatar game karakter teman tumbuh peta perjalanan makan lapar sedih lesu kenyang hijab warna baju gamification lahir",
   },
   {
+    id: "toko-avatar", section: "mulai", title: "Toko Avatar & kartu emas Jumat", plan: "mix", href: "/avatar/toko",
+    summary: "Belanjakan poin untuk topi, kacamata, dan barang lucu Teman Tumbuh. Setiap Jumat ada kartu emas ajak teman.",
+    steps: ["Buka Taman Tumbuh, tekan ikon tas belanja (atau tekan angka poin di kartu Misi).", "Tekan barang untuk mencoba di avatar. Semua akun bisa mencoba.", "Plus: tekan Beli. Poin berkurang, barang langsung dipakai dan jadi milik Anda selamanya.", "Tekan Pakai / Lepas untuk mengganti gaya. Satu barang untuk kepala, wajah, dan barang bawaan.", "Jumat: kartu emas muncul di Hari ini. Bagikan link ke WhatsApp. Member Plus mendapat komisi dari teman yang upgrade."],
+    tip: "Belanja tidak menurunkan level, karena level dihitung dari semua poin yang pernah terkumpul.",
+    kw: "toko avatar belanja poin topi peci mahkota kacamata piala celengan aksesori jumat kartu emas ajak teman komisi",
+  },
+  {
     id: "kartu-karakter", section: "mulai", title: "Kartu Karakter", plan: "mix", href: "/dashboard#karakter",
     summary: "Semua hasil tes Anda dalam satu kartu di Taman Tumbuh: jenis karakter, kekuatan usaha, keseimbangan hidup, dan wilayah.",
     steps: ["Buka Taman Tumbuh, gulir ke Kartu Karakter.", "Jenis karakter dari Tes Gaya Diri (Plus).", "Kekuatan usaha dari 8 Wheel Entrepreneur (Plus).", "Keseimbangan hidup dari Wheel of Life (Gratis).", "Wilayah dari Cek Posisi (Gratis).", "Slot kosong? Tekan untuk mengisi tesnya. Setelah 3 bulan muncul tanda Waktunya tes ulang."],
@@ -118,7 +125,7 @@ export const GUIDE: GuideArticle[] = [
     id: "misi-poin", section: "mulai", title: "Misi harian, poin, level & perisai", plan: "mix", href: "/today#misi",
     summary: "Setiap hari ada 3 misi kecil di Hari ini. Ambil poinnya, buka peti, naik level.",
     steps: ["Buka Hari ini: kartu Misi hari ini ada di bagian atas (muncul setelah 5 langkah setup selesai).", "Misi beres? Tekan Ambil +15. Ketiganya beres: tekan Buka peti +25.", "Poin juga datang sendiri dari laporan harian: 10 poin per jenis laporan (rencana, kebiasaan, syukur, uang) dan +20 kalau keempatnya lengkap.", "Level naik dari Tunas, Bibit Tangguh, Pohon Muda, Pohon Rindang, sampai Pohon Berbuah. Lihat di kartu avatar di Taman Tumbuh.", "Perisai api: setiap minggu mencapai 5 dari 7 hari, dapat 1 perisai (maks 3). Kalau bolos melebihi 2 hari libur seminggu, perisai terpakai otomatis dan api tidak padam.", "Plus: Layar Mulai Hari menyapa setiap pagi dengan tema hari itu dan hadiah kejutan 5 sampai 30 poin. Bisa dimatikan di Profil."],
-    tip: "Misi berganti setiap hari dengan pola tetap. Sabtu dan Minggu ada misi Beri 4 makanan lengkap. Poin nanti bisa dipakai di Toko Avatar.",
+    tip: "Misi berganti setiap hari dengan pola tetap. Sabtu dan Minggu ada misi Beri 4 makanan lengkap. Poin bisa dibelanjakan di Toko Avatar.",
     kw: "misi poin level perisai api semangat peti hadiah game layar mulai hari pagi kejutan streak",
   },
   {

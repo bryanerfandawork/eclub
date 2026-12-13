@@ -65,7 +65,7 @@ export function missionDone(key: MissionKey, feed: Feed) {
   return key === "lengkap" ? feed.rencana && feed.kebiasaan && feed.syukur && feed.uang : feed[key];
 }
 
-/** Tema Layar Mulai Hari, tetap per hari (Senin = 0). Jumat disiapkan untuk kartu emas afiliasi (tahap 3). */
+/** Tema Layar Mulai Hari, tetap per hari (Senin = 0). Jumat: kartu emas ajak teman (GoldInvite, tahap 3). */
 export const DAY_THEMES = [
   { emoji: "🚀", title: "Senin: minggu baru, semangat baru", line: "Tulis satu rencana penting minggu ini, lalu centang yang pertama hari ini." },
   { emoji: "🌱", title: "Selasa: hari bertumbuh", line: "Satu langkah kecil hari ini lebih baik dari rencana besar yang ditunda." },

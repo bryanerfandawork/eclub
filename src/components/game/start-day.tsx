@@ -6,6 +6,7 @@ import { claimGame } from "@/app/actions/game";
 import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
 import { DAY_THEMES, MISSIONS, weekdayMon, type MissionState } from "@/lib/game";
 import type { AvatarConfig } from "@/lib/avatar";
+import { GoldInvite, type Invite } from "./gold-invite";
 
 const LS = "eclub_start_day";
 
@@ -24,6 +25,7 @@ export function StartDay({
   gift,
   giftClaimed,
   hat = false,
+  invite = null,
 }: {
   a: AvatarConfig;
   first: string;
@@ -34,6 +36,8 @@ export function StartDay({
   gift: number;
   giftClaimed: boolean;
   hat?: boolean;
+  /** Jumat: kartu emas ajak teman. */
+  invite?: Invite | null;
 }) {
   const [open, setOpen] = useState(false);
   const [got, setGot] = useState<number | null>(giftClaimed ? 0 : null);
@@ -98,6 +102,12 @@ export function StartDay({
             ))}
           </ul>
         </div>
+
+        {invite && weekdayMon(day) === 4 && (
+          <div className="mt-3">
+            <GoldInvite inv={invite} compact />
+          </div>
+        )}
 
         {got === null ? (
           <button onClick={openGift} disabled={pending} className="mt-4 w-full rounded-2xl bg-gold py-3.5 text-base font-extrabold text-brand-deep shadow-soft disabled:opacity-70" data-no-busy>

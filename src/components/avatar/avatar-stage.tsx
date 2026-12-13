@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Flame, Palette, Shield } from "lucide-react";
+import { ArrowRight, Flame, Palette, Shield, ShoppingBag } from "lucide-react";
 import { TemanTumbuh } from "./teman-tumbuh";
 import { AvatarScene } from "./avatar-scene";
 import { FOODS, type AvatarConfig, type Feed, type Mood } from "@/lib/avatar";
@@ -51,6 +51,9 @@ export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game
               <Shield className="h-3.5 w-3.5 text-brand" /> {game.shields}
             </span>
           )}
+          <Link href="/avatar/toko" aria-label="Toko Avatar" className={`grid h-8 w-8 place-items-center rounded-full ${night ? "bg-white/10 hover:bg-white/20" : "bg-white/70 hover:bg-white"}`}>
+            <ShoppingBag className="h-4 w-4" />
+          </Link>
           <Link href="/avatar" aria-label="Ubah tampilan avatar" className={`grid h-8 w-8 place-items-center rounded-full ${night ? "bg-white/10 hover:bg-white/20" : "bg-white/70 hover:bg-white"}`}>
             <Palette className="h-4 w-4" />
           </Link>

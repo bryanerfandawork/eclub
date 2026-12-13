@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PageHeader } from "@/components/ui";
 import { getAvatarState } from "@/lib/avatar-server";
 import { AvatarForm } from "./form";
@@ -13,6 +14,9 @@ export default async function AvatarPage() {
         Teman Tumbuh ikut senang setiap Anda mengisi laporan harian di Hari ini, dan lesu kalau seharian belum diisi. Atur tampilannya supaya terasa milik Anda.
       </p>
       {!st.ready && <p className="mb-4 rounded-2xl bg-gold-soft px-4 py-3 text-sm text-heading">Pengaturan avatar belum bisa disimpan: admin perlu menjalankan SQL 081.</p>}
+      <Link href="/avatar/toko" className="mb-5 flex items-center justify-between rounded-2xl border border-gold/50 bg-gold-soft/40 px-4 py-3 text-sm font-semibold text-heading hover:bg-gold-soft">
+        🛍️ Toko Avatar: topi, kacamata & barang lucu dari poin <span className="text-brand">Buka ›</span>
+      </Link>
       <AvatarForm init={st.avatar} full={st.full} />
     </>
   );

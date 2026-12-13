@@ -90,6 +90,9 @@ export function TemanTumbuh({ a, mood = "ceria", size = 160, still = false, clas
       <circle cx="70.8" cy="112.6" r="1.3" fill="#fff" opacity=".6" />
       <text x="72" y="116.4" textAnchor="middle" fontSize="6" fontWeight="800" fill="#fff" fontFamily="sans-serif">E</text>
 
+      {/* Barang bawaan (Toko Avatar) */}
+      {a.wear?.item && <HeldItem k={a.wear.item} up={up} />}
+
       {/* Kepala */}
       {hijab ? (
         <>
@@ -111,6 +114,9 @@ export function TemanTumbuh({ a, mood = "ceria", size = 160, still = false, clas
         </>
       )}
 
+      {/* Topi / hiasan kepala (Toko Avatar). Topi ulang tahun didahulukan. */}
+      {!hat && a.wear?.head && <HeadItem k={a.wear.head} top={hijab ? 18 : 21} hijab={hijab} />}
+
       {/* Topi ulang tahun (hadiah ulang tahun, SQL 083) */}
       {hat && (
         <g>
@@ -129,6 +135,8 @@ export function TemanTumbuh({ a, mood = "ceria", size = 160, still = false, clas
           <ellipse cx="79" cy="72" rx="5.5" ry="3.2" fill={BLUSH} opacity=".5" />
         </>
       )}
+
+      {a.wear?.face && <FaceItem k={a.wear.face} />}
 
       {/* Tambahan suasana */}
       {mood === "girang" && (
@@ -232,4 +240,137 @@ function Face({ mood, iris }: { mood: Mood; iris: string }) {
         </>
       );
   }
+}
+
+/** Hiasan kepala Toko Avatar. top = garis atas kepala (hijab lebih tinggi). */
+function HeadItem({ k, top: t, hijab }: { k: string; top: number; hijab: boolean }) {
+  const edge = { strokeWidth: 1, strokeLinejoin: "round" as const };
+  switch (k) {
+    case "peci":
+      return (
+        <g>
+          <path d={`M41 ${t + 12} L43 ${t - 1} Q60 ${t - 5} 77 ${t - 1} L79 ${t + 12} Q60 ${t + 8} 41 ${t + 12} Z`} fill="#1F1B1A" stroke="#000" {...edge} />
+          <path d={`M42 ${t + 9} Q60 ${t + 5} 78 ${t + 9}`} stroke={GOLD} strokeWidth="1.6" fill="none" />
+          <path d={`M47 ${t + 1} Q56 ${t - 2} 64 ${t - 1}`} stroke="#fff" strokeOpacity=".25" strokeWidth="2" fill="none" strokeLinecap="round" />
+        </g>
+      );
+    case "bros_bunga": {
+      const x = hijab ? 82 : 84;
+      const y = hijab ? 40 : 34;
+      return (
+        <g>
+          {[0, 72, 144, 216, 288].map((r) => (
+            <ellipse key={r} cx={x} cy={y - 4.5} rx="3.2" ry="4.6" fill="#F29BB0" stroke="#D9668A" strokeWidth=".7" transform={`rotate(${r} ${x} ${y})`} />
+          ))}
+          <circle cx={x} cy={y} r="2.8" fill={GOLD} stroke={shade(GOLD, -0.3)} strokeWidth=".6" />
+        </g>
+      );
+    }
+    case "topi_pet":
+      return (
+        <g>
+          <path d={`M80 ${t + 11} Q100 ${t + 9} 105 ${t + 15} Q93 ${t + 20} 80 ${t + 16} Z`} fill={shade("#8B2220", -0.25)} stroke="#4A100F" {...edge} />
+          <path d={`M33 ${t + 15} Q34 ${t - 7} 60 ${t - 8} Q86 ${t - 7} 88 ${t + 15} Q60 ${t + 9} 33 ${t + 15} Z`} fill="#8B2220" stroke="#4A100F" {...edge} />
+          <circle cx="60" cy={t - 7} r="2" fill={GOLD} />
+          <path d={`M41 ${t + 2} Q48 ${t - 4} 58 ${t - 5}`} stroke="#fff" strokeOpacity=".3" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+          <text x="61" y={t + 8} textAnchor="middle" fontSize="8" fontWeight="800" fill={GOLD} fontFamily="sans-serif">E</text>
+        </g>
+      );
+    case "topi_koki":
+      return (
+        <g fill="#FFFFFF" stroke="#CFC7BC" strokeWidth="1">
+          <circle cx="46" cy={t - 4} r="9" />
+          <circle cx="74" cy={t - 4} r="9" />
+          <circle cx="60" cy={t - 9} r="11" />
+          <path d={`M42 ${t + 12} L42 ${t} L78 ${t} L78 ${t + 12} Q60 ${t + 9} 42 ${t + 12} Z`} />
+        </g>
+      );
+    case "topi_wisuda":
+      return (
+        <g>
+          <path d={`M42 ${t + 12} L42 ${t + 1} Q60 ${t + 5} 78 ${t + 1} L78 ${t + 12} Q60 ${t + 16} 42 ${t + 12} Z`} fill="#1F1B1A" stroke="#000" {...edge} />
+          <path d={`M60 ${t - 11} L95 ${t} L60 ${t + 8} L25 ${t} Z`} fill="#2B2523" stroke="#000" {...edge} />
+          <path d={`M60 ${t - 2} L90 ${t + 2} L90 ${t + 15}`} stroke={GOLD} strokeWidth="1.6" fill="none" />
+          <circle cx="90" cy={t + 16} r="2.4" fill={GOLD} />
+        </g>
+      );
+    case "mahkota":
+      return (
+        <g>
+          <path d={`M41 ${t + 11} L38 ${t - 8} L50 ${t + 1} L60 ${t - 12} L70 ${t + 1} L82 ${t - 8} L79 ${t + 11} Q60 ${t + 7} 41 ${t + 11} Z`} fill={GOLD} stroke={shade(GOLD, -0.35)} {...edge} />
+          <circle cx="60" cy={t + 4} r="2.6" fill="#E5677D" stroke="#fff" strokeWidth=".6" />
+          <circle cx="48" cy={t + 6} r="1.8" fill="#5CB3E6" />
+          <circle cx="72" cy={t + 6} r="1.8" fill="#5CB3E6" />
+          <path d={`M44 ${t + 2} L46 ${t - 3}`} stroke="#fff" strokeOpacity=".6" strokeWidth="1.4" strokeLinecap="round" />
+        </g>
+      );
+  }
+  return null;
+}
+
+/** Kacamata (Toko Avatar). */
+function FaceItem({ k }: { k: string }) {
+  if (k === "kacamata_hitam")
+    return (
+      <g>
+        <rect x="37.5" y="56" width="20" height="13" rx="5" fill="#1F1B1A" stroke="#000" strokeWidth="1" />
+        <rect x="62.5" y="56" width="20" height="13" rx="5" fill="#1F1B1A" stroke="#000" strokeWidth="1" />
+        <path d="M57.5 61 Q60 59 62.5 61" stroke="#1F1B1A" strokeWidth="2" fill="none" />
+        <path d="M41 59 L46 59 M66 59 L71 59" stroke="#fff" strokeOpacity=".5" strokeWidth="1.6" strokeLinecap="round" />
+      </g>
+    );
+  if (k === "kacamata")
+    return (
+      <g fill="#fff" fillOpacity=".18" stroke="#5A3A26" strokeWidth="1.8">
+        <circle cx="47.5" cy="62.5" r="8.5" />
+        <circle cx="72.5" cy="62.5" r="8.5" />
+        <path d="M56 61 Q60 58.5 64 61" fill="none" />
+      </g>
+    );
+  return null;
+}
+
+/** Barang di tangan kanan (Toko Avatar). */
+function HeldItem({ k, up }: { k: string; up: boolean }) {
+  const x = up ? 100 : 90;
+  const y = up ? 96 : 118;
+  switch (k) {
+    case "buku":
+      return (
+        <g transform={`rotate(-12 ${x} ${y})`}>
+          <rect x={x - 7} y={y - 9} width="14" height="18" rx="1.5" fill="#4A5D8A" stroke="#2C3A5E" strokeWidth="1" />
+          <rect x={x - 5} y={y - 7} width="10" height="3" rx="1" fill={GOLD} />
+          <path d={`M${x + 5} ${y - 9} L${x + 5} ${y + 9}`} stroke="#fff" strokeOpacity=".5" />
+        </g>
+      );
+    case "celengan":
+      return (
+        <g>
+          <ellipse cx={x + 1} cy={y} rx="9" ry="7" fill="#F29BB0" stroke="#D9668A" strokeWidth="1" />
+          <circle cx={x + 9} cy={y - 1} r="2.6" fill="#F7B7C6" stroke="#D9668A" strokeWidth=".8" />
+          <rect x={x - 2} y={y - 7.5} width="5" height="1.6" rx=".8" fill="#8B2220" />
+          <circle cx={x + 4} cy={y - 2} r=".9" fill={INK} />
+          <circle cx={x - 1} cy={y - 11} r="2.6" fill={GOLD} stroke={shade(GOLD, -0.3)} strokeWidth=".6" />
+        </g>
+      );
+    case "tas":
+      return (
+        <g>
+          <path d={`M${x - 4} ${y - 10} Q${x + 1} ${y - 16} ${x + 6} ${y - 10}`} stroke="#5A3A26" strokeWidth="2" fill="none" />
+          <rect x={x - 7} y={y - 10} width="16" height="18" rx="4" fill="#D4A53A" stroke={shade(GOLD, -0.35)} strokeWidth="1" />
+          <rect x={x - 4} y={y - 1} width="10" height="6" rx="2" fill={shade(GOLD, -0.15)} />
+        </g>
+      );
+    case "piala":
+      return (
+        <g>
+          <path d={`M${x - 7} ${y - 12} L${x + 7} ${y - 12} Q${x + 7} ${y - 1} ${x} ${y} Q${x - 7} ${y - 1} ${x - 7} ${y - 12} Z`} fill={GOLD} stroke={shade(GOLD, -0.35)} strokeWidth="1" />
+          <path d={`M${x - 7} ${y - 10} Q${x - 12} ${y - 9} ${x - 7} ${y - 4} M${x + 7} ${y - 10} Q${x + 12} ${y - 9} ${x + 7} ${y - 4}`} stroke={shade(GOLD, -0.2)} strokeWidth="1.6" fill="none" />
+          <rect x={x - 1.5} y={y} width="3" height="4" fill={shade(GOLD, -0.2)} />
+          <rect x={x - 5} y={y + 4} width="10" height="3.5" rx="1" fill="#8B2220" />
+          <path d={`M${x - 4} ${y - 10} L${x - 3} ${y - 5}`} stroke="#fff" strokeOpacity=".6" strokeWidth="1.4" strokeLinecap="round" />
+        </g>
+      );
+  }
+  return null;
 }
