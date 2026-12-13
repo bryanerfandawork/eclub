@@ -1,0 +1,74 @@
+import Link from "next/link";
+import { ArrowRight, Flame, Palette } from "lucide-react";
+import { TemanTumbuh } from "./teman-tumbuh";
+import { FOODS, type AvatarConfig, type Feed, type Mood } from "@/lib/avatar";
+
+const SKY = {
+  pagi: "from-[#FFF4DD] via-[#FDEBD0] to-[#F7DDBA] text-heading",
+  siang: "from-[#FFF9EE] via-[#FBEFD9] to-[#F3E1C3] text-heading",
+  sore: "from-[#FBE1C4] via-[#F2BE9A] to-[#E3977A] text-heading",
+  malam: "from-[#241014] via-[#3A1719] to-[#5A1F1F] text-white",
+} as const;
+
+/** Panggung Teman Tumbuh di Home: avatar + suasana hati + 4 "makanan" laporan harian hari ini. */
+export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky }: { a: AvatarConfig; mood: Mood; line: string; feed: Feed; streak: number; weekFilled: number; sky: keyof typeof SKY }) {
+  const fed = FOODS.filter((f) => feed[f.key]).length;
+  const night = sky === "malam";
+  return (
+    <section className={`relative overflow-hidden rounded-3xl bg-gradient-to-b p-5 shadow-soft lg:p-6 ${SKY[sky]}`} data-tour="avatar">
+      {night && (
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          {[12, 28, 46, 70, 84, 92].map((x, i) => (
+            <span key={x} className="av-twinkle absolute h-1 w-1 rounded-full bg-gold" style={{ left: `${x}%`, top: `${8 + ((i * 13) % 30)}%`, animationDelay: `${i * 0.3}s` }} />
+          ))}
+        </div>
+      )}
+      <div className="relative flex items-start justify-between gap-2">
+        <div>
+          <p className={`text-[11px] font-bold tracking-wider uppercase ${night ? "text-gold" : "text-brand"}`}>Teman Tumbuh</p>
+          <p className="text-xl font-extrabold">{a.name}</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${night ? "bg-white/10" : "bg-white/70"}`} title="Hari terisi berturut-turut (bolos 2 hari seminggu tidak memutus)">
+            <Flame className="h-3.5 w-3.5 text-[#E07A3F]" /> {streak} hari
+          </span>
+          <Link href="/avatar" aria-label="Ubah tampilan avatar" className={`grid h-8 w-8 place-items-center rounded-full ${night ? "bg-white/10 hover:bg-white/20" : "bg-white/70 hover:bg-white"}`}>
+            <Palette className="h-4 w-4" />
+          </Link>
+        </div>
+      </div>
+
+      <div className="relative mt-2 flex flex-col items-center">
+        <div className={`relative max-w-sm rounded-2xl px-4 py-2.5 text-center text-sm font-medium shadow-soft ${night ? "bg-white/10 text-white" : "bg-white text-ink"}`}>
+          {line}
+          <span className={`absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 ${night ? "bg-white/10" : "bg-white"}`} />
+        </div>
+        <TemanTumbuh a={a} mood={mood} size={150} className="mt-2" />
+      </div>
+
+      <div className="relative mt-3">
+        <p className={`mb-2 flex items-center justify-between text-xs font-semibold ${night ? "text-white/80" : "text-heading/80"}`}>
+          <span>Makan hari ini: {fed}/4</span>
+          <span>{weekFilled}/7 hari minggu ini</span>
+        </p>
+        <div className="grid grid-cols-4 gap-2">
+          {FOODS.map((f) => (
+            <Link
+              key={f.key}
+              href="/today"
+              className={`flex flex-col items-center rounded-2xl px-1 py-2 text-center transition ${feed[f.key] ? "bg-gold text-white shadow-soft" : night ? "bg-white/10 text-white/70 hover:bg-white/20" : "bg-white/70 text-muted hover:bg-white"}`}
+            >
+              <span className={`text-xl ${feed[f.key] ? "" : "opacity-50 grayscale"}`}>{f.emoji}</span>
+              <span className="mt-0.5 text-[10px] leading-tight font-semibold">{f.label}</span>
+            </Link>
+          ))}
+        </div>
+        {fed < 4 && (
+          <Link href="/today" className="btn-primary mt-3 w-full py-3">
+            {fed === 0 ? `Beri makan ${a.name}` : "Tambah laporan"} di Hari ini <ArrowRight className="h-4 w-4" />
+          </Link>
+        )}
+      </div>
+    </section>
+  );
+}

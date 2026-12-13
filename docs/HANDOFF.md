@@ -504,3 +504,12 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Tampilan: `TaskRow` "Kemarin kurang 1 poin · selesaikan sampai …" (`items_left` dari `getMyTeamTasks`), "⏰ Selesai terlambat" / "✅ Diterima atasan". Riwayat rutin: hijau tepat, kuning terlambat, merah terlewat (`runInfo`). `repeatStats` → `ontime/late/missed`; terlambat tetap menyambung rantai 🔥.
 - Laporan: `routines` per tugas (tepat/telat/lewat) + `routinePeople` per orang (PDF & PPT bagian "rutin").
 - Data lama: SQL 077 mengisi `late_state` riwayat (closed rutin = missed) dan membuka lagi tugas rutin kemarin yang baru ditutup otomatis hari ini.
+
+## Teman Tumbuh (avatar) + Home = Peta Perjalanan (13 Des, SQL 081) — gamifikasi tahap 1
+- `profiles.gender` ('L'/'P') + `profiles.avatar` jsonb (gender, style pendek/jambul/panjang/kuncir/hijab, skin, hair, outfit, name, born_at). Dibaca terpisah lewat `getAvatarState()` (src/lib/avatar-server.ts) supaya aplikasi jalan sebelum SQL 081.
+- Fitur paket `avatar_game` (Gratis 0): Gratis = warna bawaan + peta wilayah sampai posisi Cek Posisi (min. Spark + Personal Mapping); Plus/Pro/Trial = warna + seluruh peta. Admin > Paket.
+- Mood (src/lib/avatar.ts `moodOf`): "makan" = 4 jenis laporan hari ini (rencana selesai, kebiasaan, syukur, lapor uang/tanpa transaksi), dihitung di `getConsistency().feed` tanpa query tambahan. 3+ = girang, 1-2 = senang, 0: pagi ceria, siang lapar, sore sedih, malam lesu; 3+ hari absen = kangen.
+- Home (/dashboard): avatar + Peta Mimpi (langkah mimpi = titik) + Wilayah SEF + papan pengumuman event + kartu affiliate. Sebelum setup selesai: avatar tidur + peta berkabut. Setelah setup: `BirthOverlay` sekali (born_at + localStorage eclub_avatar_born). Langkah 5 "Saya paham" kini ke /dashboard.
+- Pindahan dari Home: kekayaan bersih + tren → Keuangan (`NetWorthTrend`), Rapor terakhir → Evaluasi, Perbarui perjalanan → Profil (link ke /journey), statistik 30 hari → My Progress.
+- Member lama tanpa gender ditanya sekali di Home (`GenderAsk`); member baru di /lengkapi. Edit: /avatar, Profil › Data diri.
+- Tahap berikut: poin/level/misi + Layar Mulai Hari + ulang tahun (2), Toko Avatar + affiliate (3), lencana/Wrapped/papan juara (4).

@@ -6,7 +6,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
 import { PROVINCES, REGENCIES } from "@/lib/regions";
 
-export type Bio = { birth_date: string | null; province: string | null; regency: string | null };
+export type Bio = { birth_date: string | null; province: string | null; regency: string | null; gender?: string | null };
 
 export function BioForm({ bio }: { bio: Bio }) {
   const [state, action] = useActionState(updateBio, undefined);
@@ -19,6 +19,21 @@ export function BioForm({ bio }: { bio: Bio }) {
         <h2 className="font-bold text-heading">Data diri</h2>
         <p className="mt-0.5 text-xs text-muted">Untuk ucapan & hadiah ulang tahun, serta kabar event EClub di kota Anda.</p>
       </div>
+      {bio.gender !== undefined && (
+        <div>
+          <span className="label">Jenis kelamin</span>
+          <div className="flex gap-4 text-sm">
+            {[
+              ["L", "Laki-laki"],
+              ["P", "Perempuan"],
+            ].map(([v, l]) => (
+              <label key={v} className="flex items-center gap-2">
+                <input type="radio" name="gender" value={v} defaultChecked={bio.gender === v} className="h-4 w-4 accent-[#8b2220]" /> {l}
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="grid gap-4 sm:grid-cols-3">
         <div>
           <label className="label" htmlFor="birth_date">Tanggal lahir</label>

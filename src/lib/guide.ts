@@ -64,8 +64,8 @@ export const GUIDE: GuideArticle[] = [
   },
   {
     id: "kenali-menu", section: "mulai", title: "Kenali Home, Hari ini & lonceng", plan: "free", href: "/today",
-    summary: "Hari ini untuk bertindak, Home untuk melihat gambaran besar.",
-    steps: ["Hari ini (tombol bulat emas di tengah menu bawah): semua yang dikerjakan hari ini.", "Home: statistik 30 hari, posisi Anda, kekayaan bersih, rapor terakhir.", "Lonceng di kanan atas: pemberitahuan tugas, undangan, pesanan.", "Bar menu mini di paling atas Hari ini & Home: 4 menu yang paling sering Anda buka (menyesuaikan otomatis) + tombol Semua.", "Tombol Semua (atau Menu di kanan atas) membuka daftar semua fitur dari bawah layar, lengkap dengan kolom cari."],
+    summary: "Hari ini untuk bertindak, Home untuk melihat perjalanan Anda bersama Teman Tumbuh.",
+    steps: ["Hari ini (tombol bulat emas di tengah menu bawah): semua yang dikerjakan hari ini.", "Home: Teman Tumbuh (avatar) + Peta Perjalanan (mimpi & wilayah SEF). Angka-angka ada di Keuangan (kekayaan bersih), Evaluasi (rapor terakhir), dan Profil (perbarui perjalanan).", "Lonceng di kanan atas: pemberitahuan tugas, undangan, pesanan.", "Bar menu mini di paling atas Hari ini & Home: 4 menu yang paling sering Anda buka (menyesuaikan otomatis) + tombol Semua.", "Tombol Semua (atau Menu di kanan atas) membuka daftar semua fitur dari bawah layar, lengkap dengan kolom cari."],
     tip: "Selama setup belum selesai, EClub membuka Home dengan kartu 5 langkah. Setelah selesai, aplikasi langsung membuka Hari ini.",
     kw: "menu navigasi beranda dashboard lonceng bel tampilan bingung mulai dari mana semua menu cari menu bar mini sering dipakai",
   },
@@ -97,8 +97,15 @@ export const GUIDE: GuideArticle[] = [
     id: "lima-langkah", section: "mulai", title: "Perjalanan 5 Langkah", plan: "free", href: "/journey",
     summary: "Semua fitur disusun dalam 5 langkah berurutan, jadi Anda tidak perlu menebak harus membuka apa.",
     steps: ["Mimpi: tulis mimpi, angka & tanggal.", "Kondisi Saat Ini: Cek Posisi, penghasilan, keuangan.", "Potensi Diri: minat, bakat, SWOT, aset.", "Action Plan: rencana income, target harian, kebiasaan.", "Evaluasi Berkala: harian, mingguan, bulanan."],
-    tip: "Selama setup awal, bar Langkah X dari 5 ada di atas halaman dan tombol Lanjut di bawahnya. Setelah 5 langkah selesai, keduanya hilang supaya tampilan bersih. Hidup berubah? Tekan Perbarui di kartu Perbarui perjalanan Anda di Home.",
+    tip: "Selama setup awal, bar Langkah X dari 5 ada di atas halaman dan tombol Lanjut di bawahnya. Setelah 5 langkah selesai, keduanya hilang supaya tampilan bersih. Hidup berubah? Buka Profil › Perbarui perjalanan Anda. Begitu 5 langkah selesai, Teman Tumbuh (avatar) Anda lahir di Home.",
     kw: "journey setup langkah perjalanan tahap urutan lanjut hilang sudah beres",
+  },
+  {
+    id: "teman-tumbuh", section: "mulai", title: "Teman Tumbuh & Peta Perjalanan", plan: "mix", href: "/dashboard",
+    summary: "Avatar Anda di Home. Setiap laporan harian jadi makanannya: makin lengkap, makin bahagia.",
+    steps: ["Selesaikan 5 langkah setup: Teman Tumbuh lahir dan menyapa Anda, lalu tekan Mulai Perjalanan.", "4 makanan harian: rencana selesai 🍚, kebiasaan 🥗, syukur 🍎, lapor uang 🥛. Semuanya diisi di Hari ini.", "Pagi avatar ceria. Kalau seharian belum diisi, malamnya lesu. Besok pagi segar lagi.", "Peta Mimpi: setiap langkah mimpi = satu titik. Avatar berdiri di langkah yang sedang dikerjakan.", "Wilayah perjalanan: Spark sampai Spread Up, posisi mengikuti Cek Posisi.", "Ubah nama, jenis (laki-laki/perempuan) & gaya (termasuk hijab) lewat ikon palet di kartu avatar atau Profil › Ubah avatar."],
+    tip: "Gratis: avatar dengan warna bawaan dan peta sampai wilayah Anda. Plus: pilih warna kulit, rambut/hijab & baju, dan seluruh wilayah peta terbuka.",
+    kw: "avatar game karakter teman tumbuh peta perjalanan makan lapar sedih lesu kenyang hijab warna baju gamification lahir",
   },
   // ---------- Mimpi ----------
   {
@@ -162,9 +169,9 @@ export const GUIDE: GuideArticle[] = [
   },
   {
     id: "home", section: "harian", title: "Home: lihat kemajuan", plan: "mix", href: "/dashboard",
-    summary: "Lihat dari atas: apakah saya bergerak ke arah yang benar?",
-    steps: ["Tekan Home.", "Baca statistik 30 hari: rencana selesai, yang mendukung mimpi, hari konsisten.", "Lihat posisi SEF, kekayaan bersih 6 bulan, rapor terakhir."],
-    kw: "statistik progres kemajuan grafik dashboard",
+    summary: "Lihat dari atas: apakah saya bergerak ke arah yang benar? Home sengaja tanpa deretan angka.",
+    steps: ["Tekan Home: Teman Tumbuh menunjukkan laporan hari ini, Peta Mimpi menunjukkan langkah mimpi berikutnya, wilayah menunjukkan posisi SEF & kemajuan kelas.", "Statistik 30 hari (rencana selesai, hari konsisten): Menu › My Progress.", "Kekayaan bersih 6 bulan: Keuangan. Rapor terakhir: Evaluasi. Perbarui 5 langkah: Profil."],
+    kw: "statistik progres kemajuan grafik dashboard angka hilang pindah",
   },
   // ---------- Keuangan ----------
   {

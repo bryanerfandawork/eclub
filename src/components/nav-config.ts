@@ -65,7 +65,7 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
     items: [
       { label: "Hari ini", href: "/today", icon: CalendarCheck2 },
       { label: "Asisten Pro AI", href: "/asisten", icon: Sparkles, ai: true },
-      { label: "Home & statistik", href: "/dashboard", icon: LayoutDashboard },
+      { label: "Home & peta perjalanan", href: "/dashboard", icon: LayoutDashboard },
       { label: "Perjalanan 5 Langkah", href: "/journey", icon: Route },
       { label: "Aktivitas", href: "/tim", icon: FolderKanban, team: true },
       { label: "Acara", href: "/tim/acara", icon: CalendarClock },

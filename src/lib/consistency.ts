@@ -30,6 +30,8 @@ export type Consistency = {
   filledToday: boolean;
   /** Hari sejak terakhir mengisi (null = belum pernah mengisi). */
   daysAway: number | null;
+  /** "Makanan" Teman Tumbuh hari ini: jenis laporan harian yang sudah diisi (lihat lib/avatar.ts). */
+  feed?: { rencana: boolean; kebiasaan: boolean; syukur: boolean; uang: boolean };
 };
 
 const DAY = 86_400_000;

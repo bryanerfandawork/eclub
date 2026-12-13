@@ -38,9 +38,24 @@ export function OnboardingForm({ init, next }: { init: Init; next: string }) {
             className="input"
           />
         </div>
+        <input type="hidden" name="gender_asked" value="1" />
+        <div>
+          <span className="label">Jenis kelamin</span>
+          <div className="grid grid-cols-2 gap-3">
+            {[
+              ["L", "👨 Laki-laki"],
+              ["P", "👩 Perempuan"],
+            ].map(([v, l]) => (
+              <label key={v} className="flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-white px-3 py-2.5 text-sm font-medium text-heading has-[:checked]:border-brand has-[:checked]:bg-gold-soft/40">
+                <input type="radio" name="gender" value={v} required className="h-4 w-4 accent-[#8b2220]" /> {l}
+              </label>
+            ))}
+          </div>
+          <p className="mt-1 text-xs text-muted">Untuk tampilan avatar Teman Tumbuh Anda (bisa diganti nanti).</p>
+        </div>
         <div>
           <label className="label" htmlFor="birth_date">
-            Tanggal lahir
+            Tanggal lahir <span className="font-normal text-muted">(ada hadiah ulang tahun 🎁)</span>
           </label>
           <input
             id="birth_date"

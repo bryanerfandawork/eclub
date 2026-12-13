@@ -209,7 +209,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
 
       {justDone && (
         <section className="rounded-2xl border border-gold/50 bg-gold-soft p-4 text-sm text-heading">
-          <b>🎉 Selamat, perjalanan 5 langkah Anda selesai!</b> Mulai sekarang EClub langsung membuka halaman ini setiap kali dibuka. Statistik dan gambaran besar ada di Home, termasuk tombol untuk memperbarui langkah-langkah Anda.
+          <b>🎉 Selamat, perjalanan 5 langkah Anda selesai!</b> Mulai sekarang EClub langsung membuka halaman ini setiap kali dibuka. Teman Tumbuh dan Peta Perjalanan Anda ada di Home. Memperbarui langkah-langkah: Profil › Perbarui perjalanan.
         </section>
       )}
 
