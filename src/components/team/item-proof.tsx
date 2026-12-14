@@ -1,13 +1,13 @@
 "use client";
 
 import { safe } from "@/lib/safe-action";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import { Loader2, MapPin } from "lucide-react";
 import { proveItem } from "@/app/actions/team";
-import { DriveField } from "@/components/drive-field";
+import { DriveField, LinkCheckInput } from "@/components/drive-field";
 import { SubmitButton } from "@/components/submit-button";
-import { DRIVE_FOLDER } from "@/lib/drive";
+import { DRIVE_FOLDER, checkGoogleLink, driveConfig, googleLinkId } from "@/lib/drive";
 import { PROOF_KINDS, driveThumb, proofHref, proofText, type ProofKind } from "@/lib/proof";
 import type { FormState } from "@/app/actions/auth";
 
@@ -38,9 +38,26 @@ export function ProofView({ kind, value, at, small = false }: { kind: string | n
           <span className="block whitespace-pre-line break-words font-semibold">{text.slice(0, 400)}</span>
         )}
         {when && <span className="block text-muted">Bukti {k?.label.toLowerCase() ?? ""} · {when}</span>}
+        {href && googleLinkId(href) && <LockedHint url={href} />}
       </span>
     </span>
   );
+}
+
+/** Link Google Drive yang masih terkunci: beri tahu yang melihat, supaya pengupload membukanya / upload ulang. */
+function LockedHint({ url }: { url: string }) {
+  const [locked, setLocked] = useState(false);
+  useEffect(() => {
+    let live = true;
+    driveConfig()
+      .then((c) => checkGoogleLink(url, c.apiKey))
+      .then((s) => live && setLocked(s === "locked"));
+    return () => {
+      live = false;
+    };
+  }, [url]);
+  if (!locked) return null;
+  return <span className="mt-0.5 block font-semibold text-danger">🔒 Masih terkunci (minta akses). Pengupload perlu mengubah ke &quot;Siapa saja yang memiliki link&quot; atau upload ulang lewat tombol Upload bukti.</span>;
 }
 
 /** Isian bukti satu poin. Simpan = poin otomatis tercentang. */
@@ -87,9 +104,10 @@ export function ItemProofForm({ ws, task, id, kind, value, wsName, label, taskTi
           accept={k.accept}
           capture={kind === "foto" ? "environment" : undefined}
           placeholder={`Tempel link ${k.label.toLowerCase()} (Google Drive, dll.)`}
+          team
         />
       ) : kind === "link" ? (
-        <input name="value" type="url" inputMode="url" defaultValue={value ?? ""} required maxLength={500} placeholder="https://…" className="input text-sm" />
+        <LinkCheckInput name="value" defaultValue={value ?? ""} />
       ) : kind === "catatan" ? (
         <textarea name="value" rows={3} defaultValue={value ?? ""} required maxLength={2000} placeholder="Tulis laporan singkat, mis. 30 brosur dibagikan di pasar" className="input text-sm" />
       ) : kind === "angka" ? (

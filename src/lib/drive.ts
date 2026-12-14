@@ -400,3 +400,24 @@ export async function backupOne(t: string, f: { id: string; driveId: string; nam
   const j = (await r.json()) as { id: string; webViewLink?: string };
   return j.webViewLink ?? `https://drive.google.com/file/d/${j.id}/view`;
 }
+
+/* ---------- Cek link Google Drive yang ditempel: bisa dibuka siapa saja? ---------- */
+/** Id file/folder dari link Google Drive / Docs. */
+export function googleLinkId(url: string): string | null {
+  if (!/^https:\/\/(drive|docs)\.google\.com\//.test(url.trim())) return null;
+  const m = url.match(/\/(?:d|folders)\/([\w-]{20,})/) ?? url.match(/[?&]id=([\w-]{20,})/);
+  return m?.[1] ?? null;
+}
+
+/**
+ * "ok" = siapa saja yang memiliki link bisa membuka; "locked" = masih terkunci (minta akses);
+ * "unknown" = bukan link Google / tidak bisa dicek. Memakai Google API key (tanpa login).
+ */
+export async function checkGoogleLink(url: string, apiKey?: string | null): Promise<"ok" | "locked" | "unknown"> {
+  const id = googleLinkId(url);
+  if (!id || !apiKey) return "unknown";
+  const r = await fetch(`https://www.googleapis.com/drive/v3/files/${id}?fields=id&supportsAllDrives=true&key=${encodeURIComponent(apiKey)}`).catch(() => null);
+  if (!r) return "unknown";
+  if (r.ok) return "ok";
+  return r.status === 404 || r.status === 403 ? "locked" : "unknown";
+}

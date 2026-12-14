@@ -23,11 +23,16 @@ export async function POST(req: Request) {
   if (isDemoMode) return NextResponse.json({ mode: "member" });
   const { user, row } = await getMe();
   if (!user) return NextResponse.json({ error: "Silakan masuk lagi." }, { status: 401 });
-  if ((await getLimit("drive_upload")) === 0) return NextResponse.json({ error: "Upload bukti khusus member Plus. Tempel link tetap bisa." }, { status: 403 });
-  const t = await eclubToken();
-  if (!t) return NextResponse.json({ mode: "member" });
-
   const b = (await req.json().catch(() => ({}))) as { name?: string; type?: string; size?: number; label?: string; folder?: string[] };
+  // Bukti tugas Aktivitas: anggota akun gratis yang diundang juga boleh upload (Drive EClub).
+  const team = Array.isArray(b.folder) && b.folder[0] === "Bukti Tugas";
+  const t = await eclubToken();
+  if (!t) {
+    if ((await getLimit("drive_upload")) === 0) return NextResponse.json({ error: "Upload bukti khusus member Plus. Tempel link tetap bisa." }, { status: 403 });
+    return NextResponse.json({ mode: "member" });
+  }
+  if (!team && (await getLimit("drive_upload")) === 0) return NextResponse.json({ error: "Upload bukti khusus member Plus. Tempel link tetap bisa." }, { status: 403 });
+
   const size = Number(b.size ?? 0);
   if (!(size > 0) || size > MAX_MB * 1024 * 1024) return NextResponse.json({ error: `File terlalu besar (maks ${MAX_MB} MB).` }, { status: 400 });
   const type = String(b.type || "application/octet-stream").slice(0, 120);
