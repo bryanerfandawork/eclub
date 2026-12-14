@@ -46,7 +46,7 @@ export const GUIDE: GuideArticle[] = [
     id: "daftar-akun", section: "mulai", title: "Daftar & lengkapi akun", plan: "free", href: "/profile",
     summary: "Daftar gratis pakai email atau akun Google, lalu lengkapi data diri sekali saja.",
     steps: ["Buka eclub.co.id/daftar, isi nama, email, kata sandi. Atau tekan tombol Google.", "Buka email dari EClub, tekan tautan konfirmasi.", "Isi nomor WhatsApp, tanggal lahir, provinsi & kota.", "Ubah data kapan saja di Profil."],
-    tip: "Di halaman Daftar, Masuk, dan Lupa kata sandi ada pengecekan anti robot otomatis. Biasanya tidak perlu diklik. Kalau muncul kotak centang, centang saja lalu lanjutkan.",
+    tip: "Di halaman Daftar, Masuk, Lupa kata sandi, formulir kolaborasi, dan pesanan toko ada pengecekan anti robot otomatis. Biasanya tidak perlu diklik. Kalau muncul kotak centang, centang saja lalu lanjutkan.",
     kw: "register daftar akun baru email konfirmasi verifikasi google login masuk robot captcha centang keamanan",
   },
   {
@@ -65,7 +65,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "kenali-menu", section: "mulai", title: "Kenali Taman Tumbuh, Hari ini & lonceng", plan: "free", href: "/today",
     summary: "Hari ini untuk bertindak, Taman Tumbuh untuk melihat perjalanan Anda bersama Teman Tumbuh.",
-    steps: ["Hari ini (tombol bulat emas di tengah menu bawah): semua yang dikerjakan hari ini.", "Taman Tumbuh: Teman Tumbuh (avatar) + Peta Perjalanan (mimpi & wilayah SEF). Angka-angka ada di Keuangan (kekayaan bersih), Evaluasi (rapor terakhir), dan Profil (perbarui perjalanan).", "Lonceng di kanan atas: pemberitahuan tugas, undangan, pesanan.", "Hari ini punya ikon layanan unggulan + tombol Semua. Di Taman Tumbuh, bar menu mini di bagian bawah berisi 4 menu yang paling sering Anda buka.", "Tombol Semua (atau Menu di kanan atas) membuka daftar semua fitur dari bawah layar, lengkap dengan kolom cari.", "Supaya layar tidak penuh, info tambahan dilipat: di Hari ini ada N hal butuh perhatianmu, di Profil ada Data diri, WhatsApp & Drive, di Aktivitas ada Buat aktivitas baru. Tekan judulnya untuk membuka."],
+    steps: ["Menu bawah: Taman, Aktivitas, Hari ini, Belajar, Profil. Akun Gratis: Mimpi, Keuangan (atau Aktivitas bila diundang), Hari ini, Belajar, Profil.", "Hari ini (tombol bulat emas di tengah menu bawah): semua yang dikerjakan hari ini.", "Taman Tumbuh: Teman Tumbuh (avatar) + Peta Perjalanan (mimpi & wilayah SEF). Angka-angka ada di Keuangan (kekayaan bersih), Evaluasi (rapor terakhir), dan Profil (perbarui perjalanan).", "Lonceng di kanan atas: pemberitahuan tugas, undangan, pesanan.", "Hari ini punya ikon layanan unggulan + tombol Semua. Di Taman Tumbuh, bar menu mini di bagian bawah berisi 4 menu yang paling sering Anda buka.", "Tombol Semua (atau Menu di kanan atas) membuka daftar semua fitur dari bawah layar, lengkap dengan kolom cari.", "Supaya layar tidak penuh, info tambahan dilipat: di Hari ini ada N hal butuh perhatianmu, di Profil ada Data diri, WhatsApp & Drive, di Aktivitas ada Buat aktivitas baru. Tekan judulnya untuk membuka."],
     tip: "Selama setup belum selesai, EClub membuka Taman Tumbuh dengan kartu 5 langkah. Setelah selesai, aplikasi langsung membuka Hari ini.",
     kw: "menu navigasi beranda dashboard lonceng bel tampilan bingung mulai dari mana semua menu cari menu bar mini sering dipakai",
   },
@@ -220,9 +220,9 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "catat-keuangan", section: "keuangan", title: "Catat pemasukan & pengeluaran", plan: "free", href: "/keuangan",
     summary: "Pribadi dan usaha punya dompet sendiri, jadi uang tidak tercampur.",
-    steps: ["Buka Keuangan, tekan + Catat.", "Pilih Pengeluaran, Pemasukan, atau Pindah dana.", "Pilih dompet (Pribadi / usaha), kantong, lalu isi nominal.", "Tulis singkat uangnya untuk apa (misal: beli tepung 5 kg), lalu pilih kategori. Simpan.", "Perlu penjelasan panjang? Tekan + Tambah catatan (deskripsi).", "Ambil uang usaha? Pakai Pindah dana › Gaji diri sendiri."],
+    steps: ["Buka Keuangan, tekan + Catat.", "Pilih Pengeluaran, Pemasukan, atau Pindah dana.", "Pilih dompet (Pribadi / usaha), kantong, lalu isi nominal.", "Isi kolom Uangnya untuk apa? (pemasukan: Uang dari mana / untuk apa?) dengan singkat, misal beli tepung 5 kg. Lalu pilih kategori dan Simpan.", "Perlu penjelasan panjang? Tekan + Tambah catatan (deskripsi).", "Ambil uang usaha? Pakai Pindah dana › Gaji diri sendiri."],
     tip: "Salah catat? Buka Riwayat, tekan ikon pensil.",
-    kw: "uang duit transaksi catat belanja pemasukan pengeluaran hapus ubah edit salah keterangan untuk apa deskripsi catatan",
+    kw: "uang duit transaksi catat belanja pemasukan pengeluaran hapus ubah edit salah keterangan untuk apa uangnya untuk apa dari mana deskripsi catatan",
   },
   {
     id: "catat-banyak", section: "keuangan", title: "Catat banyak sekaligus & Foto nota", plan: "mix", href: "/keuangan",
