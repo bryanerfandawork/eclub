@@ -572,11 +572,16 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold text-heading">🔁 Kebiasaan</h2>
             {habits.length > 0 ? (
-              <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${habitDone >= habits.length ? "bg-success/10 text-success" : "bg-paper text-muted"}`}>
-                {habitDone}/{habits.length}
+              <span className="flex items-center gap-2">
+                <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${habitDone >= habits.length ? "bg-success/10 text-success" : "bg-paper text-muted"}`}>
+                  {habitDone}/{habits.length}
+                </span>
+                <Link href="/rutinitas#kebiasaan" className="rounded-full border border-line px-2.5 py-0.5 text-[11px] font-semibold text-brand hover:border-gold">
+                  ✏️ Ubah / Tambah
+                </Link>
               </span>
             ) : (
-              <Link href="/rutinitas" className="text-xs font-semibold text-brand">+ Tentukan kebiasaan</Link>
+              <Link href="/rutinitas#kebiasaan" className="text-xs font-semibold text-brand">+ Tentukan kebiasaan</Link>
             )}
           </div>
           {habits.length > 0 && (

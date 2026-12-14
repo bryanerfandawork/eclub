@@ -32,6 +32,23 @@ export async function addHabit(_: FormState, formData: FormData): Promise<FormSt
   return { message: "Kebiasaan ditambahkan ✓" };
 }
 
+/** Ubah nama, ikon, atau mimpi kebiasaan (14 Des). Riwayat centang tetap. */
+export async function updateHabit(_: FormState, formData: FormData): Promise<FormState> {
+  if (isDemoMode) return DEMO;
+  const id = String(formData.get("id") ?? "");
+  const name = String(formData.get("name") ?? "").trim().slice(0, 60);
+  const emoji = String(formData.get("emoji") ?? "✅").slice(0, 8) || "✅";
+  if (!id) return { error: "Kebiasaan tidak ditemukan." };
+  if (!name) return { error: "Tulis nama kebiasaannya." };
+  const dream_id = String(formData.get("dream_id") ?? "") || null;
+  const supabase = await createClient();
+  let { error } = await supabase.from("habits").update({ name, emoji, dream_id }).eq("id", id);
+  if (error) ({ error } = await supabase.from("habits").update({ name, emoji }).eq("id", id)); // sebelum SQL 021
+  if (error) return { error: "Gagal menyimpan. Coba lagi sebentar." };
+  revalidateHabits();
+  return { message: "Kebiasaan diperbarui ✓" };
+}
+
 export async function toggleHabit(formData: FormData) {
   if (isDemoMode) return;
   const id = String(formData.get("id"));

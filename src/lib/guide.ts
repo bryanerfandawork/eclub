@@ -186,9 +186,9 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "rutinitas", section: "mimpi", title: "Rutinitas: aktivitas & kebiasaan", plan: "mix", href: "/rutinitas",
     summary: "Tulis aktivitas yang Anda jalani (usaha, kerja, kuliah) dan kebiasaan harian, hubungkan ke mimpi, lalu centang di Hari ini.",
-    steps: ["Buka Menu › Rutinitas Harian.", "Tambah aktivitas sendiri, misal Usaha katering, dan pilih mimpi yang didukung.", "Tambah kebiasaan kecil, misal Olahraga 15 menit.", "Di Hari ini, rencana baru bisa dipilih \"Bagian dari\" aktivitas tersebut."],
-    tip: "Aktivitas sendiri gratis dan juga muncul di menu Aktivitas. Gratis: 2 kebiasaan.",
-    kw: "habit kebiasaan rutin pekerjaan harian aktivitas sendiri bagian dari",
+    steps: ["Buka Menu › Rutinitas Harian.", "Tambah aktivitas sendiri, misal Usaha katering, dan pilih mimpi yang didukung.", "Tambah kebiasaan kecil, misal Olahraga 15 menit.", "Ubah kebiasaan: di Hari ini tekan ✏️ Ubah / Tambah pada kartu Kebiasaan, lalu ketuk ikon pensil untuk mengganti nama, ikon, atau mimpinya. Ikon arsip = berhenti memantau (riwayat centang tetap tersimpan).", "Di Hari ini, rencana baru bisa dipilih \"Bagian dari\" aktivitas tersebut."],
+    tip: "Aktivitas sendiri gratis dan juga muncul di menu Aktivitas. Gratis: 2 kebiasaan (mau ganti? arsipkan satu dulu). Plus: tanpa batas.",
+    kw: "habit kebiasaan rutin pekerjaan harian aktivitas sendiri bagian dari ubah edit ganti hapus arsip tambah",
   },
   // ---------- Harian ----------
   {

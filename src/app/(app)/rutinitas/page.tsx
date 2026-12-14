@@ -1,19 +1,19 @@
 import Link from "next/link";
 import { Archive, BellRing, ChevronRight, FolderKanban, Repeat, Sparkles } from "lucide-react";
-import { archiveHabit } from "@/app/actions/habits";
 import { archiveWork } from "@/app/actions/works";
 import { PageHeader } from "@/components/ui";
 import { getHabitsToday } from "@/lib/assistant";
 import { getDreams } from "@/lib/data";
-import { AddHabit, AddWork } from "./client";
-import { getSettings } from "@/lib/plans";
+import { AddHabit, AddWork, HabitRow } from "./client";
+import { getLimit, getSettings } from "@/lib/plans";
 import { assistantConfig } from "@/lib/assistant-config";
 import { getMyWorkspaces, wsIcon, wsKindLabel } from "@/lib/team";
 
 export const metadata = { title: "Rutinitas Harian" };
 
 export default async function RutinitasPage() {
-  const [wss, { habits }, all, settings] = await Promise.all([getMyWorkspaces(), getHabitsToday(), getDreams(), getSettings()]);
+  const [wss, { habits }, all, settings, habitLimit] = await Promise.all([getMyWorkspaces(), getHabitsToday(), getDreams(), getSettings(), getLimit("habits")]);
+  const habitFull = habitLimit !== null && habits.length >= habitLimit;
   // SQL 074: "Pekerjaan" = Aktivitas. Sendiri dulu, lalu aktivitas tim yang saya ikuti.
   const works = wss.filter((w) => !w.archived).sort((a, b) => Number(!!b.solo) - Number(!!a.solo) || a.name.localeCompare(b.name));
   const cfg = assistantConfig(settings);
@@ -61,29 +61,32 @@ export default async function RutinitasPage() {
           <AddWork existing={works.map((w) => w.name)} dreams={dreams} ideas={cfg.workIdeas} />
         </section>
 
-        <section className="card p-5 lg:p-6">
-          <h2 className="flex items-center gap-2 font-bold text-heading">
-            <Repeat className="h-5 w-5 text-gold" /> Kebiasaan harian
-          </h2>
-          <p className="mt-1 text-xs text-muted">Hal kecil yang diulang setiap hari. Tidak dihitung dalam batas rencana aksi.</p>
+        <section id="kebiasaan" className="card scroll-mt-24 p-5 lg:p-6">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 font-bold text-heading">
+              <Repeat className="h-5 w-5 text-gold" /> Kebiasaan harian
+            </h2>
+            {habitLimit !== null && (
+              <span className="rounded-full bg-paper px-2 py-0.5 text-[11px] font-semibold text-muted">
+                {habits.length}/{habitLimit}
+              </span>
+            )}
+          </div>
+          <p className="mt-1 text-xs text-muted">Hal kecil yang diulang setiap hari. Ketuk ✏️ untuk mengubah, atau 🗄️ untuk berhenti memantau (riwayat tetap tersimpan).</p>
           <ul className="mt-3 space-y-2">
             {habits.map((h) => (
-              <li key={h.id} className="flex items-center gap-3 rounded-2xl border border-line p-3">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-paper text-xl">{h.emoji}</span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-semibold text-heading">{h.name}</span>
-                  <span className="block truncate text-xs text-muted">{dreamTitle(h.dream_id) ? `✨ ${dreamTitle(h.dream_id)}` : "Kebiasaan umum"}</span>
-                </span>
-                <form action={archiveHabit}>
-                  <input type="hidden" name="id" value={h.id} />
-                  <button className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-paper" aria-label="Arsipkan" title="Arsipkan">
-                    <Archive className="h-4 w-4" />
-                  </button>
-                </form>
-              </li>
+              <HabitRow key={h.id} habit={{ id: h.id, name: h.name, emoji: h.emoji, dream_id: h.dream_id }} dreams={dreams} />
             ))}
           </ul>
-          <AddHabit existing={habits.map((h) => h.name)} dreams={dreams} ideas={cfg.habitIdeas} />
+          {habitFull ? (
+            <div className="mt-3 rounded-2xl border border-gold/40 bg-gold-soft/40 p-4 text-sm">
+              <p className="font-semibold text-heading">Paket Gratis: maksimal {habitLimit} kebiasaan 🌱</p>
+              <p className="mt-1 text-xs text-muted">Mau ganti? Arsipkan salah satu, lalu tambah yang baru. Dengan Plus, kebiasaan bisa sebanyak yang Anda mau.</p>
+              <Link href="/fitur-plus" className="btn-primary mt-3 w-full">Lihat fitur Plus</Link>
+            </div>
+          ) : (
+            <AddHabit existing={habits.map((h) => h.name)} dreams={dreams} ideas={cfg.habitIdeas} />
+          )}
         </section>
       </div>
 
