@@ -631,6 +631,7 @@ export default async function Home() {
               { e: "🗺️", t: "Mimpi jadi peta perjalanan", d: "Setiap langkah mimpi = satu titik di peta. Selesaikan langkahnya, avatar Anda ikut maju sampai ke tujuan.", plan: "Gratis" },
               { e: "🧭", t: "Wilayah Spark sampai Spread Up", d: "Avatar berdiri di wilayah hasil Cek Posisi Anda. Wilayah berikutnya terbuka seiring Anda bertumbuh.", plan: "Gratis" },
               { e: "🎉", t: "Avatar lahir setelah 5 langkah", d: "Selesaikan setup awal, lalu saksikan Teman Tumbuh Anda bangun dan siap menemani setiap hari.", plan: "Gratis" },
+              { e: "🤸", t: "Avatar hidup & bisa digerakkan", d: "Teman Tumbuh bergerak sendiri sesuai suasana hatinya. Tekan tombol untuk lompat, putar, dan goyang. Ketuk avatar untuk membalik ke Kartu Karakter Anda. Plus: salto, joget, dan terbang.", plan: "Gratis + Plus" },
               { e: "🎯", t: "Misi harian, poin & level", d: "3 misi kecil setiap hari. Ambil poinnya, buka peti hadiah, naik level dari Tunas sampai Pohon Berbuah. Api semangat dijaga perisai.", plan: "Gratis" },
               { e: "🎂", t: "Hadiah ulang tahun", d: "Di hari ulang tahun Anda: ucapan lewat WhatsApp, topi pesta untuk avatar, dan kode diskon tambahan untuk paket tahunan.", plan: "Gratis" },
               { e: "🌅", t: "Layar Mulai Hari", d: "Setiap pagi Teman Tumbuh menyapa dengan tema hari itu, misi hari ini, dan hadiah kejutan poin.", plan: "Plus" },
