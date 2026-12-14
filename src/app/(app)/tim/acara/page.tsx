@@ -18,7 +18,7 @@ export const metadata = { title: "Acara" };
 // Menyambungkan kalender mengambil acara dari Google, beri waktu cukup.
 export const maxDuration = 60;
 
-const wibTime = (iso: string) => new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }) + " WIB";
+const wibTime = (iso: string) => new Date(iso).toLocaleString("id-ID", { weekday: "long", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }) + " WIB";
 
 const isId = (v?: string) => !!v && /^[0-9a-f-]{36}$/.test(v);
 

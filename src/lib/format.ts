@@ -10,9 +10,11 @@ export function compactRupiah(n: number) {
   return `Rp${n}`;
 }
 
+/** "Selasa, 15 Desember 2026". Semua tanggal di aplikasi menyebut harinya (Ridha, 15 Des 2026). */
 export function tanggal(iso: string | null) {
   if (!iso) return "–";
   return new Date(iso + (iso.length === 10 ? "T00:00:00" : "")).toLocaleDateString("id-ID", {
+    weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -67,7 +69,17 @@ export function tanggalPanjang(iso: string) {
   return new Date(iso + "T00:00:00").toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" });
 }
 
-/** "26 Nov" (tanpa tahun), untuk daftar tugas. */
+/** "Selasa, 26 Nov" (tanpa tahun), untuk daftar tugas, jadwal, tenggat. */
 export function tanggalPendek(iso: string) {
-  return new Date(iso + "T00:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short" });
+  return new Date(iso.slice(0, 10) + "T00:00:00").toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short" });
+}
+
+/** Tanggal + jam WIB dari timestamp: "Selasa, 15 Des, 01.16". */
+export function waktuWib(iso: string) {
+  return new Date(iso).toLocaleString("id-ID", { weekday: "long", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
+}
+
+/** Tanggal WIB dari timestamp: "Selasa, 15 Des". */
+export function tanggalWib(iso: string) {
+  return new Date(iso).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short", timeZone: "Asia/Jakarta" });
 }

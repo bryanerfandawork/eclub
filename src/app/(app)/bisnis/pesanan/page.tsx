@@ -47,7 +47,7 @@ export default async function PesananPage({ searchParams }: { searchParams: Prom
                   {o.channel === "pos" && <span className="shrink-0 rounded-full bg-paper px-1.5 py-0.5 text-[10px] font-bold text-muted">KASIR</span>}
                   {o.buyer_member_no && <span className="shrink-0 rounded-full bg-gold-soft px-1.5 py-0.5 text-[10px] font-bold text-brand">MEMBER</span>}
                 </span>
-                <span className="block truncate text-xs text-muted">#{o.code} · {new Date(o.created_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · {o.items.map((i) => `${i.qty}x ${i.name}`).join(", ")}</span>
+                <span className="block truncate text-xs text-muted">#{o.code} · {new Date(o.created_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", weekday: "long", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · {o.items.map((i) => `${i.qty}x ${i.name}`).join(", ")}</span>
               </span>
               <span className="text-right">
                 <span className="block text-sm font-bold text-heading">{rupiah(o.total)}</span>

@@ -40,6 +40,7 @@ import type { DailyAction } from "@/lib/types";
 import { getAccQueue, getLateQueue, getManagedAlerts, getMyTeamItems, getMyTeamTasks, getTeamState, isLate, runRepeats } from "@/lib/team";
 import { AccQueue } from "@/components/team/acc-queue";
 import { LateQueue } from "@/components/team/late-queue";
+import { DecisionTag } from "@/components/team/decision-tag";
 import { toggleItem } from "@/app/actions/team";
 import { PROOF_KINDS, plainTitle, proofKindOf } from "@/lib/proof";
 import { getProjectDue } from "@/lib/project-money-server";
@@ -330,6 +331,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           <span className="min-w-0 flex-1">
             <b className="block text-heading">Setup Anda belum selesai ({journey.pct}%)</b>
             <span className="block truncate text-xs text-muted">Berikutnya: {journey.next.label}</span>
+            <span className="mt-1 block"><DecisionTag>Lanjutkan setup</DecisionTag></span>
           </span>
           <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
         </Link>
@@ -347,6 +349,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           <span className="min-w-0 flex-1 text-sm">
             <b className="block">Hari Minggu: waktunya Rapor Mingguan</b>
             <span className="text-white/75">2 menit: apa yang berhasil, apa yang diperbaiki, fokus minggu depan.</span>
+            <span className="mt-1 block"><DecisionTag tone="light">Isi Rapor Mingguan</DecisionTag></span>
           </span>
           <ArrowRight className="h-5 w-5 shrink-0 text-gold" />
         </Link>
@@ -367,6 +370,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           <span className="min-w-0 flex-1 text-sm">
             <b className="block text-heading">{newOrders} pesanan baru di etalase Anda</b>
             <span className="text-muted">Proses sekarang, lalu tandai selesai supaya uangnya langsung tercatat.</span>
+            <span className="mt-1 block"><DecisionTag>Proses pesanan</DecisionTag></span>
           </span>
           <ArrowRight className="h-5 w-5 shrink-0 text-brand" />
         </Link>
@@ -377,13 +381,15 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           <span className="min-w-0 flex-1 text-sm">
             <b className="block text-heading">{lowItems.length} produk stoknya menipis</b>
             <span className="text-muted">{lowItems.slice(0, 3).map((p) => p.name).join(", ")}. Belanja stok supaya tidak kehabisan saat ramai.</span>
+            <span className="mt-1 block"><DecisionTag>Belanja stok</DecisionTag></span>
           </span>
           <ArrowRight className="h-5 w-5 shrink-0 text-brand" />
         </Link>
       )}
           {dueSoon.list.length > 0 && (
             <Link href="/keuangan/tagihan" className="mt-3 block rounded-xl border border-gold bg-gold-soft/40 p-3 text-sm hover:bg-gold-soft/70">
-              <b className="text-heading">⏰ Tagihan & piutang 3 hari ke depan</b>
+              <DecisionTag>Bayar atau catat pembayaran</DecisionTag>
+              <b className="mt-1 block text-heading">⏰ Tagihan & piutang 3 hari ke depan</b>
               <ul className="mt-1 space-y-0.5 text-xs text-ink">
                 {dueSoon.list.slice(0, 4).map((d) => (
                   <li key={d.id} className="flex justify-between gap-2">
@@ -397,7 +403,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           )}
           {toCollect.length > 0 && (
             <Link href="/keuangan/project" className="mt-3 block rounded-xl border border-danger/30 bg-danger/5 p-3 text-sm">
-              <b className="text-danger">💰 {toCollect.length} project sudah waktunya dibayar</b>
+              <DecisionTag tone="danger">Tagih klien</DecisionTag>
+              <b className="mt-1 block text-danger">💰 {toCollect.length} project sudah waktunya dibayar</b>
               <span className="block text-xs text-ink">
                 {toCollect.slice(0, 2).map((p) => `${p.name} (sisa ${rupiah(p.left)})`).join(", ")}
                 {toCollect.length > 2 ? ", …" : ""} · Ingatkan klien lewat WA ›

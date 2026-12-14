@@ -15,7 +15,7 @@ import { tanggalPanjang, tanggalPendek, todayJakarta } from "@/lib/format";
 
 export const metadata = { title: "Catatan rapat" };
 
-const when = (iso: string) => new Date(iso).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const when = (iso: string) => new Date(iso).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", weekday: "long", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 export default async function MeetingPage({ params, searchParams }: { params: Promise<{ id: string; mid: string }>; searchParams: Promise<{ usulan?: string; mulai?: string; baru?: string }> }) {
   const [{ id, mid }, sp] = await Promise.all([params, searchParams]);

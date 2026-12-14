@@ -12,7 +12,7 @@ import { TaskRow } from "@/components/team/task-row";
 import { NeedsAction } from "@/components/team/needs-action";
 import { TeamCalendar } from "@/components/team/calendar";
 import { AddTaskForm, GoalForm, InviteForm, SectionForm, WorkspaceSettingsForm } from "@/components/team/forms";
-import { getMessages, levelName, boardCol, onTask, whoLabel } from "@/lib/team";
+import { getMessages, levelName, boardCol, onTask, waitingFix, whoLabel } from "@/lib/team";
 import { hasDream, levelEx, presetOf, taskEx } from "@/lib/activity";
 import { MessageForm } from "@/components/team/forms";
 import { ActivityTemplates } from "@/components/team/templates";
@@ -22,7 +22,7 @@ import { deleteMessage, setTaskStatus } from "@/app/actions/team";
 import { ROLE_LABEL, accPerTask, getCreateAllowance, wsIcon, wsKindLabel, byPriority, canManage, getWorkspace, isLate, jktDay, personName, type TeamTask } from "@/lib/team";
 import { getDreams } from "@/lib/data";
 import { SITE } from "@/lib/share";
-import { rupiah, tanggalPendek, todayJakarta } from "@/lib/format";
+import { rupiah, tanggalPendek, todayJakarta, waktuWib } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { WsFinanceLink } from "@/components/finance/ws-finance-link";
 import { WsManagedCard } from "@/components/finance/ws-managed-card";
@@ -124,6 +124,8 @@ export default async function WorkspacePage({
   // ACC atasan (SQL 066): antrean milik saya di aktivitas ini + pengaturan untuk pemilik.
   const accQ = (await getAccQueue()).filter((q) => q.ws === id);
   const lateQ = (await getLateQueue()).filter((q) => q.ws === id);
+  // Satu tugas cukup muncul sekali: yang sudah ada di Perlu ACC / rutin belum lengkap tidak diulang di daftar terlambat.
+  const queued = new Set([...accQ, ...lateQ].map((q) => q.id));
   const accOn = tab === "pengaturan" && owner ? await accReady() : false;
   const accTask = await accPerTask(ws, role);
   const accAllowed = ownerPlus || ((await getFeatures()).find((x) => x.key === "ws_approval")?.free_limit ?? 0) !== 0;
@@ -827,7 +829,7 @@ export default async function WorkspacePage({
   async function Discussion() {
     const msgs = await getMessages(id);
     if (msgs === null) return <p className="card p-5 text-sm text-muted">Diskusi tim aktif setelah SQL 026 dijalankan.</p>;
-    const waktu = (iso: string) => new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
+    const waktu = waktuWib;
     return (
       <section className="card mx-auto max-w-3xl p-5 lg:p-6">
         <h2 className="font-bold text-heading">Diskusi</h2>
@@ -936,7 +938,7 @@ export default async function WorkspacePage({
             </div>
           </section>
 
-          {manage && <NeedsAction items={late.map((t) => ({ ...t, who: whoLabel(t, nameOf) }))} today={today} tomorrow={tomorrow} />}
+          {manage && <NeedsAction items={late.filter((t) => !waitingFix(t, today) && !queued.has(t.id)).map((t) => ({ ...t, who: whoLabel(t, nameOf) }))} today={today} tomorrow={tomorrow} />}
 
           {groups.length > 0 && (
             <section className="card p-5 lg:p-6">

@@ -56,7 +56,7 @@ export function ParentCard({ ws, info, choices, plus }: { ws: string; info: Pare
 }
 
 /** Tab "Tim di bawah" di aktivitas induk. */
-const tglPendek = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: "UTC" });
+const tglPendek = tanggalPendek;
 
 export function ChildrenPanel({ ws, data, owner, goals, inviteUrl, pro, meet }: { ws: string; data: Children; owner: boolean; goals: Goal[]; inviteUrl: string; pro: boolean; /** Ringkasan catatan rapat tiap tim (SQL 072). */ meet?: ChildMeetStats[] | null }) {
   const meetOf = (id: string) => meet?.find((x) => x.child_id === id);

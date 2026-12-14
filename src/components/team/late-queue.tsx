@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LateDecideForm } from "@/components/team/acc";
 import { tanggalPendek } from "@/lib/format";
 import type { LateItem } from "@/lib/team";
+import { DecisionTag } from "@/components/team/decision-tag";
 
 /**
  * Atasan: tugas rutin tim yang lewat harinya tapi belum lengkap (SQL 077).
@@ -21,6 +22,7 @@ export function LateQueue({ items, showWs = false, today }: { items: LateItem[];
           return (
             <li key={q.id} className="space-y-2 py-3">
               <div>
+                <DecisionTag tone={missed ? "danger" : "gold"}>Putuskan: Terima saja atau Minta lengkapi</DecisionTag>
                 {q.member ? (
                   <Link href={`/tim/${q.ws}/tugas/${q.id}`} className="block text-[15px] font-medium text-ink hover:text-brand">
                     {q.title} ›

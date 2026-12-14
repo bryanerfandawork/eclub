@@ -9,7 +9,7 @@ type F = { id: string; driveId: string; name: string | null; mime: string | null
 type G = { key: string; title: string; kind: string; files: F[] };
 type Run = { key: string; done: number; total: number; failed: string[]; folder: string | null; finished: boolean; error?: string };
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" });
+const day = (iso: string) => new Date(iso).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" });
 const mb = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
 
 /** Daftar bukti di Drive EClub + tombol "Backup ke Drive saya" per kelompok, dengan progres sampai selesai. */

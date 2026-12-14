@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DecisionTag } from "@/components/team/decision-tag";
 import { AlertTriangle, CheckCircle2, CalendarClock, X } from "lucide-react";
 import { rescheduleTask, setTaskStatus } from "@/app/actions/team";
 import { PendingButton } from "@/components/pending-button";
@@ -22,6 +23,7 @@ export function NeedsAction({ items, today, tomorrow, showWs = false, title = "P
           const late = daysBetween(t.due_date && t.due_date < t.plan_date ? t.due_date : t.plan_date, today);
           return (
             <li key={t.id} className="py-3">
+              <DecisionTag>Putuskan: Selesai, Jadwal ulang, atau Batal</DecisionTag>
               <Link href={`/tim/${t.workspace_id}/tugas/${t.id}`} className="block">
                 <span className="block text-[15px] font-medium text-ink">{t.title}</span>
                 <span className="block text-xs text-danger">

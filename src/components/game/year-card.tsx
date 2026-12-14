@@ -9,7 +9,7 @@ import type { YearAi, YearState } from "@/lib/game-server";
 import { setYearChallenge } from "@/app/actions/game";
 import { toast } from "@/components/toast";
 
-const tgl = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+const tgl = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short", year: "numeric" });
 
 function PlanRow({ p, first }: { p: PlanItem; first?: boolean }) {
   return (

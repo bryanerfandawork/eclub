@@ -20,7 +20,7 @@ export default async function BuyPro() {
       <PageHeader eyebrow="EClub Pro AI" title="Pilih periode langganan" desc={`Keanggotaan tersendiri: semua fitur Plus sudah termasuk, ditambah asisten AI pribadi. Tidak perlu beli Plus terpisah. ${payAuto(s) ? "Bayar scan QRIS, aktif otomatis dalam hitungan detik." : "Bayar lewat QRIS atau transfer bank, aktif setelah pembayaran terkonfirmasi."}`} />
       {acc.tier === "pro" && acc.proUntil && (
         <p className="mb-5 max-w-3xl rounded-2xl bg-success/10 px-4 py-3 text-sm text-heading">
-          ✨ Pro AI Anda aktif sampai <b>{new Date(acc.proUntil).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</b>. Membeli lagi akan menyambung masa aktifnya.
+          ✨ Pro AI Anda aktif sampai <b>{new Date(acc.proUntil).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</b>. Membeli lagi akan menyambung masa aktifnya.
         </p>
       )}
       {acc.tier === "plus" && (

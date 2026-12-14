@@ -35,7 +35,7 @@ export default async function CekSertifikat({ searchParams }: { searchParams: Pr
               <p className="font-bold text-success">Sertifikat asli</p>
               <p className="mt-1 text-ink">
                 Diterbitkan untuk <b>{result.name}</b> atas penyelesaian Langkah {s.no}: {s.name} (fase {phaseName(s.phase)}) pada{" "}
-                {new Date(result.issued_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}.
+                {new Date(result.issued_at).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}.
               </p>
             </div>
           </div>

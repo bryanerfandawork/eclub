@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { tanggalWib } from "@/lib/format";
 import { Pause, Play } from "lucide-react";
 import { setTaskStatus, taskTimer } from "@/app/actions/team";
 import { PendingButton } from "@/components/pending-button";
@@ -7,7 +8,7 @@ import { clock, fmtDur, fmtDurShort, logSeconds, secondsByUser, type TimeLog } f
 import type { RunningTimer } from "@/lib/worktime-server";
 
 const REASON: Record<string, string> = { pause: "dijeda", switch: "pindah tugas", done: "selesai", cancel: "dibatalkan", auto: "lupa dihentikan (maks 12 jam)" };
-const tgl = (iso: string) => new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: "Asia/Jakarta" });
+const tgl = tanggalWib;
 
 /**
  * Kartu "Waktu pengerjaan" di halaman tugas (SQL 076): timer saya (Mulai / Jeda / Lanjut),

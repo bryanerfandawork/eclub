@@ -10,7 +10,7 @@ type Props = { env: { label: string; ok: boolean }[]; webhookUrl: string; mode: 
 export function MutasikuStatus({ env, webhookUrl, mode, lastWebhook }: Props) {
   const [state, action] = useActionState(testMutasiku, undefined);
   const s = state as (typeof state & { qr?: string; url?: string }) | undefined;
-  const fmt = (iso: string) => new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
+  const fmt = (iso: string) => new Date(iso).toLocaleString("id-ID", { weekday: "long", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
   return (
     <section className="card mb-5 p-5 lg:p-6">
       <h2 className="font-bold text-heading">Pembayaran otomatis (Mutasiku QRIS)</h2>

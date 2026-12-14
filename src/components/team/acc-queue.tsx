@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { AccBulkBar, AccDecideForm } from "@/components/team/acc";
-import { rupiah } from "@/lib/format";
+import { rupiah, waktuWib } from "@/lib/format";
 import type { AccItem } from "@/lib/team";
 import { ProofView } from "@/components/team/item-proof";
 import { plainTitle } from "@/lib/proof";
+import { DecisionTag } from "@/components/team/decision-tag";
 
-const waktu = (iso: string) => new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
+const waktu = waktuWib;
 const safeLink = (u: string | null) => (u && /^https?:\/\//i.test(u) ? u : null);
 
 /** Daftar "Perlu ACC" milik atasan (Hari ini & halaman aktivitas). Bisa langsung Setujui / Kembalikan. */
@@ -24,6 +25,7 @@ export function AccQueue({ items, showWs = false }: { items: AccItem[]; showWs?:
               {items.length > 1 && <input type="checkbox" name="task" value={q.id} form="acc-bulk" aria-label={`Pilih ${q.title}`} className="mt-1 h-5 w-5 shrink-0 accent-brand" />}
               <div className="min-w-0 flex-1 space-y-2">
                 <div>
+                  <DecisionTag>Putuskan: Setujui atau Kembalikan</DecisionTag>
                   {q.member ? (
                     <Link href={`/tim/${q.ws}/tugas/${q.id}`} className="block text-[15px] font-medium text-ink hover:text-brand">
                       {q.title} ›

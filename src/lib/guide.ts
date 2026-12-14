@@ -72,7 +72,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "lonceng", section: "mulai", title: "Lonceng pemberitahuan", plan: "free",
     summary: "Semua kabar penting dari tim, undangan, @sebutan, dan pesanan berkumpul di lonceng.",
-    steps: ["Tekan ikon lonceng di kanan atas (HP) atau di samping logo (laptop).", "Angka emas = belum dibaca.", "Tekan satu pemberitahuan untuk langsung membuka halamannya."],
+    steps: ["Tekan ikon lonceng di kanan atas (HP) atau di samping logo (laptop).", "Angka emas = belum dibaca.", "Kabar yang sama untuk hal yang sama digabung jadi satu baris (ada tanda 2×, 3×), jadi tidak dobel.", "Tekan satu pemberitahuan untuk langsung membuka halamannya."],
     kw: "lonceng bel pemberitahuan notifikasi inbox kabar sebutan mention",
   },
   {
@@ -194,7 +194,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "hari-ini", section: "harian", title: "Hari ini: rencana & Laporan Harian", plan: "mix", href: "/today",
     summary: "Halaman yang paling sering dibuka: rencana, tugas tim, kebiasaan, acara, dan pengingat keuangan di satu tempat.",
-    steps: ["Tekan tombol bulat emas Hari ini.", "Paling atas: kotak \"Ada kabar apa hari ini?\". Cerita saja, misalnya \"Alhamdulillah jualan laris, sholat subuh di masjid, bensin 30rb, besok mau ke supplier\". EClub menyarankan isian syukur, kebiasaan, rencana, dan catatan uang. Pilih yang benar, lalu Simpan.", "Di bawahnya ikon layanan yang sering dibuka (Bisnis, Keuangan, Aktivitas, Mimpi, CV, Acara, Evaluasi) dan tombol Semua.", "\"N hal butuh perhatianmu\": ACC, tugas tim, tagihan, pesanan, dan pengumuman dikumpulkan jadi satu. Tekan untuk membuka.", "Daftar Yang dikerjakan hari ini: centang yang selesai. Belum sempat? Lanjut besok. Tidak perlu? Tutup. Yang terlambat ada di paling atas.", "Di bawahnya laporan harian yang ringkas: Kebiasaan, Syukur, dan Keuangan hari ini."],
+    steps: ["Tekan tombol bulat emas Hari ini.", "Paling atas: kotak \"Ada kabar apa hari ini?\". Cerita saja, misalnya \"Alhamdulillah jualan laris, sholat subuh di masjid, bensin 30rb, besok mau ke supplier\". EClub menyarankan isian syukur, kebiasaan, rencana, dan catatan uang. Pilih yang benar, lalu Simpan.", "Di bawahnya ikon layanan yang sering dibuka (Bisnis, Keuangan, Aktivitas, Mimpi, CV, Acara, Evaluasi) dan tombol Semua.", "\"N hal butuh perhatianmu\": ACC, tugas tim, tagihan, pesanan, dan pengumuman dikumpulkan jadi satu. Tekan untuk membuka. Tiap hal diberi label kuning 👉 yang menyebut keputusan yang perlu diambil (mis. Setujui atau Kembalikan). Satu hal hanya muncul sekali, dan hilang setelah diputuskan.", "Daftar Yang dikerjakan hari ini: centang yang selesai. Belum sempat? Lanjut besok. Tidak perlu? Tutup. Yang terlambat ada di paling atas.", "Di bawahnya laporan harian yang ringkas: Kebiasaan, Syukur, dan Keuangan hari ini."],
     tip: "Gratis: 3 rencana baru per hari (kebiasaan dan tugas tim tidak dihitung). Jam 19.00 EClub mengingatkan yang belum selesai.",
     kw: "tambah rencana buat rencana todo to do list tugas harian centang checklist plan",
   },

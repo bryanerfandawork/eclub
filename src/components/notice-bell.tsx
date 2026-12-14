@@ -8,13 +8,14 @@ import { Bell, CheckCheck, Loader2, X } from "lucide-react";
 import { myNotices, readAllNoticesNow, readNotice } from "@/app/actions/team";
 import type { Notice } from "@/lib/team";
 import { safePath } from "@/lib/safe-path";
+import { tanggalWib } from "@/lib/format";
 
 export const ago = (iso: string) => {
   const m = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
   if (m < 1) return "baru saja";
   if (m < 60) return `${m} menit lalu`;
   if (m < 1440) return `${Math.round(m / 60)} jam lalu`;
-  return new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: "Asia/Jakarta" });
+  return tanggalWib(iso);
 };
 
 /**
@@ -40,7 +41,7 @@ export function NoticeList({ notices, onOpen }: { notices: Notice[]; onOpen?: (w
                 setRead((s) => new Set(s).add(n.id));
                 onOpen?.(unread);
                 start(async () => {
-                  if (unread) await readNotice(n.id);
+                  if (unread) await readNotice(n.ids ?? n.id);
                   router.push(href);
                   router.refresh();
                 });
@@ -49,7 +50,10 @@ export function NoticeList({ notices, onOpen }: { notices: Notice[]; onOpen?: (w
             >
               <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${unread ? "bg-brand" : "bg-line"}`} />
               <span className="min-w-0 flex-1 text-sm">
-                <b className={`block ${unread ? "text-heading" : "font-semibold text-ink/70"}`}>{n.title}</b>
+                <b className={`block ${unread ? "text-heading" : "font-semibold text-ink/70"}`}>
+                  {n.title}
+                  {(n.count ?? 1) > 1 && <span className="ml-1.5 rounded-full bg-paper px-1.5 py-0.5 text-[10px] font-bold text-muted">{n.count}×</span>}
+                </b>
                 {n.body && <span className="line-clamp-2 block text-muted">{n.body}</span>}
                 <span className="text-[11px] text-muted">{ago(n.created_at)}</span>
               </span>

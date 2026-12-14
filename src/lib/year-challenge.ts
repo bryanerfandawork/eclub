@@ -80,7 +80,7 @@ export function yearPlan(
   const mark = v.marks.find((m) => !m.passed);
   if (mark) {
     const goal = Math.round((mark.year / v.years) * 100);
-    items.push({ emoji: "🏁", title: `Tonggak tahun ke-${mark.year}: dana ${goal}%`, why: `Targetkan dana mimpi mencapai ${goal}% sebelum ${new Date(`${mark.date}T00:00:00`).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}.`, href });
+    items.push({ emoji: "🏁", title: `Tonggak tahun ke-${mark.year}: dana ${goal}%`, why: `Targetkan dana mimpi mencapai ${goal}% sebelum ${new Date(`${mark.date}T00:00:00`).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}.`, href });
   }
   items.push({ emoji: "🍚", title: "Isi 4 laporan harian", why: "Rencana, kebiasaan, syukur, lapor uang. Teman Tumbuh ikut tumbuh bersama mimpimu.", href: "/today" });
   items.push({ emoji: "📋", title: "Cek Rapor setiap Minggu", why: "Lihat apa yang sudah jalan dan apa yang perlu dibenahi.", href: "/evaluasi" });

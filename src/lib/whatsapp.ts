@@ -105,7 +105,7 @@ export async function notifyCommission(orderId: string) {
     const { data: p } = await admin.from("profiles").select("full_name, whatsapp").eq("id", c.referrer_id).maybeSingle();
     if (!p?.whatsapp) return;
     const name = (p.full_name || "Sahabat").split(" ")[0];
-    await sendWa(p.whatsapp, `Selamat ${name}! 🎉 Ada komisi affiliate baru *${idr(Number(c.amount))}* dari orang yang Anda ajak. Bisa dicairkan mulai ${new Date(c.available_at).toLocaleDateString("id-ID", { day: "numeric", month: "long" })}.\n\nLihat: ${SITE()}/affiliate`);
+    await sendWa(p.whatsapp, `Selamat ${name}! 🎉 Ada komisi affiliate baru *${idr(Number(c.amount))}* dari orang yang Anda ajak. Bisa dicairkan mulai ${new Date(c.available_at).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}.\n\nLihat: ${SITE()}/affiliate`);
   } catch (e) {
     console.error("notifyCommission", e);
   }

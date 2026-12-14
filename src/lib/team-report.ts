@@ -353,7 +353,7 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
     ws: { id: ws.id, name: ws.name, icon: wsIcon(ws), kind: wsKindLabel(ws), level: levelName(ws), description: ws.description, owner: personName(ownerP), members: active.length },
     period,
     by: (meProf as { full_name?: string | null } | null)?.full_name || "Anggota",
-    made: new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+    made: new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta", weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }),
     skip: [...skip],
     summary: { done: doneIn.length, open: notLate.length, late: late.length, review: review.length, closed: closedIn.length, created: createdIn, pct, onTime, lateDone: lateDone.length, pointsDone },
     highlights,

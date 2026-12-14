@@ -21,7 +21,7 @@ export default async function AdminAffiliate() {
     }
     else data = res.data as Data;
   }
-  const d = (iso: string) => new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
+  const d = (iso: string) => new Date(iso).toLocaleString("id-ID", { weekday: "long", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
   const waiting = data.payouts.filter((p) => p.status === "requested");
 
   if (!ready) return <section className="card p-6 text-sm text-muted">Data affiliate belum bisa dimuat. Pastikan SQL tahap 9 (WhatsApp) dan tahap 13 sudah dijalankan.</section>;

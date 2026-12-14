@@ -41,7 +41,7 @@ export default async function PlansPage() {
 
   const proM = Number(settings.pro_price_monthly) || 0;
   const proY = Number(settings.pro_price_yearly) || 0;
-  const tgl = (iso: string) => new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+  const tgl = (iso: string) => new Date(iso).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const isPro = account.tier === "pro";
   const isPlus = account.tier === "plus";
 

@@ -60,7 +60,7 @@ export default async function AdminBlasting() {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${b.channel === "email" ? "bg-brand/10 text-brand" : "bg-[#25D366]/15 text-[#128C7E]"}`}>{b.channel === "email" ? "Email" : "WhatsApp"}</span>
                   <span className="font-semibold text-heading">{b.subject || b.message.slice(0, 60)}</span>
-                  <span className="text-xs text-muted">{new Date(b.created_at).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" })} WIB</span>
+                  <span className="text-xs text-muted">{new Date(b.created_at).toLocaleString("id-ID", { weekday: "long", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" })} WIB</span>
                 </div>
                 <p className="mt-1 text-xs text-muted">
                   Target: {b.summary} · {b.sent}/{b.recipients} terkirim{b.failed ? ` · ${b.failed} gagal` : ""}
