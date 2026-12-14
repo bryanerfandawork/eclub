@@ -1,5 +1,6 @@
 "use client";
 
+import { safe } from "@/lib/safe-action";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { MessageCircle } from "lucide-react";
 import { addCost, addPayment, markReminded, saveDeal, saveDreamSplit, saveReminder, saveToDreams } from "@/app/actions/project-money";
@@ -23,7 +24,7 @@ function useReset(state: FormState) {
 const waShow = (wa: string | null) => (wa ? "0" + wa.slice(2) : "");
 
 export function DealForm({ ws, deal }: { ws: string; deal: Deal | null }) {
-  const [state, action] = useActionState<FormState, FormData>(saveDeal, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(saveDeal), undefined);
   return (
     <form action={action} className="space-y-3">
       <input type="hidden" name="ws" value={ws} />
@@ -68,7 +69,7 @@ export function DealForm({ ws, deal }: { ws: string; deal: Deal | null }) {
 }
 
 export function CostForm({ ws, pockets, categories }: { ws: string; pockets: Opt[]; categories: { key: string; label: string }[] }) {
-  const [state, action] = useActionState<FormState, FormData>(addCost, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(addCost), undefined);
   const ref = useReset(state);
   return (
     <form ref={ref} action={action} className="mt-3 space-y-2 rounded-2xl bg-paper p-3.5">
@@ -101,7 +102,7 @@ export function CostForm({ ws, pockets, categories }: { ws: string; pockets: Opt
 }
 
 export function PaymentForm({ ws, pockets, left, today }: { ws: string; pockets: Opt[]; left: number; today: string }) {
-  const [state, action] = useActionState<FormState, FormData>(addPayment, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(addPayment), undefined);
   const ref = useReset(state);
   return (
     <form ref={ref} action={action} className="mt-3 space-y-2 rounded-2xl bg-paper p-3.5">
@@ -130,7 +131,7 @@ export function PaymentForm({ ws, pockets, left, today }: { ws: string; pockets:
 type DreamOpt = { id: string; name: string; hint: string };
 
 export function DreamSplitForm({ ws, net, dreams, current, suggestion }: { ws: string; net: number; dreams: DreamOpt[]; current: { dream_id: string; amount: number }[]; suggestion: { dream_id: string; amount: number; why: string }[] }) {
-  const [state, action] = useActionState<FormState, FormData>(saveDreamSplit, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(saveDreamSplit), undefined);
   const start = current.length ? current : [{ dream_id: "", amount: 0 }];
   const [rows, setRows] = useState(start.map((r, i) => ({ ...r, k: i })));
   const [key, setKey] = useState(0);
@@ -201,7 +202,7 @@ export function DreamSplitForm({ ws, net, dreams, current, suggestion }: { ws: s
 }
 
 export function SaveDreamsForm({ ws, pockets }: { ws: string; pockets: Opt[] }) {
-  const [state, action] = useActionState<FormState, FormData>(saveToDreams, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(saveToDreams), undefined);
   return (
     <form action={action} className="mt-3 space-y-2 rounded-2xl border border-gold/50 bg-gold-soft p-3.5">
       <input type="hidden" name="ws" value={ws} />
@@ -234,7 +235,7 @@ export function ReminderBox({
   vars: Parameters<typeof reminderText>[1];
   wa: string | null;
 }) {
-  const [state, action] = useActionState<FormState, FormData>(saveReminder, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(saveReminder), undefined);
   const [tpl, setTpl] = useState(template ?? "");
   const text = reminderText(tpl, vars);
   return (

@@ -54,9 +54,20 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   const today = todayJakarta();
   const owner = role === "owner";
   // Uang dari tugas (SQL 070): buku keuangan yang terhubung ke aktivitas ini.
-  const money = await getWsMoney(id);
+  // Kecepatan (14 Des): semua data tambahan diambil bersamaan, bukan satu per satu.
+  const manage0 = canManage(role);
+  const canAct0 = manage0 || onTask(t, me);
+  const [money, moneyAll, tplsRaw, canAccRaw, accTask, logs, agendaLeft] = await Promise.all([
+    getWsMoney(id),
+    getTaskMoney(t.id),
+    canAct0 && taskItems ? getTemplates(id, "checklist") : Promise.resolve(null),
+    t.status === "review" ? createClient().then((c) => c.rpc("ws_can_acc", { p_task: t.id, p_user: me })).then((r) => !!r.data) : Promise.resolve(false),
+    manage0 ? accPerTask(ws, role) : Promise.resolve(false),
+    getTaskLogs(t.id),
+    t.status === "open" && !t.archived ? getAgendaAllowance().then((a) => a.left) : Promise.resolve(0),
+  ]);
   const moneyActive = moneyOn(money);
-  const moneyRecords = money ? await getTaskMoney(t.id) : [];
+  const moneyRecords = money ? moneyAll : [];
   // Tabungan mimpi pemilik tidak ditanyakan lagi kalau pertanyaan uang aktivitas sudah aktif (tidak dobel).
   const askResult = owner && ws.kind === "company" && t.status === "done" && !t.result_state && !moneyActive;
   const [dreams, pockets] = askResult ? await Promise.all([getDreams(), getPockets().then((l) => l.filter((p) => p.own !== false))]) : [[], []];
@@ -80,7 +91,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   const lateReady = "late_state" in t;
   /** Atasan boleh memutuskan Terima saja / Minta lengkapi. */
   const lateDecider = lateReady && (rutinLate || missed) && !mine && (owner || manage || (ws.approvers ?? []).includes(me));
-  const tpls = canAct && taskItems ? ((await getTemplates(id, "checklist")) ?? null) : null;
+  const tpls = canAct && taskItems ? (tplsRaw ?? null) : null;
   // Checklist bergrup (SQL 065): judul grup tidak dihitung; tugas selesai saat semua poin dicentang.
   const points = taskItems ? checkable(taskItems) : [];
   const pointsDone = points.filter((i) => i.done).length;
@@ -89,7 +100,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   // ACC atasan (SQL 066).
   const review = t.status === "review";
   const needsAcc = ws.approval === "all" || (ws.approval === "some" && (!!t.need_approval || !!rule?.need_approval));
-  const canAcc = review ? !!(await (await createClient()).rpc("ws_can_acc", { p_task: t.id, p_user: me })).data : false;
+  const canAcc = review ? canAccRaw : false;
   const returned = t.status === "open" && (t.review_count ?? 0) > 0 && !!t.review_note;
   const accBy = (uid?: string | null) => (uid ? personName(person(uid)) : "Atasan");
   // "Sedang dikerjakan": sudah ditekan Mulai, atau ada poin checklist yang dicentang (SQL 073).
@@ -99,9 +110,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   const canStart = !started && (mine || !t.assignee_id);
   // Aktivitas sendiri (SQL 074): tetap satu ketukan, tanpa isian Pekerjaan Selesai.
   const solo = !!ws.solo;
-  const accTask = manage ? await accPerTask(ws, role) : false;
   // Timer kerja (SQL 076): null = SQL belum dijalankan (pakai tombol Mulai lama).
-  const logs = await getTaskLogs(t.id);
   const canTime = logs !== null && (mine || !t.assignee_id);
 
   const Btn = ({ to, children, tone = "ghost" }: { to: string; children: React.ReactNode; tone?: "ghost" | "primary" }) => (
@@ -218,7 +227,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
               </div>
             </dl>
             {t.followups > 0 && <p className="mt-3 text-xs text-muted">Sudah dilanjutkan {t.followups}x.</p>}
-            {t.status === "open" && !t.archived && (await getAgendaAllowance()).left !== 0 && (
+            {t.status === "open" && !t.archived && agendaLeft !== 0 && (
               <Link href={`/tim/acara?ws=${id}&task=${t.id}#baru`} className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-heading hover:border-gold">
                 📅 Jadikan acara (rapat/kunjungan + pengingat HP)
               </Link>

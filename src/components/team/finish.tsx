@@ -1,5 +1,6 @@
 "use client";
 
+import { safe } from "@/lib/safe-action";
 import { useActionState, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { finishTask } from "@/app/actions/team";
@@ -52,7 +53,7 @@ export function FinishTask({
   label?: string;
 }) {
   const [open, setOpen] = useState(startOpen);
-  const [state, action] = useActionState<FormState, FormData>(finishTask, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(finishTask), undefined);
   const must = money?.ask === "must";
   const [dir, setDir] = useState<"none" | "in" | "out" | "">(money && !must ? "none" : "");
   if (!open)

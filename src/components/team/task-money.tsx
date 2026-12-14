@@ -1,5 +1,6 @@
 "use client";
 
+import { safe } from "@/lib/safe-action";
 import { useActionState, useState } from "react";
 import { deleteTaskMoney, recordTaskMoney, saveBookLinks, saveWsMoney, taskMoneyNone } from "@/app/actions/ws-money";
 import { MoneyInput } from "@/components/money-input";
@@ -47,8 +48,8 @@ export function TaskMoneyCard({
   manage: boolean;
 }) {
   const [dir, setDir] = useState<"in" | "out" | null>(null);
-  const [state, action] = useActionState<FormState, FormData>(recordTaskMoney, {});
-  const [noneState, noneAction] = useActionState<FormState, FormData>(taskMoneyNone, {});
+  const [state, action] = useActionState<FormState, FormData>(safe(recordTaskMoney), {});
+  const [noneState, noneAction] = useActionState<FormState, FormData>(safe(taskMoneyNone), {});
   const must = ask === "must";
   const open = !answered;
   const hidden = (
@@ -181,7 +182,7 @@ export function WsMoneyForm({
   pocketIds: string[] | null;
   plus: boolean;
 }) {
-  const [state, action] = useActionState<FormState, FormData>(saveWsMoney, {});
+  const [state, action] = useActionState<FormState, FormData>(safe(saveWsMoney), {});
   const [book, setBook] = useState(current ?? "");
   const chosen = books.find((b) => b.id === book);
   return (
@@ -236,7 +237,7 @@ export function WsMoneyForm({
 
 /** Halaman buku keuangan: centang aktivitas yang memakai buku ini (boleh lebih dari satu). */
 export function BookLinksForm({ book, choices, linked }: { book: string; choices: { id: string; name: string; note?: string }[]; linked: string[] }) {
-  const [state, action] = useActionState<FormState, FormData>(saveBookLinks, {});
+  const [state, action] = useActionState<FormState, FormData>(safe(saveBookLinks), {});
   return (
     <form action={action} className="space-y-2">
       <input type="hidden" name="book" value={book} />

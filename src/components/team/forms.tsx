@@ -1,5 +1,6 @@
 "use client";
 
+import { safe } from "@/lib/safe-action";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { Send, UserPlus } from "lucide-react";
@@ -303,7 +304,7 @@ const BASE_CHOICES = [
  * `kind` diisi = jenisnya dikunci (mis. "project" dari Keuangan). `acts` = SQL 038 sudah jalan.
  */
 export function CreateWorkspaceForm({ dreams, kind: fixed, acts = true, plus = true, freeLimit = 1 }: { dreams: Opt[]; kind?: "company" | "project"; acts?: boolean; /** false = akun gratis: hanya Project. */ plus?: boolean; freeLimit?: number }) {
-  const [state, action] = useActionState<FormState, FormData>(createWorkspace, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(createWorkspace), undefined);
   const [type, setType] = useState<string>(fixed ?? (plus ? "company" : "project"));
   const [locked, setLocked] = useState<string | null>(null);
   const kind = type === "company" || type === "project" ? type : "activity";
@@ -446,7 +447,7 @@ export function WorkspaceSettingsForm({
   /** undefined = SQL 038 belum jalan. */ act?: { icon: string; kind_label: string | null; level_label: string | null; act_type: string | null };
   /** false = akun gratis: jenis lain terkunci. */ plus?: boolean;
 }) {
-  const [state, action] = useActionState<FormState, FormData>(updateWorkspace, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(updateWorkspace), undefined);
   const [k, setK] = useState<WsKind>(kind);
   const [icon, setIcon] = useState(act?.icon ?? "📌");
   return (
@@ -516,7 +517,7 @@ export function WorkspaceSettingsForm({
 }
 
 export function InviteForm({ ws }: { ws: string }) {
-  const [state, action] = useActionState<FormState, FormData>(inviteByUsername, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(inviteByUsername), undefined);
   const ref = useResetOnSuccess(state);
   return (
     <form ref={ref} action={action} className="space-y-2">
@@ -566,7 +567,7 @@ export function AddTaskForm({
   collapsed?: boolean;
   level?: string;
 }) {
-  const [state, action] = useActionState<FormState, FormData>(addTask, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(addTask), undefined);
   const ref = useResetOnSuccess(state);
   const [more, setMore] = useState(false);
   const [open, setOpen] = useState(!collapsed);
@@ -657,7 +658,7 @@ export function EditTaskForm({
   /** SQL 054 aktif: tugas biasa bisa dijadikan rutin. */
   repeatReady?: boolean;
 }) {
-  const [state, action] = useActionState<FormState, FormData>(updateTask, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(updateTask), undefined);
   return (
     <form action={action} className="space-y-3">
       <input type="hidden" name="ws" value={ws} />
@@ -706,7 +707,7 @@ export function EditTaskForm({
 }
 
 export function CommentForm({ ws, task, mentions = [] }: { ws: string; task: string; mentions?: Mention[] }) {
-  const [state, action] = useActionState<FormState, FormData>(addComment, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(addComment), undefined);
   const ref = useResetOnSuccess(state);
   return (
     <form ref={ref} action={action} className="space-y-2">
@@ -726,7 +727,7 @@ export function CommentForm({ ws, task, mentions = [] }: { ws: string; task: str
 }
 
 export function JoinForm({ code }: { code: string }) {
-  const [state, action] = useActionState<FormState, FormData>(joinByCode, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(joinByCode), undefined);
   return (
     <form action={action} className="space-y-2">
       <input type="hidden" name="code" value={code} />
@@ -739,7 +740,7 @@ export function JoinForm({ code }: { code: string }) {
 }
 
 export function UsernameForm({ current }: { current: string | null }) {
-  const [state, action] = useActionState<FormState, FormData>(setUsername, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(setUsername), undefined);
   return (
     <form action={action} id="username" className="card mt-5 scroll-mt-24 space-y-3 p-5 lg:p-7">
       <div>
@@ -760,7 +761,7 @@ export function UsernameForm({ current }: { current: string | null }) {
 
 /** Tambah tahapan (project) atau area kerja (perusahaan). Bisa ketuk contoh, atau tulis beberapa sekaligus dipisah koma. */
 export function SectionForm({ ws, existing, w }: { ws: string; existing: string[]; w: { kind: string; act_type?: string | null; level_label?: string | null } }) {
-  const [state, action] = useActionState<FormState, FormData>(addSection, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(addSection), undefined);
   const ref = useResetOnSuccess(state);
   const [val, setVal] = useState("");
   useEffect(() => {
@@ -797,7 +798,7 @@ export function SectionForm({ ws, existing, w }: { ws: string; existing: string[
 }
 
 export function GoalForm({ ws }: { ws: string }) {
-  const [state, action] = useActionState<FormState, FormData>(addGoal, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(addGoal), undefined);
   const ref = useResetOnSuccess(state);
   return (
     <form ref={ref} action={action} className="space-y-2 rounded-2xl bg-paper p-3.5">
@@ -818,7 +819,7 @@ type PocketOpt = { id: string; name: string; wallet: string };
 
 /** Pemilik: setelah tugas selesai, ada hasil yang mau ditabung untuk mimpi? */
 export function ResultForm({ ws, task, pockets, dreams, dreamId }: { ws: string; task: string; pockets: PocketOpt[]; dreams: Opt[]; dreamId: string | null }) {
-  const [state, action] = useActionState<FormState, FormData>(saveTaskResult, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(saveTaskResult), undefined);
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState("");
   if (state?.message) return <p className="rounded-xl bg-success/10 px-3.5 py-2.5 text-sm text-success">{state.message}</p>;
@@ -919,7 +920,7 @@ export function ProofKindSelect({ defaultValue = "", compact = false }: { defaul
 }
 
 export function ItemForm({ ws, task, group, label }: { ws: string; task: string; group?: string; label?: string }) {
-  const [state, action] = useActionState<FormState, FormData>(addItem, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(addItem), undefined);
   const ref = useResetOnSuccess(state);
   const [open, setOpen] = useState(false);
   if (group && !open)
@@ -952,7 +953,7 @@ export function ItemForm({ ws, task, group, label }: { ws: string; task: string;
 }
 
 export function MessageForm({ ws, mentions = [] }: { ws: string; mentions?: Mention[] }) {
-  const [state, action] = useActionState<FormState, FormData>(postMessage, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(postMessage), undefined);
   const ref = useResetOnSuccess(state);
   return (
     <form ref={ref} action={action} className="space-y-2">

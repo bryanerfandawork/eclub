@@ -1,5 +1,6 @@
 "use client";
 
+import { safe } from "@/lib/safe-action";
 import { useActionState } from "react";
 import { updateSolo } from "@/app/actions/works";
 import { SubmitButton } from "@/components/submit-button";
@@ -8,7 +9,7 @@ import type { FormState } from "@/app/actions/auth";
 
 /** Ubah nama, ikon, dan mimpi Aktivitas sendiri. */
 export function SoloEditForm({ id, name, icon, dreamId, dreams }: { id: string; name: string; icon: string; dreamId: string; dreams: { id: string; title: string }[] }) {
-  const [state, action] = useActionState<FormState, FormData>(updateSolo, {});
+  const [state, action] = useActionState<FormState, FormData>(safe(updateSolo), {});
   return (
     <form action={action} className="mt-3 space-y-2">
       <input type="hidden" name="id" value={id} />

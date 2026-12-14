@@ -34,10 +34,9 @@ function dbError(e: { message?: string; code?: string } | null, fallback: string
 
 async function me() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  return { supabase, uid: user?.id ?? "" };
+  // Kecepatan: token login diperiksa langsung (getClaims), tanpa bertanya ke server login setiap simpan.
+  const { data } = await supabase.auth.getClaims();
+  return { supabase, uid: data?.claims?.sub ?? "" };
 }
 
 function refresh(ws?: string) {
