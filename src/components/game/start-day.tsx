@@ -1,5 +1,6 @@
 "use client";
 
+import { greetOf, hourWib } from "@/lib/format";
 import { useEffect, useState, useTransition } from "react";
 import { Flame, Shield, X } from "lucide-react";
 import { claimGame } from "@/app/actions/game";
@@ -58,8 +59,7 @@ export function StartDay({
   };
   if (!open) return null;
   const theme = DAY_THEMES[weekdayMon(day)];
-  const h = Number(new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: "Asia/Jakarta" })) % 24;
-  const greet = h < 11 ? "Selamat pagi" : h < 15 ? "Selamat siang" : h < 18 ? "Selamat sore" : "Selamat malam";
+  const greet = greetOf(hourWib());
   const openGift = () =>
     start(async () => {
       const r = await claimGame("pagi").catch(() => null);
