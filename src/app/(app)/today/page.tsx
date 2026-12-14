@@ -57,6 +57,9 @@ import { SmartNudge } from "@/components/ai/smart-nudge";
 import { aiConfigured } from "@/lib/ai";
 import { ProTeaser } from "@/components/ai/pro-teaser";
 import { isLite } from "@/lib/lite";
+import { Suspense } from "react";
+import { FoodFocus } from "@/components/avatar/food-focus";
+import { FeedCelebrate } from "@/components/avatar/feed-celebrate";
 
 export const metadata = { title: "Hari ini" };
 
@@ -421,7 +424,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       {target && <TargetBar t={target} />}
 
       {/* 2. Rencana aksi + tugas aktivitas, satu daftar. */}
-      <section id="rencana" className="card scroll-mt-24 p-5 lg:p-6">
+      <section id="rencana" data-open={todays.some((a) => statusOf(a) !== "done") ? "0" : "1"} className="card scroll-mt-24 p-5 lg:p-6">
         <div className="flex items-center justify-between">
           <h2 className="flex items-center gap-2 font-bold text-heading">
             <CalendarCheck2 className="h-5 w-5 text-brand" /> Yang dikerjakan hari ini
@@ -718,6 +721,11 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         </Link>
       )}
 
+      {/* Tombol makanan di Taman → isian yang tepat; pop-up terima kasih Teman Tumbuh setiap makanan baru (Ridha, 14 Des). */}
+      <Suspense fallback={null}>
+        <FoodFocus />
+      </Suspense>
+      {(av.avatar.born_at || isDemoMode) && cons.feed && <FeedCelebrate feed={cons.feed} a={av.avatar} first={firstName || "Sahabat"} date={today} hat={!!bday} />}
       <QuickAdd defaultWallet="personal" pockets={fin.pockets} books={fin.books} plus={plus} teaser={assistantConfig(settings).teaser} fab={false} dreams={dreams.map((d) => ({ id: d.id, title: d.title }))} />
     </div>
   );

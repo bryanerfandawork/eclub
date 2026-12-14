@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Flame, Palette, Shield, ShoppingBag } from "lucide-react";
 import { AvatarPlay } from "./avatar-play";
 import { CharacterTag } from "./flip-stage";
-import { FOODS, type AvatarConfig, type Feed, type Mood } from "@/lib/avatar";
+import { FOODS, type AvatarConfig, type Feed, type FoodKey, type Mood } from "@/lib/avatar";
 import type { Growth } from "@/lib/growth";
 
 const SKY = {
@@ -12,6 +12,9 @@ const SKY = {
   malam: "from-[#241014] via-[#3A1719] to-[#5A1F1F] text-white",
 } as const;
 
+/** Tombol makanan langsung ke isiannya (Ridha, 14 Des 2026); lihat FoodFocus. */
+const FOOD_HREF: Record<FoodKey, string> = { rencana: "/today?isi=rencana", kebiasaan: "/today?isi=kebiasaan", syukur: "/kebiasaan?isi=syukur", uang: "/today?isi=uang" };
+
 /** Panggung Teman Tumbuh di Home: avatar + suasana hati + 4 "makanan" laporan harian hari ini. */
 export type StageGame = { level: number; title: string; pct: number; points: number; missionsDone: number; shields: number };
 
@@ -19,7 +22,7 @@ export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game
   const fed = FOODS.filter((f) => feed[f.key]).length;
   const night = sky === "malam";
   return (
-    <section className={`relative overflow-hidden rounded-3xl bg-gradient-to-b p-5 shadow-soft lg:p-6 ${SKY[sky]}`} data-tour="avatar">
+    <section id="taman-avatar" className={`relative scroll-mt-24 overflow-hidden rounded-3xl bg-gradient-to-b p-5 shadow-soft lg:p-6 ${SKY[sky]}`} data-tour="avatar">
       {night && (
         <div aria-hidden className="pointer-events-none absolute inset-0">
           {[12, 28, 46, 70, 84, 92].map((x, i) => (
@@ -69,7 +72,7 @@ export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game
           {line}
           <span className={`absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 ${night ? "bg-white/10" : "bg-white"}`} />
         </div>
-        <AvatarPlay a={a} mood={mood} size={avatarSize(growth?.scale ?? 1)} hat={hat} sky={sky} plus={plus} moves={moves} />
+        <AvatarPlay fed={fed} a={a} mood={mood} size={avatarSize(growth?.scale ?? 1)} hat={hat} sky={sky} plus={plus} moves={moves} />
         {growth && (
           <div className={`mt-1 w-full max-w-xs rounded-2xl px-3 py-2 text-center text-xs ${night ? "bg-white/10" : "bg-white/70"}`}>
             <p className="font-bold">
@@ -98,7 +101,7 @@ export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game
           {FOODS.map((f) => (
             <Link
               key={f.key}
-              href="/today"
+              href={FOOD_HREF[f.key]}
               className={`flex flex-col items-center rounded-2xl px-1 py-2 text-center transition ${feed[f.key] ? "bg-gold text-white shadow-soft" : night ? "bg-white/10 text-white/70 hover:bg-white/20" : "bg-white/70 text-muted hover:bg-white"}`}
             >
               <span className={`text-xl ${feed[f.key] ? "" : "opacity-50 grayscale"}`}>{f.emoji}</span>
@@ -113,8 +116,8 @@ export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game
           </Link>
         )}
         {fed < 4 && (
-          <Link href="/today" className="btn-primary mt-3 w-full py-3">
-            {fed === 0 ? `Beri makan ${a.name}` : "Tambah laporan"} di Hari ini <ArrowRight className="h-4 w-4" />
+          <Link href={FOOD_HREF[FOODS.find((f) => !feed[f.key])?.key ?? "rencana"]} className="btn-primary mt-3 w-full py-3">
+            {fed === 0 ? `Beri makan ${a.name}` : "Lanjut isi"}: {FOODS.find((f) => !feed[f.key])?.label} <ArrowRight className="h-4 w-4" />
           </Link>
         )}
       </div>
