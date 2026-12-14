@@ -37,7 +37,7 @@ function Zoom({ a, title, sub, move, onClose, children }: { a: AvatarConfig; tit
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="mx-auto -mt-4 grid h-[300px] place-items-end overflow-hidden rounded-2xl bg-gradient-to-b from-[#FBE9D0] to-[#F4D9B4] pb-4">
+        <div className="mx-auto -mt-4 grid h-[300px] items-end justify-items-center overflow-hidden rounded-2xl bg-gradient-to-b from-[#FBE9D0] to-[#F4D9B4] pb-4">
           <div key={n} className={move ? `tr-${move}` : ""} onAnimationEnd={() => move && setTimeout(() => setN((x) => x + 1), 600)}>
             <TemanTumbuh a={a} mood="girang" size={210} still={!!move} />
           </div>
