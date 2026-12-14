@@ -599,3 +599,9 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Masalah: langganan push akun bisa hilang dari `push_subscriptions` (dihapus `sendPushToSubs` saat 404/410). Render ulang layout berikutnya (mis. setelah ubah catatan uang keluar) langsung `redirect("/aktifkan-notifikasi")` walau HP masih memberi izin, dan setelah itu tidak kembali ke halaman semula.
 - Sekarang layout `(app)` merender `components/push-heal.tsx`: izin HP sudah "granted" → buat langganan baru (`freshSubscription` di `lib/push-client.ts`, unsubscribe yang lama dulu) + simpan + `router.refresh()`, tetap di halaman yang sama. Belum ada izin / gagal → `/aktifkan-notifikasi?next=<halaman tadi>`.
 - Halaman aktivasi: `?next=` diutamakan dari cookie `eclub_next`; bila izin sudah granted, tersambung otomatis tanpa tekan tombol.
+
+## Beri makan langsung + pop-up terima kasih (Ridha 14 Des)
+- Tombol 4 makanan di Taman: `/today?isi=rencana|kebiasaan|uang`, `/kebiasaan?isi=syukur`. `FoodFocus` (components/avatar/food-focus.tsx) menggulir + menyorot (`.food-focus`), membuka form rencana bila tidak ada rencana terbuka (`#rencana[data-open]`), fokus isian syukur, membuka lembar Catat. `?isi` dihapus setelahnya.
+- `FeedCelebrate` (feed-celebrate.tsx) di /today & /kebiasaan: bandingkan feed dengan localStorage `eclub_feed_seen` (per hari); makanan baru = pop-up avatar + kalimat dari `lib/praise.ts` (acak, hindari 30 terakhir). X = tetap; "Lihat taman" = sessionStorage `eclub_feed_reveal` lalu /dashboard#taman-avatar: AvatarPlay tampilkan ekspresi lama 2,6 dtk, lalu ekspresi baru + lompat + `Ornaments` burst (set acak per capaian 1-4). Hiasan tenang sesuai jumlah makan.
+- `moodOf`: 1 makan = ceria, 2-3 = senang, 4 = girang (paling bahagia hanya saat lengkap).
+- saveGratitude sekarang juga revalidate /today & /dashboard.

@@ -7,7 +7,9 @@ import { TemanTumbuh } from "./teman-tumbuh";
 import { AvatarScene } from "./avatar-scene";
 import { useFlip } from "./flip-stage";
 import { toast } from "@/components/toast";
-import { itemOf, type AvatarConfig, type Mood } from "@/lib/avatar";
+import { hourJakarta, itemOf, moodOf, type AvatarConfig, type Mood } from "@/lib/avatar";
+import { Ornaments } from "./ornaments";
+import { REVEAL_KEY } from "./feed-celebrate";
 
 /**
  * Gerakan Teman Tumbuh (Ridha, 14 Des 2026). Gratis: Lompat, Putar, Goyang. Plus: Salto, Joget, Terbang.
@@ -24,7 +26,31 @@ const TRICKS = [
 
 const TIRED: Mood[] = ["lesu", "sedih", "lapar"];
 
-export function AvatarPlay({ a, mood, size, hat, sky, plus, moves = [] }: { a: AvatarConfig; mood: Mood; size: number; hat: boolean; sky: "pagi" | "siang" | "sore" | "malam"; plus: boolean; moves?: string[] }) {
+export function AvatarPlay({ a, mood, size, hat, sky, plus, moves = [], fed = 0 }: { a: AvatarConfig; mood: Mood; size: number; hat: boolean; sky: "pagi" | "siang" | "sore" | "malam"; plus: boolean; moves?: string[]; fed?: number }) {
+  // Sebelum → sesudah makan (Ridha, 14 Des 2026): datang dari pop-up "Lihat taman", tampilkan ekspresi lama 2,5 detik, lalu berubah + ornamen.
+  const [reveal, setReveal] = useState<{ phase: "before" | "after"; mood: Mood; before: number } | null>(null);
+  useEffect(() => {
+    let r: { before: number; after: number; at: number } | null = null;
+    try {
+      r = JSON.parse(sessionStorage.getItem(REVEAL_KEY) || "null");
+      sessionStorage.removeItem(REVEAL_KEY);
+    } catch {}
+    if (!r || Date.now() - r.at > 120_000 || r.before >= fed) return;
+    setReveal({ phase: "before", mood: moodOf(r.before, hourJakarta(), null), before: r.before });
+    const t = window.setTimeout(() => {
+      setReveal((x) => (x ? { ...x, phase: "after" } : x));
+      setN((x) => x + 1);
+      setTrick("lompat");
+    }, 2600);
+    const t2 = window.setTimeout(() => setReveal(null), 9000);
+    return () => {
+      window.clearTimeout(t);
+      window.clearTimeout(t2);
+    };
+    // Sekali saat Taman dibuka.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const shownMood = reveal?.phase === "before" ? reveal.mood : mood;
   // Gerakan yang dibeli di Toko Avatar (kunci gerak_xxx → kelas tr-xxx).
   const bought = moves.filter((k) => itemOf(k)?.slot === "move").map((k) => ({ key: k.slice(6), label: itemOf(k)!.label }));
   const [trick, setTrick] = useState<string | null>(null);
@@ -52,6 +78,7 @@ export function AvatarPlay({ a, mood, size, hat, sky, plus, moves = [] }: { a: A
   return (
     <>
       {/* Panggung ikut tinggi avatar (Ridha 14 Des: avatar diperbesar, ruang kosong di atas diisi). */}
+      <div className="relative w-full">
       <AvatarScene sky={sky} height={270}>
         <button
           type="button"
@@ -66,9 +93,17 @@ export function AvatarPlay({ a, mood, size, hat, sky, plus, moves = [] }: { a: A
           className={`block cursor-pointer ${trick ? `tr-${trick}` : ""}`}
           aria-label={`${a.name}. Ketuk untuk melihat Kartu Karakter`}
         >
-          <TemanTumbuh a={a} mood={mood} size={size} hat={hat} />
+          <TemanTumbuh a={a} mood={shownMood} size={size} hat={hat} />
         </button>
       </AvatarScene>
+      {/* Hiasan tenang sesuai capaian hari ini; semburan saat baru diberi makan. */}
+      {reveal?.phase === "after" ? <Ornaments level={fed} burst seed={fed + 10} /> : !reveal && fed > 0 && <Ornaments level={fed} seed={fed} />}
+      {reveal && (
+        <p key={reveal.phase} className={`reveal-in absolute top-2 left-1/2 z-30 -translate-x-1/2 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap shadow-soft ${reveal.phase === "before" ? "bg-white/90 text-muted" : "bg-gold text-white"}`}>
+          {reveal.phase === "before" ? `Tadi: makan ${reveal.before}/4…` : `Sekarang: makan ${fed}/4! ${fed >= 4 ? "Paling bahagia 🎉" : "Makin ceria ✨"}`}
+        </p>
+      )}
+      </div>
       <div className="mt-2 flex w-full max-w-sm flex-wrap justify-center gap-1.5">
         {TRICKS.map((t) => {
           const locked = t.plus && !plus;

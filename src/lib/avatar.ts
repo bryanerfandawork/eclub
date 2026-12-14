@@ -199,8 +199,10 @@ export type Feed = Record<FoodKey, boolean>;
 /** Suasana hati dari jumlah "makan" hari ini, jam (WIB), dan lama tidak mengisi. */
 export function moodOf(fed: number, hour: number, daysAway: number | null): Mood {
   if (fed === 0 && daysAway !== null && daysAway >= 3) return "kangen";
-  if (fed >= 3) return "girang";
-  if (fed >= 1) return "senang";
+  // Ekspresi naik bertahap (Ridha, 14 Des 2026): paling girang hanya saat 4/4 lengkap.
+  if (fed >= 4) return "girang";
+  if (fed >= 2) return "senang";
+  if (fed === 1) return "ceria";
   if (hour < 11) return "ceria";
   if (hour < 17) return "lapar";
   if (hour < 21) return "sedih";
