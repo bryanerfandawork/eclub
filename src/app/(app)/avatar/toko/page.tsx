@@ -9,7 +9,7 @@ export default async function AvatarShopPage() {
   const [st, shop] = await Promise.all([getAvatarState(), getAvatarShop()]);
   return (
     <>
-      <PageHeader eyebrow="Taman Tumbuh" title="Toko Avatar" desc={`Tukar poin dari laporan harian & misi dengan barang lucu untuk ${st.avatar.name}. Coba dulu sebelum membeli.`} />
+      <PageHeader eyebrow="Taman Tumbuh" title="Toko Avatar" desc={`Tukar poin dari laporan harian & misi dengan barang lucu untuk ${st.avatar.name}. Coba dulu sebelum menukar.`} />
       <ShopView a={st.avatar} shop={shop} />
     </>
   );

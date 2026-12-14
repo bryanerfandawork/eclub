@@ -74,7 +74,7 @@ export default async function FiturPlusPage() {
         ["🌅", "Layar Mulai Hari", "Setiap pagi Teman Tumbuh menyapa: tema hari itu, misi hari ini, api semangat, dan hadiah kejutan poin.", "/today"],
         ["🛍️", "Belanja di Toko Avatar", "Tukar poin dengan peci, mahkota, kacamata, baju (jersey, batik, jas), gerakan baru, dan barang koleksi untuk Teman Tumbuh.", "/avatar/toko"],
         ["🤸", "Gerakan spesial avatar", "Salto, joget, dan terbang untuk Teman Tumbuh, selain lompat, putar, dan goyang yang gratis.", "/dashboard"],
-        ["🪙", "Pasar Koleksi & kirim hadiah", "Jual-beli barang koleksi dengan member lain (penjual menerima 90%) dan hadiahkan barang ke teman lewat username.", "/avatar/pasar"],
+        ["🪙", "Tukar Koleksi & kirim hadiah", "Tawarkan dan tukar barang koleksi dengan member lain memakai poin (pemilik menerima 90%), dan hadiahkan barang ke teman lewat username. Poin hanya untuk main, tidak bisa diuangkan.", "/avatar/tukar"],
         ["🌾", "Jalur emas Musim", "Setiap 3 bulan, capai target musim dan ambil hadiah tambahan +150 poin.", "/dashboard#musim"],
         ["🗺️", "Peta Perjalanan penuh", "Seluruh wilayah Peta Perjalanan terbuka untuk Teman Tumbuh Anda.", "/dashboard"],
         ["✨", "Mimpi & kebiasaan tanpa batas", "Tulis semua mimpi dan rutinitas Anda.", "/goals/baru"],

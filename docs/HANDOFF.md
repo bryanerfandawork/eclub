@@ -583,8 +583,14 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - FlipStage: tinggi kotak mengikuti sisi yang tampil (ResizeObserver); teks "Geser kartu untuk kembali" di bawah kartu belakang.
 - Next SQL = 091.
 
-## Keterangan "untuk apa" + catatan panjang di Catat (14 Des, SQL 091)
+## Keterangan "untuk apa" + catatan panjang di Catat (14 Des, SQL 092)
 - `fin_transactions.note` = keterangan singkat (maks 200), sekarang selalu tampil tepat di bawah Nominal ("Uangnya untuk apa?"). Riwayat menampilkan `note` sebagai nama transaksi (fallback label kategori), kategori pindah ke baris kecil.
 - Kolom baru `detail` (maks 1000) = Catatan / deskripsi, lewat "+ Tambah catatan (deskripsi)". Tampil miring di Riwayat, ikut ekspor CSV dan Excel laporan.
-- Sebelum SQL 091: simpan tetap jalan, `detail` dibuang diam-diam (retry tanpa kolom).
+- Sebelum SQL 092: simpan tetap jalan, `detail` dibuang diam-diam (retry tanpa kolom).
 - Catat banyak, Foto nota, Asisten Catat, WA, uang dari tugas tetap mengisi `note` seperti dulu. Gratis untuk semua.
+
+## Tukar Koleksi (dulu Pasar Koleksi), SQL 092
+- Ridha 14 Des: istilah jual-beli diganti supaya tidak terkesan bisa jadi uang asli. Halaman pindah ke `/avatar/tukar` (`/avatar/pasar` redirect). Jual/beli -> tawarkan/tukar, harga selalu poin (ikon koin, tanpa Rp).
+- Kalimat tetap di Toko & Tukar Koleksi: "Poin dan barang koleksi hanya untuk main di EClub, tidak bisa diuangkan."
+- SQL 092_tukar_koleksi: salinan `avatar_buy`, `market_list`, `market_buy`, `gift_market_guard` dari 089 dengan teks pesan/notifikasi baru (link notifikasi -> /avatar/tukar). Logika & tabel sama. Next SQL = 093.
+- Aturan untuk fitur baru: jangan pakai kata jual/beli/harga rupiah untuk poin & koleksi.

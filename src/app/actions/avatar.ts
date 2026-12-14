@@ -87,7 +87,7 @@ export async function markBorn(name: string): Promise<{ ok: boolean }> {
 
 export type ShopResult = { ok: boolean; error?: string; left?: number };
 
-/** Beli barang Toko Avatar dengan poin (SQL 085, khusus Plus; dicek lagi di database). */
+/** Tukar poin dengan barang Toko Avatar (SQL 085, khusus Plus; dicek lagi di database). */
 export async function buyAvatarItem(key: string): Promise<ShopResult> {
   if (isDemoMode) return { ok: false, error: "Mode demo: belanja belum bisa disimpan." };
   if (!itemOf(key)) return { ok: false, error: "Barang tidak ditemukan." };
@@ -96,7 +96,7 @@ export async function buyAvatarItem(key: string): Promise<ShopResult> {
   const { data, error } = await supabase.rpc("avatar_buy", { p_key: key });
   if (error) {
     if (/does not exist|schema cache/i.test(error.message)) return { ok: false, error: "Toko Avatar aktif setelah admin menjalankan SQL 085." };
-    return { ok: false, error: error.message.replace(/^.*?:\s*/, "") || "Gagal membeli." };
+    return { ok: false, error: error.message.replace(/^.*?:\s*/, "") || "Gagal menukar." };
   }
   // Langsung dipakai setelah dibeli (gerakan tidak dipakai, tombolnya muncul di Taman Tumbuh).
   const slot = itemOf(key)!.slot;
@@ -196,7 +196,7 @@ export async function claimSet(key: string): Promise<ShopResult & { points?: num
   return { ok: true, points: set.bonus };
 }
 
-/** Pasang barang koleksi di Pasar (Plus, SQL 089). Penjual menerima 90% saat terjual. */
+/** Tawarkan barang koleksi di Tukar Koleksi (Plus, SQL 089/092). Pemilik menerima 90% poin saat ditukar. */
 export async function marketList(key: string, price: number): Promise<ShopResult> {
   if (isDemoMode) return { ok: false, error: "Mode demo." };
   if (!itemOf(key)) return { ok: false, error: "Barang tidak ditemukan." };
@@ -205,13 +205,13 @@ export async function marketList(key: string, price: number): Promise<ShopResult
   const { supabase, id } = await uid();
   if (!id) return { ok: false, error: "Sesi berakhir. Silakan masuk lagi." };
   const { error } = await supabase.rpc("market_list", { p_key: key, p_price: p });
-  if (error) return { ok: false, error: /duplicate|unique/i.test(error.message) ? "Barang ini sudah dipasang di Pasar." : rpcError(error, "089") };
-  revalidatePath("/avatar/pasar");
+  if (error) return { ok: false, error: /duplicate|unique/i.test(error.message) ? "Barang ini sudah ditawarkan di Tukar Koleksi." : rpcError(error, "089") };
+  revalidatePath("/avatar/tukar");
   revalidatePath("/avatar/toko");
   return { ok: true };
 }
 
-/** Tarik barang dari Pasar. */
+/** Tarik tawaran dari Tukar Koleksi. */
 export async function marketCancel(listingId: string): Promise<ShopResult> {
   if (isDemoMode) return { ok: false, error: "Mode demo." };
   if (!/^[0-9a-f-]{36}$/i.test(listingId)) return { ok: false, error: "Tidak ditemukan." };
@@ -219,12 +219,12 @@ export async function marketCancel(listingId: string): Promise<ShopResult> {
   if (!id) return { ok: false, error: "Sesi berakhir. Silakan masuk lagi." };
   const { error } = await supabase.rpc("market_cancel", { p_id: listingId });
   if (error) return { ok: false, error: rpcError(error, "089") };
-  revalidatePath("/avatar/pasar");
+  revalidatePath("/avatar/tukar");
   revalidatePath("/avatar/toko");
   return { ok: true };
 }
 
-/** Beli barang dari member lain dengan poin (Plus). Barang langsung dipakai. */
+/** Tukar poin dengan barang member lain (Plus). Barang langsung dipakai. */
 export async function marketBuy(listingId: string, key: string): Promise<ShopResult> {
   if (isDemoMode) return { ok: false, error: "Mode demo: belanja belum bisa disimpan." };
   if (!/^[0-9a-f-]{36}$/i.test(listingId) || !itemOf(key)) return { ok: false, error: "Tidak ditemukan." };
@@ -234,7 +234,7 @@ export async function marketBuy(listingId: string, key: string): Promise<ShopRes
   if (error) return { ok: false, error: rpcError(error, "089") };
   const slot = itemOf(key)!.slot;
   if (slot !== "move") await wearAvatarItem(slot, key);
-  revalidatePath("/avatar/pasar");
+  revalidatePath("/avatar/tukar");
   revalidatePath("/avatar/toko");
   revalidatePath("/dashboard");
   return { ok: true, left: (data as { left?: number } | null)?.left };

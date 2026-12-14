@@ -155,7 +155,7 @@ export type AvatarShop = {
   giftsOut: GiftOut[];
   /** Set album yang bonusnya sudah diambil. */
   setsClaimed: string[];
-  /** SQL 089: Pasar aktif (poin hasil jual & hadiah Musim ikut dihitung di saldo). */
+  /** SQL 089: Tukar Koleksi (dulu Pasar) aktif (poin hasil jual & hadiah Musim ikut dihitung di saldo). */
   market: boolean;
   /** Barang milik sendiri yang sedang dipasang di Pasar. */
   listed: string[];
@@ -259,7 +259,7 @@ export const getGrowth = cache(async (): Promise<Growth> => {
 
 export type MarketRow = { id: string; item: string; price: number; seller: string; mine: boolean; created_at: string };
 
-/** Pasar antar member (SQL 089): barang koleksi yang sedang dijual. Lihat = semua, jual/beli = Plus. */
+/** Tukar Koleksi antar member (SQL 089, teks SQL 092): barang koleksi yang sedang dijual. Lihat = semua, jual/beli = Plus. */
 export async function getMarket(): Promise<{ ready: boolean; rows: MarketRow[]; sold: { item: string; price: number; sold_at: string }[] }> {
   if (isDemoMode)
     return {
