@@ -5,7 +5,9 @@ import { useEffect, useRef, useState } from "react";
 /**
  * Pengaman anti robot (Cloudflare Turnstile). Hanya tampil kalau NEXT_PUBLIC_TURNSTILE_SITE_KEY diisi
  * di Vercel, jadi login/daftar tetap jalan normal sebelum kunci dipasang.
- * Biasanya tidak perlu klik apa pun (mode "Managed"/"Invisible"); kotak hanya muncul kalau Cloudflare ragu.
+ * Kotak Cloudflare selalu terlihat ("Memverifikasi…" lalu centang hijau); biasanya tidak perlu klik apa pun,
+ * kotak centang "Saya manusia" hanya diminta kalau Cloudflare ragu. Tombol yang ditekan sebelum pengecekan
+ * selesai ditahan, lalu form terkirim otomatis begitu lolos.
  * Di dalam <form>, komponen ini menaruh input tersembunyi "cf-turnstile-response" (dibaca captchaFrom() di server).
  * Kalau gagal (mis. hostname belum didaftarkan), pesan + kode error ditampilkan, tidak diam saja.
  * Token hanya sekali pakai: ganti nilai `resetOn` (mis. state hasil submit) supaya token baru dibuat.
@@ -59,6 +61,11 @@ export function Turnstile({ resetOn, onToken, className = "" }: { resetOn?: unkn
   const [token, setToken] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [waitLong, setWaitLong] = useState(false);
+  // Pengguna menekan tombol sebelum pengecekan selesai: tahan dulu, lalu kirim otomatis.
+  const [hold, setHold] = useState(false);
+  const tokenRef = useRef("");
+  tokenRef.current = token;
+  const submitter = useRef<HTMLElement | null>(null);
   const give = (t: string) => {
     setToken(t);
     cb.current?.(t);
@@ -73,7 +80,10 @@ export function Turnstile({ resetOn, onToken, className = "" }: { resetOn?: unkn
         widget.current = t.render(box.current, {
           sitekey: SITE_KEY,
           language: "id",
-          appearance: "interaction-only",
+          // Selalu terlihat: pengguna tahu sedang ada pengecekan ("Memverifikasi…" lalu "Berhasil").
+          appearance: "always",
+          size: "flexible",
+          theme: "light",
           // Token disimpan di input tersembunyi milik kita sendiri (di bawah), supaya tidak ikut
           // terhapus saat form di-reset setelah submit.
           "response-field": false,
@@ -111,6 +121,29 @@ export function Turnstile({ resetOn, onToken, className = "" }: { resetOn?: unkn
     }
   }, [resetOn]);
 
+  // Tahan submit form sampai token ada, lalu lanjut sendiri (tidak perlu tekan ulang).
+  useEffect(() => {
+    const form = box.current?.closest("form");
+    if (!SITE_KEY || !form) return;
+    const onSubmit = (e: SubmitEvent) => {
+      if (tokenRef.current) return;
+      e.preventDefault();
+      e.stopPropagation();
+      submitter.current = (e.submitter as HTMLElement | null) ?? null;
+      setHold(true);
+    };
+    form.addEventListener("submit", onSubmit, true);
+    return () => form.removeEventListener("submit", onSubmit, true);
+  }, []);
+  useEffect(() => {
+    if (!hold || !token) return;
+    setHold(false);
+    const form = box.current?.closest("form");
+    const btn = submitter.current;
+    submitter.current = null;
+    if (form) form.requestSubmit(btn && form.contains(btn) ? btn : undefined);
+  }, [hold, token]);
+
   // Kalau setelah 6 detik belum ada token, beri tahu pengguna (jangan diam saja).
   useEffect(() => {
     if (!SITE_KEY || token) return setWaitLong(false);
@@ -134,6 +167,8 @@ export function Turnstile({ resetOn, onToken, className = "" }: { resetOn?: unkn
           Pengecekan keamanan gagal: {errorHint(err)}{err && err !== "script" ? ` (kode ${err})` : ""}.{" "}
           <button type="button" onClick={retry} className="font-semibold text-brand underline">Coba lagi</button>
         </p>
+      ) : hold ? (
+        <p className="mt-2 text-center text-xs font-medium text-heading">Sebentar, menunggu pengecekan keamanan selesai. Setelah itu otomatis lanjut…</p>
       ) : !token && waitLong ? (
         <p className="mt-2 text-center text-xs text-muted">
           Memeriksa keamanan…{" "}
