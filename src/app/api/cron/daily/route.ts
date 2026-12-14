@@ -9,6 +9,7 @@ import { sendDebtReminders } from "@/lib/debt-reminders";
 import { sendLeaderWeekly } from "@/lib/team-weekly";
 import { sendScheduledReports } from "@/lib/team-report-cron";
 import { runProofRetention } from "@/lib/proof-retention";
+import { splitMembers, taskUrl } from "@/lib/team-notify";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -130,9 +131,14 @@ export async function GET(request: Request) {
   // ACC atasan (SQL 066): tugas yang sudah 2 hari menunggu ACC → ingatkan atasannya. Error = SQL belum jalan, abaikan.
   try {
     const { data: rem } = await admin.rpc("ws_acc_remind");
-    for (const r of (Array.isArray(rem) ? rem : []) as { to: string[]; title: string; ws_name: string }[]) {
-      const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth").in("user_id", r.to);
-      if (subs?.length) pushed += await sendPushToSubs(admin, subs, { title: `⏰ Masih menunggu ACC · ${r.ws_name}`, body: `${r.title} sudah 2 hari menunggu ACC Anda.`, url: "/today#acc", tag: "acc-ingat" });
+    for (const r of (Array.isArray(rem) ? rem : []) as { to: string[]; title: string; ws_name: string; id?: string; ws?: string }[]) {
+      // SQL 094 menyertakan id tugas: anggota langsung ke kartu tugasnya, atasan Induk ke daftar di Hari ini.
+      const { members, others } = r.id && r.ws ? await splitMembers(r.ws, r.to) : { members: [] as string[], others: r.to };
+      for (const [ids, url] of [[members, r.id && r.ws ? taskUrl(r.ws, r.id) : "/today#acc"], [others, "/today#acc"]] as const) {
+        if (!ids.length) continue;
+        const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth").in("user_id", ids);
+        if (subs?.length) pushed += await sendPushToSubs(admin, subs, { title: `⏰ Masih menunggu ACC · ${r.ws_name}`, body: `${r.title} sudah 2 hari menunggu ACC Anda.`, url, tag: "acc-ingat" });
+      }
     }
   } catch (e) {
     console.error("acc remind", e);

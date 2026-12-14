@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { Bell, CheckCheck, Loader2, X } from "lucide-react";
 import { myNotices, readAllNoticesNow, readNotice } from "@/app/actions/team";
 import type { Notice } from "@/lib/team";
+import { safePath } from "@/lib/safe-path";
 
 export const ago = (iso: string) => {
   const m = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
@@ -29,7 +30,7 @@ export function NoticeList({ notices, onOpen }: { notices: Notice[]; onOpen?: (w
     <ul className="divide-y divide-line">
       {notices.map((n) => {
         const unread = !n.read_at && !read.has(n.id);
-        const href = n.url || "/tim";
+        const href = safePath(n.url, "/tim");
         return (
           <li key={n.id}>
             <Link
