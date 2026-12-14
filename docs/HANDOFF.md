@@ -1,8 +1,42 @@
 # EClub: Handoff Document
 
-This document is self-contained, so a new Claude session (or a developer) can pick up the work without reading the earlier conversations. Last updated: 21 November 2026 (handover to Ridha's own Claude account).
+This document is self-contained, so a new Claude session (or a developer) can pick up the work without reading the earlier conversations. Last updated: 14 December 2026 (handover to a new Claude account). Start with section 0.
 
 > **Important:** this repository is **public**. Never commit secrets (API keys, tokens, passwords, service role key) or personal data such as emails. Secrets belong only in Vercel > Settings > Environment Variables.
+
+---
+
+## 0. Current status (14 Dec 2026), read this first
+
+This section is the up-to-date summary. Sections 1-10 below were written on 21 Nov and some lines there are older; where they disagree, **this section and the dated feature sections at the end win**.
+
+**Who you work with.** The account and repo belong to Bryan (founder, GitHub `bryanerfandawork`). His wife **Ridha** usually writes the messages (display name "Ridha"). If a message is signed "Bryan", talk to Bryan. Both are beginners: reply in **very simple Indonesian**, step by step, with exact clicks and direct links (they often work from a phone: give a raw GitHub link for each SQL file plus the Supabase SQL editor link `https://supabase.com/dashboard/project/uvkqbwtlnbdcpbreijwr/sql/new`). Do not react with the 👀 emoji (it felt sarcastic); use 👍.
+
+**Standing rules from Ridha (apply to every change):**
+1. Every feature update or change: also check and update the **landing page** (`src/app/page.tsx`, `src/lib/all-in-one.ts`) so it stays a high-conversion sales page with flagship features up front. Landing = sales page for newcomers: no member jargon ("kredit AI", "khusus member"), no links to guides. New feature = 1 chip in `all-in-one.ts` (+ maybe 1 bullet in a flagship), never a new long section or FAQ.
+2. Sync every related place so nothing overlaps or contradicts: Paket (`/paket`, `/fitur-plus`, Admin > Paket `plan_features`), FAQ, **Pusat Informasi** (`src/lib/guide.ts`), welcome tour, user guide PDF, marketing brief.
+3. Every feature decision: Claude **decides the Gratis / Plus / Pro AI split itself** and tells Ridha what was chosen. Principle: Gratis = simple and limited; Plus = amazing; free members can always **see** what Plus offers (locked with 🔒 / "Lihat fitur Plus").
+4. Focus on ease of use and making people want to open the app every day (praise and empathy everywhere, varied wording via `src/lib/praise.ts`; greet with the member's first name, never "Sahabat"; time greetings only via `greetOf(hourWib())`).
+5. No overlapping or standalone features: everything must connect (dreams, Hari ini, Keuangan, Aktivitas, Taman Tumbuh).
+6. Claude decides the build order and keeps going; stop only for steps that need Ridha's hands (merge PR, run SQL, set Vercel env, sign up to a service). Save credits.
+7. Points and collectibles are never money: never use "jual/beli/Rp" for them (use "tawarkan/tukar + poin").
+
+**How work flows now (since early Dec):** each change goes on a branch → **pull request** → Ridha merges on GitHub → Vercel deploys → if the PR has a SQL file, Ridha runs it in Supabase **after merging** (SQL files only exist on `main` after the merge). Always give: PR link, raw link of the SQL file on `main`, and the SQL editor link. Pages that need an unrun SQL show a notice "jalankan SQL xxx"; that is the easiest way to spot a missing migration.
+
+**Paket (tiers), prices are editable in Admin > Paket:** list price Plus Rp158.000/month or Rp1.380.000/year, Pro AI Rp298.000/month or Rp2.780.000/year, shown struck through with a general 50% coupon (Plus yearly ≈ Rp690.000). Pro AI is a standalone tier that includes all of Plus + 750 AI credits/month (top-up packs). Trial Plus 7 days is offered once to active free accounts. Birthday: stacked 50% + 40% on yearly (3 days). Payments: **Mutasiku QRIS automatic** (live, webhook verified), manual transfer hidden behind a toggle.
+
+**Gratis vs Plus vs Pro AI (summary of decisions):**
+- **Gratis:** Tampilan Sederhana (few menus + gold "Lihat fitur Plus"), 1 mimpi, Hari ini 3 rencana + 2 kebiasaan, Laporan Harian, syukur, 2 kantong, 1 usaha, 2 tagihan, Catat banyak sekaligus (typed), Cek Posisi + Wheel of Life, free classes, Aktivitas **sendiri** (solo), joining any Aktivitas when invited (full participation, incl. uploading task proof), Taman Tumbuh basic (avatar, mood, growth stages, style unlocks with points, receiving gifts, free season track, first map region), Cerita ke Tumbu (empathy + syukur), Target Harian (target bar).
+- **Plus:** everything else in daily life & teams: creating Aktivitas with a team (Pengelola, checklist bergrup, bukti per poin, ACC atasan, Tugas Rutin, Laporan PDF/PPT, Induk, Rapat, timer/presensi, uang dari tugas), Acara + Google Calendar, kas bersama, kekayaan bersih, Tes Gaya Diri (DISC) + 8 Wheel, CV Saya, Etalase Bisnis + Bisnisku (kasir), affiliate, Layar Mulai Hari, Toko Avatar accessories, sending gifts, Tukar Koleksi, gold season track, full map, Cerita ke Tumbu smart reports, auto daily target task.
+- **Pro AI:** all Plus + AI (chat coach, Foto nota per item, Rapor AI, Asisten WhatsApp + morning summary, CV polish, AI action plan from meetings, Tantangan AI). Credits: 1 chat/photo = 1, coach/Rapor = 25, rapat = 10.
+
+**Latest work:** PR #152 (14 Dec) is the newest merged PR; no PR was open on 14 Dec. Highest SQL file = `095_perhatian_selesai.sql`. **Next SQL number = 096.** Before picking a number, check `ls supabase/` and open branches, because parallel threads may have taken one.
+
+**SQL status (best knowledge, 14 Dec):** Confirmed run by Ridha: up to 039, 041-044, 046-050, 052-061, 065, 068-070, 072, 074, 080-090. Probably run but **not confirmed**: 045 (optional), 051, 062, 063, 066, 067, 071, 073, 075-079, 091-095. Never run / not needed: 008 (old AI Companion, replaced by Pro AI), 040 (superseded by 041), 064 (number unused). When in doubt, ask Ridha to open the related page and look for a "jalankan SQL" notice; most migrations are written to be safe to run again.
+
+**Still waiting on Ridha (before real launch):** real end-to-end purchase with a new account (incl. NEWECLUB coupon and birthday code); Vercel **Pro** (Hobby is non-commercial); Cloudflare Turnstile keys (order: Vercel env + Redeploy first, then Supabase captcha); Google login provider; review legal pages; course videos (a course only shows when every lesson has a video); confirm untested flows (Google iCal import, Foto nota with a real receipt, AI credit top-up purchase, CV with a real Plus account).
+
+**Other documents (they live in the old Claude account, not in this repo):** marketing brief (Claude Doc), update narrative docs, user guide PDF v4 (71 pages, 14 Dec) and its generator, pitch decks, course slide generator, avatar image prompts. Ridha keeps a downloaded copy (zip "paket-pindah-akun"). If the new account needs them, ask Ridha to upload the zip.
 
 ---
 
@@ -76,8 +110,8 @@ All accounts below belong to Ridha (GitHub account `bryanerfandawork`). The old 
 | Domain + DNS | `eclub.co.id` at **Rumahweb**; the cPanel DNS zone is authoritative. Records: `A @ 216.198.79.1` (Vercel), `CNAME www` to Vercel's `...vercel-dns.com` target, `A mail 202.10.43.163`, `MX` to `mail.eclub.co.id` (business email), the records Resend asked for (`resend._domainkey` TXT and the `send` records). **Do not touch other mail records or nameservers.** | Rumahweb client area > cPanel > Zone Editor |
 | WhatsApp | **Fonnte**, live. Transactional only (orders, birthday, renewal, mentoring/event, affiliate). Admin WA number is stored in `app_settings.admin_whatsapp`. | fonnte.com (device token) + Admin > Pengaturan ("Kirim pesan uji") |
 | Phone push | Web Push (`web-push`). VAPID keys auto-generated on first use and stored in table `push_secrets` (service role only). No env var needed. Live. | Admin > Notifikasi |
-| Payments | **Manual mode** (live): QRIS + bank transfer + "Konfirmasi via WhatsApp", admin clicks "Tandai lunas". Moota code exists but is **paused**; a payment gateway (e.g. Xendit/Midtrans) is planned. Interface: `src/lib/payments/types.ts`. | Admin > Pengaturan (QRIS, bank accounts, payment mode) |
-| AI | Anthropic API, model `claude-haiku-5-5`, effort low. **Not active yet** (needs SQL 008 + key). The AI button is hidden from members until the key exists. | console.anthropic.com + Vercel env |
+| Payments | **Mutasiku QRIS automatic** (live since 8 Dec, webhook `https://www.eclub.co.id/api/payments/mutasiku`). Manual transfer hidden (toggle `pay_manual_fallback` in Admin > Paket). Moota paused. Interface: `src/lib/payments/types.ts`. | Admin > Paket (payment mode, test QR Rp1.000) |
+| AI | Anthropic API (Pro AI tier, credits). **Active**: key set in Vercel, `AI_FEATURES=on`; prepaid console credit, auto-reload off (Ridha tops up). Persona in Admin > Pengaturan. | console.anthropic.com + Vercel env |
 
 **Vercel environment variables (names only, never put values in the repo or chat):**
 
@@ -88,7 +122,7 @@ All accounts below belong to Ridha (GitHub account `bryanerfandawork`). The old 
 | `FONNTE_TOKEN` | set | WhatsApp |
 | `CRON_SECRET` | set | protects `/api/cron/daily` (Vercel Cron sends it) |
 | `RESEND_API_KEY` | **not set yet** (added 22 Nov) | order emails (created / paid / cancelled) via Resend API, `src/lib/email.ts`; skipped silently if missing |
-| `ANTHROPIC_API_KEY` | **not set** | AI Companion |
+| `ANTHROPIC_API_KEY` + `AI_FEATURES` | set (Dec 2026) | Pro AI |
 | `MOOTA_WEBHOOK_SECRET` | not set (Moota paused) | Moota webhook |
 | `MUTASIKU_API_KEY` | set by Ridha (Dec 2026) | Mutasiku QRIS: create payments + status check |
 | `MUTASIKU_WEBHOOK_SECRET` | set by Ridha | Mutasiku webhook signature (X-Webhook-Signature) |
@@ -265,13 +299,7 @@ New migrations go in `supabase/018_*.sql` and onward. Every migration must inclu
 
 ## 7. Status before launch
 
-**Done:** domain + DNS, Supabase URLs, Resend SMTP + templates, Fonnte WhatsApp, phone push, QRIS + bank accounts, logos uploaded, legal pages, DISC fully rewritten in EClub wording, all SQL except 008.
-
-**Still open (Ridha decided to do these later):**
-1. **Vercel Pro** (about $20/month). Hobby is for non-commercial use only, so upgrade before taking real payments.
-2. **Payment gateway** (automatic verification). Moota is paused; candidates Xendit or Midtrans. Add a provider in `src/lib/payments/` following `types.ts`, plus a webhook route like `/api/payments/moota`.
-3. **AI Companion**: run `008_ai_companion.sql`, then at console.anthropic.com top up ~$5, set a monthly spend limit, create a key, put it in Vercel as `ANTHROPIC_API_KEY`, Redeploy.
-4. Smaller items: real end-to-end purchase test with a new account; Ridha to review the legal pages; add course videos (unlisted YouTube); confirm the Gathering time.
+See **section 0** ("Still waiting on Ridha"). Already done: domain + DNS, Supabase URLs, Resend SMTP + templates, Fonnte WhatsApp, phone push, Mutasiku QRIS automatic payment (test paid 8 Dec), Pro AI with Anthropic key (`AI_FEATURES=on`), logos, legal pages, DISC rewritten in EClub wording.
 
 ## 8. Known limits and backlog
 
@@ -289,7 +317,7 @@ New migrations go in `supabase/018_*.sql` and onward. Every migration must inclu
 
 - `npm run dev` / `npm run build` / `npx eslint src` / `npx tsc --noEmit`. Make sure the build passes before pushing. If TypeScript complains about missing routes after moving pages, `rm -rf .next/types`.
 - Copy `.env.example` to `.env.local`. Without it, the app runs in demo mode (sample data, writes blocked), which is useful for screenshots.
-- Everything is pushed straight to `main` (approved by Ridha). Vercel deploys automatically.
+- Since December every change goes through a **pull request** that Ridha merges; Vercel deploys `main` automatically. Run `npx tsc --noEmit` and `npm run build` before opening the PR.
 - All UI text is in Indonesian, addressing the user as "Anda".
 - Never commit secrets or personal data. Never invent testimonials or other content Ridha has not approved.
 - Settings live in `app_settings` (read with `getSettings()`, saved via `admin_set_setting` RPC).
@@ -297,43 +325,41 @@ New migrations go in `supabase/018_*.sql` and onward. Every migration must inclu
 
 ## 10. Continuing in a new Claude account
 
-**What Ridha does (one time):**
-1. Sign up for Claude with Ridha's own email and subscribe to Pro.
-2. Open Claude Code on the web (claude.ai/code), and connect GitHub with the `bryanerfandawork` account (it owns the repo). Install the Claude GitHub App on the `eclub` repo when asked.
-3. Start a new session (or project) on the repo `bryanerfandawork/eclub`.
-4. Paste the starter prompt below as the first message.
-5. Optional: if the new setup has a project memory, add the "suggested memory" lines below.
+**What Ridha does (one time), click by click:**
+1. Open https://claude.ai, sign in to the new account, subscribe to **Pro or Max** (Claude Code needs a paid plan).
+2. Open https://claude.ai/code. When asked, click **Connect GitHub** and sign in as `bryanerfandawork` (the repo owner). Click **Install** for the Claude GitHub App and choose the repo `eclub` (or "All repositories").
+3. If the new Claude account uses a **different GitHub login**, first add it as a collaborator: on GitHub open `github.com/bryanerfandawork/eclub` > **Settings** > **Collaborators** > **Add people** > type the new username > **Write** access. The new GitHub user accepts the email invitation.
+4. Create a new **project** (or session) and pick the repo `bryanerfandawork/eclub`.
+5. In the project settings, paste the **project instructions** below into the "instructions" box.
+6. Start the first chat by pasting the **starter prompt** below.
+7. Optional: upload the zip "paket-pindah-akun" (marketing, user guide, pitch deck sources) to the project files when you want those updated.
 
-Nothing else moves: Vercel, Supabase, Rumahweb, Resend, Fonnte stay on Ridha's existing accounts. Claude only needs the GitHub repo; Ridha keeps doing the clicks inside Vercel/Supabase (running SQL, env vars) when asked.
+Nothing else moves: Vercel, Supabase, Rumahweb, Resend, Fonnte, Mutasiku, Google Cloud and Anthropic Console stay on the existing accounts. Claude only needs the GitHub repo; Ridha keeps doing the clicks inside Vercel/Supabase (merge PR, run SQL, env vars) when asked.
+
+**Project instructions (paste as is):**
+
+```
+Aturan tetap dari Ridha:
+1. Setiap ada update fitur atau perubahan apa pun, selalu cek dan perbarui juga halaman depan (landing) supaya tetap high-conversion sales, dengan fitur unggulan ditonjolkan. Sinkronkan perubahan ke semua fitur lain yang terkait (Paket, FAQ, Pusat Informasi, panduan, tur, dll) supaya tidak ada yang tumpang tindih. Fokus pada kemudahan pengguna dan membuat pengguna ketagihan membuka aplikasi.
+2. Setiap diskusi yang menghasilkan keputusan fitur, langsung tentukan dan atur pembagiannya untuk Gratis, Plus, dan Pro AI (prinsip: Gratis simpel dan terbatas, Plus luar biasa, member Gratis tetap melihat apa yang ditawarkan Plus).
+3. Balas dalam bahasa Indonesia yang sangat sederhana, langkah demi langkah, sebutkan tombol yang diklik dan beri link langsung (saya sering pakai HP).
+4. Kamu yang menentukan urutan kerja dan lanjut sendiri. Berhenti hanya kalau butuh tangan saya: merge PR, menjalankan SQL di Supabase, isi kunci di Vercel, daftar layanan.
+5. Jangan pernah minta kunci rahasia di chat. Repo publik: jangan commit kunci, email, nomor rekening, atau data pribadi.
+6. Semua fitur harus saling terhubung, tidak boleh ada fitur yang berdiri sendiri atau tumpang tindih.
+7. Hemat kredit.
+```
 
 **Starter prompt (paste as is):**
 
 ```
-Halo Claude. Saya Ridha, pemilik EClub (www.eclub.co.id), platform "Personal Growth Companion" untuk pengusaha.
-Proyek ini sudah jalan dan live. Kodenya di repo GitHub bryanerfandawork/eclub.
+Halo Claude. Saya Ridha, pemilik EClub (www.eclub.co.id), platform "Personal Growth Companion". Aplikasinya sudah live. Kodenya di repo GitHub bryanerfandawork/eclub.
 
-Sebelum mengerjakan apa pun, baca dulu docs/HANDOFF.md di repo itu sampai selesai. Itu rangkuman lengkap: produk, fitur, akun, SQL yang sudah dijalankan, dan yang masih tertunda.
+Sebelum mengerjakan apa pun, baca dulu docs/HANDOFF.md di repo itu, mulai dari bagian 0 (Current status), lalu bagian fitur bertanggal di akhir dokumen. Itu rangkuman lengkap: produk, aturan saya, pembagian Gratis/Plus/Pro AI, akun, SQL yang sudah dijalankan, dan yang masih tertunda.
 
-Cara kerja dengan saya:
-- Saya pemula. Jawab dalam bahasa Indonesia sederhana, langkah demi langkah, sebutkan tombol yang harus diklik.
-- Kamu yang memutuskan urutan kerja dan lanjut sendiri. Berhenti hanya kalau butuh tangan saya (menjalankan SQL di Supabase, isi kunci di Vercel, daftar layanan).
-- Jangan pernah minta saya menempel kunci rahasia di chat. Kunci hanya dimasukkan ke Vercel > Environment Variables.
-- Repo ini publik: jangan commit kunci, email, nomor rekening, atau data pribadi.
-- Hemat biaya, tapi tampilan harus premium.
-- Push langsung ke main sudah saya setujui (Vercel deploy otomatis).
+Cara kerja kita: setiap perubahan lewat Pull Request, saya yang merge, lalu kalau ada file SQL saya jalankan di Supabase setelah merge. Berikan link PR, link raw file SQL, dan link SQL editor Supabase.
 
-Yang tertunda saat ini: AI Companion (SQL 008 + ANTHROPIC_API_KEY), upgrade Vercel Pro, dan payment gateway otomatis.
-Setelah membaca HANDOFF, ringkas dalam 5 poin apa yang kamu pahami, lalu tanya saya mau mulai dari mana.
+Setelah membaca, simpan hal penting ke memori proyek, lalu ringkas dalam 5 poin apa yang kamu pahami dan apa langkah berikutnya yang kamu sarankan.
 ```
-
-**Suggested project memory (one line each):**
-- EClub owner Ridha: beginner, Indonesian, simple step-by-step answers; Claude decides order and keeps going.
-- Repo bryanerfandawork/eclub (public, push to main auto-deploys to Vercel); full context in docs/HANDOFF.md.
-- Supabase project uvkqbwtlnbdcpbreijwr; every migration needs explicit GRANTs (incl. service_role); 001-017 run except 008.
-- Never ask for secrets in chat; env var values only in Vercel.
-- Pending: AI Companion (008 + ANTHROPIC_API_KEY), Vercel Pro, payment gateway (Moota paused).
-- Brand: white "EClub" wordmark on maroon #8B2220; tagline "Personal Growth Companion"; method SEF (Spark, Survive, Sustain, Scale Up, Spread Up).
-
 
 ## Peta Income & promo harga (22 Nov)
 - `/income` (src/lib/income.ts, income-server.ts, app/(app)/income): minat/hobi/bakat/passion chips, sumber income (active/massive/passive), pengeluaran (default + petunjuk dari Keuangan 30 hari), rencana massive income, ringkasan langsung (posisi SEF: active=Survive·Sustain, massive=Sustain·Scale Up, passive=Spread Up), sinkron mimpi (kebutuhan/bln, selisih, berapa bulan lebih cepat). Rekomendasi rule-based (DISC + tag) khusus Plus (`income_reco`), free melihat teaser blur. Artikel "Bingung?" -> CTA "Isi sekarang" ke `/income#bagian`.
@@ -613,3 +639,18 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Pro AI: `/api/ai/cerita` (AI_MODEL, kuota `ai_messages` = 1 kredit), JSON: balasan, perasaan, syukur, id kebiasaan, id rencana selesai, rencana baru, uang. Id disaring ke milik pengguna.
 - Kata-kata semangat seluruh aplikasi: `cheer(kind)` di lib/praise.ts (rencana, kebiasaan, syukur, uang, tugas, tugas_acc, acc, acc_ok, acc_balik, kelas, laporan, umum). `pickFresh` menghindari kalimat yang muncul 7 hari terakhir (localStorage). Cara pakai: `<form data-cheer="kind">` (Toaster), redirect `?pujian=kind`, atau `toast(cheer(kind), "cheer")`. Sudah dipasang: centang rencana & kebiasaan (Hari ini), syukur, catat uang, Kabar hari ini, tugas selesai/terkirim ACC, ACC (atasan + notifikasi anggota, termasuk empati saat dikembalikan), kelas selesai. Pop-up FeedCelebrate menutup toast pujian (`eclub:cheer-clear`) supaya tidak dobel.
 - Fitur baru dengan aksi sukses: tambahkan data-cheer / ?pujian= supaya pujian tetap merata.
+
+## Sapaan ikut jam WIB, kebiasaan di Hari ini (14 Des, PR #147-#148, tanpa SQL)
+- Semua sapaan waktu memakai `greetOf(hourWib())` di `lib/format` (04-10 pagi, 11-14 siang, 15-17 sore, selain itu malam). Jangan tulis "Selamat pagi" langsung di UI.
+- Kebiasaan di Hari ini punya tombol Ubah/Tambah.
+
+## Bukti Drive terkunci ditolak + anggota gratis boleh upload bukti tugas (14 Des, PR #151, tanpa SQL)
+- Semua anggota Aktivitas (termasuk akun Gratis) boleh upload bukti tugas ke Drive EClub.
+- Link Google Drive/Docs yang ditempel dicek lewat API key; kalau masih terkunci tidak disimpan, muncul cara membukanya + tombol "cek lagi". Bukti lama yang terkunci diberi tanda 🔒.
+
+## Notifikasi membuka kartu tugas (14 Des, PR #150, SQL 094_notif_tujuan)
+- `ws_notice_url`: anggota diarahkan ke `/tim/<ws>/tugas/<id>`, atasan Induk ke `/today#acc`. `ws_acc_notify`, `ws_acc_remind`, `ws_repeat_late` memakai alamat kartu tugas; notifikasi lama diisi ulang. Lonceng memakai `safePath`.
+
+## Daftar "butuh perhatian" bersih setelah atasan memutuskan (14 Des, PR #152, SQL 095_perhatian_selesai)
+- `ws_late_queue`: tugas rutin yang sudah Dikembalikan / Minta lengkapi dan masih dalam waktu perbaikan, atau dijadwal ulang ke depan, tidak muncul lagi. Batas waktu `ws_repeat_late` ikut tanggal jadwal ulang.
+- Hari ini tidak menghitung satu tugas dua kali. Tombol Terima saja / Minta lengkapi disembunyikan setelah tugas dikembalikan.
