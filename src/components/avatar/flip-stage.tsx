@@ -12,7 +12,21 @@ export const useFlip = () => useContext(FlipCtx);
  */
 export function FlipStage({ front, back }: { front: ReactNode; back: ReactNode }) {
   const [flipped, setFlipped] = useState(false);
+  const [hint, setHint] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  // Geser (swipe) kiri/kanan untuk membalik, di depan maupun belakang (Ridha, 14 Des 2026).
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(0);
+  useEffect(() => {
+    try {
+      // Contoh gerakan tampil sampai kartu pertama kali dibalik, paling banyak 3 kali buka.
+      const n = Number(localStorage.getItem("eclub_flip_hint") ?? 0);
+      if (!localStorage.getItem("eclub_flip_seen") && n < 3) {
+        localStorage.setItem("eclub_flip_hint", String(n + 1));
+        setHint(true);
+      }
+    } catch {}
+  }, []);
   useEffect(() => {
     const open = () => {
       if (location.hash === "#karakter") {
@@ -24,16 +38,57 @@ export function FlipStage({ front, back }: { front: ReactNode; back: ReactNode }
     window.addEventListener("hashchange", open);
     return () => window.removeEventListener("hashchange", open);
   }, []);
-  const flip = () => setFlipped((f) => !f);
+  const flip = () => {
+    setFlipped((f) => !f);
+    if (hint) {
+      setHint(false);
+      try {
+        localStorage.setItem("eclub_flip_seen", "1");
+      } catch {}
+    }
+  };
   return (
     <FlipCtx.Provider value={{ flip, flipped }}>
       <div ref={box} id="karakter" className="flip-wrap scroll-mt-24">
-        <div className={`flip-inner ${flipped ? "flipped" : ""}`}>
-          <div aria-hidden={flipped} inert={flipped}>
+        <div
+          className={`flip-inner touch-pan-y ${flipped ? "flipped" : ""} ${hint && !flipped ? "flip-hint" : ""}`}
+          onPointerDown={(e) => {
+            touch.current = { x: e.clientX, y: e.clientY };
+          }}
+          onPointerUp={(e) => {
+            const t = touch.current;
+            touch.current = null;
+            if (!t) return;
+            const dx = e.clientX - t.x;
+            const dy = e.clientY - t.y;
+            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+              swiped.current = Date.now();
+              flip();
+            }
+          }}
+          onPointerCancel={() => {
+            touch.current = null;
+          }}
+          onClickCapture={(e) => {
+            // Setelah menggeser, jangan ikut membuka link/tes di bawah jari.
+            if (Date.now() - swiped.current < 400) {
+              e.preventDefault();
+              e.stopPropagation();
+            }
+          }}
+        >
+          <div aria-hidden={flipped} inert={flipped} className="relative">
             {front}
+            {hint && !flipped && (
+              <div aria-hidden className="pointer-events-none absolute inset-x-0 top-[38%] z-20 flex flex-col items-center">
+                <span className="swipe-hand text-4xl drop-shadow">👆</span>
+                <span className="mt-1 rounded-full bg-black/60 px-3 py-1 text-[11px] font-semibold text-white">Geser untuk lihat Kartu Karakter</span>
+              </div>
+            )}
           </div>
           <div className="flip-back" aria-hidden={!flipped} inert={!flipped}>
             <div className="relative">
+              <p className="pointer-events-none absolute bottom-3 left-0 right-0 z-10 text-center text-[10px] text-white/50">↔ Geser untuk kembali ke avatar</p>
               <button type="button" onClick={flip} className="absolute top-4 right-4 z-10 inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/25">
                 <RotateCcw className="h-3.5 w-3.5" /> Balik
               </button>

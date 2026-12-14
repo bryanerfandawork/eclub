@@ -129,9 +129,15 @@ button[data-busy]:not(:has(.animate-spin))::after {
 .flip-inner > * { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .flip-inner > .flip-back { transform: rotateY(180deg); }
 .flip-inner.flipped { transform: rotateY(180deg); }
+/* Contoh gerakan geser: kartu bergoyang sedikit + tangan bergeser, sampai pertama kali dibalik. */
+@keyframes flipwiggle { 0%, 60%, 100% { transform: rotateY(0); } 20% { transform: rotateY(-22deg); } 40% { transform: rotateY(10deg); } }
+@keyframes swipehand { 0% { transform: translateX(40px); opacity: 0; } 15% { opacity: 1; } 70% { transform: translateX(-40px); opacity: 1; } 100% { transform: translateX(-40px); opacity: 0; } }
+.flip-hint { animation: flipwiggle 2.4s ease-in-out 1.2s 3; }
+.swipe-hand { animation: swipehand 1.6s ease-in-out .8s infinite; }
 @media (prefers-reduced-motion: reduce) {
   .tr-lompat, .tr-putar, .tr-goyang, .tr-salto, .tr-joget, .tr-terbang, .tr-menguap { animation: none; }
   .flip-inner { transition: none; }
+  .flip-hint, .swipe-hand { animation: none; }
   .av-bob, .av-hop, .av-sway, .av-twinkle, .av-confetti { animation: none; }
   .av-dawn, .av-wake, .av-glow, .av-later { animation-duration: .01s; animation-delay: 0s; }
 }

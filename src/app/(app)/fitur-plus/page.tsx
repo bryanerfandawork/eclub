@@ -92,6 +92,7 @@ export default async function FiturPlusPage() {
         ["💬", "Cukup cerita", "Rencana, catatan uang, kebiasaan, dan syukur tersusun sendiri.", "/asisten"],
         ["📸", "Foto nota", "Foto struk belanja, langsung jadi catatan per barang.", "/asisten"],
         ["📱", "Asisten WhatsApp", "Catat dan dapat ringkasan pagi lewat WhatsApp.", "/panduan-wa"],
+        ["🎯", "Saran AI Tantangan Tahunan", "Langkah khusus untuk mewujudkan mimpimu, disusun dari karakter, keuangan, dan kondisimu saat ini.", "/dashboard#tahunan"],
       ],
     });
   }

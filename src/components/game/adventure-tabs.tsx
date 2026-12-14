@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { HelpCircle, X } from "lucide-react";
 
-export type AdventureTab = { key: string; label: string; emoji: string; help: string; content: ReactNode };
+export type AdventureTab = { key: string; label: string; emoji: string; help: string; content: ReactNode; alias?: string[] };
 
 /**
  * Lencana, Musim, Tantangan Tahunan & Kartu Pekan dalam satu kotak bertab (Ridha, 14 Des 2026):
@@ -17,8 +17,9 @@ export function AdventureTabs({ tabs }: { tabs: AdventureTab[] }) {
   useEffect(() => {
     const open = () => {
       const k = location.hash.slice(1);
-      if (tabs.some((t) => t.key === k)) {
-        setOn(k);
+      const t = tabs.find((x) => x.key === k || x.alias?.includes(k));
+      if (t) {
+        setOn(t.key);
         box.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     };
