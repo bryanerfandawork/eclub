@@ -77,7 +77,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const [
     [items, works, allDreams, { habits, logs }, limit, syukur],
     [fin, finToday, acc, teamTasks, team],
-    [teamItemsAll, projectDue, dueSoon, alerts, running],
+    [teamItemsAll, projectDue, dueSoon, alertsAll, running],
     [accQueue, lateQueue],
     [journey, lesson, review, events, trial, settings, agenda],
     [cons, profile, newOrders, bizOwner, shopExists, myShop, lite, waAllowed, game, av, bday, target, share],
@@ -97,6 +97,9 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     // Tampilan Sederhana (akun Gratis): hanya kartu dasar, ajakan Plus cukup satu kartu kecil.
     Promise.all([getConsistency(), getProfile(), countNewOrders(), isBusinessOwner(), hasShop(), getMyShop(), isLite(), canUseWaAssistant(), getGame(), getAvatarState(), getBirthday(), getTargetToday(), weekdayMon(today) === 4 ? myShare() : Promise.resolve(null)]),
   ]);
+  // Satu tugas cukup muncul sekali di "butuh perhatian": yang sudah ada di Perlu ACC / Tugas rutin belum lengkap tidak diulang.
+  const queued = new Set([...accQueue, ...lateQueue].map((q) => q.id));
+  const alerts = alertsAll.filter((t) => !queued.has(t.id));
   const coupon = couponInfo(settings);
   // Jumat berkah (game tahap 3): kartu emas ajak teman. Plus = link afiliasi, Gratis = link biasa.
   const invite: Invite | null = share

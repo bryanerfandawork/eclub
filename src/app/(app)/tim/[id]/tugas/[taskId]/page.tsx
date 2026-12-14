@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { DeleteTaskButton } from "@/components/team/delete-task";
 import { CommentForm, EditTaskForm, ItemForm, ResultForm } from "@/components/team/forms";
 import { ChecklistEditor, ChecklistTemplates } from "@/components/team/templates";
-import { accPerTask, canManage, getTemplates, getTask, isLate, levelName, onTask, personName } from "@/lib/team";
+import { accPerTask, canManage, getTemplates, getTask, isLate, levelName, onTask, personName, waitingFix } from "@/lib/team";
 import { repeatStats, ruleLabel } from "@/lib/repeat";
 import { RunDots, runsOf } from "@/components/team/repeat-card";
 import { tanggalPendek, todayJakarta } from "@/lib/format";
@@ -87,10 +87,12 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   /** Tugas rutin lewat tenggat (SQL 077; data lama: semua rutin yang ditutup). */
   const missed = t.status === "closed" && !!t.repeat_id && (t.late_state === undefined || t.late_state === "missed");
   /** Tugas rutin yang lewat harinya tapi masih dalam tenggat (SQL 077). */
-  const rutinLate = t.status === "open" && !!t.repeat_id && (t.repeat_date ?? t.plan_date) < today;
+  const rutinLate = t.status === "open" && !!t.repeat_id && (t.repeat_date ?? t.plan_date) < today && t.plan_date < today; // dijadwal ulang ke depan = belum telat
   const lateReady = "late_state" in t;
+  /** Sudah dikembalikan atasan & masih dalam waktu perbaikan: tidak perlu diputuskan lagi. */
+  const waiting = waitingFix(t, today);
   /** Atasan boleh memutuskan Terima saja / Minta lengkapi. */
-  const lateDecider = lateReady && (rutinLate || missed) && !mine && (owner || manage || (ws.approvers ?? []).includes(me));
+  const lateDecider = lateReady && (rutinLate || missed) && !mine && !(rutinLate && waiting) && (owner || manage || (ws.approvers ?? []).includes(me));
   const tpls = canAct && taskItems ? (tplsRaw ?? null) : null;
   // Checklist bergrup (SQL 065): judul grup tidak dihitung; tugas selesai saat semua poin dicentang.
   const points = taskItems ? checkable(taskItems) : [];
@@ -261,6 +263,9 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                     <p className="mb-1.5 text-xs text-muted">Sebagai atasan, Anda juga bisa langsung memutuskan:</p>
                     <LateDecideForm task={t.id} />
                   </div>
+                )}
+                {waiting && !mine && (
+                  <span className="mt-1.5 block text-xs text-muted">Sudah dikembalikan ke petugasnya. Tidak perlu diputuskan lagi, tunggu diperbaiki lalu dicek ulang.</span>
                 )}
               </div>
             )}
