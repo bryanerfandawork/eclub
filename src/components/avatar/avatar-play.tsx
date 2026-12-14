@@ -50,13 +50,34 @@ export function AvatarPlay({ a, mood, size, hat, sky, plus, moves = [], fed = 0 
     // Sekali saat Taman dibuka.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const shownMood = reveal?.phase === "before" ? reveal.mood : mood;
   // Gerakan yang dibeli di Toko Avatar (kunci gerak_xxx → kelas tr-xxx).
   const bought = moves.filter((k) => itemOf(k)?.slot === "move").map((k) => ({ key: k.slice(6), label: itemOf(k)!.label }));
   const [trick, setTrick] = useState<string | null>(null);
   const [n, setN] = useState(0);
   const f = useFlip();
   const busy = useRef(false);
+  // Cerita ke Tumbu: ekspresi mengikuti cerita (event "eclub:avatar-mood"), lalu kembali normal.
+  const [talk, setTalk] = useState<Mood | null>(null);
+  useEffect(() => {
+    let t = 0;
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<{ mood: Mood; ms?: number }>).detail;
+      if (!d?.mood) return;
+      setTalk(d.mood);
+      if (d.mood === "girang" || d.mood === "senang") {
+        setTrick(d.mood === "girang" ? "putar" : "lompat");
+        setN((x) => x + 1);
+      }
+      window.clearTimeout(t);
+      t = window.setTimeout(() => setTalk(null), d.ms ?? 15_000);
+    };
+    window.addEventListener("eclub:avatar-mood", on);
+    return () => {
+      window.removeEventListener("eclub:avatar-mood", on);
+      window.clearTimeout(t);
+    };
+  }, []);
+  const shownMood = reveal?.phase === "before" ? reveal.mood : (talk ?? mood);
   const night = sky === "malam";
 
   const play = useCallback((k: string) => {

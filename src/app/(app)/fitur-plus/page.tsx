@@ -73,6 +73,7 @@ export default async function FiturPlusPage() {
         ["🎯", "Target Harian otomatis", "Target jualan dari mimpi jadi tugas setiap hari di Aktivitas usaha, progres terisi dari Kasir.", "/target"],
         ["🌅", "Layar Mulai Hari", "Setiap pagi Teman Tumbuh menyapa: tema hari itu, misi hari ini, api semangat, dan hadiah kejutan poin.", "/today"],
         ["🛍️", "Belanja di Toko Avatar", "Tukar poin dengan peci, mahkota, kacamata, baju (jersey, batik, jas), gerakan baru, dan barang koleksi untuk Teman Tumbuh.", "/avatar/toko"],
+        ["💬", "Cerita ke Tumbu jadi laporan", "Cerita ke avatar di Taman langsung mengisi laporan: kebiasaan dicentang, rencana yang sudah dikerjakan ditandai selesai, rencana baru, dan catatan uang. Dicek dulu sebelum disimpan.", "/dashboard#taman-avatar"],
         ["🤸", "Gerakan spesial avatar", "Salto, joget, dan terbang untuk Teman Tumbuh, selain lompat, putar, dan goyang yang gratis.", "/dashboard"],
         ["🪙", "Tukar Koleksi & kirim hadiah", "Tawarkan dan tukar barang koleksi dengan member lain memakai poin (pemilik menerima 90%), dan hadiahkan barang ke teman lewat username. Poin hanya untuk main, tidak bisa diuangkan.", "/avatar/tukar"],
         ["🌾", "Jalur emas Musim", "Setiap 3 bulan, capai target musim dan ambil hadiah tambahan +150 poin.", "/dashboard#musim"],
@@ -92,6 +93,7 @@ export default async function FiturPlusPage() {
         ["💬", "Cukup cerita", "Rencana, catatan uang, kebiasaan, dan syukur tersusun sendiri.", "/asisten"],
         ["📸", "Foto nota", "Foto struk belanja, langsung jadi catatan per barang.", "/asisten"],
         ["📱", "Asisten WhatsApp", "Catat dan dapat ringkasan pagi lewat WhatsApp.", "/panduan-wa"],
+        ["🤗", "Tumbu membalas pakai AI", "Avatar memahami cerita bebasmu dan membalas lebih pribadi, sambil menyiapkan isian laporan (1 kredit per cerita).", "/dashboard#taman-avatar"],
         ["🎯", "Saran AI Tantangan Tahunan", "Langkah khusus untuk mewujudkan mimpimu, disusun dari karakter, keuangan, dan kondisimu saat ini.", "/dashboard#tahunan"],
       ],
     });

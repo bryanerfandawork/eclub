@@ -103,7 +103,7 @@ export function AppShell({
     <div className="min-h-dvh lg:pl-[264px] print:pl-0">
       <Suspense fallback={null}>
         <NavProgress />
-        <Toaster />
+        <Toaster first={name === "Sahabat EClub" ? "" : name.trim().split(/\s+/)[0]} />
         <WelcomeTour auto={tour} lite={lite} name={name} />
       </Suspense>
       <FormBusy />

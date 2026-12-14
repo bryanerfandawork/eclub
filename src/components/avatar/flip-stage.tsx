@@ -67,6 +67,8 @@ export function FlipStage({ front, back }: { front: ReactNode; back: ReactNode }
           className={`flip-inner touch-pan-y ${flipped ? "flipped" : ""} ${hint && !flipped ? "flip-hint" : ""}`}
           style={{ height: h }}
           onPointerDown={(e) => {
+            // Memilih teks di kotak Cerita ke Tumbu bukan menggeser kartu.
+            if ((e.target as HTMLElement).closest("input, textarea, select, label")) return;
             touch.current = { x: e.clientX, y: e.clientY };
           }}
           onPointerUp={(e) => {

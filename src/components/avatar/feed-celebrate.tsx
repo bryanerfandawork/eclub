@@ -40,6 +40,8 @@ export function FeedCelebrate({ feed, a, first, date, hat = false }: { feed: Fee
     const before = was.filter(Boolean).length;
     const after = FOODS.filter((f) => feed[f.key]).length;
     setShow({ food: fresh[0].key, before, after, text: feedPraise(fresh[0].key, after, a.name, first) });
+    // Pop-up ini sudah memuji: tutup toast pujian kecil supaya tidak dobel.
+    window.dispatchEvent(new Event("eclub:cheer-clear"));
     // key sudah mewakili isi feed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, date]);

@@ -2,15 +2,21 @@
 
 import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { openQuickAdd } from "@/components/finance/quick-add";
+import { openQuickAdd, openQuickAddDrafts } from "@/components/finance/quick-add";
+import { parseMany } from "@/lib/fin-parse";
+import type { Book } from "@/lib/finance";
+import type { Pocket } from "@/lib/pockets";
 
 /**
  * Tombol makanan di Taman langsung membawa ke isiannya (Ridha, 14 Des 2026): /today?isi=rencana|kebiasaan|uang
  * dan /kebiasaan?isi=syukur. Bagian yang dituju digulir ke tengah dan disorot emas; isian pertama difokuskan.
  * rencana: kalau belum ada rencana yang bisa dicentang, form "Tambah rencana" dibuka. uang: lembar Catat langsung terbuka.
+ * &catat=<teks> (dari Cerita ke Tumbu): teks uang dibaca jadi baris transaksi, tinggal dicek lalu Simpan semua.
  */
-export function FoodFocus() {
-  const isi = useSearchParams().get("isi");
+export function FoodFocus({ pockets = [], books = [] }: { pockets?: Pocket[]; books?: Book[] }) {
+  const sp = useSearchParams();
+  const isi = sp.get("isi");
+  const catat = sp.get("catat");
   const router = useRouter();
   useEffect(() => {
     if (!isi) return;
@@ -27,13 +33,20 @@ export function FoodFocus() {
         const input = el.querySelector<HTMLInputElement>(isi === "rencana" && el.dataset.open === "1" ? "details input[name=title]" : isi === "syukur" ? "input[name=item1]" : "__none__");
         input?.focus({ preventScroll: true });
       }
-      if (isi === "uang") openQuickAdd();
+      if (isi === "uang") {
+        const drafts = catat ? parseMany(catat.slice(0, 300), pockets, books) : [];
+        if (drafts.length) openQuickAddDrafts(drafts, catat ?? undefined);
+        else openQuickAdd(catat ? { note: catat.slice(0, 120) } : {});
+      }
       // Hapus ?isi supaya tidak terulang saat halaman dimuat ulang.
       const url = new URL(window.location.href);
       url.searchParams.delete("isi");
+      url.searchParams.delete("catat");
       router.replace(url.pathname + url.search + url.hash, { scroll: false });
     }, 350);
     return () => window.clearTimeout(t);
+    // pockets/books hanya dibaca sekali saat datang dari tombol.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isi, router]);
   return null;
 }

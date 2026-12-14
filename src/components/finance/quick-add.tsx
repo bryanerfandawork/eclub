@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
+import { cheerToast } from "@/components/toast";
 import { createPortal } from "react-dom";
 import { Plus, X, ArrowRight } from "lucide-react";
 import { saveTx } from "@/app/actions/finance";
@@ -304,9 +305,13 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
   }, []);
   useEffect(() => {
     if (state?.message) {
+      // Kalimat semangat acak setelah transaksi terakhir tersimpan (Ridha, 14 Des 2026).
+      if (!preset.edit && left === 0) cheerToast("uang");
       const t = setTimeout(onDone, 700);
       return () => clearTimeout(t);
     }
+    // Hanya saat hasil simpan berubah.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, onDone]);
 
   const cats = kind === "transfer" ? [] : catList(wallet, kind, g.book);

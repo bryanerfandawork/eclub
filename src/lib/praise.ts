@@ -80,22 +80,29 @@ const PROGRESS: Record<number, string[]> = {
 };
 
 const SEEN_KEY = "eclub_praise_seen";
+const WEEK = 7 * 86_400_000;
 
 function fill(s: string, name: string, first: string) {
   return s.replaceAll("{nama}", name).replaceAll("{kamu}", first);
 }
 
-/** Pilih acak dari daftar, hindari yang baru saja dipakai (maks. 30 terakhir). */
+/**
+ * Pilih acak dari daftar. Kalimat yang sudah muncul dalam 7 hari terakhir (disimpan di localStorage HP ini) dihindari dulu;
+ * baru dipakai ulang kalau semua kalimat di daftar itu sudah muncul. Di server: acak biasa.
+ */
 export function pickFresh(list: string[]): string {
-  let seen: string[] = [];
+  let seen: { s: string; t: number }[] = [];
+  const now = Date.now();
   try {
-    seen = JSON.parse(localStorage.getItem(SEEN_KEY) || "[]");
+    const raw = JSON.parse(localStorage.getItem(SEEN_KEY) || "[]") as unknown[];
+    // Format lama: daftar teks saja.
+    seen = raw.map((x) => (typeof x === "string" ? { s: x, t: now } : (x as { s: string; t: number }))).filter((x) => x && now - x.t < WEEK);
   } catch {}
-  const fresh = list.filter((s) => !seen.includes(s));
+  const fresh = list.filter((s) => !seen.some((x) => x.s === s));
   const pool = fresh.length ? fresh : list;
   const pick = pool[Math.floor(Math.random() * pool.length)];
   try {
-    localStorage.setItem(SEEN_KEY, JSON.stringify([pick, ...seen.filter((s) => s !== pick)].slice(0, 30)));
+    localStorage.setItem(SEEN_KEY, JSON.stringify([{ s: pick, t: now }, ...seen.filter((x) => x.s !== pick)].slice(0, 400)));
   } catch {}
   return pick;
 }
@@ -105,3 +112,99 @@ export function feedPraise(food: FoodKey, fed: number, name: string, first: stri
   const list = fed >= 4 ? PROGRESS[4] : fed >= 2 && Math.random() < 0.5 ? PROGRESS[fed] : FOOD[food];
   return fill(pickFresh(list), name, first);
 }
+
+/**
+ * Bank kata-kata semangat untuk seluruh aplikasi (Ridha, 14 Des 2026): "di semua fitur dan laporan berikan empati, simpati dan sanjungan,
+ * kata-katanya bervariasi, tidak monoton dan tidak bisa ditebak". Dipakai lewat cheer(kind):
+ *  - form dengan data-cheer="kind" (Toaster menampilkan pujian setelah dikirim),
+ *  - redirect server dengan ?pujian=kind,
+ *  - langsung di kode (pesan sukses, notifikasi).
+ */
+export type CheerKind = "rencana" | "kebiasaan" | "syukur" | "uang" | "tugas" | "tugas_acc" | "acc" | "acc_ok" | "acc_balik" | "kelas" | "laporan" | "umum";
+
+const CHEER: Record<Exclude<CheerKind, FoodKey>, string[]> = {
+  tugas: [
+    "Pekerjaan tuntas! Tim beruntung punya kamu.",
+    "Satu tugas selesai. Rasanya lega, kan? Kamu pantas bangga.",
+    "Kerja bagus! Yang menyelesaikan selalu lebih langka daripada yang memulai.",
+    "Beres! Terima kasih sudah bisa diandalkan.",
+    "Mantap, satu beban berkurang. Ambil napas, lalu lanjut dengan senyum.",
+    "Tugas selesai dengan baik. Ini yang membuat tim melangkah maju.",
+    "Hebat! Kerja kerasmu hari ini tercatat dan berarti.",
+    "Selesai juga! Kamu membuktikan komitmenmu lagi hari ini.",
+    "Satu centang lagi untuk orang yang konsisten. Itu kamu!",
+    "Rapi dan tuntas. Atasan dan tim pasti senang melihatnya.",
+    "Kamu baru saja menepati janji ke tim. Itu nilai yang mahal.",
+    "Kerja tuntas, hati tenang. Terima kasih sudah berjuang!",
+  ],
+  tugas_acc: [
+    "Terkirim! Semoga cepat di-ACC. Kamu sudah memberi yang terbaik.",
+    "Hasil kerjamu sudah di tangan atasan. Bangga sama usahamu!",
+    "Sudah dikirim. Apa pun hasilnya, kerja kerasmu tetap berharga.",
+    "Satu langkah lagi menuju selesai. Kamu hebat sudah sampai sini.",
+    "Kiriman rapi! Tinggal tunggu ACC sambil tarik napas lega.",
+    "Laporan kerja terkirim. Terima kasih sudah bertanggung jawab.",
+  ],
+  acc: [
+    "Terima kasih sudah memberi kepastian ke tim. Pemimpin yang responsif itu langka.",
+    "ACC cepat bikin tim makin semangat. Kamu pemimpin yang baik.",
+    "Tim merasa dihargai saat hasilnya dilihat. Terima kasih sudah memeriksa.",
+    "Keputusan sudah diberikan. Tim bisa melangkah lagi berkat kamu.",
+    "Atasan yang memberi kabar cepat adalah hadiah buat tim. Itu kamu!",
+    "Terima kasih sudah meluangkan waktu memeriksa hasil kerja tim.",
+  ],
+  acc_ok: [
+    "Kerja kerasmu diakui. Selamat, kamu luar biasa!",
+    "Hasilmu disetujui. Tepuk tangan untukmu!",
+    "Di-ACC! Bangga sekali, kerjamu dipercaya.",
+    "Tuntas resmi. Terima kasih sudah memberi yang terbaik.",
+    "Disetujui! Ini buah ketelitianmu. Mantap!",
+    "Kerja bagus diakui. Semoga jadi penyemangat untuk tugas berikutnya.",
+  ],
+  acc_balik: [
+    "Tidak apa-apa, perbaikan itu bagian dari bertumbuh. Kamu pasti bisa.",
+    "Sedikit lagi! Masukan ini justru membuat hasilmu makin bagus.",
+    "Semangat, ya. Yang dikembalikan bukan kamu, cuma bagian kecil pekerjaanmu.",
+    "Pelan-pelan diperbaiki. Atasanmu percaya kamu bisa lebih baik lagi.",
+    "Catatan perbaikan = kesempatan bersinar. Ayo, sedikit lagi!",
+  ],
+  kelas: [
+    "Satu pelajaran selesai! Ilmu yang dipraktikkan akan mengubah hidupmu.",
+    "Hebat, kamu terus belajar! Orang yang mau belajar tidak akan tertinggal.",
+    "Pelajaran tuntas. Otakmu baru saja naik level!",
+    "Mantap! Investasi terbaik adalah investasi ke diri sendiri, dan kamu melakukannya.",
+    "Selesai satu materi. Coba praktikkan satu hal kecil hari ini, ya.",
+    "Belajar di tengah kesibukan itu tidak mudah. Kamu tetap melakukannya. Keren!",
+    "Satu langkah lebih pintar dari kemarin. Bangga sama kamu!",
+    "Ilmu baru tersimpan. Semoga jadi jalan menuju mimpimu.",
+  ],
+  laporan: [
+    "Laporan hari ini masuk. Terima kasih sudah jujur pada dirimu sendiri.",
+    "Tercatat! Hari yang dilaporkan adalah hari yang dihargai.",
+    "Mantap, laporanmu rapi. Besok kamu akan berterima kasih pada dirimu hari ini.",
+    "Sudah dicatat semua. Kamu sedang membangun kebiasaan orang sukses.",
+    "Laporan beres! Pelan-pelan, data kecil ini akan bercerita besar.",
+    "Terima kasih sudah mengisi. Konsisten seperti ini yang membawa ke mimpi.",
+    "Isian tersimpan. Kamu peduli pada perjalananmu, dan itu indah.",
+    "Catatan hari ini lengkap bertambah. Bangga sama ketekunanmu!",
+  ],
+  umum: [
+    "Tersimpan! Kamu selangkah lebih rapi hari ini.",
+    "Beres! Terima kasih sudah menjaga semuanya tetap teratur.",
+    "Mantap, satu hal lagi selesai. Kamu hebat!",
+    "Sip! Hal kecil yang dikerjakan konsisten jadi hasil besar.",
+    "Sudah tercatat. Terima kasih sudah teliti.",
+    "Keren! Kamu benar-benar serius dengan perjalananmu.",
+  ],
+};
+
+/** Satu kalimat semangat acak untuk jenis kegiatan ini. first = nama depan pengguna (opsional). */
+export function cheer(kind: CheerKind, first = "", name = "Teman Tumbuh"): string {
+  const list = kind in FOOD ? FOOD[kind as FoodKey] : CHEER[kind as Exclude<CheerKind, FoodKey>];
+  let s = pickFresh(list ?? CHEER.umum);
+  // Tanpa nama: buang sapaan "{kamu}" supaya kalimat tetap enak dibaca.
+  if (!first) s = s.replace(/,\s*\{kamu\}/g, "").replace(/\{kamu\},\s*(\S)/g, (_, c: string) => c.toUpperCase()).replaceAll("{kamu}", "kamu");
+  return fill(s, name, first);
+}
+
+export const CHEER_KINDS = new Set<string>(["rencana", "kebiasaan", "syukur", "uang", ...Object.keys(CHEER)]);

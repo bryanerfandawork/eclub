@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { Send, Sparkles } from "lucide-react";
 import { saveStatus } from "@/app/actions/status";
 import { openQuickAdd, openQuickAddDrafts } from "@/components/finance/quick-add";
-import { toast } from "@/components/toast";
+import { cheerToast, toast } from "@/components/toast";
 import { parseMany } from "@/lib/fin-parse";
 import { suggest, type HabitLite, type Suggestion } from "@/lib/status-suggest";
 import type { Book } from "@/lib/finance";
@@ -46,6 +46,7 @@ export function StatusBox({ first, habits, pockets, books }: { first: string; ha
         }).catch(() => ({ ok: false, saved: 0, error: "Koneksi terputus. Coba lagi." }));
         if (!r.ok) return toast(r.error ?? "Gagal menyimpan.", "error");
         toast(`${r.saved} isian tersimpan${r.error ? ` (${r.error})` : ""} 🎉`);
+        cheerToast("laporan");
       }
       if (money) {
         const drafts = parseMany(money.text, pockets, books);
