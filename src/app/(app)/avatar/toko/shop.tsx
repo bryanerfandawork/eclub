@@ -1,15 +1,54 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
-import { Check, Coins, Gift, Lock, Sparkles } from "lucide-react";
+import { Check, Coins, Gift, Lock, Sparkles, X, ZoomIn } from "lucide-react";
 import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
-import { RARITY, SETS, SHOP_ITEMS, SLOT_LABEL, itemOf, type AvatarConfig, type WearSlot } from "@/lib/avatar";
+import { RARITY, SETS, SHOP_ITEMS, SLOT_LABEL, itemOf, type AvatarConfig, type ShopSlot, type Wear } from "@/lib/avatar";
 import type { AvatarShop } from "@/lib/game-server";
 import { answerGift, buyAvatarItem, claimSet, sendGift, wearAvatarItem } from "@/app/actions/avatar";
 import { toast } from "@/components/toast";
 
-const SLOTS: WearSlot[] = ["head", "face", "item"];
+const SLOTS: ShopSlot[] = ["head", "face", "body", "item", "move"];
+
+/** Pakaian satu set: satu barang per tempat (tidak saling tumpang tindih). */
+function wearOfSet(items: string[]): Wear {
+  const w: Wear = {};
+  for (const k of items) {
+    const s = itemOf(k)?.slot;
+    if (s && s !== "move" && !w[s]) w[s] = k;
+  }
+  return w;
+}
+
+/** Gambar besar: ketuk gambar barang untuk melihat detail ornamennya. Gerakan diputar berulang. */
+function Zoom({ a, title, sub, move, onClose, children }: { a: AvatarConfig; title: string; sub?: string; move?: string; onClose: () => void; children?: React.ReactNode }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [onClose]);
+  return (
+    <div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-[80] flex items-end justify-center bg-black/60 p-3 sm:items-center" onClick={onClose}>
+      <div className="w-full max-w-sm rounded-3xl bg-card p-5 text-center shadow-lift" onClick={(e) => e.stopPropagation()}>
+        <div className="flex justify-end">
+          <button type="button" onClick={onClose} aria-label="Tutup" className="grid h-8 w-8 place-items-center rounded-full bg-paper">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="mx-auto -mt-4 grid h-[300px] place-items-end overflow-hidden rounded-2xl bg-gradient-to-b from-[#FBE9D0] to-[#F4D9B4] pb-4">
+          <div key={n} className={move ? `tr-${move}` : ""} onAnimationEnd={() => move && setTimeout(() => setN((x) => x + 1), 600)}>
+            <TemanTumbuh a={a} mood="girang" size={210} still={!!move} />
+          </div>
+        </div>
+        <p className="mt-3 text-lg font-bold text-heading">{title}</p>
+        {sub && <p className="text-sm text-muted">{sub}</p>}
+        {children}
+      </div>
+    </div>
+  );
+}
 
 /** Toko Avatar: coba (pratinjau) gratis untuk semua, beli dengan poin khusus Plus. */
 export function ShopView({ a, shop }: { a: AvatarConfig; shop: AvatarShop }) {
@@ -24,6 +63,7 @@ export function ShopView({ a, shop }: { a: AvatarConfig; shop: AvatarShop }) {
   const [giftsIn, setGiftsIn] = useState(shop.giftsIn);
   const [giftsOut, setGiftsOut] = useState(shop.giftsOut);
   const [claimed, setClaimed] = useState(shop.setsClaimed);
+  const [zoom, setZoom] = useState<{ a: AvatarConfig; title: string; sub?: string; move?: string } | null>(null);
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
   const tgl = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
 
@@ -61,13 +101,26 @@ export function ShopView({ a, shop }: { a: AvatarConfig; shop: AvatarShop }) {
       toast(`Bonus set +${r.points} poin! 🎉`);
     });
 
-  const tryOn = (slot: WearSlot, key: string) => setWear((w) => ({ ...w, [slot]: w[slot] === key ? undefined : key }));
+  const tryOn = (slot: ShopSlot, key: string) => {
+    if (slot !== "move") setWear((w) => ({ ...w, [slot]: w[slot] === key ? undefined : key }));
+  };
+  const look = (key: string) => {
+    const it = itemOf(key);
+    if (!it) return;
+    if (it.slot !== "move") setWear((w) => ({ ...w, [it.slot]: key }));
+    const w = it.slot === "move" ? wear : { ...wear, [it.slot]: key };
+    setZoom({ a: { ...a, wear: w }, title: it.label, sub: `${RARITY[it.rarity].label} · ${it.note}`, move: it.slot === "move" ? key.slice(6) : undefined });
+  };
 
-  const act = (key: string, slot: WearSlot) => {
+  const act = (key: string, slot: ShopSlot) => {
     const has = owned.includes(key);
     setBusy(key);
     start(async () => {
-      if (has) {
+      if (has && slot === "move") {
+        setBusy(null);
+        return look(key);
+      }
+      if (has && slot !== "move") {
         const on = saved[slot] === key && wear[slot] === key;
         const r = await wearAvatarItem(slot, on ? null : key);
         if (!r.ok) toast(r.error ?? "Gagal.", "error");
@@ -82,9 +135,12 @@ export function ShopView({ a, shop }: { a: AvatarConfig; shop: AvatarShop }) {
         else {
           setOwned((o) => [...o, key]);
           setBalance((b) => (typeof r.left === "number" ? r.left : b - (shop.prices[key] ?? 0)));
-          setSaved((w) => ({ ...w, [slot]: key }));
-          setWear((w) => ({ ...w, [slot]: key }));
-          toast("Terbeli & langsung dipakai 🎉");
+          if (slot === "move") toast("Gerakan terbeli 🎉 Tombolnya muncul di Taman Tumbuh.");
+          else {
+            setSaved((w) => ({ ...w, [slot]: key }));
+            setWear((w) => ({ ...w, [slot]: key }));
+            toast("Terbeli & langsung dipakai 🎉");
+          }
         }
       }
       setBusy(null);
@@ -95,12 +151,15 @@ export function ShopView({ a, shop }: { a: AvatarConfig; shop: AvatarShop }) {
     <div className="grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-6">
       <aside className="lg:sticky lg:top-24 lg:self-start">
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-[#FBE9D0] to-[#F4D9B4] p-5 text-center shadow-soft">
-          <TemanTumbuh a={preview} mood="girang" size={150} className="mx-auto" />
+          <button type="button" onClick={() => setZoom({ a: preview, title: a.name, sub: "Gaya yang sedang dicoba" })} className="mx-auto block" aria-label="Lihat besar">
+            <TemanTumbuh a={preview} mood="girang" size={150} className="mx-auto" />
+          </button>
           <p className="mt-1 font-bold text-heading">{a.name}</p>
           <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1 text-sm font-bold text-brand">
             <Coins className="h-4 w-4 text-gold" /> {balance.toLocaleString("id-ID")} poin
           </p>
           <p className="mt-1 text-[11px] text-muted">Poin datang dari laporan harian & misi. Belanja tidak menurunkan level.</p>
+          <p className="mt-2 rounded-xl bg-white/70 px-2 py-1.5 text-[11px] text-heading">Pakai sekaligus tanpa tumpang tindih: 1 kepala, 1 wajah, 1 baju, 1 barang bawaan. Ketuk gambar untuk memperbesar.</p>
         </div>
         <Link href="/avatar/pasar" className="mt-3 flex items-center gap-2 rounded-2xl border border-line bg-card p-3 text-sm text-heading hover:shadow-soft">
           <span className="text-lg">🪙</span>
@@ -167,12 +226,26 @@ export function ShopView({ a, shop }: { a: AvatarConfig; shop: AvatarShop }) {
                       {got}/{set.items.length}
                     </span>
                   </div>
-                  <div className="mt-1.5 flex flex-wrap gap-1">
-                    {set.items.map((k) => (
-                      <span key={k} className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${owned.includes(k) ? "bg-success/15 text-success" : "bg-paper text-muted"}`}>
-                        {itemOf(k)?.label}
-                      </span>
-                    ))}
+                  <div className="mt-2 flex items-end gap-2">
+                    <button type="button" onClick={() => setZoom({ a: { ...a, wear: wearOfSet(set.items) }, title: set.label, sub: set.items.map((k) => itemOf(k)?.label).join(" · ") })} className="relative shrink-0 rounded-xl bg-gradient-to-b from-[#FBE9D0] to-[#F4D9B4] px-1 pt-1" aria-label={`Lihat ${set.label}`}>
+                      <TemanTumbuh a={{ ...a, wear: wearOfSet(set.items) }} mood="girang" size={64} still className={full ? "" : "opacity-80"} />
+                      <ZoomIn className="absolute right-1 bottom-1 h-3.5 w-3.5 text-muted" />
+                    </button>
+                    <div className="flex min-w-0 flex-1 flex-wrap gap-1">
+                      {set.items.map((k) => {
+                        const it = itemOf(k);
+                        const mine = owned.includes(k);
+                        return (
+                          <button key={k} type="button" onClick={() => look(k)} className={`flex flex-col items-center rounded-xl px-1 pt-0.5 pb-1 ${mine ? "bg-success/10" : "bg-paper"}`} title={it?.label}>
+                            <TemanTumbuh a={{ ...a, wear: it && it.slot !== "move" ? { [it.slot]: k } : {} }} size={30} still className={mine ? "" : "opacity-40 grayscale"} />
+                            <span className={`max-w-[64px] truncate text-[9px] font-semibold ${mine ? "text-success" : "text-muted"}`}>
+                              {mine ? "✓ " : ""}
+                              {it?.label}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                   {full && !done && shop.collect && (
                     <button type="button" onClick={() => takeSet(set.key)} className="mt-2 w-full rounded-full bg-gold py-1.5 text-xs font-bold text-white">
@@ -189,21 +262,30 @@ export function ShopView({ a, shop }: { a: AvatarConfig; shop: AvatarShop }) {
 
         {SLOTS.map((slot) => (
           <section key={slot}>
-            <h2 className="mb-2 text-sm font-bold text-heading">{SLOT_LABEL[slot]}</h2>
+            <h2 className="mb-2 text-sm font-bold text-heading">
+              {SLOT_LABEL[slot]}
+              {slot === "body" && <span className="ml-1 text-xs font-normal text-muted">· menggantikan baju bawaan</span>}
+              {slot === "move" && <span className="ml-1 text-xs font-normal text-muted">· beli sekali, tombolnya muncul di Taman Tumbuh</span>}
+            </h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {SHOP_ITEMS.filter((i) => i.slot === slot).map((it) => {
                 const has = owned.includes(it.key);
-                const worn = saved[slot] === it.key;
+                const ws = slot === "move" ? null : slot;
+                const worn = !!ws && saved[ws] === it.key;
+                const trying = !!ws && wear[ws] === it.key;
                 const price = shop.prices[it.key] ?? it.price;
                 const short = !has && balance < price;
-                const thumb = { ...a, wear: { [slot]: it.key } };
+                const thumb = { ...a, wear: ws ? { [ws]: it.key } : {} };
                 const soon = !!it.limited?.from && today < it.limited.from;
                 const over = !!it.limited?.until && today > it.limited.until;
                 const closed = soon || over || (!!it.limited && (shop.sold[it.key] ?? 0) >= it.limited.max);
                 return (
-                  <div key={it.key} className={`flex flex-col rounded-2xl border bg-card p-3 ${wear[slot] === it.key ? "border-brand shadow-soft" : "border-line"}`}>
-                    <button type="button" onClick={() => tryOn(slot, it.key)} className="rounded-xl bg-paper py-1" aria-label={`Coba ${it.label}`}>
+                  <div key={it.key} className={`flex flex-col rounded-2xl border bg-card p-3 ${trying ? "border-brand shadow-soft" : "border-line"}`}>
+                    <button type="button" onClick={() => look(it.key)} className="relative rounded-xl bg-paper py-1" aria-label={`Lihat besar ${it.label}`}>
                       <TemanTumbuh a={thumb} mood="ceria" size={70} still className="mx-auto" />
+                      <span className="absolute right-1.5 bottom-1.5 grid h-6 w-6 place-items-center rounded-full bg-white/90 text-muted shadow-sm">
+                        {slot === "move" ? <span className="text-[11px]">▶</span> : <ZoomIn className="h-3.5 w-3.5" />}
+                      </span>
                     </button>
                     <div className="mt-2 flex flex-wrap items-center gap-1">
                       <span className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase ${RARITY[it.rarity].cls}`}>{RARITY[it.rarity].label}</span>
@@ -227,7 +309,11 @@ export function ShopView({ a, shop }: { a: AvatarConfig; shop: AvatarShop }) {
                           <Coins className="h-3.5 w-3.5 text-gold" /> {price}
                         </span>
                       )}
-                      {has ? (
+                      {has && slot === "move" ? (
+                        <button type="button" onClick={() => look(it.key)} className="rounded-full bg-paper px-3 py-1 text-xs font-semibold text-heading">
+                          Putar
+                        </button>
+                      ) : has ? (
                         <button type="button" disabled={busy === it.key} onClick={() => act(it.key, slot)} className={`rounded-full px-3 py-1 text-xs font-semibold ${worn ? "bg-paper text-muted" : "bg-brand text-white"}`}>
                           {worn ? "Lepas" : "Pakai"}
                         </button>
@@ -236,8 +322,8 @@ export function ShopView({ a, shop }: { a: AvatarConfig; shop: AvatarShop }) {
                           {closed ? (soon ? "Segera" : "Habis") : short ? "Kurang" : "Beli"}
                         </button>
                       ) : (
-                        <button type="button" onClick={() => tryOn(slot, it.key)} className="rounded-full border border-line px-3 py-1 text-xs font-semibold text-heading">
-                          {wear[slot] === it.key ? "Dicoba" : "Coba"}
+                        <button type="button" onClick={() => (slot === "move" ? look(it.key) : tryOn(slot, it.key))} className="rounded-full border border-line px-3 py-1 text-xs font-semibold text-heading">
+                          {slot === "move" ? "Lihat" : trying ? "Dicoba" : "Coba"}
                         </button>
                       )}
                     </div>
@@ -275,6 +361,7 @@ export function ShopView({ a, shop }: { a: AvatarConfig; shop: AvatarShop }) {
           <Sparkles className="h-3.5 w-3.5 text-gold" /> Barang baru & edisi terbatas terus ditambah. Barang milikmu bisa dihadiahkan ke teman atau dijual di Pasar (Plus).
         </p>
       </div>
+      {zoom && <Zoom a={zoom.a} title={zoom.title} sub={zoom.sub} move={zoom.move} onClose={() => setZoom(null)} />}
     </div>
   );
 }

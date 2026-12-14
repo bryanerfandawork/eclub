@@ -575,3 +575,10 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - FlipStage: geser kiri/kanan (pointer, |dx|>50) membalik depan/belakang; klik setelah geser diabaikan. Contoh gerakan (kartu bergoyang + 👆) sampai pertama kali dibalik, maks 3 kali buka (localStorage `eclub_flip_seen`, `eclub_flip_hint`).
 - Tantangan Tahunan: `yearPlan()` di lib/year-challenge.ts = "Yang perlu dilakukan" (gratis); setelah Mulai langsung terbuka. Pro AI: `/api/ai/tantangan` (kuota `ai_coach`, simpan `ai_notes` kind `tantangan`, period `start_dreamId`), tampil ringkas 2 + Lihat semua.
 - Tab Taman: Tantangan, Lencana (+ Kartu Pekan Ini; `#pekan` alias), Musim, Diskusi (`CommunityCard`, `latestPosts`). Kartu diskusi di Hari ini dihapus (tinggal link kecil ke `/dashboard#komunitas`).
+
+## Toko: baju, gerakan, perbesar gambar (14 Des 2026, Ridha; SQL 090_baju_gerakan)
+- Slot baru `body` (WEAR_SLOTS head/face/body/item, satu per slot = tidak tumpang tindih). Baju digambar `BodyDetail` di teman-tumbuh.tsx (warna kain menggantikan outfit). Tanpa logo/merek klub.
+- Slot toko `move` (kunci `gerak_*`, tidak dipakai): pemilik mendapat tombol gerakan di AvatarPlay (kelas `tr-<nama>` di globals.css).
+- Toko: ketuk gambar → Zoom (gambar besar; gerakan diputar berulang). Album set: pratinjau avatar memakai set + ikon tiap barang.
+- FlipStage: tinggi kotak mengikuti sisi yang tampil (ResizeObserver); teks "Geser kartu untuk kembali" di bawah kartu belakang.
+- Next SQL = 091.

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { getAvatarState } from "@/lib/avatar-server";
-import { SETS, UNLOCK_KEYS, canUse, itemOf, keysOf, parseAvatar, unlockKey, type Gender, type UnlockField, type WearSlot } from "@/lib/avatar";
+import { SETS, WEAR_SLOTS, UNLOCK_KEYS, canUse, itemOf, keysOf, parseAvatar, unlockKey, type Gender, type UnlockField, type WearSlot } from "@/lib/avatar";
 import type { FormState } from "./auth";
 
 const NOT_READY = "Fitur avatar belum aktif. Admin perlu menjalankan SQL 081.";
@@ -98,8 +98,9 @@ export async function buyAvatarItem(key: string): Promise<ShopResult> {
     if (/does not exist|schema cache/i.test(error.message)) return { ok: false, error: "Toko Avatar aktif setelah admin menjalankan SQL 085." };
     return { ok: false, error: error.message.replace(/^.*?:\s*/, "") || "Gagal membeli." };
   }
-  // Langsung dipakai setelah dibeli.
-  await wearAvatarItem(itemOf(key)!.slot, key);
+  // Langsung dipakai setelah dibeli (gerakan tidak dipakai, tombolnya muncul di Taman Tumbuh).
+  const slot = itemOf(key)!.slot;
+  if (slot !== "move") await wearAvatarItem(slot, key);
   revalidatePath("/avatar/toko");
   revalidatePath("/dashboard");
   return { ok: true, left: (data as { left?: number } | null)?.left };
@@ -108,7 +109,7 @@ export async function buyAvatarItem(key: string): Promise<ShopResult> {
 /** Pakai / lepas barang. Hanya barang yang sudah dimiliki. key null = lepas. */
 export async function wearAvatarItem(slot: WearSlot, key: string | null): Promise<ShopResult> {
   if (isDemoMode) return { ok: false, error: "Mode demo." };
-  if (!["head", "face", "item"].includes(slot)) return { ok: false, error: "Tempat tidak valid." };
+  if (!WEAR_SLOTS.includes(slot)) return { ok: false, error: "Tempat tidak valid." };
   if (key && itemOf(key)?.slot !== slot) return { ok: false, error: "Barang tidak cocok." };
   const { supabase, id } = await uid();
   if (!id) return { ok: false, error: "Sesi berakhir. Silakan masuk lagi." };
@@ -231,7 +232,8 @@ export async function marketBuy(listingId: string, key: string): Promise<ShopRes
   if (!id) return { ok: false, error: "Sesi berakhir. Silakan masuk lagi." };
   const { data, error } = await supabase.rpc("market_buy", { p_id: listingId });
   if (error) return { ok: false, error: rpcError(error, "089") };
-  await wearAvatarItem(itemOf(key)!.slot, key);
+  const slot = itemOf(key)!.slot;
+  if (slot !== "move") await wearAvatarItem(slot, key);
   revalidatePath("/avatar/pasar");
   revalidatePath("/avatar/toko");
   revalidatePath("/dashboard");

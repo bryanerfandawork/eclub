@@ -15,7 +15,7 @@ const SKY = {
 /** Panggung Teman Tumbuh di Home: avatar + suasana hati + 4 "makanan" laporan harian hari ini. */
 export type StageGame = { level: number; title: string; pct: number; points: number; missionsDone: number; shields: number };
 
-export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game, hat = false, growth, plus = false, charLabel = null }: { a: AvatarConfig; mood: Mood; line: string; feed: Feed; streak: number; weekFilled: number; sky: keyof typeof SKY; game?: StageGame; hat?: boolean; growth?: Growth; plus?: boolean; charLabel?: string | null }) {
+export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game, hat = false, growth, plus = false, charLabel = null, moves = [] }: { a: AvatarConfig; mood: Mood; line: string; feed: Feed; streak: number; weekFilled: number; sky: keyof typeof SKY; game?: StageGame; hat?: boolean; growth?: Growth; plus?: boolean; charLabel?: string | null; moves?: string[] }) {
   const fed = FOODS.filter((f) => feed[f.key]).length;
   const night = sky === "malam";
   return (
@@ -69,7 +69,7 @@ export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game
           {line}
           <span className={`absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 ${night ? "bg-white/10" : "bg-white"}`} />
         </div>
-        <AvatarPlay a={a} mood={mood} size={Math.round(140 * (growth?.scale ?? 1))} hat={hat} sky={sky} plus={plus} />
+        <AvatarPlay a={a} mood={mood} size={Math.round(140 * (growth?.scale ?? 1))} hat={hat} sky={sky} plus={plus} moves={moves} />
         {growth && (
           <div className={`mt-1 w-full max-w-xs rounded-2xl px-3 py-2 text-center text-xs ${night ? "bg-white/10" : "bg-white/70"}`}>
             <p className="font-bold">
