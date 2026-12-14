@@ -1,3 +1,4 @@
+import { greetOf } from "./format";
 /**
  * Teman Tumbuh: avatar EClub yang menemani member (Ridha, 13 Des 2026).
  * - Gender awal mengikuti gender member, lalu bisa diganti.
@@ -209,14 +210,21 @@ export function moodOf(fed: number, hour: number, daysAway: number | null): Mood
   return "lesu";
 }
 
-export function moodLine(m: Mood, name: string, first: string): string {
+/**
+ * Kalimat avatar di gelembung Taman. Sapaan waktu memakai greetOf (WIB) yang sama dengan judul halaman,
+ * jadi tidak mungkin "Selamat pagi" di malam hari (Ridha, 14 Des 2026). fed = jumlah makan hari ini.
+ */
+export function moodLine(m: Mood, name: string, first: string, hour: number, fed = 0): string {
+  const hi = first ? `${greetOf(hour)}, ${first}!` : `${greetOf(hour)}!`;
   switch (m) {
     case "girang":
-      return `Kenyang dan bahagia! Terima kasih, ${first}. Kita makin dekat ke mimpimu ✨`;
+      return `Kenyang dan bahagia! Terima kasih${first ? `, ${first}` : ""}. Kita makin dekat ke mimpimu ✨`;
     case "senang":
       return `Enak! Satu lagi laporannya ya, biar ${name} makin semangat.`;
     case "ceria":
-      return `Selamat pagi, ${first}! Hari baru, semangat baru. Sarapanku laporan harianmu ya 😊`;
+      if (fed >= 1) return `${hi} Terima kasih suapannya, ${name} jadi ceria. Tinggal ${4 - fed} laporan lagi biar kenyang 😊`;
+      if (hour < 4) return `${hi} Sudah lewat tengah malam. Istirahat dulu ya, pagi nanti kita isi laporan bersama 😴`;
+      return `${hi} Hari baru, semangat baru. Sarapanku laporan harianmu ya 😊`;
     case "lapar":
       return `${name} mulai lapar nih. Centang satu rencana atau tulis syukur, yuk.`;
     case "sedih":
@@ -224,7 +232,7 @@ export function moodLine(m: Mood, name: string, first: string): string {
     case "lesu":
       return `Sudah malam, ${name} lemas. Satu laporan kecil sebelum tidur? Besok pagi kita mulai segar lagi.`;
     case "kangen":
-      return `${first}, ${name} kangen! Tidak apa-apa sempat berhenti. Yuk mulai lagi dari yang kecil.`;
+      return `${first ? `${first}, ` : ""}${name} kangen! Tidak apa-apa sempat berhenti. Yuk mulai lagi dari yang kecil.`;
   }
 }
 
@@ -235,8 +243,9 @@ export function hourJakarta(d = new Date()): number {
 
 /** Waktu hari untuk warna langit panggung avatar. */
 export function skyOf(hour: number): "pagi" | "siang" | "sore" | "malam" {
-  if (hour >= 5 && hour < 11) return "pagi";
+  // Batas jam sama dengan sapaan greetOf (lib/format), supaya langit dan "Selamat …" selalu cocok.
+  if (hour >= 4 && hour < 11) return "pagi";
   if (hour >= 11 && hour < 15) return "siang";
-  if (hour >= 15 && hour < 19) return "sore";
+  if (hour >= 15 && hour < 18) return "sore";
   return "malam";
 }

@@ -33,12 +33,24 @@ export function dreamProgress(target: number | null, saved: number) {
   return Math.min(100, Math.round((saved / target) * 100));
 }
 
-export function greeting() {
-  const h = Number(new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: "Asia/Jakarta" }));
-  if (h < 11) return "Selamat pagi";
-  if (h < 15) return "Selamat siang";
-  if (h < 18) return "Selamat sore";
+/** Jam sekarang di WIB (0-23). */
+export function hourWib(d = new Date()): number {
+  return Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hour12: false, timeZone: "Asia/Jakarta" }).format(d)) % 24;
+}
+
+/**
+ * Satu-satunya aturan sapaan waktu di aplikasi (WIB): 04-10 pagi, 11-14 siang, 15-17 sore, 18-03 malam.
+ * Semua sapaan (judul Taman, kalimat avatar, Layar Mulai Hari) wajib memakai ini supaya tidak saling bertentangan.
+ */
+export function greetOf(h: number): "Selamat pagi" | "Selamat siang" | "Selamat sore" | "Selamat malam" {
+  if (h >= 4 && h < 11) return "Selamat pagi";
+  if (h >= 11 && h < 15) return "Selamat siang";
+  if (h >= 15 && h < 18) return "Selamat sore";
   return "Selamat malam";
+}
+
+export function greeting() {
+  return greetOf(hourWib());
 }
 
 /** Tanggal hari ini (YYYY-MM-DD) menurut waktu Indonesia Barat. */
