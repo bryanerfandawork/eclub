@@ -51,7 +51,8 @@ export function AvatarPlay({ a, mood, size, hat, sky, plus, moves = [] }: { a: A
 
   return (
     <>
-      <AvatarScene sky={sky} height={200}>
+      {/* Panggung ikut tinggi avatar (Ridha 14 Des: avatar diperbesar, ruang kosong di atas diisi). */}
+      <AvatarScene sky={sky} height={270}>
         <button
           type="button"
           key={n}

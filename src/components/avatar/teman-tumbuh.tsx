@@ -178,18 +178,19 @@ export function TemanTumbuh({ a: a0, mood = "ceria", size = 160, still = false, 
           <path d="M106 20 l1.5 4 l4 1.5 l-4 1.5 l-1.5 4 l-1.5 -4 l-4 -1.5 l4 -1.5 Z" className="av-twinkle" />
         </g>
       )}
-      {mood === "sedih" && <path d="M44 70 Q40.5 76.5 44 80 Q47.5 76.5 44 70 Z" fill="#8DC2EE" stroke="#5E9BCB" strokeWidth=".6" />}
+      {mood === "sedih" && <path d="M44 68 Q39 77 44 82 Q49 77 44 68 Z" fill="#8DC2EE" stroke="#5E9BCB" strokeWidth=".6" />}
       {mood === "lesu" && (
         <g fill={INK} opacity=".55" fontFamily="sans-serif" fontWeight="700">
-          <text x="94" y="30" fontSize="10">z</text>
-          <text x="102" y="20" fontSize="7">z</text>
+          <text x="92" y="32" fontSize="15">z</text>
+          <text x="104" y="18" fontSize="11">z</text>
         </g>
       )}
-      {mood === "kangen" && <path d="M98 26 q-6 -7 -11 -2 q-5 5 11 15 q16 -10 11 -15 q-5 -5 -11 2 Z" fill="#E5677D" className="av-twinkle" />}
+      {mood === "kangen" && <path d="M101 20 q-8 -9 -14.5 -2.6 q-6.5 6.5 14.5 19.5 q21 -13 14.5 -19.5 q-6.5 -6.5 -14.5 2.6 Z" fill="#E5677D" className="av-twinkle" />}
       {mood === "lapar" && (
         <g>
-          <circle cx="99" cy="28" r="9.5" fill="#fff" stroke={INK} strokeOpacity=".15" />
-          <text x="99" y="31.5" textAnchor="middle" fontSize="10">🍚</text>
+          <circle cx="102" cy="22" r="15" fill="#fff" stroke={INK} strokeOpacity=".15" />
+          <circle cx="90" cy="37" r="3" fill="#fff" stroke={INK} strokeOpacity=".15" />
+          <text x="102" y="27.5" textAnchor="middle" fontSize="16">🍚</text>
         </g>
       )}
     </svg>
