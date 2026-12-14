@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, ExternalLink, Loader2, Paperclip, UploadCloud, X } from "lucide-react";
-import { DRIVE_FOLDER, driveConfig, driveFileId, hasToken, isProofUrl, loadGis, requestToken, shareFile, uploadEclub, uploadToDrive, type DriveConfig } from "@/lib/drive";
+import { DRIVE_FOLDER, checkGoogleLink, driveConfig, driveFileId, googleLinkId, hasToken, isProofUrl, loadGis, requestToken, shareFile, uploadEclub, uploadToDrive, type DriveConfig } from "@/lib/drive";
 import { safeHref } from "@/lib/safe-path";
 
 /**
@@ -23,6 +23,7 @@ export function DriveField({
   placeholder = "Tempel link bukti (Google Drive, foto, postingan)",
   onChange,
   autoOpen = false,
+  team = false,
 }: {
   name: string;
   defaultValue?: string | null;
@@ -39,6 +40,8 @@ export function DriveField({
   placeholder?: string;
   onChange?: (url: string) => void;
   autoOpen?: boolean;
+  /** Bukti tugas Aktivitas: anggota akun gratis yang diundang juga boleh upload. */
+  team?: boolean;
 }) {
   const [cfg, setCfg] = useState<DriveConfig | null>(null);
   const [url, setUrlState] = useState(defaultValue ?? "");
@@ -71,10 +74,10 @@ export function DriveField({
     };
   }, []);
 
-  const canDrive = !!cfg?.clientId && cfg.allowed;
+  const canDrive = !!cfg?.clientId && (cfg.allowed || (team && !!cfg.eclub));
 
   const upload = async (f: File) => {
-    if (!cfg?.allowed) return;
+    if (!cfg || !(cfg.allowed || (team && cfg.eclub))) return;
     setErr("");
     setNote("");
     // Drive EClub (SQL 080): tanpa login Google, link selalu terbuka untuk siapa saja.
@@ -163,10 +166,29 @@ export function DriveField({
   };
 
   const ok = isProofUrl(url);
+  // Link Google Drive yang ditempel sendiri: cek dulu bisa dibuka siapa saja.
+  const [linkState, setLinkState] = useState<"" | "checking" | "ok" | "locked">("");
+  const fresh = url.trim() !== (defaultValue ?? "").trim();
+  useEffect(() => {
+    if (!ok || !googleLinkId(url) || !cfg?.apiKey) {
+      setLinkState("");
+      return;
+    }
+    setLinkState("checking");
+    let live = true;
+    const t = setTimeout(() => {
+      checkGoogleLink(url, cfg.apiKey).then((s) => live && setLinkState(s === "unknown" ? "" : s));
+    }, 500);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+  }, [url, ok, cfg?.apiKey]);
+  const blocked = fresh && (linkState === "locked" || linkState === "checking");
 
   return (
     <div className="space-y-2">
-      <input type="hidden" name={name} value={ok ? url.trim() : ""} />
+      <input type="hidden" name={name} value={ok && !blocked ? url.trim() : ""} />
       {ok ? (
         <div className="flex items-center gap-2 rounded-xl bg-success/10 px-3 py-2 text-sm">
           <Check className="h-4 w-4 shrink-0 text-success" />
@@ -228,7 +250,7 @@ export function DriveField({
               <Paperclip className="h-3.5 w-3.5" /> atau tempel link sendiri
             </button>
           )}
-          {cfg && !cfg.allowed && cfg.clientId && (
+          {cfg && !canDrive && !cfg.allowed && cfg.clientId && (
             <p className="text-[11px] text-muted">
               🔒 Upload langsung ke Google Drive khusus member Plus.{" "}
               <Link href="/paket" className="font-semibold text-brand">
@@ -246,6 +268,18 @@ export function DriveField({
           {locked ? "🔒 Bukti masih terkunci. Tekan untuk buka akses" : "Orang lain diminta izin saat membuka? Tekan untuk buka akses"}
         </button>
       )}
+      {ok && linkState === "locked" && (
+        <div className="rounded-lg bg-danger/10 px-3 py-2 text-xs text-danger">
+          <p className="font-bold">🔒 Link ini masih terkunci: atasan akan diminta &quot;Minta akses&quot;.{fresh ? " Belum disimpan." : ""}</p>
+          <p className="mt-1 text-muted">
+            Buka file di Google Drive › Bagikan › Akses umum: ubah ke <b>&quot;Siapa saja yang memiliki link&quot;</b> › Selesai. Lalu tempel lagi linknya{canDrive ? ", atau lebih mudah: tekan Upload bukti" : ""}.
+          </p>
+          <button type="button" onClick={() => { const v = url; setUrlState(""); setTimeout(() => setUrlState(v), 0); }} className="mt-1 font-bold underline">
+            Sudah saya ubah, cek lagi
+          </button>
+        </div>
+      )}
+      {ok && linkState === "checking" && fresh && <p className="text-[11px] text-muted">Mengecek link bisa dibuka…</p>}
       {note && <p className={`text-[11px] ${locked ? "text-danger" : "text-muted"}`}>{note}</p>}
       {err && (
         <div className="space-y-1.5 rounded-lg bg-danger/10 px-3 py-2 text-xs text-danger">
@@ -261,6 +295,50 @@ export function DriveField({
               </p>
             </>
           )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Kolom link biasa (bukti jenis "Link"): bila link Google Drive/Docs masih terkunci,
+ * tidak bisa disimpan dan muncul cara membukanya.
+ */
+export function LinkCheckInput({ name, defaultValue }: { name: string; defaultValue?: string }) {
+  const [v, setV] = useState(defaultValue ?? "");
+  const [key, setKey] = useState<string | null>(null);
+  const [state, setState] = useState<"" | "checking" | "ok" | "locked">("");
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    driveConfig().then((c) => setKey(c.apiKey ?? null));
+  }, []);
+  useEffect(() => {
+    if (!isProofUrl(v) || !googleLinkId(v) || !key) {
+      setState("");
+      return;
+    }
+    setState("checking");
+    let live = true;
+    const t = setTimeout(() => checkGoogleLink(v, key).then((s) => live && setState(s === "unknown" ? "" : s)), 500);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+  }, [v, key, tick]);
+  const blocked = state === "locked" || state === "checking";
+  return (
+    <div className="space-y-1.5">
+      <input type="url" inputMode="url" value={v} onChange={(e) => setV(e.target.value)} required maxLength={500} placeholder="https://…" className="input text-sm" />
+      <input type="hidden" name={name} value={blocked ? "" : v.trim()} />
+      {state === "checking" && <p className="text-[11px] text-muted">Mengecek link bisa dibuka…</p>}
+      {state === "locked" && (
+        <div className="rounded-lg bg-danger/10 px-3 py-2 text-xs text-danger">
+          <p className="font-bold">🔒 Link ini masih terkunci: atasan akan diminta &quot;Minta akses&quot;. Belum bisa disimpan.</p>
+          <p className="mt-1 text-muted">Buka di Google Drive › Bagikan › Akses umum: ubah ke <b>&quot;Siapa saja yang memiliki link&quot;</b> › Selesai.</p>
+          <button type="button" onClick={() => setTick((n) => n + 1)} className="mt-1 font-bold underline">
+            Sudah saya ubah, cek lagi
+          </button>
         </div>
       )}
     </div>

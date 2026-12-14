@@ -100,6 +100,7 @@ export function FinishTask({
             folder={[DRIVE_FOLDER.tugas, wsName, title]}
             accept="image/*,video/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
             placeholder="Tempel link hasil kerja, mis. Google Drive / postingan / foto"
+            team
           />
         </div>
         {proofRequired && <p className="mt-1 text-[11px] text-muted">Aktivitas ini meminta bukti: isi catatan atau upload/link bukti.</p>}
