@@ -220,9 +220,9 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "catat-keuangan", section: "keuangan", title: "Catat pemasukan & pengeluaran", plan: "free", href: "/keuangan",
     summary: "Pribadi dan usaha punya dompet sendiri, jadi uang tidak tercampur.",
-    steps: ["Buka Keuangan, tekan + Catat.", "Pilih Pengeluaran, Pemasukan, atau Pindah dana.", "Pilih dompet (Pribadi / usaha), kantong, nominal, kategori. Simpan.", "Ambil uang usaha? Pakai Pindah dana › Gaji diri sendiri."],
+    steps: ["Buka Keuangan, tekan + Catat.", "Pilih Pengeluaran, Pemasukan, atau Pindah dana.", "Pilih dompet (Pribadi / usaha), kantong, lalu isi nominal.", "Tulis singkat uangnya untuk apa (misal: beli tepung 5 kg), lalu pilih kategori. Simpan.", "Perlu penjelasan panjang? Tekan + Tambah catatan (deskripsi).", "Ambil uang usaha? Pakai Pindah dana › Gaji diri sendiri."],
     tip: "Salah catat? Buka Riwayat, tekan ikon pensil.",
-    kw: "uang duit transaksi catat belanja pemasukan pengeluaran hapus ubah edit salah",
+    kw: "uang duit transaksi catat belanja pemasukan pengeluaran hapus ubah edit salah keterangan untuk apa deskripsi catatan",
   },
   {
     id: "catat-banyak", section: "keuangan", title: "Catat banyak sekaligus & Foto nota", plan: "mix", href: "/keuangan",

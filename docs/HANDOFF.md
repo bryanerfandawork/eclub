@@ -582,3 +582,9 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Toko: ketuk gambar → Zoom (gambar besar; gerakan diputar berulang). Album set: pratinjau avatar memakai set + ikon tiap barang.
 - FlipStage: tinggi kotak mengikuti sisi yang tampil (ResizeObserver); teks "Geser kartu untuk kembali" di bawah kartu belakang.
 - Next SQL = 091.
+
+## Keterangan "untuk apa" + catatan panjang di Catat (14 Des, SQL 091)
+- `fin_transactions.note` = keterangan singkat (maks 200), sekarang selalu tampil tepat di bawah Nominal ("Uangnya untuk apa?"). Riwayat menampilkan `note` sebagai nama transaksi (fallback label kategori), kategori pindah ke baris kecil.
+- Kolom baru `detail` (maks 1000) = Catatan / deskripsi, lewat "+ Tambah catatan (deskripsi)". Tampil miring di Riwayat, ikut ekspor CSV dan Excel laporan.
+- Sebelum SQL 091: simpan tetap jalan, `detail` dibuang diam-diam (retry tanpa kolom).
+- Catat banyak, Foto nota, Asisten Catat, WA, uang dari tugas tetap mengisi `note` seperti dulu. Gratis untuk semua.

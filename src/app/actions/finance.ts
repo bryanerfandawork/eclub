@@ -24,10 +24,12 @@ export async function saveTx(_: FormState, formData: FormData): Promise<FormStat
   const category = String(formData.get("category") ?? "");
   const date = String(formData.get("tx_date") ?? "");
   const note = String(formData.get("note") ?? "").trim().slice(0, 200) || null;
+  // Catatan panjang (opsional), terpisah dari keterangan singkat "untuk apa" (SQL 091).
+  const detail = String(formData.get("detail") ?? "").trim().slice(0, 1000) || null;
   const proof = proofOf(formData);
   const supabase = await createClient();
   const editId = String(formData.get("id") ?? "");
-  if (editId) return updateTx(supabase, editId, formData, kind, amount, category, date, note);
+  if (editId) return updateTx(supabase, editId, formData, kind, amount, category, date, note, detail);
   if (kind === "transfer" && category === "tabung") return saveDreamFund(supabase, formData, amount);
   // Beli investasi: pindah bentuk uang ke investasi, bukan pengeluaran (SQL 032).
   if (kind === "out" && category === "aset_beli") return buyInvestmentFromCatat(formData);
@@ -88,6 +90,7 @@ export async function saveTx(_: FormState, formData: FormData): Promise<FormStat
       });
       if (error) return { error: /function|schema cache|fin_hold/i.test(error.message) ? "Fitur \"Diterima di uang pribadi\" aktif setelah SQL 071 dijalankan." : error.message };
       if (proof && inId) await supabase.from("fin_transactions").update({ proof_url: proof }).eq("id", String(inId));
+      if (detail && inId) await supabase.from("fin_transactions").update({ detail }).eq("id", String(inId));
       revalidateFin();
       revalidatePath("/keuangan/kekayaan");
       return { message: "Tersimpan ✓" };
@@ -107,10 +110,11 @@ export async function saveTx(_: FormState, formData: FormData): Promise<FormStat
         p_source: SOURCES.includes(src) ? src : "manual",
       });
       if (error) return { error: /function|schema cache/i.test(error.message) ? "Fitur talangan aktif setelah SQL 032 dijalankan." : error.message };
-      if (proof) {
+      if (proof || detail) {
         // Bukti nota ditempel ke catatan pengeluaran usaha yang baru dibuat.
         const { data: last } = await supabase.from("fin_transactions").select("id").eq("pocket_id", p.id).eq("kind", "out").eq("amount", amount).order("created_at", { ascending: false }).limit(1).maybeSingle();
-        if (last) await supabase.from("fin_transactions").update({ proof_url: proof }).eq("id", last.id);
+        if (last && proof) await supabase.from("fin_transactions").update({ proof_url: proof }).eq("id", last.id);
+        if (last && detail) await supabase.from("fin_transactions").update({ detail }).eq("id", last.id);
       }
       revalidateFin();
       revalidatePath("/keuangan/kekayaan");
@@ -138,7 +142,13 @@ export async function saveTx(_: FormState, formData: FormData): Promise<FormStat
   if (overlap > 0 && kind === "out" && !(["for", "other"].includes(mode) && marks.some((m) => m.dream_id === pickDream)))
     return { error: "Uang ini sebagian disisihkan untuk mimpi. Pilih dulu: untuk mimpi tersebut, atau keperluan lain (dan mimpi mana yang dikorbankan)." };
   if (proof) row.proof_url = proof;
-  const { data: tx, error } = await supabase.from("fin_transactions").insert(row).select("id").single();
+  if (detail) row.detail = detail;
+  let { data: tx, error } = await supabase.from("fin_transactions").insert(row).select("id").single();
+  if (error && detail && /detail/.test(error.message)) {
+    // Sebelum SQL 091: simpan tanpa catatan panjang supaya transaksi tidak hilang.
+    delete row.detail;
+    ({ data: tx, error } = await supabase.from("fin_transactions").insert(row).select("id").single());
+  }
   if (error && proof && /proof_url/.test(error.message)) return { error: "Simpan bukti aktif setelah SQL 063 dijalankan. Hapus link bukti dulu untuk menyimpan." };
   if (error) return { error: /kantong|buku/i.test(error.message) ? error.message : "Gagal menyimpan. Pastikan SQL tahap 12 sudah dijalankan." };
   if (overlap > 0 && fromPocket) {
@@ -163,7 +173,7 @@ export async function saveTx(_: FormState, formData: FormData): Promise<FormStat
 }
 
 /** Ubah transaksi masuk/keluar dari Riwayat. Talangan & pindah dana: hapus lalu catat ulang. */
-async function updateTx(supabase: Sb, id: string, formData: FormData, kind: TxKind, amount: number, category: string, date: string, note: string | null): Promise<FormState> {
+async function updateTx(supabase: Sb, id: string, formData: FormData, kind: TxKind, amount: number, category: string, date: string, note: string | null, detail: string | null = null): Promise<FormState> {
   if (kind !== "in" && kind !== "out") return { error: "Hanya pemasukan atau pengeluaran yang bisa diubah." };
   const { data: old } = await supabase.from("fin_transactions").select("id, kind, category, link_id").eq("id", id).maybeSingle();
   const cur = old as { kind: TxKind; category: string; link_id?: string | null } | null;
@@ -181,7 +191,12 @@ async function updateTx(supabase: Sb, id: string, formData: FormData, kind: TxKi
   if (chosen) row.pocket_id = chosen.id;
   if (/^\d{4}-\d{2}-\d{2}$/.test(date)) row.tx_date = date;
   if (formData.has("proof_url")) row.proof_url = proofOf(formData);
-  const { data: done, error } = await supabase.from("fin_transactions").update(row).eq("id", id).select("id");
+  if (formData.has("detail")) row.detail = detail;
+  let { data: done, error } = await supabase.from("fin_transactions").update(row).eq("id", id).select("id");
+  if (error && formData.has("detail") && /detail/.test(error.message)) {
+    delete row.detail;
+    ({ data: done, error } = await supabase.from("fin_transactions").update(row).eq("id", id).select("id"));
+  }
   if (error && /proof_url/.test(error.message)) return { error: "Simpan bukti aktif setelah SQL 063 dijalankan." };
   if (!error && !done?.length) return { error: "Anda tidak punya akses untuk mengubah catatan ini." };
   if (error) return { error: /kantong|buku/i.test(error.message) ? error.message : "Gagal menyimpan perubahan. Hanya pencatat atau pengelola buku yang bisa mengubah." };

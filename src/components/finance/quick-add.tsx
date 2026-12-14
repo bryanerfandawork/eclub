@@ -18,7 +18,7 @@ import { DriveField } from "@/components/drive-field";
 import { DRIVE_FOLDER, getLastReceipt } from "@/lib/drive";
 
 /** book: "" = Pribadi, id buku, atau (sebelum SQL 029) "personal"/"business". */
-export type QuickPreset = { kind?: TxKind; wallet?: Wallet; category?: string; book?: string; amount?: number; pocket_id?: string | null; date?: string; note?: string; source?: "scan" | "chat"; step?: string; said?: string; pay_personal?: string | null; edit?: string; proof_url?: string | null };
+export type QuickPreset = { kind?: TxKind; wallet?: Wallet; category?: string; book?: string; amount?: number; pocket_id?: string | null; date?: string; note?: string; detail?: string | null; source?: "scan" | "chat"; step?: string; said?: string; pay_personal?: string | null; edit?: string; proof_url?: string | null };
 const EVENT = "eclub:catat";
 
 /** Buka lembar "Catat" dari mana saja (tombol petunjuk, kartu kosong, dll). */
@@ -284,8 +284,10 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
   const presetDay = !preset.date || preset.date === jakarta(0) ? "0" : preset.date === jakarta(-1) ? "-1" : "custom";
   const [day, setDay] = useState<"0" | "-1" | "custom">(presetDay);
   const [custom, setCustom] = useState(preset.date ?? jakarta(0));
-  const [note, setNote] = useState(!!preset.note);
   const [noteText, setNoteText] = useState(preset.note ?? "");
+  // Catatan panjang (deskripsi), terpisah dari keterangan singkat.
+  const [detailOpen, setDetailOpen] = useState(!!preset.detail);
+  const [detailText, setDetailText] = useState(preset.detail ?? "");
   const [proofOpen, setProofOpen] = useState(!!preset.proof_url || preset.source === "scan");
   const [receiptFile] = useState(() => (preset.source === "scan" ? getLastReceipt() : null));
   const [state, action] = useActionState<FormState, FormData>(saveTx, {});
@@ -460,6 +462,19 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
         </div>
       </label>
 
+      <label className="mt-4 block">
+        <span className="text-xs font-medium text-muted">{kind === "in" ? "Uang dari mana / untuk apa?" : kind === "out" ? "Uangnya untuk apa?" : "Keterangan"}</span>
+        <input
+          name="note"
+          maxLength={200}
+          value={noteText}
+          onChange={(e) => setNoteText(e.target.value)}
+          placeholder={kind === "in" ? "misal: jual 20 kotak brownies" : kind === "out" ? "misal: beli tepung 5 kg" : "misal: setor modal bulan ini"}
+          className="input mt-1"
+          enterKeyHint="next"
+        />
+      </label>
+
       {kind === "transfer" ? (
         <div className="mt-5 space-y-2">
           {dreams.length > 0 && ownPockets.length > 0 && (
@@ -557,7 +572,7 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
         </div>
       ) : (
         <div className="mt-5">
-          <p className="mb-2 text-xs font-medium text-muted">Untuk apa?</p>
+          <p className="mb-2 text-xs font-medium text-muted">Kategori</p>
           <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
             {cats.map((c) => (
               <button
@@ -638,11 +653,11 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
         {day === "custom" && <input type="date" value={custom} max={jakarta(0)} onChange={(e) => setCustom(e.target.value)} className="input w-auto py-1.5" />}
       </div>
 
-      {note ? (
-        <input name="note" maxLength={200} value={noteText} onChange={(e) => setNoteText(e.target.value)} placeholder="Catatan (opsional), misal: belanja di pasar" className="input mt-4" autoFocus={!preset.note} />
+      {detailOpen ? (
+        <textarea name="detail" maxLength={1000} rows={3} value={detailText} onChange={(e) => setDetailText(e.target.value)} placeholder="Catatan / deskripsi (opsional), misal: beli di Toko Makmur, harga naik Rp2.000/kg" className="input mt-4" autoFocus={!preset.detail} />
       ) : (
-        <button type="button" onClick={() => setNote(true)} className="mt-4 text-sm font-semibold text-brand/80 hover:text-brand">
-          + Tambah catatan
+        <button type="button" onClick={() => setDetailOpen(true)} className="mt-4 text-sm font-semibold text-brand/80 hover:text-brand">
+          + Tambah catatan (deskripsi)
         </button>
       )}
 

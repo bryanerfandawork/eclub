@@ -28,10 +28,10 @@ export async function GET(request: Request) {
   const bname = new Map(books.map((x) => [x.id, x.name]));
   const esc = (v: unknown) => `"${(typeof v === "string" && /^[=+\-@\t\r]/.test(v) ? "'" : "") + String(v ?? "").replace(/"/g, '""')}"`;
   const KIND = { in: "Masuk", out: "Keluar", transfer: "Pindah" } as const;
-  const lines = [["Tanggal", "Dompet", "Kantong", "Jenis", "Kategori", "Nominal", "Ke dompet", "Ke kantong", "Catatan"].map(esc).join(",")];
+  const lines = [["Tanggal", "Dompet", "Kantong", "Jenis", "Kategori", "Nominal", "Ke dompet", "Ke kantong", "Keterangan", "Catatan"].map(esc).join(",")];
   for (const t of (data ?? []) as Tx[]) {
     lines.push(
-      [t.tx_date, t.book_id ? (bname.get(t.book_id) ?? WALLET_LABEL[t.wallet]) : WALLET_LABEL[t.wallet], pname.get(t.pocket_id ?? "") ?? "", KIND[t.kind], catInfo(t).label, Number(t.amount), t.to_wallet ? WALLET_LABEL[t.to_wallet] : "", pname.get(t.to_pocket_id ?? "") ?? "", t.note ?? ""]
+      [t.tx_date, t.book_id ? (bname.get(t.book_id) ?? WALLET_LABEL[t.wallet]) : WALLET_LABEL[t.wallet], pname.get(t.pocket_id ?? "") ?? "", KIND[t.kind], catInfo(t).label, Number(t.amount), t.to_wallet ? WALLET_LABEL[t.to_wallet] : "", pname.get(t.to_pocket_id ?? "") ?? "", t.note ?? "", t.detail ?? ""]
         .map(esc)
         .join(","),
     );
