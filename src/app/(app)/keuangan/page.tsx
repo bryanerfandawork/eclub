@@ -560,10 +560,11 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
                           <li key={t.id} className="group flex items-center gap-3 py-2.5">
                             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-paper text-xl">{c.emoji}</span>
                             <span className="min-w-0 flex-1">
-                              <span className="block truncate text-sm font-semibold text-heading">{c.label}</span>
+                              <span className="block truncate text-sm font-semibold text-heading">{t.note || c.label}</span>
                               <span className="block truncate text-xs text-muted">
-                                {[t.payer_label && t.kind === "out" ? `Diambil dari ${t.payer_label}` : t.payer_label && t.kind === "in" ? `Diterima di ${t.payer_label}` : t.kind === "transfer" && t.to_pocket_id ? `${pname(t.pocket_id) ?? t.payer_label ?? "Pribadi"} → ${pname(t.to_pocket_id) ?? (t.category === "titipan" ? t.payer_label : null) ?? "Pribadi"}` : pname(t.pocket_id), t.note, who(t) ? `oleh ${who(t)}` : null, t.source === "scan" ? "📸" : t.source === "chat" ? "💬" : null].filter(Boolean).join(" · ")}
+                                {[t.payer_label && t.kind === "out" ? `Diambil dari ${t.payer_label}` : t.payer_label && t.kind === "in" ? `Diterima di ${t.payer_label}` : t.kind === "transfer" && t.to_pocket_id ? `${pname(t.pocket_id) ?? t.payer_label ?? "Pribadi"} → ${pname(t.to_pocket_id) ?? (t.category === "titipan" ? t.payer_label : null) ?? "Pribadi"}` : pname(t.pocket_id), t.note ? c.label : null, who(t) ? `oleh ${who(t)}` : null, t.source === "scan" ? "📸" : t.source === "chat" ? "💬" : null].filter(Boolean).join(" · ")}
                               </span>
+                              {t.detail && <span className="mt-0.5 line-clamp-2 block text-xs whitespace-pre-line text-muted italic">{t.detail}</span>}
                             </span>
                             {t.kind === "transfer" && v === 0 ? (
                               <span className="text-sm font-bold whitespace-nowrap text-muted">⇄ {rupiah(t.amount)}</span>
@@ -575,7 +576,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
                             )}
                             <TxProof id={t.id} url={t.proof_url} label={`${c.label} · ${rupiah(t.amount)}${t.note ? ` · ${t.note}` : ""}`} canEdit={canManage || t.user_id === me.user?.id} />
                             {(canManage || t.user_id === me.user?.id) && (t.kind === "in" || t.kind === "out") && !t.link_id && !t.payer_label && !LINKED_CATS.includes(t.category) && (
-                              <EditTx preset={{ edit: t.id, kind: t.kind, wallet: t.wallet, book: books.length ? (t.book_id ?? "") : t.wallet, category: t.category, amount: Number(t.amount), pocket_id: t.pocket_id ?? null, date: t.tx_date, note: t.note ?? "", proof_url: t.proof_url ?? null }} />
+                              <EditTx preset={{ edit: t.id, kind: t.kind, wallet: t.wallet, book: books.length ? (t.book_id ?? "") : t.wallet, category: t.category, amount: Number(t.amount), pocket_id: t.pocket_id ?? null, date: t.tx_date, note: t.note ?? "", detail: t.detail ?? null, proof_url: t.proof_url ?? null }} />
                             )}
                             {(canManage || t.user_id === me.user?.id) && <DeleteTx id={t.id} action={deleteTx} />}
                           </li>

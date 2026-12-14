@@ -106,11 +106,12 @@ export async function GET(request: Request) {
     { header: "Kategori", width: 28 },
     { header: "Kantong", width: 22 },
     { header: "Masuk/keluar", width: 16 },
+    { header: "Keterangan", width: 32 },
     { header: "Catatan", width: 40 },
   ];
   tx.getRow(1).font = { bold: true };
   for (const t of r.cf.txs) {
-    const x = tx.addRow([t.tx_date, catInfo(t).label, t.kind === "transfer" ? `${pname.get(t.pocket_id ?? "") ?? t.payer_label ?? "-"} → ${pname.get(t.to_pocket_id ?? "") ?? (t.category === "titipan" ? t.payer_label : null) ?? "-"}` : t.payer_label ? `${pname.get(t.pocket_id ?? "") ?? ""} (${t.kind === "in" ? "diterima di" : "diambil dari"} ${t.payer_label})` : pname.get(t.pocket_id ?? "") ?? "", setEffect(t, set), t.note ?? ""]);
+    const x = tx.addRow([t.tx_date, catInfo(t).label, t.kind === "transfer" ? `${pname.get(t.pocket_id ?? "") ?? t.payer_label ?? "-"} → ${pname.get(t.to_pocket_id ?? "") ?? (t.category === "titipan" ? t.payer_label : null) ?? "-"}` : t.payer_label ? `${pname.get(t.pocket_id ?? "") ?? ""} (${t.kind === "in" ? "diterima di" : "diambil dari"} ${t.payer_label})` : pname.get(t.pocket_id ?? "") ?? "", setEffect(t, set), t.note ?? "", t.detail ?? ""]);
     x.getCell(4).numFmt = RP;
   }
 

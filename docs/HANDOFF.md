@@ -504,3 +504,9 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Tampilan: `TaskRow` "Kemarin kurang 1 poin · selesaikan sampai …" (`items_left` dari `getMyTeamTasks`), "⏰ Selesai terlambat" / "✅ Diterima atasan". Riwayat rutin: hijau tepat, kuning terlambat, merah terlewat (`runInfo`). `repeatStats` → `ontime/late/missed`; terlambat tetap menyambung rantai 🔥.
 - Laporan: `routines` per tugas (tepat/telat/lewat) + `routinePeople` per orang (PDF & PPT bagian "rutin").
 - Data lama: SQL 077 mengisi `late_state` riwayat (closed rutin = missed) dan membuka lagi tugas rutin kemarin yang baru ditutup otomatis hari ini.
+
+## Keterangan "untuk apa" + catatan panjang di Catat (14 Des, SQL 091)
+- `fin_transactions.note` = keterangan singkat (maks 200), sekarang selalu tampil tepat di bawah Nominal ("Uangnya untuk apa?"). Riwayat menampilkan `note` sebagai nama transaksi (fallback label kategori), kategori pindah ke baris kecil.
+- Kolom baru `detail` (maks 1000) = Catatan / deskripsi, lewat "+ Tambah catatan (deskripsi)". Tampil miring di Riwayat, ikut ekspor CSV dan Excel laporan.
+- Sebelum SQL 091: simpan tetap jalan, `detail` dibuang diam-diam (retry tanpa kolom).
+- Catat banyak, Foto nota, Asisten Catat, WA, uang dari tugas tetap mengisi `note` seperti dulu. Gratis untuk semua.
