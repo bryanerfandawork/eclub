@@ -132,6 +132,20 @@ export type Goal = { id: string; title: string; target_value: number | null; cur
 export const isLate = (t: Pick<TeamTask, "status" | "plan_date" | "due_date">, today: string) => t.status === "open" && (t.plan_date < today || (!!t.due_date && t.due_date < today));
 export const jktDay = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }) : "");
 /** Urutan tampil: penting dulu, lalu tanggal. */
+/**
+ * Atasan sudah memutuskan (Dikembalikan / Minta lengkapi) dan orangnya masih diberi waktu memperbaiki.
+ * Selama itu tugasnya tidak muncul lagi di daftar "butuh perhatian" atasan (14 Des 2026, Ridha).
+ * Tugas rutin: sampai batas waktunya (late_until). Tugas biasa: 2 hari sejak dikembalikan.
+ */
+export function waitingFix(
+  t: Pick<TeamTask, "status" | "review_count" | "review_note" | "reviewed_at" | "repeat_id" | "late_until">,
+  today: string,
+): boolean {
+  if (t.status !== "open" || !(t.review_count ?? 0) || !t.review_note || !t.reviewed_at) return false;
+  if (t.repeat_id) return !t.late_until || t.late_until >= today;
+  const back = new Date(`${today}T00:00:00+07:00`).getTime() - 86_400_000;
+  return new Date(t.reviewed_at).getTime() >= back;
+}
 export const byPriority = (a: TeamTask, b: TeamTask) => Number(!!b.important) - Number(!!a.important) || a.plan_date.localeCompare(b.plan_date) || a.created_at.localeCompare(b.created_at);
 export type TaskComment = { id: string; task_id: string; user_id: string; body: string; created_at: string };
 export type Invite = { workspace_id: string; name: string; kind: string; inviter: string; created_at: string; icon?: string | null; kind_label?: string | null };
@@ -438,7 +452,8 @@ export const getManagedAlerts = cache(async (today: string): Promise<Alert[]> =>
     .or(`plan_date.lt.${today},due_date.lt.${today}`)
     .order("plan_date")
     .limit(100);
-  const list = ((tasks ?? []) as TeamTask[]).filter((t) => !t.archived);
+  // Yang sudah dikembalikan atasan & masih dalam waktu perbaikan tidak perlu tindakan lagi.
+  const list = ((tasks ?? []) as TeamTask[]).filter((t) => !t.archived && !waitingFix(t, today));
   if (!list.length) return [];
   const people = await Promise.all([...new Set(list.map((t) => t.workspace_id))].map(async (w) => ({ w, p: ((await supabase.rpc("ws_people", { p_ws: w })).data ?? []) as Person[] })));
   return list.map((t) => ({
