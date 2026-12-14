@@ -25,6 +25,8 @@ type Step = {
   targets?: string[];
   /** Wajib ada targetnya; kalau tidak ditemukan, langkah dilewati. */
   title: string;
+  /** Target tidak ada di halaman ini? Tampilkan di tengah, jangan dilewati. */
+  center?: boolean;
   body: (o: { lite: boolean; name: string; viaMenu: boolean }) => string;
 };
 
@@ -37,7 +39,8 @@ const STEPS: Step[] = [
   {
     targets: ["/today"],
     title: "Hari ini",
-    body: () => "Halaman yang kamu buka setiap hari. Rencana, kebiasaan, tugas tim, acara, dan pengingat keuangan ada di satu daftar. Tinggal centang yang selesai.",
+    body: () =>
+      "Halaman yang kamu buka setiap pagi. Kotak \"Ada kabar apa hari ini?\" memberi saran langkah berikutnya, ikon layanan ada di bawahnya, lalu 3 misi harian berhadiah poin. Rencana, kebiasaan, tugas tim, dan acara ada di satu daftar. Tinggal centang.",
   },
   {
     targets: ["/goals", "menu", "menu-strip"],
@@ -52,7 +55,16 @@ const STEPS: Step[] = [
   {
     targets: ["/dashboard", "menu", "menu-strip"],
     title: "Taman Tumbuh",
-    body: ({ viaMenu }) => (viaMenu ? "Taman Tumbuh ada di daftar menu ini. " : "") + "Rumah Teman Tumbuh, avatarmu. Setiap laporan harian jadi makanannya, dan mimpimu jadi peta perjalanan. Selama setup belum selesai, kartu 5 langkah di Taman Tumbuh memandumu, lalu avatarmu lahir.",
+    body: ({ viaMenu }) =>
+      (viaMenu ? "Taman Tumbuh ada di daftar menu ini. " : "") +
+      "Menu Taman di bawah. Ini rumah Teman Tumbuh, avatarmu. Setiap laporan harian jadi makanannya, mimpimu jadi peta perjalanan. Selama setup belum selesai, kartu 5 langkah di sini memandumu, lalu avatarmu lahir.",
+  },
+  {
+    targets: ["avatar"],
+    center: true,
+    title: "Main bareng avatarmu 🎮",
+    body: () =>
+      "Tekan tombol gerakan supaya avatarmu lompat, putar, atau goyang. Geser kartunya untuk membalik dan melihat Kartu Karakter. Kumpulkan poin dari misi untuk naik level, membuka gaya, dan belanja baju, aksesoris, atau gerakan baru di Toko Avatar. Di bawahnya ada tab Tantangan, Lencana, Musim, dan Diskusi; tekan tanda ? kalau bingung.",
   },
   {
     targets: ["/tim"],
@@ -98,7 +110,7 @@ const STEPS: Step[] = [
   },
   {
     title: "Siap bertumbuh! 🚀",
-    body: () => "Langkah pertamamu: ikuti kartu 5 langkah di Taman Tumbuh, lalu buka Hari ini setiap pagi. Tur ini bisa diputar ulang kapan saja dari Pusat Informasi.",
+    body: () => "Langkah pertamamu: ikuti kartu 5 langkah di Taman Tumbuh supaya avatarmu lahir, lalu buka Hari ini setiap pagi untuk misi dan poin. Tur ini bisa diputar ulang kapan saja dari Pusat Informasi.",
   },
 ];
 
@@ -174,6 +186,7 @@ export function WelcomeTour({ auto, lite, name }: { auto: boolean; lite: boolean
     if (!s) { close(); return; }
     if (!s.targets) { setRect(null); setVia(""); return; }
     const hit = findTarget(s.targets);
+    if (!hit && s.center) { setRect(null); setVia(""); return; }
     if (!hit) { setStep((x) => (x === null ? x : x + dir)); return; }
     hit.el.scrollIntoView({ block: "nearest", inline: "nearest" });
     const measure = () => setRect(hit.el.getBoundingClientRect());
@@ -209,6 +222,7 @@ export function WelcomeTour({ auto, lite, name }: { auto: boolean; lite: boolean
     const sideBySide = rect.width < 300 && rect.left < 280 && vw >= 1024; // sidebar laptop: bubble di kanannya
     if (sideBySide) style = { width: w, left: rect.right + 16, top: Math.min(Math.max(12, rect.top - 40), vh - 260) };
     else if (rect.bottom + 230 < vh) style = { width: w, left, top: rect.bottom + 14 };
+    else if (rect.top < 240) style = { width: w, left, bottom: 96 }; // target tinggi (mis. kartu avatar): bubble menempel di bawah layar
     else style = { width: w, left, bottom: vh - rect.top + 14 };
   }
 

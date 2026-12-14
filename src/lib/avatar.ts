@@ -26,7 +26,10 @@ export type AvatarConfig = {
 };
 
 /** Toko Avatar (game tahap 3): 3 tempat pakai. Harga di sini = cadangan; harga resmi di tabel avatar_catalog. */
-export type WearSlot = "head" | "face" | "item";
+export type WearSlot = "head" | "face" | "body" | "item";
+/** Slot toko: barang yang dipakai, atau "move" = gerakan yang dibeli (bukan dipakai). */
+export type ShopSlot = WearSlot | "move";
+export const WEAR_SLOTS: WearSlot[] = ["head", "face", "body", "item"];
 export type Wear = Partial<Record<WearSlot, string>>;
 export type Rarity = "biasa" | "langka" | "epik" | "legenda";
 export const RARITY: Record<Rarity, { label: string; cls: string }> = {
@@ -35,8 +38,8 @@ export const RARITY: Record<Rarity, { label: string; cls: string }> = {
   epik: { label: "Epik", cls: "bg-[#F1E6FA] text-[#7A3FA8]" },
   legenda: { label: "Legenda", cls: "bg-gold-soft text-[#8A6414]" },
 };
-export type ShopItem = { key: string; slot: WearSlot; label: string; price: number; note: string; rarity: Rarity; limited?: { max: number; from?: string; until?: string; label: string } };
-export const SLOT_LABEL: Record<WearSlot, string> = { head: "Kepala", face: "Wajah", item: "Barang bawaan" };
+export type ShopItem = { key: string; slot: ShopSlot; label: string; price: number; note: string; rarity: Rarity; limited?: { max: number; from?: string; until?: string; label: string } };
+export const SLOT_LABEL: Record<ShopSlot, string> = { head: "Kepala", face: "Wajah", body: "Baju", item: "Barang bawaan", move: "Gerakan" };
 export const SHOP_ITEMS: ShopItem[] = [
   { key: "peci", slot: "head", label: "Peci", price: 60, note: "Rapi untuk Jumat & kajian.", rarity: "biasa" },
   { key: "bros_bunga", slot: "head", label: "Bros bunga", price: 60, note: "Manis di rambut atau hijab.", rarity: "biasa" },
@@ -54,14 +57,29 @@ export const SHOP_ITEMS: ShopItem[] = [
   { key: "bintang_perdana", slot: "item", label: "Bintang Perdana", price: 300, note: "Edisi perdana EClub, hanya sampai 31 Jan 2027.", rarity: "legenda", limited: { max: 1000, until: "2027-01-31", label: "Edisi Perdana" } },
   { key: "ketupat", slot: "item", label: "Ketupat Lebaran", price: 200, note: "Edisi Lebaran 2027.", rarity: "epik", limited: { max: 500, from: "2027-03-01", until: "2027-04-15", label: "Edisi Lebaran" } },
   { key: "bendera", slot: "item", label: "Bendera Merah Putih", price: 200, note: "Edisi 17 Agustus 2027.", rarity: "epik", limited: { max: 500, from: "2027-08-01", until: "2027-08-31", label: "Edisi Kemerdekaan" } },
+  // Baju (Ridha, 14 Des 2026): gaya yang lagi tren, tanpa logo/merek klub atau brand mana pun.
+  { key: "koko", slot: "body", label: "Baju koko", price: 100, note: "Bersih & rapi untuk Jumat dan Lebaran.", rarity: "biasa" },
+  { key: "hoodie", slot: "body", label: "Hoodie santai", price: 120, note: "Nyaman untuk kerja dari kafe.", rarity: "biasa" },
+  { key: "batik", slot: "body", label: "Kemeja batik", price: 160, note: "Bangga pakai batik Nusantara.", rarity: "langka" },
+  { key: "jersey_merah", slot: "body", label: "Jersey Merah No. 7", price: 180, note: "Gaya pemain bola kesayangan.", rarity: "langka" },
+  { key: "jersey_merahputih", slot: "body", label: "Jersey Merah Putih No. 10", price: 220, note: "Dukung tim Merah Putih!", rarity: "epik" },
+  { key: "jas", slot: "body", label: "Jas pengusaha", price: 260, note: "Siap presentasi ke investor.", rarity: "epik" },
+  // Gerakan (dibeli sekali, tombolnya muncul di Taman Tumbuh).
+  { key: "gerak_pantul", slot: "move", label: "Pantul-pantul", price: 100, note: "Melompat kecil berkali-kali.", rarity: "biasa" },
+  { key: "gerak_moonwalk", slot: "move", label: "Jalan mundur", price: 150, note: "Meluncur mundur dengan gaya.", rarity: "langka" },
+  { key: "gerak_gasing", slot: "move", label: "Putar gasing", price: 150, note: "Berputar cepat seperti gasing.", rarity: "langka" },
+  { key: "gerak_juara", slot: "move", label: "Pose juara", price: 220, note: "Lompat tinggi lalu berpose menang.", rarity: "epik" },
 ];
+export const isMove = (key: string) => key.startsWith("gerak_");
 
 /** Album koleksi: lengkapi satu set → bonus poin sekali (game_claims kind set_<key>). */
 export const SETS: { key: string; label: string; emoji: string; items: string[]; bonus: number }[] = [
   { key: "pelajar", label: "Set Pelajar", emoji: "🎓", items: ["buku", "tas", "kacamata", "topi_wisuda"], bonus: 50 },
   { key: "pengusaha", label: "Set Pengusaha", emoji: "💼", items: ["topi_pet", "celengan", "kacamata_hitam", "piala"], bonus: 50 },
   { key: "juara", label: "Set Juara", emoji: "🏆", items: ["mahkota", "piala", "bintang_perdana"], bonus: 50 },
-  { key: "lebaran", label: "Set Lebaran", emoji: "🌙", items: ["peci", "bros_bunga", "ketupat"], bonus: 50 },
+  { key: "lebaran", label: "Set Lebaran", emoji: "🌙", items: ["peci", "koko", "ketupat"], bonus: 50 },
+  { key: "sporty", label: "Set Sporty", emoji: "⚽", items: ["jersey_merah", "topi_pet", "gerak_pantul"], bonus: 50 },
+  { key: "kantor", label: "Set Kantor", emoji: "🏢", items: ["jas", "kacamata", "celengan"], bonus: 50 },
 ];
 const ITEM_KEYS = new Set(SHOP_ITEMS.map((i) => i.key));
 export const itemOf = (key: string | undefined) => SHOP_ITEMS.find((i) => i.key === key);
@@ -69,7 +87,7 @@ export const itemOf = (key: string | undefined) => SHOP_ITEMS.find((i) => i.key 
 function parseWear(raw: unknown): Wear {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const out: Wear = {};
-  for (const slot of ["head", "face", "item"] as WearSlot[]) {
+  for (const slot of WEAR_SLOTS) {
     const k = r[slot];
     if (typeof k === "string" && ITEM_KEYS.has(k) && itemOf(k)?.slot === slot) out[slot] = k;
   }

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
 
 const FlipCtx = createContext<{ flip: () => void; flipped: boolean } | null>(null);
@@ -17,6 +17,19 @@ export function FlipStage({ front, back }: { front: ReactNode; back: ReactNode }
   // Geser (swipe) kiri/kanan untuk membalik, di depan maupun belakang (Ridha, 14 Des 2026).
   const touch = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(0);
+  // Tinggi kotak mengikuti sisi yang sedang tampil, supaya tidak ada ruang kosong (Ridha, 14 Des 2026).
+  const frontRef = useRef<HTMLDivElement>(null);
+  const backRef = useRef<HTMLDivElement>(null);
+  const [h, setH] = useState<number | undefined>(undefined);
+  useLayoutEffect(() => {
+    const el = flipped ? backRef.current : frontRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const update = () => setH(el.offsetHeight);
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [flipped]);
   useEffect(() => {
     try {
       // Contoh gerakan tampil sampai kartu pertama kali dibalik, paling banyak 3 kali buka.
@@ -52,6 +65,7 @@ export function FlipStage({ front, back }: { front: ReactNode; back: ReactNode }
       <div ref={box} id="karakter" className="flip-wrap scroll-mt-24">
         <div
           className={`flip-inner touch-pan-y ${flipped ? "flipped" : ""} ${hint && !flipped ? "flip-hint" : ""}`}
+          style={{ height: h }}
           onPointerDown={(e) => {
             touch.current = { x: e.clientX, y: e.clientY };
           }}
@@ -77,7 +91,7 @@ export function FlipStage({ front, back }: { front: ReactNode; back: ReactNode }
             }
           }}
         >
-          <div aria-hidden={flipped} inert={flipped} className="relative">
+          <div ref={frontRef} aria-hidden={flipped} inert={flipped} className={`relative ${flipped ? "pointer-events-none" : ""}`}>
             {front}
             {hint && !flipped && (
               <div aria-hidden className="pointer-events-none absolute inset-x-0 top-[38%] z-20 flex flex-col items-center">
@@ -86,13 +100,13 @@ export function FlipStage({ front, back }: { front: ReactNode; back: ReactNode }
               </div>
             )}
           </div>
-          <div className="flip-back" aria-hidden={!flipped} inert={!flipped}>
+          <div ref={backRef} className={`flip-back ${flipped ? "" : "pointer-events-none"}`} aria-hidden={!flipped} inert={!flipped}>
             <div className="relative">
-              <p className="pointer-events-none absolute bottom-3 left-0 right-0 z-10 text-center text-[10px] text-white/50">↔ Geser untuk kembali ke avatar</p>
               <button type="button" onClick={flip} className="absolute top-4 right-4 z-10 inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/25">
                 <RotateCcw className="h-3.5 w-3.5" /> Balik
               </button>
               {back}
+              <p className="pointer-events-none mt-2 text-center text-[11px] text-white/60">↔ Geser kartu untuk kembali ke avatar</p>
             </div>
           </div>
         </div>

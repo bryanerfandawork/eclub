@@ -4,6 +4,16 @@ const INK = "#2B1715";
 const BLUSH = "#F2878A";
 const GOLD = "#D4A53A";
 
+/** Baju dari Toko Avatar: warna kain (+ lengan) menggantikan warna baju bawaan. Tanpa logo/merek apa pun. */
+const BODY: Record<string, { cloth: string; sleeve?: string }> = {
+  koko: { cloth: "#F3EFE6" },
+  hoodie: { cloth: "#56677A" },
+  batik: { cloth: "#7A4A26" },
+  jersey_merah: { cloth: "#D2232A" },
+  jersey_merahputih: { cloth: "#D2232A", sleeve: "#F7F7F5" },
+  jas: { cloth: "#24324A" },
+};
+
 /** Gerak halus sesuai suasana hati (lihat globals.css: av-bob, av-hop, av-sway). */
 const MOTION: Record<Mood, string> = { girang: "av-hop", senang: "av-bob", ceria: "av-bob", kangen: "av-bob", lapar: "av-bob", sedih: "av-sway", lesu: "av-sway" };
 
@@ -27,7 +37,9 @@ export function TemanTumbuh({ a: a0, mood = "ceria", size = 160, still = false, 
   // Tahap tumbuh (lib/growth.ts): bayi = rambut jambul kecil + empeng; sesepuh = rambut perak.
   const baby = stage !== undefined && stage <= 1;
   const elder = stage !== undefined && stage >= 11 && a0.style !== "hijab";
-  const a: AvatarConfig = baby ? { ...a0, style: "pendek" } : elder ? { ...a0, hair: "#D9D6D0" } : a0;
+  const a1: AvatarConfig = baby ? { ...a0, style: "pendek" } : elder ? { ...a0, hair: "#D9D6D0" } : a0;
+  const body = a1.wear?.body ? BODY[a1.wear.body] : undefined;
+  const a: AvatarConfig = body ? { ...a1, outfit: body.cloth } : a1;
   const hijab = a.style === "hijab";
   const up = mood === "girang";
   const happy = mood === "girang" || mood === "senang" || mood === "ceria" || mood === "kangen";
@@ -39,6 +51,8 @@ export function TemanTumbuh({ a: a0, mood = "ceria", size = 160, still = false, 
   const skinEdge = shade(a.skin, -0.22);
   const hairEdge = shade(a.hair, -0.35);
   const clothEdge = shade(a.outfit, -0.35);
+  const sleeve = body?.sleeve ?? cloth;
+  const sleeveEdge = body?.sleeve ? shade(body.sleeve, -0.3) : clothEdge;
   const line = { strokeWidth: 1.2, strokeLinejoin: "round" as const };
   return (
     <svg viewBox="0 0 120 140" width={size} height={(size * 140) / 120} role="img" aria-label={`${a.name}, Teman Tumbuh (${mood})`} className={`${still ? "" : MOTION[mood]} ${className}`}>
@@ -73,15 +87,15 @@ export function TemanTumbuh({ a: a0, mood = "ceria", size = 160, still = false, 
       {/* Lengan */}
       {up ? (
         <>
-          <ellipse cx="31" cy="99" rx="6.5" ry="13" transform="rotate(40 31 99)" fill={cloth} stroke={clothEdge} {...line} />
-          <ellipse cx="89" cy="99" rx="6.5" ry="13" transform="rotate(-40 89 99)" fill={cloth} stroke={clothEdge} {...line} />
+          <ellipse cx="31" cy="99" rx="6.5" ry="13" transform="rotate(40 31 99)" fill={sleeve} stroke={sleeveEdge} {...line} />
+          <ellipse cx="89" cy="99" rx="6.5" ry="13" transform="rotate(-40 89 99)" fill={sleeve} stroke={sleeveEdge} {...line} />
           <circle cx="23" cy="89" r="6" fill={skin} stroke={skinEdge} {...line} />
           <circle cx="97" cy="89" r="6" fill={skin} stroke={skinEdge} {...line} />
         </>
       ) : (
         <>
-          <ellipse cx="36" cy="114" rx="6.5" ry="13" transform="rotate(14 36 114)" fill={cloth} stroke={clothEdge} {...line} />
-          <ellipse cx="84" cy="114" rx="6.5" ry="13" transform="rotate(-14 84 114)" fill={cloth} stroke={clothEdge} {...line} />
+          <ellipse cx="36" cy="114" rx="6.5" ry="13" transform="rotate(14 36 114)" fill={sleeve} stroke={sleeveEdge} {...line} />
+          <ellipse cx="84" cy="114" rx="6.5" ry="13" transform="rotate(-14 84 114)" fill={sleeve} stroke={sleeveEdge} {...line} />
           <circle cx="33" cy="126" r="6" fill={skin} stroke={skinEdge} {...line} />
           <circle cx="87" cy="126" r="6" fill={skin} stroke={skinEdge} {...line} />
         </>
@@ -90,10 +104,16 @@ export function TemanTumbuh({ a: a0, mood = "ceria", size = 160, still = false, 
       {/* Badan */}
       <path d="M35 134 Q33 98 60 94 Q87 98 85 134 Z" fill={cloth} stroke={clothEdge} {...line} />
       <path d="M43 104 Q46 100 52 99" fill="none" stroke="#fff" strokeOpacity=".35" strokeWidth="2.4" strokeLinecap="round" />
-      <path d="M52 97 L60 106 L68 97" fill="none" stroke="#fff" strokeOpacity=".6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="72" cy="114" r="4.6" fill={GOLD} stroke={shade(GOLD, -0.3)} strokeWidth=".8" />
-      <circle cx="70.8" cy="112.6" r="1.3" fill="#fff" opacity=".6" />
-      <text x="72" y="116.4" textAnchor="middle" fontSize="6" fontWeight="800" fill="#fff" fontFamily="sans-serif">E</text>
+      {a.wear?.body ? (
+        <BodyDetail k={a.wear.body} />
+      ) : (
+        <>
+          <path d="M52 97 L60 106 L68 97" fill="none" stroke="#fff" strokeOpacity=".6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="72" cy="114" r="4.6" fill={GOLD} stroke={shade(GOLD, -0.3)} strokeWidth=".8" />
+          <circle cx="70.8" cy="112.6" r="1.3" fill="#fff" opacity=".6" />
+          <text x="72" y="116.4" textAnchor="middle" fontSize="6" fontWeight="800" fill="#fff" fontFamily="sans-serif">E</text>
+        </>
+      )}
 
       {/* Barang bawaan (Toko Avatar) */}
       {a.wear?.item && <HeldItem k={a.wear.item} up={up} />}
@@ -256,6 +276,86 @@ function Face({ mood, iris }: { mood: Mood; iris: string }) {
 }
 
 /** Hiasan kepala Toko Avatar. top = garis atas kepala (hijab lebih tinggi). */
+/** Detail baju (Toko Avatar, slot "body"). Digambar di atas badan, di bawah kepala. */
+function BodyDetail({ k }: { k: string }) {
+  const num = (n: string, x = 60) => (
+    <text x={x} y="124" textAnchor="middle" fontSize="15" fontWeight="900" fill="#fff" fontFamily="sans-serif" stroke="#8E1418" strokeWidth=".6">
+      {n}
+    </text>
+  );
+  switch (k) {
+    case "koko":
+      return (
+        <>
+          <path d="M53 96 Q60 100 67 96 L67 99 Q60 103 53 99 Z" fill="#fff" stroke="#C9B98F" strokeWidth=".8" />
+          <path d="M60 101 L60 133" stroke={GOLD} strokeWidth="1.6" />
+          {[107, 114, 121, 128].map((y) => (
+            <circle key={y} cx="60" cy={y} r="1.3" fill="#fff" stroke="#B89B55" strokeWidth=".6" />
+          ))}
+          <path d="M55 103 Q57 112 55 121 M65 103 Q63 112 65 121" fill="none" stroke={GOLD} strokeWidth=".9" strokeDasharray="1.5 1.5" />
+        </>
+      );
+    case "hoodie":
+      return (
+        <>
+          <path d="M45 99 Q60 108 75 99 Q72 94 60 94 Q48 94 45 99 Z" fill="#46566A" stroke="#33404F" strokeWidth="1" />
+          <path d="M55 103 L54 114 M65 103 L66 114" stroke="#E9EEF3" strokeWidth="1.2" strokeLinecap="round" />
+          <circle cx="54" cy="115" r="1.2" fill="#E9EEF3" />
+          <circle cx="66" cy="115" r="1.2" fill="#E9EEF3" />
+          <path d="M46 121 Q60 118 74 121 L72 131 Q60 133 48 131 Z" fill="#4E5F72" stroke="#33404F" strokeWidth=".9" />
+        </>
+      );
+    case "batik":
+      return (
+        <>
+          <path d="M52 96 L60 104 L68 96" fill="none" stroke="#F2D9A2" strokeWidth="1.8" strokeLinejoin="round" />
+          {[
+            [45, 110],
+            [60, 113],
+            [75, 110],
+            [50, 124],
+            [70, 124],
+          ].map(([x, y]) => (
+            <g key={`${x}${y}`} fill="none" stroke="#E7B95C" strokeWidth="1">
+              <circle cx={x} cy={y} r="3.6" />
+              <path d={`M${x - 2} ${y} Q${x} ${y - 2.5} ${x + 2} ${y} Q${x} ${y + 2.5} ${x - 2} ${y}`} />
+            </g>
+          ))}
+          <path d="M38 118 L44 112 M76 112 L82 118 M55 131 L60 126 L65 131" fill="none" stroke="#C98B3B" strokeWidth="1" />
+        </>
+      );
+    case "jersey_merah":
+      return (
+        <>
+          <path d="M51 96 Q60 103 69 96" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M38 108 L38 133 M82 108 L82 133" stroke="#fff" strokeWidth="1.6" opacity=".9" />
+          {num("7")}
+        </>
+      );
+    case "jersey_merahputih":
+      return (
+        <>
+          <path d="M51 96 Q60 103 69 96" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M35.5 126 Q60 122 84.5 126 L85 134 L35 134 Z" fill="#F7F7F5" />
+          {num("10")}
+        </>
+      );
+    case "jas":
+      return (
+        <>
+          <path d="M52 96 L60 116 L68 96 Z" fill="#F7F7F5" />
+          <path d="M58 101 L62 101 L61.4 104 L63 117 L60 121 L57 117 L58.6 104 Z" fill="#B8262B" />
+          <path d="M51 96 L58 116 L49 108 Z M69 96 L62 116 L71 108 Z" fill="#1A2538" stroke="#101826" strokeWidth=".8" />
+          {[121, 128].map((y) => (
+            <circle key={y} cx="60" cy={y} r="1.3" fill={GOLD} />
+          ))}
+        </>
+      );
+    default:
+      return null;
+  }
+}
+
 function HeadItem({ k, top: t, hijab }: { k: string; top: number; hijab: boolean }) {
   const edge = { strokeWidth: 1, strokeLinejoin: "round" as const };
   switch (k) {

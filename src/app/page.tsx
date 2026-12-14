@@ -392,7 +392,7 @@ export default async function Home() {
           { t: "Avatar hidup: lompat, putar, goyang. Geser untuk membalik ke Kartu Karakter", tier: "Gratis" },
           { t: "Tantangan Tahunan 1/3/5 tahun dengan langkah yang jelas", tier: "Gratis" },
           { t: "Lencana, Kartu Pekan Ini & Papan Juara mingguan", tier: "Gratis" },
-          { t: "Toko Avatar, koleksi edisi terbatas & Pasar Koleksi", tier: "Plus" },
+          { t: "Toko Avatar: topi, baju (jersey, batik, jas), gerakan baru, edisi terbatas & Pasar Koleksi", tier: "Plus" },
           { t: "Layar Mulai Hari dengan hadiah kejutan tiap pagi", tier: tierOf("start_screen") },
         ]}
         note={<p className="rounded-2xl bg-gold-soft/60 px-4 py-3 text-sm text-heading">🤗 Bolong sehari? Tidak apa-apa. Cukup {WEEK_TARGET} dari 7 hari, ada {WEEK_LIBUR} jatah libur, dan api semangat dijaga perisai.</p>}
