@@ -196,7 +196,7 @@ export async function claimSet(key: string): Promise<ShopResult & { points?: num
   return { ok: true, points: set.bonus };
 }
 
-/** Tawarkan barang koleksi di Tukar Koleksi (Plus, SQL 089/091). Pemilik menerima 90% poin saat ditukar. */
+/** Tawarkan barang koleksi di Tukar Koleksi (Plus, SQL 089/092). Pemilik menerima 90% poin saat ditukar. */
 export async function marketList(key: string, price: number): Promise<ShopResult> {
   if (isDemoMode) return { ok: false, error: "Mode demo." };
   if (!itemOf(key)) return { ok: false, error: "Barang tidak ditemukan." };

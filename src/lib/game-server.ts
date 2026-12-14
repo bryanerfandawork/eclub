@@ -259,7 +259,7 @@ export const getGrowth = cache(async (): Promise<Growth> => {
 
 export type MarketRow = { id: string; item: string; price: number; seller: string; mine: boolean; created_at: string };
 
-/** Tukar Koleksi antar member (SQL 089, teks SQL 091): barang koleksi yang sedang dijual. Lihat = semua, jual/beli = Plus. */
+/** Tukar Koleksi antar member (SQL 089, teks SQL 092): barang koleksi yang sedang dijual. Lihat = semua, jual/beli = Plus. */
 export async function getMarket(): Promise<{ ready: boolean; rows: MarketRow[]; sold: { item: string; price: number; sold_at: string }[] }> {
   if (isDemoMode)
     return {

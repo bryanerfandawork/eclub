@@ -1,4 +1,4 @@
--- 091_tukar_koleksi.sql
+-- 092_tukar_koleksi.sql
 -- Ridha 14 Des 2026: istilah jual-beli koleksi diganti supaya tidak terkesan bisa jadi uang asli.
 -- "Pasar Koleksi" -> "Tukar Koleksi"; jual/beli -> tawarkan/tukar. Hanya teks pesan & notifikasi.
 -- Logika, tabel, dan nama RPC tidak berubah (salinan 089 dengan teks baru). Aman dijalankan ulang.
