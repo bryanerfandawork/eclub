@@ -69,7 +69,7 @@ export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game
           {line}
           <span className={`absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 ${night ? "bg-white/10" : "bg-white"}`} />
         </div>
-        <AvatarPlay a={a} mood={mood} size={Math.round(140 * (growth?.scale ?? 1))} hat={hat} sky={sky} plus={plus} moves={moves} />
+        <AvatarPlay a={a} mood={mood} size={avatarSize(growth?.scale ?? 1)} hat={hat} sky={sky} plus={plus} moves={moves} />
         {growth && (
           <div className={`mt-1 w-full max-w-xs rounded-2xl px-3 py-2 text-center text-xs ${night ? "bg-white/10" : "bg-white/70"}`}>
             <p className="font-bold">
@@ -120,4 +120,16 @@ export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game
       </div>
     </section>
   );
+}
+
+/**
+ * Ukuran avatar di panggung Taman (Ridha 14 Des): relatif ke tinggi panggung STAGE_H.
+ * Bayi (skala 0.56) setinggi ~58% panggung, Sesepuh (skala 1) ~90%; tahap lain bertahap.
+ * Lebar terbesar ~208 px, tetap muat di HP 320 px.
+ */
+export const STAGE_H = 270;
+export function avatarSize(scale: number) {
+  const t = Math.min(1, Math.max(0, (scale - 0.56) / (1 - 0.56)));
+  const h = STAGE_H * (0.58 + t * 0.32);
+  return Math.round((h * 120) / 140);
 }
