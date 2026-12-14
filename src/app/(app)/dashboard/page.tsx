@@ -189,7 +189,6 @@ export default async function DashboardPage() {
                         { key: "musim", label: "Musim", emoji: season.info.emoji, help: "Setiap 3 bulan ada musim baru (Tanam, Tumbuh, Berbunga, Panen). Capai 3 targetnya selama musim berjalan, lalu ambil hadiah poin. Poin bisa dipakai di Toko Avatar. Jalur biasa untuk semua, jalur emas tambahan untuk Plus.", content: <SeasonCard info={season.info} p={season.p} ready={season.ready} plus={shop.canBuy} /> },
                       ]
                     : []),
-                  { key: "komunitas", label: "Diskusi", emoji: "💬", help: "Ruang ngobrol sesama member EClub: berbagi cerita, kemenangan, pertanyaan, dan insight. Gratis untuk semua.", content: <CommunityCard posts={posts} waUrl={communityWaUrl(settings)} /> },
                 ]}
               />
 
@@ -205,6 +204,9 @@ export default async function DashboardPage() {
                   <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
                 </Link>
               )}
+
+              {/* Ruang diskusi berdiri sendiri, tepat di atas ajakan affiliate (Ridha 14 Des). */}
+              <CommunityCard posts={posts} waUrl={communityWaUrl(settings)} />
 
               {share.eligible && share.code ? (
                 <section className="relative overflow-hidden rounded-2xl border border-gold/50 bg-gradient-to-br from-gold-soft to-white p-5">

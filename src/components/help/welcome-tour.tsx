@@ -64,7 +64,7 @@ const STEPS: Step[] = [
     center: true,
     title: "Main bareng avatarmu 🎮",
     body: () =>
-      "Tekan tombol gerakan supaya avatarmu lompat, putar, atau goyang. Geser kartunya untuk membalik dan melihat Kartu Karakter. Kumpulkan poin dari misi untuk naik level, membuka gaya, dan belanja baju, aksesoris, atau gerakan baru di Toko Avatar. Di bawahnya ada tab Tantangan, Lencana, Musim, dan Diskusi; tekan tanda ? kalau bingung.",
+      "Tekan tombol gerakan supaya avatarmu lompat, putar, atau goyang. Geser kartunya untuk membalik dan melihat Kartu Karakter. Kumpulkan poin dari misi untuk naik level, membuka gaya, dan belanja baju, aksesoris, atau gerakan baru di Toko Avatar. Di bawahnya ada tab Tantangan, Lencana, dan Musim; tekan tanda ? kalau bingung. Ruang diskusi member ada di bawahnya lagi.",
   },
   {
     targets: ["/tim"],

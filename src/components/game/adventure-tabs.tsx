@@ -43,7 +43,7 @@ export function AdventureTabs({ tabs }: { tabs: AdventureTab[] }) {
                 setOn(t.key);
                 setHelp(false);
               }}
-              className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition ${t.key === on ? "bg-brand text-white shadow-soft" : "bg-card text-heading ring-1 ring-line hover:bg-paper"}`}
+              className={`shrink-0 grow rounded-full px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition ${t.key === on ? "bg-brand text-white shadow-soft" : "bg-card text-heading ring-1 ring-line hover:bg-paper"}`}
             >
               {t.emoji} {t.label}
             </button>

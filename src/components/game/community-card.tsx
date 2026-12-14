@@ -7,7 +7,7 @@ const KIND: Record<string, string> = { cerita: "💬", menang: "🎉", tanya: "�
 /** Ruang diskusi member di Taman Tumbuh (dipindah dari Hari ini, Ridha 14 Des 2026). */
 export function CommunityCard({ posts, waUrl }: { posts: MiniPost[]; waUrl: string | null }) {
   return (
-    <section id="komunitas" className="card p-5">
+    <section id="komunitas" className="card scroll-mt-24 p-5">
       <div className="flex items-center justify-between">
         <h2 className="font-bold text-heading">💬 Ruang diskusi member</h2>
         <Link href="/komunitas" className="text-xs font-semibold text-brand">Buka ›</Link>
