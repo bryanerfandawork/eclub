@@ -2,14 +2,14 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { Coins, Lock, Store } from "lucide-react";
+import { Coins, Lock, Repeat } from "lucide-react";
 import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
 import { RARITY, itemOf, type AvatarConfig } from "@/lib/avatar";
 import type { AvatarShop, MarketRow } from "@/lib/game-server";
 import { marketBuy, marketCancel, marketList } from "@/app/actions/avatar";
 import { toast } from "@/components/toast";
 
-/** Pasar Koleksi: lihat = semua member, jual/beli = Plus. Penjual dapat 90%, 10% hangus. */
+/** Tukar Koleksi (dulu Pasar): lihat = semua member, tawarkan/tukar = Plus. Pemilik dapat 90% poin, 10% hangus. Tidak ada rupiah. */
 export function MarketView({ a, shop, market }: { a: AvatarConfig; shop: AvatarShop; market: { ready: boolean; rows: MarketRow[]; sold: { item: string; price: number; sold_at: string }[] } }) {
   const [rows, setRows] = useState(market.rows);
   const [balance, setBalance] = useState(shop.balance);
@@ -26,11 +26,11 @@ export function MarketView({ a, shop, market }: { a: AvatarConfig; shop: AvatarS
   const buy = (r: MarketRow) =>
     start(async () => {
       const res = await marketBuy(r.id, r.item);
-      if (!res.ok) return toast(res.error ?? "Gagal membeli.", "error");
+      if (!res.ok) return toast(res.error ?? "Gagal menukar.", "error");
       setRows((x) => x.filter((y) => y.id !== r.id));
       setOwned((o) => [...o, r.item]);
       setBalance((b) => (typeof res.left === "number" ? res.left : b - r.price));
-      toast("Terbeli & langsung dipakai 🎉");
+      toast("Berhasil ditukar & langsung dipakai 🎉");
     });
   const cancel = (r: MarketRow) =>
     start(async () => {
@@ -38,7 +38,7 @@ export function MarketView({ a, shop, market }: { a: AvatarConfig; shop: AvatarS
       if (!res.ok) return toast(res.error ?? "Gagal.", "error");
       setRows((x) => x.filter((y) => y.id !== r.id));
       setListed((l) => l.filter((k) => k !== r.item));
-      toast("Ditarik dari Pasar.");
+      toast("Tawaran ditarik.");
     });
   const sell = () =>
     start(async () => {
@@ -48,7 +48,7 @@ export function MarketView({ a, shop, market }: { a: AvatarConfig; shop: AvatarS
       setListed((l) => [...l, sellKey]);
       setRows((x) => [{ id: `new-${sellKey}`, item: sellKey, price, seller: "Anda", mine: true, created_at: new Date().toISOString() }, ...x]);
       setSellKey(null);
-      toast("Dipasang di Pasar 🪙");
+      toast("Barang ditawarkan 🪙");
     });
 
   return (
@@ -63,16 +63,16 @@ export function MarketView({ a, shop, market }: { a: AvatarConfig; shop: AvatarS
         <Link href="/fitur-plus" className="flex items-center gap-2 rounded-2xl border border-gold/50 bg-gold-soft/50 p-3 text-sm text-heading">
           <Lock className="h-4 w-4 shrink-0 text-gold" />
           <span>
-            Semua bisa melihat Pasar. <b>Jual-beli khusus member Plus.</b>
+            Semua bisa melihat Tukar Koleksi. <b>Menawarkan & menukar khusus member Plus.</b>
           </span>
         </Link>
       )}
-      {shop.canBuy && !(market.ready && shop.market) && <p className="rounded-2xl bg-gold-soft px-4 py-3 text-xs text-heading">Pasar aktif setelah admin menjalankan SQL 089.</p>}
+      {shop.canBuy && !(market.ready && shop.market) && <p className="rounded-2xl bg-gold-soft px-4 py-3 text-xs text-heading">Tukar Koleksi aktif setelah admin menjalankan SQL 089.</p>}
 
       {can && (
         <section className="card p-4">
           <h2 className="flex items-center gap-2 text-sm font-bold text-heading">
-            <Store className="h-4 w-4 text-brand" /> Jual barangku
+            <Repeat className="h-4 w-4 text-brand" /> Tawarkan barangku
           </h2>
           {sellable.length ? (
             <>
@@ -86,24 +86,24 @@ export function MarketView({ a, shop, market }: { a: AvatarConfig; shop: AvatarS
               {sellKey && (
                 <div className="mt-3 flex flex-wrap items-end gap-2">
                   <label className="text-xs text-muted">
-                    Harga (poin)
+                    Ditukar dengan (poin)
                     <input type="number" min={10} max={5000} value={price} onChange={(e) => setPrice(Number(e.target.value))} className="input mt-1 w-28 py-1.5 text-sm" />
                   </label>
-                  <button type="button" disabled={pending} onClick={sell} className="btn-primary px-4 py-2 text-sm">Pasang</button>
+                  <button type="button" disabled={pending} onClick={sell} className="btn-primary px-4 py-2 text-sm">Tawarkan</button>
                   <p className="w-full text-[11px] text-muted">
-                    Saat terjual Anda menerima <b>{Math.floor(Math.max(0, price) * 0.9)} poin</b> (90%). Harga toko: {shop.prices[sellKey] ?? "-"} poin.
+                    Saat ditukar Anda menerima <b>{Math.floor(Math.max(0, price) * 0.9)} poin</b> (90%). Di Toko: {shop.prices[sellKey] ?? "-"} poin.
                   </p>
                 </div>
               )}
             </>
           ) : (
-            <p className="mt-1 text-xs text-muted">Belum ada barang koleksi yang bisa dijual. Gaya & warna tidak bisa dijual.</p>
+            <p className="mt-1 text-xs text-muted">Belum ada barang koleksi yang bisa ditawarkan. Gaya & warna tidak bisa ditawarkan.</p>
           )}
         </section>
       )}
 
       <section>
-        <h2 className="mb-2 text-sm font-bold text-heading">Sedang dijual</h2>
+        <h2 className="mb-2 text-sm font-bold text-heading">Sedang ditawarkan</h2>
         {rows.length ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {rows.map((r) => {
@@ -127,7 +127,7 @@ export function MarketView({ a, shop, market }: { a: AvatarConfig; shop: AvatarS
                       )
                     ) : can ? (
                       <button type="button" disabled={pending || has || balance < r.price} onClick={() => buy(r)} className="rounded-full bg-gold px-3 py-1 text-xs font-semibold text-white disabled:opacity-40">
-                        {has ? "Punya" : balance < r.price ? "Kurang" : "Beli"}
+                        {has ? "Punya" : balance < r.price ? "Kurang" : "Tukar"}
                       </button>
                     ) : null}
                   </div>
@@ -136,13 +136,13 @@ export function MarketView({ a, shop, market }: { a: AvatarConfig; shop: AvatarS
             })}
           </div>
         ) : (
-          <p className="rounded-2xl bg-paper px-4 py-6 text-center text-sm text-muted">Belum ada barang dijual. Jadilah yang pertama memasang!</p>
+          <p className="rounded-2xl bg-paper px-4 py-6 text-center text-sm text-muted">Belum ada barang ditawarkan. Jadilah yang pertama menawarkan!</p>
         )}
       </section>
 
       {market.sold.length > 0 && (
         <details className="rounded-2xl border border-line bg-card p-3">
-          <summary className="cursor-pointer text-sm font-bold text-heading">Riwayat terjual ({market.sold.length})</summary>
+          <summary className="cursor-pointer text-sm font-bold text-heading">Riwayat ditukar ({market.sold.length})</summary>
           <ul className="mt-2 space-y-1 text-xs text-ink">
             {market.sold.map((s, i) => (
               <li key={i} className="flex justify-between">
@@ -153,7 +153,8 @@ export function MarketView({ a, shop, market }: { a: AvatarConfig; shop: AvatarS
           </ul>
         </details>
       )}
-      <p className="text-xs text-muted">Aturan: harga 10–5.000 poin, penjual menerima 90% (10% hangus), barang edisi terbatas tetap membawa nomornya. Poin tidak bisa dibeli dengan uang dan tidak bisa ditukar rupiah.</p>
+      <p className="text-xs text-muted">Aturan: 10–5.000 poin, pemilik barang menerima 90% (10% hangus), barang edisi terbatas tetap membawa nomornya. Poin tidak bisa dibeli dengan uang.</p>
+      <p className="rounded-2xl bg-paper px-4 py-3 text-center text-xs font-semibold text-heading">🪙 Poin dan barang koleksi hanya untuk main di EClub, tidak bisa diuangkan.</p>
     </div>
   );
 }

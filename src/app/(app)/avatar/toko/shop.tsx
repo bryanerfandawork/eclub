@@ -50,7 +50,7 @@ function Zoom({ a, title, sub, move, onClose, children }: { a: AvatarConfig; tit
   );
 }
 
-/** Toko Avatar: coba (pratinjau) gratis untuk semua, beli dengan poin khusus Plus. */
+/** Toko Avatar: coba (pratinjau) gratis untuk semua, tukar poin khusus Plus. Tidak ada rupiah. */
 export function ShopView({ a, shop }: { a: AvatarConfig; shop: AvatarShop }) {
   const [wear, setWear] = useState(a.wear);
   const [saved, setSaved] = useState(a.wear);
@@ -131,15 +131,15 @@ export function ShopView({ a, shop }: { a: AvatarConfig; shop: AvatarShop }) {
         }
       } else {
         const r = await buyAvatarItem(key);
-        if (!r.ok) toast(r.error ?? "Gagal membeli.", "error");
+        if (!r.ok) toast(r.error ?? "Gagal menukar.", "error");
         else {
           setOwned((o) => [...o, key]);
           setBalance((b) => (typeof r.left === "number" ? r.left : b - (shop.prices[key] ?? 0)));
-          if (slot === "move") toast("Gerakan terbeli 🎉 Tombolnya muncul di Taman Tumbuh.");
+          if (slot === "move") toast("Gerakan didapat 🎉 Tombolnya muncul di Taman Tumbuh.");
           else {
             setSaved((w) => ({ ...w, [slot]: key }));
             setWear((w) => ({ ...w, [slot]: key }));
-            toast("Terbeli & langsung dipakai 🎉");
+            toast("Berhasil ditukar & langsung dipakai 🎉");
           }
         }
       }
@@ -161,11 +161,11 @@ export function ShopView({ a, shop }: { a: AvatarConfig; shop: AvatarShop }) {
           <p className="mt-1 text-[11px] text-muted">Poin datang dari laporan harian & misi. Belanja tidak menurunkan level.</p>
           <p className="mt-2 rounded-xl bg-white/70 px-2 py-1.5 text-[11px] text-heading">Pakai sekaligus tanpa tumpang tindih: 1 kepala, 1 wajah, 1 baju, 1 barang bawaan. Ketuk gambar untuk memperbesar.</p>
         </div>
-        <Link href="/avatar/pasar" className="mt-3 flex items-center gap-2 rounded-2xl border border-line bg-card p-3 text-sm text-heading hover:shadow-soft">
+        <Link href="/avatar/tukar" className="mt-3 flex items-center gap-2 rounded-2xl border border-line bg-card p-3 text-sm text-heading hover:shadow-soft">
           <span className="text-lg">🪙</span>
           <span className="flex-1">
-            <b>Pasar Koleksi</b>
-            <span className="block text-xs text-muted">Jual-beli barang dengan member lain</span>
+            <b>Tukar Koleksi</b>
+            <span className="block text-xs text-muted">Tawarkan & tukar barang dengan member lain</span>
           </span>
           <span className="text-brand">›</span>
         </Link>
@@ -265,7 +265,7 @@ export function ShopView({ a, shop }: { a: AvatarConfig; shop: AvatarShop }) {
             <h2 className="mb-2 text-sm font-bold text-heading">
               {SLOT_LABEL[slot]}
               {slot === "body" && <span className="ml-1 text-xs font-normal text-muted">· menggantikan baju bawaan</span>}
-              {slot === "move" && <span className="ml-1 text-xs font-normal text-muted">· beli sekali, tombolnya muncul di Taman Tumbuh</span>}
+              {slot === "move" && <span className="ml-1 text-xs font-normal text-muted">· tukar sekali, tombolnya muncul di Taman Tumbuh</span>}
             </h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {SHOP_ITEMS.filter((i) => i.slot === slot).map((it) => {
@@ -296,7 +296,7 @@ export function ShopView({ a, shop }: { a: AvatarConfig; shop: AvatarShop }) {
                     <p className="line-clamp-2 flex-1 text-[11px] text-muted">{it.note}</p>
                     {it.limited && !has && (
                       <p className="mt-0.5 text-[10px] font-semibold text-brand">
-                        {soon ? `Mulai ${tgl(it.limited.from!)}` : over ? "Masa jual berakhir" : `Sisa ${Math.max(0, it.limited.max - (shop.sold[it.key] ?? 0))} dari ${it.limited.max}`}
+                        {soon ? `Mulai ${tgl(it.limited.from!)}` : over ? "Masa tukar berakhir" : `Sisa ${Math.max(0, it.limited.max - (shop.sold[it.key] ?? 0))} dari ${it.limited.max}`}
                       </p>
                     )}
                     <div className="mt-2 flex items-center justify-between gap-1">
@@ -319,7 +319,7 @@ export function ShopView({ a, shop }: { a: AvatarConfig; shop: AvatarShop }) {
                         </button>
                       ) : shop.canBuy && shop.ready ? (
                         <button type="button" disabled={closed || short || busy === it.key} onClick={() => act(it.key, slot)} className="rounded-full bg-gold px-3 py-1 text-xs font-semibold text-white disabled:opacity-40">
-                          {closed ? (soon ? "Segera" : "Habis") : short ? "Kurang" : "Beli"}
+                          {closed ? (soon ? "Segera" : "Habis") : short ? "Kurang" : "Tukar"}
                         </button>
                       ) : (
                         <button type="button" onClick={() => (slot === "move" ? look(it.key) : tryOn(slot, it.key))} className="rounded-full border border-line px-3 py-1 text-xs font-semibold text-heading">
@@ -327,7 +327,7 @@ export function ShopView({ a, shop }: { a: AvatarConfig; shop: AvatarShop }) {
                         </button>
                       )}
                     </div>
-                    {has && shop.listed.includes(it.key) && <p className="mt-2 text-[11px] font-semibold text-gold">🪙 Sedang dijual di Pasar</p>}
+                    {has && shop.listed.includes(it.key) && <p className="mt-2 text-[11px] font-semibold text-gold">🪙 Sedang ditawarkan di Tukar Koleksi</p>}
                     {has && shop.canBuy && shop.collect && !shop.listed.includes(it.key) && !giftsOut.some((g) => g.item === it.key) && (
                       giftFor === it.key ? (
                         <form
@@ -358,8 +358,9 @@ export function ShopView({ a, shop }: { a: AvatarConfig; shop: AvatarShop }) {
           </section>
         ))}
         <p className="flex items-center gap-1.5 text-xs text-muted">
-          <Sparkles className="h-3.5 w-3.5 text-gold" /> Barang baru & edisi terbatas terus ditambah. Barang milikmu bisa dihadiahkan ke teman atau dijual di Pasar (Plus).
+          <Sparkles className="h-3.5 w-3.5 text-gold" /> Barang baru & edisi terbatas terus ditambah. Barang milikmu bisa dihadiahkan ke teman atau ditawarkan di Tukar Koleksi (Plus).
         </p>
+        <p className="rounded-2xl bg-paper px-4 py-3 text-center text-xs font-semibold text-heading">🪙 Poin dan barang koleksi hanya untuk main di EClub, tidak bisa diuangkan.</p>
       </div>
       {zoom && <Zoom a={zoom.a} title={zoom.title} sub={zoom.sub} move={zoom.move} onClose={() => setZoom(null)} />}
     </div>
