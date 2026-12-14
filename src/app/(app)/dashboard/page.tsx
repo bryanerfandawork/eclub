@@ -9,7 +9,10 @@ import { INSIGHTS } from "@/lib/disc/insights";
 import { badgesOf } from "@/lib/badges";
 import { CharacterCard } from "@/components/avatar/character-card";
 import { getDiscResult } from "@/lib/disc/server";
-import { getLimit } from "@/lib/plans";
+import { communityWaUrl, getLimit, getSettings } from "@/lib/plans";
+import { aiConfigured } from "@/lib/ai";
+import { latestPosts } from "@/lib/community";
+import { CommunityCard } from "@/components/game/community-card";
 import { getWheelHistory } from "@/lib/data";
 import { getAvatarShop, getBirthday, getGame, getGrowth, getSeason, getYearChallenge } from "@/lib/game-server";
 import Link from "next/link";
@@ -48,7 +51,7 @@ export default async function DashboardPage() {
   const team = await getTeamState();
   if (team.simple) return <WorkHome />;
   // Semua data diambil bersamaan (bukan satu per satu) supaya Home cepat terbuka.
-  const [profile, dreams, cons, placed, events, share, journey, av, lite, courses, game, bday, disc, ewRes, wheelHist, discLimit, ewLimit, shop, growth, season, yearCh] = await Promise.all([
+  const [profile, dreams, cons, placed, events, share, journey, av, lite, courses, game, bday, disc, ewRes, wheelHist, discLimit, ewLimit, shop, growth, season, yearCh, coachLimit, settings, posts] = await Promise.all([
     getProfile(),
     getDreams(),
     getConsistency(),
@@ -70,6 +73,9 @@ export default async function DashboardPage() {
     getGrowth(),
     getSeason(),
     getYearChallenge(),
+    getLimit("ai_coach"),
+    getSettings().catch(() => ({}) as Record<string, unknown>),
+    latestPosts(3).catch(() => []),
   ]);
   const [paths, prog, aff] = await Promise.all([getDreamPaths(dreams), getSefProgress(courses), share.eligible && share.code ? getAffiliate() : null]);
 
@@ -164,14 +170,26 @@ export default async function DashboardPage() {
 
               <AdventureTabs
                 tabs={[
+                  { key: "tahunan", label: "Tantangan", emoji: "🎯", help: "Pilih satu mimpi dan beri batas waktu 1, 3, atau 5 tahun. Setelah mulai, muncul daftar yang perlu dilakukan (tabungan per bulan, langkah berikut, tonggak tiap tahun). Pro AI bisa menyusun saran langkah khusus untukmu. Gratis.", content: <YearCard y={yearCh} dreams={dreams.filter((d) => d.status !== "paused").map((d) => ({ id: d.id, title: d.title }))} ai={!aiConfigured() ? "off" : coachLimit === 0 ? "locked" : "on"} /> },
                   ...(game.ready
                     ? [
-                        { key: "lencana", label: "Lencana", emoji: "🏅", help: "Medali prestasi yang Anda kumpulkan dari kebiasaan baik, misalnya 7 hari berturut-turut atau mimpi tercapai. Lencana berikutnya dan caranya tertulis di kartu. Gratis untuk semua.", content: <BadgeShelf badges={badges} /> },
+                        {
+                          key: "lencana",
+                          alias: ["pekan"],
+                          label: "Lencana",
+                          emoji: "🏅",
+                          help: "Medali prestasi dari kebiasaan baik, misalnya 7 hari berturut-turut atau mimpi tercapai. Di bawahnya ada Kartu Pekan Ini: ringkasan 7 hari yang bisa dibagikan ke WhatsApp. Gratis untuk semua.",
+                          content: (
+                            <div className="space-y-4">
+                              <BadgeShelf badges={badges} />
+                              {cons.week7 && <WeekCard w={cons.week7} name={firstName} />}
+                            </div>
+                          ),
+                        },
                         { key: "musim", label: "Musim", emoji: season.info.emoji, help: "Setiap 3 bulan ada musim baru (Tanam, Tumbuh, Berbunga, Panen). Capai 3 targetnya selama musim berjalan, lalu ambil hadiah poin. Poin bisa dipakai di Toko Avatar. Jalur biasa untuk semua, jalur emas tambahan untuk Plus.", content: <SeasonCard info={season.info} p={season.p} ready={season.ready} plus={shop.canBuy} /> },
                       ]
                     : []),
-                  { key: "tahunan", label: "Tantangan", emoji: "🎯", help: "Pilih satu mimpi dan beri batas waktu 1, 3, atau 5 tahun. Kartu ini menunjukkan sekarang tahun ke berapa dan apakah mimpi Anda tertinggal dari waktu, supaya Anda tetap fokus. Gratis.", content: <YearCard y={yearCh} dreams={dreams.filter((d) => d.status !== "paused").map((d) => ({ id: d.id, title: d.title }))} /> },
-                  ...(cons.week7 ? [{ key: "pekan", label: "Pekan ini", emoji: "📸", help: "Ringkasan 7 hari terakhir Anda (rencana, kebiasaan, syukur, lapor uang, poin) dalam satu gambar. Tekan Bagikan untuk mengirim ke WhatsApp atau status.", content: <WeekCard w={cons.week7} name={firstName} /> }] : []),
+                  { key: "komunitas", label: "Diskusi", emoji: "💬", help: "Ruang ngobrol sesama member EClub: berbagi cerita, kemenangan, pertanyaan, dan insight. Gratis untuk semua.", content: <CommunityCard posts={posts} waUrl={communityWaUrl(settings)} /> },
                 ]}
               />
 

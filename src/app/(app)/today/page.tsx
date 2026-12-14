@@ -713,14 +713,9 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       )}
       {!simple && !lite && <WaInboxCard number={waInboxNumber(settings)} allowed={waAllowed} compact />}
       {!simple && (
-        <div className="grid grid-cols-2 gap-2 text-sm">
-          <Link href="/komunitas" className="card flex items-center gap-2 p-3 font-semibold text-heading hover:border-gold">💬 Ruang diskusi member</Link>
-          {waUrl ? (
-            <a href={waUrl} target="_blank" rel="noopener noreferrer" className="card flex items-center gap-2 p-3 font-semibold text-heading hover:border-gold">🟢 Grup WhatsApp EClub</a>
-          ) : (
-            <Link href="/event" className="card flex items-center gap-2 p-3 font-semibold text-heading hover:border-gold">📅 Event EClub</Link>
-          )}
-        </div>
+        <Link href="/dashboard#komunitas" className="block px-1 text-xs text-muted hover:underline">
+          💬 Ruang diskusi member sekarang ada di <b className="text-heading">Taman Tumbuh</b> ›
+        </Link>
       )}
 
       <QuickAdd defaultWallet="personal" pockets={fin.pockets} books={fin.books} plus={plus} teaser={assistantConfig(settings).teaser} fab={false} dreams={dreams.map((d) => ({ id: d.id, title: d.title }))} />
