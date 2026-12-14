@@ -156,7 +156,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     return (
       <li className={`flex flex-wrap items-center gap-x-3 gap-y-2 py-3 ${mode === "overdue" ? "-mx-2 rounded-xl bg-danger/5 px-2" : ""}`}>
         {mode !== "later" ? (
-          <form action={toggleDaily} className="shrink-0">
+          <form action={toggleDaily} className="shrink-0" data-cheer={st === "done" ? undefined : "rencana"}>
             <input type="hidden" name="id" value={a.id} />
             <input type="hidden" name="done" value={String(st === "done")} />
             <PendingButton className="grid h-9 w-9 place-items-center rounded-full" aria-label={st === "done" ? "Tandai belum" : "Tandai selesai"}>
@@ -584,7 +584,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
               {habits.map((h) => {
                 const on = doneHabit.has(h.id);
                 return (
-                  <form key={h.id} action={toggleHabit}>
+                  <form key={h.id} action={toggleHabit} data-cheer={on ? undefined : "kebiasaan"}>
                     <input type="hidden" name="id" value={h.id} />
                     <input type="hidden" name="date" value={today} />
                     <input type="hidden" name="done" value={on ? "1" : "0"} />
@@ -723,7 +723,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
 
       {/* Tombol makanan di Taman → isian yang tepat; pop-up terima kasih Teman Tumbuh setiap makanan baru (Ridha, 14 Des). */}
       <Suspense fallback={null}>
-        <FoodFocus />
+        <FoodFocus pockets={fin.pockets} books={fin.books} />
       </Suspense>
       {(av.avatar.born_at || isDemoMode) && cons.feed && <FeedCelebrate feed={cons.feed} a={av.avatar} first={firstName || "Sahabat"} date={today} hat={!!bday} />}
       <QuickAdd defaultWallet="personal" pockets={fin.pockets} books={fin.books} plus={plus} teaser={assistantConfig(settings).teaser} fab={false} dreams={dreams.map((d) => ({ id: d.id, title: d.title }))} />

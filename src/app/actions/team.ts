@@ -573,7 +573,8 @@ export async function finishTask(_: FormState, f: FormData): Promise<FormState> 
   const { data: after } = await supabase.from("ws_tasks").select("status").eq("id", id).maybeSingle();
   const msg = after?.status === "review" ? "Terkirim ke atasan untuk di-ACC ✓" : "Pekerjaan selesai ✓";
   // Timer kerja (SQL 076): halaman tugas menampilkan rangkuman "Anda mengerjakan … selama …".
-  redirect(`/tim/${t.workspace_id}/tugas/${id}?pesan=${encodeURIComponent(msg)}&rangkuman=1#waktu`);
+  // Kata-kata semangat acak (lib/praise.ts) dipilih di HP lewat ?pujian=.
+  redirect(`/tim/${t.workspace_id}/tugas/${id}?pesan=${encodeURIComponent(msg)}&pujian=${after?.status === "review" ? "tugas_acc" : "tugas"}&rangkuman=1#waktu`);
 }
 
 /** Pertanyaan uang aktif untuk aktivitas ini? (null bila tidak / SQL 070 belum dijalankan) */

@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { pushUsers } from "@/lib/team-notify";
 import type { FormState } from "./auth";
 import { cleanLink } from "@/lib/safe-path";
+import { cheer } from "@/lib/praise";
 
 /* ACC atasan (SQL 066): pengaturan per aktivitas + keputusan atasan. */
 
@@ -66,13 +67,14 @@ export async function accDecide(_: FormState, f: FormData): Promise<FormState> {
     pushUsers(
       r.to,
       ok ? `✅ Di-ACC · ${r.ws_name}` : `↩️ Dikembalikan · ${r.ws_name}`,
-      ok ? `${r.by} menyetujui: ${r.title}` : `${r.by} minta diperbaiki: ${r.title}. ${note}`.slice(0, 180),
+      // Empati & sanjungan untuk anggota (Ridha, 14 Des 2026), kalimatnya acak.
+      ok ? `${r.by} menyetujui: ${r.title}. ${cheer("acc_ok")}`.slice(0, 220) : `${r.by} minta diperbaiki: ${r.title}. ${note} ${cheer("acc_balik")}`.slice(0, 260),
       `/tim/${r.ws}/tugas/${task}`,
       `acc-${task}`,
     );
   }
   refresh(r?.ws, task);
-  return { message: ok ? "✅ Disetujui. Tugas resmi selesai." : "↩️ Dikembalikan. Anggota sudah diberi tahu." };
+  return { message: ok ? `✅ Disetujui. Tugas resmi selesai. ${cheer("acc")}` : "↩️ Dikembalikan. Anggota sudah diberi tahu. Terima kasih sudah membimbing dengan jelas." };
 }
 
 /** Atasan mengubah catatan pengerjaan / link bukti sebelum ACC (SQL 075). */
@@ -105,12 +107,12 @@ export async function accDecideMany(_: FormState, f: FormData): Promise<FormStat
     ok++;
     const r = data as { ws: string; to: string[]; title: string; ws_name: string; by: string } | null;
     if (r?.ws) wss.add(r.ws);
-    if (r?.to?.length) pushUsers(r.to, `✅ Di-ACC · ${r.ws_name}`, `${r.by} menyetujui: ${r.title}`, `/tim/${r.ws}/tugas/${task}`, `acc-${task}`);
+    if (r?.to?.length) pushUsers(r.to, `✅ Di-ACC · ${r.ws_name}`, `${r.by} menyetujui: ${r.title}. ${cheer("acc_ok")}`.slice(0, 220), `/tim/${r.ws}/tugas/${task}`, `acc-${task}`);
   }
   refresh();
   for (const ws of wss) refresh(ws);
   if (!ok) return { error: "Belum ada yang berhasil di-ACC. Coba lagi." };
-  return { message: `✅ ${ok} tugas di-ACC dan resmi selesai.${ok < tasks.length ? ` ${tasks.length - ok} gagal, coba lagi satu per satu.` : ""}` };
+  return { message: `✅ ${ok} tugas di-ACC dan resmi selesai.${ok < tasks.length ? ` ${tasks.length - ok} gagal, coba lagi satu per satu.` : ` ${cheer("acc")}`}` };
 }
 
 /* ---------------- Tugas rutin yang terlewat / kurang poin (SQL 077) ---------------- */
@@ -135,7 +137,7 @@ export async function lateDecide(_: FormState, f: FormData): Promise<FormState> 
     pushUsers(
       r.to,
       ok ? `✅ Diterima · ${r.ws_name}` : `↩️ Minta dilengkapi · ${r.ws_name}`,
-      (ok ? `${r.by} menerima: ${r.title}` : `${r.by} minta dilengkapi: ${r.title}${note ? `. ${note}` : ""}`).slice(0, 180),
+      (ok ? `${r.by} menerima: ${r.title}. ${cheer("acc_ok")}` : `${r.by} minta dilengkapi: ${r.title}${note ? `. ${note}` : ""}. ${cheer("acc_balik")}`).slice(0, 260),
       `/tim/${r.ws}/tugas/${task}`,
       `late-${task}`,
     );

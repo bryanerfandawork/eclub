@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Flame, Palette, Shield, ShoppingBag } from "lucide-react";
 import { AvatarPlay } from "./avatar-play";
 import { CharacterTag } from "./flip-stage";
+import { StoryChat } from "./story-chat";
 import { FOODS, type AvatarConfig, type Feed, type FoodKey, type Mood } from "@/lib/avatar";
 import type { Growth } from "@/lib/growth";
 
@@ -18,7 +19,7 @@ const FOOD_HREF: Record<FoodKey, string> = { rencana: "/today?isi=rencana", kebi
 /** Panggung Teman Tumbuh di Home: avatar + suasana hati + 4 "makanan" laporan harian hari ini. */
 export type StageGame = { level: number; title: string; pct: number; points: number; missionsDone: number; shields: number };
 
-export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game, hat = false, growth, plus = false, charLabel = null, moves = [] }: { a: AvatarConfig; mood: Mood; line: string; feed: Feed; streak: number; weekFilled: number; sky: keyof typeof SKY; game?: StageGame; hat?: boolean; growth?: Growth; plus?: boolean; charLabel?: string | null; moves?: string[] }) {
+export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game, hat = false, growth, plus = false, charLabel = null, moves = [], first = "" }: { a: AvatarConfig; mood: Mood; line: string; feed: Feed; streak: number; weekFilled: number; sky: keyof typeof SKY; game?: StageGame; hat?: boolean; growth?: Growth; plus?: boolean; charLabel?: string | null; moves?: string[]; first?: string }) {
   const fed = FOODS.filter((f) => feed[f.key]).length;
   const night = sky === "malam";
   return (
@@ -90,6 +91,8 @@ export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game
             )}
           </div>
         )}
+        {/* Cerita ke Tumbu: tombol kecil, kotaknya baru muncul saat diklik (Ridha, 14 Des 2026). */}
+        <StoryChat name={a.name} first={first} night={night} />
       </div>
 
       <div className="relative mt-3">

@@ -135,7 +135,7 @@ export default async function DashboardPage() {
               <>
                 <FlipStage
                   back={character}
-                  front={<AvatarStage plus={av.full} charLabel={charLabel} moves={shop.owned} a={a} mood={mood} line={moodLine(mood, a.name, firstName)} feed={feed} streak={cons.streak} weekFilled={cons.weekFilled} sky={skyOf(hour)} game={game.ready ? { level: game.level.level, title: game.level.title, pct: game.level.pct, points: game.points, missionsDone: game.missions.filter((m) => m.done).length, shields: cons.shields } : undefined} hat={!!bday} growth={growth} />}
+                  front={<AvatarStage first={profile.full_name ? firstName : ""} plus={av.full} charLabel={charLabel} moves={shop.owned} a={a} mood={mood} line={moodLine(mood, a.name, firstName)} feed={feed} streak={cons.streak} weekFilled={cons.weekFilled} sky={skyOf(hour)} game={game.ready ? { level: game.level.level, title: game.level.title, pct: game.level.pct, points: game.points, missionsDone: game.missions.filter((m) => m.done).length, shields: cons.shields } : undefined} hat={!!bday} growth={growth} />}
                 />
                 <GrowUp a={a} stage={growth.stage} name={growth.name} emoji={growth.emoji} />
                 {!av.full && (

@@ -77,7 +77,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
           {lesson.summary && <p className="mt-1 text-muted">{lesson.summary}</p>}
         </div>
         {canWatch && (
-          <form action={toggleLessonDone}>
+          <form action={toggleLessonDone} data-cheer={isDone ? undefined : "kelas"}>
             <input type="hidden" name="lesson_id" value={lesson.id} />
             <input type="hidden" name="done" value={String(isDone)} />
             <SubmitButton className={isDone ? "btn-ghost" : "btn-primary"} pendingText="…">
