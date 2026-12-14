@@ -1,3 +1,4 @@
+import { HashOpen } from "@/components/hash-open";
 import Link from "next/link";
 import { Award, BookOpen, CalendarDays, Clock, GraduationCap, Lock, MapPin, Newspaper, Sparkles, Users } from "lucide-react";
 import { Rail, railCard } from "@/components/rail";
@@ -57,7 +58,13 @@ export default async function LearnPage() {
   const plus = account.plan === "plus";
   const stepOf = (key: string | null | undefined) => SEF_STEPS.find((st) => st.key === key);
   const order = (c: Course) => stepOf(c.sef_step)?.no ?? 99;
-  const railCourses = [...courses].sort((a, b) => order(a) - order(b));
+  // Urut berdasarkan pemakaian: kelas yang sedang berjalan dulu, lalu yang terbuka, lalu yang masih terkunci.
+  const rank = (c: Course) => {
+    const p = prog.courses[c.id];
+    if (p && p.done > 0 && p.done < p.total) return 0;
+    return staff || !c.sef_step || prog.unlocked.has(c.sef_step) ? 1 : 2;
+  };
+  const railCourses = [...courses].sort((a, b) => rank(a) - rank(b) || order(a) - order(b));
   const now = Date.now();
   const upcoming = (events ?? []).filter((e) => new Date(e.starts_at).getTime() + e.duration_min * 60_000 > now).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
   const slots = (mentoring?.slots ?? []).slice(0, 8);
@@ -190,13 +197,18 @@ export default async function LearnPage() {
         </Link>
 
         {courses.length > 0 && (
-          <div id="peta" className="scroll-mt-24 space-y-10 border-t border-line pt-8">
-            <div>
-              <h2 className="flex items-center gap-2 text-lg font-bold text-heading">
-                <BookOpen className="h-5 w-5 text-gold" /> Peta kelas per langkah SEF
-              </h2>
-              <p className="text-sm text-muted">Survive, Sustain, Scale Up, Spread Up. Ikuti urutannya supaya tidak bingung.</p>
-            </div>
+          <details id="peta" className="group scroll-mt-24 border-t border-line pt-8">
+            <HashOpen />
+            <summary className="flex cursor-pointer list-none items-center gap-3">
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-2 text-lg font-bold text-heading">
+                  <BookOpen className="h-5 w-5 text-gold" /> Peta kelas per langkah SEF
+                </span>
+                <span className="block text-sm text-muted">Survive, Sustain, Scale Up, Spread Up. Ikuti urutannya supaya tidak bingung.</span>
+              </span>
+              <span className="shrink-0 text-sm font-semibold text-brand group-open:hidden">Buka ›</span>
+            </summary>
+            <div className="mt-10 space-y-10">
             {SEF_PHASES.map((phase) => {
               const steps = SEF_STEPS.filter((st) => st.phase === phase.key && courses.some((c) => c.sef_step === st.key));
               if (!steps.length) return null;
@@ -234,7 +246,8 @@ export default async function LearnPage() {
                 </div>
               </section>
             )}
-          </div>
+            </div>
+          </details>
         )}
       </div>
     </>

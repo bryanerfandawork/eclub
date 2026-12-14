@@ -85,3 +85,13 @@ export function ago(iso: string) {
   if (d < 7) return `${d} hari lalu`;
   return new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "short" });
 }
+
+export type MiniPost = { id: string; kind: string; body: string; author_name: string | null; created_at: string };
+
+/** 3 obrolan terbaru untuk kartu Komunitas di Taman Tumbuh (ringan: tanpa hitung suka/komentar). */
+export async function latestPosts(n = 3): Promise<MiniPost[]> {
+  if (isDemoMode) return ((await listPosts("umum")) ?? []).slice(0, n).map(({ id, kind, body, author_name, created_at }) => ({ id, kind, body, author_name, created_at }));
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("community_posts").select("id, kind, body, author_name, created_at").order("created_at", { ascending: false }).limit(n);
+  return error ? [] : ((data ?? []) as MiniPost[]);
+}

@@ -839,7 +839,7 @@ export function ResultForm({ ws, task, pockets, dreams, dreamId }: { ws: string;
       </div>
     );
   if (!pockets.length || !dreams.length)
-    return <p className="text-sm text-muted">{!dreams.length ? "Tulis mimpi Anda dulu di My Dreams, lalu kembali ke sini." : "Buat kantong keuangan dulu di menu Keuangan."}</p>;
+    return <p className="text-sm text-muted">{!dreams.length ? "Tulis mimpi Anda dulu di Mimpi Saya, lalu kembali ke sini." : "Buat kantong keuangan dulu di menu Keuangan."}</p>;
   return (
     <form action={action} className="space-y-2">
       <input type="hidden" name="ws" value={ws} />

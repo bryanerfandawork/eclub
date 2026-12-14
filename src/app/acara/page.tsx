@@ -7,7 +7,7 @@ import { regencyName } from "@/lib/regions";
 import { rupiah } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Event & Webinar EClub", description: "Gathering, workshop, dan webinar untuk pelaku usaha yang ingin bertumbuh." };
+export const metadata = { title: "Event EClub", description: "Gathering, workshop, dan webinar untuk pelaku usaha yang ingin bertumbuh." };
 
 type Ev = { id: string; title: string; description: string | null; speaker: string | null; starts_at: string; duration_min: number; price: number; plus_price: number; capacity: number | null; regency?: string | null; location?: string | null };
 

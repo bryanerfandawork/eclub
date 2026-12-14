@@ -1,5 +1,18 @@
+import { getBirthday, getGame } from "@/lib/game-server";
+import { BirthdayCard } from "@/components/game/birthday-card";
+import { getAvatarState } from "@/lib/avatar-server";
+import { MissionCard } from "@/components/game/mission-card";
+import { GoldInvite, type Invite } from "@/components/game/gold-invite";
+import { myShare, refUrl, SITE } from "@/lib/share";
+import { weekdayMon } from "@/lib/game";
+import { TargetBar } from "@/components/today/target-bar";
+import { getTargetToday } from "@/lib/target-server";
+import { StartDay } from "@/components/game/start-day";
 import Link from "next/link";
-import { ArrowRight, CalendarCheck2, Wallet as WalletIcon, CheckCircle2, Circle, Clock, Gem, Plus, Repeat, Sparkles, X } from "lucide-react";
+import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
+import { StatusBox } from "@/components/today/status-box";
+import { ServiceGrid } from "@/components/today/service-grid";
+import { ArrowRight, CalendarCheck2, Wallet as WalletIcon, CheckCircle2, Circle, Clock, Plus, Sparkles, X } from "lucide-react";
 import { closeDaily, followupDaily, toggleDaily } from "@/app/actions/growth";
 import { toggleHabit } from "@/app/actions/habits";
 import { markNoTx } from "@/app/actions/finance";
@@ -12,13 +25,13 @@ import { canUseWaAssistant, waInboxNumber, communityWaUrl, couponInfo, getAccoun
 import { getTrial } from "@/lib/trial";
 import { TrialCard } from "@/components/trial-card";
 import { assistantConfig } from "@/lib/assistant-config";
-import { compactRupiah, dreamProgress, rupiah } from "@/lib/format";
+import { rupiah } from "@/lib/format";
 import { PendingButton } from "@/components/pending-button";
 import { AddPlanForm } from "@/components/plan-form";
 import { ProgressBar } from "@/components/ui";
 import { daysBetween, getHabitsToday, getSyukurToday, getWorks, originOf, statusOf } from "@/lib/assistant";
 import { getConsistency, getDailyRange, getDreams, getProfile } from "@/lib/data";
-import { COMEBACK_DAYS, weekLine } from "@/lib/consistency";
+import { COMEBACK_DAYS } from "@/lib/consistency";
 import { WaInboxCard } from "@/components/wa-inbox-card";
 import { demoDaily } from "@/lib/demo";
 import { tanggalPanjang, tanggalPendek, todayJakarta } from "@/lib/format";
@@ -64,7 +77,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     [teamItemsAll, projectDue, dueSoon, alerts, running],
     [accQueue, lateQueue],
     [journey, lesson, review, events, trial, settings, agenda],
-    [cons, profile, newOrders, bizOwner, shopExists, myShop, lite, waAllowed],
+    [cons, profile, newOrders, bizOwner, shopExists, myShop, lite, waAllowed, game, av, bday, target, share],
   ] = await Promise.all([
     Promise.all([
       isDemoMode ? Promise.resolve(demoDaily) : getDailyRange(todayJakarta(-29), tomorrow),
@@ -79,9 +92,15 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     Promise.all([afterTick(() => getAccQueue()), afterTick(() => getLateQueue())]),
     Promise.all([getJourney(), getNextLesson(), getLastReview(), getEvents(), getTrial(), getSettings(), getMyAgenda(new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(`${todayJakarta(2)}T00:00:00+07:00`).toISOString())]),
     // Tampilan Sederhana (akun Gratis): hanya kartu dasar, ajakan Plus cukup satu kartu kecil.
-    Promise.all([getConsistency(), getProfile(), countNewOrders(), isBusinessOwner(), hasShop(), getMyShop(), isLite(), canUseWaAssistant()]),
+    Promise.all([getConsistency(), getProfile(), countNewOrders(), isBusinessOwner(), hasShop(), getMyShop(), isLite(), canUseWaAssistant(), getGame(), getAvatarState(), getBirthday(), getTargetToday(), weekdayMon(today) === 4 ? myShare() : Promise.resolve(null)]),
   ]);
   const coupon = couponInfo(settings);
+  // Jumat berkah (game tahap 3): kartu emas ajak teman. Plus = link afiliasi, Gratis = link biasa.
+  const invite: Invite | null = share
+    ? share.eligible && share.code
+      ? { url: refUrl("/", share.code), text: `Aku pakai EClub buat menata mimpi, keuangan, dan usaha. Coba gratis ya. Pakai kode *${share.code}* biar hemat ${share.discount}% kalau upgrade:`, plus: true, rate: share.rate }
+      : { url: SITE, text: "Aku pakai EClub buat menata mimpi, keuangan, dan usaha setiap hari. Gratis, yuk coba bareng:", plus: false, rate: share.rate }
+    : null;
   const lowItems = myShop.products.filter(lowStock);
   const waUrl = communityWaUrl(settings);
   // Sambutan kembali: lama tidak mengisi (3+ hari) dan hari ini belum mengisi apa pun.
@@ -172,46 +191,76 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     );
   };
 
-  const shortcuts: [string, string, string][] = lite
+  // Ikon layanan unggulan (7 + Semua). Sisanya (Evaluasi, Target, Rutinitas, Statistik, dll) ada di Semua.
+  const services: [string, string, string][] = lite
     ? [
         ["✨", "Mimpi", "/goals"],
         ["💰", "Keuangan", "/keuangan"],
         ["🧭", "Cek Posisi", "/posisi"],
         ["🎓", "Belajar", "/learn"],
+        ["🌱", "5 Langkah", "/journey"],
+        ["🎮", "Taman", "/dashboard"],
+        ["⭐", "Fitur Plus", "/fitur-plus"],
       ]
     : simple
-    ? [
-        ["📁", "Aktivitas", "/tim"],
-        ["🌱", "5 langkah", "/journey"],
-        ["🏠", "Home", "/dashboard"],
-        ["🎓", "Belajar", "/learn"],
-      ]
-    : [
-        ["✨", "Mimpi", "/goals"],
-        ["💰", "Keuangan", "/keuangan"],
-        ["📁", "Aktivitas", "/tim"],
-        ["🎓", "Belajar", "/learn"],
-        ["🏆", "Evaluasi", "/evaluasi#mingguan"],
-        ["⚙️", "Atur rutinitas", "/rutinitas"],
-        ["🎯", "Target harian", "/target"],
-        ["📊", "Statistik", "/dashboard#statistik"],
-      ];
+      ? [
+          ["📁", "Aktivitas", "/tim"],
+          ["🗓️", "Acara", "/tim/acara"],
+          ["🌱", "5 Langkah", "/journey"],
+          ["🎮", "Taman", "/dashboard"],
+          ["🎓", "Belajar", "/learn"],
+          ["👤", "Profil", "/profile"],
+        ]
+      : [
+          ["🏪", "Bisnis", "/bisnis"],
+          ["💰", "Keuangan", "/keuangan"],
+          ["📁", "Aktivitas", "/tim"],
+          ["✨", "Mimpi", "/goals"],
+          ["📄", "CV", "/profile/cv"],
+          ["🗓️", "Acara", "/tim/acara"],
+          ["🏆", "Evaluasi", "/evaluasi#mingguan"],
+        ];
+
+  // Hari ini (tata ulang 13 Des 2026, Ridha), urut seperti beranda aplikasi besar:
+  // wajah + "Ada kabar apa?" → ikon layanan → "N hal butuh perhatian" (lipatan) → misi → daftar hari ini → laporan harian → lainnya.
+  const attention = [
+    ...accQueue.map(() => 1),
+    ...lateQueue.map(() => 1),
+    ...alerts.map(() => 1),
+    reviewDue && !simple && !lite ? 1 : 0,
+    newOrders > 0 ? 1 : 0,
+    lowItems.length > 0 ? 1 : 0,
+    dueSoon.list.length > 0 ? 1 : 0,
+    toCollect.length > 0 ? 1 : 0,
+    !journey.setupDone && !simple && journey.next ? 1 : 0,
+  ].reduce<number>((n, x) => n + x, 0);
+  const urgent = accQueue.length + lateQueue.length + alerts.length > 0 || toCollect.length > 0 || dueSoon.list.some((d) => d.due <= today);
+  const habitDone = habits.filter((h) => doneHabit.has(h.id)).length;
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      <header>
-        <p className="eyebrow">Hari ini</p>
-        <h1 className="text-2xl font-bold tracking-tight text-heading">{tanggalPanjang(today)}</h1>
-      </header>
-
       {/* Timer kerja yang sedang berjalan (SQL 076), supaya tidak lupa dijeda / diselesaikan. */}
       {running && <RunningBar r={running} back="/today" />}
 
       {justDone && (
         <section className="rounded-2xl border border-gold/50 bg-gold-soft p-4 text-sm text-heading">
-          <b>🎉 Selamat, perjalanan 5 langkah Anda selesai!</b> Mulai sekarang EClub langsung membuka halaman ini setiap kali dibuka. Statistik dan gambaran besar ada di Home, termasuk tombol untuk memperbarui langkah-langkah Anda.
+          <b>🎉 Selamat, perjalanan 5 langkah Anda selesai!</b> Mulai sekarang EClub langsung membuka halaman ini setiap kali dibuka. Teman Tumbuh dan Peta Perjalanan Anda ada di Taman Tumbuh. Memperbarui langkah-langkah: Profil › Perbarui perjalanan.
         </section>
       )}
+
+      {/* Wajah: avatar + sapaan + api semangat + level. */}
+      <header className="flex items-center gap-3">
+        <Link href="/dashboard" className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-full bg-gold-soft ring-2 ring-gold/50" aria-label="Buka Taman Tumbuh">
+          <TemanTumbuh a={av.avatar} mood="ceria" size={52} still className="mt-3" hat={!!bday} />
+        </Link>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-lg font-extrabold text-heading">Halo{firstName ? `, ${firstName}` : ""} 👋</p>
+          <p className="text-xs text-muted">{tanggalPanjang(today)}</p>
+        </div>
+        <div className="flex shrink-0 flex-col items-end gap-1 text-[11px] font-bold text-heading">
+          {cons.streak > 0 && <span className="rounded-full bg-gold-soft px-2 py-0.5">🔥 {cons.streak} hari</span>}
+        </div>
+      </header>
 
       {comeback && !simple && (
         <section className="rounded-2xl bg-brand p-5 text-white shadow-soft" aria-label="Selamat datang kembali">
@@ -235,42 +284,14 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         </section>
       )}
 
-      {!simple && (cons.daysAway !== null || cons.filledToday) && (
-        <section className="card px-4 py-3" aria-label="Konsisten minggu ini">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex gap-1" aria-hidden>
-              {cons.week.map((d, i) => (
-                <span key={d.date} className="flex flex-col items-center gap-0.5">
-                  <span className={`grid h-7 w-7 place-items-center rounded-full text-[11px] font-bold ${d.filled ? "bg-success text-white" : d.today ? "border-2 border-gold text-heading" : d.future ? "bg-paper text-muted" : "border border-line text-muted"}`}>
-                    {d.filled ? "✓" : "SSRKJSM"[i]}
-                  </span>
-                </span>
-              ))}
-            </div>
-            {cons.streak > 0 && <span className="shrink-0 rounded-full bg-gold-soft px-2.5 py-1 text-xs font-semibold text-heading">🔥 {cons.streak} hari konsisten</span>}
-          </div>
-          <p className="mt-2 text-xs text-muted">
-            {weekLine(cons)} {cons.weekFilled < cons.weekTarget && cons.liburLeft > 0 && `Masih ada ${cons.liburLeft} jatah libur minggu ini, jadi bolos sehari tidak apa-apa.`}
-          </p>
-        </section>
-      )}
+      {!simple && <StatusBox first={firstName || "Sahabat"} habits={habits.map((h) => ({ id: h.id, name: h.name, emoji: h.emoji, done: doneHabit.has(h.id) }))} pockets={fin.pockets} books={fin.books} />}
 
-      <TrialCard trial={trial} welcome={sp.trial === "mulai"} coupon={coupon} />
+      <ServiceGrid items={services} />
 
-      {/* Pengingat cerdas Pro AI: dibuat sekali sehari, dimuat belakangan supaya halaman tetap cepat. */}
-      {aiConfigured() && (acc.tier === "pro" || isAdmin(acc.role)) && !simple && <SmartNudge />}
+      {/* Hadiah ulang tahun (SQL 083): ucapan + kode diskon tambahan paket tahunan, beberapa hari sejak hari ulang tahun. */}
+      {bday && <BirthdayCard g={bday} first={firstName || "Sahabat"} showPrices={acc.tier !== "pro" && !isAdmin(acc.role)} />}
 
-      {!journey.setupDone && !simple && journey.next && (
-        <Link href={journey.next.href} className="flex items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft px-4 py-3 text-sm hover:brightness-95">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-white">{journey.current}/5</span>
-          <span className="min-w-0 flex-1">
-            <b className="block text-heading">Setup Anda belum selesai ({journey.pct}%)</b>
-            <span className="block truncate text-xs text-muted">Berikutnya: {journey.next.label}</span>
-          </span>
-          <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
-        </Link>
-      )}
-
+      {/* Event EClub 3 hari ke depan selalu tampil (tidak dilipat) supaya tidak lupa (13 Des 2026, Ridha). */}
       {soonEvents.map((e) => {
         const d = daysBetween(today, new Date(e.starts_at).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }));
         return (
@@ -287,69 +308,117 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         );
       })}
 
-      {(agToday.length > 0 || agTomorrow > 0) && (
-        <section className="card p-4" aria-label="Acara hari ini">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-heading">🗓️ Acara hari ini {agToday.length > 0 && <span className="font-normal text-muted">({agToday.length})</span>}</h2>
-            <Link href="/tim/acara" className="text-xs font-semibold text-brand">
-              {agTomorrow > 0 ? `Besok ${agTomorrow} acara ›` : "Semua acara ›"}
+      {/* Semua yang butuh tindakan (ACC, tugas tim, tagihan, pesanan, pengumuman) jadi satu lipatan. */}
+      {attention > 0 && (
+        <details className={`group rounded-2xl border px-4 py-3 ${urgent ? "border-danger/30 bg-danger/5" : "border-gold/50 bg-gold-soft/40"}`}>
+          <summary className="flex cursor-pointer list-none items-center gap-3 text-sm font-bold text-heading">
+            <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-white ${urgent ? "bg-danger" : "bg-brand"}`}>{attention}</span>
+            <span className="min-w-0 flex-1">{attention} hal butuh perhatianmu sekarang</span>
+            <span className="text-xs font-semibold text-brand group-open:hidden">Lihat ›</span>
+            <span className="hidden text-xs font-semibold text-muted group-open:inline">Tutup</span>
+          </summary>
+          <div className="mt-3 space-y-3">
+      {!journey.setupDone && !simple && journey.next && (
+        <Link href={journey.next.href} className="flex items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft px-4 py-3 text-sm hover:brightness-95">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-white">{journey.current}/5</span>
+          <span className="min-w-0 flex-1">
+            <b className="block text-heading">Setup Anda belum selesai ({journey.pct}%)</b>
+            <span className="block truncate text-xs text-muted">Berikutnya: {journey.next.label}</span>
+          </span>
+          <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
+        </Link>
+      )}
+      <AccQueue items={accQueue} showWs />
+      <LateQueue items={lateQueue} showWs today={today} />
+      {alerts.length > 0 && (
+        <div id="tim-tindakan" className="scroll-mt-24">
+          <NeedsAction items={alerts} today={today} tomorrow={tomorrow} showWs title="Tugas aktivitas yang perlu tindakan" />
+        </div>
+      )}
+      {reviewDue && !simple && !lite && (
+        <Link href="/evaluasi#mingguan" className="flex items-center gap-3 rounded-2xl bg-brand p-4 text-white shadow-soft hover:brightness-110">
+          <span className="text-2xl">🏆</span>
+          <span className="min-w-0 flex-1 text-sm">
+            <b className="block">Hari Minggu: waktunya Rapor Mingguan</b>
+            <span className="text-white/75">2 menit: apa yang berhasil, apa yang diperbaiki, fokus minggu depan.</span>
+          </span>
+          <ArrowRight className="h-5 w-5 shrink-0 text-gold" />
+        </Link>
+      )}
+      {weekdayMon(today) === 6 && journey.setupDone && !simple && (
+        <Link href="/dashboard#pekan" className="flex items-center gap-3 rounded-2xl border border-gold/50 bg-card px-4 py-3 text-sm hover:shadow-soft">
+          <span className="text-xl">📸</span>
+          <span className="min-w-0 flex-1">
+            <b className="block text-heading">Kartu Pekan Ini sudah jadi</b>
+            <span className="text-muted">Lihat ringkasan 7 hari Anda dan bagikan ke WhatsApp.</span>
+          </span>
+          <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
+        </Link>
+      )}
+      {newOrders > 0 && (
+        <Link href="/bisnis/pesanan?s=new" className="flex items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft p-4 shadow-soft hover:border-gold">
+          <span className="text-2xl">🛍️</span>
+          <span className="min-w-0 flex-1 text-sm">
+            <b className="block text-heading">{newOrders} pesanan baru di etalase Anda</b>
+            <span className="text-muted">Proses sekarang, lalu tandai selesai supaya uangnya langsung tercatat.</span>
+          </span>
+          <ArrowRight className="h-5 w-5 shrink-0 text-brand" />
+        </Link>
+      )}
+      {lowItems.length > 0 && (
+        <Link href="/bisnis/stok" className="flex items-center gap-3 rounded-2xl border border-danger/30 bg-danger/5 p-4 shadow-soft hover:border-danger/50">
+          <span className="text-2xl">📦</span>
+          <span className="min-w-0 flex-1 text-sm">
+            <b className="block text-heading">{lowItems.length} produk stoknya menipis</b>
+            <span className="text-muted">{lowItems.slice(0, 3).map((p) => p.name).join(", ")}. Belanja stok supaya tidak kehabisan saat ramai.</span>
+          </span>
+          <ArrowRight className="h-5 w-5 shrink-0 text-brand" />
+        </Link>
+      )}
+          {dueSoon.list.length > 0 && (
+            <Link href="/keuangan/tagihan" className="mt-3 block rounded-xl border border-gold bg-gold-soft/40 p-3 text-sm hover:bg-gold-soft/70">
+              <b className="text-heading">⏰ Tagihan & piutang 3 hari ke depan</b>
+              <ul className="mt-1 space-y-0.5 text-xs text-ink">
+                {dueSoon.list.slice(0, 4).map((d) => (
+                  <li key={d.id} className="flex justify-between gap-2">
+                    <span className="truncate">{d.kind === "receivable" ? "🤲 " : "🧾 "}{d.name}{d.due < today ? " (terlewat)" : d.due === today ? " (hari ini)" : ""}</span>
+                    <span className="shrink-0 font-semibold">{rupiah(Math.min(d.value, d.installment || d.value))}</span>
+                  </li>
+                ))}
+              </ul>
+              <span className="mt-1 block text-xs font-semibold text-brand">Bayar / catat pembayaran ›</span>
             </Link>
-          </div>
-          {agToday.length === 0 ? (
-            <p className="mt-1 text-xs text-muted">Tidak ada acara hari ini.</p>
-          ) : (
-            <ul className="mt-1 divide-y divide-line">
-              {agToday.map((a) => (
-                <AgendaRow key={a.id} a={a} />
-              ))}
-            </ul>
           )}
-        </section>
+          {toCollect.length > 0 && (
+            <Link href="/keuangan/project" className="mt-3 block rounded-xl border border-danger/30 bg-danger/5 p-3 text-sm">
+              <b className="text-danger">💰 {toCollect.length} project sudah waktunya dibayar</b>
+              <span className="block text-xs text-ink">
+                {toCollect.slice(0, 2).map((p) => `${p.name} (sisa ${rupiah(p.left)})`).join(", ")}
+                {toCollect.length > 2 ? ", …" : ""} · Ingatkan klien lewat WA ›
+              </span>
+            </Link>
+          )}
+
+          </div>
+        </details>
       )}
 
-      {/* 1. Mimpi yang sedang diupayakan: geser ke samping, hemat tempat. */}
-      {!simple && (
-        <section aria-label="Mimpi yang sedang diupayakan">
-          <div className="mb-2 flex items-center justify-between">
-            <h2 className="flex items-center gap-1.5 text-sm font-bold text-heading">
-              <Gem className="h-4 w-4 text-gold" /> Mimpi yang sedang diupayakan
-            </h2>
-            {dreams.length > 1 && <span className="text-[11px] text-muted">geser ›</span>}
-          </div>
-          {dreams.length === 0 ? (
-            <Link href="/goals/baru" className="block rounded-2xl border border-dashed border-line p-4 text-center text-sm font-semibold text-muted hover:border-gold">
-              + Tulis mimpi pertama Anda
-            </Link>
-          ) : (
-            <div className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:scroll-px-0 sm:px-0">
-              {dreams.map((d) => {
-                const p = dreamProgress(d.target_amount, d.saved_amount);
-                return (
-                  <Link key={d.id} href={`/goals/${d.id}`} className={`shrink-0 snap-start rounded-2xl bg-brand p-4 text-white shadow-soft ${dreams.length > 1 ? "w-[82%] sm:w-[70%]" : "w-full"}`}>
-                    <span className="text-[11px] font-semibold tracking-wide text-gold uppercase">{d.category}</span>
-                    <p className="mt-0.5 truncate font-bold">{d.title}</p>
-                    {d.target_amount ? (
-                      <>
-                        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/15">
-                          <div className="h-full rounded-full bg-gold" style={{ width: `${Math.max(p, 2)}%` }} />
-                        </div>
-                        <p className="mt-1 flex justify-between text-[11px] text-white/75">
-                          <span>
-                            {compactRupiah(d.saved_amount)} dari {compactRupiah(d.target_amount)}
-                          </span>
-                          <b className="text-white">{p}%</b>
-                        </p>
-                      </>
-                    ) : (
-                      <p className="mt-1 text-[11px] text-white/75">Belum ada angka kebutuhan dana</p>
-                    )}
-                  </Link>
-                );
-              })}
-            </div>
-          )}
-        </section>
+      {/* Pengingat cerdas Pro AI: dibuat sekali sehari, dimuat belakangan supaya halaman tetap cepat. */}
+      {aiConfigured() && (acc.tier === "pro" || isAdmin(acc.role)) && !simple && <SmartNudge />}
+
+      {/* Misi harian + poin + level (game tahap 2, SQL 082). Tampil setelah setup selesai. */}
+      {game.ready && !simple && journey.setupDone && (
+        <MissionCard missions={game.missions} chestClaimed={game.chestClaimed} points={game.points} level={game.level.level} title={game.level.title} pct={game.level.pct} shields={cons.shields} />
       )}
+      {game.ready && game.startScreen && !simple && journey.setupDone && !comeback && (
+        <StartDay a={av.avatar} first={firstName || "Sahabat"} day={today} streak={cons.streak} shields={cons.shields} missions={game.missions} gift={game.gift} giftClaimed={game.giftClaimed} hat={!!bday} invite={invite} />
+      )}
+
+      {/* Jumat: kartu emas ajak teman (semua akun). */}
+      {invite && journey.setupDone && !simple && <GoldInvite inv={invite} />}
+
+      {/* Target Harian dari mimpi (SQL 084): progres dari uang masuk usaha hari ini. */}
+      {target && <TargetBar t={target} />}
 
       {/* 2. Rencana aksi + tugas aktivitas, satu daftar. */}
       <section id="rencana" className="card scroll-mt-24 p-5 lg:p-6">
@@ -474,70 +543,84 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         )}
       </section>
 
-      <AccQueue items={accQueue} showWs />
-      <LateQueue items={lateQueue} showWs today={today} />
-
-      {alerts.length > 0 && (
-        <div id="tim-tindakan" className="scroll-mt-24">
-          <NeedsAction items={alerts} today={today} tomorrow={tomorrow} showWs title="Tugas aktivitas yang perlu tindakan" />
-        </div>
-      )}
-
-      {/* 3. Kebiasaan (+ syukur). */}
-      {!simple && (
-        <section id="kebiasaan" className="card scroll-mt-24 p-5 lg:p-6">
+      {(agToday.length > 0 || agTomorrow > 0) && (
+        <section className="card p-4" aria-label="Acara hari ini">
           <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 font-bold text-heading">
-              <Repeat className="h-5 w-5 text-gold" /> Kebiasaan hari ini
-            </h2>
-            {habits.length > 0 && (
-              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${doneHabit.size >= habits.length ? "bg-success/10 text-success" : "bg-paper text-muted"}`}>
-                {habits.filter((h) => doneHabit.has(h.id)).length}/{habits.length}
-              </span>
-            )}
-          </div>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            {habits.map((h) => {
-              const on = doneHabit.has(h.id);
-              return (
-                <form key={h.id} action={toggleHabit}>
-                  <input type="hidden" name="id" value={h.id} />
-                  <input type="hidden" name="date" value={today} />
-                  <input type="hidden" name="done" value={on ? "1" : "0"} />
-                  <PendingButton className={`flex w-full items-center gap-3 rounded-xl border p-2.5 text-left transition active:scale-[.98] ${on ? "border-success/30 bg-success/5" : "border-line hover:border-gold"}`}>
-                    <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg text-lg ${on ? "bg-success text-white" : "bg-paper"}`}>{on ? "✓" : h.emoji}</span>
-                    <span className={`min-w-0 flex-1 truncate text-sm font-semibold ${on ? "text-success" : "text-heading"}`}>{h.name}</span>
-                  </PendingButton>
-                </form>
-              );
-            })}
-            <Link href="/kebiasaan" className={`flex items-center gap-3 rounded-xl border p-2.5 text-sm font-semibold ${syukur ? "border-success/30 bg-success/5 text-success" : "border-line text-heading hover:border-gold"}`}>
-              <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg text-lg ${syukur ? "bg-success text-white" : "bg-paper"}`}>{syukur ? "✓" : "🙏"}</span>
-              <span className="min-w-0 flex-1 truncate">{syukur ? "Syukur hari ini sudah ditulis" : "Tulis 3 hal yang disyukuri"}</span>
+            <h2 className="text-sm font-bold text-heading">🗓️ Acara hari ini {agToday.length > 0 && <span className="font-normal text-muted">({agToday.length})</span>}</h2>
+            <Link href="/tim/acara" className="text-xs font-semibold text-brand">
+              {agTomorrow > 0 ? `Besok ${agTomorrow} acara ›` : "Semua acara ›"}
             </Link>
           </div>
-          {habits.length === 0 && (
-            <Link href="/rutinitas" className="mt-2 block rounded-xl border border-dashed border-line py-2.5 text-center text-sm font-semibold text-muted hover:border-gold">
-              + Tentukan kebiasaan harian
-            </Link>
+          {agToday.length === 0 ? (
+            <p className="mt-1 text-xs text-muted">Tidak ada acara hari ini.</p>
+          ) : (
+            <ul className="mt-1 divide-y divide-line">
+              {agToday.map((a) => (
+                <AgendaRow key={a.id} a={a} />
+              ))}
+            </ul>
           )}
         </section>
       )}
 
-      {/* 4. Status keuangan + pengingat lapor harian. */}
+      {/* Laporan harian = 4 makanan Teman Tumbuh: rencana (di atas), kebiasaan, syukur, keuangan. Dibuat ringkas. */}
       {!simple && (
-        <section id="keuangan" className={`card scroll-mt-24 p-5 lg:p-6 ${finToday.reported ? "" : "border-gold/50"}`}>
+        <section id="kebiasaan" className="card scroll-mt-24 p-4">
           <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 font-bold text-heading">
-              <WalletIcon className="h-5 w-5 text-success" /> Keuangan hari ini
-            </h2>
-            <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${finToday.reported ? "bg-success/10 text-success" : "bg-gold-soft text-brand"}`}>{finToday.reported ? "✓ Sudah lapor" : "Belum lapor"}</span>
+            <h2 className="text-sm font-bold text-heading">🔁 Kebiasaan</h2>
+            {habits.length > 0 ? (
+              <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${habitDone >= habits.length ? "bg-success/10 text-success" : "bg-paper text-muted"}`}>
+                {habitDone}/{habits.length}
+              </span>
+            ) : (
+              <Link href="/rutinitas" className="text-xs font-semibold text-brand">+ Tentukan kebiasaan</Link>
+            )}
           </div>
-          <div className="mt-3 grid grid-cols-2 gap-2">
+          {habits.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-2">
+              {habits.map((h) => {
+                const on = doneHabit.has(h.id);
+                return (
+                  <form key={h.id} action={toggleHabit}>
+                    <input type="hidden" name="id" value={h.id} />
+                    <input type="hidden" name="date" value={today} />
+                    <input type="hidden" name="done" value={on ? "1" : "0"} />
+                    <PendingButton className={`inline-flex max-w-[14rem] items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition active:scale-95 ${on ? "border-success/30 bg-success/10 text-success" : "border-line bg-card text-heading hover:border-gold"}`}>
+                      <span>{on ? "✓" : h.emoji}</span>
+                      <span className="truncate">{h.name}</span>
+                    </PendingButton>
+                  </form>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
+
+      {!simple && (
+        <Link id="syukur" href="/kebiasaan" className={`card flex scroll-mt-24 items-center gap-3 p-4 text-sm ${syukur ? "" : "hover:border-gold"}`}>
+          <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-lg ${syukur ? "bg-success text-white" : "bg-paper"}`}>{syukur ? "✓" : "🙏"}</span>
+          <span className="min-w-0 flex-1">
+            <b className="block text-heading">Syukur hari ini</b>
+            <span className="block text-xs text-muted">{syukur ? "Sudah ditulis. Mau menambah? Tekan di sini." : "Tulis 3 hal kecil yang disyukuri hari ini."}</span>
+          </span>
+          <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
+        </Link>
+      )}
+
+      {!simple && (
+        <section id="keuangan" className={`card scroll-mt-24 p-4 ${finToday.reported ? "" : "border-gold/50"}`}>
+          <div className="flex items-center justify-between">
+            <h2 className="flex items-center gap-1.5 text-sm font-bold text-heading">
+              <WalletIcon className="h-4 w-4 text-success" /> Keuangan hari ini
+            </h2>
+            <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${finToday.reported ? "bg-success/10 text-success" : "bg-gold-soft text-brand"}`}>{finToday.reported ? "✓ Sudah lapor" : "Belum lapor"}</span>
+          </div>
+          <div className="mt-2 flex gap-2 text-xs">
             {(["personal", "business"] as const).map((w) => (
-              <Link key={w} href={w === "business" ? "/keuangan?w=business" : "/keuangan"} className="rounded-xl bg-paper p-3 hover:bg-gold-soft/50">
-                <p className="text-xs text-muted">{w === "personal" ? "🙂 Saldo pribadi" : "🏪 Saldo usaha"}</p>
-                <p className={`mt-0.5 font-bold ${fin.balances[w] < 0 ? "text-danger" : "text-heading"}`}>{rupiah(fin.balances[w])}</p>
+              <Link key={w} href={w === "business" ? "/keuangan?w=business" : "/keuangan"} className="min-w-0 flex-1 rounded-xl bg-paper px-3 py-2 hover:bg-gold-soft/50">
+                <span className="block text-muted">{w === "personal" ? "🙂 Pribadi" : "🏪 Usaha"}</span>
+                <b className={`block truncate text-sm ${fin.balances[w] < 0 ? "text-danger" : "text-heading"}`}>{rupiah(fin.balances[w])}</b>
               </Link>
             ))}
           </div>
@@ -555,42 +638,19 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
               </div>
             );
           })()}
-          {dueSoon.list.length > 0 && (
-            <Link href="/keuangan/tagihan" className="mt-3 block rounded-xl border border-gold bg-gold-soft/40 p-3 text-sm hover:bg-gold-soft/70">
-              <b className="text-heading">⏰ Tagihan & piutang 3 hari ke depan</b>
-              <ul className="mt-1 space-y-0.5 text-xs text-ink">
-                {dueSoon.list.slice(0, 4).map((d) => (
-                  <li key={d.id} className="flex justify-between gap-2">
-                    <span className="truncate">{d.kind === "receivable" ? "🤲 " : "🧾 "}{d.name}{d.due < today ? " (terlewat)" : d.due === today ? " (hari ini)" : ""}</span>
-                    <span className="shrink-0 font-semibold">{rupiah(Math.min(d.value, d.installment || d.value))}</span>
-                  </li>
-                ))}
-              </ul>
-              <span className="mt-1 block text-xs font-semibold text-brand">Bayar / catat pembayaran ›</span>
-            </Link>
-          )}
-          {toCollect.length > 0 && (
-            <Link href="/keuangan/project" className="mt-3 block rounded-xl border border-danger/30 bg-danger/5 p-3 text-sm">
-              <b className="text-danger">💰 {toCollect.length} project sudah waktunya dibayar</b>
-              <span className="block text-xs text-ink">
-                {toCollect.slice(0, 2).map((p) => `${p.name} (sisa ${rupiah(p.left)})`).join(", ")}
-                {toCollect.length > 2 ? ", …" : ""} · Ingatkan klien lewat WA ›
-              </span>
-            </Link>
-          )}
-          <p className="mt-3 text-sm text-muted">
+          <p className="mt-2 text-xs text-muted">
             {finToday.count > 0
               ? `Hari ini: ${finToday.count} catatan · masuk ${rupiah(finToday.in)} · keluar ${rupiah(finToday.out)}.`
               : finToday.noTx
                 ? "Anda menandai hari ini tanpa transaksi."
-                : "Jangan lupa lapor keuangan hari ini: catat setiap uang masuk dan keluar. Tidak ada transaksi? Tandai saja."}
+                : "Catat setiap uang masuk dan keluar. Tidak ada transaksi? Tandai saja."}
           </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <CatatButton className="btn-primary flex-1 py-2.5">+ Catat transaksi</CatatButton>
+          <div className="mt-2 flex gap-2">
+            <CatatButton className="btn-primary flex-1 py-2 text-sm">+ Catat</CatatButton>
             {finToday.count === 0 && (
               <form action={markNoTx} className="flex-1">
                 {finToday.noTx && <input type="hidden" name="undo" value="1" />}
-                <PendingButton className="btn-ghost w-full py-2.5">{finToday.noTx ? "Batalkan tanda" : "Tidak ada transaksi"}</PendingButton>
+                <PendingButton className="btn-ghost w-full py-2 text-sm">{finToday.noTx ? "Batalkan tanda" : "Tidak ada transaksi"}</PendingButton>
               </form>
             )}
           </div>
@@ -607,28 +667,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         </Link>
       )}
 
-      {newOrders > 0 && (
-        <Link href="/bisnis/pesanan?s=new" className="flex items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft p-4 shadow-soft hover:border-gold">
-          <span className="text-2xl">🛍️</span>
-          <span className="min-w-0 flex-1 text-sm">
-            <b className="block text-heading">{newOrders} pesanan baru di etalase Anda</b>
-            <span className="text-muted">Proses sekarang, lalu tandai selesai supaya uangnya langsung tercatat.</span>
-          </span>
-          <ArrowRight className="h-5 w-5 shrink-0 text-brand" />
-        </Link>
-      )}
-
-      {lowItems.length > 0 && (
-        <Link href="/bisnis/stok" className="flex items-center gap-3 rounded-2xl border border-danger/30 bg-danger/5 p-4 shadow-soft hover:border-danger/50">
-          <span className="text-2xl">📦</span>
-          <span className="min-w-0 flex-1 text-sm">
-            <b className="block text-heading">{lowItems.length} produk stoknya menipis</b>
-            <span className="text-muted">{lowItems.slice(0, 3).map((p) => p.name).join(", ")}. Belanja stok supaya tidak kehabisan saat ramai.</span>
-          </span>
-          <ArrowRight className="h-5 w-5 shrink-0 text-brand" />
-        </Link>
-      )}
-
+      {/* Lainnya: tawaran, kelas, komunitas. Paling bawah supaya tidak mengganggu yang dikerjakan. */}
+      <TrialCard trial={trial} welcome={sp.trial === "mulai"} coupon={coupon} />
       {bizOwner && !shopExists && !simple && !lite && (
         <Link href="/bisnis" className="flex items-center gap-3 rounded-2xl border border-line bg-card p-4 shadow-soft hover:border-gold">
           <span className="text-2xl">🏪</span>
@@ -639,20 +679,6 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           <ArrowRight className="h-5 w-5 shrink-0 text-brand" />
         </Link>
       )}
-
-      {reviewDue && !simple && !lite && (
-        <Link href="/evaluasi#mingguan" className="flex items-center gap-3 rounded-2xl bg-brand p-4 text-white shadow-soft hover:brightness-110">
-          <span className="text-2xl">🏆</span>
-          <span className="min-w-0 flex-1 text-sm">
-            <b className="block">Hari Minggu: waktunya Rapor Mingguan</b>
-            <span className="text-white/75">2 menit: apa yang berhasil, apa yang diperbaiki, fokus minggu depan.</span>
-          </span>
-          <ArrowRight className="h-5 w-5 shrink-0 text-gold" />
-        </Link>
-      )}
-
-      {!simple && !lite && <WaInboxCard number={waInboxNumber(settings)} allowed={waAllowed} compact />}
-
       {lesson && !simple && (
         <Link href={`/learn/${lesson.slug}/${lesson.lessonId}`} className="flex items-center gap-2 rounded-xl px-1 text-sm hover:underline">
           <span>🎓</span>
@@ -664,7 +690,6 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           </span>
         </Link>
       )}
-
       {/* Ajakan Pro AI untuk member Gratis & Plus: cerita sekali, rencana/uang/syukur tersusun sendiri. */}
       {/* Akun Gratis: satu ajakan kecil saja (bila kartu Trial tidak sedang tampil). */}
       {lite && trial.state !== "eligible" && (
@@ -679,7 +704,6 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
         </Link>
       )}
-
       {aiConfigured() && acc.tier !== "pro" && !isAdmin(acc.role) && !simple && !lite && (
         <ProTeaser
           title="Malas mengisi satu per satu? Cukup cerita."
@@ -687,16 +711,12 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           cta="Coba Pro AI"
         />
       )}
-
-      {/* 5. Tombol kecil ke fitur lain. */}
-      <nav aria-label="Fitur lain" className="grid grid-cols-4 gap-2">
-        {shortcuts.map(([icon, label, href]) => (
-          <Link key={href} href={href} className="flex flex-col items-center gap-1 rounded-xl border border-line bg-card px-1 py-2.5 text-center text-[11px] font-semibold text-heading hover:border-gold">
-            <span className="text-lg leading-none">{icon}</span>
-            {label}
-          </Link>
-        ))}
-      </nav>
+      {!simple && !lite && <WaInboxCard number={waInboxNumber(settings)} allowed={waAllowed} compact />}
+      {!simple && (
+        <Link href="/dashboard#komunitas" className="block px-1 text-xs text-muted hover:underline">
+          💬 Ruang diskusi member sekarang ada di <b className="text-heading">Taman Tumbuh</b> ›
+        </Link>
+      )}
 
       <QuickAdd defaultWallet="personal" pockets={fin.pockets} books={fin.books} plus={plus} teaser={assistantConfig(settings).teaser} fab={false} dreams={dreams.map((d) => ({ id: d.id, title: d.title }))} />
     </div>

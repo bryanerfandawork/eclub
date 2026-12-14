@@ -7,7 +7,7 @@ import { isEmergency } from "@/lib/types";
 import { MoreDreams } from "@/components/more-dreams";
 import { compactRupiah, dreamProgress, tanggal } from "@/lib/format";
 
-export const metadata = { title: "My Dreams" };
+export const metadata = { title: "Mimpi Saya" };
 
 const STATUS: Record<string, string> = { active: "Aktif", achieved: "Tercapai 🎉", paused: "Ditunda" };
 

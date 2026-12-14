@@ -161,7 +161,17 @@ export const getProgressStats = cache(getProgressStatsRaw);
 async function getConsistencyRaw(): Promise<Consistency> {
   const today = todayJakarta();
   const from = todayJakarta(-90);
-  if (isDemoMode) return computeConsistency(demoDaily.filter((a) => a.done).map((a) => a.action_date), today);
+  if (isDemoMode) {
+    const done = demoDaily.filter((a) => a.done).map((a) => a.action_date);
+    const from7 = todayJakarta(-6);
+    const d7 = done.filter((x) => x >= from7);
+    const act = new Set(d7).size;
+    return {
+      ...computeConsistency(done, today),
+      feed: { rencana: done.includes(today), kebiasaan: false, syukur: false, uang: false },
+      week7: { from: from7, to: today, done: d7.length, habits: 9, syukur: 12, moneyDays: 4, activeDays: Math.max(act, 5), fullDays: 2, points: 230 },
+    };
+  }
   const supabase = await createClient();
   const { user } = await getMe();
   const uid = user?.id ?? "";
@@ -179,7 +189,32 @@ async function getConsistencyRaw(): Promise<Consistency> {
     ...((t.data ?? []) as { tx_date: string }[]).map((r) => r.tx_date),
     ...((c.data ?? []) as { check_date: string }[]).map((r) => r.check_date),
   ];
-  return computeConsistency(dates, today);
+  const has = (rows: unknown[] | null, k: string) => ((rows ?? []) as Record<string, string>[]).some((r) => r[k] === today);
+  const feed = {
+    rencana: has(d.data, "action_date"),
+    kebiasaan: has(h.data, "log_date"),
+    syukur: has(g.data, "entry_date"),
+    uang: has(t.data, "tx_date") || has(c.data, "check_date"),
+  };
+  // Kartu Pekan Ini: 7 hari terakhir dari data yang sama (tanpa query tambahan).
+  const from7 = todayJakarta(-6);
+  const in7 = (rows: unknown[] | null, k: string) => ((rows ?? []) as Record<string, string>[]).map((r) => r[k]).filter((x) => x >= from7);
+  const perType = [in7(d.data, "action_date"), in7(h.data, "log_date"), in7(g.data, "entry_date"), [...in7(t.data, "tx_date"), ...in7(c.data, "check_date")]].map((x) => new Set(x));
+  const days7 = new Map<string, number>();
+  for (const set of perType) for (const day of set) days7.set(day, (days7.get(day) ?? 0) + 1);
+  const fullDays = [...days7.values()].filter((n) => n === 4).length;
+  const week7 = {
+    from: from7,
+    to: today,
+    done: in7(d.data, "action_date").length,
+    habits: in7(h.data, "log_date").length,
+    syukur: in7(g.data, "entry_date").length,
+    moneyDays: perType[3].size,
+    activeDays: days7.size,
+    fullDays,
+    points: [...days7.values()].reduce((s2, n) => s2 + n * 10, 0) + fullDays * 20,
+  };
+  return { ...computeConsistency(dates, today), feed, week7 };
 }
 export const getConsistency = cache(getConsistencyRaw);
 export const getDailyRange = cache(getDailyRangeRaw);

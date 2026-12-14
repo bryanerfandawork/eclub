@@ -62,6 +62,7 @@ export default async function FiturPlusPage() {
       items: [
         ["🧭", "Tes Gaya Diri", "Kenali cara kerja dan berkomunikasi Anda.", "/gaya-diri"],
         ["🎡", "8 Wheel Entrepreneur", "Cek 8 sisi kesiapan Anda sebagai pengusaha.", "/assessment/8-wheel-entrepreneur"],
+        ["🃏", "Kartu Karakter lengkap", "Jenis karakter & kekuatan usaha ikut mengisi Kartu Karakter di Taman Tumbuh.", "/dashboard#karakter"],
         ["💡", "Ide Peta Income lengkap", "Ide penghasilan yang cocok untuk Anda.", "/income"],
       ],
     },
@@ -69,6 +70,13 @@ export default async function FiturPlusPage() {
       title: "Lebih leluasa",
       note: "Batas paket gratis dibuka.",
       items: [
+        ["🎯", "Target Harian otomatis", "Target jualan dari mimpi jadi tugas setiap hari di Aktivitas usaha, progres terisi dari Kasir.", "/target"],
+        ["🌅", "Layar Mulai Hari", "Setiap pagi Teman Tumbuh menyapa: tema hari itu, misi hari ini, api semangat, dan hadiah kejutan poin.", "/today"],
+        ["🛍️", "Belanja di Toko Avatar", "Tukar poin dengan peci, mahkota, kacamata, baju (jersey, batik, jas), gerakan baru, dan barang koleksi untuk Teman Tumbuh.", "/avatar/toko"],
+        ["🤸", "Gerakan spesial avatar", "Salto, joget, dan terbang untuk Teman Tumbuh, selain lompat, putar, dan goyang yang gratis.", "/dashboard"],
+        ["🪙", "Pasar Koleksi & kirim hadiah", "Jual-beli barang koleksi dengan member lain (penjual menerima 90%) dan hadiahkan barang ke teman lewat username.", "/avatar/pasar"],
+        ["🌾", "Jalur emas Musim", "Setiap 3 bulan, capai target musim dan ambil hadiah tambahan +150 poin.", "/dashboard#musim"],
+        ["🗺️", "Peta Perjalanan penuh", "Seluruh wilayah Peta Perjalanan terbuka untuk Teman Tumbuh Anda.", "/dashboard"],
         ["✨", "Mimpi & kebiasaan tanpa batas", "Tulis semua mimpi dan rutinitas Anda.", "/goals/baru"],
         ["📄", "CV Saya", "CV rapi dari perjalanan Anda, siap dibagikan.", "/profile/cv"],
         ["🎁", "Ajak teman, dapat komisi", `Dapat ${share.rate}% dari setiap pembelian teman Anda.`, "/affiliate"],
@@ -84,6 +92,7 @@ export default async function FiturPlusPage() {
         ["💬", "Cukup cerita", "Rencana, catatan uang, kebiasaan, dan syukur tersusun sendiri.", "/asisten"],
         ["📸", "Foto nota", "Foto struk belanja, langsung jadi catatan per barang.", "/asisten"],
         ["📱", "Asisten WhatsApp", "Catat dan dapat ringkasan pagi lewat WhatsApp.", "/panduan-wa"],
+        ["🎯", "Saran AI Tantangan Tahunan", "Langkah khusus untuk mewujudkan mimpimu, disusun dari karakter, keuangan, dan kondisimu saat ini.", "/dashboard#tahunan"],
       ],
     });
   }

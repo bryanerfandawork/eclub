@@ -25,6 +25,9 @@ export type Tier = "free" | "plus" | "pro";
 /** Nilai bawaan bila tabel paket belum dibuat (dipakai juga di mode demo). */
 export const DEFAULT_FEATURES: PlanFeature[] = [
   { key: "dreams", label: "Dream Planner", description: "Jumlah mimpi yang bisa direncanakan", free_limit: 1, plus_limit: null, unit: "mimpi", enforced: true, sort: 10 },
+  { key: "avatar_game", label: "Teman Tumbuh & Peta Perjalanan lengkap", description: "Gratis: avatar Teman Tumbuh, tumbuh dari bayi sampai sesepuh, gaya & warna dibuka dengan poin, peta sampai wilayah sendiri. Plus: seluruh wilayah Peta Perjalanan terbuka + gerakan spesial (salto, joget, terbang).", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 15 },
+  { key: "start_screen", label: "Layar Mulai Hari", description: "Sapaan game setiap pagi saat pertama membuka EClub: misi hari ini, api semangat, dan hadiah kejutan. Bisa dimatikan di Profil.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 16 },
+  { key: "target_auto", label: "Target Harian otomatis", description: "Target jualan harian dari mimpi otomatis jadi tugas rutin setiap hari di Aktivitas usaha Anda. Progresnya terisi sendiri dari Kasir & catatan uang masuk.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 17 },
   { key: "daily_action", label: "Rencana aksi harian", description: "Jumlah rencana aksi baru per hari (kebiasaan tidak dihitung)", free_limit: 3, plus_limit: null, unit: "rencana/hari", enforced: true, sort: 20 },
   { key: "habits", label: "Kebiasaan harian", description: "Jumlah kebiasaan yang dipantau", free_limit: 2, plus_limit: null, unit: "kebiasaan", enforced: true, sort: 25 },
   { key: "my_life", label: "My Life", description: "Definisi sukses, nilai, visi, dan dokumen hidup", free_limit: null, plus_limit: null, unit: null, enforced: true, sort: 30 },
@@ -35,7 +38,7 @@ export const DEFAULT_FEATURES: PlanFeature[] = [
   { key: "ai_journal", label: "Jurnal jadi sistem & Bantu tulis", description: "Tulis seperti diary, AI menyusun rencana, kebiasaan, catatan uang, dan syukur untuk Anda setujui. Termasuk bantu tulis caption & pesan.", free_limit: 0, plus_limit: 0, pro_limit: 30, unit: "kali/hari", enforced: true, sort: 61 },
   { key: "ai_receipt", label: "Foto nota", description: "Foto nota/struk: semua barang terinci (nama, jumlah, harga), lalu simpan sekaligus.", free_limit: 0, plus_limit: 0, pro_limit: 15, unit: "foto/hari", enforced: true, sort: 62 },
   { key: "ai_voice", label: "Pesan suara", description: "Cukup bicara, AI yang mencatat.", free_limit: 0, plus_limit: 0, pro_limit: null, unit: null, enforced: true, sort: 63 },
-  { key: "ai_coach", label: "Coach bisnis & analisis mendalam", description: "AI versi pintar untuk SWOT, strategi naik level SEF, harga jual, rencana 90 hari, analisis keuangan mendalam, dan Analisis Bisnis AI di Bisnisku › Laporan.", free_limit: 0, plus_limit: 0, pro_limit: 3, unit: "sesi/hari", enforced: true, sort: 64 },
+  { key: "ai_coach", label: "Coach bisnis & analisis mendalam", description: "AI versi pintar untuk SWOT, strategi naik level SEF, harga jual, rencana 90 hari, analisis keuangan mendalam, Analisis Bisnis AI di Bisnisku › Laporan, dan Saran AI Tantangan Tahunan.", free_limit: 0, plus_limit: 0, pro_limit: 3, unit: "sesi/hari", enforced: true, sort: 64 },
   { key: "ai_rapor", label: "Rapor Mingguan AI", description: "AI membaca seminggu Anda lalu memberi 3 saran yang langsung bisa dijadikan rencana.", free_limit: 0, plus_limit: 0, pro_limit: 1, unit: "kali/minggu", enforced: true, sort: 65 },
   { key: "ai_rapat", label: "Action plan AI dari rapat", description: "AI membaca catatan rapat lalu mengusulkan tugas lengkap (PIC, tenggat, checklist, bukti, ACC), tahapan baru, dan acara. Anda tinggal setujui atau ubah.", free_limit: 0, plus_limit: 0, pro_limit: 10, unit: "kali/hari", enforced: true, sort: 67 },
   { key: "ai_reminder", label: "Pengingat cerdas", description: "Sapaan pagi personal di Hari ini: kerjaan tertunda, tagihan, dan saran perbaikan.", free_limit: 0, plus_limit: 0, pro_limit: null, unit: null, enforced: true, sort: 66 },
@@ -127,7 +130,7 @@ async function getProUntil(id: string): Promise<string | null> {
 }
 
 /** Fitur yang ditambahkan setelah tabel paket dibuat: pakai nilai bawaan sampai SQL-nya dijalankan. */
-const NEW_KEYS = ["cv", "wa_assistant", "shop", "drive_upload"];
+const NEW_KEYS = ["cv", "wa_assistant", "shop", "drive_upload", "avatar_game", "start_screen", "target_auto"];
 
 /** Kunci fitur AI (hanya tampil bila AI dinyalakan, lihat aiConfigured). */
 export const AI_KEYS = ["ai_messages", "ai_journal", "ai_receipt", "ai_voice", "ai_coach", "ai_rapor", "ai_reminder", "ai_rapat"];

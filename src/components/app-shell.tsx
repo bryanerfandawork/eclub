@@ -88,7 +88,10 @@ export function AppShell({
   const bottomHrefs = useMemo(() => bottom.map((i) => i.href), [bottom]);
   const allItems = useMemo(() => groups.flatMap((g) => g.items), [groups]);
   // Bar menu mini hanya di halaman yang paling sering dibuka (Hari ini & Home).
-  const showStrip = pathname === "/today" || pathname === "/dashboard";
+  // Hari ini punya ikon layanan sendiri (ServiceGrid), jadi strip hanya di Taman Tumbuh.
+  const showStrip = pathname === "/dashboard";
+  // Taman Tumbuh (Home): bagian atas merah penuh seperti layar game, bar menu mini pindah ke bawah.
+  const play = pathname === "/dashboard";
   const initials = name
     .split(" ")
     .map((w) => w[0])
@@ -243,9 +246,9 @@ export function AppShell({
       </aside>
 
       {/* Header mobile */}
-      <header className="print:hidden sticky top-0 z-20 flex items-center justify-between border-b border-line/70 bg-paper/85 px-5 py-3 backdrop-blur-xl lg:hidden">
+      <header className={`print:hidden sticky top-0 z-20 flex items-center justify-between px-5 py-3 lg:hidden ${play ? "bg-brand-deep" : "border-b border-line/70 bg-paper/85 backdrop-blur-xl"}`}>
         <Link href="/dashboard">
-          <Logo />
+          <Logo light={play} />
         </Link>
         <div className="flex items-center gap-2">
           {team && <NoticeBell unread={unread} />}
@@ -301,10 +304,16 @@ export function AppShell({
         </div>
       )}
 
-      <main className="mx-auto w-full max-w-6xl px-5 pt-6 pb-32 lg:px-10 lg:pt-10 lg:pb-16 print:p-0">
-        {showStrip && <MenuStrip groups={groups} exclude={bottomHrefs} />}
+      {/* pb-44 di HP: isi paling bawah tidak tertutup tombol AI melayang (bottom 112px + 56px) dan menu bawah. */}
+      <main className={`mx-auto w-full max-w-6xl px-5 pb-44 lg:px-10 lg:pb-16 print:p-0 ${play ? "pt-0" : "pt-6 lg:pt-10"}`}>
         {!hideSteps && <StepBar />}
         {children}
+        {/* Bar menu mini di bawah isi halaman (13 Des 2026, Ridha): bagian atas untuk yang dikerjakan / dilihat dulu. */}
+        {showStrip && (
+          <div className="mt-8">
+            <MenuStrip groups={groups} exclude={bottomHrefs} />
+          </div>
+        )}
         {!hideSteps && <StepNext />}
       </main>
 

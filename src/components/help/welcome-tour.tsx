@@ -8,12 +8,12 @@ import { SalsaAvatar } from "./salsa-avatar";
 
 /**
  * Tur sambutan (Ridha, 11 Des 2026): bubble chat dari Salsa yang menyorot menu asli satu per satu.
- * - Muncul sekali untuk akun baru (auto), hanya di Hari ini / Home, setelah alur daftar → lengkapi → notifikasi → Cek Posisi.
+ * - Muncul sekali untuk akun baru (auto), hanya di Hari ini / Taman Tumbuh, setelah alur daftar → lengkapi → notifikasi → Cek Posisi.
  * - Bisa dilewati; bisa diputar ulang dari Profil › Pusat Informasi (event "eclub:tour" atau ?tur=1).
  * - Target = elemen ber-atribut data-tour yang sedang terlihat (sidebar laptop / menu bawah HP / tombol header).
  *   Langkah yang menunya tidak ada di tampilan ini dilewati otomatis, jadi akun Gratis (Tampilan Sederhana)
  *   dan Plus mendapat tur sesuai menunya sendiri.
- * - Tidak menggantikan kartu setup 5 langkah di Home; tur hanya menunjuk ke sana.
+ * - Tidak menggantikan kartu setup 5 langkah di Taman Tumbuh; tur hanya menunjuk ke sana.
  * Saat menu berubah (nav-config.ts), cek daftar STEPS di sini.
  */
 
@@ -25,6 +25,8 @@ type Step = {
   targets?: string[];
   /** Wajib ada targetnya; kalau tidak ditemukan, langkah dilewati. */
   title: string;
+  /** Target tidak ada di halaman ini? Tampilkan di tengah, jangan dilewati. */
+  center?: boolean;
   body: (o: { lite: boolean; name: string; viaMenu: boolean }) => string;
 };
 
@@ -37,22 +39,32 @@ const STEPS: Step[] = [
   {
     targets: ["/today"],
     title: "Hari ini",
-    body: () => "Halaman yang kamu buka setiap hari. Rencana, kebiasaan, tugas tim, acara, dan pengingat keuangan ada di satu daftar. Tinggal centang yang selesai.",
+    body: () =>
+      "Halaman yang kamu buka setiap pagi. Kotak \"Ada kabar apa hari ini?\" memberi saran langkah berikutnya, ikon layanan ada di bawahnya, lalu 3 misi harian berhadiah poin. Rencana, kebiasaan, tugas tim, dan acara ada di satu daftar. Tinggal centang.",
   },
   {
-    targets: ["/goals", "menu-strip", "menu"],
+    targets: ["/goals", "menu", "menu-strip"],
     title: "Mimpi",
     body: ({ viaMenu }) => `Jantung EClub. Tulis mimpimu, beri harga dan tanggal, EClub menghitung tabungan per hari dan menghubungkannya ke rencanamu.${viaMenu ? " Bukanya lewat tombol menu ini." : ""}`,
   },
   {
-    targets: ["/keuangan", "menu-strip", "menu"],
+    targets: ["/keuangan", "menu", "menu-strip"],
     title: "Keuangan",
     body: ({ viaMenu }) => `Catat uang semudah chat, misalnya "bensin 30rb, kopi 15rb". Uang pribadi dan usaha terpisah rapi.${viaMenu ? " Ada di daftar menu ini." : ""}`,
   },
   {
-    targets: ["/dashboard", "menu-strip", "menu"],
-    title: "Home",
-    body: ({ viaMenu }) => (viaMenu ? "Home ada di daftar menu ini. " : "") + "Tempat melihat gambaran besar: statistik 30 hari, posisimu di peta SEF, dan kemajuanmu. Selama setup belum selesai, kartu 5 langkah di Home memandumu.",
+    targets: ["/dashboard", "menu", "menu-strip"],
+    title: "Taman Tumbuh",
+    body: ({ viaMenu }) =>
+      (viaMenu ? "Taman Tumbuh ada di daftar menu ini. " : "") +
+      "Menu Taman di bawah. Ini rumah Teman Tumbuh, avatarmu. Setiap laporan harian jadi makanannya, mimpimu jadi peta perjalanan. Selama setup belum selesai, kartu 5 langkah di sini memandumu, lalu avatarmu lahir.",
+  },
+  {
+    targets: ["avatar"],
+    center: true,
+    title: "Main bareng avatarmu 🎮",
+    body: () =>
+      "Tekan tombol gerakan supaya avatarmu lompat, putar, atau goyang. Geser kartunya untuk membalik dan melihat Kartu Karakter. Kumpulkan poin dari misi untuk naik level, membuka gaya, dan belanja baju, aksesoris, atau gerakan baru di Toko Avatar. Di bawahnya ada tab Tantangan, Lencana, Musim, dan Diskusi; tekan tanda ? kalau bingung.",
   },
   {
     targets: ["/tim"],
@@ -80,10 +92,10 @@ const STEPS: Step[] = [
     body: () => "Menu kamu sengaja dibuat sederhana. Fitur lain seperti Aktivitas tim, Bisnisku, dan laporan keuangan lengkap bisa dilihat di sini.",
   },
   {
-    targets: ["menu-strip", "menu"],
+    targets: ["menu", "menu-strip"],
     title: "Semua menu",
     body: ({ lite }) =>
-      `Bar kecil ini berisi menu yang paling sering kamu buka, dan otomatis menyesuaikan kebiasaanmu. Tekan "Semua" untuk membuka daftar lengkap dari bawah layar, ada kolom cari juga${lite ? ", termasuk Lihat fitur Plus" : ""}.`,
+      `Tombol ini membuka daftar semua menu dari bawah layar, lengkap dengan kolom cari${lite ? ", termasuk Lihat fitur Plus" : ""}. Layanan yang sering dipakai juga ada sebagai ikon di Hari ini, lengkap dengan tombol Semua.`,
   },
   {
     targets: ["/profile"],
@@ -98,7 +110,7 @@ const STEPS: Step[] = [
   },
   {
     title: "Siap bertumbuh! 🚀",
-    body: () => "Langkah pertamamu: ikuti kartu 5 langkah di Home, lalu buka Hari ini setiap pagi. Tur ini bisa diputar ulang kapan saja dari Pusat Informasi.",
+    body: () => "Langkah pertamamu: ikuti kartu 5 langkah di Taman Tumbuh supaya avatarmu lahir, lalu buka Hari ini setiap pagi untuk misi dan poin. Tur ini bisa diputar ulang kapan saja dari Pusat Informasi.",
   },
 ];
 
@@ -157,7 +169,7 @@ export function WelcomeTour({ auto, lite, name }: { auto: boolean; lite: boolean
     router.replace(pathname, { scroll: false });
   }, [fromLink, pathname, router]);
 
-  // Mulai otomatis untuk akun baru, sekali saja, di Hari ini / Home.
+  // Mulai otomatis untuk akun baru, sekali saja, di Hari ini / Taman Tumbuh.
   useEffect(() => {
     if (!auto || (pathname !== "/today" && pathname !== "/dashboard")) return;
     let done = true;
@@ -174,6 +186,7 @@ export function WelcomeTour({ auto, lite, name }: { auto: boolean; lite: boolean
     if (!s) { close(); return; }
     if (!s.targets) { setRect(null); setVia(""); return; }
     const hit = findTarget(s.targets);
+    if (!hit && s.center) { setRect(null); setVia(""); return; }
     if (!hit) { setStep((x) => (x === null ? x : x + dir)); return; }
     hit.el.scrollIntoView({ block: "nearest", inline: "nearest" });
     const measure = () => setRect(hit.el.getBoundingClientRect());
@@ -209,6 +222,7 @@ export function WelcomeTour({ auto, lite, name }: { auto: boolean; lite: boolean
     const sideBySide = rect.width < 300 && rect.left < 280 && vw >= 1024; // sidebar laptop: bubble di kanannya
     if (sideBySide) style = { width: w, left: rect.right + 16, top: Math.min(Math.max(12, rect.top - 40), vh - 260) };
     else if (rect.bottom + 230 < vh) style = { width: w, left, top: rect.bottom + 14 };
+    else if (rect.top < 240) style = { width: w, left, bottom: 96 }; // target tinggi (mis. kartu avatar): bubble menempel di bawah layar
     else style = { width: w, left, bottom: vh - rect.top + 14 };
   }
 

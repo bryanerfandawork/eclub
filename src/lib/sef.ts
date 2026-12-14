@@ -60,7 +60,7 @@ export const SEF_STEPS: { key: SefStepKey; phase: (typeof SEF_PHASES)[number]["k
     no: 5,
     name: "Investation",
     desc: "Mengelola aset dan investasi, serta memperluas dampak.",
-    tools: [{ label: "My Progress", href: "/progress" }],
+    tools: [{ label: "Progres 30 hari", href: "/evaluasi#progres" }],
   },
 ];
 
