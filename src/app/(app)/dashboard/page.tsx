@@ -3,6 +3,9 @@ import { BadgeShelf } from "@/components/game/badge-shelf";
 import { WeekCard } from "@/components/game/week-card";
 import { SeasonCard } from "@/components/game/season-card";
 import { YearCard } from "@/components/game/year-card";
+import { AdventureTabs } from "@/components/game/adventure-tabs";
+import { FlipStage } from "@/components/avatar/flip-stage";
+import { INSIGHTS } from "@/lib/disc/insights";
 import { badgesOf } from "@/lib/badges";
 import { CharacterCard } from "@/components/avatar/character-card";
 import { getDiscResult } from "@/lib/disc/server";
@@ -99,6 +102,8 @@ export default async function DashboardPage() {
     items: shop.owned.length,
     referrals: aff?.referrals ?? 0,
   });
+  const discType = disc?.result.natural.primary;
+  const charLabel = discType ? (INSIGHTS[discType]?.tagline ?? null) : null;
   const character = <CharacterCard a={a} disc={disc} discLocked={discLimit === 0} ew={ew} ewLocked={ewLimit === 0} wheel={wheel} placement={placement} />;
 
   return (
@@ -122,7 +127,10 @@ export default async function DashboardPage() {
               </div>
             ) : (
               <>
-                <AvatarStage a={a} mood={mood} line={moodLine(mood, a.name, firstName)} feed={feed} streak={cons.streak} weekFilled={cons.weekFilled} sky={skyOf(hour)} game={game.ready ? { level: game.level.level, title: game.level.title, pct: game.level.pct, points: game.points, missionsDone: game.missions.filter((m) => m.done).length, shields: cons.shields } : undefined} hat={!!bday} growth={growth} />
+                <FlipStage
+                  back={character}
+                  front={<AvatarStage plus={av.full} charLabel={charLabel} a={a} mood={mood} line={moodLine(mood, a.name, firstName)} feed={feed} streak={cons.streak} weekFilled={cons.weekFilled} sky={skyOf(hour)} game={game.ready ? { level: game.level.level, title: game.level.title, pct: game.level.pct, points: game.points, missionsDone: game.missions.filter((m) => m.done).length, shields: cons.shields } : undefined} hat={!!bday} growth={growth} />}
+                />
                 <GrowUp a={a} stage={growth.stage} name={growth.name} emoji={growth.emoji} />
                 {!av.full && (
                   <Link href="/fitur-plus" className="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 text-sm ring-1 ring-gold/40 hover:bg-white/15">
@@ -154,15 +162,18 @@ export default async function DashboardPage() {
             <div className="space-y-6">
               {map}
 
-              {character}
-
-              {game.ready && <SeasonCard info={season.info} p={season.p} ready={season.ready} plus={shop.canBuy} />}
-
-              <YearCard y={yearCh} dreams={dreams.filter((d) => d.status !== "paused").map((d) => ({ id: d.id, title: d.title }))} />
-
-              {game.ready && <BadgeShelf badges={badges} />}
-
-              {cons.week7 && <WeekCard w={cons.week7} name={firstName} />}
+              <AdventureTabs
+                tabs={[
+                  ...(game.ready
+                    ? [
+                        { key: "lencana", label: "Lencana", emoji: "🏅", help: "Medali prestasi yang Anda kumpulkan dari kebiasaan baik, misalnya 7 hari berturut-turut atau mimpi tercapai. Lencana berikutnya dan caranya tertulis di kartu. Gratis untuk semua.", content: <BadgeShelf badges={badges} /> },
+                        { key: "musim", label: "Musim", emoji: season.info.emoji, help: "Setiap 3 bulan ada musim baru (Tanam, Tumbuh, Berbunga, Panen). Capai 3 targetnya selama musim berjalan, lalu ambil hadiah poin. Poin bisa dipakai di Toko Avatar. Jalur biasa untuk semua, jalur emas tambahan untuk Plus.", content: <SeasonCard info={season.info} p={season.p} ready={season.ready} plus={shop.canBuy} /> },
+                      ]
+                    : []),
+                  { key: "tahunan", label: "Tantangan", emoji: "🎯", help: "Pilih satu mimpi dan beri batas waktu 1, 3, atau 5 tahun. Kartu ini menunjukkan sekarang tahun ke berapa dan apakah mimpi Anda tertinggal dari waktu, supaya Anda tetap fokus. Gratis.", content: <YearCard y={yearCh} dreams={dreams.filter((d) => d.status !== "paused").map((d) => ({ id: d.id, title: d.title }))} /> },
+                  ...(cons.week7 ? [{ key: "pekan", label: "Pekan ini", emoji: "📸", help: "Ringkasan 7 hari terakhir Anda (rencana, kebiasaan, syukur, lapor uang, poin) dalam satu gambar. Tekan Bagikan untuk mengirim ke WhatsApp atau status.", content: <WeekCard w={cons.week7} name={firstName} /> }] : []),
+                ]}
+              />
 
               {nextEvent && eventDays <= 14 && (
                 <Link href="/event" className="flex items-center gap-3 rounded-2xl border border-gold/40 bg-card px-4 py-3 text-sm hover:shadow-soft">

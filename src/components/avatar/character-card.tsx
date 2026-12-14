@@ -72,8 +72,8 @@ export function CharacterCard({
   const retest = stale(ew?.created_at) || stale(wheel?.created_at) || stale(disc?.created_at);
   const filled = [disc, ew, wheel, placement].filter(Boolean).length;
   return (
-    <section id="karakter" className="scroll-mt-24 overflow-hidden rounded-3xl bg-gradient-to-br from-[#2A1416] via-brand-deep to-brand p-5 text-white shadow-soft">
-      <div className="flex items-center gap-3">
+    <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-[#2A1416] via-brand-deep to-brand p-5 text-white shadow-soft">
+      <div className="flex items-center gap-3 pr-16">
         <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl bg-white/10">
           <TemanTumbuh a={a} mood="senang" size={52} still className="mt-3" />
         </span>
@@ -82,8 +82,8 @@ export function CharacterCard({
           <p className="truncate text-lg font-extrabold">{a.name}</p>
           <p className="text-[11px] text-white/70">{filled}/4 statistik terisi</p>
         </div>
-        {retest && <span className="shrink-0 rounded-full bg-gold px-2 py-1 text-[10px] font-bold text-brand-deep">Waktunya tes ulang</span>}
-      </div>
+              </div>
+      {retest && <p className="mt-2 inline-block rounded-full bg-gold px-2 py-1 text-[10px] font-bold text-brand-deep">Waktunya tes ulang</p>}
 
       <div className="mt-4 space-y-4">
         <div>

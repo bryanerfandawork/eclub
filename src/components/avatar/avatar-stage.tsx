@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Flame, Palette, Shield, ShoppingBag } from "lucide-react";
-import { TemanTumbuh } from "./teman-tumbuh";
-import { AvatarScene } from "./avatar-scene";
+import { AvatarPlay } from "./avatar-play";
+import { CharacterTag } from "./flip-stage";
 import { FOODS, type AvatarConfig, type Feed, type Mood } from "@/lib/avatar";
 import type { Growth } from "@/lib/growth";
 
@@ -15,7 +15,7 @@ const SKY = {
 /** Panggung Teman Tumbuh di Home: avatar + suasana hati + 4 "makanan" laporan harian hari ini. */
 export type StageGame = { level: number; title: string; pct: number; points: number; missionsDone: number; shields: number };
 
-export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game, hat = false, growth }: { a: AvatarConfig; mood: Mood; line: string; feed: Feed; streak: number; weekFilled: number; sky: keyof typeof SKY; game?: StageGame; hat?: boolean; growth?: Growth }) {
+export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game, hat = false, growth, plus = false, charLabel = null }: { a: AvatarConfig; mood: Mood; line: string; feed: Feed; streak: number; weekFilled: number; sky: keyof typeof SKY; game?: StageGame; hat?: boolean; growth?: Growth; plus?: boolean; charLabel?: string | null }) {
   const fed = FOODS.filter((f) => feed[f.key]).length;
   const night = sky === "malam";
   return (
@@ -27,48 +27,49 @@ export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game
           ))}
         </div>
       )}
-      <div className="relative flex items-start justify-between gap-2">
-        <div>
+      {/* Baris atas: nama + level di kiri, 2 tombol bulat di kanan. Api & perisai di baris sendiri supaya tidak menabrak tepi (Ridha, 14 Des 2026). */}
+      <div className="relative flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
           <p className={`text-[11px] font-bold tracking-wider uppercase ${night ? "text-gold" : "text-brand"}`}>Teman Tumbuh</p>
-          <p className="text-xl font-extrabold">{a.name}</p>
-          {game && (
-            <div className="mt-1 w-40" title={`${game.pct}% menuju level ${game.level + 1}`}>
-              <p className={`text-[11px] font-bold ${night ? "text-white/85" : "text-heading/80"}`}>
-                Lv {game.level} · {game.title}
-              </p>
-              <div className={`mt-0.5 h-1.5 overflow-hidden rounded-full ${night ? "bg-white/15" : "bg-white/70"}`}>
-                <div className="h-full rounded-full bg-gold" style={{ width: `${Math.min(100, game.pct)}%` }} />
-              </div>
-              <p className={`mt-0.5 text-[10px] ${night ? "text-white/60" : "text-muted"}`}>{game.points.toLocaleString("id-ID")} poin</p>
-            </div>
-          )}
+          <p className="truncate text-xl font-extrabold">{a.name}</p>
         </div>
-        <div className="flex items-center gap-2">
-          <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${night ? "bg-white/10" : "bg-white/70"}`} title="Hari terisi berturut-turut (bolos 2 hari seminggu tidak memutus)">
-            <Flame className="h-3.5 w-3.5 text-[#E07A3F]" /> {streak} hari
-          </span>
-          {game && game.shields > 0 && (
-            <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${night ? "bg-white/10" : "bg-white/70"}`} title="Perisai api: +1 setiap minggu mencapai 5 dari 7 hari. Menjaga api saat bolos melebihi jatah libur.">
-              <Shield className="h-3.5 w-3.5 text-brand" /> {game.shields}
-            </span>
-          )}
-          <Link href="/avatar/toko" aria-label="Toko Avatar" className={`grid h-8 w-8 place-items-center rounded-full ${night ? "bg-white/10 hover:bg-white/20" : "bg-white/70 hover:bg-white"}`}>
+        <div className="flex shrink-0 items-center gap-2">
+          <Link href="/avatar/toko" aria-label="Toko Avatar" className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${night ? "bg-white/10 hover:bg-white/20" : "bg-white/70 hover:bg-white"}`}>
             <ShoppingBag className="h-4 w-4" />
           </Link>
-          <Link href="/avatar" aria-label="Ubah tampilan avatar" className={`grid h-8 w-8 place-items-center rounded-full ${night ? "bg-white/10 hover:bg-white/20" : "bg-white/70 hover:bg-white"}`}>
+          <Link href="/avatar" aria-label="Ubah tampilan avatar" className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${night ? "bg-white/10 hover:bg-white/20" : "bg-white/70 hover:bg-white"}`}>
             <Palette className="h-4 w-4" />
           </Link>
         </div>
       </div>
+      <div className="relative mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        {game && (
+          <div className="w-36" title={`${game.pct}% menuju level ${game.level + 1}`}>
+            <p className={`text-[11px] font-bold ${night ? "text-white/85" : "text-heading/80"}`}>
+              Lv {game.level} · {game.title} · {game.points.toLocaleString("id-ID")} poin
+            </p>
+            <div className={`mt-0.5 h-1.5 overflow-hidden rounded-full ${night ? "bg-white/15" : "bg-white/70"}`}>
+              <div className="h-full rounded-full bg-gold" style={{ width: `${Math.min(100, game.pct)}%` }} />
+            </div>
+          </div>
+        )}
+        <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap ${night ? "bg-white/10" : "bg-white/70"}`} title="Hari terisi berturut-turut (bolos 2 hari seminggu tidak memutus)">
+          <Flame className="h-3.5 w-3.5 text-[#E07A3F]" /> {streak} hari
+        </span>
+        {game && game.shields > 0 && (
+          <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap ${night ? "bg-white/10" : "bg-white/70"}`} title="Perisai api: +1 setiap minggu mencapai 5 dari 7 hari. Menjaga api saat bolos melebihi jatah libur.">
+            <Shield className="h-3.5 w-3.5 text-brand" /> {game.shields}
+          </span>
+        )}
+      </div>
 
-      <div className="relative mt-2 flex flex-col items-center">
+      <div className="relative mt-3 flex flex-col items-center">
+        <CharacterTag label={charLabel} night={night} />
         <div className={`relative max-w-sm rounded-2xl px-4 py-2.5 text-center text-sm font-medium shadow-soft ${night ? "bg-white/10 text-white" : "bg-white text-ink"}`}>
           {line}
           <span className={`absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 ${night ? "bg-white/10" : "bg-white"}`} />
         </div>
-        <AvatarScene sky={sky} height={200}>
-          <TemanTumbuh a={a} mood={mood} size={Math.round(140 * (growth?.scale ?? 1))} hat={hat} />
-        </AvatarScene>
+        <AvatarPlay a={a} mood={mood} size={Math.round(140 * (growth?.scale ?? 1))} hat={hat} sky={sky} plus={plus} />
         {growth && (
           <div className={`mt-1 w-full max-w-xs rounded-2xl px-3 py-2 text-center text-xs ${night ? "bg-white/10" : "bg-white/70"}`}>
             <p className="font-bold">

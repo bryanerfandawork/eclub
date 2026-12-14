@@ -12,7 +12,7 @@ export type AvatarState = {
   ready: boolean;
   gender: Gender | null;
   avatar: AvatarConfig;
-  /** Plus/Pro/Trial/admin: seluruh Peta Perjalanan terbuka (fitur paket avatar_game). */
+  /** Plus/Pro/Trial/admin: seluruh Peta Perjalanan terbuka + gerakan spesial avatar (fitur paket avatar_game). */
   full: boolean;
   /** Kunci gaya & barang yang sudah dimiliki (avatar_items, SQL 085/087). */
   owned: string[];

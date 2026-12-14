@@ -564,3 +564,9 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Musim: `src/lib/season.ts` (kunci `YYYY-Qn`, Tanam/Tumbuh/Berbunga/Panen), RPC `season_progress` (45 hari terisi, 15 hari lengkap, 20 peti) + `season_claim` (100 semua / 150 emas Plus, sekali per musim). Kartu `components/game/season-card.tsx` di Taman Tumbuh `#musim`.
 - Tantangan Tahunan: `profiles.year_challenge` {years 1|3|5, dream_id, start}; `src/lib/year-challenge.ts`; kartu `components/game/year-card.tsx` `#tahunan` (gratis). Action `setYearChallenge(0)` = hentikan.
 - Paket: semua di bawah feature `avatar_shop` (Gratis 0 = lihat/coba/terima/jalur biasa; Plus = beli, kirim, Pasar, jalur emas). Next SQL = 090.
+
+## Taman Tumbuh dirapikan (14 Des 2026, Ridha)
+- Kartu avatar: baris atas = nama + 2 tombol (toko, palet); level, api, perisai di baris sendiri (flex-wrap) supaya tidak menabrak tepi.
+- `components/avatar/avatar-play.tsx`: gerakan (CSS `tr-*` di globals.css). Gratis Lompat/Putar/Goyang; Plus (`avatar_game`, `av.full`) Salto/Joget/Terbang. Otomatis tiap 10 detik sesuai mood (lesu/sedih/lapar = menguap), hormati prefers-reduced-motion.
+- `components/avatar/flip-stage.tsx`: depan AvatarStage, belakang CharacterCard. Ketuk avatar / tulisan "Karaktermu: <tagline DISC>" untuk membalik; `#karakter` membuka sisi belakang.
+- `components/game/adventure-tabs.tsx`: Lencana, Musim, Tantangan, Pekan ini dalam tab + tombol "?" penjelasan; `#lencana/#musim/#tahunan/#pekan` membuka tab.
