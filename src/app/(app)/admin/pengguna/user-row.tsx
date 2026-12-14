@@ -42,7 +42,7 @@ const ROLES = [
   ["super_admin", "Super Admin"],
 ] as const;
 
-const d = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "–");
+const d = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short", year: "numeric" }) : "–");
 
 export function UserRow({ u, canSetRole }: { u: AdminUser; canSetRole: boolean }) {
   const [open, setOpen] = useState(false);

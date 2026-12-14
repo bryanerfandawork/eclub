@@ -40,7 +40,7 @@ export default async function WheelPage({ searchParams }: { searchParams: Promis
             <div className="flex w-full items-center justify-between">
               <p className="eyebrow">Hasil terakhir</p>
               <p className="text-xs text-muted">
-                {new Date(latest.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}
+                {new Date(latest.created_at).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
               </p>
             </div>
             <WheelChart scores={latest.scores} previous={prev?.scores} size={340} />

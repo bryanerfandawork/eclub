@@ -23,7 +23,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
     emails = Object.fromEntries(((users as { id: string; email: string }[]) ?? []).map((u) => [u.id, u.email]));
   }
   const paidTotal = rows.filter((r) => r.status === "paid").reduce((s, r) => s + r.amount, 0);
-  const d = (iso: string) => new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
+  const d = (iso: string) => new Date(iso).toLocaleString("id-ID", { weekday: "long", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
 
   return (
     <section className="card p-5 lg:p-6">

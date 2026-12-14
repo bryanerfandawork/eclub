@@ -70,7 +70,7 @@ export async function emailOrder(orderId: string, kind: "created" | "paid" | "ca
     const table = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 4px;padding:6px 16px;background:#faf6f1;border-radius:12px;">${row("Produk", esc(o.title))}${row("Kode pesanan", code)}${row("Total", idr(total))}</table>`;
     let ok = false;
     if (kind === "created") {
-      const until = new Date(o.expires_at).toLocaleString("id-ID", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
+      const until = new Date(o.expires_at).toLocaleString("id-ID", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
       ok = await sendEmail(
         to,
         `Menunggu pembayaran: ${o.title} (${code})`,

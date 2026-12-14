@@ -149,7 +149,20 @@ export function waitingFix(
 export const byPriority = (a: TeamTask, b: TeamTask) => Number(!!b.important) - Number(!!a.important) || a.plan_date.localeCompare(b.plan_date) || a.created_at.localeCompare(b.created_at);
 export type TaskComment = { id: string; task_id: string; user_id: string; body: string; created_at: string };
 export type Invite = { workspace_id: string; name: string; kind: string; inviter: string; created_at: string; icon?: string | null; kind_label?: string | null };
-export type Notice = { id: string; title: string; body: string | null; url: string | null; read_at: string | null; created_at: string };
+export type Notice = {
+  id: string;
+  title: string;
+  body: string | null;
+  url: string | null;
+  read_at: string | null;
+  created_at: string;
+  /** Pemberitahuan serupa (judul + tujuan sama) digabung jadi satu baris; ids = semua yang digabung. */
+  ids?: string[];
+  count?: number;
+};
+
+/** Kunci "serupa": judul + halaman tujuan sama. */
+const noticeKey = (n: Pick<Notice, "title" | "url">) => `${n.title.trim()}|${n.url ?? ""}`;
 
 export const ROLE_LABEL: Record<WsRole, string> = { owner: "Pemilik", admin: "Pengelola", member: "Anggota" };
 export const canManage = (r?: WsRole | null) => r === "owner" || r === "admin";
@@ -177,7 +190,7 @@ export const getTeamState = cache(async (): Promise<TeamState> => {
   const [prof, mem, unread, dreams] = await Promise.all([
     supabase.from("profiles").select("username, signup_source").eq("id", user.id).maybeSingle(),
     supabase.from("workspace_members").select("status").eq("user_id", user.id),
-    supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("read_at", null),
+    supabase.from("notifications").select("title, url").eq("user_id", user.id).is("read_at", null).limit(1000),
     supabase.from("dreams").select("id", { count: "exact", head: true }).neq("category", "Dana darurat"),
   ]);
   if (prof.error || mem.error) return EMPTY;
@@ -191,7 +204,8 @@ export const getTeamState = cache(async (): Promise<TeamState> => {
     simple: source === "invite" && (dreams.count ?? 0) === 0,
     workspaces: active,
     invites: rows.length - active,
-    unread: unread.error ? 0 : (unread.count ?? 0),
+    // Angka lonceng menghitung yang serupa sekali saja (sama seperti daftarnya).
+    unread: unread.error ? 0 : new Set(((unread.data ?? []) as Pick<Notice, "title" | "url">[]).map(noticeKey)).size,
   };
 });
 
@@ -415,11 +429,28 @@ export const whoLabel = (t: Pick<TeamTask, "assignee_id" | "helpers">, nameOf: (
   return n ? `${nameOf(t.assignee_id)} +${n}` : nameOf(t.assignee_id);
 };
 
+/**
+ * Pemberitahuan terbaru. Yang serupa (judul + tujuan sama) digabung jadi satu baris supaya lonceng tidak dobel
+ * (Ridha, 15 Des 2026). Baris gabungan memakai yang terbaru; belum dibaca bila salah satunya belum dibaca.
+ */
 export async function getNotices(limit = 20): Promise<Notice[]> {
   if (isDemoMode) return [];
   const supabase = await createClient();
-  const { data, error } = await supabase.from("notifications").select("*").order("created_at", { ascending: false }).limit(limit);
-  return error ? [] : ((data ?? []) as Notice[]);
+  const { data, error } = await supabase.from("notifications").select("*").order("created_at", { ascending: false }).limit(limit * 5);
+  if (error) return [];
+  const groups = new Map<string, Notice>();
+  for (const n of (data ?? []) as Notice[]) {
+    const g = groups.get(noticeKey(n));
+    if (!g) {
+      if (groups.size >= limit) continue;
+      groups.set(noticeKey(n), { ...n, ids: [n.id], count: 1 });
+      continue;
+    }
+    g.ids!.push(n.id);
+    g.count = (g.count ?? 1) + 1;
+    if (!n.read_at) g.read_at = null;
+  }
+  return [...groups.values()];
 }
 
 /** Nama tampil: nama lengkap (bila berisi huruf/angka), lalu @username, lalu "Anggota". */

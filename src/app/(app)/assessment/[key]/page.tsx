@@ -25,7 +25,7 @@ export default async function AssessmentPage({
   const canRetake = limit == null || recent < limit;
   const nextDate = latest && a.retakeDays ? new Date(new Date(latest.created_at).getTime() + a.retakeDays * 86_400_000) : null;
   const due = nextDate ? nextDate <= new Date() : false;
-  const fmt = (d: Date | string) => new Date(d).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+  const fmt = (d: Date | string) => new Date(d).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const avg = (sc: Record<string, number>) => Math.round((a.dimensions.reduce((t, d) => t + (sc[d.key] ?? 0), 0) / a.dimensions.length) * 10) / 10;
 
   return (

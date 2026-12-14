@@ -5,7 +5,7 @@ import { deleteFile, eclubToken } from "./drive-eclub";
 
 type Row = { id: string; drive_id: string; owner_id: string; kind: string; workspace_id: string | null; tx_id: string | null; delete_after: string; reminded_at: string | null; reminded2_at: string | null; backed_up_at: string | null; backup_url: string | null };
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "long", timeZone: "Asia/Jakarta" });
+const day = (iso: string) => new Date(iso).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Jakarta" });
 
 /**
  * Harian (cron pagi): hubungkan bukti ke tugas/transaksi, kirim pengingat sebelum dihapus,

@@ -93,7 +93,7 @@ export default async function TagihanPage({ searchParams }: { searchParams: Prom
               <li key={d.id} className="flex justify-between gap-3">
                 <span className="truncate text-ink">{isLent(d) ? "🤲" : "🧾"} {d.name}</span>
                 <span className="shrink-0 font-semibold text-heading">
-                  {rupiah(dueAmount(d))} · {new Date(nextDue(d, today) + "T00:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short" })}
+                  {rupiah(dueAmount(d))} · {new Date(nextDue(d, today) + "T00:00:00").toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short" })}
                 </span>
               </li>
             ))}

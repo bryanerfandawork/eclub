@@ -15,7 +15,7 @@ import { ChecklistEditor, ChecklistTemplates } from "@/components/team/templates
 import { accPerTask, canManage, getTemplates, getTask, isLate, levelName, onTask, personName, waitingFix } from "@/lib/team";
 import { repeatStats, ruleLabel } from "@/lib/repeat";
 import { RunDots, runsOf } from "@/components/team/repeat-card";
-import { tanggalPendek, todayJakarta } from "@/lib/format";
+import { tanggalPendek, todayJakarta, waktuWib } from "@/lib/format";
 import { checkable, groupItems, headText, isHead } from "@/lib/checklist";
 import { PROOF_KINDS, plainTitle, proofKindOf } from "@/lib/proof";
 import { ItemProofForm, ProofView } from "@/components/team/item-proof";
@@ -32,7 +32,7 @@ import { safeHref } from "@/lib/safe-path";
 export const metadata = { title: "Tugas" };
 
 const STATUS = { open: "Berjalan", done: "Selesai", closed: "Dibatalkan", review: "Menunggu ACC" } as const;
-const waktu = (iso: string) => new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
+const waktu = waktuWib;
 
 export default async function TaskPage({ params, searchParams }: { params: Promise<{ id: string; taskId: string }>; searchParams: Promise<{ selesai?: string; belum?: string; bukti?: string; uang?: string; rangkuman?: string }> }) {
   const [{ id, taskId }, sp] = await Promise.all([params, searchParams]);

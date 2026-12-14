@@ -191,7 +191,7 @@ export function revText(key: string, v: unknown): string {
   if (v === null || v === undefined || v === "") return "";
   if (key === "secret") return v ? "Ya" : "Tidak";
   if (key === "started_at" || key === "ended_at") return `${timeOf(String(v)).replace(":", ".")} WIB`;
-  if (key === "meet_date") return new Date(`${v}T00:00:00Z`).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  if (key === "meet_date") return new Date(`${v}T00:00:00Z`).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   return String(v);
 }
 

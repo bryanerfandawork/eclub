@@ -83,7 +83,7 @@ export function ago(iso: string) {
   if (h < 24) return `${h} jam lalu`;
   const d = Math.floor(h / 24);
   if (d < 7) return `${d} hari lalu`;
-  return new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "short" });
+  return new Date(iso).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short" });
 }
 
 export type MiniPost = { id: string; kind: string; body: string; author_name: string | null; created_at: string };

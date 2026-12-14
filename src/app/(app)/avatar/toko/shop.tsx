@@ -65,7 +65,7 @@ export function ShopView({ a, shop }: { a: AvatarConfig; shop: AvatarShop }) {
   const [claimed, setClaimed] = useState(shop.setsClaimed);
   const [zoom, setZoom] = useState<{ a: AvatarConfig; title: string; sub?: string; move?: string } | null>(null);
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
-  const tgl = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+  const tgl = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short", year: "numeric" });
 
   const doGift = (key: string, form: HTMLFormElement) => {
     const fd = new FormData(form);

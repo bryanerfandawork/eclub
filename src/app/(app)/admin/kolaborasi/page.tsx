@@ -37,7 +37,7 @@ export default async function AdminKolaborasi() {
                   <b className="text-heading">{r.name}</b>
                   {r.organization && <span className="text-muted"> · {r.organization}</span>}
                   <span className="block text-xs text-muted">
-                    {KIND[r.kind]} {r.participants ? `· ${r.participants} peserta` : ""} {r.city ? `· ${r.city}` : ""} · {new Date(r.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short" })}
+                    {KIND[r.kind]} {r.participants ? `· ${r.participants} peserta` : ""} {r.city ? `· ${r.city}` : ""} · {new Date(r.created_at).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short" })}
                   </span>
                   {r.message && <span className="mt-1 block text-ink">“{r.message}”</span>}
                 </span>

@@ -41,7 +41,7 @@ export default async function CertPage({ params }: { params: Promise<{ step: str
             phase={phaseName(s.phase)}
             no={s.no}
             code={cert.code}
-            issued={new Date(cert.issued_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" })}
+            issued={new Date(cert.issued_at).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" })}
           />
           <p className="mt-4 text-center text-xs text-muted print:hidden">Tip: saat mencetak, pilih orientasi “Landscape” lalu “Simpan sebagai PDF”. Nama mengikuti profil Anda saat sertifikat diterbitkan.</p>
         </>

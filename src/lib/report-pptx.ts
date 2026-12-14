@@ -8,7 +8,7 @@ import { LOGO_JPG } from "./report-logo";
 const C = { brand: "8B2220", deep: "6B1817", gold: "C6A15B", goldSoft: "F4ECDC", paper: "FAF7F5", line: "ECE5E1", ink: "2F2A29", heading: "2A1D1C", muted: "766D6A", success: "2F7D5B", danger: "C2410C", white: "FFFFFF" };
 const FONT = "Calibri";
 const rp = (n: number) => `${n < 0 ? "-" : ""}Rp${Math.abs(Math.round(n)).toLocaleString("id-ID")}`;
-const tgl = (d: string | null) => (d ? new Date(d + "T00:00:00Z").toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: "UTC" }) : "-");
+const tgl = (d: string | null) => (d ? new Date(d + "T00:00:00Z").toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" }) : "-");
 const chunk = <T,>(l: T[], n: number) => Array.from({ length: Math.ceil(l.length / n) }, (_, i) => l.slice(i * n, i * n + n));
 
 export async function reportPptx(r: ActivityReport): Promise<Buffer> {

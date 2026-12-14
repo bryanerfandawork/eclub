@@ -3,6 +3,7 @@
 import { safe } from "@/lib/safe-action";
 import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
+import { waktuWib } from "@/lib/format";
 import { Loader2, MapPin } from "lucide-react";
 import { proveItem } from "@/app/actions/team";
 import { DriveField, LinkCheckInput } from "@/components/drive-field";
@@ -17,7 +18,7 @@ export function ProofView({ kind, value, at, small = false }: { kind: string | n
   const k = kind && kind in PROOF_KINDS ? PROOF_KINDS[kind as ProofKind] : null;
   const href = proofHref(kind, value);
   const thumb = kind === "foto" ? driveThumb(value) : null;
-  const when = at ? new Date(at).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }) : null;
+  const when = at ? waktuWib(at) : null;
   const text = proofText(kind, value);
   return (
     <span className={`mt-1 flex items-start gap-2 rounded-lg bg-success/5 px-2 py-1.5 no-underline ${small ? "text-[11px]" : "text-xs"}`}>

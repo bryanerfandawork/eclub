@@ -79,7 +79,7 @@ export default async function AdminPush() {
                   <span className="block text-xs text-muted">
                     {AUD[r.audience]}
                     {r.regency ? ` · ${regencyName(r.regency)}` : r.province ? ` · ${provinceName(r.province)}` : ""}
-                    {r.send_on ? ` · ${new Date(r.send_on + "T00:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}` : ""}
+                    {r.send_on ? ` · ${new Date(r.send_on + "T00:00:00").toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short", year: "numeric" })}` : ""}
                     {r.replace_morning ? " · ganti penyemangat pagi" : ""}
                   </span>
                 </span>

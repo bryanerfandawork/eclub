@@ -67,7 +67,7 @@ export function dueLabel(due: string | null, today: string) {
   if (n === 0) return { text: "Jatuh tempo hari ini", tone: "danger" as const };
   if (n === 1) return { text: "Jatuh tempo besok", tone: "warn" as const };
   if (n <= 7) return { text: `${n} hari lagi`, tone: "warn" as const };
-  return { text: new Date(due + "T00:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short" }), tone: "muted" as const };
+  return { text: new Date(due + "T00:00:00").toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short" }), tone: "muted" as const };
 }
 
 /** Cicilan per bulan semua tagihan aktif (yang punya jadwal bulanan). */

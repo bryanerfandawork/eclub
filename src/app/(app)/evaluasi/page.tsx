@@ -218,7 +218,7 @@ export default async function EvaluasiPage() {
                   const a = r.answers;
                   return (
                     <li key={r.id} className="text-sm">
-                      <p className="text-xs text-muted">{new Date(r.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "long" })}</p>
+                      <p className="text-xs text-muted">{new Date(r.created_at).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}</p>
                       <p className="text-ink">✓ {a.win}</p>
                       <p className="text-muted">→ {a.focus}</p>
                     </li>

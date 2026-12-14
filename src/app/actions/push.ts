@@ -77,7 +77,7 @@ export async function adminSendBroadcast(_: FormState, formData: FormData): Prom
     const { error } = await supabase.from("push_broadcasts").insert(row);
     if (error) return { error: "Gagal menyimpan. Pastikan SQL tahap 16 sudah dijalankan." };
     revalidatePath("/admin/notifikasi");
-    return { message: `Dijadwalkan untuk pagi ${new Date(when + "T00:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "long" })} (07.00 WIB).` };
+    return { message: `Dijadwalkan untuk pagi ${new Date(when + "T00:00:00").toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })} (07.00 WIB).` };
   }
   const subs = await subsFor(admin, audience, regency, province);
   const n = await sendPushToSubs(admin, subs, { title, body, url, tag: "broadcast" });

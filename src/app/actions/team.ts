@@ -720,11 +720,19 @@ export async function myNotices(): Promise<import("@/lib/team").Notice[]> {
   return getNotices(20);
 }
 
-/** Tandai satu pemberitahuan dibaca (saat diklik). */
-export async function readNotice(id: string) {
-  if (isDemoMode || !id) return;
+/** Tandai satu pemberitahuan dibaca (saat diklik). Baris gabungan: semua yang serupa ikut dibaca. */
+export async function readNotice(id: string | string[]) {
+  const ids = (Array.isArray(id) ? id : [id]).filter((x) => typeof x === "string" && isId(x)).slice(0, 100);
+  if (isDemoMode || !ids.length) return;
   const { supabase, uid } = await me();
-  await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("id", id).eq("user_id", uid).is("read_at", null);
+  const now = new Date().toISOString();
+  await supabase.from("notifications").update({ read_at: now }).in("id", ids).eq("user_id", uid).is("read_at", null);
+  // Yang serupa tapi lebih lama (di luar daftar) ikut dibaca, supaya angka lonceng tidak tertinggal.
+  const { data: n } = await supabase.from("notifications").select("title, url").eq("id", ids[0]).eq("user_id", uid).maybeSingle();
+  if (n?.title) {
+    const q = supabase.from("notifications").update({ read_at: now }).eq("user_id", uid).eq("title", n.title).is("read_at", null);
+    await (n.url ? q.eq("url", n.url) : q.is("url", null));
+  }
   revalidatePath("/", "layout");
 }
 

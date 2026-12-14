@@ -85,7 +85,7 @@ export function suggestSplit(dreams: DreamLite[], net: number, today: string) {
 }
 
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
-const tgl = (d: string) => new Date(d + "T00:00:00Z").toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const tgl = (d: string) => new Date(d + "T00:00:00Z").toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 export const DEFAULT_REMINDER = `Selamat {waktu}, Bapak/Ibu {pic}. Semoga sehat dan lancar selalu 🙏
 
