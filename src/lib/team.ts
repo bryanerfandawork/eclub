@@ -289,17 +289,50 @@ export async function getWorkspace(id: string) {
   };
 }
 
+/**
+ * Satu tugas + data aktivitas yang dibutuhkan halaman tugas.
+ * Kecepatan (14 Des): TIDAK memuat semua tugas/checklist/komentar aktivitas (bisa ribuan baris tugas rutin),
+ * cukup tugas ini, riwayat tugas rutinnya (bila rutin), orang, tahapan, target, dan aturan rutin. Semua bersamaan.
+ */
 export async function getTask(wsId: string, taskId: string) {
-  const base = await getWorkspace(wsId);
-  if (!base) return null;
-  const task = base.tasks.find((t) => t.id === taskId);
-  if (!task) return null;
+  if (isDemoMode || !/^[0-9a-f-]{36}$/.test(wsId) || !/^[0-9a-f-]{36}$/.test(taskId)) return null;
+  const { user } = await getMe();
+  if (!user) return null;
+  await runRepeats();
   const supabase = await createClient();
-  const [{ data }, it] = await Promise.all([
+  const [{ data: ws }, { data: people }, { data: task }, sec, gl, rp, { data: list }, it] = await Promise.all([
+    supabase.from("workspaces").select("*").eq("id", wsId).maybeSingle(),
+    supabase.rpc("ws_people", { p_ws: wsId }),
+    supabase.from("ws_tasks").select("*").eq("id", taskId).eq("workspace_id", wsId).maybeSingle(),
+    supabase.from("ws_sections").select("*").eq("workspace_id", wsId).eq("archived", false).order("sort").order("created_at"),
+    supabase.from("ws_goals").select("*").eq("workspace_id", wsId).neq("status", "dropped").order("created_at"),
+    supabase.from("ws_repeats").select("*").eq("workspace_id", wsId).order("active", { ascending: false }).order("created_at"),
     supabase.from("ws_comments").select("*").eq("task_id", taskId).order("created_at").limit(300),
     supabase.from("ws_task_items").select("*").eq("task_id", taskId).order("sort").order("created_at"),
   ]);
-  return { ...base, task, list: (data ?? []) as TaskComment[], taskItems: it.error ? null : ((it.data ?? []) as TaskItem[]) };
+  if (!ws || !task) return null;
+  const ppl = (people ?? []) as Person[];
+  const me = ppl.find((p) => p.user_id === user.id && p.status === "active");
+  if (!me) return null;
+  const t = task as TeamTask;
+  // Riwayat tugas rutin ini saja (untuk "konsisten x hari"), bukan semua tugas aktivitas.
+  const runs = t.repeat_id
+    ? (((await supabase.from("ws_tasks").select("*").eq("workspace_id", wsId).eq("repeat_id", t.repeat_id).order("repeat_date", { ascending: false }).limit(400)).data ?? []) as TeamTask[])
+    : [t];
+  return {
+    ws: ws as Workspace & { dream_id?: string | null },
+    people: ppl,
+    role: (me.role === "admin" && me.plus === false ? "member" : me.role) as WsRole,
+    me: user.id,
+    tasks: runs.some((r) => r.id === t.id) ? runs : [t, ...runs],
+    collab: "require_proof" in (ws as object),
+    sections: sec.error ? null : ((sec.data ?? []) as Section[]),
+    repeats: rp.error ? null : ((rp.data ?? []) as RepeatRule[]).map((r) => ({ ...r, items: Array.isArray(r.items) ? r.items.map(String) : [], days: (r.days ?? []).map(Number) })),
+    goals: gl.error ? [] : ((gl.data ?? []) as Goal[]).map((g) => ({ ...g, target_value: g.target_value === null ? null : Number(g.target_value), current_value: Number(g.current_value) })),
+    task: t,
+    list: (list ?? []) as TaskComment[],
+    taskItems: it.error ? null : ((it.data ?? []) as TaskItem[]),
+  };
 }
 
 export type MyTeamTask = TeamTask & { ws_name: string; comments: number };

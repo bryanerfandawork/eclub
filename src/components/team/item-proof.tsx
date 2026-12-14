@@ -1,5 +1,6 @@
 "use client";
 
+import { safe } from "@/lib/safe-action";
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { Loader2, MapPin } from "lucide-react";
@@ -44,7 +45,7 @@ export function ProofView({ kind, value, at, small = false }: { kind: string | n
 
 /** Isian bukti satu poin. Simpan = poin otomatis tercentang. */
 export function ItemProofForm({ ws, task, id, kind, value, wsName, label, taskTitle }: { ws: string; task: string; id: string; kind: ProofKind; value?: string | null; wsName: string; label: string; taskTitle?: string }) {
-  const [state, action] = useActionState<FormState, FormData>(proveItem, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(proveItem), undefined);
   const k = PROOF_KINDS[kind];
   const [loc, setLoc] = useState(kind === "lokasi" ? (value ?? "") : "");
   const [locBusy, setLocBusy] = useState(false);

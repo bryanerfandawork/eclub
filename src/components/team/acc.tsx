@@ -1,5 +1,6 @@
 "use client";
 
+import { safe } from "@/lib/safe-action";
 import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import { accDecide, accDecideMany, accEdit, lateDecide, saveApproval, saveLateDays } from "@/app/actions/team-acc";
@@ -12,7 +13,7 @@ type Opt = { id: string; name: string };
 
 /** Atasan: ✅ Setujui atau ↩️ Kembalikan + catatan (SQL 066). */
 export function AccDecideForm({ task }: { task: string }) {
-  const [state, action] = useActionState<FormState, FormData>(accDecide, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(accDecide), undefined);
   const [back, setBack] = useState(false);
   if (state?.message) return <p className="rounded-xl bg-success/10 px-3.5 py-2.5 text-sm font-semibold text-success">{state.message}</p>;
   return (
@@ -52,7 +53,7 @@ export function AccDecideForm({ task }: { task: string }) {
 
 /** Atasan: ubah catatan pengerjaan / link bukti sebelum menyetujui (SQL 075). */
 export function AccEditForm({ task, note, link }: { task: string; note?: string | null; link?: string | null }) {
-  const [state, action] = useActionState<FormState, FormData>(accEdit, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(accEdit), undefined);
   const [open, setOpen] = useState(false);
   if (!open)
     return (
@@ -88,7 +89,7 @@ export function AccEditForm({ task, note, link }: { task: string; note?: string 
  * Bar ini menghitung yang dicentang, bisa "Pilih semua", lalu menyetujui semuanya.
  */
 export function AccBulkBar({ total }: { total: number }) {
-  const [state, action] = useActionState<FormState, FormData>(accDecideMany, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(accDecideMany), undefined);
   const [n, setN] = useState(0);
   useEffect(() => {
     const count = () => setN(document.querySelectorAll<HTMLInputElement>('input[form="acc-bulk"]:checked').length);
@@ -141,7 +142,7 @@ export function AccSettingsForm({
   level: string;
   plus: boolean;
 }) {
-  const [state, action] = useActionState<FormState, FormData>(saveApproval, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(saveApproval), undefined);
   const [m, setM] = useState(mode);
   if (!plus && mode === "off")
     return (
@@ -229,7 +230,7 @@ export function AccSettingsForm({
 
 /** Atasan, tugas rutin yang lewat harinya (SQL 077): ✅ Terima saja atau ↩️ Minta lengkapi (catatan opsional). */
 export function LateDecideForm({ task, compact = false }: { task: string; compact?: boolean }) {
-  const [state, action] = useActionState<FormState, FormData>(lateDecide, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(lateDecide), undefined);
   const [ask, setAsk] = useState(false);
   if (state?.message) return <p className="rounded-xl bg-success/10 px-3.5 py-2.5 text-sm font-semibold text-success">{state.message}</p>;
   const sz = compact ? "px-3 py-1.5 text-xs" : "px-4 py-2 text-sm";
@@ -270,7 +271,7 @@ export function LateDecideForm({ task, compact = false }: { task: string; compac
 
 /** Pemilik / Pengelola: tenggat menyelesaikan tugas rutin yang belum beres di harinya (SQL 077). */
 export function LateDaysForm({ ws, value }: { ws: string; value: number }) {
-  const [state, action] = useActionState<FormState, FormData>(saveLateDays, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(saveLateDays), undefined);
   return (
     <form action={action} className="mt-3 rounded-xl bg-paper p-3">
       <input type="hidden" name="ws" value={ws} />

@@ -1,5 +1,6 @@
 "use client";
 
+import { safe } from "@/lib/safe-action";
 import { useActionState, useState } from "react";
 import { requestParent, splitGoal } from "@/app/actions/team-induk";
 import { SubmitButton } from "@/components/submit-button";
@@ -10,7 +11,7 @@ type Opt = { id: string; name: string };
 
 /** Pemilik aktivitas anak: pilih aktivitas induk (yang ia ikuti) atau tempel kode/tautan undangan induk. */
 export function ParentLinkForm({ ws, choices }: { ws: string; choices: Opt[] }) {
-  const [state, action] = useActionState<FormState, FormData>(requestParent, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(requestParent), undefined);
   const [mode, setMode] = useState<"pilih" | "kode">(choices.length ? "pilih" : "kode");
   if (state?.message) return <p className="rounded-xl bg-success/10 px-3.5 py-2.5 text-sm text-success">{state.message}</p>;
   return (
@@ -50,7 +51,7 @@ export function ParentLinkForm({ ws, choices }: { ws: string; choices: Opt[] }) 
 
 /** Pimpinan: bagi satu target induk ke satu tim di bawah. */
 export function GoalSplitForm({ ws, goals, teams }: { ws: string; goals: (Opt & { unit: string | null; numeric: boolean })[]; teams: Opt[] }) {
-  const [state, action] = useActionState<FormState, FormData>(splitGoal, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(splitGoal), undefined);
   const [goal, setGoal] = useState(goals[0]?.id ?? "");
   const [open, setOpen] = useState(false);
   const g = goals.find((x) => x.id === goal);

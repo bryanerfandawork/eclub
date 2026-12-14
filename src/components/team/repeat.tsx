@@ -1,5 +1,6 @@
 "use client";
 
+import { safe } from "@/lib/safe-action";
 import { useActionState, useState } from "react";
 import { saveRepeat } from "@/app/actions/team";
 import { AccCheckbox } from "@/components/team/forms";
@@ -179,7 +180,7 @@ export function RepeatRuleForm({
   level: string;
   templates: ChecklistTpl[];
 }) {
-  const [state, action] = useActionState<FormState, FormData>(saveRepeat, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(saveRepeat), undefined);
   return (
     <form action={action} className="space-y-3">
       <input type="hidden" name="ws" value={ws} />

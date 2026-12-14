@@ -1,5 +1,6 @@
 "use client";
 
+import { safe } from "@/lib/safe-action";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown, GripVertical } from "lucide-react";
 import { applyActivityTemplate, applyChecklistTemplate, deleteTemplate, saveActivityTemplate, saveChecklist, saveChecklistTemplate } from "@/app/actions/team-templates";
@@ -20,7 +21,7 @@ export function ChecklistEditor({ ws, task, items, children }: { ws: string; tas
   const [rows, setRows] = useState<Item[]>(items);
   const [drag, setDrag] = useState<number | null>(null);
   const refs = useRef<(HTMLLIElement | null)[]>([]);
-  const [state, action] = useActionState<FormState, FormData>(saveChecklist, undefined);
+  const [state, action] = useActionState<FormState, FormData>(safe(saveChecklist), undefined);
 
   useEffect(() => {
     if (state?.message) setEditing(false);
@@ -122,8 +123,8 @@ export function ChecklistEditor({ ws, task, items, children }: { ws: string; tas
 
 /** Simpan checklist jadi template + pakai template checklist. */
 export function ChecklistTemplates({ ws, task, templates, canSave }: { ws: string; task: string; templates: Tpl[]; canSave: boolean }) {
-  const [saveState, saveAction] = useActionState<FormState, FormData>(saveChecklistTemplate, undefined);
-  const [useState_, useAction] = useActionState<FormState, FormData>(applyChecklistTemplate, undefined);
+  const [saveState, saveAction] = useActionState<FormState, FormData>(safe(saveChecklistTemplate), undefined);
+  const [useState_, useAction] = useActionState<FormState, FormData>(safe(applyChecklistTemplate), undefined);
   return (
     <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-3 text-sm">
       {templates.length > 0 && (
@@ -179,8 +180,8 @@ export function ActivityTemplates({
   today: string;
   level: string;
 }) {
-  const [saveState, saveAction] = useActionState<FormState, FormData>(saveActivityTemplate, undefined);
-  const [applyState, applyAction] = useActionState<FormState, FormData>(applyActivityTemplate, undefined);
+  const [saveState, saveAction] = useActionState<FormState, FormData>(safe(saveActivityTemplate), undefined);
+  const [applyState, applyAction] = useActionState<FormState, FormData>(safe(applyActivityTemplate), undefined);
   return (
     <section className="card p-5" id="template">
       <h2 className="font-bold text-heading">📦 Template</h2>
