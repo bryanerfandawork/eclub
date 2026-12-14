@@ -58,10 +58,30 @@ export function pushUsers(users: (string | null | undefined)[], title: string, b
 export async function notifyAcc(task: string, actor?: string) {
   const supabase = actor ? createAdminClient() : await createClient();
   if (!supabase) return false;
-  const { data: t } = await supabase.from("ws_tasks").select("title, status, workspaces(name)").eq("id", task).maybeSingle();
+  const { data: t } = await supabase.from("ws_tasks").select("title, status, workspace_id, workspaces(name)").eq("id", task).maybeSingle();
   if (!t || t.status !== "review") return false;
   const { data: to } = await supabase.rpc("ws_acc_notify", { p_task: task, p_actor: actor ?? null });
   const ws = (t.workspaces as unknown as { name: string } | null)?.name ?? "Aktivitas";
-  if (Array.isArray(to) && to.length) pushUsers(to as string[], `🟡 Perlu ACC · ${ws}`, `${t.title}. Cek lalu setujui atau kembalikan.`, "/today#acc", `acc-${task}`);
+  if (Array.isArray(to) && to.length) {
+    const { members, others } = await splitMembers(t.workspace_id as string, to as string[]);
+    const title = `🟡 Perlu ACC · ${ws}`;
+    const body = `${t.title}. Cek lalu setujui atau kembalikan.`;
+    pushUsers(members, title, body, taskUrl(t.workspace_id as string, task), `acc-${task}`);
+    pushUsers(others, title, body, "/today#acc", `acc-${task}`);
+  }
   return true;
+}
+
+export const taskUrl = (ws: string, task: string) => `/tim/${ws}/tugas/${task}`;
+
+/**
+ * Anggota aktivitas bisa membuka kartu tugasnya; atasan dari Aktivitas Induk (bukan anggota) tidak,
+ * jadi mereka tetap diarahkan ke daftar "Perlu ACC" di Hari ini. Sama seperti ws_notice_url (SQL 094).
+ */
+export async function splitMembers(ws: string, users: string[]) {
+  const admin = createAdminClient();
+  if (!admin || !users.length) return { members: [] as string[], others: users };
+  const { data } = await admin.from("workspace_members").select("user_id").eq("workspace_id", ws).eq("status", "active").in("user_id", users);
+  const set = new Set((data ?? []).map((r) => r.user_id as string));
+  return { members: users.filter((u) => set.has(u)), others: users.filter((u) => !set.has(u)) };
 }
