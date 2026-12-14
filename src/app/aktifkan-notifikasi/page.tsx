@@ -13,9 +13,10 @@ import { safePath } from "@/lib/safe-path";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Aktifkan penyemangat pagi" };
 
-export default async function EnablePushPage() {
+export default async function EnablePushPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const [profile, placed, vapid] = await Promise.all([getProfile(), getAssessmentResults(PLACEMENT_KEY, 1), isDemoMode ? null : getVapidPublicKey()]);
-  const saved = (await cookies()).get("eclub_next")?.value;
+  // ?next= = halaman tempat pengguna tadi berada (dari PushHeal). Kalau tidak ada, pakai cookie lama.
+  const saved = (await searchParams).next || (await cookies()).get("eclub_next")?.value;
   const next = safePath(saved);
   const team = next.startsWith("/gabung/");
   if (!isDemoMode) {

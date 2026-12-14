@@ -5,28 +5,11 @@ import { useRouter } from "next/navigation";
 import { Bell, ExternalLink, Loader2 } from "lucide-react";
 import { savePushSubscription, skipPushStep, testPushToMe } from "@/app/actions/push";
 import { addPushDismiss, chromeIntentUrl, clearPushDismiss, isAndroid, isInAppBrowser, isIos, isStandalone, pushDismissCount } from "@/lib/browser";
+import { Timeout, freshSubscription, within } from "@/lib/push-client";
 import { NotifUnblockGuide } from "@/components/notif-unblock-guide";
 import { IosPushGuide } from "@/components/ios-push-guide";
 
 type State = "loading" | "ready" | "ios-install" | "unsupported" | "inapp" | "denied" | "no-popup";
-
-function b64ToUint8(base64: string) {
-  const pad = "=".repeat((4 - (base64.length % 4)) % 4);
-  const raw = atob((base64 + pad).replace(/-/g, "+").replace(/_/g, "/"));
-  return Uint8Array.from(raw, (c) => c.charCodeAt(0));
-}
-
-/** Langkah browser yang kadang tidak pernah selesai (mis. Chrome laptop, izin notifikasi macOS mati): batasi waktunya. */
-class Timeout extends Error {}
-function within<T>(p: Promise<T>, ms: number): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const t = setTimeout(() => reject(new Timeout()), ms);
-    p.then(
-      (v) => (clearTimeout(t), resolve(v)),
-      (e) => (clearTimeout(t), reject(e)),
-    );
-  });
-}
 
 export function EnablePush({ publicKey, next }: { publicKey: string | null; next: string }) {
   const router = useRouter();
@@ -73,6 +56,16 @@ export function EnablePush({ publicKey, next }: { publicKey: string | null; next
     };
   }, []);
 
+  // Izin HP sudah diberikan sebelumnya: langsung sambungkan, tidak perlu tekan tombol.
+  const [auto, setAuto] = useState(false);
+  useEffect(() => {
+    if (state === "ready" && !auto && Notification.permission === "granted") {
+      setAuto(true);
+      enable();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state, auto]);
+
   async function enable() {
     setBusy(true);
     setMsg("");
@@ -91,19 +84,8 @@ export function EnablePush({ publicKey, next }: { publicKey: string | null; next
       clearPushDismiss();
       if (!publicKey) return setMsg("Server notifikasi belum siap. Coba muat ulang halaman sebentar lagi.");
       step = "sub";
-      const reg = await within(
-        (async () => {
-          if (!(await navigator.serviceWorker.getRegistration())) await navigator.serviceWorker.register("/sw.js");
-          // Pakai pendaftaran yang sudah aktif, supaya langganan push tidak menunggu selamanya.
-          const ready = await navigator.serviceWorker.ready;
-          return ready;
-        })(),
-        20000,
-      );
-      const sub = await within(
-        (async () => (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToUint8(publicKey) })))(),
-        20000,
-      );
+      // Server belum punya langganan akun ini: buat langganan baru (yang lama di browser bisa sudah mati).
+      const sub = await freshSubscription(publicKey);
       const r = await within(savePushSubscription(JSON.parse(JSON.stringify(sub)), navigator.userAgent), 20000);
       if (!r.ok) return setMsg(r.error ?? "Gagal mengaktifkan. Coba lagi.");
       // Notifikasi uji tidak perlu ditunggu.

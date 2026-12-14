@@ -594,3 +594,8 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Kalimat tetap di Toko & Tukar Koleksi: "Poin dan barang koleksi hanya untuk main di EClub, tidak bisa diuangkan."
 - SQL 092_tukar_koleksi: salinan `avatar_buy`, `market_list`, `market_buy`, `gift_market_guard` dari 089 dengan teks pesan/notifikasi baru (link notifikasi -> /avatar/tukar). Logika & tabel sama. Next SQL = 093.
 - Aturan untuk fitur baru: jangan pakai kata jual/beli/harga rupiah untuk poin & koleksi.
+
+## Gerbang notifikasi tidak lagi melempar keluar halaman (14 Des, tanpa SQL)
+- Masalah: langganan push akun bisa hilang dari `push_subscriptions` (dihapus `sendPushToSubs` saat 404/410). Render ulang layout berikutnya (mis. setelah ubah catatan uang keluar) langsung `redirect("/aktifkan-notifikasi")` walau HP masih memberi izin, dan setelah itu tidak kembali ke halaman semula.
+- Sekarang layout `(app)` merender `components/push-heal.tsx`: izin HP sudah "granted" → buat langganan baru (`freshSubscription` di `lib/push-client.ts`, unsubscribe yang lama dulu) + simpan + `router.refresh()`, tetap di halaman yang sama. Belum ada izin / gagal → `/aktifkan-notifikasi?next=<halaman tadi>`.
+- Halaman aktivasi: `?next=` diutamakan dari cookie `eclub_next`; bila izin sudah granted, tersambung otomatis tanpa tekan tombol.

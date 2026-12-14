@@ -12,6 +12,8 @@ import { getMe } from "@/lib/me";
 import { getTeamState } from "@/lib/team";
 import { isLite } from "@/lib/lite";
 import { hasShop, isBusinessOwner } from "@/lib/shop-server";
+import { getVapidPublicKey } from "@/lib/push";
+import { PushHeal } from "@/components/push-heal";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   // Kecepatan (13 Des): semua yang dibutuhkan menu diambil bersamaan dalam satu gelombang.
@@ -38,7 +40,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     // Data diri wajib (WA, tanggal lahir, domisili) sebelum memakai fitur apa pun. Admin dikecualikan.
     if (!isAdmin(account.role) && b && (!b.whatsapp || !b.birth_date || !b.regency)) redirect("/lengkapi");
     // Notifikasi HP wajib diaktifkan, kecuali perangkat tidak mendukung / izin diblokir (cookie dari halaman aktivasi).
-    if (push && !push.error && !push.count) redirect("/aktifkan-notifikasi");
+    // Bukan redirect langsung: kalau HP sudah memberi izin, PushHeal menyambungkan ulang diam-diam dan tetap di halaman ini
+    // (mis. setelah menyimpan perubahan catatan keuangan). Belum ada izin → halaman aktivasi, lalu kembali ke sini.
+    if (push && !push.error && !push.count) return <PushHeal publicKey={await getVapidPublicKey()} />;
   }
   // Tampilan Sederhana untuk akun Gratis (lite). Trial Plus = plan "plus", jadi otomatis melihat tampilan lengkap.
   // Tur sambutan Salsa: otomatis sekali untuk akun baru (≤ 14 hari), bukan admin. Selalu bisa diputar ulang dari Pusat Informasi.
