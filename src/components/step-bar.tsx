@@ -60,7 +60,7 @@ export function notifySaved() {
 /**
  * Penunjuk "Langkah X dari 5" di atas setiap fitur, supaya fitur terasa satu perjalanan.
  * Hanya untuk setup awal: setelah 5 Langkah selesai, tidak tampil lagi di halaman mana pun
- * (memperbarui langkah tetap bisa lewat kartu "Perbarui perjalanan Anda" di Home).
+ * (memperbarui langkah tetap bisa lewat kartu "Perbarui perjalanan Anda" di Profil).
  */
 export function StepBar() {
   const path = usePathname();

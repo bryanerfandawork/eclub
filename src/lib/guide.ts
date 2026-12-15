@@ -418,7 +418,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "kredit-ai", section: "pro", title: "Kredit AI", plan: "pro", href: "/beli/kredit",
     summary: "Pro AI mendapat kredit bulanan. Habis sebelum bulan berganti? Tambah kredit.",
-    steps: ["1 pesan chat atau 1 foto nota = 1 kredit. Coach dan Rapor AI lebih banyak.", "Sisa kredit terlihat di halaman asisten.", "Tambah lewat Beli kredit AI."],
+    steps: ["1 pesan chat atau 1 foto nota = 1 kredit. Coach dan Rapor AI lebih banyak.", "Sisa kredit terlihat di halaman asisten.", "Tambah lewat tombol Tambah Kredit AI."],
     kw: "kredit token kuota habis ai",
   },
   // ---------- Akun & paket ----------
