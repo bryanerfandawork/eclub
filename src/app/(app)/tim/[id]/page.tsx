@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Archive, ArrowLeft, FileDown, CheckCircle2, Circle, Link2, LogOut, Settings2, Sparkles, Target, Trash2, UserMinus } from "lucide-react";
-import { archiveFinished, archiveTask, archiveWorkspace, decideDelete, deleteSection, moveSection, removeMember, renameSection, resetInviteLink, setAutoArchive, setMemberRole, updateGoal } from "@/app/actions/team";
+import { archiveFinished, archiveTask, archiveWorkspace, decideDelete, deleteSection, moveSection, removeMember, renameSection, resetInviteLink, setAutoArchive, setTimerAlert, setMemberRole, updateGoal } from "@/app/actions/team";
 import { getMyRunning, getWsLogs } from "@/lib/worktime-server";
 import { RunningBar } from "@/components/team/work-timer";
 import { attendance, clock, fmtDur, fmtDurShort, secondsByUser } from "@/lib/worktime";
@@ -32,7 +32,7 @@ import { DealChip } from "@/components/team/deal-chip";
 import { getChildren, getParentChoices, getParentInfo } from "@/lib/team-induk";
 import { ChildrenPanel, ParentBadge, ParentCard } from "@/components/team/induk";
 import { attachGoal } from "@/app/actions/team-induk";
-import { getAccount } from "@/lib/plans";
+import { getAccount, getLimit, isAdmin } from "@/lib/plans";
 import { getMyWorkspaces } from "@/lib/team";
 import { accReady, getAccQueue, getLateQueue } from "@/lib/team";
 import { getFeatures } from "@/lib/plans";
@@ -158,7 +158,7 @@ export default async function WorkspacePage({
       ? ((await getTemplates(id, "checklist")) ?? []).map((x) => ({ id: x.id, name: x.name, items: x.data.items ?? [] }))
       : undefined;
   const row = (t: TeamTask, withSection = false) => (
-    <TaskRow key={t.id} t={t} today={today} canAct={manage || onTask(t, me)} who={whoLabel(t, nameOf)} comments={comments[t.id] ?? 0} section={withSection ? secName(t.section_id) : undefined} items={items[t.id]} start={!t.archived && onTask(t, me)} />
+    <TaskRow key={t.id} t={t} today={today} canAct={manage || onTask(t, me)} who={whoLabel(t, nameOf)} comments={comments[t.id] ?? 0} section={withSection ? secName(t.section_id) : undefined} items={items[t.id]} start={!t.archived && onTask(t, me)} running={running?.task_id} />
   );
 
   return (
@@ -722,6 +722,24 @@ export default async function WorkspacePage({
               </form>
             </section>
           )}
+          {"timer_alert_hours" in ws && owner && !ws.archived && (
+            <section className="card h-fit scroll-mt-24 p-5" id="pengingat-timer">
+              <h2 className="font-bold text-heading">⏱️ Pengingat timer lupa dimatikan</h2>
+              <p className="mt-1 text-sm text-muted">Kalau timer kerja seseorang berjalan terus tanpa dijeda, EClub mengirim notifikasi HP ke orang itu: &quot;Timer masih berjalan, sudah selesai kerja?&quot;. Diulang tiap kelipatan jamnya. Timer tetap berhenti sendiri di 12 jam.</p>
+              <form action={setTimerAlert} className="mt-3 flex flex-wrap items-center gap-2">
+                <input type="hidden" name="ws" value={id} />
+                <select name="hours" defaultValue={String(ws.timer_alert_hours ?? 4)} className="input h-10 w-auto text-sm" aria-label="Batas jam">
+                  {[2, 3, 4, 5, 6, 8, 10].map((h) => (
+                    <option key={h} value={h}>
+                      Setelah {h} jam{h === 4 ? " (disarankan)" : ""}
+                    </option>
+                  ))}
+                  <option value="0">Matikan pengingat</option>
+                </select>
+                <PendingButton className="btn-primary px-4 py-2 text-sm">Simpan</PendingButton>
+              </form>
+            </section>
+          )}
           {parentInfo !== undefined && !ws.archived && <ParentCard ws={id} info={parentInfo} choices={parentInfo ? [] : await getParentChoices(id, await getMyWorkspaces())} plus={ownerPlus} />}
           <section className="card h-fit p-5">
             <h2 className="font-bold text-heading">{ws.archived ? "Aktifkan lagi" : "Arsipkan"}</h2>
@@ -869,7 +887,9 @@ export default async function WorkspacePage({
     const p = ["bulan", "semua"].includes(sp.p ?? "") ? sp.p! : "minggu";
     const from = periodStart(today, p);
     // Timer kerja (SQL 076): jam kerja & presensi per orang. Anggota biasa hanya melihat miliknya sendiri.
-    const logsAll = await getWsLogs(id, from < "2000-01-01" ? todayJakarta(-365) : from, today);
+    const [logsAll, acc, repLim] = await Promise.all([getWsLogs(id, from < "2000-01-01" ? todayJakarta(-365) : from, today), getAccount(), getLimit("ws_report")]);
+    // Unduh laporan: hanya akun yang paketnya membuka laporan (Gratis = pekerja, lihat ringkasan saja).
+    const canReport = isAdmin(acc.role) || repLim === null || repLim > 0;
     const logs = logsAll ? (manage ? logsAll : logsAll.filter((l) => l.user_id === me)) : null;
     const workBy = logs ? [...secondsByUser(logs)].sort((a, b) => b[1] - a[1]) : [];
     const att = logs ? attendance(logs) : [];
@@ -909,6 +929,7 @@ export default async function WorkspacePage({
             ))}
             <Link href={`/tim/${id}/laporan?p=${p === "bulan" ? "bulan-ini" : "minggu-ini"}`} className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-gold px-3 py-1.5 font-semibold text-heading">
               <FileDown className="h-4 w-4" /> Unduh laporan
+              {!canReport && <span className="rounded-full bg-heading px-1.5 py-0.5 text-[10px] font-bold text-gold">🔒 Plus</span>}
             </Link>
           </div>
           <section className="card p-5 lg:p-6">

@@ -11,9 +11,11 @@ import { Trash2 } from "lucide-react";
  * Saat form dikirim, pengiriman ditahan dulu dan muncul jendela "Batal / Ya, hapus".
  * Kalau dipilih Ya, form dikirim ulang seperti biasa (loading FormBusy tetap jalan).
  *
+ * Bukan hapus (mis. "Ini pekerjaan untuk besok. Kerjakan hari ini?"): tambah `data-confirm-tone="info"`.
+ *
  * Cara pakai di kode client: `if (await askConfirm("Yakin hapus …?")) { … }`.
  */
-type Ask = { message: string; ok?: string; resolve: (yes: boolean) => void };
+type Ask = { message: string; ok?: string; /** "info" = bukan hapus (warna biasa, tanpa ikon tempat sampah). */ tone?: string; resolve: (yes: boolean) => void };
 
 const EVT = "eclub:confirm";
 const passed = new WeakSet<HTMLFormElement>();
@@ -45,9 +47,11 @@ export function ConfirmHost() {
       e.preventDefault();
       e.stopImmediatePropagation();
       const ok = btn?.dataset.confirmOk ?? form.dataset.confirmOk;
+      const tone = btn?.dataset.confirmTone ?? form.dataset.confirmTone;
       setAsk({
         message,
         ok,
+        tone,
         resolve: (yes) => {
           if (!yes || !form.isConnected) return;
           passed.add(form);
@@ -83,6 +87,7 @@ export function ConfirmHost() {
   }
 
   if (!ask) return null;
+  const info = ask.tone === "info";
   return (
     <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/40 p-3 sm:items-center" onClick={() => close(false)} role="presentation">
       <div
@@ -93,20 +98,20 @@ export function ConfirmHost() {
         className="w-full max-w-sm rounded-3xl bg-white p-5 shadow-xl"
       >
         <div className="flex items-start gap-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-danger/10 text-danger">
-            <Trash2 className="h-5 w-5" />
+          <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${info ? "bg-gold-soft text-lg" : "bg-danger/10 text-danger"}`}>
+            {info ? "📅" : <Trash2 className="h-5 w-5" />}
           </span>
           <div>
             <p id="eclub-confirm-msg" className="font-semibold text-ink">{ask.message}</p>
-            <p className="mt-1 text-sm text-muted">Kalau tidak sengaja, tekan Batal.</p>
+            {!info && <p className="mt-1 text-sm text-muted">Kalau tidak sengaja, tekan Batal.</p>}
           </div>
         </div>
         <div className="mt-5 grid grid-cols-2 gap-2">
           <button ref={cancelRef} type="button" onClick={() => close(false)} className="rounded-xl border border-line bg-white px-3 py-2.5 font-semibold text-ink">
             Batal
           </button>
-          <button type="button" onClick={() => close(true)} className="rounded-xl bg-danger px-3 py-2.5 font-semibold text-white">
-            {ask.ok ?? "Ya, hapus"}
+          <button type="button" onClick={() => close(true)} className={`rounded-xl px-3 py-2.5 font-semibold text-white ${info ? "bg-brand" : "bg-danger"}`}>
+            {ask.ok ?? (info ? "Ya, lanjut" : "Ya, hapus")}
           </button>
         </div>
       </div>

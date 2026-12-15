@@ -117,6 +117,28 @@ export async function GET(request: Request) {
       if ((await syncCalendar(admin, l.user_id, l.import_url)).ok) synced++;
     }
   }
+  // Timer kerja lupa dimatikan (SQL 097): ingatkan yang mengerjakan lewat lonceng + HP.
+  let timers = 0;
+  try {
+    const { data: lupa } = await admin.rpc("ws_time_alert_due");
+    const list = (lupa ?? []) as { user_id: string; task_id: string; workspace_id: string; title: string; ws_name: string; hours: number }[];
+    if (list.length) {
+      const rows = list.map((r) => ({
+        user_id: r.user_id,
+        title: `⏱️ Timer masih berjalan ${r.hours} jam`,
+        body: `"${r.title}" (${r.ws_name}). Sudah selesai kerja? Buka lalu tekan Jeda atau Stop kerja, supaya jam kerja Anda tercatat benar.`.slice(0, 300),
+        url: `/tim/${r.workspace_id}/tugas/${r.task_id}#waktu`,
+      }));
+      await admin.from("notifications").insert(rows);
+      const { data: subs } = await admin.from("push_subscriptions").select("id, user_id, endpoint, p256dh, auth").in("user_id", [...new Set(list.map((r) => r.user_id))]);
+      for (const r of rows) {
+        const mine = (subs ?? []).filter((s) => s.user_id === r.user_id);
+        if (mine.length) timers += await sendPushToSubs(admin, mine, { title: r.title, body: r.body, url: r.url, tag: `timer-${r.url}` }).catch(() => 0);
+      }
+    }
+  } catch (e) {
+    console.error("timer lupa", e);
+  }
   // Ringkasan pagi Asisten WhatsApp: dicicil tiap 5 menit pada jam pagi, sedikit demi sedikit (aman dari batas waktu & limit WA).
   let briefs = 0;
   try {
@@ -124,5 +146,5 @@ export async function GET(request: Request) {
   } catch (e) {
     console.error("wa pagi", e);
   }
-  return NextResponse.json({ ok: true, due: due.length, pushed, synced, briefs });
+  return NextResponse.json({ ok: true, due: due.length, pushed, synced, briefs, timers });
 }

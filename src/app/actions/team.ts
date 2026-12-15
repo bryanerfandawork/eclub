@@ -244,6 +244,8 @@ async function mentioned(supabase: Awaited<ReturnType<typeof createClient>>, ws:
     .map((p) => p.user_id);
 }
 
+const DUE_BEFORE = "Deadline tidak boleh sebelum tanggal mulai dikerjakan. Pilih tanggal yang sama atau sesudahnya.";
+
 export async function addTask(_: FormState, f: FormData): Promise<FormState> {
   if (isDemoMode) return { error: DEMO };
   const ws = str(f, "ws");
@@ -255,6 +257,7 @@ export async function addTask(_: FormState, f: FormData): Promise<FormState> {
   if (!isDate(plan) || (due && !isDate(due))) return { error: "Tanggal tidak valid." };
   const freq = freqOf(f);
   if (freq) return addRepeat(f, ws, title, assignee, plan, freq);
+  if (due && due < plan) return { error: DUE_BEFORE };
   const need = needed(f, assignee, due);
   if (need) return { error: need };
   const { supabase, uid } = await me();
@@ -290,6 +293,8 @@ export async function updateTask(_: FormState, f: FormData): Promise<FormState> 
   if (need) return { error: need };
   const { supabase, uid } = await me();
   const { data: before } = await supabase.from("ws_tasks").select("*").eq("id", id).maybeSingle();
+  // Data lama (mis. sudah "Lanjut besok" melewati deadline) tetap bisa disimpan selama tanggalnya tidak diubah.
+  if (due && due < plan && (plan !== before?.plan_date || due !== before?.due_date)) return { error: DUE_BEFORE };
   const { error } = await supabase
     .from("ws_tasks")
     .update({ title, description: str(f, "description", 2000) || null, assignee_id: isId(assignee) ? assignee : null, plan_date: plan, due_date: due || null, ...extra(f) })
@@ -474,11 +479,14 @@ export async function setTaskStatus(f: FormData) {
     if (Object.keys(proof).length) await supabase.from("ws_tasks").update(proof).eq("id", id);
     redirect(`/tim/${t.workspace_id}/tugas/${id}?selesai=1#selesai`);
   }
+  // Tugas yang jadwalnya besok/nanti tapi dimulai hari ini: jadwalnya ikut pindah ke hari ini
+  // (sudah dikonfirmasi di layar: "Ini pekerjaan untuk …. Kerjakan hari ini?").
+  const early = to === "start" && t.plan_date > todayJakarta() ? { plan_date: todayJakarta() } : {};
   const patch =
     to === "done"
       ? { status: "done", ...proof }
       : to === "start"
-        ? { status: "open", started_at: new Date().toISOString() }
+        ? { status: "open", started_at: new Date().toISOString(), ...early }
         : to === "open"
         ? { status: "open" }
         : to === "closed"
@@ -491,6 +499,8 @@ export async function setTaskStatus(f: FormData) {
   if (!patch) return;
   // Tugas rutin: besok sudah ada jadwalnya sendiri, jadi tidak bisa "Lanjut besok" (mencegah dobel).
   if (to === "tomorrow" && t.repeat_id) return;
+  // Lanjut besok saat timer saya masih berjalan: timernya dihentikan dulu (Stop kerja), supaya jam kerja tidak terus terhitung.
+  if (to === "tomorrow") await stopMyTimer(supabase, id);
   const { error } = await supabase.from("ws_tasks").update(patch).eq("id", id);
   // Timer kerja (SQL 076): "Mulai kerjakan" menyalakan timer saya. Dari daftar → buka tugasnya supaya timer terlihat.
   if (!error && to === "start") {
@@ -802,6 +812,18 @@ export async function moveSection(f: FormData) {
   refresh(ws);
 }
 
+/** Pemilik: setelah berapa jam timer yang terus berjalan diingatkan ke HP (SQL 097). 0 = mati. */
+export async function setTimerAlert(f: FormData) {
+  if (isDemoMode) return;
+  const ws = str(f, "ws");
+  const h = Math.round(Number(str(f, "hours")));
+  if (!Number.isFinite(h) || h < 0 || h > 11) return;
+  const { supabase } = await me();
+  const { error } = await supabase.from("workspaces").update({ timer_alert_hours: h }).eq("id", ws);
+  refresh(ws);
+  redirect(`/tim/${ws}?tab=pengaturan&pesan=${encodeURIComponent(error ? "Gagal menyimpan. Sudah jalankan SQL 097?" : "Pengingat timer tersimpan ✓")}#pengingat-timer`);
+}
+
 /** Pemilik: kapan tugas yang selesai pindah ke Arsip (SQL 076). */
 export async function setAutoArchive(f: FormData) {
   if (isDemoMode) return;
@@ -815,18 +837,36 @@ export async function setAutoArchive(f: FormData) {
   redirect(`/tim/${ws}?tab=pengaturan&pesan=${encodeURIComponent(error ? "Gagal menyimpan. Sudah jalankan SQL 076?" : "Pengaturan arsip tersimpan ✓")}#arsip`);
 }
 
-/** Timer kerja (SQL 076): jeda / lanjutkan timer saya di satu tugas. */
+/** Stop kerja (SQL 097); sebelum SQL 097 dijalankan = sama dengan Jeda. */
+async function stopMyTimer(supabase: Awaited<ReturnType<typeof me>>["supabase"], id: string) {
+  const { error } = await supabase.rpc("ws_time_stop", { p_task: id });
+  if (error) return supabase.rpc("ws_time_pause", { p_task: id });
+  return { error: null };
+}
+
+/** Timer kerja (SQL 076): jeda / stop / lanjutkan timer saya di satu tugas. */
 export async function taskTimer(f: FormData) {
   if (isDemoMode) return;
   const id = str(f, "id");
   const op = str(f, "op");
   const { supabase } = await me();
-  const { data: t } = await supabase.from("ws_tasks").select("workspace_id").eq("id", id).maybeSingle();
+  const { data: t } = await supabase.from("ws_tasks").select("workspace_id, plan_date, status").eq("id", id).maybeSingle();
   if (!t) return;
-  const { error } = op === "pause" ? await supabase.rpc("ws_time_pause", { p_task: id }) : await supabase.rpc("ws_time_start", { p_task: id });
+  // Lanjut kerjakan tugas yang sudah dipindah ke besok: jadwalnya kembali ke hari ini (sudah dikonfirmasi di layar).
+  if (op === "start" && t.status === "open" && t.plan_date > todayJakarta()) await supabase.from("ws_tasks").update({ plan_date: todayJakarta() }).eq("id", id);
+  const { error } =
+    op === "pause" ? await supabase.rpc("ws_time_pause", { p_task: id }) : op === "stop" ? await stopMyTimer(supabase, id) : await supabase.rpc("ws_time_start", { p_task: id });
   refresh(t.workspace_id);
   revalidatePath(`/tim/${t.workspace_id}/tugas/${id}`);
-  const msg = error ? (error.code === "P0001" ? error.message : "Timer aktif setelah SQL 076 dijalankan.") : op === "pause" ? "Timer dijeda ⏸" : "Timer berjalan lagi ⏱️";
+  const msg = error
+    ? error.code === "P0001"
+      ? error.message
+      : "Timer aktif setelah SQL 076 dijalankan."
+    : op === "pause"
+      ? "Timer dijeda ⏸"
+      : op === "stop"
+        ? "Kerja dihentikan ⏹ Lanjutkan nanti atau besok."
+        : "Timer berjalan lagi ⏱️";
   const back = str(f, "back", 300);
   if (back && safePath(back, "") === back) redirect(`${back}${back.includes("?") ? "&" : "?"}pesan=${encodeURIComponent(msg)}`);
   redirect(`/tim/${t.workspace_id}/tugas/${id}?pesan=${encodeURIComponent(msg)}#waktu`);

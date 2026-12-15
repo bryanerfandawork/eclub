@@ -123,7 +123,7 @@ export default async function ReportPage({ params, searchParams }: { params: Pro
           <div className="text-center">
             <Lock className="mx-auto h-8 w-8 text-gold" />
             <p className="mt-2 font-bold text-heading">Unduh laporan khusus EClub Plus</p>
-            <p className="mt-1 text-sm text-muted">Ringkasan di atas gratis dilihat. Untuk mengunduh PDF & PowerPoint yang rapi (dan dikirim otomatis tiap minggu/bulan), pemilik aktivitas atau Anda perlu Plus.</p>
+            <p className="mt-1 text-sm text-muted">Ringkasan di atas tetap bisa dilihat. Akun Gratis dipakai untuk mengerjakan tugas. Untuk mengunduh PDF & PowerPoint yang rapi (dan menerimanya otomatis tiap minggu/bulan), akun Anda perlu Plus.</p>
             <Link href="/paket?dari=laporan-aktivitas" className="btn-gold mt-3">
               <Sparkles className="h-4 w-4" /> Lihat Plus
             </Link>
@@ -163,7 +163,7 @@ export default async function ReportPage({ params, searchParams }: { params: Pro
               Jadwal sekarang: <b>{every === "weekly" ? "tiap minggu" : every === "monthly" ? "tiap bulan" : "tidak otomatis"}</b>. Hanya pemilik yang bisa mengubah.
             </p>
           )}
-          {!r.allowed && every !== "off" && <p className="mt-2 text-xs text-danger">Jadwal aktif lagi setelah pemilik berlangganan Plus.</p>}
+          {!r.allowed && every !== "off" && <p className="mt-2 text-xs text-danger">Laporan otomatis hanya dikirim ke pemilik & Pengelola yang akunnya Plus.</p>}
         </section>
       )}
 
