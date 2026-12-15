@@ -57,6 +57,15 @@ export async function updateSession(request: NextRequest) {
     // Tamu (mis. dari link affiliate) melihat versi pratinjau publik dulu, baru daftar saat mau bergabung.
     const pub = PUBLIC_PREVIEW.find(([from]) => path === from || path.startsWith(from + "/"));
     if (pub) return redirectTo(pub[1] + path.slice(pub[0].length));
+    // Link resmi harga untuk konten & QR: eclub.co.id/paket. Tamu dibawa ke bagian harga di landing
+    // (/#paket), member yang sudah masuk tetap ke halaman Paket di aplikasi.
+    if (path === "/paket") {
+      const url = request.nextUrl.clone();
+      url.pathname = "/";
+      url.search = request.nextUrl.search;
+      url.hash = "paket";
+      return keepRef(NextResponse.redirect(url));
+    }
     if (PROTECTED.some((p) => path === p || path.startsWith(p + "/"))) return redirectTo("/masuk", "?next=" + encodeURIComponent(path));
   }
   if (user) {
