@@ -456,7 +456,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
                 <Row key={a.id} a={a} mode="overdue" />
               ))}
               {teamLate.map((t) => (
-                <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start />
+                <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start running={running?.task_id} />
               ))}
             </ul>
           </details>
@@ -470,7 +470,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
                 <Row key={a.id} a={a} mode="overdue" />
               ))}
               {teamLate.map((t) => (
-                <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start />
+                <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start running={running?.task_id} />
               ))}
             </ul>
           </div>
@@ -482,13 +482,13 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
               <Row key={a.id} a={a} mode="today" />
             ))}
             {teamOnTime.filter((t) => t.status !== "done").map((t) => (
-              <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start />
+              <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start running={running?.task_id} />
             ))}
             {todays.filter((a) => statusOf(a) === "done").map((a) => (
               <Row key={a.id} a={a} mode="today" />
             ))}
             {teamNow.filter((t) => t.status === "done").map((t) => (
-              <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start />
+              <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start running={running?.task_id} />
             ))}
           </ul>
         )}
@@ -539,7 +539,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
                 <Row key={a.id} a={a} mode="later" />
               ))}
               {teamTomorrow.map((t) => (
-                <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start />
+                <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start running={running?.task_id} />
               ))}
             </ul>
           </details>

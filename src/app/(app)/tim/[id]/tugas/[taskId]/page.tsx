@@ -15,7 +15,7 @@ import { ChecklistEditor, ChecklistTemplates } from "@/components/team/templates
 import { accPerTask, canManage, getTemplates, getTask, isLate, levelName, onTask, personName, waitingFix } from "@/lib/team";
 import { repeatStats, ruleLabel } from "@/lib/repeat";
 import { RunDots, runsOf } from "@/components/team/repeat-card";
-import { tanggalPendek, todayJakarta, waktuWib } from "@/lib/format";
+import { tanggalPendek, tanggalWib, todayJakarta, waktuWib } from "@/lib/format";
 import { checkable, groupItems, headText, isHead } from "@/lib/checklist";
 import { PROOF_KINDS, plainTitle, proofKindOf } from "@/lib/proof";
 import { ItemProofForm, ProofView } from "@/components/team/item-proof";
@@ -26,7 +26,7 @@ import { FinishTask } from "@/components/team/finish";
 import { moneyCats, moneyOn } from "@/lib/ws-money";
 import { getTaskMoney, getWsMoney } from "@/lib/ws-money-server";
 import { getTaskLogs } from "@/lib/worktime-server";
-import { TaskTimerCard, TimerControls } from "@/components/team/work-timer";
+import { TaskTimerCard, TimerControls, earlyConfirm } from "@/components/team/work-timer";
 import { safeHref } from "@/lib/safe-path";
 
 export const metadata = { title: "Tugas" };
@@ -114,6 +114,8 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   const solo = !!ws.solo;
   // Timer kerja (SQL 076): null = SQL belum dijalankan (pakai tombol Mulai lama).
   const canTime = logs !== null && (mine || !t.assignee_id);
+  // Timer saya sedang berjalan di tugas ini: hanya Jeda / Stop kerja, tanpa Lanjut besok.
+  const myRunning = !!logs?.some((l) => l.user_id === me && !l.ended_at);
 
   const Btn = ({ to, children, tone = "ghost" }: { to: string; children: React.ReactNode; tone?: "ghost" | "primary" }) => (
     <form action={setTaskStatus}>
@@ -217,11 +219,14 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
               </div>
               <div>
                 <dt className="text-xs text-muted">Diberikan oleh</dt>
-                <dd className="font-semibold text-heading">{personName(person(t.created_by))}</dd>
+                <dd className="font-semibold text-heading">
+                  {personName(person(t.created_by))}
+                  {t.created_at && <span className="block text-xs font-normal text-muted">dibuat {tanggalWib(t.created_at)}</span>}
+                </dd>
               </div>
               <div>
-                <dt className="text-xs text-muted">Di halaman Hari ini</dt>
-                <dd className="font-semibold text-heading">{t.plan_date === today ? "Hari ini" : tanggalPendek(t.plan_date)}</dd>
+                <dt className="text-xs text-muted">Mulai dikerjakan</dt>
+                <dd className="font-semibold text-heading">{t.plan_date === today ? `Hari ini, ${tanggalPendek(t.plan_date)}` : tanggalPendek(t.plan_date)}</dd>
               </div>
               <div>
                 <dt className="text-xs text-muted">Tenggat</dt>
@@ -289,10 +294,10 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                 {t.status === "open" ? (
                   <>
                     {canTime ? (
-                      <TimerControls task={t.id} logs={logs ?? []} me={me} started={started} />
+                      <TimerControls task={t.id} logs={logs ?? []} me={me} started={started} planDate={t.plan_date} today={today} />
                     ) : (
                       canStart && (
-                        <form action={setTaskStatus}>
+                        <form action={setTaskStatus} {...earlyConfirm(t.plan_date, today)}>
                           <input type="hidden" name="id" value={t.id} />
                           <input type="hidden" name="to" value="start" />
                           <PendingButton className="btn-start px-4 py-2 text-sm">
@@ -316,7 +321,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                         <ListChecks className="h-4 w-4" /> Centang {left} poin lagi untuk selesai
                       </a>
                     )}
-                    {t.plan_date > today ? <Btn to="today">Kerjakan hari ini</Btn> : !t.repeat_id && <Btn to="tomorrow">Lanjut besok</Btn>}
+                    {!myRunning && (t.plan_date > today ? <Btn to="today">Pindah ke hari ini</Btn> : !t.repeat_id && <Btn to="tomorrow">Lanjut besok</Btn>)}
                     {manage && <Btn to="closed">Batalkan</Btn>}
                   </>
                 ) : missed ? (

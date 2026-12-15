@@ -42,10 +42,13 @@ const addDays = (d: string, n: number) => new Date(Date.parse(d + "T00:00:00Z") 
 export type ReportTask = { title: string; who: string; area: string | null; date: string | null; due: string | null; proof: string | null; lateDays: number; acc: string | null; items: string | null; important: boolean; /** Lama pengerjaan dari timer (SQL 076). */ time: string | null };
 export type ActivityReport = NonNullable<Awaited<ReturnType<typeof buildActivityReport>>>;
 
-/** Boleh unduh laporan? Plus (atau pemilik aktivitasnya Plus). */
-export async function reportAllowed(ownerPlus: boolean | undefined) {
+/**
+ * Boleh unduh laporan? Hanya akun yang paketnya membuka "ws_report" (bawaan: Plus / Pro AI / Trial).
+ * Ridha 15 Des: akun Gratis fokus sebagai pekerja, jadi tetap tidak bisa unduh walaupun pemilik aktivitasnya Plus.
+ */
+export async function reportAllowed() {
   const acc = await getAccount();
-  if (isAdmin(acc.role) || ownerPlus) return true;
+  if (isAdmin(acc.role)) return true;
   const lim = await getLimit("ws_report");
   return lim === null || lim > 0;
 }
@@ -60,7 +63,7 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
   const asOf = to < today ? addDays(to, 1) : today; // "terlambat" dinilai per akhir periode
   const manage = canManage(role);
   const ownerP = people.find((p) => p.role === "owner");
-  const allowed = await reportAllowed(ownerP?.plus === true);
+  const allowed = await reportAllowed();
   const nameOf = (uid: string | null | undefined) => (uid ? personName(people.find((p) => p.user_id === uid)) : "Belum ditentukan");
   const secName = (sid?: string | null) => sections?.find((s) => s.id === sid)?.name ?? null;
   const who = (t: TeamTask) => {

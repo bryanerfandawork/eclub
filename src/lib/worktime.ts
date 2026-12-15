@@ -9,7 +9,7 @@ export type TimeLog = {
   user_id: string;
   started_at: string;
   ended_at: string | null;
-  end_reason: "pause" | "switch" | "done" | "cancel" | "auto" | null;
+  end_reason: "pause" | "stop" | "switch" | "done" | "cancel" | "auto" | null;
 };
 
 /** Batas satu sesi yang lupa dihentikan (sama dengan SQL). */

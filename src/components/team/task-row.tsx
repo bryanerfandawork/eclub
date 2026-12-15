@@ -19,6 +19,7 @@ export function TaskRow({
   section,
   items,
   start = false,
+  running,
 }: {
   t: TeamTask;
   today: string;
@@ -35,6 +36,8 @@ export function TaskRow({
   items?: { done: number; total: number };
   /** Saya yang mengerjakan → tampilkan tombol hijau "Mulai" (timer kerja, SQL 076). */
   start?: boolean;
+  /** Id tugas yang timernya sedang saya jalankan: tugas itu tidak menampilkan Lanjut besok. */
+  running?: string | null;
 }) {
   const done = t.status === "done";
   /** Menunggu ACC atasan (SQL 066). */
@@ -113,7 +116,7 @@ export function TaskRow({
           <PendingButton className="rounded-lg bg-success px-3 py-1.5 text-xs font-bold text-white shadow-sm ring-2 ring-success/25">▶ Mulai</PendingButton>
         </form>
       )}
-      {canAct && t.status === "open" && t.plan_date <= today && !t.repeat_id && (
+      {canAct && t.status === "open" && t.plan_date <= today && !t.repeat_id && running !== t.id && (
         <form action={setTaskStatus}>
           <input type="hidden" name="id" value={t.id} />
           <input type="hidden" name="to" value="tomorrow" />

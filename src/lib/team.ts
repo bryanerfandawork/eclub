@@ -36,6 +36,8 @@ export type Workspace = {
   dream_id?: string | null;
   /** SQL 076: tugas selesai pindah ke Arsip otomatis. next = besoknya, now = langsung, off = manual. */
   auto_archive?: "next" | "now" | "off";
+  /** SQL 097: timer yang berjalan terus diingatkan ke HP setelah sekian jam (0 = mati). */
+  timer_alert_hours?: number;
   /** SQL 077: tugas rutin yang belum beres masih boleh diselesaikan berapa hari (-1 = tanpa batas). */
   late_days?: number;
 };

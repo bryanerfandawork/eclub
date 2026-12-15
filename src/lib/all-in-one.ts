@@ -63,7 +63,7 @@ export const ALL_IN_ONE: AioGroup[] = [
     replaces: "Aplikasi tugas tim & kalender",
     items: [
       { name: "Aktivitas: usaha, project, kuliah, komunitas", tier: "Plus" },
-      { name: "Timer kerja: jam kerja & presensi tim tercatat sendiri", tier: "Plus" },
+      { name: "Timer kerja: Jeda/Stop, jam kerja & presensi tercatat, diingatkan bila lupa dimatikan", tier: "Plus" },
       { name: "Checklist bergrup: CC & deadline per poin", tier: "Plus" },
       { name: "Bukti wajib per poin: foto, video, link, lokasi", tier: "Plus" },
       { name: "Catatan rapat yang langsung jadi tugas", feature: "ws_meeting" },

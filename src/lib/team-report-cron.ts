@@ -25,7 +25,10 @@ export async function sendScheduledReports(admin: SupabaseClient, today: string)
     const per = reportPeriod(w.report_every === "weekly" ? "minggu-lalu" : "bulan-lalu", null, null, today);
     const kind = `lap_aktivitas_${w.id}_${per.from}`;
     const { data: mem } = await admin.from("workspace_members").select("user_id").eq("workspace_id", w.id).eq("status", "active").in("role", ["owner", "admin"]);
-    const leaders = (mem ?? []).map((m) => m.user_id as string);
+    const memIds = (mem ?? []).map((m) => m.user_id as string);
+    // Akun Gratis fokus sebagai pekerja (Ridha 15 Des): link laporan hanya untuk yang paketnya membuka laporan.
+    const { data: lp } = freeOk || !memIds.length ? { data: null } : await admin.from("profiles").select("id, plan, plan_expires_at, pro_until, role").in("id", memIds);
+    const leaders = freeOk ? memIds : ((lp ?? []) as { id: string; role: string }[]).filter((p) => tierOf(p as never) !== "free" || ["admin", "super_admin"].includes(String(p.role))).map((p) => p.id);
     if (!leaders.length) continue;
     const { data: logged } = await admin.from("notification_log").select("user_id").eq("kind", kind).in("user_id", leaders);
     const skip = new Set((logged ?? []).map((r) => r.user_id as string));

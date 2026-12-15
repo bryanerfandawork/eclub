@@ -1,13 +1,13 @@
 import Link from "next/link";
-import { tanggalWib } from "@/lib/format";
-import { Pause, Play } from "lucide-react";
+import { tanggalPendek, tanggalWib } from "@/lib/format";
+import { Pause, Play, Square } from "lucide-react";
 import { setTaskStatus, taskTimer } from "@/app/actions/team";
 import { PendingButton } from "@/components/pending-button";
 import { LiveClock } from "./live-clock";
 import { clock, fmtDur, fmtDurShort, logSeconds, secondsByUser, type TimeLog } from "@/lib/worktime";
 import type { RunningTimer } from "@/lib/worktime-server";
 
-const REASON: Record<string, string> = { pause: "dijeda", switch: "pindah tugas", done: "selesai", cancel: "dibatalkan", auto: "lupa dihentikan (maks 12 jam)" };
+const REASON: Record<string, string> = { pause: "dijeda", stop: "stop kerja", switch: "pindah tugas", done: "selesai", cancel: "dibatalkan", auto: "lupa dihentikan (maks 12 jam)" };
 const tgl = tanggalWib;
 
 /**
@@ -104,32 +104,63 @@ export function RunningBar({ r, back }: { r: RunningTimer; back: string }) {
         <input type="hidden" name="back" value={back} />
         <PendingButton className="rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs font-semibold text-heading">⏸ Jeda</PendingButton>
       </form>
+      <form action={taskTimer}>
+        <input type="hidden" name="id" value={r.task_id} />
+        <input type="hidden" name="op" value="stop" />
+        <input type="hidden" name="back" value={back} />
+        <PendingButton className="rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs font-semibold text-heading">⏹ Stop</PendingButton>
+      </form>
     </div>
   );
 }
 
+/** Konfirmasi saat mengerjakan tugas yang jadwalnya belum hari ini. */
+export function earlyConfirm(planDate: string, today: string) {
+  if (planDate <= today) return {};
+  return {
+    "data-confirm": `Ini pekerjaan untuk ${tanggalPendek(planDate)}. Kerjakan hari ini?`,
+    "data-confirm-ok": "Ya, kerjakan hari ini",
+    "data-confirm-tone": "info",
+  };
+}
+
 /**
- * Timer saya + tombol Mulai kerjakan / Jeda / Lanjut kerjakan (SQL 076). Tombol mulai berwarna hijau mencolok.
+ * Timer saya + tombol (SQL 076/097). Saat berjalan hanya ada Jeda (istirahat) dan Stop kerja.
+ * Setelah dijeda / distop baru muncul Lanjut kerjakan (dan Lanjut besok di halaman tugas).
+ * Tugas yang jadwalnya besok: dikonfirmasi dulu sebelum dikerjakan hari ini.
  */
-export function TimerControls({ task, logs, me, started }: { task: string; logs: TimeLog[]; me: string; started: boolean }) {
+export function TimerControls({ task, logs, me, started, planDate, today }: { task: string; logs: TimeLog[]; me: string; started: boolean; planDate: string; today: string }) {
   const mine = logs.filter((l) => l.user_id === me);
   const running = mine.find((l) => !l.ended_at) ?? null;
   const myBase = mine.filter((l) => l.ended_at).reduce((n, l) => n + logSeconds(l), 0);
+  const last = [...mine].reverse().find((l) => l.ended_at);
+  const ask = earlyConfirm(planDate, today);
   return (
         <div className={`w-full rounded-2xl p-4 text-center ${running ? "bg-success/10" : "bg-paper"}`}>
-          <p className="text-xs font-semibold text-muted">{running ? "🟢 Timer Anda berjalan" : mine.length ? "⏸ Timer Anda dijeda" : "Timer Anda belum dinyalakan"}</p>
+          <p className="text-xs font-semibold text-muted">
+            {running ? "🟢 Timer Anda berjalan" : !mine.length ? "Timer Anda belum dinyalakan" : last?.end_reason === "stop" ? "⏹ Kerja dihentikan" : "⏸ Timer Anda dijeda"}
+          </p>
           <LiveClock base={myBase} since={running?.started_at ?? null} className={`mt-1 block text-4xl font-bold ${running ? "text-success" : "text-heading"}`} />
           <div className="mt-3 flex flex-wrap justify-center gap-2">
             {running ? (
-              <form action={taskTimer}>
-                <input type="hidden" name="id" value={task} />
-                <input type="hidden" name="op" value="pause" />
-                <PendingButton className="btn-ghost px-5 py-2.5">
-                  <Pause className="h-4 w-4" /> Jeda (istirahat)
-                </PendingButton>
-              </form>
+              <>
+                <form action={taskTimer}>
+                  <input type="hidden" name="id" value={task} />
+                  <input type="hidden" name="op" value="pause" />
+                  <PendingButton className="btn-ghost px-5 py-2.5">
+                    <Pause className="h-4 w-4" /> Jeda (istirahat)
+                  </PendingButton>
+                </form>
+                <form action={taskTimer}>
+                  <input type="hidden" name="id" value={task} />
+                  <input type="hidden" name="op" value="stop" />
+                  <PendingButton className="btn-ghost px-5 py-2.5">
+                    <Square className="h-4 w-4" /> Stop kerja
+                  </PendingButton>
+                </form>
+              </>
             ) : started || mine.length ? (
-              <form action={taskTimer}>
+              <form action={taskTimer} {...ask}>
                 <input type="hidden" name="id" value={task} />
                 <input type="hidden" name="op" value="start" />
                 <PendingButton className="btn-start px-5 py-2.5">
@@ -137,7 +168,7 @@ export function TimerControls({ task, logs, me, started }: { task: string; logs:
                 </PendingButton>
               </form>
             ) : (
-              <form action={setTaskStatus}>
+              <form action={setTaskStatus} {...ask}>
                 <input type="hidden" name="id" value={task} />
                 <input type="hidden" name="to" value="start" />
                 <PendingButton className="btn-start px-5 py-2.5">
@@ -146,7 +177,11 @@ export function TimerControls({ task, logs, me, started }: { task: string; logs:
               </form>
             )}
           </div>
-          <p className="mt-2 text-[11px] text-muted">Timer berhenti sendiri saat Anda menekan Pekerjaan Selesai. Mulai tugas lain = timer di sini otomatis dijeda.</p>
+          <p className="mt-2 text-[11px] text-muted">
+            {running
+              ? "Jeda = istirahat sebentar. Stop kerja = selesai kerja untuk sekarang, lalu bisa dilanjut nanti atau besok. Timer berhenti sendiri saat Anda menekan Pekerjaan Selesai."
+              : "Timer berhenti sendiri saat Anda menekan Pekerjaan Selesai. Mulai tugas lain = timer di sini otomatis dijeda."}
+          </p>
         </div>
       );
 }

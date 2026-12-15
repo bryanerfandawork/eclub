@@ -611,7 +611,8 @@ export function AddTaskForm({
         ) : (
           <label className="block">
             <span className="text-xs text-muted">Deadline *</span>
-            <input type="date" name="due_date" min={today} className="input text-sm" required />
+            <input type="date" name="due_date" min={start > today ? start : today} className="input text-sm" required />
+            <span className="mt-0.5 block text-[11px] text-muted">Sama dengan atau sesudah tanggal mulai.</span>
           </label>
         )}
       </div>
@@ -659,6 +660,7 @@ export function EditTaskForm({
   repeatReady?: boolean;
 }) {
   const [state, action] = useActionState<FormState, FormData>(safe(updateTask), undefined);
+  const [plan, setPlan] = useState(task.plan_date);
   return (
     <form action={action} className="space-y-3">
       <input type="hidden" name="ws" value={ws} />
@@ -692,12 +694,12 @@ export function EditTaskForm({
       />
       <div className="grid grid-cols-2 gap-2">
         <label className="block">
-          <span className="text-xs text-muted">Jadwal dikerjakan</span>
-          <input type="date" name="plan_date" defaultValue={task.plan_date} className="input text-sm" required />
+          <span className="text-xs text-muted">Mulai dikerjakan</span>
+          <input type="date" name="plan_date" value={plan} onChange={(e) => setPlan(e.target.value)} className="input text-sm" required />
         </label>
         <label className="block">
           <span className="text-xs text-muted">Deadline *</span>
-          <input type="date" name="due_date" defaultValue={task.due_date ?? ""} className="input text-sm" required />
+          <input type="date" name="due_date" defaultValue={task.due_date ?? ""} min={plan && plan !== task.plan_date ? plan : undefined} className="input text-sm" required />
         </label>
       </div>
       <SubmitButton>Simpan perubahan</SubmitButton>
