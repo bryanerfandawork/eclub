@@ -191,7 +191,6 @@ export function SmartBar({ onDrafts, plus, onLocked }: { onDrafts: (d: Draft[], 
         ref={file}
         type="file"
         accept="image/*"
-        capture="environment"
         className="hidden"
         onChange={async (e) => {
           const f = e.target.files?.[0];

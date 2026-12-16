@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, ExternalLink, Loader2, Paperclip, UploadCloud, X } from "lucide-react";
+import { Camera, Check, ExternalLink, ImageIcon, Loader2, Paperclip, UploadCloud, X } from "lucide-react";
 import { DRIVE_FOLDER, checkGoogleLink, driveConfig, driveFileId, googleLinkId, hasToken, isProofUrl, loadGis, requestToken, shareFile, uploadEclub, uploadToDrive, type DriveConfig } from "@/lib/drive";
 import { safeHref } from "@/lib/safe-path";
 
@@ -31,7 +31,7 @@ export function DriveField({
   label?: string;
   /** Folder di dalam "EClub", mis. ["Bukti Tugas", "Toko Ridha"] atau ["Bukti Keuangan"]. */
   folder?: string[];
-  /** Langsung buka kamera di HP (foto/video). */
+  /** Kamera mana yang dibuka tombol "Kamera" (default kamera belakang). Tombol utama selalu membuka galeri/file. */
   capture?: "environment" | "user";
   accept?: string;
   /** File yang sudah ada (mis. foto nota yang baru dibaca AI): cukup satu tekan untuk disimpan ke Drive. */
@@ -57,6 +57,10 @@ export function DriveField({
   const [held, setHeld] = useState<{ id: string; url: string; code?: string } | null>(null);
   const [manual, setManual] = useState(autoOpen || (!!defaultValue && !/drive\.google\.com/.test(defaultValue)));
   const pick = useRef<HTMLInputElement>(null);
+  const cam = useRef<HTMLInputElement>(null);
+  /** Foto/video bisa diambil langsung dari kamera; tombol utama tetap membuka galeri / file di HP. */
+  const canCamera = /image|video/.test(accept);
+  const camAccept = /image/.test(accept) ? "image/*" : "video/*";
   const setUrl = (v: string) => {
     setUrlState(v);
     onChange?.(v);
@@ -215,22 +219,44 @@ export function DriveField({
                 <button type="button" disabled={!!busy} onClick={() => upload(file)} className="btn-primary flex-1 py-2.5 text-sm disabled:opacity-60">
                   {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <UploadCloud className="h-4 w-4" />} Upload &quot;{file.name.slice(0, 24) || "foto"}&quot; ke Drive
                 </button>
+              ) : canCamera && !pendingFile ? (
+                <>
+                  <button type="button" disabled={!!busy} onClick={() => cam.current?.click()} className="btn-primary flex-1 py-2.5 text-sm disabled:opacity-60">
+                    {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />} Kamera
+                  </button>
+                  <button type="button" disabled={!!busy} onClick={() => pick.current?.click()} className="btn-ghost flex-1 py-2.5 text-sm disabled:opacity-60">
+                    <ImageIcon className="h-4 w-4" /> Galeri / file
+                  </button>
+                </>
               ) : (
                 <button type="button" disabled={!!busy} onClick={() => pick.current?.click()} className={`${pendingFile ? "btn-ghost" : "btn-primary"} flex-1 py-2.5 text-sm disabled:opacity-60`}>
                   {busy && !pendingFile ? <Loader2 className="h-4 w-4 animate-spin" /> : <UploadCloud className="h-4 w-4" />} {pendingFile ? "Pilih file lain" : cfg?.eclub ? "Upload bukti" : "Upload ke Google Drive"}
                 </button>
               )}
+              {/* Tanpa atribut capture: HP menawarkan galeri, file, dan (di banyak HP) kamera juga. */}
               <input
                 ref={pick}
                 type="file"
                 accept={accept}
-                {...(capture ? { capture } : {})}
                 className="hidden"
                 onChange={(e) => {
                   onPick(e.target.files?.[0]);
                   e.target.value = "";
                 }}
               />
+              {canCamera && (
+                <input
+                  ref={cam}
+                  type="file"
+                  accept={camAccept}
+                  capture={capture ?? "environment"}
+                  className="hidden"
+                  onChange={(e) => {
+                    onPick(e.target.files?.[0]);
+                    e.target.value = "";
+                  }}
+                />
+              )}
             </div>
           )}
           {busy && <p className="text-xs text-muted">{busy === "login" ? "Masuk ke Google… pilih akun Anda lalu izinkan." : cfg?.eclub ? `Mengupload bukti…${pct !== null ? ` ${pct}%` : ""}` : "Mengupload ke Drive Anda…"}</p>}
