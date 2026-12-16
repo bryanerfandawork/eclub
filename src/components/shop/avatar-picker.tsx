@@ -31,7 +31,7 @@ export function AvatarPicker({ has }: { has: boolean }) {
       <button type="button" onClick={() => ref.current?.click()} disabled={busy} className="btn-ghost mt-3 w-full">
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />} {has ? "Ganti foto di kartu" : "Pasang foto di kartu"}
       </button>
-      <input ref={ref} type="file" accept="image/*" capture="user" className="hidden" onChange={(e) => pick(e.target.files)} />
+      <input ref={ref} type="file" accept="image/*" className="hidden" onChange={(e) => pick(e.target.files)} />
       {!has && <p className="mt-1 text-xs text-muted">Foto wajah yang jelas, supaya kasir merchant bisa mencocokkan.</p>}
       {err && <p className="mt-1 text-xs text-danger">{err}</p>}
     </div>
