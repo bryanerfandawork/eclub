@@ -102,7 +102,8 @@ language plpgsql security definer set search_path = '' as $$
 declare l jsonb; g bigint := 0; d bigint := 0; a bigint; v_user uuid;
 begin
   if new.staff_id is null then
-    new.user_id := null;
+    -- Karyawan dihapus setelah slip terbit: slip tetap milik penerimanya.
+    if tg_op = 'INSERT' then new.user_id := null; else new.user_id := old.user_id; end if;
   else
     select user_id into v_user from public.payroll_staff where id = new.staff_id and shop_id = new.shop_id;
     if not found then raise exception 'Karyawan tidak ditemukan di bisnis ini'; end if;
