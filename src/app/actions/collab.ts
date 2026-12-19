@@ -5,6 +5,7 @@ import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { notifyInquiry } from "@/lib/whatsapp";
 import { CAPTCHA_FAIL, captchaFrom, verifyCaptcha } from "@/lib/turnstile";
+import { RATE_MSG, allowRequest } from "@/lib/rate-limit";
 import type { FormState } from "./auth";
 
 const KIND_LABEL: Record<string, string> = { inhouse: "In-house training", workshop: "Workshop / seminar", speaker: "Undang pembicara", partner: "Kemitraan", kampus: "Kolaborasi kampus", lainnya: "Lainnya" };
@@ -13,6 +14,7 @@ export async function submitInquiry(_: FormState, formData: FormData): Promise<F
   if (isDemoMode) return { message: "Terima kasih! (mode demo, data tidak disimpan)" };
   const f = (k: string) => String(formData.get(k) ?? "").trim();
   if (f("website")) return { message: "Terima kasih!" }; // jebakan bot
+  if (!(await allowRequest("inquiry", 5, 60 * 60_000))) return { error: RATE_MSG };
   if (!(await verifyCaptcha(captchaFrom(formData)))) return { error: CAPTCHA_FAIL };
   // "kampus" disimpan sebagai kemitraan (tanpa ubah database), ditandai di pesan.
   const kampus = f("kind") === "kampus";

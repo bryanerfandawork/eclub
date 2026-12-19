@@ -1,0 +1,49 @@
+/**
+ * Versi aplikasi + catatan pembaruan (tampil di /pembaruan).
+ * Aturan (lihat docs/HANDOFF.md > "Versi & cadangan"): setiap PR yang mengubah fitur menaikkan versi
+ * di SINI, di CHANGELOG.md, dan di package.json (3 tempat, angka sama). Semver:
+ * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
+ * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
+ */
+export const APP_VERSION = "0.6.0";
+
+export type Release = { version: string; date: string; title: string; points: string[] };
+
+export const RELEASES: Release[] = [
+  {
+    version: "0.6.0",
+    date: "2026-12-19",
+    title: "Cadangan data & catatan pembaruan",
+    points: ["Data Anda dicadangkan otomatis tiap malam.", "Halaman Pembaruan ini: lihat apa yang baru di EClub.", "Pengamanan tambahan untuk impor kalender dan form pesanan."],
+  },
+  {
+    version: "0.5.0",
+    date: "2026-12-14",
+    title: "Taman Tumbuh",
+    points: ["Teman Tumbuh: avatar yang ikut tumbuh bersama Anda, 12 tahap, peta, poin, dan koleksi.", "Cerita ke Tumbu, target harian, lencana, papan juara, musim.", "Hadiah ulang tahun: diskon khusus tahunan.", "Notifikasi langsung membuka kartu tugas yang dimaksud."],
+  },
+  {
+    version: "0.4.0",
+    date: "2026-12-11",
+    title: "Aktivitas tim yang rapi",
+    points: ["Tampilan Sederhana untuk akun Gratis.", "Checklist bergrup, bukti wajib per poin (simpan ke Google Drive), ACC atasan.", "Laporan Aktivitas PDF/PowerPoint, Catatan Rapat, Timer kerja & presensi.", "Uang dari tugas, Tugas Rutin terlewat, arsip otomatis.", "Pusat Informasi + Salsa, tur sambutan, halaman lebih cepat, audit keamanan."],
+  },
+  {
+    version: "0.3.0",
+    date: "2026-12-07",
+    title: "Bisnis & pembayaran",
+    points: ["Etalase Bisnis, Kartu Member, dan Bisnisku (kasir, stok, pelanggan).", "Bayar QRIS otomatis (Mutasiku).", "Foto nota per item, lonceng pemberitahuan, notifikasi iPhone.", "Pengelola Aktivitas, template checklist, Tugas Rutin, Aktivitas Induk.", "Sumber pendaftar (UTM) dan kupon."],
+  },
+  {
+    version: "0.2.0",
+    date: "2026-12-01",
+    title: "Hari ini, Aktivitas, dan Pro AI",
+    points: ["Hari ini dan Home ditata ulang tanpa tumpang tindih.", "Aktivitas (tim, keluarga, kuliah, komunitas) menggantikan Tim.", "Paket Gratis, Plus (+ coba 7 hari), dan Pro AI dengan kredit AI.", "Acara + sinkron kalender, masuk dengan Google, catat banyak sekaligus.", "CV Saya, Asisten WhatsApp, ringkasan pagi."],
+  },
+  {
+    version: "0.1.0",
+    date: "2026-11-21",
+    title: "Fondasi EClub",
+    points: ["Daftar & masuk, Cek Posisi di peta SEF, kelas bertahap.", "Mimpi, kebiasaan, syukur, Wheel of Life, Tes Gaya Diri (DISC).", "Keuangan pribadi: kantong, tagihan, utang-piutang, laporan.", "Notifikasi HP dan WhatsApp, komunitas, event."],
+  },
+];

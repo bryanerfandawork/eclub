@@ -5,6 +5,8 @@ import { ReplayTour } from "@/components/help/welcome-tour";
 import { adminWa, guideVideos } from "@/lib/guide";
 import { getAccount, getSettings, isAdmin } from "@/lib/plans";
 import { getProfile } from "@/lib/data";
+import Link from "next/link";
+import { APP_VERSION } from "@/lib/version";
 
 export const metadata = { title: "Pusat Informasi" };
 
@@ -26,6 +28,9 @@ export default async function PusatInformasiPage() {
       />
       <SalsaChat wa={wa} name={profile.full_name ?? undefined} free={free} />
       <GuideBrowser videos={guideVideos(settings)} wa={wa} />
+      <p className="mt-6 text-center text-sm text-muted">
+        EClub versi {APP_VERSION} · <Link href="/pembaruan" className="font-semibold text-brand">Lihat apa yang baru</Link>
+      </p>
     </div>
   );
 }

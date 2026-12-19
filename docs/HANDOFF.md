@@ -21,6 +21,8 @@ This section is the up-to-date summary. Sections 1-10 below were written on 21 N
 6. Claude decides the build order and keeps going; stop only for steps that need Ridha's hands (merge PR, run SQL, set Vercel env, sign up to a service). Save credits.
 7. Points and collectibles are never money: never use "jual/beli/Rp" for them (use "tawarkan/tukar + poin").
 
+**Versi & cadangan (19 Des 2026):** every PR that changes features bumps the version in **3 places with the same number**: `src/lib/version.ts` (`APP_VERSION` + a new entry at the top of `RELEASES`, simple member wording, shown at `/pembaruan`), `CHANGELOG.md`, and `package.json` (+ `package-lock.json` top). Semver: PATCH = small fix, MINOR = new feature, MAJOR = official launch / big change. Several PRs on the same day may share one MINOR. Daily encrypted DB backup: `.github/workflows/backup-db.yml` (secrets `SUPABASE_DB_URL` Session pooler + `BACKUP_PASSPHRASE`), restore steps in `docs/BACKUP.md`. New public form = add `allowRequest()` (`src/lib/rate-limit.ts`) + Turnstile; server-side fetch of a member-given URL = validate every redirect hop + reject private IPs (see `fetchSafe` in `src/lib/calendar.ts`).
+
 **How work flows now (since early Dec):** each change goes on a branch → **pull request** → Ridha merges on GitHub → Vercel deploys → if the PR has a SQL file, Ridha runs it in Supabase **after merging** (SQL files only exist on `main` after the merge). Always give: PR link, raw link of the SQL file on `main`, and the SQL editor link. Pages that need an unrun SQL show a notice "jalankan SQL xxx"; that is the easiest way to spot a missing migration.
 
 **Paket (tiers), prices are editable in Admin > Paket:** list price Plus Rp158.000/month or Rp1.380.000/year, Pro AI Rp298.000/month or Rp2.780.000/year, shown struck through with a general 50% coupon (Plus yearly ≈ Rp690.000). Pro AI is a standalone tier that includes all of Plus + 750 AI credits/month (top-up packs). Trial Plus 7 days is offered once to active free accounts. Birthday: stacked 50% + 40% on yearly (3 days). Payments: **Mutasiku QRIS automatic** (live, webhook verified), manual transfer hidden behind a toggle.
@@ -309,7 +311,7 @@ See **section 0** ("Still waiting on Ridha"). Already done: domain + DNS, Supaba
 - The SEF level lock for courses is enforced in the app only, not the database.
 - The 8 Wheel Entrepreneur and Cek Posisi are EClub drafts, not validated instruments.
 - Unlisted YouTube videos can be shared by anyone who has the link.
-- Supabase free tier pauses after ~7 days with no activity (not an issue once live) and has no daily backups; consider Supabase Pro once revenue starts.
+- Supabase free tier pauses after ~7 days with no activity (not an issue once live) and has no daily backups (covered by our own nightly encrypted backup, `docs/BACKUP.md`); consider Supabase Pro once revenue starts.
 
 **Backlog ideas:** payment gateway; AI Companion activation; finance stage 3 (balance sheet, cash flow, budget, AI reading finances); show the member's Cek Posisi result to the mentor; Revenue Streams tool; DB-level SEF lock; Bunny Stream if videos leak.
 

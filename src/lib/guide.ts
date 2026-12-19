@@ -50,6 +50,12 @@ export const GUIDE: GuideArticle[] = [
     kw: "register daftar akun baru email konfirmasi verifikasi google login masuk robot captcha centang keamanan",
   },
   {
+    id: "pembaruan", section: "mulai", title: "Apa yang baru di EClub", plan: "free", href: "/pembaruan",
+    summary: "Lihat daftar fitur baru dan perbaikan per versi. Data Anda juga dicadangkan otomatis setiap malam.",
+    steps: ["Buka Profil › Apa yang baru (atau tautan di bawah Pusat Informasi).", "Versi paling atas adalah yang terbaru.", "Fitur baru biasanya muncul otomatis. Kalau belum, tutup lalu buka lagi EClub."],
+    kw: "versi update pembaruan fitur baru changelog terbaru rilis cadangan backup data aman hilang",
+  },
+  {
     id: "pasang-di-hp", section: "mulai", title: "Pasang EClub di layar HP", plan: "free",
     summary: "EClub bisa dipasang seperti aplikasi, tanpa Play Store atau App Store.",
     steps: ["Android (Chrome): menu titik tiga › Tambahkan ke layar utama.", "iPhone: tombol Bagikan › Tambah ke Layar Utama.", "Buka EClub dari ikon itu agar notifikasi bisa jalan (wajib di iPhone)."],
