@@ -11,7 +11,7 @@ import { normWa } from "@/lib/shop";
 import type { FormState } from "./auth";
 
 const DEMO = "Mode demo: belum bisa disimpan.";
-const NOT_READY = "Fitur ini aktif setelah SQL 057 dijalankan.";
+const NOT_READY = "Fitur ini aktif setelah SQL 098 dijalankan.";
 
 function refresh() {
   for (const p of ["/bisnis", "/bisnis/kasir", "/bisnis/produk", "/bisnis/stok", "/bisnis/pelanggan", "/bisnis/laporan", "/bisnis/pesanan", "/keuangan", "/keuangan/kantong", "/dashboard", "/today"]) revalidatePath(p);
