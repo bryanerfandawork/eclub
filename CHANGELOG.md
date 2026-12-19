@@ -4,6 +4,12 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.7.0 - 2026-12-20
+- Bisnisku: satu pemilik boleh punya banyak bisnis (batas fitur `shop_multi`: Plus 3, Pro AI tanpa batas, ubah di Admin > Paket). Pindah bisnis lewat chip di atas menu (cookie `eclub_shop`, `/api/bisnis/pilih`).
+- Ringkasan semua bisnis (omzet bulan ini + pesanan baru) di Bisnisku.
+- Operator bisnis (`shop_operators`, peran kasir/stok/laporan, boleh akun gratis, pemilik harus Plus). Halaman Bisnisku › Tim. Uang kasir operator masuk ke kantong buku usaha pilihan pemilik lewat `shop_fin_record` (operator tidak melihat saldo).
+- SQL 098: RPC kasir/stok kini per bisnis (`p_shop`), aturan keamanan operator.
+
 ## 0.6.0 - 2026-12-19
 - Cadangan data harian otomatis (GitHub Actions + `pg_dump`, disimpan di artifact privat 14 hari).
 - Halaman `/pembaruan` + nomor versi; aturan versi di HANDOFF.

@@ -4,10 +4,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
-import { getAccount, isAdmin } from "@/lib/plans";
+import { getAccount, getLimit, isAdmin } from "@/lib/plans";
+import { cookies } from "next/headers";
 import { getMe } from "@/lib/me";
 import { getPockets } from "@/lib/finance-server";
-import { getMyShop } from "@/lib/shop-server";
+import { SHOP_COOKIE, getMyShop } from "@/lib/shop-server";
 import { RESERVED_SLUGS, SHOP_CATEGORIES, SLUG_RE, normWa, slugify, type OrderItem, type OrderStatus } from "@/lib/shop";
 import { CAPTCHA_FAIL, verifyCaptcha } from "@/lib/turnstile";
 import { RATE_MSG, allowRequest } from "@/lib/rate-limit";
@@ -90,22 +91,34 @@ export async function saveShop(_: FormState, f: FormData): Promise<FormState> {
   };
   if (row.published && !row.whatsapp) return { error: "Isi nomor WhatsApp dulu supaya pembeli bisa memesan." };
   const supabase = await createClient();
-  const { shop, ready } = await getMyShop();
+  const { shop: active, ready, access, shops } = await getMyShop();
   if (!ready) return { error: NOT_READY };
-  const { error } = shop ? await supabase.from("shops").update(row).eq("id", shop.id) : await supabase.from("shops").insert(row);
+  // Bisnis baru (SQL 098): batas jumlah dari Admin > Paket (fitur shop_multi), dicek juga di database.
+  const isNew = f.get("baru") === "1" || !active || !access.owner;
+  const shop = isNew ? null : active;
+  if (isNew && shops.some((x) => x.mine)) {
+    const lim = await getLimit("shop_multi");
+    const own = shops.filter((x) => x.mine).length;
+    if (lim !== null && own >= Math.max(1, lim)) return { error: lim <= 1 ? "Tambah bisnis kedua khusus Plus & Pro AI." : `Batas paket Anda ${lim} bisnis. Pro AI: tanpa batas.` };
+  }
+  const res = shop ? await supabase.from("shops").update(row).eq("id", shop.id).select("id").single() : await supabase.from("shops").insert(row).select("id").single();
+  const error = res.error;
   if (error) {
     if (/duplicate|unique/i.test(error.message)) return { error: `Link eclub.co.id/toko/${slug} sudah dipakai. Coba nama lain.` };
+    if (/Batas jumlah bisnis/i.test(error.message)) return { error: error.message.replace(/^.*?: /, "") };
     return { error: "Gagal menyimpan: " + error.message };
   }
+  if (isNew && res.data?.id) (await cookies()).set(SHOP_COOKIE, res.data.id, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax", httpOnly: true, secure: true });
   refreshBiz(slug);
   if (shop && shop.slug !== slug) revalidatePath(`/toko/${shop.slug}`);
+  if (isNew && shops.length) redirect("/bisnis?pesan=" + encodeURIComponent("Bisnis baru siap ✓"));
   return { message: row.published ? "Tersimpan ✓ Etalase Anda sudah tayang." : "Tersimpan ✓ (belum tayang)" };
 }
 
 export async function togglePublish(f: FormData) {
   if (isDemoMode) return;
-  const { shop } = await getMyShop();
-  if (!shop) return;
+  const { shop, access } = await getMyShop();
+  if (!shop || !access.owner) return;
   const on = f.get("on") === "1";
   if (on && !shop.whatsapp) return;
   const supabase = await createClient();
@@ -137,7 +150,8 @@ export async function uploadShopImage(f: FormData): Promise<{ url?: string; erro
 // ---------------------------------------------------------------------------
 export async function saveShopProduct(_: FormState, f: FormData): Promise<FormState> {
   if (isDemoMode) return { error: DEMO };
-  const { shop, ready, products } = await getMyShop();
+  const { shop, ready, products, access } = await getMyShop();
+  if (shop && !access.owner) return { error: "Produk hanya bisa diubah pemilik bisnis." };
   if (!ready) return { error: NOT_READY };
   if (!shop) return { error: "Buat etalase dulu." };
   const name = txt(f, "name", 80);
@@ -177,7 +191,7 @@ export async function saveShopProduct(_: FormState, f: FormData): Promise<FormSt
   if (error) return { error: "Gagal menyimpan: " + error.message };
   // Stok diubah langsung pada produk yang sudah dipantau → catat sebagai penyesuaian.
   if (track && before?.track_stock && f.get("stock") !== null && wantStock !== Number(before.stock ?? 0)) {
-    await supabase.rpc("shop_stock_in", { p_items: [{ id, qty: Math.round((wantStock - Number(before.stock ?? 0)) * 100) / 100 }], p_kind: "adjust", p_note: "Diubah di halaman Produk" });
+    await supabase.rpc("shop_stock_in", { p_shop: shop.id, p_items: [{ id, qty: Math.round((wantStock - Number(before.stock ?? 0)) * 100) / 100 }], p_kind: "adjust", p_note: "Diubah di halaman Produk" });
   }
   await supabase.from("shops").update({ updated_at: new Date().toISOString() }).eq("id", shop.id);
   refreshBiz(shop.slug);
@@ -292,7 +306,13 @@ export async function completeOrder(_: FormState, f: FormData): Promise<FormStat
   const record = f.get("record") !== "off";
   let txId: string | null = null;
   let pocketId: string | null = null;
-  if (record && Number(o.total) > 0) {
+  const { access } = await getMyShop();
+  if (record && Number(o.total) > 0 && !access.owner) {
+    // Operator: uang masuk ke kantong bisnis yang dipilih pemilik (SQL 098), tanpa melihat saldo.
+    const items = (o.items as OrderItem[]).map((i) => `${i.qty}x ${i.name}`).join(", ");
+    const { data: tx } = await supabase.rpc("shop_fin_record", { p_shop: o.shop_id, p_kind: "in", p_amount: Number(o.total), p_note: `Etalase #${o.code} · ${o.buyer_name}: ${items}`.slice(0, 200), p_category: "penjualan" });
+    txId = (tx as string | null) ?? null;
+  } else if (record && Number(o.total) > 0) {
     const pockets = await getPockets();
     const p = pockets.find((x) => x.id === String(f.get("pocket_id") ?? ""));
     if (!p) return { error: "Pilih kantong tempat uang pesanan ini masuk." };

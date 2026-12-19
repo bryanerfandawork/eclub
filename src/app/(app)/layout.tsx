@@ -11,13 +11,13 @@ import { aiConfigured } from "@/lib/ai";
 import { getMe } from "@/lib/me";
 import { getTeamState } from "@/lib/team";
 import { isLite } from "@/lib/lite";
-import { hasShop, isBusinessOwner } from "@/lib/shop-server";
+import { hasShop, isBusinessOwner, isShopOperator } from "@/lib/shop-server";
 import { getVapidPublicKey } from "@/lib/push";
 import { PushHeal } from "@/components/push-heal";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   // Kecepatan (13 Des): semua yang dibutuhkan menu diambil bersamaan dalam satu gelombang.
-  const [profile, account, team, me, lite, shop, owner, pushSkip] = await Promise.all([
+  const [profile, account, team, me, lite, shop, owner, shopOp, pushSkip] = await Promise.all([
     getProfile(),
     getAccount(),
     getTeamState(),
@@ -25,6 +25,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     isLite(),
     hasShop(),
     isBusinessOwner(),
+    isShopOperator(),
     cookies().then((c) => !!c.get("eclub_push_skip")),
   ]);
   if (!isDemoMode) {
@@ -50,7 +51,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const tour = !isDemoMode && !isAdmin(account.role) && !!created && Date.now() - Date.parse(created) < 14 * 86_400_000;
   const biz = account.plan === "plus" || isAdmin(account.role) || shop || owner;
   return (
-    <AppShell biz={biz} name={profile.full_name || "Sahabat EClub"} email={profile.email} demo={isDemoMode} plan={account.plan} tier={account.tier} admin={isAdmin(account.role)} ai={isDemoMode || aiConfigured()} team={team.ready} simple={team.simple} lite={lite} member={team.workspaces + team.invites > 0} unread={team.unread} teamNav={team.workspaces + team.invites > 0} tour={tour}>
+    <AppShell biz={biz} bizOp={shopOp} name={profile.full_name || "Sahabat EClub"} email={profile.email} demo={isDemoMode} plan={account.plan} tier={account.tier} admin={isAdmin(account.role)} ai={isDemoMode || aiConfigured()} team={team.ready} simple={team.simple} lite={lite} member={team.workspaces + team.invites > 0} unread={team.unread} teamNav={team.workspaces + team.invites > 0} tour={tour}>
       {children}
     </AppShell>
   );

@@ -6,6 +6,8 @@ import { BizAiCard } from "@/components/shop/biz-ai";
 import { NeedSql } from "@/components/shop/need-sql";
 import { getAccount, isAdmin } from "@/lib/plans";
 import { bizV2Ready, getMyShop } from "@/lib/shop-server";
+import { canShop } from "@/lib/shop-server";
+import { NoAccess } from "@/components/shop/no-access";
 import { bizReport, periodOf } from "@/lib/biz-report";
 import { rupiah, todayJakarta } from "@/lib/format";
 import { qtyLabel } from "@/lib/shop";
@@ -15,10 +17,10 @@ export const metadata = { title: "Laporan · Bisnisku" };
 const pc = (x: number) => `${Math.round(x * 100)}%`;
 
 export default async function LaporanBisnisPage({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
-  const [{ ready, shop }, account, sp] = await Promise.all([getMyShop(), getAccount(), searchParams]);
+  const [{ ready, shop, access }, account, sp] = await Promise.all([getMyShop(), getAccount(), searchParams]);
   if (!ready) return <NeedSql n="056" />;
   if (!shop) redirect("/bisnis");
-  if (!(account.plan === "plus" || isAdmin(account.role))) return <BizPitch />;
+  if (access.owner ? !(account.plan === "plus" || isAdmin(account.role)) : !canShop(access, "laporan")) return access.owner ? <BizPitch /> : <NoAccess what="Laporan" />;
   if (!(await bizV2Ready())) return <NeedSql n="057" />;
   const period = periodOf(sp.p);
   const r = await bizReport(period);

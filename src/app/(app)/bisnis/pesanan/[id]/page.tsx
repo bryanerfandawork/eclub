@@ -2,7 +2,8 @@ import Link from "next/link";
 import { voidOrder } from "@/app/actions/bisnis";
 import { notFound } from "next/navigation";
 import { ArrowLeft, BadgeCheck, ClipboardList, MapPin, MessageCircle, Wallet } from "lucide-react";
-import { getMyShop, getOrder } from "@/lib/shop-server";
+import { canShop, getMyShop, getOrder } from "@/lib/shop-server";
+import { NoAccess } from "@/components/shop/no-access";
 import { shopOptions } from "@/lib/shop-options";
 import { STATUS, STATUS_FLOW, TIER_LABEL, normWa } from "@/lib/shop";
 import { rupiah, todayJakarta } from "@/lib/format";
@@ -14,9 +15,11 @@ export const metadata = { title: "Detail Pesanan" };
 
 export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [order, { shop, products }] = await Promise.all([getOrder(id), getMyShop()]);
+  const [order, { shop, products, access }] = await Promise.all([getOrder(id), getMyShop()]);
   if (!order || !shop || order.shop_id !== shop.id) notFound();
-  const opts = await shopOptions();
+  if (!canShop(access, "kasir")) return <NoAccess what="Pesanan" />;
+  // Operator (SQL 098): kantong pemilik tidak ditampilkan; uang masuk ke buku usaha pilihan pemilik.
+  const opts = access.owner ? await shopOptions() : { pockets: [{ id: "bisnis", label: "Buku usaha pemilik" }] };
   const done = order.status === "done";
   const wa = normWa(order.buyer_wa);
   const waText = `Halo ${order.buyer_name}, terima kasih sudah memesan di ${shop.name} 🙏\nPesanan #${order.code} (total ${rupiah(order.total)}) sedang kami ${order.status === "sent" ? "kirim" : "proses"}.`;
@@ -72,12 +75,12 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             <section className="card p-5 text-sm">
               <p className="flex items-center gap-2 font-bold text-success"><Wallet className="h-4 w-4" /> Pesanan selesai</p>
               <p className="mt-1 text-muted">{order.tx_id ? `${rupiah(order.total)} sudah tercatat sebagai pemasukan${pocketName ? ` di ${pocketName}` : ""}.` : "Tidak dicatat ke Keuangan."}</p>
-              {order.tx_id && <Link href="/keuangan" className="mt-3 inline-block font-semibold text-brand">Lihat di Keuangan →</Link>}
-              <form action={voidOrder} className="mt-4 border-t border-line pt-3">
+              {order.tx_id && access.owner && <Link href="/keuangan" className="mt-3 inline-block font-semibold text-brand">Lihat di Keuangan →</Link>}
+              {access.owner && <form action={voidOrder} className="mt-4 border-t border-line pt-3">
                 <input type="hidden" name="id" value={order.id} />
                 <button className="text-xs font-semibold text-danger">Batalkan transaksi ini (salah input / retur)</button>
                 <p className="mt-1 text-[11px] text-muted">Stok dikembalikan dan catatan uangnya di Keuangan dihapus.</p>
-              </form>
+              </form>}
             </section>
           )}
           {!done && (
@@ -95,10 +98,10 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                     <input type="hidden" name="status" value="new" />
                     <button className="btn-ghost w-full">Aktifkan lagi</button>
                   </form>
-                  <form action={deleteOrder} data-confirm="Yakin hapus pesanan ini?" className="flex-1">
+                  {access.owner && <form action={deleteOrder} data-confirm="Yakin hapus pesanan ini?" className="flex-1">
                     <input type="hidden" name="id" value={order.id} />
                     <button className="btn-ghost w-full text-danger">Hapus</button>
-                  </form>
+                  </form>}
                 </>
               )}
             </div>

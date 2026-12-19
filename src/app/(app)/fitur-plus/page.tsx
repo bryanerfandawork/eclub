@@ -54,6 +54,7 @@ export default async function FiturPlusPage() {
         ["📦", "Stok & produk", "Tahu barang yang hampir habis.", "/bisnis/stok"],
         ["🏪", "Etalase online", "Toko online sendiri, pesanan masuk lewat WhatsApp.", "/bisnis"],
         ["📈", "Laporan usaha", "Laba, produk terlaris, dan pelanggan setia.", "/bisnis/laporan"],
+        ["👥", "Banyak usaha & operator", "Pantau semua usaha dari satu tempat. Karyawan jadi kasir dari HP sendiri.", "/bisnis/tim"],
       ],
     },
     {

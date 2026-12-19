@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { cookies } from "next/headers";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 import { getMe } from "./me";
@@ -14,18 +15,59 @@ const toShop = (r: Record<string, unknown>) => num(r, ["disc_free", "disc_plus",
 const toProduct = (r: Record<string, unknown>) => num(r, ["price", "compare_price", "sort", "cost", "stock", "min_stock"]) as unknown as ShopProduct;
 const toOrder = (r: Record<string, unknown>) => num(r, ["subtotal", "discount_pct", "discount", "total", "cost_total", "extra_discount", "paid"]) as unknown as ShopOrder;
 
-/** ready=false: SQL 056 belum dijalankan. */
-export const getMyShop = cache(async (): Promise<{ ready: boolean; shop: Shop | null; products: ShopProduct[] }> => {
-  if (isDemoMode) return { ready: false, shop: null, products: [] };
+export const SHOP_COOKIE = "eclub_shop";
+export type ShopPerm = "kasir" | "stok" | "laporan";
+/** Satu bisnis yang bisa dibuka: milik sendiri (mine) atau sebagai operator (roles). */
+export type ShopRef = { id: string; name: string; slug: string; logo_url: string | null; owner_id: string; mine: boolean; roles: ShopPerm[] };
+export type ShopAccess = { owner: boolean; perms: ShopPerm[] };
+
+/** Semua bisnis milik sendiri + yang dioperasikan (SQL 098). */
+export const getMyShops = cache(async (): Promise<{ ready: boolean; list: ShopRef[] }> => {
+  if (isDemoMode) return { ready: false, list: [] };
   const { user } = await getMe();
-  if (!user) return { ready: true, shop: null, products: [] };
+  if (!user) return { ready: true, list: [] };
   const supabase = await createClient();
-  const { data, error } = await supabase.from("shops").select("*").eq("owner_id", user.id).maybeSingle();
-  if (error) return { ready: false, shop: null, products: [] };
-  if (!data) return { ready: true, shop: null, products: [] };
-  const { data: prods } = await supabase.from("shop_products").select("*").eq("shop_id", data.id).order("sort").order("created_at");
-  return { ready: true, shop: toShop(data), products: (prods ?? []).map(toProduct) };
+  const cols = "id, name, slug, logo_url, owner_id, created_at";
+  const [own, ops] = await Promise.all([
+    supabase.from("shops").select(cols).eq("owner_id", user.id).order("created_at"),
+    supabase.from("shop_operators").select("shop_id, roles").eq("user_id", user.id),
+  ]);
+  if (own.error) return { ready: false, list: [] };
+  const list: ShopRef[] = (own.data ?? []).map((r) => ({ id: r.id, name: r.name, slug: r.slug, logo_url: r.logo_url, owner_id: r.owner_id, mine: true, roles: [] }));
+  const opRows = ops.error ? [] : (ops.data ?? []);
+  if (opRows.length) {
+    const { data } = await supabase.from("shops").select(cols).in("id", opRows.map((o) => o.shop_id));
+    for (const r of data ?? []) {
+      const roles = (opRows.find((o) => o.shop_id === r.id)?.roles ?? []) as ShopPerm[];
+      if (!list.some((x) => x.id === r.id)) list.push({ id: r.id, name: r.name, slug: r.slug, logo_url: r.logo_url, owner_id: r.owner_id, mine: false, roles });
+    }
+  }
+  return { ready: true, list };
 });
+
+/** Bisnis yang sedang dibuka (dipilih lewat cookie), lengkap dengan produk dan hak akses. ready=false: SQL 056 belum dijalankan. */
+export const getMyShop = cache(async (): Promise<{ ready: boolean; shop: Shop | null; products: ShopProduct[]; access: ShopAccess; shops: ShopRef[] }> => {
+  const none: ShopAccess = { owner: false, perms: [] };
+  const { ready, list } = await getMyShops();
+  if (!ready || !list.length) return { ready, shop: null, products: [], access: none, shops: list };
+  const want = (await cookies()).get(SHOP_COOKIE)?.value;
+  const ref = list.find((x) => x.id === want) ?? list.find((x) => x.mine) ?? list[0];
+  const supabase = await createClient();
+  const [{ data, error }, { data: prods }] = await Promise.all([
+    supabase.from("shops").select("*").eq("id", ref.id).maybeSingle(),
+    supabase.from("shop_products").select("*").eq("shop_id", ref.id).order("sort").order("created_at"),
+  ]);
+  if (error || !data) return { ready: !error, shop: null, products: [], access: none, shops: list };
+  return { ready: true, shop: toShop(data), products: (prods ?? []).map(toProduct), access: { owner: ref.mine, perms: ref.roles }, shops: list };
+});
+
+/** Boleh melakukan perm di bisnis yang sedang dibuka? Pemilik selalu (cek Plus terpisah). */
+export const canShop = (a: ShopAccess, perm: ShopPerm) => a.owner || a.perms.includes(perm);
+
+/** id bisnis yang sedang dibuka (untuk filter data). */
+async function activeShopId(): Promise<string | null> {
+  return (await getMyShop()).shop?.id ?? null;
+}
 
 export async function getShopBySlug(slug: string): Promise<{ shop: Shop; products: ShopProduct[] } | null> {
   if (isDemoMode || !/^[a-z0-9-]{3,30}$/.test(slug)) return null;
@@ -61,10 +103,10 @@ export async function listProducts(shopIds: string[], opts: { q?: string; limit?
 
 export async function getMyOrders(limit = 100): Promise<ShopOrder[]> {
   if (isDemoMode) return [];
-  const { user } = await getMe();
-  if (!user) return [];
+  const sid = await activeShopId();
+  if (!sid) return [];
   const supabase = await createClient();
-  const { data, error } = await supabase.from("shop_orders").select("*").eq("owner_id", user.id).order("created_at", { ascending: false }).limit(limit);
+  const { data, error } = await supabase.from("shop_orders").select("*").eq("shop_id", sid).order("created_at", { ascending: false }).limit(limit);
   if (error) return [];
   return (data ?? []).map(toOrder);
 }
@@ -79,10 +121,10 @@ export async function getOrder(id: string): Promise<ShopOrder | null> {
 /** Jumlah pesanan baru (untuk Hari ini). 0 bila SQL belum dijalankan. */
 export const countNewOrders = cache(async (): Promise<number> => {
   if (isDemoMode) return 0;
-  const { user } = await getMe();
-  if (!user) return 0;
+  const sid = await activeShopId();
+  if (!sid) return 0;
   const supabase = await createClient();
-  const { count, error } = await supabase.from("shop_orders").select("id", { count: "exact", head: true }).eq("owner_id", user.id).eq("status", "new");
+  const { count, error } = await supabase.from("shop_orders").select("id", { count: "exact", head: true }).eq("shop_id", sid).eq("status", "new");
   return error ? 0 : (count ?? 0);
 });
 
@@ -100,34 +142,50 @@ export const isBusinessOwner = cache(async (): Promise<boolean> => {
   return !error && data === true;
 });
 
-/** Sudah punya etalase? (ringan, untuk ajakan di Hari ini). */
-export const hasShop = cache(async (): Promise<boolean> => {
-  if (isDemoMode) return false;
-  const { user } = await getMe();
-  if (!user) return false;
-  // Cukup hitung (tanpa memuat produk) karena dipanggil di menu setiap halaman.
+/** Punya bisnis sendiri atau jadi operator? (ringan, tanpa memuat produk; dipanggil di menu setiap halaman). */
+export const hasShop = cache(async (): Promise<boolean> => (await getMyShops()).list.length > 0);
+
+/** Jadi operator bisnis orang lain (tampilkan ikon Bisnisku walau akun gratis). */
+export const isShopOperator = cache(async (): Promise<boolean> => (await getMyShops()).list.some((x) => !x.mine));
+
+/** Ringkasan semua bisnis milik sendiri: omzet bulan ini + pesanan baru per bisnis (pantau dari satu tempat). */
+export async function getShopsSummary(ids: string[], month: string): Promise<Record<string, { sales: number; count: number; fresh: number }>> {
+  const out: Record<string, { sales: number; count: number; fresh: number }> = {};
+  for (const id of ids) out[id] = { sales: 0, count: 0, fresh: 0 };
+  if (isDemoMode || !ids.length) return out;
   const supabase = await createClient();
-  const { count, error } = await supabase.from("shops").select("id", { count: "exact", head: true }).eq("owner_id", user.id);
-  return !error && (count ?? 0) > 0;
-});
+  const { data } = await supabase
+    .from("shop_orders")
+    .select("shop_id, status, total, done_at")
+    .in("shop_id", ids)
+    .or(`status.eq.new,done_at.gte.${month}-01T00:00:00+07:00`)
+    .limit(10000);
+  for (const o of data ?? []) {
+    const r = out[o.shop_id];
+    if (!r) continue;
+    if (o.status === "new") r.fresh++;
+    if (o.status === "done" && String(o.done_at ?? "").slice(0, 7) === month) { r.sales += Number(o.total) || 0; r.count++; }
+  }
+  return out;
+}
 
 /** Pelanggan usaha (SQL 057). null = SQL belum dijalankan. */
 export async function getCustomers(limit = 500): Promise<ShopCustomer[] | null> {
   if (isDemoMode) return [];
-  const { user } = await getMe();
-  if (!user) return [];
+  const sid = await activeShopId();
+  if (!sid) return [];
   const supabase = await createClient();
-  const { data, error } = await supabase.from("shop_customers").select("*").eq("owner_id", user.id).order("last_at", { ascending: false, nullsFirst: false }).limit(limit);
+  const { data, error } = await supabase.from("shop_customers").select("*").eq("shop_id", sid).order("last_at", { ascending: false, nullsFirst: false }).limit(limit);
   if (error) return null;
   return (data ?? []).map((r) => num(r, ["visits", "total_spent"]) as unknown as ShopCustomer);
 }
 
 export async function getStockMoves(limit = 100, productId?: string): Promise<StockMove[]> {
   if (isDemoMode) return [];
-  const { user } = await getMe();
-  if (!user) return [];
+  const sid = await activeShopId();
+  if (!sid) return [];
   const supabase = await createClient();
-  let q = supabase.from("shop_stock_moves").select("*").eq("owner_id", user.id).order("created_at", { ascending: false }).limit(limit);
+  let q = supabase.from("shop_stock_moves").select("*").eq("shop_id", sid).order("created_at", { ascending: false }).limit(limit);
   if (productId) q = q.eq("product_id", productId);
   const { data, error } = await q;
   if (error) return [];
@@ -137,13 +195,13 @@ export async function getStockMoves(limit = 100, productId?: string): Promise<St
 /** Pesanan selesai dalam rentang tanggal (WIB, YYYY-MM-DD). */
 export async function getDoneOrders(from: string, to: string): Promise<ShopOrder[]> {
   if (isDemoMode) return [];
-  const { user } = await getMe();
-  if (!user) return [];
+  const sid = await activeShopId();
+  if (!sid) return [];
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("shop_orders")
     .select("*")
-    .eq("owner_id", user.id)
+    .eq("shop_id", sid)
     .eq("status", "done")
     .gte("done_at", `${from}T00:00:00+07:00`)
     .lte("done_at", `${to}T23:59:59+07:00`)

@@ -3,14 +3,16 @@ import { PageHeader } from "@/components/ui";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { getMyShop } from "@/lib/shop-server";
+import { NoAccess } from "@/components/shop/no-access";
 import { ProductManager } from "./product-manager";
 
 export const metadata = { title: "Produk Etalase" };
 
 export default async function ProdukPage() {
-  const { ready, shop, products } = await getMyShop();
+  const { ready, shop, products, access } = await getMyShop();
   if (!ready) return <div className="card p-6 text-sm text-muted">Bisnisku aktif setelah SQL 056 dijalankan.</div>;
   if (!shop) redirect("/bisnis");
+  if (!access.owner) return <NoAccess what="Produk" />;
   let hpp: { id: string; name: string; hpp: number; price: number }[] = [];
   if (!isDemoMode) {
     const supabase = await createClient();
