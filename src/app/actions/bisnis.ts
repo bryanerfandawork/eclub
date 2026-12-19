@@ -249,7 +249,7 @@ export async function saveOperator(_: FormState, f: FormData): Promise<FormState
   if (!shop || !access.owner) return { error: "Hanya pemilik bisnis yang bisa mengatur operator." };
   const username = String(f.get("username") ?? "").trim().replace(/^@/, "").slice(0, 30);
   if (!username) return { error: "Isi username EClub karyawan Anda." };
-  const roles = f.getAll("roles").map(String).filter((r) => ["kasir", "stok", "laporan"].includes(r));
+  const roles = f.getAll("roles").map(String).filter((r) => ["kasir", "stok", "laporan", "gaji"].includes(r));
   if (!roles.length) return { error: "Pilih minimal satu peran." };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("shop_operator_set", { p_shop: shop.id, p_username: username, p_roles: roles });

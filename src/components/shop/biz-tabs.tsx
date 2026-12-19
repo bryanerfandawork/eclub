@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Boxes, LayoutGrid, Package, Plus, Receipt, ScanLine, Store, UserCog, Users } from "lucide-react";
+import { BarChart3, Boxes, LayoutGrid, Package, Plus, Receipt, ScanLine, Store, UserCog, Users, Wallet } from "lucide-react";
 
 // perm: null = semua yang boleh membuka; "owner" = hanya pemilik; selain itu peran operator (SQL 098).
 const TABS = [
@@ -13,6 +13,7 @@ const TABS = [
   { href: "/bisnis/stok", label: "Stok", icon: Boxes, perm: "stok" },
   { href: "/bisnis/pelanggan", label: "Pelanggan", icon: Users, perm: "kasir" },
   { href: "/bisnis/laporan", label: "Laporan", icon: BarChart3, perm: "laporan" },
+  { href: "/bisnis/gaji", label: "Gaji", icon: Wallet, perm: "gaji" },
   { href: "/bisnis/tim", label: "Tim", icon: UserCog, perm: "owner" },
   { href: "/bisnis/toko", label: "Toko", icon: Store, perm: "owner" },
 ];

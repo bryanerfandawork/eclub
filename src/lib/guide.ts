@@ -385,8 +385,14 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "multi-bisnis", section: "bisnis", title: "Banyak usaha & operator karyawan", plan: "plus", href: "/bisnis/tim",
     summary: "Kelola beberapa usaha dari satu tempat, dan karyawan menjalankan kasir atau stok dari HP mereka sendiri.",
-    steps: ["Bisnisku › Tambah bisnis (Plus sampai 3, Pro AI tanpa batas).", "Ketuk nama bisnis di atas menu untuk pindah.", "Bisnisku › Tim: ketik username karyawan, pilih peran Kasir, Stok, atau Laporan.", "Pengaturan toko: pilih kantong buku usaha supaya uang dari kasir operator tercatat."],
+    steps: ["Bisnisku › Tambah bisnis (Plus sampai 3, Pro AI tanpa batas).", "Ketuk nama bisnis di atas menu untuk pindah.", "Bisnisku › Tim: ketik username karyawan, pilih peran Kasir, Stok, Laporan, atau Gaji.", "Pengaturan toko: pilih kantong buku usaha supaya uang dari kasir operator tercatat."],
     kw: "cabang outlet usaha banyak karyawan operator kasir pegawai staf",
+  },
+  {
+    id: "gaji", section: "bisnis", title: "Gaji karyawan & slip gaji", plan: "mix", href: "/bisnis/gaji",
+    summary: "Hitung, bayar, dan kirim slip gaji karyawan. Karyawan (akun Gratis juga) melihat slipnya di Profil.",
+    steps: ["Bisnisku › Gaji › Tambah karyawan: gaji pokok, tunjangan, username (opsional).", "Pilih bulan › Buka gaji. Ubah tiap slip: lembur, bonus, kasbon, PPh 21, BPJS. Saran dari jam kerja & tugas tidak mengikat.", "Simpan slip › Bayar & kirim slip: uang keluar tercatat di Keuangan, karyawan diberi tahu.", "Karyawan: Profil › Slip gaji saya › unduh PDF."],
+    kw: "gaji karyawan slip payroll upah lembur bonus kasbon pph21 bpjs pegawai",
   },
   {
     id: "etalase-kartu", section: "bisnis", title: "Etalase & Kartu Member", plan: "mix", href: "/kartu",

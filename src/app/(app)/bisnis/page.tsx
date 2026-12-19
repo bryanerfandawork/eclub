@@ -57,6 +57,7 @@ export default async function BisnisPage() {
       { href: "/bisnis/pesanan", icon: Receipt, label: "Pesanan", perm: "kasir" as const },
       { href: "/bisnis/stok", icon: Boxes, label: "Stok", perm: "stok" as const },
       { href: "/bisnis/laporan", icon: BarChart3, label: "Laporan", perm: "laporan" as const },
+      { href: "/bisnis/gaji", icon: Gem, label: "Gaji", perm: "gaji" as const },
     ].filter((a) => canShop(access, a.perm));
     return (
       <>
@@ -255,10 +256,11 @@ export default async function BisnisPage() {
             </section>
           )}
           <section className="card p-5">
-            <h2 className="flex items-center gap-2 font-bold text-heading"><Users className="h-4 w-4 text-gold" /> Tim & bisnis lain</h2>
-            <p className="mt-1 text-sm text-muted">Tunjuk karyawan jadi operator kasir, stok, atau laporan tanpa memberi akun Anda. Punya usaha lain? Kelola semuanya dari sini.</p>
+            <h2 className="flex items-center gap-2 font-bold text-heading"><Users className="h-4 w-4 text-gold" /> Tim, gaji & bisnis lain</h2>
+            <p className="mt-1 text-sm text-muted">Tunjuk karyawan jadi operator kasir, stok, atau laporan tanpa memberi akun Anda, lalu bayar gaji + kirim slip sekali tekan. Punya usaha lain? Kelola semuanya dari sini.</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Link href="/bisnis/tim" className="btn-ghost text-sm">Atur operator</Link>
+              <Link href="/bisnis/gaji" className="btn-ghost text-sm">Gaji karyawan</Link>
               {mine.length < 2 && <Link href="/bisnis/toko?baru=1" className="btn-ghost text-sm"><Plus className="h-4 w-4" /> Tambah bisnis</Link>}
             </div>
           </section>

@@ -30,6 +30,7 @@ export async function EtalaseSection() {
                 [Store, "Etalase online sendiri, pesanan masuk ke WhatsApp tanpa komisi", "Plus"],
                 [BarChart3, "Laporan laba per produk & pelanggan setia", "Plus"],
                 [Users, "Banyak usaha dalam satu tempat + karyawan jadi operator kasir/stok dari HP sendiri", "Plus"],
+                [Wallet, "Gaji karyawan sekali tekan + slip PDF langsung ke HP karyawan", "Plus"],
                 [QrCode, "Nomor & Kartu Member ber-QR + harga khusus member", "Gratis"],
               ].map(([I, t, tier]) => {
                 const Icon = I as typeof Store;

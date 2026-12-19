@@ -13,7 +13,7 @@ import { OperatorForm } from "./operator-form";
 
 export const metadata = { title: "Tim · Bisnisku" };
 
-const ROLE_LABEL: Record<string, string> = { kasir: "Kasir", stok: "Stok", laporan: "Laporan" };
+const ROLE_LABEL: Record<string, string> = { kasir: "Kasir", stok: "Stok", laporan: "Laporan", gaji: "Gaji" };
 
 export default async function TimBisnisPage() {
   const [{ ready, shop, access }, account] = await Promise.all([getMyShop(), getAccount()]);

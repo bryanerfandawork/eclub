@@ -84,13 +84,14 @@ export const ALL_IN_ONE: AioGroup[] = [
   {
     emoji: "🏪",
     title: "Usaha (Bisnisku)",
-    replaces: "Aplikasi kasir, stok & toko online",
+    replaces: "Aplikasi kasir, stok, toko online & gaji",
     items: [
       { name: "Kasir di HP", tier: "Plus" },
       { name: "Stok & modal (inventory)", tier: "Plus" },
       { name: "Data pelanggan", tier: "Plus" },
       { name: "Laporan laba per produk", tier: "Plus" },
       { name: "Banyak usaha + operator karyawan", tier: "Plus" },
+      { name: "Penggajian + slip gaji PDF", tier: "Plus" },
       { name: "Etalase / katalog online + pesan via WA", tier: "Plus" },
       { name: "Kartu Member ber-QR + diskon member" },
     ],

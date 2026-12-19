@@ -5,11 +5,17 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.7.0";
+export const APP_VERSION = "0.8.0";
 
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.8.0",
+    date: "2026-12-20",
+    title: "Gaji karyawan & slip gaji",
+    points: ["Bisnisku › Gaji: hitung gaji pokok, tunjangan, lembur, bonus, kasbon, PPh 21, dan BPJS. Semua angka bisa diubah.", "Saran lembur & bonus dari jam kerja dan tugas selesai di Aktivitas.", "Bayar sekali tekan: tercatat di Keuangan, slip PDF langsung sampai ke HP karyawan.", "Karyawan (akun Gratis juga) melihat slipnya di Profil › Slip gaji saya."],
+  },
   {
     version: "0.7.0",
     date: "2026-12-20",
