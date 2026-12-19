@@ -205,6 +205,16 @@ export default async function ProfilePage() {
             </span>
             <ChevronRight className="h-5 w-5 shrink-0 text-muted" />
           </Link>
+          <Link href="/profile/slip-gaji" className="card mb-5 flex items-center gap-4 p-5 transition hover:border-gold">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gold-soft text-brand">
+              <FileText className="h-6 w-6" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="font-bold text-heading">Slip gaji saya</span>
+              <span className="mt-0.5 block text-sm text-muted">Slip dari tempat Anda bekerja yang memakai EClub, bisa diunduh PDF. Gratis untuk semua.</span>
+            </span>
+            <ChevronRight className="h-5 w-5 shrink-0 text-muted" />
+          </Link>
             </div>
           </details>
         </div>

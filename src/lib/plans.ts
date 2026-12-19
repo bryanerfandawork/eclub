@@ -63,6 +63,7 @@ export const DEFAULT_FEATURES: PlanFeature[] = [
   { key: "cv", label: "CV otomatis", description: "CV standar perusahaan (ramah ATS) yang tersusun dari Aktivitas, Acara, kelas, dan sertifikat Anda. Anda memilih mana yang masuk, lengkap dengan narasi capaian, analisis kelebihan & kekurangan, dan cetak PDF. Pro AI: AI memoles narasi & ringkasan.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 41 },
   { key: "shop", label: "Bisnisku: etalase, kasir, stok & laporan", description: "Etalase online sendiri (eclub.co.id/toko/nama, pesan ke WhatsApp) + Kasir di HP (scan Kartu Member, diskon otomatis, bayar ke dompet, struk WA), stok & modal, data pelanggan, dan laporan laba per produk. Semua otomatis masuk Keuangan.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 42 },
   { key: "shop_multi", label: "Banyak bisnis & operator", description: "Kelola lebih dari satu bisnis dari satu tempat, lalu tunjuk karyawan sebagai operator (kasir, stok, laporan) tanpa memberi akun Anda. Operator boleh akun gratis.", free_limit: 0, plus_limit: 3, pro_limit: null, unit: "bisnis", enforced: true, sort: 43 },
+  { key: "payroll", label: "Penggajian & slip gaji", description: "Hitung gaji karyawan per bisnis (gaji pokok, tunjangan, lembur, bonus, potongan, kasbon, PPh21/BPJS manual) dengan saran dari jam kerja, tugas selesai, dan talangan. Bayar sekali tekan, tercatat di Keuangan, slip PDF terkirim ke karyawan. Akun Gratis tetap menerima slip gajinya.", free_limit: 0, plus_limit: 10, pro_limit: null, unit: "karyawan", enforced: true, sort: 44 },
   { key: "drive_upload", label: "Upload bukti (foto, video, dokumen)", description: "Foto nota & bukti pekerjaan tersimpan di Google Drive EClub, linknya otomatis tercatat di Keuangan dan Aktivitas dan bisa dibuka atasan tanpa minta akses. Bisa di-backup ke Drive Anda. Tempel link manual selalu gratis.", free_limit: null, plus_limit: null, unit: null, enforced: true, sort: 43 },
   { key: "community", label: "Komunitas & event gratis", description: "Circle per fase SEF, event terbuka", free_limit: null, plus_limit: null, unit: null, enforced: true, sort: 85 },
   { key: "mentoring_price", label: "Harga khusus mentoring & event", description: "Potongan harga sesi 1-on-1 dan webinar berbayar", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 86 },
@@ -131,7 +132,7 @@ async function getProUntil(id: string): Promise<string | null> {
 }
 
 /** Fitur yang ditambahkan setelah tabel paket dibuat: pakai nilai bawaan sampai SQL-nya dijalankan. */
-const NEW_KEYS = ["cv", "wa_assistant", "shop", "drive_upload", "avatar_game", "start_screen", "target_auto", "shop_multi"];
+const NEW_KEYS = ["cv", "wa_assistant", "shop", "drive_upload", "avatar_game", "start_screen", "target_auto", "shop_multi", "payroll"];
 
 /** Kunci fitur AI (hanya tampil bila AI dinyalakan, lihat aiConfigured). */
 export const AI_KEYS = ["ai_messages", "ai_journal", "ai_receipt", "ai_voice", "ai_coach", "ai_rapor", "ai_reminder", "ai_rapat"];

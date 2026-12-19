@@ -8,6 +8,7 @@ const ROLES = [
   { key: "kasir", label: "Kasir", hint: "Kasir, pesanan & pelanggan" },
   { key: "stok", label: "Stok", hint: "Belanja & hitung stok" },
   { key: "laporan", label: "Laporan", hint: "Lihat omzet & laba" },
+  { key: "gaji", label: "Gaji", hint: "Siapkan slip (bayar tetap Anda)" },
 ];
 
 /** Tambah / ubah operator. people = anggota Aktivitas tim yang terhubung (pilih cepat). */
@@ -27,7 +28,7 @@ export function OperatorForm({ people }: { people: { username: string; name: str
           </div>
         )}
       </div>
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div className="grid gap-2 sm:grid-cols-2">
         {ROLES.map((r) => (
           <label key={r.key} className="flex cursor-pointer items-start gap-2 rounded-xl border border-line p-3 text-sm has-[:checked]:border-brand has-[:checked]:bg-brand/5">
             <input type="checkbox" name="roles" value={r.key} defaultChecked={r.key === "kasir"} className="mt-0.5 h-4 w-4 accent-brand" />

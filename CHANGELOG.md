@@ -4,6 +4,13 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.8.0 - 2026-12-20
+- Penggajian per bisnis (SQL 099): `payroll_staff`, `payroll_runs`, `payroll_slips` (total dihitung trigger dari `lines`), RLS ketat (pemilik / operator peran `gaji`; karyawan hanya slip sendiri yang sudah dibayar).
+- Saran tidak mengikat dari `payroll_suggest` (menit timer Aktivitas tim bisnis, tugas selesai, talangan belum diganti).
+- `payroll_pay` (hanya pemilik Plus): 1 uang keluar `gaji_karyawan`, slip terbit, lonceng + push + WA tanpa nominal.
+- Slip PDF `/api/gaji/slip/[id]`, halaman Profil › Slip gaji saya (semua paket). Insight AI tren gaji (Pro AI, 1 sesi coach) `/api/ai/gaji`.
+- Paket `payroll`: Gratis 0 (lihat contoh + terima slip), Plus 10 karyawan aktif, Pro AI tanpa batas.
+
 ## 0.7.0 - 2026-12-20
 - Bisnisku: satu pemilik boleh punya banyak bisnis (batas fitur `shop_multi`: Plus 3, Pro AI tanpa batas, ubah di Admin > Paket). Pindah bisnis lewat chip di atas menu (cookie `eclub_shop`, `/api/bisnis/pilih`).
 - Ringkasan semua bisnis (omzet bulan ini + pesanan baru) di Bisnisku.
