@@ -96,11 +96,18 @@ create table if not exists public.payroll_slips (
 create index if not exists payroll_slips_user_idx on public.payroll_slips (user_id, created_at desc);
 create index if not exists payroll_slips_run_idx on public.payroll_slips (run_id);
 
--- Total dihitung dari lines (tidak percaya angka dari aplikasi).
+-- Total dihitung dari lines (tidak percaya angka dari aplikasi). Akun penerima slip selalu dari data karyawan.
 create or replace function public.payroll_slip_calc() returns trigger
-language plpgsql set search_path = '' as $$
-declare l jsonb; g bigint := 0; d bigint := 0; a bigint;
+language plpgsql security definer set search_path = '' as $$
+declare l jsonb; g bigint := 0; d bigint := 0; a bigint; v_user uuid;
 begin
+  if new.staff_id is null then
+    new.user_id := null;
+  else
+    select user_id into v_user from public.payroll_staff where id = new.staff_id and shop_id = new.shop_id;
+    if not found then raise exception 'Karyawan tidak ditemukan di bisnis ini'; end if;
+    new.user_id := v_user;
+  end if;
   for l in select * from jsonb_array_elements(new.lines) loop
     a := greatest(0, least(10000000000, coalesce((l->>'amount')::bigint, 0)));
     if l->>'kind' = 'deduct' then d := d + a; else g := g + a; end if;
