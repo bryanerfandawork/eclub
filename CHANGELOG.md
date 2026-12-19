@@ -1,0 +1,40 @@
+# Changelog EClub
+
+Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / perubahan besar.
+Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
+Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
+
+## 0.6.0 - 2026-12-19
+- Cadangan data harian otomatis (GitHub Actions + `pg_dump`, disimpan di artifact privat 14 hari).
+- Halaman `/pembaruan` + nomor versi; aturan versi di HANDOFF.
+- Keamanan: pengalihan (redirect) impor iCal dicek ulang tiap lompatan; batas permintaan per IP untuk pesanan etalase dan form kolaborasi.
+
+## 0.5.0 - 2026-12-14
+- Taman Tumbuh: Teman Tumbuh (avatar 12 tahap), peta, poin, koleksi, Tukar Koleksi, Cerita ke Tumbu, target harian, lencana, papan juara, musim.
+- Hadiah ulang tahun (kode diskon tahunan bertumpuk).
+- Notifikasi membuka kartu tugas yang tepat.
+
+## 0.4.0 - 2026-12-11
+- Tampilan Sederhana untuk akun Gratis.
+- Checklist bergrup, bukti wajib per poin + Google Drive, ACC atasan, Pekerjaan Selesai.
+- Laporan Aktivitas PDF/PPT, Catatan Rapat, Timer kerja/presensi, arsip otomatis, Tugas Rutin terlewat.
+- Uang dari tugas, uang usaha di rekening pribadi.
+- Pusat Informasi + Salsa, tur sambutan, konfirmasi hapus, tombol responsif.
+- Kecepatan halaman, audit keamanan 13 Des.
+
+## 0.3.0 - 2026-12-07
+- Etalase Bisnis, Kartu Member, Bisnisku (kasir, stok, pelanggan, laporan).
+- Pembayaran QRIS otomatis (Mutasiku).
+- Foto nota per item, lonceng pop-up, push iPhone.
+- Pengelola, template checklist, Tugas Rutin, Aktivitas Induk, Aktivitas sendiri.
+- UTM/sumber pendaftar, kupon platform, Admin > Keuangan.
+
+## 0.2.0 - 2026-12-01
+- Hari ini / Home ditata ulang; Tim menjadi Aktivitas.
+- Gratis vs Plus + trial 7 hari; Pro AI + kredit AI; CV Saya; Asisten WhatsApp.
+- Acara + kalender (ICS, iCal Google), masuk dengan Google, catat banyak sekaligus.
+- Landing: keuangan, multi-perangkat.
+
+## 0.1.0 - 2026-11-21
+- Fondasi: daftar/masuk, Cek Posisi (peta SEF), kelas, mimpi, kebiasaan, syukur, 8 Wheel, DISC.
+- Keuangan pribadi, tim, WhatsApp (Fonnte), push, event, pembayaran, affiliate.

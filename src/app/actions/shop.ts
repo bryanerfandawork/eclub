@@ -10,6 +10,7 @@ import { getPockets } from "@/lib/finance-server";
 import { getMyShop } from "@/lib/shop-server";
 import { RESERVED_SLUGS, SHOP_CATEGORIES, SLUG_RE, normWa, slugify, type OrderItem, type OrderStatus } from "@/lib/shop";
 import { CAPTCHA_FAIL, verifyCaptcha } from "@/lib/turnstile";
+import { RATE_MSG, allowRequest } from "@/lib/rate-limit";
 import type { FormState } from "./auth";
 
 const DEMO = "Mode demo: belum bisa disimpan.";
@@ -206,6 +207,7 @@ export type PlaceResult = { error?: string; code?: string; id?: string; subtotal
 
 /** Cek kode diskon (username EClub atau nomor member) sebelum memesan. */
 export async function checkMemberCode(shopId: string, code: string): Promise<{ ok: boolean; name?: string; tier?: string; pct?: number; error?: string }> {
+  if (!(await allowRequest("member-code", 20, 15 * 60_000))) return { ok: false, error: RATE_MSG };
   if (isDemoMode) return { ok: false, error: DEMO };
   const c = code.trim().slice(0, 30);
   if (!c) return { ok: false, error: "Ketik username atau nomor member." };
@@ -220,6 +222,7 @@ export async function checkMemberCode(shopId: string, code: string): Promise<{ o
 /** Dipanggil dari etalase umum (boleh tanpa login). Harga & diskon dihitung di database. */
 export async function placeOrder(input: { shopId: string; items: { id: string; qty: number }[]; name: string; wa: string; address: string; note: string; code?: string; captcha?: string }): Promise<PlaceResult> {
   if (isDemoMode) return { error: DEMO };
+  if (!(await allowRequest("order", 10, 15 * 60_000))) return { error: RATE_MSG };
   if (!(await verifyCaptcha(String(input.captcha ?? "").slice(0, 4096)))) return { error: CAPTCHA_FAIL };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("shop_place_order", {

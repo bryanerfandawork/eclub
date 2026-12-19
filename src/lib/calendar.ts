@@ -1,4 +1,6 @@
 import "server-only";
+import { lookup } from "node:dns/promises";
+import { isIP } from "node:net";
 import ICAL from "ical.js";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Agenda } from "./agenda-shared";
@@ -56,11 +58,41 @@ export function safeCalendarUrl(raw: string): string | null {
   }
 }
 
+/** IP lokal/privat (IPv4 + IPv6) yang tidak boleh dihubungi server. */
+function privateIp(ip: string): boolean {
+  const v = ip.toLowerCase().replace(/^::ffff:/, "");
+  if (isIP(v) === 4) {
+    const [a, b] = v.split(".").map(Number);
+    return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224;
+  }
+  return v === "::" || v === "::1" || v.startsWith("fc") || v.startsWith("fd") || v.startsWith("fe80");
+}
+
+/**
+ * Ambil kalender dengan aman (audit 13 Des): tiap pengalihan (redirect) dicek ulang dengan safeCalendarUrl,
+ * dan nama domain tidak boleh mengarah ke IP lokal/privat. Maks. 3 pengalihan.
+ */
+async function fetchSafe(start: string): Promise<Response> {
+  let url = start;
+  for (let hop = 0; hop <= 3; hop++) {
+    const ok = safeCalendarUrl(url);
+    if (!ok) throw new Error("Alamat kalender tidak aman atau tidak valid.");
+    const addrs = await lookup(new URL(ok).hostname, { all: true }).catch(() => []);
+    if (!addrs.length || addrs.some((a) => privateIp(a.address))) throw new Error("Alamat kalender tidak bisa dibuka.");
+    const res = await fetch(ok, { signal: AbortSignal.timeout(12_000), headers: { "user-agent": "EClub-Calendar/1.0" }, redirect: "manual", cache: "no-store" });
+    if (res.status < 300 || res.status >= 400) return res;
+    const loc = res.headers.get("location");
+    if (!loc) return res;
+    url = new URL(loc, ok).toString();
+  }
+  throw new Error("Alamat kalender terlalu banyak dialihkan.");
+}
+
 type Occ = { uid: string; title: string; description: string | null; location: string | null; starts_at: string; ends_at: string | null; all_day: boolean };
 
 /** Ambil & urai kalender: acara mulai kemarin s.d. 90 hari ke depan (acara berulang diuraikan), maks. 300. */
 export async function fetchCalendar(url: string): Promise<Occ[]> {
-  const res = await fetch(url, { signal: AbortSignal.timeout(12_000), headers: { "user-agent": "EClub-Calendar/1.0" }, redirect: "follow", cache: "no-store" });
+  const res = await fetchSafe(url);
   if (!res.ok) throw new Error(res.status === 404 ? "Alamat kalender tidak ditemukan (mungkin sudah diganti). Salin ulang alamat rahasianya." : `Kalender tidak bisa dibuka (kode ${res.status}).`);
   const text = await res.text();
   if (text.length > 3_000_000) throw new Error("Kalender terlalu besar.");
