@@ -1,0 +1,59 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { isDemoMode } from "@/lib/supabase/config";
+import { createClient } from "@/lib/supabase/server";
+import { getMe } from "@/lib/me";
+import { todayJakarta } from "@/lib/format";
+import { AMALAN_POINTS, AMALAN_POINT_TIMES, getAmalanState } from "@/lib/amalan-server";
+import { DOA, DZIKIR, GAMES, afirmasiList, type AmalanKind, type GameKey } from "@/lib/amalan";
+
+export type AmalanResult = { ok: boolean; points?: number; saved?: boolean; error?: string; left?: number | null };
+
+const PERSONAL = /^af_(tugas|mimpi|ai)_[0-9]$/;
+
+/**
+ * Simpan satu permainan Doa & Afirmasi yang selesai (SQL 100). Hak paket dicek lagi di server:
+ * Gratis hanya Afirmasi dasar + permainan Lompat level 1, maks N kali/hari (fitur amalan_game).
+ * Poin: 5 untuk 3 permainan pertama tiap hari (game_claims amalan_1..3).
+ */
+export async function saveAmalan(input: { kind: AmalanKind; item: string; label: string; target: number; said: number; game: GameKey; level: number; seconds: number }): Promise<AmalanResult> {
+  if (isDemoMode) return { ok: true, saved: false };
+  const { user } = await getMe();
+  if (!user) return { ok: false, error: "Sesi berakhir. Silakan masuk lagi." };
+  const st = await getAmalanState();
+  const kind = input.kind;
+  if (!["dzikir", "doa", "afirmasi"].includes(kind) || !(input.game in GAMES)) return { ok: false, error: "Permainan tidak dikenal." };
+  const known = [...DZIKIR, ...DOA, ...afirmasiList("L"), ...afirmasiList("P")].find((i) => i.key === input.item && i.kind === kind);
+  if (!known && !(kind === "afirmasi" && PERSONAL.test(input.item))) return { ok: false, error: "Bacaan tidak dikenal." };
+  if (!st.full) {
+    if (!known?.free || !GAMES[input.game].free || input.level !== 1) return { ok: false, error: "Pilihan ini khusus member Plus." };
+    if (st.limit !== null && st.playedToday >= st.limit) return { ok: false, error: `Hari ini sudah ${st.limit} kali main. Besok bisa main lagi, atau buka Plus untuk main sepuasnya.`, left: 0 };
+  }
+  if (!st.ready) return { ok: true, saved: false };
+  const target = Math.max(1, Math.min(1000, Math.round(input.target)));
+  const row = {
+    kind,
+    item: input.item,
+    label: String(known?.latin ?? input.label).replace(/\s+/g, " ").trim().slice(0, 120) || "Afirmasi",
+    target,
+    said: Math.max(0, Math.min(target, Math.round(input.said))),
+    game: input.game,
+    level: Math.max(1, Math.min(3, Math.round(input.level))),
+    seconds: Math.max(0, Math.min(7200, Math.round(input.seconds))),
+    day: todayJakarta(),
+  };
+  const supabase = await createClient();
+  const { error } = await supabase.from("amalan_logs").insert(row);
+  if (error) return { ok: false, error: "Belum bisa menyimpan. Coba lagi sebentar." };
+  let points = 0;
+  const n = st.playedToday + 1;
+  if (n <= AMALAN_POINT_TIMES) {
+    const { error: e2 } = await supabase.from("game_claims").insert({ kind: `amalan_${n}`, points: AMALAN_POINTS, day: row.day });
+    if (!e2) points = AMALAN_POINTS;
+  }
+  revalidatePath("/amalan");
+  revalidatePath("/dashboard");
+  revalidatePath("/today");
+  return { ok: true, saved: true, points, left: st.full || st.limit === null ? null : Math.max(0, st.limit - n) };
+}

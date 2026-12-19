@@ -175,12 +175,14 @@ async function getConsistencyRaw(): Promise<Consistency> {
   const supabase = await createClient();
   const { user } = await getMe();
   const uid = user?.id ?? "";
-  const [d, h, g, t, c] = await Promise.all([
+  const [d, h, g, t, c, am] = await Promise.all([
     supabase.from("daily_actions").select("action_date").eq("done", true).gte("action_date", from).lte("action_date", today),
     supabase.from("habit_logs").select("log_date").eq("user_id", uid).gte("log_date", from).lte("log_date", today),
     supabase.from("gratitude_entries").select("entry_date").eq("user_id", uid).gte("entry_date", from).lte("entry_date", today),
     supabase.from("fin_transactions").select("tx_date").eq("user_id", uid).gte("tx_date", from).lte("tx_date", today),
     supabase.from("fin_checks").select("check_date").gte("check_date", from).lte("check_date", today),
+    // Amalan Baik (Game Doa & Afirmasi, SQL 100) ikut menghitung hari terisi. Sebelum SQL: data kosong.
+    supabase.from("amalan_logs").select("day").eq("user_id", uid).gte("day", from).lte("day", today),
   ]);
   const dates: string[] = [
     ...((d.data ?? []) as { action_date: string }[]).map((r) => r.action_date),
@@ -188,6 +190,7 @@ async function getConsistencyRaw(): Promise<Consistency> {
     ...((g.data ?? []) as { entry_date: string }[]).map((r) => r.entry_date),
     ...((t.data ?? []) as { tx_date: string }[]).map((r) => r.tx_date),
     ...((c.data ?? []) as { check_date: string }[]).map((r) => r.check_date),
+    ...((am.data ?? []) as { day: string }[]).map((r) => r.day),
   ];
   const has = (rows: unknown[] | null, k: string) => ((rows ?? []) as Record<string, string>[]).some((r) => r[k] === today);
   const feed = {

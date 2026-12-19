@@ -1,0 +1,682 @@
+/**
+ * Mesin mini game Doa & Afirmasi (canvas 2D, requestAnimationFrame).
+ * Prinsip: tidak ada "kalah". Dunia berhenti dan menunggu bila member belum berucap.
+ * Gambar 2.5D: lapisan langit, bukit jauh, bukit dekat, tanah (parallax), bayangan elips di bawah benda.
+ * Ringan untuk HP menengah/bawah: latar digambar sekali ke kanvas cadangan, partikel memakai kolam tetap,
+ * DPR maks 2, tidak ada alokasi besar per frame.
+ */
+import type { GameKey } from "@/lib/amalan";
+
+export type Sky = "pagi" | "siang" | "sore" | "malam";
+
+type Particle = { on: boolean; x: number; y: number; vx: number; vy: number; life: number; max: number; r: number; c: string; g: number };
+type Obstacle = { x: number; kind: number; cleared: boolean; t: number };
+type Fruit = { on: boolean; x: number; y: number; vx: number; vy: number; r: number; kind: number; cut: boolean; rot: number; vr: number; split: number };
+type Target = { on: boolean; x: number; y: number; base: number; phase: number; r: number; pop: number };
+type Shot = { on: boolean; x: number; y: number; tx: number; ty: number; t: number; target: number };
+type Floater = { on: boolean; x: number; y: number; t: number; text: string };
+
+/** Cara bergerak per tahap tumbuh (lib/growth STAGES 0-11). */
+function moveOf(stage: number) {
+  if (stage <= 1) return { gait: "merangkak", bob: 2.5, freq: 9, lean: 0.32, low: 14, jump: 260, tilt: 0.05 };
+  if (stage <= 3) return { gait: "jalan", bob: 4, freq: 7, lean: 0.06, low: 0, jump: 330, tilt: 0.12 };
+  if (stage <= 7) return { gait: "lari", bob: 6, freq: 11, lean: 0.12, low: 0, jump: 430, tilt: 0.04 };
+  if (stage <= 10) return { gait: "lari", bob: 4.5, freq: 9, lean: 0.08, low: 0, jump: 400, tilt: 0.03 };
+  return { gait: "jalan", bob: 2.5, freq: 5, lean: 0.03, low: 0, jump: 300, tilt: 0.02 };
+}
+
+const SKY: Record<Sky, [string, string, string]> = {
+  pagi: ["#BFE3F5", "#FCE9C8", "#7FBF7A"],
+  siang: ["#8FCBF0", "#DDF1FB", "#6CB56A"],
+  sore: ["#F6B27A", "#FBD9A8", "#7DAF63"],
+  malam: ["#1E2B4D", "#46507A", "#3E6B4D"],
+};
+const CALM: [string, string, string] = ["#F3A86B", "#FCE3B8", "#6E9E62"];
+const FRUITS = [
+  { c: "#E9473F", in: "#FF8A80", leaf: true },
+  { c: "#F5A623", in: "#FFD27F", leaf: true },
+  { c: "#5DBB3F", in: "#F05A5A", leaf: false },
+  { c: "#8E44AD", in: "#D7A6F0", leaf: true },
+];
+
+export class AmalanEngine {
+  private ctx: CanvasRenderingContext2D;
+  private w = 0;
+  private h = 0;
+  private dpr = 1;
+  private raf = 0;
+  private last = 0;
+  private t = 0;
+  private bg: HTMLCanvasElement[] = [];
+  private img: HTMLImageElement | null = null;
+  private calm = false;
+  private calmT = 0;
+  private speed = 0;
+  private world = 0;
+  private ay = 0;
+  private avy = 0;
+  private air = false;
+  private pending = 0;
+  private spin = 0;
+  private slash = 0;
+  private obstacles: Obstacle[] = [];
+  private fruits: Fruit[] = Array.from({ length: 8 }, () => ({ on: false, x: 0, y: 0, vx: 0, vy: 0, r: 18, kind: 0, cut: false, rot: 0, vr: 0, split: 0 }));
+  private targets: Target[] = Array.from({ length: 3 }, () => ({ on: false, x: 0, y: 0, base: 0, phase: 0, r: 22, pop: 0 }));
+  private shots: Shot[] = Array.from({ length: 6 }, () => ({ on: false, x: 0, y: 0, tx: 0, ty: 0, t: 0, target: -1 }));
+  private parts: Particle[] = Array.from({ length: 140 }, () => ({ on: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 1, r: 2, c: "#fff", g: 0 }));
+  private floats: Floater[] = Array.from({ length: 8 }, () => ({ on: false, x: 0, y: 0, t: 0, text: "" }));
+  private spawnT = 0;
+  private mv: ReturnType<typeof moveOf>;
+  private mul: number;
+  private ro: ResizeObserver | null = null;
+  private reduce = false;
+
+  constructor(
+    private canvas: HTMLCanvasElement,
+    private opt: { game: GameKey; level: number; stage: number; sky: Sky },
+  ) {
+    this.ctx = canvas.getContext("2d", { alpha: false })!;
+    this.mv = moveOf(opt.stage);
+    this.mul = [1, 1.3, 1.65][Math.max(0, Math.min(2, opt.level - 1))];
+    this.reduce = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.resize();
+    if (typeof ResizeObserver !== "undefined") {
+      this.ro = new ResizeObserver(() => this.resize());
+      this.ro.observe(canvas);
+    }
+    document.addEventListener("visibilitychange", this.onVis);
+    this.raf = requestAnimationFrame(this.loop);
+  }
+
+  setAvatar(img: HTMLImageElement | null) {
+    this.img = img;
+  }
+
+  /** Member berucap n kali. */
+  hit(n = 1) {
+    for (let i = 0; i < n; i++) this.one(i * 0.12);
+  }
+
+  finish() {
+    this.calm = true;
+    this.calmT = 0;
+    this.drawBg();
+  }
+
+  destroy() {
+    cancelAnimationFrame(this.raf);
+    this.ro?.disconnect();
+    document.removeEventListener("visibilitychange", this.onVis);
+  }
+
+  private onVis = () => {
+    cancelAnimationFrame(this.raf);
+    if (document.visibilityState === "visible") {
+      this.last = 0;
+      this.raf = requestAnimationFrame(this.loop);
+    }
+  };
+
+  private get ground() {
+    return this.h * 0.78;
+  }
+  private get ax() {
+    return this.opt.game === "panah" ? this.w * 0.2 : this.opt.game === "buah" ? this.w * 0.5 : this.w * 0.28;
+  }
+  private get ah() {
+    return Math.min(this.h * 0.3, 165) * (0.62 + 0.38 * Math.min(1, this.opt.stage / 8));
+  }
+
+  private resize() {
+    const r = this.canvas.getBoundingClientRect();
+    if (!r.width) return;
+    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.w = r.width;
+    this.h = r.height;
+    this.canvas.width = Math.round(r.width * this.dpr);
+    this.canvas.height = Math.round(r.height * this.dpr);
+    this.drawBg();
+  }
+
+  /** Latar 3 lapis digambar sekali (lebar 2x layar supaya bisa digeser mulus). */
+  private drawBg() {
+    if (!this.w) return;
+    const [top, bot, grass] = this.calm ? CALM : SKY[this.opt.sky];
+    const mk = () => {
+      const c = document.createElement("canvas");
+      c.width = Math.round(this.w * 2 * this.dpr);
+      c.height = Math.round(this.h * this.dpr);
+      const x = c.getContext("2d")!;
+      x.scale(this.dpr, this.dpr);
+      return [c, x] as const;
+    };
+    const [sky, sx] = mk();
+    const g = sx.createLinearGradient(0, 0, 0, this.h);
+    g.addColorStop(0, top);
+    g.addColorStop(1, bot);
+    sx.fillStyle = g;
+    sx.fillRect(0, 0, this.w * 2, this.h);
+    if (this.opt.sky === "malam" && !this.calm) {
+      sx.fillStyle = "rgba(255,255,255,0.8)";
+      for (let i = 0; i < 40; i++) sx.fillRect((i * 97.3) % (this.w * 2), ((i * 53.1) % (this.h * 0.5)) + 6, 1.6, 1.6);
+      sx.beginPath();
+      sx.arc(this.w * 1.6, this.h * 0.18, 16, 0, 7);
+      sx.fill();
+    } else {
+      sx.fillStyle = this.calm ? "rgba(255,236,200,0.95)" : "rgba(255,250,225,0.9)";
+      sx.beginPath();
+      sx.arc(this.w * (this.calm ? 0.5 : 1.55), this.h * (this.calm ? 0.5 : 0.2), this.calm ? 34 : 22, 0, 7);
+      sx.fill();
+    }
+    const hills = (x: CanvasRenderingContext2D, base: number, amp: number, col: string, n: number) => {
+      x.fillStyle = col;
+      x.beginPath();
+      x.moveTo(0, this.h);
+      for (let i = 0; i <= 80; i++) {
+        const px = (i / 80) * this.w * 2;
+        x.lineTo(px, base - Math.abs(Math.sin((i / 80) * Math.PI * n)) * amp);
+      }
+      x.lineTo(this.w * 2, this.h);
+      x.closePath();
+      x.fill();
+    };
+    const [far, fx] = mk();
+    hills(fx, this.h * 0.62, this.h * 0.16, shade(grass, 0.35, top), 3);
+    const [near, nx] = mk();
+    hills(nx, this.h * 0.72, this.h * 0.1, shade(grass, 0.15, top), 5);
+    // Pohon kecil di bukit dekat.
+    for (let i = 0; i < 6; i++) {
+      const px = ((i + 0.5) / 6) * this.w * 2;
+      const py = this.h * 0.7;
+      nx.fillStyle = shade(grass, -0.25, "#000");
+      nx.beginPath();
+      nx.arc(px, py - 14, 11, 0, 7);
+      nx.arc(px + 8, py - 9, 8, 0, 7);
+      nx.fill();
+      nx.fillStyle = "#7A5233";
+      nx.fillRect(px - 1.5, py - 6, 3, 8);
+    }
+    const [gr, gx] = mk();
+    const gg = gx.createLinearGradient(0, this.ground, 0, this.h);
+    gg.addColorStop(0, grass);
+    gg.addColorStop(1, shade(grass, -0.2, "#000"));
+    gx.fillStyle = gg;
+    gx.fillRect(0, this.ground, this.w * 2, this.h - this.ground);
+    gx.fillStyle = "rgba(255,255,255,0.18)";
+    for (let i = 0; i < 24; i++) gx.fillRect((i / 24) * this.w * 2, this.ground + 10 + (i % 3) * 9, 18, 3);
+    this.bg = [sky, far, near, gr];
+  }
+
+  private one(delay: number) {
+    const g = this.opt.game;
+    if (g === "lompat") {
+      const next = this.obstacles.find((o) => !o.cleared);
+      if (next) next.cleared = true;
+      if (this.air) this.pending = Math.min(3, this.pending + 1);
+      else this.jump();
+      this.burst(this.ax, this.ground - this.ah * 0.5, 8, "#FFD45C");
+    } else if (g === "buah") {
+      let best = -1;
+      for (let i = 0; i < this.fruits.length; i++) {
+        const f = this.fruits[i];
+        if (f.on && !f.cut && (best < 0 || f.y < this.fruits[best].y)) best = i;
+      }
+      if (best < 0) best = this.launchFruit(true);
+      const f = this.fruits[best];
+      if (f) {
+        f.cut = true;
+        f.split = 0;
+        this.burst(f.x, f.y, 14, FRUITS[f.kind].in);
+        this.slash = 1;
+        this.float(f.x, f.y - 20);
+      }
+    } else {
+      let best = -1;
+      for (let i = 0; i < this.targets.length; i++) if (this.targets[i].on && this.targets[i].pop === 0 && !this.shots.some((s) => s.on && s.target === i)) best = best < 0 ? i : best;
+      if (best < 0) best = this.spawnTarget();
+      const s = this.shots.find((x) => !x.on);
+      const tg = this.targets[best];
+      if (s && tg) {
+        s.on = true;
+        s.x = this.ax + 20;
+        s.y = this.ground - this.ah * 0.6;
+        s.tx = tg.x;
+        s.ty = tg.y;
+        s.t = -delay;
+        s.target = best;
+      }
+      this.slash = 1;
+    }
+  }
+
+  private jump() {
+    this.air = true;
+    this.avy = -this.mv.jump * (this.reduce ? 0.7 : 1);
+    if (this.opt.stage >= 4 && this.opt.level >= 2) this.spin = 1;
+  }
+
+  private float(x: number, y: number) {
+    const f = this.floats.find((v) => !v.on);
+    if (!f) return;
+    f.on = true;
+    f.x = x;
+    f.y = y;
+    f.t = 0;
+    f.text = "+1";
+  }
+
+  private burst(x: number, y: number, n: number, c: string) {
+    if (this.reduce) n = Math.ceil(n / 3);
+    for (const p of this.parts) {
+      if (n <= 0) break;
+      if (p.on) continue;
+      const a = Math.random() * Math.PI * 2;
+      const v = 60 + Math.random() * 160;
+      p.on = true;
+      p.x = x;
+      p.y = y;
+      p.vx = Math.cos(a) * v;
+      p.vy = Math.sin(a) * v - 60;
+      p.life = 0;
+      p.max = 0.5 + Math.random() * 0.5;
+      p.r = 2 + Math.random() * 3;
+      p.c = c;
+      p.g = 300;
+      n--;
+    }
+  }
+
+  private launchFruit(now = false): number {
+    const i = this.fruits.findIndex((f) => !f.on);
+    if (i < 0) return -1;
+    const f = this.fruits[i];
+    f.on = true;
+    f.cut = false;
+    f.kind = Math.floor(Math.random() * FRUITS.length);
+    f.r = 16 + Math.random() * 6;
+    f.x = this.w * (0.2 + Math.random() * 0.6);
+    f.y = now ? this.h * 0.4 : this.h + 20;
+    f.vx = (this.w * 0.5 - f.x) * 0.4 + (Math.random() - 0.5) * 40;
+    f.vy = now ? -40 : -(this.h * 1.25 + Math.random() * 60) * Math.min(1.25, this.mul);
+    f.rot = 0;
+    f.vr = (Math.random() - 0.5) * 4;
+    return i;
+  }
+
+  private spawnTarget(): number {
+    const i = this.targets.findIndex((t) => !t.on);
+    if (i < 0) return 0;
+    const t = this.targets[i];
+    t.on = true;
+    t.pop = 0;
+    t.x = this.w * (0.62 + 0.12 * i);
+    t.base = this.h * (0.25 + 0.15 * i);
+    t.y = t.base;
+    t.phase = Math.random() * 6;
+    t.r = 20;
+    return i;
+  }
+
+  private update(dt: number) {
+    this.t += dt;
+    if (this.calm) this.calmT += dt;
+    const g = this.opt.game;
+    const gravity = 1100;
+    if (this.air) {
+      this.avy += gravity * dt;
+      this.ay += this.avy * dt;
+      if (this.spin > 0) this.spin = Math.max(0, this.spin - dt * 1.6);
+      if (this.ay >= 0) {
+        this.ay = 0;
+        this.avy = 0;
+        this.air = false;
+        if (this.pending > 0) {
+          this.pending--;
+          this.jump();
+        }
+      }
+    }
+    if (this.slash > 0) this.slash = Math.max(0, this.slash - dt * 3);
+
+    if (g === "lompat") {
+      const base = 140 * this.mul;
+      while (this.obstacles.length < 3) {
+        const lastX = this.obstacles.length ? this.obstacles[this.obstacles.length - 1].x : this.w * 0.8;
+        this.obstacles.push({ x: Math.max(this.w + 40, lastX + this.w * (0.45 + Math.random() * 0.2)), kind: Math.floor(Math.random() * 3), cleared: false, t: 0 });
+      }
+      const waitX = this.ax + this.ah * 0.55 + 18;
+      const next = this.obstacles.find((o) => !o.cleared);
+      const blocked = !this.calm && next && next.x <= waitX + 1;
+      const target = this.calm ? 25 : blocked ? 0 : this.air ? base * 1.9 : base;
+      this.speed += (target - this.speed) * Math.min(1, dt * (blocked ? 9 : 4));
+      const dx = this.speed * dt;
+      this.world += dx;
+      for (const o of this.obstacles) {
+        o.x -= dx;
+        if (!o.cleared && o.x < waitX) o.x = waitX;
+        if (o.cleared) o.t += dt;
+        // Rintangan yang sudah "dibuka" ucapan dilompati otomatis bila masih di depan kaki.
+        if (o.cleared && !this.air && o.x > this.ax && o.x < this.ax + 40) this.jump();
+      }
+      this.obstacles = this.obstacles.filter((o) => o.x > -60);
+    } else {
+      this.world += (this.calm ? 15 : 30) * dt;
+    }
+
+    if (g === "buah" && !this.calm) {
+      this.spawnT -= dt;
+      if (this.spawnT <= 0) {
+        this.spawnT = 1.6 / this.mul;
+        if (this.fruits.filter((f) => f.on && !f.cut).length < 2 + this.opt.level) this.launchFruit();
+      }
+    }
+    for (const f of this.fruits) {
+      if (!f.on) continue;
+      f.vy += (f.cut ? 900 : 620 * this.mul) * dt;
+      f.x += f.vx * dt;
+      f.y += f.vy * dt;
+      f.rot += f.vr * dt;
+      if (f.cut) f.split += dt;
+      if (f.y > this.h + 60 && f.vy > 0) f.on = false;
+    }
+
+    if (g === "panah" && !this.calm) {
+      if (this.targets.filter((t) => t.on).length < Math.min(3, this.opt.level + 1)) this.spawnTarget();
+    }
+    for (const t of this.targets) {
+      if (!t.on) continue;
+      t.phase += dt * (0.9 + 0.5 * this.mul);
+      t.y = t.base + Math.sin(t.phase) * this.h * 0.08;
+      if (t.pop > 0) {
+        t.pop += dt * 3;
+        if (t.pop >= 1) t.on = false;
+      }
+    }
+    for (const s of this.shots) {
+      if (!s.on) continue;
+      s.t += dt * 2.6;
+      if (s.t < 0) continue;
+      const tg = this.targets[s.target];
+      if (tg?.on) {
+        s.tx = tg.x;
+        s.ty = tg.y;
+      }
+      if (s.t >= 1) {
+        s.on = false;
+        if (tg?.on) {
+          tg.pop = 0.01;
+          this.burst(tg.x, tg.y, 16, "#FFD45C");
+          this.float(tg.x, tg.y - 24);
+        }
+      }
+    }
+
+    for (const p of this.parts) {
+      if (!p.on) continue;
+      p.life += dt;
+      if (p.life >= p.max) {
+        p.on = false;
+        continue;
+      }
+      p.vy += p.g * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+    }
+    for (const f of this.floats) {
+      if (!f.on) continue;
+      f.t += dt;
+      f.y -= 40 * dt;
+      if (f.t > 0.9) f.on = false;
+    }
+    // Kunang-kunang lembut di layar penutup.
+    if (this.calm && Math.random() < dt * 6) {
+      const p = this.parts.find((x) => !x.on);
+      if (p) Object.assign(p, { on: true, x: Math.random() * this.w, y: this.h * (0.3 + Math.random() * 0.5), vx: (Math.random() - 0.5) * 12, vy: -8 - Math.random() * 10, life: 0, max: 3, r: 1.8, c: "#FFF4C2", g: 0 });
+    }
+  }
+
+  private draw() {
+    const c = this.ctx;
+    const { w, h } = this;
+    c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    const layer = (img: HTMLCanvasElement | undefined, k: number) => {
+      if (!img) return;
+      const off = (this.world * k) % w;
+      c.drawImage(img, off * this.dpr, 0, w * this.dpr, h * this.dpr, 0, 0, w, h);
+    };
+    layer(this.bg[0], 0.02);
+    layer(this.bg[1], 0.15);
+    layer(this.bg[2], 0.4);
+    layer(this.bg[3], 1);
+
+    if (this.opt.game === "lompat") for (const o of this.obstacles) this.drawObstacle(o);
+    if (this.opt.game === "panah") for (const t of this.targets) if (t.on) this.drawTarget(t);
+
+    this.drawAvatar();
+
+    for (const f of this.fruits) if (f.on) this.drawFruit(f);
+    for (const s of this.shots) if (s.on && s.t >= 0) this.drawShot(s);
+    if (this.slash > 0 && this.opt.game === "buah") {
+      c.strokeStyle = `rgba(255,255,255,${this.slash * 0.9})`;
+      c.lineWidth = 5 * this.slash;
+      c.lineCap = "round";
+      c.beginPath();
+      c.arc(this.ax, this.ground - this.ah * 0.7, this.ah * 0.9, -2.6 + (1 - this.slash) * 1.2, -1.0 + (1 - this.slash) * 1.2);
+      c.stroke();
+    }
+    for (const p of this.parts) {
+      if (!p.on) continue;
+      c.globalAlpha = 1 - p.life / p.max;
+      c.fillStyle = p.c;
+      c.beginPath();
+      c.arc(p.x, p.y, p.r, 0, 7);
+      c.fill();
+    }
+    c.globalAlpha = 1;
+    c.font = "bold 18px system-ui, sans-serif";
+    c.textAlign = "center";
+    for (const f of this.floats) {
+      if (!f.on) continue;
+      c.globalAlpha = Math.max(0, 1 - f.t / 0.9);
+      c.fillStyle = "#fff";
+      c.strokeStyle = "rgba(139,34,32,0.8)";
+      c.lineWidth = 3;
+      c.strokeText(f.text, f.x, f.y);
+      c.fillText(f.text, f.x, f.y);
+    }
+    c.globalAlpha = 1;
+    if (this.calm) {
+      c.fillStyle = `rgba(60,20,20,${Math.min(0.35, this.calmT * 0.25)})`;
+      c.fillRect(0, 0, w, h);
+    }
+  }
+
+  private shadow(x: number, y: number, rw: number, k = 1) {
+    const c = this.ctx;
+    c.fillStyle = `rgba(0,0,0,${0.18 * k})`;
+    c.beginPath();
+    c.ellipse(x, y, rw, rw * 0.28, 0, 0, 7);
+    c.fill();
+  }
+
+  private drawAvatar() {
+    const c = this.ctx;
+    const mv = this.mv;
+    const moving = this.opt.game === "lompat" ? this.speed > 8 : true;
+    const phase = this.t * mv.freq * (this.calm ? 0.4 : 1);
+    const bob = this.air ? 0 : Math.abs(Math.sin(phase)) * mv.bob * (moving ? 1 : 0.35);
+    const tilt = this.air ? 0 : Math.sin(phase) * mv.tilt * (moving ? 1 : 0.3);
+    const lean = this.opt.game === "lompat" && moving && !this.calm ? mv.lean : mv.gait === "merangkak" ? mv.lean * 0.6 : 0;
+    const ah = this.ah;
+    const aw = (ah * 120) / 140;
+    const x = this.ax;
+    const y = this.ground + this.ay - bob + mv.low * (ah / 120);
+    const k = Math.max(0.35, 1 + this.ay / 300);
+    this.shadow(x, this.ground + 2, aw * 0.35 * k, k);
+    c.save();
+    c.translate(x, y);
+    const sq = this.air ? 1 + Math.min(0.08, Math.abs(this.avy) / 6000) : 1 - bob * 0.006;
+    c.rotate(lean + tilt + (this.spin > 0 ? (1 - this.spin) * Math.PI * 2 : 0) + (this.slash > 0 && this.opt.game !== "lompat" ? -0.15 * this.slash : 0));
+    c.scale(2 - sq, sq);
+    if (this.img && this.img.complete && this.img.naturalWidth) c.drawImage(this.img, -aw / 2, -ah, aw, ah);
+    else {
+      c.fillStyle = "#8B2220";
+      c.beginPath();
+      c.arc(0, -ah * 0.6, ah * 0.3, 0, 7);
+      c.fill();
+    }
+    c.restore();
+  }
+
+  private drawObstacle(o: Obstacle) {
+    const c = this.ctx;
+    const gy = this.ground;
+    const s = Math.min(1, this.ah / 110);
+    this.shadow(o.x, gy + 2, 20 * s);
+    c.save();
+    c.translate(o.x, gy);
+    if (o.cleared) c.globalAlpha = Math.max(0.35, 1 - o.t * 0.8);
+    if (o.kind === 0) {
+      const g = c.createLinearGradient(0, -30 * s, 0, 0);
+      g.addColorStop(0, "#B5AFA6");
+      g.addColorStop(1, "#7C766E");
+      c.fillStyle = g;
+      c.beginPath();
+      c.ellipse(0, -12 * s, 20 * s, 14 * s, 0, Math.PI, 0);
+      c.lineTo(20 * s, 0);
+      c.lineTo(-20 * s, 0);
+      c.fill();
+    } else if (o.kind === 1) {
+      c.fillStyle = "#3F8F4E";
+      for (const [dx, dy, r] of [[-10, -10, 11], [8, -12, 12], [0, -20, 10]] as const) {
+        c.beginPath();
+        c.arc(dx * s, dy * s, r * s, 0, 7);
+        c.fill();
+      }
+      c.fillStyle = "#F28BA8";
+      for (const [dx, dy] of [[-8, -16], [6, -20], [10, -8]] as const) {
+        c.beginPath();
+        c.arc(dx * s, dy * s, 3 * s, 0, 7);
+        c.fill();
+      }
+    } else {
+      c.fillStyle = "#C98B4B";
+      c.fillRect(-16 * s, -28 * s, 32 * s, 28 * s);
+      c.fillStyle = "#E3A867";
+      c.beginPath();
+      c.moveTo(-16 * s, -28 * s);
+      c.lineTo(-8 * s, -34 * s);
+      c.lineTo(24 * s, -34 * s);
+      c.lineTo(16 * s, -28 * s);
+      c.fill();
+      c.strokeStyle = "#8F5C2C";
+      c.lineWidth = 2;
+      c.strokeRect(-16 * s, -28 * s, 32 * s, 28 * s);
+    }
+    if (o.cleared) {
+      c.fillStyle = "#FFD45C";
+      c.font = `${16 * s + 6}px system-ui`;
+      c.textAlign = "center";
+      c.fillText("★", 0, -40 * s - o.t * 20);
+    }
+    c.restore();
+  }
+
+  private drawFruit(f: Fruit) {
+    const c = this.ctx;
+    const k = FRUITS[f.kind];
+    const halves = f.cut ? [-1, 1] : [0];
+    for (const side of halves) {
+      c.save();
+      c.translate(f.x + side * f.split * 70, f.y);
+      c.rotate(f.rot + side * f.split * 2);
+      c.fillStyle = k.c;
+      c.beginPath();
+      if (f.cut) c.arc(0, 0, f.r, side < 0 ? Math.PI / 2 : -Math.PI / 2, side < 0 ? Math.PI * 1.5 : Math.PI / 2);
+      else c.arc(0, 0, f.r, 0, 7);
+      c.fill();
+      if (f.cut) {
+        c.fillStyle = k.in;
+        c.beginPath();
+        c.ellipse(0, 0, f.r * 0.22, f.r * 0.85, 0, 0, 7);
+        c.fill();
+      } else {
+        c.fillStyle = "rgba(255,255,255,0.35)";
+        c.beginPath();
+        c.arc(-f.r * 0.35, -f.r * 0.35, f.r * 0.28, 0, 7);
+        c.fill();
+        if (k.leaf) {
+          c.fillStyle = "#3F8F4E";
+          c.beginPath();
+          c.ellipse(f.r * 0.2, -f.r, f.r * 0.32, f.r * 0.14, -0.5, 0, 7);
+          c.fill();
+        }
+      }
+      c.restore();
+    }
+  }
+
+  private drawTarget(t: Target) {
+    const c = this.ctx;
+    const s = t.pop > 0 ? 1 + t.pop * 0.6 : 1;
+    c.save();
+    c.globalAlpha = t.pop > 0 ? 1 - t.pop : 1;
+    c.translate(t.x, t.y);
+    c.scale(s, s);
+    c.strokeStyle = "rgba(90,60,40,0.6)";
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(0, t.r);
+    c.lineTo(0, t.r + 26);
+    c.stroke();
+    const rings = ["#FFFFFF", "#E9473F", "#FFFFFF", "#E9473F", "#FFD45C"];
+    rings.forEach((col, i) => {
+      c.fillStyle = col;
+      c.beginPath();
+      c.arc(0, 0, t.r * (1 - i * 0.19), 0, 7);
+      c.fill();
+    });
+    c.restore();
+  }
+
+  private drawShot(s: Shot) {
+    const c = this.ctx;
+    const e = s.t * (2 - s.t);
+    const x = s.x + (s.tx - s.x) * e;
+    const y = s.y + (s.ty - s.y) * e - Math.sin(Math.PI * s.t) * 40;
+    c.save();
+    c.translate(x, y);
+    c.rotate(this.t * 12);
+    c.fillStyle = "#FFD45C";
+    c.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 ? 5 : 12;
+      const a = (i / 10) * Math.PI * 2;
+      c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    c.closePath();
+    c.fill();
+    c.restore();
+    const p = this.parts.find((v) => !v.on);
+    if (p && !this.reduce) Object.assign(p, { on: true, x, y, vx: 0, vy: 0, life: 0, max: 0.3, r: 3, c: "rgba(255,212,92,0.7)", g: 0 });
+  }
+
+  private loop = (now: number) => {
+    const dt = this.last ? Math.min(0.05, (now - this.last) / 1000) : 0.016;
+    this.last = now;
+    if (this.w) {
+      this.update(dt);
+      this.draw();
+    }
+    this.raf = requestAnimationFrame(this.loop);
+  };
+}
+
+/** Campur warna hex ke arah warna lain (k 0-1); k negatif = gelapkan ke hitam. */
+function shade(hex: string, k: number, toward: string): string {
+  const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const a = p(hex);
+  const b = k < 0 ? [0, 0, 0] : p(toward);
+  const m = Math.abs(k);
+  return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * m)).join(",")})`;
+}

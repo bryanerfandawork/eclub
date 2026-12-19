@@ -8,7 +8,7 @@
  * - Rangkaian baru putus kalau bolos lebih dari 2 hari dalam satu minggu yang sama.
  *
  * "Terisi" = ada salah satu: rencana dicentang selesai, kebiasaan dicentang, syukur ditulis,
- * transaksi dicatat, atau menandai "tidak ada transaksi".
+ * transaksi dicatat, menandai "tidak ada transaksi", atau main Game Doa & Afirmasi (SQL 100).
  */
 
 export const WEEK_TARGET = 5;
