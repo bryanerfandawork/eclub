@@ -11,7 +11,7 @@ import { SHOP_CATEGORIES, THEMES, slugify, type Shop } from "@/lib/shop";
 
 type Opt = { id: string; label: string };
 
-export function ShopForm({ shop, pockets, dreams, works, defaults }: { shop: Shop | null; pockets: Opt[]; dreams: Opt[]; works: Opt[]; defaults: { name: string; whatsapp: string; province: string; regency: string } }) {
+export function ShopForm({ shop, isNew, pockets, dreams, works, defaults }: { shop: Shop | null; isNew?: boolean; pockets: Opt[]; dreams: Opt[]; works: Opt[]; defaults: { name: string; whatsapp: string; province: string; regency: string } }) {
   const [state, action] = useActionState(saveShop, undefined);
   const [name, setName] = useState(shop?.name ?? "");
   const [slug, setSlug] = useState(shop?.slug ?? "");
@@ -24,6 +24,7 @@ export function ShopForm({ shop, pockets, dreams, works, defaults }: { shop: Sho
   const shownSlug = touched ? slug : slugify(name);
   return (
     <form action={action} className="space-y-5">
+      {isNew && <input type="hidden" name="baru" value="1" />}
       <section className="card space-y-4 p-5 lg:p-6">
         <h2 className="font-bold text-heading">1. Identitas usaha</h2>
         <div className="flex gap-4">
@@ -157,7 +158,7 @@ export function ShopForm({ shop, pockets, dreams, works, defaults }: { shop: Sho
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
           <div>
-            <label className="label text-xs" htmlFor="pocket_id">Uang pesanan masuk ke</label>
+            <label className="label text-xs" htmlFor="pocket_id">Uang pesanan & kasir operator masuk ke</label>
             <select id="pocket_id" name="pocket_id" defaultValue={shop?.pocket_id ?? pockets[0]?.id ?? ""} className="input">
               {pockets.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
             </select>
@@ -170,7 +171,7 @@ export function ShopForm({ shop, pockets, dreams, works, defaults }: { shop: Sho
             </select>
           </div>
           <div>
-            <label className="label text-xs" htmlFor="workspace_id">Aktivitas untuk tugas pesanan</label>
+            <label className="label text-xs" htmlFor="workspace_id">Aktivitas tim bisnis ini</label>
             <select id="workspace_id" name="workspace_id" defaultValue={shop?.workspace_id ?? ""} className="input">
               <option value="">Tidak pakai</option>
               {works.map((w) => <option key={w.id} value={w.id}>{w.label}</option>)}

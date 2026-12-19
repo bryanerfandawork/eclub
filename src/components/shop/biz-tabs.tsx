@@ -2,24 +2,44 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Boxes, LayoutGrid, Package, Receipt, ScanLine, Store, Users } from "lucide-react";
+import { BarChart3, Boxes, LayoutGrid, Package, Plus, Receipt, ScanLine, Store, UserCog, Users } from "lucide-react";
 
+// perm: null = semua yang boleh membuka; "owner" = hanya pemilik; selain itu peran operator (SQL 098).
 const TABS = [
-  { href: "/bisnis", label: "Ringkasan", icon: LayoutGrid },
-  { href: "/bisnis/kasir", label: "Kasir", icon: ScanLine },
-  { href: "/bisnis/pesanan", label: "Pesanan", icon: Receipt },
-  { href: "/bisnis/produk", label: "Produk", icon: Package },
-  { href: "/bisnis/stok", label: "Stok", icon: Boxes },
-  { href: "/bisnis/pelanggan", label: "Pelanggan", icon: Users },
-  { href: "/bisnis/laporan", label: "Laporan", icon: BarChart3 },
-  { href: "/bisnis/toko", label: "Toko", icon: Store },
+  { href: "/bisnis", label: "Ringkasan", icon: LayoutGrid, perm: null },
+  { href: "/bisnis/kasir", label: "Kasir", icon: ScanLine, perm: "kasir" },
+  { href: "/bisnis/pesanan", label: "Pesanan", icon: Receipt, perm: "kasir" },
+  { href: "/bisnis/produk", label: "Produk", icon: Package, perm: "owner" },
+  { href: "/bisnis/stok", label: "Stok", icon: Boxes, perm: "stok" },
+  { href: "/bisnis/pelanggan", label: "Pelanggan", icon: Users, perm: "kasir" },
+  { href: "/bisnis/laporan", label: "Laporan", icon: BarChart3, perm: "laporan" },
+  { href: "/bisnis/tim", label: "Tim", icon: UserCog, perm: "owner" },
+  { href: "/bisnis/toko", label: "Toko", icon: Store, perm: "owner" },
 ];
 
-export function BizTabs({ newOrders, lowStock = 0 }: { newOrders: number; lowStock?: number }) {
+type Ref = { id: string; name: string; mine: boolean };
+
+export function BizTabs({ newOrders, lowStock = 0, owner = true, perms = [], shops = [], activeId, canAdd = false }: { newOrders: number; lowStock?: number; owner?: boolean; perms?: string[]; shops?: Ref[]; activeId?: string; canAdd?: boolean }) {
   const path = usePathname();
+  const tabs = TABS.filter((t) => owner || (t.perm !== "owner" && (t.perm === null || perms.includes(t.perm))));
   return (
+    <>
+    {(shops.length > 1 || canAdd) && (
+      <div className="no-scrollbar -mx-1 mb-2 flex gap-1.5 overflow-x-auto print:hidden">
+        {shops.map((x) => (
+          <a key={x.id} href={`/api/bisnis/pilih?id=${x.id}`} className={`flex shrink-0 items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-semibold ${x.id === activeId ? "border-brand bg-brand text-white" : "border-line bg-white text-heading hover:border-brand/40"}`}>
+            <Store className="h-3.5 w-3.5" /> {x.name}{!x.mine && <span className={x.id === activeId ? "text-white/70" : "text-muted"}> · operator</span>}
+          </a>
+        ))}
+        {canAdd && (
+          <Link href="/bisnis/toko?baru=1" className="flex shrink-0 items-center gap-1 rounded-full border border-dashed border-brand/40 px-3 py-1.5 text-xs font-semibold text-brand hover:bg-brand/5">
+            <Plus className="h-3.5 w-3.5" /> Tambah bisnis
+          </Link>
+        )}
+      </div>
+    )}
     <nav className="no-scrollbar -mx-1 mb-5 flex gap-1 overflow-x-auto rounded-2xl border border-line bg-white p-1 print:hidden">
-      {TABS.map((t) => {
+      {tabs.map((t) => {
         const active = t.href === "/bisnis" ? path === "/bisnis" : path.startsWith(t.href);
         const badge = t.href === "/bisnis/pesanan" ? newOrders : t.href === "/bisnis/stok" ? lowStock : 0;
         return (
@@ -30,5 +50,6 @@ export function BizTabs({ newOrders, lowStock = 0 }: { newOrders: number; lowSto
         );
       })}
     </nav>
+    </>
   );
 }

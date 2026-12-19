@@ -6,7 +6,7 @@ import { BizPitch } from "@/components/shop/biz-pitch";
 import { getAccount, isAdmin } from "@/lib/plans";
 import { getMe } from "@/lib/me";
 import { getDreams } from "@/lib/data";
-import { getMyOrders, getMyShop, monthSales } from "@/lib/shop-server";
+import { canShop, getMyOrders, getMyShop, getShopsSummary, monthSales } from "@/lib/shop-server";
 import { shopOptions } from "@/lib/shop-options";
 import { SITE } from "@/lib/share";
 import { rupiah, todayJakarta } from "@/lib/format";
@@ -17,7 +17,7 @@ import { ShopForm } from "./toko/shop-form";
 export const metadata = { title: "Bisnisku" };
 
 export default async function BisnisPage() {
-  const [{ ready, shop, products }, account, me] = await Promise.all([getMyShop(), getAccount(), getMe()]);
+  const [{ ready, shop, products, access, shops }, account, me] = await Promise.all([getMyShop(), getAccount(), getMe()]);
   if (!ready) return <div className="card p-6 text-sm text-muted">Bisnisku aktif setelah SQL 056 dijalankan.</div>;
   const seller = account.plan === "plus" || isAdmin(account.role);
 
@@ -50,7 +50,36 @@ export default async function BisnisPage() {
     );
   }
 
-  const [orders, dreams] = await Promise.all([getMyOrders(200), getDreams()]);
+  // Operator (SQL 098): beranda ringkas sesuai peran, tanpa pengaturan pemilik.
+  if (!access.owner) {
+    const acts = [
+      { href: "/bisnis/kasir", icon: ScanLine, label: "Kasir", perm: "kasir" as const },
+      { href: "/bisnis/pesanan", icon: Receipt, label: "Pesanan", perm: "kasir" as const },
+      { href: "/bisnis/stok", icon: Boxes, label: "Stok", perm: "stok" as const },
+      { href: "/bisnis/laporan", icon: BarChart3, label: "Laporan", perm: "laporan" as const },
+    ].filter((a) => canShop(access, a.perm));
+    return (
+      <>
+        <section className="rounded-3xl bg-[radial-gradient(120%_140%_at_0%_0%,#a83430_0%,#8b2220_40%,#4d1110_100%)] p-5 text-white lg:p-7">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">Anda operator</p>
+          <h1 className="mt-1 text-xl font-bold lg:text-2xl">{shop.name}</h1>
+          <p className="mt-1 text-sm text-white/80">Peran: {access.perms.join(", ")}. Semua catatan Anda langsung terlihat oleh pemilik. Semangat melayani hari ini!</p>
+        </section>
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {acts.map((a, i) => (
+            <Link key={a.href} href={a.href} className={`flex flex-col items-center gap-1.5 rounded-2xl p-4 text-center text-sm font-bold transition hover:-translate-y-0.5 ${i === 0 ? "bg-brand text-white shadow-lift" : "card text-heading"}`}>
+              <a.icon className={`h-6 w-6 ${i === 0 ? "text-gold" : "text-brand"}`} />
+              {a.label}
+            </Link>
+          ))}
+        </div>
+        <p className="mt-4 text-center text-xs text-muted">Ingin berhenti jadi operator? Minta pemilik menghapus Anda di Bisnisku › Tim.</p>
+      </>
+    );
+  }
+
+  const mine = shops.filter((x) => x.mine);
+  const [orders, dreams, summary] = await Promise.all([getMyOrders(200), getDreams(), mine.length > 1 ? getShopsSummary(mine.map((x) => x.id), todayJakarta().slice(0, 7)) : Promise.resolve(null)]);
   const month = todayJakarta().slice(0, 7);
   const sales = monthSales(orders, month);
   const fresh = orders.filter((o) => o.status === "new");
@@ -111,6 +140,28 @@ export default async function BisnisPage() {
           </form>
         )}
       </section>
+
+      {summary && (
+        <section className="card mt-5 p-5">
+          <div className="flex items-center justify-between">
+            <h2 className="font-bold text-heading">Semua bisnis Anda · bulan ini</h2>
+            <Link href="/bisnis/toko?baru=1" className="flex items-center gap-1 text-sm font-semibold text-brand"><Plus className="h-4 w-4" /> Tambah</Link>
+          </div>
+          <ul className="mt-3 divide-y divide-line">
+            {mine.map((x) => (
+              <li key={x.id}>
+                <a href={`/api/bisnis/pilih?id=${x.id}`} className={`flex items-center gap-3 py-3 ${x.id === shop.id ? "text-brand" : "hover:text-brand"}`}>
+                  <Store className="h-4 w-4 shrink-0 text-gold" />
+                  <span className="min-w-0 flex-1 truncate text-sm font-semibold">{x.name}{x.id === shop.id && <span className="text-xs font-normal text-muted"> · sedang dibuka</span>}</span>
+                  {summary[x.id]?.fresh > 0 && <span className="rounded-full bg-brand px-2 py-0.5 text-[11px] font-bold text-white">{summary[x.id].fresh} baru</span>}
+                  <span className="text-right text-sm font-bold text-heading">{rupiah(summary[x.id]?.sales ?? 0)}<span className="block text-[11px] font-normal text-muted">{summary[x.id]?.count ?? 0} transaksi</span></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-sm font-bold text-success">Total: {rupiah(mine.reduce((n, x) => n + (summary[x.id]?.sales ?? 0), 0))}</p>
+        </section>
+      )}
 
       <div className="mt-5 grid grid-cols-4 gap-2">
         {[
@@ -203,6 +254,14 @@ export default async function BisnisPage() {
               </ul>
             </section>
           )}
+          <section className="card p-5">
+            <h2 className="flex items-center gap-2 font-bold text-heading"><Users className="h-4 w-4 text-gold" /> Tim & bisnis lain</h2>
+            <p className="mt-1 text-sm text-muted">Tunjuk karyawan jadi operator kasir, stok, atau laporan tanpa memberi akun Anda. Punya usaha lain? Kelola semuanya dari sini.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Link href="/bisnis/tim" className="btn-ghost text-sm">Atur operator</Link>
+              {mine.length < 2 && <Link href="/bisnis/toko?baru=1" className="btn-ghost text-sm"><Plus className="h-4 w-4" /> Tambah bisnis</Link>}
+            </div>
+          </section>
           <section className="card p-5">
             <h2 className="flex items-center gap-2 font-bold text-heading"><Gem className="h-4 w-4 text-gold" /> Usaha ini untuk mimpi</h2>
             {dream ? (

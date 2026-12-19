@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BarChart3, Boxes, QrCode, ScanLine, Store, Wallet } from "lucide-react";
+import { ArrowRight, BarChart3, Boxes, QrCode, ScanLine, Store, Wallet, Users } from "lucide-react";
 import { ShopCard } from "@/components/shop/shop-card";
 import { listProducts, listShops } from "@/lib/shop-server";
 
@@ -29,6 +29,7 @@ export async function EtalaseSection() {
                 [Boxes, "Stok & modal, ada pengingat stok menipis", "Plus"],
                 [Store, "Etalase online sendiri, pesanan masuk ke WhatsApp tanpa komisi", "Plus"],
                 [BarChart3, "Laporan laba per produk & pelanggan setia", "Plus"],
+                [Users, "Banyak usaha dalam satu tempat + karyawan jadi operator kasir/stok dari HP sendiri", "Plus"],
                 [QrCode, "Nomor & Kartu Member ber-QR + harga khusus member", "Gratis"],
               ].map(([I, t, tier]) => {
                 const Icon = I as typeof Store;

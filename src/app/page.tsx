@@ -217,6 +217,7 @@ export default async function Home() {
     `Aktivitas bersama tim: usaha, project, kuliah, komunitas, pengajian, hingga ${teamY} anggota (tahunan). Anggota cukup akun gratis`,
     "Kerja tim rapi: checklist + bukti foto per poin, ACC atasan, laporan PDF & PowerPoint sekali klik",
     "Bisnisku: kasir di HP, stok & modal, pelanggan, laporan laba, etalase online",
+    "Banyak usaha dalam satu tempat + karyawan jadi operator kasir/stok",
     "Keuangan lengkap: usaha & keluarga tanpa batas, kas bersama, kekayaan bersih, laporan Excel & PDF",
     "Acara + undangan & pengingat HP, tersambung Google Calendar",
     "Teman Tumbuh penuh: seluruh peta, Layar Mulai Hari, Toko Avatar, Tukar Koleksi & jalur emas Musim",

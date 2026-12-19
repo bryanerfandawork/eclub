@@ -5,6 +5,8 @@ import { BizPitch } from "@/components/shop/biz-pitch";
 import { NeedSql } from "@/components/shop/need-sql";
 import { getAccount, isAdmin } from "@/lib/plans";
 import { bizV2Ready, getMyShop, getStockMoves } from "@/lib/shop-server";
+import { canShop } from "@/lib/shop-server";
+import { NoAccess } from "@/components/shop/no-access";
 import { getBooks, getPockets } from "@/lib/finance-server";
 import { MOVE_LABEL, lowStock, qtyLabel } from "@/lib/shop";
 import { rupiah } from "@/lib/format";
@@ -13,17 +15,19 @@ import { StockTable, RestockButton } from "./stock-client";
 export const metadata = { title: "Stok · Bisnisku" };
 
 export default async function StokPage() {
-  const [{ ready, shop, products }, account] = await Promise.all([getMyShop(), getAccount()]);
+  const [{ ready, shop, products, access }, account] = await Promise.all([getMyShop(), getAccount()]);
   if (!ready) return <NeedSql n="056" />;
   if (!shop) redirect("/bisnis");
-  if (!(account.plan === "plus" || isAdmin(account.role))) return <BizPitch />;
+  if (access.owner ? !(account.plan === "plus" || isAdmin(account.role)) : !canShop(access, "stok")) return access.owner ? <BizPitch /> : <NoAccess what="Stok" />;
   if (!(await bizV2Ready())) return <NeedSql n="057" />;
-  const [moves, pockets, books] = await Promise.all([getStockMoves(60), getPockets(), getBooks()]);
+  const [moves, pockets, books] = await Promise.all([getStockMoves(60), access.owner ? getPockets() : Promise.resolve([]), access.owner ? getBooks() : Promise.resolve([])]);
   const bookName = (id?: string | null) => (id ? books.find((b) => b.id === id)?.name ?? "Buku" : "Pribadi");
   const opts = pockets
     .filter((p) => p.own !== false || p.book_id)
     .sort((a, b) => Number(b.wallet === "business") - Number(a.wallet === "business"))
     .map((p) => ({ id: p.id, label: `${p.name} · ${p.wallet === "business" ? bookName(p.book_id) : "Pribadi"}` }));
+  // Operator (SQL 098): uang belanja hanya bisa dicatat ke buku bisnis pilihan pemilik.
+  if (!access.owner && shop.pocket_id) opts.push({ id: "bisnis", label: "Buku bisnis (pemilik)" });
   const tracked = products.filter((p) => p.track_stock);
   const low = tracked.filter(lowStock);
   const value = tracked.reduce((n, p) => n + Math.max(0, Number(p.stock ?? 0)) * Number(p.cost ?? 0), 0);

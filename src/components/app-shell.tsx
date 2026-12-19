@@ -48,6 +48,7 @@ export function AppShell({
   member = false,
   unread = 0,
   biz = false,
+  bizOp = false,
   tour = false,
 }: {
   children: React.ReactNode;
@@ -71,6 +72,8 @@ export function AppShell({
   unread?: number;
   /** Tampilkan tombol Bisnisku (ikon toko) di header HP: pemilik usaha / Plus. */
   biz?: boolean;
+  /** Operator bisnis orang lain (SQL 098): ikon Bisnisku tetap tampil di Tampilan Sederhana. */
+  bizOp?: boolean;
   /** Akun baru: tur sambutan Salsa muncul otomatis sekali (lihat help/welcome-tour.tsx). */
   tour?: boolean;
   /** (Tidak dipakai lagi: Tim kini selalu ada di menu bawah HP.) */
@@ -270,7 +273,7 @@ export function AppShell({
           >
             <LayoutGrid className="h-4 w-4 text-brand" /> Menu
           </button>
-          {biz && !simple && !lite && (
+          {biz && ((!simple && !lite) || bizOp) && (
             <Link href="/bisnis" data-tour="/bisnis" className={`grid h-9 w-9 place-items-center rounded-full border ${pathname.startsWith("/bisnis") ? "border-brand bg-brand text-white" : "border-line bg-white text-brand"}`} aria-label="Bisnisku">
               <Store className="h-4 w-4" />
             </Link>

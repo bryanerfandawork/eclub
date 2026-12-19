@@ -383,6 +383,12 @@ export const GUIDE: GuideArticle[] = [
     kw: "pesanan order pelanggan customer omzet laporan usaha",
   },
   {
+    id: "multi-bisnis", section: "bisnis", title: "Banyak usaha & operator karyawan", plan: "plus", href: "/bisnis/tim",
+    summary: "Kelola beberapa usaha dari satu tempat, dan karyawan menjalankan kasir atau stok dari HP mereka sendiri.",
+    steps: ["Bisnisku › Tambah bisnis (Plus sampai 3, Pro AI tanpa batas).", "Ketuk nama bisnis di atas menu untuk pindah.", "Bisnisku › Tim: ketik username karyawan, pilih peran Kasir, Stok, atau Laporan.", "Pengaturan toko: pilih kantong buku usaha supaya uang dari kasir operator tercatat."],
+    kw: "cabang outlet usaha banyak karyawan operator kasir pegawai staf",
+  },
+  {
     id: "etalase-kartu", section: "bisnis", title: "Etalase & Kartu Member", plan: "mix", href: "/kartu",
     summary: "Jualan ke sesama member EClub, dan belanja dengan harga member.",
     steps: ["Penjual (Plus): Pengaturan toko › Tayangkan etalase.", "Pembeli: Profil › Kartu Member, tunjukkan QR ke kasir.", "Belanja online: ketik nomor member di kolom kode diskon."],

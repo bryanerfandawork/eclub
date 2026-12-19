@@ -90,6 +90,7 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "Stok & modal (inventory)", tier: "Plus" },
       { name: "Data pelanggan", tier: "Plus" },
       { name: "Laporan laba per produk", tier: "Plus" },
+      { name: "Banyak usaha + operator karyawan", tier: "Plus" },
       { name: "Etalase / katalog online + pesan via WA", tier: "Plus" },
       { name: "Kartu Member ber-QR + diskon member" },
     ],

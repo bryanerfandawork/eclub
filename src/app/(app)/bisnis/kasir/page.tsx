@@ -4,19 +4,20 @@ import { QrCode } from "lucide-react";
 import { BizPitch } from "@/components/shop/biz-pitch";
 import { NeedSql } from "@/components/shop/need-sql";
 import { getAccount, isAdmin } from "@/lib/plans";
-import { bizV2Ready, getCustomers, getMyShop } from "@/lib/shop-server";
+import { bizV2Ready, canShop, getCustomers, getMyShop } from "@/lib/shop-server";
+import { NoAccess } from "@/components/shop/no-access";
 import { getBooks, getPockets } from "@/lib/finance-server";
 import { Pos } from "./pos";
 
 export const metadata = { title: "Kasir · Bisnisku" };
 
 export default async function KasirPage({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
-  const [{ ready, shop, products }, account, sp] = await Promise.all([getMyShop(), getAccount(), searchParams]);
+  const [{ ready, shop, products, access }, account, sp] = await Promise.all([getMyShop(), getAccount(), searchParams]);
   if (!ready) return <NeedSql n="056" />;
   if (!shop) redirect("/bisnis");
-  if (!(account.plan === "plus" || isAdmin(account.role))) return <BizPitch />;
+  if (access.owner ? !(account.plan === "plus" || isAdmin(account.role)) : !canShop(access, "kasir")) return access.owner ? <BizPitch /> : <NoAccess what="Kasir" />;
   if (!(await bizV2Ready())) return <NeedSql n="057" />;
-  const [customers, pockets, books] = await Promise.all([getCustomers(300), getPockets(), getBooks()]);
+  const [customers, pockets, books] = await Promise.all([getCustomers(300), access.owner ? getPockets() : Promise.resolve([]), access.owner ? getBooks() : Promise.resolve([])]);
   const bookName = (id?: string | null) => (id ? books.find((b) => b.id === id)?.name ?? "Buku" : "Pribadi");
   const opts = pockets
     .filter((p) => p.own !== false || p.book_id)
@@ -38,6 +39,7 @@ export default async function KasirPage({ searchParams }: { searchParams: Promis
         pockets={opts}
         defaultPocket={shop.pocket_id}
         initialMember={sp.m}
+        operatorNote={access.owner ? undefined : "Uang otomatis tercatat ke buku usaha pemilik, bila pemilik sudah memilih kantong buku usaha di Pengaturan toko."}
       />
       <p className="mt-6 text-center text-xs text-muted print:hidden">Penjualan dari Kasir otomatis tercatat di Keuangan, jadi tidak perlu dicatat ulang di Catat.</p>
     </>

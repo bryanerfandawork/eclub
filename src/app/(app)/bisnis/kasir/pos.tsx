@@ -20,6 +20,7 @@ export function Pos({
   pockets,
   defaultPocket,
   initialMember,
+  operatorNote,
 }: {
   shop: { name: string; disc_free: number; disc_plus: number; disc_pro: number; whatsapp: string | null };
   products: ShopProduct[];
@@ -27,6 +28,8 @@ export function Pos({
   pockets: Pocket[];
   defaultPocket: string | null;
   initialMember?: string;
+  /** Operator (SQL 098): tidak memilih kantong, uang otomatis ke buku bisnis. */
+  operatorNote?: string;
 }) {
   const [q, setQ] = useState("");
   const [cart, setCart] = useState<Line[]>([]);
@@ -202,6 +205,7 @@ export function Pos({
           total={total}
           pockets={pockets}
           defaultPocket={defaultPocket}
+          operatorNote={operatorNote}
           onClose={() => setSheet(null)}
           onPaid={async (pocketId, paid, note) => {
             const r = await posCheckout({ items: cart.map(({ id, name, price, qty }) => ({ id, name, price, qty })), customerId: cust?.id ?? member?.customer_id ?? null, name: cust?.name ?? "", wa: cust?.wa ?? "", memberId: member?.member_id ?? null, extra: extraOk, paid, note, pocketId });
@@ -385,7 +389,7 @@ function CustomerPicker({ customers, onPick }: { customers: ShopCustomer[]; onPi
   );
 }
 
-function PaySheet({ total, pockets, defaultPocket, onClose, onPaid }: { total: number; pockets: Pocket[]; defaultPocket: string | null; onClose: () => void; onPaid: (pocketId: string | null, paid: number | null, note: string) => Promise<string | null> }) {
+function PaySheet({ total, pockets, defaultPocket, operatorNote, onClose, onPaid }: { total: number; pockets: Pocket[]; defaultPocket: string | null; operatorNote?: string; onClose: () => void; onPaid: (pocketId: string | null, paid: number | null, note: string) => Promise<string | null> }) {
   const [pocket, setPocket] = useState<string | null>(defaultPocket && pockets.some((p) => p.id === defaultPocket) ? defaultPocket : pockets[0]?.id ?? null);
   const [paid, setPaid] = useState<number>(0);
   const [note, setNote] = useState("");
@@ -396,6 +400,9 @@ function PaySheet({ total, pockets, defaultPocket, onClose, onPaid }: { total: n
   return (
     <Sheet title={`Bayar ${rp(total)}`} onClose={onClose}>
       <div className="space-y-4">
+        {operatorNote ? (
+          <p className="rounded-xl bg-paper px-3 py-2 text-sm text-muted">{operatorNote}</p>
+        ) : (
         <div>
           <p className="label">Uang masuk ke</p>
           <div className="grid grid-cols-2 gap-2">
@@ -408,6 +415,7 @@ function PaySheet({ total, pockets, defaultPocket, onClose, onPaid }: { total: n
           </div>
           {pockets.length === 0 && <p className="mt-1 text-xs text-muted">Belum ada kantong. Buat di <Link href="/keuangan/kantong" className="font-semibold text-brand">Keuangan › Kantong</Link>.</p>}
         </div>
+        )}
         <div>
           <p className="label">Uang diterima (untuk hitung kembalian)</p>
           <div className="mb-2 flex flex-wrap gap-2">

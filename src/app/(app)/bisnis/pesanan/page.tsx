@@ -2,7 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Receipt } from "lucide-react";
 import { PageHeader } from "@/components/ui";
-import { getMyOrders, getMyShop } from "@/lib/shop-server";
+import { canShop, getMyOrders, getMyShop } from "@/lib/shop-server";
+import { NoAccess } from "@/components/shop/no-access";
 import { STATUS, type OrderStatus } from "@/lib/shop";
 import { rupiah } from "@/lib/format";
 
@@ -20,9 +21,10 @@ const FILTERS: { key: string; label: string }[] = [
 
 export default async function PesananPage({ searchParams }: { searchParams: Promise<{ s?: string }> }) {
   const { s = "aktif" } = await searchParams;
-  const { ready, shop } = await getMyShop();
+  const { ready, shop, access } = await getMyShop();
   if (!ready) return <div className="card p-6 text-sm text-muted">Bisnisku aktif setelah SQL 056 dijalankan.</div>;
   if (!shop) redirect("/bisnis");
+  if (!canShop(access, "kasir")) return <NoAccess what="Pesanan" />;
   const all = await getMyOrders(300);
   const list = all.filter((o) => (s === "semua" ? true : s === "aktif" ? ["new", "process", "sent"].includes(o.status) : o.status === (s as OrderStatus)));
   const count = (k: string) => all.filter((o) => (k === "semua" ? true : k === "aktif" ? ["new", "process", "sent"].includes(o.status) : o.status === k)).length;
