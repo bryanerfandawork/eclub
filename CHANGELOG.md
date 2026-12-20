@@ -4,6 +4,9 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.15.1 — 2026-12-20
+- Keuangan: menu umum (kekayaan bersih, tagihan & piutang, laporan, project, buku bersama) dijadikan satu bagian "Semua keuangan Anda" di atas; tab dompet fokus ke uangnya sendiri. Tren kekayaan pindah ke /keuangan/kekayaan.
+
 ## 0.15.0 - 2026-12-20
 - Mimpi Bersama (SQL 106): `dream_members` (pending/accepted) + `dream_contribs` (nominal ±, `place`, `note`, `pocket_id`). RLS `dreams` TIDAK diubah; teman akses lewat RPC security definer `dream_role`, `dream_shared_view`, `dreams_shared_with_me`, `dream_share_invite` (pemilik, Plus, batas `plan_features.dream_share`), `dream_share_respond`, `dream_share_remove`, `dream_share_contrib` (ubah `dreams.saved_amount`, opsional `fin_dream_funds` di kantong sendiri, tidak bisa ambil melebihi setoran sendiri), `dream_share_action_add/toggle`. `dream_actions.done_by` via trigger. Lonceng lewat `dream_notify_all`, HP lewat `pushUsers`.
 - UI: kartu Mimpi bersama di `/goals/[id]` (`components/dreams/shared-panel.tsx`): anggota + total, patungan adil, Saran patungan AI (Pro), ajak via username (Gratis lihat gembok Plus), catat setoran/ambil kembali, riwayat. Teman membuka URL yang sama (`SharedDreamPage`, Terima/Tolak bila diajak). `/goals`: kartu ajakan + bagian "Mimpi bersama teman" + label 🤝 Bersama. Judul earmark mimpi teman di Keuangan lewat RPC.
