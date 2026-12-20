@@ -8,6 +8,7 @@ import { PROVINCES, REGENCIES } from "@/lib/regions";
 import { HEARD_FROM } from "@/lib/acquisition";
 
 type Init = {
+  username: string;
   whatsapp: string;
   birth_date: string;
   province: string;
@@ -23,6 +24,31 @@ export function OnboardingForm({ init, next }: { init: Init; next: string }) {
     <>
       <form action={action} className="card mt-6 space-y-4 p-5 lg:p-7">
         <input type="hidden" name="next" value={next} />
+        <div>
+          <label className="label" htmlFor="username">
+            Pilih username
+          </label>
+          <div className="flex items-center rounded-xl border border-line bg-white focus-within:border-brand">
+            <span className="pl-3 text-muted">@</span>
+            <input
+              id="username"
+              name="username"
+              required
+              minLength={3}
+              maxLength={20}
+              pattern="[a-zA-Z0-9_.]{3,20}"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              defaultValue={init.username}
+              placeholder="namaanda"
+              className="w-full rounded-xl bg-transparent px-2 py-2.5 text-sm text-heading outline-none"
+            />
+          </div>
+          <p className="mt-1 text-xs text-muted">
+            Dipakai teman untuk mengajak Anda ke Aktivitas dan Linimasa. 3-20 huruf kecil, angka, titik, atau garis bawah. Bisa diganti nanti di Profil.
+          </p>
+        </div>
         <div>
           <label className="label" htmlFor="whatsapp">
             Nomor WhatsApp

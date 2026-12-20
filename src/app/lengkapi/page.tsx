@@ -21,17 +21,18 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   ]);
   const saved = (await cookies()).get("eclub_next")?.value;
   const next = safePath(saved);
-  let init = { whatsapp: "", birth_date: "", province: "", regency: "" };
+  let init = { username: "", whatsapp: "", birth_date: "", province: "", regency: "" };
   if (!isDemoMode) {
     const supabase = await createClient();
     const { data } = await supabase
       .from("profiles")
-      .select("whatsapp, birth_date, province, regency")
+      .select("username, whatsapp, birth_date, province, regency")
       .eq("id", profile.id)
       .maybeSingle();
     if (data) {
       if (data.whatsapp && data.birth_date && data.regency) redirect(next);
       init = {
+        username: data.username ?? "",
         whatsapp: data.whatsapp ?? "",
         birth_date: data.birth_date ?? "",
         province: data.province ?? "",

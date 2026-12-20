@@ -5,11 +5,17 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.11.2";
+export const APP_VERSION = "0.11.3";
 
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.11.3",
+    date: "2026-12-20",
+    title: "Username saat daftar & ajakan teman",
+    points: ["Akun baru langsung memilih username di langkah Lengkapi data diri. Username dipakai teman untuk mengajak Anda.", "Ajakan berteman Linimasa kini masuk lonceng dan notifikasi HP, plus kartu Terima / Tolak di Hari ini."],
+  },
   {
     version: "0.11.2",
     date: "2026-12-20",
