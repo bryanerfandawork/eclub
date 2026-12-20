@@ -5,11 +5,17 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.15.0";
+export const APP_VERSION = "0.15.1";
 
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.15.1",
+    date: "2026-12-20",
+    title: "Keuangan lebih rapi",
+    points: ["Menu yang berlaku untuk semua uang (kekayaan bersih, tagihan & piutang, laporan, keuangan project, buku bersama) kini ada satu tempat di bagian paling atas Keuangan.", "Dompet Pribadi, usaha, keluarga, dan kas hanya menampilkan uangnya sendiri, jadi tidak ramai lagi.", "Grafik tren kekayaan bersih pindah ke halaman Kekayaan bersih."],
+  },
   {
     version: "0.15.0",
     date: "2026-12-20",
