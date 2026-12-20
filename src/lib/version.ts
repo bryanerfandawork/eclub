@@ -5,11 +5,17 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.15.0";
+export const APP_VERSION = "0.15.1";
 
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.15.1",
+    date: "2026-12-20",
+    title: "Linimasa terhubung ke CV, Acara, dan Keuangan",
+    points: ["Setelah membagikan momen seperti \"jadi pembicara pelatihan UMKM di Jogja\", EClub menawarkan: masukkan ke CV Saya, jadikan Acara, catat uang masuk/keluar, atau buat Aktivitas/Project.", "Tidak ada yang tersimpan sebelum Anda menekan tombolnya. Nominal uang tidak pernah tampil di Linimasa.", "Berlaku untuk member Plus dan Pro AI yang membagikan momen. Akun Gratis tetap bisa melihat momen teman."],
+  },
   {
     version: "0.15.0",
     date: "2026-12-20",
