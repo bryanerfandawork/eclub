@@ -27,16 +27,28 @@ export function NoticeList({ notices, onOpen, limit }: { notices: Notice[]; onOp
   const router = useRouter();
   const [read, setRead] = useState<Set<string>>(new Set());
   const [all, setAll] = useState(false);
+  const [onlyUnread, setOnlyUnread] = useState(false);
   const [, start] = useTransition();
   if (notices.length === 0) return <p className="py-6 text-center text-sm text-muted">Belum ada pemberitahuan. Nanti kabar tugas, undangan, dan acara muncul di sini.</p>;
+  const isUnread = (n: Notice) => !n.read_at && !read.has(n.id);
   const unreadN = notices.filter((n) => !n.read_at).length;
-  const cut = limit && !all ? Math.max(limit, Math.min(unreadN, 5)) : notices.length;
-  const shown = notices.slice(0, cut);
+  const pool = onlyUnread ? notices.filter((n) => !n.read_at) : notices;
+  const cut = limit && !all && !onlyUnread ? Math.max(limit, Math.min(unreadN, 5)) : pool.length;
+  const shown = pool.slice(0, cut);
   return (
     <>
+    <div className="flex gap-1.5 pb-2" role="tablist" aria-label="Filter pemberitahuan">
+      {([[false, "Semua"], [true, `Belum dibaca${unreadN ? ` (${unreadN})` : ""}`]] as const).map(([v, label]) => (
+        <button key={label} type="button" role="tab" aria-selected={onlyUnread === v} onClick={() => setOnlyUnread(v)}
+          className={`rounded-full px-3 py-1.5 text-xs font-semibold ${onlyUnread === v ? "bg-brand text-white" : "bg-paper text-heading"}`}>
+          {label}
+        </button>
+      ))}
+    </div>
+    {onlyUnread && shown.length === 0 && <p className="py-6 text-center text-sm text-muted">Semua sudah dibaca. 🎉</p>}
     <ul className="divide-y divide-line">
       {shown.map((n) => {
-        const unread = !n.read_at && !read.has(n.id);
+        const unread = isUnread(n);
         const href = safePath(n.url, "/tim");
         return (
           <li key={n.id}>
@@ -68,9 +80,9 @@ export function NoticeList({ notices, onOpen, limit }: { notices: Notice[]; onOp
         );
       })}
     </ul>
-    {cut < notices.length && (
+    {cut < pool.length && (
       <button type="button" onClick={() => setAll(true)} className="mt-1 w-full rounded-xl py-2 text-sm font-semibold text-brand hover:bg-paper">
-        Lihat semua ({notices.length})
+        Lihat semua ({pool.length})
       </button>
     )}
     </>
