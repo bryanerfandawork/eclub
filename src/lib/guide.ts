@@ -281,8 +281,8 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "kekayaan", section: "keuangan", title: "Kekayaan bersih & laporan", plan: "plus", href: "/keuangan/kekayaan",
     summary: "Semua yang dimiliki dikurangi utang, plus laporan arus kas, laba rugi, dan neraca.",
-    steps: ["Buka Kekayaan Bersih.", "+ Catat aset: emas, deposito, saham, kendaraan.", "Keuangan › Laporan, unduh Excel atau PDF."],
-    kw: "aset kekayaan net worth laporan laba rugi neraca excel emas saham",
+    steps: ["Buka Kekayaan Bersih.", "+ Catat aset: emas, deposito, saham, kendaraan.", "Keuangan › Laporan, pilih Unduh laporan (PDF): isi, kantong, dan tanggal bebas. Excel juga ada. Gratis: rekening koran bulan ini."],
+    kw: "aset kekayaan net worth laporan laba rugi neraca excel emas saham rekening koran mutasi pdf unduh",
   },
   {
     id: "hpp", section: "keuangan", title: "Kalkulator HPP (harga pokok)", plan: "mix", href: "/keuangan/hpp",

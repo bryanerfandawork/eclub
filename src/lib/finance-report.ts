@@ -70,7 +70,7 @@ export function periodRange(p: string) {
 }
 
 /** Semua catatan kumpulan kantong sejak tanggal tertentu (untuk saldo awal & periode). */
-async function txsSince(ids: string[], from: string): Promise<Tx[]> {
+export async function txsSince(ids: string[], from: string): Promise<Tx[]> {
   if (!ids.length) return [];
   if (isDemoMode) {
     const months = new Set<string>();
