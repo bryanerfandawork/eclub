@@ -8,7 +8,8 @@ import { toast } from "@/components/toast";
 import { askConfirm } from "@/components/confirm";
 import { shrink } from "@/components/shop/image-upload";
 import { Cropper } from "@/components/linimasa/cropper";
-import { addComment, checkIn, deleteComment, deleteMoment, markSeen, postMoment, react, requestFriend, respondFriend, saveAutoKinds, unfriend, uploadTlPhoto, type MomentInput } from "@/app/actions/linimasa";
+import { momentToAcara, momentToCv, addComment, checkIn, deleteComment, deleteMoment, markSeen, postMoment, react, requestFriend, respondFriend, saveAutoKinds, unfriend, uploadTlPhoto, type MomentInput } from "@/app/actions/linimasa";
+import { suggestFromMoment, SUGGEST_LABEL, type Suggestions } from "@/lib/linimasa-suggest";
 import type { LinimasaState } from "@/lib/linimasa-server";
 import { AUTO_KINDS, FEELINGS, FRIEND_MAX, KIND_STYLE, MEDIA, REACTIONS, ago, feelingOf, osmTile, partOfDay, reactionEmoji, type MediaType, type Moment, type Person, type Place, type ReactionKey } from "@/lib/linimasa";
 
@@ -45,6 +46,7 @@ export function Linimasa({ st, tab, only, before, myName, ai }: { st: LinimasaSt
   }, [st.people, st.avatars, me, myName]);
   const [sheet, setSheet] = useState<Sheet>(null);
   const [fan, setFan] = useState(false);
+  const [sug, setSug] = useState<(Suggestions & { place: string | null }) | null>(null);
   const [moments, setMoments] = useState(st.moments);
   useEffect(() => setMoments(st.moments), [st.moments]);
 
@@ -148,7 +150,8 @@ export function Linimasa({ st, tab, only, before, myName, ai }: { st: LinimasaSt
 
       {/* Tombol + ala Path: tekan, 6 pilihan mekar seperempat lingkaran */}
       <Fab open={fan} setOpen={setFan} pick={open} />
-      {sheet && <Composer kind={sheet} st={st} people={people} me={me} moments={moments} onClose={() => setSheet(null)} onDone={() => { setSheet(null); refresh(); }} />}
+      {sheet && <Composer kind={sheet} st={st} people={people} me={me} moments={moments} onClose={() => setSheet(null)} onDone={(s) => { setSheet(null); refresh(); if (s) setSug(s); }} />}
+      {sug && <SuggestSheet s={sug} onClose={() => setSug(null)} />}
     </div>
   );
 }
@@ -515,7 +518,7 @@ function MySettings({ st, ai, onChange }: { st: LinimasaState; ai: boolean; onCh
 
 /* ---------------- Composer (lembar bawah) ---------------- */
 
-function Composer({ kind, st, people, me, moments, onClose, onDone }: { kind: Exclude<Sheet, null>; st: LinimasaState; people: Record<string, Person>; me: string; moments: Moment[]; onClose: () => void; onDone: () => void }) {
+function Composer({ kind, st, people, me, moments, onClose, onDone }: { kind: Exclude<Sheet, null>; st: LinimasaState; people: Record<string, Person>; me: string; moments: Moment[]; onClose: () => void; onDone: (s?: Suggestions & { place: string | null }) => void }) {
   const [body, setBody] = useState("");
   const [feeling, setFeeling] = useState<string | null>(null);
   const [withIds, setWithIds] = useState<string[]>([]);
@@ -581,7 +584,9 @@ function Composer({ kind, st, people, me, moments, onClose, onDone }: { kind: Ex
     setBusy(false);
     if (!r.ok) return void toast(r.error ?? "Gagal.", "error");
     toast("Momen dibagikan.");
-    onDone();
+    const placeName = kind === "checkin" ? place?.name ?? null : null;
+    const sg = suggestFromMoment(body, placeName);
+    onDone(sg ? { ...sg, place: placeName } : undefined);
   }
 
   const title = kind === "plus" ? "Fitur Plus" : kind === "checkin" ? "Check-in di sekitar" : kind === "media" ? "Sedang dengar, baca, atau nonton?" : kind === "with" ? "Sedang bersama siapa?" : kind === "photo" ? "Bagikan foto" : kind === "sleep" ? (sleeping ? "Selamat pagi!" : "Mau tidur?") : "Apa yang sedang dipikirkan?";
@@ -716,6 +721,49 @@ function Composer({ kind, st, people, me, moments, onClose, onDone }: { kind: Ex
             </button>
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+/** Setelah posting: tawarkan mencatat momen ke CV, Acara, Keuangan, atau Aktivitas. Tidak ada yang tersimpan tanpa tombol ditekan. */
+function SuggestSheet({ s, onClose }: { s: Suggestions & { place: string | null }; onClose: () => void }) {
+  const router = useRouter();
+  const [done, setDone] = useState<string[]>([]);
+  const [busy, setBusy] = useState<string | null>(null);
+  const note = encodeURIComponent(s.title);
+  async function go(k: (typeof s.keys)[number]) {
+    if (k === "uang") return router.push(`/keuangan?catat=${note}`);
+    if (k === "aktivitas") return router.push("/tim");
+    setBusy(k);
+    const r = k === "cv" ? await momentToCv({ section: s.cv, title: s.title, place: s.place ?? undefined }) : await momentToAcara({ title: s.title, place: s.place ?? undefined });
+    setBusy(null);
+    if (!r.ok) return void toast(r.error ?? "Gagal.", "error");
+    toast(k === "cv" ? "Masuk ke CV Saya." : "Masuk ke Acara.");
+    setDone((d) => [...d, k]);
+  }
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" onClick={onClose}>
+      <div className="w-full max-w-lg rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
+        <div className="mb-1 flex items-center justify-between">
+          <h3 className="text-lg font-bold text-heading">Catat juga kegiatan ini?</h3>
+          <button type="button" onClick={onClose} aria-label="Tutup" className="rounded-full p-1.5 hover:bg-paper"><X className="h-5 w-5" /></button>
+        </div>
+        <p className="mb-3 text-sm text-muted">Biar tercatat rapi dan saling terhubung. Tidak ada yang tersimpan sebelum Anda menekan tombolnya.</p>
+        <div className="space-y-2">
+          {s.keys.map((k) => {
+            const L = SUGGEST_LABEL[k];
+            const ok = done.includes(k);
+            return (
+              <button key={k} type="button" disabled={ok || busy === k} onClick={() => go(k)} className="flex w-full items-center gap-3 rounded-2xl bg-paper p-3 text-left ring-1 ring-line hover:bg-gold-soft/40 disabled:opacity-60">
+                <span className="text-xl">{ok ? "✅" : L.icon}</span>
+                <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-heading">{ok ? "Sudah dicatat" : L.label}</span><span className="block text-xs text-muted">{L.hint}</span></span>
+                {busy === k && <Loader2 className="h-4 w-4 animate-spin" />}
+              </button>
+            );
+          })}
+        </div>
+        <button type="button" onClick={onClose} className="mt-3 w-full rounded-full py-2 text-sm font-semibold text-muted hover:bg-paper">Nanti saja</button>
       </div>
     </div>
   );

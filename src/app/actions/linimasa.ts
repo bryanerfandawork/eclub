@@ -9,6 +9,8 @@ import { getAccount, isAdmin } from "@/lib/plans";
 import { verifyPlace } from "@/lib/overpass";
 import { todayJakarta } from "@/lib/format";
 import { allowRequest, RATE_MSG } from "@/lib/rate-limit";
+import { cvAccess } from "@/lib/cv-server";
+import { getAgendaAllowance } from "@/lib/agenda";
 import { AUTO_KINDS, FEELINGS, REACTIONS, type MediaType, type MomentKind } from "@/lib/linimasa";
 
 export type TlResult = { ok: boolean; error?: string; info?: string };
@@ -274,4 +276,49 @@ export async function saveAutoKinds(kinds: string[]): Promise<TlResult> {
   if (error) return { ok: false, error: friendly(error.message) };
   done();
   return { ok: true };
+}
+
+const CV_KINDS = ["experience", "project", "training", "organization", "award"];
+
+/** Saran dari momen → CV Saya. Hanya jalan setelah pengguna menekan tombolnya (konfirmasi). Tanggal = hari momen. */
+export async function momentToCv(input: { section: string; title: string; org?: string; place?: string }): Promise<TlResult> {
+  if (isDemoMode) return { ok: false, error: DEMO };
+  const { user } = await getMe();
+  if (!user) return { ok: false, error: "Silakan masuk dulu." };
+  if (!(await cvAccess())) return { ok: false, error: "CV Saya khusus member Plus dan Pro AI." };
+  if (!CV_KINDS.includes(input.section)) return { ok: false, error: "Bagian CV tidak dikenal." };
+  const title = clean(input.title, 120);
+  if (!title) return { ok: false, error: "Judul kosong." };
+  const supabase = await createClient();
+  const day = todayJakarta();
+  const { error } = await supabase.from("cv_entries").insert({
+    user_id: user.id, section: input.section, title, org: clean(input.org, 120) || null,
+    start_date: day, end_date: day, is_current: false,
+    description: input.place ? `Lokasi: ${clean(input.place, 100)}. Dicatat dari Linimasa.` : "Dicatat dari Linimasa.",
+    source: "manual", included: true,
+  });
+  if (error) return { ok: false, error: "Gagal menyimpan ke CV. Coba lagi." };
+  revalidatePath("/profile/cv");
+  return { ok: true };
+}
+
+/** Saran dari momen → Acara hari ini (sepanjang hari). Plus (aturan Acara tetap berlaku). */
+export async function momentToAcara(input: { title: string; place?: string }): Promise<TlResult & { id?: string }> {
+  if (isDemoMode) return { ok: false, error: DEMO };
+  const { user } = await getMe();
+  if (!user) return { ok: false, error: "Silakan masuk dulu." };
+  const allow = await getAgendaAllowance();
+  if (allow.left !== null && allow.left <= 0) return { ok: false, error: "Membuat acara adalah fitur Plus." };
+  const title = clean(input.title, 120);
+  if (!title) return { ok: false, error: "Judul kosong." };
+  const day = todayJakarta();
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("agenda").insert({
+    title, location: clean(input.place, 200) || null,
+    starts_at: new Date(`${day}T00:00:00+07:00`).toISOString(), ends_at: null, all_day: true, remind: [],
+    owner_id: user.id, source: "manual",
+  }).select("id").single();
+  if (error || !data) return { ok: false, error: "Gagal membuat acara. Coba lagi." };
+  revalidatePath("/tim/acara");
+  return { ok: true, id: data.id as string };
 }

@@ -221,7 +221,7 @@ export default async function Home() {
     "Gaji karyawan + slip PDF otomatis ke HP karyawan",
     "Keuangan lengkap: usaha & keluarga tanpa batas, kas bersama, kekayaan bersih, laporan PDF/Excel (rekening koran, arus kas, laba rugi)",
     "Acara + undangan & pengingat HP, tersambung Google Calendar",
-    "Linimasa ala Path: bagikan momen, check-in lokasi asli & capaian ke 150 teman dekat",
+    "Linimasa ala Path: bagikan momen & check-in, lalu satu ketukan masuk ke CV, Acara, dan Keuangan",
     "Teman Tumbuh penuh: seluruh peta, Layar Mulai Hari, Toko Avatar, Tukar Koleksi & jalur emas Musim",
     "Game Doa & Afirmasi lengkap: dzikir 33x, doa harian, semua permainan & level + Laporan Amalan",
     "Diary tanpa batas: 7 desain kertas, cari catatan, sematkan & Kilas Balik setahun lalu",

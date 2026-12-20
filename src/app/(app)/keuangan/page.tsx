@@ -11,6 +11,7 @@ import { respondBook } from "@/app/actions/finance-books";
 import { createClient } from "@/lib/supabase/server";
 import { isDemoMode } from "@/lib/supabase/config";
 import { getMe } from "@/lib/me";
+import { AutoCatat } from "@/components/finance/auto-catat";
 import { CatatButton, DeleteTx, EditTx, QuickAdd } from "@/components/finance/quick-add";
 import { PageHeader } from "@/components/ui";
 import { BOOK_EMOJI, ROLE_LABEL, isEntrusted, LINKED_CATS, catInfo, setEffect, setSummary, WALLET_LABEL, bookWallet, type Book, type Tx, type Wallet } from "@/lib/finance";
@@ -40,7 +41,7 @@ function dayLabel(iso: string) {
 
 type View = { key: string; label: string; emoji: string; wallet: Wallet; ids: string[]; balance: number; book: Book | null };
 
-export default async function KeuanganPage({ searchParams }: { searchParams: Promise<{ w?: string; m?: string; b?: string }> }) {
+export default async function KeuanganPage({ searchParams }: { searchParams: Promise<{ w?: string; m?: string; b?: string; catat?: string }> }) {
   const sp = await searchParams;
   const thisMonth = todayJakarta().slice(0, 7);
   const month = /^\d{4}-\d{2}$/.test(sp.m ?? "") && sp.m! <= thisMonth ? sp.m! : thisMonth;
@@ -577,6 +578,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
         <ShieldCheck className="h-3.5 w-3.5" /> {book && book.members > 1 ? `Buku ini dikelola ${book.members} orang. Keuangan Pribadi Anda tetap hanya bisa dilihat oleh Anda.` : "Catatan keuangan hanya bisa dilihat oleh Anda."}
       </p>
       <div className="h-16 lg:hidden" />
+      {sp.catat && <AutoCatat note={sp.catat.slice(0, 120)} />}
       <QuickAdd defaultWallet={w} defaultBook={books.length ? view.key : undefined} pockets={pockets} books={allBooks} plus={plus} teaser={assistantConfig(await getSettings()).teaser} dreams={dreams.filter((d) => d.status === "active").map((d) => ({ id: d.id, title: d.title }))} />
     </>
   );
