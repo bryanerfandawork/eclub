@@ -4,7 +4,7 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
-## 0.15.1 - 2026-12-20
+## 0.15.2 - 2026-12-20
 - Lonceng: filter Semua / Belum dibaca di `NoticeList` (dipakai juga di /tim#pemberitahuan). Tanpa SQL.
 - Pengingat Doa & Afirmasi: `AmalanReminderPopup` (`components/amalan/reminder.tsx`, di AppShell) memanggil aksi `amalanReminder()`. Jendela pagi 04-10 dan sore 15-17 WIB; tidak muncul bila `amalan_logs` hari ini sudah ada di sesi itu (pagi <11, sore 11-17), bila akun belum boleh main (Gratis batas 0), atau SQL 100 belum jalan. "Nanti"/"Main sekarang" menyimpan `eclub_amalan_rem_<hari>_<sesi>` di localStorage. Teks mengikuti mode islam/umum. Tanpa SQL.
 
