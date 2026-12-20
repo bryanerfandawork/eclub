@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import Link from "next/link";
+import { NetWorthTrend } from "@/components/finance/networth-trend";
 import { ArrowLeft, BookOpen, ChevronRight, FileSpreadsheet, GraduationCap } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { getBooks, getPockets } from "@/lib/finance-server";
@@ -66,6 +68,9 @@ export default async function KekayaanPage() {
         )}
         {nw.bizCash !== 0 && <p className="mt-1 text-xs text-white/60">Termasuk kas usaha milik Anda: {rupiah(nw.total)}</p>}
       </section>
+      <Suspense fallback={null}>
+        <NetWorthTrend />
+      </Suspense>
 
       <section className="card mt-4 p-5">
         <ul className="space-y-3">

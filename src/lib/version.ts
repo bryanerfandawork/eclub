@@ -17,6 +17,12 @@ export const RELEASES: Release[] = [
     points: ["Setelah membagikan momen seperti \"jadi pembicara pelatihan UMKM di Jogja\", EClub menawarkan: masukkan ke CV Saya, jadikan Acara, catat uang masuk/keluar, atau buat Aktivitas/Project.", "Tidak ada yang tersimpan sebelum Anda menekan tombolnya. Nominal uang tidak pernah tampil di Linimasa.", "Berlaku untuk member Plus dan Pro AI yang membagikan momen. Akun Gratis tetap bisa melihat momen teman."],
   },
   {
+    version: "0.15.1",
+    date: "2026-12-20",
+    title: "Keuangan lebih rapi",
+    points: ["Menu yang berlaku untuk semua uang (kekayaan bersih, tagihan & piutang, laporan, keuangan project, buku bersama) kini ada satu tempat di bagian paling atas Keuangan.", "Dompet Pribadi, usaha, keluarga, dan kas hanya menampilkan uangnya sendiri, jadi tidak ramai lagi.", "Grafik tren kekayaan bersih pindah ke halaman Kekayaan bersih."],
+  },
+  {
     version: "0.15.0",
     date: "2026-12-20",
     title: "Mimpi Bersama",

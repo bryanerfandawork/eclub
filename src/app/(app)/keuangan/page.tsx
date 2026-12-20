@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { Suspense } from "react";
-import { NetWorthTrend } from "@/components/finance/networth-trend";
 import { AskAi } from "@/components/ai/ask-ai";
 import { BarChart3, ChevronLeft, ChevronRight, Download, Lock, Plus, Settings2, ShieldCheck, Users } from "lucide-react";
 import { PocketBadge } from "@/components/finance/pocket-badge";
@@ -146,6 +144,58 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
         </section>
       ))}
 
+      {/* Menu bersama: opsi yang berlaku untuk semua dompet/buku (Des 2026). Tiap dompet di bawahnya fokus ke uangnya sendiri. */}
+      <section className="mb-4">
+        <p className="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">Semua keuangan Anda</p>
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+          <Link href="/keuangan/kekayaan" className="card flex items-center gap-2.5 p-3 hover:border-gold">
+            <span className="text-2xl">💎</span>
+            <span className="min-w-0 text-sm leading-tight">
+              <b className="block text-heading">Kekayaan bersih</b>
+              <span className="block truncate text-[11px] text-muted">{adv.size ? `Piutang talangan ${compactRupiah([...adv.values()].reduce((n, v) => n + v, 0))}` : "Aset, investasi & tren"}</span>
+            </span>
+          </Link>
+          <Link href="/keuangan/tagihan" className="card flex items-center gap-2.5 p-3 hover:border-gold">
+            <span className="text-2xl">🧾</span>
+            <span className="min-w-0 text-sm leading-tight">
+              <b className="block text-heading">Tagihan & Piutang</b>
+              <span className={`block truncate text-[11px] ${dueSoon.list.length ? "font-semibold text-danger" : "text-muted"}`}>{dueSoon.list.length ? `${dueSoon.list.length} jatuh tempo 7 hari` : "Cicilan & pinjaman"}</span>
+            </span>
+          </Link>
+          <Link href="/keuangan/laporan" className="card flex items-center gap-2.5 p-3 hover:border-gold">
+            <span className="text-2xl">📑</span>
+            <span className="min-w-0 text-sm leading-tight">
+              <b className="block text-heading">Laporan</b>
+              <span className="block truncate text-[11px] text-muted">Unduh Excel / PDF</span>
+            </span>
+          </Link>
+          <Link href="/keuangan/project" className="card flex items-center gap-2.5 p-3 hover:border-gold">
+            <span className="text-2xl">📁</span>
+            <span className="min-w-0 text-sm leading-tight">
+              <b className="block text-heading">Keuangan project</b>
+              <span className={`block truncate text-[11px] ${projectDue.left > 0 ? "font-semibold text-danger" : "text-muted"}`}>{projectDue.left > 0 ? `${projectDue.count} belum dibayar` : "Nilai, biaya & laba"}</span>
+            </span>
+          </Link>
+          <Link href="/keuangan/buku" className="card flex items-center gap-2.5 p-3 hover:border-gold">
+            <span className="text-2xl">📒</span>
+            <span className="min-w-0 text-sm leading-tight">
+              <b className="block text-heading">Buku bersama</b>
+              <span className="block truncate text-[11px] text-muted">Keluarga, kas, arisan{!plus ? " · Plus" : ""}</span>
+            </span>
+          </Link>
+        </div>
+        {held.size > 0 && (
+          <Link href="/keuangan/kekayaan" className="mt-2.5 flex items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft/40 p-3 hover:border-gold">
+            <span className="text-xl">📲</span>
+            <span className="flex-1 text-sm">
+              <b className="block text-heading">Uang usaha di kantong pribadi: {rupiah([...held.values()].reduce((n, v) => n + v, 0))}</b>
+              <span className="text-xs text-muted">Belum disetor. Ketuk untuk setor ke usaha.</span>
+            </span>
+            <ChevronRight className="h-4 w-4 text-muted" />
+          </Link>
+        )}
+      </section>
+
       {/* Dompet: Pribadi, usaha-usaha, keluarga */}
       <div className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-1">
         {views.map((x) => {
@@ -278,82 +328,6 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
           )}
           {bookHeld.some((a) => !a.me) && <p className="mt-2 text-[11px] text-muted">Anggota lain menyetorkan uangnya sendiri dari akunnya.</p>}
         </section>
-      )}
-      {view.key === "" && held.size > 0 && (
-        <Link href="/keuangan/kekayaan" className="mt-3 flex items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft/40 p-3.5 hover:border-gold">
-          <span className="text-2xl">📲</span>
-          <span className="flex-1 text-sm">
-            <b className="block text-heading">Uang usaha di kantong pribadi: {rupiah([...held.values()].reduce((n, v) => n + v, 0))}</b>
-            <span className="text-xs text-muted">Belum disetor. Ketuk untuk setor ke usaha.</span>
-          </span>
-          <ChevronRight className="h-4 w-4 text-muted" />
-        </Link>
-      )}
-      {view.key === "" && (
-        <Link href="/keuangan/project" className="mt-3 flex items-center gap-3 rounded-2xl border border-line bg-white p-3.5 hover:border-gold">
-          <span className="text-2xl">📁</span>
-          <span className="flex-1 text-sm">
-            <b className="block text-heading">Keuangan project</b>
-            <span className={`text-xs ${projectDue.left > 0 ? "font-semibold text-danger" : "text-muted"}`}>
-              {projectDue.left > 0 ? `${projectDue.count} project belum dibayar · ${rupiah(projectDue.left)}` : "Nilai project, biaya, laba bersih & tagihan ke klien"}
-            </span>
-          </span>
-          <ChevronRight className="h-4 w-4 text-muted" />
-        </Link>
-      )}
-      {/* Kekayaan bersih + tren 6 bulan (pindahan dari Home, 13 Des 2026). */}
-      {view.key === "" && (
-        <Suspense fallback={null}>
-          <NetWorthTrend />
-        </Suspense>
-      )}
-      {view.key === "" && (
-        <div className="mt-3 grid grid-cols-2 gap-3">
-          <Link href="/keuangan/kekayaan" className="card flex items-center gap-3 p-3.5 hover:border-gold">
-            <span className="text-2xl">💎</span>
-            <span className="text-sm leading-tight">
-              <b className="block text-heading">Kekayaan bersih</b>
-              <span className="text-xs text-muted">{adv.size ? `Piutang talangan ${compactRupiah([...adv.values()].reduce((n, v) => n + v, 0))}` : "Aset, investasi & utang"}</span>
-            </span>
-          </Link>
-          <Link href="/keuangan/laporan" className="card flex items-center gap-3 p-3.5 hover:border-gold">
-            <span className="text-2xl">📑</span>
-            <span className="text-sm leading-tight">
-              <b className="block text-heading">Laporan</b>
-              <span className="text-xs text-muted">Unduh Excel / PDF</span>
-            </span>
-          </Link>
-          <Link href="/keuangan/tagihan" className="card col-span-2 flex items-center gap-3 p-3.5 hover:border-gold">
-            <span className="text-2xl">🧾</span>
-            <span className="flex-1 text-sm leading-tight">
-              <b className="block text-heading">Tagihan & Piutang</b>
-              <span className={`text-xs ${dueSoon.list.length ? "font-semibold text-danger" : "text-muted"}`}>
-                {dueSoon.list.length ? `${dueSoon.list.length} jatuh tempo dalam 7 hari · ${rupiah(dueSoon.owe + dueSoon.lend)}` : "Cicilan, pinjaman, paylater & uang yang dipinjam orang, dengan pengingat"}
-              </span>
-            </span>
-            <ChevronRight className="h-4 w-4 text-muted" />
-          </Link>
-        </div>
-      )}
-      {view.key === "" && books.length > 0 && !books.some((b) => b.kind === "fund") && (
-        <Link href="/keuangan/buku?new=fund" className="mt-3 flex items-center gap-3 rounded-2xl border border-line bg-white p-3.5 hover:border-gold">
-          <span className="text-2xl">📒</span>
-          <span className="flex-1 text-sm">
-            <b className="block text-heading">Pegang uang kas, arisan, atau infaq?</b>
-            <span className="text-xs text-muted">Catat di buku kas bersama. Terpisah dari uang Anda, tidak dihitung ke kekayaan Anda.</span>
-          </span>
-          <ChevronRight className="h-4 w-4 text-muted" />
-        </Link>
-      )}
-      {view.key === "" && books.length > 0 && !books.some((b) => b.kind === "family") && (
-        <Link href="/keuangan/buku" className="mt-3 flex items-center gap-3 rounded-2xl border border-line bg-white p-3.5 hover:border-gold">
-          <span className="text-2xl">👨‍👩‍👧</span>
-          <span className="flex-1 text-sm">
-            <b className="block text-heading">Kelola keuangan keluarga bersama pasangan</b>
-            <span className="text-xs text-muted">Buku keluarga terpisah dari dompet pribadi. Pasangan bisa ikut mencatat.{!plus && " Khusus Plus."}</span>
-          </span>
-          <ChevronRight className="h-4 w-4 text-muted" />
-        </Link>
       )}
 
       {!hasAny ? (
