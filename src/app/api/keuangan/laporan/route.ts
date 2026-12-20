@@ -6,6 +6,8 @@ import { getAdvances, getAssets, getHolds, getNetWorth } from "@/lib/networth-se
 import { KINDS, groupOf, nowValue } from "@/lib/networth";
 import { getAccount, isAdmin } from "@/lib/plans";
 import { getPockets } from "@/lib/finance-server";
+import { periodRange } from "@/lib/finance-report";
+import { buildStatements } from "@/lib/finance-statement";
 
 export const runtime = "nodejs";
 
@@ -113,6 +115,29 @@ export async function GET(request: Request) {
   for (const t of r.cf.txs) {
     const x = tx.addRow([t.tx_date, catInfo(t).label, t.kind === "transfer" ? `${pname.get(t.pocket_id ?? "") ?? t.payer_label ?? "-"} → ${pname.get(t.to_pocket_id ?? "") ?? (t.category === "titipan" ? t.payer_label : null) ?? "-"}` : t.payer_label ? `${pname.get(t.pocket_id ?? "") ?? ""} (${t.kind === "in" ? "diterima di" : "diambil dari"} ${t.payer_label})` : pname.get(t.pocket_id ?? "") ?? "", setEffect(t, set), t.note ?? "", t.detail ?? ""]);
     x.getCell(4).numFmt = RP;
+  }
+
+  // Rekening koran per kantong (saldo berjalan)
+  const pr = periodRange(m);
+  const sts = await buildStatements(r.scope, pr.from, pr.to);
+  for (const st of sts) {
+    const ws = wb.addWorksheet(`RK ${st.pocket}`.replace(/[\\/?*[\]:]/g, " ").slice(0, 31));
+    ws.columns = [{ width: 12 }, { width: 44 }, { width: 18 }, { width: 18 }, { width: 18 }];
+    ws.addRow([`Rekening koran · ${st.pocket}`]).font = { bold: true, size: 14 };
+    ws.addRow([r.label]).font = { color: { argb: "FF666666" } };
+    ws.addRow([]);
+    const h = ws.addRow(["Tanggal", "Keterangan", "Masuk", "Keluar", "Saldo"]);
+    h.font = { bold: true };
+    const o = ws.addRow(["", "Saldo awal", null, null, st.opening]);
+    o.getCell(5).numFmt = RP;
+    o.font = { bold: true };
+    for (const x of st.rows) {
+      const rr = ws.addRow([x.date, x.desc, x.credit || null, x.debit || null, x.balance]);
+      [3, 4, 5].forEach((c) => (rr.getCell(c).numFmt = RP));
+    }
+    const e = ws.addRow(["", "Saldo akhir", st.totalIn, st.totalOut, st.closing]);
+    [3, 4, 5].forEach((c) => (e.getCell(c).numFmt = RP));
+    e.font = { bold: true };
   }
 
   const buf = await wb.xlsx.writeBuffer();

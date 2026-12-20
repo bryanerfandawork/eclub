@@ -42,7 +42,7 @@ export default async function FiturPlusPage() {
       title: "Keuangan lengkap",
       note: "Bukan cuma catat, tapi tahu kondisi uang yang sebenarnya.",
       items: [
-        ["📊", "Laporan keuangan", "Arus kas, laba rugi, dan neraca otomatis.", "/keuangan/laporan"],
+        ["📊", "Laporan keuangan", "Rekening koran, arus kas, laba rugi, dan neraca. Unduh PDF/Excel, periode bebas.", "/keuangan/laporan"],
         ["💎", "Kekayaan bersih", "Aset, emas, saham, dan utang dalam satu angka.", "/keuangan/kekayaan"],
         ["🤝", "Kas bersama & buku keluarga", "Catat uang bersama pasangan, keluarga, atau komunitas.", "/keuangan"],
       ],
