@@ -35,7 +35,7 @@ export default async function FiturPlusPage() {
         ["💰", "Uang dari tugas", "1 buku keuangan untuk beberapa aktivitas. Tim isi uang masuk/keluar saat tugas selesai, tanpa lihat saldo.", "/tim"],
         ["📄", "Laporan untuk atasan", "PDF & PowerPoint rapi sekali klik, bisa dikirim otomatis tiap minggu/bulan.", "/tim"],
         ["🗓️", "Acara + Google Calendar", "Undang orang, pengingat otomatis, muncul di kalender HP.", "/tim/acara"],
-        ["🕰️", "Linimasa ala Path", "Bagikan momen ke 150 teman dekat: foto, check-in lokasi asli, sama siapa, musik/buku/film, tidur/bangun, dan capaian otomatis. Komentar & tambah teman. Gratis: lihat + reaksi.", "/tim/linimasa"],
+        ["🕰️", "Linimasa ala Path", "Bagikan momen ke 150 teman dekat: foto, check-in lokasi asli, sama siapa, musik/buku/film, tidur/bangun, dan capaian otomatis, plus saran masuk ke CV, Acara & Keuangan. Komentar & tambah teman. Gratis: lihat + reaksi.", "/tim/linimasa"],
       ],
     },
     {

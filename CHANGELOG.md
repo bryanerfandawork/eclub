@@ -10,6 +10,13 @@ Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasa
 - `notifyTeam` sekarang seluruhnya di `after()` (lonceng + HP), tombol tidak menunggu.
 - `FormBusy`: lewat 5 detik tampil "Masih menyimpan…", lewat 15 detik (atau `safe()` habis waktu, event `eclub:stuck`) tampil kartu "Koneksi lambat … Muat ulang" (antrean server action di HP bisa macet sampai dimuat ulang).
 
+## 0.15.3 - 2026-12-20
+- Saran dari Linimasa (tanpa SQL): setelah posting momen/check-in, `src/lib/linimasa-suggest.ts` (aturan kata, tanpa AI) menebak kegiatan yang layak dicatat lalu `SuggestSheet` menawarkan 4 tombol: CV Saya (`momentToCv` → cv_entries manual, tanggal hari ini, hanya jika `cvAccess`), Acara (`momentToAcara`, sepanjang hari, aturan jatah Acara tetap), Keuangan (`/keuangan?catat=…` membuka lembar Catat lewat `AutoCatat`), Aktivitas (`/tim`). Tidak ada yang tersimpan tanpa tombol. Paket: ikut paket Linimasa (posting = Plus/Pro AI); Gratis tidak memposting jadi tidak melihat saran.
+
+## 0.15.2 - 2026-12-20
+- Lonceng: filter Semua / Belum dibaca di `NoticeList` (dipakai juga di /tim#pemberitahuan). Tanpa SQL.
+- Pengingat Doa & Afirmasi: `AmalanReminderPopup` (`components/amalan/reminder.tsx`, di AppShell) memanggil aksi `amalanReminder()`. Jendela pagi 04-10 dan sore 15-17 WIB; tidak muncul bila `amalan_logs` hari ini sudah ada di sesi itu (pagi <11, sore 11-17), bila akun belum boleh main (Gratis batas 0), atau SQL 100 belum jalan. "Nanti"/"Main sekarang" menyimpan `eclub_amalan_rem_<hari>_<sesi>` di localStorage. Teks mengikuti mode islam/umum. Tanpa SQL.
+
 ## 0.15.1 — 2026-12-20
 - Keuangan: menu umum (kekayaan bersih, tagihan & piutang, laporan, project, buku bersama) dijadikan satu bagian "Semua keuangan Anda" di atas; tab dompet fokus ke uangnya sendiri. Tren kekayaan pindah ke /keuangan/kekayaan.
 

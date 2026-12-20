@@ -17,6 +17,18 @@ export const RELEASES: Release[] = [
     points: ["Catat keuangan, tambah tugas, ubah tugas, checklist, dan komentar kini langsung selesai. Halaman diperbarui sendiri sesaat kemudian.", "Simpan semua (banyak transaksi sekaligus) jauh lebih cepat.", "Kalau sinyal lambat, muncul tulisan \"Masih menyimpan…\". Lewat 15 detik, tombol berhenti berputar dan ada tombol Muat ulang."],
   },
   {
+    version: "0.15.3",
+    date: "2026-12-20",
+    title: "Linimasa terhubung ke CV, Acara, dan Keuangan",
+    points: ["Setelah membagikan momen seperti \"jadi pembicara pelatihan UMKM di Jogja\", EClub menawarkan: masukkan ke CV Saya, jadikan Acara, catat uang masuk/keluar, atau buat Aktivitas/Project.", "Tidak ada yang tersimpan sebelum Anda menekan tombolnya. Nominal uang tidak pernah tampil di Linimasa.", "Berlaku untuk member Plus dan Pro AI yang membagikan momen. Akun Gratis tetap bisa melihat momen teman."],
+  },
+  {
+    version: "0.15.2",
+    date: "2026-12-20",
+    title: "Filter notifikasi & pengingat afirmasi",
+    points: ["Di lonceng ada pilihan Semua atau Belum dibaca, jadi yang perlu dibaca mudah ditemukan.", "Tiap pagi dan sore, saat membuka aplikasi, muncul pengingat kecil untuk main Doa & Afirmasi. Kalau sudah main di pagi atau sore itu, pengingat tidak muncul lagi."],
+  },
+  {
     version: "0.15.1",
     date: "2026-12-20",
     title: "Keuangan lebih rapi",

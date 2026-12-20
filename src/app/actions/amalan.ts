@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/me";
-import { todayJakarta } from "@/lib/format";
+import { hourWib, todayJakarta } from "@/lib/format";
 import { AMALAN_POINTS, AMALAN_POINT_TIMES, getAmalanState } from "@/lib/amalan-server";
 import { DOA, DZIKIR, GAMES, afirmasiList, type AmalanKind, type AmalanMode, type GameKey } from "@/lib/amalan";
 
@@ -70,4 +70,28 @@ export async function saveAmalan(input: { kind: AmalanKind; item: string; label:
   revalidatePath("/dashboard");
   revalidatePath("/today");
   return { ok: true, saved: true, points, left: st.full || st.limit === null ? null : Math.max(0, st.limit - n) };
+}
+
+export type AmalanReminder = { show: boolean; session?: "pagi" | "sore"; mode?: AmalanMode | null };
+
+/**
+ * Pengingat pop-up Doa & Afirmasi. Pagi 04-10, sore 15-17 (WIB, sama dengan sapaan aplikasi).
+ * Tidak muncul bila sudah main di sesi yang sama, di luar jam itu, atau akun belum boleh main.
+ */
+export async function amalanReminder(): Promise<AmalanReminder> {
+  if (isDemoMode) return { show: false };
+  const h = hourWib();
+  const session = h >= 4 && h < 11 ? "pagi" : h >= 15 && h < 18 ? "sore" : null;
+  if (!session) return { show: false };
+  const { user } = await getMe();
+  if (!user) return { show: false };
+  const st = await getAmalanState();
+  if (!st.ready || (!st.full && st.limit === 0)) return { show: false };
+  const supabase = await createClient();
+  const { data } = await supabase.from("amalan_logs").select("created_at").eq("user_id", user.id).eq("day", todayJakarta()).limit(50);
+  const done = ((data ?? []) as { created_at: string }[]).some((r) => {
+    const x = hourWib(new Date(r.created_at));
+    return session === "pagi" ? x >= 4 && x < 11 : x >= 11 && x < 18;
+  });
+  return done ? { show: false } : { show: true, session, mode: st.mode };
 }
