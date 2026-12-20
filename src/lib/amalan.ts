@@ -12,6 +12,8 @@ import type { Gender } from "./avatar";
  */
 
 export type AmalanKind = "dzikir" | "doa" | "afirmasi";
+/** islam = dzikir, doa & afirmasi; umum = afirmasi positif saja (untuk semua keyakinan). */
+export type AmalanMode = "islam" | "umum";
 export type GameKey = "lompat" | "buah" | "panah";
 
 export type AmalanItem = {
@@ -42,12 +44,17 @@ export const DZIKIR: AmalanItem[] = [
   { key: "shalawat", kind: "dzikir", ar: "اَللّٰهُمَّ صَلِّ عَلٰى مُحَمَّدٍ", latin: "Allahumma shalli 'ala Muhammad", arti: "Ya Allah, limpahkan rahmat kepada Nabi Muhammad", target: 10 },
 ];
 
+/**
+ * Doa harian: doa kebaikan yang bisa diulang kapan saja (Ridha, 20 Des 2026). Doa aktivitas
+ * (mau makan, tidur, bepergian) tidak dipakai di sini karena bukan untuk diulang-ulang.
+ */
 export const DOA: AmalanItem[] = [
+  { key: "doa_orang_tua", kind: "doa", ar: "رَبِّ اغْفِرْ لِي وَلِوَالِدَيَّ وَارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا", latin: "Rabbighfirli wa liwalidayya warhamhuma kama rabbayani shaghira", arti: "Ya Tuhanku, ampunilah aku dan kedua orang tuaku, dan sayangilah mereka sebagaimana mereka menyayangiku di waktu kecil", target: 3 },
   { key: "doa_dunia_akhirat", kind: "doa", ar: "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ", latin: "Rabbana atina fid-dunya hasanah wa fil-akhirati hasanah wa qina 'adzaban-nar", arti: "Ya Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, dan lindungilah kami dari siksa neraka", target: 3 },
+  { key: "doa_keluarga", kind: "doa", ar: "رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا", latin: "Rabbana hab lana min azwajina wa dzurriyyatina qurrata a'yun waj'alna lil-muttaqina imama", arti: "Ya Tuhan kami, anugerahkanlah kepada kami pasangan dan keturunan yang menyenangkan hati, dan jadikanlah kami teladan bagi orang yang bertakwa", target: 3 },
+  { key: "doa_dimudahkan", kind: "doa", ar: "رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي", latin: "Rabbisyrah li shadri wa yassir li amri", arti: "Ya Tuhanku, lapangkanlah dadaku dan mudahkanlah urusanku", target: 7 },
   { key: "doa_ilmu", kind: "doa", ar: "رَبِّ زِدْنِي عِلْمًا", latin: "Rabbi zidni 'ilma", arti: "Ya Tuhanku, tambahkanlah ilmu kepadaku", target: 7 },
-  { key: "doa_keluar_rumah", kind: "doa", ar: "بِسْمِ اللّٰهِ تَوَكَّلْتُ عَلَى اللّٰهِ، لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللّٰهِ", latin: "Bismillahi tawakkaltu 'alallah, laa hawla wa laa quwwata illa billah", arti: "Dengan nama Allah, aku bertawakal kepada Allah. Tiada daya dan kekuatan kecuali dengan Allah", target: 3 },
-  { key: "doa_makan", kind: "doa", ar: "اَللّٰهُمَّ بَارِكْ لَنَا فِيْمَا رَزَقْتَنَا وَقِنَا عَذَابَ النَّارِ", latin: "Allahumma barik lana fima razaqtana wa qina 'adzaban-nar", arti: "Ya Allah, berkahilah rezeki yang Engkau berikan kepada kami dan lindungilah kami dari siksa neraka", target: 3 },
-  { key: "doa_tidur", kind: "doa", ar: "بِاسْمِكَ اللّٰهُمَّ أَحْيَا وَبِاسْمِكَ أَمُوتُ", latin: "Bismika Allahumma ahya wa bismika amut", arti: "Dengan nama-Mu ya Allah aku hidup dan dengan nama-Mu aku mati", target: 3 },
+  { key: "doa_teguh_hati", kind: "doa", ar: "يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ", latin: "Ya muqallibal qulub, tsabbit qalbi 'ala dinik", arti: "Wahai Yang membolak-balikkan hati, teguhkanlah hatiku di atas agama-Mu", target: 7 },
 ];
 
 /** Afirmasi tetap. Kalimat "Aku cantik/ganteng" mengikuti gender avatar. */
@@ -60,6 +67,9 @@ export function afirmasiList(g: Gender): AmalanItem[] {
     { key: "af_rezeki", kind: "afirmasi", latin: "Rezekiku lancar dan berkah", target: 10 },
     { key: "af_tenang", kind: "afirmasi", latin: "Aku tenang dan fokus", target: 10 },
     { key: "af_konsisten", kind: "afirmasi", latin: "Aku konsisten setiap hari", target: 10 },
+    { key: "af_syukur", kind: "afirmasi", latin: "Aku bersyukur atas hari ini", target: 10 },
+    { key: "af_sehat", kind: "afirmasi", latin: "Aku sehat dan kuat", target: 10 },
+    { key: "af_pantas", kind: "afirmasi", latin: "Aku pantas meraih mimpiku", target: 10 },
   ];
 }
 
@@ -75,7 +85,7 @@ export function personalAfirmasi(tasks: string[], dreams: string[]): AmalanItem[
 export const GAMES: Record<GameKey, { label: string; emoji: string; desc: string; free?: boolean }> = {
   lompat: { label: "Lompat", emoji: "🏃", desc: "Setiap ucapan, avatar melompati rintangan.", free: true },
   buah: { label: "Potong buah", emoji: "🍉", desc: "Setiap ucapan, satu buah terbelah.", },
-  panah: { label: "Panah bintang", emoji: "🎯", desc: "Setiap ucapan, bintang melesat ke sasaran." },
+  panah: { label: "Panah balon", emoji: "🎈", desc: "Setiap ucapan, bintang melesat memecahkan balon." },
 };
 export const GAME_KEYS = Object.keys(GAMES) as GameKey[];
 export const LEVELS = [
@@ -91,6 +101,9 @@ export const CLOSING: Record<AmalanKind, { ar: string; arti: string; src: string
   afirmasi: { ar: "إِنَّ مَعَ الْعُسْرِ يُسْرًا", arti: "Sesungguhnya bersama kesulitan ada kemudahan.", src: "QS Al-Insyirah: 6" },
 };
 
+/** Penutup mode umum (tanpa ayat). */
+export const CLOSING_UMUM = { ar: "", arti: "Setiap kalimat baik yang kamu ucapkan hari ini menanam benih untuk mimpimu.", src: "Teman Tumbuh" };
+
 /** Narasi saat ucapan belum terdengar / rintangan terlewat. Selalu positif. */
 export const SOFT_LINES = [
   "Tidak apa-apa, ucapkan lagi pelan-pelan 🌱",
@@ -99,7 +112,8 @@ export const SOFT_LINES = [
   "Tarik napas, lalu ucapkan lagi ya.",
   "Aku tetap semangat bersamamu!",
 ];
-export const CHEER_LINES = ["Mantap!", "Masya Allah!", "Hebat!", "Terus!", "Keren!", "Lanjut!", "Bagus sekali!"];
+export const CHEER_LINES = ["Mantap!", "Hebat!", "Terus!", "Keren!", "Lanjut!", "Bagus sekali!"];
+export const CHEER_ISLAM = [...CHEER_LINES, "Masya Allah!", "Barakallah!"];
 
 const norm = (s: string) =>
   s

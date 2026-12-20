@@ -2,19 +2,23 @@
  * Game tahap 2 (Ridha, 13 Des 2026): poin, level, misi harian, peti hadiah, Layar Mulai Hari.
  * Murni perhitungan (aman dipakai di server maupun klien). Data dibaca di lib/game-server.ts.
  *
- * Poin:
- *  - 10 poin per jenis laporan harian per hari (rencana, kebiasaan, syukur, uang) = "makanan" Teman Tumbuh.
- *  - +20 poin bila keempatnya lengkap dalam satu hari.
- *  - Misi harian: 3 misi, masing-masing 15 poin saat hadiahnya diambil. Ketiganya beres: peti +25.
- *  - Layar Mulai Hari (Plus): hadiah kejutan 5–30 poin sekali sehari.
+ * Poin (dibuat lebih hemat mulai 21 Des 2026, Ridha: supaya menukar aksesori terasa bernilai):
+ *  - 4 poin per jenis laporan harian per hari (rencana, kebiasaan, syukur, uang) = "makanan" Teman Tumbuh. (dulu 10)
+ *  - +8 poin bila keempatnya lengkap dalam satu hari. (dulu 20)
+ *  - Misi harian: 3 misi, masing-masing 5 poin saat hadiahnya diambil. Ketiganya beres: peti +10. (dulu 15 / 25)
+ *  - Layar Mulai Hari (Plus): hadiah kejutan 2–10 poin sekali sehari. (dulu 5–30)
+ *  - Poin laporan sebelum 21 Des tetap memakai tarif lama (SQL 101), jadi saldo lama tidak berkurang.
  * Poin nanti dipakai di Toko Avatar (tahap 3).
  */
 import type { Feed } from "./avatar";
 
-export const POINT_REPORT = 10;
-export const POINT_FULL_DAY = 20;
-export const POINT_MISSION = 15;
-export const POINT_CHEST = 25;
+export const POINT_REPORT = 4;
+export const POINT_FULL_DAY = 8;
+export const POINT_MISSION = 5;
+export const POINT_CHEST = 10;
+/** Tarif sebelum 21 Des 2026 (cadangan bila SQL 101 belum dijalankan). */
+export const POINT_REPORT_OLD = 10;
+export const POINT_FULL_DAY_OLD = 20;
 
 /** Poin minimum untuk mencapai level n (level 1 = 0). 100, 300, 600, 1000, 1500, ... */
 export const levelFloor = (n: number) => 50 * n * (n - 1);
@@ -76,11 +80,11 @@ export const DAY_THEMES = [
   { emoji: "🏆", title: "Minggu: hari rapor", line: "Lihat minggu Anda: apa yang berhasil, apa yang diperbaiki. Lalu istirahat yang cukup." },
 ] as const;
 
-/** Hadiah kejutan Layar Mulai Hari: 5–30 poin, tetap untuk satu orang di satu hari (tidak bisa diulang-ulang). */
+/** Hadiah kejutan Layar Mulai Hari: 2–10 poin, tetap untuk satu orang di satu hari (tidak bisa diulang-ulang). */
 export function morningGift(userId: string, day: string) {
   let h = 2166136261;
   for (const ch of userId + day) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
-  return 5 + 5 * (Math.abs(h) % 6);
+  return 2 + 2 * (Math.abs(h) % 5);
 }
 
 export type MissionState = { key: MissionKey; done: boolean; claimed: boolean };

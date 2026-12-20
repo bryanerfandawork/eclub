@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { Lock, Mic, MicOff, Sparkles } from "lucide-react";
+import { Lock, Mic, MicOff, Play, Sparkles } from "lucide-react";
 import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
 import { toast } from "@/components/toast";
-import { saveAmalan } from "@/app/actions/amalan";
+import { saveAmalan, setAmalanMode } from "@/app/actions/amalan";
 import type { AvatarConfig } from "@/lib/avatar";
 import { hourJakarta, skyOf } from "@/lib/avatar";
 import {
+  CHEER_ISLAM,
   CHEER_LINES,
   CLOSING,
+  CLOSING_UMUM,
   DOA,
   DZIKIR,
   GAMES,
@@ -23,14 +25,16 @@ import {
   personalAfirmasi,
   type AmalanItem,
   type AmalanKind,
+  type AmalanMode,
   type AmalanReport,
   type GameKey,
 } from "@/lib/amalan";
-import { AmalanEngine } from "./engine";
+import { AmalanEngine, type FinishKind } from "./engine";
 import { useSpeech } from "./use-speech";
 
 type Props = {
   a: AvatarConfig;
+  mode: AmalanMode | null;
   first: string;
   full: boolean;
   limit: number | null;
@@ -44,14 +48,106 @@ type Props = {
 
 const pick = (l: string[]) => l[Math.floor(Math.random() * l.length)];
 
+const MODE_KEY = "eclub_amalan_mode";
+
+/** Gambar avatar (dengan baju & hiasan Taman) dari SVG TemanTumbuh, dipakai mesin canvas. */
+function AvatarSprite({ a, onImage }: { a: AvatarConfig; onImage: (img: HTMLImageElement | null) => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  const cb = useRef(onImage);
+  cb.current = onImage;
+  useEffect(() => {
+    const svg = box.current?.querySelector("svg");
+    if (!svg) return;
+    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" }));
+    const img = new Image();
+    img.onload = () => cb.current(img);
+    img.src = url;
+    return () => URL.revokeObjectURL(url);
+  }, [a]);
+  return (
+    <div ref={box} aria-hidden className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden">
+      <TemanTumbuh a={a} mood="girang" size={240} still stage={a.stage} />
+    </div>
+  );
+}
+
+/** Contoh permainan: canvas kecil yang bermain sendiri (ucapan otomatis tiap 1,3 detik). */
+function GamePreview({ a, game, level }: { a: AvatarConfig; game: GameKey; level: number }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const engine = useRef<AmalanEngine | null>(null);
+  const img = useRef<HTMLImageElement | null>(null);
+  useEffect(() => {
+    if (!canvas.current) return;
+    const e = new AmalanEngine(canvas.current, { game, level, stage: a.stage ?? 0, sky: skyOf(hourJakarta()), demo: true });
+    e.setAvatar(img.current);
+    engine.current = e;
+    return () => e.destroy();
+  }, [game, level, a.stage]);
+  return (
+    <div className="relative overflow-hidden rounded-2xl ring-1 ring-line">
+      <AvatarSprite
+        a={a}
+        onImage={(i) => {
+          img.current = i;
+          engine.current?.setAvatar(i);
+        }}
+      />
+      <canvas ref={canvas} className="block h-44 w-full" aria-label={`Contoh permainan ${GAMES[game].label}`} />
+      <span className="absolute top-2 left-2 rounded-full bg-black/40 px-2.5 py-0.5 text-[11px] font-semibold text-white">Contoh · {GAMES[game].label}</span>
+    </div>
+  );
+}
+
+/** Pertanyaan sekali di awal: isi permainan sesuai keyakinan (Ridha, 20 Des 2026). */
+function ModeAsk({ onPick }: { onPick: (m: AmalanMode) => void }) {
+  return (
+    <section className="rounded-3xl bg-white p-5 ring-1 ring-line">
+      <p className="text-lg font-bold text-ink">Sebelum mulai, pilih isi permainannya</p>
+      <p className="mt-1 text-sm text-muted">Bisa diganti kapan saja.</p>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <button type="button" onClick={() => onPick("islam")} className="rounded-2xl bg-paper p-4 text-left ring-1 ring-line hover:ring-brand/40">
+          <span className="text-2xl">📿</span>
+          <b className="mt-1 block text-ink">Dzikir, doa & afirmasi</b>
+          <span className="text-sm text-muted">Untuk muslim: Subhanallah, Alhamdulillah, doa harian, dan afirmasi positif.</span>
+        </button>
+        <button type="button" onClick={() => onPick("umum")} className="rounded-2xl bg-paper p-4 text-left ring-1 ring-line hover:ring-brand/40">
+          <span className="text-2xl">💪</span>
+          <b className="mt-1 block text-ink">Afirmasi positif saja</b>
+          <span className="text-sm text-muted">Untuk semua keyakinan: kalimat penyemangat seperti &ldquo;Aku bisa&rdquo; dan &ldquo;Aku layak bahagia&rdquo;.</span>
+        </button>
+      </div>
+    </section>
+  );
+}
+
 export function AmalanPlay(p: Props) {
-  const [kind, setKind] = useState<AmalanKind>(p.full || p.limit === 0 ? "dzikir" : "afirmasi");
+  const [mode, setMode] = useState<AmalanMode | null>(p.mode);
+  const [kind, setKind] = useState<AmalanKind>(p.mode === "umum" ? "afirmasi" : "dzikir");
   const [game, setGame] = useState<GameKey>("lompat");
   const [level, setLevel] = useState(1);
   const [aiList, setAiList] = useState<string[]>([]);
   const [aiBusy, setAiBusy] = useState(false);
-  const [item, setItem] = useState<AmalanItem | null>(null);
+  const [sel, setSel] = useState<AmalanItem | null>(null);
+  const [playing, setPlaying] = useState(false);
   const [played, setPlayed] = useState(p.playedToday);
+
+  // Cadangan sebelum SQL 101 / gagal simpan: pilihan mode juga diingat di HP ini.
+  useEffect(() => {
+    if (p.mode) return;
+    const m = localStorage.getItem(MODE_KEY);
+    if (m === "islam" || m === "umum") {
+      setMode(m);
+      if (m === "umum") setKind("afirmasi");
+    }
+  }, [p.mode]);
+
+  function pickMode(m: AmalanMode) {
+    setMode(m);
+    setKind(m === "umum" ? "afirmasi" : "dzikir");
+    setSel(null);
+    localStorage.setItem(MODE_KEY, m);
+    void setAmalanMode(m);
+  }
 
   const items = useMemo((): AmalanItem[] => {
     if (kind === "dzikir") return DZIKIR;
@@ -65,6 +161,10 @@ export function AmalanPlay(p: Props) {
   const freePlay = !p.full && p.limit !== 0;
   const canItem = (i: AmalanItem) => p.full || (freePlay && !!i.free);
   const canGame = (g: GameKey) => p.full || (freePlay && !!GAMES[g].free);
+  const canLevel = (n: number) => p.full || (freePlay && n === 1);
+  const kinds: AmalanKind[] = mode === "umum" ? ["afirmasi"] : (Object.keys(KIND_LABEL) as AmalanKind[]);
+  const targetOf = (i: AmalanItem) => (i.kind === "afirmasi" ? Math.round(i.target * [1, 1.5, 2][level - 1]) : i.target);
+  const ready = !!sel && canItem(sel) && canGame(game) && canLevel(level) && left !== 0;
 
   async function askAi() {
     setAiBusy(true);
@@ -83,30 +183,33 @@ export function AmalanPlay(p: Props) {
     setAiBusy(false);
   }
 
-  if (item) {
-    const target = item.kind === "afirmasi" ? Math.round(item.target * [1, 1.5, 2][level - 1]) : item.target;
-    return <PlayScreen a={p.a} first={p.first} item={item} target={target} game={game} level={level} onExit={() => setItem(null)} onSaved={() => setPlayed((n) => n + 1)} canReplay={left === null || left > 1} />;
+  if (!mode) return <ModeAsk onPick={pickMode} />;
+
+  if (playing && sel) {
+    return <PlayScreen a={p.a} first={p.first} mode={mode} item={sel} target={targetOf(sel)} game={game} level={level} onExit={() => setPlaying(false)} onSaved={() => setPlayed((n) => n + 1)} canReplay={left === null || left > 1} />;
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex gap-2 overflow-x-auto pb-1">
-        {(Object.keys(KIND_LABEL) as AmalanKind[]).map((k) => {
-          const locked = !p.full && (!freePlay || k !== "afirmasi");
-          return (
-            <button key={k} type="button" onClick={() => setKind(k)} className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold ${kind === k ? "bg-brand text-white shadow-soft" : "bg-white text-ink ring-1 ring-line"}`}>
-              <span>{KIND_LABEL[k].emoji}</span> {KIND_LABEL[k].label} {locked && <Lock className="h-3.5 w-3.5" />}
-            </button>
-          );
-        })}
-      </div>
+    <div className="space-y-5 pb-36">
+      {kinds.length > 1 && (
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          {kinds.map((k) => {
+            const locked = !p.full && (!freePlay || k !== "afirmasi");
+            return (
+              <button key={k} type="button" onClick={() => setKind(k)} className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold ${kind === k ? "bg-brand text-white shadow-soft" : "bg-white text-ink ring-1 ring-line"}`}>
+                <span>{KIND_LABEL[k].emoji}</span> {KIND_LABEL[k].label} {locked && <Lock className="h-3.5 w-3.5" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {!p.full && !freePlay && (
         <Link href="/fitur-plus" className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-brand to-brand-deep px-4 py-3 text-sm text-white shadow-soft">
           <Lock className="h-5 w-5 shrink-0 text-gold" />
           <span className="flex-1">
             <b className="block text-base">Main khusus member Plus</b>
-            Lihat dulu semua dzikir, doa, afirmasi, dan permainannya. Upgrade untuk mulai bermain bersama avatarmu.
+            Lihat dulu semua {mode === "umum" ? "afirmasi" : "dzikir, doa, afirmasi"} dan permainannya. Upgrade untuk mulai bermain bersama avatarmu.
           </span>
         </Link>
       )}
@@ -135,14 +238,9 @@ export function AmalanPlay(p: Props) {
         <div className="grid gap-2 sm:grid-cols-2">
           {items.map((i) => {
             const ok = canItem(i);
+            const on = sel?.key === i.key;
             return (
-              <button
-                key={i.key}
-                type="button"
-                disabled={freePlay && left === 0}
-                onClick={() => (ok ? setItem(i) : (window.location.href = "/fitur-plus"))}
-                className={`rounded-2xl bg-white p-3.5 text-left ring-1 ring-line transition hover:ring-brand/40 disabled:opacity-50 ${ok ? "" : "opacity-70"}`}
-              >
+              <button key={i.key} type="button" aria-pressed={on} onClick={() => setSel(i)} className={`rounded-2xl p-3.5 text-left ring-1 transition ${on ? "bg-brand/5 ring-2 ring-brand shadow-soft" : "bg-white"} ${on ? "" : "ring-line hover:ring-brand/40"} ${ok ? "" : "opacity-75"}`}>
                 {i.ar && (
                   <p dir="rtl" lang="ar" className="font-serif text-xl leading-relaxed text-ink">
                     {i.ar}
@@ -153,8 +251,7 @@ export function AmalanPlay(p: Props) {
                 </p>
                 <p className="mt-0.5 text-xs text-muted">
                   {i.arti ? `${i.arti} · ` : ""}
-                  {i.kind === "afirmasi" ? `${Math.round(i.target * [1, 1.5, 2][level - 1])}x` : `${i.target}x`}
-                  {!ok && " · Plus"}
+                  {targetOf(i)}x{!ok && " · Plus"}
                 </p>
               </button>
             );
@@ -164,11 +261,12 @@ export function AmalanPlay(p: Props) {
 
       <section>
         <h2 className="mb-2 text-sm font-bold text-ink">2. Pilih permainan</h2>
-        <div className="grid grid-cols-3 gap-2">
+        <GamePreview a={p.a} game={game} level={level} />
+        <div className="mt-2 grid grid-cols-3 gap-2">
           {GAME_KEYS.map((g) => {
             const ok = canGame(g);
             return (
-              <button key={g} type="button" onClick={() => (ok ? setGame(g) : (window.location.href = "/fitur-plus"))} className={`rounded-2xl p-3 text-center text-xs ${game === g ? "bg-brand text-white shadow-soft" : "bg-white text-ink ring-1 ring-line"}`}>
+              <button key={g} type="button" aria-pressed={game === g} onClick={() => setGame(g)} className={`rounded-2xl p-3 text-center text-xs ${game === g ? "bg-brand text-white shadow-soft" : "bg-white text-ink ring-1 ring-line"}`}>
                 <span className="block text-2xl">{GAMES[g].emoji}</span>
                 <b className="mt-1 flex items-center justify-center gap-1">
                   {GAMES[g].label} {!ok && <Lock className="h-3 w-3" />}
@@ -180,20 +278,38 @@ export function AmalanPlay(p: Props) {
         <p className="mt-1.5 text-xs text-muted">{GAMES[game].desc} Lebih banyak permainan segera hadir.</p>
         <div className="mt-3 flex items-center gap-2">
           <span className="text-xs font-semibold text-muted">Level:</span>
-          {LEVELS.map((l) => {
-            const ok = p.full || (freePlay && l.n === 1);
-            return (
-              <button key={l.n} type="button" onClick={() => (ok ? setLevel(l.n) : (window.location.href = "/fitur-plus"))} className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${level === l.n ? "bg-gold text-white" : "bg-white text-ink ring-1 ring-line"}`}>
-                {l.label} {!ok && <Lock className="h-3 w-3" />}
-              </button>
-            );
-          })}
+          {LEVELS.map((l) => (
+            <button key={l.n} type="button" aria-pressed={level === l.n} onClick={() => setLevel(l.n)} className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${level === l.n ? "bg-gold text-white" : "bg-white text-ink ring-1 ring-line"}`}>
+              {l.label} {!canLevel(l.n) && <Lock className="h-3 w-3" />}
+            </button>
+          ))}
         </div>
       </section>
 
-      <p className="text-xs text-muted">🔒 Suaramu tidak direkam dan tidak dikirim ke server EClub. Pengenalan suara memakai fitur bawaan HP/browser. Ucapan Arab tidak dinilai, cukup diucapkan.</p>
+      <p className="text-xs text-muted">
+        🔒 Suaramu tidak direkam dan tidak dikirim ke server EClub. Pengenalan suara memakai fitur bawaan HP/browser.{mode === "islam" ? " Ucapan Arab tidak dinilai, cukup diucapkan." : ""}{" "}
+        <button type="button" onClick={() => setMode(null)} className="font-semibold text-brand underline">
+          Ganti isi permainan
+        </button>
+      </p>
 
       <Report report={p.report} full={p.full} />
+
+      <div className="fixed inset-x-0 bottom-[calc(104px+env(safe-area-inset-bottom))] z-30 pr-20 pl-4 lg:bottom-6 lg:left-auto lg:right-8 lg:w-96">
+        {!p.full && !freePlay ? (
+          <Link href="/fitur-plus" className="flex items-center justify-center gap-2 rounded-full bg-gold py-3.5 text-base font-bold text-white shadow-lift">
+            <Lock className="h-4 w-4" /> Buka dengan Plus untuk main
+          </Link>
+        ) : sel && !ready ? (
+          <Link href="/fitur-plus" className="flex items-center justify-center gap-2 rounded-full bg-gold py-3.5 text-base font-bold text-white shadow-lift">
+            <Lock className="h-4 w-4" /> {left === 0 ? "Jatah hari ini habis · Buka Plus" : "Pilihan ini khusus Plus"}
+          </Link>
+        ) : (
+          <button type="button" disabled={!sel} onClick={() => setPlaying(true)} className="flex w-full items-center justify-center gap-2 rounded-full bg-brand py-3.5 text-base font-bold text-white shadow-lift disabled:bg-brand/50">
+            <Play className="h-5 w-5 fill-current" /> {sel ? `Mulai main · ${sel.latin.length > 22 ? `${sel.latin.slice(0, 22)}…` : sel.latin}` : "Pilih bacaan dulu"}
+          </button>
+        )}
+      </div>
     </div>
   );
 }
@@ -228,13 +344,15 @@ function Report({ report, full }: { report: AmalanReport | null; full: boolean }
   );
 }
 
-function PlayScreen({ a, first, item, target, game, level, onExit, onSaved, canReplay }: { a: AvatarConfig; first: string; item: AmalanItem; target: number; game: GameKey; level: number; onExit: () => void; onSaved: () => void; canReplay: boolean }) {
+function PlayScreen({ a, first, mode, item, target, game, level, onExit, onSaved, canReplay }: { a: AvatarConfig; first: string; mode: AmalanMode; item: AmalanItem; target: number; game: GameKey; level: number; onExit: () => void; onSaved: () => void; canReplay: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const svgBox = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const engine = useRef<AmalanEngine | null>(null);
   const [count, setCount] = useState(0);
   const [line, setLine] = useState("Ucapkan dengan suara, atau tahan tombol saat mengucapkan.");
   const [done, setDone] = useState(false);
+  // Kartu penutup muncul setelah animasi akhir terlihat (piala / bintang / senja).
+  const [showCard, setShowCard] = useState(false);
   const [result, setResult] = useState<string | null>(null);
   const [, start] = useTransition();
   const startAt = useRef(Date.now());
@@ -252,10 +370,10 @@ function PlayScreen({ a, first, item, target, game, level, onExit, onSaved, canR
       setCount(countRef.current);
       engine.current?.hit(k);
       if (countRef.current >= target) setDone(true);
-      else if (countRef.current % 5 === 0) setLine(pick(CHEER_LINES));
+      else if (countRef.current % 5 === 0) setLine(pick(mode === "islam" ? CHEER_ISLAM : CHEER_LINES));
       if (navigator.vibrate) navigator.vibrate(15);
     },
-    [target],
+    [target, mode],
   );
 
   const speech = useSpeech((text) => {
@@ -264,26 +382,15 @@ function PlayScreen({ a, first, item, target, game, level, onExit, onSaved, canR
     else setLine(`Coba ucapkan: "${item.latin}" 😊`);
   });
 
-  // Mesin canvas.
+  // Mesin canvas. Teks "+1" beda per jenis supaya terasa berbeda.
   useEffect(() => {
     if (!canvas.current) return;
-    const e = new AmalanEngine(canvas.current, { game, level, stage: a.stage ?? 0, sky: skyOf(hourJakarta()) });
+    const floatText = item.kind === "doa" ? "⭐" : item.kind === "afirmasi" ? "✨" : "+1";
+    const e = new AmalanEngine(canvas.current, { game, level, stage: a.stage ?? 0, sky: skyOf(hourJakarta()), floatText });
+    e.setAvatar(imgRef.current);
     engine.current = e;
-    // Avatar dengan baju & hiasan Taman Tumbuh: SVG yang sama dijadikan gambar sekali.
-    const svg = svgBox.current?.querySelector("svg");
-    let url = "";
-    if (svg) {
-      const xml = new XMLSerializer().serializeToString(svg);
-      url = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml" }));
-      const img = new Image();
-      img.onload = () => e.setAvatar(img);
-      img.src = url;
-    }
-    return () => {
-      e.destroy();
-      if (url) URL.revokeObjectURL(url);
-    };
-  }, [game, level, a.stage]);
+    return () => e.destroy();
+  }, [game, level, a.stage, item.kind]);
 
   // Mikrofon menyala otomatis bila didukung.
   useEffect(() => {
@@ -308,8 +415,11 @@ function PlayScreen({ a, first, item, target, game, level, onExit, onSaved, canR
   useEffect(() => {
     if (!done) return;
     speech.stop();
-    engine.current?.finish();
-    setLine(`Masya Allah${first ? `, ${first}` : ""}! ${target}x selesai.`);
+    const fk: FinishKind = mode === "umum" ? "umum" : item.kind;
+    const cardT = setTimeout(() => setShowCard(true), 2200);
+    engine.current?.finish(fk);
+    const wow = mode === "islam" ? "Masya Allah" : "Hebat";
+    setLine(item.kind === "doa" ? `${wow}${first ? `, ${first}` : ""}! Doamu selesai, ini pialamu 🏆` : `${wow}${first ? `, ${first}` : ""}! ${target}x selesai.`);
     start(async () => {
       const r = await saveAmalan({ kind: item.kind, item: item.key, label: item.latin, target, said: countRef.current, game, level, seconds: Math.round((Date.now() - startAt.current) / 1000) });
       if (!r.ok) setResult(r.error ?? "Belum tersimpan.");
@@ -318,17 +428,22 @@ function PlayScreen({ a, first, item, target, game, level, onExit, onSaved, canR
         setResult(r.saved ? `Amalan Baik tercatat${r.points ? ` · +${r.points} poin untuk ${a.name}` : ""} 🌿` : "Selesai! (contoh, tidak disimpan)");
       }
     });
+    return () => clearTimeout(cardT);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done]);
 
-  const close = CLOSING[item.kind];
+  const close = mode === "umum" ? CLOSING_UMUM : CLOSING[item.kind];
   const pct = Math.round((count / target) * 100);
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-brand-deep text-white">
-      <div ref={svgBox} aria-hidden className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden">
-        <TemanTumbuh a={a} mood="girang" size={240} still stage={a.stage} />
-      </div>
+      <AvatarSprite
+        a={a}
+        onImage={(i) => {
+          imgRef.current = i;
+          engine.current?.setAvatar(i);
+        }}
+      />
       <div className="flex items-center gap-3 px-4 pt-[max(12px,env(safe-area-inset-top))] pb-2">
         <button type="button" onClick={onExit} className="rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold">
           ✕ Keluar
@@ -354,11 +469,19 @@ function PlayScreen({ a, first, item, target, game, level, onExit, onSaved, canR
           <p className="text-base font-bold sm:text-lg">{item.latin}</p>
           {item.arti && <p className="text-xs text-white/80">{item.arti}</p>}
         </div>
-        {done && (
+        {done && !showCard && (
+          <p className="pointer-events-none absolute inset-x-4 bottom-6 text-center text-lg font-bold text-white drop-shadow" aria-live="polite">
+            {line}
+          </p>
+        )}
+        {done && showCard && (
           <div className="absolute inset-x-4 bottom-4 rounded-3xl bg-white/95 p-5 text-center text-ink shadow-lift">
-            <p dir="rtl" lang="ar" className="font-serif text-2xl leading-relaxed">
-              {close.ar}
-            </p>
+            {item.kind === "doa" && mode === "islam" && <p className="text-3xl">🏆</p>}
+            {close.ar && (
+              <p dir="rtl" lang="ar" className="font-serif text-2xl leading-relaxed">
+                {close.ar}
+              </p>
+            )}
             <p className="mt-1 text-sm">&ldquo;{close.arti}&rdquo;</p>
             <p className="text-xs text-muted">{close.src}</p>
             <p className="mt-3 text-sm font-semibold text-brand">{result ?? "Menyimpan…"}</p>

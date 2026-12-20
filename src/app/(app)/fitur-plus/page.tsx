@@ -75,7 +75,7 @@ export default async function FiturPlusPage() {
         ["🎯", "Target Harian otomatis", "Target jualan dari mimpi jadi tugas setiap hari di Aktivitas usaha, progres terisi dari Kasir.", "/target"],
         ["🌅", "Layar Mulai Hari", "Setiap pagi Teman Tumbuh menyapa: tema hari itu, misi hari ini, api semangat, dan hadiah kejutan poin.", "/today"],
         ["🛍️", "Belanja di Toko Avatar", "Tukar poin dengan peci, mahkota, kacamata, baju (jersey, batik, jas), gerakan baru, dan barang koleksi untuk Teman Tumbuh.", "/avatar/toko"],
-        ["🤲", "Game Doa & Afirmasi lengkap", "Semua dzikir (33x), doa harian, dan afirmasi; semua permainan (lompat, potong buah, panah bintang) dan level; plus Laporan Amalan 7 hari. Akun Gratis hanya bisa melihat pilihannya.", "/amalan"],
+        ["🤲", "Game Doa & Afirmasi lengkap", "Semua dzikir (33x), doa harian, dan afirmasi; semua permainan (lompat, potong buah, panah balon) dan level; ada mode afirmasi saja untuk semua keyakinan; plus Laporan Amalan 7 hari. Akun Gratis hanya bisa melihat pilihannya.", "/amalan"],
         ["💬", "Cerita ke Tumbu jadi laporan", "Cerita ke avatar di Taman langsung mengisi laporan: kebiasaan dicentang, rencana yang sudah dikerjakan ditandai selesai, rencana baru, dan catatan uang. Dicek dulu sebelum disimpan.", "/dashboard#taman-avatar"],
         ["🤸", "Gerakan spesial avatar", "Salto, joget, dan terbang untuk Teman Tumbuh, selain lompat, putar, dan goyang yang gratis.", "/dashboard"],
         ["🪙", "Tukar Koleksi & kirim hadiah", "Tawarkan dan tukar barang koleksi dengan member lain memakai poin (pemilik menerima 90%), dan hadiahkan barang ke teman lewat username. Poin hanya untuk main, tidak bisa diuangkan.", "/avatar/tukar"],
