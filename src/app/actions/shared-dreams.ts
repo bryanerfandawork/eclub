@@ -7,7 +7,7 @@ import { pushUsers } from "@/lib/team-notify";
 import type { FormState } from "./auth";
 
 const DEMO_MSG = "Mode demo: data belum bisa disimpan.";
-const NO_SQL = "Fitur Mimpi Bersama belum aktif (SQL 105 belum dijalankan).";
+const NO_SQL = "Fitur Mimpi Bersama belum aktif (SQL 106 belum dijalankan).";
 
 function err(e: { message?: string; code?: string } | null) {
   if (!e) return undefined;

@@ -2,7 +2,7 @@ import "server-only";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
-/** Mimpi Bersama (SQL 105). Semua fungsi aman dipanggil sebelum SQL dijalankan (hasil kosong). */
+/** Mimpi Bersama (SQL 106). Semua fungsi aman dipanggil sebelum SQL dijalankan (hasil kosong). */
 export type SharedRole = "owner" | "member" | "pending";
 export type SharedMember = { user_id: string; name: string; username: string | null; status: "owner" | "pending" | "accepted"; total: number };
 export type SharedContrib = { id: string; user_id: string; name: string; amount: number; place: string | null; note: string | null; created_at: string };
