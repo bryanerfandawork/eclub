@@ -78,7 +78,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "lonceng", section: "mulai", title: "Lonceng pemberitahuan", plan: "free",
     summary: "Semua kabar penting dari tim, undangan, @sebutan, dan pesanan berkumpul di lonceng.",
-    steps: ["Tekan ikon lonceng di kanan atas (HP) atau di samping logo (laptop).", "Angka emas = belum dibaca.", "Kabar yang sama untuk hal yang sama digabung jadi satu baris (ada tanda 2×, 3×), jadi tidak dobel.", "Tekan satu pemberitahuan untuk langsung membuka halamannya."],
+    steps: ["Tekan ikon lonceng di kanan atas (HP) atau di samping logo (laptop).", "Angka emas = belum dibaca. Tekan Belum dibaca di atas daftar untuk melihat yang belum dibaca saja.", "Kabar yang sama untuk hal yang sama digabung jadi satu baris (ada tanda 2×, 3×), jadi tidak dobel.", "Tekan satu pemberitahuan untuk langsung membuka halamannya."],
     kw: "lonceng bel pemberitahuan notifikasi inbox kabar sebutan mention",
   },
   {
