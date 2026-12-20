@@ -4,6 +4,9 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.12.2 - 2026-12-20
+- Game Doa & Afirmasi: `use-speech` pakai `interimResults` + kunci per hasil (`sesi-indeks`); ucapan dihitung dari hasil sementara dan sisanya ditambah saat hasil final, jadi avatar bergerak seketika tanpa hitung ganda. Tanpa SQL.
+
 ## 0.12.1 - 2026-12-20
 - Audit keterhubungan setelah Diary + username: kartu Diary di Hari ini jadi "Kilas balik Diary" bila ada catatan 7/30/365 hari lalu (`diaryFlashbackHint`, hanya tanggal lewat `diary_active_days`, Plus). Cerita ke Tumbu: tautan "Tulis di Diary" setelah bercerita. Pusat Informasi diperbarui. Tanpa SQL.
 

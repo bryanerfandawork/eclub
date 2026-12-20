@@ -6,6 +6,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
  * Pengenalan suara bawaan browser (Web Speech API). Suara TIDAK direkam dan TIDAK dikirim ke server EClub;
  * pengenalannya dikerjakan fitur bawaan HP/browser. Tidak didukung (mis. iPhone/Firefox) = pakai tombol tahan.
  * Chrome berhenti sendiri setelah hening, jadi dinyalakan ulang otomatis selama permainan berjalan.
+ * Respon cepat (Ridha, 20 Des 2026): hasil sementara (interim) ikut dikirim, jadi avatar bergerak begitu kata
+ * pertama terdengar, tanpa menunggu jeda akhir kalimat. Kunci `key` unik per potongan ucapan supaya tidak dihitung dua kali.
  */
 type Rec = {
   lang: string;
@@ -27,13 +29,14 @@ function ctor(): (new () => Rec) | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
-export function useSpeech(onHeard: (text: string) => void) {
+export function useSpeech(onHeard: (text: string, key: string, isFinal: boolean) => void) {
   const [supported, setSupported] = useState(false);
   const [listening, setListening] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [voice, setVoice] = useState(false);
   const rec = useRef<Rec | null>(null);
   const want = useRef(false);
+  const session = useRef(0);
   const cb = useRef(onHeard);
   cb.current = onHeard;
 
@@ -55,12 +58,12 @@ export function useSpeech(onHeard: (text: string) => void) {
       const r = new C();
       r.lang = "id-ID";
       r.continuous = true;
-      r.interimResults = false;
+      r.interimResults = true;
       r.maxAlternatives = 1;
       r.onresult = (e) => {
         for (let i = e.resultIndex; i < e.results.length; i++) {
           const res = e.results[i];
-          if (res.isFinal) cb.current(res[0].transcript);
+          cb.current(res[0].transcript, `${session.current}-${i}`, res.isFinal);
         }
       };
       r.onspeechstart = () => {
@@ -77,6 +80,7 @@ export function useSpeech(onHeard: (text: string) => void) {
       };
       r.onend = () => {
         if (want.current) {
+          session.current++;
           try {
             r.start();
             return;
@@ -89,6 +93,7 @@ export function useSpeech(onHeard: (text: string) => void) {
       rec.current = r;
     }
     try {
+      session.current++;
       rec.current.start();
     } catch {
       /* sudah berjalan */

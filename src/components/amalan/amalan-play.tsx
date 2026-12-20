@@ -376,10 +376,16 @@ function PlayScreen({ a, first, mode, item, target, game, level, onExit, onSaved
     [target, mode],
   );
 
-  const speech = useSpeech((text) => {
+  // Hitungan per potongan ucapan: hasil sementara langsung menggerakkan avatar, hasil akhir hanya menambah sisanya.
+  const counted = useRef(new Map<string, number>());
+  const speech = useSpeech((text, key, isFinal) => {
     const n = countUtterances(text, item);
-    if (n > 0) add(n);
-    else setLine(`Coba ucapkan: "${item.latin}" 😊`);
+    const before = counted.current.get(key) ?? 0;
+    if (n > before) {
+      counted.current.set(key, n);
+      add(n - before);
+    } else if (isFinal && n === 0 && before === 0) setLine(`Coba ucapkan: "${item.latin}" 😊`);
+    if (isFinal) counted.current.delete(key);
   });
 
   // Mesin canvas. Teks "+1" beda per jenis supaya terasa berbeda.
