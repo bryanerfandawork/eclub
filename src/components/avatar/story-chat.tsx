@@ -191,6 +191,14 @@ export function StoryChat({ name, first, night }: { name: string; first: string;
         </div>
       )}
       {saved && <p className="mt-2 text-center text-xs font-semibold text-success">Tersimpan ✓ {name} kenyang dengar ceritamu.</p>}
+      {said && (
+        <p className="mt-2 text-center text-xs text-muted">
+          Mau bercerita lebih panjang dan rahasia?{" "}
+          <Link href="/diary" className="font-semibold text-brand underline">
+            Tulis di Diary
+          </Link>
+        </p>
+      )}
 
       <textarea
         value={text}

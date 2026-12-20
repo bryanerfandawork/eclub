@@ -1,4 +1,5 @@
 import { getFlashback, getTlInvites } from "@/lib/linimasa-server";
+import { diaryFlashbackHint } from "@/lib/diary-server";
 import { FlashbackCard } from "@/components/linimasa/flashback";
 import { InviteCard } from "@/components/linimasa/invite-card";
 import { getBirthday, getGame } from "@/lib/game-server";
@@ -82,7 +83,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     [items, works, allDreams, { habits, logs }, limit, syukur],
     [fin, finToday, acc, teamTasks, team],
     [teamItemsAll, projectDue, dueSoon, alertsAll, running],
-    [accQueue, lateQueue, flash, tlInvites],
+    [accQueue, lateQueue, flash, tlInvites, diaryAgo],
     [journey, lesson, review, events, trial, settings, agenda],
     [cons, profile, newOrders, bizOwner, shopExists, myShop, lite, waAllowed, game, av, bday, target, share],
   ] = await Promise.all([
@@ -96,7 +97,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     ]),
     Promise.all([getFinance(today.slice(0, 7)), getFinToday(), getAccount(), getMyTeamTasks(today, tomorrow), getTeamState()]),
     Promise.all([afterTick(() => getMyTeamItems(today, todayJakarta(3))), getProjectDue(), getDueSoon(3), afterTick(() => getManagedAlerts(today)), getMyRunning()]),
-    Promise.all([afterTick(() => getAccQueue()), afterTick(() => getLateQueue()), getFlashback(), getTlInvites()]),
+    Promise.all([afterTick(() => getAccQueue()), afterTick(() => getLateQueue()), getFlashback(), getTlInvites(), diaryFlashbackHint()]),
     Promise.all([getJourney(), getNextLesson(), getLastReview(), getEvents(), getTrial(), getSettings(), getMyAgenda(new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(`${todayJakarta(2)}T00:00:00+07:00`).toISOString())]),
     // Tampilan Sederhana (akun Gratis): hanya kartu dasar, ajakan Plus cukup satu kartu kecil.
     Promise.all([getConsistency(), getProfile(), countNewOrders(), isBusinessOwner(), hasShop(), getMyShop(), isLite(), canUseWaAssistant(), getGame(), getAvatarState(), getBirthday(), getTargetToday(), weekdayMon(today) === 4 ? myShare() : Promise.resolve(null)]),
@@ -639,8 +640,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         <Link href="/diary" className="card flex items-center gap-3 p-4 text-sm hover:border-gold">
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-paper text-lg">📔</span>
           <span className="min-w-0 flex-1">
-            <b className="block text-heading">Diary</b>
-            <span className="block text-xs text-muted">Ada yang mengganjal? Tulis bebas di sini. Rahasia, bisa dikunci PIN.</span>
+            <b className="block text-heading">{diaryAgo ? `Kilas balik Diary · ${diaryAgo}` : "Diary"}</b>
+            <span className="block text-xs text-muted">{diaryAgo ? `${diaryAgo} Anda menulis Diary. Baca lagi dan lihat sejauh apa Anda bertumbuh.` : "Ada yang mengganjal? Tulis bebas di sini. Rahasia, bisa dikunci PIN."}</span>
           </span>
           <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
         </Link>
