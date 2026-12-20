@@ -4,6 +4,11 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.12.0 - 2026-12-20
+- Diary / buku harian (`/diary`, SQL 104): `diary_entries` (judul, isi ≤20.000, mood, kertas, `entry_at` bisa diubah, `day` WIB, sematkan) + `diary_settings` (PIN bcrypt via pgcrypto, `unlocked_until` 15 menit, 5x salah = tunggu 5 menit). RLS entri = pemilik DAN `diary_open()`, jadi isi tidak terkirim saat terkunci. RPC `diary_status/set_pin/remove_pin/unlock/lock/set_paper/active_days/month_count`. Lupa PIN: `diary_set_pin` tanpa PIN lama bila `auth.jwt().amr` login ≤10 menit.
+- 7 kertas (`lib/diary.ts`): Bergaris & Polos gratis; Titik, Kotak, Lawas, Pastel, Malam = Plus. Paket `diary` (Gratis 20 catatan/bulan, Plus/Pro tanpa batas). Plus: cari, sematkan, Kilas Balik (7/30/365 hari lalu), Simpan ke Jurnal Syukur, Bagikan ke Linimasa (salinan teks lewat `postMoment`, dengan konfirmasi). Semua paket: Jadikan rencana besok (`addDaily`, ikut batas). Pro AI: tautan `/asisten?mode=cerita|jurnal&q=`.
+- Terhubung: hari terisi (`getConsistency` lewat `diary_active_days`), poin `game_claims.kind='diary'` +2 sekali/hari, menu (5 · Evaluasi + Tampilan Sederhana), kartu di Hari ini & Jurnal Syukur, Pusat Informasi, /fitur-plus, landing (Teman Tumbuh, daftar Gratis/Plus, FAQ data aman), `all-in-one.ts`.
+
 ## 0.11.2 - 2026-12-20
 - Check-in: `CHECKIN_RADIUS` 1000 m untuk daftar, pencarian, verifikasi (+100 m toleransi). Kunci POI lebih banyak (craft, healthcare, historic, place, sport), jenis dalam bahasa Indonesia, Nominatim reverse juga dipakai bila tempat < 3. Pencarian `?q=` (Overpass `name~` + Nominatim `search` bounded viewbox), debounce 450 ms; batas 60 permintaan/10 menit per IP.
 - Editor potong foto (`components/linimasa/cropper.tsx`): geser, slider/cubit zoom, OK menghasilkan WEBP 1600x700 (sampul) / 512x512 (profil).
