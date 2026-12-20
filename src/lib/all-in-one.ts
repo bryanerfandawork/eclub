@@ -15,6 +15,7 @@ export const ALL_IN_ONE: AioGroup[] = [
     items: [
       { name: "Dream Planner: mimpi jadi angka & tanggal" },
       { name: "Tabungan mimpi di kantong" },
+      { name: "Mimpi Bersama: nabung bareng teman & keluarga" },
       { name: "Target jualan harian dari mimpi" },
       { name: "My Life: nilai, visi & prioritas" },
       { name: "Cek Posisi & perjalanan SEF" },
