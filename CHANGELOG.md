@@ -4,7 +4,7 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
-## 0.15.1 - 2026-12-20
+## 0.15.3 - 2026-12-20
 - Saran dari Linimasa (tanpa SQL): setelah posting momen/check-in, `src/lib/linimasa-suggest.ts` (aturan kata, tanpa AI) menebak kegiatan yang layak dicatat lalu `SuggestSheet` menawarkan 4 tombol: CV Saya (`momentToCv` → cv_entries manual, tanggal hari ini, hanya jika `cvAccess`), Acara (`momentToAcara`, sepanjang hari, aturan jatah Acara tetap), Keuangan (`/keuangan?catat=…` membuka lembar Catat lewat `AutoCatat`), Aktivitas (`/tim`). Tidak ada yang tersimpan tanpa tombol. Paket: ikut paket Linimasa (posting = Plus/Pro AI); Gratis tidak memposting jadi tidak melihat saran.
 
 ## 0.15.0 - 2026-12-20
