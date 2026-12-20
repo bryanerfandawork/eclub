@@ -275,8 +275,7 @@ export async function addTask(_: FormState, f: FormData): Promise<FormState> {
     const { data: w } = await supabase.from("workspaces").select("name").eq("id", ws).maybeSingle();
     await notifyTeam(ws, to, uid, `Tugas baru · ${w?.name ?? "Tim"}`, title, `/tim/${ws}/tugas/${data.id}`);
   }
-  refresh(ws);
-  return { message: "Tugas ditambahkan ✓" };
+  return { message: "Tugas ditambahkan ✓", refresh: true };
 }
 
 export async function updateTask(_: FormState, f: FormData): Promise<FormState> {
@@ -320,8 +319,7 @@ export async function updateTask(_: FormState, f: FormData): Promise<FormState> 
     const { data: w } = await supabase.from("workspaces").select("name").eq("id", ws).maybeSingle();
     await notifyTeam(ws, fresh, uid, `Tugas untuk Anda · ${w?.name ?? "Tim"}`, title, `/tim/${ws}/tugas/${id}`);
   }
-  refresh(ws);
-  return { message: `Tersimpan ✓${made}` };
+  return { message: `Tersimpan ✓${made}`, refresh: true };
 }
 
 /* ---------------- Tugas Rutin (SQL 054) ---------------- */
@@ -703,9 +701,7 @@ export async function addComment(_: FormState, f: FormData): Promise<FormState> 
     if (tagged.length) await notifyTeam(ws, tagged, uid, `🔔 ${name} menyebut Anda`, `${t.title}: ${body.slice(0, 120)}`, `/tim/${ws}/tugas/${task}`, `sebut-${Date.now()}`);
     if (to.length) await notifyTeam(ws, to, uid, `💬 ${name} berkomentar`, `${t.title}: ${body.slice(0, 120)}`, `/tim/${ws}/tugas/${task}`);
   }
-  revalidatePath(`/tim/${ws}/tugas/${task}`);
-  revalidatePath(`/tim/${ws}`);
-  return { message: "ok" };
+  return { message: "ok", refresh: true };
 }
 
 export async function deleteComment(f: FormData) {
@@ -1027,9 +1023,7 @@ export async function addItem(_: FormState, f: FormData): Promise<FormState> {
     await Promise.all(ids.map((id, i) => supabase.from("ws_task_items").update({ sort: i }).eq("id", id).eq("task_id", task)));
   }
   await syncRuleFromTask(supabase, task);
-  revalidatePath(`/tim/${ws}/tugas/${task}`);
-  revalidatePath(`/tim/${ws}`);
-  return { message: "ok" };
+  return { message: "ok", refresh: true };
 }
 
 type Db = Awaited<ReturnType<typeof createClient>>;

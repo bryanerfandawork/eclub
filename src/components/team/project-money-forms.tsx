@@ -1,7 +1,8 @@
 "use client";
 
 import { safe } from "@/lib/safe-action";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useActionState } from "@/lib/action-state";
 import { MessageCircle } from "lucide-react";
 import { addCost, addPayment, markReminded, saveDeal, saveDreamSplit, saveReminder, saveToDreams } from "@/app/actions/project-money";
 import { MoneyInput } from "@/components/money-input";

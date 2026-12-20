@@ -1,7 +1,7 @@
 "use client";
 
 import { safe } from "@/lib/safe-action";
-import { useActionState } from "react";
+import { useActionState } from "@/lib/action-state";
 import { updateSolo } from "@/app/actions/works";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";

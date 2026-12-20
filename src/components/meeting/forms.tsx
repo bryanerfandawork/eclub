@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useActionState } from "@/lib/action-state";
 import { Send } from "lucide-react";
 import { addMeetComment, addMeetPeople, autosaveMeetingNotes, createMeeting, saveMeetingInfo, saveMeetingNotes } from "@/app/actions/meeting";
 import { SubmitButton } from "@/components/submit-button";

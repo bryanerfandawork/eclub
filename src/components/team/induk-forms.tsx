@@ -1,7 +1,8 @@
 "use client";
 
 import { safe } from "@/lib/safe-action";
-import { useActionState, useState } from "react";
+import { useState } from "react";
+import { useActionState } from "@/lib/action-state";
 import { requestParent, splitGoal } from "@/app/actions/team-induk";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";

@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
+import { useActionState } from "@/lib/action-state";
 import { addPocket, updatePocket } from "@/app/actions/finance";
 import { PocketBadge } from "@/components/finance/pocket-badge";
 import { SubmitButton } from "@/components/submit-button";

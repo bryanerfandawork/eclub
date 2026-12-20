@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
+import { useActionState } from "@/lib/action-state";
 import { bookMentoring, registerEvent } from "@/app/actions/schedule";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
+import { useActionState } from "@/lib/action-state";
 import { Check, Coins, Lock, Palette, Pencil, Scissors, Shirt, User } from "lucide-react";
 import { buyUnlock, saveAvatar } from "@/app/actions/avatar";
 import { toast } from "@/components/toast";

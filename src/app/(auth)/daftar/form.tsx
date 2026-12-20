@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useActionState } from "@/lib/action-state";
 import { CheckCircle2, MailCheck } from "lucide-react";
 import { signUp } from "@/app/actions/auth";
 import { SubmitButton } from "@/components/submit-button";

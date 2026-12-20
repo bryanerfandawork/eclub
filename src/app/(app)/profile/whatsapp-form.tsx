@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState } from "@/lib/action-state";
 import { MessageCircle } from "lucide-react";
 import { updateWhatsApp } from "@/app/actions/profile";
 import { SubmitButton } from "@/components/submit-button";

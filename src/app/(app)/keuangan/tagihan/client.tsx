@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useActionState } from "@/lib/action-state";
 import { addDebt, collectDebt, payDebt, setDebtLeft } from "@/app/actions/debts";
 import { deleteAsset } from "@/app/actions/networth";
 import { MoneyInput } from "@/components/money-input";

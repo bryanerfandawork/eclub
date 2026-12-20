@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useActionState } from "@/lib/action-state";
 import { ChevronDown, Lock, PlayCircle, Trash2 } from "lucide-react";
 import { deleteLesson, grantCourse, saveLesson } from "@/app/actions/lms";
 import { SubmitButton } from "@/components/submit-button";

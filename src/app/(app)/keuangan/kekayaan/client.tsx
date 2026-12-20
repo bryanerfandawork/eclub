@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useActionState } from "@/lib/action-state";
 import { Search } from "lucide-react";
 import { addAsset, advanceToCapital, assetIncome, deleteAsset, depositHold, drawHold, repayAdvance, sellAsset, topUpAsset, updateAssetValue } from "@/app/actions/networth";
 import { MoneyInput } from "@/components/money-input";

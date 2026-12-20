@@ -1,7 +1,8 @@
 "use client";
 
 import { safe } from "@/lib/safe-action";
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useActionState } from "@/lib/action-state";
 import Link from "next/link";
 import { accDecide, accDecideMany, accEdit, lateDecide, saveApproval, saveLateDays } from "@/app/actions/team-acc";
 import { LATE_OPTIONS } from "@/lib/repeat";

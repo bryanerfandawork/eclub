@@ -1,7 +1,8 @@
 "use client";
 
 import { safe } from "@/lib/safe-action";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useActionState } from "@/lib/action-state";
 import { ArrowDown, ArrowUp, ArrowUpDown, GripVertical } from "lucide-react";
 import { applyActivityTemplate, applyChecklistTemplate, deleteTemplate, saveActivityTemplate, saveChecklist, saveChecklistTemplate } from "@/app/actions/team-templates";
 import { SubmitButton } from "@/components/submit-button";

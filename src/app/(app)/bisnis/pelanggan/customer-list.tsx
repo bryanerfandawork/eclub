@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useActionState } from "@/lib/action-state";
 import { Crown, MessageCircle, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { deleteCustomer, saveCustomer } from "@/app/actions/bisnis";
 import { SubmitButton } from "@/components/submit-button";

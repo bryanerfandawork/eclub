@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
+import { useActionState } from "@/lib/action-state";
 import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { saveLifePlan } from "@/app/actions/life";
 import { SubmitButton } from "@/components/submit-button";

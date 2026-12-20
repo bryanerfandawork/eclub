@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useActionState } from "@/lib/action-state";
 import { Plus, Trash2 } from "lucide-react";
 import { saveProduct } from "@/app/actions/finance-products";
 import { SubmitButton } from "@/components/submit-button";

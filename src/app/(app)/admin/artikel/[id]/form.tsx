@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState } from "@/lib/action-state";
 import { deleteArticle, saveArticle } from "@/app/actions/articles";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
