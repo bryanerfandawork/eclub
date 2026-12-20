@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getMe } from "@/lib/me";
 import { getAccount, isAdmin } from "@/lib/plans";
 import { verifyPlace } from "@/lib/overpass";
+import { todayJakarta } from "@/lib/format";
 import { allowRequest, RATE_MSG } from "@/lib/rate-limit";
 import { AUTO_KINDS, FEELINGS, REACTIONS, type MediaType, type MomentKind } from "@/lib/linimasa";
 
@@ -68,8 +69,19 @@ export async function postMoment(input: MomentInput): Promise<TlResult> {
     visibility: input.visibility === "private" ? "private" : "friends",
   });
   if (error) return { ok: false, error: friendly(error.message) };
+  if (feeling === "bersyukur" && body) await addSyukur(body);
   done();
   return { ok: true };
+}
+
+/** Momen "bersyukur" ikut masuk Jurnal Syukur hari ini (capaian harian), tanpa menimpa yang sudah ada. */
+async function addSyukur(text: string) {
+  const supabase = await createClient();
+  const today = todayJakarta();
+  const { data } = await supabase.from("gratitude_entries").select("items, mood").eq("entry_date", today).maybeSingle();
+  const items = [...((data?.items as string[] | null) ?? []), text.slice(0, 200)].filter((x, i, arr) => arr.indexOf(x) === i).slice(0, 6);
+  const { error } = await supabase.from("gratitude_entries").upsert({ entry_date: today, items, mood: (data?.mood as number | null) ?? null }, { onConflict: "user_id,entry_date" });
+  if (!error) for (const p of ["/kebiasaan", "/today"]) revalidatePath(p);
 }
 
 /**
@@ -106,6 +118,8 @@ export async function checkIn(input: { lat: number; lng: number; acc: number; re
     visibility: input.visibility === "private" ? "private" : "friends",
   });
   if (error) return { ok: false, error: friendly(error.message) };
+  const body = clean(input.body, 500);
+  if (feeling === "bersyukur" && body) await addSyukur(body);
   done();
   return { ok: true };
 }
@@ -120,17 +134,21 @@ export async function uploadTlPhoto(f: FormData): Promise<{ path?: string; error
   if (!(file instanceof File) || file.size === 0) return { error: "Pilih foto dulu." };
   if (!/^image\/(png|jpe?g|webp)$/.test(file.type)) return { error: "Format foto harus JPG, PNG, atau WEBP." };
   if (file.size > 3_000_000) return { error: "Foto terlalu besar (maks 3 MB)." };
-  const cover = f.get("kind") === "cover";
+  const kind = f.get("kind") === "cover" ? "cover" : f.get("kind") === "avatar" ? "avatar" : null;
   const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-  const path = `${user.id}/${cover ? "cover-" : ""}${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const path = `${user.id}/${kind ? `${kind}-` : ""}${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const supabase = await createClient();
   const { error } = await supabase.storage.from("linimasa").upload(path, file, { contentType: file.type, cacheControl: "31536000" });
   if (error) return { error: /bucket|not found/i.test(error.message) ? NOT_READY : "Gagal mengunggah: " + error.message };
-  if (cover) {
-    const { data: old } = await supabase.from("tl_settings").select("cover_path").eq("user_id", user.id).maybeSingle();
-    const { error: e2 } = await supabase.from("tl_settings").upsert({ user_id: user.id, cover_path: path, updated_at: new Date().toISOString() });
-    if (e2) return { error: friendly(e2.message) };
-    const prev = (old as { cover_path: string | null } | null)?.cover_path;
+  if (kind) {
+    const col = kind === "cover" ? "cover_path" : "avatar_path";
+    const { data: old } = await supabase.from("tl_settings").select(col).eq("user_id", user.id).maybeSingle();
+    const { error: e2 } = await supabase.from("tl_settings").upsert({ user_id: user.id, [col]: path, updated_at: new Date().toISOString() });
+    if (e2) {
+      await supabase.storage.from("linimasa").remove([path]);
+      return { error: kind === "avatar" && /avatar_path/.test(e2.message) ? "Foto profil aktif setelah admin menjalankan SQL 103." : friendly(e2.message) };
+    }
+    const prev = (old as Record<string, string | null> | null)?.[col];
     if (prev) await supabase.storage.from("linimasa").remove([prev]);
     done();
   }

@@ -220,7 +220,7 @@ export default async function TeamPage() {
               )}
             </summary>
             <div className="mt-2">
-              <NoticeList notices={notices} />
+              <NoticeList notices={notices} limit={3} />
             </div>
           </details>
 

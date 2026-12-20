@@ -5,11 +5,17 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.11.0";
+export const APP_VERSION = "0.11.1";
 
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.11.1",
+    date: "2026-12-20",
+    title: "Linimasa lebih lengkap",
+    points: ["Menu Aktivitas langsung membuka Linimasa. Kelola aktivitas satu ketuk di tab sebelah.", "Ganti sampul dan foto profil langsung dari Linimasa.", "Syukur harian dan kebiasaan lengkap bisa muncul otomatis di Linimasa. Momen \"bersyukur\" ikut masuk Jurnal Syukur.", "Check-in lebih andal (server peta cadangan).", "Pemberitahuan di Kelola aktivitas dipersingkat, tekan Lihat semua untuk sisanya."],
+  },
   {
     version: "0.11.0",
     date: "2026-12-20",

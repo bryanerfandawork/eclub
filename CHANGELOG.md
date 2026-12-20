@@ -4,6 +4,13 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.11.1 - 2026-12-20
+- Menu Aktivitas membuka `/tim/linimasa` (pilihan Ridha); highlight menu tetap di semua `/tim`.
+- SQL 103: `tl_settings.avatar_path` (foto profil Linimasa, terlihat teman), `tl_covers` kini juga mengembalikan avatar; momen otomatis `syukur` (trigger `gratitude_entries`, isi ikut diperbarui, dilewati bila sudah membagikan momen "bersyukur") dan `kebiasaan` (semua kebiasaan aktif hari ini dicentang).
+- Momen dengan perasaan "bersyukur" ikut ditambahkan ke Jurnal Syukur hari ini.
+- Check-in: 3 server Overpass bergantian (timeout 7 dtk) + cadangan Nominatim untuk daftar & verifikasi; query wilayah `is_in(...)->.a`; log galat di Vercel.
+- `NoticeList` prop `limit` (Kelola aktivitas: 3 terbaru/belum dibaca maks 5 + "Lihat semua").
+
 ## 0.11.0 - 2026-12-20
 - Linimasa ala Path di Aktivitas (`/tim/linimasa`, tab Linimasa + Kelola aktivitas; SQL 102). Tabel `tl_friends` (maks 150, hanya lewat RPC `tl_request`/`tl_respond`/`tl_unfriend`), `tl_moments`, `tl_reactions` (5 reaksi), `tl_comments`, `tl_seen`, `tl_settings`; bucket privat `linimasa` (tautan sementara 1 jam).
 - Tombol + mekar 6 pilihan: foto, sama siapa, check-in, dengar/baca/nonton, pikiran, tidur/bangun. Perasaan, tandai teman (harus teman), "Hanya untuk saya".

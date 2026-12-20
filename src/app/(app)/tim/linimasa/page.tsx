@@ -6,6 +6,8 @@ import { getMe } from "@/lib/me";
 import { isDemoMode } from "@/lib/supabase/config";
 
 export const metadata = { title: "Linimasa" };
+// Check-in memanggil server peta (bisa beberapa detik).
+export const maxDuration = 30;
 
 export default async function LinimasaPage({ searchParams }: { searchParams: Promise<{ tab?: string; user?: string; before?: string }> }) {
   const sp = await searchParams;
@@ -18,7 +20,7 @@ export default async function LinimasaPage({ searchParams }: { searchParams: Pro
     <>
       <AktivitasTabs active="linimasa" badge={st0.incoming.length} />
       {!st0.ready && st0.meId && <p className="mb-4 rounded-2xl bg-gold-soft px-4 py-2.5 text-sm text-[#8A6414]">Linimasa sedang disiapkan. Admin perlu menjalankan SQL 102.</p>}
-      <Linimasa st={{ ...st, people: { ...st0.people, ...st.people }, friends: st0.friends, incoming: st0.incoming, outgoing: st0.outgoing, covers: { ...st0.covers, ...st.covers } }} tab={tab} only={only ?? null} before={before ?? null} myName={me.row?.full_name || me.user?.full_name || "Saya"} ai={aiConfigured()} />
+      <Linimasa st={{ ...st, people: { ...st0.people, ...st.people }, friends: st0.friends, incoming: st0.incoming, outgoing: st0.outgoing, covers: { ...st0.covers, ...st.covers }, avatars: { ...st0.avatars, ...st.avatars } }} tab={tab} only={only ?? null} before={before ?? null} myName={me.row?.full_name || me.user?.full_name || "Saya"} ai={aiConfigured()} />
     </>
   );
 }

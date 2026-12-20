@@ -22,14 +22,20 @@ export const ago = (iso: string) => {
  * Satu-satunya tampilan daftar pemberitahuan: dipakai di pop-up lonceng dan di halaman Aktivitas.
  * Klik = tandai dibaca + buka halaman tujuan.
  */
-export function NoticeList({ notices, onOpen }: { notices: Notice[]; onOpen?: (wasUnread: boolean) => void }) {
+/** limit = tampilkan sebagian dulu (belum dibaca + terbaru), sisanya lewat tombol Lihat semua. */
+export function NoticeList({ notices, onOpen, limit }: { notices: Notice[]; onOpen?: (wasUnread: boolean) => void; limit?: number }) {
   const router = useRouter();
   const [read, setRead] = useState<Set<string>>(new Set());
+  const [all, setAll] = useState(false);
   const [, start] = useTransition();
   if (notices.length === 0) return <p className="py-6 text-center text-sm text-muted">Belum ada pemberitahuan. Nanti kabar tugas, undangan, dan acara muncul di sini.</p>;
+  const unreadN = notices.filter((n) => !n.read_at).length;
+  const cut = limit && !all ? Math.max(limit, Math.min(unreadN, 5)) : notices.length;
+  const shown = notices.slice(0, cut);
   return (
+    <>
     <ul className="divide-y divide-line">
-      {notices.map((n) => {
+      {shown.map((n) => {
         const unread = !n.read_at && !read.has(n.id);
         const href = safePath(n.url, "/tim");
         return (
@@ -62,6 +68,12 @@ export function NoticeList({ notices, onOpen }: { notices: Notice[]; onOpen?: (w
         );
       })}
     </ul>
+    {cut < notices.length && (
+      <button type="button" onClick={() => setAll(true)} className="mt-1 w-full rounded-xl py-2 text-sm font-semibold text-brand hover:bg-paper">
+        Lihat semua ({notices.length})
+      </button>
+    )}
+    </>
   );
 }
 

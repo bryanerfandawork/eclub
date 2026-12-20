@@ -28,7 +28,8 @@ import { WelcomeTour } from "./help/welcome-tour";
 import { MenuSheet, MenuStrip, MenuUsageTracker, openMenu } from "./menu-sheet";
 
 function isActive(pathname: string, href: string) {
-  const base = href.split("#")[0];
+  // Menu Aktivitas membuka Linimasa, tapi tetap menyala di semua halaman /tim.
+  const base = href.split("#")[0] === "/tim/linimasa" ? "/tim" : href.split("#")[0];
   if (href.includes("#")) return false;
   return pathname === base || pathname.startsWith(base + "/");
 }
