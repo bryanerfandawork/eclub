@@ -19,6 +19,8 @@ export type LinimasaState = {
   outgoing: string[];
   autoKinds: string[];
   covers: Record<string, string>;
+  /** Foto profil Linimasa (SQL 103). */
+  avatars: Record<string, string>;
   moments: Moment[];
   hasMore: boolean;
 };
@@ -32,7 +34,7 @@ type Row = Omit<Moment, "photo_url" | "reactions" | "comments" | "seen"> & { pho
 export const getLinimasa = cache(async (only?: string, before?: string): Promise<LinimasaState> => {
   const account = await getAccount();
   const full = account.tier !== "free" || isAdmin(account.role);
-  const empty: LinimasaState = { ready: false, meId: null, full, pro: account.tier === "pro" || isAdmin(account.role), people: {}, friends: [], incoming: [], outgoing: [], autoKinds: [], covers: {}, moments: [], hasMore: false };
+  const empty: LinimasaState = { ready: false, meId: null, full, pro: account.tier === "pro" || isAdmin(account.role), people: {}, friends: [], incoming: [], outgoing: [], autoKinds: [], covers: {}, avatars: {}, moments: [], hasMore: false };
   if (isDemoMode) return { ...empty, ready: true };
   const { user } = await getMe();
   if (!user) return empty;
@@ -60,7 +62,7 @@ export const getLinimasa = cache(async (only?: string, before?: string): Promise
   const list = ((mo.data ?? []) as Row[]).slice(0, PAGE);
   const mIds = list.map((m) => m.id);
   const mine = list.filter((m) => m.user_id === user.id).map((m) => m.id);
-  const paths = [...list.map((m) => m.photo_path), ...((cov.data ?? []) as { cover_path: string }[]).map((c) => c.cover_path)].filter((p): p is string => !!p);
+  const paths = [...list.map((m) => m.photo_path), ...((cov.data ?? []) as { cover_path: string | null; avatar_path?: string | null }[]).flatMap((c) => [c.cover_path, c.avatar_path ?? null])].filter((p): p is string => !!p);
   const [re, co, se, signed] = await Promise.all([
     mIds.length ? supabase.from("tl_reactions").select("moment_id, user_id, emoji").in("moment_id", mIds).limit(3000) : Promise.resolve({ data: [] }),
     mIds.length ? supabase.from("tl_comments").select("id, moment_id, user_id, body, created_at").in("moment_id", mIds).order("created_at").limit(1000) : Promise.resolve({ data: [] }),
@@ -72,7 +74,11 @@ export const getLinimasa = cache(async (only?: string, before?: string): Promise
   const people: Record<string, Person> = {};
   for (const p of (ppl.data ?? []) as { id: string; full_name: string | null; username: string | null }[]) people[p.id] = { id: p.id, name: p.full_name || (p.username ? `@${p.username}` : "Teman"), username: p.username };
   const covers: Record<string, string> = {};
-  for (const c of (cov.data ?? []) as { user_id: string; cover_path: string }[]) if (url.has(c.cover_path)) covers[c.user_id] = url.get(c.cover_path)!;
+  const avatars: Record<string, string> = {};
+  for (const c of (cov.data ?? []) as { user_id: string; cover_path: string | null; avatar_path?: string | null }[]) {
+    if (c.cover_path && url.has(c.cover_path)) covers[c.user_id] = url.get(c.cover_path)!;
+    if (c.avatar_path && url.has(c.avatar_path)) avatars[c.user_id] = url.get(c.avatar_path)!;
+  }
   const reacts = (re.data ?? []) as { moment_id: string; user_id: string; emoji: Moment["reactions"][number]["emoji"] }[];
   const comms = (co.data ?? []) as ({ moment_id: string } & Moment["comments"][number])[];
   const seen = (se.data ?? []) as { moment_id: string }[];
@@ -87,7 +93,7 @@ export const getLinimasa = cache(async (only?: string, before?: string): Promise
     seen: seen.filter((s) => s.moment_id === m.id).length,
   }));
   const s = st.data as { auto_kinds: string[] | null } | null;
-  return { ...empty, ready: true, meId: user.id, people, friends, incoming, outgoing, autoKinds: s?.auto_kinds ?? [], covers, moments, hasMore: (mo.data ?? []).length > PAGE };
+  return { ...empty, ready: true, meId: user.id, people, friends, incoming, outgoing, autoKinds: s?.auto_kinds ?? [], covers, avatars, moments, hasMore: (mo.data ?? []).length > PAGE };
 });
 
 export type Flashback = { id: string; kind: string; body: string | null; media_title: string | null; place_name: string | null; created_at: string; ago: "tahun" | "bulan" };

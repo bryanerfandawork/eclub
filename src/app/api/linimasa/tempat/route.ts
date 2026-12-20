@@ -5,7 +5,7 @@ import { nearby } from "@/lib/overpass";
 import { allowRequest, RATE_MSG } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
-export const maxDuration = 20;
+export const maxDuration = 30;
 
 /** Daftar tempat di sekitar titik GPS untuk check-in Linimasa (Plus). Titik tidak disimpan di sini. */
 export async function GET(req: Request) {

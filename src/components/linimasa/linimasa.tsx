@@ -17,6 +17,7 @@ type Sheet = null | "thought" | "photo" | "with" | "checkin" | "media" | "sleep"
 const initials = (n: string) => n.replace(/^@/, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
 
 function Face({ p, size = 36, ring = false }: { p: Person | undefined; size?: number; ring?: boolean }) {
+  if (p?.photo) return <img src={p.photo} alt="" className={`shrink-0 rounded-full bg-paper object-cover ${ring ? "ring-4 ring-white" : ""}`} style={{ width: size, height: size }} />;
   return (
     <span className={`grid shrink-0 place-items-center rounded-full bg-brand font-bold text-white ${ring ? "ring-4 ring-white" : ""}`} style={{ width: size, height: size, fontSize: size * 0.38 }}>
       {initials(p?.name ?? "?")}
@@ -36,7 +37,11 @@ function dayLabel(iso: string) {
 export function Linimasa({ st, tab, only, before, myName, ai }: { st: LinimasaState; tab: Tab; only: string | null; before: string | null; myName: string; ai: boolean }) {
   const router = useRouter();
   const me = st.meId ?? "";
-  const people = useMemo(() => ({ ...st.people, [me]: st.people[me] ?? { id: me, name: myName, username: null } }), [st.people, me, myName]);
+  const people = useMemo(() => {
+    const out: Record<string, Person> = { ...st.people, [me]: st.people[me] ?? { id: me, name: myName, username: null } };
+    for (const [id, photo] of Object.entries(st.avatars ?? {})) if (out[id]) out[id] = { ...out[id], photo };
+    return out;
+  }, [st.people, st.avatars, me, myName]);
   const [sheet, setSheet] = useState<Sheet>(null);
   const [fan, setFan] = useState(false);
   const [moments, setMoments] = useState(st.moments);
@@ -51,6 +56,7 @@ export function Linimasa({ st, tab, only, before, myName, ai }: { st: LinimasaSt
   const owner = only ? people[only] : people[me];
   const lastCheck = moments.find((m) => m.kind === "checkin" && m.user_id === (only ?? me));
   const coverUrl = st.covers[only ?? me];
+  const mineView = !only || only === me;
   const refresh = () => router.refresh();
 
   function open(k: Exclude<Sheet, null>) {
@@ -65,7 +71,7 @@ export function Linimasa({ st, tab, only, before, myName, ai }: { st: LinimasaSt
         {coverUrl ? <img src={coverUrl} alt="" className="h-full w-full object-cover" /> : <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(circle at 20% 30%, #c6a15b 0 2px, transparent 3px), radial-gradient(circle at 70% 60%, #fff 0 1.5px, transparent 2.5px)", backgroundSize: "38px 38px, 52px 52px" }} />}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
         <div className="absolute bottom-4 left-4 right-4 flex items-end gap-3 text-white">
-          <Face p={owner} size={64} ring />
+          {mineView ? <PhotoButton kind="avatar" full={st.full} onDone={refresh} onLocked={() => setSheet("plus")}><Face p={owner} size={64} ring /></PhotoButton> : <Face p={owner} size={64} ring />}
           <div className="min-w-0 flex-1 pb-1">
             <p className="truncate text-lg font-bold">{owner?.name ?? myName}</p>
             <p className="text-xs text-white/85">
@@ -73,7 +79,7 @@ export function Linimasa({ st, tab, only, before, myName, ai }: { st: LinimasaSt
               {!only && <> · {st.friends.length} teman</>}
             </p>
           </div>
-          {!only && tab === "saya" && st.full && <CoverButton onDone={refresh} />}
+          {mineView && <PhotoButton kind="cover" full={st.full} onDone={refresh} onLocked={() => setSheet("plus")} />}
         </div>
       </div>
 
@@ -357,7 +363,8 @@ function MomentCard({ m, people, me, full, setMoments }: { m: Moment; people: Re
   );
 }
 
-function CoverButton({ onDone }: { onDone: () => void }) {
+/** Ganti sampul / foto profil Linimasa (Plus). Akun Gratis diarahkan ke penjelasan Plus. */
+function PhotoButton({ kind, full, onDone, onLocked, children }: { kind: "cover" | "avatar"; full: boolean; onDone: () => void; onLocked: () => void; children?: React.ReactNode }) {
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   return (
@@ -367,16 +374,24 @@ function CoverButton({ onDone }: { onDone: () => void }) {
         if (!f) return;
         setBusy(true);
         const fd = new FormData();
-        fd.append("file", await shrink(f, 1600));
-        fd.append("kind", "cover");
+        fd.append("file", await shrink(f, kind === "cover" ? 1600 : 512));
+        fd.append("kind", kind);
         const r = await uploadTlPhoto(fd);
         setBusy(false);
+        if (ref.current) ref.current.value = "";
         if (r.error) toast(r.error, "error");
         else onDone();
       }} />
-      <button type="button" onClick={() => ref.current?.click()} className="rounded-full bg-white/20 px-3 py-1.5 text-xs font-semibold backdrop-blur hover:bg-white/30">
-        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Ganti sampul"}
-      </button>
+      {kind === "avatar" ? (
+        <button type="button" onClick={() => (full ? ref.current?.click() : onLocked())} className="relative shrink-0" aria-label="Ganti foto profil">
+          {children}
+          <span className="absolute bottom-0 right-0 grid h-6 w-6 place-items-center rounded-full bg-white text-heading shadow">{busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}</span>
+        </button>
+      ) : (
+        <button type="button" onClick={() => (full ? ref.current?.click() : onLocked())} className="flex shrink-0 items-center gap-1 rounded-full bg-white/20 px-3 py-1.5 text-xs font-semibold backdrop-blur hover:bg-white/30">
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Camera className="h-3.5 w-3.5" /> Sampul</>}
+        </button>
+      )}
     </>
   );
 }

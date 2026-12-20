@@ -3,7 +3,7 @@
 export type MomentKind = "thought" | "photo" | "checkin" | "with" | "media" | "sleep" | "wake" | "auto";
 export type ReactionKey = "senang" | "tawa" | "kaget" | "sedih" | "cinta";
 export type MediaType = "dengar" | "baca" | "nonton";
-export type AutoKind = "mimpi_baru" | "mimpi_tercapai" | "lulus_langkah" | "aktivitas_baru";
+export type AutoKind = "mimpi_baru" | "mimpi_tercapai" | "lulus_langkah" | "aktivitas_baru" | "syukur" | "kebiasaan";
 
 export const REACTIONS: { key: ReactionKey; emoji: string; label: string }[] = [
   { key: "senang", emoji: "😊", label: "Senang" },
@@ -35,6 +35,8 @@ export const MEDIA: Record<MediaType, { emoji: string; verb: string }> = {
 export const AUTO_KINDS: { key: AutoKind; label: string; hint: string }[] = [
   { key: "mimpi_tercapai", label: "Mimpi tercapai", hint: "Saat Anda menandai mimpi tercapai" },
   { key: "lulus_langkah", label: "Lulus langkah", hint: "Sertifikat Perjalanan 5 Langkah" },
+  { key: "syukur", label: "Syukur harian", hint: "Isi Jurnal Syukur hari ini" },
+  { key: "kebiasaan", label: "Kebiasaan lengkap", hint: "Saat semua kebiasaan hari ini sudah dicentang" },
   { key: "mimpi_baru", label: "Mimpi baru", hint: "Judul mimpi yang baru ditulis (nominal tidak pernah tampil)" },
   { key: "aktivitas_baru", label: "Aktivitas baru", hint: "Nama aktivitas yang baru dibuat" },
 ];
@@ -53,7 +55,7 @@ export const KIND_STYLE: Record<MomentKind, { icon: string; bg: string }> = {
 
 export const FRIEND_MAX = 150;
 
-export type Person = { id: string; name: string; username: string | null };
+export type Person = { id: string; name: string; username: string | null; photo?: string };
 
 export type Moment = {
   id: string;
