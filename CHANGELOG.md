@@ -4,6 +4,12 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.15.4 - 2026-12-20
+- Kecepatan tombol simpan (tanpa SQL): `useActionState` dari `@/lib/action-state` menggantikan versi React di SEMUA form. Otomatis `safe()` (batas 15 detik, idempoten, `opts.slowMs` untuk aksi lama seperti blasting) dan `router.refresh()` di belakang bila action mengembalikan `{ refresh: true }`.
+- `saveTx` (+ ubah transaksi), `addTask`, `updateTask`, `addComment`, `addItem` tidak lagi memanggil `revalidatePath` (yang membuat tombol menunggu server menggambar ulang seluruh halaman) tetapi mengembalikan `refresh: true`. Simpan semua (`batch-sheet`) memanggil `router.refresh()` sekali di akhir, bukan menggambar ulang halaman per baris.
+- `notifyTeam` sekarang seluruhnya di `after()` (lonceng + HP), tombol tidak menunggu.
+- `FormBusy`: lewat 5 detik tampil "Masih menyimpan…", lewat 15 detik (atau `safe()` habis waktu, event `eclub:stuck`) tampil kartu "Koneksi lambat … Muat ulang" (antrean server action di HP bisa macet sampai dimuat ulang).
+
 ## 0.15.3 - 2026-12-20
 - Saran dari Linimasa (tanpa SQL): setelah posting momen/check-in, `src/lib/linimasa-suggest.ts` (aturan kata, tanpa AI) menebak kegiatan yang layak dicatat lalu `SuggestSheet` menawarkan 4 tombol: CV Saya (`momentToCv` → cv_entries manual, tanggal hari ini, hanya jika `cvAccess`), Acara (`momentToAcara`, sepanjang hari, aturan jatah Acara tetap), Keuangan (`/keuangan?catat=…` membuka lembar Catat lewat `AutoCatat`), Aktivitas (`/tim`). Tidak ada yang tersimpan tanpa tombol. Paket: ikut paket Linimasa (posting = Plus/Pro AI); Gratis tidak memposting jadi tidak melihat saran.
 

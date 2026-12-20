@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { useActionState } from "@/lib/action-state";
 import { ArrowDown, ArrowUp, Check, ChevronDown, EyeOff, Loader2, Pencil, Plus, RefreshCw, RotateCcw, Sparkles, X } from "lucide-react";
 import { addSkill, moveEntry, pickSource, refreshEntry, saveCvProfile, saveEntry, setIncluded } from "@/app/actions/cv";
 import { SubmitButton } from "@/components/submit-button";

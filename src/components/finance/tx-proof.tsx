@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useActionState } from "@/lib/action-state";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { setTxProof } from "@/app/actions/finance";

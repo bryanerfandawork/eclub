@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useActionState } from "@/lib/action-state";
 import { Mail, MessageCircle, Send, Users } from "lucide-react";
 import { previewBlast, sendBlast, testBlast } from "@/app/actions/blast";
 import { FormMessage } from "@/components/ui";
@@ -47,9 +48,9 @@ export function BlastForm({ options }: { options: BlastOptions }) {
   const [message, setMessage] = useState("");
   const [confirm, setConfirm] = useState(false);
   const [f, setF] = useState<BlastFilters>({ tests: {}, features: {}, plan: "" });
-  const [preview, previewAction, previewing] = useActionState(previewBlast, undefined);
-  const [test, testAction, testing] = useActionState(testBlast, undefined);
-  const [sent, sendAction, sending] = useActionState(sendBlast, undefined);
+  const [preview, previewAction, previewing] = useActionState(previewBlast, undefined, undefined, { slowMs: 60_000 });
+  const [test, testAction, testing] = useActionState(testBlast, undefined, undefined, { slowMs: 120_000 });
+  const [sent, sendAction, sending] = useActionState(sendBlast, undefined, undefined, { slowMs: 300_000 });
   const set = (patch: Partial<BlastFilters>) => setF((x) => ({ ...x, ...patch }));
   const num = (v: string) => (v.trim() === "" ? null : Math.max(0, Math.min(120, Number(v) || 0)));
   const filtersJson = useMemo(() => JSON.stringify(f), [f]);

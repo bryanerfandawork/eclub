@@ -8,7 +8,7 @@ import { safePath } from "@/lib/safe-path";
 import { autoJoinInvite, inviteCodeFrom } from "@/lib/invite-join";
 import { CAPTCHA_FAIL, CAPTCHA_WAIT, captchaFrom, captchaOn, isCaptchaError } from "@/lib/turnstile";
 
-export type FormState = { error?: string; message?: string } | undefined;
+export type FormState = { error?: string; message?: string; /** true = halaman diperbarui di belakang (tidak menunggu server menggambar ulang). */ refresh?: boolean } | undefined;
 
 const DEMO_MSG = "Mode demo: login belum aktif karena database belum disambungkan.";
 

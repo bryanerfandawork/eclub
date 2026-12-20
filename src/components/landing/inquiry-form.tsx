@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState } from "@/lib/action-state";
 import { submitInquiry } from "@/app/actions/collab";
 import { SubmitButton } from "@/components/submit-button";
 import { Turnstile } from "@/components/turnstile";

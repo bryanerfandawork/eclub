@@ -11,11 +11,11 @@ import { sendPushToSubs } from "./push";
 export async function notifyTeam(ws: string, users: (string | null | undefined)[], me: string, title: string, body: string, url: string, tag?: string) {
   const ids = [...new Set(users.filter((u): u is string => !!u && u !== me))];
   if (!ids.length) return;
-  const supabase = await createClient();
-  const { data: n } = await supabase.rpc("ws_notify", { p_ws: ws, p_users: ids, p_title: title, p_body: body, p_url: url });
-  if (!n) return;
-  // Notifikasi HP dikirim setelah halaman selesai dimuat, supaya tombol tidak terasa lambat.
+  // Lonceng + notifikasi HP dikirim sesudah jawaban ke tombol terkirim (20 Des), supaya tombol tidak menunggu.
   after(async () => {
+    const supabase = await createClient();
+    const { data: n } = await supabase.rpc("ws_notify", { p_ws: ws, p_users: ids, p_title: title, p_body: body, p_url: url });
+    if (!n) return;
     const admin = createAdminClient();
     if (!admin) return;
     // Notifikasi HP hanya untuk anggota aktivitas ini (sama seperti lonceng), bukan sembarang id yang dikirim.

@@ -1,13 +1,16 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { STUCK_EVENT } from "@/lib/safe-action";
 import { usePathname } from "next/navigation";
 
 /**
  * Pengaman untuk SEMUA tombol simpan di aplikasi: begitu form (server action) dikirim,
  * tombol yang ditekan langsung tampak "sedang memproses" (spinner kecil + tidak bisa
  * ditekan dua kali), dan garis progres di atas layar berjalan. Kembali normal saat
- * form selesai (React mereset form), halaman berpindah, atau paling lama 20 detik.
+ * form selesai (React mereset form), halaman berpindah, atau paling lama 15 detik.
+ * 20 Des: lewat 5 detik muncul tulisan "Masih menyimpan…"; lewat 15 detik muncul tombol
+ * "Muat ulang" (data biasanya sudah tersimpan, hanya koneksi HP yang macet).
  * Tombol yang sudah punya tampilan loading sendiri (SubmitButton/PendingButton) tetap aman.
  */
 const busy = new Set<HTMLButtonElement>();
@@ -58,8 +61,9 @@ export function FormBusy() {
       const started = Date.now();
       const tick = setInterval(() => {
         if (!busy.has(btn)) return clearInterval(tick);
-        if (!btn.isConnected || Date.now() - started > 20000) {
+        if (!btn.isConnected || Date.now() - started > 15000) {
           clearInterval(tick);
+          if (btn.isConnected) window.dispatchEvent(new Event(STUCK_EVENT));
           done();
         }
       }, 400);
@@ -69,5 +73,52 @@ export function FormBusy() {
     return () => window.removeEventListener("submit", onSubmit as EventListener);
   }, []);
 
-  return null;
+  return <SlowNotice />;
+}
+
+/** Penjelasan saat simpan lama: tidak membiarkan anggota menunggu tanpa kejelasan. */
+function SlowNotice() {
+  const [mode, setMode] = useState<"" | "slow" | "stuck">("");
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const onBusy = () => {
+      clearTimeout(t);
+      t = setTimeout(() => setMode((m) => m || "slow"), 5000);
+    };
+    const onIdle = () => {
+      clearTimeout(t);
+      setMode((m) => (m === "slow" ? "" : m));
+    };
+    const onStuck = () => {
+      clearTimeout(t);
+      setMode("stuck");
+    };
+    window.addEventListener("eclub:busy", onBusy);
+    window.addEventListener("eclub:idle", onIdle);
+    window.addEventListener(STUCK_EVENT, onStuck);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("eclub:busy", onBusy);
+      window.removeEventListener("eclub:idle", onIdle);
+      window.removeEventListener(STUCK_EVENT, onStuck);
+    };
+  }, []);
+  if (!mode) return null;
+  return (
+    <div role="status" className="fixed inset-x-3 bottom-24 z-[80] mx-auto max-w-md rounded-2xl border border-line bg-white p-3 text-sm shadow-lg lg:bottom-6">
+      {mode === "slow" ? (
+        <p className="text-muted">⏳ Masih menyimpan… sinyal sedang lambat, mohon tunggu sebentar.</p>
+      ) : (
+        <div className="flex items-center gap-3">
+          <p className="flex-1 text-heading">Koneksi lambat. Data Anda kemungkinan sudah tersimpan. Muat ulang untuk melihatnya.</p>
+          <button type="button" className="btn-primary px-3 py-2 text-xs" data-no-busy onClick={() => window.location.reload()}>
+            Muat ulang
+          </button>
+          <button type="button" aria-label="Tutup" className="px-1 text-muted" onClick={() => setMode("")}>
+            ✕
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }

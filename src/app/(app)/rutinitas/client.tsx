@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useActionState } from "@/lib/action-state";
 import { Archive, Pencil } from "lucide-react";
 import { addHabit, archiveHabit, updateHabit } from "@/app/actions/habits";
 import { addWork } from "@/app/actions/works";

@@ -1,7 +1,8 @@
 "use client";
 
 import { safe } from "@/lib/safe-action";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useActionState } from "@/lib/action-state";
 import { useFormStatus } from "react-dom";
 import { Send, UserPlus } from "lucide-react";
 import { PROOF_KIND_LIST, PROOF_KINDS } from "@/lib/proof";

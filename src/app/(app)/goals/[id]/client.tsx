@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
+import { useActionState } from "@/lib/action-state";
 import { Plus } from "lucide-react";
 import { addAction, setDreamTarget, updateSaved } from "@/app/actions/dreams";
 import { MoneyInput } from "@/components/money-input";

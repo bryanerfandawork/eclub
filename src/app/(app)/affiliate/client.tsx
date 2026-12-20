@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
+import { useActionState } from "@/lib/action-state";
 import { Check, Copy } from "lucide-react";
 import { changeRefCode, requestPayout } from "@/app/actions/affiliate";
 import { SubmitButton } from "@/components/submit-button";

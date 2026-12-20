@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
+import { useActionState } from "@/lib/action-state";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { addDaily } from "@/app/actions/growth";

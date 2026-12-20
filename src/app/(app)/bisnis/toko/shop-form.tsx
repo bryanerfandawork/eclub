@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
+import { useActionState } from "@/lib/action-state";
 import { AtSign as Instagram, Globe, MapPin, MessageCircle, Percent, Sparkles } from "lucide-react";
 import { saveShop } from "@/app/actions/shop";
 import { SubmitButton } from "@/components/submit-button";

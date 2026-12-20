@@ -1,7 +1,8 @@
 "use client";
 
 import { safe } from "@/lib/safe-action";
-import { useActionState, useState } from "react";
+import { useState } from "react";
+import { useActionState } from "@/lib/action-state";
 import { saveRepeat } from "@/app/actions/team";
 import { AccCheckbox } from "@/components/team/forms";
 import { DAY_SHORT, LATE_OPTIONS, lateDaysLabel, type RepeatFreq } from "@/lib/repeat";

@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
+import { useActionState } from "@/lib/action-state";
 import Link from "next/link";
 import { createBook, inviteToBook, setBookMember, updateBook } from "@/app/actions/finance-books";
 import { PocketBadge } from "@/components/finance/pocket-badge";

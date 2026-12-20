@@ -16,6 +16,8 @@ import { payDebtFromCatat } from "./debts";
 type PK = { id: string; wallet: Wallet; book_id?: string | null };
 const SOURCES = ["manual", "scan", "chat"];
 
+// Cepat (20 Des): tidak menunggu halaman digambar ulang di server. Form memanggil router.refresh() sendiri
+// lewat { refresh: true } (useActionState dari @/lib/action-state); Simpan semua memanggilnya sekali di akhir.
 export async function saveTx(_: FormState, formData: FormData): Promise<FormState> {
   if (isDemoMode) return { error: "Mode demo: transaksi belum bisa disimpan." };
   const kind = String(formData.get("kind")) as TxKind;
@@ -91,9 +93,7 @@ export async function saveTx(_: FormState, formData: FormData): Promise<FormStat
       if (error) return { error: /function|schema cache|fin_hold/i.test(error.message) ? "Fitur \"Diterima di uang pribadi\" aktif setelah SQL 071 dijalankan." : error.message };
       if (proof && inId) await supabase.from("fin_transactions").update({ proof_url: proof }).eq("id", String(inId));
       if (detail && inId) await supabase.from("fin_transactions").update({ detail }).eq("id", String(inId));
-      revalidateFin();
-      revalidatePath("/keuangan/kekayaan");
-      return { message: "Tersimpan ✓" };
+      return { message: "Tersimpan ✓", refresh: true };
     }
     // Biaya usaha dibayar pakai uang pribadi = talangan (SQL 032).
     if (kind === "out" && payId && p?.book_id) {
@@ -116,9 +116,7 @@ export async function saveTx(_: FormState, formData: FormData): Promise<FormStat
         if (last && proof) await supabase.from("fin_transactions").update({ proof_url: proof }).eq("id", last.id);
         if (last && detail) await supabase.from("fin_transactions").update({ detail }).eq("id", last.id);
       }
-      revalidateFin();
-      revalidatePath("/keuangan/kekayaan");
-      return { message: "Tersimpan ✓" };
+      return { message: "Tersimpan ✓", refresh: true };
     }
   } else return { error: "Jenis transaksi tidak valid." };
   const source = String(formData.get("source") ?? "manual");
@@ -167,9 +165,7 @@ export async function saveTx(_: FormState, formData: FormData): Promise<FormStat
       }
     }
   }
-  revalidateFin();
-  if (overlap > 0 && kind === "out" && mode === "other") revalidatePath("/goals");
-  return { message: "Tersimpan ✓" };
+  return { message: "Tersimpan ✓", refresh: true };
 }
 
 /** Ubah transaksi masuk/keluar dari Riwayat. Talangan & pindah dana: hapus lalu catat ulang. */
@@ -200,8 +196,7 @@ async function updateTx(supabase: Sb, id: string, formData: FormData, kind: TxKi
   if (error && /proof_url/.test(error.message)) return { error: "Simpan bukti aktif setelah SQL 063 dijalankan." };
   if (!error && !done?.length) return { error: "Anda tidak punya akses untuk mengubah catatan ini." };
   if (error) return { error: /kantong|buku/i.test(error.message) ? error.message : "Gagal menyimpan perubahan. Hanya pencatat atau pengelola buku yang bisa mengubah." };
-  revalidateFin();
-  return { message: "Tersimpan ✓" };
+  return { message: "Tersimpan ✓", refresh: true };
 }
 
 /** Link bukti/nota (Google Drive atau link lain). Hanya https, maks 500 huruf. */

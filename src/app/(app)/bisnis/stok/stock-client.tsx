@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { useActionState } from "@/lib/action-state";
 import { Check, Loader2, Plus, ShoppingBasket, Trash2, X } from "lucide-react";
 import { adjustStock, restock } from "@/app/actions/bisnis";
 import { MoneyInput } from "@/components/money-input";

@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
+import { useActionState } from "@/lib/action-state";
 import Link from "next/link";
 import { HelpCircle, Lightbulb } from "lucide-react";
 import { createDream } from "@/app/actions/dreams";

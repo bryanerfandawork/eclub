@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
+import { useActionState } from "@/lib/action-state";
 import { saveWheel } from "@/app/actions/growth";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";

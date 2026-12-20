@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
+import { useActionState } from "@/lib/action-state";
 import { adminSendBroadcast } from "@/app/actions/push";
 import { adminSaveNudgeSettings, adminSavePushSettings } from "@/app/actions/admin";
 import { SubmitButton } from "@/components/submit-button";

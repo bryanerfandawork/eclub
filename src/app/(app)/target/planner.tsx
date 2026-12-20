@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState, useActionState } from "react";
+import { useMemo, useState } from "react";
+import { useActionState } from "@/lib/action-state";
 import Link from "next/link";
 import { ArrowRight, Lock, Plus, Target, Trash2 } from "lucide-react";
 import { addDaily } from "@/app/actions/growth";

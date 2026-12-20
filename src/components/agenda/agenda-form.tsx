@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
+import { useActionState } from "@/lib/action-state";
 import { saveAgenda, inviteAgenda, saveImport, syncNow } from "@/app/actions/agenda";
 import { REMIND_OPTS } from "@/lib/agenda-shared";
 import { SubmitButton } from "@/components/submit-button";

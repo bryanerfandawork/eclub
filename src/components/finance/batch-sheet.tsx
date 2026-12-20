@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Combine, Loader2, Trash2, X } from "lucide-react";
 import { saveTx } from "@/app/actions/finance";
 import { BOOK_EMOJI, LINKED_CATS, WALLET_LABEL, bookWallet, catList, isEntrusted, type Book, type BookKind, type Wallet } from "@/lib/finance";
@@ -44,6 +45,7 @@ export function BatchSheet({
   /** Baris yang perlu langkah tambahan (mis. uang mimpi): lanjutkan satu per satu lewat formulir biasa. */
   onForm: (d: Draft[]) => void;
 }) {
+  const router = useRouter();
   const groups = buildGroups(books, pockets);
   const managed = new Set(books.filter((b) => b.role !== "recorder").map((b) => b.id));
   const personal = pockets.filter((p) => !p.book_id && p.own !== false && p.wallet === "personal");
@@ -128,6 +130,7 @@ export function BatchSheet({
       }
     }
     setSaved((n) => n + ok);
+    if (ok) router.refresh();
     setRows(left);
     setBusy(false);
     if (!left.length) {
