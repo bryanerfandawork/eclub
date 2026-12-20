@@ -17,6 +17,12 @@ export const RELEASES: Release[] = [
     points: ["Di lonceng ada pilihan Semua atau Belum dibaca, jadi yang perlu dibaca mudah ditemukan.", "Tiap pagi dan sore, saat membuka aplikasi, muncul pengingat kecil untuk main Doa & Afirmasi. Kalau sudah main di pagi atau sore itu, pengingat tidak muncul lagi."],
   },
   {
+    version: "0.15.1",
+    date: "2026-12-20",
+    title: "Keuangan lebih rapi",
+    points: ["Menu yang berlaku untuk semua uang (kekayaan bersih, tagihan & piutang, laporan, keuangan project, buku bersama) kini ada satu tempat di bagian paling atas Keuangan.", "Dompet Pribadi, usaha, keluarga, dan kas hanya menampilkan uangnya sendiri, jadi tidak ramai lagi.", "Grafik tren kekayaan bersih pindah ke halaman Kekayaan bersih."],
+  },
+  {
     version: "0.15.0",
     date: "2026-12-20",
     title: "Mimpi Bersama",
