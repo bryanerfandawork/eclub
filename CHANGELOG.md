@@ -4,6 +4,11 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.10.0 - 2026-12-20
+- Doa & Afirmasi: pilih lalu tombol "Mulai main"; contoh permainan bergerak (engine `demo`); pilihan mode `profiles.amalan_mode` islam/umum (SQL 101, cadangan localStorage); doa harian diganti doa kebaikan (orang tua, dunia-akhirat, keluarga, dimudahkan, ilmu, teguh hati); penutup beda per jenis (dzikir senja, doa piala, afirmasi bintang); lompat memakai kecepatan udara yang dihitung supaya rintangan lewat di belakang; panah jadi balon yang pecah lalu muncul baru dari bawah.
+- Poin lebih hemat mulai 21 Des 2026: laporan 4/jenis (dulu 10), hari lengkap +8 (20), misi 5 (15), peti 10 (25), hadiah pagi 2-10 (5-30), amalan 2 (5). SQL 101 `game_base_points.base` berbobot tanggal sehingga poin lama tetap; `point_balance` memakainya.
+- Teman Tumbuh tumbuh dari "gizi" sejak lahir (`growth_score(p_since)`, laporan per hari 0-4 + lengkap + amalan); ambang tahap baru di `lib/growth.ts`.
+
 ## 0.9.0 - 2026-12-20
 - Game Doa & Afirmasi di Taman Tumbuh (`/amalan`, SQL 100 `amalan_logs`). Mesin canvas 2D (`components/amalan/engine.ts`, requestAnimationFrame, latar 2.5D 3 lapis dirender sekali, kolam partikel, DPR maks 2). 3 permainan: Lompat, Potong buah, Panah bintang; level 1-3. Gerak avatar per tahap tumbuh (merangkak, jalan, lari); avatar memakai baju/hiasan Taman.
 - Suara: Web Speech API (`use-speech.ts`, id-ID, nyala ulang otomatis) + tombol tahan. Arab tidak dinilai (hitung dari panjang ucapan), afirmasi dicocokkan longgar. Audio tidak dikirim ke server EClub.

@@ -10,7 +10,7 @@ import { todayJakarta } from "./format";
 import { SHOP_ITEMS, itemOf, parseAvatar, type AvatarConfig } from "./avatar";
 import { seasonOf, type SeasonInfo, type SeasonProgress } from "./season";
 import { parseYearChallenge, yearPlan, yearView, type PlanItem, type YearChallenge, type YearView } from "./year-challenge";
-import { POINT_FULL_DAY, POINT_REPORT, levelOf, missionDone, missionsOf, morningGift, type GameState } from "./game";
+import { POINT_FULL_DAY, POINT_FULL_DAY_OLD, POINT_REPORT, POINT_REPORT_OLD, levelOf, missionDone, missionsOf, morningGift, type GameState } from "./game";
 
 /**
  * Poin, level, misi harian (SQL 082). Hanya MEMBACA: poin dasar dihitung dari laporan harian lewat RPC
@@ -55,8 +55,10 @@ export const getGame = cache(async (): Promise<GameState> => {
     supabase.from("profiles").select("start_screen").eq("id", me.user.id).maybeSingle(),
   ]);
   if (rpc.error || claims.error) return base(new Set(), 0, false, false);
-  const r = (rpc.data ?? {}) as { reports?: number; full_days?: number; claimed?: number };
-  const points = Number(r.reports ?? 0) * POINT_REPORT + Number(r.full_days ?? 0) * POINT_FULL_DAY + Number(r.claimed ?? 0);
+  const r = (rpc.data ?? {}) as { reports?: number; full_days?: number; claimed?: number; base?: number };
+  // SQL 101: "base" = poin laporan berbobot (tarif lama sebelum 21 Des 2026, tarif baru sesudahnya).
+  const basePts = r.base !== undefined ? Number(r.base) : Number(r.reports ?? 0) * POINT_REPORT_OLD + Number(r.full_days ?? 0) * POINT_FULL_DAY_OLD;
+  const points = basePts + Number(r.claimed ?? 0);
   const claimed = new Set(((claims.data ?? []) as { kind: string }[]).map((c) => c.kind));
   const startOn = prof.error ? true : prof.data?.start_screen !== false;
   return base(claimed, points, true, startOn, Number(r.reports ?? 0), Number(r.full_days ?? 0));
@@ -242,19 +244,35 @@ export async function getLeaderboard(): Promise<{ ready: boolean; joined: boolea
   return { ready: true, joined: !!prof.data?.leaderboard, rows };
 }
 
-/** Tahap tumbuh Teman Tumbuh: poin (konsisten) + capaian mimpi. Hanya membaca. */
+/**
+ * Tahap tumbuh Teman Tumbuh: GIZI sejak avatar lahir (laporan harian nyata, SQL 101 growth_score) + capaian mimpi.
+ * Akun yang lama tidak dibuka tidak tiba-tiba membesar (Ridha, 20 Des 2026). Hanya membaca.
+ */
 export const getGrowth = cache(async (): Promise<Growth> => {
   const [game, dreams] = await Promise.all([getGame(), getDreams()]);
   let steps = 0;
+  let score = Math.round(game.points / 20);
   if (isDemoMode) steps = 4;
   else {
     const supabase = await createClient();
-    const { count } = await supabase.from("dream_actions").select("id", { count: "exact", head: true }).eq("done", true);
+    const me = await getMe();
+    const [{ count }, prof] = await Promise.all([
+      supabase.from("dream_actions").select("id", { count: "exact", head: true }).eq("done", true),
+      me?.user ? supabase.from("profiles").select("avatar").eq("id", me.user.id).maybeSingle() : Promise.resolve({ data: null }),
+    ]);
     steps = count ?? 0;
+    const born = parseAvatar(prof.data?.avatar, null).born_at;
+    if (!born) score = 0;
+    else {
+      const since = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date(born));
+      const g = await supabase.rpc("growth_score", { p_since: since });
+      // Sebelum SQL 101: perkiraan dari poin (perilaku lama).
+      if (!g.error) score = Number(g.data ?? 0);
+    }
   }
   const fundPct = dreams.reduce((m, d) => (d.target_amount ? Math.max(m, Math.round((Number(d.saved_amount) / Number(d.target_amount)) * 100)) : m), 0);
   const achieved = dreams.filter((d) => d.status === "achieved").length;
-  return growthOf({ points: game.points, steps, fundPct, achieved });
+  return growthOf({ points: score, steps, fundPct, achieved });
 });
 
 export type MarketRow = { id: string; item: string; price: number; seller: string; mine: boolean; created_at: string };

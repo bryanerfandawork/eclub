@@ -14,6 +14,7 @@ import { aiConfigured } from "@/lib/ai";
 import { latestPosts } from "@/lib/community";
 import { CommunityCard } from "@/components/game/community-card";
 import { getWheelHistory } from "@/lib/data";
+import { getAmalanMode } from "@/lib/amalan-server";
 import { getAvatarShop, getBirthday, getGame, getGrowth, getSeason, getYearChallenge } from "@/lib/game-server";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Gift } from "lucide-react";
@@ -77,7 +78,7 @@ export default async function DashboardPage() {
     getSettings().catch(() => ({}) as Record<string, unknown>),
     latestPosts(3).catch(() => []),
   ]);
-  const [paths, prog, aff] = await Promise.all([getDreamPaths(dreams), getSefProgress(courses), share.eligible && share.code ? getAffiliate() : null]);
+  const [paths, prog, aff, amalanMode] = await Promise.all([getDreamPaths(dreams), getSefProgress(courses), share.eligible && share.code ? getAffiliate() : null, getAmalanMode()]);
 
   const firstName = (profile.full_name || "Sahabat").split(" ")[0];
   const a = av.avatar;
@@ -141,8 +142,8 @@ export default async function DashboardPage() {
                 <Link href="/amalan" className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-gold to-[#E8B954] px-4 py-3 text-brand-deep shadow-lift">
                   <span className="text-2xl">🤲</span>
                   <span className="flex-1 text-sm">
-                    <b className="block text-base">Main Doa & Afirmasi</b>
-                    Ucapkan dzikir atau afirmasi, {a.name} ikut melompat.
+                    <b className="block text-base">{amalanMode === "umum" ? "Main Afirmasi" : "Main Doa & Afirmasi"}</b>
+                    Ucapkan {amalanMode === "umum" ? "kalimat positif" : "dzikir atau afirmasi"}, {a.name} ikut melompat.
                   </span>
                   <ArrowRight className="h-5 w-5 shrink-0" />
                 </Link>

@@ -215,7 +215,7 @@ async function getConsistencyRaw(): Promise<Consistency> {
     moneyDays: perType[3].size,
     activeDays: days7.size,
     fullDays,
-    points: [...days7.values()].reduce((s2, n) => s2 + n * 10, 0) + fullDays * 20,
+    points: [...days7.values()].reduce((s2, n) => s2 + n * 4, 0) + fullDays * 8,
   };
   return { ...computeConsistency(dates, today), feed, week7 };
 }
