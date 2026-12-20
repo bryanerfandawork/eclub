@@ -95,6 +95,12 @@ export async function completeOnboarding(_: FormState, formData: FormData): Prom
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { error: "Sesi berakhir. Silakan masuk lagi." };
+  if (formData.has("username")) {
+    const uname = String(formData.get("username") ?? "").trim().replace(/^@/, "").toLowerCase().slice(0, 30);
+    if (!/^[a-z0-9_.]{3,20}$/.test(uname)) return { error: "Username 3-20 karakter: huruf kecil, angka, titik, atau garis bawah." };
+    const { error: uErr } = await supabase.rpc("set_my_username", { p_username: uname });
+    if (uErr) return { error: /dipakai/i.test(uErr.message) ? "Username sudah dipakai orang lain. Coba yang lain." : "Gagal menyimpan username. Coba lagi." };
+  }
   const { error } = await supabase
     .from("profiles")
     .update({ whatsapp: wa, wa_opt_in: formData.get("wa_opt_in") === "on", birth_date: birth, province, regency })

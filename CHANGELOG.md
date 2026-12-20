@@ -4,6 +4,10 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.11.3 - 2026-12-20
+- `/lengkapi`: kolom wajib "Pilih username" (terisi username otomatis, bisa diganti); `completeOnboarding` memanggil RPC `set_my_username` (aturan 3-20 huruf kecil/angka/titik/garis bawah, unik).
+- Ajakan berteman Linimasa: notifikasi HP (`pushTlFriend` di `lib/team-notify.ts`, hanya bila baris `tl_friends` benar-benar ada) saat diajak dan saat diterima; kartu "Ajakan berteman di Linimasa" + Terima/Tolak di Hari ini (`getTlInvites`, `components/linimasa/invite-card.tsx`). Tanpa SQL.
+
 ## 0.11.2 - 2026-12-20
 - Check-in: `CHECKIN_RADIUS` 1000 m untuk daftar, pencarian, verifikasi (+100 m toleransi). Kunci POI lebih banyak (craft, healthcare, historic, place, sport), jenis dalam bahasa Indonesia, Nominatim reverse juga dipakai bila tempat < 3. Pencarian `?q=` (Overpass `name~` + Nominatim `search` bounded viewbox), debounce 450 ms; batas 60 permintaan/10 menit per IP.
 - Editor potong foto (`components/linimasa/cropper.tsx`): geser, slider/cubit zoom, OK menghasilkan WEBP 1600x700 (sampul) / 512x512 (profil).

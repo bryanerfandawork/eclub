@@ -85,3 +85,32 @@ export async function splitMembers(ws: string, users: string[]) {
   const set = new Set((data ?? []).map((r) => r.user_id as string));
   return { members: users.filter((u) => set.has(u)), others: users.filter((u) => !set.has(u)) };
 }
+
+/**
+ * Notifikasi HP Linimasa (lonceng sudah diisi fungsi database tl_request / tl_respond).
+ * Hanya terkirim bila hubungan pertemanan benar-benar tercatat: `from` mengajak `to`
+ * (status pending/accepted sesuai `status`). `toUsername` = cari penerima dari username.
+ */
+export function pushTlFriend(opts: { from: string; to?: string; toUsername?: string; status: "pending" | "accepted"; title: string; body: string; url: string }) {
+  after(async () => {
+    const admin = createAdminClient();
+    if (!admin) return;
+    let to = opts.to;
+    if (!to && opts.toUsername) {
+      const { data: p } = await admin.from("profiles").select("id").ilike("username", opts.toUsername.replace(/^@/, "").replace(/[%_\\]/g, "\\$&")).maybeSingle();
+      to = p?.id as string | undefined;
+    }
+    if (!to) return;
+    // Arah ajakan: pending = from→to. Accepted bisa ke dua arah (yang menerima memberi kabar ke pengajak).
+    const { data: rel } = await admin
+      .from("tl_friends")
+      .select("user_id")
+      .eq("status", opts.status)
+      .or(`and(user_id.eq.${opts.from},friend_id.eq.${to}),and(user_id.eq.${to},friend_id.eq.${opts.from})`)
+      .limit(1);
+    if (!rel?.length) return;
+    if (opts.status === "pending" && rel[0].user_id !== opts.from) return;
+    const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth").eq("user_id", to);
+    if (subs?.length) await sendPushToSubs(admin, subs, { title: opts.title, body: opts.body, url: opts.url, tag: `tl-friend-${opts.from}` }).catch(() => 0);
+  });
+}
