@@ -240,14 +240,14 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "home", section: "harian", title: "Taman Tumbuh: lihat kemajuan", plan: "mix", href: "/dashboard",
     summary: "Lihat dari atas: apakah saya bergerak ke arah yang benar? Taman Tumbuh sengaja tanpa deretan angka.",
-    steps: ["Tekan Taman Tumbuh: Teman Tumbuh menunjukkan laporan hari ini, Peta Mimpi menunjukkan langkah mimpi berikutnya, wilayah menunjukkan posisi SEF & kemajuan kelas.", "Statistik 30 hari (rencana selesai, hari konsisten): Evaluasi › Progres 30 hari. Kartu Karakter (hasil tes): Taman Tumbuh.", "Kekayaan bersih 6 bulan: Keuangan. Rapor terakhir: Evaluasi. Perbarui 5 langkah: Profil."],
+    steps: ["Tekan Taman Tumbuh: Teman Tumbuh menunjukkan laporan hari ini, Peta Mimpi menunjukkan langkah mimpi berikutnya, wilayah menunjukkan posisi SEF & kemajuan kelas.", "Statistik 30 hari (rencana selesai, hari konsisten): Evaluasi › Progres 30 hari. Kartu Karakter (hasil tes): Taman Tumbuh.", "Kekayaan bersih 6 bulan: Keuangan › Kekayaan bersih. Rapor terakhir: Evaluasi. Perbarui 5 langkah: Profil."],
     kw: "statistik progres kemajuan grafik dashboard angka hilang pindah",
   },
   // ---------- Keuangan ----------
   {
     id: "catat-keuangan", section: "keuangan", title: "Catat pemasukan & pengeluaran", plan: "free", href: "/keuangan",
     summary: "Pribadi dan usaha punya dompet sendiri, jadi uang tidak tercampur.",
-    steps: ["Buka Keuangan, tekan + Catat.", "Pilih Pengeluaran, Pemasukan, atau Pindah dana.", "Pilih dompet (Pribadi / usaha), kantong, lalu isi nominal.", "Isi kolom Uangnya untuk apa? (pemasukan: Uang dari mana / untuk apa?) dengan singkat, misal beli tepung 5 kg. Lalu pilih kategori dan Simpan.", "Perlu penjelasan panjang? Tekan + Tambah catatan (deskripsi).", "Ambil uang usaha? Pakai Pindah dana › Gaji diri sendiri."],
+    steps: ["Buka Keuangan. Paling atas ada \"Semua keuangan Anda\" (kekayaan bersih, tagihan, laporan, project, buku bersama). Di bawahnya tiap dompet fokus ke uangnya sendiri.", "Tekan + Catat.", "Pilih Pengeluaran, Pemasukan, atau Pindah dana.", "Pilih dompet (Pribadi / usaha), kantong, lalu isi nominal.", "Isi kolom Uangnya untuk apa? (pemasukan: Uang dari mana / untuk apa?) dengan singkat, misal beli tepung 5 kg. Lalu pilih kategori dan Simpan.", "Perlu penjelasan panjang? Tekan + Tambah catatan (deskripsi).", "Ambil uang usaha? Pakai Pindah dana › Gaji diri sendiri."],
     tip: "Salah catat? Buka Riwayat, tekan ikon pensil.",
     kw: "uang duit transaksi catat belanja pemasukan pengeluaran hapus ubah edit salah keterangan untuk apa uangnya untuk apa dari mana deskripsi catatan",
   },

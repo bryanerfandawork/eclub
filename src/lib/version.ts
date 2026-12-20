@@ -5,16 +5,22 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.15.1";
+export const APP_VERSION = "0.15.4";
 
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
   {
-    version: "0.15.1",
+    version: "0.15.4",
     date: "2026-12-20",
     title: "Tombol simpan lebih cepat",
     points: ["Catat keuangan, tambah tugas, ubah tugas, checklist, dan komentar kini langsung selesai. Halaman diperbarui sendiri sesaat kemudian.", "Simpan semua (banyak transaksi sekaligus) jauh lebih cepat.", "Kalau sinyal lambat, muncul tulisan \"Masih menyimpan…\". Lewat 15 detik, tombol berhenti berputar dan ada tombol Muat ulang."],
+  },
+  {
+    version: "0.15.1",
+    date: "2026-12-20",
+    title: "Keuangan lebih rapi",
+    points: ["Menu yang berlaku untuk semua uang (kekayaan bersih, tagihan & piutang, laporan, keuangan project, buku bersama) kini ada satu tempat di bagian paling atas Keuangan.", "Dompet Pribadi, usaha, keluarga, dan kas hanya menampilkan uangnya sendiri, jadi tidak ramai lagi.", "Grafik tren kekayaan bersih pindah ke halaman Kekayaan bersih."],
   },
   {
     version: "0.15.0",
