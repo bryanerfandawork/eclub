@@ -36,6 +36,7 @@ import {
   ScanLine,
   Boxes,
   Calculator,
+  BookHeart,
 } from "lucide-react";
 
 export type NavItem = {
@@ -123,6 +124,7 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
     section: "5 · Evaluasi",
     items: [
       { label: "Jurnal Syukur", href: "/kebiasaan", icon: HandHeart },
+      { label: "Diary", href: "/diary", icon: BookHeart },
       { label: "Evaluasi Berkala", href: "/evaluasi", icon: Route },
     ],
   },
@@ -216,6 +218,7 @@ export const liteSidebarNav: { section: string; items: LiteItem[] }[] = [
       { label: "Taman", href: "/dashboard", icon: Gamepad2 },
       { label: "Mimpi Saya", href: "/goals", icon: Gem },
       { label: "Keuangan", href: "/keuangan", icon: Wallet },
+      { label: "Diary", href: "/diary", icon: BookHeart },
       { label: "Aktivitas", href: "/tim/linimasa", icon: FolderKanban },
       { label: "Cek Posisi", href: "/posisi", icon: Compass },
       { label: "Perjalanan 5 Langkah", href: "/journey", icon: Route },

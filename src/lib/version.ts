@@ -5,11 +5,17 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.11.3";
+export const APP_VERSION = "0.12.0";
 
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.12.0",
+    date: "2026-12-20",
+    title: "Diary: buku harian rahasia",
+    points: ["Menu baru Diary: tulis bebas cerita dan keluh kesah, lengkap dengan hari, tanggal, jam, dan suasana hati.", "Kunci dengan PIN. Saat terkunci, isinya tidak bisa dibuka siapa pun walau HP dipinjam.", "Pilih desain kertas: bergaris, polos, titik-titik, kotak, kertas lawas, pastel, atau malam.", "Catatan bisa diubah, dihapus, dijadikan rencana besok, disimpan ke Jurnal Syukur, atau dibagikan ke Linimasa bila Anda mau.", "Menulis Diary ikut mengisi hari Anda dan memberi poin Teman Tumbuh."],
+  },
   {
     version: "0.11.3",
     date: "2026-12-20",

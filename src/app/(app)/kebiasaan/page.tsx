@@ -53,6 +53,14 @@ export default async function SyukurPage() {
             </span>
             <ArrowRight className="h-4 w-4 text-muted" />
           </Link>
+          <Link href="/diary" className="card flex items-center gap-3 p-5 hover:shadow-lift">
+            <span className="text-xl">📔</span>
+            <span className="min-w-0 flex-1 text-sm">
+              <span className="block font-semibold text-heading">Ingin bercerita lebih panjang?</span>
+              <span className="block text-muted">Tulis di Diary. Rahasia dan bisa dikunci PIN.</span>
+            </span>
+            <ArrowRight className="h-4 w-4 text-muted" />
+          </Link>
           {past.length > 0 && (
             <section className="card p-5">
               <h3 className="font-bold text-heading">Catatan sebelumnya</h3>

@@ -636,6 +636,17 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       )}
 
       {!simple && (
+        <Link href="/diary" className="card flex items-center gap-3 p-4 text-sm hover:border-gold">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-paper text-lg">📔</span>
+          <span className="min-w-0 flex-1">
+            <b className="block text-heading">Diary</b>
+            <span className="block text-xs text-muted">Ada yang mengganjal? Tulis bebas di sini. Rahasia, bisa dikunci PIN.</span>
+          </span>
+          <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
+        </Link>
+      )}
+
+      {!simple && (
         <section id="keuangan" className={`card scroll-mt-24 p-4 ${finToday.reported ? "" : "border-gold/50"}`}>
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-1.5 text-sm font-bold text-heading">
