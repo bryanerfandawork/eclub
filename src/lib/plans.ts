@@ -28,6 +28,7 @@ export const DEFAULT_FEATURES: PlanFeature[] = [
   { key: "avatar_game", label: "Teman Tumbuh & Peta Perjalanan lengkap", description: "Gratis: avatar Teman Tumbuh, tumbuh dari bayi sampai sesepuh, gaya & warna dibuka dengan poin, peta sampai wilayah sendiri. Plus: seluruh wilayah Peta Perjalanan terbuka + gerakan spesial (salto, joget, terbang).", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 15 },
   { key: "start_screen", label: "Layar Mulai Hari", description: "Sapaan game setiap pagi saat pertama membuka EClub: misi hari ini, api semangat, dan hadiah kejutan. Bisa dimatikan di Profil.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 16 },
   { key: "target_auto", label: "Target Harian otomatis", description: "Target jualan harian dari mimpi otomatis jadi tugas rutin setiap hari di Aktivitas usaha Anda. Progresnya terisi sendiri dari Kasir & catatan uang masuk.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 17 },
+  { key: "linimasa", label: "Linimasa ala Path", description: "Bagikan momen ke teman dekat (maks 150): pikiran, foto, check-in lokasi asli, sama siapa, dengar/baca/nonton, tidur/bangun, dan capaian otomatis. Gratis: melihat, memberi reaksi, dan menerima ajakan berteman. Plus: semuanya (posting, komentar, tambah teman). Pro AI: rangkuman bulanan AI.", free_limit: 0, plus_limit: 150, pro_limit: 150, unit: "teman", enforced: true, sort: 19 },
   { key: "amalan_game", label: "Game Doa & Afirmasi", description: "Ucapkan dzikir, doa, atau afirmasi, avatar ikut bermain (lompat, potong buah, panah balon). Ada mode afirmasi positif saja untuk semua keyakinan. Gratis: bisa melihat semua pilihan, main khusus Plus ke atas. Plus: semua dzikir, doa, afirmasi, semua permainan & level, plus Laporan Amalan. Pro AI: afirmasi pribadi dari mimpi & tugas Anda.", free_limit: 0, plus_limit: null, pro_limit: null, unit: "main/hari", enforced: true, sort: 18 },
   { key: "daily_action", label: "Rencana aksi harian", description: "Jumlah rencana aksi baru per hari (kebiasaan tidak dihitung)", free_limit: 3, plus_limit: null, unit: "rencana/hari", enforced: true, sort: 20 },
   { key: "habits", label: "Kebiasaan harian", description: "Jumlah kebiasaan yang dipantau", free_limit: 2, plus_limit: null, unit: "kebiasaan", enforced: true, sort: 25 },
@@ -133,7 +134,7 @@ async function getProUntil(id: string): Promise<string | null> {
 }
 
 /** Fitur yang ditambahkan setelah tabel paket dibuat: pakai nilai bawaan sampai SQL-nya dijalankan. */
-const NEW_KEYS = ["cv", "wa_assistant", "shop", "drive_upload", "avatar_game", "start_screen", "target_auto", "shop_multi", "payroll", "amalan_game"];
+const NEW_KEYS = ["cv", "wa_assistant", "shop", "drive_upload", "avatar_game", "start_screen", "target_auto", "shop_multi", "payroll", "amalan_game", "linimasa"];
 
 /** Kunci fitur AI (hanya tampil bila AI dinyalakan, lihat aiConfigured). */
 export const AI_KEYS = ["ai_messages", "ai_journal", "ai_receipt", "ai_voice", "ai_coach", "ai_rapor", "ai_reminder", "ai_rapat"];

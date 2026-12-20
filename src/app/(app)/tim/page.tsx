@@ -3,6 +3,7 @@ import { HashOpen } from "@/components/hash-open";
 import { ArrowRight, Bell, Briefcase, CalendarDays, Crown, FolderKanban, Users } from "lucide-react";
 import { readAllNotices, respondInvite } from "@/app/actions/team";
 import { PageHeader } from "@/components/ui";
+import { AktivitasTabs } from "@/components/linimasa/tabs";
 import { NoticeList } from "@/components/notice-bell";
 import { PendingButton } from "@/components/pending-button";
 import { CreateWorkspaceForm } from "@/components/team/forms";
@@ -37,6 +38,7 @@ export default async function TeamPage() {
 
   return (
     <>
+      <AktivitasTabs active="kelola" />
       <PageHeader
         eyebrow="Sendiri atau bersama tim"
         title="Aktivitas"

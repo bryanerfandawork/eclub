@@ -64,6 +64,7 @@ export const ALL_IN_ONE: AioGroup[] = [
     replaces: "Aplikasi tugas tim & kalender",
     items: [
       { name: "Aktivitas: usaha, project, kuliah, komunitas", tier: "Plus" },
+      { name: "Linimasa ala Path: momen, check-in & capaian untuk teman dekat", feature: "linimasa" },
       { name: "Timer kerja: Jeda/Stop, jam kerja & presensi tercatat, diingatkan bila lupa dimatikan", tier: "Plus" },
       { name: "Checklist bergrup: CC & deadline per poin", tier: "Plus" },
       { name: "Bukti wajib per poin: foto, video, link, lokasi", tier: "Plus" },
