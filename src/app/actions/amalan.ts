@@ -6,7 +6,20 @@ import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/me";
 import { todayJakarta } from "@/lib/format";
 import { AMALAN_POINTS, AMALAN_POINT_TIMES, getAmalanState } from "@/lib/amalan-server";
-import { DOA, DZIKIR, GAMES, afirmasiList, type AmalanKind, type GameKey } from "@/lib/amalan";
+import { DOA, DZIKIR, GAMES, afirmasiList, type AmalanKind, type AmalanMode, type GameKey } from "@/lib/amalan";
+
+/** Simpan pilihan mode (islam / umum) di profil (SQL 101). Gagal sebelum SQL = cukup tersimpan di HP. */
+export async function setAmalanMode(mode: AmalanMode): Promise<{ ok: boolean }> {
+  if (isDemoMode || (mode !== "islam" && mode !== "umum")) return { ok: false };
+  const { user } = await getMe();
+  if (!user) return { ok: false };
+  const supabase = await createClient();
+  const { error } = await supabase.from("profiles").update({ amalan_mode: mode }).eq("id", user.id);
+  if (error) return { ok: false };
+  revalidatePath("/amalan");
+  revalidatePath("/dashboard");
+  return { ok: true };
+}
 
 export type AmalanResult = { ok: boolean; points?: number; saved?: boolean; error?: string; left?: number | null };
 

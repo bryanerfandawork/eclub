@@ -12,7 +12,7 @@ export type Sky = "pagi" | "siang" | "sore" | "malam";
 type Particle = { on: boolean; x: number; y: number; vx: number; vy: number; life: number; max: number; r: number; c: string; g: number };
 type Obstacle = { x: number; kind: number; cleared: boolean; t: number };
 type Fruit = { on: boolean; x: number; y: number; vx: number; vy: number; r: number; kind: number; cut: boolean; rot: number; vr: number; split: number };
-type Target = { on: boolean; x: number; y: number; base: number; phase: number; r: number; pop: number };
+type Target = { on: boolean; x: number; y: number; base: number; phase: number; r: number; pop: number; wait: number; rise: number; c: string };
 type Shot = { on: boolean; x: number; y: number; tx: number; ty: number; t: number; target: number };
 type Floater = { on: boolean; x: number; y: number; t: number; text: string };
 
@@ -32,6 +32,8 @@ const SKY: Record<Sky, [string, string, string]> = {
   malam: ["#1E2B4D", "#46507A", "#3E6B4D"],
 };
 const CALM: [string, string, string] = ["#F3A86B", "#FCE3B8", "#6E9E62"];
+const BALLOONS = ["#E9473F", "#F5A623", "#4A90D9", "#8E44AD", "#2EAD6B", "#E5677D"];
+export type FinishKind = "dzikir" | "doa" | "afirmasi" | "umum";
 const FRUITS = [
   { c: "#E9473F", in: "#FF8A80", leaf: true },
   { c: "#F5A623", in: "#FFD27F", leaf: true },
@@ -61,7 +63,7 @@ export class AmalanEngine {
   private slash = 0;
   private obstacles: Obstacle[] = [];
   private fruits: Fruit[] = Array.from({ length: 8 }, () => ({ on: false, x: 0, y: 0, vx: 0, vy: 0, r: 18, kind: 0, cut: false, rot: 0, vr: 0, split: 0 }));
-  private targets: Target[] = Array.from({ length: 3 }, () => ({ on: false, x: 0, y: 0, base: 0, phase: 0, r: 22, pop: 0 }));
+  private targets: Target[] = Array.from({ length: 3 }, () => ({ on: false, x: 0, y: 0, base: 0, phase: 0, r: 22, pop: 0, wait: 0, rise: 0, c: BALLOONS[0] }));
   private shots: Shot[] = Array.from({ length: 6 }, () => ({ on: false, x: 0, y: 0, tx: 0, ty: 0, t: 0, target: -1 }));
   private parts: Particle[] = Array.from({ length: 140 }, () => ({ on: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 1, r: 2, c: "#fff", g: 0 }));
   private floats: Floater[] = Array.from({ length: 8 }, () => ({ on: false, x: 0, y: 0, t: 0, text: "" }));
@@ -70,10 +72,15 @@ export class AmalanEngine {
   private mul: number;
   private ro: ResizeObserver | null = null;
   private reduce = false;
+  /** Kecepatan dunia selama melompat, dihitung supaya rintangan pasti lewat di bawah avatar. */
+  private airSpeed = 0;
+  private finishKind: FinishKind = "dzikir";
+  private trophy = -1;
+  private demoT = 0;
 
   constructor(
     private canvas: HTMLCanvasElement,
-    private opt: { game: GameKey; level: number; stage: number; sky: Sky },
+    private opt: { game: GameKey; level: number; stage: number; sky: Sky; demo?: boolean; floatText?: string },
   ) {
     this.ctx = canvas.getContext("2d", { alpha: false })!;
     this.mv = moveOf(opt.stage);
@@ -97,10 +104,23 @@ export class AmalanEngine {
     for (let i = 0; i < n; i++) this.one(i * 0.12);
   }
 
-  finish() {
+  /**
+   * Layar penutup, beda per jenis (Ridha, 20 Des 2026):
+   * dzikir = senja tenang + kunang-kunang; doa = piala turun + konfeti; afirmasi/umum = ledakan bintang + avatar melompat.
+   */
+  finish(kind: FinishKind = "dzikir") {
     this.calm = true;
     this.calmT = 0;
+    this.finishKind = kind;
     this.drawBg();
+    if (kind === "doa") {
+      this.trophy = 0;
+      this.jump();
+    } else if (kind !== "dzikir") {
+      this.jump();
+      this.burst(this.ax, this.ground - this.ah * 0.6, 40, "#FFD45C");
+      this.burst(this.ax, this.ground - this.ah * 0.6, 20, "#FFFFFF");
+    }
   }
 
   destroy() {
@@ -124,7 +144,7 @@ export class AmalanEngine {
     return this.opt.game === "panah" ? this.w * 0.2 : this.opt.game === "buah" ? this.w * 0.5 : this.w * 0.28;
   }
   private get ah() {
-    return Math.min(this.h * 0.3, 165) * (0.62 + 0.38 * Math.min(1, this.opt.stage / 8));
+    return Math.min(this.h * (this.h < 260 ? 0.45 : 0.3), 165) * (0.62 + 0.38 * Math.min(1, this.opt.stage / 8));
   }
 
   private resize() {
@@ -232,8 +252,11 @@ export class AmalanEngine {
       }
     } else {
       let best = -1;
-      for (let i = 0; i < this.targets.length; i++) if (this.targets[i].on && this.targets[i].pop === 0 && !this.shots.some((s) => s.on && s.target === i)) best = best < 0 ? i : best;
-      if (best < 0) best = this.spawnTarget();
+      for (let i = 0; i < this.targets.length; i++) if (this.targets[i].on && this.targets[i].pop === 0 && !this.shots.some((s) => s.on && s.target === i)) best = best < 0 || this.targets[i].rise > this.targets[best].rise ? i : best;
+      if (best < 0) {
+        best = this.spawnTarget();
+        this.targets[best].rise = 0.6;
+      }
       const s = this.shots.find((x) => !x.on);
       const tg = this.targets[best];
       if (s && tg) {
@@ -252,6 +275,10 @@ export class AmalanEngine {
   private jump() {
     this.air = true;
     this.avy = -this.mv.jump * (this.reduce ? 0.7 : 1);
+    // Jarak rintangan dari titik tunggu sampai benar-benar di belakang avatar, ditempuh selama di udara (+20% cadangan).
+    const airTime = (2 * -this.avy) / 1100;
+    const dist = this.ah * 0.55 + 18 + 24 + this.ah * 0.32;
+    this.airSpeed = (dist / airTime) * 1.2;
     if (this.opt.stage >= 4 && this.opt.level >= 2) this.spin = 1;
   }
 
@@ -262,7 +289,7 @@ export class AmalanEngine {
     f.x = x;
     f.y = y;
     f.t = 0;
-    f.text = "+1";
+    f.text = this.opt.floatText ?? "+1";
   }
 
   private burst(x: number, y: number, n: number, c: string) {
@@ -309,11 +336,13 @@ export class AmalanEngine {
     const t = this.targets[i];
     t.on = true;
     t.pop = 0;
-    t.x = this.w * (0.62 + 0.12 * i);
-    t.base = this.h * (0.25 + 0.15 * i);
-    t.y = t.base;
+    t.rise = 0;
+    t.x = this.w * (0.6 + 0.13 * i) + (Math.random() - 0.5) * 20;
+    t.base = this.h * (0.22 + 0.14 * i);
+    t.y = this.h + 60;
     t.phase = Math.random() * 6;
-    t.r = 20;
+    t.r = 20 + Math.random() * 4;
+    t.c = BALLOONS[Math.floor(Math.random() * BALLOONS.length)];
     return i;
   }
 
@@ -347,16 +376,16 @@ export class AmalanEngine {
       const waitX = this.ax + this.ah * 0.55 + 18;
       const next = this.obstacles.find((o) => !o.cleared);
       const blocked = !this.calm && next && next.x <= waitX + 1;
-      const target = this.calm ? 25 : blocked ? 0 : this.air ? base * 1.9 : base;
-      this.speed += (target - this.speed) * Math.min(1, dt * (blocked ? 9 : 4));
+      if (this.air && !this.calm) this.speed = Math.max(base, this.airSpeed);
+      else this.speed += ((this.calm ? 25 : blocked ? 0 : base) - this.speed) * Math.min(1, dt * (blocked ? 9 : 4));
       const dx = this.speed * dt;
       this.world += dx;
       for (const o of this.obstacles) {
         o.x -= dx;
         if (!o.cleared && o.x < waitX) o.x = waitX;
         if (o.cleared) o.t += dt;
-        // Rintangan yang sudah "dibuka" ucapan dilompati otomatis bila masih di depan kaki.
-        if (o.cleared && !this.air && o.x > this.ax && o.x < this.ax + 40) this.jump();
+        // Rintangan yang sudah "dibuka" ucapan tapi masih di depan kaki: lompat lagi supaya tidak mendarat di atasnya.
+        if (o.cleared && !this.air && o.x > this.ax - 24 && o.x < this.ax + this.ah * 0.55 + 20) this.jump();
       }
       this.obstacles = this.obstacles.filter((o) => o.x > -60);
     } else {
@@ -381,15 +410,25 @@ export class AmalanEngine {
     }
 
     if (g === "panah" && !this.calm) {
-      if (this.targets.filter((t) => t.on).length < Math.min(3, this.opt.level + 1)) this.spawnTarget();
+      this.spawnT -= dt;
+      if (this.spawnT <= 0 && this.targets.filter((t) => t.on).length < Math.min(3, this.opt.level + 1)) {
+        this.spawnTarget();
+        this.spawnT = 0.7;
+      }
     }
     for (const t of this.targets) {
       if (!t.on) continue;
       t.phase += dt * (0.9 + 0.5 * this.mul);
-      t.y = t.base + Math.sin(t.phase) * this.h * 0.08;
+      if (t.rise < 1) t.rise = Math.min(1, t.rise + dt * 1.4);
+      const up = (1 - t.rise) * (1 - t.rise);
+      t.y = t.base + Math.sin(t.phase) * this.h * 0.06 + up * (this.h - t.base + 60);
       if (t.pop > 0) {
-        t.pop += dt * 3;
-        if (t.pop >= 1) t.on = false;
+        t.pop += dt * 4;
+        // Balon pecah lalu hilang; balon baru menyusul dari bawah setelah jeda.
+        if (t.pop >= 1) {
+          t.on = false;
+          this.spawnT = Math.max(this.spawnT, 0.6);
+        }
       }
     }
     for (const s of this.shots) {
@@ -405,7 +444,8 @@ export class AmalanEngine {
         s.on = false;
         if (tg?.on) {
           tg.pop = 0.01;
-          this.burst(tg.x, tg.y, 16, "#FFD45C");
+          this.burst(tg.x, tg.y, 18, tg.c);
+          this.burst(tg.x, tg.y, 8, "#FFFFFF");
           this.float(tg.x, tg.y - 24);
         }
       }
@@ -428,8 +468,28 @@ export class AmalanEngine {
       f.y -= 40 * dt;
       if (f.t > 0.9) f.on = false;
     }
+    if (this.trophy >= 0) {
+      const before = this.trophy;
+      this.trophy += dt * 1.2;
+      if (before < 1 && this.trophy >= 1) {
+        const tx = this.ax + this.ah * 0.45;
+        const ty = this.ground - this.ah * 1.05;
+        for (const col of ["#FFD45C", "#E9473F", "#4A90D9", "#2EAD6B"]) this.burst(tx, ty, 10, col);
+        this.jump();
+      }
+    }
+    // Penutup afirmasi: avatar terus melompat gembira beberapa kali.
+    if (this.calm && (this.finishKind === "afirmasi" || this.finishKind === "umum") && !this.air && this.calmT < 3) this.jump();
+    // Demo (contoh permainan): ucapan otomatis.
+    if (this.opt.demo && !this.calm) {
+      this.demoT += dt;
+      if (this.demoT > 1.3) {
+        this.demoT = 0;
+        this.hit(1);
+      }
+    }
     // Kunang-kunang lembut di layar penutup.
-    if (this.calm && Math.random() < dt * 6) {
+    if (this.calm && Math.random() < dt * (this.finishKind === "dzikir" ? 6 : 2)) {
       const p = this.parts.find((x) => !x.on);
       if (p) Object.assign(p, { on: true, x: Math.random() * this.w, y: this.h * (0.3 + Math.random() * 0.5), vx: (Math.random() - 0.5) * 12, vy: -8 - Math.random() * 10, life: 0, max: 3, r: 1.8, c: "#FFF4C2", g: 0 });
     }
@@ -486,9 +546,10 @@ export class AmalanEngine {
     }
     c.globalAlpha = 1;
     if (this.calm) {
-      c.fillStyle = `rgba(60,20,20,${Math.min(0.35, this.calmT * 0.25)})`;
+      c.fillStyle = `rgba(60,20,20,${Math.min(this.finishKind === "dzikir" ? 0.35 : 0.15, this.calmT * 0.25)})`;
       c.fillRect(0, 0, w, h);
     }
+    if (this.trophy >= 0) this.drawTrophy();
   }
 
   private shadow(x: number, y: number, rw: number, k = 1) {
@@ -616,26 +677,81 @@ export class AmalanEngine {
     }
   }
 
+  /** Balon: badan elips mengilap, simpul, dan tali. Saat kena: mengembang sebentar lalu pecah. */
   private drawTarget(t: Target) {
     const c = this.ctx;
-    const s = t.pop > 0 ? 1 + t.pop * 0.6 : 1;
+    if (t.pop > 0.35) return;
+    const s = t.pop > 0 ? 1 + t.pop * 1.2 : 1;
+    const r = t.r;
     c.save();
-    c.globalAlpha = t.pop > 0 ? 1 - t.pop : 1;
     c.translate(t.x, t.y);
-    c.scale(s, s);
-    c.strokeStyle = "rgba(90,60,40,0.6)";
-    c.lineWidth = 2;
+    c.rotate(Math.sin(t.phase * 0.8) * 0.08);
+    c.strokeStyle = "rgba(90,60,40,0.55)";
+    c.lineWidth = 1.5;
     c.beginPath();
-    c.moveTo(0, t.r);
-    c.lineTo(0, t.r + 26);
+    c.moveTo(0, r * 1.2 + 4);
+    c.quadraticCurveTo(6, r * 1.2 + 18, -2, r * 1.2 + 34);
     c.stroke();
-    const rings = ["#FFFFFF", "#E9473F", "#FFFFFF", "#E9473F", "#FFD45C"];
-    rings.forEach((col, i) => {
-      c.fillStyle = col;
-      c.beginPath();
-      c.arc(0, 0, t.r * (1 - i * 0.19), 0, 7);
-      c.fill();
-    });
+    c.scale(s, s);
+    const g = c.createRadialGradient(-r * 0.35, -r * 0.45, r * 0.1, 0, 0, r * 1.3);
+    g.addColorStop(0, "#FFFFFF");
+    g.addColorStop(0.18, t.c);
+    g.addColorStop(1, shade(t.c, -0.25, "#000"));
+    c.fillStyle = g;
+    c.beginPath();
+    c.ellipse(0, 0, r, r * 1.2, 0, 0, 7);
+    c.fill();
+    c.fillStyle = shade(t.c, -0.2, "#000");
+    c.beginPath();
+    c.moveTo(-4, r * 1.2 - 1);
+    c.lineTo(4, r * 1.2 - 1);
+    c.lineTo(0, r * 1.2 + 5);
+    c.closePath();
+    c.fill();
+    c.restore();
+  }
+
+  /** Piala emas di layar penutup doa. */
+  private drawTrophy() {
+    const c = this.ctx;
+    const k = Math.min(1, this.trophy);
+    const e = 1 - (1 - k) * (1 - k);
+    const x = this.ax + this.ah * 0.45;
+    const y = this.ground - this.ah * 1.05 - (1 - e) * this.h * 0.5;
+    const s = this.ah / 110;
+    c.save();
+    c.translate(x, y);
+    c.scale(s, s);
+    c.globalAlpha = 0.35 + 0.25 * Math.sin(this.t * 3);
+    c.fillStyle = "#FFE9A8";
+    c.beginPath();
+    c.arc(0, -6, 38, 0, 7);
+    c.fill();
+    c.globalAlpha = 1;
+    const g = c.createLinearGradient(-20, -30, 20, 10);
+    g.addColorStop(0, "#FFE58A");
+    g.addColorStop(0.5, "#F2B632");
+    g.addColorStop(1, "#C98A12");
+    c.fillStyle = g;
+    c.beginPath();
+    c.moveTo(-18, -28);
+    c.lineTo(18, -28);
+    c.quadraticCurveTo(18, 2, 0, 6);
+    c.quadraticCurveTo(-18, 2, -18, -28);
+    c.fill();
+    c.strokeStyle = "#E0A322";
+    c.lineWidth = 4;
+    c.beginPath();
+    c.arc(-19, -18, 8, Math.PI * 0.5, Math.PI * 1.5);
+    c.arc(19, -18, 8, -Math.PI * 0.5, Math.PI * 0.5);
+    c.stroke();
+    c.fillStyle = "#C98A12";
+    c.fillRect(-4, 6, 8, 10);
+    c.fillRect(-13, 16, 26, 7);
+    c.fillStyle = "#FFF6D0";
+    c.font = "bold 12px system-ui";
+    c.textAlign = "center";
+    c.fillText("★", 0, -10);
     c.restore();
   }
 

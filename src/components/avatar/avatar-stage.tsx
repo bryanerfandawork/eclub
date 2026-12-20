@@ -85,7 +85,7 @@ export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game
                   <div className="h-full rounded-full bg-[#7BC47F]" style={{ width: `${Math.max(3, growth.pct)}%` }} />
                 </div>
                 <p className={`mt-1 text-[10px] ${night ? "text-white/70" : "text-muted"}`}>
-                  {growth.blocked ? `Poin cukup! Syarat tumbuh jadi ${growth.next.name}: ${growth.blocked}` : `${growth.next.need.toLocaleString("id-ID")} poin lagi menuju ${growth.next.emoji} ${growth.next.name}`}
+                  {growth.blocked ? `Gizi cukup! Syarat tumbuh jadi ${growth.next.name}: ${growth.blocked}` : `${growth.next.need.toLocaleString("id-ID")} gizi lagi menuju ${growth.next.emoji} ${growth.next.name}`}
                 </p>
               </>
             )}

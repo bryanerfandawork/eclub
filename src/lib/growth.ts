@@ -1,9 +1,12 @@
 /**
  * Teman Tumbuh bertumbuh (Ridha, 13 Des 2026): 12 tahap dari baru lahir sampai sesepuh bijak.
- * Naik tahap butuh POIN (konsisten) DAN capaian MIMPI, jadi perjalanannya bisa bertahun-tahun.
- * Perkiraan: member aktif ±50 poin/hari → Dewasa muda ±1 tahun, Sesepuh bijak 3 tahun lebih.
+ * Naik tahap butuh GIZI (laporan harian nyata sejak avatar lahir) DAN capaian MIMPI, jadi perjalanannya bisa bertahun-tahun.
+ * Gizi per hari (SQL 101 growth_score): jenis laporan 0-4, +1 lengkap, +1 main Doa & Afirmasi (maks 6).
+ * Perkiraan (20 Des 2026, Ridha: terasa tapi pelan): rata-rata 3 gizi/hari → Bayi 3 hari, Anak sekolah ±7 minggu,
+ * Dewasa muda ±9 bulan, Sesepuh bijak 3 tahun lebih. Akun yang tidak aktif tidak tumbuh.
  */
 export type GrowthCtx = {
+  /** Gizi sejak avatar lahir (nama lama "points" dipertahankan). */
   points: number;
   /** Langkah mimpi yang sudah selesai (dream_actions). */
   steps: number;
@@ -17,31 +20,31 @@ type Gate = { label: string; ok: (c: GrowthCtx) => boolean };
 
 export const STAGES: { key: string; name: string; emoji: string; min: number; height: number; scale: number; gate?: Gate }[] = [
   { key: "lahir", name: "Baru lahir", emoji: "🍼", min: 0, height: 50, scale: 0.56 },
-  { key: "bayi", name: "Bayi", emoji: "👶", min: 150, height: 68, scale: 0.6 },
-  { key: "batita", name: "Batita", emoji: "🧸", min: 600, height: 85, scale: 0.66 },
-  { key: "prasekolah", name: "Prasekolah", emoji: "🎨", min: 1500, height: 105, scale: 0.72 },
-  { key: "sekolah", name: "Anak sekolah", emoji: "🎒", min: 3000, height: 125, scale: 0.79 },
-  { key: "praremaja", name: "Praremaja", emoji: "⚽", min: 5000, height: 145, scale: 0.85 },
-  { key: "remaja_awal", name: "Remaja awal", emoji: "📚", min: 8000, height: 155, scale: 0.9, gate: { label: "Selesaikan 1 langkah mimpi", ok: (c) => c.steps >= 1 } },
-  { key: "remaja_akhir", name: "Remaja akhir", emoji: "🎓", min: 11500, height: 163, scale: 0.95, gate: { label: "Selesaikan 3 langkah mimpi", ok: (c) => c.steps >= 3 } },
-  { key: "dewasa_muda", name: "Dewasa muda", emoji: "💼", min: 16000, height: 168, scale: 1, gate: { label: "Dana salah satu mimpi 25% atau 1 mimpi tercapai", ok: (c) => c.fundPct >= 25 || c.achieved >= 1 } },
-  { key: "dewasa_awal", name: "Dewasa awal", emoji: "🏡", min: 26000, height: 168, scale: 1, gate: { label: "Dana salah satu mimpi 50% atau 1 mimpi tercapai", ok: (c) => c.fundPct >= 50 || c.achieved >= 1 } },
-  { key: "dewasa_madya", name: "Dewasa madya", emoji: "🌳", min: 40000, height: 168, scale: 1, gate: { label: "Wujudkan 1 mimpi", ok: (c) => c.achieved >= 1 } },
-  { key: "sesepuh", name: "Sesepuh bijak", emoji: "🌟", min: 60000, height: 168, scale: 1, gate: { label: "Wujudkan 2 mimpi", ok: (c) => c.achieved >= 2 } },
+  { key: "bayi", name: "Bayi", emoji: "👶", min: 8, height: 68, scale: 0.6 },
+  { key: "batita", name: "Batita", emoji: "🧸", min: 30, height: 85, scale: 0.66 },
+  { key: "prasekolah", name: "Prasekolah", emoji: "🎨", min: 75, height: 105, scale: 0.72 },
+  { key: "sekolah", name: "Anak sekolah", emoji: "🎒", min: 150, height: 125, scale: 0.79 },
+  { key: "praremaja", name: "Praremaja", emoji: "⚽", min: 260, height: 145, scale: 0.85 },
+  { key: "remaja_awal", name: "Remaja awal", emoji: "📚", min: 400, height: 155, scale: 0.9, gate: { label: "Selesaikan 1 langkah mimpi", ok: (c) => c.steps >= 1 } },
+  { key: "remaja_akhir", name: "Remaja akhir", emoji: "🎓", min: 580, height: 163, scale: 0.95, gate: { label: "Selesaikan 3 langkah mimpi", ok: (c) => c.steps >= 3 } },
+  { key: "dewasa_muda", name: "Dewasa muda", emoji: "💼", min: 800, height: 168, scale: 1, gate: { label: "Dana salah satu mimpi 25% atau 1 mimpi tercapai", ok: (c) => c.fundPct >= 25 || c.achieved >= 1 } },
+  { key: "dewasa_awal", name: "Dewasa awal", emoji: "🏡", min: 1300, height: 168, scale: 1, gate: { label: "Dana salah satu mimpi 50% atau 1 mimpi tercapai", ok: (c) => c.fundPct >= 50 || c.achieved >= 1 } },
+  { key: "dewasa_madya", name: "Dewasa madya", emoji: "🌳", min: 2000, height: 168, scale: 1, gate: { label: "Wujudkan 1 mimpi", ok: (c) => c.achieved >= 1 } },
+  { key: "sesepuh", name: "Sesepuh bijak", emoji: "🌟", min: 3000, height: 168, scale: 1, gate: { label: "Wujudkan 2 mimpi", ok: (c) => c.achieved >= 2 } },
 ];
 
 export type Growth = {
   stage: number;
   name: string;
   emoji: string;
-  /** Tinggi badan (cm) yang naik sedikit demi sedikit setiap ada poin baru. */
+  /** Tinggi badan (cm) yang naik sedikit demi sedikit setiap ada gizi baru. */
   height: number;
   /** Ukuran avatar relatif (0.56–1), ikut naik pelan di dalam satu tahap. */
   scale: number;
-  /** Kemajuan poin menuju tahap berikutnya (0–100). */
+  /** Kemajuan gizi menuju tahap berikutnya (0–100). */
   pct: number;
   next: { name: string; emoji: string; need: number } | null;
-  /** Poin sudah cukup tapi syarat mimpi belum: tampilkan syaratnya. */
+  /** Gizi sudah cukup tapi syarat mimpi belum: tampilkan syaratnya. */
   blocked: string | null;
 };
 

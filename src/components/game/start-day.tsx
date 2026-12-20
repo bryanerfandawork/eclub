@@ -13,7 +13,7 @@ const LS = "eclub_start_day";
 
 /**
  * Layar Mulai Hari (Plus, game tahap 2): muncul sekali saat pertama membuka EClub setiap hari.
- * Tema tetap per hari + misi hari ini + api semangat + hadiah kejutan 5–30 poin. Bisa dilewati,
+ * Tema tetap per hari + misi hari ini + api semangat + hadiah kejutan 2–10 poin. Bisa dilewati,
  * dan dimatikan di Profil. Tidak muncul lagi di hari yang sama (localStorage).
  */
 export function StartDay({

@@ -5,16 +5,22 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.10.0";
+export const APP_VERSION = "0.11.0";
 
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
   {
-    version: "0.10.0",
+    version: "0.11.0",
     date: "2026-12-20",
     title: "Linimasa ala Path",
     points: ["Aktivitas › Linimasa: bagikan momen ke teman dekat (maks 150) lewat tombol + : foto, sama siapa, check-in, lagu/buku/film, pikiran, tidur/bangun.", "Check-in hanya tempat asli di sekitar GPS Anda. Lokasi disimpan kasar.", "5 reaksi, komentar, dan jumlah teman yang sudah melihat. Capaian (mimpi tercapai, lulus langkah) bisa muncul otomatis, hanya yang Anda pilih.", "Kilas balik momen setahun lalu di Hari ini. Gratis: lihat + reaksi + terima ajakan. Plus: semuanya. Pro AI: rangkuman bulanan."],
+  },
+  {
+    version: "0.10.0",
+    date: "2026-12-20",
+    title: "Doa & Afirmasi lebih nyaman, poin lebih berharga",
+    points: ["Pilih bacaan dan permainan dulu, lihat contohnya bergerak, lalu tekan Mulai main.", "Mode Afirmasi positif saja untuk semua keyakinan.", "Doa harian baru: untuk orang tua, keluarga, dimudahkan urusan, ilmu, dan keteguhan hati. Selesai doa, avatar dapat piala.", "Lompat kini benar-benar melewati rintangan, dan panah memecahkan balon.", "Poin lebih hemat supaya barang di Toko terasa berharga. Poin lama tidak berkurang.", "Teman Tumbuh tumbuh pelan dari laporan harianmu sejak ia lahir, jadi terasa setiap hari."],
   },
   {
     version: "0.9.0",

@@ -6,12 +6,25 @@ import { getMe } from "./me";
 import { getAccount, getLimit, isAdmin } from "./plans";
 import { getDreams } from "./data";
 import { todayJakarta } from "./format";
-import type { AmalanKind, AmalanReport } from "./amalan";
+import type { AmalanKind, AmalanMode, AmalanReport } from "./amalan";
 
-export const AMALAN_POINTS = 5;
+export const AMALAN_POINTS = 2;
 export const AMALAN_POINT_TIMES = 3;
 
+/** Mode isi permainan (SQL 101). null = belum memilih (atau SQL belum dijalankan). */
+export const getAmalanMode = cache(async (): Promise<AmalanMode | null> => {
+  if (isDemoMode) return null;
+  const { user } = await getMe();
+  if (!user) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("profiles").select("amalan_mode").eq("id", user.id).maybeSingle();
+  if (error) return null;
+  const m = (data as { amalan_mode?: string } | null)?.amalan_mode;
+  return m === "islam" || m === "umum" ? m : null;
+});
+
 export type AmalanState = {
+  mode: AmalanMode | null;
   /** false = SQL 100 belum dijalankan: game tetap bisa dimainkan, hasil tidak disimpan. */
   ready: boolean;
   /** Plus/Pro/Trial/admin: semua jenis, permainan, level, laporan. */
@@ -29,7 +42,8 @@ export const getAmalanState = cache(async (): Promise<AmalanState> => {
   const [limit, account] = await Promise.all([getLimit("amalan_game"), getAccount()]);
   const full = account.tier !== "free" || isAdmin(account.role);
   const dreams = (await getDreams()).filter((d) => d.status !== "achieved" && d.status !== "paused").map((d) => d.title);
-  const empty: AmalanState = { ready: false, full, limit, playedToday: 0, tasks: [], dreams, report: null };
+  const mode = await getAmalanMode();
+  const empty: AmalanState = { mode, ready: false, full, limit, playedToday: 0, tasks: [], dreams, report: null };
   if (isDemoMode) return { ...empty, ready: true, tasks: ["presentasi ke klien", "posting promo"] };
   const { user } = await getMe();
   if (!user) return empty;
@@ -55,5 +69,5 @@ export const getAmalanState = cache(async (): Promise<AmalanState> => {
     for (const r of rows) byKind[r.kind] = (byKind[r.kind] ?? 0) + 1;
     report = { days, total: rows.length, byKind, said: rows.reduce((s, r) => s + Number(r.said || 0), 0) };
   }
-  return { ready: true, full, limit, playedToday, tasks, dreams, report };
+  return { mode, ready: true, full, limit, playedToday, tasks, dreams, report };
 });
