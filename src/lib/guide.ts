@@ -114,10 +114,10 @@ export const GUIDE: GuideArticle[] = [
     kw: "cerita curhat ngobrol chat bubble empati pujian semangat kata-kata isi otomatis gerak gerakan lompat salto joget terbang putar goyang balik kartu avatar game karakter teman tumbuh peta perjalanan makan lapar sedih lesu kenyang hijab warna baju gamification lahir bayi tumbuh dewasa sesepuh tahap tinggi buka poin",
   },
   {
-    id: "doa-afirmasi", section: "mulai", title: "Game Doa & Afirmasi", plan: "mix", href: "/amalan",
+    id: "doa-afirmasi", section: "mulai", title: "Game Doa & Afirmasi", plan: "plus", href: "/amalan",
     summary: "Ucapkan dzikir, doa, atau afirmasi. Setiap ucapan, Teman Tumbuh ikut bermain. Selesai = Amalan Baik tercatat, hari terisi, dan poin.",
     steps: ["Buka Taman Tumbuh, tekan kartu emas Main Doa & Afirmasi.", "Pilih jenis: Dzikir (Subhanallah, Alhamdulillah, Allahu Akbar 33x, dan lainnya), Doa harian, atau Afirmasi (Aku bisa, Aku cantik/ganteng, Aku sukses mengerjakan tugas hari ini, dan lainnya).", "Pilih permainan: Lompat, Potong buah, atau Panah bintang. Pilih level Santai, Cepat, atau Kilat.", "Izinkan mikrofon, lalu ucapkan kalimatnya. Setiap ucapan, avatar melompat, buah terbelah, atau bintang mengenai sasaran. Angka dan garis kemajuan di atas ikut bertambah.", "Tidak bisa pakai suara (mis. iPhone)? Tahan tombol putih selama mengucapkan, lalu lepas.", "Diam sebentar tidak apa-apa: permainan menunggu dan avatar menyemangati. Tidak ada kalah.", "Selesai: layar tenang dengan ayat penutup, Amalan Baik tercatat, dan +5 poin (3 kali pertama tiap hari)."],
-    tip: "Suara tidak direkam dan tidak dikirim ke server EClub; pengenalan suara memakai fitur bawaan HP/browser. Bacaan Arab tidak dinilai, cukup diucapkan. Gratis: Afirmasi dasar + permainan Lompat, 3 kali sehari. Plus: semua dzikir, doa, afirmasi, permainan, level, dan Laporan Amalan 7 hari. Pro AI: afirmasi pribadi dari mimpi & tugas (1 kredit).",
+    tip: "Suara tidak direkam dan tidak dikirim ke server EClub; pengenalan suara memakai fitur bawaan HP/browser. Bacaan Arab tidak dinilai, cukup diucapkan. Akun Gratis bisa melihat semua pilihan; bermain khusus Plus ke atas. Plus: semua dzikir, doa, afirmasi, permainan, level, dan Laporan Amalan 7 hari. Pro AI: afirmasi pribadi dari mimpi & tugas (1 kredit).",
     kw: "doa dzikir zikir afirmasi amalan baik subhanallah alhamdulillah allahu akbar istighfar shalawat tasbih 33 suara mikrofon ucap lompat potong buah panah bintang game main level ayat tenang",
   },
   {

@@ -14,7 +14,7 @@ const PERSONAL = /^af_(tugas|mimpi|ai)_[0-9]$/;
 
 /**
  * Simpan satu permainan Doa & Afirmasi yang selesai (SQL 100). Hak paket dicek lagi di server:
- * Gratis hanya Afirmasi dasar + permainan Lompat level 1, maks N kali/hari (fitur amalan_game).
+ * Gratis: batas 0 = tidak bisa main (khusus Plus ke atas). Bila >0: Afirmasi dasar + Lompat level 1, maks N kali/hari.
  * Poin: 5 untuk 3 permainan pertama tiap hari (game_claims amalan_1..3).
  */
 export async function saveAmalan(input: { kind: AmalanKind; item: string; label: string; target: number; said: number; game: GameKey; level: number; seconds: number }): Promise<AmalanResult> {
@@ -27,6 +27,7 @@ export async function saveAmalan(input: { kind: AmalanKind; item: string; label:
   const known = [...DZIKIR, ...DOA, ...afirmasiList("L"), ...afirmasiList("P")].find((i) => i.key === input.item && i.kind === kind);
   if (!known && !(kind === "afirmasi" && PERSONAL.test(input.item))) return { ok: false, error: "Bacaan tidak dikenal." };
   if (!st.full) {
+    if (st.limit === 0) return { ok: false, error: "Main Doa & Afirmasi khusus member Plus ke atas.", left: 0 };
     if (!known?.free || !GAMES[input.game].free || input.level !== 1) return { ok: false, error: "Pilihan ini khusus member Plus." };
     if (st.limit !== null && st.playedToday >= st.limit) return { ok: false, error: `Hari ini sudah ${st.limit} kali main. Besok bisa main lagi, atau buka Plus untuk main sepuasnya.`, left: 0 };
   }

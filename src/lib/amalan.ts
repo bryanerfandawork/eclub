@@ -6,7 +6,8 @@ import type { Gender } from "./avatar";
  * - Suara dikenali oleh fitur bawaan browser/HP (Web Speech). Tidak direkam, tidak dikirim ke server EClub.
  * - Bacaan Arab TIDAK dinilai: ucapan apa pun dengan panjang yang mirip dihitung satu.
  * - Terlewat = narasi positif, tidak pernah "gagal".
- * Paket (fitur amalan_game, Admin > Paket): Gratis = Afirmasi dasar + permainan Lompat, N kali/hari.
+ * Paket (fitur amalan_game, Admin > Paket): Gratis 0 (Ridha 20 Des) = hanya melihat pilihan, main khusus Plus ke atas.
+ * Bila admin mengisi angka >0: Gratis boleh main item `free` + permainan Lompat level 1 sebanyak itu per hari.
  * Plus = semua jenis, permainan, level, Laporan Amalan. Pro AI = afirmasi pribadi dari mimpi & tugas.
  */
 

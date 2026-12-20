@@ -45,7 +45,7 @@ type Props = {
 const pick = (l: string[]) => l[Math.floor(Math.random() * l.length)];
 
 export function AmalanPlay(p: Props) {
-  const [kind, setKind] = useState<AmalanKind>(p.full ? "dzikir" : "afirmasi");
+  const [kind, setKind] = useState<AmalanKind>(p.full || p.limit === 0 ? "dzikir" : "afirmasi");
   const [game, setGame] = useState<GameKey>("lompat");
   const [level, setLevel] = useState(1);
   const [aiList, setAiList] = useState<string[]>([]);
@@ -61,8 +61,10 @@ export function AmalanPlay(p: Props) {
   }, [kind, aiList, p.tasks, p.dreams, p.a.gender]);
 
   const left = p.full || p.limit === null ? null : Math.max(0, p.limit - played);
-  const canItem = (i: AmalanItem) => p.full || !!i.free;
-  const canGame = (g: GameKey) => p.full || !!GAMES[g].free;
+  // Gratis dengan batas 0: semua pilihan terlihat, tapi terkunci (Ridha 20 Des).
+  const freePlay = !p.full && p.limit !== 0;
+  const canItem = (i: AmalanItem) => p.full || (freePlay && !!i.free);
+  const canGame = (g: GameKey) => p.full || (freePlay && !!GAMES[g].free);
 
   async function askAi() {
     setAiBusy(true);
@@ -90,7 +92,7 @@ export function AmalanPlay(p: Props) {
     <div className="space-y-5">
       <div className="flex gap-2 overflow-x-auto pb-1">
         {(Object.keys(KIND_LABEL) as AmalanKind[]).map((k) => {
-          const locked = !p.full && k !== "afirmasi";
+          const locked = !p.full && (!freePlay || k !== "afirmasi");
           return (
             <button key={k} type="button" onClick={() => setKind(k)} className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold ${kind === k ? "bg-brand text-white shadow-soft" : "bg-white text-ink ring-1 ring-line"}`}>
               <span>{KIND_LABEL[k].emoji}</span> {KIND_LABEL[k].label} {locked && <Lock className="h-3.5 w-3.5" />}
@@ -99,7 +101,17 @@ export function AmalanPlay(p: Props) {
         })}
       </div>
 
-      {left !== null && (
+      {!p.full && !freePlay && (
+        <Link href="/fitur-plus" className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-brand to-brand-deep px-4 py-3 text-sm text-white shadow-soft">
+          <Lock className="h-5 w-5 shrink-0 text-gold" />
+          <span className="flex-1">
+            <b className="block text-base">Main khusus member Plus</b>
+            Lihat dulu semua dzikir, doa, afirmasi, dan permainannya. Upgrade untuk mulai bermain bersama avatarmu.
+          </span>
+        </Link>
+      )}
+
+      {freePlay && left !== null && (
         <p className="rounded-2xl bg-gold-soft px-4 py-2.5 text-sm text-[#8A6414]">
           Sisa main hari ini: <b>{left}</b> dari {p.limit}. <Link href="/fitur-plus" className="font-semibold underline">Plus: main sepuasnya</Link>
         </p>
@@ -127,7 +139,7 @@ export function AmalanPlay(p: Props) {
               <button
                 key={i.key}
                 type="button"
-                disabled={left === 0}
+                disabled={freePlay && left === 0}
                 onClick={() => (ok ? setItem(i) : (window.location.href = "/fitur-plus"))}
                 className={`rounded-2xl bg-white p-3.5 text-left ring-1 ring-line transition hover:ring-brand/40 disabled:opacity-50 ${ok ? "" : "opacity-70"}`}
               >
@@ -169,7 +181,7 @@ export function AmalanPlay(p: Props) {
         <div className="mt-3 flex items-center gap-2">
           <span className="text-xs font-semibold text-muted">Level:</span>
           {LEVELS.map((l) => {
-            const ok = p.full || l.n === 1;
+            const ok = p.full || (freePlay && l.n === 1);
             return (
               <button key={l.n} type="button" onClick={() => (ok ? setLevel(l.n) : (window.location.href = "/fitur-plus"))} className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${level === l.n ? "bg-gold text-white" : "bg-white text-ink ring-1 ring-line"}`}>
                 {l.label} {!ok && <Lock className="h-3 w-3" />}

@@ -14,7 +14,7 @@ export const RELEASES: Release[] = [
     version: "0.9.0",
     date: "2026-12-20",
     title: "Game Doa & Afirmasi",
-    points: ["Taman Tumbuh › Main Doa & Afirmasi: ucapkan dzikir, doa, atau afirmasi, avatarmu ikut melompat, memotong buah, atau memanah bintang.", "Tidak ada kalah. Selesai, muncul ayat penutup yang menenangkan, Amalan Baik tercatat, dan dapat poin.", "Suara tidak direkam dan tidak dikirim ke server EClub. Bisa juga pakai tombol tahan.", "Gratis: Afirmasi dasar 3x sehari. Plus: semua bacaan, permainan, level, Laporan Amalan. Pro AI: afirmasi pribadi."],
+    points: ["Taman Tumbuh › Main Doa & Afirmasi: ucapkan dzikir, doa, atau afirmasi, avatarmu ikut melompat, memotong buah, atau memanah bintang.", "Tidak ada kalah. Selesai, muncul ayat penutup yang menenangkan, Amalan Baik tercatat, dan dapat poin.", "Suara tidak direkam dan tidak dikirim ke server EClub. Bisa juga pakai tombol tahan.", "Khusus Plus ke atas: semua bacaan, permainan, level, Laporan Amalan (akun Gratis bisa melihat pilihannya). Pro AI: afirmasi pribadi."],
   },
   {
     version: "0.8.0",

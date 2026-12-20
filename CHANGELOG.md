@@ -9,7 +9,7 @@ Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasa
 - Suara: Web Speech API (`use-speech.ts`, id-ID, nyala ulang otomatis) + tombol tahan. Arab tidak dinilai (hitung dari panjang ucapan), afirmasi dicocokkan longgar. Audio tidak dikirim ke server EClub.
 - Tidak ada kalah: dunia menunggu saat diam, narasi lembut. Penutup: ayat sesuai jenis.
 - Amalan Baik ikut menghitung hari terisi (konsisten) + 5 poin untuk 3 permainan pertama per hari (`game_claims` amalan_1..3).
-- Paket `amalan_game`: Gratis 3 main/hari (Afirmasi dasar + Lompat level 1), Plus semua + Laporan Amalan 7 hari, Pro AI `/api/ai/afirmasi` (1 kredit, kuota ai_messages).
+- Paket `amalan_game`: Gratis 0 = hanya melihat pilihan (terkunci), Plus ke atas semua + Laporan Amalan 7 hari, Pro AI `/api/ai/afirmasi` (1 kredit, kuota ai_messages).
 
 ## 0.8.0 - 2026-12-20
 - Penggajian per bisnis (SQL 099): `payroll_staff`, `payroll_runs`, `payroll_slips` (total dihitung trigger dari `lines`), RLS ketat (pemilik / operator peran `gaji`; karyawan hanya slip sendiri yang sudah dibayar).

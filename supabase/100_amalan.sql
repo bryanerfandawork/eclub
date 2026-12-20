@@ -2,7 +2,7 @@
 --   - amalan_logs: satu baris per permainan yang selesai (dzikir / doa / afirmasi). Hanya hitungan,
 --     TIDAK ada rekaman suara (suara tidak pernah dikirim ke server EClub).
 --   - Masuk ke hitungan konsisten (hari terisi) + poin lewat game_claims (amalan_1..3, 5 poin, maks 3x/hari).
---   - Paket: fitur amalan_game (Gratis 3 main/hari, Afirmasi dasar + 1 permainan; Plus semua). Ubah di Admin > Paket.
+--   - Paket: fitur amalan_game (Gratis 0 = hanya melihat pilihan; Plus ke atas main sepuasnya. Isi angka >0 = Gratis boleh main Afirmasi dasar + Lompat sebanyak itu per hari). Ubah di Admin > Paket.
 -- Aman dijalankan ulang.
 
 create table if not exists public.amalan_logs (
@@ -45,8 +45,8 @@ grant select, insert, delete on public.amalan_logs to authenticated;
 
 insert into public.plan_features (key, label, description, free_limit, plus_limit, pro_limit, unit, enforced, sort)
   values ('amalan_game', 'Game Doa & Afirmasi',
-    'Ucapkan dzikir, doa, atau afirmasi, avatar ikut bermain (lompat, potong buah, panah bintang). Gratis: Afirmasi dasar + 1 permainan, beberapa kali sehari. Plus: semua dzikir, doa, afirmasi, semua permainan & level, plus Laporan Amalan. Pro AI: afirmasi pribadi dari mimpi & tugas Anda.',
-    3, null, null, 'main/hari', true, 18)
+    'Ucapkan dzikir, doa, atau afirmasi, avatar ikut bermain (lompat, potong buah, panah bintang). Gratis: bisa melihat semua pilihan, main khusus Plus ke atas. Plus: semua dzikir, doa, afirmasi, semua permainan & level, plus Laporan Amalan. Pro AI: afirmasi pribadi dari mimpi & tugas Anda.',
+    0, null, null, 'main/hari', true, 18)
   on conflict (key) do nothing;
 
 notify pgrst, 'reload schema';
