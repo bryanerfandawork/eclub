@@ -14,6 +14,7 @@ type Obstacle = { x: number; kind: number; cleared: boolean; t: number };
 type Fruit = { on: boolean; x: number; y: number; vx: number; vy: number; r: number; kind: number; cut: boolean; rot: number; vr: number; split: number };
 type Target = { on: boolean; x: number; y: number; base: number; phase: number; r: number; pop: number; wait: number; rise: number; c: string };
 type Shot = { on: boolean; x: number; y: number; tx: number; ty: number; t: number; target: number };
+type Star = { on: boolean; x: number; y: number; vy: number; caught: boolean; rot: number };
 type Floater = { on: boolean; x: number; y: number; t: number; text: string };
 
 /** Cara bergerak per tahap tumbuh (lib/growth STAGES 0-11). */
@@ -34,6 +35,15 @@ const SKY: Record<Sky, [string, string, string]> = {
 const CALM: [string, string, string] = ["#F3A86B", "#FCE3B8", "#6E9E62"];
 const BALLOONS = ["#E9473F", "#F5A623", "#4A90D9", "#8E44AD", "#2EAD6B", "#E5677D"];
 export type FinishKind = "dzikir" | "doa" | "afirmasi" | "umum";
+/** Awan untuk permainan terbang: posisi tetap (pecahan lebar/tinggi layar), kecepatan relatif ke ketinggian. */
+const CLOUDS = [
+  { x: 0.12, y: 0.1, s: 1.0, k: 0.5 },
+  { x: 0.7, y: 0.25, s: 1.3, k: 0.7 },
+  { x: 0.4, y: 0.45, s: 0.8, k: 0.4 },
+  { x: 0.9, y: 0.6, s: 1.1, k: 0.9 },
+  { x: 0.25, y: 0.75, s: 1.4, k: 1.0 },
+  { x: 0.6, y: 0.9, s: 0.9, k: 0.6 },
+];
 const FRUITS = [
   { c: "#E9473F", in: "#FF8A80", leaf: true },
   { c: "#F5A623", in: "#FFD27F", leaf: true },
@@ -64,6 +74,16 @@ export class AmalanEngine {
   private obstacles: Obstacle[] = [];
   private fruits: Fruit[] = Array.from({ length: 8 }, () => ({ on: false, x: 0, y: 0, vx: 0, vy: 0, r: 18, kind: 0, cut: false, rot: 0, vr: 0, split: 0 }));
   private targets: Target[] = Array.from({ length: 3 }, () => ({ on: false, x: 0, y: 0, base: 0, phase: 0, r: 22, pop: 0, wait: 0, rise: 0, c: BALLOONS[0] }));
+  private stars: Star[] = Array.from({ length: 8 }, () => ({ on: false, x: 0, y: 0, vy: 0, caught: false, rot: 0 }));
+  /** Tangkap bintang: posisi & kecepatan avatar menyamping, hentakan keranjang. */
+  private px = 0;
+  private pv = 0;
+  private bump = 0;
+  /** Terbang: ketinggian target & halus (satuan = jumlah ucapan), balon baru, hentakan naik. */
+  private altT = 0;
+  private altS = 0;
+  private newB = 0;
+  private kick = 0;
   private shots: Shot[] = Array.from({ length: 6 }, () => ({ on: false, x: 0, y: 0, tx: 0, ty: 0, t: 0, target: -1 }));
   private parts: Particle[] = Array.from({ length: 140 }, () => ({ on: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 1, r: 2, c: "#fff", g: 0 }));
   private floats: Floater[] = Array.from({ length: 8 }, () => ({ on: false, x: 0, y: 0, t: 0, text: "" }));
@@ -141,7 +161,8 @@ export class AmalanEngine {
     return this.h * 0.78;
   }
   private get ax() {
-    return this.opt.game === "panah" ? this.w * 0.2 : this.opt.game === "buah" ? this.w * 0.5 : this.w * 0.28;
+    const g = this.opt.game;
+    return g === "panah" ? this.w * 0.2 : g === "buah" || g === "terbang" ? this.w * 0.5 : g === "bintang" ? this.px || this.w * 0.5 : this.w * 0.28;
   }
   private get ah() {
     return Math.min(this.h * (this.h < 260 ? 0.45 : 0.3), 165) * (0.62 + 0.38 * Math.min(1, this.opt.stage / 8));
@@ -151,6 +172,7 @@ export class AmalanEngine {
     const r = this.canvas.getBoundingClientRect();
     if (!r.width) return;
     this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (this.px && this.w) this.px = (this.px / this.w) * r.width;
     this.w = r.width;
     this.h = r.height;
     this.canvas.width = Math.round(r.width * this.dpr);
@@ -161,7 +183,8 @@ export class AmalanEngine {
   /** Latar 3 lapis digambar sekali (lebar 2x layar supaya bisa digeser mulus). */
   private drawBg() {
     if (!this.w) return;
-    const [top, bot, grass] = this.calm ? CALM : SKY[this.opt.sky];
+    const [top, bot, grass] = this.calm ? CALM : SKY[this.opt.game === "bintang" ? "malam" : this.opt.sky];
+    const night = this.opt.game === "bintang" || this.opt.sky === "malam";
     const mk = () => {
       const c = document.createElement("canvas");
       c.width = Math.round(this.w * 2 * this.dpr);
@@ -176,7 +199,7 @@ export class AmalanEngine {
     g.addColorStop(1, bot);
     sx.fillStyle = g;
     sx.fillRect(0, 0, this.w * 2, this.h);
-    if (this.opt.sky === "malam" && !this.calm) {
+    if (night && !this.calm) {
       sx.fillStyle = "rgba(255,255,255,0.8)";
       for (let i = 0; i < 40; i++) sx.fillRect((i * 97.3) % (this.w * 2), ((i * 53.1) % (this.h * 0.5)) + 6, 1.6, 1.6);
       sx.beginPath();
@@ -250,6 +273,27 @@ export class AmalanEngine {
         this.slash = 1;
         this.float(f.x, f.y - 20);
       }
+    } else if (g === "bintang") {
+      const s = this.stars.find((v) => !v.on);
+      if (s) {
+        // Bintang jatuh tepat ke keranjang dalam ~0.5 detik; jeda antar ucapan = awal jatuh lebih tinggi di luar layar.
+        const catchY = this.ground - this.ah * 1.0;
+        s.vy = (catchY + 12) / (0.55 / this.mul);
+        s.on = true;
+        s.caught = false;
+        s.rot = 0;
+        s.x = this.w * (0.15 + Math.random() * 0.7);
+        s.y = -12 - delay * s.vy;
+      }
+    } else if (g === "terbang") {
+      this.altT += 1;
+      this.newB = 1;
+      this.kick = 1;
+      const bx = this.ax;
+      const by = this.ground - this.ah * 1.5;
+      this.burst(bx, by, 12, "#FFD45C");
+      this.burst(bx, by, 6, "#FFFFFF");
+      this.float(bx, by - 30);
     } else {
       let best = -1;
       for (let i = 0; i < this.targets.length; i++) if (this.targets[i].on && this.targets[i].pop === 0 && !this.shots.some((s) => s.on && s.target === i)) best = best < 0 || this.targets[i].rise > this.targets[best].rise ? i : best;
@@ -409,6 +453,39 @@ export class AmalanEngine {
       if (f.y > this.h + 60 && f.vy > 0) f.on = false;
     }
 
+    if (g === "bintang") {
+      let tgt = -1;
+      for (let i = 0; i < this.stars.length; i++) {
+        const v = this.stars[i];
+        if (v.on && !v.caught && (tgt < 0 || v.y > this.stars[tgt].y)) tgt = i;
+      }
+      if (!this.px) this.px = this.w * 0.5;
+      const tx = this.calm ? this.w * 0.5 : tgt >= 0 ? this.stars[tgt].x : this.px;
+      const prev = this.px;
+      this.px += (tx - this.px) * Math.min(1, dt * (tgt >= 0 ? 12 : 3));
+      this.pv = (this.px - prev) / Math.max(dt, 0.001);
+      const catchY = this.ground - this.ah * 1.0;
+      for (const v of this.stars) {
+        if (!v.on) continue;
+        v.rot += dt * 3;
+        v.y += v.vy * dt;
+        if (v.y > catchY * 0.55) v.x += (this.px - v.x) * Math.min(1, dt * 8);
+        if (v.y >= catchY) {
+          v.on = false;
+          this.bump = 1;
+          this.slash = 1;
+          this.burst(v.x, catchY, 14, "#FFD45C");
+          this.burst(v.x, catchY, 6, "#FFFFFF");
+          this.float(v.x, catchY - 18);
+        }
+      }
+      if (this.bump > 0) this.bump = Math.max(0, this.bump - dt * 4);
+    }
+    if (g === "terbang") {
+      this.altS += (this.altT - this.altS) * Math.min(1, dt * 5);
+      if (this.newB > 0) this.newB = Math.max(0, this.newB - dt * 2.5);
+      if (this.kick > 0) this.kick = Math.max(0, this.kick - dt * 3);
+    }
     if (g === "panah" && !this.calm) {
       this.spawnT -= dt;
       if (this.spawnT <= 0 && this.targets.filter((t) => t.on).length < Math.min(3, this.opt.level + 1)) {
@@ -499,20 +576,28 @@ export class AmalanEngine {
     const c = this.ctx;
     const { w, h } = this;
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    const layer = (img: HTMLCanvasElement | undefined, k: number) => {
+    const fly = this.opt.game === "terbang";
+    // Terbang: bukit & tanah turun menjauh seiring ketinggian.
+    const drop = fly ? this.altS * h * 0.1 : 0;
+    const layer = (img: HTMLCanvasElement | undefined, k: number, dk = 0) => {
       if (!img) return;
+      const dy = drop * dk;
+      if (dy >= h) return;
       const off = (this.world * k) % w;
-      c.drawImage(img, off * this.dpr, 0, w * this.dpr, h * this.dpr, 0, 0, w, h);
+      c.drawImage(img, off * this.dpr, 0, w * this.dpr, h * this.dpr, 0, dy, w, h);
     };
     layer(this.bg[0], 0.02);
-    layer(this.bg[1], 0.15);
-    layer(this.bg[2], 0.4);
-    layer(this.bg[3], 1);
+    if (fly) this.drawClouds();
+    layer(this.bg[1], 0.15, 0.5);
+    layer(this.bg[2], 0.4, 0.8);
+    layer(this.bg[3], 1, 1);
 
     if (this.opt.game === "lompat") for (const o of this.obstacles) this.drawObstacle(o);
     if (this.opt.game === "panah") for (const t of this.targets) if (t.on) this.drawTarget(t);
 
     this.drawAvatar();
+    if (this.opt.game === "bintang") this.drawCatch();
+    if (fly) this.drawBunch();
 
     for (const f of this.fruits) if (f.on) this.drawFruit(f);
     for (const s of this.shots) if (s.on && s.t >= 0) this.drawShot(s);
@@ -567,13 +652,23 @@ export class AmalanEngine {
     const phase = this.t * mv.freq * (this.calm ? 0.4 : 1);
     const bob = this.air ? 0 : Math.abs(Math.sin(phase)) * mv.bob * (moving ? 1 : 0.35);
     const tilt = this.air ? 0 : Math.sin(phase) * mv.tilt * (moving ? 1 : 0.3);
-    const lean = this.opt.game === "lompat" && moving && !this.calm ? mv.lean : mv.gait === "merangkak" ? mv.lean * 0.6 : 0;
+    const lean =
+      this.opt.game === "lompat" && moving && !this.calm
+        ? mv.lean
+        : this.opt.game === "bintang"
+          ? Math.max(-0.2, Math.min(0.2, this.pv / 900))
+          : mv.gait === "merangkak"
+            ? mv.lean * 0.6
+            : 0;
     const ah = this.ah;
     const aw = (ah * 120) / 140;
-    const x = this.ax;
-    const y = this.ground + this.ay - bob + mv.low * (ah / 120);
+    const fly = this.opt.game === "terbang";
+    const x = this.ax + (fly ? Math.sin(this.t * 1.1) * (this.calm ? 3 : 6) : 0);
+    const lift = Math.min(1, this.altS / 1.5);
+    const gy = fly ? this.ground + (this.h * 0.9 - this.ground) * lift : this.ground;
+    const y = gy + this.ay - bob + mv.low * (ah / 120) + (fly ? Math.sin(this.t * 1.6) * 3 - this.kick * 10 : 0);
     const k = Math.max(0.35, 1 + this.ay / 300);
-    this.shadow(x, this.ground + 2, aw * 0.35 * k, k);
+    if (!fly || lift < 0.6) this.shadow(x, this.ground + 2, aw * 0.35 * k, k * (fly ? 1 - lift : 1));
     c.save();
     c.translate(x, y);
     const sq = this.air ? 1 + Math.min(0.08, Math.abs(this.avy) / 6000) : 1 - bob * 0.006;
@@ -709,6 +804,113 @@ export class AmalanEngine {
     c.closePath();
     c.fill();
     c.restore();
+  }
+
+  private starPath(x: number, y: number, r: number, rot: number) {
+    const c = this.ctx;
+    c.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const rr = i % 2 ? r * 0.45 : r;
+      const a = rot + (i / 10) * Math.PI * 2 - Math.PI / 2;
+      c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+    }
+    c.closePath();
+  }
+
+  /** Tangkap bintang: bintang berkilau jatuh, lalu keranjang emas di atas kepala avatar. */
+  private drawCatch() {
+    const c = this.ctx;
+    for (const v of this.stars) {
+      if (!v.on) continue;
+      c.globalAlpha = 0.35;
+      c.fillStyle = "#FFE9A8";
+      c.beginPath();
+      c.arc(v.x, v.y, 17, 0, 7);
+      c.fill();
+      c.globalAlpha = 1;
+      c.fillStyle = "#FFD45C";
+      this.starPath(v.x, v.y, 11, Math.sin(v.rot) * 0.4);
+      c.fill();
+    }
+    const bw = this.ah * 0.42;
+    const top = this.ground - this.ah * 1.0 - 4 + this.bump * 4;
+    c.save();
+    c.translate(this.ax, top);
+    c.rotate(Math.max(-0.2, Math.min(0.2, this.pv / 1200)));
+    const g = c.createLinearGradient(0, 0, 0, bw * 0.7);
+    g.addColorStop(0, "#FFE58A");
+    g.addColorStop(1, "#C98A12");
+    c.fillStyle = g;
+    c.beginPath();
+    c.moveTo(-bw, 0);
+    c.quadraticCurveTo(-bw * 0.8, bw * 0.75, 0, bw * 0.75);
+    c.quadraticCurveTo(bw * 0.8, bw * 0.75, bw, 0);
+    c.closePath();
+    c.fill();
+    c.strokeStyle = "#8F5C2C";
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(-bw, 0);
+    c.lineTo(bw, 0);
+    c.stroke();
+    c.restore();
+  }
+
+  /** Terbang: awan bergeser turun seiring naik, makin dekat makin cepat. */
+  private drawClouds() {
+    const c = this.ctx;
+    const span = this.h * 1.4;
+    c.fillStyle = "rgba(255,255,255,0.82)";
+    for (let i = 0; i < CLOUDS.length; i++) {
+      const o = CLOUDS[i];
+      const yy = ((((o.y * span + this.altS * this.h * 0.28 * o.k) % span) + span) % span) - this.h * 0.2;
+      const xx = o.x * this.w + Math.sin(this.t * 0.3 + i) * 10 + ((this.world * 0.3 * o.k) % this.w);
+      const s = o.s * Math.max(0.6, this.h / 220) * 18;
+      const px = ((xx % (this.w + 120)) + this.w + 120) % (this.w + 120) - 60;
+      c.beginPath();
+      c.arc(px, yy, s, 0, 7);
+      c.arc(px + s * 1.1, yy + s * 0.2, s * 0.8, 0, 7);
+      c.arc(px - s * 1.1, yy + s * 0.25, s * 0.7, 0, 7);
+      c.fill();
+    }
+  }
+
+  /** Terbang: seikat balon di atas avatar, bertambah satu tiap ucapan (maks 9). */
+  private drawBunch() {
+    const c = this.ctx;
+    const n = Math.min(9, 3 + Math.floor(this.altT));
+    const lift = Math.min(1, this.altS / 1.5);
+    const ah = this.ah;
+    const sway = Math.sin(this.t * 1.1) * (this.calm ? 3 : 6);
+    const hx = this.ax + sway;
+    const hy = this.ground + (this.h * 0.9 - this.ground) * lift + Math.sin(this.t * 1.6) * 3 - this.kick * 10 + this.ay - ah * 0.85;
+    const r = Math.max(11, ah * 0.2);
+    for (let i = 0; i < n; i++) {
+      const ang = (i - (n - 1) / 2) * 0.3 + Math.sin(this.t * 0.9 + i) * 0.04;
+      const dist = ah * 0.5 + r + (i % 2) * r * 1.1;
+      const bx = hx + Math.sin(ang) * dist * 1.1;
+      const by = hy - Math.cos(ang) * dist;
+      const sc = i === n - 1 && this.altT > 0 ? 1 - this.newB * 0.8 : 1;
+      const col = BALLOONS[i % BALLOONS.length];
+      c.strokeStyle = "rgba(90,60,40,0.55)";
+      c.lineWidth = 1.2;
+      c.beginPath();
+      c.moveTo(hx, hy);
+      c.lineTo(bx, by + r * 1.2 * sc);
+      c.stroke();
+      c.save();
+      c.translate(bx, by);
+      c.scale(sc, sc);
+      const g = c.createRadialGradient(-r * 0.35, -r * 0.45, r * 0.1, 0, 0, r * 1.3);
+      g.addColorStop(0, "#FFFFFF");
+      g.addColorStop(0.18, col);
+      g.addColorStop(1, shade(col, -0.25, "#000"));
+      c.fillStyle = g;
+      c.beginPath();
+      c.ellipse(0, 0, r, r * 1.2, 0, 0, 7);
+      c.fill();
+      c.restore();
+    }
   }
 
   /** Piala emas di layar penutup doa. */

@@ -5,11 +5,17 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.12.2";
+export const APP_VERSION = "0.13.0";
 
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.13.0",
+    date: "2026-12-20",
+    title: "Dua permainan baru di Doa & Afirmasi",
+    points: ["Tangkap bintang: tiap ucapan, satu bintang jatuh dan avatar menangkapnya dengan keranjang emas di langit malam.", "Balon terbang: tiap ucapan, balon bertambah dan avatar terbang makin tinggi melewati awan.", "Tetap tanpa kalah, dan poinnya memakai tarif hemat yang sama."],
+  },
   {
     version: "0.12.2",
     date: "2026-12-20",
