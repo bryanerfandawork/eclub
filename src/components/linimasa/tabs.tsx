@@ -1,7 +1,36 @@
+"use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 /** Tab atas menu Aktivitas: Linimasa (momen teman, ala Path) + Kelola (aktivitas & tim). */
 export function AktivitasTabs({ active, badge = 0 }: { active: "linimasa" | "kelola"; badge?: number }) {
+  const router = useRouter();
+  // Geser jari ke kiri = Kelola aktivitas; geser ke kanan = kembali ke Linimasa.
+  useEffect(() => {
+    let x0 = 0, y0 = 0, skip = true;
+    const down = (e: TouchEvent) => {
+      const t = e.touches[0];
+      x0 = t.clientX; y0 = t.clientY;
+      let el = e.target as HTMLElement | null;
+      skip = false;
+      while (el && el !== document.body) {
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable || (el.scrollWidth > el.clientWidth + 4 && /(auto|scroll)/.test(getComputedStyle(el).overflowX))) { skip = true; break; }
+        el = el.parentElement;
+      }
+    };
+    const up = (e: TouchEvent) => {
+      if (skip) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - x0, dy = t.clientY - y0;
+      if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+      if (dx < 0 && active === "linimasa") router.push("/tim");
+      else if (dx > 0 && active === "kelola") router.push("/tim/linimasa");
+    };
+    document.addEventListener("touchstart", down, { passive: true });
+    document.addEventListener("touchend", up, { passive: true });
+    return () => { document.removeEventListener("touchstart", down); document.removeEventListener("touchend", up); };
+  }, [active, router]);
   const tab = (href: string, key: "linimasa" | "kelola", label: string, n = 0) => (
     <Link
       href={href}

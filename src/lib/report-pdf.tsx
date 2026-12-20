@@ -11,6 +11,8 @@ const tgl = (d: string | null) => (d ? new Date(d + "T00:00:00Z").toLocaleDateSt
 // Font bawaan PDF tidak punya emoji: buang karakter di luar Latin supaya tidak jadi kotak kosong.
 const clean = (s: string | null | undefined) => (s ?? "").replace(/[^\u0000-ɏ–—‘-”•…]/g, "").replace(/\s+/g, " ").trim();
 
+const TONE = { good: C.success, warn: C.gold, bad: C.danger, brand: C.brand } as const;
+
 const s = StyleSheet.create({
   page: { paddingTop: 36, paddingBottom: 48, paddingHorizontal: 36, fontSize: 9.5, color: C.ink, fontFamily: "Helvetica", backgroundColor: "#FFFFFF" },
   cover: { backgroundColor: C.brand, marginTop: -36, marginHorizontal: -36, paddingHorizontal: 36, paddingTop: 26, paddingBottom: 24, color: "#FFFFFF" },
@@ -138,6 +140,19 @@ function ReportDoc({ r }: { r: ActivityReport }) {
         </View>
         <View style={s.goldBar} />
 
+        <View style={{ flexDirection: "row", gap: 8, marginTop: 14 }}>
+          {r.heroes.map((h) => {
+            const col = TONE[h.tone];
+            return (
+              <View key={h.label} style={{ flex: 1, backgroundColor: C.paper, borderRadius: 8, paddingVertical: 12, paddingHorizontal: 8, borderTopWidth: 4, borderTopColor: col, alignItems: "center" }}>
+                <Text style={{ fontSize: 34, fontFamily: "Helvetica-Bold", color: col }}>{h.value}</Text>
+                <Text style={{ fontSize: 9.5, fontFamily: "Helvetica-Bold", color: C.heading, marginTop: 2 }}>{h.label}</Text>
+                <Text style={{ fontSize: 7.5, color: C.muted, marginTop: 1, textAlign: "center" }}>{h.note}</Text>
+              </View>
+            );
+          })}
+        </View>
+
         <View style={s.kpis}>
           {kpis.map(([l, n, c]) => (
             <View key={l} style={{ ...s.kpi, borderTopColor: c }}>
@@ -156,6 +171,19 @@ function ReportDoc({ r }: { r: ActivityReport }) {
               </Text>
             ))}
           </View>
+        )}
+
+        {r.insights.length > 0 && (
+          <Section title="Analisa & saran" note={r.trend !== null ? `dibanding periode sebelumnya: ${r.trend >= 0 ? "+" : ""}${r.trend}% tugas selesai` : undefined}>
+            {r.insights.map((x, i) => (
+              <View key={i} style={{ ...s.card, marginBottom: 5, flexDirection: "row", borderLeftWidth: 4, borderLeftColor: TONE[x.tone] }} wrap={false}>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontFamily: "Helvetica-Bold", fontSize: 11, color: C.heading }}>{clean(x.title)}</Text>
+                  <Text style={{ color: C.muted, marginTop: 1 }}>{clean(x.text)}</Text>
+                </View>
+              </View>
+            ))}
+          </Section>
         )}
 
         {show("orang") && (
@@ -315,28 +343,49 @@ function ReportDoc({ r }: { r: ActivityReport }) {
           </Section>
         )}
 
-        {show("checklist") && r.checklist.length > 0 && (
-          <Section title="Checklist" note={`${r.summary.pointsDone} poin dicentang di periode ini`}>
-            <Table
-              rows={r.checklist}
-              empty=""
-              cols={[
-                { label: "Tugas", w: 46, get: (x) => clean(x.title) },
-                { label: "Dikerjakan", w: 22, get: (x) => clean(x.who) },
-                {
-                  label: "Poin",
-                  w: 32,
-                  get: (x) => (
-                    <View>
-                      <Text style={{ fontSize: 8 }}>
-                        {x.done}/{x.total} poin{x.status === "done" ? " · selesai" : x.status === "review" ? " · menunggu ACC" : ""}
+        {show("checklist") && r.checklistDetail.length > 0 && (
+          <Section title="Rekap checklist per tugas" note={`${r.checklistSum.done}/${r.checklistSum.points} poin tercentang di ${r.checklistSum.tasks} tugas`}>
+            <View style={{ flexDirection: "row", gap: 8, marginBottom: 8 }}>
+              {(
+                [
+                  ["Tugas ber-checklist", String(r.checklistSum.tasks), C.heading],
+                  ["Poin tercentang", `${r.checklistSum.done}/${r.checklistSum.points}`, C.success],
+                  ["Poin ber-bukti", String(r.checklistSum.proofs), C.gold],
+                ] as const
+              ).map(([l, v, c]) => (
+                <View key={l} style={{ flex: 1, backgroundColor: C.paper, borderRadius: 6, padding: 8, alignItems: "center", borderTopWidth: 3, borderTopColor: c }}>
+                  <Text style={{ fontSize: 24, fontFamily: "Helvetica-Bold", color: c }}>{v}</Text>
+                  <Text style={s.kpiL}>{l}</Text>
+                </View>
+              ))}
+            </View>
+            {r.checklistDetail.map((c, i) => (
+              <View key={i} style={{ marginBottom: 8, borderWidth: 0.6, borderColor: C.line, borderRadius: 6 }}>
+                <View style={{ backgroundColor: C.paper, padding: 6, borderTopLeftRadius: 6, borderTopRightRadius: 6 }} wrap={false} minPresenceAhead={50}>
+                  <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                    <Text style={{ fontFamily: "Helvetica-Bold", color: C.heading, maxWidth: "75%" }}>{clean(c.title)}</Text>
+                    <Text style={{ fontFamily: "Helvetica-Bold", color: c.pct >= 100 ? C.success : C.brand }}>{c.done}/{c.total} · {c.pct}%</Text>
+                  </View>
+                  <Text style={{ ...s.muted, fontSize: 7.5 }}>
+                    {clean(c.who)} · {c.status === "done" ? "selesai" : c.status === "review" ? "menunggu ACC" : "berjalan"}
+                  </Text>
+                  <Bar pct={c.pct} color={c.pct >= 100 ? C.success : C.brand} />
+                </View>
+                {c.rows.map((it, j) =>
+                  it.head ? (
+                    <Text key={j} style={{ fontFamily: "Helvetica-Bold", fontSize: 8, color: C.brand, paddingHorizontal: 6, paddingTop: 4 }}>{clean(it.title)}</Text>
+                  ) : (
+                    <View key={j} style={{ flexDirection: "row", paddingVertical: 2, paddingHorizontal: 6 }} wrap={false}>
+                      <Text style={{ width: 12, color: it.done ? C.success : C.muted, fontFamily: "Helvetica-Bold" }}>{it.done ? "v" : "o"}</Text>
+                      <Text style={{ flex: 1, color: it.done ? C.ink : C.muted }}>{clean(it.title)}</Text>
+                      <Text style={{ width: "34%", fontSize: 7.5, color: C.muted, textAlign: "right" }}>
+                        {[it.who && clean(it.who), it.at, it.proof ? "bukti" : null].filter(Boolean).join(" · ")}
                       </Text>
-                      <Bar pct={x.total ? (x.done / x.total) * 100 : 0} />
                     </View>
                   ),
-                },
-              ]}
-            />
+                )}
+              </View>
+            ))}
           </Section>
         )}
 

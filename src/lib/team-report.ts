@@ -76,9 +76,10 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
   const st = (t: TeamTask) => t.status as string;
 
   // Poin checklist (judul grup tidak dihitung).
-  const { data: itemRows } = await supabase.from("ws_task_items").select("*").eq("workspace_id", wsId).limit(8000);
+  const { data: itemRows } = await supabase.from("ws_task_items").select("*").eq("workspace_id", wsId).order("sort").limit(8000);
   type It = { task_id: string; title: string; done: boolean; done_at: string | null; is_heading?: boolean | null; assignee_id?: string | null; proof_kind?: string | null; proof_value?: string | null; proof_at?: string | null; proof_by?: string | null };
-  const items = ((itemRows ?? []) as It[]).filter((i) => !isHead(i));
+  const allItems = (itemRows ?? []) as It[];
+  const items = allItems.filter((i) => !isHead(i));
   const itemsOf = (tid: string) => items.filter((i) => i.task_id === tid);
   const itemLine = (tid: string) => {
     const l = itemsOf(tid);
@@ -141,6 +142,32 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
     .map((t) => ({ title: t.title, who: who(t), done: itemsOf(t.id).filter((i) => i.done).length, total: itemsOf(t.id).length, status: st(t) }))
     .filter((c) => c.total > 0)
     .slice(0, 30);
+
+  // Rekap checklist mendalam: tiap tugas, tiap poin (siapa, kapan, bukti), dikelompokkan per judul grup.
+  const dayLabel = (d: string | null) => (d ? d.split("-").reverse().slice(0, 2).join("/") : null);
+  const checklistDetail = [...doneIn, ...review, ...openAll]
+    .map((t) => {
+      const raw = allItems.filter((i) => i.task_id === t.id);
+      const real = raw.filter((i) => !isHead(i));
+      let group: string | null = null;
+      const rows = raw.map((i) => {
+        if (isHead(i)) {
+          group = plainTitle(i.title);
+          return { head: true as const, title: group, done: false, who: "", at: null as string | null, proof: false, group: null as string | null };
+        }
+        return { head: false as const, title: plainTitle(i.title), done: i.done, who: i.done ? nameOf(i.assignee_id ?? i.proof_by) : i.assignee_id ? nameOf(i.assignee_id) : "", at: i.done ? dayLabel(jktDay(i.done_at)) : null, proof: !!i.proof_value, group };
+      });
+      const d = real.filter((i) => i.done).length;
+      return { title: t.title, who: who(t), status: st(t), done: d, total: real.length, pct: real.length ? Math.round((d / real.length) * 100) : 0, withProof: real.filter((i) => i.proof_value).length, rows };
+    })
+    .filter((c) => c.total > 0)
+    .slice(0, 40);
+  const cl = {
+    tasks: checklistDetail.length,
+    points: checklistDetail.reduce((n, c) => n + c.total, 0),
+    done: checklistDetail.reduce((n, c) => n + c.done, 0),
+    proofs: checklistDetail.reduce((n, c) => n + c.withProof, 0),
+  };
 
   // Tugas Rutin (SQL 054 + 077): tiap jadwal dalam periode = tepat waktu / selesai terlambat / terlewat.
   // Yang masih berjalan, menunggu ACC, atau dibatalkan pemilik belum/tidak dihitung.
@@ -348,6 +375,42 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
   if (weakRoutine) highlights.push(`Tugas rutin "${weakRoutine.title}" baru ${weakRoutine.pct}% konsisten.`);
   if (finance) highlights.push(`Keuangan: masuk ${finance.income.toLocaleString("id-ID")}, keluar ${finance.expense.toLocaleString("id-ID")}.`);
 
+  // Analisa otomatis (tanpa AI): perbandingan dengan periode sebelumnya + temuan + saran.
+  const spanDays = daysBetween(from, to) + 1;
+  const pTo = addDays(from, -1), pFrom = addDays(from, -spanDays);
+  const prevDone = T.filter((t) => st(t) === "done" && !!jktDay(t.done_at) && jktDay(t.done_at) >= pFrom && jktDay(t.done_at) <= pTo).length;
+  const trend = prevDone ? Math.round(((doneIn.length - prevDone) / prevDone) * 100) : null;
+  type Insight = { tone: "good" | "warn" | "bad"; title: string; text: string };
+  const insights: Insight[] = [];
+  if (trend !== null) insights.push(trend >= 0 ? { tone: "good", title: `Produktivitas naik ${trend}%`, text: `${doneIn.length} tugas selesai, periode sebelumnya ${prevDone}.` } : { tone: trend <= -30 ? "bad" : "warn", title: `Produktivitas turun ${Math.abs(trend)}%`, text: `${doneIn.length} tugas selesai, periode sebelumnya ${prevDone}. Cek hambatan tim.` });
+  if (onTime !== null) insights.push(onTime >= 85 ? { tone: "good", title: `Disiplin tenggat ${onTime}%`, text: "Hampir semua tugas selesai sebelum tenggat." } : { tone: onTime >= 60 ? "warn" : "bad", title: `Hanya ${onTime}% tepat waktu`, text: `${lateDone.length} tugas selesai setelah tenggat. Pertimbangkan tenggat yang lebih realistis.` });
+  if (late.length) {
+    const worst = [...perPerson].sort((a, b) => b.late - a.late)[0];
+    insights.push({ tone: late.length >= 5 ? "bad" : "warn", title: `${late.length} tugas masih terlambat`, text: worst?.late ? `Terbanyak pada ${worst.name} (${worst.late}). Perlu dibantu atau dibagi ulang.` : "Segera tentukan tindak lanjutnya." });
+  }
+  const weakArea = [...areas].filter((a) => a.done + a.open + a.late >= 2).sort((a, b) => a.pct - b.pct)[0];
+  if (weakArea && weakArea.pct < 50) insights.push({ tone: "warn", title: `${weakArea.name} paling tertinggal`, text: `Baru ${weakArea.pct}% selesai (${weakArea.done} selesai, ${weakArea.late + weakArea.open} belum).` });
+  if (cl.points) {
+    const cp = Math.round((cl.done / cl.points) * 100);
+    insights.push({ tone: cp >= 70 ? "good" : "warn", title: `Checklist ${cp}% tercentang`, text: `${cl.done} dari ${cl.points} poin di ${cl.tasks} tugas${cl.proofs ? `, ${cl.proofs} poin sudah ber-bukti` : ""}.` });
+    const stuck = checklistDetail.filter((c) => c.status === "open" && c.total >= 3 && c.pct < 30).length;
+    if (stuck) insights.push({ tone: "warn", title: `${stuck} tugas checklist belum bergerak`, text: "Poin checklist baru sedikit tercentang. Cek apakah tugasnya terlalu besar." });
+  }
+  if (routines.length) {
+    const avg = Math.round(routines.reduce((n, x) => n + x.pct, 0) / routines.length);
+    insights.push({ tone: avg >= 80 ? "good" : avg >= 50 ? "warn" : "bad", title: `Konsistensi rutin ${avg}%`, text: missedRuns ? `${missedRuns} jadwal terlewat.` : "Semua jadwal berjalan." });
+  }
+  if (review.length >= 3) insights.push({ tone: "warn", title: `${review.length} tugas menunggu ACC`, text: "Segera ACC supaya tim tidak tertahan." });
+  const loadMax = perPerson.length > 1 ? [...perPerson].sort((a, b) => b.done + b.open + b.late - (a.done + a.open + a.late))[0] : null;
+  const loadTotal = perPerson.reduce((n, x) => n + x.done + x.open + x.late, 0);
+  if (loadMax && loadTotal >= 8 && (loadMax.done + loadMax.open + loadMax.late) / loadTotal > 0.6) insights.push({ tone: "warn", title: "Beban kerja timpang", text: `${loadMax.name} memegang ${Math.round(((loadMax.done + loadMax.open + loadMax.late) / loadTotal) * 100)}% tugas. Pertimbangkan membagi ulang.` });
+  const heroes: { label: string; value: string; note: string; tone: "good" | "warn" | "bad" | "brand" }[] = [
+    { label: "Progres", value: `${pct}%`, note: `${doneIn.length} dari ${base} tugas`, tone: "brand" },
+    { label: "Tepat waktu", value: onTime === null ? "-" : `${onTime}%`, note: onTime === null ? "belum ada yang selesai" : `${lateDone.length} selesai telat`, tone: onTime === null ? "warn" : onTime >= 80 ? "good" : onTime >= 60 ? "warn" : "bad" },
+    { label: "Poin checklist", value: String(pointsDone), note: "dicentang periode ini", tone: "good" },
+    { label: "Terlambat", value: String(late.length), note: late.length ? "perlu tindakan" : "aman", tone: late.length ? "bad" : "good" },
+  ];
+
   const { data: meProf } = await supabase.from("profiles").select("full_name").eq("id", me).maybeSingle();
 
   return {
@@ -367,6 +430,12 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
     late: late.sort((a, b) => (a.due_date ?? a.plan_date).localeCompare(b.due_date ?? b.plan_date)).map((t) => toRow(t, "late")),
     open: [...review.map((t) => ({ ...toRow(t, "open"), acc: "Menunggu ACC" })), ...notLate.sort((a, b) => a.plan_date.localeCompare(b.plan_date)).map((t) => toRow(t, "open"))],
     checklist,
+    checklistDetail,
+    checklistSum: cl,
+    insights,
+    heroes,
+    trend,
+    prevDone,
     routines,
     routinePeople,
     goals: goalRows,

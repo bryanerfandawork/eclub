@@ -17,6 +17,12 @@ export const RELEASES: Release[] = [
     points: ["Ajak teman atau keluarga ke mimpi Anda lewat username, bisa lebih dari satu orang. Cocok untuk liburan bareng, umrah sekeluarga, atau kado patungan.", "Tiap orang mencatat setorannya sendiri: berapa dan disimpan di mana. Semua bisa melihat siapa sudah menabung berapa.", "Ada saran patungan adil per orang per bulan, langkah bersama yang bisa dicentang siapa saja, dan notifikasi setiap ada setoran.", "Setoran dari kantong sendiri ikut ditandai di Keuangan.", "Gratis: bisa diajak dan ikut menabung. Plus: mengajak sampai 10 teman. Pro AI: tanpa batas + saran patungan AI."],
   },
   {
+    version: "0.14.0",
+    date: "2026-12-20",
+    title: "Laporan keuangan siap unduh PDF",
+    points: ["Rekening koran per kantong dengan saldo berjalan, plus arus kas dan laba rugi, rapi dalam satu PDF.", "Pilih bulan, tahun, atau tanggal bebas. Excel juga memuat rekening koran.", "Gratis: rekening koran bulan ini. Plus: semua laporan dan periode bebas."],
+  },
+  {
     version: "0.13.0",
     date: "2026-12-20",
     title: "Dua permainan baru di Doa & Afirmasi",

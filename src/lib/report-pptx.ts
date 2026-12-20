@@ -56,20 +56,15 @@ export async function reportPptx(r: ActivityReport): Promise<Buffer> {
   // 2. Ringkasan
   const sm = r.summary;
   const s2 = slide("Ringkasan", r.period.label);
-  const kpis: [string, string, string][] = [
-    ["Progres", `${sm.pct}%`, C.brand],
-    ["Selesai", String(sm.done), C.success],
-    ["Berjalan", String(sm.open + sm.review), C.heading],
-    ["Terlambat", String(sm.late), C.danger],
-    ["Tepat waktu", sm.onTime === null ? "-" : `${sm.onTime}%`, C.gold],
-  ];
+  const TONE = { good: C.success, warn: C.gold, bad: C.danger, brand: C.brand } as const;
+  const kpis: [string, string, string][] = r.heroes.map((h) => [h.label, h.value, TONE[h.tone]]);
   const kw = (W - 1 - 0.25 * (kpis.length - 1)) / kpis.length;
   kpis.forEach(([l, n, c], i) => {
     const x = 0.5 + i * (kw + 0.25);
     s2.addShape(p.ShapeType.roundRect, { x, y: 1.6, w: kw, h: 1.55, fill: { color: C.paper }, line: { color: C.line }, rectRadius: 0.08 });
     s2.addShape(p.ShapeType.rect, { x, y: 1.6, w: kw, h: 0.08, fill: { color: c } });
-    s2.addText(n, { x, y: 1.8, w: kw, h: 0.8, fontSize: 36, bold: true, color: c, align: "center", fontFace: FONT });
-    s2.addText(l, { x, y: 2.6, w: kw, h: 0.4, fontSize: 13, color: C.muted, align: "center", fontFace: FONT });
+    s2.addText(n, { x, y: 1.75, w: kw, h: 0.95, fontSize: 54, bold: true, color: c, align: "center", fontFace: FONT });
+    s2.addText(`${l} · ${r.heroes[i].note}`, { x, y: 2.7, w: kw, h: 0.4, fontSize: 12, color: C.muted, align: "center", fontFace: FONT, fit: "shrink" });
   });
   if (r.highlights.length) {
     s2.addShape(p.ShapeType.roundRect, { x: 0.5, y: 3.5, w: 7.3, h: 3.2, fill: { color: C.goldSoft }, line: { color: C.gold }, rectRadius: 0.08 });
@@ -84,6 +79,20 @@ export async function reportPptx(r: ActivityReport): Promise<Buffer> {
   ];
   if (sm.done + sm.open + sm.late + sm.review > 0)
     s2.addChart(p.ChartType.doughnut, pie, { x: 8.1, y: 3.4, w: 4.7, h: 3.4, holeSize: 58, chartColors: [C.success, C.gold, C.danger], showLegend: true, legendPos: "b", legendFontSize: 11, dataLabelColor: C.white, showPercent: true, dataLabelFontSize: 11 });
+
+  // 2b. Analisa & saran
+  if (r.insights.length) {
+    for (const [i, part] of chunk(r.insights, 5).entries()) {
+      const sa = slide(i ? "Analisa & saran (lanjutan)" : "Analisa & saran", r.trend !== null ? `Dibanding periode sebelumnya: ${r.trend >= 0 ? "+" : ""}${r.trend}% tugas selesai (${r.summary.done} vs ${r.prevDone})` : undefined);
+      part.forEach((x, k) => {
+        const y = 1.65 + k * 1.02;
+        sa.addShape(p.ShapeType.roundRect, { x: 0.5, y, w: W - 1, h: 0.9, fill: { color: C.paper }, line: { color: C.line }, rectRadius: 0.06 });
+        sa.addShape(p.ShapeType.rect, { x: 0.5, y, w: 0.12, h: 0.9, fill: { color: TONE[x.tone] } });
+        sa.addText(x.title, { x: 0.85, y: y + 0.06, w: W - 1.6, h: 0.42, fontSize: 20, bold: true, color: C.heading, fontFace: FONT });
+        sa.addText(x.text, { x: 0.85, y: y + 0.48, w: W - 1.6, h: 0.36, fontSize: 13, color: C.muted, fontFace: FONT });
+      });
+    }
+  }
 
   // 3. Per orang
   if (show("orang") && r.people.length) {
@@ -214,14 +223,6 @@ export async function reportPptx(r: ActivityReport): Promise<Buffer> {
       rows: r.routinePeople.map((x) => [{ text: x.name }, { text: String(x.ontime) }, { text: String(x.late) }, { text: String(x.missed), options: x.missed ? { bold: true, color: C.danger } : undefined }, { text: `${x.pct}%` }]),
       colW: [4.73, 2, 2, 2, 1.6],
     });
-  if (show("checklist"))
-    blocks.push({
-      title: "Checklist",
-      note: `${r.summary.pointsDone} poin dicentang`,
-      head: ["Tugas", "Dikerjakan", "Poin", "Status"],
-      rows: r.checklist.map((x) => [x.title, x.who, `${x.done}/${x.total}`, x.status === "done" ? "Selesai" : x.status === "review" ? "Menunggu ACC" : "Berjalan"].map((t) => ({ text: t }))),
-      colW: [6, 3, 1.5, 1.83],
-    });
   if (show("bukti"))
     blocks.push({
       title: "Bukti pekerjaan",
@@ -318,6 +319,41 @@ export async function reportPptx(r: ActivityReport): Promise<Buffer> {
         ],
         { ...tableOpts([3.6, 2.2]), y: r.finance ? 5.0 : 1.6, w: 5.8 },
       );
+    }
+  }
+
+  // 8b. Rekap checklist (ringkasan besar + 2 tugas per slide, poin demi poin)
+  if (show("checklist") && r.checklistDetail.length) {
+    const cs = r.checklistSum;
+    const sc = slide("Rekap checklist", `${cs.done} dari ${cs.points} poin tercentang di ${cs.tasks} tugas`);
+    ([["Tugas ber-checklist", String(cs.tasks), C.heading], ["Poin tercentang", `${cs.done}/${cs.points}`, C.success], ["Poin ber-bukti", String(cs.proofs), C.gold]] as const).forEach(([l, v, c], i) => {
+      const x = 0.5 + i * 4.18;
+      sc.addShape(p.ShapeType.roundRect, { x, y: 1.6, w: 3.96, h: 1.5, fill: { color: C.paper }, line: { color: C.line }, rectRadius: 0.08 });
+      sc.addShape(p.ShapeType.rect, { x, y: 1.6, w: 3.96, h: 0.08, fill: { color: c } });
+      sc.addText(v, { x, y: 1.72, w: 3.96, h: 0.95, fontSize: 54, bold: true, color: c, align: "center", fontFace: FONT });
+      sc.addText(l, { x, y: 2.65, w: 3.96, h: 0.35, fontSize: 13, color: C.muted, align: "center", fontFace: FONT });
+    });
+    sc.addTable(
+      [head(["Tugas", "Dikerjakan", "Poin", "%"]), ...r.checklistDetail.slice(0, 9).map((c) => [{ text: c.title }, { text: c.who }, { text: `${c.done}/${c.total}` }, { text: `${c.pct}%`, options: { bold: true, color: c.pct >= 100 ? C.success : C.brand } }])] as never,
+      { x: 0.5, y: 3.4, w: W - 1, colW: [6.6, 3.2, 1.3, 1.23], fontSize: 12, fontFace: FONT, color: C.ink, border: { type: "solid", pt: 0.5, color: C.line }, rowH: 0.33, autoPage: false, valign: "middle" },
+    );
+    for (const pair of chunk(r.checklistDetail, 2)) {
+      const sd = slide("Checklist per tugas");
+      pair.forEach((c, k) => {
+        const x = 0.5 + k * 6.3, w = 6.0;
+        const col = c.pct >= 100 ? C.success : C.brand;
+        sd.addText(c.title, { x, y: 1.25, w: w - 1.5, h: 0.5, fontSize: 16, bold: true, color: C.heading, fontFace: FONT, fit: "shrink" });
+        sd.addText(`${c.pct}%`, { x: x + w - 1.5, y: 1.15, w: 1.5, h: 0.65, fontSize: 32, bold: true, color: col, align: "right", fontFace: FONT });
+        sd.addText(`${c.who} · ${c.done}/${c.total} poin · ${c.status === "done" ? "selesai" : c.status === "review" ? "menunggu ACC" : "berjalan"}`, { x, y: 1.75, w, h: 0.3, fontSize: 11, color: C.muted, fontFace: FONT });
+        sd.addShape(p.ShapeType.roundRect, { x, y: 2.1, w, h: 0.12, fill: { color: C.line }, rectRadius: 0.06 });
+        if (c.pct > 0) sd.addShape(p.ShapeType.roundRect, { x, y: 2.1, w: (w * c.pct) / 100, h: 0.12, fill: { color: col }, rectRadius: 0.06 });
+        const rows = c.rows.slice(0, 12);
+        sd.addTable(
+          rows.map((it) => (it.head ? [{ text: it.title, options: { bold: true, color: C.brand, colspan: 2 } }] : [{ text: it.done ? "✔" : "○", options: { color: it.done ? C.success : C.muted, bold: true, align: "center" as const } }, { text: `${it.title}${it.who || it.at || it.proof ? `\n${[it.who, it.at, it.proof ? "bukti" : null].filter(Boolean).join(" · ")}` : ""}`, options: { color: it.done ? C.ink : C.muted } }])) as never,
+          { x, y: 2.35, w, colW: [0.45, w - 0.45], fontSize: 10.5, fontFace: FONT, color: C.ink, border: { type: "solid", pt: 0.5, color: C.line }, autoPage: false, valign: "middle" },
+        );
+        if (c.rows.length > 12) sd.addText(`+${c.rows.length - 12} poin lainnya`, { x, y: 6.75, w, h: 0.25, fontSize: 10, color: C.muted, fontFace: FONT });
+      });
     }
   }
 

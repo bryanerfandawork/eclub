@@ -1,5 +1,5 @@
 // EClub service worker: aplikasi bisa dipasang, halaman offline, dan notifikasi HP (Web Push).
-const CACHE = "eclub-v2";
+const CACHE = "eclub-v3";
 const OFFLINE_URL = "/offline.html";
 
 self.addEventListener("install", (event) => {

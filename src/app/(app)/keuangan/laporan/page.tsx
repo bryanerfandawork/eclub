@@ -8,6 +8,8 @@ import { getAdvances, getAssets, getHolds, getNetWorth } from "@/lib/networth-se
 import { KINDS, groupOf, nowValue } from "@/lib/networth";
 import { rupiah, todayJakarta } from "@/lib/format";
 import { getAccount, isAdmin } from "@/lib/plans";
+import { getPockets } from "@/lib/finance-server";
+import { FileText } from "lucide-react";
 
 export const metadata = { title: "Laporan Keuangan" };
 
@@ -51,6 +53,9 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
   // Uang buku yang masih dipegang di kantong pribadi (SQL 071) = piutang buku.
   const bookHeld = r.scope.key ? (await getHolds()).get(r.scope.key) ?? 0 : 0;
 
+  const scopePockets = (await getPockets()).filter((p) => r.scope.ids.includes(p.id));
+  const pdfBase = `/api/keuangan/laporan/pdf`;
+
   return (
     <>
       <Link href={r.scope.key ? `/keuangan?b=${r.scope.key}` : "/keuangan"} className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-heading print:hidden">
@@ -59,10 +64,13 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
       <PageHeader
         eyebrow="Keuangan"
         title="Laporan keuangan"
-        desc="Arus kas, laba rugi, dan neraca dari catatan Anda. Bisa diunduh Excel atau disimpan PDF."
+        desc="Rekening koran, arus kas, laba rugi, dan neraca dari catatan Anda. Unduh PDF atau Excel."
         action={
           plus ? (
             <span className="flex gap-2 print:hidden">
+              <a href={`${pdfBase}?m=${period}${r.scope.key ? `&b=${r.scope.key}` : ""}`} className="btn-ghost py-2 text-sm">
+                <FileText className="h-4 w-4" /> PDF
+              </a>
               <a href={`/api/keuangan/laporan?m=${period}${r.scope.key ? `&b=${r.scope.key}` : ""}`} className="btn-ghost py-2 text-sm">
                 <Download className="h-4 w-4" /> Excel
               </a>
@@ -71,6 +79,44 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
           ) : undefined
         }
       />
+
+      <section className="card mb-4 p-4 print:hidden">
+        <h2 className="flex items-center gap-2 font-bold text-heading"><FileText className="h-5 w-5 text-brand" /> Unduh laporan (PDF)</h2>
+        {plus ? (
+          <form action={pdfBase} method="get" target="_blank" className="mt-3 grid gap-3 sm:grid-cols-2">
+            {r.scope.key && <input type="hidden" name="b" value={r.scope.key} />}
+            <label className="text-sm font-semibold text-heading">Isi laporan
+              <select name="jenis" className="input mt-1 w-full" defaultValue="ringkas,arus,labarugi,rekening">
+                <option value="ringkas,arus,labarugi,rekening">Lengkap (ringkasan, arus kas, laba rugi, rekening koran)</option>
+                <option value="ringkas,arus">Ringkasan + arus kas</option>
+                <option value="labarugi">Laba rugi (buku usaha)</option>
+                <option value="rekening">Rekening koran saja</option>
+              </select>
+            </label>
+            <label className="text-sm font-semibold text-heading">Rekening koran untuk
+              <select name="k" className="input mt-1 w-full" defaultValue="">
+                <option value="">Semua kantong</option>
+                {scopePockets.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
+            </label>
+            <label className="text-sm font-semibold text-heading">Dari tanggal
+              <input type="date" name="dari" max={todayJakarta()} className="input mt-1 w-full" />
+            </label>
+            <label className="text-sm font-semibold text-heading">Sampai tanggal
+              <input type="date" name="sampai" max={todayJakarta()} className="input mt-1 w-full" />
+            </label>
+            <p className="text-xs text-muted sm:col-span-2">Kosongkan tanggal untuk memakai periode di bawah ({r.label}). Isi keduanya untuk rentang bebas.</p>
+            <input type="hidden" name="m" value={period} />
+            <button className="btn-primary sm:col-span-2" data-no-busy>Unduh PDF</button>
+          </form>
+        ) : (
+          <div className="mt-2 text-sm text-muted">
+            <p>Gratis: rekening koran semua kantong Pribadi bulan ini, siap dicetak.</p>
+            <a href={`${pdfBase}?jenis=rekening`} className="btn-ghost mt-3 w-full">Unduh rekening koran bulan ini</a>
+            <p className="mt-3 text-xs">Dengan Plus: arus kas, laba rugi, per kantong, periode bebas, buku usaha, plus Excel.</p>
+          </div>
+        )}
+      </section>
 
       <div className="-mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1 print:hidden">
         {scopes.map((s) => (

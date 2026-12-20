@@ -219,7 +219,7 @@ export default async function Home() {
     "Bisnisku: kasir di HP, stok & modal, pelanggan, laporan laba, etalase online",
     "Banyak usaha dalam satu tempat + karyawan jadi operator kasir/stok",
     "Gaji karyawan + slip PDF otomatis ke HP karyawan",
-    "Keuangan lengkap: usaha & keluarga tanpa batas, kas bersama, kekayaan bersih, laporan Excel & PDF",
+    "Keuangan lengkap: usaha & keluarga tanpa batas, kas bersama, kekayaan bersih, laporan PDF/Excel (rekening koran, arus kas, laba rugi)",
     "Acara + undangan & pengingat HP, tersambung Google Calendar",
     "Linimasa ala Path: bagikan momen, check-in lokasi asli & capaian ke 150 teman dekat",
     "Teman Tumbuh penuh: seluruh peta, Layar Mulai Hari, Toko Avatar, Tukar Koleksi & jalur emas Musim",
@@ -458,7 +458,7 @@ export default async function Home() {
           { t: "Tagihan, cicilan & piutang diingatkan sebelum jatuh tempo", tier: "Gratis + Plus" },
           { t: "Tabungan mimpi: tahu persis uang untuk apa", tier: "Gratis" },
           { t: "Baru: Mimpi Bersama. Liburan bareng sahabat? Lihat siapa sudah nabung berapa & di rekening mana", tier: "Gratis + Plus" },
-          { t: "Kekayaan bersih, kas bersama & laporan Excel/PDF", tier: "Plus" },
+          { t: "Kekayaan bersih, kas bersama, laba rugi & rekening koran PDF/Excel", tier: "Plus" },
           ...(ai ? [{ t: "Foto nota, semua barang terinci sendiri", tier: "Pro AI" as Tier }] : []),
         ]}
         cta={{ href: "/daftar", label: "Coba catat sekarang" }}
