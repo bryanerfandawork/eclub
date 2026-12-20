@@ -4,6 +4,14 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.10.0 - 2026-12-20
+- Linimasa ala Path di Aktivitas (`/tim/linimasa`, tab Linimasa + Kelola aktivitas; SQL 102). Tabel `tl_friends` (maks 150, hanya lewat RPC `tl_request`/`tl_respond`/`tl_unfriend`), `tl_moments`, `tl_reactions` (5 reaksi), `tl_comments`, `tl_seen`, `tl_settings`; bucket privat `linimasa` (tautan sementara 1 jam).
+- Tombol + mekar 6 pilihan: foto, sama siapa, check-in, dengar/baca/nonton, pikiran, tidur/bangun. Perasaan, tandai teman (harus teman), "Hanya untuk saya".
+- Check-in lokasi asli: daftar tempat dari OpenStreetMap (Overpass) di sekitar GPS (`/api/linimasa/tempat`), dicek ulang di server saat simpan (maks 400 m / di dalam wilayah), nama dari OSM, disimpan lewat service role, koordinat 2 desimal. Insert langsung dari aplikasi tidak boleh check-in/otomatis (RLS).
+- Momen otomatis (trigger, pilihan pemilik, bawaan mati): mimpi baru, mimpi tercapai, lulus langkah, aktivitas baru. Uang tidak pernah tampil.
+- Lonceng: ajakan berteman, diterima, ditandai, reaksi (sekali per momen belum dibaca), komentar. Kilas balik setahun/sebulan lalu di Hari ini (`tl_flashback`).
+- Paket `linimasa`: Gratis lihat + reaksi + terima ajakan; Plus posting, komentar, ajak teman; Pro AI rangkuman bulanan `/api/ai/linimasa` (kuota ai_coach).
+
 ## 0.9.0 - 2026-12-20
 - Game Doa & Afirmasi di Taman Tumbuh (`/amalan`, SQL 100 `amalan_logs`). Mesin canvas 2D (`components/amalan/engine.ts`, requestAnimationFrame, latar 2.5D 3 lapis dirender sekali, kolam partikel, DPR maks 2). 3 permainan: Lompat, Potong buah, Panah bintang; level 1-3. Gerak avatar per tahap tumbuh (merangkak, jalan, lari); avatar memakai baju/hiasan Taman.
 - Suara: Web Speech API (`use-speech.ts`, id-ID, nyala ulang otomatis) + tombol tahan. Arab tidak dinilai (hitung dari panjang ucapan), afirmasi dicocokkan longgar. Audio tidak dikirim ke server EClub.

@@ -1,3 +1,5 @@
+import { getFlashback } from "@/lib/linimasa-server";
+import { FlashbackCard } from "@/components/linimasa/flashback";
 import { getBirthday, getGame } from "@/lib/game-server";
 import { BirthdayCard } from "@/components/game/birthday-card";
 import { getAvatarState } from "@/lib/avatar-server";
@@ -79,7 +81,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     [items, works, allDreams, { habits, logs }, limit, syukur],
     [fin, finToday, acc, teamTasks, team],
     [teamItemsAll, projectDue, dueSoon, alertsAll, running],
-    [accQueue, lateQueue],
+    [accQueue, lateQueue, flash],
     [journey, lesson, review, events, trial, settings, agenda],
     [cons, profile, newOrders, bizOwner, shopExists, myShop, lite, waAllowed, game, av, bday, target, share],
   ] = await Promise.all([
@@ -93,7 +95,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     ]),
     Promise.all([getFinance(today.slice(0, 7)), getFinToday(), getAccount(), getMyTeamTasks(today, tomorrow), getTeamState()]),
     Promise.all([afterTick(() => getMyTeamItems(today, todayJakarta(3))), getProjectDue(), getDueSoon(3), afterTick(() => getManagedAlerts(today)), getMyRunning()]),
-    Promise.all([afterTick(() => getAccQueue()), afterTick(() => getLateQueue())]),
+    Promise.all([afterTick(() => getAccQueue()), afterTick(() => getLateQueue()), getFlashback()]),
     Promise.all([getJourney(), getNextLesson(), getLastReview(), getEvents(), getTrial(), getSettings(), getMyAgenda(new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(`${todayJakarta(2)}T00:00:00+07:00`).toISOString())]),
     // Tampilan Sederhana (akun Gratis): hanya kartu dasar, ajakan Plus cukup satu kartu kecil.
     Promise.all([getConsistency(), getProfile(), countNewOrders(), isBusinessOwner(), hasShop(), getMyShop(), isLite(), canUseWaAssistant(), getGame(), getAvatarState(), getBirthday(), getTargetToday(), weekdayMon(today) === 4 ? myShare() : Promise.resolve(null)]),
@@ -429,6 +431,9 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
 
       {/* Jumat: kartu emas ajak teman (semua akun). */}
       {invite && journey.setupDone && !simple && <GoldInvite inv={invite} />}
+
+      {/* Kilas balik Linimasa (SQL 102): momen setahun/sebulan lalu. */}
+      <FlashbackCard items={flash} />
 
       {/* Target Harian dari mimpi (SQL 084): progres dari uang masuk usaha hari ini. */}
       {target && <TargetBar t={target} />}

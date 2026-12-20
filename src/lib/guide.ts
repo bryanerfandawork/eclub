@@ -306,6 +306,13 @@ export const GUIDE: GuideArticle[] = [
     kw: "tim team project organisasi undang anggota member karyawan kelompok sendiri pribadi pekerjaan ajak tim",
   },
   {
+    id: "linimasa", section: "aktivitas", title: "Linimasa ala Path", plan: "mix", href: "/tim/linimasa",
+    summary: "Ruang kecil untuk teman dekat (maks 150): bagikan momen, check-in lokasi asli, dan capaian. Ada di Aktivitas › tab Linimasa.",
+    steps: ["Buka Aktivitas, pilih tab Linimasa.", "Tab Teman: ketik username teman lalu Ajak (Plus). Ajakan dari teman: tekan Terima (semua paket).", "Tekan tombol + merah di kanan bawah. Pilih: Foto, Sama siapa, Check-in, Dengar/baca/nonton, Pikiran, atau Tidur/bangun.", "Check-in: izinkan lokasi. Muncul daftar tempat asli di sekitar Anda; pilih satu (tidak bisa diketik sendiri).", "Tambahkan perasaan, tandai teman, atau centang Hanya untuk saya bila ingin jadi kenangan pribadi.", "Teman memberi reaksi (5 wajah) dan komentar. Momen Anda menampilkan jumlah teman yang sudah melihat.", "Tab Momen saya › Momen otomatis: pilih capaian yang boleh muncul sendiri (mimpi tercapai, lulus langkah, mimpi baru, aktivitas baru). Ganti sampul juga di sini."],
+    tip: "Lokasi disimpan kasar (sekitar 1 km), angka uang tidak pernah tampil. Kilas balik momen setahun lalu muncul di Hari ini. Gratis: melihat, memberi reaksi, menerima ajakan. Plus: membagikan momen, komentar, mengajak teman. Pro AI: rangkuman bulanan AI.",
+    kw: "linimasa path timeline momen status check in lokasi gps tempat teman berteman ajak reaksi komentar foto musik lagu buku film tidur bangun kilas balik setahun lalu sampul",
+  },
+  {
     id: "tugas", section: "aktivitas", title: "Tugas, checklist & template", plan: "plus", href: "/tim",
     summary: "Susunan rapi: Aktivitas › Tahapan atau Area kerja › Tugas › Checklist.",
     steps: ["Buat Tahapan atau Area kerja.", "Tambah tugas: judul, penanggung jawab, tanggal mulai dikerjakan, dan deadline (deadline sama dengan atau sesudah tanggal mulai).", "Pecah jadi checklist, bisa per grup dan bukti per poin.", "Yang mengerjakan tekan tombol hijau Mulai kerjakan: timer berjalan, dan semua anggota melihat Sedang dikerjakan, siapa yang memulai, dan jamnya.", "Semua poin beres? Tekan Pekerjaan Selesai, tulis catatan pengerjaan, tambah bukti, dan jawab ada uang masuk/keluar. Baru tugasnya selesai (atau dikirim ke atasan untuk ACC).", "Tugas yang sudah selesai pindah sendiri ke tab Arsip besoknya. Perlu dibuka lagi? Tekan Ke aktif.", "Urutkan area kerja / tahapan dengan tombol ▲▼, atau Ubah › Jadikan paling atas.", "Simpan susunan sebagai template untuk dipakai lagi."],

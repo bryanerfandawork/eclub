@@ -36,6 +36,7 @@ import {
   ScanLine,
   Boxes,
   Calculator,
+  Clock3,
 } from "lucide-react";
 
 export type NavItem = {
@@ -69,6 +70,7 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
       { label: "Taman", href: "/dashboard", icon: Gamepad2 },
       { label: "Perjalanan 5 Langkah", href: "/journey", icon: Route },
       { label: "Aktivitas", href: "/tim", icon: FolderKanban, team: true },
+      { label: "Linimasa", href: "/tim/linimasa", icon: Clock3 },
       { label: "Acara", href: "/tim/acara", icon: CalendarClock },
     ],
   },
@@ -217,6 +219,7 @@ export const liteSidebarNav: { section: string; items: LiteItem[] }[] = [
       { label: "Mimpi Saya", href: "/goals", icon: Gem },
       { label: "Keuangan", href: "/keuangan", icon: Wallet },
       { label: "Aktivitas", href: "/tim", icon: FolderKanban, member: true },
+      { label: "Linimasa", href: "/tim/linimasa", icon: Clock3 },
       { label: "Cek Posisi", href: "/posisi", icon: Compass },
       { label: "Perjalanan 5 Langkah", href: "/journey", icon: Route },
       { label: "Belajar", href: "/learn", icon: GraduationCap },

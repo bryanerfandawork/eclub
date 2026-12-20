@@ -321,7 +321,7 @@ export function AppShell({
       </main>
 
       {/* Asisten Pro AI (disembunyikan sampai fitur AI dinyalakan, lihat aiConfigured). Member non-Pro melihat penjelasannya. */}
-      {ai && !lite && !pathname.startsWith("/asisten") && (
+      {ai && !lite && !pathname.startsWith("/asisten") && !pathname.startsWith("/tim/linimasa") && (
         <Link
           href="/asisten"
           data-tour="/asisten"

@@ -221,6 +221,7 @@ export default async function Home() {
     "Gaji karyawan + slip PDF otomatis ke HP karyawan",
     "Keuangan lengkap: usaha & keluarga tanpa batas, kas bersama, kekayaan bersih, laporan Excel & PDF",
     "Acara + undangan & pengingat HP, tersambung Google Calendar",
+    "Linimasa ala Path: bagikan momen, check-in lokasi asli & capaian ke 150 teman dekat",
     "Teman Tumbuh penuh: seluruh peta, Layar Mulai Hari, Toko Avatar, Tukar Koleksi & jalur emas Musim",
     "Game Doa & Afirmasi lengkap: dzikir 33x, doa harian, semua permainan & level + Laporan Amalan",
     "Mimpi, rencana harian & kebiasaan tanpa batas",
@@ -245,6 +246,7 @@ export default async function Home() {
     `Hari ini: ${lim("daily_action")} rencana/hari & ${lim("habits")} kebiasaan`,
     `Catat keuangan cukup diketik · ${lim("fin_pockets")} kantong, ${lim("fin_books")} buku usaha, ${lim("fin_debts")} tagihan`,
     freeProjText ? `Aktivitas sendiri + ${freeProjText}` : "Aktivitas sendiri + ikut aktivitas & acara yang mengundang Anda",
+    "Linimasa: lihat momen teman & beri reaksi",
     "Kartu Member + harga khusus member",
     "Rapor Mingguan, kelas gratis & komunitas",
   ];
@@ -256,6 +258,7 @@ export default async function Home() {
     { q: "Apakah EClub hanya untuk pengusaha?", a: "Tidak. EClub untuk siapa saja yang ingin bertumbuh: mahasiswa, karyawan, ibu rumah tangga, pengurus pengajian, freelancer, maupun pemilik usaha. Yang kami latih adalah pola pikir entrepreneur, dan kendaraannya bisa karier, usaha, investasi, atau gabungannya." },
     { q: "Apa itu Teman Tumbuh?", a: `Avatar kartun Anda di EClub. Setiap laporan harian (rencana, kebiasaan, syukur, lapor uang) jadi makanannya. Setiap kali diberi makan, avatar berterima kasih dengan kata-kata yang selalu berbeda, dan ekspresinya makin ceria sampai paling bahagia saat 4 laporan lengkap. Anda juga bisa bercerita ke avatar: ia membalas dengan empati, dan (Plus) ceritanya langsung jadi isian laporan. Ada 3 misi kecil setiap hari, poin, peti hadiah, level, lencana, dan Musim tiap 3 bulan. Avatar tumbuh dalam 12 tahap, dari bayi sampai sesepuh bijak, mengikuti konsistensi dan kemajuan mimpi Anda. Bolong sehari? Tidak apa-apa: targetnya ${WEEK_TARGET} dari 7 hari dengan ${WEEK_LIBUR} jatah libur. Avatar bergerak sendiri dan bisa Anda gerakkan; geser kartunya untuk melihat Kartu Karakter. Tantangan Tahunan langsung memberi daftar yang perlu dilakukan (Pro AI: saran langkah pribadi). Ada juga Game Doa & Afirmasi: ucapkan dzikir, doa, atau afirmasi, dan avatar ikut bermain. Plus membuka seluruh peta, gerakan salto/joget/terbang, Layar Mulai Hari, tukar poin di Toko Avatar, dan Tukar Koleksi antar member. Poin tidak bisa dibeli dengan uang dan tidak bisa diuangkan, jadi semuanya hasil konsisten.` },
     { q: "Siapa yang perlu Plus di Aktivitas?", a: `Aktivitas sendiri gratis untuk semua. Begitu butuh bantuan orang lain, tekan Ajak tim (Plus). Hanya pembuatnya yang perlu Plus: anggota, asisten, dan tamu undangan cukup akun gratis, tetap bisa mengerjakan tugas, menyalakan timer kerja, kirim bukti, dan ikut rapat. Unduh laporan PDF/PowerPoint khusus akun Plus (biasanya pemimpin timnya). Plus tahunan hingga ${teamY} anggota per aktivitas, bulanan hingga ${teamM}. Mimpi, keuangan, dan kebiasaan pribadi anggota tetap tidak terlihat.` },
+    { q: "Apa itu Linimasa?", a: `Ruang kecil untuk teman dekat di menu Aktivitas, terinspirasi Path: maks 150 teman. Bagikan pikiran, foto, check-in, sedang bersama siapa, lagu/buku/film, dan tidur/bangun lewat tombol +. Check-in hanya bisa memilih tempat asli di sekitar GPS Anda (dicek ulang oleh server), lokasi disimpan kasar. Capaian seperti mimpi tercapai atau lulus langkah bisa muncul otomatis, hanya yang Anda pilih, dan angka uang tidak pernah tampil. Teman memberi 5 reaksi dan komentar, dan Hari ini menampilkan kilas balik momen setahun lalu. Gratis: melihat, memberi reaksi, dan menerima ajakan berteman. Plus: membagikan momen, komentar, dan mengajak teman.${ai ? " Pro AI: rangkuman bulanan dari AI." : ""}` },
     { q: "Apa itu Game Doa & Afirmasi?", a: `Mini game di Taman Tumbuh. Pilih dzikir (Subhanallah, Alhamdulillah, Allahu Akbar 33x, dan lainnya), doa harian, atau afirmasi seperti "Aku bisa". Setiap kali Anda mengucapkannya, avatar melompat, memotong buah, atau memanah bintang. Tidak ada kalah: kalau diam, permainan menunggu. Selesai, muncul ayat penutup yang menenangkan dan Amalan Baik tercatat sebagai hari terisi + poin. Suara tidak direkam dan tidak dikirim ke server EClub, dan bacaan Arab tidak dinilai. Akun Gratis bisa melihat semua pilihannya; bermain khusus Plus ke atas, lengkap dengan semua bacaan, permainan, level, dan Laporan Amalan.${ai ? " Pro AI: afirmasi pribadi dari mimpi dan tugas Anda." : ""}` },
     ...(ai ? [{ q: "Apa itu EClub Pro AI?", a: `Keanggotaan ketiga yang berdiri sendiri: sudah berisi semua fitur Plus, ditambah asisten AI pribadi yang kenal mimpi, rencana, dan keuangan Anda. Cukup cerita, bicara, foto nota, atau balas WhatsApp, lalu AI menyiapkan catatannya dan Anda tinggal setuju. Pemakaiannya longgar untuk kebutuhan sehari-hari. Harganya ${rupiah(proM)}/bulan${promo ? " dengan kupon" : ""}. Setiap usulan AI baru tersimpan setelah Anda setujui.` }] : []),
     ...(promo ? [{ q: `Bagaimana cara dapat potongan ${coupon.pct}%?`, a: `Di halaman pembayaran, masukkan kode kupon dari teman Anda yang sudah member Plus. Belum punya? Pakai kode ${coupon.code}. Keduanya sama-sama memotong ${coupon.pct}% harga Plus${ai ? " maupun Pro AI" : ""}.` }] : []),
@@ -491,6 +494,7 @@ export default async function Home() {
           { t: "ACC atasan: hasil kerja dicek sebelum dianggap selesai", tier: tierOf("ws_approval") === "Plus" ? "Plus" : "Gratis + Plus" },
           { t: "Laporan PDF & PowerPoint sekali klik, terkirim otomatis", tier: tierOf("ws_report") === "Plus" ? "Plus" : "Gratis + Plus" },
           { t: "Catatan rapat yang langsung jadi tugas, acara + Google Calendar", tier: "Plus" },
+          { t: "Baru: Linimasa ala Path. Check-in lokasi asli, sama siapa, musik, foto & capaian otomatis untuk 150 teman dekat", tier: "Gratis + Plus" },
           { t: "Anggota tim cukup akun gratis", tier: "Gratis" },
         ]}
         cta={{ href: "/daftar?next=/tim", label: "Buat aktivitas pertama" }}
