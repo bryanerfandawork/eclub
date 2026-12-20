@@ -1,0 +1,134 @@
+import type { Gender } from "./avatar";
+
+/**
+ * Game Doa & Afirmasi (Amalan Baik) di Taman Tumbuh (Ridha, 19 Des 2026).
+ * Member mengucapkan dzikir/doa/afirmasi, setiap ucapan membuat avatar bergerak di mini game.
+ * - Suara dikenali oleh fitur bawaan browser/HP (Web Speech). Tidak direkam, tidak dikirim ke server EClub.
+ * - Bacaan Arab TIDAK dinilai: ucapan apa pun dengan panjang yang mirip dihitung satu.
+ * - Terlewat = narasi positif, tidak pernah "gagal".
+ * Paket (fitur amalan_game, Admin > Paket): Gratis 0 (Ridha 20 Des) = hanya melihat pilihan, main khusus Plus ke atas.
+ * Bila admin mengisi angka >0: Gratis boleh main item `free` + permainan Lompat level 1 sebanyak itu per hari.
+ * Plus = semua jenis, permainan, level, Laporan Amalan. Pro AI = afirmasi pribadi dari mimpi & tugas.
+ */
+
+export type AmalanKind = "dzikir" | "doa" | "afirmasi";
+export type GameKey = "lompat" | "buah" | "panah";
+
+export type AmalanItem = {
+  key: string;
+  kind: AmalanKind;
+  /** Teks Arab (dzikir & doa). */
+  ar?: string;
+  /** Teks yang dibaca (latin / kalimat afirmasi). */
+  latin: string;
+  arti?: string;
+  target: number;
+  /** Boleh dimainkan akun Gratis. */
+  free?: boolean;
+};
+
+export const KIND_LABEL: Record<AmalanKind, { label: string; emoji: string; desc: string }> = {
+  dzikir: { label: "Dzikir", emoji: "📿", desc: "Subhanallah, Alhamdulillah, Allahu Akbar, dan lainnya." },
+  doa: { label: "Doa harian", emoji: "🤲", desc: "Doa pendek sehari-hari, diulang supaya hafal." },
+  afirmasi: { label: "Afirmasi", emoji: "💪", desc: "Kalimat positif untuk diri sendiri." },
+};
+
+export const DZIKIR: AmalanItem[] = [
+  { key: "subhanallah", kind: "dzikir", ar: "سُبْحَانَ اللّٰهِ", latin: "Subhanallah", arti: "Maha Suci Allah", target: 33 },
+  { key: "alhamdulillah", kind: "dzikir", ar: "اَلْحَمْدُ لِلّٰهِ", latin: "Alhamdulillah", arti: "Segala puji bagi Allah", target: 33 },
+  { key: "allahuakbar", kind: "dzikir", ar: "اَللّٰهُ أَكْبَرُ", latin: "Allahu Akbar", arti: "Allah Maha Besar", target: 33 },
+  { key: "astaghfirullah", kind: "dzikir", ar: "أَسْتَغْفِرُ اللّٰهَ", latin: "Astaghfirullah", arti: "Aku memohon ampun kepada Allah", target: 33 },
+  { key: "tahlil", kind: "dzikir", ar: "لَا إِلٰهَ إِلَّا اللّٰهُ", latin: "Laa ilaaha illallah", arti: "Tiada Tuhan selain Allah", target: 33 },
+  { key: "shalawat", kind: "dzikir", ar: "اَللّٰهُمَّ صَلِّ عَلٰى مُحَمَّدٍ", latin: "Allahumma shalli 'ala Muhammad", arti: "Ya Allah, limpahkan rahmat kepada Nabi Muhammad", target: 10 },
+];
+
+export const DOA: AmalanItem[] = [
+  { key: "doa_dunia_akhirat", kind: "doa", ar: "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ", latin: "Rabbana atina fid-dunya hasanah wa fil-akhirati hasanah wa qina 'adzaban-nar", arti: "Ya Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, dan lindungilah kami dari siksa neraka", target: 3 },
+  { key: "doa_ilmu", kind: "doa", ar: "رَبِّ زِدْنِي عِلْمًا", latin: "Rabbi zidni 'ilma", arti: "Ya Tuhanku, tambahkanlah ilmu kepadaku", target: 7 },
+  { key: "doa_keluar_rumah", kind: "doa", ar: "بِسْمِ اللّٰهِ تَوَكَّلْتُ عَلَى اللّٰهِ، لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللّٰهِ", latin: "Bismillahi tawakkaltu 'alallah, laa hawla wa laa quwwata illa billah", arti: "Dengan nama Allah, aku bertawakal kepada Allah. Tiada daya dan kekuatan kecuali dengan Allah", target: 3 },
+  { key: "doa_makan", kind: "doa", ar: "اَللّٰهُمَّ بَارِكْ لَنَا فِيْمَا رَزَقْتَنَا وَقِنَا عَذَابَ النَّارِ", latin: "Allahumma barik lana fima razaqtana wa qina 'adzaban-nar", arti: "Ya Allah, berkahilah rezeki yang Engkau berikan kepada kami dan lindungilah kami dari siksa neraka", target: 3 },
+  { key: "doa_tidur", kind: "doa", ar: "بِاسْمِكَ اللّٰهُمَّ أَحْيَا وَبِاسْمِكَ أَمُوتُ", latin: "Bismika Allahumma ahya wa bismika amut", arti: "Dengan nama-Mu ya Allah aku hidup dan dengan nama-Mu aku mati", target: 3 },
+];
+
+/** Afirmasi tetap. Kalimat "Aku cantik/ganteng" mengikuti gender avatar. */
+export function afirmasiList(g: Gender): AmalanItem[] {
+  return [
+    { key: "af_bisa", kind: "afirmasi", latin: "Aku bisa", target: 10, free: true },
+    { key: "af_berharga", kind: "afirmasi", latin: "Aku berharga", target: 10, free: true },
+    { key: "af_rupa", kind: "afirmasi", latin: g === "P" ? "Aku cantik" : "Aku ganteng", target: 10, free: true },
+    { key: "af_bahagia", kind: "afirmasi", latin: "Aku layak bahagia", target: 10 },
+    { key: "af_rezeki", kind: "afirmasi", latin: "Rezekiku lancar dan berkah", target: 10 },
+    { key: "af_tenang", kind: "afirmasi", latin: "Aku tenang dan fokus", target: 10 },
+    { key: "af_konsisten", kind: "afirmasi", latin: "Aku konsisten setiap hari", target: 10 },
+  ];
+}
+
+/** Afirmasi dari data member: tugas/rencana hari ini & mimpi (Plus). */
+export function personalAfirmasi(tasks: string[], dreams: string[]): AmalanItem[] {
+  const clip = (s: string) => s.replace(/\s+/g, " ").trim().slice(0, 60);
+  return [
+    ...tasks.slice(0, 3).map((t, i) => ({ key: `af_tugas_${i}`, kind: "afirmasi" as const, latin: `Aku sukses mengerjakan ${clip(t)}`, target: 5 })),
+    ...dreams.slice(0, 2).map((d, i) => ({ key: `af_mimpi_${i}`, kind: "afirmasi" as const, latin: `Aku makin dekat dengan ${clip(d)}`, target: 5 })),
+  ];
+}
+
+export const GAMES: Record<GameKey, { label: string; emoji: string; desc: string; free?: boolean }> = {
+  lompat: { label: "Lompat", emoji: "🏃", desc: "Setiap ucapan, avatar melompati rintangan.", free: true },
+  buah: { label: "Potong buah", emoji: "🍉", desc: "Setiap ucapan, satu buah terbelah.", },
+  panah: { label: "Panah bintang", emoji: "🎯", desc: "Setiap ucapan, bintang melesat ke sasaran." },
+};
+export const GAME_KEYS = Object.keys(GAMES) as GameKey[];
+export const LEVELS = [
+  { n: 1, label: "Santai" },
+  { n: 2, label: "Cepat" },
+  { n: 3, label: "Kilat" },
+] as const;
+
+/** Ayat penutup yang menenangkan, sesuai jenis. */
+export const CLOSING: Record<AmalanKind, { ar: string; arti: string; src: string }> = {
+  dzikir: { ar: "أَلَا بِذِكْرِ اللّٰهِ تَطْمَئِنُّ الْقُلُوبُ", arti: "Ingatlah, hanya dengan mengingat Allah hati menjadi tenteram.", src: "QS Ar-Ra'd: 28" },
+  doa: { ar: "ادْعُونِي أَسْتَجِبْ لَكُمْ", arti: "Berdoalah kepada-Ku, niscaya akan Aku perkenankan bagimu.", src: "QS Ghafir: 60" },
+  afirmasi: { ar: "إِنَّ مَعَ الْعُسْرِ يُسْرًا", arti: "Sesungguhnya bersama kesulitan ada kemudahan.", src: "QS Al-Insyirah: 6" },
+};
+
+/** Narasi saat ucapan belum terdengar / rintangan terlewat. Selalu positif. */
+export const SOFT_LINES = [
+  "Tidak apa-apa, ucapkan lagi pelan-pelan 🌱",
+  "Hampir! Ayo coba lagi, aku menunggumu 😊",
+  "Santai saja, setiap ucapan tetap berarti.",
+  "Tarik napas, lalu ucapkan lagi ya.",
+  "Aku tetap semangat bersamamu!",
+];
+export const CHEER_LINES = ["Mantap!", "Masya Allah!", "Hebat!", "Terus!", "Keren!", "Lanjut!", "Bagus sekali!"];
+
+const norm = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+const words = (s: string) => (norm(s) ? norm(s).split(" ") : []);
+
+/**
+ * Berapa kali kalimat diucapkan dalam satu hasil pengenalan suara.
+ * Dzikir/doa (Arab): tidak dinilai, dihitung dari panjang ucapan (jumlah kata / jumlah kata kalimat).
+ * Afirmasi (Indonesia): kata-kata penting harus cukup mirip (longgar), lalu dihitung berapa kali muncul.
+ */
+export function countUtterances(transcript: string, item: Pick<AmalanItem, "kind" | "latin">): number {
+  const heard = words(transcript);
+  if (!heard.length) return 0;
+  const phrase = words(item.latin);
+  const per = Math.max(1, phrase.length);
+  if (item.kind !== "afirmasi") return Math.min(5, Math.max(1, Math.round(heard.length / per)));
+  const key = phrase.filter((w) => w.length > 2 && w !== "aku" && w !== "dan");
+  const need = key.length ? key : phrase;
+  const hits = need.filter((w) => heard.some((h) => h === w || (w.length > 4 && (h.startsWith(w.slice(0, 4)) || w.startsWith(h.slice(0, 4))))));
+  if (hits.length / need.length < 0.5) return 0;
+  const first = need[0];
+  const reps = heard.filter((h) => h === first || (first.length > 4 && h.startsWith(first.slice(0, 4)))).length;
+  return Math.min(5, Math.max(1, reps, Math.round(heard.length / per)));
+}
+
+export type AmalanReport = { days: { day: string; n: number }[]; total: number; byKind: Record<AmalanKind, number>; said: number };

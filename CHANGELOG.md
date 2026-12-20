@@ -4,6 +4,13 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.9.0 - 2026-12-20
+- Game Doa & Afirmasi di Taman Tumbuh (`/amalan`, SQL 100 `amalan_logs`). Mesin canvas 2D (`components/amalan/engine.ts`, requestAnimationFrame, latar 2.5D 3 lapis dirender sekali, kolam partikel, DPR maks 2). 3 permainan: Lompat, Potong buah, Panah bintang; level 1-3. Gerak avatar per tahap tumbuh (merangkak, jalan, lari); avatar memakai baju/hiasan Taman.
+- Suara: Web Speech API (`use-speech.ts`, id-ID, nyala ulang otomatis) + tombol tahan. Arab tidak dinilai (hitung dari panjang ucapan), afirmasi dicocokkan longgar. Audio tidak dikirim ke server EClub.
+- Tidak ada kalah: dunia menunggu saat diam, narasi lembut. Penutup: ayat sesuai jenis.
+- Amalan Baik ikut menghitung hari terisi (konsisten) + 5 poin untuk 3 permainan pertama per hari (`game_claims` amalan_1..3).
+- Paket `amalan_game`: Gratis 0 = hanya melihat pilihan (terkunci), Plus ke atas semua + Laporan Amalan 7 hari, Pro AI `/api/ai/afirmasi` (1 kredit, kuota ai_messages).
+
 ## 0.8.0 - 2026-12-20
 - Penggajian per bisnis (SQL 099): `payroll_staff`, `payroll_runs`, `payroll_slips` (total dihitung trigger dari `lines`), RLS ketat (pemilik / operator peran `gaji`; karyawan hanya slip sendiri yang sudah dibayar).
 - Saran tidak mengikat dari `payroll_suggest` (menit timer Aktivitas tim bisnis, tugas selesai, talangan belum diganti).

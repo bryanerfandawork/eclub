@@ -138,6 +138,14 @@ export default async function DashboardPage() {
                   front={<AvatarStage first={profile.full_name ? firstName : ""} plus={av.full} charLabel={charLabel} moves={shop.owned} a={a} mood={mood} line={moodLine(mood, a.name, profile.full_name ? firstName : "", hour, fed)} feed={feed} streak={cons.streak} weekFilled={cons.weekFilled} sky={skyOf(hour)} game={game.ready ? { level: game.level.level, title: game.level.title, pct: game.level.pct, points: game.points, missionsDone: game.missions.filter((m) => m.done).length, shields: cons.shields } : undefined} hat={!!bday} growth={growth} />}
                 />
                 <GrowUp a={a} stage={growth.stage} name={growth.name} emoji={growth.emoji} />
+                <Link href="/amalan" className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-gold to-[#E8B954] px-4 py-3 text-brand-deep shadow-lift">
+                  <span className="text-2xl">🤲</span>
+                  <span className="flex-1 text-sm">
+                    <b className="block text-base">Main Doa & Afirmasi</b>
+                    Ucapkan dzikir atau afirmasi, {a.name} ikut melompat.
+                  </span>
+                  <ArrowRight className="h-5 w-5 shrink-0" />
+                </Link>
                 {!av.full && (
                   <Link href="/fitur-plus" className="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 text-sm ring-1 ring-gold/40 hover:bg-white/15">
                     <span className="text-xl">🗺️</span>
