@@ -54,3 +54,19 @@ export async function getDiary() {
   }
   return { status, full, limit, used, entries, flashback };
 }
+
+/**
+ * Kilas Balik Diary untuk kartu di Hari ini (Plus). Hanya tanggal, TANPA isi catatan,
+ * jadi aman walau Diary terkunci atau HP dilihat orang lain.
+ */
+export async function diaryFlashbackHint(): Promise<string | null> {
+  if (isDemoMode || !(await diaryFull())) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("diary_active_days", { p_from: todayJakarta(-365) });
+  if (error || !data) return null;
+  const days = new Set((data as (string | { diary_active_days: string })[]).map((r) => (typeof r === "string" ? r : r.diary_active_days)));
+  if (days.has(todayJakarta(-365))) return "Setahun lalu";
+  if (days.has(todayJakarta(-30))) return "Sebulan lalu";
+  if (days.has(todayJakarta(-7))) return "Seminggu lalu";
+  return null;
+}

@@ -5,11 +5,17 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.12.0";
+export const APP_VERSION = "0.12.1";
 
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.12.1",
+    date: "2026-12-20",
+    title: "Diary makin terhubung",
+    points: ["Hari ini mengingatkan Kilas Balik Diary (seminggu, sebulan, setahun lalu) tanpa menampilkan isinya (Plus).", "Selesai bercerita ke Tumbu, ada tombol untuk melanjutkan cerita panjang di Diary."],
+  },
   {
     version: "0.12.0",
     date: "2026-12-20",
