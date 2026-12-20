@@ -73,6 +73,7 @@ export default async function FiturPlusPage() {
       title: "Lebih leluasa",
       note: "Batas paket gratis dibuka.",
       items: [
+        ["🤝", "Mimpi Bersama", "Ajak teman atau keluarga lewat username (sampai 10 orang per mimpi) untuk liburan, umrah, atau kado patungan. Tiap orang catat setoran & lokasi uangnya, lihat siapa sudah nabung berapa, patungan adil per bulan, dan langkah bersama. Akun Gratis tetap bisa diajak dan ikut menabung.", "/goals"],
         ["🎯", "Target Harian otomatis", "Target jualan dari mimpi jadi tugas setiap hari di Aktivitas usaha, progres terisi dari Kasir.", "/target"],
         ["🌅", "Layar Mulai Hari", "Setiap pagi Teman Tumbuh menyapa: tema hari itu, misi hari ini, api semangat, dan hadiah kejutan poin.", "/today"],
         ["🛍️", "Belanja di Toko Avatar", "Tukar poin dengan peci, mahkota, kacamata, baju (jersey, batik, jas), gerakan baru, dan barang koleksi untuk Teman Tumbuh.", "/avatar/toko"],

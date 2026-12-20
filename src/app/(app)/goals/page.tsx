@@ -1,18 +1,22 @@
 import Link from "next/link";
-import { CalendarDays, Gem, Plus } from "lucide-react";
+import { CalendarDays, Gem, Plus, Users } from "lucide-react";
 import { PageHeader, ProgressBar } from "@/components/ui";
 import { getDreams } from "@/lib/data";
 import { getLimit } from "@/lib/plans";
 import { isEmergency } from "@/lib/types";
 import { MoreDreams } from "@/components/more-dreams";
 import { compactRupiah, dreamProgress, tanggal } from "@/lib/format";
+import { getMySharedIds, getSharedWithMe } from "@/lib/shared-dreams";
+import { respondDream } from "@/app/actions/shared-dreams";
 
 export const metadata = { title: "Mimpi Saya" };
 
 const STATUS: Record<string, string> = { active: "Aktif", achieved: "Tercapai 🎉", paused: "Ditunda" };
 
 export default async function GoalsPage() {
-  const [dreams, limit] = await Promise.all([getDreams(), getLimit("dreams")]);
+  const [dreams, limit, withMe, sharedIds] = await Promise.all([getDreams(), getLimit("dreams"), getSharedWithMe(), getMySharedIds()]);
+  const invites = withMe.filter((d) => d.my_status === "pending");
+  const joined = withMe.filter((d) => d.my_status === "accepted");
   return (
     <>
       <PageHeader
@@ -25,6 +29,25 @@ export default async function GoalsPage() {
           </Link>
         }
       />
+      {invites.map((d) => (
+        <div key={d.id} className="card mb-4 flex flex-wrap items-center gap-3 border-gold p-4">
+          <Users className="h-5 w-5 shrink-0 text-gold" />
+          <p className="min-w-0 flex-1 text-sm">
+            <b className="text-heading">{d.owner_name}</b> mengajak Anda mewujudkan <b className="text-heading">{d.title}</b> bersama.
+          </p>
+          <Link href={`/goals/${d.id}`} className="text-sm font-semibold text-muted underline">Lihat</Link>
+          <form action={respondDream}>
+            <input type="hidden" name="dream_id" value={d.id} />
+            <input type="hidden" name="accept" value="1" />
+            <button className="btn-gold px-3 py-1.5 text-sm">Terima</button>
+          </form>
+          <form action={respondDream}>
+            <input type="hidden" name="dream_id" value={d.id} />
+            <input type="hidden" name="accept" value="0" />
+            <button className="btn-ghost px-3 py-1.5 text-sm">Tolak</button>
+          </form>
+        </div>
+      ))}
       {dreams.filter((d) => !isEmergency(d)).length === 1 && <MoreDreams canAdd={limit == null || limit > 1} />}
       {dreams.length === 0 ? (
         <div className="card flex flex-col items-center gap-3 px-6 py-16 text-center">
@@ -50,7 +73,7 @@ export default async function GoalsPage() {
               >
                 <div className="flex items-center justify-between">
                   <span className="rounded-full bg-gold-soft px-2.5 py-1 text-[11px] font-semibold text-heading">{d.category}</span>
-                  <span className="text-[11px] font-medium text-muted">{STATUS[d.status]}</span>
+                  <span className="text-[11px] font-medium text-muted">{sharedIds.has(d.id) ? "🤝 Bersama · " : ""}{STATUS[d.status]}</span>
                 </div>
                 <h2 className="mt-3 line-clamp-2 text-[17px] font-bold text-heading">{d.title}</h2>
                 {d.why && <p className="mt-1 line-clamp-2 text-sm text-muted">{d.why}</p>}
@@ -72,6 +95,33 @@ export default async function GoalsPage() {
             );
           })}
         </div>
+      )}
+      {joined.length > 0 && (
+        <>
+          <h2 className="mt-8 mb-3 flex items-center gap-2 font-bold text-heading">
+            <Users className="h-5 w-5 text-gold" /> Mimpi bersama teman
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {joined.map((d) => {
+              const p = dreamProgress(d.target_amount, d.saved_amount);
+              return (
+                <Link key={d.id} href={`/goals/${d.id}`} className="card flex flex-col p-5 transition hover:-translate-y-0.5 hover:shadow-lift">
+                  <span className="text-[11px] font-medium text-muted">🤝 dari {d.owner_name}</span>
+                  <h3 className="mt-2 line-clamp-2 text-[17px] font-bold text-heading">{d.title}</h3>
+                  <div className="mt-auto pt-4">
+                    <div className="mb-1.5 flex justify-between text-xs">
+                      <span className="text-muted">
+                        {compactRupiah(d.saved_amount)} {d.target_amount ? `/ ${compactRupiah(d.target_amount)}` : ""}
+                      </span>
+                      <span className="font-semibold text-heading">{p}%</span>
+                    </div>
+                    <ProgressBar value={p} />
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </>
       )}
     </>
   );

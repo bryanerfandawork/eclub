@@ -198,6 +198,12 @@ async function getDreamFundsRaw(): Promise<Map<string, Earmark[]>> {
     cur.amount += Number(r.amount);
     sum.set(k, cur);
   }
+  // Mimpi Bersama (SQL 106): judul mimpi milik teman tidak terbaca langsung, ambil lewat fungsi.
+  if ([...sum.values()].some((e) => e.title === "Mimpi" && e.amount > 0)) {
+    const { data: sh } = await supabase.rpc("dreams_shared_with_me");
+    const t = new Map(((sh ?? []) as { id: string; title: string }[]).map((d) => [d.id, d.title]));
+    for (const e of sum.values()) if (t.has(e.dream_id)) e.title = `🤝 ${t.get(e.dream_id)}`;
+  }
   for (const e of sum.values()) if (e.amount > 0) out.set(e.pocket_id, [...(out.get(e.pocket_id) ?? []), { dream_id: e.dream_id, title: e.title, amount: e.amount }]);
   return out;
 }

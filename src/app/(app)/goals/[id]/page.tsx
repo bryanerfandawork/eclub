@@ -9,24 +9,39 @@ import { dreamProgress, monthsUntil, rupiah, tanggal, todayJakarta } from "@/lib
 import { AddActionForm, AddSavingForm, SetTargetForm } from "./client";
 import { MoreDreams } from "@/components/more-dreams";
 import { getLimit } from "@/lib/plans";
+import { EMERGENCY_CAT } from "@/lib/types";
+
+const isEmergencyDream = (c: string) => c === EMERGENCY_CAT;
 import { getPockets } from "@/lib/finance-server";
 import { DreamLinks } from "@/components/links/dream-links";
 import { QuickPlan } from "@/components/links/quick-plan";
+import { getSharedView, myId } from "@/lib/shared-dreams";
+import { SharedDreamPage, SharedPanel } from "@/components/dreams/shared-panel";
+import { getAccount, isAdmin } from "@/lib/plans";
 
 export default async function DreamDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ pertama?: string }> }) {
   const { id } = await params;
   const first = (await searchParams).pertama === "1";
   const limit = first ? await getLimit("dreams") : null;
-  const result = await getDream(id);
-  if (!result) notFound();
+  const [result, shared, me, account, pockets, shareLimit] = await Promise.all([getDream(id), getSharedView(id), myId(), getAccount(), getPockets(), getLimit("dream_share")]);
+  const isPro = account.tier === "pro" || isAdmin(account.role);
+  const myPockets = pockets.filter((pk) => pk.own !== false).map((pk) => ({ id: pk.id, name: pk.name }));
+  // Mimpi milik teman (saya anggota / baru diajak): tampilan khusus Mimpi Bersama.
+  if (!result) {
+    if (shared && shared.role !== "owner") return <SharedDreamPage v={shared} me={me} pockets={myPockets} isPro={isPro} />;
+    notFound();
+  }
   const { dream: d, actions } = result;
+  const isShared = (shared?.members.length ?? 0) > 1;
+  const byWho = new Map((shared?.actions ?? []).map((a) => [a.id, a.done_by]));
+  const canInvite = isAdmin(account.role) || shareLimit == null || shareLimit > 0;
 
   const p = dreamProgress(d.target_amount, d.saved_amount);
   const months = monthsUntil(d.target_date);
   const remaining = Math.max(0, (d.target_amount ?? 0) - d.saved_amount);
   const perMonth = d.target_amount && months ? Math.ceil(remaining / months) : null;
   const doneCount = actions.filter((a) => a.done).length;
-  const kept = (await getPockets()).flatMap((pk) => (pk.earmarks ?? []).filter((e) => e.dream_id === d.id).map((e) => ({ name: pk.name, amount: e.amount })));
+  const kept = pockets.flatMap((pk) => (pk.earmarks ?? []).filter((e) => e.dream_id === d.id).map((e) => ({ name: pk.name, amount: e.amount })));
 
   return (
     <>
@@ -109,7 +124,10 @@ export default async function DreamDetailPage({ params, searchParams }: { params
                     )}
                   </button>
                 </form>
-                <span className={`flex-1 text-[15px] ${a.done ? "text-muted line-through" : "text-ink"}`}>{a.title}</span>
+                <span className={`flex-1 text-[15px] ${a.done ? "text-muted line-through" : "text-ink"}`}>
+                  {a.title}
+                  {isShared && a.done && byWho.get(a.id) && <span className="ml-1 text-xs text-muted">· {byWho.get(a.id)}</span>}
+                </span>
                 {!a.done && d.status === "active" && <QuickPlan compact title={a.title} date={todayJakarta()} dreamId={d.id} label="Kerjakan hari ini" />}
                 <form action={deleteAction} data-confirm="Yakin hapus langkah ini?">
                   <input type="hidden" name="id" value={a.id} />
@@ -126,7 +144,10 @@ export default async function DreamDetailPage({ params, searchParams }: { params
         </section>
 
         <aside className="space-y-5 lg:col-span-2">
-          {d.target_amount ? (
+          {d.status !== "achieved" && !isEmergencyDream(d.category) && (
+            <SharedPanel v={shared} dreamId={d.id} me={me} canInvite={canInvite} limit={isAdmin(account.role) ? null : shareLimit} pockets={myPockets} isPro={isPro} />
+          )}
+          {d.target_amount && !isShared ? (
             <section className="card p-5 lg:p-6">
               <h2 className="font-bold text-heading">Catat tabungan</h2>
               <p className="mt-1 text-sm text-muted">Sisa {rupiah(remaining)} lagi.</p>

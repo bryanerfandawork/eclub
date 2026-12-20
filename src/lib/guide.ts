@@ -178,6 +178,13 @@ export const GUIDE: GuideArticle[] = [
     kw: "dream goal cita cita impian target tujuan tabungan",
   },
   {
+    id: "mimpi-bersama", section: "mimpi", title: "Mimpi Bersama (bareng teman)", plan: "mix", href: "/goals",
+    summary: "Wujudkan mimpi bareng teman atau keluarga: liburan, umrah, kado patungan. Tiap orang catat setorannya sendiri.",
+    steps: ["Buka mimpi Anda, lihat kartu Mimpi bersama.", "Tulis @username teman, tekan Ajak. Bisa lebih dari satu orang.", "Teman membuka lonceng atau menu Mimpi, lalu tekan Terima.", "Masing-masing tekan Catat setoran: isi nominal, pilih kantong sendiri atau tulis di mana uangnya (mis. BCA, celengan).", "Lihat siapa sudah menabung berapa, saran patungan per orang per bulan, dan centang langkah bersama."],
+    tip: "Gratis: bisa diajak & ikut menabung. Plus: mengajak sampai 10 teman per mimpi. Pro AI: tanpa batas + Saran patungan AI. Setoran yang memakai kantong sendiri ikut ditandai 🐷 di Keuangan. Salah catat? Pilih Ambil kembali. Pemilik bisa mengeluarkan anggota; anggota bisa keluar sendiri (setorannya tetap tercatat).",
+    kw: "mimpi bersama patungan teman keluarga liburan umrah kolaborasi ajak nabung bareng",
+  },
+  {
     id: "my-life", section: "mimpi", title: "My Life: dokumen hidup", plan: "free", href: "/my-life",
     summary: "Satu halaman berisi definisi sukses, nilai, visi 10 tahun, dan prioritas.",
     steps: ["Buka Menu › My Life, tekan Ubah.", "Tulis definisi sukses versi Anda.", "Pilih 5 nilai hidup, tulis visi dan 3 prioritas.", "Tekan Cetak / PDF bila ingin ditempel."],
