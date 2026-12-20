@@ -9,6 +9,10 @@ Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasa
 - 7 kertas (`lib/diary.ts`): Bergaris & Polos gratis; Titik, Kotak, Lawas, Pastel, Malam = Plus. Paket `diary` (Gratis 20 catatan/bulan, Plus/Pro tanpa batas). Plus: cari, sematkan, Kilas Balik (7/30/365 hari lalu), Simpan ke Jurnal Syukur, Bagikan ke Linimasa (salinan teks lewat `postMoment`, dengan konfirmasi). Semua paket: Jadikan rencana besok (`addDaily`, ikut batas). Pro AI: tautan `/asisten?mode=cerita|jurnal&q=`.
 - Terhubung: hari terisi (`getConsistency` lewat `diary_active_days`), poin `game_claims.kind='diary'` +2 sekali/hari, menu (5 · Evaluasi + Tampilan Sederhana), kartu di Hari ini & Jurnal Syukur, Pusat Informasi, /fitur-plus, landing (Teman Tumbuh, daftar Gratis/Plus, FAQ data aman), `all-in-one.ts`.
 
+## 0.11.3 - 2026-12-20
+- `/lengkapi`: kolom wajib "Pilih username" (terisi username otomatis, bisa diganti); `completeOnboarding` memanggil RPC `set_my_username` (aturan 3-20 huruf kecil/angka/titik/garis bawah, unik).
+- Ajakan berteman Linimasa: notifikasi HP (`pushTlFriend` di `lib/team-notify.ts`, hanya bila baris `tl_friends` benar-benar ada) saat diajak dan saat diterima; kartu "Ajakan berteman di Linimasa" + Terima/Tolak di Hari ini (`getTlInvites`, `components/linimasa/invite-card.tsx`). Tanpa SQL.
+
 ## 0.11.2 - 2026-12-20
 - Check-in: `CHECKIN_RADIUS` 1000 m untuk daftar, pencarian, verifikasi (+100 m toleransi). Kunci POI lebih banyak (craft, healthcare, historic, place, sport), jenis dalam bahasa Indonesia, Nominatim reverse juga dipakai bila tempat < 3. Pencarian `?q=` (Overpass `name~` + Nominatim `search` bounded viewbox), debounce 450 ms; batas 60 permintaan/10 menit per IP.
 - Editor potong foto (`components/linimasa/cropper.tsx`): geser, slider/cubit zoom, OK menghasilkan WEBP 1600x700 (sampul) / 512x512 (profil).

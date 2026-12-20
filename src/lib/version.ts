@@ -17,6 +17,12 @@ export const RELEASES: Release[] = [
     points: ["Menu baru Diary: tulis bebas cerita dan keluh kesah, lengkap dengan hari, tanggal, jam, dan suasana hati.", "Kunci dengan PIN. Saat terkunci, isinya tidak bisa dibuka siapa pun walau HP dipinjam.", "Pilih desain kertas: bergaris, polos, titik-titik, kotak, kertas lawas, pastel, atau malam.", "Catatan bisa diubah, dihapus, dijadikan rencana besok, disimpan ke Jurnal Syukur, atau dibagikan ke Linimasa bila Anda mau.", "Menulis Diary ikut mengisi hari Anda dan memberi poin Teman Tumbuh."],
   },
   {
+    version: "0.11.3",
+    date: "2026-12-20",
+    title: "Username saat daftar & ajakan teman",
+    points: ["Akun baru langsung memilih username di langkah Lengkapi data diri. Username dipakai teman untuk mengajak Anda.", "Ajakan berteman Linimasa kini masuk lonceng dan notifikasi HP, plus kartu Terima / Tolak di Hari ini."],
+  },
+  {
     version: "0.11.2",
     date: "2026-12-20",
     title: "Check-in lebih lengkap & atur foto",

@@ -106,3 +106,19 @@ export async function getFlashback(): Promise<Flashback[]> {
   if (error) return [];
   return (data ?? []) as Flashback[];
 }
+
+export type TlInvite = { id: string; name: string; username: string | null };
+
+/** Ajakan berteman yang menunggu jawaban saya (untuk kartu di Hari ini). Ringan: 2 kueri kecil. */
+export async function getTlInvites(): Promise<TlInvite[]> {
+  if (isDemoMode) return [];
+  const { user } = await getMe();
+  if (!user) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("tl_friends").select("user_id").eq("friend_id", user.id).eq("status", "pending").order("created_at", { ascending: false }).limit(5);
+  if (error || !data?.length) return [];
+  const ids = data.map((r) => r.user_id as string);
+  const { data: ppl } = await supabase.rpc("tl_people", { p_ids: ids });
+  const map = new Map(((ppl ?? []) as { id: string; full_name: string | null; username: string | null }[]).map((p) => [p.id, p]));
+  return ids.map((id) => ({ id, name: map.get(id)?.full_name || map.get(id)?.username || "Seseorang", username: map.get(id)?.username ?? null }));
+}

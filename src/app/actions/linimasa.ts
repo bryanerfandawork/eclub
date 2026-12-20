@@ -216,6 +216,18 @@ export async function requestFriend(username: string): Promise<TlResult> {
   if (error) return { ok: false, error: friendly(error.message) };
   done();
   const r = data as string;
+  if (r === "sent" || r === "accepted") {
+    const { user } = await getMe();
+    if (user) {
+      const name = await myName(user.id);
+      const { pushTlFriend } = await import("@/lib/team-notify");
+      pushTlFriend(
+        r === "sent"
+          ? { from: user.id, toUsername: u, status: "pending", title: "Ajakan berteman", body: `${name} ingin berteman di Linimasa. Terima atau tolak?`, url: "/tim/linimasa?tab=teman" }
+          : { from: user.id, toUsername: u, status: "accepted", title: "Ajakan berteman diterima", body: `${name} sekarang berteman dengan Anda di Linimasa.`, url: "/tim/linimasa" },
+      );
+    }
+  }
   return { ok: true, info: r === "accepted" ? "Sekarang kalian berteman." : r === "exists" ? "Sudah berteman atau ajakan sudah terkirim." : "Ajakan terkirim. Menunggu diterima." };
 }
 
@@ -225,7 +237,21 @@ export async function respondFriend(from: string, accept: boolean): Promise<TlRe
   const { error } = await supabase.rpc("tl_respond", { p_from: from, p_accept: accept });
   if (error) return { ok: false, error: friendly(error.message) };
   done();
+  if (accept) {
+    const { user } = await getMe();
+    if (user) {
+      const name = await myName(user.id);
+      const { pushTlFriend } = await import("@/lib/team-notify");
+      pushTlFriend({ from: user.id, to: from, status: "accepted", title: "Ajakan berteman diterima", body: `${name} sekarang berteman dengan Anda di Linimasa.`, url: "/tim/linimasa" });
+    }
+  }
   return { ok: true };
+}
+
+async function myName(id: string) {
+  const supabase = await createClient();
+  const { data } = await supabase.from("profiles").select("full_name, username").eq("id", id).maybeSingle();
+  return ((data?.full_name as string) || (data?.username as string) || "Teman").split(" ").slice(0, 2).join(" ");
 }
 
 export async function unfriend(other: string): Promise<TlResult> {
