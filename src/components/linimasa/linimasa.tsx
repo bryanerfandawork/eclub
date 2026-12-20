@@ -7,6 +7,7 @@ import { Camera, Crown, Loader2, MapPin, MessageCircle, Music, Moon, Plus, Spark
 import { toast } from "@/components/toast";
 import { askConfirm } from "@/components/confirm";
 import { shrink } from "@/components/shop/image-upload";
+import { Cropper } from "@/components/linimasa/cropper";
 import { addComment, checkIn, deleteComment, deleteMoment, markSeen, postMoment, react, requestFriend, respondFriend, saveAutoKinds, unfriend, uploadTlPhoto, type MomentInput } from "@/app/actions/linimasa";
 import type { LinimasaState } from "@/lib/linimasa-server";
 import { AUTO_KINDS, FEELINGS, FRIEND_MAX, KIND_STYLE, MEDIA, REACTIONS, ago, feelingOf, osmTile, partOfDay, reactionEmoji, type MediaType, type Moment, type Person, type Place, type ReactionKey } from "@/lib/linimasa";
@@ -367,21 +368,27 @@ function MomentCard({ m, people, me, full, setMoments }: { m: Moment; people: Re
 function PhotoButton({ kind, full, onDone, onLocked, children }: { kind: "cover" | "avatar"; full: boolean; onDone: () => void; onLocked: () => void; children?: React.ReactNode }) {
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
+  const [pick, setPick] = useState<File | null>(null);
   return (
     <>
-      <input ref={ref} type="file" accept="image/*" hidden onChange={async (e) => {
+      <input ref={ref} type="file" accept="image/*" hidden onChange={(e) => {
         const f = e.target.files?.[0];
-        if (!f) return;
-        setBusy(true);
-        const fd = new FormData();
-        fd.append("file", await shrink(f, kind === "cover" ? 1600 : 512));
-        fd.append("kind", kind);
-        const r = await uploadTlPhoto(fd);
-        setBusy(false);
         if (ref.current) ref.current.value = "";
-        if (r.error) toast(r.error, "error");
-        else onDone();
+        if (f) setPick(f);
       }} />
+      {pick && (
+        <Cropper file={pick} kind={kind} onCancel={() => setPick(null)} onDone={async (cropped) => {
+          setBusy(true);
+          const fd = new FormData();
+          fd.append("file", cropped);
+          fd.append("kind", kind);
+          const r = await uploadTlPhoto(fd);
+          setBusy(false);
+          if (r.error) return void toast(r.error, "error");
+          setPick(null);
+          onDone();
+        }} />
+      )}
       {kind === "avatar" ? (
         <button type="button" onClick={() => (full ? ref.current?.click() : onLocked())} className="relative shrink-0" aria-label="Ganti foto profil">
           {children}
@@ -524,6 +531,21 @@ function Composer({ kind, st, people, me, moments, onClose, onDone }: { kind: Ex
   const [area, setArea] = useState<{ ref: string; name: string; city: string | null } | null>(null);
   const [place, setPlace] = useState<{ ref: string; name: string } | null>(null);
   const [geoErr, setGeoErr] = useState<string | null>(null);
+  const [q, setQ] = useState("");
+  const [found, setFound] = useState<Place[] | null>(null);
+  const [searching, setSearching] = useState(false);
+
+  // Cari tempat dari ketikan (tetap hanya dalam radius sekitar 1 km dari GPS).
+  useEffect(() => {
+    if (!geo || q.trim().length < 2) return setFound(null);
+    const t = setTimeout(async () => {
+      setSearching(true);
+      const r = await fetch(`/api/linimasa/tempat?lat=${geo.lat}&lng=${geo.lng}&q=${encodeURIComponent(q.trim())}`).then((x) => x.json()).catch(() => ({ error: "x" }));
+      setSearching(false);
+      setFound(r.error ? [] : (r.places ?? []));
+    }, 450);
+    return () => clearTimeout(t);
+  }, [q, geo]);
 
   const lastSleep = moments.find((m) => m.user_id === me && (m.kind === "sleep" || m.kind === "wake"));
   const sleeping = lastSleep?.kind === "sleep" && Date.now() - new Date(lastSleep.created_at).getTime() < 16 * 3600_000;
@@ -601,20 +623,23 @@ function Composer({ kind, st, people, me, moments, onClose, onDone }: { kind: Ex
                   <p className="flex items-center gap-2 text-sm text-muted"><Loader2 className="h-4 w-4 animate-spin" /> Mencari tempat di sekitar Anda…</p>
                 ) : (
                   <>
-                    <p className="mb-2 text-xs text-muted">Hanya tempat di sekitar lokasi asli Anda (GPS ±{geo?.acc} m). Tidak bisa diketik sendiri.</p>
-                    <div className="max-h-56 space-y-1 overflow-y-auto">
-                      {area && (
+                    <p className="mb-2 text-xs text-muted">Tempat dalam radius ±1 km dari lokasi asli Anda (GPS ±{geo?.acc} m), urut dari yang terdekat.</p>
+                    <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari tempat di sekitar (mis. masjid, kopi)…" maxLength={40} className="input mb-2 py-2 text-sm" />
+                    {searching && <p className="mb-1 flex items-center gap-1 text-xs text-muted"><Loader2 className="h-3 w-3 animate-spin" /> Mencari…</p>}
+                    <div className="max-h-64 space-y-1 overflow-y-auto">
+                      {!found && area && (
                         <button type="button" onClick={() => setPlace({ ref: area.ref, name: area.name })} className={`flex w-full items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm ${place?.ref === area.ref ? "border-brand bg-brand/5" : "border-line"}`}>
                           <MapPin className="h-4 w-4 text-emerald-600" /> <span className="flex-1"><b className="text-heading">{area.name}</b>{area.city && <span className="text-muted"> · {area.city}</span>}</span> <span className="text-[11px] text-muted">wilayah</span>
                         </button>
                       )}
-                      {places.map((p) => (
+                      {(found ?? places).map((p) => (
                         <button key={p.ref} type="button" onClick={() => setPlace({ ref: p.ref, name: p.name })} className={`flex w-full items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm ${place?.ref === p.ref ? "border-brand bg-brand/5" : "border-line"}`}>
                           <span className="flex-1"><b className="text-heading">{p.name}</b> <span className="text-xs text-muted">· {p.type.replace(/_/g, " ")}</span></span>
-                          <span className="text-[11px] text-muted">{p.dist} m</span>
+                          <span className="text-[11px] text-muted">{p.dist >= 1000 ? `${(p.dist / 1000).toFixed(1).replace(".", ",")} km` : `${p.dist} m`}</span>
                         </button>
                       ))}
-                      {places.length === 0 && !area && <p className="text-sm text-muted">Belum ada tempat bernama di sekitar sini.</p>}
+                      {found && found.length === 0 && !searching && <p className="text-sm text-muted">Tidak ketemu di sekitar sini. Coba kata lain, atau pilih wilayah.</p>}
+                      {!found && places.length === 0 && !area && <p className="text-sm text-muted">Belum ada tempat bernama di sekitar sini.</p>}
                     </div>
                   </>
                 )}

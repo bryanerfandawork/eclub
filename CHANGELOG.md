@@ -4,6 +4,10 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.11.2 - 2026-12-20
+- Check-in: `CHECKIN_RADIUS` 1000 m untuk daftar, pencarian, verifikasi (+100 m toleransi). Kunci POI lebih banyak (craft, healthcare, historic, place, sport), jenis dalam bahasa Indonesia, Nominatim reverse juga dipakai bila tempat < 3. Pencarian `?q=` (Overpass `name~` + Nominatim `search` bounded viewbox), debounce 450 ms; batas 60 permintaan/10 menit per IP.
+- Editor potong foto (`components/linimasa/cropper.tsx`): geser, slider/cubit zoom, OK menghasilkan WEBP 1600x700 (sampul) / 512x512 (profil).
+
 ## 0.11.1 - 2026-12-20
 - Menu Aktivitas membuka `/tim/linimasa` (pilihan Ridha); highlight menu tetap di semua `/tim`.
 - SQL 103: `tl_settings.avatar_path` (foto profil Linimasa, terlihat teman), `tl_covers` kini juga mengembalikan avatar; momen otomatis `syukur` (trigger `gratitude_entries`, isi ikut diperbarui, dilewati bila sudah membagikan momen "bersyukur") dan `kebiasaan` (semua kebiasaan aktif hari ini dicentang).
