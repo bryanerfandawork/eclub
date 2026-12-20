@@ -14,7 +14,7 @@ import type { Gender } from "./avatar";
 export type AmalanKind = "dzikir" | "doa" | "afirmasi";
 /** islam = dzikir, doa & afirmasi; umum = afirmasi positif saja (untuk semua keyakinan). */
 export type AmalanMode = "islam" | "umum";
-export type GameKey = "lompat" | "buah" | "panah";
+export type GameKey = "lompat" | "buah" | "panah" | "bintang" | "terbang";
 
 export type AmalanItem = {
   key: string;
@@ -86,6 +86,8 @@ export const GAMES: Record<GameKey, { label: string; emoji: string; desc: string
   lompat: { label: "Lompat", emoji: "🏃", desc: "Setiap ucapan, avatar melompati rintangan.", free: true },
   buah: { label: "Potong buah", emoji: "🍉", desc: "Setiap ucapan, satu buah terbelah.", },
   panah: { label: "Panah balon", emoji: "🎈", desc: "Setiap ucapan, bintang melesat memecahkan balon." },
+  bintang: { label: "Tangkap bintang", emoji: "⭐", desc: "Setiap ucapan, satu bintang jatuh dan avatar menangkapnya." },
+  terbang: { label: "Balon terbang", emoji: "☁️", desc: "Setiap ucapan, balon bertambah dan avatar terbang makin tinggi." },
 };
 export const GAME_KEYS = Object.keys(GAMES) as GameKey[];
 export const LEVELS = [

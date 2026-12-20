@@ -4,6 +4,9 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.13.0 - 2026-12-20
+- Game Doa & Afirmasi: 2 permainan baru di `AmalanEngine` + `GAMES` (`bintang` Tangkap bintang, `terbang` Balon terbang). Bintang: kolam 8 bintang, avatar meluncur ke bintang terbawah, keranjang emas, latar malam. Terbang: `altT/altS` naik 1 per ucapan, balon +1 (maks 9), bukit turun, awan berlapis. Respons instan (efek di `hit()`), tanpa kalah, kolam objek tetap (tanpa alokasi per frame). Kunci baru lolos regex `game` di SQL 100, jadi tanpa SQL. Poin tetap `AMALAN_POINTS`. Gratis: terkunci (hanya Lompat gratis). Landing, FAQ, /fitur-plus, `plans.ts`, panduan (`guide.ts`) disinkronkan.
+
 ## 0.12.2 - 2026-12-20
 - Game Doa & Afirmasi: `use-speech` pakai `interimResults` + kunci per hasil (`sesi-indeks`); ucapan dihitung dari hasil sementara dan sisanya ditambah saat hasil final, jadi avatar bergerak seketika tanpa hitung ganda. Tanpa SQL.
 

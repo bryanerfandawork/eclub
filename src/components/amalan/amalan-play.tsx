@@ -262,7 +262,7 @@ export function AmalanPlay(p: Props) {
       <section>
         <h2 className="mb-2 text-sm font-bold text-ink">2. Pilih permainan</h2>
         <GamePreview a={p.a} game={game} level={level} />
-        <div className="mt-2 grid grid-cols-3 gap-2">
+        <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-5">
           {GAME_KEYS.map((g) => {
             const ok = canGame(g);
             return (
@@ -275,7 +275,7 @@ export function AmalanPlay(p: Props) {
             );
           })}
         </div>
-        <p className="mt-1.5 text-xs text-muted">{GAMES[game].desc} Lebih banyak permainan segera hadir.</p>
+        <p className="mt-1.5 text-xs text-muted">{GAMES[game].desc}</p>
         <div className="mt-3 flex items-center gap-2">
           <span className="text-xs font-semibold text-muted">Level:</span>
           {LEVELS.map((l) => (
