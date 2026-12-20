@@ -24,6 +24,7 @@ import { Logo } from "./logo";
 import { StepBar, StepNext } from "./step-bar";
 import { liteMobileNav, liteSidebarNav, mobileNav, sidebarNav, simpleMobileNav, simpleSidebarNav } from "./nav-config";
 import { signOut } from "@/app/actions/auth";
+import { AmalanReminderPopup } from "./amalan/reminder";
 import { WelcomeTour } from "./help/welcome-tour";
 import { MenuSheet, MenuStrip, MenuUsageTracker, openMenu } from "./menu-sheet";
 
@@ -109,6 +110,7 @@ export function AppShell({
         <NavProgress />
         <Toaster first={name === "Sahabat EClub" ? "" : name.trim().split(/\s+/)[0]} />
         <WelcomeTour auto={tour} lite={lite} name={name} />
+        <AmalanReminderPopup />
       </Suspense>
       <FormBusy />
       <ConfirmHost />

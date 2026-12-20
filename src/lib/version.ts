@@ -5,11 +5,17 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.15.1";
+export const APP_VERSION = "0.15.2";
 
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.15.2",
+    date: "2026-12-20",
+    title: "Filter notifikasi & pengingat afirmasi",
+    points: ["Di lonceng ada pilihan Semua atau Belum dibaca, jadi yang perlu dibaca mudah ditemukan.", "Tiap pagi dan sore, saat membuka aplikasi, muncul pengingat kecil untuk main Doa & Afirmasi. Kalau sudah main di pagi atau sore itu, pengingat tidak muncul lagi."],
+  },
   {
     version: "0.15.1",
     date: "2026-12-20",
