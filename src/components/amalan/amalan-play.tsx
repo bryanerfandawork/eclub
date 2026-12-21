@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { Lock, Mic, MicOff, Play, Sparkles } from "lucide-react";
+import { Hand, Lock, Mic, MicOff, Play, Sparkles } from "lucide-react";
 import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
 import { toast } from "@/components/toast";
 import { saveAmalan, setAmalanMode } from "@/app/actions/amalan";
@@ -17,6 +17,7 @@ import {
   DZIKIR,
   GAMES,
   GAME_KEYS,
+  INPUT_LABEL,
   KIND_LABEL,
   LEVELS,
   SOFT_LINES,
@@ -28,8 +29,10 @@ import {
   type AmalanMode,
   type AmalanReport,
   type GameKey,
+  type InputMode,
 } from "@/lib/amalan";
 import { AmalanEngine, type FinishKind } from "./engine";
+import { Tasbih } from "./tasbih";
 import { useSpeech } from "./use-speech";
 
 type Props = {
@@ -49,6 +52,13 @@ type Props = {
 const pick = (l: string[]) => l[Math.floor(Math.random() * l.length)];
 
 const MODE_KEY = "eclub_amalan_mode";
+const INPUT_KEY = "eclub_amalan_input";
+
+function speechOk() {
+  if (typeof window === "undefined") return false;
+  const w = window as unknown as Record<string, unknown>;
+  return !!(w.SpeechRecognition ?? w.webkitSpeechRecognition);
+}
 
 /** Gambar avatar (dengan baju & hiasan Taman) dari SVG TemanTumbuh, dipakai mesin canvas. */
 function AvatarSprite({ a, onImage }: { a: AvatarConfig; onImage: (img: HTMLImageElement | null) => void }) {
@@ -130,6 +140,20 @@ export function AmalanPlay(p: Props) {
   const [sel, setSel] = useState<AmalanItem | null>(null);
   const [playing, setPlaying] = useState(false);
   const [played, setPlayed] = useState(p.playedToday);
+  const [input, setInputState] = useState<InputMode>("suara");
+  const [canVoice, setCanVoice] = useState(true);
+
+  // Cara main diingat di HP ini. HP yang belum bisa mengenali suara langsung memakai ketukan.
+  useEffect(() => {
+    const ok = speechOk();
+    setCanVoice(ok);
+    const saved = localStorage.getItem(INPUT_KEY);
+    setInputState(!ok ? "ketuk" : saved === "ketuk" ? "ketuk" : "suara");
+  }, []);
+  const setInput = useCallback((m: InputMode) => {
+    setInputState(m);
+    localStorage.setItem(INPUT_KEY, m);
+  }, []);
 
   // Cadangan sebelum SQL 101 / gagal simpan: pilihan mode juga diingat di HP ini.
   useEffect(() => {
@@ -186,7 +210,7 @@ export function AmalanPlay(p: Props) {
   if (!mode) return <ModeAsk onPick={pickMode} />;
 
   if (playing && sel) {
-    return <PlayScreen a={p.a} first={p.first} mode={mode} item={sel} target={targetOf(sel)} game={game} level={level} onExit={() => setPlaying(false)} onSaved={() => setPlayed((n) => n + 1)} canReplay={left === null || left > 1} />;
+    return <PlayScreen a={p.a} first={p.first} mode={mode} input={input} setInput={setInput} item={sel} target={targetOf(sel)} game={game} level={level} onExit={() => setPlaying(false)} onSaved={() => setPlayed((n) => n + 1)} canReplay={left === null || left > 1} />;
   }
 
   return (
@@ -286,6 +310,22 @@ export function AmalanPlay(p: Props) {
         </div>
       </section>
 
+      <section>
+        <h2 className="mb-2 text-sm font-bold text-ink">3. Cara main</h2>
+        <div className="grid grid-cols-2 gap-2">
+          {(["suara", "ketuk"] as InputMode[]).map((m) => {
+            const off = m === "suara" && !canVoice;
+            return (
+              <button key={m} type="button" aria-pressed={input === m} disabled={off} onClick={() => setInput(m)} className={`rounded-2xl p-3 text-left ring-1 transition disabled:opacity-50 ${input === m ? "bg-brand/5 ring-2 ring-brand shadow-soft" : "bg-white ring-line hover:ring-brand/40"}`}>
+                <span className="text-xl">{INPUT_LABEL[m].emoji}</span>
+                <b className="mt-0.5 block text-sm text-ink">{m === "ketuk" && mode === "umum" ? "Ketuk bulatan" : INPUT_LABEL[m].label}</b>
+                <span className="text-xs text-muted">{off ? "HP/browser ini belum bisa mengenali suara." : INPUT_LABEL[m].desc}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
       <p className="text-xs text-muted">
         🔒 Suaramu tidak direkam dan tidak dikirim ke server EClub. Pengenalan suara memakai fitur bawaan HP/browser.{mode === "islam" ? " Ucapan Arab tidak dinilai, cukup diucapkan." : ""}{" "}
         <button type="button" onClick={() => setMode(null)} className="font-semibold text-brand underline">
@@ -344,12 +384,14 @@ function Report({ report, full }: { report: AmalanReport | null; full: boolean }
   );
 }
 
-function PlayScreen({ a, first, mode, item, target, game, level, onExit, onSaved, canReplay }: { a: AvatarConfig; first: string; mode: AmalanMode; item: AmalanItem; target: number; game: GameKey; level: number; onExit: () => void; onSaved: () => void; canReplay: boolean }) {
+function PlayScreen({ a, first, mode, input, setInput, item, target, game, level, onExit, onSaved, canReplay }: { a: AvatarConfig; first: string; mode: AmalanMode; input: InputMode; setInput: (m: InputMode) => void; item: AmalanItem; target: number; game: GameKey; level: number; onExit: () => void; onSaved: () => void; canReplay: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const engine = useRef<AmalanEngine | null>(null);
+  const tapWord = mode === "umum" ? "bulatan" : "tasbih";
+  const hintOf = (m: InputMode) => (m === "suara" ? "Ucapkan dengan suara. Avatar bergerak begitu katamu terdengar." : `Ucapkan pelan atau dalam hati, lalu ketuk ${tapWord} setiap selesai satu kali.`);
   const [count, setCount] = useState(0);
-  const [line, setLine] = useState("Ucapkan dengan suara, atau tahan tombol saat mengucapkan.");
+  const [line, setLine] = useState(hintOf(input));
   const [done, setDone] = useState(false);
   // Kartu penutup muncul setelah animasi akhir terlihat (piala / bintang / senja).
   const [showCard, setShowCard] = useState(false);
@@ -358,8 +400,6 @@ function PlayScreen({ a, first, mode, item, target, game, level, onExit, onSaved
   const startAt = useRef(Date.now());
   const lastHit = useRef(Date.now());
   const countRef = useRef(0);
-  const holdAt = useRef(0);
-  const [holding, setHolding] = useState(false);
 
   const add = useCallback(
     (n: number) => {
@@ -376,16 +416,15 @@ function PlayScreen({ a, first, mode, item, target, game, level, onExit, onSaved
     [target, mode],
   );
 
-  // Hitungan per potongan ucapan: hasil sementara langsung menggerakkan avatar, hasil akhir hanya menambah sisanya.
-  const counted = useRef(new Map<string, number>());
-  const speech = useSpeech((text, key, isFinal) => {
-    const n = countUtterances(text, item);
-    const before = counted.current.get(key) ?? 0;
+  // Hitungan per sesi pengenal suara: hasil sementara langsung menggerakkan avatar, lalu hanya selisihnya yang ditambah.
+  const counted = useRef(new Map<number, number>());
+  const speech = useSpeech((segments, session, isFinal) => {
+    const n = segments.reduce((t, seg, i) => t + countUtterances(seg, item, isFinal || i < segments.length - 1), 0);
+    const before = counted.current.get(session) ?? 0;
     if (n > before) {
-      counted.current.set(key, n);
+      counted.current.set(session, n);
       add(n - before);
     } else if (isFinal && n === 0 && before === 0) setLine(`Coba ucapkan: "${item.latin}" 😊`);
-    if (isFinal) counted.current.delete(key);
   });
 
   // Mesin canvas. Teks "+1" beda per jenis supaya terasa berbeda.
@@ -398,12 +437,20 @@ function PlayScreen({ a, first, mode, item, target, game, level, onExit, onSaved
     return () => e.destroy();
   }, [game, level, a.stage, item.kind]);
 
-  // Mikrofon menyala otomatis bila didukung.
+  // Avatar "mendengar" (gelombang suara) selama HP menangkap suara, sebelum kata selesai dikenali.
   useEffect(() => {
-    if (speech.supported) speech.start();
-    return () => speech.stop();
+    engine.current?.listen(input === "suara" && speech.voice);
+  }, [speech.voice, input]);
+
+  // Mikrofon menyala otomatis di mode suara bila didukung; mode ketuk mematikan mikrofon.
+  useEffect(() => {
+    if (input === "suara" && speech.supported && !done) speech.start();
+    else speech.stop();
+    setLine(hintOf(input));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [speech.supported]);
+  }, [speech.supported, input]);
+  const stopMic = speech.stop;
+  useEffect(() => () => stopMic(), [stopMic]);
 
   // Hening terlalu lama: narasi lembut, tidak pernah "gagal".
   useEffect(() => {
@@ -440,6 +487,7 @@ function PlayScreen({ a, first, mode, item, target, game, level, onExit, onSaved
 
   const close = mode === "umum" ? CLOSING_UMUM : CLOSING[item.kind];
   const pct = Math.round((count / target) * 100);
+  const tapMode = input === "ketuk";
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-brand-deep text-white">
@@ -464,11 +512,11 @@ function PlayScreen({ a, first, mode, item, target, game, level, onExit, onSaved
         </b>
       </div>
 
-      <div className="relative flex-1">
+      <div className="relative min-h-[180px] flex-1">
         <canvas ref={canvas} className="absolute inset-0 h-full w-full touch-none" />
         <div className="pointer-events-none absolute inset-x-3 top-3 rounded-2xl bg-black/25 px-4 py-3 text-center backdrop-blur-sm">
           {item.ar && (
-            <p dir="rtl" lang="ar" className="font-serif text-2xl leading-relaxed sm:text-3xl">
+            <p dir="rtl" lang="ar" className={`font-serif leading-relaxed ${tapMode ? "text-xl" : "text-2xl sm:text-3xl"}`}>
               {item.ar}
             </p>
           )}
@@ -506,39 +554,32 @@ function PlayScreen({ a, first, mode, item, target, game, level, onExit, onSaved
       {!done && (
         <div className="space-y-2 px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))]">
           <p className="min-h-[20px] text-center text-sm text-white/90" aria-live="polite">
-            {speech.error ?? line}
+            {(!tapMode && speech.error) || line}
           </p>
-          <div className="flex items-center gap-3">
-            {speech.supported && (
-              <button type="button" onClick={() => (speech.listening ? speech.stop() : speech.start())} aria-label={speech.listening ? "Matikan mikrofon" : "Nyalakan mikrofon"} className={`grid h-12 w-12 shrink-0 place-items-center rounded-full ${speech.listening ? "bg-gold text-white" : "bg-white/15"} ${speech.voice ? "ring-4 ring-gold/50" : ""}`}>
-                {speech.listening ? <Mic className="h-5 w-5" /> : <MicOff className="h-5 w-5" />}
-              </button>
-            )}
-            <button
-              type="button"
-              data-no-busy
-              onPointerDown={(e) => {
-                e.currentTarget.setPointerCapture(e.pointerId);
-                holdAt.current = Date.now();
-                setHolding(true);
-              }}
-              onPointerUp={() => {
-                setHolding(false);
-                if (holdAt.current && Date.now() - holdAt.current >= 300) add(1);
-                else setLine("Tahan tombol selama mengucapkan, lalu lepas.");
-                holdAt.current = 0;
-              }}
-              onPointerCancel={() => {
-                setHolding(false);
-                holdAt.current = 0;
-              }}
-              onContextMenu={(e) => e.preventDefault()}
-              className={`flex-1 rounded-full py-3.5 text-center text-base font-bold shadow-lift transition select-none ${holding ? "scale-95 bg-gold text-white" : "bg-white text-brand"}`}
-            >
-              {holding ? "Ucapkan… lalu lepas" : "Tahan sambil mengucapkan"}
-            </button>
-          </div>
-          <p className="text-center text-[11px] text-white/60">{speech.supported ? (speech.listening ? "Mikrofon menyala. Ucapkan dengan jelas." : "Mikrofon mati. Pakai tombol tahan, atau nyalakan mikrofon.") : "HP/browser ini belum bisa mengenali suara. Pakai tombol tahan."}</p>
+          {tapMode ? (
+            <>
+              <Tasbih count={count} target={target} onTap={() => add(1)} label={item.latin} />
+              {speech.supported && (
+                <button type="button" onClick={() => setInput("suara")} className="mx-auto flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold">
+                  <Mic className="h-3.5 w-3.5" /> Ganti ke suara
+                </button>
+              )}
+            </>
+          ) : (
+            <>
+              <div className="flex items-center gap-3">
+                {speech.supported && (
+                  <button type="button" onClick={() => (speech.listening ? speech.stop() : speech.start())} aria-label={speech.listening ? "Matikan mikrofon" : "Nyalakan mikrofon"} className={`grid h-14 w-14 shrink-0 place-items-center rounded-full transition ${speech.listening ? "bg-gold text-white" : "bg-white/15"} ${speech.voice ? "scale-110 ring-4 ring-gold/60" : ""}`}>
+                    {speech.listening ? <Mic className="h-6 w-6" /> : <MicOff className="h-6 w-6" />}
+                  </button>
+                )}
+                <button type="button" onClick={() => setInput("ketuk")} className="flex flex-1 items-center justify-center gap-2 rounded-full bg-white py-3.5 text-base font-bold text-brand shadow-lift">
+                  <Hand className="h-5 w-5" /> Pakai ketuk {tapWord}
+                </button>
+              </div>
+              <p className="text-center text-[11px] text-white/60">{speech.supported ? (speech.listening ? (speech.voice ? "Mendengar…" : "Mikrofon menyala. Ucapkan dengan jelas, boleh terus tanpa jeda.") : "Mikrofon mati. Ketuk ikon mikrofon untuk menyalakan.") : "HP/browser ini belum bisa mengenali suara. Pakai ketuk."}</p>
+            </>
+          )}
         </div>
       )}
     </div>

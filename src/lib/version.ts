@@ -5,7 +5,7 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.19.0";
+export const APP_VERSION = "0.20.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -18,6 +18,16 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.20.0",
+    date: "2026-12-21",
+    title: "Doa & Afirmasi: lebih responsif + tasbih digital",
+    points: [
+      "Mode suara lebih cepat: avatar bergerak begitu katamu terdengar, boleh mengucapkan terus tanpa jeda. Ada gelombang suara di dekat avatar saat HP mendengarmu.",
+      "Dzikir dihitung dari kata kuncinya, misalnya setiap kata Subhanallah = satu.",
+      "Cara main baru: Ketuk tasbih. Bulatan tasbih berputar satu butir setiap diketuk, cocok di tempat ramai atau di HP yang belum bisa mengenali suara.",
+    ],
+  },
   {
     version: "0.19.0",
     date: "2026-12-21",

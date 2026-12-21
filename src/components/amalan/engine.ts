@@ -97,6 +97,9 @@ export class AmalanEngine {
   private finishKind: FinishKind = "dzikir";
   private trophy = -1;
   private demoT = 0;
+  /** Mendengar suara (0..1, halus): gelombang suara di dekat kepala avatar, supaya terasa langsung merespons. */
+  private earT = 0;
+  private ear = 0;
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -117,6 +120,11 @@ export class AmalanEngine {
 
   setAvatar(img: HTMLImageElement | null) {
     this.img = img;
+  }
+
+  /** HP sedang mendengar suara member (sebelum kata dikenali). */
+  listen(on: boolean) {
+    this.earT = on ? 1 : 0;
   }
 
   /** Member berucap n kali. */
@@ -410,6 +418,7 @@ export class AmalanEngine {
       }
     }
     if (this.slash > 0) this.slash = Math.max(0, this.slash - dt * 3);
+    this.ear += (this.earT - this.ear) * Math.min(1, dt * (this.earT ? 14 : 5));
 
     if (g === "lompat") {
       const base = 140 * this.mul;
@@ -682,6 +691,22 @@ export class AmalanEngine {
       c.fill();
     }
     c.restore();
+    if (this.ear > 0.05 && !this.calm) this.drawEar(x, y - ah * 0.72, aw);
+  }
+
+  /** Gelombang suara ")))" di samping kepala, berdenyut selama suara terdengar. */
+  private drawEar(x: number, y: number, aw: number) {
+    const c = this.ctx;
+    const ox = x + aw * 0.42;
+    c.lineCap = "round";
+    for (let i = 0; i < 3; i++) {
+      const ph = (this.t * 2.2 + i / 3) % 1;
+      c.strokeStyle = `rgba(255,212,92,${this.ear * (1 - ph) * 0.95})`;
+      c.lineWidth = 3;
+      c.beginPath();
+      c.arc(ox, y, 8 + ph * 22, -0.7, 0.7);
+      c.stroke();
+    }
   }
 
   private drawObstacle(o: Obstacle) {
