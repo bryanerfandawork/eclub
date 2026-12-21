@@ -468,8 +468,8 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "affiliate", section: "diri", title: "Ajak teman, dapat komisi", plan: "mix", href: "/affiliate",
     summary: "Teman yang membeli lewat link atau kode Anda memberi komisi untuk Anda.",
-    steps: ["Menu › Ajak Teman · Komisi.", "Salin link atau kode kupon pribadi.", "Bagikan ke WhatsApp, cairkan komisi setelah masa tunggu."],
-    kw: "affiliate komisi referral kupon ajak teman cuan",
+    steps: ["Menu › Ajak Teman · Komisi.", "Salin link atau kode kupon pribadi.", "Bagikan ke WhatsApp.", "Masa kunci 60 hari (bisa diubah admin): teman yang daftar lewat link Anda terkunci ke Anda. Kapan pun ia beli dalam masa itu, komisi milik Anda, walau ia memakai kupon member lain.", "Lewat 60 hari tanpa membeli, kunci lepas: kupon atau link yang dipakai saat bayar yang menang.", "Lihat \"teman masih terkunci\" dan sisa harinya di halaman Affiliate, lalu sapa mereka sebelum waktunya habis.", "Cairkan komisi setelah masa tunggu."],
+    kw: "affiliate komisi referral kupon ajak teman cuan kunci masa kunci adil rebut link 60 hari",
   },
   // ---------- Pro AI ----------
   {

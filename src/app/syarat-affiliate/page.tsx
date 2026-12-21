@@ -10,10 +10,13 @@ export default async function AffiliateTerms() {
   const disc = Number(s.coupon_discount) || 10;
   const hold = Number(s.affiliate_hold_days) || 7;
   const months = Number(s.affiliate_months) || 12;
+  const lock = Number(s.affiliate_lock_days) || 60;
+  const yearly = Number(s.plus_price_yearly) || 1380000;
+  const paid = yearly - Math.floor((yearly * Math.min(90, Math.max(0, Number(s.coupon_discount) || 0))) / 100);
   return (
     <LegalPage
       title="Syarat Program Affiliate"
-      updated="22 November 2026"
+      updated="21 Desember 2026"
       intro={`Singkatnya: bagikan link atau kode kupon Anda, teman hemat hingga ${disc}%, dan Anda dapat komisi ${rate}% dari setiap pembelian mereka. Berikut aturan lengkapnya dalam bahasa sederhana.`}
       sections={[
         {
@@ -24,9 +27,10 @@ export default async function AffiliateTerms() {
           h: "Cara teman tercatat sebagai ajakan Anda",
           p: [
             [
-              "Lewat link: teman membuka link Anda (beranda, kelas, event, atau artikel mana pun) lalu mendaftar dalam 30 hari.",
-              `Lewat kode kupon: teman memasukkan kode Anda di halaman pembayaran dan langsung hemat hingga ${disc}%. Cara ini juga berlaku untuk orang yang sudah punya akun.`,
-              "Jika teman datang lewat link orang lain tetapi memakai kode kupon Anda, komisi menjadi milik Anda (pemilik kupon).",
+              "Lewat link: teman membuka link Anda (beranda, kelas, event, cerita, atau artikel mana pun) lalu mendaftar. Link yang pertama kali ia buka yang dipegang selama 60 hari, link orang lain sesudahnya tidak menimpa.",
+              `Masa kunci ${lock} hari: sejak teman mendaftar lewat link Anda, ia terkunci sebagai ajakan Anda selama ${lock} hari. Kapan pun ia membeli dalam masa ini (hari ke-1, ke-10, atau ke-${lock - 1}), komisinya milik Anda, walaupun ia memakai kode kupon member lain. Pembeli tetap mendapat diskon kuponnya.`,
+              `Lewat ${lock} hari tanpa membeli, kunci lepas. Pembelian berikutnya menjadi milik pemilik kode kupon atau link yang dipakai saat membayar. Tanpa kode atau link member, tidak ada komisi.`,
+              `Lewat kode kupon: orang yang tidak sedang terkunci ke member lain (termasuk yang sudah lama punya akun) memasukkan kode Anda di halaman pembayaran, hemat hingga ${disc}%, dan Anda dapat komisinya.`,
               "Memakai link atau kode sendiri tidak dihitung.",
             ],
           ],
@@ -37,8 +41,9 @@ export default async function AffiliateTerms() {
             [
               `${rate}% dari harga yang dibayar teman (setelah diskon kupon, tanpa 3 angka kode unik).`,
               "Berlaku untuk semua produk: EClub Plus, EClub Pro AI, kelas berbayar, Laporan Gaya Diri, mentoring, dan event berbayar.",
-              `Lewat link, Anda mendapat komisi dari pembelian teman selama ${months} bulan sejak ia mendaftar.`,
-              `Contoh: teman membeli Plus tahunan Rp690.000 dengan kode Anda. Ia membayar Rp621.000, Anda mendapat Rp${Math.floor(621000 * rate / 100).toLocaleString("id-ID")}.`,
+              `Setelah teman membeli lewat Anda, pembelian berikutnya (misalnya perpanjangan) tetap jadi komisi Anda selama ${months} bulan sejak ia mendaftar.`,
+              "Jika saat teman membeli langganan Plus/Pro AI Anda sedang tidak aktif, komisi pembelian itu pindah ke pemilik kupon yang dipakai (bila ada), supaya adil.",
+              `Contoh: teman membeli Plus tahunan Rp${yearly.toLocaleString("id-ID")} dengan kode Anda. Ia membayar Rp${paid.toLocaleString("id-ID")}, Anda mendapat Rp${Math.floor((paid * rate) / 100).toLocaleString("id-ID")}.`,
             ],
           ],
         },

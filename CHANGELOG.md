@@ -4,6 +4,9 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.18.0 - 2026-12-21
+- Affiliate adil / masa kunci pengajak (SQL `109_affiliate_fair_play.sql`): `referrals.converted_at`; setelan `affiliate_lock_days` (bawaan 60, Admin > Paket > Kupon & affiliate). `affiliate_on_paid` baru: pengajak terkunci (belum beli & < lock_days sejak daftar, atau sudah beli & < affiliate_months) menang atas `coupon_referrer`; bila pengajak terkunci tidak aktif Plus → pemilik kupon; kunci lepas + kupon member → pemilik kupon jadi pengajak baru (baris `referrals` diganti); tanpa kupon → tanpa komisi. `my_affiliate()` menambah `lock_days`, `in_window`, `locked[]` (nama disamarkan + sisa hari) → kartu "teman masih terkunci" di /affiliate. Cookie `eclub_ref` kini first-touch 60 hari (middleware tidak menimpa). Syarat affiliate, Pusat Informasi, kartu ekosistem landing ikut diperbarui.
+
 ## 0.17.2 - 2026-12-21
 - Halaman publik `/cerita` (tanpa SQL): perjalanan pengguna tokoh fiktif Rina dalam bentuk linimasa (Sebelum EClub → Bulan 12), "ini aku banget" yang bisa dicentang (`components/landing/pain-check.tsx`, tidak disimpan), fitur per bab + label paket, gambar layar, kartu keraguan & jawaban, pertanyaan umum, CTA. Isi di `src/lib/cerita-pengguna.ts`; setiap judul fitur `fitur-lengkap.ts` disebut di salah satu bab (sisa otomatis tampil "Dan masih ada lagi"). `Phone`/`Tag` dipindah ke `components/landing/fitur-ui.tsx`. Ditautkan dari halaman depan, `/fitur`, sitemap.
 

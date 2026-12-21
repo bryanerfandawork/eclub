@@ -6,6 +6,10 @@ export type Affiliate = {
   code: string;
   referrals: number;
   buyers: number;
+  /** Masa kunci pengajak (hari) dan teman yang masih terkunci ke Anda (SQL 109). */
+  lock_days?: number;
+  in_window?: number;
+  locked?: { name: string; days_left: number }[];
   pending: number;
   available: number;
   requested: number;
@@ -33,6 +37,12 @@ export async function getAffiliate(): Promise<Affiliate | null> {
       code: "SAHABAT123",
       referrals: 7,
       buyers: 3,
+      lock_days: 60,
+      in_window: 2,
+      locked: [
+        { name: "S•••", days_left: 12 },
+        { name: "B•••", days_left: 47 },
+      ],
       pending: 99_800,
       available: 129_600,
       requested: 0,

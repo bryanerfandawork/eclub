@@ -676,3 +676,8 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Otomatis (Plus/Pro AI, fitur `backup_auto`): `/api/backup/google/start` → callback simpan refresh token di `backup_tokens` (service role). `/api/cron/backup` dipanggil pg_cron `eclub-backup` tiap 20 menit 01.00-05.40 WIB. Perlu redirect URI `https://www.eclub.co.id/api/backup/google/callback` di Google Cloud OAuth client.
 - Restore: `data-eclub.json` di folder `Sistem` → `/api/backup/restore` (login member, RLS, on conflict do nothing).
 - Retensi (MATI sampai Admin > Paket > Backup & simpan data diaktifkan): tanpa langganan → catatan > 6 bulan dihapus tiap tanggal 1 (`retention_purge_old`, uang diringkas jadi Saldo awal); akun tidak dibuka 12 bulan dihapus. Pengingat `member-notify.ts` (lonceng/HP/email/WA, `retention_log`).
+
+## Affiliate adil: masa kunci pengajak (21 Des, v0.18.0, SQL 109_affiliate_fair_play)
+- Daftar lewat link member Y → Y terkunci `affiliate_lock_days` hari (bawaan 60, Admin > Paket). Pembelian dalam masa kunci = komisi Y walau pembeli memakai kupon member lain (diskon tetap berlaku). Sudah beli → perpanjangan tetap ke Y selama `affiliate_months`.
+- Lewat masa kunci tanpa beli → kupon/link member saat bayar menang dan jadi pengajak baru; tanpa kupon → tanpa komisi. Y tidak aktif Plus saat pembelian terkunci → komisi ke pemilik kupon.
+- Logika semua di trigger `affiliate_on_paid` (apply_coupon tidak diubah). Cookie `eclub_ref` first-touch 60 hari. Halaman /affiliate: kartu "teman masih terkunci" (`my_affiliate().locked`).
