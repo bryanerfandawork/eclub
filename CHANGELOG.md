@@ -4,6 +4,9 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.17.1 - 2026-12-21
+- Halaman publik `/fitur` (tanpa SQL): semua fitur lengkap per bagian (Mimpi, Teman Tumbuh, Hari ini, Keuangan, Aktivitas, Acara & Linimasa, Bisnisku, Karier & belajar, Pro AI, Aman & mudah) dengan gambar layar asli data contoh (`public/fitur/*.webp`), peta keterkaitan, 4 contoh alur, "Sehari bersama EClub", ringkasan `all-in-one.ts`, harga ringkas. Isi di `src/lib/fitur-lengkap.ts`; label paket ikut Admin > Paket (`feature`). Ditautkan dari menu, bagian #semua, dan footer halaman depan + sitemap.
+
 ## 0.17.0 - 2026-12-21
 - Backup & Restore ke Google Drive (SQL 108). Halaman `/backup` (Profil + menu Akun). Data diambil per tabel lewat `/api/backup/data` (login member, RLS), Excel disusun di HP dengan exceljs (`src/lib/backup-excel.ts`), diunggah ke Drive member (scope drive.file, `src/lib/backup-drive.ts`). Folder `EClub Backup/<YYYY-MM-DD HH.mm> (Manual|Otomatis)/`: satu Excel per bagian (lembar Ringkasan + satu lembar per tabel, id diganti nama, Rp & tanggal WIB, link bisa diklik), `Bukti/` (salinan bukti Drive EClub, hanya yang belum pernah tersalin), `Sistem (untuk restore)/data-eclub.json`. Daftar tabel di `src/lib/backup-spec.ts`.
 - Backup manual gratis untuk semua. Auto backup (fitur `backup_auto`, Gratis 0) memakai refresh token member (`/api/backup/google/start|callback`, tabel `backup_tokens` service role), dijalankan `/api/cron/backup` (pg_cron tiap 20 menit 01.00-05.40 WIB, maks ~8 member per panggilan, bukti maks 25 per backup).

@@ -1,7 +1,8 @@
 /**
  * "Semua dalam satu genggaman": daftar fitur EClub per kebutuhan.
  * Dipakai di halaman depan (bagian "Semua jadi satu") dan halaman Paket,
- * supaya keduanya selalu menyebut fitur yang sama.
+ * supaya keduanya selalu menyebut fitur yang sama. Halaman /fitur (lib/fitur-lengkap.ts) juga memakai daftar ini
+ * di bagian Ringkasan; penjelasan lengkap + gambar per fitur ada di lib/fitur-lengkap.ts.
  */
 export type Tier = "Gratis" | "Plus" | "Pro AI";
 export type AioItem = { name: string; tier?: Tier; ai?: boolean; /** Kunci fitur di Admin > Paket: Gratis 0 = tampil "Plus". */ feature?: string };

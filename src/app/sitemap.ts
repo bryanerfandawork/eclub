@@ -11,6 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [arts, courses, shops] = await Promise.all([listArticles().catch(() => []), listCourses().catch(() => []), listShops({ limit: 500 }).catch(() => [])]);
   return [
     { url: SITE, changeFrequency: "weekly", priority: 1 },
+    { url: `${SITE}/fitur`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE}/artikel`, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE}/daftar`, priority: 0.7 },
     { url: `${SITE}/kelas`, changeFrequency: "weekly", priority: 0.8 },
