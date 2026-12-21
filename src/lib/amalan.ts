@@ -9,6 +9,7 @@ import type { Gender } from "./avatar";
  * Paket (fitur amalan_game, Admin > Paket): Gratis 0 (Ridha 20 Des) = hanya melihat pilihan, main khusus Plus ke atas.
  * Bila admin mengisi angka >0: Gratis boleh main item `free` + permainan Lompat level 1 sebanyak itu per hari.
  * Plus = semua jenis, permainan, level, Laporan Amalan. Pro AI = afirmasi pribadi dari mimpi & tugas.
+ * Cara main (suara / ketuk tasbih) bukan fitur berbayar: siapa pun yang boleh main bisa memilih keduanya (Ridha, 21 Des 2026).
  */
 
 export type AmalanKind = "dzikir" | "doa" | "afirmasi";
@@ -128,23 +129,61 @@ const norm = (s: string) =>
 const words = (s: string) => (norm(s) ? norm(s).split(" ") : []);
 
 /**
- * Berapa kali kalimat diucapkan dalam satu hasil pengenalan suara.
- * Dzikir/doa (Arab): tidak dinilai, dihitung dari panjang ucapan (jumlah kata / jumlah kata kalimat).
- * Afirmasi (Indonesia): kata-kata penting harus cukup mirip (longgar), lalu dihitung berapa kali muncul.
+ * Kata kunci yang biasanya muncul saat dzikir dikenali oleh pengenal suara bahasa Indonesia
+ * (ejaan bisa beda-beda, jadi cukup potongan awalnya). Satu kata kunci terdengar = satu ucapan.
  */
-export function countUtterances(transcript: string, item: Pick<AmalanItem, "kind" | "latin">): number {
+const ANCHORS: Record<string, string[]> = {
+  subhanallah: ["subhan", "subha", "suban", "subkhan"],
+  alhamdulillah: ["alham", "hamdu", "alkham", "khamdu"],
+  allahuakbar: ["akbar", "akba", "akbat"],
+  astaghfirullah: ["astag", "astog", "astak", "stagfi", "ghfir", "gfiru"],
+  tahlil: ["ilaha", "ilallah", "illallah", "ilalla", "lailah", "laila"],
+  shalawat: ["shalli", "salli", "sholli", "solli", "shollal", "sallal"],
+};
+
+const hasStem = (h: string, stems: string[]) => stems.some((st) => h.startsWith(st) || (st.length > 4 && h.includes(st)));
+
+/**
+ * Berapa kali kalimat diucapkan dalam satu potongan hasil pengenalan suara (boleh hasil sementara).
+ * - Dzikir: dihitung dari kata kunci yang terdengar (Subhanallah 3x = 3). Bila ejaan tidak dikenali sama sekali,
+ *   dihitung dari panjang ucapan, karena bacaan Arab tidak dinilai.
+ * - Doa: dari panjang ucapan (doa panjang, cukup sekitar 60% kata terdengar = 1 kali).
+ * - Afirmasi (Indonesia): kata penting harus cukup mirip, lalu dihitung berapa kali kata pentingnya muncul.
+ * Tidak ada batas per potongan, jadi member boleh mengucapkan terus tanpa jeda (Ridha, 21 Des 2026).
+ */
+export function countUtterances(transcript: string, item: Pick<AmalanItem, "kind" | "latin"> & { key?: string }, final = false): number {
   const heard = words(transcript);
   if (!heard.length) return 0;
   const phrase = words(item.latin);
-  const per = Math.max(1, phrase.length);
-  if (item.kind !== "afirmasi") return Math.min(5, Math.max(1, Math.round(heard.length / per)));
+  if (item.kind === "dzikir") {
+    const stems = item.key ? ANCHORS[item.key] : undefined;
+    if (stems) {
+      const n = heard.filter((h) => hasStem(h, stems)).length;
+      if (n > 0) return n;
+    }
+    return Math.max(1, Math.round(heard.length / Math.max(1, phrase.length)));
+  }
+  if (item.kind === "doa") {
+    const per = Math.max(2, Math.round(phrase.length * 0.6));
+    const n = Math.floor(heard.length / per);
+    // Hasil akhir yang pendek tetap dihitung 1: pengenal suara sering menyingkat bacaan Arab.
+    return n === 0 && final && heard.length >= 2 ? 1 : n;
+  }
   const key = phrase.filter((w) => w.length > 2 && w !== "aku" && w !== "dan");
   const need = key.length ? key : phrase;
-  const hits = need.filter((w) => heard.some((h) => h === w || (w.length > 4 && (h.startsWith(w.slice(0, 4)) || w.startsWith(h.slice(0, 4))))));
+  const like = (h: string, w: string) => h === w || (w.length > 4 && (h.startsWith(w.slice(0, 4)) || w.startsWith(h.slice(0, 4))));
+  const hits = need.filter((w) => heard.some((h) => like(h, w)));
   if (hits.length / need.length < 0.5) return 0;
-  const first = need[0];
-  const reps = heard.filter((h) => h === first || (first.length > 4 && h.startsWith(first.slice(0, 4)))).length;
-  return Math.min(5, Math.max(1, reps, Math.round(heard.length / per)));
+  // Kata penting yang paling sering muncul = berapa kali kalimat diucapkan.
+  const reps = Math.max(...hits.map((w) => heard.filter((h) => like(h, w)).length));
+  return Math.max(1, reps);
 }
+
+/** Cara main: suara (mikrofon) atau ketukan ala tasbih digital (Ridha, 21 Des 2026). */
+export type InputMode = "suara" | "ketuk";
+export const INPUT_LABEL: Record<InputMode, { label: string; emoji: string; desc: string }> = {
+  suara: { label: "Suara", emoji: "🎙️", desc: "Ucapkan dengan suara, avatar bergerak saat kata terdengar." },
+  ketuk: { label: "Ketuk tasbih", emoji: "📿", desc: "Ketuk bulatan tasbih setiap selesai mengucapkan. Cocok di tempat ramai atau saat ingin pelan." },
+};
 
 export type AmalanReport = { days: { day: string; n: number }[]; total: number; byKind: Record<AmalanKind, number>; said: number };
