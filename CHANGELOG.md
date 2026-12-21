@@ -4,6 +4,9 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.22.3 - 2026-12-22
+- Halaman Kreatif (tanpa SQL; Ridha): alat awal = `geser` (kanvas `touch-action: pan-y pinch-zoom`, halaman bisa digulir, tidak mencoret). Memilih alat gambar membuka layar penuh (`fs`, `fixed inset-0 z-[80]`, gulir body dikunci, Esc = selesai). Di layar penuh: cubit 2 jari = zoom 100-600% + geser (CSS transform selama gerakan, gambar ulang tajam setelah jari diangkat; lebar kanvas maks 4200 px), alat Geser = geser 1 jari, roda mouse = zoom, tombol - / % / + dan urungkan/ulangi di atas. Tombol pena mengambang kanan bawah (ikon alat + lingkar warna) membuka lembar alat yang sama; tombol centang di kanannya = kembali ke tampilan biasa. Alat Pilih kini bernama "Pindah".
+
 ## 0.22.2 - 2026-12-22
 - Linimasa: pintasan Diary dipindah dari sampul ke tombol bulat emas di atas FAB + (`Fab` di `components/linimasa/linimasa.tsx`); hilang saat pilihan + mekar dan saat melihat momen teman. Tanpa SQL.
 
