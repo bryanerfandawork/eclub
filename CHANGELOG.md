@@ -4,6 +4,9 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.18.3 - 2026-12-21
+- Admin > Affiliate: laporan per affiliate (SQL `111_admin_affiliate.sql`, `admin_affiliate_report()`, staf saja): kode, status Plus, pengajak, orang tk1/2/3, teman terkunci, hasil per tingkat, saldo (aff_balance), daftar teman langsung (daftar, sudah beli/terkunci/lepas, mengajak berapa), pencarian `?q=`, 100 komisi terbaru. Sebelum SQL 111: daftar "Affiliate teratas" lama tetap tampil.
+
 ## 0.18.2 - 2026-12-21
 - Catatan versi disembunyikan dari member (tanpa SQL): setelan `release_notes_public` (bawaan mati) di Admin > Paket. `releaseNotesVisible()` di `lib/version.ts`. Bila mati & bukan admin: kartu "Apa yang baru" di Profil + baris versi di Pusat Informasi hilang, `/pembaruan` dan artikel panduan `pembaruan` jadi 404, artikel itu disaring dari daftar, pencarian, dan Salsa (`hide`/`skip`).
 
