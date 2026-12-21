@@ -84,6 +84,7 @@ export default async function FiturPlusPage() {
         ["🪙", "Tukar Koleksi & kirim hadiah", "Tawarkan dan tukar barang koleksi dengan member lain memakai poin (pemilik menerima 90%), dan hadiahkan barang ke teman lewat username. Poin hanya untuk main, tidak bisa diuangkan.", "/avatar/tukar"],
         ["🌾", "Jalur emas Musim", "Setiap 3 bulan, capai target musim dan ambil hadiah tambahan +150 poin.", "/dashboard#musim"],
         ["🗺️", "Peta Perjalanan penuh", "Seluruh wilayah Peta Perjalanan terbuka untuk Teman Tumbuh Anda.", "/dashboard"],
+        ["☁️", "Backup otomatis ke Google Drive", "Semua data tersimpan sendiri sebagai Excel rapi di Drive Anda setiap hari, minggu, atau bulan, saat Anda tidur. Catatan lama tidak pernah dihapus selama berlangganan. Gratis: backup manual kapan saja.", "/backup#otomatis"],
         ["✨", "Mimpi & kebiasaan tanpa batas", "Tulis semua mimpi dan rutinitas Anda.", "/goals/baru"],
         ["📄", "CV Saya", "CV rapi dari perjalanan Anda, siap dibagikan.", "/profile/cv"],
         ["🎁", "Ajak teman, dapat komisi", `Dapat ${share.rate}% dari setiap pembelian teman Anda.`, "/affiliate"],
@@ -120,7 +121,7 @@ export default async function FiturPlusPage() {
         <section className="card mb-5 p-5">
           <p className="text-sm font-bold text-heading">Yang sudah bisa Anda pakai gratis</p>
           <ul className="mt-2 grid gap-1.5 text-sm text-ink sm:grid-cols-2">
-            {["Menulis mimpi", "Rencana & kebiasaan Hari ini", "Laporan Harian & syukur", "Diary berkunci PIN (20 catatan/bulan)", "Catat keuangan sederhana", "Cek Posisi", "Kelas gratis & artikel"].map((t) => (
+            {["Menulis mimpi", "Rencana & kebiasaan Hari ini", "Laporan Harian & syukur", "Diary berkunci PIN (20 catatan/bulan)", "Catat keuangan sederhana", "Cek Posisi", "Kelas gratis & artikel", "Backup manual ke Google Drive"].map((t) => (
               <li key={t} className="flex items-center gap-2">
                 <Check className="h-4 w-4 shrink-0 text-success" /> {t}
               </li>

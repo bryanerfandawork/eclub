@@ -69,6 +69,7 @@ export const DEFAULT_FEATURES: PlanFeature[] = [
   { key: "shop_multi", label: "Banyak bisnis & operator", description: "Kelola lebih dari satu bisnis dari satu tempat, lalu tunjuk karyawan sebagai operator (kasir, stok, laporan) tanpa memberi akun Anda. Operator boleh akun gratis.", free_limit: 0, plus_limit: 3, pro_limit: null, unit: "bisnis", enforced: true, sort: 43 },
   { key: "payroll", label: "Penggajian & slip gaji", description: "Hitung gaji karyawan per bisnis (gaji pokok, tunjangan, lembur, bonus, potongan, kasbon, PPh21/BPJS manual) dengan saran dari jam kerja, tugas selesai, dan talangan. Bayar sekali tekan, tercatat di Keuangan, slip PDF terkirim ke karyawan. Akun Gratis tetap menerima slip gajinya.", free_limit: 0, plus_limit: 10, pro_limit: null, unit: "karyawan", enforced: true, sort: 44 },
   { key: "drive_upload", label: "Upload bukti (foto, video, dokumen)", description: "Foto nota & bukti pekerjaan tersimpan di Google Drive EClub, linknya otomatis tercatat di Keuangan dan Aktivitas dan bisa dibuka atasan tanpa minta akses. Bisa di-backup ke Drive Anda. Tempel link manual selalu gratis.", free_limit: null, plus_limit: null, unit: null, enforced: true, sort: 43 },
+  { key: "backup_auto", label: "Backup otomatis ke Google Drive", description: "Semua data (Aktivitas, Keuangan, Mimpi, Diary, bukti, dll.) tersimpan rapi sebagai Excel di Google Drive Anda, lengkap dengan link bukti, dan bisa dipulihkan kapan saja. Gratis: backup manual kapan saja. Plus & Pro AI: backup otomatis harian, mingguan, bulanan, atau sesuai pilihan.", free_limit: 0, plus_limit: null, pro_limit: null, unit: null, enforced: true, sort: 46 },
   { key: "community", label: "Komunitas & event gratis", description: "Circle per fase SEF, event terbuka", free_limit: null, plus_limit: null, unit: null, enforced: true, sort: 85 },
   { key: "mentoring_price", label: "Harga khusus mentoring & event", description: "Potongan harga sesi 1-on-1 dan webinar berbayar", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 86 },
   { key: "affiliate", label: "Program affiliate", description: "Bagi hasil dari setiap teman yang membeli lewat link Anda", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 90 },
@@ -136,7 +137,7 @@ async function getProUntil(id: string): Promise<string | null> {
 }
 
 /** Fitur yang ditambahkan setelah tabel paket dibuat: pakai nilai bawaan sampai SQL-nya dijalankan. */
-const NEW_KEYS = ["cv", "wa_assistant", "shop", "drive_upload", "avatar_game", "start_screen", "target_auto", "shop_multi", "payroll", "amalan_game", "linimasa", "diary", "dream_share"];
+const NEW_KEYS = ["cv", "wa_assistant", "shop", "drive_upload", "avatar_game", "start_screen", "target_auto", "shop_multi", "payroll", "amalan_game", "linimasa", "diary", "dream_share", "backup_auto"];
 
 /** Kunci fitur AI (hanya tampil bila AI dinyalakan, lihat aiConfigured). */
 export const AI_KEYS = ["ai_messages", "ai_journal", "ai_receipt", "ai_voice", "ai_coach", "ai_rapor", "ai_reminder", "ai_rapat"];

@@ -216,6 +216,56 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
           </div>
         </section>
 
+        <section id="simpan-data" className="card scroll-mt-24 p-5 lg:p-6">
+          <h2 className="font-bold text-heading">Backup & simpan data</h2>
+          <p className="mt-1 text-xs text-muted">
+            Supaya server tetap ringan dan biaya stabil. Member Plus/Pro AI tidak pernah terkena. Akun tetap ada, hanya catatan lama yang dihapus (saldo kantong tetap benar). Pengingat dikirim sesuai hari di bawah. Penghapusan baru berjalan setelah status diubah ke <b>Aktif</b>.
+          </p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            <div>
+              <label className="label">Hapus catatan lama (akun tanpa langganan)</label>
+              <select name="retention_enabled" defaultValue={settings.retention_enabled === true || settings.retention_enabled === "true" ? "true" : "false"} className="input">
+                <option value="false">Mati (belum menghapus)</option>
+                <option value="true">Aktif</option>
+              </select>
+            </div>
+            <div>
+              <label className="label">Simpan catatan (bulan)</label>
+              <input name="retention_months" inputMode="numeric" defaultValue={String(settings.retention_months ?? "6").replace(/"/g, "")} className="input" />
+            </div>
+            <div>
+              <label className="label">Masa tenggang (hari)</label>
+              <input name="retention_grace_days" inputMode="numeric" defaultValue={String(settings.retention_grace_days ?? "30").replace(/"/g, "")} className="input" />
+            </div>
+            <div>
+              <label className="label">Hapus akun yang tidak dibuka</label>
+              <select name="account_delete_enabled" defaultValue={settings.account_delete_enabled === true || settings.account_delete_enabled === "true" ? "true" : "false"} className="input">
+                <option value="false">Mati (belum menghapus)</option>
+                <option value="true">Aktif</option>
+              </select>
+            </div>
+            <div>
+              <label className="label">Tidak dibuka selama (bulan)</label>
+              <input name="account_inactive_months" inputMode="numeric" defaultValue={String(settings.account_inactive_months ?? "12").replace(/"/g, "")} className="input" />
+            </div>
+            <div>
+              <label className="label">Pengingat (hari sebelum)</label>
+              <input name="notify_days" defaultValue={String(settings.notify_days ?? "30,7,1").replace(/"/g, "")} className="input" />
+              <p className="mt-1 text-[11px] text-muted">Dipakai untuk langganan habis & catatan dihapus. Contoh: 30,7,1</p>
+            </div>
+            {(["notify_email", "notify_wa", "notify_push"] as const).map((k) => (
+              <div key={k}>
+                <label className="label">{k === "notify_email" ? "Pengingat lewat email" : k === "notify_wa" ? "Pengingat lewat WhatsApp" : "Pengingat lewat notifikasi HP"}</label>
+                <select name={k} defaultValue={settings[k] === false || settings[k] === "false" ? "false" : "true"} className="input">
+                  <option value="true">Aktif</option>
+                  <option value="false">Mati</option>
+                </select>
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 text-[11px] text-muted">Backup otomatis berjalan pukul 01.00-05.40 WIB. Member perlu Google Client ID & GOOGLE_CLIENT_SECRET (sama dengan Drive EClub) dan alamat kembali /api/backup/google/callback di Google Cloud.</p>
+        </section>
+
         <section className="card p-5 lg:p-6">
           <h2 className="font-bold text-heading">Affiliate & kode kupon</h2>
           <p className="mt-1 text-xs text-muted">Berlaku untuk transaksi berikutnya. Komisi yang sudah tercatat tidak berubah. Pembeli yang datang dari link affiliate tetap tercatat ke affiliate tersebut walau memakai kode umum.</p>

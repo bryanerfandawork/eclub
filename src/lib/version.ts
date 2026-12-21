@@ -5,11 +5,24 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.15.4";
+export const APP_VERSION = "0.17.0";
 
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.17.0",
+    date: "2026-12-21",
+    title: "Backup & Restore ke Google Drive",
+    points: [
+      "Profil › Backup & Restore: simpan semua data (Aktivitas, Keuangan, Mimpi, Diary, Bisnisku, Linimasa, bukti) sebagai Excel rapi di Google Drive Anda. Gratis untuk semua.",
+      "Pilih bagian yang mau di-backup. Folder tersusun rapi: EClub Backup › tanggal jam. Link bukti di Excel membuka salinan bukti di Drive Anda.",
+      "Terlihat kapan terakhir backup, dengan tombol Lihat folder backup.",
+      "Plus & Pro AI: backup otomatis setiap hari, minggu, bulan, atau pilih sendiri, berjalan dini hari saat Anda tidur.",
+      "Pulihkan dari backup sekali tekan: data kembali seperti semula, termasuk anggota tim dan mention tugas.",
+      "Pengingat lewat lonceng, notifikasi HP, email, dan WhatsApp: langganan hampir habis, catatan lama akan dihapus, dan ajakan backup.",
+    ],
+  },
   {
     version: "0.15.4",
     date: "2026-12-20",

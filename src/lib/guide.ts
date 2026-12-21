@@ -487,6 +487,20 @@ export const GUIDE: GuideArticle[] = [
     kw: "password sandi lupa ganti ubah email nama nomor whatsapp hp profil akun keluar logout",
   },
   {
+    id: "backup", section: "akun", title: "Backup & Restore ke Google Drive", plan: "mix", href: "/backup",
+    summary: "Semua data (Aktivitas, Keuangan, Mimpi, Diary, bukti) tersimpan sebagai Excel rapi di Google Drive Anda dan bisa dipulihkan. Backup manual gratis; backup otomatis untuk Plus & Pro AI.",
+    steps: [
+      "Buka Profil › Backup & Restore.",
+      "Centang yang mau disimpan, lalu tekan Backup ke Google Drive dan izinkan Google (sekali).",
+      "Tunggu sampai selesai. Hasilnya di folder EClub Backup › tanggal jam, satu Excel per bagian. Link bukti di Excel membuka salinan bukti di Drive Anda.",
+      "Lihat kapan terakhir backup dan tekan Lihat folder backup untuk membukanya.",
+      "Plus & Pro AI: tekan Hubungkan Google Drive, lalu pilih Setiap hari, minggu, bulan, atau Pilih sendiri. Backup berjalan dini hari.",
+      "Memulihkan: tekan Cari backup saya, pilih backup, centang bagiannya, lalu Pulihkan. Anggota tim dan mention tugas ikut kembali selama orangnya masih punya akun. Data yang masih ada tidak ditimpa.",
+      "Aturan simpan: selama berlangganan semua catatan aman. Akun Gratis atau langganan yang berhenti: catatan lebih dari 6 bulan dihapus setiap tanggal 1 setelah pengingat 30, 7, dan 1 hari sebelumnya. Akun tidak dibuka 12 bulan dihapus (email dulu).",
+    ],
+    kw: "backup cadangan simpan excel drive google restore pulihkan kembalikan data hapus dihapus aman ekspor unduh export",
+  },
+  {
     id: "bantuan", section: "akun", title: "Masih bingung? Minta bantuan", plan: "free", href: "/pusat-informasi",
     summary: "Cari di Pusat Informasi, tanya Salsa, atau chat admin lewat WhatsApp.",
     steps: ["Buka Profil › Pusat Informasi (atau tanda ? di atas).", "Tanya Salsa: ketik yang Anda cari, Salsa menunjukkan artikelnya.", "Belum terjawab? Tekan Chat admin di WhatsApp.", "Mau lihat tur sambutan lagi? Tekan Putar ulang tur."],

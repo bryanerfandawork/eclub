@@ -1,5 +1,6 @@
 import {
   Award,
+  CloudUpload,
   BarChart3,
   BookOpen,
   Radar,
@@ -144,6 +145,7 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
     items: [
       { label: "Kartu Member", href: "/kartu", icon: IdCard },
       { label: "Ajak Teman · Komisi", href: "/affiliate", icon: Gift },
+      { label: "Backup & Restore", href: "/backup", icon: CloudUpload },
       { label: "Profil & Pengaturan", href: "/profile", icon: User },
     ],
   },
@@ -179,6 +181,7 @@ export const simpleSidebarNav: { section: string; items: NavItem[] }[] = [
     section: "Akun",
     items: [
       { label: "Kartu Member", href: "/kartu", icon: IdCard },
+      { label: "Backup & Restore", href: "/backup", icon: CloudUpload },
       { label: "Profil & Pengaturan", href: "/profile", icon: User },
     ],
   },

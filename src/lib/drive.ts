@@ -374,7 +374,7 @@ export async function backupFolder(t: string, path: string[]): Promise<{ id: str
 }
 
 /** Ambil isi file dari Drive EClub: lewat API key (file publik), cadangan lewat server (file kecil). */
-async function fetchEclubFile(f: { id: string; driveId: string }, apiKey?: string | null): Promise<Blob> {
+export async function fetchEclubFile(f: { id: string; driveId: string }, apiKey?: string | null): Promise<Blob> {
   if (apiKey) {
     const r = await fetch(`https://www.googleapis.com/drive/v3/files/${f.driveId}?alt=media&key=${encodeURIComponent(apiKey)}`).catch(() => null);
     if (r?.ok) return r.blob();
