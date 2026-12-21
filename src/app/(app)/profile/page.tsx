@@ -129,6 +129,15 @@ export default async function ProfilePage() {
             </span>
             <ChevronRight className="h-5 w-5 shrink-0 text-muted" />
           </Link>
+          {/* Backup & Restore ke Google Drive (21 Des 2026, SQL 108). */}
+          <Link href="/backup" className="card mb-5 flex items-center gap-4 p-4 transition hover:border-gold">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-gold-soft text-xl">☁️</span>
+            <span className="min-w-0 flex-1">
+              <b className="block text-heading">Backup & Restore</b>
+              <span className="block text-sm text-muted">Simpan semua data sebagai Excel rapi di Google Drive Anda, dan pulihkan kapan saja.</span>
+            </span>
+            <ChevronRight className="h-5 w-5 shrink-0 text-muted" />
+          </Link>
           {/* Perbarui 5 langkah (pindahan dari Home, 13 Des 2026). */}
           <Link href="/journey" className="card mb-5 flex items-center gap-4 p-5 transition hover:border-gold">
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gold-soft text-2xl">🧭</span>

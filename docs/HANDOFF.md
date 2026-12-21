@@ -669,3 +669,10 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 ## Daftar "butuh perhatian" bersih setelah atasan memutuskan (14 Des, PR #152, SQL 095_perhatian_selesai)
 - `ws_late_queue`: tugas rutin yang sudah Dikembalikan / Minta lengkapi dan masih dalam waktu perbaikan, atau dijadwal ulang ke depan, tidak muncul lagi. Batas waktu `ws_repeat_late` ikut tanggal jadwal ulang.
 - Hari ini tidak menghitung satu tugas dua kali. Tombol Terima saja / Minta lengkapi disembunyikan setelah tugas dikembalikan.
+
+## Backup & Restore ke Google Drive + aturan simpan data (21 Des, v0.17.0, SQL 108_backup)
+- Halaman `/backup` (Profil + menu Akun). Daftar tabel per bagian: `src/lib/backup-spec.ts` (tabel baru yang menyimpan data member WAJIB ditambahkan di sini supaya ikut backup/restore).
+- Manual (gratis): HP ambil data per tabel `/api/backup/data`, susun Excel (`backup-excel.ts`, exceljs dimuat saat dipakai), unggah ke Drive member (`backup-drive.ts`, scope drive.file), lalu `/api/backup/selesai`. Server hanya membaca DB.
+- Otomatis (Plus/Pro AI, fitur `backup_auto`): `/api/backup/google/start` → callback simpan refresh token di `backup_tokens` (service role). `/api/cron/backup` dipanggil pg_cron `eclub-backup` tiap 20 menit 01.00-05.40 WIB. Perlu redirect URI `https://www.eclub.co.id/api/backup/google/callback` di Google Cloud OAuth client.
+- Restore: `data-eclub.json` di folder `Sistem` → `/api/backup/restore` (login member, RLS, on conflict do nothing).
+- Retensi (MATI sampai Admin > Paket > Backup & simpan data diaktifkan): tanpa langganan → catatan > 6 bulan dihapus tiap tanggal 1 (`retention_purge_old`, uang diringkas jadi Saldo awal); akun tidak dibuka 12 bulan dihapus. Pengingat `member-notify.ts` (lonceng/HP/email/WA, `retention_log`).

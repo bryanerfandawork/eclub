@@ -197,6 +197,7 @@ export default async function Home() {
   const freeMem = Number(settings.team_max_free) || 1;
   const freeProjText = freeProj > 0 ? `${freeProj} project dengan ${freeMem} anggota` : "";
   const trialCfg = trialConfig(settings);
+  const retMonths = Number(String(settings.retention_months ?? 6).replace(/"/g, "")) || 6;
   const communityUrl = communityWaUrl(settings);
   const waHour = `${String(Math.min(10, Math.max(4, Number(settings.wa_morning_hour) || 6))).padStart(2, "0")}.00`;
   type PubEvent = { id: string; title: string; speaker: string | null; starts_at: string; price: number; plus_price: number; regency: string | null; location: string | null };
@@ -220,6 +221,7 @@ export default async function Home() {
     "Banyak usaha dalam satu tempat + karyawan jadi operator kasir/stok",
     "Gaji karyawan + slip PDF otomatis ke HP karyawan",
     "Keuangan lengkap: usaha & keluarga tanpa batas, kas bersama, kekayaan bersih, laporan PDF/Excel (rekening koran, arus kas, laba rugi)",
+    "Backup otomatis semua data ke Google Drive Anda (harian/mingguan/bulanan) + pulihkan kapan saja",
     "Acara + undangan & pengingat HP, tersambung Google Calendar",
     "Linimasa ala Path: bagikan momen & check-in, lalu satu ketukan masuk ke CV, Acara, dan Keuangan",
     "Teman Tumbuh penuh: seluruh peta, Layar Mulai Hari, Toko Avatar, Tukar Koleksi & jalur emas Musim",
@@ -251,6 +253,7 @@ export default async function Home() {
     "Linimasa: lihat momen teman & beri reaksi",
     "Ikut Mimpi Bersama saat diajak teman: catat setoran & centang langkah",
     `Diary rahasia berkunci PIN (${lim("diary")} catatan/bulan)`,
+    "Backup manual ke Google Drive Anda (Excel rapi) & pulihkan kapan saja",
     "Kartu Member + harga khusus member",
     "Rapor Mingguan, kelas gratis & komunitas",
   ];
@@ -269,7 +272,8 @@ export default async function Home() {
     ...(promo ? [{ q: `Bagaimana cara dapat potongan ${coupon.pct}%?`, a: `Di halaman pembayaran, masukkan kode kupon dari teman Anda yang sudah member Plus. Belum punya? Pakai kode ${coupon.code}. Keduanya sama-sama memotong ${coupon.pct}% harga Plus${ai ? " maupun Pro AI" : ""}.` }] : []),
     ...(trialCfg.enabled ? [{ q: "Bisa mencoba Plus dulu?", a: `Bisa. Member gratis yang sudah ${trialCfg.minAge} hari bergabung dan aktif di ${trialCfg.minActive} hari berbeda otomatis ditawari Trial Plus ${trialCfg.days} hari, gratis dan sekali per akun. Setelahnya akun kembali gratis dan data tetap aman.` }] : []),
     { q: ai ? "Bagaimana cara bayar Plus atau Pro AI?" : "Bagaimana cara bayar Plus?", a: `${payCopy(settings)}${payAuto(settings) ? "" : ` (${ai ? "Plus atau Pro AI" : "Plus"})`} Kupon tetap bisa dipakai di halaman pembayaran.` },
-    { q: "Apakah data dan uang saya aman?", a: "Aman. Semua koneksi memakai https, data dicadangkan otomatis setiap malam, setiap akun hanya bisa mengakses datanya sendiri, dan tim admin tidak membaca isi mimpi atau catatan pribadi Anda. Diary bisa dikunci PIN, dan saat terkunci isinya tidak dikirim sama sekali. EClub hanya mencatat: uang Anda tetap di dompet, rekening, atau e-wallet Anda sendiri." },
+    { q: "Apakah data dan uang saya aman?", a: "Aman. Semua koneksi memakai https, data dicadangkan otomatis setiap malam, Anda bisa backup semua data sebagai Excel rapi ke Google Drive Anda sendiri, setiap akun hanya bisa mengakses datanya sendiri, dan tim admin tidak membaca isi mimpi atau catatan pribadi Anda. Diary bisa dikunci PIN, dan saat terkunci isinya tidak dikirim sama sekali. EClub hanya mencatat: uang Anda tetap di dompet, rekening, atau e-wallet Anda sendiri." },
+    { q: "Apakah data saya bisa di-backup? Berapa lama disimpan?", a: `Bisa, gratis. Di Profil › Backup & Restore, pilih yang mau disimpan (Aktivitas, Keuangan, Mimpi, Diary, bukti, dan lainnya), lalu semuanya masuk sebagai Excel rapi ke folder EClub Backup di Google Drive Anda, lengkap dengan link bukti. Plus & Pro AI bisa menyalakan backup otomatis harian, mingguan, atau bulanan. Data bisa dipulihkan ke EClub sekali tekan, termasuk anggota tim dan mention tugas. Selama berlangganan, semua catatan tersimpan. Akun Gratis atau langganan yang berhenti: catatan yang umurnya lebih dari ${retMonths} bulan dihapus supaya EClub tetap ringan, setelah pengingat 30, 7, dan 1 hari sebelumnya. Akun tetap ada dan saldo kantong tidak berubah.` },
     { q: "Bisa dipakai di HP, tablet, dan laptop?", a: "Bisa. Satu akun, data selalu sama. Di Android maupun iPhone, EClub bisa dipasang ke layar utama tanpa Play Store atau App Store, dan EClub menunjukkan caranya. Di laptop cukup buka eclub.co.id. Pengingat datang lewat notifikasi HP." },
     { q: "Saya baru. Ada panduannya?", a: "Ada. Saat pertama masuk, Salsa mengajak tur singkat sekitar 1 menit. Setelah itu semua panduan ada di Profil › Pusat Informasi, dan admin siap membantu lewat WhatsApp." },
     { q: "Bisa mengisi pelatihan di kantor atau komunitas kami?", a: "Bisa. Kami menerima in-house training, workshop, undangan pembicara, dan kemitraan. Isi formulir di bagian Kolaborasi di atas, tim kami menghubungi lewat WhatsApp." },
