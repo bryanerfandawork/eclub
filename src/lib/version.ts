@@ -5,11 +5,17 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.18.1";
+export const APP_VERSION = "0.18.2";
 
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.18.2",
+    date: "2026-12-21",
+    title: "Laporan affiliate untuk admin",
+    points: ["Admin bisa melihat laporan per affiliate: siapa mengajak siapa, jumlah orang per tingkat, hasil, saldo, dan komisi terbaru."],
+  },
   {
     version: "0.18.1",
     date: "2026-12-21",
