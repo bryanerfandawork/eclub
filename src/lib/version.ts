@@ -5,16 +5,33 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.18.2";
+export const APP_VERSION = "0.18.3";
+
+/**
+ * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
+ * Setting app_settings.release_notes_public (default mati = member tidak melihat versi/catatan pembaruan).
+ */
+export function releaseNotesVisible(settings: Record<string, unknown>, admin: boolean) {
+  return admin || settings.release_notes_public === true || settings.release_notes_public === "true";
+}
 
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
   {
-    version: "0.18.2",
+    version: "0.18.3",
     date: "2026-12-21",
     title: "Laporan affiliate untuk admin",
     points: ["Admin bisa melihat laporan per affiliate: siapa mengajak siapa, jumlah orang per tingkat, hasil, saldo, dan komisi terbaru."],
+  },
+  {
+    version: "0.18.2",
+    date: "2026-12-21",
+    title: "Catatan versi hanya untuk admin",
+    points: [
+      "Kartu Apa yang baru, nomor versi, dan halaman catatan pembaruan kini hanya terlihat oleh admin.",
+      "Admin bisa menampilkannya lagi untuk semua member lewat Admin › Paket › Catatan versi.",
+    ],
   },
   {
     version: "0.18.1",

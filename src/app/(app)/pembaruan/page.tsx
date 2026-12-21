@@ -1,13 +1,17 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/ui";
-import { APP_VERSION, RELEASES } from "@/lib/version";
+import { notFound } from "next/navigation";
+import { APP_VERSION, RELEASES, releaseNotesVisible } from "@/lib/version";
+import { getAccount, getSettings, isAdmin } from "@/lib/plans";
 
 export const metadata = { title: "Pembaruan" };
 
 const fmt = (d: string) => new Date(`${d}T00:00:00+07:00`).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" });
 
 /** Catatan pembaruan (versi). Sumber: src/lib/version.ts. Dibuka dari Profil & Pusat Informasi. */
-export default function PembaruanPage() {
+export default async function PembaruanPage() {
+  const [settings, acc] = await Promise.all([getSettings(), getAccount()]);
+  if (!releaseNotesVisible(settings, isAdmin(acc.role))) notFound();
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader eyebrow="Profil · Bantuan" title="Apa yang baru" desc={`EClub terus bertumbuh bersama Anda. Versi sekarang: ${APP_VERSION}.`} />
