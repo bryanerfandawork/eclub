@@ -114,12 +114,12 @@ export const BAB: Bab[] = [
     when: "Hari 1",
     title: "Daftar 1 menit, lalu mimpinya punya angka",
     story:
-      "{nama} daftar dengan email, mengisi nomor WhatsApp dan kota, lalu menulis mimpi pertama: Umroh bersama Ibu, Rp60 juta, 2 tahun lagi. Seketika muncul angkanya: sisihkan Rp2,5 juta per bulan, atau sekitar Rp83 ribu per hari. Lalu avatar kecil bernama Tumbu lahir di layar, siap menemani.",
+      "{nama} daftar dengan email, mengisi nomor WhatsApp dan kota, menjawab Cek Posisi 3 menit, lalu memilih contoh mimpi Umroh bersama orang tua dan mengubahnya jadi: Umroh bersama Ibu, Rp60 juta, 2 tahun lagi. Tiga langkah kecilnya sudah terisi, tinggal pakai. Seketika muncul angkanya: sisihkan Rp2,5 juta per bulan, atau sekitar Rp83 ribu per hari. Lalu avatar kecil bernama Tumbu lahir di layar, siap menemani.",
     thought: "Ternyata kalau dipecah per hari, kok kelihatan mungkin ya.",
-    features: ["Dream Planner", "Perjalanan 5 Langkah SEF", "Avatar 12 tahap tumbuh"],
+    features: ["Mulai 3 langkah + contoh mimpi", "Dream Planner", "Perjalanan 5 Langkah SEF", "Avatar 12 tahap tumbuh"],
     shots: [
       { src: "dream", cap: "Mimpi jadi angka, tanggal & langkah" },
-      { src: "journey", cap: "Perjalanan 5 Langkah" },
+      { src: "journey", cap: "Mulai cukup 3 langkah" },
     ],
     ragu: [
       { q: "Data pribadi dan mimpi saya dibaca orang?", a: "Tidak. Setiap akun hanya bisa membuka datanya sendiri, koneksi memakai https, dan tim admin tidak membaca isi mimpi atau catatan pribadi Anda." },

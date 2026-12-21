@@ -140,7 +140,7 @@ export default async function ProfilePage() {
             </span>
             <ChevronRight className="h-5 w-5 shrink-0 text-muted" />
           </Link>
-          {/* Perbarui 5 langkah (pindahan dari Home, 13 Des 2026). */}
+          {/* Perbarui perjalanan (pindahan dari Home, 13 Des 2026). */}
           <Link href="/journey" className="card mb-5 flex items-center gap-4 p-5 transition hover:border-gold">
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gold-soft text-2xl">🧭</span>
             <span className="min-w-0 flex-1">

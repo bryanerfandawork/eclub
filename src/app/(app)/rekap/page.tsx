@@ -39,7 +39,7 @@ export default async function RekapPage() {
   const discLite = nat?.primary ? { primary: nat.primary, secondary: order.find((f) => f !== nat.primary) ?? null } : null;
   const s = income ? summarize(income, dreams) : null;
   const reco = income && recoLimit !== 0 ? recommend(income, discLite) : null;
-  const missing = journey.steps.slice(0, 4).flatMap((st) => st.items.filter((i) => !i.optional && !i.done && i.key !== "rekap").map((i) => ({ ...i, step: st.no })));
+  const missing = journey.later.flatMap((g) => g.items.filter((i) => !i.done && !i.locked && i.key !== "rekap" && i.key !== "wheel"));
   const focus: IncomeKind = s?.focus ?? "active";
   const stepCourses = courses.filter((c) => (placement && c.sef_step === placement) || (c.sef_step && STEP_OF[focus].includes(c.sef_step))).slice(0, 3);
   const helpSlugs = ["active-massive-passive-income", "memulai-massive-income-side-hustle", "berapa-harus-menabung-untuk-mimpi", "mencatat-pengeluaran-bulanan"];
@@ -51,7 +51,7 @@ export default async function RekapPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Langkah 4 · Rekap" title={`${firstName}, ini peta Anda dalam satu halaman`} desc="Langkah 4 terakhir: semua yang sudah Anda isi di langkah 1 sampai 4, beserta rekomendasi kelas, ide income, bacaan, dan mentoring. Baca sampai bawah, lalu tandai selesai." />
+      <PageHeader eyebrow="Rekap & rekomendasi" title={`${firstName}, ini peta Anda dalam satu halaman`} desc="Semua yang sudah Anda isi, beserta rekomendasi kelas, ide income, bacaan, dan mentoring. Makin lengkap isiannya, makin tajam sarannya." />
 
       {missing.length > 0 && (
         <div className="mb-6 rounded-2xl border border-gold/40 bg-gold-soft/60 p-5">
@@ -60,7 +60,7 @@ export default async function RekapPage() {
             {missing.slice(0, 5).map((m) => (
               <li key={m.key}>
                 <Link href={m.href} className="flex items-center gap-2 text-sm text-ink hover:text-brand">
-                  <Circle className="h-4 w-4 shrink-0 text-gold" strokeWidth={2.4} /> Langkah {m.step}: {m.label}
+                  <Circle className="h-4 w-4 shrink-0 text-gold" strokeWidth={2.4} /> {m.label}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </li>
@@ -234,22 +234,22 @@ export default async function RekapPage() {
       </div>
 
       {(() => {
-        const acked = journey.steps[3].items.find((i) => i.key === "rekap")?.done;
+        const acked = journey.later.flatMap((g) => g.items).find((i) => i.key === "rekap")?.done;
         return (
           <section className="mt-6 rounded-3xl bg-brand p-6 text-center text-white shadow-lift">
-            <p className="text-lg font-bold">{acked ? "✓ Langkah 4 selesai" : "Sudah membaca rekap Anda?"}</p>
+            <p className="text-lg font-bold">{acked ? "✓ Rekap sudah dibaca" : "Sudah membaca rekap Anda?"}</p>
             <p className="mx-auto mt-1 max-w-md text-sm text-white/75">
-              {acked ? "Lanjutkan ke langkah 5: kenali ritme evaluasi harian, mingguan, dan bulanan." : "Tandai langkah 4 selesai, lalu kenali ritme evaluasi yang akan menjaga Anda tetap di jalur."}
+              {acked ? "Jaga ritmenya: Hari ini setiap hari, Rapor Mingguan setiap Minggu." : "Tandai sudah dibaca. Rekap ini bisa dibuka lagi kapan saja."}
             </p>
             {acked ? (
-              <Link href="/evaluasi" className="btn-gold mt-4 py-3">
-                Langkah 5 · Ritme evaluasi <ArrowRight className="h-4 w-4" />
+              <Link href="/today" className="btn-gold mt-4 py-3">
+                Buka Hari ini <ArrowRight className="h-4 w-4" />
               </Link>
             ) : (
               <form action={ackStep} className="mt-4">
                 <input type="hidden" name="step" value="rekap" />
-                <input type="hidden" name="next" value="/evaluasi" />
-                <PendingButton className="btn-gold w-full py-3 sm:w-auto">Saya paham & siap ke langkah berikutnya ✓</PendingButton>
+                <input type="hidden" name="next" value="/journey#nanti" />
+                <PendingButton className="btn-gold w-full py-3 sm:w-auto">Sudah saya baca ✓</PendingButton>
               </form>
             )}
           </section>

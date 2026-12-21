@@ -135,7 +135,7 @@ export default async function EvaluasiPage() {
         ) : (
           <>
             <p className="text-lg font-bold">Siap menjalankan ritme ini?</p>
-            <p className="mx-auto mt-1 max-w-md text-sm text-white/75">Dengan menekan tombol di bawah, perjalanan 5 langkah Anda selesai dan Teman Tumbuh (avatar) Anda bangun. Selanjutnya EClub langsung membuka halaman Hari ini: rencana, tugas, kebiasaan, dan lapor keuangan, yang sekaligus jadi makanan untuk avatar Anda.</p>
+            <p className="mx-auto mt-1 max-w-md text-sm text-white/75">Dengan menekan tombol di bawah, setup awal Anda selesai dan Teman Tumbuh (avatar) Anda bangun. Selanjutnya EClub langsung membuka halaman Hari ini: rencana, tugas, kebiasaan, dan lapor keuangan, yang sekaligus jadi makanan untuk avatar Anda.</p>
             <form action={ackStep} className="mt-4">
               <input type="hidden" name="step" value="ritme" />
               <input type="hidden" name="next" value="/dashboard" />

@@ -13,7 +13,7 @@ import { SalsaAvatar } from "./salsa-avatar";
  * - Target = elemen ber-atribut data-tour yang sedang terlihat (sidebar laptop / menu bawah HP / tombol header).
  *   Langkah yang menunya tidak ada di tampilan ini dilewati otomatis, jadi akun Gratis (Tampilan Sederhana)
  *   dan Plus mendapat tur sesuai menunya sendiri.
- * - Tidak menggantikan kartu setup 5 langkah di Taman Tumbuh; tur hanya menunjuk ke sana.
+ * - Tidak menggantikan kartu setup 3 langkah di Taman Tumbuh; tur hanya menunjuk ke sana.
  * Saat menu berubah (nav-config.ts), cek daftar STEPS di sini.
  */
 
@@ -57,7 +57,7 @@ const STEPS: Step[] = [
     title: "Taman Tumbuh",
     body: ({ viaMenu }) =>
       (viaMenu ? "Taman Tumbuh ada di daftar menu ini. " : "") +
-      "Menu Taman di bawah. Ini rumah Teman Tumbuh, avatarmu. Setiap laporan harian jadi makanannya, mimpimu jadi peta perjalanan. Selama setup belum selesai, kartu 5 langkah di sini memandumu, lalu avatarmu lahir.",
+      "Menu Taman di bawah. Ini rumah Teman Tumbuh, avatarmu. Setiap laporan harian jadi makanannya, mimpimu jadi peta perjalanan. Selama setup belum selesai, kartu 3 langkah di sini memandumu, lalu avatarmu lahir.",
   },
   {
     targets: ["avatar"],
@@ -110,7 +110,7 @@ const STEPS: Step[] = [
   },
   {
     title: "Siap bertumbuh! 🚀",
-    body: () => "Langkah pertamamu: ikuti kartu 5 langkah di Taman Tumbuh supaya avatarmu lahir, lalu buka Hari ini setiap pagi untuk misi dan poin. Tur ini bisa diputar ulang kapan saja dari Pusat Informasi.",
+    body: () => "Langkah pertamamu: ikuti 3 langkah ringan di Taman Tumbuh (±7 menit) supaya avatarmu lahir, lalu buka Hari ini setiap pagi untuk misi dan poin. Tur ini bisa diputar ulang kapan saja dari Pusat Informasi.",
   },
 ];
 

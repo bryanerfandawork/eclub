@@ -275,7 +275,7 @@ export default async function Home() {
     { q: "Apakah data dan uang saya aman?", a: "Aman. Semua koneksi memakai https, data dicadangkan otomatis setiap malam, Anda bisa backup semua data sebagai Excel rapi ke Google Drive Anda sendiri, setiap akun hanya bisa mengakses datanya sendiri, dan tim admin tidak membaca isi mimpi atau catatan pribadi Anda. Diary bisa dikunci PIN, dan saat terkunci isinya tidak dikirim sama sekali. EClub hanya mencatat: uang Anda tetap di dompet, rekening, atau e-wallet Anda sendiri." },
     { q: "Apakah data saya bisa di-backup? Berapa lama disimpan?", a: `Bisa, gratis. Di Profil › Backup & Restore, pilih yang mau disimpan (Aktivitas, Keuangan, Mimpi, Diary, bukti, dan lainnya), lalu semuanya masuk sebagai Excel rapi ke folder EClub Backup di Google Drive Anda, lengkap dengan link bukti. Plus & Pro AI bisa menyalakan backup otomatis harian, mingguan, atau bulanan. Data bisa dipulihkan ke EClub sekali tekan, termasuk anggota tim dan mention tugas. Selama berlangganan, semua catatan tersimpan. Akun Gratis atau langganan yang berhenti: catatan yang umurnya lebih dari ${retMonths} bulan dihapus supaya EClub tetap ringan, setelah pengingat 30, 7, dan 1 hari sebelumnya. Akun tetap ada dan saldo kantong tidak berubah.` },
     { q: "Bisa dipakai di HP, tablet, dan laptop?", a: "Bisa. Satu akun, data selalu sama. Di Android maupun iPhone, EClub bisa dipasang ke layar utama tanpa Play Store atau App Store, dan EClub menunjukkan caranya. Di laptop cukup buka eclub.co.id. Pengingat datang lewat notifikasi HP." },
-    { q: "Saya baru. Ada panduannya?", a: "Ada. Saat pertama masuk, Salsa mengajak tur singkat sekitar 1 menit. Setelah itu semua panduan ada di Profil › Pusat Informasi, dan admin siap membantu lewat WhatsApp." },
+    { q: "Saya baru. Ribet tidak mulainya?", a: "Tidak. Mulai cukup 3 langkah ringan, sekitar 7 menit: Cek Posisi, pilih contoh mimpi (umroh, usaha, rumah, bebas utang, dan lainnya) yang langkah kecilnya sudah disiapkan, lalu lihat cara fitur saling terhubung. Isian lain boleh nanti. Salsa juga mengajak tur 1 menit, semua panduan ada di Profil › Pusat Informasi, dan admin siap membantu lewat WhatsApp." },
     { q: "Bisa mengisi pelatihan di kantor atau komunitas kami?", a: "Bisa. Kami menerima in-house training, workshop, undangan pembicara, dan kemitraan. Isi formulir di bagian Kolaborasi di atas, tim kami menghubungi lewat WhatsApp." },
   ];
 
@@ -332,7 +332,7 @@ export default async function Home() {
               </a>
             </div>
             <p className="mt-4 animate-rise text-sm text-white/75">
-              <b className="text-white">Gratis selamanya</b>, tanpa kartu kredit, bisa di HP, tablet & laptop.
+              <b className="text-white">Gratis selamanya</b>, tanpa kartu kredit, mulai cukup 3 langkah (±7 menit), bisa di HP, tablet & laptop.
               {dayPrice > 0 && (
                 <>
                   {" "}Mau semua fitur? Cukup <b className="text-gold">{rupiah(dayPrice)}/hari</b>{dayNote}.
@@ -1051,7 +1051,7 @@ export default async function Home() {
           </div>
           <h2 className="relative mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Teman Tumbuh Anda sudah menunggu.</h2>
           <p className="relative mx-auto mt-3 max-w-lg text-white/80">
-            Daftar gratis dalam 1 menit, tulis mimpi pertama, dan rasakan sendiri. One day, or day one. Anda yang memilih.
+            Daftar gratis dalam 1 menit, pilih contoh mimpi yang langkah kecilnya sudah disiapkan, dan rasakan sendiri. One day, or day one. Anda yang memilih.
           </p>
           <div className="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Link href="/daftar" className="btn-gold px-8 py-3.5 text-[15px]">

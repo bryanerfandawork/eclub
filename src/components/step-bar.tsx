@@ -10,7 +10,7 @@ const SETUP_KEY = "eclub_setup_done";
 
 /**
  * Status isian dari server; dimuat ulang saat pindah halaman, saat kembali ke tab, dan setelah isian disimpan.
- * setupDone: 5 Langkah awal sudah selesai (sama dengan syarat aplikasi dibuka di Hari ini). Diingat di perangkat
+ * setupDone: 3 langkah setup awal sudah selesai (sama dengan syarat aplikasi dibuka di Hari ini). Diingat di perangkat
  * supaya penunjuk langkah tidak sempat berkedip muncul sebelum data datang.
  */
 function useDone() {
@@ -58,8 +58,8 @@ export function notifySaved() {
 }
 
 /**
- * Penunjuk "Langkah X dari 5" di atas setiap fitur, supaya fitur terasa satu perjalanan.
- * Hanya untuk setup awal: setelah 5 Langkah selesai, tidak tampil lagi di halaman mana pun
+ * Penunjuk "Langkah X dari 3" di atas setiap fitur, supaya fitur terasa satu perjalanan.
+ * Hanya untuk setup awal: setelah setup selesai, tidak tampil lagi di halaman mana pun
  * (memperbarui langkah tetap bisa lewat kartu "Perbarui perjalanan Anda" di Profil).
  */
 export function StepBar() {
@@ -70,7 +70,7 @@ export function StepBar() {
   return (
     <div className="mb-5 rounded-2xl border border-line bg-white/70 p-3 print:hidden">
       <div className="flex items-center gap-3">
-        <Link href="/journey" className="flex shrink-0 items-center gap-1" aria-label="Lihat perjalanan 5 langkah">
+        <Link href="/journey" className="flex shrink-0 items-center gap-1" aria-label="Lihat langkah awal">
           {STEPS.map((s) => (
             <span key={s.no} className={`grid h-6 w-6 place-items-center rounded-full text-[11px] font-bold ${s.no === step.no ? "bg-brand text-white" : s.no < step.no ? "bg-gold-soft text-brand" : "bg-paper text-muted"}`}>
               {s.no}
@@ -122,9 +122,11 @@ export function StepNext({ inline = false }: { inline?: boolean } = {}) {
     }, 6000);
     return () => clearInterval(t);
   }, [blockedKey]);
-  if (!stepOfPath(path) && path !== "/rekap" && path !== "/evaluasi") return null;
+  if (!stepOfPath(path) && path !== "/evaluasi") return null;
   // Di hasil Cek Posisi, tombol Lanjut sudah ditaruh tepat di bawah hasil (inline).
   if (!inline && path === "/posisi") return null;
+  // Halaman Kenali EClub punya tombol "Saya paham" sendiri.
+  if (path === "/kenalan") return null;
   if (!info) return null;
   const { blocked, target } = info;
   // mb-16 di HP: beri ruang supaya tombol tidak tertutup tombol Catat / Asisten yang melayang.
@@ -136,7 +138,7 @@ export function StepNext({ inline = false }: { inline?: boolean } = {}) {
             <Lock className="h-4 w-4" /> Lanjut
           </button>
           <p className="mt-2 text-center text-sm text-muted">
-            {blocked.key === "rekap" || blocked.key === "ritme" ? (
+            {blocked.key === "ritme" ? (
               <>Tekan tombol <b className="text-heading">&quot;Saya paham&quot;</b> di atas untuk menandai langkah ini selesai.</>
             ) : (
               <>Selesaikan dulu <b className="text-heading">{blocked.label}</b> di halaman ini, lalu tombol Lanjut akan aktif.</>
@@ -152,7 +154,7 @@ export function StepNext({ inline = false }: { inline?: boolean } = {}) {
         </>
       )}
       <Link href="/journey" className="mt-2 block text-center text-xs font-medium text-muted hover:text-brand">
-        Lihat semua langkah
+        Lihat langkah awal
       </Link>
     </div>
   );

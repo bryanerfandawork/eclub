@@ -10,6 +10,7 @@ import { AddActionForm, AddSavingForm, SetTargetForm } from "./client";
 import { MoreDreams } from "@/components/more-dreams";
 import { getLimit } from "@/lib/plans";
 import { EMERGENCY_CAT } from "@/lib/types";
+import { STEP_IDEAS } from "@/lib/dream-templates";
 
 const isEmergencyDream = (c: string) => c === EMERGENCY_CAT;
 import { getPockets } from "@/lib/finance-server";
@@ -49,7 +50,7 @@ export default async function DreamDetailPage({ params, searchParams }: { params
         <ChevronLeft className="h-4 w-4" /> Mimpi saya
       </Link>
 
-      {first && <MoreDreams canAdd={limit == null || limit > 1} nextHref={d.target_amount && d.target_date ? "/my-life" : "#target"} nextLabel={d.target_amount && d.target_date ? "Lanjut: Definisi sukses & nilai hidup" : "Lanjut: beri angka & tanggal"} />}
+      {first && <MoreDreams canAdd={limit == null || limit > 1} nextHref="/kenalan" nextLabel="Lanjut: Langkah 3 · Kenali cara EClub bekerja" />}
       <section className="relative animate-rise overflow-hidden rounded-3xl bg-brand p-6 text-white shadow-lift lg:p-8">
         <div className="pointer-events-none absolute -right-20 -bottom-24 h-72 w-72 rounded-full bg-gold/20 blur-3xl" />
         <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-gold">{d.category}</span>
@@ -139,7 +140,8 @@ export default async function DreamDetailPage({ params, searchParams }: { params
             ))}
           </ul>
           {actions.length === 0 && <p className="mt-2 text-sm text-muted">Pecah mimpi ini menjadi langkah kecil yang bisa dikerjakan minggu ini.</p>}
-          <AddActionForm dreamId={d.id} />
+          <AddActionForm dreamId={d.id} ideas={(STEP_IDEAS[d.category] ?? STEP_IDEAS.Lainnya).filter((x) => !actions.some((ac) => ac.title === x))} />
+          <AskAi mode="cerita" className="mt-3" q={`Bantu saya memecah mimpi "${d.title}" menjadi 5 langkah kecil yang realistis, urut dari yang bisa dikerjakan minggu ini.`}>Susun langkah dengan AI</AskAi>
           {actions.some((a) => !a.done) && <p className="mt-2 text-xs text-muted">Tekan “Kerjakan hari ini” supaya langkah masuk ke halaman Hari ini dan diingatkan malam hari.</p>}
         </section>
 

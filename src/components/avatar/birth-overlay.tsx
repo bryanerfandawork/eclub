@@ -9,7 +9,7 @@ const LS = "eclub_avatar_born";
 const COLORS = ["#D4A53A", "#8B2220", "#F3EDE4", "#E07A3F", "#2F4A3A"];
 
 /**
- * Momen "Teman Tumbuh lahir" (sekali saja, setelah 5 langkah selesai):
+ * Momen "Teman Tumbuh lahir" (sekali saja, setelah setup awal selesai):
  * layar gelap → terang, avatar bangun, menyapa, lalu tombol Mulai Perjalanan ke peta.
  */
 export function BirthOverlay({ a, first }: { a: AvatarConfig; first: string }) {
@@ -51,7 +51,7 @@ export function BirthOverlay({ a, first }: { a: AvatarConfig; first: string }) {
         </div>
       </div>
       <div className="av-later mt-4 max-w-sm">
-        <p className="text-xs font-bold tracking-widest text-gold uppercase">🎉 5 langkah selesai</p>
+        <p className="text-xs font-bold tracking-widest text-gold uppercase">🎉 Setup selesai</p>
         <h2 className="mt-1 text-2xl font-extrabold text-heading">Halo {first}! Aku {shown.name}.</h2>
         <p className="mt-2 text-sm leading-relaxed text-ink">
           Aku Teman Tumbuh-mu. Setiap kamu mengisi laporan harian, aku ikut kenyang dan bahagia. Ayo kita jalan bersama menuju mimpimu!

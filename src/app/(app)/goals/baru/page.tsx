@@ -16,7 +16,7 @@ export default async function NewDreamPage() {
       <Link href="/goals" className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-heading">
         <ChevronLeft className="h-4 w-4" /> Mimpi saya
       </Link>
-      <PageHeader eyebrow="Create Dream" title="Tuliskan mimpi Anda" desc="Dari keinginan menjadi rencana. Butuh waktu sekitar 3 menit." />
+      <PageHeader eyebrow="Mimpi baru" title="Apa yang ingin Anda capai?" desc="Pilih contoh atau tulis sendiri. Sekitar 2 menit, dan langkah kecilnya sudah disiapkan." />
       {full ? (
         <div className="card mx-auto max-w-xl p-8 text-center">
           <p className="eyebrow">Batas paket Gratis</p>

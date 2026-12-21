@@ -101,10 +101,10 @@ export async function WorkHome() {
             </span>
             <b className="mt-3 block text-heading">Di sini juga bisa bantu Anda menyusun masa depan lho 🌱</b>
             <span className="mt-1 block text-sm text-muted">
-              EClub bukan cuma untuk tugas kerja. Tulis mimpi Anda, rapikan uang pribadi, lalu ubah jadi rencana harian. Ada 5 langkah sederhana, bisa dicoba pelan-pelan kapan saja.
+              EClub bukan cuma untuk tugas kerja. Tulis mimpi Anda, rapikan uang pribadi, lalu ubah jadi rencana harian. Mulainya cukup 3 langkah ringan, bisa dicoba pelan-pelan kapan saja.
             </span>
             <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand">
-              Lihat 5 langkahnya <ArrowRight className="h-4 w-4" />
+              Lihat langkahnya <ArrowRight className="h-4 w-4" />
             </span>
           </Link>
         </aside>
