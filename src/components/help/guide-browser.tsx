@@ -6,9 +6,9 @@ import { ArrowRight, MessageCircle, Search } from "lucide-react";
 import { GUIDE, GUIDE_SECTIONS, PLAN_LABEL, searchGuide } from "@/lib/guide";
 
 /** Daftar artikel Pusat Informasi per bagian + kolom cari + tempat video per bagian. */
-export function GuideBrowser({ videos, wa }: { videos: Record<string, string>; wa: string }) {
+export function GuideBrowser({ videos, wa, hide = [] }: { videos: Record<string, string>; wa: string; hide?: string[] }) {
   const [q, setQ] = useState("");
-  const found = useMemo(() => (q.trim().length >= 2 ? searchGuide(q, 12).hits.map((h) => h.article) : null), [q]);
+  const found = useMemo(() => (q.trim().length >= 2 ? searchGuide(q, 12, hide).hits.map((h) => h.article) : null), [q, hide]);
 
   return (
     <div className="mt-8">
@@ -47,7 +47,7 @@ export function GuideBrowser({ videos, wa }: { videos: Record<string, string>; w
                 </div>
               )}
               <div className="mt-3 space-y-2">
-                {GUIDE.filter((a) => a.section === s.id).map((a) => (
+                {GUIDE.filter((a) => a.section === s.id && !hide.includes(a.id)).map((a) => (
                   <Row key={a.id} id={a.id} title={a.title} summary={a.summary} plan={PLAN_LABEL[a.plan]} />
                 ))}
               </div>

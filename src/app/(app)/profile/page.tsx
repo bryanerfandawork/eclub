@@ -25,7 +25,7 @@ import { UsernameForm } from "@/components/team/forms";
 import { getTeamState } from "@/lib/team";
 import { getAvatarState } from "@/lib/avatar-server";
 import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
-import { APP_VERSION } from "@/lib/version";
+import { APP_VERSION, releaseNotesVisible } from "@/lib/version";
 
 export const metadata = { title: "Profil" };
 
@@ -120,7 +120,8 @@ export default async function ProfilePage() {
             </span>
             <HelpCircle className="h-6 w-6 shrink-0 text-gold" />
           </Link>
-          {/* Catatan pembaruan / versi (19 Des 2026). */}
+          {/* Catatan pembaruan / versi (19 Des 2026). Member hanya melihat bila dinyalakan di Admin > Paket (21 Des 2026). */}
+          {releaseNotesVisible(settings, isAdmin(account.role)) && (
           <Link href="/pembaruan" className="card mb-5 flex items-center gap-4 p-4 transition hover:border-gold">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-gold-soft text-xl">✨</span>
             <span className="min-w-0 flex-1">
@@ -129,6 +130,7 @@ export default async function ProfilePage() {
             </span>
             <ChevronRight className="h-5 w-5 shrink-0 text-muted" />
           </Link>
+          )}
           {/* Backup & Restore ke Google Drive (21 Des 2026, SQL 108). */}
           <Link href="/backup" className="card mb-5 flex items-center gap-4 p-4 transition hover:border-gold">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-gold-soft text-xl">☁️</span>

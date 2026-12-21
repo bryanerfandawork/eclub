@@ -21,7 +21,7 @@ const CHIPS = ["Catat keuangan", "Tambah rencana", "Nyalakan notifikasi", "Tulis
 
 const has = (q: string, words: string[]) => words.some((w) => ` ${q} `.includes(` ${w} `));
 
-function reply(raw: string, free: boolean): Msg {
+function reply(raw: string, free: boolean, hide: string[]): Msg {
   const q = normalize(raw);
   if (has(q, ["admin", "cs", "manusia", "orang", "customer service", "komplain"]) && q.split(" ").length <= 5)
     return { from: "salsa", text: "Boleh, langsung chat admin EClub lewat WhatsApp ya. Biasanya dibalas di jam kerja.", wa: raw };
@@ -29,7 +29,7 @@ function reply(raw: string, free: boolean): Msg {
     return { from: "salsa", text: "Halo juga! 👋 Aku Salsa. Lagi cari apa? Ketik saja, misalnya \"cara catat pengeluaran\" atau \"undang anggota tim\"." };
   if (/^(makasih|terima kasih|thanks|thank you|tq|ok|oke|sip|siap|mantap)\b/.test(q) && q.split(" ").length <= 4)
     return { from: "salsa", text: "Sama-sama! 😊 Kalau ada yang bingung lagi, tanya aku kapan saja ya." };
-  const { top, hits, sure } = confidentHit(raw);
+  const { top, hits, sure } = confidentHit(raw, hide);
   if (top && sure) {
     const lock = free && (top.plan === "plus" || top.plan === "pro") ? ` Fitur ini untuk akun ${PLAN_LABEL[top.plan]}.` : "";
     return { from: "salsa", text: `Ini yang aku temukan.${lock}`, article: top, more: hits.slice(1).map((h) => h.article), ask: true };
@@ -39,7 +39,7 @@ function reply(raw: string, free: boolean): Msg {
   return { from: "salsa", text: "Maaf, aku belum menemukan jawabannya di Pusat Informasi. 🙏 Coba pakai kata lain, atau tanyakan langsung ke admin lewat WhatsApp.", wa: raw };
 }
 
-export function SalsaChat({ wa, name, free = false }: { wa: string; name?: string; free?: boolean }) {
+export function SalsaChat({ wa, name, free = false, hide = [] }: { wa: string; name?: string; free?: boolean; hide?: string[] }) {
   const [msgs, setMsgs] = useState<Msg[]>([
     { from: "salsa", text: `Halo${name ? `, ${name.split(" ")[0]}` : ""}! Aku Salsa, asisten bantuan EClub. 👋 Lagi cari apa? Ketik saja, nanti aku tunjukkan caranya.` },
   ]);
@@ -55,7 +55,7 @@ export function SalsaChat({ wa, name, free = false }: { wa: string; name?: strin
   const ask = (q: string) => {
     const t = q.trim();
     if (!t) return;
-    setMsgs((m) => [...m, { from: "user", text: t }, reply(t, free)]);
+    setMsgs((m) => [...m, { from: "user", text: t }, reply(t, free, hide)]);
     setText("");
   };
   const waLink = (q?: string) => `https://wa.me/${wa}?text=${encodeURIComponent(`Halo admin EClub, saya butuh bantuan${q ? `: ${q}` : "."}`)}`;

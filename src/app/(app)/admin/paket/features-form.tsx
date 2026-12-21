@@ -134,6 +134,14 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
               <p className="mt-1 text-[11px] text-muted">Pilihan kedua hanya berlaku saat mode QRIS Mutasiku. Tombol Hubungi admin selalu tampil.</p>
             </div>
             <div>
+              <label className="label">Catatan versi (Apa yang baru)</label>
+              <select name="release_notes_public" defaultValue={settings.release_notes_public === true || settings.release_notes_public === "true" ? "true" : "false"} className="input">
+                <option value="false">Hanya admin yang melihat (disarankan)</option>
+                <option value="true">Tampilkan juga ke semua member</option>
+              </select>
+              <p className="mt-1 text-[11px] text-muted">Mengatur kartu &quot;Apa yang baru&quot; di Profil, nomor versi di Pusat Informasi, dan halaman /pembaruan.</p>
+            </div>
+            <div>
               <label className="label">No. WhatsApp admin</label>
               <input name="admin_whatsapp" defaultValue={String(settings.admin_whatsapp ?? "")} className="input" placeholder="081234567890" />
             </div>
