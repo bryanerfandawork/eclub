@@ -87,7 +87,7 @@ export async function GET(request: Request) {
     } catch (e) {
       console.error("income month push", e);
     }
-    // Member yang sudah menyelesaikan setup 5 langkah (ritme_ack): ajakan bulanan memperbarui kondisi & rencana.
+    // Member yang sudah menyelesaikan setup awal (ritme_ack): ajakan bulanan memperbarui kondisi & rencana.
     // Yang berpenghasilan tidak tetap sudah mendapat pengingat di atas, jadi tidak dikirimi dua kali.
     try {
       const [{ data: done }, { data: irr }] = await Promise.all([

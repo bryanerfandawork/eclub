@@ -13,14 +13,27 @@ import { getLimit } from "./plans";
 export const REVIEW_KEY = "weekly_review";
 export const REKAP_KEY = "rekap_ack";
 export const RITME_KEY = "ritme_ack";
-/** Penanda permanen: setup awal 5 Langkah pernah selesai (penunjuk langkah & tombol Lanjut tidak muncul lagi). */
+/** Penanda permanen: setup awal (3 langkah) pernah selesai (penunjuk langkah & tombol Lanjut tidak muncul lagi). */
 export const SETUP_KEY = "setup_done";
 import { todayJakarta } from "./format";
-import { STEPS, type Step, type StepItem } from "./steps";
+import { LATER, STEPS, type LaterGroup, type Step, type StepItem } from "./steps";
 
 export type JourneyItem = StepItem & { done: boolean };
 export type JourneyStep = Omit<Step, "items"> & { items: JourneyItem[]; done: number; total: number; complete: boolean };
-export type Journey = { steps: JourneyStep[]; next: (JourneyItem & { step: number }) | null; current: number; pct: number; setupDone: boolean };
+export type LaterJourneyGroup = Omit<LaterGroup, "items"> & { items: JourneyItem[] };
+export type Journey = {
+  steps: JourneyStep[];
+  next: (JourneyItem & { step: number }) | null;
+  current: number;
+  pct: number;
+  setupDone: boolean;
+  /** "Lengkapi kapan saja": isian yang tidak menahan setup. */
+  later: LaterJourneyGroup[];
+  /** Saran isian berikutnya dari daftar later (satu saja, supaya tidak terasa dicecar). */
+  laterNext: JourneyItem | null;
+  laterDone: number;
+  laterTotal: number;
+};
 
 /** Status setiap isian perjalanan (dipakai Home, halaman Perjalanan, dan tombol Lanjut). */
 /** Hitungan baris untuk status perjalanan (dimulai bersamaan dengan pengambilan data lain). */
@@ -136,7 +149,10 @@ async function getJourneyRaw(): Promise<Journey> {
       await supabase.from("assessment_results").insert({ assessment_key: SETUP_KEY, answers: {}, scores: {} });
     }
   }
-  return { steps, next, current: firstOpen ? firstOpen.no : 5, pct, setupDone };
+  const later = LATER.map((g) => ({ ...g, items: g.items.map((i) => ({ ...i, done: !!done[i.key], locked: !!done[`${i.key}_locked`] })) }));
+  const laterAll = later.flatMap((g) => g.items);
+  const laterNext = laterAll.find((i) => !i.done && !i.locked) ?? null;
+  return { steps, next, current: firstOpen ? firstOpen.no : STEPS.length, pct, setupDone, later, laterNext, laterDone: laterAll.filter((i) => i.done).length, laterTotal: laterAll.length };
 }
 
 // Satu kali per permintaan (halaman memanggilnya dari beberapa komponen).

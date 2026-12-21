@@ -209,7 +209,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         ["💰", "Keuangan", "/keuangan"],
         ["🧭", "Cek Posisi", "/posisi"],
         ["🎓", "Belajar", "/learn"],
-        ["🌱", "5 Langkah", "/journey"],
+        ["🌱", "Langkah Awal", "/journey"],
         ["🎮", "Taman", "/dashboard"],
         ["⭐", "Fitur Plus", "/fitur-plus"],
       ]
@@ -217,7 +217,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       ? [
           ["📁", "Aktivitas", "/tim"],
           ["🗓️", "Acara", "/tim/acara"],
-          ["🌱", "5 Langkah", "/journey"],
+          ["🌱", "Langkah Awal", "/journey"],
           ["🎮", "Taman", "/dashboard"],
           ["🎓", "Belajar", "/learn"],
           ["👤", "Profil", "/profile"],
@@ -255,7 +255,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
 
       {justDone && (
         <section className="rounded-2xl border border-gold/50 bg-gold-soft p-4 text-sm text-heading">
-          <b>🎉 Selamat, perjalanan 5 langkah Anda selesai!</b> Mulai sekarang EClub langsung membuka halaman ini setiap kali dibuka. Teman Tumbuh dan Peta Perjalanan Anda ada di Taman Tumbuh. Memperbarui langkah-langkah: Profil › Perbarui perjalanan.
+          <b>🎉 Selamat, setup awal Anda selesai!</b> Mulai sekarang EClub langsung membuka halaman ini setiap kali dibuka. Teman Tumbuh dan Peta Perjalanan Anda ada di Taman Tumbuh. Isian lain boleh dilengkapi pelan-pelan lewat menu Langkah Awal.
         </section>
       )}
 
@@ -331,7 +331,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           <div className="mt-3 space-y-3">
       {!journey.setupDone && !simple && journey.next && (
         <Link href={journey.next.href} className="flex items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft px-4 py-3 text-sm hover:brightness-95">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-white">{journey.current}/5</span>
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-white">{journey.current}/{journey.steps.length}</span>
           <span className="min-w-0 flex-1">
             <b className="block text-heading">Setup Anda belum selesai ({journey.pct}%)</b>
             <span className="block truncate text-xs text-muted">Berikutnya: {journey.next.label}</span>
@@ -699,9 +699,9 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       {simple && (
         <Link href="/journey" className="block rounded-2xl border border-gold/50 bg-gold-soft p-5 text-sm hover:brightness-95">
           <b className="block text-heading">🌱 Di sini juga bisa bantu Anda menyusun masa depan lho</b>
-          <span className="mt-1 block text-muted">Selain tugas kerja, EClub membantu Anda menulis mimpi, merapikan keuangan, dan membuat rencana harian menuju mimpi itu. Pelan-pelan saja, 5 langkah.</span>
+          <span className="mt-1 block text-muted">Selain tugas kerja, EClub membantu Anda menulis mimpi, merapikan keuangan, dan membuat rencana harian menuju mimpi itu. Mulainya cukup 3 langkah ringan.</span>
           <span className="mt-2 inline-flex items-center gap-1 font-semibold text-brand">
-            Lihat 5 langkahnya <ArrowRight className="h-4 w-4" />
+            Lihat langkahnya <ArrowRight className="h-4 w-4" />
           </span>
         </Link>
       )}

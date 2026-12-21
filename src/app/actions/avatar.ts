@@ -69,7 +69,7 @@ export async function saveAvatar(_: FormState, formData: FormData): Promise<Form
   return { message: st.full ? `${saved.name} sudah berganti tampilan ✨` : `${saved.name} tersimpan. Ganti warna khusus member Plus.` };
 }
 
-/** Momen "lahir": setelah 5 langkah selesai, member menekan Mulai Perjalanan (sekali saja). */
+/** Momen "lahir": setelah setup awal selesai, member menekan Mulai Perjalanan (sekali saja). */
 export async function markBorn(name: string): Promise<{ ok: boolean }> {
   if (isDemoMode) return { ok: true };
   const st = await getAvatarState();

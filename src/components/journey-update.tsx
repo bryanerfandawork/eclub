@@ -15,7 +15,7 @@ const when = (iso?: string | null) => (iso ? `diperbarui ${tanggalPendek(iso.sli
 type Row = { no: number; title: string; sub: string; href: string; cta: string; due: string | null };
 
 /**
- * Untuk member yang sudah menyelesaikan 5 langkah: status tiap langkah, kapan terakhir diperbarui,
+ * Untuk member yang sudah menyelesaikan setup awal: status tiap langkah, kapan terakhir diperbarui,
  * dan tanda "Saatnya diperbarui" bila angkanya mulai usang (kondisi & rencana tiap bulan, Rapor tiap minggu).
  */
 export async function JourneyUpdate({ compact = false }: { compact?: boolean }) {
@@ -83,7 +83,7 @@ export async function JourneyUpdate({ compact = false }: { compact?: boolean }) 
           <h2 className="flex items-center gap-2 font-bold text-heading">
             <RefreshCw className="h-4 w-4 text-brand" /> Perbarui perjalanan Anda
           </h2>
-          <p className="mt-0.5 text-xs text-muted">Setup 5 langkah sudah selesai. Hidup berubah, jadi perbarui langkah yang sudah tidak sesuai kapan saja.</p>
+          <p className="mt-0.5 text-xs text-muted">Setup awal sudah selesai. Hidup berubah, jadi perbarui langkah yang sudah tidak sesuai kapan saja.</p>
         </div>
         <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${due ? "bg-gold-soft text-brand" : "bg-success/10 text-success"}`}>{due ? `${due} perlu diperbarui` : "✓ Semua terkini"}</span>
       </div>
@@ -103,7 +103,7 @@ export async function JourneyUpdate({ compact = false }: { compact?: boolean }) 
       </ul>
       {compact && (
         <Link href="/journey" className="mt-1 inline-block text-xs font-semibold text-brand">
-          Lihat kelima langkah ›
+          Lihat semua isian ›
         </Link>
       )}
     </section>

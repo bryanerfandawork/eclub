@@ -69,7 +69,7 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
       { label: "Hari ini", href: "/today", icon: CalendarCheck2 },
       { label: "Asisten Pro AI", href: "/asisten", icon: Sparkles, ai: true },
       { label: "Taman", href: "/dashboard", icon: Gamepad2 },
-      { label: "Perjalanan 5 Langkah", href: "/journey", icon: Route },
+      { label: "Langkah Awal", href: "/journey", icon: Route },
       { label: "Aktivitas", href: "/tim/linimasa", icon: FolderKanban, team: true },
       { label: "Acara", href: "/tim/acara", icon: CalendarClock },
     ],
@@ -156,7 +156,7 @@ export const simpleMobileNav: NavItem[] = [
   { label: "Taman", href: "/dashboard", icon: Gamepad2 },
   { label: "Aktivitas", href: "/tim/linimasa", icon: FolderKanban },
   { label: "Hari ini", href: "/today", icon: CalendarCheck2, primary: true },
-  { label: "5 Langkah", href: "/journey", icon: Route },
+  { label: "Langkah Awal", href: "/journey", icon: Route },
   { label: "Profil", href: "/profile", icon: User },
 ];
 
@@ -173,7 +173,7 @@ export const simpleSidebarNav: { section: string; items: NavItem[] }[] = [
   {
     section: "Kenali EClub",
     items: [
-      { label: "Susun Masa Depan (5 Langkah)", href: "/journey", icon: Route },
+      { label: "Langkah Awal & Lengkapi Diri", href: "/journey", icon: Route },
       { label: "Learning Center", href: "/learn", icon: GraduationCap },
     ],
   },
@@ -224,7 +224,7 @@ export const liteSidebarNav: { section: string; items: LiteItem[] }[] = [
       { label: "Diary", href: "/diary", icon: BookHeart },
       { label: "Aktivitas", href: "/tim/linimasa", icon: FolderKanban },
       { label: "Cek Posisi", href: "/posisi", icon: Compass },
-      { label: "Perjalanan 5 Langkah", href: "/journey", icon: Route },
+      { label: "Langkah Awal", href: "/journey", icon: Route },
       { label: "Belajar", href: "/learn", icon: GraduationCap },
       { label: "Komunitas", href: "/komunitas", icon: MessagesSquare },
       { label: "Profil", href: "/profile", icon: User },

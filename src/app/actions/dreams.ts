@@ -59,7 +59,7 @@ export async function createDream(_: FormState, formData: FormData): Promise<For
   if (isDemoMode) return { error: DEMO_MSG };
   const title = String(formData.get("title") ?? "").trim();
   if (!title) return { error: "Tuliskan mimpi Anda terlebih dahulu." };
-  if (!money(formData.get("target_amount"))) return { error: "Isi kebutuhan dana. Perkiraan kasar dari harga saat ini sudah cukup." };
+  // 21 Des 2026: dana & tanggal boleh diisi nanti (member baru merasa dicecar). Isian "Beri angka & tanggal" ada di daftar Lengkapi kapan saja.
 
   const supabase = await createClient();
   const limit = await getLimit("dreams");
@@ -80,8 +80,12 @@ export async function createDream(_: FormState, formData: FormData): Promise<For
     .single();
   if (error || !data) return { error: "Gagal menyimpan mimpi. Coba lagi." };
 
-  const firstStep = String(formData.get("first_step") ?? "").trim();
-  if (firstStep) await supabase.from("dream_actions").insert({ dream_id: data.id, title: firstStep.slice(0, 160) });
+  // Langkah kecil (rencana aksi) dari formulir: maksimal 5, yang kosong diabaikan. first_step = formulir lama.
+  const steps = [...formData.getAll("steps"), formData.get("first_step")]
+    .map((x) => String(x ?? "").trim().slice(0, 160))
+    .filter((x, i, arr) => x && arr.indexOf(x) === i)
+    .slice(0, 5);
+  if (steps.length) await supabase.from("dream_actions").insert(steps.map((title) => ({ dream_id: data.id, title })));
 
   revalidateDreams();
   redirect(`/goals/${data.id}${isFirst ? "?pertama=1" : ""}`);

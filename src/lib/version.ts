@@ -5,7 +5,7 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.20.0";
+export const APP_VERSION = "0.21.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -18,6 +18,17 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.21.0",
+    date: "2026-12-21",
+    title: "Mulai cukup 3 langkah",
+    points: [
+      "Setup awal kini cukup 3 langkah ringan (±7 menit): Cek Posisi, tulis 1 mimpi, lalu kenali cara EClub bekerja.",
+      "Menulis mimpi lebih mudah: pilih contoh (umroh, usaha, rumah, pendidikan anak, bebas utang, dan lainnya). Langkah kecilnya sudah disiapkan, dana & tanggal boleh diisi nanti.",
+      "Halaman baru Kenali EClub: satu putaran harian Mimpi → Hari ini → Keuangan → Teman Tumbuh → Rapor Mingguan, plus fitur lain yang tersambung.",
+      "Isian lain (keuangan, potensi diri, rencana income, kebiasaan) pindah ke Lengkapi kapan saja. Taman Tumbuh menyarankan satu per satu.",
+    ],
+  },
   {
     version: "0.20.0",
     date: "2026-12-21",

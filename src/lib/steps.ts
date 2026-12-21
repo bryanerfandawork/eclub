@@ -1,84 +1,107 @@
 /**
- * Perjalanan 5 Langkah EClub (urutan ala life plan consultant):
- * 1 Mimpi (arah) -> 2 Kondisi Saat Ini (titik awal) -> 3 Potensi Diri (bekal) -> 4 Action Plan (jembatan) -> 5 Evaluasi Berkala (kompas).
- * Langkah 5 berulang: setiap minggu/bulan kembali ke langkah 2-4 dengan data baru.
+ * Setup awal EClub = 3 langkah ringan (Ridha, 21 Des 2026: 5 langkah terasa seperti dicecar pertanyaan):
+ * 1 Cek Posisi (3 menit) -> 2 Mimpi pertama (pakai contoh + langkah kecil siap pakai) -> 3 Kenali cara EClub bekerja.
+ * Isian lain (nilai hidup, kondisi keuangan, potensi diri, rencana income, rutinitas) TIDAK menahan setup:
+ * pindah ke LATER ("Lengkapi kapan saja"), disarankan satu per satu setelah setup selesai.
  */
-export type StepItem = { key: string; label: string; href: string; optional?: boolean; /** khusus Plus, terkunci di akun gratis */ locked?: boolean; /** tidak tampil sebagai chip di atas halaman */ hidden?: boolean };
+export type StepItem = {
+  key: string;
+  label: string;
+  href: string;
+  optional?: boolean;
+  /** khusus Plus, terkunci di akun gratis */
+  locked?: boolean;
+  /** tidak tampil sebagai chip di atas halaman */
+  hidden?: boolean;
+  /** manfaat singkat (dipakai di daftar "Lengkapi kapan saja") */
+  why?: string;
+  /** perkiraan menit */
+  min?: number;
+};
 export type Step = { no: number; key: string; title: string; q: string; why: string; items: StepItem[] };
 
 export const STEPS: Step[] = [
   {
     no: 1,
-    key: "mimpi",
-    title: "Mimpi",
-    q: "Apa yang ingin Anda capai?",
-    why: "Mimpi memberi arah dan bahan bakar. Tanpa tujuan, semua langkah terasa berat.",
-    items: [
-      { key: "dream", label: "Tulis mimpi-mimpi Anda", href: "/goals" },
-      { key: "dream_num", label: "Beri angka & tanggal pada mimpi", href: "/goals" },
-      { key: "life", label: "Definisi sukses & nilai hidup", href: "/my-life" },
-    ],
+    key: "posisi",
+    title: "Cek Posisi",
+    q: "Di mana posisi Anda sekarang?",
+    why: "10 pertanyaan pilihan ganda, sekitar 3 menit. Hasilnya menentukan kelas dan saran yang cocok untuk Anda.",
+    items: [{ key: "placement", label: "Cek Posisi (3 menit)", href: "/posisi", min: 3 }],
   },
   {
     no: 2,
-    key: "kondisi",
-    title: "Kondisi Saat Ini",
-    q: "Di mana posisi Anda sekarang?",
-    why: "Jarak ke mimpi hanya bisa dihitung kalau titik awalnya jujur: kesibukan, penghasilan, dan pengeluaran.",
-    items: [
-      { key: "placement", label: "Cek Posisi di peta SEF (3 menit)", href: "/posisi" },
-      { key: "income", label: "Kesibukan, penghasilan & pengeluaran", href: "/income#kondisi" },
-      { key: "finance", label: "Rapikan uang pribadi & usaha", href: "/keuangan" },
-    ],
+    key: "mimpi",
+    title: "Mimpi Pertama",
+    q: "Apa yang ingin Anda capai?",
+    why: "Pilih dari contoh atau tulis sendiri. Langkah kecilnya sudah kami siapkan, tinggal pakai. Angka dana boleh diisi nanti.",
+    items: [{ key: "dream", label: "Tulis 1 mimpi (pakai contoh)", href: "/goals/baru", min: 2 }],
   },
   {
     no: 3,
+    key: "kenalan",
+    title: "Kenali EClub",
+    q: "Bagaimana semuanya terhubung?",
+    why: "Lihat sebentar cara fitur EClub saling terhubung dan apa manfaatnya untuk Anda. Setelah itu Teman Tumbuh Anda bangun.",
+    items: [{ key: "ritme", label: "Kenali cara EClub bekerja", href: "/kenalan", min: 2 }],
+  },
+];
+
+/** Isian yang boleh dilengkapi kapan saja setelah setup. Urutan = urutan saran. */
+export type LaterGroup = { key: string; title: string; why: string; items: StepItem[] };
+export const LATER: LaterGroup[] = [
+  {
+    key: "rencana",
+    title: "Hidupkan mimpi",
+    why: "Supaya mimpi punya angka, tanggal, dan langkah harian.",
+    items: [
+      { key: "dream_num", label: "Beri angka & tanggal pada mimpi", href: "/goals", min: 2, why: "EClub menghitung berapa yang perlu disisihkan per bulan." },
+      { key: "rutinitas", label: "Kebiasaan & aktivitas harian", href: "/rutinitas", min: 3, why: "Jadi pengingat harian dan makanan Teman Tumbuh." },
+      { key: "life", label: "Definisi sukses & nilai hidup", href: "/my-life", min: 3, why: "Pegangan saat harus memilih prioritas." },
+    ],
+  },
+  {
+    key: "kondisi",
+    title: "Rapikan kondisi",
+    why: "Titik awal yang jujur membuat jarak ke mimpi bisa dihitung.",
+    items: [
+      { key: "finance", label: "Catat uang masuk & keluar", href: "/keuangan", min: 1, why: "Cukup ketik, misal: beli bensin 30rb." },
+      { key: "income", label: "Kesibukan, penghasilan & pengeluaran", href: "/income#kondisi", min: 4, why: "Dasar rekomendasi ide income untuk Anda." },
+    ],
+  },
+  {
     key: "potensi",
-    title: "Potensi Diri",
-    q: "Apa bekal yang Anda punya?",
-    why: "Rencana yang cocok dengan gaya, bakat, dan aset Anda jauh lebih mudah dijalankan.",
+    title: "Kenali diri lebih dalam",
+    why: "Rencana yang cocok dengan gaya dan bakat lebih mudah dijalankan.",
     items: [
-      { key: "gaya", label: "Tes Gaya Diri", href: "/gaya-diri" },
-      { key: "minat", label: "Minat, bakat, passion & hobi", href: "/potensi#minat" },
-      { key: "swot", label: "Personal SWOT", href: "/potensi#swot" },
-      { key: "aset", label: "Peta Aset (finansial, sosial, diri, fisik)", href: "/potensi#aset" },
-      { key: "wheel", label: "8 Wheel Entrepreneur", href: "/assessment/8-wheel-entrepreneur", optional: true },
+      { key: "minat", label: "Minat, bakat, passion & hobi", href: "/potensi#minat", min: 2, why: "Pilih saja dari daftar." },
+      { key: "gaya", label: "Tes Gaya Diri", href: "/gaya-diri", min: 8, why: "Kenali cara Anda bekerja dan berkomunikasi." },
+      { key: "swot", label: "Personal SWOT", href: "/potensi#swot", min: 4, why: "Kekuatan, kelemahan, peluang, tantangan." },
+      { key: "aset", label: "Peta Aset", href: "/potensi#aset", min: 3, why: "Modal uang, relasi, keahlian, dan barang." },
+      { key: "wheel", label: "8 Wheel Entrepreneur", href: "/assessment/8-wheel-entrepreneur", min: 5, why: "Cek 8 sisi kehidupan wirausaha." },
     ],
   },
   {
-    no: 4,
-    key: "aksi",
-    title: "Action Plan",
-    q: "Apa langkah nyata berikutnya?",
-    why: "Mimpi dipecah menjadi rencana income, aktivitas harian, dan kebiasaan kecil. Semuanya jadi pengingat dan laporan harian Anda.",
+    key: "income",
+    title: "Rencana income",
+    why: "Mimpi diterjemahkan jadi rencana penghasilan.",
     items: [
-      { key: "plan", label: "Tentukan rencana income", href: "/rencana" },
-      { key: "target", label: "Pecah mimpi jadi target harian", href: "/target", optional: true },
-      { key: "rutinitas", label: "Aktivitas & kebiasaan harian", href: "/rutinitas" },
-      { key: "rekap", label: "Rekap & rekomendasi untuk Anda", href: "/rekap", hidden: true },
-    ],
-  },
-  {
-    no: 5,
-    key: "evaluasi",
-    title: "Evaluasi Berkala",
-    q: "Apakah Anda makin dekat?",
-    why: "Bukan isian, melainkan ritme: laporan harian (keuangan, rencana aksi, syukur), Rapor Mingguan, dan tinjauan bulanan. Cukup baca dan nyatakan siap.",
-    items: [
-      { key: "ritme", label: "Pahami ritme evaluasi & siap menjalankannya", href: "/evaluasi" },
+      { key: "plan", label: "Tentukan rencana income", href: "/rencana", min: 4, why: "Dari mana uang untuk mimpi akan datang." },
+      { key: "target", label: "Pecah mimpi jadi target harian", href: "/target", min: 3, why: "Berapa yang perlu dijual setiap hari." },
+      { key: "rekap", label: "Rekap & rekomendasi untuk Anda", href: "/rekap", min: 2, why: "Semua isian dalam satu halaman + saran kelas." },
     ],
   },
 ];
 
 export const base = (href: string) => href.split("#")[0];
 
-/** Halaman mana termasuk langkah berapa (untuk penunjuk "Langkah X dari 5"). Langkah 1-4 didahulukan. */
+/** Halaman mana termasuk langkah berapa (untuk penunjuk "Langkah X dari 5").  */
 export function stepOfPath(path: string): Step | null {
   for (const s of STEPS) if (s.items.some((i) => path === base(i.href) || path.startsWith(base(i.href) + "/"))) return s;
   return null;
 }
 
-/** Urutan isian langkah 1-4 (tombol Lanjut mengikuti urutan ini), lalu rekap, lalu evaluasi. */
+/** Urutan isian setup (tombol Lanjut mengikuti urutan ini). */
 const FLOW = STEPS.flatMap((s) => s.items.map((i) => ({ ...i, step: s.no })));
 
 export type NextInfo = { blocked: StepItem | null; target: { label: string; href: string } };
@@ -97,12 +120,11 @@ export function nextFrom(path: string, done: Record<string, boolean>): NextInfo 
   const req = (x: StepItem) => !x.optional && !done[`${x.key}_locked`];
   const blocked = here.map(({ x }) => x).find((x) => req(x) && !done[x.key]) ?? null;
   const open = (x: (typeof FLOW)[number]) => req(x) && !done[x.key] && !at(x.href);
-  // Dari rencana income, mampir ke Target Harian (opsional, tapi penting untuk menyambungkan mimpi dan rencana).
-  const after = FLOW.slice(pos + 1).find((x) => open(x) || (x.key === "target" && FLOW[pos].key === "plan" && !at(x.href)));
+  const after = FLOW.slice(pos + 1).find(open);
   const before = FLOW.slice(0, pos).find(open);
   const t = before ?? after; // yang terlewat diselesaikan dulu, baru maju
   const label = (x: (typeof FLOW)[number]) => (STEPS[x.step - 1].items[0].key === x.key || !here.some(({ x: h }) => h.step === x.step) ? `Langkah ${x.step} · ${x.label}` : x.label);
   if (t) return { blocked, target: { label: label(t), href: t.href } };
-  if (path === "/evaluasi") return { blocked, target: { label: "Mulai laporan harian", href: "/today" } };
+  if (path === "/evaluasi" || path === "/kenalan") return { blocked, target: { label: "Mulai laporan harian", href: "/today" } };
   return { blocked, target: { label: "Kembali ke Taman Tumbuh", href: "/dashboard" } };
 }

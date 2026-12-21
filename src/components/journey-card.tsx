@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Check, Route } from "lucide-react";
 import type { Journey } from "@/lib/steps-server";
 
-/** Kartu utama Home: 5 langkah, progres, dan satu tombol "Langkah berikutnya". */
+/** Kartu utama Home selama setup: 3 langkah ringan, progres, dan satu tombol "Langkah berikutnya". */
 export function JourneyCard({ j }: { j: Journey }) {
   const cur = j.steps[j.current - 1];
   return (
@@ -10,13 +10,13 @@ export function JourneyCard({ j }: { j: Journey }) {
       <div className="pointer-events-none absolute -top-20 -right-16 h-56 w-56 rounded-full bg-gold/25 blur-3xl" />
       <div className="relative flex items-center justify-between gap-3">
         <p className="eyebrow flex items-center gap-1.5">
-          <Route className="h-3.5 w-3.5" /> Perjalanan 5 Langkah
+          <Route className="h-3.5 w-3.5" /> Mulai dalam 3 langkah · ±7 menit
         </p>
         <Link href="/journey" className="text-xs font-semibold text-white/80 hover:text-white">
           Lihat semua ›
         </Link>
       </div>
-      <div className="relative mt-4 grid grid-cols-5 gap-1.5 lg:gap-2.5">
+      <div className="relative mt-4 grid grid-cols-3 gap-1.5 lg:gap-2.5">
         {j.steps.map((s) => {
           const on = s.no === j.current;
           return (
@@ -26,7 +26,7 @@ export function JourneyCard({ j }: { j: Journey }) {
               </span>
               <span className={`mt-1.5 block text-[10px] leading-tight font-semibold lg:text-xs ${on ? "" : "text-white/85"}`}>{s.title}</span>
               <span className={`mt-0.5 hidden text-[10px] lg:block ${on ? "text-muted" : "text-white/55"}`}>
-                {s.total ? `${s.done}/${s.total}` : "Ritme"}
+                {s.items[0]?.min ? `±${s.items[0].min} menit` : ""}
               </span>
             </Link>
           );
@@ -41,6 +41,7 @@ export function JourneyCard({ j }: { j: Journey }) {
             Langkah {cur.no}: {cur.title}
           </p>
           <p className="mt-0.5 text-sm text-white/75">{cur.why}</p>
+          <p className="mt-2 text-xs text-gold">Tidak ada isian panjang. Keuangan, potensi diri, dan rencana income boleh diisi nanti, pelan-pelan.</p>
         </div>
         {j.next ? (
           <Link href={j.next.href} className="btn-gold shrink-0 py-3">
@@ -51,8 +52,8 @@ export function JourneyCard({ j }: { j: Journey }) {
             <Link href="/today" className="btn-gold py-3">
               Isi laporan hari ini <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link href="/rekap" className="text-center text-xs font-semibold text-white/80 hover:text-white">
-              Lihat rekap & rekomendasi ›
+            <Link href="/journey#nanti" className="text-center text-xs font-semibold text-white/80 hover:text-white">
+              Lengkapi kapan saja ›
             </Link>
           </div>
         )}
@@ -69,8 +70,8 @@ export function JourneyMini() {
         <Check className="h-5 w-5" />
       </span>
       <span className="min-w-0 flex-1 text-sm">
-        <b className="block text-heading">Perjalanan 5 Langkah selesai</b>
-        <span className="text-muted">Ada yang berubah? Perbarui mimpi, kondisi, potensi, atau rencana Anda kapan saja.</span>
+        <b className="block text-heading">Setup awal selesai</b>
+        <span className="text-muted">Lengkapi atau perbarui mimpi, kondisi, potensi, dan rencana Anda kapan saja.</span>
       </span>
       <ArrowRight className="h-4 w-4 shrink-0 text-muted" />
     </Link>

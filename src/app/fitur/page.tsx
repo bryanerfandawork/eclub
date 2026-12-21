@@ -520,7 +520,7 @@ export default async function FiturLengkap() {
               <p className="mt-2 text-3xl font-bold text-heading">Rp0</p>
               <p className="mt-1 text-sm text-muted">Selamanya, tanpa kartu kredit.</p>
               <ul className="mt-5 space-y-2 text-sm text-ink">
-                {["Teman Tumbuh, misi & poin", "Mimpi, Cek Posisi & 5 Langkah", "Hari ini, kebiasaan, syukur & diary", "Catat keuangan cukup diketik", "Aktivitas sendiri & ikut tim yang mengundang", "Backup manual ke Google Drive"].map((t) => (
+                {["Teman Tumbuh, misi & poin", "Mimpi (ada contoh), Cek Posisi & 3 langkah awal", "Hari ini, kebiasaan, syukur & diary", "Catat keuangan cukup diketik", "Aktivitas sendiri & ikut tim yang mengundang", "Backup manual ke Google Drive"].map((t) => (
                   <li key={t} className="flex gap-2">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" /> {t}
                   </li>

@@ -70,7 +70,7 @@ export default async function PlacementPage({ searchParams }: { searchParams: Pr
           </div>
         </section>
 
-        {/* Fokus utama: selesaikan setup 5 langkah dulu. */}
+        {/* Fokus utama: selesaikan setup 3 langkah dulu. */}
         <StepNext inline />
 
         {/* Untuk yang penasaran: rekomendasi belajar, disembunyikan dalam lipatan. */}

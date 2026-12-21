@@ -129,7 +129,7 @@ export default async function DashboardPage() {
                 <TemanTumbuh a={a} mood="lesu" size={84} still className="shrink-0 opacity-50 brightness-0 invert-[.15]" />
                 <div>
                   <p className="font-bold">Teman Tumbuh-mu masih tertidur 💤</p>
-                  <p className="mt-1 text-sm text-white/75">Selesaikan 5 langkah di bawah ({journey.pct}%) untuk membangunkannya dan membuka Peta Perjalanan.</p>
+                  <p className="mt-1 text-sm text-white/75">Cukup 3 langkah ringan di bawah (±7 menit) untuk membangunkannya dan membuka Peta Perjalanan.</p>
                 </div>
               </div>
             ) : (
@@ -173,6 +173,21 @@ export default async function DashboardPage() {
       ) : (
         <>
           {askGender && <GenderAsk />}
+          {journey.laterNext && (
+            <Link href={journey.laterNext.href} className="mx-auto flex max-w-3xl items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft/60 px-4 py-3 text-sm hover:brightness-95">
+              <span className="text-xl">🌿</span>
+              <span className="min-w-0 flex-1">
+                <b className="block text-heading">
+                  Saran pelan-pelan: {journey.laterNext.label}
+                  {journey.laterNext.min ? ` · ±${journey.laterNext.min} menit` : ""}
+                </b>
+                <span className="block text-xs text-muted">
+                  {journey.laterNext.why} Tidak wajib ({journey.laterDone}/{journey.laterTotal} terisi).
+                </span>
+              </span>
+              <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
+            </Link>
+          )}
           <div className="mx-auto max-w-3xl">
             <div className="space-y-6">
               {map}
