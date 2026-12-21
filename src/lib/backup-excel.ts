@@ -225,7 +225,8 @@ export async function buildPartWorkbook(Excel: typeof ExcelJS, part: BackupPart,
     if (!rows.length) continue;
 
     const hide = new Set([...(spec.hide ?? [])]);
-    const keys = [...new Set(rows.flatMap((x) => Object.keys(x)))].filter((k) => !(k === "user_id" && rows.every((x) => x.user_id === dump.user_id)) && !(k === "owner_id" && rows.every((x) => x.owner_id === dump.user_id)));
+    const omit = new Set(spec.omit ?? []);
+    const keys = [...new Set(rows.flatMap((x) => Object.keys(x)))].filter((k) => !omit.has(k) && !(k === "user_id" && rows.every((x) => x.user_id === dump.user_id)) && !(k === "owner_id" && rows.every((x) => x.owner_id === dump.user_id)));
     // Urutan kolom: judul/nama dulu, lalu kolom lain, id paling kanan.
     const first = ["title", "name", "tx_date", "action_date", "log_date", "entry_at", "amount", "kind", "category", "status", "body", "note"];
     keys.sort((a, b) => {

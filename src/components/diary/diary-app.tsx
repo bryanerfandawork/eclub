@@ -3,10 +3,13 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, BookHeart, CalendarPlus, HandHeart, History, Lock, LockOpen, MessageCircleHeart, Pencil, Pin, PinOff, Plus, Search, Settings, Share2, Sparkles, Trash2, Wand2 } from "lucide-react";
+import { ArrowLeft, BookHeart, Brush, CalendarPlus, HandHeart, History, Lock, LockOpen, MessageCircleHeart, Pencil, Pin, PinOff, Plus, Search, Settings, Share2, Sparkles, Trash2, Wand2 } from "lucide-react";
 import { askConfirm } from "@/components/confirm";
 import { toast } from "@/components/toast";
 import { MOODS, PAPERS, diaryWhen, fromLocalInput, moodOf, paperOf, toLocalInput, type DiaryEntry, type DiaryStatus } from "@/lib/diary";
+import type { JournalPage } from "@/lib/jurnal";
+import { KreatifEditor } from "./kreatif-editor";
+import { KreatifReader } from "./kreatif-reader";
 import { deleteDiaryEntry, diaryToLinimasa, diaryToPlan, diaryToSyukur, lockDiary, pinDiaryEntry, removeDiaryPin, saveDiaryEntry, setDiaryPaper, setDiaryPin, unlockDiary, type DiaryResult } from "@/app/actions/diary";
 
 type Props = {
@@ -18,9 +21,11 @@ type Props = {
   ai: boolean;
   limit: number | null;
   used: number;
+  kLimit: number | null;
+  kUsed: number;
 };
 
-type View = { kind: "list" } | { kind: "read"; id: string } | { kind: "edit"; id: string | null } | { kind: "settings" };
+type View = { kind: "list" } | { kind: "read"; id: string } | { kind: "edit"; id: string | null } | { kind: "kreatif"; id: string | null; page?: JournalPage } | { kind: "settings" };
 
 const PlusTag = () => <span className="rounded-full bg-gold/20 px-1.5 py-0.5 text-[10px] font-bold text-heading">PLUS</span>;
 const ProTag = () => <span className="rounded-full bg-brand/10 px-1.5 py-0.5 text-[10px] font-bold text-brand">PRO AI</span>;
@@ -54,18 +59,29 @@ export function DiaryApp(p: Props) {
 
   const entry = view.kind === "read" || (view.kind === "edit" && view.id) ? p.entries.find((e) => e.id === (view as { id: string }).id) : undefined;
 
+  if (view.kind === "kreatif") {
+    const ke = view.id ? p.entries.find((e) => e.id === view.id) : undefined;
+    return <KreatifEditor key={view.id ?? "new"} entry={ke} initial={view.page} defPaper={p.status.paper} full={p.full} pro={p.pro} ai={p.ai} onClose={() => setView(ke ? { kind: "read", id: ke.id } : { kind: "list" })} onSaved={(id) => setView({ kind: "read", id })} />;
+  }
   if (view.kind === "edit") return <Editor key={view.id ?? "new"} entry={entry} defPaper={p.status.paper} full={p.full} onClose={() => setView(entry ? { kind: "read", id: entry.id } : { kind: "list" })} onSaved={(id) => setView({ kind: "read", id })} />;
   if (view.kind === "settings") return <SettingsPanel status={p.status} full={p.full} onBack={() => setView({ kind: "list" })} />;
+  if (view.kind === "read" && entry?.kind === "kreatif") {
+    return <KreatifReader key={entry.id} e={entry} full={p.full} pro={p.pro} ai={p.ai} onBack={() => setView({ kind: "list" })} onEdit={(page) => setView({ kind: "kreatif", id: entry.id, page })} onDeleted={() => setView({ kind: "list" })} />;
+  }
   if (view.kind === "read" && entry) {
     return <Reader e={entry} full={p.full} pro={p.pro} ai={p.ai} busy={busy} run={run} onBack={() => setView({ kind: "list" })} onEdit={() => setView({ kind: "edit", id: entry.id })} onDeleted={() => setView({ kind: "list" })} />;
   }
 
   const atLimit = p.limit !== null && p.used >= p.limit;
+  const kAtLimit = p.kLimit !== null && p.kUsed >= p.kLimit;
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => (atLimit ? toast(`Batas ${p.limit} catatan bulan ini sudah tercapai. Buka Plus untuk menulis tanpa batas.`, "error") : setView({ kind: "edit", id: null }))} className="btn-primary flex-1 sm:flex-none">
           <Plus className="h-4 w-4" /> Tulis catatan
+        </button>
+        <button type="button" onClick={() => (kAtLimit ? toast(`Batas ${p.kLimit} Halaman Kreatif bulan ini sudah tercapai. Buka Plus untuk tanpa batas.`, "error") : setView({ kind: "kreatif", id: null }))} className="btn-ghost flex-1 border-gold sm:flex-none">
+          <Brush className="h-4 w-4 text-gold" /> Halaman kreatif
         </button>
         {p.status.hasPin ? (
           <button type="button" disabled={busy} onClick={() => run(() => lockDiary())} className="btn-ghost" title="Kunci sekarang">
@@ -87,19 +103,12 @@ export function DiaryApp(p: Props) {
         </button>
       )}
 
-      {p.limit !== null && (
-        <div className="card p-4 text-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-muted">Catatan bulan ini</span>
-            <span className="font-semibold text-heading">
-              {p.used}/{p.limit}
-            </span>
-          </div>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-line">
-            <div className="h-full rounded-full bg-gold" style={{ width: `${Math.min(100, (p.used / Math.max(1, p.limit)) * 100)}%` }} />
-          </div>
-          <Link href="/fitur-plus" className="mt-2 inline-block text-xs font-semibold text-brand">
-            Plus: tulis tanpa batas, 7 desain kertas, cari, sematkan & Kilas Balik →
+      {(p.limit !== null || p.kLimit !== null) && (
+        <div className="card space-y-2.5 p-4 text-sm">
+          {p.limit !== null && <Usage label="Catatan bulan ini" used={p.used} limit={p.limit} />}
+          {p.kLimit !== null && <Usage label="Halaman kreatif bulan ini" used={p.kUsed} limit={p.kLimit} />}
+          <Link href="/fitur-plus" className="inline-block text-xs font-semibold text-brand">
+            Plus: tanpa batas, 7 desain kertas, semua alat gambar & stiker, cari, sematkan & Kilas Balik →
           </Link>
         </div>
       )}
@@ -146,6 +155,22 @@ export function DiaryApp(p: Props) {
   );
 }
 
+function Usage({ label, used, limit }: { label: string; used: number; limit: number }) {
+  return (
+    <div>
+      <div className="flex items-center justify-between">
+        <span className="text-muted">{label}</span>
+        <span className="font-semibold text-heading">
+          {used}/{limit}
+        </span>
+      </div>
+      <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-line">
+        <div className="h-full rounded-full bg-gold" style={{ width: `${Math.min(100, (used / Math.max(1, limit)) * 100)}%` }} />
+      </div>
+    </div>
+  );
+}
+
 function EntryList({ entries, q, onOpen }: { entries: DiaryEntry[]; q: string; onOpen: (id: string) => void }) {
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -156,7 +181,7 @@ function EntryList({ entries, q, onOpen }: { entries: DiaryEntry[]; q: string; o
       <div className="card p-8 text-center">
         <BookHeart className="mx-auto h-10 w-10 text-gold" />
         <p className="mt-3 font-semibold text-heading">Belum ada catatan</p>
-        <p className="mt-1 text-sm text-muted">Tulis apa saja: cerita hari ini, keluh kesah, atau hal yang mengganjal. Tidak ada yang menilai.</p>
+        <p className="mt-1 text-sm text-muted">Tulis apa saja: cerita hari ini, keluh kesah, atau hal yang mengganjal. Tidak ada yang menilai. Suka menggambar? Coba Halaman kreatif: coret, tempel stiker, dan hias sesukamu.</p>
       </div>
     );
   if (!list.length) return <p className="py-6 text-center text-sm text-muted">Tidak ada catatan yang cocok.</p>;
@@ -176,8 +201,16 @@ function EntryList({ entries, q, onOpen }: { entries: DiaryEntry[]; q: string; o
                   {mood && <span title={mood.label}>{mood.emoji}</span>}
                 </span>
                 {e.title && <span className="mt-0.5 block truncate font-semibold text-heading">{e.title}</span>}
-                <span className="mt-0.5 line-clamp-2 block text-sm text-ink">{e.body}</span>
+                {e.kind === "kreatif" ? (
+                  <span className="mt-0.5 line-clamp-2 block text-sm text-ink">
+                    <span className="font-semibold text-gold">🎨 Halaman kreatif</span>
+                    {!e.body.startsWith("🎨") && ` · ${e.body}`}
+                  </span>
+                ) : (
+                  <span className="mt-0.5 line-clamp-2 block text-sm text-ink">{e.body}</span>
+                )}
               </span>
+              {e.kind === "kreatif" && e.thumb && <img src={e.thumb} alt="" className="m-2 h-20 w-[57px] shrink-0 rounded-md border border-line object-cover" />}
             </button>
           </li>
         );

@@ -108,6 +108,7 @@ export const FITUR_SECTIONS: FSection[] = [
     shots: [
       { src: "today", cap: "Rencana pribadi + tugas tim dalam satu daftar" },
       { src: "diary", cap: "Diary rahasia berkunci PIN" },
+      { src: "kreatif", cap: "Halaman Kreatif: jurnal gambar, stiker & potongan kertas" },
     ],
     items: [
       { t: "Ada kabar apa hari ini?", d: "Cerita sekali, EClub menyarankan isian rencana, kebiasaan, dan syukur.", tier: "Gratis" },
@@ -117,6 +118,7 @@ export const FITUR_SECTIONS: FSection[] = [
       { t: "Laporan harian & Rapor Mingguan", d: "Setiap Minggu ada rapor: apa yang berjalan, apa yang perlu dibenahi.", tier: "Gratis" },
       { t: "Konsisten 5 dari 7", d: "Target realistis dengan 2 jatah libur, sambutan hangat saat kembali setelah lama absen.", tier: "Gratis" },
       { t: "Diary rahasia", d: "Berkunci PIN, 7 desain kertas, cari catatan, sematkan, dan Kilas Balik setahun lalu. Saat terkunci, isinya tidak dikirim sama sekali.", tier: "Gratis + Plus", feature: "diary" },
+      { t: "Halaman Kreatif", d: "Jurnal gambar di Diary: kertas bergaris/kotak/titik, pulpen, spidol, stabilo, crayon, kuas, banyak warna & ketebalan, stiker, selotip hias, potongan kertas, foto. Simpan rahasia atau bagikan ke Linimasa/Komunitas.", tier: "Gratis + Plus", feature: "diary_kreatif" },
       { t: "Pengingat pagi & malam", d: "Notifikasi HP yang ramah, bukan yang mengomel.", tier: "Gratis" },
       { t: "Rapor Mingguan AI", d: "AI membaca seminggu Anda lalu memberi 3 saran yang langsung jadi rencana.", tier: "Pro AI", ai: true },
     ],
@@ -403,7 +405,7 @@ export const FITUR_SEHARI: { jam: string; t: string; d: string; tier?: FTier; ai
   { jam: "15.00", t: "ACC hasil kerja tim", d: "Lihat bukti foto, tekan Setujui. Selesai.", tier: "Plus" },
   { jam: "19.30", t: "Pengingat acara pengajian", d: "Notifikasi HP datang sebelum acara dimulai.", tier: "Plus" },
   { jam: "21.00", t: "Laporan harian + syukur", d: "Tumbu kenyang, poin bertambah, satu hari terisi.", tier: "Gratis" },
-  { jam: "22.00", t: "Tulis diary", d: "Isi hati tersimpan aman di balik PIN.", tier: "Gratis" },
+  { jam: "22.00", t: "Tulis diary", d: "Isi hati tersimpan aman di balik PIN, atau hias Halaman Kreatif dengan stiker.", tier: "Gratis" },
   { jam: "02.00", t: "Backup otomatis", d: "Semua data tersalin ke Google Drive Anda saat Anda tidur.", tier: "Plus" },
 ];
 
@@ -415,6 +417,7 @@ export const FITUR_GANTI = [
   "📅 Kalender",
   "🔁 Habit tracker",
   "📔 Diary",
+  "🎨 Jurnal gambar",
   "🧾 Kasir",
   "📦 Buku stok",
   "🏭 Catatan produksi",

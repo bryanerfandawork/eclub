@@ -40,6 +40,11 @@ export function PostCard({ p, uid, staff, full }: { p: Post; uid: string | null;
           {p.body}
         </Link>
       )}
+      {p.image_url && (
+        <Link href={`/komunitas/${p.id}`} className="mt-3 block overflow-hidden rounded-2xl border border-line bg-paper">
+          <img src={p.image_url} alt="Halaman jurnal" loading="lazy" className="mx-auto max-h-[560px] w-auto" />
+        </Link>
+      )}
       <footer className="mt-3 flex items-center gap-1 border-t border-line pt-2.5 text-sm">
         <form action={toggleLike}>
           <input type="hidden" name="post" value={p.id} />

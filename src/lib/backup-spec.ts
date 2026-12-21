@@ -20,6 +20,8 @@ export type BackupTable = {
   users?: string[];
   /** Kolom yang tidak ditampilkan di Excel (tetap ada di file pemulihan). */
   hide?: string[];
+  /** Kolom yang tidak ikut ke Excel sama sekali (terlalu besar untuk 1 sel, mis. gambar Halaman Kreatif). */
+  omit?: string[];
   /** Kolom yang tidak ikut backup sama sekali (rahasia / tidak bisa dipulihkan). */
   skip?: string[];
   /** Urutan baris di Excel. */
@@ -149,9 +151,9 @@ export const BACKUP_PARTS: BackupPart[] = [
     key: "diary",
     title: "Diary",
     emoji: "📔",
-    desc: "Semua catatan buku harian rahasia (buka kunci PIN dulu bila memakai PIN)",
+    desc: "Semua catatan buku harian rahasia (buka kunci PIN dulu bila memakai PIN). Halaman Kreatif: tulisannya ikut, gambarnya simpan lewat Unduh gambar",
     file: "06 Diary",
-    tables: [{ table: "diary_entries", sheet: "Diary", by: [{ own: "user_id" }], order: "entry_at" }],
+    tables: [{ table: "diary_entries", sheet: "Diary", by: [{ own: "user_id" }], omit: ["page", "thumb"], order: "entry_at" }],
   },
   {
     key: "linimasa",

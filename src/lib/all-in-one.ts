@@ -33,12 +33,13 @@ export const ALL_IN_ONE: AioGroup[] = [
   {
     emoji: "☀️",
     title: "Hari ini",
-    replaces: "To-do list, habit tracker & diary",
+    replaces: "To-do list, habit tracker, diary & aplikasi jurnal gambar",
     items: [
       { name: "Ada kabar apa hari ini? Cerita sekali, isian tersaran sendiri" },
       { name: "Rencana harian + tugas tim jadi satu daftar" },
       { name: "Kebiasaan baik & jurnal syukur" },
       { name: "Diary rahasia berkunci PIN, 7 desain kertas", feature: "diary" },
+      { name: "Halaman Kreatif: gambar, stiker, selotip & potongan kertas", feature: "diary_kreatif" },
       { name: "Laporan harian & Rapor Mingguan" },
       { name: "Pengingat pagi & malam di HP" },
     ],

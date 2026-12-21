@@ -12,8 +12,8 @@ export default async function DiaryPage() {
   const pro = aiConfigured() && (acc.tier === "pro" || isAdmin(acc.role));
   return (
     <>
-      <PageHeader eyebrow="Ruang pribadi · Diary" title="Diary saya" desc="Tempat aman untuk bercerita dan melepas isi hati. Hanya Anda yang bisa membaca." />
-      <DiaryApp status={d.status} entries={d.entries} flashback={d.flashback} full={d.full} pro={pro} ai={aiConfigured()} limit={d.limit} used={d.used} />
+      <PageHeader eyebrow="Ruang pribadi · Diary" title="Diary saya" desc="Tempat aman untuk bercerita, menggambar, dan menghias jurnal. Hanya Anda yang bisa membaca, kecuali Anda sendiri yang membagikan." />
+      <DiaryApp status={d.status} entries={d.entries} flashback={d.flashback} full={d.full} pro={pro} ai={aiConfigured()} limit={d.limit} used={d.used} kLimit={d.kLimit} kUsed={d.kUsed} />
     </>
   );
 }

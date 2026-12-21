@@ -231,10 +231,10 @@ export const BAB: Bab[] = [
     when: "Minggu 4",
     title: "Bukan cuma angka. Hatinya juga dirawat",
     story:
-      "Ada hari berat: order dibatalkan, anak sakit. Malam itu {nama} menulis di Diary yang terkunci PIN, lalu bercerita ke Tumbu yang membalas dengan empati. Di Ruang diskusi member, ia membaca cerita syukur dan capaian member lain, lalu ikut menulis. Balasan semangat berdatangan. Esok paginya Rapor Mingguan menunjukkan ia sebenarnya sudah banyak melangkah.",
+      "Ada hari berat: order dibatalkan, anak sakit. Malam itu {nama} menulis di Diary yang terkunci PIN, lalu menghias satu Halaman Kreatif dengan coretan stabilo dan stiker “Tetap tumbuh”. Setelah itu ia bercerita ke Tumbu yang membalas dengan empati. Di Ruang diskusi member, ia membaca cerita syukur dan capaian member lain, lalu ikut menulis. Balasan semangat berdatangan. Esok paginya Rapor Mingguan menunjukkan ia sebenarnya sudah banyak melangkah.",
     thought: "Ternyata aku nggak sendirian. Banyak yang lagi berjuang juga.",
-    features: ["Diary rahasia", "Cerita ke Tumbu", "Ruang diskusi member", "Konsisten 5 dari 7", "Kartu Karakter", "Peta Perjalanan bergambar"],
-    shots: [{ src: "diary", cap: "Diary rahasia berkunci PIN" }],
+    features: ["Diary rahasia", "Halaman Kreatif", "Cerita ke Tumbu", "Ruang diskusi member", "Konsisten 5 dari 7", "Kartu Karakter", "Peta Perjalanan bergambar"],
+    shots: [{ src: "diary", cap: "Diary rahasia berkunci PIN" }, { src: "kreatif", cap: "Halaman Kreatif: gambar, stiker & potongan kertas" }],
     ragu: [
       { q: "Isi diary saya bisa dibaca orang lain?", a: "Diary bisa dikunci PIN. Saat terkunci, isinya tidak dikirim ke layar sama sekali. Tidak ada orang lain, termasuk admin, yang membacanya." },
       { q: "Komunitas online biasanya isinya pamer atau jualan.", a: "Ruang diskusi member berisi cerita syukur, capaian kecil, dan pertanyaan dari sesama member yang sedang bertumbuh. Energi positifnya saling menular." },
