@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { catInfo, WALLET_LABEL, type Tx } from "@/lib/finance";
-import { getBooks, getPockets, ownIds } from "@/lib/finance-server";
+import { getBooks, getCustomCats, getPockets, ownIds } from "@/lib/finance-server";
 import { getAccount, isAdmin } from "@/lib/plans";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
@@ -18,7 +18,7 @@ export async function GET(request: Request) {
   const next = mo === 12 ? `${y + 1}-01` : `${y}-${String(mo + 1).padStart(2, "0")}`;
   const supabase = await createClient();
   // Satu buku (b=...), atau keuangan saya sendiri (Pribadi + usaha milik saya).
-  const [pockets, books] = await Promise.all([getPockets(), getBooks()]);
+  const [pockets, books, userCats] = await Promise.all([getPockets(), getBooks(), getCustomCats()]);
   const ids: string[] = b ? pockets.filter((p) => p.book_id === b).map((p) => p.id) : ownIds(pockets, books);
   if (b && !ids.length) ids.push("00000000-0000-0000-0000-000000000000");
   let q = supabase.from("fin_transactions").select("*").gte("tx_date", `${m}-01`).lt("tx_date", `${next}-01`).order("tx_date");
@@ -31,7 +31,7 @@ export async function GET(request: Request) {
   const lines = [["Tanggal", "Dompet", "Kantong", "Jenis", "Kategori", "Nominal", "Ke dompet", "Ke kantong", "Keterangan", "Catatan"].map(esc).join(",")];
   for (const t of (data ?? []) as Tx[]) {
     lines.push(
-      [t.tx_date, t.book_id ? (bname.get(t.book_id) ?? WALLET_LABEL[t.wallet]) : WALLET_LABEL[t.wallet], pname.get(t.pocket_id ?? "") ?? "", KIND[t.kind], catInfo(t).label, Number(t.amount), t.to_wallet ? WALLET_LABEL[t.to_wallet] : "", pname.get(t.to_pocket_id ?? "") ?? "", t.note ?? "", t.detail ?? ""]
+      [t.tx_date, t.book_id ? (bname.get(t.book_id) ?? WALLET_LABEL[t.wallet]) : WALLET_LABEL[t.wallet], pname.get(t.pocket_id ?? "") ?? "", KIND[t.kind], catInfo(t, userCats).label, Number(t.amount), t.to_wallet ? WALLET_LABEL[t.to_wallet] : "", pname.get(t.to_pocket_id ?? "") ?? "", t.note ?? "", t.detail ?? ""]
         .map(esc)
         .join(","),
     );

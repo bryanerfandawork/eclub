@@ -21,7 +21,7 @@ import { closeDaily, followupDaily, toggleDaily } from "@/app/actions/growth";
 import { toggleHabit } from "@/app/actions/habits";
 import { markNoTx } from "@/app/actions/finance";
 import { CatatButton, QuickAdd } from "@/components/finance/quick-add";
-import { getFinance, getFinToday } from "@/lib/finance-server";
+import { getFinance, getFinToday, getCustomCats } from "@/lib/finance-server";
 import { countNewOrders, getMyShop, hasShop, isBusinessOwner } from "@/lib/shop-server";
 import { lowStock } from "@/lib/shop";
 import { BOOK_EMOJI } from "@/lib/finance";
@@ -762,7 +762,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         <FoodFocus pockets={fin.pockets} books={fin.books} />
       </Suspense>
       {(av.avatar.born_at || isDemoMode) && cons.feed && <FeedCelebrate feed={cons.feed} a={av.avatar} first={firstName || "Sahabat"} date={today} hat={!!bday} />}
-      <QuickAdd defaultWallet="personal" pockets={fin.pockets} books={fin.books} plus={plus} teaser={assistantConfig(settings).teaser} fab={false} dreams={dreams.map((d) => ({ id: d.id, title: d.title }))} />
+      <QuickAdd defaultWallet="personal" custom={await getCustomCats()} pockets={fin.pockets} books={fin.books} plus={plus} teaser={assistantConfig(settings).teaser} fab={false} dreams={dreams.map((d) => ({ id: d.id, title: d.title }))} />
     </div>
   );
 }

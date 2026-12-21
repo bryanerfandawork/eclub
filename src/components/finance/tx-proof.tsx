@@ -32,16 +32,20 @@ export function TxProof({ id, url, label, canEdit }: { id: string; url?: string 
       >
         📎
       </button>
-      {open &&
-        createPortal(
-          <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-[2px] sm:items-center" onClick={() => setOpen(false)}>
-            <div onClick={(e) => e.stopPropagation()} className="max-h-[92dvh] w-full max-w-lg animate-rise overflow-y-auto rounded-t-3xl bg-white p-5 pb-8 shadow-lift sm:rounded-3xl sm:p-6">
-              <ProofForm id={id} url={url} label={label} onClose={() => setOpen(false)} />
-            </div>
-          </div>,
-          document.body,
-        )}
+      {open && <TxProofDialog id={id} url={url} label={label} onClose={() => setOpen(false)} />}
     </>
+  );
+}
+
+/** Lembar lampirkan / ganti bukti. Dipakai tombol 📎 dan menu baris Riwayat di HP. */
+export function TxProofDialog({ id, url, label, onClose }: { id: string; url?: string | null; label: string; onClose: () => void }) {
+  return createPortal(
+    <div className="fixed inset-0 z-[55] flex items-end justify-center bg-black/40 backdrop-blur-[2px] sm:items-center" onClick={onClose}>
+      <div onClick={(e) => e.stopPropagation()} className="max-h-[92dvh] w-full max-w-lg animate-rise overflow-y-auto rounded-t-3xl bg-white p-5 pb-8 shadow-lift sm:rounded-3xl sm:p-6">
+        <ProofForm id={id} url={url} label={label} onClose={onClose} />
+      </div>
+    </div>,
+    document.body,
   );
 }
 

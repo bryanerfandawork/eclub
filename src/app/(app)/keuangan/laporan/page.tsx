@@ -8,7 +8,7 @@ import { getAdvances, getAssets, getHolds, getNetWorth } from "@/lib/networth-se
 import { KINDS, groupOf, nowValue } from "@/lib/networth";
 import { rupiah, todayJakarta } from "@/lib/format";
 import { getAccount, isAdmin } from "@/lib/plans";
-import { getPockets } from "@/lib/finance-server";
+import { getCustomCats, getPockets } from "@/lib/finance-server";
 import { FileText } from "lucide-react";
 
 export const metadata = { title: "Laporan Keuangan" };
@@ -53,6 +53,7 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
   // Uang buku yang masih dipegang di kantong pribadi (SQL 071) = piutang buku.
   const bookHeld = r.scope.key ? (await getHolds()).get(r.scope.key) ?? 0 : 0;
 
+  const userCats = await getCustomCats();
   const scopePockets = (await getPockets()).filter((p) => r.scope.ids.includes(p.id));
   const pdfBase = `/api/keuangan/laporan/pdf`;
 
@@ -176,13 +177,13 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
               <h2 className="mb-2 text-lg font-bold text-heading">Laba rugi</h2>
               <Row label="Pendapatan" value={r.pl.rev} bold />
               {r.pl.revenue.map(([k, v]) => (
-                <Row key={k} label={catInfo({ wallet: "business", kind: "in", category: k }).label} value={v} sub />
+                <Row key={k} label={catInfo({ wallet: "business", kind: "in", category: k }, userCats).label} value={v} sub />
               ))}
               <Row label="Modal bahan (HPP)" value={-r.pl.cogs} bold />
               <Row label="Laba kotor" value={r.pl.gross} bold />
               <Row label="Biaya operasional" value={-r.pl.op} bold />
               {r.pl.opex.map(([k, v]) => (
-                <Row key={k} label={catInfo({ wallet: "business", kind: "out", category: k }).label} value={-v} sub />
+                <Row key={k} label={catInfo({ wallet: "business", kind: "out", category: k }, userCats).label} value={-v} sub />
               ))}
               <div className="mt-2 flex items-center justify-between rounded-xl bg-paper px-4 py-3">
                 <span className="font-bold text-heading">Laba bersih</span>

@@ -5,7 +5,7 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.18.3";
+export const APP_VERSION = "0.19.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -18,6 +18,16 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.19.0",
+    date: "2026-12-21",
+    title: "Kategori sendiri & Riwayat lebih rapi",
+    points: [
+      "Buat kategori keuangan sendiri lengkap dengan ikon, langsung dari lembar Catat. Ganti nama atau sembunyikan kategori yang tidak dipakai di Keuangan › Kategori.",
+      "Riwayat keuangan di HP kini mudah dibaca: nama catatan dan kantong tampil lebih lengkap. Ketuk catatan untuk Ubah, Bukti, atau Hapus.",
+      "Isian Catat tidak hilang lagi saat lembar tertutup atau halaman tergeser kembali. Isian baru dihapus saat menekan tanda silang (X).",
+    ],
+  },
   {
     version: "0.18.3",
     date: "2026-12-21",

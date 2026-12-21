@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cashFlowRange, getScopes, pl, periodRange } from "@/lib/finance-report";
 import { buildStatements } from "@/lib/finance-statement";
+import { getCustomCats } from "@/lib/finance-server";
 import { financePdf } from "@/lib/finance-pdf";
 import { todayJakarta } from "@/lib/format";
 import { getAccount, isAdmin } from "@/lib/plans";
@@ -46,7 +47,7 @@ export async function GET(request: Request) {
   try {
     const cf = await cashFlowRange(scope, from, to);
     const statements = kinds.includes("rekening") ? await buildStatements(scope, from, to, q.get("k") || undefined) : [];
-    const buf = await financePdf({ scopeLabel: scope.label, periodLabel: label, kinds, cf, pl: scope.business ? pl(cf.txs, new Set(scope.ids)) : null, statements });
+    const buf = await financePdf({ scopeLabel: scope.label, periodLabel: label, kinds, cf, pl: scope.business ? pl(cf.txs, new Set(scope.ids)) : null, statements, cats: await getCustomCats() });
     const slug = (scope.label || "pribadi").replace(/[^a-z0-9]+/gi, "-").toLowerCase();
     return new NextResponse(new Uint8Array(buf), {
       headers: {

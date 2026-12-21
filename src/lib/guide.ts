@@ -248,8 +248,15 @@ export const GUIDE: GuideArticle[] = [
     id: "catat-keuangan", section: "keuangan", title: "Catat pemasukan & pengeluaran", plan: "free", href: "/keuangan",
     summary: "Pribadi dan usaha punya dompet sendiri, jadi uang tidak tercampur.",
     steps: ["Buka Keuangan. Paling atas ada \"Semua keuangan Anda\" (kekayaan bersih, tagihan, laporan, project, buku bersama). Di bawahnya tiap dompet fokus ke uangnya sendiri.", "Tekan + Catat.", "Pilih Pengeluaran, Pemasukan, atau Pindah dana.", "Pilih dompet (Pribadi / usaha), kantong, lalu isi nominal.", "Isi kolom Uangnya untuk apa? (pemasukan: Uang dari mana / untuk apa?) dengan singkat, misal beli tepung 5 kg. Lalu pilih kategori dan Simpan.", "Perlu penjelasan panjang? Tekan + Tambah catatan (deskripsi).", "Ambil uang usaha? Pakai Pindah dana › Gaji diri sendiri."],
-    tip: "Salah catat? Buka Riwayat, tekan ikon pensil.",
-    kw: "uang duit transaksi catat belanja pemasukan pengeluaran hapus ubah edit salah keterangan untuk apa uangnya untuk apa dari mana deskripsi catatan",
+    tip: "Salah catat? Di Riwayat, ketuk catatannya lalu pilih Ubah, Bukti, atau Hapus. Isian Catat yang belum disimpan tidak hilang walau lembarnya tertutup; isian baru dihapus saat menekan tanda silang (X).",
+    kw: "uang duit transaksi catat belanja pemasukan pengeluaran hapus ubah edit salah keterangan untuk apa uangnya untuk apa dari mana deskripsi catatan riwayat hilang isian tertutup",
+  },
+  {
+    id: "kategori-sendiri", section: "keuangan", title: "Kategori keuangan sendiri", plan: "mix", href: "/keuangan/kategori",
+    summary: "Buat kategori sesuai hidup Anda (misal Jajan anak, Jualan online) lengkap dengan ikon, ganti nama, atau sembunyikan yang tidak dipakai.",
+    steps: ["Saat Catat, di daftar kategori tekan + Kategori baru, isi nama, pilih ikon, Simpan. Kategorinya langsung terpilih.", "Atur semuanya di Keuangan › Riwayat › 🏷️ Kategori: ganti nama & ikon, sembunyikan, atau tampilkan lagi.", "Buku usaha/keluarga punya kategori sendiri yang dipakai semua anggota (diatur pemilik/pengelola).", "Ketik di Asisten Catat, misal jajan anak 20rb: kalau namanya cocok, kategori Anda langsung dipakai."],
+    tip: "Gratis: beberapa kategori sendiri. Plus: tanpa batas. Ganti nama & sembunyikan kategori bawaan gratis untuk semua.",
+    kw: "kategori sendiri custom tambah kategori buat kategori ikon emoji ganti nama sembunyikan",
   },
   {
     id: "catat-banyak", section: "keuangan", title: "Catat banyak sekaligus & Foto nota", plan: "mix", href: "/keuangan",

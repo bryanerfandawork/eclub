@@ -4,7 +4,7 @@ import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 import { todayJakarta } from "./format";
 import { getMe } from "./me";
-import { isAdvance, isEntrusted, isFlow, isHold, setSummary, type Book, type Tx, type Wallet } from "./finance";
+import { isAdvance, isEntrusted, isFlow, isHold, setSummary, type Book, type CustomCat, type Tx, type Wallet } from "./finance";
 import type { Earmark, Pocket } from "./pockets";
 
 /**
@@ -269,7 +269,17 @@ export async function getMonthly(ids: string[]): Promise<{ month: string; income
   });
 }
 
+/** Kategori sendiri yang boleh saya lihat: Pribadi saya + buku bersama saya (SQL 112). Kosong sebelum SQL dijalankan. */
+async function getCustomCatsRaw(): Promise<CustomCat[]> {
+  if (isDemoMode) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("fin_categories").select("id, user_id, book_id, wallet, kind, key, label, emoji, hidden, sort").order("sort").order("created_at");
+  if (error) return [];
+  return (data ?? []) as CustomCat[];
+}
+
 // Satu kali per permintaan (halaman memanggilnya dari beberapa komponen).
+export const getCustomCats = cache(getCustomCatsRaw);
 export const getFinance = cache(getFinanceRaw);
 export const getPockets = cache(getPocketsRaw);
 export const getFinToday = cache(getFinTodayRaw);
