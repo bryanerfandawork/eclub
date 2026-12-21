@@ -100,12 +100,16 @@ export async function notifyCommission(orderId: string) {
   try {
     const admin = createAdminClient();
     if (!admin || !waConfigured()) return;
-    const { data: c } = await admin.from("affiliate_commissions").select("referrer_id, amount, available_at").eq("order_id", orderId).maybeSingle();
-    if (!c) return;
-    const { data: p } = await admin.from("profiles").select("full_name, whatsapp").eq("id", c.referrer_id).maybeSingle();
-    if (!p?.whatsapp) return;
-    const name = (p.full_name || "Sahabat").split(" ")[0];
-    await sendWa(p.whatsapp, `Selamat ${name}! 🎉 Ada komisi affiliate baru *${idr(Number(c.amount))}* dari orang yang Anda ajak. Bisa dicairkan mulai ${new Date(c.available_at).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}.\n\nLihat: ${SITE()}/affiliate`);
+    // Bisa lebih dari 1 baris: komisi langsung (tingkat 1) + bonus jaringan tingkat 2/3 (SQL 110).
+    const { data: rows } = await admin.from("affiliate_commissions").select("*").eq("order_id", orderId);
+    for (const c of rows ?? []) {
+      const { data: p } = await admin.from("profiles").select("full_name, whatsapp").eq("id", c.referrer_id).maybeSingle();
+      if (!p?.whatsapp) continue;
+      const name = (p.full_name || "Sahabat").split(" ")[0];
+      const lvl = Number(c.level ?? 1);
+      const what = lvl > 1 ? `bonus jaringan tingkat ${lvl} *${idr(Number(c.amount))}* (teman dari teman Anda membeli)` : `komisi affiliate baru *${idr(Number(c.amount))}* dari orang yang Anda ajak`;
+      await sendWa(p.whatsapp, `Selamat ${name}! 🎉 Ada ${what}. Bisa dicairkan mulai ${new Date(c.available_at).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}.\n\nLihat: ${SITE()}/affiliate`);
+    }
   } catch (e) {
     console.error("notifyCommission", e);
   }

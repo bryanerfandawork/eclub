@@ -61,7 +61,7 @@ export default async function AdminKeuangan({ searchParams }: { searchParams: Pr
 
   const tiles = [
     { icon: Wallet, label: `Pemasukan ${monthLabel(sel.m, true)}`, value: idr(sel.revenue), sub: `${sel.orders} pembayaran` },
-    { icon: Receipt, label: "Total biaya (perkiraan)", value: idr(sel.costs), sub: "AI + komisi + biaya tetap" },
+    { icon: Receipt, label: "Total biaya (perkiraan)", value: idr(sel.costs), sub: "AI + marketing (komisi) + biaya tetap" },
     { icon: PiggyBank, label: "Untung bersih (perkiraan)", value: idr(sel.net), sub: sel.revenue ? `${Math.round((sel.net / sel.revenue) * 100)}% dari pemasukan` : "Belum ada pemasukan", tone: sel.net < 0 ? "text-danger" : "text-success" },
     { icon: Repeat, label: "Pemasukan rutin per bulan", value: idr(data.mrr), sub: "Dari langganan yang masih aktif (tahunan ÷ 12)" },
   ];
@@ -80,7 +80,7 @@ export default async function AdminKeuangan({ searchParams }: { searchParams: Pr
     ["Lainnya (laporan tes, mentoring, acara, course)", sel.rev_other],
   ];
   const minus: [string, number, string?][] = [
-    ["Komisi affiliate", sel.commission, `${Number(settings.affiliate_rate) || 20}% dari pembayaran lewat kode ajakan`],
+    ["Biaya marketing: komisi & bonus jaringan", sel.commission, `Tingkat 1 ${Number(settings.affiliate_rate) || 20}% · tingkat 2 ${Number(settings.affiliate_rate_l2 ?? 5)}% · tingkat 3 ${Number(settings.affiliate_rate_l3 ?? 2)}%. Hanya dari pembayaran nyata${sel.revenue ? ` · ${Math.round((sel.commission / sel.revenue) * 100)}% dari pemasukan` : ""}`],
     ["Biaya AI (Claude)", sel.aiCost, `Dari token yang terpakai, kurs Rp${usdRate.toLocaleString("id-ID")}/US$`],
     ["Biaya tetap", sel.fixed, "Hosting, database, domain, dll (tahunan ÷ 12)"],
     ["Biaya per transaksi", sel.percentCost, `${rates.percent.toLocaleString("id-ID")}% dari pemasukan`],

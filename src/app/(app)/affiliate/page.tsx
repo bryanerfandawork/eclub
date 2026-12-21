@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { headers } from "next/headers";
-import { Crown, Gift, Hourglass, Lock, Users, Wallet } from "lucide-react";
+import { Crown, Gift, Hourglass, Lock, Network, Users, Wallet } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { getAffiliate, PRODUCT_LABEL } from "@/lib/affiliate";
 import { rupiah, tanggal } from "@/lib/format";
 import { getAccount, getSettings, isAdmin } from "@/lib/plans";
-import { ChangeCodeForm, LinkPicker, PayoutForm, ShareLink, type ShareOption } from "./client";
+import { ChangeCodeForm, LinkPicker, NetworkCalc, PayoutForm, ShareLink, type ShareOption } from "./client";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { listCourses } from "@/lib/lms";
@@ -25,6 +25,9 @@ export default async function AffiliatePage() {
   const months = Number(s.affiliate_months) || 12;
   const hold = Number(s.affiliate_hold_days) || 7;
   const lock = Number(s.affiliate_lock_days) || 60;
+  const r2 = Number(s.affiliate_rate_l2 ?? 5);
+  const r3 = Number(s.affiliate_rate_l3 ?? 2);
+  const yearlyPaid = (Number(s.plus_price_yearly) || 0) - Math.floor(((Number(s.plus_price_yearly) || 0) * Math.min(90, Math.max(0, Number(s.coupon_discount) || 0))) / 100);
   const disc = Number(s.coupon_discount) || 10;
   const eligible = acc.plan === "plus" || isAdmin(acc.role);
   const yearly = Number(s.plus_price_yearly) || 0;
@@ -59,11 +62,12 @@ export default async function AffiliatePage() {
     { icon: Lock, t: `Teman terkunci ${lock} hari`, d: `Daftar lewat link Anda = ajakan Anda selama ${lock} hari. Beli kapan pun di masa itu, komisi tetap milik Anda, tidak bisa direbut link atau kupon lain.` },
     { icon: Users, t: "Teman berlangganan", d: `Setelah membeli lewat Anda, perpanjangannya ikut jadi komisi Anda selama ${months} bulan.` },
     { icon: Wallet, t: `Anda dapat ${rate}%`, d: `Siap cair ${hold} hari setelah lunas, kelipatan Rp100.000.` },
+    ...(r2 > 0 ? [{ icon: Network, t: "Bonus jaringan", d: `Teman Anda ikut berbagi? Anda dapat ${r2}% dari pembelian teman mereka${r3 > 0 ? `, dan ${r3}% satu tingkat lagi` : ""}. Hanya dari pembelian nyata.` }] : []),
   ];
 
   return (
     <>
-      <PageHeader eyebrow="Program affiliate" title="Ajak teman, bertumbuh bersama" desc={`Dapatkan bagi hasil ${rate}% dari setiap pembelian teman yang bergabung lewat link Anda.`} />
+      <PageHeader eyebrow="Program affiliate" title="Ajak teman, bertumbuh bersama" desc={`Bagi hasil ${rate}% dari setiap pembelian teman yang bergabung lewat link Anda${r2 > 0 ? `, plus bonus jaringan ${r2}%${r3 > 0 ? ` dan ${r3}%` : ""} saat teman Anda ikut berbagi` : ""}.`} />
 
       {!eligible ? (
         <section className="card overflow-hidden">
@@ -91,6 +95,12 @@ export default async function AffiliatePage() {
               </div>
             ))}
           </div>
+          {r2 > 0 && yearlyPaid > 0 && (
+            <div className="border-t border-line p-6">
+              <p className="mb-3 font-bold text-heading">Hitung potensi bonus Anda</p>
+              <NetworkCalc price={yearlyPaid} rates={[rate, r2, r3]} plusMember={false} />
+            </div>
+          )}
         </section>
       ) : !aff ? (
         <div className="card p-6 text-sm text-muted">Fitur affiliate sedang disiapkan. Coba lagi sebentar lagi.</div>
@@ -195,6 +205,60 @@ export default async function AffiliatePage() {
               </div>
             </section>
 
+            {r2 > 0 && (
+              <section className="card p-5">
+                <div className="flex items-center gap-2">
+                  <Network className="h-5 w-5 text-brand" />
+                  <h3 className="font-bold text-heading">Jaringan berbagi Anda</h3>
+                </div>
+                <p className="mt-0.5 text-sm text-muted">Semakin banyak teman yang ikut berbagi manfaat EClub, semakin besar bonus Anda. Semua dari pembelian nyata.</p>
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  {[
+                    { t: "Tingkat 1", r: aff.rates?.[0] ?? rate, n: aff.net?.l1 ?? aff.referrals, e: aff.earned?.l1 ?? 0 },
+                    { t: "Tingkat 2", r: aff.rates?.[1] ?? r2, n: aff.net?.l2 ?? 0, e: aff.earned?.l2 ?? 0 },
+                    { t: "Tingkat 3", r: aff.rates?.[2] ?? r3, n: aff.net?.l3 ?? 0, e: aff.earned?.l3 ?? 0 },
+                  ].map((x) => (
+                    <div key={x.t} className="rounded-xl bg-paper p-3 text-center">
+                      <p className="text-[11px] text-muted">
+                        {x.t} · {x.r}%
+                      </p>
+                      <p className="text-lg font-bold text-heading">{x.n} orang</p>
+                      <p className="text-xs font-semibold text-success">{rupiah(x.e)}</p>
+                    </div>
+                  ))}
+                </div>
+                {(aff.tree ?? []).length > 0 ? (
+                  <ul className="mt-4 space-y-2">
+                    <li className="flex items-center gap-2 text-sm font-bold text-heading">
+                      <span className="grid h-7 w-7 place-items-center rounded-full bg-brand text-xs text-white">Anda</span>
+                    </li>
+                    {(aff.tree ?? []).map((t, i) => (
+                      <li key={i} className="ml-3 flex items-center gap-2 border-l-2 border-gold/50 pl-3 text-sm">
+                        <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-[11px] font-bold ${t.plus ? "bg-gold-soft text-brand" : "bg-paper text-muted"}`}>{t.name.slice(0, 1)}</span>
+                        <span className="min-w-0 flex-1">
+                          <b className="text-heading">{t.name}</b>
+                          {t.plus && <span className="ml-1 rounded-full bg-gold-soft px-1.5 py-0.5 text-[10px] font-semibold text-brand">Plus</span>}
+                          <span className="block text-xs text-muted">
+                            {t.sub > 0 ? `mengajak ${t.sub} teman${t.sub2 > 0 ? ` · +${t.sub2} di tingkat berikutnya` : ""}` : t.plus ? "belum mengajak. Ajak ia membagikan linknya juga 🙌" : "belum Plus"}
+                          </span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-4 text-center text-sm text-muted">Jaringan Anda dimulai dari teman pertama yang Anda ajak.</p>
+                )}
+                {yearlyPaid > 0 && (
+                  <details className="mt-4 rounded-xl border border-line p-3">
+                    <summary className="cursor-pointer text-sm font-semibold text-brand">Hitung potensi bonus Anda</summary>
+                    <div className="mt-3">
+                      <NetworkCalc price={yearlyPaid} rates={[aff.rates?.[0] ?? rate, aff.rates?.[1] ?? r2, aff.rates?.[2] ?? r3]} />
+                    </div>
+                  </details>
+                )}
+              </section>
+            )}
+
             <section className="card p-5">
               <h3 className="font-bold text-heading">Riwayat komisi</h3>
               {aff.commissions.length === 0 ? (
@@ -208,6 +272,7 @@ export default async function AffiliatePage() {
                         <span className="min-w-0 flex-1">
                           <span className="block font-semibold text-heading">
                             {c.buyer} · {PRODUCT_LABEL[c.product] ?? c.product}
+                            {(c.level ?? 1) > 1 && <span className="ml-1 rounded-full bg-gold-soft px-1.5 py-0.5 text-[10px] font-semibold text-brand">Bonus jaringan tk. {c.level}</span>}
                           </span>
                           <span className="block text-xs text-muted">
                             {tanggal(c.created_at.slice(0, 10))} · {c.status === "cancelled" ? "dibatalkan" : ready ? "siap cair" : `siap cair ${tanggal(c.available_at.slice(0, 10))}`}

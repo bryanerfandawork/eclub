@@ -5,11 +5,21 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.18.0";
+export const APP_VERSION = "0.18.1";
 
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.18.1",
+    date: "2026-12-21",
+    title: "Bonus jaringan 3 tingkat",
+    points: [
+      "Teman Anda ikut membagikan EClub? Anda dapat bonus 5% dari pembelian teman mereka, dan 2% satu tingkat lagi. Berhenti di tingkat 3.",
+      "Halaman Affiliate kini menampilkan pohon jaringan, hasil per tingkat, dan kalkulator untuk menghitung potensi bonus Anda.",
+      "Semua bonus hanya dari pembelian nyata, bukan dari mengajak daftar.",
+    ],
+  },
   {
     version: "0.18.0",
     date: "2026-12-21",
