@@ -646,9 +646,12 @@ export default async function Home() {
             </div>
           ))}
         </div>
-        <div className="mt-6 text-center">
+        <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link href="/fitur" className="btn-primary px-6 py-3.5 text-[15px]">
             Lihat semua fitur lengkap + gambarnya <ArrowRight className="h-4 w-4" />
+          </Link>
+          <Link href="/cerita" className="btn-ghost px-6 py-3.5 text-[15px]">
+            📖 Baca cerita Rina: dari capek sampai mimpi tercapai
           </Link>
         </div>
       </section>
@@ -1063,6 +1066,7 @@ export default async function Home() {
           <Logo />
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
             <Link href="/fitur" className="hover:text-brand">Semua fitur</Link>
+            <Link href="/cerita" className="hover:text-brand">Cerita Rina</Link>
             {ai && <a href="#asisten-wa" className="hover:text-brand">Asisten WhatsApp</a>}
             <a href="#paket" className="hover:text-brand">Harga</a>
             <Link href="/etalase" className="hover:text-brand">Etalase Member</Link>

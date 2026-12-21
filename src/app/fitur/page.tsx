@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Check, CheckCircle2, Crown, Link2, MessageCircle, Sparkles } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { DevicesMockup } from "@/components/landing/devices";
+import { Phone, Tag } from "@/components/landing/fitur-ui";
 import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
 import { defaultAvatar, type AvatarConfig } from "@/lib/avatar";
 import { aiConfigured } from "@/lib/ai";
@@ -28,36 +29,6 @@ export const metadata: Metadata = {
 
 const AV: AvatarConfig = { ...defaultAvatar("P"), style: "hijab", hair: "#D4A53A", outfit: "#F3EDE4", name: "Tumbu", wear: { item: "piala" } };
 const AV_L: AvatarConfig = { ...defaultAvatar("L"), outfit: "#D4A53A", name: "Tumbu", wear: { head: "peci" } };
-
-function Tag({ tier, dark = false }: { tier: FTier; dark?: boolean }) {
-  const cls =
-    tier === "Pro AI"
-      ? "bg-gradient-to-r from-brand-deep to-brand text-gold ring-1 ring-gold/40"
-      : tier === "Plus"
-        ? dark
-          ? "bg-gold text-brand-deep"
-          : "bg-brand text-white"
-        : tier === "Gratis"
-          ? dark
-            ? "bg-white/15 text-white"
-            : "bg-success/10 text-success"
-          : dark
-            ? "bg-white/15 text-gold"
-            : "bg-gold-soft text-brand";
-  return <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold whitespace-nowrap ${cls}`}>{tier}</span>;
-}
-
-function Phone({ src, cap, w = "w-[210px] sm:w-[230px]", tilt = "" }: { src: string; cap?: string; w?: string; tilt?: string }) {
-  return (
-    <figure className={`shrink-0 snap-center ${w} ${tilt}`}>
-      <div className="aspect-[9/19] overflow-hidden rounded-[2rem] border-[7px] border-heading bg-white shadow-lift">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`/fitur/${src}.webp`} alt={cap ?? ""} loading="lazy" decoding="async" className="h-full w-full object-cover object-top" />
-      </div>
-      {cap && <figcaption className="mt-2.5 text-center text-xs leading-snug font-semibold text-muted">{cap}</figcaption>}
-    </figure>
-  );
-}
 
 function ItemCard({ it, dark = false }: { it: FItem; dark?: boolean }) {
   return (
@@ -245,9 +216,9 @@ export default async function FiturLengkap() {
               <Link href="/daftar" className="btn-gold px-7 py-3.5 text-[15px]">
                 Daftar gratis sekarang <ArrowRight className="h-4 w-4" />
               </Link>
-              <a href="#terhubung" className="btn px-7 py-3.5 text-[15px] text-white ring-1 ring-white/30 hover:bg-white/10">
-                Lihat keterkaitannya
-              </a>
+              <Link href="/cerita" className="btn px-7 py-3.5 text-[15px] text-white ring-1 ring-white/30 hover:bg-white/10">
+                📖 Baca cerita pemakainya
+              </Link>
             </div>
             {dayPrice > 0 && (
               <p className="mt-4 text-sm text-white/75">
@@ -651,6 +622,7 @@ export default async function FiturLengkap() {
           <Logo />
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
             <Link href="/" className="hover:text-brand">Beranda</Link>
+            <Link href="/cerita" className="hover:text-brand">Cerita Rina</Link>
             <Link href="/etalase" className="hover:text-brand">Etalase Member</Link>
             <Link href="/kelas" className="hover:text-brand">Kelas</Link>
             <Link href="/artikel" className="hover:text-brand">Artikel</Link>
