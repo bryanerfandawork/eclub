@@ -5,17 +5,17 @@ import { PocketBadge } from "@/components/finance/pocket-badge";
 import { getAccount, getSettings, isAdmin } from "@/lib/plans";
 import { assistantConfig } from "@/lib/assistant-config";
 import { compactRupiah } from "@/lib/format";
-import { deleteTx, markNoTx } from "@/app/actions/finance";
-import { TxProof } from "@/components/finance/tx-proof";
+import { markNoTx } from "@/app/actions/finance";
 import { respondBook } from "@/app/actions/finance-books";
 import { createClient } from "@/lib/supabase/server";
 import { isDemoMode } from "@/lib/supabase/config";
 import { getMe } from "@/lib/me";
 import { AutoCatat } from "@/components/finance/auto-catat";
-import { CatatButton, DeleteTx, EditTx, QuickAdd } from "@/components/finance/quick-add";
+import { CatatButton, QuickAdd } from "@/components/finance/quick-add";
+import { TxRow } from "@/components/finance/tx-row";
 import { PageHeader } from "@/components/ui";
-import { BOOK_EMOJI, ROLE_LABEL, isEntrusted, LINKED_CATS, catInfo, setEffect, setSummary, WALLET_LABEL, bookWallet, type Book, type Tx, type Wallet } from "@/lib/finance";
-import { getFinToday, getFinance, getMonthly, getTxMonths, getViewTxs } from "@/lib/finance-server";
+import { BOOK_EMOJI, ROLE_LABEL, isEntrusted, LINKED_CATS, catInfo, scopeCats, setEffect, setSummary, WALLET_LABEL, bookWallet, type Book, type Tx, type Wallet } from "@/lib/finance";
+import { getCustomCats, getFinToday, getFinance, getMonthly, getTxMonths, getViewTxs } from "@/lib/finance-server";
 import { getDreams } from "@/lib/data";
 import { getAdvances, getBookAdvances, getBookHolds, getDueSoon, getHolds } from "@/lib/networth-server";
 import { getProjectDue } from "@/lib/project-money-server";
@@ -66,7 +66,9 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
   const w = view.wallet;
   const book = view.book;
   const set = new Set(view.ids);
-  const [txs, txMonths] = await Promise.all([getViewTxs(month, view.ids.join(",")), getTxMonths(view.ids)]);
+  const [txs, txMonths, customAll] = await Promise.all([getViewTxs(month, view.ids.join(",")), getTxMonths(view.ids), getCustomCats()]);
+  // Kategori sendiri untuk dompet yang sedang dibuka (SQL 112).
+  const customCats = scopeCats(customAll, book ? book.id : null);
   const shortMonth = (m: string) => new Date(m + "-01T00:00:00").toLocaleDateString("id-ID", { month: "short", year: "2-digit" });
   const monthly = plus ? await getMonthly(view.ids) : [];
   const maxM = Math.max(1, ...monthly.flatMap((x) => [x.income, x.expense]));
@@ -485,7 +487,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
                 <h3 className="font-bold text-heading">Ke mana uang pergi?</h3>
                 <ul className="mt-3 space-y-3">
                   {s.top.map(([cat, amt]) => {
-                    const c = catInfo({ wallet: w, kind: "out", category: cat });
+                    const c = catInfo({ wallet: w, kind: "out", category: cat, book_id: book ? book.id : null }, customCats);
                     const pct = Math.round((amt / s.expense) * 100);
                     return (
                       <li key={cat}>
@@ -512,7 +514,10 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
           <section className="card p-5 lg:col-span-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="font-bold text-heading">Riwayat {view.label}</h3>
-              <Link href="/bukti?kind=keuangan" className="text-xs font-semibold text-brand">📎 Backup foto nota ›</Link>
+              <span className="flex items-center gap-3">
+                {canManage && <Link href={`/keuangan/kategori${book ? `?b=${book.id}` : w === "business" && !books.length ? "?w=business" : ""}`} className="text-xs font-semibold text-brand">🏷️ Kategori</Link>}
+                <Link href="/bukti?kind=keuangan" className="text-xs font-semibold text-brand">📎 Backup nota ›</Link>
+              </span>
             </div>
             {mine.length === 0 ? (
               <div className="py-10 text-center text-sm text-muted">
@@ -535,34 +540,35 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
                 {[...groups.entries()].map(([d, list]) => (
                   <div key={d}>
                     <p className="sticky top-0 bg-white py-1.5 text-xs font-semibold text-muted capitalize">{dayLabel(d)}</p>
-                    <ul className="divide-y divide-line">
+                    <ul className="divide-y divide-line/70">
                       {list.map((t) => {
-                        const c = catInfo(t);
+                        const c = catInfo(t, customCats);
                         const v = setEffect(t, set);
+                        const mineOrManage = canManage || t.user_id === me.user?.id;
+                        const where = t.payer_label && t.kind === "out" ? `Diambil dari ${t.payer_label}` : t.payer_label && t.kind === "in" ? `Diterima di ${t.payer_label}` : t.kind === "transfer" && t.to_pocket_id ? `${pname(t.pocket_id) ?? t.payer_label ?? "Pribadi"} → ${pname(t.to_pocket_id) ?? (t.category === "titipan" ? t.payer_label : null) ?? "Pribadi"}` : pname(t.pocket_id);
+                        const move = t.kind === "transfer" && v === 0;
                         return (
-                          <li key={t.id} className="group flex items-center gap-3 py-2.5">
-                            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-paper text-xl">{c.emoji}</span>
-                            <span className="min-w-0 flex-1">
-                              <span className="block truncate text-sm font-semibold text-heading">{t.note || c.label}</span>
-                              <span className="block truncate text-xs text-muted">
-                                {[t.payer_label && t.kind === "out" ? `Diambil dari ${t.payer_label}` : t.payer_label && t.kind === "in" ? `Diterima di ${t.payer_label}` : t.kind === "transfer" && t.to_pocket_id ? `${pname(t.pocket_id) ?? t.payer_label ?? "Pribadi"} → ${pname(t.to_pocket_id) ?? (t.category === "titipan" ? t.payer_label : null) ?? "Pribadi"}` : pname(t.pocket_id), t.note ? c.label : null, who(t) ? `oleh ${who(t)}` : null, t.source === "scan" ? "📸" : t.source === "chat" ? "💬" : null].filter(Boolean).join(" · ")}
-                              </span>
-                              {t.detail && <span className="mt-0.5 line-clamp-2 block text-xs whitespace-pre-line text-muted italic">{t.detail}</span>}
-                            </span>
-                            {t.kind === "transfer" && v === 0 ? (
-                              <span className="text-sm font-bold whitespace-nowrap text-muted">⇄ {rupiah(t.amount)}</span>
-                            ) : (
-                              <span className={`text-sm font-bold whitespace-nowrap ${v >= 0 ? "text-success" : "text-ink"}`}>
-                                {v >= 0 ? "+" : "−"}
-                                {rupiah(Math.abs(v))}
-                              </span>
-                            )}
-                            <TxProof id={t.id} url={t.proof_url} label={`${c.label} · ${rupiah(t.amount)}${t.note ? ` · ${t.note}` : ""}`} canEdit={canManage || t.user_id === me.user?.id} />
-                            {(canManage || t.user_id === me.user?.id) && (t.kind === "in" || t.kind === "out") && !t.link_id && !t.payer_label && !LINKED_CATS.includes(t.category) && (
-                              <EditTx preset={{ edit: t.id, kind: t.kind, wallet: t.wallet, book: books.length ? (t.book_id ?? "") : t.wallet, category: t.category, amount: Number(t.amount), pocket_id: t.pocket_id ?? null, date: t.tx_date, note: t.note ?? "", detail: t.detail ?? null, proof_url: t.proof_url ?? null }} />
-                            )}
-                            {(canManage || t.user_id === me.user?.id) && <DeleteTx id={t.id} action={deleteTx} />}
-                          </li>
+                          <TxRow
+                            key={t.id}
+                            id={t.id}
+                            emoji={c.emoji}
+                            title={t.note || c.label}
+                            catLabel={c.label}
+                            sub={[where, t.note ? c.label : null, who(t) ? `oleh ${who(t)}` : null, t.source === "scan" ? "📸" : t.source === "chat" ? "💬" : null].filter(Boolean).join(" · ")}
+                            detail={t.detail}
+                            amount={move ? `⇄ ${rupiah(t.amount)}` : `${v >= 0 ? "+" : "−"}${rupiah(Math.abs(v))}`}
+                            tone={move ? "move" : v >= 0 ? "in" : "out"}
+                            dateLabel={dayLabel(t.tx_date)}
+                            proofUrl={t.proof_url}
+                            proofLabel={`${c.label} · ${rupiah(t.amount)}${t.note ? ` · ${t.note}` : ""}`}
+                            canProof={mineOrManage}
+                            canDelete={mineOrManage}
+                            edit={
+                              mineOrManage && (t.kind === "in" || t.kind === "out") && !t.link_id && !t.payer_label && !LINKED_CATS.includes(t.category)
+                                ? { edit: t.id, kind: t.kind, wallet: t.wallet, book: books.length ? (t.book_id ?? "") : t.wallet, category: t.category, amount: Number(t.amount), pocket_id: t.pocket_id ?? null, date: t.tx_date, note: t.note ?? "", detail: t.detail ?? null, proof_url: t.proof_url ?? null }
+                                : null
+                            }
+                          />
                         );
                       })}
                     </ul>
@@ -579,7 +585,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
       </p>
       <div className="h-16 lg:hidden" />
       {sp.catat && <AutoCatat note={sp.catat.slice(0, 120)} />}
-      <QuickAdd defaultWallet={w} defaultBook={books.length ? view.key : undefined} pockets={pockets} books={allBooks} plus={plus} teaser={assistantConfig(await getSettings()).teaser} dreams={dreams.filter((d) => d.status === "active").map((d) => ({ id: d.id, title: d.title }))} />
+      <QuickAdd custom={customAll} defaultWallet={w} defaultBook={books.length ? view.key : undefined} pockets={pockets} books={allBooks} plus={plus} teaser={assistantConfig(await getSettings()).teaser} dreams={dreams.filter((d) => d.status === "active").map((d) => ({ id: d.id, title: d.title }))} />
     </>
   );
 }

@@ -235,7 +235,7 @@ export default async function Home() {
     "Aktivitas Induk: pantau semua tim & cabang dari satu layar",
     "Target harian otomatis dari mimpi, progres terisi dari Kasir",
     "Jadi merchant EClub: harga khusus member & tampil di Etalase EClub",
-    "Tagihan, piutang & kantong tanpa batas + grafik 6 bulan",
+    "Tagihan, piutang, kantong & kategori sendiri tanpa batas + grafik 6 bulan",
     "Keuangan project: pembayaran klien & bagi laba ke mimpi",
     "9 ide income personal & kelas khusus Plus + sertifikat",
     "Harga khusus mentoring & event",
@@ -248,7 +248,7 @@ export default async function Home() {
     `Teman Tumbuh, misi harian, poin & lencana`,
     `Mimpi (${lim("dreams")}) & Cek Posisi`,
     `Hari ini: ${lim("daily_action")} rencana/hari & ${lim("habits")} kebiasaan`,
-    `Catat keuangan cukup diketik · ${lim("fin_pockets")} kantong, ${lim("fin_books")} buku usaha, ${lim("fin_debts")} tagihan`,
+    `Catat keuangan cukup diketik · ${lim("fin_pockets")} kantong, ${lim("fin_books")} buku usaha, ${lim("fin_debts")} tagihan, ${lim("fin_categories")} kategori sendiri`,
     freeProjText ? `Aktivitas sendiri + ${freeProjText}` : "Aktivitas sendiri + ikut aktivitas & acara yang mengundang Anda",
     "Linimasa: lihat momen teman & beri reaksi",
     "Ikut Mimpi Bersama saat diajak teman: catat setoran & centang langkah",
@@ -460,6 +460,7 @@ export default async function Home() {
         desc="Satu kalimat berisi banyak belanjaan langsung dipecah per transaksi, lengkap dengan kategori dan kantongnya. Uang pribadi, usaha, dan keluarga tidak tercampur lagi."
         points={[
           { t: "Banyak transaksi dalam satu kalimat, langsung rapi", tier: "Gratis" },
+          { t: "Baru: kategori sesuai hidup Anda. Buat sendiri lengkap dengan ikon, misal Jajan anak atau Jualan online", tier: "Gratis + Plus" },
           { t: "Tagihan, cicilan & piutang diingatkan sebelum jatuh tempo", tier: "Gratis + Plus" },
           { t: "Tabungan mimpi: tahu persis uang untuk apa", tier: "Gratis" },
           { t: "Baru: Mimpi Bersama. Liburan bareng sahabat? Lihat siapa sudah nabung berapa & di rekening mana", tier: "Gratis + Plus" },

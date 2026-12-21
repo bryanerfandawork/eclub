@@ -106,8 +106,43 @@ export const FUND_CATS: { out: Cat[]; in: Cat[] } = {
     { key: "lain", label: "Lainnya", emoji: "📦" },
   ],
 };
-/** Daftar kategori untuk dompet + jenis buku. Buku titipan memakai kategorinya sendiri. */
-export const catList = (w: Wallet, k: "in" | "out", book?: BookKind | null): Cat[] => (book === "fund" ? FUND_CATS[k] : CATEGORIES[w][k]);
+/**
+ * Kategori buatan sendiri (SQL 112, Ridha 21 Des 2026). Satu baris = satu kategori baru (key "x_…"),
+ * atau perubahan kategori bawaan (key bawaan: ganti nama/ikon, atau disembunyikan).
+ * book_id null = Pribadi (milik user_id); berisi id buku = berlaku untuk semua anggota buku itu.
+ */
+export type CustomCat = { id: string; user_id: string; book_id: string | null; wallet: Wallet; kind: "in" | "out"; key: string; label: string | null; emoji: string | null; hidden: boolean; sort: number };
+export const isCustomKey = (key: string) => key.startsWith("x_");
+/** Kategori bawaan yang tidak bisa disembunyikan / diubah. */
+export const LOCKED_CATS = new Set(["lain", "saldo_awal"]);
+/** Baris kategori sendiri untuk satu dompet: Pribadi (null) atau satu buku. */
+export const scopeCats = (all: CustomCat[] | undefined, bookId: string | null): CustomCat[] => (all ?? []).filter((r) => (r.book_id ?? null) === bookId);
+
+const baseList = (w: Wallet, k: "in" | "out", book?: BookKind | null): Cat[] => (book === "fund" ? FUND_CATS[k] : CATEGORIES[w][k]);
+
+/**
+ * Daftar kategori untuk dompet + jenis buku. Buku titipan memakai kategorinya sendiri.
+ * extra = kategori sendiri untuk dompet ini (lihat scopeCats). all = ikut yang disembunyikan (untuk mengecek isian).
+ */
+export function catList(w: Wallet, k: "in" | "out", book?: BookKind | null, extra?: CustomCat[], all = false): Cat[] {
+  const base = baseList(w, k, book);
+  if (!extra?.length) return base;
+  const rows = extra.filter((r) => r.wallet === w && r.kind === k);
+  const over = new Map(rows.filter((r) => !isCustomKey(r.key)).map((r) => [r.key, r]));
+  const list = base
+    .filter((c) => all || LOCKED_CATS.has(c.key) || !over.get(c.key)?.hidden)
+    .map((c) => {
+      const o = LOCKED_CATS.has(c.key) ? null : over.get(c.key);
+      return o ? { key: c.key, label: o.label || c.label, emoji: o.emoji || c.emoji } : c;
+    });
+  const mine = rows
+    .filter((r) => isCustomKey(r.key) && (all || !r.hidden))
+    .sort((a, b) => a.sort - b.sort)
+    .map((r) => ({ key: r.key, label: r.label || "Kategori saya", emoji: r.emoji || "🏷️" }));
+  // Kategori sendiri tampil sebelum "Lainnya".
+  const i = list.findIndex((c) => c.key === "lain");
+  return i < 0 ? [...list, ...mine] : [...list.slice(0, i), ...mine, ...list.slice(i)];
+}
 
 export const TRANSFERS = [
   { key: "gaji_diri", label: "Gaji diri sendiri", emoji: "🧑‍💼", from: "business" as Wallet, to: "personal" as Wallet, hint: "Ambil uang dari usaha untuk kebutuhan pribadi, tercatat rapi." },
@@ -136,13 +171,23 @@ export const isAdvance = (category: string) => category === "talangan" || catego
 /** Pemasukan buku yang uangnya diterima di kantong pribadi (SQL 071) dan setorannya. */
 export const isHold = (category: string) => category === "titipan" || category === "titipan_setor";
 
-export function catInfo(t: Pick<Tx, "wallet" | "kind" | "category">): Cat {
+/**
+ * Nama + ikon kategori. extra = kategori sendiri (SQL 112): kategori baru dikenali dari key-nya;
+ * nama/ikon bawaan yang diubah hanya dipakai bila book_id transaksi diketahui (supaya cocok dompetnya).
+ */
+export function catInfo(t: Pick<Tx, "wallet" | "kind" | "category"> & { book_id?: string | null }, extra?: CustomCat[]): Cat {
   if (SPECIAL[t.category]) return SPECIAL[t.category];
   if (t.kind === "transfer") {
     const tr = TRANSFERS.find((x) => x.key === t.category);
     return { key: t.category, label: tr?.label ?? MOVE.label, emoji: tr?.emoji ?? MOVE.emoji };
   }
-  return CATEGORIES[t.wallet][t.kind].find((c) => c.key === t.category) ?? FUND_CATS[t.kind].find((c) => c.key === t.category) ?? { key: t.category, label: "Lainnya", emoji: "📦" };
+  const base = CATEGORIES[t.wallet]?.[t.kind]?.find((c) => c.key === t.category) ?? FUND_CATS[t.kind]?.find((c) => c.key === t.category);
+  const custom = isCustomKey(t.category);
+  const x = extra?.find(
+    (r) => r.key === t.category && (custom || ("book_id" in t && !LOCKED_CATS.has(r.key) && (r.book_id ?? null) === (t.book_id ?? null) && r.wallet === t.wallet && r.kind === t.kind)),
+  );
+  if (x) return { key: t.category, label: x.label || base?.label || "Kategori saya", emoji: x.emoji || base?.emoji || "🏷️" };
+  return base ?? (custom ? { key: t.category, label: "Kategori saya", emoji: "🏷️" } : { key: t.category, label: "Lainnya", emoji: "📦" });
 }
 
 /** Pengaruh transaksi terhadap saldo dompet tertentu. */

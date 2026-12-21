@@ -44,6 +44,7 @@ export default async function FiturPlusPage() {
       items: [
         ["📊", "Laporan keuangan", "Rekening koran, arus kas, laba rugi, dan neraca. Unduh PDF/Excel, periode bebas.", "/keuangan/laporan"],
         ["💎", "Kekayaan bersih", "Aset, emas, saham, dan utang dalam satu angka.", "/keuangan/kekayaan"],
+        ["🏷️", "Kategori sendiri tanpa batas", "Buat kategori pemasukan & pengeluaran sesuai hidup Anda, lengkap dengan ikon. Gratis: beberapa kategori.", "/keuangan/kategori"],
         ["🤝", "Kas bersama & buku keluarga", "Catat uang bersama pasangan, keluarga, atau komunitas.", "/keuangan"],
       ],
     },

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Combine, Loader2, Trash2, X } from "lucide-react";
 import { saveTx } from "@/app/actions/finance";
-import { BOOK_EMOJI, LINKED_CATS, WALLET_LABEL, bookWallet, catList, isEntrusted, type Book, type BookKind, type Wallet } from "@/lib/finance";
+import { BOOK_EMOJI, LINKED_CATS, WALLET_LABEL, bookWallet, catList, isEntrusted, scopeCats, type Book, type BookKind, type CustomCat, type Wallet } from "@/lib/finance";
 import type { Draft } from "@/lib/fin-parse";
 import type { Pocket } from "@/lib/pockets";
 import { AssistantBubble, UserBubble } from "./smart-bar";
@@ -32,8 +32,10 @@ const rp = (n: number) => `Rp${Math.max(0, n).toLocaleString("id-ID")}`;
  * tiap baris bisa diubah (nominal, kategori, dompet, kantong, talangan), lalu "Simpan semua".
  */
 export function BatchSheet({
-  drafts, said, source, books, pockets, groupOf, onClose, onDone, onForm,
+  drafts, said, source, books, pockets, custom, groupOf, onClose, onDone, onForm,
 }: {
+  /** Kategori sendiri (SQL 112). */
+  custom?: CustomCat[];
   drafts: Draft[];
   said?: string;
   source: "scan" | "chat";
@@ -50,7 +52,7 @@ export function BatchSheet({
   const managed = new Set(books.filter((b) => b.role !== "recorder").map((b) => b.id));
   const personal = pockets.filter((p) => !p.book_id && p.own !== false && p.wallet === "personal");
   const gOf = (key: string) => groups.find((x) => x.key === key) ?? groups[0];
-  const catsOf = (r: Pick<Row, "group" | "kind">) => catList(gOf(r.group).wallet, r.kind, gOf(r.group).book).filter((c) => !LINKED_CATS.includes(c.key));
+  const catsOf = (r: Pick<Row, "group" | "kind">) => catList(gOf(r.group).wallet, r.kind, gOf(r.group).book, scopeCats(custom, gOf(r.group).book ? gOf(r.group).key : null)).filter((c) => !LINKED_CATS.includes(c.key));
   const fixCat = (r: Row): Row => {
     const cats = catsOf(r);
     if (cats.some((c) => c.key === r.category)) return r;

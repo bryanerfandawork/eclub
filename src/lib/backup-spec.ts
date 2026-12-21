@@ -70,6 +70,7 @@ export const BACKUP_PARTS: BackupPart[] = [
       { table: "fin_dream_funds", sheet: "Tabungan Mimpi", by: [{ own: "user_id" }], order: "created_at" },
       { table: "fin_products", sheet: "Produk & HPP", by: [{ own: "user_id" }], order: "created_at" },
       { table: "fin_checks", sheet: "Cek Saldo", by: [{ own: "user_id" }], order: "created_at" },
+      { table: "fin_categories", sheet: "Kategori Sendiri", by: [{ own: "user_id" }, { in: "book_id", of: "fin_books" }], order: "created_at" },
       { table: "networth_snapshots", sheet: "Kekayaan Bersih", by: [{ own: "user_id" }] },
     ],
   },

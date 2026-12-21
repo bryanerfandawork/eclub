@@ -5,7 +5,7 @@ import { buildReport, type Line } from "@/lib/finance-report";
 import { getAdvances, getAssets, getHolds, getNetWorth } from "@/lib/networth-server";
 import { KINDS, groupOf, nowValue } from "@/lib/networth";
 import { getAccount, isAdmin } from "@/lib/plans";
-import { getPockets } from "@/lib/finance-server";
+import { getCustomCats, getPockets } from "@/lib/finance-server";
 import { periodRange } from "@/lib/finance-report";
 import { buildStatements } from "@/lib/finance-statement";
 
@@ -13,6 +13,7 @@ export const runtime = "nodejs";
 
 /** Laporan keuangan (arus kas, laba rugi, neraca, daftar transaksi) dalam satu file Excel. Khusus Plus. */
 export async function GET(request: Request) {
+  const userCats = await getCustomCats();
   const acc = await getAccount();
   if (acc.plan !== "plus" && !isAdmin(acc.role)) return NextResponse.json({ error: "Khusus member Plus" }, { status: 403 });
   const url = new URL(request.url);
@@ -57,11 +58,11 @@ export async function GET(request: Request) {
   if (r.pl) {
     const ws = sheet("Laba Rugi");
     row(ws, "Pendapatan", r.pl.rev, true);
-    r.pl.revenue.forEach(([k, v]) => row(ws, catInfo({ wallet: "business", kind: "in", category: k }).label, v, false, true));
+    r.pl.revenue.forEach(([k, v]) => row(ws, catInfo({ wallet: "business", kind: "in", category: k }, userCats).label, v, false, true));
     row(ws, "Modal bahan (HPP)", -r.pl.cogs, true);
     row(ws, "Laba kotor", r.pl.gross, true);
     row(ws, "Biaya operasional", -r.pl.op, true);
-    r.pl.opex.forEach(([k, v]) => row(ws, catInfo({ wallet: "business", kind: "out", category: k }).label, -v, false, true));
+    r.pl.opex.forEach(([k, v]) => row(ws, catInfo({ wallet: "business", kind: "out", category: k }, userCats).label, -v, false, true));
     row(ws, "Laba bersih", r.pl.net, true);
     ws.addRow([]);
     row(ws, "Di luar laba rugi", null, true);
@@ -113,7 +114,7 @@ export async function GET(request: Request) {
   ];
   tx.getRow(1).font = { bold: true };
   for (const t of r.cf.txs) {
-    const x = tx.addRow([t.tx_date, catInfo(t).label, t.kind === "transfer" ? `${pname.get(t.pocket_id ?? "") ?? t.payer_label ?? "-"} → ${pname.get(t.to_pocket_id ?? "") ?? (t.category === "titipan" ? t.payer_label : null) ?? "-"}` : t.payer_label ? `${pname.get(t.pocket_id ?? "") ?? ""} (${t.kind === "in" ? "diterima di" : "diambil dari"} ${t.payer_label})` : pname.get(t.pocket_id ?? "") ?? "", setEffect(t, set), t.note ?? "", t.detail ?? ""]);
+    const x = tx.addRow([t.tx_date, catInfo(t, userCats).label, t.kind === "transfer" ? `${pname.get(t.pocket_id ?? "") ?? t.payer_label ?? "-"} → ${pname.get(t.to_pocket_id ?? "") ?? (t.category === "titipan" ? t.payer_label : null) ?? "-"}` : t.payer_label ? `${pname.get(t.pocket_id ?? "") ?? ""} (${t.kind === "in" ? "diterima di" : "diambil dari"} ${t.payer_label})` : pname.get(t.pocket_id ?? "") ?? "", setEffect(t, set), t.note ?? "", t.detail ?? ""]);
     x.getCell(4).numFmt = RP;
   }
 

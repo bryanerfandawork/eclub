@@ -4,6 +4,11 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.19.0 - 2026-12-21
+- Kategori keuangan sendiri (SQL `112_kategori_sendiri.sql`): tabel `fin_categories` (Pribadi: `book_id` null milik `user_id`; buku: `book_id`, diatur owner/manager). Baris key `x_…` = kategori baru; baris key bawaan = ganti nama/ikon atau `hidden`. `lain` & `saldo_awal` tidak bisa diubah. `catList(w, k, book, extra, all)`, `catInfo(t, extra)`, `scopeCats()` di `lib/finance.ts`; `getCustomCats()` di `finance-server.ts`; aksi `addCategory`/`updateCategory` (`actions/fin-categories.ts`). Batas paket `fin_categories` (Gratis 3 kategori baru aktif, Plus/Pro AI tanpa batas; ganti nama & sembunyikan gratis). Lembar Catat: tile "+ Kategori baru" (`components/finance/category-new.tsx`), Asisten Catat memakai kategori sendiri bila namanya ada di kalimat. Halaman `/keuangan/kategori`. Laporan, ekspor CSV, PDF, laba rugi, rekening koran, dan backup ikut membaca kategori sendiri.
+- Riwayat keuangan HP: baris baru `components/finance/tx-row.tsx` (nama 2 baris, nominal di kanan atas, kantong di bawah); ketuk baris = menu detail + Ubah / Bukti / Hapus. Laptop tetap ada tombol cepat. `TxProofDialog` diekspor dari `tx-proof.tsx`.
+- Lembar Catat menyimpan isian ke `localStorage` (`eclub_catat_draft`, 3 hari) untuk catatan baru: klik di luar lembar / geser kembali tidak menghapus isian; dihapus saat X, "Kosongkan", atau setelah tersimpan.
+
 ## 0.18.2 - 2026-12-21
 - Catatan versi disembunyikan dari member (tanpa SQL): setelan `release_notes_public` (bawaan mati) di Admin > Paket. `releaseNotesVisible()` di `lib/version.ts`. Bila mati & bukan admin: kartu "Apa yang baru" di Profil + baris versi di Pusat Informasi hilang, `/pembaruan` dan artikel panduan `pembaruan` jadi 404, artikel itu disaring dari daftar, pencarian, dan Salsa (`hide`/`skip`).
 

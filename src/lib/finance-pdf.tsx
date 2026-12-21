@@ -1,7 +1,7 @@
 import "server-only";
 import { Document, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
 import { LOGO_JPG } from "./report-logo";
-import { catInfo } from "./finance";
+import { catInfo, type CustomCat } from "./finance";
 import type { CashFlow, Line, PL } from "./finance-report";
 import type { Statement } from "./finance-statement";
 
@@ -46,6 +46,8 @@ export type FinPdfInput = {
   cf: CashFlow;
   pl: PL | null;
   statements: Statement[];
+  /** Kategori sendiri (SQL 112). */
+  cats?: CustomCat[];
 };
 
 function Head({ title, input }: { title: string; input: FinPdfInput }) {
@@ -71,7 +73,7 @@ const Foot = ({ input }: { input: FinPdfInput }) => (
 );
 
 function FinDoc({ input }: { input: FinPdfInput }) {
-  const { cf, pl, kinds, statements } = input;
+  const { cf, pl, kinds, statements, cats: userCats } = input;
   const has = (k: string) => kinds.includes(k);
   const income = cf.operating.filter((l) => l.amount > 0).reduce((n, l) => n + l.amount, 0);
   const expense = -cf.operating.filter((l) => l.amount < 0).reduce((n, l) => n + l.amount, 0);
@@ -122,11 +124,11 @@ function FinDoc({ input }: { input: FinPdfInput }) {
             <>
               <Text style={[s.h2, { marginTop: 18 }]} break={has("arus")}>Laporan laba rugi</Text>
               <Row l="Pendapatan" v={pl.rev} bold />
-              {pl.revenue.map(([k, v]) => <Row key={k} l={catInfo({ wallet: "business", kind: "in", category: k }).label} v={v} sub />)}
+              {pl.revenue.map(([k, v]) => <Row key={k} l={catInfo({ wallet: "business", kind: "in", category: k }, userCats).label} v={v} sub />)}
               <Row l="Modal bahan (HPP)" v={-pl.cogs} bold />
               <Row l="Laba kotor" v={pl.gross} bold />
               <Row l="Biaya operasional" v={-pl.op} bold />
-              {pl.opex.map(([k, v]) => <Row key={k} l={catInfo({ wallet: "business", kind: "out", category: k }).label} v={-v} sub />)}
+              {pl.opex.map(([k, v]) => <Row key={k} l={catInfo({ wallet: "business", kind: "out", category: k }, userCats).label} v={-v} sub />)}
               <View style={s.total}><Text style={{ fontFamily: "Helvetica-Bold" }}>Laba bersih</Text><Text style={{ fontFamily: "Helvetica-Bold", fontSize: 12 }}>{rp(pl.net)}</Text></View>
               <Text style={{ marginTop: 8, fontSize: 8, color: C.muted }}>
                 Di luar laba rugi: gaji diri sendiri {rp(pl.owner)}, modal/pinjaman masuk {rp(pl.capitalIn)}, cicilan usaha {rp(pl.debt)}.

@@ -3,7 +3,7 @@ import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 import { todayJakarta } from "./format";
 import { BOOK_EMOJI, catInfo, isAdvance, isFlow, isHold, setEffect, type Tx } from "./finance";
-import { getBooks, getPockets, getViewTxs } from "./finance-server";
+import { getBooks, getCustomCats, getPockets, getViewTxs } from "./finance-server";
 
 const REVENUE = ["penjualan", "jasa", "lain"];
 const COGS = ["bahan"];
@@ -105,11 +105,12 @@ export async function cashFlowRange(scope: Scope, from: string, to: string): Pro
   const txs = since.filter((t) => t.tx_date < to);
   const closing = scope.balance - after;
   const add = (m: Map<string, number>, k: string, v: number) => v && m.set(k, (m.get(k) ?? 0) + v);
+  const userCats = await getCustomCats();
   const op = new Map<string, number>(), inv = new Map<string, number>(), fin = new Map<string, number>();
   for (const t of txs) {
     const v = setEffect(t, set);
     if (!v) continue;
-    const c = catInfo(t);
+    const c = catInfo(t, userCats);
     const label = `${c.emoji} ${c.label}`;
     if (t.kind !== "transfer" && isFlow(t.category)) add(op, label, v);
     else if (t.category === "aset_beli" || t.category === "aset_jual") add(inv, label, v);

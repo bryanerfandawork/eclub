@@ -1,13 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { CATEGORIES, LINKED_CATS, MOVE, catList, TRANSFERS, type TxKind, type Wallet } from "@/lib/finance";
+import { CATEGORIES, LINKED_CATS, MOVE, catList, scopeCats, TRANSFERS, type TxKind, type Wallet } from "@/lib/finance";
 import { todayJakarta } from "@/lib/format";
 import { getAccount, getLimit, isAdmin } from "@/lib/plans";
 import { PROVIDERS, type PocketType } from "@/lib/pockets";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
-import { getBooks, getPockets } from "@/lib/finance-server";
+import { getBooks, getCustomCats, getPockets } from "@/lib/finance-server";
 import { getMe } from "@/lib/me";
 import type { FormState } from "./auth";
 import { buyInvestmentFromCatat } from "./networth";
@@ -71,7 +71,7 @@ export async function saveTx(_: FormState, formData: FormData): Promise<FormStat
     if (chosen) wallet = chosen.wallet;
     if (!(wallet in CATEGORIES)) return { error: "Pilih dompet." };
     const bookKind = chosen?.book_id ? books.find((b) => b.id === chosen.book_id)?.kind : null;
-    if (!catList(wallet, kind, bookKind).some((c) => c.key === category)) return { error: "Pilih kategori." };
+    if (!catList(wallet, kind, bookKind, scopeCats(await getCustomCats(), chosen?.book_id ?? null), true).some((c) => c.key === category)) return { error: "Pilih kategori." };
     row = { kind, wallet, category, amount, note };
     const p = chosen ?? pick("", wallet, isOwn);
     if (p) row.pocket_id = p.id;
@@ -182,7 +182,7 @@ async function updateTx(supabase: Sb, id: string, formData: FormData, kind: TxKi
   if (chosen) wallet = chosen.wallet;
   if (!(wallet in CATEGORIES)) return { error: "Pilih dompet." };
   const bookKind = chosen?.book_id ? books.find((b) => b.id === chosen.book_id)?.kind : null;
-  if (!catList(wallet, kind, bookKind).some((c) => c.key === category)) return { error: "Pilih kategori." };
+  if (!catList(wallet, kind, bookKind, scopeCats(await getCustomCats(), chosen?.book_id ?? null), true).some((c) => c.key === category)) return { error: "Pilih kategori." };
   const row: Record<string, unknown> = { kind, wallet, category, amount, note, to_wallet: null, to_pocket_id: null };
   if (chosen) row.pocket_id = chosen.id;
   if (/^\d{4}-\d{2}-\d{2}$/.test(date)) row.tx_date = date;

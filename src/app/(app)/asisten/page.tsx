@@ -8,7 +8,7 @@ import type { ChatMode } from "@/lib/ai-actions";
 import { MODES } from "@/lib/ai-actions";
 import { assistantConfig } from "@/lib/assistant-config";
 import { getDreams, getProfile } from "@/lib/data";
-import { getFinance } from "@/lib/finance-server";
+import { getFinance, getCustomCats } from "@/lib/finance-server";
 import { todayJakarta } from "@/lib/format";
 import { getAccount, getSettings, isAdmin } from "@/lib/plans";
 
@@ -51,7 +51,7 @@ export default async function AsistenPage({ searchParams }: { searchParams: Prom
         </div>
       </div>
       <AsistenChat firstName={(profile.full_name || "Sahabat").split(" ")[0]} dreams={active} initialQ={sp.q?.slice(0, 500)} initialMode={mode} />
-      <QuickAdd defaultWallet="personal" pockets={fin.pockets} books={fin.books} plus teaser={assistantConfig(settings).teaser} fab={false} dreams={active} />
+      <QuickAdd defaultWallet="personal" custom={await getCustomCats()} pockets={fin.pockets} books={fin.books} plus teaser={assistantConfig(settings).teaser} fab={false} dreams={active} />
     </>
   );
 }

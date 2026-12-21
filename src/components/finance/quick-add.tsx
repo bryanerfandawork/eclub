@@ -6,7 +6,8 @@ import { cheerToast } from "@/components/toast";
 import { createPortal } from "react-dom";
 import { Plus, X, ArrowRight } from "lucide-react";
 import { saveTx } from "@/app/actions/finance";
-import { MOVE, catList, TRANSFERS, WALLET_LABEL, type Book, type TxKind, type Wallet } from "@/lib/finance";
+import { MOVE, catList, scopeCats, TRANSFERS, WALLET_LABEL, type Book, type CustomCat, type TxKind, type Wallet } from "@/lib/finance";
+import { CategoryQuickNew } from "./category-new";
 import type { Draft } from "@/lib/fin-parse";
 import { AssistantBubble, SmartBar, UserBubble } from "./smart-bar";
 import { BatchSheet, buildGroups, type Group } from "./batch-sheet";
@@ -48,9 +49,14 @@ function jakarta(offset: number) {
 }
 
 export type DreamOpt = { id: string; title: string };
+const NO_CATS: CustomCat[] = [];
 
-export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [], plus = false, fab = true, dreams = [], teaser = DEFAULT_TEASER }: { defaultWallet: Wallet; defaultBook?: string; pockets?: Pocket[]; books?: Book[]; plus?: boolean; fab?: boolean; dreams?: DreamOpt[]; teaser?: string[] }) {
+export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [], plus = false, fab = true, dreams = [], teaser = DEFAULT_TEASER, custom = NO_CATS }: { defaultWallet: Wallet; defaultBook?: string; pockets?: Pocket[]; books?: Book[]; plus?: boolean; fab?: boolean; dreams?: DreamOpt[]; teaser?: string[]; custom?: CustomCat[] }) {
   const [open, setOpen] = useState(false);
+  // Kategori sendiri (SQL 112). Kategori yang baru dibuat dari lembar Catat langsung masuk ke sini.
+  const [cats, setCats] = useState<CustomCat[]>(custom);
+  useEffect(() => setCats(custom), [custom]);
+  const addCat = (c: CustomCat) => setCats((xs) => [...xs.filter((x) => x.id !== c.id), c]);
   const [preset, setPreset] = useState<QuickPreset>({});
   const [n, setN] = useState(0); // reset form setiap kali dibuka
   const [queue, setQueue] = useState<QuickPreset[]>([]);
@@ -76,7 +82,18 @@ export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [],
   });
   // Beberapa transaksi sekaligus: tampil sebagai daftar dengan "Simpan semua".
   const [batch, setBatch] = useState<{ drafts: Draft[]; src: "scan" | "chat"; said?: string } | null>(null);
-  const onDrafts = (list: Draft[], src: "scan" | "chat", said?: string) => {
+  // Ketik "jajan anak 20rb": bila namanya cocok dengan kategori sendiri, langsung pakai kategori itu.
+  const withCustom = (list: Draft[]) =>
+    list.map((d) => {
+      if (d.category !== "lain" && d.category !== "operasional") return d;
+      const g = groupOf(d);
+      const scope = active.some((b) => b.id === g) ? g : null;
+      const text = `${d.note ?? ""}`.toLowerCase();
+      const hit = scopeCats(cats, scope).find((c) => c.key.startsWith("x_") && !c.hidden && c.kind === d.kind && c.wallet === d.wallet && !!c.label && text.includes(c.label.toLowerCase()));
+      return hit ? { ...d, category: hit.key } : d;
+    });
+  const onDrafts = (raw: Draft[], src: "scan" | "chat", said?: string) => {
+    const list = withCustom(raw);
     if (list.length > 1) {
       setBatch({ drafts: list, src, said });
       setN((x) => x + 1);
@@ -144,9 +161,9 @@ export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [],
           <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-[2px] sm:items-center" onClick={() => setOpen(false)}>
             <div onClick={(e) => e.stopPropagation()} className="max-h-[92dvh] w-full max-w-lg animate-rise overflow-y-auto rounded-t-3xl bg-white p-5 pb-8 shadow-lift sm:rounded-3xl sm:p-6">
               {batch ? (
-                <BatchSheet key={n} drafts={batch.drafts} said={batch.said} source={batch.src} books={active} pockets={pockets} groupOf={groupOf} onClose={() => { setBatch(null); setOpen(false); }} onDone={() => { setBatch(null); setOpen(false); }} onForm={(d) => oneByOne(d, batch.src, batch.said)} />
+                <BatchSheet key={n} drafts={batch.drafts} said={batch.said} source={batch.src} books={active} pockets={pockets} custom={cats} groupOf={groupOf} onClose={() => { setBatch(null); setOpen(false); }} onDone={() => { setBatch(null); setOpen(false); }} onForm={(d) => oneByOne(d, batch.src, batch.said)} />
               ) : (
-              <Sheet key={n} preset={preset} defaultWallet={defaultWallet} defaultBook={defaultBook} pockets={pockets} books={active} plus={plus} dreams={dreams} teaser={teaser} onDone={done} onClose={() => { setQueue([]); setOpen(false); }} onDrafts={onDrafts} left={queue.length} />
+              <Sheet key={n} preset={preset} defaultWallet={defaultWallet} defaultBook={defaultBook} pockets={pockets} books={active} plus={plus} dreams={dreams} teaser={teaser} custom={cats} onCat={addCat} onDone={done} onClose={() => { setQueue([]); setOpen(false); }} onDrafts={onDrafts} left={queue.length} />
               )}
             </div>
           </div>,
@@ -260,8 +277,38 @@ function Upsell({ onClose, teaser, chat = false }: { onClose: () => void; teaser
   );
 }
 
-function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dreams, teaser, onDone, onClose, onDrafts, left }: { preset: QuickPreset; defaultWallet: Wallet; defaultBook?: string; pockets: Pocket[]; books: Book[]; plus: boolean; dreams: DreamOpt[]; teaser: string[]; onDone: () => void; onClose: () => void; onDrafts: (d: Draft[], src: "scan" | "chat", said?: string) => void; left: number }) {
+/**
+ * Isian Catat yang belum disimpan (Ridha, 21 Des 2026): di laptop, geser "kembali" atau klik di luar lembar
+ * tidak lagi menghapus isian. Isian hanya hilang saat tanda silang (X) ditekan atau setelah tersimpan.
+ */
+const DRAFT_KEY = "eclub_catat_draft";
+type SheetDraft = { at: number; kind: TxKind; group: string; category: string; amount: string; day: "0" | "-1" | "custom"; custom: string; note: string; detail: string; pocket: string };
+function readDraft(): SheetDraft | null {
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? "null") as SheetDraft | null;
+    if (!d || Date.now() - d.at > 3 * 86_400_000) return null;
+    return d;
+  } catch {
+    return null;
+  }
+}
+const clearDraft = () => {
+  try {
+    localStorage.removeItem(DRAFT_KEY);
+  } catch {}
+};
+
+function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dreams, teaser, custom: userCats, onCat, onDone, onClose, onDrafts, left }: { preset: QuickPreset; defaultWallet: Wallet; defaultBook?: string; pockets: Pocket[]; books: Book[]; plus: boolean; dreams: DreamOpt[]; teaser: string[]; custom: CustomCat[]; onCat: (c: CustomCat) => void; onDone: () => void; onClose: () => void; onDrafts: (d: Draft[], src: "scan" | "chat", said?: string) => void; left: number }) {
   const groups: Group[] = buildGroups(books, pockets);
+  // Catatan baru biasa (bukan ubah / hasil foto nota / cerita) boleh dipulihkan dari isian yang tertinggal.
+  const draftable = !preset.edit && !preset.source && !preset.step;
+  const [restored] = useState<SheetDraft | null>(() => {
+    if (!draftable || typeof window === "undefined") return null;
+    const d = readDraft();
+    return d && groups.some((x) => x.key === d.group) ? d : null;
+  });
+  if (restored) preset = { ...preset, kind: restored.kind, book: restored.group, category: restored.category || undefined, note: restored.note, detail: restored.detail || null, pocket_id: restored.pocket || null, date: restored.day === "custom" ? restored.custom : undefined };
+  const [restoredNote, setRestoredNote] = useState(!!restored);
   const bookName = (id?: string | null) => books.find((b) => b.id === id)?.name;
   const nameOf = (p: Pocket) => (p.book_id && books.length > 1 ? `${p.name} · ${bookName(p.book_id)}` : p.name);
   const managed = new Set(books.filter((b) => b.role !== "recorder").map((b) => b.id));
@@ -282,8 +329,8 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
   const g = groups.find((x) => x.key === group) ?? groups[0];
   const wallet = g.wallet;
   const [category, setCategory] = useState(preset.category ?? "");
-  const [amount, setAmount] = useState(preset.amount ? preset.amount.toLocaleString("id-ID") : "");
-  const presetDay = !preset.date || preset.date === jakarta(0) ? "0" : preset.date === jakarta(-1) ? "-1" : "custom";
+  const [amount, setAmount] = useState(restored?.amount ?? (preset.amount ? preset.amount.toLocaleString("id-ID") : ""));
+  const presetDay = restored?.day ?? (!preset.date || preset.date === jakarta(0) ? "0" : preset.date === jakarta(-1) ? "-1" : "custom");
   const [day, setDay] = useState<"0" | "-1" | "custom">(presetDay);
   const [custom, setCustom] = useState(preset.date ?? jakarta(0));
   const [noteText, setNoteText] = useState(preset.note ?? "");
@@ -304,8 +351,21 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
   useEffect(() => {
     if (window.matchMedia("(min-width: 640px)").matches) amountRef.current?.focus();
   }, []);
+  // Simpan isian setiap berubah (hanya catatan baru). Kosong = tidak ada yang perlu dipulihkan.
+  useEffect(() => {
+    if (!draftable || state?.message) return;
+    try {
+      if (!amount && !noteText.trim() && !detailText.trim()) localStorage.removeItem(DRAFT_KEY);
+      else localStorage.setItem(DRAFT_KEY, JSON.stringify({ at: Date.now(), kind, group, category, amount, day, custom, note: noteText, detail: detailText, pocket } satisfies SheetDraft));
+    } catch {}
+  }, [draftable, state, kind, group, category, amount, day, custom, noteText, detailText, pocket]);
+  const close = () => {
+    if (draftable) clearDraft();
+    onClose();
+  };
   useEffect(() => {
     if (state?.message) {
+      if (draftable) clearDraft();
       // Kalimat semangat acak setelah transaksi terakhir tersimpan (Ridha, 14 Des 2026).
       if (!preset.edit && left === 0) cheerToast("uang");
       const t = setTimeout(onDone, 700);
@@ -315,7 +375,10 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, onDone]);
 
-  const cats = kind === "transfer" ? [] : catList(wallet, kind, g.book);
+  const scope = g.book ? g.key : null;
+  const cats = kind === "transfer" ? [] : catList(wallet, kind, g.book, scopeCats(userCats, scope));
+  // Kategori sendiri: Pribadi selalu boleh, buku bersama hanya pemilik/pengelola.
+  const canCat = !g.book || managed.has(g.key);
   const ownPockets = pockets.filter((p) => p.own !== false);
   const date = day === "custom" ? custom : jakarta(Number(day));
   const personalPockets = pockets.filter((p) => !p.book_id && p.own !== false && p.wallet === "personal");
@@ -337,10 +400,31 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
       {upsell && <Upsell onClose={() => setUpsell(false)} teaser={teaser} chat={upsell === "chat"} />}
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-lg font-bold text-heading">{preset.edit ? "Ubah transaksi" : "Catat transaksi"}</h2>
-        <button type="button" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-paper" aria-label="Tutup">
+        <button type="button" onClick={close} className="grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-paper" aria-label="Tutup dan hapus isian" title="Tutup (isian dihapus)">
           <X className="h-5 w-5" />
         </button>
       </div>
+      {restoredNote && (
+        <div className="mb-3 flex items-center gap-2 rounded-2xl bg-gold-soft/50 px-3 py-2 text-xs text-heading">
+          <span className="flex-1">📝 Isian Anda tadi masih tersimpan. Tinggal lanjutkan.</span>
+          <button
+            type="button"
+            onClick={() => {
+              clearDraft();
+              setRestoredNote(false);
+              setAmount("");
+              setNoteText("");
+              setDetailText("");
+              setDetailOpen(false);
+              setCategory("");
+              setDay("0");
+            }}
+            className="shrink-0 font-semibold text-brand"
+          >
+            Kosongkan
+          </button>
+        </div>
+      )}
 
       {preset.source ? (
         <div className="mb-4 space-y-2 rounded-3xl bg-gold-soft/40 p-3 ring-1 ring-gold/40">
@@ -350,7 +434,7 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
           </AssistantBubble>
         </div>
       ) : (
-        !preset.kind && !preset.category && !preset.edit && <SmartBar onDrafts={onDrafts} plus={plus} onLocked={() => setUpsell("chat")} />
+        !preset.kind && !preset.category && !preset.edit && !restored && <SmartBar onDrafts={onDrafts} plus={plus} onLocked={() => setUpsell("chat")} />
       )}
       <input type="hidden" name="kind" value={kind} />
       {preset.edit && <input type="hidden" name="id" value={preset.edit} />}
@@ -591,6 +675,18 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
                 <span className="line-clamp-2 text-[11px] leading-tight font-medium text-ink">{c.label}</span>
               </button>
             ))}
+            {canCat && (
+              <CategoryQuickNew
+                key={`${scope}-${kind}`}
+                scope={{ book: scope, wallet, kind: kind as "in" | "out" }}
+                plus={plus}
+                manageHref={`/keuangan/kategori${scope ? `?b=${scope}` : wallet === "business" ? "?w=business" : ""}`}
+                onAdded={(c) => {
+                  onCat(c);
+                  setCategory(c.key);
+                }}
+              />
+            )}
           </div>
           {!preset.edit && kind === "out" && wallet === "personal" && !g.key && category === "cicilan" && <DebtPick onAmount={(n) => !amount && setAmount(n.toLocaleString("id-ID"))} />}
           {!preset.edit && kind === "out" && wallet === "personal" && !g.key && <InvestPick active={category === "aset_beli"} onPick={() => setCategory(category === "aset_beli" ? "" : "aset_beli")} />}

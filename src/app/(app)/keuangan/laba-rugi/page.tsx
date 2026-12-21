@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/ui";
 import { PrintButton } from "@/components/print-button";
 import { catInfo } from "@/lib/finance";
 import { pl } from "@/lib/finance-report";
-import { getBooks, getFinance, getPockets, getViewTxs } from "@/lib/finance-server";
+import { getBooks, getCustomCats, getFinance, getPockets, getViewTxs } from "@/lib/finance-server";
 import { rupiah, todayJakarta } from "@/lib/format";
 import { getAccount, isAdmin } from "@/lib/plans";
 
@@ -31,7 +31,7 @@ export default async function LabaRugiPage({ searchParams }: { searchParams: Pro
   const month = /^\d{4}-\d{2}$/.test(sp.m ?? "") && sp.m! <= thisMonth ? sp.m! : thisMonth;
   const acc = await getAccount();
   const plus = acc.plan === "plus" || isAdmin(acc.role);
-  const [books, pockets] = await Promise.all([getBooks(), getPockets()]);
+  const [books, pockets, userCats] = await Promise.all([getBooks(), getPockets(), getCustomCats()]);
   const biz = books.filter((b) => b.status === "active" && b.kind === "business" && b.role !== "recorder");
   const book = biz.find((b) => b.id === sp.b) ?? biz.find((b) => b.mine) ?? biz[0] ?? null;
   let r: ReturnType<typeof pl>, p: ReturnType<typeof pl>;
@@ -78,14 +78,14 @@ export default async function LabaRugiPage({ searchParams }: { searchParams: Pro
             <p className="hidden text-lg font-bold text-heading capitalize print:block">Laba rugi · {name}</p>
             <Row label="Pendapatan" value={r.rev} bold />
             {r.revenue.map(([k, v]) => (
-              <Row key={k} label={`${catInfo({ wallet: "business", kind: "in", category: k }).emoji} ${catInfo({ wallet: "business", kind: "in", category: k }).label}`} value={v} sub />
+              <Row key={k} label={`${catInfo({ wallet: "business", kind: "in", category: k }, userCats).emoji} ${catInfo({ wallet: "business", kind: "in", category: k }, userCats).label}`} value={v} sub />
             ))}
             <Row label="Modal bahan (HPP)" value={-r.cogs} bold />
             <div className="my-1 border-t border-dashed border-line" />
             <Row label="Laba kotor" value={r.gross} bold tone={r.gross < 0 ? "text-danger" : ""} />
             <Row label="Biaya operasional" value={-r.op} bold />
             {r.opex.map(([k, v]) => (
-              <Row key={k} label={`${catInfo({ wallet: "business", kind: "out", category: k }).emoji} ${catInfo({ wallet: "business", kind: "out", category: k }).label}`} value={-v} sub />
+              <Row key={k} label={`${catInfo({ wallet: "business", kind: "out", category: k }, userCats).emoji} ${catInfo({ wallet: "business", kind: "out", category: k }, userCats).label}`} value={-v} sub />
             ))}
             <div className="mt-2 flex items-center justify-between rounded-xl bg-paper px-4 py-3.5">
               <span className="font-bold text-heading">Laba bersih</span>
