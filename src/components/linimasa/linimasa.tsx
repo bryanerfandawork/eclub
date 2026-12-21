@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Camera, Crown, Loader2, MapPin, MessageCircle, Music, Moon, Plus, Sparkles, Trash2, UserPlus, Users, X, Feather } from "lucide-react";
+import { BookHeart, Camera, Crown, Loader2, MapPin, MessageCircle, Music, Moon, Plus, Sparkles, Trash2, UserPlus, Users, X, Feather } from "lucide-react";
 import { toast } from "@/components/toast";
 import { askConfirm } from "@/components/confirm";
 import { shrink } from "@/components/shop/image-upload";
@@ -73,6 +73,12 @@ export function Linimasa({ st, tab, only, before, myName, ai }: { st: LinimasaSt
       <div className="relative h-48 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-deep via-brand to-[#b8452f] sm:h-56">
         {coverUrl ? <img src={coverUrl} alt="" className="h-full w-full object-cover" /> : <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(circle at 20% 30%, #c6a15b 0 2px, transparent 3px), radial-gradient(circle at 70% 60%, #fff 0 1.5px, transparent 2.5px)", backgroundSize: "38px 38px, 52px 52px" }} />}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+        {/* Pintasan kecil ke Diary (rahasia, terpisah dari Linimasa). Tidak tampil saat melihat momen teman. */}
+        {mineView && (
+          <Link href="/diary" aria-label="Buka Diary rahasia" className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-brand shadow-sm transition hover:bg-white active:scale-95">
+            <BookHeart className="h-3.5 w-3.5" /> Diary
+          </Link>
+        )}
         <div className="absolute bottom-4 left-4 right-4 flex items-end gap-3 text-white">
           {mineView ? <PhotoButton kind="avatar" full={st.full} onDone={refresh} onLocked={() => setSheet("plus")}><Face p={owner} size={64} ring /></PhotoButton> : <Face p={owner} size={64} ring />}
           <div className="min-w-0 flex-1 pb-1">
