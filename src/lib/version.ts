@@ -5,11 +5,20 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.17.0";
+export const APP_VERSION = "0.17.1";
 
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.17.1",
+    date: "2026-12-21",
+    title: "Halaman Semua Fitur",
+    points: [
+      "Halaman baru eclub.co.id/fitur: semua fitur EClub lengkap dengan gambar layar, label Gratis/Plus/Pro AI, dan cara setiap fitur saling tersambung.",
+      "Cocok dibagikan ke teman yang ingin tahu isi EClub sebelum mendaftar.",
+    ],
+  },
   {
     version: "0.17.0",
     date: "2026-12-21",

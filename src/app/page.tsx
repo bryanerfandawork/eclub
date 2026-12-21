@@ -32,7 +32,7 @@ export const dynamic = "force-dynamic";
  * Alur: hero → "ganti banyak aplikasi" → 4 fitur unggulan (Teman Tumbuh, Keuangan, Aktivitas, Bisnisku)
  * → Pro AI → semua fitur (chip, semuanya tetap terlihat) → perangkat → SEF (Bryan Erfanda Putra) → kalkulator
  * → harga → ekosistem → kolaborasi (formulir) → FAQ → CTA. Penjelasan detail tiap fitur ada di Pusat Informasi (lib/guide.ts),
- * bukan di sini. Saat fitur berubah: perbarui lib/all-in-one.ts, PLUS_PERKS di bawah, /fitur-plus, dan /paket.
+ * bukan di sini. Saat fitur berubah: perbarui lib/all-in-one.ts, lib/fitur-lengkap.ts (/fitur), PLUS_PERKS di bawah, /fitur-plus, dan /paket.
  */
 
 type Tier = "Gratis" | "Plus" | "Pro AI" | "Gratis + Plus";
@@ -296,6 +296,7 @@ export default async function Home() {
             )}
             <a href="#metode" className="hover:text-brand">SEF</a>
             <a href="#paket" className="hover:text-brand">Harga</a>
+            <Link href="/fitur" className="hover:text-brand">Semua fitur</Link>
           </nav>
           <div className="flex items-center gap-2">
             <Link href="/artikel" className="btn hidden text-heading hover:bg-white sm:inline-flex">Artikel</Link>
@@ -644,6 +645,11 @@ export default async function Home() {
               </div>
             </div>
           ))}
+        </div>
+        <div className="mt-6 text-center">
+          <Link href="/fitur" className="btn-primary px-6 py-3.5 text-[15px]">
+            Lihat semua fitur lengkap + gambarnya <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
       </section>
 
@@ -1056,7 +1062,7 @@ export default async function Home() {
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 py-8 text-sm text-muted sm:flex-row lg:px-10">
           <Logo />
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
-            <a href="#semua" className="hover:text-brand">Fitur</a>
+            <Link href="/fitur" className="hover:text-brand">Semua fitur</Link>
             {ai && <a href="#asisten-wa" className="hover:text-brand">Asisten WhatsApp</a>}
             <a href="#paket" className="hover:text-brand">Harga</a>
             <Link href="/etalase" className="hover:text-brand">Etalase Member</Link>
