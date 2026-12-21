@@ -45,6 +45,8 @@ export async function GET(request: Request) {
       }
     }
   }
+  // Pengingat berjenjang Bisnisku (SQL 107): tenggat produksi H-3/H-1/hari H, stok masih menipis. Dikirim lewat biz_outbox.
+  await admin.rpc("biz_daily_reminders").then(() => null, () => null);
   const { data: cfg } = await admin.from("app_settings").select("key, value").in("key", ["wa_daily_max", "renewal_days", "birthday_promo", "push_morning", "push_morning_title", "birthday_discount", "coupon_discount", "plus_price_yearly"]);
   const setting = (k: string) => (cfg ?? []).find((c) => c.key === k)?.value as unknown;
 

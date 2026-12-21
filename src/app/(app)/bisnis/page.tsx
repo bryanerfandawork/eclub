@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, BarChart3, Boxes, Check, Crown, Eye, Gem, Package, Plus, Receipt, ScanLine, Share2, Store, TrendingUp, Users } from "lucide-react";
+import { AlertTriangle, ArrowRight, BarChart3, Boxes, Check, Crown, Eye, Factory, Gem, Landmark, Link2, Network, Package, Plus, Receipt, ScanLine, Share2, Store, TrendingUp, Users } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { CopyButton } from "@/components/agenda/copy-button";
 import { BizPitch } from "@/components/shop/biz-pitch";
@@ -40,7 +40,7 @@ export default async function BisnisPage() {
           <h1 className="mt-2 text-2xl font-bold lg:text-3xl">Mulai Bisnisku dalam 5 menit</h1>
           <p className="mt-2 max-w-xl text-sm text-white/80">Isi nama usaha & WhatsApp lalu simpan. Setelah itu tambahkan produk, dan Anda bisa langsung jualan lewat Kasir di HP. Etalase online bisa ditayangkan kapan saja.</p>
           <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
-            {["Kasir + scan Kartu Member", "Stok & laporan laba", "Etalase online ke WhatsApp", "Otomatis masuk Keuangan"].map((t) => (
+            {["Kasir + scan Kartu Member", "Resep → HPP otomatis", "Stok menipis → tugas produksi", "Laba, pajak & bagi laba", "Etalase online ke WhatsApp", "Otomatis masuk Keuangan"].map((t) => (
               <span key={t} className="flex items-center gap-1 rounded-full bg-white/10 px-3 py-1"><Check className="h-3 w-3 text-gold" />{t}</span>
             ))}
           </div>
@@ -56,6 +56,7 @@ export default async function BisnisPage() {
       { href: "/bisnis/kasir", icon: ScanLine, label: "Kasir", perm: "kasir" as const },
       { href: "/bisnis/pesanan", icon: Receipt, label: "Pesanan", perm: "kasir" as const },
       { href: "/bisnis/stok", icon: Boxes, label: "Stok", perm: "stok" as const },
+      { href: "/bisnis/produksi", icon: Factory, label: "Produksi", perm: "stok" as const },
       { href: "/bisnis/laporan", icon: BarChart3, label: "Laporan", perm: "laporan" as const },
       { href: "/bisnis/gaji", icon: Gem, label: "Gaji", perm: "gaji" as const },
     ].filter((a) => canShop(access, a.perm));
@@ -255,6 +256,16 @@ export default async function BisnisPage() {
               </ul>
             </section>
           )}
+          <section className="card border-gold/50 p-5">
+            <h2 className="flex items-center gap-2 font-bold text-heading"><Network className="h-4 w-4 text-gold" /> Bisnis terhubung</h2>
+            <p className="mt-1 text-sm text-muted">Bahan → produksi → stok → jual → laba → pajak → zakat & mimpi, semuanya nyambung otomatis.{shop.managed_only ? " Bisnis ini ditandai \"hanya dikelola\": tidak masuk kekayaan Anda." : ""}</p>
+            <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
+              <Link href="/bisnis/produksi" className="btn-ghost"><Factory className="h-4 w-4" /> Produksi & HPP</Link>
+              <Link href="/bisnis/legal" className="btn-ghost"><Landmark className="h-4 w-4" /> Legal & pajak</Link>
+              <Link href="/bisnis/terhubung" className="btn-ghost"><Link2 className="h-4 w-4" /> Hubungkan</Link>
+              <Link href="/bisnis/alur" className="btn-ghost"><Network className="h-4 w-4" /> Peta alur</Link>
+            </div>
+          </section>
           <section className="card p-5">
             <h2 className="flex items-center gap-2 font-bold text-heading"><Users className="h-4 w-4 text-gold" /> Tim, gaji & bisnis lain</h2>
             <p className="mt-1 text-sm text-muted">Tunjuk karyawan jadi operator kasir, stok, atau laporan tanpa memberi akun Anda, lalu bayar gaji + kirim slip sekali tekan. Punya usaha lain? Kelola semuanya dari sini.</p>

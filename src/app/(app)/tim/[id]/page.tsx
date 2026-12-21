@@ -27,6 +27,8 @@ import { createClient } from "@/lib/supabase/server";
 import { WsFinanceLink } from "@/components/finance/ws-finance-link";
 import { WsManagedCard } from "@/components/finance/ws-managed-card";
 import { WsMoneyCard } from "@/components/finance/ws-money-card";
+import { WsProductionCard } from "@/components/biz/ws-production-card";
+import { getWsProductions } from "@/lib/biz-connect-server";
 import { ProjectMoney } from "@/components/team/project-money";
 import { DealChip } from "@/components/team/deal-chip";
 import { getChildren, getParentChoices, getParentInfo } from "@/lib/team-induk";
@@ -129,7 +131,7 @@ export default async function WorkspacePage({
   const accOn = tab === "pengaturan" && owner ? await accReady() : false;
   const accTask = await accPerTask(ws, role);
   const accAllowed = ownerPlus || ((await getFeatures()).find((x) => x.key === "ws_approval")?.free_limit ?? 0) !== 0;
-  const [agReady, agAllow, wsAgenda] = await Promise.all([agendaReady(), getAgendaAllowance(), getMyAgenda(new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(Date.now() + 60 * 86_400_000).toISOString(), { ws: id })]);
+  const [agReady, agAllow, wsAgenda, wsProd] = await Promise.all([agendaReady(), getAgendaAllowance(), getMyAgenda(new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(Date.now() + 60 * 86_400_000).toISOString(), { ws: id }), getWsProductions(id)]);
   const agNext = wsAgenda.filter((a) => !isPast(a));
   const dreamTitle = ws.dream_id ? ownerDreams.find((d) => d.id === ws.dream_id)?.title : undefined;
 
@@ -209,6 +211,8 @@ export default async function WorkspacePage({
           )}
         </section>
       )}
+
+      {!ws.archived && <WsProductionCard wsId={id} list={wsProd.list} shops={wsProd.shops} manage={manage} people={active.map((p) => ({ user_id: p.user_id, name: nameOf(p.user_id) }))} />}
 
       {sp.gabung === "1" && (
         <p className="mb-5 rounded-2xl border border-gold/50 bg-gold-soft p-4 text-sm text-heading">

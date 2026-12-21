@@ -11,8 +11,8 @@ const num = <T extends Record<string, unknown>>(r: T, keys: string[]) => {
   for (const k of keys) if (o[k] !== null && o[k] !== undefined) o[k] = Number(o[k]);
   return o as T;
 };
-const toShop = (r: Record<string, unknown>) => num(r, ["disc_free", "disc_plus", "disc_pro", "views"]) as unknown as Shop;
-const toProduct = (r: Record<string, unknown>) => num(r, ["price", "compare_price", "sort", "cost", "stock", "min_stock"]) as unknown as ShopProduct;
+const toShop = (r: Record<string, unknown>) => num(r, ["disc_free", "disc_plus", "disc_pro", "views", "tax_rate"]) as unknown as Shop;
+const toProduct = (r: Record<string, unknown>) => num(r, ["price", "compare_price", "sort", "cost", "stock", "min_stock", "reorder_qty"]) as unknown as ShopProduct;
 const toOrder = (r: Record<string, unknown>) => num(r, ["subtotal", "discount_pct", "discount", "total", "cost_total", "extra_discount", "paid"]) as unknown as ShopOrder;
 
 export const SHOP_COOKIE = "eclub_shop";

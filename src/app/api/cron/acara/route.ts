@@ -4,6 +4,7 @@ import { sendPushToSubs } from "@/lib/push";
 import { syncCalendar } from "@/lib/calendar";
 import { remindBase, timeRange, type Agenda } from "@/lib/agenda-shared";
 import { sendMorningBriefs } from "@/lib/wa-morning";
+import { flushBizOutbox } from "@/lib/biz-outbox";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -146,5 +147,12 @@ export async function GET(request: Request) {
   } catch (e) {
     console.error("wa pagi", e);
   }
-  return NextResponse.json({ ok: true, due: due.length, pushed, synced, briefs, timers });
+  // Pemberitahuan Bisnisku (SQL 107): stok menipis, produksi, pengingat tenggat → HP/WhatsApp/email.
+  let biz = 0;
+  try {
+    biz = await flushBizOutbox(admin);
+  } catch (e) {
+    console.error("biz outbox", e);
+  }
+  return NextResponse.json({ ok: true, due: due.length, pushed, synced, briefs, timers, biz });
 }

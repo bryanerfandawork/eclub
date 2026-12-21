@@ -5,11 +5,26 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.15.4";
+export const APP_VERSION = "0.16.0";
 
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.16.0",
+    date: "2026-12-21",
+    title: "Bisnis terhubung penuh",
+    points: [
+      "Bisnisku › Terhubung: satu bisnis bisa dihubungkan ke banyak Aktivitas (produksi, marketing, …) dan banyak buku keuangan.",
+      "Pilihan \"Saya hanya mengelola\": uang, stok, dan gaji bisnis milik orang lain tidak dihitung sebagai kekayaan Anda.",
+      "Bisnisku › Produksi: isi bahan & resep, HPP per produk terhitung sendiri. Stok menipis → tim produksi diberi tahu + usulan tugas. Selesai → isi jumlah jadi, stok bertambah dan bahan berkurang otomatis.",
+      "Stok kini menampilkan HPP, harga jual, untung per produk, dan potensi untung.",
+      "Laporan: laba setelah perkiraan pajak + usulan zakat & pembagian laba (dana darurat, kebutuhan harian, mimpi, modal) yang sekali klik jadi catatan Keuangan & tabungan mimpi.",
+      "Bisnisku › Legal & Pajak: perkiraan pajak sesuai bentuk usaha dan checklist izin per kategori (NIB, halal, PIRT, BPOM, merek, dll). Pro AI menilai kelayakan & izin yang perlu diurus.",
+      "Pemberitahuan bisnis lewat HP, WhatsApp, atau email, plus pengingat tenggat produksi 3 hari, 1 hari, dan hari H.",
+      "Peta alur & tutorial Bisnisku supaya mudah dipahami (bisa dilihat akun Gratis).",
+    ],
+  },
   {
     version: "0.15.4",
     date: "2026-12-20",

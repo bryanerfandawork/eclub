@@ -32,7 +32,7 @@ export default async function StokPage() {
   const low = tracked.filter(lowStock);
   const value = tracked.reduce((n, p) => n + Math.max(0, Number(p.stock ?? 0)) * Number(p.cost ?? 0), 0);
   const name = (id: string | null) => products.find((p) => p.id === id)?.name ?? "Produk terhapus";
-  const lite = products.map((p) => ({ id: p.id, name: p.name, cost: Number(p.cost ?? 0), stock: Number(p.stock ?? 0), track: !!p.track_stock, min: Number(p.min_stock ?? 0), unit: p.unit }));
+  const lite = products.map((p) => ({ id: p.id, name: p.name, cost: Number(p.cost ?? 0), stock: Number(p.stock ?? 0), track: !!p.track_stock, min: Number(p.min_stock ?? 0), unit: p.unit, price: p.price }));
 
   return (
     <>
@@ -40,7 +40,7 @@ export default async function StokPage() {
         <div>
           <p className="eyebrow">Bisnisku</p>
           <h1 className="text-2xl font-bold text-heading">Stok & modal</h1>
-          <p className="mt-1 max-w-xl text-sm text-muted">Belanja stok otomatis tercatat sebagai uang keluar &quot;Bahan baku & stok&quot; di Keuangan. Setiap penjualan mengurangi stok sendiri.</p>
+          <p className="mt-1 max-w-xl text-sm text-muted">Belanja stok otomatis tercatat sebagai uang keluar &quot;Bahan baku & stok&quot; di Keuangan. Setiap penjualan mengurangi stok sendiri, setiap produksi selesai menambah stok. Isi &quot;Ingatkan bila sisa&quot; di Produk supaya tim produksi diberi tahu saat stok menipis. <Link href="/bisnis/produksi" className="font-semibold text-brand">Produksi & HPP</Link></p>
         </div>
         <RestockButton products={lite} pockets={opts} defaultPocket={shop.pocket_id} />
       </div>
