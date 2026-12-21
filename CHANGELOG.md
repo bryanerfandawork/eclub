@@ -4,6 +4,9 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.17.2 - 2026-12-21
+- Halaman publik `/cerita` (tanpa SQL): perjalanan pengguna tokoh fiktif Rina dalam bentuk linimasa (Sebelum EClub → Bulan 12), "ini aku banget" yang bisa dicentang (`components/landing/pain-check.tsx`, tidak disimpan), fitur per bab + label paket, gambar layar, kartu keraguan & jawaban, pertanyaan umum, CTA. Isi di `src/lib/cerita-pengguna.ts`; setiap judul fitur `fitur-lengkap.ts` disebut di salah satu bab (sisa otomatis tampil "Dan masih ada lagi"). `Phone`/`Tag` dipindah ke `components/landing/fitur-ui.tsx`. Ditautkan dari halaman depan, `/fitur`, sitemap.
+
 ## 0.17.1 - 2026-12-21
 - Halaman publik `/fitur` (tanpa SQL): semua fitur lengkap per bagian (Mimpi, Teman Tumbuh, Hari ini, Keuangan, Aktivitas, Acara & Linimasa, Bisnisku, Karier & belajar, Pro AI, Aman & mudah) dengan gambar layar asli data contoh (`public/fitur/*.webp`), peta keterkaitan, 4 contoh alur, "Sehari bersama EClub", ringkasan `all-in-one.ts`, harga ringkas. Isi di `src/lib/fitur-lengkap.ts`; label paket ikut Admin > Paket (`feature`). Ditautkan dari menu, bagian #semua, dan footer halaman depan + sitemap.
 
