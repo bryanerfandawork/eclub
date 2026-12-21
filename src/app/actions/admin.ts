@@ -100,6 +100,8 @@ export async function saveFeatures(_: FormState, formData: FormData): Promise<Fo
     ["general_coupon_code", String(formData.get("general_coupon_code") ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16)],
     ["affiliate_hold_days", Math.min(60, Math.max(0, Number(String(formData.get("affiliate_hold_days") ?? "").replace(/[^\d]/g, "")) || 7))],
     ["affiliate_months", Math.min(120, Math.max(1, Number(String(formData.get("affiliate_months") ?? "").replace(/[^\d]/g, "")) || 12))],
+    ["affiliate_rate_l2", Math.min(20, Math.max(0, Number(String(formData.get("affiliate_rate_l2") ?? "5").replace(/[^\d]/g, "")) || 0))],
+    ["affiliate_rate_l3", Math.min(20, Math.max(0, Number(String(formData.get("affiliate_rate_l3") ?? "2").replace(/[^\d]/g, "")) || 0))],
     ["affiliate_lock_days", Math.min(365, Math.max(1, Number(String(formData.get("affiliate_lock_days") ?? "").replace(/[^\d]/g, "")) || 60))],
     ["renewal_days", String(formData.get("renewal_days") ?? "7,3,1").replace(/[^\d,]/g, "").slice(0, 30) || "7,3,1"],
     ["team_max_monthly", Math.min(500, Math.max(1, Number(String(formData.get("team_max_monthly") ?? "").replace(/[^\d]/g, "")) || 5))],

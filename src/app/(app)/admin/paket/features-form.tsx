@@ -271,8 +271,18 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
           <p className="mt-1 text-xs text-muted">Berlaku untuk transaksi berikutnya. Komisi yang sudah tercatat tidak berubah. Pembeli yang datang dari link affiliate tetap tercatat ke affiliate tersebut walau memakai kode umum.</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div>
-              <label className="label">Komisi affiliate (%)</label>
+              <label className="label">Komisi tingkat 1 · teman langsung (%)</label>
               <input name="affiliate_rate" inputMode="numeric" defaultValue={String(settings.affiliate_rate ?? "20")} className="input" />
+            </div>
+            <div>
+              <label className="label">Bonus jaringan tingkat 2 (%)</label>
+              <input name="affiliate_rate_l2" inputMode="numeric" defaultValue={String(settings.affiliate_rate_l2 ?? "5")} className="input" />
+              <p className="mt-1 text-[11px] text-muted">Teman dari teman membeli. 0 = mati.</p>
+            </div>
+            <div>
+              <label className="label">Bonus jaringan tingkat 3 (%)</label>
+              <input name="affiliate_rate_l3" inputMode="numeric" defaultValue={String(settings.affiliate_rate_l3 ?? "2")} className="input" />
+              <p className="mt-1 text-[11px] text-muted">Berhenti di tingkat 3. Total disarankan maks. 30%. Hanya dari pembelian nyata, penerima wajib aktif Plus/Pro AI.</p>
             </div>
             <div>
               <label className="label">Potongan kupon paket Plus (%)</label>

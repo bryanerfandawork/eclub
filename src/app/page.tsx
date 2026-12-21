@@ -979,7 +979,7 @@ export default async function Home() {
             { icon: Users, t: "Mentoring 1-on-1", d: "Susun langkah 90 hari bersama mentor.", href: "/mentoring-1on1" },
             { icon: CalendarDays, t: nextEvent ? nextEvent.title : "Event & workshop", d: nextEvent ? `${tgl(nextEvent.starts_at)} WIB · ${nextEvent.location || (nextEvent.regency ? regencyName(nextEvent.regency) : "Online")}` : "Bertemu sesama member di kota Anda.", href: "/acara" },
             ...(communityUrl ? [{ icon: MessageCircle, t: "Komunitas WhatsApp", d: "Gratis: tantangan kecil & cerita progres.", href: communityUrl }] : []),
-            { icon: Gift, t: `Affiliate ${rate}%`, d: `Teman hemat ${couponOff}%, Anda dapat bagi hasil. Ajakan Anda terkunci ${Number(settings.affiliate_lock_days) || 60} hari, adil.`, href: "/syarat-affiliate" },
+            { icon: Gift, t: `Affiliate ${rate}%`, d: `Teman hemat ${couponOff}%, Anda dapat bagi hasil. Ajakan terkunci ${Number(settings.affiliate_lock_days) || 60} hari + bonus jaringan 3 tingkat.`, href: "/syarat-affiliate" },
             { icon: Building2, t: "Kolaborasi", d: "In-house training, workshop & pembicara.", href: "#kolaborasi" },
           ].map(({ icon: Icon, t, d, href }) => {
             const ext = href.startsWith("http");

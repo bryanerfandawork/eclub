@@ -10,11 +10,16 @@ export type Affiliate = {
   lock_days?: number;
   in_window?: number;
   locked?: { name: string; days_left: number }[];
+  /** Bonus jaringan 3 tingkat (SQL 110): persen per tingkat, jumlah orang, hasil, pohon teman langsung. */
+  rates?: [number, number, number];
+  net?: { l1: number; l2: number; l3: number };
+  earned?: { l1: number; l2: number; l3: number };
+  tree?: { name: string; plus: boolean; sub: number; sub2: number }[];
   pending: number;
   available: number;
   requested: number;
   paid: number;
-  commissions: { created_at: string; product: string; amount: number; status: string; available_at: string; buyer: string }[];
+  commissions: { created_at: string; product: string; amount: number; status: string; available_at: string; buyer: string; level?: number }[];
   payouts: { id: string; amount: number; status: "requested" | "paid" | "rejected"; note: string | null; created_at: string }[];
 };
 
@@ -42,6 +47,15 @@ export async function getAffiliate(): Promise<Affiliate | null> {
       locked: [
         { name: "S•••", days_left: 12 },
         { name: "B•••", days_left: 47 },
+      ],
+      rates: [20, 5, 2],
+      net: { l1: 7, l2: 12, l3: 9 },
+      earned: { l1: 149_400, l2: 34_500, l3: 13_800 },
+      tree: [
+        { name: "R•••", plus: true, sub: 6, sub2: 9 },
+        { name: "A•••", plus: true, sub: 4, sub2: 0 },
+        { name: "D•••", plus: false, sub: 2, sub2: 0 },
+        { name: "S•••", plus: false, sub: 0, sub2: 0 },
       ],
       pending: 99_800,
       available: 129_600,

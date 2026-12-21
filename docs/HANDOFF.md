@@ -681,3 +681,7 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Daftar lewat link member Y → Y terkunci `affiliate_lock_days` hari (bawaan 60, Admin > Paket). Pembelian dalam masa kunci = komisi Y walau pembeli memakai kupon member lain (diskon tetap berlaku). Sudah beli → perpanjangan tetap ke Y selama `affiliate_months`.
 - Lewat masa kunci tanpa beli → kupon/link member saat bayar menang dan jadi pengajak baru; tanpa kupon → tanpa komisi. Y tidak aktif Plus saat pembelian terkunci → komisi ke pemilik kupon.
 - Logika semua di trigger `affiliate_on_paid` (apply_coupon tidak diubah). Cookie `eclub_ref` first-touch 60 hari. Halaman /affiliate: kartu "teman masih terkunci" (`my_affiliate().locked`).
+
+## Bonus jaringan 3 tingkat (21 Des, v0.18.1, SQL 110_bonus_jaringan)
+- Tingkat 1 `affiliate_rate` (20%), tingkat 2 `affiliate_rate_l2` (5%), tingkat 3 `affiliate_rate_l3` (2%); berhenti di 3. Hanya pembelian nyata, tanpa bayaran rekrut/biaya daftar. Penerima wajib aktif Plus/Pro AI, kalau tidak bagiannya milik EClub. Kredit AI tanpa komisi.
+- Rantai naik lewat `referrals.referrer_id`. Kata "Bonus jaringan", jangan "downline"/MLM. Catatan hukum: >1 tingkat bisa disorot Permendag 70/2019 (penjualan langsung berjenjang); konsultasi hukum sebelum ramai.

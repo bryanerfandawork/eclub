@@ -137,7 +137,7 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "Asisten WhatsApp: catat cukup balas WA", tier: "Pro AI", ai: true },
       { name: "Teman cerita & coach bisnis AI", tier: "Pro AI", ai: true },
       { name: "Komunitas, mentoring & event" },
-      { name: "Affiliate: ajak teman, dapat bagi hasil", tier: "Plus" },
+      { name: "Affiliate + bonus jaringan 3 tingkat", tier: "Plus" },
     ],
   },
 ];

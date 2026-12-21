@@ -11,13 +11,15 @@ export default async function AffiliateTerms() {
   const hold = Number(s.affiliate_hold_days) || 7;
   const months = Number(s.affiliate_months) || 12;
   const lock = Number(s.affiliate_lock_days) || 60;
+  const r2 = Number(s.affiliate_rate_l2 ?? 5);
+  const r3 = Number(s.affiliate_rate_l3 ?? 2);
   const yearly = Number(s.plus_price_yearly) || 1380000;
   const paid = yearly - Math.floor((yearly * Math.min(90, Math.max(0, Number(s.coupon_discount) || 0))) / 100);
   return (
     <LegalPage
       title="Syarat Program Affiliate"
       updated="21 Desember 2026"
-      intro={`Singkatnya: bagikan link atau kode kupon Anda, teman hemat hingga ${disc}%, dan Anda dapat komisi ${rate}% dari setiap pembelian mereka. Berikut aturan lengkapnya dalam bahasa sederhana.`}
+      intro={`Singkatnya: bagikan link atau kode kupon Anda, teman hemat hingga ${disc}%, dan Anda dapat komisi ${rate}% dari setiap pembelian mereka${r2 > 0 ? `, plus bonus jaringan saat teman Anda ikut berbagi` : ""}. Berikut aturan lengkapnya dalam bahasa sederhana.`}
       sections={[
         {
           h: "Siapa yang bisa ikut",
@@ -47,6 +49,23 @@ export default async function AffiliateTerms() {
             ],
           ],
         },
+        ...(r2 > 0
+          ? [
+              {
+                h: "Bonus jaringan",
+                p: [
+                  [
+                    `Teman yang Anda ajak juga bisa membagikan linknya. Bila teman dari teman Anda membeli, Anda mendapat bonus jaringan ${r2}%${r3 > 0 ? `, dan ${r3}% untuk satu tingkat berikutnya` : ""}.`,
+                    "Contoh: Rina mengajak Joko, Joko mengajak Dini, Dini mengajak Ari. Saat Ari membeli: Dini mendapat komisi tingkat 1, Joko bonus tingkat 2, Rina bonus tingkat 3.",
+                    `Berhenti di tingkat ${r3 > 0 ? 3 : 2}. Tidak ada tingkat berikutnya.`,
+                    "Bonus hanya dari pembelian nyata. Tidak ada bayaran karena mengajak orang mendaftar, dan tidak ada biaya pendaftaran program.",
+                    "Penerima wajib sedang aktif Plus atau Pro AI saat pembelian terjadi. Bila tidak, bagian itu tidak dibayarkan.",
+                    "Kredit AI tambahan tidak menghasilkan komisi maupun bonus.",
+                  ],
+                ],
+              },
+            ]
+          : []),
         {
           h: "Pencairan",
           p: [

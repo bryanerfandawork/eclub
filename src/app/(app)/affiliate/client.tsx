@@ -134,3 +134,47 @@ export function ChangeCodeForm({ current }: { current: string }) {
     </form>
   );
 }
+
+/** Hitung potensi bonus jaringan: berapa teman Anda ajak, dan berapa yang mereka ajak. Perkiraan, bukan janji. */
+export function NetworkCalc({ price, rates, plusMember = true }: { price: number; rates: [number, number, number]; plusMember?: boolean }) {
+  const [a, setA] = useState(5);
+  const [b, setB] = useState(3);
+  const n = [a, a * b, a * b * b];
+  const per = rates.map((r) => Math.floor((price * r) / 100));
+  const sums = n.map((x, i) => x * per[i]);
+  const total = sums.reduce((x, y) => x + y, 0);
+  const idr = (v: number) => `Rp${v.toLocaleString("id-ID")}`;
+  return (
+    <div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="text-sm">
+          <span className="text-muted">Teman yang Anda ajak dan ambil Plus tahunan</span>
+          <input type="range" min={1} max={30} value={a} onChange={(e) => setA(Number(e.target.value))} className="mt-1 w-full accent-[#8B2220]" />
+          <b className="text-heading">{a} orang</b>
+        </label>
+        <label className="text-sm">
+          <span className="text-muted">Rata-rata, masing-masing mengajak</span>
+          <input type="range" min={0} max={10} value={b} onChange={(e) => setB(Number(e.target.value))} className="mt-1 w-full accent-[#8B2220]" />
+          <b className="text-heading">{b} orang</b>
+        </label>
+      </div>
+      <ul className="mt-4 space-y-1.5 text-sm">
+        {["Tingkat 1 · teman Anda", "Tingkat 2 · teman dari teman", "Tingkat 3 · satu tingkat lagi"].map((t, i) => (
+          <li key={t} className="flex items-center justify-between gap-2 rounded-xl bg-paper px-3 py-2">
+            <span className="text-muted">
+              {t} <span className="text-xs">({n[i]} × {rates[i]}%)</span>
+            </span>
+            <b className="text-heading">{idr(sums[i])}</b>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 flex items-end justify-between rounded-xl bg-gold-soft px-3 py-2.5">
+        <span className="text-sm font-semibold text-heading">Perkiraan per tahun</span>
+        <span className="text-2xl font-bold text-brand">{idr(total)}</span>
+      </p>
+      <p className="mt-2 text-[11px] text-muted">
+        Perkiraan dari harga Plus tahunan setelah kupon ({idr(price)}). Bonus hanya dari pembelian nyata, bukan dari mengajak daftar.{plusMember ? "" : " Berlaku selama Anda aktif Plus atau Pro AI."}
+      </p>
+    </div>
+  );
+}
