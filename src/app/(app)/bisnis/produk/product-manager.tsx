@@ -150,7 +150,7 @@ function ProductSheet({ product, hpp, onClose }: { product: ShopProduct | null; 
                   <label className="label text-xs" htmlFor="min_stock">Ingatkan bila sisa</label>
                   <input id="min_stock" name="min_stock" inputMode="decimal" defaultValue={String(product?.min_stock ?? 0)} className="input" />
                 </div>
-                <p className="col-span-2 text-[11px] text-muted">Stok berkurang otomatis setiap terjual. Untuk barang yang dibeli, pakai menu Stok › Belanja stok supaya uang keluarnya ikut tercatat.</p>
+                <p className="col-span-2 text-[11px] text-muted">Stok berkurang otomatis setiap terjual. Untuk barang yang dibeli, pakai menu Stok › Belanja stok supaya uang keluarnya ikut tercatat. Produk buatan sendiri: isi resep di Produksi, lalu saat stok menyentuh batas ini EClub mengusulkan produksi ke tim.</p>
               </div>
             )}
           </div>

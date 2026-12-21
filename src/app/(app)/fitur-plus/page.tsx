@@ -53,6 +53,9 @@ export default async function FiturPlusPage() {
       items: [
         ["🧾", "Kasir di HP", "Jualan langsung tercatat ke Keuangan.", "/bisnis/kasir"],
         ["📦", "Stok & produk", "Tahu barang yang hampir habis.", "/bisnis/stok"],
+        ["🏭", "Produksi & HPP otomatis", "Resep bahan menghitung HPP. Stok menipis → tim produksi diberi tahu, selesai → stok bertambah sendiri.", "/bisnis/produksi"],
+        ["🔗", "Bisnis terhubung penuh", "Banyak Aktivitas (produksi, marketing) & buku keuangan dalam satu bisnis. Bisa \"hanya mengelola\".", "/bisnis/alur"],
+        ["⚖️", "Pajak, zakat & izin", "Perkiraan pajak, bagi laba sekali klik ke dompet & mimpi, checklist NIB, halal, PIRT, BPOM.", "/bisnis/legal"],
         ["🏪", "Etalase online", "Toko online sendiri, pesanan masuk lewat WhatsApp.", "/bisnis"],
         ["📈", "Laporan usaha", "Laba, produk terlaris, dan pelanggan setia.", "/bisnis/laporan"],
         ["👥", "Banyak usaha & operator", "Pantau semua usaha dari satu tempat. Karyawan jadi kasir dari HP sendiri.", "/bisnis/tim"],

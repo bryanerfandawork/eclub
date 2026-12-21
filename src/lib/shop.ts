@@ -30,6 +30,15 @@ export type Shop = {
   views: number;
   created_at: string;
   updated_at: string;
+  /** SQL 107: bisnis terhubung. */
+  managed_only?: boolean;
+  legal_form?: string;
+  legal_year?: number | null;
+  tax_rate?: number | null;
+  split?: unknown;
+  permits?: Record<string, { done?: boolean; no?: string }>;
+  auto_produce?: boolean;
+  alert_channels?: string[];
 };
 
 export type ShopProduct = {
@@ -52,6 +61,10 @@ export type ShopProduct = {
   stock?: number;
   min_stock?: number;
   online?: boolean;
+  /** SQL 107: resep bahan → HPP, dibuat sendiri (produksi), jumlah produksi usulan. */
+  recipe?: { lines?: { m: string | null; name: string; qty: number; unit: string; cost: number }[]; yield?: number; overhead?: number; perUnit?: number; hpp?: number };
+  produced?: boolean;
+  reorder_qty?: number;
 };
 
 export type OrderItem = { id: string; name: string; price: number; qty: number; cost?: number };
@@ -200,8 +213,8 @@ export type ShopCustomer = {
   created_at: string;
 };
 
-export type StockMove = { id: string; product_id: string | null; kind: "buy" | "sale" | "adjust" | "cancel"; qty: number; unit_cost: number; total: number; order_id: string | null; note: string | null; created_at: string };
-export const MOVE_LABEL: Record<StockMove["kind"], string> = { buy: "Belanja stok", sale: "Terjual", adjust: "Penyesuaian", cancel: "Batal" };
+export type StockMove = { id: string; product_id: string | null; kind: "buy" | "sale" | "adjust" | "cancel" | "produce"; qty: number; unit_cost: number; total: number; order_id: string | null; note: string | null; created_at: string };
+export const MOVE_LABEL: Record<StockMove["kind"], string> = { buy: "Belanja stok", sale: "Terjual", adjust: "Penyesuaian", cancel: "Batal", produce: "Hasil produksi" };
 
 /** Teks struk untuk dibagikan lewat WhatsApp. */
 export function receiptText(o: { shop: string; code: string; date: string; items: OrderItem[]; subtotal: number; discountPct: number; memberDisc: number; extra: number; total: number; paid?: number | null; pocket?: string | null; member?: string | null }) {

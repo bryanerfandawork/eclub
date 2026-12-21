@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BarChart3, Boxes, QrCode, ScanLine, Store, Wallet, Users } from "lucide-react";
+import { ArrowRight, BarChart3, Boxes, Factory, Landmark, QrCode, ScanLine, Store, Wallet, Users } from "lucide-react";
 import { ShopCard } from "@/components/shop/shop-card";
 import { listProducts, listShops } from "@/lib/shop-server";
 
@@ -20,13 +20,20 @@ export async function EtalaseSection() {
           <div className="lg:order-2">
             <p className="eyebrow">Bisnisku</p>
             <h2 className="mt-3 text-3xl leading-tight font-bold tracking-tight text-heading sm:text-4xl">
-              Punya usaha? <span className="text-brand">Kasir, stok & toko online, cukup dari HP.</span>
+              Punya usaha? <span className="text-brand">Semua bagian bisnis saling terhubung, cukup dari HP.</span>
             </h2>
-            <p className="mt-4 text-[17px] leading-relaxed text-muted">Satu ketukan &quot;Bayar&quot; langsung mengurangi stok, mencatat pelanggan, dan memasukkan uang ke dompet usaha. Laporan laba jadi sendiri, tanpa catat dua kali.</p>
+            <p className="mt-4 text-[17px] leading-relaxed text-muted">Bahan dan resep menghitung HPP sendiri. Stok menipis, tim produksi langsung diberi tahu. Produksi selesai, stok bertambah. Terjual, laba, pajak, dan zakat terhitung, lalu sebagian laba mengalir ke mimpi Anda. Catat sekali, sisanya jalan sendiri.</p>
+            <div className="mt-4 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-heading">
+              {["🧺 Bahan", "🏭 Produksi", "📦 Stok", "🛒 Jual", "💰 Keuangan", "📊 Laba & pajak", "🤲 Zakat", "✨ Mimpi"].map((x, i, a) => (
+                <span key={x} className="flex items-center gap-1.5"><span className="rounded-full bg-white px-2.5 py-1 shadow-soft ring-1 ring-line">{x}</span>{i < a.length - 1 && <span className="text-gold">→</span>}</span>
+              ))}
+            </div>
             <ul className="mt-6 space-y-2.5">
               {[
+                [Factory, "Resep bahan → HPP otomatis. Stok menipis → tugas produksi ke tim via HP, WhatsApp & email", "Plus"],
                 [ScanLine, "Kasir di HP, scan Kartu Member, diskon terpasang sendiri", "Plus"],
-                [Boxes, "Stok & modal, ada pengingat stok menipis", "Plus"],
+                [Boxes, "Stok, harga jual & untung per produk, bertambah sendiri dari produksi", "Plus"],
+                [Landmark, "Perkiraan pajak, usulan zakat & bagi laba sekali klik, checklist izin (NIB, halal, PIRT, BPOM)", "Plus"],
                 [Store, "Etalase online sendiri, pesanan masuk ke WhatsApp tanpa komisi", "Plus"],
                 [BarChart3, "Laporan laba per produk & pelanggan setia", "Plus"],
                 [Users, "Banyak usaha dalam satu tempat + karyawan jadi operator kasir/stok dari HP sendiri", "Plus"],

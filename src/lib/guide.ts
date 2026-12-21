@@ -32,7 +32,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
   { id: "keuangan", title: "Keuangan", emoji: "💰", blurb: "Catat uang, kantong, tagihan, dan laporan." },
   { id: "belajar", title: "Belajar & komunitas", emoji: "🎓", blurb: "Kelas SEF, artikel, event, mentoring, komunitas." },
   { id: "aktivitas", title: "Aktivitas & tim", emoji: "👥", blurb: "Kerja bareng tim, project, komunitas, keluarga, acara." },
-  { id: "bisnis", title: "Bisnisku", emoji: "🏪", blurb: "Kasir, stok, pesanan, pelanggan, etalase." },
+  { id: "bisnis", title: "Bisnisku", emoji: "🏪", blurb: "Kasir, stok, produksi & HPP, laba, pajak, izin, etalase." },
   { id: "diri", title: "Kembangkan diri", emoji: "🌱", blurb: "Tes Gaya Diri, CV Saya, ajak teman." },
   { id: "pro", title: "Pro AI", emoji: "✨", blurb: "Asisten Pro AI, Asisten WhatsApp, kredit AI." },
   { id: "akun", title: "Akun & paket", emoji: "👤", blurb: "Paket, cara bayar, trial, profil, dan bantuan." },
@@ -294,7 +294,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "hpp", section: "keuangan", title: "Kalkulator HPP (harga pokok)", plan: "mix", href: "/keuangan/hpp",
     summary: "Hitung modal per produk dan harga jual yang sehat sebelum berjualan.",
-    steps: ["Buka Menu › Kalkulator HPP.", "Isi bahan, kemasan, dan biaya lain per produk.", "Lihat modal per item dan saran harga jual.", "Pakai angka modalnya di Target Harian atau Produk Bisnisku."],
+    steps: ["Buka Menu › Kalkulator HPP.", "Isi bahan, kemasan, dan biaya lain per produk.", "Lihat modal per item dan saran harga jual.", "Pakai angka modalnya di Target Harian. Punya Bisnisku? Resep di Bisnisku › Produksi menghitung HPP otomatis dari harga bahan."],
     kw: "hpp modal harga pokok harga jual margin untung laba resep",
   },
   // ---------- Belajar ----------
@@ -421,6 +421,30 @@ export const GUIDE: GuideArticle[] = [
     summary: "Hitung, bayar, dan kirim slip gaji karyawan. Karyawan (akun Gratis juga) melihat slipnya di Profil.",
     steps: ["Bisnisku › Gaji › Tambah karyawan: gaji pokok, tunjangan, username (opsional).", "Pilih bulan › Buka gaji. Ubah tiap slip: lembur, bonus, kasbon, PPh 21, BPJS. Saran dari jam kerja & tugas tidak mengikat.", "Simpan slip › Bayar & kirim slip: uang keluar tercatat di Keuangan, karyawan diberi tahu.", "Karyawan: Profil › Slip gaji saya › unduh PDF."],
     kw: "gaji karyawan slip payroll upah lembur bonus kasbon pph21 bpjs pegawai",
+  },
+  {
+    id: "bisnis-terhubung", section: "bisnis", title: "Bisnis terhubung penuh", plan: "plus", href: "/bisnis/terhubung",
+    summary: "Satu bisnis terhubung ke banyak Aktivitas (produksi, marketing) dan banyak buku keuangan. Bisnis milik orang lain bisa ditandai \"saya hanya mengelola\" supaya tidak masuk kekayaan Anda.",
+    steps: ["Bisnisku › Terhubung: centang Aktivitas dan pilih perannya (Produksi, Marketing, …).", "Centang buku keuangan bisnis supaya biayanya ikut di laporan laba.", "Hanya manajer? Centang \"Saya hanya mengelola\". Yang masuk kekayaan Anda hanya gaji/bagi hasil.", "Pilih pemberitahuan lewat HP, WhatsApp, atau email.", "Lihat Bisnisku › Peta alur untuk gambaran lengkapnya."],
+    kw: "terhubung hubungkan aktivitas buku keuangan manajer kelola milik orang lain kekayaan mind map alur tutorial",
+  },
+  {
+    id: "produksi", section: "bisnis", title: "Produksi, resep & HPP otomatis", plan: "plus", href: "/bisnis/produksi",
+    summary: "Resep bahan menghitung HPP per pcs. Stok menipis → tim produksi diberi tahu + usulan tugas. Selesai → isi jumlah jadi, stok bertambah sendiri.",
+    steps: ["Bisnisku › Produksi › Bahan baku: isi nama, satuan, harga.", "Buka produk › isi resep (bahan + jumlah, jadi berapa pcs). HPP, untung per pcs, dan margin muncul.", "Produk › isi \"Ingatkan bila sisa\". Saat stok menyentuh batas, usulan produksi muncul di Aktivitas produksi.", "Jadikan tugas, pilih penanggung jawab & tenggat (pengingat H-3, H-1, hari H).", "Selesai: buka tugas › isi jumlah yang jadi. Stok bertambah, bahan berkurang, tugas selesai."],
+    kw: "produksi resep bahan baku hpp harga pokok stok menipis pabrik dapur batch untung margin",
+  },
+  {
+    id: "laba-pajak", section: "bisnis", title: "Laba, pajak, zakat & bagi laba", plan: "plus", href: "/bisnis/laporan#bagi-laba",
+    summary: "Laporan omzet, HPP, laba, perkiraan pajak, dan usulan pembagian laba yang sekali klik masuk Keuangan & tabungan mimpi. Usulan, bukan konsultan resmi.",
+    steps: ["Bisnisku › Legal & Pajak: pilih bentuk usaha (perorangan, PT Perorangan, CV, PT, koperasi).", "Laporan: lihat laba setelah perkiraan pajak.", "Usulan pembagian: zakat & berbagi, dana darurat, kebutuhan harian, mimpi, modal. Ubah persen bila perlu.", "Pilih kantong tujuan tiap pos › Buat catatan di Keuangan."],
+    kw: "pajak pph final umkm 0,5 pph badan zakat sedekah berbagi dana darurat bagi laba prive gaji pemilik mimpi",
+  },
+  {
+    id: "izin", section: "bisnis", title: "Checklist izin usaha", plan: "mix", href: "/bisnis/legal",
+    summary: "Daftar izin sesuai kategori usaha: NIB, NPWP, halal, PIRT, BPOM, merek, hak cipta, dll. Pro AI menilai kelayakan & izin yang perlu diurus.",
+    steps: ["Bisnisku › Legal & Pajak › Checklist perizinan.", "Centang yang sudah punya, ketuk Urus untuk ke situs resminya.", "Pro AI: Analisa usaha saya untuk skor kesiapan dan langkah berikutnya."],
+    kw: "izin perizinan legal nib oss halal pirt bpom merek haki hak cipta sni npwp badan usaha pt cv",
   },
   {
     id: "etalase-kartu", section: "bisnis", title: "Etalase & Kartu Member", plan: "mix", href: "/kartu",

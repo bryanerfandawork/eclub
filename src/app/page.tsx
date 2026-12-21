@@ -216,7 +216,7 @@ export default async function Home() {
   const PLUS_PERKS = [
     `Aktivitas bersama tim: usaha, project, kuliah, komunitas, pengajian, hingga ${teamY} anggota (tahunan). Anggota cukup akun gratis`,
     "Kerja tim rapi: checklist + bukti foto per poin, ACC atasan, laporan PDF & PowerPoint sekali klik",
-    "Bisnisku: kasir di HP, stok & modal, pelanggan, laporan laba, etalase online",
+    "Bisnisku terhubung penuh: resep → HPP, produksi otomatis, kasir, stok, laba, pajak, zakat & izin usaha",
     "Banyak usaha dalam satu tempat + karyawan jadi operator kasir/stok",
     "Gaji karyawan + slip PDF otomatis ke HP karyawan",
     "Keuangan lengkap: usaha & keluarga tanpa batas, kas bersama, kekayaan bersih, laporan PDF/Excel (rekening koran, arus kas, laba rugi)",
@@ -256,7 +256,7 @@ export default async function Home() {
   ];
 
   const FAQ = [
-    { q: "Benarkah semua ini ada dalam satu aplikasi?", a: `Benar. Mimpi, Hari ini, Teman Tumbuh, keuangan, Aktivitas & Acara, CV, Tes Gaya Diri, kelas, sampai Bisnisku (kasir, stok, etalase, gaji karyawan) ada di satu akun EClub. Datanya saling tersambung, jadi tidak perlu mencatat dua kali.${ai ? " Asisten WhatsApp dan AI pribadi ada di paket Pro AI." : ""}` },
+    { q: "Benarkah semua ini ada dalam satu aplikasi?", a: `Benar. Mimpi, Hari ini, Teman Tumbuh, keuangan, Aktivitas & Acara, CV, Tes Gaya Diri, kelas, sampai Bisnisku (kasir, stok, produksi & HPP, etalase, gaji karyawan, laba, pajak & izin usaha) ada di satu akun EClub. Datanya saling tersambung, jadi tidak perlu mencatat dua kali.${ai ? " Asisten WhatsApp dan AI pribadi ada di paket Pro AI." : ""}` },
     { q: "Apakah versi gratis benar-benar bisa dipakai?", a: `Ya, gratis selamanya dan tanpa kartu kredit: Teman Tumbuh dengan misi & poin, Mimpi, Cek Posisi, Hari ini (rencana, kebiasaan, syukur), Diary rahasia berkunci PIN, catat keuangan cukup diketik seperti chat, Aktivitas sendiri, Rapor Mingguan, Kartu Member, dan kelas gratis. Anda juga bisa ${freeProjText ? `membuat ${freeProjText} dan ` : ""}ikut aktivitas & acara yang mengundang Anda. Menunya sengaja dibuat simpel. Saat upgrade, menu lengkap muncul sendiri dan data tetap aman.` },
     ...(dayPrice ? [{ q: "Kenapa bisa semurah itu?", a: `Karena satu aplikasi menggantikan banyak langganan. Plus tahunan ${rupiah(yearly)} per tahun${dayNote}, kalau dibagi 365 hari hanya ${rupiah(dayPrice)} per hari${dayPrice < PARKIR_MOTOR ? ", lebih murah dari sekali bayar parkir motor" : ""}. Anggota tim, pasangan, dan staf yang Anda ajak cukup memakai akun gratis.` }] : []),
     { q: "Apakah EClub hanya untuk pengusaha?", a: "Tidak. EClub untuk siapa saja yang ingin bertumbuh: mahasiswa, karyawan, ibu rumah tangga, pengurus pengajian, freelancer, maupun pemilik usaha. Yang kami latih adalah pola pikir entrepreneur, dan kendaraannya bisa karier, usaha, investasi, atau gabungannya." },
