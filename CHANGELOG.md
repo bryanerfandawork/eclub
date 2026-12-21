@@ -4,6 +4,9 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.18.2 - 2026-12-21
+- Catatan versi disembunyikan dari member (tanpa SQL): setelan `release_notes_public` (bawaan mati) di Admin > Paket. `releaseNotesVisible()` di `lib/version.ts`. Bila mati & bukan admin: kartu "Apa yang baru" di Profil + baris versi di Pusat Informasi hilang, `/pembaruan` dan artikel panduan `pembaruan` jadi 404, artikel itu disaring dari daftar, pencarian, dan Salsa (`hide`/`skip`).
+
 ## 0.18.1 - 2026-12-21
 - Bonus jaringan 3 tingkat (SQL `110_bonus_jaringan.sql`, butuh 109): `affiliate_commissions.level` (1-3), unik (order_id, level); setelan `affiliate_rate_l2` (5) dan `affiliate_rate_l3` (2) di Admin > Paket. `affiliate_on_paid`: setelah tingkat 1, naik lewat `referrals` (tanpa siklus), penerima wajib aktif Plus/Pro AI (kalau tidak, dilewati). `my_affiliate()` menambah `rates`, `net`, `earned`, `tree`. /affiliate: kartu Jaringan berbagi (per tingkat + pohon teman langsung) + `NetworkCalc` (juga di tampilan upsell akun gratis). WA komisi kirim per baris (tingkat 2/3 = "bonus jaringan"). Admin > Keuangan menyebut komisi sebagai biaya marketing + % dari pemasukan. Syarat affiliate, Pusat Informasi, landing, `/cerita`, `fitur-lengkap.ts`, `all-in-one.ts` diperbarui.
 

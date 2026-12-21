@@ -572,10 +572,10 @@ const has = (hay: string, w: string) => (w.length >= 4 ? hay.includes(w) : ` ${h
 export type GuideHit = { article: GuideArticle; score: number; covered: number };
 
 /** Urutkan artikel menurut kecocokan. covered = berapa kata pertanyaan yang ditemukan. */
-export function searchGuide(q: string, limit = 6): { hits: GuideHit[]; words: number } {
+export function searchGuide(q: string, limit = 6, skip: string[] = []): { hits: GuideHit[]; words: number } {
   const ws = [...new Set(tokens(q))];
   if (!ws.length) return { hits: [], words: 0 };
-  const hits = HAY.map(({ a, title, kw, body }) => {
+  const hits = HAY.filter(({ a }) => !skip.includes(a.id)).map(({ a, title, kw, body }) => {
     let score = 0;
     let covered = 0;
     for (const w of ws) {
@@ -592,8 +592,8 @@ export function searchGuide(q: string, limit = 6): { hits: GuideHit[]; words: nu
 }
 
 /** Yakin = skor cukup dan sebagian besar kata pertanyaan ditemukan di artikel teratas. */
-export function confidentHit(q: string) {
-  const { hits, words } = searchGuide(q, 3);
+export function confidentHit(q: string, skip: string[] = []) {
+  const { hits, words } = searchGuide(q, 3, skip);
   const top = hits[0];
   if (!top) return { top: null, hits, sure: false };
   const sure = top.score >= 4 && top.covered >= Math.max(1, Math.ceil(words * 0.6));
