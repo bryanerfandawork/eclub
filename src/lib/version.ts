@@ -5,7 +5,7 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.22.1";
+export const APP_VERSION = "0.22.2";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -18,6 +18,12 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.22.2",
+    date: "2026-12-22",
+    title: "Tombol Diary pindah ke dekat tombol +",
+    points: ["Di Linimasa, tombol Diary kini bulat berwarna emas di atas tombol +, mudah dijangkau jempol. Tombolnya hilang sementara saat pilihan + dibuka."],
+  },
   {
     version: "0.22.1",
     date: "2026-12-22",

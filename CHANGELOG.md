@@ -4,6 +4,9 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.22.2 - 2026-12-22
+- Linimasa: pintasan Diary dipindah dari sampul ke tombol bulat emas di atas FAB + (`Fab` di `components/linimasa/linimasa.tsx`); hilang saat pilihan + mekar dan saat melihat momen teman. Tanpa SQL.
+
 ## 0.22.1 - 2026-12-22
 - Linimasa: pintasan kecil "Diary" di kanan atas sampul (`components/linimasa/linimasa.tsx`), untuk semua paket; tidak tampil saat membuka momen teman. Tanpa SQL. Pusat Informasi (`diary`) menyebut jalan masuk baru ini.
 
