@@ -83,6 +83,7 @@ export default async function FiturPlusPage() {
         ["🛍️", "Belanja di Toko Avatar", "Tukar poin dengan peci, mahkota, kacamata, baju (jersey, batik, jas), gerakan baru, dan barang koleksi untuk Teman Tumbuh.", "/avatar/toko"],
         ["🤲", "Game Doa & Afirmasi lengkap", "Semua dzikir (33x), doa harian, dan afirmasi; semua 5 permainan (lompat, potong buah, panah balon, tangkap bintang, balon terbang) dan level; main dengan suara atau ketuk tasbih digital; ada mode afirmasi saja untuk semua keyakinan; plus Laporan Amalan 7 hari. Akun Gratis hanya bisa melihat pilihannya.", "/amalan"],
         ["📔", "Diary tanpa batas", "Tulis sepuasnya dengan 7 desain kertas (bergaris, polos, titik-titik, kotak, kertas lawas, pastel, malam), cari catatan, sematkan, Kilas Balik seminggu/sebulan/setahun lalu, simpan ke Jurnal Syukur, dan bagikan ke Linimasa bila mau. Gratis: 20 catatan/bulan, kertas bergaris & polos.", "/diary"],
+        ["🎨", "Halaman Kreatif tanpa batas", "Jurnal gambar di Diary: stabilo, crayon & kuas, 36 warna + warna bebas, tebal bebas, semua stiker (kata semangat, alam, hewan, makanan, usaha, ibadah), selotip hias, potongan kertas, tempel foto. Bagikan ke Linimasa atau Komunitas, unduh tanpa tanda.", "/diary"],
         ["💬", "Cerita ke Tumbu jadi laporan", "Cerita ke avatar di Taman langsung mengisi laporan: kebiasaan dicentang, rencana yang sudah dikerjakan ditandai selesai, rencana baru, dan catatan uang. Dicek dulu sebelum disimpan.", "/dashboard#taman-avatar"],
         ["🤸", "Gerakan spesial avatar", "Salto, joget, dan terbang untuk Teman Tumbuh, selain lompat, putar, dan goyang yang gratis.", "/dashboard"],
         ["🪙", "Tukar Koleksi & kirim hadiah", "Tawarkan dan tukar barang koleksi dengan member lain memakai poin (pemilik menerima 90%), dan hadiahkan barang ke teman lewat username. Poin hanya untuk main, tidak bisa diuangkan.", "/avatar/tukar"],
@@ -106,6 +107,7 @@ export default async function FiturPlusPage() {
         ["📱", "Asisten WhatsApp", "Catat dan dapat ringkasan pagi lewat WhatsApp.", "/panduan-wa"],
         ["🤗", "Tumbu membalas pakai AI", "Avatar memahami cerita bebasmu dan membalas lebih pribadi, sambil menyiapkan isian laporan (1 kredit per cerita).", "/dashboard#taman-avatar"],
         ["📔", "Diary dibaca AI (bila Anda mau)", "Dari satu catatan Diary: ceritakan ke Teman Cerita AI, atau minta AI menyusunnya jadi rencana, kebiasaan & syukur.", "/diary"],
+        ["✍️", "AI baca tulisan tangan", "Halaman Kreatif yang ditulis tangan dibaca AI jadi teks (bisa dicari & dijadikan rencana), plus kata penyemangat untuk stiker (1 kredit).", "/diary"],
         ["🕰️", "Rangkuman Linimasa bulanan", "AI merangkai cerita 30 hari terakhir dari momen Linimasa Anda (1 sesi coach).", "/tim/linimasa?tab=saya"],
         ["🤲", "Afirmasi pribadi AI", "Afirmasi dari mimpi dan tugasmu hari ini, langsung dimainkan di Game Doa & Afirmasi (1 kredit).", "/amalan"],
         ["🎯", "Saran AI Tantangan Tahunan", "Langkah khusus untuk mewujudkan mimpimu, disusun dari karakter, keuangan, dan kondisimu saat ini.", "/dashboard#tahunan"],
@@ -125,7 +127,7 @@ export default async function FiturPlusPage() {
         <section className="card mb-5 p-5">
           <p className="text-sm font-bold text-heading">Yang sudah bisa Anda pakai gratis</p>
           <ul className="mt-2 grid gap-1.5 text-sm text-ink sm:grid-cols-2">
-            {["Menulis mimpi", "Rencana & kebiasaan Hari ini", "Laporan Harian & syukur", "Diary berkunci PIN (20 catatan/bulan)", "Catat keuangan sederhana", "Cek Posisi", "Kelas gratis & artikel", "Backup manual ke Google Drive"].map((t) => (
+            {["Menulis mimpi", "Rencana & kebiasaan Hari ini", "Laporan Harian & syukur", "Diary berkunci PIN (20 catatan/bulan) + 3 Halaman Kreatif", "Catat keuangan sederhana", "Cek Posisi", "Kelas gratis & artikel", "Backup manual ke Google Drive"].map((t) => (
               <li key={t} className="flex items-center gap-2">
                 <Check className="h-4 w-4 shrink-0 text-success" /> {t}
               </li>

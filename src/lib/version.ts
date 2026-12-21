@@ -5,7 +5,7 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.21.0";
+export const APP_VERSION = "0.22.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -18,6 +18,17 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.22.0",
+    date: "2026-12-21",
+    title: "Halaman Kreatif di Diary",
+    points: [
+      "Jurnal gambar seperti di buku: pilih kertas, lalu tulis dan gambar dengan pulpen, spidol, stabilo, crayon, atau kuas, dengan banyak warna dan ketebalan.",
+      "Tempel stiker (termasuk kata semangat), selotip hias, potongan kertas, tulisan tangan, dan foto. Semua bisa digeser, diputar, dan diperbesar.",
+      "Tetap rahasia di Diary berkunci PIN. Mau pamer? Bagikan salinan gambarnya ke Linimasa teman dekat atau Komunitas, atau unduh untuk Instagram/WA.",
+      "Gratis 3 halaman per bulan. Plus tanpa batas dengan semua alat, warna, dan stiker. Pro AI: AI membaca tulisan tangan dan membuat kata penyemangat.",
+    ],
+  },
   {
     version: "0.21.0",
     date: "2026-12-21",

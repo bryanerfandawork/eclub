@@ -30,7 +30,7 @@ export const MOODS: { key: string; emoji: string; label: string }[] = [
 
 export const moodOf = (key: string | null | undefined) => MOODS.find((m) => m.key === key) ?? null;
 
-export type DiaryEntry = { id: string; title: string | null; body: string; mood: string | null; paper: string; pinned: boolean; entry_at: string; updated_at: string };
+export type DiaryEntry = { id: string; title: string | null; body: string; mood: string | null; paper: string; pinned: boolean; entry_at: string; updated_at: string; kind?: "tulis" | "kreatif"; thumb?: string | null };
 
 export type DiaryStatus = { ready: boolean; hasPin: boolean; open: boolean; until: string | null; waitUntil: string | null; paper: string };
 

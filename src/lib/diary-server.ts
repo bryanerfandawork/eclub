@@ -31,17 +31,29 @@ export async function diaryMonthCount(): Promise<number> {
 }
 
 const COLS = "id, title, body, mood, paper, pinned, entry_at, updated_at";
+/** Kolom Halaman Kreatif (SQL 113). Sebelum SQL 113 dijalankan, daftar tetap terbaca dengan COLS lama. */
+const COLS2 = COLS + ", kind, thumb";
+
+/** Jumlah Halaman Kreatif bulan ini (batas Gratis). 0 sebelum SQL 113. */
+export async function kreatifMonthCount(): Promise<number> {
+  if (isDemoMode) return 0;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("diary_kreatif_count");
+  return error ? 0 : Number(data ?? 0);
+}
 
 export async function getDiary() {
-  const [status, full, limit, used] = await Promise.all([diaryStatus(), diaryFull(), getLimit("diary"), diaryMonthCount()]);
+  const [status, full, limit, used, kLimit, kUsed] = await Promise.all([diaryStatus(), diaryFull(), getLimit("diary"), diaryMonthCount(), getLimit("diary_kreatif"), kreatifMonthCount()]);
   let entries: DiaryEntry[] = [];
   let flashback: (DiaryEntry & { ago: string })[] = [];
   if (isDemoMode) {
     entries = [{ id: "demo-1", title: "Hari yang panjang", body: "Hari ini capek sekali, tapi pesanan katering akhirnya selesai. Besok mau istirahat sebentar lalu lanjut bikin konten.", mood: "lelah", paper: "garis", pinned: false, entry_at: new Date().toISOString(), updated_at: new Date().toISOString() }];
   } else if (status.ready && status.open) {
     const supabase = await createClient();
-    const { data } = await supabase.from("diary_entries").select(COLS).order("pinned", { ascending: false }).order("entry_at", { ascending: false }).limit(300);
-    entries = (data ?? []) as DiaryEntry[];
+    const list = (cols: string) => supabase.from("diary_entries").select(cols).order("pinned", { ascending: false }).order("entry_at", { ascending: false }).limit(300);
+    let res = await list(COLS2);
+    if (res.error) res = await list(COLS);
+    entries = (res.data ?? []) as unknown as DiaryEntry[];
     if (full) {
       const days = [
         { day: todayJakarta(-365), ago: "Setahun lalu" },
@@ -52,7 +64,7 @@ export async function getDiary() {
       flashback = ((fb ?? []) as unknown as (DiaryEntry & { day: string })[]).map((e) => ({ ...e, ago: days.find((d) => d.day === e.day)?.ago ?? "" }));
     }
   }
-  return { status, full, limit, used, entries, flashback };
+  return { status, full, limit, used, kLimit, kUsed, entries, flashback };
 }
 
 /**
