@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowDown, Check } from "lucide-react";
 
 /** "Ini aku banget": pembaca mencentang keluhan yang ia rasakan (tidak disimpan ke mana pun). */
-export function PainCheck({ items }: { items: string[] }) {
+export function PainCheck({ items, nama = "Rina" }: { items: string[]; nama?: string }) {
   const [on, setOn] = useState<boolean[]>(() => items.map(() => false));
   const n = on.filter(Boolean).length;
   return (
@@ -31,11 +31,11 @@ export function PainCheck({ items }: { items: string[] }) {
         ) : (
           <div className="inline-flex flex-col items-center gap-3 rounded-2xl bg-gold-soft px-5 py-4 text-heading">
             <p className="text-[15px] font-bold">
-              {n >= 3 ? `Anda mencentang ${n}. Ini memang Anda banget, dan Anda tidak sendirian.` : `Anda mencentang ${n}. Rina juga pernah begitu.`}
+              {n >= 3 ? `Anda mencentang ${n}. Ini memang Anda banget, dan Anda tidak sendirian.` : `Anda mencentang ${n}. ${nama} juga pernah begitu.`}
             </p>
             <div className="flex flex-col gap-2 sm:flex-row">
               <a href="#bab-kenal" className="btn-ghost">
-                Lihat apa yang Rina lakukan <ArrowDown className="h-4 w-4" />
+                Lihat apa yang {nama} lakukan <ArrowDown className="h-4 w-4" />
               </a>
               <Link href="/daftar" className="btn-primary">
                 Daftar gratis sekarang

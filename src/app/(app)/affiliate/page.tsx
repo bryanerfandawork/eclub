@@ -44,6 +44,8 @@ export default async function AffiliatePage() {
   const shareOptions: ShareOption[] = aff
     ? [
         { group: "Umum", label: "Beranda EClub (ajak coba gratis)", url: `${origin}/?ref=${aff.code}`, text: `Aku pakai EClub buat menata mimpi, keuangan, dan belajar bisnis step by step. Coba gratis ya. Pakai kode *${aff.code}* biar hemat hingga ${disc}% kalau upgrade:` },
+        { group: "Umum", label: "Cerita Rina (paling meyakinkan, ada diskon)", url: `${origin}/cerita?ref=${aff.code}`, text: `Baca deh cerita ini, mirip banget sama kita: dari capek tanpa arah sampai mimpi tercapai pakai EClub. Bisa diisi nama & usahamu sendiri. Pakai kode *${aff.code}* biar hemat hingga ${disc}%:` },
+        { group: "Umum", label: "Semua fitur EClub + gambarnya", url: `${origin}/fitur?ref=${aff.code}`, text: `Ini semua isi EClub: mimpi, keuangan, tim, kasir sampai backup, satu aplikasi. Coba gratis, pakai kode *${aff.code}* biar hemat hingga ${disc}% kalau upgrade:` },
         { group: "Umum", label: "Semua kelas", url: `${origin}/kelas?ref=${aff.code}`, text: `Kelas bisnis berjenjang dari EClub, bisa dilihat dulu isinya. Kode hemat hingga ${disc}%: *${aff.code}*` },
         { group: "Umum", label: "Event & webinar", url: `${origin}/acara?ref=${aff.code}`, text: `Ada event EClub nih, yuk ikut bareng. Kode hemat hingga ${disc}%: *${aff.code}*` },
         { group: "Umum", label: "Mentoring 1-on-1", url: `${origin}/mentoring-1on1?ref=${aff.code}`, text: `Lagi buntu soal usaha? Coba mentoring 1-on-1 di EClub. Kode hemat hingga ${disc}%: *${aff.code}*` },
