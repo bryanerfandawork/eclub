@@ -127,7 +127,7 @@ export const BACKUP_PARTS: BackupPart[] = [
     key: "bisnis",
     title: "Bisnisku",
     emoji: "🏪",
-    desc: "Bisnis, etalase, produk & stok, pelanggan, pesanan kasir, operator, penggajian & slip",
+    desc: "Bisnis, etalase, produk & stok, bahan & produksi, pelanggan, penjualan, operator, penggajian & slip",
     file: "05 Bisnisku",
     tables: [
       { table: "shops", sheet: "Bisnis", by: [{ own: "owner_id" }], order: "created_at" },
@@ -136,6 +136,9 @@ export const BACKUP_PARTS: BackupPart[] = [
       { table: "shop_customers", sheet: "Pelanggan", by: [{ in: "shop_id", of: "shops" }], users: ["member_id"], order: "created_at" },
       { table: "shop_orders", sheet: "Penjualan", by: [{ in: "shop_id", of: "shops" }], users: ["buyer_id", "code_member_id"], order: "created_at" },
       { table: "shop_stock_moves", sheet: "Mutasi Stok", by: [{ in: "shop_id", of: "shops" }], order: "created_at" },
+      { table: "shop_links", sheet: "Aktivitas & Buku Terhubung", by: [{ in: "shop_id", of: "shops" }] },
+      { table: "shop_materials", sheet: "Bahan Baku", by: [{ in: "shop_id", of: "shops" }], order: "created_at" },
+      { table: "shop_productions", sheet: "Produksi", by: [{ in: "shop_id", of: "shops" }], order: "created_at" },
       { table: "payroll_staff", sheet: "Karyawan", by: [{ in: "shop_id", of: "shops" }], users: ["user_id"] },
       { table: "payroll_runs", sheet: "Penggajian", by: [{ in: "shop_id", of: "shops" }], order: "created_at" },
       { table: "payroll_slips", sheet: "Slip Gaji", by: [{ in: "shop_id", of: "shops" }], users: ["user_id"], order: "created_at" },

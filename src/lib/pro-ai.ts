@@ -11,7 +11,7 @@ export const PRO_PERKS: { emoji: string; title: string; desc: string }[] = [
   { emoji: "📊", title: "Rapor Mingguan AI", desc: "AI membaca seminggu Anda lalu memberi 3 saran yang langsung jadi rencana." },
   { emoji: "🔍", title: "Analisis keuangan", desc: "\"Bulan ini boros di mana?\" Dijawab dari catatan Anda sendiri." },
   { emoji: "💎", title: "Simulasi mimpi", desc: "\"Kalau nabung 500rb, kapan tercapai?\" Langsung dihitung dari target mimpi Anda." },
-  { emoji: "🧭", title: "Coach & Analisis Bisnis", desc: "AI membaca laporan Bisnisku (omzet, laba per produk, pelanggan, stok) lalu memberi 3 strategi berikutnya. Plus SWOT, harga jual & rencana 90 hari." },
+  { emoji: "🧭", title: "Coach & Analisis Bisnis", desc: "AI membaca laporan Bisnisku (omzet, laba per produk, pelanggan, stok) lalu memberi 3 strategi berikutnya, plus menilai kelayakan pasar & izin usaha yang perlu diurus. Juga SWOT, harga jual & rencana 90 hari." },
   { emoji: "📝", title: "Action plan rapat", desc: "Selesai rapat, AI membaca catatannya lalu menyusun tugas lengkap: siapa yang mengerjakan, tenggat, checklist, bukti, sampai acara berikutnya. Anda tinggal setujui." },
   { emoji: "🚩", title: "Saran AI untuk pimpinan", desc: "Pimpin beberapa tim? AI membaca progres semua tim lalu memberi tahu tim mana yang perlu dibantu dan langkahnya. Tiap Senin dikirim lewat WA." },
   { emoji: "✍️", title: "Bantu tulis", desc: "Caption jualan, pesan tagihan yang sopan, bio usaha, penawaran kerja sama." },

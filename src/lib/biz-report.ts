@@ -7,6 +7,7 @@ import { pl } from "./finance-report";
 import { getPockets } from "./finance-server";
 import { getCustomers, getDoneOrders, getMyShop } from "./shop-server";
 import { lowStock } from "./shop";
+import { getShopLinks } from "./biz-connect-server";
 
 export type Period = { key: string; label: string; from: string; to: string; prevFrom: string; prevTo: string };
 
@@ -102,11 +103,13 @@ export async function bizReport(period: Period) {
     byPocket.set(name, (byPocket.get(name) ?? 0) + o.total);
   }
 
-  // Biaya dari buku usaha yang tersambung (kantong utama toko)
-  let book: { id: string; opex: [string, number][]; op: number; cogsCash: number; revCash: number } | null = null;
+  // Biaya dari buku usaha yang tersambung: buku kantong utama toko + semua buku yang dihubungkan (SQL 107).
+  let book: { id: string; opex: [string, number][]; op: number; cogsCash: number; revCash: number; count: number } | null = null;
   const main = shop?.pocket_id ? pockets.find((p) => p.id === shop.pocket_id) : null;
-  if (main?.book_id && !isDemoMode) {
-    const ids = pockets.filter((p) => p.book_id === main.book_id).map((p) => p.id);
+  const links = shop ? ((await getShopLinks(shop.id)) ?? []) : [];
+  const bookIds = new Set([...(main?.book_id ? [main.book_id] : []), ...links.filter((l) => l.kind === "book").map((l) => l.ref_id)]);
+  if (bookIds.size && !isDemoMode) {
+    const ids = pockets.filter((p) => p.book_id && bookIds.has(p.book_id)).map((p) => p.id);
     const supabase = await createClient();
     const list = ids.join(",");
     const { data } = await supabase
@@ -118,7 +121,7 @@ export async function bizReport(period: Period) {
       .limit(8000);
     const txs = ((data ?? []) as Tx[]).map((t) => ({ ...t, amount: Number(t.amount) }));
     const r = pl(txs, new Set(ids));
-    book = { id: main.book_id, opex: r.opex.map(([k, v]) => [catInfo({ wallet: "business", kind: "out", category: k }).label, v]), op: r.op, cogsCash: r.cogs, revCash: r.rev };
+    book = { id: main?.book_id ?? [...bookIds][0], count: bookIds.size, opex: r.opex.map(([k, v]) => [catInfo({ wallet: "business", kind: "out", category: k }).label, v]), op: r.op, cogsCash: r.cogs, revCash: r.rev };
   }
 
   const tracked = products.filter((p) => p.track_stock);

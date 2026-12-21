@@ -1,0 +1,64 @@
+import "server-only";
+import { cache } from "react";
+import { isDemoMode } from "./supabase/config";
+import { createClient } from "./supabase/server";
+import type { Material, Production, ShopLink } from "./biz-connect";
+
+const n = (v: unknown) => (v == null ? v : Number(v));
+
+/** Aktivitas & buku keuangan yang terhubung ke bisnis (SQL 107). null = SQL belum dijalankan. */
+export const getShopLinks = cache(async (shopId: string): Promise<ShopLink[] | null> => {
+  if (isDemoMode) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("shop_link_names", { p_shop: shopId });
+  if (error) return null;
+  return (data ?? []) as ShopLink[];
+});
+
+export async function getMaterials(shopId: string): Promise<Material[]> {
+  if (isDemoMode) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("shop_materials").select("*").eq("shop_id", shopId).order("name").limit(500);
+  if (error) return [];
+  return (data ?? []).map((r) => ({ ...r, price: Number(r.price), stock: Number(r.stock), min_stock: Number(r.min_stock) }) as Material);
+}
+
+const toProd = (r: Record<string, unknown>) => ({ ...r, qty_plan: n(r.qty_plan), qty_made: n(r.qty_made), unit_cost: Number(r.unit_cost) }) as unknown as Production;
+
+export async function getProductions(shopId: string, limit = 60): Promise<Production[]> {
+  if (isDemoMode) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("shop_productions").select("*").eq("shop_id", shopId).order("created_at", { ascending: false }).limit(limit);
+  if (error) return [];
+  return (data ?? []).map(toProd);
+}
+
+/** Produksi yang terbuka untuk satu Aktivitas (kartu di halaman Aktivitas). Diam bila SQL belum ada. */
+export async function getWsProductions(wsId: string): Promise<{ list: Production[]; shops: { shop_id: string; shop_name: string; role: string }[] }> {
+  if (isDemoMode) return { list: [], shops: [] };
+  const supabase = await createClient();
+  const [{ data: shops, error }, { data }] = await Promise.all([
+    supabase.rpc("ws_shop_links", { p_ws: wsId }),
+    supabase.from("shop_productions").select("*").eq("workspace_id", wsId).in("status", ["suggest", "plan"]).order("created_at").limit(20),
+  ]);
+  if (error) return { list: [], shops: [] };
+  return { list: (data ?? []).map(toProd), shops: (shops ?? []) as { shop_id: string; shop_name: string; role: string }[] };
+}
+
+/** Produksi yang terhubung ke satu tugas (kartu konfirmasi di halaman tugas). */
+export async function getTaskProduction(taskId: string): Promise<Production | null> {
+  if (isDemoMode) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("shop_productions").select("*").eq("task_id", taskId).limit(1).maybeSingle();
+  if (error || !data) return null;
+  return toProd(data);
+}
+
+/** Omzet bisnis sejak 1 Januari (untuk batas pajak setahun). */
+export async function ytdRevenue(shopId: string, year: string): Promise<number> {
+  if (isDemoMode) return 0;
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("shop_orders").select("total").eq("shop_id", shopId).eq("status", "done").gte("done_at", `${year}-01-01T00:00:00+07:00`).limit(20000);
+  if (error) return 0;
+  return (data ?? []).reduce((s, r) => s + (Number(r.total) || 0), 0);
+}

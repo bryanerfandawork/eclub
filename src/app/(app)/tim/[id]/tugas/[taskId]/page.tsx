@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { getTaskProduction } from "@/lib/biz-connect-server";
+import { FinishProductionForm } from "@/components/biz/production-forms";
+import { qtyText } from "@/lib/biz-connect";
 import { getAgendaAllowance } from "@/lib/agenda";
 import { ArrowLeft, CheckCircle2, ChevronDown, Pencil, ListChecks, MessageCircle, Play, Trash2 } from "lucide-react";
 import { archiveTask, ccItem, decideDelete, deleteComment, deleteItem, rescheduleTask, setTaskStatus, toggleItem } from "@/app/actions/team";
@@ -57,7 +60,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   // Kecepatan (14 Des): semua data tambahan diambil bersamaan, bukan satu per satu.
   const manage0 = canManage(role);
   const canAct0 = manage0 || onTask(t, me);
-  const [money, moneyAll, tplsRaw, canAccRaw, accTask, logs, agendaLeft] = await Promise.all([
+  const [money, moneyAll, tplsRaw, canAccRaw, accTask, logs, agendaLeft, prod] = await Promise.all([
     getWsMoney(id),
     getTaskMoney(t.id),
     canAct0 && taskItems ? getTemplates(id, "checklist") : Promise.resolve(null),
@@ -65,6 +68,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
     manage0 ? accPerTask(ws, role) : Promise.resolve(false),
     getTaskLogs(t.id),
     t.status === "open" && !t.archived ? getAgendaAllowance().then((a) => a.left) : Promise.resolve(0),
+    getTaskProduction(t.id),
   ]);
   const moneyActive = moneyOn(money);
   const moneyRecords = money ? moneyAll : [];
@@ -150,6 +154,14 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
       </Link>
       <div className="grid gap-5 lg:grid-cols-5 lg:gap-6">
         <div className="space-y-5 lg:col-span-3">
+          {prod && (prod.status === "plan" || prod.status === "suggest") && (canAct0 || manage0) && (
+            <section className="rounded-2xl border border-gold/50 bg-gold-soft/60 p-4">
+              <p className="text-sm font-bold text-heading">🏭 Produksi: {prod.product_name} · target {qtyText(prod.qty_plan)} {prod.unit ?? "pcs"}</p>
+              <p className="mt-0.5 text-xs text-muted">Sudah selesai? Isi berapa yang benar-benar jadi. Stok di Bisnisku bertambah otomatis dan tugas ini ikut selesai.</p>
+              <div className="mt-2"><FinishProductionForm id={prod.id} plan={prod.qty_plan} unit={prod.unit} wsId={id} taskId={t.id} compact /></div>
+            </section>
+          )}
+          {prod?.status === "done" && <p className="rounded-2xl bg-success/10 p-3 text-sm font-semibold text-success">🏭 Hasil produksi tercatat: {qtyText(prod.qty_made)} {prod.unit ?? "pcs"} {prod.product_name} sudah masuk stok.</p>}
           {owner && t.delete_requested_by && (
             <section className="rounded-2xl border border-danger/40 bg-danger/5 p-4">
               <p className="text-sm text-heading">

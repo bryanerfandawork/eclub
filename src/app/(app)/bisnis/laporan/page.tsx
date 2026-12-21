@@ -11,6 +11,12 @@ import { NoAccess } from "@/components/shop/no-access";
 import { bizReport, periodOf } from "@/lib/biz-report";
 import { rupiah, todayJakarta } from "@/lib/format";
 import { qtyLabel } from "@/lib/shop";
+import { SplitCard } from "@/components/biz/split-card";
+import { estimateTax, splitOf, TAX_NOTE } from "@/lib/biz-connect";
+import { ytdRevenue } from "@/lib/biz-connect-server";
+import { getBooks, getPockets } from "@/lib/finance-server";
+import { getDreams } from "@/lib/data";
+import { getAmalanMode } from "@/lib/amalan-server";
 
 export const metadata = { title: "Laporan · Bisnisku" };
 
@@ -23,7 +29,23 @@ export default async function LaporanBisnisPage({ searchParams }: { searchParams
   if (access.owner ? !(account.plan === "plus" || isAdmin(account.role)) : !canShop(access, "laporan")) return access.owner ? <BizPitch /> : <NoAccess what="Laporan" />;
   if (!(await bizV2Ready())) return <NeedSql n="057" />;
   const period = periodOf(sp.p);
-  const r = await bizReport(period);
+  const owner = access.owner;
+  const [r, ytd, pockets, books, dreams, mode] = await Promise.all([
+    bizReport(period),
+    ytdRevenue(shop.id, period.to.slice(0, 4)),
+    owner ? getPockets() : Promise.resolve([]),
+    owner ? getBooks() : Promise.resolve([]),
+    owner ? getDreams() : Promise.resolve([]),
+    owner ? getAmalanMode() : Promise.resolve(null),
+  ]);
+  const profitBefore = r.net ?? r.now.gross;
+  const tax = estimateTax({ form: shop.legal_form ?? "perorangan", revenue: r.now.revenue, profit: profitBefore, ytdRevenue: ytd, customRate: shop.tax_rate ?? null });
+  const afterTax = profitBefore - tax.amount;
+  const manages = (id?: string | null) => !id || books.some((b) => b.id === id && (b.role === "owner" || b.role === "manager"));
+  const bookName = (id?: string | null) => books.find((b) => b.id === id)?.name ?? "Buku";
+  const fromOpts = pockets.filter((p) => p.wallet === "business" && manages(p.book_id)).map((p) => ({ id: p.id, label: `${p.name} · ${p.book_id ? bookName(p.book_id) : "Usaha"}` }));
+  const personalOpts = pockets.filter((p) => !p.book_id && p.own !== false && p.wallet === "personal").map((p) => ({ id: p.id, label: p.name }));
+  const dreamOpts = dreams.filter((d) => d.status !== "achieved").map((d) => ({ id: d.id, label: d.title }));
   const thisMonth = todayJakarta().slice(0, 7);
   const lastMonth = new Date(Date.parse(`${thisMonth}-01T00:00:00Z`) - 86_400_000).toISOString().slice(0, 7);
   const tabs = [
@@ -105,6 +127,8 @@ export default async function LaporanBisnisPage({ searchParams }: { searchParams
               <>
                 {r.book.opex.slice(0, 5).map(([k, v]) => <Line key={k} k={k} v={`-${rupiah(v)}`} muted />)}
                 <Line k="Laba bersih (perkiraan)" v={rupiah(r.net ?? 0)} bold tone={(r.net ?? 0) >= 0 ? "text-success" : "text-danger"} />
+                <Line k={`Perkiraan pajak (${tax.rateText})`} v={`-${rupiah(tax.amount)}`} muted />
+                <Line k="Laba setelah pajak" v={rupiah(afterTax)} bold tone={afterTax >= 0 ? "text-success" : "text-danger"} />
               </>
             ) : (
               <p className="rounded-xl bg-paper p-3 text-xs text-muted">Pilih <b>kantong utama</b> di <Link href="/bisnis/toko" className="font-semibold text-brand">Pengaturan toko</Link> supaya biaya sewa, gaji, dll. dari buku usaha ikut dihitung.</p>
@@ -116,6 +140,22 @@ export default async function LaporanBisnisPage({ searchParams }: { searchParams
           {r.discount > 0 && <p className="mt-3 text-xs text-muted">Diskon diberikan {rupiah(r.discount)} · {r.memberOrders} transaksi member EClub ({rupiah(r.memberRevenue)}).</p>}
         </section>
       </div>
+
+      {owner && (
+        <div className="mt-5 grid gap-5 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <SplitCard base={afterTax} rows={splitOf(shop.split, mode)} period={period.label} from={fromOpts} personal={personalOpts} dreams={dreamOpts} defaultFrom={shop.pocket_id} managed={!!shop.managed_only} />
+          </div>
+          <section className="card p-5">
+            <h2 className="font-bold text-heading">Perkiraan pajak</h2>
+            <p className="mt-2 text-2xl font-extrabold text-heading">{rupiah(tax.amount)}</p>
+            <p className="text-sm font-semibold text-brand">{tax.label}</p>
+            <ul className="mt-2 space-y-1 text-xs text-muted">{tax.lines.map((l) => <li key={l}>• {l}</li>)}</ul>
+            <p className="mt-2 text-[11px] text-muted">{TAX_NOTE}</p>
+            <Link href="/bisnis/legal" className="btn-ghost mt-3 w-full text-sm">Atur bentuk usaha & izin</Link>
+          </section>
+        </div>
+      )}
 
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <section className="card p-5">

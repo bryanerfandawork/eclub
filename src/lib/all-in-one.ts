@@ -89,12 +89,17 @@ export const ALL_IN_ONE: AioGroup[] = [
   {
     emoji: "🏪",
     title: "Usaha (Bisnisku)",
-    replaces: "Aplikasi kasir, stok, toko online & gaji",
+    replaces: "Aplikasi kasir, stok, produksi, toko online, gaji & konsultan usaha",
     items: [
       { name: "Kasir di HP", tier: "Plus" },
       { name: "Stok & modal (inventory)", tier: "Plus" },
       { name: "Data pelanggan", tier: "Plus" },
       { name: "Laporan laba per produk", tier: "Plus" },
+      { name: "Resep bahan → HPP otomatis + produksi terhubung Aktivitas", tier: "Plus" },
+      { name: "Stok menipis → notifikasi HP/WA/email + tugas produksi", tier: "Plus" },
+      { name: "Perkiraan pajak, zakat & bagi laba 1 klik ke dompet & mimpi", tier: "Plus" },
+      { name: "Checklist izin usaha per kategori", tier: "Plus" },
+      { name: "Analisa kelayakan & izin dengan AI", tier: "Pro AI", ai: true },
       { name: "Banyak usaha + operator karyawan", tier: "Plus" },
       { name: "Penggajian + slip gaji PDF", tier: "Plus" },
       { name: "Etalase / katalog online + pesan via WA", tier: "Plus" },

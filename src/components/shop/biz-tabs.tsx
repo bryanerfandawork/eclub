@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Boxes, LayoutGrid, Package, Plus, Receipt, ScanLine, Store, UserCog, Users, Wallet } from "lucide-react";
+import { BarChart3, Boxes, Factory, Landmark, LayoutGrid, Network, Package, Plus, Receipt, ScanLine, Store, UserCog, Users, Wallet } from "lucide-react";
 
 // perm: null = semua yang boleh membuka; "owner" = hanya pemilik; selain itu peran operator (SQL 098).
 const TABS = [
@@ -11,9 +11,12 @@ const TABS = [
   { href: "/bisnis/pesanan", label: "Pesanan", icon: Receipt, perm: "kasir" },
   { href: "/bisnis/produk", label: "Produk", icon: Package, perm: "owner" },
   { href: "/bisnis/stok", label: "Stok", icon: Boxes, perm: "stok" },
+  { href: "/bisnis/produksi", label: "Produksi", icon: Factory, perm: "stok" },
   { href: "/bisnis/pelanggan", label: "Pelanggan", icon: Users, perm: "kasir" },
   { href: "/bisnis/laporan", label: "Laporan", icon: BarChart3, perm: "laporan" },
   { href: "/bisnis/gaji", label: "Gaji", icon: Wallet, perm: "gaji" },
+  { href: "/bisnis/legal", label: "Legal & Pajak", icon: Landmark, perm: "owner" },
+  { href: "/bisnis/terhubung", label: "Terhubung", icon: Network, perm: "owner" },
   { href: "/bisnis/tim", label: "Tim", icon: UserCog, perm: "owner" },
   { href: "/bisnis/toko", label: "Toko", icon: Store, perm: "owner" },
 ];
