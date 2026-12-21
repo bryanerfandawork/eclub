@@ -9,6 +9,9 @@ Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasa
 - Riwayat keuangan HP: baris baru `components/finance/tx-row.tsx` (nama 2 baris, nominal di kanan atas, kantong di bawah); ketuk baris = menu detail + Ubah / Bukti / Hapus. Laptop tetap ada tombol cepat. `TxProofDialog` diekspor dari `tx-proof.tsx`.
 - Lembar Catat menyimpan isian ke `localStorage` (`eclub_catat_draft`, 3 hari) untuk catatan baru: klik di luar lembar / geser kembali tidak menghapus isian; dihapus saat X, "Kosongkan", atau setelah tersimpan.
 
+## 0.18.3 - 2026-12-21
+- Admin > Affiliate: laporan per affiliate (SQL `111_admin_affiliate.sql`, `admin_affiliate_report()`, staf saja): kode, status Plus, pengajak, orang tk1/2/3, teman terkunci, hasil per tingkat, saldo (aff_balance), daftar teman langsung (daftar, sudah beli/terkunci/lepas, mengajak berapa), pencarian `?q=`, 100 komisi terbaru. Sebelum SQL 111: daftar "Affiliate teratas" lama tetap tampil.
+
 ## 0.18.2 - 2026-12-21
 - Catatan versi disembunyikan dari member (tanpa SQL): setelan `release_notes_public` (bawaan mati) di Admin > Paket. `releaseNotesVisible()` di `lib/version.ts`. Bila mati & bukan admin: kartu "Apa yang baru" di Profil + baris versi di Pusat Informasi hilang, `/pembaruan` dan artikel panduan `pembaruan` jadi 404, artikel itu disaring dari daftar, pencarian, dan Salsa (`hide`/`skip`).
 

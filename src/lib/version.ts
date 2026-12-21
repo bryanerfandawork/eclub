@@ -29,6 +29,12 @@ export const RELEASES: Release[] = [
     ],
   },
   {
+    version: "0.18.3",
+    date: "2026-12-21",
+    title: "Laporan affiliate untuk admin",
+    points: ["Admin bisa melihat laporan per affiliate: siapa mengajak siapa, jumlah orang per tingkat, hasil, saldo, dan komisi terbaru."],
+  },
+  {
     version: "0.18.2",
     date: "2026-12-21",
     title: "Catatan versi hanya untuk admin",

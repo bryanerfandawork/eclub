@@ -1,5 +1,6 @@
 import { adminProcessPayout } from "@/app/actions/affiliate";
 import { rupiah } from "@/lib/format";
+import { PRODUCT_LABEL } from "@/lib/affiliate";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
@@ -8,13 +9,26 @@ export const metadata = { title: "Admin · Affiliate" };
 type Payout = { id: string; name: string | null; whatsapp: string | null; amount: number; bank: string; status: string; note: string | null; created_at: string; processed_at: string | null };
 type Top = { name: string | null; code: string | null; referrals: number; earned: number };
 type Data = { payouts: Payout[]; top: Top[]; total_commission: number; total_paid: number };
+type Friend = { name: string | null; joined: string; bought: boolean; locked_days: number | null; plus: boolean; sub: number };
+type Aff = {
+  id: string; name: string | null; code: string | null; whatsapp: string | null; plus: boolean; upline: string | null;
+  l1: number; l2: number; l3: number; in_window: number;
+  earned_l1: number; earned_l2: number; earned_l3: number; earned_total: number;
+  pending: number; available: number; requested: number; paid: number; friends: Friend[];
+};
+type Recent = { created_at: string; level: number; product: string; amount: number; order_amount: number; status: string; earner: string | null; buyer: string | null };
+type Report = { affiliates: Aff[]; recent: Recent[] };
 
-export default async function AdminAffiliate() {
+export default async function AdminAffiliate({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const q = String((await searchParams).q ?? "").trim().toLowerCase();
   let data: Data = { payouts: [], top: [], total_commission: 0, total_paid: 0 };
+  let report: Report | null = null;
   let ready = true;
   if (!isDemoMode) {
     const supabase = await createClient();
-    const res = await supabase.rpc("admin_payouts");
+    // Laporan per affiliate (SQL 111). Sebelum SQL dijalankan: tetap tampil daftar "Affiliate teratas" lama.
+    const [res, rep] = await Promise.all([supabase.rpc("admin_payouts"), supabase.rpc("admin_affiliate_report")]);
+    if (!rep.error) report = rep.data as Report;
     if (res.error) {
       ready = false;
       console.error("admin_payouts", res.error.message);
@@ -23,6 +37,8 @@ export default async function AdminAffiliate() {
   }
   const d = (iso: string) => new Date(iso).toLocaleString("id-ID", { weekday: "long", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
   const waiting = data.payouts.filter((p) => p.status === "requested");
+  const tgl = (iso: string) => new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "2-digit", timeZone: "Asia/Jakarta" });
+  const affs = (report?.affiliates ?? []).filter((a) => !q || [a.name, a.code, a.upline, ...a.friends.map((f) => f.name)].some((x) => (x ?? "").toLowerCase().includes(q)));
 
   if (!ready) return <section className="card p-6 text-sm text-muted">Data affiliate belum bisa dimuat. Pastikan SQL tahap 9 (WhatsApp) dan tahap 13 sudah dijalankan.</section>;
   return (
@@ -79,7 +95,90 @@ export default async function AdminAffiliate() {
           </ul>
         )}
       </section>
-      {data.top.length > 0 && (
+      {report && (
+        <section className="card p-5 lg:p-6">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="font-bold text-heading">Laporan per affiliate</h2>
+              <p className="mt-1 text-sm text-muted">Siapa mengajak siapa, jumlah orang per tingkat, hasil, dan saldo. Ketuk nama untuk melihat teman langsungnya.</p>
+            </div>
+            <form className="flex gap-2">
+              <input name="q" defaultValue={q} placeholder="Cari nama atau kode" className="input w-48 py-1.5 text-sm" />
+              <button className="btn-ghost py-1.5">Cari</button>
+            </form>
+          </div>
+          {affs.length === 0 ? (
+            <p className="py-8 text-center text-sm text-muted">{q ? "Tidak ada yang cocok." : "Belum ada affiliate."}</p>
+          ) : (
+            <ul className="mt-3 space-y-2">
+              {affs.map((a) => (
+                <li key={a.id}>
+                  <details className="rounded-xl border border-line">
+                    <summary className="flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 p-3 text-sm">
+                      <span className="min-w-[180px] flex-1">
+                        <b className="text-heading">{a.name ?? "Member"}</b> <span className="text-muted">({a.code ?? "-"})</span>
+                        <span className={`ml-1.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${a.plus ? "bg-gold-soft text-brand" : "bg-paper text-muted"}`}>{a.plus ? "Plus aktif" : "Tidak aktif"}</span>
+                        <span className="block text-xs text-muted">
+                          Tk1 {a.l1} · Tk2 {a.l2} · Tk3 {a.l3} orang{a.in_window > 0 ? ` · ${a.in_window} terkunci` : ""}{a.upline ? ` · diajak ${a.upline}` : ""}
+                        </span>
+                      </span>
+                      <b className="text-success">{rupiah(a.earned_total)}</b>
+                    </summary>
+                    <div className="border-t border-line p-3 text-sm">
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        <p className="rounded-lg bg-paper p-2.5 text-xs">
+                          <b className="block text-heading">Hasil per tingkat</b>
+                          Tk1 {rupiah(a.earned_l1)} · Tk2 {rupiah(a.earned_l2)} · Tk3 {rupiah(a.earned_l3)}
+                        </p>
+                        <p className="rounded-lg bg-paper p-2.5 text-xs">
+                          <b className="block text-heading">Saldo</b>
+                          Menunggu {rupiah(a.pending)} · Siap cair {rupiah(a.available)} · Diproses {rupiah(a.requested)} · Ditransfer {rupiah(a.paid)}
+                        </p>
+                      </div>
+                      {a.whatsapp && <p className="mt-2 text-xs text-muted">WA {a.whatsapp}</p>}
+                      {a.friends.length > 0 && (
+                        <ul className="mt-2 divide-y divide-line">
+                          {a.friends.map((f, i) => (
+                            <li key={i} className="flex flex-wrap items-center justify-between gap-2 py-2 text-xs">
+                              <span>
+                                <b className="text-heading">{f.name ?? "Member"}</b> · daftar {tgl(f.joined)}
+                                {f.sub > 0 && <span className="text-muted"> · mengajak {f.sub}</span>}
+                              </span>
+                              <span className={`rounded-full px-2 py-0.5 font-semibold ${f.bought ? "bg-success/10 text-success" : f.locked_days != null ? "bg-gold-soft text-heading" : "bg-paper text-muted"}`}>
+                                {f.bought ? (f.plus ? "Sudah beli · Plus" : "Sudah beli") : f.locked_days != null ? `Terkunci, sisa ${f.locked_days} hari` : "Kunci lepas"}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </details>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+      {report && report.recent.length > 0 && (
+        <section className="card p-5 lg:p-6">
+          <h2 className="font-bold text-heading">Komisi terbaru</h2>
+          <ul className="mt-2 divide-y divide-line text-sm">
+            {report.recent.map((r, i) => (
+              <li key={i} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                <span className="min-w-0">
+                  <b className="text-heading">{r.earner ?? "Member"}</b>
+                  <span className={`ml-1.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${r.level > 1 ? "bg-gold-soft text-brand" : "bg-paper text-heading"}`}>{r.level > 1 ? `Bonus jaringan tk. ${r.level}` : "Tingkat 1"}</span>
+                  <span className="block text-xs text-muted">
+                    dari {r.buyer ?? "Member"} · {PRODUCT_LABEL[r.product] ?? r.product} {rupiah(r.order_amount)} · {tgl(r.created_at)}
+                  </span>
+                </span>
+                <b className={r.status === "cancelled" ? "text-muted line-through" : "text-success"}>{rupiah(r.amount)}</b>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {!report && data.top.length > 0 && (
         <section className="card p-5 lg:p-6">
           <h2 className="font-bold text-heading">Affiliate teratas</h2>
           <ul className="mt-2 divide-y divide-line text-sm">
