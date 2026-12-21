@@ -30,6 +30,16 @@ export const RELEASES: Release[] = [
     ],
   },
   {
+    version: "0.20.0",
+    date: "2026-12-21",
+    title: "Doa & Afirmasi: lebih responsif + tasbih digital",
+    points: [
+      "Mode suara lebih cepat: avatar bergerak begitu katamu terdengar, boleh mengucapkan terus tanpa jeda. Ada gelombang suara di dekat avatar saat HP mendengarmu.",
+      "Dzikir dihitung dari kata kuncinya, misalnya setiap kata Subhanallah = satu.",
+      "Cara main baru: Ketuk tasbih. Bulatan tasbih berputar satu butir setiap diketuk, cocok di tempat ramai atau di HP yang belum bisa mengenali suara.",
+    ],
+  },
+  {
     version: "0.19.0",
     date: "2026-12-21",
     title: "Kategori sendiri & Riwayat lebih rapi",

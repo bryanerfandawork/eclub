@@ -83,7 +83,7 @@ export const FITUR_SECTIONS: FSection[] = [
       { t: "Lencana, Kartu Pekan Ini & Papan Juara", d: "Capaian mingguan yang enak dibagikan, plus papan juara antar member.", tier: "Gratis" },
       { t: "Musim tiap 3 bulan", d: "Jalur hadiah per musim, jalur emas untuk Plus.", tier: "Gratis + Plus" },
       { t: "Layar Mulai Hari", d: "Sapaan pagi yang berbeda setiap hari, lengkap dengan hadiah kejutan.", tier: "Plus", feature: "start_screen" },
-      { t: "Game Doa & Afirmasi", d: "Ucapkan dzikir, doa harian, atau \"Aku bisa\", avatar melompat, memotong buah, memecahkan balon, menangkap bintang, atau terbang. Ada mode afirmasi untuk semua keyakinan. Suara tidak direkam.", tier: "Plus", feature: "amalan_game" },
+      { t: "Game Doa & Afirmasi", d: "Ucapkan dzikir, doa harian, atau \"Aku bisa\", avatar melompat, memotong buah, memecahkan balon, menangkap bintang, atau terbang. Main dengan suara, atau ketuk tasbih digital di tempat ramai. Ada mode afirmasi untuk semua keyakinan. Suara tidak direkam.", tier: "Plus", feature: "amalan_game" },
       { t: "Toko Avatar & gerakan", d: "Topi, jersey, batik, jas, edisi terbatas, gerakan salto/joget/terbang, ditukar dengan poin.", tier: "Plus", feature: "avatar_game" },
       { t: "Tukar Koleksi", d: "Tawarkan barang koleksi ke member lain, tukar pakai poin.", tier: "Plus" },
       { t: "Ruang diskusi member", d: "Bagikan syukur, capaian, dan pertanyaan ke sesama member di Taman Tumbuh. Saling menyemangati setiap hari.", tier: "Gratis" },
