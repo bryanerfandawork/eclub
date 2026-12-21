@@ -73,12 +73,6 @@ export function Linimasa({ st, tab, only, before, myName, ai }: { st: LinimasaSt
       <div className="relative h-48 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-deep via-brand to-[#b8452f] sm:h-56">
         {coverUrl ? <img src={coverUrl} alt="" className="h-full w-full object-cover" /> : <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(circle at 20% 30%, #c6a15b 0 2px, transparent 3px), radial-gradient(circle at 70% 60%, #fff 0 1.5px, transparent 2.5px)", backgroundSize: "38px 38px, 52px 52px" }} />}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
-        {/* Pintasan kecil ke Diary (rahasia, terpisah dari Linimasa). Tidak tampil saat melihat momen teman. */}
-        {mineView && (
-          <Link href="/diary" aria-label="Buka Diary rahasia" className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-brand shadow-sm transition hover:bg-white active:scale-95">
-            <BookHeart className="h-3.5 w-3.5" /> Diary
-          </Link>
-        )}
         <div className="absolute bottom-4 left-4 right-4 flex items-end gap-3 text-white">
           {mineView ? <PhotoButton kind="avatar" full={st.full} onDone={refresh} onLocked={() => setSheet("plus")}><Face p={owner} size={64} ring /></PhotoButton> : <Face p={owner} size={64} ring />}
           <div className="min-w-0 flex-1 pb-1">
@@ -155,7 +149,7 @@ export function Linimasa({ st, tab, only, before, myName, ai }: { st: LinimasaSt
       )}
 
       {/* Tombol + ala Path: tekan, 6 pilihan mekar seperempat lingkaran */}
-      <Fab open={fan} setOpen={setFan} pick={open} />
+      <Fab open={fan} setOpen={setFan} pick={open} diary={mineView} />
       {sheet && <Composer kind={sheet} st={st} people={people} me={me} moments={moments} onClose={() => setSheet(null)} onDone={(s) => { setSheet(null); refresh(); if (s) setSug(s); }} />}
       {sug && <SuggestSheet s={sug} onClose={() => setSug(null)} />}
     </div>
@@ -171,7 +165,7 @@ const FAN: { k: Exclude<Sheet, null | "plus">; label: string; Icon: typeof Camer
   { k: "sleep", label: "Tidur/bangun", Icon: Moon, bg: "bg-indigo-700" },
 ];
 
-function Fab({ open, setOpen, pick }: { open: boolean; setOpen: (v: boolean) => void; pick: (k: Exclude<Sheet, null>) => void }) {
+function Fab({ open, setOpen, pick, diary }: { open: boolean; setOpen: (v: boolean) => void; pick: (k: Exclude<Sheet, null>) => void; diary: boolean }) {
   const R = 112;
   return (
     <div className="fixed bottom-[112px] right-5 z-40 lg:bottom-8 lg:right-10">
@@ -194,6 +188,12 @@ function Fab({ open, setOpen, pick }: { open: boolean; setOpen: (v: boolean) => 
           </button>
         );
       })}
+      {/* Pintasan Diary: hilang saat pilihan + mekar supaya tidak bertumpuk, dan saat melihat momen teman. */}
+      {diary && !open && (
+        <Link href="/diary" title="Diary" aria-label="Buka Diary rahasia" className="absolute bottom-full left-1 mb-3 grid h-12 w-12 place-items-center rounded-full bg-gold text-heading shadow-lg ring-4 ring-white transition active:scale-95">
+          <BookHeart className="h-5 w-5" />
+        </Link>
+      )}
       <button type="button" onClick={() => setOpen(!open)} aria-label={open ? "Tutup" : "Bagikan momen"} className="relative grid h-14 w-14 place-items-center rounded-full bg-brand text-white shadow-xl ring-4 ring-white transition active:scale-95">
         <Plus className={`h-7 w-7 transition-transform duration-300 ${open ? "rotate-[135deg]" : ""}`} />
       </button>
