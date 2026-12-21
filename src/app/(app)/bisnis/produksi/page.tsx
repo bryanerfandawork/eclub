@@ -8,7 +8,7 @@ import { FinishProductionForm, ToTaskForm } from "@/components/biz/production-fo
 import { getAccount, isAdmin } from "@/lib/plans";
 import { canShop, getMyShop } from "@/lib/shop-server";
 import { getMaterials, getProductions, getShopLinks } from "@/lib/biz-connect-server";
-import { PROD_STATUS, qtyText, recipeHpp, type Recipe } from "@/lib/biz-connect";
+import { PROD_STATUS, linkRoleName, qtyText, recipeHpp, type Recipe } from "@/lib/biz-connect";
 import { rupiah } from "@/lib/format";
 import { cancelProduction, deleteMaterial } from "@/app/actions/bisnis-terhubung";
 import { MaterialForm, NewProductionForm, RecipeEditor } from "./produksi-client";
@@ -22,7 +22,7 @@ export default async function ProduksiPage() {
   if (access.owner ? !(account.plan === "plus" || isAdmin(account.role)) : !canShop(access, "stok")) return access.owner ? <BizPitch /> : <NoAccess what="Produksi" />;
   const [links, mats, prods] = await Promise.all([getShopLinks(shop.id), getMaterials(shop.id), getProductions(shop.id)]);
   if (links === null) return <NeedSql n="107" />;
-  const acts = links.filter((l) => l.kind === "activity").sort((a, b) => Number(b.role === "produksi") - Number(a.role === "produksi")).map((l) => ({ id: l.ref_id, name: l.name }));
+  const acts = links.filter((l) => l.kind === "activity").sort((a, b) => Number(b.role === "produksi") - Number(a.role === "produksi")).map((l) => ({ id: l.ref_id, name: `${l.name} · ${linkRoleName(l)}` }));
   const open = prods.filter((p) => p.status === "suggest" || p.status === "plan");
   const done = prods.filter((p) => p.status === "done").slice(0, 15);
   const lowMats = mats.filter((m) => m.track_stock && m.min_stock > 0 && m.stock <= m.min_stock);

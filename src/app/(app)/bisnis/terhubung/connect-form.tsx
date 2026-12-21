@@ -27,7 +27,7 @@ export function ConnectForm({ managed, auto, channels, acts, books, links }: { m
 
       <section className="card p-5">
         <h2 className="font-bold text-heading">Aktivitas yang mengerjakan bisnis ini</h2>
-        <p className="mt-1 text-sm text-muted">Boleh lebih dari satu, misal tim Produksi, tim Marketing, tim Penjualan. Tim <b>Produksi</b> otomatis dapat notifikasi stok menipis dan usulan tugas produksi.</p>
+        <p className="mt-1 text-sm text-muted">Boleh lebih dari satu, misal tim Produksi, tim Marketing, tim Penjualan. Pilih jenis peran, lalu boleh ketik nama peran sendiri (mis. &quot;Tim Konten&quot;, &quot;Cabang Sleman&quot;). Jenis <b>Produksi</b> otomatis dapat notifikasi stok menipis dan usulan tugas produksi.</p>
         {acts.length === 0 ? (
           <p className="mt-3 rounded-xl bg-paper p-3 text-sm text-muted">Belum ada Aktivitas milik Anda. Buat dulu di menu Aktivitas (misal &quot;Produksi Toko Kue&quot;), lalu kembali ke sini.</p>
         ) : (
@@ -41,9 +41,12 @@ export function ConnectForm({ managed, auto, channels, acts, books, links }: { m
                     <span className="truncate font-semibold text-heading">{a.name}</span>
                     {a.sub && <span className="text-xs text-muted">{a.sub}</span>}
                   </label>
-                  <select name={`role_${a.id}`} defaultValue={l?.role ?? "produksi"} className="input w-auto py-1.5 text-sm">
-                    {LINK_ROLES.map((r) => <option key={r.key} value={r.key}>{r.emoji} {r.label}</option>)}
-                  </select>
+                  <div className="flex w-full gap-2 sm:w-auto">
+                    <select name={`role_${a.id}`} defaultValue={l?.role ?? "produksi"} className="input w-auto py-1.5 text-sm" aria-label="Jenis peran">
+                      {LINK_ROLES.map((r) => <option key={r.key} value={r.key}>{r.emoji} {r.label}</option>)}
+                    </select>
+                    <input name={`label_${a.id}`} defaultValue={l?.label ?? ""} maxLength={40} placeholder="Nama peran sendiri (opsional)" className="input min-w-0 flex-1 py-1.5 text-sm sm:w-52" />
+                  </div>
                 </li>
               );
             })}

@@ -80,9 +80,12 @@ create table if not exists public.shop_links (
   kind text not null check (kind in ('activity', 'book')),
   ref_id uuid not null,
   role text not null default 'lainnya' check (role in ('produksi', 'marketing', 'penjualan', 'keuangan', 'gudang', 'lainnya')),
+  -- Nama peran yang diketik sendiri (mis. "Tim Konten", "Cabang Sleman"). role tetap menentukan perilaku (produksi = notifikasi stok).
+  label text check (label is null or char_length(label) <= 40),
   created_at timestamptz not null default now(),
   primary key (shop_id, kind, ref_id)
 );
+alter table public.shop_links add column if not exists label text check (label is null or char_length(label) <= 40);
 create index if not exists shop_links_ref_idx on public.shop_links (kind, ref_id);
 alter table public.shop_links enable row level security;
 drop policy if exists shop_links_select on public.shop_links;
@@ -274,10 +277,11 @@ create trigger shop_production_task_done after update of status on public.ws_tas
   for each row execute function public.shop_production_task_done();
 
 -- Nama Aktivitas & buku yang terhubung (untuk operator yang tidak bisa membaca tabelnya).
+drop function if exists public.shop_link_names(uuid);
 create or replace function public.shop_link_names(p_shop uuid)
-returns table (kind text, ref_id uuid, role text, name text)
+returns table (kind text, ref_id uuid, role text, label text, name text)
 language sql stable security definer set search_path = '' as $$
-  select l.kind, l.ref_id, l.role,
+  select l.kind, l.ref_id, l.role, l.label,
     coalesce(case when l.kind = 'activity' then (select w.name from public.workspaces w where w.id = l.ref_id)
                   else (select b.name from public.fin_books b where b.id = l.ref_id) end, '(terhapus)')
   from public.shop_links l where l.shop_id = p_shop and public.shop_can(p_shop, 'any')
@@ -287,10 +291,11 @@ revoke execute on function public.shop_link_names(uuid) from public, anon;
 grant execute on function public.shop_link_names(uuid) to authenticated;
 
 -- Bisnis yang terhubung ke Aktivitas ini (dipakai kartu Produksi di halaman Aktivitas).
+drop function if exists public.ws_shop_links(uuid);
 create or replace function public.ws_shop_links(p_ws uuid)
-returns table (shop_id uuid, shop_name text, role text)
+returns table (shop_id uuid, shop_name text, role text, label text)
 language sql stable security definer set search_path = '' as $$
-  select s.id, s.name, l.role from public.shop_links l join public.shops s on s.id = l.shop_id
+  select s.id, s.name, l.role, l.label from public.shop_links l join public.shops s on s.id = l.shop_id
   where l.kind = 'activity' and l.ref_id = p_ws and public.ws_is_member(p_ws);
 $$;
 revoke execute on function public.ws_shop_links(uuid) from public, anon;

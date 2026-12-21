@@ -53,7 +53,13 @@ export async function saveConnect(_: FormState, f: FormData): Promise<FormState>
   const { error } = await supabase.from("shops").update({ managed_only: managed, auto_produce: auto, alert_channels: channels, updated_at: new Date().toISOString() }).eq("id", shop.id);
   if (error) return { error: clean(error.message) };
   const rows = [
-    ...acts.map((id) => ({ shop_id: shop.id, kind: "activity", ref_id: id, role: roles.has(String(f.get(`role_${id}`)) as never) ? String(f.get(`role_${id}`)) : "lainnya" })),
+    ...acts.map((id) => ({
+      shop_id: shop.id,
+      kind: "activity",
+      ref_id: id,
+      role: roles.has(String(f.get(`role_${id}`)) as never) ? String(f.get(`role_${id}`)) : "lainnya",
+      label: String(f.get(`label_${id}`) ?? "").trim().slice(0, 40) || null,
+    })),
     ...books.map((id) => ({ shop_id: shop.id, kind: "book", ref_id: id, role: "keuangan" })),
   ];
   const del = await supabase.from("shop_links").delete().eq("shop_id", shop.id);

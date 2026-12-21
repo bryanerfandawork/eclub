@@ -15,7 +15,9 @@ export const LINK_ROLES: { key: LinkRole; label: string; emoji: string }[] = [
 ];
 export const roleInfo = (k: string) => LINK_ROLES.find((r) => r.key === k) ?? LINK_ROLES[LINK_ROLES.length - 1];
 
-export type ShopLink = { kind: "activity" | "book"; ref_id: string; role: LinkRole; name: string };
+export type ShopLink = { kind: "activity" | "book"; ref_id: string; role: LinkRole; label?: string | null; name: string };
+/** Nama peran yang tampil: nama ketikan sendiri, atau label bawaan. */
+export const linkRoleName = (l: { role: string; label?: string | null }) => l.label?.trim() || roleInfo(l.role).label;
 
 export type Material = { id: string; shop_id: string; name: string; unit: string; price: number; track_stock: boolean; stock: number; min_stock: number };
 
