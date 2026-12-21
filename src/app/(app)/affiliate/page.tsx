@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { headers } from "next/headers";
-import { Crown, Gift, Hourglass, Users, Wallet } from "lucide-react";
+import { Crown, Gift, Hourglass, Lock, Users, Wallet } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { getAffiliate, PRODUCT_LABEL } from "@/lib/affiliate";
 import { rupiah, tanggal } from "@/lib/format";
@@ -24,6 +24,7 @@ export default async function AffiliatePage() {
   const rate = Number(s.affiliate_rate) || 20;
   const months = Number(s.affiliate_months) || 12;
   const hold = Number(s.affiliate_hold_days) || 7;
+  const lock = Number(s.affiliate_lock_days) || 60;
   const disc = Number(s.coupon_discount) || 10;
   const eligible = acc.plan === "plus" || isAdmin(acc.role);
   const yearly = Number(s.plus_price_yearly) || 0;
@@ -55,7 +56,8 @@ export default async function AffiliatePage() {
 
   const how = [
     { icon: Gift, t: "Bagikan link Anda", d: "Ke teman, grup WhatsApp, atau media sosial." },
-    { icon: Users, t: "Teman daftar & berlangganan", d: `Setiap pembelian mereka (Plus, Pro AI, course, laporan) selama ${months} bulan pertama.` },
+    { icon: Lock, t: `Teman terkunci ${lock} hari`, d: `Daftar lewat link Anda = ajakan Anda selama ${lock} hari. Beli kapan pun di masa itu, komisi tetap milik Anda, tidak bisa direbut link atau kupon lain.` },
+    { icon: Users, t: "Teman berlangganan", d: `Setelah membeli lewat Anda, perpanjangannya ikut jadi komisi Anda selama ${months} bulan.` },
     { icon: Wallet, t: `Anda dapat ${rate}%`, d: `Siap cair ${hold} hari setelah lunas, kelipatan Rp100.000.` },
   ];
 
@@ -80,7 +82,7 @@ export default async function AffiliatePage() {
               </Link>
             </div>
           </div>
-          <div className="grid gap-4 p-6 sm:grid-cols-3">
+          <div className="grid gap-4 p-6 sm:grid-cols-2 lg:grid-cols-4">
             {how.map((x) => (
               <div key={x.t}>
                 <x.icon className="h-5 w-5 text-brand" />
@@ -130,7 +132,7 @@ export default async function AffiliatePage() {
                 ))}
               </ol>
               <p className="mt-4 text-xs text-muted">
-                Komisi dihitung dari harga yang dibayar teman (tanpa kode unik), selama keanggotaan Plus atau Pro AI Anda aktif. Mengajak diri sendiri tidak dihitung.{" "}
+                Komisi dihitung dari harga yang dibayar teman (tanpa kode unik), selama keanggotaan Plus atau Pro AI Anda aktif. Lewat {lock} hari tanpa membeli, kunci lepas: kupon atau link yang dipakai saat bayar yang menang. Mengajak diri sendiri tidak dihitung.{" "}
                 <Link href="/syarat-affiliate" className="font-semibold text-brand">Baca syarat lengkap ›</Link>
               </p>
             </section>
@@ -150,6 +152,31 @@ export default async function AffiliatePage() {
                 </div>
               ))}
             </div>
+
+            {(aff.in_window ?? 0) > 0 && (
+              <section className="card border-gold/50 p-5">
+                <div className="flex items-start gap-3">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gold-soft text-brand">
+                    <Lock className="h-5 w-5" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-bold text-heading">{aff.in_window} teman masih terkunci ke Anda</p>
+                    <p className="text-sm text-muted">
+                      Selama masa kunci {aff.lock_days ?? lock} hari, kapan pun mereka beli, komisinya milik Anda. Sapa mereka sebelum waktunya habis, ceritakan manfaat Plus yang Anda rasakan.
+                    </p>
+                  </div>
+                </div>
+                {(aff.locked ?? []).length > 0 && (
+                  <ul className="mt-3 flex flex-wrap gap-2">
+                    {(aff.locked ?? []).map((x, i) => (
+                      <li key={i} className={`rounded-full px-3 py-1 text-xs font-semibold ${x.days_left <= 7 ? "bg-danger/10 text-danger" : "bg-paper text-heading"}`}>
+                        {x.name} · sisa {x.days_left} hari
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            )}
 
             <section className="card p-5">
               <div className="flex items-end justify-between">

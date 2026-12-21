@@ -295,6 +295,12 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
             <div>
               <label className="label">Komisi berlaku (bulan sejak daftar)</label>
               <input name="affiliate_months" inputMode="numeric" defaultValue={String(settings.affiliate_months ?? "12")} className="input" />
+              <p className="mt-1 text-[11px] text-muted">Untuk teman yang sudah membeli lewat pengajaknya (perpanjangan ikut terhitung).</p>
+            </div>
+            <div>
+              <label className="label">Masa kunci pengajak (hari)</label>
+              <input name="affiliate_lock_days" inputMode="numeric" defaultValue={String(settings.affiliate_lock_days ?? "60")} className="input" />
+              <p className="mt-1 text-[11px] text-muted">Orang baru yang daftar lewat link member terkunci ke member itu selama sekian hari. Link/kupon lain tidak bisa merebut. Lewat batas tanpa membeli: kupon/link berikutnya yang menang, tanpa kupon masuk ke EClub.</p>
             </div>
           </div>
         </section>

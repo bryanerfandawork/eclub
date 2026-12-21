@@ -4,6 +4,9 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.18.0 - 2026-12-21
+- Affiliate adil / masa kunci pengajak (SQL `109_affiliate_fair_play.sql`): `referrals.converted_at`; setelan `affiliate_lock_days` (bawaan 60, Admin > Paket > Kupon & affiliate). `affiliate_on_paid` baru: pengajak terkunci (belum beli & < lock_days sejak daftar, atau sudah beli & < affiliate_months) menang atas `coupon_referrer`; bila pengajak terkunci tidak aktif Plus → pemilik kupon; kunci lepas + kupon member → pemilik kupon jadi pengajak baru (baris `referrals` diganti); tanpa kupon → tanpa komisi. `my_affiliate()` menambah `lock_days`, `in_window`, `locked[]` (nama disamarkan + sisa hari) → kartu "teman masih terkunci" di /affiliate. Cookie `eclub_ref` kini first-touch 60 hari (middleware tidak menimpa). Syarat affiliate, Pusat Informasi, kartu ekosistem landing ikut diperbarui.
+
 ## 0.17.3 - 2026-12-21
 - `/cerita` dipersonalisasi (tanpa SQL): `components/landing/cerita-client.tsx` (client) dengan isian nama, jenis kelamin, produk/jasa, nama usaha, yang dijual; penanda `{nama} {usaha} {barang} {peran} {pasangan}` di `lib/cerita-pengguna.ts` (`isiCerita`), teks `{p, j}` untuk produk/jasa. Bab baru: kenali diri (5 tes + saran Pro AI), arisan & kas, Linimasa, lomba bisnis + CV, "Tahun 2 dan seterusnya"; `flow` = rantai keterhubungan per bab. Fitur baru di `fitur-lengkap.ts`: Ruang diskusi member.
 - Kartu penawaran (`OfferCard`) di tengah & akhir: harga Plus tahunan setelah kupon (`coupon_discount`), kode dari `?ref=`/cookie `eclub_ref` atau kode umum, tombol salin, "Ambil Plus" + "Belum yakin? Coba gratis dulu". Pilihan link affiliate: Cerita & Semua fitur.

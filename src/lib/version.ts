@@ -5,11 +5,21 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.17.3";
+export const APP_VERSION = "0.18.0";
 
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.18.0",
+    date: "2026-12-21",
+    title: "Affiliate adil: masa kunci 60 hari",
+    points: [
+      "Teman yang daftar lewat link Anda terkunci sebagai ajakan Anda selama 60 hari. Kapan pun ia beli di masa itu, komisinya milik Anda, tidak bisa direbut link atau kupon member lain.",
+      "Halaman Affiliate menampilkan berapa teman yang masih terkunci ke Anda beserta sisa harinya, supaya Anda bisa menyapa mereka sebelum waktunya habis.",
+      "Lewat 60 hari tanpa membeli, kunci lepas: kupon atau link yang dipakai saat bayar yang menang.",
+    ],
+  },
   {
     version: "0.17.3",
     date: "2026-12-21",

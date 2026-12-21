@@ -16,7 +16,10 @@ export async function updateSession(request: NextRequest) {
   const ref = request.nextUrl.searchParams.get("ref");
   const next = request.nextUrl.searchParams.get("next");
   const keepRef = (r: NextResponse) => {
-    if (ref && /^[A-Za-z0-9]{3,16}$/.test(ref)) r.cookies.set("eclub_ref", ref.toUpperCase(), { maxAge: 60 * 60 * 24 * 30, path: "/", sameSite: "lax" });
+    // Affiliate adil (SQL 109): link PERTAMA yang dibuka yang dipegang (60 hari). Link orang lain sesudahnya
+    // tidak menimpa, supaya member yang lebih dulu mengajak tidak direbut.
+    if (ref && /^[A-Za-z0-9]{3,16}$/.test(ref) && !request.cookies.get("eclub_ref")?.value)
+      r.cookies.set("eclub_ref", ref.toUpperCase(), { maxAge: 60 * 60 * 24 * 60, path: "/", sameSite: "lax" });
     // Halaman tujuan setelah daftar/masuk (mis. kelas yang dibagikan affiliate). Bertahan sampai konfirmasi email.
     if (next && AUTH_PAGES.includes(request.nextUrl.pathname) && /^\/[A-Za-z0-9/_-]{0,120}$/.test(next) && !next.startsWith("//"))
       r.cookies.set("eclub_next", next, { maxAge: 60 * 60 * 24, path: "/", sameSite: "lax" });
