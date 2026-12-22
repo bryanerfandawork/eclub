@@ -149,6 +149,14 @@ export async function saveTx(_: FormState, formData: FormData): Promise<FormStat
   }
   if (error && proof && /proof_url/.test(error.message)) return { error: "Simpan bukti aktif setelah SQL 063 dijalankan. Hapus link bukti dulu untuk menyimpan." };
   if (error) return { error: /kantong|buku/i.test(error.message) ? error.message : "Gagal menyimpan. Pastikan SQL tahap 12 sudah dijalankan." };
+  // Top up kas dari uang pribadi sebagai pinjaman (SQL 114). Gagal = batalkan, jangan diam-diam jadi modal.
+  if (kind === "transfer" && formData.get("as_loan") === "1" && tx) {
+    const { error: e } = await supabase.rpc("fin_transfer_to_loan", { p_tx: tx.id });
+    if (e) {
+      await supabase.from("fin_transactions").delete().eq("id", tx.id);
+      return { error: /function|schema cache/i.test(e.message) ? "Pilihan pinjaman aktif setelah SQL 114 dijalankan. Belum ada yang tersimpan." : e.message };
+    }
+  }
   if (overlap > 0 && fromPocket) {
     if (kind === "out") await consumeMarks(supabase, fromPocket, marks, overlap, pickDream, mode === "for", tx?.id ?? null);
     else if (row.to_pocket_id) {
@@ -254,7 +262,7 @@ async function saveDreamFund(supabase: Sb, formData: FormData, amount: number): 
   const toId = String(formData.get("to_pocket_id") ?? "");
   const fromId = String(formData.get("pocket_id") ?? "") || toId;
   // Tabungan mimpi hanya di kantong milik sendiri (pribadi atau buku yang saya miliki).
-  const pk = (await getPockets()).filter((p) => p.own !== false);
+  const pk = (await getPockets()).filter((p) => p.own !== false && !p.tracked_only);
   if (!pk.length) return { error: "Fitur ini aktif setelah SQL 022 dan 023 dijalankan." };
   const to = pk.find((p) => p.id === toId);
   const from = pk.find((p) => p.id === fromId);
@@ -302,7 +310,7 @@ export async function deleteTx(formData: FormData) {
 }
 
 function revalidateFin() {
-  for (const p of ["/keuangan", "/keuangan/kantong", "/keuangan/buku", "/dashboard", "/today"]) revalidatePath(p);
+  for (const p of ["/keuangan", "/keuangan/klaim", "/keuangan/kantong", "/keuangan/buku", "/dashboard", "/today"]) revalidatePath(p);
 }
 
 function pocketFields(formData: FormData) {
@@ -326,7 +334,9 @@ export async function addPocket(_: FormState, formData: FormData): Promise<FormS
     if (!book || (book.role !== "owner" && book.role !== "manager")) return { error: "Hanya pemilik/pengelola yang bisa menambah kantong di buku ini." };
     if (!book.mine && !book.owner_plus) return { error: "Paket Plus pemilik buku sudah berakhir, jadi kantong baru belum bisa ditambah." };
     if (book.mine && (await overLimit(supabase))) return { error: LIMIT_MSG(await getLimit("fin_pockets")) };
-    const { error } = await supabase.from("fin_pockets").insert({ ...f, wallet: book.kind === "business" ? "business" : "personal", book_id: book.id });
+    const tracked = formData.get("tracked_only") === "1";
+    const { error } = await supabase.from("fin_pockets").insert({ ...f, wallet: book.kind === "business" ? "business" : "personal", book_id: book.id, ...(tracked ? { tracked_only: true } : {}) });
+    if (error && tracked && /tracked_only/.test(error.message)) return { error: NEED_114 };
     if (error) return { error: "Gagal menyimpan. Pastikan SQL 029 sudah dijalankan." };
   } else {
     const wallet = String(formData.get("wallet") ?? "personal") as Wallet;
@@ -339,6 +349,7 @@ export async function addPocket(_: FormState, formData: FormData): Promise<FormS
   return { message: "Kantong ditambahkan ✓" };
 }
 
+const NEED_114 = "Pilihan \"hanya dicatat\" aktif setelah SQL 114 dijalankan.";
 const LIMIT_MSG = (limit: number | null) =>
   `Paket gratis punya ${limit} kantong (1 pribadi + 1 usaha). Anda bisa mengganti nama/jenis kantong yang ada, atau upgrade ke Plus untuk kantong tanpa batas.`;
 
@@ -356,7 +367,13 @@ export async function updatePocket(_: FormState, formData: FormData): Promise<Fo
   const f = pocketFields(formData);
   if (!f.name) return { error: "Nama kantong wajib diisi." };
   const supabase = await createClient();
-  const { error } = await supabase.from("fin_pockets").update(f).eq("id", String(formData.get("id")));
+  const id = String(formData.get("id"));
+  const p = (await getPockets()).find((x) => x.id === id);
+  const tracked = formData.get("tracked_only") === "1";
+  const change = !!p?.book_id && formData.has("tracked_only") && tracked !== !!p.tracked_only;
+  if (change && tracked && (p.earmarks ?? []).some((e) => e.amount > 0)) return { error: "Kantong ini masih menyimpan tabungan mimpi. Pindahkan dulu tabungannya." };
+  const { error } = await supabase.from("fin_pockets").update({ ...f, ...(change ? { tracked_only: tracked } : {}) }).eq("id", id);
+  if (error && change && /tracked_only/.test(error.message)) return { error: NEED_114 };
   if (error) return { error: "Gagal menyimpan." };
   revalidateFin();
   return { message: "Tersimpan ✓" };

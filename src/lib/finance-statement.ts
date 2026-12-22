@@ -1,6 +1,7 @@
 import "server-only";
 import { catInfo, type Tx } from "./finance";
 import { getCustomCats, getPockets } from "./finance-server";
+import { pocketName } from "./pockets";
 import { txsSince, type Scope } from "./finance-report";
 
 /** Rekening koran: mutasi per kantong dengan saldo berjalan. from (termasuk) … to (tidak termasuk), YYYY-MM-DD. */
@@ -42,6 +43,6 @@ export async function buildStatements(scope: Scope, from: string, to: string, po
         balance: bal,
       });
     }
-    return { pocket: p.name, opening, closing, totalIn, totalOut, rows };
+    return { pocket: pocketName(p), opening, closing, totalIn, totalOut, rows };
   });
 }

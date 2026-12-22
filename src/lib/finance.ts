@@ -146,7 +146,7 @@ export function catList(w: Wallet, k: "in" | "out", book?: BookKind | null, extr
 
 export const TRANSFERS = [
   { key: "gaji_diri", label: "Gaji diri sendiri", emoji: "🧑‍💼", from: "business" as Wallet, to: "personal" as Wallet, hint: "Ambil uang dari usaha untuk kebutuhan pribadi, tercatat rapi." },
-  { key: "tambah_modal", label: "Tambah modal usaha", emoji: "🌱", from: "personal" as Wallet, to: "business" as Wallet, hint: "Masukkan uang pribadi ke usaha sebagai modal." },
+  { key: "tambah_modal", label: "Tambah modal / top up kas usaha", emoji: "🌱", from: "personal" as Wallet, to: "business" as Wallet, hint: "Masukkan uang pribadi ke kas usaha, sebagai modal atau pinjaman yang nanti diganti." },
 ];
 /** Pindah antar kantong (misal tarik tunai dari ATM, isi saldo e-wallet). Khusus Plus. */
 export const MOVE = { key: "pindah", label: "Pindah antar kantong", emoji: "🔁", hint: "Tarik tunai, setor ke bank, isi saldo e-wallet." };
@@ -154,6 +154,7 @@ export const MOVE = { key: "pindah", label: "Pindah antar kantong", emoji: "🔁
 /** Catatan khusus (talangan, aset & investasi): bukan pemasukan/pengeluaran biasa. */
 export const SPECIAL: Record<string, Cat> = {
   talangan: { key: "talangan", label: "Talangan biaya usaha", emoji: "🤝" },
+  pinjam_usaha: { key: "pinjam_usaha", label: "Top up kas (pinjaman)", emoji: "🤝" },
   talangan_kembali: { key: "talangan_kembali", label: "Talangan dikembalikan", emoji: "↩️" },
   titipan: { key: "titipan", label: "Uang usaha diterima di kantong pribadi", emoji: "📲" },
   titipan_setor: { key: "titipan_setor", label: "Setor uang usaha", emoji: "🏦" },
@@ -167,7 +168,7 @@ export const SPECIAL: Record<string, Cat> = {
 /** Bukan pemasukan/pengeluaran (hanya pindah bentuk uang): tidak dihitung di ringkasan. */
 const NON_FLOW = new Set(["saldo_awal", "aset_beli", "aset_jual", "utang_masuk", "utang_bayar", "piutang_beri", "piutang_terima"]);
 export const isFlow = (category: string) => !NON_FLOW.has(category);
-export const isAdvance = (category: string) => category === "talangan" || category === "talangan_kembali";
+export const isAdvance = (category: string) => category === "talangan" || category === "pinjam_usaha" || category === "talangan_kembali";
 /** Pemasukan buku yang uangnya diterima di kantong pribadi (SQL 071) dan setorannya. */
 export const isHold = (category: string) => category === "titipan" || category === "titipan_setor";
 

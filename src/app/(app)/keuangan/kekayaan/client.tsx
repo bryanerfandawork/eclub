@@ -51,7 +51,7 @@ export function AdvanceActions({ bookId, left, bizPockets, personal }: { bookId:
           <MoneyInput name="amount" defaultValue={left} />
           {mode === "repay" ? (
             <div className="grid gap-2 sm:grid-cols-2">
-              <PocketSelect pockets={bizPockets} name="from" label="Diambil dari kas usaha" />
+              <PocketSelect pockets={bizPockets} name="from" label="Dibayar dari kantong" />
               <PocketSelect pockets={personal} name="to" label="Masuk ke kantong pribadi" />
             </div>
           ) : (

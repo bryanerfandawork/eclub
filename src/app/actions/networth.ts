@@ -18,7 +18,7 @@ const num = (v: FormDataEntryValue | null) => {
 const sqlErr = (m: string) => (/relation|schema cache|function|column/i.test(m) ? NEED_SQL : m);
 
 function refresh() {
-  for (const p of ["/keuangan", "/keuangan/kekayaan", "/keuangan/laporan", "/dashboard", "/today"]) revalidatePath(p);
+  for (const p of ["/keuangan", "/keuangan/klaim", "/keuangan/kekayaan", "/keuangan/laporan", "/dashboard", "/today"]) revalidatePath(p);
 }
 
 /** Kantong pribadi milik saya (aset & investasi dicatat di keuangan Pribadi). */
@@ -36,6 +36,25 @@ export async function repayAdvance(_: FormState, fd: FormData): Promise<FormStat
   if (error) return { error: sqlErr(error.message) };
   refresh();
   return { message: "Talangan dikembalikan ✓" };
+}
+
+/** Transfer lama yang tercatat sebagai modal dijadikan pinjaman (SQL 114). */
+export async function modalToLoan(_: FormState, fd: FormData): Promise<FormState> {
+  if (isDemoMode) return DEMO;
+  const ids = fd.getAll("tx").map(String).filter((x) => /^[0-9a-f-]{36}$/i.test(x)).slice(0, 300);
+  if (!ids.length) return { error: "Centang dulu top up yang mau dijadikan pinjaman." };
+  const supabase = await createClient();
+  let ok = 0;
+  let fail = "";
+  for (const id of ids) {
+    const { error } = await supabase.rpc("fin_transfer_to_loan", { p_tx: id });
+    if (!error) ok++;
+    else fail = /function|schema cache/i.test(error.message) ? "Fitur ini aktif setelah SQL 114 dijalankan." : error.message;
+    if (error && !ok) break;
+  }
+  if (ok) refresh();
+  if (fail) return { error: ok ? `${ok} berhasil, sisanya gagal: ${fail}` : fail };
+  return { message: `${ok} top up sekarang tercatat sebagai pinjaman ✓` };
 }
 
 export async function advanceToCapital(_: FormState, fd: FormData): Promise<FormState> {

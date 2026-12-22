@@ -7,7 +7,7 @@ import { BOOK_EMOJI, WALLET_LABEL, type Wallet } from "@/lib/finance";
 import { getBooks, getPockets } from "@/lib/finance-server";
 import { rupiah } from "@/lib/format";
 import { getLimit } from "@/lib/plans";
-import { TYPE_INFO, providerOf } from "@/lib/pockets";
+import { TYPE_INFO, heldBalance, providerOf, trackedBalance } from "@/lib/pockets";
 import { AddPocketForm, EditPocket } from "./client";
 
 export const metadata = { title: "Kantong Keuangan" };
@@ -39,15 +39,16 @@ export default async function KantongPage() {
               <section key={key} id={key || undefined} className="card scroll-mt-24 p-5">
                 <div className="flex items-center justify-between">
                   <h2 className="truncate font-bold text-heading">{title}</h2>
-                  <span className="text-sm font-bold text-heading">{rupiah(list.reduce((n, p) => n + p.balance, 0))}</span>
+                  <span className="text-sm font-bold text-heading">{rupiah(heldBalance(list))}</span>
                 </div>
+                {list.some((p) => p.tracked_only) && <p className="mt-0.5 text-right text-xs text-muted">Hanya dicatat: {rupiah(trackedBalance(list))}</p>}
                 <ul className="mt-3 space-y-2">
                   {list.map((p) => (
                     <li key={p.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-line p-3">
                       <PocketBadge type={p.type} provider={p.provider} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-semibold text-heading">{p.name}</span>
-                        <span className="block text-xs text-muted">{providerOf(p.provider)?.label ?? TYPE_INFO[p.type].label}</span>
+                        <span className="block text-xs text-muted">{providerOf(p.provider)?.label ?? TYPE_INFO[p.type].label}{p.tracked_only ? " · hanya dicatat" : ""}</span>
                         {(p.earmarks ?? []).map((e) => (
                           <span key={e.dream_id} className="block truncate text-[11px] font-semibold text-gold">
                             🐷 {rupiah(e.amount)} untuk {e.title}

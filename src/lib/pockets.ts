@@ -3,10 +3,15 @@ import type { Wallet } from "./finance";
 export type PocketType = "cash" | "bank" | "ewallet" | "other";
 export type Earmark = { dream_id: string; title: string; amount: number };
 /** book_id null = kantong pribadi. own = milik saya (pribadi atau buku yang saya miliki). */
-export type Pocket = { id: string; wallet: Wallet; name: string; type: PocketType; provider: string | null; balance: number; earmarks?: Earmark[]; book_id?: string | null; own?: boolean };
+export type Pocket = { id: string; wallet: Wallet; name: string; type: PocketType; provider: string | null; balance: number; earmarks?: Earmark[]; book_id?: string | null; own?: boolean; tracked_only?: boolean };
 
 /** Uang yang disisihkan untuk mimpi di kantong ini, dan saldo bebasnya. */
 export const earmarked = (p: Pocket) => (p.earmarks ?? []).reduce((n, e) => n + e.amount, 0);
+/** Uang yang benar-benar dipegang: tanpa kantong "hanya dicatat" (SQL 114, misal rekening pemilik usaha). */
+export const heldBalance = (list: Pocket[]) => list.reduce((n, p) => n + (p.tracked_only ? 0 : p.balance), 0);
+/** Uang di kantong yang hanya dicatat. Angka catatan, bukan saldo bank aslinya. */
+export const trackedBalance = (list: Pocket[]) => list.reduce((n, p) => n + (p.tracked_only ? p.balance : 0), 0);
+export const pocketName = (p: Pocket) => (p.tracked_only ? `${p.name} (hanya dicatat)` : p.name);
 export const freeBalance = (p: Pocket) => p.balance - earmarked(p);
 
 

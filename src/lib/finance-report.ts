@@ -2,6 +2,7 @@ import "server-only";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 import { todayJakarta } from "./format";
+import { heldBalance, trackedBalance } from "./pockets";
 import { BOOK_EMOJI, catInfo, isAdvance, isFlow, isHold, setEffect, type Tx } from "./finance";
 import { getBooks, getCustomCats, getPockets, getViewTxs } from "./finance-server";
 
@@ -37,7 +38,7 @@ export function pl(txs: Tx[], set: Set<string> | null) {
     owner: sum(tOut),
     capitalIn: sum((t) => tIn(t) || (t.kind === "in" && inSet(t) && t.category === "modal")),
     debt: sum((t) => t.kind === "out" && inSet(t) && NON_PL_OUT.includes(t.category)),
-    advanceIn: sum((t) => t.kind === "transfer" && t.category === "talangan" && eff(t) > 0),
+    advanceIn: sum((t) => t.kind === "transfer" && (t.category === "talangan" || t.category === "pinjam_usaha") && eff(t) > 0),
     advanceOut: sum((t) => t.kind === "transfer" && t.category === "talangan_kembali" && eff(t) < 0),
     /** Pemasukan yang uangnya diterima di kantong pribadi pemilik/pengelola (SQL 071) & setorannya. */
     holdOut: sum((t) => t.kind === "transfer" && t.category === "titipan" && eff(t) < 0),
@@ -46,17 +47,18 @@ export function pl(txs: Tx[], set: Set<string> | null) {
 }
 export type PL = ReturnType<typeof pl>;
 
-export type Scope = { key: string; label: string; business: boolean; fund?: boolean; emoji: string; ids: string[]; balance: number };
+export type Scope = { key: string; label: string; business: boolean; fund?: boolean; emoji: string; ids: string[]; /** Uang yang dipegang. */ balance: number; /** Kantong "hanya dicatat" (SQL 114): ikut arus kas & laba rugi, di luar neraca. */ trackedIds: string[]; tracked: number };
 
 /** Pilihan laporan: Pribadi + buku yang boleh saya kelola. */
 export async function getScopes(): Promise<Scope[]> {
   const [pockets, books] = await Promise.all([getPockets(), getBooks()]);
-  const sum = (ids: string[]) => pockets.filter((p) => ids.includes(p.id)).reduce((n, p) => n + p.balance, 0);
+  const sum = (ids: string[]) => heldBalance(pockets.filter((p) => ids.includes(p.id)));
   const personal = pockets.filter((p) => !p.book_id && p.own !== false).map((p) => p.id);
-  const out: Scope[] = [{ key: "", label: "Pribadi", business: false, emoji: "🙂", ids: personal, balance: sum(personal) }];
+  const out: Scope[] = [{ key: "", label: "Pribadi", business: false, emoji: "🙂", ids: personal, balance: sum(personal), trackedIds: [], tracked: 0 }];
   for (const b of books.filter((x) => x.status === "active" && x.role !== "recorder")) {
     const ids = pockets.filter((p) => p.book_id === b.id).map((p) => p.id);
-    out.push({ key: b.id, label: b.name, business: b.kind === "business", fund: b.kind === "fund", emoji: BOOK_EMOJI[b.kind], ids, balance: sum(ids) });
+    const noted = pockets.filter((p) => p.book_id === b.id && p.tracked_only);
+    out.push({ trackedIds: noted.map((p) => p.id), tracked: trackedBalance(noted), key: b.id, label: b.name, business: b.kind === "business", fund: b.kind === "fund", emoji: BOOK_EMOJI[b.kind], ids, balance: sum(ids) });
   }
   return out;
 }
@@ -89,7 +91,7 @@ export async function txsSince(ids: string[], from: string): Promise<Tx[]> {
 }
 
 export type Line = { label: string; amount: number };
-export type CashFlow = { opening: number; closing: number; operating: Line[]; investing: Line[]; financing: Line[]; opNet: number; invNet: number; finNet: number; txs: Tx[] };
+export type CashFlow = { opening: number; closing: number; /** Bagian saldo akhir di kantong "hanya dicatat". null = tidak ada kantong seperti itu. */ closingTracked: number | null; operating: Line[]; investing: Line[]; financing: Line[]; opNet: number; invNet: number; finNet: number; txs: Tx[] };
 
 /** Laporan arus kas sederhana: saldo awal, operasional, investasi, pendanaan, saldo akhir. */
 export async function cashFlow(scope: Scope, period: string): Promise<CashFlow> {
@@ -103,7 +105,9 @@ export async function cashFlowRange(scope: Scope, from: string, to: string): Pro
   const since = await txsSince(scope.ids, from);
   const after = since.filter((t) => t.tx_date >= to).reduce((n, t) => n + setEffect(t, set), 0);
   const txs = since.filter((t) => t.tx_date < to);
-  const closing = scope.balance - after;
+  const closing = scope.balance + scope.tracked - after;
+  const noted = new Set(scope.trackedIds);
+  const closingTracked = noted.size ? scope.tracked - since.filter((t) => t.tx_date >= to).reduce((n, t) => n + setEffect(t, noted), 0) : null;
   const add = (m: Map<string, number>, k: string, v: number) => v && m.set(k, (m.get(k) ?? 0) + v);
   const userCats = await getCustomCats();
   const op = new Map<string, number>(), inv = new Map<string, number>(), fin = new Map<string, number>();
@@ -119,7 +123,7 @@ export async function cashFlowRange(scope: Scope, from: string, to: string): Pro
   const lines = (m: Map<string, number>) => [...m.entries()].map(([label, amount]) => ({ label, amount })).sort((a, b) => b.amount - a.amount);
   const total = (m: Map<string, number>) => [...m.values()].reduce((a, b) => a + b, 0);
   const opNet = total(op), invNet = total(inv), finNet = total(fin);
-  return { opening: closing - opNet - invNet - finNet, closing, operating: lines(op), investing: lines(inv), financing: lines(fin), opNet, invNet, finNet, txs };
+  return { opening: closing - opNet - invNet - finNet, closing, closingTracked, operating: lines(op), investing: lines(inv), financing: lines(fin), opNet, invNet, finNet, txs };
 }
 
 export type Report = { scope: Scope; period: string; label: string; cf: CashFlow; pl: PL | null };

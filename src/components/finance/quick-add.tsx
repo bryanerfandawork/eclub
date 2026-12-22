@@ -6,13 +6,13 @@ import { cheerToast } from "@/components/toast";
 import { createPortal } from "react-dom";
 import { Plus, X, ArrowRight } from "lucide-react";
 import { saveTx } from "@/app/actions/finance";
-import { MOVE, catList, scopeCats, TRANSFERS, WALLET_LABEL, type Book, type CustomCat, type TxKind, type Wallet } from "@/lib/finance";
+import { MOVE, catList, isEntrusted, scopeCats, TRANSFERS, WALLET_LABEL, type Book, type CustomCat, type TxKind, type Wallet } from "@/lib/finance";
 import { CategoryQuickNew } from "./category-new";
 import type { Draft } from "@/lib/fin-parse";
 import { AssistantBubble, SmartBar, UserBubble } from "./smart-bar";
 import { BatchSheet, buildGroups, type Group } from "./batch-sheet";
 import Link from "next/link";
-import { earmarked, freeBalance, providerOf, type Pocket, type PocketType } from "@/lib/pockets";
+import { earmarked, freeBalance, pocketName, providerOf, type Pocket, type PocketType } from "@/lib/pockets";
 import { DEFAULT_TEASER } from "@/lib/assistant-config";
 import { PocketBadge } from "./pocket-badge";
 import { SubmitButton } from "@/components/submit-button";
@@ -220,7 +220,7 @@ function WalletPockets({ list, value, onChange, plus, onLocked, teaserKeys }: { 
           onClick={() => onChange(p.id)}
           className={`flex shrink-0 items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-sm font-semibold transition ${value === p.id ? "border-brand bg-brand/5 text-heading" : "border-line text-ink hover:bg-paper"}`}
         >
-          <PocketBadge type={p.type} provider={p.provider} size={26} /> {p.name}
+          <PocketBadge type={p.type} provider={p.provider} size={26} /> {pocketName(p)}
           {earmarked(p) > 0 && <span title="Ada tabungan mimpi">🐷</span>}
         </button>
       ))}
@@ -282,7 +282,7 @@ function Upsell({ onClose, teaser, chat = false }: { onClose: () => void; teaser
  * tidak lagi menghapus isian. Isian hanya hilang saat tanda silang (X) ditekan atau setelah tersimpan.
  */
 const DRAFT_KEY = "eclub_catat_draft";
-type SheetDraft = { at: number; kind: TxKind; group: string; category: string; amount: string; day: "0" | "-1" | "custom"; custom: string; note: string; detail: string; pocket: string };
+type SheetDraft = { at: number; kind: TxKind; group: string; category: string; amount: string; day: "0" | "-1" | "custom"; custom: string; note: string; detail: string; pocket: string; pay?: string };
 function readDraft(): SheetDraft | null {
   try {
     const d = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? "null") as SheetDraft | null;
@@ -307,10 +307,10 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
     const d = readDraft();
     return d && groups.some((x) => x.key === d.group) ? d : null;
   });
-  if (restored) preset = { ...preset, kind: restored.kind, book: restored.group, category: restored.category || undefined, note: restored.note, detail: restored.detail || null, pocket_id: restored.pocket || null, date: restored.day === "custom" ? restored.custom : undefined };
+  if (restored) preset = { ...preset, kind: restored.kind, book: restored.group, category: restored.category || undefined, note: restored.note, detail: restored.detail || null, pocket_id: restored.pocket || null, pay_personal: restored.pay || null, date: restored.day === "custom" ? restored.custom : undefined };
   const [restoredNote, setRestoredNote] = useState(!!restored);
   const bookName = (id?: string | null) => books.find((b) => b.id === id)?.name;
-  const nameOf = (p: Pocket) => (p.book_id && books.length > 1 ? `${p.name} · ${bookName(p.book_id)}` : p.name);
+  const nameOf = (p: Pocket) => (p.book_id && books.length > 1 ? `${pocketName(p)} · ${bookName(p.book_id)}` : pocketName(p));
   const managed = new Set(books.filter((b) => b.role !== "recorder").map((b) => b.id));
   const movable = pockets.filter((p) => !p.book_id || managed.has(p.book_id));
   const initialGroup = (() => {
@@ -346,6 +346,8 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
   // Biaya usaha dibayar pakai uang pribadi (talangan).
   const [payPersonal, setPayPersonal] = useState(preset.pay_personal && !preset.edit && pockets.some((p) => p.id === preset.pay_personal && !p.book_id && p.own !== false) ? preset.pay_personal : "");
   const [toP, setToP] = useState("");
+  // Uang pribadi ke kantong buku: modal (tidak ditagih) atau pinjaman (usaha berutang ke saya, SQL 114). Kosong = belum dipilih.
+  const [loanPick, setLoanPick] = useState<"" | "loan" | "capital">("");
   const amountRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -356,9 +358,9 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
     if (!draftable || state?.message) return;
     try {
       if (!amount && !noteText.trim() && !detailText.trim()) localStorage.removeItem(DRAFT_KEY);
-      else localStorage.setItem(DRAFT_KEY, JSON.stringify({ at: Date.now(), kind, group, category, amount, day, custom, note: noteText, detail: detailText, pocket } satisfies SheetDraft));
+      else localStorage.setItem(DRAFT_KEY, JSON.stringify({ at: Date.now(), kind, group, category, amount, day, custom, note: noteText, detail: detailText, pocket, pay: payPersonal } satisfies SheetDraft));
     } catch {}
-  }, [draftable, state, kind, group, category, amount, day, custom, noteText, detailText, pocket]);
+  }, [draftable, state, kind, group, category, amount, day, custom, noteText, detailText, pocket, payPersonal]);
   const close = () => {
     if (draftable) clearDraft();
     onClose();
@@ -379,11 +381,14 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
   const cats = kind === "transfer" ? [] : catList(wallet, kind, g.book, scopeCats(userCats, scope));
   // Kategori sendiri: Pribadi selalu boleh, buku bersama hanya pemilik/pengelola.
   const canCat = !g.book || managed.has(g.key);
-  const ownPockets = pockets.filter((p) => p.own !== false);
+  const ownPockets = pockets.filter((p) => p.own !== false && !p.tracked_only);
   const date = day === "custom" ? custom : jakarta(Number(day));
   const personalPockets = pockets.filter((p) => !p.book_id && p.own !== false && p.wallet === "personal");
   // Keluar: dibayar pakai uang pribadi (talangan). Masuk: diterima di kantong pribadi (uang usaha di tangan pribadi, SQL 071).
   const canAdvance = !preset.edit && (kind === "out" || kind === "in") && !!g.key && managed.has(g.key) && personalPockets.length > 0;
+  const loanTo = kind === "transfer" && category !== "tabung" && !!fromP && !!toP && personalPockets.some((p) => p.id === fromP) ? books.find((b) => managed.has(b.id) && b.id === pockets.find((p) => p.id === toP)?.book_id) : undefined;
+  // Usaha yang hanya dikelola: uang pribadi yang masuk hampir selalu ditagih kembali.
+  const loan = !!loanTo && (loanPick ? loanPick === "loan" : isEntrusted(loanTo));
   const tone = kind === "in" ? "text-success" : kind === "out" ? "text-brand" : "text-heading";
 
   if (state?.message)
@@ -449,6 +454,7 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
         <>
           <input type="hidden" name="pocket_id" value={category === "tabung" && !plus ? toP : fromP} />
           <input type="hidden" name="to_pocket_id" value={toP} />
+          {loan && <input type="hidden" name="as_loan" value="1" />}
         </>
       ) : (
         <>
@@ -505,7 +511,7 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
                 onClick={() => { setPocket(p.id); setPayPersonal(""); }}
                 className={`flex shrink-0 items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-sm font-semibold transition ${!payPersonal && pocket === p.id ? "border-brand bg-brand/5 text-heading" : "border-line text-ink hover:bg-paper"}`}
               >
-                <PocketBadge type={p.type} provider={p.provider} size={26} /> {p.name}
+                <PocketBadge type={p.type} provider={p.provider} size={26} /> {pocketName(p)}
               </button>
             ))}
             {personalPockets.map((p) => (
@@ -656,6 +662,20 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
               <>
                 <PocketPick label="Dari kantong:" list={from} value={fromP} onChange={(id) => { setFromP(id); if (id === toP) setToP(pockets.find((p) => p.id !== id)?.id ?? ""); }} always={category === MOVE.key} nameOf={nameOf} />
                 <PocketPick label="Ke kantong:" list={to} value={toP} onChange={setToP} always={category === MOVE.key} nameOf={nameOf} />
+                {loanTo && (
+                  <div className="mt-3">
+                    <p className="mb-1.5 text-xs font-medium text-muted">Uang ini modal atau pinjaman?</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {([["capital", "🌱 Modal", "Tidak ditagih kembali"], ["loan", "🤝 Pinjaman", "Nanti diganti ke saya"]] as const).map(([k, t, d]) => (
+                        <button key={k} type="button" aria-pressed={loan === (k === "loan")} onClick={() => setLoanPick(k)} className={`rounded-2xl border p-3 text-left transition ${loan === (k === "loan") ? "border-brand bg-brand/5" : "border-line hover:bg-paper"}`}>
+                          <span className="block text-sm font-semibold text-heading">{t}</span>
+                          <span className="block text-xs text-muted">{d}</span>
+                        </button>
+                      ))}
+                    </div>
+                    {loan && <p className="mt-2 rounded-xl bg-gold-soft/40 px-3 py-2 text-xs text-muted">{loanTo.name} berutang ke Anda sebesar ini. Belanja dari kas itu nanti dicatat pakai kantong {loanTo.name}, jadi tidak tertagih dua kali.</p>}
+                  </div>
+                )}
               </>
             );
           })()}

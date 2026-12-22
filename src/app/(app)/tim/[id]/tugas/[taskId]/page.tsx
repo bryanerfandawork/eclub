@@ -74,7 +74,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   const moneyRecords = money ? moneyAll : [];
   // Tabungan mimpi pemilik tidak ditanyakan lagi kalau pertanyaan uang aktivitas sudah aktif (tidak dobel).
   const askResult = owner && ws.kind === "company" && t.status === "done" && !t.result_state && !moneyActive;
-  const [dreams, pockets] = askResult ? await Promise.all([getDreams(), getPockets().then((l) => l.filter((p) => p.own !== false))]) : [[], []];
+  const [dreams, pockets] = askResult ? await Promise.all([getDreams(), getPockets().then((l) => l.filter((p) => p.own !== false && !p.tracked_only))]) : [[], []];
   const section = sections?.find((x) => x.id === t.section_id)?.name;
   const goal = goals.find((g) => g.id === t.goal_id)?.title;
   const late = isLate(t, today);

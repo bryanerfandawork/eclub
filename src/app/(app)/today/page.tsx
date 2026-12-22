@@ -1,3 +1,4 @@
+import { heldBalance } from "@/lib/pockets";
 import { getFlashback, getTlInvites } from "@/lib/linimasa-server";
 import { diaryFlashbackHint } from "@/lib/diary-server";
 import { FlashbackCard } from "@/components/linimasa/flashback";
@@ -671,7 +672,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
               <div className="mt-2 flex flex-wrap gap-2">
                 {shared.map((b) => (
                   <Link key={b.id} href={`/keuangan?b=${b.id}`} className="rounded-full bg-paper px-3 py-1.5 text-xs font-semibold text-heading hover:bg-gold-soft/50">
-                    {BOOK_EMOJI[b.kind]} {b.name}: {rupiah(fin.pockets.filter((p) => p.book_id === b.id).reduce((n, p) => n + p.balance, 0))}
+                    {BOOK_EMOJI[b.kind]} {b.name}: {rupiah(heldBalance(fin.pockets.filter((p) => p.book_id === b.id)))}
                   </Link>
                 ))}
               </div>

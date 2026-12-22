@@ -293,6 +293,20 @@ export const GUIDE: GuideArticle[] = [
     kw: "kas arisan rt iuran infaq bendahara pasangan keluarga partner",
   },
   {
+    id: "klaim", section: "keuangan", title: "Klaim uang pribadi ke usaha", plan: "mix", href: "/keuangan/klaim",
+    summary: "Sering bayar kebutuhan kantor atau top up kas pakai uang sendiri? Catat sebagai talangan atau pinjaman, lalu tagih lewat rekap.",
+    steps: ["Bayar langsung (misal listrik): Catat › Pengeluaran di buku usaha, \"Dibayar pakai\" pilih kantong pribadi.", "Top up kas usaha: Catat › Pindah dana › Tambah modal / top up kas usaha, lalu pilih Pinjaman.", "Belanja dari kas itu: catat pengeluaran pakai kantong usaha. Jangan ditagih lagi, karena sudah dihitung di top up.", "Top up lama yang tercatat modal: Keuangan › buku usaha › Uang pribadi saya, centang lalu Jadikan pinjaman.", "Sudah diganti? Tekan Kembalikan talangan."],
+    tip: "Gratis: catat dan lihat totalnya. Plus: rekap per periode, PDF, dan kirim lewat WhatsApp.",
+    kw: "klaim reimburse reimbursement ganti uang nombok nomboki top up kas pinjaman modal hutang utang usaha ke saya bos pemilik listrik",
+  },
+  {
+    id: "kantong-catatan", section: "keuangan", title: "Kantong yang hanya dicatat", plan: "free", href: "/keuangan/kantong",
+    summary: "Uang usaha masuk ke rekening yang tidak Anda pegang (misal rekening pemilik)? Tetap catat transaksinya tanpa menambah total uang.",
+    steps: ["Keuangan › buku usaha › Kelola kantong.", "Tekan Ubah di kantong itu (atau Tambah kantong).", "\"Uangnya Anda pegang?\" pilih Tidak, hanya dicatat, lalu Simpan.", "Pemilik mengirim uang ke kas usaha? Catat Pindah antar kantong, bukan pemasukan baru.", "Pemilik mengganti uang Anda? Tekan Kembalikan talangan, lalu pilih kantong pemilik."],
+    tip: "Omzet dan laba rugi tetap menghitung transaksinya. Angka kantong ini dari catatan, bukan saldo bank asli.",
+    kw: "kantong rekening pemilik bos orang lain tidak dipegang hanya dicatat total saldo salah pisah",
+  },
+  {
     id: "talangan", section: "keuangan", title: "Talangan & keuangan project", plan: "plus", href: "/keuangan/project",
     summary: "Belanja usaha pakai uang pribadi tercatat sebagai talangan. Uang jualan yang masuk ke rekening pribadi tetap masuk laporan usaha. Project klien dibayar bertahap tetap rapi.",
     steps: ["Belanja usaha pakai uang pribadi: catat pengeluaran di buku usaha, di Dibayar pakai pilih kantong pribadi. Nanti pilih Kembalikan talangan atau Jadikan modal.", "Uang usaha masuk ke rekening pribadi: catat pemasukan di buku usaha, di Diterima di pilih kantong pribadi. Nanti tekan Setor ke usaha (atau Anggap sudah saya ambil, khusus pemilik buku) di Kekayaan Bersih.", "Project: tab Keuangan di aktivitas Project (hanya pemilik)."],

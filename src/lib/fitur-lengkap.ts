@@ -146,10 +146,11 @@ export const FITUR_SECTIONS: FSection[] = [
     ],
     items: [
       { t: "Catat banyak sekaligus", d: "\"Bawang 5rb, cabe 10rb, bensin 50rb pakai OVO\" langsung jadi 3 catatan yang rapi.", tier: "Gratis" },
-      { t: "Kantong tunai, bank & e-wallet", d: "Saldo tiap kantong selalu terlihat, transfer antar kantong tercatat.", tier: "Gratis" },
+      { t: "Kantong tunai, bank & e-wallet", d: "Saldo tiap kantong selalu terlihat, transfer antar kantong tercatat. Rekening yang dipegang orang lain bisa hanya dicatat, tanpa menambah total uang Anda.", tier: "Gratis" },
       { t: "Kategori sendiri", d: "Buat kategori sesuai hidup Anda lengkap dengan ikon (Jajan anak, Jualan online), ganti nama, atau sembunyikan yang tidak dipakai. Gratis beberapa kategori, Plus tanpa batas.", tier: "Gratis + Plus" },
       { t: "Buku pribadi, usaha & keluarga", d: "Pisahkan uang usaha dari uang rumah tangga. Gratis 1 buku usaha, Plus tanpa batas.", tier: "Gratis + Plus" },
       { t: "Talangan & uang usaha di rekening pribadi", d: "Pakai uang pribadi untuk usaha? Tercatat sebagai talangan dan diingatkan untuk diganti. Pemasukan usaha di rekening pribadi bisa disetor ke usaha.", tier: "Gratis" },
+      { t: "Rekap klaim uang pribadi", d: "Sering nombok atau top up kas kantor? Rincian per bulan siap ditagihkan ke pemilik usaha lewat PDF atau WhatsApp, tanpa tertagih dua kali.", tier: "Plus" },
       { t: "Tagihan, cicilan & piutang", d: "Diingatkan sebelum jatuh tempo, lengkap dengan grafik 6 bulan.", tier: "Gratis + Plus" },
       { t: "Kas bersama", d: "Kas kantor, RT, arisan, infaq masjid: beberapa orang mencatat di buku yang sama.", tier: "Plus" },
       { t: "Kekayaan bersih", d: "Emas, saham, kripto, properti dikurangi utang. Lihat kekayaan Anda tumbuh tiap bulan.", tier: "Plus" },

@@ -5,6 +5,7 @@ import { createClient } from "./supabase/server";
 import { getAccount, isAdmin } from "./plans";
 import { getBooks, getPockets } from "./finance-server";
 import { getMe } from "./me";
+import { heldBalance } from "./pockets";
 import { KINDS, groupOf, nowValue, type Asset } from "./networth";
 import { SOURCE_LABEL, cryptoPrice, goldPrice, stockPrice } from "./prices";
 import { getProjectDue } from "./project-money-server";
@@ -122,7 +123,7 @@ async function getNetWorthRaw(): Promise<NetWorth> {
   const [pockets, books, adv, held, { assets }, due] = await Promise.all([getPockets(), getBooks(), getAdvances(), getHolds(), getAssets(), getProjectDue()]);
   const mine = new Set(books.filter((b) => b.mine && b.kind === "business" && !b.managed).map((b) => b.id));
   const cash = pockets.filter((p) => !p.book_id && p.own !== false).reduce((n, p) => n + p.balance, 0);
-  const bizCash = pockets.filter((p) => p.book_id && mine.has(p.book_id)).reduce((n, p) => n + p.balance, 0);
+  const bizCash = heldBalance(pockets.filter((p) => p.book_id && mine.has(p.book_id)));
   const receivable = [...adv.values()].reduce((n, v) => n + v, 0);
   const sum = (g: string) => assets.filter((a) => groupOf(a) === g).reduce((n, a) => n + nowValue(a), 0);
   const invest = sum("invest");

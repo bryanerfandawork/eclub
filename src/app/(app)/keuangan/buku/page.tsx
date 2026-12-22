@@ -1,3 +1,4 @@
+import { heldBalance } from "@/lib/pockets";
 import { BookLinksForm } from "@/components/team/task-money";
 import Link from "next/link";
 import { ChevronLeft, ShieldCheck } from "lucide-react";
@@ -96,7 +97,7 @@ export default async function BukuPage({ searchParams }: { searchParams: Promise
                   </Link>
                 </div>
                 <p className="mt-1 text-sm text-muted">
-                  {list.length} kantong · saldo {rupiah(list.reduce((n, p) => n + p.balance, 0))}
+                  {list.length} kantong · saldo {rupiah(heldBalance(list))}
                 </p>
                 {b.workspace_id && (
                   <Link href={`/tim/${b.workspace_id}`} className="mt-2 inline-flex items-center gap-1 rounded-full bg-paper px-3 py-1 text-xs font-semibold text-brand">
