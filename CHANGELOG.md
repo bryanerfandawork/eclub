@@ -4,6 +4,9 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.31.0 - 2026-12-22
+- Urutan setup (tanpa SQL; Ridha): langkah 1 kembali Mimpi untuk semua, lalu Cek Posisi, Kenali EClub. "Mau mulai dari mana?" (`/pilih-awal`) ditanya setelah setup selesai: `BirthOverlay` (prop `askStart`, dari `getStartChoice() === null`) membuka `/pilih-awal` setelah Teman Tumbuh lahir. `/dashboard` tidak lagi mengarahkan ke `/pilih-awal` sebelum setup. Kompatibilitas v0.29.0: bila member sudah memilih dan item langkah 1 versi lama selesai (mis. `finance`), `done.dream` dianggap selesai. Link "Ganti pilihan" di `/journey` tampil setelah setup. Pusat Informasi, WA sambutan, FAQ landing, `fitur-lengkap.ts` disesuaikan.
+
 ## 0.30.0 - 2026-12-22
 - Kebiasaan + Tantangan satu tempat di `/tantangan` (Ridha, tanpa SQL): bagian "Kebiasaan tetap" (`#kebiasaan`) dengan centang, ubah, arsip, dan "Jadikan tantangan". `/rutinitas` tinggal Aktivitas + tautan, keluar dari menu. Di Hari ini kebiasaan menempel di bawah kartu Tantangan. Satu hal tidak tampil dua kali (`steadyHabits`), batas paket memakai `countHabits`.
 - Tantangan selesai: pilihan utama "Jadikan kebiasaan tetap" (`review.kept`). Tantangan ibadah tetap bertanda `from_challenge` setelah jadi kebiasaan supaya tidak masuk momen otomatis Linimasa. Kebiasaan tetap yang dijalani ulang sebagai tantangan tidak ikut terarsip saat dihentikan.

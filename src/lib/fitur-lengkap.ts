@@ -39,7 +39,7 @@ export const FITUR_SECTIONS: FSection[] = [
       { src: "journey", cap: "Perjalanan 5 Langkah SEF" },
     ],
     items: [
-      { t: "Mulai 3 langkah + contoh mimpi", d: "Setelah daftar cukup pilih mau mulai dari mana (keuangan, tim, usaha, mimpi, atau kebiasaan), EClub langsung membuka bagian itu. Setup ±7 menit; contoh mimpi (umroh, usaha, rumah…) dengan langkah kecil siap pakai. Isian lain boleh nanti.", tier: "Gratis" },
+      { t: "Mulai 3 langkah + contoh mimpi", d: "Setup ±7 menit: tulis mimpi dari contoh (umroh, usaha, rumah…) dengan langkah kecil siap pakai, Cek Posisi, Kenali EClub. Lalu pilih mau mulai dari mana (keuangan, tim, usaha, mimpi, atau kebiasaan), EClub langsung membuka bagian itu. Isian lain boleh nanti.", tier: "Gratis" },
       { t: "Dream Planner", d: "Mimpi diubah jadi target uang, tanggal, dan langkah-langkah kecil yang jelas.", tier: "Gratis" },
       { t: "Tabungan mimpi di kantong", d: "Tandai uang di kantong untuk mimpi tertentu. Progres mimpi naik sendiri setiap kali menabung.", tier: "Gratis" },
       { t: "Mimpi Bersama", d: "Liburan bareng sahabat atau umrah sekeluarga: tiap orang catat setorannya, semua lihat siapa sudah menabung berapa, plus saran patungan adil per bulan.", tier: "Gratis + Plus" },

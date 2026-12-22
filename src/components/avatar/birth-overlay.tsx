@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { markBorn } from "@/app/actions/avatar";
 import { TemanTumbuh } from "./teman-tumbuh";
 import type { AvatarConfig } from "@/lib/avatar";
@@ -12,7 +13,8 @@ const COLORS = ["#D4A53A", "#8B2220", "#F3EDE4", "#E07A3F", "#2F4A3A"];
  * Momen "Teman Tumbuh lahir" (sekali saja, setelah setup awal selesai):
  * layar gelap → terang, avatar bangun, menyapa, lalu tombol Mulai Perjalanan ke peta.
  */
-export function BirthOverlay({ a, first }: { a: AvatarConfig; first: string }) {
+export function BirthOverlay({ a, first, askStart = false }: { a: AvatarConfig; first: string; askStart?: boolean }) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(a.name);
   const [pending, start] = useTransition();
@@ -31,7 +33,9 @@ export function BirthOverlay({ a, first }: { a: AvatarConfig; first: string }) {
       } catch {}
       await markBorn(name).catch(() => null);
       setOpen(false);
-      document.getElementById("peta")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      // Setelah lahir: tanya sekali "Mau mulai dari mana?" (belum pernah memilih).
+      if (askStart) router.push("/pilih-awal");
+      else document.getElementById("peta")?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
   const shown = { ...a, name: name.trim() || a.name };
   return (
