@@ -2,6 +2,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { buildIcs } from "@/lib/calendar";
 import { SITE } from "@/lib/share";
 import type { Agenda } from "@/lib/agenda-shared";
+import { addDays } from "@/lib/reminder";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -44,6 +45,13 @@ export async function GET(req: Request, { params }: { params: Promise<{ file: st
       ids.length ? admin.from("agenda").select("*").in("id", ids).gte("starts_at", from).lt("starts_at", to) : Promise.resolve({ data: [] }),
     ]);
     list = [...((own ?? []) as Agenda[]), ...((inv ?? []) as Agenda[]).map((a) => ({ ...a, note: "Undangan acara di EClub" }))];
+  }
+  // Jatuh tempo dari menu Pengingat (SQL 118) sebagai acara seharian.
+  if (allowed) {
+    const { data: rem } = await admin.from("reminders").select("id, title, emoji, due_date").eq("user_id", uid).eq("status", "active").limit(300);
+    for (const r of (rem ?? []) as { id: string; title: string; emoji: string; due_date: string }[]) {
+      list.push({ id: r.id, title: `${r.emoji} ${r.title}`, starts_at: `${r.due_date}T00:00:00+07:00`, ends_at: `${addDays(r.due_date, 1)}T00:00:00+07:00`, all_day: true, note: "Pengingat EClub", link: `/pengingat/${r.id}`, updated_at: new Date().toISOString() } as unknown as Agenda);
+    }
   }
   return new Response(buildIcs(list, SITE), {
     headers: { "content-type": "text/calendar; charset=utf-8", "cache-control": "private, max-age=300", "content-disposition": 'inline; filename="eclub.ics"' },

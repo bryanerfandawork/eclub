@@ -122,6 +122,8 @@ export const BACKUP_PARTS: BackupPart[] = [
       { table: "daily_targets", sheet: "Target Jualan", by: [{ own: "user_id" }] },
       { table: "habits", sheet: "Kebiasaan", by: [{ own: "user_id" }], order: "created_at" },
       { table: "habit_logs", sheet: "Centang Kebiasaan", by: [{ own: "user_id" }], order: "log_date" },
+      { table: "reminders", sheet: "Pengingat", by: [{ own: "user_id" }], order: "due_date" },
+      { table: "reminder_logs", sheet: "Riwayat Pengingat", by: [{ own: "user_id" }], order: "created_at" },
       { table: "challenges", sheet: "Tantangan", by: [{ own: "user_id" }], order: "created_at" },
       { table: "challenge_logs", sheet: "Laporan Tantangan", by: [{ own: "user_id" }], order: "log_date" },
       { table: "gratitude_entries", sheet: "Syukur", by: [{ own: "user_id" }], order: "created_at" },

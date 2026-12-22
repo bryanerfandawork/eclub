@@ -151,6 +151,15 @@ export default async function BisnisPage() {
         )}
       </section>
 
+      <Link href="/pengingat?usaha=1" className="card mt-4 flex items-center gap-3 p-4 text-sm hover:border-gold">
+        <span className="text-2xl">🔔</span>
+        <span className="min-w-0 flex-1">
+          <b className="block text-heading">Pengingat usaha</b>
+          <span className="text-muted">Sewa tempat, domain, izin, pajak, dan tanggal gajian.</span>
+        </span>
+        <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
+      </Link>
+
       {summary && (
         <section className="card mt-5 p-5">
           <div className="flex items-center justify-between">

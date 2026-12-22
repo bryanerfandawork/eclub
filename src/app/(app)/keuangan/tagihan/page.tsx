@@ -58,6 +58,9 @@ export default async function TagihanPage({ searchParams }: { searchParams: Prom
       </Link>
       <PageHeader eyebrow="Keuangan" title="Tagihan & Piutang" desc="Cicilan, pinjaman, kartu kredit/paylater, dan uang yang Anda pinjamkan. EClub mengingatkan sebelum jatuh tempo." action={<AskAi mode="coach" q="Buatkan rencana pelunasan tagihan saya: mana yang dilunasi dulu, berapa per bulan, dan kapan perkiraan lunas.">Rencana pelunasan AI</AskAi>} />
 
+      <p className="mb-3 text-sm text-muted">
+        Langganan, pajak, atau dokumen (bukan utang)? Pakai <Link href="/pengingat" className="font-semibold text-brand">Pengingat</Link>.
+      </p>
       {!ready && <section className="card mb-4 p-5 text-sm text-muted">Fitur ini aktif setelah pembaruan database (SQL 032 dan 037) dijalankan.</section>}
 
       <section className="grid grid-cols-2 gap-3">

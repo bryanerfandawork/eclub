@@ -229,6 +229,7 @@ export default async function Home() {
     "Game Doa & Afirmasi lengkap: dzikir 33x, doa harian, main dengan suara atau tasbih digital, semua permainan & level + Laporan Amalan",
     "Diary + Halaman Kreatif tanpa batas: gambar dengan stabilo, crayon & kuas, ratusan warna, stiker, selotip hias, potongan kertas & foto, lalu pamerkan ke Linimasa/Komunitas",
     "Mimpi Bersama: ajak teman/keluarga menabung untuk liburan atau umrah bareng, tiap orang catat setorannya",
+    "Pengingat berulang tanpa batas: langganan, pajak, SIM, sewa. Diingatkan sejak H-30 sampai ditekan Selesai, uangnya langsung tercatat",
     "Mimpi, rencana harian & kebiasaan tanpa batas",
     "Tes Gaya Diri, 8 Wheel Entrepreneur & CV otomatis (PDF)",
     "Catatan rapat yang langsung jadi tugas, timer kerja & presensi (diingatkan kalau lupa dimatikan)",
@@ -245,6 +246,7 @@ export default async function Home() {
   ];
 
   const FREE_LIST = [
+    ...(lim("reminder") === 0 ? [] : [`Pengingat berulang${lim("reminder") ? `: ${lim("reminder")} pengingat` : ""}, diingatkan pada hari H (pajak, langganan, dokumen)`]),
     "Tampilan simpel, mudah untuk pemula",
     `Teman Tumbuh, misi harian, poin & lencana`,
     `Mimpi (${lim("dreams")}) & Cek Posisi`,
@@ -265,6 +267,7 @@ export default async function Home() {
     { q: "Apakah versi gratis benar-benar bisa dipakai?", a: `Ya, gratis selamanya dan tanpa kartu kredit: Teman Tumbuh dengan misi & poin, Mimpi, Cek Posisi, Hari ini (rencana, kebiasaan, syukur), Diary rahasia berkunci PIN, catat keuangan cukup diketik seperti chat, Aktivitas sendiri, Rapor Mingguan, Kartu Member, dan kelas gratis. Anda juga bisa ${freeProjText ? `membuat ${freeProjText} dan ` : ""}ikut aktivitas & acara yang mengundang Anda. Menunya sengaja dibuat simpel. Saat upgrade, menu lengkap muncul sendiri dan data tetap aman.` },
     ...(dayPrice ? [{ q: "Kenapa bisa semurah itu?", a: `Karena satu aplikasi menggantikan banyak langganan. Plus tahunan ${rupiah(yearly)} per tahun${dayNote}, kalau dibagi 365 hari hanya ${rupiah(dayPrice)} per hari${dayPrice < PARKIR_MOTOR ? ", lebih murah dari sekali bayar parkir motor" : ""}. Anggota tim, pasangan, dan staf yang Anda ajak cukup memakai akun gratis.` }] : []),
     { q: "Apakah EClub hanya untuk pengusaha?", a: "Tidak. EClub untuk siapa saja yang ingin bertumbuh: mahasiswa, karyawan, ibu rumah tangga, pengurus pengajian, freelancer, maupun pemilik usaha. Yang kami latih adalah pola pikir entrepreneur, dan kendaraannya bisa karier, usaha, investasi, atau gabungannya." },
+    { q: "Bagaimana EClub mengingatkan pajak dan langganan?", a: `Di menu Pengingat, catat sekali: internet, listrik, BPJS, pajak kendaraan, SIM, sewa, domain, atau apa saja, lalu pilih ulangannya. Setelah beres, tekan Selesai: uangnya tercatat di Keuangan dari rekening yang Anda pilih dan jadwal berikutnya dibuat. Utang dan cicilan tetap di Tagihan & Piutang, dan otomatis terlihat di Pengingat. Gratis: 1 pengingat, diingatkan pada hari H. Plus: tanpa batas, sejak H-30, diulang sampai selesai.${ai ? " Pro AI: isi lewat kalimat atau foto, dan ikut ringkasan pagi WhatsApp." : ""}` },
     { q: "Apa itu Teman Tumbuh?", a: `Avatar kartun Anda di EClub. Setiap laporan harian (rencana, kebiasaan, syukur, lapor uang) jadi makanannya. Setiap kali diberi makan, avatar berterima kasih dengan kata-kata yang selalu berbeda, dan ekspresinya makin ceria sampai paling bahagia saat 4 laporan lengkap. Anda juga bisa bercerita ke avatar: ia membalas dengan empati, dan (Plus) ceritanya langsung jadi isian laporan. Ada 3 misi kecil setiap hari (diam dulu selama Anda menjalani tantangan, hadiahnya tetap bisa diambil), poin, peti hadiah, level, lencana, dan Musim tiap 3 bulan. Avatar tumbuh dalam 12 tahap, dari bayi sampai sesepuh bijak, mengikuti konsistensi dan kemajuan mimpi Anda. Bolong sehari? Tidak apa-apa: targetnya ${WEEK_TARGET} dari 7 hari dengan ${WEEK_LIBUR} jatah libur. Avatar bergerak sendiri dan bisa Anda gerakkan; geser kartunya untuk melihat Kartu Karakter.. Ada juga Game Doa & Afirmasi: ucapkan dzikir, doa, atau afirmasi, dan avatar ikut bermain. Plus membuka seluruh peta, gerakan salto/joget/terbang, Layar Mulai Hari, tukar poin di Toko Avatar, dan Tukar Koleksi antar member. Poin tidak bisa dibeli dengan uang dan tidak bisa diuangkan, jadi semuanya hasil konsisten.` },
     { q: "Apa itu Mimpi Bersama?", a: `Mimpi yang diwujudkan bareng teman atau keluarga, misalnya liburan bersama sahabat, umrah sekeluarga, atau kado patungan. Pemilik mimpi mengajak lewat username (bisa lebih dari satu orang). Setelah menerima ajakan, tiap orang mencatat setorannya sendiri: berapa, disimpan di rekening atau kantong mana, dan catatannya. Semua bisa melihat siapa sudah menabung berapa, total terkumpul, saran patungan adil per orang per bulan, dan mencentang langkah bersama. Bila memilih kantong sendiri, uangnya ikut ditandai di Keuangan, dan semua orang dikabari lewat notifikasi setiap ada setoran. Gratis: bisa diajak dan ikut menabung. Plus: mengajak sampai 10 teman per mimpi.${ai ? " Pro AI: tanpa batas + saran patungan dari AI." : ""}` },
     { q: "Siapa yang perlu Plus di Aktivitas?", a: `Aktivitas sendiri gratis untuk semua. Begitu butuh bantuan orang lain, tekan Ajak tim (Plus). Hanya pembuatnya yang perlu Plus: anggota, asisten, dan tamu undangan cukup akun gratis, tetap bisa mengerjakan tugas, menyalakan timer kerja, kirim bukti, dan ikut rapat. Unduh laporan PDF/PowerPoint khusus akun Plus (biasanya pemimpin timnya). Plus tahunan hingga ${teamY} anggota per aktivitas, bulanan hingga ${teamM}. Mimpi, keuangan, dan kebiasaan pribadi anggota tetap tidak terlihat.` },
@@ -498,6 +501,40 @@ export default async function Home() {
               <span className="rounded-xl bg-white/10 px-2 py-2">🔔 Cicilan motor<br /><b className="text-gold">3 hari lagi</b></span>
               <span className="rounded-xl bg-white/10 px-2 py-2">📊 Laba bulan ini<br /><b className="text-gold">+Rp4,2 jt</b></span>
             </div>
+          </div>
+        }
+      />
+
+      {/* 3b2. Pengingat berulang */}
+      <Flagship
+        id="pengingat"
+        eyebrow="Baru · Pengingat"
+        title={<>Sering baru ingat setelah kena denda? <span className="text-brand">EClub yang mengingat.</span></>}
+        desc="Catat sekali: internet, listrik, BPJS, pajak kendaraan, SIM, sewa, domain. Saat beres, satu ketukan mencatat uangnya dan membuat jadwal berikutnya."
+        points={[
+          { t: "1 pengingat, diingatkan pada hari H", tier: "Gratis" },
+          { t: "Tanpa batas, diingatkan sejak H-30 dan diulang sampai ditekan Selesai", tier: "Plus" },
+          { t: "Harian sampai tahunan, atau custom (tiap 3 bulan, tiap 5 tahun)", tier: "Gratis + Plus" },
+          { t: "Selesai langsung tercatat di Keuangan, dari rekening atau kantong pilihan", tier: "Gratis" },
+          ...(ai ? [{ t: "Isi lewat kalimat atau foto STNK, dan ikut ringkasan pagi WhatsApp", tier: "Pro AI" as Tier }] : []),
+        ]}
+        cta={{ href: "/daftar", label: "Pasang pengingat pertama" }}
+        visual={
+          <div className="space-y-2.5 rounded-3xl bg-brand p-5 text-sm shadow-lift sm:p-6">
+            {[
+              ["🌐", "Internet rumah", "Rp350.000 · bulanan", "3 hari lagi"],
+              ["🛵", "Pajak motor", "Rp275.000 · tahunan", "H-24"],
+              ["🔗", "Domain toko", "Rp180.000 · tahunan", "Nanti"],
+            ].map(([e, t, d, w]) => (
+              <div key={t} className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3">
+                <span className="text-xl">{e}</span>
+                <span className="min-w-0 flex-1">
+                  <b className="block text-heading">{t}</b>
+                  <span className="text-xs text-muted">{d}</span>
+                </span>
+                <span className="shrink-0 rounded-full bg-gold-soft px-2.5 py-1 text-xs font-semibold text-heading">{w}</span>
+              </div>
+            ))}
           </div>
         }
       />

@@ -722,3 +722,10 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Satu tantangan = satu baris `habits` dengan `from_challenge`. Fitur baru yang menampilkan / menghitung kebiasaan harus memutuskan apakah baris ini ikut (daftar & batas paket: tidak; laporan harian & skor: ya).
 - Tantangan TIDAK memberi poin harian tambahan dan tidak pernah tampil di Papan Juara / Linimasa.
 - Hanya ada SATU jenis Tantangan (Ridha, 22 Des). Jangan membuat kartu atau jenis Tantangan kedua; hal tentang satu mimpi ada di `/goals/[id]`.
+
+## Menu Pengingat (22 Des, v0.32.0, SQL 118_pengingat)
+- Keputusan Ridha: menu sendiri (bukan bagian Tagihan), karena intinya pengingat. Gratis 1 pengingat, diingatkan hari H saja; selain itu berbayar. Kunci paket: `reminder` (jumlah), `reminder_smart` (H-x, diulang, custom, jam, kategori, usaha).
+- Batas supaya tidak tumpang tindih: utang/cicilan = Tagihan & Piutang (hanya DITAMPILKAN di Pengingat, pengingatnya tetap dari `debt-reminders`), janji berjam = Acara, kebiasaan = Tantangan, kerja tim = Tugas Rutin.
+- Aturan murni `lib/reminder.ts`; kirim `lib/reminder-send.ts` (tiap 5 menit via `api/cron/acara`, sekali sehari per pengingat, `reminder_sent`). Selesai = `reminder_logs` unik per jatuh tempo, lalu uang lewat `saveTx` yang sama dengan form Catat.
+- Belum: PDF panduan pengguna dan marketing brief belum memuat Pengingat. Next SQL = 119.
+
