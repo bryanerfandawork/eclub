@@ -115,11 +115,11 @@ export const BACKUP_PARTS: BackupPart[] = [
     key: "harian",
     title: "Hari ini & kebiasaan",
     emoji: "✅",
-    desc: "Rencana harian, target harian, kebiasaan & centangnya, tantangan & laporannya, syukur, amalan",
+    desc: "Rencana harian, target jualan, kebiasaan & centangnya, tantangan & laporannya, syukur, amalan",
     file: "04 Harian",
     tables: [
       { table: "daily_actions", sheet: "Rencana Harian", by: [{ own: "user_id" }], order: "action_date" },
-      { table: "daily_targets", sheet: "Target Harian", by: [{ own: "user_id" }] },
+      { table: "daily_targets", sheet: "Target Jualan", by: [{ own: "user_id" }] },
       { table: "habits", sheet: "Kebiasaan", by: [{ own: "user_id" }], order: "created_at" },
       { table: "habit_logs", sheet: "Centang Kebiasaan", by: [{ own: "user_id" }], order: "log_date" },
       { table: "challenges", sheet: "Tantangan", by: [{ own: "user_id" }], order: "created_at" },

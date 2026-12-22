@@ -12,7 +12,7 @@ export const metadata = {
 
 const OFFERS = [
   { icon: GraduationCap, title: "Program bersama kampus", text: "Pelatihan kewirausahaan dan pengembangan diri untuk mahasiswa, inkubator, atau mata kuliah, dengan materi Sustainable Entrepreneur Framework." },
-  { icon: Users, title: "Pengabdian & UMKM binaan", text: "Workshop untuk UMKM dampingan dosen atau komunitas: mimpi jadi target harian, catat keuangan, dan sistem usaha sederhana." },
+  { icon: Users, title: "Pengabdian & UMKM binaan", text: "Workshop untuk UMKM dampingan dosen atau komunitas: mimpi jadi target jualan harian, catat keuangan, dan sistem usaha sederhana." },
   { icon: Mic, title: "Pembicara seminar & webinar", text: "Undang tim EClub mengisi seminar, kuliah umum, atau webinar dengan topik spark, keuangan usaha, dan kebiasaan bertumbuh." },
   { icon: Handshake, title: "In-house training & kemitraan", text: "Pelatihan untuk tim kantor atau instansi, serta kemitraan program jangka panjang. Peserta bisa langsung praktik di aplikasi EClub." },
 ];

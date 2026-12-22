@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useActionState } from "@/lib/action-state";
-import { Archive, Pencil } from "lucide-react";
-import { addHabit, archiveHabit, updateHabit } from "@/app/actions/habits";
+import Link from "next/link";
+import { Archive, Check, Pencil } from "lucide-react";
+import { addHabit, archiveHabit, toggleHabit, updateHabit } from "@/app/actions/habits";
 import { addWork } from "@/app/actions/works";
 import { notifySaved } from "@/components/step-bar";
 import { SubmitButton } from "@/components/submit-button";
@@ -73,15 +74,15 @@ export function AddWork({ existing, dreams, ideas }: { existing: string[]; dream
 
 const EMOJIS = ["✅", "🙏", "📖", "🏃", "💧", "💰", "📞", "📱", "😴", "🧘", "🥗", "✍️"];
 
-export function AddHabit({ existing, dreams, ideas }: { existing: string[]; dreams: Dream[]; ideas: [string, string][] }) {
+export function AddHabit({ existing, dreams, ideas, closed = false }: { /** Mulai dalam keadaan tertutup walau belum ada kebiasaan. */ closed?: boolean; existing: string[]; dreams: Dream[]; ideas: [string, string][] }) {
   const [state, action] = useActionState<FormState, FormData>(safe(addHabit), {});
   const [name, setName] = useState("");
   const [emoji, setEmoji] = useState("✅");
-  const [open, setOpen] = useState(existing.length === 0);
+  const [open, setOpen] = useState(!closed && existing.length === 0);
   if (!open)
     return (
       <button type="button" onClick={() => setOpen(true)} className="mt-3 w-full rounded-xl border border-dashed border-line py-3 text-sm font-semibold text-muted hover:border-gold hover:text-heading">
-        + Tambah kebiasaan
+        + Tambah kebiasaan tetap
       </button>
     );
   return (
@@ -128,8 +129,8 @@ export function AddHabit({ existing, dreams, ideas }: { existing: string[]; drea
 
 type Habit = { id: string; name: string; emoji: string; dream_id?: string | null };
 
-/** Satu baris kebiasaan: ubah (nama, ikon, mimpi) atau arsipkan. Riwayat centang tetap tersimpan. */
-export function HabitRow({ habit, dreams }: { habit: Habit; dreams: Dream[] }) {
+/** Satu baris kebiasaan tetap: centang hari ini, ubah (nama, ikon, mimpi), jadikan tantangan, atau arsipkan. Riwayat centang tetap tersimpan. */
+export function HabitRow({ habit, dreams, done, today, challenge }: { habit: Habit; dreams: Dream[]; done: boolean; today: string; /** Alamat untuk menjadikannya tantangan. */ challenge?: string | null }) {
   const [state, action] = useActionState<FormState, FormData>(safe(updateHabit), {});
   const [edit, setEdit] = useState(false);
   const [emoji, setEmoji] = useState(habit.emoji);
@@ -168,10 +169,22 @@ export function HabitRow({ habit, dreams }: { habit: Habit; dreams: Dream[] }) {
 
   return (
     <li className="flex items-center gap-3 rounded-2xl border border-line p-3">
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-paper text-xl">{habit.emoji}</span>
+      <form action={toggleHabit}>
+        <input type="hidden" name="id" value={habit.id} />
+        <input type="hidden" name="date" value={today} />
+        <input type="hidden" name="done" value={done ? "1" : "0"} />
+        <button aria-pressed={done} aria-label={done ? `Batalkan centang ${habit.name}` : `Centang ${habit.name} hari ini`} className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-xl ${done ? "bg-success text-white" : "bg-paper hover:ring-1 hover:ring-gold"}`}>
+          {done ? <Check className="h-5 w-5" strokeWidth={3} /> : habit.emoji}
+        </button>
+      </form>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold text-heading">{habit.name}</span>
-        <span className="block truncate text-xs text-muted">{dreamTitle ? `✨ ${dreamTitle}` : "Kebiasaan umum"}</span>
+        {dreamTitle && <span className="block truncate text-xs text-muted">✨ {dreamTitle}</span>}
+        {challenge && (
+          <Link href={challenge} className="block text-xs font-semibold text-brand">
+            Jadikan tantangan ›
+          </Link>
+        )}
       </span>
       <button type="button" onClick={() => setEdit(true)} className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-paper hover:text-brand" aria-label="Ubah" title="Ubah">
         <Pencil className="h-4 w-4" />

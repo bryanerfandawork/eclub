@@ -17,6 +17,7 @@ import { AskAi } from "@/components/ai/ask-ai";
 import { ProTeaser } from "@/components/ai/pro-teaser";
 import { aiConfigured } from "@/lib/ai";
 import { getAccount, isAdmin } from "@/lib/plans";
+import { getChallengeWeek } from "@/lib/challenge-server";
 import { getLastReview } from "@/lib/overview-server";
 import { tanggalPendek } from "@/lib/format";
 
@@ -42,12 +43,12 @@ const RHYTHM = [
     when: "Setiap bulan · 10 menit",
     title: "Progres bulanan",
     body: "Lihat grafik progres sebulan, lalu perbarui langkah 2 sampai 4 bila ada yang berubah: penghasilan, rencana income, pekerjaan, atau kebiasaan. Tiap 3 bulan, ulangi tes 8 Wheel.",
-    links: [["Lihat progres 30 hari", "#progres"], ["Atur rutinitas", "/rutinitas"], ["Kelas berikutnya", "/learn"]],
+    links: [["Lihat progres 30 hari", "#progres"], ["Atur tantangan & kebiasaan", "/tantangan"], ["Kelas berikutnya", "/learn"]],
   },
 ];
 
 export default async function EvaluasiPage() {
-  const [stats, ritme, acc] = await Promise.all([getProgressStats(), getAssessmentResults(RITME_KEY, 1), getAccount()]);
+  const [stats, ritme, acc, week] = await Promise.all([getProgressStats(), getAssessmentResults(RITME_KEY, 1), getAccount(), getChallengeWeek()]);
   const proAi = aiConfigured() && (acc.tier === "pro" || isAdmin(acc.role));
   const ready = ritme.length > 0;
   let syukur = 0;
@@ -156,6 +157,34 @@ export default async function EvaluasiPage() {
           </Link>
         ))}
       </div>
+      {week.length > 0 && (
+        <section className="card mt-5 p-5 lg:p-6">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 className="font-bold text-heading">Tantanganmu minggu ini</h2>
+            <Link href="/tantangan" className="text-xs font-semibold text-brand">
+              Semua ›
+            </Link>
+          </div>
+          <ul className="mt-2 divide-y divide-line">
+            {week.map((w) => (
+              <li key={w.id}>
+                <Link href={`/tantangan/${w.id}`} className="flex items-center gap-3 py-3 text-sm">
+                  <span className="text-2xl">{w.emoji}</span>
+                  <span className="min-w-0 flex-1">
+                    <b className="block truncate text-heading">{w.title}</b>
+                    <span className="block truncate text-xs text-muted">
+                      {w.total} dari {w.goal} hari{w.dream ? ` · ✨ ${w.dream}` : ""}
+                    </span>
+                  </span>
+                  <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${w.done >= w.days ? "bg-success/10 text-success" : "bg-paper text-heading"}`}>
+                    {w.done}/{w.days} hari
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section id="progres" className="card mt-5 scroll-mt-24 p-5 lg:p-6">
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="font-bold text-heading">Progres 30 hari</h2>
@@ -199,8 +228,8 @@ export default async function EvaluasiPage() {
               {[
                 ["Perbarui penghasilan & pengeluaran", "/income"],
                 ["Perbarui rencana income", "/rencana"],
-                ["Perbarui target harian", "/target"],
-                ["Perbarui aktivitas & kebiasaan", "/rutinitas"],
+                ["Perbarui target jualan", "/target"],
+                ["Atur tantangan & kebiasaan", "/tantangan"],
                 ["Cek saldo kantong & tabungan mimpi", "/keuangan"],
                 ["Cek tugas & progres tim", "/tim"],
               ].map(([l, h]) => (

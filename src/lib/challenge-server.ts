@@ -9,7 +9,7 @@ import type { Place } from "./prayer";
 import { posOfRegency } from "./regency-pos";
 import { aiConfigured } from "./ai";
 import { type Review, type ReviewAi, type ReviewLog } from "./challenge-review";
-import { TEMPLATES, addDays, withPrayer, type Challenge } from "./challenge";
+import { TEMPLATES, addDays, countedHabits, scheduled, withPrayer, type Challenge } from "./challenge";
 
 export type ChallengeState = {
   /** false = SQL 116 belum dijalankan. */
@@ -59,6 +59,15 @@ export const getChallenges = cache(async (): Promise<ChallengeState> => {
   return { ready: true, items, place, remindReady: "place" in d, push: d.push === true, best: Number(d.best ?? 0), avatar: parseAvatar(d.avatar, d.gender === "L" || d.gender === "P" ? d.gender : null), day };
 });
 
+/** Jumlah Kebiasaan yang dihitung di batas paket. Dipakai saat menambah kebiasaan dan saat tantangan selesai dijadikan kebiasaan. */
+export async function countHabits(db: Awaited<ReturnType<typeof createClient>>): Promise<number> {
+  const [h, c] = await Promise.all([
+    db.from("habits").select("*").eq("archived", false),
+    db.from("challenges").select("habit_id, status").or("status.in.(active,paused),and(status.eq.done,celebrated_at.is.null)"),
+  ]);
+  return countedHabits((h.data ?? []) as { id: string; from_challenge?: boolean }[], (c.data ?? []) as { habit_id: string | null; status: string }[]).length;
+}
+
 export type ChallengeLimits = { max: number | null; days: number | null; custom: boolean; /** Jam pengingat per tantangan. Lebih dari 1 = juga boleh diingatkan sebelum waktu sholat. */ remind: number };
 
 /** Batas paket (Admin > Paket): jumlah bersamaan, lama maksimal, boleh buat sendiri. Admin = tanpa batas. */
@@ -68,6 +77,27 @@ export const getChallengeLimits = cache(async (): Promise<ChallengeLimits> => {
   if (isAdmin(acc.role)) return { max: null, days: null, custom: true, remind: 3 };
   return { max, days, custom: custom !== 0, remind: Math.min(3, Math.max(1, remind ?? 3)) };
 });
+
+export type ChallengeWeek = { id: string; emoji: string; title: string; dream: string | null; /** Hari terisi dari hari berjadwal, 7 hari terakhir. */ done: number; days: number; total: number; goal: number };
+
+/** Tantangan yang berjalan dalam 7 hari terakhir, untuk Rapor Mingguan. */
+export async function getChallengeWeek(): Promise<ChallengeWeek[]> {
+  const st = await getChallenges();
+  const live = st.items.filter((c) => c.status !== "paused");
+  if (!live.length) return [];
+  const from = addDays(st.day, -6);
+  let logs: { challenge_id: string; log_date: string }[] = [];
+  if (!isDemoMode) {
+    const supabase = await createClient();
+    const { data } = await supabase.from("challenge_logs").select("challenge_id, log_date").eq("done", true).gte("log_date", from).in("challenge_id", live.map((c) => c.id));
+    logs = data ?? [];
+  }
+  return live.map((c) => {
+    const days = Array.from({ length: 7 }, (_, i) => addDays(from, i)).filter((d) => d >= c.start_date && scheduled(c, d)).length;
+    const done = isDemoMode ? Math.min(6, c.done_count) : logs.filter((l) => l.challenge_id === c.id).length;
+    return { id: c.id, emoji: c.emoji, title: c.title, dream: c.dream, done, days: Math.max(days, done), total: c.done_count, goal: c.goal_days };
+  });
+}
 
 export type ChallengePast = { id: string; title: string; emoji: string; goal_days: number; done: number; status: "done" | "stopped"; at: string };
 

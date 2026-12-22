@@ -11,7 +11,7 @@ import { statusOf } from "@/lib/assistant";
 import { greeting, todayJakarta } from "@/lib/format";
 
 /**
- * Home sederhana untuk member yang masuk lewat undangan tim: hanya target harian & pekerjaan,
+ * Home sederhana untuk member yang masuk lewat undangan tim: hanya rencana harian & pekerjaan,
  * plus ajakan lembut mengenal 5 langkah EClub. Berganti ke Home lengkap setelah ia menulis mimpi pertama.
  */
 export async function WorkHome() {

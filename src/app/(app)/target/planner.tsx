@@ -223,7 +223,7 @@ export function TargetPlanner({
             <input type="hidden" name="dream_id" value={dream?.id ?? ""} />
             <input type="hidden" name="dream_title" value={calc.title} />
             <p className="text-sm text-ink">
-              {current ? "Perbarui" : "Jadikan"} target harian: <b>Jual {best.units} {best.name || "produk"}/hari</b>
+              {current ? "Perbarui" : "Jadikan"} target jualan: <b>Jual {best.units} {best.name || "produk"}/hari</b>
             </p>
             <label className={`flex items-start gap-2 rounded-xl p-3 text-sm ${autoAllowed ? "bg-paper" : "bg-paper/60 text-muted"}`}>
               <input type="checkbox" name="auto" checked={auto} disabled={!autoAllowed} onChange={(e) => setAuto(e.target.checked)} className="mt-0.5 accent-[#8b2220]" />
@@ -247,7 +247,7 @@ export function TargetPlanner({
                 <option value="new">+ Buat Aktivitas baru “Usaha saya”</option>
               </select>
             )}
-            {tState?.message ? <p className="text-sm font-semibold text-success">{tState.message}</p> : <SubmitButton className="btn-primary w-full">Simpan target harian</SubmitButton>}
+            {tState?.message ? <p className="text-sm font-semibold text-success">{tState.message}</p> : <SubmitButton className="btn-primary w-full">Simpan target jualan</SubmitButton>}
             {tState?.error && <p className="text-xs text-danger">{tState.error}</p>}
           </form>
         )}

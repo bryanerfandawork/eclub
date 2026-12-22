@@ -26,7 +26,6 @@ import {
   MessagesSquare,
   Newspaper,
   Route,
-  Sprout,
   User,
   Users,
   Wallet,
@@ -68,7 +67,7 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
     section: "Utama",
     items: [
       { label: "Hari ini", href: "/today", icon: CalendarCheck2 },
-      { label: "Tantangan", href: "/tantangan", icon: Target },
+      { label: "Tantangan & Kebiasaan", href: "/tantangan", icon: Target },
       { label: "Asisten Pro AI", href: "/asisten", icon: Sparkles, ai: true },
       { label: "Taman", href: "/dashboard", icon: Gamepad2 },
       { label: "Langkah Awal", href: "/journey", icon: Route },
@@ -119,8 +118,7 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
     section: "4 · Action Plan",
     items: [
       { label: "Rencana Income", href: "/rencana", icon: Coins },
-      { label: "Target Harian", href: "/target", icon: Crosshair },
-      { label: "Rutinitas Harian", href: "/rutinitas", icon: Sprout },
+      { label: "Target Jualan", href: "/target", icon: Crosshair },
     ],
   },
   {
@@ -167,7 +165,7 @@ export const simpleSidebarNav: { section: string; items: NavItem[] }[] = [
     section: "Pekerjaan",
     items: [
       { label: "Hari ini", href: "/today", icon: CalendarCheck2 },
-      { label: "Tantangan", href: "/tantangan", icon: Target },
+      { label: "Tantangan & Kebiasaan", href: "/tantangan", icon: Target },
       { label: "Taman", href: "/dashboard", icon: Gamepad2 },
       { label: "Aktivitas", href: "/tim/linimasa", icon: FolderKanban },
       { label: "Acara", href: "/tim/acara", icon: CalendarClock },
@@ -221,7 +219,7 @@ export const liteSidebarNav: { section: string; items: LiteItem[] }[] = [
     section: "Menu",
     items: [
       { label: "Hari ini", href: "/today", icon: CalendarCheck2 },
-      { label: "Tantangan", href: "/tantangan", icon: Target },
+      { label: "Tantangan & Kebiasaan", href: "/tantangan", icon: Target },
       { label: "Taman", href: "/dashboard", icon: Gamepad2 },
       { label: "Mimpi Saya", href: "/goals", icon: Gem },
       { label: "Keuangan", href: "/keuangan", icon: Wallet },

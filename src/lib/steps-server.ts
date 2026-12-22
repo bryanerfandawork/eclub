@@ -47,7 +47,7 @@ async function countRows() {
       // SQL 074: "Pekerjaan" kini = Aktivitas (sendiri atau tim) yang saya ikuti.
       supabase.from("workspaces").select("id", { count: "exact", head: true }).eq("archived", false),
       supabase.from("fin_products").select("id", { count: "exact", head: true }),
-      // Target Harian: tombol "Jadikan aksi harian" membuat rencana "Jual ..."; atau produk HPP tersimpan.
+      // Target Jualan: tombol "Jadikan aksi harian" membuat rencana "Jual ..."; atau produk HPP tersimpan.
       supabase.from("daily_actions").select("id", { count: "exact", head: true }).ilike("title", "Jual %"),
       // Langkah 1 sesuai pilihan "Mau mulai dari mana?": usaha (Bisnisku atau buku usaha) & tantangan.
       supabase.from("shops").select("id", { count: "exact", head: true }),
@@ -119,7 +119,7 @@ async function getDoneMapRaw(): Promise<Record<string, boolean>> {
     rutinitas: work && habit,
     work,
     biz,
-    challenge,
+    challenge: challenge || habit,
     ritme: ritmeAck.length > 0,
     report: stats.last7.some((d) => d.done > 0),
     daily: stats.dailyTotal30 > 0,

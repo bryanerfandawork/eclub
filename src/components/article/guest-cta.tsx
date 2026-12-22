@@ -9,7 +9,7 @@ export function ArticleGuestCta({ slug }: { slug: string }) {
       <p className="eyebrow">EClub · Personal Growth Companion</p>
       <p className="mt-2 text-2xl leading-snug font-bold">Suka bacaan ini? Praktikkan bersama EClub.</p>
       <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/80">
-        Ubah mimpi jadi target harian, rapikan keuangan, dan kerjakan aktivitas bersama tim dalam satu aplikasi. Mulai gratis, tanpa kartu kredit.
+        Ubah mimpi jadi target jualan harian, rapikan keuangan, dan kerjakan aktivitas bersama tim dalam satu aplikasi. Mulai gratis, tanpa kartu kredit.
       </p>
       <div className="mt-6 grid gap-3 sm:grid-cols-3">
         <Link href="/" className="flex items-center gap-3 rounded-2xl bg-white/10 p-4 transition hover:bg-white/15">

@@ -23,12 +23,12 @@ const REC: Record<ChallengeCat, [number, string]> = {
 };
 
 /** Mulai tantangan dalam satu halaman: apa, berapa lama, untuk apa, janji singkat. */
-export function NewChallengeForm({ tpl, maxDays, dreams, info, dreamId }: { dreamId?: string; tpl: Template | null; maxDays: number | null; info: RemindInfo; dreams: { id: string; title: string }[] }) {
+export function NewChallengeForm({ tpl, maxDays, dreams, info, dreamId, name = "", icon }: { dreamId?: string; /** Dari kebiasaan yang sudah ada. */ name?: string; icon?: string; tpl: Template | null; maxDays: number | null; info: RemindInfo; dreams: { id: string; title: string }[] }) {
   const router = useRouter();
   const [pending, start] = useTransition();
-  const [title, setTitle] = useState("");
+  const [title, setTitle] = useState(name);
   const [cat, setCat] = useState<ChallengeCat>(tpl?.cat ?? "lainnya");
-  const [emoji, setEmoji] = useState(tpl?.emoji ?? "🎯");
+  const [emoji, setEmoji] = useState(tpl?.emoji ?? (icon || "🎯"));
   const [kind, setKind] = useState<ChallengeKind>(tpl?.kind ?? "check");
   const [target, setTarget] = useState(String(tpl?.target ?? ""));
   const [unit, setUnit] = useState("menit");

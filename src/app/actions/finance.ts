@@ -1,8 +1,9 @@
 "use server";
 
+import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { CATEGORIES, LINKED_CATS, MOVE, catList, scopeCats, TRANSFERS, type Tx, type TxKind, type Wallet } from "@/lib/finance";
-import { todayJakarta } from "@/lib/format";
+import { hourWib, todayJakarta } from "@/lib/format";
 import { getAccount, getLimit, isAdmin } from "@/lib/plans";
 import { PROVIDERS, type PocketType } from "@/lib/pockets";
 import { isDemoMode } from "@/lib/supabase/config";
@@ -12,13 +13,21 @@ import { getMe } from "@/lib/me";
 import type { FormState } from "./auth";
 import { buyInvestmentFromCatat } from "./networth";
 import { payDebtFromCatat } from "./debts";
+import { addSavingToChallenge, markMoneyChallenge } from "./challenge";
 
 type PK = { id: string; wallet: Wallet; book_id?: string | null };
 const SOURCES = ["manual", "scan", "chat"];
 
 // Cepat (20 Des): tidak menunggu halaman digambar ulang di server. Form memanggil router.refresh() sendiri
 // lewat { refresh: true } (useActionState dari @/lib/action-state); Simpan semua memanggilnya sekali di akhir.
-export async function saveTx(_: FormState, formData: FormData): Promise<FormState> {
+export async function saveTx(prev: FormState, formData: FormData): Promise<FormState> {
+  const r = await saveTxRow(prev, formData);
+  // Sejak pukul 17 catatan hari ini dianggap laporan hari itu, sama dengan jam munculnya tantangan "Catat semua pengeluaran".
+  if (r?.message && !formData.get("id") && hourWib() >= 17 && [todayJakarta(), ""].includes(String(formData.get("tx_date") ?? ""))) after(markMoneyChallenge);
+  return r;
+}
+
+async function saveTxRow(_: FormState, formData: FormData): Promise<FormState> {
   if (isDemoMode) return { error: "Mode demo: transaksi belum bisa disimpan." };
   const kind = String(formData.get("kind")) as TxKind;
   const amount = Number(String(formData.get("amount") ?? "").replace(/[^\d]/g, ""));
@@ -347,6 +356,7 @@ async function saveDreamFund(supabase: Sb, formData: FormData, amount: number): 
   const { error } = await supabase.from("fin_dream_funds").insert({ dream_id: dream.id, pocket_id: to.id, amount, kind: "save", tx_id: txId });
   if (error) return { error: "Gagal menyimpan. Pastikan SQL 023 sudah dijalankan." };
   await supabase.from("dreams").update({ saved_amount: Number(dream.saved_amount) + amount }).eq("id", dream.id);
+  await addSavingToChallenge(amount);
   revalidateFin();
   revalidatePath("/goals");
   revalidatePath(`/goals/${dream.id}`);
@@ -458,6 +468,9 @@ export async function markNoTx(formData: FormData) {
   if (isDemoMode) return;
   const supabase = await createClient();
   if (formData.get("undo") === "1") await supabase.from("fin_checks").delete().eq("check_date", todayJakarta());
-  else await supabase.from("fin_checks").upsert({ check_date: todayJakarta() }, { onConflict: "user_id,check_date" });
+  else {
+    await supabase.from("fin_checks").upsert({ check_date: todayJakarta() }, { onConflict: "user_id,check_date" });
+    await markMoneyChallenge();
+  }
   revalidateFin();
 }

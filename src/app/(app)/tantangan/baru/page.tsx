@@ -8,7 +8,7 @@ import { getDreams } from "@/lib/data";
 
 export const metadata = { title: "Tantangan baru" };
 
-export default async function TantanganBaruPage({ searchParams }: { searchParams: Promise<{ t?: string; m?: string }> }) {
+export default async function TantanganBaruPage({ searchParams }: { searchParams: Promise<{ t?: string; m?: string; n?: string; e?: string }> }) {
   const [sp, st, lim, dreams] = await Promise.all([searchParams, getChallenges(), getChallengeLimits(), getDreams()]);
   const tpl = templateOf(sp.t);
   if (!st.ready || (!tpl && !lim.custom)) redirect("/tantangan");
@@ -28,7 +28,7 @@ export default async function TantanganBaruPage({ searchParams }: { searchParams
           </div>
         </section>
       ) : (
-        <NewChallengeForm tpl={tpl} dreamId={sp.m} maxDays={lim.days} info={{ place: st.place, ready: st.remindReady, push: st.push, max: lim.remind }} dreams={dreams.filter((d) => d.status === "active").map((d) => ({ id: d.id, title: d.title }))} />
+        <NewChallengeForm tpl={tpl} dreamId={sp.m} name={sp.n?.slice(0, 60)} icon={sp.e?.slice(0, 8)} maxDays={lim.days} info={{ place: st.place, ready: st.remindReady, push: st.push, max: lim.remind }} dreams={dreams.filter((d) => d.status === "active").map((d) => ({ id: d.id, title: d.title }))} />
       )}
     </div>
   );

@@ -50,10 +50,10 @@ export const START_CHOICES: StartChoice[] = [
     key: "kebiasaan",
     emoji: "🔥",
     label: "Bangun kebiasaan baik",
-    desc: "Pilih tantangan (ibadah, sehat, nabung, belajar), lapor harian kurang dari 1 menit.",
+    desc: "Tantangan (ibadah, sehat, nabung, belajar) dan kebiasaan tetap di satu tempat. Lapor kurang dari 1 menit.",
     step: "challenge",
-    href: "/tantangan/baru",
-    freeNote: "Gratis: 1 tantangan 7 hari dari daftar. Plus: 3 tantangan, lama bebas, tulis sendiri.",
+    href: "/tantangan",
+    freeNote: "Gratis: 1 tantangan 7 hari dari daftar + 2 kebiasaan tetap. Plus: 3 tantangan, lama bebas, tulis sendiri, kebiasaan tanpa batas.",
   },
 ];
 

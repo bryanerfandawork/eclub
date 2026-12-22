@@ -33,7 +33,7 @@ export type ChallengeKind = "check" | "number" | "slots";
 export type Slot = { k: string; t: string; h: number; at?: string };
 
 /** Sambungan ke fitur yang sudah ada, supaya tidak mengisi dua kali. */
-export type ChallengeLink = "uang" | "tasbih" | "belajar" | "tim";
+export type ChallengeLink = "uang" | "tasbih" | "belajar" | "tim" | "pelanggan" | "promosi";
 
 export type Template = {
   key: string;
@@ -122,8 +122,8 @@ export const TEMPLATES: Template[] = [
   { key: "makan_bareng", emoji: "🍽️", title: "Makan bersama tanpa HP", cat: "keluarga", kind: "check", at: 17, rec: 30, why: "Sebulan dulu, ajak seisi rumah." },
   { key: "main_anak", emoji: "🧸", title: "Main bareng anak", cat: "keluarga", kind: "number", unit: "menit", target: 15, rec: 66, why: HABIT },
   // Pekerjaan
-  { key: "follow_up", emoji: "📲", title: "Hubungi calon pelanggan", cat: "pekerjaan", kind: "number", unit: "orang", target: 5, weekdays: [0, 1, 2, 3, 4], rec: 30, why: "Sebulan di hari kerja cukup untuk melihat hasilnya." },
-  { key: "promosi", emoji: "📣", title: "Posting promosi", cat: "pekerjaan", kind: "number", unit: "posting", target: 1, rec: 30, why: "Sebulan rutin supaya pelanggan mulai ingat." },
+  { key: "follow_up", emoji: "📲", title: "Hubungi calon pelanggan", cat: "pekerjaan", kind: "number", unit: "orang", target: 5, weekdays: [0, 1, 2, 3, 4], rec: 30, why: "Sebulan di hari kerja cukup untuk melihat hasilnya.", link: "pelanggan" },
+  { key: "promosi", emoji: "📣", title: "Posting promosi", cat: "pekerjaan", kind: "number", unit: "posting", target: 1, rec: 30, why: "Sebulan rutin supaya pelanggan mulai ingat.", link: "promosi" },
   { key: "tugas_utama", emoji: "🥇", title: "Tugas terpenting selesai dulu", cat: "pekerjaan", kind: "check", weekdays: [0, 1, 2, 3, 4], rec: 66, why: HABIT, link: "tim" },
   // Lainnya
   { key: "bangun_pagi", emoji: "⏰", title: "Bangun lebih pagi", cat: "lainnya", kind: "check", at: 4, rec: 40, why: PERTAMA },
@@ -185,6 +185,33 @@ export type Challenge = {
   /** Hari ini & kemarin saja. */
   logs: Record<string, DayLog>;
 };
+
+type HabitRef = { id: string; from_challenge?: boolean };
+type LiveRef = { habit_id: string | null; status: string };
+
+/**
+ * Kebiasaan tetap = yang tidak sedang ditampilkan sebagai Tantangan, supaya satu hal tidak muncul dua kali.
+ *  - Sedang dijalani sebagai tantangan: tampil di kartu Tantangan saja.
+ *  - Baris khusus tantangan yang dijeda: tetap milik tantangannya.
+ *  - Tantangan ibadah yang sudah selesai tetap bertanda from_challenge (supaya tidak masuk momen otomatis Linimasa), tapi sudah jadi kebiasaan tetap.
+ * `live` = tantangan yang berjalan, dijeda, atau selesai tapi belum dirayakan.
+ */
+export function steadyHabits<T extends HabitRef>(habits: T[], live: LiveRef[]): T[] {
+  const by = new Map(live.map((c) => [c.habit_id, c.status]));
+  return habits.filter((h) => {
+    const s = by.get(h.id);
+    return !s || (s === "paused" && !h.from_challenge);
+  });
+}
+
+/** Yang dihitung di batas paket Kebiasaan: semua kecuali baris khusus tantangan yang belum ditutup. */
+export const countedHabits = <T extends HabitRef>(habits: T[], live: LiveRef[]) => habits.filter((h) => !h.from_challenge || !live.some((c) => c.habit_id === h.id));
+
+/** Kategori yang paling pas untuk sebuah mimpi, dipakai saat memilih usaha hariannya. */
+export function catOfDream(d: { category: string; target_amount?: number | null }): ChallengeCat {
+  const m: Record<string, ChallengeCat> = { Karier: "pekerjaan", Bisnis: "pekerjaan", Keuangan: "keuangan", Keluarga: "keluarga", Pendidikan: "belajar", Kesehatan: "kesehatan", Spiritual: "ibadah", Perjalanan: "keuangan" };
+  return m[d.category] ?? (Number(d.target_amount) > 0 ? "keuangan" : "lainnya");
+}
 
 export const EMPTY_LOG: DayLog = { done: false, value: null, slots: [], feel: null, note: null };
 
