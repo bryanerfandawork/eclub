@@ -77,6 +77,7 @@ export default async function FiturPlusPage() {
       title: "Lebih leluasa",
       note: "Batas paket gratis dibuka.",
       items: [
+        ["🧾", "Rekap klaim uang pribadi", "Uang pribadi yang dipakai usaha (bayar listrik, top up kas) terinci per bulan, siap dikirim ke pemilik usaha lewat PDF atau WhatsApp. Gratis: catat pinjaman & lihat totalnya.", "/keuangan/klaim"],
         ["🤝", "Mimpi Bersama", "Ajak teman atau keluarga lewat username (sampai 10 orang per mimpi) untuk liburan, umrah, atau kado patungan. Tiap orang catat setoran & lokasi uangnya, lihat siapa sudah nabung berapa, patungan adil per bulan, dan langkah bersama. Akun Gratis tetap bisa diajak dan ikut menabung.", "/goals"],
         ["🎯", "Target Harian otomatis", "Target jualan dari mimpi jadi tugas setiap hari di Aktivitas usaha, progres terisi dari Kasir.", "/target"],
         ["🌅", "Layar Mulai Hari", "Setiap pagi Teman Tumbuh menyapa: tema hari itu, misi hari ini, api semangat, dan hadiah kejutan poin.", "/today"],

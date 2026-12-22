@@ -54,6 +54,7 @@ export const DEFAULT_FEATURES: PlanFeature[] = [
   { key: "fin_books", label: "Usaha tambahan & keuangan keluarga", description: "Gratis: 1 buku usaha. Plus: tambah usaha tanpa batas, keuangan keluarga bersama pasangan, dan ajak staf ikut mencatat (yang diajak boleh akun gratis).", free_limit: 1, plus_limit: null, unit: "buku", enforced: true, sort: 32 },
   { key: "fin_assets", label: "Kekayaan bersih: aset & investasi", description: "Catat emas, deposito, saham, reksa dana, kendaraan, dan aset lain, lengkap dengan harga emas, saham & kripto terkini otomatis.", free_limit: 0, plus_limit: null, unit: "catatan", enforced: true, sort: 34 },
   { key: "fin_categories", label: "Kategori keuangan sendiri", description: "Buat kategori pemasukan & pengeluaran sendiri lengkap dengan ikon, ganti nama, atau sembunyikan yang tidak dipakai. Plus: kategori baru tanpa batas.", free_limit: 3, plus_limit: null, unit: "kategori", enforced: true, sort: 34 },
+  { key: "fin_claim", label: "Rekap klaim uang pribadi", description: "Rincian uang pribadi yang dipakai usaha (talangan & top up) per periode, siap ditagihkan ke pemilik usaha lewat PDF atau WhatsApp. Gratis: catat talangan & pinjaman dan lihat total utang usaha ke Anda.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 34 },
   { key: "fin_debts", label: "Tagihan & piutang", description: "Catat cicilan, pinjaman, kartu kredit/paylater, dan uang yang Anda pinjamkan, lengkap dengan pengingat jatuh tempo.", free_limit: 2, plus_limit: null, unit: "catatan", enforced: true, sort: 35 },
   { key: "fin_fund", label: "Kas bersama / titipan", description: "Buku kas kantor, RT, arisan, iuran, atau infaq jamaah yang bisa dikelola bersama pengurus lain.", free_limit: 0, plus_limit: null, unit: "buku", enforced: true, sort: 33 },
   { key: "fin_smart", label: "Foto nota & AI catat pintar", description: "Foto nota/struk langsung terinci per barang, dan AI membaca kalimat yang rumit. Ketik transaksi biasa (bisa banyak sekaligus) gratis untuk semua.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 33 },
@@ -139,7 +140,7 @@ async function getProUntil(id: string): Promise<string | null> {
 }
 
 /** Fitur yang ditambahkan setelah tabel paket dibuat: pakai nilai bawaan sampai SQL-nya dijalankan. */
-const NEW_KEYS = ["cv", "wa_assistant", "shop", "drive_upload", "avatar_game", "start_screen", "target_auto", "shop_multi", "payroll", "amalan_game", "linimasa", "diary", "dream_share", "backup_auto", "fin_categories", "diary_kreatif"];
+const NEW_KEYS = ["cv", "wa_assistant", "shop", "drive_upload", "avatar_game", "start_screen", "target_auto", "shop_multi", "payroll", "amalan_game", "linimasa", "diary", "dream_share", "backup_auto", "fin_categories", "diary_kreatif", "fin_claim"];
 
 /** Kunci fitur AI (hanya tampil bila AI dinyalakan, lihat aiConfigured). */
 export const AI_KEYS = ["ai_messages", "ai_journal", "ai_receipt", "ai_voice", "ai_coach", "ai_rapor", "ai_reminder", "ai_rapat"];

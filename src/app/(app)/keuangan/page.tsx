@@ -20,7 +20,7 @@ import { getDreams } from "@/lib/data";
 import { getAdvances, getBookAdvances, getBookHolds, getDueSoon, getHolds } from "@/lib/networth-server";
 import { getProjectDue } from "@/lib/project-money-server";
 import { AdvanceActions, HoldActions } from "./kekayaan/client";
-import { earmarked } from "@/lib/pockets";
+import { earmarked, heldBalance, pocketName, trackedBalance } from "@/lib/pockets";
 import { rupiah, todayJakarta } from "@/lib/format";
 
 export const metadata = { title: "Keuangan" };
@@ -50,7 +50,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
   const plus = acc.plan === "plus" || isAdmin(acc.role);
   const books = allBooks.filter((b) => b.status === "active");
   const invites = allBooks.filter((b) => b.status === "invited");
-  const sum = (ids: string[]) => pockets.filter((p) => ids.includes(p.id)).reduce((n, p) => n + p.balance, 0);
+  const sum = (ids: string[]) => heldBalance(pockets.filter((p) => ids.includes(p.id)));
   // Dompet yang bisa dibuka: Pribadi + buku usaha/keluarga (SQL 029). Sebelum itu: Pribadi & Usaha.
   const views: View[] = books.length
     ? [
@@ -223,6 +223,9 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
                   "Saldo saat ini"
                 )}
               </p>
+              {pockets.some((p) => p.tracked_only && x.ids.includes(p.id)) && (
+                <p className={`mt-0.5 text-[11px] ${on ? "text-white/80" : "text-muted"}`}>Hanya dicatat: {rupiah(trackedBalance(pockets.filter((p) => x.ids.includes(p.id))))}</p>
+              )}
             </Link>
           );
         })}
@@ -257,6 +260,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
                 <span className="min-w-0">
                   <span className="block truncate text-xs font-semibold text-heading">{p.name}</span>
                   <span className={`block text-sm font-bold ${p.balance < 0 ? "text-danger" : "text-heading"}`}>{rupiah(p.balance)}</span>
+                  {p.tracked_only && <span className="block text-[11px] text-muted">Hanya dicatat, di luar total</span>}
                   {earmarked(p) > 0 && <span className="block text-[11px] font-semibold text-gold">🐷 {compactRupiah(earmarked(p))} untuk mimpi</span>}
                 </span>
               </div>
@@ -284,10 +288,20 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
           </Link>
         </div>
       )}
+      {book && canManage && (
+        <Link href={`/keuangan/klaim?b=${book.id}`} className="card mt-3 flex items-center gap-3 p-3.5 hover:border-gold">
+          <span className="text-2xl">🧾</span>
+          <span className="min-w-0 flex-1 text-sm leading-tight">
+            <b className="block text-heading">Uang pribadi saya di {book.name}: {rupiah(adv.get(book.id) ?? 0)}</b>
+            <span className="text-xs text-muted">Belum diganti. Lihat rincian & rekap klaim.</span>
+          </span>
+          <ChevronRight className="h-4 w-4 text-muted" />
+        </Link>
+      )}
       {book && bookAdv.length > 0 && (
         <section className="mt-3 rounded-2xl border border-gold/50 bg-gold-soft/40 p-4">
-          <p className="text-sm font-bold text-heading">🤝 Utang {book.name} ke anggota (talangan)</p>
-          <p className="text-xs text-muted">Biaya yang dibayar pakai uang pribadi anggota dan belum dikembalikan.</p>
+          <p className="text-sm font-bold text-heading">🤝 Utang {book.name} ke anggota (talangan & pinjaman)</p>
+          <p className="text-xs text-muted">Biaya dan top up kas dari uang pribadi anggota yang belum dikembalikan.</p>
           <ul className="mt-2 space-y-1 text-sm">
             {bookAdv.map((a) => (
               <li key={a.user_id} className="flex items-center justify-between">
@@ -300,7 +314,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
             <AdvanceActions
               bookId={book.id}
               left={adv.get(book.id) ?? 0}
-              bizPockets={myPockets.map((p) => ({ id: p.id, name: p.name, balance: p.balance }))}
+              bizPockets={myPockets.map((p) => ({ id: p.id, name: pocketName(p), balance: p.balance }))}
               personal={pockets.filter((p) => !p.book_id && p.own !== false && p.wallet === "personal").map((p) => ({ id: p.id, name: p.name, balance: p.balance }))}
             />
           )}
@@ -323,7 +337,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
             <HoldActions
               bookId={book.id}
               left={held.get(book.id) ?? 0}
-              bizPockets={myPockets.map((p) => ({ id: p.id, name: p.name, balance: p.balance }))}
+              bizPockets={myPockets.map((p) => ({ id: p.id, name: pocketName(p), balance: p.balance }))}
               personal={pockets.filter((p) => !p.book_id && p.own !== false && p.wallet === "personal").map((p) => ({ id: p.id, name: p.name, balance: p.balance }))}
               owner={book.role === "owner"}
             />
@@ -402,7 +416,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
                 </div>
               </div>
               <div className="mt-3 flex items-center justify-between rounded-xl border border-line px-3.5 py-3">
-                <span className="text-sm text-muted">{w === "business" ? "Sisa kas usaha bulan ini" : "Sisa bulan ini"}</span>
+                <span className="text-sm text-muted">{myPockets.some((p) => p.tracked_only) ? "Selisih bulan ini (semua kantong)" : w === "business" ? "Sisa kas usaha bulan ini" : "Sisa bulan ini"}</span>
                 <span className={`font-bold ${net >= 0 ? "text-heading" : "text-danger"}`}>
                   {net > 0 ? "+" : ""}
                   {rupiah(net)}
@@ -410,7 +424,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
               </div>
               {(s.advanceIn > 0 || s.advanceOut > 0) && (
                 <p className="mt-3 text-xs text-muted">
-                  🤝 {w === "business" || book ? `Biaya yang ditalangi ${book && book.kind !== "business" ? "anggota" : "pemilik"}: ${rupiah(s.advanceIn)}${s.advanceOut ? ` · talangan dikembalikan: ${rupiah(s.advanceOut)}` : ""}` : `Talangan untuk usaha: ${rupiah(s.advanceOut)}${s.advanceIn ? ` · dikembalikan: ${rupiah(s.advanceIn)}` : ""}`}
+                  🤝 {w === "business" || book ? `Uang pribadi yang dipakai (talangan & pinjaman): ${rupiah(s.advanceIn)}${s.advanceOut ? ` · sudah dikembalikan: ${rupiah(s.advanceOut)}` : ""}` : `Talangan & pinjaman untuk usaha: ${rupiah(s.advanceOut)}${s.advanceIn ? ` · dikembalikan: ${rupiah(s.advanceIn)}` : ""}`}
                 </p>
               )}
               {(s.holdIn > 0 || s.holdOut > 0) && (

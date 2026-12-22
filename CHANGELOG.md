@@ -4,6 +4,13 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.23.0 - 2026-12-22
+- Klaim uang pribadi ke usaha (SQL `114_klaim_dan_kantong_catatan.sql`). Transfer kantong pribadi ke kantong buku punya pilihan modal/pinjaman (`as_loan`; bawaan pinjaman bila buku "hanya dikelola"). Pinjaman = kategori `pinjam_usaha` + `fin_advances` lend lewat RPC `fin_transfer_to_loan`, yang juga mengubah transfer lama (`tambah_modal`/`pindah`). Belanja dari kas buku tidak menambah utang.
+- `/keuangan/klaim`: sisa utang & ubah modal lama (gratis), rekap per periode + PDF `/api/keuangan/klaim/pdf` + teks WhatsApp (paket `fin_claim`, Plus/Pro AI).
+- Kantong "hanya dicatat" (`fin_pockets.tracked_only`, semua paket, hanya kantong buku): tidak dijumlahkan di total dompet, neraca, kekayaan bersih, Hari ini, dan tabungan mimpi (`heldBalance`). Tetap ikut omzet, laba rugi, arus kas (saldo akhir dipecah) dan bisa dipakai mengembalikan talangan.
+- Neraca buku memakai utang ke semua anggota (`getBookAdvances`), sebelumnya hanya ke yang membuka laporan.
+- Perbaikan: draf Catat (0.19.0) tidak menyimpan "Dibayar pakai" kantong pribadi, sehingga talangan bisa berubah jadi pengeluaran kas usaha.
+
 ## 0.22.3 - 2026-12-22
 - Halaman Kreatif (tanpa SQL; Ridha): alat awal = `geser` (kanvas `touch-action: pan-y pinch-zoom`, halaman bisa digulir, tidak mencoret). Memilih alat gambar membuka layar penuh (`fs`, `fixed inset-0 z-[80]`, gulir body dikunci, Esc = selesai). Di layar penuh: cubit 2 jari = zoom 100-600% + geser (CSS transform selama gerakan, gambar ulang tajam setelah jari diangkat; lebar kanvas maks 4200 px), alat Geser = geser 1 jari, roda mouse = zoom, tombol - / % / + dan urungkan/ulangi di atas. Tombol pena mengambang kanan bawah (ikon alat + lingkar warna) membuka lembar alat yang sama; tombol centang di kanannya = kembali ke tampilan biasa. Alat Pilih kini bernama "Pindah".
 

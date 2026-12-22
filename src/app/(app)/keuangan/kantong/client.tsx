@@ -9,7 +9,8 @@ import { FormMessage } from "@/components/ui";
 import type { FormState } from "@/app/actions/auth";
 import { PROVIDERS, TYPE_INFO, type Pocket, type PocketType } from "@/lib/pockets";
 
-function Fields({ init }: { init?: Pick<Pocket, "name" | "type" | "provider"> }) {
+function Fields({ init, book }: { init?: Pick<Pocket, "name" | "type" | "provider" | "tracked_only">; book?: boolean }) {
+  const [tracked, setTracked] = useState(!!init?.tracked_only);
   const [type, setType] = useState<PocketType>(init?.type ?? "cash");
   const [provider, setProvider] = useState(init?.provider ?? "");
   const [name, setName] = useState(init?.name ?? "");
@@ -44,6 +45,21 @@ function Fields({ init }: { init?: Pick<Pocket, "name" | "type" | "provider"> })
         </div>
       )}
       <input name="name" value={name} onChange={(e) => setName(e.target.value)} className="input" maxLength={40} placeholder={type === "cash" ? "Misal: Dompet, Kas toko" : type === "bank" ? "Misal: BCA tabungan" : "Nama kantong"} />
+      {book && (
+        <div>
+          <input type="hidden" name="tracked_only" value={tracked ? "1" : "0"} />
+          <p className="mb-1.5 text-xs font-medium text-muted">Uangnya Anda pegang?</p>
+          <div className="grid grid-cols-2 gap-2">
+            {([[false, "Ya, dikelola", "Masuk total uang"], [true, "Tidak, hanya dicatat", "Misal rekening pemilik"]] as const).map(([v, t, d]) => (
+              <button key={t} type="button" aria-pressed={tracked === v} onClick={() => setTracked(v)} className={`rounded-xl border p-2.5 text-left transition ${tracked === v ? "border-brand bg-brand/5" : "border-line bg-white"}`}>
+                <span className="block text-sm font-semibold text-heading">{t}</span>
+                <span className="block text-xs text-muted">{d}</span>
+              </button>
+            ))}
+          </div>
+          {tracked && <p className="mt-1.5 text-xs text-muted">Transaksinya tetap masuk omzet dan laba rugi, tapi tidak dijumlahkan ke total uang. Angkanya dari catatan, bukan saldo bank asli.</p>}
+        </div>
+      )}
     </>
   );
 }
@@ -78,7 +94,7 @@ export function AddPocketForm({ wallet, bookId, locked }: { wallet: "personal" |
     >
       <input type="hidden" name="wallet" value={wallet} />
       {bookId && <input type="hidden" name="book_id" value={bookId} />}
-      <Fields />
+      <Fields book={!!bookId} />
       <SubmitButton className="btn-primary w-full">Simpan kantong</SubmitButton>
       <FormMessage state={state} />
     </form>
@@ -97,7 +113,7 @@ export function EditPocket({ p }: { p: Pocket }) {
   return (
     <form action={action} className="mt-2 w-full space-y-3 rounded-2xl bg-paper p-3.5">
       <input type="hidden" name="id" value={p.id} />
-      <Fields init={p} />
+      <Fields init={p} book={!!p.book_id} />
       <div className="flex gap-2">
         <SubmitButton className="btn-primary flex-1">Simpan</SubmitButton>
         <button type="button" onClick={() => setOpen(false)} className="btn-ghost">

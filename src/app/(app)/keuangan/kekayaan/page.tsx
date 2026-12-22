@@ -1,3 +1,4 @@
+import { pocketName } from "@/lib/pockets";
 import { Suspense } from "react";
 import Link from "next/link";
 import { NetWorthTrend } from "@/components/finance/networth-trend";
@@ -98,17 +99,18 @@ export default async function KekayaanPage() {
       {adv.size > 0 && (
         <section className="card mt-4 p-5">
           <h2 className="font-bold text-heading">🤝 Talangan untuk usaha, keluarga & kas</h2>
-          <p className="mt-0.5 text-xs text-muted">Biaya buku usaha/keluarga yang Anda bayar pakai uang pribadi. Buku tersebut berutang ke Anda sebesar ini.</p>
+          <p className="mt-0.5 text-xs text-muted">Biaya yang Anda bayar dan top up kas (pinjaman) dari uang pribadi. Buku tersebut berutang ke Anda sebesar ini.</p>
           <ul className="mt-3 space-y-4">
             {[...adv.entries()].map(([bookId, left]) => {
               const b = books.find((x) => x.id === bookId);
-              const biz = pockets.filter((p) => p.book_id === bookId).map((p) => ({ id: p.id, name: p.name, balance: p.balance }));
+              const biz = pockets.filter((p) => p.book_id === bookId).map((p) => ({ id: p.id, name: pocketName(p), balance: p.balance }));
               return (
                 <li key={bookId} className="rounded-2xl bg-paper p-3.5">
                   <div className="flex items-center justify-between text-sm">
                     <Link href={`/keuangan?b=${bookId}`} className="font-semibold text-heading hover:text-brand">{BOOK_EMOJI[b?.kind ?? "business"]} {b?.name ?? "Usaha"}</Link>
                     <span className="font-bold text-heading">{rupiah(left)}</span>
                   </div>
+                  <Link href={`/keuangan/klaim?b=${bookId}`} className="text-xs font-semibold text-brand">Rincian & rekap klaim ›</Link>
                   {b && b.role !== "recorder" && biz.length > 0 && <AdvanceActions bookId={bookId} left={left} bizPockets={biz} personal={personal} />}
                 </li>
               );
@@ -124,7 +126,7 @@ export default async function KekayaanPage() {
           <ul className="mt-3 space-y-4">
             {[...held.entries()].map(([bookId, left]) => {
               const b = books.find((x) => x.id === bookId);
-              const biz = pockets.filter((p) => p.book_id === bookId).map((p) => ({ id: p.id, name: p.name, balance: p.balance }));
+              const biz = pockets.filter((p) => p.book_id === bookId).map((p) => ({ id: p.id, name: pocketName(p), balance: p.balance }));
               return (
                 <li key={bookId} className="rounded-2xl bg-paper p-3.5">
                   <div className="flex items-center justify-between text-sm">

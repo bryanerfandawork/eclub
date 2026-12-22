@@ -6,12 +6,12 @@ import type { CashFlow, Line, PL } from "./finance-report";
 import type { Statement } from "./finance-statement";
 
 /** Laporan keuangan PDF (A4): ringkasan, arus kas, laba rugi, rekening koran per kantong. */
-const C = { brand: "#8B2220", gold: "#C6A15B", paper: "#FAF7F5", line: "#ECE5E1", ink: "#2F2A29", muted: "#766D6A", success: "#2F7D5B", danger: "#C2410C" };
-const rp = (n: number) => `${n < 0 ? "-" : ""}Rp${Math.abs(Math.round(n)).toLocaleString("id-ID")}`;
-const clean = (s: string | null | undefined) => (s ?? "").replace(/[^\u0000-ɏ–—‘-”•…]/g, "").replace(/\s+/g, " ").trim();
-const tgl = (d: string) => new Date(d + "T00:00:00Z").toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
+export const C = { brand: "#8B2220", gold: "#C6A15B", paper: "#FAF7F5", line: "#ECE5E1", ink: "#2F2A29", muted: "#766D6A", success: "#2F7D5B", danger: "#C2410C" };
+export const rp = (n: number) => `${n < 0 ? "-" : ""}Rp${Math.abs(Math.round(n)).toLocaleString("id-ID")}`;
+export const clean = (s: string | null | undefined) => (s ?? "").replace(/[^\u0000-ɏ–—‘-”•…]/g, "").replace(/\s+/g, " ").trim();
+export const tgl = (d: string) => new Date(d + "T00:00:00Z").toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
 
-const s = StyleSheet.create({
+export const s = StyleSheet.create({
   page: { paddingTop: 28, paddingBottom: 44, paddingHorizontal: 32, fontSize: 9.5, color: C.ink, fontFamily: "Helvetica" },
   head: { backgroundColor: C.brand, color: "#FFFFFF", marginTop: -28, marginHorizontal: -32, paddingHorizontal: 32, paddingVertical: 20, flexDirection: "row", alignItems: "center" },
   gold: { height: 3, backgroundColor: C.gold, marginHorizontal: -32 },
@@ -50,7 +50,8 @@ export type FinPdfInput = {
   cats?: CustomCat[];
 };
 
-function Head({ title, input }: { title: string; input: FinPdfInput }) {
+type HeadInput = Pick<FinPdfInput, "scopeLabel" | "periodLabel">;
+export function Head({ title, input }: { title: string; input: HeadInput }) {
   return (
     <>
       <View style={s.head}>
@@ -65,7 +66,7 @@ function Head({ title, input }: { title: string; input: FinPdfInput }) {
     </>
   );
 }
-const Foot = ({ input }: { input: FinPdfInput }) => (
+export const Foot = ({ input }: { input: HeadInput }) => (
   <View style={s.foot} fixed>
     <Text>Dibuat dengan EClub · eclub.co.id · {clean(input.scopeLabel)} · {clean(input.periodLabel)}</Text>
     <Text render={({ pageNumber, totalPages }) => `Hal ${pageNumber}/${totalPages}`} />
@@ -118,6 +119,12 @@ function FinDoc({ input }: { input: FinPdfInput }) {
               <Lines list={cf.financing} />
               <Row l="Bersih dari pendanaan" v={cf.finNet} bold />
               <View style={s.total}><Text style={{ fontFamily: "Helvetica-Bold" }}>Saldo akhir</Text><Text style={{ fontFamily: "Helvetica-Bold", fontSize: 12 }}>{rp(cf.closing)}</Text></View>
+              {cf.closingTracked !== null && (
+                <>
+                  <Row l="Dipegang pengelola" v={cf.closing - cf.closingTracked} sub />
+                  <Row l="Hanya dicatat (dipegang orang lain)" v={cf.closingTracked} sub />
+                </>
+              )}
             </>
           )}
           {has("labarugi") && pl && (

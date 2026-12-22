@@ -26,7 +26,7 @@ export default async function DreamDetailPage({ params, searchParams }: { params
   const limit = first ? await getLimit("dreams") : null;
   const [result, shared, me, account, pockets, shareLimit] = await Promise.all([getDream(id), getSharedView(id), myId(), getAccount(), getPockets(), getLimit("dream_share")]);
   const isPro = account.tier === "pro" || isAdmin(account.role);
-  const myPockets = pockets.filter((pk) => pk.own !== false).map((pk) => ({ id: pk.id, name: pk.name }));
+  const myPockets = pockets.filter((pk) => pk.own !== false && !pk.tracked_only).map((pk) => ({ id: pk.id, name: pk.name }));
   // Mimpi milik teman (saya anggota / baru diajak): tampilan khusus Mimpi Bersama.
   if (!result) {
     if (shared && shared.role !== "owner") return <SharedDreamPage v={shared} me={me} pockets={myPockets} isPro={isPro} />;

@@ -5,7 +5,7 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.22.3";
+export const APP_VERSION = "0.23.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -18,6 +18,18 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.23.0",
+    date: "2026-12-22",
+    title: "Klaim uang pribadi & kantong yang hanya dicatat",
+    points: [
+      "Top up kas usaha dari uang pribadi kini bisa dipilih: modal, atau pinjaman yang nanti diganti ke Anda.",
+      "Top up lama yang terlanjur tercatat modal bisa dijadikan pinjaman, cukup dicentang.",
+      "Halaman baru \"Uang pribadi saya\" di tiap buku usaha: total yang belum diganti. Plus: rekap per bulan, PDF, dan kirim lewat WhatsApp.",
+      "Kantong usaha bisa ditandai \"hanya dicatat\", misalnya rekening pemilik yang tidak Anda pegang. Omzet tetap terhitung, total uang hanya yang benar-benar dipegang.",
+      "Perbaikan: pilihan \"Dibayar pakai\" kantong pribadi tidak hilang lagi saat isian Catat dilanjutkan.",
+    ],
+  },
   {
     version: "0.22.3",
     date: "2026-12-22",

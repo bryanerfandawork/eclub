@@ -5,7 +5,7 @@ import { createClient } from "./supabase/server";
 import { todayJakarta } from "./format";
 import { getMe } from "./me";
 import { isAdvance, isEntrusted, isFlow, isHold, setSummary, type Book, type CustomCat, type Tx, type Wallet } from "./finance";
-import type { Earmark, Pocket } from "./pockets";
+import { heldBalance, type Earmark, type Pocket } from "./pockets";
 
 /**
  * pockets = semua kantong yang boleh saya akses (pribadi + buku bersama).
@@ -127,7 +127,7 @@ async function getFinanceRaw(month: string): Promise<FinanceData> {
   const balances = { personal: 0, business: 0 } as Record<Wallet, number>;
   if (own.length) {
     balances.personal = own.filter((p) => !p.book_id && p.wallet === "personal").reduce((n, p) => n + p.balance, 0);
-    balances.business = own.filter((p) => p.wallet === "business").reduce((n, p) => n + p.balance, 0);
+    balances.business = heldBalance(own.filter((p) => p.wallet === "business"));
   } else {
     const b = await supabase.rpc("fin_balances");
     for (const r of (b.data ?? []) as { wallet: Wallet; balance: number }[]) balances[r.wallet] = Number(r.balance) || 0;
@@ -146,6 +146,7 @@ const DEMO_POCKETS = (bal: Record<Wallet, number>): Pocket[] => [
   { id: "pk3", wallet: "business", name: "Kas toko", type: "cash", provider: null, balance: Math.round(bal.business * 0.2), book_id: "bk1" },
   { id: "pk4", wallet: "business", name: "BRI usaha", type: "bank", provider: "bri", balance: bal.business - Math.round(bal.business * 0.2) - 250_000, book_id: "bk1" },
   { id: "pk5", wallet: "business", name: "GoPay", type: "ewallet", provider: "gopay", balance: 250_000, book_id: "bk1" },
+  { id: "pk8", wallet: "business", name: "Rekening pemilik", type: "bank", provider: "bca", balance: 3_200_000, book_id: "bk1", tracked_only: true },
   { id: "pk6", wallet: "personal", name: "Kas keluarga", type: "cash", provider: null, balance: 1_750_000, book_id: "bk2" },
   { id: "pk7", wallet: "personal", name: "Uang kas", type: "cash", provider: null, balance: 2_400_000, book_id: "bk3" },
 ];
@@ -159,6 +160,9 @@ async function getPocketsRaw(): Promise<Pocket[]> {
   const supabase = await createClient();
   const cols = "id, wallet, name, type, provider, book_id";
   const load = async () => {
+    // tracked_only ada setelah SQL 114.
+    const t = await supabase.from("fin_pockets").select(`${cols}, tracked_only`).eq("archived", false).order("created_at");
+    if (!t.error) return { data: t.data as Omit<Pocket, "balance">[], books: true };
     const r = await supabase.from("fin_pockets").select(cols).eq("archived", false).order("created_at");
     if (!r.error) return { data: r.data as Omit<Pocket, "balance">[], books: true };
     const old = await supabase.from("fin_pockets").select("id, wallet, name, type, provider").eq("archived", false).order("created_at");
