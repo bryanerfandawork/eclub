@@ -1,3 +1,5 @@
+import { reminderBrief } from "./reminder-send";
+import { defaultOffsets, everyText, parseSentence } from "./reminder";
 import { steadyHabits } from "./challenge";
 import "server-only";
 import { challengeBrief } from "./challenge-remind";
@@ -103,7 +105,7 @@ const splitList = (t: string) =>
  * Nomor EClub juga dipakai admin untuk melayani member (konfirmasi bayar, pertanyaan). Jadi bot HANYA menjawab pesan
  * yang diawali kata perintah. Pesan lain dibiarkan untuk dibalas manusia.
  */
-const COMMAND = /^(menu|stop pagi|mulai pagi|catat|rencana|plan|todo|tugas|selesai|done|beres|centang|kebiasaan|syukur|bersyukur|nihil|tidak ada transaksi)\b/i;
+const COMMAND = /^(ingatkan|ingat|menu|stop pagi|mulai pagi|catat|rencana|plan|todo|tugas|selesai|done|beres|centang|kebiasaan|syukur|bersyukur|nihil|tidak ada transaksi)\b/i;
 export const isWaCommand = (text: string) => COMMAND.test(text.trim());
 
 /** Proses satu pesan masuk. Mengembalikan teks balasan (null = bukan perintah, biarkan admin yang membalas). */
@@ -118,6 +120,7 @@ export async function handleWaMessage(admin: Admin, who: Who, raw: string): Prom
     await admin.from("profiles").update({ wa_daily: on }).eq("id", who.id);
     return on ? "☀️ Ringkasan pagi dinyalakan lagi. Sampai besok pagi!" : "👍 Ringkasan pagi dihentikan. Anda tetap bisa mencatat lewat WA kapan saja. Balas *mulai pagi* untuk menyalakan lagi.";
   }
+  if (/^(ingatkan|ingat)\b/i.test(low)) return pengingat(admin, who, text);
   if (/^(syukur|bersyukur|alhamdulillah)\b/i.test(low)) return syukur(admin, who, text.replace(/^(syukur|bersyukur)\s*[:\-]?\s*/i, ""));
   if (/^(rencana|plan|todo|to do|tugas)\b/i.test(low)) return rencana(admin, who, text.replace(/^(rencana|plan|todo|to do|tugas)\s*(hari ini)?\s*[:\-]?\s*/i, ""));
   if (/^(selesai|done|beres|sudah)\b/i.test(low)) return selesai(admin, who, text.replace(/^(selesai|done|beres|sudah)\s*[:\-]?\s*/i, ""));
@@ -126,6 +129,17 @@ export async function handleWaMessage(admin: Admin, who: Who, raw: string): Prom
   const fin = text.replace(/^catat\s*[:\-]?\s*/i, "");
   if (parseAmount(fin) > 0) return keuangan(admin, who, fin);
   return `Nominalnya belum terbaca, ${name} 🙏\nContoh: *catat makan siang 25rb, bensin 20rb*.\nKetik *menu* untuk panduan lengkap.`;
+}
+
+/** "ingatkan internet tiap tanggal 5 350rb" → menu Pengingat (SQL 118). Asisten WA = Pro AI, jadi tanpa batas jumlah. */
+async function pengingat(admin: Admin, who: Who, text: string): Promise<string> {
+  const p = parseSentence(text, todayJakarta());
+  if (!p?.title || !p.due) return "Tulis nama dan tanggalnya, contoh:\n*ingatkan internet tiap tanggal 5 350rb*\n*ingatkan pajak motor 12 maret tiap tahun 250rb*";
+  const every = p.every ?? "once";
+  const { error } = await admin.from("reminders").insert({ user_id: who.id, title: p.title, amount: p.amount || null, every, every_n: p.every_n ?? 1, due_date: p.due, anchor_date: p.due, offsets: defaultOffsets(every) });
+  if (error) return "Maaf, pengingat belum tersimpan. Coba lagi sebentar lagi ya.";
+  const tgl = new Date(`${p.due}T00:00:00Z`).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  return `🔔 Tersimpan: *${p.title}*\n${tgl} · ${everyText(every, p.every_n ?? 1)}${p.amount ? ` · Rp${p.amount.toLocaleString("id-ID")}` : ""}\nUbah di: ${SITE()}/pengingat`;
 }
 
 async function syukur(admin: Admin, who: Who, body: string): Promise<string> {
@@ -287,13 +301,14 @@ export async function morningBrief(admin: Admin, uid: string, name: string): Pro
   const today = todayJakarta();
   const start = new Date(`${today}T00:00:00+07:00`).toISOString();
   const end = new Date(`${todayJakarta(1)}T00:00:00+07:00`).toISOString();
-  const [items, { data: hb }, { data: own }, { data: gs }, tantangan, live] = await Promise.all([
+  const [items, { data: hb }, { data: own }, { data: gs }, tantangan, live, pengingat] = await Promise.all([
     openItems(admin, uid),
     admin.from("habits").select("*").eq("user_id", uid).eq("archived", false),
     admin.from("agenda").select("id, title, starts_at, all_day").eq("owner_id", uid).gte("starts_at", start).lt("starts_at", end),
     admin.from("agenda_guests").select("agenda_id, status").eq("user_id", uid).neq("status", "declined"),
     challengeBrief(admin, uid).catch(() => [] as string[]),
     liveChallenges(admin, uid),
+    reminderBrief(admin, uid).catch(() => [] as string[]),
   ]);
   type Ag = { id: string; title: string; starts_at: string; all_day: boolean };
   let agenda = (own ?? []) as Ag[];
@@ -310,6 +325,7 @@ export async function morningBrief(admin: Admin, uid: string, name: string): Pro
   const jam = (iso: string) => new Date(iso).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
   const tgl = new Date(`${today}T00:00:00+07:00`).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Jakarta" });
   const parts: string[] = [`Selamat pagi, ${first(name)} ☀️\nIni daftar Anda untuk *${tgl}*:`];
+  if (pengingat.length) parts.push(`🔔 *Pengingat*\n${pengingat.join("\n")}\nTandai selesai: ${SITE()}/pengingat`);
   if (tantangan.length) parts.push(`🎯 *Tantanganmu*\n${tantangan.join("\n")}\nIsi di sini: ${SITE()}/today`);
   if (agenda.length) parts.push(`🗓️ *Acara*\n${agenda.slice(0, 6).map((a) => `• ${a.all_day ? "Seharian" : jam(a.starts_at)} ${short(a.title, 50)}`).join("\n")}`);
   if (todays.length) parts.push(`📝 *Hari ini*\n${todays.map((x) => itemLine(x, items.indexOf(x))).join("\n")}`);

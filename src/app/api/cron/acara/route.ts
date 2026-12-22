@@ -6,6 +6,7 @@ import { remindBase, timeRange, type Agenda } from "@/lib/agenda-shared";
 import { sendMorningBriefs } from "@/lib/wa-morning";
 import { sendChallengeReminders } from "@/lib/challenge-remind";
 import { flushBizOutbox } from "@/lib/biz-outbox";
+import { sendReminders } from "@/lib/reminder-send";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -149,6 +150,13 @@ export async function GET(request: Request) {
   } catch (e) {
     console.error("timer lupa", e);
   }
+  // Menu Pengingat (SQL 118): paling banyak sekali sehari per pengingat, mulai jam yang dipilih.
+  let reminders = 0;
+  try {
+    reminders = await sendReminders(admin);
+  } catch (e) {
+    console.error("pengingat berulang", e);
+  }
   // Ringkasan pagi Asisten WhatsApp: dicicil tiap 5 menit pada jam pagi, sedikit demi sedikit (aman dari batas waktu & limit WA).
   let briefs = 0;
   try {
@@ -163,5 +171,5 @@ export async function GET(request: Request) {
   } catch (e) {
     console.error("biz outbox", e);
   }
-  return NextResponse.json({ ok: true, due: due.length, pushed, synced, briefs, timers, biz, challenges });
+  return NextResponse.json({ ok: true, due: due.length, pushed, synced, briefs, timers, biz, challenges, reminders });
 }

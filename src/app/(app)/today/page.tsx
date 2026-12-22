@@ -1,4 +1,7 @@
 import { heldBalance } from "@/lib/pockets";
+import { getReminders } from "@/lib/reminder-server";
+import { ReminderRow } from "@/components/reminder/row";
+import { daysUntil } from "@/lib/reminder";
 import { getFlashback, getTlInvites } from "@/lib/linimasa-server";
 import { diaryFlashbackHint } from "@/lib/diary-server";
 import { FlashbackCard } from "@/components/linimasa/flashback";
@@ -91,6 +94,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     [accQueue, lateQueue, flash, tlInvites, diaryAgo],
     [journey, lesson, review, events, trial, settings, agenda],
     [cons, profile, newOrders, bizOwner, shopExists, myShop, lite, waAllowed, game, av, bday, target, share],
+    reminders,
   ] = await Promise.all([
     Promise.all([
       isDemoMode ? Promise.resolve(demoDaily) : getDailyRange(todayJakarta(-29), tomorrow),
@@ -107,6 +111,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     Promise.all([getJourney(), getNextLesson(), getLastReview(), getEvents(), getTrial(), getSettings(), getMyAgenda(new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(`${todayJakarta(2)}T00:00:00+07:00`).toISOString())]),
     // Tampilan Sederhana (akun Gratis): hanya kartu dasar, ajakan Plus cukup satu kartu kecil.
     Promise.all([getConsistency(), getProfile(), countNewOrders(), isBusinessOwner(), hasShop(), getMyShop(), isLite(), canUseWaAssistant(), getGame(), getAvatarState(), getBirthday(), getTargetToday(), weekdayMon(today) === 4 ? myShare() : Promise.resolve(null)]),
+    getReminders(),
   ]);
   // Satu tugas cukup muncul sekali di "butuh perhatian": yang sudah ada di Perlu ACC / Tugas rutin belum lengkap tidak diulang.
   const queued = new Set([...accQueue, ...lateQueue].map((q) => q.id));
@@ -241,6 +246,9 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           ["🏆", "Evaluasi", "/evaluasi#mingguan"],
         ];
 
+  // Menu Pengingat: hanya yang sudah dekat (3 hari) atau terlewat.
+  const remindSoon = reminders.list.filter((r) => r.status === "active" && !reminders.locked.has(r.id) && daysUntil(today, r.due_date) <= 3);
+
   // Hari ini (tata ulang 13 Des 2026, Ridha), urut seperti beranda aplikasi besar:
   // wajah + "Ada kabar apa?" → ikon layanan → "N hal butuh perhatian" (lipatan) → misi → daftar hari ini → laporan harian → lainnya.
   const attention = [
@@ -251,10 +259,11 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     newOrders > 0 ? 1 : 0,
     lowItems.length > 0 ? 1 : 0,
     dueSoon.list.length > 0 ? 1 : 0,
+    remindSoon.length > 0 ? 1 : 0,
     toCollect.length > 0 ? 1 : 0,
     !journey.setupDone && !simple && journey.next ? 1 : 0,
   ].reduce<number>((n, x) => n + x, 0);
-  const urgent = accQueue.length + lateQueue.length + alerts.length > 0 || toCollect.length > 0 || dueSoon.list.some((d) => d.due <= today);
+  const urgent = accQueue.length + lateQueue.length + alerts.length > 0 || toCollect.length > 0 || dueSoon.list.some((d) => d.due <= today) || remindSoon.some((r) => r.due_date <= today);
   const challengeCard = challenge.ready && (challengeOn || !comeback);
   const habitDone = habits.filter((h) => doneHabit.has(h.id)).length;
 
@@ -458,6 +467,18 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
               </ul>
               <span className="mt-1 block text-xs font-semibold text-brand">Bayar / catat pembayaran ›</span>
             </Link>
+          )}
+          {remindSoon.length > 0 && (
+            <div className="mt-3 rounded-xl border border-gold bg-gold-soft/40 px-3 pt-3">
+              <DecisionTag>Urus lalu tekan Selesai</DecisionTag>
+              <b className="mt-1 block text-sm text-heading">🔔 Pengingat</b>
+              <div className="divide-y divide-line">
+                {remindSoon.slice(0, 4).map((r) => (
+                  <ReminderRow key={r.id} r={r} today={today} />
+                ))}
+              </div>
+              <Link href="/pengingat" className="block py-2 text-xs font-semibold text-brand">Semua pengingat ›</Link>
+            </div>
           )}
           {toCollect.length > 0 && (
             <Link href="/keuangan/project" className="mt-3 block rounded-xl border border-danger/30 bg-danger/5 p-3 text-sm">

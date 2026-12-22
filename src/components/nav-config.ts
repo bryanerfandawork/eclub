@@ -1,6 +1,7 @@
 import {
   Award,
   CloudUpload,
+  BellRing,
   BarChart3,
   BookOpen,
   Radar,
@@ -68,6 +69,7 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
     items: [
       { label: "Hari ini", href: "/today", icon: CalendarCheck2 },
       { label: "Tantangan & Kebiasaan", href: "/tantangan", icon: Target },
+      { label: "Pengingat", href: "/pengingat", icon: BellRing },
       { label: "Asisten Pro AI", href: "/asisten", icon: Sparkles, ai: true },
       { label: "Taman", href: "/dashboard", icon: Gamepad2 },
       { label: "Langkah Awal", href: "/journey", icon: Route },
@@ -166,6 +168,7 @@ export const simpleSidebarNav: { section: string; items: NavItem[] }[] = [
     items: [
       { label: "Hari ini", href: "/today", icon: CalendarCheck2 },
       { label: "Tantangan & Kebiasaan", href: "/tantangan", icon: Target },
+      { label: "Pengingat", href: "/pengingat", icon: BellRing },
       { label: "Taman", href: "/dashboard", icon: Gamepad2 },
       { label: "Aktivitas", href: "/tim/linimasa", icon: FolderKanban },
       { label: "Acara", href: "/tim/acara", icon: CalendarClock },
@@ -220,6 +223,7 @@ export const liteSidebarNav: { section: string; items: LiteItem[] }[] = [
     items: [
       { label: "Hari ini", href: "/today", icon: CalendarCheck2 },
       { label: "Tantangan & Kebiasaan", href: "/tantangan", icon: Target },
+      { label: "Pengingat", href: "/pengingat", icon: BellRing },
       { label: "Taman", href: "/dashboard", icon: Gamepad2 },
       { label: "Mimpi Saya", href: "/goals", icon: Gem },
       { label: "Keuangan", href: "/keuangan", icon: Wallet },

@@ -133,6 +133,27 @@ export const FITUR_SECTIONS: FSection[] = [
     ease: ["Tambah rencana dengan satu tombol", "Satu tugas dihitung sekali, tidak dobel", "Aplikasi langsung terbuka di Hari ini"],
   },
   {
+    id: "pengingat",
+    emoji: "🔔",
+    nav: "Pengingat",
+    eyebrow: "Pengingat berulang",
+    title: "Sering baru ingat setelah kena denda?",
+    accent: "Catat sekali, EClub yang mengingat.",
+    desc: "Internet, listrik, BPJS, pajak kendaraan, SIM, sewa, domain, atau apa saja yang punya tanggal. Setelah beres, satu ketukan mencatat uangnya dan membuat jadwal berikutnya.",
+    shots: [{ src: "pengingat", cap: "Yang dekat tampil paling atas" }],
+    items: [
+      { t: "Pengingat berulang", d: "Harian, mingguan, bulanan, atau tahunan, dengan contoh siap pakai. Paket Gratis: 1 pengingat, diingatkan pada hari H.", tier: "Gratis", baru: true },
+      { t: "Diingatkan sampai selesai", d: "Sejak H-30 sampai hari H, lalu diulang kalau lewat. Jam pilihan sendiri, Ingatkan besok, ulangan custom, kategori sendiri, dan tanpa batas jumlah.", tier: "Plus", feature: "reminder_smart", baru: true },
+      { t: "Selesai = tercatat di Keuangan", d: "Pilih rekening atau kantongnya, lampirkan bukti bayar, dan jadwal berikutnya dibuat sendiri. Cicilan dari Tagihan & Piutang ikut terlihat tanpa diisi ulang.", tier: "Gratis", baru: true },
+      { t: "Isi lewat kalimat atau foto", d: "Tulis \"internet tiap tanggal 5, 350rb\" atau foto tagihan/STNK. Pengingat juga ikut di ringkasan pagi WhatsApp.", tier: "Pro AI", ai: true, baru: true },
+    ],
+    links: [
+      { to: "keuangan", t: "Selesai langsung tercatat di kantong pilihan" },
+      { to: "tantangan", t: "Kebiasaan diurus Tantangan, jatuh tempo diurus Pengingat" },
+    ],
+    ease: ["Contoh siap pakai, tinggal isi tanggal", "Beberapa pengingat sehari digabung jadi satu notifikasi", "Total biaya rutin per bulan terlihat"],
+  },
+  {
     id: "tantangan",
     emoji: "🔥",
     nav: "Tantangan",

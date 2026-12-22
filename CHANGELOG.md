@@ -4,6 +4,9 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.32.0 - 2026-12-22
+- Menu baru Pengingat (`/pengingat`, SQL 118): pengingat berulang dengan notifikasi, catat ke Keuangan saat Selesai, Tagihan & Piutang tampil otomatis, Hari ini, Bisnisku, Google Calendar, laporan keuangan, backup, WhatsApp. Gratis 1 pengingat hari H; Plus lengkap; Pro AI isi lewat kalimat/foto.
+
 ## 0.31.1 - 2026-12-22
 - `/fitur` dan `/cerita` disamakan dengan 0.19.0 sampai 0.31.0 (Ridha, tanpa SQL). `fitur-lengkap.ts`: bagian baru `tantangan`, penanda `baru` per item (label Baru + daftar "Yang baru di EClub" di `/fitur`, otomatis), alur "Dari niat ke kebiasaan". Gambar baru di `public/fitur/`: fokus, tantangan, evaluasi, tasbih, pilihawal, riwayat, klaim; `journey` dan `keuangan` diambil ulang; `amalan` diganti `tasbih`.
 - `cerita-pengguna.ts`: bab "Hari ke-8" (Tantangan), urutan setup baru di Hari 1, bab Trial Plus dipindah sebelum arisan karena Kas bersama dan Rekap klaim butuh Plus, kantong di akun Gratis jadi 2 sesuai batas.

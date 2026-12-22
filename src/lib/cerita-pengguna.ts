@@ -207,11 +207,11 @@ export const BAB: Bab[] = [
     when: "Minggu 2",
     title: "Uang akhirnya jelas larinya ke mana",
     story: {
-      p: "{nama} mengetik seperti chat: \"singkong 80rb, minyak 45rb, plastik 20rb pakai uang pribadi buat usaha\". Langsung jadi 3 catatan, tercatat sebagai talangan yang nanti diganti dari kas {usaha}. Ia membuat kantong Tunai dan BCA, buku usaha {usaha}, dan kategori sendiri \"Jajan anak\", lalu menandai sebagian tabungan untuk mimpi umroh. Cicilan motor dan piutang reseller kini diingatkan sebelum jatuh tempo. Sempat salah ketik nominal? Tinggal diubah dari riwayat kantongnya.",
+      p: "{nama} mengetik seperti chat: \"singkong 80rb, minyak 45rb, plastik 20rb pakai uang pribadi buat usaha\". Langsung jadi 3 catatan, tercatat sebagai talangan yang nanti diganti dari kas {usaha}. Ia membuat kantong Tunai dan BCA, buku usaha {usaha}, dan kategori sendiri \"Jajan anak\", lalu menandai sebagian tabungan untuk mimpi umroh. Cicilan motor dan piutang reseller kini diingatkan sebelum jatuh tempo. Sempat salah ketik nominal? Tinggal diubah dari riwayat kantongnya. Tahun lalu pajak motornya terlambat, jadi kali ini ia mencatatnya di menu Pengingat: paket Gratis memberi 1 pengingat, dan HP-nya akan berbunyi pada hari H.",
       j: "{nama} mengetik seperti chat: \"deterjen 120rb, pewangi 60rb, plastik 25rb pakai uang pribadi buat usaha\". Langsung jadi 3 catatan, tercatat sebagai talangan yang nanti diganti dari kas {usaha}. Ia membuat kantong Tunai dan BCA, buku usaha {usaha}, dan kategori sendiri \"Jajan anak\", lalu menandai sebagian tabungan untuk mimpi umroh. Cicilan mesin dan pelanggan yang belum bayar kini diingatkan sebelum jatuh tempo. Sempat salah ketik nominal? Tinggal diubah dari riwayat kantongnya.",
     },
     thought: "Pantes aja tiap akhir bulan bingung. Ternyata uang dapur kepakai buat belanja usaha.",
-    features: ["Catat banyak sekaligus", "Kantong tunai, bank & e-wallet", "Buku pribadi, usaha & keluarga", "Talangan & uang usaha di rekening pribadi", "Riwayat per kantong, semua bisa diubah", "Kategori sendiri", "Tagihan, cicilan & piutang", "Tabungan mimpi di kantong", "Bukti & nota sekali tekan"],
+    features: ["Catat banyak sekaligus", "Kantong tunai, bank & e-wallet", "Buku pribadi, usaha & keluarga", "Talangan & uang usaha di rekening pribadi", "Riwayat per kantong, semua bisa diubah", "Kategori sendiri", "Tagihan, cicilan & piutang", "Tabungan mimpi di kantong", "Bukti & nota sekali tekan", "Pengingat berulang"],
     flow: [
       { e: "⌨️", t: "Ketik satu kalimat" },
       { e: "🧾", t: "Jadi 3 catatan" },

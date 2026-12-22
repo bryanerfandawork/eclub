@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowLeft, ChevronLeft, ChevronRight, Crown, Download } from "lucide-react";
 import { PageHeader } from "@/components/ui";
+import { getReminders } from "@/lib/reminder-server";
+import { monthlyCost } from "@/lib/reminder";
 import { PrintButton } from "@/components/print-button";
 import { catInfo } from "@/lib/finance";
 import { buildReport, type Line } from "@/lib/finance-report";
@@ -41,6 +43,7 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
   const { report: r, scopes } = await buildReport(sp.b ?? "", period);
   const personal = r.scope.key === "";
   const [nw, { assets }] = personal ? await Promise.all([getNetWorth(), getAssets()]) : [null, { assets: [] }];
+  const routine = personal ? monthlyCost((await getReminders()).list.filter((x) => !x.is_business)) : 0;
   const q = (o: { m?: string; b?: string }) => {
     const m = o.m ?? period;
     const b = o.b ?? r.scope.key;
@@ -81,6 +84,13 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
           ) : undefined
         }
       />
+
+      {routine > 0 && (
+        <Link href="/pengingat" className="card mb-4 block p-4 text-sm print:hidden">
+          <b className="text-heading">🔔 Biaya rutin sekitar {rupiah(routine)} per bulan</b>
+          <span className="block text-muted">Dari menu Pengingat (yang tahunan dibagi 12). Sisihkan dulu sebelum belanja lain.</span>
+        </Link>
+      )}
 
       <section className="card mb-4 p-4 print:hidden">
         <h2 className="flex items-center gap-2 font-bold text-heading"><FileText className="h-5 w-5 text-brand" /> Unduh laporan (PDF)</h2>

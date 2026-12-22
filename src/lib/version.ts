@@ -5,7 +5,7 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.31.1";
+export const APP_VERSION = "0.32.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -18,6 +18,16 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.32.0",
+    date: "2026-12-22",
+    title: "Menu baru: Pengingat",
+    points: [
+      "Catat langganan, pajak, SIM, sewa, dan lainnya sekali saja. EClub yang mengingatkan.",
+      "Tekan Selesai, uangnya tercatat di Keuangan dan jadwal berikutnya dibuat sendiri.",
+      "Gratis 1 pengingat pada hari H. Plus tanpa batas, sejak H-30, sampai selesai.",
+    ],
+  },
   {
     version: "0.31.1",
     date: "2026-12-22",

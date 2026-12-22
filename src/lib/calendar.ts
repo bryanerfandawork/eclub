@@ -24,7 +24,7 @@ const fold = (line: string) => {
   return out.join("\r\n");
 };
 
-export function buildIcs(list: (Agenda & { note?: string })[], site: string) {
+export function buildIcs(list: (Agenda & { note?: string; link?: string })[], site: string) {
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//EClub//Acara//ID", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:EClub", "X-WR-TIMEZONE:Asia/Jakarta", "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H"];
   for (const a of list) {
     lines.push("BEGIN:VEVENT", `UID:${a.id}@eclub.co.id`, `DTSTAMP:${stamp(a.updated_at)}`, `LAST-MODIFIED:${stamp(a.updated_at)}`);
@@ -32,8 +32,9 @@ export function buildIcs(list: (Agenda & { note?: string })[], site: string) {
     else lines.push(`DTSTART:${stamp(a.starts_at)}`, `DTEND:${stamp(a.ends_at ?? new Date(Date.parse(a.starts_at) + 3600_000).toISOString())}`);
     lines.push(`SUMMARY:${esc(a.title)}`);
     if (a.location) lines.push(`LOCATION:${esc(a.location)}`);
-    const desc = [a.note, a.description, `Buka di EClub: ${site}/tim/acara/${a.id}`].filter(Boolean).join("\n\n");
-    lines.push(`DESCRIPTION:${esc(desc)}`, `URL:${site}/tim/acara/${a.id}`, "END:VEVENT");
+    const link = `${site}${a.link ?? `/tim/acara/${a.id}`}`;
+    const desc = [a.note, a.description, `Buka di EClub: ${link}`].filter(Boolean).join("\n\n");
+    lines.push(`DESCRIPTION:${esc(desc)}`, `URL:${link}`, "END:VEVENT");
   }
   lines.push("END:VCALENDAR");
   return lines.map(fold).join("\r\n") + "\r\n";

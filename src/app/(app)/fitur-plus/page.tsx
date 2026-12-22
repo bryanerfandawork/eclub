@@ -77,6 +77,7 @@ export default async function FiturPlusPage() {
       title: "Lebih leluasa",
       note: "Batas paket gratis dibuka.",
       items: [
+        ["⏰", "Pengingat tanpa batas", "Langganan, pajak, SIM, sewa: diingatkan sejak H-30, diulang sampai ditekan Selesai, ulangan custom dan kategori sendiri. Gratis: 1 pengingat, hari H saja.", "/pengingat"],
         ["🧾", "Rekap klaim uang pribadi", "Uang pribadi yang dipakai usaha (bayar listrik, top up kas) terinci per bulan, siap dikirim ke pemilik usaha lewat PDF atau WhatsApp. Gratis: catat pinjaman & lihat totalnya.", "/keuangan/klaim"],
         ["🤝", "Mimpi Bersama", "Ajak teman atau keluarga lewat username (sampai 10 orang per mimpi) untuk liburan, umrah, atau kado patungan. Tiap orang catat setoran & lokasi uangnya, lihat siapa sudah nabung berapa, patungan adil per bulan, dan langkah bersama. Akun Gratis tetap bisa diajak dan ikut menabung.", "/goals"],
         ["🎯", "Target Jualan otomatis", "Target jualan dari mimpi jadi tugas setiap hari di Aktivitas usaha, progres terisi dari Kasir.", "/target"],
@@ -110,6 +111,7 @@ export default async function FiturPlusPage() {
         ["💬", "Cukup cerita", "Rencana, catatan uang, kebiasaan, dan syukur tersusun sendiri.", "/asisten"],
         ["📸", "Foto nota", "Foto struk belanja, langsung jadi catatan per barang.", "/asisten"],
         ["📱", "Asisten WhatsApp", "Catat dan dapat ringkasan pagi lewat WhatsApp, termasuk tantangan dan jam sholat hari ini.", "/panduan-wa"],
+        ["🔔", "Pengingat terisi sendiri", "Tulis satu kalimat atau foto tagihan/STNK. Pengingat juga ikut di ringkasan pagi WhatsApp.", "/pengingat"],
         ["🤗", "Tumbu membalas pakai AI", "Avatar memahami cerita bebasmu dan membalas lebih pribadi, sambil menyiapkan isian laporan (1 kredit per cerita).", "/dashboard#taman-avatar"],
         ["📔", "Diary dibaca AI (bila Anda mau)", "Dari satu catatan Diary: ceritakan ke Teman Cerita AI, atau minta AI menyusunnya jadi rencana, kebiasaan & syukur.", "/diary"],
         ["✍️", "AI baca tulisan tangan", "Halaman Kreatif yang ditulis tangan dibaca AI jadi teks (bisa dicari & dijadikan rencana), plus kata penyemangat untuk stiker (1 kredit).", "/diary"],
@@ -133,7 +135,7 @@ export default async function FiturPlusPage() {
         <section className="card mb-5 p-5">
           <p className="text-sm font-bold text-heading">Yang sudah bisa Anda pakai gratis</p>
           <ul className="mt-2 grid gap-1.5 text-sm text-ink sm:grid-cols-2">
-            {["Menulis mimpi", "Rencana & kebiasaan Hari ini", "1 Tantangan 7 hari dengan Mode Fokus, pengingat waktu sholat & evaluasi", "Laporan Harian & syukur", "Diary berkunci PIN (20 catatan/bulan) + 3 Halaman Kreatif", "Catat keuangan sederhana", "Cek Posisi", "Kelas gratis & artikel", "Backup manual ke Google Drive"].map((t) => (
+            {["Menulis mimpi", "Rencana & kebiasaan Hari ini", "1 Tantangan 7 hari dengan Mode Fokus, pengingat waktu sholat & evaluasi", "Laporan Harian & syukur", "1 Pengingat berulang (diingatkan pada hari H)", "Diary berkunci PIN (20 catatan/bulan) + 3 Halaman Kreatif", "Catat keuangan sederhana", "Cek Posisi", "Kelas gratis & artikel", "Backup manual ke Google Drive"].map((t) => (
               <li key={t} className="flex items-center gap-2">
                 <Check className="h-4 w-4 shrink-0 text-success" /> {t}
               </li>
