@@ -47,7 +47,7 @@ export const FITUR_SECTIONS: FSection[] = [
       { t: "My Life", d: "Definisi sukses, 5 nilai hidup, visi 10 tahun, dan 3 prioritas. Bisa dicetak sebagai dokumen hidup Anda.", tier: "Gratis" },
       { t: "Cek Posisi", d: "10 pertanyaan singkat menempatkan Anda di peta Sustainable Entrepreneur Framework (SEF), lalu langsung diarahkan ke langkah yang tepat.", tier: "Gratis" },
       { t: "Perjalanan 5 Langkah SEF", d: "Spark → Personal Mapping → Acquisition → Systemation → Transformation → Investation, lengkap dengan kelas dan level.", tier: "Gratis" },
-      { t: "Tantangan Tahunan", d: "Target 1, 3, atau 5 tahun yang langsung dipecah jadi daftar yang perlu dilakukan.", tier: "Gratis" },
+      { t: "Tantangan Wujudkan mimpi", d: "Target 1, 3, atau 5 tahun yang langsung dipecah jadi daftar yang perlu dilakukan.", tier: "Gratis" },
       { t: "Simulasi mimpi AI", d: "\"Kalau nabung 500rb sebulan, kapan tercapai?\" Dihitung langsung dari target mimpi Anda.", tier: "Pro AI", ai: true },
     ],
     links: [

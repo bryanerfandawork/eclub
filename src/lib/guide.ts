@@ -149,11 +149,11 @@ export const GUIDE: GuideArticle[] = [
     kw: "lencana badge prestasi kartu pekan ini wrapped ringkasan mingguan bagikan papan juara peringkat leaderboard",
   },
   {
-    id: "musim-tahunan", section: "mulai", title: "Musim & Tantangan Tahunan", plan: "mix", href: "/dashboard#musim",
-    summary: "Setiap 3 bulan ada Musim baru dengan hadiah poin. Tantangan Tahunan menantang Anda mewujudkan satu mimpi dalam 1, 3, atau 5 tahun.",
-    steps: ["Buka Taman Tumbuh, gulir ke kartu Musim (Musim Tanam Jan–Mar, Tumbuh Apr–Jun, Berbunga Jul–Sep, Panen Okt–Des).", "Capai 3 target musim: 45 hari terisi, 15 hari lengkap (4 laporan), dan 20 peti misi dibuka.", "Tekan Ambil di jalur biasa (+100 poin, semua akun). Member Plus juga mengambil jalur emas (+150 poin).", "Tantangan Tahunan: pilih satu mimpi dan 1, 3, atau 5 tahun, lalu tekan Mulai tantangan.", "Setelah mulai, langsung muncul Yang perlu dilakukan: tabungan per bulan, langkah mimpi berikutnya, tonggak tiap tahun, laporan harian, dan cek Rapor. Tekan Lihat semua untuk daftar lengkap.", "Pro AI: tekan Buat saran AI. AI membaca karakter, keuangan, dan kondisimu lalu menyusun langkah khusus (memakai kuota Coach).", "Kartu juga menunjukkan tahun ke berapa Anda sekarang, sisa hari, dan persen mimpi. Bila mimpi tertinggal dari waktu, ada pengingat."],
-    tip: "Tantangan Tahunan untuk mimpi besar (dana & langkah). Untuk kebiasaan harian, pakai menu Tantangan. Hadiah Musim menambah poin belanja, bukan level. Musim berganti otomatis tiap 3 bulan.",
-    kw: "musim tanam tumbuh berbunga panen hadiah poin jalur emas tantangan tahunan 1 3 5 tahun mimpi target season",
+    id: "musim-tahunan", section: "mulai", title: "Musim", plan: "mix", href: "/dashboard#musim",
+    summary: "Setiap 3 bulan ada Musim baru dengan hadiah poin.",
+    steps: ["Buka Taman Tumbuh, gulir ke kartu Musim (Musim Tanam Jan–Mar, Tumbuh Apr–Jun, Berbunga Jul–Sep, Panen Okt–Des).", "Capai 3 target musim: 45 hari terisi, 15 hari lengkap (4 laporan), dan 20 peti misi dibuka.", "Tekan Ambil di jalur biasa (+100 poin, semua akun). Member Plus juga mengambil jalur emas (+150 poin)."],
+    tip: "Hadiah Musim menambah poin belanja, bukan level. Musim berganti otomatis tiap 3 bulan.",
+    kw: "musim tanam tumbuh berbunga panen hadiah poin jalur emas season",
   },
   {
     id: "kartu-karakter", section: "mulai", title: "Kartu Karakter", plan: "mix", href: "/dashboard#karakter",
@@ -238,6 +238,13 @@ export const GUIDE: GuideArticle[] = [
     steps: ["Buka menu Tantangan, atau kartu Tantangan di Hari ini dan di Taman Tumbuh.", "Pilih dari daftar (ibadah per keyakinan, kesehatan, keuangan, belajar, keluarga, pekerjaan, lainnya). Plus: tekan Tulis tantangan sendiri.", "Tentukan lamanya. Ada saran di setiap tantangan. Plus: tekan Atur sendiri untuk mengisi berapa hari, bulan, atau tahun.", "Pilih untuk apa (mimpi tertentu, atau ingin jadi lebih baik), tulis janji singkat, lalu tekan Mulai hari ini.", "Setiap membuka EClub, Mode Fokus tampil lebih dulu dan hanya berisi yang perlu dilakukan saat itu. Centang atau isi angkanya, pilih perasaan, tulis catatan bila mau.", "Ada kerjaan mendesak? Tekan Buka pekerjaan dulu. Mode Fokus menjadi pita tipis di atas dan bisa dibuka lagi kapan saja.", "Terlewat sehari? Hitungan tidak kembali ke nol, gantinya satu hari di akhir. Lupa mengisi kemarin? Tekan Kemarin sudah dilakukan tapi lupa mengisi.", "Kalau terasa berat: buka tantangannya, lalu pilih Buat lebih ringan, Jeda dulu, atau Mulai lagi. Riwayat tetap tersimpan.", "Selesai? Rayakan, lalu pilih lanjut lebih lama, jadikan kebiasaan, atau cukup. Tantangan lain tetap berjalan.", "Ingin diingatkan? Nyalakan Ingatkan aku saat memulai, atau buka tantangannya kapan saja. Untuk sholat 5 waktu, jamnya mengikuti waktu sholat di kotamu. Untuk yang lain, pilih jamnya sendiri.", "Pindah kota atau sedang bepergian? Di bagian pengingat tekan Ganti, lalu Pakai lokasi HP atau pilih kota."],
     tip: "Gratis: 1 tantangan, sampai 7 hari, dari daftar. Plus: 3 sekaligus, lama bebas, tulis sendiri. Pro AI: 5 sekaligus. Pengingat: Gratis 1 jam per tantangan dan tepat saat masuk waktu sholat, Plus sampai 3 jam atau 5 sampai 15 menit sebelum waktu sholat, Pro AI juga lewat ringkasan pagi WhatsApp. Pengingat datang paling lambat sekitar 5 menit dari jamnya, dan diam sendiri kalau sudah diisi. Isian tantangan ikut dihitung sebagai laporan Kebiasaan. Dzikir di Game Doa & Afirmasi otomatis menambah hitungan tantangan Dzikir harian. Laporanmu tidak dibagikan ke siapa pun.",
     kw: "tantangan mode fokus challenge 40 hari 7 hari 21 hari 66 hari sholat jamaah subuh dzikir sedekah tilawah diet ocd puasa lari nabung jurnal habit kebiasaan bolong terlewat jeda layar fokus pita pengingat notifikasi alarm jam jadwal sholat waktu sholat adzan lokasi kota ingatkan",
+  },
+  {
+    id: "wujudkan-mimpi", section: "harian", title: "Tantangan Wujudkan mimpi (1, 3, 5 tahun)", plan: "mix", href: "/tantangan/mimpi",
+    summary: "Dulu bernama Tantangan Tahunan. Pilih satu mimpi dan batas waktunya, lalu ikuti langkah yang disusun EClub.",
+    steps: ["Buka menu Tantangan, lalu tekan Wujudkan mimpi.", "Pilih satu mimpi dan 1, 3, atau 5 tahun, lalu tekan Mulai tantangan.", "Setelah mulai, langsung muncul Yang perlu dilakukan: tabungan per bulan, langkah mimpi berikutnya, tonggak tiap tahun, laporan harian, dan cek Rapor. Tekan Lihat semua untuk daftar lengkap.", "Pro AI: tekan Buat saran AI. AI membaca karakter, keuangan, dan kondisimu lalu menyusun langkah khusus (memakai kuota Coach).", "Kartu juga menunjukkan tahun ke berapa Anda sekarang, sisa hari, dan persen mimpi. Bila mimpi tertinggal dari waktu, ada pengingat."],
+    tip: "Gratis untuk semua dan tidak mengurangi jatah tantangan harian. Tampil di daftar yang sama dengan tantangan lain. Ingin mengganti waktunya? Tekan Ubah tantangan, tanggal mulainya tetap.",
+    kw: "tantangan tahunan wujudkan mimpi 1 3 5 tahun target dana langkah tonggak",
   },
   {
     id: "konsisten", section: "harian", title: "Konsisten 5 dari 7 hari", plan: "free", href: "/today",

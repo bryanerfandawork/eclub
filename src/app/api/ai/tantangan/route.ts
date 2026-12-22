@@ -38,7 +38,7 @@ export async function POST() {
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Silakan masuk dulu." }, { status: 401 });
   const y = await getYearChallenge();
-  if (!y.c || !y.view) return NextResponse.json({ error: "Mulai Tantangan Tahunan dulu." }, { status: 400 });
+  if (!y.c || !y.view) return NextResponse.json({ error: "Mulai tantangan Wujudkan mimpi dulu." }, { status: 400 });
   const q = await aiQuota(supabase, "ai_coach");
   if (q.limit === 0) return NextResponse.json({ error: "Saran AI khusus member EClub Pro AI.", pro: false }, { status: 403 });
   if (!q.ok) return NextResponse.json({ error: outOfCredit(q), topup: true }, { status: 429 });
@@ -59,7 +59,7 @@ export async function POST() {
       output_config: { effort: "medium", format: { type: "json_schema", schema: SCHEMA } },
       system: `${await systemPrompt()}
 
-Anda menyusun rencana Tantangan Tahunan: langkah konkret supaya pengguna mewujudkan satu mimpi dalam batas waktunya.
+Anda menyusun rencana tantangan Wujudkan mimpi: langkah konkret supaya pengguna mewujudkan satu mimpi dalam batas waktunya.
 - ringkasan: 1-2 kalimat hangat tentang kondisi saat ini dan fokus utama.
 - langkah: 5-8 langkah, diurutkan dari yang paling dulu dikerjakan. judul maks 70 karakter, bisa langsung dikerjakan.
   kapan = "Pekan ini", "Bulan ini", "Tiap hari", "Tiap pekan", atau nama bulan/tahun. alasan = 1 kalimat, pakai data pengguna.

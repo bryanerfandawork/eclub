@@ -28,6 +28,7 @@ export const RELEASES: Release[] = [
       "Jam sholat tampil di tantangan dan Mode Fokus, jadi terlihat mana yang berikutnya.",
       "Plus: sampai 3 jam pengingat per tantangan, atau diingatkan 5 sampai 15 menit sebelum waktu sholat.",
       "Pro AI: tantangan hari ini ikut di ringkasan pagi WhatsApp, cukup satu pesan sehari.",
+      "Tantangan kini satu tempat: Tantangan Tahunan berganti nama menjadi Wujudkan mimpi dan masuk ke daftar yang sama. Yang sudah berjalan tetap lanjut.",
     ],
   },
   {

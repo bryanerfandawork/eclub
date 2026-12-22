@@ -113,7 +113,7 @@ export default async function FiturPlusPage() {
         ["✍️", "AI baca tulisan tangan", "Halaman Kreatif yang ditulis tangan dibaca AI jadi teks (bisa dicari & dijadikan rencana), plus kata penyemangat untuk stiker (1 kredit).", "/diary"],
         ["🕰️", "Rangkuman Linimasa bulanan", "AI merangkai cerita 30 hari terakhir dari momen Linimasa Anda (1 sesi coach).", "/tim/linimasa?tab=saya"],
         ["🤲", "Afirmasi pribadi AI", "Afirmasi dari mimpi dan tugasmu hari ini, langsung dimainkan di Game Doa & Afirmasi (1 kredit).", "/amalan"],
-        ["🎯", "Saran AI Tantangan Tahunan", "Langkah khusus untuk mewujudkan mimpimu, disusun dari karakter, keuangan, dan kondisimu saat ini.", "/dashboard#tahunan"],
+        ["🎯", "Saran AI untuk Wujudkan mimpi", "Langkah khusus untuk mewujudkan mimpimu, disusun dari karakter, keuangan, dan kondisimu saat ini.", "/tantangan/mimpi"],
       ],
     });
   }

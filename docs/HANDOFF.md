@@ -711,4 +711,4 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Satu tantangan = satu baris `habits` dengan `from_challenge`. Fitur baru yang menampilkan / menghitung kebiasaan harus memutuskan apakah baris ini ikut (daftar & batas paket: tidak; laporan harian & skor: ya).
 - Tantangan TIDAK memberi poin harian tambahan dan tidak pernah tampil di Papan Juara / Linimasa.
 - Kolom untuk tahap 3 (jangan ditampilkan / dijanjikan dulu): `challenges.review` (sudah menyimpan `feel_after` + `impact` saat ditutup).
-- Tantangan Tahunan (`year-challenge.ts`) tetap terpisah: dana & langkah satu mimpi.
+- Tantangan Tahunan (`year-challenge.ts`, `game/year-card.tsx`) = "Wujudkan mimpi" di `/tantangan/mimpi`. Datanya terpisah (dana & langkah satu mimpi), tampilannya satu daftar dengan tantangan harian. Jangan membuat kartu Tantangan kedua di Taman.

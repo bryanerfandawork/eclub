@@ -9,7 +9,7 @@ import { LogBox, type Patch } from "./log-box";
 import { openFocus } from "./focus-mode";
 
 /** Tantangan yang berjalan. Setiap kartu bisa langsung diisi di sini. */
-export function ActiveList({ items: fresh, plus, remind = false }: { items: Challenge[]; plus: boolean; remind?: boolean }) {
+export function ActiveList({ items: fresh, plus, remind = false, children }: { items: Challenge[]; plus: boolean; remind?: boolean; /** Tantangan jenis lain yang ikut di daftar (Wujudkan mimpi). */ children?: React.ReactNode }) {
   const [items, setItems] = useState(fresh);
   useEffect(() => setItems(fresh), [fresh]);
   const [fill, setFill] = useState<string | null>(null);
@@ -64,6 +64,7 @@ export function ActiveList({ items: fresh, plus, remind = false }: { items: Chal
           </article>
         );
       })}
+      {children}
     </section>
   );
 }
