@@ -47,7 +47,6 @@ export const FITUR_SECTIONS: FSection[] = [
       { t: "My Life", d: "Definisi sukses, 5 nilai hidup, visi 10 tahun, dan 3 prioritas. Bisa dicetak sebagai dokumen hidup Anda.", tier: "Gratis" },
       { t: "Cek Posisi", d: "10 pertanyaan singkat menempatkan Anda di peta Sustainable Entrepreneur Framework (SEF), lalu langsung diarahkan ke langkah yang tepat.", tier: "Gratis" },
       { t: "Perjalanan 5 Langkah SEF", d: "Spark → Personal Mapping → Acquisition → Systemation → Transformation → Investation, lengkap dengan kelas dan level.", tier: "Gratis" },
-      { t: "Tantangan Wujudkan mimpi", d: "Target 1, 3, atau 5 tahun yang langsung dipecah jadi daftar yang perlu dilakukan.", tier: "Gratis" },
       { t: "Simulasi mimpi AI", d: "\"Kalau nabung 500rb sebulan, kapan tercapai?\" Dihitung langsung dari target mimpi Anda.", tier: "Pro AI", ai: true },
     ],
     links: [
@@ -116,6 +115,7 @@ export const FITUR_SECTIONS: FSection[] = [
       { t: "Kebiasaan baik", d: "Centang kebiasaan harian, lihat seberapa konsisten Anda.", tier: "Gratis" },
       { t: "Tantangan dengan Mode Fokus", d: "Pilih dari 40+ tantangan (ibadah 5 keyakinan, sehat, nabung, belajar, keluarga, kerja) atau tulis sendiri. Setiap EClub dibuka, yang tampil lebih dulu hanya yang perlu dilakukan saat itu. Lapor kurang dari 1 menit, hari yang terlewat diganti di akhir. Gratis 1 tantangan 7 hari, Plus 3 sekaligus dengan lama bebas.", tier: "Gratis + Plus", feature: "challenge" },
       { t: "Pengingat tantangan & waktu sholat", d: "HP mengingatkan tepat saat masuk waktu sholat di kota Anda, atau di jam pilihan Anda untuk tantangan lain. Diam sendiri kalau sudah diisi. Plus: sampai 3 jam per tantangan, atau 5 sampai 15 menit sebelum waktu sholat.", tier: "Gratis + Plus", feature: "challenge_remind" },
+      { t: "Evaluasi & laporan tantangan", d: "Seberapa teratur, hari dan waktu yang sering terlewat, perasaan awal dan akhir, lalu saran langkah berikutnya. Plus: laporan PDF. Pro AI: ulasan pribadi dari laporan dan catatan Anda.", tier: "Gratis + Plus" },
       { t: "Jurnal syukur", d: "Satu kalimat syukur tiap hari, terkumpul jadi pengingat yang menguatkan.", tier: "Gratis" },
       { t: "Laporan harian & Rapor Mingguan", d: "Setiap Minggu ada rapor: apa yang berjalan, apa yang perlu dibenahi.", tier: "Gratis" },
       { t: "Konsisten 5 dari 7", d: "Target realistis dengan 2 jatah libur, sambutan hangat saat kembali setelah lama absen.", tier: "Gratis" },

@@ -5,7 +5,7 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.26.0";
+export const APP_VERSION = "0.27.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -18,6 +18,19 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.27.0",
+    date: "2026-12-22",
+    title: "Evaluasi tantangan, laporan PDF, dan satu Tantangan saja",
+    points: [
+      "Evaluasi tantangan: seberapa teratur, hari dan waktu yang sering terlewat, perubahan perasaan, dan saran langkah berikutnya.",
+      "Tulis rencana selanjutnya, lalu jalani lagi tantangan yang sama dengan lama baru dalam satu ketukan.",
+      "Plus: unduh laporan tantangan jadi PDF. Pro AI: ulasan pribadi dari laporan dan catatanmu.",
+      "Tantangan Tahunan dihilangkan karena hampir sama dengan Tantangan. Peringatan tabungan tertinggal dan saran AI pindah ke halaman Mimpi.",
+      "Halaman Mimpi menampilkan tantangan yang tersambung, dan bisa memulai yang baru dari sana.",
+      "EClub memperbarui diri saat dibuka kembali setelah ada versi baru, jadi tidak lagi menampilkan layar lama.",
+    ],
+  },
   {
     version: "0.26.0",
     date: "2026-12-22",

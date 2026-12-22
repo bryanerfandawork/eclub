@@ -82,6 +82,7 @@ export default async function FiturPlusPage() {
         ["🎯", "Target Harian otomatis", "Target jualan dari mimpi jadi tugas setiap hari di Aktivitas usaha, progres terisi dari Kasir.", "/target"],
         ["🔥", "Tantangan tanpa batas waktu", "Jalankan 3 tantangan sekaligus (misalnya diet 6 bulan sambil dzikir 40 hari), atur lamanya dalam hari, bulan, atau tahun, dan tulis tantangan sendiri. Gratis: 1 tantangan, 7 hari, dari daftar.", "/tantangan"],
         ["🔔", "Pengingat tantangan lebih lengkap", "Sampai 3 jam pengingat per tantangan, dan diingatkan 5 sampai 15 menit sebelum waktu sholat supaya sempat ke masjid. Gratis: 1 jam pengingat, dan waktu sholat tepat saat masuk waktu.", "/tantangan"],
+        ["📑", "Laporan PDF tantangan", "Perjalananmu dalam satu berkas rapi: keteraturan per bulan, temuan, perasaan, catatan, dan rencana berikutnya. Gratis: evaluasi tampil di aplikasi.", "/tantangan"],
         ["🌅", "Layar Mulai Hari", "Setiap pagi Teman Tumbuh menyapa: tema hari itu, misi hari ini, api semangat, dan hadiah kejutan poin.", "/today"],
         ["🛍️", "Belanja di Toko Avatar", "Tukar poin dengan peci, mahkota, kacamata, baju (jersey, batik, jas), gerakan baru, dan barang koleksi untuk Teman Tumbuh.", "/avatar/toko"],
         ["🤲", "Game Doa & Afirmasi lengkap", "Semua dzikir (33x), doa harian, dan afirmasi; semua 5 permainan (lompat, potong buah, panah balon, tangkap bintang, balon terbang) dan level; main dengan suara atau ketuk tasbih digital; ada mode afirmasi saja untuk semua keyakinan; plus Laporan Amalan 7 hari. Akun Gratis hanya bisa melihat pilihannya.", "/amalan"],
@@ -113,7 +114,8 @@ export default async function FiturPlusPage() {
         ["✍️", "AI baca tulisan tangan", "Halaman Kreatif yang ditulis tangan dibaca AI jadi teks (bisa dicari & dijadikan rencana), plus kata penyemangat untuk stiker (1 kredit).", "/diary"],
         ["🕰️", "Rangkuman Linimasa bulanan", "AI merangkai cerita 30 hari terakhir dari momen Linimasa Anda (1 sesi coach).", "/tim/linimasa?tab=saya"],
         ["🤲", "Afirmasi pribadi AI", "Afirmasi dari mimpi dan tugasmu hari ini, langsung dimainkan di Game Doa & Afirmasi (1 kredit).", "/amalan"],
-        ["🎯", "Saran AI untuk Wujudkan mimpi", "Langkah khusus untuk mewujudkan mimpimu, disusun dari karakter, keuangan, dan kondisimu saat ini.", "/tantangan/mimpi"],
+        ["🎯", "Ulasan AI untuk Tantangan", "AI membaca laporan dan catatanmu, lalu menulis apa yang sudah kuat, apa yang perlu dijaga, dan rencana berikutnya.", "/tantangan"],
+        ["💎", "Saran AI untuk mimpi", "Langkah khusus untuk mewujudkan mimpimu, disusun dari karakter, keuangan, dan kondisimu saat ini.", "/goals"],
       ],
     });
   }
@@ -130,7 +132,7 @@ export default async function FiturPlusPage() {
         <section className="card mb-5 p-5">
           <p className="text-sm font-bold text-heading">Yang sudah bisa Anda pakai gratis</p>
           <ul className="mt-2 grid gap-1.5 text-sm text-ink sm:grid-cols-2">
-            {["Menulis mimpi", "Rencana & kebiasaan Hari ini", "1 Tantangan 7 hari dengan Mode Fokus + pengingat waktu sholat", "Laporan Harian & syukur", "Diary berkunci PIN (20 catatan/bulan) + 3 Halaman Kreatif", "Catat keuangan sederhana", "Cek Posisi", "Kelas gratis & artikel", "Backup manual ke Google Drive"].map((t) => (
+            {["Menulis mimpi", "Rencana & kebiasaan Hari ini", "1 Tantangan 7 hari dengan Mode Fokus, pengingat waktu sholat & evaluasi", "Laporan Harian & syukur", "Diary berkunci PIN (20 catatan/bulan) + 3 Halaman Kreatif", "Catat keuangan sederhana", "Cek Posisi", "Kelas gratis & artikel", "Backup manual ke Google Drive"].map((t) => (
               <li key={t} className="flex items-center gap-2">
                 <Check className="h-4 w-4 shrink-0 text-success" /> {t}
               </li>

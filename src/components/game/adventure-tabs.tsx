@@ -6,7 +6,7 @@ import { HelpCircle, X } from "lucide-react";
 export type AdventureTab = { key: string; label: string; emoji: string; help: string; content: ReactNode; alias?: string[] };
 
 /**
- * Lencana, Musim, Tantangan Tahunan & Kartu Pekan dalam satu kotak bertab (Ridha, 14 Des 2026):
+ * Lencana, Musim, Tantangan & Kartu Pekan dalam satu kotak bertab (Ridha, 14 Des 2026):
  * halaman tidak terlalu panjang, dan setiap tab punya tanda tanya yang menjelaskan "ini apa, untuk apa".
  * Link #lencana / #musim / #tahunan / #pekan langsung membuka tab yang sesuai.
  */

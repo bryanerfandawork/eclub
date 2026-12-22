@@ -4,7 +4,6 @@ import { WeekCard } from "@/components/game/week-card";
 import { SeasonCard } from "@/components/game/season-card";
 import { ChallengeCard } from "@/components/challenge/today-card";
 import { getChallenges } from "@/lib/challenge-server";
-import { dreamRun } from "@/components/challenge/dream-row";
 import { AdventureTabs } from "@/components/game/adventure-tabs";
 import { FlipStage } from "@/components/avatar/flip-stage";
 import { INSIGHTS } from "@/lib/disc/insights";
@@ -16,7 +15,7 @@ import { latestPosts } from "@/lib/community";
 import { CommunityCard } from "@/components/game/community-card";
 import { getWheelHistory } from "@/lib/data";
 import { getAmalanMode } from "@/lib/amalan-server";
-import { getAvatarShop, getBirthday, getGame, getGrowth, getSeason, getYearChallenge } from "@/lib/game-server";
+import { getAvatarShop, getBirthday, getGame, getGrowth, getSeason } from "@/lib/game-server";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Gift } from "lucide-react";
 import { getAssessmentResults, getConsistency, getDreams, getProfile } from "@/lib/data";
@@ -53,7 +52,7 @@ export default async function DashboardPage() {
   const team = await getTeamState();
   if (team.simple) return <WorkHome />;
   // Semua data diambil bersamaan (bukan satu per satu) supaya Home cepat terbuka.
-  const [profile, dreams, cons, placed, events, share, journey, av, lite, courses, game, bday, disc, ewRes, wheelHist, discLimit, ewLimit, shop, growth, season, yearCh, settings, posts, challenge] = await Promise.all([
+  const [profile, dreams, cons, placed, events, share, journey, av, lite, courses, game, bday, disc, ewRes, wheelHist, discLimit, ewLimit, shop, growth, season, settings, posts, challenge] = await Promise.all([
     getProfile(),
     getDreams(),
     getConsistency(),
@@ -74,7 +73,6 @@ export default async function DashboardPage() {
     getAvatarShop(),
     getGrowth(),
     getSeason(),
-    getYearChallenge(),
     getSettings().catch(() => ({}) as Record<string, unknown>),
     latestPosts(3).catch(() => []),
     getChallenges(),
@@ -196,7 +194,7 @@ export default async function DashboardPage() {
 
               <AdventureTabs
                 tabs={[
-                  { key: "tahunan", label: "Tantangan", emoji: "🎯", help: "Semua tantanganmu dalam satu daftar. Tantangan harian (ibadah, sehat, nabung, atau tulis sendiri) diisi lewat Mode Fokus. Wujudkan mimpi: pilih satu mimpi dan batas waktu 1, 3, atau 5 tahun, lalu ikuti langkah-langkahnya.", content: <ChallengeCard items={challenge.items} day={today} dream={dreamRun(yearCh)} /> },
+                  { key: "tahunan", label: "Tantangan", emoji: "🎯", help: "Pilih satu hal yang ingin dibiasakan (ibadah, sehat, nabung, atau tulis sendiri), tentukan lamanya, lalu isi setiap hari lewat Mode Fokus. Bisa disambungkan ke mimpimu.", content: <ChallengeCard items={challenge.items} day={today} /> },
                   ...(game.ready
                     ? [
                         {

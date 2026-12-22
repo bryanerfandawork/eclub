@@ -605,7 +605,7 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - `point_moves` = poin belanja tambahan (hasil jual Pasar, hadiah Musim). Tidak menaikkan level/tahap tumbuh. Saldo = `point_balance()` (terkumpul - terpakai + point_moves); `avatar_buy` memakainya. TS: `getAvatarShop().balance` ikut menjumlah point_moves (fallback 0 sebelum SQL).
 - Pasar `/avatar/pasar`: tabel `avatar_market`; RPC `market_list` (Plus, 10–5.000 poin, gaya/warna tidak bisa), `market_cancel`, `market_buy` (penjual +90% lewat point_moves `pasar_<id>`, 10% hangus, notifikasi). Trigger `gift_market_guard` mencegah hadiah untuk barang yang sedang dijual. Actions `marketList/marketCancel/marketBuy` di actions/avatar.ts.
 - Musim: `src/lib/season.ts` (kunci `YYYY-Qn`, Tanam/Tumbuh/Berbunga/Panen), RPC `season_progress` (45 hari terisi, 15 hari lengkap, 20 peti) + `season_claim` (100 semua / 150 emas Plus, sekali per musim). Kartu `components/game/season-card.tsx` di Taman Tumbuh `#musim`.
-- Tantangan Tahunan: `profiles.year_challenge` {years 1|3|5, dream_id, start}; `src/lib/year-challenge.ts`; kartu `components/game/year-card.tsx` `#tahunan` (gratis). Action `setYearChallenge(0)` = hentikan.
+- Tantangan Tahunan: DIHAPUS di v0.27.0. `profiles.year_challenge` tetap ada, hanya dibaca oleh `lib/dream-pace-server.ts`.
 - Paket: semua di bawah feature `avatar_shop` (Gratis 0 = lihat/coba/terima/jalur biasa; Plus = beli, kirim, Pasar, jalur emas). Next SQL = 090.
 
 ## Taman Tumbuh dirapikan (14 Des 2026, Ridha)
@@ -616,7 +616,6 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 
 ## Taman Tumbuh tahap 2 (14 Des 2026, Ridha)
 - FlipStage: geser kiri/kanan (pointer, |dx|>50) membalik depan/belakang; klik setelah geser diabaikan. Contoh gerakan (kartu bergoyang + 👆) sampai pertama kali dibalik, maks 3 kali buka (localStorage `eclub_flip_seen`, `eclub_flip_hint`).
-- Tantangan Tahunan: `yearPlan()` di lib/year-challenge.ts = "Yang perlu dilakukan" (gratis); setelah Mulai langsung terbuka. Pro AI: `/api/ai/tantangan` (kuota `ai_coach`, simpan `ai_notes` kind `tantangan`, period `start_dreamId`), tampil ringkas 2 + Lihat semua.
 - Tab Taman: Tantangan, Lencana (+ Kartu Pekan Ini; `#pekan` alias), Musim. Ruang diskusi member (`CommunityCard`, `latestPosts`, `#komunitas`) berdiri sendiri di bawah tab, tepat di atas ajakan affiliate. Kartu diskusi di Hari ini dihapus (tinggal link kecil ke `/dashboard#komunitas`).
 
 ## Toko: baju, gerakan, perbesar gambar (14 Des 2026, Ridha; SQL 090_baju_gerakan)
@@ -698,17 +697,22 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - `?k=` di `/keuangan` menyaring Riwayat saja. `editOf(t)` di halaman itu menentukan catatan mana yang boleh diubah dan mengisi formulir (`QuickPreset.edit`); talangan/titipan selalu membuka catatan utamanya, bukan pasangannya.
 - Menyimpan: `updateTx` di `actions/finance.ts`. Pindah dana -> `fin_tx_edit_move`, berpasangan -> `fin_tx_edit_pair`, `LINKED_CATS` -> kantong/tanggal/keterangan saja, sisanya update biasa. Jenis transfer baru yang punya ledger harus ditambah di RPC ini.
 
+## Tantangan tahap 3: evaluasi, PDF, AI (22 Des, v0.27.0, tanpa SQL)
+- `src/lib/challenge-review.ts` murni: `evaluate`, `findings`, `nextPlans`, `reviewText` (untuk AI). Temuan hanya muncul bila datanya cukup. Hitungan "terlewat" mengecualikan `challenges.review.pauses`.
+- Paket: evaluasi & saran = semua, PDF = Plus (`getReviewAccess`), ulasan AI = Pro AI (`ai_coach`, `ai_notes` kind `ulasan_tantangan`, period = id tantangan).
+- Mimpi: `lib/dream-pace.ts` (tertinggal bila selisih waktu dan dana minimal 10 poin setelah 2 pekan), saran AI `/api/ai/mimpi` (`ai_notes` kind `tantangan`, period `mimpi_<id>`; simpanan lama `<start>_<id>` tetap terbaca).
+- Rilis baru: `NEXT_PUBLIC_BUILD` (next.config) dibandingkan dengan `/api/versi` di `components/app-update.tsx`. Halaman yang menyimpan kerjaan di layar ditambahkan ke `KEEP`.
+- Rute PDF baru WAJIB ditambahkan ke `outputFileTracingIncludes`. Next SQL = 118.
+
 ## Tantangan tahap 2: pengingat & waktu sholat (22 Des, v0.26.0, SQL 117_pengingat_tantangan)
 - `lib/prayer.ts` (murni): Subuh -20°, Isya -18°, Ashar Syafi'i, ihtiyat 2 menit (Dzuhur & Maghrib 3). Dicocokkan dengan jadwal Bimas Islam 2026 untuk Yogyakarta, Makassar, Medan (Desember) dan Surabaya (Juni), 13 tanggal: selisih paling banyak 1 menit.
 - Aturan jam: `remindersOf` / `remindDue` di `lib/challenge.ts`. Pengirim: `lib/challenge-remind.ts`, dipanggil paling dulu di `api/cron/acara` (tiap 5 menit, pg_cron SQL 042).
 - `challenges.slots` di database tetap memakai jam kira-kira; jam sholat asli dipasang saat dibaca lewat `withPrayer()`. `Slot.h` boleh pecahan, jadi pakai `hourNow()`, bukan `getHours()`.
 - Tanggal laporan tetap WIB untuk semua orang. Pengingat dibatasi 03.00-22.30 waktu setempat supaya tanggalnya tidak bergeser di WITA/WIT.
 - Lokasi anggota tidak dikirim ke layanan luar. Jangan menambah layanan peta untuk ini.
-- Berikutnya tahap 3: evaluasi akhir, PDF, AI (`challenges.review`). Next SQL = 118.
 
 ## Tantangan dengan Mode Fokus, tahap 1 (22 Des, v0.25.0, SQL 116_tantangan)
 - Aturan & pilihan: `src/lib/challenge.ts` (murni). Server: `challenge-server.ts`, aksi: `actions/challenge.ts`. UI: `components/challenge/`. Kata-kata: `challenge-words.ts` (jangan memakai kata "gagal"; untuk ibadah jangan "jatah libur").
 - Satu tantangan = satu baris `habits` dengan `from_challenge`. Fitur baru yang menampilkan / menghitung kebiasaan harus memutuskan apakah baris ini ikut (daftar & batas paket: tidak; laporan harian & skor: ya).
 - Tantangan TIDAK memberi poin harian tambahan dan tidak pernah tampil di Papan Juara / Linimasa.
-- Kolom untuk tahap 3 (jangan ditampilkan / dijanjikan dulu): `challenges.review` (sudah menyimpan `feel_after` + `impact` saat ditutup).
-- Tantangan Tahunan (`year-challenge.ts`, `game/year-card.tsx`) = "Wujudkan mimpi" di `/tantangan/mimpi`. Datanya terpisah (dana & langkah satu mimpi), tampilannya satu daftar dengan tantangan harian. Jangan membuat kartu Tantangan kedua di Taman.
+- Hanya ada SATU jenis Tantangan (Ridha, 22 Des). Jangan membuat kartu atau jenis Tantangan kedua; hal tentang satu mimpi ada di `/goals/[id]`.

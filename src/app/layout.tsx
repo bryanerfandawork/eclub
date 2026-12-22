@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { ServiceWorker } from "@/components/service-worker";
+import { AppUpdate } from "@/components/app-update";
 import { UtmCapture } from "@/components/utm-capture";
 import { StaleReloader } from "@/components/app-crash";
 import { BrandProvider } from "@/components/brand";
@@ -47,6 +48,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <ServiceWorker />
         <UtmCapture />
         <StaleReloader />
+        <AppUpdate />
       </body>
     </html>
   );

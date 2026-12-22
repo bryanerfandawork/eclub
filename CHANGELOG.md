@@ -4,6 +4,13 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.27.0 - 2026-12-22
+- Tantangan tahap 3 (Ridha, tanpa SQL): evaluasi murni di `lib/challenge-review.ts` (keteraturan, terpanjang, hari/waktu lemah, perasaan, saran langkah). Isian sendiri (`feel_after`, `impact`, `plan`) dan masa jeda (`pauses`) di `challenges.review`. "Jalani lagi" = `repeatChallenge` lewat `createChallenge`. Selesai / dihentikan langsung membuka evaluasinya.
+- PDF `/api/tantangan/[id]/pdf` (Plus, `challenge-pdf.tsx`). Ulasan Pro AI `/api/ai/tantangan/ulasan` (kuota Coach, `ai_notes` kind `ulasan_tantangan`), hanya saat tombol ditekan, ikut di PDF, terhapus bersama tantangannya.
+- Tantangan Tahunan / Wujudkan mimpi dihapus (Ridha: hampir sama dengan Tantangan). `profiles.year_challenge` tidak dihapus dan hanya dibaca. Peringatan tertinggal (`lib/dream-pace.ts`) dan saran AI (`/api/ai/mimpi`) pindah ke `/goals/[id]`; `/tantangan/mimpi` mengalihkan ke mimpinya. Halaman mimpi memuat tantangan yang tersambung (`/tantangan?mimpi=`).
+- `components/app-update.tsx` + `/api/versi`: versi dicek saat aplikasi dibuka kembali. Sebelumnya hanya error yang memicu muat ulang, jadi layar yang dibiarkan terbuka tetap versi lama.
+- Font PDF ikut disertakan untuk `/api/keuangan/klaim/pdf` dan `/api/tantangan/[id]/pdf` (`outputFileTracingIncludes`).
+
 ## 0.26.0 - 2026-12-22
 - Tantangan tahap 2: pengingat + waktu sholat sesuai lokasi (SQL `117_pengingat_tantangan.sql`; Ridha). `lib/prayer.ts` menghitung sendiri dengan kriteria Kemenag (tanpa layanan luar), `lib/regency-pos.ts` berisi titik 514 kabupaten/kota (GeoNames, CC BY 4.0). Lokasi: `reminder_places` (HP, dibulatkan sekitar 1 km, atau pilih kota), selain itu kota di profil. Zona WIB/WITA/WIT ikut lokasi.
 - Pengiriman: `lib/challenge-remind.ts` menumpang jadwal 5 menit `/api/cron/acara`. Dicatat dulu di `challenge_reminded` (tidak dobel), diam bila sudah diisi, digabung bila bersamaan, dan sekali sehari bila sudah 5 hari tidak diisi. Push mendapat `ttl` dan `urgent`.

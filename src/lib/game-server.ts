@@ -9,7 +9,6 @@ import { growthOf, type Growth } from "./growth";
 import { todayJakarta } from "./format";
 import { SHOP_ITEMS, itemOf, parseAvatar, type AvatarConfig } from "./avatar";
 import { seasonOf, type SeasonInfo, type SeasonProgress } from "./season";
-import { parseYearChallenge, yearPlan, yearView, type PlanItem, type YearChallenge, type YearView } from "./year-challenge";
 import { POINT_FULL_DAY, POINT_FULL_DAY_OLD, POINT_REPORT, POINT_REPORT_OLD, levelOf, missionDone, missionsOf, morningGift, type GameState } from "./game";
 
 /**
@@ -323,53 +322,4 @@ export const getSeason = cache(async (): Promise<{ ready: boolean; info: SeasonI
   if (error || !data) return { ready: false, info, p: zero };
   const d = data as Record<string, unknown>;
   return { ready: true, info, p: { active: Number(d.active ?? 0), full: Number(d.full ?? 0), chests: Number(d.chests ?? 0), free: !!d.free, gold: !!d.gold } };
-});
-
-export type YearAi = { ringkasan: string; langkah: { judul: string; kapan: string; alasan: string }[]; at: string };
-export type YearState = {
-  ready: boolean;
-  c: YearChallenge | null;
-  view: YearView | null;
-  dream: { id: string; title: string; pct: number; achieved: boolean } | null;
-  /** "Yang perlu dilakukan" berbasis aturan (gratis). */
-  plan: PlanItem[];
-  /** Saran Pro AI yang sudah dibuat untuk tantangan ini (bila ada). */
-  ai: YearAi | null;
-};
-
-/** Kunci simpanan saran AI per tantangan. */
-export const yearAiKey = (c: YearChallenge) => `${c.start}_${c.dream_id}`.slice(0, 60);
-
-/** Tantangan Tahunan (SQL 089, gratis): 1/3/5 tahun untuk satu mimpi + yang perlu dilakukan. */
-export const getYearChallenge = cache(async (): Promise<YearState> => {
-  const dreams = await getDreams();
-  const none: YearState = { ready: false, c: null, view: null, dream: null, plan: [], ai: null };
-  const pick = async (c: YearChallenge | null, ai: YearAi | null = null): Promise<YearState> => {
-    if (!c) return { ...none, ready: true };
-    const d = dreams.find((x) => x.id === c.dream_id);
-    const pct = d ? (d.status === "achieved" ? 100 : d.target_amount ? Math.min(100, Math.round((Number(d.saved_amount) / Number(d.target_amount)) * 100)) : 0) : 0;
-    const view = yearView(c, todayJakarta());
-    const full = d ? await getDream(d.id) : null;
-    const acts = full?.actions ?? [];
-    const open = acts.filter((x) => !x.done);
-    const plan = yearPlan(
-      view,
-      d ? { id: d.id, title: d.title, target: d.target_amount ? Number(d.target_amount) : null, saved: Number(d.saved_amount), achieved: d.status === "achieved" } : null,
-      { open: open.length, done: acts.length - open.length, next: open[0]?.title ?? null },
-    );
-    return { ready: true, c, view, dream: d ? { id: d.id, title: d.title, pct, achieved: d.status === "achieved" } : null, plan, ai };
-  };
-  if (isDemoMode) return dreams[0] ? pick({ years: 3, dream_id: dreams[0].id, start: "2026-06-01" }) : pick(null);
-  const me = await getMe();
-  if (!me.user) return none;
-  const supabase = await createClient();
-  const { data, error } = await supabase.from("profiles").select("year_challenge").eq("id", me.user.id).maybeSingle();
-  if (error) return none;
-  const c = parseYearChallenge(data?.year_challenge);
-  let ai: YearAi | null = null;
-  if (c) {
-    const n = await supabase.from("ai_notes").select("content, created_at").eq("kind", "tantangan").eq("period", yearAiKey(c)).maybeSingle();
-    if (!n.error && n.data) ai = { ...(n.data.content as Omit<YearAi, "at">), at: n.data.created_at as string };
-  }
-  return pick(c, ai);
 });
