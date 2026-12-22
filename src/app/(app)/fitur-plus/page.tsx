@@ -80,6 +80,7 @@ export default async function FiturPlusPage() {
         ["🧾", "Rekap klaim uang pribadi", "Uang pribadi yang dipakai usaha (bayar listrik, top up kas) terinci per bulan, siap dikirim ke pemilik usaha lewat PDF atau WhatsApp. Gratis: catat pinjaman & lihat totalnya.", "/keuangan/klaim"],
         ["🤝", "Mimpi Bersama", "Ajak teman atau keluarga lewat username (sampai 10 orang per mimpi) untuk liburan, umrah, atau kado patungan. Tiap orang catat setoran & lokasi uangnya, lihat siapa sudah nabung berapa, patungan adil per bulan, dan langkah bersama. Akun Gratis tetap bisa diajak dan ikut menabung.", "/goals"],
         ["🎯", "Target Harian otomatis", "Target jualan dari mimpi jadi tugas setiap hari di Aktivitas usaha, progres terisi dari Kasir.", "/target"],
+        ["🔥", "Tantangan tanpa batas waktu", "Jalankan 3 tantangan sekaligus (misalnya diet 6 bulan sambil dzikir 40 hari), atur lamanya dalam hari, bulan, atau tahun, dan tulis tantangan sendiri. Gratis: 1 tantangan, 7 hari, dari daftar.", "/tantangan"],
         ["🌅", "Layar Mulai Hari", "Setiap pagi Teman Tumbuh menyapa: tema hari itu, misi hari ini, api semangat, dan hadiah kejutan poin.", "/today"],
         ["🛍️", "Belanja di Toko Avatar", "Tukar poin dengan peci, mahkota, kacamata, baju (jersey, batik, jas), gerakan baru, dan barang koleksi untuk Teman Tumbuh.", "/avatar/toko"],
         ["🤲", "Game Doa & Afirmasi lengkap", "Semua dzikir (33x), doa harian, dan afirmasi; semua 5 permainan (lompat, potong buah, panah balon, tangkap bintang, balon terbang) dan level; main dengan suara atau ketuk tasbih digital; ada mode afirmasi saja untuk semua keyakinan; plus Laporan Amalan 7 hari. Akun Gratis hanya bisa melihat pilihannya.", "/amalan"],
@@ -128,7 +129,7 @@ export default async function FiturPlusPage() {
         <section className="card mb-5 p-5">
           <p className="text-sm font-bold text-heading">Yang sudah bisa Anda pakai gratis</p>
           <ul className="mt-2 grid gap-1.5 text-sm text-ink sm:grid-cols-2">
-            {["Menulis mimpi", "Rencana & kebiasaan Hari ini", "Laporan Harian & syukur", "Diary berkunci PIN (20 catatan/bulan) + 3 Halaman Kreatif", "Catat keuangan sederhana", "Cek Posisi", "Kelas gratis & artikel", "Backup manual ke Google Drive"].map((t) => (
+            {["Menulis mimpi", "Rencana & kebiasaan Hari ini", "1 Tantangan 7 hari dengan Mode Fokus", "Laporan Harian & syukur", "Diary berkunci PIN (20 catatan/bulan) + 3 Halaman Kreatif", "Catat keuangan sederhana", "Cek Posisi", "Kelas gratis & artikel", "Backup manual ke Google Drive"].map((t) => (
               <li key={t} className="flex items-center gap-2">
                 <Check className="h-4 w-4 shrink-0 text-success" /> {t}
               </li>

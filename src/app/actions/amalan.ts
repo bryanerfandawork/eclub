@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/me";
 import { hourWib, todayJakarta } from "@/lib/format";
 import { AMALAN_POINTS, AMALAN_POINT_TIMES, getAmalanState } from "@/lib/amalan-server";
+import { addDzikirToChallenge } from "./challenge";
 import { DOA, DZIKIR, GAMES, afirmasiList, type AmalanKind, type AmalanMode, type GameKey } from "@/lib/amalan";
 
 /** Simpan pilihan mode (islam / umum) di profil (SQL 101). Gagal sebelum SQL = cukup tersimpan di HP. */
@@ -60,6 +61,7 @@ export async function saveAmalan(input: { kind: AmalanKind; item: string; label:
   const supabase = await createClient();
   const { error } = await supabase.from("amalan_logs").insert(row);
   if (error) return { ok: false, error: "Belum bisa menyimpan. Coba lagi sebentar." };
+  if (kind === "dzikir") await addDzikirToChallenge(row.said);
   let points = 0;
   const n = st.playedToday + 1;
   if (n <= AMALAN_POINT_TIMES) {
@@ -88,6 +90,9 @@ export async function amalanReminder(): Promise<AmalanReminder> {
   const st = await getAmalanState();
   if (!st.ready || (!st.full && st.limit === 0)) return { show: false };
   const supabase = await createClient();
+  // Sedang menjalani tantangan ibadah: Mode Fokus sudah mengingatkan, jadi pop-up ini diam.
+  const { count } = await supabase.from("challenges").select("id", { count: "exact", head: true }).eq("status", "active").eq("category", "ibadah");
+  if (count) return { show: false };
   const { data } = await supabase.from("amalan_logs").select("created_at").eq("user_id", user.id).eq("day", todayJakarta()).limit(50);
   const done = ((data ?? []) as { created_at: string }[]).some((r) => {
     const x = hourWib(new Date(r.created_at));

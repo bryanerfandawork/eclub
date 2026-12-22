@@ -25,6 +25,9 @@ import { StepBar, StepNext } from "./step-bar";
 import { liteMobileNav, liteSidebarNav, mobileNav, sidebarNav, simpleMobileNav, simpleSidebarNav } from "./nav-config";
 import { signOut } from "@/app/actions/auth";
 import { AmalanReminderPopup } from "./amalan/reminder";
+import { FocusMode } from "./challenge/focus-mode";
+import type { Challenge } from "@/lib/challenge";
+import type { AvatarConfig } from "@/lib/avatar";
 import { WelcomeTour } from "./help/welcome-tour";
 import { MenuSheet, MenuStrip, MenuUsageTracker, openMenu } from "./menu-sheet";
 
@@ -52,6 +55,7 @@ export function AppShell({
   biz = false,
   bizOp = false,
   tour = false,
+  focus = null,
 }: {
   children: React.ReactNode;
   name: string;
@@ -78,6 +82,8 @@ export function AppShell({
   bizOp?: boolean;
   /** Akun baru: tur sambutan Salsa muncul otomatis sekali (lihat help/welcome-tour.tsx). */
   tour?: boolean;
+  /** Tantangan yang berjalan (SQL 116): layar Mode Fokus di Hari ini, pita tipis di halaman lain. */
+  focus?: { items: Challenge[]; avatar: AvatarConfig; plus: boolean; maxDays: number | null } | null;
   /** (Tidak dipakai lagi: Tim kini selalu ada di menu bawah HP.) */
   teamNav?: boolean;
 }) {
@@ -309,6 +315,8 @@ export function AppShell({
           disambungkan.
         </div>
       )}
+
+      {focus && <FocusMode {...focus} gift={focus.plus} tour={tour} first={name === "Sahabat EClub" ? "" : name.trim().split(/\s+/)[0]} />}
 
       {/* pb-44 di HP: isi paling bawah tidak tertutup tombol AI melayang (bottom 112px + 56px) dan menu bawah. */}
       <main className={`mx-auto w-full max-w-6xl px-5 pb-44 lg:px-10 lg:pb-16 print:p-0 ${play ? "pt-0" : "pt-6 lg:pt-10"}`}>

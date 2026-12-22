@@ -225,6 +225,7 @@ export default async function Home() {
     "Acara + undangan & pengingat HP, tersambung Google Calendar",
     "Linimasa ala Path: bagikan momen & check-in, lalu satu ketukan masuk ke CV, Acara, dan Keuangan",
     "Teman Tumbuh penuh: seluruh peta, Layar Mulai Hari, Toko Avatar, Tukar Koleksi & jalur emas Musim",
+    "Tantangan dengan Mode Fokus: 3 sekaligus, lama bebas (hari, bulan, tahun), dan tulis tantangan sendiri",
     "Game Doa & Afirmasi lengkap: dzikir 33x, doa harian, main dengan suara atau tasbih digital, semua permainan & level + Laporan Amalan",
     "Diary + Halaman Kreatif tanpa batas: gambar dengan stabilo, crayon & kuas, ratusan warna, stiker, selotip hias, potongan kertas & foto, lalu pamerkan ke Linimasa/Komunitas",
     "Mimpi Bersama: ajak teman/keluarga menabung untuk liburan atau umrah bareng, tiap orang catat setorannya",
@@ -250,6 +251,7 @@ export default async function Home() {
     `Hari ini: ${lim("daily_action")} rencana/hari & ${lim("habits")} kebiasaan`,
     `Catat keuangan cukup diketik · ${lim("fin_pockets")} kantong, ${lim("fin_books")} buku usaha, ${lim("fin_debts")} tagihan, ${lim("fin_categories")} kategori sendiri`,
     freeProjText ? `Aktivitas sendiri + ${freeProjText}` : "Aktivitas sendiri + ikut aktivitas & acara yang mengundang Anda",
+    ...(lim("challenge") === 0 ? [] : [`Tantangan dengan Mode Fokus${lim("challenge") ? `: ${lim("challenge")} tantangan` : ""}${lim("challenge_days") ? `, sampai ${lim("challenge_days")} hari` : ""}`]),
     "Linimasa: lihat momen teman & beri reaksi",
     "Ikut Mimpi Bersama saat diajak teman: catat setoran & centang langkah",
     `Diary rahasia berkunci PIN (${lim("diary")} catatan/bulan) + ${lim("diary_kreatif")} Halaman Kreatif/bulan untuk menggambar & tempel stiker`,
@@ -405,12 +407,13 @@ export default async function Home() {
         desc="Setiap laporan harian Anda jadi makanan untuk avatar Anda. Makin rajin, makin bahagia, dan dia tumbuh dari bayi sampai sesepuh bijak bersama mimpi Anda."
         points={[
           { t: "3 misi kecil tiap hari, poin, peti hadiah & naik level", tier: "Gratis" },
-          { t: "Baru: Game Doa & Afirmasi. Ucapkan Alhamdulillah atau \"Aku bisa\", avatar ikut melompat, memotong buah, memecahkan balon, menangkap bintang, terbang. Main dengan suara atau ketuk tasbih digital (5 permainan; ada mode afirmasi saja untuk semua keyakinan)", tier: "Plus" },
+          { t: "Game Doa & Afirmasi. Ucapkan Alhamdulillah atau \"Aku bisa\", avatar ikut melompat, memotong buah, memecahkan balon, menangkap bintang, terbang. Main dengan suara atau ketuk tasbih digital (5 permainan; ada mode afirmasi saja untuk semua keyakinan)", tier: "Plus" },
           { t: "Mimpi jadi peta bergambar, avatar berjalan ke tujuannya", tier: "Gratis" },
           { t: "Avatar hidup: lompat, putar, goyang. Geser untuk membalik ke Kartu Karakter", tier: "Gratis" },
           { t: "Baru: jurnal kreatif di Diary. Tulis & gambar dengan pulpen, spidol, stabilo, crayon, atau kuas, tempel stiker, selotip hias, potongan kertas & foto. Simpan rahasia berkunci PIN atau pamerkan ke teman", tier: "Gratis + Plus" },
           { t: "Cerita ke avatar, dibalas dengan empati dan kata-kata semangat yang selalu berbeda", tier: "Gratis" },
           { t: "Cerita langsung jadi isian laporan (kebiasaan, rencana selesai, uang)", tier: "Plus" },
+          { t: "Baru: Tantangan dengan Mode Fokus. Sholat tepat waktu, diet, nabung, atau pilihanmu. Buka EClub, yang tampil hanya yang perlu dilakukan sekarang. Bolong sehari tidak mengulang dari nol", tier: "Gratis + Plus" },
           { t: "Tantangan Tahunan 1/3/5 tahun dengan langkah yang jelas", tier: "Gratis" },
           { t: "Lencana, Kartu Pekan Ini & Papan Juara mingguan", tier: "Gratis" },
           { t: "Toko Avatar: topi, baju (jersey, batik, jas), gerakan baru, edisi terbatas & Tukar Koleksi (pakai poin)", tier: "Plus" },
@@ -443,7 +446,7 @@ export default async function Home() {
               ))}
             </div>
             <div className="mt-4 grid grid-cols-3 gap-2 text-center text-[11px] font-semibold text-heading">
-              <span className="rounded-xl bg-white/80 px-2 py-2">🏅 13 lencana</span>
+              <span className="rounded-xl bg-white/80 px-2 py-2">🏅 16 lencana</span>
               <span className="rounded-xl bg-white/80 px-2 py-2">🌾 Musim 3 bulan</span>
               <span className="rounded-xl bg-white/80 px-2 py-2">🎂 Hadiah ultah</span>
             </div>

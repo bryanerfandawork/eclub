@@ -9,6 +9,7 @@ import {
   CalendarDays,
   CalendarClock,
   Crosshair,
+  Target,
   FolderKanban,
   Coins,
   PieChart,
@@ -67,6 +68,7 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
     section: "Utama",
     items: [
       { label: "Hari ini", href: "/today", icon: CalendarCheck2 },
+      { label: "Tantangan", href: "/tantangan", icon: Target },
       { label: "Asisten Pro AI", href: "/asisten", icon: Sparkles, ai: true },
       { label: "Taman", href: "/dashboard", icon: Gamepad2 },
       { label: "Langkah Awal", href: "/journey", icon: Route },
@@ -165,6 +167,7 @@ export const simpleSidebarNav: { section: string; items: NavItem[] }[] = [
     section: "Pekerjaan",
     items: [
       { label: "Hari ini", href: "/today", icon: CalendarCheck2 },
+      { label: "Tantangan", href: "/tantangan", icon: Target },
       { label: "Taman", href: "/dashboard", icon: Gamepad2 },
       { label: "Aktivitas", href: "/tim/linimasa", icon: FolderKanban },
       { label: "Acara", href: "/tim/acara", icon: CalendarClock },
@@ -218,6 +221,7 @@ export const liteSidebarNav: { section: string; items: LiteItem[] }[] = [
     section: "Menu",
     items: [
       { label: "Hari ini", href: "/today", icon: CalendarCheck2 },
+      { label: "Tantangan", href: "/tantangan", icon: Target },
       { label: "Taman", href: "/dashboard", icon: Gamepad2 },
       { label: "Mimpi Saya", href: "/goals", icon: Gem },
       { label: "Keuangan", href: "/keuangan", icon: Wallet },

@@ -5,7 +5,7 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.24.0";
+export const APP_VERSION = "0.25.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -18,6 +18,19 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.25.0",
+    date: "2026-12-22",
+    title: "Tantangan dengan Mode Fokus",
+    points: [
+      "Menu baru Tantangan: pilih dari daftar (ibadah, kesehatan, keuangan, belajar, keluarga, pekerjaan) atau tulis sendiri di Plus.",
+      "Beberapa tantangan bisa berjalan bersama dengan lama masing-masing: hari, bulan, atau tahun. Selalu ada saran lamanya.",
+      "Mode Fokus: saat EClub dibuka, yang tampil lebih dulu hanya yang perlu dilakukan saat itu. Tombol \"Buka pekerjaan dulu\" selalu ada.",
+      "Laporan harian kurang dari 1 menit: centang atau isi angka, perasaan, dan catatan bila mau.",
+      "Hari yang terlewat tidak mengulang dari nol, cukup diganti satu hari di akhir. Bisa dibuat lebih ringan, dijeda, atau mulai lagi.",
+      "3 lencana baru untuk 7, 21, dan 40 hari.",
+    ],
+  },
   {
     version: "0.24.0",
     date: "2026-12-22",

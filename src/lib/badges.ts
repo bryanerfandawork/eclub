@@ -14,6 +14,8 @@ export type BadgeCtx = {
   traits: number;
   items: number;
   referrals: number;
+  /** Hari terisi terbanyak dalam satu Tantangan (SQL 116). */
+  challengeDays?: number;
 };
 
 export type Badge = { key: string; emoji: string; title: string; hint: string; got: boolean };
@@ -31,6 +33,9 @@ const LIST: { key: string; emoji: string; title: string; hint: string; ok: (c: B
   { key: "kenal", emoji: "🃏", title: "Kenal diri", hint: "Isi keempat statistik Kartu Karakter.", ok: (c) => c.traits >= 4 },
   { key: "mimpi", emoji: "🏆", title: "Mimpi tercapai", hint: "Tandai satu mimpi tercapai.", ok: (c) => c.dreamsAchieved >= 1 },
   { key: "gaya", emoji: "🛍️", title: "Tampil beda", hint: "Beli barang pertama di Toko Avatar.", ok: (c) => c.items >= 1 },
+  { key: "tantangan7", emoji: "🎯", title: "7 hari menantang diri", hint: "Isi 7 hari dalam satu Tantangan.", ok: (c) => (c.challengeDays ?? 0) >= 7 },
+  { key: "tantangan21", emoji: "💎", title: "21 hari bertahan", hint: "Isi 21 hari dalam satu Tantangan.", ok: (c) => (c.challengeDays ?? 0) >= 21 },
+  { key: "tantangan40", emoji: "👑", title: "40 hari penuh makna", hint: "Isi 40 hari dalam satu Tantangan.", ok: (c) => (c.challengeDays ?? 0) >= 40 },
   { key: "ajak", emoji: "🤝", title: "Tumbuh bersama", hint: "Ajak satu teman bergabung lewat link Anda.", ok: (c) => c.referrals >= 1 },
 ];
 
