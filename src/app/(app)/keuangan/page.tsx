@@ -2,7 +2,7 @@ import Link from "next/link";
 import { AskAi } from "@/components/ai/ask-ai";
 import { BarChart3, ChevronLeft, ChevronRight, Download, Lock, Plus, Settings2, ShieldCheck, Users } from "lucide-react";
 import { PocketBadge } from "@/components/finance/pocket-badge";
-import { getAccount, getSettings, isAdmin } from "@/lib/plans";
+import { getAccount, getLimit, getSettings, isAdmin } from "@/lib/plans";
 import { assistantConfig } from "@/lib/assistant-config";
 import { compactRupiah } from "@/lib/format";
 import { markNoTx } from "@/app/actions/finance";
@@ -12,12 +12,13 @@ import { isDemoMode } from "@/lib/supabase/config";
 import { getMe } from "@/lib/me";
 import { AutoCatat } from "@/components/finance/auto-catat";
 import { CatatButton, QuickAdd, type QuickPreset } from "@/components/finance/quick-add";
+import { NetCard } from "@/components/finance/net-card";
 import { TxRow } from "@/components/finance/tx-row";
 import { PageHeader } from "@/components/ui";
 import { BOOK_EMOJI, ROLE_LABEL, isAdvance, isEntrusted, isHold, LINKED_CATS, catInfo, scopeCats, setEffect, setSummary, WALLET_LABEL, bookWallet, type Book, type Tx, type Wallet } from "@/lib/finance";
 import { getCustomCats, getFinToday, getFinance, getMonthly, getTxMonths, getViewTxs } from "@/lib/finance-server";
 import { getDreams } from "@/lib/data";
-import { getAdvances, getBookAdvances, getBookHolds, getDueSoon, getHolds } from "@/lib/networth-server";
+import { getAdvances, getBookAdvances, getBookHolds, getDueSoon, getHolds, getNetView } from "@/lib/networth-server";
 import { getProjectDue } from "@/lib/project-money-server";
 import { AdvanceActions, HoldActions } from "./kekayaan/client";
 import { earmarked, heldBalance, pocketName, trackedBalance } from "@/lib/pockets";
@@ -131,6 +132,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
 
   const bookAdv = book && canManage ? await getBookAdvances(book.id) : [];
   const [bookHeld, held] = book && canManage ? await Promise.all([getBookHolds(book.id), getHolds()]) : [[], await getHolds()];
+  const [netView, claimLimit] = book && canManage ? await Promise.all([getNetView(book.id), getLimit("fin_claim")]) : [null, 0];
   const groups = new Map<string, Tx[]>();
   for (const t of mine) groups.set(t.tx_date, [...(groups.get(t.tx_date) ?? []), t]);
 
@@ -333,6 +335,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
           <ChevronRight className="h-4 w-4 text-muted" />
         </Link>
       )}
+      {book && netView && <NetCard bookId={book.id} name={book.name} adv={adv.get(book.id) ?? 0} held={held.get(book.id) ?? 0} on={netView.on} canSettle={claimLimit !== 0 || isAdmin(acc.role)} offsets={netView.offsets} />}
       {book && bookAdv.length > 0 && (
         <section className="mt-3 rounded-2xl border border-gold/50 bg-gold-soft/40 p-4">
           <p className="text-sm font-bold text-heading">🤝 Utang {book.name} ke anggota (talangan & pinjaman)</p>

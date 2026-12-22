@@ -41,6 +41,21 @@ async function getHoldsRaw(): Promise<Map<string, number>> {
 }
 export const getHolds = cache(getHoldsRaw);
 
+/** Hitung gabungan (SQL 119): apakah saya menyalakannya di buku ini + 3 pelunasan terakhir. Mati bila SQL belum dijalankan. */
+export async function getNetView(bookId: string): Promise<{ on: boolean; offsets: { id: string; date: string; amount: number }[] }> {
+  if (isDemoMode) return { on: false, offsets: [] };
+  const [supabase, me] = await Promise.all([createClient(), getMe()]);
+  const uid = me.user?.id ?? "";
+  const [m, o] = await Promise.all([
+    supabase.from("fin_book_members").select("net_view").eq("book_id", bookId).eq("user_id", uid).maybeSingle(),
+    supabase.from("fin_advances").select("offset_id, amount, created_at").eq("book_id", bookId).eq("user_id", uid).eq("kind", "offset").order("created_at", { ascending: false }).limit(3),
+  ]);
+  return {
+    on: !m.error && !!(m.data as { net_view?: boolean } | null)?.net_view,
+    offsets: ((o.error ? [] : (o.data ?? [])) as { offset_id: string; amount: number; created_at: string }[]).map((r) => ({ id: r.offset_id, amount: Number(r.amount), date: new Date(r.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: "Asia/Jakarta" }) })),
+  };
+}
+
 /** Uang buku yang dipegang tiap anggota (untuk pemilik/pengelola). */
 export async function getBookHolds(bookId: string): Promise<{ user_id: string; name: string; left: number; me: boolean }[]> {
   if (isDemoMode) return [];

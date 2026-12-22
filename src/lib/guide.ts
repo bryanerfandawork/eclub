@@ -323,9 +323,9 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "klaim", section: "keuangan", title: "Klaim uang pribadi ke usaha", plan: "mix", href: "/keuangan/klaim",
     summary: "Sering bayar kebutuhan kantor atau top up kas pakai uang sendiri? Catat sebagai talangan atau pinjaman, lalu tagih lewat rekap.",
-    steps: ["Bayar langsung (misal listrik): Catat › Pengeluaran di buku usaha, \"Dibayar pakai\" pilih kantong pribadi.", "Top up kas usaha: Catat › Pindah dana › Tambah modal / top up kas usaha, lalu pilih Pinjaman.", "Belanja dari kas itu: catat pengeluaran pakai kantong usaha. Jangan ditagih lagi, karena sudah dihitung di top up.", "Top up lama yang tercatat modal: Keuangan › buku usaha › Uang pribadi saya, centang lalu Jadikan pinjaman.", "Sudah diganti? Tekan Kembalikan talangan."],
+    steps: ["Bayar langsung (misal listrik): Catat › Pengeluaran di buku usaha, \"Dibayar pakai\" pilih kantong pribadi.", "Top up kas usaha: Catat › Pindah dana › Tambah modal / top up kas usaha, lalu pilih Pinjaman.", "Belanja dari kas itu: catat pengeluaran pakai kantong usaha. Jangan ditagih lagi, karena sudah dihitung di top up.", "Top up lama yang tercatat modal: Keuangan › buku usaha › Uang pribadi saya, centang lalu Jadikan pinjaman.", "Sudah diganti? Tekan Kembalikan talangan.", "Memegang uang usaha juga? Tekan Hitung gabungan untuk melihat kurang atau sisanya. Tekan Pisahkan lagi untuk kembali seperti semula.", "Plus: tekan Lunasi dari keduanya supaya utang dan uang yang dipegang saling memotong. Tidak ada uang yang berpindah, dan bisa dibatalkan."],
     tip: "Gratis: catat dan lihat totalnya. Plus: rekap per periode, PDF, dan kirim lewat WhatsApp.",
-    kw: "klaim reimburse reimbursement ganti uang nombok nomboki top up kas pinjaman modal hutang utang usaha ke saya bos pemilik listrik",
+    kw: "hitung gabungan selisih kurang sisa uang bisnis di pribadi lunasi klaim reimburse reimbursement ganti uang nombok nomboki top up kas pinjaman modal hutang utang usaha ke saya bos pemilik listrik",
   },
   {
     id: "kantong-catatan", section: "keuangan", title: "Kantong yang hanya dicatat", plan: "free", href: "/keuangan/kantong",

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
-import { getLimit } from "@/lib/plans";
+import { getAccount, getLimit, isAdmin } from "@/lib/plans";
 import { getPockets } from "@/lib/finance-server";
 import { KINDS, type AssetKind } from "@/lib/networth";
 import type { FormState } from "./auth";
@@ -320,4 +320,40 @@ export async function buyInvestmentFromCatat(fd: FormData): Promise<FormState> {
   }
   refresh();
   return { message: "Tersimpan ✓" };
+}
+
+// ---------------------------------------------------------------- Hitung gabungan talangan & uang usaha di pribadi (SQL 119)
+const netErr = (m: string) => (/function|schema cache/i.test(m) ? "Hitung gabungan aktif setelah SQL 119 dijalankan." : m);
+
+/** Nyalakan / matikan tampilan selisih untuk satu buku. Catatan tidak berubah. */
+export async function setNetView(_: FormState, fd: FormData): Promise<FormState> {
+  if (isDemoMode) return DEMO;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("fin_net_set", { p_book: String(fd.get("book_id")), p_on: fd.get("on") === "1" });
+  if (error) return { error: netErr(error.message) };
+  refresh();
+  return { message: "Tersimpan ✓" };
+}
+
+/** Lunasi talangan dan uang usaha di pribadi sebesar jumlah yang sama, tanpa uang berpindah. Plus / Pro AI. */
+export async function settleNet(_: FormState, fd: FormData): Promise<FormState> {
+  if (isDemoMode) return DEMO;
+  const amount = money(fd.get("amount"));
+  if (!amount) return { error: "Tidak ada yang perlu dilunasi." };
+  const [limit, acc] = await Promise.all([getLimit("fin_claim"), getAccount()]);
+  if (limit === 0 && !isAdmin(acc.role)) return { error: "Lunasi keduanya sekali tekan khusus member Plus." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("fin_net_settle", { p_book: String(fd.get("book_id")), p_amount: amount });
+  if (error) return { error: netErr(error.message) };
+  refresh();
+  return { message: "Keduanya sudah saling melunasi ✓" };
+}
+
+export async function undoNet(_: FormState, fd: FormData): Promise<FormState> {
+  if (isDemoMode) return DEMO;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("fin_net_undo", { p_offset: String(fd.get("offset_id")) });
+  if (error) return { error: netErr(error.message) };
+  refresh();
+  return { message: "Pelunasan dibatalkan ✓" };
 }

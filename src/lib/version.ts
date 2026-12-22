@@ -5,7 +5,7 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.32.0";
+export const APP_VERSION = "0.33.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -18,6 +18,16 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.33.0",
+    date: "2026-12-23",
+    title: "Hitung gabungan uang pribadi & uang usaha",
+    points: [
+      "Uang pribadi di usaha dan uang usaha di kantong pribadi bisa dihitung bersama, jadi terlihat masih kurang atau sisa berapa.",
+      "Ini pilihan per usaha. Bawaannya tetap terpisah, dan bisa dipisahkan lagi kapan saja.",
+      "Plus: lunasi keduanya sekali tekan tanpa uang berpindah, bisa dibatalkan. Selisihnya ikut di rekap klaim.",
+    ],
+  },
   {
     version: "0.32.0",
     date: "2026-12-22",

@@ -4,6 +4,9 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.33.0 - 2026-12-23
+- Hitung gabungan per buku (Ridha, SQL `119_hitung_gabungan.sql`): talangan/pinjaman (`fin_advances`) dikurangi uang usaha di pribadi (`fin_holds`), bawaan mati (`fin_book_members.net_view`, per orang). `NetCard` di `/keuangan` dan `/keuangan/klaim`. Selisih gratis; pelunasan `fin_net_settle` (kind `offset` di kedua tabel, tanpa transaksi) + `fin_net_undo` lewat paket `fin_claim` (batal selalu boleh). Rekap, PDF, dan teks WA memuat selisih bila dinyalakan.
+
 ## 0.32.0 - 2026-12-22
 - Menu baru Pengingat (`/pengingat`, SQL 118): pengingat berulang dengan notifikasi, catat ke Keuangan saat Selesai, Tagihan & Piutang tampil otomatis, Hari ini, Bisnisku, Google Calendar, laporan keuangan, backup, WhatsApp. Gratis 1 pengingat hari H; Plus lengkap; Pro AI isi lewat kalimat/foto.
 

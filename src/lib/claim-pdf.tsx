@@ -1,6 +1,6 @@
 import "server-only";
 import { Document, Link, Page, Text, View, renderToBuffer } from "@react-pdf/renderer";
-import type { Claim } from "./claim-server";
+import { isMinus, type Claim } from "./claim-server";
 import { C, Foot, Head, clean, rp, s, tgl } from "./finance-pdf";
 import { safeHref } from "./safe-path";
 
@@ -27,11 +27,18 @@ function ClaimDoc({ input }: { input: ClaimPdfInput }) {
           <Sum l="Top up kas (pinjaman)" v={c.topup} />
           {c.repaid > 0 && <Sum l="Sudah diganti" v={-c.repaid} />}
           {c.capital > 0 && <Sum l="Dijadikan modal (tidak ditagih)" v={-c.capital} />}
+          {c.offset > 0 && <Sum l="Dipotong uang usaha yang dipegang" v={-c.offset} />}
         </View>
         <View style={s.total} wrap={false}>
           <Text style={{ fontFamily: "Helvetica-Bold" }}>Total yang perlu diganti</Text>
           <Text style={{ fontFamily: "Helvetica-Bold", fontSize: 12 }}>{rp(c.closing)}</Text>
         </View>
+        {c.held !== null && (
+          <View style={{ marginTop: 6 }}>
+            <Sum l={`Uang ${clean(input.scopeLabel)} yang masih dipegang pengaju`} v={c.held} />
+            <Sum l={c.closing >= c.held ? "Selisih yang perlu diganti" : `Sisa uang ${clean(input.scopeLabel)} di pengaju`} v={Math.abs(c.closing - c.held)} />
+          </View>
+        )}
         <Text style={[s.h2, { marginTop: 18 }]}>Rincian</Text>
         <View style={s.th} fixed>
           <Text style={{ width: 62 }}>Tanggal</Text>
@@ -42,7 +49,7 @@ function ClaimDoc({ input }: { input: ClaimPdfInput }) {
         </View>
         {c.rows.length === 0 && <Text style={{ padding: 8, color: C.muted }}>Tidak ada catatan pada periode ini.</Text>}
         {c.rows.map((r) => {
-          const minus = r.kind === "repay" || r.kind === "capital";
+          const minus = isMinus(r.kind);
           const proof = r.proof ? safeHref(r.proof) : null;
           return (
             <View key={r.id} style={s.tr} wrap={false}>

@@ -3,6 +3,7 @@ import { getClaim } from "@/lib/claim-server";
 import { claimPdf } from "@/lib/claim-pdf";
 import { getBooks } from "@/lib/finance-server";
 import { periodRange } from "@/lib/finance-report";
+import { getNetView } from "@/lib/networth-server";
 import { getMe } from "@/lib/me";
 import { isDemoMode } from "@/lib/supabase/config";
 import { getAccount, getLimit, isAdmin } from "@/lib/plans";
@@ -22,7 +23,7 @@ export async function GET(request: Request) {
   if (!book) return NextResponse.json({ error: "Buku tidak ditemukan" }, { status: 404 });
   try {
     const r = periodRange(m);
-    const claim = await getClaim(book.id, r.from, r.to);
+    const claim = await getClaim(book.id, r.from, r.to, (await getNetView(book.id)).on);
     const buf = await claimPdf({ scopeLabel: book.name, periodLabel: r.label, name: (me?.row?.full_name as string | null) || "Anggota", claim });
     const slug = book.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase() || "usaha";
     return new NextResponse(new Uint8Array(buf), {
