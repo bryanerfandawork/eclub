@@ -3,8 +3,7 @@ import { ChevronRight, Lock, PencilLine } from "lucide-react";
 import { ActiveList } from "@/components/challenge/active-list";
 import { Suggestions } from "@/components/challenge/suggestions";
 import { DeletePast } from "@/components/challenge/delete-past";
-import { DreamRunCard, dreamRun } from "@/components/challenge/dream-row";
-import { getYearChallenge } from "@/lib/game-server";
+import { getDreams } from "@/lib/data";
 import { PageHeader } from "@/components/ui";
 import { getChallengeLimits, getChallenges, getPastChallenges } from "@/lib/challenge-server";
 import { dateLong } from "@/lib/challenge";
@@ -12,9 +11,8 @@ import { dateLong } from "@/lib/challenge";
 export const metadata = { title: "Tantangan" };
 
 /** Tantangan (SQL 116): yang berjalan, pilihan siap pakai, buat sendiri, dan riwayat. */
-export default async function TantanganPage() {
-  const [st, lim, past, year] = await Promise.all([getChallenges(), getChallengeLimits(), getPastChallenges(), getYearChallenge()]);
-  const dream = dreamRun(year);
+export default async function TantanganPage({ searchParams }: { searchParams: Promise<{ mimpi?: string }> }) {
+  const [st, lim, past, dream] = await Promise.all([getChallenges(), getChallengeLimits(), getPastChallenges(), searchParams.then(async (s) => (s.mimpi ? ((await getDreams()).find((d) => d.id === s.mimpi) ?? null) : null))]);
   const running = st.items.filter((c) => c.status === "active").length;
   const full = lim.max !== null && running >= lim.max;
   return (
@@ -25,11 +23,7 @@ export default async function TantanganPage() {
         <section className="card p-5 text-sm text-muted">Tantangan aktif setelah admin menjalankan SQL 116.</section>
       ) : (
         <div className="space-y-6">
-          {(st.items.length > 0 || dream) && (
-            <ActiveList items={st.items} plus={lim.custom} remind={st.remindReady}>
-              {dream && <DreamRunCard run={dream} />}
-            </ActiveList>
-          )}
+          {st.items.length > 0 && <ActiveList items={st.items} plus={lim.custom} remind={st.remindReady} />}
 
           {st.remindReady && st.items.some((c) => c.status === "active" && !c.remind?.on) && (
             <Link href={`/tantangan/${st.items.find((c) => c.status === "active" && !c.remind?.on)!.id}#pengingat`} className="flex items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft/50 px-4 py-3 text-sm">
@@ -43,23 +37,23 @@ export default async function TantanganPage() {
 
           <section className="space-y-3">
             <div className="flex items-end justify-between gap-2">
-              <h2 className="text-lg font-bold text-heading">{st.items.length || dream ? "Tambah tantangan" : "Mau mulai dari mana?"}</h2>
+              <h2 className="text-lg font-bold text-heading">{dream ? `Untuk mimpi: ${dream.title}` : st.items.length ? "Tambah tantangan" : "Mau mulai dari mana?"}</h2>
               {lim.max !== null && (
                 <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-muted">
-                  {running} dari {lim.max} harian
+                  {running} dari {lim.max} berjalan
                 </span>
               )}
             </div>
             {full && (
               <p className="rounded-2xl border border-gold/40 bg-gold-soft/50 px-4 py-3 text-sm text-heading">
-                Paketmu bisa menjalankan <b>{lim.max} tantangan harian sekaligus</b>. Selesaikan atau jeda salah satu dulu, atau{" "}
+                Paketmu bisa menjalankan <b>{lim.max} tantangan sekaligus</b>. Selesaikan atau jeda salah satu dulu, atau{" "}
                 <Link href="/fitur-plus" className="font-semibold text-brand underline">
                   naikkan paket
                 </Link>
                 .
               </p>
             )}
-            <Link href={lim.custom ? "/tantangan/baru" : "/fitur-plus"} className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-brand-deep to-brand p-4 text-white shadow-soft">
+            <Link href={lim.custom ? `/tantangan/baru${dream ? `?m=${dream.id}` : ""}` : "/fitur-plus"} className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-brand-deep to-brand p-4 text-white shadow-soft">
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/10 text-gold">{lim.custom ? <PencilLine className="h-5 w-5" /> : <Lock className="h-5 w-5" />}</span>
               <span className="min-w-0 flex-1 text-sm">
                 <b className="block text-base">Tulis tantangan sendiri</b>
@@ -67,17 +61,7 @@ export default async function TantanganPage() {
               </span>
               <ChevronRight className="h-5 w-5 shrink-0 text-gold" />
             </Link>
-            {!dream && (
-              <Link href="/tantangan/mimpi" className="flex items-center gap-3 rounded-2xl border border-gold/50 bg-gradient-to-r from-gold-soft to-white p-4">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white text-2xl">💎</span>
-                <span className="min-w-0 flex-1 text-sm">
-                  <b className="block text-base text-heading">Wujudkan mimpi</b>
-                  <span className="text-muted">Pilih satu mimpi dan batas waktu 1, 3, atau 5 tahun. Langkahnya langsung disusun.</span>
-                </span>
-                <ChevronRight className="h-5 w-5 shrink-0 text-brand" />
-              </Link>
-            )}
-            <Suggestions active={st.items.map((c) => c.tpl).filter((x) => x !== null)} />
+            <Suggestions active={st.items.map((c) => c.tpl).filter((x) => x !== null)} dream={dream?.id} />
           </section>
 
           <details className="card p-4 text-sm">
@@ -96,7 +80,7 @@ export default async function TantanganPage() {
 
           {past.length > 0 && (
             <section>
-              <h2 className="text-lg font-bold text-heading">Riwayat</h2>
+              <h2 className="text-lg font-bold text-heading">Riwayat & evaluasi</h2>
               <ul className="mt-2 divide-y divide-line rounded-2xl border border-line bg-card px-4">
                 {past.map((p) => (
                   <li key={p.id} className="flex items-center gap-3 py-3 text-sm">

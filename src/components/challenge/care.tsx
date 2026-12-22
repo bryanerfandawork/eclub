@@ -38,7 +38,7 @@ export function CareActions({ c, dark = false, stop = false, onDone }: { c: C; d
           Lanjutkan tantangan
         </button>
         {stop && (
-          <button type="button" data-no-busy disabled={pending} className={btn} onClick={async () => (await askConfirm(`Hentikan "${c.title}"? Riwayatnya tetap tersimpan.`, "Ya, hentikan")) && run(() => stopChallenge(c.id), "Tantangan dihentikan. Riwayatmu tetap tersimpan.", "/tantangan")}>
+          <button type="button" data-no-busy disabled={pending} className={btn} onClick={async () => (await askConfirm(`Hentikan "${c.title}"? Riwayatnya tetap tersimpan.`, "Ya, hentikan")) && run(() => stopChallenge(c.id), "Tantangan dihentikan. Riwayat dan evaluasinya tersimpan di sini.")}>
             Hentikan
           </button>
         )}
@@ -59,7 +59,7 @@ export function CareActions({ c, dark = false, stop = false, onDone }: { c: C; d
           🔄 Mulai lagi
         </button>
         {stop && (
-          <button type="button" data-no-busy disabled={pending} className={btn} onClick={async () => (await askConfirm(`Hentikan "${c.title}"? Riwayatnya tetap tersimpan.`, "Ya, hentikan")) && run(() => stopChallenge(c.id), "Tantangan dihentikan. Riwayatmu tetap tersimpan.", "/tantangan")}>
+          <button type="button" data-no-busy disabled={pending} className={btn} onClick={async () => (await askConfirm(`Hentikan "${c.title}"? Riwayatnya tetap tersimpan.`, "Ya, hentikan")) && run(() => stopChallenge(c.id), "Tantangan dihentikan. Riwayat dan evaluasinya tersimpan di sini.")}>
             Hentikan
           </button>
         )}

@@ -463,9 +463,9 @@ export const BAB: Bab[] = [
     when: "Tahun 2 dan seterusnya",
     title: "Satu mimpi tercapai, mimpi berikutnya menyala",
     story:
-      "Pulang umroh, {nama} justru makin semangat. Ia menulis mimpi-mimpi baru: rumah produksi sendiri, dana pendidikan anak, dan mengajak lebih banyak tetangganya berusaha. Tantangan Wujudkan mimpi 3 tahun dipecah jadi langkah-langkah, Musim baru dimulai, dan Linimasa memperlihatkan kilas balik setahun lalu: foto pertama {usaha} yang masih sederhana. Membuka EClub kini seperti menyikat gigi: kebiasaan kecil setiap hari yang membuat hidupnya terus bertumbuh, selama apa pun perjalanannya.",
+      "Pulang umroh, {nama} justru makin semangat. Ia menulis mimpi-mimpi baru: rumah produksi sendiri, dana pendidikan anak, dan mengajak lebih banyak tetangganya berusaha. Tantangan jalan pagi 66 hari ditutup dengan evaluasi dan rencana berikutnya, Musim baru dimulai, dan Linimasa memperlihatkan kilas balik setahun lalu: foto pertama {usaha} yang masih sederhana. Membuka EClub kini seperti menyikat gigi: kebiasaan kecil setiap hari yang membuat hidupnya terus bertumbuh, selama apa pun perjalanannya.",
     thought: "Ini bukan aplikasi buat setahun. Ini teman tumbuh buat seterusnya.",
-    features: ["Tantangan Wujudkan mimpi"],
+    features: ["Evaluasi & laporan tantangan"],
     flow: [
       { e: "💎", t: "Mimpi tercapai" },
       { e: "✨", t: "Mimpi baru ditulis" },

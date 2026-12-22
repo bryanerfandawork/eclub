@@ -22,8 +22,9 @@ export function Celebrate({ c, a, first, maxDays, others, onDone }: { c: Challen
     start(async () => {
       const r = await closeChallenge(c.id, { next, goal, feel, impact }).catch(() => ({ ok: false, error: "Koneksi terputus. Coba lagi." }) as Awaited<ReturnType<typeof closeChallenge>>);
       if (!r.ok) return toast(r.error ?? "Coba lagi sebentar.", "error");
-      toast(next === "extend" ? `Lanjut ke ${durLabel(goal)}. Hitunganmu diteruskan!` : next === "habit" ? "Sekarang jadi kebiasaan harianmu 🌱" : "Tersimpan di riwayat. Kamu luar biasa!");
+      toast(next === "extend" ? `Lanjut ke ${durLabel(goal)}. Hitunganmu diteruskan!` : next === "habit" ? "Sekarang jadi kebiasaan harianmu 🌱" : "Tersimpan di riwayat. Ini evaluasinya.");
       onDone();
+      if (next !== "extend") router.push(`/tantangan/${c.id}#evaluasi`);
       router.refresh();
     });
   return (

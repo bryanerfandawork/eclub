@@ -1,6 +1,5 @@
 "use server";
 
-import { parseYearChallenge } from "@/lib/year-challenge";
 import { revalidatePath } from "next/cache";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
@@ -90,28 +89,4 @@ export async function claimSeason(gold: boolean): Promise<ClaimResult> {
   revalidatePath("/dashboard");
   revalidatePath("/avatar/toko");
   return { ok: true, points: Number(data ?? 0) };
-}
-
-/** Mulai / ganti / hentikan tantangan "Wujudkan mimpi" (gratis). years 0 = hentikan. Mimpi yang sama = tanggal mulai tetap. */
-export async function setYearChallenge(years: number, dreamId: string): Promise<{ ok: boolean; error?: string }> {
-  if (isDemoMode) return { ok: false, error: "Mode demo." };
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { ok: false, error: "Sesi berakhir. Silakan masuk lagi." };
-  let value: Record<string, unknown> | null = null;
-  if (years) {
-    if (![1, 3, 5].includes(years)) return { ok: false, error: "Pilih 1, 3, atau 5 tahun." };
-    const { data: d } = await supabase.from("dreams").select("id").eq("id", dreamId).eq("user_id", user.id).maybeSingle();
-    if (!d) return { ok: false, error: "Pilih salah satu mimpi Anda." };
-    const { data: p } = await supabase.from("profiles").select("year_challenge").eq("id", user.id).maybeSingle();
-    const old = parseYearChallenge(p?.year_challenge);
-    value = { years, dream_id: dreamId, start: old?.dream_id === dreamId ? old.start : todayJakarta() };
-  }
-  const { error } = await supabase.from("profiles").update({ year_challenge: value }).eq("id", user.id);
-  if (error) return { ok: false, error: /column|schema cache/i.test(error.message) ? "Tantangan ini aktif setelah admin menjalankan SQL 089." : "Gagal menyimpan." };
-  revalidatePath("/dashboard");
-  revalidatePath("/tantangan", "layout");
-  return { ok: true };
 }

@@ -1,9 +1,13 @@
 import type { NextConfig } from "next";
 
+// Tanda versi yang ikut di aplikasi (klien) dan di /api/versi (server), untuk tahu ada rilis baru.
+const BUILD = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) || "lokal";
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_BUILD: BUILD },
   // Laporan PDF (@react-pdf → pdfkit) memuat font standar (Helvetica) dari folder pdfkit saat dijalankan.
   // Vercel hanya menyertakan file yang terdeteksi, jadi folder font ini harus diikutkan manual.
-  outputFileTracingIncludes: { "/api/tim/[id]/laporan": ["./node_modules/pdfkit/js/standard-fonts/**"], "/api/keuangan/laporan/pdf": ["./node_modules/pdfkit/js/standard-fonts/**"], "/api/gaji/slip/[id]": ["./node_modules/pdfkit/js/standard-fonts/**"] },
+  outputFileTracingIncludes: { "/api/tim/[id]/laporan": ["./node_modules/pdfkit/js/standard-fonts/**"], "/api/keuangan/laporan/pdf": ["./node_modules/pdfkit/js/standard-fonts/**"], "/api/keuangan/klaim/pdf": ["./node_modules/pdfkit/js/standard-fonts/**"], "/api/tantangan/[id]/pdf": ["./node_modules/pdfkit/js/standard-fonts/**"], "/api/gaji/slip/[id]": ["./node_modules/pdfkit/js/standard-fonts/**"] },
   // Unggah gambar QRIS (maks 2 MB) lewat server action.
   experimental: { serverActions: { bodySizeLimit: "3mb" } },
   // Nama tes di tampilan: "Tes Gaya Diri". Tautan lama /disc tetap jalan.

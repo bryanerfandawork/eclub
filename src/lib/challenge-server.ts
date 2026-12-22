@@ -7,6 +7,8 @@ import { parseAvatar, type AvatarConfig } from "./avatar";
 import { todayJakarta } from "./format";
 import type { Place } from "./prayer";
 import { posOfRegency } from "./regency-pos";
+import { aiConfigured } from "./ai";
+import { type Review, type ReviewAi, type ReviewLog } from "./challenge-review";
 import { TEMPLATES, addDays, withPrayer, type Challenge } from "./challenge";
 
 export type ChallengeState = {
@@ -71,7 +73,7 @@ export type ChallengePast = { id: string; title: string; emoji: string; goal_day
 
 /** Riwayat tantangan yang sudah selesai / dihentikan. */
 export async function getPastChallenges(): Promise<ChallengePast[]> {
-  if (isDemoMode) return [{ id: "demo-9", title: "Minum air putih", emoji: "💧", goal_days: 30, done: 30, status: "done", at: todayJakarta(-40) }];
+  if (isDemoMode) return [{ id: "demo-9", title: "Minum air putih", emoji: "💧", goal_days: 40, done: 40, status: "done", at: todayJakarta(-10) }];
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("challenges")
@@ -87,27 +89,68 @@ export async function getPastChallenges(): Promise<ChallengePast[]> {
     .map((r) => ({ id: r.id, title: r.title, emoji: r.emoji, goal_days: r.goal_days, done: Number(r.challenge_logs?.[0]?.count ?? 0), status: r.status, at: r.finished_at ?? r.created_at }));
 }
 
-export type ChallengeDetail = { c: Omit<Challenge, "logs">; logs: { log_date: string; done: boolean; value: number | null; slots: string[]; feel: number | null; note: string | null }[] };
+export type ChallengeDetail = { c: Omit<Challenge, "logs">; review: Review; /** Semua laporan, terbaru dulu. */ logs: ReviewLog[] };
 
-/** Halaman satu tantangan: data + 60 laporan terakhir. */
+/** Contoh tantangan selesai untuk mode demo: minum air putih 40 hari, hari Minggu sering terlewat. */
+function demoPast(day: string): ChallengeDetail {
+  const base = demoItems(day).find((x) => x.id === "demo-2")!;
+  const start = addDays(day, -52);
+  const logs: ReviewLog[] = [];
+  for (let i = 0; logs.length < 40; i++) {
+    const d = addDays(start, i);
+    if (new Date(`${d}T00:00:00Z`).getUTCDay() === 0 && i % 2) continue;
+    logs.push({ log_date: d, done: true, value: 8 + (i % 3), slots: [], feel: Math.min(5, 2 + Math.floor(i / 14) + (i % 2)), note: i % 9 === 4 ? "Badan terasa lebih segar, tidak gampang pusing." : null });
+  }
+  logs.reverse();
+  return {
+    c: { ...base, id: "demo-9", tpl: "air", title: "Minum air putih", emoji: "💧", unit: "gelas", target: 8, goal_days: 40, start_date: start, resumed_on: start, status: "done", finished_at: `${logs[0].log_date}T05:00:00Z`, celebrated_at: `${logs[0].log_date}T05:01:00Z`, done_count: 40, last_done: logs[0].log_date, promise: "Supaya tetap sehat menemani anak-anak." },
+    review: { feel_after: 5, impact: "Tidur lebih nyenyak dan tidak gampang capek.", plan: "Lanjut 66 hari dan bawa botol minum saat pergi hari Minggu." },
+    logs,
+  };
+}
+
+/** Halaman satu tantangan: data + semua laporannya. */
 export async function getChallenge(id: string): Promise<ChallengeDetail | null> {
   if (isDemoMode) {
     const day = todayJakarta();
+    if (id === "demo-9") return demoPast(day);
     const c = demoItems(day).find((x) => x.id === id);
-    return c ? { c, logs: Array.from({ length: Math.min(19, c.done_count) }, (_, i) => ({ log_date: addDays(day, -1 - i), done: true, value: c.target, slots: c.slots.map((s) => s.k), feel: 3 + (i % 3), note: i === 0 ? "Hari ini terasa lebih ringan." : null })) } : null;
+    return c ? { c, review: {}, logs: Array.from({ length: Math.min(19, c.done_count) }, (_, i) => ({ log_date: addDays(day, -1 - i), done: true, value: c.target, slots: c.slots.map((s) => s.k), feel: 3 + (i % 3), note: i === 0 ? "Hari ini terasa lebih ringan." : null })) } : null;
   }
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const supabase = await createClient();
-  const [c, l, n] = await Promise.all([
-    supabase.from("challenges").select("*, dreams(title)").eq("id", id).maybeSingle(),
-    supabase.from("challenge_logs").select("log_date, done, value, slots, feel, note").eq("challenge_id", id).order("log_date", { ascending: false }).limit(60),
-    supabase.from("challenge_logs").select("log_date", { count: "exact", head: true }).eq("challenge_id", id).eq("done", true),
-  ]);
+  // Satu permintaan paling banyak 1.000 baris; tantangan terpanjang sekitar 5 tahun.
+  const page = (from: number) => supabase.from("challenge_logs").select("log_date, done, value, slots, feel, note").eq("challenge_id", id).order("log_date", { ascending: false }).range(from, from + 999);
+  const [c, l] = await Promise.all([supabase.from("challenges").select("*, dreams(title)").eq("id", id).maybeSingle(), page(0)]);
   if (!c.data) return null;
-  const row = c.data as Record<string, unknown> & { dreams?: { title: string } | null };
-  const logs = (l.data ?? []) as ChallengeDetail["logs"];
+  const row = c.data as Record<string, unknown> & { dreams?: { title: string } | null; review?: Review | null };
+  const logs = (l.data ?? []) as ReviewLog[];
+  for (let n = logs.length; n >= 1000 && n % 1000 === 0 && n < 5000; ) {
+    const more = ((await page(n)).data ?? []) as ReviewLog[];
+    if (!more.length) break;
+    logs.push(...more);
+    n = logs.length;
+  }
   return {
-    c: { ...(row as unknown as Challenge), target: row.target === null ? null : Number(row.target), dream: row.dreams?.title ?? null, done_count: n.count ?? 0, last_done: logs.find((x) => x.done)?.log_date ?? null },
+    c: { ...(row as unknown as Challenge), target: row.target === null ? null : Number(row.target), dream: row.dreams?.title ?? null, done_count: logs.filter((x) => x.done).length, last_done: logs.find((x) => x.done)?.log_date ?? null },
+    review: row.review ?? {},
     logs,
   };
+}
+
+export const REVIEW_AI_KIND = "ulasan_tantangan";
+
+/** Ulasan AI yang tersimpan untuk satu tantangan. */
+export async function getReviewAi(id: string): Promise<ReviewAi | null> {
+  if (isDemoMode) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.from("ai_notes").select("content").eq("kind", REVIEW_AI_KIND).eq("period", id).maybeSingle();
+  return (data?.content as ReviewAi | undefined) ?? null;
+}
+
+/** Hak paket di halaman evaluasi: PDF = Plus ke atas (sama dengan laporan lain), ulasan AI = Pro AI (kuota Coach). */
+export async function getReviewAccess(): Promise<{ pdf: boolean; ai: "on" | "locked" | "off" }> {
+  if (isDemoMode) return { pdf: true, ai: "off" };
+  const [acc, coach] = await Promise.all([getAccount(), getLimit("ai_coach")]);
+  return { pdf: acc.plan === "plus" || isAdmin(acc.role), ai: !aiConfigured() ? "off" : coach === 0 ? "locked" : "on" };
 }

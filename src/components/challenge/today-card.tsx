@@ -3,19 +3,18 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { progressOf, scheduled, type Challenge } from "@/lib/challenge";
-import type { DreamRun } from "./dream-row";
 import { openFocus } from "./focus-mode";
 
-/** Satu-satunya kartu Tantangan di Hari ini & Taman (di Taman juga memuat "Wujudkan mimpi" lewat `dream`). Ada yang berjalan = ringkasan + buka Mode Fokus. Belum ada = ajakan satu baris. */
-export function ChallengeCard({ items, day, dream = null }: { items: Challenge[]; day: string; dream?: DreamRun | null }) {
+/** Satu-satunya kartu Tantangan di Hari ini & Taman. Ada yang berjalan = ringkasan + buka Mode Fokus. Belum ada = ajakan satu baris. */
+export function ChallengeCard({ items, day }: { items: Challenge[]; day: string }) {
   const live = items.filter((c) => c.status === "active" || c.status === "done");
-  if (!live.length && !dream)
+  if (!live.length)
     return (
       <Link href="/tantangan" className="flex items-center gap-3 rounded-2xl border border-gold/50 bg-gradient-to-r from-gold-soft to-white px-4 py-3 text-sm hover:border-gold">
         <span className="text-2xl">🎯</span>
         <span className="min-w-0 flex-1">
           <b className="block text-heading">{items.length ? "Tantanganmu sedang dijeda" : "Mulai satu tantangan"}</b>
-          <span className="text-xs text-muted">{items.length ? "Lanjutkan kapan pun kamu siap. Hitungannya masih utuh." : "Ibadah, sehat, nabung, wujudkan mimpi, atau tulis sendiri."}</span>
+          <span className="text-xs text-muted">{items.length ? "Lanjutkan kapan pun kamu siap. Hitungannya masih utuh." : "Ibadah, sehat, nabung, belajar, atau tulis sendiri."}</span>
         </span>
         <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
       </Link>
@@ -53,33 +52,10 @@ export function ChallengeCard({ items, day, dream = null }: { items: Challenge[]
             </li>
           );
         })}
-        {dream && (
-          <li>
-            <Link href="/tantangan/mimpi" className="flex w-full items-center gap-2.5 text-sm">
-              <span className="text-lg">💎</span>
-              <span className="min-w-0 flex-1">
-                <span className="flex justify-between gap-2">
-                  <b className="truncate">{dream.title}</b>
-                  <span className="shrink-0 text-xs text-white/75">{dream.sub}</span>
-                </span>
-                <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-white/15">
-                  <span className="block h-full rounded-full bg-gold" style={{ width: `${Math.max(2, dream.pct)}%` }} />
-                </span>
-                {dream.next && <span className="mt-1 block text-xs text-white/75">Berikutnya: {dream.next} ›</span>}
-              </span>
-            </Link>
-          </li>
-        )}
       </ul>
-      {live.length ? (
-        <button type="button" data-no-busy onClick={() => openFocus()} className="mt-3 w-full rounded-xl bg-gold py-2.5 text-sm font-extrabold text-brand-deep">
-          {done >= todays.length ? "Lihat hasil hari ini" : "Buka Mode Fokus"}
-        </button>
-      ) : (
-        <Link href="/tantangan" className="mt-3 block w-full rounded-xl bg-gold py-2.5 text-center text-sm font-extrabold text-brand-deep">
-          {items.length ? "Lanjutkan tantangan harian" : "Tambah tantangan harian"}
-        </Link>
-      )}
+      <button type="button" data-no-busy onClick={() => openFocus()} className="mt-3 w-full rounded-xl bg-gold py-2.5 text-sm font-extrabold text-brand-deep">
+        {done >= todays.length ? "Lihat hasil hari ini" : "Buka Mode Fokus"}
+      </button>
     </section>
   );
 }

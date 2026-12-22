@@ -16,6 +16,9 @@ const isEmergencyDream = (c: string) => c === EMERGENCY_CAT;
 import { getPockets } from "@/lib/finance-server";
 import { DreamLinks } from "@/components/links/dream-links";
 import { QuickPlan } from "@/components/links/quick-plan";
+import { DreamAdvice } from "@/components/dreams/dream-advice";
+import { dreamPace, yearEnd } from "@/lib/dream-pace";
+import { getDreamAdvice } from "@/lib/dream-pace-server";
 import { getSharedView, myId } from "@/lib/shared-dreams";
 import { SharedDreamPage, SharedPanel } from "@/components/dreams/shared-panel";
 import { getAccount, isAdmin } from "@/lib/plans";
@@ -24,7 +27,7 @@ export default async function DreamDetailPage({ params, searchParams }: { params
   const { id } = await params;
   const first = (await searchParams).pertama === "1";
   const limit = first ? await getLimit("dreams") : null;
-  const [result, shared, me, account, pockets, shareLimit] = await Promise.all([getDream(id), getSharedView(id), myId(), getAccount(), getPockets(), getLimit("dream_share")]);
+  const [result, shared, me, account, pockets, shareLimit, advice] = await Promise.all([getDream(id), getSharedView(id), myId(), getAccount(), getPockets(), getLimit("dream_share"), getDreamAdvice(id)]);
   const isPro = account.tier === "pro" || isAdmin(account.role);
   const myPockets = pockets.filter((pk) => pk.own !== false && !pk.tracked_only).map((pk) => ({ id: pk.id, name: pk.name }));
   // Mimpi milik teman (saya anggota / baru diajak): tampilan khusus Mimpi Bersama.
@@ -42,6 +45,7 @@ export default async function DreamDetailPage({ params, searchParams }: { params
   const remaining = Math.max(0, (d.target_amount ?? 0) - d.saved_amount);
   const perMonth = d.target_amount && months ? Math.ceil(remaining / months) : null;
   const doneCount = actions.filter((a) => a.done).length;
+  const pace = d.status === "active" ? dreamPace({ target: d.target_amount, saved: d.saved_amount, targetDate: d.target_date, created: d.created_at }, advice.year, todayJakarta()) : null;
   const kept = pockets.flatMap((pk) => (pk.earmarks ?? []).filter((e) => e.dream_id === d.id).map((e) => ({ name: pk.name, amount: e.amount })));
 
   return (
@@ -92,9 +96,18 @@ export default async function DreamDetailPage({ params, searchParams }: { params
         </div>
       </section>
 
+      {pace?.behind && (
+        <section className="mt-6 rounded-2xl border border-gold/50 bg-gold-soft/50 px-4 py-3 text-sm" aria-label="Tempo tabungan">
+          <b className="text-heading">Tabungan mimpi ini perlu dikejar</b>
+          <p className="mt-0.5 text-ink">
+            Waktu sudah berjalan {pace.timePct}%, dana baru {pace.fundPct}%.{perMonth != null && perMonth > 0 ? ` Dengan menyisihkan ${rupiah(perMonth)} per bulan mulai sekarang, target tetap bisa tercapai tepat waktu.` : " Tambah tabungan pekan ini, atau sesuaikan tanggalnya."}
+          </p>
+        </section>
+      )}
+
       {(!d.target_amount || !d.target_date) && (
         <div className="mt-6">
-          <SetTargetForm dreamId={d.id} amount={d.target_amount} date={d.target_date} />
+          <SetTargetForm dreamId={d.id} amount={d.target_amount} date={d.target_date ?? (advice.year ? yearEnd(advice.year) : null)} />
         </div>
       )}
 
@@ -142,6 +155,7 @@ export default async function DreamDetailPage({ params, searchParams }: { params
           {actions.length === 0 && <p className="mt-2 text-sm text-muted">Pecah mimpi ini menjadi langkah kecil yang bisa dikerjakan minggu ini.</p>}
           <AddActionForm dreamId={d.id} ideas={(STEP_IDEAS[d.category] ?? STEP_IDEAS.Lainnya).filter((x) => !actions.some((ac) => ac.title === x))} />
           <AskAi mode="cerita" className="mt-3" q={`Bantu saya memecah mimpi "${d.title}" menjadi 5 langkah kecil yang realistis, urut dari yang bisa dikerjakan minggu ini.`}>Susun langkah dengan AI</AskAi>
+          {d.status === "active" && <DreamAdvice id={d.id} saved={advice.ai} access={advice.access} />}
           {actions.some((a) => !a.done) && <p className="mt-2 text-xs text-muted">Tekan “Kerjakan hari ini” supaya langkah masuk ke halaman Hari ini dan diingatkan malam hari.</p>}
         </section>
 
