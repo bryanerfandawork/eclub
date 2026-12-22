@@ -1,7 +1,7 @@
 /**
- * "Mau mulai dari mana?" (Ridha, 22 Des 2026): ditanya sekali setelah daftar.
- * Orang datang untuk kebutuhan berbeda (keuangan, tim, usaha, mimpi, kebiasaan), jadi pilihan ini
- * menentukan halaman pertama yang dibuka DAN isian langkah 1 setup (lihat lib/steps.ts, item `step`).
+ * "Mau mulai dari mana?" (Ridha, 22 Des 2026): ditanya sekali SETELAH setup 3 langkah selesai
+ * (Mimpi > Cek Posisi > Kenali EClub > Teman Tumbuh lahir > pertanyaan ini). Pilihan menentukan halaman yang dibuka.
+ * `step` hanya dipakai untuk kompatibilitas member v0.29.0 (langkah 1 sempat mengikuti pilihan).
  * Disimpan sebagai assessment_results key START_KEY, scores.choice. "lewati" = tanpa pilihan (default mimpi).
  * Akun dari undangan tim (team.simple) tidak ditanya: langsung ke timnya.
  */

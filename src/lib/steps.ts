@@ -1,7 +1,7 @@
 /**
  * Setup awal EClub = 3 langkah ringan (Ridha, 21 Des 2026: 5 langkah terasa seperti dicecar pertanyaan):
- * 1 Mulai dari pilihan "Mau mulai dari mana?" (22 Des: mimpi/keuangan/tim/usaha/kebiasaan) -> 2 Cek Posisi (3 menit)
- * -> 3 Kenali cara EClub bekerja.
+ * 1 Mimpi pertama (pakai contoh) -> 2 Cek Posisi (3 menit) -> 3 Kenali cara EClub bekerja.
+ * Setelah setup selesai & Teman Tumbuh lahir: "Mau mulai dari mana?" (/pilih-awal, Ridha 22 Des 2026).
  * Isian lain (nilai hidup, kondisi keuangan, potensi diri, rencana income, rutinitas) TIDAK menahan setup:
  * pindah ke LATER ("Lengkapi kapan saja"), disarankan satu per satu setelah setup selesai.
  */
@@ -24,18 +24,11 @@ export type Step = { no: number; key: string; title: string; q: string; why: str
 export const STEPS: Step[] = [
   {
     no: 1,
-    key: "pilihan",
-    title: "Mulai dari Pilihan",
-    q: "Coba satu fitur yang Anda butuhkan",
-    why: "Satu isian kecil di bagian yang Anda pilih saat daftar (mau mulai dari mana). Pilihan bisa diganti kapan saja.",
-    // Hanya SATU item yang aktif, sesuai pilihan "Mau mulai dari mana?" (lib/start-choice.ts). Sisanya off (done[`${key}_off`]).
-    items: [
-      { key: "dream", label: "Tulis 1 mimpi (pakai contoh)", href: "/goals/baru", min: 2 },
-      { key: "finance", label: "Catat 1 uang masuk atau keluar", href: "/keuangan", min: 1 },
-      { key: "work", label: "Buat 1 aktivitas (sendiri atau tim)", href: "/tim", min: 2 },
-      { key: "biz", label: "Siapkan usaha Anda", href: "/bisnis", min: 3 },
-      { key: "challenge", label: "Mulai 1 tantangan atau kebiasaan", href: "/tantangan", min: 1 },
-    ],
+    key: "mimpi",
+    title: "Mimpi Pertama",
+    q: "Apa yang ingin Anda capai?",
+    why: "Pilih dari contoh atau tulis sendiri. Langkah kecilnya sudah kami siapkan, tinggal pakai. Angka dana boleh diisi nanti.",
+    items: [{ key: "dream", label: "Tulis 1 mimpi (pakai contoh)", href: "/goals/baru", min: 2 }],
   },
   {
     no: 2,
@@ -55,7 +48,7 @@ export const STEPS: Step[] = [
   },
 ];
 
-/** Item yang tidak dipakai untuk member ini (bukan pilihan langkah 1-nya). */
+/** Item yang tidak dipakai untuk member ini (cadangan; saat ini tidak ada yang diset off). */
 export const isOff = (key: string, done: Record<string, boolean> | null | undefined) => !!done?.[`${key}_off`];
 
 /** Isian yang boleh dilengkapi kapan saja setelah setup. Urutan = urutan saran. */

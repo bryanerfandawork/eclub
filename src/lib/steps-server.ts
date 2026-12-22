@@ -17,7 +17,7 @@ export const RITME_KEY = "ritme_ack";
 export const SETUP_KEY = "setup_done";
 import { todayJakarta } from "./format";
 import { LATER, STEPS, type LaterGroup, type Step, type StepItem } from "./steps";
-import { START_KEY, STEP1_KEYS, stepItemOf } from "./start-choice";
+import { START_KEY, stepItemOf } from "./start-choice";
 
 export type JourneyItem = StepItem & { done: boolean };
 export type JourneyStep = Omit<Step, "items"> & { items: JourneyItem[]; done: number; total: number; complete: boolean };
@@ -129,9 +129,10 @@ async function getDoneMapRaw(): Promise<Record<string, boolean>> {
     progress: false,
     retest: !!ew[0] && Date.now() - new Date(ew[0].created_at).getTime() < 90 * 86_400_000,
   };
-  // Langkah 1 hanya memakai satu item sesuai pilihan; item lain "off" (tidak tampil, tidak menahan setup).
-  const on = stepItemOf(choice);
-  for (const k of STEP1_KEYS) if (k !== on) done[`${k}_off`] = true;
+  // v0.29.0 sempat membuat langkah 1 mengikuti pilihan "Mau mulai dari mana?". Member yang terlanjur
+  // menyelesaikan langkah 1 versi itu (mis. catat uang) tetap dianggap selesai, supaya kemajuannya tidak hilang.
+  const legacy = choice && choice !== "mimpi" && choice !== "lewati" ? stepItemOf(choice) : null;
+  if (legacy && done[legacy]) done.dream = true;
   return done;
 }
 

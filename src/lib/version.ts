@@ -5,7 +5,7 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.30.0";
+export const APP_VERSION = "0.31.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -18,6 +18,15 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.31.0",
+    date: "2026-12-22",
+    title: "Setup dulu, baru pilih mulai dari mana",
+    points: [
+      "Urutan baru: tulis 1 mimpi, Cek Posisi, Kenali EClub. Setelah Teman Tumbuh lahir, baru pilih mau mulai dari mana.",
+      "Member yang sudah memilih atau sudah setengah jalan tidak kehilangan kemajuan.",
+    ],
+  },
   {
     version: "0.30.0",
     date: "2026-12-22",

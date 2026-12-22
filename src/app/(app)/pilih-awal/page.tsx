@@ -8,14 +8,14 @@ import { START_CHOICES } from "@/lib/start-choice";
 
 export const metadata = { title: "Mau mulai dari mana?" };
 
-/** Satu pertanyaan setelah daftar (Ridha, 22 Des 2026). Bisa dilewati, bisa diganti lewat Langkah Awal. */
+/** Satu pertanyaan setelah setup 3 langkah selesai & Teman Tumbuh lahir (Ridha, 22 Des 2026). Bisa dilewati, bisa diganti lewat Langkah Awal. */
 export default async function PilihAwalPage() {
   const [acc, profile, current] = await Promise.all([getAccount(), getProfile(), getStartChoice()]);
   const free = acc.plan !== "plus" && !isAdmin(acc.role);
   const firstName = (profile.full_name || "").split(" ")[0];
   return (
     <div className="mx-auto max-w-xl">
-      <p className="eyebrow">{current ? "Ganti pilihan" : "Satu pertanyaan saja"}</p>
+      <p className="eyebrow">{current ? "Ganti pilihan" : "🎉 Setup selesai · satu pertanyaan lagi"}</p>
       <h1 className="mt-2 text-2xl font-bold text-heading lg:text-3xl">{firstName ? `${firstName}, mau` : "Mau"} mulai dari mana?</h1>
       <p className="mt-2 text-sm text-muted">Pilih yang paling Anda butuhkan sekarang. EClub membuka bagian itu lebih dulu. Fitur lain tetap ada di Menu dan bisa dipakai kapan saja.</p>
       <div className="mt-5 space-y-3">
