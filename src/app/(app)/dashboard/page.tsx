@@ -21,7 +21,8 @@ import Link from "next/link";
 import { ArrowRight, CalendarDays, Gift } from "lucide-react";
 import { getAssessmentResults, getConsistency, getDreams, getProfile } from "@/lib/data";
 import { compactRupiah, greeting, todayJakarta } from "@/lib/format";
-import { getJourney } from "@/lib/steps-server";
+import { getJourney, getStartChoice } from "@/lib/steps-server";
+import { redirect } from "next/navigation";
 import { JourneyCard } from "@/components/journey-card";
 import { getAffiliate } from "@/lib/affiliate";
 import { PLACEMENT_KEY, type Placement } from "@/lib/placement";
@@ -52,6 +53,9 @@ export default async function DashboardPage() {
   // Member dari undangan tim yang belum menulis mimpi: Home sederhana (target harian & pekerjaan saja).
   const team = await getTeamState();
   if (team.simple) return <WorkHome />;
+  // Member baru: tanya sekali "Mau mulai dari mana?" sebelum setup (Ridha, 22 Des 2026). Bisa dilewati.
+  const [startChoice, journeyEarly] = await Promise.all([getStartChoice(), getJourney()]);
+  if (!journeyEarly.setupDone && startChoice === null) redirect("/pilih-awal");
   // Semua data diambil bersamaan (bukan satu per satu) supaya Home cepat terbuka.
   const [profile, dreams, cons, placed, events, share, journey, av, lite, courses, game, bday, disc, ewRes, wheelHist, discLimit, ewLimit, shop, growth, season, yearCh, settings, posts, challenge] = await Promise.all([
     getProfile(),

@@ -26,6 +26,14 @@ export default async function BisnisPage() {
       return (
         <>
           <PageHeader eyebrow="Bisnisku" title="Usaha Anda, rapi dalam satu tempat" />
+          <Link href="/keuangan/buku?new=business" className="card mb-5 flex items-center gap-3 border-gold/50 p-4 hover:border-gold">
+            <span className="text-2xl">📒</span>
+            <span className="min-w-0 flex-1 text-sm">
+              <b className="block text-heading">Bisa langsung dipakai gratis: buku keuangan usaha</b>
+              <span className="text-muted">Pisahkan uang usaha dari uang pribadi, catat cukup diketik. Kasir, stok, dan etalase di bawah ini khusus Plus.</span>
+            </span>
+            <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
+          </Link>
           <BizPitch />
           <p className="mt-4 text-center text-sm text-muted">
             Ingin lihat contohnya? <Link href="/etalase" className="font-semibold text-brand">Buka Etalase Bisnis Member EClub</Link>

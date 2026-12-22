@@ -17,6 +17,7 @@ export const RITME_KEY = "ritme_ack";
 export const SETUP_KEY = "setup_done";
 import { todayJakarta } from "./format";
 import { LATER, STEPS, type LaterGroup, type Step, type StepItem } from "./steps";
+import { START_KEY, STEP1_KEYS, stepItemOf } from "./start-choice";
 
 export type JourneyItem = StepItem & { done: boolean };
 export type JourneyStep = Omit<Step, "items"> & { items: JourneyItem[]; done: number; total: number; complete: boolean };
@@ -48,12 +49,16 @@ async function countRows() {
       supabase.from("fin_products").select("id", { count: "exact", head: true }),
       // Target Harian: tombol "Jadikan aksi harian" membuat rencana "Jual ..."; atau produk HPP tersimpan.
       supabase.from("daily_actions").select("id", { count: "exact", head: true }).ilike("title", "Jual %"),
+      // Langkah 1 sesuai pilihan "Mau mulai dari mana?": usaha (Bisnisku atau buku usaha) & tantangan.
+      supabase.from("shops").select("id", { count: "exact", head: true }),
+      supabase.from("fin_books").select("id", { count: "exact", head: true }).eq("kind", "business"),
+      supabase.from("challenges").select("id", { count: "exact", head: true }),
   ]);
 }
 
 async function getDoneMapRaw(): Promise<Record<string, boolean>> {
   const counts = isDemoMode ? null : countRows();
-  const [profile, dreams, stats, disc, ew, placed, income, review, rekapAck, ritmeAck, discLimit] = await Promise.all([
+  const [profile, dreams, stats, disc, ew, placed, income, review, rekapAck, ritmeAck, discLimit, choice] = await Promise.all([
     getProfile(),
     getDreams(),
     getProgressStats(),
@@ -65,19 +70,24 @@ async function getDoneMapRaw(): Promise<Record<string, boolean>> {
     getAssessmentResults(REKAP_KEY, 1),
     getAssessmentResults(RITME_KEY, 1),
     getLimit("disc_test"),
+    getStartChoice(),
   ]);
   let finance = false;
   let habit = false;
   let work = false;
   let syukur = false;
   let target = false;
+  let biz = false;
+  let challenge = false;
   if (isDemoMode) {
     finance = true;
     habit = true;
     work = true;
     target = true;
   } else {
-    const [f, h, g, w, tp, td] = await counts!;
+    const [f, h, g, w, tp, td, sh, bb, ch] = await counts!;
+    biz = (sh.count ?? 0) > 0 || (bb.count ?? 0) > 0;
+    challenge = (ch.count ?? 0) > 0;
     target = (tp.count ?? 0) > 0 || (td.count ?? 0) > 0;
     finance = (f.count ?? 0) > 0;
     habit = (h.count ?? 0) > 0;
@@ -107,6 +117,9 @@ async function getDoneMapRaw(): Promise<Record<string, boolean>> {
     rekap: isDemoMode || rekapAck.length > 0,
     review: !!review[0] && Date.now() - new Date(review[0].created_at).getTime() < 7 * 86_400_000,
     rutinitas: work && habit,
+    work,
+    biz,
+    challenge,
     ritme: ritmeAck.length > 0,
     report: stats.last7.some((d) => d.done > 0),
     daily: stats.dailyTotal30 > 0,
@@ -116,13 +129,23 @@ async function getDoneMapRaw(): Promise<Record<string, boolean>> {
     progress: false,
     retest: !!ew[0] && Date.now() - new Date(ew[0].created_at).getTime() < 90 * 86_400_000,
   };
+  // Langkah 1 hanya memakai satu item sesuai pilihan; item lain "off" (tidak tampil, tidak menahan setup).
+  const on = stepItemOf(choice);
+  for (const k of STEP1_KEYS) if (k !== on) done[`${k}_off`] = true;
   return done;
 }
+
+/** Jawaban "Mau mulai dari mana?" (null = belum pernah ditanya). */
+export const getStartChoice = cache(async (): Promise<string | null> => {
+  if (isDemoMode) return "lewati";
+  const rows = await getAssessmentResults(START_KEY, 1);
+  return ((rows[0]?.scores as unknown as { choice?: string } | undefined)?.choice as string | undefined) ?? null;
+});
 
 async function getJourneyRaw(): Promise<Journey> {
   const done = await getDoneMap();
   const steps: JourneyStep[] = STEPS.map((s) => {
-    const items = s.items.map((i) => ({ ...i, done: !!done[i.key], optional: i.optional || !!done[`${i.key}_locked`], locked: !!done[`${i.key}_locked`] }));
+    const items = s.items.filter((i) => !done[`${i.key}_off`]).map((i) => ({ ...i, done: !!done[i.key], optional: i.optional || !!done[`${i.key}_locked`], locked: !!done[`${i.key}_locked`] }));
     const req = items.filter((i) => !i.optional);
     const d = req.filter((i) => i.done).length;
     return { ...s, items, done: d, total: req.length, complete: req.length > 0 && d === req.length };
@@ -149,7 +172,8 @@ async function getJourneyRaw(): Promise<Journey> {
       await supabase.from("assessment_results").insert({ assessment_key: SETUP_KEY, answers: {}, scores: {} });
     }
   }
-  const later = LATER.map((g) => ({ ...g, items: g.items.map((i) => ({ ...i, done: !!done[i.key], locked: !!done[`${i.key}_locked`] })) }));
+  const inSetup = new Set(steps.flatMap((st) => st.items.map((i) => i.key)));
+  const later = LATER.map((g) => ({ ...g, items: g.items.filter((i) => !inSetup.has(i.key)).map((i) => ({ ...i, done: !!done[i.key], locked: !!done[`${i.key}_locked`] })) }));
   const laterAll = later.flatMap((g) => g.items);
   const laterNext = laterAll.find((i) => !i.done && !i.locked) ?? null;
   return { steps, next, current: firstOpen ? firstOpen.no : STEPS.length, pct, setupDone, later, laterNext, laterDone: laterAll.filter((i) => i.done).length, laterTotal: laterAll.length };

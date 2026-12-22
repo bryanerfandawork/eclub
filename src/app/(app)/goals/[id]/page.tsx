@@ -50,7 +50,7 @@ export default async function DreamDetailPage({ params, searchParams }: { params
         <ChevronLeft className="h-4 w-4" /> Mimpi saya
       </Link>
 
-      {first && <MoreDreams canAdd={limit == null || limit > 1} nextHref="/kenalan" nextLabel="Lanjut: Langkah 3 · Kenali cara EClub bekerja" />}
+      {first && <MoreDreams canAdd={limit == null || limit > 1} nextHref="/journey" nextLabel="Lanjutkan setup" />}
       <section className="relative animate-rise overflow-hidden rounded-3xl bg-brand p-6 text-white shadow-lift lg:p-8">
         <div className="pointer-events-none absolute -right-20 -bottom-24 h-72 w-72 rounded-full bg-gold/20 blur-3xl" />
         <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-gold">{d.category}</span>
