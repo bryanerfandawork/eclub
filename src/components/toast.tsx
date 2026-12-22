@@ -35,7 +35,8 @@ export function Toaster({ first = "" }: { first?: string }) {
   useEffect(() => {
     const push = (text: string, kind: Kind) => {
       const id = Date.now() + Math.random();
-      setItems((s) => [...s.slice(-2), { id, text, kind }]);
+      // Pujian cukup satu di layar: yang baru menggantikan yang lama.
+      setItems((s) => [...(kind === "cheer" ? s.filter((x) => x.kind !== "cheer") : s).slice(-2), { id, text, kind }]);
       setTimeout(() => setItems((s) => s.filter((x) => x.id !== id)), kind === "cheer" ? 5500 : 4000);
     };
     const on = (e: Event) => {
