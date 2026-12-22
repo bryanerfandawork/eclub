@@ -63,6 +63,7 @@ export const PAIN = [
   "Pernah lupa bayar tagihan atau lupa menagih piutang",
   "Sudah coba banyak aplikasi, ujung-ujungnya berhenti di minggu kedua",
   "Semangat naik turun, sering merasa jalan di tempat",
+  "Niat sholat tepat waktu, diet, atau menabung, tapi semangatnya cuma di awal",
   "Tim atau anggota susah dipantau, laporan harus ditagih terus",
   "Ingin berkembang, tapi tidak tahu harus mulai dari mana",
 ];
@@ -114,12 +115,13 @@ export const BAB: Bab[] = [
     when: "Hari 1",
     title: "Daftar 1 menit, lalu mimpinya punya angka",
     story:
-      "{nama} daftar dengan email, mengisi nomor WhatsApp dan kota, menjawab Cek Posisi 3 menit, lalu memilih contoh mimpi Umroh bersama orang tua dan mengubahnya jadi: Umroh bersama Ibu, Rp60 juta, 2 tahun lagi. Tiga langkah kecilnya sudah terisi, tinggal pakai. Seketika muncul angkanya: sisihkan Rp2,5 juta per bulan, atau sekitar Rp83 ribu per hari. Lalu avatar kecil bernama Tumbu lahir di layar, siap menemani.",
+      "{nama} daftar dengan email, mengisi nomor WhatsApp dan kota, lalu memilih contoh mimpi Umroh bersama orang tua dan mengubahnya jadi: Umroh bersama Ibu, Rp60 juta, 2 tahun lagi. Tiga langkah kecilnya sudah terisi, tinggal pakai. Seketika muncul angkanya: sisihkan Rp2,5 juta per bulan, atau sekitar Rp83 ribu per hari. Ia menjawab Cek Posisi 3 menit, mengenal cara kerja EClub, lalu avatar kecil bernama Tumbu lahir di layar. EClub bertanya satu hal lagi: mau mulai dari mana? {nama} memilih membangun kebiasaan baik. Keuangan, usaha, dan tim bisa menyusul.",
     thought: "Ternyata kalau dipecah per hari, kok kelihatan mungkin ya.",
-    features: ["Mulai 3 langkah + contoh mimpi", "Dream Planner", "Perjalanan 5 Langkah SEF", "Avatar 12 tahap tumbuh"],
+    features: ["Mulai 3 langkah + contoh mimpi", "Mau mulai dari mana?", "Dream Planner", "Perjalanan 5 Langkah SEF", "Avatar 12 tahap tumbuh"],
     shots: [
       { src: "dream", cap: "Mimpi jadi angka, tanggal & langkah" },
       { src: "journey", cap: "Mulai cukup 3 langkah" },
+      { src: "pilihawal", cap: "Mau mulai dari mana?" },
     ],
     ragu: [
       { q: "Data pribadi dan mimpi saya dibaca orang?", a: "Tidak. Setiap akun hanya bisa membuka datanya sendiri, koneksi memakai https, dan tim admin tidak membaca isi mimpi atau catatan pribadi Anda." },
@@ -139,7 +141,6 @@ export const BAB: Bab[] = [
     features: ["Cek Posisi", "My Life", "Tes Gaya Diri", "8 Wheel Entrepreneur", "Personal SWOT & Peta Income"],
     shots: [
       { src: "gayadiri", cap: "Hasil Tes Gaya Diri" },
-      { src: "journey", cap: "Posisi di 5 Langkah SEF" },
     ],
     ragu: [
       { q: "Hasil tes cuma jadi pajangan?", a: "Tidak. Hasil tes dipakai untuk mengarahkan langkah: Cek Posisi menentukan langkah SEF dan kelas, Gaya Diri memberi saran peran dan karier, Peta Income memberi ide penghasilan, dan semuanya ikut tersusun di CV Saya." },
@@ -153,9 +154,9 @@ export const BAB: Bab[] = [
     when: "Minggu 1",
     title: "Hari ini jadi satu layar, rajin terasa seperti main",
     story:
-      "Setiap pagi {nama} membuka Hari ini: 3 rencana, kebiasaan \"sholat dhuha\" dan \"posting promo {usaha}\", lalu malamnya satu kalimat syukur. Setiap laporan jadi makanan untuk Tumbu. Misi kecil selesai, poin bertambah, dan Tumbu berterima kasih dengan kata-kata yang selalu berbeda.",
+      "Setiap pagi {nama} membuka Hari ini: 3 rencana, kebiasaan \"posting promo {usaha}\", lalu malamnya satu kalimat syukur. Setiap laporan jadi makanan untuk Tumbu. Poin bertambah, dan Tumbu berterima kasih dengan kata-kata yang selalu berbeda.",
     thought: "Lucu juga. Kok aku jadi nggak tega lihat Tumbu kelaparan.",
-    features: ["Rencana harian + tugas tim", "Kebiasaan baik", "Tantangan dengan Mode Fokus", "Pengingat tantangan & waktu sholat", "Jurnal syukur", "Laporan = makanan", "Misi harian, poin, level & perisai api", "Ada kabar apa hari ini?", "Pengingat pagi & malam", "Laporan harian & Rapor Mingguan", "Aktivitas sendiri"],
+    features: ["Rencana harian + tugas tim", "Kebiasaan baik", "Jurnal syukur", "Laporan = makanan", "Misi harian, poin, level & perisai api", "Ada kabar apa hari ini?", "Pengingat pagi & malam", "Laporan harian & Rapor Mingguan", "Aktivitas sendiri"],
     flow: [
       { e: "✅", t: "Rencana dicentang" },
       { e: "🍚", t: "Jadi makanan Tumbu" },
@@ -169,22 +170,48 @@ export const BAB: Bab[] = [
     ],
     ragu: [
       { q: "Saya orangnya angin-anginan. Nanti kalau tidak konsisten gimana?", a: "Justru itu gunanya Teman Tumbuh: laporan jadi makanan avatar, ada misi, poin, peti hadiah, dan level. Targetnya realistis, cukup 5 dari 7 hari dengan 2 jatah libur, dan perisai menjaga api semangat saat Anda bolong sehari." },
-      { q: "Kalau saya lupa membuka aplikasinya?", a: "Pengingat ramah datang ke HP pagi dan malam, dan tantangan Anda diingatkan di jam pilihan Anda. Lama tidak membuka? EClub menyambut Anda kembali dengan hangat, bukan memarahi." },
+      { q: "Kalau saya lupa membuka aplikasinya?", a: "Pengingat ramah datang ke HP pagi dan malam. Lama tidak membuka? EClub menyambut Anda kembali dengan hangat, bukan memarahi." },
     ],
     stage: 2,
     mood: "ceria",
     win: "Untuk pertama kalinya, {nama} konsisten 6 dari 7 hari.",
   },
   {
+    id: "tantangan",
+    when: "Hari ke-8",
+    title: "Niat lama akhirnya jalan: sholat 5 waktu tepat waktu",
+    story:
+      "Sudah lama {nama} ingin sholat tepat waktu, tapi selalu kalah oleh pesanan. Kali ini ia memilih Tantangan \"Sholat 5 waktu tepat waktu\" selama 7 hari dan menghubungkannya ke mimpi umroh. Jam 11.40 HP mengingatkan: sudah masuk Dzuhur di Yogyakarta. Saat EClub dibuka, yang tampil hanya satu hal: Dzuhur. Selesai sholat, satu centang, lalu kembali bekerja. Hari Rabu Ashar terlewat. Hitungannya tidak kembali ke nol, cukup diganti satu hari di akhir.",
+    thought: "Biasanya sekali bolong aku langsung menyerah. Ini malah diajak lanjut.",
+    features: ["Tantangan dengan Mode Fokus", "Pengingat tantangan & waktu sholat", "Terlewat sehari, tidak mengulang dari nol"],
+    flow: [
+      { e: "🔔", t: "HP mengingatkan waktu Dzuhur" },
+      { e: "🕌", t: "Satu centang di Mode Fokus" },
+      { e: "🍚", t: "Tumbu ikut kenyang" },
+      { e: "💎", t: "Tampil di mimpi umroh" },
+      { e: "📊", t: "Masuk Rapor Mingguan" },
+    ],
+    shots: [
+      { src: "fokus", cap: "Mode Fokus: satu hal dulu" },
+      { src: "tantangan", cap: "Tantangan & kebiasaan tetap" },
+    ],
+    ragu: [
+      { q: "Kalau sedang buru-buru, layarnya mengganggu?", a: "Tidak. Tekan Buka pekerjaan dulu, layarnya mengecil jadi pita tipis di atas. Isi nanti saat sempat, kurang dari 1 menit." },
+      { q: "Ibadah saya jadi tontonan orang?", a: "Tidak. Tantangan ibadah tetap pribadi: tidak bisa dibagikan ke Linimasa. Tantangannya juga tersedia untuk 5 keyakinan, dan banyak pilihan lain seperti diet, menabung, atau belajar." },
+    ],
+    stage: 3,
+    mood: "senang",
+  },
+  {
     id: "minggu2",
     when: "Minggu 2",
     title: "Uang akhirnya jelas larinya ke mana",
     story: {
-      p: "{nama} mengetik seperti chat: \"singkong 80rb, minyak 45rb, plastik 20rb pakai uang pribadi buat usaha\". Langsung jadi 3 catatan, tercatat sebagai talangan yang nanti diganti dari kas {usaha}. Ia membuat kantong Tunai, BCA, dan GoPay, buku usaha {usaha}, lalu menandai sebagian tabungan untuk mimpi umroh. Cicilan motor dan piutang reseller kini diingatkan sebelum jatuh tempo.",
-      j: "{nama} mengetik seperti chat: \"deterjen 120rb, pewangi 60rb, plastik 25rb pakai uang pribadi buat usaha\". Langsung jadi 3 catatan, tercatat sebagai talangan yang nanti diganti dari kas {usaha}. Ia membuat kantong Tunai, BCA, dan GoPay, buku usaha {usaha}, lalu menandai sebagian tabungan untuk mimpi umroh. Cicilan mesin dan pelanggan yang belum bayar kini diingatkan sebelum jatuh tempo.",
+      p: "{nama} mengetik seperti chat: \"singkong 80rb, minyak 45rb, plastik 20rb pakai uang pribadi buat usaha\". Langsung jadi 3 catatan, tercatat sebagai talangan yang nanti diganti dari kas {usaha}. Ia membuat kantong Tunai dan BCA, buku usaha {usaha}, dan kategori sendiri \"Jajan anak\", lalu menandai sebagian tabungan untuk mimpi umroh. Cicilan motor dan piutang reseller kini diingatkan sebelum jatuh tempo. Sempat salah ketik nominal? Tinggal diubah dari riwayat kantongnya.",
+      j: "{nama} mengetik seperti chat: \"deterjen 120rb, pewangi 60rb, plastik 25rb pakai uang pribadi buat usaha\". Langsung jadi 3 catatan, tercatat sebagai talangan yang nanti diganti dari kas {usaha}. Ia membuat kantong Tunai dan BCA, buku usaha {usaha}, dan kategori sendiri \"Jajan anak\", lalu menandai sebagian tabungan untuk mimpi umroh. Cicilan mesin dan pelanggan yang belum bayar kini diingatkan sebelum jatuh tempo. Sempat salah ketik nominal? Tinggal diubah dari riwayat kantongnya.",
     },
     thought: "Pantes aja tiap akhir bulan bingung. Ternyata uang dapur kepakai buat belanja usaha.",
-    features: ["Catat banyak sekaligus", "Kantong tunai, bank & e-wallet", "Buku pribadi, usaha & keluarga", "Talangan & uang usaha di rekening pribadi", "Tagihan, cicilan & piutang", "Tabungan mimpi di kantong", "Bukti & nota sekali tekan"],
+    features: ["Catat banyak sekaligus", "Kantong tunai, bank & e-wallet", "Buku pribadi, usaha & keluarga", "Talangan & uang usaha di rekening pribadi", "Riwayat per kantong, semua bisa diubah", "Kategori sendiri", "Tagihan, cicilan & piutang", "Tabungan mimpi di kantong", "Bukti & nota sekali tekan"],
     flow: [
       { e: "⌨️", t: "Ketik satu kalimat" },
       { e: "🧾", t: "Jadi 3 catatan" },
@@ -195,6 +222,7 @@ export const BAB: Bab[] = [
     shots: [
       { src: "catat", cap: "Satu kalimat jadi banyak catatan" },
       { src: "keuangan", cap: "Semua buku & kantong" },
+      { src: "riwayat", cap: "Riwayat per kantong" },
       { src: "tagihan", cap: "Tagihan & piutang diingatkan" },
     ],
     ragu: [
@@ -206,19 +234,41 @@ export const BAB: Bab[] = [
     win: "{nama} tahu persis: {usaha} untung Rp2,1 juta bulan lalu, bukan rugi seperti yang ia kira.",
   },
   {
+    id: "trial",
+    when: "Hari ke-16",
+    title: "Hadiah: coba Plus gratis 7 hari",
+    story:
+      "Karena rajin, {nama} otomatis ditawari Trial Plus. Paginya disambut Layar Mulai Hari dengan hadiah kejutan. Ia mencoba Game Doa & Afirmasi: setiap mengucap Alhamdulillah, Tumbu ikut melompat. Di angkot yang ramai, ia cukup mengetuk tasbih digital. Tantangan sholatnya juga selesai: evaluasi menunjukkan Ashar paling sering terlewat, dan satu ketukan menjadikannya kebiasaan tetap. Ia langsung menulis tantangan sendiri, \"Kurangi minuman manis 30 hari\". Seluruh peta perjalanan terbuka, dan Tumbu memakai peci dari Toko Avatar yang ditukar dengan poin.",
+    thought: "Ya ampun, dzikir pagi jadi nggak kerasa. Anakku juga ikut main.",
+    features: ["Layar Mulai Hari", "Game Doa & Afirmasi", "Evaluasi & laporan tantangan", "Tulis tantangan sendiri", "Toko Avatar & gerakan", "Musim tiap 3 bulan"],
+    shots: [
+      { src: "startday", cap: "Layar Mulai Hari" },
+      { src: "tasbih", cap: "Game Doa & Afirmasi" },
+      { src: "evaluasi", cap: "Evaluasi tantangan" },
+      { src: "toko", cap: "Toko Avatar" },
+    ],
+    ragu: [
+      { q: "Kalau setelah trial saya tidak lanjut, data saya hilang?", a: "Tidak. Akun kembali ke Gratis dan semua catatan tetap ada." },
+      { q: "Saya bukan muslim. Game-nya tetap bisa dipakai?", a: "Bisa. Pilih mode Afirmasi positif, seperti \"Aku bisa\". Suara tidak direkam dan tidak dikirim ke server EClub." },
+    ],
+    stage: 3,
+    mood: "girang",
+  },
+  {
     id: "arisan",
     when: "Minggu 3",
     title: "Arisan & kas pengajian tidak selisih lagi",
     story:
-      "{nama} memindahkan buku arisan RT dan kas pengajian ke EClub. Bendahara lain ikut mencatat di buku yang sama, jadi setiap setoran dan pengeluaran tercatat rapi dengan bukti foto. Saat rapat pengajian, ia membuka laporannya langsung dari HP. Tidak ada lagi \"kok kurang 50 ribu ya?\".",
+      "{nama} memindahkan buku arisan RT dan kas pengajian ke EClub. Bendahara lain ikut mencatat di buku yang sama, jadi setiap setoran dan pengeluaran tercatat rapi dengan bukti foto. Uang pribadinya yang sempat dipakai membeli konsumsi pengajian muncul di Rekap klaim: rinciannya dikirim ke pengurus lewat WhatsApp, lalu diganti tanpa sungkan. Saat rapat pengajian, ia membuka laporannya langsung dari HP. Tidak ada lagi \"kok kurang 50 ribu ya?\".",
     thought: "Dulu jadi bendahara itu beban. Sekarang aku malah percaya diri.",
-    features: ["Kas bersama", "Laporan PDF & Excel", "Ikut acara yang mengundang Anda"],
+    features: ["Kas bersama", "Rekap klaim uang pribadi", "Laporan PDF & Excel", "Ikut acara yang mengundang Anda"],
     flow: [
       { e: "👥", t: "Beberapa bendahara satu buku" },
       { e: "📸", t: "Setoran + bukti foto" },
+      { e: "↩️", t: "Uang pribadi yang terpakai ikut direkap" },
       { e: "📄", t: "Laporan PDF siap dibagikan" },
     ],
-    shots: [],
+    shots: [{ src: "klaim", cap: "Rekap klaim, tinggal kirim" }],
     ragu: [
       { q: "Bendahara lain harus ikut bayar?", a: "Tidak. Kas bersama dibuat oleh akun Plus, bendahara lain cukup akun gratis untuk ikut mencatat. Anggota biasa cukup menerima laporannya." },
     ],
@@ -241,26 +291,6 @@ export const BAB: Bab[] = [
     ],
     stage: 4,
     mood: "senang",
-  },
-  {
-    id: "trial",
-    when: "Hari ke-10",
-    title: "Hadiah: coba Plus gratis 7 hari",
-    story:
-      "Karena rajin, {nama} otomatis ditawari Trial Plus. Paginya disambut Layar Mulai Hari dengan hadiah kejutan. Ia mencoba Game Doa & Afirmasi: setiap mengucap Alhamdulillah, Tumbu melompat memotong buah. Seluruh peta perjalanan terbuka, dan Tumbu memakai peci dari Toko Avatar yang ditukar dengan poin.",
-    thought: "Ya ampun, dzikir pagi jadi nggak kerasa. Anakku juga ikut main.",
-    features: ["Layar Mulai Hari", "Game Doa & Afirmasi", "Toko Avatar & gerakan", "Musim tiap 3 bulan"],
-    shots: [
-      { src: "startday", cap: "Layar Mulai Hari" },
-      { src: "amalan", cap: "Game Doa & Afirmasi" },
-      { src: "toko", cap: "Toko Avatar" },
-    ],
-    ragu: [
-      { q: "Kalau setelah trial saya tidak lanjut, data saya hilang?", a: "Tidak. Akun kembali ke Gratis dan semua catatan tetap ada." },
-      { q: "Saya bukan muslim. Game-nya tetap bisa dipakai?", a: "Bisa. Pilih mode Afirmasi positif, seperti \"Aku bisa\". Suara tidak direkam dan tidak dikirim ke server EClub." },
-    ],
-    stage: 5,
-    mood: "girang",
   },
   {
     id: "bulan1",
@@ -391,9 +421,9 @@ export const BAB: Bab[] = [
     when: "Bulan 6",
     title: "Makin sibuk. Cukup balas WhatsApp",
     story:
-      "Order lebaran membludak. {nama} pindah ke Pro AI. Setiap pagi daftar kerja datang ke WhatsApp. Ia cukup membalas \"selesai 1, pemasukan 600rb\", dan semuanya tercatat. Struk belanja bahan cukup difoto, tiap barang terinci. Ia bertanya ke asisten AI: \"Bulan ini boros di mana?\" dan \"Dengan hasil Tes Gaya Diri-ku, sebaiknya aku pegang bagian apa?\" Selesai rapat pengajian, AI menyusun action plan lengkap, {nama} tinggal setuju.",
+      "Order lebaran membludak. {nama} pindah ke Pro AI. Setiap pagi daftar kerja datang ke WhatsApp. Ia cukup membalas \"selesai 1, pemasukan 600rb\", dan semuanya tercatat. Struk belanja bahan cukup difoto, tiap barang terinci. Ia bertanya ke asisten AI: \"Bulan ini boros di mana?\" dan \"Dengan hasil Tes Gaya Diri-ku, sebaiknya aku pegang bagian apa?\" Tantangan puasa Senin Kamis yang selesai juga diulas AI: apa yang sudah kuat dan apa langkah berikutnya. Selesai rapat pengajian, AI menyusun action plan lengkap, {nama} tinggal setuju.",
     thought: "Rasanya punya asisten pribadi, padahal cuma balas chat.",
-    features: ["Foto nota", "Analisis keuangan AI", "Rapor Mingguan AI", "Simulasi mimpi AI", "Coach & analisis bisnis AI", "Action plan rapat AI", "Saran AI untuk pimpinan", "Afirmasi pribadi AI"],
+    features: ["Foto nota", "Analisis keuangan AI", "Rapor Mingguan AI", "Ulasan tantangan AI", "Simulasi mimpi AI", "Coach & analisis bisnis AI", "Action plan rapat AI", "Saran AI untuk pimpinan", "Afirmasi pribadi AI"],
     shots: [{ src: "asisten", cap: "Asisten Pro AI" }],
     ragu: [{ q: "Nanti AI asal mencatat sendiri?", a: "Tidak. Setiap usulan AI baru tersimpan setelah Anda setujui." }],
     stage: 9,
