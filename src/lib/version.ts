@@ -5,7 +5,7 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.23.0";
+export const APP_VERSION = "0.24.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -18,6 +18,16 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.24.0",
+    date: "2026-12-22",
+    title: "Riwayat per kantong & semua catatan bisa diubah",
+    points: [
+      "Riwayat keuangan bisa disaring per dompet dan per kantong, lengkap dengan uang masuk, keluar, dan saldo kantong itu.",
+      "Semua jenis catatan kini bisa diubah, termasuk pindah dana, tambah modal, pinjaman, dan talangan. Tidak perlu hapus lalu catat ulang.",
+      "Biaya usaha yang terlanjur dicatat dari kantong usaha bisa diganti menjadi dibayar pakai uang pribadi, dan sebaliknya. Hutang usaha ke Anda ikut menyesuaikan.",
+    ],
+  },
   {
     version: "0.23.0",
     date: "2026-12-22",

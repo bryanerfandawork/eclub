@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { CATEGORIES, LINKED_CATS, MOVE, catList, scopeCats, TRANSFERS, type TxKind, type Wallet } from "@/lib/finance";
+import { CATEGORIES, LINKED_CATS, MOVE, catList, scopeCats, TRANSFERS, type Tx, type TxKind, type Wallet } from "@/lib/finance";
 import { todayJakarta } from "@/lib/format";
 import { getAccount, getLimit, isAdmin } from "@/lib/plans";
 import { PROVIDERS, type PocketType } from "@/lib/pockets";
@@ -176,24 +176,81 @@ export async function saveTx(_: FormState, formData: FormData): Promise<FormStat
   return { message: "Tersimpan ✓", refresh: true };
 }
 
-/** Ubah transaksi masuk/keluar dari Riwayat. Talangan & pindah dana: hapus lalu catat ulang. */
+/** SQL 115 belum dijalankan, atau pesan jelas dari fungsinya. */
+const editError = (m: string) => (/function|schema cache/i.test(m) ? "Ubah pindah dana & talangan aktif setelah SQL 115 dijalankan. Belum ada yang berubah." : m);
+
+/** Ubah catatan dari Riwayat (Ridha, 22 Des 2026: semua jenis catatan bisa diubah). Pindah dana & talangan lewat SQL 115 supaya hutangnya ikut benar. */
 async function updateTx(supabase: Sb, id: string, formData: FormData, kind: TxKind, amount: number, category: string, date: string, note: string | null, detail: string | null = null): Promise<FormState> {
-  if (kind !== "in" && kind !== "out") return { error: "Hanya pemasukan atau pengeluaran yang bisa diubah." };
-  const { data: old } = await supabase.from("fin_transactions").select("id, kind, category, link_id").eq("id", id).maybeSingle();
-  const cur = old as { kind: TxKind; category: string; link_id?: string | null } | null;
+  const { data: old } = await supabase.from("fin_transactions").select("*").eq("id", id).maybeSingle();
+  const cur = old as Tx | null;
   if (!cur) return { error: "Transaksi tidak ditemukan atau Anda tidak punya akses." };
-  if (cur.kind === "transfer" || cur.link_id) return { error: "Catatan pindah dana atau talangan tidak bisa diubah. Hapus, lalu catat ulang." };
-  if (LINKED_CATS.includes(cur.category)) return { error: "Catatan ini terhubung ke investasi/utang. Ubah lewat halaman Kekayaan atau Tagihan." };
-  const [all, books] = await Promise.all([getPockets(), getBooks()]);
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null;
+  // Isian yang tidak dikirim formulir tetap memakai nilai lama.
+  const newDetail = formData.has("detail") ? detail : (cur.detail ?? null);
+  const all = await getPockets();
   const chosen = all.find((p) => p.id === String(formData.get("pocket_id") ?? ""));
+
+  // Pindah dana, modal, pinjaman, pengembalian, setoran.
+  if (cur.kind === "transfer" && !cur.link_id) {
+    const { error } = await supabase.rpc("fin_tx_edit_move", {
+      p_tx: id,
+      p_amount: amount,
+      p_date: day,
+      p_note: note,
+      p_detail: newDetail,
+      p_from: String(formData.get("pocket_id") ?? "") || null,
+      p_to: String(formData.get("to_pocket_id") ?? "") || null,
+      p_loan: formData.get("as_loan") === "1",
+    });
+    return error ? { error: editError(error.message) } : { message: "Tersimpan ✓", refresh: true };
+  }
+
+  // Terhubung ke investasi/tagihan: nominal & kategorinya diatur di halamannya, sisanya boleh diubah di sini.
+  if (LINKED_CATS.includes(cur.category)) {
+    const row: Record<string, unknown> = { note };
+    if (formData.has("detail")) row.detail = detail;
+    if (day) row.tx_date = day;
+    if (chosen && !chosen.book_id && chosen.wallet === cur.wallet) row.pocket_id = chosen.id;
+    if (formData.has("proof_url")) row.proof_url = proofOf(formData);
+    const { data: done, error } = await supabase.from("fin_transactions").update(row).eq("id", id).select("id");
+    if (error || !done?.length) return { error: "Gagal menyimpan perubahan." };
+    return { message: "Tersimpan ✓", refresh: true };
+  }
+
+  if (kind !== "in" && kind !== "out") return { error: "Jenis catatan ini tidak bisa diganti menjadi pindah dana." };
   let wallet = String(formData.get("wallet")) as Wallet;
   if (chosen) wallet = chosen.wallet;
   if (!(wallet in CATEGORIES)) return { error: "Pilih dompet." };
+  const books = await getBooks();
   const bookKind = chosen?.book_id ? books.find((b) => b.id === chosen.book_id)?.kind : null;
   if (!catList(wallet, kind, bookKind, scopeCats(await getCustomCats(), chosen?.book_id ?? null), true).some((c) => c.key === category)) return { error: "Pilih kategori." };
+
+  // Berpasangan dengan kantong pribadi (talangan / uang usaha di pribadi), atau baru akan dipasangkan.
+  const personal = String(formData.get("pay_personal") ?? "") || null;
+  if (cur.link_id || personal) {
+    const mainId = cur.kind === "transfer" ? cur.link_id : id;
+    const { error } = await supabase.rpc("fin_tx_edit_pair", {
+      p_tx: mainId,
+      p_kind: kind,
+      p_amount: amount,
+      p_category: category,
+      p_date: day,
+      p_note: note,
+      p_detail: newDetail,
+      p_pocket: chosen?.id ?? cur.pocket_id ?? null,
+      p_personal: personal,
+    });
+    if (error) return { error: editError(error.message) };
+    if (formData.has("proof_url")) {
+      const { error: e } = await supabase.from("fin_transactions").update({ proof_url: proofOf(formData) }).eq("id", mainId);
+      if (e) return { error: "Perubahan tersimpan, tetapi buktinya gagal disimpan. Coba lampirkan lagi." };
+    }
+    return { message: "Tersimpan ✓", refresh: true };
+  }
+
   const row: Record<string, unknown> = { kind, wallet, category, amount, note, to_wallet: null, to_pocket_id: null };
   if (chosen) row.pocket_id = chosen.id;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(date)) row.tx_date = date;
+  if (day) row.tx_date = day;
   if (formData.has("proof_url")) row.proof_url = proofOf(formData);
   if (formData.has("detail")) row.detail = detail;
   let { data: done, error } = await supabase.from("fin_transactions").update(row).eq("id", id).select("id");

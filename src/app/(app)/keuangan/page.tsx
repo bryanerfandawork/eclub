@@ -11,10 +11,10 @@ import { createClient } from "@/lib/supabase/server";
 import { isDemoMode } from "@/lib/supabase/config";
 import { getMe } from "@/lib/me";
 import { AutoCatat } from "@/components/finance/auto-catat";
-import { CatatButton, QuickAdd } from "@/components/finance/quick-add";
+import { CatatButton, QuickAdd, type QuickPreset } from "@/components/finance/quick-add";
 import { TxRow } from "@/components/finance/tx-row";
 import { PageHeader } from "@/components/ui";
-import { BOOK_EMOJI, ROLE_LABEL, isEntrusted, LINKED_CATS, catInfo, scopeCats, setEffect, setSummary, WALLET_LABEL, bookWallet, type Book, type Tx, type Wallet } from "@/lib/finance";
+import { BOOK_EMOJI, ROLE_LABEL, isAdvance, isEntrusted, isHold, LINKED_CATS, catInfo, scopeCats, setEffect, setSummary, WALLET_LABEL, bookWallet, type Book, type Tx, type Wallet } from "@/lib/finance";
 import { getCustomCats, getFinToday, getFinance, getMonthly, getTxMonths, getViewTxs } from "@/lib/finance-server";
 import { getDreams } from "@/lib/data";
 import { getAdvances, getBookAdvances, getBookHolds, getDueSoon, getHolds } from "@/lib/networth-server";
@@ -41,7 +41,7 @@ function dayLabel(iso: string) {
 
 type View = { key: string; label: string; emoji: string; wallet: Wallet; ids: string[]; balance: number; book: Book | null };
 
-export default async function KeuanganPage({ searchParams }: { searchParams: Promise<{ w?: string; m?: string; b?: string; catat?: string }> }) {
+export default async function KeuanganPage({ searchParams }: { searchParams: Promise<{ w?: string; m?: string; b?: string; k?: string; catat?: string }> }) {
   const sp = await searchParams;
   const thisMonth = todayJakarta().slice(0, 7);
   const month = /^\d{4}-\d{2}$/.test(sp.m ?? "") && sp.m! <= thisMonth ? sp.m! : thisMonth;
@@ -66,7 +66,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
   const w = view.wallet;
   const book = view.book;
   const set = new Set(view.ids);
-  const [txs, txMonths, customAll] = await Promise.all([getViewTxs(month, view.ids.join(",")), getTxMonths(view.ids), getCustomCats()]);
+  const [txs, txMonths, customAll] = await Promise.all([getViewTxs(month, view.ids.join(",")), getTxMonths(sp.k && view.ids.includes(sp.k) ? [sp.k] : view.ids), getCustomCats()]);
   // Kategori sendiri untuk dompet yang sedang dibuka (SQL 112).
   const customCats = scopeCats(customAll, book ? book.id : null);
   const shortMonth = (m: string) => new Date(m + "-01T00:00:00").toLocaleDateString("id-ID", { month: "short", year: "2-digit" });
@@ -74,15 +74,21 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
   const maxM = Math.max(1, ...monthly.flatMap((x) => [x.income, x.expense]));
   const myPockets = pockets.filter((p) => set.has(p.id));
   const pname = (id?: string | null) => pockets.find((p) => p.id === id)?.name;
-  const mine = txs;
+  // Saring Riwayat ke satu kantong (Ridha, 22 Des 2026). Ringkasan bulan & grafik tetap seluruh dompet.
+  const only = myPockets.find((p) => p.id === sp.k) ?? null;
+  const rowSet = only ? new Set([only.id]) : set;
+  const mine = only ? txs.filter((t) => t.pocket_id === only.id || t.to_pocket_id === only.id) : txs;
+  const flow = mine.reduce((a, t) => { const v = setEffect(t, rowSet); return v > 0 ? { ...a, in: a.in + v } : { ...a, out: a.out - v }; }, { in: 0, out: 0 });
   const s = setSummary(txs, set);
   const net = s.income - s.expense;
   const paidSelf = txs.some((t) => t.kind === "transfer" && t.category === "gaji_diri");
   const canManage = !book || book.role !== "recorder";
-  const href = (q: { b?: string; m?: string }) => {
+  const href = (q: { b?: string; m?: string; k?: string }) => {
     const k = q.b ?? view.key;
     const m = q.m ?? month;
-    const qs = [k ? (books.length ? `b=${k}` : `w=${k}`) : "", m !== thisMonth ? `m=${m}` : ""].filter(Boolean).join("&");
+    // Pilihan kantong ikut saat ganti bulan, hilang saat ganti dompet.
+    const only1 = q.k ?? (q.b === undefined ? (only?.id ?? "") : "");
+    const qs = [k ? (books.length ? `b=${k}` : `w=${k}`) : "", m !== thisMonth ? `m=${m}` : "", only1 ? `k=${only1}` : ""].filter(Boolean).join("&");
     return `/keuangan${qs ? `?${qs}` : ""}`;
   };
   // Siapa yang mencatat (buku bersama).
@@ -93,6 +99,35 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
     people = new Map(((data ?? []) as { user_id: string; full_name: string | null }[]).map((r) => [r.user_id, (r.full_name ?? "Anggota").split(" ")[0]]));
   }
   const who = (t: Tx) => (book && t.user_id && t.user_id !== me.user?.id ? people.get(t.user_id) : null);
+
+  // Catatan berpasangan (talangan / uang usaha di pribadi): formulir Ubah memakai catatan utamanya + kantong pribadinya.
+  const byId = new Map(txs.map((t) => [t.id, t]));
+  const missing = txs.filter((t) => t.link_id && !byId.has(t.link_id)).map((t) => t.link_id!);
+  if (missing.length && !isDemoMode) {
+    const supabase = await createClient();
+    const { data } = await supabase.from("fin_transactions").select("*").in("id", missing);
+    for (const t of (data ?? []) as Tx[]) byId.set(t.id, { ...t, amount: Number(t.amount) });
+  }
+  const seen = new Set(pockets.map((p) => p.id));
+  const editOf = (t: Tx): QuickPreset | null => {
+    const own = isDemoMode || t.user_id === me.user?.id;
+    if (!canManage && !own) return null;
+    const pair = t.link_id ? byId.get(t.link_id) : undefined;
+    if (t.link_id && (!own || !pair)) return null;
+    const main = t.kind === "transfer" && pair ? pair : t;
+    const move = pair ? (t.kind === "transfer" ? t : pair) : null;
+    const bookId = pockets.find((p) => p.id === main.pocket_id)?.book_id ?? main.book_id ?? null;
+    // Talangan / uang usaha di pribadi hanya bisa diatur pemilik & pengelola buku.
+    if (pair && !["owner", "manager"].includes(books.find((b) => b.id === bookId)?.role ?? "")) return null;
+    const base = { edit: main.id, kind: main.kind, wallet: main.wallet, book: books.length ? (bookId ?? "") : main.wallet, category: main.category, amount: Number(main.amount), pocket_id: main.pocket_id ?? null, date: main.tx_date, note: main.note ?? "", detail: main.detail ?? null, proof_url: main.proof_url ?? null };
+    if (main.kind === "transfer") {
+      // Pindah dana yang menyentuh kantong pribadi orang lain, atau pinjaman orang lain: hanya pencatatnya.
+      if (!own && (isAdvance(main.category) || isHold(main.category) || !seen.has(main.pocket_id ?? "") || !seen.has(main.to_pocket_id ?? ""))) return null;
+      return { ...base, to_pocket_id: main.to_pocket_id ?? null };
+    }
+    if (LINKED_CATS.includes(main.category)) return { ...base, locked: true };
+    return { ...base, mine: own, pay_personal: move ? ((move.category === "talangan" ? move.pocket_id : move.to_pocket_id) ?? null) : null };
+  };
 
   const bookAdv = book && canManage ? await getBookAdvances(book.id) : [];
   const [bookHeld, held] = book && canManage ? await Promise.all([getBookHolds(book.id), getHolds()]) : [[], await getHolds()];
@@ -255,7 +290,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
           </div>
           <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
             {myPockets.map((p) => (
-              <div key={p.id} className="flex min-w-[150px] items-center gap-2.5 rounded-xl bg-paper p-2.5">
+              <Link key={p.id} href={`${href({ k: p.id })}#riwayat`} title={`Lihat riwayat ${p.name}`} className={`flex min-w-[150px] items-center gap-2.5 rounded-xl p-2.5 ring-1 hover:ring-gold ${only?.id === p.id ? "bg-gold-soft/50 ring-gold" : "bg-paper ring-transparent"}`}>
                 <PocketBadge type={p.type} provider={p.provider} size={34} />
                 <span className="min-w-0">
                   <span className="block truncate text-xs font-semibold text-heading">{p.name}</span>
@@ -263,7 +298,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
                   {p.tracked_only && <span className="block text-[11px] text-muted">Hanya dicatat, di luar total</span>}
                   {earmarked(p) > 0 && <span className="block text-[11px] font-semibold text-gold">🐷 {compactRupiah(earmarked(p))} untuk mimpi</span>}
                 </span>
-              </div>
+              </Link>
             ))}
           </div>
           {book?.role === "recorder" && book.pocket_ids && <p className="mt-1 px-1 text-[11px] text-muted">Anda pencatat di buku ini, jadi yang tampil hanya kantong yang diizinkan pemilik.</p>}
@@ -525,7 +560,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
           </div>
 
           {/* Riwayat */}
-          <section className="card p-5 lg:col-span-3">
+          <section id="riwayat" className="card scroll-mt-20 p-5 lg:col-span-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="font-bold text-heading">Riwayat {view.label}</h3>
               <span className="flex items-center gap-3">
@@ -533,9 +568,40 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
                 <Link href="/bukti?kind=keuangan" className="text-xs font-semibold text-brand">📎 Backup nota ›</Link>
               </span>
             </div>
+            {/* Saring: dompet lalu kantong. Pilihan tersimpan di alamat halaman. */}
+            <div className="mt-3 space-y-2">
+              {views.length > 1 && (
+                <div className="-mx-1 flex items-center gap-1.5 overflow-x-auto px-1 pb-1 text-xs">
+                  <span className="w-14 shrink-0 text-muted">Dompet</span>
+                  {views.map((x) => (
+                    <Link key={x.key} href={`${href({ b: x.key })}#riwayat`} scroll={false} aria-current={x.key === view.key} className={`shrink-0 rounded-full border px-3 py-1.5 font-semibold whitespace-nowrap ${x.key === view.key ? "border-brand bg-brand text-white" : "border-line text-ink hover:bg-paper"}`}>
+                      {x.emoji} {x.label}
+                    </Link>
+                  ))}
+                </div>
+              )}
+              {myPockets.length > 1 && (
+                <div className="-mx-1 flex items-center gap-1.5 overflow-x-auto px-1 pb-1 text-xs">
+                  <span className="w-14 shrink-0 text-muted">Kantong</span>
+                  <Link href={href({ k: "" })} scroll={false} aria-current={!only} className={`shrink-0 rounded-full border px-3 py-1.5 font-semibold ${!only ? "border-brand bg-brand/5 text-heading" : "border-line text-ink hover:bg-paper"}`}>Semua</Link>
+                  {myPockets.map((p) => (
+                    <Link key={p.id} href={href({ k: p.id })} scroll={false} aria-current={only?.id === p.id} className={`flex shrink-0 items-center gap-1.5 rounded-full border py-1 pr-3 pl-1 font-semibold whitespace-nowrap ${only?.id === p.id ? "border-brand bg-brand/5 text-heading" : "border-line text-ink hover:bg-paper"}`}>
+                      <PocketBadge type={p.type} provider={p.provider} size={22} /> {p.name}
+                    </Link>
+                  ))}
+                </div>
+              )}
+              {only && (
+                <div className="grid grid-cols-3 gap-2 rounded-xl bg-paper p-3 text-xs">
+                  <span className="min-w-0"><span className="block text-muted">Masuk</span><b className="block truncate text-success">{rupiah(flow.in)}</b></span>
+                  <span className="min-w-0"><span className="block text-muted">Keluar</span><b className="block truncate text-brand">{rupiah(flow.out)}</b></span>
+                  <span className="min-w-0"><span className="block text-muted">Saldo kini</span><b className={`block truncate ${only.balance < 0 ? "text-danger" : "text-heading"}`}>{rupiah(only.balance)}</b></span>
+                </div>
+              )}
+            </div>
             {mine.length === 0 ? (
               <div className="py-10 text-center text-sm text-muted">
-                Belum ada catatan di bulan ini.
+                {only ? `Belum ada catatan ${only.name} di bulan ini.` : "Belum ada catatan di bulan ini."}
                 {txMonths[0] && txMonths[0].month !== month && (
                   <div className="mt-2">
                     <Link href={href({ m: txMonths[0].month })} scroll={false} className="font-semibold text-brand capitalize">
@@ -557,7 +623,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
                     <ul className="divide-y divide-line/70">
                       {list.map((t) => {
                         const c = catInfo(t, customCats);
-                        const v = setEffect(t, set);
+                        const v = setEffect(t, rowSet);
                         const mineOrManage = canManage || t.user_id === me.user?.id;
                         const where = t.payer_label && t.kind === "out" ? `Diambil dari ${t.payer_label}` : t.payer_label && t.kind === "in" ? `Diterima di ${t.payer_label}` : t.kind === "transfer" && t.to_pocket_id ? `${pname(t.pocket_id) ?? t.payer_label ?? "Pribadi"} → ${pname(t.to_pocket_id) ?? (t.category === "titipan" ? t.payer_label : null) ?? "Pribadi"}` : pname(t.pocket_id);
                         const move = t.kind === "transfer" && v === 0;
@@ -577,11 +643,8 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
                             proofLabel={`${c.label} · ${rupiah(t.amount)}${t.note ? ` · ${t.note}` : ""}`}
                             canProof={mineOrManage}
                             canDelete={mineOrManage}
-                            edit={
-                              mineOrManage && (t.kind === "in" || t.kind === "out") && !t.link_id && !t.payer_label && !LINKED_CATS.includes(t.category)
-                                ? { edit: t.id, kind: t.kind, wallet: t.wallet, book: books.length ? (t.book_id ?? "") : t.wallet, category: t.category, amount: Number(t.amount), pocket_id: t.pocket_id ?? null, date: t.tx_date, note: t.note ?? "", detail: t.detail ?? null, proof_url: t.proof_url ?? null }
-                                : null
-                            }
+                            edit={editOf(t)}
+                            editNote={mineOrManage && !editOf(t) ? "Catatan ini memakai kantong pribadi. Hanya yang mencatat, selama masih menjadi pemilik atau pengelola buku, yang bisa mengubahnya." : null}
                           />
                         );
                       })}

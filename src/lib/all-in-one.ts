@@ -52,6 +52,7 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "Buku pribadi, usaha & keluarga" },
       { name: "Kantong tunai, bank & e-wallet" },
       { name: "Catat banyak transaksi sekaligus, cukup diketik" },
+      { name: "Riwayat per kantong, salah catat tinggal diubah" },
       { name: "Foto nota, semua barang terinci otomatis", tier: "Pro AI", ai: true },
       { name: "Bukti & nota sekali tekan, atasan buka tanpa minta akses", feature: "drive_upload" },
       { name: "Talangan & uang usaha di rekening pribadi" },

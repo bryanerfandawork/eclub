@@ -16,7 +16,9 @@ export const ROLE_LABEL: Record<BookRole, string> = { owner: "Pemilik", manager:
 export const bookWallet = (k: BookKind): Wallet => (k === "business" ? "business" : "personal");
 
 /** Kategori yang terhubung ke catatan lain (investasi, utang). Diubah lewat halamannya, bukan dari Riwayat. */
-export const LINKED_CATS = ["aset_beli", "aset_jual", "utang_bayar", "piutang_terima"];
+export const LINKED_CATS = ["aset_beli", "aset_jual", "utang_masuk", "utang_bayar", "piutang_beri", "piutang_terima"];
+/** Halaman tempat nominal catatan terhubung diatur. */
+export const linkedHref = (category: string) => (category.startsWith("aset_") ? "/keuangan/kekayaan" : "/keuangan/tagihan");
 
 export const WALLET_LABEL: Record<Wallet, string> = { personal: "Pribadi", business: "Usaha" };
 
