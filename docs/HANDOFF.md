@@ -729,3 +729,7 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Aturan murni `lib/reminder.ts`; kirim `lib/reminder-send.ts` (tiap 5 menit via `api/cron/acara`, sekali sehari per pengingat, `reminder_sent`). Selesai = `reminder_logs` unik per jatuh tempo, lalu uang lewat `saveTx` yang sama dengan form Catat.
 - Belum: PDF panduan pengguna dan marketing brief belum memuat Pengingat. Next SQL = 119.
 
+
+## Hitung gabungan talangan & uang usaha di pribadi (23 Des, v0.33.0, SQL 119_hitung_gabungan)
+- Bawaan terpisah; pilihan per orang per buku (`net_view`). Menyalakannya hanya mengubah tampilan. Pelunasan = baris `offset` dengan `offset_id` sama di `fin_advances` & `fin_holds`; tidak ada transaksi, jadi saldo kantong, laba rugi, dan kekayaan bersih tidak berubah.
+- Kode yang menjumlah kedua tabel: hanya `lend` / `hold` yang menambah, SEMUA jenis lain mengurangi. Next SQL = 120.

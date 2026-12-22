@@ -3,12 +3,13 @@ import { pocketName } from "@/lib/pockets";
 import { ArrowLeft, ChevronLeft, ChevronRight, FileText } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { PlusLock } from "@/components/plus-lock";
-import { getClaim, getModalTransfers } from "@/lib/claim-server";
+import { getClaim, getModalTransfers, isMinus } from "@/lib/claim-server";
 import { BOOK_EMOJI } from "@/lib/finance";
 import { periodRange } from "@/lib/finance-report";
 import { getBooks, getPockets } from "@/lib/finance-server";
 import { rupiah, todayJakarta } from "@/lib/format";
-import { getAdvances } from "@/lib/networth-server";
+import { NetCard } from "@/components/finance/net-card";
+import { getAdvances, getHolds, getNetView } from "@/lib/networth-server";
 import { getAccount, getLimit, isAdmin } from "@/lib/plans";
 import { safeHref } from "@/lib/safe-path";
 import { AdvanceActions } from "../kekayaan/client";
@@ -42,7 +43,9 @@ export default async function KlaimPage({ searchParams }: { searchParams: Promis
     );
   const range = periodRange(month);
   const left = adv.get(book.id) ?? 0;
-  const [modal, c] = await Promise.all([getModalTransfers(book.id), open ? getClaim(book.id, range.from, range.to) : null]);
+  const [netView, held] = await Promise.all([getNetView(book.id), getHolds()]);
+  const [modal, c] = await Promise.all([getModalTransfers(book.id), open ? getClaim(book.id, range.from, range.to, netView.on) : null]);
+  const netLine = c && c.held !== null ? { held: c.held, label: c.closing >= c.held ? "Selisih yang perlu diganti" : `Sisa uang ${book.name} di saya`, value: Math.abs(c.closing - c.held) } : null;
   const biz = pockets.filter((p) => p.book_id === book.id).map((p) => ({ id: p.id, name: pocketName(p), balance: p.balance }));
   const personal = pockets.filter((p) => !p.book_id && p.own !== false && p.wallet === "personal").map((p) => ({ id: p.id, name: p.name, balance: p.balance }));
   const href = (m: string, b = book.id) => `/keuangan/klaim?b=${b}${m !== thisMonth ? `&m=${m}` : ""}`;
@@ -50,9 +53,10 @@ export default async function KlaimPage({ searchParams }: { searchParams: Promis
     ? [
         `*Rekap klaim ${book.name} · ${range.label}*`,
         ...(c.opening ? [`Belum diganti sebelumnya: ${rupiah(c.opening)}`] : []),
-        ...c.rows.slice(0, 40).map((r) => `• ${tgl(r.date)} · ${r.title}: ${r.kind === "repay" || r.kind === "capital" ? "-" : ""}${rupiah(r.amount)}`),
+        ...c.rows.slice(0, 40).map((r) => `• ${tgl(r.date)} · ${r.title}: ${isMinus(r.kind) ? "-" : ""}${rupiah(r.amount)}`),
         ...(c.rows.length > 40 ? [`…dan ${c.rows.length - 40} catatan lain (lengkapnya di PDF)`] : []),
         `*Total yang perlu diganti: ${rupiah(c.closing)}*`,
+        ...(netLine ? [`Uang ${book.name} yang masih saya pegang: ${rupiah(netLine.held)}`, `*${netLine.label}: ${rupiah(netLine.value)}*`] : []),
       ].join("\n")
     : "";
 
@@ -78,6 +82,7 @@ export default async function KlaimPage({ searchParams }: { searchParams: Promis
         <p className="mt-1 text-xs text-muted">{left > 0 ? "Talangan dan top up pinjaman yang belum diganti sampai hari ini." : "Belum ada talangan atau pinjaman yang menunggu diganti."}</p>
         {left > 0 && biz.length > 0 && personal.length > 0 && <AdvanceActions key={left} bookId={book.id} left={left} bizPockets={biz} personal={personal} />}
       </section>
+      <NetCard bookId={book.id} name={book.name} adv={left} held={held.get(book.id) ?? 0} on={netView.on} canSettle={open} offsets={netView.offsets} />
 
       {modal.length > 0 && (
         <section className="card mt-4 p-5">
@@ -98,7 +103,7 @@ export default async function KlaimPage({ searchParams }: { searchParams: Promis
               {month < thisMonth ? <Link href={href(shift(month, 1))} className="grid h-9 w-9 place-items-center rounded-full hover:bg-paper" aria-label="Bulan berikutnya"><ChevronRight className="h-5 w-5" /></Link> : <span className="w-9" />}
             </div>
             <dl className="mt-3 space-y-1.5 text-sm">
-              {([["Belum diganti dari bulan sebelumnya", c.opening], ["Biaya yang dibayar langsung", c.cost], ["Top up kas (pinjaman)", c.topup], ...(c.repaid ? [["Sudah diganti", -c.repaid]] : []), ...(c.capital ? [["Dijadikan modal (tidak ditagih)", -c.capital]] : [])] as [string, number][]).map(([l, v]) => (
+              {([["Belum diganti dari bulan sebelumnya", c.opening], ["Biaya yang dibayar langsung", c.cost], ["Top up kas (pinjaman)", c.topup], ...(c.repaid ? [["Sudah diganti", -c.repaid]] : []), ...(c.capital ? [["Dijadikan modal (tidak ditagih)", -c.capital]] : []), ...(c.offset ? [["Dipotong uang usaha yang Anda pegang", -c.offset]] : [])] as [string, number][]).map(([l, v]) => (
                 <div key={l} className="flex justify-between gap-3"><dt className="text-muted">{l}</dt><dd className="font-semibold whitespace-nowrap text-heading">{rupiah(v)}</dd></div>
               ))}
             </dl>
@@ -106,10 +111,16 @@ export default async function KlaimPage({ searchParams }: { searchParams: Promis
               <b className="text-heading">Total yang perlu diganti</b>
               <b className="text-lg whitespace-nowrap text-brand">{rupiah(c.closing)}</b>
             </div>
+            {netLine && (
+              <dl className="mt-2 space-y-1.5 px-4 text-sm">
+                <div className="flex justify-between gap-3"><dt className="text-muted">Uang {book.name} yang masih Anda pegang</dt><dd className="font-semibold whitespace-nowrap text-heading">{rupiah(netLine.held)}</dd></div>
+                <div className="flex justify-between gap-3"><dt className="font-semibold text-heading">{c.closing >= netLine.held ? netLine.label : `Sisa uang ${book.name} di Anda`}</dt><dd className="font-bold whitespace-nowrap text-brand">{rupiah(netLine.value)}</dd></div>
+              </dl>
+            )}
             {c.rows.length > 0 ? (
               <ul className="mt-3 divide-y divide-line">
                 {c.rows.map((r) => {
-                  const minus = r.kind === "repay" || r.kind === "capital";
+                  const minus = isMinus(r.kind);
                   const proof = r.proof ? safeHref(r.proof) : null;
                   return (
                     <li key={r.id} className="flex items-start justify-between gap-3 py-2.5 text-sm">
