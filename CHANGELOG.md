@@ -4,6 +4,15 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.22.3 - 2026-12-22
+- Halaman Kreatif (tanpa SQL; Ridha): alat awal = `geser` (kanvas `touch-action: pan-y pinch-zoom`, halaman bisa digulir, tidak mencoret). Memilih alat gambar membuka layar penuh (`fs`, `fixed inset-0 z-[80]`, gulir body dikunci, Esc = selesai). Di layar penuh: cubit 2 jari = zoom 100-600% + geser (CSS transform selama gerakan, gambar ulang tajam setelah jari diangkat; lebar kanvas maks 4200 px), alat Geser = geser 1 jari, roda mouse = zoom, tombol - / % / + dan urungkan/ulangi di atas. Tombol pena mengambang kanan bawah (ikon alat + lingkar warna) membuka lembar alat yang sama; tombol centang di kanannya = kembali ke tampilan biasa. Alat Pilih kini bernama "Pindah".
+
+## 0.22.2 - 2026-12-22
+- Linimasa: pintasan Diary dipindah dari sampul ke tombol bulat emas di atas FAB + (`Fab` di `components/linimasa/linimasa.tsx`); hilang saat pilihan + mekar dan saat melihat momen teman. Tanpa SQL.
+
+## 0.22.1 - 2026-12-22
+- Linimasa: pintasan kecil "Diary" di kanan atas sampul (`components/linimasa/linimasa.tsx`), untuk semua paket; tidak tampil saat membuka momen teman. Tanpa SQL. Pusat Informasi (`diary`) menyebut jalan masuk baru ini.
+
 ## 0.22.0 - 2026-12-21
 - Halaman Kreatif di Diary (SQL `113_jurnal_kreatif.sql`; Ridha: jurnal kreatif ditaruh di Diary + tombol Bagikan). `diary_entries.kind` ('tulis' | 'kreatif'), `page` jsonb (maks ~2,5 MB), `thumb` (data URL ≤ 90 KB). Ikut RLS `diary_open()` (kunci PIN). Model & aturan paket di `lib/jurnal.ts` (`sanitizePage`, `plusOnlyIn`, `TOOLS`, `FREE_COLORS`/`PLUS_COLORS`, `STICKER_PACKS`, `TAPES`, `CUTS`, halaman 1000 x 1400). Penggambar kanvas `components/diary/jurnal-render.ts` (kertas sama dengan `PAPERS`, crayon & kuas di-cache per coretan, stiker emoji bertepi putih, selotip & potongan kertas bertepi sobek acak tetap per id). Editor `kreatif-editor.tsx` (Pilih/geser/putar/perbesar, penghapus per coretan, urungkan/ulangi, Ctrl+Z/Y, Delete), pembaca `kreatif-reader.tsx`. Huruf tulisan tangan Caveat lewat `next/font` (`jurnal-font.ts`).
 - Paket `diary_kreatif`: Gratis 3 halaman/bulan (terpisah dari 20 catatan ketik; `diary_month_count` kini hanya `kind='tulis'`, baru `diary_kreatif_count`), kertas Bergaris & Polos, Pulpen/Spidol/Penghapus, 12 warna, 3 ketebalan, stiker Dasar, tulisan; unduhan bertanda "dibuat di EClub". Plus/Pro AI: tanpa batas, Stabilo/Crayon/Kuas, 36 warna + bebas, tebal bebas, semua stiker, selotip, potongan kertas, foto (maks 4), bagikan, unduh tanpa tanda. Diperiksa ulang di server (`saveKreatif`).

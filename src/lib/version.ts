@@ -5,7 +5,7 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.22.0";
+export const APP_VERSION = "0.22.3";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -18,6 +18,28 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.22.3",
+    date: "2026-12-22",
+    title: "Menggambar lebih nyaman di Halaman Kreatif",
+    points: [
+      "Kertas tidak lagi tercoret saat menggulir. Halaman baru bisa ditulisi setelah Anda memilih pulpen atau alat lain.",
+      "Menggambar di layar penuh. Tombol pena bulat di kanan bawah membuka pilihan alat, warna & tempelan. Tombol centang di sebelahnya = selesai menggambar.",
+      "Perbesar kertas untuk detail: cubit dengan 2 jari, atau tombol - dan + di atas.",
+    ],
+  },
+  {
+    version: "0.22.2",
+    date: "2026-12-22",
+    title: "Tombol Diary pindah ke dekat tombol +",
+    points: ["Di Linimasa, tombol Diary kini bulat berwarna emas di atas tombol +, mudah dijangkau jempol. Tombolnya hilang sementara saat pilihan + dibuka."],
+  },
+  {
+    version: "0.22.1",
+    date: "2026-12-22",
+    title: "Diary lebih mudah ditemukan",
+    points: ["Tombol kecil Diary di kanan atas Linimasa: sekali ketuk langsung ke buku harian Anda. Isinya tetap rahasia."],
+  },
   {
     version: "0.22.0",
     date: "2026-12-21",

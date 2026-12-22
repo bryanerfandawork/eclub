@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Camera, Crown, Loader2, MapPin, MessageCircle, Music, Moon, Plus, Sparkles, Trash2, UserPlus, Users, X, Feather } from "lucide-react";
+import { BookHeart, Camera, Crown, Loader2, MapPin, MessageCircle, Music, Moon, Plus, Sparkles, Trash2, UserPlus, Users, X, Feather } from "lucide-react";
 import { toast } from "@/components/toast";
 import { askConfirm } from "@/components/confirm";
 import { shrink } from "@/components/shop/image-upload";
@@ -149,7 +149,7 @@ export function Linimasa({ st, tab, only, before, myName, ai }: { st: LinimasaSt
       )}
 
       {/* Tombol + ala Path: tekan, 6 pilihan mekar seperempat lingkaran */}
-      <Fab open={fan} setOpen={setFan} pick={open} />
+      <Fab open={fan} setOpen={setFan} pick={open} diary={mineView} />
       {sheet && <Composer kind={sheet} st={st} people={people} me={me} moments={moments} onClose={() => setSheet(null)} onDone={(s) => { setSheet(null); refresh(); if (s) setSug(s); }} />}
       {sug && <SuggestSheet s={sug} onClose={() => setSug(null)} />}
     </div>
@@ -165,7 +165,7 @@ const FAN: { k: Exclude<Sheet, null | "plus">; label: string; Icon: typeof Camer
   { k: "sleep", label: "Tidur/bangun", Icon: Moon, bg: "bg-indigo-700" },
 ];
 
-function Fab({ open, setOpen, pick }: { open: boolean; setOpen: (v: boolean) => void; pick: (k: Exclude<Sheet, null>) => void }) {
+function Fab({ open, setOpen, pick, diary }: { open: boolean; setOpen: (v: boolean) => void; pick: (k: Exclude<Sheet, null>) => void; diary: boolean }) {
   const R = 112;
   return (
     <div className="fixed bottom-[112px] right-5 z-40 lg:bottom-8 lg:right-10">
@@ -188,6 +188,12 @@ function Fab({ open, setOpen, pick }: { open: boolean; setOpen: (v: boolean) => 
           </button>
         );
       })}
+      {/* Pintasan Diary: hilang saat pilihan + mekar supaya tidak bertumpuk, dan saat melihat momen teman. */}
+      {diary && !open && (
+        <Link href="/diary" title="Diary" aria-label="Buka Diary rahasia" className="absolute bottom-full left-1 mb-3 grid h-12 w-12 place-items-center rounded-full bg-gold text-heading shadow-lg ring-4 ring-white transition active:scale-95">
+          <BookHeart className="h-5 w-5" />
+        </Link>
+      )}
       <button type="button" onClick={() => setOpen(!open)} aria-label={open ? "Tutup" : "Bagikan momen"} className="relative grid h-14 w-14 place-items-center rounded-full bg-brand text-white shadow-xl ring-4 ring-white transition active:scale-95">
         <Plus className={`h-7 w-7 transition-transform duration-300 ${open ? "rotate-[135deg]" : ""}`} />
       </button>
