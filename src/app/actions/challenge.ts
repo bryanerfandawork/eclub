@@ -6,8 +6,9 @@ import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/me";
 import { getLimit } from "@/lib/plans";
 import { todayJakarta } from "@/lib/format";
-import { getChallengeLimits, getChallenges } from "@/lib/challenge-server";
+import { REVIEW_AI_KIND, getChallengeLimits, getChallenges } from "@/lib/challenge-server";
 import { CAT_KEYS, EMPTY_LOG, MAX_DAYS, addDays, goalFrom, isDone, isPrayer, isTime, BEFORE, templateOf, type Challenge, type ChallengeCat, type ChallengeKind, type Remind, type Slot } from "@/lib/challenge";
+import type { Pause, Review } from "@/lib/challenge-review";
 import { nearestRegency, posOfRegency } from "@/lib/regency-pos";
 
 export type ChallengeResult = { ok: boolean; error?: string; id?: string; done?: boolean; count?: number; finished?: boolean };
@@ -177,6 +178,13 @@ export async function logChallenge(i: { id: string; date: string; done?: boolean
   return { ok: true, done, count: n.count ?? undefined, finished: s.data?.status === "done" };
 }
 
+/** Catat awal / akhir masa jeda, supaya evaluasi tidak menghitungnya sebagai hari terlewat. */
+function withPause(review: unknown, p: Pause): Review {
+  const r = (review ?? {}) as Review;
+  const open = (r.pauses ?? []).map((x) => (x.to ? x : { ...x, to: p.from }));
+  return { ...r, pauses: [...open, p].slice(-40) };
+}
+
 /** Jeda / lanjutkan. Selama dijeda tidak ada yang dihitung terlewat. */
 export async function pauseChallenge(id: string, pause: boolean): Promise<ChallengeResult> {
   if (isDemoMode) return DEMO;
@@ -185,7 +193,11 @@ export async function pauseChallenge(id: string, pause: boolean): Promise<Challe
     const over = await overLimit(db);
     if (over) return { ok: false, error: over };
   }
-  const { error } = await db.from("challenges").update(pause ? { status: "paused" } : { status: "active", resumed_on: todayJakarta() }).eq("id", id).eq("status", pause ? "active" : "paused");
+  const today = todayJakarta();
+  const { data: c } = await db.from("challenges").select("review").eq("id", id).maybeSingle();
+  const old = (c?.review ?? {}) as Review;
+  const review = pause ? withPause(old, { from: today, to: null }) : { ...old, pauses: (old.pauses ?? []).map((p) => (p.to ? p : { ...p, to: today })) };
+  const { error } = await db.from("challenges").update(pause ? { status: "paused", review } : { status: "active", resumed_on: today, review }).eq("id", id).eq("status", pause ? "active" : "paused");
   if (error) return notReady(error.message);
   refreshPages();
   return { ok: true };
@@ -267,7 +279,7 @@ export async function restartChallenge(id: string): Promise<ChallengeResult> {
 export async function closeChallenge(id: string, i: { next: "extend" | "habit" | "end"; goal?: number; target?: number; feel?: number | null; impact?: string }): Promise<ChallengeResult> {
   if (isDemoMode) return DEMO;
   const db = await createClient();
-  const { data: c, error } = await db.from("challenges").select("id, kind, goal_days, habit_id, review").eq("id", id).eq("status", "done").is("celebrated_at", null).maybeSingle();
+  const { data: c, error } = await db.from("challenges").select("id, kind, goal_days, habit_id, review, finished_at").eq("id", id).eq("status", "done").is("celebrated_at", null).maybeSingle();
   if (error) return notReady(error.message);
   if (!c) return { ok: false, error: "Tantangan ini sudah ditutup." };
   const now = new Date().toISOString();
@@ -281,6 +293,9 @@ export async function closeChallenge(id: string, i: { next: "extend" | "habit" |
     const over = await overLimit(db);
     if (over) return { ok: false, error: over };
     Object.assign(patch, { status: "active", goal_days: goal, finished_at: null, resumed_on: todayJakarta(1) });
+    // Hari antara selesai dan memilih lanjut bukan hari terlewat.
+    const ended = new Date(c.finished_at ?? now).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+    patch.review = withPause(review, { from: addDays(ended, 1), to: todayJakarta(1) });
     if (c.kind === "number" && Number(i.target) > 0 && Number(i.target) <= 1_000_000_000) patch.target = Number(i.target);
   } else if (i.next === "habit" && c.habit_id) {
     const limit = await getLimit("habits");
@@ -303,8 +318,38 @@ export async function deleteChallenge(id: string): Promise<ChallengeResult> {
   const db = await createClient();
   const { error } = await db.from("challenges").delete().eq("id", id).in("status", ["done", "stopped"]);
   if (error) return notReady(error.message);
+  await db.from("ai_notes").delete().eq("kind", REVIEW_AI_KIND).eq("period", id);
   refreshPages();
   return { ok: true };
+}
+
+/** Evaluasi sendiri setelah tantangan ditutup: perasaan, yang berubah, rencana selanjutnya. */
+export async function saveReview(id: string, i: { feel?: number | null; impact?: string; plan?: string }): Promise<ChallengeResult> {
+  if (isDemoMode) return DEMO;
+  const db = await createClient();
+  const { data: c, error } = await db.from("challenges").select("review").eq("id", id).in("status", ["done", "stopped"]).maybeSingle();
+  if (error) return notReady(error.message);
+  if (!c) return { ok: false, error: "Tantangan tidak ditemukan." };
+  const text = (v: unknown) => String(v ?? "").trim().slice(0, 500) || null;
+  const review: Review = { ...((c.review ?? {}) as Review), feel_after: Number(i.feel) >= 1 && Number(i.feel) <= 5 ? Math.round(Number(i.feel)) : null, impact: text(i.impact), plan: text(i.plan) };
+  const up = await db.from("challenges").update({ review }).eq("id", id);
+  if (up.error) return notReady(up.error.message);
+  revalidatePath(`/tantangan/${id}`);
+  return { ok: true };
+}
+
+/** Jalani lagi tantangan yang sudah ditutup dengan lama / target baru. Hak paket diperiksa di createChallenge. */
+export async function repeatChallenge(id: string, i: { days: number; target?: number }): Promise<ChallengeResult> {
+  if (isDemoMode) return DEMO;
+  const db = await createClient();
+  const { data, error } = await db.from("challenges").select("*").eq("id", id).in("status", ["done", "stopped"]).maybeSingle();
+  if (error) return notReady(error.message);
+  if (!data) return { ok: false, error: "Tantangan tidak ditemukan." };
+  const o = data as Challenge;
+  return createChallenge({
+    tpl: templateOf(o.tpl) ? o.tpl : null, title: o.title, emoji: o.emoji, category: o.category, kind: o.kind, unit: o.unit ?? undefined, target: i.target ?? (o.target === null ? undefined : Number(o.target)),
+    slots: o.slots, at: o.at_hour, weekdays: o.weekdays ?? undefined, days: i.days, dreamId: o.dream_id, promise: o.promise ?? undefined, remind: o.remind ?? undefined,
+  });
 }
 
 /** Dzikir dari Game Doa & Afirmasi ikut menambah hitungan tantangan dzikir hari ini. Tidak pernah menggagalkan permainan. */

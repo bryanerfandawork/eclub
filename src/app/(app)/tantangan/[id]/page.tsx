@@ -3,16 +3,21 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { CareActions } from "@/components/challenge/care";
 import { RemindCard } from "@/components/challenge/remind-box";
-import { getChallenge, getChallengeLimits, getChallenges } from "@/lib/challenge-server";
+import { EvaluationCard } from "@/components/challenge/evaluation";
+import { ReviewAiBox } from "@/components/challenge/review-ai";
+import { RepeatBox, ReviewForm } from "@/components/challenge/after-box";
+import { REVIEW_MIN, evaluate, suggestDays } from "@/lib/challenge-review";
+import { getChallenge, getChallengeLimits, getChallenges, getReviewAccess, getReviewAi } from "@/lib/challenge-server";
 import { FEELS, addDays, dateLong, describe, durLabel, fmtVal, progressOf, scheduled } from "@/lib/challenge";
 import { tanggalPanjang, todayJakarta } from "@/lib/format";
 
 export const metadata = { title: "Tantangan" };
 
 export default async function TantanganDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const [d, st, lim] = await Promise.all([params.then((p) => getChallenge(p.id)), getChallenges(), getChallengeLimits()]);
+  const id = params.then((p) => p.id);
+  const [d, st, lim, access, ai] = await Promise.all([id.then(getChallenge), getChallenges(), getChallengeLimits(), getReviewAccess(), id.then(getReviewAi)]);
   if (!d) notFound();
-  const { c, logs } = d;
+  const { c, logs, review } = d;
   const today = todayJakarta();
   const p = progressOf({ ...c, logs: {} }, today);
   const by = new Map(logs.map((l) => [l.log_date, l]));
@@ -21,8 +26,10 @@ export default async function TantanganDetailPage({ params }: { params: Promise<
   // 5 pekan terakhir (Senin di kiri), tidak lebih jauh dari hari mulai.
   const monday = addDays(last, -((new Date(`${last}T00:00:00Z`).getUTCDay() + 6) % 7));
   const cells = Array.from({ length: 35 }, (_, i) => addDays(monday, i - 28));
-  const notes = logs.filter((l, i) => l.note || (l.feel && i < 7));
+  const notes = logs.filter((l, i) => l.note || (l.feel && i < 7)).slice(0, 60);
   const live = c.status === "active" || c.status === "paused";
+  const ended = c.status === "stopped" || (c.status === "done" && !!c.celebrated_at);
+  const again = st.items.find((x) => x.id !== c.id && (c.tpl ? x.tpl === c.tpl : x.title === c.title));
   return (
     <div className="mx-auto max-w-xl space-y-5">
       <Link href="/tantangan" className="inline-flex items-center gap-1 text-sm font-semibold text-brand">
@@ -65,6 +72,20 @@ export default async function TantanganDetailPage({ params }: { params: Promise<
           })}
         </div>
       </section>
+
+      {(c.done_count >= REVIEW_MIN || (ended && c.done_count > 0)) && (
+        <EvaluationCard c={c} e={evaluate(c, logs, review, today)} review={review} pdf={access.pdf}>
+          {c.done_count >= 3 && <ReviewAiBox id={c.id} saved={ai} ai={access.ai} />}
+        </EvaluationCard>
+      )}
+
+      {ended && <ReviewForm key={`${review.feel_after}|${review.impact}|${review.plan}`} id={c.id} review={review} />}
+      {ended && !again && <RepeatBox c={{ id: c.id, title: c.title, kind: c.kind, unit: c.unit, target: c.target }} days={suggestDays(c, lim.days)} maxDays={lim.days} locked={!lim.custom && !c.tpl} />}
+      {ended && again && (
+        <Link href={`/tantangan/${again.id}`} className="btn-gold w-full">
+          Tantangan ini sedang kamu jalani lagi ›
+        </Link>
+      )}
 
       {live && st.remindReady && (
         <RemindCard id={c.id} c={{ tpl: c.tpl, kind: c.kind, at_hour: c.at_hour, slots: c.slots }} remind={c.remind ?? {}} info={{ place: st.place, ready: true, push: st.push, max: lim.remind }} />

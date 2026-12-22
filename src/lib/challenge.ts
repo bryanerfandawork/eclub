@@ -10,7 +10,7 @@ import { clock, prayerTimes, zoneName, type Place, type PrayerKey } from "./pray
  *    kesempatan tidak berarti bagi terbentuknya kebiasaan. Yang sangat tidak teratur memang sulit berhasil,
  *    jadi 2 hari bolong berturut-turut = ajakan lembut, 3 hari = tawaran versi lebih ringan / jeda / mulai lagi.
  *  - Ibadah wajib tidak pernah disebut "libur" dan tidak ditawari versi yang dikurangi.
- *  - Wujudkan mimpi (lib/year-challenge.ts, dulu Tantangan Tahunan) berbeda: itu dana & langkah satu mimpi, bukan laporan harian.
+ *  - Hanya ada satu jenis Tantangan. Dana, tanggal, dan langkah sebuah mimpi ada di halaman Mimpi (lib/dream-pace.ts).
  */
 
 export type ChallengeCat = "ibadah" | "kesehatan" | "keuangan" | "belajar" | "keluarga" | "pekerjaan" | "lainnya";

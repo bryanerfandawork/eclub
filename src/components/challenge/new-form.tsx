@@ -23,7 +23,7 @@ const REC: Record<ChallengeCat, [number, string]> = {
 };
 
 /** Mulai tantangan dalam satu halaman: apa, berapa lama, untuk apa, janji singkat. */
-export function NewChallengeForm({ tpl, maxDays, dreams, info }: { tpl: Template | null; maxDays: number | null; info: RemindInfo; dreams: { id: string; title: string }[] }) {
+export function NewChallengeForm({ tpl, maxDays, dreams, info, dreamId }: { dreamId?: string; tpl: Template | null; maxDays: number | null; info: RemindInfo; dreams: { id: string; title: string }[] }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [title, setTitle] = useState("");
@@ -41,7 +41,7 @@ export function NewChallengeForm({ tpl, maxDays, dreams, info }: { tpl: Template
   const [custom, setCustom] = useState(false);
   const [num, setNum] = useState("");
   const [du, setDu] = useState<DurUnit>("bulan");
-  const [dream, setDream] = useState("");
+  const [dream, setDream] = useState(dreams.some((d) => d.id === dreamId) ? dreamId! : "");
   const [promise, setPromise] = useState("");
   const [feel, setFeel] = useState<number | null>(null);
   const [remind, setRemind] = useState<Remind>({ on: info.ready });

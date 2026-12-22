@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, CalendarCheck2, Crosshair, FolderKanban, Sprout, Wallet } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarCheck2, Crosshair, Flag, FolderKanban, Sprout, Wallet } from "lucide-react";
 import { getDailyRange } from "@/lib/data";
 import { getHabitsToday, statusOf } from "@/lib/assistant";
 import { getMyWorkspaces } from "@/lib/team";
 import { todayJakarta } from "@/lib/format";
+import { getChallenges } from "@/lib/challenge-server";
 
 /**
  * "Yang menggerakkan mimpi ini": satu tempat yang menunjukkan semua fitur yang terhubung
@@ -12,7 +13,8 @@ import { todayJakarta } from "@/lib/format";
  */
 export async function DreamLinks({ dreamId, hasTarget, hasSavings }: { dreamId: string; hasTarget: boolean; hasSavings: boolean }) {
   const today = todayJakarta();
-  const [hb, wss, daily] = await Promise.all([getHabitsToday(), getMyWorkspaces(), getDailyRange(todayJakarta(-6), todayJakarta(7))]);
+  const [hb, wss, daily, ch] = await Promise.all([getHabitsToday(), getMyWorkspaces(), getDailyRange(todayJakarta(-6), todayJakarta(7)), getChallenges()]);
+  const mine = ch.items.filter((c) => c.dream_id === dreamId);
   const myHabits = hb.habits.filter((h) => h.dream_id === dreamId);
   // workspaces(*) ikut membawa dream_id (SQL 025). Termasuk Aktivitas sendiri (SQL 074).
   const myWs = wss.filter((w) => w.dream_id === dreamId && !w.archived);
@@ -23,6 +25,14 @@ export async function DreamLinks({ dreamId, hasTarget, hasSavings }: { dreamId: 
   const habitDays = (id: string) => hb.logs.filter((l) => l.habit_id === id && l.log_date >= todayJakarta(-6)).length;
 
   const rows: { icon: typeof Sprout; title: string; ok: boolean; body: React.ReactNode; href: string; cta: string }[] = [
+    {
+      icon: Flag,
+      title: "Tantangan",
+      ok: mine.length > 0,
+      body: mine.length ? mine.map((c) => `${c.emoji} ${c.title} (${c.done_count} dari ${c.goal_days} hari)`).join(" · ") : "Belum ada. Pilih satu hal kecil yang diisi setiap hari, misalnya nabung, supaya mimpi ini terus bergerak.",
+      href: mine.length === 1 ? `/tantangan/${mine[0].id}` : `/tantangan?mimpi=${dreamId}`,
+      cta: mine.length ? "Buka" : "Mulai",
+    },
     {
       icon: Sprout,
       title: "Kebiasaan pendukung",

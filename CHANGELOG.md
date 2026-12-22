@@ -9,6 +9,13 @@ Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasa
 - Setup: langkah 1 = item sesuai pilihan (`dream`/`finance`/`work`/`biz`/`challenge`; item lain `${key}_off`), langkah 2 Cek Posisi, langkah 3 Kenali EClub. Done map menambah `work`, `biz` (shops atau fin_books business), `challenge`. `stepOfPath(path, done)` & `nextFrom` melewati item off. Item yang jadi langkah 1 tidak diulang di Lengkapi kapan saja.
 - Label "Langkah 1/2 dari 3" di `/lengkapi` & `/aktifkan-notifikasi` diganti supaya tidak terasa berlapis. `/bisnis` (Gratis) menampilkan kartu buku keuangan usaha gratis. Pusat Informasi, WA sambutan, FAQ landing, `fitur-lengkap.ts` diperbarui.
 
+## 0.27.0 - 2026-12-22
+- Tantangan tahap 3 (Ridha, tanpa SQL): evaluasi murni di `lib/challenge-review.ts` (keteraturan, terpanjang, hari/waktu lemah, perasaan, saran langkah). Isian sendiri (`feel_after`, `impact`, `plan`) dan masa jeda (`pauses`) di `challenges.review`. "Jalani lagi" = `repeatChallenge` lewat `createChallenge`. Selesai / dihentikan langsung membuka evaluasinya.
+- PDF `/api/tantangan/[id]/pdf` (Plus, `challenge-pdf.tsx`). Ulasan Pro AI `/api/ai/tantangan/ulasan` (kuota Coach, `ai_notes` kind `ulasan_tantangan`), hanya saat tombol ditekan, ikut di PDF, terhapus bersama tantangannya.
+- Tantangan Tahunan / Wujudkan mimpi dihapus (Ridha: hampir sama dengan Tantangan). `profiles.year_challenge` tidak dihapus dan hanya dibaca. Peringatan tertinggal (`lib/dream-pace.ts`) dan saran AI (`/api/ai/mimpi`) pindah ke `/goals/[id]`; `/tantangan/mimpi` mengalihkan ke mimpinya. Halaman mimpi memuat tantangan yang tersambung (`/tantangan?mimpi=`).
+- `components/app-update.tsx` + `/api/versi`: versi dicek saat aplikasi dibuka kembali. Sebelumnya hanya error yang memicu muat ulang, jadi layar yang dibiarkan terbuka tetap versi lama.
+- Font PDF ikut disertakan untuk `/api/keuangan/klaim/pdf` dan `/api/tantangan/[id]/pdf` (`outputFileTracingIncludes`).
+
 ## 0.26.0 - 2026-12-22
 - Tantangan tahap 2: pengingat + waktu sholat sesuai lokasi (SQL `117_pengingat_tantangan.sql`; Ridha). `lib/prayer.ts` menghitung sendiri dengan kriteria Kemenag (tanpa layanan luar), `lib/regency-pos.ts` berisi titik 514 kabupaten/kota (GeoNames, CC BY 4.0). Lokasi: `reminder_places` (HP, dibulatkan sekitar 1 km, atau pilih kota), selain itu kota di profil. Zona WIB/WITA/WIT ikut lokasi.
 - Pengiriman: `lib/challenge-remind.ts` menumpang jadwal 5 menit `/api/cron/acara`. Dicatat dulu di `challenge_reminded` (tidak dobel), diam bila sudah diisi, digabung bila bersamaan, dan sekali sehari bila sudah 5 hari tidak diisi. Push mendapat `ttl` dan `urgent`.
