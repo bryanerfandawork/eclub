@@ -5,17 +5,19 @@ import { CareActions } from "@/components/challenge/care";
 import { RemindCard } from "@/components/challenge/remind-box";
 import { EvaluationCard } from "@/components/challenge/evaluation";
 import { ReviewAiBox } from "@/components/challenge/review-ai";
-import { RepeatBox, ReviewForm } from "@/components/challenge/after-box";
-import { REVIEW_MIN, evaluate, suggestDays } from "@/lib/challenge-review";
+import { KeepStory, RepeatBox, ReviewForm } from "@/components/challenge/after-box";
+import { REVIEW_MIN, evaluate, storyOf, suggestDays } from "@/lib/challenge-review";
 import { getChallenge, getChallengeLimits, getChallenges, getReviewAccess, getReviewAi } from "@/lib/challenge-server";
 import { FEELS, addDays, dateLong, describe, durLabel, fmtVal, progressOf, scheduled } from "@/lib/challenge";
 import { tanggalPanjang, todayJakarta } from "@/lib/format";
+import { getAccount, isAdmin } from "@/lib/plans";
 
 export const metadata = { title: "Tantangan" };
 
 export default async function TantanganDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const id = params.then((p) => p.id);
-  const [d, st, lim, access, ai] = await Promise.all([id.then(getChallenge), getChallenges(), getChallengeLimits(), getReviewAccess(), id.then(getReviewAi)]);
+  const [d, st, lim, access, ai, acc] = await Promise.all([id.then(getChallenge), getChallenges(), getChallengeLimits(), getReviewAccess(), id.then(getReviewAi), getAccount()]);
+  const plus = acc.tier !== "free" || isAdmin(acc.role);
   if (!d) notFound();
   const { c, logs, review } = d;
   const today = todayJakarta();
@@ -53,8 +55,12 @@ export default async function TantanganDetailPage({ params }: { params: Promise<
         <p className="mt-2 text-xs text-muted">
           Mulai {dateLong(c.start_date)}
           {c.status === "active" ? ` · perkiraan selesai ${dateLong(p.end)}` : c.status === "paused" ? " · sedang dijeda" : closed ? ` · ditutup ${dateLong(closed)}` : ""}
-          {c.dream ? ` · ✨ ${c.dream}` : ""}
         </p>
+        {c.dream && c.dream_id && (
+          <Link href={`/goals/${c.dream_id}`} className="mt-1 inline-block text-xs font-semibold text-brand">
+            ✨ Untuk mimpi: {c.dream} ›
+          </Link>
+        )}
         {c.promise && <p className="mt-3 border-l-2 border-gold pl-3 text-sm text-heading italic">{c.promise}</p>}
         <div className="mt-4 grid grid-cols-7 gap-1.5 text-center text-[11px]">
           {["S", "S", "R", "K", "J", "S", "M"].map((x, i) => (
@@ -80,6 +86,7 @@ export default async function TantanganDetailPage({ params }: { params: Promise<
       )}
 
       {ended && <ReviewForm key={`${review.feel_after}|${review.impact}|${review.plan}`} id={c.id} review={review} />}
+      {ended && c.done_count > 0 && <KeepStory text={storyOf(c, review)} timeline={c.category !== "ibadah" && plus} />}
       {ended && !again && <RepeatBox c={{ id: c.id, title: c.title, kind: c.kind, unit: c.unit, target: c.target }} days={suggestDays(c, lim.days)} maxDays={lim.days} locked={!lim.custom && !c.tpl} />}
       {ended && again && (
         <Link href={`/tantangan/${again.id}`} className="btn-gold w-full">

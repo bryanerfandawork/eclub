@@ -70,7 +70,7 @@ export const MOTIVATIONS = [
   "Jangan tunggu termotivasi untuk bergerak. Bergeraklah, motivasi akan menyusul.",
   "Kegagalan kemarin adalah guru, bukan hakim.",
   "Anda tidak harus hebat untuk memulai, tapi harus memulai untuk menjadi hebat.",
-  "Target harian Anda bukan beban. Itu peta kecil menuju mimpi besar.",
+  "Target jualan Anda bukan beban. Itu peta kecil menuju mimpi besar.",
   "Hari ini, tanyakan pada satu pelanggan: apa yang bisa kami buat lebih baik?",
   "Kesabaran dan konsistensi adalah modal yang tidak bisa dipinjam dari bank.",
   "Rezeki tidak pernah salah alamat, tapi ia senang mampir ke orang yang bergerak.",

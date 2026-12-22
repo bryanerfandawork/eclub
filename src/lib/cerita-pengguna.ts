@@ -267,17 +267,17 @@ export const BAB: Bab[] = [
     when: "Bulan 1",
     title: "Upgrade Plus. {usaha} naik kelas",
     story: {
-      p: "{nama} memilih Plus tahunan memakai kupon dari Sari. Penjualan kini lewat Kasir di HP. Ia mengisi resep {barang}: bahan, takaran, dan biayanya. HPP per bungkus terhitung sendiri, dan ketahuan varian balado paling untung sementara varian original nyaris rugi. Katalognya tampil di Etalase, pelanggan pesan lewat WhatsApp, pelanggan setia mendapat diskon member. Target harian umroh terisi sendiri dari Kasir.",
-      j: "{nama} memilih Plus tahunan memakai kupon dari Sari. Order kini dicatat lewat Kasir di HP. Ia mengisi \"resep\" layanannya: bahan dan biaya per order. HPP per layanan terhitung sendiri, dan ketahuan layanan express paling untung sementara layanan termurah nyaris rugi. Daftar layanannya tampil di Etalase, pelanggan pesan lewat WhatsApp, pelanggan langganan mendapat diskon member. Target harian umroh terisi sendiri dari Kasir.",
+      p: "{nama} memilih Plus tahunan memakai kupon dari Sari. Penjualan kini lewat Kasir di HP. Ia mengisi resep {barang}: bahan, takaran, dan biayanya. HPP per bungkus terhitung sendiri, dan ketahuan varian balado paling untung sementara varian original nyaris rugi. Katalognya tampil di Etalase, pelanggan pesan lewat WhatsApp, pelanggan setia mendapat diskon member. Target jualan umroh terisi sendiri dari Kasir.",
+      j: "{nama} memilih Plus tahunan memakai kupon dari Sari. Order kini dicatat lewat Kasir di HP. Ia mengisi \"resep\" layanannya: bahan dan biaya per order. HPP per layanan terhitung sendiri, dan ketahuan layanan express paling untung sementara layanan termurah nyaris rugi. Daftar layanannya tampil di Etalase, pelanggan pesan lewat WhatsApp, pelanggan langganan mendapat diskon member. Target jualan umroh terisi sendiri dari Kasir.",
     },
     thought: "Selama ini aku jual rugi di salah satu produk dan nggak sadar.",
-    features: ["Kasir di HP", "Stok & modal", "Produksi & resep", "Data pelanggan & pesanan", "Etalase / toko online", "Kartu Member", "Target harian dari mimpi"],
+    features: ["Kasir di HP", "Stok & modal", "Produksi & resep", "Data pelanggan & pesanan", "Etalase / toko online", "Kartu Member", "Target Jualan dari mimpi"],
     flow: [
       { e: "🧾", t: { p: "Jual 20 bungkus di Kasir", j: "Catat order di Kasir" } },
       { e: "📦", t: { p: "Stok berkurang sendiri", j: "Stok bahan berkurang sendiri" } },
       { e: "🧮", t: "HPP & untung per transaksi" },
       { e: "📒", t: "Masuk buku usaha & laporan laba" },
-      { e: "💎", t: "Target harian umroh terisi" },
+      { e: "💎", t: "Target jualan umroh terisi" },
     ],
     shots: [
       { src: "kasir", cap: "Kasir di HP" },

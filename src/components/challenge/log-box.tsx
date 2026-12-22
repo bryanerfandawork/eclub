@@ -207,6 +207,11 @@ export function LogBox({ c, day: today, hour, patch, dark = false, plus = true }
           💰 Buka catatan uang hari ini <ArrowRight className="h-4 w-4 shrink-0" />
         </Link>
       )}
+      {tpl?.key === "nabung" && !log.done && (
+        <Link href="/keuangan" className={`mt-3 flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold ${soft}`}>
+          ✨ Tabung untuk mimpi di Keuangan, isinya masuk sendiri <ArrowRight className="h-4 w-4 shrink-0" />
+        </Link>
+      )}
       {tpl?.link === "tasbih" && plus && !log.done && (
         <Link href="/amalan" className={`mt-3 flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold ${soft}`}>
           📿 Dzikir dengan tasbih, hitungan masuk sendiri <ArrowRight className="h-4 w-4 shrink-0" />
@@ -215,6 +220,16 @@ export function LogBox({ c, day: today, hour, patch, dark = false, plus = true }
       {tpl?.link === "belajar" && !log.done && (
         <Link href="/learn" className={`mt-3 flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold ${soft}`}>
           🎓 Buka Belajar <ArrowRight className="h-4 w-4 shrink-0" />
+        </Link>
+      )}
+      {tpl?.link === "pelanggan" && plus && !log.done && (
+        <Link href="/bisnis/pelanggan" className={`mt-3 flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold ${soft}`}>
+          📇 Buka daftar pelanggan di Bisnisku <ArrowRight className="h-4 w-4 shrink-0" />
+        </Link>
+      )}
+      {tpl?.link === "promosi" && plus && !log.done && (
+        <Link href="/bisnis" className={`mt-3 flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold ${soft}`}>
+          🛍️ Ambil link etalase di Bisnisku <ArrowRight className="h-4 w-4 shrink-0" />
         </Link>
       )}
       {tpl?.link === "tim" && !log.done && (

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { repeatChallenge, saveReview, type ChallengeResult } from "@/app/actions/challenge";
+import { diaryToLinimasa, saveDiaryEntry } from "@/app/actions/diary";
+import { askConfirm } from "@/components/confirm";
 import { toast } from "@/components/toast";
 import { DURATIONS, FEELS, durLabel, type Challenge } from "@/lib/challenge";
 import type { Review } from "@/lib/challenge-review";
@@ -46,6 +48,43 @@ export function ReviewForm({ id, review }: { id: string; review: Review }) {
       <button type="button" data-no-busy disabled={pending} onClick={save} className="btn-primary mt-3 w-full disabled:opacity-60">
         {pending ? "Menyimpan…" : "Simpan evaluasi"}
       </button>
+    </section>
+  );
+}
+
+/** Simpan ceritanya ke Diary, atau bagikan ke Linimasa. Ibadah tidak pernah ditawari dibagikan. */
+export function KeepStory({ text, timeline }: { text: string; timeline: boolean }) {
+  const [pending, start] = useTransition();
+  const [done, setDone] = useState<string[]>([]);
+  const run = (k: string, ok: string, f: () => Promise<{ ok: boolean; error?: string }>) =>
+    start(async () => {
+      const r = await f().catch(offline);
+      if (!r.ok) return toast(r.error ?? "Coba lagi sebentar.", "error");
+      setDone((d) => [...d, k]);
+      toast(ok);
+    });
+  return (
+    <section className="card p-5">
+      <h2 className="font-bold text-heading">Simpan ceritanya</h2>
+      <p className="mt-2 rounded-xl bg-paper px-3 py-2.5 text-sm whitespace-pre-line text-heading">{text}</p>
+      <div className={`mt-3 grid gap-2 ${timeline ? "grid-cols-2" : ""}`}>
+        <button type="button" data-no-busy disabled={pending || done.includes("d")} onClick={() => run("d", "Tersimpan di Diary 📖", () => saveDiaryEntry({ title: "Ceritaku setelah tantangan", body: text }))} className="btn-ghost disabled:opacity-60">
+          {done.includes("d") ? "✓ Ada di Diary" : "📖 Simpan ke Diary"}
+        </button>
+        {timeline && (
+          <button
+            type="button"
+            data-no-busy
+            disabled={pending || done.includes("l")}
+            onClick={async () => {
+              if (await askConfirm("Bagikan cerita ini ke teman dekatmu di Linimasa?", "Ya, bagikan")) run("l", "Dibagikan ke Linimasa 💛", () => diaryToLinimasa(text));
+            }}
+            className="btn-ghost disabled:opacity-60"
+          >
+            {done.includes("l") ? "✓ Dibagikan" : "💛 Bagikan"}
+          </button>
+        )}
+      </div>
     </section>
   );
 }

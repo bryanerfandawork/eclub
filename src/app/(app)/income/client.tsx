@@ -586,7 +586,7 @@ export function IncomeMap({ initial, isNew, dreams, hint, mode, ideas, emergency
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
               <Help k="dreams" />
               <Link href="/target" className="text-xs font-semibold text-brand hover:underline">
-                Pecah jadi target harian →
+                Pecah jadi target jualan harian →
               </Link>
             </div>
           </div>

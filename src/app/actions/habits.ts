@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { todayJakarta } from "@/lib/format";
+import { countHabits } from "@/lib/challenge-server";
 import { getLimit } from "@/lib/plans";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
@@ -10,7 +11,7 @@ import type { FormState } from "./auth";
 const DEMO = { error: "Mode demo: data belum bisa disimpan." };
 
 function revalidateHabits() {
-  for (const p of ["/kebiasaan", "/rutinitas", "/today", "/dashboard"]) revalidatePath(p);
+  for (const p of ["/tantangan", "/kebiasaan", "/rutinitas", "/today", "/dashboard"]) revalidatePath(p);
 }
 
 export async function addHabit(_: FormState, formData: FormData): Promise<FormState> {
@@ -21,11 +22,8 @@ export async function addHabit(_: FormState, formData: FormData): Promise<FormSt
   const supabase = await createClient();
   const limit = await getLimit("habits");
   if (limit !== null) {
-    const all = () => supabase.from("habits").select("id", { count: "exact", head: true }).eq("archived", false);
-    // Baris khusus Tantangan tidak dihitung (kolom SQL 116; sebelum SQL dijalankan pakai hitungan biasa).
-    const own = await all().eq("from_challenge", false);
-    const count = own.error ? (await all()).count : own.count;
-    if ((count ?? 0) >= limit) return { error: `Paket gratis bisa memantau ${limit} kebiasaan. Upgrade ke Plus untuk tanpa batas, atau arsipkan salah satu.` };
+    // Tantangan yang sedang berjalan tidak dihitung.
+    if ((await countHabits(supabase)) >= limit) return { error: `Paket gratis bisa memantau ${limit} kebiasaan. Upgrade ke Plus untuk tanpa batas, atau arsipkan salah satu.` };
   }
   const dream_id = String(formData.get("dream_id") ?? "") || null;
   let { error } = await supabase.from("habits").insert({ name, emoji, dream_id });

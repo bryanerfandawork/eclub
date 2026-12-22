@@ -8,7 +8,7 @@ import { getLimit } from "@/lib/plans";
 import type { FormState } from "./auth";
 
 const ID = /^[0-9a-f-]{36}$/i;
-const NOT_READY = "Target Harian tersimpan setelah admin menjalankan SQL 084.";
+const NOT_READY = "Target Jualan tersimpan setelah admin menjalankan SQL 084.";
 const s = (f: FormData, k: string, max = 160) => String(f.get(k) ?? "").trim().slice(0, max);
 const n = (f: FormData, k: string) => Math.max(0, Math.round(Number(String(f.get(k) ?? "").replace(/[^\d]/g, "")) || 0));
 
@@ -19,7 +19,7 @@ function refresh() {
 }
 
 /**
- * Simpan target harian (Gratis: target + progres di Hari ini).
+ * Simpan target jualan (Gratis: target + progres di Hari ini).
  * "auto" = juga jadi tugas rutin harian di Aktivitas usaha (khusus Plus, fitur 'target_auto').
  */
 export async function saveTarget(_: FormState, f: FormData): Promise<FormState> {
@@ -70,7 +70,7 @@ export async function saveTarget(_: FormState, f: FormData): Promise<FormState> 
     } else {
       const { data: r, error } = await supabase
         .from("ws_repeats")
-        .insert({ workspace_id: workspaceId, title, description: "Dibuat dari Target Harian. Progres terisi dari Kasir & uang masuk usaha.", assignee_id: uid, freq: "daily", days: [], items: [], start_date: todayJakarta(), created_by: uid })
+        .insert({ workspace_id: workspaceId, title, description: "Dibuat dari Target Jualan. Progres terisi dari Kasir & uang masuk usaha.", assignee_id: uid, freq: "daily", days: [], items: [], start_date: todayJakarta(), created_by: uid })
         .select("id")
         .single();
       if (error || !r) return { error: "Gagal membuat tugas rutin. Pastikan paket Plus aktif." };
@@ -88,7 +88,7 @@ export async function saveTarget(_: FormState, f: FormData): Promise<FormState> 
   return { message: auto ? "Target disimpan ✓ Tugas harian sudah muncul di Aktivitas & Hari ini." : "Target disimpan ✓ Progresnya tampil di Hari ini." };
 }
 
-/** Hentikan target harian (tugas rutinnya ikut berhenti; riwayat tugas tetap ada). */
+/** Hentikan target jualan (tugas rutinnya ikut berhenti; riwayat tugas tetap ada). */
 export async function stopTarget() {
   if (isDemoMode) return;
   const supabase = await createClient();

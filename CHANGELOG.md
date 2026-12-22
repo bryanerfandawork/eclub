@@ -4,6 +4,13 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.30.0 - 2026-12-22
+- Kebiasaan + Tantangan satu tempat di `/tantangan` (Ridha, tanpa SQL): bagian "Kebiasaan tetap" (`#kebiasaan`) dengan centang, ubah, arsip, dan "Jadikan tantangan". `/rutinitas` tinggal Aktivitas + tautan, keluar dari menu. Di Hari ini kebiasaan menempel di bawah kartu Tantangan. Satu hal tidak tampil dua kali (`steadyHabits`), batas paket memakai `countHabits`.
+- Tantangan selesai: pilihan utama "Jadikan kebiasaan tetap" (`review.kept`). Tantangan ibadah tetap bertanda `from_challenge` setelah jadi kebiasaan supaya tidak masuk momen otomatis Linimasa. Kebiasaan tetap yang dijalani ulang sebagai tantangan tidak ikut terarsip saat dihentikan.
+- Misi harian disembunyikan selama ada tantangan (Hari ini + Taman). Hadiah misi dan peti tetap bisa diambil lewat `game/reward-row.tsx`, jadi poin dan target Musim tidak berkurang.
+- Sambungan: tabungan mimpi -> Nabung, laporan uang (mulai 17.00 WIB atau "Tidak ada transaksi") -> Catat pengeluaran, pelajaran selesai -> Belajar 15 menit, tautan ke Bisnisku, kartu di Evaluasi, data untuk Asisten AI dan Rapor AI, simpan cerita ke Diary, bagikan ke Linimasa (Plus, bukan ibadah). Saran tantangan dari halaman mimpi mengikuti kategori mimpinya.
+- "Target Harian" menjadi "Target Jualan".
+
 ## 0.29.0 - 2026-12-22
 - "Mau mulai dari mana?" (tanpa SQL; Ridha): halaman `/pilih-awal` (5 pilihan di `lib/start-choice.ts`: keuangan, tim, bisnis, mimpi, kebiasaan + Lewati). Disimpan di `assessment_results` key `start_choice` (`scores.choice`), aksi `saveStartChoice` (`actions/start-choice.ts`) lalu membuka halaman pilihan; akun Gratis ke bagian yang langsung bisa dipakai (`hrefFree`, mis. usaha → buku keuangan usaha) dengan catatan Gratis/Plus jujur. `/dashboard` mengarahkan ke `/pilih-awal` bila setup belum selesai dan belum memilih; akun undangan tim (`team.simple`) tidak ditanya.
 - Setup: langkah 1 = item sesuai pilihan (`dream`/`finance`/`work`/`biz`/`challenge`; item lain `${key}_off`), langkah 2 Cek Posisi, langkah 3 Kenali EClub. Done map menambah `work`, `biz` (shops atau fin_books business), `challenge`. `stepOfPath(path, done)` & `nextFrom` melewati item off. Item yang jadi langkah 1 tidak diulang di Lengkapi kapan saja.

@@ -5,17 +5,18 @@ import { getHabitsToday, statusOf } from "@/lib/assistant";
 import { getMyWorkspaces } from "@/lib/team";
 import { todayJakarta } from "@/lib/format";
 import { getChallenges } from "@/lib/challenge-server";
+import { steadyHabits } from "@/lib/challenge";
 
 /**
  * "Yang menggerakkan mimpi ini": satu tempat yang menunjukkan semua fitur yang terhubung
- * ke sebuah mimpi (aktivitas, kebiasaan, rencana aksi, tabungan),
+ * ke sebuah mimpi (tantangan & kebiasaan, rencana aksi, tabungan, aktivitas),
  * dan tombol untuk menyambungkan yang belum.
  */
 export async function DreamLinks({ dreamId, hasTarget, hasSavings }: { dreamId: string; hasTarget: boolean; hasSavings: boolean }) {
   const today = todayJakarta();
   const [hb, wss, daily, ch] = await Promise.all([getHabitsToday(), getMyWorkspaces(), getDailyRange(todayJakarta(-6), todayJakarta(7)), getChallenges()]);
   const mine = ch.items.filter((c) => c.dream_id === dreamId);
-  const myHabits = hb.habits.filter((h) => h.dream_id === dreamId);
+  const myHabits = steadyHabits(hb.habits, ch.items).filter((h) => h.dream_id === dreamId);
   // workspaces(*) ikut membawa dream_id (SQL 025). Termasuk Aktivitas sendiri (SQL 074).
   const myWs = wss.filter((w) => w.dream_id === dreamId && !w.archived);
   const workIds = new Set(myWs.map((w) => w.id));
@@ -27,19 +28,14 @@ export async function DreamLinks({ dreamId, hasTarget, hasSavings }: { dreamId: 
   const rows: { icon: typeof Sprout; title: string; ok: boolean; body: React.ReactNode; href: string; cta: string }[] = [
     {
       icon: Flag,
-      title: "Tantangan",
-      ok: mine.length > 0,
-      body: mine.length ? mine.map((c) => `${c.emoji} ${c.title} (${c.done_count} dari ${c.goal_days} hari)`).join(" · ") : "Belum ada. Pilih satu hal kecil yang diisi setiap hari, misalnya nabung, supaya mimpi ini terus bergerak.",
-      href: mine.length === 1 ? `/tantangan/${mine[0].id}` : `/tantangan?mimpi=${dreamId}`,
-      cta: mine.length ? "Buka" : "Mulai",
-    },
-    {
-      icon: Sprout,
-      title: "Kebiasaan pendukung",
-      ok: myHabits.length > 0,
-      body: myHabits.length ? myHabits.map((h) => `${h.emoji} ${h.name} (${habitDays(h.id)}/7 hari)`).join(" · ") : "Belum ada. Kebiasaan kecil harian yang konsisten adalah mesin mimpi.",
-      href: "/rutinitas",
-      cta: myHabits.length ? "Atur" : "Tambah",
+      title: "Usaha harian (tantangan & kebiasaan)",
+      ok: mine.length + myHabits.length > 0,
+      body:
+        mine.length + myHabits.length > 0
+          ? [...mine.map((c) => `${c.emoji} ${c.title} (${c.done_count} dari ${c.goal_days} hari)`), ...myHabits.map((h) => `${h.emoji} ${h.name} (${habitDays(h.id)}/7 hari)`)].join(" · ")
+          : "Belum ada. Mimpi adalah tujuannya, tantangan adalah usaha hariannya. Pilih satu hal kecil, misalnya nabung, supaya mimpi ini terus bergerak.",
+      href: mine.length === 1 && !myHabits.length ? `/tantangan/${mine[0].id}` : !mine.length && myHabits.length ? "/tantangan#kebiasaan" : `/tantangan?mimpi=${dreamId}`,
+      cta: mine.length + myHabits.length ? "Buka" : "Mulai",
     },
     {
       icon: CalendarCheck2,

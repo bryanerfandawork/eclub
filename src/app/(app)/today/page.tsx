@@ -13,6 +13,8 @@ import { weekdayMon } from "@/lib/game";
 import { TargetBar } from "@/components/today/target-bar";
 import { getTargetToday } from "@/lib/target-server";
 import { ChallengeCard } from "@/components/challenge/today-card";
+import { RewardRow } from "@/components/game/reward-row";
+import { steadyHabits } from "@/lib/challenge";
 import { getChallenges } from "@/lib/challenge-server";
 import { StartDay } from "@/components/game/start-day";
 import Link from "next/link";
@@ -154,7 +156,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const createdToday = items.filter((a) => jktDate(a.created_at) === today).length;
   const left = limit === null ? null : Math.max(0, limit - createdToday);
   // Kebiasaan milik Tantangan diisi dari Mode Fokus, tidak diulang di daftar Kebiasaan.
-  const habits = habitsAll.filter((h) => !h.from_challenge);
+  const habits = steadyHabits(habitsAll, challenge.items);
   const challengeOn = challenge.items.some((c) => c.status === "active" || c.status === "done");
   const doneHabit = new Set(logs.filter((l) => l.log_date === today).map((l) => l.habit_id));
 
@@ -253,6 +255,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     !journey.setupDone && !simple && journey.next ? 1 : 0,
   ].reduce<number>((n, x) => n + x, 0);
   const urgent = accQueue.length + lateQueue.length + alerts.length > 0 || toCollect.length > 0 || dueSoon.list.some((d) => d.due <= today);
+  const challengeCard = challenge.ready && (challengeOn || !comeback);
   const habitDone = habits.filter((h) => doneHabit.has(h.id)).length;
 
   return (
@@ -305,7 +308,48 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       {!simple && <StatusBox first={firstName || "Sahabat"} habits={habits.map((h) => ({ id: h.id, name: h.name, emoji: h.emoji, done: doneHabit.has(h.id) }))} pockets={fin.pockets} books={fin.books} />}
 
       {/* Tantangan (SQL 116): yang berjalan, atau ajakan satu baris. Mode Fokus terbuka sendiri dari kerangka aplikasi. */}
-      {challenge.ready && (challengeOn || !comeback) && <ChallengeCard items={challenge.items} day={today} />}
+      {challengeCard && <ChallengeCard items={challenge.items} day={today} />}
+
+      {/* Kebiasaan tetap menempel di bawah Tantangan: satu tempat. Belum punya = ajakannya cukup dari kartu Tantangan. */}
+      {!simple && (habits.length > 0 || !challengeCard) && (
+        <section id="kebiasaan" className="card scroll-mt-24 p-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-bold text-heading">🔁 Kebiasaan tetap</h2>
+            {habits.length > 0 ? (
+              <span className="flex items-center gap-2">
+                <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${habitDone >= habits.length ? "bg-success/10 text-success" : "bg-paper text-muted"}`}>
+                  {habitDone}/{habits.length}
+                </span>
+                <Link href="/tantangan#kebiasaan" className="rounded-full border border-line px-2.5 py-0.5 text-[11px] font-semibold text-brand hover:border-gold">
+                  ✏️ Ubah / Tambah
+                </Link>
+              </span>
+            ) : (
+              <Link href="/tantangan#kebiasaan" className="text-xs font-semibold text-brand">+ Tentukan kebiasaan</Link>
+            )}
+          </div>
+          {habits.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-2">
+              {habits.map((h) => {
+                const on = doneHabit.has(h.id);
+                return (
+                  <form key={h.id} action={toggleHabit} data-cheer={on ? undefined : "kebiasaan"}>
+                    <input type="hidden" name="id" value={h.id} />
+                    <input type="hidden" name="date" value={today} />
+                    <input type="hidden" name="done" value={on ? "1" : "0"} />
+                    <PendingButton className={`inline-flex max-w-[14rem] items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition active:scale-95 ${on ? "border-success/30 bg-success/10 text-success" : "border-line bg-card text-heading hover:border-gold"}`}>
+                      <span>{on ? "✓" : h.emoji}</span>
+                      <span className="truncate">{h.name}</span>
+                    </PendingButton>
+                  </form>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
+
+      {game.ready && challengeOn && !simple && journey.setupDone && <RewardRow key={game.missions.map((m) => `${m.done}${m.claimed}`).join()} missions={game.missions} chestClaimed={game.chestClaimed} />}
 
       <ServiceGrid items={services} />
 
@@ -433,8 +477,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       {/* Pengingat cerdas Pro AI: dibuat sekali sehari, dimuat belakangan supaya halaman tetap cepat. */}
       {aiConfigured() && (acc.tier === "pro" || isAdmin(acc.role)) && !simple && <SmartNudge />}
 
-      {/* Misi harian + poin + level (game tahap 2, SQL 082). Tampil setelah setup selesai. */}
-      {game.ready && !simple && journey.setupDone && (
+      {/* Misi harian + poin + level (game tahap 2, SQL 082). Tampil setelah setup selesai, dan diam selama ada Tantangan (hadiahnya lewat RewardRow). */}
+      {game.ready && !simple && journey.setupDone && !challengeOn && (
         <MissionCard missions={game.missions} chestClaimed={game.chestClaimed} points={game.points} level={game.level.level} title={game.level.title} pct={game.level.pct} shields={cons.shields} />
       )}
       {game.ready && game.startScreen && !simple && journey.setupDone && !comeback && !challengeOn && (
@@ -450,7 +494,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       {/* Kilas balik Linimasa (SQL 102): momen setahun/sebulan lalu. */}
       <FlashbackCard items={flash} />
 
-      {/* Target Harian dari mimpi (SQL 084): progres dari uang masuk usaha hari ini. */}
+      {/* Target Jualan dari mimpi (SQL 084): progres dari uang masuk usaha hari ini. */}
       {target && <TargetBar t={target} />}
 
       {/* 2. Rencana aksi + tugas aktivitas, satu daftar. */}
@@ -596,45 +640,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         </section>
       )}
 
-      {/* Laporan harian = 4 makanan Teman Tumbuh: rencana (di atas), kebiasaan, syukur, keuangan. Dibuat ringkas. */}
-      {!simple && (
-        <section id="kebiasaan" className="card scroll-mt-24 p-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-heading">🔁 Kebiasaan</h2>
-            {habits.length > 0 ? (
-              <span className="flex items-center gap-2">
-                <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${habitDone >= habits.length ? "bg-success/10 text-success" : "bg-paper text-muted"}`}>
-                  {habitDone}/{habits.length}
-                </span>
-                <Link href="/rutinitas#kebiasaan" className="rounded-full border border-line px-2.5 py-0.5 text-[11px] font-semibold text-brand hover:border-gold">
-                  ✏️ Ubah / Tambah
-                </Link>
-              </span>
-            ) : (
-              <Link href="/rutinitas#kebiasaan" className="text-xs font-semibold text-brand">+ Tentukan kebiasaan</Link>
-            )}
-          </div>
-          {habits.length > 0 && (
-            <div className="mt-2 flex flex-wrap gap-2">
-              {habits.map((h) => {
-                const on = doneHabit.has(h.id);
-                return (
-                  <form key={h.id} action={toggleHabit} data-cheer={on ? undefined : "kebiasaan"}>
-                    <input type="hidden" name="id" value={h.id} />
-                    <input type="hidden" name="date" value={today} />
-                    <input type="hidden" name="done" value={on ? "1" : "0"} />
-                    <PendingButton className={`inline-flex max-w-[14rem] items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition active:scale-95 ${on ? "border-success/30 bg-success/10 text-success" : "border-line bg-card text-heading hover:border-gold"}`}>
-                      <span>{on ? "✓" : h.emoji}</span>
-                      <span className="truncate">{h.name}</span>
-                    </PendingButton>
-                  </form>
-                );
-              })}
-            </div>
-          )}
-        </section>
-      )}
-
+      {/* Laporan harian = 4 makanan Teman Tumbuh: rencana & kebiasaan (di atas), syukur, keuangan. Dibuat ringkas. */}
       {!simple && (
         <Link id="syukur" href="/kebiasaan" className={`card flex scroll-mt-24 items-center gap-3 p-4 text-sm ${syukur ? "" : "hover:border-gold"}`}>
           <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-lg ${syukur ? "bg-success text-white" : "bg-paper"}`}>{syukur ? "✓" : "🙏"}</span>

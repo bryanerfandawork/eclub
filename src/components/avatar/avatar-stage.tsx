@@ -17,7 +17,7 @@ const SKY = {
 const FOOD_HREF: Record<FoodKey, string> = { rencana: "/today?isi=rencana", kebiasaan: "/today?isi=kebiasaan", syukur: "/kebiasaan?isi=syukur", uang: "/today?isi=uang" };
 
 /** Panggung Teman Tumbuh di Home: avatar + suasana hati + 4 "makanan" laporan harian hari ini. */
-export type StageGame = { level: number; title: string; pct: number; points: number; missionsDone: number; shields: number };
+export type StageGame = { level: number; title: string; pct: number; points: number; missionsDone: number; shields: number; /** Ada Tantangan berjalan: baris Misi harian disembunyikan. */ quiet?: boolean };
 
 export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game, hat = false, growth, plus = false, charLabel = null, moves = [], first = "" }: { a: AvatarConfig; mood: Mood; line: string; feed: Feed; streak: number; weekFilled: number; sky: keyof typeof SKY; game?: StageGame; hat?: boolean; growth?: Growth; plus?: boolean; charLabel?: string | null; moves?: string[]; first?: string }) {
   const fed = FOODS.filter((f) => feed[f.key]).length;
@@ -112,7 +112,7 @@ export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game
             </Link>
           ))}
         </div>
-        {game && (
+        {game && !game.quiet && (
           <Link href="/today#misi" className={`mt-2 flex items-center justify-between rounded-2xl px-3 py-2 text-xs font-semibold ${night ? "bg-white/10 hover:bg-white/20" : "bg-white/70 hover:bg-white"}`}>
             <span>🎯 Misi hari ini {game.missionsDone}/3 {game.missionsDone === 3 ? "· peti hadiah siap!" : ""}</span>
             <ArrowRight className="h-3.5 w-3.5" />

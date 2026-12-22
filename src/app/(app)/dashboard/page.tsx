@@ -49,7 +49,7 @@ export const metadata = { title: "Taman Tumbuh" };
  */
 export default async function DashboardPage() {
   const today = todayJakarta();
-  // Member dari undangan tim yang belum menulis mimpi: Home sederhana (target harian & pekerjaan saja).
+  // Member dari undangan tim yang belum menulis mimpi: Home sederhana (rencana harian & pekerjaan saja).
   const team = await getTeamState();
   if (team.simple) return <WorkHome />;
   // Member baru: tanya sekali "Mau mulai dari mana?" sebelum setup (Ridha, 22 Des 2026). Bisa dilewati.
@@ -140,7 +140,7 @@ export default async function DashboardPage() {
               <>
                 <FlipStage
                   back={character}
-                  front={<AvatarStage first={profile.full_name ? firstName : ""} plus={av.full} charLabel={charLabel} moves={shop.owned} a={a} mood={mood} line={moodLine(mood, a.name, profile.full_name ? firstName : "", hour, fed)} feed={feed} streak={cons.streak} weekFilled={cons.weekFilled} sky={skyOf(hour)} game={game.ready ? { level: game.level.level, title: game.level.title, pct: game.level.pct, points: game.points, missionsDone: game.missions.filter((m) => m.done).length, shields: cons.shields } : undefined} hat={!!bday} growth={growth} />}
+                  front={<AvatarStage first={profile.full_name ? firstName : ""} plus={av.full} charLabel={charLabel} moves={shop.owned} a={a} mood={mood} line={moodLine(mood, a.name, profile.full_name ? firstName : "", hour, fed)} feed={feed} streak={cons.streak} weekFilled={cons.weekFilled} sky={skyOf(hour)} game={game.ready ? { level: game.level.level, title: game.level.title, pct: game.level.pct, points: game.points, missionsDone: game.missions.filter((m) => m.done).length, shields: cons.shields, quiet: challenge.items.some((c) => c.status === "active" || c.status === "done") } : undefined} hat={!!bday} growth={growth} />}
                 />
                 <GrowUp a={a} stage={growth.stage} name={growth.name} emoji={growth.emoji} />
                 <Link href="/amalan" className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-gold to-[#E8B954] px-4 py-3 text-brand-deep shadow-lift">

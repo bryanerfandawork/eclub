@@ -19,7 +19,7 @@ export type TargetToday = { t: DailyTarget; omzet: number; goal: number; pct: nu
 
 const COLS = "dream_id, dream_title, product, units, price, per_day, workspace_id, repeat_id";
 
-/** Target harian aktif (SQL 084). null = belum ada / SQL belum dijalankan. */
+/** Target jualan aktif (SQL 084). null = belum ada / SQL belum dijalankan. */
 export async function getDailyTarget(): Promise<DailyTarget | null> {
   if (isDemoMode) return null;
   const supabase = await createClient();

@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { youtubeId } from "@/lib/lms";
 import { SEF_STEPS } from "@/lib/sef";
 import type { FormState } from "./auth";
+import { markLessonChallenge } from "./challenge";
 
 const DEMO_MSG = "Mode demo: perubahan tidak disimpan.";
 const ACCESS = ["public", "registered", "plus", "purchase"];
@@ -45,7 +46,10 @@ export async function toggleLessonDone(formData: FormData) {
   const lessonId = String(formData.get("lesson_id"));
   const supabase = await createClient();
   if (formData.get("done") === "true") await supabase.from("lesson_progress").delete().eq("lesson_id", lessonId);
-  else await supabase.from("lesson_progress").insert({ lesson_id: lessonId });
+  else {
+    await supabase.from("lesson_progress").insert({ lesson_id: lessonId });
+    await markLessonChallenge();
+  }
   revalidatePath("/learn", "layout");
 }
 

@@ -5,7 +5,7 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.29.0";
+export const APP_VERSION = "0.30.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -18,6 +18,19 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.30.0",
+    date: "2026-12-22",
+    title: "Tantangan dan kebiasaan jadi satu tempat",
+    points: [
+      "Tantangan dan kebiasaan sekarang satu menu. Tantangan ada batas harinya, kebiasaan tetap tidak ada batasnya. Semua kebiasaan dan riwayat lama tetap ada.",
+      "Tantangan selesai? Cukup satu ketukan untuk menjadikannya kebiasaan tetap. Kebiasaan lama juga bisa dijadikan tantangan.",
+      "Selama ada tantangan, Misi harian diam dulu supaya lebih fokus. Poin dan peti tetap bisa diambil lewat satu tombol.",
+      "Tantangan terisi sendiri dari fitur lain: menabung untuk mimpi, laporan uang, dan pelajaran yang selesai.",
+      "Tantangan tampil di halaman Mimpi dan di Evaluasi minggu ini. Ceritanya bisa disimpan ke Diary, dan Plus bisa membagikannya ke Linimasa (ibadah tetap pribadi).",
+      "Target Harian berganti nama menjadi Target Jualan.",
+    ],
+  },
   {
     version: "0.29.0",
     date: "2026-12-22",

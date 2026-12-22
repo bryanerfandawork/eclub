@@ -697,6 +697,12 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - `?k=` di `/keuangan` menyaring Riwayat saja. `editOf(t)` di halaman itu menentukan catatan mana yang boleh diubah dan mengisi formulir (`QuickPreset.edit`); talangan/titipan selalu membuka catatan utamanya, bukan pasangannya.
 - Menyimpan: `updateTx` di `actions/finance.ts`. Pindah dana -> `fin_tx_edit_move`, berpasangan -> `fin_tx_edit_pair`, `LINKED_CATS` -> kantong/tanggal/keterangan saja, sisanya update biasa. Jenis transfer baru yang punya ledger harus ditambah di RPC ini.
 
+## Tantangan & kebiasaan satu tempat (22 Des, v0.30.0, tanpa SQL)
+- Kerangka (Ridha): Mimpi = tujuannya, Tantangan = usaha hariannya, kebiasaan tetap = tantangan tanpa batas hari. Anggota baru tidak dipaksa mulai dari tantangan.
+- Menampilkan kebiasaan: SELALU lewat `steadyHabits(habits, tantangan)`; menghitung batas paket: `countHabits`. Jangan menyaring `from_challenge` langsung, karena kebiasaan tetap dari tantangan ibadah tetap bertanda `from_challenge` (`tl_auto_habit` melewatkan baris bertanda ini) dan dikenali dari `challenges.review.kept`.
+- Isian otomatis dari fitur lain: `fillToday` di `actions/challenge.ts`. Tidak pernah menggagalkan fitur asalnya, dan tidak mengubah hari yang sudah terisi (kecuali dzikir yang terus bertambah).
+- Misi harian diam selama ada tantangan; hadiahnya lewat `components/game/reward-row.tsx`. Next SQL = 118.
+
 ## Tantangan tahap 3: evaluasi, PDF, AI (22 Des, v0.27.0, tanpa SQL)
 - `src/lib/challenge-review.ts` murni: `evaluate`, `findings`, `nextPlans`, `reviewText` (untuk AI). Temuan hanya muncul bila datanya cukup. Hitungan "terlewat" mengecualikan `challenges.review.pauses`.
 - Paket: evaluasi & saran = semua, PDF = Plus (`getReviewAccess`), ulasan AI = Pro AI (`ai_coach`, `ai_notes` kind `ulasan_tantangan`, period = id tantangan).

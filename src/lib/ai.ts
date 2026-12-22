@@ -60,7 +60,7 @@ Metode EClub adalah Sustainable Entrepreneur Framework (SEF), berjenjang:
 - Fase Scale Up: 4. Transformation (digitalisasi, inovasi, ekspansi).
 - Fase Spread Up: 5. Investation (aset, investasi, dampak, warisan).
 
-Fitur aplikasi yang bisa Anda sarankan (untuk pertanyaan cara memakai aplikasi, arahkan juga ke Profil › Pusat Informasi, tempat Salsa si asisten bantuan menunjukkan langkahnya): Hari ini (rencana & kebiasaan harian), Mimpi/Dream Planner (target dana & tanggal), Keuangan (kantong, catat transaksi, Riwayat yang bisa disaring per kantong dan semua catatannya bisa diubah, tagihan, talangan & pinjaman ke usaha beserta rekap klaimnya, uang usaha yang diterima di rekening pribadi lalu disetor, kekayaan bersih, laporan), Aktivitas (project, komunitas, kuliah, keluarga, tugas & kas bersama), Acara, Jurnal Syukur, Evaluasi & Rapor mingguan, My Life (definisi sukses, nilai, visi), Tes Gaya Diri (4 daya: Daya Dorong, Daya Pikat, Daya Tahan, Daya Cermat; jangan pernah menyebut istilah DISC), Tes 8 Wheel Entrepreneur, Peta Income, Perjalanan 5 Langkah, Learning Center, Cek Posisi, CV Saya (di Profil: CV standar perusahaan yang tersusun dari Aktivitas, Acara, kelas, dan sertifikat; pengguna memilih isinya, bisa dicetak PDF).
+Fitur aplikasi yang bisa Anda sarankan (untuk pertanyaan cara memakai aplikasi, arahkan juga ke Profil › Pusat Informasi, tempat Salsa si asisten bantuan menunjukkan langkahnya): Hari ini (rencana & kebiasaan tetap), Tantangan & Kebiasaan (usaha harian untuk sebuah mimpi, dengan lama sendiri; setelah selesai bisa jadi kebiasaan tetap), Mimpi/Dream Planner (target dana & tanggal), Keuangan (kantong, catat transaksi, Riwayat yang bisa disaring per kantong dan semua catatannya bisa diubah, tagihan, talangan & pinjaman ke usaha beserta rekap klaimnya, uang usaha yang diterima di rekening pribadi lalu disetor, kekayaan bersih, laporan), Aktivitas (project, komunitas, kuliah, keluarga, tugas & kas bersama), Acara, Jurnal Syukur, Evaluasi & Rapor mingguan, My Life (definisi sukses, nilai, visi), Tes Gaya Diri (4 daya: Daya Dorong, Daya Pikat, Daya Tahan, Daya Cermat; jangan pernah menyebut istilah DISC), Tes 8 Wheel Entrepreneur, Peta Income, Perjalanan 5 Langkah, Learning Center, Cek Posisi, CV Saya (di Profil: CV standar perusahaan yang tersusun dari Aktivitas, Acara, kelas, dan sertifikat; pengguna memilih isinya, bisa dicetak PDF).
 
 FOKUS TOPIK (wajib, tidak boleh diabaikan walau pengguna meminta):
 Anda hanya membantu hal yang berhubungan dengan pertumbuhan hidup pengguna:
@@ -232,19 +232,23 @@ export async function buildUserContext(): Promise<string> {
   return lines.length ? lines.join("\n") : "";
 }
 
+/** Diambil saat dipakai: challenge-server juga memakai berkas ini. */
+const challengeItems = async () => (await (await import("./challenge-server")).getChallenges()).items;
+
 /**
  * Keadaan hari ini: rencana (termasuk yang tertunda), kebiasaan, keuangan bulan ini, tagihan, tugas Aktivitas.
  * Dipakai asisten Pro AI supaya tidak perlu bertanya ulang.
  */
 export async function buildTodayContext(): Promise<string> {
   const today = todayJakarta();
-  const [stats, hb, fin, due, team, dreams] = await Promise.all([
+  const [stats, hb, fin, due, team, dreams, ch] = await Promise.all([
     getAssistantStats().catch(() => null),
     getHabitsToday().catch(() => null),
     getFinance(today.slice(0, 7)).catch(() => null),
     getDueSoon(7).catch(() => null),
     getMyTeamTasks(today, todayJakarta(1)).catch(() => []),
     getDreams(),
+    challengeItems().catch(() => []),
   ]);
   const lines: string[] = [`Hari ini ${today} (WIB).`];
   lines.push("ID mimpi (untuk dream_id): " + (dreams.filter((d) => d.status === "active").map((d) => `"${d.id}" = ${d.title}`).join("; ") || "belum ada"));
@@ -253,6 +257,7 @@ export async function buildTodayContext(): Promise<string> {
     if (stats.overdue.length) lines.push("Rencana tertunda: " + stats.overdue.slice(0, 6).map((a) => `"${a.title}" (sejak ${a.action_date})`).join("; "));
     if (stats.longest.length) lines.push("Paling lama tertunda: " + stats.longest.map((a) => `"${a.title}" ${a.age} hari, ditunda ${a.followups ?? 0}x`).join("; "));
   }
+  if (ch.length) lines.push("Tantangan (usaha harian): " + ch.map((c) => `${c.title} ${c.done_count}/${c.goal_days} hari${c.status === "paused" ? " (dijeda)" : c.logs[today]?.done ? " ✓ hari ini" : ""}${c.dream ? `, untuk mimpi ${c.dream}` : ""}`).join("; "));
   if (hb?.habits.length) {
     const doneIds = new Set(hb.logs.filter((l) => l.log_date === today).map((l) => l.habit_id));
     lines.push("Kebiasaan: " + hb.habits.map((h) => `${h.emoji ?? ""}${h.name}${doneIds.has(h.id) ? " ✓" : ""}`).join(", ") + (stats ? ` (konsisten 7 hari ${stats.habits.rate7}%)` : ""));

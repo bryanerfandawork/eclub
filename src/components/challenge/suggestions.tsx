@@ -8,8 +8,8 @@ import { CATS, CAT_KEYS, FAITHS, TEMPLATES, describe, durLabel, type ChallengeCa
 const LS = "eclub_fokus_iman";
 
 /** Pilihan siap pakai per kategori. Ibadah dipilah per keyakinan (pilihan terakhir diingat di HP). */
-export function Suggestions({ active, dream }: { active: string[]; /** Dibuka dari halaman mimpi: langsung tersambung. */ dream?: string }) {
-  const [cat, setCat] = useState<ChallengeCat>("ibadah");
+export function Suggestions({ active, dream, first }: { active: string[]; /** Kategori yang dibuka lebih dulu. */ first?: ChallengeCat; /** Dibuka dari halaman mimpi: langsung tersambung. */ dream?: string }) {
+  const [cat, setCat] = useState<ChallengeCat>(first ?? "ibadah");
   const [faith, setFaith] = useState<Faith>("islam");
   useEffect(() => {
     try {

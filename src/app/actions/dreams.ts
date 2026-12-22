@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "./auth";
+import { addSavingToChallenge } from "./challenge";
 import { getLimit, UPGRADE_HINT } from "@/lib/plans";
 import { EMERGENCY_CAT } from "@/lib/types";
 
@@ -119,6 +120,7 @@ export async function updateSaved(_: FormState, formData: FormData): Promise<For
     .update({ saved_amount: Number(dream.saved_amount) + add })
     .eq("id", id);
   if (error) return { error: "Gagal menyimpan. Coba lagi." };
+  await addSavingToChallenge(add);
   revalidateDreams(id);
   return { message: "Tabungan diperbarui." };
 }

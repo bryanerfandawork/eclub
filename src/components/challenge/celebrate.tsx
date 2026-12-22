@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { closeChallenge } from "@/app/actions/challenge";
@@ -15,14 +16,16 @@ export function Celebrate({ c, a, first, maxDays, others, onDone }: { c: Challen
   const router = useRouter();
   const [feel, setFeel] = useState<number | null>(null);
   const [impact, setImpact] = useState("");
+  const [full, setFull] = useState("");
   const [pending, start] = useTransition();
   const goal = nextGoal(c.goal_days);
   const canExtend = maxDays === null || goal <= maxDays;
   const go = (next: "extend" | "habit" | "end") =>
     start(async () => {
       const r = await closeChallenge(c.id, { next, goal, feel, impact }).catch(() => ({ ok: false, error: "Koneksi terputus. Coba lagi." }) as Awaited<ReturnType<typeof closeChallenge>>);
+      if (!r.ok && r.full) return setFull(r.error ?? "");
       if (!r.ok) return toast(r.error ?? "Coba lagi sebentar.", "error");
-      toast(next === "extend" ? `Lanjut ke ${durLabel(goal)}. Hitunganmu diteruskan!` : next === "habit" ? "Sekarang jadi kebiasaan harianmu 🌱" : "Tersimpan di riwayat. Ini evaluasinya.");
+      toast(next === "extend" ? `Lanjut ke ${durLabel(goal)}. Hitunganmu diteruskan!` : next === "habit" ? "Sekarang jadi kebiasaan tetapmu 🌱" : "Tersimpan di riwayat. Ini evaluasinya.");
       onDone();
       if (next !== "extend") router.push(`/tantangan/${c.id}#evaluasi`);
       router.refresh();
@@ -58,15 +61,24 @@ export function Celebrate({ c, a, first, maxDays, others, onDone }: { c: Challen
         </label>
       </div>
       <div className="mt-4 space-y-2">
-        {canExtend && (
-          <button type="button" data-no-busy disabled={pending} onClick={() => go("extend")} className="w-full rounded-2xl bg-gold py-3.5 text-base font-extrabold text-brand-deep disabled:opacity-60">
-            Lanjut sampai {durLabel(goal)}
-          </button>
+        <button type="button" data-no-busy disabled={pending} onClick={() => go("habit")} className="w-full rounded-2xl bg-gold py-3 text-base font-extrabold text-brand-deep disabled:opacity-60">
+          Jadikan kebiasaan tetap
+          <span className="block text-xs font-semibold opacity-75">Tanpa batas hari, cukup dicentang di Hari ini</span>
+        </button>
+        {full && (
+          <p className="rounded-2xl bg-white/10 px-4 py-3 text-left text-sm">
+            {full}{" "}
+            <Link href="/tantangan#kebiasaan" onClick={onDone} className="font-semibold text-gold underline">
+              Atur kebiasaan
+            </Link>
+          </p>
         )}
-        <div className="grid grid-cols-2 gap-2">
-          <button type="button" data-no-busy disabled={pending} onClick={() => go("habit")} className="rounded-2xl bg-white/15 py-3 text-sm font-bold disabled:opacity-60">
-            Jadikan kebiasaan
-          </button>
+        <div className={`grid gap-2 ${canExtend ? "grid-cols-2" : ""}`}>
+          {canExtend && (
+            <button type="button" data-no-busy disabled={pending} onClick={() => go("extend")} className="rounded-2xl bg-white/15 py-3 text-sm font-bold disabled:opacity-60">
+              Lanjut sampai {durLabel(goal)}
+            </button>
+          )}
           <button type="button" data-no-busy disabled={pending} onClick={() => go("end")} className="rounded-2xl bg-white/15 py-3 text-sm font-bold disabled:opacity-60">
             Cukup sampai di sini
           </button>

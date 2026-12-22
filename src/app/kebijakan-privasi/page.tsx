@@ -28,7 +28,7 @@ export default function PrivacyPage() {
           h: "Untuk apa data digunakan",
           p: [
             [
-              "Menjalankan fitur EClub, seperti menghitung target harian, menampilkan progres, dan merekomendasikan kelas sesuai tahap Anda.",
+              "Menjalankan fitur EClub, seperti menghitung target jualan, menampilkan progres, dan merekomendasikan kelas sesuai tahap Anda.",
               "Mengirim notifikasi yang Anda setujui: penyemangat pagi, konfirmasi pembayaran, pengingat jadwal, perpanjangan, dan ucapan ulang tahun.",
               "Menginformasikan event di kota tempat Anda tinggal.",
               "Memproses pembayaran, kupon, dan komisi affiliate. Pembayaran QRIS diproses oleh mitra pembayaran kami (Mutasiku); EClub hanya mengirim nomor pesanan dan nominal, tanpa data pribadi Anda.",

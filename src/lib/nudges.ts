@@ -28,7 +28,7 @@ export const EVENING: [string, string][] = [
   ["Ding dong! 🔔", "Pengingat ramah: 30 detik untuk mencatat hari ini, kalau Anda sempat."],
   ["Bisnis sehat dimulai dari catatan 🩺", "Penjualan hari ini berapa? Catat di Keuangan biar laba ruginya jelas."],
   ["Spark-nya jangan redup ✨", "Lihat lagi impian Anda malam ini. Masih semangat, kan?"],
-  ["Satu langkah lagi menuju target 🚶", "Cek Target Harian Anda. Hari ini sudah tercapai?"],
+  ["Satu langkah lagi menuju target 🚶", "Cek Target Jualan Anda. Hari ini sudah tercapai?"],
   ["Ayo tutup hari dengan manis 🍯", "Centang aksi, tulis syukur, lalu istirahat dengan tenang."],
   ["Hai, pejuang! 💪", "Capek itu tanda Anda bergerak. Catat gerakannya di EClub."],
   ["Abadikan hari ini 🕰️", "Satu kalimat syukur atau satu centang sudah cukup untuk menandai hari ini."],

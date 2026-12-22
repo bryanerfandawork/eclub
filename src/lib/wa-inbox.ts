@@ -1,3 +1,4 @@
+import { steadyHabits } from "./challenge";
 import "server-only";
 import { challengeBrief } from "./challenge-remind";
 import { plainTitle, proofKindOf } from "./proof";
@@ -286,12 +287,13 @@ export async function morningBrief(admin: Admin, uid: string, name: string): Pro
   const today = todayJakarta();
   const start = new Date(`${today}T00:00:00+07:00`).toISOString();
   const end = new Date(`${todayJakarta(1)}T00:00:00+07:00`).toISOString();
-  const [items, { data: hb }, { data: own }, { data: gs }, tantangan] = await Promise.all([
+  const [items, { data: hb }, { data: own }, { data: gs }, tantangan, live] = await Promise.all([
     openItems(admin, uid),
     admin.from("habits").select("*").eq("user_id", uid).eq("archived", false),
     admin.from("agenda").select("id, title, starts_at, all_day").eq("owner_id", uid).gte("starts_at", start).lt("starts_at", end),
     admin.from("agenda_guests").select("agenda_id, status").eq("user_id", uid).neq("status", "declined"),
     challengeBrief(admin, uid).catch(() => [] as string[]),
+    liveChallenges(admin, uid),
   ]);
   type Ag = { id: string; title: string; starts_at: string; all_day: boolean };
   let agenda = (own ?? []) as Ag[];
@@ -302,7 +304,7 @@ export async function morningBrief(admin: Admin, uid: string, name: string): Pro
   }
   agenda.sort((a, b) => a.starts_at.localeCompare(b.starts_at));
   // Kebiasaan milik Tantangan tampil di bagian Tantangan, tidak diulang di sini.
-  const habits = ((hb ?? []) as { name: string; emoji: string; from_challenge?: boolean }[]).filter((h) => !h.from_challenge);
+  const habits = steadyHabits((hb ?? []) as { id: string; name: string; emoji: string; from_challenge?: boolean }[], live);
   const todays = items.filter((x) => !x.late);
   const late = items.filter((x) => x.late);
   const jam = (iso: string) => new Date(iso).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
@@ -330,14 +332,20 @@ export async function morningBrief(admin: Admin, uid: string, name: string): Pro
   return parts.join("\n\n");
 }
 
+/** Tantangan yang belum ditutup, untuk memilah mana yang sudah jadi kebiasaan tetap. */
+async function liveChallenges(admin: Admin, uid: string) {
+  const { data } = await admin.from("challenges").select("habit_id, status").eq("user_id", uid).or("status.in.(active,paused),and(status.eq.done,celebrated_at.is.null)");
+  return (data ?? []) as { habit_id: string | null; status: string }[];
+}
+
 async function kebiasaan(admin: Admin, who: Who, body: string): Promise<string> {
-  const { data } = await admin.from("habits").select("*").eq("user_id", who.id).eq("archived", false);
+  const [{ data }, live] = await Promise.all([admin.from("habits").select("*").eq("user_id", who.id).eq("archived", false), liveChallenges(admin, who.id)]);
   const habits = (data ?? []) as { id: string; name: string; emoji: string; from_challenge?: boolean }[];
-  if (!habits.length) return `Anda belum punya kebiasaan harian. Atur dulu di sini: ${SITE()}/rutinitas`;
+  if (!habits.length) return `Anda belum punya kebiasaan harian. Atur dulu di sini: ${SITE()}/tantangan#kebiasaan`;
   const q = body.toLowerCase().trim();
   const names = habits.map((h) => `${h.emoji} ${h.name}`).join("\n");
   if (!q) return `Kebiasaan Anda:\n${names}\n\nBalas *centang* + nama kebiasaannya, contoh: *centang ${habits[0].name.toLowerCase()}*`;
-  const pick = /^semua$/.test(q) ? habits.filter((h) => !h.from_challenge) : habits.filter((h) => h.name.toLowerCase().includes(q) || q.includes(h.name.toLowerCase()));
+  const pick = /^semua$/.test(q) ? steadyHabits(habits, live) : habits.filter((h) => h.name.toLowerCase().includes(q) || q.includes(h.name.toLowerCase()));
   if (!pick.length) return `Tidak ketemu kebiasaan "${short(body, 30)}". Kebiasaan Anda:\n${names}`;
   const today = todayJakarta();
   const { error } = await admin.from("habit_logs").upsert(pick.map((h) => ({ habit_id: h.id, user_id: who.id, log_date: today })), { onConflict: "habit_id,log_date", ignoreDuplicates: true });

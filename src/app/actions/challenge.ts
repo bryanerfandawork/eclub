@@ -6,12 +6,12 @@ import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/me";
 import { getLimit } from "@/lib/plans";
 import { todayJakarta } from "@/lib/format";
-import { REVIEW_AI_KIND, getChallengeLimits, getChallenges } from "@/lib/challenge-server";
+import { REVIEW_AI_KIND, countHabits, getChallengeLimits, getChallenges } from "@/lib/challenge-server";
 import { CAT_KEYS, EMPTY_LOG, MAX_DAYS, addDays, goalFrom, isDone, isPrayer, isTime, BEFORE, templateOf, type Challenge, type ChallengeCat, type ChallengeKind, type Remind, type Slot } from "@/lib/challenge";
 import type { Pause, Review } from "@/lib/challenge-review";
 import { nearestRegency, posOfRegency } from "@/lib/regency-pos";
 
-export type ChallengeResult = { ok: boolean; error?: string; id?: string; done?: boolean; count?: number; finished?: boolean };
+export type ChallengeResult = { ok: boolean; error?: string; id?: string; done?: boolean; count?: number; finished?: boolean; /** Batas kebiasaan paket penuh. */ full?: boolean };
 
 const DEMO: ChallengeResult = { ok: false, error: "Mode demo: data belum bisa disimpan." };
 const FAIL: ChallengeResult = { ok: false, error: "Belum tersimpan. Coba lagi sebentar." };
@@ -116,7 +116,7 @@ export async function createChallenge(i: NewChallenge): Promise<ChallengeResult>
   ]);
   if (hErr) return notReady(hErr.message);
   const busy = new Set(((used ?? []) as { habit_id: string | null }[]).map((x) => x.habit_id));
-  const same = ((mine ?? []) as { id: string; name: string; from_challenge: boolean }[]).find((h) => !h.from_challenge && !busy.has(h.id) && h.name.trim().toLowerCase() === title.toLowerCase());
+  const same = ((mine ?? []) as { id: string; name: string; from_challenge: boolean }[]).find((h) => !busy.has(h.id) && h.name.trim().toLowerCase() === title.toLowerCase());
   let habit = same?.id ?? null;
   if (!habit) {
     const { data, error } = await db.from("habits").insert({ name: title, emoji, dream_id: dream, from_challenge: true }).select("id").single();
@@ -225,9 +225,11 @@ export async function easeChallenge(id: string, v: { target?: number; title?: st
   return { ok: true };
 }
 
-/** Kebiasaan khusus tantangan tidak dipantau lagi (riwayat centang tetap ada). */
+/** Kebiasaan khusus tantangan tidak dipantau lagi (riwayat centang tetap ada). Yang sudah pernah dijadikan kebiasaan tetap tidak disentuh. */
 const releaseHabit = async (db: Db, habit: string | null) => {
-  if (habit) await db.from("habits").update({ archived: true }).eq("id", habit).eq("from_challenge", true);
+  if (!habit) return;
+  const { count, error } = await db.from("challenges").select("id", { count: "exact", head: true }).eq("habit_id", habit).eq("review->>kept", "true");
+  if (!error && !count) await db.from("habits").update({ archived: true }).eq("id", habit).eq("from_challenge", true);
 };
 
 /** Hentikan. Riwayat tetap tersimpan. */
@@ -279,7 +281,7 @@ export async function restartChallenge(id: string): Promise<ChallengeResult> {
 export async function closeChallenge(id: string, i: { next: "extend" | "habit" | "end"; goal?: number; target?: number; feel?: number | null; impact?: string }): Promise<ChallengeResult> {
   if (isDemoMode) return DEMO;
   const db = await createClient();
-  const { data: c, error } = await db.from("challenges").select("id, kind, goal_days, habit_id, review, finished_at").eq("id", id).eq("status", "done").is("celebrated_at", null).maybeSingle();
+  const { data: c, error } = await db.from("challenges").select("id, kind, category, title, emoji, dream_id, goal_days, habit_id, review, finished_at").eq("id", id).eq("status", "done").is("celebrated_at", null).maybeSingle();
   if (error) return notReady(error.message);
   if (!c) return { ok: false, error: "Tantangan ini sudah ditutup." };
   const now = new Date().toISOString();
@@ -297,16 +299,23 @@ export async function closeChallenge(id: string, i: { next: "extend" | "habit" |
     const ended = new Date(c.finished_at ?? now).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
     patch.review = withPause(review, { from: addDays(ended, 1), to: todayJakarta(1) });
     if (c.kind === "number" && Number(i.target) > 0 && Number(i.target) <= 1_000_000_000) patch.target = Number(i.target);
-  } else if (i.next === "habit" && c.habit_id) {
+  } else if (i.next === "habit") {
     const limit = await getLimit("habits");
-    if (limit !== null) {
-      const { count } = await db.from("habits").select("id", { count: "exact", head: true }).eq("archived", false).eq("from_challenge", false);
-      if ((count ?? 0) >= limit) return { ok: false, error: `Paket Gratis bisa memantau ${limit} kebiasaan. Arsipkan salah satu dulu, atau buka Plus untuk tanpa batas.` };
-    }
+    const { data: h } = c.habit_id ? await db.from("habits").select("id, from_challenge, archived").eq("id", c.habit_id).maybeSingle() : { data: null };
+    // Kebiasaan yang memang sudah ada sebelum tantangan (from_challenge = false) sudah terhitung, jadi tidak diperiksa lagi.
+    const fresh = !h || h.archived || h.from_challenge;
+    if (limit !== null && fresh && (await countHabits(db)) >= limit) return { ok: false, full: true, error: `Paket Gratis bisa memantau ${limit} kebiasaan tetap. Arsipkan salah satu dulu, atau buka Plus untuk tanpa batas.` };
+    // Ibadah tetap bertanda from_challenge: momen otomatis Linimasa melewatkan baris bertanda ini.
+    const mark = { from_challenge: c.category === "ibadah", archived: false };
+    const saved = h
+      ? await db.from("habits").update(mark).eq("id", h.id)
+      : await db.from("habits").insert({ name: c.title, emoji: c.emoji, dream_id: c.dream_id, ...mark }).select("id").single();
+    if (saved.error) return notReady(saved.error.message);
+    if (!h && saved.data) patch.habit_id = (saved.data as unknown as { id: string }).id;
+    patch.review = { ...review, kept: true };
   }
   const up = await db.from("challenges").update(patch).eq("id", id);
   if (up.error) return notReady(up.error.message);
-  if (i.next === "habit" && c.habit_id) await db.from("habits").update({ from_challenge: false }).eq("id", c.habit_id);
   if (i.next === "end") await releaseHabit(db, c.habit_id);
   refreshPages();
   return { ok: true };
@@ -352,17 +361,41 @@ export async function repeatChallenge(id: string, i: { days: number; target?: nu
   });
 }
 
-/** Dzikir dari Game Doa & Afirmasi ikut menambah hitungan tantangan dzikir hari ini. Tidak pernah menggagalkan permainan. */
-export async function addDzikirToChallenge(said: number): Promise<void> {
-  if (isDemoMode || !(said > 0)) return;
+/**
+ * Isian dari fitur lain mengisi tantangan yang sama, supaya tidak menulis dua kali: dzikir di Game Doa, tabungan mimpi,
+ * laporan uang, dan pelajaran yang selesai. Yang hari ini sudah terisi dibiarkan. Tidak pernah menggagalkan fitur asalnya.
+ */
+async function fillToday(tpl: "dzikir" | "nabung" | "catat_uang" | "kelas", add?: number, evenDone = false): Promise<void> {
+  if (isDemoMode) return;
   try {
     const db = await createClient();
     const today = todayJakarta();
-    const { data: c } = await db.from("challenges").select("id").eq("tpl", "dzikir").eq("status", "active").limit(1).maybeSingle();
+    const { data: c } = await db.from("challenges").select("id").eq("tpl", tpl).eq("status", "active").limit(1).maybeSingle();
     if (!c) return;
-    const { data: l } = await db.from("challenge_logs").select("value").eq("challenge_id", c.id).eq("log_date", today).maybeSingle();
-    await logChallenge({ id: c.id, date: today, value: Number(l?.value ?? EMPTY_LOG.value ?? 0) + Math.min(1000, Math.round(said)) });
+    const { data: l } = await db.from("challenge_logs").select("value, done").eq("challenge_id", c.id).eq("log_date", today).maybeSingle();
+    if (l?.done && !evenDone) return;
+    await logChallenge(add ? { id: c.id, date: today, value: Number(l?.value ?? 0) + add } : { id: c.id, date: today, done: true });
   } catch {}
+}
+
+/** Dzikir dari Game Doa & Afirmasi ikut menambah hitungan tantangan dzikir hari ini. */
+export async function addDzikirToChallenge(said: number): Promise<void> {
+  if (said > 0) await fillToday("dzikir", Math.min(1000, Math.round(said)), true);
+}
+
+/** Menabung untuk mimpi di Keuangan = tantangan "Nabung setiap hari" ikut terisi. */
+export async function addSavingToChallenge(amount: number): Promise<void> {
+  if (amount > 0) await fillToday("nabung", Math.round(amount));
+}
+
+/** Laporan uang hari ini lengkap = tantangan "Catat semua pengeluaran" ikut tercentang. */
+export async function markMoneyChallenge(): Promise<void> {
+  await fillToday("catat_uang");
+}
+
+/** Satu pelajaran selesai = tantangan "Belajar 15 menit" ikut tercentang. */
+export async function markLessonChallenge(): Promise<void> {
+  await fillToday("kelas");
 }
 
 /** Nyalakan / matikan / ubah jam pengingat satu tantangan. */

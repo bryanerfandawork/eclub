@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
 import { AI_SMART, aiConfigured, aiQuota, buildTodayContext, buildUserContext, chargeAi, outOfCredit, recordUsage, systemPrompt } from "@/lib/ai";
 import { todayJakarta } from "@/lib/format";
+import { getChallengeWeek } from "@/lib/challenge-server";
 import type { RaporAi } from "@/lib/ai-actions";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
@@ -40,11 +41,12 @@ const SCHEMA = {
 
 async function weekData(supabase: Awaited<ReturnType<typeof createClient>>) {
   const from = todayJakarta(-6);
-  const [daily, habits, gr, tx] = await Promise.all([
+  const [daily, habits, gr, tx, week] = await Promise.all([
     supabase.from("daily_actions").select("title, action_date, done, status, followups").gte("action_date", from).lte("action_date", todayJakarta()).limit(200),
     supabase.from("habit_logs").select("log_date").gte("log_date", from),
     supabase.from("gratitude_entries").select("entry_date, items, mood").gte("entry_date", from),
     supabase.from("fin_transactions").select("kind, amount, category, wallet").gte("tx_date", from).is("book_id", null).limit(500),
+    getChallengeWeek(),
   ]);
   const d = (daily.data ?? []) as { title: string; done: boolean; status?: string; followups?: number }[];
   const done = d.filter((x) => x.done).map((x) => x.title);
@@ -58,6 +60,7 @@ async function weekData(supabase: Awaited<ReturnType<typeof createClient>>) {
     `Rencana selesai (${done.length}): ${done.slice(0, 20).join("; ") || "-"}`,
     `Rencana belum selesai (${open.length}): ${open.slice(0, 15).join("; ") || "-"}`,
     `Centang kebiasaan: ${(habits.data ?? []).length}x dalam 7 hari.`,
+    `Tantangan (usaha harian): ${week.map((w) => `${w.title} ${w.done}/${w.days} hari terjadwal minggu ini, total ${w.total}/${w.goal}`).join("; ") || "-"}`,
     `Jurnal syukur: ${(gr.data ?? []).length} hari. ${((gr.data ?? []) as { items: string[] }[]).flatMap((g) => g.items).slice(0, 8).join("; ")}`,
     `Uang pribadi minggu ini: masuk Rp${t.filter((x) => x.kind === "in").reduce((n, x) => n + Number(x.amount), 0)}, keluar Rp${out.reduce((n, x) => n + Number(x.amount), 0)}. Per kategori: ${[...byCat.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${k} Rp${v}`).join(", ") || "-"}`,
   ].join("\n");

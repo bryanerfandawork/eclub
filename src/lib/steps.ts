@@ -34,7 +34,7 @@ export const STEPS: Step[] = [
       { key: "finance", label: "Catat 1 uang masuk atau keluar", href: "/keuangan", min: 1 },
       { key: "work", label: "Buat 1 aktivitas (sendiri atau tim)", href: "/tim", min: 2 },
       { key: "biz", label: "Siapkan usaha Anda", href: "/bisnis", min: 3 },
-      { key: "challenge", label: "Mulai 1 tantangan", href: "/tantangan/baru", min: 1 },
+      { key: "challenge", label: "Mulai 1 tantangan atau kebiasaan", href: "/tantangan", min: 1 },
     ],
   },
   {
@@ -67,7 +67,7 @@ export const LATER: LaterGroup[] = [
     why: "Supaya mimpi punya angka, tanggal, dan langkah harian.",
     items: [
       { key: "dream_num", label: "Beri angka & tanggal pada mimpi", href: "/goals", min: 2, why: "EClub menghitung berapa yang perlu disisihkan per bulan." },
-      { key: "rutinitas", label: "Kebiasaan & aktivitas harian", href: "/rutinitas", min: 3, why: "Jadi pengingat harian dan makanan Teman Tumbuh." },
+      { key: "rutinitas", label: "Aktivitas & kebiasaan", href: "/rutinitas", min: 3, why: "Jadi pengingat harian dan makanan Teman Tumbuh." },
       { key: "life", label: "Definisi sukses & nilai hidup", href: "/my-life", min: 3, why: "Pegangan saat harus memilih prioritas." },
     ],
   },
@@ -98,7 +98,7 @@ export const LATER: LaterGroup[] = [
     why: "Mimpi diterjemahkan jadi rencana penghasilan.",
     items: [
       { key: "plan", label: "Tentukan rencana income", href: "/rencana", min: 4, why: "Dari mana uang untuk mimpi akan datang." },
-      { key: "target", label: "Pecah mimpi jadi target harian", href: "/target", min: 3, why: "Berapa yang perlu dijual setiap hari." },
+      { key: "target", label: "Pecah mimpi jadi target jualan", href: "/target", min: 3, why: "Berapa yang perlu dijual setiap hari." },
       { key: "rekap", label: "Rekap & rekomendasi untuk Anda", href: "/rekap", min: 2, why: "Semua isian dalam satu halaman + saran kelas." },
     ],
   },

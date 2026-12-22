@@ -9,7 +9,7 @@ import { CATS, DAY_SHORT, DURATIONS, FEELS, addDays, durLabel, fmtVal, isPrayer,
  */
 
 export type Pause = { from: string; to: string | null };
-export type Review = { feel_after?: number | null; impact?: string | null; plan?: string | null; pauses?: Pause[] };
+export type Review = { feel_after?: number | null; impact?: string | null; plan?: string | null; pauses?: Pause[]; /** Sudah dijadikan kebiasaan tetap. */ kept?: boolean };
 export type ReviewLog = { log_date: string; done: boolean; value: number | null; slots: string[]; feel: number | null; note: string | null };
 type C = Omit<Challenge, "logs">;
 
@@ -155,6 +155,11 @@ export function headline(e: Evaluation, c: C) {
   if (c.status === "done") return e.pct >= 90 ? "Luar biasa teratur. Kamu menepati janjimu sendiri." : "Kamu sampai di tujuan, dan hari yang terlewat tidak menghentikanmu.";
   if (c.status === "stopped") return e.done ? `${e.done} hari itu tetap milikmu. Pengalaman ini jadi bekal untuk yang berikutnya.` : "Belum sempat berjalan, dan itu tidak apa-apa. Kamu bisa memilih waktu yang lebih pas.";
   return e.pct >= 80 ? "Sejauh ini sangat teratur. Teruskan, ya." : e.pct >= 50 ? "Kamu terus kembali, dan itu yang terpenting." : "Setiap hari yang terisi tetap berarti. Yuk lihat apa yang bisa dibuat lebih mudah.";
+}
+
+/** Cerita singkat dari satu tantangan, untuk disimpan ke Diary atau dibagikan sendiri. Catatan harian dan janji tidak ikut. */
+export function storyOf(c: Pick<C, "emoji" | "title" | "done_count">, review: Review) {
+  return [`${c.emoji} ${c.title}: ${c.done_count} hari sudah kujalani.`, review.impact ? `Yang terasa berubah: ${review.impact}` : "", review.plan ? `Selanjutnya: ${review.plan}` : ""].filter(Boolean).join("\n");
 }
 
 /** Ringkasan teks untuk AI (tanpa nama anggota). */

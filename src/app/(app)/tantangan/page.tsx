@@ -6,21 +6,73 @@ import { DeletePast } from "@/components/challenge/delete-past";
 import { getDreams } from "@/lib/data";
 import { PageHeader } from "@/components/ui";
 import { getChallengeLimits, getChallenges, getPastChallenges } from "@/lib/challenge-server";
-import { dateLong } from "@/lib/challenge";
+import { TEMPLATES, catOfDream, countedHabits, dateLong, steadyHabits } from "@/lib/challenge";
+import { AddHabit, HabitRow } from "@/app/(app)/rutinitas/client";
+import { getHabitsToday } from "@/lib/assistant";
+import { assistantConfig } from "@/lib/assistant-config";
+import { todayJakarta } from "@/lib/format";
+import { getLimit, getSettings } from "@/lib/plans";
 
-export const metadata = { title: "Tantangan" };
+export const metadata = { title: "Tantangan & kebiasaan" };
 
-/** Tantangan (SQL 116): yang berjalan, pilihan siap pakai, buat sendiri, dan riwayat. */
+/** Satu tempat untuk Tantangan (ada batas harinya, SQL 116) dan kebiasaan tetap (tanpa batas hari): berjalan, tetap, pilihan baru, riwayat. */
 export default async function TantanganPage({ searchParams }: { searchParams: Promise<{ mimpi?: string }> }) {
-  const [st, lim, past, dream] = await Promise.all([getChallenges(), getChallengeLimits(), getPastChallenges(), searchParams.then(async (s) => (s.mimpi ? ((await getDreams()).find((d) => d.id === s.mimpi) ?? null) : null))]);
+  const [st, lim, past, dreams, hb, habitLimit, settings, sp] = await Promise.all([getChallenges(), getChallengeLimits(), getPastChallenges(), getDreams(), getHabitsToday(), getLimit("habits"), getSettings(), searchParams]);
+  const dream = sp.mimpi ? (dreams.find((d) => d.id === sp.mimpi) ?? null) : null;
+  const today = todayJakarta();
+  const habits = steadyHabits(hb.habits, st.items);
+  const doneToday = new Set(hb.logs.filter((l) => l.log_date === today).map((l) => l.habit_id));
+  const counted = countedHabits(hb.habits, st.items).length;
+  const habitFull = habitLimit !== null && counted >= habitLimit;
+  const activeDreams = dreams.filter((d) => d.status === "active").map((d) => ({ id: d.id, title: d.title }));
+  /** Kebiasaan yang sudah ada bisa dijadikan tantangan: centangnya diteruskan (nama yang sama memakai baris yang sama). */
+  const toChallenge = (h: { name: string; emoji: string; dream_id?: string | null }) => {
+    const m = h.dream_id ? `&m=${h.dream_id}` : "";
+    const t = TEMPLATES.find((x) => x.title.toLowerCase() === h.name.trim().toLowerCase());
+    return !st.ready ? null : t ? `/tantangan/baru?t=${t.key}${m}` : lim.custom ? `/tantangan/baru?n=${encodeURIComponent(h.name)}&e=${encodeURIComponent(h.emoji)}${m}` : null;
+  };
   const running = st.items.filter((c) => c.status === "active").length;
   const full = lim.max !== null && running >= lim.max;
+  const steady = (
+    <section id="kebiasaan" className="scroll-mt-24">
+      <div className="flex items-end justify-between gap-2">
+        <h2 className="text-lg font-bold text-heading">Kebiasaan tetap</h2>
+        {habitLimit !== null && (
+          <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-muted">
+            {counted} dari {habitLimit}
+          </span>
+        )}
+      </div>
+      <p className="mt-1 text-sm text-muted">Tidak ada batas hari, cukup dicentang. Tantangan yang selesai bisa dilanjutkan di sini.</p>
+      {habits.length > 0 && (
+        <ul className="mt-3 space-y-2">
+          {habits.map((h) => (
+            <HabitRow key={h.id} habit={{ id: h.id, name: h.name, emoji: h.emoji, dream_id: h.dream_id }} dreams={activeDreams} done={doneToday.has(h.id)} today={today} challenge={toChallenge(h)} />
+          ))}
+        </ul>
+      )}
+      {habitFull ? (
+        <p className="mt-3 rounded-2xl border border-gold/40 bg-gold-soft/50 px-4 py-3 text-sm text-heading">
+          Paketmu bisa memantau <b>{habitLimit} kebiasaan tetap</b>. Mau ganti? Arsipkan salah satu, atau{" "}
+          <Link href="/fitur-plus" className="font-semibold text-brand underline">
+            naikkan paket
+          </Link>
+          .
+        </p>
+      ) : (
+        <AddHabit key={habits.length ? "ada" : "kosong"} closed existing={habits.map((h) => h.name)} dreams={activeDreams} ideas={assistantConfig(settings).habitIdeas} />
+      )}
+    </section>
+  );
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader eyebrow="Tantangan" title="Pilih satu, jalani setiap hari" desc="Pilih yang ingin dibiasakan, tentukan lamanya sendiri. Setiap EClub dibuka, yang tampil lebih dulu hanya yang perlu kamu lakukan saat itu." />
+      <PageHeader eyebrow="Tantangan & kebiasaan" title="Pilih satu, jalani setiap hari" desc="Mimpi adalah tujuannya, tantangan adalah usaha hariannya. Tentukan lamanya sendiri. Setelah selesai, tantanganmu bisa menjadi kebiasaan tetap." />
 
       {!st.ready ? (
-        <section className="card p-5 text-sm text-muted">Tantangan aktif setelah admin menjalankan SQL 116.</section>
+        <div className="space-y-6">
+          <section className="card p-5 text-sm text-muted">Tantangan aktif setelah admin menjalankan SQL 116.</section>
+          {steady}
+        </div>
       ) : (
         <div className="space-y-6">
           {st.items.length > 0 && <ActiveList items={st.items} plus={lim.custom} remind={st.remindReady} />}
@@ -35,9 +87,11 @@ export default async function TantanganPage({ searchParams }: { searchParams: Pr
             </Link>
           )}
 
+          {!dream && steady}
+
           <section className="space-y-3">
             <div className="flex items-end justify-between gap-2">
-              <h2 className="text-lg font-bold text-heading">{dream ? `Untuk mimpi: ${dream.title}` : st.items.length ? "Tambah tantangan" : "Mau mulai dari mana?"}</h2>
+              <h2 className="text-lg font-bold text-heading">{dream ? `Untuk mimpi: ${dream.title}` : st.items.length ? "Tambah tantangan" : "Pilih tantangan pertamamu"}</h2>
               {lim.max !== null && (
                 <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-muted">
                   {running} dari {lim.max} berjalan
@@ -61,8 +115,10 @@ export default async function TantanganPage({ searchParams }: { searchParams: Pr
               </span>
               <ChevronRight className="h-5 w-5 shrink-0 text-gold" />
             </Link>
-            <Suggestions active={st.items.map((c) => c.tpl).filter((x) => x !== null)} dream={dream?.id} />
+            <Suggestions active={st.items.map((c) => c.tpl).filter((x) => x !== null)} dream={dream?.id} first={dream ? catOfDream(dream) : undefined} />
           </section>
+
+          {dream && steady}
 
           <details className="card p-4 text-sm">
             <summary className="cursor-pointer font-bold text-heading">Kalau ada hari yang terlewat, bagaimana?</summary>
