@@ -4,6 +4,7 @@ import { sendPushToSubs } from "@/lib/push";
 import { syncCalendar } from "@/lib/calendar";
 import { remindBase, timeRange, type Agenda } from "@/lib/agenda-shared";
 import { sendMorningBriefs } from "@/lib/wa-morning";
+import { sendChallengeReminders } from "@/lib/challenge-remind";
 import { flushBizOutbox } from "@/lib/biz-outbox";
 
 export const runtime = "nodejs";
@@ -39,6 +40,14 @@ export async function GET(request: Request) {
   }
 
   const now = Date.now();
+  // Pengingat Tantangan & waktu sholat (SQL 117). Paling dulu, karena jamnya harus pas.
+  let challenges = 0;
+  try {
+    challenges = await sendChallengeReminders(admin);
+  } catch (e) {
+    console.error("pengingat tantangan", e);
+  }
+
   // Acara yang mulai antara 20 menit lalu s.d. 8 hari lagi (pengingat terjauh = 1 minggu; acara sepanjang hari +7 jam).
   const { data: rows, error } = await admin
     .from("agenda")
@@ -154,5 +163,5 @@ export async function GET(request: Request) {
   } catch (e) {
     console.error("biz outbox", e);
   }
-  return NextResponse.json({ ok: true, due: due.length, pushed, synced, briefs, timers, biz });
+  return NextResponse.json({ ok: true, due: due.length, pushed, synced, briefs, timers, biz, challenges });
 }

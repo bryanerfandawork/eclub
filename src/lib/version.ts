@@ -5,7 +5,7 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.25.0";
+export const APP_VERSION = "0.26.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -18,6 +18,18 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.26.0",
+    date: "2026-12-22",
+    title: "Pengingat tantangan & waktu sholat sesuai kota",
+    points: [
+      "HP mengingatkan tepat saat masuk waktu sholat di kotamu. Lokasi bisa dari HP atau pilih kota sendiri.",
+      "Tantangan lain diingatkan di jam pilihanmu. Kalau sudah diisi, pengingatnya diam sendiri.",
+      "Jam sholat tampil di tantangan dan Mode Fokus, jadi terlihat mana yang berikutnya.",
+      "Plus: sampai 3 jam pengingat per tantangan, atau diingatkan 5 sampai 15 menit sebelum waktu sholat.",
+      "Pro AI: tantangan hari ini ikut di ringkasan pagi WhatsApp, cukup satu pesan sehari.",
+    ],
+  },
   {
     version: "0.25.0",
     date: "2026-12-22",

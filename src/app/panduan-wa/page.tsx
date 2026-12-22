@@ -56,7 +56,7 @@ export default async function PanduanWaPage() {
 
         <section className="card mt-6 p-5 text-sm">
           <h2 className="font-bold text-heading">☀️ Ringkasan pagi</h2>
-          <p className="mt-1 text-ink">Dikirim setiap pagi: acara hari ini, rencana & tugas hari ini, yang terlewat (⚠️), dan kebiasaan. Balas langsung dengan nomornya, misalnya <b>selesai 2</b>.</p>
+          <p className="mt-1 text-ink">Dikirim setiap pagi: tantangan yang sedang berjalan (lengkap dengan jam sholat bila tantangannya sholat), acara hari ini, rencana & tugas hari ini, yang terlewat (⚠️), dan kebiasaan. Balas langsung dengan nomornya, misalnya <b>selesai 2</b>.</p>
           <p className="mt-2 text-muted">Tidak ingin menerimanya? Balas <b>stop pagi</b>. Ingin lagi? Balas <b>mulai pagi</b>.</p>
         </section>
 

@@ -1,3 +1,5 @@
+import { clock, prayerTimes, zoneName, type Place, type PrayerKey } from "./prayer";
+
 /**
  * Tantangan dengan Mode Fokus (Ridha, 22 Des 2026, SQL 116). Murni perhitungan & isi pilihan, aman di server maupun klien.
  *
@@ -27,8 +29,8 @@ export type Faith = "islam" | "kristen" | "hindu" | "buddha" | "konghucu";
 export const FAITHS: Record<Faith, string> = { islam: "Islam", kristen: "Kristen & Katolik", hindu: "Hindu", buddha: "Buddha", konghucu: "Konghucu" };
 
 export type ChallengeKind = "check" | "number" | "slots";
-/** h = jam mulai ditampilkan di layar fokus (jam HP). */
-export type Slot = { k: string; t: string; h: number };
+/** h = jam mulai ditampilkan di layar fokus (jam HP, boleh pecahan: 15.12 = pukul 15.07). at = jam pastinya untuk waktu sholat ("15.07"). */
+export type Slot = { k: string; t: string; h: number; at?: string };
 
 /** Sambungan ke fitur yang sudah ada, supaya tidak mengisi dua kali. */
 export type ChallengeLink = "uang" | "tasbih" | "belajar" | "tim";
@@ -54,6 +56,10 @@ export type Template = {
   /** Ibadah wajib: tidak ada tawaran "versi lebih ringan". */
   wajib?: boolean;
   link?: ChallengeLink;
+  /** Saran jam pengingat bila berbeda dari jam mengisinya. */
+  remindAt?: string;
+  /** Tetap diingatkan walau hari itu sudah diisi (yang diisi pagi hari untuk malam sebelumnya). */
+  remindAlways?: boolean;
 };
 
 const SHOLAT: Slot[] = [
@@ -81,8 +87,8 @@ export const TEMPLATES: Template[] = [
   { key: "dzikir", emoji: "📿", title: "Dzikir harian", cat: "ibadah", faith: "islam", kind: "number", unit: "kali", target: 100, rec: 40, why: PERTAMA, link: "tasbih" },
   { key: "tilawah", emoji: "📖", title: "Tilawah Al-Qur'an", cat: "ibadah", faith: "islam", kind: "number", unit: "halaman", target: 2, rec: 66, why: HABIT },
   { key: "dhuha", emoji: "🌤️", title: "Sholat Dhuha", cat: "ibadah", faith: "islam", kind: "check", at: 7, rec: 40, why: PERTAMA },
-  { key: "tahajud", emoji: "🌙", title: "Sholat Tahajud", cat: "ibadah", faith: "islam", kind: "check", rec: 21, why: "Bangun malam itu berat. Mulai 21 hari dulu, lalu lanjutkan." },
-  { key: "puasa_sunnah", emoji: "🥣", title: "Puasa Senin & Kamis", cat: "ibadah", faith: "islam", kind: "check", weekdays: [0, 3], at: 18, rec: 90, why: "Hanya 2 hari sepekan, jadi 3 bulan memberi sekitar 26 kali puasa." },
+  { key: "tahajud", emoji: "🌙", title: "Sholat Tahajud", cat: "ibadah", faith: "islam", kind: "check", remindAt: "03:00", rec: 21, why: "Bangun malam itu berat. Mulai 21 hari dulu, lalu lanjutkan." },
+  { key: "puasa_sunnah", emoji: "🥣", title: "Puasa Senin & Kamis", cat: "ibadah", faith: "islam", kind: "check", weekdays: [0, 3], at: 18, remindAt: "03:30", rec: 90, why: "Hanya 2 hari sepekan, jadi 3 bulan memberi sekitar 26 kali puasa." },
   { key: "saat_teduh", emoji: "🕊️", title: "Saat teduh", cat: "ibadah", faith: "kristen", kind: "check", at: 4, rec: 40, why: PERTAMA },
   { key: "alkitab", emoji: "✝️", title: "Baca Alkitab", cat: "ibadah", faith: "kristen", kind: "number", unit: "pasal", target: 1, rec: 66, why: HABIT },
   { key: "doa_pm", emoji: "🙏", title: "Doa pagi & malam", cat: "ibadah", faith: "kristen", kind: "slots", slots: PAGI_MALAM, rec: 40, why: PERTAMA },
@@ -100,7 +106,7 @@ export const TEMPLATES: Template[] = [
   { key: "makan_sehat", emoji: "🥗", title: "Diet makan lebih sehat", cat: "kesehatan", kind: "check", rec: 90, why: "Perubahan badan butuh waktu. 3 bulan dulu, bisa ditambah jadi 6 bulan." },
   { key: "ocd", emoji: "⏱️", title: "Diet OCD (jam makan 8 jam)", cat: "kesehatan", kind: "check", at: 18, rec: 30, why: "Coba sebulan dulu, lalu nilai apakah badanmu cocok.", warn: FASTING_WARN },
   { key: "air", emoji: "💧", title: "Minum air putih", cat: "kesehatan", kind: "number", unit: "gelas", target: 8, rec: 30, why: "Kebiasaan ringan, sebulan biasanya sudah mulai lekat." },
-  { key: "tidur", emoji: "😴", title: "Tidur sebelum jam 22.00", cat: "kesehatan", kind: "check", at: 4, rec: 40, why: PERTAMA + " Diisi pagi hari untuk tidur semalam." },
+  { key: "tidur", emoji: "😴", title: "Tidur sebelum jam 22.00", cat: "kesehatan", kind: "check", at: 4, remindAt: "21:30", remindAlways: true, rec: 40, why: PERTAMA + " Diisi pagi hari untuk tidur semalam." },
   { key: "tanpa_rokok", emoji: "🚭", title: "Tanpa rokok", cat: "kesehatan", kind: "check", at: 18, rec: 90, why: "Minggu-minggu awal paling berat. 3 bulan memberi waktu melewatinya." },
   { key: "olahraga", emoji: "🤸", title: "Olahraga ringan", cat: "kesehatan", kind: "number", unit: "menit", target: 15, rec: 66, why: HABIT },
   // Keuangan
@@ -169,6 +175,8 @@ export type Challenge = {
   habit_id: string | null;
   promise: string | null;
   feel_before: number | null;
+  /** Pengingat (SQL 117). Kosong = belum pernah diatur. */
+  remind?: Remind | null;
   status: "active" | "paused" | "done" | "stopped";
   finished_at: string | null;
   celebrated_at: string | null;
@@ -255,7 +263,7 @@ export function nextLater(c: Challenge, today: string, hour: number): { label: s
   if (log.done) return null;
   if (c.kind === "slots") {
     const s = c.slots.filter((x) => x.h > hour && !log.slots.includes(x.k)).sort((a, b) => a.h - b.h)[0];
-    return s ? { label: `${s.t} · ${c.title}`, hour: s.h } : null;
+    return s ? { label: `${s.t}${s.at ? ` ${s.at}` : ""} · ${c.title}`, hour: s.h } : null;
   }
   return c.at_hour !== null && c.at_hour > hour ? { label: c.title, hour: c.at_hour } : null;
 }
@@ -302,4 +310,80 @@ export function describe(c: { kind: ChallengeKind; target?: number | null; unit?
   const what = c.kind === "number" ? fmtVal(c.target ?? 1, c.unit ?? null) : c.kind === "slots" ? (c.slots ?? []).map((s) => s.t).join(", ") : "Cukup dicentang";
   const when = c.weekdays?.length && c.weekdays.length < 7 ? [...c.weekdays].sort((a, b) => a - b).map((d) => DAY_SHORT[d]).join(", ") : "setiap hari";
   return `${what} · ${when}`;
+}
+
+/** Jam HP sekarang dengan menit sebagai pecahan (15.5 = 15.30), supaya pas dengan waktu sholat. */
+export const hourNow = () => {
+  const d = new Date();
+  return d.getHours() + d.getMinutes() / 60;
+};
+
+// ---------------------------------------------------------------------------
+// Pengingat (tahap 2, SQL 117)
+// ---------------------------------------------------------------------------
+
+/**
+ * times = jam pengingat "HH:MM" untuk tantangan centang/angka. before = berapa menit sebelum waktu sholat (0 = saat masuk waktu).
+ * Tantangan "beberapa waktu" memakai jam waktunya sendiri, jadi tidak perlu diisi.
+ */
+export type Remind = { on?: boolean; times?: string[]; before?: number };
+export const BEFORE = [0, 5, 10, 15];
+/** Pengingat hanya antara jam 03.00 dan 22.30. */
+export const REMIND_MIN = "03:00";
+export const REMIND_MAX = "22:30";
+export const isTime = (t: unknown): t is string => typeof t === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(t) && t >= REMIND_MIN && t <= REMIND_MAX;
+const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+
+/** Tantangan sholat 5 waktu: jamnya mengikuti waktu sholat di lokasi anggota. */
+export const isPrayer = (c: { tpl: string | null }) => c.tpl === "sholat5" || c.tpl === "jamaah";
+
+/** Saran jam pengingat pertama. */
+export function defaultTime(c: { tpl: string | null; at_hour: number | null }) {
+  const own = templateOf(c.tpl)?.remindAt;
+  if (own) return own;
+  if (c.at_hour === null) return "08:00";
+  // Malam: 18.30, supaya tidak bersamaan dengan pengingat malam EClub jam 19.00.
+  const h = Math.min(21, Math.max(4, c.at_hour));
+  return `${String(h).padStart(2, "0")}:30`;
+}
+
+/** Waktu sholat tantangan ini memakai jam pasti di lokasi anggota (data tersimpan tetap memakai jam kira-kira). */
+export function withPrayer<T extends { tpl: string | null; slots: Slot[] }>(c: T, day: string, place: Place | null): T {
+  if (!place || !isPrayer(c)) return c;
+  const t = prayerTimes(day, place);
+  if (!t) return c;
+  return { ...c, slots: c.slots.map((s) => { const m = t[s.k as PrayerKey]; return m === undefined ? s : { ...s, h: m / 60, at: clock(m) }; }) };
+}
+
+export type RemindAt = { /** Kunci sekali kirim per hari. */ k: string; /** Menit sejak tengah malam waktu setempat. */ min: number; slot?: string; label?: string; at?: string };
+
+/** Semua pengingat satu tantangan pada satu hari (belum melihat sudah diisi atau belum). */
+export function remindersOf(c: Pick<Challenge, "tpl" | "kind" | "slots" | "weekdays" | "at_hour" | "remind">, day: string, place: Place | null): RemindAt[] {
+  if (!c.remind?.on || !scheduled(c, day)) return [];
+  if (isPrayer(c)) {
+    const t = place && prayerTimes(day, place);
+    if (!t) return [];
+    const before = BEFORE.includes(Number(c.remind.before)) ? Number(c.remind.before) : 0;
+    return c.slots.filter((s) => s.k in t).map((s) => ({ k: s.k, slot: s.k, label: s.t, min: t[s.k as PrayerKey] - before, at: `${clock(t[s.k as PrayerKey])} ${zoneName(place.tz)}` }));
+  }
+  // Waktu buatan sendiri yang terlalu malam / dini hari tidak dibunyikan.
+  if (c.kind === "slots") return c.slots.filter((s) => s.h >= 3 && s.h <= 22).map((s) => ({ k: s.k, slot: s.k, label: s.t, min: Math.round(s.h * 60) }));
+  const times = (c.remind.times ?? []).filter(isTime);
+  return [...new Set(times.length ? times : [defaultTime(c)])].sort().map((t) => ({ k: t, min: toMin(t) }));
+}
+
+/** Pengingat yang waktunya baru saja tiba (paling lama 15 menit lalu) dan memang masih perlu dilakukan. */
+export function remindDue(c: Challenge, day: string, place: Place | null, now: number): RemindAt | null {
+  if (c.status !== "active" || c.start_date > day) return null;
+  const log = c.logs[day] ?? EMPTY_LOG;
+  if (log.done && !templateOf(c.tpl)?.remindAlways) return null;
+  const midnight = Date.parse(`${day}T00:00:00Z`) - (place?.tz ?? 420) * 60_000;
+  const all = remindersOf(c, day, place);
+  // Sudah lama tidak diisi: cukup sekali sehari, supaya tidak terasa mengejar.
+  const list = missedRun(c, day) >= 5 ? (isPrayer(c) ? all.filter((r) => r.k === "maghrib") : all.slice(0, 1)) : all;
+  const due = list.filter((r) => {
+    const late = now - (midnight + r.min * 60_000);
+    return late >= 0 && late < 15 * 60_000 && !(r.slot && log.slots.includes(r.slot));
+  });
+  return due[due.length - 1] ?? null;
 }

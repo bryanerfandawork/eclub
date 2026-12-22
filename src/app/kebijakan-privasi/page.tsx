@@ -16,6 +16,7 @@ export default function PrivacyPage() {
             [
               "Data akun: nama, email, dan kata sandi (disimpan dalam bentuk terenkripsi).",
               "Data diri: nomor WhatsApp, tanggal lahir, provinsi, dan kota/kabupaten domisili.",
+              "Bila Anda memakai pengingat waktu sholat: lokasi perkiraan (dibulatkan sekitar 1 km) atau kota pilihan Anda. Hanya dipakai untuk menghitung jam dan tidak terlihat pengguna lain.",
               "Data yang Anda isi di aplikasi: mimpi, target, aksi harian, kebiasaan, jurnal syukur, catatan keuangan, produk dan HPP, jawaban tes, serta tulisan di komunitas.",
               "Data transaksi: pesanan, pembayaran, kupon, dan komisi affiliate.",
               "Data perangkat untuk notifikasi HP: alamat langganan notifikasi dari browser Anda.",

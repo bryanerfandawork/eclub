@@ -3,18 +3,18 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ChevronRight } from "lucide-react";
-import { dateLong, describe, progressOf, scheduled, type Challenge } from "@/lib/challenge";
+import { dateLong, describe, hourNow, progressOf, scheduled, type Challenge } from "@/lib/challenge";
 import { todayJakarta } from "@/lib/format";
 import { LogBox, type Patch } from "./log-box";
 import { openFocus } from "./focus-mode";
 
 /** Tantangan yang berjalan. Setiap kartu bisa langsung diisi di sini. */
-export function ActiveList({ items: fresh, plus }: { items: Challenge[]; plus: boolean }) {
+export function ActiveList({ items: fresh, plus, remind = false }: { items: Challenge[]; plus: boolean; remind?: boolean }) {
   const [items, setItems] = useState(fresh);
   useEffect(() => setItems(fresh), [fresh]);
   const [fill, setFill] = useState<string | null>(null);
   const [hour, setHour] = useState(23);
-  useEffect(() => setHour(new Date().getHours()), []);
+  useEffect(() => setHour(hourNow()), []);
   const day = todayJakarta();
   const patch: Patch = (id, d, log, r) => setItems((l) => l.map((c) => (c.id === id ? { ...c, logs: { ...c.logs, [d]: log }, done_count: r.count ?? c.done_count, status: r.finished ? "done" : c.status } : c)));
   return (
@@ -29,7 +29,7 @@ export function ActiveList({ items: fresh, plus }: { items: Challenge[]; plus: b
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gold-soft text-2xl">{c.emoji}</span>
               <span className="min-w-0 flex-1">
                 <b className="block truncate text-heading">{c.title}</b>
-                <span className="block truncate text-xs text-muted">{describe(c)}</span>
+                <span className="block truncate text-xs text-muted">{describe(c)}{remind && c.status === "active" ? (c.remind?.on ? " · 🔔" : " · 🔕") : ""}</span>
               </span>
               <ChevronRight className="h-4 w-4 shrink-0 text-brand" />
             </Link>

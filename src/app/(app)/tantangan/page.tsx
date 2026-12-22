@@ -22,7 +22,17 @@ export default async function TantanganPage() {
         <section className="card p-5 text-sm text-muted">Tantangan aktif setelah admin menjalankan SQL 116.</section>
       ) : (
         <div className="space-y-6">
-          {st.items.length > 0 && <ActiveList items={st.items} plus={lim.custom} />}
+          {st.items.length > 0 && <ActiveList items={st.items} plus={lim.custom} remind={st.remindReady} />}
+
+          {st.remindReady && st.items.some((c) => c.status === "active" && !c.remind?.on) && (
+            <Link href={`/tantangan/${st.items.find((c) => c.status === "active" && !c.remind?.on)!.id}#pengingat`} className="flex items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft/50 px-4 py-3 text-sm">
+              <span className="text-xl">🔔</span>
+              <span className="min-w-0 flex-1 text-heading">
+                <b>Mau diingatkan di HP?</b> Pilih jamnya, atau ikuti waktu sholat di kotamu.
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-brand" />
+            </Link>
+          )}
 
           <section className="space-y-3">
             <div className="flex items-end justify-between gap-2">

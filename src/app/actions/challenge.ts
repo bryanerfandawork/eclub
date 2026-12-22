@@ -7,7 +7,8 @@ import { getMe } from "@/lib/me";
 import { getLimit } from "@/lib/plans";
 import { todayJakarta } from "@/lib/format";
 import { getChallengeLimits, getChallenges } from "@/lib/challenge-server";
-import { CAT_KEYS, EMPTY_LOG, MAX_DAYS, addDays, goalFrom, isDone, templateOf, type Challenge, type ChallengeCat, type ChallengeKind, type Slot } from "@/lib/challenge";
+import { CAT_KEYS, EMPTY_LOG, MAX_DAYS, addDays, goalFrom, isDone, isPrayer, isTime, BEFORE, templateOf, type Challenge, type ChallengeCat, type ChallengeKind, type Remind, type Slot } from "@/lib/challenge";
+import { nearestRegency, posOfRegency } from "@/lib/regency-pos";
 
 export type ChallengeResult = { ok: boolean; error?: string; id?: string; done?: boolean; count?: number; finished?: boolean };
 
@@ -48,7 +49,17 @@ export type NewChallenge = {
   dreamId?: string | null;
   promise?: string;
   feel?: number | null;
+  remind?: Remind;
 };
+
+/** Pengingat yang dikirim klien, dirapikan sesuai jenis tantangan dan batas paket. */
+function cleanRemind(r: Remind | undefined, c: { tpl: string | null; kind: ChallengeKind }, max: number): Remind {
+  if (!r) return {};
+  const out: Remind = { on: !!r.on };
+  if (isPrayer(c)) out.before = max > 1 && BEFORE.includes(Number(r.before)) ? Number(r.before) : 0;
+  else if (c.kind !== "slots") out.times = [...new Set((r.times ?? []).filter(isTime))].slice(0, max).sort();
+  return out;
+}
 
 /** Mulai tantangan baru (dari pilihan atau buatan sendiri). Hak paket diperiksa di sini. */
 export async function createChallenge(i: NewChallenge): Promise<ChallengeResult> {
@@ -113,7 +124,7 @@ export async function createChallenge(i: NewChallenge): Promise<ChallengeResult>
   }
   const { data: c, error } = await db
     .from("challenges")
-    .insert({ tpl: t?.key ?? null, title, emoji, category, kind, unit, target, slots, weekdays, at_hour: at, goal_days: goalFrom(days, weekdays, today), start_date: today, resumed_on: today, dream_id: dream, habit_id: habit, promise: clean(i.promise, 200) || null, feel_before: feel })
+    .insert({ tpl: t?.key ?? null, title, emoji, category, kind, unit, target, slots, weekdays, at_hour: at, goal_days: goalFrom(days, weekdays, today), start_date: today, resumed_on: today, dream_id: dream, habit_id: habit, promise: clean(i.promise, 200) || null, feel_before: feel, remind: cleanRemind(i.remind, { tpl: t?.key ?? null, kind }, lim.remind) })
     .select("id")
     .single();
   if (error) {
@@ -234,10 +245,10 @@ export async function restartChallenge(id: string): Promise<ChallengeResult> {
   const today = todayJakarta();
   const stop = await db.from("challenges").update({ status: "stopped", finished_at: new Date().toISOString() }).eq("id", id);
   if (stop.error) return notReady(stop.error.message);
-  const { tpl, title, emoji, category, kind, unit, target, slots, weekdays, at_hour, goal_days, dream_id, habit_id, promise, feel_before } = o;
+  const { tpl, title, emoji, category, kind, unit, target, slots, weekdays, at_hour, goal_days, dream_id, habit_id, promise, feel_before, remind } = o;
   const ins = await db
     .from("challenges")
-    .insert({ tpl, title, emoji, category, kind, unit, target, slots, weekdays, at_hour, goal_days, dream_id, habit_id, promise, feel_before, start_date: today, resumed_on: today })
+    .insert({ tpl, title, emoji, category, kind, unit, target, slots, weekdays, at_hour, goal_days, dream_id, habit_id, promise, feel_before, remind: remind ?? {}, start_date: today, resumed_on: today })
     .select("id")
     .single();
   if (ins.error) {
@@ -307,4 +318,43 @@ export async function addDzikirToChallenge(said: number): Promise<void> {
     const { data: l } = await db.from("challenge_logs").select("value").eq("challenge_id", c.id).eq("log_date", today).maybeSingle();
     await logChallenge({ id: c.id, date: today, value: Number(l?.value ?? EMPTY_LOG.value ?? 0) + Math.min(1000, Math.round(said)) });
   } catch {}
+}
+
+/** Nyalakan / matikan / ubah jam pengingat satu tantangan. */
+export async function saveRemind(id: string, r: Remind): Promise<ChallengeResult> {
+  if (isDemoMode) return DEMO;
+  const db = await createClient();
+  const { data: c, error } = await db.from("challenges").select("tpl, kind").eq("id", id).in("status", ["active", "paused"]).maybeSingle();
+  if (error) return notReady(error.message);
+  if (!c) return { ok: false, error: "Tantangan tidak ditemukan." };
+  const { remind } = await getChallengeLimits();
+  const up = await db.from("challenges").update({ remind: cleanRemind(r, c as { tpl: string | null; kind: ChallengeKind }, remind) }).eq("id", id);
+  if (up.error) return notReady(up.error.message);
+  revalidatePath(`/tantangan/${id}`);
+  return { ok: true };
+}
+
+/**
+ * Lokasi untuk waktu sholat: titik dari HP atau pilihan kabupaten/kota. Dibulatkan 2 angka (sekitar 1 km), hanya untuk
+ * menghitung jam, tidak dikirim ke layanan lain dan tidak terlihat anggota lain.
+ */
+export async function savePlace(i: { regency: string } | { lat: number; lng: number; tz: number }): Promise<ChallengeResult> {
+  if (isDemoMode) return DEMO;
+  const { user } = await getMe();
+  if (!user) return { ok: false, error: "Sesi berakhir. Silakan masuk lagi." };
+  let row: { lat: number; lng: number; tz: number; label: string } | null = null;
+  if ("regency" in i) row = posOfRegency(String(i.regency));
+  else {
+    const [lat, lng, tz] = [Number(i.lat), Number(i.lng), Math.round(Number(i.tz))];
+    if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && tz >= -720 && tz <= 840) {
+      const near = nearestRegency(lat, lng);
+      row = { lat: Math.round(lat * 100) / 100, lng: Math.round(lng * 100) / 100, tz, label: near ? `Lokasi HP, sekitar ${near}` : "Lokasi HP" };
+    }
+  }
+  if (!row) return { ok: false, error: "Lokasi belum terbaca. Pilih kota saja, ya." };
+  const db = await createClient();
+  const { error } = await db.from("reminder_places").upsert({ user_id: user.id, ...row, updated_at: new Date().toISOString() });
+  if (error) return /does not exist|schema cache/i.test(error.message) ? { ok: false, error: "Pengingat aktif setelah admin menjalankan SQL 117." } : FAIL;
+  refreshPages();
+  return { ok: true };
 }
