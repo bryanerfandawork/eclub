@@ -28,7 +28,7 @@ export async function getVapid(admin?: SupabaseClient | null): Promise<{ publicK
   return p2 && k2 ? (cached = { publicKey: p2, privateKey: k2 }) : null;
 }
 
-export type PushPayload = { title: string; body: string; url?: string; tag?: string };
+export type PushPayload = { title: string; body: string; url?: string; tag?: string; /** Detik pesan masih boleh diantar bila HP mati. Default 6 jam. */ ttl?: number; /** Antar segera walau HP sedang hemat daya (waktu sholat). */ urgent?: boolean };
 type Sub = { id: string; endpoint: string; p256dh: string; auth: string };
 
 /** Kirim ke banyak langganan sekaligus. Langganan yang sudah tidak berlaku dihapus. */
@@ -41,7 +41,7 @@ export async function sendPushToSubs(admin: SupabaseClient, subs: Sub[], payload
   const dead: string[] = [];
   for (let i = 0; i < subs.length; i += 50) {
     const chunk = subs.slice(i, i + 50);
-    const res = await Promise.allSettled(chunk.map((s) => webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, body, { TTL: 6 * 3600, urgency: "normal" })));
+    const res = await Promise.allSettled(chunk.map((s) => webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, body, { TTL: payload.ttl ?? 6 * 3600, urgency: payload.urgent ? "high" : "normal" })));
     res.forEach((r, k) => {
       if (r.status === "fulfilled") ok++;
       else {

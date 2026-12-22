@@ -1,4 +1,5 @@
 import "server-only";
+import { challengeBrief } from "./challenge-remind";
 import { plainTitle, proofKindOf } from "./proof";
 import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -285,11 +286,12 @@ export async function morningBrief(admin: Admin, uid: string, name: string): Pro
   const today = todayJakarta();
   const start = new Date(`${today}T00:00:00+07:00`).toISOString();
   const end = new Date(`${todayJakarta(1)}T00:00:00+07:00`).toISOString();
-  const [items, { data: hb }, { data: own }, { data: gs }] = await Promise.all([
+  const [items, { data: hb }, { data: own }, { data: gs }, tantangan] = await Promise.all([
     openItems(admin, uid),
-    admin.from("habits").select("name, emoji").eq("user_id", uid).eq("archived", false),
+    admin.from("habits").select("*").eq("user_id", uid).eq("archived", false),
     admin.from("agenda").select("id, title, starts_at, all_day").eq("owner_id", uid).gte("starts_at", start).lt("starts_at", end),
     admin.from("agenda_guests").select("agenda_id, status").eq("user_id", uid).neq("status", "declined"),
+    challengeBrief(admin, uid).catch(() => [] as string[]),
   ]);
   type Ag = { id: string; title: string; starts_at: string; all_day: boolean };
   let agenda = (own ?? []) as Ag[];
@@ -299,12 +301,14 @@ export async function morningBrief(admin: Admin, uid: string, name: string): Pro
     agenda = [...agenda, ...((data ?? []) as Ag[])];
   }
   agenda.sort((a, b) => a.starts_at.localeCompare(b.starts_at));
-  const habits = (hb ?? []) as { name: string; emoji: string }[];
+  // Kebiasaan milik Tantangan tampil di bagian Tantangan, tidak diulang di sini.
+  const habits = ((hb ?? []) as { name: string; emoji: string; from_challenge?: boolean }[]).filter((h) => !h.from_challenge);
   const todays = items.filter((x) => !x.late);
   const late = items.filter((x) => x.late);
   const jam = (iso: string) => new Date(iso).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
   const tgl = new Date(`${today}T00:00:00+07:00`).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Jakarta" });
   const parts: string[] = [`Selamat pagi, ${first(name)} ☀️\nIni daftar Anda untuk *${tgl}*:`];
+  if (tantangan.length) parts.push(`🎯 *Tantanganmu*\n${tantangan.join("\n")}\nIsi di sini: ${SITE()}/today`);
   if (agenda.length) parts.push(`🗓️ *Acara*\n${agenda.slice(0, 6).map((a) => `• ${a.all_day ? "Seharian" : jam(a.starts_at)} ${short(a.title, 50)}`).join("\n")}`);
   if (todays.length) parts.push(`📝 *Hari ini*\n${todays.map((x) => itemLine(x, items.indexOf(x))).join("\n")}`);
   if (late.length) parts.push(`⚠️ *Terlewat* (selesaikan, atau tutup di aplikasi kalau sudah tidak perlu)\n${late.map((x) => itemLine(x, items.indexOf(x))).join("\n")}`);

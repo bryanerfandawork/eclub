@@ -155,7 +155,7 @@ export const BAB: Bab[] = [
     story:
       "Setiap pagi {nama} membuka Hari ini: 3 rencana, kebiasaan \"sholat dhuha\" dan \"posting promo {usaha}\", lalu malamnya satu kalimat syukur. Setiap laporan jadi makanan untuk Tumbu. Misi kecil selesai, poin bertambah, dan Tumbu berterima kasih dengan kata-kata yang selalu berbeda.",
     thought: "Lucu juga. Kok aku jadi nggak tega lihat Tumbu kelaparan.",
-    features: ["Rencana harian + tugas tim", "Kebiasaan baik", "Tantangan dengan Mode Fokus", "Jurnal syukur", "Laporan = makanan", "Misi harian, poin, level & perisai api", "Ada kabar apa hari ini?", "Pengingat pagi & malam", "Laporan harian & Rapor Mingguan", "Aktivitas sendiri"],
+    features: ["Rencana harian + tugas tim", "Kebiasaan baik", "Tantangan dengan Mode Fokus", "Pengingat tantangan & waktu sholat", "Jurnal syukur", "Laporan = makanan", "Misi harian, poin, level & perisai api", "Ada kabar apa hari ini?", "Pengingat pagi & malam", "Laporan harian & Rapor Mingguan", "Aktivitas sendiri"],
     flow: [
       { e: "✅", t: "Rencana dicentang" },
       { e: "🍚", t: "Jadi makanan Tumbu" },
@@ -169,7 +169,7 @@ export const BAB: Bab[] = [
     ],
     ragu: [
       { q: "Saya orangnya angin-anginan. Nanti kalau tidak konsisten gimana?", a: "Justru itu gunanya Teman Tumbuh: laporan jadi makanan avatar, ada misi, poin, peti hadiah, dan level. Targetnya realistis, cukup 5 dari 7 hari dengan 2 jatah libur, dan perisai menjaga api semangat saat Anda bolong sehari." },
-      { q: "Kalau saya lupa membuka aplikasinya?", a: "Pengingat ramah datang ke HP pagi dan malam. Lama tidak membuka? EClub menyambut Anda kembali dengan hangat, bukan memarahi." },
+      { q: "Kalau saya lupa membuka aplikasinya?", a: "Pengingat ramah datang ke HP pagi dan malam, dan tantangan Anda diingatkan di jam pilihan Anda. Lama tidak membuka? EClub menyambut Anda kembali dengan hangat, bukan memarahi." },
     ],
     stage: 2,
     mood: "ceria",
@@ -463,9 +463,9 @@ export const BAB: Bab[] = [
     when: "Tahun 2 dan seterusnya",
     title: "Satu mimpi tercapai, mimpi berikutnya menyala",
     story:
-      "Pulang umroh, {nama} justru makin semangat. Ia menulis mimpi-mimpi baru: rumah produksi sendiri, dana pendidikan anak, dan mengajak lebih banyak tetangganya berusaha. Tantangan Tahunan 3 tahun dipecah jadi langkah-langkah, Musim baru dimulai, dan Linimasa memperlihatkan kilas balik setahun lalu: foto pertama {usaha} yang masih sederhana. Membuka EClub kini seperti menyikat gigi: kebiasaan kecil setiap hari yang membuat hidupnya terus bertumbuh, selama apa pun perjalanannya.",
+      "Pulang umroh, {nama} justru makin semangat. Ia menulis mimpi-mimpi baru: rumah produksi sendiri, dana pendidikan anak, dan mengajak lebih banyak tetangganya berusaha. Tantangan Wujudkan mimpi 3 tahun dipecah jadi langkah-langkah, Musim baru dimulai, dan Linimasa memperlihatkan kilas balik setahun lalu: foto pertama {usaha} yang masih sederhana. Membuka EClub kini seperti menyikat gigi: kebiasaan kecil setiap hari yang membuat hidupnya terus bertumbuh, selama apa pun perjalanannya.",
     thought: "Ini bukan aplikasi buat setahun. Ini teman tumbuh buat seterusnya.",
-    features: ["Tantangan Tahunan"],
+    features: ["Tantangan Wujudkan mimpi"],
     flow: [
       { e: "💎", t: "Mimpi tercapai" },
       { e: "✨", t: "Mimpi baru ditulis" },

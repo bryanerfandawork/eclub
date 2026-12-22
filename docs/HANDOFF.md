@@ -698,10 +698,17 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - `?k=` di `/keuangan` menyaring Riwayat saja. `editOf(t)` di halaman itu menentukan catatan mana yang boleh diubah dan mengisi formulir (`QuickPreset.edit`); talangan/titipan selalu membuka catatan utamanya, bukan pasangannya.
 - Menyimpan: `updateTx` di `actions/finance.ts`. Pindah dana -> `fin_tx_edit_move`, berpasangan -> `fin_tx_edit_pair`, `LINKED_CATS` -> kantong/tanggal/keterangan saja, sisanya update biasa. Jenis transfer baru yang punya ledger harus ditambah di RPC ini.
 
+## Tantangan tahap 2: pengingat & waktu sholat (22 Des, v0.26.0, SQL 117_pengingat_tantangan)
+- `lib/prayer.ts` (murni): Subuh -20°, Isya -18°, Ashar Syafi'i, ihtiyat 2 menit (Dzuhur & Maghrib 3). Dicocokkan dengan jadwal Bimas Islam 2026 untuk Yogyakarta, Makassar, Medan (Desember) dan Surabaya (Juni), 13 tanggal: selisih paling banyak 1 menit.
+- Aturan jam: `remindersOf` / `remindDue` di `lib/challenge.ts`. Pengirim: `lib/challenge-remind.ts`, dipanggil paling dulu di `api/cron/acara` (tiap 5 menit, pg_cron SQL 042).
+- `challenges.slots` di database tetap memakai jam kira-kira; jam sholat asli dipasang saat dibaca lewat `withPrayer()`. `Slot.h` boleh pecahan, jadi pakai `hourNow()`, bukan `getHours()`.
+- Tanggal laporan tetap WIB untuk semua orang. Pengingat dibatasi 03.00-22.30 waktu setempat supaya tanggalnya tidak bergeser di WITA/WIT.
+- Lokasi anggota tidak dikirim ke layanan luar. Jangan menambah layanan peta untuk ini.
+- Berikutnya tahap 3: evaluasi akhir, PDF, AI (`challenges.review`). Next SQL = 118.
+
 ## Tantangan dengan Mode Fokus, tahap 1 (22 Des, v0.25.0, SQL 116_tantangan)
 - Aturan & pilihan: `src/lib/challenge.ts` (murni). Server: `challenge-server.ts`, aksi: `actions/challenge.ts`. UI: `components/challenge/`. Kata-kata: `challenge-words.ts` (jangan memakai kata "gagal"; untuk ibadah jangan "jatah libur").
 - Satu tantangan = satu baris `habits` dengan `from_challenge`. Fitur baru yang menampilkan / menghitung kebiasaan harus memutuskan apakah baris ini ikut (daftar & batas paket: tidak; laporan harian & skor: ya).
 - Tantangan TIDAK memberi poin harian tambahan dan tidak pernah tampil di Papan Juara / Linimasa.
-- Kolom yang sudah disiapkan untuk tahap 2-3 (belum dipakai, jangan ditampilkan / dijanjikan): `challenges.remind` (pengingat), `challenges.review` (sudah menyimpan `feel_after` + `impact` saat ditutup).
-- Tantangan Tahunan (`year-challenge.ts`) tetap terpisah: dana & langkah satu mimpi.
-- Next SQL = 117.
+- Kolom untuk tahap 3 (jangan ditampilkan / dijanjikan dulu): `challenges.review` (sudah menyimpan `feel_after` + `impact` saat ditutup).
+- Tantangan Tahunan (`year-challenge.ts`, `game/year-card.tsx`) = "Wujudkan mimpi" di `/tantangan/mimpi`. Datanya terpisah (dana & langkah satu mimpi), tampilannya satu daftar dengan tantangan harian. Jangan membuat kartu Tantangan kedua di Taman.

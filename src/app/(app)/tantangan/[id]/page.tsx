@@ -2,14 +2,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { CareActions } from "@/components/challenge/care";
-import { getChallenge } from "@/lib/challenge-server";
+import { RemindCard } from "@/components/challenge/remind-box";
+import { getChallenge, getChallengeLimits, getChallenges } from "@/lib/challenge-server";
 import { FEELS, addDays, dateLong, describe, durLabel, fmtVal, progressOf, scheduled } from "@/lib/challenge";
 import { tanggalPanjang, todayJakarta } from "@/lib/format";
 
 export const metadata = { title: "Tantangan" };
 
 export default async function TantanganDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const d = await getChallenge((await params).id);
+  const [d, st, lim] = await Promise.all([params.then((p) => getChallenge(p.id)), getChallenges(), getChallengeLimits()]);
   if (!d) notFound();
   const { c, logs } = d;
   const today = todayJakarta();
@@ -64,6 +65,10 @@ export default async function TantanganDetailPage({ params }: { params: Promise<
           })}
         </div>
       </section>
+
+      {live && st.remindReady && (
+        <RemindCard id={c.id} c={{ tpl: c.tpl, kind: c.kind, at_hour: c.at_hour, slots: c.slots }} remind={c.remind ?? {}} info={{ place: st.place, ready: true, push: st.push, max: lim.remind }} />
+      )}
 
       {live && (
         <section className="card p-5">

@@ -6,7 +6,8 @@ import { useMemo, useState, useTransition } from "react";
 import { Lock, Plus, TriangleAlert, X } from "lucide-react";
 import { createChallenge } from "@/app/actions/challenge";
 import { toast } from "@/components/toast";
-import { AT_OPTIONS, CATS, CAT_KEYS, DAY_SHORT, DURATIONS, FASTING_WARN, FEELS, MAX_DAYS, UNITS, dateLong, dateOfNth, describe, durLabel, goalFrom, type ChallengeCat, type ChallengeKind, type DurUnit, type Template } from "@/lib/challenge";
+import { RemindFields, type RemindInfo } from "./remind-box";
+import { AT_OPTIONS, CATS, CAT_KEYS, DAY_SHORT, DURATIONS, FASTING_WARN, FEELS, MAX_DAYS, UNITS, dateLong, dateOfNth, defaultTime, describe, durLabel, goalFrom, isTime, type ChallengeCat, type ChallengeKind, type DurUnit, type Remind, type Template } from "@/lib/challenge";
 import { todayJakarta } from "@/lib/format";
 
 const EMOJI = ["🎯", "💪", "🥗", "🏃", "📿", "📖", "💰", "📚", "❤️", "🌱", "🧘", "🎨"];
@@ -22,7 +23,7 @@ const REC: Record<ChallengeCat, [number, string]> = {
 };
 
 /** Mulai tantangan dalam satu halaman: apa, berapa lama, untuk apa, janji singkat. */
-export function NewChallengeForm({ tpl, maxDays, dreams }: { tpl: Template | null; maxDays: number | null; dreams: { id: string; title: string }[] }) {
+export function NewChallengeForm({ tpl, maxDays, dreams, info }: { tpl: Template | null; maxDays: number | null; info: RemindInfo; dreams: { id: string; title: string }[] }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [title, setTitle] = useState("");
@@ -43,6 +44,7 @@ export function NewChallengeForm({ tpl, maxDays, dreams }: { tpl: Template | nul
   const [dream, setDream] = useState("");
   const [promise, setPromise] = useState("");
   const [feel, setFeel] = useState<number | null>(null);
+  const [remind, setRemind] = useState<Remind>({ on: info.ready });
 
   const span = custom ? Math.round(Number(num) || 0) * UNITS[du] : (days ?? first);
   const over = maxDays !== null && span > maxDays;
@@ -53,11 +55,12 @@ export function NewChallengeForm({ tpl, maxDays, dreams }: { tpl: Template | nul
   const end = goal ? dateOfNth({ weekdays: wd }, today, goal) : null;
   const warn = tpl?.warn ?? (!tpl && /ocd|puasa|fasting|diet/i.test(title) && cat !== "ibadah" ? FASTING_WARN : null);
   const options = useMemo(() => [...new Set([...DURATIONS, recDays])].filter((d) => d <= 365).sort((a, b) => a - b), [recDays]);
-  const ready = (tpl || title.trim()) && !bad && !over && (kind !== "number" || Number(target) > 0) && (kind !== "slots" || tpl || slots.some((s) => s.t.trim()));
+  const ready = (tpl || title.trim()) && !bad && !over && (kind !== "number" || Number(target) > 0) && (kind !== "slots" || tpl || slots.some((s) => s.t.trim())) && !(remind.on && remind.times?.some((t) => !isTime(t)));
 
+  const of = { tpl: tpl?.key ?? null, kind, at_hour: tpl ? (tpl.at ?? null) : at, slots: tpl?.slots ?? [] };
   const go = () =>
     start(async () => {
-      const r = await createChallenge({ tpl: tpl?.key ?? null, title, emoji, category: cat, kind, unit, target: Number(target), slots, at, weekdays: week, days: span, dreamId: dream || null, promise, feel }).catch(() => ({ ok: false, error: "Koneksi terputus. Coba lagi." }) as Awaited<ReturnType<typeof createChallenge>>);
+      const r = await createChallenge({ tpl: tpl?.key ?? null, title, emoji, category: cat, kind, unit, target: Number(target), slots, at, weekdays: week, days: span, dreamId: dream || null, promise, feel, remind: info.ready ? (remind.on && !remind.times?.length ? { ...remind, times: [defaultTime(of)] } : remind) : undefined }).catch(() => ({ ok: false, error: "Koneksi terputus. Coba lagi." }) as Awaited<ReturnType<typeof createChallenge>>);
       if (!r.ok) return toast(r.error ?? "Belum tersimpan. Coba lagi.", "error");
       toast("Tantangan dimulai. Hari pertamamu hari ini! 🎯");
       // Langsung ke Hari ini: Mode Fokus terbuka sendiri bila ada yang bisa dilakukan sekarang.
@@ -249,6 +252,12 @@ export function NewChallengeForm({ tpl, maxDays, dreams }: { tpl: Template | nul
           </p>
         )}
       </section>
+
+      {info.ready && (
+        <section className="card p-5">
+          <RemindFields c={of} value={remind} onChange={setRemind} info={info} slots={tpl ? undefined : slots} />
+        </section>
+      )}
 
       <section className="card space-y-4 p-5">
         <div>

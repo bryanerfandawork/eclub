@@ -28,7 +28,7 @@ export default async function TantanganBaruPage({ searchParams }: { searchParams
           </div>
         </section>
       ) : (
-        <NewChallengeForm tpl={tpl} maxDays={lim.days} dreams={dreams.filter((d) => d.status === "active").map((d) => ({ id: d.id, title: d.title }))} />
+        <NewChallengeForm tpl={tpl} maxDays={lim.days} info={{ place: st.place, ready: st.remindReady, push: st.push, max: lim.remind }} dreams={dreams.filter((d) => d.status === "active").map((d) => ({ id: d.id, title: d.title }))} />
       )}
     </div>
   );

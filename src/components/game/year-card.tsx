@@ -7,6 +7,7 @@ import { ChevronRight, Sparkles } from "lucide-react";
 import { YEAR_OPTIONS, type PlanItem } from "@/lib/year-challenge";
 import type { YearAi, YearState } from "@/lib/game-server";
 import { setYearChallenge } from "@/app/actions/game";
+import { askConfirm } from "@/components/confirm";
 import { toast } from "@/components/toast";
 
 const tgl = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short", year: "numeric" });
@@ -41,7 +42,7 @@ function Short<T>({ items, render, open: open0 = false, more }: { items: T[]; re
 }
 
 /**
- * Tantangan Tahunan (gratis): pilih 1/3/5 tahun untuk satu mimpi. Setelah mulai langsung tampil "Yang perlu dilakukan".
+ * Wujudkan mimpi, dulu "Tantangan Tahunan" (gratis), tampil di /tantangan/mimpi: pilih 1/3/5 tahun untuk satu mimpi. Setelah mulai langsung tampil "Yang perlu dilakukan".
  * Pro AI: saran langkah pribadi dari data diri & kondisi saat ini (kuota Coach).
  */
 export function YearCard({ y, dreams, ai }: { y: YearState; dreams: { id: string; title: string }[]; ai: "on" | "locked" | "off" }) {
@@ -57,11 +58,11 @@ export function YearCard({ y, dreams, ai }: { y: YearState; dreams: { id: string
     start(async () => {
       const r = await setYearChallenge(n, dream);
       if (!r.ok) return toast(r.error ?? "Gagal.", "error");
-      toast(n ? "Tantangan dimulai. Bismillah! 💪" : "Tantangan dihentikan.");
+      toast(n ? (y.c ? "Perubahan disimpan." : "Tantangan dimulai. Bismillah! 💪") : "Tantangan dihentikan.");
       if (n) {
         setEdit(false);
         setFresh(true);
-        setAiPlan(null);
+        if (dream !== y.c?.dream_id) setAiPlan(null);
       }
       router.refresh();
     });
@@ -81,7 +82,7 @@ export function YearCard({ y, dreams, ai }: { y: YearState; dreams: { id: string
   if (!dreams.length)
     return (
       <section id="tahunan" className="card p-5">
-        <h2 className="font-bold text-heading">🎯 Tantangan Tahunan</h2>
+        <h2 className="font-bold text-heading">💎 Wujudkan mimpi</h2>
         <p className="mt-1 text-sm text-muted">Tulis satu mimpi dulu, lalu tantang diri Anda mewujudkannya dalam 1, 3, atau 5 tahun.</p>
         <Link href="/goals" className="mt-3 inline-block text-sm font-semibold text-brand">Tulis mimpi ›</Link>
       </section>
@@ -89,7 +90,7 @@ export function YearCard({ y, dreams, ai }: { y: YearState; dreams: { id: string
 
   return (
     <section id="tahunan" className="card p-5">
-      <h2 className="font-bold text-heading">🎯 Tantangan Tahunan</h2>
+      <h2 className="font-bold text-heading">💎 Wujudkan mimpi</h2>
       {!edit && y.view && y.c ? (
         <>
           <p className="mt-1 text-sm text-ink">
@@ -196,12 +197,12 @@ export function YearCard({ y, dreams, ai }: { y: YearState; dreams: { id: string
           </div>
           <div className="mt-3 flex items-center gap-3">
             <button type="button" disabled={pending || !y.ready} onClick={() => save(years)} className="btn-primary px-4 py-2 text-sm disabled:opacity-50">
-              {pending ? "Menyiapkan…" : "Mulai tantangan"}
+              {pending ? "Menyiapkan…" : y.c ? "Simpan perubahan" : "Mulai tantangan"}
             </button>
             {y.c && (
               <>
                 <button type="button" onClick={() => setEdit(false)} className="text-xs text-muted">Batal</button>
-                <button type="button" disabled={pending} onClick={() => save(0)} className="text-xs font-semibold text-danger">Hentikan</button>
+                <button type="button" disabled={pending} onClick={async () => (await askConfirm("Yakin hentikan tantangan ini? Mimpi dan tabungannya tetap tersimpan.", "Hentikan")) && save(0)} className="text-xs font-semibold text-danger">Hentikan</button>
               </>
             )}
           </div>

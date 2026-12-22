@@ -8,7 +8,7 @@ import { claimGame } from "@/app/actions/game";
 import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
 import { toast } from "@/components/toast";
 import type { AvatarConfig } from "@/lib/avatar";
-import { DURATIONS, dueNow, focusOf, missedRun, progressOf, type Challenge } from "@/lib/challenge";
+import { DURATIONS, dueNow, focusOf, hourNow, missedRun, progressOf, type Challenge } from "@/lib/challenge";
 import { challengeLine, type ChallengeLine } from "@/lib/challenge-words";
 import { greetOf, hourWib, todayJakarta } from "@/lib/format";
 import { CareActions } from "./care";
@@ -44,7 +44,7 @@ export function FocusMode({ items: fresh, avatar, first, plus, gift, tour, maxDa
   const dirty = useRef(false);
 
   useEffect(() => {
-    const tick = () => setNow({ day: todayJakarta(), hour: new Date().getHours() });
+    const tick = () => setNow({ day: todayJakarta(), hour: hourNow() });
     tick();
     const t = setInterval(tick, 60_000);
     // Tahap tumbuh avatar dicatat di HP oleh Taman (avatar/grow-up.tsx).
@@ -83,7 +83,7 @@ export function FocusMode({ items: fresh, avatar, first, plus, gift, tour, maxDa
   useEffect(() => {
     const on = (e: Event) => {
       setPick((e as CustomEvent<string | undefined>).detail ?? null);
-      setNow({ day: todayJakarta(), hour: new Date().getHours() });
+      setNow({ day: todayJakarta(), hour: hourNow() });
       setOpen(true);
     };
     window.addEventListener(OPEN_EVENT, on);
@@ -97,7 +97,7 @@ export function FocusMode({ items: fresh, avatar, first, plus, gift, tour, maxDa
       if (document.visibilityState === "hidden") away = Date.now();
       else if (away && Date.now() - away > 1_800_000) {
         checked.current = "";
-        setNow({ day: todayJakarta(), hour: new Date().getHours() });
+        setNow({ day: todayJakarta(), hour: hourNow() });
         router.refresh();
       }
     };

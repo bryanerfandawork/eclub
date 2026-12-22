@@ -4,6 +4,13 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.26.0 - 2026-12-22
+- Tantangan tahap 2: pengingat + waktu sholat sesuai lokasi (SQL `117_pengingat_tantangan.sql`; Ridha). `lib/prayer.ts` menghitung sendiri dengan kriteria Kemenag (tanpa layanan luar), `lib/regency-pos.ts` berisi titik 514 kabupaten/kota (GeoNames, CC BY 4.0). Lokasi: `reminder_places` (HP, dibulatkan sekitar 1 km, atau pilih kota), selain itu kota di profil. Zona WIB/WITA/WIT ikut lokasi.
+- Pengiriman: `lib/challenge-remind.ts` menumpang jadwal 5 menit `/api/cron/acara`. Dicatat dulu di `challenge_reminded` (tidak dobel), diam bila sudah diisi, digabung bila bersamaan, dan sekali sehari bila sudah 5 hari tidak diisi. Push mendapat `ttl` dan `urgent`.
+- WhatsApp: tantangan masuk ke ringkasan pagi yang sudah ada (satu pesan sehari), bukan pesan baru.
+- Paket: `challenge_remind` 1/3/3 jam per tantangan. Waktu sholat tepat waktu terbuka untuk semua paket, 5 sampai 15 menit sebelumnya untuk Plus ke atas. Tantangan baru: pengingat menyala dari awal dan bisa dimatikan. Tantangan lama: belum menyala, ada ajakan di `/tantangan`.
+- Dua kartu Tantangan disatukan (Ridha). Tantangan Tahunan menjadi "Wujudkan mimpi" di `/tantangan/mimpi`; di Taman dan `/tantangan` tampil satu daftar (`challenge/dream-row.tsx`). Data `profiles.year_challenge` tidak berubah, tetap gratis, tidak memakai jatah tantangan harian. Ubah waktu untuk mimpi yang sama tidak lagi mengulang tanggal mulai, Hentikan memakai konfirmasi.
+
 ## 0.25.0 - 2026-12-22
 - Tantangan dengan Mode Fokus, tahap 1 (SQL `116_tantangan.sql`; Ridha). Tabel `challenges` + `challenge_logs` (RLS milik sendiri), RPC `challenge_state()` (satu panggilan ringan untuk kerangka aplikasi). Setiap tantangan memakai satu baris `habits` (`from_challenge`), disinkronkan dua arah lewat trigger, jadi Kebiasaan, Teman Tumbuh, api semangat, WhatsApp, dan Rapor ikut terisi tanpa isian dobel. `from_challenge` tidak dihitung di batas paket Kebiasaan, tidak tampil di daftar Kebiasaan, dan tidak ikut momen otomatis Linimasa.
 - Perhitungan murni di `lib/challenge.ts` (42 pilihan, jadwal per hari, `dueNow`, `missedRun`, `goalFrom`). Hitungan = jumlah hari terisi, hari terlewat diganti di akhir (dasar: Lally dkk. 2010, UCL). 2 hari terlewat = ajakan lembut, 3 hari = tawaran lebih ringan / jeda / mulai lagi. Ibadah wajib (`wajib`) tidak punya versi lebih ringan.

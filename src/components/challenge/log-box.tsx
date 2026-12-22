@@ -111,6 +111,7 @@ export function LogBox({ c, day: today, hour, patch, dark = false, plus = true }
                 >
                   {on ? <Check className="h-5 w-5" strokeWidth={3} /> : <span className={`h-4 w-4 rounded-full border-2 ${now ? "border-brand-deep/60" : dark ? "border-white/50" : "border-line"}`} />}
                   {s.t}
+                  {s.at && <span className="text-sm font-semibold opacity-75">{s.at}</span>}
                 </button>
               );
             })}
