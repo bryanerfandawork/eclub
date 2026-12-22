@@ -4,6 +4,10 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.24.0 - 2026-12-22
+- Riwayat `/keuangan` (Ridha/Bryan, semua paket): saringan Dompet + Kantong (`?k=<id kantong>`, ikut saat ganti bulan), ringkasan masuk/keluar/saldo kantong, kartu kantong di atas membuka riwayatnya. Ringkasan bulan & grafik tetap seluruh dompet.
+- Ubah semua jenis catatan (SQL `115_ubah_semua_riwayat.sql`): RPC `fin_tx_edit_move` (gaji diri, modal, pindah, pinjaman, pengembalian, setoran; modal <-> pinjaman) dan `fin_tx_edit_pair` (talangan/titipan: ubah, pasang, atau lepas kantong pribadi). Ledger `fin_advances`/`fin_holds` ikut berubah dalam satu transaksi; ditolak bila pengembalian jadi lebih besar dari hutangnya, atau bila nominal pindah dana membawa tabungan mimpi. Investasi/tagihan: hanya kantong, tanggal, keterangan. Catatan yang memakai kantong pribadi anggota lain hanya oleh pencatatnya.
+
 ## 0.23.0 - 2026-12-22
 - Klaim uang pribadi ke usaha (SQL `114_klaim_dan_kantong_catatan.sql`). Transfer kantong pribadi ke kantong buku punya pilihan modal/pinjaman (`as_loan`; bawaan pinjaman bila buku "hanya dikelola"). Pinjaman = kategori `pinjam_usaha` + `fin_advances` lend lewat RPC `fin_transfer_to_loan`, yang juga mengubah transfer lama (`tambah_modal`/`pindah`). Belanja dari kas buku tidak menambah utang.
 - `/keuangan/klaim`: sisa utang & ubah modal lama (gratis), rekap per periode + PDF `/api/keuangan/klaim/pdf` + teks WhatsApp (paket `fin_claim`, Plus/Pro AI).

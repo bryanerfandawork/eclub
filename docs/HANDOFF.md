@@ -693,3 +693,8 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - `/keuangan/klaim` (`src/lib/claim-server.ts`): klaim = talangan + top up pinjaman - diganti - dijadikan modal. Belanja dari kas buku hanya informasi, tidak pernah ditambahkan (supaya tidak dobel).
 - Kantong "hanya dicatat" (`tracked_only`): jumlah uang SELALU lewat `heldBalance()` di `lib/pockets`, jangan `reduce` saldo sendiri. Transaksinya tetap ikut laba rugi & arus kas.
 - Paket `fin_claim`: Gratis catat + total, Plus/Pro AI rekap per periode, PDF, WhatsApp.
+
+## Riwayat per kantong & ubah semua catatan (22 Des, v0.24.0, SQL 115_ubah_semua_riwayat)
+- `?k=` di `/keuangan` menyaring Riwayat saja. `editOf(t)` di halaman itu menentukan catatan mana yang boleh diubah dan mengisi formulir (`QuickPreset.edit`); talangan/titipan selalu membuka catatan utamanya, bukan pasangannya.
+- Menyimpan: `updateTx` di `actions/finance.ts`. Pindah dana -> `fin_tx_edit_move`, berpasangan -> `fin_tx_edit_pair`, `LINKED_CATS` -> kantong/tanggal/keterangan saja, sisanya update biasa. Jenis transfer baru yang punya ledger harus ditambah di RPC ini.
+- Next SQL = 116.

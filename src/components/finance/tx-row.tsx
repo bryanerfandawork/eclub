@@ -28,6 +28,8 @@ export type TxRowProps = {
   canProof: boolean;
   canDelete: boolean;
   edit?: QuickPreset | null;
+  /** Alasan singkat bila catatan ini tidak bisa diubah oleh saya. */
+  editNote?: string | null;
 };
 
 const TONE = { in: "text-success", out: "text-ink", move: "text-muted" };
@@ -101,6 +103,7 @@ export function TxRow(p: TxRowProps) {
                   </div>
                 )}
               </dl>
+              {p.editNote && <p className="mt-3 text-xs text-muted">{p.editNote}</p>}
               {hasMenu ? (
                 <div className="mt-4 space-y-2">
                   {p.edit && (
