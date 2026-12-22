@@ -1,7 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { getAssessmentResults, getProfile } from "@/lib/data";
-import { PLACEMENT_KEY } from "@/lib/placement";
+import { getProfile } from "@/lib/data";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { OnboardingForm } from "./form";
@@ -15,10 +14,7 @@ export const metadata = { title: "Lengkapi data diri" };
 
 export default async function OnboardingPage({ searchParams }: { searchParams: Promise<{ verified?: string; app?: string }> }) {
   const sp = await searchParams;
-  const [profile, placed] = await Promise.all([
-    getProfile(),
-    getAssessmentResults(PLACEMENT_KEY, 1),
-  ]);
+  const profile = await getProfile();
   const saved = (await cookies()).get("eclub_next")?.value;
   const next = safePath(saved);
   let init = { username: "", whatsapp: "", birth_date: "", province: "", regency: "" };
@@ -48,7 +44,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
         {sp.verified && <VerifiedNotice fromApp={sp.app === "1"} />}
         <div className="mt-8" />
         <p className="eyebrow">
-          {placed.length ? "Data diri" : "Langkah 1 dari 3"}
+          Data diri singkat
         </p>
         <h1 className="mt-2 text-2xl font-bold text-heading lg:text-3xl">
           Selamat datang{firstName ? `, ${firstName}` : ""}! 👋

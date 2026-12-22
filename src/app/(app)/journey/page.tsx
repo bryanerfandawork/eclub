@@ -17,7 +17,7 @@ export default async function JourneyPage() {
         desc={
           j.setupDone
             ? "Setup awal sudah selesai. Isian di bawah tidak wajib dan tidak dikejar waktu. Setiap isian membuat saran EClub makin cocok untuk Anda."
-            : "Cek Posisi, tulis satu mimpi (ada contohnya), lalu kenali cara EClub bekerja. Sekitar 7 menit. Sisanya boleh diisi nanti."
+            : "Coba satu fitur pilihan Anda, Cek Posisi, lalu kenali cara EClub bekerja. Sekitar 7 menit. Sisanya boleh diisi nanti."
         }
       />
       {j.setupDone ? <JourneyUpdate /> : <JourneyCard j={j} />}
@@ -89,6 +89,11 @@ export default async function JourneyPage() {
         </div>
       </section>
 
+      {!j.setupDone && (
+        <Link href="/pilih-awal" className="mt-4 inline-block text-sm font-semibold text-brand">
+          Ganti pilihan &quot;mau mulai dari mana&quot; ›
+        </Link>
+      )}
       <Link href="/kenalan" className="card mt-6 flex items-center gap-3 p-5 hover:border-gold">
         <span className="text-2xl">🧭</span>
         <span className="flex-1 text-sm">

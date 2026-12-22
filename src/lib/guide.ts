@@ -101,10 +101,10 @@ export const GUIDE: GuideArticle[] = [
   },
   {
     id: "lima-langkah", section: "mulai", title: "Langkah Awal (3 langkah) & Lengkapi kapan saja", plan: "free", href: "/journey",
-    summary: "Mulai cukup 3 langkah ringan, sekitar 7 menit. Isian lain tidak wajib dan boleh dilengkapi pelan-pelan.",
-    steps: ["Langkah 1 · Cek Posisi: 10 pertanyaan pilihan ganda, sekitar 3 menit.", "Langkah 2 · Mimpi pertama: pilih contoh (umroh, usaha, rumah, bebas utang, dll) atau tulis sendiri. 3 langkah kecilnya sudah disiapkan. Dana & tanggal boleh nanti.", "Langkah 3 · Kenali EClub: lihat cara Mimpi, Hari ini, Keuangan, Teman Tumbuh, dan Rapor Mingguan saling terhubung, lalu tekan Saya paham.", "Setelah itu Teman Tumbuh lahir dan aplikasi langsung membuka Hari ini.", "Menu Langkah Awal › Lengkapi kapan saja: kondisi keuangan, potensi diri, rencana income, kebiasaan. Taman Tumbuh menyarankan satu per satu."],
+    summary: "Setelah daftar, EClub bertanya sekali: mau mulai dari mana? Lalu cukup 3 langkah ringan, sekitar 7 menit. Isian lain boleh dilengkapi pelan-pelan.",
+    steps: ["Mau mulai dari mana? Pilih Atur keuangan, Kerja bareng tim, Kelola usaha, Wujudkan mimpi, atau Bangun kebiasaan baik. EClub langsung membuka bagian itu. Bisa dilewati, dan bisa diganti lewat menu Langkah Awal. Yang daftar dari undangan tim langsung masuk ke timnya.", "Langkah 1 · Satu isian kecil sesuai pilihan: catat 1 uang, buat 1 aktivitas, siapkan usaha (akun Gratis: buku keuangan usaha), tulis 1 mimpi dari contoh, atau mulai 1 tantangan.", "Langkah 2 · Cek Posisi: 10 pertanyaan pilihan ganda, sekitar 3 menit.", "Langkah 3 · Kenali EClub: lihat cara Mimpi, Hari ini, Keuangan, Teman Tumbuh, dan Rapor Mingguan saling terhubung, lalu tekan Saya paham.", "Setelah itu Teman Tumbuh lahir dan aplikasi langsung membuka Hari ini.", "Menu Langkah Awal › Lengkapi kapan saja: kondisi keuangan, potensi diri, rencana income, kebiasaan. Taman Tumbuh menyarankan satu per satu."],
     tip: "Selama setup, bar Langkah X dari 3 ada di atas halaman dan tombol Lanjut di bawahnya. Setelah selesai keduanya hilang. Member lama yang sudah selesai tidak perlu mengulang.",
-    kw: "journey setup langkah perjalanan tahap urutan lanjut hilang sudah beres 5 langkah tiga langkah lengkapi nanti kenalan",
+    kw: "journey setup langkah perjalanan tahap urutan lanjut hilang sudah beres 5 langkah tiga langkah lengkapi nanti kenalan mulai dari mana pilihan awal ganti pilihan",
   },
   {
     id: "teman-tumbuh", section: "mulai", title: "Teman Tumbuh & Peta Perjalanan", plan: "mix", href: "/dashboard",

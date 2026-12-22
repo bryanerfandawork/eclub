@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowRight, CheckCircle2, Lock } from "lucide-react";
-import { STEPS, base, nextFrom, stepOfPath } from "@/lib/steps";
+import { STEPS, base, isOff, nextFrom, stepOfPath } from "@/lib/steps";
 
 const SETUP_KEY = "eclub_setup_done";
 
@@ -65,8 +65,8 @@ export function notifySaved() {
 export function StepBar() {
   const path = usePathname();
   const { done, setupDone } = useDone();
-  const step = stepOfPath(path);
-  if (!step || setupDone !== false) return null;
+  const step = stepOfPath(path, done);
+  if (!done || !step || setupDone !== false) return null;
   return (
     <div className="mb-5 rounded-2xl border border-line bg-white/70 p-3 print:hidden">
       <div className="flex items-center gap-3">
@@ -85,7 +85,7 @@ export function StepBar() {
         </p>
       </div>
       <div className="mt-2.5 flex flex-wrap gap-1.5">
-        {step.items.filter((i) => !i.hidden || path === base(i.href)).map((i) => {
+        {step.items.filter((i) => !isOff(i.key, done) && (!i.hidden || path === base(i.href))).map((i) => {
           const here = path === base(i.href);
           const ok = done?.[i.key];
           return (
@@ -122,7 +122,7 @@ export function StepNext({ inline = false }: { inline?: boolean } = {}) {
     }, 6000);
     return () => clearInterval(t);
   }, [blockedKey]);
-  if (!stepOfPath(path) && path !== "/evaluasi") return null;
+  if (!stepOfPath(path, done) && path !== "/evaluasi") return null;
   // Di hasil Cek Posisi, tombol Lanjut sudah ditaruh tepat di bawah hasil (inline).
   if (!inline && path === "/posisi") return null;
   // Halaman Kenali EClub punya tombol "Saya paham" sendiri.

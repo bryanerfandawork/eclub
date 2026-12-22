@@ -4,6 +4,11 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.29.0 - 2026-12-22
+- "Mau mulai dari mana?" (tanpa SQL; Ridha): halaman `/pilih-awal` (5 pilihan di `lib/start-choice.ts`: keuangan, tim, bisnis, mimpi, kebiasaan + Lewati). Disimpan di `assessment_results` key `start_choice` (`scores.choice`), aksi `saveStartChoice` (`actions/start-choice.ts`) lalu membuka halaman pilihan; akun Gratis ke bagian yang langsung bisa dipakai (`hrefFree`, mis. usaha → buku keuangan usaha) dengan catatan Gratis/Plus jujur. `/dashboard` mengarahkan ke `/pilih-awal` bila setup belum selesai dan belum memilih; akun undangan tim (`team.simple`) tidak ditanya.
+- Setup: langkah 1 = item sesuai pilihan (`dream`/`finance`/`work`/`biz`/`challenge`; item lain `${key}_off`), langkah 2 Cek Posisi, langkah 3 Kenali EClub. Done map menambah `work`, `biz` (shops atau fin_books business), `challenge`. `stepOfPath(path, done)` & `nextFrom` melewati item off. Item yang jadi langkah 1 tidak diulang di Lengkapi kapan saja.
+- Label "Langkah 1/2 dari 3" di `/lengkapi` & `/aktifkan-notifikasi` diganti supaya tidak terasa berlapis. `/bisnis` (Gratis) menampilkan kartu buku keuangan usaha gratis. Pusat Informasi, WA sambutan, FAQ landing, `fitur-lengkap.ts` diperbarui.
+
 ## 0.27.0 - 2026-12-22
 - Tantangan tahap 3 (Ridha, tanpa SQL): evaluasi murni di `lib/challenge-review.ts` (keteraturan, terpanjang, hari/waktu lemah, perasaan, saran langkah). Isian sendiri (`feel_after`, `impact`, `plan`) dan masa jeda (`pauses`) di `challenges.review`. "Jalani lagi" = `repeatChallenge` lewat `createChallenge`. Selesai / dihentikan langsung membuka evaluasinya.
 - PDF `/api/tantangan/[id]/pdf` (Plus, `challenge-pdf.tsx`). Ulasan Pro AI `/api/ai/tantangan/ulasan` (kuota Coach, `ai_notes` kind `ulasan_tantangan`), hanya saat tombol ditekan, ikut di PDF, terhapus bersama tantangannya.

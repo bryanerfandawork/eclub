@@ -1,6 +1,7 @@
 /**
  * Setup awal EClub = 3 langkah ringan (Ridha, 21 Des 2026: 5 langkah terasa seperti dicecar pertanyaan):
- * 1 Cek Posisi (3 menit) -> 2 Mimpi pertama (pakai contoh + langkah kecil siap pakai) -> 3 Kenali cara EClub bekerja.
+ * 1 Mulai dari pilihan "Mau mulai dari mana?" (22 Des: mimpi/keuangan/tim/usaha/kebiasaan) -> 2 Cek Posisi (3 menit)
+ * -> 3 Kenali cara EClub bekerja.
  * Isian lain (nilai hidup, kondisi keuangan, potensi diri, rencana income, rutinitas) TIDAK menahan setup:
  * pindah ke LATER ("Lengkapi kapan saja"), disarankan satu per satu setelah setup selesai.
  */
@@ -23,19 +24,26 @@ export type Step = { no: number; key: string; title: string; q: string; why: str
 export const STEPS: Step[] = [
   {
     no: 1,
+    key: "pilihan",
+    title: "Mulai dari Pilihan",
+    q: "Coba satu fitur yang Anda butuhkan",
+    why: "Satu isian kecil di bagian yang Anda pilih saat daftar (mau mulai dari mana). Pilihan bisa diganti kapan saja.",
+    // Hanya SATU item yang aktif, sesuai pilihan "Mau mulai dari mana?" (lib/start-choice.ts). Sisanya off (done[`${key}_off`]).
+    items: [
+      { key: "dream", label: "Tulis 1 mimpi (pakai contoh)", href: "/goals/baru", min: 2 },
+      { key: "finance", label: "Catat 1 uang masuk atau keluar", href: "/keuangan", min: 1 },
+      { key: "work", label: "Buat 1 aktivitas (sendiri atau tim)", href: "/tim", min: 2 },
+      { key: "biz", label: "Siapkan usaha Anda", href: "/bisnis", min: 3 },
+      { key: "challenge", label: "Mulai 1 tantangan", href: "/tantangan/baru", min: 1 },
+    ],
+  },
+  {
+    no: 2,
     key: "posisi",
     title: "Cek Posisi",
     q: "Di mana posisi Anda sekarang?",
     why: "10 pertanyaan pilihan ganda, sekitar 3 menit. Hasilnya menentukan kelas dan saran yang cocok untuk Anda.",
     items: [{ key: "placement", label: "Cek Posisi (3 menit)", href: "/posisi", min: 3 }],
-  },
-  {
-    no: 2,
-    key: "mimpi",
-    title: "Mimpi Pertama",
-    q: "Apa yang ingin Anda capai?",
-    why: "Pilih dari contoh atau tulis sendiri. Langkah kecilnya sudah kami siapkan, tinggal pakai. Angka dana boleh diisi nanti.",
-    items: [{ key: "dream", label: "Tulis 1 mimpi (pakai contoh)", href: "/goals/baru", min: 2 }],
   },
   {
     no: 3,
@@ -46,6 +54,9 @@ export const STEPS: Step[] = [
     items: [{ key: "ritme", label: "Kenali cara EClub bekerja", href: "/kenalan", min: 2 }],
   },
 ];
+
+/** Item yang tidak dipakai untuk member ini (bukan pilihan langkah 1-nya). */
+export const isOff = (key: string, done: Record<string, boolean> | null | undefined) => !!done?.[`${key}_off`];
 
 /** Isian yang boleh dilengkapi kapan saja setelah setup. Urutan = urutan saran. */
 export type LaterGroup = { key: string; title: string; why: string; items: StepItem[] };
@@ -96,8 +107,8 @@ export const LATER: LaterGroup[] = [
 export const base = (href: string) => href.split("#")[0];
 
 /** Halaman mana termasuk langkah berapa (untuk penunjuk "Langkah X dari 5").  */
-export function stepOfPath(path: string): Step | null {
-  for (const s of STEPS) if (s.items.some((i) => path === base(i.href) || path.startsWith(base(i.href) + "/"))) return s;
+export function stepOfPath(path: string, done?: Record<string, boolean> | null): Step | null {
+  for (const s of STEPS) if (s.items.some((i) => !isOff(i.key, done) && (path === base(i.href) || path.startsWith(base(i.href) + "/")))) return s;
   return null;
 }
 
@@ -114,16 +125,16 @@ export type NextInfo = { blocked: StepItem | null; target: { label: string; href
  */
 export function nextFrom(path: string, done: Record<string, boolean>): NextInfo | null {
   const at = (href: string) => path === base(href) || path.startsWith(base(href) + "/");
-  const here = FLOW.map((x, i) => ({ x, i })).filter(({ x }) => at(x.href));
+  const here = FLOW.map((x, i) => ({ x, i })).filter(({ x }) => at(x.href) && !isOff(x.key, done));
   if (!here.length) return null;
   const pos = here[here.length - 1].i;
-  const req = (x: StepItem) => !x.optional && !done[`${x.key}_locked`];
+  const req = (x: StepItem) => !x.optional && !done[`${x.key}_locked`] && !isOff(x.key, done);
   const blocked = here.map(({ x }) => x).find((x) => req(x) && !done[x.key]) ?? null;
   const open = (x: (typeof FLOW)[number]) => req(x) && !done[x.key] && !at(x.href);
   const after = FLOW.slice(pos + 1).find(open);
   const before = FLOW.slice(0, pos).find(open);
   const t = before ?? after; // yang terlewat diselesaikan dulu, baru maju
-  const label = (x: (typeof FLOW)[number]) => (STEPS[x.step - 1].items[0].key === x.key || !here.some(({ x: h }) => h.step === x.step) ? `Langkah ${x.step} · ${x.label}` : x.label);
+  const label = (x: (typeof FLOW)[number]) => `Langkah ${x.step} · ${x.label}`;
   if (t) return { blocked, target: { label: label(t), href: t.href } };
   if (path === "/evaluasi" || path === "/kenalan") return { blocked, target: { label: "Mulai laporan harian", href: "/today" } };
   return { blocked, target: { label: "Kembali ke Taman Tumbuh", href: "/dashboard" } };

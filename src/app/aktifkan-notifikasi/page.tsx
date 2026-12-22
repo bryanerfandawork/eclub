@@ -1,7 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { getAssessmentResults, getProfile } from "@/lib/data";
-import { PLACEMENT_KEY } from "@/lib/placement";
+import { getProfile } from "@/lib/data";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { getVapidPublicKey } from "@/lib/push";
@@ -14,7 +13,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Aktifkan penyemangat pagi" };
 
 export default async function EnablePushPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
-  const [profile, placed, vapid] = await Promise.all([getProfile(), getAssessmentResults(PLACEMENT_KEY, 1), isDemoMode ? null : getVapidPublicKey()]);
+  const [profile, vapid] = await Promise.all([getProfile(), isDemoMode ? null : getVapidPublicKey()]);
   // ?next= = halaman tempat pengguna tadi berada (dari PushHeal). Kalau tidak ada, pakai cookie lama.
   const saved = (await searchParams).next || (await cookies()).get("eclub_next")?.value;
   const next = safePath(saved);
@@ -28,7 +27,7 @@ export default async function EnablePushPage({ searchParams }: { searchParams: P
     <div className="min-h-dvh bg-paper px-5 py-8 lg:py-14">
       <div className="mx-auto max-w-lg">
         <Logo />
-        <p className="eyebrow mt-8">{placed.length ? "Satu langkah lagi" : "Langkah 2 dari 3"}</p>
+        <p className="eyebrow mt-8">Hampir selesai</p>
         {team ? (
           <>
             <h1 className="mt-2 text-2xl font-bold text-heading lg:text-3xl">Aktifkan notifikasi HP 🔔</h1>

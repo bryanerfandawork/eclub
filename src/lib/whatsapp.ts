@@ -268,7 +268,7 @@ export async function notifyWelcome(userId: string, wa: string) {
     const name = ((p?.full_name as string) || "Sahabat").split(" ")[0];
     const ok = await sendWa(
       wa,
-      `Halo ${name}, selamat datang di *EClub*! 👋\n\nNomor ini sudah tersimpan, jadi info pesanan, jadwal mentoring, dan event akan kami kirim ke sini.\n\nMulainya cukup 3 langkah ringan (±7 menit):\n1. Cek Posisi\n2. Tulis 1 mimpi (ada contohnya)\n3. Kenali cara EClub bekerja\n\nLanjutkan di sini: ${SITE()}/journey\n\nSalam bertumbuh,\nTim EClub Indonesia`,
+      `Halo ${name}, selamat datang di *EClub*! 👋\n\nNomor ini sudah tersimpan, jadi info pesanan, jadwal mentoring, dan event akan kami kirim ke sini.\n\nMulainya cukup 3 langkah ringan (±7 menit):\n1. Coba fitur pilihan Anda (keuangan, tim, usaha, mimpi, atau kebiasaan)\n2. Cek Posisi\n3. Kenali cara EClub bekerja\n\nLanjutkan di sini: ${SITE()}/journey\n\nSalam bertumbuh,\nTim EClub Indonesia`,
     );
     await admin.from("notification_log").insert({ user_id: userId, kind: "wa_welcome", status: ok ? "sent" : "failed" });
   } catch (e) {
