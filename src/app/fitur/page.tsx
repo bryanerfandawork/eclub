@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Semua Fitur EClub, Selengkap-lengkapnya",
-  description: "Mimpi, Hari ini, Teman Tumbuh, Keuangan, Aktivitas & tim, Acara, Linimasa, Bisnisku, CV, kelas, Pro AI, dan backup. Semua fitur EClub dalam satu halaman, lengkap dengan gambar dan keterkaitannya.",
+  description: "Mimpi, Hari ini, Tantangan, Teman Tumbuh, Keuangan, Aktivitas & tim, Acara, Linimasa, Bisnisku, CV, kelas, Pro AI, dan backup. Semua fitur EClub dalam satu halaman, lengkap dengan gambar dan keterkaitannya.",
   alternates: { canonical: "/fitur" },
   openGraph: { title: "Semua Fitur EClub", description: "Satu aplikasi untuk bertumbuh: mimpi, uang, tim, usaha, dan diri Anda. Lihat semua fiturnya di sini.", url: "/fitur" },
 };
@@ -36,7 +36,10 @@ function ItemCard({ it, dark = false }: { it: FItem; dark?: boolean }) {
       <div className="flex items-start justify-between gap-2">
         <p className={`flex items-start gap-2 text-[15px] font-bold ${dark ? "text-white" : "text-heading"}`}>
           <CheckCircle2 className={`mt-0.5 h-4 w-4 shrink-0 ${dark ? "text-gold" : "text-success"}`} />
-          {it.t}
+          <span>
+            {it.t}
+            {it.baru && <span className="ml-1.5 inline-block rounded-full bg-gold px-1.5 py-0.5 align-middle text-[10px] leading-none font-bold text-brand-deep">Baru</span>}
+          </span>
         </p>
         <Tag tier={it.tier} dark={dark} />
       </div>
@@ -128,6 +131,7 @@ export default async function FiturLengkap() {
   const total = sections.reduce((n, s) => n + itemsOf(s).length, 0) + (ai ? PRO_PERKS.length : 0);
   const totalRound = Math.floor(total / 10) * 10;
   const aio = allInOne(ai, plusOnly);
+  const baru = sections.map((s) => ({ s, items: itemsOf(s).filter((i) => i.baru) })).filter((g) => g.items.length > 0);
   const proSection = sections.find((s) => s.id === "pro-ai");
   const amanSection = sections.find((s) => s.id === "aman");
   const mainSections = sections.filter((s) => s.id !== "pro-ai" && s.id !== "aman");
@@ -147,6 +151,7 @@ export default async function FiturLengkap() {
   // Peta keterkaitan: Mimpi di tengah, fitur lain mengelilingi.
   const hub = [
     ["hari-ini", "☀️", "Hari ini"],
+    ["tantangan", "🔥", "Tantangan"],
     ["keuangan", "💰", "Keuangan"],
     ["aktivitas", "🗂️", "Aktivitas"],
     ["bisnisku", "🏪", "Bisnisku"],
@@ -198,7 +203,7 @@ export default async function FiturLengkap() {
               <span className="text-gold">Satu aplikasi. Saling tersambung.</span>
             </h1>
             <p className="mx-auto mt-6 max-w-xl text-[17px] leading-relaxed text-white/85 lg:mx-0">
-              Ini daftar lengkap isi EClub: mimpi, rutinitas harian, keuangan, tim, usaha, karier, sampai game yang membuat Anda rajin. Lengkap dengan gambar layar asli dan cara setiap fitur saling membantu.
+              Ini daftar lengkap isi EClub: mimpi, rutinitas harian, tantangan, keuangan, tim, usaha, karier, sampai game yang membuat Anda rajin. Lengkap dengan gambar layar asli dan cara setiap fitur saling membantu.
             </p>
             <div className="mt-8 grid grid-cols-3 gap-2 text-center sm:max-w-md lg:mx-0">
               {[
@@ -264,6 +269,40 @@ export default async function FiturLengkap() {
           </p>
         </div>
       </section>
+
+      {/* Yang baru: otomatis dari item bertanda `baru` di lib/fitur-lengkap.ts */}
+      {baru.length > 0 && (
+        <section id="baru" className="scroll-mt-28 bg-gold-soft/50 py-16 lg:py-20">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 lg:grid-cols-[1.1fr_0.9fr] lg:px-10">
+            <div>
+              <p className="eyebrow">✨ Yang baru di EClub</p>
+              <h2 className="mt-3 text-3xl leading-tight font-bold tracking-tight text-heading sm:text-4xl">
+                EClub terus tumbuh, <span className="text-brand">supaya Anda makin mudah konsisten.</span>
+              </h2>
+              <div className="mt-6 space-y-4">
+                {baru.map((g) => (
+                  <div key={g.s.id}>
+                    <p className="text-xs font-bold text-muted">
+                      {g.s.emoji} {g.s.nav}
+                    </p>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {g.items.map((it) => (
+                        <a key={it.t} href={`#${g.s.id}`} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-[13px] font-semibold text-heading transition hover:border-brand/40 hover:text-brand">
+                          {it.t} <Tag tier={it.tier} />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="flex justify-center gap-4">
+              <Phone src="fokus" cap="Mode Fokus" w="w-[150px] sm:w-[210px]" />
+              <Phone src="tasbih" cap="Ketuk tasbih digital" w="w-[150px] sm:w-[210px]" />
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Peta keterkaitan + alur nyata */}
       <section id="terhubung" className="scroll-mt-28 py-16 lg:py-24">
@@ -520,7 +559,7 @@ export default async function FiturLengkap() {
               <p className="mt-2 text-3xl font-bold text-heading">Rp0</p>
               <p className="mt-1 text-sm text-muted">Selamanya, tanpa kartu kredit.</p>
               <ul className="mt-5 space-y-2 text-sm text-ink">
-                {["Teman Tumbuh, misi & poin", "Mimpi (ada contoh), Cek Posisi & 3 langkah awal", "Hari ini, kebiasaan, syukur & diary", "Catat keuangan cukup diketik", "Aktivitas sendiri & ikut tim yang mengundang", "Backup manual ke Google Drive"].map((t) => (
+                {["Teman Tumbuh, misi & poin", "Mimpi (ada contoh), Cek Posisi & 3 langkah awal", "Hari ini, syukur & diary", ...(freeLimit("challenge") === 0 ? ["Kebiasaan baik"] : ["Tantangan dengan Mode Fokus + pengingat waktu sholat"]), "Catat keuangan cukup diketik", "Aktivitas sendiri & ikut tim yang mengundang", "Backup manual ke Google Drive"].map((t) => (
                   <li key={t} className="flex gap-2">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" /> {t}
                   </li>
@@ -554,7 +593,7 @@ export default async function FiturLengkap() {
                 <p className="mt-2 text-3xl font-bold">Plus</p>
               )}
               <ul className="mt-5 space-y-2 text-sm">
-                {["Semua fitur Gratis tanpa batas", `Aktivitas bersama tim hingga ${teamY} anggota`, "Checklist + bukti, ACC atasan, laporan PDF/PPT", "Bisnisku: kasir, stok, produksi, gaji, pajak", "Keuangan lengkap + laporan PDF/Excel", "Teman Tumbuh penuh + Game Doa & Afirmasi", "Acara, Google Calendar, Linimasa, CV", "Backup otomatis ke Google Drive"].map((t) => (
+                {["Semua fitur Gratis tanpa batas", "Beberapa tantangan sekaligus, lama bebas + laporan PDF", `Aktivitas bersama tim hingga ${teamY} anggota`, "Checklist + bukti, ACC atasan, laporan PDF/PPT", "Bisnisku: kasir, stok, produksi, gaji, pajak", "Keuangan lengkap + laporan PDF/Excel", "Teman Tumbuh penuh + Game Doa & Afirmasi", "Acara, Google Calendar, Linimasa, CV", "Backup otomatis ke Google Drive"].map((t) => (
                   <li key={t} className="flex gap-2">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-gold" /> {t}
                   </li>

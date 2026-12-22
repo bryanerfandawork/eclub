@@ -4,6 +4,10 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.31.1 - 2026-12-22
+- `/fitur` dan `/cerita` disamakan dengan 0.19.0 sampai 0.31.0 (Ridha, tanpa SQL). `fitur-lengkap.ts`: bagian baru `tantangan`, penanda `baru` per item (label Baru + daftar "Yang baru di EClub" di `/fitur`, otomatis), alur "Dari niat ke kebiasaan". Gambar baru di `public/fitur/`: fokus, tantangan, evaluasi, tasbih, pilihawal, riwayat, klaim; `journey` dan `keuangan` diambil ulang; `amalan` diganti `tasbih`.
+- `cerita-pengguna.ts`: bab "Hari ke-8" (Tantangan), urutan setup baru di Hari 1, bab Trial Plus dipindah sebelum arisan karena Kas bersama dan Rekap klaim butuh Plus, kantong di akun Gratis jadi 2 sesuai batas.
+
 ## 0.31.0 - 2026-12-22
 - Urutan setup (tanpa SQL; Ridha): langkah 1 kembali Mimpi untuk semua, lalu Cek Posisi, Kenali EClub. "Mau mulai dari mana?" (`/pilih-awal`) ditanya setelah setup selesai: `BirthOverlay` (prop `askStart`, dari `getStartChoice() === null`) membuka `/pilih-awal` setelah Teman Tumbuh lahir. `/dashboard` tidak lagi mengarahkan ke `/pilih-awal` sebelum setup. Kompatibilitas v0.29.0: bila member sudah memilih dan item langkah 1 versi lama selesai (mis. `finance`), `done.dream` dianggap selesai. Link "Ganti pilihan" di `/journey` tampil setelah setup. Pusat Informasi, WA sambutan, FAQ landing, `fitur-lengkap.ts` disesuaikan.
 

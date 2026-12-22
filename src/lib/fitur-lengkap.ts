@@ -5,7 +5,7 @@
  * `feature` = kunci fitur di Admin > Paket: bila Gratis 0, label otomatis jadi "Plus".
  */
 export type FTier = "Gratis" | "Plus" | "Pro AI" | "Gratis + Plus";
-export type FItem = { t: string; d: string; tier: FTier; feature?: string; ai?: boolean };
+export type FItem = { t: string; d: string; tier: FTier; feature?: string; ai?: boolean; /** Tampil di "Yang baru di EClub" + label Baru. Hapus bila sudah tidak baru. */ baru?: boolean };
 export type FShot = { src: string; cap: string };
 export type FSection = {
   id: string;
@@ -36,10 +36,12 @@ export const FITUR_SECTIONS: FSection[] = [
     desc: "Semua fitur EClub bekerja untuk satu hal: mimpi Anda. Tulis mimpinya, EClub menghitung berapa yang perlu ditabung, apa yang perlu dikerjakan hari ini, dan di mana posisi Anda sekarang.",
     shots: [
       { src: "dream", cap: "Mimpi lengkap dengan target, tenggat & langkah" },
-      { src: "journey", cap: "Perjalanan 5 Langkah SEF" },
+      { src: "journey", cap: "Mulai cukup 3 langkah ringan" },
+      { src: "pilihawal", cap: "Lalu pilih mau mulai dari mana" },
     ],
     items: [
-      { t: "Mulai 3 langkah + contoh mimpi", d: "Setup ±7 menit: tulis mimpi dari contoh (umroh, usaha, rumah…) dengan langkah kecil siap pakai, Cek Posisi, Kenali EClub. Lalu pilih mau mulai dari mana (keuangan, tim, usaha, mimpi, atau kebiasaan), EClub langsung membuka bagian itu. Isian lain boleh nanti.", tier: "Gratis" },
+      { t: "Mulai 3 langkah + contoh mimpi", d: "Setup sekitar 7 menit: tulis mimpi dari contoh (umroh, usaha, rumah) dengan langkah kecil siap pakai, Cek Posisi, lalu Kenali EClub. Isian lain boleh nanti.", tier: "Gratis", baru: true },
+      { t: "Mau mulai dari mana?", d: "Setelah setup, pilih yang paling Anda butuhkan: keuangan, tim, usaha, mimpi, atau kebiasaan baik. EClub langsung membuka bagian itu. Bisa diganti kapan saja.", tier: "Gratis", baru: true },
       { t: "Dream Planner", d: "Mimpi diubah jadi target uang, tanggal, dan langkah-langkah kecil yang jelas.", tier: "Gratis" },
       { t: "Tabungan mimpi di kantong", d: "Tandai uang di kantong untuk mimpi tertentu. Progres mimpi naik sendiri setiap kali menabung.", tier: "Gratis" },
       { t: "Mimpi Bersama", d: "Liburan bareng sahabat atau umrah sekeluarga: tiap orang catat setorannya, semua lihat siapa sudah menabung berapa, plus saran patungan adil per bulan.", tier: "Gratis + Plus" },
@@ -52,10 +54,11 @@ export const FITUR_SECTIONS: FSection[] = [
     links: [
       { to: "keuangan", t: "Tabungan mimpi & bagi laba masuk dari Keuangan" },
       { to: "hari-ini", t: "Langkah mimpi jadi rencana di Hari ini" },
+      { to: "tantangan", t: "Tantangan jadi usaha harian untuk mimpi" },
       { to: "teman-tumbuh", t: "Mimpi jadi peta bergambar, avatar berjalan ke sana" },
       { to: "bisnisku", t: "Laba usaha 1 klik jadi tabungan mimpi" },
     ],
-    ease: ["Satu mimpi pertama cukup 1 menit", "Angka per hari dihitung otomatis", "Semua fitur lain menunjuk ke mimpi yang sama"],
+    ease: ["Mimpi pertama tinggal pilih contoh", "Angka per hari dihitung otomatis", "Semua fitur lain menunjuk ke mimpi yang sama"],
   },
   {
     id: "teman-tumbuh",
@@ -68,7 +71,7 @@ export const FITUR_SECTIONS: FSection[] = [
     shots: [
       { src: "taman", cap: "Taman Tumbuh: avatar, misi & level" },
       { src: "startday", cap: "Layar Mulai Hari + hadiah kejutan" },
-      { src: "amalan", cap: "Game Doa & Afirmasi" },
+      { src: "tasbih", cap: "Game Doa & Afirmasi: suara atau tasbih" },
       { src: "toko", cap: "Toko Avatar (pakai poin)" },
       { src: "tukar", cap: "Tukar Koleksi antar member" },
     ],
@@ -82,7 +85,7 @@ export const FITUR_SECTIONS: FSection[] = [
       { t: "Lencana, Kartu Pekan Ini & Papan Juara", d: "Capaian mingguan yang enak dibagikan, plus papan juara antar member.", tier: "Gratis" },
       { t: "Musim tiap 3 bulan", d: "Jalur hadiah per musim, jalur emas untuk Plus.", tier: "Gratis + Plus" },
       { t: "Layar Mulai Hari", d: "Sapaan pagi yang berbeda setiap hari, lengkap dengan hadiah kejutan.", tier: "Plus", feature: "start_screen" },
-      { t: "Game Doa & Afirmasi", d: "Ucapkan dzikir, doa harian, atau \"Aku bisa\", avatar melompat, memotong buah, memecahkan balon, menangkap bintang, atau terbang. Main dengan suara, atau ketuk tasbih digital di tempat ramai. Ada mode afirmasi untuk semua keyakinan. Suara tidak direkam.", tier: "Plus", feature: "amalan_game" },
+      { t: "Game Doa & Afirmasi", d: "Ucapkan dzikir, doa harian, atau \"Aku bisa\", avatar melompat, memotong buah, memecahkan balon, menangkap bintang, atau terbang. Main dengan suara, atau ketuk tasbih digital di tempat ramai. Ada mode afirmasi untuk semua keyakinan. Suara tidak direkam.", tier: "Plus", feature: "amalan_game", baru: true },
       { t: "Toko Avatar & gerakan", d: "Topi, jersey, batik, jas, edisi terbatas, gerakan salto/joget/terbang, ditukar dengan poin.", tier: "Plus", feature: "avatar_game" },
       { t: "Tukar Koleksi", d: "Tawarkan barang koleksi ke member lain, tukar pakai poin.", tier: "Plus" },
       { t: "Ruang diskusi member", d: "Bagikan syukur, capaian, dan pertanyaan ke sesama member di Taman Tumbuh. Saling menyemangati setiap hari.", tier: "Gratis" },
@@ -112,15 +115,11 @@ export const FITUR_SECTIONS: FSection[] = [
     items: [
       { t: "Ada kabar apa hari ini?", d: "Cerita sekali, EClub menyarankan isian rencana, kebiasaan, dan syukur.", tier: "Gratis" },
       { t: "Rencana harian + tugas tim", d: "Satu daftar, diberi label sumbernya. Tugas yang terlambat ditandai merah di atas.", tier: "Gratis" },
-      { t: "Kebiasaan baik", d: "Satu tempat dengan Tantangan. Tantangan yang selesai bisa menjadi kebiasaan tetap, cukup dicentang di Hari ini.", tier: "Gratis" },
-      { t: "Tantangan dengan Mode Fokus", d: "Pilih dari 40+ tantangan (ibadah 5 keyakinan, sehat, nabung, belajar, keluarga, kerja) atau tulis sendiri. Setiap EClub dibuka, yang tampil lebih dulu hanya yang perlu dilakukan saat itu. Lapor kurang dari 1 menit, hari yang terlewat diganti di akhir. Tersambung ke Mimpi, Keuangan, Belajar, dan Rapor. Gratis 1 tantangan 7 hari, Plus 3 sekaligus dengan lama bebas.", tier: "Gratis + Plus", feature: "challenge" },
-      { t: "Pengingat tantangan & waktu sholat", d: "HP mengingatkan tepat saat masuk waktu sholat di kota Anda, atau di jam pilihan Anda untuk tantangan lain. Diam sendiri kalau sudah diisi. Plus: sampai 3 jam per tantangan, atau 5 sampai 15 menit sebelum waktu sholat.", tier: "Gratis + Plus", feature: "challenge_remind" },
-      { t: "Evaluasi & laporan tantangan", d: "Seberapa teratur, hari dan waktu yang sering terlewat, perasaan awal dan akhir, lalu saran langkah berikutnya. Plus: laporan PDF. Pro AI: ulasan pribadi dari laporan dan catatan Anda.", tier: "Gratis + Plus" },
       { t: "Jurnal syukur", d: "Satu kalimat syukur tiap hari, terkumpul jadi pengingat yang menguatkan.", tier: "Gratis" },
       { t: "Laporan harian & Rapor Mingguan", d: "Setiap Minggu ada rapor: apa yang berjalan, apa yang perlu dibenahi.", tier: "Gratis" },
       { t: "Konsisten 5 dari 7", d: "Target realistis dengan 2 jatah libur, sambutan hangat saat kembali setelah lama absen.", tier: "Gratis" },
       { t: "Diary rahasia", d: "Berkunci PIN, 7 desain kertas, cari catatan, sematkan, dan Kilas Balik setahun lalu. Saat terkunci, isinya tidak dikirim sama sekali.", tier: "Gratis + Plus", feature: "diary" },
-      { t: "Halaman Kreatif", d: "Jurnal gambar di Diary: kertas bergaris/kotak/titik, pulpen, spidol, stabilo, crayon, kuas, banyak warna & ketebalan, stiker, selotip hias, potongan kertas, foto. Simpan rahasia atau bagikan ke Linimasa/Komunitas.", tier: "Gratis + Plus", feature: "diary_kreatif" },
+      { t: "Halaman Kreatif", d: "Jurnal gambar di Diary: kertas bergaris/kotak/titik, pulpen, spidol, stabilo, crayon, kuas, banyak warna & ketebalan, stiker, selotip hias, potongan kertas, foto. Simpan rahasia atau bagikan ke Linimasa/Komunitas.", tier: "Gratis + Plus", feature: "diary_kreatif", baru: true },
       { t: "Pengingat pagi & malam", d: "Notifikasi HP yang ramah, bukan yang mengomel.", tier: "Gratis" },
       { t: "Rapor Mingguan AI", d: "AI membaca seminggu Anda lalu memberi 3 saran yang langsung jadi rencana.", tier: "Pro AI", ai: true },
     ],
@@ -128,9 +127,41 @@ export const FITUR_SECTIONS: FSection[] = [
       { to: "aktivitas", t: "Tugas tim otomatis masuk daftar Anda" },
       { to: "teman-tumbuh", t: "Laporan memberi makan avatar" },
       { to: "mimpi", t: "Langkah mimpi jadi rencana" },
+      { to: "tantangan", t: "Tantangan & kebiasaan tampil di sini" },
       { to: "acara-linimasa", t: "Acara & kilas balik momen" },
     ],
     ease: ["Tambah rencana dengan satu tombol", "Satu tugas dihitung sekali, tidak dobel", "Aplikasi langsung terbuka di Hari ini"],
+  },
+  {
+    id: "tantangan",
+    emoji: "🔥",
+    nav: "Tantangan",
+    eyebrow: "Tantangan & kebiasaan",
+    title: "Niat baik sering kalah oleh sibuk?",
+    accent: "Sekarang ada yang menjaganya.",
+    desc: "Sholat tepat waktu, diet, menabung, belajar, atau lebih sabar. Pilih satu, tentukan lamanya, lalu jalani pelan-pelan. Saat EClub dibuka, yang tampil lebih dulu hanya satu hal yang perlu dilakukan sekarang. Setelah selesai, tantangannya bisa menjadi kebiasaan tetap.",
+    shots: [
+      { src: "fokus", cap: "Mode Fokus: satu hal yang perlu dilakukan sekarang" },
+      { src: "tantangan", cap: "Tantangan & kebiasaan tetap di satu tempat" },
+      { src: "evaluasi", cap: "Evaluasi & saran langkah berikutnya" },
+    ],
+    items: [
+      { t: "Tantangan dengan Mode Fokus", d: "Pilih dari 40+ tantangan: ibadah 5 keyakinan, sehat, nabung, belajar, keluarga, dan kerja. Lapor kurang dari 1 menit. Ada pekerjaan mendesak? Tekan Buka pekerjaan dulu. Gratis bisa langsung mencoba, Plus menjalankan beberapa sekaligus dengan lama bebas.", tier: "Gratis + Plus", feature: "challenge", baru: true },
+      { t: "Pengingat tantangan & waktu sholat", d: "HP mengingatkan tepat saat masuk waktu sholat di kota Anda, atau di jam pilihan Anda untuk tantangan lain. Diam sendiri kalau sudah diisi. Plus: beberapa jam pengingat, atau 5 sampai 15 menit sebelum waktu sholat.", tier: "Gratis + Plus", feature: "challenge_remind", baru: true },
+      { t: "Terlewat sehari, tidak mengulang dari nol", d: "Hari yang terlewat cukup diganti di akhir. Sedang sakit atau sibuk? Tantangan bisa dijeda, dan hitungannya tetap utuh.", tier: "Gratis + Plus", feature: "challenge", baru: true },
+      { t: "Kebiasaan baik", d: "Kebiasaan tetap tanpa batas hari, cukup dicentang di Hari ini. Tantangan yang selesai bisa masuk ke sini dengan satu ketukan.", tier: "Gratis" },
+      { t: "Evaluasi & laporan tantangan", d: "Seberapa teratur Anda, hari dan waktu yang sering terlewat, perasaan awal dan akhir, lalu saran langkah berikutnya. Plus: unduh laporannya jadi PDF.", tier: "Gratis + Plus", feature: "challenge", baru: true },
+      { t: "Tulis tantangan sendiri", d: "Apa saja, dengan kategori, target, dan lama pilihan Anda: hari, bulan, atau tahun.", tier: "Plus", feature: "challenge_custom", baru: true },
+      { t: "Ulasan tantangan AI", d: "AI membaca laporan dan catatan Anda, lalu menulis apa yang sudah kuat, apa yang perlu dijaga, dan rencana berikutnya.", tier: "Pro AI", ai: true, baru: true },
+    ],
+    links: [
+      { to: "mimpi", t: "Setiap tantangan bisa untuk satu mimpi" },
+      { to: "keuangan", t: "Menabung untuk mimpi mengisi tantangan Nabung" },
+      { to: "karier", t: "Pelajaran selesai mengisi tantangan Belajar" },
+      { to: "teman-tumbuh", t: "Laporannya ikut memberi makan avatar" },
+      { to: "hari-ini", t: "Tampil di Hari ini, Diary & Rapor Mingguan" },
+    ],
+    ease: ["Lapor kurang dari 1 menit", "Pengingat diam sendiri kalau sudah diisi", "Tantangan ibadah tetap pribadi"],
   },
   {
     id: "keuangan",
@@ -143,17 +174,19 @@ export const FITUR_SECTIONS: FSection[] = [
     shots: [
       { src: "catat", cap: "Satu kalimat jadi banyak transaksi" },
       { src: "keuangan", cap: "Semua buku & kantong di satu tempat" },
+      { src: "riwayat", cap: "Riwayat per dompet & kantong" },
+      { src: "klaim", cap: "Rekap klaim siap dikirim lewat WhatsApp" },
       { src: "kekayaan", cap: "Kekayaan bersih: aset & utang" },
       { src: "tagihan", cap: "Tagihan, cicilan & piutang" },
     ],
     items: [
       { t: "Catat banyak sekaligus", d: "\"Bawang 5rb, cabe 10rb, bensin 50rb pakai OVO\" langsung jadi 3 catatan yang rapi.", tier: "Gratis" },
       { t: "Kantong tunai, bank & e-wallet", d: "Saldo tiap kantong selalu terlihat, transfer antar kantong tercatat. Rekening yang dipegang orang lain bisa hanya dicatat, tanpa menambah total uang Anda.", tier: "Gratis" },
-      { t: "Riwayat per kantong, semua bisa diubah", d: "Pilih dompet dan kantong, langsung terlihat uang masuk, keluar, dan saldonya. Salah catat? Nominal, tanggal, sampai kantongnya tinggal diubah, tidak perlu hapus lalu ulang.", tier: "Gratis" },
-      { t: "Kategori sendiri", d: "Buat kategori sesuai hidup Anda lengkap dengan ikon (Jajan anak, Jualan online), ganti nama, atau sembunyikan yang tidak dipakai. Gratis beberapa kategori, Plus tanpa batas.", tier: "Gratis + Plus" },
+      { t: "Riwayat per kantong, semua bisa diubah", d: "Pilih dompet dan kantong, langsung terlihat uang masuk, keluar, dan saldonya. Salah catat? Nominal, tanggal, sampai kantongnya tinggal diubah, tidak perlu hapus lalu ulang.", tier: "Gratis", baru: true },
+      { t: "Kategori sendiri", d: "Buat kategori sesuai hidup Anda lengkap dengan ikon (Jajan anak, Jualan online), ganti nama, atau sembunyikan yang tidak dipakai. Gratis beberapa kategori, Plus tanpa batas.", tier: "Gratis + Plus", baru: true },
       { t: "Buku pribadi, usaha & keluarga", d: "Pisahkan uang usaha dari uang rumah tangga. Gratis 1 buku usaha, Plus tanpa batas.", tier: "Gratis + Plus" },
       { t: "Talangan & uang usaha di rekening pribadi", d: "Pakai uang pribadi untuk usaha? Tercatat sebagai talangan dan diingatkan untuk diganti. Pemasukan usaha di rekening pribadi bisa disetor ke usaha.", tier: "Gratis" },
-      { t: "Rekap klaim uang pribadi", d: "Sering nombok atau top up kas kantor? Rincian per bulan siap ditagihkan ke pemilik usaha lewat PDF atau WhatsApp, tanpa tertagih dua kali.", tier: "Plus" },
+      { t: "Rekap klaim uang pribadi", d: "Sering nombok atau top up kas kantor? Rincian per bulan siap ditagihkan ke pemilik usaha lewat PDF atau WhatsApp, tanpa tertagih dua kali.", tier: "Plus", baru: true },
       { t: "Tagihan, cicilan & piutang", d: "Diingatkan sebelum jatuh tempo, lengkap dengan grafik 6 bulan.", tier: "Gratis + Plus" },
       { t: "Kas bersama", d: "Kas kantor, RT, arisan, infaq masjid: beberapa orang mencatat di buku yang sama.", tier: "Plus" },
       { t: "Kekayaan bersih", d: "Emas, saham, kripto, properti dikurangi utang. Lihat kekayaan Anda tumbuh tiap bulan.", tier: "Plus" },
@@ -358,6 +391,16 @@ export const FITUR_SECTIONS: FSection[] = [
 /** Contoh alur nyata yang menunjukkan fitur saling tersambung. */
 export const FITUR_ALUR: { title: string; steps: { e: string; t: string }[] }[] = [
   {
+    title: "Dari niat ke kebiasaan",
+    steps: [
+      { e: "🔔", t: "HP mengingatkan waktu Dzuhur" },
+      { e: "🕌", t: "Satu centang di Mode Fokus" },
+      { e: "🌱", t: "Tumbu ikut kenyang" },
+      { e: "📊", t: "Masuk Rapor Mingguan" },
+      { e: "🔥", t: "Selesai, jadi kebiasaan tetap" },
+    ],
+  },
+  {
     title: "Dari jualan ke mimpi",
     steps: [
       { e: "🧾", t: "Jual 12 kue di Kasir" },
@@ -405,7 +448,7 @@ export const FITUR_SEHARI: { jam: string; t: string; d: string; tier?: FTier; ai
   { jam: "06.00", t: "Ringkasan pagi di WhatsApp", d: "Daftar kerja hari ini + yang terlewat datang sendiri.", tier: "Pro AI", ai: true },
   { jam: "07.30", t: "Mulai timer kerja", d: "Presensi tercatat, tim tahu Anda sudah mulai.", tier: "Plus" },
   { jam: "10.00", t: "Jualan di Kasir", d: "Stok berkurang, buku usaha terisi, target mimpi naik.", tier: "Plus" },
-  { jam: "11.40", t: "Pengingat waktu Dzuhur", d: "Jamnya mengikuti kota Anda. Selesai sholat, cukup satu centang.", tier: "Gratis" },
+  { jam: "11.40", t: "Pengingat waktu Dzuhur", d: "Jamnya mengikuti kota Anda. Selesai sholat, cukup satu centang di Mode Fokus.", tier: "Gratis" },
   { jam: "12.30", t: "Ketik satu kalimat", d: "\"Makan siang 30rb, bensin 20rb pakai OVO\" jadi 2 catatan.", tier: "Gratis" },
   { jam: "15.00", t: "ACC hasil kerja tim", d: "Lihat bukti foto, tekan Setujui. Selesai.", tier: "Plus" },
   { jam: "19.30", t: "Pengingat acara pengajian", d: "Notifikasi HP datang sebelum acara dimulai.", tier: "Plus" },
@@ -421,6 +464,8 @@ export const FITUR_GANTI = [
   "✅ To-do & tugas tim",
   "📅 Kalender",
   "🔁 Habit tracker",
+  "🎯 Aplikasi tantangan",
+  "🕌 Pengingat sholat",
   "📔 Diary",
   "🎨 Jurnal gambar",
   "🧾 Kasir",
