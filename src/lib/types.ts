@@ -91,7 +91,7 @@ export type DailyAction = {
 
 /** Aktivitas yang bisa dipilih untuk rencana harian (Aktivitas sendiri + aktivitas tim yang saya ikuti). */
 export type Work = { id: string; name: string; dream_id: string | null; solo?: boolean; icon?: string | null };
-export type HabitItem = { id: string; name: string; emoji: string; dream_id?: string | null };
+export type HabitItem = { id: string; name: string; emoji: string; dream_id?: string | null; /** SQL 116: baris khusus Tantangan (diisi dari Mode Fokus, tidak dihitung di batas paket Kebiasaan). */ from_challenge?: boolean };
 
 export type LifePlan = {
   core_values: string[];

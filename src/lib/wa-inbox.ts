@@ -327,13 +327,13 @@ export async function morningBrief(admin: Admin, uid: string, name: string): Pro
 }
 
 async function kebiasaan(admin: Admin, who: Who, body: string): Promise<string> {
-  const { data } = await admin.from("habits").select("id, name, emoji").eq("user_id", who.id).eq("archived", false);
-  const habits = (data ?? []) as { id: string; name: string; emoji: string }[];
+  const { data } = await admin.from("habits").select("*").eq("user_id", who.id).eq("archived", false);
+  const habits = (data ?? []) as { id: string; name: string; emoji: string; from_challenge?: boolean }[];
   if (!habits.length) return `Anda belum punya kebiasaan harian. Atur dulu di sini: ${SITE()}/rutinitas`;
   const q = body.toLowerCase().trim();
   const names = habits.map((h) => `${h.emoji} ${h.name}`).join("\n");
   if (!q) return `Kebiasaan Anda:\n${names}\n\nBalas *centang* + nama kebiasaannya, contoh: *centang ${habits[0].name.toLowerCase()}*`;
-  const pick = /^semua$/.test(q) ? habits : habits.filter((h) => h.name.toLowerCase().includes(q) || q.includes(h.name.toLowerCase()));
+  const pick = /^semua$/.test(q) ? habits.filter((h) => !h.from_challenge) : habits.filter((h) => h.name.toLowerCase().includes(q) || q.includes(h.name.toLowerCase()));
   if (!pick.length) return `Tidak ketemu kebiasaan "${short(body, 30)}". Kebiasaan Anda:\n${names}`;
   const today = todayJakarta();
   const { error } = await admin.from("habit_logs").upsert(pick.map((h) => ({ habit_id: h.id, user_id: who.id, log_date: today })), { onConflict: "habit_id,log_date", ignoreDuplicates: true });

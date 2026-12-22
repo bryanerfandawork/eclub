@@ -1,0 +1,75 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ChevronRight } from "lucide-react";
+import { CATS, CAT_KEYS, FAITHS, TEMPLATES, describe, durLabel, type ChallengeCat, type Faith } from "@/lib/challenge";
+
+const LS = "eclub_fokus_iman";
+
+/** Pilihan siap pakai per kategori. Ibadah dipilah per keyakinan (pilihan terakhir diingat di HP). */
+export function Suggestions({ active }: { active: string[] }) {
+  const [cat, setCat] = useState<ChallengeCat>("ibadah");
+  const [faith, setFaith] = useState<Faith>("islam");
+  useEffect(() => {
+    try {
+      const f = localStorage.getItem(LS) as Faith | null;
+      if (f && f in FAITHS) setFaith(f);
+    } catch {}
+  }, []);
+  const list = TEMPLATES.filter((t) => t.cat === cat && (cat !== "ibadah" || t.faith === faith));
+  const chip = (on: boolean) => `shrink-0 rounded-full px-3 py-2 text-xs font-semibold whitespace-nowrap ${on ? "bg-brand text-white" : "bg-card text-heading ring-1 ring-line hover:bg-paper"}`;
+  return (
+    <div>
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Kategori">
+        {CAT_KEYS.map((k) => (
+          <button key={k} type="button" data-no-busy aria-pressed={cat === k} onClick={() => setCat(k)} className={chip(cat === k)}>
+            {CATS[k].emoji} {CATS[k].label}
+          </button>
+        ))}
+      </div>
+      {cat === "ibadah" && (
+        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 px-1" role="group" aria-label="Keyakinan">
+          {(Object.keys(FAITHS) as Faith[]).map((k) => (
+            <button
+              key={k}
+              type="button"
+              data-no-busy
+              aria-pressed={faith === k}
+              onClick={() => {
+                setFaith(k);
+                try {
+                  localStorage.setItem(LS, k);
+                } catch {}
+              }}
+              className={`py-1 text-xs font-semibold ${faith === k ? "text-brand underline decoration-2 underline-offset-4" : "text-muted"}`}
+            >
+              {FAITHS[k]}
+            </button>
+          ))}
+        </div>
+      )}
+      <ul className="mt-3 divide-y divide-line rounded-2xl border border-line bg-card px-4">
+        {list.map((t) => {
+          const on = active.includes(t.key);
+          const body = (
+            <>
+              <span className="text-2xl">{t.emoji}</span>
+              <span className="min-w-0 flex-1">
+                <b className="block text-heading">{t.title}</b>
+                <span className="block text-xs text-muted">{describe(t)}</span>
+              </span>
+              <span className="shrink-0 text-right text-xs text-muted">{on ? <b className="text-success">Berjalan</b> : `saran ${durLabel(t.rec)}`}</span>
+              {!on && <ChevronRight className="h-4 w-4 shrink-0 text-brand" />}
+            </>
+          );
+          return (
+            <li key={t.key}>
+              {on ? <div className="flex items-center gap-3 py-3 text-sm">{body}</div> : <Link href={`/tantangan/baru?t=${t.key}`} className="flex items-center gap-3 py-3 text-sm">{body}</Link>}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}

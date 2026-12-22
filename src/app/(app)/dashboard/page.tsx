@@ -2,6 +2,8 @@ import { GrowUp } from "@/components/avatar/grow-up";
 import { BadgeShelf } from "@/components/game/badge-shelf";
 import { WeekCard } from "@/components/game/week-card";
 import { SeasonCard } from "@/components/game/season-card";
+import { ChallengeCard } from "@/components/challenge/today-card";
+import { getChallenges } from "@/lib/challenge-server";
 import { YearCard } from "@/components/game/year-card";
 import { AdventureTabs } from "@/components/game/adventure-tabs";
 import { FlipStage } from "@/components/avatar/flip-stage";
@@ -52,7 +54,7 @@ export default async function DashboardPage() {
   const team = await getTeamState();
   if (team.simple) return <WorkHome />;
   // Semua data diambil bersamaan (bukan satu per satu) supaya Home cepat terbuka.
-  const [profile, dreams, cons, placed, events, share, journey, av, lite, courses, game, bday, disc, ewRes, wheelHist, discLimit, ewLimit, shop, growth, season, yearCh, coachLimit, settings, posts] = await Promise.all([
+  const [profile, dreams, cons, placed, events, share, journey, av, lite, courses, game, bday, disc, ewRes, wheelHist, discLimit, ewLimit, shop, growth, season, yearCh, coachLimit, settings, posts, challenge] = await Promise.all([
     getProfile(),
     getDreams(),
     getConsistency(),
@@ -77,6 +79,7 @@ export default async function DashboardPage() {
     getLimit("ai_coach"),
     getSettings().catch(() => ({}) as Record<string, unknown>),
     latestPosts(3).catch(() => []),
+    getChallenges(),
   ]);
   const [paths, prog, aff, amalanMode] = await Promise.all([getDreamPaths(dreams), getSefProgress(courses), share.eligible && share.code ? getAffiliate() : null, getAmalanMode()]);
 
@@ -108,6 +111,7 @@ export default async function DashboardPage() {
     traits: [disc, ew, wheel, placement].filter(Boolean).length,
     items: shop.owned.length,
     referrals: aff?.referrals ?? 0,
+    challengeDays: challenge.best,
   });
   const discType = disc?.result.natural.primary;
   const charLabel = discType ? (INSIGHTS[discType]?.tagline ?? null) : null;
@@ -194,7 +198,7 @@ export default async function DashboardPage() {
 
               <AdventureTabs
                 tabs={[
-                  { key: "tahunan", label: "Tantangan", emoji: "🎯", help: "Pilih satu mimpi dan beri batas waktu 1, 3, atau 5 tahun. Setelah mulai, muncul daftar yang perlu dilakukan (tabungan per bulan, langkah berikut, tonggak tiap tahun). Pro AI bisa menyusun saran langkah khusus untukmu. Gratis.", content: <YearCard y={yearCh} dreams={dreams.filter((d) => d.status !== "paused").map((d) => ({ id: d.id, title: d.title }))} ai={!aiConfigured() ? "off" : coachLimit === 0 ? "locked" : "on"} /> },
+                  { key: "tahunan", label: "Tantangan", emoji: "🎯", help: "Tantangan harian: pilih atau tulis sendiri, tentukan lamanya, lalu isi setiap hari lewat Mode Fokus. Tantangan Tahunan: pilih satu mimpi dan beri batas waktu 1, 3, atau 5 tahun. Setelah mulai, muncul daftar yang perlu dilakukan (tabungan per bulan, langkah berikut, tonggak tiap tahun). Pro AI bisa menyusun saran langkah khusus untukmu. Gratis.", content: <div className="space-y-3">{challenge.ready && <ChallengeCard items={challenge.items} day={today} />}<YearCard y={yearCh} dreams={dreams.filter((d) => d.status !== "paused").map((d) => ({ id: d.id, title: d.title }))} ai={!aiConfigured() ? "off" : coachLimit === 0 ? "locked" : "on"} /></div> },
                   ...(game.ready
                     ? [
                         {

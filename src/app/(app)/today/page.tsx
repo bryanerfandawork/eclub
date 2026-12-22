@@ -12,6 +12,8 @@ import { myShare, refUrl, SITE } from "@/lib/share";
 import { weekdayMon } from "@/lib/game";
 import { TargetBar } from "@/components/today/target-bar";
 import { getTargetToday } from "@/lib/target-server";
+import { ChallengeCard } from "@/components/challenge/today-card";
+import { getChallenges } from "@/lib/challenge-server";
 import { StartDay } from "@/components/game/start-day";
 import Link from "next/link";
 import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
@@ -81,7 +83,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const ticked = runRepeats();
   const afterTick = <T,>(f: () => Promise<T>) => ticked.then(f);
   const [
-    [items, works, allDreams, { habits, logs }, limit, syukur],
+    [items, works, allDreams, { habits: habitsAll, logs }, limit, syukur, challenge],
     [fin, finToday, acc, teamTasks, team],
     [teamItemsAll, projectDue, dueSoon, alertsAll, running],
     [accQueue, lateQueue, flash, tlInvites, diaryAgo],
@@ -95,6 +97,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       getHabitsToday(),
       getLimit("daily_action"),
       getSyukurToday(),
+      getChallenges(),
     ]),
     Promise.all([getFinance(today.slice(0, 7)), getFinToday(), getAccount(), getMyTeamTasks(today, tomorrow), getTeamState()]),
     Promise.all([afterTick(() => getMyTeamItems(today, todayJakarta(3))), getProjectDue(), getDueSoon(3), afterTick(() => getManagedAlerts(today)), getMyRunning()]),
@@ -150,6 +153,9 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const later = items.filter((a) => a.action_date === tomorrow && statusOf(a) === "open");
   const createdToday = items.filter((a) => jktDate(a.created_at) === today).length;
   const left = limit === null ? null : Math.max(0, limit - createdToday);
+  // Kebiasaan milik Tantangan diisi dari Mode Fokus, tidak diulang di daftar Kebiasaan.
+  const habits = habitsAll.filter((h) => !h.from_challenge);
+  const challengeOn = challenge.items.some((c) => c.status === "active" || c.status === "done");
   const doneHabit = new Set(logs.filter((l) => l.log_date === today).map((l) => l.habit_id));
 
   // Rencana pribadi + tugas aktivitas jadi SATU daftar. Labelnya menunjukkan asalnya. Yang belum selesai di atas.
@@ -298,6 +304,9 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
 
       {!simple && <StatusBox first={firstName || "Sahabat"} habits={habits.map((h) => ({ id: h.id, name: h.name, emoji: h.emoji, done: doneHabit.has(h.id) }))} pockets={fin.pockets} books={fin.books} />}
 
+      {/* Tantangan (SQL 116): yang berjalan, atau ajakan satu baris. Mode Fokus terbuka sendiri dari kerangka aplikasi. */}
+      {challenge.ready && (challengeOn || !comeback) && <ChallengeCard items={challenge.items} day={today} />}
+
       <ServiceGrid items={services} />
 
       {/* Hadiah ulang tahun (SQL 083): ucapan + kode diskon tambahan paket tahunan, beberapa hari sejak hari ulang tahun. */}
@@ -428,7 +437,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       {game.ready && !simple && journey.setupDone && (
         <MissionCard missions={game.missions} chestClaimed={game.chestClaimed} points={game.points} level={game.level.level} title={game.level.title} pct={game.level.pct} shields={cons.shields} />
       )}
-      {game.ready && game.startScreen && !simple && journey.setupDone && !comeback && (
+      {game.ready && game.startScreen && !simple && journey.setupDone && !comeback && !challengeOn && (
         <StartDay a={av.avatar} first={firstName || "Sahabat"} day={today} streak={cons.streak} shields={cons.shields} missions={game.missions} gift={game.gift} giftClaimed={game.giftClaimed} hat={!!bday} invite={invite} />
       )}
 

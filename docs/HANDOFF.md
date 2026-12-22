@@ -693,3 +693,10 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - `/keuangan/klaim` (`src/lib/claim-server.ts`): klaim = talangan + top up pinjaman - diganti - dijadikan modal. Belanja dari kas buku hanya informasi, tidak pernah ditambahkan (supaya tidak dobel).
 - Kantong "hanya dicatat" (`tracked_only`): jumlah uang SELALU lewat `heldBalance()` di `lib/pockets`, jangan `reduce` saldo sendiri. Transaksinya tetap ikut laba rugi & arus kas.
 - Paket `fin_claim`: Gratis catat + total, Plus/Pro AI rekap per periode, PDF, WhatsApp.
+
+## Tantangan dengan Mode Fokus, tahap 1 (22 Des, v0.25.0, SQL 116_tantangan)
+- Aturan & pilihan: `src/lib/challenge.ts` (murni). Server: `challenge-server.ts`, aksi: `actions/challenge.ts`. UI: `components/challenge/`. Kata-kata: `challenge-words.ts` (jangan memakai kata "gagal"; untuk ibadah jangan "jatah libur").
+- Satu tantangan = satu baris `habits` dengan `from_challenge`. Fitur baru yang menampilkan / menghitung kebiasaan harus memutuskan apakah baris ini ikut (daftar & batas paket: tidak; laporan harian & skor: ya).
+- Tantangan TIDAK memberi poin harian tambahan dan tidak pernah tampil di Papan Juara / Linimasa.
+- Kolom yang sudah disiapkan untuk tahap 2-3 (belum dipakai, jangan ditampilkan / dijanjikan): `challenges.remind` (pengingat), `challenges.review` (sudah menyimpan `feel_after` + `impact` saat ditutup).
+- Tantangan Tahunan (`year-challenge.ts`) tetap terpisah: dana & langkah satu mimpi.

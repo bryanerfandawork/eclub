@@ -4,6 +4,12 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.25.0 - 2026-12-22
+- Tantangan dengan Mode Fokus, tahap 1 (SQL `116_tantangan.sql`; Ridha). Tabel `challenges` + `challenge_logs` (RLS milik sendiri), RPC `challenge_state()` (satu panggilan ringan untuk kerangka aplikasi). Setiap tantangan memakai satu baris `habits` (`from_challenge`), disinkronkan dua arah lewat trigger, jadi Kebiasaan, Teman Tumbuh, api semangat, WhatsApp, dan Rapor ikut terisi tanpa isian dobel. `from_challenge` tidak dihitung di batas paket Kebiasaan, tidak tampil di daftar Kebiasaan, dan tidak ikut momen otomatis Linimasa.
+- Perhitungan murni di `lib/challenge.ts` (42 pilihan, jadwal per hari, `dueNow`, `missedRun`, `goalFrom`). Hitungan = jumlah hari terisi, hari terlewat diganti di akhir (dasar: Lally dkk. 2010, UCL). 2 hari terlewat = ajakan lembut, 3 hari = tawaran lebih ringan / jeda / mulai lagi. Ibadah wajib (`wajib`) tidak punya versi lebih ringan.
+- `components/challenge/focus-mode.tsx`: terbuka sendiri hanya di `/today` tanpa hash/parameter, menggantikan Layar Mulai Hari selama ada tantangan (hadiah pagi Plus diberikan pada laporan pertama), halaman lain hanya pita tipis. Halaman `/tantangan`, `/tantangan/baru`, `/tantangan/[id]`.
+- Paket: `challenge` 1/3/5 tantangan sekaligus, `challenge_days` 7/bebas/bebas, `challenge_custom` Plus. Lencana 7/21/40 hari. Dzikir dari Game Doa menambah tantangan dzikir. Pengingat pop-up doa diam selama ada tantangan ibadah. Backup ikut menyimpan tantangan.
+
 ## 0.23.0 - 2026-12-22
 - Klaim uang pribadi ke usaha (SQL `114_klaim_dan_kantong_catatan.sql`). Transfer kantong pribadi ke kantong buku punya pilihan modal/pinjaman (`as_loan`; bawaan pinjaman bila buku "hanya dikelola"). Pinjaman = kategori `pinjam_usaha` + `fin_advances` lend lewat RPC `fin_transfer_to_loan`, yang juga mengubah transfer lama (`tambah_modal`/`pindah`). Belanja dari kas buku tidak menambah utang.
 - `/keuangan/klaim`: sisa utang & ubah modal lama (gratis), rekap per periode + PDF `/api/keuangan/klaim/pdf` + teks WhatsApp (paket `fin_claim`, Plus/Pro AI).

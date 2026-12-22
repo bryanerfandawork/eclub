@@ -38,6 +38,7 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "Ada kabar apa hari ini? Cerita sekali, isian tersaran sendiri" },
       { name: "Rencana harian + tugas tim jadi satu daftar" },
       { name: "Kebiasaan baik & jurnal syukur" },
+      { name: "Tantangan dengan Mode Fokus: ibadah, diet, nabung, atau pilihanmu", feature: "challenge" },
       { name: "Diary rahasia berkunci PIN, 7 desain kertas", feature: "diary" },
       { name: "Halaman Kreatif: gambar, stiker, selotip & potongan kertas", feature: "diary_kreatif" },
       { name: "Laporan harian & Rapor Mingguan" },

@@ -114,6 +114,7 @@ export const FITUR_SECTIONS: FSection[] = [
       { t: "Ada kabar apa hari ini?", d: "Cerita sekali, EClub menyarankan isian rencana, kebiasaan, dan syukur.", tier: "Gratis" },
       { t: "Rencana harian + tugas tim", d: "Satu daftar, diberi label sumbernya. Tugas yang terlambat ditandai merah di atas.", tier: "Gratis" },
       { t: "Kebiasaan baik", d: "Centang kebiasaan harian, lihat seberapa konsisten Anda.", tier: "Gratis" },
+      { t: "Tantangan dengan Mode Fokus", d: "Pilih dari 40+ tantangan (ibadah 5 keyakinan, sehat, nabung, belajar, keluarga, kerja) atau tulis sendiri. Setiap EClub dibuka, yang tampil lebih dulu hanya yang perlu dilakukan saat itu. Lapor kurang dari 1 menit, hari yang terlewat diganti di akhir. Gratis 1 tantangan 7 hari, Plus 3 sekaligus dengan lama bebas.", tier: "Gratis + Plus", feature: "challenge" },
       { t: "Jurnal syukur", d: "Satu kalimat syukur tiap hari, terkumpul jadi pengingat yang menguatkan.", tier: "Gratis" },
       { t: "Laporan harian & Rapor Mingguan", d: "Setiap Minggu ada rapor: apa yang berjalan, apa yang perlu dibenahi.", tier: "Gratis" },
       { t: "Konsisten 5 dari 7", d: "Target realistis dengan 2 jatah libur, sambutan hangat saat kembali setelah lama absen.", tier: "Gratis" },

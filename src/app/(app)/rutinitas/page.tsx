@@ -12,7 +12,8 @@ import { getMyWorkspaces, wsIcon, wsKindLabel } from "@/lib/team";
 export const metadata = { title: "Rutinitas Harian" };
 
 export default async function RutinitasPage() {
-  const [wss, { habits }, all, settings, habitLimit] = await Promise.all([getMyWorkspaces(), getHabitsToday(), getDreams(), getSettings(), getLimit("habits")]);
+  const [wss, { habits: habitsAll }, all, settings, habitLimit] = await Promise.all([getMyWorkspaces(), getHabitsToday(), getDreams(), getSettings(), getLimit("habits")]);
+  const habits = habitsAll.filter((h) => !h.from_challenge);
   const habitFull = habitLimit !== null && habits.length >= habitLimit;
   // SQL 074: "Pekerjaan" = Aktivitas. Sendiri dulu, lalu aktivitas tim yang saya ikuti.
   const works = wss.filter((w) => !w.archived).sort((a, b) => Number(!!b.solo) - Number(!!a.solo) || a.name.localeCompare(b.name));
@@ -78,6 +79,9 @@ export default async function RutinitasPage() {
               <HabitRow key={h.id} habit={{ id: h.id, name: h.name, emoji: h.emoji, dream_id: h.dream_id }} dreams={dreams} />
             ))}
           </ul>
+          <Link href="/tantangan" className="mt-3 flex items-center justify-between rounded-2xl bg-gold-soft/60 px-4 py-3 text-sm font-semibold text-heading hover:brightness-95">
+            🎯 Mau ditemani setiap hari? Jadikan Tantangan <ChevronRight className="h-4 w-4 shrink-0 text-brand" />
+          </Link>
           {habitFull ? (
             <div className="mt-3 rounded-2xl border border-gold/40 bg-gold-soft/40 p-4 text-sm">
               <p className="font-semibold text-heading">Paket Gratis: maksimal {habitLimit} kebiasaan 🌱</p>

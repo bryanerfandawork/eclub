@@ -21,7 +21,10 @@ export async function addHabit(_: FormState, formData: FormData): Promise<FormSt
   const supabase = await createClient();
   const limit = await getLimit("habits");
   if (limit !== null) {
-    const { count } = await supabase.from("habits").select("id", { count: "exact", head: true }).eq("archived", false);
+    const all = () => supabase.from("habits").select("id", { count: "exact", head: true }).eq("archived", false);
+    // Baris khusus Tantangan tidak dihitung (kolom SQL 116; sebelum SQL dijalankan pakai hitungan biasa).
+    const own = await all().eq("from_challenge", false);
+    const count = own.error ? (await all()).count : own.count;
     if ((count ?? 0) >= limit) return { error: `Paket gratis bisa memantau ${limit} kebiasaan. Upgrade ke Plus untuk tanpa batas, atau arsipkan salah satu.` };
   }
   const dream_id = String(formData.get("dream_id") ?? "") || null;

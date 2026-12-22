@@ -38,7 +38,7 @@ export async function storyContext(): Promise<StoryContext> {
   ]);
   const done = new Set(h.logs.filter((l) => l.log_date === today).map((l) => l.habit_id));
   return {
-    habits: h.habits.map((x) => ({ id: x.id, name: x.name, emoji: x.emoji, done: done.has(x.id) })),
+    habits: h.habits.filter((x) => !x.from_challenge).map((x) => ({ id: x.id, name: x.name, emoji: x.emoji, done: done.has(x.id) })),
     plans: items.filter((a) => !a.done && (a.status ?? "open") === "open").map((a) => ({ id: a.id, title: a.title })).slice(0, 30),
     smart,
     ai: !!q && q.limit !== 0,
