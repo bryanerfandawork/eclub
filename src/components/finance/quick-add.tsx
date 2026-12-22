@@ -366,11 +366,16 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
     if (draftable) clearDraft();
     onClose();
   };
+  const cheered = useRef<FormState | null>(null);
   useEffect(() => {
     if (state?.message) {
       if (draftable) clearDraft();
       // Kalimat semangat acak setelah transaksi terakhir tersimpan (Ridha, 14 Des 2026).
-      if (!preset.edit && left === 0) cheerToast("uang");
+      // Sekali per simpan: onDone berganti saat halaman memuat ulang, jadi efek ini bisa jalan lagi.
+      if (!preset.edit && left === 0 && cheered.current !== state) {
+        cheered.current = state;
+        cheerToast("uang");
+      }
       const t = setTimeout(onDone, 700);
       return () => clearTimeout(t);
     }

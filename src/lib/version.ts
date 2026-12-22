@@ -29,6 +29,12 @@ export const RELEASES: Release[] = [
     ],
   },
   {
+    version: "0.32.1",
+    date: "2026-12-23",
+    title: "Ucapan semangat tidak dobel lagi",
+    points: ["Setelah mencatat uang, ucapan semangat hanya muncul satu kali."],
+  },
+  {
     version: "0.32.0",
     date: "2026-12-22",
     title: "Menu baru: Pengingat",
