@@ -694,9 +694,14 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Kantong "hanya dicatat" (`tracked_only`): jumlah uang SELALU lewat `heldBalance()` di `lib/pockets`, jangan `reduce` saldo sendiri. Transaksinya tetap ikut laba rugi & arus kas.
 - Paket `fin_claim`: Gratis catat + total, Plus/Pro AI rekap per periode, PDF, WhatsApp.
 
+## Riwayat per kantong & ubah semua catatan (22 Des, v0.24.0, SQL 115_ubah_semua_riwayat)
+- `?k=` di `/keuangan` menyaring Riwayat saja. `editOf(t)` di halaman itu menentukan catatan mana yang boleh diubah dan mengisi formulir (`QuickPreset.edit`); talangan/titipan selalu membuka catatan utamanya, bukan pasangannya.
+- Menyimpan: `updateTx` di `actions/finance.ts`. Pindah dana -> `fin_tx_edit_move`, berpasangan -> `fin_tx_edit_pair`, `LINKED_CATS` -> kantong/tanggal/keterangan saja, sisanya update biasa. Jenis transfer baru yang punya ledger harus ditambah di RPC ini.
+
 ## Tantangan dengan Mode Fokus, tahap 1 (22 Des, v0.25.0, SQL 116_tantangan)
 - Aturan & pilihan: `src/lib/challenge.ts` (murni). Server: `challenge-server.ts`, aksi: `actions/challenge.ts`. UI: `components/challenge/`. Kata-kata: `challenge-words.ts` (jangan memakai kata "gagal"; untuk ibadah jangan "jatah libur").
 - Satu tantangan = satu baris `habits` dengan `from_challenge`. Fitur baru yang menampilkan / menghitung kebiasaan harus memutuskan apakah baris ini ikut (daftar & batas paket: tidak; laporan harian & skor: ya).
 - Tantangan TIDAK memberi poin harian tambahan dan tidak pernah tampil di Papan Juara / Linimasa.
 - Kolom yang sudah disiapkan untuk tahap 2-3 (belum dipakai, jangan ditampilkan / dijanjikan): `challenges.remind` (pengingat), `challenges.review` (sudah menyimpan `feel_after` + `impact` saat ditutup).
 - Tantangan Tahunan (`year-challenge.ts`) tetap terpisah: dana & langkah satu mimpi.
+- Next SQL = 117.

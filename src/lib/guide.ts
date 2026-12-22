@@ -262,8 +262,15 @@ export const GUIDE: GuideArticle[] = [
     id: "catat-keuangan", section: "keuangan", title: "Catat pemasukan & pengeluaran", plan: "free", href: "/keuangan",
     summary: "Pribadi dan usaha punya dompet sendiri, jadi uang tidak tercampur.",
     steps: ["Buka Keuangan. Paling atas ada \"Semua keuangan Anda\" (kekayaan bersih, tagihan, laporan, project, buku bersama). Di bawahnya tiap dompet fokus ke uangnya sendiri.", "Tekan + Catat.", "Pilih Pengeluaran, Pemasukan, atau Pindah dana.", "Pilih dompet (Pribadi / usaha), kantong, lalu isi nominal.", "Isi kolom Uangnya untuk apa? (pemasukan: Uang dari mana / untuk apa?) dengan singkat, misal beli tepung 5 kg. Lalu pilih kategori dan Simpan.", "Perlu penjelasan panjang? Tekan + Tambah catatan (deskripsi).", "Ambil uang usaha? Pakai Pindah dana › Gaji diri sendiri."],
-    tip: "Salah catat? Di Riwayat, ketuk catatannya lalu pilih Ubah, Bukti, atau Hapus. Isian Catat yang belum disimpan tidak hilang walau lembarnya tertutup; isian baru dihapus saat menekan tanda silang (X).",
+    tip: "Salah catat? Di Riwayat, ketuk catatannya lalu pilih Ubah, Bukti, atau Hapus. Semua jenis catatan bisa diubah, termasuk pindah dana, modal, pinjaman, dan talangan. Isian Catat yang belum disimpan tidak hilang walau lembarnya tertutup; isian baru dihapus saat menekan tanda silang (X).",
     kw: "uang duit transaksi catat belanja pemasukan pengeluaran hapus ubah edit salah keterangan untuk apa uangnya untuk apa dari mana deskripsi catatan riwayat hilang isian tertutup",
+  },
+  {
+    id: "riwayat-kantong", section: "keuangan", title: "Riwayat per kantong & mengubah catatan", plan: "free", href: "/keuangan#riwayat",
+    summary: "Lihat transaksi satu kantong saja, lalu perbaiki catatan yang salah tanpa menghapusnya.",
+    steps: ["Buka Keuangan, turun ke Riwayat.", "Pilih Dompet (Pribadi atau usaha), lalu pilih Kantong. Muncul uang masuk, keluar, dan saldo kantong itu.", "Jalan pintas: ketuk kartu kantong di bagian atas halaman Keuangan.", "Mengubah: ketuk catatannya, tekan Ubah catatan, perbaiki, lalu Simpan perubahan.", "Top up kas usaha bisa diganti antara Modal dan Pinjaman. Biaya usaha bisa diganti \"Dibayar pakai\" kantong pribadi, jadi tercatat sebagai talangan."],
+    tip: "Gratis untuk semua. Catatan yang memakai kantong pribadi anggota lain hanya bisa diubah oleh yang mencatat. Nominal investasi dan tagihan diatur di halamannya sendiri.",
+    kw: "riwayat saring filter sort urut dompet kantong mutasi ubah edit perbaiki salah nominal pindah dana modal pinjaman talangan",
   },
   {
     id: "kategori-sendiri", section: "keuangan", title: "Kategori keuangan sendiri", plan: "mix", href: "/keuangan/kategori",

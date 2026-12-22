@@ -32,6 +32,16 @@ export const RELEASES: Release[] = [
     ],
   },
   {
+    version: "0.24.0",
+    date: "2026-12-22",
+    title: "Riwayat per kantong & semua catatan bisa diubah",
+    points: [
+      "Riwayat keuangan bisa disaring per dompet dan per kantong, lengkap dengan uang masuk, keluar, dan saldo kantong itu.",
+      "Semua jenis catatan kini bisa diubah, termasuk pindah dana, tambah modal, pinjaman, dan talangan. Tidak perlu hapus lalu catat ulang.",
+      "Biaya usaha yang terlanjur dicatat dari kantong usaha bisa diganti menjadi dibayar pakai uang pribadi, dan sebaliknya. Hutang usaha ke Anda ikut menyesuaikan.",
+    ],
+  },
+  {
     version: "0.23.0",
     date: "2026-12-22",
     title: "Klaim uang pribadi & kantong yang hanya dicatat",
