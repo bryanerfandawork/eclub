@@ -1,4 +1,5 @@
 import "server-only";
+import { kindText, type UnfinishedReport } from "./unfinished";
 import { cache } from "react";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
@@ -589,6 +590,8 @@ export type LateItem = {
   items_total: number;
   missing: string[];
   member: boolean;
+  /** Alasan dari yang mengerjakan (SQL 124), bila sudah melapor. */
+  report?: { text: string; note: string | null };
 };
 
 /** Daftar "Tugas rutin belum lengkap" milik atasan. Kosong bila SQL 077 belum jalan. */
@@ -599,7 +602,12 @@ export const getLateQueue = cache(async (): Promise<LateItem[]> => {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("ws_late_queue");
   if (error || !Array.isArray(data)) return [];
-  return data as LateItem[];
+  const list = data as LateItem[];
+  if (!list.length) return list;
+  const { data: rep } = await supabase.from("ws_task_reports").select("task_id, kind, note, next_date").in("task_id", list.map((q) => q.id)).order("created_at", { ascending: false });
+  const last = new Map<string, LateItem["report"]>();
+  for (const r of (rep ?? []) as (Pick<UnfinishedReport, "kind" | "note" | "next_date"> & { task_id: string })[]) if (!last.has(r.task_id)) last.set(r.task_id, { text: kindText(r), note: r.note });
+  return list.map((q) => ({ ...q, report: last.get(q.id) }));
 });
 
 /** Fitur ACC atasan sudah aktif di database (SQL 066)? */

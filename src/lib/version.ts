@@ -5,7 +5,7 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.37.0";
+export const APP_VERSION = "0.38.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -18,6 +18,16 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.38.0",
+    date: "2026-12-23",
+    title: "Lapor pekerjaan belum selesai",
+    points: [
+      "Waktu kerja habis tapi tugas belum beres? Pilih lanjut besok, tanggal lain, tidak dikerjakan, ada kendala, atau lainnya, lalu tulis alasannya.",
+      "Isiannya terbuka sendiri setelah Stop kerja, dan muncul di Hari ini mulai jam 16.00.",
+      "Atasan langsung dikabari dan memilih: sudah dibaca, kerjakan besok, atau batalkan. Alasannya ikut di laporan PDF & PowerPoint.",
+    ],
+  },
   {
     version: "0.37.0",
     date: "2026-12-23",

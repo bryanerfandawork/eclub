@@ -38,6 +38,7 @@ export default async function ReportPage({ params, searchParams }: { params: Pro
     telat: r.late.length + r.open.length,
     checklist: r.checklist.length,
     rutin: r.routines.length,
+    belum: r.unfinished.length,
     lanjut: r.followups.length,
     target: r.goals.length,
     bukti: r.proofs.length,

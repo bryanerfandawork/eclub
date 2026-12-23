@@ -422,6 +422,22 @@ function ReportDoc({ r }: { r: ActivityReport }) {
           </Section>
         )}
 
+        {show("belum") && r.unfinished.length > 0 && (
+          <Section title="Laporan belum selesai" note={`${r.unfinished.length} laporan`}>
+            <Table
+              rows={r.unfinished}
+              empty=""
+              cols={[
+                { label: "Tugas", w: 26, get: (x) => <Text style={{ fontFamily: "Helvetica-Bold" }}>{clean(x.title)}</Text> },
+                { label: "Oleh", w: 14, get: (x) => clean(x.who) },
+                { label: "Tanggal", w: 11, get: (x) => tgl(x.date) },
+                { label: "Keterangan", w: 31, get: (x) => clean(`${x.text}${x.note ? `. ${x.note}` : ""}${x.items ? ` (checklist ${x.items})` : ""}`) },
+                { label: "Keputusan", w: 18, get: (x) => clean(x.decision ?? "") || "-" },
+              ]}
+            />
+          </Section>
+        )}
+
         {show("lanjut") && r.followups.length > 0 && (
           <Section title="Tindak lanjut" note={`${r.followups.filter((x) => x.done).length}/${r.followups.length} beres`}>
             <Table

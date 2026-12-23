@@ -4,6 +4,9 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.38.0 - 2026-12-23
+- Lapor pekerjaan belum selesai (Ridha, SQL `124_lapor_belum_selesai.sql`): tabel `ws_task_reports`, pilihan lanjut besok / tanggal lain / tidak dikerjakan / ada kendala / lainnya di kartu tugas, setelah Stop kerja, dan di Hari ini (mulai 16.00 WIB). Tiga pilihan terakhir masuk antrean atasan (`ws_unfinished_queue`, `ws_unfinished_decide`). Pengingat atasan hari ke-1 dan ke-3 (`sendUnfinishedReminders`), notifikasi malam ikut menghitung tugas tim. Bagian `belum` di laporan PDF/PPT dan backup. Fitur `ws_unfinished`: Gratis 0, Plus dan Pro AI tanpa batas, mengikuti pemilik aktivitas (anggota gratis ikut penuh).
+
 ## 0.37.0 - 2026-12-23
 - Papan pengumuman di Aktivitas (Ridha, SQL `123_papan_pengumuman.sql`): tabel `ws_notices`, `ws_notice_targets`, `ws_notice_reads`; tampil paling atas di `/tim/[id]`, kartu di Hari ini, lencana di `/tim`. Judul, isi, foto (folder privat `pengumuman`), link, Penting (HP + pengingat hari ke-1 dan ke-3), tanggal berakhir, "Sudah baca", daftar yang belum baca + Ingatkan, dan kirim ke semua tim di bawah (Aktivitas Induk). Fitur `ws_notice`: Gratis 0 (membaca saja), Plus tanpa batas mengikuti pemilik aktivitas, Pro AI ditambah `/api/ai/pengumuman` (1 kredit).
 

@@ -83,16 +83,25 @@ export async function GET(request: Request) {
   const dreamTitle = new Map<string, string>();
   const workDream = new Map<string, string | null>();
   const finDone = new Set<string>();
+  // Tugas aktivitas tim yang belum beres dan belum dilaporkan hari ini (SQL 124): diajak selesaikan atau lapor.
+  const teamOpen = new Map<string, string[]>();
   for (let i = 0; i < evening.length; i += 200) {
     const ids = evening.slice(i, i + 200);
-    const [d, h, l, w, ft, fc] = await Promise.all([
+    const [d, h, l, w, ft, fc, tt, tr] = await Promise.all([
       admin.from("daily_actions").select("*").in("user_id", ids).gte("action_date", sunday ? todayJakarta(-6) : today).lte("action_date", today),
       admin.from("habits").select("user_id").in("user_id", ids).eq("archived", false),
       admin.from("habit_logs").select("user_id").in("user_id", ids).eq("log_date", today),
       admin.from("workspaces").select("id, dream_id").in("owner_id", ids).not("dream_id", "is", null),
       admin.from("fin_transactions").select("user_id").in("user_id", ids).eq("tx_date", today),
       admin.from("fin_checks").select("user_id").in("user_id", ids).eq("check_date", today),
+      admin.from("ws_tasks").select("id, title, assignee_id, workspaces!inner(archived, solo)").in("assignee_id", ids).eq("status", "open").eq("archived", false).gte("plan_date", todayJakarta(-7)).lte("plan_date", today).order("plan_date", { ascending: false }).limit(1000),
+      admin.from("ws_task_reports").select("task_id, user_id").in("user_id", ids).eq("report_date", today),
     ]);
+    const told = new Set((tr.data ?? []).map((r) => `${r.task_id}|${r.user_id}`));
+    // Error = SQL 124 belum dijalankan: ajakan melapor belum ditampilkan.
+    if (!tr.error)
+      for (const t of (tt.data ?? []) as unknown as { id: string; title: string; assignee_id: string; workspaces: { archived: boolean; solo: boolean | null } }[])
+        if (!t.workspaces.archived && !t.workspaces.solo && !told.has(`${t.id}|${t.assignee_id}`)) teamOpen.set(t.assignee_id, [...(teamOpen.get(t.assignee_id) ?? []), t.title]);
     for (const r of [...(ft.data ?? []), ...(fc.data ?? [])]) finDone.add(r.user_id as string);
     rows.push(...((d.data ?? []) as Row[]));
     for (const r of h.data ?? []) habitsOf.set(r.user_id as string, (habitsOf.get(r.user_id as string) ?? 0) + 1);
@@ -142,6 +151,14 @@ export async function GET(request: Request) {
             tag: "weekly",
           }
         : { title: "Rapor Mingguan 📊", body: "Minggu ini belum ada rencana aksi yang dilaporkan. Luangkan 2 menit untuk evaluasi dan susun rencana minggu depan.", url: "/evaluasi#mingguan", tag: "weekly" };
+    } else if (teamOpen.has(id)) {
+      const all = [...teamOpen.get(id)!, ...open.map((r) => r.title)];
+      msg = {
+        title: `Masih ada ${all.length} pekerjaan belum beres ⏳`,
+        body: `"${short(all[0])}"${all.length > 1 ? ` dan ${all.length - 1} lainnya` : ""}. Selesaikan, lanjut besok, atau beri tahu tim kenapa belum.${finLeft ? " Jangan lupa lapor keuangan." : ""}`,
+        url: "/today#belum-selesai",
+        tag: "evening",
+      };
     } else if (open.length) {
       msg = {
         title: `Masih ada ${open.length} rencana hari ini ⏳`,

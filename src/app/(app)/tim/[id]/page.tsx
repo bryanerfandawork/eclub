@@ -48,6 +48,8 @@ import { getNoticeBoard } from "@/lib/notice-server";
 import { aiConfigured } from "@/lib/ai";
 import { getWsFollowups } from "@/lib/followup-server";
 import { followupLate } from "@/lib/followup";
+import { UnfinishedQueue } from "@/components/team/unfinished";
+import { getUnfinishedQueue } from "@/lib/unfinished-server";
 import { LateQueue } from "@/components/team/late-queue";
 import { agendaReady, dayLabel, getAgendaAllowance, getMyAgenda, isPast, timeRange } from "@/lib/agenda";
 import { canWriteMeeting, getChildMeetStats, listMeetings, meetingPlanOk, meetingsReady } from "@/lib/meeting";
@@ -137,8 +139,10 @@ export default async function WorkspacePage({
   const [moneyLink, moneyTodo] = ws.archived ? [false, 0] : await Promise.all([getWsMoney(id).then(moneyOn), countMyMoneyTodo(id, me)]);
   const accQ = (await getAccQueue()).filter((q) => q.ws === id);
   const lateQ = (await getLateQueue()).filter((q) => q.ws === id);
+  // Laporan belum selesai (SQL 124); yang sudah diputuskan lewat kartu rutin tidak diulang.
+  const unQ = (await getUnfinishedQueue()).filter((q) => q.ws === id && !lateQ.some((l) => l.id === q.task));
   // Satu tugas cukup muncul sekali: yang sudah ada di Perlu ACC / rutin belum lengkap tidak diulang di daftar terlambat.
-  const queued = new Set([...accQ, ...lateQ].map((q) => q.id));
+  const queued = new Set([...[...accQ, ...lateQ].map((q) => q.id), ...unQ.map((q) => q.task)]);
   const accOn = tab === "pengaturan" && owner ? await accReady() : false;
   const accTask = await accPerTask(ws, role);
   const accAllowed = ownerPlus || ((await getFeatures()).find((x) => x.key === "ws_approval")?.free_limit ?? 0) !== 0;
@@ -287,6 +291,11 @@ export default async function WorkspacePage({
       {lateQ.length > 0 && (
         <div className="mb-5">
           <LateQueue items={lateQ} today={todayJakarta()} />
+        </div>
+      )}
+      {unQ.length > 0 && (
+        <div className="mb-5">
+          <UnfinishedQueue items={unQ} />
         </div>
       )}
       {moneyLink && (

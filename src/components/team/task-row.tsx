@@ -20,6 +20,7 @@ export function TaskRow({
   items,
   start = false,
   running,
+  report,
 }: {
   t: TeamTask;
   today: string;
@@ -38,6 +39,8 @@ export function TaskRow({
   start?: boolean;
   /** Id tugas yang timernya sedang saya jalankan: tugas itu tidak menampilkan Lanjut besok. */
   running?: string | null;
+  /** Sudah dilaporkan belum selesai (SQL 124), mis. "🚫 Tidak dikerjakan". */
+  report?: string;
 }) {
   const done = t.status === "done";
   /** Menunggu ACC atasan (SQL 066). */
@@ -58,6 +61,7 @@ export function TaskRow({
     lateDone && (t.late_state === "accepted" ? "✅ Diterima atasan" : "⏰ Selesai terlambat"),
     review && "🟡 Menunggu ACC atasan",
     returned && `↩️ Dikembalikan: ${(t.review_note ?? "").slice(0, 60)}`,
+    report && `Dilaporkan: ${report}`,
     t.status === "open" && t.started_at && "▶ dikerjakan",
     section && `📌 ${section}`,
     (t.repeat_id || t.repeat) && "🔁 rutin",

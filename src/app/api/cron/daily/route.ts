@@ -1,4 +1,5 @@
 import { sendFollowupReminders } from "@/lib/followup-server";
+import { sendUnfinishedReminders } from "@/lib/unfinished-server";
 import { sendNoticeReminders } from "@/lib/notice-server";
 import { sendMoneyReminders } from "@/lib/ws-money-remind";
 import { payAutoFor } from "@/lib/payments/mutasiku";
@@ -138,6 +139,12 @@ export async function GET(request: Request) {
     await sendFollowupReminders(admin, today);
   } catch (e) {
     console.error("tindak lanjut", e);
+  }
+  // Laporan belum selesai yang belum diputuskan atasan (SQL 124): hari ke-1 dan ke-3.
+  try {
+    await sendUnfinishedReminders(admin);
+  } catch (e) {
+    console.error("lapor belum selesai", e);
   }
   // Pengumuman Penting yang belum dibaca (SQL 123): hari ke-1 dan ke-3.
   try {

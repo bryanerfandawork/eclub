@@ -5,6 +5,7 @@ import { getAccount, getLimit, isAdmin } from "./plans";
 import { canManage, getWorkspace, isLate, jktDay, levelName, onTask, personName, wsIcon, wsKindLabel, type TeamTask } from "./team";
 import { isHead } from "./checklist";
 import { byFollowup, type Followup } from "./followup";
+import { decisionText, kindText, type UnfinishedReport } from "./unfinished";
 import { getMyAgenda } from "./agenda";
 import { getChildren, getChildTasks } from "./team-induk";
 import { cashFlowRange, getScopes, pl } from "./finance-report";
@@ -25,6 +26,7 @@ export const REPORT_PARTS = [
   ["bagian", "Per bagian / tahapan"],
   ["selesai", "Daftar tugas selesai"],
   ["telat", "Tugas terlambat & belum selesai"],
+  ["belum", "Laporan belum selesai & alasannya"],
   ["checklist", "Checklist"],
   ["rutin", "Tugas Rutin (konsistensi)"],
   ["lanjut", "Tindak lanjut"],
@@ -40,6 +42,9 @@ export type ReportPart = (typeof REPORT_PARTS)[number][0];
 export { reportPeriod, type PeriodKey } from "./team-report-period";
 import { reportPeriod } from "./team-report-period";
 const addDays = (d: string, n: number) => new Date(Date.parse(d + "T00:00:00Z") + n * 86_400_000).toISOString().slice(0, 10);
+
+/** Teks tanpa ikon di depannya (huruf PDF tidak punya emoji). */
+const plainEmoji = (s: string) => s.replace(/^[^\p{L}\p{N}]+/u, "");
 
 export type ReportTask = { title: string; who: string; area: string | null; date: string | null; due: string | null; proof: string | null; lateDays: number; acc: string | null; items: string | null; important: boolean; /** Lama pengerjaan dari timer (SQL 076). */ time: string | null };
 export type ActivityReport = NonNullable<Awaited<ReturnType<typeof buildActivityReport>>>;
@@ -209,6 +214,13 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
       const done = x.done && jktDay(x.done_at) <= to;
       return { title: x.title, who: nameOf(x.assignee_id), from: x.task_title, due: x.due_date, done, late: !done && !!x.due_date && x.due_date < asOf, at: done ? jktDay(x.done_at) : null };
     });
+
+  // Lapor belum selesai (SQL 124): yang dilaporkan dalam periode ini, tanpa yang sudah diganti laporan baru.
+  const { data: unRows } = await supabase.from("ws_task_reports").select("*").eq("workspace_id", wsId).gte("report_date", from).lte("report_date", to).order("created_at", { ascending: false }).limit(500);
+  const unfinished = ((unRows ?? []) as UnfinishedReport[])
+    .filter((x) => x.decision !== "replaced")
+    .slice(0, 200)
+    .map((x) => ({ title: x.task_title, who: nameOf(x.user_id), date: x.report_date, kind: x.kind, text: plainEmoji(kindText(x)), note: x.note, items: x.items_total ? `${x.items_total - x.items_left}/${x.items_total}` : null, decision: plainEmoji(decisionText(x) ?? "") || null }));
 
   const goalRows = goals
     .filter((g) => g.status !== "dropped")
@@ -381,6 +393,8 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
   if (late.length) highlights.push(`${late.length} tugas terlambat perlu perhatian.`);
   else if (openAll.length) highlights.push("Tidak ada tugas yang terlambat. Pertahankan!");
   if (review.length) highlights.push(`${review.length} tugas menunggu ACC.`);
+  const unBlocked = unfinished.filter((x) => x.kind === "blocked").length;
+  if (unfinished.length) highlights.push(`${unfinished.length} laporan pekerjaan belum selesai${unBlocked ? `, ${unBlocked} karena ada kendala` : ""}.`);
   const fuLate = followups.filter((x) => x.late).length;
   if (followups.length) highlights.push(`${followups.filter((x) => x.done).length} dari ${followups.length} tindak lanjut sudah beres${fuLate ? `, ${fuLate} terlambat` : ""}.`);
   if (work.total) highlights.push(`Total jam kerja tercatat: ${work.total}${work.people[0] ? ` (terbanyak ${work.people[0].name}, ${work.people[0].hours})` : ""}.`);
@@ -454,6 +468,7 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
     routines,
     routinePeople,
     followups,
+    unfinished,
     goals: goalRows,
     proofs,
     agenda,
