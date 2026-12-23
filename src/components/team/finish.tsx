@@ -1,6 +1,7 @@
 "use client";
 
 import { safe } from "@/lib/safe-action";
+import Link from "next/link";
 import { useState } from "react";
 import { useActionState } from "@/lib/action-state";
 import { CheckCircle2 } from "lucide-react";
@@ -9,6 +10,7 @@ import { DriveField } from "@/components/drive-field";
 import { MoneyInput } from "@/components/money-input";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
+import { FollowupFields, type FollowupPerson } from "@/components/team/followup";
 import { DRIVE_FOLDER } from "@/lib/drive";
 import type { Cat } from "@/lib/finance";
 import type { MoneyAsk } from "@/lib/ws-money";
@@ -31,6 +33,7 @@ export function FinishTask({
   link,
   note,
   money,
+  followup = null,
   label = "Pekerjaan Selesai",
 }: {
   task: string;
@@ -51,6 +54,8 @@ export function FinishTask({
     pockets: { id: string; name: string }[];
     cats: { in: Cat[]; out: Cat[] };
   } | null;
+  /** Tindak lanjut (SQL 120): "locked" = aktivitas ini belum Plus, null = tidak ditampilkan. */
+  followup?: { people: FollowupPerson[]; me: string; today: string; open: number } | "locked" | null;
   label?: string;
 }) {
   const [open, setOpen] = useState(startOpen);
@@ -166,6 +171,22 @@ export function FinishTask({
             </div>
           )}
         </fieldset>
+      )}
+      {followup === "locked" ? (
+        <p className="rounded-xl bg-white px-3 py-2 text-xs text-muted">
+          📌 Mau menulis tindak lanjut untuk tim, lengkap dengan deadline?{" "}
+          <Link href="/fitur-plus" className="font-semibold text-brand">
+            🔒 Lihat fitur Plus ›
+          </Link>
+        </p>
+      ) : (
+        followup && (
+          <fieldset>
+            <legend className="text-sm font-semibold text-heading">📌 Tindak lanjut berikutnya (opsional)</legend>
+            <p className="mb-2 text-xs text-muted">Ada yang perlu dikerjakan setelah ini? Tujukan ke anggota lain atau diri sendiri.{followup.open > 0 ? ` Sudah ada ${followup.open} yang belum beres di tugas ini.` : ""}</p>
+            <FollowupFields people={followup.people} me={followup.me} today={followup.today} />
+          </fieldset>
+        )
       )}
       <div className="flex flex-wrap gap-2">
         <SubmitButton className="btn-primary flex-1" pendingText="Mengirim…">

@@ -40,6 +40,9 @@ import { accReady, getAccQueue, getLateQueue } from "@/lib/team";
 import { getFeatures } from "@/lib/plans";
 import { AccSettingsForm } from "@/components/team/acc";
 import { AccQueue } from "@/components/team/acc-queue";
+import { FollowupList } from "@/components/team/followup";
+import { getWsFollowups } from "@/lib/followup-server";
+import { followupLate } from "@/lib/followup";
 import { LateQueue } from "@/components/team/late-queue";
 import { agendaReady, dayLabel, getAgendaAllowance, getMyAgenda, isPast, timeRange } from "@/lib/agenda";
 import { canWriteMeeting, getChildMeetStats, listMeetings, meetingPlanOk, meetingsReady } from "@/lib/meeting";
@@ -153,6 +156,10 @@ export default async function WorkspacePage({
   const pickPeople = people.map((p) => ({ id: p.user_id, u: p.username, name: personName(p), pending: p.status === "invited" }));
   const sectionOpts = sections?.map((s) => ({ id: s.id, name: s.name })) ?? null;
   const goalOpts = goals.filter((g) => g.status === "active").map((g) => ({ id: g.id, name: g.title }));
+  // Tindak lanjut (SQL 120): yang belum beres di aktivitas ini, punya saya paling atas.
+  const fus = tab === "tugas" ? (await getWsFollowups(id)).sort((a, b) => Number(b.assignee_id === me) - Number(a.assignee_id === me)) : [];
+  const fuMine = fus.filter((x) => x.assignee_id === me).length;
+  const fuLate = fus.filter((x) => followupLate(x, today)).length;
   const actTpls = tab === "tugas" && manage && !ws.archived ? await getTemplates(id, "activity") : null;
   // Tugas Rutin (SQL 054): template checklist untuk diisi otomatis tiap kali.
   const checkTpls =
@@ -406,6 +413,18 @@ export default async function WorkspacePage({
             </aside>
           )}
         </div>
+      )}
+
+      {fus.length > 0 && (
+        <details id="tindak-lanjut" open={fuMine > 0 || fuLate > 0} className="card mb-4 scroll-mt-24 p-4">
+          <summary className="cursor-pointer text-sm font-bold text-heading">
+            📌 Tindak lanjut belum beres ({fus.length})
+            <span className={`ml-1 text-xs font-semibold ${fuLate ? "text-danger" : "text-muted"}`}>{[fuMine > 0 && `${fuMine} untuk Anda`, fuLate > 0 && `${fuLate} terlambat`].filter(Boolean).join(" · ")}</span>
+          </summary>
+          <div className="mt-3">
+            <FollowupList items={fus} today={today} me={me} people={active.map((p) => ({ id: p.user_id, name: personName(p) }))} names={Object.fromEntries(people.map((p) => [p.user_id, personName(p)]))} manage={manage} from />
+          </div>
+        </details>
       )}
 
       {tab === "tugas" && sections !== null && (

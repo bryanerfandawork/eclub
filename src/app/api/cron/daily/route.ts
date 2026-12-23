@@ -1,3 +1,4 @@
+import { sendFollowupReminders } from "@/lib/followup-server";
 import { payAutoFor } from "@/lib/payments/mutasiku";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -129,6 +130,12 @@ export async function GET(request: Request) {
     }
   } catch (e) {
     console.error("checklist deadline push", e);
+  }
+  // Tindak lanjut dari laporan tugas (SQL 120): besok, hari ini, telat, atau tanpa deadline tiap 7 hari.
+  try {
+    await sendFollowupReminders(admin, today);
+  } catch (e) {
+    console.error("tindak lanjut", e);
   }
   // ACC atasan (SQL 066): tugas yang sudah 2 hari menunggu ACC → ingatkan atasannya. Error = SQL belum jalan, abaikan.
   try {

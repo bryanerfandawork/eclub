@@ -1,4 +1,5 @@
 import { reminderBrief } from "./reminder-send";
+import { followupUrl } from "./followup";
 import { defaultOffsets, everyText, parseSentence } from "./reminder";
 import { steadyHabits } from "./challenge";
 import "server-only";
@@ -188,16 +189,18 @@ type Plan = { id: string; title: string; done: boolean; status?: string | null; 
 type TaskRow = { id: string; title: string; plan_date: string; due_date: string | null; status: string; workspace_id: string; created_by: string | null; assignee_id: string | null; archived?: boolean; workspaces: { name: string; archived: boolean; owner_id: string; require_proof?: boolean; solo?: boolean } | null };
 
 /** Satu baris daftar kerja: rencana pribadi atau tugas Aktivitas. Nomor urutnya dipakai "selesai 2". */
-export type OpenItem = { kind: "plan" | "task" | "item"; id: string; title: string; date: string; late: boolean; ws?: string; wsId?: string; proof?: boolean; notify?: string[]; taskId?: string };
+export type OpenItem = { kind: "plan" | "task" | "item" | "followup"; id: string; title: string; date: string; late: boolean; ws?: string; wsId?: string; proof?: boolean; notify?: string[]; taskId?: string };
 
 /** Rencana & tugas yang belum selesai: hari ini dulu, lalu yang terlewat (paling lama di atas). Maks. 7 hari ke belakang untuk rencana pribadi. */
 export async function openItems(admin: Admin, uid: string): Promise<OpenItem[]> {
   const today = todayJakarta();
-  const [{ data: pl }, { data: tk }, { data: it }] = await Promise.all([
+  const [{ data: pl }, { data: tk }, { data: it }, { data: fu }] = await Promise.all([
     admin.from("daily_actions").select("*").eq("user_id", uid).lte("action_date", today).gte("action_date", todayJakarta(-7)).order("action_date").order("created_at"),
     admin.from("ws_tasks").select("*, workspaces(name, archived, owner_id, require_proof, solo)").eq("assignee_id", uid).eq("status", "open").lte("plan_date", today).order("plan_date").limit(40),
     // Poin checklist yang di-CC ke saya dengan deadline hari ini / lewat (SQL 028/064).
     admin.from("ws_task_items").select("*, ws_tasks(title, status, archived, workspace_id, workspaces(name, archived))").eq("assignee_id", uid).eq("done", false).lte("plan_date", today).order("plan_date").limit(20),
+    // Tindak lanjut untuk saya (SQL 120): deadline hari ini / lewat, atau tanpa deadline. Error = SQL belum jalan, abaikan.
+    admin.from("ws_followups").select("id, title, due_date, workspace_id, task_id, created_by, workspaces(name, archived)").eq("assignee_id", uid).eq("done", false).or(`due_date.is.null,due_date.lte.${today}`).order("due_date", { nullsFirst: false }).limit(20),
   ]);
   const plans: OpenItem[] = ((pl ?? []) as Plan[])
     .filter((p) => !p.done && p.status !== "closed")
@@ -220,7 +223,11 @@ export async function openItems(admin: Admin, uid: string): Promise<OpenItem[]> 
   const points: OpenItem[] = ((it ?? []) as ItemRow[])
     .filter((i) => !i.is_heading && i.ws_tasks && i.ws_tasks.status === "open" && !i.ws_tasks.archived && i.ws_tasks.workspaces && !i.ws_tasks.workspaces.archived)
     .map((i) => ({ kind: "item", id: i.id, title: `☑ ${plainTitle(i.title)} (${short(i.ws_tasks!.title, 25)})`, date: i.plan_date, late: i.plan_date < today, ws: i.ws_tasks!.workspaces!.name, wsId: i.ws_tasks!.workspace_id, taskId: i.task_id, proof: !!proofKindOf(i) }));
-  const all = [...plans, ...tasks, ...points];
+  type FuRow = { id: string; title: string; due_date: string | null; workspace_id: string; task_id: string | null; created_by: string | null; workspaces: { name: string; archived: boolean } | null };
+  const nexts: OpenItem[] = ((fu ?? []) as unknown as FuRow[])
+    .filter((x) => x.workspaces && !x.workspaces.archived)
+    .map((x) => ({ kind: "followup", id: x.id, title: `📌 ${x.title}`, date: x.due_date ?? today, late: !!x.due_date && x.due_date < today, ws: x.workspaces!.name, wsId: x.workspace_id, taskId: x.task_id ?? undefined, notify: x.created_by && x.created_by !== uid ? [x.created_by] : [] }));
+  const all = [...plans, ...tasks, ...points, ...nexts];
   return [...all.filter((x) => !x.late), ...all.filter((x) => x.late).sort((a, b) => a.date.localeCompare(b.date))].slice(0, 15);
 }
 
@@ -247,6 +254,14 @@ async function selesai(admin: Admin, who: Who, body: string): Promise<string> {
   if (plans.length) {
     const { error } = await admin.from("daily_actions").update({ done: true }).in("id", plans.map((p) => p.id)).eq("user_id", who.id);
     if (!error) done.push(...plans.map((p) => p.title));
+  }
+  // Tindak lanjut (SQL 120): langsung beres, penulisnya dikabari.
+  for (const x of pick.filter((p) => p.kind === "followup")) {
+    const { data: upd } = await admin.from("ws_followups").update({ done: true, done_by: who.id }).eq("id", x.id).eq("assignee_id", who.id).eq("done", false).select("id").maybeSingle();
+    if (!upd) continue;
+    done.push(x.title);
+    if (x.notify?.length)
+      await admin.from("notifications").insert(x.notify.map((user_id) => ({ user_id, title: `✅ Tindak lanjut beres · ${x.ws ?? "Aktivitas"}`, body: `${first(who.name)}: ${x.title.replace(/^📌 /, "")} (lewat WhatsApp)`, url: followupUrl({ workspace_id: x.wsId!, task_id: x.taskId ?? null }) })));
   }
   // Poin wajib bukti (SQL 068): harus diisi buktinya di aplikasi.
   const needProof = pick.filter((p) => p.kind === "item" && p.proof);

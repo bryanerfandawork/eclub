@@ -32,6 +32,7 @@ export default async function FiturPlusPage() {
         ["⏱️", "Timer kerja & presensi", "Tombol Mulai kerjakan menyalakan timer. Jam kerja tiap orang & presensi harian masuk Progres dan laporan.", "/tim"],
         ["✅", "Checklist bergrup + bukti", "Poin per grup dengan CC & deadline, wajib bukti foto/video/link/lokasi.", "/tim"],
         ["🟡", "ACC atasan", "Anggota tekan Pekerjaan Selesai: bukti, catatan & uang masuk ke atasan jadi satu paket. Setujui (bisa sekaligus) atau Kembalikan. Bisa per tugas.", "/tim"],
+        ["📌", "Tindak lanjut di laporan", "Selesai melapor, tulis langkah berikutnya untuk siapa saja di tim + deadline. Muncul di Hari ini orangnya sampai beres.", "/tim"],
         ["💰", "Uang dari tugas", "1 buku keuangan untuk beberapa aktivitas. Tim isi uang masuk/keluar saat tugas selesai, tanpa lihat saldo.", "/tim"],
         ["📄", "Laporan untuk atasan", "PDF & PowerPoint rapi sekali klik, bisa dikirim otomatis tiap minggu/bulan.", "/tim"],
         ["🗓️", "Acara + Google Calendar", "Undang orang, pengingat otomatis, muncul di kalender HP.", "/tim/acara"],

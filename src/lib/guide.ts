@@ -385,7 +385,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "tugas", section: "aktivitas", title: "Tugas, checklist & template", plan: "plus", href: "/tim",
     summary: "Susunan rapi: Aktivitas › Tahapan atau Area kerja › Tugas › Checklist.",
-    steps: ["Buat Tahapan atau Area kerja.", "Tambah tugas: judul, penanggung jawab, tanggal mulai dikerjakan, dan deadline (deadline sama dengan atau sesudah tanggal mulai).", "Pecah jadi checklist, bisa per grup dan bukti per poin.", "Yang mengerjakan tekan tombol hijau Mulai kerjakan: timer berjalan, dan semua anggota melihat Sedang dikerjakan, siapa yang memulai, dan jamnya.", "Semua poin beres? Tekan Pekerjaan Selesai, tulis catatan pengerjaan, tambah bukti, dan jawab ada uang masuk/keluar. Baru tugasnya selesai (atau dikirim ke atasan untuk ACC).", "Tugas yang sudah selesai pindah sendiri ke tab Arsip besoknya. Perlu dibuka lagi? Tekan Ke aktif.", "Urutkan area kerja / tahapan dengan tombol ▲▼, atau Ubah › Jadikan paling atas.", "Simpan susunan sebagai template untuk dipakai lagi."],
+    steps: ["Buat Tahapan atau Area kerja.", "Tambah tugas: judul, penanggung jawab, tanggal mulai dikerjakan, dan deadline (deadline sama dengan atau sesudah tanggal mulai).", "Pecah jadi checklist, bisa per grup dan bukti per poin.", "Yang mengerjakan tekan tombol hijau Mulai kerjakan: timer berjalan, dan semua anggota melihat Sedang dikerjakan, siapa yang memulai, dan jamnya.", "Semua poin beres? Tekan Pekerjaan Selesai, tulis catatan pengerjaan, tambah bukti, jawab ada uang masuk/keluar, dan tulis tindak lanjut bila ada. Baru tugasnya selesai (atau dikirim ke atasan untuk ACC).", "Tugas yang sudah selesai pindah sendiri ke tab Arsip besoknya. Perlu dibuka lagi? Tekan Ke aktif.", "Urutkan area kerja / tahapan dengan tombol ▲▼, atau Ubah › Jadikan paling atas.", "Simpan susunan sebagai template untuk dipakai lagi."],
     tip: "Ketik @nama di komentar agar orangnya diberi tahu. Arsip otomatis bisa diatur langsung / besoknya / manual di Pengaturan aktivitas.",
     kw: "tugas task checklist template deadline bukti foto upload drive mulai kerjakan sedang dikerjakan status berjalan pekerjaan selesai tandai selesai catatan pengerjaan arsip arsipkan kembalikan urutan urutkan prioritas area kerja tahapan",
   },
@@ -401,6 +401,13 @@ export const GUIDE: GuideArticle[] = [
     summary: "Tugas selesai dicek atasan dulu, lengkap dengan bukti, catatan & uang. Laporan kegiatan jadi sekali klik.",
     steps: ["Pilih per tugas: centang Perlu ACC atasan saat membuat/mengubah tugas. Atau Pengaturan › ACC atasan untuk semua tugas.", "Anggota tekan Pekerjaan Selesai: checklist, bukti, catatan pengerjaan & uang masuk/keluar terkirim jadi satu paket.", "Atasan melihat kartu Perlu ACC di Hari ini: Setujui, Kembalikan, atau ubah catatan dulu. Banyak tugas? Centang lalu ACC sekaligus.", "Tab Progres › Unduh laporan: PDF atau PowerPoint. Khusus akun Plus (akun Gratis untuk mengerjakan tugas, tetap bisa melihat ringkasannya).", "Bisa dikirim otomatis tiap minggu atau bulan ke pemilik & Pengelola yang akunnya Plus."],
     kw: "acc approve setuju atasan laporan pdf powerpoint ppt pekerjaan selesai acc sekaligus per tugas",
+  },
+  {
+    id: "tindak-lanjut", section: "aktivitas", title: "Tindak lanjut di laporan tugas", plan: "plus", href: "/tim",
+    summary: "Setelah tugas selesai, tulis langkah berikutnya untuk anggota lain atau diri sendiri. Muncul terus sampai beres.",
+    steps: ["Buka tugas, tekan Pekerjaan Selesai. Di bagian Tindak lanjut berikutnya, tekan Tambah tindak lanjut.", "Tulis langkahnya, pilih untuk siapa (anggota lain atau Saya sendiri), dan isi deadline bila ada. Bisa banyak poin.", "Kirim laporannya. Orang yang dituju langsung dapat pemberitahuan di lonceng dan HP.", "Poinnya muncul di Hari ini orang itu sampai dicentang. Tanpa deadline = muncul terus.", "Sudah dicentang? Yang menulis dikabari otomatis.", "Lupa menulis? Buka lagi tugasnya, lalu tekan Tambah tindak lanjut di kartu 📌."],
+    tip: "Pengingat datang sehari sebelum dan pada hari deadline, lalu diulang kalau terlambat. Semua yang belum beres terlihat di tab Tugas aktivitas, dan ikut di laporan PDF & PowerPoint. Yang membuat aktivitas perlu Plus; anggota cukup akun gratis.",
+    kw: "tindak lanjut follow up followup action berikutnya langkah berikutnya deadline mention sebut laporan tugas belum beres pengingat",
   },
   {
     id: "catatan-rapat", section: "aktivitas", title: "Catatan rapat & action plan", plan: "mix", href: "/tim",

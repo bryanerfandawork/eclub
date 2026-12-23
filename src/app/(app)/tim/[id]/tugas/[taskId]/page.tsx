@@ -26,6 +26,8 @@ import { ProofKindSelect } from "@/components/team/forms";
 import { Popover } from "@/components/popover";
 import { TaskMoneyCard } from "@/components/team/task-money";
 import { FinishTask } from "@/components/team/finish";
+import { AddFollowupForm, FollowupList } from "@/components/team/followup";
+import { followupMode, getTaskFollowups } from "@/lib/followup-server";
 import { moneyCats, moneyOn } from "@/lib/ws-money";
 import { getTaskMoney, getWsMoney } from "@/lib/ws-money-server";
 import { getTaskLogs } from "@/lib/worktime-server";
@@ -60,7 +62,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   // Kecepatan (14 Des): semua data tambahan diambil bersamaan, bukan satu per satu.
   const manage0 = canManage(role);
   const canAct0 = manage0 || onTask(t, me);
-  const [money, moneyAll, tplsRaw, canAccRaw, accTask, logs, agendaLeft, prod] = await Promise.all([
+  const [money, moneyAll, tplsRaw, canAccRaw, accTask, logs, agendaLeft, prod, fuMode, followups] = await Promise.all([
     getWsMoney(id),
     getTaskMoney(t.id),
     canAct0 && taskItems ? getTemplates(id, "checklist") : Promise.resolve(null),
@@ -69,6 +71,8 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
     getTaskLogs(t.id),
     t.status === "open" && !t.archived ? getAgendaAllowance().then((a) => a.left) : Promise.resolve(0),
     getTaskProduction(t.id),
+    followupMode(ws),
+    getTaskFollowups(t.id),
   ]);
   const moneyActive = moneyOn(money);
   const moneyRecords = money ? moneyAll : [];
@@ -129,6 +133,11 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
     </form>
   );
 
+  // Tindak lanjut (SQL 120): orang yang bisa dituju, saya paling atas.
+  const fuPeople = [...activePeople].sort((a, b) => Number(b.user_id === me) - Number(a.user_id === me)).map((p) => ({ id: p.user_id, name: personName(p) }));
+  const fuOpen = followups.filter((x) => !x.done).length;
+  const fuWrite = fuMode === "on" && (canAct || canAcc);
+
   // Pekerjaan Selesai (SQL 075): satu isian lengkap (catatan, bukti, uang) sebelum selesai / ACC.
   const finishBox = (label?: string) => (
     <FinishTask
@@ -143,6 +152,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
       link={t.proof_link}
       note={t.proof_note}
       money={moneyActive && money && !t.fin_state ? { ask: money.ask, bookName: money.book_name, pockets: money.pockets, cats: { in: moneyCats(money.book_kind, "in"), out: moneyCats(money.book_kind, "out") } } : null}
+      followup={fuMode === "on" ? { people: fuPeople, me, today, open: fuOpen } : fuMode === "locked" ? "locked" : null}
       label={label}
     />
   );
@@ -386,6 +396,21 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
               </div>
             )}
           </section>
+          {(followups.length > 0 || (fuWrite && (t.status === "done" || review))) && (
+            <section id="tindak-lanjut" className="card scroll-mt-24 p-5 lg:p-6">
+              <h2 className="font-bold text-heading">
+                📌 Tindak lanjut {followups.length > 0 && <span className="text-sm font-semibold text-muted">{followups.length - fuOpen}/{followups.length} beres</span>}
+              </h2>
+              {followups.length > 0 ? (
+                <div className="mt-3">
+                  <FollowupList items={followups} today={today} me={me} people={fuPeople} names={Object.fromEntries(people.map((p) => [p.user_id, personName(p)]))} manage={manage} />
+                </div>
+              ) : (
+                <p className="mt-1 text-sm text-muted">Ada langkah berikutnya dari tugas ini? Tulis untuk anggota lain atau diri sendiri.</p>
+              )}
+              {fuWrite && <AddFollowupForm ws={id} task={t.id} people={fuPeople} me={me} today={today} />}
+            </section>
+          )}
           {logs !== null && (
             <TaskTimerCard title={t.title} logs={logs} me={me} nameOf={(u) => personName(person(u))} open={t.status === "open"} justFinished={sp.rangkuman === "1"} />
           )}
