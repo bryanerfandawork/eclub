@@ -43,6 +43,9 @@ import { getFeatures } from "@/lib/plans";
 import { AccSettingsForm } from "@/components/team/acc";
 import { AccQueue } from "@/components/team/acc-queue";
 import { FollowupList } from "@/components/team/followup";
+import { NoticeBoard } from "@/components/team/notice-board";
+import { getNoticeBoard } from "@/lib/notice-server";
+import { aiConfigured } from "@/lib/ai";
 import { getWsFollowups } from "@/lib/followup-server";
 import { followupLate } from "@/lib/followup";
 import { LateQueue } from "@/components/team/late-queue";
@@ -97,7 +100,8 @@ export default async function WorkspacePage({
   const owner = role === "owner";
   const others = people.filter((p) => p.user_id !== me);
   // Aktivitas Induk (SQL 059): induk dari aktivitas ini & tim di bawahnya (undefined/null = belum aktif).
-  const [parentInfo, kids] = await Promise.all([getParentInfo(id), manage ? getChildren(id) : Promise.resolve(null)]);
+  // Papan pengumuman (SQL 123) dimuat bersamaan.
+  const [parentInfo, kids, papan] = await Promise.all([getParentInfo(id), manage ? getChildren(id) : Promise.resolve(null), getNoticeBoard(id, manage)]);
   const kidsPending = owner ? (kids?.children.filter((c) => c.status === "pending").length ?? 0) : 0;
   const showBawah = !!kids && (owner || kids.children.length > 0);
   // Catatan rapat (SQL 072): tab Rapat muncul setelah SQL dijalankan.
@@ -197,6 +201,20 @@ export default async function WorkspacePage({
         {owner && ws.kind === "project" && <DealChip ws={id} />}
         {ws.archived && <p className="mt-2 ml-2 inline-block rounded-full bg-paper px-3 py-1 text-xs font-semibold text-muted">Diarsipkan</p>}
       </div>
+
+      {!ws.archived && (
+        <NoticeBoard
+          ws={id}
+          mode={papan.mode}
+          list={papan.list}
+          manage={manage}
+          owner={owner}
+          people={active.filter((p) => p.user_id !== me).map((p) => ({ id: p.user_id, name: personName(p) }))}
+          below={!!kids?.allowed && kids.children.some((c) => c.status === "active" && !c.archived)}
+          ai={aiConfigured()}
+          today={today}
+        />
+      )}
 
       {agReady && !ws.archived && (agNext.length > 0 || agAllow.left !== 0) && (
         <section className="mb-5 flex items-center gap-3 overflow-x-auto rounded-2xl border border-line bg-card px-4 py-3 text-sm">

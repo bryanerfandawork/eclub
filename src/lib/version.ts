@@ -5,7 +5,7 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.36.0";
+export const APP_VERSION = "0.37.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -18,6 +18,16 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.37.0",
+    date: "2026-12-23",
+    title: "Papan pengumuman di Aktivitas",
+    points: [
+      "Info penting untuk tim tampil paling atas di halaman aktivitas, dan di Hari ini sampai Anda menekan Sudah baca.",
+      "Pemilik dan Pengelola melihat siapa yang belum baca, lalu mengingatkan sekali tekan.",
+      "Bisa untuk semua anggota, orang tertentu, atau semua tim di bawah. Pengumuman lama hilang sendiri sesuai tanggalnya.",
+    ],
+  },
   {
     version: "0.36.0",
     date: "2026-12-23",

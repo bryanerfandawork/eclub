@@ -248,6 +248,7 @@ export const FITUR_SECTIONS: FSection[] = [
       { t: "Checklist bergrup", d: "Judul grup, CC, dan tenggat per poin. Urutan bisa digeser.", tier: "Plus" },
       { t: "Bukti wajib per poin", d: "Foto, video, link, lokasi, angka, atau dokumen. Tersimpan rapi di folder Google Drive.", tier: "Plus" },
       { t: "Pekerjaan Selesai & ACC atasan", d: "Satu formulir (catatan, bukti, uang) lalu atasan menyetujui atau mengembalikan. Bisa ACC sekaligus.", tier: "Plus", feature: "ws_approval" },
+      { t: "Papan pengumuman", d: "Info penting tampil paling atas di aktivitas dan di Hari ini semua anggota, tidak tenggelam di grup WA. Anda melihat siapa yang belum baca, lalu mengingatkan sekali tekan. Bisa untuk orang tertentu atau semua tim di bawah.", tier: "Plus", feature: "ws_notice", baru: true },
       { t: "Tindak lanjut di laporan", d: "Saat melaporkan tugas, tulis langkah berikutnya untuk anggota lain atau diri sendiri. Bisa banyak poin, dengan deadline. Orangnya dikabari dan diingatkan, poinnya muncul di Hari ini sampai beres.", tier: "Plus", feature: "ws_followup", baru: true },
       { t: "Laporan PDF & PowerPoint", d: "Per minggu atau bulan, terkirim otomatis ke pimpinan.", tier: "Plus", feature: "ws_report" },
       { t: "Catatan rapat", d: "Peserta, catatan rahasia, riwayat ubah, lalu langsung jadi tugas dan acara berikutnya.", tier: "Plus", feature: "ws_meeting" },

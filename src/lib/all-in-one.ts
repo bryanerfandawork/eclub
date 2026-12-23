@@ -81,6 +81,7 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "Catatan rapat yang langsung jadi tugas", feature: "ws_meeting" },
       { name: "Action plan rapat disusun AI", tier: "Pro AI", ai: true },
       { name: "ACC atasan: hasil kerja dicek sebelum selesai", feature: "ws_approval" },
+      { name: "Papan pengumuman tim: ketahuan siapa yang belum baca", feature: "ws_notice" },
       { name: "Tindak lanjut di laporan tugas: tidak ada yang terlupa", feature: "ws_followup" },
       { name: "Laporan uang tim: cek per item, ACC atau minta revisi", feature: "ws_money" },
       { name: "QRIS masuk rekening pribadi: tim lapor, Anda tinggal ACC", feature: "ws_money" },

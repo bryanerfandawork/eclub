@@ -403,6 +403,13 @@ export const GUIDE: GuideArticle[] = [
     kw: "acc approve setuju atasan laporan pdf powerpoint ppt pekerjaan selesai acc sekaligus per tugas",
   },
   {
+    id: "papan-pengumuman", section: "aktivitas", title: "Papan pengumuman", plan: "mix", href: "/tim",
+    summary: "Info penting untuk tim, paling atas di halaman aktivitas dan di Hari ini tiap anggota.",
+    steps: ["Buka aktivitasnya. Di 📣 Papan pengumuman, tekan Tulis (pemilik dan Pengelola).", "Isi judul dan isi singkat. Foto dan link boleh ditambah.", "Pilih untuk siapa: Semua anggota, Pilih orang, atau Semua + tim di bawah (bila ada tim di bawah aktivitas ini).", "Pilih tampil sampai kapan. Setelah lewat, pengumumannya pindah sendiri ke Pengumuman lama.", "Centang Penting supaya tampil paling atas dan notifikasinya masuk ke HP. Lalu tekan Umumkan.", "Anggota membaca lalu menekan Sudah baca. Kartunya hilang dari Hari ini mereka.", "Tekan \"3 dari 6 sudah baca\" untuk melihat siapa yang belum, lalu Ingatkan yang belum baca."],
+    tip: "Pengumuman hanya untuk info. Yang perlu dikerjakan dijadikan Tugas, yang ada jam kumpulnya dijadikan Acara. Pengumuman Penting diingatkan otomatis pada hari ke-1 dan ke-3. Yang membuat aktivitas perlu Plus; anggota cukup akun gratis. Di Pro AI, tulisan bisa dirapikan AI.",
+    kw: "pengumuman papan pengumuman info informasi umumkan siaran broadcast kabar tim sudah baca belum baca penting mading",
+  },
+  {
     id: "tindak-lanjut", section: "aktivitas", title: "Tindak lanjut di laporan tugas", plan: "plus", href: "/tim",
     summary: "Setelah tugas selesai, tulis langkah berikutnya untuk anggota lain atau diri sendiri. Muncul terus sampai beres.",
     steps: ["Buka tugas, tekan Pekerjaan Selesai. Di bagian Tindak lanjut berikutnya, tekan Tambah tindak lanjut.", "Tulis langkahnya, pilih untuk siapa (anggota lain atau Saya sendiri), dan isi deadline bila ada. Bisa banyak poin.", "Kirim laporannya. Orang yang dituju langsung dapat pemberitahuan di lonceng dan HP.", "Poinnya muncul di Hari ini orang itu sampai dicentang. Tanpa deadline = muncul terus.", "Sudah dicentang? Yang menulis dikabari otomatis.", "Lupa menulis? Buka lagi tugasnya, lalu tekan Tambah tindak lanjut di kartu 📌."],

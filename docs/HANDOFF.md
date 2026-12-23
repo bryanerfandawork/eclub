@@ -748,3 +748,10 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Status `pending`, `recorded`, `rejected` (di layar: Perlu revisi), `cancelled`. Hanya `recorded` yang boleh dijumlah. `fin_state` tugas tetap `recorded` selama ada item yang belum dibatalkan.
 - Batalkan: `ws_fin_cancel(id, alasan, minta_persetujuan)`. Bila meminta persetujuan, `cancel_ask` terisi dan status belum berubah sampai pembuat laporan menjawab lewat `ws_fin_cancel_reply` (tidak setuju mengisi `cancel_reply`). ACC atau revisi menghapus permintaan yang belum dijawab. Uang QRIS yang sudah disetor ditolak (`ws_fin_held`).
 - UI: `team/money-rows.tsx`, `team/money-records.tsx`, `team/money-report.tsx`, `finance/money-approvals.tsx`, `/tim/[id]/uang`. Sebelum SQL 122 dijalankan, `reportMoney` memakai fungsi lama per item. Next SQL = 123.
+
+## Papan pengumuman di Aktivitas (23 Des, v0.37.0, SQL 123_papan_pengumuman)
+- Hanya untuk info. Jangan menambah status kerja atau jam di sini: itu Tugas dan Acara. Bukan bagian Linimasa.
+- Semua tulis lewat RPC (`ws_notice_save/delete/read/remind`); tabel hanya punya izin baca. Penerima dihitung di satu tempat, `ws_notice_people` (penulis tidak dihitung, tim di bawah ikut bila `include_children`, tiap orang dapat `via` = aktivitas yang bisa ia buka). Tujuan notifikasi `/tim/<via>#pengumuman-<id>`; "Sudah baca" ikut membersihkan loncengnya.
+- Hak menulis = `ws_is_manager` + `ws_notice_ok` (pemilik Plus). Bila paket pemilik habis, pengumuman tetap bisa dibaca dan dihapus.
+- Lonceng selalu; notifikasi HP hanya untuk Penting atau saat ditekan Ingatkan (paling cepat sejam sekali). `sendNoticeReminders` (cron harian): Penting saja, hari ke-1 dan ke-3 (email + WA bila diizinkan).
+- Kode: `src/lib/notice.ts`, `notice-server.ts`, `actions/notice.ts`, `components/team/notice-board.tsx`. Maks 20 pengumuman aktif per aktivitas. Ikut backup, tidak dipulihkan. Next SQL = 124.

@@ -52,6 +52,8 @@ import type { DailyAction } from "@/lib/types";
 import { getAccQueue, getLateQueue, getManagedAlerts, getMyTeamItems, getMyTeamTasks, getTeamState, isLate, runRepeats } from "@/lib/team";
 import { AccQueue } from "@/components/team/acc-queue";
 import { FollowupList } from "@/components/team/followup";
+import { NoticeToday } from "@/components/team/notice-board";
+import { getMyNotices } from "@/lib/notice-server";
 import { getMyFollowups } from "@/lib/followup-server";
 import { LateQueue } from "@/components/team/late-queue";
 import { DecisionTag } from "@/components/team/decision-tag";
@@ -101,6 +103,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     reminders,
     followups,
     pendingMoney,
+    notices,
   ] = await Promise.all([
     Promise.all([
       isDemoMode ? Promise.resolve(demoDaily) : getDailyRange(todayJakarta(-29), tomorrow),
@@ -120,6 +123,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     getReminders(),
     getMyFollowups(today),
     getPendingMoney().then((l) => l.filter((p) => p.mine)),
+    getMyNotices(),
   ]);
   // Satu tugas cukup muncul sekali di "butuh perhatian": yang sudah ada di Perlu ACC / Tugas rutin belum lengkap tidak diulang.
   const queued = new Set([...accQueue, ...lateQueue].map((q) => q.id));
@@ -322,6 +326,9 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           )}
         </section>
       )}
+
+      {/* Papan pengumuman aktivitas (SQL 123): hanya yang belum dibaca. */}
+      <NoticeToday items={notices} />
 
       {!simple && <StatusBox first={firstName || "Sahabat"} habits={habits.map((h) => ({ id: h.id, name: h.name, emoji: h.emoji, done: doneHabit.has(h.id) }))} pockets={fin.pockets} books={fin.books} />}
 

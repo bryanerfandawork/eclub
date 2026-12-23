@@ -13,6 +13,7 @@ import { rupiah } from "@/lib/format";
 import { ROLE_LABEL, activitiesReady, getCreateAllowance, getMyInvites, getMyWorkspaces, getNotices, getTeamState, wsIcon, wsKindLabel } from "@/lib/team";
 import { tanggalPendek } from "@/lib/format";
 import { getDreams } from "@/lib/data";
+import { getMyNotices } from "@/lib/notice-server";
 import { agendaReady, getAgendaAllowance, getMyAgenda, isPast } from "@/lib/agenda";
 import { AgendaRow } from "@/components/agenda/agenda-row";
 import { todayJakarta } from "@/lib/format";
@@ -23,7 +24,7 @@ import { assistantConfig } from "@/lib/assistant-config";
 export const metadata = { title: "Aktivitas" };
 
 export default async function TeamPage() {
-  const [state, list, invites, notices, allow, dreams, acts, settings] = await Promise.all([getTeamState(), getMyWorkspaces(), getMyInvites(), getNotices(50), getCreateAllowance(), getDreams(), activitiesReady(), getSettings()]);
+  const [state, list, invites, notices, allow, dreams, acts, settings, papan] = await Promise.all([getTeamState(), getMyWorkspaces(), getMyInvites(), getNotices(50), getCreateAllowance(), getDreams(), activitiesReady(), getSettings(), getMyNotices()]);
   const workIdeas = assistantConfig(settings).workIdeas;
   const plus = allow.plus;
   const canCreate = plus || allow.freeLeft > 0;
@@ -109,6 +110,9 @@ export default async function TeamPage() {
                       {w.late > 0 && (w.role !== "member" ? <b className="text-danger"> · {w.late} terlambat</b> : null)}
                       {w.kind !== "company" && w.end_date ? ` · selesai ${tanggalPendek(w.end_date)}` : ""}
                     </span>
+                    )}
+                    {papan.some((n) => n.via === w.id) && (
+                      <span className="mt-2 self-start rounded-full bg-gold-soft px-2.5 py-0.5 text-xs font-semibold text-heading">📣 {papan.filter((n) => n.via === w.id).length} pengumuman baru</span>
                     )}
                     {deals[w.id] && deals[w.id].status !== "none" && (
                       <span className={`mt-2 self-start rounded-full px-2.5 py-0.5 text-xs font-semibold ${deals[w.id].closed || deals[w.id].status === "paid" ? "bg-success/10 text-success" : "bg-danger/10 text-danger"}`}>
