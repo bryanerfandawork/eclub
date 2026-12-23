@@ -28,6 +28,10 @@ import { TaskMoneyCard } from "@/components/team/task-money";
 import { FinishTask } from "@/components/team/finish";
 import { AddFollowupForm, FollowupList } from "@/components/team/followup";
 import { followupMode, getTaskFollowups } from "@/lib/followup-server";
+import { UnfinishedForm } from "@/components/team/unfinished-form";
+import { UnfinishedHistory } from "@/components/team/unfinished";
+import { getTaskReports, getUnfinishedQueue, unfinishedMode } from "@/lib/unfinished-server";
+import { covered } from "@/lib/unfinished";
 import { moneyCats, moneyOn } from "@/lib/ws-money";
 import { getTaskMoney, getWsMoney, managesBook } from "@/lib/ws-money-server";
 import { getTaskLogs } from "@/lib/worktime-server";
@@ -39,7 +43,7 @@ export const metadata = { title: "Tugas" };
 const STATUS = { open: "Berjalan", done: "Selesai", closed: "Dibatalkan", review: "Menunggu ACC" } as const;
 const waktu = waktuWib;
 
-export default async function TaskPage({ params, searchParams }: { params: Promise<{ id: string; taskId: string }>; searchParams: Promise<{ selesai?: string; belum?: string; bukti?: string; uang?: string; rangkuman?: string }> }) {
+export default async function TaskPage({ params, searchParams }: { params: Promise<{ id: string; taskId: string }>; searchParams: Promise<{ selesai?: string; belum?: string; bukti?: string; uang?: string; rangkuman?: string; lapor?: string }> }) {
   const [{ id, taskId }, sp] = await Promise.all([params, searchParams]);
   const data = await getTask(id, taskId);
   // Tugas yang sudah dihapus (atau tidak bisa dibuka lagi): pesan ramah, bukan "halaman tidak ditemukan".
@@ -62,7 +66,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   // Kecepatan (14 Des): semua data tambahan diambil bersamaan, bukan satu per satu.
   const manage0 = canManage(role);
   const canAct0 = manage0 || onTask(t, me);
-  const [money, moneyAll, tplsRaw, canAccRaw, accTask, logs, agendaLeft, prod, fuMode, followups] = await Promise.all([
+  const [money, moneyAll, tplsRaw, canAccRaw, accTask, logs, agendaLeft, prod, fuMode, followups, unMode, reports, unQueue] = await Promise.all([
     getWsMoney(id),
     getTaskMoney(t.id),
     canAct0 && taskItems ? getTemplates(id, "checklist") : Promise.resolve(null),
@@ -73,6 +77,9 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
     getTaskProduction(t.id),
     followupMode(ws),
     getTaskFollowups(t.id),
+    unfinishedMode(ws),
+    getTaskReports(t.id),
+    getUnfinishedQueue(),
   ]);
   const moneyActive = moneyOn(money);
   const moneyRecords = money ? moneyAll : [];
@@ -125,6 +132,14 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   const canTime = logs !== null && (mine || !t.assignee_id);
   // Timer saya sedang berjalan di tugas ini: hanya Jeda / Stop kerja, tanpa Lanjut besok.
   const myRunning = !!logs?.some((l) => l.user_id === me && !l.ended_at);
+
+  // Lapor belum selesai (SQL 124): untuk yang mengerjakan, selama tugasnya berjalan dan belum dilaporkan.
+  const lateDays = rule?.late_days ?? ws.late_days ?? 1;
+  const myReport = reports.find((r) => r.user_id === me);
+  const canReport = t.status === "open" && !t.archived && !solo && (mine || !t.assignee_id) && t.plan_date <= today && (points.length === 0 || left > 0);
+  const reported = canReport && covered(myReport, t.plan_date, today);
+  const showReport = unMode === "on" && canReport;
+  const reportWaiting = unQueue.find((q) => q.task === t.id)?.id;
 
   const Btn = ({ to, children, tone = "ghost" }: { to: string; children: React.ReactNode; tone?: "ghost" | "primary" }) => (
     <form action={setTaskStatus}>
@@ -344,7 +359,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                         <ListChecks className="h-4 w-4" /> Centang {left} poin lagi untuk selesai
                       </a>
                     )}
-                    {!myRunning && (t.plan_date > today ? <Btn to="today">Pindah ke hari ini</Btn> : !t.repeat_id && <Btn to="tomorrow">Lanjut besok</Btn>)}
+                    {!myRunning && (t.plan_date > today ? <Btn to="today">Pindah ke hari ini</Btn> : !t.repeat_id && !showReport && <Btn to="tomorrow">Lanjut besok</Btn>)}
                     {manage && <Btn to="closed">Batalkan</Btn>}
                   </>
                 ) : missed ? (
@@ -361,6 +376,31 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                   <Btn to="open">Buka lagi</Btn>
                 )}
               </div>
+            )}
+            {showReport && (
+              <details id="lapor" open={sp.lapor === "1" && !reported} className="mt-3 scroll-mt-24 rounded-2xl border border-line bg-paper/60">
+                <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-heading">
+                  🕔 {reported ? "Sudah dilaporkan. Ganti laporannya?" : "Waktu kerja habis, belum selesai?"}
+                  {!reported && <span className="block text-xs font-normal text-muted">Lanjut besok, tidak dikerjakan, ada kendala, atau lainnya.</span>}
+                </summary>
+                <div className="px-4 pb-4">
+                  <UnfinishedForm
+                    key={myReport?.id ?? "baru"}
+                    task={t.id}
+                    tomorrow={todayJakarta(1)}
+                    routine={!!t.repeat_id}
+                    canTomorrow={!t.repeat_id || lateDays === -1 || (t.late_until ? t.late_until > today : lateDays > 0)}
+                  />
+                </div>
+              </details>
+            )}
+            {unMode === "locked" && canReport && (
+              <p className="mt-3 text-xs text-muted">
+                🕔 Mau memberi alasan ke atasan saat tugas belum selesai?{" "}
+                <Link href="/fitur-plus" className="font-semibold text-brand">
+                  🔒 Lihat fitur Plus ›
+                </Link>
+              </p>
             )}
             {(t.status === "done" || review) && (t.proof_link || t.proof_note) && (
               <div className="mt-4 rounded-2xl border border-success/30 bg-success/5 p-3.5 text-sm">
@@ -397,6 +437,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
               </div>
             )}
           </section>
+          <UnfinishedHistory items={reports.filter((r) => r.decision !== "replaced")} nameOf={(u) => (u === me ? "Saya" : personName(person(u)))} routine={!!t.repeat_id} waiting={lateDecider ? undefined : reportWaiting} />
           {(followups.length > 0 || (fuWrite && (t.status === "done" || review))) && (
             <section id="tindak-lanjut" className="card scroll-mt-24 p-5 lg:p-6">
               <h2 className="font-bold text-heading">

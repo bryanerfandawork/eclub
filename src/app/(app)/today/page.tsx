@@ -55,6 +55,9 @@ import { FollowupList } from "@/components/team/followup";
 import { NoticeToday } from "@/components/team/notice-board";
 import { getMyNotices } from "@/lib/notice-server";
 import { getMyFollowups } from "@/lib/followup-server";
+import { UnfinishedQueue, UnfinishedTodoCard } from "@/components/team/unfinished";
+import { getMyUnfinished, getUnfinishedQueue } from "@/lib/unfinished-server";
+import { UNFINISHED_HOUR, covered, kindText, wibHour } from "@/lib/unfinished";
 import { LateQueue } from "@/components/team/late-queue";
 import { DecisionTag } from "@/components/team/decision-tag";
 import { toggleItem } from "@/app/actions/team";
@@ -102,6 +105,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     [cons, profile, newOrders, bizOwner, shopExists, myShop, lite, waAllowed, game, av, bday, target, share],
     reminders,
     followups,
+    unfinished,
+    unfinishedAll,
     pendingMoney,
     notices,
   ] = await Promise.all([
@@ -122,11 +127,14 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     Promise.all([getConsistency(), getProfile(), countNewOrders(), isBusinessOwner(), hasShop(), getMyShop(), isLite(), canUseWaAssistant(), getGame(), getAvatarState(), getBirthday(), getTargetToday(), weekdayMon(today) === 4 ? myShare() : Promise.resolve(null)]),
     getReminders(),
     getMyFollowups(today),
+    getMyUnfinished(),
+    afterTick(() => getUnfinishedQueue()),
     getPendingMoney().then((l) => l.filter((p) => p.mine)),
     getMyNotices(),
   ]);
   // Satu tugas cukup muncul sekali di "butuh perhatian": yang sudah ada di Perlu ACC / Tugas rutin belum lengkap tidak diulang.
-  const queued = new Set([...accQueue, ...lateQueue].map((q) => q.id));
+  const unQueue = unfinishedAll.filter((q) => !lateQueue.some((l) => l.id === q.task));
+  const queued = new Set([...[...accQueue, ...lateQueue].map((q) => q.id), ...unQueue.map((q) => q.task)]);
   const alerts = alertsAll.filter((t) => !queued.has(t.id));
   const coupon = couponInfo(settings);
   // Jumat berkah (game tahap 3): kartu emas ajak teman. Plus = link afiliasi, Gratis = link biasa.
@@ -160,6 +168,15 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const teamNow = teamTasks.filter((t) => t.plan_date <= today);
   const teamLate = teamNow.filter((t) => isLate(t, today));
   const teamOnTime = teamNow.filter((t) => !isLate(t, today));
+  // Lapor belum selesai (SQL 124): sore hari semua yang belum beres, pagi hari hanya sisa hari sebelumnya.
+  const evening = wibHour() >= UNFINISHED_HOUR;
+  const toReport = teamNow
+    .filter((t) => t.status === "open" && unfinished.ws.has(t.workspace_id) && (evening || t.plan_date < today) && t.id !== running?.task_id && !covered(unfinished.last.get(t.id), t.plan_date, today))
+    .map((t) => ({ id: t.id, workspace_id: t.workspace_id, title: t.title, ws_name: t.ws_name, routine: !!t.repeat_id, canTomorrow: !t.repeat_id || !t.late_until || t.late_until > today, late: t.plan_date < today }));
+  const reportOf = (t: { id: string; plan_date: string; status: string }) => {
+    const r = t.status === "open" ? unfinished.last.get(t.id) : undefined;
+    return r && covered(r, t.plan_date, today) ? kindText(r) : undefined;
+  };
   const teamTomorrow = teamTasks.filter((t) => t.plan_date > today && t.status === "open");
   const plus = acc.plan === "plus" || isAdmin(acc.role);
   const dreams = allDreams.filter((d) => d.status === "active");
@@ -266,6 +283,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const attention = [
     ...accQueue.map(() => 1),
     ...lateQueue.map(() => 1),
+    ...unQueue.map(() => 1),
     ...alerts.map(() => 1),
     ...pendingMoney.map(() => 1),
     reviewDue && !simple && !lite ? 1 : 0,
@@ -276,7 +294,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     toCollect.length > 0 ? 1 : 0,
     !journey.setupDone && !simple && journey.next ? 1 : 0,
   ].reduce<number>((n, x) => n + x, 0);
-  const urgent = pendingMoney.length + accQueue.length + lateQueue.length + alerts.length > 0 || toCollect.length > 0 || dueSoon.list.some((d) => d.due <= today) || remindSoon.some((r) => r.due_date <= today);
+  const urgent = pendingMoney.length + accQueue.length + lateQueue.length + unQueue.length + alerts.length > 0 || toCollect.length > 0 || dueSoon.list.some((d) => d.due <= today) || remindSoon.some((r) => r.due_date <= today);
   const challengeCard = challenge.ready && (challengeOn || !comeback);
   const habitDone = habits.filter((h) => doneHabit.has(h.id)).length;
 
@@ -422,6 +440,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       <MoneyApprovals items={pendingMoney} />
       <AccQueue items={accQueue} showWs />
       <LateQueue items={lateQueue} showWs today={today} />
+      <UnfinishedQueue items={unQueue} showWs />
       {alerts.length > 0 && (
         <div id="tim-tindakan" className="scroll-mt-24">
           <NeedsAction items={alerts} today={today} tomorrow={tomorrow} showWs title="Tugas aktivitas yang perlu tindakan" />
@@ -558,7 +577,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
                 <Row key={a.id} a={a} mode="overdue" />
               ))}
               {teamLate.map((t) => (
-                <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start running={running?.task_id} />
+                <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start running={running?.task_id} report={reportOf(t)} />
               ))}
             </ul>
           </details>
@@ -572,7 +591,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
                 <Row key={a.id} a={a} mode="overdue" />
               ))}
               {teamLate.map((t) => (
-                <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start running={running?.task_id} />
+                <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start running={running?.task_id} report={reportOf(t)} />
               ))}
             </ul>
           </div>
@@ -584,16 +603,18 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
               <Row key={a.id} a={a} mode="today" />
             ))}
             {teamOnTime.filter((t) => t.status !== "done").map((t) => (
-              <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start running={running?.task_id} />
+              <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start running={running?.task_id} report={reportOf(t)} />
             ))}
             {todays.filter((a) => statusOf(a) === "done").map((a) => (
               <Row key={a.id} a={a} mode="today" />
             ))}
             {teamNow.filter((t) => t.status === "done").map((t) => (
-              <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start running={running?.task_id} />
+              <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start running={running?.task_id} report={reportOf(t)} />
             ))}
           </ul>
         )}
+
+        {!comeback && <UnfinishedTodoCard items={toReport} tomorrow={tomorrow} evening={evening} />}
 
         {/* Tindak lanjut dari laporan tugas (SQL 120): tetap di sini sampai dicentang. */}
         {followups.length > 0 && (
@@ -657,7 +678,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
                 <Row key={a.id} a={a} mode="later" />
               ))}
               {teamTomorrow.map((t) => (
-                <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start running={running?.task_id} />
+                <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start running={running?.task_id} report={reportOf(t)} />
               ))}
             </ul>
           </details>

@@ -238,6 +238,14 @@ export async function reportPptx(r: ActivityReport): Promise<Buffer> {
       rows: r.agenda.map((a) => [a.title, new Date(a.when).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", weekday: "short", day: "numeric", month: "short", ...(a.allDay ? {} : { hour: "2-digit", minute: "2-digit" }) }), a.place ?? "-"].map((t) => ({ text: t }))),
       colW: [6, 3.3, 3.03],
     });
+  if (show("belum") && r.unfinished.length)
+    blocks.push({
+      title: "Laporan belum selesai",
+      note: `${r.unfinished.length} laporan`,
+      head: ["Tugas", "Oleh", "Tanggal", "Keterangan", "Keputusan"],
+      rows: r.unfinished.map((x) => [x.title, x.who, tgl(x.date), `${x.text}${x.note ? `. ${x.note}` : ""}${x.items ? ` (checklist ${x.items})` : ""}`, x.decision ?? "-"].map((t) => ({ text: t }))),
+      colW: [3.4, 1.9, 1.4, 3.93, 1.7],
+    });
   if (show("lanjut") && r.followups.length)
     blocks.push({
       title: "Tindak lanjut",

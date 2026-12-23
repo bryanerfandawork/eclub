@@ -33,6 +33,7 @@ export default async function FiturPlusPage() {
         ["✅", "Checklist bergrup + bukti", "Poin per grup dengan CC & deadline, wajib bukti foto/video/link/lokasi.", "/tim"],
         ["🟡", "ACC atasan", "Anggota tekan Pekerjaan Selesai: bukti, catatan & uang masuk ke atasan jadi satu paket. Setujui (bisa sekaligus) atau Kembalikan. Bisa per tugas.", "/tim"],
         ["📣", "Papan pengumuman", "Info penting tampil paling atas di aktivitas dan di Hari ini semua anggota. Lihat siapa yang belum baca, ingatkan sekali tekan.", "/tim"],
+        ["🕔", "Lapor belum selesai", "Waktu kerja habis tapi tugas belum beres? Tim pilih lanjut besok, tidak dikerjakan, atau ada kendala + alasannya. Anda langsung tahu dan tinggal memutuskan.", "/tim"],
         ["📌", "Tindak lanjut di laporan", "Selesai melapor, tulis langkah berikutnya untuk siapa saja di tim + deadline. Muncul di Hari ini orangnya sampai beres.", "/tim"],
         ["💰", "Uang dari tugas", "1 buku keuangan untuk beberapa aktivitas. Tim isi uang masuk/keluar saat tugas selesai, tanpa lihat saldo. Laporan uang banyak item sekaligus: Anda tinggal ACC atau minta revisi, termasuk QRIS yang masuk rekening pribadi.", "/tim"],
         ["📄", "Laporan untuk atasan", "PDF & PowerPoint rapi sekali klik, bisa dikirim otomatis tiap minggu/bulan.", "/tim"],

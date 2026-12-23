@@ -844,12 +844,24 @@ async function stopMyTimer(supabase: Awaited<ReturnType<typeof me>>["supabase"],
   return { error: null };
 }
 
+/** Masih ada yang belum beres di tugas ini, dan hari ini belum saya laporkan? */
+async function askUnfinished(supabase: Awaited<ReturnType<typeof me>>["supabase"], ws: string, task: string, uid: string) {
+  const [{ data: ok, error }, { data: items }, { data: sent }] = await Promise.all([
+    supabase.rpc("ws_unfinished_ok", { p_ws: ws }),
+    supabase.from("ws_task_items").select("done, is_heading").eq("task_id", task),
+    supabase.from("ws_task_reports").select("id").eq("task_id", task).eq("user_id", uid).eq("report_date", todayJakarta()).limit(1),
+  ]);
+  if (error || !ok || sent?.length) return false;
+  const points = (items ?? []).filter((i) => !i.is_heading);
+  return points.length === 0 || points.some((i) => !i.done);
+}
+
 /** Timer kerja (SQL 076): jeda / stop / lanjutkan timer saya di satu tugas. */
 export async function taskTimer(f: FormData) {
   if (isDemoMode) return;
   const id = str(f, "id");
   const op = str(f, "op");
-  const { supabase } = await me();
+  const { supabase, uid } = await me();
   const { data: t } = await supabase.from("ws_tasks").select("workspace_id, plan_date, status").eq("id", id).maybeSingle();
   if (!t) return;
   // Lanjut kerjakan tugas yang sudah dipindah ke besok: jadwalnya kembali ke hari ini (sudah dikonfirmasi di layar).
@@ -867,6 +879,10 @@ export async function taskTimer(f: FormData) {
       : op === "stop"
         ? "Kerja dihentikan ⏹ Lanjutkan nanti atau besok."
         : "Timer berjalan lagi ⏱️";
+  // Stop kerja padahal belum beres: tawarkan lapor belum selesai (SQL 124), sekali sehari per tugas.
+  if (!error && op === "stop" && t.status === "open" && t.plan_date <= todayJakarta() && (await askUnfinished(supabase, t.workspace_id, id, uid))) {
+    redirect(`/tim/${t.workspace_id}/tugas/${id}?lapor=1&pesan=${encodeURIComponent("Kerja dihentikan ⏹ Belum selesai? Beri tahu tim di sini.")}#lapor`);
+  }
   const back = str(f, "back", 300);
   if (back && safePath(back, "") === back) redirect(`${back}${back.includes("?") ? "&" : "?"}pesan=${encodeURIComponent(msg)}`);
   redirect(`/tim/${t.workspace_id}/tugas/${id}?pesan=${encodeURIComponent(msg)}#waktu`);

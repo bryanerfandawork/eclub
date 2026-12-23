@@ -37,6 +37,12 @@ export function LateQueue({ items, showWs = false, today }: { items: LateItem[];
                   {missed ? "Terlewat (lewat tenggat)" : q.late_until ? `Masih bisa diselesaikan sampai ${q.late_until === today ? "hari ini" : tanggalPendek(q.late_until)}` : "Masih bisa diselesaikan"}
                   {q.asked_at ? " · sudah diminta lengkapi" : ""}
                 </span>
+                {q.report && (
+                  <p className="mt-1.5 text-sm text-heading">
+                    Laporannya: <b>{q.report.text}</b>
+                    {q.report.note ? `. "${q.report.note}"` : ""}
+                  </p>
+                )}
                 {left > 0 && (
                   <p className="mt-1.5 rounded-lg bg-paper px-3 py-2 text-xs text-ink">
                     Kurang {left} poin: {q.missing.slice(0, 6).join(", ")}

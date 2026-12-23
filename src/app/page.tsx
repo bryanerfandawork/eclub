@@ -185,7 +185,7 @@ export default async function Home() {
   const ai = aiConfigured();
   const lim = (key: string) => (features.find((f) => f.key === key) ?? DEFAULT_FEATURES.find((f) => f.key === key))?.free_limit ?? 0;
   // Fitur yang tier-nya diatur di Admin > Paket (Gratis 0 = tampil "Plus").
-  const plusOnly = ["drive_upload", "ws_approval", "ws_report", "ws_money", "ws_meeting", "ws_followup", "ws_notice", "avatar_game", "start_screen"].filter((k) => ((features.find((f) => f.key === k) ?? DEFAULT_FEATURES.find((f) => f.key === k))?.free_limit ?? null) === 0);
+  const plusOnly = ["drive_upload", "ws_approval", "ws_report", "ws_money", "ws_meeting", "ws_followup", "ws_unfinished", "ws_notice", "avatar_game", "start_screen"].filter((k) => ((features.find((f) => f.key === k) ?? DEFAULT_FEATURES.find((f) => f.key === k))?.free_limit ?? null) === 0);
   const tierOf = (key: string): Tier => (plusOnly.includes(key) ? "Plus" : "Gratis");
   const aio = allInOne(ai, plusOnly);
   const featureCount = Math.floor(aio.reduce((n, g) => n + g.items.length, 0) / 5) * 5;
@@ -233,6 +233,7 @@ export default async function Home() {
     "Mimpi, rencana harian & kebiasaan tanpa batas",
     "Tes Gaya Diri, 8 Wheel Entrepreneur & CV otomatis (PDF)",
     "Papan pengumuman tim: info penting tampil di HP semua anggota, dan Anda tahu siapa yang belum baca",
+    "Tugas belum beres? Tim melapor alasannya sekali isi (lanjut besok, tidak dikerjakan, ada kendala), Anda tinggal memutuskan",
     "Tindak lanjut di laporan tugas: banyak poin, untuk siapa saja di tim, dengan deadline dan pengingat sampai beres",
     "Catatan rapat yang langsung jadi tugas, timer kerja & presensi (diingatkan kalau lupa dimatikan)",
     "Tim melaporkan semua uang masuk & keluar toko dalam satu laporan. Anda tinggal ACC atau minta revisi, termasuk QRIS yang masuk rekening pribadi",
@@ -552,6 +553,7 @@ export default async function Home() {
           { t: "Checklist dengan bukti foto, video, atau lokasi per poin", tier: "Plus" },
           { t: "ACC atasan: hasil kerja dicek sebelum dianggap selesai", tier: tierOf("ws_approval") === "Plus" ? "Plus" : "Gratis + Plus" },
           { t: "Baru: papan pengumuman. Info penting tidak tenggelam di grup WA, dan Anda tahu siapa yang belum baca", tier: tierOf("ws_notice") === "Plus" ? "Plus" : "Gratis + Plus" },
+          { t: "Baru: tugas belum beres? Tim melapor alasannya sebelum pulang, jadi Anda tidak perlu menagih kabar", tier: tierOf("ws_unfinished") === "Plus" ? "Plus" : "Gratis + Plus" },
           { t: "Tindak lanjut di laporan tugas. Tujukan ke siapa, kapan deadline-nya, muncul terus sampai beres", tier: tierOf("ws_followup") === "Plus" ? "Plus" : "Gratis + Plus" },
           { t: "Laporan PDF & PowerPoint sekali klik, terkirim otomatis", tier: tierOf("ws_report") === "Plus" ? "Plus" : "Gratis + Plus" },
           { t: "Catatan rapat yang langsung jadi tugas, acara + Google Calendar", tier: "Plus" },
