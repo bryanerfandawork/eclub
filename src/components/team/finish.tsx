@@ -7,13 +7,12 @@ import { useActionState } from "@/lib/action-state";
 import { CheckCircle2 } from "lucide-react";
 import { finishTask } from "@/app/actions/team";
 import { DriveField } from "@/components/drive-field";
-import { MoneyInput } from "@/components/money-input";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
 import { FollowupFields, type FollowupPerson } from "@/components/team/followup";
 import { DRIVE_FOLDER } from "@/lib/drive";
 import type { Cat } from "@/lib/finance";
-import { MoneyTarget } from "@/components/team/money-target";
+import { MoneyRows } from "@/components/team/money-rows";
 import type { MoneyAsk, MoneyRoute } from "@/lib/ws-money";
 import type { FormState } from "@/app/actions/auth";
 
@@ -63,7 +62,7 @@ export function FinishTask({
   const [open, setOpen] = useState(startOpen);
   const [state, action] = useActionState<FormState, FormData>(safe(finishTask), undefined);
   const must = money?.ask === "must";
-  const [dir, setDir] = useState<"none" | "in" | "out" | "">(money && !must ? "none" : "");
+  const [dir, setDir] = useState<"none" | "yes" | "">(money && !must ? "none" : "");
   if (!open)
     return (
       <button type="button" onClick={() => setOpen(true)} className="btn-primary px-4 py-2 text-sm">
@@ -117,18 +116,15 @@ export function FinishTask({
         <fieldset className="rounded-xl bg-white p-3">
           <legend className="sr-only">Uang masuk atau keluar</legend>
           <p className="text-sm font-semibold text-heading">💰 Ada uang masuk/keluar dari tugas ini? {must && <span className="ml-1 rounded-full bg-danger/10 px-2 py-0.5 text-[11px] text-danger">Wajib dijawab</span>}</p>
-          <p className="text-[11px] text-muted">Tercatat di buku {money.bookName}. Saldo hanya dilihat pemilik buku.</p>
+          <p className="text-[11px] text-muted">Boleh banyak item sekaligus. Tercatat di buku {money.bookName} (setelah di-ACC, bila perlu ACC). Saldo hanya dilihat pemilik buku.</p>
           <input type="hidden" name="money" value={dir} />
           <div className="mt-2 flex flex-wrap gap-2">
             {(
               [
                 ["none", "Tidak ada"],
-                ["out", "➖ Uang keluar"],
-                ["in", "➕ Uang masuk"],
+                ["yes", "Ada, isi di sini"],
               ] as const
-            )
-              .filter(([k]) => k !== "out" || money.pockets.length > 0)
-              .map(([k, t]) => (
+            ).map(([k, t]) => (
               <button
                 key={k}
                 type="button"
@@ -139,30 +135,9 @@ export function FinishTask({
               </button>
             ))}
           </div>
-          {(dir === "in" || dir === "out") && (
-            <div className="mt-3 space-y-2">
-              <label className="block">
-                <span className="text-xs text-muted">Berapa?</span>
-                <MoneyInput name="amount" required placeholder="mis. 150.000" />
-              </label>
-              <label className="block">
-                <span className="text-xs text-muted">{dir === "in" ? "Dari apa?" : "Untuk apa?"}</span>
-                <input name="money_note" required maxLength={200} className="input" placeholder={dir === "in" ? "mis. Penjualan 20 cup" : "mis. Beli gelas plastik 2 slop"} />
-              </label>
-              <div className="grid gap-2 sm:grid-cols-2">
-                <MoneyTarget dir={dir} pockets={money.pockets} routes={money.routes} />
-                <label className="block">
-                  <span className="text-xs text-muted">Jenis</span>
-                  <select name="category" className="input text-sm" defaultValue="lain">
-                    {money.cats[dir].map((c) => (
-                      <option key={c.key} value={c.key}>
-                        {c.emoji} {c.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-              <p className="text-[11px] text-muted">Lebih dari satu catatan uang? Tambahkan lagi setelah dikirim, di kartu uang di bawah.</p>
+          {dir === "yes" && (
+            <div className="mt-3">
+              <MoneyRows pockets={money.pockets} routes={money.routes} cats={money.cats} />
             </div>
           )}
         </fieldset>

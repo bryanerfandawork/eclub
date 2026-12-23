@@ -62,8 +62,8 @@ export function AccQueue({ items, showWs = false }: { items: AccItem[]; showWs?:
                   {q.money_on && (
                     <div className="mt-1.5 rounded-lg bg-paper px-3 py-2 text-xs">
                       <p className="text-[11px] font-bold text-heading">💰 Uang dari tugas ini</p>
-                      {(q.money ?? []).length > 0 ? (
-                        (q.money ?? []).map((m) => (
+                      {(q.money ?? []).some((m) => m.status !== "cancelled") ? (
+                        (q.money ?? []).filter((m) => m.status !== "cancelled").map((m) => (
                           <span key={m.id} className="block text-ink">
                             <b className={m.kind === "in" ? "text-success" : "text-danger"}>
                               {m.kind === "in" ? "+" : "−"}
@@ -71,7 +71,7 @@ export function AccQueue({ items, showWs = false }: { items: AccItem[]; showWs?:
                             </b>{" "}
                             {m.note ?? ""}
                             {m.pocket ? ` · ${m.pocket}` : ""}
-                            {m.status === "pending" ? " · ⏳ menunggu ACC pemegang rekening" : m.status === "rejected" ? " · ↩️ ditolak" : ""}
+                            {m.status === "pending" ? " · ⏳ dicek di Keuangan" : m.status === "rejected" ? " · ✏️ perlu revisi" : ""}
                           </span>
                         ))
                       ) : (

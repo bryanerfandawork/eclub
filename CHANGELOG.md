@@ -4,6 +4,9 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.36.0 - 2026-12-23
+- Laporan uang tim banyak item (Ridha, SQL `122_laporan_uang.sql`, setelah 121): satu form banyak baris masuk/keluar (`team/money-rows.tsx`) di Pekerjaan Selesai, kartu uang tugas, dan halaman baru `/tim/[id]/uang` (tanpa tugas, tanggal bisa mundur 60 hari). Semua item menunggu ACC: QRIS oleh pemegang rekening, kantong usaha oleh pemilik/pengelola buku. Bawaan menyala untuk uang dari tugas, bisa dimatikan (`ws_fin_links.need_acc`). Per item: ACC, minta revisi (pelapor memperbaiki dan mengajukan lagi), batalkan (alasan wajib, bisa minta persetujuan pembuat laporan; yang sudah disetor harus dibereskan dulu). Item yang dibatalkan tetap ada di riwayat. Paket tetap mengikuti `ws_money`.
+
 ## 0.35.0 - 2026-12-23
 - QRIS usaha ke kantong pribadi + ACC pemegang rekening (Ridha, SQL `121_qris_kantong_pribadi.sql`): tabel `fin_routes` (diatur di `/keuangan/kantong`), laporan tim berstatus `pending` di `ws_task_fin`, pemegang ACC / tolak di `/keuangan#lapor-uang` dan Hari ini. ACC memakai `fin_hold_receive`, jadi saldo pribadi, omzet usaha, dan "uang usaha di kantong pribadi" tercatat sekaligus. Pengingat hari ke-1, 3, 7. Paket mengikuti `ws_money` (Gratis 0, Plus dan Pro AI tanpa batas; pemegang dan tim boleh akun gratis). Perbaikan: menghapus catatan uang tugas menampilkan alasan bila ditolak.
 

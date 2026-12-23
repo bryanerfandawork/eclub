@@ -1,11 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
-import { moneyCats, ROUTE_PREFIX, type MoneyAsk, type WsMoney } from "@/lib/ws-money";
-import { saveTaskMoney } from "@/lib/ws-money-server";
+import { moneyCats, readMoneyRows, type MoneyAsk, type MoneyRow, type WsMoney } from "@/lib/ws-money";
+import { noRpc, pushMoney, reportMoney, type MoneyPush } from "@/lib/ws-money-server";
 import { pushUsers } from "@/lib/team-notify";
 import { setTaskStatus } from "./team";
 import type { FormState } from "./auth";
@@ -13,7 +12,7 @@ import type { FormState } from "./auth";
 /* Uang dari tugas (SQL 070): hubungkan buku keuangan ke beberapa aktivitas + catat uang saat tugas selesai. */
 
 const DEMO = "Mode demo: data belum bisa disimpan.";
-const NO_SQL = "Fitur ini aktif setelah SQL 070 dan 121 dijalankan.";
+const NO_SQL = "Fitur ini aktif setelah SQL 070, 121, dan 122 dijalankan.";
 const str = (f: FormData, k: string, max = 200) => String(f.get(k) ?? "").trim().slice(0, max);
 const isId = (v: string) => /^[0-9a-f-]{36}$/.test(v);
 const ASKS: MoneyAsk[] = ["must", "ask", "off"];
@@ -48,6 +47,12 @@ export async function saveWsMoney(_: FormState, f: FormData): Promise<FormState>
   const supabase = await createClient();
   const { error } = await supabase.rpc("ws_fin_link_set", { p_ws: ws, p_book: isId(book) ? book : null, p_ask: ask, p_pockets: pockets.length ? pockets : null, ...(routes.length ? { p_routes: routes } : {}) });
   if (error) return { error: dbError(error, "Gagal menyimpan. Coba lagi.") };
+  // ACC uang (SQL 122): hanya dikirim bila diubah.
+  const acc = str(f, "need_acc") === "1";
+  if (isId(book) && f.has("had_acc") && acc !== (str(f, "had_acc") === "1")) {
+    const { error: e2 } = await supabase.rpc("ws_fin_acc_set", { p_ws: ws, p_on: acc });
+    if (e2) return { error: noRpc(e2) ? "Pengaturan ACC aktif setelah SQL 122 dijalankan." : dbError(e2, "Gagal menyimpan pengaturan ACC.") };
+  }
   refresh(ws);
   return { message: isId(book) ? "Tersimpan ✓" : "Buku keuangan dilepas dari aktivitas ini." };
 }
@@ -85,28 +90,82 @@ async function finish(f: FormData) {
   await setTaskStatus(fd);
 }
 
-/** Catat uang masuk/keluar dari tugas → langsung masuk buku keuangan yang terhubung. */
+type Db = Awaited<ReturnType<typeof createClient>>;
+/** Jenis yang tidak dikenal buku ini diganti "lain". */
+async function tidyCats(supabase: Db, ws: string, rows: MoneyRow[]) {
+  const { data } = await supabase.rpc("ws_fin_info", { p_ws: ws });
+  const m = data as WsMoney | null;
+  return rows.map((r) => ({ ...r, category: m && moneyCats(m.book_kind, r.dir).some((c) => c.key === r.category) ? r.category : "lain" }));
+}
+
+/** Laporan uang banyak item: dari tugas (ada `task`) atau terpisah (tanpa `task`, boleh pilih tanggal). */
 export async function recordTaskMoney(_: FormState, f: FormData): Promise<FormState> {
   if (isDemoMode) return { error: DEMO };
   const ws = str(f, "ws");
   const task = str(f, "task");
-  const dir = str(f, "dir") === "in" ? "in" : "out";
-  const amount = Number(str(f, "amount").replace(/[^\d]/g, ""));
-  const note = str(f, "note", 200);
-  const pocket = str(f, "pocket");
-  if (!amount || amount <= 0) return { error: "Isi jumlah uangnya." };
-  if (!note) return { error: dir === "in" ? "Tulis uangnya dari apa, mis. penjualan 20 cup." : "Tulis uangnya untuk apa, mis. beli gelas plastik." };
-  if (!isId(pocket.startsWith(ROUTE_PREFIX) ? pocket.slice(ROUTE_PREFIX.length) : pocket)) return { error: dir === "in" ? "Pilih uangnya masuk ke mana." : "Pilih kantong (dompet) yang dipakai." };
+  const date = str(f, "date", 10);
+  if (!isId(ws) || (task && !isId(task))) return { error: "Aktivitas tidak ditemukan." };
+  if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: "Tanggalnya belum benar." };
+  const { rows, error: bad } = readMoneyRows(String(f.get("money_items") ?? ""));
+  if (bad) return { error: bad };
   const supabase = await createClient();
-  const { data: info } = await supabase.rpc("ws_fin_info", { p_ws: ws });
-  const m = info as WsMoney | null;
-  const cats = m ? moneyCats(m.book_kind, dir) : [];
-  const cat = cats.some((c) => c.key === str(f, "category")) ? str(f, "category") : "lain";
-  const { error, pending } = await saveTaskMoney(supabase, { task, dir, amount, note, to: pocket, category: cat });
-  if (error) return { error: dbError(error, "Gagal mencatat. Coba lagi.") };
-  refresh(ws, task);
+  const { error, pending } = await reportMoney(supabase, { ws, task: task || null, items: await tidyCats(supabase, ws, rows), date });
+  refresh(ws, task || undefined);
+  if (error) return { error: dbError(error, "Gagal mengirim. Coba lagi.") };
   await finish(f);
-  return { message: pending ? "Terkirim ✓ Menunggu ACC pemegang rekening." : "Tercatat ✓ Pemilik buku sudah diberi kabar." };
+  return { message: pending ? `Terkirim ✓ ${pending} item menunggu ACC.` : "Tercatat ✓" };
+}
+
+/** Pelapor memperbaiki satu item yang menunggu ACC / perlu revisi, lalu diajukan lagi. */
+export async function reviseMoney(_: FormState, f: FormData): Promise<FormState> {
+  if (isDemoMode) return { error: DEMO };
+  const ws = str(f, "ws");
+  const { rows, error: bad } = readMoneyRows(String(f.get("money_items") ?? ""));
+  if (bad) return { error: bad };
+  const supabase = await createClient();
+  const [item] = await tidyCats(supabase, ws, rows.slice(0, 1));
+  const { data, error } = await supabase.rpc("ws_fin_revise", { p_id: str(f, "id"), p_item: item });
+  if (error) return { error: dbError(error, "Gagal menyimpan. Coba lagi.") };
+  const r = data as { pending: number; to: MoneyPush[] };
+  pushMoney(r.to);
+  refresh(ws);
+  return { message: r.pending ? "Diajukan lagi ✓ Menunggu ACC." : "Tercatat ✓" };
+}
+
+type Told = { to: string | null; title: string; body: string; url: string; ws: string; asked?: boolean };
+const tell = (id: string, r: Told) => {
+  if (r.to) pushUsers([r.to], r.title, r.body, r.url, `uang-${id}`);
+};
+
+/** Batalkan satu item. Alasan wajib. ask=1 (untuk yang berhak ACC) = minta persetujuan pembuat laporan dulu. */
+export async function cancelMoney(_: FormState, f: FormData): Promise<FormState> {
+  if (isDemoMode) return { error: DEMO };
+  const id = str(f, "id");
+  const reason = str(f, "reason");
+  if (!reason) return { error: "Tulis alasannya dengan jelas." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("ws_fin_cancel", { p_id: id, p_reason: reason, p_ask: str(f, "ask") === "1" });
+  if (error) return { error: noRpc(error) ? "Pembatalan aktif setelah SQL 122 dijalankan." : dbError(error, "Gagal membatalkan. Coba lagi.") };
+  const r = data as Told;
+  tell(id, r);
+  refresh(r.ws);
+  return { message: r.asked ? "Terkirim ✓ Menunggu jawaban pembuat laporan." : "Dibatalkan ✓" };
+}
+
+/** Pembuat laporan menjawab permintaan pembatalan: setuju, atau tidak setuju dengan alasan. */
+export async function replyCancelMoney(_: FormState, f: FormData): Promise<FormState> {
+  if (isDemoMode) return { error: DEMO };
+  const id = str(f, "id");
+  const ok = str(f, "ok") === "1";
+  const note = str(f, "note");
+  if (!ok && !note) return { error: "Tulis kenapa tidak setuju." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("ws_fin_cancel_reply", { p_id: id, p_ok: ok, p_note: ok ? null : note });
+  if (error) return { error: dbError(error, "Gagal mengirim. Coba lagi.") };
+  const r = data as Told;
+  tell(id, r);
+  refresh(r.ws);
+  return { message: ok ? "Dibatalkan ✓" : "Jawaban terkirim ✓" };
 }
 
 /** Jawab "Tidak ada uang masuk/keluar". */
@@ -120,17 +179,6 @@ export async function taskMoneyNone(_: FormState, f: FormData): Promise<FormStat
   refresh(ws, task);
   await finish(f);
   return { message: "Oke, tidak ada uang dari tugas ini." };
-}
-
-/** Hapus catatan uang dari tugas (ikut terhapus dari buku). */
-export async function deleteTaskMoney(f: FormData) {
-  if (isDemoMode) return;
-  const ws = str(f, "ws");
-  const task = str(f, "task");
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("ws_task_fin_delete", { p_id: str(f, "id") });
-  refresh(ws, task);
-  if (error) redirect(`/tim/${ws}/tugas/${task}?pesan=${encodeURIComponent(dbError(error, "Gagal menghapus. Coba lagi."))}#uang`);
 }
 
 /* ---------------- QRIS / rekening penerima + ACC uang masuk (SQL 121) ---------------- */
@@ -162,14 +210,14 @@ export async function removeRoute(_: FormState, f: FormData): Promise<FormState>
   return { message: "Dilepas ✓" };
 }
 
-/** Pemegang rekening: ACC atau tolak satu laporan, atau ACC beberapa sekaligus (id lebih dari satu). */
+/** Yang berhak ACC: ACC atau minta revisi satu item, atau ACC beberapa sekaligus (id lebih dari satu). */
 export async function decideMoney(_: FormState, f: FormData): Promise<FormState> {
   if (isDemoMode) return { error: DEMO };
   const ids = f.getAll("id").map(String).filter(isId).slice(0, 100);
   const ok = str(f, "ok") === "1";
   const reason = str(f, "reason");
   if (!ids.length) return { error: "Laporan tidak ditemukan." };
-  if (!ok && !reason) return { error: "Tulis alasannya, supaya tim tahu apa yang perlu diperbaiki." };
+  if (!ok && !reason) return { error: "Tulis apa yang perlu diperbaiki." };
   const supabase = await createClient();
   let done = 0;
   let fail: string | null = null;
@@ -180,10 +228,9 @@ export async function decideMoney(_: FormState, f: FormData): Promise<FormState>
       continue;
     }
     done++;
-    const r = data as { to: string | null; title: string; body: string; url: string; ws: string; task: string | null };
-    if (r.to) pushUsers([r.to], r.title, r.body, r.url, `uang-${id}`);
+    tell(id, data as Told);
   }
   refresh();
   if (fail) return { error: done ? `${done} berhasil, ${ids.length - done} gagal: ${fail}` : fail };
-  return { message: ok ? "Diterima ✓ Sudah masuk keuangan pribadi dan usaha." : "Ditolak ✓ Tim sudah dikabari." };
+  return { message: ok ? "Di-ACC ✓ Sudah tercatat di keuangan." : "Terkirim ✓ Tim diminta memperbaiki." };
 }

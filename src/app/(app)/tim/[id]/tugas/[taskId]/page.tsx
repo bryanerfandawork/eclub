@@ -29,7 +29,7 @@ import { FinishTask } from "@/components/team/finish";
 import { AddFollowupForm, FollowupList } from "@/components/team/followup";
 import { followupMode, getTaskFollowups } from "@/lib/followup-server";
 import { moneyCats, moneyOn } from "@/lib/ws-money";
-import { getTaskMoney, getWsMoney } from "@/lib/ws-money-server";
+import { getTaskMoney, getWsMoney, managesBook } from "@/lib/ws-money-server";
 import { getTaskLogs } from "@/lib/worktime-server";
 import { TaskTimerCard, TimerControls, earlyConfirm } from "@/components/team/work-timer";
 import { safeHref } from "@/lib/safe-path";
@@ -76,6 +76,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   ]);
   const moneyActive = moneyOn(money);
   const moneyRecords = money ? moneyAll : [];
+  const moneyBoss = moneyRecords.length > 0 && (await managesBook(money?.book_id));
   // Tabungan mimpi pemilik tidak ditanyakan lagi kalau pertanyaan uang aktivitas sudah aktif (tidak dobel).
   const askResult = owner && ws.kind === "company" && t.status === "done" && !t.result_state && !moneyActive;
   const [dreams, pockets] = askResult ? await Promise.all([getDreams(), getPockets().then((l) => l.filter((p) => p.own !== false && !p.tracked_only))]) : [[], []];
@@ -609,6 +610,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
               names={Object.fromEntries(people.map((p) => [p.user_id, personName(p)]))}
               me={me}
               manage={manage || canAcc}
+              boss={moneyBoss}
             />
           )}
           {owner && ws.kind === "company" && t.status === "done" && (!moneyActive || !!t.result_state) && (

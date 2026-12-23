@@ -20,7 +20,7 @@ import { getCustomCats, getFinToday, getFinance, getMonthly, getTxMonths, getVie
 import { getDreams } from "@/lib/data";
 import { getAdvances, getBookAdvances, getBookHolds, getDueSoon, getHolds, getNetView } from "@/lib/networth-server";
 import { getProjectDue } from "@/lib/project-money-server";
-import { getPendingMoney } from "@/lib/ws-money-server";
+import { getPendingMoney, getRecentMoney } from "@/lib/ws-money-server";
 import { MoneyApprovals, WaitingMoney } from "@/components/finance/money-approvals";
 import { AdvanceActions, HoldActions } from "./kekayaan/client";
 import { earmarked, heldBalance, pocketName, trackedBalance } from "@/lib/pockets";
@@ -48,7 +48,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const thisMonth = todayJakarta().slice(0, 7);
   const month = /^\d{4}-\d{2}$/.test(sp.m ?? "") && sp.m! <= thisMonth ? sp.m! : thisMonth;
-  const [{ hasAny, pockets, books: allBooks }, acc, dreams, me, adv, projectDue, dueSoon, pending] = await Promise.all([getFinance(month), getAccount(), getDreams(), isDemoMode ? Promise.resolve({ user: null, row: null }) : getMe(), getAdvances(), getProjectDue(), getDueSoon(7), getPendingMoney()]);
+  const [{ hasAny, pockets, books: allBooks }, acc, dreams, me, adv, projectDue, dueSoon, pending, recentMoney] = await Promise.all([getFinance(month), getAccount(), getDreams(), isDemoMode ? Promise.resolve({ user: null, row: null }) : getMe(), getAdvances(), getProjectDue(), getDueSoon(7), getPendingMoney(), getRecentMoney()]);
   const finToday = await getFinToday();
   const plus = acc.plan === "plus" || isAdmin(acc.role);
   const books = allBooks.filter((b) => b.status === "active");
@@ -147,7 +147,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
         action={hasAny ? <AskAi q="Bulan ini saya boros di mana? Beri 3 saran hemat yang realistis dari catatan saya.">Analisis dengan AI</AskAi> : undefined}
       />
 
-      <MoneyApprovals items={pending.filter((p) => p.mine)} />
+      <MoneyApprovals items={pending.filter((p) => p.mine)} recent={recentMoney} />
 
       {/* Laporan keuangan harian (dari Home): catat, atau tandai hari ini tanpa transaksi. */}
       {hasAny && !finToday.reported && (

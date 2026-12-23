@@ -5,7 +5,7 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.35.0";
+export const APP_VERSION = "0.36.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -18,6 +18,17 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.36.0",
+    date: "2026-12-23",
+    title: "Laporan uang tim banyak item",
+    points: [
+      "Tim bisa melaporkan banyak uang masuk dan keluar dalam satu laporan, dari tugas atau lewat kartu Laporan uang di Aktivitas.",
+      "Di Keuangan, cek per item: ACC bila benar, minta revisi bila tidak sesuai. Pelapor memperbaiki lalu mengajukan lagi.",
+      "Membatalkan wajib memakai alasan, dan bisa meminta persetujuan pembuat laporan dulu.",
+      "Uang tunai dan kantong usaha sekarang juga menunggu ACC. Untuk uang dari tugas, bisa dimatikan di pengaturan Aktivitas.",
+    ],
+  },
   {
     version: "0.35.0",
     date: "2026-12-23",
