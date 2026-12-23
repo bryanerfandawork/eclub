@@ -4,6 +4,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 import { getMe } from "./me";
+import { isPending } from "./checklist";
+import type { TaskItem } from "./team";
 import { notifyMember } from "./member-notify";
 import { UNFINISHED, type UnfinishedKind, type UnfinishedMode, type UnfinishedQueueItem, type UnfinishedReport } from "./unfinished";
 
@@ -13,6 +15,30 @@ export async function unfinishedMode(ws: { id: string; solo?: boolean | null }):
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("ws_unfinished_ok", { p_ws: ws.id });
   return error ? "off" : data ? "on" : "locked";
+}
+
+/** Status per poin (SQL 125) bisa dipakai di aktivitas ini? Aktivitas sendiri juga bisa. */
+export async function pointsMode(ws: { id: string }): Promise<UnfinishedMode> {
+  if (isDemoMode) return "off";
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("ws_points_ok", { p_ws: ws.id });
+  return error ? "off" : data ? "on" : "locked";
+}
+
+/** Jadwal rutin berikutnya setelah hari ini (SQL 125), untuk ditulis di pilihan "dilanjutkan". */
+export async function nextRoutine(repeat: string | null | undefined, today: string): Promise<string | null> {
+  if (isDemoMode || !repeat) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("ws_repeat_next", { p_repeat: repeat, p_after: today });
+  return error ? null : ((data as string | null) ?? null);
+}
+
+/** Dari daftar tugas ini, mana yang punya poin checklist belum beres? (untuk Hari ini) */
+export async function tasksWithPoints(ids: string[]): Promise<Set<string>> {
+  if (isDemoMode || !ids.length) return new Set();
+  const supabase = await createClient();
+  const { data } = await supabase.from("ws_task_items").select("*").in("task_id", ids).eq("done", false);
+  return new Set(((data ?? []) as TaskItem[]).filter(isPending).map((i) => i.task_id));
 }
 
 /** Riwayat laporan satu tugas, terbaru di atas (hanya yang boleh saya lihat). */

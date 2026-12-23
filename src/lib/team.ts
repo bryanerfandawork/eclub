@@ -1,5 +1,5 @@
 import "server-only";
-import { kindText, type UnfinishedReport } from "./unfinished";
+import { kindText, pointsText, type PointOutcome, type UnfinishedReport } from "./unfinished";
 import { cache } from "react";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
@@ -7,7 +7,7 @@ import { getMe } from "./me";
 import { getAccount, getFeatures, isAdmin } from "./plans";
 import type { WsKind } from "./activity";
 import type { RepeatRule } from "./repeat";
-import { isHead } from "./checklist";
+import { isHead, isPending } from "./checklist";
 export { levelName, wsIcon, wsKindLabel } from "./activity";
 
 export type WsRole = "owner" | "admin" | "member";
@@ -101,6 +101,8 @@ export type TeamTask = {
   late_state?: "ontime" | "late" | "accepted" | "missed" | null;
   late_until?: string | null;
   late_asked_at?: string | null;
+  /** SQL 125: kartu lanjutan dari kartu mana. */
+  continues_id?: string | null;
   /** Diisi getMyTeamTasks untuk tugas rutin yang lewat harinya: poin checklist yang belum dicentang. */
   items_left?: number;
 };
@@ -124,6 +126,17 @@ export type TaskItem = {
   proof_value?: string | null;
   proof_at?: string | null;
   proof_by?: string | null;
+  /** SQL 125: status poin yang tidak dicentang (dilanjut, dititipkan, tidak dikerjakan, ada kendala). */
+  outcome?: PointOutcome | null;
+  outcome_note?: string | null;
+  outcome_date?: string | null;
+  /** Kartu tujuan poin yang dilanjut / dititipkan. */
+  outcome_task?: string | null;
+  /** Sisa dari tanggal berapa, dan sudah ditunda berapa kali. */
+  carried_from?: string | null;
+  carry_count?: number | null;
+  /** Titipan di tugas rutin: hanya untuk jadwal ini. */
+  extra?: boolean | null;
 };
 export type TeamMessage = { id: string; user_id: string; body: string; created_at: string };
 /** Kolom papan: Belum mulai → Dikerjakan → Selesai. */
@@ -396,8 +409,8 @@ export const getMyTeamTasks = cache(async (today: string, tomorrow: string): Pro
   const left: Record<string, number> = {};
   const lateIds = rows.filter((r) => r.repeat_id && r.status === "open" && (r.repeat_date ?? r.plan_date) < today).map((r) => r.id);
   if (lateIds.length) {
-    const { data: it } = await supabase.from("ws_task_items").select("task_id, done, is_heading").in("task_id", lateIds);
-    for (const i of (it ?? []) as { task_id: string; done: boolean; is_heading?: boolean | null }[]) if (!i.done && !i.is_heading) left[i.task_id] = (left[i.task_id] ?? 0) + 1;
+    const { data: it } = await supabase.from("ws_task_items").select("*").in("task_id", lateIds);
+    for (const i of (it ?? []) as TaskItem[]) if (isPending(i)) left[i.task_id] = (left[i.task_id] ?? 0) + 1;
   }
   return rows.map(({ workspaces, ...t }) => ({ ...t, ws_name: workspaces?.name ?? "Tim", comments: counts[t.id] ?? 0, ...(lateIds.includes(t.id) ? { items_left: left[t.id] ?? 0 } : {}) }));
 });
@@ -421,7 +434,7 @@ export const getMyTeamItems = cache(async (today: string, until: string): Promis
   if (error || !data) return [];
   type Row = TaskItem & { workspace_id: string; ws_tasks: { title: string; status: string; archived?: boolean; workspaces: { name: string; archived: boolean } | null } | null };
   return (data as unknown as Row[])
-    .filter((i) => !isHead(i) && (!i.plan_date || i.plan_date <= until || i.done))
+    .filter((i) => !isHead(i) && !i.outcome && (!i.plan_date || i.plan_date <= until || i.done))
     .filter((i) => i.ws_tasks && i.ws_tasks.status !== "closed" && !i.ws_tasks.archived && i.ws_tasks.workspaces && !i.ws_tasks.workspaces.archived)
     .map(({ ws_tasks, ...i }) => ({ ...i, task_title: ws_tasks?.title ?? "Tugas", ws_name: ws_tasks?.workspaces?.name ?? "Tim" }));
 });
@@ -604,9 +617,9 @@ export const getLateQueue = cache(async (): Promise<LateItem[]> => {
   if (error || !Array.isArray(data)) return [];
   const list = data as LateItem[];
   if (!list.length) return list;
-  const { data: rep } = await supabase.from("ws_task_reports").select("task_id, kind, note, next_date").in("task_id", list.map((q) => q.id)).order("created_at", { ascending: false });
+  const { data: rep } = await supabase.from("ws_task_reports").select("*").in("task_id", list.map((q) => q.id)).order("created_at", { ascending: false });
   const last = new Map<string, LateItem["report"]>();
-  for (const r of (rep ?? []) as (Pick<UnfinishedReport, "kind" | "note" | "next_date"> & { task_id: string })[]) if (!last.has(r.task_id)) last.set(r.task_id, { text: kindText(r), note: r.note });
+  for (const r of (rep ?? []) as UnfinishedReport[]) if (!last.has(r.task_id)) last.set(r.task_id, { text: kindText(r), note: r.kind === "points" ? pointsText(r.points) : r.note });
   return list.map((q) => ({ ...q, report: last.get(q.id) }));
 });
 

@@ -110,10 +110,10 @@ export async function GET(request: Request) {
   }
   // Poin checklist yang deadline-nya hari ini (SQL 028/064): kabari orang yang di-CC (lonceng + HP).
   try {
-    const { data: due } = await admin.from("ws_task_items").select("assignee_id, title, task_id, workspace_id, ws_tasks(status, archived)").eq("plan_date", today).eq("done", false).not("assignee_id", "is", null).limit(3000);
-    type Due = { assignee_id: string; title: string; task_id: string; workspace_id: string; ws_tasks: { status: string; archived?: boolean } | null };
+    const { data: due } = await admin.from("ws_task_items").select("*, ws_tasks(status, archived)").eq("plan_date", today).eq("done", false).not("assignee_id", "is", null).limit(3000);
+    type Due = { assignee_id: string; title: string; task_id: string; workspace_id: string; outcome?: string | null; ws_tasks: { status: string; archived?: boolean } | null };
     const byUser = new Map<string, Due[]>();
-    for (const d of (due ?? []) as unknown as Due[]) if (d.ws_tasks?.status === "open" && !d.ws_tasks.archived) byUser.set(d.assignee_id, [...(byUser.get(d.assignee_id) ?? []), d]);
+    for (const d of (due ?? []) as unknown as Due[]) if (d.ws_tasks?.status === "open" && !d.ws_tasks.archived && !d.outcome) byUser.set(d.assignee_id, [...(byUser.get(d.assignee_id) ?? []), d]);
     if (byUser.size) {
       const rows = [...byUser].map(([user_id, l]) => ({
         user_id,

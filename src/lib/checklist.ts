@@ -15,6 +15,8 @@ export type LineCtx = { base?: string | null; cc?: (uid: string) => string | nul
 
 /** Poin ini judul grup? */
 export const isHead = (i: Row) => !!i.is_heading || HEAD_RE.test(i.title);
+/** Poin yang masih perlu dikerjakan: belum dicentang dan belum diberi status (dilanjut, tidak dikerjakan, dst; SQL 125). */
+export const isPending = (i: Row & { done?: boolean | null; outcome?: string | null }) => !isHead(i) && !i.done && !i.outcome;
 /** Judul tanpa tanda "#". */
 export const headText = (title: string) => title.replace(HEAD_RE, "").trim();
 /** Bentuk teks untuk template / Tugas Rutin. */
