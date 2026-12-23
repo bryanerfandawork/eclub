@@ -331,7 +331,7 @@ export const BAB: Bab[] = [
       j: "{nama} mengajak 2 karyawan dan {pasangan} ke Aktivitas \"Operasional {usaha}\". Tugas \"Buka tempat usaha pagi\" muncul sendiri setiap hari dengan checklist: foto tempat bersih, foto alat siap pakai. Karyawan menyalakan timer kerja, menekan Pekerjaan Selesai, dan {nama} tinggal ACC dari HP. Di laporannya, karyawan sekalian menulis tindak lanjut: \"Beli gas, untuk {pasangan}, besok\". Poin itu muncul di HP {pasangan} sampai dicentang. Adiknya dijadikan Pengelola. Di pengajian, catatan rapat langsung jadi tugas, acara kajian diingatkan ke HP semua anggota dan masuk Google Calendar. Laporan PDF terkirim sendiri setiap Senin.",
     },
     thought: "Dulu aku nagih-nagih laporan di grup WA. Sekarang tinggal pencet Setujui.",
-    features: ["Ajak tim", "Checklist bergrup", "Bukti wajib per poin", "Pekerjaan Selesai & ACC atasan", "Tindak lanjut di laporan", "Timer kerja & presensi", "Tugas rutin", "Template tugas", "Pengelola", "Uang dari tugas", "Laporan PDF & PowerPoint", "Catatan rapat", "Acara & undangan", "Sinkron Google Calendar", "Arsip otomatis & urutan area kerja"],
+    features: ["Ajak tim", "Checklist bergrup", "Bukti wajib per poin", "Pekerjaan Selesai & ACC atasan", "Tindak lanjut di laporan", "Timer kerja & presensi", "Tugas rutin", "Template tugas", "Pengelola", "Uang dari tugas", "QRIS usaha ke rekening pribadi", "Laporan PDF & PowerPoint", "Catatan rapat", "Acara & undangan", "Sinkron Google Calendar", "Arsip otomatis & urutan area kerja"],
     flow: [
       { e: "📝", t: "Catatan rapat" },
       { e: "✅", t: "Jadi tugas + checklist & bukti" },

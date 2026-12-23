@@ -557,7 +557,7 @@ export type AccItem = {
   /** SQL 075: jawaban uang + catatan uang dari tugas, dan apakah atasan sudah mengubah catatan. */
   fin_state?: "none" | "recorded" | null;
   money_on?: boolean;
-  money?: { id: string; kind: "in" | "out"; amount: number; note: string | null; pocket: string | null }[];
+  money?: { id: string; kind: "in" | "out"; amount: number; note: string | null; pocket: string | null; status?: "pending" | "recorded" | "rejected" }[];
   edited?: boolean;
   /** Saya anggota aktivitas ini (bisa buka detail tugas). Pimpinan induk = false. */
   member: boolean;

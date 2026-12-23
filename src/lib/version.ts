@@ -5,7 +5,7 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.34.0";
+export const APP_VERSION = "0.35.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -18,6 +18,16 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.35.0",
+    date: "2026-12-23",
+    title: "QRIS usaha masuk rekening pribadi",
+    points: [
+      "Hubungkan QRIS toko ke kantong pribadi Anda. Tim tinggal memilih nama QRIS saat melaporkan uang masuk.",
+      "Laporannya muncul di Keuangan dan Hari ini. Cek rekening, lalu ACC atau tolak dengan alasan.",
+      "Setelah di-ACC, tercatat di keuangan pribadi dan usaha sekaligus. Tim tidak melihat rekening atau saldo Anda.",
+    ],
+  },
   {
     version: "0.34.0",
     date: "2026-12-23",

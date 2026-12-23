@@ -83,6 +83,7 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "ACC atasan: hasil kerja dicek sebelum selesai", feature: "ws_approval" },
       { name: "Tindak lanjut di laporan tugas: tidak ada yang terlupa", feature: "ws_followup" },
       { name: "Uang dari tugas langsung ke buku keuangan", feature: "ws_money" },
+      { name: "QRIS masuk rekening pribadi: tim lapor, Anda tinggal ACC", feature: "ws_money" },
       { name: "Laporan PDF & PowerPoint, terkirim otomatis", feature: "ws_report" },
       { name: "Aktivitas Induk: pantau semua tim & cabang", tier: "Plus" },
       { name: "Tugas rutin yang muncul sendiri", tier: "Plus" },

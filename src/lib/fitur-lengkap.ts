@@ -255,6 +255,7 @@ export const FITUR_SECTIONS: FSection[] = [
       { t: "Tugas rutin", d: "Tugas harian/mingguan muncul sendiri, dengan tenggat, terlambat, dan terlewat.", tier: "Plus" },
       { t: "Template tugas", d: "Simpan tugas yang sering dipakai lengkap dengan checklist & buktinya.", tier: "Plus" },
       { t: "Uang dari tugas", d: "Tugas selesai menanyakan uang masuk/keluar, langsung tercatat di buku keuangan.", tier: "Plus", feature: "ws_money" },
+      { t: "QRIS usaha ke rekening pribadi", d: "QRIS toko tertaut ke rekening pribadi Anda? Tim melaporkan uang masuk, Anda cek lalu ACC atau tolak. Setelah di-ACC, tercatat di keuangan pribadi dan usaha sekaligus.", tier: "Plus", feature: "ws_money", baru: true },
       { t: "Pengelola", d: "Jadikan asisten (akun gratis) pengelola tugas. Menghapus tetap minta izin pemilik.", tier: "Plus" },
       { t: "Aktivitas Induk", d: "Pantau semua tim & cabang dari satu layar, target dibagi dan dijumlah otomatis, ringkasan tiap Senin.", tier: "Plus" },
       { t: "Arsip otomatis & urutan area kerja", d: "Tugas lama rapi terarsip, area kerja diurutkan sesuai kebutuhan.", tier: "Plus" },

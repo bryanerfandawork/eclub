@@ -735,3 +735,9 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 ## Hitung gabungan talangan & uang usaha di pribadi (23 Des, v0.33.0, SQL 119_hitung_gabungan)
 - Bawaan terpisah; pilihan per orang per buku (`net_view`). Menyalakannya hanya mengubah tampilan. Pelunasan = baris `offset` dengan `offset_id` sama di `fin_advances` & `fin_holds`; tidak ada transaksi, jadi saldo kantong, laba rugi, dan kekayaan bersih tidak berubah.
 - Kode yang menjumlah kedua tabel: hanya `lend` / `hold` yang menambah, SEMUA jenis lain mengurangi. Next SQL = 120.
+
+## QRIS usaha ke kantong pribadi + ACC (23 Des, v0.35.0, SQL 121_qris_kantong_pribadi)
+- `fin_routes`: nama QRIS -> kantong pribadi pemegang (`user_id`) + kantong buku tempat pemasukan ditulis. Tiap orang hanya menautkan kantong pribadinya sendiri; orang lain hanya menerima nama dan nama depan pemegang lewat RPC (`fin_routes_list`, `ws_fin_info.routes`). Jangan membuka tabelnya ke anggota.
+- Laporan = baris `ws_task_fin` dengan `status` (`pending` / `recorded` / `rejected`), `route_id`, `holder_id`. Kode yang menjumlah `ws_task_fin` WAJIB hanya menghitung `recorded`. `pending` tidak membuat transaksi.
+- `ws_fin_decide` (hanya pemegang) memanggil `fin_hold_receive`; pelapor = pemegang langsung tercatat. Tolak membuka lagi pertanyaan uang (`fin_state` null). Setelah di-ACC hanya pemegang yang bisa menghapus.
+- UI: `keuangan/kantong/routes.tsx`, `finance/money-approvals.tsx`, `team/money-target.tsx`. Simpan lewat `saveTaskMoney`. Pengingat `lib/ws-money-remind.ts`. Next SQL = 122.

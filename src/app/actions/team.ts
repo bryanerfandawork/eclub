@@ -14,7 +14,8 @@ import { headText, isHead, toLine } from "@/lib/checklist";
 import { checkProof, isProofKind, proofKindOf, withProof } from "@/lib/proof";
 import { lineCtx, syncRepeatInstance, syncRuleFromTask, todayInstance } from "@/lib/repeat-sync";
 import type { TaskItem } from "@/lib/team";
-import { moneyOn, type WsMoney } from "@/lib/ws-money";
+import { moneyOn, ROUTE_PREFIX, type WsMoney } from "@/lib/ws-money";
+import { saveTaskMoney } from "@/lib/ws-money-server";
 import { readFollowupRows } from "@/lib/followup";
 import { saveFollowups } from "@/lib/followup-server";
 import type { FormState } from "./auth";
@@ -567,8 +568,8 @@ export async function finishTask(_: FormState, f: FormData): Promise<FormState> 
       const pocket = str(f, "pocket");
       if (!amount || amount <= 0) return { error: "Isi jumlah uangnya." };
       if (!mnote) return { error: dir === "in" ? "Tulis uangnya dari apa, mis. penjualan 20 cup." : "Tulis uangnya untuk apa, mis. beli gelas plastik." };
-      if (!isId(pocket)) return { error: "Pilih kantong (dompet) yang dipakai." };
-      const { error } = await supabase.rpc("ws_task_fin_record", { p_task: id, p_kind: dir, p_amount: amount, p_note: mnote, p_pocket: pocket, p_category: str(f, "category") || "lain" });
+      if (!isId(pocket.startsWith(ROUTE_PREFIX) ? pocket.slice(ROUTE_PREFIX.length) : pocket)) return { error: dir === "in" ? "Pilih uangnya masuk ke mana." : "Pilih kantong (dompet) yang dipakai." };
+      const { error } = await saveTaskMoney(supabase, { task: id, dir, amount, note: mnote, to: pocket, category: str(f, "category") || "lain" });
       if (error) return { error: error.code === "P0001" && error.message ? error.message : "Gagal mencatat uang. Coba lagi." };
     } else if (dir === "none" || money.ask !== "must") {
       await supabase.rpc("ws_task_fin_none", { p_task: id });

@@ -1,6 +1,7 @@
 "use client";
 
 import { safe } from "@/lib/safe-action";
+import Link from "next/link";
 import { useState } from "react";
 import { useActionState } from "@/lib/action-state";
 import { deleteTaskMoney, recordTaskMoney, saveBookLinks, saveWsMoney, taskMoneyNone } from "@/app/actions/ws-money";
@@ -10,7 +11,8 @@ import { PendingButton } from "@/components/pending-button";
 import { FormMessage } from "@/components/ui";
 import { rupiah } from "@/lib/format";
 import type { Cat } from "@/lib/finance";
-import { ASK_LABEL, type MoneyAsk, type TaskMoney } from "@/lib/ws-money";
+import { ASK_LABEL, type MoneyAsk, type MoneyRoute, type TaskMoney } from "@/lib/ws-money";
+import { MoneyTarget } from "@/components/team/money-target";
 import type { FormState } from "@/app/actions/auth";
 
 /**
@@ -23,6 +25,7 @@ export function TaskMoneyCard({
   bookName,
   ask,
   pockets,
+  routes = [],
   cats,
   records,
   answered,
@@ -38,6 +41,7 @@ export function TaskMoneyCard({
   bookName: string;
   ask: MoneyAsk;
   pockets: { id: string; name: string }[];
+  routes?: MoneyRoute[];
   cats: { in: Cat[]; out: Cat[] };
   records: TaskMoney[];
   answered: "none" | "recorded" | null;
@@ -67,7 +71,7 @@ export function TaskMoneyCard({
         {open && <span className={`ml-1 rounded-full px-2 py-0.5 align-middle text-[11px] font-semibold ${must ? "bg-danger/10 text-danger" : "bg-paper text-muted"}`}>{must ? "Wajib dijawab" : "Opsional"}</span>}
       </h2>
       <p className="mt-1 text-xs text-muted">
-        Langsung tercatat di buku <b className="text-heading">{bookName}</b>. Saldo dan isi buku hanya dilihat pemilik/pengelola buku.
+        Tercatat di buku <b className="text-heading">{bookName}</b>{routes.length > 0 ? ", yang lewat QRIS setelah di-ACC pemegang rekening" : ""}. Saldo dan isi buku hanya dilihat pemilik/pengelola buku.
       </p>
       {highlight && open && finish && <p className="mt-2 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-heading">Jawab dulu ya, lalu tugas otomatis ditandai selesai.</p>}
 
@@ -75,7 +79,7 @@ export function TaskMoneyCard({
         <ul className="mt-3 space-y-1.5">
           {records.map((r) => (
             <li key={r.id} className="flex items-center gap-2 rounded-xl bg-paper px-3 py-2 text-sm">
-              <span className={`font-bold ${r.kind === "in" ? "text-success" : "text-danger"}`}>
+              <span className={`font-bold ${r.status === "rejected" ? "text-muted line-through" : r.status === "pending" ? "text-heading" : r.kind === "in" ? "text-success" : "text-danger"}`}>
                 {r.kind === "in" ? "+" : "−"}
                 {rupiah(r.amount)}
               </span>
@@ -84,8 +88,11 @@ export function TaskMoneyCard({
                 <span className="block text-[11px] text-muted">
                   {r.pocket_name ?? "Kantong"} · {r.created_by ? (names[r.created_by] ?? "Anggota") : "Anggota"}
                 </span>
+                {r.status === "pending" && <span className="block text-[11px] font-semibold whitespace-normal text-heading">⏳ Menunggu ACC {r.holder_id === me ? "Anda, buka menu Keuangan" : (r.holder_id && names[r.holder_id]) || "pemegang rekening"}</span>}
+                {r.status === "rejected" && <span className="block text-[11px] font-semibold whitespace-normal text-danger">↩️ Ditolak: {r.reason}. Perbaiki, lalu laporkan lagi.</span>}
+                {r.status === "recorded" && r.holder_id && <span className="block text-[11px] font-semibold text-success">{r.tx_id ? "✓ Sudah di-ACC" : "Sudah dihapus dari buku"}</span>}
               </span>
-              {(r.created_by === me || manage) && (
+              {(r.created_by === me || r.holder_id === me || manage) && !(r.status === "recorded" && r.holder_id && r.tx_id && r.holder_id !== me) && (
                 <form action={deleteTaskMoney} data-confirm="Yakin hapus catatan uang ini? Catatannya di buku keuangan ikut terhapus.">
                   <input type="hidden" name="ws" value={ws} />
                   <input type="hidden" name="task" value={task} />
@@ -99,7 +106,7 @@ export function TaskMoneyCard({
       )}
       {answered === "none" && records.length === 0 && <p className="mt-3 rounded-xl bg-paper px-3 py-2 text-sm text-ink">✓ Dijawab: tidak ada uang masuk/keluar.</p>}
 
-      {canRecord && pockets.length > 0 && (
+      {canRecord && pockets.length + routes.length > 0 && (
         <div className="mt-3">
           <div className="flex flex-wrap gap-2">
             {open && (
@@ -110,7 +117,7 @@ export function TaskMoneyCard({
                 </SubmitButton>
               </form>
             )}
-            {(["out", "in"] as const).map((d) => (
+            {(["out", "in"] as const).filter((d) => d === "in" || pockets.length > 0).map((d) => (
               <button
                 key={d}
                 type="button"
@@ -136,16 +143,7 @@ export function TaskMoneyCard({
                 <input name="note" required maxLength={200} className="input" placeholder={dir === "in" ? "mis. Penjualan 20 cup" : "mis. Beli gelas plastik 2 slop"} />
               </label>
               <div className="grid gap-2 sm:grid-cols-2">
-                <label className="block">
-                  <span className="text-xs text-muted">{dir === "in" ? "Masuk ke kantong" : "Dari kantong"}</span>
-                  <select name="pocket" className="input text-sm" defaultValue={pockets[0].id}>
-                    {pockets.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <MoneyTarget dir={dir} pockets={pockets} routes={routes} />
                 <label className="block">
                   <span className="text-xs text-muted">Jenis</span>
                   <select name="category" className="input text-sm" defaultValue="lain">
@@ -174,13 +172,15 @@ export function WsMoneyForm({
   current,
   ask,
   pocketIds,
+  routeIds = null,
   plus,
 }: {
   ws: string;
-  books: { id: string; name: string; kind: string; pockets: { id: string; name: string }[] }[];
+  books: { id: string; name: string; kind: string; pockets: { id: string; name: string }[]; routes?: { id: string; name: string }[] }[];
   current: string | null;
   ask: MoneyAsk;
   pocketIds: string[] | null;
+  routeIds?: string[] | null;
   plus: boolean;
 }) {
   const [state, action] = useActionState<FormState, FormData>(safe(saveWsMoney), {});
@@ -225,6 +225,24 @@ export function WsMoneyForm({
                 ))}
               </div>
             </fieldset>
+          )}
+          {chosen && (chosen.routes ?? []).length > 0 && (
+            <fieldset key={`qris-${book}`}>
+              <legend className="text-xs font-medium text-muted">QRIS yang boleh dipilih tim (kosongkan = semua)</legend>
+              <div className="mt-1 flex flex-wrap gap-1.5">
+                {chosen.routes!.map((r) => (
+                  <label key={r.id} className="flex items-center gap-1.5 rounded-full bg-paper px-3 py-1.5 text-sm">
+                    <input type="checkbox" name="route" value={r.id} defaultChecked={!!routeIds?.includes(r.id) && current === book} className="accent-[var(--color-brand)]" />
+                    📲 {r.name}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          {books.find((b) => b.id === book)?.routes && (
+            <Link href={`/keuangan/kantong#qris-${book}`} className="inline-block text-xs font-semibold text-brand">
+              📲 Uang QRIS masuk ke rekening pribadi? Hubungkan di sini ›
+            </Link>
           )}
         </>
       )}

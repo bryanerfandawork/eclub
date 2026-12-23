@@ -151,7 +151,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
       itemProofs={points.filter((p) => !!p.proof_value).length}
       link={t.proof_link}
       note={t.proof_note}
-      money={moneyActive && money && !t.fin_state ? { ask: money.ask, bookName: money.book_name, pockets: money.pockets, cats: { in: moneyCats(money.book_kind, "in"), out: moneyCats(money.book_kind, "out") } } : null}
+      money={moneyActive && money && !t.fin_state ? { ask: money.ask, bookName: money.book_name, pockets: money.pockets, routes: money.routes, cats: { in: moneyCats(money.book_kind, "in"), out: moneyCats(money.book_kind, "out") } } : null}
       followup={fuMode === "on" ? { people: fuPeople, me, today, open: fuOpen } : fuMode === "locked" ? "locked" : null}
       label={label}
     />
@@ -599,6 +599,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
               bookName={money.book_name}
               ask={money.ask}
               pockets={money.pockets}
+              routes={money.routes}
               cats={{ in: moneyCats(money.book_kind, "in"), out: moneyCats(money.book_kind, "out") }}
               records={moneyRecords}
               answered={t.fin_state ?? null}

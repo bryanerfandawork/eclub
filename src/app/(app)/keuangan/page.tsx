@@ -20,6 +20,8 @@ import { getCustomCats, getFinToday, getFinance, getMonthly, getTxMonths, getVie
 import { getDreams } from "@/lib/data";
 import { getAdvances, getBookAdvances, getBookHolds, getDueSoon, getHolds, getNetView } from "@/lib/networth-server";
 import { getProjectDue } from "@/lib/project-money-server";
+import { getPendingMoney } from "@/lib/ws-money-server";
+import { MoneyApprovals, WaitingMoney } from "@/components/finance/money-approvals";
 import { AdvanceActions, HoldActions } from "./kekayaan/client";
 import { earmarked, heldBalance, pocketName, trackedBalance } from "@/lib/pockets";
 import { rupiah, todayJakarta } from "@/lib/format";
@@ -46,7 +48,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const thisMonth = todayJakarta().slice(0, 7);
   const month = /^\d{4}-\d{2}$/.test(sp.m ?? "") && sp.m! <= thisMonth ? sp.m! : thisMonth;
-  const [{ hasAny, pockets, books: allBooks }, acc, dreams, me, adv, projectDue, dueSoon] = await Promise.all([getFinance(month), getAccount(), getDreams(), isDemoMode ? Promise.resolve({ user: null, row: null }) : getMe(), getAdvances(), getProjectDue(), getDueSoon(7)]);
+  const [{ hasAny, pockets, books: allBooks }, acc, dreams, me, adv, projectDue, dueSoon, pending] = await Promise.all([getFinance(month), getAccount(), getDreams(), isDemoMode ? Promise.resolve({ user: null, row: null }) : getMe(), getAdvances(), getProjectDue(), getDueSoon(7), getPendingMoney()]);
   const finToday = await getFinToday();
   const plus = acc.plan === "plus" || isAdmin(acc.role);
   const books = allBooks.filter((b) => b.status === "active");
@@ -144,6 +146,8 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
         desc="Pribadi, setiap usaha, dan keuangan keluarga punya dompet sendiri. Di dalamnya ada kantong: uang tunai, rekening bank, atau e-wallet. Lapor setiap hari, cukup 1 menit."
         action={hasAny ? <AskAi q="Bulan ini saya boros di mana? Beri 3 saran hemat yang realistis dari catatan saya.">Analisis dengan AI</AskAi> : undefined}
       />
+
+      <MoneyApprovals items={pending.filter((p) => p.mine)} />
 
       {/* Laporan keuangan harian (dari Home): catat, atau tandai hari ini tanpa transaksi. */}
       {hasAny && !finToday.reported && (
@@ -359,6 +363,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
           {bookAdv.some((a) => !a.me) && <p className="mt-2 text-[11px] text-muted">Talangan anggota lain dikembalikan oleh anggota itu sendiri dari akunnya.</p>}
         </section>
       )}
+      {book && canManage && <WaitingMoney items={pending.filter((p) => p.book_id === book.id)} />}
       {book && bookHeld.length > 0 && (
         <section className="mt-3 rounded-2xl border border-gold/50 bg-gold-soft/40 p-4">
           <p className="text-sm font-bold text-heading">📲 Uang {book.name} di kantong pribadi</p>

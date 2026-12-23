@@ -13,7 +13,8 @@ import { FormMessage } from "@/components/ui";
 import { FollowupFields, type FollowupPerson } from "@/components/team/followup";
 import { DRIVE_FOLDER } from "@/lib/drive";
 import type { Cat } from "@/lib/finance";
-import type { MoneyAsk } from "@/lib/ws-money";
+import { MoneyTarget } from "@/components/team/money-target";
+import type { MoneyAsk, MoneyRoute } from "@/lib/ws-money";
 import type { FormState } from "@/app/actions/auth";
 
 /**
@@ -52,6 +53,7 @@ export function FinishTask({
     ask: MoneyAsk;
     bookName: string;
     pockets: { id: string; name: string }[];
+    routes?: MoneyRoute[];
     cats: { in: Cat[]; out: Cat[] };
   } | null;
   /** Tindak lanjut (SQL 120): "locked" = aktivitas ini belum Plus, null = tidak ditampilkan. */
@@ -124,7 +126,9 @@ export function FinishTask({
                 ["out", "➖ Uang keluar"],
                 ["in", "➕ Uang masuk"],
               ] as const
-            ).map(([k, t]) => (
+            )
+              .filter(([k]) => k !== "out" || money.pockets.length > 0)
+              .map(([k, t]) => (
               <button
                 key={k}
                 type="button"
@@ -135,7 +139,7 @@ export function FinishTask({
               </button>
             ))}
           </div>
-          {(dir === "in" || dir === "out") && money.pockets.length > 0 && (
+          {(dir === "in" || dir === "out") && (
             <div className="mt-3 space-y-2">
               <label className="block">
                 <span className="text-xs text-muted">Berapa?</span>
@@ -146,16 +150,7 @@ export function FinishTask({
                 <input name="money_note" required maxLength={200} className="input" placeholder={dir === "in" ? "mis. Penjualan 20 cup" : "mis. Beli gelas plastik 2 slop"} />
               </label>
               <div className="grid gap-2 sm:grid-cols-2">
-                <label className="block">
-                  <span className="text-xs text-muted">{dir === "in" ? "Masuk ke kantong" : "Dari kantong"}</span>
-                  <select name="pocket" className="input text-sm" defaultValue={money.pockets[0].id}>
-                    {money.pockets.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <MoneyTarget dir={dir} pockets={money.pockets} routes={money.routes} />
                 <label className="block">
                   <span className="text-xs text-muted">Jenis</span>
                   <select name="category" className="input text-sm" defaultValue="lain">
