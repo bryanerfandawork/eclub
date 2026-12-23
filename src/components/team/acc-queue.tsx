@@ -71,6 +71,7 @@ export function AccQueue({ items, showWs = false }: { items: AccItem[]; showWs?:
                             </b>{" "}
                             {m.note ?? ""}
                             {m.pocket ? ` · ${m.pocket}` : ""}
+                            {m.status === "pending" ? " · ⏳ menunggu ACC pemegang rekening" : m.status === "rejected" ? " · ↩️ ditolak" : ""}
                           </span>
                         ))
                       ) : (

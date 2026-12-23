@@ -8,12 +8,15 @@ import { getBooks, getPockets } from "@/lib/finance-server";
 import { rupiah } from "@/lib/format";
 import { getLimit } from "@/lib/plans";
 import { TYPE_INFO, heldBalance, providerOf, trackedBalance } from "@/lib/pockets";
+import { getBookRoutes } from "@/lib/ws-money-server";
 import { AddPocketForm, EditPocket } from "./client";
+import { RoutesCard } from "./routes";
 
 export const metadata = { title: "Kantong Keuangan" };
 
 export default async function KantongPage() {
-  const [pockets, limit, books] = await Promise.all([getPockets(), getLimit("fin_pockets"), getBooks()]);
+  const [pockets, limit, books, routes, moneyLimit] = await Promise.all([getPockets(), getLimit("fin_pockets"), getBooks(), getBookRoutes(), getLimit("ws_money")]);
+  const personal = pockets.filter((p) => !p.book_id && p.own !== false && p.wallet === "personal").map((p) => ({ id: p.id, name: p.name }));
   const mine = pockets.filter((p) => p.own !== false);
   const locked = limit !== null && mine.length >= limit ? `Paket gratis punya ${limit} kantong (1 pribadi + 1 usaha). Ganti nama/jenis kantong yang ada lewat tombol Ubah, atau upgrade ke Plus untuk kantong tanpa batas.` : null;
   return (
@@ -69,6 +72,9 @@ export default async function KantongPage() {
                   ))}
                 </ul>
                 <AddPocketForm wallet={w} bookId={book?.id} locked={book && !book.mine ? (book.owner_plus ? null : "Paket Plus pemilik buku sudah berakhir.") : locked} />
+                {book && book.kind !== "family" && (
+                  <RoutesCard book={book.id} bookName={book.name} owner={book.role === "owner"} routes={routes?.filter((r) => r.book_id === book.id) ?? null} pockets={list.map((p) => ({ id: p.id, name: p.name }))} personal={personal} allowed={book.owner_plus || (book.mine && moneyLimit !== 0)} />
+                )}
               </section>
             );
           })}

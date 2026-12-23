@@ -4,6 +4,9 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.35.0 - 2026-12-23
+- QRIS usaha ke kantong pribadi + ACC pemegang rekening (Ridha, SQL `121_qris_kantong_pribadi.sql`): tabel `fin_routes` (diatur di `/keuangan/kantong`), laporan tim berstatus `pending` di `ws_task_fin`, pemegang ACC / tolak di `/keuangan#lapor-uang` dan Hari ini. ACC memakai `fin_hold_receive`, jadi saldo pribadi, omzet usaha, dan "uang usaha di kantong pribadi" tercatat sekaligus. Pengingat hari ke-1, 3, 7. Paket mengikuti `ws_money` (Gratis 0, Plus dan Pro AI tanpa batas; pemegang dan tim boleh akun gratis). Perbaikan: menghapus catatan uang tugas menampilkan alasan bila ditolak.
+
 ## 0.34.0 - 2026-12-23
 - Tindak lanjut di laporan tugas Aktivitas (Ridha, SQL `120_tindak_lanjut.sql`): tabel `ws_followups`, ditulis di form Pekerjaan Selesai atau kartu tugas, tampil di Hari ini, tab Tugas, WhatsApp (`selesai`), laporan PDF/PPT (bagian `lanjut`), dan backup. Pengingat harian bertahap `sendFollowupReminders`. Fitur `ws_followup`: Gratis 0, Plus dan Pro AI tanpa batas, mengikuti pemilik aktivitas (anggota gratis ikut penuh).
 

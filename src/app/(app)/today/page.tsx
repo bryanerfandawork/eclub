@@ -58,6 +58,8 @@ import { DecisionTag } from "@/components/team/decision-tag";
 import { toggleItem } from "@/app/actions/team";
 import { PROOF_KINDS, plainTitle, proofKindOf } from "@/lib/proof";
 import { getProjectDue } from "@/lib/project-money-server";
+import { getPendingMoney } from "@/lib/ws-money-server";
+import { MoneyApprovals } from "@/components/finance/money-approvals";
 import { getDueSoon } from "@/lib/networth-server";
 import { NeedsAction } from "@/components/team/needs-action";
 import { TaskRow } from "@/components/team/task-row";
@@ -98,6 +100,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     [cons, profile, newOrders, bizOwner, shopExists, myShop, lite, waAllowed, game, av, bday, target, share],
     reminders,
     followups,
+    pendingMoney,
   ] = await Promise.all([
     Promise.all([
       isDemoMode ? Promise.resolve(demoDaily) : getDailyRange(todayJakarta(-29), tomorrow),
@@ -116,6 +119,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     Promise.all([getConsistency(), getProfile(), countNewOrders(), isBusinessOwner(), hasShop(), getMyShop(), isLite(), canUseWaAssistant(), getGame(), getAvatarState(), getBirthday(), getTargetToday(), weekdayMon(today) === 4 ? myShare() : Promise.resolve(null)]),
     getReminders(),
     getMyFollowups(today),
+    getPendingMoney().then((l) => l.filter((p) => p.mine)),
   ]);
   // Satu tugas cukup muncul sekali di "butuh perhatian": yang sudah ada di Perlu ACC / Tugas rutin belum lengkap tidak diulang.
   const queued = new Set([...accQueue, ...lateQueue].map((q) => q.id));
@@ -259,6 +263,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     ...accQueue.map(() => 1),
     ...lateQueue.map(() => 1),
     ...alerts.map(() => 1),
+    ...pendingMoney.map(() => 1),
     reviewDue && !simple && !lite ? 1 : 0,
     newOrders > 0 ? 1 : 0,
     lowItems.length > 0 ? 1 : 0,
@@ -267,7 +272,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     toCollect.length > 0 ? 1 : 0,
     !journey.setupDone && !simple && journey.next ? 1 : 0,
   ].reduce<number>((n, x) => n + x, 0);
-  const urgent = accQueue.length + lateQueue.length + alerts.length > 0 || toCollect.length > 0 || dueSoon.list.some((d) => d.due <= today) || remindSoon.some((r) => r.due_date <= today);
+  const urgent = pendingMoney.length + accQueue.length + lateQueue.length + alerts.length > 0 || toCollect.length > 0 || dueSoon.list.some((d) => d.due <= today) || remindSoon.some((r) => r.due_date <= today);
   const challengeCard = challenge.ready && (challengeOn || !comeback);
   const habitDone = habits.filter((h) => doneHabit.has(h.id)).length;
 
@@ -407,6 +412,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
         </Link>
       )}
+      <MoneyApprovals items={pendingMoney} />
       <AccQueue items={accQueue} showWs />
       <LateQueue items={lateQueue} showWs today={today} />
       {alerts.length > 0 && (

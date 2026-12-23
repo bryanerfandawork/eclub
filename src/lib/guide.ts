@@ -430,6 +430,19 @@ export const GUIDE: GuideArticle[] = [
     kw: "uang tugas pemasukan pengeluaran buku keuangan dompet kantong saldo toko cabang kas",
   },
   {
+    id: "qris-pribadi", section: "aktivitas", title: "QRIS usaha masuk ke rekening pribadi", plan: "plus", href: "/keuangan/kantong",
+    summary: "QRIS toko tertaut ke rekening pribadi? Tim melaporkan uang masuk, Anda tinggal ACC atau tolak. Tercatat di keuangan pribadi dan usaha sekaligus.",
+    steps: [
+      "Keuangan › buku usaha › Kelola kantong › Hubungkan QRIS ke kantong pribadi saya. Isi namanya (misal QRIS Toko), lalu pilih kantong pribadi Anda.",
+      "Di Aktivitas › Pengaturan › Uang dari tugas, pastikan bukunya terhubung. Boleh pilih QRIS mana saja untuk tim itu.",
+      "Saat melaporkan tugas, tim memilih Uang masuk lalu nama QRIS-nya. Mereka tidak melihat rekening atau saldo Anda.",
+      "Laporannya muncul di Keuangan dan Hari ini. Cek mutasi rekening, lalu tekan ACC atau Tolak (tulis alasannya).",
+      "Setelah di-ACC: saldo kantong pribadi naik, omzet usaha naik, dan tercatat sebagai uang usaha di kantong pribadi sampai Anda menekan Setor ke usaha.",
+    ],
+    tip: "Belum di-ACC berarti belum dihitung di mana pun. QRIS masuk ke rekening orang lain? Kalau dia pengelola buku, minta dia menghubungkan dari akunnya sendiri. Kalau tidak, pakai kantong \"hanya dicatat\".",
+    kw: "qris qr rekening pribadi mandiri bca transfer pembeli acc tolak setujui laporan uang masuk tim toko kasir setor",
+  },
+  {
     id: "tugas-rutin", section: "aktivitas", title: "Tugas rutin, diskusi & induk", plan: "plus", href: "/tim",
     summary: "Pekerjaan berulang dibuat otomatis, obrolan tim tidak tercecer, banyak cabang bisa dipantau.",
     steps: ["Tab Tugas › Tugas rutin: pilih jadwal harian, mingguan, bulanan.", "Tugas rutin tidak bisa dilanjut besok: besok sudah ada jadwal baru.", "Belum beres di harinya? Tugasnya muncul merah di Hari ini (mis. \"Kemarin kurang 1 poin\") dan masih bisa diselesaikan sampai tenggat, tercatat Selesai terlambat. Lewat tenggat tercatat Terlewat lalu masuk Arsip.", "Tenggat diatur pemilik atau Pengelola di kartu Tugas rutin (bawaan 1 hari), bisa beda per tugas rutin.", "Atasan dapat pemberitahuan poin yang kurang, lalu pilih Terima saja atau Minta lengkapi. Setelah diputuskan (atau dikembalikan saat ACC), tugas itu hilang dari daftar \"butuh perhatianmu\" dan baru muncul lagi kalau diajukan ulang atau lewat batas waktu. Laporan menghitung tepat waktu, terlambat, terlewat per orang.", "Tab Diskusi untuk obrolan tim.", "Punya cabang? Pengaturan › Aktivitas induk, kirim permintaan ke induk."],
