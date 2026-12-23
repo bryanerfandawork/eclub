@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { moneyOn } from "@/lib/ws-money";
+import { countMyMoneyTodo, getWsMoney } from "@/lib/ws-money-server";
 import { notFound } from "next/navigation";
 import { Archive, ArrowLeft, FileDown, CheckCircle2, Circle, Link2, LogOut, Settings2, Sparkles, Target, Trash2, UserMinus } from "lucide-react";
 import { archiveFinished, archiveTask, archiveWorkspace, decideDelete, deleteSection, moveSection, removeMember, renameSection, resetInviteLink, setAutoArchive, setTimerAlert, setMemberRole, updateGoal } from "@/app/actions/team";
@@ -127,6 +129,8 @@ export default async function WorkspacePage({
   const ownerDreams = owner ? (await getDreams()).filter((d) => d.status === "active") : [];
   const ownerPlus = owner ? (await getCreateAllowance()).plus : true;
   // ACC atasan (SQL 066): antrean milik saya di aktivitas ini + pengaturan untuk pemilik.
+  // Laporan uang (SQL 122): tautan muncul bila buku keuangan terhubung.
+  const [moneyLink, moneyTodo] = ws.archived ? [false, 0] : await Promise.all([getWsMoney(id).then(moneyOn), countMyMoneyTodo(id, me)]);
   const accQ = (await getAccQueue()).filter((q) => q.ws === id);
   const lateQ = (await getLateQueue()).filter((q) => q.ws === id);
   // Satu tugas cukup muncul sekali: yang sudah ada di Perlu ACC / rutin belum lengkap tidak diulang di daftar terlambat.
@@ -266,6 +270,16 @@ export default async function WorkspacePage({
         <div className="mb-5">
           <LateQueue items={lateQ} today={todayJakarta()} />
         </div>
+      )}
+      {moneyLink && (
+        <Link href={`/tim/${id}/uang`} className={`mb-5 flex items-center gap-3 rounded-2xl border p-4 ${moneyTodo > 0 ? "border-gold bg-gold-soft/60" : "border-line bg-white"}`}>
+          <span className="text-2xl">💰</span>
+          <span className="min-w-0 flex-1">
+            <b className="block text-sm text-heading">Laporan uang</b>
+            <span className="block text-xs text-muted">{moneyTodo > 0 ? `${moneyTodo} item perlu Anda cek: ada revisi atau permintaan pembatalan` : "Lapor uang masuk dan keluar hari ini, banyak item sekaligus"}</span>
+          </span>
+          <span className="text-sm font-semibold text-brand">Buka ›</span>
+        </Link>
       )}
       {setupLeft && (
         <section className="mb-5 rounded-2xl border border-gold/50 bg-gold-soft/60 p-4">

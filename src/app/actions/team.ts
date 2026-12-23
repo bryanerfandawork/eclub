@@ -14,8 +14,8 @@ import { headText, isHead, toLine } from "@/lib/checklist";
 import { checkProof, isProofKind, proofKindOf, withProof } from "@/lib/proof";
 import { lineCtx, syncRepeatInstance, syncRuleFromTask, todayInstance } from "@/lib/repeat-sync";
 import type { TaskItem } from "@/lib/team";
-import { moneyOn, ROUTE_PREFIX, type WsMoney } from "@/lib/ws-money";
-import { saveTaskMoney } from "@/lib/ws-money-server";
+import { moneyOn, readMoneyRows, type WsMoney } from "@/lib/ws-money";
+import { reportMoney } from "@/lib/ws-money-server";
 import { readFollowupRows } from "@/lib/followup";
 import { saveFollowups } from "@/lib/followup-server";
 import type { FormState } from "./auth";
@@ -562,14 +562,10 @@ export async function finishTask(_: FormState, f: FormData): Promise<FormState> 
   const money = !t.fin_state ? await moneyAsk(supabase, t.workspace_id) : null;
   if (money) {
     const dir = str(f, "money");
-    if (dir === "in" || dir === "out") {
-      const amount = Number(str(f, "amount").replace(/[^\d]/g, ""));
-      const mnote = str(f, "money_note", 200);
-      const pocket = str(f, "pocket");
-      if (!amount || amount <= 0) return { error: "Isi jumlah uangnya." };
-      if (!mnote) return { error: dir === "in" ? "Tulis uangnya dari apa, mis. penjualan 20 cup." : "Tulis uangnya untuk apa, mis. beli gelas plastik." };
-      if (!isId(pocket.startsWith(ROUTE_PREFIX) ? pocket.slice(ROUTE_PREFIX.length) : pocket)) return { error: dir === "in" ? "Pilih uangnya masuk ke mana." : "Pilih kantong (dompet) yang dipakai." };
-      const { error } = await saveTaskMoney(supabase, { task: id, dir, amount, note: mnote, to: pocket, category: str(f, "category") || "lain" });
+    if (dir === "yes") {
+      const { rows, error: bad } = readMoneyRows(String(f.get("money_items") ?? ""));
+      if (bad) return { error: bad };
+      const { error } = await reportMoney(supabase, { ws: t.workspace_id, task: id, items: rows });
       if (error) return { error: error.code === "P0001" && error.message ? error.message : "Gagal mencatat uang. Coba lagi." };
     } else if (dir === "none" || money.ask !== "must") {
       await supabase.rpc("ws_task_fin_none", { p_task: id });

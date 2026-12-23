@@ -4,15 +4,14 @@ import { safe } from "@/lib/safe-action";
 import Link from "next/link";
 import { useState } from "react";
 import { useActionState } from "@/lib/action-state";
-import { deleteTaskMoney, recordTaskMoney, saveBookLinks, saveWsMoney, taskMoneyNone } from "@/app/actions/ws-money";
-import { MoneyInput } from "@/components/money-input";
+import { recordTaskMoney, saveBookLinks, saveWsMoney, taskMoneyNone } from "@/app/actions/ws-money";
 import { SubmitButton } from "@/components/submit-button";
 import { PendingButton } from "@/components/pending-button";
 import { FormMessage } from "@/components/ui";
-import { rupiah } from "@/lib/format";
 import type { Cat } from "@/lib/finance";
 import { ASK_LABEL, type MoneyAsk, type MoneyRoute, type TaskMoney } from "@/lib/ws-money";
-import { MoneyTarget } from "@/components/team/money-target";
+import { MoneyRows } from "@/components/team/money-rows";
+import { MoneyRecords } from "@/components/team/money-records";
 import type { FormState } from "@/app/actions/auth";
 
 /**
@@ -35,6 +34,7 @@ export function TaskMoneyCard({
   names,
   me,
   manage,
+  boss,
 }: {
   ws: string;
   task: string;
@@ -51,9 +51,17 @@ export function TaskMoneyCard({
   names: Record<string, string>;
   me: string;
   manage: boolean;
+  boss: boolean;
 }) {
-  const [dir, setDir] = useState<"in" | "out" | null>(null);
-  const [state, action] = useActionState<FormState, FormData>(safe(recordTaskMoney), {});
+  const [adding, setAdding] = useState(false);
+  const [state, action] = useActionState<FormState, FormData>(
+    safe(async (s: FormState, f: FormData) => {
+      const r = await recordTaskMoney(s, f);
+      if (r?.message) setAdding(false);
+      return r;
+    }),
+    {},
+  );
   const [noneState, noneAction] = useActionState<FormState, FormData>(safe(taskMoneyNone), {});
   const must = ask === "must";
   const open = !answered;
@@ -71,38 +79,14 @@ export function TaskMoneyCard({
         {open && <span className={`ml-1 rounded-full px-2 py-0.5 align-middle text-[11px] font-semibold ${must ? "bg-danger/10 text-danger" : "bg-paper text-muted"}`}>{must ? "Wajib dijawab" : "Opsional"}</span>}
       </h2>
       <p className="mt-1 text-xs text-muted">
-        Tercatat di buku <b className="text-heading">{bookName}</b>{routes.length > 0 ? ", yang lewat QRIS setelah di-ACC pemegang rekening" : ""}. Saldo dan isi buku hanya dilihat pemilik/pengelola buku.
+        Tercatat di buku <b className="text-heading">{bookName}</b> (setelah di-ACC, bila perlu ACC). Saldo dan isi buku hanya dilihat pemilik/pengelola buku.
       </p>
       {highlight && open && finish && <p className="mt-2 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-heading">Jawab dulu ya, lalu tugas otomatis ditandai selesai.</p>}
 
       {records.length > 0 && (
-        <ul className="mt-3 space-y-1.5">
-          {records.map((r) => (
-            <li key={r.id} className="flex items-center gap-2 rounded-xl bg-paper px-3 py-2 text-sm">
-              <span className={`font-bold ${r.status === "rejected" ? "text-muted line-through" : r.status === "pending" ? "text-heading" : r.kind === "in" ? "text-success" : "text-danger"}`}>
-                {r.kind === "in" ? "+" : "−"}
-                {rupiah(r.amount)}
-              </span>
-              <span className="min-w-0 flex-1 truncate text-ink">
-                {r.note ?? "-"}
-                <span className="block text-[11px] text-muted">
-                  {r.pocket_name ?? "Kantong"} · {r.created_by ? (names[r.created_by] ?? "Anggota") : "Anggota"}
-                </span>
-                {r.status === "pending" && <span className="block text-[11px] font-semibold whitespace-normal text-heading">⏳ Menunggu ACC {r.holder_id === me ? "Anda, buka menu Keuangan" : (r.holder_id && names[r.holder_id]) || "pemegang rekening"}</span>}
-                {r.status === "rejected" && <span className="block text-[11px] font-semibold whitespace-normal text-danger">↩️ Ditolak: {r.reason}. Perbaiki, lalu laporkan lagi.</span>}
-                {r.status === "recorded" && r.holder_id && <span className="block text-[11px] font-semibold text-success">{r.tx_id ? "✓ Sudah di-ACC" : "Sudah dihapus dari buku"}</span>}
-              </span>
-              {(r.created_by === me || r.holder_id === me || manage) && !(r.status === "recorded" && r.holder_id && r.tx_id && r.holder_id !== me) && (
-                <form action={deleteTaskMoney} data-confirm="Yakin hapus catatan uang ini? Catatannya di buku keuangan ikut terhapus.">
-                  <input type="hidden" name="ws" value={ws} />
-                  <input type="hidden" name="task" value={task} />
-                  <input type="hidden" name="id" value={r.id} />
-                  <PendingButton className="rounded-full px-2 py-1 text-xs font-semibold text-muted hover:text-danger">✕</PendingButton>
-                </form>
-              )}
-            </li>
-          ))}
-        </ul>
+        <div className="mt-3">
+          <MoneyRecords ws={ws} records={records} choices={canRecord ? { pockets, routes, cats } : null} names={names} me={me} manage={manage} boss={boss} />
+        </div>
       )}
       {answered === "none" && records.length === 0 && <p className="mt-3 rounded-xl bg-paper px-3 py-2 text-sm text-ink">✓ Dijawab: tidak ada uang masuk/keluar.</p>}
 
@@ -117,48 +101,26 @@ export function TaskMoneyCard({
                 </SubmitButton>
               </form>
             )}
-            {(["out", "in"] as const).filter((d) => d === "in" || pockets.length > 0).map((d) => (
-              <button
-                key={d}
-                type="button"
-                onClick={() => setDir(dir === d ? null : d)}
-                className={`rounded-full px-4 py-2 text-sm font-semibold ring-1 ${dir === d ? "bg-brand text-white ring-brand" : "bg-white text-heading ring-line hover:ring-gold"}`}
-              >
-                {d === "out" ? "➖ Uang keluar" : "➕ Uang masuk"}
-                {!open && " lagi"}
-              </button>
-            ))}
+            <button
+              type="button"
+              onClick={() => setAdding(!adding)}
+              className={`rounded-full px-4 py-2 text-sm font-semibold ring-1 ${adding ? "bg-brand text-white ring-brand" : "bg-white text-heading ring-line hover:ring-gold"}`}
+            >
+              {open ? "Ada, isi di sini" : "➕ Tambah item"}
+            </button>
           </div>
           <FormMessage state={noneState} />
-          {dir && (
+          {adding && (
             <form action={action} className="mt-3 space-y-2 rounded-2xl bg-paper p-3">
               {hidden}
-              <input type="hidden" name="dir" value={dir} />
-              <label className="block">
-                <span className="text-xs text-muted">Berapa?</span>
-                <MoneyInput name="amount" required placeholder="mis. 150.000" />
-              </label>
-              <label className="block">
-                <span className="text-xs text-muted">{dir === "in" ? "Dari apa?" : "Untuk apa?"}</span>
-                <input name="note" required maxLength={200} className="input" placeholder={dir === "in" ? "mis. Penjualan 20 cup" : "mis. Beli gelas plastik 2 slop"} />
-              </label>
-              <div className="grid gap-2 sm:grid-cols-2">
-                <MoneyTarget dir={dir} pockets={pockets} routes={routes} />
-                <label className="block">
-                  <span className="text-xs text-muted">Jenis</span>
-                  <select name="category" className="input text-sm" defaultValue="lain">
-                    {cats[dir].map((c) => (
-                      <option key={c.key} value={c.key}>
-                        {c.emoji} {c.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-              <SubmitButton className="btn-primary w-full">{finish ? "Catat & tandai selesai" : "Catat"}</SubmitButton>
+              <MoneyRows pockets={pockets} routes={routes} cats={cats} />
+              <SubmitButton className="btn-primary w-full" pendingText="Mengirim…">
+                {finish ? "Kirim & tandai selesai" : "Kirim laporan"}
+              </SubmitButton>
               <FormMessage state={state} />
             </form>
           )}
+          {!adding && <FormMessage state={state} />}
         </div>
       )}
     </section>
@@ -173,6 +135,7 @@ export function WsMoneyForm({
   ask,
   pocketIds,
   routeIds = null,
+  needAcc = null,
   plus,
 }: {
   ws: string;
@@ -181,6 +144,8 @@ export function WsMoneyForm({
   ask: MoneyAsk;
   pocketIds: string[] | null;
   routeIds?: string[] | null;
+  /** null = SQL 122 belum dijalankan, atau bukan pengelola buku. */
+  needAcc?: boolean | null;
   plus: boolean;
 }) {
   const [state, action] = useActionState<FormState, FormData>(safe(saveWsMoney), {});
@@ -213,6 +178,16 @@ export function WsMoneyForm({
               ))}
             </div>
           </fieldset>
+          {needAcc !== null && current === book && (
+            <label className="flex items-start gap-2 rounded-xl bg-paper px-3 py-2 text-sm">
+              <input type="hidden" name="had_acc" value={needAcc ? "1" : "0"} />
+              <input type="checkbox" name="need_acc" value="1" defaultChecked={needAcc} className="mt-0.5 accent-[var(--color-brand)]" />
+              <span>
+                Uang dari tugas perlu di-ACC dulu
+                <span className="block text-[11px] text-muted">Dimatikan: uang tugas di kantong usaha langsung tercatat. QRIS rekening pribadi dan laporan uang terpisah tetap perlu ACC.</span>
+              </span>
+            </label>
+          )}
           {chosen && chosen.pockets.length > 0 && (
             <fieldset>
               <legend className="text-xs font-medium text-muted">Kantong yang boleh dipilih tim (kosongkan = semua)</legend>

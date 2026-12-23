@@ -234,7 +234,7 @@ export default async function Home() {
     "Tes Gaya Diri, 8 Wheel Entrepreneur & CV otomatis (PDF)",
     "Tindak lanjut di laporan tugas: banyak poin, untuk siapa saja di tim, dengan deadline dan pengingat sampai beres",
     "Catatan rapat yang langsung jadi tugas, timer kerja & presensi (diingatkan kalau lupa dimatikan)",
-    "Uang dari tugas langsung ke buku keuangan. QRIS toko masuk rekening pribadi? Tim lapor, Anda tinggal ACC",
+    "Tim melaporkan semua uang masuk & keluar toko dalam satu laporan. Anda tinggal ACC atau minta revisi, termasuk QRIS yang masuk rekening pribadi",
     "Tugas rutin yang muncul sendiri & template tugas",
     "Aktivitas Induk: pantau semua tim & cabang dari satu layar",
     "Target jualan otomatis dari mimpi, progres terisi dari Kasir",
