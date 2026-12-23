@@ -91,6 +91,7 @@ export const BACKUP_PARTS: BackupPart[] = [
       { table: "ws_repeats", sheet: "Tugas Rutin", by: [WS()], users: ["assignee_id", "created_by"] },
       { table: "ws_tasks", sheet: "Tugas", by: [WS()], users: ["assignee_id", "created_by", "helpers", "submitted_by", "reviewed_by", "started_by", "acc_edited_by", "delete_requested_by"], order: "created_at" },
       { table: "ws_task_items", sheet: "Checklist & Bukti", by: [WS()], users: ["assignee_id", "proof_by"], order: "sort" },
+      { table: "ws_followups", sheet: "Tindak Lanjut", by: [WS()], users: ["assignee_id", "created_by", "done_by"], order: "created_at" },
       { table: "ws_comments", sheet: "Komentar Tugas", by: [WS()], users: ["user_id"], order: "created_at" },
       { table: "ws_messages", sheet: "Diskusi", by: [WS()], users: ["user_id"], order: "created_at" },
       { table: "ws_time_logs", sheet: "Timer Kerja", by: [WS()], users: ["user_id"], order: "created_at" },

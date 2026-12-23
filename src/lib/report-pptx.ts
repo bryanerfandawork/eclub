@@ -238,6 +238,14 @@ export async function reportPptx(r: ActivityReport): Promise<Buffer> {
       rows: r.agenda.map((a) => [a.title, new Date(a.when).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", weekday: "short", day: "numeric", month: "short", ...(a.allDay ? {} : { hour: "2-digit", minute: "2-digit" }) }), a.place ?? "-"].map((t) => ({ text: t }))),
       colW: [6, 3.3, 3.03],
     });
+  if (show("lanjut") && r.followups.length)
+    blocks.push({
+      title: "Tindak lanjut",
+      note: `${r.followups.filter((x) => x.done).length}/${r.followups.length} beres`,
+      head: ["Tindak lanjut", "Untuk", "Dari tugas", "Deadline", "Status"],
+      rows: r.followups.map((x) => [x.title, x.who, x.from ?? "-", x.due ? tgl(x.due) : "-", x.done ? `Beres ${x.at ? tgl(x.at) : ""}` : x.late ? "Terlambat" : "Belum"].map((t) => ({ text: t }))),
+      colW: [4.33, 2, 2.8, 1.5, 1.7],
+    });
   if (show("rapat") && r.meetings.length)
     blocks.push({
       title: "Catatan rapat",

@@ -422,6 +422,22 @@ function ReportDoc({ r }: { r: ActivityReport }) {
           </Section>
         )}
 
+        {show("lanjut") && r.followups.length > 0 && (
+          <Section title="Tindak lanjut" note={`${r.followups.filter((x) => x.done).length}/${r.followups.length} beres`}>
+            <Table
+              rows={r.followups}
+              empty=""
+              cols={[
+                { label: "Tindak lanjut", w: 36, get: (x) => <Text style={{ fontFamily: "Helvetica-Bold" }}>{clean(x.title)}</Text> },
+                { label: "Untuk", w: 16, get: (x) => clean(x.who) },
+                { label: "Dari tugas", w: 22, get: (x) => clean(x.from) || "-" },
+                { label: "Deadline", w: 12, get: (x) => (x.due ? tgl(x.due) : "-") },
+                { label: "Status", w: 14, get: (x) => <Text style={{ color: x.done ? C.success : x.late ? C.danger : C.heading }}>{x.done ? `Beres ${x.at ? tgl(x.at) : ""}` : x.late ? "Terlambat" : "Belum"}</Text> },
+              ]}
+            />
+          </Section>
+        )}
+
         {show("rapat") && r.meetings.length > 0 && (
           <Section title="Catatan rapat" note={`${r.meetings.length} rapat`}>
             <Table

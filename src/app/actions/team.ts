@@ -15,6 +15,8 @@ import { checkProof, isProofKind, proofKindOf, withProof } from "@/lib/proof";
 import { lineCtx, syncRepeatInstance, syncRuleFromTask, todayInstance } from "@/lib/repeat-sync";
 import type { TaskItem } from "@/lib/team";
 import { moneyOn, type WsMoney } from "@/lib/ws-money";
+import { readFollowupRows } from "@/lib/followup";
+import { saveFollowups } from "@/lib/followup-server";
 import type { FormState } from "./auth";
 import { cleanLink, safePath } from "@/lib/safe-path";
 
@@ -531,13 +533,13 @@ export async function setTaskStatus(f: FormData) {
 
 /**
  * "Pekerjaan Selesai" (SQL 075): satu isian lengkap sebelum tugas selesai / diajukan ACC.
- * Isi: catatan pengerjaan, bukti (link/upload), dan jawaban "ada uang masuk/keluar?".
+ * Isi: catatan pengerjaan, bukti (link/upload), jawaban "ada uang masuk/keluar?", dan tindak lanjut (SQL 120).
  */
 export async function finishTask(_: FormState, f: FormData): Promise<FormState> {
   if (isDemoMode) return { error: DEMO };
   const id = str(f, "id");
   if (!isId(id)) return { error: "Tugas tidak ditemukan." };
-  const { supabase } = await me();
+  const { supabase, uid } = await me();
   const { data: t } = await supabase.from("ws_tasks").select("*, workspaces(*)").eq("id", id).maybeSingle();
   if (!t) return { error: "Tugas ini sudah tidak ada." };
   if (t.status === "review") return { error: "Tugas ini sudah dikirim dan sedang menunggu ACC atasan." };
@@ -552,6 +554,9 @@ export async function finishTask(_: FormState, f: FormData): Promise<FormState> 
   if (left > 0) return { error: `Masih ada ${left} poin checklist yang belum dicentang.` };
   const itemProof = items.some((i) => !!i.proof_value);
   if (w?.require_proof && !itemProof && !link && !note) return { error: "Aktivitas ini meminta bukti. Isi catatan pengerjaan atau upload/link bukti dulu." };
+  // Tindak lanjut (SQL 120): diperiksa dulu, disimpan setelah uangnya beres.
+  const next = readFollowupRows(String(f.get("followups") ?? ""));
+  if (next.some((r) => (r.user && !isId(r.user)) || (r.due && !isDate(r.due)))) return { error: "Periksa lagi orang dan deadline di tindak lanjut." };
   // Uang masuk/keluar (SQL 070).
   const money = !t.fin_state ? await moneyAsk(supabase, t.workspace_id) : null;
   if (money) {
@@ -571,6 +576,8 @@ export async function finishTask(_: FormState, f: FormData): Promise<FormState> 
       return { error: "Jawab dulu: ada uang masuk/keluar dari tugas ini?" };
     }
   }
+  const saved = await saveFollowups(supabase, uid, t.workspace_id, id, next);
+  if (saved.error) return { error: saved.error };
   const fd = new FormData();
   fd.set("id", id);
   fd.set("to", "done");
@@ -579,7 +586,7 @@ export async function finishTask(_: FormState, f: FormData): Promise<FormState> 
   fd.set("proof_note", note);
   await setTaskStatus(fd);
   const { data: after } = await supabase.from("ws_tasks").select("status").eq("id", id).maybeSingle();
-  const msg = after?.status === "review" ? "Terkirim ke atasan untuk di-ACC ✓" : "Pekerjaan selesai ✓";
+  const msg = after?.status === "review" ? "Terkirim ke atasan untuk di-ACC ✓" : next.length ? `Pekerjaan selesai ✓ ${next.length} tindak lanjut tersimpan` : "Pekerjaan selesai ✓";
   // Timer kerja (SQL 076): halaman tugas menampilkan rangkuman "Anda mengerjakan … selama …".
   // Kata-kata semangat acak (lib/praise.ts) dipilih di HP lewat ?pujian=.
   redirect(`/tim/${t.workspace_id}/tugas/${id}?pesan=${encodeURIComponent(msg)}&pujian=${after?.status === "review" ? "tugas_acc" : "tugas"}&rangkuman=1#waktu`);

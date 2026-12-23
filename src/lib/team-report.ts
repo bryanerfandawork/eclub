@@ -4,6 +4,7 @@ import { createClient } from "./supabase/server";
 import { getAccount, getLimit, isAdmin } from "./plans";
 import { canManage, getWorkspace, isLate, jktDay, levelName, onTask, personName, wsIcon, wsKindLabel, type TeamTask } from "./team";
 import { isHead } from "./checklist";
+import { byFollowup, type Followup } from "./followup";
 import { getMyAgenda } from "./agenda";
 import { getChildren, getChildTasks } from "./team-induk";
 import { cashFlowRange, getScopes, pl } from "./finance-report";
@@ -26,6 +27,7 @@ export const REPORT_PARTS = [
   ["telat", "Tugas terlambat & belum selesai"],
   ["checklist", "Checklist"],
   ["rutin", "Tugas Rutin (konsistensi)"],
+  ["lanjut", "Tindak lanjut"],
   ["target", "Target bersama"],
   ["bukti", "Bukti (link Drive)"],
   ["acara", "Acara"],
@@ -196,6 +198,17 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
   const routinePeople = [...new Set(runs.map((x) => x.t.assignee_id ?? ""))]
     .map((uid) => ({ name: nameOf(uid || null), ...tally(runs.filter((x) => (x.t.assignee_id ?? "") === uid)) }))
     .sort((a, b) => b.ontime - a.ontime || a.missed - b.missed);
+
+  // Tindak lanjut (SQL 120): yang ditulis atau beres dalam periode, plus yang masih terbuka sampai akhir periode.
+  const { data: fuRows } = await supabase.from("ws_followups").select("*").eq("workspace_id", wsId).order("created_at").limit(2000);
+  const followups = ((fuRows ?? []) as Followup[])
+    .filter((x) => jktDay(x.created_at) <= to && (!x.done || jktDay(x.done_at) >= from))
+    .sort(byFollowup)
+    .slice(0, 200)
+    .map((x) => {
+      const done = x.done && jktDay(x.done_at) <= to;
+      return { title: x.title, who: nameOf(x.assignee_id), from: x.task_title, due: x.due_date, done, late: !done && !!x.due_date && x.due_date < asOf, at: done ? jktDay(x.done_at) : null };
+    });
 
   const goalRows = goals
     .filter((g) => g.status !== "dropped")
@@ -368,6 +381,8 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
   if (late.length) highlights.push(`${late.length} tugas terlambat perlu perhatian.`);
   else if (openAll.length) highlights.push("Tidak ada tugas yang terlambat. Pertahankan!");
   if (review.length) highlights.push(`${review.length} tugas menunggu ACC.`);
+  const fuLate = followups.filter((x) => x.late).length;
+  if (followups.length) highlights.push(`${followups.filter((x) => x.done).length} dari ${followups.length} tindak lanjut sudah beres${fuLate ? `, ${fuLate} terlambat` : ""}.`);
   if (work.total) highlights.push(`Total jam kerja tercatat: ${work.total}${work.people[0] ? ` (terbanyak ${work.people[0].name}, ${work.people[0].hours})` : ""}.`);
   const missedRuns = runs.filter((x) => x.s === "missed").length;
   if (missedRuns) highlights.push(`${missedRuns} jadwal tugas rutin terlewat${runs.some((x) => x.s === "late") ? `, ${runs.filter((x) => x.s === "late").length} selesai terlambat` : ""}.`);
@@ -438,6 +453,7 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
     prevDone,
     routines,
     routinePeople,
+    followups,
     goals: goalRows,
     proofs,
     agenda,

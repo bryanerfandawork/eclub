@@ -51,6 +51,8 @@ import { isDemoMode } from "@/lib/supabase/config";
 import type { DailyAction } from "@/lib/types";
 import { getAccQueue, getLateQueue, getManagedAlerts, getMyTeamItems, getMyTeamTasks, getTeamState, isLate, runRepeats } from "@/lib/team";
 import { AccQueue } from "@/components/team/acc-queue";
+import { FollowupList } from "@/components/team/followup";
+import { getMyFollowups } from "@/lib/followup-server";
 import { LateQueue } from "@/components/team/late-queue";
 import { DecisionTag } from "@/components/team/decision-tag";
 import { toggleItem } from "@/app/actions/team";
@@ -95,6 +97,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     [journey, lesson, review, events, trial, settings, agenda],
     [cons, profile, newOrders, bizOwner, shopExists, myShop, lite, waAllowed, game, av, bday, target, share],
     reminders,
+    followups,
   ] = await Promise.all([
     Promise.all([
       isDemoMode ? Promise.resolve(demoDaily) : getDailyRange(todayJakarta(-29), tomorrow),
@@ -112,6 +115,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     // Tampilan Sederhana (akun Gratis): hanya kartu dasar, ajakan Plus cukup satu kartu kecil.
     Promise.all([getConsistency(), getProfile(), countNewOrders(), isBusinessOwner(), hasShop(), getMyShop(), isLite(), canUseWaAssistant(), getGame(), getAvatarState(), getBirthday(), getTargetToday(), weekdayMon(today) === 4 ? myShare() : Promise.resolve(null)]),
     getReminders(),
+    getMyFollowups(today),
   ]);
   // Satu tugas cukup muncul sekali di "butuh perhatian": yang sudah ada di Perlu ACC / Tugas rutin belum lengkap tidak diulang.
   const queued = new Set([...accQueue, ...lateQueue].map((q) => q.id));
@@ -576,6 +580,22 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
               <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start running={running?.task_id} />
             ))}
           </ul>
+        )}
+
+        {/* Tindak lanjut dari laporan tugas (SQL 120): tetap di sini sampai dicentang. */}
+        {followups.length > 0 && (
+          <div id="tindak-lanjut" className="mt-3 scroll-mt-24 rounded-xl border border-gold/50 bg-gold-soft/50 p-3">
+            <p className="mb-2 text-xs font-bold text-heading">📌 Tindak lanjut untuk Anda{followups.some((x) => !x.done) ? ` (${followups.filter((x) => !x.done).length})` : ""}</p>
+            <FollowupList items={followups.slice(0, 5)} today={today} me={followups[0].assignee_id ?? ""} label="mine" />
+            {followups.length > 5 && (
+              <details className="mt-2">
+                <summary className="cursor-pointer text-xs font-semibold text-brand">Lihat {followups.length - 5} lagi</summary>
+                <div className="mt-2">
+                  <FollowupList items={followups.slice(5)} today={today} me={followups[0].assignee_id ?? ""} label="mine" />
+                </div>
+              </details>
+            )}
+          </div>
         )}
 
         {teamItems.length > 0 && (
