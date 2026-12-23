@@ -347,7 +347,7 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
   // Biaya usaha dibayar pakai uang pribadi (talangan).
   const [payPersonal, setPayPersonal] = useState(preset.pay_personal && (preset.edit || pockets.some((p) => p.id === preset.pay_personal && !p.book_id && p.own !== false)) ? preset.pay_personal : "");
   const [toP, setToP] = useState(preset.edit ? (preset.to_pocket_id ?? "") : "");
-  // Uang pribadi ke kantong buku: modal (tidak ditagih) atau pinjaman (usaha berutang ke saya, SQL 114). Kosong = belum dipilih.
+  // Uang pribadi ke kantong buku: modal (tidak ditagih) atau talangan (usaha berutang ke saya, SQL 114). Kosong = belum dipilih.
   const [loanPick, setLoanPick] = useState<"" | "loan" | "capital">(preset.edit && preset.kind === "transfer" ? (preset.category === "pinjam_usaha" ? "loan" : "capital") : "");
   const amountRef = useRef<HTMLInputElement>(null);
 
@@ -393,7 +393,9 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
   // Keluar: dibayar pakai uang pribadi (talangan). Masuk: diterima di kantong pribadi (uang usaha di tangan pribadi, SQL 071).
   const canAdvance = (!preset.edit || !!preset.mine) && !preset.locked && (kind === "out" || kind === "in") && !!g.key && managed.has(g.key) && personalPockets.length > 0;
   const editMove = !!preset.edit && kind === "transfer";
-  const loanTo = kind === "transfer" && !["tabung", "talangan_kembali", "titipan_setor"].includes(category) && !!fromP && !!toP && personalPockets.some((p) => p.id === fromP) ? books.find((b) => managed.has(b.id) && b.id === pockets.find((p) => p.id === toP)?.book_id) : undefined;
+  // Hanya untuk "Tambah modal / top up kas usaha"; "Pindah antar kantong" murni pindah dana, tidak ditanya (23 Des 2026).
+  const bookTo = kind === "transfer" && !!fromP && !!toP && personalPockets.some((p) => p.id === fromP) ? books.find((b) => managed.has(b.id) && b.id === pockets.find((p) => p.id === toP)?.book_id) : undefined;
+  const loanTo = category === "tambah_modal" || category === "pinjam_usaha" ? bookTo : undefined;
   // Usaha yang hanya dikelola: uang pribadi yang masuk hampir selalu ditagih kembali.
   const loan = !!loanTo && (loanPick ? loanPick === "loan" : isEntrusted(loanTo));
   const tone = kind === "in" ? "text-success" : kind === "out" ? "text-brand" : "text-heading";
@@ -675,7 +677,7 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
           {(() => {
             const tr = TRANSFERS.find((t) => t.key === category);
             const side = (w?: Wallet) => (w === "personal" ? movable.filter((p) => p.wallet === "personal" && (p.own !== false || !!p.book_id)) : movable.filter((p) => p.wallet === w));
-            // Ubah catatan: pinjaman ke buku mana pun yang saya kelola; pengembalian & setoran tetap di buku yang sama.
+            // Ubah catatan: talangan ke buku mana pun yang saya kelola; pengembalian & setoran tetap di buku yang sama.
             const bookOf = (id?: string | null) => pockets.find((p) => p.id === id)?.book_id ?? null;
             const sameBook = (id?: string | null) => pockets.filter((p) => !!p.book_id && p.book_id === bookOf(id));
             const from = category === MOVE.key ? pockets : category === "talangan_kembali" ? sameBook(preset.pocket_id) : category === "pinjam_usaha" || category === "titipan_setor" ? personalPockets : side(tr?.from);
@@ -687,9 +689,9 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
                 <PocketPick label="Ke kantong:" list={to} value={toP} onChange={setToP} always={always} nameOf={nameOf} />
                 {loanTo && (
                   <div className="mt-3">
-                    <p className="mb-1.5 text-xs font-medium text-muted">Uang ini modal atau pinjaman?</p>
+                    <p className="mb-1.5 text-xs font-medium text-muted">Uang ini modal atau talangan?</p>
                     <div className="grid grid-cols-2 gap-2">
-                      {([["capital", "🌱 Modal", "Tidak ditagih kembali"], ["loan", "🤝 Pinjaman", "Nanti diganti ke saya"]] as const).map(([k, t, d]) => (
+                      {([["capital", "🌱 Modal", "Tidak ditagih kembali"], ["loan", "🤝 Talangan", "Nanti diganti ke saya"]] as const).map(([k, t, d]) => (
                         <button key={k} type="button" aria-pressed={loan === (k === "loan")} onClick={() => setLoanPick(k)} className={`rounded-2xl border p-3 text-left transition ${loan === (k === "loan") ? "border-brand bg-brand/5" : "border-line hover:bg-paper"}`}>
                           <span className="block text-sm font-semibold text-heading">{t}</span>
                           <span className="block text-xs text-muted">{d}</span>
@@ -698,6 +700,11 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
                     </div>
                     {loan && <p className="mt-2 rounded-xl bg-gold-soft/40 px-3 py-2 text-xs text-muted">{loanTo.name} berutang ke Anda sebesar ini. Belanja dari kas itu nanti dicatat pakai kantong {loanTo.name}, jadi tidak tertagih dua kali.</p>}
                   </div>
+                )}
+                {category === MOVE.key && bookTo && (
+                  <p className="mt-3 rounded-xl bg-paper px-3 py-2 text-xs text-muted">
+                    Dicatat sebagai pindah dana saja. Kalau uang ini nanti diganti ke Anda, {editMove ? <>jadikan talangan di <b>Uang pribadi saya</b>.</> : <>pilih <b>Tambah modal / top up kas usaha</b>.</>}
+                  </p>
                 )}
               </>
             );

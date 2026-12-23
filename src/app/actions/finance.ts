@@ -158,12 +158,12 @@ async function saveTxRow(_: FormState, formData: FormData): Promise<FormState> {
   }
   if (error && proof && /proof_url/.test(error.message)) return { error: "Simpan bukti aktif setelah SQL 063 dijalankan. Hapus link bukti dulu untuk menyimpan." };
   if (error) return { error: /kantong|buku/i.test(error.message) ? error.message : "Gagal menyimpan. Pastikan SQL tahap 12 sudah dijalankan." };
-  // Top up kas dari uang pribadi sebagai pinjaman (SQL 114). Gagal = batalkan, jangan diam-diam jadi modal.
-  if (kind === "transfer" && formData.get("as_loan") === "1" && tx) {
+  // Top up kas dari uang pribadi sebagai talangan (SQL 114). Hanya untuk tambah modal; pindah antar kantong tetap pindah dana biasa. Gagal = batalkan, jangan diam-diam jadi modal.
+  if (kind === "transfer" && category === "tambah_modal" && formData.get("as_loan") === "1" && tx) {
     const { error: e } = await supabase.rpc("fin_transfer_to_loan", { p_tx: tx.id });
     if (e) {
       await supabase.from("fin_transactions").delete().eq("id", tx.id);
-      return { error: /function|schema cache/i.test(e.message) ? "Pilihan pinjaman aktif setelah SQL 114 dijalankan. Belum ada yang tersimpan." : e.message };
+      return { error: /function|schema cache/i.test(e.message) ? "Pilihan talangan aktif setelah SQL 114 dijalankan. Belum ada yang tersimpan." : e.message };
     }
   }
   if (overlap > 0 && fromPocket) {
@@ -199,7 +199,7 @@ async function updateTx(supabase: Sb, id: string, formData: FormData, kind: TxKi
   const all = await getPockets();
   const chosen = all.find((p) => p.id === String(formData.get("pocket_id") ?? ""));
 
-  // Pindah dana, modal, pinjaman, pengembalian, setoran.
+  // Pindah dana, modal, talangan, pengembalian, setoran.
   if (cur.kind === "transfer" && !cur.link_id) {
     const { error } = await supabase.rpc("fin_tx_edit_move", {
       p_tx: id,
@@ -209,7 +209,7 @@ async function updateTx(supabase: Sb, id: string, formData: FormData, kind: TxKi
       p_detail: newDetail,
       p_from: String(formData.get("pocket_id") ?? "") || null,
       p_to: String(formData.get("to_pocket_id") ?? "") || null,
-      p_loan: formData.get("as_loan") === "1",
+      p_loan: cur.category !== "pindah" && formData.get("as_loan") === "1",
     });
     return error ? { error: editError(error.message) } : { message: "Tersimpan ✓", refresh: true };
   }

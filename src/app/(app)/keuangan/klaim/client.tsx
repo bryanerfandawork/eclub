@@ -6,7 +6,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
 import type { FormState } from "@/app/actions/auth";
 
-/** Top up lama yang tercatat modal: centang, lalu jadikan pinjaman. */
+/** Top up lama yang tercatat modal atau pindah dana: centang, lalu jadikan talangan. */
 export function ModalList({ list }: { list: { id: string; title: string; sub: string; amount: string }[] }) {
   const [state, action] = useActionState<FormState, FormData>(modalToLoan, {});
   return (
@@ -26,7 +26,7 @@ export function ModalList({ list }: { list: { id: string; title: string; sub: st
         ))}
       </ul>
       <FormMessage state={state} />
-      <SubmitButton className="btn-primary mt-3 w-full">Jadikan pinjaman</SubmitButton>
+      <SubmitButton className="btn-primary mt-3 w-full">Jadikan talangan</SubmitButton>
     </form>
   );
 }

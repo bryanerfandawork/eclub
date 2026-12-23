@@ -24,7 +24,7 @@ function ClaimDoc({ input }: { input: ClaimPdfInput }) {
         <View style={{ marginTop: 8 }}>
           <Sum l="Belum diganti dari periode sebelumnya" v={c.opening} />
           <Sum l="Biaya yang dibayar langsung" v={c.cost} />
-          <Sum l="Top up kas (pinjaman)" v={c.topup} />
+          <Sum l="Top up kas (talangan)" v={c.topup} />
           {c.repaid > 0 && <Sum l="Sudah diganti" v={-c.repaid} />}
           {c.capital > 0 && <Sum l="Dijadikan modal (tidak ditagih)" v={-c.capital} />}
           {c.offset > 0 && <Sum l="Dipotong uang usaha yang dipegang" v={-c.offset} />}

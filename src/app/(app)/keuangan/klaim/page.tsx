@@ -79,16 +79,16 @@ export default async function KlaimPage({ searchParams }: { searchParams: Promis
       <section className="card p-5">
         <p className="text-sm text-muted">{book.name} berutang ke Anda</p>
         <p className="mt-1 text-3xl font-bold text-heading">{rupiah(left)}</p>
-        <p className="mt-1 text-xs text-muted">{left > 0 ? "Talangan dan top up pinjaman yang belum diganti sampai hari ini." : "Belum ada talangan atau pinjaman yang menunggu diganti."}</p>
+        <p className="mt-1 text-xs text-muted">{left > 0 ? "Talangan dan top up kas yang belum diganti sampai hari ini." : "Belum ada talangan yang menunggu diganti."}</p>
         {left > 0 && biz.length > 0 && personal.length > 0 && <AdvanceActions key={left} bookId={book.id} left={left} bizPockets={biz} personal={personal} />}
       </section>
       <NetCard bookId={book.id} name={book.name} adv={left} held={held.get(book.id) ?? 0} on={netView.on} canSettle={open} offsets={netView.offsets} />
 
       {modal.length > 0 && (
         <section className="card mt-4 p-5">
-          <h2 className="font-bold text-heading">🌱 Tercatat sebagai modal</h2>
-          <p className="mt-0.5 text-xs text-muted">Uang pribadi ini belum dihitung utang. Kalau sebenarnya akan diganti, centang lalu jadikan pinjaman. Saldo kantong tidak berubah. Jangan centang yang sudah pernah diganti.</p>
-          <ModalList key={modal.length} list={modal.map((t) => ({ id: t.id, title: t.note || "Top up kas", sub: `${tgl(t.date)} · ${t.from} → ${t.to}`, amount: rupiah(t.amount) }))} />
+          <h2 className="font-bold text-heading">🔁 Modal & pindah dana</h2>
+          <p className="mt-0.5 text-xs text-muted">Uang pribadi ini belum dihitung utang. Kalau sebenarnya akan diganti, centang lalu jadikan talangan. Saldo kantong tidak berubah. Jangan centang yang sudah pernah diganti.</p>
+          <ModalList key={modal.length} list={modal.map((t) => ({ id: t.id, title: t.note || (t.move ? "Pindah dana" : "Top up kas"), sub: `${t.move ? "Pindah dana" : "Modal"} · ${tgl(t.date)} · ${t.from} → ${t.to}`, amount: rupiah(t.amount) }))} />
         </section>
       )}
 
@@ -103,7 +103,7 @@ export default async function KlaimPage({ searchParams }: { searchParams: Promis
               {month < thisMonth ? <Link href={href(shift(month, 1))} className="grid h-9 w-9 place-items-center rounded-full hover:bg-paper" aria-label="Bulan berikutnya"><ChevronRight className="h-5 w-5" /></Link> : <span className="w-9" />}
             </div>
             <dl className="mt-3 space-y-1.5 text-sm">
-              {([["Belum diganti dari bulan sebelumnya", c.opening], ["Biaya yang dibayar langsung", c.cost], ["Top up kas (pinjaman)", c.topup], ...(c.repaid ? [["Sudah diganti", -c.repaid]] : []), ...(c.capital ? [["Dijadikan modal (tidak ditagih)", -c.capital]] : []), ...(c.offset ? [["Dipotong uang usaha yang Anda pegang", -c.offset]] : [])] as [string, number][]).map(([l, v]) => (
+              {([["Belum diganti dari bulan sebelumnya", c.opening], ["Biaya yang dibayar langsung", c.cost], ["Top up kas (talangan)", c.topup], ...(c.repaid ? [["Sudah diganti", -c.repaid]] : []), ...(c.capital ? [["Dijadikan modal (tidak ditagih)", -c.capital]] : []), ...(c.offset ? [["Dipotong uang usaha yang Anda pegang", -c.offset]] : [])] as [string, number][]).map(([l, v]) => (
                 <div key={l} className="flex justify-between gap-3"><dt className="text-muted">{l}</dt><dd className="font-semibold whitespace-nowrap text-heading">{rupiah(v)}</dd></div>
               ))}
             </dl>

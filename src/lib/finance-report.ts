@@ -3,7 +3,7 @@ import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 import { todayJakarta } from "./format";
 import { heldBalance, trackedBalance } from "./pockets";
-import { BOOK_EMOJI, catInfo, isAdvance, isFlow, isHold, setEffect, type Tx } from "./finance";
+import { BOOK_EMOJI, catInfo, isAdvance, isFlow, isHold, MOVE, setEffect, type Tx } from "./finance";
 import { getBooks, getCustomCats, getPockets, getViewTxs } from "./finance-server";
 
 const REVENUE = ["penjualan", "jasa", "lain"];
@@ -16,8 +16,10 @@ export function pl(txs: Tx[], set: Set<string> | null) {
   const biz = set ? txs : txs.filter((t) => t.wallet === "business" || t.to_wallet === "business");
   const sum = (f: (t: Tx) => boolean) => biz.filter(f).reduce((s, t) => s + t.amount, 0);
   const eff = (t: Tx) => (set ? setEffect(t, set) : t.wallet === "business" && t.to_wallet !== "business" ? -1 : t.to_wallet === "business" && t.wallet !== "business" ? 1 : 0);
-  const tOut = (t: Tx) => t.kind === "transfer" && !isAdvance(t.category) && !isHold(t.category) && eff(t) < 0;
-  const tIn = (t: Tx) => t.kind === "transfer" && !isAdvance(t.category) && !isHold(t.category) && eff(t) > 0;
+  // Pindah antar kantong dihitung sendiri (moveIn/moveOut): bukan modal, bukan gaji diri.
+  const own = (t: Tx) => t.kind === "transfer" && !isAdvance(t.category) && !isHold(t.category) && t.category !== MOVE.key;
+  const tOut = (t: Tx) => own(t) && eff(t) < 0;
+  const tIn = (t: Tx) => own(t) && eff(t) > 0;
   const revenue = new Map<string, number>();
   const opex = new Map<string, number>();
   for (const t of biz) {
@@ -37,6 +39,8 @@ export function pl(txs: Tx[], set: Set<string> | null) {
     net: rev - cogs - op,
     owner: sum(tOut),
     capitalIn: sum((t) => tIn(t) || (t.kind === "in" && inSet(t) && t.category === "modal")),
+    moveIn: sum((t) => t.kind === "transfer" && t.category === MOVE.key && eff(t) > 0),
+    moveOut: sum((t) => t.kind === "transfer" && t.category === MOVE.key && eff(t) < 0),
     debt: sum((t) => t.kind === "out" && inSet(t) && NON_PL_OUT.includes(t.category)),
     advanceIn: sum((t) => t.kind === "transfer" && (t.category === "talangan" || t.category === "pinjam_usaha") && eff(t) > 0),
     advanceOut: sum((t) => t.kind === "transfer" && t.category === "talangan_kembali" && eff(t) < 0),

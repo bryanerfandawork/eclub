@@ -96,9 +96,11 @@ export default async function LabaRugiPage({ searchParams }: { searchParams: Pro
               <p className="mt-0.5 text-xs text-muted">Tetap tercatat, tapi bukan biaya usaha.</p>
               <Row label="🧑‍💼 Gaji diri sendiri (diambil pemilik)" value={r.owner} sub />
               <Row label="🏦 Modal / pinjaman masuk" value={r.capitalIn} sub />
+              {r.moveIn > 0 && <Row label="🔁 Pindah dana dari luar usaha" value={r.moveIn} sub />}
+              {r.moveOut > 0 && <Row label="🔁 Pindah dana ke luar usaha" value={r.moveOut} sub />}
               <Row label="💳 Cicilan usaha" value={r.debt} sub />
-              {r.advanceIn > 0 && <Row label="🤝 Uang pribadi dipakai usaha (talangan & pinjaman)" value={r.advanceIn} sub />}
-              {r.advanceOut > 0 && <Row label="↩️ Talangan & pinjaman dikembalikan" value={r.advanceOut} sub />}
+              {r.advanceIn > 0 && <Row label="🤝 Uang pribadi dipakai usaha (talangan)" value={r.advanceIn} sub />}
+              {r.advanceOut > 0 && <Row label="↩️ Talangan dikembalikan" value={r.advanceOut} sub />}
               {r.holdOut > 0 && <Row label="📲 Pemasukan yang diterima di uang pribadi" value={r.holdOut} sub />}
               {r.holdIn > 0 && <Row label="🏦 Uang usaha yang sudah disetor" value={r.holdIn} sub />}
             </div>

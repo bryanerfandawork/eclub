@@ -148,7 +148,7 @@ export function catList(w: Wallet, k: "in" | "out", book?: BookKind | null, extr
 
 export const TRANSFERS = [
   { key: "gaji_diri", label: "Gaji diri sendiri", emoji: "🧑‍💼", from: "business" as Wallet, to: "personal" as Wallet, hint: "Ambil uang dari usaha untuk kebutuhan pribadi, tercatat rapi." },
-  { key: "tambah_modal", label: "Tambah modal / top up kas usaha", emoji: "🌱", from: "personal" as Wallet, to: "business" as Wallet, hint: "Masukkan uang pribadi ke kas usaha, sebagai modal atau pinjaman yang nanti diganti." },
+  { key: "tambah_modal", label: "Tambah modal / top up kas usaha", emoji: "🌱", from: "personal" as Wallet, to: "business" as Wallet, hint: "Masukkan uang pribadi ke kas usaha, sebagai modal atau talangan yang nanti diganti." },
 ];
 /** Pindah antar kantong (misal tarik tunai dari ATM, isi saldo e-wallet). Khusus Plus. */
 export const MOVE = { key: "pindah", label: "Pindah antar kantong", emoji: "🔁", hint: "Tarik tunai, setor ke bank, isi saldo e-wallet." };
@@ -156,7 +156,7 @@ export const MOVE = { key: "pindah", label: "Pindah antar kantong", emoji: "🔁
 /** Catatan khusus (talangan, aset & investasi): bukan pemasukan/pengeluaran biasa. */
 export const SPECIAL: Record<string, Cat> = {
   talangan: { key: "talangan", label: "Talangan biaya usaha", emoji: "🤝" },
-  pinjam_usaha: { key: "pinjam_usaha", label: "Top up kas (pinjaman)", emoji: "🤝" },
+  pinjam_usaha: { key: "pinjam_usaha", label: "Top up kas (talangan)", emoji: "🤝" },
   talangan_kembali: { key: "talangan_kembali", label: "Talangan dikembalikan", emoji: "↩️" },
   titipan: { key: "titipan", label: "Uang usaha diterima di kantong pribadi", emoji: "📲" },
   titipan_setor: { key: "titipan_setor", label: "Setor uang usaha", emoji: "🏦" },
@@ -212,7 +212,7 @@ export function setEffect(t: Tx, ids: Set<string>): number {
 
 /** Ringkasan bulan untuk sekumpulan kantong. */
 export function setSummary(txs: Tx[], ids: Set<string>) {
-  let income = 0, expense = 0, transferIn = 0, transferOut = 0, advanceIn = 0, advanceOut = 0, holdIn = 0, holdOut = 0;
+  let income = 0, expense = 0, transferIn = 0, transferOut = 0, moveIn = 0, moveOut = 0, advanceIn = 0, advanceOut = 0, holdIn = 0, holdOut = 0;
   const byCat = new Map<string, number>();
   for (const t of txs) {
     if (t.kind === "transfer" && isHold(t.category)) {
@@ -237,10 +237,16 @@ export function setSummary(txs: Tx[], ids: Set<string>) {
       byCat.set(t.category, (byCat.get(t.category) ?? 0) + t.amount);
     } else if (t.kind === "transfer") {
       const v = setEffect(t, ids);
-      if (v < 0) transferOut -= v;
-      if (v > 0) transferIn += v;
+      // Pindah antar kantong = pindah dana biasa: bukan modal, bukan gaji.
+      if (t.category === MOVE.key) {
+        if (v < 0) moveOut -= v;
+        if (v > 0) moveIn += v;
+      } else {
+        if (v < 0) transferOut -= v;
+        if (v > 0) transferIn += v;
+      }
     }
   }
   const top = [...byCat.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
-  return { income, expense, transferIn, transferOut, advanceIn, advanceOut, holdIn, holdOut, top };
+  return { income, expense, transferIn, transferOut, moveIn, moveOut, advanceIn, advanceOut, holdIn, holdOut, top };
 }

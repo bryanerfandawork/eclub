@@ -757,3 +757,9 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Hak menulis = `ws_is_manager` + `ws_notice_ok` (pemilik Plus). Bila paket pemilik habis, pengumuman tetap bisa dibaca dan dihapus.
 - Lonceng selalu; notifikasi HP hanya untuk Penting atau saat ditekan Ingatkan (paling cepat sejam sekali). `sendNoticeReminders` (cron harian): Penting saja, hari ke-1 dan ke-3 (email + WA bila diizinkan).
 - Kode: `src/lib/notice.ts`, `notice-server.ts`, `actions/notice.ts`, `components/team/notice-board.tsx`. Maks 20 pengumuman aktif per aktivitas. Ikut backup, tidak dipulihkan. Next SQL = 125 (124 = lapor belum selesai).
+
+## Pindah dana vs modal/talangan (24 Des 2026, v0.38.1, tanpa SQL)
+- Pertanyaan "Uang ini modal atau talangan?" hanya muncul di **Tambah modal / top up kas usaha** (`tambah_modal`, `pinjam_usaha`), saat mencatat maupun mengubah. **Pindah antar kantong** (`pindah`) murni pindah dana: `as_loan` diabaikan di server.
+- Laporan: `pl().moveIn/moveOut` dan `setSummary().moveIn/moveOut` memisahkan `pindah` dari modal (`capitalIn`/`transferIn`) dan gaji diri (`owner`/`transferOut`).
+- Istilah: uang pribadi untuk usaha selalu disebut **talangan** (key database tetap `pinjam_usaha`). "Pinjaman" hanya untuk utang sungguhan.
+- `/keuangan/klaim`: kartu "Modal & pindah dana" tetap bisa mengubah catatan lama menjadi talangan (`fin_transfer_to_loan`).

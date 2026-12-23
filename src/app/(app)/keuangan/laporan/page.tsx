@@ -174,7 +174,7 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
                 <Row label="Bersih dari investasi" value={r.cf.invNet} />
               </>
             )}
-            <p className="mt-2 text-sm font-semibold text-heading">Pindah dana, modal & pinjaman</p>
+            <p className="mt-2 text-sm font-semibold text-heading">Pindah dana, modal, talangan & pinjaman</p>
             <Lines list={r.cf.financing} />
             <Row label="Bersih dari pendanaan" value={r.cf.finNet} />
             <div className="mt-2 flex items-center justify-between rounded-xl bg-paper px-4 py-3">
@@ -235,7 +235,7 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
               <>
                 <Row label="Kas & rekening" value={r.scope.balance} sub />
                 {bookHeld > 0 && <Row label="Uang usaha di kantong pribadi (belum disetor)" value={bookHeld} sub />}
-                {bookAdv > 0 && <Row label={r.scope.business ? "Utang ke pengelola/pemilik (talangan & pinjaman)" : "Utang ke anggota (talangan)"} value={-bookAdv} sub />}
+                {bookAdv > 0 && <Row label={r.scope.business ? "Utang ke pengelola/pemilik (talangan)" : "Utang ke anggota (talangan)"} value={-bookAdv} sub />}
                 <div className="mt-2 flex items-center justify-between rounded-xl bg-paper px-4 py-3">
                   <span className="font-bold text-heading">{r.scope.fund ? "Dana titipan yang dikelola" : "Modal bersih"}</span>
                   <span className="text-lg font-bold text-heading">{rupiah(r.scope.balance + bookHeld - bookAdv)}</span>

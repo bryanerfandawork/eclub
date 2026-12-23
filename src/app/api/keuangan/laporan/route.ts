@@ -49,7 +49,7 @@ export async function GET(request: Request) {
   row(cf, "Investasi & aset", null, true);
   lines(cf, r.cf.investing);
   row(cf, "Bersih investasi", r.cf.invNet, true);
-  row(cf, "Pindah dana, modal & pinjaman", null, true);
+  row(cf, "Pindah dana, modal, talangan & pinjaman", null, true);
   lines(cf, r.cf.financing);
   row(cf, "Bersih pendanaan", r.cf.finNet, true);
   row(cf, "Saldo akhir", r.cf.closing, true);
@@ -72,9 +72,11 @@ export async function GET(request: Request) {
     row(ws, "Di luar laba rugi", null, true);
     row(ws, "Gaji diri sendiri (diambil pemilik)", r.pl.owner, false, true);
     row(ws, "Modal / pinjaman masuk", r.pl.capitalIn, false, true);
+    row(ws, "Pindah dana dari luar usaha", r.pl.moveIn, false, true);
+    row(ws, "Pindah dana ke luar usaha", r.pl.moveOut, false, true);
     row(ws, "Cicilan usaha", r.pl.debt, false, true);
-    row(ws, "Uang pribadi dipakai usaha (talangan & pinjaman)", r.pl.advanceIn, false, true);
-    row(ws, "Talangan & pinjaman dikembalikan", r.pl.advanceOut, false, true);
+    row(ws, "Uang pribadi dipakai usaha (talangan)", r.pl.advanceIn, false, true);
+    row(ws, "Talangan dikembalikan", r.pl.advanceOut, false, true);
     row(ws, "Pemasukan diterima di uang pribadi", r.pl.holdOut, false, true);
     row(ws, "Uang usaha disetor", r.pl.holdIn, false, true);
   }
@@ -101,7 +103,7 @@ export async function GET(request: Request) {
     const held = (await getHolds()).get(r.scope.key) ?? 0;
     row(nr, "Kas & rekening", r.scope.balance, false, true);
     if (held > 0) row(nr, "Uang usaha di kantong pribadi (belum disetor)", held, false, true);
-    row(nr, r.scope.business ? "Utang ke pengelola/pemilik (talangan & pinjaman)" : "Utang ke anggota (talangan)", adv, false, true);
+    row(nr, r.scope.business ? "Utang ke pengelola/pemilik (talangan)" : "Utang ke anggota (talangan)", adv, false, true);
     row(nr, r.scope.fund ? "Dana titipan yang dikelola" : "Modal bersih", r.scope.balance + held - adv, true);
     if (r.scope.trackedIds.length) row(nr, "Di luar neraca: hanya dicatat (dipegang orang lain)", r.scope.tracked, false, true);
   }

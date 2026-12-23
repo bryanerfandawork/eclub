@@ -9,7 +9,7 @@ import { todayJakarta } from "./format";
 /**
  * Rekap klaim: uang pribadi saya yang dipakai satu buku (SQL 032/034/114).
  *   cost    = biaya buku yang saya bayar langsung (talangan)
- *   topup   = kas buku yang saya isi sebagai pinjaman
+ *   topup   = kas buku yang saya isi sebagai talangan
  *   repay   = sudah diganti · capital = direlakan jadi modal
  *   offset  = saling melunasi dengan uang usaha yang saya pegang (SQL 119)
  * Belanja dari kas buku TIDAK masuk klaim: uangnya sudah dihitung lewat top up.
@@ -101,13 +101,16 @@ export function buildClaim(advs: Adv[], outs: Tx[], cats: CustomCat[], from: str
   return c;
 }
 
-/** Transfer pribadi ke buku ini yang masih tercatat sebagai modal: bisa dijadikan pinjaman. */
-export async function getModalTransfers(bookId: string): Promise<{ id: string; date: string; amount: number; note: string | null; from: string; to: string }[]> {
-  if (isDemoMode) return [{ id: "demo-m1", date: todayJakarta(-3), amount: 500_000, note: "Top up kas toko", from: "BCA", to: "Kas usaha" }];
+/** Transfer pribadi ke buku ini yang tercatat sebagai modal atau pindah dana biasa: bisa dijadikan talangan. */
+export async function getModalTransfers(bookId: string): Promise<{ id: string; date: string; move: boolean; amount: number; note: string | null; from: string; to: string }[]> {
+  if (isDemoMode) return [
+    { id: "demo-m1", date: todayJakarta(-3), move: false, amount: 500_000, note: "Top up kas toko", from: "BCA", to: "Kas usaha" },
+    { id: "demo-m2", date: todayJakarta(-5), move: true, amount: 200_000, note: null, from: "BCA", to: "Kas usaha" },
+  ];
   const [supabase, me, pockets] = await Promise.all([createClient(), getMe(), getPockets()]);
   const { data } = await supabase
     .from("fin_transactions")
-    .select("id, tx_date, amount, note, pocket_id, to_pocket_id")
+    .select("id, tx_date, category, amount, note, pocket_id, to_pocket_id")
     .eq("book_id", bookId)
     .eq("kind", "transfer")
     .eq("user_id", me.user?.id ?? "")
@@ -115,8 +118,8 @@ export async function getModalTransfers(bookId: string): Promise<{ id: string; d
     .order("tx_date", { ascending: false })
     .limit(300);
   const pk = new Map(pockets.map((p) => [p.id, p]));
-  return ((data ?? []) as { id: string; tx_date: string; amount: number; note: string | null; pocket_id: string | null; to_pocket_id: string | null }[]).flatMap((t) => {
+  return ((data ?? []) as { id: string; tx_date: string; category: string; amount: number; note: string | null; pocket_id: string | null; to_pocket_id: string | null }[]).flatMap((t) => {
     const a = pk.get(t.pocket_id ?? ""), b = pk.get(t.to_pocket_id ?? "");
-    return a && b && !a.book_id && b.book_id === bookId ? [{ id: t.id, date: t.tx_date, amount: Number(t.amount), note: t.note, from: a.name, to: b.name }] : [];
+    return a && b && !a.book_id && b.book_id === bookId ? [{ id: t.id, date: t.tx_date, move: t.category === "pindah", amount: Number(t.amount), note: t.note, from: a.name, to: b.name }] : [];
   });
 }

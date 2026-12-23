@@ -99,7 +99,7 @@ export default async function KekayaanPage() {
       {adv.size > 0 && (
         <section className="card mt-4 p-5">
           <h2 className="font-bold text-heading">🤝 Talangan untuk usaha, keluarga & kas</h2>
-          <p className="mt-0.5 text-xs text-muted">Biaya yang Anda bayar dan top up kas (pinjaman) dari uang pribadi. Buku tersebut berutang ke Anda sebesar ini.</p>
+          <p className="mt-0.5 text-xs text-muted">Biaya yang Anda bayar dan top up kas (talangan) dari uang pribadi. Buku tersebut berutang ke Anda sebesar ini.</p>
           <ul className="mt-3 space-y-4">
             {[...adv.entries()].map(([bookId, left]) => {
               const b = books.find((x) => x.id === bookId);

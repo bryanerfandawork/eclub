@@ -342,7 +342,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
       {book && netView && <NetCard bookId={book.id} name={book.name} adv={adv.get(book.id) ?? 0} held={held.get(book.id) ?? 0} on={netView.on} canSettle={claimLimit !== 0 || isAdmin(acc.role)} offsets={netView.offsets} />}
       {book && bookAdv.length > 0 && (
         <section className="mt-3 rounded-2xl border border-gold/50 bg-gold-soft/40 p-4">
-          <p className="text-sm font-bold text-heading">🤝 Utang {book.name} ke anggota (talangan & pinjaman)</p>
+          <p className="text-sm font-bold text-heading">🤝 Utang {book.name} ke anggota (talangan)</p>
           <p className="text-xs text-muted">Biaya dan top up kas dari uang pribadi anggota yang belum dikembalikan.</p>
           <ul className="mt-2 space-y-1 text-sm">
             {bookAdv.map((a) => (
@@ -467,7 +467,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
               </div>
               {(s.advanceIn > 0 || s.advanceOut > 0) && (
                 <p className="mt-3 text-xs text-muted">
-                  🤝 {w === "business" || book ? `Uang pribadi yang dipakai (talangan & pinjaman): ${rupiah(s.advanceIn)}${s.advanceOut ? ` · sudah dikembalikan: ${rupiah(s.advanceOut)}` : ""}` : `Talangan & pinjaman untuk usaha: ${rupiah(s.advanceOut)}${s.advanceIn ? ` · dikembalikan: ${rupiah(s.advanceIn)}` : ""}`}
+                  🤝 {w === "business" || book ? `Uang pribadi yang dipakai (talangan): ${rupiah(s.advanceIn)}${s.advanceOut ? ` · sudah dikembalikan: ${rupiah(s.advanceOut)}` : ""}` : `Talangan untuk usaha: ${rupiah(s.advanceOut)}${s.advanceIn ? ` · dikembalikan: ${rupiah(s.advanceIn)}` : ""}`}
                 </p>
               )}
               {(s.holdIn > 0 || s.holdOut > 0) && (
@@ -475,12 +475,15 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
                   📲 {book ? `Pemasukan yang diterima di uang pribadi: ${rupiah(s.holdOut)}${s.holdIn ? ` · sudah disetor: ${rupiah(s.holdIn)}` : ""}` : `Uang usaha yang Anda terima di kantong pribadi: ${rupiah(s.holdIn)}${s.holdOut ? ` · disetor ke usaha: ${rupiah(s.holdOut)}` : ""}`}
                 </p>
               )}
+              {(s.moveIn > 0 || s.moveOut > 0) && (
+                <p className="mt-3 text-xs text-muted">🔁 Pindah antar kantong: {[s.moveIn ? `masuk ${rupiah(s.moveIn)}` : "", s.moveOut ? `keluar ${rupiah(s.moveOut)}` : ""].filter(Boolean).join(" · ")}</p>
+              )}
               {(s.transferIn > 0 || s.transferOut > 0) && (
                 <p className="mt-3 text-xs text-muted">
                   {book && book.kind !== "business"
                     ? `Pindah dana keluar: ${rupiah(s.transferOut)}${s.transferIn ? ` · masuk: ${rupiah(s.transferIn)}` : ""}`
                     : w === "business"
-                    ? `Gaji diri sendiri / pindah ke pribadi: ${rupiah(s.transferOut)}${s.transferIn ? ` · modal masuk dari pribadi: ${rupiah(s.transferIn)}` : ""}`
+                    ? `Gaji diri sendiri: ${rupiah(s.transferOut)}${s.transferIn ? ` · modal masuk dari pribadi: ${rupiah(s.transferIn)}` : ""}`
                     : `Dari usaha (gaji diri sendiri): ${rupiah(s.transferIn)}${s.transferOut ? ` · ditambahkan ke modal usaha: ${rupiah(s.transferOut)}` : ""}`}
                 </p>
               )}

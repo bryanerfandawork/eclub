@@ -38,11 +38,11 @@ export async function repayAdvance(_: FormState, fd: FormData): Promise<FormStat
   return { message: "Talangan dikembalikan ✓" };
 }
 
-/** Transfer lama yang tercatat sebagai modal dijadikan pinjaman (SQL 114). */
+/** Transfer lama yang tercatat sebagai modal atau pindah dana dijadikan talangan (SQL 114). */
 export async function modalToLoan(_: FormState, fd: FormData): Promise<FormState> {
   if (isDemoMode) return DEMO;
   const ids = fd.getAll("tx").map(String).filter((x) => /^[0-9a-f-]{36}$/i.test(x)).slice(0, 300);
-  if (!ids.length) return { error: "Centang dulu top up yang mau dijadikan pinjaman." };
+  if (!ids.length) return { error: "Centang dulu top up yang mau dijadikan talangan." };
   const supabase = await createClient();
   let ok = 0;
   let fail = "";
@@ -54,7 +54,7 @@ export async function modalToLoan(_: FormState, fd: FormData): Promise<FormState
   }
   if (ok) refresh();
   if (fail) return { error: ok ? `${ok} berhasil, sisanya gagal: ${fail}` : fail };
-  return { message: `${ok} top up sekarang tercatat sebagai pinjaman ✓` };
+  return { message: `${ok} top up sekarang tercatat sebagai talangan ✓` };
 }
 
 export async function advanceToCapital(_: FormState, fd: FormData): Promise<FormState> {
