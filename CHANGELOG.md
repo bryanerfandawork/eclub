@@ -4,6 +4,9 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.37.0 - 2026-12-23
+- Papan pengumuman di Aktivitas (Ridha, SQL `123_papan_pengumuman.sql`): tabel `ws_notices`, `ws_notice_targets`, `ws_notice_reads`; tampil paling atas di `/tim/[id]`, kartu di Hari ini, lencana di `/tim`. Judul, isi, foto (folder privat `pengumuman`), link, Penting (HP + pengingat hari ke-1 dan ke-3), tanggal berakhir, "Sudah baca", daftar yang belum baca + Ingatkan, dan kirim ke semua tim di bawah (Aktivitas Induk). Fitur `ws_notice`: Gratis 0 (membaca saja), Plus tanpa batas mengikuti pemilik aktivitas, Pro AI ditambah `/api/ai/pengumuman` (1 kredit).
+
 ## 0.36.0 - 2026-12-23
 - Laporan uang tim banyak item (Ridha, SQL `122_laporan_uang.sql`, setelah 121): satu form banyak baris masuk/keluar (`team/money-rows.tsx`) di Pekerjaan Selesai, kartu uang tugas, dan halaman baru `/tim/[id]/uang` (tanpa tugas, tanggal bisa mundur 60 hari). Semua item menunggu ACC: QRIS oleh pemegang rekening, kantong usaha oleh pemilik/pengelola buku. Bawaan menyala untuk uang dari tugas, bisa dimatikan (`ws_fin_links.need_acc`). Per item: ACC, minta revisi (pelapor memperbaiki dan mengajukan lagi), batalkan (alasan wajib, bisa minta persetujuan pembuat laporan; yang sudah disetor harus dibereskan dulu). Item yang dibatalkan tetap ada di riwayat. Paket tetap mengikuti `ws_money`.
 

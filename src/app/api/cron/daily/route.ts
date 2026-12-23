@@ -1,4 +1,5 @@
 import { sendFollowupReminders } from "@/lib/followup-server";
+import { sendNoticeReminders } from "@/lib/notice-server";
 import { sendMoneyReminders } from "@/lib/ws-money-remind";
 import { payAutoFor } from "@/lib/payments/mutasiku";
 import { NextResponse } from "next/server";
@@ -137,6 +138,12 @@ export async function GET(request: Request) {
     await sendFollowupReminders(admin, today);
   } catch (e) {
     console.error("tindak lanjut", e);
+  }
+  // Pengumuman Penting yang belum dibaca (SQL 123): hari ke-1 dan ke-3.
+  try {
+    await sendNoticeReminders(admin);
+  } catch (e) {
+    console.error("pengumuman", e);
   }
   // Uang QRIS menunggu ACC pemegang rekening (SQL 121): diingatkan di hari ke-1, 3, dan 7.
   try {
