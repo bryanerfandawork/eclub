@@ -8,6 +8,7 @@ import { getMe } from "@/lib/me";
 import { couponInfo, getSettings } from "@/lib/plans";
 import { SEBUTAN_AFFILIATE } from "@/lib/sebutan";
 import { isDemoMode } from "@/lib/supabase/config";
+import { waGroupsOn } from "@/lib/wa-group";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +39,7 @@ export default async function AjakTumbuhPage() {
   const paid = coupon.after(yearly);
   const earn = Math.floor((paid * rate) / 100);
   const backAt = earn > 0 ? Math.ceil(paid / earn) : 0;
-  const waGroup = String(s.wa_groups_on ?? "").includes("affiliate");
+  const waGroup = waGroupsOn(s).includes("affiliate");
   const plans: CalcPlan[] = [
     { key: "py", label: "Plus 1 tahun", paid },
     { key: "pm", label: "Plus 1 bulan", paid: paidOf("plus_price_monthly") },

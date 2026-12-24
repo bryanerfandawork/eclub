@@ -7,6 +7,8 @@ import { MemberCard } from "@/components/member-card";
 import { getMemberCard } from "@/lib/member";
 import { aiConfigured } from "@/lib/ai";
 import { PlanBadge } from "@/components/plan-badge";
+import { WaGroupSlot } from "@/components/wa-group-slot";
+import { SEBUTAN_MEMBER } from "@/lib/sebutan";
 import { getAccount, getSettings, isAdmin, communityWaUrl, waInboxNumber, canUseWaAssistant } from "@/lib/plans";
 import { WaInboxCard } from "@/components/wa-inbox-card";
 import { signOut } from "@/app/actions/auth";
@@ -74,6 +76,7 @@ export default async function ProfilePage() {
           <div className="mt-4 flex justify-center">
             <PlanBadge plan={account.tier} />
           </div>
+          {account.plan === "plus" && <p className="mt-1.5 text-xs font-semibold text-muted">🌱 Member {SEBUTAN_MEMBER}</p>}
           <div className="mt-5 space-y-2 border-t border-line pt-4">
             <Link href="/paket" className="btn-ghost w-full">
               <Crown className="h-4 w-4 text-gold" /> {account.plan === "plus" ? "Paket saya" : ai ? "Upgrade paket" : "Upgrade ke Plus"}
@@ -88,6 +91,7 @@ export default async function ProfilePage() {
                 <Sparkles className="h-4 w-4 text-gold" /> Buka Asisten Pro AI
               </Link>
             )}
+            <WaGroupSlot kind="member" />
             {communityWaUrl(settings) && (
               <a href={communityWaUrl(settings)!} target="_blank" rel="noopener noreferrer" className="btn-ghost w-full">
                 <MessageCircle className="h-4 w-4 text-success" /> Gabung grup WhatsApp EClub

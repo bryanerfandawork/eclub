@@ -14,6 +14,7 @@ import { Logo } from "@/components/logo";
 import { SEF_PHASES, SEF_STEPS, SPARK } from "@/lib/sef";
 import { trialConfig } from "@/lib/trial";
 import { payAuto, payCopy } from "@/lib/payments/mutasiku";
+import { WA_GROUP, waGroupsOn } from "@/lib/wa-group";
 import { communityWaUrl, couponInfo, DEFAULT_FEATURES, getFeatures, getSettings, limitFor, visibleFeatures } from "@/lib/plans";
 import { PRO_PERKS } from "@/lib/pro-ai";
 import { listTestimonials } from "@/lib/testimonials";
@@ -246,6 +247,7 @@ export default async function Home() {
     "9 ide income personal & kelas khusus Plus + sertifikat",
     "Harga khusus mentoring & event",
     `Kupon pribadi: teman hemat ${couponOff}%, Anda dapat bagi hasil ${rate}%`,
+    ...(waGroupsOn(settings).includes("member") ? [`Grup WhatsApp khusus ${WA_GROUP.member.name}: bertanya & saling menyemangati bersama member lain`] : []),
     "Bantuan prioritas lewat WhatsApp",
   ];
 

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { Crown, Gift, Hourglass, Lock, Network, Users, Wallet } from "lucide-react";
 import { PageHeader } from "@/components/ui";
+import { WaGroupSlot } from "@/components/wa-group-slot";
 import { getAffiliate, getAffiliateBoard, PRODUCT_LABEL } from "@/lib/affiliate";
 import { rupiah, tanggal } from "@/lib/format";
 import { getAccount, getSettings, isAdmin } from "@/lib/plans";
@@ -70,6 +71,7 @@ export default async function AffiliatePage() {
   return (
     <>
       <PageHeader eyebrow="Program affiliate" title="Ajak teman, bertumbuh bersama" desc={`Bagi hasil ${rate}% dari setiap pembelian teman yang bergabung lewat link Anda${r2 > 0 ? `, plus bonus jaringan ${r2}%${r3 > 0 ? ` dan ${r3}%` : ""} saat teman Anda ikut berbagi` : ""}.`} />
+      <WaGroupSlot kind="affiliate" className="mb-4" />
 
       {!eligible ? (
         <div className="space-y-5">

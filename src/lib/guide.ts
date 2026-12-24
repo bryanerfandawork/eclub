@@ -7,6 +7,8 @@
  * Saat fitur berubah, perbarui juga artikel di sini (dan buku panduan PDF).
  */
 
+import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
+
 export type GuidePlan = "free" | "plus" | "pro" | "mix";
 
 export type GuideSection = { id: string; title: string; emoji: string; blurb: string };
@@ -373,6 +375,13 @@ export const GUIDE: GuideArticle[] = [
     steps: ["Event & Mentoring: pilih jadwal lalu daftar.", "Komunitas: buka Taman Tumbuh › Ruang diskusi member (di atas ajakan komisi) untuk melihat obrolan terbaru, lalu tekan Tulis cerita untuk berbagi cerita atau pertanyaan.", "Gabung grup WhatsApp komunitas dari halaman Komunitas."],
     tip: "Plus & Pro AI mendapat harga khusus mentoring dan event.",
     kw: "event webinar mentoring coaching komunitas grup gathering",
+  },
+  {
+    id: "grup-wa", section: "belajar", title: `Grup WhatsApp ${SEBUTAN_MEMBER} & ${SEBUTAN_AFFILIATE}`, plan: "plus", href: "/komunitas",
+    summary: `Grup khusus: ${SEBUTAN_MEMBER} untuk member Plus dan Pro AI, ${SEBUTAN_AFFILIATE} untuk yang ikut program affiliate.`,
+    steps: ["Link grup member dikirim lewat WhatsApp setelah pembayaran, dan muncul sebagai ajakan di aplikasi.", "Tekan Gabung grup, lalu kembali ke EClub dan tekan Sudah bergabung supaya ajakannya tidak muncul lagi.", "Link grup affiliate ada di menu Ajak Teman · Komisi.", "Terlewat? Buka Profil atau Komunitas, linknya selalu ada di sana."],
+    tip: "Langganan berhenti? Anda masih bisa di grup selama masa tenggang, dan bisa bergabung lagi begitu aktif. Komunitas WhatsApp umum terbuka untuk semua.",
+    kw: "grup whatsapp wa group gabung link teman sobat tumbuh affiliate member khusus keluar dikeluarkan masa tenggang",
   },
   // ---------- Aktivitas ----------
   {

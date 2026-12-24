@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Check, Crown, Lock, Sparkles } from "lucide-react";
+import { WA_GROUP, waGroupsOn } from "@/lib/wa-group";
 import { PageHeader } from "@/components/ui";
 import { TrialCard } from "@/components/trial-card";
 import { getTrial } from "@/lib/trial";
@@ -102,6 +103,7 @@ export default async function FiturPlusPage() {
         ["☁️", "Backup otomatis ke Google Drive", "Semua data tersimpan sendiri sebagai Excel rapi di Drive Anda setiap hari, minggu, atau bulan, saat Anda tidur. Catatan lama tidak pernah dihapus selama berlangganan. Gratis: backup manual kapan saja.", "/backup#otomatis"],
         ["✨", "Mimpi & kebiasaan tetap tanpa batas", "Semua tantangan yang selesai bisa menjadi kebiasaan tetap.", "/goals/baru"],
         ["📄", "CV Saya", "CV rapi dari perjalanan Anda, siap dibagikan.", "/profile/cv"],
+        ...(waGroupsOn(settings).includes("member") ? [["🌱", `Grup WhatsApp ${WA_GROUP.member.name}`, "Grup khusus member Plus dan Pro AI: bertanya, saling menyemangati, dan tahu kabar baru lebih dulu. Gratis: komunitas umum.", "/komunitas"] as Item] : []),
         ["🎁", "Ajak teman, dapat komisi", `Dapat ${share.rate}% dari setiap pembelian teman Anda, dan lihat peringkat Anda di papan.`, "/affiliate"],
       ],
     },

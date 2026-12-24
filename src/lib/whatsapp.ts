@@ -2,6 +2,7 @@ import { payAutoFor } from "@/lib/payments/mutasiku";
 import "server-only";
 import { createAdminClient } from "./supabase/admin";
 import { rupiah } from "./format";
+import { waGroupInviteText } from "./wa-group-server";
 
 /** Ubah 08xx / +628xx / 628xx menjadi 628xx. null jika tidak valid. */
 export function normalizeWa(input: string): string | null {
@@ -34,14 +35,16 @@ export async function notifyOrderPaid(orderId: string) {
   try {
     const admin = createAdminClient();
     if (!admin || !waConfigured()) return;
-    const { data: order } = await admin.from("orders").select("user_id, title, amount, status").eq("id", orderId).maybeSingle();
+    const { data: order } = await admin.from("orders").select("user_id, title, amount, status, product").eq("id", orderId).maybeSingle();
     if (!order || order.status !== "paid") return;
     const { data: p } = await admin.from("profiles").select("full_name, whatsapp").eq("id", order.user_id).maybeSingle();
     if (!p?.whatsapp) return; // notifikasi transaksi: cukup nomor tersimpan
     const name = (p.full_name || "Sahabat").split(" ")[0];
+    // Paket Plus / Pro AI: sertakan link grup khusus (SQL 129), kecuali sudah bergabung.
+    const group = String(order.product).startsWith("plus") ? await waGroupInviteText(admin, order.user_id, "member").catch(() => "") : "";
     const ok = await sendWa(
       p.whatsapp,
-      `Halo ${name}, pembayaran ${rupiah(order.amount)} untuk *${order.title}* sudah kami terima. Terima kasih! ✅\n\nAkses Anda sudah aktif: ${SITE()}/dashboard`,
+      `Halo ${name}, pembayaran ${rupiah(order.amount)} untuk *${order.title}* sudah kami terima. Terima kasih! ✅\n\nAkses Anda sudah aktif: ${SITE()}/dashboard${group}`,
     );
     await admin.from("notification_log").insert({ user_id: order.user_id, kind: "payment", status: ok ? "sent" : "failed" });
   } catch (e) {
@@ -108,7 +111,8 @@ export async function notifyCommission(orderId: string) {
       const name = (p.full_name || "Sahabat").split(" ")[0];
       const lvl = Number(c.level ?? 1);
       const what = lvl > 1 ? `bonus jaringan tingkat ${lvl} *${idr(Number(c.amount))}* (teman dari teman Anda membeli)` : `komisi affiliate baru *${idr(Number(c.amount))}* dari orang yang Anda ajak`;
-      await sendWa(p.whatsapp, `Selamat ${name}! 🎉 Ada ${what}. Bisa dicairkan mulai ${new Date(c.available_at).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}.\n\nLihat: ${SITE()}/affiliate`);
+      const group = lvl === 1 ? await waGroupInviteText(admin, c.referrer_id, "affiliate", true).catch(() => "") : "";
+      await sendWa(p.whatsapp, `Selamat ${name}! 🎉 Ada ${what}. Bisa dicairkan mulai ${new Date(c.available_at).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}.\n\nLihat: ${SITE()}/affiliate${group}`);
     }
   } catch (e) {
     console.error("notifyCommission", e);

@@ -1,6 +1,7 @@
 import { sendFollowupReminders } from "@/lib/followup-server";
 import { sendUnfinishedReminders } from "@/lib/unfinished-server";
 import { sendNoticeReminders } from "@/lib/notice-server";
+import { sendWaGroupReminders } from "@/lib/wa-group-server";
 import { sendMoneyReminders } from "@/lib/ws-money-remind";
 import { payAutoFor } from "@/lib/payments/mutasiku";
 import { NextResponse } from "next/server";
@@ -316,6 +317,13 @@ export async function GET(request: Request) {
     await admin.from("notification_log").insert({ user_id: u.id, kind, status: ok ? "sent" : "failed" });
     if (ok) sent++;
     await new Promise((r) => setTimeout(r, 700));
+  }
+
+  // Anggota grup WA khusus yang langganannya habis (SQL 129): diajak aktif lagi selama masa tenggang.
+  try {
+    sent += await sendWaGroupReminders(admin, Math.min(10, MAX_PER_RUN - sent), coupon, sendWa);
+  } catch (e) {
+    console.error("grup wa", e);
   }
 
   // Pengingat jadwal mentoring & event yang berlangsung dalam 24 jam ke depan (sekali saja).
