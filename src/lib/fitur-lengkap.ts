@@ -209,7 +209,7 @@ export const FITUR_SECTIONS: FSection[] = [
       { t: "Talangan, pinjaman & modal usaha", d: "Belanja usaha pakai uang pribadi jadi talangan. Mengisi kas usaha? Pilih pinjaman (harus dikembalikan) atau modal. Semuanya otomatis masuk Tagihan & Piutang dan Kekayaan bersih. Pemasukan usaha di rekening pribadi bisa disetor ke usaha.", tier: "Gratis" },
       { t: "Ringkasan buku usaha & kas", d: "Uang masuk, keluar, saldo, modal, utang, dan piutang dalam satu halaman. Ketuk angkanya, catatannya terbuka. Gratis bulan ini, Plus semua periode dan rincian per orang.", tier: "Gratis + Plus", baru: true },
       { t: "Hitung gabungan uang pribadi & usaha", d: "Uang pribadi di usaha dan uang usaha di rekening pribadi dihitung bersama: masih kurang atau sisa berapa. Selisihnya gratis, melunasi keduanya sekali tekan di Plus.", tier: "Gratis + Plus", baru: true },
-      { t: "Rekap klaim uang pribadi", d: "Sering nombok atau meminjamkan uang ke kas kantor? Rincian per bulan siap ditagihkan ke pemilik usaha lewat PDF atau WhatsApp, tanpa tertagih dua kali.", tier: "Plus", baru: true },
+      { t: "Rekap klaim uang pribadi", d: "Sering nombok atau meminjamkan uang ke kas kantor? Rincian per bulan siap ditagihkan ke pemilik usaha lewat PDF atau WhatsApp, tanpa tertagih dua kali. Salah jenis? Centang beberapa, ganti sekaligus.", tier: "Plus", baru: true },
       { t: "Tagihan, cicilan & piutang", d: "Diingatkan sebelum jatuh tempo, lengkap dengan grafik 6 bulan.", tier: "Gratis + Plus" },
       { t: "Kas bersama", d: "Kas kantor, RT, arisan, infaq masjid: beberapa orang mencatat di buku yang sama.", tier: "Plus" },
       { t: "Kekayaan bersih", d: "Emas, saham, kripto, properti dikurangi utang. Lihat kekayaan Anda tumbuh tiap bulan.", tier: "Plus" },

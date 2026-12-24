@@ -13,7 +13,7 @@ import { getAdvanceParts, getAdvances, getHolds, getNetView } from "@/lib/networ
 import { getAccount, getLimit, isAdmin } from "@/lib/plans";
 import { safeHref } from "@/lib/safe-path";
 import { AdvanceActions } from "../kekayaan/client";
-import { ReturnCapital, TransferList } from "./client";
+import { OwnList, ReturnCapital, type OwnRow } from "./client";
 
 export const metadata = { title: "Rekap klaim" };
 
@@ -49,6 +49,8 @@ export default async function KlaimPage({ searchParams }: { searchParams: Promis
   const netLine = c && c.held !== null ? { held: c.held, label: c.closing >= c.held ? "Selisih yang perlu dikembalikan" : `Sisa uang ${book.name} di saya`, value: Math.abs(c.closing - c.held) } : null;
   const biz = pockets.filter((p) => p.book_id === book.id).map((p) => ({ id: p.id, name: pocketName(p), balance: p.balance }));
   const personal = pockets.filter((p) => !p.book_id && p.own !== false && p.wallet === "personal").map((p) => ({ id: p.id, name: p.name, balance: p.balance }));
+  // Dipakai semua daftar "Ubah jenis catatan" untuk menunjukkan akibatnya sebelum disimpan.
+  const own = { debt: left, capital: modal.mine, business: book.kind === "business", outside: !book.mine || !!book.managed || book.kind !== "business" };
   const href = (m: string, b = book.id) => `/keuangan/klaim?b=${b}${m !== thisMonth ? `&m=${m}` : ""}`;
   const text = c
     ? [
@@ -109,25 +111,8 @@ export default async function KlaimPage({ searchParams }: { searchParams: Promis
                   ))}
                 </dl>
               )}
-              <ul className="mt-2 max-h-80 divide-y divide-line overflow-y-auto">
-                {modal.rows.map((t) => (
-                  <li key={t.id} className="flex items-start justify-between gap-3 py-2.5 text-sm">
-                    <span className="min-w-0">
-                      <span className="block font-semibold break-words text-heading">{t.note || (t.kind === "out" ? "Modal dikembalikan" : t.kind === "from_debt" ? "Talangan/pinjaman dijadikan modal" : "Modal masuk")}</span>
-                      <span className="block text-xs text-muted">{t.who} · {tgl(t.date)}{t.route && ` · ${t.route}`}</span>
-                    </span>
-                    <b className={`whitespace-nowrap ${t.kind === "out" ? "text-danger" : "text-success"}`}>{t.kind === "out" ? "−" : "+"}{rupiah(t.amount)}</b>
-                  </li>
-                ))}
-              </ul>
+              <OwnList {...own} rows={modal.rows.map((t): OwnRow => ({ id: t.id, tx: t.tx ? t.id : null, now: t.mine && t.kind === "in" ? "capital" : "fixed", title: t.note || (t.kind === "out" ? "Modal dikembalikan" : t.kind === "from_debt" ? "Talangan/pinjaman dijadikan modal" : "Modal masuk"), sub: `${t.who} · ${tgl(t.date)}${t.route && ` · ${t.route}`}`, amount: t.amount, minus: t.kind === "out" }))} />
               {modal.mine > 0 && biz.length > 0 && personal.length > 0 && <ReturnCapital key={modal.mine} bookId={book.id} left={modal.mine} bizPockets={biz} personal={personal} />}
-              {modal.rows.some((t) => t.mine && t.kind === "in") && (
-                <details className="mt-3 text-sm">
-                  <summary className="cursor-pointer text-xs font-semibold text-brand">Salah catat? Jadikan pinjaman</summary>
-                  <p className="mt-1 text-xs text-muted">Centang modal yang sebenarnya harus dikembalikan usaha. Saldo kantong tidak berubah.</p>
-                  <TransferList key={modal.rows.length} capital={false} list={modal.rows.filter((t) => t.mine && t.kind === "in").map((t) => ({ id: t.id, title: t.note || "Modal masuk", sub: `${tgl(t.date)} · ${t.route}`, amount: rupiah(t.amount) }))} />
-                </details>
-              )}
             </>
           )}
         </section>
@@ -136,8 +121,8 @@ export default async function KlaimPage({ searchParams }: { searchParams: Promis
       {modal.moves.length > 0 && (
         <section className="card mt-4 p-5">
           <h2 className="font-bold text-heading">🔁 Pindah dana dari uang pribadi</h2>
-          <p className="mt-0.5 text-xs text-muted">Hanya tercatat pindah, belum dihitung modal atau pinjaman. Kalau perlu, centang lalu pilih. Saldo kantong tidak berubah. Jangan centang yang sudah pernah dikembalikan.</p>
-          <TransferList key={modal.moves.length} capital={book.kind === "business"} list={modal.moves.map((t) => ({ id: t.id, title: t.note || "Pindah dana", sub: `${tgl(t.date)} · ${t.route}`, amount: rupiah(t.amount) }))} />
+          <p className="mt-0.5 text-xs text-muted">Tidak ditagih dan bukan modal. Kalau memang hanya pindah dana, biarkan saja.</p>
+          <OwnList {...own} rows={modal.moves.map((t): OwnRow => ({ id: t.id, tx: t.id, now: "move", title: t.note || "Pindah dana", sub: `${tgl(t.date)} · ${t.route}`, amount: t.amount }))} />
         </section>
       )}
 
@@ -167,21 +152,7 @@ export default async function KlaimPage({ searchParams }: { searchParams: Promis
               </dl>
             )}
             {c.rows.length > 0 ? (
-              <ul className="mt-3 divide-y divide-line">
-                {c.rows.map((r) => {
-                  const minus = isMinus(r.kind);
-                  const proof = r.proof ? safeHref(r.proof) : null;
-                  return (
-                    <li key={r.id} className="flex items-start justify-between gap-3 py-2.5 text-sm">
-                      <span className="min-w-0">
-                        <span className="block font-semibold break-words text-heading">{r.title}</span>
-                        <span className="text-xs text-muted">{tgl(r.date)} · {r.cat}{proof && <> · <a href={proof} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand">📎 Bukti</a></>}</span>
-                      </span>
-                      <b className={`whitespace-nowrap ${minus ? "text-success" : "text-heading"}`}>{minus ? "−" : ""}{rupiah(r.amount)}</b>
-                    </li>
-                  );
-                })}
-              </ul>
+              <OwnList {...own} rows={c.rows.map((r): OwnRow => ({ id: r.id, tx: r.tx, now: r.kind === "cost" || r.kind === "loan" ? r.kind : "fixed", title: r.title, sub: `${tgl(r.date)} · ${r.kind === "cost" && r.cat !== "Talangan" ? `Talangan · ${r.cat}` : r.cat}`, proof: r.proof ? safeHref(r.proof) : null, amount: r.amount, minus: isMinus(r.kind) }))} />
             ) : (
               <p className="mt-3 text-sm text-muted">Tidak ada catatan di bulan ini.</p>
             )}

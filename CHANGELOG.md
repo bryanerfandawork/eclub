@@ -4,6 +4,9 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.41.0 - 2026-12-25
+- Ganti jenis uang pribadi di usaha dari `/keuangan/klaim` (Ridha, SQL `127_ubah_jenis_uang_pribadi.sql`): RPC `fin_set_own_kind(p_txs, p_to)` untuk talangan, pinjaman, modal, dan pindah dana, banyak sekaligus dan batal semua bila satu gagal. Talangan dilepas dari pengeluarannya: pengeluaran tetap, transfernya berganti kategori, saldo tidak berubah. `OwnList` menampilkan akibat ke utang, modal, dan kekayaan sebelum disimpan. Gratis untuk catatan modal dan pindah dana; rekap klaim tetap Plus dan Pro AI.
+
 ## 0.40.0 - 2026-12-24
 - Talangan, pinjaman, modal (SQL `126_talangan_pinjaman_modal.sql`): talangan = pengeluaran buku yang dibayar kantong pribadi; pinjaman = `pinjam_usaha`; modal = `tambah_modal`, bisa dikembalikan (`modal_kembali`, aksi `returnCapital`). Pembagian sisa talangan/pinjaman FIFO di `lib/advance-split.ts`. Catatan modal per orang di `/keuangan/klaim#modal` (`getCapitalLog`). Modal ikut Kekayaan bersih; di usaha sendiri sebesar uang yang masih ada, dan modal partner/investor tidak dihitung milik sendiri (`lib/equity.ts`). `pindah` murni pindah dana (`moveIn`/`moveOut`).
 - Ringkasan buku `/keuangan/ringkasan` (`getBookSummary`): masuk/keluar dihitung selama periode, saldo/modal/utang/piutang posisi akhir periode, tiap angka membuka catatannya. Gratis bulan ini (total), Plus dan Pro AI semua periode, rincian per orang, dan cetak. Riwayat, laba rugi, grafik, arus kas, dan laporan Bisnisku mengambil catatan per halaman (`pocketTxs`), tidak lagi terpotong 800–1.000 baris.

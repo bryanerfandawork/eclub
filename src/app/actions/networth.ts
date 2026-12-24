@@ -6,7 +6,6 @@ import { createClient } from "@/lib/supabase/server";
 import { getAccount, getLimit, isAdmin } from "@/lib/plans";
 import { getBooks, getPockets } from "@/lib/finance-server";
 import { getCapital } from "@/lib/networth-server";
-import { getMe } from "@/lib/me";
 import { KINDS, type AssetKind } from "@/lib/networth";
 import type { FormState } from "./auth";
 
@@ -40,31 +39,19 @@ export async function repayAdvance(_: FormState, fd: FormData): Promise<FormStat
   return { message: "Uang Anda dikembalikan ✓" };
 }
 
-/** Pindah dana / modal lama dijadikan pinjaman (SQL 114), atau pindah dana dijadikan modal. Saldo tidak berubah. */
-export async function markTransfer(_: FormState, fd: FormData): Promise<FormState> {
+/** Ganti jenis uang pribadi di usaha: talangan / pinjaman / modal / pindah dana saja (SQL 127). Saldo dan biaya usaha tidak berubah. */
+export async function setOwnKind(_: FormState, fd: FormData): Promise<FormState> {
   if (isDemoMode) return DEMO;
   const ids = fd.getAll("tx").map(String).filter((x) => /^[0-9a-f-]{36}$/i.test(x)).slice(0, 300);
-  const loan = fd.get("to") !== "capital";
+  const to = String(fd.get("to") ?? "");
+  const label = ({ loan: "pinjaman", capital: "modal", move: "pindah dana saja" } as Record<string, string>)[to];
   if (!ids.length) return { error: "Centang dulu catatannya." };
+  if (!label) return { error: "Pilih dulu mau dijadikan apa." };
   const supabase = await createClient();
-  if (!loan) {
-    const me = await getMe();
-    const { data, error } = await supabase.from("fin_transactions").update({ category: "tambah_modal" }).in("id", ids).eq("user_id", me.user?.id ?? "").eq("kind", "transfer").eq("category", "pindah").eq("wallet", "personal").eq("to_wallet", "business").select("id");
-    if (error || !data?.length) return { error: "Belum ada yang berubah. Modal hanya untuk uang pribadi Anda yang masuk ke kas usaha." };
-    refresh();
-    return { message: `${data.length} catatan sekarang menjadi modal ✓` };
-  }
-  let ok = 0;
-  let fail = "";
-  for (const id of ids) {
-    const { error } = await supabase.rpc("fin_transfer_to_loan", { p_tx: id });
-    if (!error) ok++;
-    else fail = /function|schema cache/i.test(error.message) ? "Fitur ini aktif setelah SQL 114 dijalankan." : error.message;
-    if (error && !ok) break;
-  }
-  if (ok) refresh();
-  if (fail) return { error: ok ? `${ok} berhasil, sisanya gagal: ${fail}` : fail };
-  return { message: `${ok} catatan sekarang menjadi pinjaman ✓` };
+  const { data, error } = await supabase.rpc("fin_set_own_kind", { p_txs: ids, p_to: to });
+  if (error) return { error: /could not find the function|schema cache/i.test(error.message) ? "Fitur ini aktif setelah SQL 127 dijalankan." : error.message };
+  refresh();
+  return { message: `${Number(data) || 0} catatan sekarang menjadi ${label} ✓` };
 }
 
 /** Kembalikan modal: uang pindah dari kas usaha ke kantong pribadi pemberi modal. Bukan biaya usaha, bukan pemasukan pribadi. */
