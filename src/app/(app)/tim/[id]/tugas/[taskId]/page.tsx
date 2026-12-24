@@ -30,8 +30,9 @@ import { AddFollowupForm, FollowupList } from "@/components/team/followup";
 import { followupMode, getTaskFollowups } from "@/lib/followup-server";
 import { UnfinishedForm } from "@/components/team/unfinished-form";
 import { UnfinishedHistory } from "@/components/team/unfinished";
-import { getTaskReports, getUnfinishedQueue, unfinishedMode } from "@/lib/unfinished-server";
-import { covered } from "@/lib/unfinished";
+import { PointsReport, type PointsSetup } from "@/components/team/points-form";
+import { getTaskReports, getUnfinishedQueue, nextRoutine, pointsMode, unfinishedMode } from "@/lib/unfinished-server";
+import { CARRY_ALERT, POINT, covered, pointResultText } from "@/lib/unfinished";
 import { moneyCats, moneyOn } from "@/lib/ws-money";
 import { getTaskMoney, getWsMoney, managesBook } from "@/lib/ws-money-server";
 import { getTaskLogs } from "@/lib/worktime-server";
@@ -66,7 +67,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   // Kecepatan (14 Des): semua data tambahan diambil bersamaan, bukan satu per satu.
   const manage0 = canManage(role);
   const canAct0 = manage0 || onTask(t, me);
-  const [money, moneyAll, tplsRaw, canAccRaw, accTask, logs, agendaLeft, prod, fuMode, followups, unMode, reports, unQueue] = await Promise.all([
+  const [money, moneyAll, tplsRaw, canAccRaw, accTask, logs, agendaLeft, prod, fuMode, followups, unMode, reports, unQueue, ptMode, nextRun] = await Promise.all([
     getWsMoney(id),
     getTaskMoney(t.id),
     canAct0 && taskItems ? getTemplates(id, "checklist") : Promise.resolve(null),
@@ -80,6 +81,8 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
     unfinishedMode(ws),
     getTaskReports(t.id),
     getUnfinishedQueue(),
+    pointsMode(ws),
+    nextRoutine(t.status === "open" ? t.repeat_id : null, today),
   ]);
   const moneyActive = moneyOn(money);
   const moneyRecords = money ? moneyAll : [];
@@ -113,7 +116,9 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   // Checklist bergrup (SQL 065): judul grup tidak dihitung; tugas selesai saat semua poin dicentang.
   const points = taskItems ? checkable(taskItems) : [];
   const pointsDone = points.filter((i) => i.done).length;
-  const left = points.length - pointsDone;
+  // Poin yang sudah diberi status (dilanjut, tidak dikerjakan, dst; SQL 125) tidak menahan tugasnya selesai.
+  const settled = points.filter((i) => !i.done && !!i.outcome).length;
+  const left = points.length - pointsDone - settled;
   const groups = taskItems ? groupItems(taskItems) : [];
   // ACC atasan (SQL 066).
   const review = t.status === "review";
@@ -136,9 +141,13 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   // Lapor belum selesai (SQL 124): untuk yang mengerjakan, selama tugasnya berjalan dan belum dilaporkan.
   const lateDays = rule?.late_days ?? ws.late_days ?? 1;
   const myReport = reports.find((r) => r.user_id === me);
-  const canReport = t.status === "open" && !t.archived && !solo && (mine || !t.assignee_id) && t.plan_date <= today && (points.length === 0 || left > 0);
+  const canReport = t.status === "open" && !t.archived && (!solo || left > 0) && (mine || !t.assignee_id) && t.plan_date <= today && (points.length === 0 || left > 0);
   const reported = canReport && covered(myReport, t.plan_date, today);
-  const showReport = unMode === "on" && canReport;
+  // Status per poin (SQL 125): dipakai saat Pekerjaan Selesai dan saat waktu kerja habis.
+  const perPoint = ptMode === "on" && left > 0 && t.status === "open" && !t.archived && t.plan_date <= today;
+  // Tugas rutin yang sudah dikerjakan sebagian langsung ditutup lewat Pekerjaan Selesai: sisanya masuk jadwal berikutnya.
+  const viaFinish = perPoint && !!t.repeat_id && pointsDone > 0;
+  const showReport = canReport && !viaFinish && (perPoint || unMode === "on");
   const reportWaiting = unQueue.find((q) => q.task === t.id)?.id;
 
   const Btn = ({ to, children, tone = "ghost" }: { to: string; children: React.ReactNode; tone?: "ghost" | "primary" }) => (
@@ -154,13 +163,35 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   const fuOpen = followups.filter((x) => !x.done).length;
   const fuWrite = fuMode === "on" && (canAct || canAcc);
 
+  // Jadwal rutin berikutnya sudah terbuka (yang ini sisa kemarin) → sisanya masuk ke jadwal hari ini.
+  const nextOpen = t.repeat_id ? tasks.some((x) => x.repeat_id === t.repeat_id && x.id !== t.id && x.status === "open" && (x.repeat_date ?? "") > (t.repeat_date ?? t.plan_date) && (x.repeat_date ?? "") <= today) : false;
+  const rest: PointsSetup | null = perPoint
+    ? {
+        href: `/tim/${id}/tugas/${t.id}`,
+        items: points
+          .filter((i) => !i.done && !i.outcome)
+          .map((i) => {
+            const pk = proofKindOf(i);
+            return { id: i.id, title: plainTitle(i.title), who: i.assignee_id && i.assignee_id !== me ? personName(person(i.assignee_id)) : null, proof: pk && !i.proof_value ? PROOF_KINDS[pk].label.toLowerCase() : null, count: i.carry_count ?? 0 };
+          }),
+        people: activePeople.filter((p) => p.user_id !== me).map((p) => ({ id: p.user_id, name: personName(p) })),
+        today,
+        tomorrow: todayJakarta(1),
+        next: nextOpen ? today : nextRun,
+        solo,
+      }
+    : null;
+
   // Pekerjaan Selesai (SQL 075): satu isian lengkap (catatan, bukti, uang) sebelum selesai / ACC.
   const finishBox = (label?: string) => (
     <FinishTask
       task={t.id}
       wsName={ws.name}
       title={t.title}
-      open={sp.selesai === "1"}
+      open={sp.selesai === "1" || (viaFinish && sp.lapor === "1") || (solo && !!sp.belum)}
+      rest={rest}
+      simple={solo}
+      settled={settled}
       toAcc={needsAcc && !owner}
       proofRequired={!!ws.require_proof && !points.some((p) => !!p.proof_value)}
       points={points.length}
@@ -237,7 +268,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
           )}
           <section className="card p-5 lg:p-6">
             <div className="flex flex-wrap gap-1.5">
-              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${late ? "bg-danger/10 text-danger" : t.status === "done" ? "bg-success/10 text-success" : t.status === "closed" ? "bg-paper text-muted" : review ? "bg-gold text-heading" : started ? "bg-brand/10 text-brand" : "bg-paper text-muted"}`}>{rutinLate ? "Belum lengkap" : late ? "Terlambat" : missed ? "Terlewat" : t.status === "done" && t.late_state === "late" ? "Selesai terlambat" : t.status === "done" && t.late_state === "accepted" ? "Diterima atasan" : t.status === "open" ? (started ? "▶ Sedang dikerjakan" : "Belum mulai") : STATUS[t.status]}</span>
+              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${late ? "bg-danger/10 text-danger" : t.status === "done" ? "bg-success/10 text-success" : t.status === "closed" ? "bg-paper text-muted" : review ? "bg-gold text-heading" : started ? "bg-brand/10 text-brand" : "bg-paper text-muted"}`}>{rutinLate ? "Belum lengkap" : late ? "Terlambat" : missed ? "Terlewat" : t.status === "done" && t.late_state === "late" ? "Selesai terlambat" : t.status === "done" && t.late_state === "accepted" ? "Diterima atasan" : t.status === "done" && settled > 0 ? "Selesai sebagian" : t.status === "open" ? (started ? "▶ Sedang dikerjakan" : "Belum mulai") : STATUS[t.status]}</span>
               {t.important && <span className="rounded-full bg-danger/10 px-2.5 py-1 text-xs font-bold text-danger">Penting</span>}
               {needsAcc && !review && t.status !== "done" && <span className="rounded-full bg-gold-soft px-2.5 py-1 text-xs font-semibold text-heading">🟡 Perlu ACC atasan</span>}
               {section && <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-heading">📌 {L}: {section}</span>}
@@ -271,6 +302,11 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                 <dd className={`font-semibold ${t.status === "open" && t.due_date && t.due_date < today ? "text-danger" : "text-heading"}`}>{t.due_date ? tanggalPendek(t.due_date) : "–"}</dd>
               </div>
             </dl>
+            {t.continues_id && (
+              <Link href={`/tim/${id}/tugas/${t.continues_id}`} className="mt-3 inline-block text-xs font-semibold text-brand">
+                ↩ Lanjutan dari pekerjaan sebelumnya ›
+              </Link>
+            )}
             {t.followups > 0 && <p className="mt-3 text-xs text-muted">Sudah dilanjutkan {t.followups}x.</p>}
             {t.status === "open" && !t.archived && agendaLeft !== 0 && (
               <Link href={`/tim/acara?ws=${id}&task=${t.id}#baru`} className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-heading hover:border-gold">
@@ -286,7 +322,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
               </p>
             )}
             {canAct && t.status === "open" && left > 0 && !solo && (
-              <p className="mt-3 text-xs text-muted">✨ Setelah semua poin dicentang, tekan <b>Pekerjaan Selesai</b> lalu isi catatan, bukti & uang{needsAcc && !owner ? ". Baru dikirim ke atasan untuk ACC" : ""}.</p>
+              <p className="mt-3 text-xs text-muted">✨ Setelah semua poin dicentang, tekan <b>Pekerjaan Selesai</b> lalu isi catatan, bukti & uang{needsAcc && !owner ? ". Baru dikirim ke atasan untuk ACC" : ""}.{perPoint ? " Ada poin yang tidak selesai? Tetap bisa ditutup: pilih kelanjutan tiap poinnya." : ""}</p>
             )}
             {canAct && t.status === "open" && t.repeat_id && !rutinLate && t.plan_date <= today && (
               <p className="mt-2 text-xs text-muted">
@@ -351,10 +387,17 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                         <Btn to="done" tone="primary">
                           <CheckCircle2 className="h-4 w-4" /> Tandai selesai
                         </Btn>
+                      ) : points.length > 0 && pointsDone === 0 ? (
+                        <p className="w-full rounded-xl bg-paper px-3 py-2 text-sm text-muted">Semua poin sudah diberi status, dan belum ada yang dikerjakan. Tinggal menunggu keputusan atasan.</p>
                       ) : (
                         finishBox()
                       ))}
-                    {left > 0 && (started || solo) && (
+                    {perPoint && pointsDone > 0 && (started || solo) && (
+                      <div id={viaFinish ? "lapor" : undefined} className="contents scroll-mt-24">
+                        {finishBox(solo ? "Selesai, atur sisanya" : undefined)}
+                      </div>
+                    )}
+                    {left > 0 && !(perPoint && pointsDone > 0) && (started || solo) && (
                       <a href="#checklist" className="btn-primary px-4 py-2 text-sm">
                         <ListChecks className="h-4 w-4" /> Centang {left} poin lagi untuk selesai
                       </a>
@@ -381,22 +424,26 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
               <details id="lapor" open={sp.lapor === "1" && !reported} className="mt-3 scroll-mt-24 rounded-2xl border border-line bg-paper/60">
                 <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-heading">
                   🕔 {reported ? "Sudah dilaporkan. Ganti laporannya?" : "Waktu kerja habis, belum selesai?"}
-                  {!reported && <span className="block text-xs font-normal text-muted">Lanjut besok, tidak dikerjakan, ada kendala, atau lainnya.</span>}
+                  {!reported && <span className="block text-xs font-normal text-muted">{perPoint ? "Pilih kelanjutan tiap poin yang belum dicentang." : "Lanjut besok, tidak dikerjakan, ada kendala, atau lainnya."}</span>}
                 </summary>
                 <div className="px-4 pb-4">
-                  <UnfinishedForm
-                    key={myReport?.id ?? "baru"}
-                    task={t.id}
-                    tomorrow={todayJakarta(1)}
-                    routine={!!t.repeat_id}
-                    canTomorrow={!t.repeat_id || lateDays === -1 || (t.late_until ? t.late_until > today : lateDays > 0)}
-                  />
+                  {rest ? (
+                    <PointsReport key={myReport?.id ?? "baru"} task={t.id} {...rest} />
+                  ) : (
+                    <UnfinishedForm
+                      key={myReport?.id ?? "baru"}
+                      task={t.id}
+                      tomorrow={todayJakarta(1)}
+                      routine={!!t.repeat_id}
+                      canTomorrow={!t.repeat_id || lateDays === -1 || (t.late_until ? t.late_until > today : lateDays > 0)}
+                    />
+                  )}
                 </div>
               </details>
             )}
-            {unMode === "locked" && canReport && (
+            {(unMode === "locked" || (solo && ptMode === "locked")) && canReport && (
               <p className="mt-3 text-xs text-muted">
-                🕔 Mau memberi alasan ke atasan saat tugas belum selesai?{" "}
+                🕔 {points.length > 0 ? "Mau menutup pekerjaan walau ada poin yang belum selesai, dan sisanya otomatis masuk ke pekerjaan berikutnya?" : "Mau memberi alasan ke atasan saat tugas belum selesai?"}{" "}
                 <Link href="/fitur-plus" className="font-semibold text-brand">
                   🔒 Lihat fitur Plus ›
                 </Link>
@@ -493,7 +540,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                   <div className="h-full bg-success" style={{ width: `${Math.round((pointsDone / points.length) * 100)}%` }} />
                 </div>
               )}
-              {sp.belum && left > 0 && <p className="mt-3 rounded-lg bg-gold-soft px-3 py-2 text-sm font-semibold text-heading">Masih ada {left} poin yang belum dicentang. Centang semua dulu, lalu tekan {solo ? "Tandai selesai" : "Pekerjaan Selesai"}.</p>}
+              {sp.belum && left > 0 && <p className="mt-3 rounded-lg bg-gold-soft px-3 py-2 text-sm font-semibold text-heading">Masih ada {left} poin yang belum dicentang. {perPoint ? "Centang, atau pilih kelanjutannya di atas." : `Centang semua dulu, lalu tekan ${solo ? "Tandai selesai" : "Pekerjaan Selesai"}.`}</p>}
               {!sp.belum && t.status === "open" && left > 0 && <p className="mt-2 text-xs text-muted">✨ Centang semua poin, lalu tekan {solo ? "Tandai selesai" : "Pekerjaan Selesai (isi catatan, bukti & uang)"}.{points.some((p) => proofKindOf(p) && !p.done) ? " Poin bertanda 📷/🔗/📝 baru bisa dicentang setelah buktinya diisi: ketuk kotaknya." : ""}</p>}
               <ChecklistEditor ws={id} task={t.id} items={canAct ? taskItems.map((i) => ({ id: i.id, title: i.title, head: isHead(i) })) : []}>
               <div className="mt-3 space-y-3">
@@ -519,10 +566,12 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                       )}
                       <ul className="mt-1.5 space-y-1.5">
                         {g.items.map((i) => {
-                          const iLate = !i.done && !!i.plan_date && i.plan_date < today;
+                          const iLate = !i.done && !i.outcome && !!i.plan_date && i.plan_date < today;
                           // Wajib bukti per poin (SQL 068): belum ada bukti → kotak centang diganti tombol isi bukti.
                           const pk = proofKindOf(i);
-                          const canTick = canAct || i.assignee_id === me;
+                          const canTick = (canAct || i.assignee_id === me) && i.outcome !== "later" && i.outcome !== "handed";
+                          // Sudah pindah ke kartu / jadwal berikutnya: dicentang di sana, bukan di sini.
+                          const moved = i.outcome === "later" || i.outcome === "handed";
                           const askProof = canTick && !!pk && sp.bukti === i.id;
                           return (
                             <li key={i.id} id={`poin-${i.id}`} className="flex scroll-mt-24 flex-wrap items-start gap-2">
@@ -545,6 +594,22 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                               )}
                               <span className={`min-w-0 flex-1 text-sm ${i.done ? "text-muted" : "text-ink"}`}>
                                 <span className={i.done ? "line-through" : ""}>{plainTitle(i.title)}</span>
+                                {i.outcome && (
+                                  <span className={`mt-0.5 block text-xs font-semibold ${i.outcome === "blocked" ? "text-danger" : "text-heading"}`}>
+                                    {POINT[i.outcome].icon} {pointResultText({ do: i.outcome, note: i.outcome_note ?? undefined, date: i.outcome_date ?? undefined })}
+                                    {moved && i.outcome_task && (
+                                      <Link href={`/tim/${id}/tugas/${i.outcome_task}`} className="ml-1 text-brand">
+                                        Buka ›
+                                      </Link>
+                                    )}
+                                  </span>
+                                )}
+                                {!i.done && !i.outcome && i.carried_from && (
+                                  <span className={`mt-0.5 block text-[11px] font-semibold ${(i.carry_count ?? 0) >= CARRY_ALERT ? "text-danger" : "text-muted"}`}>
+                                    ↩ sisa dari {tanggalPendek(i.carried_from)}
+                                    {(i.carry_count ?? 0) > 1 ? ` · sudah ${i.carry_count}x ditunda` : ""}
+                                  </span>
+                                )}
                                 {(i.assignee_id || i.plan_date || pk) && (
                                   <span className="mt-0.5 flex flex-wrap gap-1 no-underline">
                                     {pk && !i.proof_value && (
@@ -568,7 +633,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                                   </Link>
                                 )}
                               </span>
-                              {canAct && collab && (!i.done || !!pk) && (
+                              {canAct && collab && !moved && (!i.done || !!pk) && (
                                 <Popover label="Atur" title="Atur poin" hint="CC ke orang, deadline & wajib bukti">
                                   <form action={ccItem} className="space-y-2">
                                     <input type="hidden" name="ws" value={id} />

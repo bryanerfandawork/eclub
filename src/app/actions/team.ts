@@ -10,8 +10,9 @@ import { todayJakarta } from "@/lib/format";
 import { normalizeWa } from "@/lib/project-money";
 import { ACT_PRESETS, CUSTOM, hasDream, hasEnd } from "@/lib/activity";
 import { parseItems, ruleLabel, type RepeatFreq } from "@/lib/repeat";
-import { headText, isHead, toLine } from "@/lib/checklist";
+import { checkable, headText, isHead, isPending, toLine } from "@/lib/checklist";
 import { checkProof, isProofKind, proofKindOf, withProof } from "@/lib/proof";
+import { readPoints, submitPoints } from "@/lib/points-server";
 import { lineCtx, syncRepeatInstance, syncRuleFromTask, todayInstance } from "@/lib/repeat-sync";
 import type { TaskItem } from "@/lib/team";
 import { moneyOn, readMoneyRows, type WsMoney } from "@/lib/ws-money";
@@ -466,7 +467,7 @@ export async function setTaskStatus(f: FormData) {
   let itemProof = false;
   if (to === "done" && t.status === "open") {
     const { data: its } = await supabase.from("ws_task_items").select("*").eq("task_id", id);
-    const left = ((its ?? []) as TaskItem[]).filter((i) => !isHead(i) && !i.done).length;
+    const left = ((its ?? []) as TaskItem[]).filter(isPending).length;
     if (left > 0) redirect(`/tim/${t.workspace_id}/tugas/${id}?belum=${left}#checklist`);
     // Bukti per poin (SQL 068) sudah dihitung sebagai bukti tugas.
     itemProof = ((its ?? []) as TaskItem[]).some((i) => !!i.proof_value);
@@ -551,8 +552,11 @@ export async function finishTask(_: FormState, f: FormData): Promise<FormState> 
   const note = str(f, "proof_note", 2000);
   const { data: its } = await supabase.from("ws_task_items").select("*").eq("task_id", id);
   const items = (its ?? []) as TaskItem[];
-  const left = items.filter((i) => !isHead(i) && !i.done).length;
-  if (left > 0) return { error: `Masih ada ${left} poin checklist yang belum dicentang.` };
+  const left = items.filter(isPending).length;
+  // Status per poin (SQL 125): poin yang belum dicentang boleh asal masing-masing sudah dipilih kelanjutannya.
+  const rows = left > 0 && f.has("points") ? readPoints(f) : null;
+  if (left > 0 && !rows) return { error: `Masih ada ${left} poin checklist yang belum dicentang.` };
+  if (left === 0 && checkable(items).length > 0 && items.some((i) => i.outcome) && !items.some((i) => i.done)) return { error: "Belum ada poin yang dikerjakan, jadi kartu ini belum bisa ditandai selesai." };
   const itemProof = items.some((i) => !!i.proof_value);
   if (w?.require_proof && !itemProof && !link && !note) return { error: "Aktivitas ini meminta bukti. Isi catatan pengerjaan atau upload/link bukti dulu." };
   // Tindak lanjut (SQL 120): diperiksa dulu, disimpan setelah uangnya beres.
@@ -560,6 +564,11 @@ export async function finishTask(_: FormState, f: FormData): Promise<FormState> 
   if (next.some((r) => (r.user && !isId(r.user)) || (r.due && !isDate(r.due)))) return { error: "Periksa lagi orang dan deadline di tindak lanjut." };
   // Uang masuk/keluar (SQL 070).
   const money = !t.fin_state ? await moneyAsk(supabase, t.workspace_id) : null;
+  if (money?.ask === "must" && !["yes", "none"].includes(str(f, "money"))) return { error: "Jawab dulu: ada uang masuk/keluar dari tugas ini?" };
+  if (rows) {
+    const sent = await submitPoints(supabase, id, rows, true);
+    if (sent.error) return { error: sent.error };
+  }
   if (money) {
     const dir = str(f, "money");
     if (dir === "yes") {
@@ -583,7 +592,8 @@ export async function finishTask(_: FormState, f: FormData): Promise<FormState> 
   fd.set("proof_note", note);
   await setTaskStatus(fd);
   const { data: after } = await supabase.from("ws_tasks").select("status").eq("id", id).maybeSingle();
-  const msg = after?.status === "review" ? "Terkirim ke atasan untuk di-ACC ✓" : next.length ? `Pekerjaan selesai ✓ ${next.length} tindak lanjut tersimpan` : "Pekerjaan selesai ✓";
+  const later = rows?.filter((r) => r.do === "later" || r.do === "handed").length ?? 0;
+  const msg = after?.status === "review" ? "Terkirim ke atasan untuk di-ACC ✓" : later ? `Pekerjaan selesai ✓ ${later} poin masuk ke pekerjaan berikutnya` : next.length ? `Pekerjaan selesai ✓ ${next.length} tindak lanjut tersimpan` : "Pekerjaan selesai ✓";
   // Timer kerja (SQL 076): halaman tugas menampilkan rangkuman "Anda mengerjakan … selama …".
   // Kata-kata semangat acak (lib/praise.ts) dipilih di HP lewat ?pujian=.
   redirect(`/tim/${t.workspace_id}/tugas/${id}?pesan=${encodeURIComponent(msg)}&pujian=${after?.status === "review" ? "tugas_acc" : "tugas"}&rangkuman=1#waktu`);
@@ -846,14 +856,17 @@ async function stopMyTimer(supabase: Awaited<ReturnType<typeof me>>["supabase"],
 
 /** Masih ada yang belum beres di tugas ini, dan hari ini belum saya laporkan? */
 async function askUnfinished(supabase: Awaited<ReturnType<typeof me>>["supabase"], ws: string, task: string, uid: string) {
-  const [{ data: ok, error }, { data: items }, { data: sent }] = await Promise.all([
+  const [{ data: ok, error }, { data: perPoint }, { data: items }, { data: sent }] = await Promise.all([
     supabase.rpc("ws_unfinished_ok", { p_ws: ws }),
-    supabase.from("ws_task_items").select("done, is_heading").eq("task_id", task),
+    supabase.rpc("ws_points_ok", { p_ws: ws }),
+    supabase.from("ws_task_items").select("*").eq("task_id", task),
     supabase.from("ws_task_reports").select("id").eq("task_id", task).eq("user_id", uid).eq("report_date", todayJakarta()).limit(1),
   ]);
-  if (error || !ok || sent?.length) return false;
-  const points = (items ?? []).filter((i) => !i.is_heading);
-  return points.length === 0 || points.some((i) => !i.done);
+  if (error || sent?.length) return false;
+  const points = checkable((items ?? []) as TaskItem[]);
+  // Aktivitas sendiri (SQL 125): hanya ditawari bila ada poin yang belum beres.
+  if (!ok) return !!perPoint && points.some(isPending);
+  return points.length === 0 || points.some(isPending);
 }
 
 /** Timer kerja (SQL 076): jeda / stop / lanjutkan timer saya di satu tugas. */
@@ -1058,7 +1071,7 @@ type Before = { status: string; title: string; created_by: string | null; assign
 async function afterTick(supabase: Db, uid: string, ws: string, task: string, before: Before) {
   if (before?.status !== "open") return;
   const { data: rest } = await supabase.from("ws_task_items").select("*").eq("task_id", task);
-  const left = ((rest ?? []) as TaskItem[]).filter((i) => !isHead(i) && !i.done).length;
+  const left = ((rest ?? []) as TaskItem[]).filter(isPending).length;
   if (left > 0) return;
   const w = before.workspaces as { name: string; owner_id: string } | null;
   const { data: after } = await supabase.from("ws_tasks").select("status").eq("id", task).maybeSingle();
@@ -1105,6 +1118,7 @@ export async function toggleItem(f: FormData) {
   revalidatePath(`/tim/${ws}/tugas/${task}`);
   revalidatePath(`/tim/${ws}`);
   revalidatePath("/today");
+  if (error && /sudah dipindah/i.test(error.message ?? "")) redirect(`/tim/${ws}/tugas/${task}?pesan=${encodeURIComponent(error.message)}#checklist`);
   // Poin wajib bukti (SQL 068): buka isian buktinya.
   if (error && /wajib bukti/i.test(error.message ?? "")) redirect(`/tim/${ws}/tugas/${task}?bukti=${id}#poin-${id}`);
   if (!ticking || error) return;

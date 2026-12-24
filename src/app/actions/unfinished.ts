@@ -5,6 +5,7 @@ import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { pushUsers, splitMembers, taskUrl } from "@/lib/team-notify";
 import { UNFINISHED, isUnfinishedKind } from "@/lib/unfinished";
+import { readPoints, submitPoints } from "@/lib/points-server";
 import type { FormState } from "./auth";
 
 const str = (f: FormData, k: string, max = 200) => String(f.get(k) ?? "").trim().slice(0, max);
@@ -44,6 +45,21 @@ export async function reportUnfinished(_: FormState, f: FormData): Promise<FormS
   return { message: r.to.length ? "Laporan terkirim ✓ Atasan sudah dikabari." : "Laporan tersimpan ✓" };
 }
 
+/** Waktu kerja habis: status tiap poin yang belum dicentang (SQL 125). Kartunya tetap jalan. */
+export async function reportPoints(_: FormState, f: FormData): Promise<FormState> {
+  if (isDemoMode) return { error: "Mode demo: data belum bisa disimpan." };
+  const task = str(f, "task");
+  if (!isId(task)) return { error: "Tugas tidak ditemukan." };
+  const supabase = await createClient();
+  const r = await submitPoints(supabase, task, readPoints(f), false);
+  if (r.error || !r.data) return { error: r.error ?? "Gagal menyimpan. Coba lagi." };
+  refresh(r.data.ws, task);
+  const d = r.data;
+  if (d.left === 0) return { message: "Semua poin sudah dicentang ✓ Sekarang tekan Pekerjaan Selesai." };
+  if (d.closed) return { message: d.next ? "Tersimpan ✓ Poinnya masuk ke jadwal berikutnya." : "Tersimpan ✓ Kartu ini ditutup." };
+  return { message: `Status poin tersimpan ✓${d.next ? " Sisanya dilanjutkan sesuai tanggalnya." : ""}${d.to?.length ? " Atasan sudah dikabari." : ""}` };
+}
+
 /** Atasan memutuskan: sudah dibaca, kerjakan besok, atau batalkan / lewati. */
 export async function decideUnfinished(_: FormState, f: FormData): Promise<FormState> {
   if (isDemoMode) return { error: "Mode demo: data belum bisa disimpan." };
@@ -53,8 +69,8 @@ export async function decideUnfinished(_: FormState, f: FormData): Promise<FormS
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("ws_unfinished_decide", { p_id: id, p_do: act, p_note: str(f, "note", 500) || null });
   if (error) return fail(error);
-  const r = data as { ws: string; task: string; to: string[]; title: string; body: string };
-  pushUsers(r.to, r.title, r.body, taskUrl(r.ws, r.task), `lapor-${r.task}`);
+  const r = data as { ws: string; task: string; go?: string; to: string[]; title: string; body: string };
+  pushUsers(r.to, r.title, r.body, taskUrl(r.ws, r.go ?? r.task), `lapor-${r.task}`);
   refresh(r.ws, r.task);
   return { message: "Tersimpan ✓ Pelapor sudah dikabari." };
 }

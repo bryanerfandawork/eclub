@@ -4,6 +4,9 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.39.0 - 2026-12-23
+- Status per poin checklist (Ridha, SQL `125_status_per_poin.sql`, setelah 124): Pekerjaan Selesai boleh dikirim dengan poin yang belum dicentang, asal tiap poin dipilih kelanjutannya (`later` / `handed` / `not_done` / `blocked` / `done`). Tugas biasa: sisa poin jadi kartu "Lanjutan" (`ws_tasks.continues_id`). Tugas rutin: masuk ke checklist jadwal berikutnya lewat `ws_item_carry` tanpa dobel. Stop kerja / lapor memakai isian yang sama tanpa memecah kartu. Atasan melihat hasil per poin di antrean, kartu tugas, dan PDF/PPT. Poin yang ditunda 3x ditandai. Berlaku juga di aktivitas sendiri. Paket tetap mengikuti `ws_unfinished`.
+
 ## 0.38.0 - 2026-12-23
 - Lapor pekerjaan belum selesai (Ridha, SQL `124_lapor_belum_selesai.sql`): tabel `ws_task_reports`, pilihan lanjut besok / tanggal lain / tidak dikerjakan / ada kendala / lainnya di kartu tugas, setelah Stop kerja, dan di Hari ini (mulai 16.00 WIB). Tiga pilihan terakhir masuk antrean atasan (`ws_unfinished_queue`, `ws_unfinished_decide`). Pengingat atasan hari ke-1 dan ke-3 (`sendUnfinishedReminders`), notifikasi malam ikut menghitung tugas tim. Bagian `belum` di laporan PDF/PPT dan backup. Fitur `ws_unfinished`: Gratis 0, Plus dan Pro AI tanpa batas, mengikuti pemilik aktivitas (anggota gratis ikut penuh).
 

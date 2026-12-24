@@ -4,7 +4,10 @@ import { headText, isHead, toLine, type LineCtx } from "./checklist";
 import { plainTitle } from "./proof";
 
 type Db = Awaited<ReturnType<typeof createClient>>;
-type Old = { title: string; done: boolean; is_heading?: boolean | null; assignee_id?: string | null; plan_date?: string | null; proof_kind?: string | null; proof_value?: string | null; proof_at?: string | null; proof_by?: string | null };
+type Old = { title: string; done: boolean; is_heading?: boolean | null; assignee_id?: string | null; plan_date?: string | null; proof_kind?: string | null; proof_value?: string | null; proof_at?: string | null; proof_by?: string | null; extra?: boolean | null } & Record<string, unknown>;
+
+/** Status per poin + tanda sisa (SQL 125) yang harus bertahan saat checklist ditulis ulang. */
+const KEEP = ["outcome", "outcome_note", "outcome_date", "outcome_by", "outcome_at", "outcome_task", "carried_from", "carry_count"] as const;
 
 const key = (t: string) => plainTitle(headText(t)).toLowerCase();
 
@@ -15,15 +18,20 @@ const key = (t: string) => plainTitle(headText(t)).toLowerCase();
 export async function syncRepeatInstance(supabase: Db, ws: string, taskId: string, items: string[]) {
   const { data } = await supabase.from("ws_task_items").select("*").eq("task_id", taskId);
   const old = (data ?? []) as Old[];
-  const keep = new Map(old.filter((o) => !isHead(o)).map((o) => [key(o.title), o]));
-  await supabase.from("ws_task_items").delete().eq("task_id", taskId);
+  const keep = new Map(old.filter((o) => !isHead(o) && !o.extra).map((o) => [key(o.title), o]));
+  // Titipan dari jadwal sebelumnya (SQL 125) bukan bagian dari aturan, jadi dibiarkan. Setelah penulisan ulang diletakkan paling bawah.
+  const extras = old.filter((o) => o.extra).map((o) => String(o.id));
+  const mine = old.filter((o) => !o.extra).map((o) => String(o.id));
+  if (mine.length) await supabase.from("ws_task_items").delete().in("id", mine);
+  if (extras.length) await Promise.all(extras.map((id, i) => supabase.from("ws_task_items").update({ sort: items.length + i }).eq("id", id)));
   if (!items.length) return;
   await supabase.from("ws_task_items").insert(
     items.map((title, i) => {
       const o = isHead({ title }) ? undefined : keep.get(key(title));
       // Bukti yang sudah diisi ikut dipertahankan (SQL 068).
       const proof = o?.proof_value ? { proof_value: o.proof_value, proof_at: o.proof_at ?? null, proof_by: o.proof_by ?? null } : {};
-      return { task_id: taskId, workspace_id: ws, title, sort: i, done: !!o?.done, assignee_id: o?.assignee_id ?? null, plan_date: o?.plan_date ?? null, ...proof };
+      const marks = o && (o.outcome || o.carried_from) ? Object.fromEntries(KEEP.map((k) => [k, o[k] ?? (k === "carry_count" ? 0 : null)])) : {};
+      return { task_id: taskId, workspace_id: ws, title, sort: i, done: !!o?.done, assignee_id: o?.assignee_id ?? null, plan_date: o?.plan_date ?? null, ...proof, ...marks };
     }),
   );
 }
@@ -46,7 +54,7 @@ export async function syncRuleFromTask(supabase: Db, taskId: string) {
   const { data } = await supabase.from("ws_task_items").select("*").eq("task_id", taskId).order("sort").order("created_at");
   // Semua pengaturan poin ikut: bukti, CC, deadline (relatif tanggal tugas).
   const ctx = await lineCtx(supabase, tk.workspace_id, tk.plan_date);
-  const lines = ((data ?? []) as Old[]).map((i) => toLine(i, ctx)).slice(0, 50);
+  const lines = ((data ?? []) as Old[]).filter((i) => !i.extra).map((i) => toLine(i, ctx)).slice(0, 50);
   await supabase.from("ws_repeats").update({ items: lines }).eq("id", rid);
 }
 

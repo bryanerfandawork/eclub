@@ -56,7 +56,7 @@ import { NoticeToday } from "@/components/team/notice-board";
 import { getMyNotices } from "@/lib/notice-server";
 import { getMyFollowups } from "@/lib/followup-server";
 import { UnfinishedQueue, UnfinishedTodoCard } from "@/components/team/unfinished";
-import { getMyUnfinished, getUnfinishedQueue } from "@/lib/unfinished-server";
+import { getMyUnfinished, getUnfinishedQueue, tasksWithPoints } from "@/lib/unfinished-server";
 import { UNFINISHED_HOUR, covered, kindText, wibHour } from "@/lib/unfinished";
 import { LateQueue } from "@/components/team/late-queue";
 import { DecisionTag } from "@/components/team/decision-tag";
@@ -173,6 +173,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const toReport = teamNow
     .filter((t) => t.status === "open" && unfinished.ws.has(t.workspace_id) && (evening || t.plan_date < today) && t.id !== running?.task_id && !covered(unfinished.last.get(t.id), t.plan_date, today))
     .map((t) => ({ id: t.id, workspace_id: t.workspace_id, title: t.title, ws_name: t.ws_name, routine: !!t.repeat_id, canTomorrow: !t.repeat_id || !t.late_until || t.late_until > today, late: t.plan_date < today }));
+  const withPoints = await tasksWithPoints(toReport.map((t) => t.id));
   const reportOf = (t: { id: string; plan_date: string; status: string }) => {
     const r = t.status === "open" ? unfinished.last.get(t.id) : undefined;
     return r && covered(r, t.plan_date, today) ? kindText(r) : undefined;
@@ -614,7 +615,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           </ul>
         )}
 
-        {!comeback && <UnfinishedTodoCard items={toReport} tomorrow={tomorrow} evening={evening} />}
+        {!comeback && <UnfinishedTodoCard items={toReport.map((t) => ({ ...t, points: withPoints.has(t.id) }))} tomorrow={tomorrow} evening={evening} />}
 
         {/* Tindak lanjut dari laporan tugas (SQL 120): tetap di sini sampai dicentang. */}
         {followups.length > 0 && (
