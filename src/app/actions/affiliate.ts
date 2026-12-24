@@ -53,3 +53,17 @@ export async function adminSetReferrer(_: FormState, formData: FormData): Promis
   const d = (data ?? {}) as { member?: string; referrer?: string | null };
   return { message: d.referrer ? `Pengajak ${d.member ?? "member"} sekarang ${d.referrer} ✓` : `Pengajak ${d.member ?? "member"} dilepas ✓` };
 }
+
+/** Tampilkan / samarkan nama sendiri di papan affiliate (SQL 130). */
+export async function setAffiliateBoard(on: boolean): Promise<{ ok: boolean; error?: string }> {
+  if (isDemoMode) return { ok: false, error: "Mode demo." };
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: "Sesi berakhir. Silakan masuk lagi." };
+  const { error } = await supabase.from("profiles").update({ affiliate_board: on === true }).eq("id", user.id);
+  if (error) return { ok: false, error: "Gagal menyimpan. Coba lagi sebentar lagi." };
+  revalidatePath("/affiliate");
+  return { ok: true };
+}

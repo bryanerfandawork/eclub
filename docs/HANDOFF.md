@@ -51,6 +51,8 @@ This section is the up-to-date summary. Sections 1-10 below were written on 21 N
 
 **Revisi game + poin/tumbuh (20 Des, v0.10.0, SQL 101_poin_tumbuh):** mode `profiles.amalan_mode` (islam = dzikir/doa/afirmasi, umum = afirmasi saja; null = tanya sekali, `getAmalanMode`, `setAmalanMode`). Doa harian = doa kebaikan (bukan doa aktivitas). Penutup `finish(kind)`: dzikir senja, doa piala, afirmasi/umum bintang. Poin: tarif baru dari 21 Des (4/8/5/10, hadiah pagi 2-10, amalan 2); `game_base_points` mengembalikan `base` berbobot tanggal (saldo lama aman). Tumbuh: `growth_score(p_since = tanggal lahir avatar WIB)`, ambang STAGES dalam gizi (bayi 8 … sesepuh 3000); sebelum SQL 101 cadangan poin/20. Next SQL = 102.
 
+**Grup WA khusus (25 Des, v0.44.0, SQL 129):** nama sebutan hanya di `src/lib/sebutan.ts` (jangan tulis langsung; "Teman Tumbuh" = member berbayar dan juga nama avatar, "Sobat Tumbuh" = affiliate). Teks `src/lib/wa-group.ts`, server `wa-group-server.ts`, aksi `actions/wa-group.ts`, UI `components/wa-group.tsx` + `wa-group-slot.tsx`, admin `/admin/grup-wa`. Link di `wa_groups` tidak boleh dipindah ke `app_settings` (tabel itu bisa dibaca umum). Next SQL = 130 (halaman ajakan affiliate), lalu 131.
+
 **Latest work:** PR #152 (14 Dec) is the newest merged PR; no PR was open on 14 Dec. Highest SQL file = `095_perhatian_selesai.sql`. **Next SQL number = 096.** Before picking a number, check `ls supabase/` and open branches, because parallel threads may have taken one.
 
 **SQL status (best knowledge, 14 Dec):** Confirmed run by Ridha: up to 039, 041-044, 046-050, 052-061, 065, 068-070, 072, 074, 080-090. Probably run but **not confirmed**: 045 (optional), 051, 062, 063, 066, 067, 071, 073, 075-079, 091-095. Never run / not needed: 008 (old AI Companion, replaced by Pro AI), 040 (superseded by 041), 064 (number unused). When in doubt, ask Ridha to open the related page and look for a "jalankan SQL" notice; most migrations are written to be safe to run again.
@@ -785,3 +787,7 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 ## Affiliate: komisi selamanya + admin pasang pengajak (25 Des, v0.43.0, SQL 128_affiliate_selamanya)
 - Setelah pembayaran pertama pengajak tetap selamanya (hanya admin yang memindahkan, `admin_set_referrer`). Penerima wajib aktif Plus/Pro saat transaksi, kalau tidak komisi hangus (milik EClub). Pencairan wajib Plus aktif.
 - Masa kunci: kode umum/platform/ulang tahun tidak mengubah pengajak link; kupon pribadi member lain mengalihkan (dicatat di `referral_changes`).
+
+## Halaman ajakan affiliate + papan peringkat (25 Des, v0.45.0, SQL 130_papan_affiliate)
+- `/ajak-tumbuh` (publik): ajakan calon affiliate. Tulisan tanpa janji penghasilan dan tanpa testimoni karangan; bonus jaringan dijelaskan apa adanya di `#jujur`. Angka dari Admin > Paket, sebutan dari `lib/sebutan.ts`.
+- Papan di `/affiliate#papan` (`affiliate_board`): orang berbeda yang diajak langsung dan sudah membayar; "bulan ini" = pembayaran pertamanya di bulan ini (WIB). Hanya yang aktif Plus/Pro AI, tanpa admin. Nama disamarkan kecuali `profiles.affiliate_board`. Berbeda dari Papan Juara `/juara` (poin game).

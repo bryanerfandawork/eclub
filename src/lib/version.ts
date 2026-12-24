@@ -5,7 +5,9 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.43.0";
+import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
+
+export const APP_VERSION = "0.45.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -18,6 +20,26 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.45.0",
+    date: "2026-12-25",
+    title: "Papan peringkat affiliate dan halaman ajakannya",
+    points: [
+      "Di halaman Affiliate ada papan peringkat: siapa yang paling banyak mengajak teman bertumbuh, bulan ini dan sepanjang waktu.",
+      "Yang dihitung hanya teman yang diajak langsung dan sudah membeli. Nama Anda disamarkan sampai Anda mengizinkannya.",
+      "Halaman baru eclub.co.id/ajak-tumbuh menjelaskan program affiliate dengan bahasa sederhana.",
+    ],
+  },
+  {
+    version: "0.44.0",
+    date: "2026-12-25",
+    title: "Grup WhatsApp khusus",
+    points: [
+      `Member Plus dan Pro AI kini disebut ${SEBUTAN_MEMBER}, dan yang ikut affiliate disebut ${SEBUTAN_AFFILIATE}.`,
+      "Ada grup WhatsApp khusus untuk masing-masing. Linknya dikirim setelah pembayaran dan muncul sebagai ajakan di aplikasi.",
+      "Sudah masuk grup? Tekan Sudah bergabung, ajakannya tidak muncul lagi.",
+    ],
+  },
   {
     version: "0.43.0",
     date: "2026-12-25",

@@ -7,6 +7,8 @@
  * Saat fitur berubah, perbarui juga artikel di sini (dan buku panduan PDF).
  */
 
+import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
+
 export type GuidePlan = "free" | "plus" | "pro" | "mix";
 
 export type GuideSection = { id: string; title: string; emoji: string; blurb: string };
@@ -374,6 +376,13 @@ export const GUIDE: GuideArticle[] = [
     tip: "Plus & Pro AI mendapat harga khusus mentoring dan event.",
     kw: "event webinar mentoring coaching komunitas grup gathering",
   },
+  {
+    id: "grup-wa", section: "belajar", title: `Grup WhatsApp ${SEBUTAN_MEMBER} & ${SEBUTAN_AFFILIATE}`, plan: "plus", href: "/komunitas",
+    summary: `Grup khusus: ${SEBUTAN_MEMBER} untuk member Plus dan Pro AI, ${SEBUTAN_AFFILIATE} untuk yang ikut program affiliate.`,
+    steps: ["Link grup member dikirim lewat WhatsApp setelah pembayaran, dan muncul sebagai ajakan di aplikasi.", "Tekan Gabung grup, lalu kembali ke EClub dan tekan Sudah bergabung supaya ajakannya tidak muncul lagi.", "Link grup affiliate ada di menu Ajak Teman · Komisi.", "Terlewat? Buka Profil atau Komunitas, linknya selalu ada di sana."],
+    tip: "Langganan berhenti? Anda masih bisa di grup selama masa tenggang, dan bisa bergabung lagi begitu aktif. Komunitas WhatsApp umum terbuka untuk semua.",
+    kw: "grup whatsapp wa group gabung link teman sobat tumbuh affiliate member khusus keluar dikeluarkan masa tenggang",
+  },
   // ---------- Aktivitas ----------
   {
     id: "buat-aktivitas", section: "aktivitas", title: "Aktivitas: sendiri atau bersama tim", plan: "mix", href: "/tim",
@@ -578,8 +587,8 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "affiliate", section: "diri", title: "Ajak teman, dapat komisi", plan: "mix", href: "/affiliate",
     summary: "Teman yang membeli lewat link atau kode Anda memberi komisi untuk Anda, plus bonus jaringan saat teman Anda ikut berbagi.",
-    steps: ["Menu › Ajak Teman · Komisi.", "Salin link atau kode kupon pribadi.", "Bagikan ke WhatsApp.", "Masa kunci 60 hari: teman yang daftar lewat link Anda terkunci ke Anda. Kapan pun ia beli dalam masa itu, komisi milik Anda walau memakai kode umum seperti NEWECLUB. Hanya kupon pribadi member lain yang bisa mengalihkan.", "Komisi selamanya: sekali teman membayar lewat Anda, setiap transaksinya berikutnya jadi komisi Anda, selama Anda aktif Plus atau Pro AI. Saat Anda Gratis, komisi masa itu hangus.", "Teman lupa memakai link Anda saat daftar? Hubungi admin, pengajak bisa dipasang dari Admin.", "Lewat 60 hari tanpa membeli, kunci lepas: kupon atau link yang dipakai saat bayar yang menang.", "Lihat \"teman masih terkunci\" dan sisa harinya di halaman Affiliate, lalu sapa mereka sebelum waktunya habis.", "Bonus jaringan: teman Anda ikut membagikan link? Anda dapat 5% dari pembelian teman mereka, dan 2% satu tingkat lagi (berhenti di tingkat 3). Lihat pohon jaringan dan hitung potensinya di halaman Affiliate.", "Cairkan komisi setelah masa tunggu."],
-    kw: "affiliate komisi referral kupon ajak teman cuan kunci masa kunci adil rebut link 60 hari bonus jaringan tingkat berjenjang level pohon",
+    steps: ["Menu › Ajak Teman · Komisi.", "Salin link atau kode kupon pribadi.", "Bagikan ke WhatsApp.", "Masa kunci 60 hari: teman yang daftar lewat link Anda terkunci ke Anda. Kapan pun ia beli dalam masa itu, komisi milik Anda walau memakai kode umum seperti NEWECLUB. Hanya kupon pribadi member lain yang bisa mengalihkan.", "Komisi selamanya: sekali teman membayar lewat Anda, setiap transaksinya berikutnya jadi komisi Anda, selama Anda aktif Plus atau Pro AI. Saat Anda Gratis, komisi masa itu hangus.", "Teman lupa memakai link Anda saat daftar? Hubungi admin, pengajak bisa dipasang dari Admin.", "Lewat 60 hari tanpa membeli, kunci lepas: kupon atau link yang dipakai saat bayar yang menang.", "Lihat \"teman masih terkunci\" dan sisa harinya di halaman Affiliate, lalu sapa mereka sebelum waktunya habis.", "Bonus jaringan: teman Anda ikut membagikan link? Anda dapat 5% dari pembelian teman mereka, dan 2% satu tingkat lagi (berhenti di tingkat 3). Lihat pohon jaringan dan hitung potensinya di halaman Affiliate.", "Papan peringkat di halaman Affiliate: dihitung dari teman yang Anda ajak langsung dan sudah membeli, bulan ini dan sepanjang waktu. Nama Anda disamarkan sampai Anda menyalakan Tampilkan nama saya. Akun Gratis bisa melihat papannya.", "Penjelasan lengkap untuk calon affiliate ada di eclub.co.id/ajak-tumbuh.", "Cairkan komisi setelah masa tunggu."],
+    kw: "affiliate komisi referral kupon ajak teman cuan kunci masa kunci adil rebut link 60 hari bonus jaringan tingkat berjenjang level pohon papan peringkat leaderboard juara sobat tumbuh mlm",
   },
   // ---------- Pro AI ----------
   {

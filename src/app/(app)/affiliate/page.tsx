@@ -2,10 +2,13 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { Crown, Gift, Hourglass, Lock, Network, Users, Wallet } from "lucide-react";
 import { PageHeader } from "@/components/ui";
-import { getAffiliate, PRODUCT_LABEL } from "@/lib/affiliate";
+import { WaGroupSlot } from "@/components/wa-group-slot";
+import { getAffiliate, getAffiliateBoard, PRODUCT_LABEL } from "@/lib/affiliate";
 import { rupiah, tanggal } from "@/lib/format";
 import { getAccount, getSettings, isAdmin } from "@/lib/plans";
 import { ChangeCodeForm, LinkPicker, NetworkCalc, PayoutForm, ShareLink, type ShareOption } from "./client";
+import { AffiliateBoard } from "./board";
+import { SEBUTAN_AFFILIATE } from "@/lib/sebutan";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { listCourses } from "@/lib/lms";
@@ -30,7 +33,7 @@ export default async function AffiliatePage() {
   const disc = Number(s.coupon_discount) || 10;
   const eligible = acc.plan === "plus" || isAdmin(acc.role);
   const yearly = Number(s.plus_price_yearly) || 0;
-  const aff = await getAffiliate();
+  const [aff, board] = await Promise.all([getAffiliate(), getAffiliateBoard()]);
   // Ganti kode sekali: hanya bila belum pernah diganti dan belum ada yang memakai kode lama.
   let canChange = false;
   if (eligible && aff && !isDemoMode && aff.referrals === 0 && aff.commissions.length === 0) {
@@ -48,6 +51,7 @@ export default async function AffiliatePage() {
         { group: "Umum", label: "Beranda EClub (ajak coba gratis)", url: `${origin}/?ref=${aff.code}`, text: `Aku pakai EClub buat menata mimpi, keuangan, dan belajar bisnis step by step. Coba gratis ya. Pakai kode *${aff.code}* biar hemat hingga ${disc}% kalau upgrade:` },
         { group: "Umum", label: "Cerita Rina (paling meyakinkan, ada diskon)", url: `${origin}/cerita?ref=${aff.code}`, text: `Baca deh cerita ini, mirip banget sama kita: dari capek tanpa arah sampai mimpi tercapai pakai EClub. Bisa diisi nama & usahamu sendiri. Pakai kode *${aff.code}* biar hemat hingga ${disc}%:` },
         { group: "Umum", label: "Semua fitur EClub + gambarnya", url: `${origin}/fitur?ref=${aff.code}`, text: `Ini semua isi EClub: mimpi, keuangan, tim, kasir sampai backup, satu aplikasi. Coba gratis, pakai kode *${aff.code}* biar hemat hingga ${disc}% kalau upgrade:` },
+        { group: "Umum", label: `Ajakan jadi ${SEBUTAN_AFFILIATE} (untuk yang sudah merasakan manfaatnya)`, url: `${origin}/ajak-tumbuh?ref=${aff.code}`, text: "Kalau kamu juga merasa terbantu EClub, ceritanya bisa kamu bagikan dan dapat komisi dari pembelian temanmu. Penjelasannya terbuka di sini:" },
         { group: "Umum", label: "Semua kelas", url: `${origin}/kelas?ref=${aff.code}`, text: `Kelas bisnis berjenjang dari EClub, bisa dilihat dulu isinya. Kode hemat hingga ${disc}%: *${aff.code}*` },
         { group: "Umum", label: "Event & webinar", url: `${origin}/acara?ref=${aff.code}`, text: `Ada event EClub nih, yuk ikut bareng. Kode hemat hingga ${disc}%: *${aff.code}*` },
         { group: "Umum", label: "Mentoring 1-on-1", url: `${origin}/mentoring-1on1?ref=${aff.code}`, text: `Lagi buntu soal usaha? Coba mentoring 1-on-1 di EClub. Kode hemat hingga ${disc}%: *${aff.code}*` },
@@ -67,8 +71,10 @@ export default async function AffiliatePage() {
   return (
     <>
       <PageHeader eyebrow="Program affiliate" title="Ajak teman, bertumbuh bersama" desc={`Bagi hasil ${rate}% dari setiap pembelian teman yang bergabung lewat link Anda${r2 > 0 ? `, plus bonus jaringan ${r2}%${r3 > 0 ? ` dan ${r3}%` : ""} saat teman Anda ikut berbagi` : ""}.`} />
+      <WaGroupSlot kind="affiliate" className="mb-4" />
 
       {!eligible ? (
+        <div className="space-y-5">
         <section className="card overflow-hidden">
           <div className="bg-brand p-6 text-white lg:p-8">
             <Crown className="h-8 w-8 text-gold" />
@@ -85,8 +91,8 @@ export default async function AffiliatePage() {
               <Link href="/beli/plus" className="btn-gold">
                 Upgrade ke Plus & mulai dapat komisi
               </Link>
-              <Link href="/syarat-affiliate" className="text-sm font-semibold text-white/80 underline-offset-2 hover:underline">
-                Baca syarat program
+              <Link href="/ajak-tumbuh" className="text-sm font-semibold text-white/80 underline-offset-2 hover:underline">
+                Pelajari programnya
               </Link>
             </div>
           </div>
@@ -106,6 +112,8 @@ export default async function AffiliatePage() {
             </div>
           )}
         </section>
+        {board && <AffiliateBoard month={board.month} all={board.all} shown={false} canJoin={false} />}
+        </div>
       ) : !aff ? (
         <div className="card p-6 text-sm text-muted">Fitur affiliate sedang disiapkan. Coba lagi sebentar lagi.</div>
       ) : (
@@ -166,6 +174,8 @@ export default async function AffiliatePage() {
                 </div>
               ))}
             </div>
+
+            {board && <AffiliateBoard month={board.month} all={board.all} shown={board.shown} canJoin={!isAdmin(acc.role)} />}
 
             {(aff.in_window ?? 0) > 0 && (
               <section className="card border-gold/50 p-5">

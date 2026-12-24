@@ -1,5 +1,7 @@
 import { PromoBadge } from "@/components/promo-badge";
 import Link from "next/link";
+import { WaGroupSlot } from "@/components/wa-group-slot";
+import { SEBUTAN_MEMBER } from "@/lib/sebutan";
 import { notFound } from "next/navigation";
 import { CheckCircle2, Clock, Download, Landmark, MessageCircle, QrCode, XCircle } from "lucide-react";
 import { cookies } from "next/headers";
@@ -195,7 +197,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         <div className="card animate-rise p-8 text-center">
           <CheckCircle2 className="mx-auto h-14 w-14 text-success" />
           <h1 className="mt-4 text-2xl font-bold text-heading">Pembayaran diterima</h1>
-          <p className="mt-2 text-muted">{o.title} sudah aktif. Terima kasih!</p>
+          <p className="mt-2 text-muted">{o.title} sudah aktif. {o.product.startsWith("plus") ? `Selamat, Anda sekarang ${SEBUTAN_MEMBER}!` : "Terima kasih!"}</p>
+          {o.product.startsWith("plus") && <WaGroupSlot kind="member" className="mt-5" />}
           <Link href={o.product === "course" ? "/learn" : o.product === "mentoring" ? "/mentoring" : o.product === "event" ? "/event" : o.product.startsWith("plus_pro") || o.product.startsWith("ai_credit") ? "/asisten" : "/dashboard"} className="btn-primary mt-6">
             {o.product === "course" ? "Mulai belajar" : o.product === "mentoring" ? "Lihat jadwal mentoring" : o.product === "event" ? "Lihat event" : o.product.startsWith("plus_pro") || o.product.startsWith("ai_credit") ? "Buka Asisten Pro AI" : "Ke dashboard"}
           </Link>

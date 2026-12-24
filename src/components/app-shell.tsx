@@ -25,6 +25,7 @@ import { StepBar, StepNext } from "./step-bar";
 import { liteMobileNav, liteSidebarNav, mobileNav, sidebarNav, simpleMobileNav, simpleSidebarNav } from "./nav-config";
 import { signOut } from "@/app/actions/auth";
 import { AmalanReminderPopup } from "./amalan/reminder";
+import { WaGroupPopup } from "./wa-group";
 import { FocusMode } from "./challenge/focus-mode";
 import type { Challenge } from "@/lib/challenge";
 import type { AvatarConfig } from "@/lib/avatar";
@@ -117,6 +118,7 @@ export function AppShell({
         <Toaster first={name === "Sahabat EClub" ? "" : name.trim().split(/\s+/)[0]} />
         <WelcomeTour auto={tour} lite={lite} name={name} />
         <AmalanReminderPopup />
+        <WaGroupPopup enabled={!demo && (plan === "plus" || admin)} />
       </Suspense>
       <FormBusy />
       <ConfirmHost />
