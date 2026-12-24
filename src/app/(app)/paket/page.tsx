@@ -2,6 +2,7 @@ import { PromoBadge } from "@/components/promo-badge";
 import Link from "next/link";
 import { Check, Crown, Minus, Sparkles } from "lucide-react";
 import { PRO_PERKS, proFairUse } from "@/lib/pro-ai";
+import { WA_GROUP, waGroupsOn } from "@/lib/wa-group";
 import { PageHeader } from "@/components/ui";
 import { couponInfo, getAccount, getFeatures, getSettings, limitFor, visibleFeatures, type PlanFeature } from "@/lib/plans";
 import { ProPitch } from "@/components/ai/pro-pitch";
@@ -200,6 +201,17 @@ export default async function PlansPage() {
                 )}
               </tr>
             ))}
+            {waGroupsOn(settings).includes("member") && (
+              <tr>
+                <td className="px-4 py-3.5 sm:px-5">
+                  <p className="text-sm font-semibold text-heading">Grup WhatsApp {WA_GROUP.member.name}</p>
+                  <p className="text-xs text-muted">Grup khusus untuk bertanya dan saling menyemangati. Komunitas WhatsApp umum tetap terbuka untuk semua.</p>
+                </td>
+                <td className="px-1 py-3.5 text-center sm:px-3"><Minus className="mx-auto h-4 w-4 text-line" /></td>
+                <td className="px-1 py-3.5 text-center sm:px-3"><Check className="mx-auto h-5 w-5 text-success" /></td>
+                {ai && <td className="bg-gold-soft/30 px-1 py-3.5 text-center sm:px-3"><Check className="mx-auto h-5 w-5 text-success" /></td>}
+              </tr>
+            )}
           </tbody>
         </table>
       </section>
