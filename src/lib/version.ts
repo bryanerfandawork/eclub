@@ -26,6 +26,7 @@ export const RELEASES: Release[] = [
       "Talangan = belanja usaha yang dibayar pakai uang pribadi. Pinjaman = uang pribadi yang masuk ke kas usaha dan harus dikembalikan. Modal = uang yang tidak ditagih.",
       "Catatan modal bisa dilihat per orang, dan modal bisa dikembalikan sebagian atau semua.",
       "Talangan, pinjaman, dan modal otomatis masuk ke Tagihan & Piutang, Kekayaan bersih, dan Laporan.",
+      "Halaman baru Ringkasan buku: uang masuk, keluar, saldo, modal, utang, dan piutang per orang, bisa dipilih waktunya.",
       "Pindah antar kantong tidak lagi bertanya modal atau pinjaman.",
       "Asisten Catat mengenali pindah dana, modal, pinjaman, dan utang-piutang, jadi tidak lagi tercatat sebagai pengeluaran.",
       "Ganti talangan di slip gaji sekarang mengurangi utang usaha ke karyawan dan tidak dihitung biaya dua kali.",

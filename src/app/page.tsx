@@ -477,6 +477,7 @@ export default async function Home() {
           { t: "Tagihan, cicilan & piutang diingatkan sebelum jatuh tempo", tier: "Gratis + Plus" },
           { t: "Tabungan mimpi: tahu persis uang untuk apa", tier: "Gratis" },
           { t: "Baru: Mimpi Bersama. Liburan bareng sahabat? Lihat siapa sudah nabung berapa & di rekening mana", tier: "Gratis + Plus" },
+          { t: "Baru: ringkasan usaha. Siapa menyetor modal, siapa berutang, dan sisa uangnya, terlihat di satu halaman", tier: "Gratis + Plus" },
           { t: "Kekayaan bersih, kas bersama, laba rugi & rekening koran PDF/Excel", tier: "Plus" },
           ...(ai ? [{ t: "Foto nota, semua barang terinci sendiri", tier: "Pro AI" as Tier }] : []),
         ]}

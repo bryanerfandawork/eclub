@@ -321,6 +321,13 @@ export const GUIDE: GuideArticle[] = [
     kw: "kas arisan rt iuran infaq bendahara pasangan keluarga partner",
   },
   {
+    id: "ringkasan-buku", section: "keuangan", title: "Ringkasan buku usaha, keluarga & kas", plan: "mix", href: "/keuangan/ringkasan",
+    summary: "Satu halaman: uang masuk, uang keluar, saldo, modal, utang, dan piutang per orang.",
+    steps: ["Buka Keuangan, pilih buku usaha, keluarga, atau kas bersama, lalu tekan Ringkasan.", "Pilih waktunya: bulan ini, bulan lalu, 3 bulan, tahun ini, semua, atau tanggal sendiri.", "Ketuk angkanya untuk melihat catatannya."],
+    tip: "Gratis: ringkasan bulan ini. Plus: semua periode, rincian per orang, dan cetak PDF.",
+    kw: "ringkasan rekap total uang masuk keluar saldo modal hutang utang piutang siapa per orang periode tanggal buku usaha kas keluarga",
+  },
+  {
     id: "klaim", section: "keuangan", title: "Uang pribadi di usaha: talangan, pinjaman, modal", plan: "mix", href: "/keuangan/klaim",
     summary: "Talangan = belanja usaha yang Anda bayar. Pinjaman = uang Anda di kas usaha yang harus dikembalikan. Modal = uang yang tidak ditagih.",
     steps: ["Talangan (misal bayar listrik): Catat › Pengeluaran di buku usaha, \"Dibayar pakai\" pilih kantong pribadi.", "Pinjaman atau modal: Catat › Pindah dana › Tambah modal / pinjaman usaha, lalu pilih. Pindah antar kantong hanya memindahkan uang.", "Belanja dari kas itu: catat pengeluaran pakai kantong usaha. Jangan ditagih lagi, karena sudah dihitung di pinjaman.", "Catatan lama yang salah: Keuangan › buku usaha › Uang pribadi saya, centang lalu Jadikan pinjaman atau Jadikan modal.", "Usaha sudah membayar Anda? Tekan Kembalikan uang saya. Catatan yang paling lama lunas lebih dulu.", "Modal: lihat Catatan modal di halaman yang sama. Tekan Kembalikan modal, boleh sebagian.", "Memegang uang usaha juga? Tekan Hitung gabungan untuk melihat kurang atau sisanya. Tekan Pisahkan lagi untuk kembali seperti semula.", "Plus: tekan Lunasi dari keduanya supaya utang dan uang yang dipegang saling memotong. Tidak ada uang yang berpindah, dan bisa dibatalkan."],

@@ -58,6 +58,7 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "Foto nota, semua barang terinci otomatis", tier: "Pro AI", ai: true },
       { name: "Bukti & nota sekali tekan, atasan buka tanpa minta akses", feature: "drive_upload" },
       { name: "Talangan, pinjaman & modal usaha, langsung ketahuan siapa berutang ke siapa" },
+      { name: "Ringkasan buku: modal, utang & piutang per orang, pilih waktunya", tier: "Plus" },
       { name: "Rekap klaim: tagih uang pribadi yang dipakai usaha", tier: "Plus" },
       { name: "Tagihan, cicilan & piutang + pengingat" },
       { name: "Kas bersama: kantor, RT, arisan, infaq", tier: "Plus" },

@@ -331,6 +331,15 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
         </div>
       )}
       {book && canManage && (
+        <Link href={`/keuangan/ringkasan?b=${book.id}`} className="card mt-3 flex items-center gap-3 p-3.5 hover:border-gold">
+          <span className="text-2xl">📋</span>
+          <span className="min-w-0 flex-1 text-sm leading-tight">
+            <b className="block text-heading">Ringkasan {book.name}</b>
+            <span className="text-xs text-muted">Uang masuk, keluar, saldo, modal, utang, dan piutang per orang</span>
+          </span>
+        </Link>
+      )}
+      {book && canManage && (
         <Link href={`/keuangan/klaim?b=${book.id}`} className="card mt-3 flex items-center gap-3 p-3.5 hover:border-gold">
           <span className="text-2xl">🧾</span>
           <span className="min-w-0 flex-1 text-sm leading-tight">

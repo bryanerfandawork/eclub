@@ -81,6 +81,7 @@ export default async function FiturPlusPage() {
       note: "Batas paket gratis dibuka.",
       items: [
         ["⏰", "Pengingat tanpa batas", "Langganan, pajak, SIM, sewa: diingatkan sejak H-30, diulang sampai ditekan Selesai, ulangan custom dan kategori sendiri. Gratis: 1 pengingat, hari H saja.", "/pengingat"],
+        ["📋", "Ringkasan buku per orang", "Uang masuk, keluar, saldo, modal, utang, dan piutang per orang, untuk periode apa saja. Gratis: ringkasan bulan ini.", "/keuangan/ringkasan"],
         ["🧾", "Rekap klaim uang pribadi", "Uang pribadi yang dipakai usaha (bayar listrik, meminjamkan ke kas) terinci per bulan, siap dikirim ke pemilik usaha lewat PDF atau WhatsApp. Gratis: catat talangan, pinjaman, dan modal, lalu lihat totalnya.", "/keuangan/klaim"],
         ["🤝", "Mimpi Bersama", "Ajak teman atau keluarga lewat username (sampai 10 orang per mimpi) untuk liburan, umrah, atau kado patungan. Tiap orang catat setoran & lokasi uangnya, lihat siapa sudah nabung berapa, patungan adil per bulan, dan langkah bersama. Akun Gratis tetap bisa diajak dan ikut menabung.", "/goals"],
         ["🎯", "Target Jualan otomatis", "Target jualan dari mimpi jadi tugas setiap hari di Aktivitas usaha, progres terisi dari Kasir.", "/target"],

@@ -97,8 +97,14 @@ export async function txsSince(ids: string[], from: string): Promise<Tx[]> {
   }
   const supabase = await createClient();
   const list = ids.join(",");
-  const { data } = await supabase.from("fin_transactions").select("*").gte("tx_date", from).or(`pocket_id.in.(${list}),to_pocket_id.in.(${list})`).order("tx_date").limit(20000);
-  return ((data ?? []) as Tx[]).map((x) => ({ ...x, amount: Number(x.amount) }));
+  // Supabase membatasi 1.000 baris per permintaan: ambil per halaman supaya saldo periode panjang tetap benar.
+  const out: Tx[] = [];
+  for (let i = 0; ; i += 1000) {
+    const { data, error } = await supabase.from("fin_transactions").select("*").gte("tx_date", from).or(`pocket_id.in.(${list}),to_pocket_id.in.(${list})`).order("tx_date").order("id").range(i, i + 999);
+    if (error) throw new Error(error.message);
+    out.push(...((data ?? []) as Tx[]));
+    if ((data ?? []).length < 1000) return out.map((x) => ({ ...x, amount: Number(x.amount) }));
+  }
 }
 
 export type Line = { label: string; amount: number };

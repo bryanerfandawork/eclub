@@ -763,4 +763,5 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Talangan dan pinjaman sama-sama di `fin_advances`. `splitAdvances` (lib/advance-split.ts) membagi sisanya: pengembalian mengurangi yang paling lama dulu.
 - Kekayaan: `net` = uang pribadi + piutang + modal (tanpa kas usaha). `total` = `net` + kas usaha sendiri, dikurangi modal/talangan/pinjaman sendiri di sana supaya tidak dobel.
 - `NON_FLOW` / `isFlow` di lib/finance.ts = kategori yang bukan pemasukan/pengeluaran. Pakai ini setiap menghitung masuk/keluar.
+- `/keuangan/ringkasan` (`lib/book-summary-server.ts`): ringkasan buku non-pribadi untuk pemilik/pengelola. Gratis = bulan ini tanpa rincian per orang.
 - Mengubah catatan `modal_kembali` dilakukan di `updateTx` (bukan RPC 115).
