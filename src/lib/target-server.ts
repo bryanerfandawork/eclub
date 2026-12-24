@@ -3,6 +3,7 @@ import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/me";
 import { todayJakarta } from "@/lib/format";
+import { isFlow } from "@/lib/finance";
 
 export type DailyTarget = {
   dream_id: string | null;
@@ -43,7 +44,7 @@ export async function getTargetToday(): Promise<TargetToday | null> {
   ]);
   if (t.error || !t.data) return null;
   const target = t.data as DailyTarget;
-  const omzet = ((tx.data ?? []) as { amount: number; category: string }[]).filter((r) => !["modal", "saldo_awal"].includes(r.category)).reduce((s, r) => s + Number(r.amount), 0);
+  const omzet = ((tx.data ?? []) as { amount: number; category: string }[]).filter((r) => r.category !== "saldo_awal" && isFlow(r.category)).reduce((s, r) => s + Number(r.amount), 0);
   const goal = target.units * target.price;
   const pct = goal > 0 ? Math.min(100, Math.round((omzet / goal) * 100)) : 0;
   const sold = target.price > 0 ? Math.floor(omzet / target.price) : 0;

@@ -17,7 +17,7 @@ export function pl(txs: Tx[], set: Set<string> | null) {
   const sum = (f: (t: Tx) => boolean) => biz.filter(f).reduce((s, t) => s + t.amount, 0);
   const eff = (t: Tx) => (set ? setEffect(t, set) : t.wallet === "business" && t.to_wallet !== "business" ? -1 : t.to_wallet === "business" && t.wallet !== "business" ? 1 : 0);
   // Pindah antar kantong dihitung sendiri (moveIn/moveOut): bukan modal, bukan gaji diri.
-  const own = (t: Tx) => t.kind === "transfer" && !isAdvance(t.category) && !isHold(t.category) && t.category !== MOVE.key;
+  const own = (t: Tx) => t.kind === "transfer" && !isAdvance(t.category) && !isHold(t.category) && t.category !== MOVE.key && t.category !== "modal_kembali";
   const tOut = (t: Tx) => own(t) && eff(t) < 0;
   const tIn = (t: Tx) => own(t) && eff(t) > 0;
   const revenue = new Map<string, number>();
@@ -39,11 +39,18 @@ export function pl(txs: Tx[], set: Set<string> | null) {
     net: rev - cogs - op,
     owner: sum(tOut),
     capitalIn: sum((t) => tIn(t) || (t.kind === "in" && inSet(t) && t.category === "modal")),
+    /** Modal yang diambil kembali oleh pemberi modal. */
+    capitalOut: sum((t) => t.category === "modal_kembali" && (t.kind === "transfer" ? eff(t) < 0 : inSet(t))),
+    /** Pinjaman usaha dari bank/orang lain & pembayaran pokoknya. */
+    bankIn: sum((t) => t.kind === "in" && inSet(t) && t.category === "pinjaman_masuk"),
+    bankOut: sum((t) => t.kind === "out" && inSet(t) && t.category === "bayar_pinjaman"),
     moveIn: sum((t) => t.kind === "transfer" && t.category === MOVE.key && eff(t) > 0),
     moveOut: sum((t) => t.kind === "transfer" && t.category === MOVE.key && eff(t) < 0),
     debt: sum((t) => t.kind === "out" && inSet(t) && NON_PL_OUT.includes(t.category)),
-    advanceIn: sum((t) => t.kind === "transfer" && (t.category === "talangan" || t.category === "pinjam_usaha") && eff(t) > 0),
-    advanceOut: sum((t) => t.kind === "transfer" && t.category === "talangan_kembali" && eff(t) < 0),
+    advanceIn: sum((t) => t.kind === "transfer" && t.category === "talangan" && eff(t) > 0),
+    /** Uang pribadi yang dipinjamkan ke kas usaha. */
+    loanIn: sum((t) => t.kind === "transfer" && t.category === "pinjam_usaha" && eff(t) > 0),
+    advanceOut: sum((t) => (t.kind === "transfer" && t.category === "talangan_kembali" && eff(t) < 0) || (t.kind === "out" && inSet(t) && t.category === "talangan_ganti")),
     /** Pemasukan yang uangnya diterima di kantong pribadi pemilik/pengelola (SQL 071) & setorannya. */
     holdOut: sum((t) => t.kind === "transfer" && t.category === "titipan" && eff(t) < 0),
     holdIn: sum((t) => t.kind === "transfer" && t.category === "titipan_setor" && eff(t) > 0),

@@ -5,8 +5,9 @@ import { NetWorthTrend } from "@/components/finance/networth-trend";
 import { ArrowLeft, BookOpen, ChevronRight, FileSpreadsheet, GraduationCap } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { getBooks, getPockets } from "@/lib/finance-server";
-import { getAdvances, getAssets, getHolds, getNetWorth } from "@/lib/networth-server";
+import { getAdvanceParts, getAssets, getCapital, getHolds, getNetWorth } from "@/lib/networth-server";
 import { BOOK_EMOJI } from "@/lib/finance";
+import { partsText } from "@/lib/advance-split";
 import { GROUP_LABEL, groupOf, nowValue, paperGain, type AssetGroup } from "@/lib/networth";
 import { getAccount, getLimit, isAdmin } from "@/lib/plans";
 import { listArticles } from "@/lib/articles";
@@ -19,10 +20,11 @@ export const metadata = { title: "Kekayaan Bersih" };
 const LEARN = /invest|saham|emas|reksa|deposito|aset|pasif|passive|spread|kekayaan|dividen/i;
 
 export default async function KekayaanPage() {
-  const [nw, { assets, ready, live }, adv, held, pockets, books, acc, limit, articles, courses] = await Promise.all([
+  const [nw, { assets, ready, live }, adv, capital, held, pockets, books, acc, limit, articles, courses] = await Promise.all([
     getNetWorth(),
     getAssets(),
-    getAdvances(),
+    getAdvanceParts(),
+    getCapital(),
     getHolds(),
     getPockets(),
     getBooks(),
@@ -41,7 +43,9 @@ export default async function KekayaanPage() {
 
   const parts: { label: string; value: number; emoji: string; tone?: string; hint?: string }[] = [
     { label: "Uang di kantong pribadi", value: nw.cash, emoji: "👛" },
-    { label: "Piutang talangan (dipinjam usaha)", value: nw.receivable, emoji: "🤝", hint: "Uang pribadi yang dipakai untuk biaya usaha dan belum dikembalikan." },
+    { label: "Talangan (dipakai usaha)", value: nw.talangan, emoji: "🤝", hint: "Belanja usaha yang Anda bayar pakai uang pribadi dan belum dikembalikan." },
+    ...(nw.pinjaman > 0 ? [{ label: "Pinjaman ke usaha", value: nw.pinjaman, emoji: "🏦", hint: "Uang pribadi yang masuk ke kas usaha dan harus dikembalikan." }] : []),
+    ...(nw.capital > 0 ? [{ label: "Modal saya di usaha", value: nw.capital, emoji: "🌱", hint: "Sebesar uang yang Anda setor, dikurangi yang sudah dikembalikan. Bukan nilai jual usahanya." }] : []),
     ...(nw.projectDue > 0 ? [{ label: "Piutang project (belum dibayar klien)", value: nw.projectDue, emoji: "📁", hint: "Sisa nilai project yang belum dibayar. Rinciannya di Keuangan › Project." }] : []),
     ...(nw.lent > 0 ? [{ label: "Piutang ke orang lain", value: nw.lent, emoji: "🤲", hint: "Uang Anda yang sedang dipinjam orang. Rinciannya di Tagihan & Piutang." }] : []),
     { label: "Investasi", value: nw.invest, emoji: "📈" },
@@ -67,7 +71,7 @@ export default async function KekayaanPage() {
             Investasi Anda {gain >= 0 ? "untung" : "rugi"} <b className={gain >= 0 ? "text-gold" : ""}>{rupiah(Math.abs(gain))}</b> di atas kertas (belum dijual).
           </p>
         )}
-        {nw.bizCash !== 0 && <p className="mt-1 text-xs text-white/60">Termasuk kas usaha milik Anda: {rupiah(nw.total)}</p>}
+        {nw.bizCash !== 0 && <p className="mt-1 text-xs text-white/60">Digabung kas usaha milik Anda: {rupiah(nw.total)} (modal, talangan, dan pinjaman Anda di sana tidak dihitung dua kali)</p>}
       </section>
       <Suspense fallback={null}>
         <NetWorthTrend />
@@ -98,23 +102,42 @@ export default async function KekayaanPage() {
 
       {adv.size > 0 && (
         <section className="card mt-4 p-5">
-          <h2 className="font-bold text-heading">🤝 Talangan untuk usaha, keluarga & kas</h2>
-          <p className="mt-0.5 text-xs text-muted">Biaya yang Anda bayar dan top up kas (talangan) dari uang pribadi. Buku tersebut berutang ke Anda sebesar ini.</p>
+          <h2 className="font-bold text-heading">🤝 Talangan & pinjaman untuk usaha, keluarga & kas</h2>
+          <p className="mt-0.5 text-xs text-muted">Belanja yang Anda bayar dan uang yang Anda pinjamkan. Buku tersebut berutang ke Anda sebesar ini.</p>
           <ul className="mt-3 space-y-4">
-            {[...adv.entries()].map(([bookId, left]) => {
+            {[...adv.entries()].map(([bookId, p]) => {
+              const left = p.left;
               const b = books.find((x) => x.id === bookId);
-              const biz = pockets.filter((p) => p.book_id === bookId).map((p) => ({ id: p.id, name: pocketName(p), balance: p.balance }));
+              const biz = pockets.filter((x) => x.book_id === bookId).map((p) => ({ id: p.id, name: pocketName(p), balance: p.balance }));
               return (
                 <li key={bookId} className="rounded-2xl bg-paper p-3.5">
                   <div className="flex items-center justify-between text-sm">
                     <Link href={`/keuangan?b=${bookId}`} className="font-semibold text-heading hover:text-brand">{BOOK_EMOJI[b?.kind ?? "business"]} {b?.name ?? "Usaha"}</Link>
                     <span className="font-bold text-heading">{rupiah(left)}</span>
                   </div>
+                  <p className="text-xs text-muted">{partsText(p, rupiah)}</p>
                   <Link href={`/keuangan/klaim?b=${bookId}`} className="text-xs font-semibold text-brand">Rincian & rekap klaim ›</Link>
                   {b && b.role !== "recorder" && biz.length > 0 && <AdvanceActions bookId={bookId} left={left} bizPockets={biz} personal={personal} />}
                 </li>
               );
             })}
+          </ul>
+        </section>
+      )}
+
+      {capital.size > 0 && (
+        <section className="card mt-4 p-5">
+          <h2 className="font-bold text-heading">🌱 Modal saya di usaha</h2>
+          <p className="mt-0.5 text-xs text-muted">Uang yang Anda setor sebagai modal. Bisa dikembalikan sebagian atau semua.</p>
+          <ul className="mt-3 space-y-2">
+            {[...capital.entries()].map(([bookId, amount]) => (
+              <li key={bookId}>
+                <Link href={`/keuangan/klaim?b=${bookId}#modal`} className="flex items-center justify-between gap-3 rounded-2xl bg-paper p-3.5 text-sm hover:bg-gold-soft/40">
+                  <span className="min-w-0 font-semibold text-heading">🏪 {books.find((x) => x.id === bookId)?.name ?? "Usaha"}<span className="block text-xs font-semibold text-brand">Lihat catatan modal ›</span></span>
+                  <b className="whitespace-nowrap text-heading">{rupiah(amount)}</b>
+                </Link>
+              </li>
+            ))}
           </ul>
         </section>
       )}
@@ -193,7 +216,8 @@ export default async function KekayaanPage() {
           <li>📥 <b className="text-heading">Beli investasi bukan pengeluaran.</b> Uang tunai berkurang, investasi bertambah, jadi kekayaan Anda tetap sama.</li>
           <li>📊 <b className="text-heading">Nilai naik-turun</b> hanya untung/rugi di atas kertas sampai benar-benar dijual.</li>
           <li>💰 <b className="text-heading">Bunga, dividen, atau untung saat dijual</b> dicatat sebagai penghasilan pasif (tahap Spread Up).</li>
-          <li>🤝 <b className="text-heading">Biaya usaha yang dibayar pakai uang pribadi</b> menjadi piutang Anda sampai dikembalikan atau dijadikan modal.</li>
+          <li>🤝 <b className="text-heading">Biaya usaha yang dibayar pakai uang pribadi</b> (talangan) dan uang yang Anda pinjamkan ke kas usaha menjadi piutang Anda sampai dikembalikan atau dijadikan modal.</li>
+          <li>🌱 <b className="text-heading">Modal ke usaha bukan pengeluaran.</b> Uang di kantong berkurang, modal Anda bertambah, jadi kekayaan tetap sama.</li>
         </ul>
       </section>
 

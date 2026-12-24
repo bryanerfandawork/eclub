@@ -22,6 +22,10 @@ export type Draft = {
   kind_sure?: boolean;
   /** Baris dari foto nota: nama toko & total akhir di nota (untuk cek "cocok dengan nota"). */
   receipt?: { store: string; total: number };
+  /** Pindah dana "tambah_modal": true = pinjaman (harus dikembalikan usaha), false = modal. */
+  loan?: boolean;
+  /** Bukan untuk lembar Catat (utang/piutang orang lain, pengembalian talangan): arahkan ke halaman ini. */
+  go?: { href: string; text: string };
 };
 
 /** "5rb", "5 ribu", "1,5jt", "Rp 25.000", "25000", "2 juta 500 ribu" -> rupiah. 0 bila tidak ada. */
@@ -89,12 +93,13 @@ const KEYWORDS: Record<Wallet, Record<string, string[]>> = {
     komisi: ["komisi", "fee", "affiliate", "reseller"],
     biaya_bank: ["biaya admin", "admin bank", "biaya transfer", "potongan bank"],
     pajak: ["pajak", "izin", "nib", "pbb", "retribusi"],
-    cicilan: ["cicilan", "angsuran", "bayar pinjaman", "kur"],
+    cicilan: ["cicilan", "angsuran"],
+    bayar_pinjaman: ["bayar pinjaman", "bayar utang", "bayar hutang", "lunasi pinjaman", "lunasi utang", "lunasi hutang", "cicilan kur", "kur"],
   },
 };
 const IN_KEYWORDS: Record<Wallet, Record<string, string[]>> = {
   personal: { gaji: ["gaji", "gajian"], bonus: ["bonus", "thr", "hadiah", "angpao"], sampingan: ["freelance", "sampingan", "proyek", "project", "honor", "fee"], investasi: ["dividen", "bunga", "imbal hasil"] },
-  business: { penjualan: ["jual", "penjualan", "terjual", "omzet", "omset", "laku", "order", "pesanan"], jasa: ["jasa", "fee", "honor", "proyek", "project"], modal: ["modal", "pinjaman", "investor", "suntikan dana"] },
+  business: { penjualan: ["jual", "penjualan", "terjual", "omzet", "omset", "laku", "order", "pesanan"], jasa: ["jasa", "fee", "honor", "proyek", "project"], modal: ["modal", "investor", "suntikan dana"], pinjaman_masuk: ["pinjaman", "pinjam", "utang", "hutang", "kur"] },
 };
 /** Buku kas bersama / titipan (SQL 035). */
 const FUND_KEYWORDS: Record<"in" | "out", Record<string, string[]>> = {
@@ -233,6 +238,84 @@ export function parseText(text: string, pockets: Pocket[], books: Book[]): (Draf
   return parseItem(text, "", pockets, books);
 }
 
+const readDate = (t: string) => (/\bkemarin\b/.test(t) ? jakarta(-1) : /\b(2|dua) hari lalu\b/.test(t) ? jakarta(-2) : jakarta(0));
+const cleanNote = (seg: string) => seg.trim().replace(/\s+/g, " ").replace(/^(?:dan|sama|terus|trus|lalu|plus|serta)\s+/i, "").replace(/^[,;:.+\-\s]+|[,;:.+\-\s]+$/g, "").slice(0, 120);
+
+const BUY = /\b(beli|membeli|belanja|bayar|bayarin|kulakan|biaya|ongkos)\b/;
+const RETURN = /\b(ganti|diganti|digantikan|mengganti|kembalikan|dikembalikan|balikin|dibalikin|pengembalian|lunasi|dilunasi|bayar|dibayar)\b/;
+const DEBT = "(?:utang|hutang|piutang|pinjaman)";
+
+/**
+ * Kalimat yang bukan pemasukan/pengeluaran biasa: pindah dana, modal/pinjaman ke usaha, utang-piutang, pengembalian talangan.
+ * null = bukan salah satunya, lanjut ke pembaca biasa.
+ */
+function special(t: string, active: Book[], pockets: Pocket[]): Partial<Draft> | null {
+  const own = pockets.filter((p) => !p.book_id && p.own !== false && p.wallet === "personal");
+  const biz = active.filter((b) => b.kind === "business");
+  const named = matchBooks(t, active);
+  const book = named[0] ?? (BIZ_RE.test(t) ? biz[0] : undefined) ?? null;
+  const inBook = book ? pockets.filter((p) => p.book_id === book.id) : [];
+  const go = (href: string, text: string): Partial<Draft> => ({ go: { href, text } });
+
+  // Talangan / pinjaman ke usaha yang dikembalikan ("talangan diganti 200rb").
+  if ((/\b(talangan|talanganku)\b/.test(t) && /\b(ganti|diganti|digantikan|mengganti|kembalikan|dikembalikan|balikin|dibalikin|pengembalian|lunasi|dilunasi)\b/.test(t)) || (book && /\bpinjaman saya\b/.test(t) && RETURN.test(t)))
+    return go(book ? `/keuangan/klaim?b=${book.id}` : "/keuangan/klaim", "Uang Anda yang dikembalikan usaha dicatat di Uang pribadi saya, supaya utang usaha ke Anda ikut berkurang.");
+  if (/\b(kembalikan|dikembalikan|balikin|dibalikin|tarik|ambil)\s+modal\b|\bmodal\s+(saya\s+)?(dikembalikan|kembali|dibalikin)\b/.test(t))
+    return go(`/keuangan/klaim${book ? `?b=${book.id}` : ""}#modal`, "Modal yang dikembalikan dicatat di Catatan modal, supaya modal Anda di usaha ikut berkurang.");
+
+  // Uang pribadi masuk ke kas usaha: modal bila disebut "modal", selain itu pinjaman.
+  const intoBiz = book?.kind === "business" && !/\b(investor|suntikan|kur|dari bank|orang lain)\b/.test(t);
+  const fund = /\b(top ?up|topup|isi|tambah|nambah|tambahin|setor|suntik|masukin|masukkan)\b.*\b(modal|kas|rekening)\b/.test(t) || /\b(tambah|nambah|setor|suntik) modal\b/.test(t) || /\b(top ?up|topup)\b/.test(t) || /\b(pinjami|pinjamkan|pinjamin|meminjamkan|meminjami)\b/.test(t);
+  if (intoBiz && fund && !BUY.test(t) && !/\b(uang usaha|uang toko|omzet|omset|hasil jual|hasil jualan)\b/.test(t)) {
+    const from = findPocket(t, own, false) ?? findPocket(t, own) ?? own[0];
+    const to = findPocket(t, inBook, false) ?? inBook[0];
+    return { kind: "transfer", category: "tambah_modal", loan: !/\bmodal\b/.test(t), pocket_id: from?.id ?? null, to_pocket_id: to?.id ?? null, book_id: null, kind_sure: true };
+  }
+  if (book && /\bsetor\b/.test(t) && /\b(uang usaha|uang toko|omzet|omset|hasil jual|hasil jualan)\b/.test(t) && !/\bke (rekening )?pribadi\b/.test(t))
+    return go("/keuangan/kekayaan", "Uang usaha yang Anda pegang disetor lewat Kekayaan bersih, bagian Uang usaha di kantong pribadi.");
+
+  // Pinjam-meminjam dengan orang lain.
+  const lend = /\b(pinjami|pinjamin|pinjamkan|meminjamkan|meminjami|kasih pinjam|kasih utang|ngutangin|dipinjam|piutang baru)\b/.test(t);
+  if (lend) return go("/keuangan/tagihan?baru=lend", "Uang yang Anda pinjamkan bukan pengeluaran. Catat sebagai piutang, supaya mudah ditagih.");
+  const paysDebt = new RegExp(`\\b(bayar|dibayar|membayar|lunasi|melunasi|dilunasi|lunasin|cicil|nyicil|kembalikan|balikin)\\b.*\\b${DEBT}\\b`).test(t);
+  if (paysDebt && !book) return go("/keuangan/tagihan", "Pembayaran utang atau piutang dicatat di Tagihan & Piutang, supaya sisanya ikut berkurang.");
+  const borrow = !paysDebt && (/\b(pinjam|minjam|meminjam|ngutang|berutang|berhutang|dipinjami|dipinjamin)\b/.test(t) || new RegExp(`\\b(dapat|dapet|terima|nerima|cair|pencairan|masuk|ambil)\\b.*\\b${DEBT}\\b|\\b${DEBT}\\b.*\\b(cair|masuk)\\b`).test(t));
+  if (borrow && !BUY.test(t)) {
+    if (book?.kind === "business") return { kind: "in", category: "pinjaman_masuk", kind_sure: true };
+    if (!book) return go("/keuangan/tagihan?baru=owe", "Uang pinjaman bukan pemasukan. Catat sebagai utang, supaya jatuh temponya diingatkan.");
+  }
+  if (paysDebt && book?.kind === "business") return { kind: "out", category: "bayar_pinjaman", kind_sure: true };
+
+  // Usaha ke pribadi: gaji diri / ambil keuntungan.
+  if (book?.kind === "business" && !/\b(karyawan|pegawai|tim|staf)\b/.test(t) && /\b(gaji (saya|sendiri|diri|dari)|ambil (gaji|untung|keuntungan|laba)|prive)\b/.test(t))
+    return { kind: "transfer", category: "gaji_diri", pocket_id: (findPocket(t, inBook, false) ?? inBook[0])?.id ?? null, to_pocket_id: (findPocket(t, own, false) ?? own[0])?.id ?? null, book_id: null, kind_sure: true };
+
+  // Pindah antar kantong: dua kantong berbeda disebut, atau tarik/setor tunai, isi saldo.
+  const all = [...own, ...pockets.filter((p) => p.book_id && active.some((b) => b.id === p.book_id && b.role !== "recorder"))];
+  const cash = own.find((p) => p.type === "cash");
+  if (/\btarik tunai\b/.test(t) && cash) {
+    const from = findPocket(t, all.filter((p) => p.type !== "cash"), false) ?? own.find((p) => p.type === "bank");
+    if (from) return { kind: "transfer", category: "pindah", pocket_id: from.id, to_pocket_id: cash.id, book_id: null, kind_sure: true };
+  }
+  if (/\bsetor tunai\b/.test(t) && cash) {
+    const to = findPocket(t, all.filter((p) => p.type !== "cash"), false) ?? own.find((p) => p.type === "bank");
+    if (to) return { kind: "transfer", category: "pindah", pocket_id: cash.id, to_pocket_id: to.id, book_id: null, kind_sure: true };
+  }
+  if (/\b(pindah|pindahin|pindahkan|transfer|tf|geser|top ?up|topup|isi saldo)\b/.test(t) && !BUY.test(t)) {
+    const cut = /\bke\b/.exec(t);
+    const back = /\bdari\b/.exec(t);
+    if (!cut && !back) return null;
+    // Bagian setelah "ke" = tujuan, setelah "dari" = asal.
+    const toTxt = cut ? t.slice(cut.index, back && back.index > cut.index ? back.index : undefined) : t.slice(0, back!.index);
+    const fromTxt = back ? t.slice(back.index, cut && cut.index > back.index ? cut.index : undefined) : t.slice(0, cut!.index);
+    const from = findPocket(fromTxt, all, false);
+    const rest = all.filter((p) => p.id !== from?.id);
+    const to = findPocket(toTxt, book && toTxt.includes(book.name.toLowerCase()) ? rest.filter((p) => p.book_id === book.id) : rest, false);
+    if (from && to) return { kind: "transfer", category: "pindah", pocket_id: from.id, to_pocket_id: to.id, book_id: null, kind_sure: true };
+  }
+  return null;
+}
+
 /**
  * Baca satu transaksi. seg = bagian kalimat milik transaksi ini ("bensin 50rb pakai OVO"),
  * ctx = keterangan bersama untuk semua transaksi ("pakai uang pribadi untuk kebutuhan bisnis").
@@ -248,7 +331,12 @@ function parseItem(seg: string, ctx: string, pockets: Pocket[], books: Book[], c
   const amount = parseAmount(s);
   if (!amount) return null;
   const active = books.filter((b) => b.status === "active");
+  const sp = special(t, active, pockets);
+  if (sp && (sp.go || sp.kind === "transfer")) {
+    return { kind: "transfer", category: "", wallet: "personal", pocket_id: null, book_id: null, amount, date: readDate(t), note: cleanNote(seg), kind_sure: true, sure: true, pay_personal: null, ...sp };
+  }
   let { kind, sure: kindSure } = guessKind(s);
+  if (sp?.kind === "in" || sp?.kind === "out") { kind = sp.kind; kindSure = true; }
   // Tanpa kata kerja, kata bendanya sering sudah jelas ("bensin 20rb" = keluar, "omzet 1jt" = masuk).
   // Dicek sebelum ikut jenis transaksi sebelumnya, supaya "jualan 350rb, bensin 20rb" tidak jadi dua pemasukan.
   if (!kindSure) {
@@ -282,6 +370,7 @@ function parseItem(seg: string, ctx: string, pockets: Pocket[], books: Book[], c
   const fund = book?.kind === "fund";
   let category = guessCategory(strip(s), wallet, kind, fund);
   if (ctx && (category === "lain" || category === "operasional")) category = guessCategory(strip(t), wallet, kind, fund);
+  if (sp?.category) category = sp.category;
   // Kantong yang disebut di bagian ini menang atas keterangan bersama.
   const mineSeg = findPocket(s, own, false);
   const bookSeg = book ? findPocket(s, list, false) : null;
@@ -305,8 +394,8 @@ function parseItem(seg: string, ctx: string, pockets: Pocket[], books: Book[], c
     }
   }
   const pocket = (payPersonal ? null : (book ? bookSeg : mineSeg) ?? findPocket(s, list) ?? findPocket(c, list)) ?? list[0] ?? null;
-  const date = /\bkemarin\b/.test(t) ? jakarta(-1) : /\b(2|dua) hari lalu\b/.test(t) ? jakarta(-2) : jakarta(0);
-  const note = seg.trim().replace(/\s+/g, " ").replace(/^(?:dan|sama|terus|trus|lalu|plus|serta)\s+/i, "").replace(/^[,;:.+\-\s]+|[,;:.+\-\s]+$/g, "").slice(0, 120);
+  const date = readDate(t);
+  const note = cleanNote(seg);
   const sure = kindSure && category !== "lain" && category !== "operasional";
   return {
     kind, amount, category, wallet, pocket_id: pocket?.id ?? null, date, note,
@@ -386,7 +475,7 @@ export function parseMany(text: string, pockets: Pocket[], books: Book[]): (Draf
   for (const seg of items.slice(0, 12)) {
     const d = parseItem(seg, ctx, pockets, books, carry);
     if (!d) continue;
-    if (d.kind_sure !== false) carry = d.kind as "in" | "out";
+    if (d.kind_sure !== false && d.kind !== "transfer") carry = d.kind as "in" | "out";
     // "kemarin beli sayur 25rb, kopi 5rb": tanggalnya ikut ke transaksi berikutnya, kecuali disebut lain.
     if (day && d.date === jakarta(0) && !/\b(hari ini|tadi)\b/i.test(seg)) d.date = day;
     day = d.date;

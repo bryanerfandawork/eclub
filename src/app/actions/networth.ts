@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { getAccount, getLimit, isAdmin } from "@/lib/plans";
-import { getPockets } from "@/lib/finance-server";
+import { getBooks, getPockets } from "@/lib/finance-server";
+import { getCapital } from "@/lib/networth-server";
+import { getMe } from "@/lib/me";
 import { KINDS, type AssetKind } from "@/lib/networth";
 import type { FormState } from "./auth";
 
@@ -18,7 +20,7 @@ const num = (v: FormDataEntryValue | null) => {
 const sqlErr = (m: string) => (/relation|schema cache|function|column/i.test(m) ? NEED_SQL : m);
 
 function refresh() {
-  for (const p of ["/keuangan", "/keuangan/klaim", "/keuangan/kekayaan", "/keuangan/laporan", "/dashboard", "/today"]) revalidatePath(p);
+  for (const p of ["/keuangan", "/keuangan/klaim", "/keuangan/kekayaan", "/keuangan/tagihan", "/keuangan/ringkasan", "/keuangan/laporan", "/dashboard", "/today"]) revalidatePath(p);
 }
 
 /** Kantong pribadi milik saya (aset & investasi dicatat di keuangan Pribadi). */
@@ -35,15 +37,23 @@ export async function repayAdvance(_: FormState, fd: FormData): Promise<FormStat
   const { error } = await supabase.rpc("fin_advance_repay", { p_book: String(fd.get("book_id")), p_from: String(fd.get("from")), p_to: String(fd.get("to")), p_amount: amount });
   if (error) return { error: sqlErr(error.message) };
   refresh();
-  return { message: "Talangan dikembalikan ✓" };
+  return { message: "Uang Anda dikembalikan ✓" };
 }
 
-/** Transfer lama yang tercatat sebagai modal atau pindah dana dijadikan talangan (SQL 114). */
-export async function modalToLoan(_: FormState, fd: FormData): Promise<FormState> {
+/** Pindah dana / modal lama dijadikan pinjaman (SQL 114), atau pindah dana dijadikan modal. Saldo tidak berubah. */
+export async function markTransfer(_: FormState, fd: FormData): Promise<FormState> {
   if (isDemoMode) return DEMO;
   const ids = fd.getAll("tx").map(String).filter((x) => /^[0-9a-f-]{36}$/i.test(x)).slice(0, 300);
-  if (!ids.length) return { error: "Centang dulu top up yang mau dijadikan talangan." };
+  const loan = fd.get("to") !== "capital";
+  if (!ids.length) return { error: "Centang dulu catatannya." };
   const supabase = await createClient();
+  if (!loan) {
+    const me = await getMe();
+    const { data, error } = await supabase.from("fin_transactions").update({ category: "tambah_modal" }).in("id", ids).eq("user_id", me.user?.id ?? "").eq("kind", "transfer").eq("category", "pindah").eq("wallet", "personal").eq("to_wallet", "business").select("id");
+    if (error || !data?.length) return { error: "Belum ada yang berubah. Modal hanya untuk uang pribadi Anda yang masuk ke kas usaha." };
+    refresh();
+    return { message: `${data.length} catatan sekarang menjadi modal ✓` };
+  }
   let ok = 0;
   let fail = "";
   for (const id of ids) {
@@ -54,7 +64,29 @@ export async function modalToLoan(_: FormState, fd: FormData): Promise<FormState
   }
   if (ok) refresh();
   if (fail) return { error: ok ? `${ok} berhasil, sisanya gagal: ${fail}` : fail };
-  return { message: `${ok} top up sekarang tercatat sebagai talangan ✓` };
+  return { message: `${ok} catatan sekarang menjadi pinjaman ✓` };
+}
+
+/** Kembalikan modal: uang pindah dari kas usaha ke kantong pribadi pemberi modal. Bukan biaya usaha, bukan pemasukan pribadi. */
+export async function returnCapital(_: FormState, fd: FormData): Promise<FormState> {
+  if (isDemoMode) return DEMO;
+  const amount = money(fd.get("amount"));
+  const bookId = String(fd.get("book_id") ?? "");
+  if (!amount) return { error: "Isi nominalnya dulu." };
+  const [books, pockets, capital] = await Promise.all([getBooks(), getPockets(), getCapital()]);
+  const book = books.find((b) => b.id === bookId && b.kind === "business" && b.status === "active");
+  if (!book || !["owner", "manager"].includes(book.role)) return { error: "Hanya pemilik/pengelola buku yang bisa mengembalikan modal." };
+  const left = capital.get(bookId) ?? 0;
+  if (amount > left) return { error: `Melebihi modal Anda di usaha ini (Rp${left.toLocaleString("id-ID")}).` };
+  const from = pockets.find((p) => p.id === String(fd.get("from")) && p.book_id === bookId);
+  if (!from) return { error: "Pilih kantong usaha." };
+  const to = await personalPocket(String(fd.get("to")));
+  if (!to) return { error: "Pilih kantong pribadi Anda." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("fin_transactions").insert({ kind: "transfer", wallet: "business", to_wallet: "personal", pocket_id: from.id, to_pocket_id: to.id, category: "modal_kembali", amount, note: "Modal dikembalikan" });
+  if (error) return { error: /kantong|buku/i.test(error.message) ? error.message : "Gagal menyimpan. Coba lagi." };
+  refresh();
+  return { message: "Modal dikembalikan ✓" };
 }
 
 export async function advanceToCapital(_: FormState, fd: FormData): Promise<FormState> {

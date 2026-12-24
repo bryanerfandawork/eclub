@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
 import { AI_SMART, aiConfigured, aiQuota, buildTodayContext, buildUserContext, chargeAi, outOfCredit, recordUsage, systemPrompt } from "@/lib/ai";
 import { todayJakarta } from "@/lib/format";
+import { isFlow } from "@/lib/finance";
 import { getChallengeWeek } from "@/lib/challenge-server";
 import type { RaporAi } from "@/lib/ai-actions";
 import { isDemoMode } from "@/lib/supabase/config";
@@ -51,7 +52,8 @@ async function weekData(supabase: Awaited<ReturnType<typeof createClient>>) {
   const d = (daily.data ?? []) as { title: string; done: boolean; status?: string; followups?: number }[];
   const done = d.filter((x) => x.done).map((x) => x.title);
   const open = d.filter((x) => !x.done && x.status !== "closed").map((x) => x.title);
-  const t = (tx.data ?? []) as { kind: string; amount: number; category: string }[];
+  // Pinjaman, investasi, dan saldo awal bukan pemasukan/pengeluaran.
+  const t = ((tx.data ?? []) as { kind: string; amount: number; category: string }[]).filter((x) => isFlow(x.category));
   const out = t.filter((x) => x.kind === "out");
   const byCat = new Map<string, number>();
   for (const x of out) byCat.set(x.category, (byCat.get(x.category) ?? 0) + Number(x.amount));

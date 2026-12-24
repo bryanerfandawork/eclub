@@ -9,6 +9,7 @@ import { PROVIDERS, type PocketType } from "@/lib/pockets";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { getBooks, getCustomCats, getPockets } from "@/lib/finance-server";
+import { getCapital } from "@/lib/networth-server";
 import { getMe } from "@/lib/me";
 import type { FormState } from "./auth";
 import { buyInvestmentFromCatat } from "./networth";
@@ -158,12 +159,12 @@ async function saveTxRow(_: FormState, formData: FormData): Promise<FormState> {
   }
   if (error && proof && /proof_url/.test(error.message)) return { error: "Simpan bukti aktif setelah SQL 063 dijalankan. Hapus link bukti dulu untuk menyimpan." };
   if (error) return { error: /kantong|buku/i.test(error.message) ? error.message : "Gagal menyimpan. Pastikan SQL tahap 12 sudah dijalankan." };
-  // Top up kas dari uang pribadi sebagai talangan (SQL 114). Hanya untuk tambah modal; pindah antar kantong tetap pindah dana biasa. Gagal = batalkan, jangan diam-diam jadi modal.
+  // Uang pribadi ke kas usaha sebagai pinjaman (SQL 114). Hanya untuk tambah modal; pindah antar kantong tetap pindah dana biasa. Gagal = batalkan, jangan diam-diam jadi modal.
   if (kind === "transfer" && category === "tambah_modal" && formData.get("as_loan") === "1" && tx) {
     const { error: e } = await supabase.rpc("fin_transfer_to_loan", { p_tx: tx.id });
     if (e) {
       await supabase.from("fin_transactions").delete().eq("id", tx.id);
-      return { error: /function|schema cache/i.test(e.message) ? "Pilihan talangan aktif setelah SQL 114 dijalankan. Belum ada yang tersimpan." : e.message };
+      return { error: /function|schema cache/i.test(e.message) ? "Pilihan pinjaman aktif setelah SQL 114 dijalankan. Belum ada yang tersimpan." : e.message };
     }
   }
   if (overlap > 0 && fromPocket) {
@@ -199,7 +200,21 @@ async function updateTx(supabase: Sb, id: string, formData: FormData, kind: TxKi
   const all = await getPockets();
   const chosen = all.find((p) => p.id === String(formData.get("pocket_id") ?? ""));
 
-  // Pindah dana, modal, talangan, pengembalian, setoran.
+  // Pindah dana, modal, pinjaman, pengembalian, setoran.
+  if (cur.kind === "transfer" && cur.category === "modal_kembali") {
+    const from = all.find((p) => p.id === String(formData.get("pocket_id") ?? ""));
+    const to = all.find((p) => p.id === String(formData.get("to_pocket_id") ?? ""));
+    const { data: me } = await supabase.auth.getUser();
+    if (cur.user_id !== me.user?.id) return { error: "Hanya yang mencatat yang bisa mengubah catatan ini." };
+    if (!from?.book_id || from.book_id !== cur.book_id || !to || to.book_id || to.own === false || to.wallet !== "personal") return { error: "Modal dikembalikan dari kantong usaha yang sama ke kantong pribadi Anda." };
+    const left = ((await getCapital()).get(from.book_id) ?? 0) + Number(cur.amount);
+    if (amount > left) return { error: `Melebihi modal Anda di usaha ini (Rp${left.toLocaleString("id-ID")}).` };
+    const row: Record<string, unknown> = { amount, note, pocket_id: from.id, to_pocket_id: to.id };
+    if (day) row.tx_date = day;
+    if (formData.has("detail")) row.detail = detail;
+    const { data: done, error } = await supabase.from("fin_transactions").update(row).eq("id", id).select("id");
+    return error || !done?.length ? { error: "Gagal menyimpan perubahan." } : { message: "Tersimpan ✓", refresh: true };
+  }
   if (cur.kind === "transfer" && !cur.link_id) {
     const { error } = await supabase.rpc("fin_tx_edit_move", {
       p_tx: id,
@@ -377,7 +392,7 @@ export async function deleteTx(formData: FormData) {
 }
 
 function revalidateFin() {
-  for (const p of ["/keuangan", "/keuangan/klaim", "/keuangan/kantong", "/keuangan/buku", "/dashboard", "/today"]) revalidatePath(p);
+  for (const p of ["/keuangan", "/keuangan/klaim", "/keuangan/ringkasan", "/keuangan/kekayaan", "/keuangan/tagihan", "/keuangan/kantong", "/keuangan/buku", "/dashboard", "/today"]) revalidatePath(p);
 }
 
 function pocketFields(formData: FormData) {

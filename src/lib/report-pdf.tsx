@@ -495,7 +495,7 @@ function ReportDoc({ r }: { r: ActivityReport }) {
                     {(
                       [
                         ["Pendapatan", r.finance.pl.rev],
-                        ["Modal bahan (HPP)", -r.finance.pl.cogs],
+                        ["Biaya bahan (HPP)", -r.finance.pl.cogs],
                         ["Laba kotor", r.finance.pl.gross],
                         ["Biaya operasional", -r.finance.pl.op],
                       ] as const

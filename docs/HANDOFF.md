@@ -758,8 +758,9 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Lonceng selalu; notifikasi HP hanya untuk Penting atau saat ditekan Ingatkan (paling cepat sejam sekali). `sendNoticeReminders` (cron harian): Penting saja, hari ke-1 dan ke-3 (email + WA bila diizinkan).
 - Kode: `src/lib/notice.ts`, `notice-server.ts`, `actions/notice.ts`, `components/team/notice-board.tsx`. Maks 20 pengumuman aktif per aktivitas. Ikut backup, tidak dipulihkan. Next SQL = 125 (124 = lapor belum selesai).
 
-## Pindah dana vs modal/talangan (24 Des 2026, v0.38.1, tanpa SQL)
-- Pertanyaan "Uang ini modal atau talangan?" hanya muncul di **Tambah modal / top up kas usaha** (`tambah_modal`, `pinjam_usaha`), saat mencatat maupun mengubah. **Pindah antar kantong** (`pindah`) murni pindah dana: `as_loan` diabaikan di server.
-- Laporan: `pl().moveIn/moveOut` dan `setSummary().moveIn/moveOut` memisahkan `pindah` dari modal (`capitalIn`/`transferIn`) dan gaji diri (`owner`/`transferOut`).
-- Istilah: uang pribadi untuk usaha selalu disebut **talangan** (key database tetap `pinjam_usaha`). "Pinjaman" hanya untuk utang sungguhan.
-- `/keuangan/klaim`: kartu "Modal & pindah dana" tetap bisa mengubah catatan lama menjadi talangan (`fin_transfer_to_loan`).
+## Talangan, pinjaman, modal (24 Des 2026, v0.40.0, SQL 126_talangan_pinjaman_modal)
+- Arti (keputusan pemilik produk): **talangan** = pengeluaran buku yang dibayar kantong pribadi; **pinjaman** = uang pribadi ke kas usaha yang harus dikembalikan (`pinjam_usaha`); **modal** = uang pribadi ke kas usaha yang tidak ditagih (`tambah_modal`), bisa dikembalikan (`modal_kembali`). Kata "top up" tidak dipakai lagi. `pindah` tidak pernah ditanya.
+- Talangan dan pinjaman sama-sama di `fin_advances`. `splitAdvances` (lib/advance-split.ts) membagi sisanya: pengembalian mengurangi yang paling lama dulu.
+- Kekayaan: `net` = uang pribadi + piutang + modal (tanpa kas usaha). `total` = `net` + kas usaha sendiri, dikurangi modal/talangan/pinjaman sendiri di sana supaya tidak dobel.
+- `NON_FLOW` / `isFlow` di lib/finance.ts = kategori yang bukan pemasukan/pengeluaran. Pakai ini setiap menghitung masuk/keluar.
+- Mengubah catatan `modal_kembali` dilakukan di `updateTx` (bukan RPC 115).

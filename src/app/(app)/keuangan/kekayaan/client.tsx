@@ -29,7 +29,7 @@ function PocketSelect({ pockets, name = "pocket_id", label }: { pockets: PocketO
   );
 }
 
-/** Kartu sisa talangan satu buku usaha: kembalikan atau jadikan modal. */
+/** Kartu sisa talangan & pinjaman satu buku usaha: kembalikan atau jadikan modal. */
 export function AdvanceActions({ bookId, left, bizPockets, personal }: { bookId: string; left: number; bizPockets: PocketOpt[]; personal: PocketOpt[] }) {
   const [mode, setMode] = useState<"" | "repay" | "capital">("");
   const [s1, repay] = useActionState<FormState, FormData>(repayAdvance, {});
@@ -39,10 +39,10 @@ export function AdvanceActions({ bookId, left, bizPockets, personal }: { bookId:
     <div className="mt-3">
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={() => setMode(mode === "repay" ? "" : "repay")} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${mode === "repay" ? "border-brand bg-brand text-white" : "border-line bg-white text-ink"}`}>
-          ↩️ Kembalikan talangan
+          ↩️ Kembalikan uang saya
         </button>
         <button type="button" onClick={() => setMode(mode === "capital" ? "" : "capital")} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${mode === "capital" ? "border-brand bg-brand text-white" : "border-line bg-white text-ink"}`}>
-          🌱 Jadikan tambahan modal
+          🌱 Jadikan modal
         </button>
       </div>
       {mode && (
@@ -55,7 +55,7 @@ export function AdvanceActions({ bookId, left, bizPockets, personal }: { bookId:
               <PocketSelect pockets={personal} name="to" label="Masuk ke kantong pribadi" />
             </div>
           ) : (
-            <p className="text-xs text-muted">Talangan ini tidak perlu dikembalikan. Uang Anda dianggap sebagai modal tambahan di usaha, jadi piutang pribadi berkurang.</p>
+            <p className="text-xs text-muted">Uang ini tidak ditagih lagi. Piutang Anda berkurang, dan catatan modal Anda di usaha bertambah.</p>
           )}
           <FormMessage state={state} />
           <SubmitButton className="btn-primary w-full py-2.5">Simpan</SubmitButton>

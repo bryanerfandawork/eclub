@@ -286,7 +286,7 @@ export async function reportPptx(r: ActivityReport): Promise<Buffer> {
       const rows: [string, number, boolean][] = f.pl
         ? [
             ["Pendapatan", f.pl.rev, false],
-            ["Modal bahan (HPP)", -f.pl.cogs, false],
+            ["Biaya bahan (HPP)", -f.pl.cogs, false],
             ["Laba kotor", f.pl.gross, true],
             ["Biaya operasional", -f.pl.op, false],
             ["Laba bersih", f.pl.net, true],

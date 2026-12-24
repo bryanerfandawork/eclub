@@ -102,8 +102,8 @@ export function readMoneyRows(raw: string): { rows: MoneyRow[]; error?: string }
 /** Pertanyaan uang sedang aktif untuk aktivitas ini? */
 export const moneyOn = (m: WsMoney | null): m is WsMoney => !!m && m.ask !== "off" && m.allowed && (m.pockets.length > 0 || (m.routes ?? []).length > 0);
 
-/** Kategori yang boleh dipilih dari tugas (tanpa saldo awal, modal, cicilan: itu diatur di Keuangan). */
-const SKIP = new Set(["saldo_awal", "modal", "cicilan"]);
+/** Kategori yang boleh dipilih dari tugas (tanpa saldo awal, modal, pinjaman, cicilan: itu diatur di Keuangan). */
+const SKIP = new Set(["saldo_awal", "modal", "pinjaman_masuk", "bayar_pinjaman", "modal_kembali", "cicilan"]);
 export function moneyCats(kind: BookKind, dir: "in" | "out"): Cat[] {
   return catList(kind === "business" ? "business" : "personal", dir, kind).filter((c) => !SKIP.has(c.key));
 }

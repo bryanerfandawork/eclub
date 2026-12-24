@@ -21,7 +21,7 @@ import { DriveField } from "@/components/drive-field";
 import { DRIVE_FOLDER, getLastReceipt } from "@/lib/drive";
 
 /** book: "" = Pribadi, id buku, atau (sebelum SQL 029) "personal"/"business". */
-export type QuickPreset = { kind?: TxKind; wallet?: Wallet; category?: string; book?: string; amount?: number; pocket_id?: string | null; date?: string; note?: string; detail?: string | null; source?: "scan" | "chat"; step?: string; said?: string; pay_personal?: string | null; edit?: string; proof_url?: string | null; to_pocket_id?: string | null; /** Kantong pribadi boleh dipasang/dilepas (catatan milik saya). */ mine?: boolean; /** Terhubung ke investasi/tagihan: nominal & kategori dikunci. */ locked?: boolean };
+export type QuickPreset = { kind?: TxKind; wallet?: Wallet; category?: string; book?: string; amount?: number; pocket_id?: string | null; date?: string; note?: string; detail?: string | null; source?: "scan" | "chat"; step?: string; said?: string; pay_personal?: string | null; edit?: string; proof_url?: string | null; to_pocket_id?: string | null; /** Hasil bacaan kalimat: pindah dana ini pinjaman ke usaha. */ loan?: boolean; /** Kantong pribadi boleh dipasang/dilepas (catatan milik saya). */ mine?: boolean; /** Terhubung ke investasi/tagihan: nominal & kategori dikunci. */ locked?: boolean };
 const EVENT = "eclub:catat";
 
 /** Buka lembar "Catat" dari mana saja (tombol petunjuk, kartu kosong, dll). */
@@ -73,6 +73,8 @@ export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [],
     book: groupOf(d),
     amount: d.amount,
     pocket_id: d.pocket_id,
+    to_pocket_id: d.to_pocket_id ?? null,
+    loan: d.loan,
     date: d.date,
     note: d.note,
     pay_personal: d.pay_personal ?? null,
@@ -82,6 +84,17 @@ export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [],
   });
   // Beberapa transaksi sekaligus: tampil sebagai daftar dengan "Simpan semua".
   const [batch, setBatch] = useState<{ drafts: Draft[]; src: "scan" | "chat"; said?: string } | null>(null);
+  const [extra, setExtra] = useState<{ special: Draft[]; rest: Draft[]; src: "scan" | "chat"; said?: string } | null>(null);
+  const [showExtra, setShowExtra] = useState(true);
+  /** Buka satu bagian dari daftar pisahan; sisanya muncul lagi setelah bagian ini tersimpan. */
+  const openPart = (list: Draft[]) => {
+    if (!extra) return;
+    const rest = { ...extra, special: extra.special.filter((d) => !list.includes(d)), rest: extra.rest.filter((d) => !list.includes(d)) };
+    const { src, said } = extra;
+    setExtra(rest.special.length + rest.rest.length ? rest : null);
+    setShowExtra(false);
+    onDrafts(list, src, said);
+  };
   // Ketik "jajan anak 20rb": bila namanya cocok dengan kategori sendiri, langsung pakai kategori itu.
   const withCustom = (list: Draft[]) =>
     list.map((d) => {
@@ -93,6 +106,13 @@ export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [],
       return hit ? { ...d, category: hit.key } : d;
     });
   const onDrafts = (raw: Draft[], src: "scan" | "chat", said?: string) => {
+    // Pindah dana / modal / pinjaman / utang-piutang: dicatat satu per satu, tidak ikut "Simpan semua".
+    const special = raw.filter((d) => d.go || d.kind === "transfer");
+    if (special.length && (raw.length > 1 || special[0].go)) {
+      setShowExtra(true);
+      setExtra({ special, rest: raw.filter((d) => !special.includes(d)), src, said });
+      return;
+    }
     const list = withCustom(raw);
     if (list.length > 1) {
       setBatch({ drafts: list, src, said });
@@ -115,6 +135,9 @@ export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [],
       setPreset(queue[0]);
       setQueue(queue.slice(1));
       setN((x) => x + 1);
+    } else if (extra) {
+      setBatch(null);
+      setShowExtra(true);
     } else setOpen(false);
   };
 
@@ -123,12 +146,14 @@ export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [],
       setPreset((e as CustomEvent<QuickPreset>).detail ?? {});
       setQueue([]);
       setBatch(null);
+      setExtra(null);
       setN((x) => x + 1);
       setOpen(true);
     };
     const hd = (e: Event) => {
       const { drafts, said, src } = (e as CustomEvent<{ drafts: Draft[]; said?: string; src?: "scan" | "chat" }>).detail ?? { drafts: [] };
       if (!drafts?.length) return;
+      setExtra(null);
       onDraftsRef.current(drafts, src ?? "chat", said);
       setOpen(true);
     };
@@ -160,16 +185,52 @@ export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [],
         createPortal(
           <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-[2px] sm:items-center" onClick={() => setOpen(false)}>
             <div onClick={(e) => e.stopPropagation()} className="max-h-[92dvh] w-full max-w-lg animate-rise overflow-y-auto rounded-t-3xl bg-white p-5 pb-8 shadow-lift sm:rounded-3xl sm:p-6">
-              {batch ? (
-                <BatchSheet key={n} drafts={batch.drafts} said={batch.said} source={batch.src} books={active} pockets={pockets} custom={cats} groupOf={groupOf} onClose={() => { setBatch(null); setOpen(false); }} onDone={() => { setBatch(null); setOpen(false); }} onForm={(d) => oneByOne(d, batch.src, batch.said)} />
+              {extra && showExtra ? (
+                <SplitList said={extra.said} special={extra.special} rest={extra.rest.length} onPick={(d) => openPart([d])} onRest={() => openPart(extra.rest)} onGo={() => setOpen(false)} onClose={() => { setExtra(null); setBatch(null); setOpen(false); }} />
+              ) : batch ? (
+                <BatchSheet key={n} drafts={batch.drafts} said={batch.said} source={batch.src} books={active} pockets={pockets} custom={cats} groupOf={groupOf} onClose={() => { setBatch(null); setExtra(null); setOpen(false); }} onDone={done} onForm={(d) => oneByOne(d, batch.src, batch.said)} />
               ) : (
-              <Sheet key={n} preset={preset} defaultWallet={defaultWallet} defaultBook={defaultBook} pockets={pockets} books={active} plus={plus} dreams={dreams} teaser={teaser} custom={cats} onCat={addCat} onDone={done} onClose={() => { setQueue([]); setOpen(false); }} onDrafts={onDrafts} left={queue.length} />
+              <Sheet key={n} preset={preset} defaultWallet={defaultWallet} defaultBook={defaultBook} pockets={pockets} books={active} plus={plus} dreams={dreams} teaser={teaser} custom={cats} onCat={addCat} onDone={done} onClose={() => { setQueue([]); setExtra(null); setOpen(false); }} onDrafts={onDrafts} left={queue.length} />
               )}
             </div>
           </div>,
           document.body,
         )}
     </>
+  );
+}
+
+/** Kalimat berisi pindah dana / utang-piutang: tiap bagian dibuka ke tempat yang benar, supaya tidak tercatat sebagai pengeluaran. */
+function SplitList({ said, special, rest, onPick, onRest, onGo, onClose }: { said?: string; special: Draft[]; rest: number; onPick: (d: Draft) => void; onRest: () => void; onGo: () => void; onClose: () => void }) {
+  return (
+    <div>
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="text-lg font-bold text-heading">Catat transaksi</h2>
+        <button type="button" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-paper" aria-label="Tutup">
+          <X className="h-5 w-5" />
+        </button>
+      </div>
+      <div className="space-y-2 rounded-3xl bg-gold-soft/40 p-3 ring-1 ring-gold/40">
+        {said && <UserBubble>{said}</UserBubble>}
+        {special.map((d, i) => (
+          <AssistantBubble key={i}>
+            <b>{d.note || "Pindah dana"} · {rp(d.amount)}</b>
+            <span className="mt-0.5 block text-muted">{d.go ? d.go.text : "Ini pindah dana, bukan pemasukan atau pengeluaran."}</span>
+            {d.go ? (
+              <Link href={d.go.href} onClick={onGo} className="mt-2 inline-block rounded-full bg-brand/5 px-3 py-1.5 text-xs font-bold text-brand ring-1 ring-brand/30">Catat di sana ›</Link>
+            ) : (
+              <button type="button" onClick={() => onPick(d)} className="mt-2 block rounded-full bg-brand/5 px-3 py-1.5 text-xs font-bold text-brand ring-1 ring-brand/30">Catat pindah dana ›</button>
+            )}
+          </AssistantBubble>
+        ))}
+        {rest > 0 && (
+          <AssistantBubble>
+            Ada {rest} transaksi biasa.
+            <button type="button" onClick={onRest} className="mt-2 block rounded-full bg-success/10 px-3 py-1.5 text-xs font-bold text-success ring-1 ring-success/30">Catat {rest} transaksi ›</button>
+          </AssistantBubble>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -343,12 +404,12 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
   const first = (w: Wallet) => (w === "personal" ? groups.find((x) => x.wallet === "personal")?.pockets[0]?.id : movable.find((p) => p.wallet === w)?.id) ?? "";
   const [pocket, setPocket] = useState(preset.pocket_id && (preset.edit || g.pockets.some((p) => p.id === preset.pocket_id)) ? preset.pocket_id : (g.pockets[0]?.id ?? ""));
   // Ubah catatan: kantong lama tetap dipakai walau sudah diarsipkan, supaya tidak berpindah diam-diam.
-  const [fromP, setFromP] = useState(preset.edit && preset.kind === "transfer" ? (preset.pocket_id ?? "") : "");
+  const [fromP, setFromP] = useState((preset.edit || preset.source) && preset.kind === "transfer" ? (preset.pocket_id ?? "") : "");
   // Biaya usaha dibayar pakai uang pribadi (talangan).
   const [payPersonal, setPayPersonal] = useState(preset.pay_personal && (preset.edit || pockets.some((p) => p.id === preset.pay_personal && !p.book_id && p.own !== false)) ? preset.pay_personal : "");
-  const [toP, setToP] = useState(preset.edit ? (preset.to_pocket_id ?? "") : "");
-  // Uang pribadi ke kantong buku: modal (tidak ditagih) atau talangan (usaha berutang ke saya, SQL 114). Kosong = belum dipilih.
-  const [loanPick, setLoanPick] = useState<"" | "loan" | "capital">(preset.edit && preset.kind === "transfer" ? (preset.category === "pinjam_usaha" ? "loan" : "capital") : "");
+  const [toP, setToP] = useState(preset.edit || preset.source ? (preset.to_pocket_id ?? "") : "");
+  // Uang pribadi ke kantong buku: modal (tidak ditagih) atau pinjaman (usaha berutang ke saya, SQL 114). Kosong = belum dipilih.
+  const [loanPick, setLoanPick] = useState<"" | "loan" | "capital">(preset.edit && preset.kind === "transfer" ? (preset.category === "pinjam_usaha" ? "loan" : "capital") : preset.loan === undefined ? "" : preset.loan ? "loan" : "capital");
   const amountRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -393,7 +454,7 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
   // Keluar: dibayar pakai uang pribadi (talangan). Masuk: diterima di kantong pribadi (uang usaha di tangan pribadi, SQL 071).
   const canAdvance = (!preset.edit || !!preset.mine) && !preset.locked && (kind === "out" || kind === "in") && !!g.key && managed.has(g.key) && personalPockets.length > 0;
   const editMove = !!preset.edit && kind === "transfer";
-  // Hanya untuk "Tambah modal / top up kas usaha"; "Pindah antar kantong" murni pindah dana, tidak ditanya (23 Des 2026).
+  // Hanya untuk "Tambah modal / pinjaman usaha"; "Pindah antar kantong" murni pindah dana, tidak ditanya (23 Des 2026).
   const bookTo = kind === "transfer" && !!fromP && !!toP && personalPockets.some((p) => p.id === fromP) ? books.find((b) => managed.has(b.id) && b.id === pockets.find((p) => p.id === toP)?.book_id) : undefined;
   const loanTo = category === "tambah_modal" || category === "pinjam_usaha" ? bookTo : undefined;
   // Usaha yang hanya dikelola: uang pribadi yang masuk hampir selalu ditagih kembali.
@@ -677,21 +738,21 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
           {(() => {
             const tr = TRANSFERS.find((t) => t.key === category);
             const side = (w?: Wallet) => (w === "personal" ? movable.filter((p) => p.wallet === "personal" && (p.own !== false || !!p.book_id)) : movable.filter((p) => p.wallet === w));
-            // Ubah catatan: talangan ke buku mana pun yang saya kelola; pengembalian & setoran tetap di buku yang sama.
+            // Ubah catatan: pinjaman ke buku mana pun yang saya kelola; pengembalian & setoran tetap di buku yang sama.
             const bookOf = (id?: string | null) => pockets.find((p) => p.id === id)?.book_id ?? null;
             const sameBook = (id?: string | null) => pockets.filter((p) => !!p.book_id && p.book_id === bookOf(id));
-            const from = category === MOVE.key ? pockets : category === "talangan_kembali" ? sameBook(preset.pocket_id) : category === "pinjam_usaha" || category === "titipan_setor" ? personalPockets : side(tr?.from);
-            const to = category === MOVE.key ? pockets.filter((p) => p.id !== fromP) : category === "pinjam_usaha" ? movable.filter((p) => !!p.book_id) : category === "titipan_setor" ? sameBook(preset.to_pocket_id) : category === "talangan_kembali" ? personalPockets : side(tr?.to);
-            const always = editMove || category === MOVE.key;
+            const from = category === MOVE.key ? pockets : category === "talangan_kembali" || category === "modal_kembali" ? sameBook(preset.pocket_id) : category === "pinjam_usaha" || category === "titipan_setor" ? personalPockets : side(tr?.from);
+            const to = category === MOVE.key ? pockets.filter((p) => p.id !== fromP) : category === "pinjam_usaha" ? movable.filter((p) => !!p.book_id) : category === "titipan_setor" ? sameBook(preset.to_pocket_id) : category === "talangan_kembali" || category === "modal_kembali" ? personalPockets : side(tr?.to);
+            const always = editMove || !!preset.source || category === MOVE.key;
             return (
               <>
                 <PocketPick label="Dari kantong:" list={from} value={fromP} onChange={(id) => { setFromP(id); if (id === toP) setToP(pockets.find((p) => p.id !== id)?.id ?? ""); }} always={always} nameOf={nameOf} />
                 <PocketPick label="Ke kantong:" list={to} value={toP} onChange={setToP} always={always} nameOf={nameOf} />
                 {loanTo && (
                   <div className="mt-3">
-                    <p className="mb-1.5 text-xs font-medium text-muted">Uang ini modal atau talangan?</p>
+                    <p className="mb-1.5 text-xs font-medium text-muted">Uang ini modal atau pinjaman?</p>
                     <div className="grid grid-cols-2 gap-2">
-                      {([["capital", "🌱 Modal", "Tidak ditagih kembali"], ["loan", "🤝 Talangan", "Nanti diganti ke saya"]] as const).map(([k, t, d]) => (
+                      {([["capital", "🌱 Modal", "Tidak ditagih, tercatat sebagai modal saya"], ["loan", "🤝 Pinjaman", "Harus dikembalikan usaha ke saya"]] as const).map(([k, t, d]) => (
                         <button key={k} type="button" aria-pressed={loan === (k === "loan")} onClick={() => setLoanPick(k)} className={`rounded-2xl border p-3 text-left transition ${loan === (k === "loan") ? "border-brand bg-brand/5" : "border-line hover:bg-paper"}`}>
                           <span className="block text-sm font-semibold text-heading">{t}</span>
                           <span className="block text-xs text-muted">{d}</span>
@@ -703,7 +764,7 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
                 )}
                 {category === MOVE.key && bookTo && (
                   <p className="mt-3 rounded-xl bg-paper px-3 py-2 text-xs text-muted">
-                    Dicatat sebagai pindah dana saja. Kalau uang ini nanti diganti ke Anda, {editMove ? <>jadikan talangan di <b>Uang pribadi saya</b>.</> : <>pilih <b>Tambah modal / top up kas usaha</b>.</>}
+                    Dicatat sebagai pindah dana saja. Kalau uang ini modal atau harus dikembalikan, {editMove ? <>ubah di halaman <b>Uang pribadi saya</b>.</> : <>pilih <b>Tambah modal / pinjaman usaha</b>.</>}
                   </p>
                 )}
               </>

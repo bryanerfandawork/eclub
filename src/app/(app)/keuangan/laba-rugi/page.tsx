@@ -80,7 +80,7 @@ export default async function LabaRugiPage({ searchParams }: { searchParams: Pro
             {r.revenue.map(([k, v]) => (
               <Row key={k} label={`${catInfo({ wallet: "business", kind: "in", category: k }, userCats).emoji} ${catInfo({ wallet: "business", kind: "in", category: k }, userCats).label}`} value={v} sub />
             ))}
-            <Row label="Modal bahan (HPP)" value={-r.cogs} bold />
+            <Row label="Biaya bahan (HPP)" value={-r.cogs} bold />
             <div className="my-1 border-t border-dashed border-line" />
             <Row label="Laba kotor" value={r.gross} bold tone={r.gross < 0 ? "text-danger" : ""} />
             <Row label="Biaya operasional" value={-r.op} bold />
@@ -95,12 +95,16 @@ export default async function LabaRugiPage({ searchParams }: { searchParams: Pro
               <p className="font-semibold text-heading">Di luar laba rugi</p>
               <p className="mt-0.5 text-xs text-muted">Tetap tercatat, tapi bukan biaya usaha.</p>
               <Row label="🧑‍💼 Gaji diri sendiri (diambil pemilik)" value={r.owner} sub />
-              <Row label="🏦 Modal / pinjaman masuk" value={r.capitalIn} sub />
+              <Row label="🌱 Modal masuk" value={r.capitalIn} sub />
+              {r.capitalOut > 0 && <Row label="🌱 Modal dikembalikan" value={r.capitalOut} sub />}
+              {r.bankIn > 0 && <Row label="🏦 Pinjaman usaha diterima" value={r.bankIn} sub />}
+              {r.bankOut > 0 && <Row label="🏦 Pinjaman usaha dibayar (pokok)" value={r.bankOut} sub />}
               {r.moveIn > 0 && <Row label="🔁 Pindah dana dari luar usaha" value={r.moveIn} sub />}
               {r.moveOut > 0 && <Row label="🔁 Pindah dana ke luar usaha" value={r.moveOut} sub />}
               <Row label="💳 Cicilan usaha" value={r.debt} sub />
-              {r.advanceIn > 0 && <Row label="🤝 Uang pribadi dipakai usaha (talangan)" value={r.advanceIn} sub />}
-              {r.advanceOut > 0 && <Row label="↩️ Talangan dikembalikan" value={r.advanceOut} sub />}
+              {r.advanceIn > 0 && <Row label="🤝 Talangan (belanja usaha pakai uang pribadi)" value={r.advanceIn} sub />}
+              {r.loanIn > 0 && <Row label="🤝 Pinjaman dari uang pribadi" value={r.loanIn} sub />}
+              {r.advanceOut > 0 && <Row label="↩️ Talangan & pinjaman dikembalikan" value={r.advanceOut} sub />}
               {r.holdOut > 0 && <Row label="📲 Pemasukan yang diterima di uang pribadi" value={r.holdOut} sub />}
               {r.holdIn > 0 && <Row label="🏦 Uang usaha yang sudah disetor" value={r.holdIn} sub />}
             </div>
@@ -117,7 +121,7 @@ export default async function LabaRugiPage({ searchParams }: { searchParams: Pro
               <p className="font-bold text-heading">Cara membacanya</p>
               <ul className="mt-2 space-y-2 text-muted">
                 <li>
-                  <b className="text-heading">Laba kotor</b> = penjualan dikurangi modal bahan. Kalau kecil, cek harga jual di Kalkulator HPP.
+                  <b className="text-heading">Laba kotor</b> = penjualan dikurangi biaya bahan. Kalau kecil, cek harga jual di Kalkulator HPP.
                 </li>
                 <li>
                   <b className="text-heading">Laba bersih</b> = yang benar-benar tersisa setelah semua biaya usaha.

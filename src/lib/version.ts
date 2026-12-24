@@ -5,7 +5,7 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.38.1";
+export const APP_VERSION = "0.40.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -19,13 +19,16 @@ export type Release = { version: string; date: string; title: string; points: st
 
 export const RELEASES: Release[] = [
   {
-    version: "0.38.1",
+    version: "0.40.0",
     date: "2026-12-24",
-    title: "Pindah dana lebih sederhana",
+    title: "Talangan, pinjaman, dan modal jadi jelas",
     points: [
-      "Pindah antar kantong tidak lagi bertanya modal atau talangan. Uangnya hanya dicatat pindah.",
-      "Pilihan modal atau talangan hanya muncul di Tambah modal / top up kas usaha. Kata Pinjaman di sana diganti Talangan.",
-      "Di laporan, pindah antar kantong punya baris sendiri, terpisah dari modal dan gaji diri sendiri.",
+      "Talangan = belanja usaha yang dibayar pakai uang pribadi. Pinjaman = uang pribadi yang masuk ke kas usaha dan harus dikembalikan. Modal = uang yang tidak ditagih.",
+      "Catatan modal bisa dilihat per orang, dan modal bisa dikembalikan sebagian atau semua.",
+      "Talangan, pinjaman, dan modal otomatis masuk ke Tagihan & Piutang, Kekayaan bersih, dan Laporan.",
+      "Pindah antar kantong tidak lagi bertanya modal atau pinjaman.",
+      "Asisten Catat mengenali pindah dana, modal, pinjaman, dan utang-piutang, jadi tidak lagi tercatat sebagai pengeluaran.",
+      "Ganti talangan di slip gaji sekarang mengurangi utang usaha ke karyawan dan tidak dihitung biaya dua kali.",
     ],
   },
   {

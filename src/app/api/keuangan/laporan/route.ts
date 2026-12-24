@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import ExcelJS from "exceljs";
 import { catInfo, setEffect } from "@/lib/finance";
 import { buildReport, type Line } from "@/lib/finance-report";
-import { getBookAdvances, getAssets, getHolds, getNetWorth } from "@/lib/networth-server";
+import { getBizLoans, getBookAdvances, getBookHolds, getAssets, getNetWorth } from "@/lib/networth-server";
+import { getCapitalLog } from "@/lib/claim-server";
 import { KINDS, groupOf, nowValue } from "@/lib/networth";
 import { getAccount, isAdmin } from "@/lib/plans";
 import { getCustomCats, getPockets } from "@/lib/finance-server";
@@ -63,7 +64,7 @@ export async function GET(request: Request) {
     const ws = sheet("Laba Rugi");
     row(ws, "Pendapatan", r.pl.rev, true);
     r.pl.revenue.forEach(([k, v]) => row(ws, catInfo({ wallet: "business", kind: "in", category: k }, userCats).label, v, false, true));
-    row(ws, "Modal bahan (HPP)", -r.pl.cogs, true);
+    row(ws, "Biaya bahan (HPP)", -r.pl.cogs, true);
     row(ws, "Laba kotor", r.pl.gross, true);
     row(ws, "Biaya operasional", -r.pl.op, true);
     r.pl.opex.forEach(([k, v]) => row(ws, catInfo({ wallet: "business", kind: "out", category: k }, userCats).label, -v, false, true));
@@ -71,12 +72,16 @@ export async function GET(request: Request) {
     ws.addRow([]);
     row(ws, "Di luar laba rugi", null, true);
     row(ws, "Gaji diri sendiri (diambil pemilik)", r.pl.owner, false, true);
-    row(ws, "Modal / pinjaman masuk", r.pl.capitalIn, false, true);
+    row(ws, "Modal masuk", r.pl.capitalIn, false, true);
+    row(ws, "Modal dikembalikan", r.pl.capitalOut, false, true);
+    row(ws, "Pinjaman usaha diterima", r.pl.bankIn, false, true);
+    row(ws, "Pinjaman usaha dibayar (pokok)", r.pl.bankOut, false, true);
     row(ws, "Pindah dana dari luar usaha", r.pl.moveIn, false, true);
     row(ws, "Pindah dana ke luar usaha", r.pl.moveOut, false, true);
     row(ws, "Cicilan usaha", r.pl.debt, false, true);
-    row(ws, "Uang pribadi dipakai usaha (talangan)", r.pl.advanceIn, false, true);
-    row(ws, "Talangan dikembalikan", r.pl.advanceOut, false, true);
+    row(ws, "Talangan (belanja usaha pakai uang pribadi)", r.pl.advanceIn, false, true);
+    row(ws, "Pinjaman dari uang pribadi", r.pl.loanIn, false, true);
+    row(ws, "Talangan & pinjaman dikembalikan", r.pl.advanceOut, false, true);
     row(ws, "Pemasukan diterima di uang pribadi", r.pl.holdOut, false, true);
     row(ws, "Uang usaha disetor", r.pl.holdIn, false, true);
   }
@@ -88,10 +93,12 @@ export async function GET(request: Request) {
     const [nw, { assets }] = await Promise.all([getNetWorth(), getAssets()]);
     row(nr, "Aset", null, true);
     row(nr, "Uang di kantong", nw.cash, false, true);
-    row(nr, "Piutang talangan usaha", nw.receivable, false, true);
+    row(nr, "Talangan yang belum dikembalikan usaha", nw.talangan, false, true);
+    row(nr, "Pinjaman ke usaha", nw.pinjaman, false, true);
+    row(nr, "Modal saya di usaha", nw.capital, false, true);
     if (nw.projectDue > 0) row(nr, "Piutang project (belum dibayar klien)", nw.projectDue, false, true);
     for (const a of assets.filter((x) => groupOf(x) !== "debt")) row(nr, `${KINDS[a.kind].label}: ${a.name}`, nowValue(a), false, true);
-    row(nr, "Total aset", nw.cash + nw.receivable + nw.lent + nw.projectDue + nw.invest + nw.other, true);
+    row(nr, "Total aset", nw.cash + nw.receivable + nw.capital + nw.lent + nw.projectDue + nw.invest + nw.other, true);
     row(nr, "Utang", null, true);
     for (const a of assets.filter((x) => groupOf(x) === "debt")) row(nr, `${KINDS[a.kind].label}: ${a.name}`, nowValue(a), false, true);
     if (nw.held > 0) row(nr, "Uang usaha di kantong pribadi (belum disetor)", nw.held, false, true);
@@ -99,12 +106,18 @@ export async function GET(request: Request) {
     row(nr, "Kekayaan bersih", nw.net, true);
   } else {
     // Utang buku ke semua anggota yang menalangi, bukan hanya ke yang membuka laporan.
-    const adv = (await getBookAdvances(r.scope.key)).reduce((n, a) => n + a.left, 0);
-    const held = (await getHolds()).get(r.scope.key) ?? 0;
+    const [advs, holds, loans, capital] = await Promise.all([getBookAdvances(r.scope.key), getBookHolds(r.scope.key), getBizLoans([r.scope.key]), r.scope.business ? getCapitalLog(r.scope.key) : null]);
+    const held = holds.reduce((n, a) => n + a.left, 0);
+    const loan = loans.get(r.scope.key) ?? 0;
     row(nr, "Kas & rekening", r.scope.balance, false, true);
-    if (held > 0) row(nr, "Uang usaha di kantong pribadi (belum disetor)", held, false, true);
-    row(nr, r.scope.business ? "Utang ke pengelola/pemilik (talangan)" : "Utang ke anggota (talangan)", adv, false, true);
-    row(nr, r.scope.fund ? "Dana titipan yang dikelola" : "Modal bersih", r.scope.balance + held - adv, true);
+    for (const h of holds) row(nr, `Uang buku di kantong pribadi ${h.name} (belum disetor)`, h.left, false, true);
+    for (const a of advs) {
+      if (a.talangan) row(nr, `Utang ke ${a.name} (talangan)`, a.talangan, false, true);
+      if (a.pinjaman) row(nr, `Utang ke ${a.name} (pinjaman)`, a.pinjaman, false, true);
+    }
+    if (loan) row(nr, "Pinjaman usaha (bank / orang lain)", loan, false, true);
+    row(nr, r.scope.fund ? "Dana titipan yang dikelola" : "Kekayaan bersih usaha", r.scope.balance + held - advs.reduce((n, a) => n + a.left, 0) - loan, true);
+    for (const p of capital?.byPerson ?? []) row(nr, `Modal disetor ${p.name} (keterangan)`, p.amount, false, true);
     if (r.scope.trackedIds.length) row(nr, "Di luar neraca: hanya dicatat (dipegang orang lain)", r.scope.tracked, false, true);
   }
 
