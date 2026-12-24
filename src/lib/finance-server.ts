@@ -38,24 +38,32 @@ const DEMO_BOOKS: Book[] = [
   { id: "bk3", kind: "fund", name: "Kas Arisan RT 05", owner_id: "demo", owner_name: "Anda", role: "owner", status: "active", pocket_ids: null, owner_plus: true, workspace_id: null, members: 3, mine: true },
 ];
 
+/**
+ * Semua catatan yang menyentuh kantong-kantong ini, terbaru dulu. from termasuk, to tidak termasuk.
+ * Supabase memberi paling banyak 1.000 baris per permintaan, jadi diambil per halaman supaya total laporan tidak terpotong.
+ */
+export async function pocketTxs(ids: string[], from: string, to?: string): Promise<Tx[]> {
+  if (!ids.length) return [];
+  const supabase = await createClient();
+  const list = ids.join(",");
+  const out: Tx[] = [];
+  for (let i = 0; ; i += 1000) {
+    let q = supabase.from("fin_transactions").select("*").gte("tx_date", from).or(`pocket_id.in.(${list}),to_pocket_id.in.(${list})`);
+    if (to) q = q.lt("tx_date", to);
+    const { data, error } = await q.order("tx_date", { ascending: false }).order("created_at", { ascending: false }).order("id").range(i, i + 999);
+    if (error) throw new Error(error.message);
+    out.push(...((data ?? []) as Tx[]));
+    if ((data ?? []).length < 1000) return out.map((x) => ({ ...x, amount: Number(x.amount) }));
+  }
+}
+
 /** Catatan satu bulan yang menyentuh kantong tertentu (satu buku, atau Pribadi). */
 async function getViewTxsRaw(month: string, key: string): Promise<Tx[]> {
   const ids = key ? key.split(",") : [];
   if (!ids.length) return [];
   const { from, to } = monthRange(month);
   if (isDemoMode) return demoTxs().filter((t) => t.tx_date >= from && t.tx_date < to && (ids.includes(t.pocket_id ?? "") || ids.includes(t.to_pocket_id ?? "")));
-  const supabase = await createClient();
-  const list = ids.join(",");
-  const { data } = await supabase
-    .from("fin_transactions")
-    .select("*")
-    .gte("tx_date", from)
-    .lt("tx_date", to)
-    .or(`pocket_id.in.(${list}),to_pocket_id.in.(${list})`)
-    .order("tx_date", { ascending: false })
-    .order("created_at", { ascending: false })
-    .limit(800);
-  return ((data ?? []) as Tx[]).map((x) => ({ ...x, amount: Number(x.amount) }));
+  return pocketTxs(ids, from, to);
 }
 /** key = id kantong dipisah koma (supaya bisa di-cache per permintaan). */
 export const getViewTxs = cache(getViewTxsRaw);
@@ -261,10 +269,7 @@ export async function getMonthly(ids: string[]): Promise<{ month: string; income
       { id: `b${i}`, wallet: w as Wallet, kind: "out" as const, to_wallet: null, amount: (w === "business" ? 4_200_000 : 3_100_000) + ((i * 7) % 5) * 150_000, category: "lain", note: null, tx_date: `${m}-10`, pocket_id: ids[0] },
     ]);
   } else if (ids.length) {
-    const supabase = await createClient();
-    const list = ids.join(",");
-    const { data } = await supabase.from("fin_transactions").select("wallet, kind, to_wallet, amount, category, tx_date, pocket_id, to_pocket_id").gte("tx_date", `${months[0]}-01`).or(`pocket_id.in.(${list}),to_pocket_id.in.(${list})`).limit(8000);
-    txs = ((data ?? []) as Tx[]).map((x) => ({ ...x, amount: Number(x.amount) }));
+    txs = await pocketTxs(ids, `${months[0]}-01`);
   }
   const set = new Set(ids);
   return months.map((m) => {
