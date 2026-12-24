@@ -774,3 +774,9 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - `NON_FLOW` / `isFlow` di lib/finance.ts = kategori yang bukan pemasukan/pengeluaran. Pakai ini setiap menghitung masuk/keluar.
 - `/keuangan/ringkasan` (`lib/book-summary-server.ts`): ringkasan buku non-pribadi untuk pemilik/pengelola. Gratis = bulan ini tanpa rincian per orang.
 - Mengubah catatan `modal_kembali` dilakukan di `updateTx` (bukan RPC 115).
+
+## Susunan halaman Keuangan (25 Des 2026, v0.42.0, tanpa SQL)
+- Urutan `/keuangan`: hal yang perlu tindakan (ACC, undangan, lapor hari ini) → pilih dompet → kantong → "Uang Anda dan <buku>" → menu → ringkasan bulan → riwayat. Menggantikan bagian "Semua keuangan Anda" di paling atas (20 Des).
+- Fitur keuangan baru = tambah item di `menuGroups` / `menuMore` (`components/finance/money-menu.tsx`). Jangan menambah kartu baru di halaman. Isi `more` untuk yang jarang dipakai; `alert` di sana tetap terlihat saat dilipat.
+- Dua arah uang pribadi/usaha selalu di satu kartu `#uang-saya` (`own-money.tsx`): angka terlihat, tombol muncul setelah diketuk. Hanya tampil bila ada angkanya; tanpa angka, jalannya lewat menu "Uang saya".
+- Tidak ada daftar yang digeser ke samping di halaman ini, dan nominal tidak boleh terpotong (uji lebar 320).

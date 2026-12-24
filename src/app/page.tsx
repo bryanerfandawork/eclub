@@ -473,7 +473,8 @@ export default async function Home() {
         desc="Satu kalimat berisi banyak belanjaan langsung dipecah per transaksi, lengkap dengan kategori dan kantongnya. Uang pribadi, usaha, dan keluarga tidak tercampur lagi."
         points={[
           { t: "Banyak transaksi dalam satu kalimat, langsung rapi", tier: "Gratis" },
-          { t: "Baru: kategori sesuai hidup Anda. Buat sendiri lengkap dengan ikon, misal Jajan anak atau Jualan online", tier: "Gratis + Plus" },
+          { t: "Baru: tampilan simpel untuk semua usia. Pilih dompet, lihat saldo, tekan Catat", tier: "Gratis" },
+          { t: "Kategori sesuai hidup Anda. Buat sendiri lengkap dengan ikon, misal Jajan anak atau Jualan online", tier: "Gratis + Plus" },
           { t: "Tagihan, cicilan & piutang diingatkan sebelum jatuh tempo", tier: "Gratis + Plus" },
           { t: "Tabungan mimpi: tahu persis uang untuk apa", tier: "Gratis" },
           { t: "Baru: Mimpi Bersama. Liburan bareng sahabat? Lihat siapa sudah nabung berapa & di rekening mana", tier: "Gratis + Plus" },

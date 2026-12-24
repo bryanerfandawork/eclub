@@ -202,6 +202,7 @@ export const FITUR_SECTIONS: FSection[] = [
     ],
     items: [
       { t: "Catat banyak sekaligus", d: "\"Bawang 5rb, cabe 10rb, bensin 50rb pakai OVO\" langsung jadi 3 catatan yang rapi.", tier: "Gratis" },
+      { t: "Tampilan simpel untuk semua usia", d: "Pilih dompet, lihat saldo, tekan Catat. Yang sering dipakai langsung terlihat, sisanya rapi di Menu lainnya. Orang tua pun bisa ikut mencatat.", tier: "Gratis", baru: true },
       { t: "Kantong tunai, bank & e-wallet", d: "Saldo tiap kantong selalu terlihat, transfer antar kantong tercatat. Rekening yang dipegang orang lain bisa hanya dicatat, tanpa menambah total uang Anda.", tier: "Gratis" },
       { t: "Riwayat per kantong, semua bisa diubah", d: "Pilih dompet dan kantong, langsung terlihat uang masuk, keluar, dan saldonya. Salah catat? Nominal, tanggal, sampai kantongnya tinggal diubah, tidak perlu hapus lalu ulang.", tier: "Gratis", baru: true },
       { t: "Kategori sendiri", d: "Buat kategori sesuai hidup Anda lengkap dengan ikon (Jajan anak, Jualan online), ganti nama, atau sembunyikan yang tidak dipakai. Gratis beberapa kategori, Plus tanpa batas.", tier: "Gratis + Plus", baru: true },
