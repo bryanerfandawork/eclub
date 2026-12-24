@@ -17,16 +17,16 @@ import { todayJakarta } from "./format";
 export type ClaimKind = "cost" | "loan" | "repay" | "capital" | "offset";
 /** Mengurangi klaim. */
 export const isMinus = (k: ClaimKind) => k !== "cost" && k !== "loan";
-export type ClaimRow = { id: string; date: string; kind: ClaimKind; title: string; cat: string; amount: number; proof: string | null };
+export type ClaimRow = { id: string; /** Catatan pindah dana di baliknya (untuk ganti jenis). */ tx: string | null; date: string; kind: ClaimKind; title: string; cat: string; amount: number; proof: string | null };
 export type Claim = { opening: number; rows: ClaimRow[]; cost: number; loan: number; repaid: number; capital: number; offset: number; closing: number; kasOut: number; /** Uang usaha di kantong pribadi saya pada akhir periode (hanya bila hitung gabungan nyala). */ held: number | null };
 
-type Adv = { id: string; kind: "lend" | "repay" | "capital" | "offset"; amount: number; created_at: string; tx: Pick<Tx, "tx_date" | "category" | "note" | "link_id"> | null };
+type Adv = { id: string; tx_id?: string | null; kind: "lend" | "repay" | "capital" | "offset"; amount: number; created_at: string; tx: Pick<Tx, "tx_date" | "category" | "note" | "link_id"> | null };
 const PAGE = 1000;
 const wib = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
 
 const DEMO_ADVS: Adv[] = [
-  { id: "d1", kind: "lend", amount: 350_000, created_at: "", tx: { tx_date: todayJakarta(), category: "talangan", note: "Token listrik toko", link_id: "o1" } },
-  { id: "d2", kind: "lend", amount: 500_000, created_at: "", tx: { tx_date: todayJakarta(), category: "pinjam_usaha", note: "Isi kas toko", link_id: null } },
+  { id: "d1", tx_id: "d1", kind: "lend", amount: 350_000, created_at: "", tx: { tx_date: todayJakarta(), category: "talangan", note: "Token listrik toko", link_id: "o1" } },
+  { id: "d2", tx_id: "d2", kind: "lend", amount: 500_000, created_at: "", tx: { tx_date: todayJakarta(), category: "pinjam_usaha", note: "Isi kas toko", link_id: null } },
   { id: "d3", kind: "repay", amount: 500_000, created_at: "", tx: { tx_date: todayJakarta(), category: "talangan_kembali", note: "Talangan dikembalikan", link_id: null } },
 ];
 const DEMO_OUTS: Tx[] = [{ id: "o1", wallet: "business", kind: "out", to_wallet: null, amount: 350_000, category: "utilitas", note: "Token listrik toko", tx_date: todayJakarta(), link_id: "x" }];
@@ -53,7 +53,7 @@ export async function getClaim(bookId: string, from: string, to: string, net = f
   for (let i = 0; ; i += PAGE) {
     const { data, error } = await supabase
       .from("fin_advances")
-      .select("id, kind, amount, created_at, tx:fin_transactions(tx_date, category, note, link_id)")
+      .select("id, tx_id, kind, amount, created_at, tx:fin_transactions(tx_date, category, note, link_id)")
       .eq("user_id", me.user?.id ?? "")
       .eq("book_id", bookId)
       .order("created_at")
@@ -88,7 +88,7 @@ export function buildClaim(advs: Adv[], outs: Tx[], cats: CustomCat[], from: str
     const kind: ClaimKind = a.kind === "lend" ? (a.tx?.category === "pinjam_usaha" ? "loan" : "cost") : a.kind;
     const out = a.tx?.link_id ? byId.get(a.tx.link_id) : undefined;
     const cat = kind === "loan" ? "Pinjaman ke usaha" : kind === "repay" ? "Sudah diganti" : kind === "capital" ? "Dijadikan modal" : kind === "offset" ? "Dipotong uang usaha yang dipegang" : out ? catInfo(out, cats).label : "Talangan";
-    c.rows.push({ id: a.id, date, kind, title: a.tx?.note || cat, cat, amount, proof: out?.proof_url ?? null });
+    c.rows.push({ id: a.id, tx: a.tx_id ?? null, date, kind, title: a.tx?.note || cat, cat, amount, proof: out?.proof_url ?? null });
     if (kind === "cost") c.cost += amount;
     else if (kind === "loan") c.loan += amount;
     else if (kind === "repay") c.repaid += amount;

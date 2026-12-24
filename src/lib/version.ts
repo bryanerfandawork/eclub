@@ -30,6 +30,16 @@ export const RELEASES: Release[] = [
     ],
   },
   {
+    version: "0.41.0",
+    date: "2026-12-25",
+    title: "Ganti jenis catatan dari rekap klaim",
+    points: [
+      "Di Uang pribadi saya, tekan Ubah jenis catatan, centang beberapa sekaligus, lalu pilih Pindah dana saja, Pinjaman, atau Modal.",
+      "Talangan juga bisa dijadikan pindah dana saja, jadi tidak ikut ditagih. Pengeluarannya tetap tercatat di usaha.",
+      "Akibatnya ke utang usaha dan modal terlihat sebelum disimpan. Saldo kantong tidak berubah.",
+    ],
+  },
+  {
     version: "0.40.0",
     date: "2026-12-24",
     title: "Talangan, pinjaman, dan modal jadi jelas",

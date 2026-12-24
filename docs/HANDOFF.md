@@ -773,6 +773,7 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Kekayaan: `net` = uang pribadi + piutang + modal (tanpa kas usaha). Modal di usaha sendiri dibatasi uang yang masih ada setelah utang (`lib/equity.ts`): dibelanjakan, rugi, atau diambil pemilik = ikut turun. Modal di usaha orang lain / hanya dikelola = sebesar yang disetor. `total` = `net` + sisa kas usaha sendiri di luar modal/talangan/pinjaman sendiri, tanpa modal partner/investor.
 - `NON_FLOW` / `isFlow` di lib/finance.ts = kategori yang bukan pemasukan/pengeluaran. Pakai ini setiap menghitung masuk/keluar.
 - `/keuangan/ringkasan` (`lib/book-summary-server.ts`): ringkasan buku non-pribadi untuk pemilik/pengelola. Gratis = bulan ini tanpa rincian per orang.
+- Ganti jenis (SQL 127, v0.41.0): `fin_set_own_kind` memakai id transfernya, bukan id pengeluaran. Talangan yang diganti = pengeluaran dan transfer berdiri sendiri (`link_id` null). Next SQL = 128.
 - Mengubah catatan `modal_kembali` dilakukan di `updateTx` (bukan RPC 115).
 
 ## Susunan halaman Keuangan (25 Des 2026, v0.42.0, tanpa SQL)

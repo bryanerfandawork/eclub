@@ -2,48 +2,115 @@
 
 import { useActionState } from "@/lib/action-state";
 import { useState } from "react";
-import { markTransfer, returnCapital } from "@/app/actions/networth";
+import { returnCapital, setOwnKind } from "@/app/actions/networth";
 import { SubmitButton } from "@/components/submit-button";
 import { MoneyInput } from "@/components/money-input";
 import { FormMessage } from "@/components/ui";
 import type { FormState } from "@/app/actions/auth";
 
-type Item = { id: string; title: string; sub: string; amount: string };
 type PocketOpt = { id: string; name: string };
 
-/** Catatan lama: centang, lalu jadikan pinjaman atau modal. Saldo tidak berubah. */
-export function TransferList({ list, capital }: { list: Item[]; /** Boleh dijadikan modal (pindah dana biasa ke kas usaha). */ capital: boolean }) {
-  const [state, action] = useActionState<FormState, FormData>(markTransfer, {});
-  const [to, setTo] = useState<"loan" | "capital">("loan");
+/** cost = talangan (belanja), loan = pinjaman, capital = modal, move = pindah dana saja. fixed = tidak bisa diganti. */
+export type OwnRow = { id: string; tx: string | null; now: "cost" | "loan" | "capital" | "move" | "fixed"; title: string; sub: string; proof?: string | null; amount: number; minus?: boolean };
+type Target = "loan" | "capital" | "move";
+const TARGETS: { k: Target; label: string; desc: string }[] = [
+  { k: "move", label: "🔁 Pindah dana saja", desc: "Tidak ditagih, bukan modal" },
+  { k: "loan", label: "🤝 Pinjaman", desc: "Usaha harus mengembalikan" },
+  { k: "capital", label: "🌱 Modal", desc: "Tidak ditagih, tercatat sebagai modal saya" },
+];
+const rp = (n: number) => `${n < 0 ? "−" : ""}Rp${Math.abs(n).toLocaleString("id-ID")}`;
+const inDebt = (k: OwnRow["now"]) => k === "cost" || k === "loan";
+
+/**
+ * Daftar uang pribadi di usaha yang jenisnya bisa diganti langsung: tekan Ubah jenis, centang, pilih, lihat akibatnya, simpan.
+ * Saldo kantong dan biaya usaha tidak berubah (SQL 127).
+ */
+export function OwnList({ rows, debt, capital, business, outside }: { rows: OwnRow[]; /** Utang buku ke saya sekarang. */ debt: number; /** Modal saya sekarang. */ capital: number; business: boolean; /** Buku orang lain / hanya dikelola: kekayaan ikut berubah. */ outside: boolean }) {
+  const [on, setOn] = useState(false);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [to, setTo] = useState<Target | "">("");
+  const [state, action] = useActionState<FormState, FormData>(async (prev, fd) => {
+    const r = await setOwnKind(prev, fd);
+    if (r?.message) {
+      setPicked([]);
+      setTo("");
+      setOn(false);
+    }
+    return r;
+  }, {});
+  const can = (r: OwnRow) => r.now !== "fixed" && !!r.tx;
+  const chosen = rows.filter((r) => can(r) && picked.includes(r.id));
+  const changed = to ? chosen.filter((r) => r.now !== to) : [];
+  const sum = (list: OwnRow[]) => list.reduce((n, r) => n + r.amount, 0);
+  const debtAfter = debt + (to === "loan" ? sum(changed.filter((r) => !inDebt(r.now))) : -sum(changed.filter((r) => inDebt(r.now))));
+  const capAfter = capital + (to === "capital" ? sum(changed) : -sum(changed.filter((r) => r.now === "capital")));
+  const costs = changed.some((r) => r.now === "cost");
+  const wealth = debtAfter + capAfter - debt - capital;
+  const line = (label: string, a: number, b: number) => a !== b && (
+    <p className="flex flex-wrap justify-between gap-x-3"><span className="text-muted">{label}</span><span className="font-semibold text-heading">{rp(a)} → {rp(b)}</span></p>
+  );
   return (
     <form action={action} className="mt-3">
-      <input type="hidden" name="to" value={to} />
-      <ul className="max-h-80 divide-y divide-line overflow-y-auto">
-        {list.map((t) => (
-          <li key={t.id}>
-            <label className="flex cursor-pointer items-center gap-3 py-2.5 text-sm">
-              <input type="checkbox" name="tx" value={t.id} className="h-5 w-5 shrink-0 accent-brand" />
+      {rows.some(can) && (
+        <button type="button" onClick={() => { setOn(!on); setPicked([]); setTo(""); }} className="w-full rounded-2xl border border-brand px-4 py-2.5 text-sm font-semibold text-brand">
+          {on ? "Batal" : "✏️ Ubah jenis catatan"}
+        </button>
+      )}
+      {on && <p className="mt-2 text-sm text-heading">1. Centang catatan yang mau diubah.</p>}
+      <ul className="mt-1 divide-y divide-line">
+        {rows.map((r) => {
+          const text = (
+            <>
               <span className="min-w-0 flex-1">
-                <span className="block font-semibold break-words text-heading">{t.title}</span>
-                <span className="block text-xs text-muted">{t.sub}</span>
+                <span className="block font-semibold break-words text-heading">{r.title}</span>
+                <span className="block text-xs text-muted">{r.sub}{!on && r.proof && <> · <a href={r.proof} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand">📎 Bukti</a></>}</span>
               </span>
-              <b className="whitespace-nowrap text-heading">{t.amount}</b>
-            </label>
-          </li>
-        ))}
+              <b className={`whitespace-nowrap ${r.minus ? "text-success" : "text-heading"}`}>{r.minus ? "−" : ""}{rp(r.amount)}</b>
+            </>
+          );
+          return (
+            <li key={r.id}>
+              {on && can(r) ? (
+                <label className="flex cursor-pointer items-center gap-3 py-3 text-sm">
+                  <input type="checkbox" name="tx" value={r.tx!} checked={picked.includes(r.id)} onChange={(e) => setPicked(e.target.checked ? [...picked, r.id] : picked.filter((x) => x !== r.id))} className="h-6 w-6 shrink-0 accent-brand" />
+                  {text}
+                </label>
+              ) : (
+                <div className={`flex items-start justify-between gap-3 py-2.5 text-sm ${on ? "opacity-40" : ""}`}>{text}</div>
+              )}
+            </li>
+          );
+        })}
       </ul>
-      {capital && (
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          {([["loan", "🤝 Pinjaman", "Harus dikembalikan"], ["capital", "🌱 Modal", "Tidak ditagih"]] as const).map(([k, l, d]) => (
-            <button key={k} type="button" aria-pressed={to === k} onClick={() => setTo(k)} className={`rounded-2xl border p-3 text-left ${to === k ? "border-brand bg-brand/5" : "border-line"}`}>
-              <span className="block text-sm font-semibold text-heading">{l}</span>
-              <span className="block text-xs text-muted">{d}</span>
-            </button>
-          ))}
+      {on && chosen.length > 0 && (
+        <div className="mt-3 rounded-2xl bg-paper p-4">
+          <input type="hidden" name="to" value={to} />
+          <p className="text-sm text-heading">2. {chosen.length} catatan ({rp(sum(chosen))}) ini sebenarnya apa?</p>
+          <div className="mt-2 grid gap-2">
+            {TARGETS.filter((t) => business || t.k !== "capital").filter((t) => chosen.some((r) => r.now !== t.k)).map((t) => (
+              <button key={t.k} type="button" aria-pressed={to === t.k} onClick={() => setTo(t.k)} className={`rounded-2xl border bg-white p-3 text-left ${to === t.k ? "border-brand ring-1 ring-brand" : "border-line"}`}>
+                <span className="block text-sm font-semibold text-heading">{t.label}</span>
+                <span className="block text-xs text-muted">{t.desc}</span>
+              </button>
+            ))}
+          </div>
+          {to && changed.length > 0 && (
+            <div className="mt-3 space-y-1.5 text-sm">
+              <p className="font-semibold text-heading">3. Akibatnya</p>
+              {line("Utang usaha ke Anda", debt, debtAfter)}
+              {line("Modal Anda", capital, capAfter)}
+              {debt === debtAfter && capital === capAfter && <p className="text-muted">Utang usaha ke Anda tetap {rp(debt)}.</p>}
+              <p className="text-xs text-muted">Saldo kantong dan biaya usaha tidak berubah.{costs && " Pengeluarannya tetap tercatat di buku usaha; uang Anda dicatat masuk ke kantong usaha untuk membayarnya."}{outside && wealth < 0 && ` Kekayaan bersih Anda turun ${rp(-wealth)}, karena uang itu tidak lagi ditagih.`}</p>
+              {debtAfter < 0 || capAfter < 0 ? (
+                <p className="rounded-xl bg-danger/10 p-2.5 text-xs text-danger">Sebagian uang ini sudah pernah dikembalikan usaha, jadi tidak bisa diubah semua. Kurangi centangnya.</p>
+              ) : (
+                <SubmitButton className="btn-primary mt-1 w-full py-3">Simpan</SubmitButton>
+              )}
+            </div>
+          )}
         </div>
       )}
       <FormMessage state={state} />
-      <SubmitButton className="btn-ghost mt-3 w-full">{to === "loan" ? "Jadikan pinjaman" : "Jadikan modal"}</SubmitButton>
     </form>
   );
 }
