@@ -5,7 +5,7 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.41.0";
+export const APP_VERSION = "0.42.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -18,6 +18,17 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.42.0",
+    date: "2026-12-25",
+    title: "Halaman Keuangan lebih simpel",
+    points: [
+      "Dompet ada di paling atas dan semuanya terlihat tanpa digeser. Kantongnya tepat di bawahnya.",
+      "Uang Anda di usaha dan uang usaha di kantong Anda sekarang satu kartu, berdampingan dengan hitungan selisihnya. Ketuk angkanya untuk mengembalikan atau menyetor.",
+      "Semua menu ada di satu tempat. Yang jarang dipakai ada di Menu lainnya. Tidak ada fitur yang dihapus.",
+      "Grafik, rincian bulan, dan saringan riwayat dilipat. Ketuk untuk membukanya.",
+    ],
+  },
   {
     version: "0.41.0",
     date: "2026-12-25",

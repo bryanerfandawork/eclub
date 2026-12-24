@@ -4,6 +4,9 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.42.0 - 2026-12-25
+- Tata ulang `/keuangan` (Ridha, tanpa SQL): urutan dompet → kantong → "Uang Anda dan <buku>" → menu → bulan → riwayat. Talangan/pinjaman, uang usaha di pribadi, dan hitung gabungan jadi satu kartu (`finance/own-money.tsx`, `NetCard` di dalamnya, `#uang-saya`); di Pribadi ada rangkumannya per buku (`MixedMoney`). Semua tautan menu lewat `finance/money-menu.tsx`, yang jarang dipakai di "Menu lainnya". Grafik, rincian bulan, dan saringan riwayat dilipat. Tidak ada fitur atau batas paket yang berubah.
+
 ## 0.41.0 - 2026-12-25
 - Ganti jenis uang pribadi di usaha dari `/keuangan/klaim` (Ridha, SQL `127_ubah_jenis_uang_pribadi.sql`): RPC `fin_set_own_kind(p_txs, p_to)` untuk talangan, pinjaman, modal, dan pindah dana, banyak sekaligus dan batal semua bila satu gagal. Talangan dilepas dari pengeluarannya: pengeluaran tetap, transfernya berganti kategori, saldo tidak berubah. `OwnList` menampilkan akibat ke utang, modal, dan kekayaan sebelum disimpan. Gratis untuk catatan modal dan pindah dana; rekap klaim tetap Plus dan Pro AI.
 
