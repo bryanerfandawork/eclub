@@ -9,7 +9,6 @@ export default async function AffiliateTerms() {
   const rate = Number(s.affiliate_rate) || 20;
   const disc = Number(s.coupon_discount) || 10;
   const hold = Number(s.affiliate_hold_days) || 7;
-  const months = Number(s.affiliate_months) || 12;
   const lock = Number(s.affiliate_lock_days) || 60;
   const r2 = Number(s.affiliate_rate_l2 ?? 5);
   const r3 = Number(s.affiliate_rate_l3 ?? 2);
@@ -18,21 +17,23 @@ export default async function AffiliateTerms() {
   return (
     <LegalPage
       title="Syarat Program Affiliate"
-      updated="21 Desember 2026"
+      updated="25 Desember 2026"
       intro={`Singkatnya: bagikan link atau kode kupon Anda, teman hemat hingga ${disc}%, dan Anda dapat komisi ${rate}% dari setiap pembelian mereka${r2 > 0 ? `, plus bonus jaringan saat teman Anda ikut berbagi` : ""}. Berikut aturan lengkapnya dalam bahasa sederhana.`}
       sections={[
         {
           h: "Siapa yang bisa ikut",
-          p: [["Member EClub Plus atau EClub Pro AI yang masih aktif.", "Kode affiliate dan link Anda muncul otomatis di menu Affiliate. Tidak perlu mendaftar terpisah.", "Jika langganan Plus/Pro AI berakhir, komisi baru berhenti tercatat. Komisi yang sudah tercatat tetap milik Anda."]],
+          p: [["Member EClub Plus atau EClub Pro AI yang masih aktif.", "Kode affiliate dan link Anda muncul otomatis di menu Affiliate. Tidak perlu mendaftar terpisah.", "Selama langganan Plus/Pro AI Anda tidak aktif, komisi dari transaksi teman pada masa itu hangus (menjadi milik EClub). Komisi yang sudah tercatat tetap milik Anda.", "Pencairan hanya bisa diajukan saat Anda sedang aktif Plus atau Pro AI."]],
         },
         {
           h: "Cara teman tercatat sebagai ajakan Anda",
           p: [
             [
               "Lewat link: teman membuka link Anda (beranda, kelas, event, cerita, atau artikel mana pun) lalu mendaftar. Link yang pertama kali ia buka yang dipegang selama 60 hari, link orang lain sesudahnya tidak menimpa.",
-              `Masa kunci ${lock} hari: sejak teman mendaftar lewat link Anda, ia terkunci sebagai ajakan Anda selama ${lock} hari. Kapan pun ia membeli dalam masa ini (hari ke-1, ke-10, atau ke-${lock - 1}), komisinya milik Anda, walaupun ia memakai kode kupon member lain. Pembeli tetap mendapat diskon kuponnya.`,
+              `Masa kunci ${lock} hari: sejak teman mendaftar lewat link Anda, ia terkunci sebagai ajakan Anda selama ${lock} hari. Kapan pun ia membeli dalam masa ini, komisinya milik Anda, walau ia memakai kode umum atau kode platform (misalnya NEWECLUB).`,
+              "Kalau dalam masa kunci teman memakai kupon pribadi member lain, ajakannya beralih ke pemilik kupon itu.",
               `Lewat ${lock} hari tanpa membeli, kunci lepas. Pembelian berikutnya menjadi milik pemilik kode kupon atau link yang dipakai saat membayar. Tanpa kode atau link member, tidak ada komisi.`,
-              `Lewat kode kupon: orang yang tidak sedang terkunci ke member lain (termasuk yang sudah lama punya akun) memasukkan kode Anda di halaman pembayaran, hemat hingga ${disc}%, dan Anda dapat komisinya.`,
+              `Lewat kode kupon: orang yang belum terikat ke member lain (termasuk yang sudah lama punya akun) memasukkan kode Anda di halaman pembayaran, hemat hingga ${disc}%, dan Anda dapat komisinya.`,
+              "Admin EClub dapat memasang atau memindahkan pengajak bila ada kekeliruan, misalnya teman lupa memakai link Anda saat mendaftar. Perubahan berlaku untuk transaksi berikutnya.",
               "Memakai link atau kode sendiri tidak dihitung.",
             ],
           ],
@@ -43,8 +44,8 @@ export default async function AffiliateTerms() {
             [
               `${rate}% dari harga yang dibayar teman (setelah diskon kupon, tanpa 3 angka kode unik).`,
               "Berlaku untuk semua produk: EClub Plus, EClub Pro AI, kelas berbayar, Laporan Gaya Diri, mentoring, dan event berbayar.",
-              `Setelah teman membeli lewat Anda, pembelian berikutnya (misalnya perpanjangan) tetap jadi komisi Anda selama ${months} bulan sejak ia mendaftar.`,
-              "Jika saat teman membeli langganan Plus/Pro AI Anda sedang tidak aktif, komisi pembelian itu pindah ke pemilik kupon yang dipakai (bila ada), supaya adil.",
+              "Komisi selamanya: sekali teman membayar lewat Anda, setiap transaksinya berikutnya (perpanjangan, upgrade, kelas, dan lainnya) tetap jadi komisi Anda, walau ia memakai kupon member lain.",
+              "Jika saat teman bertransaksi Anda sedang tidak aktif Plus/Pro AI, komisi transaksi itu hangus dan tidak dialihkan ke orang lain. Begitu Anda aktif lagi, komisi berikutnya kembali tercatat.",
               `Contoh: teman membeli Plus tahunan Rp${yearly.toLocaleString("id-ID")} dengan kode Anda. Ia membayar Rp${paid.toLocaleString("id-ID")}, Anda mendapat Rp${Math.floor((paid * rate) / 100).toLocaleString("id-ID")}.`,
             ],
           ],

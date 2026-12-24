@@ -781,3 +781,7 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Fitur keuangan baru = tambah item di `menuGroups` / `menuMore` (`components/finance/money-menu.tsx`). Jangan menambah kartu baru di halaman. Isi `more` untuk yang jarang dipakai; `alert` di sana tetap terlihat saat dilipat.
 - Dua arah uang pribadi/usaha selalu di satu kartu `#uang-saya` (`own-money.tsx`): angka terlihat, tombol muncul setelah diketuk. Hanya tampil bila ada angkanya; tanpa angka, jalannya lewat menu "Uang saya".
 - Tidak ada daftar yang digeser ke samping di halaman ini, dan nominal tidak boleh terpotong (uji lebar 320).
+
+## Affiliate: komisi selamanya + admin pasang pengajak (25 Des, v0.43.0, SQL 128_affiliate_selamanya)
+- Setelah pembayaran pertama pengajak tetap selamanya (hanya admin yang memindahkan, `admin_set_referrer`). Penerima wajib aktif Plus/Pro saat transaksi, kalau tidak komisi hangus (milik EClub). Pencairan wajib Plus aktif.
+- Masa kunci: kode umum/platform/ulang tahun tidak mengubah pengajak link; kupon pribadi member lain mengalihkan (dicatat di `referral_changes`).

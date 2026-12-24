@@ -38,3 +38,18 @@ export async function changeRefCode(_: FormState, formData: FormData): Promise<F
   revalidatePath("/affiliate");
   return { message: `Kode berhasil diganti menjadi ${code} ✓` };
 }
+
+/** Admin memasang / memindahkan / melepas pengajak seorang member (SQL 128). Kosongkan pengajak untuk melepas. */
+export async function adminSetReferrer(_: FormState, formData: FormData): Promise<FormState> {
+  if (isDemoMode) return { error: "Mode demo." };
+  const member = String(formData.get("member") ?? "").trim();
+  const referrer = String(formData.get("referrer") ?? "").trim();
+  const note = String(formData.get("note") ?? "").trim();
+  if (!member) return { error: "Isi email, kode affiliate, atau username member." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_set_referrer", { p_member: member, p_referrer: referrer, p_note: note });
+  if (error) return { error: error.message.includes("function") ? "Fitur ini aktif setelah SQL 128 dijalankan." : error.message };
+  revalidatePath("/admin/affiliate");
+  const d = (data ?? {}) as { member?: string; referrer?: string | null };
+  return { message: d.referrer ? `Pengajak ${d.member ?? "member"} sekarang ${d.referrer} ✓` : `Pengajak ${d.member ?? "member"} dilepas ✓` };
+}

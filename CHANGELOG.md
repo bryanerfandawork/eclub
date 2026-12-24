@@ -4,6 +4,9 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.43.0 - 2026-12-25
+- Aturan affiliate baru (SQL `128_affiliate_selamanya.sql`, butuh 109-111): komisi selamanya setelah pembayaran pertama (`affiliate_months` dihapus dari Admin > Paket); penerima wajib aktif Plus/Pro AI saat transaksi, kalau tidak hangus (tanpa dialihkan); masa kunci: kode umum/platform/ulang tahun tidak mengubah pengajak, kupon pribadi member lain (kode = `ref_code` pemilik `coupon_referrer`) mengalihkan dan dicatat. `referrals.fixed_by_admin`, tabel `referral_changes`, RPC `admin_set_referrer(member, referrer, note)` (email/kode/username, cegah siklus) + form & riwayat di Admin > Affiliate. `request_payout` wajib Plus aktif; halaman Affiliate akun gratis menampilkan saldo aman. Syarat, Pusat Informasi, `/fitur` diperbarui.
+
 ## 0.42.0 - 2026-12-25
 - Tata ulang `/keuangan` (Ridha, tanpa SQL): urutan dompet → kantong → "Uang Anda dan <buku>" → menu → bulan → riwayat. Talangan/pinjaman, uang usaha di pribadi, dan hitung gabungan jadi satu kartu (`finance/own-money.tsx`, `NetCard` di dalamnya, `#uang-saya`); di Pribadi ada rangkumannya per buku (`MixedMoney`). Semua tautan menu lewat `finance/money-menu.tsx`, yang jarang dipakai di "Menu lainnya". Grafik, rincian bulan, dan saringan riwayat dilipat. Tidak ada fitur atau batas paket yang berubah.
 
