@@ -6,7 +6,8 @@ import { monthlyCost } from "@/lib/reminder";
 import { PrintButton } from "@/components/print-button";
 import { catInfo } from "@/lib/finance";
 import { buildReport, type Line } from "@/lib/finance-report";
-import { getBookAdvances, getAssets, getHolds, getNetWorth } from "@/lib/networth-server";
+import { getBizLoans, getBookAdvances, getBookHolds, getAssets, getNetWorth } from "@/lib/networth-server";
+import { getCapitalLog } from "@/lib/claim-server";
 import { KINDS, groupOf, nowValue } from "@/lib/networth";
 import { rupiah, todayJakarta } from "@/lib/format";
 import { getAccount, isAdmin } from "@/lib/plans";
@@ -53,9 +54,11 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
   const next = shift(period, 1);
   const canNext = yearly ? next <= thisYear : next <= thisMonth;
   // Utang buku ke semua anggota yang menalangi, bukan hanya ke yang membuka laporan.
-  const bookAdv = r.scope.key ? (await getBookAdvances(r.scope.key)).reduce((n, a) => n + a.left, 0) : 0;
-  // Uang buku yang masih dipegang di kantong pribadi (SQL 071) = piutang buku.
-  const bookHeld = r.scope.key ? (await getHolds()).get(r.scope.key) ?? 0 : 0;
+  // Uang buku yang masih dipegang semua anggota di kantong pribadi (SQL 071) = piutang buku.
+  const [advs, holds, loans, capital] = r.scope.key ? await Promise.all([getBookAdvances(r.scope.key), getBookHolds(r.scope.key), getBizLoans([r.scope.key]), r.scope.business ? getCapitalLog(r.scope.key) : null]) : [[], [], new Map<string, number>(), null];
+  const bookAdv = advs.reduce((n, a) => n + a.left, 0);
+  const bookHeld = holds.reduce((n, a) => n + a.left, 0);
+  const bookLoan = loans.get(r.scope.key) ?? 0;
 
   const userCats = await getCustomCats();
   const scopePockets = (await getPockets()).filter((p) => r.scope.ids.includes(p.id));
@@ -174,7 +177,7 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
                 <Row label="Bersih dari investasi" value={r.cf.invNet} />
               </>
             )}
-            <p className="mt-2 text-sm font-semibold text-heading">Pindah dana, modal & pinjaman</p>
+            <p className="mt-2 text-sm font-semibold text-heading">Pindah dana, modal, talangan & pinjaman</p>
             <Lines list={r.cf.financing} />
             <Row label="Bersih dari pendanaan" value={r.cf.finNet} />
             <div className="mt-2 flex items-center justify-between rounded-xl bg-paper px-4 py-3">
@@ -196,7 +199,7 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
               {r.pl.revenue.map(([k, v]) => (
                 <Row key={k} label={catInfo({ wallet: "business", kind: "in", category: k }, userCats).label} value={v} sub />
               ))}
-              <Row label="Modal bahan (HPP)" value={-r.pl.cogs} bold />
+              <Row label="Biaya bahan (HPP)" value={-r.pl.cogs} bold />
               <Row label="Laba kotor" value={r.pl.gross} bold />
               <Row label="Biaya operasional" value={-r.pl.op} bold />
               {r.pl.opex.map(([k, v]) => (
@@ -215,12 +218,14 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
             {personal && nw ? (
               <>
                 <Row label="Uang di kantong" value={nw.cash} sub />
-                <Row label="Piutang talangan usaha" value={nw.receivable} sub />
+                <Row label="Talangan yang belum dikembalikan usaha" value={nw.talangan} sub />
+                {nw.pinjaman > 0 && <Row label="Pinjaman ke usaha" value={nw.pinjaman} sub />}
+                {nw.capital > 0 && <Row label="Modal saya di usaha" value={nw.capital} sub />}
                 {nw.projectDue > 0 && <Row label="Piutang project (belum dibayar klien)" value={nw.projectDue} sub />}
                 {assets.filter((a) => groupOf(a) !== "debt").map((a) => (
                   <Row key={a.id} label={`${KINDS[a.kind].emoji} ${a.name}`} value={nowValue(a)} sub />
                 ))}
-                <Row label="Total aset" value={nw.cash + nw.receivable + nw.lent + nw.projectDue + nw.invest + nw.other} bold />
+                <Row label="Total aset" value={nw.cash + nw.receivable + nw.capital + nw.lent + nw.projectDue + nw.invest + nw.other} bold />
                 {assets.filter((a) => groupOf(a) === "debt").map((a) => (
                   <Row key={a.id} label={`${KINDS[a.kind].emoji} ${a.name}`} value={-nowValue(a)} sub />
                 ))}
@@ -235,11 +240,13 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
               <>
                 <Row label="Kas & rekening" value={r.scope.balance} sub />
                 {bookHeld > 0 && <Row label="Uang usaha di kantong pribadi (belum disetor)" value={bookHeld} sub />}
-                {bookAdv > 0 && <Row label={r.scope.business ? "Utang ke pengelola/pemilik (talangan & pinjaman)" : "Utang ke anggota (talangan)"} value={-bookAdv} sub />}
+                {advs.map((a) => <Row key={a.user_id} label={`Utang ke ${a.name} (${[a.talangan ? "talangan" : "", a.pinjaman ? "pinjaman" : ""].filter(Boolean).join(" & ")})`} value={-a.left} sub />)}
+                {bookLoan > 0 && <Row label="Pinjaman usaha (bank / orang lain)" value={-bookLoan} sub />}
                 <div className="mt-2 flex items-center justify-between rounded-xl bg-paper px-4 py-3">
-                  <span className="font-bold text-heading">{r.scope.fund ? "Dana titipan yang dikelola" : "Modal bersih"}</span>
-                  <span className="text-lg font-bold text-heading">{rupiah(r.scope.balance + bookHeld - bookAdv)}</span>
+                  <span className="font-bold text-heading">{r.scope.fund ? "Dana titipan yang dikelola" : "Kekayaan bersih usaha"}</span>
+                  <span className="text-lg font-bold text-heading">{rupiah(r.scope.balance + bookHeld - bookAdv - bookLoan)}</span>
                 </div>
+                {!!capital?.total && <p className="mt-2 text-xs text-muted">Modal yang disetor: {capital.byPerson.map((p) => `${p.name} ${rupiah(p.amount)}`).join(" · ")}.</p>}
                 {r.scope.trackedIds.length > 0 && <p className="mt-2 text-xs text-muted">Di luar neraca: {rupiah(r.scope.tracked)} di kantong yang hanya dicatat, karena uangnya dipegang orang lain.</p>}
               </>
             )}

@@ -424,6 +424,11 @@ async function keuangan(admin: Admin, who: Who, text: string): Promise<string> {
       skipped.push(d.kind === "in" ? `${short(d.note || "pemasukan", 30)} (diterima di uang pribadi, catat di aplikasi)` : `${short(d.note || "talangan", 30)} (talangan, catat di aplikasi)`);
       continue;
     }
+    // Pindah dana, modal, pinjaman, utang-piutang: perlu pilihan kantong. Jangan sampai tersimpan sebagai pengeluaran.
+    if (d.go || d.kind === "transfer") {
+      skipped.push(`${short(d.note || "pindah dana", 30)} (${d.go ? "utang/piutang, talangan, atau modal" : "pindah dana, modal, atau pinjaman"}, catat di aplikasi)`);
+      continue;
+    }
     const s = sanitize({ ...d, book_id: d.book_choices?.length ? null : d.book_id }, pockets, books);
     if (!s || (s.kind !== "in" && s.kind !== "out")) continue;
     if (d.kind_sure === false) guessed = true;

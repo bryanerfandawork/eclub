@@ -90,7 +90,7 @@ const RECEIPT_SCHEMA = {
 } as const;
 
 /** Hasil pembaca sederhana tanpa penanda "yakin". */
-const plain = (r: Draft & { sure: boolean }): Draft => ({ kind: r.kind, amount: r.amount, category: r.category, wallet: r.wallet, pocket_id: r.pocket_id, date: r.date, note: r.note, pay_personal: r.pay_personal ?? null, kind_sure: r.kind_sure, book_id: r.book_id ?? null, book_choices: r.book_choices });
+const plain = (r: Draft & { sure: boolean }): Draft => ({ kind: r.kind, amount: r.amount, category: r.category, wallet: r.wallet, pocket_id: r.pocket_id, to_pocket_id: r.to_pocket_id ?? null, loan: r.loan, go: r.go, date: r.date, note: r.note, pay_personal: r.pay_personal ?? null, kind_sure: r.kind_sure, book_id: r.book_id ?? null, book_choices: r.book_choices });
 
 /**
  * Rincian foto nota: pastikan jumlah semua baris = total akhir di nota.
@@ -147,8 +147,8 @@ export async function POST(req: Request) {
   const rules = text && !image ? parseMany(text, usable, active) : [];
   const rule = rules.length ? rules : null;
   const ruleReply = () => NextResponse.json({ drafts: rules.map(plain), ai: false });
-  // Beberapa usaha sama cocoknya: pengguna yang memilih, bukan ditebak AI.
-  if (rule && (rules.every((r) => r.sure) || rules.some((r) => r.book_choices?.length) || !aiConfigured() || !plus)) return ruleReply();
+  // Beberapa usaha sama cocoknya: pengguna yang memilih, bukan ditebak AI. Pindah dana & utang-piutang: hanya dikenal pembaca sederhana.
+  if (rule && (rules.every((r) => r.sure) || rules.some((r) => r.book_choices?.length || r.go || r.kind === "transfer") || !aiConfigured() || !plus)) return ruleReply();
   if (!plus) return NextResponse.json({ error: "Hmm, nominalnya belum kebaca. Coba tulis begini: \"beli bawang 5rb, cabe 10rb pakai cash\"." }, { status: 422 });
   if (!aiConfigured()) {
     return NextResponse.json(
@@ -195,6 +195,7 @@ Aturan:
 - Nama buku boleh disebut sebagian. Toko/store/shop/usaha/bisnis artinya sama; yang membedakan adalah kata unik di nama buku (misal "pengeluaran storeku hijau" = buku "Toko Hijau"). Bila hanya ada 1 buku usaha, kata toko/store/usaha langsung berarti buku itu.
 - pocket_id harus kantong milik buku tersebut. "cash/tunai" = kantong jenis cash, nama bank/e-wallet = kantong tersebut. Kosongkan ("") bila tidak disebut.
 - Talangan: bila biaya buku usaha/keluarga/kas bersama dibayar pakai uang PRIBADI (misal "kebutuhan toko pakai uang BCA pribadi"), tetap pilih book_id buku tersebut, kosongkan pocket_id, dan isi pay_personal_pocket_id dengan kantong pribadi yang disebut (milik book_id "pribadi"). Sama untuk PEMASUKAN buku yang uangnya diterima di rekening/dompet PRIBADI (misal "omzet toko 500rb masuk rekening BCA pribadi"): kind "in", book_id buku tersebut, pocket_id "", pay_personal_pocket_id = kantong pribadi penerima. Selain itu pay_personal_pocket_id = "".
+- Uang pinjaman yang diterima usaha dari bank/orang lain = kind "in", category pinjaman_masuk. Usaha membayar pokoknya = kind "out", category bayar_pinjaman. Keduanya bukan penjualan atau biaya.
 - category harus salah satu key dari daftar yang sesuai buku & kind.
 - date format YYYY-MM-DD ("kemarin" = sehari sebelum hari ini). Untuk nota, pakai tanggal di nota bila terbaca, selain itu hari ini.
 - Bila beberapa barang/transaksi dengan nominal masing-masing disebut sekaligus (misal "beli bawang 5rb, cabe 10rb, bensin 50rb"), buat SATU item per nominal, masing-masing dengan kategorinya sendiri dan note = nama barangnya. Keterangan bersama di kalimat (misal "pakai uang pribadi untuk kebutuhan bisnis", "kemarin") berlaku untuk semua item, kecuali item itu menyebut kantongnya sendiri (misal "bensin 50rb pakai OVO" = hanya bensin yang pakai OVO). Nota/struk tetap satu item total.

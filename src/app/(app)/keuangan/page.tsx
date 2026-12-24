@@ -19,6 +19,7 @@ import { BOOK_EMOJI, ROLE_LABEL, isAdvance, isEntrusted, isHold, LINKED_CATS, ca
 import { getCustomCats, getFinToday, getFinance, getMonthly, getTxMonths, getViewTxs } from "@/lib/finance-server";
 import { getDreams } from "@/lib/data";
 import { getAdvances, getBookAdvances, getBookHolds, getDueSoon, getHolds, getNetView } from "@/lib/networth-server";
+import { partsText } from "@/lib/advance-split";
 import { getProjectDue } from "@/lib/project-money-server";
 import { getPendingMoney, getRecentMoney } from "@/lib/ws-money-server";
 import { MoneyApprovals, WaitingMoney } from "@/components/finance/money-approvals";
@@ -195,7 +196,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
             <span className="text-2xl">💎</span>
             <span className="min-w-0 text-sm leading-tight">
               <b className="block text-heading">Kekayaan bersih</b>
-              <span className="block truncate text-[11px] text-muted">{adv.size ? `Piutang talangan ${compactRupiah([...adv.values()].reduce((n, v) => n + v, 0))}` : "Aset, investasi & tren"}</span>
+              <span className="block truncate text-[11px] text-muted">{adv.size ? `Dipakai usaha ${compactRupiah([...adv.values()].reduce((n, v) => n + v, 0))}` : "Aset, investasi & tren"}</span>
             </span>
           </Link>
           <Link href="/keuangan/tagihan" className="card flex items-center gap-2.5 p-3 hover:border-gold">
@@ -330,6 +331,15 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
         </div>
       )}
       {book && canManage && (
+        <Link href={`/keuangan/ringkasan?b=${book.id}`} className="card mt-3 flex items-center gap-3 p-3.5 hover:border-gold">
+          <span className="text-2xl">📋</span>
+          <span className="min-w-0 flex-1 text-sm leading-tight">
+            <b className="block text-heading">Ringkasan {book.name}</b>
+            <span className="text-xs text-muted">Uang masuk, keluar, saldo, modal, utang, dan piutang per orang</span>
+          </span>
+        </Link>
+      )}
+      {book && canManage && (
         <Link href={`/keuangan/klaim?b=${book.id}`} className="card mt-3 flex items-center gap-3 p-3.5 hover:border-gold">
           <span className="text-2xl">🧾</span>
           <span className="min-w-0 flex-1 text-sm leading-tight">
@@ -342,12 +352,12 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
       {book && netView && <NetCard bookId={book.id} name={book.name} adv={adv.get(book.id) ?? 0} held={held.get(book.id) ?? 0} on={netView.on} canSettle={claimLimit !== 0 || isAdmin(acc.role)} offsets={netView.offsets} />}
       {book && bookAdv.length > 0 && (
         <section className="mt-3 rounded-2xl border border-gold/50 bg-gold-soft/40 p-4">
-          <p className="text-sm font-bold text-heading">🤝 Utang {book.name} ke anggota (talangan & pinjaman)</p>
-          <p className="text-xs text-muted">Biaya dan top up kas dari uang pribadi anggota yang belum dikembalikan.</p>
+          <p className="text-sm font-bold text-heading">🤝 Utang {book.name} ke anggota</p>
+          <p className="text-xs text-muted">Talangan (belanja pakai uang pribadi) dan pinjaman (uang pribadi yang masuk kas) yang belum dikembalikan.</p>
           <ul className="mt-2 space-y-1 text-sm">
             {bookAdv.map((a) => (
               <li key={a.user_id} className="flex items-center justify-between">
-                <span className="text-ink">{a.name}</span>
+                <span className="min-w-0 text-ink">{a.name}<span className="block text-[11px] text-muted">{partsText(a, rupiah)}</span></span>
                 <b className="text-heading">{rupiah(a.left)}</b>
               </li>
             ))}
@@ -360,7 +370,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
               personal={pockets.filter((p) => !p.book_id && p.own !== false && p.wallet === "personal").map((p) => ({ id: p.id, name: p.name, balance: p.balance }))}
             />
           )}
-          {bookAdv.some((a) => !a.me) && <p className="mt-2 text-[11px] text-muted">Talangan anggota lain dikembalikan oleh anggota itu sendiri dari akunnya.</p>}
+          {bookAdv.some((a) => !a.me) && <p className="mt-2 text-[11px] text-muted">Uang anggota lain dikembalikan oleh anggota itu sendiri dari akunnya.</p>}
         </section>
       )}
       {book && canManage && <WaitingMoney items={pending.filter((p) => p.book_id === book.id)} />}
@@ -475,13 +485,19 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
                   📲 {book ? `Pemasukan yang diterima di uang pribadi: ${rupiah(s.holdOut)}${s.holdIn ? ` · sudah disetor: ${rupiah(s.holdIn)}` : ""}` : `Uang usaha yang Anda terima di kantong pribadi: ${rupiah(s.holdIn)}${s.holdOut ? ` · disetor ke usaha: ${rupiah(s.holdOut)}` : ""}`}
                 </p>
               )}
+              {(s.moveIn > 0 || s.moveOut > 0) && (
+                <p className="mt-3 text-xs text-muted">🔁 Pindah antar kantong: {[s.moveIn ? `masuk ${rupiah(s.moveIn)}` : "", s.moveOut ? `keluar ${rupiah(s.moveOut)}` : ""].filter(Boolean).join(" · ")}</p>
+              )}
+              {(s.extIn > 0 || s.loanPaid > 0 || s.capitalOut > 0) && (
+                <p className="mt-3 text-xs text-muted">🌱 Tidak dihitung pemasukan/pengeluaran: {[s.extIn ? `modal & pinjaman masuk ${rupiah(s.extIn)}` : "", s.loanPaid + s.capitalOut ? `modal & utang dikembalikan ${rupiah(s.loanPaid + s.capitalOut)}` : ""].filter(Boolean).join(" · ")}</p>
+              )}
               {(s.transferIn > 0 || s.transferOut > 0) && (
                 <p className="mt-3 text-xs text-muted">
                   {book && book.kind !== "business"
                     ? `Pindah dana keluar: ${rupiah(s.transferOut)}${s.transferIn ? ` · masuk: ${rupiah(s.transferIn)}` : ""}`
                     : w === "business"
-                    ? `Gaji diri sendiri / pindah ke pribadi: ${rupiah(s.transferOut)}${s.transferIn ? ` · modal masuk dari pribadi: ${rupiah(s.transferIn)}` : ""}`
-                    : `Dari usaha (gaji diri sendiri): ${rupiah(s.transferIn)}${s.transferOut ? ` · ditambahkan ke modal usaha: ${rupiah(s.transferOut)}` : ""}`}
+                    ? `Gaji diri sendiri: ${rupiah(s.transferOut)}${s.transferIn ? ` · modal dari uang pribadi: ${rupiah(s.transferIn)}` : ""}`
+                    : `Dari usaha (gaji diri sendiri): ${rupiah(s.transferIn)}${s.transferOut ? ` · modal ke usaha: ${rupiah(s.transferOut)}` : ""}`}
                 </p>
               )}
             </section>

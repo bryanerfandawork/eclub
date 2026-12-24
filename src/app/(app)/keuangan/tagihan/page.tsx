@@ -3,11 +3,12 @@ import { AskAi } from "@/components/ai/ask-ai";
 import { ArrowLeft, ChevronRight } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { getBooks, getPockets } from "@/lib/finance-server";
-import { getAdvances, getAssets } from "@/lib/networth-server";
+import { getAdvanceParts, getAssets, getBizDebts } from "@/lib/networth-server";
 import { getProjectDue } from "@/lib/project-money-server";
 import { getIncomeProfile } from "@/lib/income-server";
 import { summarize } from "@/lib/income";
 import { getLimit } from "@/lib/plans";
+import { partsText } from "@/lib/advance-split";
 import { getMe } from "@/lib/me";
 import { isDemoMode } from "@/lib/supabase/config";
 import { rupiah, todayJakarta } from "@/lib/format";
@@ -21,9 +22,10 @@ const HEALTH = { success: "border-success/30 bg-success/5", warn: "border-gold b
 export default async function TagihanPage({ searchParams }: { searchParams: Promise<{ baru?: string }> }) {
   const sp = await searchParams;
   const today = todayJakarta();
-  const [{ assets, ready }, adv, books, pockets, project, profile, limit, me] = await Promise.all([
+  const [{ assets, ready }, adv, bizDebts, books, pockets, project, profile, limit, me] = await Promise.all([
     getAssets(),
-    getAdvances(),
+    getAdvanceParts(),
+    getBizDebts(),
     getBooks(),
     getPockets(),
     getProjectDue(),
@@ -40,7 +42,7 @@ export default async function TagihanPage({ searchParams }: { searchParams: Prom
   const monthly = monthlyInstallments(debts);
   const income = profile ? summarize(profile, []).income : 0;
   const health = debtHealth(monthly, income);
-  const advTotal = [...adv.values()].reduce((n, v) => n + v, 0);
+  const advTotal = [...adv.values()].reduce((n, v) => n + v.left, 0);
   const lentTotal = lent.reduce((n, d) => n + d.value, 0);
   const soon = [...debts, ...lent].filter((d) => {
     const x = nextDue(d, today);
@@ -131,16 +133,16 @@ export default async function TagihanPage({ searchParams }: { searchParams: Prom
             ))}
           </ul>
         )}
-        {advTotal > 0 && (
-          <Link href="/keuangan/kekayaan" className="mt-2 flex items-center gap-3 rounded-2xl bg-paper p-3 text-sm hover:bg-gold-soft/40">
+        {[...adv.entries()].map(([id, p]) => (
+          <Link key={id} href={`/keuangan/klaim?b=${id}`} className="mt-2 flex items-center gap-3 rounded-2xl bg-paper p-3 text-sm hover:bg-gold-soft/40">
             <span className="text-xl">🤝</span>
             <span className="flex-1">
-              <b className="block text-heading">Talangan untuk usaha & kas {rupiah(advTotal)}</b>
-              <span className="text-xs text-muted">{[...adv.keys()].map(bookName).join(", ")}</span>
+              <b className="block text-heading">{bookName(id)} berutang {rupiah(p.left)}</b>
+              <span className="text-xs text-muted">{partsText(p, rupiah)}</span>
             </span>
             <ChevronRight className="h-4 w-4 text-muted" />
           </Link>
-        )}
+        ))}
         {project.left > 0 && (
           <Link href="/keuangan/project" className="mt-2 flex items-center gap-3 rounded-2xl bg-paper p-3 text-sm hover:bg-gold-soft/40">
             <span className="text-xl">📁</span>
@@ -154,6 +156,22 @@ export default async function TagihanPage({ searchParams }: { searchParams: Prom
         {lent.length === 0 && advTotal === 0 && project.left === 0 && <p className="mt-2 text-sm text-muted">Belum ada uang Anda yang dipinjam orang.</p>}
       </section>
 
+      {bizDebts.some((b) => b.members + b.loans > 0) && (
+        <section className="card mt-4 p-5">
+          <h2 className="font-bold text-heading">🏪 Utang usaha saya</h2>
+          <p className="mt-0.5 text-xs text-muted">Dibayar dari kas usaha, jadi tidak dihitung sebagai tagihan pribadi.</p>
+          {bizDebts.filter((b) => b.members + b.loans > 0).map((b) => (
+            <Link key={b.book_id} href={`/keuangan?b=${b.book_id}`} className="mt-2 flex items-center gap-3 rounded-2xl bg-paper p-3 text-sm hover:bg-gold-soft/40">
+              <span className="flex-1">
+                <b className="block text-heading">{b.name} {rupiah(b.members + b.loans)}</b>
+                <span className="text-xs text-muted">{[b.members > 0 ? `Talangan & pinjaman anggota ${rupiah(b.members)}` : "", b.loans > 0 ? `Bank / orang lain ${rupiah(b.loans)}` : ""].filter(Boolean).join(" · ")}</span>
+              </span>
+              <ChevronRight className="h-4 w-4 text-muted" />
+            </Link>
+          ))}
+        </section>
+      )}
+
       <div id="tambah" className="mt-4 scroll-mt-24">
         <AddDebt pockets={personal} locked={locked} start={sp.baru === "lend" ? "lend" : sp.baru === "owe" ? "owe" : undefined} />
       </div>
@@ -164,6 +182,7 @@ export default async function TagihanPage({ searchParams }: { searchParams: Prom
           <li>🔔 <b className="text-heading">Diingatkan otomatis</b> lewat notifikasi HP: 3 hari dan 1 hari sebelum jatuh tempo, lalu pagi di hari H.</li>
           <li>💸 <b className="text-heading">Bayar pokok bukan pengeluaran.</b> Uang di kantong berkurang, utang juga berkurang, jadi kekayaan bersih tetap. Bunga dan denda baru dihitung pengeluaran.</li>
           <li>🤲 <b className="text-heading">Meminjamkan uang juga bukan pengeluaran.</b> Uangnya pindah menjadi piutang sampai dikembalikan.</li>
+          <li>🤝 <b className="text-heading">Talangan dan pinjaman ke usaha</b> otomatis muncul di Piutang dari catatan Keuangan. Tidak perlu diisi lagi di sini.</li>
           <li>🎯 <b className="text-heading">Lunasi yang bunganya paling tinggi dulu</b> (pinjol, paylater, kartu kredit). Kalau butuh semangat, lunasi yang paling kecil dulu supaya cepat terasa ringan.</li>
           <li>🚫 <b className="text-heading">Hindari gali lubang tutup lubang.</b> Di tahap Survive, rapikan utang konsumtif sebelum menabung mimpi besar atau berinvestasi.</li>
         </ul>

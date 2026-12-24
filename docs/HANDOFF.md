@@ -756,7 +756,7 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Semua tulis lewat RPC (`ws_notice_save/delete/read/remind`); tabel hanya punya izin baca. Penerima dihitung di satu tempat, `ws_notice_people` (penulis tidak dihitung, tim di bawah ikut bila `include_children`, tiap orang dapat `via` = aktivitas yang bisa ia buka). Tujuan notifikasi `/tim/<via>#pengumuman-<id>`; "Sudah baca" ikut membersihkan loncengnya.
 - Hak menulis = `ws_is_manager` + `ws_notice_ok` (pemilik Plus). Bila paket pemilik habis, pengumuman tetap bisa dibaca dan dihapus.
 - Lonceng selalu; notifikasi HP hanya untuk Penting atau saat ditekan Ingatkan (paling cepat sejam sekali). `sendNoticeReminders` (cron harian): Penting saja, hari ke-1 dan ke-3 (email + WA bila diizinkan).
-- Kode: `src/lib/notice.ts`, `notice-server.ts`, `actions/notice.ts`, `components/team/notice-board.tsx`. Maks 20 pengumuman aktif per aktivitas. Ikut backup, tidak dipulihkan. Next SQL = 126.
+- Kode: `src/lib/notice.ts`, `notice-server.ts`, `actions/notice.ts`, `components/team/notice-board.tsx`. Maks 20 pengumuman aktif per aktivitas. Ikut backup, tidak dipulihkan. Next SQL = 127.
 
 ## Status per poin checklist (23 Des, v0.39.0, SQL 125_status_per_poin)
 - `ws_task_items.outcome` = `later` / `handed` / `not_done` / `blocked`, hanya diisi lewat `ws_points_submit` (trigger `ws_items_outcome` menolak perubahan langsung). "Masih harus dikerjakan" = `isPending()` di `lib/checklist.ts` (belum dicentang DAN tanpa outcome). Pakai itu, jangan `!done`.
@@ -766,3 +766,11 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - `outcome_task` sengaja tanpa foreign key, karena relasi kedua ke `ws_tasks` membuat `ws_tasks(...)` di PostgREST rancu.
 - Laporan = `ws_task_reports.kind = 'points'` + `points` jsonb. Menunggu atasan bila ada `not_done` / `blocked`, walau kartunya sudah selesai atau diarsipkan. ACC sesudah laporan = dianggap dibaca.
 - Kode: `lib/points-server.ts`, `components/team/points-form.tsx`, `reportPoints` di `actions/unfinished.ts`, `finishTask`.
+
+## Talangan, pinjaman, modal (24 Des 2026, v0.40.0, SQL 126_talangan_pinjaman_modal)
+- Arti (keputusan pemilik produk): **talangan** = pengeluaran buku yang dibayar kantong pribadi; **pinjaman** = uang pribadi ke kas usaha yang harus dikembalikan (`pinjam_usaha`); **modal** = uang pribadi ke kas usaha yang tidak ditagih (`tambah_modal`), bisa dikembalikan (`modal_kembali`). Kata "top up" tidak dipakai lagi. `pindah` tidak pernah ditanya.
+- Talangan dan pinjaman sama-sama di `fin_advances`. `splitAdvances` (lib/advance-split.ts) membagi sisanya: pengembalian mengurangi yang paling lama dulu.
+- Kekayaan: `net` = uang pribadi + piutang + modal (tanpa kas usaha). Modal di usaha sendiri dibatasi uang yang masih ada setelah utang (`lib/equity.ts`): dibelanjakan, rugi, atau diambil pemilik = ikut turun. Modal di usaha orang lain / hanya dikelola = sebesar yang disetor. `total` = `net` + sisa kas usaha sendiri di luar modal/talangan/pinjaman sendiri, tanpa modal partner/investor.
+- `NON_FLOW` / `isFlow` di lib/finance.ts = kategori yang bukan pemasukan/pengeluaran. Pakai ini setiap menghitung masuk/keluar.
+- `/keuangan/ringkasan` (`lib/book-summary-server.ts`): ringkasan buku non-pribadi untuk pemilik/pengelola. Gratis = bulan ini tanpa rincian per orang.
+- Mengubah catatan `modal_kembali` dilakukan di `updateTx` (bukan RPC 115).

@@ -115,7 +115,7 @@ function FinDoc({ input }: { input: FinPdfInput }) {
                   <Row l="Bersih dari investasi" v={cf.invNet} bold />
                 </>
               )}
-              <Text style={s.sec}>Pindah dana, modal & pinjaman</Text>
+              <Text style={s.sec}>Pindah dana, modal, talangan & pinjaman</Text>
               <Lines list={cf.financing} />
               <Row l="Bersih dari pendanaan" v={cf.finNet} bold />
               <View style={s.total}><Text style={{ fontFamily: "Helvetica-Bold" }}>Saldo akhir</Text><Text style={{ fontFamily: "Helvetica-Bold", fontSize: 12 }}>{rp(cf.closing)}</Text></View>
@@ -132,13 +132,13 @@ function FinDoc({ input }: { input: FinPdfInput }) {
               <Text style={[s.h2, { marginTop: 18 }]} break={has("arus")}>Laporan laba rugi</Text>
               <Row l="Pendapatan" v={pl.rev} bold />
               {pl.revenue.map(([k, v]) => <Row key={k} l={catInfo({ wallet: "business", kind: "in", category: k }, userCats).label} v={v} sub />)}
-              <Row l="Modal bahan (HPP)" v={-pl.cogs} bold />
+              <Row l="Biaya bahan (HPP)" v={-pl.cogs} bold />
               <Row l="Laba kotor" v={pl.gross} bold />
               <Row l="Biaya operasional" v={-pl.op} bold />
               {pl.opex.map(([k, v]) => <Row key={k} l={catInfo({ wallet: "business", kind: "out", category: k }, userCats).label} v={-v} sub />)}
               <View style={s.total}><Text style={{ fontFamily: "Helvetica-Bold" }}>Laba bersih</Text><Text style={{ fontFamily: "Helvetica-Bold", fontSize: 12 }}>{rp(pl.net)}</Text></View>
               <Text style={{ marginTop: 8, fontSize: 8, color: C.muted }}>
-                Di luar laba rugi: gaji diri sendiri {rp(pl.owner)}, modal/pinjaman masuk {rp(pl.capitalIn)}, cicilan usaha {rp(pl.debt)}.
+                Di luar laba rugi: gaji diri sendiri {rp(pl.owner)}, modal masuk {rp(pl.capitalIn)}{pl.bankIn ? `, pinjaman usaha diterima ${rp(pl.bankIn)}` : ""}{pl.bankOut ? `, pinjaman usaha dibayar ${rp(pl.bankOut)}` : ""}{pl.loanIn ? `, pinjaman dari uang pribadi ${rp(pl.loanIn)}` : ""}{pl.advanceIn ? `, talangan ${rp(pl.advanceIn)}` : ""}{pl.moveIn ? `, pindah dana masuk ${rp(pl.moveIn)}` : ""}{pl.moveOut ? `, pindah dana keluar ${rp(pl.moveOut)}` : ""}, cicilan usaha {rp(pl.debt)}.
               </Text>
             </>
           )}

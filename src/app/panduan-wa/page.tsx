@@ -64,7 +64,7 @@ export default async function PanduanWaPage() {
           <h2 className="font-bold text-heading">Yang perlu tetap lewat aplikasi</h2>
           <ul className="mt-1 list-disc space-y-1 pl-5 text-muted">
             <li>Mengubah atau menghapus catatan keuangan (buka Keuangan &gt; Riwayat).</li>
-            <li>Talangan (biaya usaha dibayar uang pribadi) dan pindah dana antar kantong.</li>
+            <li>Talangan (biaya usaha dibayar uang pribadi), modal, pinjaman, utang-piutang, dan pindah dana antar kantong.</li>
             <li>Tugas Aktivitas yang mewajibkan bukti hasil kerja.</li>
           </ul>
         </section>

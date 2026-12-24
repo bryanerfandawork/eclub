@@ -16,9 +16,9 @@ export const ROLE_LABEL: Record<BookRole, string> = { owner: "Pemilik", manager:
 export const bookWallet = (k: BookKind): Wallet => (k === "business" ? "business" : "personal");
 
 /** Kategori yang terhubung ke catatan lain (investasi, utang). Diubah lewat halamannya, bukan dari Riwayat. */
-export const LINKED_CATS = ["aset_beli", "aset_jual", "utang_masuk", "utang_bayar", "piutang_beri", "piutang_terima"];
+export const LINKED_CATS = ["aset_beli", "aset_jual", "utang_masuk", "utang_bayar", "piutang_beri", "piutang_terima", "talangan_ganti"];
 /** Halaman tempat nominal catatan terhubung diatur. */
-export const linkedHref = (category: string) => (category.startsWith("aset_") ? "/keuangan/kekayaan" : "/keuangan/tagihan");
+export const linkedHref = (category: string) => (category === "talangan_ganti" ? "/bisnis/gaji" : category.startsWith("aset_") ? "/keuangan/kekayaan" : "/keuangan/tagihan");
 
 export const WALLET_LABEL: Record<Wallet, string> = { personal: "Pribadi", business: "Usaha" };
 
@@ -74,13 +74,16 @@ export const CATEGORIES: Record<Wallet, { out: Cat[]; in: Cat[] }> = {
       { key: "biaya_bank", label: "Biaya bank & admin", emoji: "🏧" },
       { key: "operasional", label: "Operasional lain", emoji: "🗂️" },
       { key: "pajak", label: "Pajak & izin", emoji: "🧾" },
-      { key: "cicilan", label: "Cicilan usaha", emoji: "💳" },
+      { key: "bayar_pinjaman", label: "Bayar pinjaman usaha (pokok)", emoji: "🏦" },
+      { key: "modal_kembali", label: "Kembalikan modal (pihak luar)", emoji: "🌱" },
+      { key: "cicilan", label: "Cicilan barang & kendaraan usaha", emoji: "💳" },
       { key: "lain", label: "Lainnya", emoji: "📦" },
     ],
     in: [
       { key: "penjualan", label: "Penjualan", emoji: "💵" },
       { key: "jasa", label: "Pendapatan jasa", emoji: "🤝" },
-      { key: "modal", label: "Modal masuk / pinjaman", emoji: "🏦" },
+      { key: "modal", label: "Modal masuk (tidak dikembalikan)", emoji: "🌱" },
+      { key: "pinjaman_masuk", label: "Pinjaman usaha (bank / orang lain)", emoji: "🏦" },
       { key: "saldo_awal", label: "Saldo awal", emoji: "💰" },
       { key: "lain", label: "Lainnya", emoji: "➕" },
     ],
@@ -148,16 +151,18 @@ export function catList(w: Wallet, k: "in" | "out", book?: BookKind | null, extr
 
 export const TRANSFERS = [
   { key: "gaji_diri", label: "Gaji diri sendiri", emoji: "🧑‍💼", from: "business" as Wallet, to: "personal" as Wallet, hint: "Ambil uang dari usaha untuk kebutuhan pribadi, tercatat rapi." },
-  { key: "tambah_modal", label: "Tambah modal / top up kas usaha", emoji: "🌱", from: "personal" as Wallet, to: "business" as Wallet, hint: "Masukkan uang pribadi ke kas usaha, sebagai modal atau pinjaman yang nanti diganti." },
+  { key: "tambah_modal", label: "Tambah modal / pinjaman usaha", emoji: "🌱", from: "personal" as Wallet, to: "business" as Wallet, hint: "Pindahkan uang pribadi ke kas usaha. Pilih modal, atau pinjaman yang harus dikembalikan usaha." },
 ];
 /** Pindah antar kantong (misal tarik tunai dari ATM, isi saldo e-wallet). Khusus Plus. */
 export const MOVE = { key: "pindah", label: "Pindah antar kantong", emoji: "🔁", hint: "Tarik tunai, setor ke bank, isi saldo e-wallet." };
 
 /** Catatan khusus (talangan, aset & investasi): bukan pemasukan/pengeluaran biasa. */
 export const SPECIAL: Record<string, Cat> = {
-  talangan: { key: "talangan", label: "Talangan biaya usaha", emoji: "🤝" },
-  pinjam_usaha: { key: "pinjam_usaha", label: "Top up kas (pinjaman)", emoji: "🤝" },
-  talangan_kembali: { key: "talangan_kembali", label: "Talangan dikembalikan", emoji: "↩️" },
+  talangan: { key: "talangan", label: "Talangan", emoji: "🤝" },
+  pinjam_usaha: { key: "pinjam_usaha", label: "Pinjaman ke usaha", emoji: "🤝" },
+  talangan_kembali: { key: "talangan_kembali", label: "Talangan / pinjaman dikembalikan", emoji: "↩️" },
+  modal_kembali: { key: "modal_kembali", label: "Modal dikembalikan", emoji: "🌱" },
+  talangan_ganti: { key: "talangan_ganti", label: "Talangan diganti lewat gaji", emoji: "↩️" },
   titipan: { key: "titipan", label: "Uang usaha diterima di kantong pribadi", emoji: "📲" },
   titipan_setor: { key: "titipan_setor", label: "Setor uang usaha", emoji: "🏦" },
   aset_beli: { key: "aset_beli", label: "Beli aset / investasi", emoji: "📥" },
@@ -168,7 +173,7 @@ export const SPECIAL: Record<string, Cat> = {
   piutang_terima: { key: "piutang_terima", label: "Piutang dibayar", emoji: "💵" },
 };
 /** Bukan pemasukan/pengeluaran (hanya pindah bentuk uang): tidak dihitung di ringkasan. */
-const NON_FLOW = new Set(["saldo_awal", "aset_beli", "aset_jual", "utang_masuk", "utang_bayar", "piutang_beri", "piutang_terima"]);
+const NON_FLOW = new Set(["saldo_awal", "aset_beli", "aset_jual", "utang_masuk", "utang_bayar", "piutang_beri", "piutang_terima", "modal", "pinjaman_masuk", "bayar_pinjaman", "talangan_ganti", "modal_kembali"]);
 export const isFlow = (category: string) => !NON_FLOW.has(category);
 export const isAdvance = (category: string) => category === "talangan" || category === "pinjam_usaha" || category === "talangan_kembali";
 /** Pemasukan buku yang uangnya diterima di kantong pribadi (SQL 071) dan setorannya. */
@@ -212,7 +217,7 @@ export function setEffect(t: Tx, ids: Set<string>): number {
 
 /** Ringkasan bulan untuk sekumpulan kantong. */
 export function setSummary(txs: Tx[], ids: Set<string>) {
-  let income = 0, expense = 0, transferIn = 0, transferOut = 0, advanceIn = 0, advanceOut = 0, holdIn = 0, holdOut = 0;
+  let income = 0, expense = 0, transferIn = 0, transferOut = 0, moveIn = 0, moveOut = 0, capitalOut = 0, extIn = 0, loanPaid = 0, advanceIn = 0, advanceOut = 0, holdIn = 0, holdOut = 0;
   const byCat = new Map<string, number>();
   for (const t of txs) {
     if (t.kind === "transfer" && isHold(t.category)) {
@@ -230,17 +235,29 @@ export function setSummary(txs: Tx[], ids: Set<string>) {
       continue;
     }
     const inSet = !!t.pocket_id && ids.has(t.pocket_id);
-    if (!isFlow(t.category)) continue;
+    // Modal & pinjaman usaha dari luar: uangnya masuk/keluar, tapi bukan pemasukan/pengeluaran.
+    if (t.kind === "in" && inSet && (t.category === "modal" || t.category === "pinjaman_masuk")) extIn += t.amount;
+    if (t.kind === "out" && inSet && ["bayar_pinjaman", "talangan_ganti", "modal_kembali"].includes(t.category)) loanPaid += t.amount;
+    if (t.kind !== "transfer" && !isFlow(t.category)) continue;
     if (t.kind === "in" && inSet) income += t.amount;
     else if (t.kind === "out" && inSet) {
       expense += t.amount;
       byCat.set(t.category, (byCat.get(t.category) ?? 0) + t.amount);
     } else if (t.kind === "transfer") {
       const v = setEffect(t, ids);
-      if (v < 0) transferOut -= v;
-      if (v > 0) transferIn += v;
+      // Pindah antar kantong = pindah dana biasa: bukan modal, bukan gaji.
+      if (t.category === "modal_kembali") {
+        if (v < 0) capitalOut -= v;
+        if (v > 0) moveIn += v;
+      } else if (t.category === MOVE.key) {
+        if (v < 0) moveOut -= v;
+        if (v > 0) moveIn += v;
+      } else {
+        if (v < 0) transferOut -= v;
+        if (v > 0) transferIn += v;
+      }
     }
   }
   const top = [...byCat.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
-  return { income, expense, transferIn, transferOut, advanceIn, advanceOut, holdIn, holdOut, top };
+  return { income, expense, transferIn, transferOut, moveIn, moveOut, capitalOut, extIn, loanPaid, advanceIn, advanceOut, holdIn, holdOut, top };
 }

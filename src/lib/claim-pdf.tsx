@@ -23,20 +23,20 @@ function ClaimDoc({ input }: { input: ClaimPdfInput }) {
         <Text style={{ marginTop: 14 }}>Diajukan oleh: {clean(input.name)}</Text>
         <View style={{ marginTop: 8 }}>
           <Sum l="Belum diganti dari periode sebelumnya" v={c.opening} />
-          <Sum l="Biaya yang dibayar langsung" v={c.cost} />
-          <Sum l="Top up kas (pinjaman)" v={c.topup} />
+          <Sum l="Talangan (biaya yang dibayar langsung)" v={c.cost} />
+          <Sum l="Pinjaman ke usaha" v={c.loan} />
           {c.repaid > 0 && <Sum l="Sudah diganti" v={-c.repaid} />}
           {c.capital > 0 && <Sum l="Dijadikan modal (tidak ditagih)" v={-c.capital} />}
           {c.offset > 0 && <Sum l="Dipotong uang usaha yang dipegang" v={-c.offset} />}
         </View>
         <View style={s.total} wrap={false}>
-          <Text style={{ fontFamily: "Helvetica-Bold" }}>Total yang perlu diganti</Text>
+          <Text style={{ fontFamily: "Helvetica-Bold" }}>Total yang perlu dikembalikan</Text>
           <Text style={{ fontFamily: "Helvetica-Bold", fontSize: 12 }}>{rp(c.closing)}</Text>
         </View>
         {c.held !== null && (
           <View style={{ marginTop: 6 }}>
             <Sum l={`Uang ${clean(input.scopeLabel)} yang masih dipegang pengaju`} v={c.held} />
-            <Sum l={c.closing >= c.held ? "Selisih yang perlu diganti" : `Sisa uang ${clean(input.scopeLabel)} di pengaju`} v={Math.abs(c.closing - c.held)} />
+            <Sum l={c.closing >= c.held ? "Selisih yang perlu dikembalikan" : `Sisa uang ${clean(input.scopeLabel)} di pengaju`} v={Math.abs(c.closing - c.held)} />
           </View>
         )}
         <Text style={[s.h2, { marginTop: 18 }]}>Rincian</Text>
@@ -62,7 +62,7 @@ function ClaimDoc({ input }: { input: ClaimPdfInput }) {
           );
         })}
         <Text style={{ marginTop: 10, fontSize: 8, color: C.muted }}>
-          Belanja yang dibayar dari kas {clean(input.scopeLabel)} pada periode ini: {rp(c.kasOut)}. Tidak ditambahkan ke klaim, karena uang top up sudah dihitung di atas.
+          Belanja yang dibayar dari kas {clean(input.scopeLabel)} pada periode ini: {rp(c.kasOut)}. Tidak ditambahkan ke klaim, karena uang yang dipinjamkan sudah dihitung di atas.
         </Text>
         <Foot input={input} />
       </Page>

@@ -1,10 +1,9 @@
 import "server-only";
 import { isDemoMode } from "./supabase/config";
-import { createClient } from "./supabase/server";
 import { todayJakarta } from "./format";
-import { catInfo, type Tx } from "./finance";
+import { catInfo } from "./finance";
 import { pl } from "./finance-report";
-import { getPockets } from "./finance-server";
+import { getPockets, pocketTxs } from "./finance-server";
 import { getCustomers, getDoneOrders, getMyShop } from "./shop-server";
 import { lowStock } from "./shop";
 import { getShopLinks } from "./biz-connect-server";
@@ -110,16 +109,8 @@ export async function bizReport(period: Period) {
   const bookIds = new Set([...(main?.book_id ? [main.book_id] : []), ...links.filter((l) => l.kind === "book").map((l) => l.ref_id)]);
   if (bookIds.size && !isDemoMode) {
     const ids = pockets.filter((p) => p.book_id && bookIds.has(p.book_id)).map((p) => p.id);
-    const supabase = await createClient();
-    const list = ids.join(",");
-    const { data } = await supabase
-      .from("fin_transactions")
-      .select("id, wallet, kind, to_wallet, amount, category, note, tx_date, pocket_id, to_pocket_id")
-      .gte("tx_date", period.from)
-      .lte("tx_date", period.to)
-      .or(`pocket_id.in.(${list}),to_pocket_id.in.(${list})`)
-      .limit(8000);
-    const txs = ((data ?? []) as Tx[]).map((t) => ({ ...t, amount: Number(t.amount) }));
+    const next = new Date(Date.parse(`${period.to}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+    const txs = await pocketTxs(ids, period.from, next);
     const r = pl(txs, new Set(ids));
     book = { id: main?.book_id ?? [...bookIds][0], count: bookIds.size, opex: r.opex.map(([k, v]) => [catInfo({ wallet: "business", kind: "out", category: k }).label, v]), op: r.op, cogsCash: r.cogs, revCash: r.rev };
   }

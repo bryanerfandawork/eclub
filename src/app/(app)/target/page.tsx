@@ -1,6 +1,7 @@
 import { PageHeader } from "@/components/ui";
 import { getDreams } from "@/lib/data";
 import { todayJakarta } from "@/lib/format";
+import { isFlow } from "@/lib/finance";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { TargetPlanner, type DreamLite, type ProductLite } from "./planner";
@@ -24,7 +25,7 @@ export default async function TargetPage() {
     products = (p.data ?? []) as ProductLite[];
     const rows = (t.data ?? []) as { kind: string; category: string; amount: number }[];
     if (rows.length >= 3) {
-      const net = rows.reduce((s, r) => s + (r.kind === "in" ? (["modal", "saldo_awal"].includes(r.category) ? 0 : Number(r.amount)) : r.category === "cicilan" ? 0 : -Number(r.amount)), 0);
+      const net = rows.reduce((s, r) => s + (r.kind === "in" ? (!isFlow(r.category) ? 0 : Number(r.amount)) : r.category === "cicilan" || !isFlow(r.category) ? 0 : -Number(r.amount)), 0);
       profitPerDay = Math.round(net / 30);
     }
   }
