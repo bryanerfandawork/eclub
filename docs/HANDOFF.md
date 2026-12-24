@@ -776,6 +776,12 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Ganti jenis (SQL 127, v0.41.0): `fin_set_own_kind` memakai id transfernya, bukan id pengeluaran. Talangan yang diganti = pengeluaran dan transfer berdiri sendiri (`link_id` null). Next SQL = 128.
 - Mengubah catatan `modal_kembali` dilakukan di `updateTx` (bukan RPC 115).
 
+## Susunan halaman Keuangan (25 Des 2026, v0.42.0, tanpa SQL)
+- Urutan `/keuangan`: hal yang perlu tindakan (ACC, undangan, lapor hari ini) → pilih dompet → kantong → "Uang Anda dan <buku>" → menu → ringkasan bulan → riwayat. Menggantikan bagian "Semua keuangan Anda" di paling atas (20 Des).
+- Fitur keuangan baru = tambah item di `menuGroups` / `menuMore` (`components/finance/money-menu.tsx`). Jangan menambah kartu baru di halaman. Isi `more` untuk yang jarang dipakai; `alert` di sana tetap terlihat saat dilipat.
+- Dua arah uang pribadi/usaha selalu di satu kartu `#uang-saya` (`own-money.tsx`): angka terlihat, tombol muncul setelah diketuk. Hanya tampil bila ada angkanya; tanpa angka, jalannya lewat menu "Uang saya".
+- Tidak ada daftar yang digeser ke samping di halaman ini, dan nominal tidak boleh terpotong (uji lebar 320).
+
 ## Affiliate: komisi selamanya + admin pasang pengajak (25 Des, v0.43.0, SQL 128_affiliate_selamanya)
 - Setelah pembayaran pertama pengajak tetap selamanya (hanya admin yang memindahkan, `admin_set_referrer`). Penerima wajib aktif Plus/Pro saat transaksi, kalau tidak komisi hangus (milik EClub). Pencairan wajib Plus aktif.
 - Masa kunci: kode umum/platform/ulang tahun tidak mengubah pengajak link; kupon pribadi member lain mengalihkan (dicatat di `referral_changes`).

@@ -29,19 +29,19 @@ export function NetCard({ bookId, name, adv, held, on, canSettle, offsets }: { b
     </form>
   );
   return (
-    <section className="mt-3 rounded-2xl border border-line bg-white p-4">
+    <div className="border-t border-line pt-3 pb-1">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-bold text-heading">⚖️ {on ? "Hitungan gabungan" : "Gabungkan hitungannya?"}</p>
-          {!on && <p className="mt-0.5 text-xs text-muted">Lihat selisih uang pribadi Anda di {name} dan uang {name} di kantong pribadi. Catatannya tidak berubah.</p>}
+          <p className="text-sm font-bold text-heading">⚖️ {on ? "Hitungan gabungan" : "Hitung selisihnya?"}</p>
+          {!on && <p className="mt-0.5 text-xs text-muted">Siapa yang masih kurang, dan berapa. Catatannya tidak berubah.</p>}
         </div>
         {Switch}
       </div>
       {on && (
         <>
           <dl className="mt-3 space-y-1.5 text-sm">
-            <div className="flex justify-between gap-3"><dt className="text-muted">Uang pribadi Anda di {name}</dt><dd className="font-semibold whitespace-nowrap text-heading">{rp(adv)}</dd></div>
-            <div className="flex justify-between gap-3"><dt className="text-muted">Uang {name} di kantong pribadi</dt><dd className="font-semibold whitespace-nowrap text-heading">{held > 0 ? "−" : ""}{rp(held)}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-muted">Uang Anda di {name}</dt><dd className="font-semibold whitespace-nowrap text-heading">{rp(adv)}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-muted">Uang {name} di kantong Anda</dt><dd className="font-semibold whitespace-nowrap text-heading">{held > 0 ? "−" : ""}{rp(held)}</dd></div>
           </dl>
           <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-paper px-4 py-3">
             <b className="min-w-0 text-sm text-heading">{net > 0 ? `${name} masih kurang ke Anda` : net < 0 ? `Sisa uang ${name} di Anda` : "Sudah pas, tidak ada selisih"}</b>
@@ -75,6 +75,6 @@ export function NetCard({ bookId, name, adv, held, on, canSettle, offsets }: { b
       )}
       {/* Berhasil langsung terlihat dari angkanya; yang perlu ditulis hanya kesalahan. */}
       {[s1, s2, s3].map((s, i) => (s?.error ? <FormMessage key={i} state={s} /> : null))}
-    </section>
+    </div>
   );
 }

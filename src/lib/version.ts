@@ -29,6 +29,17 @@ export const RELEASES: Release[] = [
     ],
   },
   {
+    version: "0.42.0",
+    date: "2026-12-25",
+    title: "Halaman Keuangan lebih simpel",
+    points: [
+      "Dompet ada di paling atas dan semuanya terlihat tanpa digeser. Kantongnya tepat di bawahnya.",
+      "Uang Anda di usaha dan uang usaha di kantong Anda sekarang satu kartu, berdampingan dengan hitungan selisihnya. Ketuk angkanya untuk mengembalikan atau menyetor.",
+      "Semua menu ada di satu tempat. Yang jarang dipakai ada di Menu lainnya. Tidak ada fitur yang dihapus.",
+      "Grafik, rincian bulan, dan saringan riwayat dilipat. Ketuk untuk membukanya.",
+    ],
+  },
+  {
     version: "0.41.0",
     date: "2026-12-25",
     title: "Ganti jenis catatan dari rekap klaim",
