@@ -33,7 +33,7 @@ export function PublicShell({ children, member = false }: { children: React.Reac
           <Link href="/kelas" className="hover:text-brand">Kelas</Link>
           <Link href="/acara" className="hover:text-brand">Event</Link>
           <Link href="/kolaborasi" className="hover:text-brand">Kolaborasi</Link>
-          <Link href="/syarat-affiliate" className="hover:text-brand">Program Affiliate</Link>
+          <Link href="/ajak-tumbuh" className="hover:text-brand">Program Affiliate</Link>
           <Link href="/kebijakan-privasi" className="hover:text-brand">Kebijakan Privasi</Link>
           <Link href="/syarat-ketentuan" className="hover:text-brand">Syarat & Ketentuan</Link>
           <Link href="/kebijakan-pengembalian" className="hover:text-brand">Pengembalian Dana</Link>

@@ -4,6 +4,10 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.45.0 - 2026-12-25
+- Halaman publik `/ajak-tumbuh` untuk calon affiliate (Ridha): manfaat dulu baru berbagi, contoh komisi, hitungan sendiri (`landing/komisi-calc.tsx`, tanpa bonus jaringan), penjelasan terbuka soal MLM dan bonus jaringan, FAQ. Semua angka dari Admin > Paket. Tautan "Program Affiliate" di landing dan footer pindah ke sini.
+- Papan peringkat affiliate di `/affiliate#papan` (SQL `130_papan_affiliate.sql`, butuh 110): RPC `affiliate_board('month' | 'all')`, menghitung orang berbeda yang diajak langsung dan sudah membayar. Nama disamarkan sampai pemiliknya mengizinkan (`profiles.affiliate_board`), nominal komisi tidak dikirim, admin tidak ikut. Gratis hanya melihat, Plus dan Pro AI ikut peringkat.
+
 ## 0.43.0 - 2026-12-25
 - Aturan affiliate baru (SQL `128_affiliate_selamanya.sql`, butuh 109-111): komisi selamanya setelah pembayaran pertama (`affiliate_months` dihapus dari Admin > Paket); penerima wajib aktif Plus/Pro AI saat transaksi, kalau tidak hangus (tanpa dialihkan); masa kunci: kode umum/platform/ulang tahun tidak mengubah pengajak, kupon pribadi member lain (kode = `ref_code` pemilik `coupon_referrer`) mengalihkan dan dicatat. `referrals.fixed_by_admin`, tabel `referral_changes`, RPC `admin_set_referrer(member, referrer, note)` (email/kode/username, cegah siklus) + form & riwayat di Admin > Affiliate. `request_payout` wajib Plus aktif; halaman Affiliate akun gratis menampilkan saldo aman. Syarat, Pusat Informasi, `/fitur` diperbarui.
 

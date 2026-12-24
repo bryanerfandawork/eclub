@@ -785,3 +785,7 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 ## Affiliate: komisi selamanya + admin pasang pengajak (25 Des, v0.43.0, SQL 128_affiliate_selamanya)
 - Setelah pembayaran pertama pengajak tetap selamanya (hanya admin yang memindahkan, `admin_set_referrer`). Penerima wajib aktif Plus/Pro saat transaksi, kalau tidak komisi hangus (milik EClub). Pencairan wajib Plus aktif.
 - Masa kunci: kode umum/platform/ulang tahun tidak mengubah pengajak link; kupon pribadi member lain mengalihkan (dicatat di `referral_changes`).
+
+## Halaman ajakan affiliate + papan peringkat (25 Des, v0.45.0, SQL 130_papan_affiliate)
+- `/ajak-tumbuh` (publik): ajakan calon affiliate. Tulisan tanpa janji penghasilan dan tanpa testimoni karangan; bonus jaringan dijelaskan apa adanya di `#jujur`. Angka dari Admin > Paket, sebutan dari `lib/sebutan.ts`.
+- Papan di `/affiliate#papan` (`affiliate_board`): orang berbeda yang diajak langsung dan sudah membayar; "bulan ini" = pembayaran pertamanya di bulan ini (WIB). Hanya yang aktif Plus/Pro AI, tanpa admin. Nama disamarkan kecuali `profiles.affiliate_board`. Berbeda dari Papan Juara `/juara` (poin game).

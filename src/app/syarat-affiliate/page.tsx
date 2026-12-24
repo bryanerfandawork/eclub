@@ -68,6 +68,16 @@ export default async function AffiliateTerms() {
             ]
           : []),
         {
+          h: "Papan peringkat",
+          p: [
+            [
+              "Yang dihitung hanya orang yang Anda ajak langsung dan sudah membayar. Satu orang dihitung satu kali.",
+              "Pendaftar yang belum membeli, bonus jaringan, dan perpanjangan tidak menambah angka. Pembelian yang dibatalkan tidak dihitung.",
+              "Yang tampil adalah member yang sedang aktif Plus atau Pro AI. Nama Anda disamarkan kecuali Anda mengizinkannya, dan jumlah komisi tidak pernah ditampilkan.",
+            ],
+          ],
+        },
+        {
           h: "Pencairan",
           p: [
             [

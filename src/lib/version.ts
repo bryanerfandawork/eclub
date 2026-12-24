@@ -5,7 +5,7 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.43.0";
+export const APP_VERSION = "0.45.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -18,6 +18,16 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.45.0",
+    date: "2026-12-25",
+    title: "Papan peringkat affiliate dan halaman ajakannya",
+    points: [
+      "Di halaman Affiliate ada papan peringkat: siapa yang paling banyak mengajak teman bertumbuh, bulan ini dan sepanjang waktu.",
+      "Yang dihitung hanya teman yang diajak langsung dan sudah membeli. Nama Anda disamarkan sampai Anda mengizinkannya.",
+      "Halaman baru eclub.co.id/ajak-tumbuh menjelaskan program affiliate dengan bahasa sederhana.",
+    ],
+  },
   {
     version: "0.43.0",
     date: "2026-12-25",

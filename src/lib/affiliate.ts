@@ -1,4 +1,6 @@
 import "server-only";
+import { type AvatarConfig, parseAvatar } from "./avatar";
+import { getMe } from "./me";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 
@@ -73,4 +75,37 @@ export async function getAffiliate(): Promise<Affiliate | null> {
   const { data, error } = await supabase.rpc("my_affiliate");
   if (error || !data) return null;
   return data as Affiliate;
+}
+
+/** Papan affiliate (SQL 130): need = tambahan teman untuk naik satu peringkat, 0 bila sudah teratas. */
+export type AffBoard = {
+  total: number;
+  me: { rank: number; buyers: number; need: number } | null;
+  rows: { rank: number; name: string; buyers: number; me: boolean; avatar: AvatarConfig | null }[];
+};
+
+/** null = SQL 130 belum dijalankan, papan disembunyikan. */
+export async function getAffiliateBoard(): Promise<{ month: AffBoard; all: AffBoard; shown: boolean } | null> {
+  if (isDemoMode) {
+    const make = (n: number[]): AffBoard => ({
+      total: n.length,
+      me: { rank: 3, buyers: n[2], need: n[1] - n[2] + 1 },
+      rows: ["Nisa A.", "B•••", "Sahabat", "R•••", "Dewi P."].map((name, i) => ({ rank: i + 1, name, buyers: n[i], me: i === 2, avatar: name.includes("•") ? null : parseAvatar({}, i === 2 ? "L" : "P") })),
+    });
+    return { month: make([6, 4, 3, 2, 1]), all: make([21, 14, 9, 8, 5]), shown: true };
+  }
+  const me = await getMe();
+  if (!me.user) return null;
+  const supabase = await createClient();
+  const [m, a, prof] = await Promise.all([
+    supabase.rpc("affiliate_board", { p_period: "month" }),
+    supabase.rpc("affiliate_board", { p_period: "all" }),
+    supabase.from("profiles").select("affiliate_board").eq("id", me.user.id).maybeSingle(),
+  ]);
+  if (m.error || a.error || prof.error || !m.data || !a.data) return null;
+  const clean = (d: unknown): AffBoard => {
+    const b = d as Omit<AffBoard, "rows"> & { rows: { rank: number; name: string; buyers: number; me: boolean; avatar: unknown }[] };
+    return { ...b, rows: b.rows.map((r) => ({ ...r, avatar: r.avatar ? parseAvatar(r.avatar, null) : null })) };
+  };
+  return { month: clean(m.data), all: clean(a.data), shown: !!prof.data?.affiliate_board };
 }

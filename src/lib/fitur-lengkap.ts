@@ -362,7 +362,7 @@ export const FITUR_SECTIONS: FSection[] = [
       { t: "Kelas berjenjang & sertifikat", d: "Kelas mengikuti 5 langkah SEF, sertifikat bisa dicek keasliannya.", tier: "Gratis + Plus" },
       { t: "Artikel", d: "Bacaan singkat yang praktis, sebagian khusus Plus.", tier: "Gratis + Plus" },
       { t: "Komunitas, mentoring & event", d: "Grup komunitas, mentoring 1-on-1 (harga khusus Plus), dan gathering member.", tier: "Gratis + Plus" },
-      { t: "Affiliate", d: "Bagikan kode kupon: teman hemat, Anda dapat bagi hasil. Ajakan terkunci 60 hari, komisi selamanya setelah teman membayar, plus bonus jaringan 3 tingkat dari pembelian nyata.", tier: "Plus" },
+      { t: "Affiliate", d: "Bagikan kode kupon: teman hemat, Anda dapat bagi hasil. Ajakan terkunci 60 hari, komisi selamanya setelah teman membayar, plus bonus jaringan 3 tingkat dari pembelian nyata. Ada papan peringkat untuk yang paling banyak mengajak teman bertumbuh.", tier: "Plus" },
       { t: "CV dipoles AI", d: "Ringkasan profil dan narasi capaian ditulis AI dari perjalanan Anda.", tier: "Pro AI", ai: true },
     ],
     links: [

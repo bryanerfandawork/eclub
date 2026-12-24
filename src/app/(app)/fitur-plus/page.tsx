@@ -102,7 +102,7 @@ export default async function FiturPlusPage() {
         ["☁️", "Backup otomatis ke Google Drive", "Semua data tersimpan sendiri sebagai Excel rapi di Drive Anda setiap hari, minggu, atau bulan, saat Anda tidur. Catatan lama tidak pernah dihapus selama berlangganan. Gratis: backup manual kapan saja.", "/backup#otomatis"],
         ["✨", "Mimpi & kebiasaan tetap tanpa batas", "Semua tantangan yang selesai bisa menjadi kebiasaan tetap.", "/goals/baru"],
         ["📄", "CV Saya", "CV rapi dari perjalanan Anda, siap dibagikan.", "/profile/cv"],
-        ["🎁", "Ajak teman, dapat komisi", `Dapat ${share.rate}% dari setiap pembelian teman Anda.`, "/affiliate"],
+        ["🎁", "Ajak teman, dapat komisi", `Dapat ${share.rate}% dari setiap pembelian teman Anda, dan lihat peringkat Anda di papan.`, "/affiliate"],
       ],
     },
   ];
