@@ -1,6 +1,7 @@
 import { adminProcessPayout } from "@/app/actions/affiliate";
 import { rupiah } from "@/lib/format";
 import { PRODUCT_LABEL } from "@/lib/affiliate";
+import { SetReferrerForm } from "./set-referrer";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
@@ -9,15 +10,16 @@ export const metadata = { title: "Admin · Affiliate" };
 type Payout = { id: string; name: string | null; whatsapp: string | null; amount: number; bank: string; status: string; note: string | null; created_at: string; processed_at: string | null };
 type Top = { name: string | null; code: string | null; referrals: number; earned: number };
 type Data = { payouts: Payout[]; top: Top[]; total_commission: number; total_paid: number };
-type Friend = { name: string | null; joined: string; bought: boolean; locked_days: number | null; plus: boolean; sub: number };
+type Friend = { name: string | null; joined: string; bought: boolean; locked_days: number | null; plus: boolean; sub: number; by_admin?: boolean };
+type Change = { at: string; member: string | null; old: string | null; new: string | null; by: string | null; note: string | null };
 type Aff = {
-  id: string; name: string | null; code: string | null; whatsapp: string | null; plus: boolean; upline: string | null;
+  id: string; name: string | null; code: string | null; whatsapp: string | null; plus: boolean; upline: string | null; upline_code?: string | null;
   l1: number; l2: number; l3: number; in_window: number;
   earned_l1: number; earned_l2: number; earned_l3: number; earned_total: number;
   pending: number; available: number; requested: number; paid: number; friends: Friend[];
 };
 type Recent = { created_at: string; level: number; product: string; amount: number; order_amount: number; status: string; earner: string | null; buyer: string | null };
-type Report = { affiliates: Aff[]; recent: Recent[] };
+type Report = { affiliates: Aff[]; recent: Recent[]; changes?: Change[] };
 
 export default async function AdminAffiliate({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const q = String((await searchParams).q ?? "").trim().toLowerCase();
@@ -95,6 +97,29 @@ export default async function AdminAffiliate({ searchParams }: { searchParams: P
           </ul>
         )}
       </section>
+      <section className="card p-5 lg:p-6">
+        <h2 className="font-bold text-heading">Atur pohon affiliate</h2>
+        <p className="mt-1 text-sm text-muted">
+          Pasang atau pindahkan pengajak seorang member, misalnya teman yang lupa memakai link saat daftar. Pengajak dari admin langsung tetap dan berlaku untuk transaksi berikutnya. Komisi lama tidak berubah. Pohon yang berputar otomatis ditolak.
+        </p>
+        <SetReferrerForm />
+        {(report?.changes ?? []).length > 0 && (
+          <details className="mt-4 rounded-xl border border-line p-3">
+            <summary className="cursor-pointer text-sm font-semibold text-brand">Riwayat perubahan pengajak</summary>
+            <ul className="mt-2 divide-y divide-line text-xs">
+              {(report?.changes ?? []).map((c, i) => (
+                <li key={i} className="py-2">
+                  <b className="text-heading">{c.member ?? "Member"}</b>: {c.old ?? "tanpa pengajak"} → {c.new ?? "dilepas"}
+                  <span className="block text-muted">
+                    {tgl(c.at)} · {c.by ? `oleh ${c.by}` : "otomatis (kupon pribadi saat bayar)"}
+                    {c.note ? ` · ${c.note}` : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </section>
       {report && (
         <section className="card p-5 lg:p-6">
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -119,7 +144,7 @@ export default async function AdminAffiliate({ searchParams }: { searchParams: P
                         <b className="text-heading">{a.name ?? "Member"}</b> <span className="text-muted">({a.code ?? "-"})</span>
                         <span className={`ml-1.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${a.plus ? "bg-gold-soft text-brand" : "bg-paper text-muted"}`}>{a.plus ? "Plus aktif" : "Tidak aktif"}</span>
                         <span className="block text-xs text-muted">
-                          Tk1 {a.l1} · Tk2 {a.l2} · Tk3 {a.l3} orang{a.in_window > 0 ? ` · ${a.in_window} terkunci` : ""}{a.upline ? ` · diajak ${a.upline}` : ""}
+                          Tk1 {a.l1} · Tk2 {a.l2} · Tk3 {a.l3} orang{a.in_window > 0 ? ` · ${a.in_window} terkunci` : ""}{a.upline ? ` · diajak ${a.upline}${a.upline_code ? ` (${a.upline_code})` : ""}` : ""}
                         </span>
                       </span>
                       <b className="text-success">{rupiah(a.earned_total)}</b>
@@ -143,9 +168,10 @@ export default async function AdminAffiliate({ searchParams }: { searchParams: P
                               <span>
                                 <b className="text-heading">{f.name ?? "Member"}</b> · daftar {tgl(f.joined)}
                                 {f.sub > 0 && <span className="text-muted"> · mengajak {f.sub}</span>}
+                                {f.by_admin && <span className="text-muted"> · dipasang admin</span>}
                               </span>
                               <span className={`rounded-full px-2 py-0.5 font-semibold ${f.bought ? "bg-success/10 text-success" : f.locked_days != null ? "bg-gold-soft text-heading" : "bg-paper text-muted"}`}>
-                                {f.bought ? (f.plus ? "Sudah beli · Plus" : "Sudah beli") : f.locked_days != null ? `Terkunci, sisa ${f.locked_days} hari` : "Kunci lepas"}
+                                {f.bought ? (f.plus ? "Sudah beli · Plus" : "Sudah beli") : f.by_admin ? "Tetap (admin)" : f.locked_days != null ? `Terkunci, sisa ${f.locked_days} hari` : "Kunci lepas"}
                               </span>
                             </li>
                           ))}

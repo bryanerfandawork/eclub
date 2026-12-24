@@ -22,7 +22,6 @@ const STATUS: Record<string, { label: string; cls: string }> = {
 export default async function AffiliatePage() {
   const [acc, s] = await Promise.all([getAccount(), getSettings()]);
   const rate = Number(s.affiliate_rate) || 20;
-  const months = Number(s.affiliate_months) || 12;
   const hold = Number(s.affiliate_hold_days) || 7;
   const lock = Number(s.affiliate_lock_days) || 60;
   const r2 = Number(s.affiliate_rate_l2 ?? 5);
@@ -59,8 +58,8 @@ export default async function AffiliatePage() {
 
   const how = [
     { icon: Gift, t: "Bagikan link Anda", d: "Ke teman, grup WhatsApp, atau media sosial." },
-    { icon: Lock, t: `Teman terkunci ${lock} hari`, d: `Daftar lewat link Anda = ajakan Anda selama ${lock} hari. Beli kapan pun di masa itu, komisi tetap milik Anda, tidak bisa direbut link atau kupon lain.` },
-    { icon: Users, t: "Teman berlangganan", d: `Setelah membeli lewat Anda, perpanjangannya ikut jadi komisi Anda selama ${months} bulan.` },
+    { icon: Lock, t: `Teman terkunci ${lock} hari`, d: `Daftar lewat link Anda = ajakan Anda selama ${lock} hari. Beli kapan pun di masa itu, komisi milik Anda, walau ia memakai kode umum seperti NEWECLUB. Hanya kupon pribadi member lain yang bisa mengalihkan.` },
+    { icon: Users, t: "Komisi selamanya", d: "Sekali teman membayar lewat Anda, setiap transaksinya berikutnya jadi komisi Anda selamanya, selama Anda aktif Plus atau Pro AI." },
     { icon: Wallet, t: `Anda dapat ${rate}%`, d: `Siap cair ${hold} hari setelah lunas, kelipatan Rp100.000.` },
     ...(r2 > 0 ? [{ icon: Network, t: "Bonus jaringan", d: `Teman Anda ikut berbagi? Anda dapat ${r2}% dari pembelian teman mereka${r3 > 0 ? `, dan ${r3}% satu tingkat lagi` : ""}. Hanya dari pembelian nyata.` }] : []),
   ];
@@ -77,6 +76,11 @@ export default async function AffiliatePage() {
             <p className="mt-1 max-w-lg text-sm text-white/75">
               Member Plus dan Pro AI mendapat link affiliate pribadi. Contoh: 1 teman ambil Plus tahunan {rupiah(yearly)}, Anda dapat {rupiah(Math.floor((yearly * rate) / 100))}. Ajak 5 teman, langganan Anda sudah terbayar kembali.
             </p>
+            {aff && aff.pending + aff.available + aff.requested > 0 && (
+              <p className="mt-3 max-w-lg rounded-xl bg-white/10 p-3 text-sm">
+                Saldo komisi Anda <b className="text-gold">{rupiah(aff.pending + aff.available)}</b> tetap aman. Aktifkan Plus lagi untuk mencairkannya. Selama Gratis, komisi dari transaksi teman tidak tercatat (hangus).
+              </p>
+            )}
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <Link href="/beli/plus" className="btn-gold">
                 Upgrade ke Plus & mulai dapat komisi
@@ -142,7 +146,7 @@ export default async function AffiliatePage() {
                 ))}
               </ol>
               <p className="mt-4 text-xs text-muted">
-                Komisi dihitung dari harga yang dibayar teman (tanpa kode unik), selama keanggotaan Plus atau Pro AI Anda aktif. Lewat {lock} hari tanpa membeli, kunci lepas: kupon atau link yang dipakai saat bayar yang menang. Mengajak diri sendiri tidak dihitung.{" "}
+                Komisi dihitung dari harga yang dibayar teman (tanpa kode unik), selama keanggotaan Plus atau Pro AI Anda aktif. Saat Anda tidak aktif Plus/Pro AI, komisi dari transaksi bulan itu hangus. Lewat {lock} hari tanpa membeli, kunci lepas: kupon atau link yang dipakai saat bayar yang menang. Mengajak diri sendiri tidak dihitung.{" "}
                 <Link href="/syarat-affiliate" className="font-semibold text-brand">Baca syarat lengkap ›</Link>
               </p>
             </section>

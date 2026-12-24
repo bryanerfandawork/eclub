@@ -5,7 +5,7 @@
  * PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = perubahan besar / peluncuran resmi.
  * Poin ditulis dengan bahasa sederhana untuk anggota (bukan istilah teknis).
  */
-export const APP_VERSION = "0.41.0";
+export const APP_VERSION = "0.43.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -18,6 +18,16 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.43.0",
+    date: "2026-12-25",
+    title: "Affiliate: komisi selamanya",
+    points: [
+      "Sekali teman membayar lewat Anda, setiap transaksinya berikutnya jadi komisi Anda selamanya, selama Anda aktif Plus atau Pro AI.",
+      "Teman yang datang lewat link Anda tetap tercatat milik Anda walau membayar dengan kode umum seperti NEWECLUB.",
+      "Teman lupa memakai link Anda saat daftar? Admin kini bisa memasang pengajaknya.",
+    ],
+  },
   {
     version: "0.41.0",
     date: "2026-12-25",

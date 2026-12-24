@@ -4,6 +4,9 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.43.0 - 2026-12-25
+- Aturan affiliate baru (SQL `128_affiliate_selamanya.sql`, butuh 109-111): komisi selamanya setelah pembayaran pertama (`affiliate_months` dihapus dari Admin > Paket); penerima wajib aktif Plus/Pro AI saat transaksi, kalau tidak hangus (tanpa dialihkan); masa kunci: kode umum/platform/ulang tahun tidak mengubah pengajak, kupon pribadi member lain (kode = `ref_code` pemilik `coupon_referrer`) mengalihkan dan dicatat. `referrals.fixed_by_admin`, tabel `referral_changes`, RPC `admin_set_referrer(member, referrer, note)` (email/kode/username, cegah siklus) + form & riwayat di Admin > Affiliate. `request_payout` wajib Plus aktif; halaman Affiliate akun gratis menampilkan saldo aman. Syarat, Pusat Informasi, `/fitur` diperbarui.
+
 ## 0.41.0 - 2026-12-25
 - Ganti jenis uang pribadi di usaha dari `/keuangan/klaim` (Ridha, SQL `127_ubah_jenis_uang_pribadi.sql`): RPC `fin_set_own_kind(p_txs, p_to)` untuk talangan, pinjaman, modal, dan pindah dana, banyak sekaligus dan batal semua bila satu gagal. Talangan dilepas dari pengeluarannya: pengeluaran tetap, transfernya berganti kategori, saldo tidak berubah. `OwnList` menampilkan akibat ke utang, modal, dan kekayaan sebelum disimpan. Gratis untuk catatan modal dan pindah dana; rekap klaim tetap Plus dan Pro AI.
 

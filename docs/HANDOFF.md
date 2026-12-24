@@ -775,3 +775,7 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - `/keuangan/ringkasan` (`lib/book-summary-server.ts`): ringkasan buku non-pribadi untuk pemilik/pengelola. Gratis = bulan ini tanpa rincian per orang.
 - Ganti jenis (SQL 127, v0.41.0): `fin_set_own_kind` memakai id transfernya, bukan id pengeluaran. Talangan yang diganti = pengeluaran dan transfer berdiri sendiri (`link_id` null). Next SQL = 128.
 - Mengubah catatan `modal_kembali` dilakukan di `updateTx` (bukan RPC 115).
+
+## Affiliate: komisi selamanya + admin pasang pengajak (25 Des, v0.43.0, SQL 128_affiliate_selamanya)
+- Setelah pembayaran pertama pengajak tetap selamanya (hanya admin yang memindahkan, `admin_set_referrer`). Penerima wajib aktif Plus/Pro saat transaksi, kalau tidak komisi hangus (milik EClub). Pencairan wajib Plus aktif.
+- Masa kunci: kode umum/platform/ulang tahun tidak mengubah pengajak link; kupon pribadi member lain mengalihkan (dicatat di `referral_changes`).
