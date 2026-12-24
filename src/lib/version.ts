@@ -33,6 +33,16 @@ export const RELEASES: Release[] = [
     ],
   },
   {
+    version: "0.39.0",
+    date: "2026-12-23",
+    title: "Status per poin checklist",
+    points: [
+      "Pekerjaan bisa ditutup walau ada poin checklist yang belum selesai. Pilih kelanjutan tiap poin: dilanjutkan, dititipkan, tidak dikerjakan, ada kendala, atau ternyata sudah dikerjakan.",
+      "Poin yang dilanjutkan otomatis masuk ke kartu lanjutan. Untuk tugas rutin, masuk ke checklist jadwal berikutnya tanpa dobel.",
+      "Atasan melihat hasil dan alasan tiap poin. Poin yang sudah 3x ditunda ditandai merah.",
+    ],
+  },
+  {
     version: "0.38.0",
     date: "2026-12-23",
     title: "Lapor pekerjaan belum selesai",

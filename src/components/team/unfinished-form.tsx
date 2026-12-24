@@ -68,15 +68,15 @@ export function UnfinishedForm({ task, tomorrow, routine = false, canTomorrow = 
 }
 
 /** Atasan: putuskan kelanjutan laporan. Catatan boleh kosong. */
-export function UnfinishedDecide({ id, routine }: { id: string; routine: boolean }) {
+export function UnfinishedDecide({ id, routine, points = false }: { id: string; routine: boolean; /** Laporan per poin (SQL 125). */ points?: boolean }) {
   const [state, action] = useActionState<FormState, FormData>(sendDecision, undefined);
   const [act, setAct] = useState<"ok" | "tomorrow" | "cancel">("ok");
   if (state?.message) return <p className="rounded-xl bg-success/10 px-3.5 py-2.5 text-sm font-semibold text-success">{state.message}</p>;
-  const opts = [
+  const opts = (points ? [["ok", "👍 Oke, diterima"], ["tomorrow", routine ? "⏭️ Masukkan jadwal berikutnya" : "⏭️ Kerjakan besok"]] : [
     ["ok", "👍 Oke, sudah dibaca"],
     ...(routine ? [] : [["tomorrow", "⏭️ Kerjakan besok"]]),
     ["cancel", routine ? "Lewati jadwal ini" : "Batalkan tugas"],
-  ] as ["ok" | "tomorrow" | "cancel", string][];
+  ]) as ["ok" | "tomorrow" | "cancel", string][];
   return (
     <form action={action} className="space-y-2">
       <input type="hidden" name="id" value={id} />

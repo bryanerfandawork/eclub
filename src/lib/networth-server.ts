@@ -10,6 +10,7 @@ import { KINDS, groupOf, nowValue, type Asset } from "./networth";
 import { SOURCE_LABEL, cryptoPrice, goldPrice, stockPrice } from "./prices";
 import { getProjectDue } from "./project-money-server";
 import { todayJakarta } from "./format";
+import { ownBookWorth } from "./equity";
 import { splitAdvances, type AdvParts } from "./advance-split";
 import { daysBetween, dueAmount, nextDue, type Debt } from "./debts";
 
@@ -85,7 +86,25 @@ export async function getBizLoans(ids: string[]): Promise<Map<string, number>> {
   return out;
 }
 
-export type BizDebt = { book_id: string; name: string; /** Talangan & pinjaman dari anggota lain. */ members: number; /** Bank / orang lain. */ loans: number; /** Uang usaha di kantong pribadi anggota lain. */ held: number };
+/** Modal yang disetor orang lain (partner atau investor) dikurangi yang sudah dikembalikan, per buku. */
+async function othersCapital(ids: string[], uid: string): Promise<Map<string, number>> {
+  const supabase = await createClient();
+  const out = new Map<string, number>();
+  for (let i = 0; ; i += PAGE) {
+    const { data, error } = await supabase.from("fin_transactions").select("book_id, user_id, kind, category, amount").in("book_id", ids).in("category", ["tambah_modal", "modal_kembali", "modal"]).order("created_at").order("id").range(i, i + PAGE - 1);
+    if (error) return out;
+    for (const t of data ?? []) {
+      // Pindah dana = setoran anggota; masuk/keluar biasa = pihak luar, siapa pun yang mencatat.
+      if (t.kind === "transfer" && t.user_id === uid) continue;
+      if (t.kind !== "transfer" && (t.category === "modal") !== (t.kind === "in")) continue;
+      const k = t.book_id as string;
+      out.set(k, (out.get(k) ?? 0) + (t.category === "modal_kembali" ? -1 : 1) * Number(t.amount));
+    }
+    if ((data ?? []).length < PAGE) return out;
+  }
+}
+
+export type BizDebt = { book_id: string; name: string; /** Talangan & pinjaman dari anggota lain. */ members: number; /** Bank / orang lain. */ loans: number; /** Uang usaha di kantong pribadi anggota lain. */ held: number; /** Modal dari partner / investor: bukan kekayaan saya. */ capital: number };
 /** Utang & piutang usaha milik saya terhadap orang lain (dibayar dari kas usaha, bukan utang pribadi). */
 async function getBizDebtsRaw(): Promise<BizDebt[]> {
   if (isDemoMode) return [];
@@ -94,12 +113,13 @@ async function getBizDebtsRaw(): Promise<BizDebt[]> {
   if (!mine.length) return [];
   const ids = mine.map((b) => b.id);
   const uid = me.user?.id;
-  const [adv, loans, holds] = await Promise.all([advRows({ books: ids }), getBizLoans(ids), supabase.from("fin_holds").select("book_id, kind, amount").in("book_id", ids).neq("user_id", uid ?? "").limit(1000)]);
+  const [adv, loans, others, holds] = await Promise.all([advRows({ books: ids }), getBizLoans(ids), othersCapital(ids, uid ?? ""), supabase.from("fin_holds").select("book_id, kind, amount").in("book_id", ids).neq("user_id", uid ?? "").limit(1000)]);
   return mine.map((b) => ({
     book_id: b.id,
     name: b.name,
     members: (adv ?? []).filter((r) => r.book_id === b.id && r.user_id !== uid).reduce((n, r) => n + (r.kind === "lend" ? 1 : -1) * Number(r.amount), 0),
     loans: loans.get(b.id) ?? 0,
+    capital: Math.max(0, (others.get(b.id) ?? 0) + (adv ?? []).filter((r) => r.book_id === b.id && r.user_id !== uid && r.kind === "capital").reduce((n, r) => n + Number(r.amount), 0)),
     held: (holds.data ?? []).filter((r) => r.book_id === b.id).reduce((n, r) => n + (r.kind === "hold" ? 1 : -1) * Number(r.amount), 0),
   }));
 }
@@ -199,8 +219,10 @@ export type NetWorth = {
   receivable: number;
   talangan: number;
   pinjaman: number;
-  /** Modal saya di usaha (sebesar uang yang disetor). */
+  /** Nilai modal saya di usaha. Di usaha sendiri dibatasi uang yang masih ada (lib/equity.ts), jadi tidak dobel saat dibelanjakan atau diambil. */
   capital: number;
+  /** Modal yang tercatat disetor, dikurangi yang sudah dikembalikan. */
+  capitalPaid: number;
   /** Uang yang dipinjam orang lain (Tagihan & Piutang, SQL 037). */
   lent: number;
   /** Nilai project yang belum dibayar klien (SQL 033). */
@@ -214,7 +236,7 @@ export type NetWorth = {
   bizCash: number;
   /**
    * Termasuk kas usaha milik saya. Talangan, pinjaman, dan modal saya di usaha itu saling hapus dengan kasnya,
-   * jadi uang yang sama tidak terhitung dua kali. Utang usaha ke orang lain dikurangkan.
+   * jadi uang yang sama tidak terhitung dua kali. Utang usaha ke orang lain dan modal orang lain dikurangkan.
    */
   total: number;
   investCost: number;
@@ -229,7 +251,14 @@ async function getNetWorthRaw(): Promise<NetWorth> {
   const talangan = total([...parts.values()].map((p) => p.talangan));
   const pinjaman = total([...parts.values()].map((p) => p.pinjaman));
   const receivable = talangan + pinjaman;
-  const capital = total(capitals.values());
+  // Usaha sendiri: modal dinilai sebesar uang yang masih ada. Usaha orang lain / hanya dikelola: sebesar yang disetor.
+  const debtsOf = new Map(bizDebts.map((b) => [b.book_id, b]));
+  const own = [...mine].map((id) => {
+    const d = debtsOf.get(id);
+    return { id, ...ownBookWorth({ cash: heldBalance(pockets.filter((p) => p.book_id === id)), held: held.get(id) ?? 0, heldOthers: d?.held ?? 0, debt: (d?.members ?? 0) + (d?.loans ?? 0), advance: parts.get(id)?.left ?? 0, capital: capitals.get(id) ?? 0, othersCapital: d?.capital ?? 0 }) };
+  });
+  const capitalPaid = total(capitals.values());
+  const capital = total([...capitals.entries()].filter(([k]) => !mine.has(k)).map(([, v]) => v)) + total(own.map((b) => b.capital));
   const sum = (g: string) => assets.filter((a) => groupOf(a) === g).reduce((n, a) => n + nowValue(a), 0);
   const invest = sum("invest");
   const lent = assets.filter((a) => a.kind === "receivable").reduce((n, a) => n + nowValue(a), 0);
@@ -239,12 +268,8 @@ async function getNetWorthRaw(): Promise<NetWorth> {
   // Uang buku yang saya pegang ada di saldo pribadi, tapi bukan milik saya: dikurangkan (tidak dihitung dua kali).
   const heldSum = [...held.values()].reduce((n, v) => n + v, 0);
   const net = cash + receivable + capital + lent + projectDue + invest + other - debt - heldSum;
-  const ownAdv = [...parts.entries()].filter(([k]) => mine.has(k)).reduce((n, [, v]) => n + v.left, 0);
-  const ownCapital = [...capitals.entries()].filter(([k]) => mine.has(k)).reduce((n, [, v]) => n + v, 0);
-  const others = bizDebts.reduce((n, b) => n + b.members + b.loans - b.held, 0);
-  const ownHeld = [...held.entries()].filter(([k]) => mine.has(k)).reduce((n, [, v]) => n + v, 0);
   const investCost = assets.filter((a) => groupOf(a) === "invest").reduce((n, a) => n + a.cost, 0);
-  return { cash, receivable, talangan, pinjaman, capital, lent, projectDue, invest, other, debt, held: heldSum, net, bizCash, total: net + bizCash - ownAdv - ownCapital + ownHeld - others, investCost };
+  return { cash, receivable, talangan, pinjaman, capital, capitalPaid, lent, projectDue, invest, other, debt, held: heldSum, net, bizCash, total: net + total(own.map((b) => b.rest)), investCost };
 }
 export const getNetWorth = cache(getNetWorthRaw);
 

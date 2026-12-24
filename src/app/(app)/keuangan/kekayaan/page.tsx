@@ -45,7 +45,7 @@ export default async function KekayaanPage() {
     { label: "Uang di kantong pribadi", value: nw.cash, emoji: "👛" },
     { label: "Talangan (dipakai usaha)", value: nw.talangan, emoji: "🤝", hint: "Belanja usaha yang Anda bayar pakai uang pribadi dan belum dikembalikan." },
     ...(nw.pinjaman > 0 ? [{ label: "Pinjaman ke usaha", value: nw.pinjaman, emoji: "🏦", hint: "Uang pribadi yang masuk ke kas usaha dan harus dikembalikan." }] : []),
-    ...(nw.capital > 0 ? [{ label: "Modal saya di usaha", value: nw.capital, emoji: "🌱", hint: "Sebesar uang yang Anda setor, dikurangi yang sudah dikembalikan. Bukan nilai jual usahanya." }] : []),
+    ...(nw.capitalPaid > 0 ? [{ label: "Modal saya di usaha", value: nw.capital, emoji: "🌱", hint: nw.capital < nw.capitalPaid ? `Tercatat disetor ${rupiah(nw.capitalPaid)}. Yang dihitung hanya uang yang masih ada, karena sebagian sudah dibelanjakan atau diambil.` : "Sebesar uang yang Anda setor, dikurangi yang sudah dikembalikan." }] : []),
     ...(nw.projectDue > 0 ? [{ label: "Piutang project (belum dibayar klien)", value: nw.projectDue, emoji: "📁", hint: "Sisa nilai project yang belum dibayar. Rinciannya di Keuangan › Project." }] : []),
     ...(nw.lent > 0 ? [{ label: "Piutang ke orang lain", value: nw.lent, emoji: "🤲", hint: "Uang Anda yang sedang dipinjam orang. Rinciannya di Tagihan & Piutang." }] : []),
     { label: "Investasi", value: nw.invest, emoji: "📈" },
@@ -217,7 +217,7 @@ export default async function KekayaanPage() {
           <li>📊 <b className="text-heading">Nilai naik-turun</b> hanya untung/rugi di atas kertas sampai benar-benar dijual.</li>
           <li>💰 <b className="text-heading">Bunga, dividen, atau untung saat dijual</b> dicatat sebagai penghasilan pasif (tahap Spread Up).</li>
           <li>🤝 <b className="text-heading">Biaya usaha yang dibayar pakai uang pribadi</b> (talangan) dan uang yang Anda pinjamkan ke kas usaha menjadi piutang Anda sampai dikembalikan atau dijadikan modal.</li>
-          <li>🌱 <b className="text-heading">Modal ke usaha bukan pengeluaran.</b> Uang di kantong berkurang, modal Anda bertambah, jadi kekayaan tetap sama.</li>
+          <li>🌱 <b className="text-heading">Modal ke usaha bukan pengeluaran.</b> Uang di kantong berkurang, modal Anda bertambah, jadi kekayaan tetap sama. Di usaha sendiri, modal dihitung sebesar uang yang masih ada.</li>
         </ul>
       </section>
 

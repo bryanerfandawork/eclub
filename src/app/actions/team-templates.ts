@@ -75,7 +75,7 @@ export async function saveChecklistTemplate(_: FormState, f: FormData): Promise<
   // Pengaturan poin ikut tersimpan: bukti, CC, deadline (relatif tanggal tugas).
   const { data: tk } = await supabase.from("ws_tasks").select("plan_date").eq("id", task).maybeSingle();
   const ctx = await lineCtx(supabase, ws, (tk as { plan_date?: string } | null)?.plan_date);
-  const titles = ((items ?? []) as { title: string; is_heading?: boolean }[]).map((i) => toLine(i, ctx));
+  const titles = ((items ?? []) as { title: string; is_heading?: boolean; extra?: boolean }[]).filter((i) => !i.extra).map((i) => toLine(i, ctx));
   if (!titles.length) return { error: "Checklist masih kosong." };
   const { error, replaced } = await upsertTemplate(supabase, { owner_id: uid, workspace_id: ws, kind: "checklist", name, data: { items: titles } });
   if (error) return { error: missing(error) ? NO_SQL : "Gagal menyimpan template." };
@@ -135,13 +135,13 @@ export async function saveActivityTemplate(_: FormState, f: FormData): Promise<F
     supabase.from("ws_task_items").select("*").eq("workspace_id", ws).order("sort").order("created_at").limit(5000),
     supabase.from("ws_repeats").select("*").eq("workspace_id", ws).eq("active", true),
   ]);
-  type T = { id: string; title: string; description: string | null; important?: boolean; repeat?: string | null; section_id?: string | null; plan_date: string; due_date: string | null; archived?: boolean; repeat_id?: string | null; items?: string[] };
+  type T = { id: string; title: string; description: string | null; important?: boolean; repeat?: string | null; section_id?: string | null; plan_date: string; due_date: string | null; archived?: boolean; repeat_id?: string | null; continues_id?: string | null; items?: string[] };
   // Tugas rutin (SQL 054) disimpan sekali sebagai aturannya, bukan tiap tugas hariannya.
   type R = { id: string; title: string; description: string | null; important: boolean; section_id: string | null; freq: string; days: number[]; items: string[]; start_date: string };
   const rules = ((rp.error ? [] : (rp.data ?? [])) as R[]).map(
     (r): T => ({ id: r.id, title: r.title, description: r.description, important: r.important, section_id: r.section_id, plan_date: r.start_date, due_date: r.start_date, repeat: `${r.freq}:${(r.days ?? []).join(",")}`, items: (r.items ?? []).map(String) }),
   );
-  const live = [...((tasks ?? []) as T[]).filter((t) => !t.archived && !t.repeat_id), ...rules];
+  const live = [...((tasks ?? []) as T[]).filter((t) => !t.archived && !t.repeat_id && !t.continues_id), ...rules];
   const byTask: Record<string, string[]> = {};
   const ctx = await lineCtx(supabase, ws);
   const planOf = new Map(((tasks ?? []) as T[]).map((t) => [t.id, t.plan_date]));

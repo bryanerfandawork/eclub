@@ -11,7 +11,7 @@ import { CATEGORIES, catList, type Book } from "./finance";
 import { parseAmount, parseMany, sanitize } from "./fin-parse";
 import type { Pocket } from "./pockets";
 import { rupiah, todayJakarta } from "./format";
-import { isHead } from "./checklist";
+import { isPending } from "./checklist";
 import { notifyAcc } from "./team-notify";
 
 /**
@@ -219,9 +219,9 @@ export async function openItems(admin: Admin, uid: string): Promise<OpenItem[]> 
       proof: !!t.workspaces!.require_proof || !t.workspaces!.solo,
       notify: [t.created_by, t.workspaces!.owner_id].filter((x): x is string => !!x && x !== uid),
     }));
-  type ItemRow = { id: string; task_id: string; title: string; plan_date: string; is_heading?: boolean; proof_kind?: string | null; ws_tasks: { title: string; status: string; archived?: boolean; workspace_id: string; workspaces: { name: string; archived: boolean } | null } | null };
+  type ItemRow = { id: string; task_id: string; title: string; plan_date: string; is_heading?: boolean; proof_kind?: string | null; outcome?: string | null; ws_tasks: { title: string; status: string; archived?: boolean; workspace_id: string; workspaces: { name: string; archived: boolean } | null } | null };
   const points: OpenItem[] = ((it ?? []) as ItemRow[])
-    .filter((i) => !i.is_heading && i.ws_tasks && i.ws_tasks.status === "open" && !i.ws_tasks.archived && i.ws_tasks.workspaces && !i.ws_tasks.workspaces.archived)
+    .filter((i) => !i.is_heading && !i.outcome && i.ws_tasks && i.ws_tasks.status === "open" && !i.ws_tasks.archived && i.ws_tasks.workspaces && !i.ws_tasks.workspaces.archived)
     .map((i) => ({ kind: "item", id: i.id, title: `☑ ${plainTitle(i.title)} (${short(i.ws_tasks!.title, 25)})`, date: i.plan_date, late: i.plan_date < today, ws: i.ws_tasks!.workspaces!.name, wsId: i.ws_tasks!.workspace_id, taskId: i.task_id, proof: !!proofKindOf(i) }));
   type FuRow = { id: string; title: string; due_date: string | null; workspace_id: string; task_id: string | null; created_by: string | null; workspaces: { name: string; archived: boolean } | null };
   const nexts: OpenItem[] = ((fu ?? []) as unknown as FuRow[])
@@ -272,14 +272,14 @@ async function selesai(admin: Admin, who: Who, body: string): Promise<string> {
     if (!error) {
       done.push(...pts.map((p) => p.title));
       const ids = [...new Set(pts.map((p) => p.taskId).filter((x): x is string => !!x))];
-      const { data: rest } = ids.length ? await admin.from("ws_task_items").select("task_id, title, is_heading").in("task_id", ids).eq("done", false) : { data: [] };
-      const still = new Set(((rest ?? []) as { task_id: string; title: string; is_heading?: boolean }[]).filter((i) => !isHead(i)).map((i) => i.task_id));
+      const { data: rest } = ids.length ? await admin.from("ws_task_items").select("*").in("task_id", ids).eq("done", false) : { data: [] };
+      const still = new Set(((rest ?? []) as { task_id: string; title: string; is_heading?: boolean; outcome?: string | null }[]).filter(isPending).map((i) => i.task_id));
       for (const p of pts) if (p.taskId && !still.has(p.taskId) && !full.some((x) => x.taskId === p.taskId)) full.push(p);
     }
   }
   const tks = pick.filter((p) => p.kind === "task");
   const { data: openPts } = tks.length ? await admin.from("ws_task_items").select("*").in("task_id", tks.map((t) => t.id)).eq("done", false) : { data: [] };
-  const busy = new Set(((openPts ?? []) as { task_id: string; title: string; is_heading?: boolean }[]).filter((i) => !isHead(i)).map((i) => i.task_id));
+  const busy = new Set(((openPts ?? []) as { task_id: string; title: string; is_heading?: boolean; outcome?: string | null }[]).filter(isPending).map((i) => i.task_id));
   for (const t of tks) {
     // Aktivitas yang mewajibkan bukti selesai: harus lewat aplikasi (isi link/rangkuman hasil).
     if (t.proof) { needApp.push(t); continue; }

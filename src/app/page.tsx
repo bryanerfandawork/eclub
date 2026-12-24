@@ -554,7 +554,7 @@ export default async function Home() {
           { t: "Checklist dengan bukti foto, video, atau lokasi per poin", tier: "Plus" },
           { t: "ACC atasan: hasil kerja dicek sebelum dianggap selesai", tier: tierOf("ws_approval") === "Plus" ? "Plus" : "Gratis + Plus" },
           { t: "Baru: papan pengumuman. Info penting tidak tenggelam di grup WA, dan Anda tahu siapa yang belum baca", tier: tierOf("ws_notice") === "Plus" ? "Plus" : "Gratis + Plus" },
-          { t: "Baru: tugas belum beres? Tim melapor alasannya sebelum pulang, jadi Anda tidak perlu menagih kabar", tier: tierOf("ws_unfinished") === "Plus" ? "Plus" : "Gratis + Plus" },
+          { t: "Baru: tidak ada poin yang hilang. Yang belum selesai otomatis masuk ke pekerjaan berikutnya, lengkap dengan alasannya", tier: tierOf("ws_unfinished") === "Plus" ? "Plus" : "Gratis + Plus" },
           { t: "Tindak lanjut di laporan tugas. Tujukan ke siapa, kapan deadline-nya, muncul terus sampai beres", tier: tierOf("ws_followup") === "Plus" ? "Plus" : "Gratis + Plus" },
           { t: "Laporan PDF & PowerPoint sekali klik, terkirim otomatis", tier: tierOf("ws_report") === "Plus" ? "Plus" : "Gratis + Plus" },
           { t: "Catatan rapat yang langsung jadi tugas, acara + Google Calendar", tier: "Plus" },

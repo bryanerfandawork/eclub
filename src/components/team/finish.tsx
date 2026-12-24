@@ -10,6 +10,7 @@ import { DriveField } from "@/components/drive-field";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
 import { FollowupFields, type FollowupPerson } from "@/components/team/followup";
+import { PointsFields, type PointsSetup } from "@/components/team/points-form";
 import { DRIVE_FOLDER } from "@/lib/drive";
 import type { Cat } from "@/lib/finance";
 import { MoneyRows } from "@/components/team/money-rows";
@@ -29,11 +30,14 @@ export function FinishTask({
   toAcc,
   proofRequired,
   points,
+  settled = 0,
   itemProofs,
   link,
   note,
   money,
   followup = null,
+  rest = null,
+  simple = false,
   label = "Pekerjaan Selesai",
 }: {
   task: string;
@@ -44,6 +48,8 @@ export function FinishTask({
   toAcc: boolean;
   proofRequired: boolean;
   points: number;
+  /** Poin yang sudah diberi status (tidak dicentang). */
+  settled?: number;
   itemProofs: number;
   link?: string | null;
   note?: string | null;
@@ -57,6 +63,10 @@ export function FinishTask({
   } | null;
   /** Tindak lanjut (SQL 120): "locked" = aktivitas ini belum Plus, null = tidak ditampilkan. */
   followup?: { people: FollowupPerson[]; me: string; today: string; open: number } | "locked" | null;
+  /** Poin yang belum dicentang (SQL 125): masing-masing dipilih kelanjutannya sebelum ditutup. */
+  rest?: PointsSetup | null;
+  /** Aktivitas sendiri: cukup status poinnya, tanpa catatan & bukti. */
+  simple?: boolean;
   label?: string;
 }) {
   const [open, setOpen] = useState(startOpen);
@@ -74,44 +84,50 @@ export function FinishTask({
       <input type="hidden" name="id" value={task} />
       <div>
         <p className="font-bold text-heading">✅ {label}</p>
-        <p className="text-xs text-muted">Lengkapi dulu, supaya {toAcc ? "atasan bisa langsung cek semuanya sebelum ACC" : "tim tahu hasil pekerjaannya"}.</p>
+        <p className="text-xs text-muted">{simple ? "Pilih dulu kelanjutan poin yang belum dicentang." : `Lengkapi dulu, supaya ${toAcc ? "atasan bisa langsung cek semuanya sebelum ACC" : "tim tahu hasil pekerjaannya"}.`}</p>
       </div>
       {(points > 0 || itemProofs > 0) && (
         <p className="rounded-xl bg-white px-3 py-2 text-sm text-heading">
           {points > 0 && (
             <>
-              ☑ Checklist {points}/{points} beres
+              ☑ Checklist {points - (rest?.items.length ?? 0) - settled}/{points} beres
             </>
           )}
           {itemProofs > 0 && <> · 📎 {itemProofs} bukti per poin</>}
         </p>
       )}
-      <label className="block">
-        <span className="text-sm font-semibold text-heading">📝 Catatan pengerjaan {proofRequired ? "*" : "(opsional)"}</span>
-        <textarea
-          name="proof_note"
-          rows={3}
-          defaultValue={note ?? ""}
-          maxLength={2000}
-          className="input mt-1 text-sm"
-          placeholder="Ceritakan singkat: hasilnya, kendala, hal yang perlu diketahui atasan. Mis. 50 pcs terkirim via JNE, 2 pcs rusak diganti besok."
-        />
-      </label>
-      <div>
-        <span className="text-sm font-semibold text-heading">📎 Bukti hasil kerja {proofRequired ? "*" : "(opsional)"}</span>
-        <div className="mt-1">
-          <DriveField
-            name="proof_link"
-            defaultValue={link}
-            label={title}
-            folder={[DRIVE_FOLDER.tugas, wsName, title]}
-            accept="image/*,video/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
-            placeholder="Tempel link hasil kerja, mis. Google Drive / postingan / foto"
-            team
-          />
-        </div>
-        {proofRequired && <p className="mt-1 text-[11px] text-muted">Aktivitas ini meminta bukti: isi catatan atau upload/link bukti.</p>}
-      </div>
+      {rest && <PointsFields {...rest} />}
+      {rest && <p className="text-[11px] text-muted">{rest.next === null ? 'Poin yang dilanjutkan masuk ke kartu "Lanjutan" untuk orang yang sama. Kartu ini boleh ditutup.' : "Poin yang dilanjutkan masuk ke checklist jadwal berikutnya. Yang sudah ada di sana tidak dobel."}</p>}
+      {!simple && (
+        <>
+          <label className="block">
+            <span className="text-sm font-semibold text-heading">📝 Catatan pengerjaan {proofRequired ? "*" : "(opsional)"}</span>
+            <textarea
+              name="proof_note"
+              rows={3}
+              defaultValue={note ?? ""}
+              maxLength={2000}
+              className="input mt-1 text-sm"
+              placeholder="Ceritakan singkat: hasilnya, kendala, hal yang perlu diketahui atasan. Mis. 50 pcs terkirim via JNE, 2 pcs rusak diganti besok."
+            />
+          </label>
+          <div>
+            <span className="text-sm font-semibold text-heading">📎 Bukti hasil kerja {proofRequired ? "*" : "(opsional)"}</span>
+            <div className="mt-1">
+              <DriveField
+                name="proof_link"
+                defaultValue={link}
+                label={title}
+                folder={[DRIVE_FOLDER.tugas, wsName, title]}
+                accept="image/*,video/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
+                placeholder="Tempel link hasil kerja, mis. Google Drive / postingan / foto"
+                team
+              />
+            </div>
+            {proofRequired && <p className="mt-1 text-[11px] text-muted">Aktivitas ini meminta bukti: isi catatan atau upload/link bukti.</p>}
+          </div>
+        </>
+      )}
       {money && (
         <fieldset className="rounded-xl bg-white p-3">
           <legend className="sr-only">Uang masuk atau keluar</legend>

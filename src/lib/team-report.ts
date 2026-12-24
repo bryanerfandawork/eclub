@@ -5,7 +5,7 @@ import { getAccount, getLimit, isAdmin } from "./plans";
 import { canManage, getWorkspace, isLate, jktDay, levelName, onTask, personName, wsIcon, wsKindLabel, type TeamTask } from "./team";
 import { isHead } from "./checklist";
 import { byFollowup, type Followup } from "./followup";
-import { decisionText, kindText, type UnfinishedReport } from "./unfinished";
+import { decisionText, kindText, pointsText, type UnfinishedReport } from "./unfinished";
 import { getMyAgenda } from "./agenda";
 import { getChildren, getChildTasks } from "./team-induk";
 import { cashFlowRange, getScopes, pl } from "./finance-report";
@@ -220,7 +220,7 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
   const unfinished = ((unRows ?? []) as UnfinishedReport[])
     .filter((x) => x.decision !== "replaced")
     .slice(0, 200)
-    .map((x) => ({ title: x.task_title, who: nameOf(x.user_id), date: x.report_date, kind: x.kind, text: plainEmoji(kindText(x)), note: x.note, items: x.items_total ? `${x.items_total - x.items_left}/${x.items_total}` : null, decision: plainEmoji(decisionText(x) ?? "") || null }));
+    .map((x) => ({ title: x.task_title, who: nameOf(x.user_id), date: x.report_date, kind: x.kind, text: plainEmoji(kindText(x)), note: x.kind === "points" ? pointsText(x.points) : x.note, blocked: x.kind === "blocked" || !!x.points?.some((p) => p.do === "blocked"), items: x.items_total ? `${x.items_total - x.items_left}/${x.items_total}` : null, decision: plainEmoji(decisionText(x) ?? "") || null }));
 
   const goalRows = goals
     .filter((g) => g.status !== "dropped")
@@ -393,7 +393,7 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
   if (late.length) highlights.push(`${late.length} tugas terlambat perlu perhatian.`);
   else if (openAll.length) highlights.push("Tidak ada tugas yang terlambat. Pertahankan!");
   if (review.length) highlights.push(`${review.length} tugas menunggu ACC.`);
-  const unBlocked = unfinished.filter((x) => x.kind === "blocked").length;
+  const unBlocked = unfinished.filter((x) => x.blocked).length;
   if (unfinished.length) highlights.push(`${unfinished.length} laporan pekerjaan belum selesai${unBlocked ? `, ${unBlocked} karena ada kendala` : ""}.`);
   const fuLate = followups.filter((x) => x.late).length;
   if (followups.length) highlights.push(`${followups.filter((x) => x.done).length} dari ${followups.length} tindak lanjut sudah beres${fuLate ? `, ${fuLate} terlambat` : ""}.`);
