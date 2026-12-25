@@ -1,7 +1,7 @@
 import { adminProcessPayout } from "@/app/actions/affiliate";
 import { rupiah } from "@/lib/format";
 import { PRODUCT_LABEL } from "@/lib/affiliate";
-import { SetReferrerForm } from "./set-referrer";
+import { RowReferrerForm, SetReferrerForm } from "./set-referrer";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
@@ -19,18 +19,48 @@ type Aff = {
   pending: number; available: number; requested: number; paid: number; friends: Friend[];
 };
 type Recent = { created_at: string; level: number; product: string; amount: number; order_amount: number; status: string; earner: string | null; buyer: string | null };
+type MemberRow = {
+  id: string; name: string | null; username: string | null; email: string | null; code: string | null; joined: string;
+  tier: "free" | "trial" | "plus" | "pro"; referrer: string | null; referrer_code: string | null;
+  status: "admin" | "fixed_admin" | "bought" | "locked" | "open"; locked_days: number | null; friends: number;
+};
+type MemberList = { total: number; rows: MemberRow[]; counts: { all: number; none: number } };
+const TIER: Record<MemberRow["tier"], { l: string; c: string }> = {
+  free: { l: "Gratis", c: "bg-paper text-muted" },
+  trial: { l: "Trial", c: "bg-paper text-heading" },
+  plus: { l: "Plus", c: "bg-gold-soft text-brand" },
+  pro: { l: "Pro AI", c: "bg-brand text-white" },
+};
+const MSTATUS: Record<MemberRow["status"], string> = {
+  admin: "Di bawah Admin EClub (otomatis)",
+  fixed_admin: "Dipasang admin",
+  bought: "Sudah bayar · tetap",
+  locked: "Terkunci",
+  open: "Kunci lepas",
+};
 type Report = { affiliates: Aff[]; recent: Recent[]; changes?: Change[] };
 
-export default async function AdminAffiliate({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const q = String((await searchParams).q ?? "").trim().toLowerCase();
+export default async function AdminAffiliate({ searchParams }: { searchParams: Promise<{ q?: string; mq?: string; mf?: string; mp?: string }> }) {
+  const sp = await searchParams;
+  const q = String(sp.q ?? "").trim().toLowerCase();
+  const mq = String(sp.mq ?? "").trim().slice(0, 80);
+  const mf = ["all", "free", "paid", "none"].includes(String(sp.mf)) ? String(sp.mf) : "all";
+  const mp = Math.max(0, Math.floor(Number(sp.mp) || 0));
+  let members: MemberList | null = null;
   let data: Data = { payouts: [], top: [], total_commission: 0, total_paid: 0 };
   let report: Report | null = null;
   let ready = true;
   if (!isDemoMode) {
     const supabase = await createClient();
     // Laporan per affiliate (SQL 111). Sebelum SQL dijalankan: tetap tampil daftar "Affiliate teratas" lama.
-    const [res, rep] = await Promise.all([supabase.rpc("admin_payouts"), supabase.rpc("admin_affiliate_report")]);
+    const [res, rep, mem] = await Promise.all([
+      supabase.rpc("admin_payouts"),
+      supabase.rpc("admin_affiliate_report"),
+      // Daftar semua member + pengajak (SQL 131).
+      supabase.rpc("admin_member_referrers", { p_q: mq || null, p_filter: mf, p_offset: mp * 50 }),
+    ]);
     if (!rep.error) report = rep.data as Report;
+    if (!mem.error) members = mem.data as MemberList;
     if (res.error) {
       ready = false;
       console.error("admin_payouts", res.error.message);
@@ -120,6 +150,70 @@ export default async function AdminAffiliate({ searchParams }: { searchParams: P
           </details>
         )}
       </section>
+      {members && (
+        <section className="card p-5 lg:p-6">
+          <h2 className="font-bold text-heading">Semua member & pengajaknya</h2>
+          <p className="mt-1 text-sm text-muted">
+            Gratis maupun berbayar. Member tanpa pengajak otomatis berada di bawah Admin EClub: komisinya milik EClub, dan sebelum pembayaran pertama ia masih bisa beralih lewat link atau kupon member. Ketuk Ganti untuk memindahkan.
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            {[
+              ["all", `Semua (${members.counts.all})`],
+              ["free", "Gratis"],
+              ["paid", "Berbayar"],
+              ["none", `Di bawah Admin (${members.counts.none})`],
+            ].map(([k, l]) => (
+              <a key={k} href={`?mf=${k}${mq ? `&mq=${encodeURIComponent(mq)}` : ""}#member`} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${mf === k ? "bg-brand text-white" : "bg-paper text-muted hover:text-heading"}`}>
+                {l}
+              </a>
+            ))}
+            <form className="ml-auto flex gap-2" action="#member">
+              <input type="hidden" name="mf" value={mf} />
+              <input name="mq" defaultValue={mq} placeholder="Cari nama, email, username, kode" className="input w-56 py-1.5 text-sm" />
+              <button className="btn-ghost py-1.5">Cari</button>
+            </form>
+          </div>
+          <div id="member" className="scroll-mt-24" />
+          {members.rows.length === 0 ? (
+            <p className="py-8 text-center text-sm text-muted">Tidak ada member yang cocok.</p>
+          ) : (
+            <ul className="mt-3 divide-y divide-line">
+              {members.rows.map((m) => (
+                <li key={m.id} className="py-2.5 text-sm">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="min-w-[200px] flex-1">
+                      <b className="text-heading">{m.name ?? "Member"}</b>
+                      <span className={`ml-1.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${TIER[m.tier].c}`}>{TIER[m.tier].l}</span>
+                      <span className="block text-xs text-muted">
+                        {[m.email, m.username ? `@${m.username}` : null, m.code ? `kode ${m.code}` : null, `daftar ${tgl(m.joined)}`, m.friends > 0 ? `mengajak ${m.friends}` : null].filter(Boolean).join(" · ")}
+                      </span>
+                    </span>
+                    <span className="text-right text-xs">
+                      <b className="block text-heading">{m.referrer ? `${m.referrer}${m.referrer_code ? ` (${m.referrer_code})` : ""}` : "Admin EClub"}</b>
+                      <span className="text-muted">{m.status === "locked" && m.locked_days != null ? `Terkunci, sisa ${m.locked_days} hari` : MSTATUS[m.status]}</span>
+                    </span>
+                  </div>
+                  <details className="mt-1">
+                    <summary className="cursor-pointer text-xs font-semibold text-brand">Ganti pengajak</summary>
+                    <RowReferrerForm memberId={m.id} current={m.referrer_code} />
+                  </details>
+                </li>
+              ))}
+            </ul>
+          )}
+          {members.total > 50 && (
+            <div className="mt-3 flex items-center justify-between text-sm">
+              <span className="text-muted">
+                {mp * 50 + 1}–{Math.min(members.total, (mp + 1) * 50)} dari {members.total}
+              </span>
+              <span className="flex gap-2">
+                {mp > 0 && <a href={`?mf=${mf}${mq ? `&mq=${encodeURIComponent(mq)}` : ""}&mp=${mp - 1}#member`} className="btn-ghost py-1.5">‹ Sebelumnya</a>}
+                {(mp + 1) * 50 < members.total && <a href={`?mf=${mf}${mq ? `&mq=${encodeURIComponent(mq)}` : ""}&mp=${mp + 1}#member`} className="btn-ghost py-1.5">Berikutnya ›</a>}
+              </span>
+            </div>
+          )}
+        </section>
+      )}
       {report && (
         <section className="card p-5 lg:p-6">
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -193,7 +287,7 @@ export default async function AdminAffiliate({ searchParams }: { searchParams: P
               <li key={i} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
                 <span className="min-w-0">
                   <b className="text-heading">{r.earner ?? "Member"}</b>
-                  <span className={`ml-1.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${r.level > 1 ? "bg-gold-soft text-brand" : "bg-paper text-heading"}`}>{r.level > 1 ? `Bonus jaringan tk. ${r.level}` : "Tingkat 1"}</span>
+                  <span className={`ml-1.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${r.level > 1 ? "bg-gold-soft text-brand" : "bg-paper text-heading"}`}>{r.level > 1 ? `Bonus Bertumbuh tk. ${r.level}` : "Tingkat 1"}</span>
                   <span className="block text-xs text-muted">
                     dari {r.buyer ?? "Member"} · {PRODUCT_LABEL[r.product] ?? r.product} {rupiah(r.order_amount)} · {tgl(r.created_at)}
                   </span>

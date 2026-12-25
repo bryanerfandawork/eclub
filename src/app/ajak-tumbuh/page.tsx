@@ -75,7 +75,7 @@ export default async function AjakTumbuhPage() {
     { a: PENJUAL, img: "keuangan", t: "Yang jualannya ramai, uangnya entah ke mana", d: "Uang pribadi dan usaha terpisah rapi dalam satu aplikasi." },
     { a: MAHASISWA, img: "tantangan", t: "Yang semangat di awal, lalu berhenti", d: "Tantangan kecil setiap hari membantunya tetap konsisten." },
     { a: { ...ARI, wear: { item: "tas" } }, img: "dream", t: "Yang punya mimpi, tapi bingung mulai", d: "Mimpinya dipecah jadi langkah kecil yang bisa dicentang." },
-    { a: KETUA, img: "progres", t: "Yang mengurus tim sampai kewalahan", d: "Tugas, bukti, dan laporan tim terkumpul di satu tempat." },
+    { a: KETUA, img: "timer", t: "Yang mengurus tim sampai kewalahan", d: "Tugas, bukti, dan laporan tim terkumpul di satu tempat." },
   ];
 
   const safe = [

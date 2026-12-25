@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.45.1";
+export const APP_VERSION = "0.46.1";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -21,13 +21,19 @@ export type Release = { version: string; date: string; title: string; points: st
 
 export const RELEASES: Release[] = [
   {
-    version: "0.45.1",
+    version: "0.46.1",
     date: "2026-12-25",
     title: "Halaman program affiliate lebih hangat",
     points: [
       "Halaman eclub.co.id/ajak-tumbuh kini penuh karakter dan gambar aplikasi, dengan penjelasan program affiliate yang lebih ringkas.",
       "Bonus saat teman Anda ikut berbagi sekarang bernama Bonus Bertumbuh. Persen dan aturannya tetap sama.",
     ],
+  },
+  {
+    version: "0.46.0",
+    date: "2026-12-25",
+    title: "Admin atur pohon affiliate dari daftar member",
+    points: ["Admin bisa melihat semua member, Gratis maupun berbayar, beserta pengajaknya, lalu menggantinya langsung dari daftar. Member tanpa pengajak otomatis berada di bawah Admin EClub."],
   },
   {
     version: "0.45.0",
