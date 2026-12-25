@@ -13,7 +13,8 @@ import { PROVINCES, REGENCIES } from "@/lib/regions";
 import { HoursEditor } from "@/components/shop/hours-editor";
 import { AiWrite } from "@/components/shop/ai-write";
 import { normProfile } from "@/lib/shop-profile";
-import { SHOP_CATEGORIES, THEMES, slugify, type Shop } from "@/lib/shop";
+import { CategoryOptions } from "@/components/shop/category-options";
+import { categoryInfo, THEMES, slugify, type Shop } from "@/lib/shop";
 
 type Opt = { id: string; label: string };
 
@@ -63,13 +64,13 @@ export function ShopForm({ shop, isNew, pockets, dreams, defaults, ai = "off" }:
         <div>
           <label className="label" htmlFor="category">Kategori utama</label>
           <select id="category" name="category" value={cats} onChange={(e) => setCats(e.target.value)} className="input">
-            {SHOP_CATEGORIES.map((c) => <option key={c.key} value={c.key}>{c.emoji} {c.label}</option>)}
+            <CategoryOptions />
           </select>
         </div>
         <div id="cerita" className="scroll-mt-24">
           <label className="label" htmlFor="about">Cerita usaha</label>
           <textarea id="about" name="about" rows={4} maxLength={1500} value={about} onChange={(e) => setAbout(e.target.value)} placeholder="Ceritakan singkat: apa yang Anda jual, kenapa beda, dan untuk siapa." className="input" />
-          <AiWrite ai={ai} kind="about" text={about} extra={`Nama usaha: ${name}. Kategori: ${SHOP_CATEGORIES.find((c) => c.key === cats)?.label ?? ""}.`} onText={setAbout} />
+          <AiWrite ai={ai} kind="about" text={about} extra={`Nama usaha: ${name}. Kategori: ${categoryInfo(cats).label}.`} onText={setAbout} />
         </div>
       </section>
 

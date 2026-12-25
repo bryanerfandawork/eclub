@@ -122,21 +122,101 @@ export const STATUS: Record<OrderStatus, { label: string; tone: string; dot: str
 };
 export const STATUS_FLOW: OrderStatus[] = ["new", "process", "sent", "done"];
 
-export const SHOP_CATEGORIES: { key: string; label: string; emoji: string }[] = [
-  { key: "makanan", label: "Makanan & minuman", emoji: "🍱" },
-  { key: "fashion", label: "Fashion & hijab", emoji: "👗" },
-  { key: "kecantikan", label: "Kecantikan & perawatan", emoji: "💄" },
-  { key: "kesehatan", label: "Kesehatan & herbal", emoji: "🌿" },
-  { key: "rumah", label: "Rumah & dekorasi", emoji: "🏡" },
-  { key: "kerajinan", label: "Kerajinan & oleh-oleh", emoji: "🧺" },
-  { key: "jasa", label: "Jasa & layanan", emoji: "🛠️" },
-  { key: "edukasi", label: "Edukasi & kursus", emoji: "📚" },
-  { key: "digital", label: "Produk digital", emoji: "💻" },
-  { key: "pertanian", label: "Pertanian & peternakan", emoji: "🌾" },
-  { key: "otomotif", label: "Otomotif", emoji: "🛵" },
-  { key: "lainnya", label: "Lainnya", emoji: "🛍️" },
+/**
+ * Kategori toko. Kunci (key) tersimpan di shops.category dan profil: jangan diubah atau dihapus, cukup ditambah.
+ * like = kategori induk untuk checklist izin usaha (lib/biz-connect).
+ */
+export type ShopCategory = { key: string; label: string; emoji: string; like?: string };
+export const CATEGORY_GROUPS: { label: string; items: ShopCategory[] }[] = [
+  {
+    label: "Makanan & minuman",
+    items: [
+      { key: "makanan", label: "Makanan & minuman", emoji: "🍱" },
+      { key: "kopi", label: "Kafe, kopi & minuman", emoji: "☕", like: "makanan" },
+      { key: "kue", label: "Kue, roti & camilan", emoji: "🧁", like: "makanan" },
+      { key: "katering", label: "Katering & nasi kotak", emoji: "🍛", like: "makanan" },
+      { key: "beku", label: "Makanan beku & bahan masak", emoji: "🥩", like: "makanan" },
+      { key: "sembako", label: "Sembako & warung", emoji: "🛒", like: "makanan" },
+    ],
+  },
+  {
+    label: "Pakaian & aksesori",
+    items: [
+      { key: "fashion", label: "Fashion & pakaian", emoji: "👚" },
+      { key: "jersey", label: "Jersey & pakaian olahraga", emoji: "🎽", like: "fashion" },
+      { key: "hijab", label: "Hijab & busana muslim", emoji: "🧕", like: "fashion" },
+      { key: "konveksi", label: "Kaos, seragam & konveksi", emoji: "👕", like: "fashion" },
+      { key: "batik", label: "Batik, kain & jahit", emoji: "🧵", like: "fashion" },
+      { key: "sepatu", label: "Sepatu & sandal", emoji: "👟", like: "fashion" },
+      { key: "tas", label: "Tas & dompet", emoji: "👜", like: "fashion" },
+      { key: "aksesori", label: "Aksesori & perhiasan", emoji: "💍", like: "fashion" },
+    ],
+  },
+  {
+    label: "Olahraga, hobi & anak",
+    items: [
+      { key: "olahraga", label: "Alat olahraga & outdoor", emoji: "⚽", like: "lainnya" },
+      { key: "bayi", label: "Perlengkapan bayi & anak", emoji: "🍼", like: "rumah" },
+      { key: "mainan", label: "Mainan & hobi", emoji: "🧸", like: "rumah" },
+      { key: "buku", label: "Buku & alat tulis", emoji: "✏️", like: "lainnya" },
+      { key: "musik", label: "Alat musik", emoji: "🎸", like: "lainnya" },
+      { key: "hewan", label: "Hewan peliharaan", emoji: "🐾", like: "lainnya" },
+    ],
+  },
+  {
+    label: "Kecantikan & kesehatan",
+    items: [
+      { key: "kecantikan", label: "Kecantikan & perawatan", emoji: "💄" },
+      { key: "salon", label: "Salon, barbershop & spa", emoji: "💈", like: "jasa" },
+      { key: "kesehatan", label: "Kesehatan & herbal", emoji: "🌿" },
+    ],
+  },
+  {
+    label: "Rumah & elektronik",
+    items: [
+      { key: "rumah", label: "Rumah & dekorasi", emoji: "🏡" },
+      { key: "mebel", label: "Mebel & furnitur", emoji: "🛋️", like: "rumah" },
+      { key: "bangunan", label: "Bahan bangunan & perkakas", emoji: "🧱", like: "rumah" },
+      { key: "elektronik", label: "HP & elektronik", emoji: "📱", like: "rumah" },
+      { key: "tanaman", label: "Tanaman & taman", emoji: "🪴", like: "pertanian" },
+    ],
+  },
+  {
+    label: "Hadiah & kerajinan",
+    items: [
+      { key: "kerajinan", label: "Kerajinan & oleh-oleh", emoji: "🧺" },
+      { key: "hadiah", label: "Kado, hampers & bunga", emoji: "🎁", like: "kerajinan" },
+    ],
+  },
+  {
+    label: "Jasa",
+    items: [
+      { key: "jasa", label: "Jasa & layanan", emoji: "🛠️" },
+      { key: "percetakan", label: "Percetakan & desain", emoji: "🖨️", like: "jasa" },
+      { key: "foto", label: "Foto & video", emoji: "📸", like: "jasa" },
+      { key: "acara", label: "Acara, dekorasi & pernikahan", emoji: "🎉", like: "jasa" },
+      { key: "laundry", label: "Laundry & kebersihan", emoji: "🫧", like: "jasa" },
+      { key: "servis", label: "Servis & perbaikan", emoji: "🔧", like: "jasa" },
+      { key: "wisata", label: "Wisata, umroh & penginapan", emoji: "🧳", like: "jasa" },
+      { key: "antar", label: "Antar barang & sewa kendaraan", emoji: "🚚", like: "jasa" },
+      { key: "properti", label: "Properti & kos", emoji: "🏘️", like: "jasa" },
+      { key: "edukasi", label: "Edukasi & kursus", emoji: "📚" },
+      { key: "digital", label: "Produk digital", emoji: "💻" },
+    ],
+  },
+  {
+    label: "Lainnya",
+    items: [
+      { key: "pertanian", label: "Pertanian & peternakan", emoji: "🌾" },
+      { key: "perikanan", label: "Perikanan & hasil laut", emoji: "🐟", like: "pertanian" },
+      { key: "otomotif", label: "Otomotif", emoji: "🛵" },
+      { key: "lainnya", label: "Lainnya", emoji: "🛍️" },
+    ],
+  },
 ];
-export const categoryInfo = (k: string) => SHOP_CATEGORIES.find((c) => c.key === k) ?? SHOP_CATEGORIES[SHOP_CATEGORIES.length - 1];
+export const SHOP_CATEGORIES: ShopCategory[] = CATEGORY_GROUPS.flatMap((g) => g.items);
+const OTHER = SHOP_CATEGORIES[SHOP_CATEGORIES.length - 1];
+export const categoryInfo = (k: string) => SHOP_CATEGORIES.find((c) => c.key === k) ?? OTHER;
 
 export const TIER_LABEL: Record<string, string> = { free: "Member Gratis", plus: "Member Plus", pro: "Member Pro AI" };
 

@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.52.0";
+export const APP_VERSION = "0.52.1";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,15 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.52.1",
+    date: "2026-12-25",
+    title: "Kategori toko lebih lengkap & ulasan Google",
+    points: [
+      "Kategori toko jauh lebih lengkap: jersey, hijab, sepatu, kafe, kue, elektronik, percetakan, salon, dan banyak lagi, masing-masing dengan gambar yang cocok.",
+      "Halaman toko bisa menampilkan tombol ke ulasan Google. Cukup tempel link Google Maps di Pengaturan toko › Ulasan.",
+    ],
+  },
   {
     version: "0.52.0",
     date: "2026-12-25",

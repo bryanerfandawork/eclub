@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AtSign as Instagram, CalendarDays, Clock, Globe, MapPin, MessageCircle, Phone, Store } from "lucide-react";
+import { AtSign as Instagram, CalendarDays, Clock, Globe, MapPin, MessageCircle, Phone, Store, Star } from "lucide-react";
 import { getRatings, getShopBySlug, getShopPosts, getShopReviews } from "@/lib/shop-server";
 import { getAccount, isAdmin } from "@/lib/plans";
 import { getMe } from "@/lib/me";
@@ -15,7 +15,7 @@ import { safeHref } from "@/lib/safe-path";
 import { hideReview } from "@/app/actions/shop-profile";
 import { Stars } from "@/components/shop/stars";
 import { todayJakarta } from "@/lib/format";
-import { DAYS, DAY_KEYS, MORE_KINDS, PHOTO_KINDS, POST_KIND, addDays, areaText, attrLabel, dayKey, liveMode, localNow, normProfile, openState, openedText, postDates, postLive, rangesOn, rangesText, shopJsonLd, shopZone, spanText, stars1, weekLines } from "@/lib/shop-profile";
+import { googleLink, DAYS, DAY_KEYS, MORE_KINDS, PHOTO_KINDS, POST_KIND, addDays, areaText, attrLabel, dayKey, liveMode, localNow, normProfile, openState, openedText, postDates, postLive, rangesOn, rangesText, shopJsonLd, shopZone, spanText, stars1, weekLines } from "@/lib/shop-profile";
 import { PhotoStrip, ReviewForm, ShareButton, TrackLink } from "./shop-extras";
 
 export const dynamic = "force-dynamic";
@@ -61,6 +61,7 @@ export default async function TokoPublic({ params, searchParams }: { params: Pro
   const staff = isAdmin(account.role);
   const shownReviews = staff ? reviews : reviews.filter((r) => !r.hidden);
   const url = `${SITE}/toko/${shop.slug}`;
+  const gMaps = googleLink(shop.maps_url);
   const maps = safeHref(shop.maps_url) ?? (shop.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([shop.name, shop.address, city].filter(Boolean).join(", "))}` : null);
   const phone = p.phone || null;
   const cats = p.cats.filter((c) => c !== shop.category).map(categoryInfo);
@@ -243,6 +244,11 @@ export default async function TokoPublic({ params, searchParams }: { params: Pro
             </div>
             <p className="mt-0.5 text-xs text-muted">Hanya bisa ditulis dengan kode pesanan yang sudah selesai.</p>
             {!isOwner && shop.published && <ReviewForm shop={shop.id} slug={shop.slug} code={/^[a-z0-9]{4,12}$/i.test(sp.ulasan ?? "") ? sp.ulasan!.toUpperCase() : ""} name={(me.row?.full_name ?? "").split(" ")[0]} />}
+            {gMaps && (
+              <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
+                <TrackLink shop={shop.id} kind="maps" href={gMaps} className={social}><Star className="h-4 w-4 text-gold" /> Lihat & tulis ulasan di Google</TrackLink>
+              </div>
+            )}
             {shownReviews.length === 0 ? (
               <p className="mt-4 text-sm text-muted">Belum ada ulasan. Sudah pernah belanja di sini? Jadilah yang pertama.</p>
             ) : (

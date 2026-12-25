@@ -5,6 +5,10 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.52.1 - 2026-12-25
+- Kategori toko diperluas menjadi 45 dalam 8 kelompok (Ridha, tanpa SQL): `CATEGORY_GROUPS` di `src/lib/shop.ts`. Semua kunci lama tetap; "Fashion & hijab" tampil sebagai "Fashion & pakaian". `like` menentukan checklist izin. Etalase hanya menampilkan kategori yang ada tokonya.
+- Tombol "Lihat & tulis ulasan di Google" di halaman toko, cukup satu link (`shops.maps_url`, sama dengan Rute, hanya link milik Google). Isi ulasan Google tidak disalin atau disimpan. Plus/Pro AI yang mengisi, semua orang bisa membuka.
+
 ## 0.52.0 - 2026-12-25
 - Koneksi satu tempat (Ridha): Pengaturan toko bagian 6 jadi ringkasan + tautan; kantong (`pocket_id`), mimpi (`dream_id`), dan Aktivitas utama (`workspace_id` = yang lama bila masih dicentang, kalau tidak yang pertama) disimpan dari `/bisnis/terhubung` (`saveConnect`). `saveShop` hanya mengubah kolom itu bila field-nya dikirim (form bisnis baru tetap memilih kantong).
 - Banyak peran per Aktivitas (SQL `137_koneksi_jam_kerja.sql`): `shop_links` tanpa primary key lama, unik per (bisnis, jenis, ref, peran, label). Form: centang beberapa jenis + peran ketikan dipisah koma (masing-masing `role='lainnya'` + `label`). Sebelum SQL 137 tersimpan 1 peran per Aktivitas.
