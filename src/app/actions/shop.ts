@@ -9,6 +9,7 @@ import { cookies } from "next/headers";
 import { getMe } from "@/lib/me";
 import { getPockets } from "@/lib/finance-server";
 import { SHOP_COOKIE, getMyShop } from "@/lib/shop-server";
+import { syncManagedBooks } from "@/lib/biz-connect-server";
 import { RESERVED_SLUGS, SHOP_CATEGORIES, SLUG_RE, normWa, slugify, type OrderItem, type OrderStatus } from "@/lib/shop";
 import { CAPTCHA_FAIL, verifyCaptcha } from "@/lib/turnstile";
 import { RATE_MSG, allowRequest } from "@/lib/rate-limit";
@@ -107,6 +108,12 @@ export async function saveShop(_: FormState, f: FormData): Promise<FormState> {
     if (/duplicate|unique/i.test(error.message)) return { error: `Link eclub.co.id/toko/${slug} sudah dipakai. Coba nama lain.` };
     if (/Batas jumlah bisnis/i.test(error.message)) return { error: error.message.replace(/^.*?: /, "") };
     return { error: "Gagal menyimpan: " + error.message };
+  }
+  // "Saya hanya mengelola" dipilih di awal (SQL 107), bisa diubah lagi kapan saja.
+  if (f.get("managed_field") === "1" && res.data?.id) {
+    const managed = f.get("managed_only") === "1";
+    const m = await supabase.from("shops").update({ managed_only: managed }).eq("id", res.data.id);
+    if (!m.error) await syncManagedBooks(res.data.id, row.pocket_id, managed);
   }
   if (isNew && res.data?.id) (await cookies()).set(SHOP_COOKIE, res.data.id, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax", httpOnly: true, secure: true });
   refreshBiz(slug);

@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getAccount, isAdmin } from "@/lib/plans";
 import { getBooks, getPockets } from "@/lib/finance-server";
 import { canShop, getMyShop } from "@/lib/shop-server";
-import { getMaterials } from "@/lib/biz-connect-server";
+import { getMaterials, syncManagedBooks } from "@/lib/biz-connect-server";
 import { DEFAULT_SPLIT, LEGAL_FORMS, LINK_ROLES, recipeHpp, type Recipe, type RecipeLine, type SplitRow } from "@/lib/biz-connect";
 import type { FormState } from "./auth";
 
@@ -68,11 +68,7 @@ export async function saveConnect(_: FormState, f: FormData): Promise<FormState>
     const ins = await supabase.from("shop_links").insert(rows);
     if (ins.error) return { error: clean(ins.error.message) };
   }
-  // Buku keuangan milik sendiri yang terhubung ikut status "hanya dikelola" → tidak masuk kekayaan bersih.
-  const mine = (await getBooks()).filter((b) => b.mine && b.kind === "business");
-  const main = shop.pocket_id ? (await getPockets()).find((p) => p.id === shop.pocket_id)?.book_id : null;
-  const ids = [...new Set([...books, ...(main ? [main] : [])])].filter((id) => mine.some((b) => b.id === id));
-  if (ids.length) await supabase.from("fin_books").update({ managed_only: managed }).in("id", ids);
+  await syncManagedBooks(shop.id, shop.pocket_id, managed, books);
   refresh(["/keuangan", "/dashboard", ...acts.map((a) => `/tim/${a}`)]);
   return { message: managed ? "Tersimpan ✓ Uang & stok bisnis ini tidak dihitung sebagai kekayaan Anda." : "Tersimpan ✓ Semua sudah terhubung.", refresh: true };
 }

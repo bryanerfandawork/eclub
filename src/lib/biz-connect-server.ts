@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
+import { getBooks, getPockets } from "./finance-server";
 import type { Material, Production, ShopLink } from "./biz-connect";
 
 const n = (v: unknown) => (v == null ? v : Number(v));
@@ -61,4 +62,15 @@ export async function ytdRevenue(shopId: string, year: string): Promise<number> 
   const { data, error } = await supabase.from("shop_orders").select("total").eq("shop_id", shopId).eq("status", "done").gte("done_at", `${year}-01-01T00:00:00+07:00`).limit(20000);
   if (error) return 0;
   return (data ?? []).reduce((s, r) => s + (Number(r.total) || 0), 0);
+}
+
+/** Buku usaha milik sendiri yang terhubung ke bisnis (+ buku kantong utama) ikut status "hanya dikelola" → tidak masuk kekayaan bersih. */
+export async function syncManagedBooks(shopId: string, pocketId: string | null | undefined, managed: boolean, books?: string[]) {
+  const supabase = await createClient();
+  const linked = books ?? (((await supabase.from("shop_links").select("ref_id").eq("shop_id", shopId).eq("kind", "book")).data ?? []) as { ref_id: string }[]).map((r) => r.ref_id);
+  const [all, pockets] = await Promise.all([getBooks(), pocketId ? getPockets() : Promise.resolve([])]);
+  const mine = all.filter((b) => b.mine && b.kind === "business");
+  const main = pocketId ? pockets.find((p) => p.id === pocketId)?.book_id : null;
+  const ids = [...new Set([...linked, ...(main ? [main] : [])])].filter((id) => mine.some((b) => b.id === id));
+  if (ids.length) await supabase.from("fin_books").update({ managed_only: managed }).in("id", ids);
 }

@@ -113,7 +113,7 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "Perkiraan pajak, zakat & bagi laba 1 klik ke dompet & mimpi", tier: "Plus" },
       { name: "Checklist izin usaha per kategori", tier: "Plus" },
       { name: "Analisa kelayakan & izin dengan AI", tier: "Pro AI", ai: true },
-      { name: "Banyak usaha + operator karyawan", tier: "Plus" },
+      { name: "Banyak usaha + tim & tugas karyawan", tier: "Plus" },
       { name: "Penggajian + slip gaji PDF", tier: "Plus" },
       { name: "Etalase / katalog online + pesan via WA", tier: "Plus" },
       { name: "Kartu Member ber-QR + diskon member" },

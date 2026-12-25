@@ -4,6 +4,11 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.49.0 - 2026-12-25
+- Tim bisnis (Ridha, SQL `134_tim_bisnis.sql`, butuh 098 + 107): `/bisnis/tim` memakai RPC `shop_team_people` (anggota `shops.workspace_id` + semua Aktivitas di `shop_links`, operator, dan `shop_crew`). Ketuk orang → `/bisnis/tim/[userId]`: Beri tugas (RPC `shop_crew_add` lalu `addTask` biasa), tugas berjalan, peran operator, Lepas dari tim bisnis.
+- Kuota akun gratis per bisnis: fitur `shop_crew_free` di Admin > Paket (Gratis 0, Plus 2, Pro AI 5), dihitung dari operator + `shop_crew` berakun gratis; trigger `shop_crew_guard` pada `shop_crew` dan `shop_operators` hanya untuk orang baru (yang sudah ada tidak dikeluarkan). Admin pemilik tanpa batas.
+- "Saya hanya mengelola" bisa dipilih sejak membuat bisnis (`ManagedChoice` di form toko, `managed_field`), ikut menandai buku usaha terhubung lewat `syncManagedBooks`.
+
 ## 0.47.0 - 2026-12-25
 - Utang & piutang per buku (Ridha, SQL `132_utang_piutang_usaha.sql`, butuh 098, 107, 126, 127): tabel `fin_book_debts` + `fin_book_debt_pays`, `/keuangan/tagihan?b=<buku>`. Pencatatan tetap berbasis kas: utang tidak masuk laba rugi, uangnya baru jadi transaksi saat dibayar atau diterima (`fin_debt_pay`). Kantong pribadi = talangan / uang usaha di pribadi.
 - Terisi sendiri dari Bisnisku: `shop_buy` (Belanja stok + bahan baku, Bayar nanti / DP), `shop_order_credit` (Kasir dan Pesanan), `payroll_unpaid` (gaji draf, tidak disalin), kasbon lewat potongan "Kasbon" di slip, `payroll_runs.due_date`.

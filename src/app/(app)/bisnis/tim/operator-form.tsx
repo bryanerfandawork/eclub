@@ -13,9 +13,9 @@ const ROLES = [
 ];
 
 /** Tambah / ubah operator. people = anggota Aktivitas tim yang terhubung (pilih cepat). */
-export function OperatorForm({ people }: { people: { username: string; name: string }[] }) {
+export function OperatorForm({ people, initial }: { people: { username: string; name: string }[]; initial?: { username: string; roles: string[] } }) {
   const [state, action] = useActionState(saveOperator, undefined);
-  const [user, setUser] = useState("");
+  const [user, setUser] = useState(initial?.username ?? "");
   return (
     <form action={action} className="space-y-3">
       <div>
@@ -32,7 +32,7 @@ export function OperatorForm({ people }: { people: { username: string; name: str
       <div className="grid gap-2 sm:grid-cols-2">
         {ROLES.map((r) => (
           <label key={r.key} className="flex cursor-pointer items-start gap-2 rounded-xl border border-line p-3 text-sm has-[:checked]:border-brand has-[:checked]:bg-brand/5">
-            <input type="checkbox" name="roles" value={r.key} defaultChecked={r.key === "kasir"} className="mt-0.5 h-4 w-4 accent-brand" />
+            <input type="checkbox" name="roles" value={r.key} defaultChecked={initial?.roles.length ? initial.roles.includes(r.key) : r.key === "kasir"} className="mt-0.5 h-4 w-4 accent-brand" />
             <span><b className="text-heading">{r.label}</b><span className="block text-xs text-muted">{r.hint}</span></span>
           </label>
         ))}

@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.47.0";
+export const APP_VERSION = "0.49.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,17 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.49.0",
+    date: "2026-12-25",
+    title: "Tim bisnis dari Aktivitas",
+    points: [
+      "Saat membuat bisnis, langsung pilih: usaha sendiri atau \"saya hanya mengelola\". Bisa diubah kapan saja.",
+      "Bisnisku › Tim menampilkan semua anggota Aktivitas yang terhubung. Ketuk orangnya untuk memberi tugas atau peran kasir, stok, laporan, gaji.",
+      "Tugas dari bisnis masuk ke Hari ini orangnya, bisa dilaporkan dan di-ACC seperti tugas Aktivitas biasa.",
+      "Akun gratis boleh ikut bekerja: 2 akun per bisnis untuk pemilik Plus, 5 untuk Pro AI. Anggota Plus tidak dihitung.",
+    ],
+  },
   {
     version: "0.47.0",
     date: "2026-12-25",
