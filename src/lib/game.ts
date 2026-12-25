@@ -75,7 +75,7 @@ export const DAY_THEMES = [
   { emoji: "🌱", title: "Selasa: hari bertumbuh", line: "Satu langkah kecil hari ini lebih baik dari rencana besar yang ditunda." },
   { emoji: "🗺️", title: "Rabu: cek arah mimpi", line: "Tengah minggu. Lihat lagi mimpi Anda, langkah mana yang bisa maju hari ini?" },
   { emoji: "🙏", title: "Kamis: hari syukur", line: "Tulis satu hal yang disyukuri. Hati yang lapang membuat langkah lebih ringan." },
-  { emoji: "🤲", title: "Jumat berkah", line: "Hari yang baik untuk berbagi. Ajak satu teman tumbuh bersama di EClub." },
+  { emoji: "🤝", title: "Jumat berbagi", line: "Hari yang baik untuk berbagi. Ajak satu teman tumbuh bersama di EClub." },
   { emoji: "📚", title: "Sabtu: hari belajar", line: "Luangkan 10 menit untuk satu pelajaran. Ilmu adalah modal yang tidak habis." },
   { emoji: "🏆", title: "Minggu: hari rapor", line: "Lihat minggu Anda: apa yang berhasil, apa yang diperbaiki. Lalu istirahat yang cukup." },
 ] as const;

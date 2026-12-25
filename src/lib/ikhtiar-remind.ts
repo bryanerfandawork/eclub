@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { placesOf } from "./challenge-remind";
 import { todayJakarta } from "./format";
-import { chainOf, inFaith, isFaith, type Faith, isFreeSet, readingOf, rib, sum, type Session } from "./ikhtiar";
+import { WORDS, chainOf, inFaith, isFaith, type Faith, isFreeSet, readingOf, rib, sum, type Session } from "./ikhtiar";
 import { clock, localNow, prayerTimes, type PrayerKey } from "./prayer";
 import { sendPushToSubs, type PushPayload } from "./push";
 
@@ -55,6 +55,20 @@ async function faithsOf(admin: SupabaseClient, ids: string[]) {
   return out;
 }
 
+/** Bacaan sendiri yang dipakai baris-baris ini, beserta agama saat ditulis (SQL 142). */
+async function ownOf(admin: SupabaseClient, rows: { set_key: string }[]) {
+  const out = new Map<string, { title: string; faith?: string }>();
+  for (const part of chunk(rows.filter((r) => r.set_key.startsWith("i:")).map((r) => r.set_key.slice(2)), 200)) {
+    const { data } = await admin.from("ikhtiar_items").select("*").in("id", part);
+    for (const i of data ?? []) out.set(i.id as string, { title: i.title as string, faith: i.faith as string | undefined });
+  }
+  return out;
+}
+const ownFits = (f: Faith | null, key: string, own: Map<string, { faith?: string }>) => {
+  const w = key.startsWith("i:") ? own.get(key.slice(2))?.faith : undefined;
+  return !w || w === (f ?? "islam");
+};
+
 /** Waktu sholat. Yang sudah diingatkan lewat Tantangan sholat dilewati supaya tidak dobel. */
 async function prayDue(admin: SupabaseClient, now: number): Promise<Due[]> {
   const rows = await all<{ user_id: string }>((a, b) => admin.from("ikhtiar_prefs").select("user_id").eq("pray_on", true).or("faith.is.null,faith.eq.islam").order("user_id").range(a, b));
@@ -85,14 +99,15 @@ async function timesDue(admin: SupabaseClient, now: number): Promise<Due[]> {
   const rows = await all<Rem>((a, b) => admin.from("ikhtiar_reminders").select("id, user_id, set_key, title, times, created_at").eq("enabled", true).order("id").range(a, b));
   if (!rows?.length) return [];
   const users = [...new Set(rows.map((r) => r.user_id))];
-  const [places, limits, faiths] = await Promise.all([placesOf(admin, users), limitsOf(admin, users), faithsOf(admin, users)]);
+  const [places, limits, faiths, own] = await Promise.all([placesOf(admin, users), limitsOf(admin, users), faithsOf(admin, users), ownOf(admin, rows)]);
   const due: (Due & { set_key: string })[] = [];
   for (const uid of users) {
     const { day, min } = localNow(places.get(uid)?.tz ?? WIB, now);
     const max = limits.has(uid) ? limits.get(uid)! : 1;
-    const mine = rows.filter((r) => r.user_id === uid).sort((a, b) => a.created_at.localeCompare(b.created_at)).slice(0, max ?? undefined);
+    const f = faiths.get(uid) ?? null;
+    // Disaring dulu baru dibatasi: pengingat agama lain yang sedang diam tidak menghabiskan jatah.
+    const mine = rows.filter((r) => r.user_id === uid && inFaith(f, r.set_key) && ownFits(f, r.set_key, own)).sort((a, b) => a.created_at.localeCompare(b.created_at)).slice(0, max ?? undefined);
     for (const r of mine) {
-      if (!inFaith(faiths.get(uid) ?? null, r.set_key)) continue;
       const t = (max === null ? r.times : r.times.slice(0, 1)).find((x) => {
         const at = Number(x.slice(0, 2)) * 60 + Number(x.slice(3));
         return min >= at && min - at < FRESH;
@@ -103,7 +118,7 @@ async function timesDue(admin: SupabaseClient, now: number): Promise<Due[]> {
       const when = af ? null : (r.set_key.startsWith("c:") ? chainOf(key)?.sub : readingOf(key)?.when);
       // Penghitung terkunci untuk paket Gratis: dibuka bagian bacaannya saja.
       const url = af ? "/amalan?tab=main" : max !== null && !isFreeSet(r.set_key) && r.set_key.startsWith("r:") ? `/amalan?baca=${key}` : `/amalan?buka=${encodeURIComponent(r.set_key)}`;
-      due.push({ uid, day, set_key: r.set_key, k: `r:${r.id}:${t}`, msg: { title: `🤲 ${r.title}`, body: when || SOFT[(Math.floor(now / 86_400_000) + min) % SOFT.length], url, tag: `ikhtiar-${r.id}`, ttl: 2 * 3600 } });
+      due.push({ uid, day, set_key: r.set_key, k: `r:${r.id}:${t}`, msg: { title: `${WORDS[f ?? "islam"].icon} ${r.title}`, body: when || SOFT[(Math.floor(now / 86_400_000) + min) % SOFT.length], url, tag: `ikhtiar-${r.id}`, ttl: 2 * 3600 } });
     }
   }
   if (!due.length) return [];
@@ -128,15 +143,11 @@ async function pausedDue(admin: SupabaseClient, now: number): Promise<Due[]> {
   if (!rows?.length) return [];
   const users = [...new Set(rows.map((r) => r.user_id))];
   const [places, faiths] = await Promise.all([placesOf(admin, users), faithsOf(admin, users)]);
-  const own = new Map<string, string>();
-  for (const part of chunk(rows.filter((r) => r.set_key.startsWith("i:")).map((r) => r.set_key.slice(2)), 200)) {
-    const { data } = await admin.from("ikhtiar_items").select("id, title").in("id", part);
-    for (const i of data ?? []) own.set(i.id as string, i.title as string);
-  }
+  const own = await ownOf(admin, rows);
   const seen = new Set<string>();
   const due: Due[] = [];
   for (const s of rows) {
-    if (seen.has(s.user_id) || !inFaith(faiths.get(s.user_id) ?? null, s.set_key)) continue;
+    if (seen.has(s.user_id) || !inFaith(faiths.get(s.user_id) ?? null, s.set_key) || !ownFits(faiths.get(s.user_id) ?? null, s.set_key, own)) continue;
     const { day, min } = localNow(places.get(s.user_id)?.tz ?? WIB, now);
     if (min < 8 * 60 || min >= 21 * 60) continue;
     // Dzikir sesudah sholat hanya diingatkan di hari yang sama. Bacaan lain setelah 2 jam.
@@ -144,11 +155,11 @@ async function pausedDue(admin: SupabaseClient, now: number): Promise<Due[]> {
     const [c, n] = [sum(s.steps, "c"), sum(s.steps, "n")];
     const key = s.set_key.slice(2);
     const r = readingOf(key);
-    const title = s.set_key.startsWith("c:") ? chainOf(key)?.title : s.set_key.startsWith("i:") ? own.get(key) : r && (r.name ?? r.latin);
+    const title = s.set_key.startsWith("c:") ? chainOf(key)?.title : s.set_key.startsWith("i:") ? own.get(key)?.title : r && (r.name ?? r.latin);
     if (!title || !c || c >= n) continue;
     seen.add(s.user_id);
     const url = s.slot ? `/amalan?sholat=${s.slot}` : `/amalan?buka=${encodeURIComponent(s.set_key)}`;
-    due.push({ uid: s.user_id, day, k: "lanjut", msg: { title: `📿 Sisa ${rib(n - c)} lagi`, body: `${title.slice(0, 60)}: sudah ${rib(c)} dari ${rib(n)}. Yuk dituntaskan, hitungannya masih tersimpan.`, url, tag: "ikhtiar-lanjut", ttl: 4 * 3600 } });
+    due.push({ uid: s.user_id, day, k: "lanjut", msg: { title: `⏳ Sisa ${rib(n - c)} lagi`, body: `${title.slice(0, 60)}: sudah ${rib(c)} dari ${rib(n)}. Yuk dituntaskan, hitungannya masih tersimpan.`, url, tag: "ikhtiar-lanjut", ttl: 4 * 3600 } });
   }
   return due;
 }

@@ -1,5 +1,3 @@
-import { PageHeader } from "@/components/ui";
-import { AmalanPlay } from "@/components/amalan/amalan-play";
 import { IkhtiarHub, type HubTab } from "@/components/ikhtiar/hub";
 import { getAvatarState } from "@/lib/avatar-server";
 import { getAmalanState } from "@/lib/amalan-server";
@@ -20,8 +18,6 @@ export default async function AmalanPage({ searchParams }: { searchParams: Promi
   const first = (isDemoMode ? "Nisa" : me.row?.full_name ?? me.user?.full_name ?? "").trim().split(/\s+/)[0] ?? "";
   const tab: HubTab = q.tab === "main" || q.tab === "pengingat" ? q.tab : "baca";
   return (
-    <>
-      <PageHeader eyebrow="Taman Tumbuh" title="Ikhtiar Langit" desc="Dzikir, doa, dan afirmasi untuk menemani usahamu. Hitungan bisa dijeda dan dilanjutkan kapan saja." />
       <IkhtiarHub
         key={`${tab}${q.buka ?? ""}${q.baca ?? ""}${q.sholat ?? ""}`}
         st={ik}
@@ -30,13 +26,8 @@ export default async function AmalanPage({ searchParams }: { searchParams: Promi
         buka={q.buka}
         baca={q.baca}
         sholat={SLOTS.includes(q.sholat ?? "") ? (q.sholat as PrayerKey) : undefined}
-        game={
-          <>
-            {!st.ready && <p className="mb-4 rounded-2xl bg-gold-soft px-4 py-2.5 text-sm text-[#8A6414]">Permainan sudah bisa dicoba. Pencatatan Amalan Baik aktif setelah admin menjalankan SQL 100.</p>}
-            <AmalanPlay mode={st.mode} a={av.avatar} first={first} full={st.full} limit={st.limit} playedToday={st.playedToday} tasks={st.tasks} dreams={st.dreams} report={st.report} ai={!aiConfigured() ? "off" : aiLimit === 0 ? "locked" : "on"} />
-          </>
-        }
+        gameReady={st.ready}
+        game={{ a: av.avatar, first, full: st.full, limit: st.limit, playedToday: st.playedToday, tasks: st.tasks, dreams: st.dreams, report: st.report, ai: !aiConfigured() ? "off" : aiLimit === 0 ? "locked" : "on" }}
       />
-    </>
   );
 }

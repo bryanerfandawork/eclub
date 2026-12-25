@@ -1,6 +1,8 @@
 import "server-only";
 import crypto from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { FAITHS, isFaith, type Faith } from "./ikhtiar";
+import { memberFaiths } from "./member-faith";
 import { normalizeWa } from "./whatsapp";
 
 /**
@@ -20,6 +22,9 @@ export type BlastFilters = {
   province?: string;
   regency?: string;
   plan?: "" | "plus" | "free";
+  gender?: "" | "L" | "P";
+  /** Hanya Super Admin (dibuang server untuk admin lain), hanya member yang mengizinkan (SQL 142). */
+  faith?: "" | Faith;
   joinedDays?: number | null;
   inactiveDays?: number | null;
   tests?: Record<string, Tri>;
@@ -58,6 +63,11 @@ export const FEATURE_LABELS: Record<string, string> = {
   wheel_assessments: "Mengisi Wheel of Life (lama)",
   testimonials: "Memberi testimoni",
   collab_inquiries: "Mengirim form kolaborasi",
+  ikhtiar_prefs: "Membuka pilihan Ikhtiar Langit",
+  ikhtiar_items: "Menulis bacaan sendiri",
+  ikhtiar_sessions: "Menghitung bacaan di Ikhtiar Langit",
+  ikhtiar_reminders: "Memasang pengingat doa / afirmasi",
+  ikhtiar_sent: "Pernah dikirimi pengingat Ikhtiar Langit",
 };
 /** Filter khusus yang tidak berasal dari tabel. */
 export const SPECIAL_FEATURES: Record<string, string> = { __pending_order: "Punya pesanan belum dibayar" };
@@ -99,7 +109,7 @@ export async function loadBlastOptions(supabase: SupabaseClient): Promise<BlastO
 
 export type Recipient = { id: string; name: string; email: string | null; wa: string | null };
 
-type Prof = { id: string; full_name: string | null; plan: string | null; plan_expires_at: string | null; birth_date: string | null; province: string | null; regency: string | null; whatsapp: string | null; wa_opt_in: boolean | null; email_opt_out: boolean | null; created_at: string };
+type Prof = { id: string; full_name: string | null; plan: string | null; plan_expires_at: string | null; birth_date: string | null; province: string | null; regency: string | null; whatsapp: string | null; wa_opt_in: boolean | null; email_opt_out: boolean | null; created_at: string; gender: string | null };
 
 async function allRows<T>(q: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> {
   const out: T[] = [];
@@ -126,7 +136,7 @@ function ageOf(birth: string, today: Date) {
  */
 export async function resolveAudience(supabase: SupabaseClient, admin: SupabaseClient, f: BlastFilters, channel: Channel): Promise<Recipient[]> {
   const profiles = await allRows<Prof>((a, b) =>
-    admin.from("profiles").select("id, full_name, plan, plan_expires_at, birth_date, province, regency, whatsapp, wa_opt_in, email_opt_out, created_at").range(a, b),
+    admin.from("profiles").select("id, full_name, plan, plan_expires_at, birth_date, province, regency, whatsapp, wa_opt_in, email_opt_out, created_at, gender").range(a, b),
   );
   const users = new Map<string, { email: string | null; last: string | null }>();
   for (let page = 1; ; page++) {
@@ -174,6 +184,13 @@ export async function resolveAudience(supabase: SupabaseClient, admin: SupabaseC
     }
   }
 
+  if (f.faith) {
+    const m = isFaith(f.faith) ? await memberFaiths(admin) : null;
+    // Lebih baik berhenti daripada pesan khusus satu agama terkirim ke semua orang.
+    if (!m) throw new Error("Filter agama aktif setelah SQL 142 dijalankan.");
+    sets.push({ ids: new Set([...m].filter(([, v]) => v.faith === f.faith).map(([id]) => id)), want: true });
+  }
+
   const out: Recipient[] = [];
   for (const p of profiles) {
     const u = users.get(p.id);
@@ -186,6 +203,7 @@ export async function resolveAudience(supabase: SupabaseClient, admin: SupabaseC
       if (f.ageMin != null && age < f.ageMin) continue;
       if (f.ageMax != null && age > f.ageMax) continue;
     }
+    if (f.gender && p.gender !== f.gender) continue;
     if (f.province && p.province !== f.province) continue;
     if (f.regency && p.regency !== f.regency) continue;
     if (f.joinedDays && now.getTime() - new Date(p.created_at).getTime() > f.joinedDays * 86_400_000) continue;
@@ -208,6 +226,8 @@ export async function resolveAudience(supabase: SupabaseClient, admin: SupabaseC
 export function describeFilters(f: BlastFilters, opts?: { courseTitle?: string; provinceName?: string | null; regencyName?: string | null }): string {
   const parts: string[] = [];
   if (f.plan) parts.push(f.plan === "plus" ? "Plus" : "Gratis");
+  if (f.gender) parts.push(f.gender === "P" ? "perempuan" : "laki-laki");
+  if (f.faith && isFaith(f.faith)) parts.push(`agama: ${FAITHS[f.faith]} (yang mengizinkan)`);
   if (f.ageMin != null || f.ageMax != null) parts.push(`usia ${f.ageMin ?? "?"}-${f.ageMax ?? "?"}`);
   if (opts?.regencyName) parts.push(opts.regencyName);
   else if (opts?.provinceName) parts.push(opts.provinceName);

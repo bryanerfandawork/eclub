@@ -13,7 +13,7 @@ const R = 74;
  * Angka hitungan ada di atas tasbih, bukan di tengah.
  * Ketukan memakai pointerdown (langsung, tanpa menunggu jari diangkat); keyboard: Spasi/Enter.
  */
-export function Tasbih({ count, target, onTap, disabled, label, showCount = true }: { count: number; target: number; onTap: () => void; disabled?: boolean; label: string; /** false = angkanya sudah tampil di tempat lain. */ showCount?: boolean }) {
+export function Tasbih({ count, target, onTap, disabled, label, showCount = true, plain = false }: { /** Lingkaran biasa tanpa butir, untuk yang doanya tidak memakai tasbih. */ plain?: boolean; count: number; target: number; onTap: () => void; disabled?: boolean; label: string; /** false = angkanya sudah tampil di tempat lain. */ showCount?: boolean }) {
   const last = useRef(0);
   const [tapping, setTapping] = useState(0);
   useEffect(() => {
@@ -70,6 +70,14 @@ export function Tasbih({ count, target, onTap, disabled, label, showCount = true
             <stop offset="100%" stopColor="#9A6B10" />
           </radialGradient>
         </defs>
+        {plain && (
+          <>
+            <circle cx="100" cy="100" r={R} fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="9" />
+            <circle cx="100" cy="100" r={R} fill="none" stroke="#E3B341" strokeWidth="9" strokeLinecap="round" pathLength={100} strokeDasharray={`${Math.min(100, (count / Math.max(1, target)) * 100)} 200`} transform="rotate(-90 100 100)" opacity={count ? 1 : 0} style={{ transition: "stroke-dasharray 220ms ease-out" }} />
+          </>
+        )}
+        {!plain && (
+          <>
         <circle cx="100" cy="100" r={R} fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="1.2" />
         <g style={{ transform: `rotate(${-count * (360 / N)}deg)`, transformOrigin: "100px 100px", transition: "transform 220ms cubic-bezier(.2,.9,.3,1.3)" }}>
           {beads.map((b, i) => (
@@ -83,6 +91,8 @@ export function Tasbih({ count, target, onTap, disabled, label, showCount = true
           <circle cx="100" cy="187" r="4.5" fill="url(#tb-gold)" />
           <path d="M97 190 q3 8 0 9 M100 191 v8 M103 190 q-3 8 0 9" stroke="#E3B341" strokeWidth="1.6" fill="none" strokeLinecap="round" />
         </g>
+          </>
+        )}
       </svg>
       <span className="pointer-events-none absolute inset-0 grid place-items-center" aria-hidden>
         <span className="relative grid h-24 w-24 place-items-center rounded-full bg-white/10">

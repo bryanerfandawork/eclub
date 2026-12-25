@@ -31,7 +31,7 @@ export const FEELING_MOOD: Record<Feeling, Mood> = { bangga: "girang", senang: "
 
 const REPLY: Record<Feeling, string[]> = {
   bangga: [
-    "MasyaAllah, {kamu}! Aku ikut bangga sekali. Kerja kerasmu kelihatan hasilnya.",
+    "Luar biasa, {kamu}! Aku ikut bangga sekali. Kerja kerasmu kelihatan hasilnya.",
     "Wah, keren banget! Simpan rasa ini baik-baik ya, ini bukti kamu mampu.",
     "Aku lompat-lompat dengarnya! Kamu layak dapat tepuk tangan hari ini, {kamu}.",
     "Ini dia! Hasil dari langkah-langkah kecilmu kemarin. Bangga aku sama kamu.",
@@ -44,7 +44,7 @@ const REPLY: Record<Feeling, string[]> = {
   ],
   senang: [
     "Ikut senang dengarnya, {kamu}! Hari yang baik layak disyukuri.",
-    "Alhamdulillah. Semoga senangnya menular ke orang-orang di sekitarmu.",
+    "Syukurlah. Semoga senangnya menular ke orang-orang di sekitarmu.",
     "Wah, hatiku hangat dengar ceritamu. Terima kasih sudah berbagi!",
     "Indah sekali. Hal baik kecil seperti ini yang bikin hari terasa penuh.",
     "Senang lihat kamu senang. Semoga besok ada lagi cerita seperti ini.",
@@ -71,7 +71,7 @@ const REPLY: Record<Feeling, string[]> = {
     "Kecewa itu tanda kamu peduli. Jangan terlalu keras pada dirimu, ya.",
     "Hari ini mungkin bukan harimu. Tapi kamu masih di sini, dan itu kuat sekali.",
     "Boleh istirahat sebentar. Mimpimu tidak ke mana-mana, menunggumu kembali.",
-    "Semoga Allah ganti dengan yang lebih baik. Aku temani pelan-pelan.",
+    "Semoga diganti dengan yang lebih baik. Aku temani pelan-pelan.",
     "Kamu sudah melewati hari-hari sulit sebelumnya. Yang ini pun akan lewat.",
   ],
   lelah: [
@@ -92,7 +92,7 @@ const REPLY: Record<Feeling, string[]> = {
     "Kekhawatiran itu tanda kamu serius dengan mimpimu. Tapi jangan dipikul sendirian.",
     "Banyak hal yang kita takutkan ternyata tidak terjadi. Semoga ini juga begitu.",
     "Pelan-pelan. Bingung itu bagian dari belajar, bukan tanda kamu gagal.",
-    "Berdoa, lalu kerjakan yang bisa dikerjakan. Sisanya biar Allah yang atur.",
+    "Berdoa, lalu kerjakan yang bisa dikerjakan. Sisanya biar Tuhan yang atur.",
   ],
   marah: [
     "Kedengarannya menjengkelkan sekali, {kamu}. Wajar kalau kamu kesal.",

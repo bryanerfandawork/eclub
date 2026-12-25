@@ -3,7 +3,7 @@ import Link from "next/link";
 export type Invite = { url: string; text: string; plus: boolean; rate: number };
 
 /**
- * Kartu emas Jumat berkah (game tahap 3): ajak satu teman tumbuh bersama.
+ * Kartu emas Jumat berbagi (game tahap 3): ajak satu teman tumbuh bersama.
  * Plus: link afiliasi + komisi. Gratis: link biasa + info komisi untuk Plus.
  */
 export function GoldInvite({ inv, compact = false }: { inv: Invite; compact?: boolean }) {
@@ -11,7 +11,7 @@ export function GoldInvite({ inv, compact = false }: { inv: Invite; compact?: bo
   return (
     <div className={`relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#F7DC8B] via-[#D4A53A] to-[#B8862A] text-brand-deep shadow-soft ${compact ? "p-3" : "p-4"}`}>
       <div className="pointer-events-none absolute -top-8 -right-6 h-24 w-24 rounded-full bg-white/30 blur-2xl" />
-      <p className="text-[11px] font-extrabold tracking-widest uppercase">🤲 Kartu emas Jumat berkah</p>
+      <p className="text-[11px] font-extrabold tracking-widest uppercase">🤝 Kartu emas Jumat berbagi</p>
       <p className={`mt-0.5 font-bold ${compact ? "text-sm" : "text-base"}`}>Ajak satu teman tumbuh bersama hari ini</p>
       <p className="mt-0.5 text-xs text-brand-deep/80">
         {inv.plus ? `Setiap teman yang upgrade lewat link Anda = komisi ${inv.rate}%.` : `Berbagi kebaikan itu ringan. Member Plus juga dapat komisi ${inv.rate}% dari setiap teman yang upgrade.`}

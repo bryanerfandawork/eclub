@@ -60,7 +60,7 @@ export async function listPosts(circle: string): Promise<Post[] | null> {
     const t = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
     return [
       { id: "p0", user_id: "x", circle: "umum", kind: "cerita", body: "Selamat datang di Komunitas EClub! 👋 Perkenalkan diri Anda: nama, usaha yang sedang dijalankan, dan satu mimpi terbesar Anda tahun depan.", author_name: "Tim EClub", author_plus: true, pinned: true, created_at: t(30), comments: 12, likes: 24, liked: false },
-      { id: "p1", user_id: "y", circle: "survive", kind: "menang", body: "Alhamdulillah, minggu ini tembus 50 pesanan katering pertama setelah ikut kelas Acquisition. Kuncinya: fokus 1 segmen dulu (kantor sekitar).", author_name: "Rina", author_plus: true, pinned: false, created_at: t(3), comments: 4, likes: 17, liked: true },
+      { id: "p1", user_id: "y", circle: "survive", kind: "menang", body: "Syukurlah, minggu ini tembus 50 pesanan katering pertama setelah ikut kelas Acquisition. Kuncinya: fokus 1 segmen dulu (kantor sekitar).", author_name: "Rina", author_plus: true, pinned: false, created_at: t(3), comments: 4, likes: 17, liked: true },
       { id: "p2", user_id: "z", circle: "sustain", kind: "tanya", body: "Teman-teman, berapa persen idealnya gaji diri sendiri dari laba bersih? Saya masih sering campur uang usaha.", author_name: "Dimas", author_plus: false, pinned: false, created_at: t(6), comments: 6, likes: 5, liked: false },
     ].filter((p) => circle === "umum" || p.circle === circle);
   }

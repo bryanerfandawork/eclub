@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.55.1";
+export const APP_VERSION = "0.56.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,12 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.56.0",
+    date: "2026-12-26",
+    title: "Afirmasi lebih banyak, dan sesuai agamamu",
+    points: ["Puluhan kalimat afirmasi baru, dengan kelompok khusus untuk laki-laki dan perempuan.", "Mimpi yang kamu tulis menjadi afirmasimu sendiri. Hanya tampil di akunmu.", "Jumlah ucapan di permainan bisa diatur, lengkap dengan sarannya.", "Pengingat, bacaan sendiri, dan semua kata di Ikhtiar Langit mengikuti agama yang dipilih.", "EClub meminta izin sebelum mencatat pilihan agama di data member. Bisa diubah kapan saja.", "Admin: unduh data member lebih lengkap, dan Blasting bisa disaring menurut jenis kelamin dan agama."],
+  },
   {
     version: "0.55.1",
     date: "2026-12-26",

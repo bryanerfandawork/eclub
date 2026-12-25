@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Hand, Lock, Mic, MicOff, Play, Sparkles } from "lucide-react";
 import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
 import { toast } from "@/components/toast";
@@ -22,6 +22,9 @@ import {
   LEVELS,
   SOFT_LINES,
   afirmasiList,
+  MAX_PLAY,
+  PLAY_COUNTS,
+  PLAY_TIP,
   countUtterances,
   personalAfirmasi,
   type AmalanItem,
@@ -119,6 +122,8 @@ export function AmalanPlay(p: Props) {
   const [aiBusy, setAiBusy] = useState(false);
   const [sel, setSel] = useState<AmalanItem | null>(null);
   const [playing, setPlaying] = useState(false);
+  /** Jumlah pilihan sendiri. null = memakai saran. */
+  const [count, setCount] = useState<number | null>(null);
   const [played, setPlayed] = useState(p.playedToday);
   const [input, setInputState] = useState<InputMode>("suara");
   const [canVoice, setCanVoice] = useState(true);
@@ -139,12 +144,13 @@ export function AmalanPlay(p: Props) {
   useEffect(() => {
     setKind(p.mode === "umum" ? "afirmasi" : "dzikir");
     setSel(null);
+    setCount(null);
   }, [p.mode]);
 
   const items = useMemo((): AmalanItem[] => {
     if (kind === "dzikir") return DZIKIR;
     if (kind === "doa") return DOA;
-    const ai = aiList.map((t, i) => ({ key: `af_ai_${i}`, kind: "afirmasi" as const, latin: t, target: 5 }));
+    const ai = aiList.map((t, i) => ({ key: `af_ai_${i}`, kind: "afirmasi" as const, latin: t, target: 5, group: "🤖 Disusun AI untukmu" }));
     return [...ai, ...personalAfirmasi(p.tasks, p.dreams), ...afirmasiList(p.a.gender)];
   }, [kind, aiList, p.tasks, p.dreams, p.a.gender]);
 
@@ -155,7 +161,12 @@ export function AmalanPlay(p: Props) {
   const canGame = (g: GameKey) => p.full || (freePlay && !!GAMES[g].free);
   const canLevel = (n: number) => p.full || (freePlay && n === 1);
   const kinds: AmalanKind[] = mode === "umum" ? ["afirmasi"] : (Object.keys(KIND_LABEL) as AmalanKind[]);
-  const targetOf = (i: AmalanItem) => (i.kind === "afirmasi" ? Math.round(i.target * [1, 1.5, 2][level - 1]) : i.target);
+  const tipOf = (i: AmalanItem) => (i.kind === "afirmasi" ? Math.round(i.target * [1, 1.5, 2][level - 1]) : i.target);
+  const targetOf = (i: AmalanItem) => (sel?.key === i.key && count ? count : tipOf(i));
+  const pickItem = (i: AmalanItem) => {
+    if (sel?.key !== i.key) setCount(null);
+    setSel(i);
+  };
   const ready = !!sel && canItem(sel) && canGame(game) && canLevel(level) && left !== 0;
 
   async function askAi() {
@@ -226,11 +237,19 @@ export function AmalanPlay(p: Props) {
           </div>
         )}
         <div className="grid gap-2 sm:grid-cols-2">
-          {items.map((i) => {
+          {items.map((i, n) => {
             const ok = canItem(i);
             const on = sel?.key === i.key;
+            const head = i.group && i.group !== items[n - 1]?.group ? i.group : null;
             return (
-              <button key={i.key} type="button" aria-pressed={on} onClick={() => setSel(i)} className={`rounded-2xl p-3.5 text-left ring-1 transition ${on ? "bg-brand/5 ring-2 ring-brand shadow-soft" : "bg-white"} ${on ? "" : "ring-line hover:ring-brand/40"} ${ok ? "" : "opacity-75"}`}>
+              <Fragment key={i.key}>
+              {head && (
+                <h3 className="mt-3 text-sm font-bold text-heading sm:col-span-2">
+                  {head}
+                  {i.key.startsWith("af_mimpi") && <span className="block text-xs font-normal text-muted">Diambil dari mimpi yang kamu tulis. Hanya tampil di akunmu.</span>}
+                </h3>
+              )}
+              <button type="button" aria-pressed={on} onClick={() => pickItem(i)} className={`rounded-2xl p-3.5 text-left ring-1 transition ${on ? "bg-brand/5 ring-2 ring-brand shadow-soft" : "bg-white"} ${on ? "" : "ring-line hover:ring-brand/40"} ${ok ? "" : "opacity-75"}`}>
                 {i.ar && (
                   <p dir="rtl" lang="ar" className="font-serif text-xl leading-relaxed text-ink">
                     {i.ar}
@@ -244,6 +263,21 @@ export function AmalanPlay(p: Props) {
                   {targetOf(i)}x{!ok && " · Plus"}
                 </p>
               </button>
+              {on && (
+                <div className="rounded-2xl bg-white p-4 ring-1 ring-line sm:col-span-2">
+                  <p className="mb-2 text-sm font-bold text-ink">Berapa kali?</p>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {[...new Set([...PLAY_COUNTS[i.kind], tipOf(i)])].sort((a, b) => a - b).map((n) => (
+                      <button key={n} type="button" data-no-busy aria-pressed={targetOf(i) === n} onClick={() => setCount(n === tipOf(i) ? null : n)} className={`min-h-10 rounded-full px-4 text-sm font-semibold ${targetOf(i) === n ? "bg-brand text-white" : "bg-paper text-heading"}`}>
+                        {n}x{n === tipOf(i) && " · saran"}
+                      </button>
+                    ))}
+                    <input type="number" inputMode="numeric" min={1} max={MAX_PLAY} placeholder="Jumlah lain" aria-label="Jumlah lain" value={count && !PLAY_COUNTS[i.kind].includes(count) ? count : ""} onChange={(e) => setCount(Math.min(MAX_PLAY, Math.max(0, Math.round(Number(e.target.value)) || 0)) || null)} className="input !w-32 !py-2" />
+                  </div>
+                  <p className="mt-2 text-xs text-muted">{PLAY_TIP[i.kind]}</p>
+                </div>
+              )}
+              </Fragment>
             );
           })}
         </div>
@@ -283,9 +317,9 @@ export function AmalanPlay(p: Props) {
             const off = m === "suara" && !canVoice;
             return (
               <button key={m} type="button" aria-pressed={input === m} disabled={off} onClick={() => setInput(m)} className={`rounded-2xl p-3 text-left ring-1 transition disabled:opacity-50 ${input === m ? "bg-brand/5 ring-2 ring-brand shadow-soft" : "bg-white ring-line hover:ring-brand/40"}`}>
-                <span className="text-xl">{INPUT_LABEL[m].emoji}</span>
+                <span className="text-xl">{m === "ketuk" && mode === "umum" ? "👆" : INPUT_LABEL[m].emoji}</span>
                 <b className="mt-0.5 block text-sm text-ink">{m === "ketuk" && mode === "umum" ? "Ketuk bulatan" : INPUT_LABEL[m].label}</b>
-                <span className="text-xs text-muted">{off ? "HP/browser ini belum bisa mengenali suara." : INPUT_LABEL[m].desc}</span>
+                <span className="text-xs text-muted">{off ? "HP/browser ini belum bisa mengenali suara." : m === "ketuk" && mode === "umum" ? "Ketuk bulatan setiap selesai mengucapkan. Cocok di tempat ramai." : INPUT_LABEL[m].desc}</span>
               </button>
             );
           })}
@@ -296,7 +330,7 @@ export function AmalanPlay(p: Props) {
         🔒 Suaramu tidak direkam dan tidak dikirim ke server EClub. Pengenalan suara memakai fitur bawaan HP/browser.{mode === "islam" ? " Ucapan Arab tidak dinilai, cukup diucapkan." : ""}
       </p>
 
-      <Report report={p.report} full={p.full} />
+      <Report report={p.report} full={p.full} umum={mode === "umum"} />
 
       <div className="fixed inset-x-0 bottom-[calc(104px+env(safe-area-inset-bottom))] z-30 pr-20 pl-4 lg:bottom-6 lg:left-auto lg:right-8 lg:w-96">
         {!p.full && !freePlay ? (
@@ -309,7 +343,7 @@ export function AmalanPlay(p: Props) {
           </Link>
         ) : (
           <button type="button" disabled={!sel} onClick={() => setPlaying(true)} className="flex w-full items-center justify-center gap-2 rounded-full bg-brand py-3.5 text-base font-bold text-white shadow-lift disabled:bg-brand/50">
-            <Play className="h-5 w-5 fill-current" /> {sel ? `Mulai main · ${sel.latin.length > 22 ? `${sel.latin.slice(0, 22)}…` : sel.latin}` : "Pilih bacaan dulu"}
+            <Play className="h-5 w-5 shrink-0 fill-current" /> {sel ? `Mulai main · ${targetOf(sel)}x` : "Pilih bacaan dulu"}
           </button>
         )}
       </div>
@@ -317,23 +351,24 @@ export function AmalanPlay(p: Props) {
   );
 }
 
-function Report({ report, full }: { report: AmalanReport | null; full: boolean }) {
+function Report({ report, full, umum }: { report: AmalanReport | null; full: boolean; /** Selain Islam: tanpa istilah dzikir. */ umum: boolean }) {
+  const title = umum ? "Laporan latihan 7 hari" : "Laporan Amalan 7 hari";
   if (!full)
     return (
       <Link href="/fitur-plus" className="block rounded-2xl bg-white p-4 ring-1 ring-gold/50">
         <p className="flex items-center gap-2 font-bold text-ink">
-          <Lock className="h-4 w-4 text-gold" /> Laporan Amalan 7 hari
+          <Lock className="h-4 w-4 text-gold" /> {title}
         </p>
-        <p className="mt-1 text-sm text-muted">Lihat berapa kali kamu berdzikir, berdoa, dan berafirmasi setiap hari. Khusus Plus.</p>
+        <p className="mt-1 text-sm text-muted">Lihat berapa kali kamu {umum ? "berdoa dan berafirmasi" : "berdzikir, berdoa, dan berafirmasi"} setiap hari. Khusus Plus.</p>
       </Link>
     );
   if (!report) return null;
   const max = Math.max(1, ...report.days.map((d) => d.n));
   return (
     <section className="rounded-2xl bg-white p-4 ring-1 ring-line">
-      <p className="font-bold text-ink">Laporan Amalan 7 hari</p>
+      <p className="font-bold text-ink">{title}</p>
       <p className="mt-0.5 text-xs text-muted">
-        {report.total} kali main · {report.said} ucapan · 📿 {report.byKind.dzikir} · 🤲 {report.byKind.doa} · 💪 {report.byKind.afirmasi}
+        {report.total} kali main · {report.said} ucapan{!umum && ` · 📿 ${report.byKind.dzikir}`} · {umum ? "🙏" : "🤲"} {report.byKind.doa} · 💪 {report.byKind.afirmasi}
       </p>
       <div className="mt-3 flex h-20 items-end gap-1.5">
         {report.days.map((d) => (
@@ -524,7 +559,7 @@ function PlayScreen({ a, first, mode, input, setInput, item, target, game, level
           </p>
           {tapMode ? (
             <>
-              <Tasbih count={count} target={target} onTap={() => add(1)} label={item.latin} showCount={false} />
+              <Tasbih count={count} target={target} onTap={() => add(1)} label={item.latin} showCount={false} plain={mode === "umum"} />
               {speech.supported && (
                 <button type="button" onClick={() => setInput("suara")} className="mx-auto flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold">
                   <Mic className="h-3.5 w-3.5" /> Ganti ke suara

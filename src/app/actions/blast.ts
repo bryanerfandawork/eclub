@@ -23,19 +23,23 @@ async function staff() {
   const supabase = await createClient();
   const admin = createAdminClient();
   if (!admin) return null;
-  return { supabase, admin };
+  return { supabase, admin, boss: account.role === "super_admin" };
 }
 
-function readForm(fd: FormData) {
+function readForm(fd: FormData, boss: boolean) {
   const channel: Channel = fd.get("channel") === "whatsapp" ? "whatsapp" : "email";
   let filters: BlastFilters = {};
   try {
     filters = JSON.parse(String(fd.get("filters") ?? "{}")) as BlastFilters;
   } catch {}
+  // Agama hanya boleh dipakai Super Admin. Ditolak, bukan diabaikan, supaya pesannya tidak terkirim ke semua orang.
+  const blocked = !!filters.faith && !boss;
   const subject = String(fd.get("subject") ?? "").trim().slice(0, 120);
   const message = String(fd.get("message") ?? "").trim().slice(0, 4000);
-  return { channel, filters, subject, message };
+  return { channel, filters, subject, message, blocked };
 }
+
+const FAITH_BLOCKED = "Filter agama hanya untuk Super Admin.";
 
 const personalize = (text: string, name: string) => text.replace(/\{nama\}/gi, name);
 
@@ -55,7 +59,8 @@ export async function previewBlast(_: BlastState, fd: FormData): Promise<BlastSt
   if (isDemoMode) return { count: 12, sample: ["Budi", "Sari", "Andi"], message: "Mode demo: angka contoh." };
   const s = await staff();
   if (!s) return { error: "Hanya admin. Pastikan SQL 018 sudah dijalankan." };
-  const { channel, filters } = readForm(fd);
+  const { channel, filters, blocked } = readForm(fd, s.boss);
+  if (blocked) return { error: FAITH_BLOCKED };
   try {
     const list = await resolveAudience(s.supabase, s.admin, filters, channel);
     const capped = channel === "whatsapp" && list.length > WA_MAX;
@@ -66,7 +71,7 @@ export async function previewBlast(_: BlastState, fd: FormData): Promise<BlastSt
     };
   } catch (e) {
     console.error("previewBlast", e);
-    return { error: "Gagal menghitung penerima. Pastikan SQL 018 sudah dijalankan." };
+    return { error: filters.faith ? "Filter agama aktif setelah SQL 142 dijalankan." : "Gagal menghitung penerima. Pastikan SQL 018 sudah dijalankan." };
   }
 }
 
@@ -74,7 +79,7 @@ export async function testBlast(_: BlastState, fd: FormData): Promise<BlastState
   if (isDemoMode) return { error: "Mode demo: tidak bisa mengirim." };
   const s = await staff();
   if (!s) return { error: "Hanya admin." };
-  const { channel, subject, message } = readForm(fd);
+  const { channel, subject, message } = readForm(fd, s.boss);
   if (message.length < 5) return { error: "Tulis isi pesan dulu." };
   const {
     data: { user },
@@ -99,7 +104,8 @@ export async function sendBlast(_: BlastState, fd: FormData): Promise<BlastState
   if (isDemoMode) return { error: "Mode demo: tidak bisa mengirim." };
   const s = await staff();
   if (!s) return { error: "Hanya admin." };
-  const { channel, filters, subject, message } = readForm(fd);
+  const { channel, filters, subject, message, blocked } = readForm(fd, s.boss);
+  if (blocked) return { error: FAITH_BLOCKED };
   if (message.length < 5) return { error: "Tulis isi pesan dulu." };
   if (channel === "email" && !subject) return { error: "Isi judul email dulu." };
   if (fd.get("confirm") !== "on") return { error: "Centang kotak konfirmasi dulu." };
@@ -111,7 +117,7 @@ export async function sendBlast(_: BlastState, fd: FormData): Promise<BlastState
     list = await resolveAudience(s.supabase, s.admin, filters, channel);
   } catch (e) {
     console.error("sendBlast", e);
-    return { error: "Gagal menghitung penerima. Pastikan SQL 018 sudah dijalankan." };
+    return { error: filters.faith ? "Filter agama aktif setelah SQL 142 dijalankan." : "Gagal menghitung penerima. Pastikan SQL 018 sudah dijalankan." };
   }
   if (!list.length) return { error: "Tidak ada penerima yang cocok dengan filter ini." };
   if (channel === "whatsapp") list = list.slice(0, WA_MAX);
