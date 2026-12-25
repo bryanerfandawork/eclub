@@ -212,7 +212,7 @@ export function LogBox({ c, day: today, hour, patch, dark = false, plus = true }
           ✨ Tabung untuk mimpi di Keuangan, isinya masuk sendiri <ArrowRight className="h-4 w-4 shrink-0" />
         </Link>
       )}
-      {tpl?.link === "tasbih" && plus && !log.done && (
+      {tpl?.link === "tasbih" && !log.done && (
         <Link href="/amalan" className={`mt-3 flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold ${soft}`}>
           📿 Dzikir dengan tasbih, hitungan masuk sendiri <ArrowRight className="h-4 w-4 shrink-0" />
         </Link>

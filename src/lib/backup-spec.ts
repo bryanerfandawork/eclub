@@ -138,6 +138,10 @@ export const BACKUP_PARTS: BackupPart[] = [
       { table: "challenge_logs", sheet: "Laporan Tantangan", by: [{ own: "user_id" }], order: "log_date" },
       { table: "gratitude_entries", sheet: "Syukur", by: [{ own: "user_id" }], order: "created_at" },
       { table: "amalan_logs", sheet: "Amalan", by: [{ own: "user_id" }], order: "created_at" },
+      { table: "ikhtiar_prefs", sheet: "Pilihan Ikhtiar Langit", by: [{ own: "user_id" }] },
+      { table: "ikhtiar_items", sheet: "Bacaan Sendiri", by: [{ own: "user_id" }], order: "created_at" },
+      { table: "ikhtiar_sessions", sheet: "Hitungan Bacaan", by: [{ own: "user_id" }], order: "created_at" },
+      { table: "ikhtiar_reminders", sheet: "Pengingat Bacaan", by: [{ own: "user_id" }], order: "created_at" },
     ],
   },
   {

@@ -6,31 +6,39 @@ import { getMe } from "./me";
 import { getAccount, getLimit, isAdmin } from "./plans";
 import { getDreams } from "./data";
 import { todayJakarta } from "./format";
+import { getFaith } from "./ikhtiar-server";
 import type { AmalanKind, AmalanMode, AmalanReport } from "./amalan";
 
 export const AMALAN_POINTS = 2;
 export const AMALAN_POINT_TIMES = 3;
 
-/** Mode isi permainan (SQL 101). null = belum memilih (atau SQL belum dijalankan). */
-export const getAmalanMode = cache(async (): Promise<AmalanMode | null> => {
-  if (isDemoMode) return null;
-  const { user } = await getMe();
-  if (!user) return null;
-  const supabase = await createClient();
-  const { data, error } = await supabase.from("profiles").select("amalan_mode").eq("id", user.id).maybeSingle();
-  if (error) return null;
-  const m = (data as { amalan_mode?: string } | null)?.amalan_mode;
-  return m === "islam" || m === "umum" ? m : null;
+/** Isi permainan mengikuti pilihan agama di Ikhtiar Langit. Belum memilih = Islam (Ridha, 26 Des 2026). */
+export const getAmalanMode = cache(async (): Promise<AmalanMode> => {
+  const f = await getFaith();
+  return !f || f === "islam" ? "islam" : "umum";
 });
 
+/** Poin Amalan Baik: hanya 3 yang pertama setiap hari, dipakai bersama oleh permainan dan penghitung. */
+export async function claimAmalanPoints(): Promise<number> {
+  const supabase = await createClient();
+  const day = todayJakarta();
+  const { data } = await supabase.from("game_claims").select("kind").eq("day", day).like("kind", "amalan_%");
+  const taken = new Set((data ?? []).map((r) => r.kind as string));
+  const n = Array.from({ length: AMALAN_POINT_TIMES }, (_, i) => i + 1).find((x) => !taken.has(`amalan_${x}`));
+  if (!n) return 0;
+  const { error } = await supabase.from("game_claims").insert({ kind: `amalan_${n}`, points: AMALAN_POINTS, day });
+  return error ? 0 : AMALAN_POINTS;
+}
+
 export type AmalanState = {
-  mode: AmalanMode | null;
+  mode: AmalanMode;
   /** false = SQL 100 belum dijalankan: game tetap bisa dimainkan, hasil tidak disimpan. */
   ready: boolean;
   /** Plus/Pro/Trial/admin: semua jenis, permainan, level, laporan. */
   full: boolean;
   /** Batas main per hari untuk akun Gratis (null = tanpa batas). */
   limit: number | null;
+  /** Permainan hari ini (tanpa hitungan Ikhtiar Langit, supaya batas main tidak ikut habis). */
   playedToday: number;
   /** Tugas Aktivitas & rencana pribadi hari ini (belum selesai), untuk afirmasi pribadi. */
   tasks: string[];
@@ -51,14 +59,14 @@ export const getAmalanState = cache(async (): Promise<AmalanState> => {
   const today = todayJakarta();
   const from = todayJakarta(-6);
   const [logs, ws, plans] = await Promise.all([
-    supabase.from("amalan_logs").select("day, kind, said").eq("user_id", user.id).gte("day", from).lte("day", today).limit(500),
+    supabase.from("amalan_logs").select("day, kind, said, game").eq("user_id", user.id).gte("day", from).lte("day", today).limit(500),
     supabase.from("ws_tasks").select("title").eq("assignee_id", user.id).neq("status", "done").lte("due_date", today).gte("due_date", from).order("due_date", { ascending: false }).limit(5),
     supabase.from("daily_actions").select("title").eq("action_date", today).eq("done", false).limit(5),
   ]);
   const tasks = [...((ws.data ?? []) as { title: string }[]), ...((plans.data ?? []) as { title: string }[])].map((t) => t.title).filter(Boolean);
   if (logs.error) return { ...empty, tasks };
-  const rows = (logs.data ?? []) as { day: string; kind: AmalanKind; said: number }[];
-  const playedToday = rows.filter((r) => r.day === today).length;
+  const rows = (logs.data ?? []) as { day: string; kind: AmalanKind; said: number; game: string }[];
+  const playedToday = rows.filter((r) => r.day === today && r.game !== "ikhtiar").length;
   let report: AmalanReport | null = null;
   if (full) {
     const days = Array.from({ length: 7 }, (_, i) => {

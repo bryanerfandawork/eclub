@@ -5,6 +5,14 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.55.0 - 2026-12-26
+- Ikhtiar Langit (Ridha) di `/amalan`, bagian Baca & hitung, Main (Game Doa & Afirmasi), dan Pengingat. SQL `141_ikhtiar_langit.sql`: `ikhtiar_prefs`, `ikhtiar_items`, `ikhtiar_sessions`, `ikhtiar_reminders`, `ikhtiar_sent`, batas `amalan_logs` dinaikkan, 3 baris paket.
+- Penghitung bertahap yang bisa dijeda (disimpan di HP setiap ketukan, lalu di akun), kartu berubah warna, kalimat penutup bergantian dari Al-Qur'an dan hadis.
+- Pengingat waktu sholat, jam bacaan sendiri, dan hitungan yang belum selesai lewat jadwal 5 menit yang sudah ada.
+- Pilihan agama (Islam, Kristen, Katolik, Hindu, Buddha, Khonghucu, umum) menggantikan pertanyaan mode di awal permainan. Data pribadi, tanpa akses admin.
+- Saran bacaan di halaman mimpi dan tantangan. Menu Ikhtiar Langit di semua tampilan.
+- Perbaikan: klaim poin `amalan_1` sampai `amalan_3` ditolak aturan SQL 082 karena memuat angka, jadi poin Doa & Afirmasi tidak pernah masuk. Diperbaiki di SQL 141.
+
 ## 0.54.1 - 2026-12-25
 - Keamanan: modal (HPP), resep, SKU, dan batas stok produk tidak lagi terbaca umum lewat API. SQL `140_hpp_tertutup.sql`: etalase membaca view `shop_products_public`; `shop_products` dan `shop_orders` hanya untuk pemilik, tim, dan admin. Merge dulu, baru jalankan SQL.
 

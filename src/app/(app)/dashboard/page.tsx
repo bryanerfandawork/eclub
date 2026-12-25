@@ -144,8 +144,8 @@ export default async function DashboardPage() {
                 <Link href="/amalan" className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-gold to-[#E8B954] px-4 py-3 text-brand-deep shadow-lift">
                   <span className="text-2xl">🤲</span>
                   <span className="flex-1 text-sm">
-                    <b className="block text-base">{amalanMode === "umum" ? "Main Afirmasi" : "Main Doa & Afirmasi"}</b>
-                    Ucapkan {amalanMode === "umum" ? "kalimat positif" : "dzikir atau afirmasi"}, {a.name} ikut melompat.
+                    <b className="block text-base">Ikhtiar Langit</b>
+                    {amalanMode === "umum" ? `Doa dan kalimat baik, ditemani ${a.name}.` : `Dzikir, shalawat, dan doa, ditemani ${a.name}.`}
                   </span>
                   <ArrowRight className="h-5 w-5 shrink-0" />
                 </Link>

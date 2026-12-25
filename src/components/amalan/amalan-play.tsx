@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from
 import { Hand, Lock, Mic, MicOff, Play, Sparkles } from "lucide-react";
 import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
 import { toast } from "@/components/toast";
-import { saveAmalan, setAmalanMode } from "@/app/actions/amalan";
+import { saveAmalan } from "@/app/actions/amalan";
 import type { AvatarConfig } from "@/lib/avatar";
 import { hourJakarta, skyOf } from "@/lib/avatar";
 import {
@@ -37,7 +37,8 @@ import { useSpeech } from "./use-speech";
 
 type Props = {
   a: AvatarConfig;
-  mode: AmalanMode | null;
+  /** Mengikuti pilihan agama di Ikhtiar Langit. */
+  mode: AmalanMode;
   first: string;
   full: boolean;
   limit: number | null;
@@ -51,7 +52,6 @@ type Props = {
 
 const pick = (l: string[]) => l[Math.floor(Math.random() * l.length)];
 
-const MODE_KEY = "eclub_amalan_mode";
 const INPUT_KEY = "eclub_amalan_input";
 
 function speechOk() {
@@ -108,30 +108,8 @@ function GamePreview({ a, game, level }: { a: AvatarConfig; game: GameKey; level
   );
 }
 
-/** Pertanyaan sekali di awal: isi permainan sesuai keyakinan (Ridha, 20 Des 2026). */
-function ModeAsk({ onPick }: { onPick: (m: AmalanMode) => void }) {
-  return (
-    <section className="rounded-3xl bg-white p-5 ring-1 ring-line">
-      <p className="text-lg font-bold text-ink">Sebelum mulai, pilih isi permainannya</p>
-      <p className="mt-1 text-sm text-muted">Bisa diganti kapan saja.</p>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        <button type="button" onClick={() => onPick("islam")} className="rounded-2xl bg-paper p-4 text-left ring-1 ring-line hover:ring-brand/40">
-          <span className="text-2xl">📿</span>
-          <b className="mt-1 block text-ink">Dzikir, doa & afirmasi</b>
-          <span className="text-sm text-muted">Untuk muslim: Subhanallah, Alhamdulillah, doa harian, dan afirmasi positif.</span>
-        </button>
-        <button type="button" onClick={() => onPick("umum")} className="rounded-2xl bg-paper p-4 text-left ring-1 ring-line hover:ring-brand/40">
-          <span className="text-2xl">💪</span>
-          <b className="mt-1 block text-ink">Afirmasi positif saja</b>
-          <span className="text-sm text-muted">Untuk semua keyakinan: kalimat penyemangat seperti &ldquo;Aku bisa&rdquo; dan &ldquo;Aku layak bahagia&rdquo;.</span>
-        </button>
-      </div>
-    </section>
-  );
-}
-
 export function AmalanPlay(p: Props) {
-  const [mode, setMode] = useState<AmalanMode | null>(p.mode);
+  const mode = p.mode;
   const [kind, setKind] = useState<AmalanKind>(p.mode === "umum" ? "afirmasi" : "dzikir");
   const [game, setGame] = useState<GameKey>("lompat");
   const [level, setLevel] = useState(1);
@@ -155,23 +133,11 @@ export function AmalanPlay(p: Props) {
     localStorage.setItem(INPUT_KEY, m);
   }, []);
 
-  // Cadangan sebelum SQL 101 / gagal simpan: pilihan mode juga diingat di HP ini.
+  // Agama diganti di atas: pilihan bacaan ikut berganti.
   useEffect(() => {
-    if (p.mode) return;
-    const m = localStorage.getItem(MODE_KEY);
-    if (m === "islam" || m === "umum") {
-      setMode(m);
-      if (m === "umum") setKind("afirmasi");
-    }
-  }, [p.mode]);
-
-  function pickMode(m: AmalanMode) {
-    setMode(m);
-    setKind(m === "umum" ? "afirmasi" : "dzikir");
+    setKind(p.mode === "umum" ? "afirmasi" : "dzikir");
     setSel(null);
-    localStorage.setItem(MODE_KEY, m);
-    void setAmalanMode(m);
-  }
+  }, [p.mode]);
 
   const items = useMemo((): AmalanItem[] => {
     if (kind === "dzikir") return DZIKIR;
@@ -206,8 +172,6 @@ export function AmalanPlay(p: Props) {
     }
     setAiBusy(false);
   }
-
-  if (!mode) return <ModeAsk onPick={pickMode} />;
 
   if (playing && sel) {
     return <PlayScreen a={p.a} first={p.first} mode={mode} input={input} setInput={setInput} item={sel} target={targetOf(sel)} game={game} level={level} onExit={() => setPlaying(false)} onSaved={() => setPlayed((n) => n + 1)} canReplay={left === null || left > 1} />;
@@ -327,10 +291,7 @@ export function AmalanPlay(p: Props) {
       </section>
 
       <p className="text-xs text-muted">
-        🔒 Suaramu tidak direkam dan tidak dikirim ke server EClub. Pengenalan suara memakai fitur bawaan HP/browser.{mode === "islam" ? " Ucapan Arab tidak dinilai, cukup diucapkan." : ""}{" "}
-        <button type="button" onClick={() => setMode(null)} className="font-semibold text-brand underline">
-          Ganti isi permainan
-        </button>
+        🔒 Suaramu tidak direkam dan tidak dikirim ke server EClub. Pengenalan suara memakai fitur bawaan HP/browser.{mode === "islam" ? " Ucapan Arab tidak dinilai, cukup diucapkan." : ""}
       </p>
 
       <Report report={p.report} full={p.full} />

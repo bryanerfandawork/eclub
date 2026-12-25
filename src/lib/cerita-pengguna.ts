@@ -238,9 +238,9 @@ export const BAB: Bab[] = [
     when: "Hari ke-16",
     title: "Hadiah: coba Plus gratis 7 hari",
     story:
-      "Karena rajin, {nama} otomatis ditawari Trial Plus. Paginya disambut Layar Mulai Hari dengan hadiah kejutan. Ia mencoba Game Doa & Afirmasi: setiap mengucap Alhamdulillah, Tumbu ikut melompat. Di angkot yang ramai, ia cukup mengetuk tasbih digital. Tantangan sholatnya juga selesai: evaluasi menunjukkan Ashar paling sering terlewat, dan satu ketukan menjadikannya kebiasaan tetap. Ia langsung menulis tantangan sendiri, \"Kurangi minuman manis 30 hari\". Seluruh peta perjalanan terbuka, dan Tumbu memakai peci dari Toko Avatar yang ditukar dengan poin.",
+      "Karena rajin, {nama} otomatis ditawari Trial Plus. Paginya disambut Layar Mulai Hari dengan hadiah kejutan. Setiap selesai sholat, HP-nya mengingatkan dan Ikhtiar Langit langsung terbuka: 33x, 33x, 33x, kartunya berubah hijau. Shalawat 1.000x ia cicil di sela membungkus pesanan, dan hitungannya tidak hilang. Ia juga mencoba Game Doa & Afirmasi: setiap mengucap Alhamdulillah, Tumbu ikut melompat. Di angkot yang ramai, ia cukup mengetuk tasbih digital. Tantangan sholatnya juga selesai: evaluasi menunjukkan Ashar paling sering terlewat, dan satu ketukan menjadikannya kebiasaan tetap. Ia langsung menulis tantangan sendiri, \"Kurangi minuman manis 30 hari\". Seluruh peta perjalanan terbuka, dan Tumbu memakai peci dari Toko Avatar yang ditukar dengan poin.",
     thought: "Ya ampun, dzikir pagi jadi nggak kerasa. Anakku juga ikut main.",
-    features: ["Layar Mulai Hari", "Game Doa & Afirmasi", "Evaluasi & laporan tantangan", "Tulis tantangan sendiri", "Toko Avatar & gerakan", "Musim tiap 3 bulan"],
+    features: ["Layar Mulai Hari", "Ikhtiar Langit", "Pengingat sholat, doa & dzikir", "Game Doa & Afirmasi", "Evaluasi & laporan tantangan", "Tulis tantangan sendiri", "Toko Avatar & gerakan", "Musim tiap 3 bulan"],
     shots: [
       { src: "startday", cap: "Layar Mulai Hari" },
       { src: "tasbih", cap: "Game Doa & Afirmasi" },

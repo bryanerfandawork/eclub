@@ -11,6 +11,7 @@ import { getChallenge, getChallengeLimits, getChallenges, getReviewAccess, getRe
 import { FEELS, addDays, dateLong, describe, durLabel, fmtVal, progressOf, scheduled } from "@/lib/challenge";
 import { tanggalPanjang, todayJakarta } from "@/lib/format";
 import { getAccount, isAdmin } from "@/lib/plans";
+import { IkhtiarCard } from "@/components/ikhtiar/recommend-card";
 
 export const metadata = { title: "Tantangan" };
 
@@ -97,6 +98,8 @@ export default async function TantanganDetailPage({ params }: { params: Promise<
       {live && st.remindReady && (
         <RemindCard id={c.id} c={{ tpl: c.tpl, kind: c.kind, at_hour: c.at_hour, slots: c.slots }} remind={c.remind ?? {}} info={{ place: st.place, ready: true, push: st.push, max: lim.remind }} />
       )}
+
+      {live && <IkhtiarCard cat={c.category} what="tantangan" />}
 
       {live && (
         <section className="card p-5">

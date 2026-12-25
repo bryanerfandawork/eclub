@@ -1,0 +1,193 @@
+import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { placesOf } from "./challenge-remind";
+import { todayJakarta } from "./format";
+import { chainOf, inFaith, isFaith, type Faith, isFreeSet, readingOf, rib, sum, type Session } from "./ikhtiar";
+import { clock, localNow, prayerTimes, type PrayerKey } from "./prayer";
+import { sendPushToSubs, type PushPayload } from "./push";
+
+type Sub = { id: string; user_id: string; endpoint: string; p256dh: string; auth: string };
+type Rem = { id: string; user_id: string; set_key: string; title: string; times: string[]; created_at: string };
+type Due = { uid: string; day: string; k: string; msg: PushPayload };
+const chunk = <T,>(a: T[], n: number) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
+const WIB = 420;
+/** Pengingat dianggap baru tiba paling lama 15 menit lalu (jadwal berjalan tiap 5 menit). */
+const FRESH = 15;
+const SLOT_NAME: Record<PrayerKey, string> = { subuh: "Subuh", dzuhur: "Dzuhur", ashar: "Ashar", maghrib: "Maghrib", isya: "Isya" };
+const PRAY = ["Sesudah sholat, dzikir 33x menunggumu.", "Tarik napas, ambil wudhu, lalu lanjut lagi nanti.", "Sebentar saja, dan hati jadi lebih ringan.", "Pekerjaan bisa menunggu. Yuk sholat dulu."];
+const SOFT = ["Sebentar saja, hati jadi lebih tenang.", "Pelan-pelan saja, yang penting rutin.", "Yuk berhenti sebentar untuk ikhtiar langit."];
+
+/** Baca semua baris, 1.000 per halaman. null = tabel belum ada (SQL 141 belum dijalankan). */
+async function all<T>(page: (from: number, to: number) => PromiseLike<{ data: unknown; error: unknown }>): Promise<T[] | null> {
+  const out: T[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await page(from, from + 999);
+    if (error) return null;
+    const rows = (data ?? []) as T[];
+    out.push(...rows);
+    if (rows.length < 1000) return out;
+  }
+}
+
+/** Batas pengingat bacaan tiap anggota menurut paketnya (Admin > Paket). null = tanpa batas. */
+async function limitsOf(admin: SupabaseClient, ids: string[]) {
+  const { data: f } = await admin.from("plan_features").select("free_limit, plus_limit").eq("key", "ikhtiar_remind").maybeSingle();
+  const lim = (f ?? { free_limit: 1, plus_limit: null }) as { free_limit: number | null; plus_limit: number | null };
+  const out = new Map<string, number | null>();
+  for (const part of chunk(ids, 200)) {
+    const { data } = await admin.from("profiles").select("id, plan, plan_expires_at, role").in("id", part);
+    for (const p of (data ?? []) as { id: string; plan: string | null; plan_expires_at: string | null; role: string | null }[]) {
+      const staff = p.role === "admin" || p.role === "super_admin";
+      const plus = p.plan === "plus" && (!p.plan_expires_at || Date.parse(p.plan_expires_at) > Date.now());
+      out.set(p.id, staff ? null : plus ? lim.plus_limit : lim.free_limit);
+    }
+  }
+  return out;
+}
+
+/** Agama yang dipilih tiap anggota, supaya bacaan agama lain tidak ikut diingatkan. */
+async function faithsOf(admin: SupabaseClient, ids: string[]) {
+  const out = new Map<string, Faith>();
+  for (const part of chunk(ids, 200)) {
+    const { data } = await admin.from("ikhtiar_prefs").select("user_id, faith").in("user_id", part);
+    for (const p of data ?? []) if (isFaith(p.faith)) out.set(p.user_id as string, p.faith);
+  }
+  return out;
+}
+
+/** Waktu sholat. Yang sudah diingatkan lewat Tantangan sholat dilewati supaya tidak dobel. */
+async function prayDue(admin: SupabaseClient, now: number): Promise<Due[]> {
+  const rows = await all<{ user_id: string }>((a, b) => admin.from("ikhtiar_prefs").select("user_id").eq("pray_on", true).or("faith.is.null,faith.eq.islam").order("user_id").range(a, b));
+  if (!rows?.length) return [];
+  const places = await placesOf(admin, rows.map((r) => r.user_id));
+  const due: Due[] = [];
+  for (const { user_id: uid } of rows) {
+    const p = places.get(uid);
+    if (!p) continue;
+    const { day, min } = localNow(p.tz, now);
+    const t = prayerTimes(day, p);
+    const hit = t && (Object.entries(t) as [PrayerKey, number][]).find(([, m]) => min >= m && min - m < FRESH);
+    if (!hit) continue;
+    const [k, m] = hit;
+    due.push({ uid, day, k: `sholat:${k}`, msg: { title: `🕌 Waktu ${SLOT_NAME[k]}, ${clock(m)}`, body: PRAY[(Math.floor(now / 86_400_000) + m) % PRAY.length], url: `/amalan?sholat=${k}`, tag: "sholat", ttl: 2700, urgent: true } });
+  }
+  if (!due.length) return [];
+  const already = new Set<string>();
+  for (const part of chunk(due.map((d) => d.uid), 200)) {
+    const { data } = await admin.from("challenges").select("user_id").eq("status", "active").in("tpl", ["sholat5", "jamaah"]).contains("remind", { on: true }).in("user_id", part);
+    for (const c of data ?? []) already.add(c.user_id as string);
+  }
+  return due.filter((d) => !already.has(d.uid));
+}
+
+/** Doa, dzikir, afirmasi pada jam pilihan sendiri. Diam bila hari itu sudah selesai. */
+async function timesDue(admin: SupabaseClient, now: number): Promise<Due[]> {
+  const rows = await all<Rem>((a, b) => admin.from("ikhtiar_reminders").select("id, user_id, set_key, title, times, created_at").eq("enabled", true).order("id").range(a, b));
+  if (!rows?.length) return [];
+  const users = [...new Set(rows.map((r) => r.user_id))];
+  const [places, limits, faiths] = await Promise.all([placesOf(admin, users), limitsOf(admin, users), faithsOf(admin, users)]);
+  const due: (Due & { set_key: string })[] = [];
+  for (const uid of users) {
+    const { day, min } = localNow(places.get(uid)?.tz ?? WIB, now);
+    const max = limits.has(uid) ? limits.get(uid)! : 1;
+    const mine = rows.filter((r) => r.user_id === uid).sort((a, b) => a.created_at.localeCompare(b.created_at)).slice(0, max ?? undefined);
+    for (const r of mine) {
+      if (!inFaith(faiths.get(uid) ?? null, r.set_key)) continue;
+      const t = (max === null ? r.times : r.times.slice(0, 1)).find((x) => {
+        const at = Number(x.slice(0, 2)) * 60 + Number(x.slice(3));
+        return min >= at && min - at < FRESH;
+      });
+      if (!t) continue;
+      const af = r.set_key === "afirmasi";
+      const key = r.set_key.slice(2);
+      const when = af ? null : (r.set_key.startsWith("c:") ? chainOf(key)?.sub : readingOf(key)?.when);
+      // Penghitung terkunci untuk paket Gratis: dibuka bagian bacaannya saja.
+      const url = af ? "/amalan?tab=main" : max !== null && !isFreeSet(r.set_key) && r.set_key.startsWith("r:") ? `/amalan?baca=${key}` : `/amalan?buka=${encodeURIComponent(r.set_key)}`;
+      due.push({ uid, day, set_key: r.set_key, k: `r:${r.id}:${t}`, msg: { title: `🤲 ${r.title}`, body: when || SOFT[(Math.floor(now / 86_400_000) + min) % SOFT.length], url, tag: `ikhtiar-${r.id}`, ttl: 2 * 3600 } });
+    }
+  }
+  if (!due.length) return [];
+  const done = new Set<string>();
+  const today = todayJakarta();
+  for (const part of chunk([...new Set(due.map((d) => d.uid))], 200)) {
+    const [s, a] = await Promise.all([
+      admin.from("ikhtiar_sessions").select("user_id, set_key").eq("status", "done").eq("day", today).in("user_id", part).limit(1000),
+      admin.from("amalan_logs").select("user_id").eq("kind", "afirmasi").eq("day", today).in("user_id", part).limit(1000),
+    ]);
+    for (const x of s.data ?? []) done.add(`${x.user_id}|${x.set_key}`);
+    for (const x of a.data ?? []) done.add(`${x.user_id}|afirmasi`);
+  }
+  return due.filter((d) => !done.has(`${d.uid}|${d.set_key}`));
+}
+
+/** Hitungan yang dijeda. Sekali sehari per orang, paling lama 3 hari, hanya jam 08.00 sampai 21.00. */
+async function pausedDue(admin: SupabaseClient, now: number): Promise<Due[]> {
+  const iso = (ms: number) => new Date(now - ms).toISOString();
+  const H = 3600_000;
+  const rows = await all<Session & { user_id: string }>((a, b) => admin.from("ikhtiar_sessions").select("id, user_id, set_key, slot, day, steps, status, updated_at").eq("status", "open").lt("updated_at", iso(H / 2)).gt("updated_at", iso(72 * H)).order("updated_at", { ascending: false }).range(a, b));
+  if (!rows?.length) return [];
+  const users = [...new Set(rows.map((r) => r.user_id))];
+  const [places, faiths] = await Promise.all([placesOf(admin, users), faithsOf(admin, users)]);
+  const own = new Map<string, string>();
+  for (const part of chunk(rows.filter((r) => r.set_key.startsWith("i:")).map((r) => r.set_key.slice(2)), 200)) {
+    const { data } = await admin.from("ikhtiar_items").select("id, title").in("id", part);
+    for (const i of data ?? []) own.set(i.id as string, i.title as string);
+  }
+  const seen = new Set<string>();
+  const due: Due[] = [];
+  for (const s of rows) {
+    if (seen.has(s.user_id) || !inFaith(faiths.get(s.user_id) ?? null, s.set_key)) continue;
+    const { day, min } = localNow(places.get(s.user_id)?.tz ?? WIB, now);
+    if (min < 8 * 60 || min >= 21 * 60) continue;
+    // Dzikir sesudah sholat hanya diingatkan di hari yang sama. Bacaan lain setelah 2 jam.
+    if (s.slot ? s.day !== day : Date.parse(s.updated_at) > now - 2 * H) continue;
+    const [c, n] = [sum(s.steps, "c"), sum(s.steps, "n")];
+    const key = s.set_key.slice(2);
+    const r = readingOf(key);
+    const title = s.set_key.startsWith("c:") ? chainOf(key)?.title : s.set_key.startsWith("i:") ? own.get(key) : r && (r.name ?? r.latin);
+    if (!title || !c || c >= n) continue;
+    seen.add(s.user_id);
+    const url = s.slot ? `/amalan?sholat=${s.slot}` : `/amalan?buka=${encodeURIComponent(s.set_key)}`;
+    due.push({ uid: s.user_id, day, k: "lanjut", msg: { title: `📿 Sisa ${rib(n - c)} lagi`, body: `${title.slice(0, 60)}: sudah ${rib(c)} dari ${rib(n)}. Yuk dituntaskan, hitungannya masih tersimpan.`, url, tag: "ikhtiar-lanjut", ttl: 4 * 3600 } });
+  }
+  return due;
+}
+
+/**
+ * Pengingat Ikhtiar Langit, dipanggil tiap 5 menit (api/cron/acara). Dicatat dulu di ikhtiar_sent baru dikirim,
+ * jadi tidak pernah dobel. Isi notifikasi tidak menyebut agama anggota di tempat lain selain HP-nya sendiri.
+ */
+export async function sendIkhtiarReminders(admin: SupabaseClient, now = Date.now()): Promise<number> {
+  const due = (await Promise.all([prayDue(admin, now), timesDue(admin, now), pausedDue(admin, now)])).flat();
+  if (!due.length) return 0;
+  const users = [...new Set(due.map((d) => d.uid))];
+  const subs = new Map<string, Sub[]>();
+  const sent = new Set<string>();
+  const from = new Date(now - 2 * 86_400_000).toISOString().slice(0, 10);
+  await Promise.all(
+    chunk(users, 200).map(async (ids) => {
+      const [s, k] = await Promise.all([
+        admin.from("push_subscriptions").select("id, user_id, endpoint, p256dh, auth").in("user_id", ids),
+        admin.from("ikhtiar_sent").select("user_id, day, k").gte("day", from).in("user_id", ids).limit(5000),
+      ]);
+      for (const x of (s.data ?? []) as Sub[]) subs.set(x.user_id, [...(subs.get(x.user_id) ?? []), x]);
+      for (const x of k.data ?? []) sent.add(`${x.user_id}|${x.day}|${x.k}`);
+    }),
+  );
+  const fresh = due.filter((d) => subs.has(d.uid) && !sent.has(`${d.uid}|${d.day}|${d.k}`));
+  let pushed = 0;
+  const started = Date.now();
+  for (const part of chunk(fresh, 25)) {
+    if (Date.now() - started > 15_000) break;
+    const { data, error } = await admin
+      .from("ikhtiar_sent")
+      .upsert(part.map((d) => ({ user_id: d.uid, day: d.day, k: d.k })), { onConflict: "user_id,day,k", ignoreDuplicates: true })
+      .select("user_id, k");
+    if (error) return pushed;
+    const ok = new Set((data ?? []).map((x) => `${x.user_id}|${x.k}`));
+    const n = await Promise.all(part.filter((d) => ok.has(`${d.uid}|${d.k}`)).map((d) => sendPushToSubs(admin, subs.get(d.uid)!, d.msg).catch(() => 0)));
+    pushed += n.reduce((a, b) => a + b, 0);
+  }
+  await admin.from("ikhtiar_sent").delete().lt("day", todayJakarta(-5));
+  return pushed;
+}

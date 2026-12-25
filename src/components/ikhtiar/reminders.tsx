@@ -1,0 +1,174 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { Bell, Lock, Plus, Trash2, X } from "lucide-react";
+import { deleteIkhtiarReminder, saveIkhtiarReminder, savePrayOn } from "@/app/actions/ikhtiar";
+import { PrayerPlace } from "@/components/challenge/remind-box";
+import { askConfirm } from "@/components/confirm";
+import { toast } from "@/components/toast";
+import { chainsOf, readingsOf, setTitle, titleOf, type Faith } from "@/lib/ikhtiar";
+import type { IkhtiarLimits, IkhtiarState } from "@/lib/ikhtiar-server";
+
+const LOST = { ok: false, error: "Koneksi terputus. Coba lagi." };
+
+function Switch({ on, disabled, onClick, label }: { on: boolean; disabled?: boolean; onClick: () => void; label: string }) {
+  return (
+    <button type="button" data-no-busy role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={onClick} className={`relative h-7 w-12 shrink-0 rounded-full transition disabled:opacity-60 ${on ? "bg-brand" : "bg-line"}`}>
+      <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${on ? "left-6" : "left-1"}`} />
+    </button>
+  );
+}
+
+/** Pengingat waktu sholat (semua paket) + pengingat doa, dzikir, afirmasi pada jam pilihan sendiri. */
+export function Reminders({ st, limits, faith, pick }: { st: IkhtiarState; limits: IkhtiarLimits; faith: Faith; pick: string | null }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [pray, setPray] = useState(st.prayOn);
+  const had = pick ? st.reminders.find((r) => r.set_key === pick) : undefined;
+  const [key, setKey] = useState<string | null>(pick);
+  const [times, setTimes] = useState<string[]>(had?.times ?? ["05:30"]);
+  const active = st.reminders.filter((r) => r.enabled).length;
+  const isNew = !st.reminders.some((r) => r.set_key === key);
+  const full = limits.remind !== null && active >= limits.remind;
+
+  const run = (f: () => Promise<{ ok: boolean; error?: string }>, word: string, after?: () => void) =>
+    start(async () => {
+      const r = await f().catch(() => LOST);
+      if (!r.ok) return toast(r.error ?? "Belum tersimpan. Coba lagi.", "error");
+      after?.();
+      toast(word);
+      router.refresh();
+    });
+
+  return (
+    <div className="space-y-5">
+      {!st.push && (
+        <Link href="/aktifkan-notifikasi?next=/amalan?tab=pengingat" className="block rounded-2xl border border-gold/50 bg-gold-soft/50 px-4 py-3 text-sm font-semibold text-heading">
+          🔔 Notifikasi HP belum menyala. Nyalakan dulu supaya pengingat bisa masuk ›
+        </Link>
+      )}
+
+      {faith === "islam" && (
+        <section className="card p-5">
+          <div className="flex items-center gap-3">
+            <Bell className={`h-5 w-5 shrink-0 ${pray ? "text-brand" : "text-muted"}`} />
+            <div className="min-w-0 flex-1">
+              <b className="block text-heading">Ingatkan setiap waktu sholat</b>
+              <span className="text-xs text-muted">5 kali sehari sesuai lokasimu. Tekan notifikasinya, dzikir sesudah sholat langsung terbuka.</span>
+            </div>
+            <Switch
+              on={pray}
+              disabled={pending}
+              label="Ingatkan setiap waktu sholat"
+              onClick={() => {
+                const next = !pray;
+                setPray(next);
+                start(async () => {
+                  const r = await savePrayOn(next).catch(() => LOST);
+                  if (!r.ok) {
+                    setPray(!next);
+                    return toast(r.error ?? "Belum tersimpan. Coba lagi.", "error");
+                  }
+                  toast(next ? "Pengingat sholat dinyalakan 🔔" : "Pengingat sholat dimatikan.");
+                  router.refresh();
+                });
+              }}
+            />
+          </div>
+          {pray && (
+            <div className="mt-4 border-t border-line pt-4">
+              <PrayerPlace place={st.place} />
+              {!st.place && <p className="mt-2 text-xs font-semibold text-brand">Pilih lokasi dulu supaya jam sholatnya tepat.</p>}
+            </div>
+          )}
+        </section>
+      )}
+
+      <section className="card p-5">
+        <h2 className="font-bold text-heading">Pengingat doa, dzikir, dan afirmasi</h2>
+        <p className="mt-0.5 text-sm text-muted">Pilih bacaannya dan jamnya. Diam sendiri kalau hari itu sudah selesai.</p>
+        <ul className="mt-3 divide-y divide-line">
+          {st.reminders.map((r) => (
+            <li key={r.id} className="flex items-center gap-2 py-3">
+              <button type="button" data-no-busy onClick={() => { setKey(r.set_key); setTimes(r.times); }} className="min-w-0 flex-1 text-left">
+                <b className="line-clamp-1 text-sm text-heading">{setTitle(r.set_key, st.own) ?? r.title}</b>
+                <span className="text-xs text-muted">{r.times.map((t) => t.replace(":", ".")).join(" · ")}. Tekan untuk mengubah.</span>
+              </button>
+              <button
+                type="button"
+                data-no-busy
+                aria-label={`Hapus pengingat ${r.title}`}
+                onClick={async () => (await askConfirm(`Yakin hapus pengingat "${r.title}"?`)) && run(() => deleteIkhtiarReminder(r.id), "Pengingat dihapus.", () => key === r.set_key && setKey(null))}
+                className="grid h-10 w-10 place-items-center text-muted"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+              <Switch on={r.enabled} disabled={pending} label={`Pengingat ${r.title}`} onClick={() => run(() => saveIkhtiarReminder({ set_key: r.set_key, times: r.times, enabled: !r.enabled }), r.enabled ? "Pengingat dimatikan." : "Pengingat dinyalakan 🔔")} />
+            </li>
+          ))}
+        </ul>
+
+        {key && !(isNew && full) ? (
+          <div className="mt-3 space-y-3 rounded-2xl bg-paper p-4">
+            <label className="block">
+              <span className="label">Bacaan</span>
+              <select className="input" value={key} onChange={(e) => setKey(e.target.value)}>
+                <option value="afirmasi">Afirmasi</option>
+                <optgroup label="Rangkaian">
+                  {chainsOf(faith).filter((c) => !c.sholat).map((c) => <option key={c.key} value={`c:${c.key}`}>{c.title}</option>)}
+                </optgroup>
+                {st.own.length > 0 && (
+                  <optgroup label="Bacaanku sendiri">
+                    {st.own.map((i) => <option key={i.id} value={`i:${i.id}`}>{i.title}</option>)}
+                  </optgroup>
+                )}
+                <optgroup label="Semua bacaan">
+                  {readingsOf(faith).map((r) => <option key={r.key} value={`r:${r.key}`}>{titleOf(r).slice(0, 60)}</option>)}
+                </optgroup>
+              </select>
+            </label>
+            <div>
+              <span className="label">Jam berapa?</span>
+              <div className="flex flex-wrap items-center gap-2">
+                {times.map((t, i) => (
+                  <span key={i} className="flex items-center gap-1">
+                    <input type="time" value={t} aria-label={`Jam pengingat ${i + 1}`} onChange={(e) => setTimes(times.map((x, n) => (n === i ? e.target.value : x)))} className="input !w-36 text-lg font-bold" />
+                    {times.length > 1 && (
+                      <button type="button" data-no-busy aria-label="Hapus jam ini" onClick={() => setTimes(times.filter((_, n) => n !== i))} className="grid h-9 w-9 place-items-center text-muted">
+                        <X className="h-4 w-4" />
+                      </button>
+                    )}
+                  </span>
+                ))}
+                {times.length < limits.times && (
+                  <button type="button" data-no-busy onClick={() => setTimes([...times, ["17:00", "20:30", "12:30"].find((x) => !times.includes(x))!])} className="flex items-center gap-1 text-sm font-semibold text-brand">
+                    <Plus className="h-4 w-4" /> Tambah jam
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <button type="button" data-no-busy disabled={pending || times.some((t) => !t)} onClick={() => run(() => saveIkhtiarReminder({ set_key: key, times, enabled: true }), "Pengingat disimpan 🔔", () => setKey(null))} className="btn-primary flex-1 disabled:opacity-50">
+                Simpan pengingat
+              </button>
+              <button type="button" data-no-busy onClick={() => setKey(null)} className="btn-ghost">
+                Batal
+              </button>
+            </div>
+          </div>
+        ) : full ? (
+          <Link href="/fitur-plus" className="mt-2 flex items-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm ring-1 ring-gold/50">
+            <Lock className="h-4 w-4 text-gold" /> <span className="flex-1">Paketmu memuat {limits.remind} pengingat bacaan.</span> <b className="text-brand">Plus: tanpa batas</b>
+          </Link>
+        ) : (
+          <button type="button" data-no-busy onClick={() => { setKey(faith === "islam" ? "c:dzikir_pagi" : `c:${chainsOf(faith)[0].key}`); setTimes(["05:30"]); }} className="btn-ghost mt-2 w-full">
+            <Plus className="h-4 w-4" /> Tambah pengingat
+          </button>
+        )}
+        <p className="mt-3 text-xs text-muted">Hitungan yang belum selesai juga diingatkan sekali sehari, paling lama 3 hari, supaya bisa kamu tuntaskan.</p>
+      </section>
+    </div>
+  );
+}

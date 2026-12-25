@@ -5,6 +5,7 @@ import { syncCalendar } from "@/lib/calendar";
 import { remindBase, timeRange, type Agenda } from "@/lib/agenda-shared";
 import { sendMorningBriefs } from "@/lib/wa-morning";
 import { sendChallengeReminders } from "@/lib/challenge-remind";
+import { sendIkhtiarReminders } from "@/lib/ikhtiar-remind";
 import { flushBizOutbox } from "@/lib/biz-outbox";
 import { sendReminders } from "@/lib/reminder-send";
 
@@ -47,6 +48,13 @@ export async function GET(request: Request) {
     challenges = await sendChallengeReminders(admin);
   } catch (e) {
     console.error("pengingat tantangan", e);
+  }
+  // Ikhtiar Langit (SQL 141): waktu sholat, jam bacaan pilihan sendiri, dan hitungan yang belum selesai.
+  let ikhtiar = 0;
+  try {
+    ikhtiar = await sendIkhtiarReminders(admin);
+  } catch (e) {
+    console.error("pengingat ikhtiar", e);
   }
 
   // Acara yang mulai antara 20 menit lalu s.d. 8 hari lagi (pengingat terjauh = 1 minggu; acara sepanjang hari +7 jam).
@@ -181,5 +189,5 @@ export async function GET(request: Request) {
   } catch (e) {
     console.error("biz outbox", e);
   }
-  return NextResponse.json({ ok: true, due: due.length, pushed, synced, briefs, timers, biz, shifts, challenges, reminders });
+  return NextResponse.json({ ok: true, due: due.length, pushed, synced, briefs, timers, biz, shifts, challenges, ikhtiar, reminders });
 }

@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.54.1";
+export const APP_VERSION = "0.55.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,20 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.55.0",
+    date: "2026-12-26",
+    title: "Ikhtiar Langit: dzikir, shalawat, dan doa",
+    points: [
+      "Ikhtiar Langit: hitung Subhanallah, Alhamdulillah, dan Allahu Akbar 33x sesudah sholat, lalu ditutup tahlil. Kartunya berubah warna setiap selesai.",
+      "Lebih dari 60 dzikir, shalawat, dan doa lengkap dengan arti, waktu membaca, jumlah, dan sumbernya, termasuk shalawat 1.000x, Nariyah, dan Munjiyat.",
+      "Hitungan bisa dijeda. Halaman ditutup pun hitungannya tetap ada, dan HP mengingatkan untuk menyelesaikannya.",
+      "Pengingat setiap waktu sholat sesuai kotamu, dan pengingat doa, dzikir, atau afirmasi di jam pilihanmu.",
+      "Bacaan untuk Kristen, Katolik, Hindu, Buddha, Khonghucu, dan umum. Pilihan agama hanya terlihat olehmu.",
+      "Halaman mimpi dan tantangan memberi saran bacaan yang cocok.",
+      "Poin dari Doa & Afirmasi sekarang benar-benar masuk.",
+    ],
+  },
   {
     version: "0.54.1",
     date: "2026-12-25",
