@@ -24,6 +24,7 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "Teman Tumbuh: avatar yang ikut senang tiap laporan" },
       { name: "Peta Perjalanan bergambar dari mimpi Anda" },
       { name: "Misi harian, poin, level & perisai api" },
+      { name: "Ikhtiar Langit: hitung dzikir, shalawat & doa, enam agama" },
       { name: "Game Doa & Afirmasi: ucap, avatar ikut bermain", feature: "amalan_game" },
       { name: "Hadiah ulang tahun: ucapan WA + kode diskon tahunan" },
       { name: "Dandani avatar & buka seluruh peta", feature: "avatar_game" },

@@ -593,7 +593,7 @@ export default async function FiturLengkap() {
                 <p className="mt-2 text-3xl font-bold">Plus</p>
               )}
               <ul className="mt-5 space-y-2 text-sm">
-                {["Semua fitur Gratis tanpa batas", "Beberapa tantangan sekaligus, lama bebas + laporan PDF", `Aktivitas bersama tim hingga ${teamY} anggota`, "Checklist + bukti, ACC atasan, laporan PDF/PPT", "Bisnisku: kasir, stok, produksi, gaji, pajak", "Keuangan lengkap + laporan PDF/Excel", "Teman Tumbuh penuh + Game Doa & Afirmasi", "Acara, Google Calendar, Linimasa, CV", "Backup otomatis ke Google Drive"].map((t) => (
+                {["Semua fitur Gratis tanpa batas", "Beberapa tantangan sekaligus, lama bebas + laporan PDF", `Aktivitas bersama tim hingga ${teamY} anggota`, "Checklist + bukti, ACC atasan, laporan PDF/PPT", "Bisnisku: kasir, stok, produksi, gaji, pajak", "Keuangan lengkap + laporan PDF/Excel", "Teman Tumbuh penuh, Ikhtiar Langit lengkap + Game Doa & Afirmasi", "Acara, Google Calendar, Linimasa, CV", "Backup otomatis ke Google Drive"].map((t) => (
                   <li key={t} className="flex gap-2">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-gold" /> {t}
                   </li>

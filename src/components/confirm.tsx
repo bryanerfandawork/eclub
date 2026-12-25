@@ -20,10 +20,10 @@ type Ask = { message: string; ok?: string; /** "info" = bukan hapus (warna biasa
 const EVT = "eclub:confirm";
 const passed = new WeakSet<HTMLFormElement>();
 
-export function askConfirm(message: string, ok?: string): Promise<boolean> {
+export function askConfirm(message: string, ok?: string, tone?: string): Promise<boolean> {
   if (typeof window === "undefined") return Promise.resolve(false);
   return new Promise((resolve) => {
-    window.dispatchEvent(new CustomEvent<Ask>(EVT, { detail: { message, ok, resolve } }));
+    window.dispatchEvent(new CustomEvent<Ask>(EVT, { detail: { message, ok, tone, resolve } }));
   });
 }
 

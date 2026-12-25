@@ -54,3 +54,19 @@ export function prayerTimes(day: string, p: Pick<Place, "lat" | "lng" | "tz">): 
 /** 907 → "15.07" */
 export const clock = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}.${String(Math.round(m) % 60).padStart(2, "0")}`;
 export const zoneName = (tz: number) => (tz === 420 ? "WIB" : tz === 480 ? "WITA" : tz === 540 ? "WIT" : "waktu setempat");
+
+/** Tanggal & menit sejak tengah malam di lokasi anggota. */
+export function localNow(tz: number, now = Date.now()) {
+  const d = new Date(now + tz * 60_000);
+  return { day: d.toISOString().slice(0, 10), min: d.getUTCHours() * 60 + d.getUTCMinutes() };
+}
+
+/** Waktu sholat yang sedang berjalan (yang terakhir masuk). Sebelum Subuh = Isya kemarin, dianggap null. */
+export function currentPrayer(place: Place | null, now = Date.now()): { k: PrayerKey; at: number; ago: number } | null {
+  if (!place) return null;
+  const { day, min } = localNow(place.tz, now);
+  const t = prayerTimes(day, place);
+  if (!t) return null;
+  const list = (Object.entries(t) as [PrayerKey, number][]).filter(([, m]) => m <= min).sort((a, b) => b[1] - a[1]);
+  return list.length ? { k: list[0][0], at: list[0][1], ago: min - list[0][1] } : null;
+}

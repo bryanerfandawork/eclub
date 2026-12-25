@@ -7,7 +7,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Kebijakan Privasi"
-      updated="9 Desember 2026"
+      updated="26 Desember 2026"
       intro="EClub Indonesia (EClub) menghargai privasi Anda. Kebijakan ini menjelaskan data apa yang kami kumpulkan, untuk apa, bagaimana kami menjaganya, dan hak Anda atas data tersebut, dengan mengacu pada Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi."
       sections={[
         {
@@ -17,6 +17,7 @@ export default function PrivacyPage() {
               "Data akun: nama, email, dan kata sandi (disimpan dalam bentuk terenkripsi).",
               "Data diri: nomor WhatsApp, tanggal lahir, provinsi, dan kota/kabupaten domisili.",
               "Bila Anda memakai pengingat waktu sholat: lokasi perkiraan (dibulatkan sekitar 1 km) atau kota pilihan Anda. Hanya dipakai untuk menghitung jam dan tidak terlihat pengguna lain.",
+              "Bila Anda memilih agama di Ikhtiar Langit: pilihan itu, hitungan bacaan, dan pengingatnya. Hanya dipakai untuk menyesuaikan bacaan Anda, tidak ditampilkan kepada pengguna lain, tim, maupun di halaman admin, dan tidak dipakai untuk iklan. Memilih agama tidak wajib.",
               "Data yang Anda isi di aplikasi: mimpi, target, aksi harian, kebiasaan, jurnal syukur, catatan keuangan, produk dan HPP, jawaban tes, serta tulisan di komunitas.",
               "Data transaksi: pesanan, pembayaran, kupon, dan komisi affiliate.",
               "Data perangkat untuk notifikasi HP: alamat langganan notifikasi dari browser Anda.",

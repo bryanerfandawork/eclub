@@ -6,6 +6,8 @@ import { DeletePast } from "@/components/challenge/delete-past";
 import { getDreams } from "@/lib/data";
 import { PageHeader } from "@/components/ui";
 import { getChallengeLimits, getChallenges, getPastChallenges } from "@/lib/challenge-server";
+import { challengeFaith } from "@/lib/ikhtiar";
+import { getFaith } from "@/lib/ikhtiar-server";
 import { TEMPLATES, catOfDream, countedHabits, dateLong, steadyHabits } from "@/lib/challenge";
 import { AddHabit, HabitRow } from "@/app/(app)/rutinitas/client";
 import { getHabitsToday } from "@/lib/assistant";
@@ -17,7 +19,7 @@ export const metadata = { title: "Tantangan & kebiasaan" };
 
 /** Satu tempat untuk Tantangan (ada batas harinya, SQL 116) dan kebiasaan tetap (tanpa batas hari): berjalan, tetap, pilihan baru, riwayat. */
 export default async function TantanganPage({ searchParams }: { searchParams: Promise<{ mimpi?: string }> }) {
-  const [st, lim, past, dreams, hb, habitLimit, settings, sp] = await Promise.all([getChallenges(), getChallengeLimits(), getPastChallenges(), getDreams(), getHabitsToday(), getLimit("habits"), getSettings(), searchParams]);
+  const [faith, st, lim, past, dreams, hb, habitLimit, settings, sp] = await Promise.all([getFaith(), getChallenges(), getChallengeLimits(), getPastChallenges(), getDreams(), getHabitsToday(), getLimit("habits"), getSettings(), searchParams]);
   const dream = sp.mimpi ? (dreams.find((d) => d.id === sp.mimpi) ?? null) : null;
   const today = todayJakarta();
   const habits = steadyHabits(hb.habits, st.items);
@@ -115,7 +117,7 @@ export default async function TantanganPage({ searchParams }: { searchParams: Pr
               </span>
               <ChevronRight className="h-5 w-5 shrink-0 text-gold" />
             </Link>
-            <Suggestions active={st.items.map((c) => c.tpl).filter((x) => x !== null)} dream={dream?.id} first={dream ? catOfDream(dream) : undefined} />
+            <Suggestions active={st.items.map((c) => c.tpl).filter((x) => x !== null)} dream={dream?.id} first={dream ? catOfDream(dream) : undefined} faith={faith ? challengeFaith(faith) : null} />
           </section>
 
           {dream && steady}

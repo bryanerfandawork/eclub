@@ -22,6 +22,8 @@ import { getDreamAdvice } from "@/lib/dream-pace-server";
 import { getSharedView, myId } from "@/lib/shared-dreams";
 import { SharedDreamPage, SharedPanel } from "@/components/dreams/shared-panel";
 import { getAccount, isAdmin } from "@/lib/plans";
+import { IkhtiarCard } from "@/components/ikhtiar/recommend-card";
+import { catOfDream } from "@/lib/challenge";
 
 export default async function DreamDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ pertama?: string }> }) {
   const { id } = await params;
@@ -163,6 +165,7 @@ export default async function DreamDetailPage({ params, searchParams }: { params
           {d.status !== "achieved" && !isEmergencyDream(d.category) && (
             <SharedPanel v={shared} dreamId={d.id} me={me} canInvite={canInvite} limit={isAdmin(account.role) ? null : shareLimit} pockets={myPockets} isPro={isPro} />
           )}
+          {d.status !== "achieved" && <IkhtiarCard cat={catOfDream(d)} what="mimpi" />}
           {d.target_amount && !isShared ? (
             <section className="card p-5 lg:p-6">
               <h2 className="font-bold text-heading">Catat tabungan</h2>

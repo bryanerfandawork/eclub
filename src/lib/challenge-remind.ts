@@ -13,7 +13,7 @@ type Sub = { id: string; user_id: string; endpoint: string; p256dh: string; auth
 const chunk = <T,>(a: T[], n: number) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
 
 /** Lokasi beberapa anggota sekaligus: pilihan sendiri, selain itu kota di profil. */
-async function placesOf(admin: SupabaseClient, ids: string[]) {
+export async function placesOf(admin: SupabaseClient, ids: string[]) {
   const out = new Map<string, Place>();
   await Promise.all(
     chunk(ids, 200).map(async (part) => {

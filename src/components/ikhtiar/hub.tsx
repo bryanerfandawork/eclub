@@ -1,0 +1,563 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
+import { Bell, Check, ChevronDown, Lock, Pencil, Play, Plus, Search, Trash2 } from "lucide-react";
+import { deleteOwnItem, saveFaith, saveOwnItem } from "@/app/actions/ikhtiar";
+import { askConfirm } from "@/components/confirm";
+import { toast } from "@/components/toast";
+import { FAITHS, FAITH_KEYS, MAX_COUNT, SOURCE_LABEL, catsOf, chainOf, chainsOf, inFaith, isFreeSet, readingOf, readingsOf, rib, setTitle, stepsFor, sum, titleOf, type Cat, type Faith, type Reading, type Session, type Step } from "@/lib/ikhtiar";
+import type { IkhtiarLimits, IkhtiarState } from "@/lib/ikhtiar-server";
+import { clock, currentPrayer, prayerTimes, type PrayerKey } from "@/lib/prayer";
+import { Counter, textOf } from "./counter";
+import { Reminders } from "./reminders";
+import { useCounts } from "./use-counts";
+
+export type HubTab = "baca" | "main" | "pengingat";
+const TABS: { key: HubTab; label: string }[] = [
+  { key: "baca", label: "Baca & hitung" },
+  { key: "main", label: "Main" },
+  { key: "pengingat", label: "Pengingat" },
+];
+const SLOTS: PrayerKey[] = ["subuh", "dzuhur", "ashar", "maghrib", "isya"];
+const SLOT_NAME: Record<PrayerKey, string> = { subuh: "Subuh", dzuhur: "Dzuhur", ashar: "Ashar", maghrib: "Maghrib", isya: "Isya" };
+const VERSION_KEY = "eclub_ikhtiar_bakda";
+const VERSIONS = [
+  { key: "bakda", label: "Singkat" },
+  { key: "bakda_tarjih", label: "Tarjih Muhammadiyah" },
+  { key: "bakda_maliki", label: "Abuya al-Maliki" },
+];
+
+type Props = { st: IkhtiarState; limits: IkhtiarLimits; tab: HubTab; /** Buka penghitung set ini (dari notifikasi). */ buka?: string; /** Tampilkan bacaan ini (dari mimpi / tantangan). */ baca?: string; sholat?: PrayerKey; game: ReactNode };
+
+export function IkhtiarHub({ st, limits, tab: firstTab, buka, baca, sholat, game }: Props) {
+  const router = useRouter();
+  const [tab, setTabState] = useState<HubTab>(firstTab);
+  const [faith, setFaith] = useState<Faith>(st.faith ?? "islam");
+  const [, start] = useTransition();
+  const counts = useCounts({ sessions: st.sessions, uid: st.uid, ready: st.ready && st.uid !== "demo", day: st.day, at: st.at });
+  const [active, setActive] = useState<{ s: Session; from?: number } | null>(null);
+  const [remindFor, setRemindFor] = useState<string | null>(null);
+
+  const setTab = (t: HubTab) => {
+    setTabState(t);
+    window.history.replaceState(null, "", t === "baca" ? "/amalan" : `/amalan?tab=${t}`);
+  };
+  const changeFaith = (f: Faith) => {
+    setFaith(f);
+    start(async () => {
+      const r = await saveFaith(f).catch(() => null);
+      if (!r?.ok) toast(r?.error ?? "Koneksi terputus. Coba lagi.", "error");
+      else router.refresh();
+    });
+  };
+  const allowed = useCallback((key: string) => limits.full || isFreeSet(key), [limits.full]);
+  const { open } = counts;
+  const play = useCallback(
+    (key: string, slot: PrayerKey | "" = "", count?: number, from?: number) => {
+      if (!allowed(key)) return router.push("/fitur-plus");
+      const steps = stepsFor(key, st.own, count);
+      if (steps) setActive({ s: open(key, slot, steps), from });
+    },
+    [allowed, open, router, st.own],
+  );
+
+  // Dari notifikasi: langsung ke penghitungnya, sekali saja. Menunggu hitungan di HP selesai dibaca.
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current) return;
+    opened.current = true;
+    const t = setTimeout(() => {
+      if (sholat) {
+        let v = "bakda";
+        try {
+          v = localStorage.getItem(VERSION_KEY) ?? v;
+        } catch {}
+        if (faith === "islam") play(`c:${chainOf(v)?.sholat && allowed(`c:${v}`) ? v : "bakda"}`, sholat);
+      } else if (buka && setTitle(buka, st.own) && allowed(buka)) play(buka);
+      if (sholat || buka) window.history.replaceState(null, "", "/amalan");
+    }, 60);
+    return () => clearTimeout(t);
+  }, [sholat, buka, faith, play, allowed, st.own]);
+
+  // Dzikir sesudah sholat yang belum selesai tampil di kartunya sendiri (waktu sholatnya berwarna emas).
+  const openList = counts.list.filter((s) => s.status === "open" && inFaith(faith, s.set_key) && !(s.slot && faith === "islam") && sum(s.steps, "c") > 0 && setTitle(s.set_key, st.own)).sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+  const remind = (key: string) => {
+    setRemindFor(key);
+    setTab("pengingat");
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <label className="flex items-center gap-2 text-sm text-muted">
+          Bacaan untuk
+          <span className="relative">
+            <select value={faith} onChange={(e) => changeFaith(e.target.value as Faith)} aria-label="Pilih agama" className="appearance-none rounded-full border border-line bg-white py-2 pr-9 pl-4 text-sm font-bold text-heading">
+              {FAITH_KEYS.map((f) => (
+                <option key={f} value={f}>
+                  {FAITHS[f]}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-muted" />
+          </span>
+        </label>
+        <span className="text-xs text-muted">🔒 Hanya kamu yang bisa melihat pilihan ini.</span>
+      </div>
+
+      <div className="grid grid-cols-3 gap-1 rounded-2xl bg-white p-1 ring-1 ring-line" role="tablist" aria-label="Bagian Ikhtiar Langit">
+        {TABS.map((t) => (
+          <button key={t.key} type="button" role="tab" data-no-busy aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={`rounded-xl px-2 py-2.5 text-sm font-semibold ${tab === t.key ? "bg-brand text-white" : "text-heading"}`}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {!st.ready && <p className="rounded-2xl bg-gold-soft px-4 py-2.5 text-sm text-[#8A6414]">Penghitung sudah bisa dipakai di HP ini. Tersimpan di akun setelah admin menjalankan SQL 141.</p>}
+
+      {tab === "baca" && (
+        <div className="space-y-6">
+          {openList.length > 0 && (
+            <section aria-label="Belum selesai" className="space-y-2">
+              {openList.slice(0, 4).map((s) => (
+                <Unfinished key={s.id} s={s} title={setTitle(s.set_key, st.own)!} onOpen={() => play(s.set_key, s.slot, s.steps.length === 1 ? s.steps[0].n : undefined)} onDrop={async () => (await askConfirm("Hentikan hitungan ini? Kamu tidak akan diingatkan lagi.", "Ya, hentikan", "info")) && counts.drop(s.id)} />
+              ))}
+            </section>
+          )}
+          {faith === "islam" ? <AfterPrayer st={st} list={counts.list} allowed={allowed} play={play} onRemind={() => setTab("pengingat")} /> : <MainChain faith={faith} list={counts.list} play={play} />}
+          <Library key={faith} faith={faith} first={baca} limits={limits} allowed={allowed} list={counts.list} play={play} remind={remind} />
+          <OwnReadings st={st} limits={limits} play={play} remind={remind} />
+          <p className="text-xs leading-relaxed text-muted">Setiap bacaan memakai sumber yang tertulis di kartunya. Kalau guru atau pembimbing agamamu mengajarkan jumlah atau lafaz yang berbeda, ikuti gurumu. Menemukan salah tulis? Beri tahu kami lewat Kontak.</p>
+        </div>
+      )}
+      {tab === "main" && game}
+      {tab === "pengingat" && <Reminders st={st} limits={limits} faith={faith} pick={remindFor} />}
+
+      {active && (
+        <Counter
+          key={active.s.id}
+          session={active.s}
+          title={`${setTitle(active.s.set_key, st.own) ?? "Bacaan"}${active.s.slot ? ` · ${SLOT_NAME[active.s.slot]}` : ""}`}
+          from={active.from}
+          faith={faith}
+          own={st.own}
+          onUpdate={counts.update}
+          onRestart={(s) => {
+            void counts.drop(s.id);
+            return { ...s, id: crypto.randomUUID(), status: "open", steps: s.steps.map((x) => ({ ...x, c: 0 })) };
+          }}
+          onClose={() => {
+            counts.flush();
+            setActive(null);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function Unfinished({ s, title, onOpen, onDrop }: { s: Session; title: string; onOpen: () => void; onDrop: () => void }) {
+  const [c, n] = [sum(s.steps, "c"), sum(s.steps, "n")];
+  return (
+    <div className="rounded-3xl border border-gold/60 bg-gold-soft/60 p-4">
+      <div className="flex items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="line-clamp-2 leading-snug font-bold text-heading">
+            {title}
+            {s.slot && ` · ${SLOT_NAME[s.slot]}`}
+          </p>
+          <p className="text-sm text-muted">
+            {rib(c)} dari {rib(n)}. Sisa {rib(n - c)}.
+          </p>
+        </div>
+        <button type="button" data-no-busy onClick={onOpen} className="btn-primary shrink-0">
+          <Play className="h-4 w-4 fill-current" /> Lanjutkan
+        </button>
+      </div>
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-white">
+        <div className="h-full rounded-full bg-gold" style={{ width: `${(c / n) * 100}%` }} />
+      </div>
+      <button type="button" data-no-busy onClick={onDrop} className="mt-2 text-xs font-semibold text-muted underline">
+        Hentikan
+      </button>
+    </div>
+  );
+}
+
+/** Kartu satu langkah. Warnanya berubah: putih (belum), emas (sebagian), hijau (selesai). */
+function StepCard({ s, onClick }: { s: Step; onClick: () => void }) {
+  const done = s.c >= s.n;
+  const r = readingOf(s.k);
+  const part = s.c > 0 && !done;
+  return (
+    <button
+      type="button"
+      data-no-busy
+      onClick={onClick}
+      aria-label={`${r ? titleOf(r) : ""}, ${done ? "selesai" : `${s.c} dari ${s.n}`}`}
+      className={`flex min-h-24 flex-col justify-between rounded-2xl p-3 text-left transition-colors ${done ? "bg-success text-white" : part ? "bg-gold-soft text-heading ring-1 ring-gold" : "bg-white text-heading ring-1 ring-line"}`}
+    >
+      <span className="line-clamp-2 text-sm leading-snug font-bold">{r ? titleOf(r) : ""}</span>
+      <span className="mt-2 flex items-center justify-between text-xs">
+        <span className={done ? "text-white/85" : "text-muted"}>{done ? "Selesai" : part ? `${s.c} dari ${rib(s.n)}` : `${rib(s.n)}x`}</span>
+        {done && <Check className="h-4 w-4" strokeWidth={3} />}
+      </span>
+    </button>
+  );
+}
+
+function AfterPrayer({ st, list, allowed, play, onRemind }: { st: IkhtiarState; list: Session[]; allowed: (k: string) => boolean; play: (key: string, slot?: PrayerKey | "", count?: number, from?: number) => void; onRemind: () => void }) {
+  const [ver, setVer] = useState("bakda");
+  const [slot, setSlot] = useState<PrayerKey>("subuh");
+  const times = st.place ? prayerTimes(st.day, st.place) : null;
+  useEffect(() => {
+    try {
+      const v = localStorage.getItem(VERSION_KEY);
+      if (v && VERSIONS.some((x) => x.key === v)) setVer(v);
+    } catch {}
+    // Kartu otomatis menunjuk waktu sholat yang sedang berjalan.
+    const h = new Date().getHours();
+    setSlot(st.place ? (currentPrayer(st.place)?.k ?? "subuh") : h < 11 ? "subuh" : h < 15 ? "dzuhur" : h < 18 ? "ashar" : h < 19 ? "maghrib" : "isya");
+  }, [st.place]);
+  const of = (sl: PrayerKey, k?: string) => list.filter((s) => s.slot === sl && s.day === st.day && (!k || s.set_key === k));
+  const doneSlot = (sl: PrayerKey) => of(sl).some((s) => s.status === "done");
+  const key = `c:${ver}`;
+  const c = chainOf(ver)!;
+  const mine = of(slot, key);
+  const ses = mine.find((s) => s.status === "open") ?? mine.find((s) => s.status === "done");
+  const steps = ses?.steps ?? stepsFor(key)!;
+  const ok = allowed(key);
+  const finished = ses?.status === "done";
+  return (
+    <section className="rounded-3xl bg-gold-soft/50 p-4 ring-1 ring-gold/30 lg:p-5">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-bold text-heading">Sesudah sholat {SLOT_NAME[slot]}</h2>
+          <p className="text-sm text-muted">{c.sub}</p>
+        </div>
+        {!st.prayOn && (
+          <button type="button" data-no-busy onClick={onRemind} className="flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3 py-2 text-xs font-semibold text-brand ring-1 ring-line">
+            <Bell className="h-4 w-4" /> Ingatkan
+          </button>
+        )}
+      </div>
+      <div className="mt-3 grid grid-cols-5 gap-1.5">
+        {SLOTS.map((k) => {
+          const d = doneSlot(k);
+          const part = !d && of(k).some((s) => s.status === "open" && sum(s.steps, "c") > 0);
+          return (
+            <button key={k} type="button" data-no-busy aria-pressed={slot === k} onClick={() => setSlot(k)} className={`rounded-xl px-0.5 py-2 text-center text-xs font-semibold ${d ? "bg-success text-white" : part ? "bg-gold-soft text-heading" : "bg-white text-heading"} ${slot === k ? "ring-2 ring-brand" : "ring-1 ring-line"}`}>
+              {SLOT_NAME[k]}
+              <span className={`block text-[11px] font-normal ${d ? "text-white/85" : "text-muted"}`}>{d ? "✓" : times ? clock(times[k]) : ""}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div className={`mt-3 grid gap-2 ${steps.length > 4 ? "grid-cols-3" : "grid-cols-2 sm:grid-cols-4"}`}>
+        {steps.map((s, i) => (
+          <StepCard key={i} s={s} onClick={() => !finished && play(key, slot, undefined, i)} />
+        ))}
+      </div>
+      {!ok ? (
+        <Link href="/fitur-plus" className="btn-gold mt-3 w-full">
+          <Lock className="h-4 w-4" /> Hitung wirid lengkap dengan Plus
+        </Link>
+      ) : finished ? (
+        <p className="mt-3 rounded-2xl bg-white px-4 py-3 text-center text-sm font-semibold text-success">Dzikir {SLOT_NAME[slot]} hari ini sudah selesai 🤲</p>
+      ) : (
+        <button type="button" data-no-busy onClick={() => play(key, slot)} className="btn-primary mt-3 w-full">
+          <Play className="h-4 w-4 fill-current" /> {ses ? "Lanjutkan" : "Mulai"}
+        </button>
+      )}
+      <div className="mt-4 border-t border-gold/30 pt-3">
+        <p className="text-xs font-semibold text-muted">Pilih susunan</p>
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          {VERSIONS.map((v) => (
+            <button
+              key={v.key}
+              type="button"
+              data-no-busy
+              aria-pressed={ver === v.key}
+              onClick={() => {
+                setVer(v.key);
+                try {
+                  localStorage.setItem(VERSION_KEY, v.key);
+                } catch {}
+              }}
+              className={`flex items-center gap-1 rounded-full px-3 py-2 text-xs font-semibold ${ver === v.key ? "bg-brand text-white" : "bg-white text-heading ring-1 ring-line"}`}
+            >
+              {!allowed(`c:${v.key}`) && <Lock className="h-3 w-3" />} {v.label}
+            </button>
+          ))}
+        </div>
+        <p className="mt-2 text-xs text-muted">Sumber: {c.src}</p>
+      </div>
+    </section>
+  );
+}
+
+/** Rangkaian utama untuk agama selain Islam, kartu yang sama tanpa waktu sholat. */
+function MainChain({ faith, list, play }: { faith: Faith; list: Session[]; play: (key: string, slot?: PrayerKey | "", count?: number, from?: number) => void }) {
+  const c = chainsOf(faith)[0];
+  const key = `c:${c.key}`;
+  const mine = list.filter((s) => s.set_key === key);
+  const ses = mine.find((s) => s.status === "open") ?? mine.find((s) => s.status === "done");
+  const steps = ses?.steps ?? stepsFor(key)!;
+  const done = ses?.status === "done";
+  return (
+    <section className="rounded-3xl bg-gold-soft/50 p-4 ring-1 ring-gold/30 lg:p-5">
+      <h2 className="text-lg font-bold text-heading">{c.title}</h2>
+      <p className="text-sm text-muted">
+        {c.sub}. {c.when}.
+      </p>
+      <div className="mt-3 grid grid-cols-3 gap-2">
+        {steps.map((s, i) => (
+          <StepCard key={i} s={s} onClick={() => play(key, "", undefined, done ? undefined : i)} />
+        ))}
+      </div>
+      <button type="button" data-no-busy onClick={() => play(key)} className="btn-primary mt-3 w-full">
+        <Play className="h-4 w-4 fill-current" /> {done ? "Ulangi lagi" : ses ? "Lanjutkan" : "Mulai"}
+      </button>
+      <p className="mt-3 text-xs text-muted">Sumber: {c.src}</p>
+    </section>
+  );
+}
+
+const SOURCE_TONE: Record<Reading["kind"], string> = {
+  quran: "bg-success/10 text-success",
+  hadis: "bg-brand/10 text-brand",
+  ulama: "bg-gold-soft text-[#8A6414]",
+  kitab: "bg-success/10 text-success",
+  tradisi: "bg-gold-soft text-[#8A6414]",
+  eclub: "bg-paper text-muted",
+};
+
+function Library({ faith, first, limits, allowed, list, play, remind }: { faith: Faith; first?: string; limits: IkhtiarLimits; allowed: (k: string) => boolean; list: Session[]; play: (key: string, slot?: PrayerKey | "", count?: number) => void; remind: (key: string) => void }) {
+  const cats = catsOf(faith);
+  const start = first ? readingsOf(faith).find((r) => r.key === first) : undefined;
+  const [cat, setCat] = useState<Cat>(start?.cat ?? cats[0].key);
+  const [q, setQ] = useState("");
+  const [openKey, setOpenKey] = useState<string | null>(start?.key ?? null);
+  const chains = chainsOf(faith).filter((c) => !c.sholat && !(faith !== "islam" && c === chainsOf(faith)[0]));
+  const items = useMemo(() => {
+    const w = q.toLowerCase().trim();
+    if (!w) return readingsOf(faith).filter((r) => r.cat === cat);
+    // "sholawat" dan "shalawat", "duha" dan "dhuha": ejaan apa pun tetap ketemu.
+    const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/sh|sy/g, "s").replace(/dh|dz|dl/g, "d").replace(/kh/g, "k").replace(/th/g, "t").replace(/o/g, "a").replace(/(.)\1+/g, "$1");
+    const p = plain(w);
+    return readingsOf(faith).filter((r) => plain(`${r.name ?? ""} ${r.latin} ${r.arti ?? ""} ${r.when} ${r.cat} ${(r.opts ?? [r.n]).join(" ")}`).includes(p));
+  }, [faith, cat, q]);
+  useEffect(() => {
+    if (start) document.getElementById(`b-${start.key}`)?.scrollIntoView({ block: "start" });
+  }, [start]);
+  const doneToday = (k: string) => list.some((s) => s.set_key === k && s.status === "done");
+  return (
+    <section>
+      <h2 className="text-lg font-bold text-heading">Semua bacaan</h2>
+      <p className="text-sm text-muted">Lengkap dengan arti, waktu membaca, jumlah, dan sumbernya.</p>
+      {chains.length > 0 && (
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          {chains.map((c) => {
+            const k = `c:${c.key}`;
+            const ok = allowed(k);
+            const d = doneToday(k);
+            return (
+              <button key={k} type="button" data-no-busy onClick={() => play(k)} className={`flex items-center gap-3 rounded-2xl p-4 text-left ${d ? "bg-success text-white" : "bg-white ring-1 ring-line"}`}>
+                <span className="min-w-0 flex-1">
+                  <b className={`block ${d ? "" : "text-heading"}`}>{c.title}</b>
+                  <span className={`block text-xs ${d ? "text-white/85" : "text-muted"}`}>
+                    {d ? "Selesai hari ini" : `${c.steps.length} bacaan. ${c.sub}. ${c.when}.`}
+                  </span>
+                </span>
+                {d ? <Check className="h-5 w-5 shrink-0" strokeWidth={3} /> : ok ? <Play className="h-5 w-5 shrink-0 fill-current text-brand" /> : <span className="flex shrink-0 items-center gap-1 text-xs font-bold text-[#8A6414]"><Lock className="h-3.5 w-3.5" /> Plus</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <label className="relative mt-3 block">
+        <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-muted" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder="Cari, misalnya: nariyah, utang, tidur" aria-label="Cari bacaan" className="input !pl-11" />
+      </label>
+      {!q && cats.length > 1 && (
+        <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Kelompok bacaan">
+          {cats.map((c) => (
+            <button key={c.key} type="button" data-no-busy aria-pressed={cat === c.key} onClick={() => setCat(c.key)} className={`rounded-full px-3 py-2 text-xs font-semibold ${cat === c.key ? "bg-brand text-white" : "bg-white text-heading ring-1 ring-line"}`}>
+              {c.label}
+            </button>
+          ))}
+        </div>
+      )}
+      <ul className="mt-3 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
+        {items.map((r) => (
+          <ReadingRow key={r.key} r={r} open={openKey === r.key} toggle={() => setOpenKey(openKey === r.key ? null : r.key)} ok={allowed(`r:${r.key}`)} done={doneToday(`r:${r.key}`)} play={(n) => play(`r:${r.key}`, "", n)} remind={() => remind(`r:${r.key}`)} />
+        ))}
+        {!items.length && <li className="p-5 text-sm text-muted">Belum ada yang cocok. Coba kata lain, atau tulis bacaanmu sendiri di bawah.</li>}
+      </ul>
+      {!limits.full && (
+        <p className="mt-2 text-xs text-muted">
+          Semua teks bebas dibaca. Penghitung untuk bacaan bertanda 🔒 terbuka di{" "}
+          <Link href="/fitur-plus" className="font-semibold text-brand">
+            Plus ›
+          </Link>
+        </p>
+      )}
+    </section>
+  );
+}
+
+function ReadingRow({ r, open, toggle, ok, done, play, remind }: { r: Reading; open: boolean; toggle: () => void; ok: boolean; done: boolean; play: (n: number) => void; remind: () => void }) {
+  const [n, setN] = useState(r.n);
+  const opts = r.opts ?? [r.n];
+  const own = !opts.includes(n);
+  return (
+    <li id={`b-${r.key}`} className={`scroll-mt-20 ${done ? "bg-success/5" : ""}`}>
+      <button type="button" data-no-busy aria-expanded={open} onClick={toggle} className="flex w-full items-center gap-3 px-4 py-3.5 text-left">
+        <span className="min-w-0 flex-1">
+          <b className="line-clamp-2 text-sm text-heading">{titleOf(r)}</b>
+          <span className="mt-0.5 line-clamp-1 text-xs text-muted">{r.when}</span>
+        </span>
+        {done && <Check className="h-4 w-4 shrink-0 text-success" strokeWidth={3} />}
+        <span className="flex shrink-0 items-center gap-1 text-xs font-bold text-brand">
+          {!ok && "🔒 "}
+          {rib(r.n)}x
+        </span>
+        <ChevronDown className={`h-4 w-4 shrink-0 text-muted transition ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <div className="px-4 pb-5">
+          {r.ar && (
+            <p dir="rtl" lang="ar" className={`font-serif leading-loose text-ink ${r.ar.length > 260 ? "text-xl" : "text-2xl"}`}>
+              {r.ar}
+            </p>
+          )}
+          <p className={`mt-2 text-sm whitespace-pre-line ${r.ar ? "text-ink italic" : "text-base leading-relaxed text-ink"}`}>{r.latin}</p>
+          {r.arti && <p className="mt-1.5 text-sm text-muted">Artinya: {r.arti}.</p>}
+          <p className="mt-3 text-sm text-heading">
+            <b>Kapan:</b> {r.when}
+          </p>
+          <p className="mt-2 text-xs text-muted">
+            <span className={`mr-1.5 inline-block rounded-full px-2 py-0.5 font-semibold ${SOURCE_TONE[r.kind]}`}>{SOURCE_LABEL[r.kind]}</span>
+            {r.src}
+          </p>
+          {r.note && <p className="mt-2 rounded-xl bg-gold-soft/60 px-3 py-2 text-xs text-[#8A6414]">{r.note}</p>}
+          <p className="mt-4 text-xs font-semibold text-muted">Berapa kali?{r.bebas && " Sumbernya tidak menentukan jumlah, jadi pilih yang ringan untukmu."}</p>
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            {opts.map((o) => (
+              <button key={o} type="button" data-no-busy aria-pressed={n === o} onClick={() => setN(o)} className={`min-h-10 rounded-full px-4 text-sm font-semibold ${n === o ? "bg-brand text-white" : "bg-paper text-heading ring-1 ring-line"}`}>
+                {rib(o)}x
+              </button>
+            ))}
+            <input type="number" inputMode="numeric" min={1} max={MAX_COUNT} placeholder="Jumlah lain" aria-label="Jumlah lain" value={own && n ? n : ""} onChange={(e) => setN(Math.max(0, Math.min(MAX_COUNT, Math.round(Number(e.target.value)) || 0)))} className="input !w-32 !py-2" />
+          </div>
+          <div className="mt-4 flex gap-2">
+            {ok ? (
+              <button type="button" data-no-busy disabled={!n} onClick={() => play(n)} className="btn-primary flex-1 disabled:opacity-50">
+                <Play className="h-4 w-4 fill-current" /> Mulai hitung
+              </button>
+            ) : (
+              <Link href="/fitur-plus" className="btn-gold flex-1">
+                <Lock className="h-4 w-4" /> Hitung dengan Plus
+              </Link>
+            )}
+            <button type="button" data-no-busy onClick={remind} className="btn-ghost">
+              <Bell className="h-4 w-4" /> Ingatkan
+            </button>
+          </div>
+        </div>
+      )}
+    </li>
+  );
+}
+
+function OwnReadings({ st, limits, play, remind }: { st: IkhtiarState; limits: IkhtiarLimits; play: (key: string) => void; remind: (key: string) => void }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const blank = { id: undefined as string | undefined, title: "", body: "", target: "33" };
+  const [f, setF] = useState<typeof blank | null>(null);
+  const full = limits.custom !== null && st.own.length >= limits.custom;
+  const save = () =>
+    start(async () => {
+      if (!f) return;
+      const r = await saveOwnItem({ id: f.id, title: f.title, body: f.body, target: Number(f.target) }).catch(() => ({ ok: false, error: "Koneksi terputus. Coba lagi." }));
+      if (!r.ok) return toast(r.error ?? "Belum tersimpan. Coba lagi.", "error");
+      setF(null);
+      toast("Bacaan disimpan.");
+      router.refresh();
+    });
+  return (
+    <section>
+      <h2 className="text-lg font-bold text-heading">Bacaanku sendiri</h2>
+      <p className="text-sm text-muted">Tulis doa atau wirid dari gurumu, tentukan jumlahnya, lalu hitung di sini.</p>
+      <ul className="mt-3 space-y-2">
+        {st.own.map((i) => (
+          <li key={i.id} className="flex items-center gap-1 rounded-2xl bg-white p-3 pl-4 ring-1 ring-line">
+            <span className="min-w-0 flex-1">
+              <b className="line-clamp-2 text-sm text-heading">{textOf(i.id, st.own).title}</b>
+              <span className="text-xs text-muted">{rib(i.target)}x</span>
+            </span>
+            <button type="button" data-no-busy aria-label={`Ingatkan ${i.title}`} onClick={() => remind(`i:${i.id}`)} className="grid h-10 w-10 place-items-center text-muted">
+              <Bell className="h-4 w-4" />
+            </button>
+            <button type="button" data-no-busy aria-label={`Ubah ${i.title}`} onClick={() => setF({ id: i.id, title: i.title, body: i.body ?? "", target: String(i.target) })} className="grid h-10 w-10 place-items-center text-muted">
+              <Pencil className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              data-no-busy
+              aria-label={`Hapus ${i.title}`}
+              onClick={async () => {
+                if (!(await askConfirm(`Yakin hapus "${i.title}"?`))) return;
+                start(async () => {
+                  const r = await deleteOwnItem(i.id).catch(() => null);
+                  toast(r?.ok ? "Bacaan dihapus." : (r?.error ?? "Koneksi terputus. Coba lagi."), r?.ok ? undefined : "error");
+                  router.refresh();
+                });
+              }}
+              className="grid h-10 w-10 place-items-center text-muted"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+            <button type="button" data-no-busy aria-label={`Hitung ${i.title}`} onClick={() => play(`i:${i.id}`)} className="grid h-11 w-11 place-items-center rounded-full bg-brand text-white">
+              <Play className="h-4 w-4 fill-current" />
+            </button>
+          </li>
+        ))}
+      </ul>
+      {f ? (
+        <div className="mt-3 space-y-3 rounded-2xl bg-white p-4 ring-1 ring-line">
+          <label className="block">
+            <span className="label">Nama bacaan</span>
+            <input className="input" maxLength={80} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Contoh: Ya Fattah, Ya Razzaq" />
+          </label>
+          <label className="block">
+            <span className="label">Teks lengkap (boleh kosong)</span>
+            <textarea className="input min-h-24" maxLength={1500} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} />
+          </label>
+          <label className="block">
+            <span className="label">Berapa kali?</span>
+            <input className="input" type="number" inputMode="numeric" min={1} max={MAX_COUNT} value={f.target} onChange={(e) => setF({ ...f, target: e.target.value })} />
+          </label>
+          <div className="flex gap-2">
+            <button type="button" data-no-busy disabled={pending} onClick={save} className="btn-primary flex-1 disabled:opacity-50">
+              Simpan
+            </button>
+            <button type="button" data-no-busy onClick={() => setF(null)} className="btn-ghost">
+              Batal
+            </button>
+          </div>
+        </div>
+      ) : full ? (
+        <Link href="/fitur-plus" className="mt-3 flex items-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm ring-1 ring-gold/50">
+          <Lock className="h-4 w-4 text-gold" /> <span className="flex-1">Paketmu memuat {limits.custom} bacaan sendiri.</span> <b className="text-brand">Plus: tanpa batas</b>
+        </Link>
+      ) : (
+        <button type="button" data-no-busy onClick={() => setF(blank)} className="btn-ghost mt-3 w-full">
+          <Plus className="h-4 w-4" /> Tulis bacaan sendiri
+        </button>
+      )}
+    </section>
+  );
+}
