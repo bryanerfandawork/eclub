@@ -18,7 +18,7 @@ const presetWeek = (p: (typeof PRESETS)[number]): Week => Object.fromEntries(DAY
 
 function Time({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
   return (
-    <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="rounded-lg border border-line bg-white px-2 py-1.5 text-sm font-semibold text-heading">
+    <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="appearance-none rounded-lg border border-line bg-white px-2 py-1.5 text-center text-sm font-semibold text-heading">
       {!TIMES.includes(value) && <option value={value}>{value.replace(":", ".")}</option>}
       {TIMES.map((t) => <option key={t} value={t}>{t.replace(":", ".")}</option>)}
     </select>
@@ -36,7 +36,7 @@ function Ranges({ value, onChange, name }: { value: Range[]; onChange: (r: Range
         <span className="inline-block rounded-lg bg-success/10 px-2.5 py-1.5 text-sm font-semibold text-success">Buka 24 jam</span>
       ) : (
         value.map((r, i) => (
-          <div key={i} className="flex flex-wrap items-center gap-1.5">
+          <div key={i} className="flex flex-wrap items-center gap-1">
             <Time label={`${name} buka`} value={r[0]} onChange={(v) => set(i, 0, v)} />
             <span className="text-muted">–</span>
             <Time label={`${name} tutup`} value={r[1]} onChange={(v) => set(i, 1, v)} />
@@ -46,7 +46,7 @@ function Ranges({ value, onChange, name }: { value: Range[]; onChange: (r: Range
         ))
       )}
       <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold text-brand">
-        {!full && value.length < 3 && <button type="button" onClick={() => onChange([...value, next(value)])} className="flex items-center gap-1"><Plus className="h-3 w-3" /> Tambah jam (ada istirahat)</button>}
+        {!full && value.length < 3 && <button type="button" onClick={() => onChange([...value, next(value)])} className="flex items-center gap-1"><Plus className="h-3 w-3" /> Ada istirahat</button>}
         <button type="button" onClick={() => onChange(full ? [DEFAULT] : [FULL_DAY])}>{full ? "Atur jam" : "24 jam"}</button>
       </div>
     </div>
@@ -72,9 +72,9 @@ function WeekEditor({ week, onChange }: { week: Week; onChange: (w: Week) => voi
     <div>
       <ul className="divide-y divide-line">
         {DAY_KEYS.map((k, i) => (
-          <li key={k} className="flex items-start gap-3 py-2.5">
+          <li key={k} className="flex items-start gap-2 py-2.5 sm:gap-3">
             <Switch label={`${DAYS[i]} buka`} on={week[k].length > 0} onChange={(on) => onChange({ ...week, [k]: on ? (first ? week[first].map((r) => [...r] as Range) : [DEFAULT]) : [] })} />
-            <span className="w-16 shrink-0 pt-0.5 text-sm font-semibold text-heading">{DAYS[i]}</span>
+            <span className="w-14 shrink-0 pt-0.5 text-sm font-semibold text-heading">{DAYS[i]}</span>
             <div className="min-w-0 flex-1">{week[k].length ? <Ranges name={DAYS[i]} value={week[k]} onChange={(r) => onChange({ ...week, [k]: r })} /> : <span className="inline-block pt-0.5 text-sm text-muted">Tutup</span>}</div>
           </li>
         ))}

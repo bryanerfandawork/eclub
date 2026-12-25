@@ -799,3 +799,11 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Terisi sendiri: `shop_buy` (Stok dan Produksi, `components/shop/buy-sheet.tsx`), `shop_order_credit` (Kasir dan Pesanan, batal = ikut terhapus), `payroll_unpaid` (gaji draf dihitung langsung, tidak disalin), kasbon = potongan berlabel "Kasbon" di slip.
 - Angka untuk layar lain lewat `getBookTotals` (`lib/book-debts-server.ts`). Buku "hanya mengelola" tidak masuk kekayaan pribadi.
 - Paket `fin_book_debts`: Gratis 2 aktif (dihitung per pemilik, semua buku), Plus tanpa batas + pengingat + tagih WA, Pro AI foto nota (`/api/ai/nota-utang`, kuota `ai_receipt`).
+
+## Profil toko lengkap (25 Des 2026, v0.48.0, SQL 133_profil_toko)
+
+- Ridha asked for zoom/crop on every business image and a shop profile as complete as Google Business Profile. Logic lives in `src/lib/shop-profile.ts` (hours, open/closed per WIB/WITA/WIT, `normProfile`, attributes, completeness steps, JSON-LD). `shops.hours` (old text) is still filled as a readable summary; the structured hours are in `shops.profile.hours`.
+- Images: always use `ImageCropper` / `useCropUpload` (`components/shop/image-upload.tsx`) for new business images. The original is stored next to the crop as `<name>-asli.<ext>` so it can be re-cropped later.
+- Reviews are written only through the RPC `shop_review_add` with a finished order code (one per order, re-sending updates it). The owner can reply or report, never delete; only an admin can hide. `shop_stats` holds daily counts only, no visitor data.
+- Tiers: filling in the profile = feature `shop` (Plus, Pro AI). Viewing, "Buka sekarang", and writing reviews = everyone. AI writing (`/api/ai/toko`) = Pro AI, 1 credit, locked with 🔒 for others.
+- Without SQL 133 the shop keeps working as before and the new tabs show the "jalankan SQL 133" notice.

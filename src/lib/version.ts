@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.47.0";
+export const APP_VERSION = "0.48.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,19 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.48.0",
+    date: "2026-12-25",
+    title: "Profil toko lengkap",
+    points: [
+      "Logo, sampul, foto produk, galeri, dan foto profil sekarang bisa digeser, di-zoom, dan diputar sebelum disimpan. Foto lama juga bisa diatur ulang.",
+      "Jam buka dipilih per hari: bisa ada istirahat, 24 jam, tanggal khusus, atau tutup sementara. Pembeli melihat Buka atau Tutup secara otomatis.",
+      "Profil toko lebih lengkap: fasilitas, cara bayar, area layanan, tanya jawab, galeri, serta kabar & promo.",
+      "Pembeli bisa memberi bintang dan ulasan memakai kode pesanan yang sudah selesai. Anda bisa membalasnya.",
+      "Performa & QR: lihat berapa orang yang membuka toko dan menekan WhatsApp, lalu cetak QR toko.",
+      "Pro AI: cerita usaha, kabar, dan balasan ulasan bisa ditulis AI.",
+    ],
+  },
   {
     version: "0.47.0",
     date: "2026-12-25",

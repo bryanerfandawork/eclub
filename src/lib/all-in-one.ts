@@ -116,6 +116,7 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "Banyak usaha + operator karyawan", tier: "Plus" },
       { name: "Penggajian + slip gaji PDF", tier: "Plus" },
       { name: "Etalase / katalog online + pesan via WA", tier: "Plus" },
+      { name: "Profil toko: jam buka, galeri, promo, ulasan & angka kunjungan", tier: "Plus" },
       { name: "Kartu Member ber-QR + diskon member" },
     ],
   },

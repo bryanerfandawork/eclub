@@ -50,7 +50,7 @@ export function PhotoStrip({ photos }: { photos: { u: string; label: string }[] 
   const go = (n: number) => setAt((i) => ((i ?? 0) + n + photos.length) % photos.length);
   return (
     <>
-      <div className="no-scrollbar -mx-5 mt-3 flex snap-x gap-3 overflow-x-auto px-5 pb-1">
+      <div className="no-scrollbar -mx-5 mt-3 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-1">
         {photos.map((p, i) => (
           <button key={p.u} type="button" onClick={() => setAt(i)} className="relative aspect-[4/3] w-56 shrink-0 snap-start overflow-hidden rounded-2xl bg-paper sm:w-64">
             <img src={p.u} alt={p.label} loading="lazy" className="h-full w-full object-cover" />

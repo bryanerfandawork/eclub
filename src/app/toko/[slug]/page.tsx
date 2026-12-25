@@ -139,7 +139,7 @@ export default async function TokoPublic({ params, searchParams }: { params: Pro
         {posts.length > 0 && (
           <section className="mt-6">
             <h2 className="text-lg font-bold text-heading">Kabar & promo</h2>
-            <div className="no-scrollbar -mx-5 mt-3 flex snap-x gap-3 overflow-x-auto px-5 pb-1">
+            <div className="no-scrollbar -mx-5 mt-3 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-1">
               {posts.map((x) => (
                 <article key={x.id} className="card w-72 shrink-0 snap-start overflow-hidden">
                   {x.photo && <img src={x.photo} alt="" loading="lazy" className="aspect-video w-full object-cover" />}

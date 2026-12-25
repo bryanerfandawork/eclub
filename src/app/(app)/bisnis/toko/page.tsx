@@ -96,8 +96,8 @@ export default async function TokoPage({ searchParams }: { searchParams: Promise
           )}
         </section>
       )}
-      <nav className="no-scrollbar -mx-1 mb-5 flex gap-2 overflow-x-auto px-1" aria-label="Bagian profil toko">
-        {TABS.map(([k, l]) => <Link key={k} href={k === "utama" ? "/bisnis/toko" : `/bisnis/toko?t=${k}`} scroll={false} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${tab === k ? "bg-heading text-white" : "border border-line bg-white text-muted hover:text-heading"}`}>{l}</Link>)}
+      <nav className="mb-5 flex flex-wrap gap-2" aria-label="Bagian profil toko">
+        {TABS.map(([k, l]) => <Link key={k} href={k === "utama" ? "/bisnis/toko" : `/bisnis/toko?t=${k}`} scroll={false} className={`shrink-0 rounded-full px-3.5 py-2 text-sm font-semibold ${tab === k ? "bg-heading text-white" : "border border-line bg-white text-muted hover:text-heading"}`}>{l}</Link>)}
       </nav>
       {tab === "utama" ? (
         <ShopForm key={shop.id} shop={shop} {...opts!} defaults={defaults} ai={ai} />

@@ -84,7 +84,7 @@ export default async function EtalasePage({ searchParams }: { searchParams: Prom
               <h2 className="mt-1 text-2xl font-bold text-heading">Promo dari sesama member</h2>
             </div>
           </div>
-          <div className="no-scrollbar -mx-5 mt-4 flex snap-x gap-4 overflow-x-auto px-5 pb-3">
+          <div className="no-scrollbar -mx-5 mt-4 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 pb-3">
             {promos.slice(0, 12).map((s) => <ShopCard key={s.id} shop={s} products={byShop(s.id)} rating={ratings[s.id]} className="w-[270px] shrink-0 snap-start sm:w-[300px]" />)}
           </div>
         </section>
@@ -95,7 +95,7 @@ export default async function EtalasePage({ searchParams }: { searchParams: Prom
         <section className="mt-10">
           <p className="eyebrow">Kabar terbaru</p>
           <h2 className="mt-1 text-2xl font-bold text-heading">Yang baru dari usaha member</h2>
-          <div className="no-scrollbar -mx-5 mt-4 flex snap-x gap-4 overflow-x-auto px-5 pb-3">
+          <div className="no-scrollbar -mx-5 mt-4 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 pb-3">
             {posts.map((x) => (
               <Link key={x.id} href={`/toko/${shopOf(x.shop_id)?.slug ?? ""}`} className="card w-[270px] shrink-0 snap-start overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lift">
                 {x.photo && <img src={x.photo} alt="" loading="lazy" className="aspect-video w-full object-cover" />}

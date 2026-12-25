@@ -521,8 +521,14 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "toko", section: "bisnis", title: "Siapkan toko & produk", plan: "plus", href: "/bisnis",
     summary: "Isi identitas toko dan daftar produk, dipakai di Kasir dan Etalase sekaligus.",
-    steps: ["Menu › Bisnisku, ikuti kartu Bisnisku siap jualan.", "Pengaturan toko: nama, logo, jam buka, WhatsApp.", "Produk › Tambah produk: nama, harga, modal, foto."],
+    steps: ["Menu › Bisnisku, ikuti kartu Bisnisku siap jualan.", "Pengaturan toko: nama, logo, jam buka, WhatsApp. Tiap gambar bisa diatur zoom dan posisinya.", "Produk › Tambah produk: nama, harga, modal, foto."],
     kw: "toko usaha bisnis produk jualan umkm",
+  },
+  {
+    id: "profil-toko", section: "bisnis", title: "Profil toko: jam buka, galeri, kabar & ulasan", plan: "mix", href: "/bisnis/toko",
+    summary: "Buat etalase Anda selengkap profil toko di peta online. Pembeli langsung tahu toko buka atau tutup, melihat foto, promo, dan ulasan.",
+    steps: ["Bisnisku › Pengaturan toko › Utama › Jam buka: nyalakan hari yang buka, pilih jamnya. Bisa ada istirahat, 24 jam, atau tanggal khusus seperti Lebaran.", "Mau mengatur gambar? Tekan Atur zoom, geser fotonya, lalu Pakai foto ini.", "Info lengkap: centang fasilitas dan cara bayar, isi area layanan dan tanya jawab.", "Galeri dan Kabar & promo: tambah foto toko, tulis promo dengan tanggal berakhirnya.", "Pesanan selesai › Minta ulasan. Pembeli menulis ulasan memakai kode pesanannya, Anda bisa membalas.", "Performa & QR: lihat berapa orang yang melihat, lalu cetak QR toko.", "Mengisi profil = Plus. Melihat toko dan menulis ulasan = gratis. Pro AI: cerita, kabar, dan balasan ulasan dibantu AI."],
+    kw: "jam buka tutup libur lebaran galeri foto zoom crop potong logo sampul cover ulasan bintang rating review promo kabar fasilitas google bisnis qr toko performa kunjungan",
   },
   {
     id: "kasir-stok", section: "bisnis", title: "Kasir & stok", plan: "plus", href: "/bisnis/kasir",
@@ -575,7 +581,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "etalase-kartu", section: "bisnis", title: "Etalase & Kartu Member", plan: "mix", href: "/kartu",
     summary: "Jualan ke sesama member EClub, dan belanja dengan harga member.",
-    steps: ["Penjual (Plus): Pengaturan toko › Tayangkan etalase.", "Pembeli: Profil › Kartu Member, tunjukkan QR ke kasir.", "Belanja online: ketik nomor member di kolom kode diskon."],
+    steps: ["Penjual (Plus): Pengaturan toko › Tayangkan etalase.", "Pembeli: Profil › Kartu Member, tunjukkan QR ke kasir.", "Belanja online: ketik nomor member di kolom kode diskon.", "Etalase EClub › Buka sekarang untuk melihat usaha yang sedang buka."],
     kw: "etalase marketplace kartu member diskon qr",
   },
   // ---------- Diri ----------

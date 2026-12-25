@@ -241,7 +241,7 @@ export default async function Home() {
     "Tugas rutin yang muncul sendiri & template tugas",
     "Aktivitas Induk: pantau semua tim & cabang dari satu layar",
     "Target jualan otomatis dari mimpi, progres terisi dari Kasir",
-    "Jadi merchant EClub: harga khusus member & tampil di Etalase EClub",
+    "Etalase dengan profil toko lengkap: jam buka per hari, galeri, kabar & promo, ulasan pembeli asli, dan angka kunjungan",
     "Utang supplier, piutang pelanggan & kasbon usaha tanpa batas, diingatkan H-3 sampai lewat tempo, tagih lewat WA",
     "Tagihan, piutang, kantong & kategori sendiri tanpa batas + grafik 6 bulan",
     "Keuangan project: pembayaran klien & bagi laba ke mimpi",
