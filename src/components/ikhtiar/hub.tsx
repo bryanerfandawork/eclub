@@ -25,8 +25,7 @@ const SLOT_NAME: Record<PrayerKey, string> = { subuh: "Subuh", dzuhur: "Dzuhur",
 const VERSION_KEY = "eclub_ikhtiar_bakda";
 const VERSIONS = [
   { key: "bakda", label: "Singkat" },
-  { key: "bakda_tarjih", label: "Tarjih Muhammadiyah" },
-  { key: "bakda_maliki", label: "Abuya al-Maliki" },
+  { key: "bakda_tarjih", label: "Lengkap" },
 ];
 
 type Props = { st: IkhtiarState; limits: IkhtiarLimits; tab: HubTab; /** Buka penghitung set ini (dari notifikasi). */ buka?: string; /** Tampilkan bacaan ini (dari mimpi / tantangan). */ baca?: string; sholat?: PrayerKey; game: ReactNode };
@@ -255,14 +254,14 @@ function AfterPrayer({ st, list, allowed, play, onRemind }: { st: IkhtiarState; 
           );
         })}
       </div>
-      <div className={`mt-3 grid gap-2 ${steps.length > 4 ? "grid-cols-3" : "grid-cols-2 sm:grid-cols-4"}`}>
+      <div className={`mt-3 grid gap-2 ${steps.length > 4 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2 sm:grid-cols-4"}`}>
         {steps.map((s, i) => (
           <StepCard key={i} s={s} onClick={() => !finished && play(key, slot, undefined, i)} />
         ))}
       </div>
       {!ok ? (
         <Link href="/fitur-plus" className="btn-gold mt-3 w-full">
-          <Lock className="h-4 w-4" /> Hitung wirid lengkap dengan Plus
+          <Lock className="h-4 w-4" /> Hitung dzikir lengkap dengan Plus
         </Link>
       ) : finished ? (
         <p className="mt-3 rounded-2xl bg-white px-4 py-3 text-center text-sm font-semibold text-success">Dzikir {SLOT_NAME[slot]} hari ini sudah selesai 🤲</p>

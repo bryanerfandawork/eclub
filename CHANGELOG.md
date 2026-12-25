@@ -5,6 +5,10 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.55.1 - 2026-12-26
+- Dzikir sesudah sholat di Ikhtiar Langit tinggal dua susunan (Ridha): Singkat (Gratis) dan Lengkap (Plus). Susunan ketiga dihapus, nama tuntunan tidak ditampilkan, sumber yang tampil adalah hadisnya. Tanpa SQL.
+- Kartu bacaan lebih mudah dibaca: surat dan doa memakai namanya (Surat Al-Ikhlas, Ayat Kursi), dua kartu per baris di HP.
+
 ## 0.55.0 - 2026-12-26
 - Ikhtiar Langit (Ridha) di `/amalan`, bagian Baca & hitung, Main (Game Doa & Afirmasi), dan Pengingat. SQL `141_ikhtiar_langit.sql`: `ikhtiar_prefs`, `ikhtiar_items`, `ikhtiar_sessions`, `ikhtiar_reminders`, `ikhtiar_sent`, batas `amalan_logs` dinaikkan, 3 baris paket.
 - Penghitung bertahap yang bisa dijeda (disimpan di HP setiap ketukan, lalu di akun), kartu berubah warna, kalimat penutup bergantian dari Al-Qur'an dan hadis.
