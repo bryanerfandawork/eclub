@@ -73,12 +73,19 @@ async function activeShopId(): Promise<string | null> {
   return (await getMyShop()).shop?.id ?? null;
 }
 
+/** Produk untuk umum tanpa modal & resep (SQL 140). Halaman publik jangan membaca shop_products langsung. */
+const PUBLIC_PRODUCTS = "shop_products_public";
+/** SQL 140 belum dijalankan: view belum ada, baca tabelnya seperti dulu. */
+const noTable = (e: { code?: string }) => e.code === "PGRST205" || e.code === "42P01";
+
 export async function getShopBySlug(slug: string): Promise<{ shop: Shop; products: ShopProduct[] } | null> {
   if (isDemoMode || !/^[a-z0-9-]{3,30}$/.test(slug)) return null;
   const supabase = await createClient();
   const { data } = await supabase.from("shops").select("*").eq("slug", slug).maybeSingle();
   if (!data) return null;
-  const { data: prods } = await supabase.from("shop_products").select("*").eq("shop_id", data.id).order("featured", { ascending: false }).order("sort").order("created_at");
+  const read = (table: string) => supabase.from(table).select("*").eq("shop_id", data.id).order("featured", { ascending: false }).order("sort").order("created_at");
+  let { data: prods, error } = await read(PUBLIC_PRODUCTS);
+  if (error && noTable(error)) ({ data: prods, error } = await read("shop_products"));
   // Modal, resep, dan batas stok adalah rahasia toko: tidak ikut dikirim ke halaman pembeli.
   const safe = (prods ?? []).map(toProduct).filter((p) => p.online !== false).map((p) => ({ ...p, cost: undefined, recipe: undefined, min_stock: undefined, reorder_qty: undefined, fin_product_id: null }));
   return { shop: toShop(data), products: groupProducts(safe).catalog };
@@ -100,15 +107,16 @@ export async function listShops(opts: { q?: string; category?: string; limit?: n
 export async function listProducts(shopIds: string[], opts: { q?: string; limit?: number } = {}): Promise<ShopProduct[]> {
   if (isDemoMode || !shopIds.length) return [];
   const supabase = await createClient();
-  const run = (roots: boolean) => {
-    let q = supabase.from("shop_products").select("*").in("shop_id", shopIds).eq("available", true).order("featured", { ascending: false }).order("created_at", { ascending: false }).limit(opts.limit ?? 48);
+  const run = (table: string, roots: boolean) => {
+    let q = supabase.from(table).select("*").in("shop_id", shopIds).eq("available", true).order("featured", { ascending: false }).order("created_at", { ascending: false }).limit(opts.limit ?? 48);
     if (roots) q = q.is("parent_id", null);
     if (opts.q) q = q.ilike("name", `%${opts.q.replace(/[%,()]/g, " ")}%`);
     return q;
   };
-  let { data, error } = await run(true);
+  let { data, error } = await run(PUBLIC_PRODUCTS, true);
+  if (error && noTable(error)) ({ data, error } = await run("shop_products", true));
   // SQL 138 belum dijalankan: belum ada varian.
-  if (error && /parent_id/i.test(error.message)) ({ data, error } = await run(false));
+  if (error && /parent_id/i.test(error.message)) ({ data, error } = await run("shop_products", false));
   if (error) return [];
   return (data ?? []).map(toProduct).filter(isOnline);
 }

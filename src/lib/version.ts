@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.54.0";
+export const APP_VERSION = "0.54.1";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,12 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.54.1",
+    date: "2026-12-25",
+    title: "Modal produk lebih aman",
+    points: ["Modal (HPP) dan resep produk hanya bisa dibaca pemilik dan tim bisnisnya. Pembeli hanya melihat harga jual."],
+  },
   {
     version: "0.54.0",
     date: "2026-12-25",
