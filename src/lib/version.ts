@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.49.0";
+export const APP_VERSION = "0.50.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,19 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.50.0",
+    date: "2026-12-25",
+    title: "Shift tim dan Kasir lengkap",
+    points: [
+      "Shift untuk semua anggota tim bisnis: kasir, stok, dapur, siapa saja. Ada jadwal, libur, tukar orang, dan pengingat.",
+      "Mulai dan Selesai shift dari HP masing-masing. Jam kerja, tugas, stok, dan penjualan tercatat per shift. Kasir menghitung uang laci saat pulang.",
+      "Kasir punya cara bayar sendiri: tunai, QRIS, transfer, atau apa pun. Tiap cara menuju kantong Keuangan pilihan Anda, dan bisa dibagi dua.",
+      "Pembeli online: tagihan dikirim ke WhatsApp, pesanannya masuk ke menu Pesanan.",
+      "Nota memuat nama kasir dan jam. Kirim ke WhatsApp atau cetak ke printer Bluetooth (Android dan laptop).",
+      "Laporan menampilkan penjualan per kasir, per shift, dan per cara bayar. Jam shift jadi saran di Gaji.",
+    ],
+  },
   {
     version: "0.49.0",
     date: "2026-12-25",

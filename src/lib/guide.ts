@@ -533,8 +533,14 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "kasir-stok", section: "bisnis", title: "Kasir & stok", plan: "plus", href: "/bisnis/kasir",
     summary: "Kasir di HP, stok berkurang otomatis, penjualan langsung tercatat di Keuangan.",
-    steps: ["Bisnisku › Kasir: tekan produk, isi uang dibayar, tekan Bayar.", "Kirim struk ke WhatsApp pembeli.", "Pelanggan belum bayar atau baru DP? Pilih Bayar nanti / DP, sisanya masuk Tagihan & Piutang usaha.", "Bisnisku › Stok › Belanja stok saat membeli barang atau bahan. Belum dibayar? Pilih Bayar nanti."],
-    kw: "kasir pos struk stok barang gudang hpp",
+    steps: ["Sekali saja: Kasir › Cara bayar & nota. Tambah cara bayar apa pun dan pilih kantong tempat uangnya masuk.", "Bisnisku › Kasir: tekan produk, tekan Bayar, pilih cara bayarnya. Bisa dibagi dua, misalnya tunai dan QRIS.", "Pembeli online? Pilih Online via WA: tagihan dan cara bayarnya terkirim ke WhatsApp, pesanan masuk ke menu Pesanan. Tandai selesai setelah dibayar.", "Tekan Nota ke WA atau Cetak nota. Cetak Bluetooth langsung bisa di Chrome atau Edge di Android dan laptop, untuk printer Bluetooth jenis BLE. Printer Bluetooth lama di Android memakai aplikasi RawBT. Di iPhone, kirim lewat WhatsApp.", "Pelanggan belum bayar atau baru DP? Pilih Bayar nanti / DP, sisanya masuk Tagihan & Piutang usaha.", "Bisnisku › Stok › Belanja stok saat membeli barang atau bahan. Belum dibayar? Pilih Bayar nanti."],
+    kw: "kasir pos struk nota printer bluetooth thermal cetak qris tunai cara bayar pembayaran stok barang gudang hpp",
+  },
+  {
+    id: "shift", section: "bisnis", title: "Shift tim & uang laci", plan: "mix", href: "/shift",
+    summary: "Jadwal kerja untuk semua peran, bukan hanya kasir. Jam kerja, tugas, stok, penjualan, dan uang laci tercatat per orang. Pemilik perlu Plus, anggota tim boleh akun gratis.",
+    steps: ["Pemilik: Bisnisku › Shift › Tambah shift. Isi nama, jam, hari, lalu centang orangnya dan tulis tugasnya (Kasir, Dapur, Kurir, bebas).", "Ada yang libur atau bertukar? Ketuk kotak tanggalnya, lalu pilih orangnya. Mereka langsung dikabari.", "Anggota tim: buka Hari ini › kartu Shift › Mulai shift. Kasir mengisi uang di laci lebih dulu.", "Selama shift, penjualan, belanja stok, dan tugas yang selesai masuk ke shift itu sendiri. Uang laci dipakai belanja atau disetor? Tekan Uang laci.", "Pulang: tekan Selesai shift. Kasir menghitung uang laci, lalu selisihnya muncul. Ringkasannya dikirim ke pemilik.", "Pemilik: ketuk satu shift untuk melihat rinciannya. Jam shift juga jadi saran di Gaji."],
+    kw: "shift jadwal kerja pagi siang malam kasir dua orang uang laci selisih terlambat absen presensi libur tukar",
   },
   {
     id: "pesanan", section: "bisnis", title: "Pesanan, pelanggan & laporan usaha", plan: "plus", href: "/bisnis/pesanan",

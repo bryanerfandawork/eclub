@@ -46,7 +46,7 @@ export async function getSuggest(shopId: string, period: string): Promise<PaySug
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("payroll_suggest", { p_shop: shopId, p_period: period });
   if (error) return [];
-  return ((data ?? []) as Record<string, unknown>[]).map((r) => n<PaySuggest>(r, ["work_minutes", "tasks_done", "talangan"]));
+  return ((data ?? []) as Record<string, unknown>[]).map((r) => n<PaySuggest>(r, ["work_minutes", "tasks_done", "talangan", "shift_minutes", "shift_count", "shift_late"]));
 }
 
 /** Sisa kasbon per karyawan (SQL 132). Kosong bila belum ada atau SQL belum dijalankan. */

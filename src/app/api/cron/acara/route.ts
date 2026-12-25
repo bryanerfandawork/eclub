@@ -164,6 +164,14 @@ export async function GET(request: Request) {
   } catch (e) {
     console.error("wa pagi", e);
   }
+  // Shift tim (SQL 135): pengingat mulai/selesai, terlambat, dan tutup otomatis. Pesannya dikirim lewat antrean Bisnisku di bawah.
+  let shifts = 0;
+  try {
+    const { data } = await admin.rpc("shop_shift_tick");
+    shifts = Number(data ?? 0);
+  } catch (e) {
+    console.error("shift", e);
+  }
   // Pemberitahuan Bisnisku (SQL 107): stok menipis, produksi, pengingat tenggat → HP/WhatsApp/email.
   let biz = 0;
   try {
@@ -171,5 +179,5 @@ export async function GET(request: Request) {
   } catch (e) {
     console.error("biz outbox", e);
   }
-  return NextResponse.json({ ok: true, due: due.length, pushed, synced, briefs, timers, biz, challenges, reminders });
+  return NextResponse.json({ ok: true, due: due.length, pushed, synced, briefs, timers, biz, shifts, challenges, reminders });
 }

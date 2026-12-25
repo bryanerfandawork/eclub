@@ -13,6 +13,11 @@ import { deleteOrder, orderToTask, setOrderStatus } from "@/app/actions/shop";
 import { OrderEditor } from "./order-editor";
 import { CompleteForm } from "./complete-form";
 import { ReceivePay } from "./receive-pay";
+import { FinishOrder, SettleOrder } from "./finish";
+import { ReceiptActions } from "@/components/shop/receipt-actions";
+import { getOrderPays, getPayMethods } from "@/lib/shift-server";
+import { receiptOf } from "@/lib/receipt";
+import { shopZone } from "@/lib/shop-profile";
 import { getOrderDebt } from "@/lib/book-debts-server";
 
 export const metadata = { title: "Detail Pesanan" };
@@ -25,7 +30,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   // Operator (SQL 098): kantong pemilik tidak ditampilkan; uang masuk ke buku usaha pilihan pemilik.
   const opts = access.owner ? await shopOptions() : { pockets: [{ id: "bisnis", label: "Buku usaha pemilik" }] };
   const done = order.status === "done";
-  const debt = done ? await getOrderDebt(order.id) : null;
+  const [debt, methods, pays] = await Promise.all([done ? getOrderDebt(order.id) : null, getPayMethods(shop.id), getOrderPays(order.id)]);
+  const zone = shopZone(shop.province);
   const left = debt?.value ?? 0;
   const owed = Number(debt?.principal ?? 0);
   const wa = normWa(order.buyer_wa);
@@ -33,6 +39,11 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   // Link ulasan (SQL 133): hanya pesanan selesai di etalase yang tayang.
   const reviewUrl = done && shop.published && shop.profile !== undefined ? `${SITE}${reviewPath(shop.slug, order.code)}` : null;
   const askText = `Halo ${order.buyer_name}, terima kasih sudah belanja di ${shop.name} 🙏\nBoleh minta waktu sebentar untuk memberi bintang? ${reviewUrl}`;
+  const receipt = receiptOf(
+    { code: order.code, at: order.done_at ?? order.created_at, status: order.status, cashier: order.cashier_name ?? null, shift: order.shift_name ?? null, name: order.buyer_name, member_no: order.buyer_member_no, items: order.items, subtotal: order.subtotal, discount_pct: order.discount_pct, discount: order.discount, extra: Number(order.extra_discount ?? 0), total: order.total, pays, paid: order.paid ?? null, left, address: order.buyer_address },
+    { name: shop.name, whatsapp: shop.whatsapp, address: shop.address, tz: zone.tz, zone: zone.label, footer: shop.pos?.footer, reviewUrl: shop.published && shop.profile !== undefined ? `${SITE}/toko/${shop.slug}` : null },
+    (methods ?? []).filter((m) => m.kind !== "cash"),
+  );
   const pocketName = opts.pockets.find((p) => p.id === order.pocket_id)?.label;
   return (
     <>
@@ -80,15 +91,24 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
               </div>
             </section>
           )}
-          {!done && order.status !== "cancel" && <CompleteForm id={order.id} total={order.total} pockets={opts.pockets} defPocket={shop.pocket_id} today={todayJakarta()} />}
+          {order.status !== "cancel" && (
+            <section className="card p-5">
+              <h2 className="mb-3 font-bold text-heading">{done ? "Nota" : "Tagihan"}</h2>
+              <ReceiptActions data={receipt} wa={order.buyer_wa} paper={shop.pos?.paper === 80 ? 80 : 58} />
+            </section>
+          )}
+          {!done && order.status !== "cancel" && methods && <FinishOrder id={order.id} total={order.total} methods={methods} pockets={access.owner ? opts.pockets : []} defaultPocket={shop.pocket_id} owner={access.owner} today={todayJakarta()} />}
+          {!done && order.status !== "cancel" && !methods && <CompleteForm id={order.id} total={order.total} pockets={opts.pockets} defPocket={shop.pocket_id} today={todayJakarta()} />}
           {done && (
             <section className="card p-5 text-sm">
               <p className="flex items-center gap-2 font-bold text-success"><Wallet className="h-4 w-4" /> Pesanan selesai</p>
-              <p className="mt-1 text-muted">{debt ? (left > 0 ? `Sudah dibayar ${rupiah(owed - left)} dari ${rupiah(owed)}.` : `${rupiah(owed)} sudah lunas dan tercatat di Keuangan.`) : order.tx_id ? `${rupiah(order.total)} sudah tercatat sebagai pemasukan${pocketName ? ` di ${pocketName}` : ""}.` : "Tidak dicatat ke Keuangan."}</p>
+              <p className="mt-1 text-muted">{debt ? (left > 0 ? `Sudah dibayar ${rupiah(owed - left)} dari ${rupiah(owed)}.` : `${rupiah(owed)} sudah lunas dan tercatat di Keuangan.`) : order.tx_id && pays.length > 1 ? `${rupiah(order.total)} sudah tercatat sebagai pemasukan.` : order.tx_id ? `${rupiah(order.total)} sudah tercatat sebagai pemasukan${pocketName ? ` di ${pocketName}` : ""}.` : "Tidak dicatat ke Keuangan."}</p>
+              {order.cashier_name && <p className="mt-1 text-muted">Kasir <b className="text-heading">{order.cashier_name}</b>{order.shift_name ? ` · shift ${order.shift_name}` : ""}{access.owner && order.shift_id ? <> · <Link href={`/bisnis/shift/${order.shift_id}`} className="font-semibold text-brand">lihat shift</Link></> : null}</p>}
+              {pays.length > 0 && <ul className="mt-2 space-y-0.5 text-xs text-muted">{pays.map((p, i) => <li key={i} className="flex justify-between gap-3"><span>{p.stage === "down" ? "Uang muka" : p.stage === "settle" ? "Pelunasan" : "Dibayar"} {p.name}{p.by ? ` · ${p.by.split(" ")[0]}` : ""}</span><b className="text-heading">{rupiah(p.amount)}</b></li>)}</ul>}
               {debt && left > 0 && (
                 <div className="mt-3 rounded-2xl border border-gold/50 bg-gold-soft/30 p-3">
                   <p className="font-bold text-heading">🧾 Belum dibayar {rupiah(left)}</p>
-                  <ReceivePay debtId={debt.id} orderId={order.id} left={left} pockets={opts.pockets} defPocket={shop.pocket_id} owner={access.owner} today={todayJakarta()} />
+                  {methods ? <SettleOrder id={order.id} left={left} methods={methods} pockets={access.owner ? opts.pockets : []} defaultPocket={shop.pocket_id} owner={access.owner} today={todayJakarta()} /> : <ReceivePay debtId={debt.id} orderId={order.id} left={left} pockets={opts.pockets} defPocket={shop.pocket_id} owner={access.owner} today={todayJakarta()} />}
                   {access.owner && <Link href={`/keuangan/tagihan?b=${debt.book_id}`} className="mt-2 inline-block text-xs font-semibold text-brand">Buka Tagihan &amp; Piutang</Link>}
                 </div>
               )}

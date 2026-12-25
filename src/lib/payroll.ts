@@ -4,7 +4,7 @@ export type PayLine = { kind: "earn" | "deduct"; label: string; amount: number }
 export type PayStaff = { id: string; shop_id: string; user_id: string | null; name: string; position: string | null; base: number; allowance: number; active: boolean; username?: string | null };
 export type PayRun = { id: string; shop_id: string; period: string; status: "draft" | "paid"; total: number; tx_id: string | null; pocket_name: string | null; paid_at: string | null; created_at: string; /** Tanggal gajian (SQL 132), untuk pengingat. */ due_date?: string | null };
 export type PaySlip = { id: string; run_id: string; shop_id: string; staff_id: string | null; user_id: string | null; name: string; position: string | null; lines: PayLine[]; gross: number; deduct: number; net: number; note: string | null; created_at: string };
-export type PaySuggest = { staff_id: string; work_minutes: number; tasks_done: number; talangan: number };
+export type PaySuggest = { staff_id: string; work_minutes: number; tasks_done: number; talangan: number; /** SQL 135 */ shift_minutes?: number; shift_count?: number; shift_late?: number };
 
 /** Label cepat yang sering dipakai (semua tetap bisa diubah / ditambah sendiri). */
 export const EARN_LABELS = ["Gaji pokok", "Tunjangan", "Lembur", "Bonus", "Uang makan", "Transport", "Ganti talangan"];

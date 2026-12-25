@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, BarChart3, Boxes, Check, Crown, Eye, Factory, Gem, Landmark, Link2, Network, Package, Plus, Receipt, ScanLine, Share2, Store, TrendingUp, Users } from "lucide-react";
+import { AlertTriangle, ArrowRight, BarChart3, Boxes, CalendarClock, Check, Crown, Eye, Factory, Gem, Landmark, Link2, Network, Package, Plus, Receipt, ScanLine, Share2, Store, TrendingUp, Users } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { CopyButton } from "@/components/agenda/copy-button";
 import { BizPitch } from "@/components/shop/biz-pitch";
@@ -63,12 +63,13 @@ export default async function BisnisPage() {
   if (!access.owner) {
     const acts = [
       { href: "/bisnis/kasir", icon: ScanLine, label: "Kasir", perm: "kasir" as const },
+      { href: "/shift", icon: CalendarClock, label: "Shift saya", perm: null },
       { href: "/bisnis/pesanan", icon: Receipt, label: "Pesanan", perm: "kasir" as const },
       { href: "/bisnis/stok", icon: Boxes, label: "Stok", perm: "stok" as const },
       { href: "/bisnis/produksi", icon: Factory, label: "Produksi", perm: "stok" as const },
       { href: "/bisnis/laporan", icon: BarChart3, label: "Laporan", perm: "laporan" as const },
       { href: "/bisnis/gaji", icon: Gem, label: "Gaji", perm: "gaji" as const },
-    ].filter((a) => canShop(access, a.perm));
+    ].filter((a) => a.perm === null || canShop(access, a.perm));
     return (
       <>
         <section className="rounded-3xl bg-[radial-gradient(120%_140%_at_0%_0%,#a83430_0%,#8b2220_40%,#4d1110_100%)] p-5 text-white lg:p-7">
@@ -184,9 +185,10 @@ export default async function BisnisPage() {
         </section>
       )}
 
-      <div className="mt-5 grid grid-cols-4 gap-2">
+      <div className="mt-5 grid grid-cols-5 gap-2">
         {[
           { href: "/bisnis/kasir", icon: ScanLine, label: "Kasir", main: true },
+          { href: "/bisnis/shift", icon: CalendarClock, label: "Shift" },
           { href: "/bisnis/stok", icon: Boxes, label: "Stok" },
           { href: "/bisnis/pelanggan", icon: Users, label: "Pelanggan" },
           { href: "/bisnis/laporan", icon: BarChart3, label: "Laporan" },

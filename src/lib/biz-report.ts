@@ -7,6 +7,7 @@ import { getPockets, pocketTxs } from "./finance-server";
 import { getCustomers, getDoneOrders, getMyShop } from "./shop-server";
 import { lowStock } from "./shop";
 import { getShopLinks } from "./biz-connect-server";
+import { getPayReport, getShifts } from "./shift-server";
 
 export type Period = { key: string; label: string; from: string; to: string; prevFrom: string; prevTo: string };
 
@@ -115,6 +116,21 @@ export async function bizReport(period: Period) {
     book = { id: main?.book_id ?? [...bookIds][0], count: bookIds.size, opex: r.opex.map(([k, v]) => [catInfo({ wallet: "business", kind: "out", category: k }).label, v]), op: r.op, cogsCash: r.cogs, revCash: r.rev };
   }
 
+  // Shift & cara bayar (SQL 135). Kosong bila SQL belum dijalankan.
+  const [pays, shifts] = shop ? await Promise.all([getPayReport(shop.id, period.from, period.to), getShifts({ shopId: shop.id, from: period.from, to: period.to, limit: 500 })]) : [null, []];
+  const ended = shifts.filter((s) => s.ended_at);
+  const byShift = new Map<string, { name: string; count: number; sales: number; orders: number; late: number }>();
+  for (const s of ended) {
+    const x = byShift.get(s.plan_name) ?? { name: s.plan_name, count: 0, sales: 0, orders: 0, late: 0 };
+    x.count++;
+    x.sales += s.summary?.sales ?? 0;
+    x.orders += s.summary?.orders ?? 0;
+    if (s.late_min >= 10) x.late++;
+    byShift.set(s.plan_name, x);
+  }
+  const diffs = ended.filter((s) => s.counted_cash != null).map((s) => ({ name: s.user_name, diff: (s.counted_cash ?? 0) - (s.expected_cash ?? 0) }));
+  const byHour = hours.map((n, h) => ({ h, n })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n);
+
   const tracked = products.filter((p) => p.track_stock);
   return {
     shop,
@@ -139,6 +155,11 @@ export async function bizReport(period: Period) {
     book,
     net: book ? now.gross - book.op : null,
     stockValue: tracked.reduce((n, p) => n + Math.max(0, Number(p.stock ?? 0)) * Number(p.cost ?? 0), 0),
+    payMethods: pays?.methods ?? [],
+    cashiers: pays?.staff ?? [],
+    shifts: [...byShift.values()].sort((a, b) => b.sales - a.sales),
+    cashDiff: { checked: diffs.length, off: diffs.filter((d) => d.diff !== 0), total: diffs.reduce((n, d) => n + d.diff, 0) },
+    byHour,
     lowStock: tracked.filter(lowStock).map((p) => ({ name: p.name, stock: Number(p.stock ?? 0) })),
     noCost: products.filter((p) => p.available && !Number(p.cost ?? 0)).length,
     products: products.length,
@@ -149,6 +170,11 @@ export async function bizReport(period: Period) {
 export function reportForAi(r: BizReport) {
   const rp = (n: number) => `Rp${Math.round(n).toLocaleString("id-ID")}`;
   const pc = (x: number) => `${Math.round(x * 100)}%`;
+  // Nama kasir disamarkan jadi "Kasir A, B, …" supaya data pribadi tim tidak dikirim ke AI.
+  const alias = new Map<string, string>();
+  const who = (n: string) => alias.get(n) ?? (alias.set(n, `Kasir ${String.fromCharCode(65 + (alias.size % 26))}`), alias.get(n)!);
+  const offBy = new Map<string, { n: number; sum: number }>();
+  for (const d of r.cashDiff.off) offBy.set(who(d.name), { n: (offBy.get(who(d.name))?.n ?? 0) + 1, sum: (offBy.get(who(d.name))?.sum ?? 0) + d.diff });
   return [
     `Usaha: ${r.shop?.name ?? "-"} (kategori ${r.shop?.category ?? "-"}). Periode: ${r.period.label} (${r.period.from} s/d ${r.period.to}).`,
     `Omzet ${rp(r.now.revenue)} dari ${r.now.count} transaksi (periode sebelumnya ${rp(r.prev.revenue)}, ${r.prev.count} transaksi${r.growth != null ? `, perubahan ${pc(r.growth)}` : ""}).`,
@@ -160,5 +186,9 @@ export function reportForAi(r: BizReport) {
     `Produk margin terendah: ${[...r.topProducts].filter((p) => p.revenue > 0).sort((a, b) => a.margin - b.margin).slice(0, 3).map((p) => `${p.name} ${pc(p.margin)}`).join("; ") || "-"}.`,
     `Pelanggan tercatat ${r.customers}, baru periode ini ${r.newCustomers}, belanja 2x+ ${r.repeat}. Jam paling ramai: ${r.busyHour != null ? `${r.busyHour}.00` : "-"}.`,
     `Nilai stok ${rp(r.stockValue)}. Stok menipis: ${r.lowStock.map((p) => p.name).join(", ") || "tidak ada"}. Produk belum diisi modal: ${r.noCost} dari ${r.products}.`,
+    ...(r.byHour.length ? [`Transaksi per jam (WIB), teramai dulu: ${r.byHour.slice(0, 8).map((x) => `${x.h}.00 = ${x.n}`).join(", ")}.`] : []),
+    ...(r.payMethods.length ? [`Cara bayar: ${r.payMethods.map(([k, v]) => `${k} ${rp(v)}`).join(", ")}.`] : []),
+    ...(r.cashiers.length > 1 ? [`Penjualan per kasir: ${r.cashiers.map((c) => `${who(c.name)} ${c.count} trx ${rp(c.total)}`).join("; ")}.`] : []),
+    ...(r.shifts.length ? [`Shift: ${r.shifts.map((s) => `${s.name} ${s.count}x, omzet ${rp(s.sales)}, ${s.orders} trx, terlambat ${s.late}x`).join("; ")}.`, `Uang laci: ${r.cashDiff.checked} shift dihitung, ${r.cashDiff.off.length} tidak pas (total selisih ${rp(r.cashDiff.total)})${offBy.size ? `: ${[...offBy].map(([k, v]) => `${k} ${v.n}x ${rp(v.sum)}`).join(", ")}` : ""}.`] : []),
   ].join("\n");
 }

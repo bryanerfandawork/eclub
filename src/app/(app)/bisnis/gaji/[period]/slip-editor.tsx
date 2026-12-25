@@ -17,6 +17,7 @@ export function SlipEditor({ slip, hint, kasbon = 0 }: { slip: PaySlip; hint?: P
   const set = (i: number, p: Partial<PayLine>) => setLines((ls) => ls.map((l, j) => (j === i ? { ...l, ...p } : l)));
   const add = (kind: PayLine["kind"], label: string, amount = 0) => setLines((ls) => [...ls, { kind, label, amount }]);
   const hours = hint ? Math.round(hint.work_minutes / 6) / 10 : 0;
+  const shiftHours = Math.round((hint?.shift_minutes || 0) / 6) / 10;
   return (
     <div className="card p-4">
       <div className="flex items-start justify-between gap-2">
@@ -26,11 +27,13 @@ export function SlipEditor({ slip, hint, kasbon = 0 }: { slip: PaySlip; hint?: P
         </div>
         <p className="text-right text-lg font-extrabold text-brand">{rp(t.net)}<span className="block text-[11px] font-normal text-muted">gaji bersih</span></p>
       </div>
-      {hint && (hours > 0 || hint.tasks_done > 0 || hint.talangan > 0) && (
+      {hint && (hours > 0 || !!hint.shift_count || hint.tasks_done > 0 || hint.talangan > 0) && (
         <div className="mt-2 rounded-xl bg-gold-soft px-3 py-2 text-xs text-heading">
           <b>Saran dari data bulan ini:</b> {hours > 0 && `${hours} jam kerja tercatat`}{hours > 0 && hint.tasks_done > 0 && " · "}{hint.tasks_done > 0 && `${hint.tasks_done} tugas selesai`}
+          {!!hint.shift_count && <span className="block">🕒 {hint.shift_count} shift, {shiftHours} jam{hint.shift_late ? `, ${hint.shift_late}x terlambat` : ""}</span>}
           {hint.talangan > 0 && <> · talangan belum diganti {rp(hint.talangan)}</>}
           <div className="mt-1.5 flex flex-wrap gap-1.5">
+            {!!hint.shift_count && <button type="button" onClick={() => add("earn", `Upah ${hint.shift_count} shift (${shiftHours} jam)`)} className="rounded-full bg-white px-2 py-0.5 font-semibold text-brand">+ Upah shift</button>}
             {hours > 0 && <button type="button" onClick={() => add("earn", `Lembur`)} className="rounded-full bg-white px-2 py-0.5 font-semibold text-brand">+ Lembur</button>}
             {hint.tasks_done > 0 && <button type="button" onClick={() => add("earn", `Bonus ${hint.tasks_done} tugas selesai`)} className="rounded-full bg-white px-2 py-0.5 font-semibold text-brand">+ Bonus tugas</button>}
             {hint.talangan > 0 && <button type="button" onClick={() => add("earn", "Ganti talangan", hint.talangan)} className="rounded-full bg-white px-2 py-0.5 font-semibold text-brand">+ Ganti talangan</button>}

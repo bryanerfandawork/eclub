@@ -319,7 +319,9 @@ export const FITUR_SECTIONS: FSection[] = [
       { src: "kartu", cap: "Kartu Member ber-QR" },
     ],
     items: [
-      { t: "Kasir di HP", d: "Jualan langsung tercatat di buku usaha, stok berkurang sendiri.", tier: "Plus" },
+      { t: "Kasir di HP", d: "Tunai, QRIS, transfer, atau cara bayar buatan sendiri, bisa dibagi dua. Uang masuk ke kantong yang tepat dan stok berkurang sendiri. Jualan online? Tagihannya dikirim ke WhatsApp pembeli.", tier: "Plus" },
+      { t: "Shift tim", d: "Jadwal pagi, siang, malam untuk kasir, stok, dapur, siapa saja. Jam kerja, tugas, penjualan, dan uang laci tercatat per orang. Tim cukup akun gratis.", tier: "Plus", feature: "shop_shift", baru: true },
+      { t: "Nota WhatsApp & printer Bluetooth", d: "Kirim nota ke WhatsApp atau cetak ke printer thermal, lengkap dengan nama kasir dan jamnya. Cetak Bluetooth langsung untuk Android dan laptop.", tier: "Plus", feature: "shop", baru: true },
       { t: "Stok & modal", d: "HPP, harga jual, untung per produk, dan potensi untung terlihat jelas.", tier: "Plus" },
       { t: "Utang & piutang usaha", d: "Belanja stok bisa Bayar nanti, pelanggan bisa DP, gaji dan kasbon ikut terhitung. Siapa harus dibayar dan siapa harus ditagih ada di satu daftar. Sewa, cicilan, dan arisan bisa diisi manual. Gratis beberapa catatan, Plus tanpa batas, diingatkan bertahap, dan tagih lewat WhatsApp.", tier: "Gratis + Plus", baru: true },
       { t: "Foto nota jadi utang", d: "Foto nota supplier: nama toko, sisa yang belum dibayar, dan jatuh temponya terisi sendiri.", tier: "Pro AI", ai: true, baru: true },
@@ -338,7 +340,7 @@ export const FITUR_SECTIONS: FSection[] = [
       { t: "AI penulis toko", d: "Cerita usaha, kabar promo, dan balasan ulasan ditulis AI. Anda tinggal periksa dan simpan.", tier: "Pro AI", ai: true, baru: true },
       { t: "Kartu Member", d: "Kartu digital ber-QR, dapat harga khusus di usaha sesama member.", tier: "Gratis" },
       { t: "Peta alur & tutorial", d: "Alur Bisnisku digambar jelas supaya mudah dipahami, bisa dilihat akun Gratis.", tier: "Gratis" },
-      { t: "Coach & analisis bisnis AI", d: "3 strategi berikutnya dari omzet, laba, pelanggan, stok, plus penilaian kelayakan & izin.", tier: "Pro AI", ai: true },
+      { t: "Coach & analisis bisnis AI", d: "3 strategi berikutnya dari omzet, laba, jam ramai, shift, dan stok, plus penilaian kelayakan & izin.", tier: "Pro AI", ai: true },
     ],
     links: [
       { to: "keuangan", t: "Jualan, gaji & pajak masuk buku usaha" },

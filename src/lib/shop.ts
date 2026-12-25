@@ -41,6 +41,8 @@ export type Shop = {
   alert_channels?: string[];
   /** SQL 133: profil lengkap (baca lewat normProfile di shop-profile.ts). */
   profile?: unknown;
+  /** SQL 135: pengaturan Kasir. */
+  pos?: { require_shift?: boolean; paper?: 58 | 80; footer?: string };
 };
 
 export type ShopProduct = {
@@ -98,6 +100,10 @@ export type ShopOrder = {
   extra_discount?: number;
   paid?: number | null;
   stock_done?: boolean;
+  /** SQL 135 */
+  cashier_name?: string | null;
+  shift_id?: string | null;
+  shift_name?: string | null;
   status: OrderStatus;
   pocket_id: string | null;
   tx_id: string | null;

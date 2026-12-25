@@ -812,3 +812,12 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - `/bisnis/tim` = semua anggota Aktivitas yang terhubung (RPC `shop_team_people`), ketuk → `/bisnis/tim/[userId]`: Beri tugas (tugas Aktivitas biasa lewat `addTask`), tugas berjalan, peran operator, Lepas dari tim bisnis (`releaseCrew`).
 - Kuota akun gratis per bisnis = fitur `shop_crew_free` (Plus 2, Pro AI 5). Dihitung dari `shop_operators` + `shop_crew` yang tier-nya free; trigger `shop_crew_guard` hanya menolak orang baru. Jangan buat sistem tugas terpisah: tugas tetap `ws_tasks`.
 - "Saya hanya mengelola" dipilih sejak membuat bisnis (`src/components/biz/managed-choice.tsx`); buku usaha ikut lewat `syncManagedBooks` (src/lib/biz-connect-server.ts). Next SQL = 135.
+
+## Shift tim & Kasir lengkap (25 Des 2026, v0.50.0, SQL 135_shift_kasir)
+- Shift berlaku untuk semua peran. `shop_shift_plans` + `shop_shift_people` = jadwal mingguan, `shop_shift_days` = libur/pengganti satu tanggal, `shop_shifts` = kehadiran nyata. Semua tulis lewat RPC (tabelnya hanya bisa dibaca). Memasukkan orang ke jadwal memakai kuota `shop_crew_free` yang sudah ada.
+- Hak lihat: `shop_shift_ok` (ikut bekerja), `shop_shift_boss` (pemilik atau peran Laporan). Anggota lain hanya melihat shift miliknya; Aktivitas hanya menampilkan siapa yang bertugas, tanpa angka uang (`ws_shift_today`).
+- Penjualan: selalu lewat `pos_sale` / `shop_order_finish` / `shop_order_settle` (`actions/pos.ts`). Uangnya masuk lewat `shop_money_in`: kantong buku usaha = `fin_book_tx`; kantong pribadi pemilik = `fin_hold_receive` atas nama pemilik. Jangan mencatat uang kasir dari kode aplikasi.
+- `posCheckout`, `PaySheet`, `Receipt`, `CompleteForm`, `ReceivePay` hanya cadangan sebelum SQL 135 dijalankan. Boleh dihapus setelah SQL-nya pasti jalan.
+- Uang laci seharusnya = awal + tunai + masuk - keluar - setor. "Dipakai belanja" jadi pengeluaran buku; "Disetor" dan "Tambah" hanya hitungan laci. Selisih dicatat ke Keuangan hanya bila pemilik menekannya (`shift_settle`).
+- Cap kasir (`shop_order_stamp`) dilewati saat pemilik memulihkan backup (baris lama).
+- Printer: Web Bluetooth (Chrome/Edge Android, Windows, Mac; printer BLE), RawBT untuk Bluetooth lama di Android, iPhone lewat WhatsApp/AirPrint. Belum diuji dengan printer asli. Next SQL = 136.

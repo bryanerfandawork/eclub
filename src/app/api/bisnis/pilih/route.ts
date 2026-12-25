@@ -7,7 +7,9 @@ export async function GET(req: NextRequest) {
   const ke = req.nextUrl.searchParams.get("ke") ?? "";
   // ke=gaji-2026-12 → langsung ke gaji periode itu (dari Tagihan & Piutang dan pengingat gajian).
   const pay = /^gaji-(\d{4}-(?:0[1-9]|1[0-2]))$/.exec(ke);
-  const to = pay ? `/bisnis/gaji/${pay[1]}` : ke === "kasir" ? "/bisnis/kasir" : "/bisnis";
+  // ke=shift atau ke=shift-<id> → jadwal / rincian shift (pemberitahuan shift, SQL 135).
+  const shift = /^shift(?:-([0-9a-f-]{36}))?$/.exec(ke);
+  const to = pay ? `/bisnis/gaji/${pay[1]}` : shift ? `/bisnis/shift${shift[1] ? `/${shift[1]}` : ""}` : ke === "kasir" ? "/bisnis/kasir" : "/bisnis";
   const res = NextResponse.redirect(new URL(to, req.url));
   if (/^[0-9a-f-]{36}$/.test(id)) res.cookies.set(SHOP_COOKIE, id, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax", httpOnly: true, secure: true });
   return res;

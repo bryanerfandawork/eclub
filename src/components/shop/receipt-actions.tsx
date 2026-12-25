@@ -1,0 +1,113 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import { Bluetooth, Loader2, Printer, Send } from "lucide-react";
+import { toast } from "@/components/toast";
+import { btConnect, btError, btName, btPrint, btSupported, isAndroid, isIos, rawbtPrint } from "@/lib/bt-printer";
+import { escpos, receiptLines, receiptPlain, receiptWa, type Paper, type ReceiptData } from "@/lib/receipt";
+
+const AUTO = "eclub_print_auto";
+const RAWBT = "eclub_print_rawbt";
+const readFlag = (k: string) => {
+  try {
+    return localStorage.getItem(k) === "1";
+  } catch {
+    return false;
+  }
+};
+const saveFlag = (k: string, on: boolean) => {
+  try {
+    localStorage.setItem(k, on ? "1" : "0");
+  } catch {}
+};
+
+/** Kirim nota ke WhatsApp dan cetak: printer Bluetooth, RawBT (Android), atau printer biasa. */
+export function ReceiptActions({ data, wa, paper = 58, autoPrint = false }: { data: ReceiptData; wa?: string | null; paper?: Paper; /** Cetak sendiri setelah transaksi, bila kasir menyalakannya dan printer sudah tersambung. */ autoPrint?: boolean }) {
+  const [busy, setBusy] = useState(false);
+  const [env, setEnv] = useState<{ bt: boolean; android: boolean; ios: boolean } | null>(null);
+  const [name, setName] = useState<string | null>(null);
+  const [auto, setAuto] = useState(false);
+  const [err, setErr] = useState("");
+  const bytes = useMemo(() => escpos(receiptLines(data, paper)), [data, paper]);
+  const phone = (wa ?? "").replace(/\D/g, "").replace(/^0/, "62");
+
+  const print = async (pick = false) => {
+    setErr("");
+    setBusy(true);
+    try {
+      if (pick || !btName()) setName(await btConnect());
+      await btPrint(bytes);
+      toast("Nota tercetak ✓");
+    } catch (e) {
+      const m = btError(e);
+      if (m) setErr(m);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  useEffect(() => {
+    setEnv({ bt: btSupported(), android: isAndroid(), ios: isIos() });
+    setName(btName());
+    const on = readFlag(AUTO);
+    setAuto(on);
+    if (autoPrint && on && btName()) print();
+    // Hanya sekali saat nota muncul.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <div className="space-y-2 print:hidden">
+      <div className="grid grid-cols-2 gap-2">
+        <a href={`https://wa.me/${phone}?text=${encodeURIComponent(receiptWa(data))}`} target="_blank" rel="noopener noreferrer" className="btn py-3 text-white" style={{ background: "#25D366" }}>
+          <Send className="h-4 w-4" /> {data.bill ? "Kirim tagihan" : "Nota ke WA"}
+        </a>
+        {env?.bt ? (
+          <button type="button" disabled={busy} onClick={() => print()} className="btn-ghost py-3">
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bluetooth className="h-4 w-4" />} Cetak nota
+          </button>
+        ) : (
+          <button type="button" onClick={() => window.print()} className="btn-ghost py-3"><Printer className="h-4 w-4" /> Cetak nota</button>
+        )}
+      </div>
+      {err && <p className="rounded-xl bg-danger/10 px-3 py-2 text-left text-xs font-semibold text-danger">{err}</p>}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-left text-xs text-muted">
+        {env?.bt && name && (
+          <>
+            <span>Printer: <b className="text-heading">{name}</b></span>
+            <button type="button" onClick={() => print(true)} className="font-semibold text-brand">Ganti printer</button>
+            <label className="flex items-center gap-1.5"><input type="checkbox" checked={auto} onChange={(e) => { setAuto(e.target.checked); saveFlag(AUTO, e.target.checked); }} /> Cetak otomatis tiap transaksi</label>
+          </>
+        )}
+        {env?.android && <button type="button" onClick={() => { saveFlag(RAWBT, true); rawbtPrint(bytes); }} className="font-semibold text-brand">Cetak lewat aplikasi RawBT</button>}
+        {env?.bt && <button type="button" onClick={() => window.print()} className="font-semibold text-brand">Printer biasa / PDF</button>}
+        {env?.ios && <span>iPhone belum bisa langsung ke printer Bluetooth. Kirim nota lewat WhatsApp, atau pakai printer AirPrint.</span>}
+      </div>
+      <PrintSheet text={receiptPlain(data, paper)} paper={paper} />
+    </div>
+  );
+}
+
+/** Nota untuk cetak lewat peramban: saat mencetak, hanya nota ini yang tampil. */
+function PrintSheet({ text, paper }: { text: string; paper: Paper }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  if (!ready) return null;
+  return createPortal(
+    <div className="nota-cetak">
+      <style>{`.nota-cetak{display:none}@media print{body>*:not(.nota-cetak){display:none!important}.nota-cetak{display:block}@page{margin:2mm}}`}</style>
+      <pre style={{ fontFamily: "ui-monospace, Menlo, Consolas, monospace", fontSize: paper === 80 ? "9.5pt" : "8pt", lineHeight: 1.3, color: "#000", width: `${paper}mm`, whiteSpace: "pre" }}>{text}</pre>
+    </div>,
+    document.body,
+  );
+}
+
+/** Pratinjau nota seperti di kertas. */
+export function ReceiptPreview({ data }: { data: ReceiptData }) {
+  return (
+    <pre className="mx-auto w-fit max-w-full overflow-x-auto rounded-xl border border-dashed border-line bg-white p-3 text-left font-mono text-[11px] leading-snug text-ink">
+      {receiptPlain(data, 58)}
+    </pre>
+  );
+}

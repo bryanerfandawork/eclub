@@ -103,7 +103,8 @@ export const ALL_IN_ONE: AioGroup[] = [
     title: "Usaha (Bisnisku)",
     replaces: "Aplikasi kasir, stok, produksi, toko online, gaji & konsultan usaha",
     items: [
-      { name: "Kasir di HP", tier: "Plus" },
+      { name: "Kasir di HP: semua cara bayar, nota WA & printer Bluetooth", tier: "Plus" },
+      { name: "Shift tim: jadwal, jam kerja & uang laci", feature: "shop_shift" },
       { name: "Stok & modal (inventory)", tier: "Plus" },
       { name: "Utang supplier & piutang pelanggan: bayar nanti, DP, kasbon, diingatkan" },
       { name: "Data pelanggan", tier: "Plus" },

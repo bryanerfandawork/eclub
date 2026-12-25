@@ -71,6 +71,8 @@ import { NeedsAction } from "@/components/team/needs-action";
 import { TaskRow } from "@/components/team/task-row";
 import { RunningBar } from "@/components/team/work-timer";
 import { getMyRunning } from "@/lib/worktime-server";
+import { getMyShift } from "@/lib/shift-server";
+import { ShiftCard } from "@/components/shift/shift-card";
 import { getJourney } from "@/lib/steps-server";
 import { getLastReview, getNextLesson } from "@/lib/overview-server";
 import { getEvents } from "@/lib/schedule";
@@ -110,6 +112,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     unfinishedAll,
     pendingMoney,
     notices,
+    myShift,
   ] = await Promise.all([
     Promise.all([
       isDemoMode ? Promise.resolve(demoDaily) : getDailyRange(todayJakarta(-29), tomorrow),
@@ -132,6 +135,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     afterTick(() => getUnfinishedQueue()),
     getPendingMoney().then((l) => l.filter((p) => p.mine)),
     getMyNotices(),
+    getMyShift(),
   ]);
   // Satu tugas cukup muncul sekali di "butuh perhatian": yang sudah ada di Perlu ACC / Tugas rutin belum lengkap tidak diulang.
   const unQueue = unfinishedAll.filter((q) => !lateQueue.some((l) => l.id === q.task));
@@ -304,6 +308,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     <div className="mx-auto max-w-2xl space-y-5">
       {/* Timer kerja yang sedang berjalan (SQL 076), supaya tidak lupa dijeda / diselesaikan. */}
       {running && <RunningBar r={running} back="/today" />}
+      {/* Shift di bisnis (SQL 135): mulai / selesai kerja. */}
+      <ShiftCard my={myShift} />
 
       {justDone && (
         <section className="rounded-2xl border border-gold/50 bg-gold-soft p-4 text-sm text-heading">
