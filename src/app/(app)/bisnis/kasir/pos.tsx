@@ -6,6 +6,8 @@ import { Check, ChevronUp, Crown, Loader2, Minus, Package, Plus, Printer, QrCode
 import { findPosMember, posCheckout, type CartLine, type PosMember, type PosResult } from "@/app/actions/bisnis";
 import { QrScanner } from "@/components/shop/qr-scanner";
 import { MoneyInput } from "@/components/money-input";
+import { Checkout, SaleDone, type PosSetup } from "./checkout";
+import type { SaleBrief } from "@/app/actions/pos";
 import { TIER_LABEL, lowStock, qtyLabel, receiptText, type ShopCustomer, type ShopProduct } from "@/lib/shop";
 
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
@@ -21,8 +23,9 @@ export function Pos({
   defaultPocket,
   initialMember,
   operatorNote,
+  setup,
 }: {
-  shop: { name: string; disc_free: number; disc_plus: number; disc_pro: number; whatsapp: string | null };
+  shop: { name: string; /** Halaman etalase untuk link ulasan di struk (SQL 133). */ reviewUrl?: string | null; disc_free: number; disc_plus: number; disc_pro: number; whatsapp: string | null };
   products: ShopProduct[];
   customers: ShopCustomer[];
   pockets: Pocket[];
@@ -30,6 +33,8 @@ export function Pos({
   initialMember?: string;
   /** Operator (SQL 098): tidak memilih kantong, uang otomatis ke buku bisnis. */
   operatorNote?: string;
+  /** Checkout baru (SQL 135). null = SQL belum dijalankan, pakai cara lama. */
+  setup?: PosSetup | null;
 }) {
   const [q, setQ] = useState("");
   const [cart, setCart] = useState<Line[]>([]);
@@ -42,6 +47,8 @@ export function Pos({
   const [memberErr, setMemberErr] = useState("");
   const [looking, startLook] = useTransition();
   const [done, setDone] = useState<(PosResult & { items: Line[]; at: string; paidAmt: number | null; member: PosMember | null; cust: typeof cust }) | null>(null);
+
+  const [sale, setSale] = useState<SaleBrief | null>(null);
 
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -93,9 +100,11 @@ export function Pos({
     setCust(null);
     setExtra(0);
     setDone(null);
+    setSale(null);
     setSheet(null);
   };
 
+  if (sale && setup) return <SaleDone sale={sale} setup={setup} onNew={reset} />;
   if (done) return <Receipt shop={shop} done={done} onNew={reset} />;
 
   const cartPanel = (
@@ -200,7 +209,22 @@ export function Pos({
           </div>
         </Sheet>
       )}
-      {sheet === "pay" && (
+      {sheet === "pay" && setup && (
+        <Sheet title={`Checkout ${rp(total)}`} onClose={() => setSheet(null)}>
+          <Checkout
+            total={total}
+            items={cart.map(({ id, name, price, qty }) => ({ id, name, price, qty }))}
+            extra={extraOk}
+            buyer={{ customerId: cust?.id ?? member?.customer_id ?? null, memberId: member?.member_id ?? null, name: cust?.name || member?.name || "", wa: cust?.wa ?? "" }}
+            setup={setup}
+            owner={!operatorNote}
+            pockets={pockets}
+            defaultPocket={defaultPocket}
+            onDone={(x) => { setSheet(null); setSale(x); }}
+          />
+        </Sheet>
+      )}
+      {sheet === "pay" && !setup && (
         <PaySheet
           total={total}
           pockets={pockets}
@@ -469,10 +493,10 @@ function PaySheet({ total, pockets, defaultPocket, operatorNote, custName, onClo
   );
 }
 
-function Receipt({ shop, done, onNew }: { shop: { name: string }; done: PosResult & { items: Line[]; at: string; paidAmt: number | null; member: PosMember | null; cust: { name: string; wa: string } | null }; onNew: () => void }) {
+function Receipt({ shop, done, onNew }: { shop: { name: string; reviewUrl?: string | null }; done: PosResult & { items: Line[]; at: string; paidAmt: number | null; member: PosMember | null; cust: { name: string; wa: string } | null }; onNew: () => void }) {
   const memberDisc = done.member ? Math.floor(((done.subtotal ?? 0) * (done.discountPct ?? 0)) / 100) : 0;
   const extra = Math.max(0, (done.discount ?? 0) - memberDisc);
-  const text = receiptText({ shop: shop.name, code: done.code ?? "", date: done.at, items: done.items.map((l) => ({ ...l, id: l.id ?? "" })), subtotal: done.subtotal ?? 0, discountPct: done.discountPct ?? 0, memberDisc, extra, total: done.total ?? 0, paid: done.paidAmt, pocket: done.pocket, member: done.member?.member_no, left: done.left });
+  const text = receiptText({ shop: shop.name, code: done.code ?? "", date: done.at, items: done.items.map((l) => ({ ...l, id: l.id ?? "" })), subtotal: done.subtotal ?? 0, discountPct: done.discountPct ?? 0, memberDisc, extra, total: done.total ?? 0, paid: done.paidAmt, pocket: done.pocket, member: done.member?.member_no, left: done.left, review: shop.reviewUrl && done.code ? `${shop.reviewUrl}?ulasan=${done.code}#ulasan` : null });
   const wa = (done.cust?.wa ?? "").replace(/\D/g, "").replace(/^0/, "62");
   return (
     <div className="mx-auto max-w-md">

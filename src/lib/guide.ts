@@ -521,14 +521,26 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "toko", section: "bisnis", title: "Siapkan toko & produk", plan: "plus", href: "/bisnis",
     summary: "Isi identitas toko dan daftar produk, dipakai di Kasir dan Etalase sekaligus.",
-    steps: ["Menu › Bisnisku, ikuti kartu Bisnisku siap jualan.", "Pengaturan toko: nama, logo, jam buka, WhatsApp.", "Produk › Tambah produk: nama, harga, modal, foto."],
+    steps: ["Menu › Bisnisku, ikuti kartu Bisnisku siap jualan.", "Pengaturan toko: nama, logo, jam buka, WhatsApp. Tiap gambar bisa diatur zoom dan posisinya.", "Produk › Tambah produk: nama, harga, modal, foto."],
     kw: "toko usaha bisnis produk jualan umkm",
+  },
+  {
+    id: "profil-toko", section: "bisnis", title: "Profil toko: jam buka, galeri, kabar & ulasan", plan: "mix", href: "/bisnis/toko",
+    summary: "Buat etalase Anda selengkap profil toko di peta online. Pembeli langsung tahu toko buka atau tutup, melihat foto, promo, dan ulasan.",
+    steps: ["Bisnisku › Pengaturan toko › Utama › Jam buka: nyalakan hari yang buka, pilih jamnya. Bisa ada istirahat, 24 jam, atau tanggal khusus seperti Lebaran.", "Mau mengatur gambar? Tekan Atur zoom, geser fotonya, lalu Pakai foto ini.", "Info lengkap: centang fasilitas dan cara bayar, isi area layanan dan tanya jawab.", "Galeri dan Kabar & promo: tambah foto toko, tulis promo dengan tanggal berakhirnya.", "Pesanan selesai › Minta ulasan. Pembeli menulis ulasan memakai kode pesanannya, Anda bisa membalas.", "Performa & QR: lihat berapa orang yang melihat, lalu cetak QR toko.", "Mengisi profil = Plus. Melihat toko dan menulis ulasan = gratis. Pro AI: cerita, kabar, dan balasan ulasan dibantu AI."],
+    kw: "jam buka tutup libur lebaran galeri foto zoom crop potong logo sampul cover ulasan bintang rating review promo kabar fasilitas google bisnis qr toko performa kunjungan",
   },
   {
     id: "kasir-stok", section: "bisnis", title: "Kasir & stok", plan: "plus", href: "/bisnis/kasir",
     summary: "Kasir di HP, stok berkurang otomatis, penjualan langsung tercatat di Keuangan.",
-    steps: ["Bisnisku › Kasir: tekan produk, isi uang dibayar, tekan Bayar.", "Kirim struk ke WhatsApp pembeli.", "Pelanggan belum bayar atau baru DP? Pilih Bayar nanti / DP, sisanya masuk Tagihan & Piutang usaha.", "Bisnisku › Stok › Belanja stok saat membeli barang atau bahan. Belum dibayar? Pilih Bayar nanti."],
-    kw: "kasir pos struk stok barang gudang hpp",
+    steps: ["Sekali saja: Kasir › Cara bayar & nota. Tambah cara bayar apa pun dan pilih kantong tempat uangnya masuk.", "Bisnisku › Kasir: tekan produk, tekan Bayar, pilih cara bayarnya. Bisa dibagi dua, misalnya tunai dan QRIS.", "Pembeli online? Pilih Online via WA: tagihan dan cara bayarnya terkirim ke WhatsApp, pesanan masuk ke menu Pesanan. Tandai selesai setelah dibayar.", "Tekan Nota ke WA atau Cetak nota. Cetak Bluetooth langsung bisa di Chrome atau Edge di Android dan laptop, untuk printer Bluetooth jenis BLE. Printer Bluetooth lama di Android memakai aplikasi RawBT. Di iPhone, kirim lewat WhatsApp.", "Pelanggan belum bayar atau baru DP? Pilih Bayar nanti / DP, sisanya masuk Tagihan & Piutang usaha.", "Bisnisku › Stok › Belanja stok saat membeli barang atau bahan. Belum dibayar? Pilih Bayar nanti."],
+    kw: "kasir pos struk nota printer bluetooth thermal cetak qris tunai cara bayar pembayaran stok barang gudang hpp",
+  },
+  {
+    id: "shift", section: "bisnis", title: "Shift tim & uang laci", plan: "mix", href: "/shift",
+    summary: "Jadwal kerja untuk semua peran, bukan hanya kasir. Jam kerja, tugas, stok, penjualan, dan uang laci tercatat per orang. Pemilik perlu Plus, anggota tim boleh akun gratis.",
+    steps: ["Pemilik: Bisnisku › Shift › Tambah shift. Isi nama, jam, hari, lalu centang orangnya dan tulis tugasnya (Kasir, Dapur, Kurir, bebas).", "Ada yang libur atau bertukar? Ketuk kotak tanggalnya, lalu pilih orangnya. Mereka langsung dikabari.", "Anggota tim: buka Hari ini › kartu Shift › Mulai shift. Kasir mengisi uang di laci lebih dulu.", "Selama shift, penjualan, belanja stok, dan tugas yang selesai masuk ke shift itu sendiri. Uang laci dipakai belanja atau disetor? Tekan Uang laci.", "Pulang: tekan Selesai shift. Kasir menghitung uang laci, lalu selisihnya muncul. Ringkasannya dikirim ke pemilik.", "Pemilik: ketuk satu shift untuk melihat rinciannya. Jam shift juga jadi saran di Gaji."],
+    kw: "shift jadwal kerja pagi siang malam kasir dua orang uang laci selisih terlambat absen presensi libur tukar",
   },
   {
     id: "pesanan", section: "bisnis", title: "Pesanan, pelanggan & laporan usaha", plan: "plus", href: "/bisnis/pesanan",
@@ -537,10 +549,10 @@ export const GUIDE: GuideArticle[] = [
     kw: "pesanan order pelanggan customer omzet laporan usaha",
   },
   {
-    id: "multi-bisnis", section: "bisnis", title: "Banyak usaha & operator karyawan", plan: "plus", href: "/bisnis/tim",
-    summary: "Kelola beberapa usaha dari satu tempat, dan karyawan menjalankan kasir atau stok dari HP mereka sendiri.",
-    steps: ["Bisnisku › Tambah bisnis (Plus sampai 3, Pro AI tanpa batas).", "Ketuk nama bisnis di atas menu untuk pindah.", "Bisnisku › Tim: ketik username karyawan, pilih peran Kasir, Stok, Laporan, atau Gaji.", "Pengaturan toko: pilih kantong buku usaha supaya uang dari kasir operator tercatat."],
-    kw: "cabang outlet usaha banyak karyawan operator kasir pegawai staf",
+    id: "multi-bisnis", section: "bisnis", title: "Banyak usaha, tim & operator karyawan", plan: "plus", href: "/bisnis/tim",
+    summary: "Kelola beberapa usaha dari satu tempat. Semua anggota Aktivitas yang terhubung tampil di Tim bisnis: ketuk orangnya untuk memberi tugas atau peran kasir/stok dari HP mereka sendiri.",
+    steps: ["Bisnisku › Tambah bisnis (Plus sampai 3, Pro AI tanpa batas). Di awal pilih: usaha sendiri atau \"saya hanya mengelola\".", "Ketuk nama bisnis di atas menu untuk pindah.", "Bisnisku › Tim: semua anggota Aktivitas yang terhubung muncul. Ketuk orangnya › Beri tugas (masuk ke Hari ini mereka) atau pilih peran Kasir, Stok, Laporan, Gaji.", "Akun gratis boleh ikut bekerja: Plus 2 akun gratis per bisnis, Pro AI 5. Anggota Plus tidak dihitung. Lepas dari tim bisnis untuk mengosongkan kuota.", "Pengaturan toko: pilih kantong buku usaha supaya uang dari kasir operator tercatat."],
+    kw: "cabang outlet usaha banyak karyawan operator kasir pegawai staf tim anggota tugas bagi tugas",
   },
   {
     id: "gaji", section: "bisnis", title: "Gaji karyawan & slip gaji", plan: "mix", href: "/bisnis/gaji",
@@ -551,7 +563,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "bisnis-terhubung", section: "bisnis", title: "Bisnis terhubung penuh", plan: "plus", href: "/bisnis/terhubung",
     summary: "Satu bisnis terhubung ke banyak Aktivitas (produksi, marketing) dan banyak buku keuangan. Bisnis milik orang lain bisa ditandai \"saya hanya mengelola\" supaya tidak masuk kekayaan Anda.",
-    steps: ["Bisnisku › Terhubung: centang Aktivitas dan pilih perannya (Produksi, Marketing, …).", "Centang buku keuangan bisnis supaya biayanya ikut di laporan laba.", "Hanya manajer? Centang \"Saya hanya mengelola\". Yang masuk kekayaan Anda hanya gaji/bagi hasil.", "Pilih pemberitahuan lewat HP, WhatsApp, atau email.", "Lihat Bisnisku › Peta alur untuk gambaran lengkapnya."],
+    steps: ["Bisnisku › Terhubung: centang Aktivitas dan pilih perannya (Produksi, Marketing, …).", "Centang buku keuangan bisnis supaya biayanya ikut di laporan laba.", "Hanya manajer? Pilih \"Saya hanya mengelola\" (bisa sejak membuat bisnis). Yang masuk kekayaan Anda hanya gaji/bagi hasil.", "Pilih pemberitahuan lewat HP, WhatsApp, atau email.", "Lihat Bisnisku › Peta alur untuk gambaran lengkapnya."],
     kw: "terhubung hubungkan aktivitas buku keuangan manajer kelola milik orang lain kekayaan mind map alur tutorial",
   },
   {
@@ -575,7 +587,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "etalase-kartu", section: "bisnis", title: "Etalase & Kartu Member", plan: "mix", href: "/kartu",
     summary: "Jualan ke sesama member EClub, dan belanja dengan harga member.",
-    steps: ["Penjual (Plus): Pengaturan toko › Tayangkan etalase.", "Pembeli: Profil › Kartu Member, tunjukkan QR ke kasir.", "Belanja online: ketik nomor member di kolom kode diskon."],
+    steps: ["Penjual (Plus): Pengaturan toko › Tayangkan etalase.", "Pembeli: Profil › Kartu Member, tunjukkan QR ke kasir.", "Belanja online: ketik nomor member di kolom kode diskon.", "Etalase EClub › Buka sekarang untuk melihat usaha yang sedang buka."],
     kw: "etalase marketplace kartu member diskon qr",
   },
   // ---------- Diri ----------

@@ -281,6 +281,14 @@ export async function voidOrder(f: FormData) {
   if (!(await getMyShop()).access.owner) return;
   const id = String(f.get("id") ?? "");
   const supabase = await createClient();
+  // SQL 135: stok kembali dan semua pembayaran (termasuk yang dibagi dua cara) dihapus dalam satu langkah.
+  const done = await supabase.rpc("shop_order_void", { p_order: id });
+  if (!done.error || !missing(done.error.message)) {
+    if (done.error) console.error("shop_order_void", done.error.message);
+    refresh();
+    revalidatePath(`/bisnis/pesanan/${id}`);
+    return;
+  }
   const { data: o } = await supabase.from("shop_orders").select("id, status, tx_id, customer_id, total").eq("id", id).maybeSingle();
   if (!o || o.status !== "done") return;
   await supabase.rpc("shop_stock_back", { p_order: id });

@@ -168,6 +168,18 @@ export default async function LaporanBisnisPage({ searchParams }: { searchParams
         </div>
       )}
 
+      {(r.payMethods.length > 0 || r.shifts.length > 0) && (
+        <section className="card mt-5 p-5">
+          <div className="flex items-center justify-between gap-3"><h2 className="font-bold text-heading">Shift, kasir &amp; cara bayar</h2><Link href="/bisnis/shift" className="text-sm font-semibold text-brand">Semua shift</Link></div>
+          <div className="mt-3 grid gap-5 text-sm sm:grid-cols-3">
+            <div><p className="text-xs font-semibold text-muted">Cara bayar</p><ul className="mt-1 space-y-1">{r.payMethods.map(([k, v]) => <li key={k} className="flex justify-between gap-3"><span className="truncate text-heading">{k}</span><b>{rupiah(v)}</b></li>)}</ul></div>
+            <div><p className="text-xs font-semibold text-muted">Per kasir</p><ul className="mt-1 space-y-1">{r.cashiers.map((c) => <li key={c.name} className="flex justify-between gap-3"><span className="truncate text-heading">{c.name} <span className="text-xs text-muted">{c.count}x</span></span><b>{rupiah(c.total)}</b></li>)}</ul></div>
+            <div><p className="text-xs font-semibold text-muted">Per shift</p>{r.shifts.length ? <ul className="mt-1 space-y-1">{r.shifts.map((s) => <li key={s.name} className="flex justify-between gap-3"><span className="truncate text-heading">{s.name} <span className="text-xs text-muted">{s.count}x{s.late ? `, terlambat ${s.late}x` : ""}</span></span><b>{rupiah(s.sales)}</b></li>)}</ul> : <p className="mt-1 text-xs text-muted">Belum ada shift selesai.</p>}</div>
+          </div>
+          {r.cashDiff.checked > 0 && <p className="mt-3 rounded-xl bg-paper px-3 py-2 text-xs text-muted">Uang laci dihitung {r.cashDiff.checked}x: {r.cashDiff.off.length ? <b className="text-danger">{r.cashDiff.off.length}x tidak pas, total {rupiah(r.cashDiff.total)}</b> : <b className="text-success">semuanya pas</b>}</p>}
+        </section>
+      )}
+
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <section className="card p-5">
           <h2 className="flex items-center gap-2 font-bold text-heading"><ShoppingBag className="h-4 w-4 text-gold" /> Produk</h2>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, BarChart3, Boxes, Check, Crown, Eye, Factory, Gem, Landmark, Link2, Network, Package, Plus, Receipt, ScanLine, Share2, Store, TrendingUp, Users } from "lucide-react";
+import { AlertTriangle, ArrowRight, BarChart3, Boxes, CalendarClock, Check, Crown, Eye, Factory, Gem, Landmark, Link2, Network, Package, Plus, Receipt, ScanLine, Share2, Store, TrendingUp, Users } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { CopyButton } from "@/components/agenda/copy-button";
 import { BizPitch } from "@/components/shop/biz-pitch";
@@ -11,6 +11,7 @@ import { shopOptions } from "@/lib/shop-options";
 import { SITE } from "@/lib/share";
 import { rupiah, todayJakarta } from "@/lib/format";
 import { STATUS, lowStock, themeOf } from "@/lib/shop";
+import { normProfile } from "@/lib/shop-profile";
 import { togglePublish } from "@/app/actions/shop";
 import { ShopForm } from "./toko/shop-form";
 
@@ -62,12 +63,13 @@ export default async function BisnisPage() {
   if (!access.owner) {
     const acts = [
       { href: "/bisnis/kasir", icon: ScanLine, label: "Kasir", perm: "kasir" as const },
+      { href: "/shift", icon: CalendarClock, label: "Shift saya", perm: null },
       { href: "/bisnis/pesanan", icon: Receipt, label: "Pesanan", perm: "kasir" as const },
       { href: "/bisnis/stok", icon: Boxes, label: "Stok", perm: "stok" as const },
       { href: "/bisnis/produksi", icon: Factory, label: "Produksi", perm: "stok" as const },
       { href: "/bisnis/laporan", icon: BarChart3, label: "Laporan", perm: "laporan" as const },
       { href: "/bisnis/gaji", icon: Gem, label: "Gaji", perm: "gaji" as const },
-    ].filter((a) => canShop(access, a.perm));
+    ].filter((a) => a.perm === null || canShop(access, a.perm));
     return (
       <>
         <section className="rounded-3xl bg-[radial-gradient(120%_140%_at_0%_0%,#a83430_0%,#8b2220_40%,#4d1110_100%)] p-5 text-white lg:p-7">
@@ -100,6 +102,7 @@ export default async function BisnisPage() {
   const shareText = `Halo! Sekarang ${shop.name} punya etalase online 🛍️ Lihat produk & pesan langsung di sini: ${link}`;
   const steps = [
     { done: !!shop.logo_url, label: "Pasang logo", href: "/bisnis/toko" },
+    { done: !!normProfile(shop.profile).hours, label: "Atur jam buka", href: "/bisnis/toko#jam" },
     { done: products.length >= 3, label: `Tambah minimal 3 produk (${products.length}/3)`, href: "/bisnis/produk" },
     { done: products.some((p) => p.photos.length > 0), label: "Beri foto produk", href: "/bisnis/produk" },
     { done: products.length > 0 && products.every((p) => Number(p.cost ?? 0) > 0), label: "Isi modal per produk (untuk laporan laba)", href: "/bisnis/produk" },
@@ -182,9 +185,10 @@ export default async function BisnisPage() {
         </section>
       )}
 
-      <div className="mt-5 grid grid-cols-4 gap-2">
+      <div className="mt-5 grid grid-cols-5 gap-2">
         {[
           { href: "/bisnis/kasir", icon: ScanLine, label: "Kasir", main: true },
+          { href: "/bisnis/shift", icon: CalendarClock, label: "Shift" },
           { href: "/bisnis/stok", icon: Boxes, label: "Stok" },
           { href: "/bisnis/pelanggan", icon: Users, label: "Pelanggan" },
           { href: "/bisnis/laporan", icon: BarChart3, label: "Laporan" },
@@ -208,7 +212,7 @@ export default async function BisnisPage() {
         {[
           { icon: Receipt, label: "Pesanan baru", value: String(fresh.length), href: "/bisnis/pesanan", tone: fresh.length ? "text-brand" : "text-heading" },
           { icon: TrendingUp, label: "Omzet bulan ini", value: rupiah(sales.total), href: "/bisnis/laporan", tone: "text-success" },
-          { icon: Eye, label: "Kunjungan etalase", value: shop.views.toLocaleString("id-ID"), href: `/toko/${shop.slug}`, tone: "text-heading" },
+          { icon: Eye, label: "Kunjungan etalase", value: shop.views.toLocaleString("id-ID"), href: "/bisnis/toko?t=performa", tone: "text-heading" },
           { icon: Package, label: "Produk aktif", value: String(products.filter((p) => p.available).length), href: "/bisnis/produk", tone: "text-heading" },
         ].map((s) => (
           <Link key={s.label} href={s.href} className="card p-4 transition hover:-translate-y-0.5 hover:shadow-lift">

@@ -5,6 +5,8 @@ import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 import { getMe } from "./me";
 import { isOnline, type Shop, type ShopCustomer, type ShopOrder, type ShopProduct, type StockMove } from "./shop";
+import type { Rating, ShopPost, ShopReview, ShopStat } from "./shop-profile";
+import { todayJakarta } from "./format";
 
 const num = <T extends Record<string, unknown>>(r: T, keys: string[]) => {
   const o: Record<string, unknown> = { ...r };
@@ -218,3 +220,47 @@ export const bizV2Ready = cache(async (): Promise<boolean> => {
   const { error } = await supabase.from("shop_customers").select("id", { head: true, count: "exact" }).limit(1);
   return !error;
 });
+
+// ---------------------------------------------------------------------------
+// Profil toko lengkap (SQL 133). Semua mengembalikan kosong bila SQL belum dijalankan.
+// ---------------------------------------------------------------------------
+export async function getShopPosts(shopId: string, limit = 100): Promise<ShopPost[]> {
+  if (isDemoMode) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("shop_posts").select("*").eq("shop_id", shopId).order("created_at", { ascending: false }).limit(limit);
+  return error ? [] : ((data ?? []) as ShopPost[]);
+}
+
+/** Kabar & promo terbaru yang masih berlaku dari beberapa toko (halaman Etalase). */
+export async function listPosts(shopIds: string[], limit = 12): Promise<ShopPost[]> {
+  if (isDemoMode || !shopIds.length) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("shop_posts").select("*").in("shop_id", shopIds).or(`ends_on.is.null,ends_on.gte.${todayJakarta()}`).gte("created_at", new Date(Date.now() - 45 * 86_400_000).toISOString()).order("created_at", { ascending: false }).limit(limit * 3);
+  if (error) return [];
+  // Paling banyak 2 per toko supaya semua usaha kebagian tempat.
+  const seen: Record<string, number> = {};
+  return ((data ?? []) as ShopPost[]).filter((p) => (seen[p.shop_id] = (seen[p.shop_id] ?? 0) + 1) <= 2).slice(0, limit);
+}
+
+export async function getShopReviews(shopId: string, limit = 100): Promise<ShopReview[]> {
+  if (isDemoMode) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("shop_reviews").select("id, shop_id, name, rating, body, reply, replied_at, hidden, reported_at, created_at").eq("shop_id", shopId).order("created_at", { ascending: false }).limit(limit);
+  return error ? [] : ((data ?? []) as ShopReview[]);
+}
+
+export async function getRatings(shopIds: string[]): Promise<Record<string, Rating>> {
+  if (isDemoMode || !shopIds.length) return {};
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("shop_ratings", { p_shops: shopIds.slice(0, 300) });
+  if (error) return {};
+  return Object.fromEntries(((data ?? []) as { shop_id: string; avg: number; n: number }[]).map((r) => [r.shop_id, { avg: Number(r.avg), n: Number(r.n) }]));
+}
+
+/** Angka harian sejak tanggal tertentu (WIB). */
+export async function getShopStats(shopId: string, from: string): Promise<ShopStat[]> {
+  if (isDemoMode) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("shop_stats").select("day, views, wa, maps, phone, link, share").eq("shop_id", shopId).gte("day", from).order("day");
+  return error ? [] : ((data ?? []) as ShopStat[]);
+}

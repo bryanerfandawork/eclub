@@ -6,6 +6,8 @@ import { Archive, ArrowLeft, FileDown, CheckCircle2, Circle, Link2, LogOut, Sett
 import { archiveFinished, archiveTask, archiveWorkspace, decideDelete, deleteSection, moveSection, removeMember, renameSection, resetInviteLink, setAutoArchive, setTimerAlert, setMemberRole, updateGoal } from "@/app/actions/team";
 import { getMyRunning, getWsLogs } from "@/lib/worktime-server";
 import { RunningBar } from "@/components/team/work-timer";
+import { WsShiftStrip } from "@/components/shift/shift-card";
+import { getWsShifts } from "@/lib/shift-server";
 import { attendance, clock, fmtDur, fmtDurShort, secondsByUser } from "@/lib/worktime";
 import { ProgressBar } from "@/components/ui";
 import { PendingButton } from "@/components/pending-button";
@@ -122,7 +124,7 @@ export default async function WorkspacePage({
   const canSort = manage && !ws.archived && view !== "saya" && (sections?.length ?? 0) > 1;
   const archShow = Math.min(2000, Math.max(100, Number(sp.n) || 100));
   // Timer kerja (SQL 076): timer saya yang sedang berjalan.
-  const running = await getMyRunning();
+  const [running, wsShifts] = await Promise.all([getMyRunning(), tab === "tugas" ? getWsShifts(id) : Promise.resolve([])]);
   const late = live.filter((t) => isLate(t, today)).sort(byPriority);
   // Permintaan izin hapus dari Pengelola (SQL 052).
   const delReq = owner
@@ -482,6 +484,7 @@ export default async function WorkspacePage({
         </div>
       )}
 
+      {tab === "tugas" && <WsShiftStrip list={wsShifts} />}
       {tab === "tugas" && running && <RunningBar r={running} back={`/tim/${id}?tab=tugas`} />}
       {tab === "tugas" && board && sections !== null && <Board />}
       {tab === "tugas" && calendar && sections !== null && (

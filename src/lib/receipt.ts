@@ -1,0 +1,198 @@
+import { qtyLabel, type OrderItem } from "./shop";
+
+/** Isi nota: dipakai untuk WhatsApp, printer thermal, cetak biasa, dan pratinjau di layar. */
+export type ReceiptPay = { name: string; kind?: string; amount: number; stage?: string };
+export type ReceiptData = {
+  shop: string;
+  shopWa?: string | null;
+  address?: string | null;
+  code: string;
+  /** Waktu yang sudah diformat, lengkap dengan zona. */
+  at: string;
+  cashier?: string | null;
+  shift?: string | null;
+  buyer?: string | null;
+  memberNo?: string | null;
+  buyerAddress?: string | null;
+  items: Pick<OrderItem, "name" | "price" | "qty">[];
+  subtotal: number;
+  discountPct?: number;
+  /** Diskon member (di luar potongan lain). */
+  memberDisc: number;
+  extra: number;
+  total: number;
+  pays: ReceiptPay[];
+  /** Uang tunai yang diserahkan, untuk menghitung kembalian. */
+  given?: number | null;
+  left?: number;
+  /** Tagihan pesanan online yang belum dibayar: daftar cara bayar. */
+  bill?: { name: string; info: string | null }[] | null;
+  review?: string | null;
+  footer?: string | null;
+};
+
+export const POWERED = "powered by eclub.co.id";
+const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
+const num = (n: number) => Math.round(n).toLocaleString("id-ID");
+
+export const receiptTime = (iso: string, tz = "Asia/Jakarta", label = "WIB") => `${new Date(iso).toLocaleString("id-ID", { timeZone: tz, day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).replace(", ", " ")} ${label}`;
+
+/** Kembalian hanya dari uang tunai: yang diserahkan dikurangi bagian yang dibayar tunai. */
+export function changeOf(r: Pick<ReceiptData, "given" | "pays" | "total">): number {
+  if (!r.given) return 0;
+  const cash = r.pays.filter((p) => p.kind === "cash").reduce((n, p) => n + p.amount, 0) || (r.pays.length ? 0 : r.total);
+  return cash ? Math.max(0, r.given - cash) : 0;
+}
+
+/** Teks nota untuk WhatsApp. */
+export function receiptWa(r: ReceiptData): string {
+  const change = changeOf(r);
+  const l = [`*${r.shop}*`, `${r.bill ? "Tagihan" : "Nota"} #${r.code}`, r.at];
+  if (r.cashier) l.push(`Kasir: ${r.cashier}`);
+  if (r.buyer) l.push(`Untuk: ${r.buyer}`);
+  l.push("", ...r.items.map((i) => `${qtyLabel(i.qty)}x ${i.name}  ${rp(i.price * i.qty)}`), "");
+  if (r.subtotal !== r.total) l.push(`Subtotal: ${rp(r.subtotal)}`);
+  if (r.memberDisc > 0) l.push(`Diskon member${r.memberNo ? ` (${r.memberNo})` : ""}${r.discountPct ? ` ${r.discountPct}%` : ""}: -${rp(r.memberDisc)}`);
+  if (r.extra > 0) l.push(`Potongan: -${rp(r.extra)}`);
+  l.push(`*Total: ${rp(r.total)}*`);
+  if (r.bill) {
+    if (r.buyerAddress) l.push("", `Dikirim ke: ${r.buyerAddress}`);
+    if (r.bill.length) l.push("", "Bisa dibayar lewat:", ...r.bill.map((b) => `• ${b.name}${b.info ? `: ${b.info}` : ""}`), "", "Setelah bayar, kirim buktinya di sini ya.");
+  } else {
+    for (const p of r.pays) l.push(`${p.stage === "down" ? "Uang muka" : p.stage === "settle" ? "Pelunasan" : "Dibayar"} ${p.name}: ${rp(p.amount)}`);
+    if (change > 0) l.push(`Tunai diterima ${rp(r.given ?? 0)} · Kembali ${rp(change)}`);
+    if (r.left) l.push(`*Belum dibayar: ${rp(r.left)}*`);
+  }
+  if (r.review) l.push("", `Puas belanjanya? Beri bintang di sini: ${r.review}`);
+  l.push("", r.footer?.trim() || "Terima kasih 🙏", `_${POWERED}_`);
+  return l.join("\n");
+}
+
+export type Paper = 58 | 80;
+/** Jumlah huruf per baris: 58 mm = 32, 80 mm = 48 (huruf standar printer thermal). */
+export const colsOf = (p: Paper) => (p === 80 ? 48 : 32);
+
+/** Printer thermal hanya mengenal huruf dasar: buang emoji & aksen. */
+export const ascii = (s: string) => s.normalize("NFKD").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/[•·]/g, "-").replace(/[^\x20-\x7e\n]/g, "").replace(/ {2,}/g, " ").trim();
+
+function wrap(s: string, w: number): string[] {
+  const out: string[] = [];
+  let cur = "";
+  for (let word of s.split(" ")) {
+    while (word.length > w) {
+      if (cur) out.push(cur);
+      cur = "";
+      out.push(word.slice(0, w));
+      word = word.slice(w);
+    }
+    if (!cur) cur = word;
+    else if (cur.length + 1 + word.length <= w) cur += " " + word;
+    else {
+      out.push(cur);
+      cur = word;
+    }
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+
+export type PrintLine = { t: string; align?: "center"; bold?: boolean; big?: boolean };
+
+/** Baris nota untuk kertas thermal. */
+export function receiptLines(r: ReceiptData, paper: Paper = 58): PrintLine[] {
+  const w = colsOf(paper);
+  const out: PrintLine[] = [];
+  const text = (s: string, o: Omit<PrintLine, "t"> = {}) => wrap(ascii(s), o.big ? Math.floor(w / 2) : w).forEach((t) => out.push({ t, ...o }));
+  const pair = (a: string, b: string, o: Omit<PrintLine, "t"> = {}) => {
+    const left = ascii(a);
+    const room = w - b.length - 1;
+    if (left.length <= room) out.push({ t: left + " ".repeat(w - left.length - b.length) + b, ...o });
+    else {
+      wrap(left, w).forEach((t) => out.push({ t, ...o }));
+      out.push({ t: b.padStart(w), ...o });
+    }
+  };
+  const rule = () => out.push({ t: "-".repeat(w) });
+  const change = changeOf(r);
+  text(r.shop, { align: "center", bold: true, big: true });
+  if (r.address) text(r.address, { align: "center" });
+  if (r.shopWa) text(`WA ${r.shopWa}`, { align: "center" });
+  rule();
+  text(`${r.bill ? "Tagihan" : "Nota"} #${r.code}`);
+  text(r.at);
+  if (r.cashier) text(`Kasir: ${r.cashier}${r.shift ? ` (${r.shift})` : ""}`);
+  if (r.buyer) text(`Pelanggan: ${r.buyer}`);
+  if (r.memberNo) text(`Member: ${r.memberNo}`);
+  rule();
+  for (const i of r.items) {
+    text(i.name);
+    pair(`  ${qtyLabel(i.qty)} x ${num(i.price)}`, num(i.price * i.qty));
+  }
+  rule();
+  if (r.subtotal !== r.total) pair("Subtotal", num(r.subtotal));
+  if (r.memberDisc > 0) pair(`Diskon member${r.discountPct ? ` ${r.discountPct}%` : ""}`, `-${num(r.memberDisc)}`);
+  if (r.extra > 0) pair("Potongan", `-${num(r.extra)}`);
+  pair("TOTAL", rp(r.total), { bold: true });
+  if (r.bill) for (const b of r.bill) text(`${b.name}${b.info ? `: ${b.info}` : ""}`);
+  else {
+    for (const p of r.pays) pair(p.stage === "down" ? `DP ${p.name}` : p.name, num(p.amount));
+    if (change > 0) {
+      pair("Tunai diterima", num(r.given ?? 0));
+      pair("Kembali", num(change), { bold: true });
+    }
+    if (r.left) pair("BELUM DIBAYAR", rp(r.left), { bold: true });
+  }
+  rule();
+  text(r.footer?.trim() || "Terima kasih", { align: "center" });
+  text(POWERED, { align: "center" });
+  return out;
+}
+
+/** Perintah ESC/POS, bahasa yang dipakai hampir semua printer thermal. */
+export function escpos(lines: PrintLine[]): Uint8Array {
+  const b: number[] = [0x1b, 0x40];
+  for (const l of lines) {
+    b.push(0x1b, 0x61, l.align === "center" ? 1 : 0, 0x1b, 0x45, l.bold ? 1 : 0, 0x1d, 0x21, l.big ? 0x11 : 0);
+    for (const c of l.t) b.push(c.charCodeAt(0) & 0x7f);
+    b.push(0x0a);
+  }
+  // Kembalikan ke huruf biasa, dorong kertas, lalu potong (printer tanpa pemotong mengabaikannya).
+  b.push(0x1d, 0x21, 0, 0x1b, 0x45, 0, 0x1b, 0x61, 0, 0x1b, 0x64, 4, 0x1d, 0x56, 1);
+  return new Uint8Array(b);
+}
+
+/** Teks polos untuk cetak lewat peramban (AirPrint / printer biasa). */
+export const receiptPlain = (r: ReceiptData, paper: Paper = 58) =>
+  receiptLines(r, paper).map((l) => (l.align === "center" ? " ".repeat(Math.max(0, Math.floor((colsOf(paper) - l.t.length) / 2))) + l.t : l.t)).join("\n");
+
+/** Data toko yang dibutuhkan nota. */
+export type ReceiptShop = { name: string; whatsapp?: string | null; address?: string | null; tz: string; zone: string; footer?: string | null; reviewUrl?: string | null };
+type SaleLike = { code: string; at: string; status: string; cashier: string | null; shift: string | null; name: string; member_no: string | null; items: Pick<OrderItem, "name" | "price" | "qty">[]; subtotal: number; discount_pct: number; discount: number; extra: number; total: number; pays: ReceiptPay[]; paid: number | null; left: number; address?: string | null };
+
+/** Susun nota dari penjualan yang tersimpan. `bill` = cara bayar untuk tagihan pesanan yang belum selesai. */
+export function receiptOf(s: SaleLike, shop: ReceiptShop, bill?: { name: string; info: string | null }[] | null): ReceiptData {
+  return {
+    shop: shop.name,
+    shopWa: shop.whatsapp,
+    address: shop.address,
+    code: s.code,
+    at: receiptTime(s.at, shop.tz, shop.zone),
+    cashier: s.cashier,
+    shift: s.shift,
+    buyer: s.name && s.name !== "Pelanggan umum" ? s.name : null,
+    memberNo: s.member_no,
+    buyerAddress: s.address,
+    items: s.items,
+    subtotal: s.subtotal,
+    discountPct: s.discount_pct,
+    memberDisc: Math.max(0, s.discount - s.extra),
+    extra: s.extra,
+    total: s.total,
+    pays: s.pays,
+    given: s.paid,
+    left: s.left,
+    bill: s.status === "done" ? null : (bill ?? []),
+    review: s.status === "done" && shop.reviewUrl ? `${shop.reviewUrl}?ulasan=${s.code}#ulasan` : null,
+    footer: shop.footer,
+  };
+}

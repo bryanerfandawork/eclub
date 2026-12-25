@@ -9,7 +9,10 @@ import { cookies } from "next/headers";
 import { getMe } from "@/lib/me";
 import { getPockets } from "@/lib/finance-server";
 import { SHOP_COOKIE, getMyShop } from "@/lib/shop-server";
+import { syncManagedBooks } from "@/lib/biz-connect-server";
 import { RESERVED_SLUGS, SHOP_CATEGORIES, SLUG_RE, normWa, slugify, type OrderItem, type OrderStatus } from "@/lib/shop";
+import { hoursText, normHours, normProfile } from "@/lib/shop-profile";
+import { cleanLink } from "@/lib/safe-path";
 import { CAPTCHA_FAIL, verifyCaptcha } from "@/lib/turnstile";
 import { RATE_MSG, allowRequest } from "@/lib/rate-limit";
 import type { FormState } from "./auth";
@@ -58,6 +61,12 @@ export async function saveShop(_: FormState, f: FormData): Promise<FormState> {
   const category = String(f.get("category") ?? "lainnya");
   const wa = normWa(String(f.get("whatsapp") ?? ""));
   if (String(f.get("whatsapp") ?? "").trim() && !wa) return { error: "Nomor WhatsApp belum benar. Contoh: 0812xxxxxxx." };
+  // Jam buka (SQL 133). shops.hours tetap diisi ringkasannya untuk bagian lama. Belum diatur = tulisan lama tidak diubah.
+  let hours: ReturnType<typeof normHours> = null;
+  try {
+    hours = normHours(JSON.parse(String(f.get("hours_json") ?? "null")));
+  } catch {}
+  if (hours?.mode === "week" && !Object.values(hours.week).some((r) => r.length)) return { error: "Pilih minimal satu hari buka, atau pilih Tutup sementara." };
   const row = {
     name,
     slug,
@@ -69,7 +78,7 @@ export async function saveShop(_: FormState, f: FormData): Promise<FormState> {
     maps_url: url(txt(f, "maps_url", 500)),
     province: txt(f, "province", 5),
     regency: txt(f, "regency", 8),
-    hours: txt(f, "hours", 80),
+    ...(hours ? { hours: hoursText(hours) } : {}),
     logo_url: txt(f, "logo_url", 500),
     cover_url: txt(f, "cover_url", 500),
     theme: ["maroon", "gold", "forest", "ocean", "charcoal"].includes(String(f.get("theme"))) ? String(f.get("theme")) : "maroon",
@@ -79,6 +88,9 @@ export async function saveShop(_: FormState, f: FormData): Promise<FormState> {
       shopee: url(txt(f, "shopee", 300)) ?? undefined,
       tokopedia: url(txt(f, "tokopedia", 300)) ?? undefined,
       website: url(txt(f, "website", 300)) ?? undefined,
+      facebook: cleanLink(f.get("facebook"), 300) || undefined,
+      youtube: cleanLink(f.get("youtube"), 300) || undefined,
+      x: txt(f, "x", 60)?.replace(/^@/, "") ?? undefined,
     },
     disc_free: pct(f, "disc_free"),
     disc_plus: pct(f, "disc_plus"),
@@ -101,12 +113,21 @@ export async function saveShop(_: FormState, f: FormData): Promise<FormState> {
     const own = shops.filter((x) => x.mine).length;
     if (lim !== null && own >= Math.max(1, lim)) return { error: lim <= 1 ? "Tambah bisnis kedua khusus Plus & Pro AI." : `Batas paket Anda ${lim} bisnis. Pro AI: tanpa batas.` };
   }
-  const res = shop ? await supabase.from("shops").update(row).eq("id", shop.id).select("id").single() : await supabase.from("shops").insert(row).select("id").single();
+  const save = (r: Record<string, unknown>) => (shop ? supabase.from("shops").update(r).eq("id", shop.id).select("id").single() : supabase.from("shops").insert(r).select("id").single());
+  let res = await save(hours ? { ...row, profile: { ...normProfile(shop?.profile), hours } } : row);
+  // SQL 133 belum dijalankan: data lain tetap tersimpan.
+  if (res.error && /profile/i.test(res.error.message) && /column|schema cache/i.test(res.error.message)) res = await save(row);
   const error = res.error;
   if (error) {
     if (/duplicate|unique/i.test(error.message)) return { error: `Link eclub.co.id/toko/${slug} sudah dipakai. Coba nama lain.` };
     if (/Batas jumlah bisnis/i.test(error.message)) return { error: error.message.replace(/^.*?: /, "") };
     return { error: "Gagal menyimpan: " + error.message };
+  }
+  // "Saya hanya mengelola" dipilih di awal (SQL 107), bisa diubah lagi kapan saja.
+  if (f.get("managed_field") === "1" && res.data?.id) {
+    const managed = f.get("managed_only") === "1";
+    const m = await supabase.from("shops").update({ managed_only: managed }).eq("id", res.data.id);
+    if (!m.error) await syncManagedBooks(res.data.id, row.pocket_id, managed);
   }
   if (isNew && res.data?.id) (await cookies()).set(SHOP_COOKIE, res.data.id, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax", httpOnly: true, secure: true });
   refreshBiz(slug);
@@ -139,9 +160,13 @@ export async function uploadShopImage(f: FormData): Promise<{ url?: string; erro
   if (!user) return { error: "Silakan masuk dulu." };
   const supabase = await createClient();
   const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-  const path = `${user.id}/${avatar ? "avatar-" : ""}${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const stem = `${user.id}/${avatar ? "avatar-" : ""}${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const path = `${stem}.${ext}`;
   const { error } = await supabase.storage.from("shop").upload(path, file, { contentType: file.type, cacheControl: "31536000" });
   if (error) return { error: /bucket|not found/i.test(error.message) ? NOT_READY : "Gagal mengunggah: " + error.message };
+  // Foto asli sebelum dipotong, supaya zoom bisa diatur ulang. Gagal = tidak apa-apa, hasil potongan tetap dipakai.
+  const orig = f.get("original");
+  if (orig instanceof File && orig.size > 0 && orig.size <= 2_500_000 && orig.type === file.type) await supabase.storage.from("shop").upload(`${stem}-asli.${ext}`, orig, { contentType: file.type, cacheControl: "31536000" });
   return { url: supabase.storage.from("shop").getPublicUrl(path).data.publicUrl };
 }
 
@@ -182,11 +207,15 @@ export async function saveShopProduct(_: FormState, f: FormData): Promise<FormSt
   const track = f.get("track_stock") === "on";
   const dec = (k: string) => Math.max(0, Math.round((Number(String(f.get(k) ?? "").replace(",", ".")) || 0) * 100) / 100);
   const v2: Record<string, unknown> = { cost: money(f.get("cost")), sku: txt(f, "sku", 40), online: f.get("online") === "on", track_stock: track, min_stock: dec("min_stock") };
+  const section = txt(f, "section", 40);
   const before = id ? products.find((p) => p.id === id) : null;
   const wantStock = dec("stock");
   if (track && !before?.track_stock) v2.stock = wantStock;
-  let res = id ? await supabase.from("shop_products").update({ ...row, ...v2 }).eq("id", id).select("id").single() : await supabase.from("shop_products").insert({ ...row, ...v2 }).select("id").single();
-  if (res.error && /column|schema cache/i.test(res.error.message)) res = id ? await supabase.from("shop_products").update(row).eq("id", id).select("id").single() : await supabase.from("shop_products").insert(row).select("id").single();
+  const put = (r: Record<string, unknown>) => (id ? supabase.from("shop_products").update(r).eq("id", id).select("id").single() : supabase.from("shop_products").insert(r).select("id").single());
+  let res = await put({ ...row, ...v2, section });
+  // SQL 133 belum dijalankan: simpan tanpa kelompok.
+  if (res.error && /section/i.test(res.error.message) && /column|schema cache/i.test(res.error.message)) res = await put({ ...row, ...v2 });
+  if (res.error && /column|schema cache/i.test(res.error.message)) res = await put(row);
   const error = res.error;
   if (error) return { error: "Gagal menyimpan: " + error.message };
   // Stok diubah langsung pada produk yang sudah dipantau → catat sebagai penyesuaian.

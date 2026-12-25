@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BarChart3, Boxes, Factory, Landmark, QrCode, ScanLine, Store, Wallet, Users } from "lucide-react";
+import { ArrowRight, BarChart3, Boxes, Clock, Factory, Landmark, QrCode, ScanLine, Star, Store, Wallet, Users } from "lucide-react";
 import { ShopCard } from "@/components/shop/shop-card";
 import { listProducts, listShops } from "@/lib/shop-server";
 
@@ -31,12 +31,14 @@ export async function EtalaseSection() {
             <ul className="mt-6 space-y-2.5">
               {[
                 [Factory, "Resep bahan → HPP otomatis. Stok menipis → tugas produksi ke tim via HP, WhatsApp & email", "Plus"],
-                [ScanLine, "Kasir di HP, scan Kartu Member, diskon terpasang sendiri", "Plus"],
+                [ScanLine, "Kasir di HP: tunai, QRIS, transfer. Nota ke WhatsApp atau printer Bluetooth", "Plus"],
+                [Clock, "Baru: shift tim. Siapa bertugas, jualannya berapa, uang lacinya pas atau tidak", "Plus"],
                 [Boxes, "Stok, harga jual & untung per produk, bertambah sendiri dari produksi", "Plus"],
                 [Landmark, "Perkiraan pajak, usulan zakat & bagi laba sekali klik, checklist izin (NIB, halal, PIRT, BPOM)", "Plus"],
                 [Store, "Etalase online sendiri, pesanan masuk ke WhatsApp tanpa komisi", "Plus"],
+                [Star, "Profil toko lengkap: jam buka per hari, galeri, promo, dan ulasan dari pembeli asli", "Plus"],
                 [BarChart3, "Laporan laba per produk & pelanggan setia", "Plus"],
-                [Users, "Banyak usaha dalam satu tempat + karyawan jadi operator kasir/stok dari HP sendiri", "Plus"],
+                [Users, "Banyak usaha dalam satu tempat + tim dari Aktivitas: ketuk orangnya, bagi tugas atau jadikan kasir/stok dari HP sendiri", "Plus"],
                 [Wallet, "Gaji karyawan sekali tekan + slip PDF langsung ke HP karyawan", "Plus"],
                 [QrCode, "Nomor & Kartu Member ber-QR + harga khusus member", "Gratis"],
               ].map(([I, t, tier]) => {

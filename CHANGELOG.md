@@ -4,6 +4,24 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.50.0 - 2026-12-25
+- Shift tim (Ridha, SQL `135_shift_kasir.sql`, butuh 098, 099, 107, 132, 134): `/bisnis/shift` (jadwal, 7 hari ke depan, riwayat, rincian), `/shift` (mulai, uang laci, selesai; untuk semua anggota tim termasuk akun gratis), kartu di Hari ini dan Aktivitas. Pengingat bertahap dan tutup otomatis lewat `shop_shift_tick` di cron 5 menit.
+- Kasir: cara bayar per bisnis (`shop_pay_methods`) menuju kantong masing-masing, bayar dua cara, tagihan online ke WhatsApp, `pos_sale` sekali simpan (atomik, aman dari ketukan ganda), `shop_order_finish`, `shop_order_settle`, `shop_order_void`. Nama kasir dan shift dicap oleh trigger; operator tidak bisa mengubah penjualan yang sudah selesai.
+- Nota (`lib/receipt.ts`): WhatsApp, printer Bluetooth BLE (`lib/bt-printer.ts`), RawBT, cetak biasa, 58/80 mm.
+- Laporan per kasir, shift, cara bayar; saran gaji dari jam shift; analisis AI memakai jam ramai dan selisih laci (nama kasir disamarkan).
+- Paket `shop_shift`: pemilik Plus/Pro AI, anggota tim boleh akun gratis.
+
+## 0.49.0 - 2026-12-25
+- Tim bisnis (Ridha, SQL `134_tim_bisnis.sql`, butuh 098 + 107): `/bisnis/tim` memakai RPC `shop_team_people` (anggota `shops.workspace_id` + semua Aktivitas di `shop_links`, operator, dan `shop_crew`). Ketuk orang → `/bisnis/tim/[userId]`: Beri tugas (RPC `shop_crew_add` lalu `addTask` biasa), tugas berjalan, peran operator, Lepas dari tim bisnis.
+- Kuota akun gratis per bisnis: fitur `shop_crew_free` di Admin > Paket (Gratis 0, Plus 2, Pro AI 5), dihitung dari operator + `shop_crew` berakun gratis; trigger `shop_crew_guard` pada `shop_crew` dan `shop_operators` hanya untuk orang baru (yang sudah ada tidak dikeluarkan). Admin pemilik tanpa batas.
+- "Saya hanya mengelola" bisa dipilih sejak membuat bisnis (`ManagedChoice` di form toko, `managed_field`), ikut menandai buku usaha terhubung lewat `syncManagedBooks`.
+
+## 0.48.0 - 2026-12-25
+- Profil toko lengkap (Ridha, SQL `133_profil_toko.sql`): `shops.profile` (jam per hari, istirahat, 24 jam, tanggal khusus, tutup sementara, fasilitas, area, tanya jawab, galeri), `shop_products.section`, `shop_posts`, `shop_reviews` (hanya dengan kode pesanan selesai), `shop_stats`.
+- `components/image-cropper.tsx`: geser, zoom, putar untuk semua gambar bisnis, foto profil, dan Linimasa. Foto asli disimpan supaya bisa diatur ulang.
+- `/bisnis/toko` bertab (Utama, Info lengkap, Galeri, Kabar & promo, Ulasan, Performa & QR) + kelengkapan profil; `/toko/[slug]` dan `/etalase` (Buka sekarang, bintang, kabar) baru.
+- Paket: mengisi profil = Plus/Pro AI (`shop`); melihat dan menulis ulasan = gratis; AI penulis toko = Pro AI (1 kredit).
+
 ## 0.47.0 - 2026-12-25
 - Utang & piutang per buku (Ridha, SQL `132_utang_piutang_usaha.sql`, butuh 098, 107, 126, 127): tabel `fin_book_debts` + `fin_book_debt_pays`, `/keuangan/tagihan?b=<buku>`. Pencatatan tetap berbasis kas: utang tidak masuk laba rugi, uangnya baru jadi transaksi saat dibayar atau diterima (`fin_debt_pay`). Kantong pribadi = talangan / uang usaha di pribadi.
 - Terisi sendiri dari Bisnisku: `shop_buy` (Belanja stok + bahan baku, Bayar nanti / DP), `shop_order_credit` (Kasir dan Pesanan), `payroll_unpaid` (gaji draf, tidak disalin), kasbon lewat potongan "Kasbon" di slip, `payroll_runs.due_date`.

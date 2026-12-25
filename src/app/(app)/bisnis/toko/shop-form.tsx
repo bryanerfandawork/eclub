@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ManagedChoice } from "@/components/biz/managed-choice";
 import { useActionState } from "@/lib/action-state";
 import { AtSign as Instagram, Globe, MapPin, MessageCircle, Percent, Sparkles } from "lucide-react";
 import { saveShop } from "@/app/actions/shop";
@@ -8,11 +9,14 @@ import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
 import { SingleImage } from "@/components/shop/image-upload";
 import { PROVINCES, REGENCIES } from "@/lib/regions";
+import { HoursEditor } from "@/components/shop/hours-editor";
+import { AiWrite } from "@/components/shop/ai-write";
+import { normProfile } from "@/lib/shop-profile";
 import { SHOP_CATEGORIES, THEMES, slugify, type Shop } from "@/lib/shop";
 
 type Opt = { id: string; label: string };
 
-export function ShopForm({ shop, isNew, pockets, dreams, works, defaults }: { shop: Shop | null; isNew?: boolean; pockets: Opt[]; dreams: Opt[]; works: Opt[]; defaults: { name: string; whatsapp: string; province: string; regency: string } }) {
+export function ShopForm({ shop, isNew, pockets, dreams, works, defaults, ai = "off" }: { shop: Shop | null; isNew?: boolean; /** Bantuan tulis AI: "on" Pro AI, "locked" paket lain, "off" AI belum aktif. */ ai?: "on" | "locked" | "off"; pockets: Opt[]; dreams: Opt[]; works: Opt[]; defaults: { name: string; whatsapp: string; province: string; regency: string } }) {
   const [state, action] = useActionState(saveShop, undefined);
   const [name, setName] = useState(shop?.name ?? "");
   const [slug, setSlug] = useState(shop?.slug ?? "");
@@ -22,10 +26,14 @@ export function ShopForm({ shop, isNew, pockets, dreams, works, defaults }: { sh
   const [theme, setTheme] = useState(shop?.theme ?? "maroon");
   const [prov, setProv] = useState(shop?.province ?? defaults.province);
   const [reg, setReg] = useState(shop?.regency ?? defaults.regency);
+  const [about, setAbout] = useState(shop?.about ?? "");
+  const [cats, setCats] = useState(shop?.category ?? "makanan");
+  const profile = normProfile(shop?.profile);
   const shownSlug = touched ? slug : slugify(name);
   return (
     <form action={action} className="space-y-5">
       {isNew && <input type="hidden" name="baru" value="1" />}
+      <ManagedChoice value={shop?.managed_only} />
       <section className="card space-y-4 p-5 lg:p-6">
         <h2 className="font-bold text-heading">1. Identitas usaha</h2>
         <div className="flex gap-4">
@@ -51,29 +59,32 @@ export function ShopForm({ shop, isNew, pockets, dreams, works, defaults }: { sh
           <label className="label" htmlFor="tagline">Slogan singkat</label>
           <input id="tagline" name="tagline" maxLength={120} defaultValue={shop?.tagline ?? ""} placeholder="mis. Lauk rumahan, dimasak tiap pagi" className="input" />
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="label" htmlFor="category">Kategori</label>
-            <select id="category" name="category" defaultValue={shop?.category ?? "makanan"} className="input">
-              {SHOP_CATEGORIES.map((c) => <option key={c.key} value={c.key}>{c.emoji} {c.label}</option>)}
-            </select>
-          </div>
-          <div>
-            <label className="label" htmlFor="hours">Jam buka</label>
-            <input id="hours" name="hours" maxLength={80} defaultValue={shop?.hours ?? ""} placeholder="mis. Setiap hari 08.00–20.00" className="input" />
-          </div>
-        </div>
         <div>
+          <label className="label" htmlFor="category">Kategori utama</label>
+          <select id="category" name="category" value={cats} onChange={(e) => setCats(e.target.value)} className="input">
+            {SHOP_CATEGORIES.map((c) => <option key={c.key} value={c.key}>{c.emoji} {c.label}</option>)}
+          </select>
+        </div>
+        <div id="cerita" className="scroll-mt-24">
           <label className="label" htmlFor="about">Cerita usaha</label>
-          <textarea id="about" name="about" rows={4} maxLength={1500} defaultValue={shop?.about ?? ""} placeholder="Ceritakan singkat: apa yang Anda jual, kenapa beda, dan untuk siapa." className="input" />
+          <textarea id="about" name="about" rows={4} maxLength={1500} value={about} onChange={(e) => setAbout(e.target.value)} placeholder="Ceritakan singkat: apa yang Anda jual, kenapa beda, dan untuk siapa." className="input" />
+          <AiWrite ai={ai} kind="about" text={about} extra={`Nama usaha: ${name}. Kategori: ${SHOP_CATEGORIES.find((c) => c.key === cats)?.label ?? ""}.`} onText={setAbout} />
         </div>
       </section>
 
-      <section className="card space-y-4 p-5 lg:p-6">
-        <h2 className="font-bold text-heading">2. Tampilan</h2>
+      <section id="jam" className="card scroll-mt-24 space-y-4 p-5 lg:p-6">
+        <div>
+          <h2 className="font-bold text-heading">2. Jam buka</h2>
+          <p className="mt-0.5 text-sm text-muted">Pilih hari dan jamnya. Di etalase muncul &ldquo;Buka sekarang&rdquo; atau &ldquo;Tutup, buka besok 08.00&rdquo; secara otomatis.</p>
+        </div>
+        <HoursEditor value={profile.hours} old={shop?.hours ?? null} province={prov} />
+      </section>
+
+      <section id="tampilan" className="card scroll-mt-24 space-y-4 p-5 lg:p-6">
+        <h2 className="font-bold text-heading">3. Tampilan</h2>
         <div>
           <p className="label">Foto sampul (opsional)</p>
-          <SingleImage name="cover_url" value={cover} onChange={setCover} shape="wide" hint="Foto sampul lebar" />
+          <SingleImage name="cover_url" value={cover} onChange={setCover} shape="cover" hint="Foto sampul lebar" />
         </div>
         <div>
           <p className="label">Warna tema</p>
@@ -88,8 +99,8 @@ export function ShopForm({ shop, isNew, pockets, dreams, works, defaults }: { sh
         </div>
       </section>
 
-      <section className="card space-y-4 p-5 lg:p-6">
-        <h2 className="font-bold text-heading">3. Kontak & lokasi</h2>
+      <section id="kontak" className="card scroll-mt-24 space-y-4 p-5 lg:p-6">
+        <h2 className="font-bold text-heading">4. Kontak & lokasi</h2>
         <div>
           <label className="label" htmlFor="whatsapp"><MessageCircle className="mr-1 inline h-4 w-4 text-success" />WhatsApp penerima pesanan</label>
           <input id="whatsapp" name="whatsapp" inputMode="tel" defaultValue={shop?.whatsapp ?? defaults.whatsapp} placeholder="0812xxxxxxx" className="input" />
@@ -119,20 +130,23 @@ export function ShopForm({ shop, isNew, pockets, dreams, works, defaults }: { sh
           <input id="maps_url" name="maps_url" defaultValue={shop?.maps_url ?? ""} placeholder="Tempel link dari tombol Bagikan di Google Maps" className="input" />
         </div>
         <details className="rounded-xl bg-paper p-3">
-          <summary className="cursor-pointer text-sm font-semibold text-heading"><Globe className="mr-1 inline h-4 w-4" />Toko & akun lain (Instagram, TikTok, Shopee, Tokopedia)</summary>
+          <summary className="cursor-pointer text-sm font-semibold text-heading"><Globe className="mr-1 inline h-4 w-4" />Toko & akun lain (Instagram, TikTok, Facebook, Shopee, …)</summary>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <div><label className="label"><Instagram className="mr-1 inline h-4 w-4" />Instagram</label><input name="instagram" defaultValue={shop?.links?.instagram ?? ""} placeholder="@namatoko" className="input" /></div>
             <div><label className="label">TikTok</label><input name="tiktok" defaultValue={shop?.links?.tiktok ?? ""} placeholder="@namatoko" className="input" /></div>
+            <div><label className="label">Facebook</label><input name="facebook" defaultValue={shop?.links?.facebook ?? ""} placeholder="Link halaman Facebook" className="input" /></div>
+            <div><label className="label">YouTube</label><input name="youtube" defaultValue={shop?.links?.youtube ?? ""} placeholder="Link channel YouTube" className="input" /></div>
             <div><label className="label">Shopee</label><input name="shopee" defaultValue={shop?.links?.shopee ?? ""} placeholder="Link toko Shopee" className="input" /></div>
             <div><label className="label">Tokopedia</label><input name="tokopedia" defaultValue={shop?.links?.tokopedia ?? ""} placeholder="Link toko Tokopedia" className="input" /></div>
-            <div className="sm:col-span-2"><label className="label">Website lain</label><input name="website" defaultValue={shop?.links?.website ?? ""} placeholder="https://" className="input" /></div>
+            <div><label className="label">X (Twitter)</label><input name="x" defaultValue={shop?.links?.x ?? ""} placeholder="@namatoko" className="input" /></div>
+            <div><label className="label">Website lain</label><input name="website" defaultValue={shop?.links?.website ?? ""} placeholder="https://" className="input" /></div>
           </div>
         </details>
       </section>
 
       <section className="card space-y-4 p-5 lg:p-6">
         <div>
-          <h2 className="flex items-center gap-2 font-bold text-heading"><Percent className="h-4 w-4 text-gold" />4. Harga khusus member EClub</h2>
+          <h2 className="flex items-center gap-2 font-bold text-heading"><Percent className="h-4 w-4 text-gold" />5. Harga khusus member EClub</h2>
           <p className="mt-0.5 text-sm text-muted">Pembeli yang masuk ke akun EClub otomatis mendapat potongan ini. Isi 0 bila tidak ada. Usaha Anda tampil dengan label promo di Etalase EClub.</p>
         </div>
         <div className="grid grid-cols-3 gap-3">
@@ -154,7 +168,7 @@ export function ShopForm({ shop, isNew, pockets, dreams, works, defaults }: { sh
 
       <section className="card space-y-4 p-5 lg:p-6">
         <div>
-          <h2 className="flex items-center gap-2 font-bold text-heading"><Sparkles className="h-4 w-4 text-gold" />5. Sambungkan ke EClub Anda</h2>
+          <h2 className="flex items-center gap-2 font-bold text-heading"><Sparkles className="h-4 w-4 text-gold" />6. Sambungkan ke EClub Anda</h2>
           <p className="mt-0.5 text-sm text-muted">Supaya penjualan langsung tercatat dan mendorong mimpi Anda.</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-3">

@@ -1,6 +1,6 @@
 /** Etalase Bisnis (SQL 056): tipe & fungsi bantu yang dipakai di server maupun browser. */
 
-export type ShopLinks = { instagram?: string; tiktok?: string; shopee?: string; tokopedia?: string; website?: string };
+export type ShopLinks = { instagram?: string; tiktok?: string; shopee?: string; tokopedia?: string; website?: string; facebook?: string; youtube?: string; x?: string };
 
 export type Shop = {
   id: string;
@@ -39,6 +39,10 @@ export type Shop = {
   permits?: Record<string, { done?: boolean; no?: string }>;
   auto_produce?: boolean;
   alert_channels?: string[];
+  /** SQL 133: profil lengkap (baca lewat normProfile di shop-profile.ts). */
+  profile?: unknown;
+  /** SQL 135: pengaturan Kasir. */
+  pos?: { require_shift?: boolean; paper?: 58 | 80; footer?: string };
 };
 
 export type ShopProduct = {
@@ -65,6 +69,8 @@ export type ShopProduct = {
   recipe?: { lines?: { m: string | null; name: string; qty: number; unit: string; cost: number }[]; yield?: number; overhead?: number; perUnit?: number; hpp?: number };
   produced?: boolean;
   reorder_qty?: number;
+  /** SQL 133: kelompok produk / menu di etalase. */
+  section?: string | null;
 };
 
 export type OrderItem = { id: string; name: string; price: number; qty: number; cost?: number };
@@ -94,6 +100,10 @@ export type ShopOrder = {
   extra_discount?: number;
   paid?: number | null;
   stock_done?: boolean;
+  /** SQL 135 */
+  cashier_name?: string | null;
+  shift_id?: string | null;
+  shift_name?: string | null;
   status: OrderStatus;
   pocket_id: string | null;
   tx_id: string | null;
@@ -182,6 +192,8 @@ export function orderWaText(o: { code: string; shop: string; name: string; items
 }
 
 export const shopPath = (slug: string) => `/toko/${slug}`;
+/** Link pembeli untuk menilai pesanannya (SQL 133). */
+export const reviewPath = (slug: string, code: string) => `/toko/${slug}?ulasan=${encodeURIComponent(code)}#ulasan`;
 
 /** Warna tema etalase. */
 export const THEMES: Record<string, { name: string; a: string; b: string; accent: string }> = {
@@ -217,7 +229,7 @@ export type StockMove = { id: string; product_id: string | null; kind: "buy" | "
 export const MOVE_LABEL: Record<StockMove["kind"], string> = { buy: "Belanja stok", sale: "Terjual", adjust: "Penyesuaian", cancel: "Batal", produce: "Hasil produksi" };
 
 /** Teks struk untuk dibagikan lewat WhatsApp. */
-export function receiptText(o: { shop: string; code: string; date: string; items: OrderItem[]; subtotal: number; discountPct: number; memberDisc: number; extra: number; total: number; paid?: number | null; pocket?: string | null; member?: string | null; /** Sisa yang belum dibayar. */ left?: number }) {
+export function receiptText(o: { shop: string; code: string; date: string; items: OrderItem[]; subtotal: number; discountPct: number; memberDisc: number; extra: number; total: number; paid?: number | null; pocket?: string | null; member?: string | null; /** Sisa yang belum dibayar. */ left?: number; /** Link ulasan (SQL 133). */ review?: string | null }) {
   const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
   const lines = [
     `*${o.shop}*`,
@@ -233,6 +245,7 @@ export function receiptText(o: { shop: string; code: string; date: string; items
   if (o.paid && o.paid > o.total) lines.push(`Dibayar: ${rp(o.paid)} · Kembali: ${rp(o.paid - o.total)}`);
   if (o.left) lines.push(`Sudah dibayar: ${rp(o.total - o.left)}`, `*Sisa: ${rp(o.left)}*`);
   if (o.pocket) lines.push(`Bayar via: ${o.pocket}`);
+  if (o.review) lines.push("", `Puas belanjanya? Beri bintang di sini: ${o.review}`);
   lines.push("", "Terima kasih 🙏");
   return lines.join("\n");
 }

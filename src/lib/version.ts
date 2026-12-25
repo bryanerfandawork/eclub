@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.47.0";
+export const APP_VERSION = "0.50.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,43 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.50.0",
+    date: "2026-12-25",
+    title: "Shift tim dan Kasir lengkap",
+    points: [
+      "Shift untuk semua anggota tim bisnis: kasir, stok, dapur, siapa saja. Ada jadwal, libur, tukar orang, dan pengingat.",
+      "Mulai dan Selesai shift dari HP masing-masing. Jam kerja, tugas, stok, dan penjualan tercatat per shift. Kasir menghitung uang laci saat pulang.",
+      "Kasir punya cara bayar sendiri: tunai, QRIS, transfer, atau apa pun. Tiap cara menuju kantong Keuangan pilihan Anda, dan bisa dibagi dua.",
+      "Pembeli online: tagihan dikirim ke WhatsApp, pesanannya masuk ke menu Pesanan.",
+      "Nota memuat nama kasir dan jam. Kirim ke WhatsApp atau cetak ke printer Bluetooth (Android dan laptop).",
+      "Laporan menampilkan penjualan per kasir, per shift, dan per cara bayar. Jam shift jadi saran di Gaji.",
+    ],
+  },
+  {
+    version: "0.49.0",
+    date: "2026-12-25",
+    title: "Tim bisnis dari Aktivitas",
+    points: [
+      "Saat membuat bisnis, langsung pilih: usaha sendiri atau \"saya hanya mengelola\". Bisa diubah kapan saja.",
+      "Bisnisku › Tim menampilkan semua anggota Aktivitas yang terhubung. Ketuk orangnya untuk memberi tugas atau peran kasir, stok, laporan, gaji.",
+      "Tugas dari bisnis masuk ke Hari ini orangnya, bisa dilaporkan dan di-ACC seperti tugas Aktivitas biasa.",
+      "Akun gratis boleh ikut bekerja: 2 akun per bisnis untuk pemilik Plus, 5 untuk Pro AI. Anggota Plus tidak dihitung.",
+    ],
+  },
+  {
+    version: "0.48.0",
+    date: "2026-12-25",
+    title: "Profil toko lengkap",
+    points: [
+      "Logo, sampul, foto produk, galeri, dan foto profil sekarang bisa digeser, di-zoom, dan diputar sebelum disimpan. Foto lama juga bisa diatur ulang.",
+      "Jam buka dipilih per hari: bisa ada istirahat, 24 jam, tanggal khusus, atau tutup sementara. Pembeli melihat Buka atau Tutup secara otomatis.",
+      "Profil toko lebih lengkap: fasilitas, cara bayar, area layanan, tanya jawab, galeri, serta kabar & promo.",
+      "Pembeli bisa memberi bintang dan ulasan memakai kode pesanan yang sudah selesai. Anda bisa membalasnya.",
+      "Performa & QR: lihat berapa orang yang membuka toko dan menekan WhatsApp, lalu cetak QR toko.",
+      "Pro AI: cerita usaha, kabar, dan balasan ulasan bisa ditulis AI.",
+    ],
+  },
   {
     version: "0.47.0",
     date: "2026-12-25",
