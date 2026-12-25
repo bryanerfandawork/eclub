@@ -23,8 +23,8 @@ export const RELEASES: Release[] = [
   {
     version: "0.55.1",
     date: "2026-12-26",
-    title: "Dzikir sesudah sholat: Singkat atau Lengkap",
-    points: ["Pilihan susunan dzikir sesudah sholat sekarang hanya dua: Singkat dan Lengkap."],
+    title: "Tasbih lebih nyaman dipakai",
+    points: ["Pilihan susunan dzikir sesudah sholat sekarang hanya dua: Singkat dan Lengkap.", "Angka hitungan pindah ke atas tasbih, dan tengahnya khusus untuk mengetuk.", "Getaran setiap ketukan lebih terasa. Bunyi ketukan bisa dinyalakan.", "Dzikir bisa dihitung dengan suara, sama seperti di permainan.", "Tombol kembali bertanya dulu, lalu balik ke daftar bacaan. Tombol Jeda pindah ke bawah tasbih."],
   },
   {
     version: "0.55.0",
