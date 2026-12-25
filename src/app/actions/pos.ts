@@ -11,7 +11,7 @@ import type { CartLine } from "./bisnis";
 const UUID = /^[0-9a-f-]{36}$/;
 const isDay = (d?: string | null) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null);
 const DEMO = "Mode demo: belum bisa disimpan.";
-const say = (m: string) => (/does not exist|schema cache|Could not find/i.test(m) ? "Kasir baru aktif setelah SQL 135 dijalankan." : m);
+const say = (m: string, sql = 135) => (/does not exist|schema cache|Could not find/i.test(m) ? `Bagian ini aktif setelah SQL ${sql} dijalankan.` : m);
 const amt = (n: unknown) => Math.max(0, Math.min(99_999_999_999, Math.round(Number(n) || 0)));
 
 export type Pay = { method: string; amount: number; /** Hanya pemilik: ganti kantong untuk transaksi ini. */ pocket?: string | null };
@@ -61,11 +61,12 @@ export async function sell(input: {
   given?: number | null;
   pays: Pay[];
   credit?: { due?: string | null } | null;
-  record?: boolean;
 }): Promise<SaleResult> {
   if (isDemoMode) return { error: DEMO };
   const { shop } = await getMyShop();
   if (!shop) return { error: "Bisnis tidak ditemukan." };
+  if (!String(input.name ?? "").trim()) return { error: "Isi nama pelanggannya dulu." };
+  if (!normWa(String(input.wa ?? ""))) return { error: "Isi nomor HP pelanggan yang benar. Contoh: 081234567890" };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("pos_sale", {
     p_shop: shop.id,
@@ -83,7 +84,6 @@ export async function sell(input: {
       given: input.given ? amt(input.given) : null,
       pays: cleanPays(input.pays),
       credit: input.credit ? { due: isDay(input.credit.due) } : null,
-      record: input.record !== false,
     },
   });
   if (error) return { error: say(error.message) };
@@ -92,11 +92,11 @@ export async function sell(input: {
 }
 
 /** Pesanan online selesai: terima uangnya lewat cara bayar yang dipilih. */
-export async function finishOrder(id: string, input: { pays: Pay[]; credit?: { due?: string | null } | null; record?: boolean; date?: string | null }): Promise<SaleResult> {
+export async function finishOrder(id: string, input: { pays: Pay[]; credit?: { due?: string | null } | null; date?: string | null }): Promise<SaleResult> {
   if (isDemoMode) return { error: DEMO };
   if (!UUID.test(id)) return { error: "Pesanan tidak ditemukan." };
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("shop_order_finish", { p_order: id, p: { pays: cleanPays(input.pays), credit: input.credit ? { due: isDay(input.credit.due) } : null, record: input.record !== false, date: isDay(input.date) } });
+  const { data, error } = await supabase.rpc("shop_order_finish", { p_order: id, p: { pays: cleanPays(input.pays), credit: input.credit ? { due: isDay(input.credit.due) } : null, date: isDay(input.date) } });
   if (error) return { error: say(error.message) };
   refresh(id);
   return { sale: data as SaleBrief };
@@ -130,9 +130,50 @@ export async function savePosSettings(input: PosSettings): Promise<{ ok?: boolea
   const { shop, access } = await getMyShop();
   if (!shop || !access.owner) return { error: "Hanya pemilik bisnis yang bisa mengatur Kasir." };
   const supabase = await createClient();
-  const { error } = await supabase.from("shops").update({ pos: { require_shift: input.require_shift !== false, paper: input.paper === 80 ? 80 : 58, footer: String(input.footer ?? "").trim().slice(0, 160) } }).eq("id", shop.id);
+  const { error } = await supabase.from("shops").update({ pos: { require_shift: input.require_shift !== false, paper: input.paper === 80 ? 80 : 58, footer: String(input.footer ?? "").trim().slice(0, 160), info: String(input.info ?? "").trim().slice(0, 160), logo: input.logo !== false } }).eq("id", shop.id);
   if (error) return { error: say(error.message) };
   revalidatePath("/bisnis/kasir");
   revalidatePath("/bisnis/kasir/pengaturan");
   return { ok: true };
+}
+
+/** Ajukan ubah / batal transaksi (SQL 136). Atasan = langsung berlaku, kasir = menunggu ACC. */
+export async function askChange(id: string, input: { kind: "edit" | "void"; reason: string; items?: CartLine[]; extra?: number; pays?: Pay[] }): Promise<{ status?: "approved" | "pending"; error?: string }> {
+  if (isDemoMode) return { error: DEMO };
+  if (!UUID.test(id)) return { error: "Transaksi tidak ditemukan." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("shop_order_ask", {
+    p_order: id,
+    p: {
+      kind: input.kind === "edit" ? "edit" : "void",
+      reason: String(input.reason ?? "").trim().slice(0, 300),
+      ...(input.kind === "edit" ? { items: (input.items ?? []).slice(0, 100).map((i) => ({ id: i.id && UUID.test(i.id) ? i.id : null, name: String(i.name ?? "").trim().slice(0, 80), price: amt(i.price), qty: Math.max(0.01, Math.min(99999, Number(i.qty) || 1)) })), extra: amt(input.extra), pays: cleanPays(input.pays) } : {}),
+    },
+  });
+  if (error) return { error: say(error.message, 136) };
+  refresh(id);
+  return { status: data as "approved" | "pending" };
+}
+
+export async function decideChange(req: string, ok: boolean, reply: string, order?: string | null): Promise<{ error?: string }> {
+  if (isDemoMode) return { error: DEMO };
+  if (!UUID.test(req)) return { error: "Permintaan tidak ditemukan." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("shop_order_decide", { p_req: req, p_ok: ok, p_reply: String(reply ?? "").trim().slice(0, 300) });
+  if (error) return { error: say(error.message, 136) };
+  refresh(order ?? undefined);
+  return {};
+}
+
+/** Uang penjualan yang tadinya belum punya kantong: catat ke Keuangan sekarang. */
+export async function recordPending(): Promise<{ n?: number; left?: number; error?: string }> {
+  if (isDemoMode) return { error: DEMO };
+  const { shop, access } = await getMyShop();
+  if (!shop || !access.owner) return { error: "Hanya pemilik yang bisa mencatatnya ke Keuangan." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("shop_money_catchup", { p_shop: shop.id });
+  if (error) return { error: say(error.message, 136) };
+  refresh();
+  const r = data as { n: number; left: number };
+  return { n: Number(r.n), left: Number(r.left) };
 }

@@ -1,5 +1,7 @@
 import "server-only";
 import { cache } from "react";
+import { getMe } from "./me";
+import { getMyShops } from "./shop-server";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 import type { MyShift, PayMethod, RosterRow, Shift, ShiftCash, ShiftPlan, ShiftStats } from "./shift";
@@ -12,7 +14,7 @@ export const getMyShift = cache(async (): Promise<MyShift | null> => {
   return error ? null : (data as MyShift);
 });
 
-/** Cara bayar bisnis. null = SQL 135 belum dijalankan (Kasir memakai cara lama). */
+/** Cara bayar bisnis. null = SQL 135 belum dijalankan. */
 export async function getPayMethods(shopId: string, all = false): Promise<PayMethod[] | null> {
   if (isDemoMode) return null;
   const supabase = await createClient();
@@ -63,10 +65,10 @@ export async function getShift(id: string): Promise<{ shift: Shift; stats: Shift
 }
 
 /** Pembayaran sebuah pesanan (untuk nota). */
-export async function getOrderPays(orderId: string): Promise<{ name: string; kind: string; amount: number; stage: string; at: string; by: string | null }[]> {
+export async function getOrderPays(orderId: string): Promise<{ method: string | null; name: string; kind: string; amount: number; stage: string; at: string; by: string | null }[]> {
   const supabase = await createClient();
-  const { data } = await supabase.from("shop_payments").select("method_name, method_kind, amount, stage, created_at, by_name").eq("order_id", orderId).order("created_at");
-  return (data ?? []).map((p) => ({ name: p.method_name, kind: p.method_kind, amount: Number(p.amount), stage: p.stage, at: p.created_at, by: p.by_name }));
+  const { data } = await supabase.from("shop_payments").select("method_id, method_name, method_kind, amount, stage, created_at, by_name").eq("order_id", orderId).order("created_at");
+  return (data ?? []).map((p) => ({ method: p.method_id as string | null, name: p.method_name, kind: p.method_kind, amount: Number(p.amount), stage: p.stage, at: p.created_at, by: p.by_name }));
 }
 
 /** Omzet per cara bayar & per kasir untuk Laporan. */
@@ -99,4 +101,37 @@ export async function getWsShifts(ws: string): Promise<WsShift[]> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("ws_shift_today", { p_ws: ws });
   return error ? [] : ((data ?? []) as WsShift[]);
+}
+
+export type OrderSnap = { status?: string; items: { id?: string | null; name: string; price: number; qty: number }[]; extra?: number; total: number; pays: { name: string; amount: number }[]; name?: string; cashier?: string | null };
+/** Permintaan ubah / batal transaksi, sekaligus jejak perubahan (SQL 136). */
+export type OrderRequest = { id: string; shop_id: string; owner_id: string; order_id: string | null; code: string; kind: "edit" | "void"; reason: string; before: OrderSnap; after: OrderSnap | null; status: "pending" | "approved" | "rejected"; by_user: string | null; by_name: string | null; decided_name: string | null; reply: string | null; created_at: string; decided_at: string | null };
+const REQ = "id, shop_id, owner_id, order_id, code, kind, reason, before, after, status, by_user, by_name, decided_name, reply, created_at, decided_at";
+
+export async function getOrderRequests(o: { shopId?: string; orderId?: string; pending?: boolean }): Promise<OrderRequest[]> {
+  if (isDemoMode) return [];
+  const supabase = await createClient();
+  let q = supabase.from("shop_order_requests").select(REQ).order("created_at", { ascending: false }).limit(50);
+  if (o.shopId) q = q.eq("shop_id", o.shopId);
+  if (o.orderId) q = q.eq("order_id", o.orderId);
+  if (o.pending) q = q.eq("status", "pending");
+  const { data } = await q;
+  return (data ?? []) as OrderRequest[];
+}
+
+/** Transaksi yang menunggu ACC saya, dari semua bisnis (untuk Hari ini). */
+export async function getAccWaiting(): Promise<{ n: number; shop: string } | null> {
+  const [{ user }, { list }] = await Promise.all([getMe(), getMyShops()]);
+  const boss = list.filter((s) => s.mine || s.roles.includes("acc"));
+  if (!user || !boss.length) return null;
+  const mine = (await getOrderRequests({ pending: true })).filter((r) => r.by_user !== user.id && boss.some((s) => s.id === r.shop_id));
+  return mine.length ? { n: mine.length, shop: mine[0].shop_id } : null;
+}
+
+/** Uang penjualan yang belum masuk Keuangan karena cara bayarnya belum dihubungkan. */
+export async function getUnrecorded(shopId: string): Promise<{ n: number; amount: number } | null> {
+  if (isDemoMode) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.from("shop_payments").select("amount, shop_orders!inner(status)").eq("shop_id", shopId).is("tx_id", null).eq("stage", "sale").eq("shop_orders.status", "done").limit(500);
+  return data?.length ? { n: data.length, amount: data.reduce((t, p) => t + Number(p.amount), 0) } : null;
 }

@@ -29,6 +29,9 @@ export type ReceiptData = {
   bill?: { name: string; info: string | null }[] | null;
   review?: string | null;
   footer?: string | null;
+  /** Baris tambahan, mis. Instagram atau aturan tukar barang. */
+  info?: string | null;
+  logo?: string | null;
 };
 
 export const POWERED = "powered by eclub.co.id";
@@ -36,6 +39,9 @@ const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
 const num = (n: number) => Math.round(n).toLocaleString("id-ID");
 
 export const receiptTime = (iso: string, tz = "Asia/Jakarta", label = "WIB") => `${new Date(iso).toLocaleString("id-ID", { timeZone: tz, day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).replace(", ", " ")} ${label}`;
+
+/** Ucapan penutup nota: kalimat pilihan pemilik, atau ucapan bawaan. */
+export const thanksOf = (r: Pick<ReceiptData, "shop" | "footer" | "bill">) => r.footer?.trim() || (r.bill ? `Terima kasih sudah memesan di ${r.shop}!` : `Terima kasih sudah belanja di ${r.shop}!\nSampai jumpa lagi`);
 
 /** Kembalian hanya dari uang tunai: yang diserahkan dikurangi bagian yang dibayar tunai. */
 export function changeOf(r: Pick<ReceiptData, "given" | "pays" | "total">): number {
@@ -47,24 +53,30 @@ export function changeOf(r: Pick<ReceiptData, "given" | "pays" | "total">): numb
 /** Teks nota untuk WhatsApp. */
 export function receiptWa(r: ReceiptData): string {
   const change = changeOf(r);
-  const l = [`*${r.shop}*`, `${r.bill ? "Tagihan" : "Nota"} #${r.code}`, r.at];
+  const line = "━━━━━━━━━━━━━━";
+  const l = [`*${r.shop.toUpperCase()}*`];
+  if (r.address) l.push(r.address);
+  if (r.shopWa) l.push(`WA ${r.shopWa}`);
+  l.push(line, `🧾 *${r.bill ? "Tagihan" : "Nota"} #${r.code}*`, r.at);
   if (r.cashier) l.push(`Kasir: ${r.cashier}`);
-  if (r.buyer) l.push(`Untuk: ${r.buyer}`);
-  l.push("", ...r.items.map((i) => `${qtyLabel(i.qty)}x ${i.name}  ${rp(i.price * i.qty)}`), "");
+  if (r.buyer) l.push(`Pelanggan: ${r.buyer}`);
+  l.push(line, ...r.items.flatMap((i) => [`*${i.name}*`, `${qtyLabel(i.qty)} x ${rp(i.price)} = ${rp(i.price * i.qty)}`]), line);
   if (r.subtotal !== r.total) l.push(`Subtotal: ${rp(r.subtotal)}`);
   if (r.memberDisc > 0) l.push(`Diskon member${r.memberNo ? ` (${r.memberNo})` : ""}${r.discountPct ? ` ${r.discountPct}%` : ""}: -${rp(r.memberDisc)}`);
   if (r.extra > 0) l.push(`Potongan: -${rp(r.extra)}`);
-  l.push(`*Total: ${rp(r.total)}*`);
+  l.push(`*TOTAL: ${rp(r.total)}*`);
   if (r.bill) {
-    if (r.buyerAddress) l.push("", `Dikirim ke: ${r.buyerAddress}`);
+    if (r.buyerAddress) l.push("", `📍 Dikirim ke: ${r.buyerAddress}`);
     if (r.bill.length) l.push("", "Bisa dibayar lewat:", ...r.bill.map((b) => `• ${b.name}${b.info ? `: ${b.info}` : ""}`), "", "Setelah bayar, kirim buktinya di sini ya.");
   } else {
     for (const p of r.pays) l.push(`${p.stage === "down" ? "Uang muka" : p.stage === "settle" ? "Pelunasan" : "Dibayar"} ${p.name}: ${rp(p.amount)}`);
     if (change > 0) l.push(`Tunai diterima ${rp(r.given ?? 0)} · Kembali ${rp(change)}`);
     if (r.left) l.push(`*Belum dibayar: ${rp(r.left)}*`);
   }
-  if (r.review) l.push("", `Puas belanjanya? Beri bintang di sini: ${r.review}`);
-  l.push("", r.footer?.trim() || "Terima kasih 🙏", `_${POWERED}_`);
+  if (r.review) l.push("", `⭐ Puas belanjanya? Beri bintang di sini: ${r.review}`);
+  l.push("", `${thanksOf(r)} 🙏`);
+  if (r.info) l.push(r.info);
+  l.push("", `_${POWERED}_`);
   return l.join("\n");
 }
 
@@ -143,14 +155,16 @@ export function receiptLines(r: ReceiptData, paper: Paper = 58): PrintLine[] {
     if (r.left) pair("BELUM DIBAYAR", rp(r.left), { bold: true });
   }
   rule();
-  text(r.footer?.trim() || "Terima kasih", { align: "center" });
+  for (const t of thanksOf(r).split("\n")) text(t, { align: "center", bold: true });
+  if (r.info) text(r.info, { align: "center" });
+  out.push({ t: "" });
   text(POWERED, { align: "center" });
   return out;
 }
 
 /** Perintah ESC/POS, bahasa yang dipakai hampir semua printer thermal. */
-export function escpos(lines: PrintLine[]): Uint8Array {
-  const b: number[] = [0x1b, 0x40];
+export function escpos(lines: PrintLine[], logo: number[] = []): Uint8Array {
+  const b: number[] = [0x1b, 0x40, ...logo];
   for (const l of lines) {
     b.push(0x1b, 0x61, l.align === "center" ? 1 : 0, 0x1b, 0x45, l.bold ? 1 : 0, 0x1d, 0x21, l.big ? 0x11 : 0);
     for (const c of l.t) b.push(c.charCodeAt(0) & 0x7f);
@@ -166,7 +180,7 @@ export const receiptPlain = (r: ReceiptData, paper: Paper = 58) =>
   receiptLines(r, paper).map((l) => (l.align === "center" ? " ".repeat(Math.max(0, Math.floor((colsOf(paper) - l.t.length) / 2))) + l.t : l.t)).join("\n");
 
 /** Data toko yang dibutuhkan nota. */
-export type ReceiptShop = { name: string; whatsapp?: string | null; address?: string | null; tz: string; zone: string; footer?: string | null; reviewUrl?: string | null };
+export type ReceiptShop = { name: string; whatsapp?: string | null; address?: string | null; tz: string; zone: string; footer?: string | null; info?: string | null; logo?: string | null; reviewUrl?: string | null };
 type SaleLike = { code: string; at: string; status: string; cashier: string | null; shift: string | null; name: string; member_no: string | null; items: Pick<OrderItem, "name" | "price" | "qty">[]; subtotal: number; discount_pct: number; discount: number; extra: number; total: number; pays: ReceiptPay[]; paid: number | null; left: number; address?: string | null };
 
 /** Susun nota dari penjualan yang tersimpan. `bill` = cara bayar untuk tagihan pesanan yang belum selesai. */
@@ -178,7 +192,7 @@ export function receiptOf(s: SaleLike, shop: ReceiptShop, bill?: { name: string;
     code: s.code,
     at: receiptTime(s.at, shop.tz, shop.zone),
     cashier: s.cashier,
-    shift: s.shift,
+    shift: s.shift === "Tanpa jadwal" ? null : s.shift,
     buyer: s.name && s.name !== "Pelanggan umum" ? s.name : null,
     memberNo: s.member_no,
     buyerAddress: s.address,
@@ -194,5 +208,20 @@ export function receiptOf(s: SaleLike, shop: ReceiptShop, bill?: { name: string;
     bill: s.status === "done" ? null : (bill ?? []),
     review: s.status === "done" && shop.reviewUrl ? `${shop.reviewUrl}?ulasan=${s.code}#ulasan` : null,
     footer: shop.footer,
+    info: shop.info,
+    logo: shop.logo,
   };
 }
+
+/** Data toko untuk nota, dari baris shops. */
+export const receiptShop = (s: { name: string; whatsapp?: string | null; address?: string | null; logo_url?: string | null; pos?: { footer?: string; info?: string; logo?: boolean } }, zone: { tz: string; label: string }, reviewUrl: string | null): ReceiptShop => ({
+  name: s.name,
+  whatsapp: s.whatsapp,
+  address: s.address,
+  tz: zone.tz,
+  zone: zone.label,
+  footer: s.pos?.footer,
+  info: s.pos?.info,
+  logo: s.pos?.logo === false ? null : s.logo_url,
+  reviewUrl,
+});

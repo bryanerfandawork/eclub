@@ -1,3 +1,4 @@
+import { ROLE_LABEL } from "@/lib/biz-team";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, BarChart3, Boxes, CalendarClock, Check, Crown, Eye, Factory, Gem, Landmark, Link2, Network, Package, Plus, Receipt, ScanLine, Share2, Store, TrendingUp, Users } from "lucide-react";
 import { PageHeader } from "@/components/ui";
@@ -69,13 +70,13 @@ export default async function BisnisPage() {
       { href: "/bisnis/produksi", icon: Factory, label: "Produksi", perm: "stok" as const },
       { href: "/bisnis/laporan", icon: BarChart3, label: "Laporan", perm: "laporan" as const },
       { href: "/bisnis/gaji", icon: Gem, label: "Gaji", perm: "gaji" as const },
-    ].filter((a) => a.perm === null || canShop(access, a.perm));
+    ].filter((a) => a.perm === null || canShop(access, a.perm) || (a.href === "/bisnis/pesanan" && canShop(access, "acc")));
     return (
       <>
         <section className="rounded-3xl bg-[radial-gradient(120%_140%_at_0%_0%,#a83430_0%,#8b2220_40%,#4d1110_100%)] p-5 text-white lg:p-7">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">Anda operator</p>
           <h1 className="mt-1 text-xl font-bold lg:text-2xl">{shop.name}</h1>
-          <p className="mt-1 text-sm text-white/80">Peran: {access.perms.join(", ")}. Semua catatan Anda langsung terlihat oleh pemilik. Semangat melayani hari ini!</p>
+          <p className="mt-1 text-sm text-white/80">Peran: {access.perms.map((r) => ROLE_LABEL[r] ?? r).join(", ")}. Semua catatan Anda langsung terlihat oleh pemilik. Semangat melayani hari ini!</p>
         </section>
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {acts.map((a, i) => (

@@ -27,7 +27,7 @@ export function OrderEditor({ order, products, locked }: { order: ShopOrder; pro
       <input type="hidden" name="discount" value={discount} />
       <div className="flex items-center justify-between">
         <h2 className="font-bold text-heading">Isi pesanan</h2>
-        {locked && <span className="text-xs text-muted">Pesanan selesai tidak bisa diubah</span>}
+        {locked && <span className="text-xs text-muted">Sudah selesai</span>}
       </div>
       <ul className="mt-3 divide-y divide-line">
         {items.map((it, i) => (

@@ -71,7 +71,7 @@ import { NeedsAction } from "@/components/team/needs-action";
 import { TaskRow } from "@/components/team/task-row";
 import { RunningBar } from "@/components/team/work-timer";
 import { getMyRunning } from "@/lib/worktime-server";
-import { getMyShift } from "@/lib/shift-server";
+import { getAccWaiting, getMyShift } from "@/lib/shift-server";
 import { ShiftCard } from "@/components/shift/shift-card";
 import { getJourney } from "@/lib/steps-server";
 import { getLastReview, getNextLesson } from "@/lib/overview-server";
@@ -113,6 +113,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     pendingMoney,
     notices,
     myShift,
+    accWait,
   ] = await Promise.all([
     Promise.all([
       isDemoMode ? Promise.resolve(demoDaily) : getDailyRange(todayJakarta(-29), tomorrow),
@@ -136,6 +137,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     getPendingMoney().then((l) => l.filter((p) => p.mine)),
     getMyNotices(),
     getMyShift(),
+    getAccWaiting(),
   ]);
   // Satu tugas cukup muncul sekali di "butuh perhatian": yang sudah ada di Perlu ACC / Tugas rutin belum lengkap tidak diulang.
   const unQueue = unfinishedAll.filter((q) => !lateQueue.some((l) => l.id === q.task));
@@ -310,6 +312,13 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       {running && <RunningBar r={running} back="/today" />}
       {/* Shift di bisnis (SQL 135): mulai / selesai kerja. */}
       <ShiftCard my={myShift} />
+      {accWait && (
+        <a href={`/api/bisnis/pilih?id=${accWait.shop}&ke=acc`} className="flex items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft/60 p-4 text-sm">
+          <span className="text-2xl">🧾</span>
+          <span className="min-w-0 flex-1"><b className="block text-heading">{accWait.n} transaksi kasir menunggu ACC Anda</b><span className="text-xs text-muted">Kasir minta ubah atau batal. Lihat alasannya dulu.</span></span>
+          <span className="shrink-0 text-xs font-bold text-brand">Buka</span>
+        </a>
+      )}
 
       {justDone && (
         <section className="rounded-2xl border border-gold/50 bg-gold-soft p-4 text-sm text-heading">

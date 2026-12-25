@@ -10,6 +10,7 @@ const ROLES = [
   { key: "stok", label: "Stok", hint: "Belanja & hitung stok" },
   { key: "laporan", label: "Laporan", hint: "Lihat omzet & laba" },
   { key: "gaji", label: "Gaji", hint: "Siapkan slip (bayar tetap Anda)" },
+  { key: "acc", label: "Atasan", hint: "ACC ubah & batal transaksi kasir" },
 ];
 
 /** Tambah / ubah operator. people = anggota Aktivitas tim yang terhubung (pilih cepat). */

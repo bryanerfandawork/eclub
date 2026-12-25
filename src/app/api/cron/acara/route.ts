@@ -169,6 +169,8 @@ export async function GET(request: Request) {
   try {
     const { data } = await admin.rpc("shop_shift_tick");
     shifts = Number(data ?? 0);
+    // Permintaan ubah / batal transaksi yang belum di-ACC (SQL 136): diingatkan 2 jam, 1 hari, 3 hari.
+    await admin.rpc("shop_request_tick");
   } catch (e) {
     console.error("shift", e);
   }

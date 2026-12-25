@@ -160,6 +160,7 @@ export const BACKUP_PARTS: BackupPart[] = [
       { table: "shop_shift_cash", sheet: "Uang Laci", by: [{ in: "shop_id", of: "shops" }], order: "created_at", noRestore: true },
       { table: "shop_pay_methods", sheet: "Cara Bayar", by: [{ in: "shop_id", of: "shops" }], order: "sort", noRestore: true },
       { table: "shop_payments", sheet: "Pembayaran", by: [{ in: "shop_id", of: "shops" }], users: ["by_user"], order: "created_at", noRestore: true },
+      { table: "shop_order_requests", sheet: "Perubahan Transaksi", by: [{ in: "shop_id", of: "shops" }], users: ["by_user", "decided_by"], order: "created_at", hide: ["before", "after"], noRestore: true },
       { table: "shop_links", sheet: "Aktivitas & Buku Terhubung", by: [{ in: "shop_id", of: "shops" }] },
       { table: "shop_materials", sheet: "Bahan Baku", by: [{ in: "shop_id", of: "shops" }], order: "created_at" },
       { table: "shop_productions", sheet: "Produksi", by: [{ in: "shop_id", of: "shops" }], order: "created_at" },

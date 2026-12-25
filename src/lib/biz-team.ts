@@ -16,7 +16,7 @@ export type TeamPerson = {
 };
 
 export const TIER_LABEL: Record<string, string> = { free: "Gratis", plus: "Plus", pro: "Pro AI" };
-export const ROLE_LABEL: Record<string, string> = { kasir: "Kasir", stok: "Stok", laporan: "Laporan", gaji: "Gaji" };
+export const ROLE_LABEL: Record<string, string> = { kasir: "Kasir", stok: "Stok", laporan: "Laporan", gaji: "Gaji", acc: "Atasan" };
 
 /** null = SQL 134 belum dijalankan. */
 export async function getTeamPeople(shopId: string): Promise<TeamPerson[] | null> {

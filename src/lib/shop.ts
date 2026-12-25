@@ -42,7 +42,7 @@ export type Shop = {
   /** SQL 133: profil lengkap (baca lewat normProfile di shop-profile.ts). */
   profile?: unknown;
   /** SQL 135: pengaturan Kasir. */
-  pos?: { require_shift?: boolean; paper?: 58 | 80; footer?: string };
+  pos?: { require_shift?: boolean; paper?: 58 | 80; footer?: string; info?: string; logo?: boolean };
 };
 
 export type ShopProduct = {
@@ -101,6 +101,8 @@ export type ShopOrder = {
   paid?: number | null;
   stock_done?: boolean;
   /** SQL 135 */
+  cashier_id?: string | null;
+  updated_at?: string;
   cashier_name?: string | null;
   shift_id?: string | null;
   shift_name?: string | null;
@@ -227,25 +229,3 @@ export type ShopCustomer = {
 
 export type StockMove = { id: string; product_id: string | null; kind: "buy" | "sale" | "adjust" | "cancel" | "produce"; qty: number; unit_cost: number; total: number; order_id: string | null; note: string | null; created_at: string };
 export const MOVE_LABEL: Record<StockMove["kind"], string> = { buy: "Belanja stok", sale: "Terjual", adjust: "Penyesuaian", cancel: "Batal", produce: "Hasil produksi" };
-
-/** Teks struk untuk dibagikan lewat WhatsApp. */
-export function receiptText(o: { shop: string; code: string; date: string; items: OrderItem[]; subtotal: number; discountPct: number; memberDisc: number; extra: number; total: number; paid?: number | null; pocket?: string | null; member?: string | null; /** Sisa yang belum dibayar. */ left?: number; /** Link ulasan (SQL 133). */ review?: string | null }) {
-  const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
-  const lines = [
-    `*${o.shop}*`,
-    `Struk #${o.code} · ${o.date}`,
-    "",
-    ...o.items.map((i) => `${qtyLabel(i.qty)}x ${i.name}  ${rp(i.price * i.qty)}`),
-    "",
-    `Subtotal: ${rp(o.subtotal)}`,
-  ];
-  if (o.memberDisc > 0) lines.push(`Diskon member${o.member ? ` (${o.member})` : ""} ${o.discountPct}%: -${rp(o.memberDisc)}`);
-  if (o.extra > 0) lines.push(`Potongan: -${rp(o.extra)}`);
-  lines.push(`*Total: ${rp(o.total)}*`);
-  if (o.paid && o.paid > o.total) lines.push(`Dibayar: ${rp(o.paid)} · Kembali: ${rp(o.paid - o.total)}`);
-  if (o.left) lines.push(`Sudah dibayar: ${rp(o.total - o.left)}`, `*Sisa: ${rp(o.left)}*`);
-  if (o.pocket) lines.push(`Bayar via: ${o.pocket}`);
-  if (o.review) lines.push("", `Puas belanjanya? Beri bintang di sini: ${o.review}`);
-  lines.push("", "Terima kasih 🙏");
-  return lines.join("\n");
-}

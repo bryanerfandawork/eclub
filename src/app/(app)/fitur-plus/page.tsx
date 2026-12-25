@@ -56,7 +56,7 @@ export default async function FiturPlusPage() {
       title: "Bisnisku",
       note: "Untuk Anda yang punya usaha.",
       items: [
-        ["🧾", "Kasir di HP", "Semua cara bayar, nota ke WhatsApp atau printer Bluetooth. Jualan langsung tercatat ke Keuangan.", "/bisnis/kasir"],
+        ["🧾", "Kasir di HP", "Cepat saat ramai, nota berlogo usaha Anda. Semua jualan terekam, kasir ubah transaksi harus ACC Anda.", "/bisnis/kasir"],
         ["🕒", "Shift tim", "Jadwal, jam kerja, dan uang laci per orang. Berlaku untuk semua peran, bukan hanya kasir.", "/bisnis/shift"],
         ["📦", "Stok & produk", "Tahu barang yang hampir habis.", "/bisnis/stok"],
         ["🏭", "Produksi & HPP otomatis", "Resep bahan menghitung HPP. Stok menipis → tim produksi diberi tahu, selesai → stok bertambah sendiri.", "/bisnis/produksi"],
