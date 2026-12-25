@@ -1,3 +1,5 @@
+import { getBookTotals } from "@/lib/book-debts-server";
+import { getShopDebtBook } from "@/lib/payroll-server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AlertTriangle, ArrowDownRight, ArrowUpRight, BookOpen, Clock, Crown, Receipt, ShoppingBag, Store, TrendingUp, Users } from "lucide-react";
@@ -38,6 +40,8 @@ export default async function LaporanBisnisPage({ searchParams }: { searchParams
     owner ? getDreams() : Promise.resolve([]),
     owner ? getAmalanMode() : Promise.resolve(null),
   ]);
+  const debtBook = owner ? await getShopDebtBook(shop.id) : null;
+  const debts = debtBook ? await getBookTotals(debtBook) : null;
   const profitBefore = r.net ?? r.now.gross;
   const tax = estimateTax({ form: shop.legal_form ?? "perorangan", revenue: r.now.revenue, profit: profitBefore, ytdRevenue: ytd, customRate: shop.tax_rate ?? null });
   const afterTax = profitBefore - tax.amount;
@@ -86,6 +90,13 @@ export default async function LaporanBisnisPage({ searchParams }: { searchParams
         <Stat label="Perkiraan laba bersih" value={r.net != null ? rupiah(r.net) : "–"} sub={r.book ? `Setelah biaya ${rupiah(r.book.op)}` : "Pilih kantong utama toko"} tone={r.net == null ? "text-muted" : r.net >= 0 ? "text-success" : "text-danger"} />
         <Stat label="Rata-rata / transaksi" value={rupiah(Math.round(r.avg))} sub={r.busyHour != null ? `Paling ramai jam ${r.busyHour}.00` : "Belum ada transaksi"} />
       </div>
+
+      {debts && (debts.lend > 0 || debts.owe + debts.payroll > 0) && (
+        <Link href={`/keuangan/tagihan?b=${debtBook}`} className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-white p-4 text-sm hover:border-brand/40">
+          <span className="text-muted">Belum dibayar pelanggan <b className="text-success">{rupiah(debts.lend)}</b> · Belum Anda bayar <b className="text-danger">{rupiah(debts.owe + debts.payroll)}</b></span>
+          <span className="font-semibold text-brand">Lihat Tagihan &amp; Piutang</span>
+        </Link>
+      )}
 
       {r.noCost > 0 && (
         <Link href="/bisnis/produk" className="mt-4 flex items-start gap-3 rounded-2xl border border-gold/40 bg-gold-soft p-4 text-sm hover:border-brand/40">

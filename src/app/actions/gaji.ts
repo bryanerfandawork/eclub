@@ -29,7 +29,10 @@ async function payCtx() {
   }
   return canShop(ctx.access, "gaji") ? ctx : null;
 }
-const refresh = () => revalidatePath("/bisnis/gaji", "layout");
+const refresh = () => {
+  revalidatePath("/bisnis/gaji", "layout");
+  for (const p of ["/keuangan", "/keuangan/tagihan", "/keuangan/ringkasan", "/keuangan/laporan", "/keuangan/kekayaan"]) revalidatePath(p);
+};
 
 export async function saveStaff(_: FormState, f: FormData): Promise<FormState> {
   if (isDemoMode) return { error: DEMO };
@@ -106,6 +109,19 @@ export async function saveSlip(input: { id: string; lines: unknown; note?: strin
   if (error) return { error: clean(error.message) };
   refresh();
   return { ok: true };
+}
+
+/** Tanggal gajian: dipakai pengingat bertahap (SQL 132). */
+export async function setRunDue(f: FormData) {
+  if (isDemoMode) return;
+  const ctx = await payCtx();
+  if (!ctx?.shop) return;
+  const due = String(f.get("due") ?? "");
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("payroll_runs").update({ due_date: /^\d{4}-\d{2}-\d{2}$/.test(due) ? due : null }).eq("id", String(f.get("id") ?? "")).eq("shop_id", ctx.shop.id).eq("status", "draft").select("period").maybeSingle();
+  refresh();
+  if (data?.period) redirect(`/bisnis/gaji/${data.period}?pesan=` + encodeURIComponent("Tanggal gajian tersimpan"));
+  if (error) redirect("/bisnis/gaji?pesan=" + encodeURIComponent(clean(error.message)));
 }
 
 export async function deleteRun(f: FormData) {

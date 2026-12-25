@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getBookTotals } from "@/lib/book-debts-server";
 import { ArrowLeft, ChevronLeft, ChevronRight, Crown, Download } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { getReminders } from "@/lib/reminder-server";
@@ -55,7 +56,7 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
   const canNext = yearly ? next <= thisYear : next <= thisMonth;
   // Utang buku ke semua anggota yang menalangi, bukan hanya ke yang membuka laporan.
   // Uang buku yang masih dipegang semua anggota di kantong pribadi (SQL 071) = piutang buku.
-  const [advs, holds, loans, capital] = r.scope.key ? await Promise.all([getBookAdvances(r.scope.key), getBookHolds(r.scope.key), getBizLoans([r.scope.key]), r.scope.business ? getCapitalLog(r.scope.key) : null]) : [[], [], new Map<string, number>(), null];
+  const [totals, advs, holds, loans, capital] = r.scope.key ? await Promise.all([getBookTotals(r.scope.key), getBookAdvances(r.scope.key), getBookHolds(r.scope.key), getBizLoans([r.scope.key]), r.scope.business ? getCapitalLog(r.scope.key) : null]) : [null, [], [], new Map<string, number>(), null];
   const bookAdv = advs.reduce((n, a) => n + a.left, 0);
   const bookHeld = holds.reduce((n, a) => n + a.left, 0);
   const bookLoan = loans.get(r.scope.key) ?? 0;
@@ -240,11 +241,14 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
               <>
                 <Row label="Kas & rekening" value={r.scope.balance} sub />
                 {bookHeld > 0 && <Row label="Uang usaha di kantong pribadi (belum disetor)" value={bookHeld} sub />}
+                {!!totals?.lend && <Row label="Piutang (belum diterima)" value={totals.lend} sub />}
+                {!!totals?.owe && <Row label="Utang supplier, sewa, dan pinjaman" value={-totals.owe} sub />}
+                {!!totals?.payroll && <Row label="Gaji belum dibayar" value={-totals.payroll} sub />}
                 {advs.map((a) => <Row key={a.user_id} label={`Utang ke ${a.name} (${[a.talangan ? "talangan" : "", a.pinjaman ? "pinjaman" : ""].filter(Boolean).join(" & ")})`} value={-a.left} sub />)}
                 {bookLoan > 0 && <Row label="Pinjaman usaha (bank / orang lain)" value={-bookLoan} sub />}
                 <div className="mt-2 flex items-center justify-between rounded-xl bg-paper px-4 py-3">
                   <span className="font-bold text-heading">{r.scope.fund ? "Dana titipan yang dikelola" : "Kekayaan bersih usaha"}</span>
-                  <span className="text-lg font-bold text-heading">{rupiah(r.scope.balance + bookHeld - bookAdv - bookLoan)}</span>
+                  <span className="text-lg font-bold text-heading">{rupiah(r.scope.balance + bookHeld + (totals ? totals.lend - totals.owe - totals.payroll : 0) - bookAdv - bookLoan)}</span>
                 </div>
                 {!!capital?.total && <p className="mt-2 text-xs text-muted">Modal yang disetor: {capital.byPerson.map((p) => `${p.name} ${rupiah(p.amount)}`).join(" · ")}.</p>}
                 {r.scope.trackedIds.length > 0 && <p className="mt-2 text-xs text-muted">Di luar neraca: {rupiah(r.scope.tracked)} di kantong yang hanya dicatat, karena uangnya dipegang orang lain.</p>}

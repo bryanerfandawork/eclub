@@ -1,3 +1,4 @@
+import { getBookTotals } from "@/lib/book-debts-server";
 import { NextResponse } from "next/server";
 import ExcelJS from "exceljs";
 import { catInfo, setEffect } from "@/lib/finance";
@@ -106,17 +107,20 @@ export async function GET(request: Request) {
     row(nr, "Kekayaan bersih", nw.net, true);
   } else {
     // Utang buku ke semua anggota yang menalangi, bukan hanya ke yang membuka laporan.
-    const [advs, holds, loans, capital] = await Promise.all([getBookAdvances(r.scope.key), getBookHolds(r.scope.key), getBizLoans([r.scope.key]), r.scope.business ? getCapitalLog(r.scope.key) : null]);
+    const [totals, advs, holds, loans, capital] = await Promise.all([getBookTotals(r.scope.key), getBookAdvances(r.scope.key), getBookHolds(r.scope.key), getBizLoans([r.scope.key]), r.scope.business ? getCapitalLog(r.scope.key) : null]);
     const held = holds.reduce((n, a) => n + a.left, 0);
     const loan = loans.get(r.scope.key) ?? 0;
     row(nr, "Kas & rekening", r.scope.balance, false, true);
     for (const h of holds) row(nr, `Uang buku di kantong pribadi ${h.name} (belum disetor)`, h.left, false, true);
+    for (const d of totals.list.filter((x) => x.side === "asset")) row(nr, `Piutang: ${d.name}`, d.value, false, true);
+    for (const d of totals.list.filter((x) => x.side === "debt")) row(nr, `Utang: ${d.name}`, d.value, false, true);
+    if (totals.payroll) row(nr, "Gaji belum dibayar", totals.payroll, false, true);
     for (const a of advs) {
       if (a.talangan) row(nr, `Utang ke ${a.name} (talangan)`, a.talangan, false, true);
       if (a.pinjaman) row(nr, `Utang ke ${a.name} (pinjaman)`, a.pinjaman, false, true);
     }
     if (loan) row(nr, "Pinjaman usaha (bank / orang lain)", loan, false, true);
-    row(nr, r.scope.fund ? "Dana titipan yang dikelola" : "Kekayaan bersih usaha", r.scope.balance + held - advs.reduce((n, a) => n + a.left, 0) - loan, true);
+    row(nr, r.scope.fund ? "Dana titipan yang dikelola" : "Kekayaan bersih usaha", r.scope.balance + held + totals.lend - totals.owe - totals.payroll - advs.reduce((n, a) => n + a.left, 0) - loan, true);
     for (const p of capital?.byPerson ?? []) row(nr, `Modal disetor ${p.name} (keterangan)`, p.amount, false, true);
     if (r.scope.trackedIds.length) row(nr, "Di luar neraca: hanya dicatat (dipegang orang lain)", r.scope.tracked, false, true);
   }

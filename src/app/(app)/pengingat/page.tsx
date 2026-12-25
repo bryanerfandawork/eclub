@@ -6,7 +6,7 @@ import { ReminderRow } from "@/components/reminder/row";
 import { getReminderAccess, getReminders } from "@/lib/reminder-server";
 import { getDueSoon } from "@/lib/networth-server";
 import { daysUntil, monthlyCost } from "@/lib/reminder";
-import { dueAmount } from "@/lib/debts";
+import { debtHref, dueAmount } from "@/lib/debts";
 import { rupiah, todayJakarta } from "@/lib/format";
 import { aiConfigured } from "@/lib/ai";
 
@@ -24,6 +24,8 @@ export default async function PengingatPage({ searchParams }: { searchParams: Pr
   const count = list.filter((r) => r.status === "active").length;
   const full = access.max !== null && count >= access.max;
   const cost = monthlyCost(shown);
+  // Pengingat usaha hanya menampilkan utang, piutang, dan gajian milik buku usaha.
+  const dueList = business ? debts.list.filter((d) => d.book_id) : debts.list;
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
@@ -76,13 +78,13 @@ export default async function PengingatPage({ searchParams }: { searchParams: Pr
         </div>
       )}
 
-      {!business && debts.list.length > 0 && (
+      {dueList.length > 0 && (
         <section className="card divide-y divide-line px-4">
           <h2 className="py-3 font-bold text-heading">
             Dari Tagihan &amp; Piutang <span className="text-xs font-normal text-muted">(otomatis, tidak memakai jatah)</span>
           </h2>
-          {debts.list.map((d) => (
-            <Link key={d.id} href="/keuangan/tagihan" className="flex items-center gap-3 py-3 text-sm">
+          {dueList.map((d) => (
+            <a key={d.id} href={debtHref(d)} className="flex items-center gap-3 py-3 text-sm">
               <span className="text-xl">{d.kind === "receivable" ? "🤲" : "🧾"}</span>
               <span className="min-w-0 flex-1">
                 <b className="block truncate text-heading">{d.name}</b>
@@ -91,7 +93,7 @@ export default async function PengingatPage({ searchParams }: { searchParams: Pr
                 </span>
               </span>
               <ChevronRight className="h-4 w-4 text-muted" />
-            </Link>
+            </a>
           ))}
         </section>
       )}

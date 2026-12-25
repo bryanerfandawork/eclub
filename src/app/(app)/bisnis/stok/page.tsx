@@ -10,7 +10,9 @@ import { NoAccess } from "@/components/shop/no-access";
 import { getBooks, getPockets } from "@/lib/finance-server";
 import { MOVE_LABEL, lowStock, qtyLabel } from "@/lib/shop";
 import { rupiah } from "@/lib/format";
-import { StockTable, RestockButton } from "./stock-client";
+import { BuyButton } from "@/components/shop/buy-sheet";
+import { getMaterials } from "@/lib/biz-connect-server";
+import { StockTable } from "./stock-client";
 
 export const metadata = { title: "Stok · Bisnisku" };
 
@@ -20,14 +22,14 @@ export default async function StokPage() {
   if (!shop) redirect("/bisnis");
   if (access.owner ? !(account.plan === "plus" || isAdmin(account.role)) : !canShop(access, "stok")) return access.owner ? <BizPitch /> : <NoAccess what="Stok" />;
   if (!(await bizV2Ready())) return <NeedSql n="057" />;
-  const [moves, pockets, books] = await Promise.all([getStockMoves(60), access.owner ? getPockets() : Promise.resolve([]), access.owner ? getBooks() : Promise.resolve([])]);
+  const [mats, moves, pockets, books] = await Promise.all([getMaterials(shop.id).catch(() => []), getStockMoves(60), access.owner ? getPockets() : Promise.resolve([]), access.owner ? getBooks() : Promise.resolve([])]);
   const bookName = (id?: string | null) => (id ? books.find((b) => b.id === id)?.name ?? "Buku" : "Pribadi");
   const opts = pockets
     .filter((p) => p.own !== false || p.book_id)
     .sort((a, b) => Number(b.wallet === "business") - Number(a.wallet === "business"))
-    .map((p) => ({ id: p.id, label: `${p.name} · ${p.wallet === "business" ? bookName(p.book_id) : "Pribadi"}` }));
+    .map((p) => ({ id: p.id, label: `${p.name} · ${p.wallet === "business" ? bookName(p.book_id) : "Pribadi"}`, book: !!p.book_id }));
   // Operator (SQL 098): uang belanja hanya bisa dicatat ke buku bisnis pilihan pemilik.
-  if (!access.owner && shop.pocket_id) opts.push({ id: "bisnis", label: "Buku bisnis (pemilik)" });
+  if (!access.owner && shop.pocket_id) opts.push({ id: "bisnis", label: "Buku bisnis (pemilik)", book: true });
   const tracked = products.filter((p) => p.track_stock);
   const low = tracked.filter(lowStock);
   const value = tracked.reduce((n, p) => n + Math.max(0, Number(p.stock ?? 0)) * Number(p.cost ?? 0), 0);
@@ -40,9 +42,9 @@ export default async function StokPage() {
         <div>
           <p className="eyebrow">Bisnisku</p>
           <h1 className="text-2xl font-bold text-heading">Stok & modal</h1>
-          <p className="mt-1 max-w-xl text-sm text-muted">Belanja stok otomatis tercatat sebagai uang keluar &quot;Bahan baku & stok&quot; di Keuangan. Setiap penjualan mengurangi stok sendiri, setiap produksi selesai menambah stok. Isi &quot;Ingatkan bila sisa&quot; di Produk supaya tim produksi diberi tahu saat stok menipis. <Link href="/bisnis/produksi" className="font-semibold text-brand">Produksi & HPP</Link></p>
+          <p className="mt-1 max-w-xl text-sm text-muted">Belanja stok otomatis tercatat sebagai uang keluar &quot;Bahan baku & stok&quot; di Keuangan. Belum dibayar? Pilih Bayar nanti, utangnya tercatat sendiri. Setiap penjualan mengurangi stok sendiri, setiap produksi selesai menambah stok. Isi &quot;Ingatkan bila sisa&quot; di Produk supaya tim produksi diberi tahu saat stok menipis. <Link href="/bisnis/produksi" className="font-semibold text-brand">Produksi & HPP</Link></p>
         </div>
-        <RestockButton products={lite} pockets={opts} defaultPocket={shop.pocket_id} />
+        <BuyButton products={lite} materials={mats.map((m) => ({ id: m.id, name: m.name, cost: m.price, stock: m.stock, track: m.track_stock, min: m.min_stock, unit: m.unit }))} pockets={opts} defaultPocket={shop.pocket_id} />
       </div>
 
       <div className="grid grid-cols-3 gap-3">

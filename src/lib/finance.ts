@@ -18,7 +18,7 @@ export const bookWallet = (k: BookKind): Wallet => (k === "business" ? "business
 /** Kategori yang terhubung ke catatan lain (investasi, utang). Diubah lewat halamannya, bukan dari Riwayat. */
 export const LINKED_CATS = ["aset_beli", "aset_jual", "utang_masuk", "utang_bayar", "piutang_beri", "piutang_terima", "talangan_ganti"];
 /** Halaman tempat nominal catatan terhubung diatur. */
-export const linkedHref = (category: string) => (category === "talangan_ganti" ? "/bisnis/gaji" : category.startsWith("aset_") ? "/keuangan/kekayaan" : "/keuangan/tagihan");
+export const linkedHref = (category: string, bookId?: string | null) => (category === "talangan_ganti" ? "/bisnis/gaji" : category.startsWith("aset_") ? "/keuangan/kekayaan" : `/keuangan/tagihan${bookId ? `?b=${bookId}` : ""}`);
 
 export const WALLET_LABEL: Record<Wallet, string> = { personal: "Pribadi", business: "Usaha" };
 
@@ -236,8 +236,8 @@ export function setSummary(txs: Tx[], ids: Set<string>) {
     }
     const inSet = !!t.pocket_id && ids.has(t.pocket_id);
     // Modal & pinjaman usaha dari luar: uangnya masuk/keluar, tapi bukan pemasukan/pengeluaran.
-    if (t.kind === "in" && inSet && (t.category === "modal" || t.category === "pinjaman_masuk")) extIn += t.amount;
-    if (t.kind === "out" && inSet && ["bayar_pinjaman", "talangan_ganti", "modal_kembali"].includes(t.category)) loanPaid += t.amount;
+    if (t.kind === "in" && inSet && ["modal", "pinjaman_masuk", "utang_masuk", "piutang_terima"].includes(t.category)) extIn += t.amount;
+    if (t.kind === "out" && inSet && ["bayar_pinjaman", "talangan_ganti", "modal_kembali", "utang_bayar", "piutang_beri"].includes(t.category)) loanPaid += t.amount;
     if (t.kind !== "transfer" && !isFlow(t.category)) continue;
     if (t.kind === "in" && inSet) income += t.amount;
     else if (t.kind === "out" && inSet) {

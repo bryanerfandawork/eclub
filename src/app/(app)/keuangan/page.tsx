@@ -161,10 +161,14 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
   const bookQ = book ? `?b=${book.id}` : "";
   const members: MenuItem = { href: `/keuangan/buku${book ? `#${book.id}` : ""}`, emoji: "👥", label: "Anggota", note: book ? (book.mine ? "Ajak & atur" : ROLE_LABEL[book.role]) : undefined };
   const hpp: MenuItem = { href: "/keuangan/hpp", emoji: "🧮", label: "Hitung HPP", note: "Harga jual" };
+  // Satu halaman Tagihan & Piutang; di buku ini langsung terbuka untuk buku itu.
+  const dueHere = (id: string | null) => dueSoon.list.filter((d) => (d.book_id ?? null) === id).length;
+  const bookDebtItem: MenuItem | null = book && canManage ? { href: `/keuangan/tagihan${bookQ}`, emoji: "🧾", label: "Tagihan & Piutang", note: dueHere(book.id) ? `${dueHere(book.id)} jatuh tempo` : "Belum lunas", alert: dueHere(book.id) > 0 } : null;
   const bookItems: MenuItem[] = [
+    ...(bookDebtItem ? [bookDebtItem] : []),
     ...(book && canManage ? [{ href: `/keuangan/ringkasan${bookQ}`, emoji: "📋", label: "Ringkasan", note: "Modal & utang" }] : []),
     ...(isBiz ? [{ href: `/keuangan/laba-rugi${bookQ}`, emoji: "📊", label: "Laba rugi", note: "Untung bersih" }] : []),
-    ...(book && canManage ? [{ href: `/keuangan/klaim${bookQ}`, emoji: "🤝", label: "Uang saya", note: "Klaim & modal" }] : isBiz ? [hpp] : []),
+    ...(!book && isBiz ? [hpp] : []),
     ...(book && canManage && !isBiz ? [members] : []),
   ];
   const menuGroups = [
@@ -172,13 +176,14 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
     {
       title: "Semua uang Anda",
       items: [
-        { href: "/keuangan/tagihan", emoji: "🧾", label: "Tagihan & Piutang", note: dueSoon.list.length ? `${dueSoon.list.length} jatuh tempo` : undefined, alert: dueSoon.list.length > 0 },
+        { href: "/keuangan/tagihan", emoji: "🧾", label: bookDebtItem ? "Tagihan pribadi" : "Tagihan & Piutang", note: dueHere(null) ? `${dueHere(null)} jatuh tempo` : undefined, alert: dueHere(null) > 0 },
         { href: "/keuangan/laporan", emoji: "📑", label: "Laporan", note: "PDF & Excel" },
         { href: "/keuangan/kekayaan", emoji: "💎", label: "Kekayaan bersih", note: "Aset & tren" },
       ],
     },
   ];
   const menuMore: MenuItem[] = [
+    ...(book && canManage ? [{ href: `/keuangan/klaim${bookQ}`, emoji: "🤝", label: "Uang saya", note: "Klaim & modal" }] : []),
     ...(isBiz && book ? [hpp] : []),
     ...(book && !bookItems.includes(members) ? [members] : []),
     { href: "/keuangan/project", emoji: "📁", label: "Keuangan project", note: projectDue.left > 0 ? `${projectDue.count} belum dibayar` : undefined, alert: projectDue.left > 0 },
@@ -441,7 +446,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
                     <p className="mt-3 text-xs text-muted">🔁 Pindah antar kantong: {[s.moveIn ? `masuk ${rupiah(s.moveIn)}` : "", s.moveOut ? `keluar ${rupiah(s.moveOut)}` : ""].filter(Boolean).join(" · ")}</p>
                   )}
                   {(s.extIn > 0 || s.loanPaid > 0 || s.capitalOut > 0) && (
-                    <p className="mt-3 text-xs text-muted">🌱 Tidak dihitung pemasukan/pengeluaran: {[s.extIn ? `modal & pinjaman masuk ${rupiah(s.extIn)}` : "", s.loanPaid + s.capitalOut ? `modal & utang dikembalikan ${rupiah(s.loanPaid + s.capitalOut)}` : ""].filter(Boolean).join(" · ")}</p>
+                    <p className="mt-3 text-xs text-muted">🌱 Tidak dihitung pemasukan/pengeluaran: {[s.extIn ? `modal, pinjaman & piutang masuk ${rupiah(s.extIn)}` : "", s.loanPaid + s.capitalOut ? `modal & utang dikembalikan atau uang dipinjamkan ${rupiah(s.loanPaid + s.capitalOut)}` : ""].filter(Boolean).join(" · ")}</p>
                   )}
                   {(s.transferIn > 0 || s.transferOut > 0) && (
                     <p className="mt-3 text-xs text-muted">

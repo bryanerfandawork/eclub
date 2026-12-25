@@ -211,7 +211,7 @@ export const FITUR_SECTIONS: FSection[] = [
       { t: "Ringkasan buku usaha & kas", d: "Uang masuk, keluar, saldo, modal, utang, dan piutang dalam satu halaman. Ketuk angkanya, catatannya terbuka. Gratis bulan ini, Plus semua periode dan rincian per orang.", tier: "Gratis + Plus", baru: true },
       { t: "Hitung gabungan uang pribadi & usaha", d: "Uang pribadi di usaha dan uang usaha di rekening pribadi dihitung bersama: masih kurang atau sisa berapa. Selisihnya gratis, melunasi keduanya sekali tekan di Plus.", tier: "Gratis + Plus", baru: true },
       { t: "Rekap klaim uang pribadi", d: "Sering nombok atau meminjamkan uang ke kas kantor? Rincian per bulan siap ditagihkan ke pemilik usaha lewat PDF atau WhatsApp, tanpa tertagih dua kali. Salah jenis? Centang beberapa, ganti sekaligus.", tier: "Plus", baru: true },
-      { t: "Tagihan, cicilan & piutang", d: "Diingatkan sebelum jatuh tempo, lengkap dengan grafik 6 bulan.", tier: "Gratis + Plus" },
+      { t: "Tagihan, cicilan & piutang", d: "Untuk uang pribadi: diingatkan sebelum jatuh tempo, lengkap dengan grafik 6 bulan.", tier: "Gratis + Plus" },
       { t: "Kas bersama", d: "Kas kantor, RT, arisan, infaq masjid: beberapa orang mencatat di buku yang sama.", tier: "Plus" },
       { t: "Kekayaan bersih", d: "Emas, saham, kripto, properti dikurangi utang. Lihat kekayaan Anda tumbuh tiap bulan.", tier: "Plus" },
       { t: "Laporan PDF & Excel", d: "Rekening koran per kantong (gratis bulan ini), arus kas, laba rugi & neraca periode bebas (Plus).", tier: "Gratis + Plus" },
@@ -321,6 +321,8 @@ export const FITUR_SECTIONS: FSection[] = [
     items: [
       { t: "Kasir di HP", d: "Jualan langsung tercatat di buku usaha, stok berkurang sendiri.", tier: "Plus" },
       { t: "Stok & modal", d: "HPP, harga jual, untung per produk, dan potensi untung terlihat jelas.", tier: "Plus" },
+      { t: "Utang & piutang usaha", d: "Belanja stok bisa Bayar nanti, pelanggan bisa DP, gaji dan kasbon ikut terhitung. Siapa harus dibayar dan siapa harus ditagih ada di satu daftar. Sewa, cicilan, dan arisan bisa diisi manual. Gratis beberapa catatan, Plus tanpa batas, diingatkan bertahap, dan tagih lewat WhatsApp.", tier: "Gratis + Plus", baru: true },
+      { t: "Foto nota jadi utang", d: "Foto nota supplier: nama toko, sisa yang belum dibayar, dan jatuh temponya terisi sendiri.", tier: "Pro AI", ai: true, baru: true },
       { t: "Produksi & resep", d: "Isi resep bahan, HPP terhitung sendiri. Selesai produksi, stok bertambah dan bahan berkurang otomatis.", tier: "Plus" },
       { t: "Stok menipis → tugas produksi", d: "Tim produksi diberi tahu lewat HP, WhatsApp, atau email, plus usulan tugas di Aktivitas.", tier: "Plus" },
       { t: "Data pelanggan & pesanan", d: "Riwayat belanja tiap pelanggan dan pesanan dari toko online.", tier: "Plus" },

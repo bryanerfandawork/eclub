@@ -14,8 +14,10 @@ const DEMO = "Mode demo: belum bisa disimpan.";
 const NOT_READY = "Fitur ini aktif setelah SQL 098 dijalankan.";
 
 function refresh() {
-  for (const p of ["/bisnis", "/bisnis/kasir", "/bisnis/produk", "/bisnis/stok", "/bisnis/pelanggan", "/bisnis/laporan", "/bisnis/pesanan", "/keuangan", "/keuangan/kantong", "/dashboard", "/today"]) revalidatePath(p);
+  for (const p of ["/bisnis", "/bisnis/kasir", "/bisnis/produk", "/bisnis/stok", "/bisnis/pelanggan", "/bisnis/laporan", "/bisnis/pesanan", "/bisnis/produksi", "/keuangan", "/keuangan/kantong", "/keuangan/tagihan", "/keuangan/ringkasan", "/keuangan/laporan", "/keuangan/kekayaan", "/dashboard", "/today"]) revalidatePath(p);
 }
+const NEED_132 = "Bayar nanti aktif setelah SQL 132 dijalankan.";
+const isDay = (d?: string | null) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null);
 const missing = (msg: string) => /does not exist|schema cache|Could not find/i.test(msg);
 
 /** Bisnis yang sedang dibuka + boleh kerja: pemilik Plus/admin, atau operator dengan peran itu (SQL 098). */
@@ -63,7 +65,7 @@ export async function findPosMember(text: string): Promise<{ member?: PosMember;
 }
 
 export type CartLine = { id: string | null; name: string; price: number; qty: number };
-export type PosResult = { ok?: boolean; error?: string; orderId?: string; code?: string; subtotal?: number; discountPct?: number; discount?: number; total?: number; recorded?: boolean; pocket?: string | null };
+export type PosResult = { ok?: boolean; error?: string; orderId?: string; code?: string; subtotal?: number; discountPct?: number; discount?: number; total?: number; recorded?: boolean; pocket?: string | null; /** Sisa yang belum dibayar pelanggan (bayar nanti / DP). */ left?: number; warn?: string };
 
 /** Simpan transaksi kasir → stok berkurang, pelanggan tercatat, uang masuk ke kantong pilihan. */
 export async function posCheckout(input: {
@@ -76,6 +78,8 @@ export async function posCheckout(input: {
   paid?: number | null;
   note?: string;
   pocketId?: string | null;
+  /** Pelanggan bayar nanti atau baru DP: sisanya masuk Tagihan & Piutang buku usaha (SQL 132). */
+  credit?: { down: number; due?: string | null } | null;
 }): Promise<PosResult> {
   if (isDemoMode) return { error: DEMO };
   const ctx = await work("kasir");
@@ -87,8 +91,13 @@ export async function posCheckout(input: {
   if (!items.length) return { error: "Keranjang masih kosong." };
   const supabase = await createClient();
   const owner = ctx.access.owner;
+  const credit = input.credit ? { down: Math.max(0, Math.round(Number(input.credit.down) || 0)), due: isDay(input.credit.due) } : null;
+  if (credit && !String(input.name ?? "").trim()) return { error: "Isi nama pelanggannya supaya tahu siapa yang harus ditagih." };
+  // Pastikan SQL 132 sudah jalan sebelum transaksi disimpan, supaya tidak ada pesanan tanpa catatan piutang.
+  if (credit && (await supabase.from("fin_book_debts").select("id").limit(1)).error) return { error: NEED_132 };
   const pockets = owner ? await getPockets() : [];
   const pocket = owner && input.pocketId ? pockets.find((p) => p.id === input.pocketId) : null;
+  if (credit && owner && credit.down > 0 && !pocket?.book_id) return { error: "Uang muka harus masuk ke kantong buku usaha. Pilih kantongnya." };
   if (owner && input.pocketId && !pocket) return { error: "Kantong tidak ditemukan. Pilih lagi." };
   const { data, error } = await supabase.rpc("pos_checkout", {
     p_shop: ctx.shop.id,
@@ -106,6 +115,14 @@ export async function posCheckout(input: {
   if (!r) return { error: "Transaksi belum tersimpan. Coba lagi." };
   let recorded = false;
   const names = items.map((i) => `${Number.isInteger(i.qty) ? i.qty : i.qty.toFixed(2)}x ${i.name || "item"}`).join(", ");
+  if (credit && Number(r.total) > 0) {
+    const down = credit.down < Number(r.total) ? credit.down : 0;
+    const { error: e2 } = await supabase.rpc("shop_order_credit", { p_order: r.order_id, p_down: down, p_pocket: owner && down > 0 ? pocket?.id ?? null : null, p_due: credit.due });
+    refresh();
+    const base = { ok: true, orderId: r.order_id, code: r.order_code, subtotal: Number(r.subtotal), discountPct: Number(r.discount_pct), discount: Number(r.discount), total: Number(r.total) };
+    if (e2) return { ...base, recorded: false, pocket: null, warn: `Transaksi tersimpan, tapi piutangnya belum tercatat: ${e2.message}. Catat lewat Tagihan & Piutang.` };
+    return { ...base, recorded: down > 0, pocket: pocket?.name ?? null, left: Number(r.total) - down };
+  }
   if (!owner && Number(r.total) > 0) {
     // Operator: uang masuk ke kantong bisnis pilihan pemilik, tanpa melihat saldo.
     const { data: tx } = await supabase.rpc("shop_fin_record", { p_shop: ctx.shop.id, p_kind: "in", p_amount: Number(r.total), p_note: `Kasir #${r.order_code}: ${names}`.slice(0, 200), p_category: "penjualan" });
@@ -168,6 +185,45 @@ export async function restock(input: { items: { id: string; qty: number; cost: n
   }
   refresh();
   return { message: pocket && total > 0 ? "Stok bertambah ✓ Uang keluarnya sudah tercatat di Keuangan." : "Stok bertambah ✓" };
+}
+
+export type BuyInput = {
+  items: { id: string; qty: number; cost: number }[];
+  materials: { id: string; qty: number; total: number }[];
+  note?: string;
+  date?: string;
+  pocketId?: string | null;
+  /** Bayar nanti: utangnya masuk Tagihan & Piutang buku usaha (SQL 132). Kosong = dibayar sekarang. */
+  later?: { supplier: string; wa?: string; due?: string; down: number } | null;
+};
+
+/** Belanja stok produk dan/atau bahan baku. Bayar sekarang, bayar nanti, atau DP; semuanya satu kali simpan. */
+export async function buyStock(input: BuyInput): Promise<{ error?: string; message?: string }> {
+  const materials = (input.materials ?? []).filter((i) => i.id && Number(i.qty) > 0).map((i) => ({ id: i.id, qty: Number(i.qty), total: Math.max(0, Math.round(Number(i.total) || 0)) }));
+  if (!input.later && !materials.length) return restock({ items: input.items, pocketId: input.pocketId, note: input.note, date: input.date });
+  if (isDemoMode) return { error: DEMO };
+  const ctx = await work("stok");
+  if (!ctx?.shop) return { error: "Stok khusus pemilik Plus atau operator stok." };
+  const items = (input.items ?? []).filter((i) => i.id && Number(i.qty) > 0).map((i) => ({ id: i.id, qty: Number(i.qty), cost: Math.max(0, Math.round(Number(i.cost) || 0)) }));
+  if (!items.length && !materials.length) return { error: "Isi jumlah barang yang dibeli." };
+  const later = input.later ? { ...input.later, supplier: String(input.later.supplier ?? "").trim().slice(0, 60), down: Math.max(0, Math.round(Number(input.later.down) || 0)) } : null;
+  if (later && !later.supplier) return { error: "Isi nama supplier yang akan dibayar nanti." };
+  const pocket = input.pocketId && input.pocketId !== "bisnis" ? input.pocketId : null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("shop_buy", {
+    p_shop: ctx.shop.id,
+    p_items: items,
+    p_materials: materials,
+    p_note: String(input.note ?? "").trim().slice(0, 80),
+    p_pay: later
+      ? { mode: "later", supplier: later.supplier, wa: normWa(String(later.wa ?? "")) ?? "", due: isDay(later.due) ?? "", down: later.down, pocket: later.down > 0 ? pocket : null, date: isDay(input.date) }
+      : { mode: input.pocketId ? "now" : "none", pocket, date: isDay(input.date) },
+  });
+  if (error) return { error: missing(error.message) ? "Belanja bahan dan bayar nanti aktif setelah SQL 132 dijalankan." : error.message };
+  refresh();
+  const r = (data ?? {}) as { left?: number; tx?: string };
+  if (later) return { message: `Stok bertambah ✓ Utang ke ${later.supplier} Rp${Number(r.left ?? 0).toLocaleString("id-ID")} tercatat dan akan diingatkan.` };
+  return { message: r.tx ? "Stok bertambah ✓ Uang keluarnya sudah tercatat di Keuangan." : "Stok bertambah ✓" };
 }
 
 /** Sesuaikan stok (hitung ulang / rusak / hilang). Tidak mengubah uang. */

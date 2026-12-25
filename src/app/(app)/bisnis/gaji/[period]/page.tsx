@@ -2,14 +2,15 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, Download } from "lucide-react";
 import { PageHeader } from "@/components/ui";
+import { SubmitButton } from "@/components/submit-button";
 import { NoAccess } from "@/components/shop/no-access";
 import { getAccount, isAdmin } from "@/lib/plans";
 import { canShop, getMyShop } from "@/lib/shop-server";
-import { getRun, getSuggest } from "@/lib/payroll-server";
+import { getKasbon, getRun, getSuggest } from "@/lib/payroll-server";
 import { getBooks, getPockets } from "@/lib/finance-server";
 import { periodLabel } from "@/lib/payroll";
 import { rupiah, todayJakarta } from "@/lib/format";
-import { deleteRun } from "@/app/actions/gaji";
+import { deleteRun, setRunDue } from "@/app/actions/gaji";
 import { SlipEditor } from "./slip-editor";
 import { PayForm } from "./pay-form";
 
@@ -25,7 +26,8 @@ export default async function GajiBulanPage({ params }: { params: Promise<{ peri
   const { run, slips } = await getRun(shop.id, period);
   if (!run) redirect("/bisnis/gaji");
   const draft = run.status === "draft";
-  const [hints, pockets, books] = await Promise.all([
+  const [kasbon, hints, pockets, books] = await Promise.all([
+    draft ? getKasbon(shop.id) : Promise.resolve(new Map<string, number>()),
     draft ? getSuggest(shop.id, period) : Promise.resolve([]),
     draft && access.owner ? getPockets() : Promise.resolve([]),
     draft && access.owner ? getBooks() : Promise.resolve([]),
@@ -41,9 +43,17 @@ export default async function GajiBulanPage({ params }: { params: Promise<{ peri
       <Link href="/bisnis/gaji" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-heading"><ArrowLeft className="h-4 w-4" /> Penggajian</Link>
       <PageHeader eyebrow={shop.name} title={`Gaji ${periodLabel(period)}`} desc={draft ? "Periksa dan ubah setiap slip, simpan, lalu bayar. Angka saran tidak mengikat." : `Dibayar ${run.paid_at ? new Date(run.paid_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", timeZone: "Asia/Jakarta" }) : ""}${run.pocket_name ? ` dari ${run.pocket_name}` : ""}.`} />
       <p className="mb-4 rounded-2xl bg-brand px-4 py-3 text-white"><span className="text-sm text-white/80">Total gaji bersih {slips.length} orang</span><b className="block text-2xl">{rupiah(draft ? total : run.total)}</b></p>
+      {draft && run.due_date !== undefined && (
+        <form action={setRunDue} className="mb-4 flex flex-wrap items-end gap-2 rounded-2xl border border-line bg-white p-3 text-sm">
+          <input type="hidden" name="id" value={run.id} />
+          <label className="min-w-0 flex-1 text-xs text-muted">Tanggal gajian<input type="date" name="due" defaultValue={run.due_date ?? ""} className="input mt-1" /></label>
+          <SubmitButton className="btn-ghost">Simpan</SubmitButton>
+          <p className="w-full text-xs text-muted">Diisi: Anda diingatkan 3 hari dan 1 hari sebelumnya, lalu di hari gajian. Selama belum dibayar, gaji ini terhitung sebagai utang usaha.</p>
+        </form>
+      )}
       {draft ? (
         <div className="grid gap-4 lg:grid-cols-2">
-          {slips.map((s) => <SlipEditor key={s.id} slip={s} hint={hints.find((h) => h.staff_id === s.staff_id)} />)}
+          {slips.map((s) => <SlipEditor key={s.id} slip={s} hint={hints.find((h) => h.staff_id === s.staff_id)} kasbon={s.staff_id ? kasbon.get(s.staff_id) : 0} />)}
         </div>
       ) : (
         <ul className="card divide-y divide-line">

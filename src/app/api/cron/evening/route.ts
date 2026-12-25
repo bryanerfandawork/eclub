@@ -207,5 +207,8 @@ export async function GET(request: Request) {
   } catch (e) {
     console.error("debt push", e);
   }
+  // Utang & piutang usaha serta gajian: 3 hari dan 1 hari sebelumnya (SQL 132). Diam saja bila SQL belum dijalankan.
+  const { error: bookErr } = await admin.rpc("fin_book_debt_reminders", { p_offsets: [3, 1] });
+  if (bookErr) console.error("book debt reminders", bookErr.message);
   return NextResponse.json({ ok: true, pushed, deposits, bills, sunday, personal, generic: generic.length, winback: Object.fromEntries([...winback].map(([k, v]) => [k, v.length])) });
 }

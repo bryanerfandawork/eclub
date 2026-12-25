@@ -66,6 +66,7 @@ import { getProjectDue } from "@/lib/project-money-server";
 import { getPendingMoney } from "@/lib/ws-money-server";
 import { MoneyApprovals } from "@/components/finance/money-approvals";
 import { getDueSoon } from "@/lib/networth-server";
+import { debtHref } from "@/lib/debts";
 import { NeedsAction } from "@/components/team/needs-action";
 import { TaskRow } from "@/components/team/task-row";
 import { RunningBar } from "@/components/team/work-timer";
@@ -491,19 +492,22 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         </Link>
       )}
           {dueSoon.list.length > 0 && (
-            <Link href="/keuangan/tagihan" className="mt-3 block rounded-xl border border-gold bg-gold-soft/40 p-3 text-sm hover:bg-gold-soft/70">
+            <div className="mt-3 rounded-xl border border-gold bg-gold-soft/40 p-3 text-sm">
               <DecisionTag>Bayar atau catat pembayaran</DecisionTag>
               <b className="mt-1 block text-heading">⏰ Tagihan & piutang 3 hari ke depan</b>
               <ul className="mt-1 space-y-0.5 text-xs text-ink">
                 {dueSoon.list.slice(0, 4).map((d) => (
-                  <li key={d.id} className="flex justify-between gap-2">
+                  <li key={d.id}>
+                  {/* Tiap baris membuka tempatnya: pribadi, buku usaha, atau gaji. */}
+                  <a href={debtHref(d)} className="flex justify-between gap-2 py-1 hover:text-brand">
                     <span className="truncate">{d.kind === "receivable" ? "🤲 " : "🧾 "}{d.name}{d.due < today ? " (terlewat)" : d.due === today ? " (hari ini)" : ""}</span>
                     <span className="shrink-0 font-semibold">{rupiah(Math.min(d.value, d.installment || d.value))}</span>
+                  </a>
                   </li>
                 ))}
               </ul>
-              <span className="mt-1 block text-xs font-semibold text-brand">Bayar / catat pembayaran ›</span>
-            </Link>
+              <a href={debtHref(dueSoon.list[0])} className="mt-1 block text-xs font-semibold text-brand">Bayar / catat pembayaran ›</a>
+            </div>
           )}
           {remindSoon.length > 0 && (
             <div className="mt-3 rounded-xl border border-gold bg-gold-soft/40 px-3 pt-3">

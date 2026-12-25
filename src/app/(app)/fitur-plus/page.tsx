@@ -82,6 +82,7 @@ export default async function FiturPlusPage() {
       note: "Batas paket gratis dibuka.",
       items: [
         ["⏰", "Pengingat tanpa batas", "Langganan, pajak, SIM, sewa: diingatkan sejak H-30, diulang sampai ditekan Selesai, ulangan custom dan kategori sendiri. Gratis: 1 pengingat, hari H saja.", "/pengingat"],
+        ["🤝", "Utang & piutang usaha tanpa batas", "Utang supplier, sewa, kasbon, dan pelanggan yang belum bayar. Diingatkan H-3, H-1, hari H, dan saat lewat tempo, tagih lewat WhatsApp. Gratis: 2 catatan aktif.", "/keuangan/tagihan"],
         ["📋", "Ringkasan buku per orang", "Uang masuk, keluar, saldo, modal, utang, dan piutang per orang, untuk periode apa saja. Gratis: ringkasan bulan ini.", "/keuangan/ringkasan"],
         ["🧾", "Rekap klaim uang pribadi", "Uang pribadi yang dipakai usaha (bayar listrik, meminjamkan ke kas) terinci per bulan, siap dikirim ke pemilik usaha lewat PDF atau WhatsApp. Gratis: catat talangan, pinjaman, dan modal, lalu lihat totalnya.", "/keuangan/klaim"],
         ["🤝", "Mimpi Bersama", "Ajak teman atau keluarga lewat username (sampai 10 orang per mimpi) untuk liburan, umrah, atau kado patungan. Tiap orang catat setoran & lokasi uangnya, lihat siapa sudah nabung berapa, patungan adil per bulan, dan langkah bersama. Akun Gratis tetap bisa diajak dan ikut menabung.", "/goals"],
@@ -117,6 +118,7 @@ export default async function FiturPlusPage() {
         ["💬", "Cukup cerita", "Rencana, catatan uang, kebiasaan, dan syukur tersusun sendiri.", "/asisten"],
         ["📸", "Foto nota", "Foto struk belanja, langsung jadi catatan per barang.", "/asisten"],
         ["📱", "Asisten WhatsApp", "Catat dan dapat ringkasan pagi lewat WhatsApp, termasuk tantangan dan jam sholat hari ini.", "/panduan-wa"],
+        ["🧾", "Foto nota jadi utang usaha", "Foto nota supplier, nama toko, sisa bayar, dan jatuh temponya terisi sendiri.", "/keuangan/tagihan"],
         ["🔔", "Pengingat terisi sendiri", "Tulis satu kalimat atau foto tagihan/STNK. Pengingat juga ikut di ringkasan pagi WhatsApp.", "/pengingat"],
         ["🤗", "Tumbu membalas pakai AI", "Avatar memahami cerita bebasmu dan membalas lebih pribadi, sambil menyiapkan isian laporan (1 kredit per cerita).", "/dashboard#taman-avatar"],
         ["📔", "Diary dibaca AI (bila Anda mau)", "Dari satu catatan Diary: ceritakan ke Teman Cerita AI, atau minta AI menyusunnya jadi rencana, kebiasaan & syukur.", "/diary"],

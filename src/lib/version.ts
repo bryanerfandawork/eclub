@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.46.1";
+export const APP_VERSION = "0.47.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,18 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.47.0",
+    date: "2026-12-25",
+    title: "Utang & piutang usaha",
+    points: [
+      "Tagihan & Piutang sekarang ada untuk setiap buku usaha, keluarga, kas, dan arisan, terpisah dari uang pribadi.",
+      "Belanja stok dan bahan bisa Bayar nanti. Stok langsung bertambah, utangnya tercatat dan diingatkan.",
+      "Pelanggan baru DP atau belum bayar? Pilih Bayar nanti / DP di Kasir atau Pesanan.",
+      "Gaji yang belum dibayar ikut terhitung, ada tanggal gajian, dan kasbon karyawan bisa dipotong dari slip.",
+      "Pro AI: foto nota supplier mengisi catatan utangnya.",
+    ],
+  },
   {
     version: "0.46.1",
     date: "2026-12-25",

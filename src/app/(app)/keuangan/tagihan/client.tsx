@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useActionState } from "@/lib/action-state";
 import { addDebt, collectDebt, payDebt, setDebtLeft } from "@/app/actions/debts";
+import { deleteBookDebt, payBookDebt, setBookDebtLeft } from "@/app/actions/book-debts";
 import { deleteAsset } from "@/app/actions/networth";
 import { MoneyInput } from "@/components/money-input";
 import { SubmitButton } from "@/components/submit-button";
@@ -10,31 +12,36 @@ import { FormMessage } from "@/components/ui";
 import type { FormState } from "@/app/actions/auth";
 import { HIGH_COST, LEND_PARTIES, PARTIES, dueAmount, dueLabel, nextDue, partyOf, remindText, type Debt } from "@/lib/debts";
 
-type PocketOpt = { id: string; name: string; balance: number };
+export type PocketOpt = { id: string; name: string; balance: number; /** Kantong pribadi di halaman buku usaha: jadi talangan / uang usaha di pribadi. */ personal?: boolean };
 const rp = (n: number) => `Rp${Math.abs(Math.round(n)).toLocaleString("id-ID")}`;
 const TONE = { danger: "bg-danger/10 text-danger", warn: "bg-gold-soft text-heading", muted: "bg-paper text-muted" } as const;
 
-function PocketSelect({ pockets, label }: { pockets: PocketOpt[]; label: string }) {
+export function PocketSelect({ pockets, label, lend }: { pockets: PocketOpt[]; label: string; lend?: boolean }) {
+  const [id, setId] = useState(pockets[0]?.id ?? "");
+  const pick = pockets.find((p) => p.id === id);
   return (
     <label className="block">
       <span className="text-xs font-medium text-muted">{label}</span>
-      <select name="pocket_id" className="input mt-1" defaultValue={pockets[0]?.id}>
+      <select name="pocket_id" className="input mt-1" value={id} onChange={(e) => setId(e.target.value)}>
         {pockets.map((p) => (
           <option key={p.id} value={p.id}>
-            {p.name} · {rp(p.balance)}
+            {p.personal ? "Pribadi: " : ""}{p.name} · {rp(p.balance)}
           </option>
         ))}
       </select>
+      {pick?.personal && <span className="mt-1 block text-[11px] text-muted">{lend ? "Tercatat sebagai uang usaha di kantong pribadi Anda, bisa disetor nanti." : "Tercatat sebagai talangan: usaha berutang ke Anda sebesar ini."}</span>}
     </label>
   );
 }
 
-/** Satu tagihan atau piutang: bayar / terima pembayaran / ingatkan / ubah sisa. */
-export function DebtRow({ d, today, pockets, myName }: { d: Debt; today: string; pockets: PocketOpt[]; myName: string }) {
+/** Satu tagihan atau piutang (pribadi atau milik buku usaha): bayar / terima pembayaran / ingatkan / ubah sisa. */
+export function DebtRow({ d, today, pockets, myName, waLocked }: { d: Debt; today: string; pockets: PocketOpt[]; myName: string; /** Tagih lewat WA khusus Plus (buku usaha). */ waLocked?: boolean }) {
   const lend = d.kind === "receivable";
+  const book = !!d.book_id;
+  const loan = !book || d.debt_kind === "loan";
   const [act, setAct] = useState<"" | "pay" | "left">("");
-  const [s1, fPay] = useActionState<FormState, FormData>(lend ? collectDebt : payDebt, {});
-  const [s2, fLeft] = useActionState<FormState, FormData>(setDebtLeft, {});
+  const [s1, fPay] = useActionState<FormState, FormData>(book ? payBookDebt : lend ? collectDebt : payDebt, {});
+  const [s2, fLeft] = useActionState<FormState, FormData>(book ? setBookDebtLeft : setDebtLeft, {});
   const [split, setSplit] = useState(false);
   const p = partyOf(d.party_type);
   const due = nextDue(d, today);
@@ -49,7 +56,7 @@ export function DebtRow({ d, today, pockets, myName }: { d: Debt; today: string;
       <div className="flex items-start gap-3">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-paper text-xl">{p.emoji}</span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold text-heading">{d.name}</span>
+          <span className="line-clamp-2 text-sm font-semibold text-heading">{d.name}</span>
           <span className="block text-xs text-muted">
             {[d.party_name && d.party_name !== d.name ? d.party_name : p.label, d.installment ? `${rp(d.installment)}/bln` : null, d.due_day ? `tiap tgl ${d.due_day}` : null, d.tenor ? `${d.paid_count ?? 0}/${d.tenor} kali` : null, d.rate ? `${String(d.rate).replace(".", ",")}%/thn` : null]
               .filter(Boolean)
@@ -62,7 +69,7 @@ export function DebtRow({ d, today, pockets, myName }: { d: Debt; today: string;
         </span>
         <span className="text-right">
           <span className={`block text-sm font-bold ${lend ? "text-success" : "text-danger"}`}>{rp(d.value)}</span>
-          <span className="block text-[11px] text-muted">{lend ? "belum kembali" : "sisa"}</span>
+          <span className="block text-[11px] text-muted">{!lend ? (d.principal && d.principal > d.value ? `sisa dari ${rp(d.principal)}` : "belum dibayar") : loan ? "belum kembali" : d.principal && d.principal > d.value ? `sisa dari ${rp(d.principal)}` : "belum diterima"}</span>
         </span>
       </div>
       {progress != null && progress > 0 && (
@@ -74,15 +81,21 @@ export function DebtRow({ d, today, pockets, myName }: { d: Debt; today: string;
         <button type="button" onClick={() => setAct(act === "pay" ? "" : "pay")} className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${act === "pay" ? "border-brand bg-brand text-white" : "border-line text-ink hover:bg-paper"}`}>
           {lend ? "💵 Terima pembayaran" : "✅ Bayar"}
         </button>
-        {wa && (
+        {wa && lend && waLocked && (
+          <Link href="/paket" className="rounded-full border border-gold bg-gold-soft/50 px-2.5 py-1 text-[11px] font-semibold text-heading">🔒 Tagih lewat WA (Plus)</Link>
+        )}
+        {wa && (lend || !book) && !waLocked && (
           <a href={wa} target="_blank" rel="noreferrer" className="rounded-full border border-line px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-paper">
-            💬 Ingatkan lewat WA
+            💬 {book ? "Tagih lewat WA" : "Ingatkan lewat WA"}
           </a>
         )}
+        {d.order_id && (
+          <Link href={`/bisnis/pesanan/${d.order_id}`} className="rounded-full border border-line px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-paper">Lihat pesanan</Link>
+        )}
         <button type="button" onClick={() => setAct(act === "left" ? "" : "left")} className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${act === "left" ? "border-brand bg-brand text-white" : "border-line text-ink hover:bg-paper"}`}>
-          Ubah sisa
+          {book ? "Ubah" : "Ubah sisa"}
         </button>
-        <form action={deleteAsset} data-confirm="Yakin hapus catatan ini? Riwayat transaksi di kantong tetap ada.">
+        <form action={book ? deleteBookDebt : deleteAsset} data-confirm="Yakin hapus catatan ini? Riwayat transaksi di kantong tetap ada.">
           <input type="hidden" name="id" value={d.id} />
           <button className="rounded-full px-2.5 py-1 text-[11px] text-muted hover:text-danger">
             Hapus
@@ -96,7 +109,7 @@ export function DebtRow({ d, today, pockets, myName }: { d: Debt; today: string;
             <span className="text-xs text-muted">{lend ? "Uang yang diterima" : "Total yang dibayar"}</span>
             <MoneyInput name="amount" defaultValue={dueAmount(d)} />
           </label>
-          {!lend &&
+          {!lend && loan &&
             (split ? (
               <label className="block">
                 <span className="text-xs text-muted">Bunga / denda / biaya di dalamnya</span>
@@ -106,7 +119,13 @@ export function DebtRow({ d, today, pockets, myName }: { d: Debt; today: string;
             ) : (
               <button type="button" onClick={() => setSplit(true)} className="text-[11px] font-semibold text-brand">+ Ada bunga / denda di dalamnya?</button>
             ))}
-          <PocketSelect pockets={pockets} label={lend ? "Masuk ke kantong" : "Dibayar dari kantong"} />
+          <PocketSelect pockets={pockets} label={lend ? "Masuk ke kantong" : "Dibayar dari kantong"} lend={lend} />
+          {book && (
+            <label className="block">
+              <span className="text-xs text-muted">Tanggal</span>
+              <input type="date" name="date" defaultValue={today} max={today} className="input mt-1" />
+            </label>
+          )}
           <FormMessage state={s1} />
           <SubmitButton className="btn-primary w-full py-2">Simpan</SubmitButton>
         </form>
@@ -118,6 +137,20 @@ export function DebtRow({ d, today, pockets, myName }: { d: Debt; today: string;
             <span className="text-xs text-muted">{lend ? "Sisa yang belum kembali" : "Sisa utang sekarang (cek di aplikasi/tagihan)"}</span>
             <MoneyInput name="value" defaultValue={d.value} />
           </label>
+          {book && (
+            <div className="grid grid-cols-2 gap-2">
+              {!d.due_day && (
+                <label className="block">
+                  <span className="text-xs text-muted">Jatuh tempo</span>
+                  <input type="date" name="due_date" defaultValue={d.maturity_date ?? ""} className="input mt-1" />
+                </label>
+              )}
+              <label className="block">
+                <span className="text-xs text-muted">Nomor WA</span>
+                <input name="party_wa" inputMode="tel" defaultValue={d.party_wa ?? ""} className="input mt-1" placeholder="08…" />
+              </label>
+            </div>
+          )}
           <p className="text-[11px] text-muted">{lend ? "Isi 0 bila sudah lunas atau diikhlaskan." : "Isi 0 bila sudah lunas."}</p>
           <FormMessage state={s2} />
           <SubmitButton className="btn-primary w-full py-2">Simpan</SubmitButton>

@@ -58,7 +58,7 @@ export const BACKUP_PARTS: BackupPart[] = [
     key: "keuangan",
     title: "Keuangan",
     emoji: "💰",
-    desc: "Kantong, semua catatan uang, buku usaha & keluarga, talangan, tagihan, aset, tabungan mimpi",
+    desc: "Kantong, semua catatan uang, buku usaha & keluarga, talangan, tagihan, utang & piutang usaha, aset, tabungan mimpi",
     file: "02 Keuangan",
     tables: [
       { table: "fin_books", sheet: "Buku Keuangan", by: [{ own: "owner_id" }], order: "created_at" },
@@ -70,6 +70,8 @@ export const BACKUP_PARTS: BackupPart[] = [
       { table: "fin_routes", sheet: "QRIS ke Kantong Pribadi", by: [{ own: "user_id" }], order: "created_at", noRestore: true },
       { table: "fin_assets", sheet: "Aset & Tagihan", by: [{ own: "user_id" }], order: "created_at" },
       { table: "fin_asset_events", sheet: "Riwayat Aset", by: [{ own: "user_id" }], order: "created_at" },
+      { table: "fin_book_debts", sheet: "Utang & Piutang Usaha", by: [{ in: "book_id", of: "fin_books" }], users: ["created_by"], order: "created_at" },
+      { table: "fin_book_debt_pays", sheet: "Bayar Utang & Piutang Usaha", by: [{ in: "book_id", of: "fin_books" }], users: ["created_by"], order: "created_at" },
       { table: "fin_dream_funds", sheet: "Tabungan Mimpi", by: [{ own: "user_id" }], order: "created_at" },
       { table: "fin_products", sheet: "Produk & HPP", by: [{ own: "user_id" }], order: "created_at" },
       { table: "fin_checks", sheet: "Cek Saldo", by: [{ own: "user_id" }], order: "created_at" },

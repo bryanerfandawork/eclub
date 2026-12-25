@@ -41,8 +41,8 @@ export function pl(txs: Tx[], set: Set<string> | null) {
     /** Modal yang diambil kembali oleh pemberi modal. */
     capitalOut: sum((t) => t.category === "modal_kembali" && (t.kind === "transfer" ? eff(t) < 0 : inSet(t))),
     /** Pinjaman usaha dari bank/orang lain & pembayaran pokoknya. */
-    bankIn: sum((t) => t.kind === "in" && inSet(t) && t.category === "pinjaman_masuk"),
-    bankOut: sum((t) => t.kind === "out" && inSet(t) && t.category === "bayar_pinjaman"),
+    bankIn: sum((t) => t.kind === "in" && inSet(t) && (t.category === "pinjaman_masuk" || t.category === "utang_masuk")),
+    bankOut: sum((t) => t.kind === "out" && inSet(t) && (t.category === "bayar_pinjaman" || t.category === "utang_bayar")),
     moveIn: sum((t) => t.kind === "transfer" && t.category === MOVE.key && eff(t) > 0),
     moveOut: sum((t) => t.kind === "transfer" && t.category === MOVE.key && eff(t) < 0),
     debt: sum((t) => t.kind === "out" && inSet(t) && NON_PL_OUT.includes(t.category)),

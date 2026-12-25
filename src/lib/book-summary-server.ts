@@ -4,6 +4,8 @@ import { getCapitalLog, type Capital } from "./claim-server";
 import { catInfo, isFlow, setEffect, type Tx } from "./finance";
 import { cashFlowRange, pl, type CashFlow, type PL, type Scope } from "./finance-report";
 import { getCustomCats } from "./finance-server";
+import { getPayrollUnpaid } from "./book-debts-server";
+import { periodLabel } from "./payroll";
 import { todayJakarta } from "./format";
 import { getMe } from "./me";
 import { isDemoMode } from "./supabase/config";
@@ -53,6 +55,25 @@ async function outsideLoans(bookId: string, to: string): Promise<Rec[]> {
   }
 }
 
+type DebtRow = { id: string; side: "owe" | "lend"; name: string; party_name: string | null; amount: number; start_date: string; pays: { id: string; kind: string; amount: number; pay_date: string }[] };
+/** Utang & piutang buku (SQL 132) pada posisi sebelum tanggal `to`: jumlah awal dikurangi yang sudah dibayar saat itu. */
+async function bookDebts(bookId: string, to: string): Promise<{ side: "owe" | "lend"; party: Party }[]> {
+  const supabase = await createClient();
+  const out: { side: "owe" | "lend"; party: Party }[] = [];
+  for (let i = 0; ; i += PAGE) {
+    const { data, error } = await supabase.from("fin_book_debts").select("id, side, name, party_name, amount, start_date, pays:fin_book_debt_pays(id, kind, amount, pay_date)").eq("book_id", bookId).lt("start_date", to).order("start_date").order("id").range(i, i + PAGE - 1);
+    if (error) return out;
+    for (const d of (data ?? []) as unknown as DebtRow[]) {
+      const pays = d.pays.filter((p) => p.pay_date < to);
+      const left = Number(d.amount) - pays.reduce((n, p) => n + Number(p.amount), 0);
+      if (left <= 0) continue;
+      const rows = [{ id: d.id, date: d.start_date, title: d.name, amount: Number(d.amount) }, ...pays.map((p) => ({ id: p.id, date: p.pay_date, title: p.kind === "pay" ? (d.side === "owe" ? "Dibayar" : "Diterima") : "Sisa disesuaikan", amount: -Number(p.amount) }))];
+      out.push({ side: d.side, party: { key: `d-${d.id}`, name: d.party_name || d.name, me: false, sub: d.party_name ? d.name : d.side === "owe" ? "Belum dibayar" : "Belum diterima", left, rows: rows.sort(newest) } });
+    }
+    if ((data ?? []).length < PAGE) return out;
+  }
+}
+
 /**
  * Ringkasan satu buku. Uang masuk & keluar dihitung selama periode; saldo, modal, utang, dan piutang adalah posisi di akhir periode.
  * from termasuk, to tidak termasuk (YYYY-MM-DD).
@@ -80,7 +101,10 @@ export async function getBookSummary(scope: Scope, from: string, to: string): Pr
     debts.push({ key: "demo", name: "Anda", me: true, sub: "Talangan", left: 350_000, rows: [{ id: "d1", date: todayJakarta(), title: "Token listrik toko", amount: 350_000 }] });
   } else {
     const [supabase, me] = await Promise.all([createClient(), getMe()]);
-    const [adv, holds, loans, { data: people }] = await Promise.all([ledger("fin_advances", scope.key), ledger("fin_holds", scope.key), outsideLoans(scope.key, to), supabase.rpc("fin_book_people", { p_book: scope.key })]);
+    const [ledgerDebts, unpaid, adv, holds, loans, { data: people }] = await Promise.all([bookDebts(scope.key, to), getPayrollUnpaid(), ledger("fin_advances", scope.key), ledger("fin_holds", scope.key), outsideLoans(scope.key, to), supabase.rpc("fin_book_people", { p_book: scope.key })]);
+    for (const d of ledgerDebts) (d.side === "owe" ? debts : claims).push(d.party);
+    // Gaji yang belum dibayar hanya dihitung untuk posisi hari ini, langsung dari Penggajian.
+    if (to > todayJakarta()) for (const p of unpaid.filter((x) => x.book_id === scope.key)) debts.push({ key: `g-${p.run_id}`, name: "Karyawan", me: false, sub: `Gaji ${periodLabel(p.period)} belum dibayar (${p.people} orang)`, left: p.total, rows: [{ id: p.run_id, date: p.due_date ?? todayJakarta(), title: `Gaji ${periodLabel(p.period)}`, amount: p.total }] });
     const names = new Map(((people ?? []) as { user_id: string; full_name: string | null }[]).map((p) => [p.user_id, (p.full_name ?? "Anggota").split(" ")[0]]));
     const uid = me.user?.id;
     const group = (list: Ledger[]) => {

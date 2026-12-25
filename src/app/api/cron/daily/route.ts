@@ -80,6 +80,9 @@ export async function GET(request: Request) {
   } catch (e) {
     console.error("debt push", e);
   }
+  // Utang & piutang usaha serta gajian: hari ini, lalu 1, 3, dan 7 hari setelah lewat (SQL 132).
+  const { error: bookErr } = await admin.rpc("fin_book_debt_reminders", { p_offsets: [0, -1, -3, -7] });
+  if (bookErr) console.error("book debt reminders", bookErr.message);
   // Tanggal 1: pengingat isi hasil bulan lalu untuk yang punya penghasilan tidak tetap (rata-rata tetap segar).
   if (today.endsWith("-01")) {
     try {

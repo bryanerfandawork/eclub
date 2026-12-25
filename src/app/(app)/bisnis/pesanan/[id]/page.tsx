@@ -10,6 +10,8 @@ import { rupiah, todayJakarta } from "@/lib/format";
 import { deleteOrder, orderToTask, setOrderStatus } from "@/app/actions/shop";
 import { OrderEditor } from "./order-editor";
 import { CompleteForm } from "./complete-form";
+import { ReceivePay } from "./receive-pay";
+import { getOrderDebt } from "@/lib/book-debts-server";
 
 export const metadata = { title: "Detail Pesanan" };
 
@@ -21,6 +23,9 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   // Operator (SQL 098): kantong pemilik tidak ditampilkan; uang masuk ke buku usaha pilihan pemilik.
   const opts = access.owner ? await shopOptions() : { pockets: [{ id: "bisnis", label: "Buku usaha pemilik" }] };
   const done = order.status === "done";
+  const debt = done ? await getOrderDebt(order.id) : null;
+  const left = debt?.value ?? 0;
+  const owed = Number(debt?.principal ?? 0);
   const wa = normWa(order.buyer_wa);
   const waText = `Halo ${order.buyer_name}, terima kasih sudah memesan di ${shop.name} 🙏\nPesanan #${order.code} (total ${rupiah(order.total)}) sedang kami ${order.status === "sent" ? "kirim" : "proses"}.`;
   const pocketName = opts.pockets.find((p) => p.id === order.pocket_id)?.label;
@@ -74,12 +79,19 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           {done && (
             <section className="card p-5 text-sm">
               <p className="flex items-center gap-2 font-bold text-success"><Wallet className="h-4 w-4" /> Pesanan selesai</p>
-              <p className="mt-1 text-muted">{order.tx_id ? `${rupiah(order.total)} sudah tercatat sebagai pemasukan${pocketName ? ` di ${pocketName}` : ""}.` : "Tidak dicatat ke Keuangan."}</p>
+              <p className="mt-1 text-muted">{debt ? (left > 0 ? `Sudah dibayar ${rupiah(owed - left)} dari ${rupiah(owed)}.` : `${rupiah(owed)} sudah lunas dan tercatat di Keuangan.`) : order.tx_id ? `${rupiah(order.total)} sudah tercatat sebagai pemasukan${pocketName ? ` di ${pocketName}` : ""}.` : "Tidak dicatat ke Keuangan."}</p>
+              {debt && left > 0 && (
+                <div className="mt-3 rounded-2xl border border-gold/50 bg-gold-soft/30 p-3">
+                  <p className="font-bold text-heading">🧾 Belum dibayar {rupiah(left)}</p>
+                  <ReceivePay debtId={debt.id} orderId={order.id} left={left} pockets={opts.pockets} defPocket={shop.pocket_id} owner={access.owner} today={todayJakarta()} />
+                  {access.owner && <Link href={`/keuangan/tagihan?b=${debt.book_id}`} className="mt-2 inline-block text-xs font-semibold text-brand">Buka Tagihan &amp; Piutang</Link>}
+                </div>
+              )}
               {order.tx_id && access.owner && <Link href="/keuangan" className="mt-3 inline-block font-semibold text-brand">Lihat di Keuangan →</Link>}
               {access.owner && <form action={voidOrder} className="mt-4 border-t border-line pt-3">
                 <input type="hidden" name="id" value={order.id} />
                 <button className="text-xs font-semibold text-danger">Batalkan transaksi ini (salah input / retur)</button>
-                <p className="mt-1 text-[11px] text-muted">Stok dikembalikan dan catatan uangnya di Keuangan dihapus.</p>
+                <p className="mt-1 text-[11px] text-muted">Stok dikembalikan dan catatan uang serta piutangnya di Keuangan dihapus.</p>
               </form>}
             </section>
           )}
