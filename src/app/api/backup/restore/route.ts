@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getMe } from "@/lib/me";
 import { createClient } from "@/lib/supabase/server";
-import { RESTORE_ORDER } from "@/lib/backup-spec";
+import { RESTORE_ORDER, SHOP_TABLES } from "@/lib/backup-spec";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -14,6 +14,11 @@ type Err = { code?: string; message: string; details?: string | null };
  * Pulihkan satu kelompok baris (SQL 108). Memakai login member sendiri, jadi RLS memastikan
  * hanya data milik dia yang bisa masuk. Data yang masih ada tidak ditimpa (on conflict do nothing).
  * Hasil `retry` = baris yang induknya belum ada (dicoba lagi di putaran berikutnya oleh HP).
+ *
+ * SQL 139: lewat RPC supaya (1) tidak ada notifikasi/momen otomatis yang terkirim ulang, (2) catatan uang
+ * lama yang sudah jadi "saldo awal" tidak dipulihkan lagi (saldo tidak dobel), dan (3) data Bisnis
+ * (penjualan, mutasi stok, tim, shift, gaji) hanya bisa dipulihkan PEMILIK bisnisnya.
+ * Kalau SQL 139 belum dijalankan, kembali ke cara lama (upsert biasa).
  */
 export async function POST(req: Request) {
   const { user } = await getMe();
@@ -35,7 +40,16 @@ export async function POST(req: Request) {
   const strip = (list: Row[]) => list.map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => !dropped.has(k))));
   const missingCol = (e: Err) => e.message.match(/column "?([\w]+)"? (of relation \S+ )?does not exist/)?.[1] ?? e.message.match(/Could not find the '(\w+)' column/)?.[1] ?? null;
 
+  const rpc = SHOP_TABLES.has(table) ? "backup_restore_shop" : "backup_restore_rows";
+  let useRpc = true;
   const insert = async (list: Row[]) => {
+    if (useRpc) {
+      const { data, error } = await db.rpc(rpc, { p_table: table, p_rows: list });
+      if (!error) return { ok: true as const, count: Number(data) || 0 };
+      // SQL 139 belum dijalankan: pakai cara lama.
+      if (error.code === "PGRST202" || error.code === "42883") useRpc = false;
+      else return { ok: false as const, error: error as Err };
+    }
     for (let i = 0; i < 4; i++) {
       const { error, count } = await db.from(table).upsert(strip(list), { ignoreDuplicates: true, count: "exact" });
       if (!error) return { ok: true as const, count: count ?? 0 };

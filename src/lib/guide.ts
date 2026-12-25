@@ -650,7 +650,7 @@ export const GUIDE: GuideArticle[] = [
   },
   {
     id: "backup", section: "akun", title: "Backup & Restore ke Google Drive", plan: "mix", href: "/backup",
-    summary: "Semua data (Aktivitas, Keuangan, Mimpi, Diary, bukti) tersimpan sebagai Excel rapi di Google Drive Anda dan bisa dipulihkan. Backup manual gratis; backup otomatis untuk Plus & Pro AI.",
+    summary: "Semua data (Aktivitas, Keuangan, Mimpi, Bisnis, Diary, bukti) tersimpan sebagai Excel rapi di Google Drive Anda dan bisa dipulihkan. Backup manual gratis; backup otomatis untuk Plus & Pro AI.",
     steps: [
       "Buka Profil › Backup & Restore.",
       "Centang yang mau disimpan, lalu tekan Backup ke Google Drive dan izinkan Google (sekali).",
@@ -658,6 +658,7 @@ export const GUIDE: GuideArticle[] = [
       "Lihat kapan terakhir backup dan tekan Lihat folder backup untuk membukanya.",
       "Plus & Pro AI: tekan Hubungkan Google Drive, lalu pilih Setiap hari, minggu, bulan, atau Pilih sendiri. Backup berjalan dini hari.",
       "Memulihkan: tekan Cari backup saya, pilih backup, centang bagiannya, lalu Pulihkan. Anggota tim dan mention tugas ikut kembali selama orangnya masih punya akun. Data yang masih ada tidak ditimpa.",
+      "Bisnisku (produk, stok, penjualan, pelanggan, tim, shift, gaji) hanya bisa di-backup dan dipulihkan oleh pemilik bisnis. Pemulihan tidak membuat transaksi, stok, atau uang tercatat dobel.",
       "Aturan simpan: selama berlangganan semua catatan aman. Akun Gratis atau langganan yang berhenti: catatan lebih dari 6 bulan dihapus setiap tanggal 1 setelah pengingat 30, 7, dan 1 hari sebelumnya. Akun tidak dibuka 12 bulan dihapus (email dulu).",
     ],
     kw: "backup cadangan simpan excel drive google restore pulihkan kembalikan data hapus dihapus aman ekspor unduh export",

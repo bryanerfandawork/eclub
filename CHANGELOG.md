@@ -5,6 +5,11 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.53.0 - 2026-12-25
+- Backup & restore ikut semua fitur baru (Ridha): `shop_crew`, `shop_shift_days`, `ws_item_carry`, `reminder_places` masuk `backup-spec.ts`; jadwal shift (`shop_shift_plans/people/days`) kini ikut dipulihkan. Riwayat shift, uang laci, pembayaran, cara bayar tetap hanya di Excel.
+- SQL `139_backup_semua.sql`: restore lewat RPC `backup_restore_rows` (security invoker, RLS tetap) dan `backup_restore_shop` (security definer, hanya baris bisnis milik `auth.uid()`; sebelumnya penjualan, mutasi stok, operator, gaji gagal dipulihkan karena tidak ada policy insert). Kolom diambil dari baris backup (`backup_cols`), `on conflict do nothing`.
+- Anti dobel: `eclub.restoring` + `eclub.fin_quiet` saat restore (tanpa notifikasi buku, Linimasa, momen otomatis); catatan uang sebelum batas pembersihan terakhir (`retention_log` data_purge) tidak dipulihkan karena sudah jadi "saldo awal". Stok produk dipulihkan apa adanya; mutasi stok & penjualan hanya riwayat. Sebelum SQL 139 jalan, route kembali ke upsert lama.
+
 ## 0.52.0 - 2026-12-25
 - Koneksi satu tempat (Ridha): Pengaturan toko bagian 6 jadi ringkasan + tautan; kantong (`pocket_id`), mimpi (`dream_id`), dan Aktivitas utama (`workspace_id` = yang lama bila masih dicentang, kalau tidak yang pertama) disimpan dari `/bisnis/terhubung` (`saveConnect`). `saveShop` hanya mengubah kolom itu bila field-nya dikirim (form bisnis baru tetap memilih kantong).
 - Banyak peran per Aktivitas (SQL `137_koneksi_jam_kerja.sql`): `shop_links` tanpa primary key lama, unik per (bisnis, jenis, ref, peran, label). Form: centang beberapa jenis + peran ketikan dipisah koma (masing-masing `role='lainnya'` + `label`). Sebelum SQL 137 tersimpan 1 peran per Aktivitas.

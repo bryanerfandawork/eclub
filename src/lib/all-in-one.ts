@@ -138,7 +138,7 @@ export const ALL_IN_ONE: AioGroup[] = [
     title: "Data aman & milik Anda",
     replaces: "Hard disk & file Excel cadangan",
     items: [
-      { name: "Backup ke Google Drive Anda: Excel rapi per fitur, link bukti ikut" },
+      { name: "Backup ke Google Drive Anda: Excel rapi per fitur (termasuk Bisnis), link bukti ikut" },
       { name: "Backup otomatis harian, mingguan, bulanan, atau pilih sendiri", feature: "backup_auto" },
       { name: "Pulihkan sekali tekan, anggota & mention tugas ikut kembali" },
     ],

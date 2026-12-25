@@ -522,7 +522,7 @@ function Restore({ cfg, userId, busy, setBusy }: { cfg: DriveConfig | null; user
             <Check className="h-4 w-4" /> Pemulihan selesai
           </p>
           <p className="mt-1 text-ink">
-            {n(result.inserted)} baris dipulihkan{result.existed ? `, ${n(result.existed)} sudah ada (tidak ditimpa)` : ""}
+            {n(result.inserted)} baris dipulihkan{result.existed ? `, ${n(result.existed)} sudah ada atau sudah diringkas (tidak ditimpa, supaya tidak dobel)` : ""}
             {result.skipped ? `, ${n(result.skipped)} dilewati` : ""}.
           </p>
           {result.skipped > 0 && result.reasons.length > 0 && <p className="mt-1 text-xs text-muted">Contoh alasan dilewati: {result.reasons.join(" · ")}. Biasanya karena batas paket Gratis atau datanya sudah tidak dipakai.</p>}
