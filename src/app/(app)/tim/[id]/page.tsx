@@ -3,7 +3,7 @@ import { moneyOn } from "@/lib/ws-money";
 import { countMyMoneyTodo, getWsMoney } from "@/lib/ws-money-server";
 import { notFound } from "next/navigation";
 import { Archive, ArrowLeft, FileDown, CheckCircle2, Circle, Link2, LogOut, Settings2, Sparkles, Target, Trash2, UserMinus } from "lucide-react";
-import { archiveFinished, archiveTask, archiveWorkspace, decideDelete, deleteSection, moveSection, removeMember, renameSection, resetInviteLink, setAutoArchive, setTimerAlert, setMemberRole, updateGoal } from "@/app/actions/team";
+import { archiveFinished, archiveTask, archiveWorkspace, decideDelete, deleteSection, moveSection, removeMember, renameSection, resetInviteLink, setAutoArchive, setTimerAlert, setWorkMode, setMemberRole, updateGoal } from "@/app/actions/team";
 import { getMyRunning, getWsLogs } from "@/lib/worktime-server";
 import { RunningBar } from "@/components/team/work-timer";
 import { WsShiftStrip } from "@/components/shift/shift-card";
@@ -16,7 +16,7 @@ import { TaskRow } from "@/components/team/task-row";
 import { NeedsAction } from "@/components/team/needs-action";
 import { TeamCalendar } from "@/components/team/calendar";
 import { AddTaskForm, GoalForm, InviteForm, SectionForm, WorkspaceSettingsForm } from "@/components/team/forms";
-import { getMessages, levelName, boardCol, onTask, waitingFix, whoLabel } from "@/lib/team";
+import { getMessages, levelName, boardCol, onTask, usesTaskTimer, waitingFix, whoLabel } from "@/lib/team";
 import { hasDream, levelEx, presetOf, taskEx } from "@/lib/activity";
 import { MessageForm } from "@/components/team/forms";
 import { ActivityTemplates } from "@/components/team/templates";
@@ -102,6 +102,9 @@ export default async function WorkspacePage({
   const tomorrow = todayJakarta(1);
   const manage = canManage(role);
   const owner = role === "owner";
+  // Jam kerja (SQL 137): hanya mode "per tugas" memakai Mulai kerjakan + timer.
+  const workMode = ws.work_mode ?? "task";
+  const timerOn = usesTaskTimer(ws);
   const others = people.filter((p) => p.user_id !== me);
   // Aktivitas Induk (SQL 059): induk dari aktivitas ini & tim di bawahnya (undefined/null = belum aktif).
   // Papan pengumuman (SQL 123) dimuat bersamaan.
@@ -181,7 +184,7 @@ export default async function WorkspacePage({
       ? ((await getTemplates(id, "checklist")) ?? []).map((x) => ({ id: x.id, name: x.name, items: x.data.items ?? [] }))
       : undefined;
   const row = (t: TeamTask, withSection = false) => (
-    <TaskRow key={t.id} t={t} today={today} canAct={manage || onTask(t, me)} who={whoLabel(t, nameOf)} comments={comments[t.id] ?? 0} section={withSection ? secName(t.section_id) : undefined} items={items[t.id]} start={!t.archived && onTask(t, me)} running={running?.task_id} />
+    <TaskRow key={t.id} t={t} today={today} canAct={manage || onTask(t, me)} who={whoLabel(t, nameOf)} comments={comments[t.id] ?? 0} section={withSection ? secName(t.section_id) : undefined} items={items[t.id]} start={timerOn && !t.archived && onTask(t, me)} running={running?.task_id} />
   );
 
   return (
@@ -789,7 +792,27 @@ export default async function WorkspacePage({
               </form>
             </section>
           )}
-          {"timer_alert_hours" in ws && owner && !ws.archived && (
+          {"work_mode" in ws && owner && !ws.archived && !ws.solo && (
+            <section className="card h-fit scroll-mt-24 p-5" id="mode-jam">
+              <h2 className="font-bold text-heading">🕘 Jam kerja tim</h2>
+              <p className="mt-1 text-sm text-muted">Pilih satu cara supaya tim tidak menekan dua tombol. Jam kerja tidak terhitung dobel.</p>
+              <form action={setWorkMode} className="mt-3 space-y-2">
+                <input type="hidden" name="ws" value={id} />
+                {[
+                  { v: "task", t: "Per tugas (bawaan)", d: "Tekan Mulai kerjakan di setiap tugas. Jam kerja dihitung dari timer tugas." },
+                  { v: "shift", t: "Pakai shift", d: "Cukup Mulai shift sekali (Bisnisku › Shift). Jam kerja dihitung dari shift, tugas tinggal diselesaikan." },
+                  { v: "none", t: "Tanpa jam kerja", d: "Tugas langsung bisa diselesaikan. Cocok untuk komunitas, keluarga, atau relawan." },
+                ].map((o) => (
+                  <label key={o.v} className="flex cursor-pointer items-start gap-3 rounded-xl border border-line p-3 has-[:checked]:border-brand has-[:checked]:bg-brand/5">
+                    <input type="radio" name="mode" value={o.v} defaultChecked={workMode === o.v} className="mt-1 h-4 w-4 accent-brand" />
+                    <span><b className="block text-sm text-heading">{o.t}</b><span className="text-xs text-muted">{o.d}</span></span>
+                  </label>
+                ))}
+                <PendingButton className="btn-primary px-4 py-2 text-sm">Simpan</PendingButton>
+              </form>
+            </section>
+          )}
+          {"timer_alert_hours" in ws && owner && !ws.archived && timerOn && (
             <section className="card h-fit scroll-mt-24 p-5" id="pengingat-timer">
               <h2 className="font-bold text-heading">⏱️ Pengingat timer lupa dimatikan</h2>
               <p className="mt-1 text-sm text-muted">Kalau timer kerja seseorang berjalan terus tanpa dijeda, EClub mengirim notifikasi HP ke orang itu: &quot;Timer masih berjalan, sudah selesai kerja?&quot;. Diulang tiap kelipatan jamnya. Timer tetap berhenti sendiri di 12 jam.</p>
@@ -874,10 +897,10 @@ export default async function WorkspacePage({
                         {act && c.k !== "done" && (c.k !== "todo" || onTask(t, me) || !t.assignee_id) && (
                           <form action={setTaskStatus} className="mt-2">
                             <input type="hidden" name="id" value={t.id} />
-                            <input type="hidden" name="to" value={c.k === "todo" ? "start" : "done"} />
-                            {c.k === "todo" && <input type="hidden" name="go" value="1" />}
-                            <PendingButton className={`w-full rounded-lg py-1.5 text-xs font-semibold ${c.k === "todo" ? "bg-success font-bold text-white shadow-sm ring-2 ring-success/25 hover:brightness-110" : "border border-success/40 bg-white text-success hover:bg-success/10"}`}>
-                              {c.k === "todo" ? "▶ Mulai kerjakan" : "✓ Selesai"}
+                            <input type="hidden" name="to" value={c.k === "todo" && timerOn ? "start" : "done"} />
+                            {c.k === "todo" && timerOn && <input type="hidden" name="go" value="1" />}
+                            <PendingButton className={`w-full rounded-lg py-1.5 text-xs font-semibold ${c.k === "todo" && timerOn ? "bg-success font-bold text-white shadow-sm ring-2 ring-success/25 hover:brightness-110" : "border border-success/40 bg-white text-success hover:bg-success/10"}`}>
+                              {c.k === "todo" && timerOn ? "▶ Mulai kerjakan" : "✓ Selesai"}
                             </PendingButton>
                           </form>
                         )}
@@ -1054,6 +1077,8 @@ export default async function WorkspacePage({
               <p className="mt-0.5 text-xs text-muted">
                 Dari timer &quot;Mulai kerjakan&quot; sampai &quot;Pekerjaan Selesai&quot; (jeda tidak dihitung).{manage ? "" : " Anda hanya melihat jam kerja Anda sendiri."}
               </p>
+              {workMode === "shift" && <p className="mt-2 rounded-xl bg-paper px-3 py-2 text-sm text-muted">Aktivitas ini memakai <b>shift</b>: jam kerja dihitung dari Mulai/Selesai shift. Lihat <Link href="/bisnis/shift" className="font-semibold text-brand">Bisnisku › Shift</Link>. Angka di bawah hanya dari timer sebelum pindah ke shift.</p>}
+              {workMode === "none" && <p className="mt-2 rounded-xl bg-paper px-3 py-2 text-sm text-muted">Aktivitas ini memakai <b>tanpa jam kerja</b>. Angka di bawah hanya dari timer sebelumnya.</p>}
               {workBy.length === 0 ? (
                 <p className="mt-3 text-sm text-muted">Belum ada jam kerja tercatat di periode ini. Minta tim menekan tombol hijau <b>Mulai kerjakan</b> saat mulai mengerjakan tugas.</p>
               ) : (

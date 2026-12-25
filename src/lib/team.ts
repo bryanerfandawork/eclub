@@ -41,7 +41,11 @@ export type Workspace = {
   timer_alert_hours?: number;
   /** SQL 077: tugas rutin yang belum beres masih boleh diselesaikan berapa hari (-1 = tanpa batas). */
   late_days?: number;
+  /** SQL 137: jam kerja. task = Mulai kerjakan per tugas (bawaan), shift = dari Mulai shift, none = tanpa jam kerja. */
+  work_mode?: "task" | "shift" | "none";
 };
+/** Tugas di aktivitas ini perlu "Mulai kerjakan" + timer? (SQL 137: hanya mode per tugas.) */
+export const usesTaskTimer = (ws?: { work_mode?: string | null; solo?: boolean } | null) => !ws?.solo && (ws?.work_mode ?? "task") === "task";
 export type MyWorkspace = Workspace & { role: WsRole; open: number; mine: number; late: number };
 export type Person = { user_id: string; full_name: string | null; username: string | null; role: WsRole; status: "invited" | "active"; joined_at: string | null; /** Plus aktif (SQL 027). */ plus?: boolean };
 export type TeamTask = {
@@ -379,7 +383,7 @@ export async function getTask(wsId: string, taskId: string) {
   };
 }
 
-export type MyTeamTask = TeamTask & { ws_name: string; comments: number };
+export type MyTeamTask = TeamTask & { ws_name: string; comments: number; /** SQL 137 */ ws_mode?: string };
 
 /** Tugas tim untuk Laporan Harian & Home: yang terbuka sampai besok, plus yang selesai hari ini. */
 export const getMyTeamTasks = cache(async (today: string, tomorrow: string): Promise<MyTeamTask[]> => {
@@ -391,12 +395,12 @@ export const getMyTeamTasks = cache(async (today: string, tomorrow: string): Pro
   const startJkt = new Date(`${today}T00:00:00+07:00`).toISOString();
   const when = `and(status.eq.open,plan_date.lte.${tomorrow}),and(status.eq.done,done_at.gte."${startJkt}"),status.eq.review`;
   const [{ data, error }, helping] = await Promise.all([
-    supabase.from("ws_tasks").select("*, workspaces(name, archived)").eq("assignee_id", user.id).or(when).order("plan_date").limit(100),
+    supabase.from("ws_tasks").select("*, workspaces(*)").eq("assignee_id", user.id).or(when).order("plan_date").limit(100),
     // Tugas di mana saya ikut mengerjakan (SQL 028). Error = kolom belum ada, abaikan.
-    supabase.from("ws_tasks").select("*, workspaces(name, archived)").contains("helpers", [user.id]).or(when).order("plan_date").limit(100),
+    supabase.from("ws_tasks").select("*, workspaces(*)").contains("helpers", [user.id]).or(when).order("plan_date").limit(100),
   ]);
   if (error || !data) return [];
-  type Row = TeamTask & { workspaces: { name: string; archived: boolean } | null };
+  type Row = TeamTask & { workspaces: { name: string; archived: boolean; work_mode?: string } | null };
   const all = [...(data as unknown as Row[]), ...((helping.error ? [] : (helping.data ?? [])) as unknown as Row[])].filter((t, i, a) => a.findIndex((x) => x.id === t.id) === i);
   const rows = all.filter((t) => t.workspaces && !t.workspaces.archived && !t.archived).sort((a, b) => a.plan_date.localeCompare(b.plan_date));
   const ids = rows.map((r) => r.id);
@@ -412,7 +416,7 @@ export const getMyTeamTasks = cache(async (today: string, tomorrow: string): Pro
     const { data: it } = await supabase.from("ws_task_items").select("*").in("task_id", lateIds);
     for (const i of (it ?? []) as TaskItem[]) if (isPending(i)) left[i.task_id] = (left[i.task_id] ?? 0) + 1;
   }
-  return rows.map(({ workspaces, ...t }) => ({ ...t, ws_name: workspaces?.name ?? "Tim", comments: counts[t.id] ?? 0, ...(lateIds.includes(t.id) ? { items_left: left[t.id] ?? 0 } : {}) }));
+  return rows.map(({ workspaces, ...t }) => ({ ...t, ws_name: workspaces?.name ?? "Tim", ws_mode: workspaces?.work_mode ?? "task", comments: counts[t.id] ?? 0, ...(lateIds.includes(t.id) ? { items_left: left[t.id] ?? 0 } : {}) }));
 });
 
 export type MyTeamItem = TaskItem & { task_title: string; workspace_id: string; ws_name: string };

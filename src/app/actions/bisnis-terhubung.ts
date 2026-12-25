@@ -46,29 +46,40 @@ export async function saveConnect(_: FormState, f: FormData): Promise<FormState>
   const managed = f.get("managed_only") === "on";
   const auto = f.get("auto_produce") === "on";
   const channels = f.getAll("ch").map(String).filter((c) => ["push", "wa", "email"].includes(c));
-  const roles = new Set(LINK_ROLES.map((r) => r.key));
+  const roles = new Set<string>(LINK_ROLES.map((r) => r.key));
   const acts = f.getAll("act").map(String).filter((v) => UUID.test(v)).slice(0, 30);
   const books = f.getAll("book").map(String).filter((v) => UUID.test(v)).slice(0, 30);
+  const pick = (k: string) => (f.has(k) ? { [k]: UUID.test(String(f.get(k))) ? String(f.get(k)) : null } : {});
+  // Aktivitas utama (dipakai kasir/shift lama): tetap yang lama bila masih dicentang, kalau tidak yang pertama.
+  const main = shop.workspace_id && acts.includes(shop.workspace_id) ? shop.workspace_id : (acts[0] ?? null);
   const supabase = await createClient();
-  const { error } = await supabase.from("shops").update({ managed_only: managed, auto_produce: auto, alert_channels: channels, updated_at: new Date().toISOString() }).eq("id", shop.id);
+  const { error } = await supabase
+    .from("shops")
+    .update({ managed_only: managed, auto_produce: auto, alert_channels: channels, workspace_id: main, ...pick("pocket_id"), ...pick("dream_id"), updated_at: new Date().toISOString() })
+    .eq("id", shop.id);
   if (error) return { error: clean(error.message) };
-  const rows = [
-    ...acts.map((id) => ({
-      shop_id: shop.id,
-      kind: "activity",
-      ref_id: id,
-      role: roles.has(String(f.get(`role_${id}`)) as never) ? String(f.get(`role_${id}`)) : "lainnya",
-      label: String(f.get(`label_${id}`) ?? "").trim().slice(0, 40) || null,
-    })),
-    ...books.map((id) => ({ shop_id: shop.id, kind: "book", ref_id: id, role: "keuangan" })),
-  ];
+  // Satu Aktivitas boleh banyak peran (SQL 137): centang beberapa jenis + ketik peran sendiri, dipisah koma.
+  const actRows = acts.flatMap((id) => {
+    const picked = [...new Set(f.getAll(`roles_${id}`).map(String).filter((r) => roles.has(r) && r !== "lainnya"))];
+    const custom = [...new Set(String(f.get(`custom_${id}`) ?? "").split(",").map((x) => x.trim().slice(0, 40)).filter(Boolean))].slice(0, 6);
+    const list = [...picked.map((role) => ({ role, label: null as string | null })), ...custom.map((label) => ({ role: "lainnya", label }))];
+    return (list.length ? list : [{ role: "lainnya", label: null }]).map((r) => ({ shop_id: shop.id, kind: "activity", ref_id: id, ...r }));
+  });
+  const rows = [...actRows, ...books.map((id) => ({ shop_id: shop.id, kind: "book", ref_id: id, role: "keuangan" }))];
   const del = await supabase.from("shop_links").delete().eq("shop_id", shop.id);
   if (del.error) return { error: clean(del.error.message) };
   if (rows.length) {
     const ins = await supabase.from("shop_links").insert(rows);
+    if (ins.error && /duplicate|unique/i.test(ins.error.message)) {
+      // Sebelum SQL 137: satu Aktivitas hanya satu peran. Simpan peran pertama saja supaya sambungan tidak hilang.
+      const one = rows.filter((r, i) => rows.findIndex((x) => x.kind === r.kind && x.ref_id === r.ref_id) === i);
+      await supabase.from("shop_links").insert(one);
+      return { error: "Tersimpan, tapi baru 1 peran per Aktivitas. Beberapa peran sekaligus aktif setelah SQL 137 dijalankan." };
+    }
     if (ins.error) return { error: clean(ins.error.message) };
   }
-  await syncManagedBooks(shop.id, shop.pocket_id, managed, books);
+  const pocket = f.has("pocket_id") && UUID.test(String(f.get("pocket_id"))) ? String(f.get("pocket_id")) : shop.pocket_id;
+  await syncManagedBooks(shop.id, pocket, managed, books);
   refresh(["/keuangan", "/dashboard", ...acts.map((a) => `/tim/${a}`)]);
   return { message: managed ? "Tersimpan ✓ Uang & stok bisnis ini tidak dihitung sebagai kekayaan Anda." : "Tersimpan ✓ Semua sudah terhubung.", refresh: true };
 }

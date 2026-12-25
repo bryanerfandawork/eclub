@@ -127,14 +127,17 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   const returned = t.status === "open" && (t.review_count ?? 0) > 0 && !!t.review_note;
   const accBy = (uid?: string | null) => (uid ? personName(person(uid)) : "Atasan");
   // "Sedang dikerjakan": sudah ditekan Mulai, atau ada poin checklist yang dicentang (SQL 073).
-  const started = t.status === "open" && (!!t.started_at || pointsDone > 0);
+  // Jam kerja shift / tanpa jam kerja (SQL 137): tugas tidak perlu Mulai kerjakan, langsung bisa diselesaikan.
+  const workMode = ws.work_mode ?? "task";
+  const noTimer = !ws.solo && workMode !== "task";
+  const started = t.status === "open" && (!!t.started_at || pointsDone > 0 || noTimer);
   const starter = t.started_by ? personName(person(t.started_by)) : null;
   // Tombol Mulai hanya untuk yang mengerjakan (atau bila belum ada penanggung jawab), bukan untuk pemberi tugas.
   const canStart = !started && (mine || !t.assignee_id);
   // Aktivitas sendiri (SQL 074): tetap satu ketukan, tanpa isian Pekerjaan Selesai.
   const solo = !!ws.solo;
   // Timer kerja (SQL 076): null = SQL belum dijalankan (pakai tombol Mulai lama).
-  const canTime = logs !== null && (mine || !t.assignee_id);
+  const canTime = logs !== null && (mine || !t.assignee_id) && !noTimer;
   // Timer saya sedang berjalan di tugas ini: hanya Jeda / Stop kerja, tanpa Lanjut besok.
   const myRunning = !!logs?.some((l) => l.user_id === me && !l.ended_at);
 
@@ -367,6 +370,9 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
               <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-4">
                 {t.status === "open" ? (
                   <>
+                    {noTimer && workMode === "shift" && (mine || !t.assignee_id) && (
+                      <p className="w-full text-xs text-muted">🕘 Jam kerja dihitung dari shift Anda, jadi tidak perlu Mulai kerjakan. Belum mulai shift? <Link href="/shift" className="font-semibold text-brand">Buka Shift saya</Link></p>
+                    )}
                     {canTime ? (
                       <TimerControls task={t.id} logs={logs ?? []} me={me} started={started} planDate={t.plan_date} today={today} />
                     ) : (
@@ -500,7 +506,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
               {fuWrite && <AddFollowupForm ws={id} task={t.id} people={fuPeople} me={me} today={today} />}
             </section>
           )}
-          {logs !== null && (
+          {logs !== null && (!noTimer || logs.length > 0) && (
             <TaskTimerCard title={t.title} logs={logs} me={me} nameOf={(u) => personName(person(u))} open={t.status === "open"} justFinished={sp.rangkuman === "1"} />
           )}
           {rule && rStats && (

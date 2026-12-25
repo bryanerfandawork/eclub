@@ -14,7 +14,7 @@ import { checkable, headText, isHead, isPending, toLine } from "@/lib/checklist"
 import { checkProof, isProofKind, proofKindOf, withProof } from "@/lib/proof";
 import { readPoints, submitPoints } from "@/lib/points-server";
 import { lineCtx, syncRepeatInstance, syncRuleFromTask, todayInstance } from "@/lib/repeat-sync";
-import type { TaskItem } from "@/lib/team";
+import { usesTaskTimer, type TaskItem } from "@/lib/team";
 import { moneyOn, readMoneyRows, type WsMoney } from "@/lib/ws-money";
 import { reportMoney } from "@/lib/ws-money-server";
 import { readFollowupRows } from "@/lib/followup";
@@ -453,11 +453,11 @@ export async function setTaskStatus(f: FormData) {
   const link = cleanLink(str(f, "proof_link", 500));
   const note = str(f, "proof_note", 2000);
   const proof = to === "done" && "proof_link" in t ? { ...(f.has("proof_link") ? { proof_link: link || null } : {}), ...(f.has("proof_note") ? { proof_note: note || null } : {}) } : {};
-  const wsRow = t.workspaces as { name: string; owner_id: string; require_proof?: boolean; solo?: boolean } | null;
+  const wsRow = t.workspaces as { name: string; owner_id: string; require_proof?: boolean; solo?: boolean; work_mode?: string } | null;
   // Pekerjaan Selesai (SQL 075): aktivitas bersama tim selesai lewat isian lengkap (catatan, bukti, uang),
   // bukan satu ketukan. Tombol cepat "Selesai" di daftar membuka isian itu. Aktivitas sendiri tetap satu ketukan.
   // Timer kerja (SQL 076): tugas tim baru bisa diselesaikan setelah ditekan "Mulai kerjakan" (atau poin pertama dicentang).
-  if (to === "done" && t.status === "open" && !t.started_at && !wsRow?.solo) {
+  if (to === "done" && t.status === "open" && !t.started_at && usesTaskTimer(wsRow)) {
     redirect(`/tim/${t.workspace_id}/tugas/${id}?pesan=${encodeURIComponent("Tekan Mulai kerjakan dulu, supaya waktu kerjanya tercatat")}`);
   }
   if (to === "done" && (t.status === "open" || t.status === "closed") && str(f, "finish") !== "1" && !wsRow?.solo) {
@@ -546,7 +546,7 @@ export async function finishTask(_: FormState, f: FormData): Promise<FormState> 
   if (!t) return { error: "Tugas ini sudah tidak ada." };
   if (t.status === "review") return { error: "Tugas ini sudah dikirim dan sedang menunggu ACC atasan." };
   if (t.status === "done") return { error: "Tugas ini sudah selesai." };
-  if (t.status === "open" && !t.started_at && !(t.workspaces as { solo?: boolean } | null)?.solo) return { error: "Tekan Mulai kerjakan dulu, supaya waktu kerjanya tercatat." };
+  if (t.status === "open" && !t.started_at && usesTaskTimer(t.workspaces as { solo?: boolean; work_mode?: string } | null)) return { error: "Tekan Mulai kerjakan dulu, supaya waktu kerjanya tercatat." };
   const w = t.workspaces as { require_proof?: boolean } | null;
   const link = cleanLink(str(f, "proof_link", 500));
   const note = str(f, "proof_note", 2000);
@@ -820,6 +820,18 @@ export async function moveSection(f: FormData) {
   ids.splice(at, 0, id);
   await Promise.all(ids.map((sid, n) => supabase.from("ws_sections").update({ sort: n }).eq("id", sid)));
   refresh(ws);
+}
+
+/** Pemilik: jam kerja aktivitas ini (SQL 137). task = Mulai kerjakan per tugas, shift = dari Mulai shift, none = tanpa jam kerja. */
+export async function setWorkMode(f: FormData) {
+  if (isDemoMode) return;
+  const ws = str(f, "ws");
+  const mode = str(f, "mode");
+  if (!isId(ws) || !["task", "shift", "none"].includes(mode)) return;
+  const { supabase } = await me();
+  const { error } = await supabase.from("workspaces").update({ work_mode: mode }).eq("id", ws);
+  refresh(ws);
+  redirect(`/tim/${ws}?tab=pengaturan&pesan=${encodeURIComponent(error ? "Gagal menyimpan. Sudah jalankan SQL 137?" : "Jam kerja tersimpan ✓")}#mode-jam`);
 }
 
 /** Pemilik: setelah berapa jam timer yang terus berjalan diingatkan ke HP (SQL 097). 0 = mati. */

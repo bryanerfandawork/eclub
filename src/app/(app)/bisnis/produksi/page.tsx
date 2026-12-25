@@ -28,7 +28,12 @@ export default async function ProduksiPage() {
   const buyFrom = access.owner
     ? pockets.filter((p) => p.own !== false || p.book_id).sort((a, b) => Number(b.wallet === "business") - Number(a.wallet === "business")).map((p) => ({ id: p.id, label: `${p.name} · ${p.book_id ? books.find((b) => b.id === p.book_id)?.name ?? "Buku" : "Pribadi"}`, book: !!p.book_id }))
     : shop.pocket_id ? [{ id: "bisnis", label: "Buku bisnis (pemilik)", book: true }] : [];
-  const acts = links.filter((l) => l.kind === "activity").sort((a, b) => Number(b.role === "produksi") - Number(a.role === "produksi")).map((l) => ({ id: l.ref_id, name: `${l.name} · ${linkRoleName(l)}` }));
+  // Satu Aktivitas bisa punya beberapa peran (SQL 137): tampil sekali, perannya digabung, yang Produksi di atas.
+  const actLinks = links.filter((l) => l.kind === "activity");
+  const acts = [...new Set(actLinks.map((l) => l.ref_id))]
+    .map((id) => { const ls = actLinks.filter((l) => l.ref_id === id); return { id, prod: ls.some((l) => l.role === "produksi"), name: `${ls[0].name} · ${ls.map(linkRoleName).join(", ")}` }; })
+    .sort((a, b) => Number(b.prod) - Number(a.prod))
+    .map(({ id, name }) => ({ id, name }));
   const open = prods.filter((p) => p.status === "suggest" || p.status === "plan");
   const done = prods.filter((p) => p.status === "done").slice(0, 15);
   const lowMats = mats.filter((m) => m.track_stock && m.min_stock > 0 && m.stock <= m.min_stock);

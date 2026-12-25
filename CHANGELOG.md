@@ -4,6 +4,13 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+
+## 0.52.0 - 2026-12-25
+- Koneksi satu tempat (Ridha): Pengaturan toko bagian 6 jadi ringkasan + tautan; kantong (`pocket_id`), mimpi (`dream_id`), dan Aktivitas utama (`workspace_id` = yang lama bila masih dicentang, kalau tidak yang pertama) disimpan dari `/bisnis/terhubung` (`saveConnect`). `saveShop` hanya mengubah kolom itu bila field-nya dikirim (form bisnis baru tetap memilih kantong).
+- Banyak peran per Aktivitas (SQL `137_koneksi_jam_kerja.sql`): `shop_links` tanpa primary key lama, unik per (bisnis, jenis, ref, peran, label). Form: centang beberapa jenis + peran ketikan dipisah koma (masing-masing `role='lainnya'` + `label`). Sebelum SQL 137 tersimpan 1 peran per Aktivitas.
+- Gaji: `StaffForm` menampilkan anggota tim bisnis (`getTeamPeople`) yang belum jadi karyawan; nama & username terisi sendiri.
+- Jam kerja per Aktivitas: `workspaces.work_mode` task/shift/none (Aktivitas › Pengaturan › Jam kerja tim). Mode shift/none: tanpa Mulai kerjakan & timer (`usesTaskTimer`, `ws_time_start` hanya menandai dimulai), timer yang berjalan dihentikan saat pindah mode, jadi jam kerja tidak dobel.
+
 ## 0.51.0 - 2026-12-25
 - Kasir (Ridha, SQL `136_kasir_jujur.sql`, butuh 135): langkah Barang → Pelanggan → Bayar memakai History API (kembali = satu langkah) dan draf di localStorage (12 jam, per bisnis dan pengguna). Nama dan nomor HP pelanggan wajib, dicek juga di `pos_sale`.
 - Pilihan "Jangan catat ke Keuangan" dihapus. Cara bayar yang belum punya kantong tetap terekam di `shop_payments`, pemilik dikabari, lalu dicatat lewat `shop_money_catchup`.

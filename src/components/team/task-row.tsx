@@ -74,7 +74,9 @@ export function TaskRow({
     t.followups > 0 && `dilanjutkan ${t.followups}x`,
     (t.work_seconds ?? 0) > 0 && `⏱ ${fmtDurShort(t.work_seconds ?? 0)}`,
   ].filter(Boolean);
-  const showStart = start && t.status === "open" && !t.started_at && t.plan_date <= today;
+  // Mode jam kerja shift / tanpa jam kerja (SQL 137): tidak perlu Mulai kerjakan, langsung bisa diselesaikan.
+  const wsMode = (t as TeamTask & { ws_mode?: string }).ws_mode;
+  const showStart = start && t.status === "open" && !t.started_at && t.plan_date <= today && (!wsMode || wsMode === "task");
   return (
     <li className={`flex flex-wrap items-center gap-x-3 gap-y-2 py-3 ${red ? "-mx-2 rounded-xl bg-danger/5 px-2" : ""}`}>
       {review ? (
