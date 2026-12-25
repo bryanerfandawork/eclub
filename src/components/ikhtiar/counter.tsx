@@ -1,13 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronRight, Minus, Pause, RotateCcw } from "lucide-react";
+import { Check, ChevronRight, Mic, MicOff, Minus, Pause, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { Tasbih } from "@/components/amalan/tasbih";
+import { tick } from "@/components/amalan/tick";
+import { useSpeech } from "@/components/amalan/use-speech";
 import { askConfirm } from "@/components/confirm";
+import { useBackGuard } from "@/lib/use-back-guard";
+import { countUtterances } from "@/lib/amalan";
 import { pickClosing, readingOf, rib, titleOf, type Closing, type Faith, type OwnItem, type Session, type Step } from "@/lib/ikhtiar";
 
 const LAST = "eclub_ikhtiar_penutup";
+const SOUND = "eclub_ikhtiar_bunyi";
+/** Bacaan yang kata kuncinya sama dengan dzikir di game. Lainnya dihitung dari panjang ucapan. */
+const VOICE_KEY: Record<string, string> = { subhanallah: "subhanallah", tasbih_hamdi: "subhanallah", alhamdulillah: "alhamdulillah", allahuakbar: "allahuakbar", tahlil: "tahlil", tahlil_tutup: "tahlil", astaghfirullah: "astaghfirullah", istighfar100: "astaghfirullah", shalawat: "shalawat", shalawat1000: "shalawat" };
 const short = (s: string) => (s.length > 34 ? `${s.slice(0, 33)}…` : s);
+
+const TOOL = "flex min-h-12 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1.5";
 
 /** Judul & teks satu langkah, juga untuk bacaan sendiri. */
 export function textOf(k: string, own: OwnItem[]) {
@@ -21,13 +30,22 @@ export function textOf(k: string, own: OwnItem[]) {
  * Layar hitung penuh. Bisa ditutup kapan saja: hitungan tetap tersimpan dan bisa dilanjutkan.
  * Selesai satu bacaan = pilihan lanjut ke bacaan berikutnya. Selesai semua = kalimat penutup yang berganti-ganti.
  */
-export function Counter({ session, title, from, faith, own, onUpdate, onRestart, onClose }: { session: Session; title: string; /** Langkah yang dibuka lebih dulu. */ from?: number; faith: Faith; own: OwnItem[]; onUpdate: (s: Session, steps: Step[]) => Session; onRestart: (s: Session) => Session; onClose: () => void }) {
+export function Counter({ session, title, from, faith, own, onUpdate, onRestart, onClose: closed }: { session: Session; title: string; /** Langkah yang dibuka lebih dulu. */ from?: number; faith: Faith; own: OwnItem[]; onUpdate: (s: Session, steps: Step[]) => Session; onRestart: (s: Session) => Session; onClose: () => void }) {
+  const sure = useRef<() => boolean | Promise<boolean>>(() => true);
+  const onClose = useBackGuard(closed, () => sure.current());
   const [s, setS] = useState(session);
   const first = (l: Step[]) => Math.max(0, l.findIndex((x) => x.c < x.n));
   const [idx, setIdx] = useState(from !== undefined && s.steps[from]?.c < s.steps[from]?.n ? from : first(s.steps));
   const [between, setBetween] = useState(false);
   const [closing, setClosing] = useState<Closing | null>(null);
+  const [mic, setMic] = useState(false);
+  const [sound, setSound] = useState(false);
   const cur = useRef(s);
+  useEffect(() => {
+    try {
+      setSound(localStorage.getItem(SOUND) === "1");
+    } catch {}
+  }, []);
   const box = useRef<HTMLDivElement>(null);
   const step = s.steps[idx];
   const t = textOf(step.k, own);
@@ -68,15 +86,16 @@ export function Counter({ session, title, from, faith, own, onUpdate, onRestart,
     setS(cur.current);
     return steps;
   };
-  const add = () => {
+  const add = (by = 1) => {
     if (between || closing) return;
     const now = cur.current.steps[idx];
     if (now.c >= now.n) return;
-    const steps = apply(now.c + 1);
+    const steps = apply(now.c + by);
     const full = steps[idx].c >= steps[idx].n;
     try {
-      navigator.vibrate?.(full ? [40, 60, 40] : 12);
+      navigator.vibrate?.(full ? [60, 60, 60] : 35);
     } catch {}
+    if (sound && !mic) tick(full);
     if (!full) return;
     if (steps.every((x) => x.c >= x.n)) {
       let last: string | null = null;
@@ -91,6 +110,40 @@ export function Counter({ session, title, from, faith, own, onUpdate, onRestart,
     } else if (steps[idx].n === 1) setIdx(steps.findIndex((x) => x.c < x.n));
     else setBetween(true);
   };
+
+  // Hitung dengan suara, sama seperti di game. Mikrofon hanya menyala kalau ditekan, dan mati saat pindah aplikasi.
+  const counted = useRef(new Map<number, number>());
+  const speech = useSpeech((segments, session, isFinal) => {
+    const key = VOICE_KEY[step.k];
+    const item = { kind: key ? ("dzikir" as const) : ("doa" as const), key, latin: t.latin };
+    const n = segments.reduce((a, seg, i) => a + countUtterances(seg, item, isFinal || i < segments.length - 1), 0);
+    const before = counted.current.get(session) ?? 0;
+    if (n <= before) return;
+    counted.current.set(session, n);
+    add(n - before);
+  });
+  const { start: micStart, stop: micStop } = speech;
+  const micActive = mic && !between && !closing && step.n > 1;
+  useEffect(() => {
+    if (micActive) micStart();
+    else micStop();
+  }, [micActive, idx, micStart, micStop]);
+  useEffect(() => {
+    const off = () => document.visibilityState === "hidden" && setMic(false);
+    document.addEventListener("visibilitychange", off);
+    return () => document.removeEventListener("visibilitychange", off);
+  }, []);
+  useEffect(() => {
+    if (speech.error) setMic(false);
+  }, [speech.error]);
+  const toggleSound = () => {
+    if (!sound) tick();
+    setSound(!sound);
+    try {
+      localStorage.setItem(SOUND, sound ? "0" : "1");
+    } catch {}
+  };
+
   const restart = async () => {
     if (!(await askConfirm("Ulang hitungan ini dari nol?", "Ya, ulang", "info"))) return;
     cur.current = onRestart(cur.current);
@@ -100,6 +153,9 @@ export function Counter({ session, title, from, faith, own, onUpdate, onRestart,
   };
 
   const total = s.steps.reduce((a, x) => a + x.n, 0);
+  const said = s.steps.reduce((a, x) => a + x.c, 0);
+  // Tombol kembali di HP bisa saja hanya kepencet. Belum menghitung atau sudah selesai = langsung balik ke daftar.
+  sure.current = () => !!closing || !said || askConfirm(`Berhenti dulu? Hitunganmu (${rib(said)} dari ${rib(total)}) tetap tersimpan dan bisa dilanjutkan.`, "Ya, berhenti", "info");
   return (
     <div role="dialog" aria-modal="true" aria-label={title} data-popup className="fixed inset-0 z-[60] flex flex-col bg-gradient-to-b from-brand to-brand-deep text-white">
       <header className="mx-auto flex w-full max-w-lg shrink-0 items-center gap-3 px-4 pt-[calc(12px+env(safe-area-inset-top))] pb-2">
@@ -111,11 +167,6 @@ export function Counter({ session, title, from, faith, own, onUpdate, onRestart,
             </p>
           )}
         </div>
-        {!closing && (
-          <button type="button" data-no-busy onClick={onClose} className="flex min-h-10 items-center gap-1.5 rounded-full bg-white/15 px-4 text-sm font-semibold">
-            <Pause className="h-4 w-4" /> Jeda
-          </button>
-        )}
       </header>
       {s.steps.length > 1 && (
         <div className="mx-auto flex w-full max-w-lg shrink-0 gap-1 px-4" aria-hidden>
@@ -190,22 +241,38 @@ export function Counter({ session, title, from, faith, own, onUpdate, onRestart,
       {!closing && !between && (
         <footer className="mx-auto w-full max-w-lg shrink-0 px-5 pt-1 pb-[calc(16px+env(safe-area-inset-bottom))]">
           {step.n === 1 ? (
-            <button type="button" data-no-busy onClick={add} className="w-full rounded-full bg-white py-4 text-base font-bold text-brand">
+            <button type="button" data-no-busy onClick={() => add()} className="w-full rounded-full bg-white py-4 text-base font-bold text-brand">
               Sudah dibaca
             </button>
           ) : (
             <>
-              <Tasbih count={step.c} target={step.n} onTap={add} label={t.title} />
-              <div className="mt-2 flex items-center justify-between text-sm font-semibold text-white/85">
-                <button type="button" data-no-busy disabled={!step.c} onClick={() => apply(cur.current.steps[idx].c - 1)} className="flex min-h-11 items-center gap-1.5 rounded-full px-3 disabled:opacity-40">
-                  <Minus className="h-4 w-4" /> Kurangi 1
+              <Tasbih count={step.c} target={step.n} onTap={() => add()} label={t.title} />
+              {(mic || speech.error) && (
+                <p className="mt-2 text-center text-xs text-white/75" aria-live="polite">
+                  {speech.error ?? (speech.voice ? "Mendengar…" : "Ucapkan bacaannya, hitungan bertambah sendiri. Suaramu tidak direkam EClub.")}
+                </p>
+              )}
+              <div className="mt-2 grid grid-flow-col auto-cols-fr text-xs font-semibold text-white/85">
+                <button type="button" data-no-busy disabled={!step.c} onClick={() => apply(cur.current.steps[idx].c - 1)} className={`${TOOL} disabled:opacity-40`}>
+                  <Minus className="h-5 w-5" /> Kurangi 1
                 </button>
-                <button type="button" data-no-busy onClick={restart} className="flex min-h-11 items-center gap-1.5 rounded-full px-3">
-                  <RotateCcw className="h-4 w-4" /> Ulang
+                {speech.supported && (
+                  <button type="button" data-no-busy aria-pressed={mic} onClick={() => setMic(!mic)} className={`${TOOL} ${mic ? "bg-gold text-white" : ""} ${mic && speech.voice ? "ring-2 ring-white/70" : ""}`}>
+                    {mic ? <Mic className="h-5 w-5" /> : <MicOff className="h-5 w-5" />} Pakai suara
+                  </button>
+                )}
+                <button type="button" data-no-busy aria-pressed={sound} onClick={toggleSound} className={TOOL}>
+                  {sound ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />} {sound ? "Bunyi nyala" : "Bunyi mati"}
+                </button>
+                <button type="button" data-no-busy onClick={restart} className={TOOL}>
+                  <RotateCcw className="h-5 w-5" /> Ulang
                 </button>
               </div>
             </>
           )}
+          <button type="button" data-no-busy onClick={onClose} className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-white/15 text-base font-bold">
+            <Pause className="h-5 w-5" /> Jeda
+          </button>
         </footer>
       )}
     </div>

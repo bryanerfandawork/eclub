@@ -131,14 +131,16 @@ const words = (s: string) => (norm(s) ? norm(s).split(" ") : []);
 /**
  * Kata kunci yang biasanya muncul saat dzikir dikenali oleh pengenal suara bahasa Indonesia
  * (ejaan bisa beda-beda, jadi cukup potongan awalnya). Satu kata kunci terdengar = satu ucapan.
+ * Dzikir yang terdiri dari dua kata kunci (laa ilaaha + illallah) dihitung dari kelompok yang paling sering terdengar,
+ * supaya satu ucapan tidak terhitung dua.
  */
-const ANCHORS: Record<string, string[]> = {
-  subhanallah: ["subhan", "subha", "suban", "subkhan"],
-  alhamdulillah: ["alham", "hamdu", "alkham", "khamdu"],
-  allahuakbar: ["akbar", "akba", "akbat"],
-  astaghfirullah: ["astag", "astog", "astak", "stagfi", "ghfir", "gfiru"],
-  tahlil: ["ilaha", "ilallah", "illallah", "ilalla", "lailah", "laila"],
-  shalawat: ["shalli", "salli", "sholli", "solli", "shollal", "sallal"],
+const ANCHORS: Record<string, string[][]> = {
+  subhanallah: [["subhan", "subha", "suban", "subkhan"]],
+  alhamdulillah: [["alham", "hamdu", "alkham", "khamdu"]],
+  allahuakbar: [["akbar", "akba", "akbat"]],
+  astaghfirullah: [["astag", "astog", "astak", "stagfi", "ghfir", "gfiru"]],
+  tahlil: [["ilaha", "lailah", "laila"], ["ilallah", "illallah", "ilalla"]],
+  shalawat: [["shalli", "salli", "sholli", "solli", "shollal", "sallal"]],
 };
 
 const hasStem = (h: string, stems: string[]) => stems.some((st) => h.startsWith(st) || (st.length > 4 && h.includes(st)));
@@ -156,9 +158,9 @@ export function countUtterances(transcript: string, item: Pick<AmalanItem, "kind
   if (!heard.length) return 0;
   const phrase = words(item.latin);
   if (item.kind === "dzikir") {
-    const stems = item.key ? ANCHORS[item.key] : undefined;
-    if (stems) {
-      const n = heard.filter((h) => hasStem(h, stems)).length;
+    const groups = item.key ? ANCHORS[item.key] : undefined;
+    if (groups) {
+      const n = Math.max(...groups.map((stems) => heard.filter((h) => hasStem(h, stems)).length));
       if (n > 0) return n;
     }
     return Math.max(1, Math.round(heard.length / Math.max(1, phrase.length)));

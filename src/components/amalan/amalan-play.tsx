@@ -32,6 +32,8 @@ import {
   type InputMode,
 } from "@/lib/amalan";
 import { AmalanEngine, type FinishKind } from "./engine";
+import { askConfirm } from "@/components/confirm";
+import { useBackGuard } from "@/lib/use-back-guard";
 import { Tasbih } from "./tasbih";
 import { useSpeech } from "./use-speech";
 
@@ -345,7 +347,7 @@ function Report({ report, full }: { report: AmalanReport | null; full: boolean }
   );
 }
 
-function PlayScreen({ a, first, mode, input, setInput, item, target, game, level, onExit, onSaved, canReplay }: { a: AvatarConfig; first: string; mode: AmalanMode; input: InputMode; setInput: (m: InputMode) => void; item: AmalanItem; target: number; game: GameKey; level: number; onExit: () => void; onSaved: () => void; canReplay: boolean }) {
+function PlayScreen({ a, first, mode, input, setInput, item, target, game, level, onExit: exited, onSaved, canReplay }: { a: AvatarConfig; first: string; mode: AmalanMode; input: InputMode; setInput: (m: InputMode) => void; item: AmalanItem; target: number; game: GameKey; level: number; onExit: () => void; onSaved: () => void; canReplay: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const engine = useRef<AmalanEngine | null>(null);
@@ -361,6 +363,9 @@ function PlayScreen({ a, first, mode, input, setInput, item, target, game, level
   const startAt = useRef(Date.now());
   const lastHit = useRef(Date.now());
   const countRef = useRef(0);
+  // Kembali atau Keluar di tengah permainan: tanya dulu, lalu balik ke daftar bacaan (Ridha, 26 Des 2026).
+  const sure = () => done || !countRef.current || askConfirm("Akhiri permainan ini? Hitungannya belum selesai, jadi belum tersimpan.", "Ya, akhiri", "info");
+  const onExit = useBackGuard(exited, sure);
 
   const add = useCallback(
     (n: number) => {
@@ -372,7 +377,7 @@ function PlayScreen({ a, first, mode, input, setInput, item, target, game, level
       engine.current?.hit(k);
       if (countRef.current >= target) setDone(true);
       else if (countRef.current % 5 === 0) setLine(pick(mode === "islam" ? CHEER_ISLAM : CHEER_LINES));
-      if (navigator.vibrate) navigator.vibrate(15);
+      if (navigator.vibrate) navigator.vibrate(35);
     },
     [target, mode],
   );
@@ -460,7 +465,7 @@ function PlayScreen({ a, first, mode, input, setInput, item, target, game, level
         }}
       />
       <div className="flex items-center gap-3 px-4 pt-[max(12px,env(safe-area-inset-top))] pb-2">
-        <button type="button" onClick={onExit} className="rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold">
+        <button type="button" data-no-busy onClick={async () => (await sure()) && onExit()} className="rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold">
           ✕ Keluar
         </button>
         <div className="flex-1">
@@ -519,7 +524,7 @@ function PlayScreen({ a, first, mode, input, setInput, item, target, game, level
           </p>
           {tapMode ? (
             <>
-              <Tasbih count={count} target={target} onTap={() => add(1)} label={item.latin} />
+              <Tasbih count={count} target={target} onTap={() => add(1)} label={item.latin} showCount={false} />
               {speech.supported && (
                 <button type="button" onClick={() => setInput("suara")} className="mx-auto flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold">
                   <Mic className="h-3.5 w-3.5" /> Ganti ke suara

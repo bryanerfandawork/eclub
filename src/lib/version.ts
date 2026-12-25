@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.55.0";
+export const APP_VERSION = "0.55.1";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,12 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.55.1",
+    date: "2026-12-26",
+    title: "Tasbih lebih nyaman dipakai",
+    points: ["Pilihan susunan dzikir sesudah sholat sekarang hanya dua: Singkat dan Lengkap.", "Angka hitungan pindah ke atas tasbih, dan tengahnya khusus untuk mengetuk.", "Getaran setiap ketukan lebih terasa. Bunyi ketukan bisa dinyalakan.", "Dzikir bisa dihitung dengan suara, sama seperti di permainan.", "Tombol kembali bertanya dulu, lalu balik ke daftar bacaan. Tombol Jeda pindah ke bawah tasbih."],
+  },
   {
     version: "0.55.0",
     date: "2026-12-26",

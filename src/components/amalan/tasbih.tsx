@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Pointer } from "lucide-react";
 
 const N = 33;
 const R = 74;
@@ -8,15 +9,24 @@ const R = 74;
 /**
  * Tasbih digital (Ridha, 21 Des 2026): lingkaran 33 bulatan yang berputar satu butir setiap diketuk.
  * Setiap 11 butir ada butir emas (pembatas) seperti tasbih sungguhan. Penunjuk di atas tetap di tempat.
+ * Tengahnya khusus untuk mengetuk: gambar tangan bergerak sebagai contoh dan diam selama anggota mengetuk (Ridha, 26 Des 2026).
+ * Angka hitungan ada di atas tasbih, bukan di tengah.
  * Ketukan memakai pointerdown (langsung, tanpa menunggu jari diangkat); keyboard: Spasi/Enter.
  */
-export function Tasbih({ count, target, onTap, disabled, label }: { count: number; target: number; onTap: () => void; disabled?: boolean; label: string }) {
+export function Tasbih({ count, target, onTap, disabled, label, showCount = true }: { count: number; target: number; onTap: () => void; disabled?: boolean; label: string; /** false = angkanya sudah tampil di tempat lain. */ showCount?: boolean }) {
   const last = useRef(0);
+  const [tapping, setTapping] = useState(0);
+  useEffect(() => {
+    if (!tapping) return;
+    const t = setTimeout(() => setTapping(0), 3000);
+    return () => clearTimeout(t);
+  }, [tapping]);
   const tap = () => {
     const now = Date.now();
     // Cegah satu ketukan terbaca dua kali (layar sentuh kadang mengirim dua sinyal).
     if (disabled || now - last.current < 90) return;
     last.current = now;
+    setTapping(now);
     onTap();
   };
   const beads = Array.from({ length: N }, (_, i) => {
@@ -24,6 +34,13 @@ export function Tasbih({ count, target, onTap, disabled, label }: { count: numbe
     return { x: 100 + R * Math.cos(a), y: 100 + R * Math.sin(a), sep: i % 11 === 0 };
   });
   return (
+    <>
+      {showCount && (
+        <p className="mb-2 text-center" aria-hidden>
+          <span className="text-5xl leading-none font-extrabold tabular-nums">{count}</span>
+          <span className="ml-2 text-base text-white/75">dari {target}</span>
+        </p>
+      )}
     <button
       type="button"
       data-no-busy
@@ -66,13 +83,17 @@ export function Tasbih({ count, target, onTap, disabled, label }: { count: numbe
           <circle cx="100" cy="187" r="4.5" fill="url(#tb-gold)" />
           <path d="M97 190 q3 8 0 9 M100 191 v8 M103 190 q-3 8 0 9" stroke="#E3B341" strokeWidth="1.6" fill="none" strokeLinecap="round" />
         </g>
-        <text x="100" y="98" textAnchor="middle" fontSize="34" fontWeight="800" fill="#fff" style={{ fontVariantNumeric: "tabular-nums" }}>
-          {count}
-        </text>
-        <text x="100" y="120" textAnchor="middle" fontSize="12" fill="rgba(255,255,255,0.75)">
-          dari {target} · ketuk
-        </text>
       </svg>
+      <span className="pointer-events-none absolute inset-0 grid place-items-center" aria-hidden>
+        <span className="relative grid h-24 w-24 place-items-center rounded-full bg-white/10">
+          <span key={tapping} className={`absolute inset-0 rounded-full ring-2 ring-gold ${tapping ? "tb-pop" : "tb-ripple"}`} />
+          <span className={`flex flex-col items-center gap-1 ${tapping ? "" : "tb-hand"}`}>
+            <Pointer className="h-9 w-9" strokeWidth={1.8} />
+            <span className="text-xs font-semibold">Ketuk</span>
+          </span>
+        </span>
+      </span>
     </button>
+    </>
   );
 }
