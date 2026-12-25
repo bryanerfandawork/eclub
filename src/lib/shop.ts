@@ -217,7 +217,7 @@ export type StockMove = { id: string; product_id: string | null; kind: "buy" | "
 export const MOVE_LABEL: Record<StockMove["kind"], string> = { buy: "Belanja stok", sale: "Terjual", adjust: "Penyesuaian", cancel: "Batal", produce: "Hasil produksi" };
 
 /** Teks struk untuk dibagikan lewat WhatsApp. */
-export function receiptText(o: { shop: string; code: string; date: string; items: OrderItem[]; subtotal: number; discountPct: number; memberDisc: number; extra: number; total: number; paid?: number | null; pocket?: string | null; member?: string | null }) {
+export function receiptText(o: { shop: string; code: string; date: string; items: OrderItem[]; subtotal: number; discountPct: number; memberDisc: number; extra: number; total: number; paid?: number | null; pocket?: string | null; member?: string | null; /** Sisa yang belum dibayar. */ left?: number }) {
   const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
   const lines = [
     `*${o.shop}*`,
@@ -231,6 +231,7 @@ export function receiptText(o: { shop: string; code: string; date: string; items
   if (o.extra > 0) lines.push(`Potongan: -${rp(o.extra)}`);
   lines.push(`*Total: ${rp(o.total)}*`);
   if (o.paid && o.paid > o.total) lines.push(`Dibayar: ${rp(o.paid)} · Kembali: ${rp(o.paid - o.total)}`);
+  if (o.left) lines.push(`Sudah dibayar: ${rp(o.total - o.left)}`, `*Sisa: ${rp(o.left)}*`);
   if (o.pocket) lines.push(`Bayar via: ${o.pocket}`);
   lines.push("", "Terima kasih 🙏");
   return lines.join("\n");

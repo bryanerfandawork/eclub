@@ -105,6 +105,7 @@ export const ALL_IN_ONE: AioGroup[] = [
     items: [
       { name: "Kasir di HP", tier: "Plus" },
       { name: "Stok & modal (inventory)", tier: "Plus" },
+      { name: "Utang supplier & piutang pelanggan: bayar nanti, DP, kasbon, diingatkan" },
       { name: "Data pelanggan", tier: "Plus" },
       { name: "Laporan laba per produk", tier: "Plus" },
       { name: "Resep bahan → HPP otomatis + produksi terhubung Aktivitas", tier: "Plus" },

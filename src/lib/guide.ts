@@ -311,9 +311,16 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "tagihan", section: "keuangan", title: "Tagihan & piutang", plan: "mix", href: "/keuangan/tagihan",
     summary: "Cicilan, pinjaman, kartu kredit, paylater, dan uang yang Anda pinjamkan, dengan pengingat jatuh tempo.",
-    steps: ["Buka Tagihan & Piutang, tekan + Catat.", "Isi nama, jumlah, cicilan, tanggal jatuh tempo.", "Saat membayar, tekan Bayar.", "Piutang: tekan Ingatkan via WA.", "Talangan dan pinjaman Anda ke usaha muncul otomatis di sini."],
+    steps: ["Buka Tagihan & Piutang, pilih Pribadi, tekan + Catat.", "Isi nama, jumlah, cicilan, tanggal jatuh tempo.", "Saat membayar, tekan Bayar.", "Piutang: tekan Ingatkan via WA.", "Talangan dan pinjaman Anda ke usaha muncul otomatis di sini."],
     tip: "Gratis: 2 catatan. Plus: tanpa batas.",
     kw: "utang hutang cicilan kredit paylater pinjaman piutang jatuh tempo",
+  },
+  {
+    id: "utang-usaha", section: "keuangan", title: "Utang & piutang usaha, kas, atau arisan", plan: "mix", href: "/keuangan/tagihan",
+    summary: "Siapa yang harus dibayar usaha Anda dan siapa yang belum membayar, terpisah dari uang pribadi.",
+    steps: ["Buka Keuangan › Tagihan & Piutang, lalu pilih buku usahanya. Dari Bisnisku, tekan tab Tagihan & Piutang.", "Isi manual: + Harus dibayar (supplier, sewa, cicilan) atau + Harus diterima (pelanggan, kasbon, arisan).", "Terisi sendiri: Belanja stok atau bahan dengan Bayar nanti, Kasir dan Pesanan dengan Bayar nanti / DP, dan gaji yang belum dibayar.", "Saat uangnya berpindah, tekan Bayar atau Terima. Boleh dicicil. Uangnya baru tercatat di Keuangan saat itu, jadi tidak dihitung dua kali.", "Dibayar pakai uang pribadi? Pilih kantong pribadi, otomatis jadi talangan."],
+    tip: "Gratis: 2 catatan aktif. Plus: tanpa batas, pengingat H-3, H-1, hari H, dan lewat tempo, serta tagih lewat WhatsApp. Pro AI: foto nota supplier mengisi formulirnya.",
+    kw: "utang hutang piutang usaha bisnis supplier pemasok bayar nanti tempo dp uang muka kasbon karyawan sewa cicilan modal arisan iuran pelanggan belum bayar tagih gaji",
   },
   {
     id: "buku-bersama", section: "keuangan", title: "Buku usaha, keluarga & kas bersama", plan: "plus", href: "/keuangan/buku",
@@ -520,7 +527,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "kasir-stok", section: "bisnis", title: "Kasir & stok", plan: "plus", href: "/bisnis/kasir",
     summary: "Kasir di HP, stok berkurang otomatis, penjualan langsung tercatat di Keuangan.",
-    steps: ["Bisnisku › Kasir: tekan produk, isi uang dibayar, tekan Bayar.", "Kirim struk ke WhatsApp pembeli.", "Bisnisku › Stok › Belanja stok saat membeli bahan."],
+    steps: ["Bisnisku › Kasir: tekan produk, isi uang dibayar, tekan Bayar.", "Kirim struk ke WhatsApp pembeli.", "Pelanggan belum bayar atau baru DP? Pilih Bayar nanti / DP, sisanya masuk Tagihan & Piutang usaha.", "Bisnisku › Stok › Belanja stok saat membeli barang atau bahan. Belum dibayar? Pilih Bayar nanti."],
     kw: "kasir pos struk stok barang gudang hpp",
   },
   {
@@ -538,7 +545,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "gaji", section: "bisnis", title: "Gaji karyawan & slip gaji", plan: "mix", href: "/bisnis/gaji",
     summary: "Hitung, bayar, dan kirim slip gaji karyawan. Karyawan (akun Gratis juga) melihat slipnya di Profil.",
-    steps: ["Bisnisku › Gaji › Tambah karyawan: gaji pokok, tunjangan, username (opsional).", "Pilih bulan › Buka gaji. Ubah tiap slip: lembur, bonus, kasbon, PPh 21, BPJS. Saran dari jam kerja & tugas tidak mengikat.", "Simpan slip › Bayar & kirim slip: uang keluar tercatat di Keuangan, karyawan diberi tahu.", "Karyawan: Profil › Slip gaji saya › unduh PDF."],
+    steps: ["Bisnisku › Gaji › Tambah karyawan: gaji pokok, tunjangan, username (opsional).", "Pilih bulan › Buka gaji. Ubah tiap slip: lembur, bonus, kasbon, PPh 21, BPJS. Saran dari jam kerja & tugas tidak mengikat.", "Isi tanggal gajian supaya diingatkan. Karyawan punya kasbon? Tekan + Potong kasbon di slipnya.", "Simpan slip › Bayar & kirim slip: uang keluar tercatat di Keuangan, karyawan diberi tahu.", "Karyawan: Profil › Slip gaji saya › unduh PDF."],
     kw: "gaji karyawan slip payroll upah lembur bonus kasbon pph21 bpjs pegawai",
   },
   {

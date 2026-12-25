@@ -206,10 +206,12 @@ export function Pos({
           pockets={pockets}
           defaultPocket={defaultPocket}
           operatorNote={operatorNote}
+          custName={cust?.name ?? member?.name ?? ""}
           onClose={() => setSheet(null)}
-          onPaid={async (pocketId, paid, note) => {
-            const r = await posCheckout({ items: cart.map(({ id, name, price, qty }) => ({ id, name, price, qty })), customerId: cust?.id ?? member?.customer_id ?? null, name: cust?.name ?? "", wa: cust?.wa ?? "", memberId: member?.member_id ?? null, extra: extraOk, paid, note, pocketId });
-            if (r.ok) setDone({ ...r, items: cart, at: new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }), paidAmt: paid, member, cust });
+          onPaid={async (pocketId, paid, note, credit) => {
+            const r = await posCheckout({ items: cart.map(({ id, name, price, qty }) => ({ id, name, price, qty })), customerId: cust?.id ?? member?.customer_id ?? null, name: credit?.name || cust?.name || member?.name || "", wa: cust?.wa || credit?.wa || "", memberId: member?.member_id ?? null, extra: extraOk, paid, note, pocketId, credit: credit ? { down: credit.down, due: credit.due } : null });
+            const buyer = credit ? { id: cust?.id ?? null, name: credit.name || cust?.name || member?.name || "", wa: cust?.wa || credit.wa } : cust;
+            if (r.ok) setDone({ ...r, items: cart, at: new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }), paidAmt: paid, member, cust: buyer });
             return r.error ?? null;
           }}
         />
@@ -389,7 +391,12 @@ function CustomerPicker({ customers, onPick }: { customers: ShopCustomer[]; onPi
   );
 }
 
-function PaySheet({ total, pockets, defaultPocket, operatorNote, onClose, onPaid }: { total: number; pockets: Pocket[]; defaultPocket: string | null; operatorNote?: string; onClose: () => void; onPaid: (pocketId: string | null, paid: number | null, note: string) => Promise<string | null> }) {
+/** Pelanggan bayar nanti atau baru DP (SQL 132). */
+type Credit = { name: string; wa: string; down: number; due: string };
+
+function PaySheet({ total, pockets, defaultPocket, operatorNote, custName, onClose, onPaid }: { total: number; pockets: Pocket[]; defaultPocket: string | null; operatorNote?: string; custName: string; onClose: () => void; onPaid: (pocketId: string | null, paid: number | null, note: string, credit: Credit | null) => Promise<string | null> }) {
+  const [later, setLater] = useState(false);
+  const [cr, setCr] = useState<Credit>({ name: custName, wa: "", down: 0, due: "" });
   const [pocket, setPocket] = useState<string | null>(defaultPocket && pockets.some((p) => p.id === defaultPocket) ? defaultPocket : pockets[0]?.id ?? null);
   const [paid, setPaid] = useState<number>(0);
   const [note, setNote] = useState("");
@@ -400,23 +407,42 @@ function PaySheet({ total, pockets, defaultPocket, operatorNote, onClose, onPaid
   return (
     <Sheet title={`Bayar ${rp(total)}`} onClose={onClose}>
       <div className="space-y-4">
-        {operatorNote ? (
+        {total > 0 && (
+          <div className="grid grid-cols-2 gap-1 rounded-2xl bg-paper p-1">
+            <button type="button" onClick={() => setLater(false)} className={`rounded-xl py-2 text-sm font-semibold ${later ? "text-muted" : "bg-white text-heading shadow-soft"}`}>💵 Lunas</button>
+            <button type="button" onClick={() => setLater(true)} className={`rounded-xl py-2 text-sm font-semibold ${later ? "bg-white text-heading shadow-soft" : "text-muted"}`}>🧾 Bayar nanti / DP</button>
+          </div>
+        )}
+        {later && (
+          <div className="space-y-2 rounded-2xl border border-gold/50 bg-gold-soft/30 p-3">
+            <div className="grid grid-cols-2 gap-2">
+              <input value={cr.name} onChange={(e) => setCr({ ...cr, name: e.target.value })} placeholder="Nama pelanggan" maxLength={60} className="input" aria-label="Nama pelanggan" />
+              <input value={cr.wa} onChange={(e) => setCr({ ...cr, wa: e.target.value })} placeholder="No. WA (opsional)" inputMode="tel" className="input" aria-label="Nomor WA" />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div><p className="text-xs text-muted">Uang muka (opsional)</p><MoneyInput name="down" defaultValue={cr.down} onValue={(n) => setCr((c) => ({ ...c, down: n }))} /></div>
+              <label className="text-xs text-muted">Dibayar paling lambat<input type="date" value={cr.due} onChange={(e) => setCr({ ...cr, due: e.target.value })} className="input" /></label>
+            </div>
+            <p className="text-xs text-muted">Sisa <b className="text-heading">{rp(Math.max(0, total - cr.down))}</b> masuk ke Tagihan &amp; Piutang usaha dan diingatkan saat jatuh tempo.</p>
+          </div>
+        )}
+        {later && cr.down <= 0 ? null : operatorNote ? (
           <p className="rounded-xl bg-paper px-3 py-2 text-sm text-muted">{operatorNote}</p>
         ) : (
         <div>
-          <p className="label">Uang masuk ke</p>
+          <p className="label">{later ? "Uang muka masuk ke" : "Uang masuk ke"}</p>
           <div className="grid grid-cols-2 gap-2">
-            {pockets.map((p) => (
+            {pockets.filter((p) => !later || p.business).map((p) => (
               <button key={p.id} type="button" onClick={() => setPocket(p.id)} className={`rounded-xl border px-3 py-2.5 text-left text-sm transition ${pocket === p.id ? "border-brand bg-brand/5 font-bold text-brand ring-1 ring-brand" : "border-line text-heading hover:border-brand/40"}`}>
                 <span className="line-clamp-2">{p.label}</span>
               </button>
             ))}
-            <button type="button" onClick={() => setPocket(null)} className={`rounded-xl border px-3 py-2.5 text-left text-xs ${pocket === null ? "border-brand bg-brand/5 font-bold text-brand" : "border-line text-muted"}`}>Jangan catat ke Keuangan</button>
+            {!later && <button type="button" onClick={() => setPocket(null)} className={`rounded-xl border px-3 py-2.5 text-left text-xs ${pocket === null ? "border-brand bg-brand/5 font-bold text-brand" : "border-line text-muted"}`}>Jangan catat ke Keuangan</button>}
           </div>
           {pockets.length === 0 && <p className="mt-1 text-xs text-muted">Belum ada kantong. Buat di <Link href="/keuangan/kantong" className="font-semibold text-brand">Keuangan › Kantong</Link>.</p>}
         </div>
         )}
-        <div>
+        {!later && <div>
           <p className="label">Uang diterima (untuk hitung kembalian)</p>
           <div className="mb-2 flex flex-wrap gap-2">
             {quick.map((n) => (
@@ -425,18 +451,19 @@ function PaySheet({ total, pockets, defaultPocket, operatorNote, onClose, onPaid
           </div>
           <MoneyInput key={paid} name="paid" defaultValue={paid} onValue={setPaid} placeholder="Boleh dikosongkan" />
           {change > 0 && <p className="mt-2 rounded-xl bg-success/10 px-3 py-2 text-lg font-extrabold text-success">Kembalian {rp(change)}</p>}
-        </div>
+        </div>}
         <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Catatan (opsional)" maxLength={400} className="input" />
         {err && <p className="rounded-xl bg-danger/10 px-3 py-2 text-sm font-semibold text-danger">{err}</p>}
         <button
           type="button"
-          disabled={busy || (paid > 0 && paid < total)}
-          onClick={() => start(async () => { const e = await onPaid(pocket, paid || null, note); if (e) setErr(e); })}
+          disabled={busy || (later ? !cr.name.trim() || cr.down >= total : paid > 0 && paid < total)}
+          onClick={() => start(async () => { const e = await onPaid(pocket, later ? null : paid || null, note, later ? { ...cr, name: cr.name.trim() } : null); if (e) setErr(e); })}
           className="btn-primary w-full py-3 text-base disabled:opacity-50"
         >
           {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Check className="h-5 w-5" />} Simpan transaksi
         </button>
-        {paid > 0 && paid < total && <p className="text-center text-xs font-semibold text-danger">Uang diterima kurang dari total.</p>}
+        {!later && paid > 0 && paid < total && <p className="text-center text-xs font-semibold text-danger">Uang diterima kurang dari total. Baru bayar sebagian? Pilih Bayar nanti / DP.</p>}
+        {later && cr.down >= total && <p className="text-center text-xs font-semibold text-danger">Uang muka sudah sama dengan total. Pilih Lunas saja.</p>}
       </div>
     </Sheet>
   );
@@ -445,7 +472,7 @@ function PaySheet({ total, pockets, defaultPocket, operatorNote, onClose, onPaid
 function Receipt({ shop, done, onNew }: { shop: { name: string }; done: PosResult & { items: Line[]; at: string; paidAmt: number | null; member: PosMember | null; cust: { name: string; wa: string } | null }; onNew: () => void }) {
   const memberDisc = done.member ? Math.floor(((done.subtotal ?? 0) * (done.discountPct ?? 0)) / 100) : 0;
   const extra = Math.max(0, (done.discount ?? 0) - memberDisc);
-  const text = receiptText({ shop: shop.name, code: done.code ?? "", date: done.at, items: done.items.map((l) => ({ ...l, id: l.id ?? "" })), subtotal: done.subtotal ?? 0, discountPct: done.discountPct ?? 0, memberDisc, extra, total: done.total ?? 0, paid: done.paidAmt, pocket: done.pocket, member: done.member?.member_no });
+  const text = receiptText({ shop: shop.name, code: done.code ?? "", date: done.at, items: done.items.map((l) => ({ ...l, id: l.id ?? "" })), subtotal: done.subtotal ?? 0, discountPct: done.discountPct ?? 0, memberDisc, extra, total: done.total ?? 0, paid: done.paidAmt, pocket: done.pocket, member: done.member?.member_no, left: done.left });
   const wa = (done.cust?.wa ?? "").replace(/\D/g, "").replace(/^0/, "62");
   return (
     <div className="mx-auto max-w-md">
@@ -457,7 +484,9 @@ function Receipt({ shop, done, onNew }: { shop: { name: string }; done: PosResul
           {done.paidAmt && done.paidAmt > (done.total ?? 0) ? <p className="mt-1 text-lg font-bold">Kembalian {rp(done.paidAmt - (done.total ?? 0))}</p> : null}
         </div>
         <div className="space-y-1 p-4 text-sm text-muted">
-          {done.recorded ? <p>✓ Uang masuk ke <b className="text-heading">{done.pocket}</b> dan tercatat di Keuangan.</p> : <p>Tidak dicatat ke Keuangan.</p>}
+          {done.warn && <p className="font-semibold text-danger">{done.warn}</p>}
+          {!!done.left && <p>🧾 Belum dibayar <b className="text-heading">{rp(done.left)}</b>, tercatat di Tagihan &amp; Piutang.</p>}
+          {done.recorded ? <p>✓ {done.left ? "Uang muka" : "Uang"} masuk ke <b className="text-heading">{done.pocket}</b> dan tercatat di Keuangan.</p> : done.left || done.warn ? null : <p>Tidak dicatat ke Keuangan.</p>}
           <p>✓ Stok produk yang dipantau sudah berkurang.</p>
           {done.cust?.name && <p>✓ Tercatat untuk pelanggan <b className="text-heading">{done.cust.name}</b>.</p>}
         </div>

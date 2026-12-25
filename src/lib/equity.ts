@@ -13,7 +13,7 @@ export function capitalShare(value: number, mine: number, others: number) {
   return { mine: m, others: Math.round(others * k) };
 }
 
-export type OwnBook = { cash: number; /** Uang usaha di kantong pribadi saya. */ held: number; /** Uang usaha di kantong pribadi orang lain. */ heldOthers: number; /** Utang ke anggota lain & bank. */ debt: number; /** Talangan & pinjaman dari saya. */ advance: number; capital: number; othersCapital: number };
+export type OwnBook = { cash: number; /** Uang usaha di kantong pribadi saya. */ held: number; /** Uang usaha di kantong pribadi orang lain + piutang usaha (pelanggan belum bayar, kasbon). */ heldOthers: number; /** Utang ke anggota lain, bank, supplier, dan gaji belum dibayar. */ debt: number; /** Talangan & pinjaman dari saya. */ advance: number; capital: number; othersCapital: number };
 
 /** capital = nilai modal saya yang masih ada · rest = kas usaha milik saya di luar modal, talangan, dan pinjaman saya (bisa minus bila rugi). */
 export function ownBookWorth(b: OwnBook) {

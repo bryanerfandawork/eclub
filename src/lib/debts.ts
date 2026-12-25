@@ -1,4 +1,4 @@
-/** Tagihan & Piutang (SQL 037). Dipakai di server dan klien. Data disimpan di fin_assets. */
+/** Tagihan & Piutang. Dipakai di server dan klien. Pribadi disimpan di fin_assets (SQL 037), buku usaha/keluarga/kas di fin_book_debts (SQL 132). */
 import type { Asset } from "./networth";
 
 export const PARTIES = [
@@ -11,12 +11,22 @@ export const PARTIES = [
   { key: "kantor", label: "Kantor", emoji: "🏢" },
   { key: "keluarga", label: "Keluarga", emoji: "👨‍👩‍👧" },
   { key: "teman", label: "Teman", emoji: "🧑‍🤝‍🧑" },
+  { key: "arisan", label: "Arisan", emoji: "🔄" },
   { key: "lainnya", label: "Lainnya", emoji: "📝" },
 ] as const;
 export type PartyKey = (typeof PARTIES)[number]["key"];
-export const partyOf = (k?: string | null) => PARTIES.find((p) => p.key === k) ?? PARTIES[PARTIES.length - 1];
+/** Pihak yang hanya ada di catatan buku usaha / kas (SQL 132). */
+const BOOK_PARTIES = [
+  { key: "supplier", label: "Supplier", emoji: "🧺" },
+  { key: "sewa", label: "Sewa tempat", emoji: "🏪" },
+  { key: "tagihan", label: "Tagihan lain", emoji: "🧾" },
+  { key: "pelanggan", label: "Pelanggan", emoji: "🧍" },
+  { key: "karyawan", label: "Karyawan", emoji: "👷" },
+  { key: "iuran", label: "Iuran anggota", emoji: "🧾" },
+] as const;
+export const partyOf = (k?: string | null): { key: string; label: string; emoji: string } => PARTIES.find((p) => p.key === k) ?? BOOK_PARTIES.find((p) => p.key === k) ?? PARTIES[PARTIES.length - 1];
 /** Sumber yang biasanya ada di "Saya meminjamkan". */
-export const LEND_PARTIES: PartyKey[] = ["keluarga", "teman", "kantor", "koperasi", "lainnya"];
+export const LEND_PARTIES: PartyKey[] = ["keluarga", "teman", "arisan", "kantor", "koperasi", "lainnya"];
 /** Jenis catatan utang (fin_assets.kind) menurut sumbernya. */
 export const debtKindOf = (p: string) => (p === "kartu_kredit" || p === "paylater" ? "credit" : p === "bank" || p === "leasing" || p === "pinjol" || p === "koperasi" ? "loan" : "debt_other");
 /** Bunga tinggi: sebaiknya dilunasi lebih dulu. */
@@ -32,7 +42,18 @@ export type Debt = Asset & {
   paid_count?: number;
   due_day?: number | null;
   start_date?: string | null;
+  /** Terisi bila catatan ini milik buku usaha/keluarga/kas (SQL 132), bukan pribadi. */
+  book_id?: string | null;
+  /** expense = biaya belum dibayar, income = pemasukan belum diterima, loan = uang pinjaman. */
+  debt_kind?: "expense" | "income" | "loan";
+  category?: string;
+  last_pay?: string | null;
+  order_id?: string | null;
+  /** Halaman tempat catatan ini diurus. Kosong = Tagihan & Piutang pribadi. */
+  href?: string;
 };
+export const TAGIHAN = "/keuangan/tagihan";
+export const debtHref = (d: Pick<Debt, "href">) => d.href ?? TAGIHAN;
 
 export const isDebt = (a: Pick<Asset, "side">) => a.side === "debt";
 export const isLent = (a: Pick<Asset, "kind">) => a.kind === "receivable";
@@ -47,7 +68,9 @@ export function nextDue(d: Debt, today: string): string | null {
     if (d.tenor && (d.paid_count ?? 0) >= d.tenor) return null;
     const [y, m, day] = today.split("-").map(Number);
     const thisMonth = Math.min(d.due_day, lastDay(y, m));
-    if (day <= thisMonth) return `${y}-${pad(m)}-${pad(thisMonth)}`;
+    const here = `${y}-${pad(m)}-${pad(thisMonth)}`;
+    // Buku usaha: sudah dibayar untuk bulan ini (dibayar lebih awal), jadi yang ditagih bulan depan.
+    if (day <= thisMonth && !(d.last_pay && daysBetween(d.last_pay, here) < 25)) return here;
     const ny = m === 12 ? y + 1 : y, nm = m === 12 ? 1 : m + 1;
     return `${ny}-${pad(nm)}-${pad(Math.min(d.due_day, lastDay(ny, nm)))}`;
   }
@@ -86,5 +109,6 @@ export function debtHealth(monthly: number, income: number) {
 /** Pesan WA sopan untuk mengingatkan piutang. */
 export function remindText(d: Debt, myName: string) {
   const amt = `Rp${dueAmount(d).toLocaleString("id-ID")}`;
+  if (d.debt_kind === "income") return `Halo ${d.party_name || "Kak"}, semoga sehat selalu 🙏 Kami dari ${myName}, izin mengingatkan ${d.name} yang belum lunas, sisanya ${amt}. Kalau sudah ditransfer, boleh dikabari ya. Terima kasih banyak.`;
   return `Halo ${d.party_name || ""}, semoga sehat selalu 🙏 Saya ${myName}, mau mengingatkan pelan-pelan soal ${d.name} sebesar ${amt}. Kalau sudah ada rezekinya boleh dikabari ya. Terima kasih banyak.`;
 }

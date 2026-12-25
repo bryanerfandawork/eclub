@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Boxes, Factory, Landmark, LayoutGrid, Network, Package, Plus, Receipt, ScanLine, Store, UserCog, Users, Wallet } from "lucide-react";
+import { BarChart3, Boxes, Factory, Landmark, LayoutGrid, Network, Package, Plus, Receipt, ScanLine, HandCoins, Store, UserCog, Users, Wallet } from "lucide-react";
 
 // perm: null = semua yang boleh membuka; "owner" = hanya pemilik; selain itu peran operator (SQL 098).
 const TABS = [
@@ -15,6 +15,7 @@ const TABS = [
   { href: "/bisnis/pelanggan", label: "Pelanggan", icon: Users, perm: "kasir" },
   { href: "/bisnis/laporan", label: "Laporan", icon: BarChart3, perm: "laporan" },
   { href: "/bisnis/gaji", label: "Gaji", icon: Wallet, perm: "gaji" },
+  { href: "/keuangan/tagihan", label: "Tagihan & Piutang", icon: HandCoins, perm: "debt" },
   { href: "/bisnis/legal", label: "Legal & Pajak", icon: Landmark, perm: "owner" },
   { href: "/bisnis/terhubung", label: "Terhubung", icon: Network, perm: "owner" },
   { href: "/bisnis/tim", label: "Tim", icon: UserCog, perm: "owner" },
@@ -23,9 +24,9 @@ const TABS = [
 
 type Ref = { id: string; name: string; mine: boolean };
 
-export function BizTabs({ newOrders, lowStock = 0, owner = true, perms = [], shops = [], activeId, canAdd = false }: { newOrders: number; lowStock?: number; owner?: boolean; perms?: string[]; shops?: Ref[]; activeId?: string; canAdd?: boolean }) {
+export function BizTabs({ newOrders, lowStock = 0, owner = true, perms = [], shops = [], activeId, canAdd = false, debtBook }: { newOrders: number; lowStock?: number; owner?: boolean; perms?: string[]; shops?: Ref[]; activeId?: string; canAdd?: boolean; /** Buku usaha tempat utang & piutang bisnis ini dicatat (SQL 132). */ debtBook?: string | null }) {
   const path = usePathname();
-  const tabs = TABS.filter((t) => owner || (t.perm !== "owner" && (t.perm === null || perms.includes(t.perm))));
+  const tabs = TABS.map((t) => (t.perm === "debt" ? { ...t, href: `${t.href}?b=${debtBook}` } : t)).filter((t) => (t.perm === "debt" ? owner && !!debtBook : owner || (t.perm !== "owner" && (t.perm === null || perms.includes(t.perm)))));
   return (
     <>
     {(shops.length > 1 || canAdd) && (

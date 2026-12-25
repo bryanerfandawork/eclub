@@ -540,8 +540,8 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
       )}
       {preset.locked && (
         <p className="rounded-2xl bg-gold-soft/40 px-3.5 py-2.5 text-xs text-muted">
-          Nominal catatan ini terhubung ke {linkedHref(category).endsWith("tagihan") ? "Tagihan & Piutang" : "Kekayaan bersih"}. Di sini Anda bisa mengubah kantong, tanggal, dan keterangannya.{" "}
-          <Link href={linkedHref(category)} className="font-semibold text-brand">Buka halamannya →</Link>
+          Nominal catatan ini terhubung ke {linkedHref(category).includes("tagihan") ? "Tagihan & Piutang" : "Kekayaan bersih"}. Di sini Anda bisa mengubah kantong, tanggal, dan keterangannya.{" "}
+          <Link href={linkedHref(category, g.key || null)} className="font-semibold text-brand">Buka halamannya →</Link>
         </p>
       )}
       {!editMove && !preset.locked && <div className={`grid ${preset.edit ? "grid-cols-2" : "grid-cols-3"} gap-1 rounded-2xl bg-paper p-1`}>
@@ -800,6 +800,12 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
             )}
           </div>
           {!preset.edit && kind === "out" && wallet === "personal" && !g.key && category === "cicilan" && <DebtPick onAmount={(n) => !amount && setAmount(n.toLocaleString("id-ID"))} />}
+          {!preset.edit && !!g.key && managed.has(g.key) && (kind === "in" || kind === "out") && (
+            <p className={`mt-2.5 rounded-xl px-3 py-2 text-xs ${["bayar_pinjaman", "pinjaman_masuk"].includes(category) ? "bg-gold-soft/60 text-heading" : "bg-paper text-muted"}`}>
+              {category === "bayar_pinjaman" || category === "pinjaman_masuk" ? "Pinjaman lebih rapi dicatat di Tagihan & Piutang: ada sisa, cicilan, dan pengingatnya. " : kind === "out" ? "Barang sudah ada tapi belum dibayar, atau sedang melunasi utang? " : "Pelanggan belum bayar, atau sedang melunasi? "}
+              <Link href={`/keuangan/tagihan?b=${g.key}${category === "bayar_pinjaman" ? "" : `&baru=${kind === "out" || category === "pinjaman_masuk" ? "owe" : "lend"}${category === "pinjaman_masuk" ? "&jenis=pinjaman" : ""}`}`} className="font-semibold text-brand">Buka Tagihan & Piutang →</Link>
+            </p>
+          )}
           {!preset.edit && kind === "out" && wallet === "personal" && !g.key && <InvestPick active={category === "aset_beli"} onPick={() => setCategory(category === "aset_beli" ? "" : "aset_beli")} />}
           {category === "tabungan" && dreams.length > 0 && (
             <p className="mt-2 rounded-xl bg-gold-soft/50 px-3 py-2 text-xs text-heading">

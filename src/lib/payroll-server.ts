@@ -49,6 +49,22 @@ export async function getSuggest(shopId: string, period: string): Promise<PaySug
   return ((data ?? []) as Record<string, unknown>[]).map((r) => n<PaySuggest>(r, ["work_minutes", "tasks_done", "talangan"]));
 }
 
+/** Sisa kasbon per karyawan (SQL 132). Kosong bila belum ada atau SQL belum dijalankan. */
+export async function getKasbon(shopId: string): Promise<Map<string, number>> {
+  if (isDemoMode) return new Map();
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("payroll_kasbon", { p_shop: shopId });
+  return new Map(error ? [] : ((data ?? []) as { staff_id: string; left_amount: number }[]).map((r) => [r.staff_id, Number(r.left_amount)]));
+}
+
+/** Buku tempat uang bisnis ini dicatat, bila saya pemilik/pengelolanya. null = tidak ada atau SQL 132 belum dijalankan. */
+export async function getShopDebtBook(shopId: string): Promise<string | null> {
+  if (isDemoMode) return "bk1";
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("shop_debt_book", { p_shop: shopId });
+  return error ? null : ((data as string | null) ?? null);
+}
+
 /** Slip gaji milik saya (sebagai karyawan), hanya yang sudah dibayar (aturan database). */
 export async function getMySlips(userId: string): Promise<(PaySlip & { shop_name: string; period: string })[]> {
   if (isDemoMode) return [];

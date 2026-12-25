@@ -12,6 +12,7 @@ import { getProjectDue } from "./project-money-server";
 import { todayJakarta } from "./format";
 import { ownBookWorth } from "./equity";
 import { splitAdvances, type AdvParts } from "./advance-split";
+import { getBookDebts, getPayrollUnpaid, payrollAsDebt } from "./book-debts-server";
 import { daysBetween, dueAmount, nextDue, type Debt } from "./debts";
 
 type AdvDb = { user_id: string; book_id: string; kind: string; amount: number; created_at: string; tx: { category: string } | null };
@@ -104,7 +105,7 @@ async function othersCapital(ids: string[], uid: string): Promise<Map<string, nu
   }
 }
 
-export type BizDebt = { book_id: string; name: string; /** Talangan & pinjaman dari anggota lain. */ members: number; /** Bank / orang lain. */ loans: number; /** Uang usaha di kantong pribadi anggota lain. */ held: number; /** Modal dari partner / investor: bukan kekayaan saya. */ capital: number };
+export type BizDebt = { book_id: string; name: string; /** Talangan & pinjaman dari anggota lain. */ members: number; /** Bank, supplier, gaji belum dibayar, dan utang usaha lain. */ loans: number; /** Pelanggan belum bayar, kasbon, dan piutang usaha lain (SQL 132). */ claims: number; /** Uang usaha di kantong pribadi anggota lain. */ held: number; /** Modal dari partner / investor: bukan kekayaan saya. */ capital: number };
 /** Utang & piutang usaha milik saya terhadap orang lain (dibayar dari kas usaha, bukan utang pribadi). */
 async function getBizDebtsRaw(): Promise<BizDebt[]> {
   if (isDemoMode) return [];
@@ -113,12 +114,16 @@ async function getBizDebtsRaw(): Promise<BizDebt[]> {
   if (!mine.length) return [];
   const ids = mine.map((b) => b.id);
   const uid = me.user?.id;
-  const [adv, loans, others, holds] = await Promise.all([advRows({ books: ids }), getBizLoans(ids), othersCapital(ids, uid ?? ""), supabase.from("fin_holds").select("book_id, kind, amount").in("book_id", ids).neq("user_id", uid ?? "").limit(1000)]);
+  const [{ list: ledger }, unpaid, adv, loans, others, holds] = await Promise.all([getBookDebts(), getPayrollUnpaid(), advRows({ books: ids }), getBizLoans(ids), othersCapital(ids, uid ?? ""), supabase.from("fin_holds").select("book_id, kind, amount").in("book_id", ids).neq("user_id", uid ?? "").limit(1000)]);
   return mine.map((b) => ({
     book_id: b.id,
     name: b.name,
     members: (adv ?? []).filter((r) => r.book_id === b.id && r.user_id !== uid).reduce((n, r) => n + (r.kind === "lend" ? 1 : -1) * Number(r.amount), 0),
-    loans: loans.get(b.id) ?? 0,
+    loans:
+      (loans.get(b.id) ?? 0) +
+      ledger.filter((d) => d.book_id === b.id && d.side === "debt").reduce((n, d) => n + d.value, 0) +
+      unpaid.filter((p) => p.book_id === b.id).reduce((n, p) => n + p.total, 0),
+    claims: ledger.filter((d) => d.book_id === b.id && d.side === "asset").reduce((n, d) => n + d.value, 0),
     capital: Math.max(0, (others.get(b.id) ?? 0) + (adv ?? []).filter((r) => r.book_id === b.id && r.user_id !== uid && r.kind === "capital").reduce((n, r) => n + Number(r.amount), 0)),
     held: (holds.data ?? []).filter((r) => r.book_id === b.id).reduce((n, r) => n + (r.kind === "hold" ? 1 : -1) * Number(r.amount), 0),
   }));
@@ -255,7 +260,7 @@ async function getNetWorthRaw(): Promise<NetWorth> {
   const debtsOf = new Map(bizDebts.map((b) => [b.book_id, b]));
   const own = [...mine].map((id) => {
     const d = debtsOf.get(id);
-    return { id, ...ownBookWorth({ cash: heldBalance(pockets.filter((p) => p.book_id === id)), held: held.get(id) ?? 0, heldOthers: d?.held ?? 0, debt: (d?.members ?? 0) + (d?.loans ?? 0), advance: parts.get(id)?.left ?? 0, capital: capitals.get(id) ?? 0, othersCapital: d?.capital ?? 0 }) };
+    return { id, ...ownBookWorth({ cash: heldBalance(pockets.filter((p) => p.book_id === id)), held: held.get(id) ?? 0, heldOthers: (d?.held ?? 0) + (d?.claims ?? 0), debt: (d?.members ?? 0) + (d?.loans ?? 0), advance: parts.get(id)?.left ?? 0, capital: capitals.get(id) ?? 0, othersCapital: d?.capital ?? 0 }) };
   });
   const capitalPaid = total(capitals.values());
   const capital = total([...capitals.entries()].filter(([k]) => !mine.has(k)).map(([, v]) => v)) + total(own.map((b) => b.capital));
@@ -300,10 +305,12 @@ async function getDueSoonRaw(days = 7): Promise<{ list: (Debt & { due: string })
       .eq("status", "active")
       .or("side.eq.debt,kind.eq.receivable")
       .limit(200);
-    if (error) return { list: [], owe: 0, lend: 0 };
-    rows = ((data ?? []) as Debt[]).map((r) => ({ ...r, value: Number(r.value), installment: r.installment == null ? null : Number(r.installment) }));
+    rows = error ? [] : ((data ?? []) as Debt[]).map((r) => ({ ...r, value: Number(r.value), installment: r.installment == null ? null : Number(r.installment) }));
   }
-  const list = rows
+  // Buku usaha/keluarga/kas yang saya kelola (SQL 132) + tanggal gajian yang belum dibayar.
+  const [{ list: ledger }, unpaid, books] = await Promise.all([getBookDebts(), getPayrollUnpaid(), getBooks()]);
+  const mine = new Set(books.filter((b) => b.mine).map((b) => b.id));
+  const list = [...rows, ...ledger, ...unpaid.filter((p) => mine.has(p.book_id)).map(payrollAsDebt)]
     .map((d) => ({ ...d, due: nextDue(d, today) ?? "" }))
     .filter((d) => d.due && daysBetween(today, d.due) <= days)
     .sort((a, b) => a.due.localeCompare(b.due));

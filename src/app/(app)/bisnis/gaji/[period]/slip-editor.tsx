@@ -8,7 +8,7 @@ import { DEDUCT_LABELS, EARN_LABELS, sumLines, type PayLine, type PaySlip, type 
 const rp = (n: number) => `${n < 0 ? "-" : ""}Rp${Math.abs(Math.round(n)).toLocaleString("id-ID")}`;
 
 /** Ubah isi satu slip (draf). Saran hanya bantuan: ketuk untuk menambah baris, nominal tetap diisi sendiri. */
-export function SlipEditor({ slip, hint }: { slip: PaySlip; hint?: PaySuggest }) {
+export function SlipEditor({ slip, hint, kasbon = 0 }: { slip: PaySlip; hint?: PaySuggest; /** Sisa kasbon di Tagihan & Piutang (SQL 132). */ kasbon?: number }) {
   const [lines, setLines] = useState<PayLine[]>(slip.lines);
   const [note, setNote] = useState(slip.note ?? "");
   const [busy, setBusy] = useState(false);
@@ -37,6 +37,12 @@ export function SlipEditor({ slip, hint }: { slip: PaySlip; hint?: PaySuggest })
           </div>
         </div>
       )}
+      {kasbon > 0 && (
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-paper px-3 py-2 text-xs text-heading">
+          <span>Sisa kasbon <b>{rp(kasbon)}</b>. Setelah dipotong dan gajinya dibayar, sisanya berkurang sendiri.</span>
+          {!lines.some((l) => l.kind === "deduct" && l.label.trim().toLowerCase() === "kasbon") && <button type="button" onClick={() => add("deduct", "Kasbon", Math.min(kasbon, Math.max(0, t.net)))} className="rounded-full bg-white px-2.5 py-1 font-semibold text-brand">+ Potong kasbon</button>}
+        </div>
+      )}
       <ul className="mt-3 space-y-2">
         {lines.map((l, i) => (
           <li key={i} className="flex items-center gap-2">
@@ -45,7 +51,7 @@ export function SlipEditor({ slip, hint }: { slip: PaySlip; hint?: PaySuggest })
               <option value="deduct">− Potong</option>
             </select>
             <input value={l.label} onChange={(e) => set(i, { label: e.target.value })} list={l.kind === "deduct" ? "pay-deduct" : "pay-earn"} className="input min-w-0 flex-1 text-sm" placeholder="Keterangan" />
-            <input value={l.amount || ""} onChange={(e) => set(i, { amount: Number(e.target.value.replace(/[^\d]/g, "")) || 0 })} inputMode="numeric" className="input w-32 text-right text-sm" placeholder="0" />
+            <input value={l.amount || ""} onChange={(e) => set(i, { amount: Number(e.target.value.replace(/[^\d]/g, "")) || 0 })} inputMode="numeric" className="input w-28 shrink-0 text-right text-sm" placeholder="0" />
             <button type="button" onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))} aria-label="Hapus baris" className="text-muted hover:text-danger"><Trash2 className="h-4 w-4" /></button>
           </li>
         ))}

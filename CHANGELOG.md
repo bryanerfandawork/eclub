@@ -4,6 +4,12 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.47.0 - 2026-12-25
+- Utang & piutang per buku (Ridha, SQL `132_utang_piutang_usaha.sql`, butuh 098, 107, 126, 127): tabel `fin_book_debts` + `fin_book_debt_pays`, `/keuangan/tagihan?b=<buku>`. Pencatatan tetap berbasis kas: utang tidak masuk laba rugi, uangnya baru jadi transaksi saat dibayar atau diterima (`fin_debt_pay`). Kantong pribadi = talangan / uang usaha di pribadi.
+- Terisi sendiri dari Bisnisku: `shop_buy` (Belanja stok + bahan baku, Bayar nanti / DP), `shop_order_credit` (Kasir dan Pesanan), `payroll_unpaid` (gaji draf, tidak disalin), kasbon lewat potongan "Kasbon" di slip, `payroll_runs.due_date`.
+- Masuk Ringkasan, neraca (layar + Excel), kekayaan bersih, Pengingat, Hari ini, dan backup. Pengingat `fin_book_debt_reminders` dari cron sore (H-3, H-1) dan pagi (hari H, lewat 1/3/7 hari), HP + WhatsApp/email, hanya pemilik buku Plus.
+- Paket: `fin_book_debts` Gratis 2 catatan aktif, Plus/Pro AI tanpa batas + tagih WA; Pro AI foto nota (`/api/ai/nota-utang`). Pinjaman usaha lama bisa dipindah tanpa mengubah saldo.
+
 ## 0.46.1 - 2026-12-25
 - `/ajak-tumbuh` direvisi (Ridha, tanpa SQL): karakter Teman Tumbuh dan gambar aplikasi, kata "affiliate" diperbanyak, tombol dan judul "MLM" dihapus. Istilah "bonus jaringan" menjadi "Bonus Bertumbuh" di semua layar dan pesan WA. Persen dan aturan tidak berubah.
 

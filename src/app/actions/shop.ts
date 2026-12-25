@@ -307,7 +307,15 @@ export async function completeOrder(_: FormState, f: FormData): Promise<FormStat
   let txId: string | null = null;
   let pocketId: string | null = null;
   const { access } = await getMyShop();
-  if (record && Number(o.total) > 0 && !access.owner) {
+  const credit = record && f.get("credit") === "1" && Number(o.total) > 0;
+  if (credit) {
+    // Bayar nanti / DP: sisanya jadi piutang di buku usaha (SQL 132).
+    const down = Number(String(f.get("down") ?? "").replace(/\D/g, "")) || 0;
+    const pocket = String(f.get("pocket_id") ?? "");
+    const due = String(f.get("due") ?? "");
+    const { error } = await supabase.rpc("shop_order_credit", { p_order: id, p_down: down, p_pocket: access.owner && down > 0 ? pocket || null : null, p_due: /^\d{4}-\d{2}-\d{2}$/.test(due) ? due : null });
+    if (error) return { error: /could not find|does not exist|schema cache/i.test(error.message) ? "Bayar nanti aktif setelah SQL 132 dijalankan." : error.message };
+  } else if (record && Number(o.total) > 0 && !access.owner) {
     // Operator: uang masuk ke kantong bisnis yang dipilih pemilik (SQL 098), tanpa melihat saldo.
     const items = (o.items as OrderItem[]).map((i) => `${i.qty}x ${i.name}`).join(", ");
     const { data: tx } = await supabase.rpc("shop_fin_record", { p_shop: o.shop_id, p_kind: "in", p_amount: Number(o.total), p_note: `Etalase #${o.code} · ${o.buyer_name}: ${items}`.slice(0, 200), p_category: "penjualan" });
@@ -336,10 +344,10 @@ export async function completeOrder(_: FormState, f: FormData): Promise<FormStat
   if (error) return { error: "Gagal menyimpan: " + error.message };
   // SQL 057: kurangi stok, simpan modal terjual, catat pelanggan. Diam saja bila SQL belum dijalankan.
   await supabase.rpc("shop_stock_out", { p_order: id });
-  for (const p of ["/keuangan", "/keuangan/kantong", "/dashboard"]) revalidatePath(p);
+  for (const p of ["/keuangan", "/keuangan/kantong", "/keuangan/tagihan", "/dashboard"]) revalidatePath(p);
   revalidatePath(`/bisnis/pesanan/${id}`);
   refreshBiz();
-  return { message: txId ? "Selesai ✓ Uangnya sudah tercatat di Keuangan." : "Selesai ✓" };
+  return { message: credit ? "Selesai ✓ Sisanya tercatat di Tagihan & Piutang." : txId ? "Selesai ✓ Uangnya sudah tercatat di Keuangan." : "Selesai ✓" };
 }
 
 /** Jadikan tugas di Aktivitas yang terhubung dengan etalase. */

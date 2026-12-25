@@ -297,11 +297,11 @@ export const BAB: Bab[] = [
     when: "Bulan 1",
     title: "Upgrade Plus. {usaha} naik kelas",
     story: {
-      p: "{nama} memilih Plus tahunan memakai kupon dari Sari. Penjualan kini lewat Kasir di HP. Ia mengisi resep {barang}: bahan, takaran, dan biayanya. HPP per bungkus terhitung sendiri, dan ketahuan varian balado paling untung sementara varian original nyaris rugi. Katalognya tampil di Etalase, pelanggan pesan lewat WhatsApp, pelanggan setia mendapat diskon member. Target jualan umroh terisi sendiri dari Kasir.",
-      j: "{nama} memilih Plus tahunan memakai kupon dari Sari. Order kini dicatat lewat Kasir di HP. Ia mengisi \"resep\" layanannya: bahan dan biaya per order. HPP per layanan terhitung sendiri, dan ketahuan layanan express paling untung sementara layanan termurah nyaris rugi. Daftar layanannya tampil di Etalase, pelanggan pesan lewat WhatsApp, pelanggan langganan mendapat diskon member. Target jualan umroh terisi sendiri dari Kasir.",
+      p: "{nama} memilih Plus tahunan memakai kupon dari Sari. Penjualan kini lewat Kasir di HP. Belanja bahan yang dibayar minggu depan tinggal pilih Bayar nanti: stok bertambah, utangnya diingatkan. Ia mengisi resep {barang}: bahan, takaran, dan biayanya. HPP per bungkus terhitung sendiri, dan ketahuan varian balado paling untung sementara varian original nyaris rugi. Katalognya tampil di Etalase, pelanggan pesan lewat WhatsApp, pelanggan setia mendapat diskon member. Target jualan umroh terisi sendiri dari Kasir.",
+      j: "{nama} memilih Plus tahunan memakai kupon dari Sari. Order kini dicatat lewat Kasir di HP. Pelanggan yang baru DP tinggal pilih Bayar nanti / DP, sisanya diingatkan. Ia mengisi \"resep\" layanannya: bahan dan biaya per order. HPP per layanan terhitung sendiri, dan ketahuan layanan express paling untung sementara layanan termurah nyaris rugi. Daftar layanannya tampil di Etalase, pelanggan pesan lewat WhatsApp, pelanggan langganan mendapat diskon member. Target jualan umroh terisi sendiri dari Kasir.",
     },
     thought: "Selama ini aku jual rugi di salah satu produk dan nggak sadar.",
-    features: ["Kasir di HP", "Stok & modal", "Produksi & resep", "Data pelanggan & pesanan", "Etalase / toko online", "Kartu Member", "Target Jualan dari mimpi"],
+    features: ["Kasir di HP", "Stok & modal", "Utang & piutang usaha", "Produksi & resep", "Data pelanggan & pesanan", "Etalase / toko online", "Kartu Member", "Target Jualan dari mimpi"],
     flow: [
       { e: "🧾", t: { p: "Jual 20 bungkus di Kasir", j: "Catat order di Kasir" } },
       { e: "📦", t: { p: "Stok berkurang sendiri", j: "Stok bahan berkurang sendiri" } },
@@ -425,7 +425,7 @@ export const BAB: Bab[] = [
     story:
       "Order lebaran membludak. {nama} pindah ke Pro AI. Setiap pagi daftar kerja datang ke WhatsApp. Ia cukup membalas \"selesai 1, pemasukan 600rb\", dan semuanya tercatat. Struk belanja bahan cukup difoto, tiap barang terinci. Ia bertanya ke asisten AI: \"Bulan ini boros di mana?\" dan \"Dengan hasil Tes Gaya Diri-ku, sebaiknya aku pegang bagian apa?\" Tantangan puasa Senin Kamis yang selesai juga diulas AI: apa yang sudah kuat dan apa langkah berikutnya. Selesai rapat pengajian, AI menyusun action plan lengkap, {nama} tinggal setuju.",
     thought: "Rasanya punya asisten pribadi, padahal cuma balas chat.",
-    features: ["Foto nota", "Analisis keuangan AI", "Rapor Mingguan AI", "Ulasan tantangan AI", "Simulasi mimpi AI", "Coach & analisis bisnis AI", "Action plan rapat AI", "Saran AI untuk pimpinan", "Afirmasi pribadi AI"],
+    features: ["Foto nota", "Foto nota jadi utang", "Analisis keuangan AI", "Rapor Mingguan AI", "Ulasan tantangan AI", "Simulasi mimpi AI", "Coach & analisis bisnis AI", "Action plan rapat AI", "Saran AI untuk pimpinan", "Afirmasi pribadi AI"],
     shots: [{ src: "asisten", cap: "Asisten Pro AI" }],
     ragu: [{ q: "Nanti AI asal mencatat sendiri?", a: "Tidak. Setiap usulan AI baru tersimpan setelah Anda setujui." }],
     stage: 9,

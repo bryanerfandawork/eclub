@@ -791,3 +791,11 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 ## Halaman ajakan affiliate + papan peringkat (25 Des, v0.45.0, SQL 130_papan_affiliate)
 - `/ajak-tumbuh` (publik): ajakan calon affiliate. Tulisan tanpa janji penghasilan dan tanpa testimoni karangan; Bonus Bertumbuh (tingkat 2 dan 3) dijelaskan apa adanya di `#bonus`. Angka dari Admin > Paket, sebutan dari `lib/sebutan.ts`.
 - Papan di `/affiliate#papan` (`affiliate_board`): orang berbeda yang diajak langsung dan sudah membayar; "bulan ini" = pembayaran pertamanya di bulan ini (WIB). Hanya yang aktif Plus/Pro AI, tanpa admin. Nama disamarkan kecuali `profiles.affiliate_board`. Berbeda dari Papan Juara `/juara` (poin game).
+
+## Utang & piutang usaha (25 Des 2026, v0.47.0, SQL 132_utang_piutang_usaha)
+- Satu halaman `/keuangan/tagihan`: `?b=` kosong = pribadi (`fin_assets`), `?b=<buku>` = milik buku itu (`fin_book_debts` + `fin_book_debt_pays`). Tautan dari Bisnisku (tab, Laporan), Ringkasan, Pengingat, dan Hari ini menuju ke sini. Jangan membuat halaman kedua.
+- Pencatatan tetap berbasis kas: catatan utang tidak masuk laba rugi. Uangnya menjadi transaksi hanya saat dibayar atau diterima (`fin_debt_pay`), dengan kategori aslinya. Pinjaman uang (`kind = loan`) memakai `utang_*` / `piutang_*`. Menghapus atau mengubah transaksinya menyesuaikan sisa (trigger).
+- Dibayar dari kantong pribadi = talangan; diterima di kantong pribadi = uang usaha di pribadi. Jadi tidak ada sistem kedua.
+- Terisi sendiri: `shop_buy` (Stok dan Produksi, `components/shop/buy-sheet.tsx`), `shop_order_credit` (Kasir dan Pesanan, batal = ikut terhapus), `payroll_unpaid` (gaji draf dihitung langsung, tidak disalin), kasbon = potongan berlabel "Kasbon" di slip.
+- Angka untuk layar lain lewat `getBookTotals` (`lib/book-debts-server.ts`). Buku "hanya mengelola" tidak masuk kekayaan pribadi.
+- Paket `fin_book_debts`: Gratis 2 aktif (dihitung per pemilik, semua buku), Plus tanpa batas + pengingat + tagih WA, Pro AI foto nota (`/api/ai/nota-utang`, kuota `ai_receipt`).

@@ -11,6 +11,8 @@ import { getMaterials, getProductions, getShopLinks } from "@/lib/biz-connect-se
 import { PROD_STATUS, linkRoleName, qtyText, recipeHpp, type Recipe } from "@/lib/biz-connect";
 import { rupiah } from "@/lib/format";
 import { cancelProduction, deleteMaterial } from "@/app/actions/bisnis-terhubung";
+import { BuyButton } from "@/components/shop/buy-sheet";
+import { getBooks, getPockets } from "@/lib/finance-server";
 import { MaterialForm, NewProductionForm, RecipeEditor } from "./produksi-client";
 
 export const metadata = { title: "Produksi · Bisnisku" };
@@ -20,8 +22,12 @@ export default async function ProduksiPage() {
   if (!ready) return <NeedSql n="056" />;
   if (!shop) redirect("/bisnis");
   if (access.owner ? !(account.plan === "plus" || isAdmin(account.role)) : !canShop(access, "stok")) return access.owner ? <BizPitch /> : <NoAccess what="Produksi" />;
-  const [links, mats, prods] = await Promise.all([getShopLinks(shop.id), getMaterials(shop.id), getProductions(shop.id)]);
+  const [links, mats, prods, pockets, books] = await Promise.all([getShopLinks(shop.id), getMaterials(shop.id), getProductions(shop.id), access.owner ? getPockets() : Promise.resolve([]), access.owner ? getBooks() : Promise.resolve([])]);
   if (links === null) return <NeedSql n="107" />;
+  // Pilihan kantong untuk belanja bahan, sama seperti di Stok.
+  const buyFrom = access.owner
+    ? pockets.filter((p) => p.own !== false || p.book_id).sort((a, b) => Number(b.wallet === "business") - Number(a.wallet === "business")).map((p) => ({ id: p.id, label: `${p.name} · ${p.book_id ? books.find((b) => b.id === p.book_id)?.name ?? "Buku" : "Pribadi"}`, book: !!p.book_id }))
+    : shop.pocket_id ? [{ id: "bisnis", label: "Buku bisnis (pemilik)", book: true }] : [];
   const acts = links.filter((l) => l.kind === "activity").sort((a, b) => Number(b.role === "produksi") - Number(a.role === "produksi")).map((l) => ({ id: l.ref_id, name: `${l.name} · ${linkRoleName(l)}` }));
   const open = prods.filter((p) => p.status === "suggest" || p.status === "plan");
   const done = prods.filter((p) => p.status === "done").slice(0, 15);
@@ -111,6 +117,7 @@ export default async function ProduksiPage() {
 
         <section className="card p-5 lg:col-span-2">
           <h2 className="flex items-center gap-2 font-bold text-heading"><Wheat className="h-4 w-4 text-gold" /> Bahan baku</h2>
+          {mats.length > 0 && <div className="mt-3"><BuyButton products={[]} materials={mats.map((m) => ({ id: m.id, name: m.name, cost: m.price, stock: m.stock, track: m.track_stock, min: m.min_stock, unit: m.unit }))} pockets={buyFrom} defaultPocket={shop.pocket_id} label="Belanja bahan" className="btn-primary w-full" /></div>}
           {lowMats.length > 0 && (
             <p className="mt-2 flex items-start gap-2 rounded-xl bg-danger/5 p-3 text-xs text-danger"><AlertTriangle className="h-4 w-4 shrink-0" /> Bahan menipis: {lowMats.map((m) => `${m.name} (${qtyText(m.stock)} ${m.unit})`).join(", ")}</p>
           )}

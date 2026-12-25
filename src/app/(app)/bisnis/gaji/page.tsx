@@ -7,7 +7,7 @@ import { NoAccess } from "@/components/shop/no-access";
 import { getAccount, getLimit, isAdmin } from "@/lib/plans";
 import { aiConfigured } from "@/lib/ai";
 import { canShop, getMyShop } from "@/lib/shop-server";
-import { getRuns, getStaff } from "@/lib/payroll-server";
+import { getKasbon, getRuns, getShopDebtBook, getStaff } from "@/lib/payroll-server";
 import { periodLabel } from "@/lib/payroll";
 import { rupiah, todayJakarta } from "@/lib/format";
 import { startRun, toggleStaff } from "@/app/actions/gaji";
@@ -53,7 +53,7 @@ export default async function GajiPage() {
   if (!shop) redirect("/bisnis");
   const plus = account.plan === "plus" || isAdmin(account.role);
   if (access.owner ? !plus : !canShop(access, "gaji")) return access.owner ? <Preview /> : <NoAccess what="Gaji" />;
-  const [staff, runs, limit] = await Promise.all([getStaff(shop.id), getRuns(shop.id), getLimit("payroll")]);
+  const [staff, runs, limit, kasbon, debtBook] = await Promise.all([getStaff(shop.id), getRuns(shop.id), getLimit("payroll"), getKasbon(shop.id), getShopDebtBook(shop.id)]);
   if (staff === null) return <NeedSql n="099" />;
   const active = staff.filter((s) => s.active);
   const month = todayJakarta().slice(0, 7);
@@ -118,6 +118,12 @@ export default async function GajiPage() {
                     <button className="text-xs font-semibold text-muted hover:text-brand">{s.active ? "Nonaktifkan" : "Aktifkan"}</button>
                   </form>
                 </div>
+                {(!!kasbon.get(s.id) || (debtBook && s.active)) && (
+                  <p className="mt-1 text-xs text-muted">
+                    {kasbon.get(s.id) ? <>Sisa kasbon <b className="text-heading">{rupiah(kasbon.get(s.id) ?? 0)}</b> </> : null}
+                    {debtBook && s.active && <Link href={`/keuangan/tagihan?b=${debtBook}&baru=lend&jenis=karyawan&staf=${s.id}#tambah`} className="font-semibold text-brand">+ Beri kasbon</Link>}
+                  </p>
+                )}
                 <StaffForm staff={s} />
               </li>
             ))}

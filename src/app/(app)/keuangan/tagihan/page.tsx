@@ -13,14 +13,18 @@ import { getMe } from "@/lib/me";
 import { isDemoMode } from "@/lib/supabase/config";
 import { rupiah, todayJakarta } from "@/lib/format";
 import { daysBetween, debtHealth, dueAmount, isDebt, isLent, monthlyInstallments, nextDue, type Debt } from "@/lib/debts";
+import { BookDebtsPage, DebtPills } from "./book-view";
 import { AddDebt, DebtRow } from "./client";
 
 export const metadata = { title: "Tagihan & Piutang" };
 
 const HEALTH = { success: "border-success/30 bg-success/5", warn: "border-gold bg-gold-soft/50", danger: "border-danger/30 bg-danger/5", muted: "border-line bg-white" } as const;
 
-export default async function TagihanPage({ searchParams }: { searchParams: Promise<{ baru?: string }> }) {
+export default async function TagihanPage({ searchParams }: { searchParams: Promise<{ baru?: string; b?: string; jenis?: string; staf?: string }> }) {
   const sp = await searchParams;
+  const manage = (await getBooks()).filter((b) => b.status === "active" && b.role !== "recorder");
+  const book = manage.find((b) => b.id === sp.b);
+  if (book) return <BookDebtsPage book={book} books={manage} start={sp.baru === "owe" || sp.baru === "lend" ? { side: sp.baru, type: sp.jenis, staff: sp.staf } : undefined} />;
   const today = todayJakarta();
   const [{ assets, ready }, adv, bizDebts, books, pockets, project, profile, limit, me] = await Promise.all([
     getAssets(),
@@ -59,6 +63,8 @@ export default async function TagihanPage({ searchParams }: { searchParams: Prom
         <ArrowLeft className="h-4 w-4" /> Keuangan
       </Link>
       <PageHeader eyebrow="Keuangan" title="Tagihan & Piutang" desc="Cicilan, pinjaman, kartu kredit/paylater, dan uang yang Anda pinjamkan. EClub mengingatkan sebelum jatuh tempo." action={<AskAi mode="coach" q="Buatkan rencana pelunasan tagihan saya: mana yang dilunasi dulu, berapa per bulan, dan kapan perkiraan lunas.">Rencana pelunasan AI</AskAi>} />
+
+      <DebtPills books={manage} active="" />
 
       <p className="mb-3 text-sm text-muted">
         Langganan, pajak, atau dokumen (bukan utang)? Pakai <Link href="/pengingat" className="font-semibold text-brand">Pengingat</Link>.
@@ -161,10 +167,10 @@ export default async function TagihanPage({ searchParams }: { searchParams: Prom
           <h2 className="font-bold text-heading">🏪 Utang usaha saya</h2>
           <p className="mt-0.5 text-xs text-muted">Dibayar dari kas usaha, jadi tidak dihitung sebagai tagihan pribadi.</p>
           {bizDebts.filter((b) => b.members + b.loans > 0).map((b) => (
-            <Link key={b.book_id} href={`/keuangan?b=${b.book_id}`} className="mt-2 flex items-center gap-3 rounded-2xl bg-paper p-3 text-sm hover:bg-gold-soft/40">
+            <Link key={b.book_id} href={`/keuangan/tagihan?b=${b.book_id}`} className="mt-2 flex items-center gap-3 rounded-2xl bg-paper p-3 text-sm hover:bg-gold-soft/40">
               <span className="flex-1">
                 <b className="block text-heading">{b.name} {rupiah(b.members + b.loans)}</b>
-                <span className="text-xs text-muted">{[b.members > 0 ? `Talangan & pinjaman anggota ${rupiah(b.members)}` : "", b.loans > 0 ? `Bank / orang lain ${rupiah(b.loans)}` : ""].filter(Boolean).join(" · ")}</span>
+                <span className="text-xs text-muted">{[b.members > 0 ? `Talangan & pinjaman anggota ${rupiah(b.members)}` : "", b.loans > 0 ? `Supplier, gaji, bank, dan lainnya ${rupiah(b.loans)}` : ""].filter(Boolean).join(" · ")}</span>
               </span>
               <ChevronRight className="h-4 w-4 text-muted" />
             </Link>

@@ -32,7 +32,7 @@ export async function flushBizOutbox(admin: SupabaseClient): Promise<number> {
     const url = r.url ?? "/bisnis";
     if (r.channels.includes("push")) {
       const mine = (subs ?? []).filter((s) => s.user_id === r.user_id);
-      if (mine.length) sent += await sendPushToSubs(admin, mine, { title: r.title, body: (r.body ?? "").slice(0, 180), url, tag: `biz-${r.title.slice(0, 16)}` }).catch(() => 0);
+      if (mine.length) sent += await sendPushToSubs(admin, mine, { title: r.title, body: (r.body ?? "").slice(0, 180), url, tag: `biz-${r.title.slice(0, 80)}` }).catch(() => 0);
     }
     const p = prof.get(r.user_id);
     if (wantWa && r.channels.includes("wa") && p?.whatsapp && p.wa_opt_in) {
