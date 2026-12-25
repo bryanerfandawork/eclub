@@ -61,12 +61,12 @@ export function ProductManager({ products, hpp }: { products: ShopProduct[]; hpp
           })}
         </div>
       )}
-      {edit && <ProductSheet key={edit === "new" ? "new" : edit.id} product={edit === "new" ? null : edit} hpp={hpp} onClose={() => setEdit(null)} />}
+      {edit && <ProductSheet key={edit === "new" ? "new" : edit.id} product={edit === "new" ? null : edit} sections={[...new Set(products.map((p) => p.section).filter((x): x is string => !!x))]} hpp={hpp} onClose={() => setEdit(null)} />}
     </>
   );
 }
 
-function ProductSheet({ product, hpp, onClose }: { product: ShopProduct | null; hpp: Hpp[]; onClose: () => void }) {
+function ProductSheet({ product, sections, hpp, onClose }: { product: ShopProduct | null; sections: string[]; hpp: Hpp[]; onClose: () => void }) {
   const [state, action] = useActionState(saveShopProduct, undefined);
   const [photos, setPhotos] = useState<string[]>(product?.photos ?? []);
   const [link, setLink] = useState(product?.fin_product_id ?? "");
@@ -118,6 +118,11 @@ function ProductSheet({ product, hpp, onClose }: { product: ShopProduct | null; 
           <div>
             <label className="label" htmlFor="pname">Nama produk</label>
             <input id="pname" name="name" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} placeholder="mis. Nasi box ayam bakar" className="input" />
+          </div>
+          <div>
+            <label className="label" htmlFor="section">Kelompok di etalase (opsional)</label>
+            <input id="section" name="section" list="kelompok" maxLength={40} defaultValue={product?.section ?? ""} placeholder="mis. Minuman, Paket hemat, Servis ringan" className="input" />
+            <datalist id="kelompok">{sections.map((x) => <option key={x} value={x} />)}</datalist>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>

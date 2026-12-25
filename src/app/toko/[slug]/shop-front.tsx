@@ -4,12 +4,13 @@ import { useEffect, useMemo, useState } from "react";
 import { BadgeCheck, CheckCircle2, ChevronLeft, ChevronRight, Loader2, Minus, Package, Plus, Search, ShoppingBag, Tag, X } from "lucide-react";
 import { checkMemberCode, placeOrder } from "@/app/actions/shop";
 import { Turnstile } from "@/components/turnstile";
+import { track } from "./shop-extras";
 import { TIER_LABEL, orderWaText, pctLabel, priceAfter, type ShopProduct } from "@/lib/shop";
 
 type ShopInfo = { id: string; slug: string; name: string; whatsapp: string | null; accent: string; published: boolean };
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
 
-export function ShopFront({ shop, products, disc, tier, buyer, isOwner }: { shop: ShopInfo; products: ShopProduct[]; disc: number; tier: string | null; buyer: { name: string; wa: string }; isOwner: boolean }) {
+export function ShopFront({ shop, products, disc, tier, buyer, isOwner, closed }: { shop: ShopInfo; products: ShopProduct[]; disc: number; tier: string | null; buyer: { name: string; wa: string }; isOwner: boolean; /** Pesan bila toko sedang tutup (SQL 133). */ closed?: string | null }) {
   const [cart, setCart] = useState<Record<string, number>>({});
   const [view, setView] = useState<ShopProduct | null>(null);
   const [checkout, setCheckout] = useState(false);
@@ -36,7 +37,10 @@ export function ShopFront({ shop, products, disc, tier, buyer, isOwner }: { shop
   const count = lines.reduce((n, l) => n + l.qty, 0);
   const sub = lines.reduce((n, l) => n + l.p.price * l.qty, 0);
   const total = sub - Math.floor((sub * disc) / 100);
-  const list = useMemo(() => (q ? products.filter((p) => p.name.toLowerCase().includes(q.toLowerCase())) : products), [products, q]);
+  // Kelompok produk / menu (SQL 133), urut sesuai kemunculan pertama.
+  const [sec, setSec] = useState("");
+  const sections = useMemo(() => [...new Set(products.map((p) => p.section).filter((x): x is string => !!x))], [products]);
+  const list = useMemo(() => products.filter((p) => (!q || p.name.toLowerCase().includes(q.toLowerCase())) && (!sec || p.section === sec)), [products, q, sec]);
 
   return (
     <>
@@ -49,6 +53,11 @@ export function ShopFront({ shop, products, disc, tier, buyer, isOwner }: { shop
           </label>
         )}
       </div>
+      {sections.length > 0 && (
+        <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5">
+          {["", ...sections].map((x) => <button key={x} type="button" onClick={() => setSec(x)} aria-pressed={sec === x} className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-semibold ${sec === x ? "text-white" : "border border-line bg-white text-heading"}`} style={sec === x ? { background: shop.accent } : undefined}>{x || "Semua"}</button>)}
+        </div>
+      )}
       {list.length === 0 ? (
         <div className="card mt-4 flex flex-col items-center p-10 text-center text-sm text-muted">
           <Package className="h-10 w-10 text-gold" />
@@ -107,7 +116,7 @@ export function ShopFront({ shop, products, disc, tier, buyer, isOwner }: { shop
       )}
 
       {view && <ProductSheet p={view} disc={disc} accent={shop.accent} qty={cart[view.id] ?? 0} onAdd={(n) => add(view.id, n)} onClose={() => setView(null)} onCheckout={() => { setView(null); setCheckout(true); }} />}
-      {checkout && <Checkout shop={shop} lines={lines} sub={sub} disc={disc} tier={tier} buyer={buyer} isOwner={isOwner} onAdd={add} onClose={() => setCheckout(false)} onDone={() => setCart({})} />}
+      {checkout && <Checkout shop={shop} lines={lines} sub={sub} disc={disc} tier={tier} buyer={buyer} isOwner={isOwner} closed={closed} onAdd={add} onClose={() => setCheckout(false)} onDone={() => setCart({})} />}
     </>
   );
 }
@@ -152,7 +161,7 @@ function ProductSheet({ p, disc, accent, qty, onAdd, onClose, onCheckout }: { p:
   );
 }
 
-function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, onAdd, onClose, onDone }: { shop: ShopInfo; lines: { p: ShopProduct; qty: number }[]; sub: number; disc: number; tier: string | null; buyer: { name: string; wa: string }; isOwner: boolean; onAdd: (id: string, n: number) => void; onClose: () => void; onDone: () => void }) {
+function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, closed, onAdd, onClose, onDone }: { shop: ShopInfo; lines: { p: ShopProduct; qty: number }[]; sub: number; disc: number; tier: string | null; buyer: { name: string; wa: string }; isOwner: boolean; closed?: string | null; onAdd: (id: string, n: number) => void; onClose: () => void; onDone: () => void }) {
   const [name, setName] = useState(buyer.name);
   const [wa, setWa] = useState(buyer.wa);
   const [address, setAddress] = useState("");
@@ -201,6 +210,7 @@ function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, onAdd, onClose
     const url = `https://wa.me/${shop.whatsapp}?text=${encodeURIComponent(text)}`;
     setDone({ code: r.code, url });
     onDone();
+    track(shop.id, "wa");
     window.location.href = url;
   }
   return (
@@ -269,6 +279,7 @@ function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, onAdd, onClose
               <textarea value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Alamat pengiriman (kosongkan bila ambil sendiri)" rows={2} maxLength={400} className="input" />
               <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Catatan untuk penjual (opsional)" maxLength={400} className="input" />
             </div>
+            {closed && <p className="mt-3 rounded-xl bg-gold-soft/60 px-3 py-2 text-sm text-brand-deep">🕘 {closed} Pesanan tetap bisa dikirim sekarang dan dibalas saat toko buka.</p>}
             <Turnstile resetOn={tries} onToken={setCaptcha} className="mt-3" />
             {err && <p className="mt-3 rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">{err}</p>}
             {isOwner && <p className="mt-3 text-xs text-muted">Anda pemilik toko ini. Pesanan uji coba tetap tercatat di Bisnisku dan bisa dihapus.</p>}

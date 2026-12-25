@@ -5,6 +5,7 @@ import { BizPitch } from "@/components/shop/biz-pitch";
 import { NeedSql } from "@/components/shop/need-sql";
 import { getAccount, isAdmin } from "@/lib/plans";
 import { bizV2Ready, canShop, getCustomers, getMyShop } from "@/lib/shop-server";
+import { SITE } from "@/lib/share";
 import { NoAccess } from "@/components/shop/no-access";
 import { getBooks, getPockets } from "@/lib/finance-server";
 import { Pos } from "./pos";
@@ -33,7 +34,7 @@ export default async function KasirPage({ searchParams }: { searchParams: Promis
         <Link href="/kartu" className="hidden text-xs font-semibold text-muted hover:text-brand sm:flex sm:items-center sm:gap-1"><QrCode className="h-4 w-4" /> Pembeli member? Pindai kartunya</Link>
       </div>
       <Pos
-        shop={{ name: shop.name, disc_free: shop.disc_free, disc_plus: shop.disc_plus, disc_pro: shop.disc_pro, whatsapp: shop.whatsapp }}
+        shop={{ name: shop.name, reviewUrl: shop.published && shop.profile !== undefined ? `${SITE}/toko/${shop.slug}` : null, disc_free: shop.disc_free, disc_plus: shop.disc_plus, disc_pro: shop.disc_pro, whatsapp: shop.whatsapp }}
         products={products}
         customers={customers ?? []}
         pockets={opts}

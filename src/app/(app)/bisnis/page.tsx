@@ -11,6 +11,7 @@ import { shopOptions } from "@/lib/shop-options";
 import { SITE } from "@/lib/share";
 import { rupiah, todayJakarta } from "@/lib/format";
 import { STATUS, lowStock, themeOf } from "@/lib/shop";
+import { normProfile } from "@/lib/shop-profile";
 import { togglePublish } from "@/app/actions/shop";
 import { ShopForm } from "./toko/shop-form";
 
@@ -100,6 +101,7 @@ export default async function BisnisPage() {
   const shareText = `Halo! Sekarang ${shop.name} punya etalase online 🛍️ Lihat produk & pesan langsung di sini: ${link}`;
   const steps = [
     { done: !!shop.logo_url, label: "Pasang logo", href: "/bisnis/toko" },
+    { done: !!normProfile(shop.profile).hours, label: "Atur jam buka", href: "/bisnis/toko#jam" },
     { done: products.length >= 3, label: `Tambah minimal 3 produk (${products.length}/3)`, href: "/bisnis/produk" },
     { done: products.some((p) => p.photos.length > 0), label: "Beri foto produk", href: "/bisnis/produk" },
     { done: products.length > 0 && products.every((p) => Number(p.cost ?? 0) > 0), label: "Isi modal per produk (untuk laporan laba)", href: "/bisnis/produk" },
@@ -208,7 +210,7 @@ export default async function BisnisPage() {
         {[
           { icon: Receipt, label: "Pesanan baru", value: String(fresh.length), href: "/bisnis/pesanan", tone: fresh.length ? "text-brand" : "text-heading" },
           { icon: TrendingUp, label: "Omzet bulan ini", value: rupiah(sales.total), href: "/bisnis/laporan", tone: "text-success" },
-          { icon: Eye, label: "Kunjungan etalase", value: shop.views.toLocaleString("id-ID"), href: `/toko/${shop.slug}`, tone: "text-heading" },
+          { icon: Eye, label: "Kunjungan etalase", value: shop.views.toLocaleString("id-ID"), href: "/bisnis/toko?t=performa", tone: "text-heading" },
           { icon: Package, label: "Produk aktif", value: String(products.filter((p) => p.available).length), href: "/bisnis/produk", tone: "text-heading" },
         ].map((s) => (
           <Link key={s.label} href={s.href} className="card p-4 transition hover:-translate-y-0.5 hover:shadow-lift">

@@ -22,7 +22,7 @@ export function Pos({
   initialMember,
   operatorNote,
 }: {
-  shop: { name: string; disc_free: number; disc_plus: number; disc_pro: number; whatsapp: string | null };
+  shop: { name: string; /** Halaman etalase untuk link ulasan di struk (SQL 133). */ reviewUrl?: string | null; disc_free: number; disc_plus: number; disc_pro: number; whatsapp: string | null };
   products: ShopProduct[];
   customers: ShopCustomer[];
   pockets: Pocket[];
@@ -469,10 +469,10 @@ function PaySheet({ total, pockets, defaultPocket, operatorNote, custName, onClo
   );
 }
 
-function Receipt({ shop, done, onNew }: { shop: { name: string }; done: PosResult & { items: Line[]; at: string; paidAmt: number | null; member: PosMember | null; cust: { name: string; wa: string } | null }; onNew: () => void }) {
+function Receipt({ shop, done, onNew }: { shop: { name: string; reviewUrl?: string | null }; done: PosResult & { items: Line[]; at: string; paidAmt: number | null; member: PosMember | null; cust: { name: string; wa: string } | null }; onNew: () => void }) {
   const memberDisc = done.member ? Math.floor(((done.subtotal ?? 0) * (done.discountPct ?? 0)) / 100) : 0;
   const extra = Math.max(0, (done.discount ?? 0) - memberDisc);
-  const text = receiptText({ shop: shop.name, code: done.code ?? "", date: done.at, items: done.items.map((l) => ({ ...l, id: l.id ?? "" })), subtotal: done.subtotal ?? 0, discountPct: done.discountPct ?? 0, memberDisc, extra, total: done.total ?? 0, paid: done.paidAmt, pocket: done.pocket, member: done.member?.member_no, left: done.left });
+  const text = receiptText({ shop: shop.name, code: done.code ?? "", date: done.at, items: done.items.map((l) => ({ ...l, id: l.id ?? "" })), subtotal: done.subtotal ?? 0, discountPct: done.discountPct ?? 0, memberDisc, extra, total: done.total ?? 0, paid: done.paidAmt, pocket: done.pocket, member: done.member?.member_no, left: done.left, review: shop.reviewUrl && done.code ? `${shop.reviewUrl}?ulasan=${done.code}#ulasan` : null });
   const wa = (done.cust?.wa ?? "").replace(/\D/g, "").replace(/^0/, "62");
   return (
     <div className="mx-auto max-w-md">

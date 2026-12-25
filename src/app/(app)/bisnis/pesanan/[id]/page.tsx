@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { voidOrder } from "@/app/actions/bisnis";
 import { notFound } from "next/navigation";
-import { ArrowLeft, BadgeCheck, ClipboardList, MapPin, MessageCircle, Wallet } from "lucide-react";
+import { ArrowLeft, BadgeCheck, ClipboardList, MapPin, MessageCircle, Star, Wallet } from "lucide-react";
 import { canShop, getMyShop, getOrder } from "@/lib/shop-server";
+import { SITE } from "@/lib/share";
+import { CopyButton } from "@/components/agenda/copy-button";
 import { NoAccess } from "@/components/shop/no-access";
 import { shopOptions } from "@/lib/shop-options";
-import { STATUS, STATUS_FLOW, TIER_LABEL, normWa } from "@/lib/shop";
+import { STATUS, STATUS_FLOW, TIER_LABEL, normWa, reviewPath } from "@/lib/shop";
 import { rupiah, todayJakarta } from "@/lib/format";
 import { deleteOrder, orderToTask, setOrderStatus } from "@/app/actions/shop";
 import { OrderEditor } from "./order-editor";
@@ -28,6 +30,9 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const owed = Number(debt?.principal ?? 0);
   const wa = normWa(order.buyer_wa);
   const waText = `Halo ${order.buyer_name}, terima kasih sudah memesan di ${shop.name} 🙏\nPesanan #${order.code} (total ${rupiah(order.total)}) sedang kami ${order.status === "sent" ? "kirim" : "proses"}.`;
+  // Link ulasan (SQL 133): hanya pesanan selesai di etalase yang tayang.
+  const reviewUrl = done && shop.published && shop.profile !== undefined ? `${SITE}${reviewPath(shop.slug, order.code)}` : null;
+  const askText = `Halo ${order.buyer_name}, terima kasih sudah belanja di ${shop.name} 🙏\nBoleh minta waktu sebentar untuk memberi bintang? ${reviewUrl}`;
   const pocketName = opts.pockets.find((p) => p.id === order.pocket_id)?.label;
   return (
     <>
@@ -85,6 +90,16 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                   <p className="font-bold text-heading">🧾 Belum dibayar {rupiah(left)}</p>
                   <ReceivePay debtId={debt.id} orderId={order.id} left={left} pockets={opts.pockets} defPocket={shop.pocket_id} owner={access.owner} today={todayJakarta()} />
                   {access.owner && <Link href={`/keuangan/tagihan?b=${debt.book_id}`} className="mt-2 inline-block text-xs font-semibold text-brand">Buka Tagihan &amp; Piutang</Link>}
+                </div>
+              )}
+              {reviewUrl && (
+                <div className="mt-3 rounded-2xl bg-gold-soft/40 p-3">
+                  <p className="flex items-center gap-1.5 font-bold text-heading"><Star className="h-4 w-4 text-gold" /> Minta ulasan pembeli</p>
+                  <p className="mt-0.5 text-xs text-muted">Bintang dari pembeli tampil di etalase Anda.</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <a href={`https://wa.me/${wa ?? ""}?text=${encodeURIComponent(askText)}`} target="_blank" rel="noopener noreferrer" className="btn px-3 py-2 text-sm text-white" style={{ background: "#25D366" }}><MessageCircle className="h-4 w-4" /> Kirim lewat WhatsApp</a>
+                    <CopyButton text={reviewUrl} label="Salin link" />
+                  </div>
                 </div>
               )}
               {order.tx_id && access.owner && <Link href="/keuangan" className="mt-3 inline-block font-semibold text-brand">Lihat di Keuangan →</Link>}
