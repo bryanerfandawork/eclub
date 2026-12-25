@@ -4,6 +4,7 @@
  * karena pemilik bisa menulis kolom itu langsung.
  */
 import { REGENCIES, regencyName } from "./regions";
+import { cleanLink } from "./safe-path";
 import { SHOP_CATEGORIES, type Shop, type ShopProduct } from "./shop";
 
 // ---------------------------------------------------------------------------
@@ -182,6 +183,19 @@ export const MAX_FAQ = 10;
 export const MAX_AREA = 20;
 /** Kode khusus "melayani seluruh Indonesia". */
 export const AREA_ALL = "ID";
+
+/** Hanya link milik Google (Maps, g.page, share.google), supaya tombol "di Google" tidak bisa diarahkan ke situs lain. */
+export function googleLink(v: unknown): string {
+  // Tombol Bagikan di HP sering menyalin nama toko + link, jadi ambil link-nya saja.
+  const text = typeof v === "string" ? v : "";
+  const href = cleanLink(text.match(/https?:\/\/\S+/i)?.[0] ?? text, 500);
+  try {
+    const u = new URL(href);
+    return /^(([a-z0-9-]+\.)*google\.(com|co\.id|co\.[a-z]{2}|com\.[a-z]{2}|[a-z]{2})|g\.page|([a-z0-9-]+\.)*goo\.gl|share\.google|g\.co)$/.test(u.hostname) && !u.username && !u.port ? u.href : "";
+  } catch {
+    return "";
+  }
+}
 
 const uniq = (a: string[]) => [...new Set(a)];
 const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);

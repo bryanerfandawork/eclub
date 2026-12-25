@@ -14,7 +14,10 @@ export default async function EtalasePage({ searchParams }: { searchParams: Prom
   const openOnly = buka === "1";
   const term = q.trim().slice(0, 40);
   // Kategori dicek di sini supaya kategori tambahan (SQL 133) ikut; "Buka sekarang" mengikuti zona waktu tiap toko.
-  const all = (await listShops({ limit: 200 })).filter((s) => {
+  const live = await listShops({ limit: 200 });
+  // Hanya kategori yang ada tokonya, supaya daftarnya pendek dan tidak ada yang kosong.
+  const used = new Set([k, ...live.flatMap((s) => [s.category, ...normProfile(s.profile).cats])]);
+  const all = live.filter((s) => {
     const p = normProfile(s.profile);
     return (!k || s.category === k || p.cats.includes(k)) && (!openOnly || (!!p.hours && openState(p.hours, s.province).open === true));
   });
@@ -63,7 +66,7 @@ export default async function EtalasePage({ searchParams }: { searchParams: Prom
         <div className="no-scrollbar flex gap-2 overflow-x-auto">
           <Link href={href("")} className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition ${!k ? "bg-heading text-white shadow-soft" : "border border-line bg-white text-muted hover:text-heading"}`}>✨ Semua</Link>
           <Link href={href(k, !openOnly)} aria-pressed={openOnly} className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition ${openOnly ? "bg-success text-white shadow-soft" : "border border-line bg-white text-muted hover:text-heading"}`}>🟢 Buka sekarang</Link>
-          {SHOP_CATEGORIES.map((c) => (
+          {SHOP_CATEGORIES.filter((c) => used.has(c.key)).map((c) => (
             <Link key={c.key} href={href(c.key)} className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition ${k === c.key ? "bg-heading text-white shadow-soft" : "border border-line bg-white text-muted hover:text-heading"}`}>{c.emoji} {c.label}</Link>
           ))}
         </div>

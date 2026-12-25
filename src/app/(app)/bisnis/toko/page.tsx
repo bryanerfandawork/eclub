@@ -21,6 +21,7 @@ import { ShopForm } from "./shop-form";
 import { InfoForm } from "./info-form";
 import { Gallery } from "./gallery";
 import { Posts } from "./posts";
+import { GoogleReview } from "./google-review";
 import { Reviews } from "./reviews";
 
 export const metadata = { title: "Pengaturan Toko" };
@@ -113,6 +114,7 @@ export default async function TokoPage({ searchParams }: { searchParams: Promise
         <>
           {reviews.some((r) => !r.hidden) && <Summary list={reviews.filter((r) => !r.hidden).map((r) => r.rating)} />}
           <Reviews reviews={reviews} ai={ai} />
+          <GoogleReview key={shop.id} maps={shop.maps_url ?? ""} />
         </>
       ) : (
         <Performance stats={stats} from={from} today={today} url={url} name={shop.name} published={shop.published} />

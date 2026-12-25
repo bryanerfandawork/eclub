@@ -1,3 +1,4 @@
+import { categoryInfo } from "./shop";
 /**
  * Bisnis terhubung penuh (SQL 107): tipe & hitungan yang dipakai di server maupun browser.
  * Semua hitungan pajak, zakat, pembagian laba, dan perizinan di sini adalah USULAN/PERKIRAAN,
@@ -219,7 +220,7 @@ const BY_CAT: Record<string, string[]> = {
 };
 export const PERMIT_NOTE = "Panduan umum perizinan di Indonesia per kategori usaha. Kebutuhan pasti tergantung produk, KBLI, dan daerah Anda. Bukan pengganti konsultan hukum.";
 export function permitsFor(category: string, form: string): Permit[] {
-  const keys = BY_CAT[category] ?? BY_CAT.lainnya;
+  const keys = BY_CAT[category] ?? BY_CAT[categoryInfo(category).like ?? "lainnya"];
   return keys.filter((k) => !(k === "legal" && form !== "perorangan")).map((k) => P[k]);
 }
 export type PermitState = Record<string, { done?: boolean; no?: string }>;
