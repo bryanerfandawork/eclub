@@ -94,6 +94,7 @@ export const BACKUP_PARTS: BackupPart[] = [
       { table: "ws_repeats", sheet: "Tugas Rutin", by: [WS()], users: ["assignee_id", "created_by"] },
       { table: "ws_tasks", sheet: "Tugas", by: [WS()], users: ["assignee_id", "created_by", "helpers", "submitted_by", "reviewed_by", "started_by", "acc_edited_by", "delete_requested_by"], order: "created_at" },
       { table: "ws_task_items", sheet: "Checklist & Bukti", by: [WS()], users: ["assignee_id", "proof_by", "outcome_by"], order: "sort" },
+      { table: "ws_item_carry", sheet: "Poin Rutin Dibawa ke Hari Berikutnya", by: [WS()], users: ["assignee_id"], order: "carried_from" },
       { table: "ws_task_reports", sheet: "Laporan Belum Selesai", by: [WS()], users: ["user_id", "decided_by"], order: "created_at", noRestore: true },
       { table: "ws_followups", sheet: "Tindak Lanjut", by: [WS()], users: ["assignee_id", "created_by", "done_by"], order: "created_at" },
       { table: "ws_notices", sheet: "Pengumuman", by: [WS()], users: ["created_by"], hide: ["photo_path"], order: "created_at", noRestore: true },
@@ -132,6 +133,7 @@ export const BACKUP_PARTS: BackupPart[] = [
       { table: "habit_logs", sheet: "Centang Kebiasaan", by: [{ own: "user_id" }], order: "log_date" },
       { table: "reminders", sheet: "Pengingat", by: [{ own: "user_id" }], order: "due_date" },
       { table: "reminder_logs", sheet: "Riwayat Pengingat", by: [{ own: "user_id" }], order: "created_at" },
+      { table: "reminder_places", sheet: "Lokasi Waktu Sholat", by: [{ own: "user_id" }] },
       { table: "challenges", sheet: "Tantangan", by: [{ own: "user_id" }], order: "created_at" },
       { table: "challenge_logs", sheet: "Laporan Tantangan", by: [{ own: "user_id" }], order: "log_date" },
       { table: "gratitude_entries", sheet: "Syukur", by: [{ own: "user_id" }], order: "created_at" },
@@ -142,11 +144,12 @@ export const BACKUP_PARTS: BackupPart[] = [
     key: "bisnis",
     title: "Bisnisku",
     emoji: "🏪",
-    desc: "Bisnis, etalase, produk & stok, bahan & produksi, pelanggan, penjualan, operator, penggajian & slip",
+    desc: "Bisnis, etalase, produk & stok, bahan & produksi, pelanggan, penjualan, operator & tim, jadwal shift, penggajian & slip (khusus pemilik bisnis)",
     file: "05 Bisnisku",
     tables: [
       { table: "shops", sheet: "Bisnis", by: [{ own: "owner_id" }], order: "created_at" },
       { table: "shop_operators", sheet: "Operator", by: [{ in: "shop_id", of: "shops" }], users: ["user_id"] },
+      { table: "shop_crew", sheet: "Tim Bisnis", by: [{ in: "shop_id", of: "shops" }], users: ["user_id"], order: "created_at" },
       { table: "shop_products", sheet: "Produk & Stok", by: [{ in: "shop_id", of: "shops" }], order: "created_at" },
       { table: "shop_posts", sheet: "Kabar & Promo Toko", by: [{ in: "shop_id", of: "shops" }], order: "created_at" },
       { table: "shop_reviews", sheet: "Ulasan Pembeli", by: [{ in: "shop_id", of: "shops" }], order: "created_at", noRestore: true },
@@ -154,8 +157,9 @@ export const BACKUP_PARTS: BackupPart[] = [
       { table: "shop_customers", sheet: "Pelanggan", by: [{ in: "shop_id", of: "shops" }], users: ["member_id"], order: "created_at" },
       { table: "shop_orders", sheet: "Penjualan", by: [{ in: "shop_id", of: "shops" }], users: ["buyer_id", "code_member_id", "cashier_id"], order: "created_at" },
       { table: "shop_stock_moves", sheet: "Mutasi Stok", by: [{ in: "shop_id", of: "shops" }], order: "created_at" },
-      { table: "shop_shift_plans", sheet: "Jadwal Shift", by: [{ in: "shop_id", of: "shops" }], order: "created_at", noRestore: true },
-      { table: "shop_shift_people", sheet: "Orang per Shift", by: [{ in: "plan_id", of: "shop_shift_plans" }], users: ["user_id"], noRestore: true },
+      { table: "shop_shift_plans", sheet: "Jadwal Shift", by: [{ in: "shop_id", of: "shops" }], order: "created_at" },
+      { table: "shop_shift_people", sheet: "Orang per Shift", by: [{ in: "plan_id", of: "shop_shift_plans" }], users: ["user_id"] },
+      { table: "shop_shift_days", sheet: "Jadwal Shift per Hari", by: [{ in: "plan_id", of: "shop_shift_plans" }], users: ["user_id"], order: "day" },
       { table: "shop_shifts", sheet: "Riwayat Shift", by: [{ in: "shop_id", of: "shops" }], users: ["user_id"], order: "started_at", hide: ["summary"], noRestore: true },
       { table: "shop_shift_cash", sheet: "Uang Laci", by: [{ in: "shop_id", of: "shops" }], order: "created_at", noRestore: true },
       { table: "shop_pay_methods", sheet: "Cara Bayar", by: [{ in: "shop_id", of: "shops" }], order: "sort", noRestore: true },
@@ -203,6 +207,8 @@ export const PART_KEYS = BACKUP_PARTS.map((p) => p.key);
 export const partOf = (k: string) => BACKUP_PARTS.find((p) => p.key === k);
 export const tableSpec = (t: string) => BACKUP_PARTS.flatMap((p) => p.tables).find((x) => x.table === t);
 /** Urutan pemulihan lintas bagian: mimpi -> keuangan -> aktivitas -> harian -> bisnis -> diary -> linimasa. */
+/** Tabel Bisnis dipulihkan lewat jalur khusus pemilik (SQL 139). */
+export const SHOP_TABLES = new Set(BACKUP_PARTS.find((p) => p.key === "bisnis")?.tables.map((t) => t.table) ?? []);
 export const RESTORE_ORDER = BACKUP_PARTS.filter((p) => p.key !== "bukti").flatMap((p) => p.tables.filter((t) => !t.noRestore).map((t) => t.table));
 
 /** Bawaan pilihan backup (semua). */

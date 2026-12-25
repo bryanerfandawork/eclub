@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BarChart3, Boxes, Clock, Factory, Landmark, QrCode, ScanLine, ShieldCheck, Star, Store, Wallet, Users } from "lucide-react";
+import { ArrowRight, BarChart3, Boxes, Clock, Factory, Images, Landmark, QrCode, ScanLine, ShieldCheck, Star, Store, Wallet, Users } from "lucide-react";
 import { ShopCard } from "@/components/shop/shop-card";
 import { listProducts, listShops } from "@/lib/shop-server";
 
@@ -34,6 +34,7 @@ export async function EtalaseSection() {
                 [ScanLine, "Kasir di HP, 3 langkah selesai. Nota berlogo usaha Anda ke WhatsApp atau printer Bluetooth", "Plus"],
                 [ShieldCheck, "Semua penjualan terekam. Kasir mau ubah atau batal? Harus Anda ACC dulu", "Plus"],
                 [Clock, "Baru: shift tim. Siapa bertugas, jualannya berapa, uang lacinya pas atau tidak", "Plus"],
+                [Images, "Baru: unggah puluhan produk sekaligus dari foto. Ukuran Anak S sampai XXL, warna, atau rasa tinggal ketuk, stok dihitung per varian", "Plus"],
                 [Boxes, "Stok, harga jual & untung per produk, bertambah sendiri dari produksi", "Plus"],
                 [Landmark, "Perkiraan pajak, usulan zakat & bagi laba sekali klik, checklist izin (NIB, halal, PIRT, BPOM)", "Plus"],
                 [Store, "Etalase online sendiri, pesanan masuk ke WhatsApp tanpa komisi", "Plus"],

@@ -525,6 +525,12 @@ export const GUIDE: GuideArticle[] = [
     kw: "toko usaha bisnis produk jualan umkm",
   },
   {
+    id: "produk-varian", section: "bisnis", title: "Ukuran, varian & unggah banyak produk", plan: "mix", href: "/bisnis/produk",
+    summary: "Satu produk bisa punya banyak ukuran, warna, atau rasa. Banyak produk bisa diunggah sekaligus. Perlu Plus, tulisan otomatis dari foto perlu Pro AI.",
+    steps: ["Bisnisku › Produk › Tambah produk. Pilih jenis produknya, mis. Pakaian, lalu ketuk ukuran yang dijual. Boleh menambah pilihan buatan sendiri.", "Harga dan stok bisa diisi sama untuk semua varian, atau berbeda tiap varian.", "Ada diskon? Isi Harga awal, lalu pilih isi harga setelah diskon atau persennya. Yang satu lagi dihitung sendiri.", "Kategori: ketuk kolomnya untuk melihat kategori yang sudah ada. Produk yang belum punya kategori bisa dirapikan sekaligus di halaman Produk.", "Banyak produk: Produk › Unggah banyak. Pilih fotonya atau tempel daftar dari Excel, isi harga dan kategori, lalu simpan semua. Drafnya tersimpan di HP Anda.", "Pro AI: tekan Tulis nama & deskripsi dari foto, lalu periksa hasilnya. 1 foto = 1 kredit.", "Di Kasir dan Etalase, ketuk produknya lalu pilih ukurannya."],
+    kw: "ukuran varian warna rasa size baju kaos jersey sepatu xxl anak kategori kelompok bulk massal upload unggah banyak excel diskon harga awal harga coret persen foto deskripsi ai",
+  },
+  {
     id: "profil-toko", section: "bisnis", title: "Profil toko: jam buka, galeri, kabar & ulasan", plan: "mix", href: "/bisnis/toko",
     summary: "Buat etalase Anda selengkap profil toko di peta online. Pembeli langsung tahu toko buka atau tutup, melihat foto, promo, dan ulasan.",
     steps: ["Bisnisku › Pengaturan toko › Utama › Jam buka: nyalakan hari yang buka, pilih jamnya. Bisa ada istirahat, 24 jam, atau tanggal khusus seperti Lebaran.", "Mau mengatur gambar? Tekan Atur zoom, geser fotonya, lalu Pakai foto ini.", "Info lengkap: centang fasilitas dan cara bayar, isi area layanan dan tanya jawab.", "Galeri dan Kabar & promo: tambah foto toko, tulis promo dengan tanggal berakhirnya.", "Pesanan selesai › Minta ulasan. Pembeli menulis ulasan memakai kode pesanannya, Anda bisa membalas.", "Punya ulasan di Google? Tab Ulasan › Ulasan di Google: tempel link Google Maps toko Anda. Tombolnya muncul di halaman toko.", "Performa & QR: lihat berapa orang yang melihat, lalu cetak QR toko.", "Mengisi profil = Plus. Melihat toko dan menulis ulasan = gratis. Pro AI: cerita, kabar, dan balasan ulasan dibantu AI."],
@@ -650,7 +656,7 @@ export const GUIDE: GuideArticle[] = [
   },
   {
     id: "backup", section: "akun", title: "Backup & Restore ke Google Drive", plan: "mix", href: "/backup",
-    summary: "Semua data (Aktivitas, Keuangan, Mimpi, Diary, bukti) tersimpan sebagai Excel rapi di Google Drive Anda dan bisa dipulihkan. Backup manual gratis; backup otomatis untuk Plus & Pro AI.",
+    summary: "Semua data (Aktivitas, Keuangan, Mimpi, Bisnis, Diary, bukti) tersimpan sebagai Excel rapi di Google Drive Anda dan bisa dipulihkan. Backup manual gratis; backup otomatis untuk Plus & Pro AI.",
     steps: [
       "Buka Profil › Backup & Restore.",
       "Centang yang mau disimpan, lalu tekan Backup ke Google Drive dan izinkan Google (sekali).",
@@ -658,6 +664,7 @@ export const GUIDE: GuideArticle[] = [
       "Lihat kapan terakhir backup dan tekan Lihat folder backup untuk membukanya.",
       "Plus & Pro AI: tekan Hubungkan Google Drive, lalu pilih Setiap hari, minggu, bulan, atau Pilih sendiri. Backup berjalan dini hari.",
       "Memulihkan: tekan Cari backup saya, pilih backup, centang bagiannya, lalu Pulihkan. Anggota tim dan mention tugas ikut kembali selama orangnya masih punya akun. Data yang masih ada tidak ditimpa.",
+      "Bisnisku (produk, stok, penjualan, pelanggan, tim, shift, gaji) hanya bisa di-backup dan dipulihkan oleh pemilik bisnis. Pemulihan tidak membuat transaksi, stok, atau uang tercatat dobel.",
       "Aturan simpan: selama berlangganan semua catatan aman. Akun Gratis atau langganan yang berhenti: catatan lebih dari 6 bulan dihapus setiap tanggal 1 setelah pengingat 30, 7, dan 1 hari sebelumnya. Akun tidak dibuka 12 bulan dihapus (email dulu).",
     ],
     kw: "backup cadangan simpan excel drive google restore pulihkan kembalikan data hapus dihapus aman ekspor unduh export",

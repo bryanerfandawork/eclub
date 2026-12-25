@@ -836,3 +836,12 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 ## Kategori toko & ulasan Google (25 Des 2026, v0.52.1, tanpa SQL)
 - Shop categories live in `CATEGORY_GROUPS` (`src/lib/shop.ts`). Keys are stored in `shops.category` and `shops.profile.cats`: add new ones, never rename or remove a key. `like` points to the parent category for the permit checklist.
 - Google reviews are one link button only (`shops.maps_url`, checked by `googleLink`). Ridha chose this simple version (25 Dec): no Places API, never copy or store Google review text.
+
+## Varian produk & unggah banyak produk (25 Des 2026, v0.54.0, SQL 138_varian_produk)
+- Tiap varian = baris `shop_products` sendiri (`parent_id`); induk (`has_variants`) hanya tampilan, tidak punya stok dan tidak bisa dijual. Nama, kategori, satuan, dan tampil/tidaknya varian mengikuti induk lewat trigger `shop_variant_follow` / `shop_variant_push`. Jangan mengubah varian langsung: simpan lewat `shop_variants_save`.
+- `getMyShop()`: `products` = yang bisa dijual (produk biasa + varian), `catalog` = kartu (varian menempel di `variants`). Pakai `products` untuk Kasir, stok, laporan; `catalog` untuk tampilan.
+- `price` selalu yang dibayar pembeli. `compare_price` = "Harga awal" (kosong bila tidak diskon). Jangan pakai istilah "harga coret" untuk produk (Ridha: ambigu).
+- Stok di formulir disimpan sebagai selisih (`stock` dibanding `was`), jadi penjualan selama formulir terbuka tidak hilang.
+- Preset jenis produk: `src/lib/variants.ts`. Kategori produk hanya lewat `components/shop/section-picker.tsx`, jangan `<datalist>` (panahnya tidak bisa dibuka di Android bila kolomnya terisi).
+- Etalase tamu sempat gagal terbaca sejak SQL 098: policy memanggil `shop_can`, tetapi `anon` tidak diberi izin. Kalau policy tabel publik memakai fungsi baru, beri `grant execute` ke `anon` juga.
+- Paket: Gratis lihat contoh, Plus semua varian + unggah banyak, Pro AI tulis dari foto (`/api/ai/produk`, 1 kredit). Next SQL = 140.

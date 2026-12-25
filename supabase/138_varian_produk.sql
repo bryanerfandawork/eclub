@@ -36,6 +36,8 @@ begin
   if new.parent_id is null then return new; end if;
   select * into p from public.shop_products where id = new.parent_id;
   if p.id is null then return new; end if; -- ditolak oleh foreign key
+  -- Pemulihan backup: induknya sekarang produk biasa (variannya sudah dihapus pemilik), jadi varian lama dilewati.
+  if tg_op = 'INSERT' and not p.has_variants then return null; end if;
   if p.shop_id <> new.shop_id or p.owner_id <> new.owner_id or p.parent_id is not null then raise exception 'Produk induk varian tidak cocok'; end if;
   v_label := left(array_to_string(new.variant_values, ' / '), 60);
   if v_label = '' then raise exception 'Nama varian belum diisi'; end if;
@@ -121,8 +123,9 @@ begin
     if cardinality(v_vals) <> jsonb_array_length(v_opts) or '' = any (v_vals) then raise exception 'Isi varian baris % belum lengkap', v_n; end if;
     if exists (select 1 from public.shop_products x where x.parent_id = pr.id and x.id = any (v_keep) and x.variant_values = v_vals) then raise exception 'Varian % tertulis dua kali', array_to_string(v_vals, ' / '); end if;
     v_price := greatest(0, least(99999999999, coalesce((r ->> 'price')::bigint, pr.price)));
-    v_cmp := least(99999999999, (r ->> 'compare')::bigint);
-    if v_cmp <= v_price then v_cmp := null; end if;
+    -- least() mengabaikan null, jadi batas atasnya dicek terpisah.
+    v_cmp := (r ->> 'compare')::bigint;
+    if v_cmp <= v_price or v_cmp > 99999999999 then v_cmp := null; end if;
     v := null;
     if coalesce(r ->> 'id', '') <> '' then select * into v from public.shop_products where id = (r ->> 'id')::uuid and parent_id = pr.id; end if;
     v_new := case when v_track and coalesce(r ->> 'stock', '') <> '' then greatest(-999999, least(999999, round((r ->> 'stock')::numeric, 2))) end;

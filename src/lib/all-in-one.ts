@@ -103,6 +103,8 @@ export const ALL_IN_ONE: AioGroup[] = [
     title: "Usaha (Bisnisku)",
     replaces: "Aplikasi kasir, stok, produksi, toko online, gaji & konsultan usaha",
     items: [
+      { name: "Produk lengkap ukuran, warna & rasa, unggah banyak sekaligus", tier: "Plus" },
+      { name: "Nama & deskripsi produk ditulis AI dari foto", tier: "Pro AI", ai: true },
       { name: "Kasir di HP: semua cara bayar, nota WA & printer Bluetooth", tier: "Plus" },
       { name: "Shift tim: jadwal, jam kerja & uang laci", feature: "shop_shift" },
       { name: "Stok & modal (inventory)", tier: "Plus" },
@@ -138,7 +140,7 @@ export const ALL_IN_ONE: AioGroup[] = [
     title: "Data aman & milik Anda",
     replaces: "Hard disk & file Excel cadangan",
     items: [
-      { name: "Backup ke Google Drive Anda: Excel rapi per fitur, link bukti ikut" },
+      { name: "Backup ke Google Drive Anda: Excel rapi per fitur (termasuk Bisnis), link bukti ikut" },
       { name: "Backup otomatis harian, mingguan, bulanan, atau pilih sendiri", feature: "backup_auto" },
       { name: "Pulihkan sekali tekan, anggota & mention tugas ikut kembali" },
     ],

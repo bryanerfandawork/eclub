@@ -5,6 +5,18 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.54.0 - 2026-12-25
+- Varian produk (Ridha): pilihan sesuai jenis produk (pakaian Anak S sampai XXL, sepatu, makanan, minuman, kosmetik, jasa, dll) atau buatan sendiri, maksimal 3 pilihan dan 100 varian. SQL `138_varian_produk.sql`: tiap varian = baris `shop_products` sendiri (`parent_id`), jadi stok, Kasir, belanja, resep, pesanan, dan laporan otomatis per varian. Simpan lewat `shop_variants_save`.
+- Unggah banyak produk (`/bisnis/produk/massal`): pilih banyak foto atau tempel daftar dari Excel, isi sekaligus, draf tersimpan di HP. Plus & Pro AI. Pro AI: nama, deskripsi, dan kategori ditulis dari foto (`/api/ai/produk`, 1 kredit).
+- Kategori produk: panah selalu bisa dibuka, ada saran dan peringatan nama mirip, produk tanpa kategori bisa dirapikan sekaligus (`section-picker.tsx`, `setProductSection`).
+- "Harga coret" di produk diganti "Harga awal" + diskon (isi harga jadi atau persen). Harga yang dibayar pembeli untuk produk lama tidak berubah.
+- Perbaikan: pengunjung yang belum masuk tidak bisa membaca etalase sejak SQL 098 (izin fungsi `shop_can`), diperbaiki di SQL 138.
+
+## 0.53.0 - 2026-12-25
+- Backup & restore ikut semua fitur baru (Ridha): `shop_crew`, `shop_shift_days`, `ws_item_carry`, `reminder_places` masuk `backup-spec.ts`; jadwal shift (`shop_shift_plans/people/days`) kini ikut dipulihkan. Riwayat shift, uang laci, pembayaran, cara bayar tetap hanya di Excel.
+- SQL `139_backup_semua.sql`: restore lewat RPC `backup_restore_rows` (security invoker, RLS tetap) dan `backup_restore_shop` (security definer, hanya baris bisnis milik `auth.uid()`; sebelumnya penjualan, mutasi stok, operator, gaji gagal dipulihkan karena tidak ada policy insert). Kolom diambil dari baris backup (`backup_cols`), `on conflict do nothing`.
+- Anti dobel: `eclub.restoring` + `eclub.fin_quiet` saat restore (tanpa notifikasi buku, Linimasa, momen otomatis); catatan uang sebelum batas pembersihan terakhir (`retention_log` data_purge) tidak dipulihkan karena sudah jadi "saldo awal". Stok produk dipulihkan apa adanya; mutasi stok & penjualan hanya riwayat. Sebelum SQL 139 jalan, route kembali ke upsert lama.
+
 ## 0.52.1 - 2026-12-25
 - Kategori toko diperluas menjadi 45 dalam 8 kelompok (Ridha, tanpa SQL): `CATEGORY_GROUPS` di `src/lib/shop.ts`. Semua kunci lama tetap; "Fashion & hijab" tampil sebagai "Fashion & pakaian". `like` menentukan checklist izin. Etalase hanya menampilkan kategori yang ada tokonya.
 - Tombol "Lihat & tulis ulasan di Google" di halaman toko, cukup satu link (`shops.maps_url`, sama dengan Rute, hanya link milik Google). Isi ulasan Google tidak disalin atau disimpan. Plus/Pro AI yang mengisi, semua orang bisa membuka.
