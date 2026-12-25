@@ -5,7 +5,7 @@ import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { getAccount, isAdmin } from "@/lib/plans";
 import { getMyShop } from "@/lib/shop-server";
-import { isPhotoUrl, normProfile, validDate, type PostKind } from "@/lib/shop-profile";
+import { googleLink, isPhotoUrl, normProfile, validDate, type PostKind } from "@/lib/shop-profile";
 import type { Shop } from "@/lib/shop";
 import { RATE_MSG, allowRequest } from "@/lib/rate-limit";
 import { CAPTCHA_FAIL, verifyCaptcha } from "@/lib/turnstile";
@@ -60,6 +60,19 @@ export async function saveShopInfo(_: FormState, f: FormData): Promise<FormState
     faqs: json(f, "faqs"),
   });
   return error ? { error } : { message: "Tersimpan ✓ Sudah tampil di etalase.", refresh: true };
+}
+
+/** Link Google Maps (kolom yang sama dengan tombol Rute) untuk tombol ulasan Google. Isi ulasan Google tidak disalin atau disimpan. */
+export async function saveGoogleReview(_: FormState, f: FormData): Promise<FormState> {
+  const m = await mine();
+  if ("error" in m) return m;
+  const maps = txt(f, "maps_url", 500);
+  if (maps && !googleLink(maps)) return { error: "Link Google Maps belum benar. Buka toko Anda di Google Maps, tekan Bagikan, lalu salin linknya." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("shops").update({ maps_url: maps ? googleLink(maps) : null }).eq("id", m.shop.id);
+  if (error) return { error: fail(error.message) };
+  refresh(m.shop.slug);
+  return { message: maps ? "Tersimpan ✓ Tombol Google tampil di halaman toko." : "Tombol Google dimatikan.", refresh: true };
 }
 
 export async function saveShopGallery(gallery: { u: string; k: string }[]): Promise<{ error?: string }> {

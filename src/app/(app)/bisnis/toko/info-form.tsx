@@ -7,7 +7,8 @@ import { saveShopInfo } from "@/app/actions/shop-profile";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
 import { PROVINCES, REGENCIES } from "@/lib/regions";
-import { SHOP_CATEGORIES } from "@/lib/shop";
+import { CategoryOptions } from "@/components/shop/category-options";
+import { categoryInfo } from "@/lib/shop";
 import { AREA_ALL, ATTR_GROUPS, MAX_AREA, MAX_FAQ, shortRegency, type Faq, type ShopProfile } from "@/lib/shop-profile";
 
 const MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
@@ -75,11 +76,17 @@ export function InfoForm({ profile, category, province }: { profile: ShopProfile
         <h2 className="font-bold text-heading">Tentang usaha</h2>
         <div>
           <p className="label">Kategori tambahan (paling banyak 3)</p>
-          <div className="flex flex-wrap gap-2">
-            {SHOP_CATEGORIES.filter((c) => c.key !== category && c.key !== "lainnya").map((c) => (
-              <label key={c.key} className={`${chip} ${cats.length >= 3 && !cats.includes(c.key) ? "opacity-40" : ""}`}><input type="checkbox" name="cats" value={c.key} checked={cats.includes(c.key)} disabled={cats.length >= 3 && !cats.includes(c.key)} onChange={() => setCats(toggle(cats, c.key))} className="sr-only" />{c.emoji} {c.label}</label>
-            ))}
-          </div>
+          {cats.length > 0 && (
+            <div className="mb-2 flex flex-wrap gap-2">
+              {cats.map((k) => (
+                <button key={k} type="button" onClick={() => setCats(toggle(cats, k))} aria-label={`Hapus ${categoryInfo(k).label}`} className="flex items-center gap-1 rounded-full bg-brand/10 px-3 py-1 text-sm font-semibold text-brand">{categoryInfo(k).emoji} {categoryInfo(k).label} <X className="h-3.5 w-3.5" /><input type="hidden" name="cats" value={k} /></button>
+              ))}
+            </div>
+          )}
+          <select aria-label="Tambah kategori" value="" disabled={cats.length >= 3} onChange={(e) => e.target.value && setCats([...cats, e.target.value])} className="input disabled:opacity-50">
+            <option value="">{cats.length >= 3 ? "Sudah 3 kategori" : "+ Tambah kategori"}</option>
+            <CategoryOptions skip={[category, "lainnya", ...cats]} />
+          </select>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>

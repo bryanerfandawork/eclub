@@ -832,3 +832,7 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 ## Koneksi bisnis satu tempat + jam kerja tim (25 Des 2026, v0.52.0, SQL 137_koneksi_jam_kerja)
 - Semua sambungan bisnis (kantong, mimpi, Aktivitas + peran, buku) hanya di `/bisnis/terhubung`. `shops.workspace_id` tetap ada sebagai Aktivitas utama, diisi otomatis dari centangan. Satu Aktivitas bisa beberapa baris `shop_links` (beda peran/label): tampilkan per Aktivitas dengan dedupe `ref_id`.
 - `workspaces.work_mode`: task (Mulai kerjakan, bawaan; aturan Ridha 13 Des), shift (jam kerja dari `shop_shifts`), none. Pakai `usesTaskTimer(ws)` di setiap pengecekan "harus Mulai kerjakan". Next SQL = 138.
+
+## Kategori toko & ulasan Google (25 Des 2026, v0.52.1, tanpa SQL)
+- Shop categories live in `CATEGORY_GROUPS` (`src/lib/shop.ts`). Keys are stored in `shops.category` and `shops.profile.cats`: add new ones, never rename or remove a key. `like` points to the parent category for the permit checklist.
+- Google reviews are one link button only (`shops.maps_url`, checked by `googleLink`). Ridha chose this simple version (25 Dec): no Places API, never copy or store Google review text.
