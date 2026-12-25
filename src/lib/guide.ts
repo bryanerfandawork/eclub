@@ -543,10 +543,10 @@ export const GUIDE: GuideArticle[] = [
     kw: "pesanan order pelanggan customer omzet laporan usaha",
   },
   {
-    id: "multi-bisnis", section: "bisnis", title: "Banyak usaha & operator karyawan", plan: "plus", href: "/bisnis/tim",
-    summary: "Kelola beberapa usaha dari satu tempat, dan karyawan menjalankan kasir atau stok dari HP mereka sendiri.",
-    steps: ["Bisnisku › Tambah bisnis (Plus sampai 3, Pro AI tanpa batas).", "Ketuk nama bisnis di atas menu untuk pindah.", "Bisnisku › Tim: ketik username karyawan, pilih peran Kasir, Stok, Laporan, atau Gaji.", "Pengaturan toko: pilih kantong buku usaha supaya uang dari kasir operator tercatat."],
-    kw: "cabang outlet usaha banyak karyawan operator kasir pegawai staf",
+    id: "multi-bisnis", section: "bisnis", title: "Banyak usaha, tim & operator karyawan", plan: "plus", href: "/bisnis/tim",
+    summary: "Kelola beberapa usaha dari satu tempat. Semua anggota Aktivitas yang terhubung tampil di Tim bisnis: ketuk orangnya untuk memberi tugas atau peran kasir/stok dari HP mereka sendiri.",
+    steps: ["Bisnisku › Tambah bisnis (Plus sampai 3, Pro AI tanpa batas). Di awal pilih: usaha sendiri atau \"saya hanya mengelola\".", "Ketuk nama bisnis di atas menu untuk pindah.", "Bisnisku › Tim: semua anggota Aktivitas yang terhubung muncul. Ketuk orangnya › Beri tugas (masuk ke Hari ini mereka) atau pilih peran Kasir, Stok, Laporan, Gaji.", "Akun gratis boleh ikut bekerja: Plus 2 akun gratis per bisnis, Pro AI 5. Anggota Plus tidak dihitung. Lepas dari tim bisnis untuk mengosongkan kuota.", "Pengaturan toko: pilih kantong buku usaha supaya uang dari kasir operator tercatat."],
+    kw: "cabang outlet usaha banyak karyawan operator kasir pegawai staf tim anggota tugas bagi tugas",
   },
   {
     id: "gaji", section: "bisnis", title: "Gaji karyawan & slip gaji", plan: "mix", href: "/bisnis/gaji",
@@ -557,7 +557,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "bisnis-terhubung", section: "bisnis", title: "Bisnis terhubung penuh", plan: "plus", href: "/bisnis/terhubung",
     summary: "Satu bisnis terhubung ke banyak Aktivitas (produksi, marketing) dan banyak buku keuangan. Bisnis milik orang lain bisa ditandai \"saya hanya mengelola\" supaya tidak masuk kekayaan Anda.",
-    steps: ["Bisnisku › Terhubung: centang Aktivitas dan pilih perannya (Produksi, Marketing, …).", "Centang buku keuangan bisnis supaya biayanya ikut di laporan laba.", "Hanya manajer? Centang \"Saya hanya mengelola\". Yang masuk kekayaan Anda hanya gaji/bagi hasil.", "Pilih pemberitahuan lewat HP, WhatsApp, atau email.", "Lihat Bisnisku › Peta alur untuk gambaran lengkapnya."],
+    steps: ["Bisnisku › Terhubung: centang Aktivitas dan pilih perannya (Produksi, Marketing, …).", "Centang buku keuangan bisnis supaya biayanya ikut di laporan laba.", "Hanya manajer? Pilih \"Saya hanya mengelola\" (bisa sejak membuat bisnis). Yang masuk kekayaan Anda hanya gaji/bagi hasil.", "Pilih pemberitahuan lewat HP, WhatsApp, atau email.", "Lihat Bisnisku › Peta alur untuk gambaran lengkapnya."],
     kw: "terhubung hubungkan aktivitas buku keuangan manajer kelola milik orang lain kekayaan mind map alur tutorial",
   },
   {

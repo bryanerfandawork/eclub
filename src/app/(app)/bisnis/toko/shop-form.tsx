@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ManagedChoice } from "@/components/biz/managed-choice";
 import { useActionState } from "@/lib/action-state";
 import { AtSign as Instagram, Globe, MapPin, MessageCircle, Percent, Sparkles } from "lucide-react";
 import { saveShop } from "@/app/actions/shop";
@@ -32,6 +33,7 @@ export function ShopForm({ shop, isNew, pockets, dreams, works, defaults, ai = "
   return (
     <form action={action} className="space-y-5">
       {isNew && <input type="hidden" name="baru" value="1" />}
+      <ManagedChoice value={shop?.managed_only} />
       <section className="card space-y-4 p-5 lg:p-6">
         <h2 className="font-bold text-heading">1. Identitas usaha</h2>
         <div className="flex gap-4">

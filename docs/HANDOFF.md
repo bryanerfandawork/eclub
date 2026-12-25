@@ -807,3 +807,8 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Reviews are written only through the RPC `shop_review_add` with a finished order code (one per order, re-sending updates it). The owner can reply or report, never delete; only an admin can hide. `shop_stats` holds daily counts only, no visitor data.
 - Tiers: filling in the profile = feature `shop` (Plus, Pro AI). Viewing, "Buka sekarang", and writing reviews = everyone. AI writing (`/api/ai/toko`) = Pro AI, 1 credit, locked with 🔒 for others.
 - Without SQL 133 the shop keeps working as before and the new tabs show the "jalankan SQL 133" notice.
+
+## Tim bisnis dari Aktivitas (25 Des 2026, v0.49.0, SQL 134_tim_bisnis)
+- `/bisnis/tim` = semua anggota Aktivitas yang terhubung (RPC `shop_team_people`), ketuk → `/bisnis/tim/[userId]`: Beri tugas (tugas Aktivitas biasa lewat `addTask`), tugas berjalan, peran operator, Lepas dari tim bisnis (`releaseCrew`).
+- Kuota akun gratis per bisnis = fitur `shop_crew_free` (Plus 2, Pro AI 5). Dihitung dari `shop_operators` + `shop_crew` yang tier-nya free; trigger `shop_crew_guard` hanya menolak orang baru. Jangan buat sistem tugas terpisah: tugas tetap `ws_tasks`.
+- "Saya hanya mengelola" dipilih sejak membuat bisnis (`src/components/biz/managed-choice.tsx`); buku usaha ikut lewat `syncManagedBooks` (src/lib/biz-connect-server.ts). Next SQL = 135.
