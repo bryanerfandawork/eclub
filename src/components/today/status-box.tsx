@@ -77,7 +77,7 @@ export function StatusBox({ first, habits, pockets, books }: { first: string; ha
           <Send className="h-4 w-4" />
         </button>
       </div>
-      {!list && !text && <p className="mt-1.5 text-[11px] text-muted">Contoh: &quot;Alhamdulillah jualan laris, sholat subuh di masjid, bensin 30rb, besok mau ke supplier&quot;</p>}
+      {!list && !text && <p className="mt-1.5 text-[11px] text-muted">Contoh: &quot;Syukur jualan laris, sudah olahraga pagi, bensin 30rb, besok mau ke supplier&quot;</p>}
 
       {list && list.length > 0 && (
         <div className="mt-3 rounded-xl bg-paper p-3">

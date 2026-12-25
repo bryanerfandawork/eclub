@@ -17,7 +17,7 @@ export default function PrivacyPage() {
               "Data akun: nama, email, dan kata sandi (disimpan dalam bentuk terenkripsi).",
               "Data diri: nomor WhatsApp, tanggal lahir, provinsi, dan kota/kabupaten domisili.",
               "Bila Anda memakai pengingat waktu sholat: lokasi perkiraan (dibulatkan sekitar 1 km) atau kota pilihan Anda. Hanya dipakai untuk menghitung jam dan tidak terlihat pengguna lain.",
-              "Bila Anda memilih agama di Ikhtiar Langit: pilihan itu, hitungan bacaan, dan pengingatnya. Hanya dipakai untuk menyesuaikan bacaan Anda, tidak ditampilkan kepada pengguna lain, tim, maupun di halaman admin, dan tidak dipakai untuk iklan. Memilih agama tidak wajib.",
+              "Bila Anda memilih agama di Ikhtiar Langit: pilihan itu, hitungan bacaan, dan pengingatnya. Dipakai untuk menyesuaikan bacaan Anda dan tidak ditampilkan kepada pengguna lain maupun tim Anda. Pilihan agama hanya masuk data member EClub bila Anda menekan Boleh, dan izin itu bisa diubah kapan saja di halaman yang sama. Memilih agama tidak wajib.",
               "Data yang Anda isi di aplikasi: mimpi, target, aksi harian, kebiasaan, jurnal syukur, catatan keuangan, produk dan HPP, jawaban tes, serta tulisan di komunitas.",
               "Data transaksi: pesanan, pembayaran, kupon, dan komisi affiliate.",
               "Data perangkat untuk notifikasi HP: alamat langganan notifikasi dari browser Anda.",
@@ -31,6 +31,7 @@ export default function PrivacyPage() {
             [
               "Menjalankan fitur EClub, seperti menghitung target jualan, menampilkan progres, dan merekomendasikan kelas sesuai tahap Anda.",
               "Mengirim notifikasi yang Anda setujui: penyemangat pagi, konfirmasi pembayaran, pengingat jadwal, perpanjangan, dan ucapan ulang tahun.",
+              "Bila Anda mengizinkan: mengirim ucapan dan info yang cocok dengan agama Anda. Data agama tidak dijual dan tidak diberikan kepada pengiklan.",
               "Menginformasikan event di kota tempat Anda tinggal.",
               "Memproses pembayaran, kupon, dan komisi affiliate. Pembayaran QRIS diproses oleh mitra pembayaran kami (Mutasiku); EClub hanya mengirim nomor pesanan dan nominal, tanpa data pribadi Anda.",
               "Meningkatkan layanan berdasarkan data penggunaan yang dirangkum, tanpa membuka isi pribadi Anda.",
@@ -40,7 +41,8 @@ export default function PrivacyPage() {
         {
           h: "Siapa yang bisa melihat data Anda",
           p: [
-            "Setiap akun hanya bisa mengakses datanya sendiri. Tim admin EClub dapat melihat data akun dan transaksi untuk keperluan layanan, tetapi tidak membaca isi mimpi, jawaban tes, atau catatan pribadi Anda kecuali Anda memintanya untuk keperluan bantuan.",
+            "Setiap akun hanya bisa mengakses datanya sendiri. Tim admin EClub dapat melihat dan mengunduh data akun, data diri, dan transaksi untuk keperluan layanan dan pendataan member, tetapi tidak membaca isi mimpi, jawaban tes, atau catatan pribadi Anda kecuali Anda memintanya untuk keperluan bantuan.",
+            "Pilihan agama hanya bisa dilihat pengelola utama EClub, dan hanya milik member yang mengizinkan. Member yang belum memilih atau tidak mengizinkan tidak tercatat agamanya.",
             "Tulisan yang Anda bagikan di Komunitas dapat dilihat oleh member lain beserta nama Anda.",
           ],
         },

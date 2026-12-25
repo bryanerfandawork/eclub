@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition, type ComponentProps } from "react";
 import { Bell, Check, ChevronDown, Lock, Pencil, Play, Plus, Search, Trash2 } from "lucide-react";
-import { deleteOwnItem, saveFaith, saveOwnItem } from "@/app/actions/ikhtiar";
+import { AmalanPlay } from "@/components/amalan/amalan-play";
+import { PageHeader } from "@/components/ui";
+import { deleteOwnItem, saveFaith, saveFaithShare, saveOwnItem } from "@/app/actions/ikhtiar";
 import { askConfirm } from "@/components/confirm";
 import { toast } from "@/components/toast";
-import { FAITHS, FAITH_KEYS, MAX_COUNT, SOURCE_LABEL, catsOf, chainOf, chainsOf, inFaith, isFreeSet, readingOf, readingsOf, rib, setTitle, stepsFor, sum, titleOf, type Cat, type Faith, type Reading, type Session, type Step } from "@/lib/ikhtiar";
+import { FAITHS, FAITH_KEYS, MAX_COUNT, SOURCE_LABEL, WORDS, ownIn, catsOf, chainOf, chainsOf, inFaith, isFreeSet, readingOf, readingsOf, rib, setTitle, stepsFor, sum, titleOf, type Cat, type Faith, type Reading, type Session, type Step } from "@/lib/ikhtiar";
 import type { IkhtiarLimits, IkhtiarState } from "@/lib/ikhtiar-server";
 import { clock, currentPrayer, prayerTimes, type PrayerKey } from "@/lib/prayer";
 import { Counter, textOf } from "./counter";
@@ -28,12 +30,15 @@ const VERSIONS = [
   { key: "bakda_tarjih", label: "Lengkap" },
 ];
 
-type Props = { st: IkhtiarState; limits: IkhtiarLimits; tab: HubTab; /** Buka penghitung set ini (dari notifikasi). */ buka?: string; /** Tampilkan bacaan ini (dari mimpi / tantangan). */ baca?: string; sholat?: PrayerKey; game: ReactNode };
+type Props = { st: IkhtiarState; limits: IkhtiarLimits; tab: HubTab; /** Buka penghitung set ini (dari notifikasi). */ buka?: string; /** Tampilkan bacaan ini (dari mimpi / tantangan). */ baca?: string; sholat?: PrayerKey; /** Isi bagian Main. Mode-nya ditentukan di sini dari agama yang sedang dipilih. */ game: Omit<ComponentProps<typeof AmalanPlay>, "mode">; gameReady: boolean };
 
-export function IkhtiarHub({ st, limits, tab: firstTab, buka, baca, sholat, game }: Props) {
+export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat, game, gameReady }: Props) {
   const router = useRouter();
   const [tab, setTabState] = useState<HubTab>(firstTab);
-  const [faith, setFaith] = useState<Faith>(st.faith ?? "islam");
+  const [faith, setFaith] = useState<Faith>(all.faith ?? "islam");
+  // Bacaan sendiri hanya tampil di agama tempat ia ditulis.
+  const st = useMemo(() => ({ ...all, own: ownIn(faith, all.own) }), [all, faith]);
+  const w = WORDS[faith];
   const [, start] = useTransition();
   const counts = useCounts({ sessions: st.sessions, uid: st.uid, ready: st.ready && st.uid !== "demo", day: st.day, at: st.at });
   const [active, setActive] = useState<{ s: Session; from?: number } | null>(null);
@@ -89,6 +94,7 @@ export function IkhtiarHub({ st, limits, tab: firstTab, buka, baca, sholat, game
 
   return (
     <div className="space-y-5">
+      <PageHeader eyebrow="Taman Tumbuh" title="Ikhtiar Langit" desc={`${w.desc} untuk menemani usahamu. Hitungan bisa dijeda dan dilanjutkan kapan saja.`} />
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <label className="flex items-center gap-2 text-sm text-muted">
           Bacaan untuk
@@ -103,8 +109,9 @@ export function IkhtiarHub({ st, limits, tab: firstTab, buka, baca, sholat, game
             <ChevronDown className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-muted" />
           </span>
         </label>
-        <span className="text-xs text-muted">🔒 Hanya kamu yang bisa melihat pilihan ini.</span>
+        <span className="text-xs text-muted">🔒 Tidak terlihat anggota lain.</span>
       </div>
+      {st.share !== undefined && <ShareAsk faith={faith} chosen={!!all.faith} share={st.share} />}
 
       <div className="grid grid-cols-3 gap-1 rounded-2xl bg-white p-1 ring-1 ring-line" role="tablist" aria-label="Bagian Ikhtiar Langit">
         {TABS.map((t) => (
@@ -127,12 +134,18 @@ export function IkhtiarHub({ st, limits, tab: firstTab, buka, baca, sholat, game
           )}
           {faith === "islam" ? <AfterPrayer st={st} list={counts.list} allowed={allowed} play={play} onRemind={() => setTab("pengingat")} /> : <MainChain faith={faith} list={counts.list} play={play} />}
           <Library key={faith} faith={faith} first={baca} limits={limits} allowed={allowed} list={counts.list} play={play} remind={remind} />
-          <OwnReadings st={st} limits={limits} play={play} remind={remind} />
-          <p className="text-xs leading-relaxed text-muted">Setiap bacaan memakai sumber yang tertulis di kartunya. Kalau guru atau pembimbing agamamu mengajarkan jumlah atau lafaz yang berbeda, ikuti gurumu. Menemukan salah tulis? Beri tahu kami lewat Kontak.</p>
+          <OwnReadings key={`own-${faith}`} st={st} faith={faith} limits={limits} play={play} remind={remind} />
+          <p className="text-xs leading-relaxed text-muted">Setiap bacaan memakai sumber yang tertulis di kartunya. {w.teacher && `Kalau ${w.teacher} mengajarkan jumlah atau bacaan yang berbeda, ikuti yang diajarkan. `}Menemukan salah tulis? Beri tahu kami lewat Kontak.</p>
         </div>
       )}
-      {tab === "main" && game}
-      {tab === "pengingat" && <Reminders st={st} limits={limits} faith={faith} pick={remindFor} />}
+      {tab === "main" && (
+        <>
+          {!gameReady && <p className="rounded-2xl bg-gold-soft px-4 py-2.5 text-sm text-[#8A6414]">Permainan sudah bisa dicoba. Pencatatan Amalan Baik aktif setelah admin menjalankan SQL 100.</p>}
+          {/* Mode dari pilihan di layar, bukan dari server: bacaan Islam tidak sempat tampil saat agama baru diganti. */}
+          <AmalanPlay {...game} mode={faith === "islam" ? "islam" : "umum"} />
+        </>
+      )}
+      {tab === "pengingat" && <Reminders key={faith} st={st} limits={limits} faith={faith} pick={remindFor} />}
 
       {active && (
         <Counter
@@ -154,6 +167,49 @@ export function IkhtiarHub({ st, limits, tab: firstTab, buka, baca, sholat, game
         />
       )}
     </div>
+  );
+}
+
+/** Izin memasukkan agama ke data member. Ditanya sekali, bisa diubah kapan saja. */
+function ShareAsk({ faith, chosen, share }: { faith: Faith; chosen: boolean; share: boolean | null }) {
+  const router = useRouter();
+  const [now, setNow] = useState(share);
+  const [edit, setEdit] = useState(false);
+  const [pending, start] = useTransition();
+  const save = (v: boolean) =>
+    start(async () => {
+      const r = await saveFaithShare(v, faith).catch(() => null);
+      if (!r?.ok) return void toast(r?.error ?? "Koneksi terputus. Coba lagi.", "error");
+      setNow(v);
+      setEdit(false);
+      toast(v ? "Terima kasih, izinmu disimpan." : "Baik, pilihanmu tidak masuk data member.");
+      router.refresh();
+    });
+  if (now !== null && !edit)
+    return (
+      <p className="-mt-2 text-xs text-muted">
+        {now ? "Kamu mengizinkan EClub menyimpan pilihan ini di data member." : "Pilihan ini tidak masuk data member EClub."}{" "}
+        <button type="button" data-no-busy onClick={() => setEdit(true)} className="font-semibold text-brand underline">
+          Ubah
+        </button>
+      </p>
+    );
+  return (
+    <section className="rounded-2xl bg-white p-4 ring-1 ring-line" aria-label="Izin data agama">
+      <p className="text-sm font-bold text-heading">Boleh EClub mencatat pilihan &ldquo;{FAITHS[faith]}&rdquo; di data membermu?</p>
+      <p className="mt-1 text-sm text-muted">
+        Dipakai tim EClub untuk mengirim ucapan dan info yang cocok untukmu. Tidak dijual dan tidak terlihat anggota lain. Kalau tidak, semua fitur tetap sama.
+        {!chosen && " Kalau pilihannya belum tepat, ganti dulu di atas."}
+      </p>
+      <div className="mt-3 flex gap-2">
+        <button type="button" data-no-busy disabled={pending} onClick={() => save(true)} className="btn-primary flex-1 disabled:opacity-50">
+          Boleh
+        </button>
+        <button type="button" data-no-busy disabled={pending} onClick={() => save(false)} className="btn-ghost flex-1">
+          Tidak
+        </button>
+      </div>
+    </section>
   );
 }
 
@@ -378,7 +434,7 @@ function Library({ faith, first, limits, allowed, list, play, remind }: { faith:
       )}
       <label className="relative mt-3 block">
         <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-muted" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder="Cari, misalnya: nariyah, utang, tidur" aria-label="Cari bacaan" className="input !pl-11" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder={`Cari, misalnya: ${WORDS[faith].search}`} aria-label="Cari bacaan" className="input !pl-11" />
       </label>
       {!q && cats.length > 1 && (
         <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Kelompok bacaan">
@@ -471,7 +527,7 @@ function ReadingRow({ r, open, toggle, ok, done, play, remind }: { r: Reading; o
   );
 }
 
-function OwnReadings({ st, limits, play, remind }: { st: IkhtiarState; limits: IkhtiarLimits; play: (key: string) => void; remind: (key: string) => void }) {
+function OwnReadings({ st, faith, limits, play, remind }: { st: IkhtiarState; faith: Faith; limits: IkhtiarLimits; play: (key: string) => void; remind: (key: string) => void }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const blank = { id: undefined as string | undefined, title: "", body: "", target: "33" };
@@ -480,7 +536,7 @@ function OwnReadings({ st, limits, play, remind }: { st: IkhtiarState; limits: I
   const save = () =>
     start(async () => {
       if (!f) return;
-      const r = await saveOwnItem({ id: f.id, title: f.title, body: f.body, target: Number(f.target) }).catch(() => ({ ok: false, error: "Koneksi terputus. Coba lagi." }));
+      const r = await saveOwnItem({ faith, id: f.id, title: f.title, body: f.body, target: Number(f.target) }).catch(() => ({ ok: false, error: "Koneksi terputus. Coba lagi." }));
       if (!r.ok) return toast(r.error ?? "Belum tersimpan. Coba lagi.", "error");
       setF(null);
       toast("Bacaan disimpan.");
@@ -489,7 +545,7 @@ function OwnReadings({ st, limits, play, remind }: { st: IkhtiarState; limits: I
   return (
     <section>
       <h2 className="text-lg font-bold text-heading">Bacaanku sendiri</h2>
-      <p className="text-sm text-muted">Tulis doa atau wirid dari gurumu, tentukan jumlahnya, lalu hitung di sini.</p>
+      <p className="text-sm text-muted">{WORDS[faith].own}, tentukan jumlahnya, lalu hitung di sini.</p>
       <ul className="mt-3 space-y-2">
         {st.own.map((i) => (
           <li key={i.id} className="flex items-center gap-1 rounded-2xl bg-white p-3 pl-4 ring-1 ring-line">
@@ -529,7 +585,7 @@ function OwnReadings({ st, limits, play, remind }: { st: IkhtiarState; limits: I
         <div className="mt-3 space-y-3 rounded-2xl bg-white p-4 ring-1 ring-line">
           <label className="block">
             <span className="label">Nama bacaan</span>
-            <input className="input" maxLength={80} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Contoh: Ya Fattah, Ya Razzaq" />
+            <input className="input" maxLength={80} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder={`Contoh: ${WORDS[faith].ownEx}`} />
           </label>
           <label className="block">
             <span className="label">Teks lengkap (boleh kosong)</span>

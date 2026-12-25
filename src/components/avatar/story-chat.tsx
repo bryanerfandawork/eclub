@@ -205,7 +205,7 @@ export function StoryChat({ name, first, night }: { name: string; first: string;
         onChange={(e) => setText(e.target.value)}
         rows={3}
         maxLength={1200}
-        placeholder={said ? "Ada lagi yang mau diceritakan?" : `Ceritakan harimu ke ${name}… misal: Alhamdulillah tadi closing 2 pesanan, sudah olahraga, bensin 30rb. Capek tapi senang.`}
+        placeholder={said ? "Ada lagi yang mau diceritakan?" : `Ceritakan harimu ke ${name}… misal: Senang tadi closing 2 pesanan, sudah olahraga, bensin 30rb. Capek tapi senang.`}
         className="input mt-3 w-full text-sm"
       />
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">

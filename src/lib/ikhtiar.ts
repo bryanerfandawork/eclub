@@ -6,7 +6,9 @@ import type { PrayerKey } from "./prayer";
 /**
  * Ikhtiar Langit (Ridha, 26 Des 2026): dzikir, shalawat, dan doa dengan penghitung yang bisa dijeda,
  * pengingat waktu sholat, dan bacaan setara untuk agama lain. Satu tempat dengan game Doa & Afirmasi (/amalan).
- * - Agama adalah data pribadi: hanya di ikhtiar_prefs milik sendiri, tidak pernah tampil ke anggota lain, tim, atau admin.
+ * - Agama adalah data pribadi: tidak pernah tampil ke anggota lain atau tim. Masuk data member (Super Admin) hanya bila
+ *   membernya mengizinkan, dan "belum memilih" tidak pernah dianggap Islam (Ridha, 26 Des 2026, SQL 142).
+ * - Istilah agama tidak boleh tercampur: semua kata yang berbeda per agama ada di WORDS.
  * - Ibadah tidak pernah masuk Linimasa atau Papan Juara. Tidak ada kata "gagal".
  */
 export type Faith = "islam" | "kristen" | "katolik" | "hindu" | "buddha" | "konghucu" | "umum";
@@ -15,6 +17,18 @@ export const FAITH_KEYS = Object.keys(FAITHS) as Faith[];
 export const isFaith = (v: unknown): v is Faith => typeof v === "string" && v in FAITHS;
 /** Tantangan menggabungkan Kristen & Katolik. "Umum" tidak punya padanan. */
 export const challengeFaith = (f: Faith): ChallengeFaith | null => (f === "umum" ? null : f === "katolik" ? "kristen" : f);
+
+/** Kata-kata yang mengikuti agama yang dipilih. beads = penghitungnya bergambar butir tasbih / japamala. */
+export type Words = { beads: boolean; /** Emoji di notifikasi. */ icon: string; desc: string; remind: string; own: string; ownEx: string; search: string; teacher: string | null };
+export const WORDS: Record<Faith, Words> = {
+  islam: { beads: true, icon: "🤲", desc: "Dzikir, doa, dan afirmasi", remind: "Pengingat doa, dzikir, dan afirmasi", own: "Tulis doa atau wirid dari gurumu", ownEx: "Ya Fattah, Ya Razzaq", search: "nariyah, utang, tidur", teacher: "guru agamamu" },
+  kristen: { beads: false, icon: "🙏", desc: "Doa, ayat Alkitab, dan afirmasi", remind: "Pengingat doa, ayat, dan afirmasi", own: "Tulis doa atau ayat pilihanmu", ownEx: "Doa untuk keluargaku", search: "bapa kami, syukur, keluarga", teacher: "pendetamu" },
+  katolik: { beads: false, icon: "🙏", desc: "Doa, Rosario, dan afirmasi", remind: "Pengingat doa, Rosario, dan afirmasi", own: "Tulis doa atau novena pilihanmu", ownEx: "Novena untuk keluargaku", search: "salam maria, kerja, keluarga", teacher: "pastormu" },
+  hindu: { beads: true, icon: "🙏", desc: "Doa, japa, dan afirmasi", remind: "Pengingat doa, japa, dan afirmasi", own: "Tulis doa atau mantram pilihanmu", ownEx: "Japa pagi", search: "gayatri, bekerja, makan", teacher: "pembimbing agamamu" },
+  buddha: { beads: true, icon: "🙏", desc: "Paritta, doa, dan afirmasi", remind: "Pengingat paritta, doa, dan afirmasi", own: "Tulis paritta atau doa pilihanmu", ownEx: "Metta untuk keluargaku", search: "metta, tisarana, keluarga", teacher: "pembimbing Dhamma-mu" },
+  konghucu: { beads: false, icon: "🙏", desc: "Doa, sembahyang, dan afirmasi", remind: "Pengingat doa, sembahyang, dan afirmasi", own: "Tulis doa atau ayat pilihanmu", ownEx: "Doa untuk leluhur dan keluarga", search: "syukur, sembahyang, mimpi", teacher: "rohaniwanmu" },
+  umum: { beads: false, icon: "🌱", desc: "Kalimat baik, latihan napas, dan afirmasi", remind: "Pengingat latihan tenang dan afirmasi", own: "Tulis kalimat baik pilihanmu", ownEx: "Aku siap menjalani hari ini", search: "napas, syukur, mimpi", teacher: null },
+};
 
 export type SourceKind = "quran" | "hadis" | "ulama" | "kitab" | "tradisi" | "eclub";
 export const SOURCE_LABEL: Record<SourceKind, string> = { quran: "Al-Qur'an", hadis: "Hadis", ulama: "Amalan ulama", kitab: "Kitab & buku agama", tradisi: "Tradisi doa", eclub: "Susunan EClub" };
@@ -48,7 +62,7 @@ export type Closing = { ar?: string; arti: string; src: string };
 export const readingsOf = (f: Faith): Reading[] => (f === "islam" ? ISLAM : LAIN[f]);
 export const chainsOf = (f: Faith): Chain[] => (f === "islam" ? ISLAM_CHAINS : LAIN_CHAINS[f]);
 export const closingsOf = (f: Faith): Closing[] => (f === "islam" ? ISLAM_CLOSINGS : LAIN_CLOSINGS[f]);
-export const catsOf = (f: Faith): { key: Cat; label: string }[] => (Object.keys(CAT_LABEL) as Cat[]).filter((c) => readingsOf(f).some((r) => r.cat === c)).map((key) => ({ key, label: CAT_LABEL[key] }));
+export const catsOf = (f: Faith): { key: Cat; label: string }[] => (Object.keys(CAT_LABEL) as Cat[]).filter((c) => readingsOf(f).some((r) => r.cat === c)).map((key) => ({ key, label: f === "umum" ? { harian: "🌿 Latihan harian", mimpi: "🎯 Untuk mimpi" }[key as "harian" | "mimpi"] : f === "buddha" && key === "doa" ? "🙏 Paritta utama" : CAT_LABEL[key] }));
 
 const ALL = new Map<string, Reading>([...ISLAM, ...Object.values(LAIN).flat()].map((r) => [r.key, r]));
 const ALL_CHAINS = new Map<string, Chain>([...ISLAM_CHAINS, ...Object.values(LAIN_CHAINS).flat()].map((c) => [c.key, c]));
@@ -58,7 +72,7 @@ export const chainOf = (key: string) => ALL_CHAINS.get(key);
 export const titleOf = (r: Reading) => r.name ?? r.latin;
 
 /** Bacaan buatan sendiri (tabel ikhtiar_items). */
-export type OwnItem = { id: string; title: string; body: string | null; target: number };
+export type OwnItem = { id: string; title: string; body: string | null; target: number; /** Agama saat bacaan ini ditulis. undefined = SQL 142 belum dijalankan. */ faith?: Faith };
 /** Satu langkah hitungan: k = bacaan, n = target, c = sudah dibaca. */
 export type Step = { k: string; n: number; c: number };
 export type Session = { id: string; set_key: string; slot: PrayerKey | ""; day: string; steps: Step[]; status: "open" | "done" | "dropped"; updated_at: string };
@@ -77,7 +91,10 @@ export function setTitle(key: string, own: OwnItem[] = []): string | null {
   return own.find((i) => i.id === k)?.title ?? null;
 }
 
-/** Set ini cocok dengan agama yang dipilih? Bacaan sendiri & afirmasi cocok untuk semua. Hitungan agama lain disimpan, tapi tidak ditampilkan dan tidak diingatkan. */
+/** Bacaan sendiri yang ditulis di agama ini. */
+export const ownIn = (f: Faith | null, own: OwnItem[]) => own.filter((i) => i.faith === undefined || i.faith === (f ?? "islam"));
+
+/** Set ini cocok dengan agama yang dipilih? Bacaan sendiri disaring terpisah lewat ownIn. Bacaan sendiri & afirmasi cocok untuk semua. Hitungan agama lain disimpan, tapi tidak ditampilkan dan tidak diingatkan. */
 export const inFaith = (f: Faith | null, key: string) => {
   const k = key.slice(2);
   if (key.startsWith("c:")) return chainsOf(f ?? "islam").some((c) => c.key === k);

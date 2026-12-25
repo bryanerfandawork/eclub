@@ -44,6 +44,7 @@ export async function POST(req: Request) {
 
 Susun 5 afirmasi pribadi untuk diucapkan keras-keras berulang kali di mini game. Pengguna ${g}.
 - Bahasa Indonesia sehari-hari, diawali "Aku" atau "Saya", 3-8 kata, kalimat positif masa kini (bukan "akan"), mudah diucapkan.
+- Netral untuk semua agama: jangan memakai istilah atau doa agama tertentu.
 - Pakai hal spesifik dari mimpi & tugas di bawah bila ada. Tanpa emoji, tanpa tanda kutip.
 
 Mimpi: ${st.dreams.slice(0, 5).join("; ") || "(belum ada)"}

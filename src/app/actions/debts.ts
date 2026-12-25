@@ -160,7 +160,7 @@ export async function collectDebt(_: FormState, f: FormData): Promise<FormState>
   await supabase.from("fin_assets").update({ value: left, value_at: new Date().toISOString(), status: left ? "active" : "closed" }).eq("id", d.id);
   await supabase.from("fin_asset_events").insert({ asset_id: d.id, kind: "collect", amount, tx_id: tx?.id ?? null });
   refresh();
-  return { message: left ? `Tercatat ✓ Sisa Rp${left.toLocaleString("id-ID")}` : "Lunas ✓ Alhamdulillah." };
+  return { message: left ? `Tercatat ✓ Sisa Rp${left.toLocaleString("id-ID")}` : "Lunas ✓ Selamat, satu beban selesai." };
 }
 
 /** Ubah sisa (misal setelah cek aplikasi bank) atau ikhlaskan piutang. */

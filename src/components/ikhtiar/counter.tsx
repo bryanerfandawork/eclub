@@ -8,7 +8,7 @@ import { useSpeech } from "@/components/amalan/use-speech";
 import { askConfirm } from "@/components/confirm";
 import { useBackGuard } from "@/lib/use-back-guard";
 import { countUtterances } from "@/lib/amalan";
-import { pickClosing, readingOf, rib, titleOf, type Closing, type Faith, type OwnItem, type Session, type Step } from "@/lib/ikhtiar";
+import { WORDS, pickClosing, readingOf, rib, titleOf, type Closing, type Faith, type OwnItem, type Session, type Step } from "@/lib/ikhtiar";
 
 const LAST = "eclub_ikhtiar_penutup";
 const SOUND = "eclub_ikhtiar_bunyi";
@@ -246,7 +246,7 @@ export function Counter({ session, title, from, faith, own, onUpdate, onRestart,
             </button>
           ) : (
             <>
-              <Tasbih count={step.c} target={step.n} onTap={() => add()} label={t.title} />
+              <Tasbih count={step.c} target={step.n} onTap={() => add()} label={t.title} plain={!WORDS[faith].beads} />
               {(mic || speech.error) && (
                 <p className="mt-2 text-center text-xs text-white/75" aria-live="polite">
                   {speech.error ?? (speech.voice ? "Mendengar…" : "Ucapkan bacaannya, hitungan bertambah sendiri. Suaramu tidak direkam EClub.")}

@@ -153,7 +153,7 @@ async function syukur(admin: Admin, who: Who, body: string): Promise<string> {
     ? await admin.from("gratitude_entries").update({ items: all }).eq("id", cur.id)
     : await admin.from("gratitude_entries").insert({ user_id: who.id, entry_date: today, items: all });
   if (error) return "Maaf, syukur belum tersimpan. Coba lagi sebentar lagi ya.";
-  return `🙏 Tersimpan, ${first(who.name)}. Hari ini Anda sudah menulis ${all.length} hal yang disyukuri.\n\nSemoga makin berkah ✨`;
+  return `🙏 Tersimpan, ${first(who.name)}. Hari ini Anda sudah menulis ${all.length} hal yang disyukuri.\n\nSemoga makin banyak hal baik ✨`;
 }
 
 async function limitOf(admin: Admin, key: string, plan: string | null): Promise<number | null> {

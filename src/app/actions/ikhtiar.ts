@@ -6,8 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/me";
 import { todayJakarta } from "@/lib/format";
 import { claimAmalanPoints } from "@/lib/amalan-server";
-import { getIkhtiarLimits } from "@/lib/ikhtiar-server";
-import { MAX_COUNT, chainOf, cleanSteps, isDzikir, isFaith, isFreeSet, setTitle, sum, type Faith, type OwnItem, type Step } from "@/lib/ikhtiar";
+import { getFaith, getIkhtiarLimits } from "@/lib/ikhtiar-server";
+import { MAX_COUNT, chainOf, cleanSteps, inFaith, isDzikir, ownIn, isFaith, isFreeSet, setTitle, sum, type Faith, type OwnItem, type Step } from "@/lib/ikhtiar";
 import type { PrayerKey } from "@/lib/prayer";
 import { addDzikirToChallenge } from "./challenge";
 
@@ -32,6 +32,22 @@ export async function saveFaith(faith: Faith): Promise<IkhtiarResult> {
   const { error } = await c.db.from("ikhtiar_prefs").upsert({ user_id: c.uid, faith, ...(faith === "islam" ? {} : { pray_on: false }), updated_at: new Date().toISOString() });
   if (error) return fail(error.message);
   revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/**
+ * Izin memasukkan agama ke data member EClub. Mengizinkan = sekaligus menyatakan pilihan yang sedang tampil,
+ * jadi bacaan awal Islam tidak pernah dianggap pernyataan sebelum anggota menekannya sendiri.
+ */
+export async function saveFaithShare(share: boolean, faith: Faith): Promise<IkhtiarResult> {
+  if (isDemoMode) return DEMO;
+  if (!isFaith(faith)) return { ok: false, error: "Pilihan tidak dikenal." };
+  const c = await ctx();
+  if (!c) return OUT;
+  const now = new Date().toISOString();
+  const { error } = await c.db.from("ikhtiar_prefs").upsert({ user_id: c.uid, faith_share: !!share, faith_share_at: now, ...(share ? { faith } : {}), updated_at: now });
+  if (error) return { ok: false, error: /faith_share/.test(error.message) ? "Aktif setelah admin menjalankan SQL 142." : "Belum tersimpan. Coba lagi sebentar." };
+  revalidatePath("/amalan");
   return { ok: true };
 }
 
@@ -121,7 +137,7 @@ export async function dropCount(id: string): Promise<IkhtiarResult> {
   return { ok: true };
 }
 
-export async function saveOwnItem(i: { id?: string; title: string; body: string; target: number }): Promise<IkhtiarResult> {
+export async function saveOwnItem(i: { id?: string; faith?: Faith; title: string; body: string; target: number }): Promise<IkhtiarResult> {
   if (isDemoMode) return DEMO;
   const c = await ctx();
   if (!c) return OUT;
@@ -136,11 +152,15 @@ export async function saveOwnItem(i: { id?: string; title: string; body: string;
     if (error) return fail(error.message);
   } else {
     const { custom } = await getIkhtiarLimits();
-    const { count, error: e } = await c.db.from("ikhtiar_items").select("id", { count: "exact", head: true }).eq("user_id", c.uid);
+    const faith = isFaith(i.faith) ? i.faith : "islam";
+    // Dihitung per agama, supaya bacaan yang sedang tersembunyi tidak menghabiskan jatah.
+    let { count, error: e } = await c.db.from("ikhtiar_items").select("id", { count: "exact", head: true }).eq("user_id", c.uid).eq("faith", faith);
+    const old = !!e; // SQL 142 belum dijalankan: kolom faith belum ada.
+    if (old) ({ count, error: e } = await c.db.from("ikhtiar_items").select("id", { count: "exact", head: true }).eq("user_id", c.uid));
     if (e) return fail(e.message);
     if (custom !== null && (count ?? 0) >= custom) return { ok: false, error: `Paketmu memuat ${custom} bacaan sendiri. Di Plus tanpa batas.` };
     if ((count ?? 0) >= 100) return { ok: false, error: "Sudah 100 bacaan. Hapus yang tidak dipakai dulu, ya." };
-    const { error } = await c.db.from("ikhtiar_items").insert({ ...row, user_id: c.uid });
+    const { error } = await c.db.from("ikhtiar_items").insert({ ...row, user_id: c.uid, ...(old ? {} : { faith }) });
     if (error) return fail(error.message);
   }
   revalidatePath("/amalan");
@@ -170,14 +190,17 @@ export async function saveIkhtiarReminder(i: { set_key: string; times: string[];
   const { remind, times: maxTimes } = await getIkhtiarLimits();
   const times = [...new Set((Array.isArray(i.times) ? i.times : []).map(String).filter((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t)))].sort().slice(0, maxTimes);
   if (!times.length) return { ok: false, error: "Pilih jamnya dulu." };
-  const [{ data: rows, error: e }, { data: items }] = await Promise.all([
+  const [faith, { data: rows, error: e }, { data: items }] = await Promise.all([
+    getFaith(),
     c.db.from("ikhtiar_reminders").select("set_key, enabled").eq("user_id", c.uid),
-    c.db.from("ikhtiar_items").select("id, title, body, target").eq("user_id", c.uid),
+    c.db.from("ikhtiar_items").select("*").eq("user_id", c.uid),
   ]);
   if (e) return fail(e.message);
   const title = setTitle(String(i.set_key), (items ?? []) as OwnItem[]);
   if (!title) return { ok: false, error: "Bacaan tidak dikenal." };
-  const others = (rows ?? []).filter((r) => r.set_key !== i.set_key && r.enabled).length;
+  // Pengingat dari agama lain sedang diam, jadi tidak menghabiskan jatah.
+  const own = ownIn(faith, (items ?? []) as OwnItem[]);
+  const others = (rows ?? []).filter((r) => r.set_key !== i.set_key && r.enabled && inFaith(faith, r.set_key) && setTitle(r.set_key, own)).length;
   if (i.enabled && remind !== null && others >= remind) return { ok: false, error: `Paketmu memuat ${remind} pengingat bacaan. Di Plus tanpa batas.` };
   const { error } = await c.db.from("ikhtiar_reminders").upsert({ user_id: c.uid, set_key: i.set_key, title: title.slice(0, 80), times, enabled: !!i.enabled }, { onConflict: "user_id,set_key" });
   if (error) return fail(error.message);

@@ -325,7 +325,7 @@ export const MOTIVATIONS = [
   "Jangan takut salah. Takutlah kalau tidak pernah belajar dari kesalahan.",
   "Pikirkan jangka panjang, bertindaklah hari ini.",
   "Hari ini perhatikan detail kecil. Pelanggan sering jatuh cinta pada detail.",
-  "Rezeki yang berkah datang dari cara yang jujur.",
+  "Rezeki yang baik datang dari cara yang jujur.",
   "Tetapkan standar tinggi untuk diri sendiri, dan beri ruang untuk belajar.",
   "Hari ini cari satu cara agar pelanggan lebih mudah membeli dari Anda.",
   "Ketika semua terasa lambat, ingat bahwa bambu pun butuh waktu bertahun-tahun untuk menumbuhkan akarnya.",

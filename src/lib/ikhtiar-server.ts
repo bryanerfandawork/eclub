@@ -35,6 +35,8 @@ export type IkhtiarState = {
   ready: boolean;
   uid: string;
   faith: Faith | null;
+  /** Izin memasukkan agama ke data member. null = belum ditanya, undefined = SQL 142 belum dijalankan. */
+  share?: boolean | null;
   prayOn: boolean;
   place: Place | null;
   push: boolean;
@@ -58,7 +60,7 @@ export const getIkhtiar = cache(async (): Promise<IkhtiarState> => {
     s1000[0].c = 340;
     const own = [{ id: "11111111-1111-4111-8111-111111111111", title: "Ya Fattah, Ya Razzaq", body: "Dibaca sebelum buka toko.", target: 100 }];
     return {
-      ready: true, uid: "demo", faith: null, prayOn: true, place, push: true, own, day, at,
+      ready: true, uid: "demo", faith: null, share: null, prayOn: true, place, push: true, own, day, at,
       sessions: [{ id: "22222222-2222-4222-8222-222222222222", set_key: "r:shalawat1000", slot: "", day, steps: s1000, status: "open", updated_at: new Date(Date.now() - 3 * 3600_000).toISOString() }],
       reminders: [{ id: "33333333-3333-4333-8333-333333333333", set_key: "c:dzikir_pagi", title: "Dzikir pagi", times: ["05:15"], enabled: true }],
     };
@@ -67,17 +69,18 @@ export const getIkhtiar = cache(async (): Promise<IkhtiarState> => {
   const none: IkhtiarState = { ready: false, uid: user?.id ?? "", faith: null, prayOn: false, place: posOfRegency(row?.regency), push: false, own: [], sessions: [], reminders: [], day, at };
   if (!user) return none;
   const db = await createClient();
-  const [faith, pref, items, ses, rem, place, push] = await Promise.all([
+  const [faith, pref, share, items, ses, rem, place, push] = await Promise.all([
     getFaith(),
     db.from("ikhtiar_prefs").select("pray_on").eq("user_id", user.id).maybeSingle(),
-    db.from("ikhtiar_items").select("id, title, body, target").eq("user_id", user.id).order("created_at").limit(100),
+    db.from("ikhtiar_prefs").select("faith_share").eq("user_id", user.id).maybeSingle(),
+    db.from("ikhtiar_items").select("*").eq("user_id", user.id).order("created_at").limit(200),
     db.from("ikhtiar_sessions").select(SES).eq("user_id", user.id).or(`status.eq.open,and(status.eq.done,day.eq.${day})`).order("updated_at", { ascending: false }).limit(100),
     db.from("ikhtiar_reminders").select("id, set_key, title, times, enabled").eq("user_id", user.id).order("created_at").limit(100),
     db.from("reminder_places").select("lat, lng, tz, label").eq("user_id", user.id).maybeSingle(),
     db.from("push_subscriptions").select("id", { count: "exact", head: true }).eq("user_id", user.id),
   ]);
   const p = place.data as Place | null;
-  const base = { ...none, faith, place: p ? { ...p, lat: Number(p.lat), lng: Number(p.lng), tz: Number(p.tz) } : none.place, push: !!push.count };
+  const base = { ...none, faith, share: share.error ? undefined : ((share.data as { faith_share: boolean | null } | null)?.faith_share ?? null), place: p ? { ...p, lat: Number(p.lat), lng: Number(p.lng), tz: Number(p.tz) } : none.place, push: !!push.count };
   if (ses.error || pref.error) return base;
   // Dzikir sesudah sholat hanya untuk harinya sendiri. Yang kemarin tidak ditagih.
   const sessions = ((ses.data ?? []) as Session[]).filter((s) => !s.slot || s.day === day);

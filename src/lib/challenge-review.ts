@@ -146,7 +146,7 @@ export function nextPlans(e: Evaluation, c: C): { emoji: string; title: string; 
     );
   }
   if (c.dream && out.length < 3) out.push({ emoji: "✨", title: `Sambungkan ke mimpimu: ${c.dream}`, why: "Buka mimpinya dan kerjakan satu langkah berikutnya." });
-  if (!out.length) out.push({ emoji: "🤝", title: "Tempelkan ke kebiasaan yang sudah ada", why: "Misalnya setelah sarapan atau setelah sholat, supaya lebih mudah ingat." });
+  if (!out.length) out.push({ emoji: "🤝", title: "Tempelkan ke kebiasaan yang sudah ada", why: "Misalnya setelah bangun tidur atau setelah sarapan, supaya lebih mudah ingat." });
   return out.slice(0, 3);
 }
 

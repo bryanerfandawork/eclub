@@ -8,7 +8,7 @@ import { hourWib, todayJakarta } from "@/lib/format";
 import { claimAmalanPoints, getAmalanState } from "@/lib/amalan-server";
 import { addDzikirToChallenge } from "./challenge";
 import { getIkhtiar } from "@/lib/ikhtiar-server";
-import { inFaith, rib, setTitle, sum } from "@/lib/ikhtiar";
+import { inFaith, ownIn, rib, setTitle, sum } from "@/lib/ikhtiar";
 import { clock, currentPrayer } from "@/lib/prayer";
 import { DOA, DZIKIR, GAMES, afirmasiList, type AmalanKind, type GameKey } from "@/lib/amalan";
 
@@ -73,7 +73,8 @@ export async function amalanReminder(): Promise<AmalanReminder> {
   if (isDemoMode) return { show: false };
   const { user } = await getMe();
   if (!user) return { show: false };
-  const st = await getIkhtiar();
+  const ik = await getIkhtiar();
+  const st = { ...ik, own: ownIn(ik.faith, ik.own) };
   const islam = !st.faith || st.faith === "islam";
   const now = st.prayOn && islam ? currentPrayer(st.place) : null;
   // Sampai 90 menit setelah masuk waktu, selama dzikir waktu itu belum selesai.
@@ -83,7 +84,7 @@ export async function amalanReminder(): Promise<AmalanReminder> {
   const title = half && setTitle(half.set_key, st.own);
   if (half && title) {
     const [c, n] = [sum(half.steps, "c"), sum(half.steps, "n")];
-    return { show: true, key: `lanjut_${half.id.slice(0, 8)}`, title: `📿 Sisa ${rib(n - c)} lagi`, body: `${title.length > 60 ? `${title.slice(0, 59)}…` : title}: sudah ${rib(c)} dari ${rib(n)}. Hitungannya masih tersimpan.`, url: `/amalan?buka=${encodeURIComponent(half.set_key)}`, cta: "Lanjutkan" };
+    return { show: true, key: `lanjut_${half.id.slice(0, 8)}`, title: `⏳ Sisa ${rib(n - c)} lagi`, body: `${title.length > 60 ? `${title.slice(0, 59)}…` : title}: sudah ${rib(c)} dari ${rib(n)}. Hitungannya masih tersimpan.`, url: `/amalan?buka=${encodeURIComponent(half.set_key)}`, cta: "Lanjutkan" };
   }
   const h = hourWib();
   const session = h >= 4 && h < 11 ? "pagi" : h >= 15 && h < 18 ? "sore" : null;

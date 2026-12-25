@@ -104,9 +104,9 @@ export function useSpeech(onHeard: (segments: string[], session: number, isFinal
       r.onerror = (e) => {
         if (e.error === "not-allowed" || e.error === "service-not-allowed") {
           want.current = false;
-          setError("Izin mikrofon belum diberikan. Pakai mode Ketuk tasbih, atau izinkan mikrofon di pengaturan browser.");
+          setError("Izin mikrofon belum diberikan. Pakai cara ketuk, atau izinkan mikrofon di pengaturan browser.");
         } else if (e.error === "network") {
-          setError("Pengenal suara butuh internet. Pakai mode Ketuk tasbih dulu ya.");
+          setError("Pengenal suara butuh internet. Pakai cara ketuk dulu ya.");
         }
       };
       r.onend = () => {

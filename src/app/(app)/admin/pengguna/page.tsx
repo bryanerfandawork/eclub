@@ -4,6 +4,8 @@ import { getAccount } from "@/lib/plans";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { FAITHS, FAITH_KEYS } from "@/lib/ikhtiar";
+import { memberFaiths } from "@/lib/member-faith";
 import { UserRow, type AdminUser } from "./user-row";
 
 export const metadata = { title: "Admin · Pengguna" };
@@ -58,6 +60,13 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
       users = users.map((u) => ({ ...u, pro_until: map.get(u.id) ?? null }));
     }
   }
+  // Pemetaan agama: khusus Super Admin, hanya jumlah, hanya yang mengizinkan (SQL 142).
+  const boss = account.role === "super_admin";
+  const adm = boss && !isDemoMode ? createAdminClient() : null;
+  const faiths = adm ? await memberFaiths(adm) : null;
+  const vals = faiths ? [...faiths.values()] : [];
+  const faithCount = FAITH_KEYS.map((k) => [FAITHS[k], vals.filter((v) => v.faith === k).length] as const).filter(([, n]) => n > 0);
+  const waiting = vals.filter((v) => !v.faith && v.share === null).length;
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));
   const qs = (extra: Record<string, string>) => "?" + new URLSearchParams({ ...(q ? { q } : {}), s: sortKey, ...extra }).toString();
 
@@ -76,10 +85,24 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
         </select>
         <button className="btn-primary shrink-0">Terapkan</button>
         <a href={`/api/admin/users-export${qs({})}`} className="btn shrink-0 border border-line bg-white text-heading hover:bg-paper">
-          <Download className="h-4 w-4" /> Excel
+          <Download className="h-4 w-4" /> Unduh data member
         </a>
       </form>
       <p className="mt-3 text-xs text-muted">{total} pengguna{q ? ` cocok dengan "${q}"` : ""}. Klik nama untuk mengubah paket, peran, atau menghapus akun.</p>
+      <p className="mt-1 text-xs text-muted">Unduhan berisi data diri: kontak, jenis kelamin, usia, kota, paket, dan izin kirim pesan{boss ? ", juga agama yang diizinkan member" : ""}. Isi pribadi seperti mimpi, diary, dan keuangan tidak ikut.</p>
+      {boss && !isDemoMode && (
+        <div className="mt-3 rounded-2xl bg-paper p-3 text-sm">
+          <b className="text-heading">Agama member</b>
+          {!faiths ? (
+            <p className="text-xs text-muted">Jalankan SQL 142 di Supabase untuk mengaktifkan.</p>
+          ) : (
+            <p className="mt-0.5 text-xs text-muted">
+              {faithCount.length ? faithCount.map(([l, n]) => `${l} ${n}`).join(" · ") : "Belum ada yang mengizinkan"}. {waiting} sudah memilih tapi belum menjawab izin. Yang tidak disebut di sini belum memilih. Untuk mengirim pesan per agama, buka{" "}
+              <Link href="/admin/blasting" className="font-semibold text-brand">Blasting</Link>.
+            </p>
+          )}
+        </div>
+      )}
       {error && <p className="mt-4 text-sm text-danger">Gagal memuat pengguna: {error}</p>}
       <ul className="mt-2 divide-y divide-line">
         {users.map((u) => (

@@ -1,4 +1,5 @@
 import { loadBlastOptions, type BlastOptions } from "@/lib/blast";
+import { getAccount } from "@/lib/plans";
 import { emailConfigured } from "@/lib/email";
 import { waConfigured } from "@/lib/whatsapp";
 import { isDemoMode } from "@/lib/supabase/config";
@@ -46,7 +47,7 @@ export default async function AdminBlasting() {
           <span className={`rounded-full px-3 py-1 ${emailConfigured() || isDemoMode ? "bg-success/10 text-success" : "bg-danger/10 text-danger"}`}>Email {emailConfigured() || isDemoMode ? "siap" : "belum siap (isi RESEND_API_KEY)"}</span>
           <span className={`rounded-full px-3 py-1 ${waConfigured() || isDemoMode ? "bg-success/10 text-success" : "bg-danger/10 text-danger"}`}>WhatsApp {waConfigured() || isDemoMode ? "siap" : "belum siap (isi FONNTE_TOKEN)"}</span>
         </div>
-        <BlastForm options={options} />
+        <BlastForm options={options} boss={isDemoMode || (await getAccount()).role === "super_admin"} />
       </section>
 
       <section className="card p-5 lg:p-6">

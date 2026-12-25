@@ -8,7 +8,7 @@ import { deleteIkhtiarReminder, saveIkhtiarReminder, savePrayOn } from "@/app/ac
 import { PrayerPlace } from "@/components/challenge/remind-box";
 import { askConfirm } from "@/components/confirm";
 import { toast } from "@/components/toast";
-import { chainsOf, readingsOf, setTitle, titleOf, type Faith } from "@/lib/ikhtiar";
+import { WORDS, chainsOf, inFaith, readingsOf, setTitle, titleOf, type Faith } from "@/lib/ikhtiar";
 import type { IkhtiarLimits, IkhtiarState } from "@/lib/ikhtiar-server";
 
 const LOST = { ok: false, error: "Koneksi terputus. Coba lagi." };
@@ -26,11 +26,13 @@ export function Reminders({ st, limits, faith, pick }: { st: IkhtiarState; limit
   const router = useRouter();
   const [pending, start] = useTransition();
   const [pray, setPray] = useState(st.prayOn);
-  const had = pick ? st.reminders.find((r) => r.set_key === pick) : undefined;
+  // Pengingat dari agama lain disimpan, tapi tidak ditampilkan dan tidak dikirim.
+  const list = st.reminders.filter((r) => inFaith(faith, r.set_key) && setTitle(r.set_key, st.own));
+  const had = pick ? list.find((r) => r.set_key === pick) : undefined;
   const [key, setKey] = useState<string | null>(pick);
   const [times, setTimes] = useState<string[]>(had?.times ?? ["05:30"]);
-  const active = st.reminders.filter((r) => r.enabled).length;
-  const isNew = !st.reminders.some((r) => r.set_key === key);
+  const active = list.filter((r) => r.enabled).length;
+  const isNew = !list.some((r) => r.set_key === key);
   const full = limits.remind !== null && active >= limits.remind;
 
   const run = (f: () => Promise<{ ok: boolean; error?: string }>, word: string, after?: () => void) =>
@@ -87,10 +89,10 @@ export function Reminders({ st, limits, faith, pick }: { st: IkhtiarState; limit
       )}
 
       <section className="card p-5">
-        <h2 className="font-bold text-heading">Pengingat doa, dzikir, dan afirmasi</h2>
+        <h2 className="font-bold text-heading">{WORDS[faith].remind}</h2>
         <p className="mt-0.5 text-sm text-muted">Pilih bacaannya dan jamnya. Diam sendiri kalau hari itu sudah selesai.</p>
         <ul className="mt-3 divide-y divide-line">
-          {st.reminders.map((r) => (
+          {list.map((r) => (
             <li key={r.id} className="flex items-center gap-2 py-3">
               <button type="button" data-no-busy onClick={() => { setKey(r.set_key); setTimes(r.times); }} className="min-w-0 flex-1 text-left">
                 <b className="line-clamp-1 text-sm text-heading">{setTitle(r.set_key, st.own) ?? r.title}</b>

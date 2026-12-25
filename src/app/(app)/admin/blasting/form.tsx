@@ -5,6 +5,7 @@ import { useActionState } from "@/lib/action-state";
 import { Mail, MessageCircle, Send, Users } from "lucide-react";
 import { previewBlast, sendBlast, testBlast } from "@/app/actions/blast";
 import { FormMessage } from "@/components/ui";
+import { FAITHS, FAITH_KEYS } from "@/lib/ikhtiar";
 import { PROVINCES, REGENCIES } from "@/lib/regions";
 import type { BlastFilters, BlastOptions, Tri } from "@/lib/blast";
 
@@ -42,7 +43,7 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
   );
 }
 
-export function BlastForm({ options }: { options: BlastOptions }) {
+export function BlastForm({ options, boss }: { options: BlastOptions; /** Super Admin: boleh memakai filter agama. */ boss: boolean }) {
   const [channel, setChannel] = useState<"email" | "whatsapp">("whatsapp");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
@@ -56,7 +57,7 @@ export function BlastForm({ options }: { options: BlastOptions }) {
   const filtersJson = useMemo(() => JSON.stringify(f), [f]);
   const active = useMemo(
     () =>
-      [f.plan, f.ageMin, f.ageMax, f.province, f.joinedDays, f.inactiveDays, f.courseAny, f.courseId && f.courseStatus, ...Object.values(f.tests ?? {}), ...Object.values(f.features ?? {})].filter((v) => v !== undefined && v !== null && v !== "").length,
+      [f.plan, f.gender, f.faith, f.ageMin, f.ageMax, f.province, f.joinedDays, f.inactiveDays, f.courseAny, f.courseId && f.courseStatus, ...Object.values(f.tests ?? {}), ...Object.values(f.features ?? {})].filter((v) => v !== undefined && v !== null && v !== "").length,
     [f],
   );
 
@@ -116,6 +117,26 @@ export function BlastForm({ options }: { options: BlastOptions }) {
               <option value="free">Member gratis</option>
             </select>
           </div>
+          <div>
+            <label className="label">Jenis kelamin</label>
+            <select value={f.gender ?? ""} onChange={(e) => set({ gender: e.target.value as BlastFilters["gender"] })} className="input">
+              <option value="">Semua</option>
+              <option value="L">Laki-laki</option>
+              <option value="P">Perempuan</option>
+            </select>
+          </div>
+          {boss && (
+            <div>
+              <label className="label">Agama</label>
+              <select value={f.faith ?? ""} onChange={(e) => set({ faith: e.target.value as BlastFilters["faith"] })} className="input">
+                <option value="">Semua</option>
+                {FAITH_KEYS.map((k) => (
+                  <option key={k} value={k}>{FAITHS[k]}</option>
+                ))}
+              </select>
+              <p className="mt-1 text-xs text-muted">Hanya member yang sudah memilih dan mengizinkan.</p>
+            </div>
+          )}
           <div>
             <label className="label">Rentang usia</label>
             <div className="flex items-center gap-2">

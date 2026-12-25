@@ -1,4 +1,5 @@
 import type { Gender } from "./avatar";
+import { afirmasiRows } from "./afirmasi";
 
 /**
  * Game Doa & Afirmasi (Amalan Baik) di Taman Tumbuh (Ridha, 19 Des 2026).
@@ -28,6 +29,8 @@ export type AmalanItem = {
   target: number;
   /** Boleh dimainkan akun Gratis. */
   free?: boolean;
+  /** Judul kelompok di daftar afirmasi. */
+  group?: string;
 };
 
 export const KIND_LABEL: Record<AmalanKind, { label: string; emoji: string; desc: string }> = {
@@ -58,30 +61,27 @@ export const DOA: AmalanItem[] = [
   { key: "doa_teguh_hati", kind: "doa", ar: "يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ", latin: "Ya muqallibal qulub, tsabbit qalbi 'ala dinik", arti: "Wahai Yang membolak-balikkan hati, teguhkanlah hatiku di atas agama-Mu", target: 7 },
 ];
 
-/** Afirmasi tetap. Kalimat "Aku cantik/ganteng" mengikuti gender avatar. */
-export function afirmasiList(g: Gender): AmalanItem[] {
+/** Afirmasi tetap, dikelompokkan. Isinya di lib/afirmasi.ts, mengikuti gender avatar. */
+export const afirmasiList = (g: Gender): AmalanItem[] => afirmasiRows(g).map((r) => ({ key: r.key, kind: "afirmasi", latin: r.text, target: 10, group: r.group, ...(r.free ? { free: true } : {}) }));
+
+/** Afirmasi dari mimpi & rencana milik anggota itu sendiri (Plus). Tidak pernah tampil di akun lain. */
+export function personalAfirmasi(tasks: string[], dreams: string[]): AmalanItem[] {
+  const clip = (s: string) => s.replace(/\s+/g, " ").trim().slice(0, 60);
+  const say = [(d: string) => `Aku makin dekat dengan ${d}`, (d: string) => `Setiap hari aku melangkah menuju ${d}`, (d: string) => `Aku mampu mewujudkan ${d}`];
   return [
-    { key: "af_bisa", kind: "afirmasi", latin: "Aku bisa", target: 10, free: true },
-    { key: "af_berharga", kind: "afirmasi", latin: "Aku berharga", target: 10, free: true },
-    { key: "af_rupa", kind: "afirmasi", latin: g === "P" ? "Aku cantik" : "Aku ganteng", target: 10, free: true },
-    { key: "af_bahagia", kind: "afirmasi", latin: "Aku layak bahagia", target: 10 },
-    { key: "af_rezeki", kind: "afirmasi", latin: "Rezekiku lancar dan berkah", target: 10 },
-    { key: "af_tenang", kind: "afirmasi", latin: "Aku tenang dan fokus", target: 10 },
-    { key: "af_konsisten", kind: "afirmasi", latin: "Aku konsisten setiap hari", target: 10 },
-    { key: "af_syukur", kind: "afirmasi", latin: "Aku bersyukur atas hari ini", target: 10 },
-    { key: "af_sehat", kind: "afirmasi", latin: "Aku sehat dan kuat", target: 10 },
-    { key: "af_pantas", kind: "afirmasi", latin: "Aku pantas meraih mimpiku", target: 10 },
+    ...dreams.slice(0, 5).map((d, i) => ({ key: `af_mimpi_${i}`, kind: "afirmasi" as const, latin: say[i % say.length](clip(d)), target: 5, group: "🎯 Dari mimpimu sendiri" })),
+    ...tasks.slice(0, 3).map((t, i) => ({ key: `af_tugas_${i}`, kind: "afirmasi" as const, latin: `Aku sukses mengerjakan ${clip(t)}`, target: 5, group: "🗓️ Dari rencanamu hari ini" })),
   ];
 }
 
-/** Afirmasi dari data member: tugas/rencana hari ini & mimpi (Plus). */
-export function personalAfirmasi(tasks: string[], dreams: string[]): AmalanItem[] {
-  const clip = (s: string) => s.replace(/\s+/g, " ").trim().slice(0, 60);
-  return [
-    ...tasks.slice(0, 3).map((t, i) => ({ key: `af_tugas_${i}`, kind: "afirmasi" as const, latin: `Aku sukses mengerjakan ${clip(t)}`, target: 5 })),
-    ...dreams.slice(0, 2).map((d, i) => ({ key: `af_mimpi_${i}`, kind: "afirmasi" as const, latin: `Aku makin dekat dengan ${clip(d)}`, target: 5 })),
-  ];
-}
+/** Pilihan jumlah & saran di permainan (Ridha, 26 Des 2026). Batas atas supaya satu permainan tidak terlalu lama. */
+export const MAX_PLAY = 100;
+export const PLAY_COUNTS: Record<AmalanKind, number[]> = { dzikir: [10, 33, 100], doa: [3, 7, 11], afirmasi: [5, 10, 21] };
+export const PLAY_TIP: Record<AmalanKind, string> = {
+  dzikir: "33x cocok sesudah sholat. Di waktu lain, pilih yang ringan supaya bisa rutin.",
+  doa: "3 sampai 7x sudah cukup. Resapi artinya, tidak perlu terburu-buru.",
+  afirmasi: "10x saat bangun pagi dan 10x sebelum tidur. Kalimat dari mimpimu cukup 5x, sambil membayangkannya. Angka ini hanya saran, yang penting rutin.",
+};
 
 export const GAMES: Record<GameKey, { label: string; emoji: string; desc: string; free?: boolean }> = {
   lompat: { label: "Lompat", emoji: "🏃", desc: "Setiap ucapan, avatar melompati rintangan.", free: true },
