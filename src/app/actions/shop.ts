@@ -95,9 +95,10 @@ export async function saveShop(_: FormState, f: FormData): Promise<FormState> {
     disc_free: pct(f, "disc_free"),
     disc_plus: pct(f, "disc_plus"),
     disc_pro: pct(f, "disc_pro"),
-    pocket_id: txt(f, "pocket_id", 40),
-    dream_id: txt(f, "dream_id", 40),
-    workspace_id: txt(f, "workspace_id", 40),
+    // Kantong, mimpi & Aktivitas diatur di Bisnis terhubung (25 Des). Form toko hanya mengirim kantong saat membuat bisnis.
+    ...(f.has("pocket_id") ? { pocket_id: txt(f, "pocket_id", 40) } : {}),
+    ...(f.has("dream_id") ? { dream_id: txt(f, "dream_id", 40) } : {}),
+    ...(f.has("workspace_id") ? { workspace_id: txt(f, "workspace_id", 40) } : {}),
     published: f.get("published") === "on",
     updated_at: new Date().toISOString(),
   };
@@ -127,7 +128,7 @@ export async function saveShop(_: FormState, f: FormData): Promise<FormState> {
   if (f.get("managed_field") === "1" && res.data?.id) {
     const managed = f.get("managed_only") === "1";
     const m = await supabase.from("shops").update({ managed_only: managed }).eq("id", res.data.id);
-    if (!m.error) await syncManagedBooks(res.data.id, row.pocket_id, managed);
+    if (!m.error) await syncManagedBooks(res.data.id, "pocket_id" in row ? row.pocket_id : shop?.pocket_id, managed);
   }
   if (isNew && res.data?.id) (await cookies()).set(SHOP_COOKIE, res.data.id, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax", httpOnly: true, secure: true });
   refreshBiz(slug);

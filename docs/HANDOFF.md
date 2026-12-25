@@ -828,3 +828,7 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Perubahan selalu lewat `shop_order_apply` di database (stok, uang, piutang, uang laci shift). Trigger menolak operator yang mengubah status selesai/batal langsung.
 - Cara bayar tanpa kantong: `shop_payments.tx_id` kosong, tampil di `components/shop/unrecorded.tsx`; tombol Catat sekarang memanggil `shop_money_catchup`.
 - Nota gambar digambar di kanvas; logo harus bisa dibaca lintas domain (Supabase Storage sudah boleh). Belum diuji dengan printer asli. Next SQL = 137.
+
+## Koneksi bisnis satu tempat + jam kerja tim (25 Des 2026, v0.52.0, SQL 137_koneksi_jam_kerja)
+- Semua sambungan bisnis (kantong, mimpi, Aktivitas + peran, buku) hanya di `/bisnis/terhubung`. `shops.workspace_id` tetap ada sebagai Aktivitas utama, diisi otomatis dari centangan. Satu Aktivitas bisa beberapa baris `shop_links` (beda peran/label): tampilkan per Aktivitas dengan dedupe `ref_id`.
+- `workspaces.work_mode`: task (Mulai kerjakan, bawaan; aturan Ridha 13 Des), shift (jam kerja dari `shop_shifts`), none. Pakai `usesTaskTimer(ws)` di setiap pengecekan "harus Mulai kerjakan". Next SQL = 138.

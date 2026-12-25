@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { ManagedChoice } from "@/components/biz/managed-choice";
 import { useActionState } from "@/lib/action-state";
 import { AtSign as Instagram, Globe, MapPin, MessageCircle, Percent, Sparkles } from "lucide-react";
@@ -16,7 +17,7 @@ import { SHOP_CATEGORIES, THEMES, slugify, type Shop } from "@/lib/shop";
 
 type Opt = { id: string; label: string };
 
-export function ShopForm({ shop, isNew, pockets, dreams, works, defaults, ai = "off" }: { shop: Shop | null; isNew?: boolean; /** Bantuan tulis AI: "on" Pro AI, "locked" paket lain, "off" AI belum aktif. */ ai?: "on" | "locked" | "off"; pockets: Opt[]; dreams: Opt[]; works: Opt[]; defaults: { name: string; whatsapp: string; province: string; regency: string } }) {
+export function ShopForm({ shop, isNew, pockets, dreams, defaults, ai = "off" }: { shop: Shop | null; isNew?: boolean; /** Bantuan tulis AI: "on" Pro AI, "locked" paket lain, "off" AI belum aktif. */ ai?: "on" | "locked" | "off"; pockets: Opt[]; dreams: Opt[]; works?: Opt[]; defaults: { name: string; whatsapp: string; province: string; regency: string } }) {
   const [state, action] = useActionState(saveShop, undefined);
   const [name, setName] = useState(shop?.name ?? "");
   const [slug, setSlug] = useState(shop?.slug ?? "");
@@ -169,30 +170,23 @@ export function ShopForm({ shop, isNew, pockets, dreams, works, defaults, ai = "
       <section className="card space-y-4 p-5 lg:p-6">
         <div>
           <h2 className="flex items-center gap-2 font-bold text-heading"><Sparkles className="h-4 w-4 text-gold" />6. Sambungkan ke EClub Anda</h2>
-          <p className="mt-0.5 text-sm text-muted">Supaya penjualan langsung tercatat dan mendorong mimpi Anda.</p>
+          <p className="mt-0.5 text-sm text-muted">Kantong uang, mimpi, Aktivitas tim, dan buku keuangan semuanya diatur di satu tempat: <b>Bisnis terhubung</b>.</p>
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
+        {isNew || !shop ? (
           <div>
-            <label className="label text-xs" htmlFor="pocket_id">Uang pesanan & kasir operator masuk ke</label>
-            <select id="pocket_id" name="pocket_id" defaultValue={shop?.pocket_id ?? pockets[0]?.id ?? ""} className="input">
+            <label className="label text-xs" htmlFor="pocket_id">Uang pesanan & kasir masuk ke</label>
+            <select id="pocket_id" name="pocket_id" defaultValue={pockets[0]?.id ?? ""} className="input">
               {pockets.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
             </select>
+            <p className="mt-1 text-xs text-muted">Aktivitas tim, mimpi, dan buku keuangan lain bisa disambungkan setelah bisnis dibuat.</p>
           </div>
-          <div>
-            <label className="label text-xs" htmlFor="dream_id">Mimpi yang didukung usaha ini</label>
-            <select id="dream_id" name="dream_id" defaultValue={shop?.dream_id ?? ""} className="input">
-              <option value="">Belum dipilih</option>
-              {dreams.map((d) => <option key={d.id} value={d.id}>{d.label}</option>)}
-            </select>
+        ) : (
+          <div className="rounded-xl bg-paper p-4 text-sm">
+            <p><span className="text-muted">Uang masuk ke:</span> <b className="text-heading">{pockets.find((p) => p.id === shop.pocket_id)?.label ?? "Belum dipilih"}</b></p>
+            <p className="mt-1"><span className="text-muted">Mimpi:</span> <b className="text-heading">{dreams.find((d) => d.id === shop.dream_id)?.label ?? "Belum dipilih"}</b></p>
+            <Link href="/bisnis/terhubung" className="mt-3 inline-flex items-center gap-1 font-semibold text-brand">Atur di Bisnis terhubung →</Link>
           </div>
-          <div>
-            <label className="label text-xs" htmlFor="workspace_id">Aktivitas tim bisnis ini</label>
-            <select id="workspace_id" name="workspace_id" defaultValue={shop?.workspace_id ?? ""} className="input">
-              <option value="">Tidak pakai</option>
-              {works.map((w) => <option key={w.id} value={w.id}>{w.label}</option>)}
-            </select>
-          </div>
-        </div>
+        )}
       </section>
 
       <section className="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center lg:p-6">

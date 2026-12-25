@@ -12,6 +12,7 @@ import { periodLabel } from "@/lib/payroll";
 import { rupiah, todayJakarta } from "@/lib/format";
 import { startRun, toggleStaff } from "@/app/actions/gaji";
 import { StaffForm } from "./staff-form";
+import { getTeamPeople } from "@/lib/biz-team";
 import { PayAiInsight } from "./ai-insight";
 
 export const metadata = { title: "Gaji · Bisnisku" };
@@ -53,9 +54,12 @@ export default async function GajiPage() {
   if (!shop) redirect("/bisnis");
   const plus = account.plan === "plus" || isAdmin(account.role);
   if (access.owner ? !plus : !canShop(access, "gaji")) return access.owner ? <Preview /> : <NoAccess what="Gaji" />;
-  const [staff, runs, limit, kasbon, debtBook] = await Promise.all([getStaff(shop.id), getRuns(shop.id), getLimit("payroll"), getKasbon(shop.id), getShopDebtBook(shop.id)]);
+  const [staff, runs, limit, kasbon, debtBook, team] = await Promise.all([getStaff(shop.id), getRuns(shop.id), getLimit("payroll"), getKasbon(shop.id), getShopDebtBook(shop.id), access.owner ? getTeamPeople(shop.id) : null]);
   if (staff === null) return <NeedSql n="099" />;
   const active = staff.filter((s) => s.active);
+  // Anggota tim bisnis (Aktivitas terhubung + operator) yang belum jadi karyawan.
+  const staffUsers = new Set(staff.map((s) => s.username).filter(Boolean));
+  const fromTeam = (team ?? []).filter((p) => p.username && !staffUsers.has(p.username)).map((p) => ({ username: p.username as string, name: p.full_name || (p.username as string) }));
   const month = todayJakarta().slice(0, 7);
   const paid = runs.filter((r) => r.status === "paid").slice(0, 6).reverse();
   const max = Math.max(1, ...paid.map((r) => r.total));
@@ -71,7 +75,7 @@ export default async function GajiPage() {
               <label className="text-xs text-muted">Periode<input type="month" name="period" defaultValue={month} className="input mt-1" /></label>
               <button className="btn-primary" disabled={!active.length}>Buka / siapkan gaji</button>
             </form>
-            {!active.length && <p className="mt-2 text-xs text-muted">Tambahkan karyawan dulu di samping.</p>}
+            {!active.length && <p className="mt-2 text-xs text-muted">Tambahkan karyawan dulu di bagian Karyawan.</p>}
             {runs.length > 0 && (
               <ul className="mt-4 divide-y divide-line">
                 {runs.map((r) => (
@@ -130,7 +134,7 @@ export default async function GajiPage() {
           </ul>
           <div className="mt-3 border-t border-line pt-3">
             <p className="text-sm font-bold text-heading">Tambah karyawan</p>
-            <StaffForm />
+            <StaffForm people={fromTeam} />
           </div>
           {limit !== null && <p className="mt-2 text-xs text-muted">Paket Anda: sampai {limit} karyawan aktif. Pro AI: tanpa batas.</p>}
         </section>

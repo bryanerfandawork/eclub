@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.51.0";
+export const APP_VERSION = "0.52.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,17 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.52.0",
+    date: "2026-12-25",
+    title: "Koneksi bisnis satu tempat & jam kerja tim",
+    points: [
+      "Kantong uang, mimpi, Aktivitas, dan buku keuangan bisnis sekarang diatur di satu tempat: Bisnisku › Terhubung.",
+      "Satu Aktivitas boleh punya beberapa peran sekaligus, mis. Marketing + Gudang + peran yang diketik sendiri.",
+      "Gaji: tambah karyawan cukup ketuk nama dari tim bisnis. Yang belum punya akun tetap bisa diketik.",
+      "Pemilik Aktivitas memilih jam kerja tim: per tugas (Mulai kerjakan), pakai shift, atau tanpa jam kerja. Tidak perlu dua tombol lagi.",
+    ],
+  },
   {
     version: "0.51.0",
     date: "2026-12-25",

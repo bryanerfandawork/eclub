@@ -11,7 +11,7 @@ export function WsProductionCard({ wsId, list, shops, manage, people }: { wsId: 
   if (!shops.length || !list.length) return null;
   return (
     <section id="produksi" className="mb-5 scroll-mt-24 rounded-2xl border border-gold/50 bg-gold-soft/50 p-4">
-      <p className="flex items-center gap-2 text-sm font-bold text-heading"><Factory className="h-4 w-4 text-brand" /> Produksi untuk {shops.map((s) => s.shop_name).join(", ")}</p>
+      <p className="flex items-center gap-2 text-sm font-bold text-heading"><Factory className="h-4 w-4 text-brand" /> Produksi untuk {[...new Set(shops.map((s) => s.shop_name))].join(", ")}</p>
       <ul className="mt-3 space-y-3">
         {list.map((p) => (
           <li key={p.id} className="rounded-xl bg-white p-3">
