@@ -5,6 +5,7 @@ import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 import { getMe } from "./me";
 import { isOnline, type Shop, type ShopCustomer, type ShopOrder, type ShopProduct, type StockMove } from "./shop";
+import { groupProducts } from "./variants";
 import type { Rating, ShopPost, ShopReview, ShopStat } from "./shop-profile";
 import { todayJakarta } from "./format";
 
@@ -14,7 +15,7 @@ const num = <T extends Record<string, unknown>>(r: T, keys: string[]) => {
   return o as T;
 };
 const toShop = (r: Record<string, unknown>) => num(r, ["disc_free", "disc_plus", "disc_pro", "views", "tax_rate"]) as unknown as Shop;
-const toProduct = (r: Record<string, unknown>) => num(r, ["price", "compare_price", "sort", "cost", "stock", "min_stock", "reorder_qty"]) as unknown as ShopProduct;
+const toProduct = (r: Record<string, unknown>) => num(r, ["price", "compare_price", "sort", "cost", "stock", "min_stock", "reorder_qty", "price_max"]) as unknown as ShopProduct;
 const toOrder = (r: Record<string, unknown>) => num(r, ["subtotal", "discount_pct", "discount", "total", "cost_total", "extra_discount", "paid"]) as unknown as ShopOrder;
 
 export const SHOP_COOKIE = "eclub_shop";
@@ -47,11 +48,11 @@ export const getMyShops = cache(async (): Promise<{ ready: boolean; list: ShopRe
   return { ready: true, list };
 });
 
-/** Bisnis yang sedang dibuka (dipilih lewat cookie), lengkap dengan produk dan hak akses. ready=false: SQL 056 belum dijalankan. */
-export const getMyShop = cache(async (): Promise<{ ready: boolean; shop: Shop | null; products: ShopProduct[]; access: ShopAccess; shops: ShopRef[] }> => {
+/** Bisnis yang sedang dibuka (dipilih lewat cookie), lengkap dengan produk dan hak akses. products = semua yang bisa dijual dan punya stok (varian dihitung satu per satu); catalog = kartu produk, variannya di dalam (SQL 138). ready=false: SQL 056 belum dijalankan. */
+export const getMyShop = cache(async (): Promise<{ ready: boolean; shop: Shop | null; products: ShopProduct[]; catalog: ShopProduct[]; access: ShopAccess; shops: ShopRef[] }> => {
   const none: ShopAccess = { owner: false, perms: [] };
   const { ready, list } = await getMyShops();
-  if (!ready || !list.length) return { ready, shop: null, products: [], access: none, shops: list };
+  if (!ready || !list.length) return { ready, shop: null, products: [], catalog: [], access: none, shops: list };
   const want = (await cookies()).get(SHOP_COOKIE)?.value;
   const ref = list.find((x) => x.id === want) ?? list.find((x) => x.mine) ?? list[0];
   const supabase = await createClient();
@@ -59,8 +60,9 @@ export const getMyShop = cache(async (): Promise<{ ready: boolean; shop: Shop | 
     supabase.from("shops").select("*").eq("id", ref.id).maybeSingle(),
     supabase.from("shop_products").select("*").eq("shop_id", ref.id).order("sort").order("created_at"),
   ]);
-  if (error || !data) return { ready: !error, shop: null, products: [], access: none, shops: list };
-  return { ready: true, shop: toShop(data), products: (prods ?? []).map(toProduct), access: { owner: ref.mine, perms: ref.roles }, shops: list };
+  if (error || !data) return { ready: !error, shop: null, products: [], catalog: [], access: none, shops: list };
+  const { catalog, items } = groupProducts((prods ?? []).map(toProduct));
+  return { ready: true, shop: toShop(data), products: items, catalog, access: { owner: ref.mine, perms: ref.roles }, shops: list };
 });
 
 /** Boleh melakukan perm di bisnis yang sedang dibuka? Pemilik selalu (cek Plus terpisah). */
@@ -77,7 +79,9 @@ export async function getShopBySlug(slug: string): Promise<{ shop: Shop; product
   const { data } = await supabase.from("shops").select("*").eq("slug", slug).maybeSingle();
   if (!data) return null;
   const { data: prods } = await supabase.from("shop_products").select("*").eq("shop_id", data.id).order("featured", { ascending: false }).order("sort").order("created_at");
-  return { shop: toShop(data), products: (prods ?? []).map(toProduct).filter((p) => p.online !== false) };
+  // Modal, resep, dan batas stok adalah rahasia toko: tidak ikut dikirim ke halaman pembeli.
+  const safe = (prods ?? []).map(toProduct).filter((p) => p.online !== false).map((p) => ({ ...p, cost: undefined, recipe: undefined, min_stock: undefined, reorder_qty: undefined, fin_product_id: null }));
+  return { shop: toShop(data), products: groupProducts(safe).catalog };
 }
 
 /** Etalase yang tampil untuk umum (terbit + pemilik masih Plus). */
@@ -96,9 +100,15 @@ export async function listShops(opts: { q?: string; category?: string; limit?: n
 export async function listProducts(shopIds: string[], opts: { q?: string; limit?: number } = {}): Promise<ShopProduct[]> {
   if (isDemoMode || !shopIds.length) return [];
   const supabase = await createClient();
-  let q = supabase.from("shop_products").select("*").in("shop_id", shopIds).eq("available", true).order("featured", { ascending: false }).order("created_at", { ascending: false }).limit(opts.limit ?? 48);
-  if (opts.q) q = q.ilike("name", `%${opts.q.replace(/[%,()]/g, " ")}%`);
-  const { data, error } = await q;
+  const run = (roots: boolean) => {
+    let q = supabase.from("shop_products").select("*").in("shop_id", shopIds).eq("available", true).order("featured", { ascending: false }).order("created_at", { ascending: false }).limit(opts.limit ?? 48);
+    if (roots) q = q.is("parent_id", null);
+    if (opts.q) q = q.ilike("name", `%${opts.q.replace(/[%,()]/g, " ")}%`);
+    return q;
+  };
+  let { data, error } = await run(true);
+  // SQL 138 belum dijalankan: belum ada varian.
+  if (error && /parent_id/i.test(error.message)) ({ data, error } = await run(false));
   if (error) return [];
   return (data ?? []).map(toProduct).filter(isOnline);
 }

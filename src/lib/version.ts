@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.52.1";
+export const APP_VERSION = "0.54.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,29 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.54.0",
+    date: "2026-12-25",
+    title: "Varian produk, unggah banyak produk, dan diskon yang jelas",
+    points: [
+      "Produk bisa punya ukuran, warna, rasa, dan pilihan lain sesuai jenisnya. Stok dan harga dihitung per varian, di Kasir maupun Etalase.",
+      "Unggah banyak produk sekaligus: pilih fotonya, isi harga dan kategori, lalu simpan semua.",
+      "Kategori produk gampang dipilih dan diberi saran, jadi tidak ada yang dobel atau tertinggal.",
+      "Harga coret diganti Harga awal dan diskon. Isi harga setelah diskon atau persennya, sisanya dihitung sendiri.",
+      "Pro AI: nama dan deskripsi produk bisa ditulis dari fotonya.",
+    ],
+  },
+  {
+    version: "0.53.0",
+    date: "2026-12-25",
+    title: "Backup & restore ikut semua fitur, termasuk Bisnis",
+    points: [
+      "Data Bisnis lengkap ikut backup dan bisa dipulihkan: penjualan, mutasi stok, pelanggan, operator & tim bisnis, jadwal shift, penggajian & slip.",
+      "Data Bisnis hanya bisa di-backup dan dipulihkan oleh pemilik bisnisnya, karena berisi data pelanggan dan karyawan.",
+      "Pemulihan tidak membuat transaksi, stok, atau uang tercatat dobel, dan tidak mengirim notifikasi ulang ke teman atau tim.",
+      "Ikut juga: lokasi waktu sholat dan poin Tugas Rutin yang dibawa ke hari berikutnya.",
+    ],
+  },
   {
     version: "0.52.1",
     date: "2026-12-25",

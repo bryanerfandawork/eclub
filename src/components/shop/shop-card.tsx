@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MapPin, Store } from "lucide-react";
+import { fromPrice } from "@/lib/variants";
 import { Stars } from "./stars";
 import { normProfile, openState, stars1, type Rating } from "@/lib/shop-profile";
 import { regencyName } from "@/lib/regions";
@@ -58,7 +59,7 @@ export function ProductTile({ p, shop }: { p: ShopProduct; shop?: Shop }) {
       </div>
       <div className="p-3">
         <p className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold text-heading">{p.name}</p>
-        <p className="mt-1 font-extrabold text-brand">{rp(p.price)}</p>
+        <p className="mt-1 font-extrabold text-brand">{fromPrice(p)}{rp(p.price)}{Number(p.compare_price ?? 0) > p.price && <s className="ml-1.5 text-xs font-normal text-muted">{rp(Number(p.compare_price))}</s>}</p>
         {shop && (
           <p className="mt-1.5 flex items-center gap-1.5 truncate text-[11px] text-muted">
             <span className="grid h-4 w-4 shrink-0 place-items-center overflow-hidden rounded bg-paper">{shop.logo_url ? <img src={shop.logo_url} alt="" className="h-full w-full object-cover" /> : <Store className="h-2.5 w-2.5" />}</span>

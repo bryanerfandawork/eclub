@@ -58,7 +58,8 @@ export default async function FiturPlusPage() {
       items: [
         ["🧾", "Kasir di HP", "Cepat saat ramai, nota berlogo usaha Anda. Semua jualan terekam, kasir ubah transaksi harus ACC Anda.", "/bisnis/kasir"],
         ["🕒", "Shift tim", "Jadwal, jam kerja, dan uang laci per orang. Berlaku untuk semua peran, bukan hanya kasir.", "/bisnis/shift"],
-        ["📦", "Stok & produk", "Tahu barang yang hampir habis.", "/bisnis/stok"],
+        ["👕", "Produk & varian", "Ukuran, warna, atau rasa sesuai jenis produknya. Unggah puluhan produk sekaligus dari foto.", "/bisnis/produk"],
+        ["📦", "Stok barang", "Tahu barang dan ukuran yang hampir habis.", "/bisnis/stok"],
         ["🏭", "Produksi & HPP otomatis", "Resep bahan menghitung HPP. Stok menipis → tim produksi diberi tahu, selesai → stok bertambah sendiri.", "/bisnis/produksi"],
         ["🔗", "Bisnis terhubung penuh", "Banyak Aktivitas (produksi, marketing) & buku keuangan dalam satu bisnis. Bisa \"hanya mengelola\".", "/bisnis/alur"],
         ["⚖️", "Pajak, zakat & izin", "Perkiraan pajak, bagi laba sekali klik ke dompet & mimpi, checklist NIB, halal, PIRT, BPOM.", "/bisnis/legal"],

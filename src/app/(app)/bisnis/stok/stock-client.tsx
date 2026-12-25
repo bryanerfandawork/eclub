@@ -13,16 +13,21 @@ const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
 
 export function StockTable({ products }: { products: P[] }) {
   const [edit, setEdit] = useState<string | null>(null);
+  const [q, setQ] = useState("");
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const list = products.filter((p) => words.every((w) => p.name.toLowerCase().includes(w)));
   return (
     <div className="card mt-5 overflow-hidden">
+      {products.length > 8 && <div className="border-b border-line p-3"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari barang atau ukuran, mis. jersey M" aria-label="Cari stok" className="input" /></div>}
+      {!list.length && <p className="p-4 text-sm text-muted">Tidak ada barang yang cocok.</p>}
       <ul className="divide-y divide-line">
-        {products.map((p) => {
+        {list.map((p) => {
           const low = p.track && p.stock <= p.min;
           return (
             <li key={p.id} className="p-3">
               <div className="flex items-center gap-3">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-heading">{p.name}</p>
+                  <p className="line-clamp-2 text-sm font-semibold text-heading">{p.name}</p>
                   <p className="text-xs text-muted">HPP {rp(p.cost)}{p.unit ? `/${p.unit}` : ""}{p.price ? ` · jual ${rp(p.price)} · untung ` : ""}{p.price ? <b className={p.price - p.cost >= 0 ? "text-success" : "text-danger"}>{rp(p.price - p.cost)}</b> : null}{p.track ? ` · nilai stok ${rp(Math.max(0, p.stock) * p.cost)}` : ""}{p.track && p.price ? ` · potensi untung ${rp(Math.max(0, p.stock) * (p.price - p.cost))}` : ""}</p>
                 </div>
                 {p.track ? (

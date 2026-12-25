@@ -17,6 +17,10 @@ const RP = '"Rp"#,##0;[Red]-"Rp"#,##0';
 type Row = Record<string, unknown>;
 
 /** Judul kolom dalam bahasa sederhana. Kolom lain: diubah otomatis (snake_case -> Kalimat). */
+/** Nama kolom khusus satu tabel (nama yang sama bisa berarti lain di tabel lain). */
+const SHEET_LABEL: Record<string, Record<string, string>> = {
+  shop_products: { parent_id: "Varian dari", has_variants: "Punya varian", options: "Pilihan varian", ptype: "Jenis produk", variant_values: "Isi varian", variant_on: "Varian dijual", price_max: "Harga tertinggi", compare_price: "Harga awal", section: "Kategori" },
+};
 const LABEL: Record<string, string> = {
   id: "ID",
   title: "Judul",
@@ -246,7 +250,7 @@ export async function buildPartWorkbook(Excel: typeof ExcelJS, part: BackupPart,
     const hr = ws.getRow(3);
     keys.forEach((k, i) => {
       const c = hr.getCell(i + 1);
-      c.value = LABEL[k] ?? human(k);
+      c.value = SHEET_LABEL[spec.table]?.[k] ?? LABEL[k] ?? human(k);
       c.font = { bold: true, color: { argb: "FFFFFFFF" } };
       c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: MAROON } };
       c.alignment = { vertical: "middle", wrapText: true };

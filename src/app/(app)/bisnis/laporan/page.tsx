@@ -190,8 +190,8 @@ export default async function LaporanBisnisPage({ searchParams }: { searchParams
               <thead><tr className="text-left text-xs text-muted"><th className="pb-2 font-medium">Produk</th><th className="pb-2 text-right font-medium">Terjual</th><th className="pb-2 text-right font-medium">Omzet</th><th className="pb-2 text-right font-medium">Laba</th></tr></thead>
               <tbody className="divide-y divide-line">
                 {r.topProducts.slice(0, 10).map((p) => (
-                  <tr key={p.name}>
-                    <td className="py-2 pr-2 font-semibold text-heading">{p.name}</td>
+                  <tr key={p.name} className="align-top">
+                    <td className="py-2 pr-2 font-semibold text-heading">{p.name}{p.variants.length > 0 && <span className="block text-[11px] font-normal text-muted">{p.variants.slice(0, 6).map(([k, n]) => `${k}: ${qtyLabel(n)}`).join(" · ")}{p.variants.length > 6 ? ` · +${p.variants.length - 6} lagi` : ""}</span>}</td>
                     <td className="py-2 text-right text-muted">{qtyLabel(Math.round(p.qty * 100) / 100)}</td>
                     <td className="py-2 text-right">{rupiah(Math.round(p.revenue))}</td>
                     <td className={`py-2 text-right font-semibold ${p.profit >= 0 ? "text-success" : "text-danger"}`}>{p.cost ? `${pc(p.margin)}` : "–"}</td>

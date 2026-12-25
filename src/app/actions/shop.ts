@@ -10,6 +10,7 @@ import { getMe } from "@/lib/me";
 import { getPockets } from "@/lib/finance-server";
 import { SHOP_COOKIE, getMyShop } from "@/lib/shop-server";
 import { syncManagedBooks } from "@/lib/biz-connect-server";
+import { MAX_VARIANTS, cleanSection, combos, productType, sameSection, sectionNames, type VariantOption } from "@/lib/variants";
 import { RESERVED_SLUGS, SHOP_CATEGORIES, SLUG_RE, normWa, slugify, type OrderItem, type OrderStatus } from "@/lib/shop";
 import { hoursText, normHours, normProfile } from "@/lib/shop-profile";
 import { cleanLink } from "@/lib/safe-path";
@@ -174,58 +175,153 @@ export async function uploadShopImage(f: FormData): Promise<{ url?: string; erro
 // ---------------------------------------------------------------------------
 // Produk
 // ---------------------------------------------------------------------------
+const NEED_138 = "Varian produk aktif setelah SQL 138 dijalankan.";
+const rpcMissing = (m: string) => /shop_variants_save/i.test(m) && /schema cache|does not exist|could not find/i.test(m);
+const variantErr = (m: string) => (rpcMissing(m) ? NEED_138 : /duplicate|unique/i.test(m) ? "Ada varian yang namanya sama. Periksa lagi pilihannya." : m.replace(/^.*?error:\s*/i, ""));
+const photoList = (v: unknown) => (Array.isArray(v) ? v : []).filter((u): u is string => typeof u === "string" && /^https:\/\//.test(u)).slice(0, 5);
+const dec2 = (v: unknown) => Math.max(0, Math.round((Number(String(v ?? "").replace(",", ".")) || 0) * 100) / 100);
+
 export async function saveShopProduct(_: FormState, f: FormData): Promise<FormState> {
   if (isDemoMode) return { error: DEMO };
-  const { shop, ready, products, access } = await getMyShop();
+  const { shop, ready, catalog, access } = await getMyShop();
   if (shop && !access.owner) return { error: "Produk hanya bisa diubah pemilik bisnis." };
   if (!ready) return { error: NOT_READY };
   if (!shop) return { error: "Buat etalase dulu." };
   const name = txt(f, "name", 80);
   if (!name) return { error: "Isi nama produk." };
+  // price = yang dibayar pembeli, compare_price = harga awal bila sedang diskon.
   const price = money(f.get("price"));
   const compare = money(f.get("compare_price"));
+  if (compare && compare <= price) return { error: "Harga setelah diskon harus lebih rendah dari harga awal." };
   let photos: string[] = [];
+  let variants: { options: VariantOption[]; rows: unknown[] } | null = null;
   try {
-    photos = (JSON.parse(String(f.get("photos") ?? "[]")) as string[]).filter((u) => typeof u === "string" && /^https:\/\//.test(u)).slice(0, 5);
+    photos = photoList(JSON.parse(String(f.get("photos") ?? "[]")));
+    variants = JSON.parse(String(f.get("variants") ?? "null"));
   } catch {
-    photos = [];
+    return { error: "Isi formulir belum terbaca. Coba lagi." };
   }
+  const id = String(f.get("id") ?? "");
+  const before = id ? catalog.find((p) => p.id === id) : null;
+  if (id && !before) return { error: "Produk ini sudah tidak ada." };
+  const withVariants = !!variants?.rows?.length;
+  if (withVariants && !(await canSell())) return { error: "Varian produk khusus member Plus & Pro AI." };
   const row = {
     shop_id: shop.id,
     name,
     description: txt(f, "description", 2000),
     price,
-    compare_price: compare > price ? compare : null,
+    compare_price: compare || null,
     unit: txt(f, "unit", 20),
     photos,
     fin_product_id: txt(f, "fin_product_id", 40),
     available: f.get("available") === "on",
     featured: f.get("featured") === "on",
   };
-  const id = String(f.get("id") ?? "");
   const supabase = await createClient();
-  // SQL 057: modal, stok, tampil online.
+  const ptype = productType(txt(f, "ptype", 30))?.key ?? null;
+  // Varian dimatikan: kembali jadi produk biasa sebelum stoknya diisi.
+  if (before?.has_variants && !withVariants) {
+    const { error } = await supabase.rpc("shop_variants_save", { p_product: id, p: { rows: [], ptype } });
+    if (error) return { error: variantErr(error.message) };
+  }
+  // SQL 057: modal, stok, tampil online. Produk bervarian: stoknya ada di tiap varian.
   const track = f.get("track_stock") === "on";
-  const dec = (k: string) => Math.max(0, Math.round((Number(String(f.get(k) ?? "").replace(",", ".")) || 0) * 100) / 100);
-  const v2: Record<string, unknown> = { cost: money(f.get("cost")), sku: txt(f, "sku", 40), online: f.get("online") === "on", track_stock: track, min_stock: dec("min_stock") };
-  const section = txt(f, "section", 40);
-  const before = id ? products.find((p) => p.id === id) : null;
-  const wantStock = dec("stock");
-  if (track && !before?.track_stock) v2.stock = wantStock;
+  const wantStock = dec2(f.get("stock"));
+  const v2: Record<string, unknown> = { cost: money(f.get("cost")), sku: txt(f, "sku", 40), online: f.get("online") === "on", track_stock: track && !withVariants, min_stock: dec2(f.get("min_stock")) };
+  if (track && !withVariants && !before?.track_stock) v2.stock = wantStock;
+  const typed = cleanSection(f.get("section"));
+  const section = typed ? (sameSection(typed, sectionNames(catalog)) ?? typed) : null;
   const put = (r: Record<string, unknown>) => (id ? supabase.from("shop_products").update(r).eq("id", id).select("id").single() : supabase.from("shop_products").insert(r).select("id").single());
   let res = await put({ ...row, ...v2, section });
-  // SQL 133 belum dijalankan: simpan tanpa kelompok.
+  // SQL 133 belum dijalankan: simpan tanpa kategori.
   if (res.error && /section/i.test(res.error.message) && /column|schema cache/i.test(res.error.message)) res = await put({ ...row, ...v2 });
   if (res.error && /column|schema cache/i.test(res.error.message)) res = await put(row);
-  const error = res.error;
-  if (error) return { error: "Gagal menyimpan: " + error.message };
-  // Stok diubah langsung pada produk yang sudah dipantau → catat sebagai penyesuaian.
-  if (track && before?.track_stock && f.get("stock") !== null && wantStock !== Number(before.stock ?? 0)) {
-    await supabase.rpc("shop_stock_in", { p_shop: shop.id, p_items: [{ id, qty: Math.round((wantStock - Number(before.stock ?? 0)) * 100) / 100 }], p_kind: "adjust", p_note: "Diubah di halaman Produk" });
+  if (res.error || !res.data) return { error: "Gagal menyimpan: " + (res.error?.message ?? "coba lagi") };
+  if (withVariants) {
+    const { error } = await supabase.rpc("shop_variants_save", { p_product: res.data.id, p: { ptype, options: variants!.options, rows: variants!.rows, track, min: dec2(f.get("min_stock")) } });
+    if (error) {
+      if (!id) await supabase.from("shop_products").delete().eq("id", res.data.id);
+      refreshBiz(shop.slug);
+      return { error: `${id ? "Data produk tersimpan, tapi variannya belum. " : ""}${variantErr(error.message)}` };
+    }
+  } else if (ptype && ptype !== before?.ptype) await supabase.from("shop_products").update({ ptype }).eq("id", res.data.id);
+  // Stok diubah pada produk yang sudah dipantau: simpan selisih dari angka saat formulir dibuka, supaya penjualan di antaranya tidak hilang.
+  if (track && !withVariants && before?.track_stock && f.get("stock") !== null) {
+    const was = f.has("stock_was") ? dec2(f.get("stock_was")) : Number(before.stock ?? 0);
+    const diff = Math.round((wantStock - was) * 100) / 100;
+    if (diff) await supabase.rpc("shop_stock_in", { p_shop: shop.id, p_items: [{ id, qty: diff }], p_kind: "adjust", p_note: "Diubah di halaman Produk" });
   }
   await supabase.from("shops").update({ updated_at: new Date().toISOString() }).eq("id", shop.id);
   refreshBiz(shop.slug);
   return { message: id ? "Produk diperbarui ✓" : "Produk ditambahkan ✓" };
+}
+
+export type BulkRow = { key: string; name: string; description: string; section: string; price: number; compare: number | null; cost: number; unit: string; photos: string[]; ptype: string; track: boolean; stock: string; min: string; options: VariantOption[] };
+
+/** Unggah banyak produk (paling banyak 10 per kiriman). Tiap produk berdiri sendiri: yang gagal dikembalikan dengan alasannya. */
+export async function saveProductBatch(rows: BulkRow[]): Promise<{ error?: string; results?: { key: string; error?: string }[] }> {
+  if (isDemoMode) return { error: DEMO };
+  if (!(await canSell())) return { error: "Unggah banyak produk khusus member Plus & Pro AI." };
+  const { shop, catalog, access } = await getMyShop();
+  if (!shop || !access.owner) return { error: "Produk hanya bisa ditambah pemilik bisnis." };
+  if (!Array.isArray(rows) || !rows.length || rows.length > 10) return { error: "Tidak ada produk untuk disimpan." };
+  const supabase = await createClient();
+  const names = sectionNames(catalog);
+  const results: { key: string; error?: string }[] = [];
+  for (const r of rows) {
+    const key = String(r.key);
+    const name = String(r.name ?? "").trim().slice(0, 80);
+    const price = Math.max(0, Math.round(Number(r.price) || 0));
+    const compare = Math.max(0, Math.round(Number(r.compare) || 0));
+    if (!name) { results.push({ key, error: "Isi nama produk." }); continue; }
+    if (compare && compare <= price) { results.push({ key, error: "Harga setelah diskon harus lebih rendah dari harga awal." }); continue; }
+    const typed = cleanSection(r.section);
+    const section = typed ? (sameSection(typed, names) ?? typed) : null;
+    if (section && !names.includes(section)) names.push(section);
+    const options = (Array.isArray(r.options) ? r.options : []).filter((o) => o?.name && Array.isArray(o.values) && o.values.length);
+    const values = combos(options);
+    if (values.length > MAX_VARIANTS) { results.push({ key, error: `Variannya ${values.length}. Paling banyak ${MAX_VARIANTS}.` }); continue; }
+    const cost = Math.max(0, Math.round(Number(r.cost) || 0));
+    const track = !!r.track;
+    const ptype = productType(r.ptype)?.key ?? null;
+    const { data, error } = await supabase
+      .from("shop_products")
+      .insert({ shop_id: shop.id, name, description: String(r.description ?? "").trim().slice(0, 2000) || null, price, compare_price: compare || null, unit: String(r.unit ?? "").trim().slice(0, 20) || null, photos: photoList(r.photos), section, cost, track_stock: track && !values.length, stock: track && !values.length ? dec2(r.stock) : 0, min_stock: track ? dec2(r.min) : 0 })
+      .select("id")
+      .single();
+    if (error || !data) { results.push({ key, error: "Belum tersimpan. Coba lagi." }); continue; }
+    if (values.length) {
+      const v = await supabase.rpc("shop_variants_save", { p_product: data.id, p: { ptype, options, track, min: dec2(r.min), rows: values.map((x) => ({ values: x, price, compare: compare || null, cost, stock: track ? String(dec2(r.stock)) : "" })) } });
+      if (v.error) {
+        await supabase.from("shop_products").delete().eq("id", data.id);
+        results.push({ key, error: variantErr(v.error.message) });
+        continue;
+      }
+    } else if (ptype) await supabase.from("shop_products").update({ ptype }).eq("id", data.id);
+    results.push({ key });
+  }
+  await supabase.from("shops").update({ updated_at: new Date().toISOString() }).eq("id", shop.id);
+  refreshBiz(shop.slug);
+  return { results };
+}
+
+/** Isi atau ganti kategori beberapa produk sekaligus. Dipakai untuk merapikan dan untuk mengganti nama atau menggabungkan kategori. */
+export async function setProductSection(ids: string[], name: string): Promise<{ error?: string; count?: number; section?: string | null }> {
+  if (isDemoMode) return { error: DEMO };
+  const { shop, catalog, access } = await getMyShop();
+  if (!shop || !access.owner) return { error: "Produk hanya bisa diubah pemilik bisnis." };
+  const own = catalog.filter((p) => ids.includes(p.id)).map((p) => p.id);
+  if (!own.length) return { error: "Pilih produknya dulu." };
+  const typed = cleanSection(name);
+  // Kategori lain yang sama dipakai; ganti "jersey" jadi "Jersey" pada kategori itu sendiri tetap boleh.
+  const others = sectionNames(catalog.filter((p) => !own.includes(p.id)));
+  const section = typed ? (sameSection(typed, others) ?? typed) : null;
+  const supabase = await createClient();
+  const { error } = await supabase.from("shop_products").update({ section }).in("id", own).eq("shop_id", shop.id);
+  if (error) return { error: "Gagal menyimpan. Coba lagi." };
+  refreshBiz(shop.slug);
+  return { count: own.length, section };
 }
 
 export async function toggleShopProduct(f: FormData) {

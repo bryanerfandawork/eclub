@@ -47,6 +47,32 @@ async function loadForEdit(u: string): Promise<File | null> {
   return null;
 }
 
+/** Unggah langsung tanpa editor: dipotong rata tengah. Untuk banyak foto sekaligus; zoom tetap bisa diatur sesudahnya lewat edit(). */
+export async function uploadCentered(file: File, shape: Shape = "product"): Promise<{ url?: string; error?: string }> {
+  const s = SHAPES[shape];
+  try {
+    const bmp = await createImageBitmap(file);
+    const k = Math.max(s.w / bmp.width, s.h / bmp.height);
+    const c = document.createElement("canvas");
+    c.width = s.w;
+    c.height = s.h;
+    const g = c.getContext("2d")!;
+    g.fillStyle = "#ffffff";
+    g.fillRect(0, 0, s.w, s.h);
+    g.drawImage(bmp, (s.w - bmp.width * k) / 2, (s.h - bmp.height * k) / 2, bmp.width * k, bmp.height * k);
+    bmp.close();
+    const cropped = await canvasFile(c, "foto");
+    if (!cropped) return { error: "Foto ini tidak bisa dibaca." };
+    const fd = new FormData();
+    fd.append("file", cropped);
+    const orig = await shrink(file, 1800);
+    if (orig.type === cropped.type && orig.size + cropped.size < 2_600_000) fd.append("original", orig);
+    return await uploadShopImage(fd);
+  } catch {
+    return { error: "Foto ini belum terunggah. Cek internet atau pilih foto lain." };
+  }
+}
+
 type Job = { file: File; index: number; total: number; replace?: string };
 
 /** Pilih foto → atur zoom & posisi → unggah. Dipakai semua kotak gambar di Bisnisku. */

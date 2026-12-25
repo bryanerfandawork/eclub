@@ -20,7 +20,7 @@ import { Pos } from "./pos";
 export const metadata = { title: "Kasir · Bisnisku" };
 
 export default async function KasirPage({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
-  const [{ ready, shop, products, access }, account, sp] = await Promise.all([getMyShop(), getAccount(), searchParams]);
+  const [{ ready, shop, products, catalog, access }, account, sp] = await Promise.all([getMyShop(), getAccount(), searchParams]);
   if (!ready) return <NeedSql n="056" />;
   if (!shop) redirect("/bisnis");
   if (access.owner ? !(account.plan === "plus" || isAdmin(account.role)) : !canShop(access, "kasir")) return access.owner ? <BizPitch /> : <NoAccess what="Kasir" />;
@@ -71,6 +71,7 @@ export default async function KasirPage({ searchParams }: { searchParams: Promis
         setup={{ methods, paper: shop.pos?.paper === 80 ? 80 : 58, receipt: receiptShop(shop, zone, shop.published && shop.profile !== undefined ? `${SITE}/toko/${shop.slug}` : null) }}
         shop={{ name: shop.name }}
         products={products}
+        catalog={catalog}
         customers={customers ?? []}
         pockets={opts}
         initialMember={sp.m}
