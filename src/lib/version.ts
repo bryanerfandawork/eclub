@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.50.0";
+export const APP_VERSION = "0.51.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,19 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.51.0",
+    date: "2026-12-25",
+    title: "Kasir lebih cepat, transaksi lebih aman",
+    points: [
+      "Kasir mengalir tiga langkah: Barang, Pelanggan, Bayar. Tombol kembali hanya mundur satu langkah, dan isian terakhir tetap ada walau aplikasi tertutup.",
+      "Nama dan nomor HP pelanggan wajib diisi. Pelanggan lama muncul sendiri saat namanya diketik.",
+      "Semua penjualan selalu terekam. Mengubah atau membatalkan transaksi harus menulis alasan dan di-ACC atasan dulu.",
+      "Peran baru di Tim bisnis: Atasan, boleh menyetujui perubahan transaksi kasir.",
+      "Nota lebih menarik: ada logo, nama usaha, dan ucapan terima kasih. Bisa dikirim sebagai gambar.",
+      "Pilihan kantong hanya tampil kalau cara bayarnya sudah dihubungkan.",
+    ],
+  },
   {
     version: "0.50.0",
     date: "2026-12-25",

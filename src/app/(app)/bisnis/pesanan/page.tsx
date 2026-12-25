@@ -6,6 +6,9 @@ import { canShop, getMyOrders, getMyShop } from "@/lib/shop-server";
 import { NoAccess } from "@/components/shop/no-access";
 import { STATUS, type OrderStatus } from "@/lib/shop";
 import { rupiah } from "@/lib/format";
+import { RequestCard } from "@/components/shop/order-change";
+import { getOrderRequests } from "@/lib/shift-server";
+import { getMe } from "@/lib/me";
 
 export const metadata = { title: "Pesanan" };
 
@@ -20,17 +23,26 @@ const FILTERS: { key: string; label: string }[] = [
 ];
 
 export default async function PesananPage({ searchParams }: { searchParams: Promise<{ s?: string }> }) {
-  const { s = "aktif" } = await searchParams;
+  const { s: pick } = await searchParams;
   const { ready, shop, access } = await getMyShop();
   if (!ready) return <div className="card p-6 text-sm text-muted">Bisnisku aktif setelah SQL 056 dijalankan.</div>;
   if (!shop) redirect("/bisnis");
-  if (!canShop(access, "kasir")) return <NoAccess what="Pesanan" />;
-  const all = await getMyOrders(300);
+  if (!canShop(access, "kasir") && !canShop(access, "acc")) return <NoAccess what="Pesanan" />;
+  const [all, requests, me] = await Promise.all([getMyOrders(300), getOrderRequests({ shopId: shop.id, pending: true }), getMe()]);
+  // Tanpa pilihan: pesanan berjalan dulu; kalau tidak ada, langsung tampil semua transaksi.
+  const s = pick ?? (all.some((o) => ["new", "process", "sent"].includes(o.status)) ? "aktif" : "semua");
+  const cashierOf = (id: string | null) => all.find((o) => o.id === id)?.cashier_id;
   const list = all.filter((o) => (s === "semua" ? true : s === "aktif" ? ["new", "process", "sent"].includes(o.status) : o.status === (s as OrderStatus)));
   const count = (k: string) => all.filter((o) => (k === "semua" ? true : k === "aktif" ? ["new", "process", "sent"].includes(o.status) : o.status === k)).length;
   return (
     <>
       <PageHeader eyebrow="Bisnisku" title="Pesanan" desc="Pesanan dari etalase online (sekaligus terkirim ke WhatsApp Anda) dan transaksi Kasir tercatat di sini." />
+      {requests.length > 0 && (
+        <section id="acc" className="card mb-4 scroll-mt-20 border-gold/50 p-5">
+          <h2 className="font-bold text-heading">Menunggu ACC ({requests.length})</h2>
+          <div className="divide-y divide-line">{requests.map((r) => <RequestCard key={r.id} r={r} link canDecide={r.by_user !== me.user?.id && (access.owner || (canShop(access, "acc") && cashierOf(r.order_id) !== me.user?.id))} />)}</div>
+        </section>
+      )}
       <div className="no-scrollbar -mx-1 mb-4 flex gap-2 overflow-x-auto px-1">
         {FILTERS.map((f) => (
           <Link key={f.key} href={`/bisnis/pesanan?s=${f.key}`} className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${s === f.key ? "bg-heading text-white" : "border border-line bg-white text-muted hover:text-heading"}`}>

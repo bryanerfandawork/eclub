@@ -9,7 +9,9 @@ export async function GET(req: NextRequest) {
   const pay = /^gaji-(\d{4}-(?:0[1-9]|1[0-2]))$/.exec(ke);
   // ke=shift atau ke=shift-<id> → jadwal / rincian shift (pemberitahuan shift, SQL 135).
   const shift = /^shift(?:-([0-9a-f-]{36}))?$/.exec(ke);
-  const to = pay ? `/bisnis/gaji/${pay[1]}` : shift ? `/bisnis/shift${shift[1] ? `/${shift[1]}` : ""}` : ke === "kasir" ? "/bisnis/kasir" : "/bisnis";
+  // ke=pesanan-<id>, ke=acc, ke=bayar → pemberitahuan Kasir (SQL 136).
+  const order = /^pesanan-([0-9a-f-]{36})$/.exec(ke);
+  const to = order ? `/bisnis/pesanan/${order[1]}` : ke === "acc" ? "/bisnis/pesanan#acc" : ke === "bayar" ? "/bisnis/kasir/pengaturan" : pay ? `/bisnis/gaji/${pay[1]}` : shift ? `/bisnis/shift${shift[1] ? `/${shift[1]}` : ""}` : ke === "kasir" ? "/bisnis/kasir" : "/bisnis";
   const res = NextResponse.redirect(new URL(to, req.url));
   if (/^[0-9a-f-]{36}$/.test(id)) res.cookies.set(SHOP_COOKIE, id, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax", httpOnly: true, secure: true });
   return res;

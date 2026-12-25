@@ -34,7 +34,7 @@ export function BizTabs({ newOrders, lowStock = 0, owner = true, perms = [], sho
     const n = nav.current, a = n?.querySelector<HTMLElement>("[aria-current]");
     if (n && a) n.scrollLeft = a.offsetLeft - n.offsetLeft - (n.clientWidth - a.offsetWidth) / 2;
   }, [path]);
-  const tabs = TABS.map((t) => (t.perm === "debt" ? { ...t, href: `${t.href}?b=${debtBook}` } : t)).filter((t) => (t.perm === "debt" ? owner && !!debtBook : owner || (t.perm !== "owner" && (t.perm === null || perms.includes(t.perm)))));
+  const tabs = TABS.map((t) => (t.perm === "debt" ? { ...t, href: `${t.href}?b=${debtBook}` } : t)).filter((t) => (t.perm === "debt" ? owner && !!debtBook : owner || (t.perm !== "owner" && (t.perm === null || perms.includes(t.perm) || (t.href === "/bisnis/pesanan" && perms.includes("acc"))))));
   return (
     <>
     {(shops.length > 1 || canAdd) && (

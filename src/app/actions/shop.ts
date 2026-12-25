@@ -324,61 +324,6 @@ export async function saveOrderItems(_: FormState, f: FormData): Promise<FormSta
   return { message: "Pesanan diperbarui ✓" };
 }
 
-/** Tandai selesai + catat sebagai pemasukan di kantong yang dipilih. */
-export async function completeOrder(_: FormState, f: FormData): Promise<FormState> {
-  if (isDemoMode) return { error: DEMO };
-  const id = String(f.get("id"));
-  const supabase = await createClient();
-  const { data: o } = await supabase.from("shop_orders").select("*").eq("id", id).maybeSingle();
-  if (!o) return { error: "Pesanan tidak ditemukan." };
-  if (o.status === "done") return { message: "Pesanan ini sudah selesai." };
-  const record = f.get("record") !== "off";
-  let txId: string | null = null;
-  let pocketId: string | null = null;
-  const { access } = await getMyShop();
-  const credit = record && f.get("credit") === "1" && Number(o.total) > 0;
-  if (credit) {
-    // Bayar nanti / DP: sisanya jadi piutang di buku usaha (SQL 132).
-    const down = Number(String(f.get("down") ?? "").replace(/\D/g, "")) || 0;
-    const pocket = String(f.get("pocket_id") ?? "");
-    const due = String(f.get("due") ?? "");
-    const { error } = await supabase.rpc("shop_order_credit", { p_order: id, p_down: down, p_pocket: access.owner && down > 0 ? pocket || null : null, p_due: /^\d{4}-\d{2}-\d{2}$/.test(due) ? due : null });
-    if (error) return { error: /could not find|does not exist|schema cache/i.test(error.message) ? "Bayar nanti aktif setelah SQL 132 dijalankan." : error.message };
-  } else if (record && Number(o.total) > 0 && !access.owner) {
-    // Operator: uang masuk ke kantong bisnis yang dipilih pemilik (SQL 098), tanpa melihat saldo.
-    const items = (o.items as OrderItem[]).map((i) => `${i.qty}x ${i.name}`).join(", ");
-    const { data: tx } = await supabase.rpc("shop_fin_record", { p_shop: o.shop_id, p_kind: "in", p_amount: Number(o.total), p_note: `Etalase #${o.code} · ${o.buyer_name}: ${items}`.slice(0, 200), p_category: "penjualan" });
-    txId = (tx as string | null) ?? null;
-  } else if (record && Number(o.total) > 0) {
-    const pockets = await getPockets();
-    const p = pockets.find((x) => x.id === String(f.get("pocket_id") ?? ""));
-    if (!p) return { error: "Pilih kantong tempat uang pesanan ini masuk." };
-    const date = String(f.get("tx_date") ?? "");
-    const items = (o.items as OrderItem[]).map((i) => `${i.qty}x ${i.name}`).join(", ");
-    const row: Record<string, unknown> = {
-      kind: "in",
-      wallet: p.wallet,
-      pocket_id: p.id,
-      category: p.wallet === "business" ? "penjualan" : "sampingan",
-      amount: Number(o.total),
-      note: `Etalase #${o.code} · ${o.buyer_name}: ${items}`.slice(0, 200),
-    };
-    if (/^\d{4}-\d{2}-\d{2}$/.test(date)) row.tx_date = date;
-    const { data: tx, error } = await supabase.from("fin_transactions").insert(row).select("id").single();
-    if (error) return { error: "Gagal mencatat ke keuangan: " + error.message };
-    txId = tx?.id ?? null;
-    pocketId = p.id;
-  }
-  const { error } = await supabase.from("shop_orders").update({ status: "done", done_at: new Date().toISOString(), tx_id: txId, pocket_id: pocketId, updated_at: new Date().toISOString() }).eq("id", id);
-  if (error) return { error: "Gagal menyimpan: " + error.message };
-  // SQL 057: kurangi stok, simpan modal terjual, catat pelanggan. Diam saja bila SQL belum dijalankan.
-  await supabase.rpc("shop_stock_out", { p_order: id });
-  for (const p of ["/keuangan", "/keuangan/kantong", "/keuangan/tagihan", "/dashboard"]) revalidatePath(p);
-  revalidatePath(`/bisnis/pesanan/${id}`);
-  refreshBiz();
-  return { message: credit ? "Selesai ✓ Sisanya tercatat di Tagihan & Piutang." : txId ? "Selesai ✓ Uangnya sudah tercatat di Keuangan." : "Selesai ✓" };
-}
-
 /** Jadikan tugas di Aktivitas yang terhubung dengan etalase. */
 export async function orderToTask(f: FormData) {
   if (isDemoMode) return;

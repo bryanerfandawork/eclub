@@ -65,86 +65,6 @@ export async function findPosMember(text: string): Promise<{ member?: PosMember;
 }
 
 export type CartLine = { id: string | null; name: string; price: number; qty: number };
-export type PosResult = { ok?: boolean; error?: string; orderId?: string; code?: string; subtotal?: number; discountPct?: number; discount?: number; total?: number; recorded?: boolean; pocket?: string | null; /** Sisa yang belum dibayar pelanggan (bayar nanti / DP). */ left?: number; warn?: string };
-
-/** Simpan transaksi kasir → stok berkurang, pelanggan tercatat, uang masuk ke kantong pilihan. */
-export async function posCheckout(input: {
-  items: CartLine[];
-  customerId?: string | null;
-  name?: string;
-  wa?: string;
-  memberId?: string | null;
-  extra?: number;
-  paid?: number | null;
-  note?: string;
-  pocketId?: string | null;
-  /** Pelanggan bayar nanti atau baru DP: sisanya masuk Tagihan & Piutang buku usaha (SQL 132). */
-  credit?: { down: number; due?: string | null } | null;
-}): Promise<PosResult> {
-  if (isDemoMode) return { error: DEMO };
-  const ctx = await work("kasir");
-  if (!ctx?.shop) return { error: "Kasir khusus pemilik Plus atau operator kasir." };
-  const items = (input.items ?? [])
-    .map((i) => ({ id: i.id && /^[0-9a-f-]{36}$/.test(i.id) ? i.id : null, name: String(i.name ?? "").trim().slice(0, 80), price: Math.max(0, Math.round(Number(i.price) || 0)), qty: Math.max(0.01, Math.min(99999, Number(i.qty) || 1)) }))
-    .filter((i) => i.name || i.id)
-    .slice(0, 100);
-  if (!items.length) return { error: "Keranjang masih kosong." };
-  const supabase = await createClient();
-  const owner = ctx.access.owner;
-  const credit = input.credit ? { down: Math.max(0, Math.round(Number(input.credit.down) || 0)), due: isDay(input.credit.due) } : null;
-  if (credit && !String(input.name ?? "").trim()) return { error: "Isi nama pelanggannya supaya tahu siapa yang harus ditagih." };
-  // Pastikan SQL 132 sudah jalan sebelum transaksi disimpan, supaya tidak ada pesanan tanpa catatan piutang.
-  if (credit && (await supabase.from("fin_book_debts").select("id").limit(1)).error) return { error: NEED_132 };
-  const pockets = owner ? await getPockets() : [];
-  const pocket = owner && input.pocketId ? pockets.find((p) => p.id === input.pocketId) : null;
-  if (credit && owner && credit.down > 0 && !pocket?.book_id) return { error: "Uang muka harus masuk ke kantong buku usaha. Pilih kantongnya." };
-  if (owner && input.pocketId && !pocket) return { error: "Kantong tidak ditemukan. Pilih lagi." };
-  const { data, error } = await supabase.rpc("pos_checkout", {
-    p_shop: ctx.shop.id,
-    p_items: items,
-    p_customer: input.customerId || null,
-    p_name: String(input.name ?? "").trim().slice(0, 80),
-    p_wa: normWa(String(input.wa ?? "")) ?? "",
-    p_member: input.memberId && input.memberId !== "demo" ? input.memberId : null,
-    p_extra: Math.max(0, Math.round(Number(input.extra) || 0)),
-    p_paid: input.paid ? Math.max(0, Math.round(Number(input.paid))) : null,
-    p_note: String(input.note ?? "").trim().slice(0, 400),
-  });
-  if (error) return { error: missing(error.message) ? NOT_READY : error.message.replace(/^.*?: /, "") };
-  const r = (data ?? [])[0] as { order_id: string; order_code: string; subtotal: number; discount_pct: number; discount: number; total: number } | undefined;
-  if (!r) return { error: "Transaksi belum tersimpan. Coba lagi." };
-  let recorded = false;
-  const names = items.map((i) => `${Number.isInteger(i.qty) ? i.qty : i.qty.toFixed(2)}x ${i.name || "item"}`).join(", ");
-  if (credit && Number(r.total) > 0) {
-    const down = credit.down < Number(r.total) ? credit.down : 0;
-    const { error: e2 } = await supabase.rpc("shop_order_credit", { p_order: r.order_id, p_down: down, p_pocket: owner && down > 0 ? pocket?.id ?? null : null, p_due: credit.due });
-    refresh();
-    const base = { ok: true, orderId: r.order_id, code: r.order_code, subtotal: Number(r.subtotal), discountPct: Number(r.discount_pct), discount: Number(r.discount), total: Number(r.total) };
-    if (e2) return { ...base, recorded: false, pocket: null, warn: `Transaksi tersimpan, tapi piutangnya belum tercatat: ${e2.message}. Catat lewat Tagihan & Piutang.` };
-    return { ...base, recorded: down > 0, pocket: pocket?.name ?? null, left: Number(r.total) - down };
-  }
-  if (!owner && Number(r.total) > 0) {
-    // Operator: uang masuk ke kantong bisnis pilihan pemilik, tanpa melihat saldo.
-    const { data: tx } = await supabase.rpc("shop_fin_record", { p_shop: ctx.shop.id, p_kind: "in", p_amount: Number(r.total), p_note: `Kasir #${r.order_code}: ${names}`.slice(0, 200), p_category: "penjualan" });
-    if (tx) {
-      recorded = true;
-      await supabase.from("shop_orders").update({ tx_id: tx, pocket_id: ctx.shop.pocket_id }).eq("id", r.order_id);
-    }
-  } else if (pocket && Number(r.total) > 0) {
-    const { data: tx } = await supabase
-      .from("fin_transactions")
-      .insert({ kind: "in", wallet: pocket.wallet, pocket_id: pocket.id, category: pocket.wallet === "business" ? "penjualan" : "sampingan", amount: Number(r.total), note: `Kasir #${r.order_code}: ${names}`.slice(0, 200), source: "kasir" })
-      .select("id")
-      .single();
-    if (tx?.id) {
-      recorded = true;
-      await supabase.from("shop_orders").update({ tx_id: tx.id, pocket_id: pocket.id }).eq("id", r.order_id);
-    }
-  }
-  refresh();
-  return { ok: true, orderId: r.order_id, code: r.order_code, subtotal: Number(r.subtotal), discountPct: Number(r.discount_pct), discount: Number(r.discount), total: Number(r.total), recorded, pocket: pocket?.name ?? null };
-}
-
 /** Belanja stok: stok bertambah, modal rata-rata diperbarui, uang keluar dicatat sebagai "Bahan baku & stok". */
 export async function restock(input: { items: { id: string; qty: number; cost: number }[]; pocketId?: string | null; note?: string; date?: string }): Promise<{ error?: string; message?: string }> {
   if (isDemoMode) return { error: DEMO };
@@ -274,33 +194,6 @@ export async function deleteCustomer(f: FormData) {
   refresh();
 }
 
-/** Batalkan transaksi yang sudah selesai (salah input di Kasir, retur): stok kembali, catatan uang dihapus. */
-export async function voidOrder(f: FormData) {
-  if (isDemoMode) return;
-  // Membatalkan transaksi selesai (menghapus catatan uang) hanya oleh pemilik.
-  if (!(await getMyShop()).access.owner) return;
-  const id = String(f.get("id") ?? "");
-  const supabase = await createClient();
-  // SQL 135: stok kembali dan semua pembayaran (termasuk yang dibagi dua cara) dihapus dalam satu langkah.
-  const done = await supabase.rpc("shop_order_void", { p_order: id });
-  if (!done.error || !missing(done.error.message)) {
-    if (done.error) console.error("shop_order_void", done.error.message);
-    refresh();
-    revalidatePath(`/bisnis/pesanan/${id}`);
-    return;
-  }
-  const { data: o } = await supabase.from("shop_orders").select("id, status, tx_id, customer_id, total").eq("id", id).maybeSingle();
-  if (!o || o.status !== "done") return;
-  await supabase.rpc("shop_stock_back", { p_order: id });
-  if (o.tx_id) await supabase.from("fin_transactions").delete().eq("id", o.tx_id);
-  await supabase.from("shop_orders").update({ status: "cancel", tx_id: null, done_at: null, updated_at: new Date().toISOString() }).eq("id", id);
-  if (o.customer_id) {
-    const { data: c } = await supabase.from("shop_customers").select("visits, total_spent").eq("id", o.customer_id).maybeSingle();
-    if (c) await supabase.from("shop_customers").update({ visits: Math.max(0, Number(c.visits) - 1), total_spent: Math.max(0, Number(c.total_spent) - Number(o.total)) }).eq("id", o.customer_id);
-  }
-  refresh();
-  revalidatePath(`/bisnis/pesanan/${id}`);
-}
 
 // ---------------------------------------------------------------------------
 // Operator bisnis (SQL 098): pemilik Plus menunjuk karyawan (boleh akun gratis).
@@ -313,7 +206,7 @@ export async function saveOperator(_: FormState, f: FormData): Promise<FormState
   if (!shop || !access.owner) return { error: "Hanya pemilik bisnis yang bisa mengatur operator." };
   const username = String(f.get("username") ?? "").trim().replace(/^@/, "").slice(0, 30);
   if (!username) return { error: "Isi username EClub karyawan Anda." };
-  const roles = f.getAll("roles").map(String).filter((r) => ["kasir", "stok", "laporan", "gaji"].includes(r));
+  const roles = f.getAll("roles").map(String).filter((r) => ["kasir", "stok", "laporan", "gaji", "acc"].includes(r));
   if (!roles.length) return { error: "Pilih minimal satu peran." };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("shop_operator_set", { p_shop: shop.id, p_username: username, p_roles: roles });

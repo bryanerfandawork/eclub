@@ -11,6 +11,7 @@ export function BizPitch() {
         desc="Dari bahan, produksi, stok, penjualan, sampai laba, pajak, zakat, dan mimpi. Semua nyambung otomatis, jadi Anda cukup mencatat sekali."
         points={[
           "Etalase online + Kasir di HP, uang langsung masuk Keuangan",
+          "Semua transaksi terekam. Kasir mau ubah atau batal harus Anda ACC dulu",
           "Shift tim: siapa bertugas, jam berapa, jualan berapa, dan uang lacinya pas atau tidak. Tim cukup akun gratis",
           "Nota ke WhatsApp atau printer Bluetooth, lengkap dengan nama kasir",
           "Profil toko lengkap: jam buka per hari, galeri, promo, ulasan pembeli, dan berapa orang yang melihat",

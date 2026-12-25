@@ -2,7 +2,7 @@ export type ShiftPlan = { id: string; name: string; start_time: string; end_time
 export type RosterRow = { plan_id: string; day: string; user_id: string; duty: string | null; name: string };
 export type PayMethod = { id: string; name: string; kind: PayKind; pocket_id: string | null; info: string | null; active: boolean; sort: number };
 export type PayKind = "cash" | "qris" | "transfer" | "ewallet" | "card" | "other";
-export type PosSettings = { require_shift?: boolean; paper?: 58 | 80; footer?: string };
+export type PosSettings = { require_shift?: boolean; paper?: 58 | 80; footer?: string; info?: string; logo?: boolean };
 export type ShiftStats = {
   orders: number;
   sales: number;

@@ -4,6 +4,13 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.51.0 - 2026-12-25
+- Kasir (Ridha, SQL `136_kasir_jujur.sql`, butuh 135): langkah Barang → Pelanggan → Bayar memakai History API (kembali = satu langkah) dan draf di localStorage (12 jam, per bisnis dan pengguna). Nama dan nomor HP pelanggan wajib, dicek juga di `pos_sale`.
+- Pilihan "Jangan catat ke Keuangan" dihapus. Cara bayar yang belum punya kantong tetap terekam di `shop_payments`, pemilik dikabari, lalu dicatat lewat `shop_money_catchup`.
+- Ubah/batal transaksi: `shop_order_requests` + `shop_order_ask` / `shop_order_decide`, pengingat 2 jam, 1 hari, 3 hari. Peran operator baru `acc` (Atasan).
+- Nota: logo, info tambahan, ucapan terima kasih, gambar nota (`lib/receipt-image.ts`), logo di printer Bluetooth.
+- Cadangan kasir lama (`posCheckout`, `PaySheet`, `CompleteForm`, `ReceivePay`) dihapus.
+
 ## 0.50.0 - 2026-12-25
 - Shift tim (Ridha, SQL `135_shift_kasir.sql`, butuh 098, 099, 107, 132, 134): `/bisnis/shift` (jadwal, 7 hari ke depan, riwayat, rincian), `/shift` (mulai, uang laci, selesai; untuk semua anggota tim termasuk akun gratis), kartu di Hari ini dan Aktivitas. Pengingat bertahap dan tutup otomatis lewat `shop_shift_tick` di cron 5 menit.
 - Kasir: cara bayar per bisnis (`shop_pay_methods`) menuju kantong masing-masing, bayar dua cara, tagihan online ke WhatsApp, `pos_sale` sekali simpan (atomik, aman dari ketukan ganda), `shop_order_finish`, `shop_order_settle`, `shop_order_void`. Nama kasir dan shift dicap oleh trigger; operator tidak bisa mengubah penjualan yang sudah selesai.

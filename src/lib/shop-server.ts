@@ -18,7 +18,7 @@ const toProduct = (r: Record<string, unknown>) => num(r, ["price", "compare_pric
 const toOrder = (r: Record<string, unknown>) => num(r, ["subtotal", "discount_pct", "discount", "total", "cost_total", "extra_discount", "paid"]) as unknown as ShopOrder;
 
 export const SHOP_COOKIE = "eclub_shop";
-export type ShopPerm = "kasir" | "stok" | "laporan" | "gaji";
+export type ShopPerm = "kasir" | "stok" | "laporan" | "gaji" | "acc";
 /** Satu bisnis yang bisa dibuka: milik sendiri (mine) atau sebagai operator (roles). */
 export type ShopRef = { id: string; name: string; slug: string; logo_url: string | null; owner_id: string; mine: boolean; roles: ShopPerm[] };
 export type ShopAccess = { owner: boolean; perms: ShopPerm[] };

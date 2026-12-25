@@ -817,7 +817,14 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Shift berlaku untuk semua peran. `shop_shift_plans` + `shop_shift_people` = jadwal mingguan, `shop_shift_days` = libur/pengganti satu tanggal, `shop_shifts` = kehadiran nyata. Semua tulis lewat RPC (tabelnya hanya bisa dibaca). Memasukkan orang ke jadwal memakai kuota `shop_crew_free` yang sudah ada.
 - Hak lihat: `shop_shift_ok` (ikut bekerja), `shop_shift_boss` (pemilik atau peran Laporan). Anggota lain hanya melihat shift miliknya; Aktivitas hanya menampilkan siapa yang bertugas, tanpa angka uang (`ws_shift_today`).
 - Penjualan: selalu lewat `pos_sale` / `shop_order_finish` / `shop_order_settle` (`actions/pos.ts`). Uangnya masuk lewat `shop_money_in`: kantong buku usaha = `fin_book_tx`; kantong pribadi pemilik = `fin_hold_receive` atas nama pemilik. Jangan mencatat uang kasir dari kode aplikasi.
-- `posCheckout`, `PaySheet`, `Receipt`, `CompleteForm`, `ReceivePay` hanya cadangan sebelum SQL 135 dijalankan. Boleh dihapus setelah SQL-nya pasti jalan.
 - Uang laci seharusnya = awal + tunai + masuk - keluar - setor. "Dipakai belanja" jadi pengeluaran buku; "Disetor" dan "Tambah" hanya hitungan laci. Selisih dicatat ke Keuangan hanya bila pemilik menekannya (`shift_settle`).
 - Cap kasir (`shop_order_stamp`) dilewati saat pemilik memulihkan backup (baris lama).
 - Printer: Web Bluetooth (Chrome/Edge Android, Windows, Mac; printer BLE), RawBT untuk Bluetooth lama di Android, iPhone lewat WhatsApp/AirPrint. Belum diuji dengan printer asli. Next SQL = 136.
+
+## Kasir cepat dan jujur (25 Des 2026, v0.51.0, SQL 136_kasir_jujur)
+- Keputusan Ridha: nama dan nomor HP pelanggan WAJIB; semua transaksi wajib terekam (tidak ada pilihan "jangan catat"); perubahan apa pun harus ACC atasan; "Masuk ke" hanya tampil bila cara bayar sudah punya kantong.
+- Alur `kasir/pos.tsx`: Barang, Pelanggan, Bayar. Tiap langkah = satu entri `history.pushState`; draf di localStorage per bisnis + pengguna, dihapus setelah `pos_sale` berhasil. Jangan mengganti langkah dengan state biasa, nanti tombol kembali HP keluar dari Kasir.
+- Ubah/batal: UI di `components/shop/order-change.tsx`, server `askChange` / `decideChange`. Pemilik (atau peran `acc` yang bukan kasir transaksi itu) langsung berlaku; lainnya menunggu. Tidak ada yang bisa meng-ACC permintaannya sendiri. Penjualan Bayar nanti/DP hanya bisa dibatalkan, tidak bisa diubah.
+- Perubahan selalu lewat `shop_order_apply` di database (stok, uang, piutang, uang laci shift). Trigger menolak operator yang mengubah status selesai/batal langsung.
+- Cara bayar tanpa kantong: `shop_payments.tx_id` kosong, tampil di `components/shop/unrecorded.tsx`; tombol Catat sekarang memanggil `shop_money_catchup`.
+- Nota gambar digambar di kanvas; logo harus bisa dibaca lintas domain (Supabase Storage sudah boleh). Belum diuji dengan printer asli. Next SQL = 137.
