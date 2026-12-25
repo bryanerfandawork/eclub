@@ -691,7 +691,7 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 
 ## Bonus jaringan 3 tingkat (21 Des, v0.18.1, SQL 110_bonus_jaringan)
 - Tingkat 1 `affiliate_rate` (20%), tingkat 2 `affiliate_rate_l2` (5%), tingkat 3 `affiliate_rate_l3` (2%); berhenti di 3. Hanya pembelian nyata, tanpa bayaran rekrut/biaya daftar. Penerima wajib aktif Plus/Pro AI, kalau tidak bagiannya milik EClub. Kredit AI tanpa komisi.
-- Rantai naik lewat `referrals.referrer_id`. Kata "Bonus jaringan", jangan "downline"/MLM. Catatan hukum: >1 tingkat bisa disorot Permendag 70/2019 (penjualan langsung berjenjang); konsultasi hukum sebelum ramai.
+- Rantai naik lewat `referrals.referrer_id`. Sebutan "Bonus Bertumbuh" (Ridha, 25 Des); kata "jaringan", "downline", dan "MLM" tidak dipakai di layar. Catatan hukum: >1 tingkat bisa disorot Permendag 70/2019 (penjualan langsung berjenjang); konsultasi hukum sebelum ramai.
 
 ## Klaim uang pribadi ke usaha (22 Des, v0.23.0, SQL 114_klaim_dan_kantong_catatan)
 - Uang pribadi ke kantong buku = modal (`tambah_modal`/`pindah`) atau pinjaman (`pinjam_usaha` + `fin_advances` lend). RPC `fin_transfer_to_loan(p_tx)` dipakai saat menyimpan dan saat mengubah modal lama. `isAdvance()` mencakup `pinjam_usaha`.
@@ -789,5 +789,5 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Masa kunci: kode umum/platform/ulang tahun tidak mengubah pengajak link; kupon pribadi member lain mengalihkan (dicatat di `referral_changes`).
 
 ## Halaman ajakan affiliate + papan peringkat (25 Des, v0.45.0, SQL 130_papan_affiliate)
-- `/ajak-tumbuh` (publik): ajakan calon affiliate. Tulisan tanpa janji penghasilan dan tanpa testimoni karangan; bonus jaringan dijelaskan apa adanya di `#jujur`. Angka dari Admin > Paket, sebutan dari `lib/sebutan.ts`.
+- `/ajak-tumbuh` (publik): ajakan calon affiliate. Tulisan tanpa janji penghasilan dan tanpa testimoni karangan; Bonus Bertumbuh (tingkat 2 dan 3) dijelaskan apa adanya di `#bonus`. Angka dari Admin > Paket, sebutan dari `lib/sebutan.ts`.
 - Papan di `/affiliate#papan` (`affiliate_board`): orang berbeda yang diajak langsung dan sudah membayar; "bulan ini" = pembayaran pertamanya di bulan ini (WIB). Hanya yang aktif Plus/Pro AI, tanpa admin. Nama disamarkan kecuali `profiles.affiliate_board`. Berbeda dari Papan Juara `/juara` (poin game).

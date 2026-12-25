@@ -470,7 +470,7 @@ export const BAB: Bab[] = [
     ],
     ragu: [
       { q: "Saya bukan pelamar kerja, untuk apa CV?", a: "CV dipakai untuk lomba bisnis, pengajuan kemitraan, jadi pembicara, atau proposal kerja sama. Di EClub isinya tersusun sendiri dari perjalanan Anda, tinggal unduh PDF." },
-      { q: "Bisa dapat tambahan penghasilan dari EClub?", a: "Bisa. Member Plus mendapat kode kupon pribadi: teman hemat, Anda mendapat bagi hasil dari setiap langganannya. Kalau teman Anda ikut berbagi, Anda juga dapat bonus jaringan dari pembelian teman mereka, sampai 3 tingkat. Semua dari pembelian nyata, bukan dari merekrut." },
+      { q: "Bisa dapat tambahan penghasilan dari EClub?", a: "Bisa. Member Plus mendapat kode kupon pribadi: teman hemat, Anda mendapat bagi hasil dari setiap langganannya. Kalau teman Anda ikut berbagi, Anda juga dapat Bonus Bertumbuh dari pembelian teman mereka, sampai 3 tingkat. Semua dari pembelian nyata, bukan dari merekrut." },
     ],
     stage: 10,
     mood: "girang",

@@ -135,7 +135,7 @@ export function ChangeCodeForm({ current }: { current: string }) {
   );
 }
 
-/** Hitung potensi bonus jaringan: berapa teman Anda ajak, dan berapa yang mereka ajak. Perkiraan, bukan janji. */
+/** Hitung potensi Bonus Bertumbuh: berapa teman Anda ajak, dan berapa yang mereka ajak. Perkiraan, bukan janji. */
 export function NetworkCalc({ price, rates, plusMember = true }: { price: number; rates: [number, number, number]; plusMember?: boolean }) {
   const [a, setA] = useState(5);
   const [b, setB] = useState(3);

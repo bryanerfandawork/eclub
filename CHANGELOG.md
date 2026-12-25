@@ -4,6 +4,9 @@ Semver: PATCH = perbaikan kecil, MINOR = fitur baru, MAJOR = peluncuran resmi / 
 Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (sumber halaman /pembaruan), `package.json`, dan file ini. Isi `RELEASES` dan file ini harus sama.
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
+## 0.45.1 - 2026-12-25
+- `/ajak-tumbuh` direvisi (Ridha, tanpa SQL): karakter Teman Tumbuh dan gambar aplikasi, kata "affiliate" diperbanyak, tombol dan judul "MLM" dihapus. Istilah "bonus jaringan" menjadi "Bonus Bertumbuh" di semua layar dan pesan WA. Persen dan aturan tidak berubah.
+
 ## 0.45.0 - 2026-12-25
 - Halaman publik `/ajak-tumbuh` untuk calon affiliate (Ridha): manfaat dulu baru berbagi, contoh komisi, hitungan sendiri (`landing/komisi-calc.tsx`, tanpa bonus jaringan), penjelasan terbuka soal MLM dan bonus jaringan, FAQ. Semua angka dari Admin > Paket. Tautan "Program Affiliate" di landing dan footer pindah ke sini.
 - Papan peringkat affiliate di `/affiliate#papan` (SQL `130_papan_affiliate.sql`, butuh 110): RPC `affiliate_board('month' | 'all')`, menghitung orang berbeda yang diajak langsung dan sudah membayar. Nama disamarkan sampai pemiliknya mengizinkan (`profiles.affiliate_board`), nominal komisi tidak dikirim, admin tidak ikut. Gratis hanya melihat, Plus dan Pro AI ikut peringkat.

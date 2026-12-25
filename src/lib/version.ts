@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.45.0";
+export const APP_VERSION = "0.45.1";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,15 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.45.1",
+    date: "2026-12-25",
+    title: "Halaman program affiliate lebih hangat",
+    points: [
+      "Halaman eclub.co.id/ajak-tumbuh kini penuh karakter dan gambar aplikasi, dengan penjelasan program affiliate yang lebih ringkas.",
+      "Bonus saat teman Anda ikut berbagi sekarang bernama Bonus Bertumbuh. Persen dan aturannya tetap sama.",
+    ],
+  },
   {
     version: "0.45.0",
     date: "2026-12-25",
@@ -356,10 +365,10 @@ export const RELEASES: Release[] = [
   {
     version: "0.18.1",
     date: "2026-12-21",
-    title: "Bonus jaringan 3 tingkat",
+    title: "Bonus Bertumbuh 3 tingkat",
     points: [
       "Teman Anda ikut membagikan EClub? Anda dapat bonus 5% dari pembelian teman mereka, dan 2% satu tingkat lagi. Berhenti di tingkat 3.",
-      "Halaman Affiliate kini menampilkan pohon jaringan, hasil per tingkat, dan kalkulator untuk menghitung potensi bonus Anda.",
+      "Halaman Affiliate kini menampilkan teman yang ikut bertumbuh, hasil per tingkat, dan kalkulator untuk menghitung potensi bonus Anda.",
       "Semua bonus hanya dari pembelian nyata, bukan dari mengajak daftar.",
     ],
   },

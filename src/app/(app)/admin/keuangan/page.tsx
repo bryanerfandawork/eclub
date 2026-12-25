@@ -80,7 +80,7 @@ export default async function AdminKeuangan({ searchParams }: { searchParams: Pr
     ["Lainnya (laporan tes, mentoring, acara, course)", sel.rev_other],
   ];
   const minus: [string, number, string?][] = [
-    ["Biaya marketing: komisi & bonus jaringan", sel.commission, `Tingkat 1 ${Number(settings.affiliate_rate) || 20}% · tingkat 2 ${Number(settings.affiliate_rate_l2 ?? 5)}% · tingkat 3 ${Number(settings.affiliate_rate_l3 ?? 2)}%. Hanya dari pembayaran nyata${sel.revenue ? ` · ${Math.round((sel.commission / sel.revenue) * 100)}% dari pemasukan` : ""}`],
+    ["Biaya marketing: komisi & Bonus Bertumbuh", sel.commission, `Tingkat 1 ${Number(settings.affiliate_rate) || 20}% · tingkat 2 ${Number(settings.affiliate_rate_l2 ?? 5)}% · tingkat 3 ${Number(settings.affiliate_rate_l3 ?? 2)}%. Hanya dari pembayaran nyata${sel.revenue ? ` · ${Math.round((sel.commission / sel.revenue) * 100)}% dari pemasukan` : ""}`],
     ["Biaya AI (Claude)", sel.aiCost, `Dari token yang terpakai, kurs Rp${usdRate.toLocaleString("id-ID")}/US$`],
     ["Biaya tetap", sel.fixed, "Hosting, database, domain, dll (tahunan ÷ 12)"],
     ["Biaya per transaksi", sel.percentCost, `${rates.percent.toLocaleString("id-ID")}% dari pemasukan`],

@@ -18,7 +18,7 @@ export default async function AffiliateTerms() {
     <LegalPage
       title="Syarat Program Affiliate"
       updated="25 Desember 2026"
-      intro={`Singkatnya: bagikan link atau kode kupon Anda, teman hemat hingga ${disc}%, dan Anda dapat komisi ${rate}% dari setiap pembelian mereka${r2 > 0 ? `, plus bonus jaringan saat teman Anda ikut berbagi` : ""}. Berikut aturan lengkapnya dalam bahasa sederhana.`}
+      intro={`Singkatnya: bagikan link atau kode kupon Anda, teman hemat hingga ${disc}%, dan Anda dapat komisi ${rate}% dari setiap pembelian mereka${r2 > 0 ? `, plus Bonus Bertumbuh saat teman Anda ikut berbagi` : ""}. Berikut aturan lengkapnya dalam bahasa sederhana.`}
       sections={[
         {
           h: "Siapa yang bisa ikut",
@@ -53,10 +53,10 @@ export default async function AffiliateTerms() {
         ...(r2 > 0
           ? [
               {
-                h: "Bonus jaringan",
+                h: "Bonus Bertumbuh",
                 p: [
                   [
-                    `Teman yang Anda ajak juga bisa membagikan linknya. Bila teman dari teman Anda membeli, Anda mendapat bonus jaringan ${r2}%${r3 > 0 ? `, dan ${r3}% untuk satu tingkat berikutnya` : ""}.`,
+                    `Teman yang Anda ajak juga bisa membagikan linknya. Bila teman dari teman Anda membeli, Anda mendapat Bonus Bertumbuh ${r2}%${r3 > 0 ? `, dan ${r3}% untuk satu tingkat berikutnya` : ""}.`,
                     "Contoh: Rina mengajak Joko, Joko mengajak Dini, Dini mengajak Ari. Saat Ari membeli: Dini mendapat komisi tingkat 1, Joko bonus tingkat 2, Rina bonus tingkat 3.",
                     `Berhenti di tingkat ${r3 > 0 ? 3 : 2}. Tidak ada tingkat berikutnya.`,
                     "Bonus hanya dari pembelian nyata. Tidak ada bayaran karena mengajak orang mendaftar, dan tidak ada biaya pendaftaran program.",
@@ -72,7 +72,7 @@ export default async function AffiliateTerms() {
           p: [
             [
               "Yang dihitung hanya orang yang Anda ajak langsung dan sudah membayar. Satu orang dihitung satu kali.",
-              "Pendaftar yang belum membeli, bonus jaringan, dan perpanjangan tidak menambah angka. Pembelian yang dibatalkan tidak dihitung.",
+              "Pendaftar yang belum membeli, Bonus Bertumbuh, dan perpanjangan tidak menambah angka. Pembelian yang dibatalkan tidak dihitung.",
               "Yang tampil adalah member yang sedang aktif Plus atau Pro AI. Nama Anda disamarkan kecuali Anda mengizinkannya, dan jumlah komisi tidak pernah ditampilkan.",
             ],
           ],

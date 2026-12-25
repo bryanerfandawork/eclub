@@ -6,7 +6,7 @@ export type CalcPlan = { key: string; label: string; paid: number };
 
 const idr = (v: number) => `Rp${v.toLocaleString("id-ID")}`;
 
-/** Hitungan komisi langsung untuk calon affiliate. Sengaja tanpa bonus jaringan supaya angkanya tidak menjanjikan. */
+/** Hitungan komisi langsung untuk calon affiliate. Sengaja tanpa Bonus Bertumbuh supaya angkanya tidak menjanjikan. */
 export function KomisiCalc({ plans, rate }: { plans: CalcPlan[]; rate: number }) {
   const [key, setKey] = useState(plans[0]?.key);
   const [n, setN] = useState(3);
@@ -37,7 +37,7 @@ export function KomisiCalc({ plans, rate }: { plans: CalcPlan[]; rate: number })
         Setiap teman membayar {idr(p.paid)}, Anda mendapat {idr(per)}.
       </p>
       <p className="mt-3 flex items-end justify-between gap-3 rounded-xl bg-gold-soft px-4 py-3">
-        <span className="text-sm font-semibold text-heading">Komisi Anda</span>
+        <span className="text-sm font-semibold text-heading">Komisi affiliate Anda</span>
         <span className="text-2xl font-bold text-brand" aria-live="polite">{idr(per * n)}</span>
       </p>
       <p className="mt-3 text-xs leading-relaxed text-muted">Contoh hitungan dari harga setelah kupon, bukan janji penghasilan. Hasil Anda bergantung pada berapa teman yang benar-benar membeli.</p>

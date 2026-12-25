@@ -12,7 +12,7 @@ export type Affiliate = {
   lock_days?: number;
   in_window?: number;
   locked?: { name: string; days_left: number }[];
-  /** Bonus jaringan 3 tingkat (SQL 110): persen per tingkat, jumlah orang, hasil, pohon teman langsung. */
+  /** Bonus Bertumbuh 3 tingkat (SQL 110): persen per tingkat, jumlah orang, hasil, pohon teman langsung. */
   rates?: [number, number, number];
   net?: { l1: number; l2: number; l3: number };
   earned?: { l1: number; l2: number; l3: number };

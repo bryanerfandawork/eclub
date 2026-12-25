@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { headers } from "next/headers";
-import { Crown, Gift, Hourglass, Lock, Network, Users, Wallet } from "lucide-react";
+import { Crown, Gift, Hourglass, Lock, Sprout, Users, Wallet } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { WaGroupSlot } from "@/components/wa-group-slot";
 import { getAffiliate, getAffiliateBoard, PRODUCT_LABEL } from "@/lib/affiliate";
@@ -65,12 +65,12 @@ export default async function AffiliatePage() {
     { icon: Lock, t: `Teman terkunci ${lock} hari`, d: `Daftar lewat link Anda = ajakan Anda selama ${lock} hari. Beli kapan pun di masa itu, komisi milik Anda, walau ia memakai kode umum seperti NEWECLUB. Hanya kupon pribadi member lain yang bisa mengalihkan.` },
     { icon: Users, t: "Komisi selamanya", d: "Sekali teman membayar lewat Anda, setiap transaksinya berikutnya jadi komisi Anda selamanya, selama Anda aktif Plus atau Pro AI." },
     { icon: Wallet, t: `Anda dapat ${rate}%`, d: `Siap cair ${hold} hari setelah lunas, kelipatan Rp100.000.` },
-    ...(r2 > 0 ? [{ icon: Network, t: "Bonus jaringan", d: `Teman Anda ikut berbagi? Anda dapat ${r2}% dari pembelian teman mereka${r3 > 0 ? `, dan ${r3}% satu tingkat lagi` : ""}. Hanya dari pembelian nyata.` }] : []),
+    ...(r2 > 0 ? [{ icon: Sprout, t: "Bonus Bertumbuh", d: `Teman Anda ikut berbagi? Anda dapat ${r2}% dari pembelian teman mereka${r3 > 0 ? `, dan ${r3}% satu tingkat lagi` : ""}. Hanya dari pembelian nyata.` }] : []),
   ];
 
   return (
     <>
-      <PageHeader eyebrow="Program affiliate" title="Ajak teman, bertumbuh bersama" desc={`Bagi hasil ${rate}% dari setiap pembelian teman yang bergabung lewat link Anda${r2 > 0 ? `, plus bonus jaringan ${r2}%${r3 > 0 ? ` dan ${r3}%` : ""} saat teman Anda ikut berbagi` : ""}.`} />
+      <PageHeader eyebrow="Program affiliate" title="Ajak teman, bertumbuh bersama" desc={`Bagi hasil ${rate}% dari setiap pembelian teman yang bergabung lewat link Anda${r2 > 0 ? `, plus Bonus Bertumbuh ${r2}%${r3 > 0 ? ` dan ${r3}%` : ""} saat teman Anda ikut berbagi` : ""}.`} />
       <WaGroupSlot kind="affiliate" className="mb-4" />
 
       {!eligible ? (
@@ -222,8 +222,8 @@ export default async function AffiliatePage() {
             {r2 > 0 && (
               <section className="card p-5">
                 <div className="flex items-center gap-2">
-                  <Network className="h-5 w-5 text-brand" />
-                  <h3 className="font-bold text-heading">Jaringan berbagi Anda</h3>
+                  <Sprout className="h-5 w-5 text-brand" />
+                  <h3 className="font-bold text-heading">Teman yang ikut bertumbuh</h3>
                 </div>
                 <p className="mt-0.5 text-sm text-muted">Semakin banyak teman yang ikut berbagi manfaat EClub, semakin besar bonus Anda. Semua dari pembelian nyata.</p>
                 <div className="mt-3 grid grid-cols-3 gap-2">
@@ -260,7 +260,7 @@ export default async function AffiliatePage() {
                     ))}
                   </ul>
                 ) : (
-                  <p className="mt-4 text-center text-sm text-muted">Jaringan Anda dimulai dari teman pertama yang Anda ajak.</p>
+                  <p className="mt-4 text-center text-sm text-muted">Semua dimulai dari teman pertama yang Anda ajak.</p>
                 )}
                 {yearlyPaid > 0 && (
                   <details className="mt-4 rounded-xl border border-line p-3">
@@ -286,7 +286,7 @@ export default async function AffiliatePage() {
                         <span className="min-w-0 flex-1">
                           <span className="block font-semibold text-heading">
                             {c.buyer} · {PRODUCT_LABEL[c.product] ?? c.product}
-                            {(c.level ?? 1) > 1 && <span className="ml-1 rounded-full bg-gold-soft px-1.5 py-0.5 text-[10px] font-semibold text-brand">Bonus jaringan tk. {c.level}</span>}
+                            {(c.level ?? 1) > 1 && <span className="ml-1 rounded-full bg-gold-soft px-1.5 py-0.5 text-[10px] font-semibold text-brand">Bonus Bertumbuh tk. {c.level}</span>}
                           </span>
                           <span className="block text-xs text-muted">
                             {tanggal(c.created_at.slice(0, 10))} · {c.status === "cancelled" ? "dibatalkan" : ready ? "siap cair" : `siap cair ${tanggal(c.available_at.slice(0, 10))}`}
