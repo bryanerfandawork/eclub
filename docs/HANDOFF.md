@@ -845,3 +845,4 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Preset jenis produk: `src/lib/variants.ts`. Kategori produk hanya lewat `components/shop/section-picker.tsx`, jangan `<datalist>` (panahnya tidak bisa dibuka di Android bila kolomnya terisi).
 - Etalase tamu sempat gagal terbaca sejak SQL 098: policy memanggil `shop_can`, tetapi `anon` tidak diberi izin. Kalau policy tabel publik memakai fungsi baru, beri `grant execute` ke `anon` juga.
 - Paket: Gratis lihat contoh, Plus semua varian + unggah banyak, Pro AI tulis dari foto (`/api/ai/produk`, 1 kredit). Next SQL = 140.
+- SQL 140 (v0.54.1): halaman publik membaca `shop_products_public` (tanpa `cost`, `recipe`, `min_stock`, `reorder_qty`, `sku`), bukan `shop_products`. Kolom baru yang perlu tampil di etalase harus ditambahkan ke view itu. View baru di Supabase otomatis bisa ditulis: selalu `revoke all` lalu `grant select`. Next SQL = 141.

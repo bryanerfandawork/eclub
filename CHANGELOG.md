@@ -5,6 +5,9 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.54.1 - 2026-12-25
+- Keamanan: modal (HPP), resep, SKU, dan batas stok produk tidak lagi terbaca umum lewat API. SQL `140_hpp_tertutup.sql`: etalase membaca view `shop_products_public`; `shop_products` dan `shop_orders` hanya untuk pemilik, tim, dan admin. Merge dulu, baru jalankan SQL.
+
 ## 0.54.0 - 2026-12-25
 - Varian produk (Ridha): pilihan sesuai jenis produk (pakaian Anak S sampai XXL, sepatu, makanan, minuman, kosmetik, jasa, dll) atau buatan sendiri, maksimal 3 pilihan dan 100 varian. SQL `138_varian_produk.sql`: tiap varian = baris `shop_products` sendiri (`parent_id`), jadi stok, Kasir, belanja, resep, pesanan, dan laporan otomatis per varian. Simpan lewat `shop_variants_save`.
 - Unggah banyak produk (`/bisnis/produk/massal`): pilih banyak foto atau tempel daftar dari Excel, isi sekaligus, draf tersimpan di HP. Plus & Pro AI. Pro AI: nama, deskripsi, dan kategori ditulis dari foto (`/api/ai/produk`, 1 kredit).
