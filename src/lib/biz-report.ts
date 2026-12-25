@@ -6,6 +6,7 @@ import { pl } from "./finance-report";
 import { getPockets, pocketTxs } from "./finance-server";
 import { getCustomers, getDoneOrders, getMyShop } from "./shop-server";
 import { lowStock } from "./shop";
+import { variantLabel } from "./variants";
 import { getShopLinks } from "./biz-connect-server";
 import { getPayReport, getShifts } from "./shift-server";
 
@@ -37,7 +38,7 @@ export type BizReport = Awaited<ReturnType<typeof bizReport>>;
 
 /** Laporan usaha: penjualan (kasir + online), modal terjual, laba kotor, biaya dari buku usaha, produk, pelanggan, stok. */
 export async function bizReport(period: Period) {
-  const [{ shop, products }, orders, prevOrders, customers, pockets] = await Promise.all([
+  const [{ shop, products, catalog }, orders, prevOrders, customers, pockets] = await Promise.all([
     getMyShop(),
     getDoneOrders(period.from, period.to),
     getDoneOrders(period.prevFrom, period.prevTo),
@@ -59,19 +60,23 @@ export async function bizReport(period: Period) {
   const byChannel = { pos: sum(orders.filter((o) => o.channel === "pos")), online: sum(orders.filter((o) => o.channel !== "pos")) };
 
   // Produk
-  const prod = new Map<string, { name: string; qty: number; revenue: number; cost: number }>();
+  // Varian dijumlah ke produk induknya, rinciannya per varian (SQL 138).
+  const parentOf = new Map(catalog.flatMap((p) => (p.variants ?? []).map((v) => [v.id, { id: p.id, name: p.name, label: variantLabel(v.variant_values ?? []) }] as const)));
+  const prod = new Map<string, { name: string; qty: number; revenue: number; cost: number; variants: Map<string, number> }>();
   for (const o of orders) {
     const ratio = o.subtotal > 0 ? o.total / o.subtotal : 1;
     for (const i of o.items) {
-      const k = i.id && i.id !== "manual" ? i.id : `m:${i.name}`;
-      const r = prod.get(k) ?? { name: i.name, qty: 0, revenue: 0, cost: 0 };
+      const par = parentOf.get(i.id);
+      const k = par?.id ?? (i.id && i.id !== "manual" ? i.id : `m:${i.name}`);
+      const r = prod.get(k) ?? { name: par?.name ?? i.name, qty: 0, revenue: 0, cost: 0, variants: new Map<string, number>() };
+      if (par) r.variants.set(par.label, (r.variants.get(par.label) ?? 0) + i.qty);
       r.qty += i.qty;
       r.revenue += i.price * i.qty * ratio;
       r.cost += (Number(i.cost ?? costNow.get(i.id) ?? 0) || 0) * i.qty;
       prod.set(k, r);
     }
   }
-  const topProducts = [...prod.values()].map((r) => ({ ...r, profit: r.revenue - r.cost, margin: r.revenue > 0 ? (r.revenue - r.cost) / r.revenue : 0 })).sort((a, b) => b.revenue - a.revenue);
+  const topProducts = [...prod.values()].map((r) => ({ ...r, variants: [...r.variants.entries()].sort((a, b) => b[1] - a[1]), profit: r.revenue - r.cost, margin: r.revenue > 0 ? (r.revenue - r.cost) / r.revenue : 0 })).sort((a, b) => b.revenue - a.revenue);
 
   // Per hari
   const days: { date: string; revenue: number; count: number }[] = [];
@@ -182,7 +187,7 @@ export function reportForAi(r: BizReport) {
     r.book ? `Biaya operasional dari buku usaha: ${rp(r.book.op)} (${r.book.opex.slice(0, 6).map(([k, v]) => `${k} ${rp(v)}`).join(", ") || "-"}). Perkiraan laba bersih ${rp(r.net ?? 0)}.` : "Biaya operasional belum tersambung (kantong utama toko belum dipilih).",
     `Kasir ${rp(r.byChannel.pos.revenue)} (${r.byChannel.pos.count} trx), online ${rp(r.byChannel.online.revenue)} (${r.byChannel.online.count} trx).`,
     `Diskon diberikan ${rp(r.discount)}. Transaksi member EClub: ${r.memberOrders} (${rp(r.memberRevenue)}).`,
-    `Produk teratas: ${r.topProducts.slice(0, 8).map((p) => `${p.name} terjual ${Math.round(p.qty)} omzet ${rp(p.revenue)} margin ${pc(p.margin)}`).join("; ") || "-"}.`,
+    `Produk teratas: ${r.topProducts.slice(0, 8).map((p) => `${p.name} terjual ${Math.round(p.qty)}${p.variants.length ? ` (${p.variants.slice(0, 5).map(([k, n]) => `${k} ${Math.round(n)}`).join(", ")})` : ""} omzet ${rp(p.revenue)} margin ${pc(p.margin)}`).join("; ") || "-"}.`,
     `Produk margin terendah: ${[...r.topProducts].filter((p) => p.revenue > 0).sort((a, b) => a.margin - b.margin).slice(0, 3).map((p) => `${p.name} ${pc(p.margin)}`).join("; ") || "-"}.`,
     `Pelanggan tercatat ${r.customers}, baru periode ini ${r.newCustomers}, belanja 2x+ ${r.repeat}. Jam paling ramai: ${r.busyHour != null ? `${r.busyHour}.00` : "-"}.`,
     `Nilai stok ${rp(r.stockValue)}. Stok menipis: ${r.lowStock.map((p) => p.name).join(", ") || "tidak ada"}. Produk belum diisi modal: ${r.noCost} dari ${r.products}.`,

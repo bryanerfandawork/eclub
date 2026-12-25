@@ -61,7 +61,7 @@ export async function POST() {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Silakan masuk dulu." }, { status: 401 });
-  const { shop, products, access } = await getMyShop();
+  const { shop, catalog: products, access } = await getMyShop();
   if (!shop || !access.owner) return NextResponse.json({ error: "Khusus pemilik bisnis." }, { status: 400 });
   const q = await aiQuota(supabase, "ai_coach");
   if (q.limit === 0) return NextResponse.json({ error: "Analisa kelayakan & izin dengan AI khusus member Pro AI.", pro: false }, { status: 403 });

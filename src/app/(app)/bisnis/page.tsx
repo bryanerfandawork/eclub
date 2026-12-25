@@ -19,7 +19,7 @@ import { ShopForm } from "./toko/shop-form";
 export const metadata = { title: "Bisnisku" };
 
 export default async function BisnisPage() {
-  const [{ ready, shop, products, access, shops }, account, me] = await Promise.all([getMyShop(), getAccount(), getMe()]);
+  const [{ ready, shop, products, catalog, access, shops }, account, me] = await Promise.all([getMyShop(), getAccount(), getMe()]);
   if (!ready) return <div className="card p-6 text-sm text-muted">Bisnisku aktif setelah SQL 056 dijalankan.</div>;
   const seller = account.plan === "plus" || isAdmin(account.role);
 
@@ -104,7 +104,7 @@ export default async function BisnisPage() {
   const steps = [
     { done: !!shop.logo_url, label: "Pasang logo", href: "/bisnis/toko" },
     { done: !!normProfile(shop.profile).hours, label: "Atur jam buka", href: "/bisnis/toko#jam" },
-    { done: products.length >= 3, label: `Tambah minimal 3 produk (${products.length}/3)`, href: "/bisnis/produk" },
+    { done: catalog.length >= 3, label: `Tambah minimal 3 produk (${catalog.length}/3)`, href: "/bisnis/produk" },
     { done: products.some((p) => p.photos.length > 0), label: "Beri foto produk", href: "/bisnis/produk" },
     { done: products.length > 0 && products.every((p) => Number(p.cost ?? 0) > 0), label: "Isi modal per produk (untuk laporan laba)", href: "/bisnis/produk" },
     { done: shop.disc_free + shop.disc_plus + shop.disc_pro > 0, label: "Beri harga khusus member (opsional)", href: "/bisnis/toko" },
@@ -214,7 +214,7 @@ export default async function BisnisPage() {
           { icon: Receipt, label: "Pesanan baru", value: String(fresh.length), href: "/bisnis/pesanan", tone: fresh.length ? "text-brand" : "text-heading" },
           { icon: TrendingUp, label: "Omzet bulan ini", value: rupiah(sales.total), href: "/bisnis/laporan", tone: "text-success" },
           { icon: Eye, label: "Kunjungan etalase", value: shop.views.toLocaleString("id-ID"), href: "/bisnis/toko?t=performa", tone: "text-heading" },
-          { icon: Package, label: "Produk aktif", value: String(products.filter((p) => p.available).length), href: "/bisnis/produk", tone: "text-heading" },
+          { icon: Package, label: "Produk aktif", value: String(catalog.filter((p) => p.available).length), href: "/bisnis/produk", tone: "text-heading" },
         ].map((s) => (
           <Link key={s.label} href={s.href} className="card p-4 transition hover:-translate-y-0.5 hover:shadow-lift">
             <s.icon className="h-5 w-5 text-gold" />

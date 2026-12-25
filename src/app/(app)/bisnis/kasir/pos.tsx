@@ -10,6 +10,8 @@ import { QrScanner } from "@/components/shop/qr-scanner";
 import { askConfirm } from "@/components/confirm";
 import { toast } from "@/components/toast";
 import { TIER_LABEL, lowStock, normWa, qtyLabel, type ShopCustomer, type ShopProduct } from "@/lib/shop";
+import { VariantPicker } from "@/components/shop/variant-picker";
+import { fromPrice } from "@/lib/variants";
 import { Checkout, SaleDone, newForm, type PayForm, type PosSetup } from "./checkout";
 
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
@@ -18,7 +20,7 @@ type Line = CartLine & { key: string; stock?: number | null; base?: number };
 type Pocket = { id: string; label: string };
 type Cust = { id: string | null; name: string; wa: string };
 type Step = "items" | "customer" | "pay";
-type Sheet = "manual" | "scan" | null;
+type Sheet = "manual" | "scan" | "variant" | null;
 /** Posisi di riwayat peramban: i = berapa langkah dari layar Barang. Tombol kembali HP mundur satu langkah. */
 type Hist = { i: number; step: Step; sheet: Sheet };
 type Draft = { at: number; cart: Line[]; member: PosMember | null; cust: Cust; extra: number; form: PayForm };
@@ -29,11 +31,14 @@ const KEEP_MS = 12 * 3600_000;
 const STEPS: { key: Step; label: string }[] = [{ key: "items", label: "Barang" }, { key: "customer", label: "Pelanggan" }, { key: "pay", label: "Bayar" }];
 const histNow = (): Hist | null => (typeof window === "undefined" ? null : ((window.history.state as { kasir?: Hist } | null)?.kasir ?? null));
 
-export function Pos({ draftKey, shop, products, customers, pockets, initialMember, owner, setup }: {
+export function Pos({ draftKey, shop, products, catalog, customers, pockets, initialMember, owner, setup }: {
   /** Kunci penyimpanan isian yang belum selesai (per bisnis dan per akun). */
   draftKey: string;
   shop: { name: string };
+  /** Semua yang bisa dijual (tiap varian satu barang). */
   products: ShopProduct[];
+  /** Kartu di layar Barang; produk bervarian dibuka dulu untuk memilih ukurannya. */
+  catalog: ShopProduct[];
   customers: ShopCustomer[];
   pockets: Pocket[];
   initialMember?: string;
@@ -48,6 +53,7 @@ export function Pos({ draftKey, shop, products, customers, pockets, initialMembe
   const [form, setForm] = useState<PayForm>(newForm);
   const [step, setStep] = useState<Step>("items");
   const [sheet, setSheet] = useState<Sheet>(null);
+  const [variantOf, setVariantOf] = useState<string | null>(null);
   const [sale, setSale] = useState<SaleBrief | null>(null);
   const [memberErr, setMemberErr] = useState("");
   const [looking, startLook] = useTransition();
@@ -57,8 +63,17 @@ export function Pos({ draftKey, shop, products, customers, pockets, initialMembe
 
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
-    return products.filter((p) => p.available && (!s || p.name.toLowerCase().includes(s) || (p.sku ?? "").toLowerCase().includes(s)));
-  }, [products, q]);
+    const hit = (p: ShopProduct) => p.name.toLowerCase().includes(s) || (p.sku ?? "").toLowerCase().includes(s);
+    const cards = catalog.filter((p) => p.available && (!p.has_variants || p.variants?.some((v) => v.available)));
+    if (!s) return cards;
+    // "jersey m merah" atau kode varian: varian yang cocok semua katanya langsung tampil, jadi cukup sekali ketuk.
+    const words = s.split(/\s+/);
+    return cards.flatMap((p) => {
+      if (hit(p)) return [p];
+      return (p.variants ?? []).filter((v) => { if (!v.available) return false; const t = v.name.toLowerCase().split(/[^a-z0-9]+/); return (v.sku ?? "").toLowerCase().includes(s) || words.every((w) => t.some((x) => (w.length < 3 ? x === w : x.startsWith(w)))); });
+    });
+  }, [catalog, q]);
+  const variantProduct = variantOf ? (catalog.find((p) => p.id === variantOf) ?? null) : null;
 
   const subtotal = cart.reduce((n, l) => n + Math.round(l.price * l.qty), 0);
   const pct = member?.pct ?? 0;
@@ -239,22 +254,27 @@ export function Pos({ draftKey, shop, products, customers, pockets, initialMembe
           ) : null}
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 xl:grid-cols-5">
             {list.map((p) => {
-              const inCart = cart.find((l) => l.id === p.id)?.qty ?? 0;
-              const empty = p.track_stock && Number(p.stock ?? 0) <= 0;
+              const kids = p.has_variants ? (p.variants ?? []).filter((v) => v.available) : null;
+              const units = kids ?? [p];
+              const inCart = cart.reduce((n, l) => (units.some((u) => u.id === l.id) ? n + l.qty : n), 0);
+              const tracked = units.every((u) => u.track_stock);
+              const left = units.reduce((n, u) => n + Math.max(0, Number(u.stock ?? 0)), 0);
+              const empty = tracked && left <= 0;
               return (
-                <button key={p.id} type="button" onClick={() => add(p)} className={`card relative overflow-hidden text-left transition active:scale-95 ${inCart ? "ring-2 ring-brand" : ""}`}>
+                <button key={p.id} type="button" onClick={() => { if (kids) { setVariantOf(p.id); go(step, "variant"); } else add(p); }} className={`card relative overflow-hidden text-left transition active:scale-95 ${inCart ? "ring-2 ring-brand" : ""}`}>
                   <div className="relative aspect-square bg-paper">
                     {p.photos[0] ? <img src={p.photos[0]} alt="" className="h-full w-full object-cover" /> : <span className="absolute inset-0 grid place-items-center text-2xl font-extrabold text-line">{p.name.slice(0, 1).toUpperCase()}</span>}
                     {inCart > 0 && <span className="absolute right-1.5 top-1.5 grid h-6 min-w-6 place-items-center rounded-full bg-brand px-1.5 text-xs font-bold text-white">{qtyLabel(inCart)}</span>}
-                    {p.track_stock && (
-                      <span className={`absolute bottom-1.5 left-1.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${empty ? "bg-danger text-white" : lowStock(p) ? "bg-gold text-heading" : "bg-white/90 text-heading"}`}>
-                        {empty ? "Habis" : `Sisa ${qtyLabel(Number(p.stock))}`}
+                    {tracked && (
+                      <span className={`absolute bottom-1.5 left-1.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${empty ? "bg-danger text-white" : units.some(lowStock) ? "bg-gold text-heading" : "bg-white/90 text-heading"}`}>
+                        {empty ? "Habis" : `Sisa ${qtyLabel(left)}`}
                       </span>
                     )}
                   </div>
                   <div className="p-2">
                     <p className="line-clamp-2 text-xs font-semibold leading-tight text-heading">{p.name}</p>
-                    <p className="mt-0.5 text-xs font-bold text-brand">{rp(p.price)}</p>
+                    <p className="mt-0.5 text-xs font-bold text-brand">{fromPrice(p)}{rp(p.price)}</p>
+                    {kids && <p className="text-[10px] text-muted">{kids.length} pilihan</p>}
                   </div>
                 </button>
               );
@@ -282,6 +302,12 @@ export function Pos({ draftKey, shop, products, customers, pockets, initialMembe
       {step === "items" && cart.length > 0 && <button type="button" onClick={() => { void askConfirm("Yakin kosongkan transaksi ini?").then((y) => y && reset()); }} className="mt-4 block w-full text-center text-xs font-semibold text-muted lg:hidden">Kosongkan transaksi</button>}
 
       {sheet === "manual" && <ManualItem onClose={back} onAdd={(name, price) => { setCart((c) => [...c, { key: `m${Date.now()}`, id: null, name, price, qty: 1 }]); back(); }} />}
+      {sheet === "variant" && variantProduct && (
+        <SheetBox title={variantProduct.name} onClose={back}>
+          <VariantPicker product={variantProduct} qtyOf={(id) => cart.find((l) => l.id === id)?.qty ?? 0} onAdd={(v, n) => (n > 0 ? add(v) : setQty(v.id, (cart.find((l) => l.id === v.id)?.qty ?? 0) - 1))} />
+          <button type="button" onClick={back} className="btn-primary mt-4 min-h-12 w-full">Selesai</button>
+        </SheetBox>
+      )}
       {sheet === "scan" && <QrScanner onResult={onScan} onClose={back} />}
       {memberErr && step === "items" && <p className="fixed inset-x-3 top-3 z-50 rounded-xl bg-danger px-4 py-3 text-sm font-semibold text-white shadow-lift" onClick={() => setMemberErr("")}>{memberErr}</p>}
       <span className="sr-only">{shop.name}</span>
@@ -352,7 +378,7 @@ function CartList(p: { cart: Line[]; setQty: (k: string, q: number) => void; set
         {p.cart.map((l) => (
           <li key={l.key} className="flex items-center gap-2 px-3 py-2.5">
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-heading">{l.name}</p>
+              <p className="line-clamp-2 text-sm font-semibold text-heading">{l.name}</p>
               {editing === l.key ? <div className="mt-1 w-32"><MoneyInput name="p" defaultValue={l.price} onValue={(n) => p.setPrice(l.key, n)} /></div> : <button type="button" onClick={() => setEditing(l.key)} className="text-xs text-muted hover:text-brand">{rp(l.price)} · ubah harga</button>}
               {l.stock != null && l.qty > l.stock && <p className="text-[11px] font-semibold text-danger">Stok tercatat tinggal {qtyLabel(l.stock)}</p>}
             </div>

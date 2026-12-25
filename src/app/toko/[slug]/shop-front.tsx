@@ -5,6 +5,8 @@ import { BadgeCheck, CheckCircle2, ChevronLeft, ChevronRight, Loader2, Minus, Pa
 import { checkMemberCode, placeOrder } from "@/app/actions/shop";
 import { Turnstile } from "@/components/turnstile";
 import { track } from "./shop-extras";
+import { VariantPicker } from "@/components/shop/variant-picker";
+import { fromPrice } from "@/lib/variants";
 import { TIER_LABEL, orderWaText, pctLabel, priceAfter, type ShopProduct } from "@/lib/shop";
 
 type ShopInfo = { id: string; slug: string; name: string; whatsapp: string | null; accent: string; published: boolean };
@@ -33,7 +35,9 @@ export function ShopFront({ shop, products, disc, tier, buyer, isOwner, closed }
     if (!v) delete next[id];
     return next;
   });
-  const lines = products.filter((p) => cart[p.id]).map((p) => ({ p, qty: cart[p.id] }));
+  // Yang bisa dipesan: produk biasa dan tiap varian. Produk bervarian harus dipilih ukurannya dulu.
+  const items = useMemo(() => products.flatMap((p) => (p.has_variants ? (p.variants ?? []).filter((v) => v.available) : [p])), [products]);
+  const lines = items.filter((p) => cart[p.id]).map((p) => ({ p, qty: cart[p.id] }));
   const count = lines.reduce((n, l) => n + l.qty, 0);
   const sub = lines.reduce((n, l) => n + l.p.price * l.qty, 0);
   const total = sub - Math.floor((sub * disc) / 100);
@@ -79,14 +83,16 @@ export function ShopFront({ shop, products, disc, tier, buyer, isOwner, closed }
                   <div className="p-3">
                     <p className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold text-heading">{p.name}</p>
                     <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
-                      <span className="font-extrabold" style={{ color: shop.accent }}>{rp(after)}</span>
+                      <span className="font-extrabold" style={{ color: shop.accent }}>{fromPrice(p)}{rp(after)}</span>
                       {strike && <span className="text-xs text-muted line-through">{rp(strike)}</span>}
                       {p.unit && <span className="text-[11px] text-muted">/{p.unit}</span>}
                     </div>
                   </div>
                 </button>
                 <div className="px-3 pb-3">
-                  {cart[p.id] ? (
+                  {p.has_variants ? (
+                    <button type="button" onClick={() => setView(p)} className="btn w-full py-2 text-white" style={{ background: shop.accent }}>{(() => { const n = (p.variants ?? []).reduce((s, v) => s + (cart[v.id] ?? 0), 0); return n ? `${n} dipilih` : `Pilih ${(p.options?.[0]?.name ?? "varian").toLowerCase()}`; })()}</button>
+                  ) : cart[p.id] ? (
                     <div className="flex items-center justify-between rounded-full border border-line">
                       <button type="button" onClick={() => add(p.id, -1)} className="grid h-9 w-9 place-items-center" aria-label="Kurangi"><Minus className="h-4 w-4" /></button>
                       <span className="text-sm font-bold">{cart[p.id]}</span>
@@ -115,15 +121,16 @@ export function ShopFront({ shop, products, disc, tier, buyer, isOwner, closed }
         </div>
       )}
 
-      {view && <ProductSheet p={view} disc={disc} accent={shop.accent} qty={cart[view.id] ?? 0} onAdd={(n) => add(view.id, n)} onClose={() => setView(null)} onCheckout={() => { setView(null); setCheckout(true); }} />}
+      {view && <ProductSheet p={view} disc={disc} accent={shop.accent} qtyOf={(id) => cart[id] ?? 0} onAdd={(id, n) => add(id, n)} onClose={() => setView(null)} onCheckout={() => { setView(null); setCheckout(true); }} />}
       {checkout && <Checkout shop={shop} lines={lines} sub={sub} disc={disc} tier={tier} buyer={buyer} isOwner={isOwner} closed={closed} onAdd={add} onClose={() => setCheckout(false)} onDone={() => setCart({})} />}
     </>
   );
 }
 
-function ProductSheet({ p, disc, accent, qty, onAdd, onClose, onCheckout }: { p: ShopProduct; disc: number; accent: string; qty: number; onAdd: (n: number) => void; onClose: () => void; onCheckout: () => void }) {
+function ProductSheet({ p, disc, accent, qtyOf, onAdd, onClose, onCheckout }: { p: ShopProduct; disc: number; accent: string; qtyOf: (id: string) => number; onAdd: (id: string, n: number) => void; onClose: () => void; onCheckout: () => void }) {
   const [i, setI] = useState(0);
   const photos = p.photos.length ? p.photos : [];
+  const qty = p.has_variants ? (p.variants ?? []).reduce((n, v) => n + qtyOf(v.id), 0) : qtyOf(p.id);
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center" onClick={onClose}>
       <div onClick={(e) => e.stopPropagation()} className="max-h-[94dvh] w-full max-w-lg animate-rise overflow-y-auto rounded-t-3xl bg-white sm:rounded-3xl">
@@ -141,19 +148,20 @@ function ProductSheet({ p, disc, accent, qty, onAdd, onClose, onCheckout }: { p:
         <div className="p-5">
           <h3 className="text-xl font-bold text-heading">{p.name}</h3>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-extrabold" style={{ color: accent }}>{rp(priceAfter(p.price, disc))}</span>
+            <span className="text-2xl font-extrabold" style={{ color: accent }}>{fromPrice(p)}{rp(priceAfter(p.price, disc))}</span>
             {disc > 0 ? <span className="text-sm text-muted line-through">{rp(p.price)}</span> : p.compare_price && p.compare_price > p.price ? <span className="text-sm text-muted line-through">{rp(p.compare_price)}</span> : null}
             {p.unit && <span className="text-sm text-muted">/{p.unit}</span>}
           </div>
           {disc > 0 && <p className="mt-1 text-xs font-semibold text-success">Harga member, hemat {pctLabel(disc)}</p>}
           {p.description && <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-ink">{p.description}</p>}
+          {p.has_variants && <div className="mt-5"><VariantPicker product={p} strict accent={accent} qtyOf={qtyOf} priceOf={(v) => priceAfter(v.price, disc)} onAdd={(v, n) => onAdd(v.id, n)} /></div>}
           <div className="mt-5 flex items-center gap-3">
-            <div className="flex items-center rounded-full border border-line">
-              <button type="button" onClick={() => onAdd(-1)} disabled={!qty} className="grid h-11 w-11 place-items-center disabled:opacity-30"><Minus className="h-4 w-4" /></button>
+            {!p.has_variants && <div className="flex items-center rounded-full border border-line">
+              <button type="button" onClick={() => onAdd(p.id, -1)} disabled={!qty} className="grid h-11 w-11 place-items-center disabled:opacity-30"><Minus className="h-4 w-4" /></button>
               <span className="w-8 text-center font-bold">{qty}</span>
-              <button type="button" onClick={() => onAdd(1)} className="grid h-11 w-11 place-items-center"><Plus className="h-4 w-4" /></button>
-            </div>
-            <button type="button" onClick={() => (qty ? onCheckout() : onAdd(1))} className="btn flex-1 py-3 text-white" style={{ background: accent }}>{qty ? "Lanjut pesan" : "Tambah ke pesanan"}</button>
+              <button type="button" onClick={() => onAdd(p.id, 1)} className="grid h-11 w-11 place-items-center"><Plus className="h-4 w-4" /></button>
+            </div>}
+            <button type="button" disabled={!!p.has_variants && !qty} onClick={() => (qty ? onCheckout() : onAdd(p.id, 1))} className="btn flex-1 py-3 text-white disabled:opacity-50" style={{ background: accent }}>{qty ? `Lanjut pesan${p.has_variants ? ` (${qty})` : ""}` : p.has_variants ? `Pilih ${(p.options?.[0]?.name ?? "varian").toLowerCase()} dulu` : "Tambah ke pesanan"}</button>
           </div>
         </div>
       </div>
@@ -235,7 +243,7 @@ function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, closed, onAdd,
                 <li key={p.id} className="flex items-center gap-3 p-3">
                   <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-paper">{p.photos[0] && <img src={p.photos[0]} alt="" className="h-full w-full object-cover" />}</div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-heading">{p.name}</p>
+                    <p className="line-clamp-2 text-sm font-semibold text-heading">{p.name}</p>
                     <p className="text-xs text-muted">{rp(p.price)}</p>
                   </div>
                   <div className="flex items-center rounded-full border border-line">

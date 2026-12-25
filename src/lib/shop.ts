@@ -71,6 +71,16 @@ export type ShopProduct = {
   reorder_qty?: number;
   /** SQL 133: kelompok produk / menu di etalase. */
   section?: string | null;
+  /** SQL 138: varian. Induk (has_variants) tidak dijual langsung; tiap varian adalah produk sendiri dengan parent_id. */
+  parent_id?: string | null;
+  has_variants?: boolean;
+  options?: { name: string; values: string[] }[];
+  ptype?: string | null;
+  price_max?: number | null;
+  variant_values?: string[];
+  variant_on?: boolean;
+  /** Diisi oleh groupProducts (lib/variants.ts), bukan kolom database. */
+  variants?: ShopProduct[];
 };
 
 export type OrderItem = { id: string; name: string; price: number; qty: number; cost?: number };

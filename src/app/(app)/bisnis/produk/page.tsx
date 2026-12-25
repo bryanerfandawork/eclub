@@ -3,13 +3,15 @@ import { PageHeader } from "@/components/ui";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { getMyShop } from "@/lib/shop-server";
+import { aiConfigured } from "@/lib/ai";
+import { getAccount, getLimit, isAdmin } from "@/lib/plans";
 import { NoAccess } from "@/components/shop/no-access";
 import { ProductManager } from "./product-manager";
 
 export const metadata = { title: "Produk Etalase" };
 
 export default async function ProdukPage() {
-  const { ready, shop, products, access } = await getMyShop();
+  const [{ ready, shop, catalog, access }, account, aiLimit] = await Promise.all([getMyShop(), getAccount(), getLimit("ai_messages")]);
   if (!ready) return <div className="card p-6 text-sm text-muted">Bisnisku aktif setelah SQL 056 dijalankan.</div>;
   if (!shop) redirect("/bisnis");
   if (!access.owner) return <NoAccess what="Produk" />;
@@ -22,7 +24,7 @@ export default async function ProdukPage() {
   return (
     <>
       <PageHeader eyebrow="Bisnisku" title="Produk" desc="Satu daftar produk untuk Kasir dan Etalase online. Isi modal per item (atau ambil dari Kalkulator HPP) supaya laba per produk langsung terlihat." />
-      <ProductManager products={products} hpp={hpp} />
+      <ProductManager products={catalog} hpp={hpp} category={shop.category} ai={!aiConfigured() ? "off" : aiLimit === 0 ? "locked" : "on"} plus={account.plan === "plus" || isAdmin(account.role)} />
     </>
   );
 }
