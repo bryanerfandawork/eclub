@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { Bell, Lock, Plus, Trash2, X } from "lucide-react";
 import { deleteIkhtiarReminder, saveIkhtiarReminder, savePrayOn } from "@/app/actions/ikhtiar";
 import { PrayerPlace } from "@/components/challenge/remind-box";
 import { askConfirm } from "@/components/confirm";
 import { toast } from "@/components/toast";
 import { WORDS, chainsOf, inFaith, readingsOf, setTitle, titleOf, type Faith } from "@/lib/ikhtiar";
+import { clock, nextPrayer } from "@/lib/prayer";
+import { PhoneCheck } from "./phone-check";
 import type { IkhtiarLimits, IkhtiarState } from "@/lib/ikhtiar-server";
 
 const LOST = { ok: false, error: "Koneksi terputus. Coba lagi." };
@@ -22,12 +24,15 @@ function Switch({ on, disabled, onClick, label }: { on: boolean; disabled?: bool
 }
 
 /** Pengingat waktu sholat (semua paket) + pengingat doa, dzikir, afirmasi pada jam pilihan sendiri. */
-export function Reminders({ st, limits, faith, pick }: { st: IkhtiarState; limits: IkhtiarLimits; faith: Faith; pick: string | null }) {
+export function Reminders({ st, limits, faith, pick, publicKey }: { publicKey: string | null; st: IkhtiarState; limits: IkhtiarLimits; faith: Faith; pick: string | null }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [pray, setPray] = useState(st.prayOn);
   // Pengingat dari agama lain disimpan, tapi tidak ditampilkan dan tidak dikirim.
   const list = st.reminders.filter((r) => inFaith(faith, r.set_key) && setTitle(r.set_key, st.own));
+  // Jam HP dibaca setelah halaman hidup, supaya tampilan server dan HP sama.
+  const [next, setNext] = useState<{ k: string; at: number } | null>(null);
+  useEffect(() => setNext(nextPrayer(st.place)), [st.place]);
   const had = pick ? list.find((r) => r.set_key === pick) : undefined;
   const [key, setKey] = useState<string | null>(pick);
   const [times, setTimes] = useState<string[]>(had?.times ?? ["05:30"]);
@@ -46,7 +51,7 @@ export function Reminders({ st, limits, faith, pick }: { st: IkhtiarState; limit
 
   return (
     <div className="space-y-5">
-      {!st.push && (
+      {!st.push && faith !== "islam" && (
         <Link href="/aktifkan-notifikasi?next=/amalan?tab=pengingat" className="block rounded-2xl border border-gold/50 bg-gold-soft/50 px-4 py-3 text-sm font-semibold text-heading">
           🔔 Notifikasi HP belum menyala. Nyalakan dulu supaya pengingat bisa masuk ›
         </Link>
@@ -65,20 +70,26 @@ export function Reminders({ st, limits, faith, pick }: { st: IkhtiarState; limit
               disabled={pending}
               label="Ingatkan setiap waktu sholat"
               onClick={() => {
-                const next = !pray;
-                setPray(next);
+                const to = !pray;
+                setPray(to);
                 start(async () => {
-                  const r = await savePrayOn(next).catch(() => LOST);
+                  const r = await savePrayOn(to).catch(() => LOST);
                   if (!r.ok) {
-                    setPray(!next);
+                    setPray(!to);
                     return toast(r.error ?? "Belum tersimpan. Coba lagi.", "error");
                   }
-                  toast(next ? "Pengingat sholat dinyalakan 🔔" : "Pengingat sholat dimatikan.");
+                  toast(to ? "Pengingat sholat dinyalakan 🔔" : "Pengingat sholat dimatikan.");
                   router.refresh();
                 });
               }}
             />
           </div>
+          {pray && next && (
+            <p className="mt-3 rounded-2xl bg-brand/5 px-4 py-2.5 text-sm font-semibold text-brand">
+              Berikutnya: {next.k[0].toUpperCase() + next.k.slice(1)}, {clock(next.at)}
+            </p>
+          )}
+          {pray && <PhoneCheck publicKey={publicKey} />}
           {pray && (
             <div className="mt-4 border-t border-line pt-4">
               <PrayerPlace place={st.place} />

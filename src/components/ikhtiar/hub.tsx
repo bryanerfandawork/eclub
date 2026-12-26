@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useTransition, type 
 import { Bell, Check, ChevronDown, Lock, Pencil, Play, Plus, Search, Trash2 } from "lucide-react";
 import { AmalanPlay } from "@/components/amalan/amalan-play";
 import { PageHeader } from "@/components/ui";
-import { deleteOwnItem, saveFaith, saveFaithShare, saveOwnItem } from "@/app/actions/ikhtiar";
+import { deleteOwnItem, saveFaith, saveFaithShare, saveOwnItem, savePrayOn } from "@/app/actions/ikhtiar";
 import { askConfirm } from "@/components/confirm";
 import { toast } from "@/components/toast";
 import { FAITHS, FAITH_KEYS, MAX_COUNT, SOURCE_LABEL, WORDS, ownIn, catsOf, chainOf, chainsOf, inFaith, isFreeSet, readingOf, readingsOf, rib, setTitle, stepsFor, sum, titleOf, type Cat, type Faith, type Reading, type Session, type Step } from "@/lib/ikhtiar";
@@ -30,9 +30,9 @@ const VERSIONS = [
   { key: "bakda_tarjih", label: "Lengkap" },
 ];
 
-type Props = { st: IkhtiarState; limits: IkhtiarLimits; tab: HubTab; /** Buka penghitung set ini (dari notifikasi). */ buka?: string; /** Tampilkan bacaan ini (dari mimpi / tantangan). */ baca?: string; sholat?: PrayerKey; /** Isi bagian Main. Mode-nya ditentukan di sini dari agama yang sedang dipilih. */ game: Omit<ComponentProps<typeof AmalanPlay>, "mode">; gameReady: boolean };
+type Props = { st: IkhtiarState; limits: IkhtiarLimits; tab: HubTab; /** Buka penghitung set ini (dari notifikasi). */ buka?: string; /** Tampilkan bacaan ini (dari mimpi / tantangan). */ baca?: string; sholat?: PrayerKey; /** Isi bagian Main. Mode-nya ditentukan di sini dari agama yang sedang dipilih. */ game: Omit<ComponentProps<typeof AmalanPlay>, "mode">; gameReady: boolean; /** Kunci notifikasi HP. */ publicKey: string | null };
 
-export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat, game, gameReady }: Props) {
+export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat, game, gameReady, publicKey }: Props) {
   const router = useRouter();
   const [tab, setTabState] = useState<HubTab>(firstTab);
   const [faith, setFaith] = useState<Faith>(all.faith ?? "islam");
@@ -53,9 +53,21 @@ export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat,
     start(async () => {
       const r = await saveFaith(f).catch(() => null);
       if (!r?.ok) toast(r?.error ?? "Koneksi terputus. Coba lagi.", "error");
-      else router.refresh();
+      else {
+        if (f === "islam" && all.faith !== "islam") toast("Pengingat sholat menyala 🔔 Atur di bagian Pengingat.");
+        router.refresh();
+      }
     });
   };
+  /** Tombol "Ingatkan" langsung menyalakan, lalu membuka pengaturannya. */
+  const prayNow = () =>
+    start(async () => {
+      const r = await savePrayOn(true).catch(() => null);
+      if (r?.ok) toast("Pengingat sholat menyala 🔔");
+      else toast(r?.error ?? "Koneksi terputus. Coba lagi.", "error");
+      setTab("pengingat");
+      router.refresh();
+    });
   const allowed = useCallback((key: string) => limits.full || isFreeSet(key), [limits.full]);
   const { open } = counts;
   const play = useCallback(
@@ -132,7 +144,7 @@ export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat,
               ))}
             </section>
           )}
-          {faith === "islam" ? <AfterPrayer st={st} list={counts.list} allowed={allowed} play={play} onRemind={() => setTab("pengingat")} /> : <MainChain faith={faith} list={counts.list} play={play} />}
+          {faith === "islam" ? <AfterPrayer st={st} list={counts.list} allowed={allowed} play={play} onRemind={prayNow} /> : <MainChain faith={faith} list={counts.list} play={play} />}
           <Library key={faith} faith={faith} first={baca} limits={limits} allowed={allowed} list={counts.list} play={play} remind={remind} />
           <OwnReadings key={`own-${faith}`} st={st} faith={faith} limits={limits} play={play} remind={remind} />
           <p className="text-xs leading-relaxed text-muted">Setiap bacaan memakai sumber yang tertulis di kartunya. {w.teacher && `Kalau ${w.teacher} mengajarkan jumlah atau bacaan yang berbeda, ikuti yang diajarkan. `}Menemukan salah tulis? Beri tahu kami lewat Kontak.</p>
@@ -145,7 +157,7 @@ export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat,
           <AmalanPlay {...game} mode={faith === "islam" ? "islam" : "umum"} />
         </>
       )}
-      {tab === "pengingat" && <Reminders key={faith} st={st} limits={limits} faith={faith} pick={remindFor} />}
+      {tab === "pengingat" && <Reminders key={`${faith}${st.prayOn}`} publicKey={publicKey} st={st} limits={limits} faith={faith} pick={remindFor} />}
 
       {active && (
         <Counter

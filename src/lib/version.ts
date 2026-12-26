@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.57.0";
+export const APP_VERSION = "0.57.1";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,12 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.57.1",
+    date: "2026-12-26",
+    title: "Pengingat sholat lebih pasti",
+    points: ["Pengingat sholat tidak lagi mati sendiri setelah agama diganti lalu kembali ke Islam.", "Setiap pengingat sholat muncul dan berbunyi, walau notifikasi sebelumnya belum dibuka.", "Di bagian Pengingat ada waktu sholat berikutnya dan tombol untuk mencoba notifikasi di HP ini."],
+  },
   {
     version: "0.57.0",
     date: "2026-12-26",
