@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.59.2";
+export const APP_VERSION = "0.60.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,18 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.60.0",
+    date: "2026-12-26",
+    title: "Al-Qur'an dengan 4 tampilan",
+    points: [
+      "Tekan Tampilan di bawah halaman baca, lalu pilih: Arab saja, Arab dan arti, Arti per kata, atau Per kata + tajwid.",
+      "Arti per kata: setiap kata Arab punya arti Indonesia tepat di bawahnya.",
+      "Tajwid berwarna: 9 hukum bacaan diberi warna. Ketuk ayat untuk melihat hukum apa saja di dalamnya dan cara membacanya.",
+      "Gratis: Arab saja serta Arab dan arti untuk 30 juz. Arti per kata dan tajwid terbuka di Al-Fatihah dan juz 30.",
+      "Plus: arti per kata dan tajwid berwarna untuk 30 juz.",
+    ],
+  },
   {
     version: "0.59.2",
     date: "2026-12-26",

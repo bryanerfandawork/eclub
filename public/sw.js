@@ -3,7 +3,7 @@ const CACHE = "eclub-v3";
 const OFFLINE_URL = "/offline.html";
 // Al-Qur'an tanpa internet: halaman baca, teks, dan hurufnya. Diisi hanya setelah anggota membuka /quran.
 const QURAN = "eclub-quran-v1";
-const QURAN_DATA = ["/quran/v1/arab.json", "/quran/v1/arti.json", "/quran/v1/lpmq.woff2"];
+const QURAN_DATA = ["/quran/v1/arab.json", "/quran/v1/arti.json", "/quran/v1/kata.json", "/quran/v1/tajwid.json", "/quran/v1/lpmq.woff2"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll([OFFLINE_URL, "/icons/icon-192.png"])));

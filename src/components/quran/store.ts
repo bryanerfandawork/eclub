@@ -5,6 +5,8 @@ import { syncQuran } from "@/app/actions/quran";
 import { EMPTY, gabung, type QData, type QLimits } from "@/lib/quran";
 
 const LS = "eclub_quran";
+/** Batas paket terakhir, supaya Plus tetap terbuka saat tidak ada internet. */
+const LB = "eclub_quran_paket";
 type Saved = { d: QData; dirty: boolean };
 
 function baca(): Saved | null {
@@ -23,6 +25,8 @@ export type Quran = {
   status: "wait" | "synced" | "offline" | "local";
   open: boolean;
   limits: QLimits;
+  /** Paketnya sudah diketahui, dari akun atau dari catatan di HP. */
+  tahu: boolean;
   change: (f: (d: QData) => QData) => void;
   sync: () => void;
 };
@@ -36,6 +40,7 @@ export function useQuran({ first, limits, onPoints }: { /** Catatan akun yang di
   const [status, setStatus] = useState<Quran["status"]>("wait");
   const [open, setOpen] = useState(true);
   const [lim, setLim] = useState<QLimits>(limits ?? { full: false, marks: 5 });
+  const [tahu, setTahu] = useState(!!limits);
   const ref = useRef<QData>(first ?? EMPTY);
   const dirty = useRef(false);
   const rev = useRef(0);
@@ -68,6 +73,10 @@ export function useQuran({ first, limits, onPoints }: { /** Catatan akun yang di
       if (!r.ok) throw new Error("belum tersimpan");
       setOpen(r.open);
       setLim(r.limits);
+      setTahu(true);
+      try {
+        localStorage.setItem(LB, JSON.stringify(r.limits));
+      } catch {}
       if (r.points) points.current?.(r.points);
       if (r.data) {
         const other = !!ref.current.uid && ref.current.uid !== r.uid;
@@ -104,6 +113,13 @@ export function useQuran({ first, limits, onPoints }: { /** Catatan akun yang di
   );
 
   useEffect(() => {
+    try {
+      const b = JSON.parse(localStorage.getItem(LB) ?? "null") as QLimits | null;
+      if (b && !limits) {
+        setLim(b);
+        setTahu(true);
+      }
+    } catch {}
     const s = baca();
     if (s && (!first || !s.d.uid || s.d.uid === first.uid)) {
       dirty.current = s.dirty;
@@ -130,7 +146,7 @@ export function useQuran({ first, limits, onPoints }: { /** Catatan akun yang di
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return { data, status, open, limits: lim, change, sync };
+  return { data, status, open, limits: lim, tahu, change, sync };
 }
 
 /** Simpan halaman baca, teks, dan huruf di HP supaya bisa dibuka tanpa internet (public/sw.js). */
@@ -141,15 +157,19 @@ export function simpanOffline() {
 
 // ---------- Pilihan tampilan & suara, hanya di HP ini ----------
 export type Tema = "terang" | "krem" | "gelap";
-export type Pref = { /** 2 = tampilan halaman mushaf jadi bawaan (0.59.1). */ v: number; mode: "ayat" | "halaman"; /** Satu halaman mushaf pas satu layar. */ pas: boolean; size: number; latin: boolean; arti: boolean; tema: Tema; qari: string; speed: number; ulang: number; tiru: boolean };
-export const PREF: Pref = { v: 2, mode: "halaman", pas: true, size: 30, latin: true, arti: true, tema: "terang", qari: "alafasy", speed: 1, ulang: 1, tiru: false };
+/** Empat versi tampilan (Ridha, 26 Des 2026): Arab saja, Arab dan arti, arti per kata, arti per kata dengan warna tajwid. */
+export type Versi = "arab" | "arti" | "kata" | "tajwid";
+export type Pref = { /** 3 = empat versi tampilan (0.60.0). */ v: number; mode: Versi; /** Satu halaman mushaf pas satu layar. */ pas: boolean; size: number; latin: boolean; tema: Tema; qari: string; speed: number; ulang: number; tiru: boolean };
+export const PREF: Pref = { v: 3, mode: "arab", pas: true, size: 30, latin: false, tema: "terang", qari: "alafasy", speed: 1, ulang: 1, tiru: false };
 const LP = "eclub_quran_tampilan";
 export function usePref(): [Pref, (p: Partial<Pref>) => void] {
   const [p, setP] = useState<Pref>(PREF);
   useEffect(() => {
     try {
-      const lama = JSON.parse(localStorage.getItem(LP) ?? "{}") as Partial<Pref>;
-      setP({ ...PREF, ...lama, ...(lama.v === 2 ? {} : { v: 2, mode: PREF.mode }) });
+      const lama = JSON.parse(localStorage.getItem(LP) ?? "{}") as Omit<Partial<Pref>, "mode"> & { mode?: string };
+      // Sebelum versi 3 hanya ada "halaman" dan "ayat".
+      const mode = lama.v === 3 ? (lama.mode as Versi) : lama.v === 2 && lama.mode === "ayat" ? "arti" : PREF.mode;
+      setP({ ...PREF, ...lama, v: 3, mode });
     } catch {}
   }, []);
   const set = useCallback((x: Partial<Pref>) => {
