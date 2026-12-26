@@ -874,4 +874,5 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - `stop` = tanda berhenti yang dipasang sendiri, `last` = tempat terakhir dibuka. Lanjut baca memakai `stop` dulu. Tekan Selesai halaman ini memajukan `stop`.
 - Teks Arab jangan memakai `text-justify`: Chrome merenggangkan huruf di tengah kata.
 - Jangan memasukkan catatan membaca ke Linimasa, Papan Juara, laporan tim, atau segmentasi `lib/blast.ts`. AI tidak menafsirkan ayat.
+- 0.59.1: tampilan bawaan `mode: "halaman"` dan `pas` (ukuran huruf dicari supaya satu halaman muat satu layar, paling kecil 17px). `ratakan()` menahan ayat terpilih di paling atas sampai layar disentuh. Riwayat browser: tautan ke `/quran` dari halaman depan memakai `replace`, dan `keDepan()` di pembaca menggantinya kembali ke `/amalan?tab=quran`; jangan diganti `push`, nanti halaman dobel.
 - Item yang menyebut Al-Qur'an di `all-in-one.ts` dan `fitur-lengkap.ts` wajib `quran: true` supaya ikut hilang saat disembunyikan. Next SQL = 146.

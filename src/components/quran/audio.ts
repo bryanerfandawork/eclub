@@ -23,14 +23,14 @@ type Opt = { qari: string; speed: number; ulang: number; tiru: boolean };
  * Suara penuntun: membaca ayat demi ayat, dan layar mengikuti. `onAyat` dipanggil setiap ayat baru mulai.
  * "Menirukan" = diam sebentar sepanjang ayat tadi supaya pembaca bisa mengulang.
  */
-export function useAudio(opt: Opt, onAyat: (g: number) => void, onError: () => void) {
+export function useAudio(opt: Opt, onAyat: (g: number) => void, onAkhir: () => void, onError: () => void) {
   const [now, setNow] = useState<number | null>(null);
   const [state, setState] = useState<"off" | "play" | "wait" | "pause">("off");
   const el = useRef<HTMLAudioElement | null>(null);
   const cur = useRef<{ g: number; kali: number; alt: boolean; /** Bismillah pembuka surat, sebelum ayat 1. */ buka: boolean } | null>(null);
   const jeda = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const live = useRef({ opt, onAyat, onError });
-  live.current = { opt, onAyat, onError };
+  const live = useRef({ opt, onAyat, onAkhir, onError });
+  live.current = { opt, onAyat, onAkhir, onError };
 
   const stop = useCallback(() => {
     if (jeda.current) clearTimeout(jeda.current);
@@ -97,7 +97,10 @@ export function useAudio(opt: Opt, onAyat: (g: number) => void, onError: () => v
       if (c.buka) return muat(c.g, false, 0, c.alt);
       const { ulang } = live.current.opt;
       if (c.kali + 1 < ulang) return muat(c.g, false, c.kali + 1, c.alt);
-      if (c.g >= AYAT) return stop();
+      if (c.g >= AYAT) {
+        stop();
+        return live.current.onAkhir();
+      }
       const [s, ay] = ayatKe(c.g + 1);
       live.current.onAyat(c.g + 1);
       muat(c.g + 1, ay === 1 && s !== 9, 0, c.alt);

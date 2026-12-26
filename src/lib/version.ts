@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.59.0";
+export const APP_VERSION = "0.59.1";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,18 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.59.1",
+    date: "2026-12-26",
+    title: "Al-Qur'an seperti mushaf",
+    points: [
+      "Halaman tampil utuh seperti mushaf cetak 604 halaman, pas satu layar. Nomor halaman dan tombol pindah ada di bawah.",
+      "Tombol Lihat arti mengganti tampilan ke per ayat dengan Latin dan arti.",
+      "Surat, ayat, juz, atau halaman yang dipilih selalu tampil paling atas.",
+      "Tombol kembali lebih cepat dan selalu ke halaman depan Al-Qur'an. Akhir juz 30 punya tombol Tutup.",
+      "Ikon Al-Qur'an muncul di Hari ini untuk yang memilih Islam.",
+    ],
+  },
   {
     version: "0.59.0",
     date: "2026-12-26",

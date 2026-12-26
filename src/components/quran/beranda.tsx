@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Bell, Bookmark, BookOpen, Check, ChevronRight, Hand, Lock, Star } from "lucide-react";
 import { askConfirm } from "@/components/confirm";
 import { toast } from "@/components/toast";
@@ -28,11 +28,14 @@ const lama = (l: Log) => {
   return m < 1 ? "kurang dari 1 menit" : m < 60 ? `${m} menit` : `${Math.floor(m / 60)} jam ${m % 60 ? `${m % 60} menit` : ""}`.trim();
 };
 
+// Halaman baca MENGGANTIKAN halaman ini di riwayat browser (replace), dan kembalinya menggantikan lagi ke sini.
+// Jadi tombol kembali HP dari sini tetap ke Taman, tanpa halaman dobel.
 /** Bagian Al-Qur'an di Ikhtiar Langit: lanjut baca, pilih bacaan, target, khatam, simpanan, dan riwayat. */
 export function QuranBeranda({ first, limits: lim, hidden, onRemind, reminded }: { first: QData | null; limits: QLimits; /** Disembunyikan dari anggota, hanya admin yang melihat. */ hidden: boolean; onRemind: () => void; reminded: boolean }) {
   const router = useRouter();
   const { data, status, limits, change } = useQuran({ first, limits: lim });
   const [pilih, setPilih] = useState<Tab | null>(null);
+  const tuju = useRef<string | null>(null);
   const [atur, setAtur] = useState<null | "target" | "jeda">(null);
   const [semua, setSemua] = useState(false);
   const today = todayJakarta();
@@ -69,11 +72,11 @@ export function QuranBeranda({ first, limits: lim, hidden, onRemind, reminded }:
         <p className="text-sm text-white/80">
           Juz {now.j} · Halaman {now.p}
         </p>
-        <Link href={mulai ? url(r) : "/quran?s=1&a=1"} className="btn-gold mt-4 w-full !rounded-2xl !py-3.5 !text-base">
+        <Link replace href={mulai ? url(r) : "/quran?s=1&a=1"} className="btn-gold mt-4 w-full !rounded-2xl !py-3.5 !text-base">
           <BookOpen className="h-5 w-5" /> {mulai ? "Lanjut baca" : "Mulai baca"}
         </Link>
         {lain && (
-          <Link href={url(lain)} className="mt-3 flex items-center justify-between gap-2 text-sm text-white/90">
+          <Link replace href={url(lain)} className="mt-3 flex items-center justify-between gap-2 text-sm text-white/90">
             <span>
               Terakhir dibuka: <b>{namaAyat(lain.s, lain.a)}</b>
             </span>
@@ -182,7 +185,7 @@ export function QuranBeranda({ first, limits: lim, hidden, onRemind, reminded }:
         <ul className="divide-y divide-line">
           {logs.map((l) => (
             <li key={l.id}>
-              <Link href={`/quran?s=${l.t[0]}&a=${l.t[1]}`} className="flex items-center gap-3 py-3">
+              <Link replace href={`/quran?s=${l.t[0]}&a=${l.t[1]}`} className="flex items-center gap-3 py-3">
                 <span className="min-w-0 flex-1">
                   <b className="block text-sm text-heading">
                     {l.m && <Bookmark className="mr-1 inline h-3.5 w-3.5 fill-gold text-gold" aria-label="Tanda berhenti" />}
@@ -223,7 +226,7 @@ export function QuranBeranda({ first, limits: lim, hidden, onRemind, reminded }:
         <ul className="divide-y divide-line">
           {data.marks.map((m) => (
             <li key={`${m.s}:${m.a}`}>
-              <Link href={url(m)} className="flex items-center gap-3 py-3">
+              <Link replace href={url(m)} className="flex items-center gap-3 py-3">
                 <Star className="h-4 w-4 shrink-0 fill-gold text-gold" />
                 <span className="min-w-0 flex-1">
                   <b className="block text-sm text-heading">{namaAyat(m.s, m.a)}</b>
@@ -241,10 +244,13 @@ export function QuranBeranda({ first, limits: lim, hidden, onRemind, reminded }:
         <Pilih
           first={pilih}
           now={now}
-          onClose={() => setPilih(null)}
-          onPick={(s, a) => {
+          onClose={() => {
+            setPilih(null);
             // Lembar ditutup dulu lewat riwayat browser, baru pindah halaman.
-            setTimeout(() => router.push(url({ s, a })), 150);
+            if (tuju.current) router.replace(tuju.current);
+          }}
+          onPick={(s, a) => {
+            tuju.current = url({ s, a });
           }}
         />
       )}

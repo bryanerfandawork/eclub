@@ -6,7 +6,7 @@ import { getMe } from "./me";
 import { getAccount, getLimit, getSettings, isAdmin, quranOn } from "./plans";
 import { getFaith } from "./ikhtiar-server";
 import { todayJakarta } from "./format";
-import { EMPTY, type Log, type Mark, type QData, type QLimits } from "./quran";
+import { EMPTY, started, type Log, type Mark, type QData, type QLimits } from "./quran";
 
 /** Al-Qur'an boleh dibuka? Disembunyikan di Admin > Paket = hanya admin yang masih melihatnya. */
 export const quranOpen = cache(async (): Promise<boolean> => quranOn(await getSettings()) || isAdmin((await getAccount()).role));
@@ -16,6 +16,14 @@ export const quranShown = cache(async (): Promise<boolean> => {
   if (!(await quranOpen())) return false;
   const f = await getFaith();
   return !f || f === "islam";
+});
+
+/** Ikon Al-Qur'an di Hari ini: hanya yang sudah memilih Islam, atau sudah pernah membacanya di sini. */
+export const quranIcon = cache(async (): Promise<boolean> => {
+  if (!(await quranShown())) return false;
+  if ((await getFaith()) === "islam") return true;
+  const d = await getQuran();
+  return !!d && started(d);
 });
 
 export const getQuranLimits = cache(async (): Promise<QLimits> => {
