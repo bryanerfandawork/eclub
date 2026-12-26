@@ -11,6 +11,9 @@ Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasa
 - `/fitur`: item baru Tim bisnis dan Kalkulator HPP, gambar `ikhtiar.webp` dan `ringkasan.webp`, alur "Dari shift ke gaji". Label Baru hanya untuk fitur sejak 0.32.0.
 - Halaman depan: chip fitur yang belum ada ditambahkan. Kunci paket diambil dari `AIO_KEYS`, jadi Shift tim, Backup otomatis, dan Game Doa & Afirmasi tidak lagi tampil seolah gratis.
 
+## 0.57.2 - 2026-12-26
+- Rapikan Bisnisku > Stok di HP (Ridha): "Segera belanja stok" dan daftar stok dikelompokkan per produk (`byProduct` di `src/lib/variants.ts`), kartu Nilai stok selebar layar, penjelasan atas diringkas. Ringkasan stok menipis di Bisnisku dan Hari ini tidak lagi mengulang nama produk. Tanpa SQL.
+
 ## 0.57.1 - 2026-12-26
 - Pengingat sholat (Ridha): `saveFaith` tidak lagi mematikan `pray_on` saat pindah agama; baru memilih Islam = langsung menyala. Tombol Ingatkan langsung menyalakan.
 - Tantangan sholat yang lama tidak diisi (hanya mengingatkan Maghrib) tidak lagi membungkam pengingat sholat Ikhtiar Langit di waktu lain; dilewati hanya bila tantangan sudah mengirim waktu itu atau sudah dicentang.

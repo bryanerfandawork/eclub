@@ -123,6 +123,27 @@ export function combos(options: VariantOption[]): string[][] {
 export const variantKey = (v: string[]) => v.join("\u0001").toLowerCase();
 export const variantLabel = (v: string[]) => v.join(" / ");
 
+/** Kumpulkan barang per produk supaya nama produk tidak diulang di tiap varian. label = nama variannya ("" bila tanpa varian). */
+export function byProduct<T extends Pick<ShopProduct, "id" | "name" | "parent_id" | "variant_values">>(items: T[], catalog: Pick<ShopProduct, "id" | "name">[]) {
+  const names = new Map(catalog.map((p) => [p.id, p.name]));
+  const groups = new Map<string, { id: string; name: string; items: (T & { label: string })[] }>();
+  for (const p of items) {
+    const id = p.parent_id ?? p.id;
+    const g = groups.get(id) ?? { id, name: names.get(id) ?? p.name, items: [] };
+    g.items.push({ ...p, label: p.parent_id ? variantLabel(p.variant_values ?? []) || p.name : "" });
+    groups.set(id, g);
+  }
+  return [...groups.values()];
+}
+
+/** Ringkasan pendek nama produk, mis. "Jersey Home (12 varian), Kaos Kaki, +3 produk lain". */
+export function productSummary(items: Parameters<typeof byProduct>[0], catalog: Parameters<typeof byProduct>[1], max = 2) {
+  const groups = byProduct(items, catalog);
+  const shown = groups.slice(0, max).map((g) => (g.items[0].label ? `${g.name} (${g.items.length} varian)` : g.name));
+  if (groups.length > max) shown.push(`+${groups.length - max} produk lain`);
+  return shown.join(", ");
+}
+
 /** Baris database → kartu produk (induk beserta variannya) + daftar barang yang benar-benar bisa dijual dan punya stok. */
 export function groupProducts(raw: ShopProduct[]): { catalog: ShopProduct[]; items: ShopProduct[] } {
   const rows = fillBundles(raw);

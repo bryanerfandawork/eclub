@@ -32,6 +32,18 @@ export const RELEASES: Release[] = [
     ],
   },
   {
+    version: "0.57.2",
+    date: "2026-12-26",
+    title: "Halaman Stok lebih rapi",
+    points: [
+      "Daftar belanja stok diringkas per produk, yang habis paling atas. Ketuk produknya untuk melihat ukuran.",
+      "Daftar stok dikelompokkan per produk.",
+      "Angka nilai stok tidak terpotong lagi di HP.",
+    ],
+  },
+  {
+  },
+  {
     version: "0.57.1",
     date: "2026-12-26",
     title: "Pengingat sholat lebih pasti",
