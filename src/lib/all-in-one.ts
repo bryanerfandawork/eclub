@@ -41,6 +41,8 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "Kebiasaan baik & jurnal syukur" },
       { name: "Tantangan dengan Mode Fokus: ibadah, diet, nabung, atau pilihanmu, lalu jadi kebiasaan tetap", feature: "challenge" },
       { name: "Pengingat waktu sholat sesuai kotamu", feature: "challenge_remind" },
+      { name: "Evaluasi tantangan: tahu apa yang perlu diperbaiki", feature: "challenge" },
+      { name: "Pengingat berulang: pajak, langganan, BPJS, SIM, sewa", feature: "reminder" },
       { name: "Diary rahasia berkunci PIN, 7 desain kertas", feature: "diary" },
       { name: "Halaman Kreatif: gambar, stiker, selotip & potongan kertas", feature: "diary_kreatif" },
       { name: "Laporan harian & Rapor Mingguan" },
@@ -56,17 +58,19 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "Kantong tunai, bank & e-wallet" },
       { name: "Catat banyak transaksi sekaligus, cukup diketik" },
       { name: "Riwayat per kantong, salah catat tinggal diubah" },
+      { name: "Kategori sendiri lengkap dengan ikon", feature: "fin_categories" },
       { name: "Foto nota, semua barang terinci otomatis", tier: "Pro AI", ai: true },
       { name: "Bukti & nota sekali tekan, atasan buka tanpa minta akses", feature: "drive_upload" },
       { name: "Talangan, pinjaman & modal usaha, langsung ketahuan siapa berutang ke siapa" },
       { name: "Ringkasan buku: modal, utang & piutang per orang, pilih waktunya", tier: "Plus" },
+      { name: "Hitung gabungan uang pribadi & usaha: kurang atau sisa berapa" },
       { name: "Rekap klaim: tagih uang pribadi yang dipakai usaha", tier: "Plus" },
       { name: "Tagihan, cicilan & piutang + pengingat" },
       { name: "Kas bersama: kantor, RT, arisan, infaq", tier: "Plus" },
       { name: "Kekayaan bersih: emas, saham, kripto", tier: "Plus" },
       { name: "Rekening koran PDF per kantong (bulan ini)" },
       { name: "Arus kas, laba rugi & neraca, PDF/Excel, periode bebas", tier: "Plus" },
-      { name: "HPP & laba per produk" },
+      { name: "Kalkulator HPP & harga jual" },
       { name: "Keuangan project & bagi laba ke mimpi", tier: "Plus" },
     ],
   },
@@ -110,8 +114,11 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "Nama & deskripsi produk ditulis AI dari foto", tier: "Pro AI", ai: true },
       { name: "Kasir di HP: semua cara bayar, nota WA & printer Bluetooth", tier: "Plus" },
       { name: "Shift tim: jadwal, jam kerja & uang laci", feature: "shop_shift" },
+      { name: "Penjualan aman: ubah atau batal harus Anda ACC", tier: "Plus" },
+      { name: "Tim bisnis: ketuk orangnya, beri tugas atau peran", tier: "Plus" },
       { name: "Stok & modal (inventory)", tier: "Plus" },
       { name: "Utang supplier & piutang pelanggan: bayar nanti, DP, kasbon, diingatkan" },
+      { name: "Foto nota supplier langsung jadi catatan utang", tier: "Pro AI", ai: true },
       { name: "Data pelanggan", tier: "Plus" },
       { name: "Laporan laba per produk", tier: "Plus" },
       { name: "Resep bahan → HPP otomatis + produksi terhubung Aktivitas", tier: "Plus" },
@@ -123,6 +130,7 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "Penggajian + slip gaji PDF", tier: "Plus" },
       { name: "Etalase / katalog online + pesan via WA", tier: "Plus" },
       { name: "Profil toko: jam buka, galeri, promo, ulasan & angka kunjungan", tier: "Plus" },
+      { name: "Promo & balasan ulasan toko ditulis AI", tier: "Pro AI", ai: true },
       { name: "Kartu Member ber-QR + diskon member" },
     ],
   },
@@ -160,6 +168,9 @@ export const ALL_IN_ONE: AioGroup[] = [
     ],
   },
 ];
+
+/** Semua kunci fitur di daftar ini. Dipakai untuk menentukan mana yang tampil "Plus", supaya fitur baru tidak terlewat. */
+export const AIO_KEYS = [...new Set(ALL_IN_ONE.flatMap((g) => g.items.map((i) => i.feature).filter((k): k is string => !!k)))];
 
 /** Grup fitur yang tampil (fitur AI disembunyikan bila AI dimatikan). */
 export function allInOne(ai: boolean, plusOnly: string[] = []): AioGroup[] {

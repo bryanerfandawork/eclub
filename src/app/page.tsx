@@ -19,7 +19,7 @@ import { communityWaUrl, couponInfo, DEFAULT_FEATURES, getFeatures, getSettings,
 import { PRO_PERKS } from "@/lib/pro-ai";
 import { listTestimonials } from "@/lib/testimonials";
 import { rupiah } from "@/lib/format";
-import { allInOne, PARKIR_MOTOR, perDayPrice } from "@/lib/all-in-one";
+import { AIO_KEYS, allInOne, PARKIR_MOTOR, perDayPrice } from "@/lib/all-in-one";
 import { assistantConfig } from "@/lib/assistant-config";
 import { WEEK_LIBUR, WEEK_TARGET } from "@/lib/consistency";
 import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
@@ -186,7 +186,7 @@ export default async function Home() {
   const ai = aiConfigured();
   const lim = (key: string) => (features.find((f) => f.key === key) ?? DEFAULT_FEATURES.find((f) => f.key === key))?.free_limit ?? 0;
   // Fitur yang tier-nya diatur di Admin > Paket (Gratis 0 = tampil "Plus").
-  const plusOnly = ["drive_upload", "ws_approval", "ws_report", "ws_money", "ws_meeting", "ws_followup", "ws_unfinished", "ws_notice", "avatar_game", "start_screen"].filter((k) => ((features.find((f) => f.key === k) ?? DEFAULT_FEATURES.find((f) => f.key === k))?.free_limit ?? null) === 0);
+  const plusOnly = [...new Set([...AIO_KEYS, "ws_approval", "ws_report", "ws_followup", "ws_unfinished", "ws_notice", "start_screen"])].filter((k) => ((features.find((f) => f.key === k) ?? DEFAULT_FEATURES.find((f) => f.key === k))?.free_limit ?? null) === 0);
   const tierOf = (key: string): Tier => (plusOnly.includes(key) ? "Plus" : "Gratis");
   const aio = allInOne(ai, plusOnly);
   const featureCount = Math.floor(aio.reduce((n, g) => n + g.items.length, 0) / 5) * 5;

@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.57.1";
+export const APP_VERSION = "0.57.3";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,27 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.57.3",
+    date: "2026-12-26",
+    title: "Halaman depan, Fitur, dan Cerita dilengkapi",
+    points: [
+      "Halaman Cerita punya 3 bab baru: toko online, uang yang dipegang tim, dan shift kasir.",
+      "Setiap fitur diceritakan di waktu yang tepat, sesuai paket yang sedang dipakai tokohnya.",
+      "Halaman Fitur menambah Tim bisnis, Kalkulator HPP, dan gambar baru Ikhtiar Langit serta Ringkasan buku.",
+      "Label Gratis dan Plus di halaman depan diperbaiki, termasuk Shift tim dan Backup otomatis.",
+    ],
+  },
+  {
+    version: "0.57.2",
+    date: "2026-12-26",
+    title: "Halaman Stok lebih rapi",
+    points: [
+      "Daftar belanja stok diringkas per produk, yang habis paling atas. Ketuk produknya untuk melihat ukuran.",
+      "Daftar stok dikelompokkan per produk.",
+      "Angka nilai stok tidak terpotong lagi di HP.",
+    ],
+  },
   {
     version: "0.57.1",
     date: "2026-12-26",

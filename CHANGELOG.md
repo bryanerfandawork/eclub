@@ -5,6 +5,15 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.57.3 - 2026-12-26
+- Audit halaman depan, `/fitur`, `/cerita` terhadap semua fitur 0.32.0 sampai 0.57.0 (Ridha, tanpa SQL).
+- `/cerita`: bab baru `toko` (Minggu ke-6), `uangtim` (Akhir bulan 2), `shift` (Akhir bulan 3). Tiap fitur ditempatkan sesuai paket tokohnya saat itu: Tes Gaya Diri dan 8 Wheel (Plus) pindah dari Hari 2 ke Trial Plus, Ikhtiar Langit mulai di Tantangan sholat (Gratis). Kartu tes hanya menampilkan tes di bab itu.
+- `/fitur`: item baru Tim bisnis dan Kalkulator HPP, gambar `ikhtiar.webp` dan `ringkasan.webp`, alur "Dari shift ke gaji". Label Baru hanya untuk fitur sejak 0.32.0.
+- Halaman depan: chip fitur yang belum ada ditambahkan. Kunci paket diambil dari `AIO_KEYS`, jadi Shift tim, Backup otomatis, dan Game Doa & Afirmasi tidak lagi tampil seolah gratis.
+
+## 0.57.2 - 2026-12-26
+- Rapikan Bisnisku > Stok di HP (Ridha): "Segera belanja stok" dan daftar stok dikelompokkan per produk (`byProduct` di `src/lib/variants.ts`), kartu Nilai stok selebar layar, penjelasan atas diringkas. Ringkasan stok menipis di Bisnisku dan Hari ini tidak lagi mengulang nama produk. Tanpa SQL.
+
 ## 0.57.1 - 2026-12-26
 - Pengingat sholat (Ridha): `saveFaith` tidak lagi mematikan `pray_on` saat pindah agama; baru memilih Islam = langsung menyala. Tombol Ingatkan langsung menyalakan.
 - Tantangan sholat yang lama tidak diisi (hanya mengingatkan Maghrib) tidak lagi membungkam pengingat sholat Ikhtiar Langit di waktu lain; dilewati hanya bila tantangan sudah mengirim waktu itu atau sudah dicentang.

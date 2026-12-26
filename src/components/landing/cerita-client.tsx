@@ -247,7 +247,9 @@ export function CeritaClient({ features, ai, offer }: { features: Record<string,
 
           <ol className="relative mt-12 border-l-2 border-dashed border-gold/60 pl-6 sm:ml-10 sm:pl-12">
             {chapters.map((b) => {
-              const feats = b.features.map((t) => features[t]).filter(Boolean);
+              // Tes tampil sebagai kartu sendiri, jadi tidak diulang di daftar "Fitur yang menolong".
+              const tes = b.tests ? TES.filter((t) => b.features.includes(t.feature)) : [];
+              const feats = b.features.filter((t) => !tes.some((x) => x.feature === t)).map((t) => features[t]).filter(Boolean);
               return (
                 <li key={b.id} id={`bab-${b.id}`} className="relative scroll-mt-24 pb-16 last:pb-0">
                   <span className="absolute top-0 -left-[47px] grid h-[42px] w-[42px] place-items-center overflow-hidden rounded-full bg-gold-soft ring-4 ring-paper sm:-left-[75px] sm:h-[54px] sm:w-[54px]">
@@ -260,9 +262,9 @@ export function CeritaClient({ features, ai, offer }: { features: Record<string,
                     💭 {nama}: &ldquo;{isiCerita(b.thought, k)}&rdquo;
                   </p>
 
-                  {b.tests && (
+                  {tes.length > 0 && (
                     <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
-                      {TES.map((t) => {
+                      {tes.map((t) => {
                         const it = features[t.feature];
                         return (
                           <div key={t.name} className="rounded-2xl border border-line bg-white p-4 shadow-soft">
@@ -275,7 +277,7 @@ export function CeritaClient({ features, ai, offer }: { features: Record<string,
                           </div>
                         );
                       })}
-                      {ai && (
+                      {ai && b.id === "trial" && (
                         <div className="rounded-2xl bg-gradient-to-br from-brand-deep to-brand p-4 text-white sm:col-span-2">
                           <p className="flex items-center gap-2 font-bold">
                             <Sparkles className="h-4 w-4 text-gold" /> Dengan Pro AI: rekomendasi langsung setelah tes
@@ -286,7 +288,7 @@ export function CeritaClient({ features, ai, offer }: { features: Record<string,
                     </div>
                   )}
 
-                  {feats.length > 0 && !b.tests && (
+                  {feats.length > 0 && (
                     <div className="mt-5">
                       <p className="text-xs font-bold tracking-widest text-brand uppercase">Fitur yang menolong</p>
                       <div className="mt-2.5 flex flex-wrap gap-1.5">
