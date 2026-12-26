@@ -12,7 +12,7 @@ import { SHOP_COOKIE, getMyShop } from "@/lib/shop-server";
 import { syncManagedBooks } from "@/lib/biz-connect-server";
 import { MAX_BUNDLE, bundleMath, type BundleItem } from "@/lib/bundles";
 import { MAX_VARIANTS, cleanSection, combos, productType, sameSection, sectionNames, type VariantOption } from "@/lib/variants";
-import { RESERVED_SLUGS, SHOP_CATEGORIES, SLUG_RE, normWa, partsText, slugify, type OrderItem, type OrderStatus } from "@/lib/shop";
+import { ITEM_NOTE_MAX, RESERVED_SLUGS, SHOP_CATEGORIES, SLUG_RE, normWa, slugify, type OrderItem, type OrderStatus } from "@/lib/shop";
 import { hoursText, normHours, normProfile } from "@/lib/shop-profile";
 import { cleanLink } from "@/lib/safe-path";
 import { CAPTCHA_FAIL, verifyCaptcha } from "@/lib/turnstile";
@@ -399,14 +399,14 @@ export async function checkMemberCode(shopId: string, code: string): Promise<{ o
 }
 
 /** Dipanggil dari etalase umum (boleh tanpa login). Harga & diskon dihitung di database. */
-export async function placeOrder(input: { shopId: string; items: { id: string; qty: number }[]; name: string; wa: string; address: string; note: string; code?: string; captcha?: string }): Promise<PlaceResult> {
+export async function placeOrder(input: { shopId: string; items: { id: string; qty: number; note?: string }[]; name: string; wa: string; address: string; note: string; code?: string; captcha?: string }): Promise<PlaceResult> {
   if (isDemoMode) return { error: DEMO };
   if (!(await allowRequest("order", 10, 15 * 60_000))) return { error: RATE_MSG };
   if (!(await verifyCaptcha(String(input.captcha ?? "").slice(0, 4096)))) return { error: CAPTCHA_FAIL };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("shop_place_order", {
     p_shop: input.shopId,
-    p_items: input.items.slice(0, 50).map((i) => ({ id: i.id, qty: Math.max(1, Math.min(999, Math.round(i.qty))) })),
+    p_items: input.items.slice(0, 50).map((i) => ({ id: i.id, qty: Math.max(1, Math.min(999, Math.round(i.qty))), note: String(i.note ?? "").trim().slice(0, ITEM_NOTE_MAX) })),
     p_name: input.name.slice(0, 80),
     p_wa: input.wa.slice(0, 20),
     p_address: input.address.slice(0, 400),
@@ -439,7 +439,7 @@ export async function saveOrderItems(_: FormState, f: FormData): Promise<FormSta
   let items: OrderItem[] = [];
   try {
     items = (JSON.parse(String(f.get("items") ?? "[]")) as OrderItem[])
-      .map((i) => ({ id: String(i.id || "manual"), name: String(i.name || "").trim().slice(0, 80), price: Math.max(0, Math.round(Number(i.price) || 0)), qty: Math.max(1, Math.min(999, Math.round(Number(i.qty) || 1))) }))
+      .map((i) => ({ id: String(i.id || "manual"), name: String(i.name || "").trim().slice(0, 80), price: Math.max(0, Math.round(Number(i.price) || 0)), qty: Math.max(1, Math.min(999, Math.round(Number(i.qty) || 1))), ...(String(i.note ?? "").trim() ? { note: String(i.note).trim().slice(0, ITEM_NOTE_MAX) } : {}) }))
       .filter((i) => i.name)
       .slice(0, 50);
   } catch {
@@ -458,27 +458,6 @@ export async function saveOrderItems(_: FormState, f: FormData): Promise<FormSta
   revalidatePath(`/bisnis/pesanan/${id}`);
   refreshBiz();
   return { message: "Pesanan diperbarui ✓" };
-}
-
-/** Jadikan tugas di Aktivitas yang terhubung dengan etalase. */
-export async function orderToTask(f: FormData) {
-  if (isDemoMode) return;
-  const { shop } = await getMyShop();
-  const { user } = await getMe();
-  if (!shop?.workspace_id || !user) return;
-  const id = String(f.get("id"));
-  const supabase = await createClient();
-  const { data: o } = await supabase.from("shop_orders").select("code, buyer_name, items, total, buyer_address").eq("id", id).maybeSingle();
-  if (!o) return;
-  const items = (o.items as OrderItem[]).map((i) => `${i.qty}x ${i.name}${i.parts?.length ? ` (isi: ${partsText(i.parts)})` : ""}`).join(", ");
-  await supabase.from("ws_tasks").insert({
-    workspace_id: shop.workspace_id,
-    title: `Pesanan #${o.code} · ${o.buyer_name}`.slice(0, 160),
-    description: `${items}\nTotal Rp${Number(o.total).toLocaleString("id-ID")}${o.buyer_address ? `\nAlamat: ${o.buyer_address}` : ""}`.slice(0, 2000),
-    assignee_id: user.id,
-  });
-  revalidatePath(`/tim/${shop.workspace_id}`);
-  revalidatePath("/today");
 }
 
 export async function deleteOrder(f: FormData) {

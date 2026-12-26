@@ -113,6 +113,8 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "Saran paket hemat AI dari penjualan", tier: "Pro AI", ai: true },
       { name: "Nama & deskripsi produk ditulis AI dari foto", tier: "Pro AI", ai: true },
       { name: "Kasir di HP: semua cara bayar, nota WA & printer Bluetooth", tier: "Plus" },
+      { name: "Pesanan jadi tugas tim, catatan per barang", tier: "Plus" },
+      { name: "Langkah kerja pesanan disusun AI", tier: "Pro AI", ai: true },
       { name: "Shift tim: jadwal, jam kerja & uang laci", feature: "shop_shift" },
       { name: "Penjualan aman: ubah atau batal harus Anda ACC", tier: "Plus" },
       { name: "Tim bisnis: ketuk orangnya, beri tugas atau peran", tier: "Plus" },

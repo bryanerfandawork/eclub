@@ -149,7 +149,7 @@ function DreamSelect({ dreams, value, question }: { dreams: Opt[]; value?: strin
 }
 
 /** Tahapan/area, penanggung jawab, target, berulang & tanda penting, dipakai di form tambah & ubah tugas. */
-function TaskFields({
+export function TaskFields({
   people,
   sections,
   goals,

@@ -5,6 +5,13 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.58.0 - 2026-12-26
+- Pesanan jadi tugas Aktivitas (Ridha). SQL `144_pesanan_jadi_tugas.sql`: catatan per barang `shop_orders.items[].note` (Kasir, toko online, nota, detail pesanan), tabel `shop_order_tasks`, dan fungsi `shop_order_task_options` / `shop_order_task_add` / `shop_order_task_list` / `ws_task_orders`.
+- Layar setelah bayar: Selesai (satu ketukan) atau Tambahkan ke Aktivitas (`components/shop/order-task.tsx`): tugas baru di kartu pilihan memakai `TaskFields` yang sama dengan Aktivitas, atau poin baru di tugas yang ada. Poin dari isi pesanan, template checklist, atau AI. Tombol lama "Jadikan tugas" di Pesanan diganti isian ini.
+- Kasir yang bukan Pengelola hanya bisa ke Aktivitas yang dihubungkan pemilik bisnis, dan hanya melihat nama orang, kartu, dan template.
+- Tugas selesai mengabari pembuatnya, pesanan batal mengabari petugasnya.
+- Plus untuk pemilik, kasir dan tim boleh Gratis, Gratis melihat contohnya. Pro AI: `/api/ai/pesanan` (1 kredit).
+
 ## 0.57.4 - 2026-12-26
 - Katalog toko dirapikan ala marketplace (Ridha, tanpa SQL): kartu produk bersama `components/shop/product-card.tsx` untuk `/toko/[slug]` dan `/etalase` (baris tinggi tetap, foto selalu kotak). Kartu Kasir dan Produk juga disejajarkan.
 

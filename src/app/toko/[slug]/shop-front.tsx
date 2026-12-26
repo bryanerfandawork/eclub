@@ -9,6 +9,7 @@ import { ProductCard } from "@/components/shop/product-card";
 import { VariantPicker } from "@/components/shop/variant-picker";
 import { fromPrice } from "@/lib/variants";
 import { bundleSaving, isBundle } from "@/lib/bundles";
+import { ItemNote } from "@/components/shop/item-note";
 import { TIER_LABEL, orderWaText, partsText, pctLabel, priceAfter, qtyLabel, type ShopProduct } from "@/lib/shop";
 
 type ShopInfo = { id: string; slug: string; name: string; whatsapp: string | null; accent: string; published: boolean };
@@ -16,7 +17,7 @@ type ShopInfo = { id: string; slug: string; name: string; whatsapp: string | nul
 const maxOf = (p: ShopProduct) => (isBundle(p) && p.track_stock ? Number(p.stock ?? 0) : 999);
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
 
-export function ShopFront({ shop, products, disc, tier, buyer, isOwner, closed }: { shop: ShopInfo; products: ShopProduct[]; disc: number; tier: string | null; buyer: { name: string; wa: string }; isOwner: boolean; /** Pesan bila toko sedang tutup (SQL 133). */ closed?: string | null }) {
+export function ShopFront({ shop, products, disc, tier, buyer, isOwner, closed, itemNote }: { shop: ShopInfo; products: ShopProduct[]; disc: number; tier: string | null; buyer: { name: string; wa: string }; isOwner: boolean; /** Pesan bila toko sedang tutup (SQL 133). */ closed?: string | null; /** SQL 144: catatan per barang. */ itemNote?: boolean }) {
   const [cart, setCart] = useState<Record<string, number>>({});
   const [view, setView] = useState<ShopProduct | null>(null);
   const [checkout, setCheckout] = useState(false);
@@ -132,7 +133,7 @@ export function ShopFront({ shop, products, disc, tier, buyer, isOwner, closed }
       )}
 
       {view && <ProductSheet p={view} disc={disc} accent={shop.accent} qtyOf={(id) => cart[id] ?? 0} onAdd={(id, n) => add(id, n)} onClose={() => setView(null)} onCheckout={() => { setView(null); setCheckout(true); }} />}
-      {checkout && <Checkout shop={shop} lines={lines} sub={sub} disc={disc} tier={tier} buyer={buyer} isOwner={isOwner} closed={closed} onAdd={add} onClose={() => setCheckout(false)} onDone={() => setCart({})} />}
+      {checkout && <Checkout shop={shop} lines={lines} sub={sub} disc={disc} tier={tier} buyer={buyer} isOwner={isOwner} closed={closed} itemNote={itemNote} onAdd={add} onClose={() => setCheckout(false)} onDone={() => setCart({})} />}
     </>
   );
 }
@@ -187,11 +188,12 @@ function ProductSheet({ p, disc, accent, qtyOf, onAdd, onClose, onCheckout }: { 
   );
 }
 
-function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, closed, onAdd, onClose, onDone }: { shop: ShopInfo; lines: { p: ShopProduct; qty: number }[]; sub: number; disc: number; tier: string | null; buyer: { name: string; wa: string }; isOwner: boolean; closed?: string | null; onAdd: (id: string, n: number) => void; onClose: () => void; onDone: () => void }) {
+function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, closed, itemNote, onAdd, onClose, onDone }: { shop: ShopInfo; lines: { p: ShopProduct; qty: number }[]; sub: number; disc: number; tier: string | null; buyer: { name: string; wa: string }; isOwner: boolean; closed?: string | null; itemNote?: boolean; onAdd: (id: string, n: number) => void; onClose: () => void; onDone: () => void }) {
   const [name, setName] = useState(buyer.name);
   const [wa, setWa] = useState(buyer.wa);
   const [address, setAddress] = useState("");
   const [note, setNote] = useState("");
+  const [itemNotes, setItemNotes] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [done, setDone] = useState<{ code: string; url: string } | null>(null);
@@ -228,11 +230,11 @@ function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, closed, onAdd,
     try {
       localStorage.setItem("eclub_buyer", JSON.stringify({ name, wa, address }));
     } catch {}
-    const r = await placeOrder({ shopId: shop.id, items: lines.map((l) => ({ id: l.p.id, qty: l.qty })), name, wa, address, note, code: applied?.code, captcha });
+    const r = await placeOrder({ shopId: shop.id, items: lines.map((l) => ({ id: l.p.id, qty: l.qty, note: itemNotes[l.p.id] })), name, wa, address, note, code: applied?.code, captcha });
     setBusy(false);
     setTries((n) => n + 1);
     if (r.error || !r.code) return setErr(r.error ?? "Gagal membuat pesanan.");
-    const text = orderWaText({ code: r.code, shop: shop.name, name, items: lines.map((l) => ({ id: l.p.id, name: l.p.name, price: l.p.price, qty: l.qty, parts: l.p.parts })), subtotal: r.subtotal ?? sub, discount: r.discount ?? 0, pct: r.pct ?? 0, total: r.total ?? sub, address, note, memberNo: r.memberNo, tier: r.tier, promo: applied?.code ?? null, promoName: r.codeName ?? null });
+    const text = orderWaText({ code: r.code, shop: shop.name, name, items: lines.map((l) => ({ id: l.p.id, name: l.p.name, price: l.p.price, qty: l.qty, parts: l.p.parts, note: itemNotes[l.p.id] })), subtotal: r.subtotal ?? sub, discount: r.discount ?? 0, pct: r.pct ?? 0, total: r.total ?? sub, address, note, memberNo: r.memberNo, tier: r.tier, promo: applied?.code ?? null, promoName: r.codeName ?? null });
     const url = `https://wa.me/${shop.whatsapp}?text=${encodeURIComponent(text)}`;
     setDone({ code: r.code, url });
     onDone();
@@ -264,6 +266,7 @@ function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, closed, onAdd,
                     <p className="line-clamp-2 text-sm font-semibold text-heading">{p.name}</p>
                     <p className="text-xs text-muted">{rp(p.price)}</p>
                     {!!p.parts?.length && <p className="text-[11px] text-muted">Isi: {partsText(p.parts)}</p>}
+                    {itemNote && <ItemNote name={p.name} qty={qty} value={itemNotes[p.id] ?? ""} onChange={(v) => setItemNotes((o) => ({ ...o, [p.id]: v }))} />}
                   </div>
                   <div className="flex items-center rounded-full border border-line">
                     <button type="button" onClick={() => onAdd(p.id, -1)} className="grid h-8 w-8 place-items-center"><Minus className="h-3.5 w-3.5" /></button>

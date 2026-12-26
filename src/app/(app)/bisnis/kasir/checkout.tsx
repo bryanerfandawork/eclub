@@ -2,11 +2,13 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { Check, Loader2, MessageCircle, Plus } from "lucide-react";
+import { Check, Loader2, MessageCircle } from "lucide-react";
 import { MoneyInput } from "@/components/money-input";
 import { PayFields, type PayDraft, type PayValue, type PocketOpt } from "@/components/shop/pay-fields";
 import { ReceiptActions, ReceiptPreview } from "@/components/shop/receipt-actions";
 import { sell, type SaleBrief } from "@/app/actions/pos";
+import { OrderTask } from "@/components/shop/order-task";
+import type { AiState } from "@/components/shop/ai-write";
 import { receiptOf, type ReceiptShop } from "@/lib/receipt";
 import type { PayMethod } from "@/lib/shift";
 import type { CartLine } from "@/app/actions/bisnis";
@@ -67,7 +69,7 @@ export function Checkout({ total, items, extra, buyer, form: f, setForm, setup, 
         </div>
       )}
       {needPay && <PayFields key={mode} total={mode === "later" ? down : total} methods={setup.methods} pockets={pockets} owner={owner} init={f.pay} onDraft={(pay) => set({ pay })} onChange={setPay} showGiven={mode === "now"} />}
-      <input value={f.note} onChange={(e) => set({ note: e.target.value })} placeholder="Catatan (opsional)" maxLength={400} className="input" aria-label="Catatan" />
+      <input value={f.note} onChange={(e) => set({ note: e.target.value })} placeholder="Catatan untuk seluruh pesanan (opsional)" maxLength={400} className="input" aria-label="Catatan" />
       {err && <p className="rounded-xl bg-danger/10 px-3 py-2 text-sm font-semibold text-danger">{err}</p>}
       {mode === "later" && down >= total && down > 0 && <p className="text-center text-xs font-semibold text-danger">Uang muka sudah sama dengan total. Pilih Bayar sekarang saja.</p>}
       <button type="button" disabled={busy || blocked} onClick={save} className="btn-primary w-full py-3 text-base disabled:opacity-50">
@@ -78,7 +80,7 @@ export function Checkout({ total, items, extra, buyer, form: f, setForm, setup, 
 }
 
 /** Layar setelah checkout: nota WhatsApp, cetak, lalu transaksi berikutnya. */
-export function SaleDone({ sale, setup, owner, onNew }: { sale: SaleBrief; setup: PosSetup; owner: boolean; onNew: () => void }) {
+export function SaleDone({ sale, note, address, setup, owner, task, onNew }: { sale: SaleBrief; note: string; address: string; setup: PosSetup; owner: boolean; /** null = SQL 144 belum dijalankan. */ task: { ai: AiState; onOpen: (open: boolean) => void } | null; onNew: () => void }) {
   const online = sale.status !== "done";
   const data = receiptOf(sale, setup.receipt, setup.methods.filter((m) => m.kind !== "cash"));
   const cash = sale.pays.filter((p) => p.kind === "cash").reduce((n, p) => n + p.amount, 0);
@@ -106,7 +108,8 @@ export function SaleDone({ sale, setup, owner, onNew }: { sale: SaleBrief; setup
         <div className="space-y-3 border-t border-line p-4">
           <ReceiptActions data={data} wa={sale.wa} paper={setup.paper} autoPrint={!online} />
           <details className="text-left text-xs"><summary className="cursor-pointer font-semibold text-brand">Lihat nota</summary><div className="mt-2"><ReceiptPreview data={data} /></div></details>
-          <button type="button" onClick={onNew} className="btn-primary w-full py-3"><Plus className="h-4 w-4" /> Transaksi baru</button>
+          <button type="button" onClick={onNew} className="btn-primary w-full py-3 text-base"><Check className="h-5 w-5" /> Selesai</button>
+          {task && <OrderTask order={{ id: sale.order_id, code: sale.code, name: sale.name, items: sale.items, note, address }} ai={task.ai} onOpen={task.onOpen} />}
           {!online && <Link href={`/bisnis/pesanan/${sale.order_id}`} className="block text-xs font-semibold text-muted hover:text-brand">Salah input? {owner ? "Ubah transaksi ini" : "Minta ubah ke atasan"}</Link>}
         </div>
       </div>

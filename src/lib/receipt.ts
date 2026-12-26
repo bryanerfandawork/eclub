@@ -1,4 +1,4 @@
-import { partsText, qtyLabel, type OrderItem } from "./shop";
+import { noteText, partsText, qtyLabel, type OrderItem } from "./shop";
 
 /** Isi nota: dipakai untuk WhatsApp, printer thermal, cetak biasa, dan pratinjau di layar. */
 export type ReceiptPay = { name: string; kind?: string; amount: number; stage?: string };
@@ -14,7 +14,7 @@ export type ReceiptData = {
   buyer?: string | null;
   memberNo?: string | null;
   buyerAddress?: string | null;
-  items: Pick<OrderItem, "name" | "price" | "qty" | "parts">[];
+  items: Pick<OrderItem, "name" | "price" | "qty" | "parts" | "note">[];
   subtotal: number;
   discountPct?: number;
   /** Diskon member (di luar potongan lain). */
@@ -60,7 +60,7 @@ export function receiptWa(r: ReceiptData): string {
   l.push(line, `🧾 *${r.bill ? "Tagihan" : "Nota"} #${r.code}*`, r.at);
   if (r.cashier) l.push(`Kasir: ${r.cashier}`);
   if (r.buyer) l.push(`Pelanggan: ${r.buyer}`);
-  l.push(line, ...r.items.flatMap((i) => [`*${i.name}*`, `${qtyLabel(i.qty)} x ${rp(i.price)} = ${rp(i.price * i.qty)}`, ...(i.parts?.length ? [`Isi: ${partsText(i.parts)}`] : [])]), line);
+  l.push(line, ...r.items.flatMap((i) => [`*${i.name}*`, `${qtyLabel(i.qty)} x ${rp(i.price)} = ${rp(i.price * i.qty)}`, ...(i.parts?.length ? [`Isi: ${partsText(i.parts)}`] : []), ...(i.note ? [`Catatan: ${noteText(i.note)}`] : [])]), line);
   if (r.subtotal !== r.total) l.push(`Subtotal: ${rp(r.subtotal)}`);
   if (r.memberDisc > 0) l.push(`Diskon member${r.memberNo ? ` (${r.memberNo})` : ""}${r.discountPct ? ` ${r.discountPct}%` : ""}: -${rp(r.memberDisc)}`);
   if (r.extra > 0) l.push(`Potongan: -${rp(r.extra)}`);
@@ -139,6 +139,7 @@ export function receiptLines(r: ReceiptData, paper: Paper = 58): PrintLine[] {
   for (const i of r.items) {
     text(i.name);
     if (i.parts?.length) text(`Isi: ${partsText(i.parts)}`);
+    if (i.note) text(`Catatan: ${noteText(i.note)}`);
     pair(`  ${qtyLabel(i.qty)} x ${num(i.price)}`, num(i.price * i.qty));
   }
   rule();
@@ -182,7 +183,7 @@ export const receiptPlain = (r: ReceiptData, paper: Paper = 58) =>
 
 /** Data toko yang dibutuhkan nota. */
 export type ReceiptShop = { name: string; whatsapp?: string | null; address?: string | null; tz: string; zone: string; footer?: string | null; info?: string | null; logo?: string | null; reviewUrl?: string | null };
-type SaleLike = { code: string; at: string; status: string; cashier: string | null; shift: string | null; name: string; member_no: string | null; items: Pick<OrderItem, "name" | "price" | "qty">[]; subtotal: number; discount_pct: number; discount: number; extra: number; total: number; pays: ReceiptPay[]; paid: number | null; left: number; address?: string | null };
+type SaleLike = { code: string; at: string; status: string; cashier: string | null; shift: string | null; name: string; member_no: string | null; items: Pick<OrderItem, "name" | "price" | "qty" | "parts" | "note">[]; subtotal: number; discount_pct: number; discount: number; extra: number; total: number; pays: ReceiptPay[]; paid: number | null; left: number; address?: string | null };
 
 /** Susun nota dari penjualan yang tersimpan. `bill` = cara bayar untuk tagihan pesanan yang belum selesai. */
 export function receiptOf(s: SaleLike, shop: ReceiptShop, bill?: { name: string; info: string | null }[] | null): ReceiptData {
