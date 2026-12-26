@@ -20,7 +20,6 @@ export default async function AmalanPage({ searchParams }: { searchParams: Promi
   const tab: HubTab = q.tab === "main" || q.tab === "pengingat" ? q.tab : "baca";
   return (
       <IkhtiarHub
-        key={`${tab}${q.buka ?? ""}${q.baca ?? ""}${q.sholat ?? ""}`}
         st={ik}
         limits={limits}
         tab={tab}

@@ -79,23 +79,33 @@ export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat,
     [allowed, open, router, st.own],
   );
 
+  /** Baca lagi dari rangkaian yang sudah selesai, tanpa mengubah catatannya. */
+  const reread = (s: Session, from: number) => setActive({ s, from });
+
   // Dari notifikasi: langsung ke penghitungnya, sekali saja. Menunggu hitungan di HP selesai dibaca.
-  const opened = useRef(false);
+  // Alamat lalu dibersihkan, dan halaman TIDAK dimuat ulang dari awal karenanya: dulu penghitung ikut tertutup.
+  const latest = useRef({ play, allowed, faith, own: st.own });
+  latest.current = { play, allowed, faith, own: st.own };
+  useEffect(() => setTabState(firstTab), [firstTab]);
+  const [shownRead, setShownRead] = useState(baca);
   useEffect(() => {
-    if (opened.current) return;
-    opened.current = true;
+    if (baca) setShownRead(baca);
+  }, [baca]);
+  useEffect(() => {
+    if (!sholat && !buka) return;
     const t = setTimeout(() => {
+      const { play, allowed, faith, own } = latest.current;
       if (sholat) {
         let v = "bakda";
         try {
           v = localStorage.getItem(VERSION_KEY) ?? v;
         } catch {}
         if (faith === "islam") play(`c:${chainOf(v)?.sholat && allowed(`c:${v}`) ? v : "bakda"}`, sholat);
-      } else if (buka && setTitle(buka, st.own) && allowed(buka)) play(buka);
-      if (sholat || buka) window.history.replaceState(null, "", "/amalan");
+      } else if (buka && setTitle(buka, own) && allowed(buka)) play(buka);
+      window.history.replaceState(null, "", "/amalan");
     }, 60);
     return () => clearTimeout(t);
-  }, [sholat, buka, faith, play, allowed, st.own]);
+  }, [sholat, buka]);
 
   // Dzikir sesudah sholat yang belum selesai tampil di kartunya sendiri (waktu sholatnya berwarna emas).
   const openList = counts.list.filter((s) => s.status === "open" && inFaith(faith, s.set_key) && !(s.slot && faith === "islam") && sum(s.steps, "c") > 0 && setTitle(s.set_key, st.own)).sort((a, b) => b.updated_at.localeCompare(a.updated_at));
@@ -144,8 +154,8 @@ export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat,
               ))}
             </section>
           )}
-          {faith === "islam" ? <AfterPrayer st={st} list={counts.list} allowed={allowed} play={play} onRemind={prayNow} /> : <MainChain faith={faith} list={counts.list} play={play} />}
-          <Library key={faith} faith={faith} first={baca} limits={limits} allowed={allowed} list={counts.list} play={play} remind={remind} />
+          {faith === "islam" ? <AfterPrayer st={st} list={counts.list} allowed={allowed} play={play} reread={reread} onRemind={prayNow} /> : <MainChain faith={faith} list={counts.list} play={play} reread={reread} />}
+          <Library key={`${faith}${shownRead ?? ""}`} faith={faith} first={shownRead} limits={limits} allowed={allowed} list={counts.list} play={play} remind={remind} />
           <OwnReadings key={`own-${faith}`} st={st} faith={faith} limits={limits} play={play} remind={remind} />
           <p className="text-xs leading-relaxed text-muted">Setiap bacaan memakai sumber yang tertulis di kartunya. {w.teacher && `Kalau ${w.teacher} mengajarkan jumlah atau bacaan yang berbeda, ikuti yang diajarkan. `}Menemukan salah tulis? Beri tahu kami lewat Kontak.</p>
         </div>
@@ -275,7 +285,7 @@ function StepCard({ s, onClick }: { s: Step; onClick: () => void }) {
   );
 }
 
-function AfterPrayer({ st, list, allowed, play, onRemind }: { st: IkhtiarState; list: Session[]; allowed: (k: string) => boolean; play: (key: string, slot?: PrayerKey | "", count?: number, from?: number) => void; onRemind: () => void }) {
+function AfterPrayer({ st, list, allowed, play, reread, onRemind }: { reread: (s: Session, from: number) => void; st: IkhtiarState; list: Session[]; allowed: (k: string) => boolean; play: (key: string, slot?: PrayerKey | "", count?: number, from?: number) => void; onRemind: () => void }) {
   const [ver, setVer] = useState("bakda");
   const [slot, setSlot] = useState<PrayerKey>("subuh");
   const times = st.place ? prayerTimes(st.day, st.place) : null;
@@ -324,7 +334,7 @@ function AfterPrayer({ st, list, allowed, play, onRemind }: { st: IkhtiarState; 
       </div>
       <div className={`mt-3 grid gap-2 ${steps.length > 4 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2 sm:grid-cols-4"}`}>
         {steps.map((s, i) => (
-          <StepCard key={i} s={s} onClick={() => !finished && play(key, slot, undefined, i)} />
+          <StepCard key={i} s={s} onClick={() => (finished && ok ? reread(ses, i) : play(key, slot, undefined, i))} />
         ))}
       </div>
       {!ok ? (
@@ -332,7 +342,7 @@ function AfterPrayer({ st, list, allowed, play, onRemind }: { st: IkhtiarState; 
           <Lock className="h-4 w-4" /> Hitung dzikir lengkap dengan Plus
         </Link>
       ) : finished ? (
-        <p className="mt-3 rounded-2xl bg-white px-4 py-3 text-center text-sm font-semibold text-success">Dzikir {SLOT_NAME[slot]} hari ini sudah selesai 🤲</p>
+        <p className="mt-3 rounded-2xl bg-white px-4 py-3 text-center text-sm font-semibold text-success">Dzikir {SLOT_NAME[slot]} hari ini sudah selesai 🤲<span className="block text-xs font-normal text-muted">Ketuk kartunya kalau mau membaca lagi.</span></p>
       ) : (
         <button type="button" data-no-busy onClick={() => play(key, slot)} className="btn-primary mt-3 w-full">
           <Play className="h-4 w-4 fill-current" /> {ses ? "Lanjutkan" : "Mulai"}
@@ -366,7 +376,7 @@ function AfterPrayer({ st, list, allowed, play, onRemind }: { st: IkhtiarState; 
 }
 
 /** Rangkaian utama untuk agama selain Islam, kartu yang sama tanpa waktu sholat. */
-function MainChain({ faith, list, play }: { faith: Faith; list: Session[]; play: (key: string, slot?: PrayerKey | "", count?: number, from?: number) => void }) {
+function MainChain({ faith, list, play, reread }: { reread: (s: Session, from: number) => void; faith: Faith; list: Session[]; play: (key: string, slot?: PrayerKey | "", count?: number, from?: number) => void }) {
   const c = chainsOf(faith)[0];
   const key = `c:${c.key}`;
   const mine = list.filter((s) => s.set_key === key);
@@ -381,7 +391,7 @@ function MainChain({ faith, list, play }: { faith: Faith; list: Session[]; play:
       </p>
       <div className="mt-3 grid grid-cols-3 gap-2">
         {steps.map((s, i) => (
-          <StepCard key={i} s={s} onClick={() => play(key, "", undefined, done ? undefined : i)} />
+          <StepCard key={i} s={s} onClick={() => (done ? reread(ses, i) : play(key, "", undefined, i))} />
         ))}
       </div>
       <button type="button" data-no-busy onClick={() => play(key)} className="btn-primary mt-3 w-full">

@@ -170,3 +170,13 @@ button[data-busy]:not(:has(.animate-spin))::after {
   .orn-burst, .orn-float, .food-focus, .reveal-in { animation: none; }
   .orn-burst { display: none; }
 }
+
+/* Isian tombol "Lanjut" di penghitung Ikhtiar Langit. */
+@keyframes isi {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
