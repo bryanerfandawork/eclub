@@ -1,4 +1,4 @@
-import { qtyLabel } from "./shop";
+import { partsText, qtyLabel } from "./shop";
 import { POWERED, changeOf, thanksOf, type Paper, type ReceiptData } from "./receipt";
 
 /** Nota sebagai gambar (berlogo): dipakai untuk pratinjau, dibagikan, dan cetak lewat peramban. Hanya di peramban. */
@@ -98,6 +98,7 @@ export function drawReceipt(r: ReceiptData, logo: HTMLImageElement | null): HTML
   for (const i of r.items) {
     pair(i.name, rp(i.price * i.qty), 25, 600);
     pair(`${qtyLabel(i.qty)} x ${rp(i.price)}`, "", 21, 400, "#555");
+    if (i.parts?.length) pair(`Isi: ${partsText(i.parts)}`, "", 20, 400, "#555");
     y += 6;
   }
   rule();

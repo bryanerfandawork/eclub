@@ -37,7 +37,7 @@ export default async function ProduksiPage() {
   const open = prods.filter((p) => p.status === "suggest" || p.status === "plan");
   const done = prods.filter((p) => p.status === "done").slice(0, 15);
   const lowMats = mats.filter((m) => m.track_stock && m.min_stock > 0 && m.stock <= m.min_stock);
-  const pList = products.map((p) => ({
+  const pList = products.filter((p) => !p.bundle?.length).map((p) => ({
     id: p.id,
     name: p.name,
     unit: p.unit,

@@ -5,6 +5,12 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.57.0 - 2026-12-26
+- Paket hemat / bundling (Ridha) di Bisnisku > Produk > Buat paket. SQL `143_paket_produk.sql`: kolom `shop_products.bundle` (`[{id, qty}]`), stok/modal/harga normal selalu dihitung dari isi (`src/lib/bundles.ts` dan view `shop_products_public`), tidak pernah disimpan.
+- Isi paket disalin database ke `shop_orders.items[].parts` (trigger `shop_order_bundle`), `shop_stock_out` mengurangi stok tiap isi. Batal dan ubah transaksi mengembalikan stok isi. Pesanan etalase ditolak bila isi paket tidak cukup.
+- Tampil di Kasir, etalase, nota (WA, gambar, thermal), detail pesanan, tugas Aktivitas. Tidak dihitung di Stok, Produksi, dan nilai stok supaya tidak dobel.
+- Plus & Pro AI membuat paket, Gratis melihat contohnya. Pro AI: `/api/ai/paket` (1 kredit).
+
 ## 0.56.1 - 2026-12-26
 - Bagian Main di Ikhtiar Langit (Ridha): daftar bacaan dilipat per kategori (dzikir, doa harian, dan kelompok afirmasi), satu yang terbuka. Tab jenis di atasnya dihapus karena sama. Setelah dipilih, daftar terlipat dan kartu "Pilihanmu" menampilkan bacaan beserta jumlahnya. Tanpa SQL.
 

@@ -6,7 +6,7 @@ import { Minus, Plus, Trash2 } from "lucide-react";
 import { saveOrderItems } from "@/app/actions/shop";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
-import type { OrderItem, ShopOrder } from "@/lib/shop";
+import { partsText, type OrderItem, type ShopOrder } from "@/lib/shop";
 
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
 type P = { id: string; name: string; price: number };
@@ -34,6 +34,7 @@ export function OrderEditor({ order, products, locked }: { order: ShopOrder; pro
           <li key={i} className="flex items-center gap-3 py-3">
             <div className="min-w-0 flex-1">
               {locked ? <p className="truncate text-sm font-semibold text-heading">{it.name}</p> : <input value={it.name} onChange={(e) => set(i, { name: e.target.value })} className="w-full bg-transparent text-sm font-semibold text-heading outline-none" />}
+              {!!it.parts?.length && <p className="text-xs text-muted">Isi per paket: {partsText(it.parts)}</p>}
               <div className="flex items-center gap-1 text-xs text-muted">
                 Rp {locked ? it.price.toLocaleString("id-ID") : <input inputMode="numeric" value={it.price ? it.price.toLocaleString("id-ID") : ""} onChange={(e) => set(i, { price: Number(e.target.value.replace(/[^\d]/g, "")) || 0 })} className="w-24 rounded border border-transparent bg-transparent px-1 outline-none focus:border-line" />}
               </div>

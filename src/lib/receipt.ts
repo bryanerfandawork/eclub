@@ -1,4 +1,4 @@
-import { qtyLabel, type OrderItem } from "./shop";
+import { partsText, qtyLabel, type OrderItem } from "./shop";
 
 /** Isi nota: dipakai untuk WhatsApp, printer thermal, cetak biasa, dan pratinjau di layar. */
 export type ReceiptPay = { name: string; kind?: string; amount: number; stage?: string };
@@ -14,7 +14,7 @@ export type ReceiptData = {
   buyer?: string | null;
   memberNo?: string | null;
   buyerAddress?: string | null;
-  items: Pick<OrderItem, "name" | "price" | "qty">[];
+  items: Pick<OrderItem, "name" | "price" | "qty" | "parts">[];
   subtotal: number;
   discountPct?: number;
   /** Diskon member (di luar potongan lain). */
@@ -60,7 +60,7 @@ export function receiptWa(r: ReceiptData): string {
   l.push(line, `🧾 *${r.bill ? "Tagihan" : "Nota"} #${r.code}*`, r.at);
   if (r.cashier) l.push(`Kasir: ${r.cashier}`);
   if (r.buyer) l.push(`Pelanggan: ${r.buyer}`);
-  l.push(line, ...r.items.flatMap((i) => [`*${i.name}*`, `${qtyLabel(i.qty)} x ${rp(i.price)} = ${rp(i.price * i.qty)}`]), line);
+  l.push(line, ...r.items.flatMap((i) => [`*${i.name}*`, `${qtyLabel(i.qty)} x ${rp(i.price)} = ${rp(i.price * i.qty)}`, ...(i.parts?.length ? [`Isi: ${partsText(i.parts)}`] : [])]), line);
   if (r.subtotal !== r.total) l.push(`Subtotal: ${rp(r.subtotal)}`);
   if (r.memberDisc > 0) l.push(`Diskon member${r.memberNo ? ` (${r.memberNo})` : ""}${r.discountPct ? ` ${r.discountPct}%` : ""}: -${rp(r.memberDisc)}`);
   if (r.extra > 0) l.push(`Potongan: -${rp(r.extra)}`);
@@ -138,6 +138,7 @@ export function receiptLines(r: ReceiptData, paper: Paper = 58): PrintLine[] {
   rule();
   for (const i of r.items) {
     text(i.name);
+    if (i.parts?.length) text(`Isi: ${partsText(i.parts)}`);
     pair(`  ${qtyLabel(i.qty)} x ${num(i.price)}`, num(i.price * i.qty));
   }
   rule();

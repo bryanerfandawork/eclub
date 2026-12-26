@@ -1,4 +1,5 @@
 /** Varian produk (SQL 138) + kelompok produk: pilihan siap pakai per jenis produk dan fungsi bantu, dipakai di server maupun browser. */
+import { fillBundles } from "./bundles";
 import type { ShopProduct } from "./shop";
 
 export type VariantOption = { name: string; values: string[] };
@@ -123,7 +124,8 @@ export const variantKey = (v: string[]) => v.join("\u0001").toLowerCase();
 export const variantLabel = (v: string[]) => v.join(" / ");
 
 /** Baris database → kartu produk (induk beserta variannya) + daftar barang yang benar-benar bisa dijual dan punya stok. */
-export function groupProducts(rows: ShopProduct[]): { catalog: ShopProduct[]; items: ShopProduct[] } {
+export function groupProducts(raw: ShopProduct[]): { catalog: ShopProduct[]; items: ShopProduct[] } {
+  const rows = fillBundles(raw);
   const kids = new Map<string, ShopProduct[]>();
   for (const r of rows) if (r.parent_id) kids.set(r.parent_id, [...(kids.get(r.parent_id) ?? []), r]);
   const catalog = rows.filter((r) => !r.parent_id).map((r) => (r.has_variants ? { ...r, variants: (kids.get(r.id) ?? []).sort((a, b) => a.sort - b.sort).map((v) => ({ ...v, photos: v.photos.length ? v.photos : r.photos, description: r.description })) } : r));

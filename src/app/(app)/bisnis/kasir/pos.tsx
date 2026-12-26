@@ -9,9 +9,10 @@ import { MoneyInput } from "@/components/money-input";
 import { QrScanner } from "@/components/shop/qr-scanner";
 import { askConfirm } from "@/components/confirm";
 import { toast } from "@/components/toast";
-import { TIER_LABEL, lowStock, normWa, qtyLabel, type ShopCustomer, type ShopProduct } from "@/lib/shop";
+import { TIER_LABEL, lowStock, normWa, partsText, qtyLabel, type BundlePart, type ShopCustomer, type ShopProduct } from "@/lib/shop";
 import { VariantPicker } from "@/components/shop/variant-picker";
 import { fromPrice } from "@/lib/variants";
+import { bundleSaving, shortStock } from "@/lib/bundles";
 import { Checkout, SaleDone, newForm, type PayForm, type PosSetup } from "./checkout";
 
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
@@ -74,6 +75,9 @@ export function Pos({ draftKey, shop, products, catalog, customers, pockets, ini
     });
   }, [catalog, q]);
   const variantProduct = variantOf ? (catalog.find((p) => p.id === variantOf) ?? null) : null;
+
+  // Paket dan barang satuan memakai stok yang sama, jadi kekurangannya dihitung bersama.
+  const short = useMemo(() => shortStock(cart, (id) => products.find((p) => p.id === id)), [cart, products]);
 
   const subtotal = cart.reduce((n, l) => n + Math.round(l.price * l.qty), 0);
   const pct = member?.pct ?? 0;
@@ -217,7 +221,7 @@ export function Pos({ draftKey, shop, products, catalog, customers, pockets, ini
   const customerPanel = (
     <div className="space-y-4">
       <CustomerForm customers={customers} cust={cust} setCust={setCust} member={member} pct={pct} clearMember={() => { setMember(null); }} onChosen={(c) => chosen(c, cart.length > 0)} onScan={() => go(step, "scan")} onCode={(t) => lookup(t, cart.length > 0)} looking={looking} err={memberErr} onEnter={() => custOk && cart.length > 0 && go("pay")} />
-      <CartList cart={cart} setQty={setQty} setPrice={setPrice} subtotal={subtotal} memberDisc={memberDisc} pct={pct} extra={extra} setExtra={setExtra} total={total} />
+      <CartList cart={cart} short={short} partsOf={(id) => products.find((p) => p.id === id)?.parts ?? []} setQty={setQty} setPrice={setPrice} subtotal={subtotal} memberDisc={memberDisc} pct={pct} extra={extra} setExtra={setExtra} total={total} />
       <button type="button" disabled={!cart.length || !custOk} onClick={() => go("pay")} className="btn-primary hidden w-full py-3 text-base disabled:opacity-50 lg:flex">Lanjut bayar {rp(total)} <ArrowRight className="h-5 w-5" /></button>
       {cart.length > 0 && !custOk && <p className="text-center text-xs font-semibold text-muted">{!cust.name.trim() ? "Isi nama pelanggan dulu." : !cust.wa ? "Isi nomor HP pelanggan dulu." : "Nomor HP belum lengkap. Contoh: 081234567890"}</p>}
     </div>
@@ -275,6 +279,7 @@ export function Pos({ draftKey, shop, products, catalog, customers, pockets, ini
                     <p className="line-clamp-2 text-xs font-semibold leading-tight text-heading">{p.name}</p>
                     <p className="mt-0.5 text-xs font-bold text-brand">{fromPrice(p)}{rp(p.price)}</p>
                     {kids && <p className="text-[10px] text-muted">{kids.length} pilihan</p>}
+                    {!!p.parts?.length && <p className="line-clamp-2 text-[10px] leading-tight text-muted">{bundleSaving(p) > 0 && <b className="text-success">Hemat {rp(bundleSaving(p))} · </b>}{partsText(p.parts)}</p>}
                   </div>
                 </button>
               );
@@ -368,7 +373,7 @@ function CustomerForm({ customers, cust, setCust, member, pct, clearMember, onCh
   );
 }
 
-function CartList(p: { cart: Line[]; setQty: (k: string, q: number) => void; setPrice: (k: string, n: number) => void; subtotal: number; memberDisc: number; pct: number; extra: number; setExtra: (n: number) => void; total: number }) {
+function CartList(p: { cart: Line[]; short: Map<string, { name: string; stock: number }>; partsOf: (id: string) => BundlePart[]; setQty: (k: string, q: number) => void; setPrice: (k: string, n: number) => void; subtotal: number; memberDisc: number; pct: number; extra: number; setExtra: (n: number) => void; total: number }) {
   const [editing, setEditing] = useState<string | null>(null);
   const [showExtra, setShowExtra] = useState(p.extra > 0);
   if (!p.cart.length) return <p className="card p-6 text-center text-sm text-muted">Belum ada barang. Ketuk barang yang dibeli dulu.</p>;
@@ -380,7 +385,8 @@ function CartList(p: { cart: Line[]; setQty: (k: string, q: number) => void; set
             <div className="min-w-0 flex-1">
               <p className="line-clamp-2 text-sm font-semibold text-heading">{l.name}</p>
               {editing === l.key ? <div className="mt-1 w-32"><MoneyInput name="p" defaultValue={l.price} onValue={(n) => p.setPrice(l.key, n)} /></div> : <button type="button" onClick={() => setEditing(l.key)} className="text-xs text-muted hover:text-brand">{rp(l.price)} · ubah harga</button>}
-              {l.stock != null && l.qty > l.stock && <p className="text-[11px] font-semibold text-danger">Stok tercatat tinggal {qtyLabel(l.stock)}</p>}
+              {l.id && p.partsOf(l.id).length > 0 && <p className="text-[11px] text-muted">Isi: {partsText(p.partsOf(l.id))}</p>}
+              {l.id && p.short.has(l.id) && <p className="text-[11px] font-semibold text-danger">Stok {p.partsOf(l.id).length ? p.short.get(l.id)!.name : "tercatat"} tinggal {qtyLabel(p.short.get(l.id)!.stock)}</p>}
             </div>
             <div className="flex items-center gap-1">
               <button type="button" aria-label={`Kurangi ${l.name}`} onClick={() => p.setQty(l.key, l.qty - 1)} className="grid h-9 w-9 place-items-center rounded-lg bg-paper">{l.qty <= 1 ? <Trash2 className="h-3.5 w-3.5 text-danger" /> : <Minus className="h-3.5 w-3.5" />}</button>

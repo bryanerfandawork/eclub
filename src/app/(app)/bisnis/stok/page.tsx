@@ -30,11 +30,13 @@ export default async function StokPage() {
     .map((p) => ({ id: p.id, label: `${p.name} · ${p.wallet === "business" ? bookName(p.book_id) : "Pribadi"}`, book: !!p.book_id }));
   // Operator (SQL 098): uang belanja hanya bisa dicatat ke buku bisnis pilihan pemilik.
   if (!access.owner && shop.pocket_id) opts.push({ id: "bisnis", label: "Buku bisnis (pemilik)", book: true });
-  const tracked = products.filter((p) => p.track_stock);
+  // Paket tidak punya stok sendiri: yang dibeli dan dihitung adalah isinya.
+  const goods = products.filter((p) => !p.bundle?.length);
+  const tracked = goods.filter((p) => p.track_stock);
   const low = tracked.filter(lowStock);
   const value = tracked.reduce((n, p) => n + Math.max(0, Number(p.stock ?? 0)) * Number(p.cost ?? 0), 0);
   const name = (id: string | null) => products.find((p) => p.id === id)?.name ?? "Produk terhapus";
-  const lite = products.map((p) => ({ id: p.id, name: p.name, cost: Number(p.cost ?? 0), stock: Number(p.stock ?? 0), track: !!p.track_stock, min: Number(p.min_stock ?? 0), unit: p.unit, price: p.price }));
+  const lite = goods.map((p) => ({ id: p.id, name: p.name, cost: Number(p.cost ?? 0), stock: Number(p.stock ?? 0), track: !!p.track_stock, min: Number(p.min_stock ?? 0), unit: p.unit, price: p.price }));
 
   return (
     <>
@@ -50,7 +52,7 @@ export default async function StokPage() {
       <div className="grid grid-cols-3 gap-3">
         {[
           { icon: Coins, label: "Nilai stok (modal)", value: rupiah(value) },
-          { icon: Boxes, label: "Produk dipantau", value: `${tracked.length}/${products.length}` },
+          { icon: Boxes, label: "Produk dipantau", value: `${tracked.length}/${goods.length}` },
           { icon: AlertTriangle, label: "Stok menipis", value: String(low.length), tone: low.length ? "text-danger" : "text-heading" },
         ].map((s) => (
           <div key={s.label} className="card p-4">

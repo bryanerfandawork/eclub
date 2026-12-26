@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useActionState } from "@/lib/action-state";
-import { Calculator, Check, Eye, EyeOff, FolderOpen, Images, ListChecks, Package, Pencil, Plus, Star, Trash2, X } from "lucide-react";
+import { Calculator, Check, Eye, EyeOff, FolderOpen, Gift, Images, ListChecks, Package, Pencil, Plus, Star, Trash2, X } from "lucide-react";
 import { deleteShopProduct, saveShopProduct, setProductSection, toggleShopProduct } from "@/app/actions/shop";
 import { SubmitButton } from "@/components/submit-button";
 import { askConfirm } from "@/components/confirm";
@@ -15,7 +15,9 @@ import { PhotoWrite } from "@/components/shop/photo-write";
 import { PriceFields, RpInput, likeBase, pctOff, type Price } from "@/components/shop/price-fields";
 import { SectionPicker } from "@/components/shop/section-picker";
 import { OptionsEditor, TypeSelect, VariantRows, fitRows, rowsForSave, rowsOf, type VRow } from "@/components/shop/variant-editor";
-import { lowStock, qtyLabel, type ShopProduct } from "@/lib/shop";
+import { BundleSheet } from "@/components/shop/bundle-sheet";
+import { bundleBroken, bundleSaving } from "@/lib/bundles";
+import { lowStock, partsText, qtyLabel, type ShopProduct } from "@/lib/shop";
 import { MAX_VARIANTS, combos, fromPrice, guessType, productType, sameSection, sectionNames, variantLabel, type VariantOption } from "@/lib/variants";
 
 type Hpp = { id: string; name: string; hpp: number; price: number };
@@ -29,6 +31,10 @@ export function ProductManager({ products, hpp, category, ai, plus }: Props) {
   const [sec, setSec] = useState<string | null>(null);
   const [picked, setPicked] = useState<string[] | null>(null);
   const [rename, setRename] = useState<string | null>(null);
+  const [pack, setPack] = useState<ShopProduct | "new" | null>(null);
+  const goods = products.flatMap((p) => (p.has_variants ? p.variants ?? [] : p.bundle?.length ? [] : [p]));
+  const open = (p: ShopProduct) => (p.bundle?.length ? setPack(p) : setEdit(p));
+  const packsWith = (p: ShopProduct) => { const ids = [p.id, ...(p.variants ?? []).map((v) => v.id)]; return products.filter((x) => x.bundle?.some((b) => ids.includes(b.id))).map((x) => x.name); };
   const names = sectionNames(products);
   const sections = names.map((name) => ({ name, count: products.filter((p) => p.section === name).length }));
   const loose = products.filter((p) => !p.section);
@@ -39,9 +45,10 @@ export function ProductManager({ products, hpp, category, ai, plus }: Props) {
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted">{products.length} produk · dipakai di Kasir & etalase · ketuk untuk mengubah</p>
-        <div className="flex w-full gap-2 sm:w-auto">
-          <Link href="/bisnis/produk/massal" className="btn-ghost flex-1 sm:flex-none"><Images className="h-4 w-4" /> Unggah banyak</Link>
-          <button type="button" onClick={() => setEdit("new")} className="btn-primary flex-1 sm:flex-none"><Plus className="h-4 w-4" /> Tambah produk</button>
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+          <Link href="/bisnis/produk/massal" className="btn-ghost"><Images className="h-4 w-4" /> Unggah banyak</Link>
+          <button type="button" onClick={() => setPack("new")} className="btn-ghost"><Gift className="h-4 w-4" /> Buat paket</button>
+          <button type="button" onClick={() => setEdit("new")} className="btn-primary col-span-2"><Plus className="h-4 w-4" /> Tambah produk</button>
         </div>
       </div>
       {loose.length > 0 && names.length > 0 && !picked && (
@@ -81,9 +88,10 @@ export function ProductManager({ products, hpp, category, ai, plus }: Props) {
             const on = picked?.includes(p.id);
             return (
               <div key={p.id} className={`card overflow-hidden ${p.available ? "" : "opacity-60"} ${on ? "ring-2 ring-brand" : ""}`}>
-                <button type="button" onClick={() => (picked ? toggle(p.id) : setEdit(p))} aria-pressed={picked ? !!on : undefined} className="block w-full text-left">
+                <button type="button" onClick={() => (picked ? toggle(p.id) : open(p))} aria-pressed={picked ? !!on : undefined} className="block w-full text-left">
                   <div className="relative aspect-square bg-paper">
                     {p.photos[0] ? <img src={p.photos[0]} alt="" className="h-full w-full object-cover" /> : <Package className="absolute inset-0 m-auto h-8 w-8 text-line" />}
+                    {!!p.bundle?.length && <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold text-white"><Gift className="h-3 w-3" />Paket</span>}
                     {p.featured && <span className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold text-heading"><Star className="h-3 w-3" />Unggulan</span>}
                     {picked && <span className={`absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full border-2 border-white ${on ? "bg-brand text-white" : "bg-black/30"}`}>{on && <Check className="h-4 w-4" />}</span>}
                     {!p.available && <span className="absolute inset-x-0 bottom-0 bg-black/60 py-1 text-center text-[11px] font-bold text-white">Disembunyikan</span>}
@@ -92,8 +100,10 @@ export function ProductManager({ products, hpp, category, ai, plus }: Props) {
                     <p className="line-clamp-2 text-sm font-semibold text-heading">{p.name}</p>
                     <p className="mt-1 font-bold text-brand">{fromPrice(p)}{rp(p.price)}{p.unit && <span className="text-xs font-normal text-muted"> /{p.unit}</span>}</p>
                     {Number(p.compare_price ?? 0) > p.price && <p className="text-[11px] text-muted"><s>{rp(Number(p.compare_price))}</s> <b className="text-success">-{pctOff({ init: Number(p.compare_price), price: p.price }).toLocaleString("id-ID")}%</b></p>}
+                    {!!p.parts?.length && <p className="mt-0.5 line-clamp-2 text-[11px] text-muted">{bundleSaving(p) > 0 && <b className="text-success">Hemat {rp(bundleSaving(p))} · </b>}{partsText(p.parts)}</p>}
+                    {bundleBroken(p) && <p className="mt-0.5 text-[11px] font-semibold text-danger">Isi paket berubah. Ketuk untuk memperbarui.</p>}
                     {p.has_variants ? <p className="mt-0.5 truncate text-[11px] text-muted">{units.length} varian · {(p.options ?? []).map((o) => o.name).join(", ")}</p> : cost > 0 && <p className={`mt-0.5 text-[11px] font-semibold ${p.price - cost > 0 ? "text-success" : "text-danger"}`}>Untung {rp(p.price - cost)}/item</p>}
-                    {tracked.length > 0 && <p className={`mt-0.5 text-[11px] font-semibold ${low.length ? "text-danger" : "text-muted"}`}>Stok {qtyLabel(tracked.reduce((n, v) => n + Number(v.stock ?? 0), 0))}{p.has_variants && low.length ? ` · ${low.length} varian menipis` : ""}</p>}
+                    {tracked.length > 0 && !bundleBroken(p) && <p className={`mt-0.5 text-[11px] font-semibold ${low.length || (p.bundle?.length && !Number(p.stock ?? 0)) ? "text-danger" : "text-muted"}`}>{p.bundle?.length ? "Bisa dijual " : "Stok "}{qtyLabel(tracked.reduce((n, v) => n + Number(v.stock ?? 0), 0))}{p.has_variants && low.length ? ` · ${low.length} varian menipis` : ""}</p>}
                     {p.online === false && <p className="mt-0.5 text-[11px] text-muted">Khusus kasir</p>}
                     {!p.section && <p className="mt-0.5 text-[11px] font-semibold text-brand">Tanpa kategori</p>}
                   </div>
@@ -105,7 +115,7 @@ export function ProductManager({ products, hpp, category, ai, plus }: Props) {
                       <input type="hidden" name="on" value={p.available ? "0" : "1"} />
                       <button className="flex w-full items-center justify-center gap-1 py-2 text-xs font-semibold text-muted hover:text-heading">{p.available ? <><EyeOff className="h-3.5 w-3.5" />Sembunyikan</> : <><Eye className="h-3.5 w-3.5" />Tampilkan</>}</button>
                     </form>
-                    <button type="button" onClick={() => setEdit(p)} className="flex flex-1 items-center justify-center gap-1 border-l border-line py-2 text-xs font-semibold text-muted hover:text-heading"><Pencil className="h-3.5 w-3.5" />Ubah</button>
+                    <button type="button" onClick={() => open(p)} className="flex flex-1 items-center justify-center gap-1 border-l border-line py-2 text-xs font-semibold text-muted hover:text-heading"><Pencil className="h-3.5 w-3.5" />Ubah</button>
                   </div>
                 )}
               </div>
@@ -115,7 +125,8 @@ export function ProductManager({ products, hpp, category, ai, plus }: Props) {
       )}
       {picked && <SectionBar count={picked.length} total={list.length} onAll={() => setPicked(list.length === picked.length ? [] : list.map((p) => p.id))} ids={picked} sections={sections} suggest={productType(guessType("", "", category))?.sections ?? []} onClose={() => { setPicked(null); setSec(null); }} />}
       {rename && <RenameSection name={rename} ids={products.filter((p) => p.section === rename).map((p) => p.id)} names={names} onClose={(to) => { setRename(null); if (to !== undefined) setSec(to); }} />}
-      {edit && <ProductSheet key={edit === "new" ? "new" : edit.id} product={edit === "new" ? null : edit} sections={sections} hpp={hpp} category={category} ai={ai} plus={plus} startSection={cur && cur !== NONE ? cur : ""} onClose={() => setEdit(null)} />}
+      {pack && <BundleSheet key={pack === "new" ? "new" : pack.id} bundle={pack === "new" ? null : pack} goods={goods} sections={sections} ai={ai} plus={plus} onClose={() => setPack(null)} />}
+      {edit && <ProductSheet packs={edit === "new" ? [] : packsWith(edit)} key={edit === "new" ? "new" : edit.id} product={edit === "new" ? null : edit} sections={sections} hpp={hpp} category={category} ai={ai} plus={plus} startSection={cur && cur !== NONE ? cur : ""} onClose={() => setEdit(null)} />}
     </>
   );
 }
@@ -159,7 +170,7 @@ function RenameSection({ name, ids, names, onClose }: { name: string; ids: strin
   );
 }
 
-function ProductSheet({ product, sections, hpp, category, ai, plus, startSection, onClose }: { product: ShopProduct | null; sections: { name: string; count: number }[]; hpp: Hpp[]; category: string; ai: AiState; plus: boolean; startSection: string; onClose: () => void }) {
+function ProductSheet({ product, packs, sections, hpp, category, ai, plus, startSection, onClose }: { product: ShopProduct | null; /** Nama paket yang berisi produk ini. */ packs: string[]; sections: { name: string; count: number }[]; hpp: Hpp[]; category: string; ai: AiState; plus: boolean; startSection: string; onClose: () => void }) {
   const [state, action] = useActionState(saveShopProduct, undefined);
   const [photos, setPhotos] = useState<string[]>(product?.photos ?? []);
   const [link, setLink] = useState(product?.fin_product_id ?? "");
@@ -330,7 +341,7 @@ function ProductSheet({ product, sections, hpp, category, ai, plus, startSection
                 onClick={(e) => {
                   e.preventDefault();
                   const btn = e.currentTarget;
-                  askConfirm(product.has_variants ? "Yakin hapus produk ini beserta semua variannya?" : "Yakin hapus produk ini dari etalase?").then((yes) => {
+                  askConfirm(`${product.has_variants ? "Yakin hapus produk ini beserta semua variannya?" : "Yakin hapus produk ini dari etalase?"}${packs.length ? ` Paket ${packs.join(", ")} berisi produk ini dan akan berhenti dijual sampai isinya diganti.` : ""}`).then((yes) => {
                     if (!yes || !btn.form) return;
                     btn.form.requestSubmit(btn);
                     setTimeout(onClose, 300);

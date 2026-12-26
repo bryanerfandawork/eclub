@@ -30,8 +30,8 @@ const STEPS = [
 
 const TIERS = [
   { k: "Gratis", icon: Lock, items: ["Lihat peta alur & tutorial ini", "Lihat contoh di Etalase Bisnis", "Bisa ikut kerja di bisnis orang lain: mulai dan selesai shift, kasir, stok"] },
-  { k: "Plus", icon: Crown, items: ["Bisnis terhubung penuh (sampai 3 bisnis)", "Banyak Aktivitas & buku keuangan per bisnis", "Bahan, resep, HPP, produksi, stok otomatis", "Notifikasi HP/WA/email + pengingat berjenjang", "Shift tim, uang laci, nota WA & printer Bluetooth", "Laporan laba, perkiraan pajak, bagi laba 1 klik", "Checklist perizinan per kategori", "Mode \"saya hanya mengelola\""] },
-  { k: "Pro AI", icon: Sparkles, items: ["Semua fitur Plus, bisnis tanpa batas", "Analisis Bisnis AI: 3 strategi berikutnya, termasuk jam ramai dan selisih uang laci", "Analisa kelayakan pasar & perizinan dengan AI", "Insight gaji karyawan dengan AI"] },
+  { k: "Plus", icon: Crown, items: ["Bisnis terhubung penuh (sampai 3 bisnis)", "Banyak Aktivitas & buku keuangan per bisnis", "Produk bervarian & paket hemat (bundling)", "Bahan, resep, HPP, produksi, stok otomatis", "Notifikasi HP/WA/email + pengingat berjenjang", "Shift tim, uang laci, nota WA & printer Bluetooth", "Laporan laba, perkiraan pajak, bagi laba 1 klik", "Checklist perizinan per kategori", "Mode \"saya hanya mengelola\""] },
+  { k: "Pro AI", icon: Sparkles, items: ["Semua fitur Plus, bisnis tanpa batas", "Saran paket hemat dari penjualan Anda", "Analisis Bisnis AI: 3 strategi berikutnya, termasuk jam ramai dan selisih uang laci", "Analisa kelayakan pasar & perizinan dengan AI", "Insight gaji karyawan dengan AI"] },
 ];
 
 export default async function AlurPage() {

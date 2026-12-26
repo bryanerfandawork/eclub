@@ -136,7 +136,8 @@ export async function bizReport(period: Period) {
   const diffs = ended.filter((s) => s.counted_cash != null).map((s) => ({ name: s.user_name, diff: (s.counted_cash ?? 0) - (s.expected_cash ?? 0) }));
   const byHour = hours.map((n, h) => ({ h, n })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n);
 
-  const tracked = products.filter((p) => p.track_stock);
+  // Paket tidak punya stok sendiri; nilainya sudah terhitung di isinya.
+  const tracked = products.filter((p) => p.track_stock && !p.bundle?.length);
   return {
     shop,
     period,
