@@ -33,6 +33,8 @@ self.addEventListener("push", (event) => {
       icon: "/icons/icon-192.png",
       badge: "/icons/icon-192.png",
       tag: data.tag || "eclub",
+      // Tanpa ini, notifikasi baru dengan tag sama menggantikan yang lama tanpa bunyi dan tanpa muncul di layar.
+      renotify: !!data.alert,
       data: { url: data.url || "/dashboard" },
     }),
   );

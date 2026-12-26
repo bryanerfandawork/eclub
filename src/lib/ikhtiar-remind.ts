@@ -83,15 +83,28 @@ async function prayDue(admin: SupabaseClient, now: number): Promise<Due[]> {
     const hit = t && (Object.entries(t) as [PrayerKey, number][]).find(([, m]) => min >= m && min - m < FRESH);
     if (!hit) continue;
     const [k, m] = hit;
-    due.push({ uid, day, k: `sholat:${k}`, msg: { title: `🕌 Waktu ${SLOT_NAME[k]}, ${clock(m)}`, body: PRAY[(Math.floor(now / 86_400_000) + m) % PRAY.length], url: `/amalan?sholat=${k}`, tag: "sholat", ttl: 2700, urgent: true } });
+    due.push({ uid, day, k: `sholat:${k}`, msg: { title: `🕌 Waktu ${SLOT_NAME[k]}, ${clock(m)}`, body: PRAY[(Math.floor(now / 86_400_000) + m) % PRAY.length], url: `/amalan?sholat=${k}`, tag: "sholat", ttl: 2 * 3600, urgent: true } });
   }
   if (!due.length) return [];
-  const already = new Set<string>();
+  // Dilewati hanya bila Tantangan sholat BENAR-BENAR sudah mengingatkan waktu ini (dikirim lebih dulu di putaran yang sama),
+  // atau sholatnya sudah dicentang. Dulu cukup karena tantangannya ada, padahal tantangan yang lama tidak diisi
+  // hanya mengingatkan Maghrib, sehingga waktu lain tidak pernah diingatkan (Ridha, 26 Des 2026).
+  const owner = new Map<string, string>();
   for (const part of chunk(due.map((d) => d.uid), 200)) {
-    const { data } = await admin.from("challenges").select("user_id").eq("status", "active").in("tpl", ["sholat5", "jamaah"]).contains("remind", { on: true }).in("user_id", part);
-    for (const c of data ?? []) already.add(c.user_id as string);
+    const { data } = await admin.from("challenges").select("id, user_id").eq("status", "active").in("tpl", ["sholat5", "jamaah"]).in("user_id", part);
+    for (const c of data ?? []) owner.set(c.id as string, c.user_id as string);
   }
-  return due.filter((d) => !already.has(d.uid));
+  const already = new Set<string>();
+  const days = [...new Set([...due.map((d) => d.day), todayJakarta()])];
+  for (const part of chunk([...owner.keys()], 100)) {
+    const [r, l] = await Promise.all([
+      admin.from("challenge_reminded").select("challenge_id, k").in("challenge_id", part).in("log_date", days).limit(1000),
+      admin.from("challenge_logs").select("challenge_id, slots").in("challenge_id", part).in("log_date", days).limit(1000),
+    ]);
+    for (const x of r.data ?? []) already.add(`${owner.get(x.challenge_id as string)}|sholat:${x.k}`);
+    for (const x of l.data ?? []) for (const k of (x.slots ?? []) as string[]) already.add(`${owner.get(x.challenge_id as string)}|sholat:${k}`);
+  }
+  return due.filter((d) => !already.has(`${d.uid}|${d.k}`));
 }
 
 /** Doa, dzikir, afirmasi pada jam pilihan sendiri. Diam bila hari itu sudah selesai. */
@@ -200,5 +213,7 @@ export async function sendIkhtiarReminders(admin: SupabaseClient, now = Date.now
     pushed += n.reduce((a, b) => a + b, 0);
   }
   await admin.from("ikhtiar_sent").delete().lt("day", todayJakarta(-5));
+  // Terlihat di catatan server bila ada yang jatuh tempo tapi tidak ada HP yang menerima.
+  if (fresh.length && !pushed) console.warn("pengingat ikhtiar: jatuh tempo", fresh.length, "terkirim 0");
   return pushed;
 }
