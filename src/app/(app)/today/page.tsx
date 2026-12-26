@@ -1,3 +1,4 @@
+import { productSummary } from "@/lib/variants";
 import { heldBalance } from "@/lib/pockets";
 import { getReminders } from "@/lib/reminder-server";
 import { ReminderRow } from "@/components/reminder/row";
@@ -499,8 +500,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         <Link href="/bisnis/stok" className="flex items-center gap-3 rounded-2xl border border-danger/30 bg-danger/5 p-4 shadow-soft hover:border-danger/50">
           <span className="text-2xl">📦</span>
           <span className="min-w-0 flex-1 text-sm">
-            <b className="block text-heading">{lowItems.length} produk stoknya menipis</b>
-            <span className="text-muted">{lowItems.slice(0, 3).map((p) => p.name).join(", ")}. Belanja stok supaya tidak kehabisan saat ramai.</span>
+            <b className="block text-heading">{lowItems.length} barang stoknya menipis</b>
+            <span className="text-muted">{productSummary(lowItems, myShop.catalog)}. Belanja stok supaya tidak kehabisan saat ramai.</span>
             <span className="mt-1 block"><DecisionTag>Belanja stok</DecisionTag></span>
           </span>
           <ArrowRight className="h-5 w-5 shrink-0 text-brand" />

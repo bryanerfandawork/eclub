@@ -5,6 +5,9 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.57.1 - 2026-12-26
+- Rapikan Bisnisku > Stok di HP (Ridha): "Segera belanja stok" dan daftar stok dikelompokkan per produk (`byProduct` di `src/lib/variants.ts`), kartu Nilai stok selebar layar, penjelasan atas diringkas. Ringkasan stok menipis di Bisnisku dan Hari ini tidak lagi mengulang nama produk. Tanpa SQL.
+
 ## 0.57.0 - 2026-12-26
 - Paket hemat / bundling (Ridha) di Bisnisku > Produk > Buat paket. SQL `143_paket_produk.sql`: kolom `shop_products.bundle` (`[{id, qty}]`), stok/modal/harga normal selalu dihitung dari isi (`src/lib/bundles.ts` dan view `shop_products_public`), tidak pernah disimpan.
 - Isi paket disalin database ke `shop_orders.items[].parts` (trigger `shop_order_bundle`), `shop_stock_out` mengurangi stok tiap isi. Batal dan ubah transaksi mengembalikan stok isi. Pesanan etalase ditolak bila isi paket tidak cukup.

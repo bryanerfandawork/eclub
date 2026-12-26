@@ -1,3 +1,4 @@
+import { productSummary } from "@/lib/variants";
 import { ROLE_LABEL } from "@/lib/biz-team";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, BarChart3, Boxes, CalendarClock, Check, Crown, Eye, Factory, Gem, Landmark, Link2, Network, Package, Plus, Receipt, ScanLine, Share2, Store, TrendingUp, Users } from "lucide-react";
@@ -204,7 +205,7 @@ export default async function BisnisPage() {
       {low.length > 0 && (
         <Link href="/bisnis/stok" className="mt-4 flex items-center gap-3 rounded-2xl border border-danger/30 bg-danger/5 p-4 text-sm hover:border-danger/50">
           <AlertTriangle className="h-5 w-5 shrink-0 text-danger" />
-          <span className="flex-1"><b className="text-heading">{low.length} produk stoknya menipis:</b> <span className="text-muted">{low.slice(0, 3).map((p) => p.name).join(", ")}{low.length > 3 ? ", …" : ""}</span></span>
+          <span className="flex-1"><b className="text-heading">{low.length} barang stoknya menipis:</b> <span className="text-muted">{productSummary(low, catalog)}</span></span>
           <ArrowRight className="h-4 w-4 text-muted" />
         </Link>
       )}
