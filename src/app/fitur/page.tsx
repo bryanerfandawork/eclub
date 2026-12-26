@@ -10,7 +10,7 @@ import { aiConfigured } from "@/lib/ai";
 import { couponInfo, DEFAULT_FEATURES, getFeatures, getSettings } from "@/lib/plans";
 import { PRO_PERKS } from "@/lib/pro-ai";
 import { rupiah } from "@/lib/format";
-import { allInOne, PARKIR_MOTOR, perDayPrice } from "@/lib/all-in-one";
+import { AIO_KEYS, allInOne, PARKIR_MOTOR, perDayPrice } from "@/lib/all-in-one";
 import { FITUR_ALUR, FITUR_GANTI, FITUR_SECTIONS, FITUR_SEHARI, type FItem, type FSection, type FTier } from "@/lib/fitur-lengkap";
 
 export const dynamic = "force-dynamic";
@@ -130,7 +130,7 @@ export default async function FiturLengkap() {
   const navOf = (id: string) => sections.find((s) => s.id === id);
   const total = sections.reduce((n, s) => n + itemsOf(s).length, 0) + (ai ? PRO_PERKS.length : 0);
   const totalRound = Math.floor(total / 10) * 10;
-  const aio = allInOne(ai, plusOnly);
+  const aio = allInOne(ai, [...new Set([...plusOnly, ...AIO_KEYS.filter((k) => freeLimit(k) === 0)])]);
   const baru = sections.map((s) => ({ s, items: itemsOf(s).filter((i) => i.baru) })).filter((g) => g.items.length > 0);
   const proSection = sections.find((s) => s.id === "pro-ai");
   const amanSection = sections.find((s) => s.id === "aman");
@@ -297,8 +297,8 @@ export default async function FiturLengkap() {
               </div>
             </div>
             <div className="flex justify-center gap-4">
-              <Phone src="fokus" cap="Mode Fokus" w="w-[150px] sm:w-[210px]" />
-              <Phone src="tasbih" cap="Ketuk tasbih digital" w="w-[150px] sm:w-[210px]" />
+              <Phone src="ikhtiar" cap="Ikhtiar Langit" w="w-[150px] sm:w-[210px]" />
+              <Phone src="ringkasan" cap="Ringkasan buku usaha" w="w-[150px] sm:w-[210px]" />
             </div>
           </div>
         </section>

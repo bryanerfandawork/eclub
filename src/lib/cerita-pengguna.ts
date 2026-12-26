@@ -61,10 +61,12 @@ export const PAIN = [
   "Uang usaha dan uang dapur campur, akhir bulan bingung uangnya ke mana",
   "Jadi bendahara arisan atau kas, catatannya sering selisih",
   "Pernah lupa bayar tagihan atau lupa menagih piutang",
+  "Baru ingat pajak atau langganan setelah kena denda",
   "Sudah coba banyak aplikasi, ujung-ujungnya berhenti di minggu kedua",
   "Semangat naik turun, sering merasa jalan di tempat",
   "Niat sholat tepat waktu, diet, atau menabung, tapi semangatnya cuma di awal",
   "Tim atau anggota susah dipantau, laporan harus ditagih terus",
+  "Uang di laci kasir sering tidak pas, dan tidak tahu salahnya di mana",
   "Ingin berkembang, tapi tidak tahu harus mulai dari mana",
 ];
 
@@ -136,12 +138,10 @@ export const BAB: Bab[] = [
     when: "Hari 2",
     title: "Kenali diri dulu, baru melangkah",
     story:
-      "Sebelum sibuk mencatat, {nama} mengikuti beberapa tes singkat di EClub. Hasilnya bikin ia tersenyum: ternyata ia kuat mengajak orang dan menjaga hubungan, tapi lemah di pencatatan dan sistem. Pantas {usaha} ramai pelanggan setia, tapi uangnya tidak pernah jelas. Semua hasil tes tersimpan dan dipakai fitur lain: langkah dan kelas yang disarankan, peran yang cocok di tim, sampai isi CV.",
+      "Sebelum sibuk mencatat, {nama} mengikuti beberapa tes singkat di EClub. Hasilnya bikin ia tersenyum: ternyata ia kuat mengajak orang dan menjaga hubungan, tapi lemah di pencatatan dan sistem. Pantas {usaha} ramai pelanggan setia, tapi uangnya tidak pernah jelas. Lewat My Life ia menulis apa arti sukses baginya, dan di Peta Income ia memetakan dari mana saja uangnya datang. Semua hasilnya tersimpan dan dipakai fitur lain, mulai dari langkah sampai kelas yang disarankan.",
     thought: "Pantesan. Bukan aku malas, memang bagian ini yang perlu dibantu.",
-    features: ["Cek Posisi", "My Life", "Tes Gaya Diri", "8 Wheel Entrepreneur", "Personal SWOT & Peta Income"],
-    shots: [
-      { src: "gayadiri", cap: "Hasil Tes Gaya Diri" },
-    ],
+    features: ["Cek Posisi", "My Life", "Personal SWOT & Peta Income"],
+    shots: [],
     ragu: [
       { q: "Hasil tes cuma jadi pajangan?", a: "Tidak. Hasil tes dipakai untuk mengarahkan langkah: Cek Posisi menentukan langkah SEF dan kelas, Gaya Diri memberi saran peran dan karier, Peta Income memberi ide penghasilan, dan semuanya ikut tersusun di CV Saya." },
     ],
@@ -154,7 +154,7 @@ export const BAB: Bab[] = [
     when: "Minggu 1",
     title: "Hari ini jadi satu layar, rajin terasa seperti main",
     story:
-      "Setiap pagi {nama} membuka Hari ini: 3 rencana, kebiasaan \"posting promo {usaha}\", lalu malamnya satu kalimat syukur. Setiap laporan jadi makanan untuk Tumbu. Poin bertambah, dan Tumbu berterima kasih dengan kata-kata yang selalu berbeda.",
+      "Setiap pagi {nama} membuka Hari ini: 3 rencana, kebiasaan \"posting promo {usaha}\", lalu malamnya satu kalimat syukur. Persiapan pengajian dan pekerjaan {usaha} ia kelola di Aktivitas sendiri, dan tugasnya ikut tampil di layar yang sama. Setiap laporan jadi makanan untuk Tumbu. Poin bertambah, dan Tumbu berterima kasih dengan kata-kata yang selalu berbeda.",
     thought: "Lucu juga. Kok aku jadi nggak tega lihat Tumbu kelaparan.",
     features: ["Rencana harian + tugas tim", "Kebiasaan baik", "Jurnal syukur", "Laporan = makanan", "Misi harian, poin, level & perisai api", "Ada kabar apa hari ini?", "Pengingat pagi & malam", "Laporan harian & Rapor Mingguan", "Aktivitas sendiri"],
     flow: [
@@ -181,18 +181,20 @@ export const BAB: Bab[] = [
     when: "Hari ke-8",
     title: "Niat lama akhirnya jalan: sholat 5 waktu tepat waktu",
     story:
-      "Sudah lama {nama} ingin sholat tepat waktu, tapi selalu kalah oleh pesanan. Kali ini ia memilih Tantangan \"Sholat 5 waktu tepat waktu\" selama 7 hari dan menghubungkannya ke mimpi umroh. Jam 11.40 HP mengingatkan: sudah masuk Dzuhur di Yogyakarta. Saat EClub dibuka, yang tampil hanya satu hal: Dzuhur. Selesai sholat, satu centang, lalu kembali bekerja. Hari Rabu Ashar terlewat. Hitungannya tidak kembali ke nol, cukup diganti satu hari di akhir.",
+      "Sudah lama {nama} ingin sholat tepat waktu, tapi selalu kalah oleh pesanan. Kali ini ia memilih Tantangan \"Sholat 5 waktu tepat waktu\" selama 7 hari dan menghubungkannya ke mimpi umroh. Jam 11.40 HP mengingatkan: sudah masuk Dzuhur di Yogyakarta. Saat EClub dibuka, yang tampil hanya satu hal: Dzuhur. Selesai sholat, satu centang. Lalu ia membuka Ikhtiar Langit dan mengetuk tasbihnya: Subhanallah, Alhamdulillah, Allahu Akbar, masing-masing 33 kali. Hari Rabu Ashar terlewat. Hitungannya tidak kembali ke nol, cukup diganti satu hari di akhir.",
     thought: "Biasanya sekali bolong aku langsung menyerah. Ini malah diajak lanjut.",
-    features: ["Tantangan dengan Mode Fokus", "Pengingat tantangan & waktu sholat", "Terlewat sehari, tidak mengulang dari nol"],
+    features: ["Tantangan dengan Mode Fokus", "Pengingat tantangan & waktu sholat", "Pengingat sholat, doa & dzikir", "Ikhtiar Langit", "Terlewat sehari, tidak mengulang dari nol"],
     flow: [
       { e: "🔔", t: "HP mengingatkan waktu Dzuhur" },
       { e: "🕌", t: "Satu centang di Mode Fokus" },
+      { e: "📿", t: "Dzikir 33x di Ikhtiar Langit" },
       { e: "🍚", t: "Tumbu ikut kenyang" },
       { e: "💎", t: "Tampil di mimpi umroh" },
       { e: "📊", t: "Masuk Rapor Mingguan" },
     ],
     shots: [
       { src: "fokus", cap: "Mode Fokus: satu hal dulu" },
+      { src: "ikhtiar", cap: "Ikhtiar Langit: dzikir sesudah sholat" },
       { src: "tantangan", cap: "Tantangan & kebiasaan tetap" },
     ],
     ragu: [
@@ -207,11 +209,11 @@ export const BAB: Bab[] = [
     when: "Minggu 2",
     title: "Uang akhirnya jelas larinya ke mana",
     story: {
-      p: "{nama} mengetik seperti chat: \"singkong 80rb, minyak 45rb, plastik 20rb pakai uang pribadi buat usaha\". Langsung jadi 3 catatan, tercatat sebagai talangan yang nanti diganti dari kas {usaha}. Ia membuat kantong Tunai dan BCA, buku usaha {usaha}, dan kategori sendiri \"Jajan anak\", lalu menandai sebagian tabungan untuk mimpi umroh. Halamannya simpel: pilih dompet, lihat saldo, tekan Catat. Cicilan motor dan piutang reseller kini diingatkan sebelum jatuh tempo. Sempat salah ketik nominal? Tinggal diubah dari riwayat kantongnya. Tahun lalu pajak motornya terlambat, jadi kali ini ia mencatatnya di menu Pengingat: paket Gratis memberi 1 pengingat, dan HP-nya akan berbunyi pada hari H.",
-      j: "{nama} mengetik seperti chat: \"deterjen 120rb, pewangi 60rb, plastik 25rb pakai uang pribadi buat usaha\". Langsung jadi 3 catatan, tercatat sebagai talangan yang nanti diganti dari kas {usaha}. Ia membuat kantong Tunai dan BCA, buku usaha {usaha}, dan kategori sendiri \"Jajan anak\", lalu menandai sebagian tabungan untuk mimpi umroh. Halamannya simpel: pilih dompet, lihat saldo, tekan Catat. Cicilan mesin dan pelanggan yang belum bayar kini diingatkan sebelum jatuh tempo. Sempat salah ketik nominal? Tinggal diubah dari riwayat kantongnya.",
+      p: "{nama} mengetik seperti chat: \"singkong 80rb, minyak 45rb, plastik 20rb pakai uang pribadi buat usaha\". Langsung jadi 3 catatan, tercatat sebagai talangan yang nanti diganti dari kas {usaha}. Ia membuat kantong Tunai dan BCA, buku usaha {usaha}, dan kategori sendiri \"Jajan anak\", lalu menandai sebagian tabungan untuk mimpi umroh. Halamannya simpel: pilih dompet, lihat saldo, tekan Catat. Cicilan motor dan piutang reseller kini diingatkan sebelum jatuh tempo. Sempat salah ketik nominal? Tinggal diubah dari riwayat kantongnya. Tahun lalu pajak motornya terlambat dan kena denda. Kali ini ia mencatatnya di Pengingat: HP berbunyi pada hari H, lalu satu ketukan Selesai mencatat uangnya sekaligus membuat jadwal tahun depan.",
+      j: "{nama} mengetik seperti chat: \"deterjen 120rb, pewangi 60rb, plastik 25rb pakai uang pribadi buat usaha\". Langsung jadi 3 catatan, tercatat sebagai talangan yang nanti diganti dari kas {usaha}. Ia membuat kantong Tunai dan BCA, buku usaha {usaha}, dan kategori sendiri \"Jajan anak\", lalu menandai sebagian tabungan untuk mimpi umroh. Halamannya simpel: pilih dompet, lihat saldo, tekan Catat. Cicilan mesin dan pelanggan yang belum bayar kini diingatkan sebelum jatuh tempo. Sempat salah ketik nominal? Tinggal diubah dari riwayat kantongnya. Tahun lalu pajak motornya terlambat dan kena denda. Kali ini ia mencatatnya di Pengingat: HP berbunyi pada hari H, lalu satu ketukan Selesai mencatat uangnya sekaligus membuat jadwal tahun depan.",
     },
     thought: "Pantes aja tiap akhir bulan bingung. Ternyata uang dapur kepakai buat belanja usaha.",
-    features: ["Catat banyak sekaligus", "Tampilan simpel untuk semua usia", "Kantong tunai, bank & e-wallet", "Buku pribadi, usaha & keluarga", "Talangan & uang usaha di rekening pribadi", "Riwayat per kantong, semua bisa diubah", "Kategori sendiri", "Tagihan, cicilan & piutang", "Tabungan mimpi di kantong", "Bukti & nota sekali tekan", "Pengingat berulang"],
+    features: ["Catat banyak sekaligus", "Tampilan simpel untuk semua usia", "Kantong tunai, bank & e-wallet", "Buku pribadi, usaha & keluarga", "Talangan, pinjaman & modal usaha", "Riwayat per kantong, semua bisa diubah", "Kategori sendiri", "Tagihan, cicilan & piutang", "Tabungan mimpi di kantong", "Bukti & nota sekali tekan", "Pengingat berulang", "Selesai = tercatat di Keuangan"],
     flow: [
       { e: "⌨️", t: "Ketik satu kalimat" },
       { e: "🧾", t: "Jadi 3 catatan" },
@@ -224,6 +226,7 @@ export const BAB: Bab[] = [
       { src: "keuangan", cap: "Semua buku & kantong" },
       { src: "riwayat", cap: "Riwayat per kantong" },
       { src: "tagihan", cap: "Tagihan & piutang diingatkan" },
+      { src: "pengingat", cap: "Pengingat pajak & langganan" },
     ],
     ragu: [
       { q: "Saya malas mencatat uang, pasti berhenti di tengah jalan.", a: "Tidak perlu isi formulir satu per satu. Ketik satu kalimat seperti chat, banyak belanjaan langsung dipecah lengkap dengan kategori dan kantongnya." },
@@ -238,18 +241,20 @@ export const BAB: Bab[] = [
     when: "Hari ke-16",
     title: "Hadiah: coba Plus gratis 7 hari",
     story:
-      "Karena rajin, {nama} otomatis ditawari Trial Plus. Paginya disambut Layar Mulai Hari dengan hadiah kejutan. Setiap selesai sholat, HP-nya mengingatkan dan Ikhtiar Langit langsung terbuka: 33x, 33x, 33x, kartunya berubah hijau. Shalawat 1.000x ia cicil di sela membungkus pesanan, dan hitungannya tidak hilang. Ia juga mencoba Game Doa & Afirmasi: setiap mengucap Alhamdulillah, Tumbu ikut melompat. Di angkot yang ramai, ia cukup mengetuk tasbih digital. Tantangan sholatnya juga selesai: evaluasi menunjukkan Ashar paling sering terlewat, dan satu ketukan menjadikannya kebiasaan tetap. Ia langsung menulis tantangan sendiri, \"Kurangi minuman manis 30 hari\". Seluruh peta perjalanan terbuka, dan Tumbu memakai peci dari Toko Avatar yang ditukar dengan poin.",
+      "Karena rajin, {nama} otomatis ditawari Trial Plus. Paginya disambut Layar Mulai Hari dengan hadiah kejutan. Di Ikhtiar Langit kini semua bacaan bisa dihitung: shalawat 1.000x ia cicil di sela melayani pesanan, dan hitungannya tidak hilang walau HP tertutup. Ia juga mencoba Game Doa & Afirmasi: setiap mengucap \"Aku makin dekat dengan umroh bersama Ibu\", Tumbu ikut melompat. Tes Gaya Diri dan 8 Wheel yang dulu terkunci kini terbuka, dan ia baru paham kenapa selalu lemah di urusan sistem. Tantangan sholatnya juga selesai: evaluasi menunjukkan Ashar paling sering terlewat, dan satu ketukan menjadikannya kebiasaan tetap. Ia langsung menulis tantangan sendiri, \"Kurangi minuman manis 30 hari\". Tumbu pun memakai peci dari Toko Avatar yang ditukar dengan poin.",
     thought: "Ya ampun, dzikir pagi jadi nggak kerasa. Anakku juga ikut main.",
-    features: ["Layar Mulai Hari", "Ikhtiar Langit", "Pengingat sholat, doa & dzikir", "Game Doa & Afirmasi", "Evaluasi & laporan tantangan", "Tulis tantangan sendiri", "Toko Avatar & gerakan", "Musim tiap 3 bulan"],
+    tests: true,
+    features: ["Layar Mulai Hari", "Ikhtiar Langit", "Game Doa & Afirmasi", "Tes Gaya Diri", "8 Wheel Entrepreneur", "Evaluasi & laporan tantangan", "Tulis tantangan sendiri", "Toko Avatar & gerakan", "Musim tiap 3 bulan"],
     shots: [
       { src: "startday", cap: "Layar Mulai Hari" },
       { src: "tasbih", cap: "Game Doa & Afirmasi" },
+      { src: "gayadiri", cap: "Hasil Tes Gaya Diri" },
       { src: "evaluasi", cap: "Evaluasi tantangan" },
       { src: "toko", cap: "Toko Avatar" },
     ],
     ragu: [
       { q: "Kalau setelah trial saya tidak lanjut, data saya hilang?", a: "Tidak. Akun kembali ke Gratis dan semua catatan tetap ada." },
-      { q: "Saya bukan muslim. Game-nya tetap bisa dipakai?", a: "Bisa. Pilih mode Afirmasi positif, seperti \"Aku bisa\". Suara tidak direkam dan tidak dikirim ke server EClub." },
+      { q: "Saya bukan muslim. Tetap bisa dipakai?", a: "Bisa. Pilih Kristen, Katolik, Hindu, Buddha, Khonghucu, atau umum. Bacaan, permainan, dan pengingatnya ikut menyesuaikan. Suara tidak direkam dan tidak dikirim ke server EClub." },
     ],
     stage: 3,
     mood: "girang",
@@ -281,7 +286,7 @@ export const BAB: Bab[] = [
     when: "Minggu 4",
     title: "Bukan cuma angka. Hatinya juga dirawat",
     story:
-      "Ada hari berat: order dibatalkan, anak sakit. Malam itu {nama} menulis di Diary yang terkunci PIN, lalu menghias satu Halaman Kreatif dengan coretan stabilo dan stiker “Tetap tumbuh”. Setelah itu ia bercerita ke Tumbu yang membalas dengan empati. Di Ruang diskusi member, ia membaca cerita syukur dan capaian member lain, lalu ikut menulis. Balasan semangat berdatangan. Esok paginya Rapor Mingguan menunjukkan ia sebenarnya sudah banyak melangkah.",
+      "Ada hari berat: order dibatalkan, anak sakit. Malam itu {nama} menulis di Diary yang terkunci PIN, lalu menghias satu Halaman Kreatif dengan coretan spidol warna-warni dan stiker “Tetap tumbuh”. Setelah itu ia bercerita ke Tumbu yang membalas dengan empati. Di Ruang diskusi member, ia membaca cerita syukur dan capaian member lain, lalu ikut menulis. Balasan semangat berdatangan. Esok paginya Rapor Mingguan menunjukkan ia sebenarnya sudah banyak melangkah.",
     thought: "Ternyata aku nggak sendirian. Banyak yang lagi berjuang juga.",
     features: ["Diary rahasia", "Halaman Kreatif", "Cerita ke Tumbu", "Ruang diskusi member", "Konsisten 5 dari 7", "Kartu Karakter", "Peta Perjalanan bergambar"],
     shots: [{ src: "diary", cap: "Diary rahasia berkunci PIN" }, { src: "kreatif", cap: "Halaman Kreatif: gambar, stiker & potongan kertas" }],
@@ -297,11 +302,11 @@ export const BAB: Bab[] = [
     when: "Bulan 1",
     title: "Upgrade Plus. {usaha} naik kelas",
     story: {
-      p: "{nama} memilih Plus tahunan memakai kupon dari Sari. Malam itu ia mengunggah semua foto {barang} sekaligus, lengkap dengan pilihan rasa dan beratnya, jadi stok tiap rasa terhitung sendiri. Tiga rasa terlaris ia gabungkan jadi paket hemat, dan setiap paket terjual, stok tiap rasanya berkurang sendiri. Penjualan kini lewat Kasir di HP. Belanja bahan yang dibayar minggu depan tinggal pilih Bayar nanti: stok bertambah, utangnya diingatkan. Ia mengisi resep {barang}: bahan, takaran, dan biayanya. HPP per bungkus terhitung sendiri, dan ketahuan varian balado paling untung sementara varian original nyaris rugi. Katalognya tampil di Etalase lengkap dengan jam buka dan foto dapurnya, pelanggan pesan lewat WhatsApp lalu memberi bintang 5, pelanggan setia mendapat diskon member. Target jualan umroh terisi sendiri dari Kasir.",
-      j: "{nama} memilih Plus tahunan memakai kupon dari Sari. Malam itu ia mengunggah semua foto hasil kerjanya sekaligus, tiap layanan punya pilihan paket dan harganya sendiri. Dua layanan yang sering dipesan bersama ia gabungkan jadi paket hemat. Order kini dicatat lewat Kasir di HP. Pelanggan yang baru DP tinggal pilih Bayar nanti / DP, sisanya diingatkan. Ia mengisi \"resep\" layanannya: bahan dan biaya per order. HPP per layanan terhitung sendiri, dan ketahuan layanan express paling untung sementara layanan termurah nyaris rugi. Daftar layanannya tampil di Etalase lengkap dengan jam buka dan foto hasil kerjanya, pelanggan pesan lewat WhatsApp lalu memberi bintang 5, pelanggan langganan mendapat diskon member. Target jualan umroh terisi sendiri dari Kasir.",
+      p: "{nama} memilih Plus tahunan memakai kupon dari Sari. Malam itu ia mengunggah semua foto {barang} sekaligus, lengkap dengan pilihan rasa dan beratnya, jadi stok tiap rasa terhitung sendiri. Penjualan kini lewat Kasir di HP, dan pembeli menerima nota berlogo {usaha} di WhatsApp. Belanja bahan yang dibayar minggu depan tinggal pilih Bayar nanti: stok bertambah, utangnya diingatkan. Ia mengisi resep {barang}: bahan, takaran, dan biayanya. HPP per bungkus terhitung sendiri, dan ketahuan varian balado paling untung sementara varian original nyaris rugi. Target jualan umroh terisi sendiri dari Kasir.",
+      j: "{nama} memilih Plus tahunan memakai kupon dari Sari. Malam itu ia mengunggah semua foto hasil kerjanya sekaligus, tiap layanan punya pilihan paket dan harganya sendiri. Order kini dicatat lewat Kasir di HP, dan pelanggan menerima nota berlogo {usaha} di WhatsApp. Pelanggan yang baru DP tinggal pilih Bayar nanti / DP, sisanya diingatkan. Ia mengisi \"resep\" layanannya: bahan dan biaya per order. HPP per layanan terhitung sendiri, dan ketahuan layanan express paling untung sementara layanan termurah nyaris rugi. Target jualan umroh terisi sendiri dari Kasir.",
     },
     thought: "Selama ini aku jual rugi di salah satu produk dan nggak sadar.",
-    features: ["Kasir di HP", "Produk dengan ukuran & varian", "Unggah banyak produk sekaligus", "Paket hemat (bundling)", "Stok & modal", "Utang & piutang usaha", "Produksi & resep", "Data pelanggan & pesanan", "Etalase / toko online", "Profil toko lengkap", "Ulasan pembeli asli", "Kartu Member", "Target Jualan dari mimpi"],
+    features: ["Kasir di HP", "Nota berlogo ke WhatsApp & printer Bluetooth", "Produk dengan ukuran & varian", "Unggah banyak produk sekaligus", "Stok & modal", "Utang & piutang usaha", "Produksi & resep", "Kalkulator HPP", "Data pelanggan & pesanan", "Target Jualan dari mimpi"],
     flow: [
       { e: "🧾", t: { p: "Jual 20 bungkus di Kasir", j: "Catat order di Kasir" } },
       { e: "📦", t: { p: "Stok berkurang sendiri", j: "Stok bahan berkurang sendiri" } },
@@ -312,7 +317,6 @@ export const BAB: Bab[] = [
     shots: [
       { src: "kasir", cap: "Kasir di HP" },
       { src: "stok", cap: "Stok, HPP & untung per produk" },
-      { src: "etalase", cap: "Etalase toko online" },
     ],
     ragu: [
       { q: "Plus mahal untuk usaha kecil seperti saya.", a: "Plus tahunan kalau dibagi per hari lebih murah dari sekali bayar parkir motor, dan menggantikan aplikasi kasir, stok, keuangan, to-do, sampai pembuat CV. Ada kupon dari teman, dan diskon spesial di hari ulang tahun." },
@@ -323,15 +327,43 @@ export const BAB: Bab[] = [
     win: { p: "Harga varian original dinaikkan Rp2.000, untung bulanan naik 18%.", j: "Harga layanan termurah dinaikkan sedikit, untung bulanan naik 18%." },
   },
   {
+    id: "toko",
+    when: "Minggu ke-6",
+    title: "{usaha} punya toko online. Pembeli baru mulai datang",
+    story: {
+      p: "Katalognya sudah rapi, jadi {nama} menyalakan Etalase. Ia mengisi jam buka, foto dapur, dan kabar promo. Tiga rasa terlaris ia gabungkan jadi paket hemat, dan setiap paket terjual, stok tiap rasanya berkurang sendiri. QR tokonya ditempel di kemasan. Pembeli memesan lewat WhatsApp, lalu memberi bintang 5 dengan kode pesanannya. Sesama member EClub menunjukkan Kartu Member dan mendapat harga khusus. Setiap minggu {nama} melihat berapa orang yang membuka tokonya.",
+      j: "Daftar layanannya sudah rapi, jadi {nama} menyalakan Etalase. Ia mengisi jam buka, area layanan, foto hasil kerja, dan kabar promo. Dua layanan yang sering dipesan bersama ia gabungkan jadi paket hemat. QR tokonya ditempel di meja depan. Pelanggan memesan lewat WhatsApp, lalu memberi bintang 5 dengan kode pesanannya. Sesama member EClub menunjukkan Kartu Member dan mendapat harga khusus. Setiap minggu {nama} melihat berapa orang yang membuka tokonya.",
+    },
+    thought: "Orang yang nggak aku kenal pun sekarang bisa ketemu tokoku.",
+    features: ["Etalase / toko online", "Profil toko lengkap", "Paket hemat (bundling)", "Ulasan pembeli asli", "Performa etalase & QR toko", "Kartu Member"],
+    flow: [
+      { e: "🛍️", t: "Pembeli membuka Etalase" },
+      { e: "💬", t: "Pesan lewat WhatsApp" },
+      { e: "🧾", t: "Pesanan masuk ke Bisnisku" },
+      { e: "📦", t: "Selesai: stok dan laba dihitung" },
+      { e: "⭐", t: "Pembeli memberi ulasan" },
+    ],
+    shots: [
+      { src: "etalase", cap: "Etalase toko online" },
+      { src: "kartu", cap: "Kartu Member ber-QR" },
+    ],
+    ragu: [
+      { q: "Saya sudah jualan di WhatsApp. Untuk apa toko online lagi?", a: "Pesanannya tetap masuk ke WhatsApp Anda, tanpa potongan komisi. Bedanya, pembeli bisa melihat harga, stok, dan jam buka sendiri, jadi Anda tidak menjawab pertanyaan yang sama berulang kali." },
+      { q: "Ulasannya bisa dipalsukan pesaing?", a: "Tidak. Ulasan hanya bisa ditulis dengan kode dari pesanan yang sudah selesai." },
+    ],
+    stage: 6,
+    mood: "ceria",
+  },
+  {
     id: "bulan2",
     when: "Bulan 2",
     title: "Order makin banyak. Saatnya ajak tim",
     story: {
-      p: "{nama} mengajak 2 karyawan dan {pasangan} ke Aktivitas \"Produksi {usaha}\". Tugas \"Buka dapur pagi\" muncul sendiri setiap hari dengan checklist: foto dapur bersih, foto timbangan bahan. Karyawan menyalakan timer kerja, menekan Pekerjaan Selesai, dan {nama} tinggal ACC dari HP. Suatu sore ada tugas yang belum beres. Di poin yang belum dicentang, karyawan memilih \"Dilanjutkan\" dan \"Ada kendala\" beserta alasannya. Besok paginya, poin itu sudah ada sendiri di checklist. Di laporan tugas yang selesai, karyawan sekalian menulis tindak lanjut: \"Beli gas, untuk {pasangan}, besok\". Poin itu muncul di HP {pasangan} sampai dicentang. Adiknya dijadikan Pengelola. Info \"Besok libur, kerja lagi Senin\" cukup ditulis di papan pengumuman, dan {nama} tahu siapa yang belum baca. Di pengajian, catatan rapat langsung jadi tugas, acara kajian diingatkan ke HP semua anggota dan masuk Google Calendar. Laporan PDF terkirim sendiri setiap Senin.",
-      j: "{nama} mengajak 2 karyawan dan {pasangan} ke Aktivitas \"Operasional {usaha}\". Tugas \"Buka tempat usaha pagi\" muncul sendiri setiap hari dengan checklist: foto tempat bersih, foto alat siap pakai. Karyawan menyalakan timer kerja, menekan Pekerjaan Selesai, dan {nama} tinggal ACC dari HP. Suatu sore ada tugas yang belum beres. Di poin yang belum dicentang, karyawan memilih \"Dilanjutkan\" dan \"Ada kendala\" beserta alasannya. Besok paginya, poin itu sudah ada sendiri di checklist. Di laporan tugas yang selesai, karyawan sekalian menulis tindak lanjut: \"Beli gas, untuk {pasangan}, besok\". Poin itu muncul di HP {pasangan} sampai dicentang. Adiknya dijadikan Pengelola. Info \"Besok libur, kerja lagi Senin\" cukup ditulis di papan pengumuman, dan {nama} tahu siapa yang belum baca. Di pengajian, catatan rapat langsung jadi tugas, acara kajian diingatkan ke HP semua anggota dan masuk Google Calendar. Laporan PDF terkirim sendiri setiap Senin.",
+      p: "{nama} mengajak 2 karyawan dan {pasangan} ke Aktivitas \"Produksi {usaha}\". Tugas \"Buka dapur pagi\" muncul sendiri setiap hari dengan checklist: foto dapur bersih, foto timbangan bahan. Karyawan menyalakan timer kerja, menekan Pekerjaan Selesai, dan {nama} tinggal ACC dari HP. Suatu sore ada tugas yang belum beres. Di poin yang belum dicentang, karyawan memilih \"Dilanjutkan\" dan \"Ada kendala\" beserta alasannya. Besok paginya, poin itu sudah ada sendiri di checklist. Ia sekalian menulis tindak lanjut: \"Beli gas, untuk {pasangan}, besok\", dan poin itu muncul di HP {pasangan} sampai dicentang. Info \"Besok libur, kerja lagi Senin\" cukup ditulis di papan pengumuman, dan {nama} tahu siapa yang belum baca. Adiknya dijadikan Pengelola supaya ikut mengatur tugas. Di pengajian, catatan rapat langsung jadi tugas, acara kajian diingatkan ke HP semua anggota dan masuk Google Calendar. Laporan PDF terkirim sendiri setiap Senin.",
+      j: "{nama} mengajak 2 karyawan dan {pasangan} ke Aktivitas \"Operasional {usaha}\". Tugas \"Buka tempat usaha pagi\" muncul sendiri setiap hari dengan checklist: foto tempat bersih, foto alat siap pakai. Karyawan menyalakan timer kerja, menekan Pekerjaan Selesai, dan {nama} tinggal ACC dari HP. Suatu sore ada tugas yang belum beres. Di poin yang belum dicentang, karyawan memilih \"Dilanjutkan\" dan \"Ada kendala\" beserta alasannya. Besok paginya, poin itu sudah ada sendiri di checklist. Ia sekalian menulis tindak lanjut: \"Beli gas, untuk {pasangan}, besok\", dan poin itu muncul di HP {pasangan} sampai dicentang. Info \"Besok libur, kerja lagi Senin\" cukup ditulis di papan pengumuman, dan {nama} tahu siapa yang belum baca. Adiknya dijadikan Pengelola supaya ikut mengatur tugas. Di pengajian, catatan rapat langsung jadi tugas, acara kajian diingatkan ke HP semua anggota dan masuk Google Calendar. Laporan PDF terkirim sendiri setiap Senin.",
     },
     thought: "Dulu aku nagih-nagih laporan di grup WA. Sekarang tinggal pencet Setujui.",
-    features: ["Ajak tim", "Checklist bergrup", "Bukti wajib per poin", "Pekerjaan Selesai & ACC atasan", "Papan pengumuman", "Status per poin & lapor belum selesai", "Tindak lanjut di laporan", "Timer kerja & presensi", "Tugas rutin", "Template tugas", "Pengelola", "Uang dari tugas", "Laporan uang tim", "QRIS usaha ke rekening pribadi", "Laporan PDF & PowerPoint", "Catatan rapat", "Acara & undangan", "Sinkron Google Calendar", "Arsip otomatis & urutan area kerja"],
+    features: ["Ajak tim", "Checklist bergrup", "Bukti wajib per poin", "Tugas rutin", "Template tugas", "Timer kerja & presensi", "Pekerjaan Selesai & ACC atasan", "Status per poin & lapor belum selesai", "Tindak lanjut di laporan", "Papan pengumuman", "Pengelola", "Catatan rapat", "Acara & undangan", "Sinkron Google Calendar", "Laporan PDF & PowerPoint", "Arsip otomatis & urutan area kerja"],
     flow: [
       { e: "📝", t: "Catatan rapat" },
       { e: "✅", t: "Jadi tugas + checklist & bukti" },
@@ -339,7 +371,6 @@ export const BAB: Bab[] = [
       { e: "🟡", t: "Pekerjaan selesai, atasan ACC" },
       { e: "🕔", t: "Belum beres? Pilih kelanjutan tiap poin" },
       { e: "📌", t: "Tindak lanjut sampai beres" },
-      { e: "💸", t: "Laporan uang tim, tinggal ACC" },
       { e: "📄", t: "Laporan PDF tiap Senin" },
     ],
     shots: [
@@ -358,15 +389,37 @@ export const BAB: Bab[] = [
     win: "{nama} punya 2 jam lebih banyak setiap hari, tanpa kehilangan kendali.",
   },
   {
+    id: "uangtim",
+    when: "Akhir bulan 2",
+    title: "Uang yang dipegang tim tidak lagi jadi tanda tanya",
+    story:
+      "Tim mulai memegang uang: menerima bayaran, membeli bahan, mengisi bensin. Dulu laporannya tercecer di chat. Sekarang saat tugas selesai, EClub langsung bertanya ada uang masuk atau keluar. Untuk satu hari penuh, karyawan mengisi satu laporan berisi banyak uang masuk dan keluar, lalu {nama} memeriksa per item: ACC, minta revisi, atau batalkan. QRIS {usaha} ternyata masih masuk ke rekening pribadi {nama}. Tidak masalah: tim melapor, {nama} mengecek mutasinya, lalu sekali ACC tercatat di uang pribadi dan uang usaha. Di akhir bulan, uang pribadi yang terpakai untuk belanja usaha dan uang usaha yang ada di rekening pribadi dihitung bersama. Selisihnya langsung terlihat, dan dilunasi sekali tekan.",
+    thought: "Ternyata selama ini aku yang nombok, bukan sebaliknya. Sekarang jelas angkanya.",
+    features: ["Uang dari tugas", "Laporan uang tim", "QRIS usaha ke rekening pribadi", "Hitung gabungan uang pribadi & usaha"],
+    flow: [
+      { e: "📲", t: "Pembeli bayar QRIS" },
+      { e: "📝", t: "Tim melaporkan uangnya" },
+      { e: "🟡", t: "{nama} cek mutasi, lalu ACC" },
+      { e: "📒", t: "Tercatat di uang pribadi & usaha" },
+      { e: "⚖️", t: "Selisihnya dihitung sendiri" },
+    ],
+    shots: [],
+    ragu: [
+      { q: "Kalau tim ikut mencatat uang, mereka tahu saldo saya?", a: "Tidak. Tim hanya mengisi laporan uang yang mereka pegang. Saldo dan isi buku keuangan tetap hanya terlihat oleh Anda dan orang yang Anda ajak mengelola buku." },
+    ],
+    stage: 7,
+    mood: "senang",
+  },
+  {
     id: "bulan3",
     when: "Bulan 3",
     title: "Semua bagian usaha akhirnya saling terhubung",
     story: {
-      p: "{nama} menghubungkan {usaha} dengan Aktivitas Produksi dan buku keuangannya. Sejak itu semuanya berjalan sendiri: saat stok kemasan menyentuh batas minimum, tim produksi dikabari lewat HP dan WhatsApp, dan usulan tugas produksi muncul di Aktivitas. Selesai produksi, karyawan mengisi jumlah jadi: stok bertambah, bahan berkurang sesuai resep, HPP diperbarui. Kasirnya sekarang dua orang, shift pagi dan sore: masing-masing menekan Mulai shift, lalu menghitung uang laci saat pulang, jadi selisih langsung ketahuan. Kasir salah input? {nama} yang ACC dulu sebelum transaksinya berubah. Akhir bulan gaji dibayar dari Bisnisku, slip PDF langsung ke HP karyawan. Laporan menunjukkan laba setelah perkiraan pajak, usulan zakat, dan bagi laba sekali klik ke tabungan umroh. {nama} juga mencentang izin PIRT dan halal satu per satu.",
-      j: "{nama} menghubungkan {usaha} dengan Aktivitas Operasional dan buku keuangannya. Sejak itu semuanya berjalan sendiri: saat stok bahan menyentuh batas minimum, tim dikabari lewat HP dan WhatsApp, dan usulan tugas persiapan bahan muncul di Aktivitas. Selesai, karyawan mengisi jumlahnya: stok bertambah, biaya per layanan diperbarui. Karyawannya dibagi shift pagi dan sore: masing-masing menekan Mulai shift, lalu menghitung uang laci saat pulang, jadi selisih langsung ketahuan. Kasir salah input? {nama} yang ACC dulu sebelum transaksinya berubah. Akhir bulan gaji dibayar dari Bisnisku, slip PDF langsung ke HP karyawan. Laporan menunjukkan laba setelah perkiraan pajak, usulan zakat, dan bagi laba sekali klik ke tabungan umroh. {nama} juga mencentang izin NIB dan izin usaha satu per satu.",
+      p: "{nama} menghubungkan {usaha} dengan Aktivitas Produksi dan buku keuangannya. Sejak itu semuanya berjalan sendiri: saat stok kemasan menyentuh batas minimum, tim produksi dikabari lewat HP dan WhatsApp, dan usulan tugas produksi muncul di Aktivitas. Selesai produksi, karyawan mengisi jumlah jadi: stok bertambah, bahan berkurang sesuai resep, HPP diperbarui. Laporan menunjukkan laba setelah perkiraan pajak, usulan zakat, dan bagi laba sekali klik ke tabungan umroh. {nama} juga mencentang izin PIRT dan halal satu per satu.",
+      j: "{nama} menghubungkan {usaha} dengan Aktivitas Operasional dan buku keuangannya. Sejak itu semuanya berjalan sendiri: saat stok bahan menyentuh batas minimum, tim dikabari lewat HP dan WhatsApp, dan usulan tugas persiapan bahan muncul di Aktivitas. Selesai, karyawan mengisi jumlahnya: stok bertambah, biaya per layanan diperbarui. Laporan menunjukkan laba setelah perkiraan pajak, usulan zakat, dan bagi laba sekali klik ke tabungan umroh. {nama} juga mencentang NIB dan izin usaha lain satu per satu.",
     },
     thought: "Dulu aku yang harus ingat semuanya. Sekarang aplikasinya yang mengingatkan aku.",
-    features: ["Bisnis terhubung", "Stok menipis → tugas produksi", "Penggajian + slip PDF", "Laba, pajak, zakat & bagi laba", "Checklist izin usaha", "Banyak usaha + operator", "Shift tim", "Transaksi aman, ubah harus ACC", "Nota berlogo ke WhatsApp & printer Bluetooth", "Aktivitas Induk"],
+    features: ["Bisnis terhubung", "Stok menipis → tugas produksi", "Laba, pajak, zakat & bagi laba", "Checklist izin usaha"],
     flow: [
       { e: "📦", t: { p: "Stok kemasan tinggal 5", j: "Stok bahan tinggal sedikit" } },
       { e: "🔔", t: "Tim dikabari HP/WA/email" },
@@ -376,24 +429,46 @@ export const BAB: Bab[] = [
       { e: "📊", t: "Laba, pajak & zakat terhitung" },
       { e: "💎", t: "Bagi laba 1 klik ke tabungan umroh" },
     ],
-    shots: [{ src: "progres", cap: "Progres tim & target" }],
+    shots: [],
     ragu: [
       { q: "Pajak dan izin usaha itu rumit.", a: "Bisnisku memberi perkiraan pajak sesuai bentuk usaha dan checklist izin per kategori (NIB, halal, PIRT, BPOM, merek). Pro AI bisa menilai kelayakan dan izin yang perlu diurus." },
-      { q: "Kalau nanti punya cabang, pantaunya repot.", a: "Aktivitas Induk menampilkan semua tim dan cabang di satu layar, target dibagi dan dijumlah otomatis, dengan ringkasan tiap Senin. Karyawan bisa jadi operator kasir atau stok di tiap usaha." },
     ],
     stage: 7,
     mood: "girang",
     win: "Tabungan umroh tembus 40%, lebih cepat 4 bulan dari rencana.",
   },
   {
+    id: "shift",
+    when: "Akhir bulan 3",
+    title: "Dua kasir, satu laci, tanpa saling curiga",
+    story:
+      "{usaha} kini buka pagi sampai malam. {nama} membuat shift pagi dan sore, lalu mengetuk nama karyawannya di Tim bisnis: satu jadi kasir, satu memegang stok. Mereka bekerja dari HP masing-masing. Datang, tekan Mulai shift. Pulang, hitung uang laci. Suatu malam uangnya kurang Rp20 ribu, dan saat itu juga ketahuan: ada kembalian yang salah. Kasir yang salah input tidak bisa mengubah transaksi diam-diam. Ia menulis alasannya, {nama} yang ACC. Akhir bulan, jam shift jadi usulan gaji, gaji dibayar sekali tekan, dan slip PDF langsung ke HP karyawan. Waktu cabang kedua dibuka, semuanya tetap dipantau dari satu layar.",
+    thought: "Aku bisa percaya sama tim, karena semuanya jelas. Bukan karena aku harus mengawasi terus.",
+    features: ["Shift tim", "Tim bisnis", "Transaksi aman, ubah harus ACC", "Penggajian + slip PDF", "Banyak usaha + operator", "Aktivitas Induk"],
+    flow: [
+      { e: "🕗", t: "Karyawan tekan Mulai shift" },
+      { e: "🧾", t: "Penjualan tercatat atas namanya" },
+      { e: "💵", t: "Uang laci dihitung saat pulang" },
+      { e: "📊", t: "Selisih langsung terlihat" },
+      { e: "💸", t: "Jam shift jadi usulan gaji" },
+    ],
+    shots: [{ src: "progres", cap: "Progres tim & target" }],
+    ragu: [
+      { q: "Kalau nanti punya cabang, pantaunya repot.", a: "Aktivitas Induk menampilkan semua tim dan cabang di satu layar, target dibagi dan dijumlah otomatis, dengan ringkasan tiap Senin. Karyawan bisa jadi operator kasir atau stok di tiap usaha." },
+      { q: "Tim saya bukan kasir. Shift tetap terpakai?", a: "Tetap. Shift bisa untuk stok, dapur, kurir, atau siapa saja. Kalau tim Anda tidak memakai jam kerja, pilih Tanpa jam kerja, jadi tugas cukup diselesaikan." },
+    ],
+    stage: 8,
+    mood: "ceria",
+  },
+  {
     id: "bulan4",
     when: "Bulan 4",
-    title: "Mimpi ternyata lebih ringan kalau dipikul bersama",
+    title: "Mimpi dan modal lebih ringan kalau dipikul bersama",
     story:
-      "Adik {nama} ingin ikut umroh membawa Ibu. {nama} membuat Mimpi Bersama: setiap orang mencatat setorannya sendiri, semua bisa melihat siapa sudah menabung berapa dan saran patungan per bulan. Ia juga mulai mencatat emas tabungannya di Kekayaan bersih, memisahkan keuangan project pesanan besar, dan mengunduh laporan keuangan PDF untuk pengajuan modal ke bank.",
+      "Adik {nama} ingin ikut umroh membawa Ibu. {nama} membuat Mimpi Bersama: setiap orang mencatat setorannya sendiri, semua bisa melihat siapa sudah menabung berapa dan saran patungan per bulan. Adiknya juga menyetor modal Rp3 juta ke {usaha}. Di Ringkasan buku terlihat siapa menyetor modal, berapa utang dan piutangnya, dan sisa uangnya, tinggal cetak untuk pengajuan ke bank. {nama} mulai mencatat emas di Kekayaan bersih, memisahkan keuangan project pesanan besar, dan memasukkan sewa tempat, internet, sampai pajak ke Pengingat. Semuanya diingatkan sejak jauh hari dan diulang sampai ditekan Selesai.",
     thought: "Patungan keluarga nggak pakai sungkan lagi, semua kelihatan jelas.",
-    features: ["Mimpi Bersama", "Kekayaan bersih", "Keuangan project"],
-    shots: [{ src: "kekayaan", cap: "Kekayaan bersih" }],
+    features: ["Mimpi Bersama", "Ringkasan buku usaha & kas", "Kekayaan bersih", "Keuangan project", "Diingatkan sampai selesai"],
+    shots: [{ src: "ringkasan", cap: "Ringkasan buku usaha" }, { src: "kekayaan", cap: "Kekayaan bersih" }],
     ragu: [{ q: "Patungan keluarga sering bikin tidak enak hati.", a: "Di Mimpi Bersama semua transparan: siapa setor berapa, di kantong mana, dan semua dikabari setiap ada setoran." }],
     stage: 8,
     mood: "girang",
@@ -423,9 +498,9 @@ export const BAB: Bab[] = [
     when: "Bulan 6",
     title: "Makin sibuk. Cukup balas WhatsApp",
     story:
-      "Order lebaran membludak. {nama} pindah ke Pro AI. Setiap pagi daftar kerja datang ke WhatsApp. Ia cukup membalas \"selesai 1, pemasukan 600rb\", dan semuanya tercatat. Struk belanja bahan cukup difoto, tiap barang terinci. Produk baru juga cukup difoto: nama dan deskripsinya ditulis AI. AI juga melihat barang yang sering dibeli bersama, lalu mengusulkan paket Lebaran. Ia bertanya ke asisten AI: \"Bulan ini boros di mana?\" dan \"Dengan hasil Tes Gaya Diri-ku, sebaiknya aku pegang bagian apa?\" Tantangan puasa Senin Kamis yang selesai juga diulas AI: apa yang sudah kuat dan apa langkah berikutnya. Selesai rapat pengajian, AI menyusun action plan lengkap, {nama} tinggal setuju.",
+      "Order lebaran membludak. {nama} pindah ke Pro AI. Setiap pagi daftar kerja datang ke WhatsApp. Ia cukup membalas \"selesai 1, pemasukan 600rb\", dan semuanya tercatat. Struk belanja bahan cukup difoto, tiap barang terinci. Produk baru juga cukup difoto: nama dan deskripsinya ditulis AI, begitu juga kabar promo di tokonya. Tagihan listrik dan STNK difoto, langsung jadi pengingat. AI juga melihat barang yang sering dibeli bersama, lalu mengusulkan paket Lebaran. Ia bertanya ke asisten AI: \"Bulan ini boros di mana?\" dan \"Dengan hasil Tes Gaya Diri-ku, sebaiknya aku pegang bagian apa?\" Tantangan puasa Senin Kamis yang selesai juga diulas AI: apa yang sudah kuat dan apa langkah berikutnya. Selesai rapat pengajian, AI menyusun action plan lengkap, {nama} tinggal setuju.",
     thought: "Rasanya punya asisten pribadi, padahal cuma balas chat.",
-    features: ["Foto nota", "Foto nota jadi utang", "Produk ditulis AI dari foto", "Saran paket hemat AI", "Analisis keuangan AI", "Rapor Mingguan AI", "Ulasan tantangan AI", "Simulasi mimpi AI", "Coach & analisis bisnis AI", "Action plan rapat AI", "Saran AI untuk pimpinan", "Afirmasi pribadi AI"],
+    features: ["Foto nota", "Foto nota jadi utang", "Produk ditulis AI dari foto", "AI penulis toko", "Isi lewat kalimat atau foto", "Saran paket hemat AI", "Analisis keuangan AI", "Rapor Mingguan AI", "Ulasan tantangan AI", "Simulasi mimpi AI", "Coach & analisis bisnis AI", "Action plan rapat AI", "Saran AI untuk pimpinan", "Afirmasi pribadi AI"],
     shots: [{ src: "asisten", cap: "Asisten Pro AI" }],
     ragu: [{ q: "Nanti AI asal mencatat sendiri?", a: "Tidak. Setiap usulan AI baru tersimpan setelah Anda setujui." }],
     stage: 9,
@@ -437,7 +512,7 @@ export const BAB: Bab[] = [
     when: "Bulan 7",
     title: "HP jatuh ke ember. Datanya aman",
     story:
-      "Suatu pagi HP {nama} rusak kena air. Ia panik, lalu ingat: semua data ada di akun EClub, bukan di HP. Ia masuk dari laptop {pasangan}, semuanya utuh. Sejak itu {nama} menyalakan backup otomatis mingguan: semua data tersalin sebagai Excel rapi ke Google Drive miliknya sendiri, lengkap dengan link bukti.",
+      "Suatu pagi HP {nama} rusak kena air. Ia panik, lalu ingat: semua data ada di akun EClub, bukan di HP. Ia masuk dari laptop {pasangan}, semuanya utuh. Sejak itu {nama} menyalakan backup otomatis mingguan: semua data tersalin sebagai Excel rapi ke Google Drive miliknya sendiri, lengkap dengan link bukti. Kalau suatu saat perlu, satu tombol Pulihkan mengembalikannya.",
     thought: "Untung nggak di buku tulis lagi. Bisa nangis aku.",
     features: ["Backup ke Google Drive Anda", "Backup otomatis", "Pulihkan sekali tekan", "Cadangan server tiap malam", "Kunci per akun", "Notifikasi HP, WA & email"],
     shots: [],
@@ -454,7 +529,7 @@ export const BAB: Bab[] = [
     when: "Bulan 9",
     title: "{nama} mulai dikenal. Saatnya ikut lomba bisnis",
     story:
-      "Cerita {usaha} mulai dikenal di kecamatan, dan {nama} diundang mengikuti lomba wirausaha tingkat kota yang meminta CV lengkap. Dulu ia akan bingung harus menulis apa. Sekarang CV Saya sudah terisi sendiri dari perjalanannya di EClub: peran di Aktivitas, kelas SEF dan sertifikat yang diselesaikan, bazar dari Linimasa, sampai hasil Tes Gaya Diri. Dengan Pro AI, ringkasan profil dan narasi capaiannya dipoles AI. Ia tinggal menekan Unduh PDF, dan CV standar perusahaan siap dikirim.",
+      "Cerita {usaha} mulai dikenal di kecamatan, dan {nama} diundang mengikuti lomba wirausaha tingkat kota yang meminta CV lengkap. Dulu ia akan bingung harus menulis apa. Sekarang CV Saya sudah terisi sendiri dari perjalanannya di EClub: peran di Aktivitas, kelas SEF dan sertifikat yang diselesaikan, bazar dari Linimasa, sampai hasil Tes Gaya Diri. Dengan Pro AI, ringkasan profil dan narasi capaiannya dipoles AI. Ia tinggal menekan Unduh PDF, dan CV standar perusahaan siap dikirim. Teman-teman yang melihat perubahannya mulai bertanya, jadi ia membagikan kupon pribadinya: mereka lebih hemat, {nama} mendapat komisi, dan namanya mulai naik di papan peringkat affiliate.",
     thought: "Ternyata perjalananku setahun ini kalau ditulis keren juga ya.",
     features: ["CV Saya", "CV dipoles AI", "Kelas berjenjang & sertifikat", "Artikel", "Komunitas, mentoring & event", "Affiliate"],
     flow: [

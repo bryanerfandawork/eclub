@@ -5,6 +5,12 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.57.2 - 2026-12-26
+- Audit halaman depan, `/fitur`, `/cerita` terhadap semua fitur 0.32.0 sampai 0.57.0 (Ridha, tanpa SQL).
+- `/cerita`: bab baru `toko` (Minggu ke-6), `uangtim` (Akhir bulan 2), `shift` (Akhir bulan 3). Tiap fitur ditempatkan sesuai paket tokohnya saat itu: Tes Gaya Diri dan 8 Wheel (Plus) pindah dari Hari 2 ke Trial Plus, Ikhtiar Langit mulai di Tantangan sholat (Gratis). Kartu tes hanya menampilkan tes di bab itu.
+- `/fitur`: item baru Tim bisnis dan Kalkulator HPP, gambar `ikhtiar.webp` dan `ringkasan.webp`, alur "Dari shift ke gaji". Label Baru hanya untuk fitur sejak 0.32.0.
+- Halaman depan: chip fitur yang belum ada ditambahkan. Kunci paket diambil dari `AIO_KEYS`, jadi Shift tim, Backup otomatis, dan Game Doa & Afirmasi tidak lagi tampil seolah gratis.
+
 ## 0.57.0 - 2026-12-26
 - Paket hemat / bundling (Ridha) di Bisnisku > Produk > Buat paket. SQL `143_paket_produk.sql`: kolom `shop_products.bundle` (`[{id, qty}]`), stok/modal/harga normal selalu dihitung dari isi (`src/lib/bundles.ts` dan view `shop_products_public`), tidak pernah disimpan.
 - Isi paket disalin database ke `shop_orders.items[].parts` (trigger `shop_order_bundle`), `shop_stock_out` mengurangi stok tiap isi. Batal dan ubah transaksi mengembalikan stok isi. Pesanan etalase ditolak bila isi paket tidak cukup.
