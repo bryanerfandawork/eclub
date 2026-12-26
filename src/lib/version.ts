@@ -35,6 +35,15 @@ export const RELEASES: Release[] = [
     ],
   },
   {
+    version: "0.58.2",
+    date: "2026-12-26",
+    title: "Pusat Informasi lebih lengkap",
+    points: [
+      "Artikel baru: stok & hitung ulang, 8 Wheel & Wheel of Life, bantuan Pro AI di setiap fitur, dan berapa lama data disimpan.",
+      "Panduan daftar akun, Asisten WhatsApp, pesanan, dan etalase dilengkapi langkahnya.",
+    ],
+  },
+  {
     version: "0.58.1",
     date: "2026-12-26",
     title: "Dzikir sesudah sholat lebih lancar",
