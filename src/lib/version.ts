@@ -42,8 +42,6 @@ export const RELEASES: Release[] = [
     ],
   },
   {
-  },
-  {
     version: "0.57.1",
     date: "2026-12-26",
     title: "Pengingat sholat lebih pasti",
