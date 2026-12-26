@@ -28,8 +28,10 @@ export async function saveFaith(faith: Faith): Promise<IkhtiarResult> {
   if (!isFaith(faith)) return { ok: false, error: "Pilihan tidak dikenal." };
   const c = await ctx();
   if (!c) return OUT;
-  // Pindah dari Islam: pengingat sholat ikut dimatikan.
-  const { error } = await c.db.from("ikhtiar_prefs").upsert({ user_id: c.uid, faith, ...(faith === "islam" ? {} : { pray_on: false }), updated_at: new Date().toISOString() });
+  // Pengingat sholat hanya dikirim untuk Islam (disaring saat mengirim), jadi pilihannya tidak perlu dimatikan saat pindah.
+  // Baru memilih Islam = langsung menyala, supaya tidak diam-diam mati (Ridha, 26 Des 2026). Bisa dimatikan kapan saja.
+  const on = faith === "islam" && (await getFaith()) !== "islam";
+  const { error } = await c.db.from("ikhtiar_prefs").upsert({ user_id: c.uid, faith, ...(on ? { pray_on: true } : {}), updated_at: new Date().toISOString() });
   if (error) return fail(error.message);
   revalidatePath("/", "layout");
   return { ok: true };

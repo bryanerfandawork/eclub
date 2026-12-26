@@ -5,6 +5,13 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.57.1 - 2026-12-26
+- Pengingat sholat (Ridha): `saveFaith` tidak lagi mematikan `pray_on` saat pindah agama; baru memilih Islam = langsung menyala. Tombol Ingatkan langsung menyalakan.
+- Tantangan sholat yang lama tidak diisi (hanya mengingatkan Maghrib) tidak lagi membungkam pengingat sholat Ikhtiar Langit di waktu lain; dilewati hanya bila tantangan sudah mengirim waktu itu atau sudah dicentang.
+- Pesan sholat menunggu HP yang sedang tidur sampai 2 jam (dulu 45 menit).
+- `sw.js`: `renotify` untuk pesan mendesak, supaya notifikasi sholat baru tidak menggantikan yang lama tanpa bunyi.
+- Bagian Pengingat: waktu sholat berikutnya, cek HP yang sedang dipegang, sambungkan ulang, dan coba kirim (`components/ikhtiar/phone-check.tsx`). Tanpa SQL.
+
 ## 0.57.0 - 2026-12-26
 - Paket hemat / bundling (Ridha) di Bisnisku > Produk > Buat paket. SQL `143_paket_produk.sql`: kolom `shop_products.bundle` (`[{id, qty}]`), stok/modal/harga normal selalu dihitung dari isi (`src/lib/bundles.ts` dan view `shop_products_public`), tidak pernah disimpan.
 - Isi paket disalin database ke `shop_orders.items[].parts` (trigger `shop_order_bundle`), `shop_stock_out` mengurangi stok tiap isi. Batal dan ubah transaksi mengembalikan stok isi. Pesanan etalase ditolak bila isi paket tidak cukup.

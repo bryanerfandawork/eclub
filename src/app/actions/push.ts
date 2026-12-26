@@ -38,8 +38,8 @@ export async function removePushSubscription(endpoint: string) {
   await supabase.from("push_subscriptions").delete().eq("endpoint", endpoint);
 }
 
-/** Kirim notifikasi uji ke semua perangkat milik akun yang sedang login. */
-export async function testPushToMe(): Promise<{ ok: boolean; error?: string }> {
+/** Kirim notifikasi uji ke semua perangkat milik akun yang sedang login, atau hanya perangkat ini bila endpoint diisi. */
+export async function testPushToMe(endpoint?: string): Promise<{ ok: boolean; error?: string }> {
   if (isDemoMode) return { ok: false, error: "Mode demo." };
   const supabase = await createClient();
   const {
@@ -47,7 +47,13 @@ export async function testPushToMe(): Promise<{ ok: boolean; error?: string }> {
   } = await supabase.auth.getUser();
   const admin = createAdminClient();
   if (!user || !admin) return { ok: false, error: "Server belum siap." };
-  const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth").eq("user_id", user.id);
+  let q = admin.from("push_subscriptions").select("id, endpoint, p256dh, auth").eq("user_id", user.id);
+  if (endpoint) q = q.eq("endpoint", String(endpoint));
+  const { data: subs } = await q;
+  if (endpoint) {
+    const n = await sendPushToSubs(admin, subs ?? [], { title: "Notifikasi sudah masuk ✅", body: "Pengingat Ikhtiar Langit akan muncul di sini, walau EClub ditutup.", url: "/amalan?tab=pengingat", tag: "test", urgent: true });
+    return n ? { ok: true } : { ok: false, error: "Belum terkirim." };
+  }
   const n = await sendPushToSubs(admin, subs ?? [], { title: "Notifikasi EClub aktif ✅", body: "Mulai besok pagi, penyemangat harian akan muncul di sini.", url: "/dashboard", tag: "test" });
   return n ? { ok: true } : { ok: false, error: "Belum ada perangkat yang aktif." };
 }
