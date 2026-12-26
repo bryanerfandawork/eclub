@@ -260,19 +260,19 @@ function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, closed, itemNo
             </div>
             <ul className="divide-y divide-line rounded-2xl border border-line">
               {lines.map(({ p, qty }) => (
-                <li key={p.id} className="flex items-center gap-3 p-3">
+                <li key={p.id} className="flex flex-wrap items-center gap-3 p-3">
                   <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-paper">{p.photos[0] && <img src={p.photos[0]} alt="" className="h-full w-full object-cover" />}</div>
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 text-sm font-semibold text-heading">{p.name}</p>
                     <p className="text-xs text-muted">{rp(p.price)}</p>
                     {!!p.parts?.length && <p className="text-[11px] text-muted">Isi: {partsText(p.parts)}</p>}
-                    {itemNote && <ItemNote name={p.name} qty={qty} value={itemNotes[p.id] ?? ""} onChange={(v) => setItemNotes((o) => ({ ...o, [p.id]: v }))} />}
                   </div>
                   <div className="flex items-center rounded-full border border-line">
                     <button type="button" onClick={() => onAdd(p.id, -1)} className="grid h-8 w-8 place-items-center"><Minus className="h-3.5 w-3.5" /></button>
                     <span className="w-6 text-center text-sm font-bold">{qty}</span>
                     <button type="button" disabled={qty >= maxOf(p)} onClick={() => onAdd(p.id, 1)} className="grid h-8 w-8 place-items-center disabled:opacity-30"><Plus className="h-3.5 w-3.5" /></button>
                   </div>
+                  {itemNote && <div className="-mt-1 basis-full"><ItemNote name={p.name} qty={qty} value={itemNotes[p.id] ?? ""} onChange={(v) => setItemNotes((o) => ({ ...o, [p.id]: v }))} /></div>}
                 </li>
               ))}
             </ul>

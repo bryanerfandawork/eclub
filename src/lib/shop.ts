@@ -270,8 +270,8 @@ export const RESERVED_SLUGS = ["admin", "eclub", "toko", "etalase", "bisnis", "a
 export const ITEM_NOTE_MAX = 500;
 /** Catatan barang per baris, tanpa baris kosong. */
 export const noteLines = (note?: string | null) => (note ?? "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
-/** Catatan barang dalam satu kalimat: "10 Budi, 7 Andi". */
-export const noteText = (note?: string | null) => noteLines(note).join(", ");
+/** Catatan barang dalam satu kalimat: "10 Budi; 7 Andi". */
+export const noteText = (note?: string | null) => noteLines(note).join("; ");
 export const partsText = (parts: BundlePart[]) => parts.map((x) => `${qtyLabel(Number(x.qty))}x ${x.name}`).join(", ");
 
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");

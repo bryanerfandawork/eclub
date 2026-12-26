@@ -391,13 +391,12 @@ function CartList(p: { cart: Line[]; short: Map<string, { name: string; stock: n
     <section className="card overflow-hidden">
       <ul className="divide-y divide-line lg:max-h-[38dvh] lg:overflow-y-auto">
         {p.cart.map((l) => (
-          <li key={l.key} className="flex items-center gap-2 px-3 py-2.5">
+          <li key={l.key} className="flex flex-wrap items-center gap-2 px-3 py-2.5">
             <div className="min-w-0 flex-1">
               <p className="line-clamp-2 text-sm font-semibold text-heading">{l.name}</p>
               {editing === l.key ? <div className="mt-1 w-32"><MoneyInput name="p" defaultValue={l.price} onValue={(n) => p.setPrice(l.key, n)} /></div> : <button type="button" onClick={() => setEditing(l.key)} className="text-xs text-muted hover:text-brand">{rp(l.price)} · ubah harga</button>}
               {l.id && p.partsOf(l.id).length > 0 && <p className="text-[11px] text-muted">Isi: {partsText(p.partsOf(l.id))}</p>}
               {l.id && p.short.has(l.id) && <p className="text-[11px] font-semibold text-danger">Stok {p.partsOf(l.id).length ? p.short.get(l.id)!.name : "tercatat"} tinggal {qtyLabel(p.short.get(l.id)!.stock)}</p>}
-              {p.setNote && <ItemNote name={l.name} qty={l.qty} value={l.note ?? ""} onChange={(v) => p.setNote!(l.key, v)} />}
             </div>
             <div className="flex items-center gap-1">
               <button type="button" aria-label={`Kurangi ${l.name}`} onClick={() => p.setQty(l.key, l.qty - 1)} className="grid h-9 w-9 place-items-center rounded-lg bg-paper">{l.qty <= 1 ? <Trash2 className="h-3.5 w-3.5 text-danger" /> : <Minus className="h-3.5 w-3.5" />}</button>
@@ -405,6 +404,7 @@ function CartList(p: { cart: Line[]; short: Map<string, { name: string; stock: n
               <button type="button" aria-label={`Tambah ${l.name}`} onClick={() => p.setQty(l.key, l.qty + 1)} className="grid h-9 w-9 place-items-center rounded-lg bg-paper"><Plus className="h-3.5 w-3.5" /></button>
             </div>
             <p className="w-20 text-right text-sm font-bold text-heading">{rp(l.price * l.qty)}</p>
+            {p.setNote && <div className="-mt-1 basis-full"><ItemNote name={l.name} qty={l.qty} value={l.note ?? ""} onChange={(v) => p.setNote!(l.key, v)} /></div>}
           </li>
         ))}
       </ul>
