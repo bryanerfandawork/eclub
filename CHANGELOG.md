@@ -5,6 +5,11 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.58.1 - 2026-12-26
+- Penghitung Ikhtiar Langit (Ridha): tombol "Istirahat dulu" muncul di area ketuk tasbih, jadi ketukan berlebih menutup layar. Ketukan 0,7 detik pertama kini diabaikan, dan bacaan berikutnya terbuka sendiri setelah 3 detik.
+- Kartu yang sudah selesai membuka bacaan itu lagi (dihitung di layar saja, catatan tetap), bukan melompat ke yang belum selesai.
+- `/amalan` tidak lagi memuat ulang isinya saat alamat dibersihkan, sehingga penghitung dari notifikasi tidak tertutup setelah hitungan tersimpan. Tanpa SQL.
+
 ## 0.58.0 - 2026-12-26
 - Pesanan jadi tugas Aktivitas (Ridha). SQL `144_pesanan_jadi_tugas.sql`: catatan per barang `shop_orders.items[].note` (Kasir, toko online, nota, detail pesanan), tabel `shop_order_tasks`, dan fungsi `shop_order_task_options` / `shop_order_task_add` / `shop_order_task_list` / `ws_task_orders`.
 - Layar setelah bayar: Selesai (satu ketukan) atau Tambahkan ke Aktivitas (`components/shop/order-task.tsx`): tugas baru di kartu pilihan memakai `TaskFields` yang sama dengan Aktivitas, atau poin baru di tugas yang ada. Poin dari isi pesanan, template checklist, atau AI. Tombol lama "Jadikan tugas" di Pesanan diganti isian ini.
