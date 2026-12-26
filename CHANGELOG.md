@@ -5,6 +5,12 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.60.0 - 2026-12-26
+- Al-Qur'an (Ridha, tanpa SQL): empat versi tampilan di tombol Tampilan: Arab saja, Arab dan arti, Arti per kata, Per kata + tajwid. Semuanya di dalam bingkai mushaf, dan geser halaman berlaku di semua versi.
+- Data baru `public/quran/v1/kata.json` dan `tajwid.json`, dibuat dan diperiksa `scripts/quran/kata_tajwid.py`. Sumber: Word By Word Quran (SadaqaWorks, MIT) dan Quran Tajweed Annotations (quran.ws, CC BY 4.0). Belum diperiksa ustadz.
+- Lembar ayat menampilkan artinya, dan di versi tajwid juga daftar hukum bacaan ayat itu.
+- Pembagian: dua versi pertama Gratis untuk 30 juz. Dua versi berikutnya Gratis di Al-Fatihah dan juz 30, penuh di Plus dan Pro AI (`limits.full`). Batas paket disimpan di HP supaya Plus tetap terbuka tanpa internet.
+
 ## 0.59.2 - 2026-12-26
 - Al-Qur'an (Ridha, tanpa SQL): bingkai hias, kepala surat (`KepalaSurat`), bunga nomor ayat, dan tepi baris rata. Hiasannya SVG buatan sendiri di `globals.css` (`q-bingkai`, `q-pita`, `q-pelat`, `q-bunga`).
 - Rata dua sisi memakai satu kotak per kata (`Berangka kata`), supaya Chrome tidak merenggangkan huruf di tengah kata Arab.
