@@ -10,6 +10,8 @@ import { QrScanner } from "@/components/shop/qr-scanner";
 import { askConfirm } from "@/components/confirm";
 import { toast } from "@/components/toast";
 import { TIER_LABEL, lowStock, normWa, partsText, qtyLabel, type BundlePart, type ShopCustomer, type ShopProduct } from "@/lib/shop";
+import { ItemNote } from "@/components/shop/item-note";
+import type { AiState } from "@/components/shop/ai-write";
 import { VariantPicker } from "@/components/shop/variant-picker";
 import { fromPrice } from "@/lib/variants";
 import { bundleSaving, shortStock } from "@/lib/bundles";
@@ -32,7 +34,7 @@ const KEEP_MS = 12 * 3600_000;
 const STEPS: { key: Step; label: string }[] = [{ key: "items", label: "Barang" }, { key: "customer", label: "Pelanggan" }, { key: "pay", label: "Bayar" }];
 const histNow = (): Hist | null => (typeof window === "undefined" ? null : ((window.history.state as { kasir?: Hist } | null)?.kasir ?? null));
 
-export function Pos({ draftKey, shop, products, catalog, customers, pockets, initialMember, owner, setup }: {
+export function Pos({ draftKey, shop, products, catalog, customers, pockets, initialMember, owner, setup, itemNote, ai }: {
   /** Kunci penyimpanan isian yang belum selesai (per bisnis dan per akun). */
   draftKey: string;
   shop: { name: string };
@@ -45,6 +47,9 @@ export function Pos({ draftKey, shop, products, catalog, customers, pockets, ini
   initialMember?: string;
   owner: boolean;
   setup: PosSetup;
+  /** SQL 144 aktif: catatan per barang + Tambahkan ke Aktivitas. */
+  itemNote: boolean;
+  ai: AiState;
 }) {
   const [q, setQ] = useState("");
   const [cart, setCart] = useState<Line[]>([]);
@@ -61,6 +66,8 @@ export function Pos({ draftKey, shop, products, catalog, customers, pockets, ini
   const [loaded, setLoaded] = useState(false);
   const top = useRef<HTMLDivElement>(null);
   const saleRef = useRef(false);
+  /** Isian tugas sedang terbuka: tombol kembali HP menutup isian itu saja. */
+  const taskRef = useRef(false);
 
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -149,6 +156,7 @@ export function Pos({ draftKey, shop, products, catalog, customers, pockets, ini
 
   useEffect(() => {
     const onPop = () => {
+      if (taskRef.current) return;
       const h = histNow();
       // Sesudah transaksi tersimpan, kembali = mulai transaksi baru, bukan membuka checkout yang sudah dibayar.
       if (saleRef.current) {
@@ -178,6 +186,8 @@ export function Pos({ draftKey, shop, products, catalog, customers, pockets, ini
     });
   const setQty = (key: string, qty: number) => setCart((c) => (qty <= 0 ? c.filter((l) => l.key !== key) : c.map((l) => (l.key === key ? { ...l, qty } : l))));
   const setPrice = (key: string, price: number) => setCart((c) => c.map((l) => (l.key === key ? { ...l, price } : l)));
+
+  const setNote = (key: string, note: string) => setCart((c) => c.map((l) => (l.key === key ? { ...l, note } : l)));
 
   /** Pelanggan sudah lengkap: langsung ke Bayar. */
   const chosen = useCallback((c: Cust, ready: boolean) => {
@@ -216,18 +226,18 @@ export function Pos({ draftKey, shop, products, catalog, customers, pockets, ini
     try { localStorage.removeItem(draftKey); } catch {}
   };
 
-  if (sale) return <div ref={top} className="scroll-mt-20"><SaleDone sale={sale} setup={setup} owner={owner} onNew={() => { reset(); toBase(); }} /></div>;
+  if (sale) return <div ref={top} className="scroll-mt-20"><SaleDone sale={sale} note={form.note} address={form.mode === "wa" ? form.address : ""} setup={setup} owner={owner} task={itemNote ? { ai, onOpen: (v) => { taskRef.current = v; } } : null} onNew={() => { reset(); toBase(); }} /></div>;
 
   const customerPanel = (
     <div className="space-y-4">
       <CustomerForm customers={customers} cust={cust} setCust={setCust} member={member} pct={pct} clearMember={() => { setMember(null); }} onChosen={(c) => chosen(c, cart.length > 0)} onScan={() => go(step, "scan")} onCode={(t) => lookup(t, cart.length > 0)} looking={looking} err={memberErr} onEnter={() => custOk && cart.length > 0 && go("pay")} />
-      <CartList cart={cart} short={short} partsOf={(id) => products.find((p) => p.id === id)?.parts ?? []} setQty={setQty} setPrice={setPrice} subtotal={subtotal} memberDisc={memberDisc} pct={pct} extra={extra} setExtra={setExtra} total={total} />
+      <CartList cart={cart} short={short} partsOf={(id) => products.find((p) => p.id === id)?.parts ?? []} setQty={setQty} setPrice={setPrice} setNote={itemNote ? setNote : undefined} subtotal={subtotal} memberDisc={memberDisc} pct={pct} extra={extra} setExtra={setExtra} total={total} />
       <button type="button" disabled={!cart.length || !custOk} onClick={() => go("pay")} className="btn-primary hidden w-full py-3 text-base disabled:opacity-50 lg:flex">Lanjut bayar {rp(total)} <ArrowRight className="h-5 w-5" /></button>
       {cart.length > 0 && !custOk && <p className="text-center text-xs font-semibold text-muted">{!cust.name.trim() ? "Isi nama pelanggan dulu." : !cust.wa ? "Isi nomor HP pelanggan dulu." : "Nomor HP belum lengkap. Contoh: 081234567890"}</p>}
     </div>
   );
   const payPanel = (
-    <Checkout total={total} items={cart.map(({ id, name, price, qty }) => ({ id, name, price, qty }))} extra={extraOk} buyer={{ customerId: cust.id ?? member?.customer_id ?? null, memberId: member?.member_id ?? null, name: cust.name.trim(), wa: cust.wa }} form={form} setForm={setForm} setup={setup} owner={owner} pockets={pockets} onEditBuyer={back} onDone={finish} />
+    <Checkout total={total} items={cart.map(({ id, name, price, qty, note }) => ({ id, name, price, qty, note }))} extra={extraOk} buyer={{ customerId: cust.id ?? member?.customer_id ?? null, memberId: member?.member_id ?? null, name: cust.name.trim(), wa: cust.wa }} form={form} setForm={setForm} setup={setup} owner={owner} pockets={pockets} onEditBuyer={back} onDone={finish} />
   );
   const at = STEPS.findIndex((x) => x.key === step);
 
@@ -265,9 +275,9 @@ export function Pos({ draftKey, shop, products, catalog, customers, pockets, ini
               const left = units.reduce((n, u) => n + Math.max(0, Number(u.stock ?? 0)), 0);
               const empty = tracked && left <= 0;
               return (
-                <button key={p.id} type="button" onClick={() => { if (kids) { setVariantOf(p.id); go(step, "variant"); } else add(p); }} className={`card relative overflow-hidden text-left transition active:scale-95 ${inCart ? "ring-2 ring-brand" : ""}`}>
-                  <div className="relative aspect-square bg-paper">
-                    {p.photos[0] ? <img src={p.photos[0]} alt="" className="h-full w-full object-cover" /> : <span className="absolute inset-0 grid place-items-center text-2xl font-extrabold text-line">{p.name.slice(0, 1).toUpperCase()}</span>}
+                <button key={p.id} type="button" onClick={() => { if (kids) { setVariantOf(p.id); go(step, "variant"); } else add(p); }} className={`card relative flex flex-col justify-start overflow-hidden text-left transition active:scale-95 ${inCart ? "ring-2 ring-brand" : ""}`}>
+                  <div className="relative aspect-square w-full overflow-hidden bg-paper">
+                    {p.photos[0] ? <img src={p.photos[0]} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <span className="absolute inset-0 grid place-items-center text-2xl font-extrabold text-line">{p.name.slice(0, 1).toUpperCase()}</span>}
                     {inCart > 0 && <span className="absolute right-1.5 top-1.5 grid h-6 min-w-6 place-items-center rounded-full bg-brand px-1.5 text-xs font-bold text-white">{qtyLabel(inCart)}</span>}
                     {tracked && (
                       <span className={`absolute bottom-1.5 left-1.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${empty ? "bg-danger text-white" : units.some(lowStock) ? "bg-gold text-heading" : "bg-white/90 text-heading"}`}>
@@ -373,7 +383,7 @@ function CustomerForm({ customers, cust, setCust, member, pct, clearMember, onCh
   );
 }
 
-function CartList(p: { cart: Line[]; short: Map<string, { name: string; stock: number }>; partsOf: (id: string) => BundlePart[]; setQty: (k: string, q: number) => void; setPrice: (k: string, n: number) => void; subtotal: number; memberDisc: number; pct: number; extra: number; setExtra: (n: number) => void; total: number }) {
+function CartList(p: { cart: Line[]; short: Map<string, { name: string; stock: number }>; partsOf: (id: string) => BundlePart[]; setQty: (k: string, q: number) => void; setPrice: (k: string, n: number) => void; /** SQL 144: catatan per barang. */ setNote?: (k: string, note: string) => void; subtotal: number; memberDisc: number; pct: number; extra: number; setExtra: (n: number) => void; total: number }) {
   const [editing, setEditing] = useState<string | null>(null);
   const [showExtra, setShowExtra] = useState(p.extra > 0);
   if (!p.cart.length) return <p className="card p-6 text-center text-sm text-muted">Belum ada barang. Ketuk barang yang dibeli dulu.</p>;
@@ -381,7 +391,7 @@ function CartList(p: { cart: Line[]; short: Map<string, { name: string; stock: n
     <section className="card overflow-hidden">
       <ul className="divide-y divide-line lg:max-h-[38dvh] lg:overflow-y-auto">
         {p.cart.map((l) => (
-          <li key={l.key} className="flex items-center gap-2 px-3 py-2.5">
+          <li key={l.key} className="flex flex-wrap items-center gap-2 px-3 py-2.5">
             <div className="min-w-0 flex-1">
               <p className="line-clamp-2 text-sm font-semibold text-heading">{l.name}</p>
               {editing === l.key ? <div className="mt-1 w-32"><MoneyInput name="p" defaultValue={l.price} onValue={(n) => p.setPrice(l.key, n)} /></div> : <button type="button" onClick={() => setEditing(l.key)} className="text-xs text-muted hover:text-brand">{rp(l.price)} · ubah harga</button>}
@@ -394,6 +404,7 @@ function CartList(p: { cart: Line[]; short: Map<string, { name: string; stock: n
               <button type="button" aria-label={`Tambah ${l.name}`} onClick={() => p.setQty(l.key, l.qty + 1)} className="grid h-9 w-9 place-items-center rounded-lg bg-paper"><Plus className="h-3.5 w-3.5" /></button>
             </div>
             <p className="w-20 text-right text-sm font-bold text-heading">{rp(l.price * l.qty)}</p>
+            {p.setNote && <div className="-mt-1 basis-full"><ItemNote name={l.name} qty={l.qty} value={l.note ?? ""} onChange={(v) => p.setNote!(l.key, v)} /></div>}
           </li>
         ))}
       </ul>

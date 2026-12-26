@@ -6,12 +6,12 @@ import { Minus, Plus, Trash2 } from "lucide-react";
 import { saveOrderItems } from "@/app/actions/shop";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
-import { partsText, type OrderItem, type ShopOrder } from "@/lib/shop";
+import { ITEM_NOTE_MAX, partsText, type OrderItem, type ShopOrder } from "@/lib/shop";
 
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
 type P = { id: string; name: string; price: number };
 
-export function OrderEditor({ order, products, locked }: { order: ShopOrder; products: P[]; locked: boolean }) {
+export function OrderEditor({ order, products, locked, notes }: { order: ShopOrder; products: P[]; locked: boolean; /** SQL 144: catatan per barang. */ notes: boolean }) {
   const [state, action] = useActionState(saveOrderItems, undefined);
   const [items, setItems] = useState<OrderItem[]>(order.items);
   const [discount, setDiscount] = useState(order.discount);
@@ -35,6 +35,7 @@ export function OrderEditor({ order, products, locked }: { order: ShopOrder; pro
             <div className="min-w-0 flex-1">
               {locked ? <p className="truncate text-sm font-semibold text-heading">{it.name}</p> : <input value={it.name} onChange={(e) => set(i, { name: e.target.value })} className="w-full bg-transparent text-sm font-semibold text-heading outline-none" />}
               {!!it.parts?.length && <p className="text-xs text-muted">Isi per paket: {partsText(it.parts)}</p>}
+              {locked ? it.note && <p className="whitespace-pre-line rounded-lg bg-gold-soft/50 px-2 py-1 text-xs text-heading">📝 {it.note}</p> : notes && <textarea value={it.note ?? ""} onChange={(e) => set(i, { note: e.target.value })} rows={Math.min(5, Math.max(1, (it.note ?? "").split("\n").length))} maxLength={ITEM_NOTE_MAX} placeholder="Catatan barang, mis. nomor 10, Budi" className="my-1 w-full rounded-lg border border-line bg-paper px-2 py-1 text-xs outline-none focus:border-gold" aria-label={`Catatan ${it.name}`} />}
               <div className="flex items-center gap-1 text-xs text-muted">
                 Rp {locked ? it.price.toLocaleString("id-ID") : <input inputMode="numeric" value={it.price ? it.price.toLocaleString("id-ID") : ""} onChange={(e) => set(i, { price: Number(e.target.value.replace(/[^\d]/g, "")) || 0 })} className="w-24 rounded border border-transparent bg-transparent px-1 outline-none focus:border-line" />}
               </div>

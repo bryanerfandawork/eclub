@@ -87,10 +87,10 @@ export function ProductManager({ products, hpp, category, ai, plus }: Props) {
             const low = units.filter((v) => v.available && lowStock(v));
             const on = picked?.includes(p.id);
             return (
-              <div key={p.id} className={`card overflow-hidden ${p.available ? "" : "opacity-60"} ${on ? "ring-2 ring-brand" : ""}`}>
-                <button type="button" onClick={() => (picked ? toggle(p.id) : open(p))} aria-pressed={picked ? !!on : undefined} className="block w-full text-left">
-                  <div className="relative aspect-square bg-paper">
-                    {p.photos[0] ? <img src={p.photos[0]} alt="" className="h-full w-full object-cover" /> : <Package className="absolute inset-0 m-auto h-8 w-8 text-line" />}
+              <div key={p.id} className={`card flex flex-col overflow-hidden ${p.available ? "" : "opacity-60"} ${on ? "ring-2 ring-brand" : ""}`}>
+                <button type="button" onClick={() => (picked ? toggle(p.id) : open(p))} aria-pressed={picked ? !!on : undefined} className="flex w-full flex-1 flex-col justify-start text-left">
+                  <div className="relative aspect-square overflow-hidden bg-paper">
+                    {p.photos[0] ? <img src={p.photos[0]} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <Package className="absolute inset-0 m-auto h-8 w-8 text-line" />}
                     {!!p.bundle?.length && <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold text-white"><Gift className="h-3 w-3" />Paket</span>}
                     {p.featured && <span className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold text-heading"><Star className="h-3 w-3" />Unggulan</span>}
                     {picked && <span className={`absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full border-2 border-white ${on ? "bg-brand text-white" : "bg-black/30"}`}>{on && <Check className="h-4 w-4" />}</span>}

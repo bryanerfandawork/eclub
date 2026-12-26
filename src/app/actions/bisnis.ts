@@ -64,7 +64,7 @@ export async function findPosMember(text: string): Promise<{ member?: PosMember;
   };
 }
 
-export type CartLine = { id: string | null; name: string; price: number; qty: number };
+export type CartLine = { id: string | null; name: string; price: number; qty: number; /** Catatan per barang (SQL 144). */ note?: string };
 /** Belanja stok: stok bertambah, modal rata-rata diperbarui, uang keluar dicatat sebagai "Bahan baku & stok". */
 export async function restock(input: { items: { id: string; qty: number; cost: number }[]; pocketId?: string | null; note?: string; date?: string }): Promise<{ error?: string; message?: string }> {
   if (isDemoMode) return { error: DEMO };

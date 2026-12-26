@@ -5,9 +5,11 @@ import { BadgeCheck, CheckCircle2, ChevronLeft, ChevronRight, Loader2, Minus, Pa
 import { checkMemberCode, placeOrder } from "@/app/actions/shop";
 import { Turnstile } from "@/components/turnstile";
 import { track } from "./shop-extras";
+import { ProductCard } from "@/components/shop/product-card";
 import { VariantPicker } from "@/components/shop/variant-picker";
 import { fromPrice } from "@/lib/variants";
 import { bundleSaving, isBundle } from "@/lib/bundles";
+import { ItemNote } from "@/components/shop/item-note";
 import { TIER_LABEL, orderWaText, partsText, pctLabel, priceAfter, qtyLabel, type ShopProduct } from "@/lib/shop";
 
 type ShopInfo = { id: string; slug: string; name: string; whatsapp: string | null; accent: string; published: boolean };
@@ -15,7 +17,7 @@ type ShopInfo = { id: string; slug: string; name: string; whatsapp: string | nul
 const maxOf = (p: ShopProduct) => (isBundle(p) && p.track_stock ? Number(p.stock ?? 0) : 999);
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
 
-export function ShopFront({ shop, products, disc, tier, buyer, isOwner, closed }: { shop: ShopInfo; products: ShopProduct[]; disc: number; tier: string | null; buyer: { name: string; wa: string }; isOwner: boolean; /** Pesan bila toko sedang tutup (SQL 133). */ closed?: string | null }) {
+export function ShopFront({ shop, products, disc, tier, buyer, isOwner, closed, itemNote }: { shop: ShopInfo; products: ShopProduct[]; disc: number; tier: string | null; buyer: { name: string; wa: string }; isOwner: boolean; /** Pesan bila toko sedang tutup (SQL 133). */ closed?: string | null; /** SQL 144: catatan per barang. */ itemNote?: boolean }) {
   const [cart, setCart] = useState<Record<string, number>>({});
   const [view, setView] = useState<ShopProduct | null>(null);
   const [checkout, setCheckout] = useState(false);
@@ -75,44 +77,43 @@ export function ShopFront({ shop, products, disc, tier, buyer, isOwner, closed }
       ) : (
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4">
           {list.map((p) => {
-            const after = priceAfter(p.price, disc);
-            const strike = disc > 0 ? p.price : p.compare_price && p.compare_price > p.price ? p.compare_price : null;
+            const sold = maxOf(p) <= 0;
+            const saving = bundleSaving(p);
+            const varian = p.options?.[0]?.name ?? "varian";
+            const kids = p.has_variants ? (p.variants ?? []).filter((v) => v.available) : [];
+            const picked = kids.reduce((s, v) => s + (cart[v.id] ?? 0), 0);
+            const btn = "btn h-10 w-full px-2 py-0 text-[13px]";
             return (
-              <div key={p.id} className="group card overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lift">
-                <button type="button" onClick={() => setView(p)} className="block w-full text-left">
-                  <div className="relative aspect-square overflow-hidden bg-paper">
-                    {p.photos[0] ? <img src={p.photos[0]} alt={p.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /> : <Package className="absolute inset-0 m-auto h-10 w-10 text-line" />}
-                    {disc > 0 && <span className="absolute left-2 top-2 rounded-full bg-success px-2 py-0.5 text-[10px] font-bold text-white">-{pctLabel(disc)} member</span>}
-                    {maxOf(p) <= 0 && <span className="absolute inset-x-0 bottom-0 bg-black/60 py-1 text-center text-[11px] font-bold text-white">Habis</span>}
-                    {maxOf(p) > 0 && bundleSaving(p) > 0 && <span className="absolute bottom-2 left-2 rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold text-white">Hemat {rp(bundleSaving(p))}</span>}
-                    {p.featured && disc === 0 && <span className="absolute left-2 top-2 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold text-heading">Unggulan</span>}
-                  </div>
-                  <div className="p-3">
-                    <p className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold text-heading">{p.name}</p>
-                    {!!p.parts?.length && <p className="mt-0.5 line-clamp-2 text-[11px] text-muted">Isi: {partsText(p.parts)}</p>}
-                    <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
-                      <span className="font-extrabold" style={{ color: shop.accent }}>{fromPrice(p)}{rp(after)}</span>
-                      {strike && <span className="text-xs text-muted line-through">{rp(strike)}</span>}
-                      {p.unit && <span className="text-[11px] text-muted">/{p.unit}</span>}
-                    </div>
-                  </div>
-                </button>
-                <div className="px-3 pb-3">
-                  {p.has_variants ? (
-                    <button type="button" onClick={() => setView(p)} className="btn w-full py-2 text-white" style={{ background: shop.accent }}>{(() => { const n = (p.variants ?? []).reduce((s, v) => s + (cart[v.id] ?? 0), 0); return n ? `${n} dipilih` : `Pilih ${(p.options?.[0]?.name ?? "varian").toLowerCase()}`; })()}</button>
-                  ) : maxOf(p) <= 0 ? (
-                    <button type="button" disabled className="btn w-full bg-paper py-2 text-muted">Habis</button>
+              <ProductCard
+                key={p.id}
+                name={p.name}
+                photo={p.photos[0]}
+                icon={<Package className="h-10 w-10" />}
+                price={priceAfter(p.price, disc)}
+                strike={disc > 0 ? p.price : p.compare_price}
+                from={!!fromPrice(p)}
+                unit={p.unit}
+                color={shop.accent}
+                soldOut={sold}
+                onOpen={() => setView(p)}
+                badge={disc > 0 ? <span className="absolute left-2 top-2 rounded-full bg-success px-2 py-0.5 text-[10px] font-bold text-white">Member -{pctLabel(disc)}</span> : p.featured ? <span className="absolute left-2 top-2 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold text-heading">Unggulan</span> : null}
+                info={saving > 0 ? <b className="text-success">Paket hemat {rp(saving)}</b> : p.parts?.length ? `Isi: ${partsText(p.parts)}` : p.has_variants ? `${kids.length} pilihan` : null}
+                footer={
+                  p.has_variants ? (
+                    <button type="button" onClick={() => setView(p)} className={`${btn} text-white`} style={{ background: shop.accent }}><span className="truncate">{picked ? `${picked} dipilih` : `Pilih ${varian.toLowerCase()}`}</span></button>
+                  ) : sold ? (
+                    <button type="button" disabled className={`${btn} bg-paper text-muted`}>Habis</button>
                   ) : cart[p.id] ? (
-                    <div className="flex items-center justify-between rounded-full border border-line">
+                    <div className="flex h-10 items-center justify-between rounded-xl border border-line">
                       <button type="button" onClick={() => add(p.id, -1)} className="grid h-9 w-9 place-items-center" aria-label="Kurangi"><Minus className="h-4 w-4" /></button>
                       <span className="text-sm font-bold">{cart[p.id]}</span>
                       <button type="button" disabled={cart[p.id] >= maxOf(p)} onClick={() => add(p.id)} className="grid h-9 w-9 place-items-center disabled:opacity-30" aria-label="Tambah"><Plus className="h-4 w-4" /></button>
                     </div>
                   ) : (
-                    <button type="button" onClick={() => add(p.id)} className="btn w-full py-2 text-white" style={{ background: shop.accent }}><Plus className="h-4 w-4" /> Pesan</button>
-                  )}
-                </div>
-              </div>
+                    <button type="button" onClick={() => add(p.id)} className={`${btn} text-white`} style={{ background: shop.accent }}><Plus className="h-4 w-4" /> Pesan</button>
+                  )
+                }
+              />
             );
           })}
         </div>
@@ -132,7 +133,7 @@ export function ShopFront({ shop, products, disc, tier, buyer, isOwner, closed }
       )}
 
       {view && <ProductSheet p={view} disc={disc} accent={shop.accent} qtyOf={(id) => cart[id] ?? 0} onAdd={(id, n) => add(id, n)} onClose={() => setView(null)} onCheckout={() => { setView(null); setCheckout(true); }} />}
-      {checkout && <Checkout shop={shop} lines={lines} sub={sub} disc={disc} tier={tier} buyer={buyer} isOwner={isOwner} closed={closed} onAdd={add} onClose={() => setCheckout(false)} onDone={() => setCart({})} />}
+      {checkout && <Checkout shop={shop} lines={lines} sub={sub} disc={disc} tier={tier} buyer={buyer} isOwner={isOwner} closed={closed} itemNote={itemNote} onAdd={add} onClose={() => setCheckout(false)} onDone={() => setCart({})} />}
     </>
   );
 }
@@ -146,7 +147,7 @@ function ProductSheet({ p, disc, accent, qtyOf, onAdd, onClose, onCheckout }: { 
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center" onClick={onClose}>
       <div onClick={(e) => e.stopPropagation()} className="max-h-[94dvh] w-full max-w-lg animate-rise overflow-y-auto rounded-t-3xl bg-white sm:rounded-3xl">
         <div className="relative aspect-square bg-paper">
-          {photos[i] ? <img src={photos[i]} alt={p.name} className="h-full w-full object-cover" /> : <Package className="absolute inset-0 m-auto h-14 w-14 text-line" />}
+          {photos[i] ? <img src={photos[i]} alt={p.name} className="absolute inset-0 h-full w-full object-cover" /> : <Package className="absolute inset-0 m-auto h-14 w-14 text-line" />}
           <button type="button" onClick={onClose} className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/90 shadow" aria-label="Tutup"><X className="h-5 w-5" /></button>
           {photos.length > 1 && (
             <>
@@ -157,7 +158,7 @@ function ProductSheet({ p, disc, accent, qtyOf, onAdd, onClose, onCheckout }: { 
           )}
         </div>
         <div className="p-5">
-          <h3 className="text-xl font-bold text-heading">{p.name}</h3>
+          <h3 className="break-words text-xl font-bold text-heading">{p.name}</h3>
           <div className="mt-1 flex items-baseline gap-2">
             <span className="text-2xl font-extrabold" style={{ color: accent }}>{fromPrice(p)}{rp(priceAfter(p.price, disc))}</span>
             {disc > 0 ? <span className="text-sm text-muted line-through">{rp(p.price)}</span> : p.compare_price && p.compare_price > p.price ? <span className="text-sm text-muted line-through">{rp(p.compare_price)}</span> : null}
@@ -187,11 +188,12 @@ function ProductSheet({ p, disc, accent, qtyOf, onAdd, onClose, onCheckout }: { 
   );
 }
 
-function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, closed, onAdd, onClose, onDone }: { shop: ShopInfo; lines: { p: ShopProduct; qty: number }[]; sub: number; disc: number; tier: string | null; buyer: { name: string; wa: string }; isOwner: boolean; closed?: string | null; onAdd: (id: string, n: number) => void; onClose: () => void; onDone: () => void }) {
+function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, closed, itemNote, onAdd, onClose, onDone }: { shop: ShopInfo; lines: { p: ShopProduct; qty: number }[]; sub: number; disc: number; tier: string | null; buyer: { name: string; wa: string }; isOwner: boolean; closed?: string | null; itemNote?: boolean; onAdd: (id: string, n: number) => void; onClose: () => void; onDone: () => void }) {
   const [name, setName] = useState(buyer.name);
   const [wa, setWa] = useState(buyer.wa);
   const [address, setAddress] = useState("");
   const [note, setNote] = useState("");
+  const [itemNotes, setItemNotes] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [done, setDone] = useState<{ code: string; url: string } | null>(null);
@@ -228,11 +230,11 @@ function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, closed, onAdd,
     try {
       localStorage.setItem("eclub_buyer", JSON.stringify({ name, wa, address }));
     } catch {}
-    const r = await placeOrder({ shopId: shop.id, items: lines.map((l) => ({ id: l.p.id, qty: l.qty })), name, wa, address, note, code: applied?.code, captcha });
+    const r = await placeOrder({ shopId: shop.id, items: lines.map((l) => ({ id: l.p.id, qty: l.qty, note: itemNotes[l.p.id] })), name, wa, address, note, code: applied?.code, captcha });
     setBusy(false);
     setTries((n) => n + 1);
     if (r.error || !r.code) return setErr(r.error ?? "Gagal membuat pesanan.");
-    const text = orderWaText({ code: r.code, shop: shop.name, name, items: lines.map((l) => ({ id: l.p.id, name: l.p.name, price: l.p.price, qty: l.qty, parts: l.p.parts })), subtotal: r.subtotal ?? sub, discount: r.discount ?? 0, pct: r.pct ?? 0, total: r.total ?? sub, address, note, memberNo: r.memberNo, tier: r.tier, promo: applied?.code ?? null, promoName: r.codeName ?? null });
+    const text = orderWaText({ code: r.code, shop: shop.name, name, items: lines.map((l) => ({ id: l.p.id, name: l.p.name, price: l.p.price, qty: l.qty, parts: l.p.parts, note: itemNotes[l.p.id] })), subtotal: r.subtotal ?? sub, discount: r.discount ?? 0, pct: r.pct ?? 0, total: r.total ?? sub, address, note, memberNo: r.memberNo, tier: r.tier, promo: applied?.code ?? null, promoName: r.codeName ?? null });
     const url = `https://wa.me/${shop.whatsapp}?text=${encodeURIComponent(text)}`;
     setDone({ code: r.code, url });
     onDone();
@@ -258,7 +260,7 @@ function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, closed, onAdd,
             </div>
             <ul className="divide-y divide-line rounded-2xl border border-line">
               {lines.map(({ p, qty }) => (
-                <li key={p.id} className="flex items-center gap-3 p-3">
+                <li key={p.id} className="flex flex-wrap items-center gap-3 p-3">
                   <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-paper">{p.photos[0] && <img src={p.photos[0]} alt="" className="h-full w-full object-cover" />}</div>
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 text-sm font-semibold text-heading">{p.name}</p>
@@ -270,6 +272,7 @@ function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, closed, onAdd,
                     <span className="w-6 text-center text-sm font-bold">{qty}</span>
                     <button type="button" disabled={qty >= maxOf(p)} onClick={() => onAdd(p.id, 1)} className="grid h-8 w-8 place-items-center disabled:opacity-30"><Plus className="h-3.5 w-3.5" /></button>
                   </div>
+                  {itemNote && <div className="-mt-1 basis-full"><ItemNote name={p.name} qty={qty} value={itemNotes[p.id] ?? ""} onChange={(v) => setItemNotes((o) => ({ ...o, [p.id]: v }))} /></div>}
                 </li>
               ))}
             </ul>

@@ -1,14 +1,18 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, BadgeCheck, ClipboardList, MapPin, MessageCircle, Star, Wallet } from "lucide-react";
+import { ArrowLeft, BadgeCheck, MapPin, MessageCircle, Star, Wallet } from "lucide-react";
 import { canShop, getMyShop, getOrder } from "@/lib/shop-server";
 import { SITE } from "@/lib/share";
 import { CopyButton } from "@/components/agenda/copy-button";
 import { NoAccess } from "@/components/shop/no-access";
 import { shopOptions } from "@/lib/shop-options";
 import { STATUS, STATUS_FLOW, TIER_LABEL, normWa, reviewPath } from "@/lib/shop";
-import { rupiah, todayJakarta } from "@/lib/format";
-import { deleteOrder, orderToTask, setOrderStatus } from "@/app/actions/shop";
+import { rupiah, tanggalPendek, todayJakarta } from "@/lib/format";
+import { OrderTask } from "@/components/shop/order-task";
+import { getOrderTasks } from "@/lib/order-task-server";
+import { aiConfigured } from "@/lib/ai";
+import { getLimit } from "@/lib/plans";
+import { deleteOrder, setOrderStatus } from "@/app/actions/shop";
 import { OrderEditor } from "./order-editor";
 import { ChangeOrder, RequestCard } from "@/components/shop/order-change";
 import { getMe } from "@/lib/me";
@@ -29,7 +33,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   // Operator (SQL 098): kantong pemilik tidak ditampilkan; uang masuk ke buku usaha pilihan pemilik.
   const opts = access.owner ? await shopOptions() : { pockets: [{ id: "bisnis", label: "Buku usaha pemilik" }] };
   const done = order.status === "done";
-  const [debt, pm, pays, requests, me] = await Promise.all([done ? getOrderDebt(order.id) : null, getPayMethods(shop.id), getOrderPays(order.id), getOrderRequests({ orderId: order.id }), getMe()]);
+  const [debt, pm, pays, requests, me, tasks, aiLimit] = await Promise.all([done ? getOrderDebt(order.id) : null, getPayMethods(shop.id), getOrderPays(order.id), getOrderRequests({ orderId: order.id }), getMe(), getOrderTasks(order.id), aiConfigured() ? getLimit("ai_messages") : 0]);
   const methods = pm ?? [];
   // Atasan: pemilik, atau peran Atasan yang bukan kasir transaksi ini (SQL 136).
   const boss = access.owner || (canShop(access, "acc") && order.cashier_id !== me.user?.id);
@@ -39,7 +43,9 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const left = debt?.value ?? 0;
   const owed = Number(debt?.principal ?? 0);
   const wa = normWa(order.buyer_wa);
-  const waText = `Halo ${order.buyer_name}, terima kasih sudah memesan di ${shop.name} 🙏\nPesanan #${order.code} (total ${rupiah(order.total)}) sedang kami ${order.status === "sent" ? "kirim" : "proses"}.`;
+  // Semua tugasnya sudah selesai: pesannya langsung mengabari bahwa pesanan siap (SQL 144).
+  const worked = !!tasks?.length && tasks.every((x) => x.status === "done");
+  const waText = `Halo ${order.buyer_name}, terima kasih sudah memesan di ${shop.name} 🙏\nPesanan #${order.code} (total ${rupiah(order.total)}) ${worked && order.status !== "sent" ? `sudah selesai dan siap ${order.buyer_address ? "dikirim" : "diambil"}` : `sedang kami ${order.status === "sent" ? "kirim" : "proses"}`}.`;
   // Link ulasan (SQL 133): hanya pesanan selesai di etalase yang tayang.
   const reviewUrl = done && shop.published && shop.profile !== undefined ? `${SITE}${reviewPath(shop.slug, order.code)}` : null;
   const askText = `Halo ${order.buyer_name}, terima kasih sudah belanja di ${shop.name} 🙏\nBoleh minta waktu sebentar untuk memberi bintang? ${reviewUrl}`;
@@ -70,15 +76,26 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             {order.note && <p className="mt-2 rounded-xl bg-paper p-3 text-sm text-ink">“{order.note}”</p>}
             <div className="mt-4 flex flex-wrap gap-2">
               {wa && <a href={`https://wa.me/${wa}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener noreferrer" className="btn text-white" style={{ background: "#25D366" }}><MessageCircle className="h-4 w-4" /> Chat pembeli</a>}
-              {shop.workspace_id && !done && (
-                <form action={orderToTask}>
-                  <input type="hidden" name="id" value={order.id} />
-                  <button className="btn-ghost"><ClipboardList className="h-4 w-4" /> Jadikan tugas di Aktivitas</button>
-                </form>
-              )}
+              {tasks && cashier && order.status !== "cancel" && <OrderTask order={{ id: order.id, code: order.code, name: order.buyer_name, items: order.items, note: order.note, address: order.buyer_address }} ai={!aiConfigured() ? "off" : aiLimit === 0 ? "locked" : "on"} className="btn-ghost" />}
             </div>
+            {!!tasks?.length && (
+              <ul className="mt-3 divide-y divide-line rounded-xl border border-line text-sm">
+                {tasks.map((x) => {
+                  const late = x.status === "open" && x.due_date && x.due_date < todayJakarta();
+                  return (
+                    <li key={x.task_id} className="flex items-center gap-3 px-3 py-2.5">
+                      <span className="min-w-0 flex-1">
+                        {x.member ? <Link href={`/tim/${x.workspace_id}/tugas/${x.task_id}`} className="block truncate font-semibold text-brand">{x.title}</Link> : <span className="block truncate font-semibold text-heading">{x.title}</span>}
+                        <span className="block text-xs text-muted">{[x.ws_name, x.who, x.due_date ? `deadline ${tanggalPendek(x.due_date)}` : "", x.total ? `${x.done}/${x.total} poin` : ""].filter(Boolean).join(" · ")}</span>
+                      </span>
+                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${x.status === "done" ? "bg-success/10 text-success" : late ? "bg-danger/10 text-danger" : "bg-gold-soft text-heading"}`}>{x.status === "done" ? "Selesai" : x.status === "closed" ? "Dibatalkan" : x.status === "review" ? "Menunggu ACC" : late ? "Terlambat" : "Dikerjakan"}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </section>
-          <OrderEditor order={order} products={products.map((p) => ({ id: p.id, name: p.name, price: p.price }))} locked={done} />
+          <OrderEditor order={order} products={products.map((p) => ({ id: p.id, name: p.name, price: p.price }))} locked={done} notes={!!tasks} />
         </div>
         <div className="space-y-5">
           {!done && order.status !== "cancel" && (

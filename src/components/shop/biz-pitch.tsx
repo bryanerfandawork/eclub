@@ -25,6 +25,26 @@ function VariantSample() {
   );
 }
 
+/** Contoh pesanan yang langsung jadi tugas tim (SQL 144). Bukan data sungguhan. */
+function OrderTaskSample() {
+  return (
+    <div className="card mt-4 p-4 text-sm">
+      <p className="text-xs font-semibold text-muted">Contoh pesanan jadi tugas</p>
+      <div className="mt-2 rounded-xl bg-paper p-3">
+        <b className="text-heading">3x Jersey latihan M</b>
+        <p className="text-xs text-muted">📝 Nomor 10 Budi, Nomor 7 Andi, Nomor 1 Joko</p>
+      </div>
+      <p className="my-1.5 text-center text-xs font-semibold text-brand">↓ Lunas, lalu Tambahkan ke Aktivitas</p>
+      <div className="rounded-xl border border-gold/50 bg-gold-soft/30 p-3">
+        <b className="text-heading">Jersey latihan M · Budi</b>
+        <p className="text-xs text-muted">Produksi Jersey · Kartu Sablon · Rina · deadline Jumat</p>
+        <ul className="mt-1.5 space-y-0.5 text-xs text-heading"><li>☐ Jersey latihan M: Nomor 10 Budi</li><li>☐ Jersey latihan M: Nomor 7 Andi</li><li>☐ Jersey latihan M: Nomor 1 Joko</li></ul>
+      </div>
+      <p className="mt-2 text-xs text-muted">Pekerjaan selesai? Kasir langsung dikabari supaya bisa menghubungi pelanggan.</p>
+    </div>
+  );
+}
+
 /** Ajakan untuk member gratis: Bisnisku (bisnis terhubung penuh) khusus Plus & Pro AI. */
 export function BizPitch() {
   return (
@@ -35,6 +55,7 @@ export function BizPitch() {
         points={[
           "Produk dengan ukuran, warna, atau rasa, stoknya dihitung per varian. Unggah puluhan produk sekaligus dari foto",
           "Paket hemat dari beberapa produk: stok, modal, dan untungnya terhitung sendiri dari isinya",
+          "Pesanan jadi tugas tim: nama & nomor jersey dicatat per barang, lalu masuk ke Aktivitas lengkap dengan petugas dan deadline",
           "Etalase online + Kasir di HP, uang langsung masuk Keuangan",
           "Semua transaksi terekam. Kasir mau ubah atau batal harus Anda ACC dulu",
           "Shift tim: siapa bertugas, jam berapa, jualan berapa, dan uang lacinya pas atau tidak. Tim cukup akun gratis",
@@ -48,6 +69,7 @@ export function BizPitch() {
         ]}
       />
       <VariantSample />
+      <OrderTaskSample />
       <div className="mt-4"><BundleSample /></div>
       <Link href="/bisnis/alur" className="card mt-4 flex items-center gap-3 p-4 text-sm hover:border-brand/40">
         <Network className="h-6 w-6 shrink-0 text-gold" />

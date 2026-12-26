@@ -8,7 +8,7 @@ import { askChange, decideChange } from "@/app/actions/pos";
 import { MoneyInput } from "@/components/money-input";
 import { PayFields, type PayDraft, type PayValue } from "@/components/shop/pay-fields";
 import { toast } from "@/components/toast";
-import { qtyLabel, type OrderItem } from "@/lib/shop";
+import { ITEM_NOTE_MAX, qtyLabel, type OrderItem } from "@/lib/shop";
 import type { PayMethod } from "@/lib/shift";
 import type { OrderRequest, OrderSnap } from "@/lib/shift-server";
 
@@ -34,7 +34,7 @@ export function ChangeOrder({ id, items: start0, extra: extra0, pct, pays, metho
   const send = () =>
     start(async () => {
       setErr("");
-      const r = await askChange(id, { kind: kind!, reason, items: items.map((i) => ({ id: i.id || null, name: i.name, price: i.price, qty: i.qty })), extra, pays: total > 0 ? pay?.pays ?? [] : [] });
+      const r = await askChange(id, { kind: kind!, reason, items: items.map((i) => ({ id: i.id || null, name: i.name, price: i.price, qty: i.qty, note: i.note })), extra, pays: total > 0 ? pay?.pays ?? [] : [] });
       if (r.error) return setErr(r.error);
       toast(r.status === "approved" ? "Sudah dibetulkan. Stok dan uangnya ikut berubah ✓" : "Terkirim. Menunggu ACC atasan ✓");
       setKind(null);
@@ -64,6 +64,7 @@ export function ChangeOrder({ id, items: start0, extra: extra0, pct, pays, metho
                   <b className="w-7 text-center text-sm">{qtyLabel(i.qty)}</b>
                   <button type="button" aria-label={`Tambah ${i.name}`} onClick={() => set(k, { qty: i.qty + 1 })} className="grid h-8 w-8 place-items-center rounded-lg bg-paper"><Plus className="h-3.5 w-3.5" /></button>
                 </div>
+                {i.note !== undefined && <textarea value={i.note} onChange={(e) => set(k, { note: e.target.value })} rows={Math.min(4, Math.max(1, i.note.split("\n").length))} maxLength={ITEM_NOTE_MAX} className="input text-sm" placeholder="Catatan" aria-label={`Catatan ${i.name}`} />}
                 <MoneyInput name={`price_${k}`} defaultValue={i.price} onValue={(n) => set(k, { price: n })} />
               </li>
             ))}

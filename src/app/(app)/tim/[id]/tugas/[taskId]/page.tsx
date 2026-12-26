@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getTaskProduction } from "@/lib/biz-connect-server";
+import { getTaskOrders } from "@/lib/order-task-server";
 import { FinishProductionForm } from "@/components/biz/production-forms";
 import { qtyText } from "@/lib/biz-connect";
 import { getAgendaAllowance } from "@/lib/agenda";
@@ -67,7 +68,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
   // Kecepatan (14 Des): semua data tambahan diambil bersamaan, bukan satu per satu.
   const manage0 = canManage(role);
   const canAct0 = manage0 || onTask(t, me);
-  const [money, moneyAll, tplsRaw, canAccRaw, accTask, logs, agendaLeft, prod, fuMode, followups, unMode, reports, unQueue, ptMode, nextRun] = await Promise.all([
+  const [money, moneyAll, tplsRaw, canAccRaw, accTask, logs, agendaLeft, prod, fromOrders, fuMode, followups, unMode, reports, unQueue, ptMode, nextRun] = await Promise.all([
     getWsMoney(id),
     getTaskMoney(t.id),
     canAct0 && taskItems ? getTemplates(id, "checklist") : Promise.resolve(null),
@@ -76,6 +77,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
     getTaskLogs(t.id),
     t.status === "open" && !t.archived ? getAgendaAllowance().then((a) => a.left) : Promise.resolve(0),
     getTaskProduction(t.id),
+    getTaskOrders(t.id),
     followupMode(ws),
     getTaskFollowups(t.id),
     unfinishedMode(ws),
@@ -281,6 +283,16 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
             </div>
             <h1 className={`mt-3 text-xl font-bold text-heading lg:text-2xl ${t.status === "done" || t.status === "closed" ? "line-through decoration-2 opacity-70" : ""}`}>{t.title}</h1>
             {t.description && <p className="mt-2 text-[15px] leading-relaxed whitespace-pre-line text-ink">{t.description}</p>}
+            {fromOrders.length > 0 && (
+              <p className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
+                <span className="text-muted">🧾 Dari pesanan</span>
+                {fromOrders.map((o) => {
+                  const text = `#${o.code} ${o.buyer_name}${o.status === "cancel" ? " · dibatalkan" : ""}`;
+                  const cls = `rounded-full px-2.5 py-1 font-semibold ${o.status === "cancel" ? "bg-danger/10 text-danger" : "bg-paper text-heading"}`;
+                  return o.can_open ? <a key={o.order_id} href={`/api/bisnis/pilih?id=${o.shop_id}&ke=pesanan-${o.order_id}`} className={cls}>{text} ›</a> : <span key={o.order_id} className={cls}>{text}</span>;
+                })}
+              </p>
+            )}
             <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
               <div>
                 <dt className="text-xs text-muted">Dikerjakan oleh</dt>

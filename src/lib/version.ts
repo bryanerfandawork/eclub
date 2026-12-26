@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.57.3";
+export const APP_VERSION = "0.58.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,28 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.58.0",
+    date: "2026-12-26",
+    title: "Pesanan langsung jadi tugas tim",
+    points: [
+      "Catatan bisa ditulis per barang, misalnya nama dan nomor jersey. Di Kasir maupun toko online.",
+      "Setelah dibayar, pilih Selesai atau Tambahkan ke Aktivitas. Isi pesanan langsung jadi poin tugas.",
+      "Pilih kartu, petugas, dan deadline. Poin bisa diambil dari template. Setelah disimpan, Anda kembali ke Kasir.",
+      "Status tugas terlihat di halaman Pesanan. Pekerjaan selesai, kasir dikabari.",
+      "Pro AI: langkah kerja disusun dari isi pesanan.",
+    ],
+  },
+  {
+    version: "0.57.4",
+    date: "2026-12-26",
+    title: "Katalog toko lebih rapi",
+    points: [
+      "Kartu produk di toko dan Etalase sekarang sejajar seperti di marketplace, sepanjang apa pun nama produknya.",
+      "Foto produk selalu kotak, walau ukuran foto aslinya berbeda.",
+      "Harga coret tampil bersama persen potongannya.",
+    ],
+  },
   {
     version: "0.57.3",
     date: "2026-12-26",

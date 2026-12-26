@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { CalendarClock, Settings } from "lucide-react";
 import { BizPitch } from "@/components/shop/biz-pitch";
 import { NeedSql } from "@/components/shop/need-sql";
-import { getAccount, isAdmin } from "@/lib/plans";
+import { getAccount, getLimit, isAdmin } from "@/lib/plans";
 import { bizV2Ready, canShop, getCustomers, getMyShop } from "@/lib/shop-server";
 import { SITE } from "@/lib/share";
 import { NoAccess } from "@/components/shop/no-access";
@@ -13,6 +13,8 @@ import { getMyShift, getPayMethods, getUnrecorded } from "@/lib/shift-server";
 import { clockAt } from "@/lib/shift";
 import { shopZone } from "@/lib/shop-profile";
 import { Unrecorded } from "@/components/shop/unrecorded";
+import { orderTasksReady } from "@/lib/order-task-server";
+import { aiConfigured } from "@/lib/ai";
 import { getMe } from "@/lib/me";
 import { receiptShop } from "@/lib/receipt";
 import { Pos } from "./pos";
@@ -25,7 +27,7 @@ export default async function KasirPage({ searchParams }: { searchParams: Promis
   if (!shop) redirect("/bisnis");
   if (access.owner ? !(account.plan === "plus" || isAdmin(account.role)) : !canShop(access, "kasir")) return access.owner ? <BizPitch /> : <NoAccess what="Kasir" />;
   if (!(await bizV2Ready())) return <NeedSql n="057" />;
-  const [customers, pockets, books, methods, my, me, unrecorded] = await Promise.all([getCustomers(300), access.owner ? getPockets() : Promise.resolve([]), access.owner ? getBooks() : Promise.resolve([]), getPayMethods(shop.id), getMyShift(), getMe(), access.owner ? getUnrecorded(shop.id) : null]);
+  const [customers, pockets, books, methods, my, me, unrecorded, itemNote, aiLimit] = await Promise.all([getCustomers(300), access.owner ? getPockets() : Promise.resolve([]), access.owner ? getBooks() : Promise.resolve([]), getPayMethods(shop.id), getMyShift(), getMe(), access.owner ? getUnrecorded(shop.id) : null, orderTasksReady(), aiConfigured() ? getLimit("ai_messages") : 0]);
   if (!methods) return <NeedSql n="135" />;
   const bookName = (id?: string | null) => (id ? books.find((b) => b.id === id)?.name ?? "Buku" : "Pribadi");
   const opts = pockets
@@ -76,6 +78,8 @@ export default async function KasirPage({ searchParams }: { searchParams: Promis
         pockets={opts}
         initialMember={sp.m}
         owner={access.owner}
+        itemNote={itemNote}
+        ai={!aiConfigured() ? "off" : aiLimit === 0 ? "locked" : "on"}
       />}
       <p className="mt-6 text-center text-xs text-muted print:hidden">Semua penjualan otomatis tercatat di Keuangan. Salah input? <Link href="/bisnis/pesanan?s=done" className="font-semibold text-brand">Buka transaksinya</Link>.</p>
     </>

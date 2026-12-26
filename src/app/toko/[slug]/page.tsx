@@ -10,6 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isDemoMode } from "@/lib/supabase/config";
 import { categoryInfo, discFor, maxDisc, pctLabel, themeOf } from "@/lib/shop";
 import { SITE } from "@/lib/share";
+import { orderTasksReady } from "@/lib/order-task-server";
 import { ShopFront } from "./shop-front";
 import { safeHref } from "@/lib/safe-path";
 import { hideReview } from "@/app/actions/shop-profile";
@@ -35,7 +36,7 @@ export default async function TokoPublic({ params, searchParams }: { params: Pro
   const data = await getShopBySlug(slug);
   if (!data) notFound();
   const { shop, products } = data;
-  const [me, account, allPosts, reviews, ratings] = await Promise.all([getMe(), getAccount(), getShopPosts(shop.id, 30), getShopReviews(shop.id, 30), getRatings([shop.id])]);
+  const [me, account, allPosts, reviews, ratings, itemNote] = await Promise.all([getMe(), getAccount(), getShopPosts(shop.id, 30), getShopReviews(shop.id, 30), getRatings([shop.id]), orderTasksReady()]);
   const isOwner = me.user?.id === shop.owner_id;
   if (!isDemoMode && !isOwner) {
     const supabase = await createClient();
@@ -162,6 +163,7 @@ export default async function TokoPublic({ params, searchParams }: { params: Pro
           tier={tier}
           buyer={{ name: me.row?.full_name ?? "", wa: me.row?.whatsapp ?? "" }}
           isOwner={isOwner}
+          itemNote={itemNote}
           closed={st?.open === false ? (st.next ? `Toko sedang tutup, buka ${st.next}.` : "Toko sedang tutup sementara.") : null}
         />
 

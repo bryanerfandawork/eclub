@@ -858,3 +858,10 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - `shop_orders.items[].parts` hanya diisi trigger `shop_order_bundle`; kiriman dari HP diabaikan. Pesanan lama tetap memakai isi saat dipesan. `shop_stock_out` di SQL 143 menggantikan versi 098: salin dari 143 bila diubah lagi.
 - Isi yang dihapus atau dijadikan bervarian membuat paket berhenti dijual sampai diperbarui (`bundleBroken`).
 - Next SQL = 144.
+
+## Pesanan jadi tugas Aktivitas (26 Des 2026, v0.58.0, SQL 144_pesanan_jadi_tugas)
+- Catatan per barang = `items[].note`, satu baris satu barang (`noteLines`). `pos_sale`, `shop_place_order`, dan `shop_order_apply` di SQL 144 menggantikan versi 136/057: salin dari 144 bila diubah lagi. Kode yang menyusun ulang `items` wajib membawa `note`.
+- Hubungan pesanan dan tugas ada di `shop_order_tasks`, hanya ditulis lewat `shop_order_task_add` (kode `ref` mencegah tugas dobel). Tugasnya tetap `ws_tasks` biasa, jadi ACC, bukti, dan laporan berlaku seperti biasa.
+- Hak: `shop_task_ws_ok` = Pengelola Aktivitas itu, atau kasir bisnis yang Aktivitasnya dihubungkan pemilik di /bisnis/terhubung. Kasir bukan anggota tidak boleh melihat tugas internal, hanya tugas yang berasal dari pesanan bisnis itu.
+- Detail tugas tidak memuat harga atau nomor HP pelanggan.
+- `orderTasksReady()` menyembunyikan catatan per barang dan tombolnya sebelum SQL 144 dijalankan. Next SQL = 145.

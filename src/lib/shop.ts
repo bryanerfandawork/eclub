@@ -88,7 +88,7 @@ export type ShopProduct = {
 };
 export type BundlePart = { id: string; name: string; qty: number };
 
-export type OrderItem = { id: string; name: string; price: number; qty: number; cost?: number; /** Isi paket saat dipesan (SQL 143), diisi database. */ parts?: BundlePart[] };
+export type OrderItem = { id: string; name: string; price: number; qty: number; cost?: number; /** Catatan pembeli untuk barang ini, mis. nama & nomor jersey. Satu baris = satu barang (SQL 144). */ note?: string; /** Isi paket saat dipesan (SQL 143), diisi database. */ parts?: BundlePart[] };
 export type OrderStatus = "new" | "process" | "sent" | "done" | "cancel";
 
 export type ShopOrder = {
@@ -266,6 +266,12 @@ export const SLUG_RE = /^[a-z0-9][a-z0-9-]{2,29}$/;
 export const RESERVED_SLUGS = ["admin", "eclub", "toko", "etalase", "bisnis", "api", "baru", "semua"];
 
 /** "2x Kopi, 1x Gula" */
+/** Batas huruf catatan per barang (SQL 144). */
+export const ITEM_NOTE_MAX = 500;
+/** Catatan barang per baris, tanpa baris kosong. */
+export const noteLines = (note?: string | null) => (note ?? "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+/** Catatan barang dalam satu kalimat: "10 Budi; 7 Andi". */
+export const noteText = (note?: string | null) => noteLines(note).join("; ");
 export const partsText = (parts: BundlePart[]) => parts.map((x) => `${qtyLabel(Number(x.qty))}x ${x.name}`).join(", ");
 
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
@@ -275,7 +281,7 @@ export function orderWaText(o: { code: string; shop: string; name: string; items
   const lines = [
     `Halo *${o.shop}*, saya mau pesan 🙏`,
     ``,
-    ...o.items.flatMap((i) => [`• ${i.qty}x ${i.name} — ${rp(i.price * i.qty)}`, ...(i.parts?.length ? [`   Isi: ${partsText(i.parts)}`] : [])]),
+    ...o.items.flatMap((i) => [`• ${i.qty}x ${i.name} — ${rp(i.price * i.qty)}`, ...(i.parts?.length ? [`   Isi: ${partsText(i.parts)}`] : []), ...(i.note ? [`   Catatan: ${noteText(i.note)}`] : [])]),
     ``,
     `Subtotal: ${rp(o.subtotal)}`,
     ...(o.discount > 0 ? [`Diskon ${o.tier ? TIER_LABEL[o.tier] ?? "member" : "member"} ${pctLabel(o.pct)}: -${rp(o.discount)}`] : []),

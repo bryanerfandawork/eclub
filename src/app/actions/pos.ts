@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { getMyShop } from "@/lib/shop-server";
-import { normWa, type OrderItem } from "@/lib/shop";
+import { ITEM_NOTE_MAX, normWa, type OrderItem } from "@/lib/shop";
 import type { PosSettings } from "@/lib/shift";
 import type { CartLine } from "./bisnis";
 
@@ -73,7 +73,7 @@ export async function sell(input: {
     p: {
       ref: String(input.ref ?? "").slice(0, 60),
       mode: input.mode === "wa" ? "wa" : "counter",
-      items: (input.items ?? []).slice(0, 100).map((i) => ({ id: i.id && UUID.test(i.id) ? i.id : null, name: String(i.name ?? "").trim().slice(0, 80), price: amt(i.price), qty: Math.max(0.01, Math.min(99999, Number(i.qty) || 1)) })),
+      items: (input.items ?? []).slice(0, 100).map((i) => ({ id: i.id && UUID.test(i.id) ? i.id : null, name: String(i.name ?? "").trim().slice(0, 80), price: amt(i.price), qty: Math.max(0.01, Math.min(99999, Number(i.qty) || 1)), note: String(i.note ?? "").trim().slice(0, ITEM_NOTE_MAX) })),
       customer: input.customerId && UUID.test(input.customerId) ? input.customerId : null,
       member: input.memberId && UUID.test(input.memberId) ? input.memberId : null,
       name: String(input.name ?? "").trim().slice(0, 80),
@@ -147,7 +147,7 @@ export async function askChange(id: string, input: { kind: "edit" | "void"; reas
     p: {
       kind: input.kind === "edit" ? "edit" : "void",
       reason: String(input.reason ?? "").trim().slice(0, 300),
-      ...(input.kind === "edit" ? { items: (input.items ?? []).slice(0, 100).map((i) => ({ id: i.id && UUID.test(i.id) ? i.id : null, name: String(i.name ?? "").trim().slice(0, 80), price: amt(i.price), qty: Math.max(0.01, Math.min(99999, Number(i.qty) || 1)) })), extra: amt(input.extra), pays: cleanPays(input.pays) } : {}),
+      ...(input.kind === "edit" ? { items: (input.items ?? []).slice(0, 100).map((i) => ({ id: i.id && UUID.test(i.id) ? i.id : null, name: String(i.name ?? "").trim().slice(0, 80), price: amt(i.price), qty: Math.max(0.01, Math.min(99999, Number(i.qty) || 1)), note: String(i.note ?? "").trim().slice(0, ITEM_NOTE_MAX) })), extra: amt(input.extra), pays: cleanPays(input.pays) } : {}),
     },
   });
   if (error) return { error: say(error.message, 136) };
