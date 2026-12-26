@@ -107,7 +107,9 @@ export function useQuran({ first, limits, onPoints }: { /** Catatan akun yang di
     const s = baca();
     if (s && (!first || !s.d.uid || s.d.uid === first.uid)) {
       dirty.current = s.dirty;
-      put(first ? (s.dirty ? gabung(first, s.d) : first) : s.d);
+      // Halaman depan bisa disiapkan sebelum membaca selesai, jadi catatan di HP dipakai bila lebih baru.
+      const baru = !!first && (s.d.last?.at ?? "") > (first.last?.at ?? "");
+      put(first ? (s.dirty ? gabung(first, s.d) : baru ? s.d : first) : s.d);
     } else setData(ref.current);
     void sync();
     const back = () => void sync();
@@ -139,14 +141,15 @@ export function simpanOffline() {
 
 // ---------- Pilihan tampilan & suara, hanya di HP ini ----------
 export type Tema = "terang" | "krem" | "gelap";
-export type Pref = { mode: "ayat" | "halaman"; size: number; latin: boolean; arti: boolean; tema: Tema; qari: string; speed: number; ulang: number; tiru: boolean };
-export const PREF: Pref = { mode: "ayat", size: 30, latin: true, arti: true, tema: "terang", qari: "alafasy", speed: 1, ulang: 1, tiru: false };
+export type Pref = { /** 2 = tampilan halaman mushaf jadi bawaan (0.59.1). */ v: number; mode: "ayat" | "halaman"; /** Satu halaman mushaf pas satu layar. */ pas: boolean; size: number; latin: boolean; arti: boolean; tema: Tema; qari: string; speed: number; ulang: number; tiru: boolean };
+export const PREF: Pref = { v: 2, mode: "halaman", pas: true, size: 30, latin: true, arti: true, tema: "terang", qari: "alafasy", speed: 1, ulang: 1, tiru: false };
 const LP = "eclub_quran_tampilan";
 export function usePref(): [Pref, (p: Partial<Pref>) => void] {
   const [p, setP] = useState<Pref>(PREF);
   useEffect(() => {
     try {
-      setP({ ...PREF, ...JSON.parse(localStorage.getItem(LP) ?? "{}") });
+      const lama = JSON.parse(localStorage.getItem(LP) ?? "{}") as Partial<Pref>;
+      setP({ ...PREF, ...lama, ...(lama.v === 2 ? {} : { v: 2, mode: PREF.mode }) });
     } catch {}
   }, []);
   const set = useCallback((x: Partial<Pref>) => {

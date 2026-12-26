@@ -1,4 +1,5 @@
 import { QuranToday } from "@/components/quran/today";
+import { quranIcon } from "@/lib/quran-server";
 import { productSummary } from "@/lib/variants";
 import { heldBalance } from "@/lib/pockets";
 import { getReminders } from "@/lib/reminder-server";
@@ -116,6 +117,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     notices,
     myShift,
     accWait,
+    withQuran,
   ] = await Promise.all([
     Promise.all([
       isDemoMode ? Promise.resolve(demoDaily) : getDailyRange(todayJakarta(-29), tomorrow),
@@ -140,6 +142,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     getMyNotices(),
     getMyShift(),
     getAccWaiting(),
+    quranIcon(),
   ]);
   // Satu tugas cukup muncul sekali di "butuh perhatian": yang sudah ada di Perlu ACC / Tugas rutin belum lengkap tidak diulang.
   const unQueue = unfinishedAll.filter((q) => !lateQueue.some((l) => l.id === q.task));
@@ -284,6 +287,13 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           ["🗓️", "Acara", "/tim/acara"],
           ["🏆", "Evaluasi", "/evaluasi#mingguan"],
         ];
+
+  // Al-Qur'an untuk yang memilih Islam. Tempatnya cukup 7, jadi satu ikon yang punya jalan lain pindah ke Semua:
+  // Taman (ada di wajah avatar) untuk Gratis, Evaluasi (ada di kartu Rapor dan Semua) untuk tampilan lengkap.
+  if (withQuran) {
+    if (services.length >= 7) services.splice(services.findIndex(([, , href]) => href === (lite ? "/dashboard" : "/evaluasi#mingguan")), 1);
+    services.splice(simple ? 1 : 3, 0, ["📖", "Al-Qur'an", "/amalan?tab=quran"]);
+  }
 
   // Menu Pengingat: hanya yang sudah dekat (3 hari) atau terlewat.
   const remindSoon = reminders.list.filter((r) => r.status === "active" && !reminders.locked.has(r.id) && daysUntil(today, r.due_date) <= 3);

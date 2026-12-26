@@ -60,7 +60,14 @@ export function cariSurat(q: string): number[] {
   if (!p) return all;
   const arti = q.toLowerCase().trim();
   const cocok = (n: string) => n.includes(p) || (n.length >= 4 && p.includes(n));
-  return all.filter((i) => cocok(polos(SURAT[i - 1].n)) || ALIAS[i]?.some((x) => cocok(polos(x))) || SURAT[i - 1].arti.toLowerCase().includes(arti));
+  // Yang namanya paling pas tampil paling atas: "an nas" = An-Nas dulu, bukan Asy-Syarh (alam nasyrah).
+  const huruf = q.toLowerCase().replace(/[^a-z]/g, "");
+  const nilai = (i: number) => {
+    const n = SURAT[i - 1].n;
+    const m = polos(n);
+    return n.toLowerCase().replace(/[^a-z]/g, "") === huruf ? 0 : m === p || ALIAS[i]?.some((x) => polos(x) === p) ? 1 : m.startsWith(p) ? 2 : m.includes(p) ? 3 : 4;
+  };
+  return all.filter((i) => cocok(polos(SURAT[i - 1].n)) || ALIAS[i]?.some((x) => cocok(polos(x))) || SURAT[i - 1].arti.toLowerCase().includes(arti)).sort((x, y) => nilai(x) - nilai(y) || x - y);
 }
 
 // ---------- Catatan membaca ----------

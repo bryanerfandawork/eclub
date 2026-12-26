@@ -5,6 +5,13 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.59.1 - 2026-12-26
+- Al-Qur'an (Ridha, tanpa SQL): tampilan bawaan sekarang halaman mushaf utuh, pas satu layar, dengan nomor "44 / 604" dan tombol pindah halaman di bawah. Awal 604 halaman dicocokkan dengan paket `quran-meta` (mushaf Madinah), tidak ada yang beda.
+- Tempat yang dipilih selalu paling atas (`ratakan` di `components/quran/reader.tsx`). Penyebab geser: browser mengembalikan posisi gulir lama saat lembar pilihan ditutup, dan ayat di ujung halaman tidak punya ruang untuk naik.
+- Pencarian surat mengutamakan nama yang paling pas ("an nas" = An-Nas, dulu Asy-Syarh di atas).
+- Kembali (panah, tombol HP, geser) selalu ke `/amalan?tab=quran`, layar penutup tampil seketika dan menahan ketukan kedua. Akhir juz 30: tombol Tutup.
+- Hari ini: ikon Al-Qur'an untuk yang memilih Islam (`quranIcon`).
+
 ## 0.59.0 - 2026-12-26
 - Al-Qur'an di Ikhtiar Langit (Ridha). SQL `145_quran.sql`: `quran_state`, `quran_sessions`, `quran_marks` (RLS pemilik saja), pengingat `quran`, fitur `quran_marks` dan `quran_full`, setting `quran_enabled`.
 - Halaman baca `/quran`: teks Mushaf Standar Indonesia, arti dan Latin Kemenag, huruf LPMQ. Per ayat atau per halaman, tiga warna layar, pilih surat, ayat, juz, halaman.

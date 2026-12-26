@@ -256,7 +256,7 @@ export function Counter({ session, title, from, faith, own, afterPrayer, onUpdat
                   if (!settled()) return;
                   // Layar penghitung ditutup dulu lewat riwayat browser, baru pindah halaman.
                   onClose();
-                  setTimeout(() => router.push("/quran"), 150);
+                  setTimeout(() => router.replace("/quran"), 150);
                 }}
                 className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-white/15 py-3.5 text-base font-bold"
               >
