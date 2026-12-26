@@ -47,9 +47,9 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "daftar-akun", section: "mulai", title: "Daftar & lengkapi akun", plan: "free", href: "/profile",
     summary: "Daftar gratis pakai email atau akun Google, lalu lengkapi data diri sekali saja.",
-    steps: ["Buka eclub.co.id/daftar, isi nama, email, kata sandi. Atau tekan tombol Google.", "Buka email dari EClub, tekan tautan konfirmasi.", "Isi nomor WhatsApp, tanggal lahir, provinsi & kota.", "Ubah data kapan saja di Profil."],
+    steps: ["Buka eclub.co.id/daftar, isi nama, email, kata sandi. Atau tekan tombol Google.", "Buka email dari EClub, tekan tautan konfirmasi.", "Pilih username (sudah terisi otomatis, boleh diganti). Dipakai teman untuk mengajak Anda ke Aktivitas, Linimasa, dan Mimpi Bersama.", "Isi nomor WhatsApp, tanggal lahir, provinsi & kota.", "Ubah data kapan saja di Profil."],
     tip: "Di halaman Daftar, Masuk, Lupa kata sandi, formulir kolaborasi, dan pesanan toko ada pengecekan anti robot otomatis. Biasanya tidak perlu diklik. Kalau muncul kotak centang, centang saja lalu lanjutkan.",
-    kw: "register daftar akun baru email konfirmasi verifikasi google login masuk robot captcha centang keamanan",
+    kw: "register daftar akun baru username nama pengguna email konfirmasi verifikasi google login masuk robot captcha centang keamanan",
   },
   {
     id: "pembaruan", section: "mulai", title: "Apa yang baru di EClub", plan: "free", href: "/pembaruan",
@@ -556,6 +556,13 @@ export const GUIDE: GuideArticle[] = [
     kw: "kasir pos struk nota printer bluetooth thermal cetak qris tunai cara bayar pembayaran stok barang gudang hpp ubah batal salah input transaksi acc atasan logo nota curang jujur",
   },
   {
+    id: "stok", section: "bisnis", title: "Stok, belanja stok & hitung ulang", plan: "plus", href: "/bisnis/stok",
+    summary: "Sisa barang dan nilai modalnya selalu terlihat. Berkurang sendiri saat terjual.",
+    steps: ["Buka Bisnisku › Stok. Di atas ada nilai stok dan jumlah barang yang menipis.", "Beli barang atau bahan: tekan Belanja stok. Stok bertambah, modal rata-rata diperbarui, dan pengeluarannya tercatat di Keuangan. Belum dibayar? Pilih Bayar nanti.", "Isi Ingatkan bila sisa di produknya. Yang menipis muncul di Segera belanja stok.", "Hasil hitung di rak berbeda? Tekan Sesuaikan, lalu isi jumlah yang benar.", "Lihat Riwayat stok untuk tahu kapan barang dibeli, terjual, atau disesuaikan."],
+    tip: "Produk yang punya ukuran dihitung per ukuran. Paket hemat tidak punya stok sendiri, jumlahnya mengikuti isinya.",
+    kw: "stok barang gudang opname hitung ulang sesuaikan menipis habis belanja kulakan modal rata-rata riwayat inventori",
+  },
+  {
     id: "pesanan-tugas", section: "bisnis", title: "Pesanan jadi tugas tim", plan: "mix", href: "/bisnis/kasir",
     summary: "Catat permintaan per barang, lalu kirim pesanannya ke Aktivitas sebagai tugas. Pemilik bisnis perlu Plus, kasir dan tim boleh akun gratis.",
     steps: ["Kasir › langkah Pelanggan: tekan + Catatan di bawah barangnya, mis. Nomor 10, Budi. Beli 3? Tulis 3 baris, satu baris satu barang. Pembeli di toko online juga bisa mengisinya sendiri.", "Setelah dibayar, tekan Selesai kalau tidak perlu dikerjakan tim. Perlu dikerjakan? Tekan Tambahkan ke Aktivitas.", "Pilih Aktivitas dan kartunya, petugas, lalu deadline. Judul dan poinnya sudah terisi dari pesanan. Poin tambahan bisa diambil dari template.", "Mau digabung dengan tugas yang sudah berjalan? Pilih Masuk ke tugas yang ada.", "Tekan Simpan, Anda kembali ke Kasir. Pilihan Aktivitas, kartu, dan petugas diingat untuk pesanan berikutnya.", "Lupa menambahkannya? Buka Bisnisku › Pesanan, pilih pesanannya. Status tugasnya juga terlihat di sana.", "Pekerjaan selesai: yang membuat tugas dikabari. Pesanan dibatalkan: petugasnya dikabari.", "Kasir hanya bisa memilih Aktivitas yang dihubungkan pemilik di Bisnisku › Terhubung.", "Pro AI: tekan Susun langkah kerja, 1 kali = 1 kredit."],
@@ -570,8 +577,8 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "pesanan", section: "bisnis", title: "Pesanan, pelanggan & laporan usaha", plan: "plus", href: "/bisnis/pesanan",
     summary: "Pesanan online, data pelanggan, dan omzet tersusun otomatis.",
-    steps: ["Pesanan masuk ke Bisnisku › Pesanan dan WhatsApp Anda.", "Ubah status sampai Selesai.", "Bisnisku › Laporan: omzet, laba, produk terlaris."],
-    kw: "pesanan order pelanggan customer omzet laporan usaha",
+    steps: ["Pesanan dari toko online masuk ke Bisnisku › Pesanan dan WhatsApp Anda. Buka satu pesanan untuk melihat isi, catatan per barang, dan alamatnya.", "Ubah status: Baru, Diproses, Dikirim, Selesai. Saat selesai, pilih kantong uang masuk.", "Pelanggan tercatat sendiri dari Kasir dan pesanan. Urutkan dari belanja terbanyak atau paling sering, lalu sapa lewat WhatsApp.", "Bisnisku › Laporan: omzet, laba, produk terlaris, dan perbandingan dengan periode sebelumnya."],
+    kw: "pesanan order pelanggan customer omzet laporan usaha status dikirim diproses alamat produk terlaris",
   },
   {
     id: "multi-bisnis", section: "bisnis", title: "Banyak usaha, tim & operator karyawan", plan: "plus", href: "/bisnis/tim",
@@ -612,7 +619,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "etalase-kartu", section: "bisnis", title: "Etalase & Kartu Member", plan: "mix", href: "/kartu",
     summary: "Jualan ke sesama member EClub, dan belanja dengan harga member.",
-    steps: ["Penjual (Plus): Pengaturan toko › Tayangkan etalase.", "Pembeli: Profil › Kartu Member, tunjukkan QR ke kasir.", "Belanja online: ketik nomor member di kolom kode diskon.", "Etalase EClub › Buka sekarang untuk melihat usaha yang sedang buka."],
+    steps: ["Penjual (Plus): Pengaturan toko › Tayangkan etalase. Bagikan link toko dari Bisnisku › Ringkasan. Tandai produk Unggulan supaya tampil menonjol.", "Memesan: buka toko, pilih ukuran bila ada, tekan Pesan. Permintaan khusus ditulis di catatan per barang.", "Pembeli: Profil › Kartu Member, tunjukkan QR ke kasir.", "Belanja online: ketik nomor member di kolom kode diskon.", "Etalase EClub › Buka sekarang untuk melihat usaha yang sedang buka."],
     kw: "etalase marketplace kartu member diskon qr",
   },
   // ---------- Diri ----------
@@ -621,6 +628,13 @@ export const GUIDE: GuideArticle[] = [
     summary: "Kenali gaya alami Anda: Daya Dorong, Daya Pikat, Daya Tahan, Daya Cermat.",
     steps: ["Buka Tes Gaya Diri, jawab 24 pilihan.", "Lihat hasil dan nama gaya Anda.", "Tekan Pakai hasil ini untuk ide income yang cocok."],
     kw: "tes kepribadian karakter gaya diri psikologi",
+  },
+  {
+    id: "wheel", section: "diri", title: "8 Wheel Entrepreneur & Wheel of Life", plan: "mix", href: "/wheel-of-life",
+    summary: "Dua roda untuk melihat bagian mana yang kuat dan mana yang perlu dibenahi: hidup Anda dan usaha Anda.",
+    steps: ["Wheel of Life (gratis): nilai tiap bidang hidup, misalnya kesehatan, keluarga, dan keuangan.", "8 Wheel Entrepreneur (Plus): buka dari Menu, lalu jawab pertanyaannya. Hasilnya menunjukkan kekuatan usaha Anda.", "Kedua hasilnya tampil di Kartu Karakter di Taman Tumbuh.", "Ulangi setiap 3 bulan untuk melihat perubahannya."],
+    tip: "Pilih satu bidang yang paling rendah, lalu jadikan tantangan atau langkah mimpi.",
+    kw: "wheel roda kehidupan keseimbangan hidup 8 wheel entrepreneur kekuatan usaha tes ulang asesmen assessment",
   },
   {
     id: "cv", section: "diri", title: "CV Saya", plan: "plus", href: "/profile/cv",
@@ -645,8 +659,15 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "asisten-wa", section: "pro", title: "Asisten WhatsApp", plan: "pro", href: "/panduan-wa",
     summary: "Catat dan cek rencana lewat chat WhatsApp, plus ringkasan pagi.",
-    steps: ["Pastikan nomor WA tersimpan di Profil.", "Simpan nomor EClub di kontak.", "Awali pesan dengan: catat, rencana, selesai, centang, syukur, atau menu."],
-    kw: "whatsapp wa chat bot catat lewat wa ringkasan pagi",
+    steps: ["Pastikan nomor WA tersimpan di Profil.", "Simpan nomor EClub di kontak.", "Awali pesan dengan: catat, rencana, selesai, centang, syukur, ingatkan, nihil, atau menu.", "Contoh: catat jualan 350rb, bensin 20rb. Selesai 1 3. Ingatkan internet tiap tanggal 5 350rb.", "Tidak ada transaksi hari ini? Kirim nihil.", "Ringkasan pagi berisi acara, rencana, tugas, tantangan, dan pengingat. Tidak mau menerimanya? Balas stop pagi. Mau lagi? Balas mulai pagi."],
+    kw: "whatsapp wa chat bot catat lewat wa ringkasan pagi stop pagi mulai pagi nihil ingatkan",
+  },
+  {
+    id: "bantuan-ai", section: "pro", title: "Bantuan Pro AI di setiap fitur", plan: "pro", href: "/asisten",
+    summary: "Selain asisten untuk mengobrol, Pro AI menambah tombol bantuan di banyak halaman.",
+    steps: ["Mimpi: susun langkah, saran patungan Mimpi Bersama.", "Harian: balasan Cerita ke Tumbu, ulasan tantangan, isi pengingat dari kalimat atau foto, tulisan tangan di Diary jadi teks.", "Keuangan: foto nota per barang dan foto nota supplier.", "Aktivitas: action plan dari rapat dan rapikan pengumuman.", "Bisnisku: nama dan deskripsi produk dari foto, saran paket hemat, langkah kerja pesanan, analisis usaha, izin, dan biaya gaji.", "Tekan tombolnya, periksa hasilnya, ubah bila perlu, lalu simpan."],
+    tip: "AI hanya bekerja saat tombolnya ditekan. Kebanyakan bantuan kecil memakai 1 kredit. AI bisa keliru, jadi periksa lagi angka uang, pajak, dan izin.",
+    kw: "ai otomatis bantuan pintar kredit tombol foto saran susun langkah rapikan analisis",
   },
   {
     id: "kredit-ai", section: "pro", title: "Kredit AI", plan: "pro", href: "/beli/kredit",
@@ -687,6 +708,13 @@ export const GUIDE: GuideArticle[] = [
       "Aturan simpan: selama berlangganan semua catatan aman. Akun Gratis atau langganan yang berhenti: catatan lebih dari 6 bulan dihapus setiap tanggal 1 setelah pengingat 30, 7, dan 1 hari sebelumnya. Akun tidak dibuka 12 bulan dihapus (email dulu).",
     ],
     kw: "backup cadangan simpan excel drive google restore pulihkan kembalikan data hapus dihapus aman ekspor unduh export",
+  },
+  {
+    id: "simpan-data", section: "akun", title: "Berapa lama data saya disimpan?", plan: "mix", href: "/backup",
+    summary: "Selama Plus atau Pro AI aktif, semua catatan aman. Untuk akun Gratis, catatan lama dihapus setelah diingatkan.",
+    steps: ["Plus & Pro AI aktif: catatan tidak dihapus karena umur.", "Akun Gratis atau langganan yang berhenti: catatan lebih dari 6 bulan dihapus setiap tanggal 1. Diingatkan 30, 7, dan 1 hari sebelumnya.", "Akun yang tidak dibuka 12 bulan dihapus. Anda dikirimi email lebih dulu.", "Bukti tugas dihapus 7 hari setelah tugasnya diarsip. Foto nota dihapus 6 bulan setelah dicatat.", "Ingin semuanya tetap ada? Lakukan Backup ke Google Drive sebulan sekali (gratis), atau nyalakan backup otomatis (Plus)."],
+    tip: "Mimpi, keuangan, Diary, dan ibadah Anda tidak bisa dilihat anggota lain, termasuk pemilik Aktivitas yang Anda ikuti.",
+    kw: "simpan data hapus hilang lama 6 bulan 12 bulan retensi privasi rahasia akun dihapus aman",
   },
   {
     id: "bantuan", section: "akun", title: "Masih bingung? Minta bantuan", plan: "free", href: "/pusat-informasi",

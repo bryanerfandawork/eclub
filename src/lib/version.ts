@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.58.1";
+export const APP_VERSION = "0.58.2";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,15 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.58.2",
+    date: "2026-12-26",
+    title: "Pusat Informasi lebih lengkap",
+    points: [
+      "Artikel baru: stok & hitung ulang, 8 Wheel & Wheel of Life, bantuan Pro AI di setiap fitur, dan berapa lama data disimpan.",
+      "Panduan daftar akun, Asisten WhatsApp, pesanan, dan etalase dilengkapi langkahnya.",
+    ],
+  },
   {
     version: "0.58.1",
     date: "2026-12-26",
