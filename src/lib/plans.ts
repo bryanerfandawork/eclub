@@ -40,7 +40,7 @@ export const DEFAULT_FEATURES: PlanFeature[] = [
   { key: "ikhtiar_full", label: "Ikhtiar Langit: hitung semua bacaan", description: "Penghitung untuk semua dzikir, shalawat, doa, dan rangkaian. Gratis: semua teks bisa dibaca, penghitung untuk bacaan dasar termasuk dzikir sesudah sholat 33x.", free_limit: 0, plus_limit: null, pro_limit: null, unit: null, enforced: true, sort: 18 },
   { key: "ikhtiar_custom", label: "Ikhtiar Langit: bacaan sendiri", description: "Tulis bacaan sendiri dan tentukan jumlahnya, bisa dijeda dan dilanjutkan kapan saja.", free_limit: 1, plus_limit: null, pro_limit: null, unit: "bacaan", enforced: true, sort: 18 },
   { key: "quran_marks", label: "Al-Qur'an: simpan ayat", description: "Jumlah ayat yang bisa disimpan. Tanda berhenti tidak dihitung dan terbuka untuk semua paket.", free_limit: 5, plus_limit: null, pro_limit: null, unit: "ayat", enforced: true, sort: 18 },
-  { key: "quran_full", label: "Al-Qur'an: rencana khatam, catatan & riwayat penuh", description: "Rencana khatam dengan tanggal selesai, catatan di setiap ayat, dan seluruh riwayat baca. Gratis: membaca, arti, suara, tanda berhenti, target harian, dan riwayat 7 hari.", free_limit: 0, plus_limit: null, pro_limit: null, unit: null, enforced: true, sort: 18 },
+  { key: "quran_full", label: "Al-Qur'an: arti per kata, tajwid berwarna & rencana khatam", description: "Arti per kata dan tajwid berwarna untuk 30 juz, rencana khatam dengan tanggal selesai, catatan di setiap ayat, dan seluruh riwayat baca. Gratis: membaca, arti, suara, tanda berhenti, target harian, riwayat 7 hari, serta arti per kata dan tajwid di Al-Fatihah dan juz 30.", free_limit: 0, plus_limit: null, pro_limit: null, unit: null, enforced: true, sort: 18 },
   { key: "ikhtiar_remind", label: "Ikhtiar Langit: pengingat doa, dzikir & afirmasi", description: "Pengingat HP pada jam pilihan sendiri. Gratis: 1 bacaan, 1 jam. Plus: semua bacaan, sampai 3 jam per bacaan. Pengingat 5 waktu sholat terbuka untuk semua paket.", free_limit: 1, plus_limit: null, pro_limit: null, unit: "bacaan", enforced: true, sort: 18 },
   { key: "diary", label: "Diary (buku harian rahasia)", description: "Tulis bebas cerita & keluh kesah, terkunci PIN, lengkap dengan hari, tanggal, jam, dan suasana hati. Gratis: 20 catatan/bulan, kertas Bergaris & Polos. Plus: tanpa batas, semua desain kertas, cari catatan, sematkan, Kilas Balik, jadikan syukur, bagikan ke Linimasa. Pro AI: ceritakan ke AI & ubah jadi rencana otomatis.", free_limit: 20, plus_limit: null, pro_limit: null, unit: "catatan/bulan", enforced: true, sort: 27 },
   { key: "diary_kreatif", label: "Halaman Kreatif (jurnal gambar)", description: "Jurnal bebas di Diary: tulis & gambar dengan pulpen, spidol, stabilo, crayon, kuas; stiker, selotip hias, potongan kertas & foto. Gratis: 3 halaman/bulan, pulpen & spidol, 12 warna, stiker dasar. Plus: tanpa batas, semua alat, warna & ketebalan bebas, semua stiker, bagikan ke Linimasa/Komunitas, unduh tanpa tanda. Pro AI: AI membaca tulisan tangan & usul kata stiker.", free_limit: 3, plus_limit: null, pro_limit: null, unit: "halaman/bulan", enforced: true, sort: 28 },
@@ -104,7 +104,15 @@ export const getFeatures = cache(async (): Promise<PlanFeature[]> => {
   const { data, error } = await supabase.from("plan_features").select("*").order("sort");
   if (error || !data?.length) return DEFAULT_FEATURES;
   // Nama fitur berganti 22 Des 2026 (Ridha). Teks yang sudah tersimpan di tabel ikut disesuaikan saat dibaca.
-  const rows = (data as PlanFeature[]).map((r) => (r.key === "target_auto" ? { ...r, label: r.label.replace("Target Harian", "Target Jualan") } : r));
+  // Al-Qur'an: isinya bertambah di 0.60.0, teks bawaan SQL 145 diganti kecuali admin sudah menulis sendiri.
+  const qf = DEFAULT_FEATURES.find((d) => d.key === "quran_full")!;
+  const rows = (data as PlanFeature[]).map((r) =>
+    r.key === "target_auto"
+      ? { ...r, label: r.label.replace("Target Harian", "Target Jualan") }
+      : r.key === "quran_full" && r.label.startsWith("Al-Qur'an: rencana khatam")
+        ? { ...r, label: qf.label, description: qf.description }
+        : r,
+  );
   // Sebelum SQL 046: belum ada kolom pro_limit & baris fitur AI. Pakai nilai bawaan.
   // Fitur baru yang barisnya belum ada (mis. 'cv' sebelum SQL 048) juga memakai nilai bawaan.
   const missing = DEFAULT_FEATURES.filter((d) => (AI_KEYS.includes(d.key) && !rows.some((r) => r.key === d.key && "pro_limit" in r)) || (NEW_KEYS.includes(d.key) && !rows.some((r) => r.key === d.key)));

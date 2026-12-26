@@ -12,7 +12,45 @@ export const SOURCES = [
   ["Tulisan Latin", "Pedoman transliterasi Kementerian Agama RI"],
   ["Huruf", "LPMQ Isep Misbah, Kementerian Agama RI"],
   ["Suara", "Rekaman qari per ayat dari Islamic Network"],
+  ["Arti per kata", "Word By Word Quran oleh SadaqaWorks (lisensi MIT), dicocokkan dengan teks Kementerian Agama dan dirapikan oleh EClub"],
+  ["Warna tajwid", "Quran Tajweed Annotations oleh quran.ws (lisensi CC BY 4.0), disesuaikan dengan tanda baca Kementerian Agama oleh EClub"],
 ] as const;
+
+// ---------- Arti per kata dan warna tajwid (scripts/quran/kata_tajwid.py) ----------
+/** kata.json: k[surat][ayat] = nomor arti di `d` untuk setiap kata. */
+export type Kata = { d: string[]; k: number[][][] };
+/** tajwid.json: [surat][ayat] = [awal, akhir, hukum, awal, akhir, hukum, ...], posisi huruf di teks Kemenag, hukum = urutan TAJWID. */
+export type Tajwid = number[][][];
+/** Urutannya dipakai di tajwid.json, jangan diubah. Warna: [kertas terang, kertas gelap]. */
+export const TAJWID: { n: string; d: string; w: [string, string] }[] = [
+  { n: "Ghunnah", d: "Nun atau mim bertasydid. Dengungnya ditahan sekitar 2 ketukan.", w: ["#c2560a", "#ff9d52"] },
+  { n: "Qalqalah", d: "Huruf ba, jim, dal, tha, atau qaf yang mati. Bunyinya dipantulkan.", w: ["#1763c6", "#7db4ff"] },
+  { n: "Ikhfa", d: "Nun mati, tanwin, atau mim mati dibaca samar sambil berdengung, sekitar 2 ketukan.", w: ["#14803c", "#6fd992"] },
+  { n: "Iqlab", d: "Nun mati atau tanwin bertemu ba. Bunyinya berubah menjadi mim yang samar dan berdengung.", w: ["#0a7f86", "#5fd6dc"] },
+  { n: "Idgham dengan dengung", d: "Bunyinya melebur ke huruf berikutnya sambil berdengung, sekitar 2 ketukan.", w: ["#b81f86", "#ff8fd2"] },
+  { n: "Idgham tanpa dengung", d: "Nun mati atau tanwin bertemu lam atau ra. Bunyinya melebur, tidak berdengung.", w: ["#75706d", "#a9a19b"] },
+  { n: "Mad jaiz", d: "Dibaca panjang 4 atau 5 ketukan. Hamzahnya ada di kata berikutnya.", w: ["#9a6b00", "#f0c24b"] },
+  { n: "Mad wajib", d: "Dibaca panjang 4 atau 5 ketukan. Hamzahnya ada di kata yang sama.", w: ["#7434c0", "#c39bff"] },
+  { n: "Mad lazim", d: "Dibaca panjang 6 ketukan.", w: ["#cf1f1f", "#ff7d76"] },
+];
+const HURUF = /[\u0621-\u063a\u0641-\u064a\u0671]/;
+/**
+ * Potongan kata [awal, akhir] di teks Kemenag. Tanda waqaf dan tanda rubu' ikut kata sebelumnya (di awal ayat: kata sesudahnya).
+ * Harus sama dengan kata() di scripts/quran/kata_tajwid.py, karena kata.json memakai urutan ini.
+ */
+export function kataArab(t: string): [number, number][] {
+  const out: [number, number][] = [];
+  for (const m of t.matchAll(/[^ ]+/g)) {
+    const o = out.at(-1);
+    const [i, j] = [m.index, m.index + m[0].length];
+    if (o && (!HURUF.test(m[0]) || !HURUF.test(t.slice(o[0], o[1])))) o[1] = j;
+    else out.push([i, j]);
+  }
+  return out;
+}
+/** Arti per kata dan warna tajwid di paket Gratis: Al-Fatihah (halaman 1) dan juz 30 (halaman 582 sampai akhir). */
+export const JUZ_30 = 582;
+export const cobaVersi = (page: number) => page === 1 || page >= JUZ_30;
 
 export type Surat = { n: string; ar: string; arti: string; c: number; k: string };
 export const SURAT = meta.surat as Surat[];

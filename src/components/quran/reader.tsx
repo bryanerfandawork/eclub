@@ -4,22 +4,23 @@ import Link from "next/link";
 import { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, BookOpen, Bookmark, BookmarkCheck, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Headphones, Languages, Lock, NotebookPen, Pause, Play, Square, Star, Type, WifiOff, X } from "lucide-react";
+import { ArrowLeft, Bookmark, BookmarkCheck, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Headphones, LayoutTemplate, Lock, NotebookPen, Pause, Play, Square, Star, Type, WifiOff, X } from "lucide-react";
 import { toast } from "@/components/toast";
-import { DATA_URL, PAGES, SOURCES, SURAT, ayatKe, juzOf, keyOf, namaAyat, nomor, pageOf, pageRange, pagesOn, resumeAt, targetOf, validAyat, type Log, type QData } from "@/lib/quran";
+import { DATA_URL, JUZ_30, PAGES, SOURCES, SURAT, ayatKe, cobaVersi, juzOf, keyOf, namaAyat, nomor, pageOf, pageRange, pagesOn, resumeAt, targetOf, validAyat, type Kata, type Log, type QData, type Tajwid } from "@/lib/quran";
 import { todayJakarta } from "@/lib/format";
 import { QARI, qariOf, useAudio } from "./audio";
 import { Lembar } from "./lembar";
 import { Pilih } from "./pilih";
-import { simpanOffline, usePref, useQuran, type Pref, type Tema } from "./store";
+import { simpanOffline, usePref, useQuran, type Pref, type Tema, type Versi } from "./store";
+import { AyatPerKata, HukumAyat, LembarTajwid, PetunjukWarna, PilihVersi, TawaranVersi, perKata, warnaTajwid } from "./versi";
 
 type Arti = { latin: string[][]; arti: string[][]; catatan: Record<string, string> };
-type Buka = null | "pilih" | "tampilan" | "suara" | "berhenti" | "akhir" | "halaman" | { ayat: number };
+type Buka = null | "pilih" | "tampilan" | "suara" | "berhenti" | "akhir" | "halaman" | "warna" | { ayat: number };
 
-const TEMA: Record<Tema, { label: string; bg: string; card: string; ink: string; muted: string; line: string; hot: string; /** Kertas halaman mushaf. */ kertas: string }> = {
-  terang: { label: "Terang", bg: "#faf7f5", card: "#ffffff", ink: "#2a1d1c", muted: "#6d6461", line: "#ece5e1", hot: "#fbe9bd", kertas: "#fffcf2" },
-  krem: { label: "Krem", bg: "#f3e9d2", card: "#faf3e1", ink: "#33261a", muted: "#6f5f4b", line: "#e2d3b3", hot: "#f0dba6", kertas: "#fbf3dd" },
-  gelap: { label: "Gelap", bg: "#171413", card: "#211d1b", ink: "#f2ebe4", muted: "#b0a59d", line: "#38312e", hot: "#4a3a1c", kertas: "#211d1b" },
+const TEMA: Record<Tema, { label: string; bg: string; card: string; ink: string; muted: string; line: string; hot: string; /** Kertas halaman mushaf. */ kertas: string; /** Arti per kata. */ arti: string }> = {
+  terang: { label: "Terang", bg: "#faf7f5", card: "#ffffff", ink: "#2a1d1c", muted: "#6d6461", line: "#ece5e1", hot: "#fbe9bd", kertas: "#fffcf2", arti: "#7a1d1c" },
+  krem: { label: "Krem", bg: "#f3e9d2", card: "#faf3e1", ink: "#33261a", muted: "#6f5f4b", line: "#e2d3b3", hot: "#f0dba6", kertas: "#fbf3dd", arti: "#6f2a1c" },
+  gelap: { label: "Gelap", bg: "#171413", card: "#211d1b", ink: "#f2ebe4", muted: "#b0a59d", line: "#38312e", hot: "#4a3a1c", kertas: "#211d1b", arti: "#e3c98f" },
 };
 const arab = (n: number) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
 /** Tanda waqaf menempel pada kata sebelumnya, supaya tidak jatuh sendirian di baris baru. */
@@ -34,6 +35,11 @@ const ambil = async <T,>(f: string): Promise<T> => {
 };
 /** Halaman depan Al-Qur'an di Ikhtiar Langit. */
 const DEPAN = "/amalan?tab=quran";
+/** Tempat satu ayat di layar. Di tampilan per kata, tingginya dihitung dari kotak-kotak katanya. */
+const kotak = (el: Element) => {
+  const w = el.querySelectorAll("[data-w]");
+  return w.length ? { top: w[0].getBoundingClientRect().top, bottom: w[w.length - 1].getBoundingClientRect().bottom } : el.getBoundingClientRect();
+};
 /** Duduk membaca yang sama selama jedanya di bawah 30 menit. */
 const DIAM = 30 * 60_000;
 
@@ -41,9 +47,11 @@ export function Reader() {
   const router = useRouter();
   const q = useSearchParams();
   const [pref, setPref] = usePref();
-  const { data, status, limits, change, sync } = useQuran({ onPoints: (n) => toast(`+${n} poin. Barakallah 🌿`) });
+  const { data, status, limits, tahu, change, sync } = useQuran({ onPoints: (n) => toast(`+${n} poin. Barakallah 🌿`) });
   const [teks, setTeks] = useState<string[][] | null>(null);
   const [arti, setArti] = useState<Arti | null>(null);
+  const [kata, setKata] = useState<Kata | null>(null);
+  const [tajwid, setTajwid] = useState<Tajwid | null>(null);
   const [siap, setSiap] = useState(false);
   const [salah, setSalah] = useState(false);
   const [page, setPage] = useState<number | null>(null);
@@ -63,6 +71,15 @@ export function Reader() {
     void Promise.race([Promise.all([isi, huruf]), new Promise((r) => setTimeout(r, 4000))]).then(() => setSiap(true));
   }, []);
   useEffect(muat, [muat]);
+  // Arti per kata dan warna tajwid baru diambil saat versinya dipilih.
+  const [macet, setMacet] = useState(false);
+  const butuhKata = perKata(pref.mode) && !kata;
+  const butuhTajwid = pref.mode === "tajwid" && !tajwid;
+  useEffect(() => {
+    if (macet) return;
+    if (butuhKata) ambil<Kata>("kata.json").then(setKata).catch(() => setMacet(true));
+    if (butuhTajwid) ambil<Tajwid>("tajwid.json").then(setTajwid).catch(() => setMacet(true));
+  }, [butuhKata, butuhTajwid, macet]);
   useEffect(() => {
     if (!teks || !arti) return;
     const id = setTimeout(simpanOffline, 4000);
@@ -105,7 +122,7 @@ export function Reader() {
     const ayat = document.querySelector<HTMLElement>(`[data-g="${g}"]`);
     const el = a === 1 ? ayat?.closest("section") : ayat;
     if (!el) return;
-    const y = g === pageRange(pageOf(s, a))[0] ? 0 : Math.max(0, window.scrollY + el.getBoundingClientRect().top - kepala.current.offsetHeight - 12);
+    const y = g === pageRange(pageOf(s, a))[0] ? 0 : Math.max(0, window.scrollY + kotak(el).top - kepala.current.offsetHeight - 12);
     // Ayat di ujung halaman tetap bisa naik ke atas: ruang kosong ditambah secukupnya di bawah.
     const bawah = window.scrollY + ekor.current.getBoundingClientRect().top;
     ekor.current.style.height = `${y ? Math.max(0, Math.ceil(y + window.innerHeight - bawah)) : 0}px`;
@@ -137,7 +154,7 @@ export function Reader() {
   /** Ayat paling atas yang sedang terlihat. */
   const terlihat = useCallback((): number | null => {
     if (jangkar.current) return jangkar.current;
-    for (const el of document.querySelectorAll<HTMLElement>("[data-g]")) if (el.getBoundingClientRect().bottom > 110) return Number(el.dataset.g);
+    for (const el of document.querySelectorAll<HTMLElement>("[data-g]")) if (kotak(el).bottom > 110) return Number(el.dataset.g);
     return null;
   }, []);
   const pageRef = useRef(page);
@@ -223,8 +240,11 @@ export function Reader() {
   );
 
   // ---------- Suara ----------
-  const modeRef = useRef(pref.mode);
-  modeRef.current = pref.mode;
+  /** Versi yang benar-benar tampil: di luar contoh Gratis atau selagi datanya dimuat, ayatnya tampil Arab saja. */
+  const terkunci = perKata(pref.mode) && tahu && !limits.full && !!page && !cobaVersi(page);
+  const versi: Versi = perKata(pref.mode) && (terkunci || butuhKata || butuhTajwid) ? "arab" : pref.mode;
+  const modeRef = useRef(versi);
+  modeRef.current = versi;
   const dariAwal = useRef<number | null>(null);
   const selesaiRef = useRef(selesai);
   selesaiRef.current = selesai;
@@ -242,8 +262,9 @@ export function Reader() {
         setSorot(g);
         requestAnimationFrame(() => {
           // Halaman yang pas satu layar tidak perlu bergerak selama ayatnya terlihat.
-          const r = document.querySelector(`[data-g="${g}"]`)?.getBoundingClientRect();
-          if (modeRef.current === "halaman" && r && r.top > 60 && r.bottom < window.innerHeight - 170) return;
+          const el = document.querySelector(`[data-g="${g}"]`);
+          const r = el && kotak(el);
+          if (modeRef.current !== "arti" && r && r.top > 60 && r.bottom < window.innerHeight - 170) return;
           jangkar.current = g;
           ratakan("smooth");
         });
@@ -301,7 +322,7 @@ export function Reader() {
   const [pasnya, setPasnya] = useState(20);
   const besar = pref.pas ? pasnya : pref.size;
   useLayoutEffect(() => {
-    if (!terbuka || pref.mode !== "halaman" || !pref.pas) return;
+    if (!terbuka || versi !== "arab" || !pref.pas) return;
     const ukur = () => {
       const el = lembarMushaf.current;
       if (!el || !kepala.current || !kaki.current) return;
@@ -320,9 +341,9 @@ export function Reader() {
     ukur();
     window.addEventListener("resize", ukur);
     return () => window.removeEventListener("resize", ukur);
-  }, [terbuka, page, siap, pref.mode, pref.pas]);
+  }, [terbuka, page, siap, versi, pref.pas]);
 
-  // Geser jari di tampilan halaman, arahnya seperti membalik mushaf: ke kanan = halaman berikutnya.
+  // Geser jari, arahnya seperti membalik mushaf: ke kanan = halaman berikutnya.
   const jari = useRef<{ x: number; y: number } | null>(null);
 
   // ---------- Kembali: selalu ke halaman depan Al-Qur'an ----------
@@ -392,7 +413,7 @@ export function Reader() {
   }, [page]);
   const stop = data?.stop ? nomor(data.stop.s, data.stop.a) : null;
   const marks = useMemo(() => new Set(data?.marks.map((m) => nomor(m.s, m.a))), [data?.marks]);
-  const vars = { "--q-bg": t.bg, "--q-card": t.card, "--q-ink": t.ink, "--q-muted": t.muted, "--q-line": t.line, "--q-hot": t.hot, "--q-kertas": t.kertas } as React.CSSProperties;
+  const vars = { "--q-bg": t.bg, "--q-card": t.card, "--q-ink": t.ink, "--q-muted": t.muted, "--q-line": t.line, "--q-hot": t.hot, "--q-kertas": t.kertas, "--q-arti": t.arti, ...warnaTajwid(pref.tema === "gelap") } as React.CSSProperties;
 
   if (!teks || !page || !data)
     return (
@@ -419,6 +440,23 @@ export function Reader() {
   const [awal] = pageRange(page);
   const [s0, a0] = ayatKe(awal);
   const kini = sorot && pageOf(...ayatKe(sorot)) === page ? ayatKe(sorot) : ([s0, a0] as [number, number]);
+  const gantiVersi = (mode: Versi) => {
+    // Ayat yang menyala atau yang awalnya terlihat di bagian atas didahulukan. Kata pertamanya bisa sebaris
+    // dengan akhir ayat sebelumnya, jadi "ayat teratas" saja akan mundur satu ayat setiap kali berganti.
+    const atas = kepala.current?.getBoundingClientRect().bottom ?? 0;
+    const tampak = [...document.querySelectorAll<HTMLElement>("[data-g]")].filter((el) => {
+      const y = kotak(el).top;
+      return y >= atas - 8 && y < window.innerHeight * 0.45;
+    });
+    const el = tampak.find((x) => Number(x.dataset.g) === sorot) ?? tampak[0];
+    const g = el ? Number(el.dataset.g) : terlihat();
+    setPref({ mode });
+    // Tetap di ayat yang sama saat tampilannya berganti.
+    if (g) {
+      jangkar.current = g;
+      requestAnimationFrame(() => requestAnimationFrame(() => ratakan()));
+    }
+  };
   const sudah = data.logs.some((l) => l.day === day && l.p.includes(page));
 
   return (
@@ -462,27 +500,34 @@ export function Reader() {
 
       <div
         ref={isi}
-        className={`mx-auto max-w-2xl pb-52 ${pref.mode === "halaman" ? "px-2 pt-2" : "px-3 pt-4"}`}
+        className="mx-auto max-w-2xl px-2 pt-2 pb-52"
         onTouchStart={(e) => (jari.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
         onTouchEnd={(e) => {
           const j = jari.current;
           jari.current = null;
-          if (!j || pref.mode !== "halaman" || buka) return;
+          if (!j || buka) return;
           const [dx, dy] = [e.changedTouches[0].clientX - j.x, e.changedTouches[0].clientY - j.y];
           if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) geser(dx > 0 ? 1 : -1);
         }}
       >
-        <div
-          ref={lembarMushaf}
-          className={pref.mode === "halaman" ? "q-bingkai bg-[var(--q-kertas)] px-2 py-1" : ""}
-          style={pref.mode === "halaman" ? { fontSize: besar } : undefined}
-        >
+        {terkunci && <TawaranVersi v={pref.mode} onCoba={() => goto(pageRange(JUZ_30)[0], false)} />}
+        {perKata(pref.mode) && !terkunci && versi === "arab" && (
+          <p role="status" className="mb-2 text-center text-sm text-[var(--q-muted)]">
+            {macet ? "Arti per kata belum termuat. Periksa internet sebentar. " : "Menyiapkan arti per kata…"}
+            {macet && (
+              <button type="button" data-no-busy onClick={() => setMacet(false)} className="min-h-10 px-2 font-semibold underline">
+                Coba lagi
+              </button>
+            )}
+          </p>
+        )}
+        <div ref={lembarMushaf} className="q-bingkai bg-[var(--q-kertas)] px-2 py-1" style={{ fontSize: versi === "arab" ? besar : undefined }}>
         {kelompok.map(({ s, list }) => (
-          <section key={s} aria-label={`Surat ${SURAT[s - 1].n}`} className={pref.mode === "ayat" ? "mb-4" : ""}>
-            {ayatKe(list[0])[1] === 1 && <KepalaSurat s={s} besar={pref.mode === "ayat"} basmalah={teks[0][0]} />}
+          <section key={s} aria-label={`Surat ${SURAT[s - 1].n}`} className={versi === "arab" ? "" : "mb-1"}>
+            {ayatKe(list[0])[1] === 1 && <KepalaSurat s={s} besar={versi !== "arab"} basmalah={teks[0][0]} />}
             {/* Tiap kata berdiri sendiri (inline-block), jadi rata dua sisi hanya merenggangkan jarak antarkata.
                 Tanpa itu, Chrome merenggangkan huruf di tengah kata Arab. */}
-            {pref.mode === "halaman" ? (
+            {versi === "arab" ? (
               <p lang="ar" dir="rtl" className="q-arab" style={{ lineHeight: LARIK, textAlign: page <= 2 ? "center" : "justify", textAlignLast: "center" }}>
                 {list.map((g) => {
                   const [, a] = ayatKe(g);
@@ -497,44 +542,53 @@ export function Reader() {
                   );
                 })}
               </p>
-            ) : (
-              <ul className="space-y-2.5">
+            ) : perKata(versi) && kata ? (
+              <div lang="ar" dir="rtl" className="pt-1" style={{ textAlign: page <= 2 ? "center" : "justify", textAlignLast: "center" }}>
                 {list.map((g) => {
                   const [, a] = ayatKe(g);
+                  return (
+                    <span key={g} data-g={g} role="button" tabIndex={0} aria-label={`Ayat ${a}, buka pilihan`} onClick={() => ketuk(g)} onKeyDown={(e) => e.key === "Enter" && ketuk(g)} className="cursor-pointer">
+                      <AyatPerKata t={teks[s - 1][a - 1]} arti={kata.k[s - 1][a - 1]} kamus={kata.d} hukum={versi === "tajwid" ? tajwid?.[s - 1][a - 1] : undefined} nyala={audio.now === g || (sorot === g && !audio.now)} size={pref.size} akhir={<Nomor a={a} stop={stop === g} mark={marks.has(g)} />} />
+                    </span>
+                  );
+                })}
+              </div>
+            ) : (
+              <ul>
+                {list.map((g, n) => {
+                  const [, a] = ayatKe(g);
                   const ar = teks[s - 1][a - 1];
+                  const catatan = arti?.catatan[`${s}:${a}`];
                   const nyala = audio.now === g || (sorot === g && !audio.now);
                   return (
-                    <li key={g} data-g={g} className={`relative scroll-mt-28 rounded-2xl border p-4 transition-colors ${nyala ? "border-gold bg-[var(--q-hot)]" : "border-[var(--q-line)] bg-[var(--q-card)]"}`}>
+                    <li key={g} data-g={g} className={`scroll-mt-28 rounded-xl px-1.5 pt-1 pb-3 transition-colors ${nyala ? "bg-[var(--q-hot)]" : ""}`}>
+                      {n > 0 && <span aria-hidden className="q-garis mb-1 block" />}
+                      <button type="button" data-no-busy onClick={() => ketuk(g)} aria-label={`Ayat ${a}, buka pilihan`} className="block w-full text-left">
+                        <span lang="ar" dir="rtl" className="q-arab block" style={{ fontSize: pref.size, lineHeight: 2.15, textAlign: "justify" }}>
+                          <Berangka kata t={rapat(ar)}>
+                            <Nomor a={a} stop={stop === g} mark={marks.has(g)} />
+                          </Berangka>
+                        </span>
+                        {pref.latin && arti && <span className="mt-1 block text-[15px] leading-relaxed text-[var(--q-muted)] italic">{arti.latin[s - 1][a - 1]}</span>}
+                        {arti && (
+                          <span className="mt-1.5 flex gap-2 text-[15px] leading-relaxed">
+                            <b className="text-[var(--q-arti)]">{a}.</b>
+                            <span>{artiRapi(arti.arti[s - 1][a - 1], catatan)}</span>
+                          </span>
+                        )}
+                      </button>
                       {stop === g && (
-                        <p className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-gold px-3 py-1 text-xs font-bold text-heading">
+                        <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-gold px-3 py-1 text-xs font-bold text-heading">
                           <BookmarkCheck className="h-3.5 w-3.5" /> Berhenti di sini
                         </p>
                       )}
-                      <button type="button" data-no-busy onClick={() => ketuk(g)} aria-label={`Ayat ${a}, buka pilihan`} className="block w-full text-left">
-                        <span lang="ar" dir="rtl" className="q-arab block text-right" style={{ fontSize: pref.size, lineHeight: 2.25 }}>
-                          <Berangka t={rapat(ar)}>
-                            <Nomor a={a} stop={false} mark={false} />
-                          </Berangka>
-                        </span>
-                        {pref.latin && arti && <span className="mt-2 block text-[15px] leading-relaxed text-[var(--q-muted)] italic">{arti.latin[s - 1][a - 1]}</span>}
-                        {pref.arti && arti && <span className="mt-2 block text-[15px] leading-relaxed">{artiRapi(arti.arti[s - 1][a - 1], arti.catatan[`${s}:${a}`])}</span>}
-                      </button>
-                      {ar.includes("۩") && <p className="mt-2 text-xs font-semibold text-gold">Ayat sajdah</p>}
-                      {pref.arti && arti?.catatan[`${s}:${a}`] && (
-                        <details className="mt-2 text-sm text-[var(--q-muted)]">
+                      {ar.includes("۩") && <p className="mt-2 text-xs font-semibold text-[var(--q-arti)]">Ayat sajdah</p>}
+                      {catatan && (
+                        <details className="mt-1 text-sm text-[var(--q-muted)]">
                           <summary className="cursor-pointer py-1 text-xs font-semibold">Catatan Kemenag</summary>
-                          <p className="mt-1 leading-relaxed">{arti.catatan[`${s}:${a}`]}</p>
+                          <p className="mt-1 leading-relaxed">{catatan}</p>
                         </details>
                       )}
-                      <div className="mt-3 flex items-center gap-2">
-                        <Kecil label={`Dengarkan ayat ${a}`} onClick={() => (audio.now === g && audio.state === "play" ? audio.pause() : audio.now === g ? audio.resume() : putar(g))}>
-                          {audio.now === g && audio.state === "play" ? <Pause className="h-4 w-4 fill-current" /> : <Play className="h-4 w-4 fill-current" />}
-                        </Kecil>
-                        <Kecil label={`Berhenti di ayat ${a}`} onClick={() => berhenti(g)}>
-                          <Bookmark className="h-4 w-4" /> Berhenti di sini
-                        </Kecil>
-                        {marks.has(g) && <Star className="h-4 w-4 fill-gold text-gold" aria-label="Tersimpan" />}
-                      </div>
                     </li>
                   );
                 })}
@@ -544,7 +598,9 @@ export function Reader() {
         ))}
 
         </div>
-        {pref.mode === "ayat" && <button type="button" data-no-busy onClick={() => selesai(page)} className="btn-gold w-full !rounded-2xl !py-4 !text-base">
+        {versi === "tajwid" && tajwid && <PetunjukWarna ada={warnaAda(tajwid, page)} onClick={() => setBuka("warna")} />}
+        {versi !== "arab" && <p className="mt-3 text-center text-sm text-[var(--q-muted)]">Ketuk ayat untuk mendengarkan, menandai berhenti, atau menyimpannya.</p>}
+        {versi !== "arab" && <button type="button" data-no-busy onClick={() => selesai(page)} className="btn-gold mt-3 w-full !rounded-2xl !py-4 !text-base">
           <Check className="h-5 w-5" strokeWidth={3} /> {page === PAGES ? "Selesai, tutup Al-Qur'an" : sudah ? "Sudah selesai, lanjut halaman berikutnya" : "Selesai halaman ini, lanjut"}
         </button>}
         <p className="mt-3 text-center text-sm text-[var(--q-muted)]">
@@ -592,19 +648,7 @@ export function Reader() {
         </div>
         <div className="pb-safe mx-auto grid max-w-2xl grid-cols-4 gap-1 px-1 pt-1">
           <Bawah label="Dengarkan" onClick={() => (audio.now ? setBuka("suara") : putar(sorot && pageOf(...ayatKe(sorot)) === page ? sorot : awal))} icon={<Headphones className="h-5 w-5" />} on={!!audio.now} />
-          <Bawah
-            label={pref.mode === "halaman" ? "Lihat arti" : "Mushaf"}
-            onClick={() => {
-              const g = terlihat();
-              setPref({ mode: pref.mode === "halaman" ? "ayat" : "halaman" });
-              // Tetap di ayat yang sama saat tampilannya berganti.
-              if (g) {
-                jangkar.current = g;
-                requestAnimationFrame(() => requestAnimationFrame(() => ratakan()));
-              }
-            }}
-            icon={pref.mode === "halaman" ? <Languages className="h-5 w-5" /> : <BookOpen className="h-5 w-5" />}
-          />
+          <Bawah label="Tampilan" onClick={() => setBuka("tampilan")} icon={<LayoutTemplate className="h-5 w-5" />} />
           <Bawah label="Berhenti" onClick={tekanBerhenti} icon={<Bookmark className="h-5 w-5" />} on={pilihStop} />
           <Bawah label="Selesai" onClick={() => selesai(page)} icon={<Check className="h-5 w-5" strokeWidth={3} />} on={sudah} />
         </div>
@@ -624,7 +668,18 @@ export function Reader() {
           }}
         />
       )}
-      {buka === "tampilan" && <Tampilan pref={{ ...pref, size: pref.mode === "halaman" ? besar : pref.size }} set={setPref} onClose={() => setBuka(null)} contoh={teks[0][0]} />}
+      {buka === "warna" && <LembarTajwid onClose={() => setBuka(null)} />}
+      {buka === "tampilan" && (
+        <Tampilan
+          pref={{ ...pref, size: versi === "arab" ? besar : pref.size }}
+          versi={versi}
+          terbuka={limits.full || !tahu}
+          set={setPref}
+          onVersi={(v) => (sesudah.current = () => gantiVersi(v))}
+          onClose={tutup}
+          contoh={teks[111][0]}
+        />
+      )}
       {buka === "suara" && <Suara pref={pref} set={setPref} onClose={() => setBuka(null)} />}
       {buka === "berhenti" && data.stop && (
         <Lembar title="Tanda berhenti terpasang" onClose={tutup}>
@@ -692,6 +747,7 @@ export function Reader() {
           g={buka.ayat}
           ar={teks[ayatKe(buka.ayat)[0] - 1][ayatKe(buka.ayat)[1] - 1]}
           arti={arti?.arti[ayatKe(buka.ayat)[0] - 1][ayatKe(buka.ayat)[1] - 1]}
+          hukum={versi === "tajwid" ? tajwid?.[ayatKe(buka.ayat)[0] - 1][ayatKe(buka.ayat)[1] - 1] : undefined}
           data={data}
           limits={limits}
           change={change}
@@ -702,6 +758,17 @@ export function Reader() {
       )}
     </main>
   );
+}
+
+/** Hukum bacaan yang ada di satu halaman. */
+function warnaAda(tajwid: Tajwid, page: number): number[] {
+  const [a, b] = pageRange(page);
+  const ada = new Set<number>();
+  for (let g = a; g <= b; g++) {
+    const [s, y] = ayatKe(g);
+    tajwid[s - 1][y - 1].forEach((x, i) => i % 3 === 2 && ada.add(x));
+  }
+  return [...ada].sort((x, y) => x - y);
 }
 
 /** Angka catatan "1)" di dalam arti dijadikan kecil di atas. */
@@ -776,13 +843,6 @@ function Nomor({ a, stop, mark }: { a: number; stop: boolean; mark: boolean }) {
     </span>
   );
 }
-function Kecil({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
-  return (
-    <button type="button" data-no-busy aria-label={label} onClick={onClick} className="flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-full border border-[var(--q-line)] px-3 text-xs font-semibold">
-      {children}
-    </button>
-  );
-}
 function Bawah({ label, icon, onClick, disabled, on }: { label: string; icon: ReactNode; onClick: () => void; disabled?: boolean; on?: boolean }) {
   return (
     <button type="button" data-no-busy onClick={onClick} disabled={disabled} className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-semibold disabled:opacity-30 ${on ? "bg-gold text-heading" : ""}`}>
@@ -819,42 +879,48 @@ function Saklar({ label, hint, on, onClick }: { label: string; hint?: string; on
   );
 }
 
-function Tampilan({ pref, set, onClose, contoh }: { pref: Pref; set: (p: Partial<Pref>) => void; onClose: () => void; contoh: string }) {
-  const ubah = (n: number) => set({ size: Math.min(52, Math.max(17, Math.round(pref.size) + n)), ...(pref.mode === "halaman" ? { pas: false } : {}) });
+function Tampilan({ pref, versi, terbuka, set, onVersi, onClose, contoh }: { pref: Pref; versi: Versi; terbuka: boolean; set: (p: Partial<Pref>) => void; onVersi: (v: Versi) => void; onClose: () => void; contoh: string }) {
+  const ubah = (n: number) => set({ size: Math.min(52, Math.max(17, Math.round(pref.size) + n)), ...(versi === "arab" ? { pas: false } : {}) });
   return (
-    <Lembar title="Huruf dan tampilan" onClose={onClose}>
-      <p lang="ar" dir="rtl" className="q-arab truncate rounded-2xl bg-paper px-3 text-center" style={{ fontSize: pref.size, lineHeight: 2.2 }}>
-        {contoh}
-      </p>
-      <div className="mt-3 flex items-center gap-3">
-        <button type="button" data-no-busy aria-label="Huruf lebih kecil" disabled={pref.size <= 17} onClick={() => ubah(-2)} className="btn-ghost flex-1 !text-base">
-          A−
-        </button>
-        <button type="button" data-no-busy aria-label="Huruf lebih besar" disabled={pref.size >= 52} onClick={() => ubah(2)} className="btn-ghost flex-1 !text-xl">
-          A+
-        </button>
-      </div>
-      <Pilihan label="Cara baca" value={pref.mode} list={[{ v: "halaman", t: "Halaman mushaf" }, { v: "ayat", t: "Per ayat dengan arti" }]} onPick={(mode) => set({ mode })} />
-      {pref.mode === "halaman" && <Saklar label="Satu halaman pas satu layar" hint="Besar huruf menyesuaikan layar HP" on={pref.pas} onClick={() => set({ pas: !pref.pas })} />}
-      <Pilihan label="Warna layar" value={pref.tema} list={(Object.keys(TEMA) as Tema[]).map((v) => ({ v, t: TEMA[v].label }))} onPick={(tema) => set({ tema })} />
-      {pref.mode === "ayat" && (
+    <Lembar title="Pilih tampilan" onClose={onClose}>
+      {(close) => (
         <>
-          <Saklar label="Tulisan Latin" hint="Membantu yang belum lancar membaca Arab" on={pref.latin} onClick={() => set({ latin: !pref.latin })} />
-          <Saklar label="Arti bahasa Indonesia" on={pref.arti} onClick={() => set({ arti: !pref.arti })} />
+          <PilihVersi
+            value={pref.mode}
+            ayat={contoh}
+            terbuka={terbuka}
+            onPick={(v) => {
+              onVersi(v);
+              close();
+            }}
+          />
+          <p className="mt-5 text-sm font-semibold text-heading">Besar huruf Arab</p>
+          <div className="mt-1.5 flex items-center gap-3">
+            <button type="button" data-no-busy aria-label="Huruf lebih kecil" disabled={pref.size <= 17} onClick={() => ubah(-2)} className="btn-ghost flex-1 !text-base">
+              A−
+            </button>
+            <span className="w-10 text-center text-sm font-bold text-heading">{Math.round(pref.size)}</span>
+            <button type="button" data-no-busy aria-label="Huruf lebih besar" disabled={pref.size >= 52} onClick={() => ubah(2)} className="btn-ghost flex-1 !text-xl">
+              A+
+            </button>
+          </div>
+          {versi === "arab" && <Saklar label="Satu halaman pas satu layar" hint="Besar huruf menyesuaikan layar HP" on={pref.pas} onClick={() => set({ pas: !pref.pas })} />}
+          {versi === "arti" && <Saklar label="Tulisan Latin" hint="Membantu yang belum lancar membaca Arab" on={pref.latin} onClick={() => set({ latin: !pref.latin })} />}
+          <Pilihan label="Warna layar" value={pref.tema} list={(Object.keys(TEMA) as Tema[]).map((v) => ({ v, t: TEMA[v].label }))} onPick={(tema) => set({ tema })} />
+          <div className="mt-5 rounded-2xl bg-paper p-4 text-xs leading-relaxed text-muted">
+            <b className="text-sm text-heading">Sumber</b>
+            <dl className="mt-1 space-y-1">
+              {SOURCES.map(([a, b]) => (
+                <div key={a}>
+                  <dt className="inline font-semibold text-heading">{a}: </dt>
+                  <dd className="inline">{b}.</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-2">Isi setiap halaman sama dengan mushaf cetak 604 halaman. Panjang barisnya menyesuaikan lebar layar. Arti per kata dan warna tajwid belum diperiksa ustadz. Menemukan yang keliru? Beri tahu kami lewat Kontak.</p>
+          </div>
         </>
       )}
-      <div className="mt-5 rounded-2xl bg-paper p-4 text-xs leading-relaxed text-muted">
-        <b className="text-sm text-heading">Sumber</b>
-        <dl className="mt-1 space-y-1">
-          {SOURCES.map(([a, b]) => (
-            <div key={a}>
-              <dt className="inline font-semibold text-heading">{a}: </dt>
-              <dd className="inline">{b}.</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-2">Isi setiap halaman sama dengan mushaf cetak 604 halaman. Panjang barisnya menyesuaikan lebar layar. Menemukan salah tulis? Beri tahu kami lewat Kontak.</p>
-      </div>
     </Lembar>
   );
 }
@@ -883,7 +949,7 @@ function Suara({ pref, set, onClose }: { pref: Pref; set: (p: Partial<Pref>) => 
   );
 }
 
-function Ayat({ g, ar, arti, data, limits, change, onStop, onPlay, onClose }: { g: number; ar: string; arti?: string; data: QData; limits: { full: boolean; marks: number | null }; change: (f: (d: QData) => QData) => void; onStop: (g: number) => void; onPlay: (g: number) => void; onClose: () => void }) {
+function Ayat({ g, ar, arti, hukum, data, limits, change, onStop, onPlay, onClose }: { g: number; ar: string; arti?: string; hukum?: number[]; data: QData; limits: { full: boolean; marks: number | null }; change: (f: (d: QData) => QData) => void; onStop: (g: number) => void; onPlay: (g: number) => void; onClose: () => void }) {
   const [s, a] = ayatKe(g);
   const k = `${s}:${a}`;
   const m = data.marks.find((x) => keyOf(x) === k);
@@ -898,6 +964,8 @@ function Ayat({ g, ar, arti, data, limits, change, onStop, onPlay, onClose }: { 
           <p lang="ar" dir="rtl" className="q-arab line-clamp-2 text-2xl" style={{ lineHeight: 2.1 }}>
             {rapat(ar)}
           </p>
+          {arti && <p className="line-clamp-4 text-sm leading-relaxed text-ink">{arti.replace(/\d{1,4}\)/g, "").trim()}</p>}
+          {hukum && <HukumAyat t={ar} hukum={hukum} />}
           <button type="button" data-no-busy onClick={() => { close(); setTimeout(() => onStop(g), 120); }} className={`${baris} !bg-gold !ring-gold`}>
             <Bookmark className="h-5 w-5" /> Berhenti di ayat ini
           </button>
