@@ -538,6 +538,12 @@ export const GUIDE: GuideArticle[] = [
     kw: "ukuran varian warna rasa size baju kaos jersey sepatu xxl anak kategori kelompok bulk massal upload unggah banyak excel diskon harga awal harga coret persen foto deskripsi ai",
   },
   {
+    id: "paket-produk", section: "bisnis", title: "Paket hemat (bundling)", plan: "mix", href: "/bisnis/produk",
+    summary: "Gabungkan beberapa produk jadi satu paket. Stoknya mengikuti isinya, jadi tidak perlu diisi. Perlu Plus, saran paket perlu Pro AI.",
+    steps: ["Bisnisku › Produk › Buat paket. Pilih produk isinya dan jumlahnya. Produk yang punya ukuran dipilih per ukuran.", "Isi nama dan harga paket, atau ketuk Hemat 10%. Untung per paket langsung terlihat.", "Contoh stok: produk A ada 10, B ada 4. Paket A + B bisa dijual 4. Terjual 1 paket, A jadi 9 dan B jadi 3.", "Jual paketnya di Kasir atau etalase seperti produk biasa. Kalau dibatalkan, stok isinya kembali.", "Satu isi habis: paket tertulis Habis, tapi produk lainnya tetap bisa dijual satuan.", "Mau menambah stok paket? Belanja stok isinya di menu Stok.", "Isi paket diubah? Pesanan yang sudah masuk tetap memakai isi yang lama.", "Pro AI: tekan Sarankan paket. AI melihat barang yang sering dibeli bersama, 1 kali = 1 kredit."],
+    kw: "paket bundling bundle gabungan hemat promo hampers stok paket isi paket beli 2 gratis 1 parsel combo saran ai",
+  },
+  {
     id: "profil-toko", section: "bisnis", title: "Profil toko: jam buka, galeri, kabar & ulasan", plan: "mix", href: "/bisnis/toko",
     summary: "Buat etalase Anda selengkap profil toko di peta online. Pembeli langsung tahu toko buka atau tutup, melihat foto, promo, dan ulasan.",
     steps: ["Bisnisku › Pengaturan toko › Utama › Jam buka: nyalakan hari yang buka, pilih jamnya. Bisa ada istirahat, 24 jam, atau tanggal khusus seperti Lebaran.", "Mau mengatur gambar? Tekan Atur zoom, geser fotonya, lalu Pakai foto ini.", "Info lengkap: centang fasilitas dan cara bayar, isi area layanan dan tanya jawab.", "Galeri dan Kabar & promo: tambah foto toko, tulis promo dengan tanggal berakhirnya.", "Pesanan selesai › Minta ulasan. Pembeli menulis ulasan memakai kode pesanannya, Anda bisa membalas.", "Punya ulasan di Google? Tab Ulasan › Ulasan di Google: tempel link Google Maps toko Anda. Tombolnya muncul di halaman toko.", "Performa & QR: lihat berapa orang yang melihat, lalu cetak QR toko.", "Mengisi profil = Plus. Melihat toko dan menulis ulasan = gratis. Pro AI: cerita, kabar, dan balasan ulasan dibantu AI."],

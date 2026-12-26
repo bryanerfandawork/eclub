@@ -7,9 +7,12 @@ import { Turnstile } from "@/components/turnstile";
 import { track } from "./shop-extras";
 import { VariantPicker } from "@/components/shop/variant-picker";
 import { fromPrice } from "@/lib/variants";
-import { TIER_LABEL, orderWaText, pctLabel, priceAfter, type ShopProduct } from "@/lib/shop";
+import { bundleSaving, isBundle } from "@/lib/bundles";
+import { TIER_LABEL, orderWaText, partsText, pctLabel, priceAfter, qtyLabel, type ShopProduct } from "@/lib/shop";
 
 type ShopInfo = { id: string; slug: string; name: string; whatsapp: string | null; accent: string; published: boolean };
+/** Sisa paket yang masih bisa dipesan. Produk biasa tidak dibatasi (penjual bisa menerima pesanan lebih dulu). */
+const maxOf = (p: ShopProduct) => (isBundle(p) && p.track_stock ? Number(p.stock ?? 0) : 999);
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
 
 export function ShopFront({ shop, products, disc, tier, buyer, isOwner, closed }: { shop: ShopInfo; products: ShopProduct[]; disc: number; tier: string | null; buyer: { name: string; wa: string }; isOwner: boolean; /** Pesan bila toko sedang tutup (SQL 133). */ closed?: string | null }) {
@@ -30,14 +33,16 @@ export function ShopFront({ shop, products, disc, tier, buyer, isOwner, closed }
     } catch {}
   }, [cart, key]);
   const add = (id: string, n = 1) => setCart((c) => {
-    const v = Math.max(0, Math.min(999, (c[id] ?? 0) + n));
+    const p = items.find((x) => x.id === id);
+    const top = p ? maxOf(p) : 999;
+    const v = Math.max(0, Math.min(top, Math.min(top, c[id] ?? 0) + n));
     const next = { ...c, [id]: v };
     if (!v) delete next[id];
     return next;
   });
   // Yang bisa dipesan: produk biasa dan tiap varian. Produk bervarian harus dipilih ukurannya dulu.
-  const items = useMemo(() => products.flatMap((p) => (p.has_variants ? (p.variants ?? []).filter((v) => v.available) : [p])), [products]);
-  const lines = items.filter((p) => cart[p.id]).map((p) => ({ p, qty: cart[p.id] }));
+  const items = useMemo(() => products.flatMap((p) => (p.has_variants ? (p.variants ?? []).filter((v) => v.available) : maxOf(p) > 0 ? [p] : [])), [products]);
+  const lines = items.filter((p) => cart[p.id]).map((p) => ({ p, qty: Math.min(cart[p.id], maxOf(p)) }));
   const count = lines.reduce((n, l) => n + l.qty, 0);
   const sub = lines.reduce((n, l) => n + l.p.price * l.qty, 0);
   const total = sub - Math.floor((sub * disc) / 100);
@@ -78,10 +83,13 @@ export function ShopFront({ shop, products, disc, tier, buyer, isOwner, closed }
                   <div className="relative aspect-square overflow-hidden bg-paper">
                     {p.photos[0] ? <img src={p.photos[0]} alt={p.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /> : <Package className="absolute inset-0 m-auto h-10 w-10 text-line" />}
                     {disc > 0 && <span className="absolute left-2 top-2 rounded-full bg-success px-2 py-0.5 text-[10px] font-bold text-white">-{pctLabel(disc)} member</span>}
+                    {maxOf(p) <= 0 && <span className="absolute inset-x-0 bottom-0 bg-black/60 py-1 text-center text-[11px] font-bold text-white">Habis</span>}
+                    {maxOf(p) > 0 && bundleSaving(p) > 0 && <span className="absolute bottom-2 left-2 rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold text-white">Hemat {rp(bundleSaving(p))}</span>}
                     {p.featured && disc === 0 && <span className="absolute left-2 top-2 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold text-heading">Unggulan</span>}
                   </div>
                   <div className="p-3">
                     <p className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold text-heading">{p.name}</p>
+                    {!!p.parts?.length && <p className="mt-0.5 line-clamp-2 text-[11px] text-muted">Isi: {partsText(p.parts)}</p>}
                     <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
                       <span className="font-extrabold" style={{ color: shop.accent }}>{fromPrice(p)}{rp(after)}</span>
                       {strike && <span className="text-xs text-muted line-through">{rp(strike)}</span>}
@@ -92,11 +100,13 @@ export function ShopFront({ shop, products, disc, tier, buyer, isOwner, closed }
                 <div className="px-3 pb-3">
                   {p.has_variants ? (
                     <button type="button" onClick={() => setView(p)} className="btn w-full py-2 text-white" style={{ background: shop.accent }}>{(() => { const n = (p.variants ?? []).reduce((s, v) => s + (cart[v.id] ?? 0), 0); return n ? `${n} dipilih` : `Pilih ${(p.options?.[0]?.name ?? "varian").toLowerCase()}`; })()}</button>
+                  ) : maxOf(p) <= 0 ? (
+                    <button type="button" disabled className="btn w-full bg-paper py-2 text-muted">Habis</button>
                   ) : cart[p.id] ? (
                     <div className="flex items-center justify-between rounded-full border border-line">
                       <button type="button" onClick={() => add(p.id, -1)} className="grid h-9 w-9 place-items-center" aria-label="Kurangi"><Minus className="h-4 w-4" /></button>
                       <span className="text-sm font-bold">{cart[p.id]}</span>
-                      <button type="button" onClick={() => add(p.id)} className="grid h-9 w-9 place-items-center" aria-label="Tambah"><Plus className="h-4 w-4" /></button>
+                      <button type="button" disabled={cart[p.id] >= maxOf(p)} onClick={() => add(p.id)} className="grid h-9 w-9 place-items-center disabled:opacity-30" aria-label="Tambah"><Plus className="h-4 w-4" /></button>
                     </div>
                   ) : (
                     <button type="button" onClick={() => add(p.id)} className="btn w-full py-2 text-white" style={{ background: shop.accent }}><Plus className="h-4 w-4" /> Pesan</button>
@@ -130,6 +140,7 @@ export function ShopFront({ shop, products, disc, tier, buyer, isOwner, closed }
 function ProductSheet({ p, disc, accent, qtyOf, onAdd, onClose, onCheckout }: { p: ShopProduct; disc: number; accent: string; qtyOf: (id: string) => number; onAdd: (id: string, n: number) => void; onClose: () => void; onCheckout: () => void }) {
   const [i, setI] = useState(0);
   const photos = p.photos.length ? p.photos : [];
+  const qtyMax = maxOf(p);
   const qty = p.has_variants ? (p.variants ?? []).reduce((n, v) => n + qtyOf(v.id), 0) : qtyOf(p.id);
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center" onClick={onClose}>
@@ -153,15 +164,22 @@ function ProductSheet({ p, disc, accent, qtyOf, onAdd, onClose, onCheckout }: { 
             {p.unit && <span className="text-sm text-muted">/{p.unit}</span>}
           </div>
           {disc > 0 && <p className="mt-1 text-xs font-semibold text-success">Harga member, hemat {pctLabel(disc)}</p>}
+          {!!p.parts?.length && (
+            <div className="mt-4 rounded-2xl border border-line p-3 text-sm">
+              <p className="font-bold text-heading">Isi paket{bundleSaving(p) > 0 && <span className="ml-1.5 rounded-full bg-success/10 px-2 py-0.5 text-xs text-success">Hemat {rp(bundleSaving(p))}</span>}</p>
+              <ul className="mt-1.5 space-y-1">{p.parts.map((x) => <li key={x.id} className="flex gap-2"><b className="w-8 shrink-0 text-heading">{qtyLabel(Number(x.qty))}x</b><span>{x.name}</span></li>)}</ul>
+              {p.track_stock && <p className={`mt-2 text-xs ${qtyMax > 0 ? "text-muted" : "font-bold text-danger"}`}>{qtyMax > 0 ? `Sisa ${qtyLabel(qtyMax)} paket` : "Paket sedang habis"}</p>}
+            </div>
+          )}
           {p.description && <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-ink">{p.description}</p>}
           {p.has_variants && <div className="mt-5"><VariantPicker product={p} strict accent={accent} qtyOf={qtyOf} priceOf={(v) => priceAfter(v.price, disc)} onAdd={(v, n) => onAdd(v.id, n)} /></div>}
           <div className="mt-5 flex items-center gap-3">
             {!p.has_variants && <div className="flex items-center rounded-full border border-line">
               <button type="button" onClick={() => onAdd(p.id, -1)} disabled={!qty} className="grid h-11 w-11 place-items-center disabled:opacity-30"><Minus className="h-4 w-4" /></button>
               <span className="w-8 text-center font-bold">{qty}</span>
-              <button type="button" onClick={() => onAdd(p.id, 1)} className="grid h-11 w-11 place-items-center"><Plus className="h-4 w-4" /></button>
+              <button type="button" disabled={qty >= qtyMax} onClick={() => onAdd(p.id, 1)} className="grid h-11 w-11 place-items-center disabled:opacity-30"><Plus className="h-4 w-4" /></button>
             </div>}
-            <button type="button" disabled={!!p.has_variants && !qty} onClick={() => (qty ? onCheckout() : onAdd(p.id, 1))} className="btn flex-1 py-3 text-white disabled:opacity-50" style={{ background: accent }}>{qty ? `Lanjut pesan${p.has_variants ? ` (${qty})` : ""}` : p.has_variants ? `Pilih ${(p.options?.[0]?.name ?? "varian").toLowerCase()} dulu` : "Tambah ke pesanan"}</button>
+            <button type="button" disabled={qtyMax <= 0 || (!!p.has_variants && !qty)} onClick={() => (qty ? onCheckout() : onAdd(p.id, 1))} className="btn flex-1 py-3 text-white disabled:opacity-50" style={{ background: accent }}>{qty ? `Lanjut pesan${p.has_variants ? ` (${qty})` : ""}` : p.has_variants ? `Pilih ${(p.options?.[0]?.name ?? "varian").toLowerCase()} dulu` : qtyMax <= 0 ? "Sedang habis" : "Tambah ke pesanan"}</button>
           </div>
         </div>
       </div>
@@ -214,7 +232,7 @@ function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, closed, onAdd,
     setBusy(false);
     setTries((n) => n + 1);
     if (r.error || !r.code) return setErr(r.error ?? "Gagal membuat pesanan.");
-    const text = orderWaText({ code: r.code, shop: shop.name, name, items: lines.map((l) => ({ id: l.p.id, name: l.p.name, price: l.p.price, qty: l.qty })), subtotal: r.subtotal ?? sub, discount: r.discount ?? 0, pct: r.pct ?? 0, total: r.total ?? sub, address, note, memberNo: r.memberNo, tier: r.tier, promo: applied?.code ?? null, promoName: r.codeName ?? null });
+    const text = orderWaText({ code: r.code, shop: shop.name, name, items: lines.map((l) => ({ id: l.p.id, name: l.p.name, price: l.p.price, qty: l.qty, parts: l.p.parts })), subtotal: r.subtotal ?? sub, discount: r.discount ?? 0, pct: r.pct ?? 0, total: r.total ?? sub, address, note, memberNo: r.memberNo, tier: r.tier, promo: applied?.code ?? null, promoName: r.codeName ?? null });
     const url = `https://wa.me/${shop.whatsapp}?text=${encodeURIComponent(text)}`;
     setDone({ code: r.code, url });
     onDone();
@@ -245,11 +263,12 @@ function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, closed, onAdd,
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 text-sm font-semibold text-heading">{p.name}</p>
                     <p className="text-xs text-muted">{rp(p.price)}</p>
+                    {!!p.parts?.length && <p className="text-[11px] text-muted">Isi: {partsText(p.parts)}</p>}
                   </div>
                   <div className="flex items-center rounded-full border border-line">
                     <button type="button" onClick={() => onAdd(p.id, -1)} className="grid h-8 w-8 place-items-center"><Minus className="h-3.5 w-3.5" /></button>
                     <span className="w-6 text-center text-sm font-bold">{qty}</span>
-                    <button type="button" onClick={() => onAdd(p.id, 1)} className="grid h-8 w-8 place-items-center"><Plus className="h-3.5 w-3.5" /></button>
+                    <button type="button" disabled={qty >= maxOf(p)} onClick={() => onAdd(p.id, 1)} className="grid h-8 w-8 place-items-center disabled:opacity-30"><Plus className="h-3.5 w-3.5" /></button>
                   </div>
                 </li>
               ))}

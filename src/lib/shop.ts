@@ -81,9 +81,14 @@ export type ShopProduct = {
   variant_on?: boolean;
   /** Diisi oleh groupProducts (lib/variants.ts), bukan kolom database. */
   variants?: ShopProduct[];
+  /** SQL 143: paket. Isinya id produk atau varian. Stok, modal, dan harga normal paket dihitung dari isi (lib/bundles.ts), tidak pernah disimpan. */
+  bundle?: { id: string; qty: number }[];
+  /** Isi paket beserta namanya. Halaman umum menerimanya dari view shop_products_public. */
+  parts?: BundlePart[];
 };
+export type BundlePart = { id: string; name: string; qty: number };
 
-export type OrderItem = { id: string; name: string; price: number; qty: number; cost?: number };
+export type OrderItem = { id: string; name: string; price: number; qty: number; cost?: number; /** Isi paket saat dipesan (SQL 143), diisi database. */ parts?: BundlePart[] };
 export type OrderStatus = "new" | "process" | "sent" | "done" | "cancel";
 
 export type ShopOrder = {
@@ -260,6 +265,9 @@ export function slugify(v: string): string {
 export const SLUG_RE = /^[a-z0-9][a-z0-9-]{2,29}$/;
 export const RESERVED_SLUGS = ["admin", "eclub", "toko", "etalase", "bisnis", "api", "baru", "semua"];
 
+/** "2x Kopi, 1x Gula" */
+export const partsText = (parts: BundlePart[]) => parts.map((x) => `${qtyLabel(Number(x.qty))}x ${x.name}`).join(", ");
+
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
 
 /** Pesan WhatsApp yang rapi untuk penjual. */
@@ -267,7 +275,7 @@ export function orderWaText(o: { code: string; shop: string; name: string; items
   const lines = [
     `Halo *${o.shop}*, saya mau pesan 🙏`,
     ``,
-    ...o.items.map((i) => `• ${i.qty}x ${i.name} — ${rp(i.price * i.qty)}`),
+    ...o.items.flatMap((i) => [`• ${i.qty}x ${i.name} — ${rp(i.price * i.qty)}`, ...(i.parts?.length ? [`   Isi: ${partsText(i.parts)}`] : [])]),
     ``,
     `Subtotal: ${rp(o.subtotal)}`,
     ...(o.discount > 0 ? [`Diskon ${o.tier ? TIER_LABEL[o.tier] ?? "member" : "member"} ${pctLabel(o.pct)}: -${rp(o.discount)}`] : []),
@@ -299,8 +307,8 @@ export const themeOf = (k: string | null | undefined) => THEMES[k ?? ""] ?? THEM
 
 /** Produk tampil di etalase online? (SQL 057: produk "khusus kasir" disembunyikan dari umum.) */
 export const isOnline = (p: Pick<ShopProduct, "available" | "online">) => p.available && p.online !== false;
-/** Stok menipis (hanya produk yang dipantau stoknya). */
-export const lowStock = (p: Pick<ShopProduct, "track_stock" | "stock" | "min_stock">) => !!p.track_stock && Number(p.stock ?? 0) <= Number(p.min_stock ?? 0);
+/** Stok menipis (hanya produk yang dipantau stoknya). Paket tidak dihitung: yang perlu dibeli adalah isinya. */
+export const lowStock = (p: Pick<ShopProduct, "track_stock" | "stock" | "min_stock" | "bundle">) => !!p.track_stock && !p.bundle?.length && Number(p.stock ?? 0) <= Number(p.min_stock ?? 0);
 export const qtyLabel = (n: number) => (Number.isInteger(n) ? n.toLocaleString("id-ID") : n.toLocaleString("id-ID", { maximumFractionDigits: 2 }));
 
 export type ShopCustomer = {

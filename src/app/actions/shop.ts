@@ -10,8 +10,9 @@ import { getMe } from "@/lib/me";
 import { getPockets } from "@/lib/finance-server";
 import { SHOP_COOKIE, getMyShop } from "@/lib/shop-server";
 import { syncManagedBooks } from "@/lib/biz-connect-server";
+import { MAX_BUNDLE, bundleMath, type BundleItem } from "@/lib/bundles";
 import { MAX_VARIANTS, cleanSection, combos, productType, sameSection, sectionNames, type VariantOption } from "@/lib/variants";
-import { RESERVED_SLUGS, SHOP_CATEGORIES, SLUG_RE, normWa, slugify, type OrderItem, type OrderStatus } from "@/lib/shop";
+import { RESERVED_SLUGS, SHOP_CATEGORIES, SLUG_RE, normWa, partsText, slugify, type OrderItem, type OrderStatus } from "@/lib/shop";
 import { hoursText, normHours, normProfile } from "@/lib/shop-profile";
 import { cleanLink } from "@/lib/safe-path";
 import { CAPTCHA_FAIL, verifyCaptcha } from "@/lib/turnstile";
@@ -204,6 +205,7 @@ export async function saveShopProduct(_: FormState, f: FormData): Promise<FormSt
   const id = String(f.get("id") ?? "");
   const before = id ? catalog.find((p) => p.id === id) : null;
   if (id && !before) return { error: "Produk ini sudah tidak ada." };
+  if (before?.bundle?.length) return { error: "Ini paket. Buka lewat tombol Ubah paket." };
   const withVariants = !!variants?.rows?.length;
   if (withVariants && !(await canSell())) return { error: "Varian produk khusus member Plus & Pro AI." };
   const row = {
@@ -255,6 +257,43 @@ export async function saveShopProduct(_: FormState, f: FormData): Promise<FormSt
   await supabase.from("shops").update({ updated_at: new Date().toISOString() }).eq("id", shop.id);
   refreshBiz(shop.slug);
   return { message: id ? "Produk diperbarui ✓" : "Produk ditambahkan ✓" };
+}
+
+/** Buat atau ubah paket (SQL 143). Isinya produk atau varian yang sudah ada; stok dan modalnya dihitung dari isi, jadi tidak disimpan. */
+export async function saveBundle(_: FormState, f: FormData): Promise<FormState> {
+  if (isDemoMode) return { error: DEMO };
+  const { shop, products, catalog, access } = await getMyShop();
+  if (!shop) return { error: "Buat etalase dulu." };
+  if (!access.owner) return { error: "Paket hanya bisa diubah pemilik bisnis." };
+  if (!(await canSell())) return { error: "Paket produk khusus member Plus & Pro AI." };
+  const name = txt(f, "name", 80);
+  if (!name) return { error: "Isi nama paket." };
+  const id = String(f.get("id") ?? "");
+  if (id && !catalog.some((p) => p.id === id && p.bundle?.length)) return { error: "Paket ini sudah tidak ada." };
+  let items: BundleItem[] = [];
+  let photos: string[] = [];
+  try {
+    items = (JSON.parse(String(f.get("bundle") ?? "[]")) as BundleItem[]).map((x) => ({ id: String(x.id), qty: Math.min(999, dec2(x.qty)) })).filter((x) => x.qty > 0);
+    photos = photoList(JSON.parse(String(f.get("photos") ?? "[]")));
+  } catch {
+    return { error: "Isi formulir belum terbaca. Coba lagi." };
+  }
+  if (items.reduce((n, x) => n + x.qty, 0) <= 1) return { error: "Pilih minimal 2 barang untuk isi paket." };
+  if (items.length > MAX_BUNDLE) return { error: `Paling banyak ${MAX_BUNDLE} jenis barang dalam satu paket.` };
+  const find = (pid: string) => products.find((p) => p.id === pid);
+  if (!bundleMath(items, find).ok) return { error: "Ada isi paket yang sudah tidak ada. Hapus dari daftar, lalu pilih gantinya." };
+  const price = money(f.get("price"));
+  if (!price) return { error: "Isi harga paket." };
+  const typed = cleanSection(f.get("section"));
+  // Belum ada foto: pakai foto pertama tiap isinya, supaya kartunya tidak kosong.
+  if (!photos.length) photos = [...new Set(items.map((x) => find(x.id)?.photos[0]).filter((u): u is string => !!u))].slice(0, 5);
+  const row = { shop_id: shop.id, name, description: txt(f, "description", 2000), price, compare_price: null, unit: txt(f, "unit", 20) ?? "paket", photos, bundle: items, section: typed ? (sameSection(typed, sectionNames(catalog)) ?? typed) : null, available: f.get("available") === "on", featured: f.get("featured") === "on", online: f.get("online") === "on" };
+  const supabase = await createClient();
+  const { error } = id ? await supabase.from("shop_products").update(row).eq("id", id).eq("shop_id", shop.id) : await supabase.from("shop_products").insert(row);
+  if (error) return { error: /column|schema cache/i.test(error.message) ? "Paket produk aktif setelah SQL 143 dijalankan." : error.message };
+  await supabase.from("shops").update({ updated_at: new Date().toISOString() }).eq("id", shop.id);
+  refreshBiz(shop.slug);
+  return { message: id ? "Paket diperbarui ✓" : "Paket ditambahkan ✓" };
 }
 
 export type BulkRow = { key: string; name: string; description: string; section: string; price: number; compare: number | null; cost: number; unit: string; photos: string[]; ptype: string; track: boolean; stock: string; min: string; options: VariantOption[] };
@@ -431,7 +470,7 @@ export async function orderToTask(f: FormData) {
   const supabase = await createClient();
   const { data: o } = await supabase.from("shop_orders").select("code, buyer_name, items, total, buyer_address").eq("id", id).maybeSingle();
   if (!o) return;
-  const items = (o.items as OrderItem[]).map((i) => `${i.qty}x ${i.name}`).join(", ");
+  const items = (o.items as OrderItem[]).map((i) => `${i.qty}x ${i.name}${i.parts?.length ? ` (isi: ${partsText(i.parts)})` : ""}`).join(", ");
   await supabase.from("ws_tasks").insert({
     workspace_id: shop.workspace_id,
     title: `Pesanan #${o.code} · ${o.buyer_name}`.slice(0, 160),

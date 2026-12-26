@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Network } from "lucide-react";
+import { BundleSample } from "@/components/shop/bundle-sheet";
 import { PlusLock } from "@/components/plus-lock";
 
 /** Contoh produk bervarian, supaya member gratis melihat hasilnya sebelum memilih Plus. Bukan produk sungguhan. */
@@ -33,6 +34,7 @@ export function BizPitch() {
         desc="Dari bahan, produksi, stok, penjualan, sampai laba, pajak, zakat, dan mimpi. Semua nyambung otomatis, jadi Anda cukup mencatat sekali."
         points={[
           "Produk dengan ukuran, warna, atau rasa, stoknya dihitung per varian. Unggah puluhan produk sekaligus dari foto",
+          "Paket hemat dari beberapa produk: stok, modal, dan untungnya terhitung sendiri dari isinya",
           "Etalase online + Kasir di HP, uang langsung masuk Keuangan",
           "Semua transaksi terekam. Kasir mau ubah atau batal harus Anda ACC dulu",
           "Shift tim: siapa bertugas, jam berapa, jualan berapa, dan uang lacinya pas atau tidak. Tim cukup akun gratis",
@@ -46,6 +48,7 @@ export function BizPitch() {
         ]}
       />
       <VariantSample />
+      <div className="mt-4"><BundleSample /></div>
       <Link href="/bisnis/alur" className="card mt-4 flex items-center gap-3 p-4 text-sm hover:border-brand/40">
         <Network className="h-6 w-6 shrink-0 text-gold" />
         <span className="flex-1"><b className="text-heading">Lihat peta alur & tutorial Bisnisku</b><span className="block text-muted">Gambaran lengkap cara semua bagian bisnis saling terhubung. Gratis dilihat.</span></span>

@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.56.1";
+export const APP_VERSION = "0.57.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,18 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.57.0",
+    date: "2026-12-26",
+    title: "Paket hemat dari beberapa produk",
+    points: [
+      "Gabungkan beberapa produk jadi satu paket lewat Bisnisku > Produk > Buat paket.",
+      "Paket tidak punya stok sendiri. Setiap paket terjual, stok tiap isinya berkurang, dan kembali bila dibatalkan.",
+      "Isi paket dan tulisan Hemat tampil di Kasir, etalase, nota, dan pesan WhatsApp.",
+      "Modal dan untung paket dihitung dari isinya.",
+      "Pro AI: saran paket dari barang yang sering dibeli bersama.",
+    ],
+  },
   {
     version: "0.56.1",
     date: "2026-12-26",

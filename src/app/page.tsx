@@ -243,6 +243,7 @@ export default async function Home() {
     "Aktivitas Induk: pantau semua tim & cabang dari satu layar",
     "Target jualan otomatis dari mimpi, progres terisi dari Kasir",
     "Produk dengan ukuran, warna, rasa & varian lain: stok dan harga per varian, unggah banyak produk sekaligus, diskon cukup isi persennya",
+    "Paket hemat (bundling): gabungkan beberapa produk, stok dan untungnya dihitung dari isinya",
     "Etalase dengan profil toko lengkap: jam buka per hari, galeri, kabar & promo, ulasan pembeli asli, dan angka kunjungan",
     "Utang supplier, piutang pelanggan & kasbon usaha tanpa batas, diingatkan H-3 sampai lewat tempo, tagih lewat WA",
     "Tagihan, piutang, kantong & kategori sendiri tanpa batas + grafik 6 bulan",
