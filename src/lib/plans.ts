@@ -39,6 +39,8 @@ export const DEFAULT_FEATURES: PlanFeature[] = [
   { key: "amalan_game", label: "Game Doa & Afirmasi", description: "Ucapkan dzikir, doa, atau afirmasi, avatar ikut bermain (lompat, potong buah, panah balon, tangkap bintang, balon terbang). Main dengan suara atau ketuk tasbih digital. Ada mode afirmasi positif saja untuk semua keyakinan. Gratis: bisa melihat semua pilihan, main khusus Plus ke atas. Plus: semua dzikir, doa, afirmasi, semua permainan & level, plus Laporan Amalan. Pro AI: afirmasi pribadi dari mimpi & tugas Anda.", free_limit: 0, plus_limit: null, pro_limit: null, unit: "main/hari", enforced: true, sort: 18 },
   { key: "ikhtiar_full", label: "Ikhtiar Langit: hitung semua bacaan", description: "Penghitung untuk semua dzikir, shalawat, doa, dan rangkaian. Gratis: semua teks bisa dibaca, penghitung untuk bacaan dasar termasuk dzikir sesudah sholat 33x.", free_limit: 0, plus_limit: null, pro_limit: null, unit: null, enforced: true, sort: 18 },
   { key: "ikhtiar_custom", label: "Ikhtiar Langit: bacaan sendiri", description: "Tulis bacaan sendiri dan tentukan jumlahnya, bisa dijeda dan dilanjutkan kapan saja.", free_limit: 1, plus_limit: null, pro_limit: null, unit: "bacaan", enforced: true, sort: 18 },
+  { key: "quran_marks", label: "Al-Qur'an: simpan ayat", description: "Jumlah ayat yang bisa disimpan. Tanda berhenti tidak dihitung dan terbuka untuk semua paket.", free_limit: 5, plus_limit: null, pro_limit: null, unit: "ayat", enforced: true, sort: 18 },
+  { key: "quran_full", label: "Al-Qur'an: rencana khatam, catatan & riwayat penuh", description: "Rencana khatam dengan tanggal selesai, catatan di setiap ayat, dan seluruh riwayat baca. Gratis: membaca, arti, suara, tanda berhenti, target harian, dan riwayat 7 hari.", free_limit: 0, plus_limit: null, pro_limit: null, unit: null, enforced: true, sort: 18 },
   { key: "ikhtiar_remind", label: "Ikhtiar Langit: pengingat doa, dzikir & afirmasi", description: "Pengingat HP pada jam pilihan sendiri. Gratis: 1 bacaan, 1 jam. Plus: semua bacaan, sampai 3 jam per bacaan. Pengingat 5 waktu sholat terbuka untuk semua paket.", free_limit: 1, plus_limit: null, pro_limit: null, unit: "bacaan", enforced: true, sort: 18 },
   { key: "diary", label: "Diary (buku harian rahasia)", description: "Tulis bebas cerita & keluh kesah, terkunci PIN, lengkap dengan hari, tanggal, jam, dan suasana hati. Gratis: 20 catatan/bulan, kertas Bergaris & Polos. Plus: tanpa batas, semua desain kertas, cari catatan, sematkan, Kilas Balik, jadikan syukur, bagikan ke Linimasa. Pro AI: ceritakan ke AI & ubah jadi rencana otomatis.", free_limit: 20, plus_limit: null, pro_limit: null, unit: "catatan/bulan", enforced: true, sort: 27 },
   { key: "diary_kreatif", label: "Halaman Kreatif (jurnal gambar)", description: "Jurnal bebas di Diary: tulis & gambar dengan pulpen, spidol, stabilo, crayon, kuas; stiker, selotip hias, potongan kertas & foto. Gratis: 3 halaman/bulan, pulpen & spidol, 12 warna, stiker dasar. Plus: tanpa batas, semua alat, warna & ketebalan bebas, semua stiker, bagikan ke Linimasa/Komunitas, unduh tanpa tanda. Pro AI: AI membaca tulisan tangan & usul kata stiker.", free_limit: 3, plus_limit: null, pro_limit: null, unit: "halaman/bulan", enforced: true, sort: 28 },
@@ -116,6 +118,9 @@ export const communityWaUrl = (settings: Record<string, unknown>) => {
   return /^https:\/\//.test(v) ? v : null;
 };
 
+/** Al-Qur'an tampil untuk anggota? Bisa disembunyikan di Admin > Paket (admin tetap melihatnya untuk mencoba). */
+export const quranOn = (settings: Record<string, unknown>) => !(settings.quran_enabled === false || settings.quran_enabled === "false");
+
 /** Nomor bot "Isi lewat WhatsApp" (nomor admin = device Fonnte), hanya bila fitur dinyalakan di Admin. */
 export const waInboxNumber = (settings: Record<string, unknown>) => {
   if (!(settings.wa_inbox === true || settings.wa_inbox === "true")) return null;
@@ -124,7 +129,7 @@ export const waInboxNumber = (settings: Record<string, unknown>) => {
 };
 
 export const getSettings = cache(async (): Promise<Record<string, unknown>> => {
-  const defaults = { plus_price_monthly: 158000, plus_price_yearly: 1380000, pro_price_monthly: 298000, pro_price_yearly: 2780000, upgrade_contact: "", bank_accounts: "", disc_report_price: 49000, payment_mode: "manual", admin_whatsapp: "", qris_image_url: "", coupon_discount: 50, coupon_discount_other: 10, general_coupon_code: "NEWECLUB", business_address: "Yogyakarta", affiliate_rate: 20, affiliate_hold_days: 7, affiliate_lock_days: 60, affiliate_rate_l2: 5, affiliate_rate_l3: 2, renewal_days: "7,3,1", wa_daily_max: 40, wa_motivation: true, trial_enabled: true, trial_days: 7, trial_min_age: 7, trial_min_active: 5, community_wa_url: COMMUNITY_WA_DEFAULT, google_drive_client_id: "", wa_inbox: false, wa_morning: true, wa_morning_hour: 6 };
+  const defaults = { plus_price_monthly: 158000, plus_price_yearly: 1380000, pro_price_monthly: 298000, pro_price_yearly: 2780000, upgrade_contact: "", bank_accounts: "", disc_report_price: 49000, payment_mode: "manual", admin_whatsapp: "", qris_image_url: "", coupon_discount: 50, coupon_discount_other: 10, general_coupon_code: "NEWECLUB", business_address: "Yogyakarta", affiliate_rate: 20, affiliate_hold_days: 7, affiliate_lock_days: 60, affiliate_rate_l2: 5, affiliate_rate_l3: 2, renewal_days: "7,3,1", wa_daily_max: 40, wa_motivation: true, trial_enabled: true, trial_days: 7, trial_min_age: 7, trial_min_active: 5, community_wa_url: COMMUNITY_WA_DEFAULT, google_drive_client_id: "", wa_inbox: false, wa_morning: true, wa_morning_hour: 6, quran_enabled: true };
   if (isDemoMode) return defaults;
   const supabase = await createClient();
   const { data } = await supabase.from("app_settings").select("key, value");
@@ -156,7 +161,7 @@ async function getProUntil(id: string): Promise<string | null> {
 }
 
 /** Fitur yang ditambahkan setelah tabel paket dibuat: pakai nilai bawaan sampai SQL-nya dijalankan. */
-const NEW_KEYS = ["cv", "wa_assistant", "shop", "drive_upload", "avatar_game", "start_screen", "target_auto", "shop_multi", "shop_crew_free", "shop_shift", "payroll", "amalan_game", "ikhtiar_full", "ikhtiar_custom", "ikhtiar_remind", "linimasa", "diary", "dream_share", "backup_auto", "fin_categories", "diary_kreatif", "fin_claim", "challenge", "challenge_days", "challenge_custom", "challenge_remind", "reminder", "reminder_smart"];
+const NEW_KEYS = ["cv", "wa_assistant", "shop", "drive_upload", "avatar_game", "start_screen", "target_auto", "shop_multi", "shop_crew_free", "shop_shift", "payroll", "amalan_game", "ikhtiar_full", "ikhtiar_custom", "ikhtiar_remind", "quran_marks", "quran_full", "linimasa", "diary", "dream_share", "backup_auto", "fin_categories", "diary_kreatif", "fin_claim", "challenge", "challenge_days", "challenge_custom", "challenge_remind", "reminder", "reminder_smart"];
 
 /** Kunci fitur AI (hanya tampil bila AI dinyalakan, lihat aiConfigured). */
 export const AI_KEYS = ["ai_messages", "ai_journal", "ai_receipt", "ai_voice", "ai_coach", "ai_rapor", "ai_reminder", "ai_rapat"];
@@ -190,9 +195,9 @@ export function isAdmin(role: Role) {
 }
 
 /** Fitur yang sedang disembunyikan (AI) tidak ditampilkan di tabel perbandingan. */
-export function visibleFeatures(list: PlanFeature[], ai: boolean) {
+export function visibleFeatures(list: PlanFeature[], ai: boolean, quran = true) {
   // fin_smart digantikan baris Foto nota (ai_receipt) & Jurnal (ai_journal) sejak Pro AI.
-  return list.filter((f) => f.key !== "fin_smart" && (ai || (!AI_KEYS.includes(f.key) && f.key !== "wa_assistant")));
+  return list.filter((f) => f.key !== "fin_smart" && (quran || !f.key.startsWith("quran_")) && (ai || (!AI_KEYS.includes(f.key) && f.key !== "wa_assistant")));
 }
 
 /** Info kupon untuk halaman harga: kode umum, potongan Plus & produk lain. */

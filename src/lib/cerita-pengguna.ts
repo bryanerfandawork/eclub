@@ -183,7 +183,7 @@ export const BAB: Bab[] = [
     story:
       "Sudah lama {nama} ingin sholat tepat waktu, tapi selalu kalah oleh pesanan. Kali ini ia memilih Tantangan \"Sholat 5 waktu tepat waktu\" selama 7 hari dan menghubungkannya ke mimpi umroh. Jam 11.40 HP mengingatkan: sudah masuk Dzuhur di Yogyakarta. Saat EClub dibuka, yang tampil hanya satu hal: Dzuhur. Selesai sholat, satu centang. Lalu ia membuka Ikhtiar Langit dan mengetuk tasbihnya: Subhanallah, Alhamdulillah, Allahu Akbar, masing-masing 33 kali. Hari Rabu Ashar terlewat. Hitungannya tidak kembali ke nol, cukup diganti satu hari di akhir.",
     thought: "Biasanya sekali bolong aku langsung menyerah. Ini malah diajak lanjut.",
-    features: ["Tantangan dengan Mode Fokus", "Pengingat tantangan & waktu sholat", "Pengingat sholat, doa & dzikir", "Ikhtiar Langit", "Terlewat sehari, tidak mengulang dari nol"],
+    features: ["Tantangan dengan Mode Fokus", "Pengingat tantangan & waktu sholat", "Pengingat sholat, doa & dzikir", "Ikhtiar Langit", "Al-Qur'an 30 juz", "Terlewat sehari, tidak mengulang dari nol"],
     flow: [
       { e: "🔔", t: "HP mengingatkan waktu Dzuhur" },
       { e: "🕌", t: "Satu centang di Mode Fokus" },

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, MessageCircle } from "lucide-react";
 import { GUIDE, GUIDE_SECTIONS, PLAN_LABEL, adminWa } from "@/lib/guide";
-import { getAccount, getSettings, isAdmin } from "@/lib/plans";
+import { getAccount, getSettings, isAdmin, quranOn } from "@/lib/plans";
 import { releaseNotesVisible } from "@/lib/version";
 
 export function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
@@ -16,6 +16,7 @@ export default async function GuideArticlePage({ params }: { params: Promise<{ i
   const [settings, acc] = await Promise.all([getSettings(), getAccount()]);
   // Artikel "Apa yang baru" ikut tersembunyi bila catatan versi dimatikan untuk member (21 Des 2026).
   const hidden = releaseNotesVisible(settings, isAdmin(acc.role)) ? [] : ["pembaruan"];
+  if (!quranOn(settings)) hidden.push("quran");
   if (hidden.includes(a.id)) notFound();
   const section = GUIDE_SECTIONS.find((s) => s.id === a.section);
   const others = GUIDE.filter((x) => x.section === a.section && x.id !== a.id && !hidden.includes(x.id));

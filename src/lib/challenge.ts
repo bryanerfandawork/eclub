@@ -33,7 +33,7 @@ export type ChallengeKind = "check" | "number" | "slots";
 export type Slot = { k: string; t: string; h: number; at?: string };
 
 /** Sambungan ke fitur yang sudah ada, supaya tidak mengisi dua kali. */
-export type ChallengeLink = "uang" | "tasbih" | "belajar" | "tim" | "pelanggan" | "promosi";
+export type ChallengeLink = "uang" | "tasbih" | "belajar" | "tim" | "pelanggan" | "promosi" | "quran";
 
 export type Template = {
   key: string;
@@ -85,7 +85,7 @@ export const TEMPLATES: Template[] = [
   { key: "jamaah", emoji: "🧎", title: "Sholat 5 waktu berjamaah", cat: "ibadah", faith: "islam", kind: "slots", slots: SHOLAT, rec: 40, why: PERTAMA, wajib: true },
   { key: "sedekah_subuh", emoji: "🌅", title: "Sedekah Subuh", cat: "ibadah", faith: "islam", kind: "number", unit: "Rp", target: 2000, at: 4, rec: 40, why: "Nominal kecil yang rutin lebih mudah dijaga. " + PERTAMA, link: "uang" },
   { key: "dzikir", emoji: "📿", title: "Dzikir harian", cat: "ibadah", faith: "islam", kind: "number", unit: "kali", target: 100, rec: 40, why: PERTAMA, link: "tasbih" },
-  { key: "tilawah", emoji: "📖", title: "Tilawah Al-Qur'an", cat: "ibadah", faith: "islam", kind: "number", unit: "halaman", target: 2, rec: 66, why: HABIT },
+  { key: "tilawah", emoji: "📖", title: "Tilawah Al-Qur'an", cat: "ibadah", faith: "islam", kind: "number", unit: "halaman", target: 2, rec: 66, why: HABIT, link: "quran" },
   { key: "dhuha", emoji: "🌤️", title: "Sholat Dhuha", cat: "ibadah", faith: "islam", kind: "check", at: 7, rec: 40, why: PERTAMA },
   { key: "tahajud", emoji: "🌙", title: "Sholat Tahajud", cat: "ibadah", faith: "islam", kind: "check", remindAt: "03:00", rec: 21, why: "Bangun malam itu berat. Mulai 21 hari dulu, lalu lanjutkan." },
   { key: "puasa_sunnah", emoji: "🥣", title: "Puasa Senin & Kamis", cat: "ibadah", faith: "islam", kind: "check", weekdays: [0, 3], at: 18, remindAt: "03:30", rec: 90, why: "Hanya 2 hari sepekan, jadi 3 bulan memberi sekitar 26 kali puasa." },

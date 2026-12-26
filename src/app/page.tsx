@@ -15,7 +15,7 @@ import { SEF_PHASES, SEF_STEPS, SPARK } from "@/lib/sef";
 import { trialConfig } from "@/lib/trial";
 import { payAuto, payCopy } from "@/lib/payments/mutasiku";
 import { WA_GROUP, waGroupsOn } from "@/lib/wa-group";
-import { communityWaUrl, couponInfo, DEFAULT_FEATURES, getFeatures, getSettings, limitFor, visibleFeatures } from "@/lib/plans";
+import { communityWaUrl, couponInfo, DEFAULT_FEATURES, getFeatures, getSettings, limitFor, quranOn, visibleFeatures } from "@/lib/plans";
 import { PRO_PERKS } from "@/lib/pro-ai";
 import { listTestimonials } from "@/lib/testimonials";
 import { rupiah } from "@/lib/format";
@@ -188,7 +188,9 @@ export default async function Home() {
   // Fitur yang tier-nya diatur di Admin > Paket (Gratis 0 = tampil "Plus").
   const plusOnly = [...new Set([...AIO_KEYS, "ws_approval", "ws_report", "ws_followup", "ws_unfinished", "ws_notice", "start_screen"])].filter((k) => ((features.find((f) => f.key === k) ?? DEFAULT_FEATURES.find((f) => f.key === k))?.free_limit ?? null) === 0);
   const tierOf = (key: string): Tier => (plusOnly.includes(key) ? "Plus" : "Gratis");
-  const aio = allInOne(ai, plusOnly);
+  // Disembunyikan di Admin > Paket = hilang juga dari halaman ini.
+  const quran = quranOn(settings);
+  const aio = allInOne(ai, plusOnly, quran);
   const featureCount = Math.floor(aio.reduce((n, g) => n + g.items.length, 0) / 5) * 5;
   const proListM = Number(settings.pro_price_monthly) || 0;
   const proListY = Number(settings.pro_price_yearly) || 0;
@@ -229,6 +231,7 @@ export default async function Home() {
     "Teman Tumbuh penuh: seluruh peta, Layar Mulai Hari, Toko Avatar, Tukar Koleksi & jalur emas Musim",
     "Tantangan dengan Mode Fokus: 3 sekaligus, lama bebas (hari, bulan, tahun), dan tulis tantangan sendiri. Pengingat sampai 3 jam per tantangan, atau 5 sampai 15 menit sebelum waktu sholat, plus laporan PDF",
     "Ikhtiar Langit lengkap: penghitung untuk semua dzikir, shalawat (1.000x, Nariyah, Munjiyat), dan doa, bisa dijeda dan dilanjutkan. Bacaan sendiri & pengingat tanpa batas, plus Game Doa & Afirmasi bersama avatar: puluhan afirmasi, juga dari mimpi Anda sendiri",
+    ...(quran ? ["Al-Qur'an dengan rencana khatam: pilih mau selesai kapan, halaman per harinya dihitung sendiri. Catatan di setiap ayat, simpan ayat tanpa batas, dan semua riwayat baca"] : []),
     "Diary + Halaman Kreatif tanpa batas: gambar dengan stabilo, crayon & kuas, ratusan warna, stiker, selotip hias, potongan kertas & foto, lalu pamerkan ke Linimasa/Komunitas",
     "Mimpi Bersama: ajak teman/keluarga menabung untuk liburan atau umrah bareng, tiap orang catat setorannya",
     "Pengingat berulang tanpa batas: langganan, pajak, SIM, sewa. Diingatkan sejak H-30 sampai ditekan Selesai, uangnya langsung tercatat",
@@ -266,6 +269,7 @@ export default async function Home() {
     freeProjText ? `Aktivitas sendiri + ${freeProjText}` : "Aktivitas sendiri + ikut aktivitas & acara yang mengundang Anda",
     ...(lim("challenge") === 0 ? [] : [`Tantangan dengan Mode Fokus${lim("challenge") ? `: ${lim("challenge")} tantangan` : ""}${lim("challenge_days") ? `, sampai ${lim("challenge_days")} hari` : ""} + pengingat HP, waktu sholat sesuai kotamu & evaluasi akhir`]),
     "Ikhtiar Langit: dzikir sesudah sholat 33x, pengingat waktu sholat, dan semua teks doa. Ada juga untuk Kristen, Katolik, Hindu, Buddha, Khonghucu, dan umum",
+    ...(quran ? [`Al-Qur'an 30 juz: arti Kemenag, tulisan Latin, suara qari, tanda berhenti, target harian, dan bisa dibaca tanpa internet${lim("quran_marks") ? `. Simpan ${lim("quran_marks")} ayat` : ""}`] : []),
     "Linimasa: lihat momen teman & beri reaksi",
     "Ikut Mimpi Bersama saat diajak teman: catat setoran & centang langkah",
     `Diary rahasia berkunci PIN (${lim("diary")} catatan/bulan) + ${lim("diary_kreatif")} Halaman Kreatif/bulan untuk menggambar & tempel stiker`,
@@ -290,6 +294,7 @@ export default async function Home() {
     { q: "Apa itu Linimasa?", a: `Ruang kecil untuk teman dekat di menu Aktivitas, terinspirasi Path: maks 150 teman. Bagikan pikiran, foto, check-in, sedang bersama siapa, lagu/buku/film, dan tidur/bangun lewat tombol +. Check-in hanya bisa memilih tempat asli di sekitar GPS Anda (dicek ulang oleh server), lokasi disimpan kasar. Capaian seperti syukur harian, kebiasaan lengkap, mimpi tercapai, atau lulus langkah bisa muncul otomatis, hanya yang Anda pilih, dan angka uang tidak pernah tampil. Teman memberi 5 reaksi dan komentar, dan Hari ini menampilkan kilas balik momen setahun lalu. Gratis: melihat, memberi reaksi, dan menerima ajakan berteman. Plus: membagikan momen, komentar, dan mengajak teman.${ai ? " Pro AI: rangkuman bulanan dari AI." : ""}` },
     { q: "Apa itu Tantangan dengan Mode Fokus?", a: `Pilih satu hal yang ingin dibiasakan, misalnya sholat 5 waktu, diet, atau nabung, lalu tentukan berapa lama. Setiap EClub dibuka, yang tampil lebih dulu hanya yang perlu dilakukan saat itu. HP juga mengingatkan: untuk sholat mengikuti waktu sholat di kota Anda, untuk yang lain di jam pilihan Anda. Terlewat sehari tidak mengulang dari nol. Mimpi adalah tujuannya, tantangan adalah usaha hariannya, dan keduanya bisa disambungkan. Isian dari fitur lain ikut masuk: menabung untuk mimpi, lapor uang, pelajaran yang selesai, dan dzikir. Setelah selesai, tantangan bisa menjadi kebiasaan tetap tanpa batas hari. Di akhir ada evaluasi: seberapa teratur, hari mana yang sering terlewat, dan langkah berikutnya. Gratis: 1 tantangan harian sampai 7 hari dengan pengingat. Plus: 3 tantangan sekaligus dengan lama bebas, pengingat lebih lengkap, dan laporan PDF.${ai ? " Pro AI: 5 tantangan, ulasan AI dari laporan Anda, dan daftarnya ikut di ringkasan pagi WhatsApp." : ""}` },
     { q: "Apa itu Ikhtiar Langit?", a: `Teman doa untuk usaha Anda, di dalam Taman Tumbuh. Sesudah sholat, hitung Subhanallah, Alhamdulillah, dan Allahu Akbar 33x, lalu ditutup tahlil. Cukup ketuk tasbihnya, atau ucapkan dan biarkan HP yang menghitung. Kartunya berubah warna setiap selesai. Ada juga shalawat 1.000x, Nariyah, Munjiyat, dzikir pagi dan petang, serta doa harian, lengkap dengan arti, waktu membaca, jumlah, dan sumbernya. Hitungan bisa dijeda dan tetap tersimpan walau halaman ditutup. HP mengingatkan setiap waktu sholat di kota Anda. Gratis: semua teks, dzikir sesudah sholat, dan pengingat sholat. Plus: penghitung semua bacaan, bacaan sendiri dan pengingat tanpa batas, serta Game Doa & Afirmasi bersama avatar. Mimpi yang Anda tulis ikut menjadi afirmasi, ada kalimat khusus untuk laki-laki dan perempuan, dan jumlahnya bebas diatur.${ai ? " Pro AI: afirmasi pribadi dari mimpi dan tugas Anda." : ""}` },
+    ...(quran ? [{ q: "Bisa baca Al-Qur'an di EClub? Teksnya dari mana?", a: `Bisa, 30 juz lengkap, ada di Ikhtiar Langit untuk pilihan Islam. Teks Arabnya Mushaf Standar Indonesia dari Lajnah Pentashihan Mushaf Al-Qur'an, Kementerian Agama RI, artinya Terjemahan Kementerian Agama edisi 2019, dan sumbernya tertulis di halaman baca. Pilih surat, ayat, juz, atau halaman dengan sekali tekan. Mau berhenti? Ketuk ayat terakhir, tandanya terpasang, dan besok langsung lanjut dari situ, juga dari HP lain. Ada suara qari per ayat yang bisa diulang dan memberi waktu menirukan. Setelah sekali dibuka, teksnya bisa dibaca tanpa internet. Gratis: membaca, arti, Latin, suara, tanda berhenti, target harian, dan riwayat 7 hari. Plus: rencana khatam dengan tanggal selesai, catatan di ayat, simpan ayat tanpa batas, dan semua riwayat. Catatan membaca Anda tidak terlihat orang lain.` }] : []),
     { q: "Saya bukan muslim. Apakah tetap cocok?", a: `Cocok. Di Ikhtiar Langit Anda bisa memilih Kristen, Katolik, Hindu, Buddha, Khonghucu, atau umum. Bacaan, penghitung, dan sarannya ikut menyesuaikan, dan pengingat sholat tidak muncul. Semua kata di dalamnya, termasuk pengingat dan bacaan sendiri, mengikuti agama yang Anda pilih. Pilihan ini tidak terlihat oleh anggota lain maupun tim Anda, dan hanya masuk data member EClub bila Anda mengizinkan.` },
     ...(ai ? [{ q: "Apa itu EClub Pro AI?", a: `Keanggotaan ketiga yang berdiri sendiri: sudah berisi semua fitur Plus, ditambah asisten AI pribadi yang kenal mimpi, rencana, dan keuangan Anda. Cukup cerita, bicara, foto nota, atau balas WhatsApp, lalu AI menyiapkan catatannya dan Anda tinggal setuju. Pemakaiannya longgar untuk kebutuhan sehari-hari. Harganya ${rupiah(proM)}/bulan${promo ? " dengan kupon" : ""}. Setiap usulan AI baru tersimpan setelah Anda setujui.` }] : []),
     ...(promo ? [{ q: `Bagaimana cara dapat potongan ${coupon.pct}%?`, a: `Di halaman pembayaran, masukkan kode kupon dari teman Anda yang sudah member Plus. Belum punya? Pakai kode ${coupon.code}. Keduanya sama-sama memotong ${coupon.pct}% harga Plus${ai ? " maupun Pro AI" : ""}.` }] : []),
@@ -429,6 +434,7 @@ export default async function Home() {
         points={[
           { t: "3 misi kecil tiap hari, poin, peti hadiah & naik level", tier: "Gratis" },
           { t: "Baru: Ikhtiar Langit. Usaha jalan, doa juga jalan. Hitung dzikir sesudah sholat, shalawat 1.000x, dan doa untuk mimpimu. Dijeda atau HP tertutup, hitungannya tetap ada. Tersedia untuk enam agama", tier: "Gratis + Plus" },
+          ...(quran ? [{ t: "Baru: Al-Qur'an 30 juz. Baca satu halaman sehari, dengarkan qarinya, pasang tanda berhenti, besok lanjut dari ayat yang sama. Teks dan arti dari Kementerian Agama", tier: "Gratis + Plus" as const }] : []),
           { t: "Game Doa & Afirmasi: ucapkan Alhamdulillah atau \"Aku bisa\", avatar ikut melompat dan menangkap bintang", tier: "Plus" },
           { t: "Mimpi jadi peta bergambar, avatar berjalan ke tujuannya", tier: "Gratis" },
           { t: "Avatar hidup: lompat, putar, goyang. Geser untuk membalik ke Kartu Karakter", tier: "Gratis" },
@@ -1017,7 +1023,7 @@ export default async function Home() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
-                  {visibleFeatures(features, ai).map((f) => (
+                  {visibleFeatures(features, ai, quran).map((f) => (
                     <tr key={f.key}>
                       <td className="px-5 py-3 font-medium text-heading">
                         {f.label}

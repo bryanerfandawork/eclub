@@ -4,7 +4,7 @@ import { Check, Crown, Minus, Sparkles } from "lucide-react";
 import { PRO_PERKS, proFairUse } from "@/lib/pro-ai";
 import { WA_GROUP, waGroupsOn } from "@/lib/wa-group";
 import { PageHeader } from "@/components/ui";
-import { couponInfo, getAccount, getFeatures, getSettings, limitFor, visibleFeatures, type PlanFeature } from "@/lib/plans";
+import { couponInfo, getAccount, getFeatures, getSettings, limitFor, quranOn, visibleFeatures, type PlanFeature } from "@/lib/plans";
 import { ProPitch } from "@/components/ai/pro-pitch";
 import { aiConfigured } from "@/lib/ai";
 import { rupiah } from "@/lib/format";
@@ -179,7 +179,7 @@ export default async function PlansPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
-            {visibleFeatures(features, ai).map((f) => (
+            {visibleFeatures(features, ai, quranOn(settings)).map((f) => (
               <tr key={f.key}>
                 <td className="px-4 py-3.5 sm:px-5">
                   <p className="text-sm font-semibold text-heading">

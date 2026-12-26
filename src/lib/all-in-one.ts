@@ -5,7 +5,7 @@
  * di bagian Ringkasan; penjelasan lengkap + gambar per fitur ada di lib/fitur-lengkap.ts.
  */
 export type Tier = "Gratis" | "Plus" | "Pro AI";
-export type AioItem = { name: string; tier?: Tier; ai?: boolean; /** Kunci fitur di Admin > Paket: Gratis 0 = tampil "Plus". */ feature?: string };
+export type AioItem = { name: string; tier?: Tier; ai?: boolean; /** Hilang bila Al-Qur'an disembunyikan di Admin > Paket. */ quran?: boolean; /** Kunci fitur di Admin > Paket: Gratis 0 = tampil "Plus". */ feature?: string };
 export type AioGroup = { emoji: string; title: string; replaces: string; items: AioItem[] };
 
 export const ALL_IN_ONE: AioGroup[] = [
@@ -25,6 +25,7 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "Peta Perjalanan bergambar dari mimpi Anda" },
       { name: "Misi harian, poin, level & perisai api" },
       { name: "Ikhtiar Langit: hitung dzikir, shalawat & doa, enam agama" },
+      { name: "Al-Qur'an 30 juz: arti Kemenag, suara & tanda berhenti", quran: true },
       { name: "Game Doa & Afirmasi: ucap, avatar ikut bermain", feature: "amalan_game" },
       { name: "Hadiah ulang tahun: ucapan WA + kode diskon tahunan" },
       { name: "Dandani avatar & buka seluruh peta", feature: "avatar_game" },
@@ -175,8 +176,8 @@ export const ALL_IN_ONE: AioGroup[] = [
 export const AIO_KEYS = [...new Set(ALL_IN_ONE.flatMap((g) => g.items.map((i) => i.feature).filter((k): k is string => !!k)))];
 
 /** Grup fitur yang tampil (fitur AI disembunyikan bila AI dimatikan). */
-export function allInOne(ai: boolean, plusOnly: string[] = []): AioGroup[] {
-  return ALL_IN_ONE.map((g) => ({ ...g, items: g.items.filter((i) => ai || !i.ai).map((i) => (i.feature && plusOnly.includes(i.feature) ? { ...i, tier: "Plus" as Tier } : i)) })).filter((g) => g.items.length > 0);
+export function allInOne(ai: boolean, plusOnly: string[] = [], quran = true): AioGroup[] {
+  return ALL_IN_ONE.map((g) => ({ ...g, items: g.items.filter((i) => (ai || !i.ai) && (quran || !i.quran)).map((i) => (i.feature && plusOnly.includes(i.feature) ? { ...i, tier: "Plus" as Tier } : i)) })).filter((g) => g.items.length > 0);
 }
 
 /** Tarif parkir motor sekali parkir yang umum (pembanding harga harian). */

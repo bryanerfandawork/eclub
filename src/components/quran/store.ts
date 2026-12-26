@@ -1,0 +1,162 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { syncQuran } from "@/app/actions/quran";
+import { EMPTY, gabung, type QData, type QLimits } from "@/lib/quran";
+
+const LS = "eclub_quran";
+type Saved = { d: QData; dirty: boolean };
+
+function baca(): Saved | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(LS) ?? "null") as Saved | null;
+    return v?.d ? { d: { ...EMPTY, ...v.d }, dirty: !!v.dirty } : null;
+  } catch {
+    return null;
+  }
+}
+
+export type Quran = {
+  /** null = masih dibaca dari HP. */
+  data: QData | null;
+  /** synced: sudah sama dengan akun. offline: tersimpan di HP, dikirim saat ada internet. local: menunggu SQL 145. */
+  status: "wait" | "synced" | "offline" | "local";
+  open: boolean;
+  limits: QLimits;
+  change: (f: (d: QData) => QData) => void;
+  sync: () => void;
+};
+
+/**
+ * Catatan membaca. Setiap perubahan langsung disimpan di HP, jadi tetap jalan tanpa internet,
+ * lalu disamakan dengan akun beberapa detik kemudian, saat aplikasi dibuka lagi, dan saat internet kembali.
+ */
+export function useQuran({ first, limits, onPoints }: { /** Catatan akun yang dibaca server, supaya kartu langsung terisi. */ first?: QData | null; limits?: QLimits; onPoints?: (n: number) => void } = {}): Quran {
+  const [data, setData] = useState<QData | null>(first ?? null);
+  const [status, setStatus] = useState<Quran["status"]>("wait");
+  const [open, setOpen] = useState(true);
+  const [lim, setLim] = useState<QLimits>(limits ?? { full: false, marks: 5 });
+  const ref = useRef<QData>(first ?? EMPTY);
+  const dirty = useRef(false);
+  const rev = useRef(0);
+  const busy = useRef(false);
+  const again = useRef(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const points = useRef(onPoints);
+  points.current = onPoints;
+
+  const put = useCallback((d: QData) => {
+    ref.current = d;
+    setData(d);
+    try {
+      localStorage.setItem(LS, JSON.stringify({ d, dirty: dirty.current } satisfies Saved));
+    } catch {}
+  }, []);
+
+  const sync = useCallback(async () => {
+    if (timer.current) clearTimeout(timer.current);
+    if (busy.current) {
+      again.current = true;
+      return;
+    }
+    busy.current = true;
+    const mine = rev.current;
+    const sent = ref.current;
+    try {
+      // Yang sudah ada di akun tidak dikirim ulang.
+      const r = await syncQuran(dirty.current ? { ...sent, logs: sent.logs.filter((l) => l.n) } : null);
+      if (!r.ok) throw new Error("belum tersimpan");
+      setOpen(r.open);
+      setLim(r.limits);
+      if (r.points) points.current?.(r.points);
+      if (r.data) {
+        const other = !!ref.current.uid && ref.current.uid !== r.uid;
+        if (other || mine === rev.current) {
+          dirty.current = false;
+          put(r.data);
+        } else {
+          // Ada perubahan baru selama menunggu jawaban: digabung, lalu dikirim lagi.
+          put({ ...gabung({ ...r.data, gone: [] }, ref.current), uid: r.uid });
+          again.current = true;
+        }
+      }
+      setStatus(r.ready ? "synced" : "local");
+    } catch {
+      setStatus("offline");
+    } finally {
+      busy.current = false;
+      if (again.current) {
+        again.current = false;
+        timer.current = setTimeout(() => void sync(), 1500);
+      }
+    }
+  }, [put]);
+
+  const change = useCallback(
+    (f: (d: QData) => QData) => {
+      rev.current++;
+      dirty.current = true;
+      put(f(ref.current));
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(() => void sync(), 2500);
+    },
+    [put, sync],
+  );
+
+  useEffect(() => {
+    const s = baca();
+    if (s && (!first || !s.d.uid || s.d.uid === first.uid)) {
+      dirty.current = s.dirty;
+      put(first ? (s.dirty ? gabung(first, s.d) : first) : s.d);
+    } else setData(ref.current);
+    void sync();
+    const back = () => void sync();
+    const hide = () => {
+      if (document.visibilityState === "hidden" ? dirty.current : true) void sync();
+    };
+    window.addEventListener("online", back);
+    document.addEventListener("visibilitychange", hide);
+    return () => {
+      window.removeEventListener("online", back);
+      document.removeEventListener("visibilitychange", hide);
+      // Keluar halaman sebelum sempat terkirim: kirim sekarang.
+      if (timer.current) {
+        clearTimeout(timer.current);
+        if (dirty.current) void sync();
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return { data, status, open, limits: lim, change, sync };
+}
+
+/** Simpan halaman baca, teks, dan huruf di HP supaya bisa dibuka tanpa internet (public/sw.js). */
+export function simpanOffline() {
+  if (!("serviceWorker" in navigator)) return;
+  navigator.serviceWorker.ready.then((r) => r.active?.postMessage({ type: "quran-offline" })).catch(() => {});
+}
+
+// ---------- Pilihan tampilan & suara, hanya di HP ini ----------
+export type Tema = "terang" | "krem" | "gelap";
+export type Pref = { mode: "ayat" | "halaman"; size: number; latin: boolean; arti: boolean; tema: Tema; qari: string; speed: number; ulang: number; tiru: boolean };
+export const PREF: Pref = { mode: "ayat", size: 30, latin: true, arti: true, tema: "terang", qari: "alafasy", speed: 1, ulang: 1, tiru: false };
+const LP = "eclub_quran_tampilan";
+export function usePref(): [Pref, (p: Partial<Pref>) => void] {
+  const [p, setP] = useState<Pref>(PREF);
+  useEffect(() => {
+    try {
+      setP({ ...PREF, ...JSON.parse(localStorage.getItem(LP) ?? "{}") });
+    } catch {}
+  }, []);
+  const set = useCallback((x: Partial<Pref>) => {
+    setP((o) => {
+      const n = { ...o, ...x };
+      try {
+        localStorage.setItem(LP, JSON.stringify(n));
+      } catch {}
+      return n;
+    });
+  }, []);
+  return [p, set];
+}

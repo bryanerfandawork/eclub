@@ -5,7 +5,7 @@ import { ArrowRight, Crown } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { CeritaClient, type Offer } from "@/components/landing/cerita-client";
 import { aiConfigured } from "@/lib/ai";
-import { couponInfo, DEFAULT_FEATURES, getFeatures, getSettings } from "@/lib/plans";
+import { couponInfo, DEFAULT_FEATURES, getFeatures, getSettings, quranOn } from "@/lib/plans";
 import { PARKIR_MOTOR, perDayPrice } from "@/lib/all-in-one";
 import { FITUR_SECTIONS, type FItem, type FTier } from "@/lib/fitur-lengkap";
 
@@ -33,7 +33,7 @@ export default async function CeritaPage({ searchParams }: { searchParams: Promi
   const tierOf = (it: FItem): FTier => (it.feature ? (freeLimit(it.feature) === 0 ? "Plus" : it.tier === "Plus" ? "Gratis + Plus" : it.tier) : it.tier);
   const teamY = String(Number(settings.team_max_yearly) || 15);
   const all: Record<string, FItem> = {};
-  for (const s of FITUR_SECTIONS) for (const it of s.items) if (ai || !it.ai) all[it.t] = { ...it, tier: tierOf(it), d: it.d.replace("{teamY}", teamY) };
+  for (const s of FITUR_SECTIONS) for (const it of s.items) if ((ai || !it.ai) && (quranOn(settings) || !it.quran)) all[it.t] = { ...it, tier: tierOf(it), d: it.d.replace("{teamY}", teamY) };
 
   // Penawaran: kode teman dari link affiliate (?ref= / cookie eclub_ref), bila tidak ada pakai kode umum. Diskon dari Admin > Paket.
   const coupon = couponInfo(settings);

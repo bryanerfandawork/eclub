@@ -113,6 +113,7 @@ export async function saveFeatures(_: FormState, formData: FormData): Promise<Fo
     ["payment_mode", ["auto", "mutasiku"].includes(String(formData.get("payment_mode"))) ? String(formData.get("payment_mode")) : "manual"],
     ["pay_manual_fallback", formData.get("pay_manual_fallback") === "true"],
     ["wa_inbox", formData.get("wa_inbox") === "true"],
+    ["quran_enabled", formData.get("quran_enabled") !== "false"],
     ["release_notes_public", formData.get("release_notes_public") === "true"],
     ["wa_morning", formData.get("wa_morning") !== "false"],
     ["wa_morning_hour", Math.min(10, Math.max(4, Number(String(formData.get("wa_morning_hour") ?? "").replace(/[^\d]/g, "")) || 6))],

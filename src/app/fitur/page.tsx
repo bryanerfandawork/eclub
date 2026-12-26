@@ -7,7 +7,7 @@ import { Phone, Tag } from "@/components/landing/fitur-ui";
 import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
 import { defaultAvatar, type AvatarConfig } from "@/lib/avatar";
 import { aiConfigured } from "@/lib/ai";
-import { couponInfo, DEFAULT_FEATURES, getFeatures, getSettings } from "@/lib/plans";
+import { couponInfo, DEFAULT_FEATURES, getFeatures, getSettings, quranOn } from "@/lib/plans";
 import { PRO_PERKS } from "@/lib/pro-ai";
 import { rupiah } from "@/lib/format";
 import { AIO_KEYS, allInOne, PARKIR_MOTOR, perDayPrice } from "@/lib/all-in-one";
@@ -118,6 +118,7 @@ function SectionBlock({ s, idx, items, navOf }: { s: FSection; idx: number; item
 export default async function FiturLengkap() {
   const [features, settings] = await Promise.all([getFeatures(), getSettings()]);
   const ai = aiConfigured();
+  const quran = quranOn(settings);
   const freeLimit = (key: string) => (features.find((f) => f.key === key) ?? DEFAULT_FEATURES.find((f) => f.key === key))?.free_limit ?? null;
   const keys = [...new Set(FITUR_SECTIONS.flatMap((s) => s.items.map((i) => i.feature).filter(Boolean) as string[]))];
   const plusOnly = keys.filter((k) => freeLimit(k) === 0);
@@ -125,12 +126,12 @@ export default async function FiturLengkap() {
   const waHour = `${String(Math.min(10, Math.max(4, Number(settings.wa_morning_hour) || 6))).padStart(2, "0")}.00`;
   // Label paket mengikuti Admin > Paket: Gratis 0 = Plus; bila Gratis dibuka, fitur "Plus" tampil "Gratis + Plus".
   const tierOf = (it: FItem): FTier => (it.feature ? (plusOnly.includes(it.feature) ? "Plus" : it.tier === "Plus" ? "Gratis + Plus" : it.tier) : it.tier);
-  const itemsOf = (s: FSection) => s.items.filter((i) => ai || !i.ai).map((i) => ({ ...i, tier: tierOf(i), d: i.d.replace("{teamY}", String(teamY)) }));
-  const sections = FITUR_SECTIONS.filter((s) => ai || !s.ai);
+  const itemsOf = (s: FSection) => s.items.filter((i) => (ai || !i.ai) && (quran || !i.quran)).map((i) => ({ ...i, tier: tierOf(i), d: i.d.replace("{teamY}", String(teamY)) }));
+  const sections = FITUR_SECTIONS.filter((s) => ai || !s.ai).map((s) => (quran ? s : { ...s, shots: s.shots.filter((x) => !x.quran) }));
   const navOf = (id: string) => sections.find((s) => s.id === id);
   const total = sections.reduce((n, s) => n + itemsOf(s).length, 0) + (ai ? PRO_PERKS.length : 0);
   const totalRound = Math.floor(total / 10) * 10;
-  const aio = allInOne(ai, [...new Set([...plusOnly, ...AIO_KEYS.filter((k) => freeLimit(k) === 0)])]);
+  const aio = allInOne(ai, [...new Set([...plusOnly, ...AIO_KEYS.filter((k) => freeLimit(k) === 0)])], quran);
   const baru = sections.map((s) => ({ s, items: itemsOf(s).filter((i) => i.baru) })).filter((g) => g.items.length > 0);
   const proSection = sections.find((s) => s.id === "pro-ai");
   const amanSection = sections.find((s) => s.id === "aman");

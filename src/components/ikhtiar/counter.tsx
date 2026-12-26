@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronRight, Mic, MicOff, Minus, Pause, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { Tasbih } from "@/components/amalan/tasbih";
@@ -30,7 +31,8 @@ export function textOf(k: string, own: OwnItem[]) {
  * Layar hitung penuh. Bisa ditutup kapan saja: hitungan tetap tersimpan dan bisa dilanjutkan.
  * Selesai satu bacaan = lanjut sendiri ke bacaan berikutnya setelah 3 detik. Selesai semua = kalimat penutup yang berganti-ganti.
  */
-export function Counter({ session, title, from, faith, own, onUpdate, onRestart, onClose: closed }: { session: Session; title: string; /** Langkah yang dibuka lebih dulu. */ from?: number; faith: Faith; own: OwnItem[]; onUpdate: (s: Session, steps: Step[]) => Session; onRestart: (s: Session) => Session; onClose: () => void }) {
+export function Counter({ session, title, from, faith, own, afterPrayer, onUpdate, onRestart, onClose: closed }: { /** Tawarkan membaca Al-Qur'an setelah dzikir sesudah sholat. */ afterPrayer?: boolean; session: Session; title: string; /** Langkah yang dibuka lebih dulu. */ from?: number; faith: Faith; own: OwnItem[]; onUpdate: (s: Session, steps: Step[]) => Session; onRestart: (s: Session) => Session; onClose: () => void }) {
+  const router = useRouter();
   const sure = useRef<() => boolean | Promise<boolean>>(() => true);
   const onClose = useBackGuard(closed, () => sure.current());
   const [s, setS] = useState(session);
@@ -246,6 +248,21 @@ export function Counter({ session, title, from, faith, own, onUpdate, onRestart,
             <button type="button" data-no-busy onClick={() => settled() && onClose()} className="mt-6 w-full rounded-full bg-white py-3.5 text-base font-bold text-brand">
               Selesai
             </button>
+            {afterPrayer && (
+              <button
+                type="button"
+                data-no-busy
+                onClick={() => {
+                  if (!settled()) return;
+                  // Layar penghitung ditutup dulu lewat riwayat browser, baru pindah halaman.
+                  onClose();
+                  setTimeout(() => router.push("/quran"), 150);
+                }}
+                className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-white/15 py-3.5 text-base font-bold"
+              >
+                📖 Lanjut baca 1 halaman Al-Qur&apos;an
+              </button>
+            )}
           </div>
         ) : between ? (
           <div className="m-auto w-full py-6 text-center">

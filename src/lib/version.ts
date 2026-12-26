@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.58.1";
+export const APP_VERSION = "0.59.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,20 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.59.0",
+    date: "2026-12-26",
+    title: "Al-Qur'an di Ikhtiar Langit",
+    points: [
+      "Baca Al-Qur'an 30 juz dengan teks dan arti dari Kementerian Agama RI. Sumbernya tertulis di halaman baca.",
+      "Pilih surat, ayat, juz, atau halaman dengan sekali tekan.",
+      "Pasang tanda berhenti di ayat mana pun. Lanjut baca langsung kembali ke sana, juga dari HP lain.",
+      "Suara qari menuntun ayat demi ayat, bisa diulang dan memberi waktu menirukan.",
+      "Ada target harian, riwayat baca, dan hitungan khatam. Halamannya ikut mengisi Tantangan Tilawah.",
+      "Setelah sekali dibuka, teksnya bisa dibaca tanpa internet.",
+      "Plus: rencana khatam dengan tanggal selesai, catatan di ayat, dan simpan ayat tanpa batas.",
+    ],
+  },
   {
     version: "0.58.1",
     date: "2026-12-26",
