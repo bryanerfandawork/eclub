@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { Hand, Lock, Mic, MicOff, Play, Sparkles } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { ChevronDown, Hand, Lock, Mic, MicOff, Play, Sparkles } from "lucide-react";
 import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
 import { toast } from "@/components/toast";
 import { saveAmalan } from "@/app/actions/amalan";
@@ -28,7 +28,6 @@ import {
   countUtterances,
   personalAfirmasi,
   type AmalanItem,
-  type AmalanKind,
   type AmalanMode,
   type AmalanReport,
   type GameKey,
@@ -115,7 +114,6 @@ function GamePreview({ a, game, level }: { a: AvatarConfig; game: GameKey; level
 
 export function AmalanPlay(p: Props) {
   const mode = p.mode;
-  const [kind, setKind] = useState<AmalanKind>(p.mode === "umum" ? "afirmasi" : "dzikir");
   const [game, setGame] = useState<GameKey>("lompat");
   const [level, setLevel] = useState(1);
   const [aiList, setAiList] = useState<string[]>([]);
@@ -142,17 +140,27 @@ export function AmalanPlay(p: Props) {
 
   // Agama diganti di atas: pilihan bacaan ikut berganti.
   useEffect(() => {
-    setKind(p.mode === "umum" ? "afirmasi" : "dzikir");
     setSel(null);
+    setOpenGroup(null);
     setCount(null);
   }, [p.mode]);
 
   const items = useMemo((): AmalanItem[] => {
-    if (kind === "dzikir") return DZIKIR;
-    if (kind === "doa") return DOA;
     const ai = aiList.map((t, i) => ({ key: `af_ai_${i}`, kind: "afirmasi" as const, latin: t, target: 5, group: "🤖 Disusun AI untukmu" }));
-    return [...ai, ...personalAfirmasi(p.tasks, p.dreams), ...afirmasiList(p.a.gender)];
-  }, [kind, aiList, p.tasks, p.dreams, p.a.gender]);
+    return [...(p.mode === "umum" ? [] : [...DZIKIR, ...DOA]), ...ai, ...personalAfirmasi(p.tasks, p.dreams), ...afirmasiList(p.a.gender)];
+  }, [p.mode, aiList, p.tasks, p.dreams, p.a.gender]);
+
+  /** Bacaan per kategori: hanya satu yang terbuka, supaya halaman tidak kepanjangan (Ridha, 26 Des 2026). */
+  const groups = useMemo(() => {
+    const m = new Map<string, AmalanItem[]>();
+    for (const i of items) {
+      const name = i.group ?? `${KIND_LABEL[i.kind].emoji} ${KIND_LABEL[i.kind].label}`;
+      m.set(name, [...(m.get(name) ?? []), i]);
+    }
+    return [...m].map(([name, list]) => ({ name, items: list }));
+  }, [items]);
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const pickRef = useRef<HTMLElement>(null);
 
   const left = p.full || p.limit === null ? null : Math.max(0, p.limit - played);
   // Gratis dengan batas 0: semua pilihan terlihat, tapi terkunci (Ridha 20 Des).
@@ -160,12 +168,16 @@ export function AmalanPlay(p: Props) {
   const canItem = (i: AmalanItem) => p.full || (freePlay && !!i.free);
   const canGame = (g: GameKey) => p.full || (freePlay && !!GAMES[g].free);
   const canLevel = (n: number) => p.full || (freePlay && n === 1);
-  const kinds: AmalanKind[] = mode === "umum" ? ["afirmasi"] : (Object.keys(KIND_LABEL) as AmalanKind[]);
   const tipOf = (i: AmalanItem) => (i.kind === "afirmasi" ? Math.round(i.target * [1, 1.5, 2][level - 1]) : i.target);
   const targetOf = (i: AmalanItem) => (sel?.key === i.key && count ? count : tipOf(i));
   const pickItem = (i: AmalanItem) => {
     if (sel?.key !== i.key) setCount(null);
     setSel(i);
+    // Daftar dilipat lagi, lalu layar kembali ke pilihan & jumlahnya.
+    setOpenGroup(null);
+    requestAnimationFrame(() => {
+      pickRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+    });
   };
   const ready = !!sel && canItem(sel) && canGame(game) && canLevel(level) && left !== 0;
 
@@ -177,7 +189,7 @@ export function AmalanPlay(p: Props) {
       if (!res.ok || !j.list?.length) toast(j.error ?? "Afirmasi AI belum berhasil.", "error");
       else {
         setAiList(j.list);
-        setKind("afirmasi");
+        setOpenGroup("🤖 Disusun AI untukmu");
         toast("Afirmasi pribadimu siap ✨");
       }
     } catch {
@@ -192,19 +204,6 @@ export function AmalanPlay(p: Props) {
 
   return (
     <div className="space-y-5 pb-36">
-      {kinds.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto pb-1">
-          {kinds.map((k) => {
-            const locked = !p.full && (!freePlay || k !== "afirmasi");
-            return (
-              <button key={k} type="button" onClick={() => setKind(k)} className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold ${kind === k ? "bg-brand text-white shadow-soft" : "bg-white text-ink ring-1 ring-line"}`}>
-                <span>{KIND_LABEL[k].emoji}</span> {KIND_LABEL[k].label} {locked && <Lock className="h-3.5 w-3.5" />}
-              </button>
-            );
-          })}
-        </div>
-      )}
-
       {!p.full && !freePlay && (
         <Link href="/fitur-plus" className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-brand to-brand-deep px-4 py-3 text-sm text-white shadow-soft">
           <Lock className="h-5 w-5 shrink-0 text-gold" />
@@ -221,10 +220,77 @@ export function AmalanPlay(p: Props) {
         </p>
       )}
 
-      <section>
+      <section ref={pickRef} className="scroll-mt-20">
         <h2 className="mb-2 text-sm font-bold text-ink">1. Pilih bacaan</h2>
-        {kind === "afirmasi" && p.ai !== "off" && (
-          <div className="mb-2">
+        {sel && (
+          <div className="mb-3 rounded-2xl bg-brand/5 p-4 ring-2 ring-brand" aria-label="Bacaan terpilih">
+            <p className="text-xs font-semibold text-brand">Pilihanmu</p>
+            {sel.ar && (
+              <p dir="rtl" lang="ar" className="font-serif text-xl leading-relaxed text-ink">
+                {sel.ar}
+              </p>
+            )}
+            <p className="flex items-center gap-1.5 text-base font-bold text-ink">
+              {!canItem(sel) && <Lock className="h-4 w-4 shrink-0 text-gold" />} {sel.latin}
+            </p>
+            {sel.arti && <p className="mt-0.5 text-xs text-muted">{sel.arti}</p>}
+            <p className="mt-3 mb-2 text-sm font-bold text-ink">Berapa kali?</p>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {[...new Set([...PLAY_COUNTS[sel.kind], tipOf(sel)])].sort((a, b) => a - b).map((n) => (
+                <button key={n} type="button" data-no-busy aria-pressed={targetOf(sel) === n} onClick={() => setCount(n === tipOf(sel) ? null : n)} className={`min-h-10 rounded-full px-4 text-sm font-semibold ${targetOf(sel) === n ? "bg-brand text-white" : "bg-white text-heading ring-1 ring-line"}`}>
+                  {n}x{n === tipOf(sel) && " · saran"}
+                </button>
+              ))}
+              <input type="number" inputMode="numeric" min={1} max={MAX_PLAY} placeholder="Jumlah lain" aria-label="Jumlah lain" value={count && !PLAY_COUNTS[sel.kind].includes(count) ? count : ""} onChange={(e) => setCount(Math.min(MAX_PLAY, Math.max(0, Math.round(Number(e.target.value)) || 0)) || null)} className="input !w-32 !py-2" />
+            </div>
+            <p className="mt-2 text-xs text-muted">{PLAY_TIP[sel.kind]}</p>
+          </div>
+        )}
+        <div className="space-y-2">
+          {groups.map((g) => {
+            const open = openGroup === g.name;
+            return (
+              <div key={g.name} className="overflow-hidden rounded-2xl bg-white ring-1 ring-line">
+                <button type="button" data-no-busy aria-expanded={open} onClick={() => setOpenGroup(open ? null : g.name)} className="flex min-h-12 w-full items-center gap-2 px-4 py-3 text-left">
+                  <span className="min-w-0 flex-1 text-sm font-bold text-heading">{g.name}</span>
+                  <span className="text-xs text-muted">{g.items.length}</span>
+                  <ChevronDown className={`h-4 w-4 shrink-0 text-muted transition-transform ${open ? "rotate-180" : ""}`} />
+                </button>
+                {open && (
+                  <div className="border-t border-line">
+                    {g.items[0].key.startsWith("af_mimpi") && <p className="px-4 pt-3 text-xs text-muted">Diambil dari mimpi yang kamu tulis. Hanya tampil di akunmu.</p>}
+                    <ul className="divide-y divide-line">
+                      {g.items.map((i) => {
+                        const ok = canItem(i);
+                        const on = sel?.key === i.key;
+                        return (
+                          <li key={i.key}>
+                            <button type="button" data-no-busy aria-pressed={on} onClick={() => pickItem(i)} className={`w-full px-4 py-3 text-left ${on ? "bg-brand/5" : ""} ${ok ? "" : "opacity-75"}`}>
+                              {i.ar && (
+                                <span dir="rtl" lang="ar" className="block font-serif text-xl leading-relaxed text-ink">
+                                  {i.ar}
+                                </span>
+                              )}
+                              <span className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+                                {!ok && <Lock className="h-3.5 w-3.5 shrink-0 text-gold" />} {i.latin}
+                              </span>
+                              <span className="mt-0.5 block text-xs text-muted">
+                                {i.arti ? `${i.arti} · ` : ""}
+                                {targetOf(i)}x{!ok && " · Plus"}
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        {p.ai !== "off" && (
+          <div className="mt-2">
             {p.ai === "on" ? (
               <button type="button" onClick={askAi} disabled={aiBusy} data-no-busy className="flex w-full items-center gap-2 rounded-2xl bg-gradient-to-r from-brand to-brand-deep px-4 py-3 text-left text-sm font-semibold text-white disabled:opacity-60">
                 <Sparkles className="h-4 w-4 text-gold" /> {aiBusy ? "Menyusun afirmasi pribadimu…" : "Buat afirmasi pribadi dengan AI (1 kredit)"}
@@ -236,51 +302,6 @@ export function AmalanPlay(p: Props) {
             )}
           </div>
         )}
-        <div className="grid gap-2 sm:grid-cols-2">
-          {items.map((i, n) => {
-            const ok = canItem(i);
-            const on = sel?.key === i.key;
-            const head = i.group && i.group !== items[n - 1]?.group ? i.group : null;
-            return (
-              <Fragment key={i.key}>
-              {head && (
-                <h3 className="mt-3 text-sm font-bold text-heading sm:col-span-2">
-                  {head}
-                  {i.key.startsWith("af_mimpi") && <span className="block text-xs font-normal text-muted">Diambil dari mimpi yang kamu tulis. Hanya tampil di akunmu.</span>}
-                </h3>
-              )}
-              <button type="button" aria-pressed={on} onClick={() => pickItem(i)} className={`rounded-2xl p-3.5 text-left ring-1 transition ${on ? "bg-brand/5 ring-2 ring-brand shadow-soft" : "bg-white"} ${on ? "" : "ring-line hover:ring-brand/40"} ${ok ? "" : "opacity-75"}`}>
-                {i.ar && (
-                  <p dir="rtl" lang="ar" className="font-serif text-xl leading-relaxed text-ink">
-                    {i.ar}
-                  </p>
-                )}
-                <p className="flex items-center gap-1.5 text-sm font-semibold text-ink">
-                  {!ok && <Lock className="h-3.5 w-3.5 text-gold" />} {i.latin}
-                </p>
-                <p className="mt-0.5 text-xs text-muted">
-                  {i.arti ? `${i.arti} · ` : ""}
-                  {targetOf(i)}x{!ok && " · Plus"}
-                </p>
-              </button>
-              {on && (
-                <div className="rounded-2xl bg-white p-4 ring-1 ring-line sm:col-span-2">
-                  <p className="mb-2 text-sm font-bold text-ink">Berapa kali?</p>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {[...new Set([...PLAY_COUNTS[i.kind], tipOf(i)])].sort((a, b) => a - b).map((n) => (
-                      <button key={n} type="button" data-no-busy aria-pressed={targetOf(i) === n} onClick={() => setCount(n === tipOf(i) ? null : n)} className={`min-h-10 rounded-full px-4 text-sm font-semibold ${targetOf(i) === n ? "bg-brand text-white" : "bg-paper text-heading"}`}>
-                        {n}x{n === tipOf(i) && " · saran"}
-                      </button>
-                    ))}
-                    <input type="number" inputMode="numeric" min={1} max={MAX_PLAY} placeholder="Jumlah lain" aria-label="Jumlah lain" value={count && !PLAY_COUNTS[i.kind].includes(count) ? count : ""} onChange={(e) => setCount(Math.min(MAX_PLAY, Math.max(0, Math.round(Number(e.target.value)) || 0)) || null)} className="input !w-32 !py-2" />
-                  </div>
-                  <p className="mt-2 text-xs text-muted">{PLAY_TIP[i.kind]}</p>
-                </div>
-              )}
-              </Fragment>
-            );
-          })}
-        </div>
       </section>
 
       <section>
