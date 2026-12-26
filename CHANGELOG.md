@@ -5,6 +5,11 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.59.2 - 2026-12-26
+- Al-Qur'an (Ridha, tanpa SQL): bingkai hias, kepala surat (`KepalaSurat`), bunga nomor ayat, dan tepi baris rata. Hiasannya SVG buatan sendiri di `globals.css` (`q-bingkai`, `q-pita`, `q-pelat`, `q-bunga`).
+- Rata dua sisi memakai satu kotak per kata (`Berangka kata`), supaya Chrome tidak merenggangkan huruf di tengah kata Arab.
+- Arah halaman kanan ke kiri: tombol Berikutnya di kiri, Sebelumnya di kanan, geser jari ke kanan = halaman berikutnya.
+
 ## 0.59.1 - 2026-12-26
 - Al-Qur'an (Ridha, tanpa SQL): tampilan bawaan sekarang halaman mushaf utuh, pas satu layar, dengan nomor "44 / 604" dan tombol pindah halaman di bawah. Awal 604 halaman dicocokkan dengan paket `quran-meta` (mushaf Madinah), tidak ada yang beda.
 - Tempat yang dipilih selalu paling atas (`ratakan` di `components/quran/reader.tsx`). Penyebab geser: browser mengembalikan posisi gulir lama saat lembar pilihan ditutup, dan ayat di ujung halaman tidak punya ruang untuk naik.
