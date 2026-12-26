@@ -5,6 +5,9 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.57.4 - 2026-12-26
+- Katalog toko dirapikan ala marketplace (Ridha, tanpa SQL): kartu produk bersama `components/shop/product-card.tsx` untuk `/toko/[slug]` dan `/etalase` (baris tinggi tetap, foto selalu kotak). Kartu Kasir dan Produk juga disejajarkan.
+
 ## 0.57.3 - 2026-12-26
 - Audit halaman depan, `/fitur`, `/cerita` terhadap semua fitur 0.32.0 sampai 0.57.0 (Ridha, tanpa SQL).
 - `/cerita`: bab baru `toko` (Minggu ke-6), `uangtim` (Akhir bulan 2), `shift` (Akhir bulan 3). Tiap fitur ditempatkan sesuai paket tokohnya saat itu: Tes Gaya Diri dan 8 Wheel (Plus) pindah dari Hari 2 ke Trial Plus, Ikhtiar Langit mulai di Tantangan sholat (Gratis). Kartu tes hanya menampilkan tes di bab itu.

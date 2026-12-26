@@ -265,9 +265,9 @@ export function Pos({ draftKey, shop, products, catalog, customers, pockets, ini
               const left = units.reduce((n, u) => n + Math.max(0, Number(u.stock ?? 0)), 0);
               const empty = tracked && left <= 0;
               return (
-                <button key={p.id} type="button" onClick={() => { if (kids) { setVariantOf(p.id); go(step, "variant"); } else add(p); }} className={`card relative overflow-hidden text-left transition active:scale-95 ${inCart ? "ring-2 ring-brand" : ""}`}>
-                  <div className="relative aspect-square bg-paper">
-                    {p.photos[0] ? <img src={p.photos[0]} alt="" className="h-full w-full object-cover" /> : <span className="absolute inset-0 grid place-items-center text-2xl font-extrabold text-line">{p.name.slice(0, 1).toUpperCase()}</span>}
+                <button key={p.id} type="button" onClick={() => { if (kids) { setVariantOf(p.id); go(step, "variant"); } else add(p); }} className={`card relative flex flex-col justify-start overflow-hidden text-left transition active:scale-95 ${inCart ? "ring-2 ring-brand" : ""}`}>
+                  <div className="relative aspect-square w-full overflow-hidden bg-paper">
+                    {p.photos[0] ? <img src={p.photos[0]} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <span className="absolute inset-0 grid place-items-center text-2xl font-extrabold text-line">{p.name.slice(0, 1).toUpperCase()}</span>}
                     {inCart > 0 && <span className="absolute right-1.5 top-1.5 grid h-6 min-w-6 place-items-center rounded-full bg-brand px-1.5 text-xs font-bold text-white">{qtyLabel(inCart)}</span>}
                     {tracked && (
                       <span className={`absolute bottom-1.5 left-1.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${empty ? "bg-danger text-white" : units.some(lowStock) ? "bg-gold text-heading" : "bg-white/90 text-heading"}`}>
