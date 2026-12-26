@@ -25,7 +25,7 @@ const MORE = [
   { emoji: "👥", name: "Aktivitas & tim", tier: "Plus", what: "Kelola kerja tim, kuliah, pengajian, keluarga. Diundang orang lain = gratis ikut." },
   { emoji: "📅", name: "Acara & kalender", tier: "Plus", what: "Undangan, pengingat otomatis, sinkron Google Calendar." },
   { emoji: "🏪", name: "Bisnisku", tier: "Plus", what: "Kasir, stok, gaji, laporan laba. Uangnya langsung masuk Keuangan." },
-  { emoji: "✨", name: "Ikhtiar Langit", tier: "Gratis + Plus", what: "Teman doa sesuai agamamu, dengan penghitung, pengingat, dan afirmasi dari mimpimu sendiri." },
+  { emoji: "✨", name: "Ikhtiar Langit", tier: "Gratis + Plus", what: "Teman doa sesuai agamamu, dengan bacaan, penghitung, pengingat, dan afirmasi dari mimpimu sendiri." },
   { emoji: "🧭", name: "Kenali diri", tier: "Gratis + Plus", what: "SWOT, minat & bakat gratis. Tes Gaya Diri & 8 Wheel di Plus." },
   { emoji: "✨", name: "Asisten AI & WhatsApp", tier: "Pro AI", what: "Tanya apa saja, foto nota, susun langkah mimpi, catat lewat WA." },
 ];

@@ -3,7 +3,7 @@ import { SalsaChat } from "@/components/help/salsa-chat";
 import { GuideBrowser } from "@/components/help/guide-browser";
 import { ReplayTour } from "@/components/help/welcome-tour";
 import { adminWa, guideVideos } from "@/lib/guide";
-import { getAccount, getSettings, isAdmin } from "@/lib/plans";
+import { getAccount, getSettings, isAdmin, quranOn } from "@/lib/plans";
 import { getProfile } from "@/lib/data";
 import Link from "next/link";
 import { APP_VERSION, releaseNotesVisible } from "@/lib/version";
@@ -20,7 +20,7 @@ export default async function PusatInformasiPage() {
   const free = acc.plan === "free" && !isAdmin(acc.role);
   // Catatan versi disembunyikan dari member kecuali dinyalakan di Admin > Paket (21 Des 2026).
   const showVersion = releaseNotesVisible(settings, isAdmin(acc.role));
-  const hide = showVersion ? [] : ["pembaruan"];
+  const hide = [...(showVersion ? [] : ["pembaruan"]), ...(quranOn(settings) ? [] : ["quran"])];
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader

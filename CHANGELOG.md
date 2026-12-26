@@ -5,6 +5,18 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.59.0 - 2026-12-26
+- Al-Qur'an di Ikhtiar Langit (Ridha). SQL `145_quran.sql`: `quran_state`, `quran_sessions`, `quran_marks` (RLS pemilik saja), pengingat `quran`, fitur `quran_marks` dan `quran_full`, setting `quran_enabled`.
+- Halaman baca `/quran`: teks Mushaf Standar Indonesia, arti dan Latin Kemenag, huruf LPMQ. Per ayat atau per halaman, tiga warna layar, pilih surat, ayat, juz, halaman.
+- Tanda berhenti, riwayat baca, target harian, hitungan khatam, dan jeda. Disimpan di HP lalu disamakan dengan akun, jadi tetap jalan tanpa internet (`public/sw.js`).
+- Suara penuntun per ayat dari Islamic Network, cadangan EveryAyah. Bisa diulang dan memberi waktu menirukan.
+- Tersambung ke Tantangan Tilawah, poin Amalan Baik, hari terisi, Hari ini, pengingat, dzikir sesudah sholat, dan backup.
+- Admin > Paket: tombol tampilkan atau sembunyikan. Disembunyikan = hilang juga dari halaman depan, /fitur, /cerita, Paket, FAQ, dan panduan.
+- Teks disusun dan diperiksa oleh `scripts/quran/build.py`: 6.236 ayat, kerangka huruf dibandingkan dengan teks Tanzil.
+
+## 0.58.2 - 2026-12-26
+- Pusat Informasi dicocokkan dengan buku panduan PDF v7 (Ridha, tanpa SQL). Artikel baru di `src/lib/guide.ts`: `stok`, `wheel`, `bantuan-ai`, `simpan-data`. Dilengkapi: `daftar-akun` (username), `asisten-wa` (nihil, ingatkan, stop pagi, mulai pagi), `pesanan`, `etalase-kartu`.
+
 ## 0.58.1 - 2026-12-26
 - Penghitung Ikhtiar Langit (Ridha): tombol "Istirahat dulu" muncul di area ketuk tasbih, jadi ketukan berlebih menutup layar. Ketukan 0,7 detik pertama kini diabaikan, dan bacaan berikutnya terbuka sendiri setelah 3 detik.
 - Kartu yang sudah selesai membuka bacaan itu lagi (dihitung di layar saja, catatan tetap), bukan melompat ke yang belum selesai.

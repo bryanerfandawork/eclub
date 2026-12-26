@@ -24,12 +24,12 @@ function Switch({ on, disabled, onClick, label }: { on: boolean; disabled?: bool
 }
 
 /** Pengingat waktu sholat (semua paket) + pengingat doa, dzikir, afirmasi pada jam pilihan sendiri. */
-export function Reminders({ st, limits, faith, pick, publicKey }: { publicKey: string | null; st: IkhtiarState; limits: IkhtiarLimits; faith: Faith; pick: string | null }) {
+export function Reminders({ st, limits, faith, pick, publicKey, quran }: { /** Al-Qur'an tampil. */ quran: boolean; publicKey: string | null; st: IkhtiarState; limits: IkhtiarLimits; faith: Faith; pick: string | null }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [pray, setPray] = useState(st.prayOn);
   // Pengingat dari agama lain disimpan, tapi tidak ditampilkan dan tidak dikirim.
-  const list = st.reminders.filter((r) => inFaith(faith, r.set_key) && setTitle(r.set_key, st.own));
+  const list = st.reminders.filter((r) => (r.set_key !== "quran" || quran) && inFaith(faith, r.set_key) && setTitle(r.set_key, st.own));
   // Jam HP dibaca setelah halaman hidup, supaya tampilan server dan HP sama.
   const [next, setNext] = useState<{ k: string; at: number } | null>(null);
   useEffect(() => setNext(nextPrayer(st.place)), [st.place]);
@@ -128,6 +128,7 @@ export function Reminders({ st, limits, faith, pick, publicKey }: { publicKey: s
             <label className="block">
               <span className="label">Bacaan</span>
               <select className="input" value={key} onChange={(e) => setKey(e.target.value)}>
+                {quran && <option value="quran">Baca Al-Qur&apos;an</option>}
                 <option value="afirmasi">Afirmasi</option>
                 <optgroup label="Rangkaian">
                   {chainsOf(faith).filter((c) => !c.sholat).map((c) => <option key={c.key} value={`c:${c.key}`}>{c.title}</option>)}

@@ -85,6 +85,7 @@ export const rib = (n: number) => n.toLocaleString("id-ID");
 /** Judul satu set dari kuncinya. null = sudah tidak ada (bacaan sendiri yang dihapus). */
 export function setTitle(key: string, own: OwnItem[] = []): string | null {
   if (key === "afirmasi") return "Afirmasi";
+  if (key === "quran") return "Baca Al-Qur'an";
   const k = key.slice(2);
   if (key.startsWith("c:")) return chainOf(k)?.title ?? null;
   if (key.startsWith("r:")) return ALL.has(k) ? titleOf(ALL.get(k)!) : null;
@@ -96,6 +97,7 @@ export const ownIn = (f: Faith | null, own: OwnItem[]) => own.filter((i) => i.fa
 
 /** Set ini cocok dengan agama yang dipilih? Bacaan sendiri disaring terpisah lewat ownIn. Bacaan sendiri & afirmasi cocok untuk semua. Hitungan agama lain disimpan, tapi tidak ditampilkan dan tidak diingatkan. */
 export const inFaith = (f: Faith | null, key: string) => {
+  if (key === "quran") return (f ?? "islam") === "islam";
   const k = key.slice(2);
   if (key.startsWith("c:")) return chainsOf(f ?? "islam").some((c) => c.key === k);
   return !key.startsWith("r:") || readingsOf(f ?? "islam").some((r) => r.key === k);

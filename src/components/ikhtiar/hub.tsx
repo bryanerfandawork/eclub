@@ -12,13 +12,16 @@ import { toast } from "@/components/toast";
 import { FAITHS, FAITH_KEYS, MAX_COUNT, SOURCE_LABEL, WORDS, ownIn, catsOf, chainOf, chainsOf, inFaith, isFreeSet, readingOf, readingsOf, rib, setTitle, stepsFor, sum, titleOf, type Cat, type Faith, type Reading, type Session, type Step } from "@/lib/ikhtiar";
 import type { IkhtiarLimits, IkhtiarState } from "@/lib/ikhtiar-server";
 import { clock, currentPrayer, prayerTimes, type PrayerKey } from "@/lib/prayer";
+import { QuranBeranda } from "@/components/quran/beranda";
+import type { QData, QLimits } from "@/lib/quran";
 import { Counter, textOf } from "./counter";
 import { Reminders } from "./reminders";
 import { useCounts } from "./use-counts";
 
-export type HubTab = "baca" | "main" | "pengingat";
+export type HubTab = "baca" | "quran" | "main" | "pengingat";
 const TABS: { key: HubTab; label: string }[] = [
-  { key: "baca", label: "Baca & hitung" },
+  { key: "baca", label: "Dzikir & doa" },
+  { key: "quran", label: "Al-Qur'an" },
   { key: "main", label: "Main" },
   { key: "pengingat", label: "Pengingat" },
 ];
@@ -30,12 +33,16 @@ const VERSIONS = [
   { key: "bakda_tarjih", label: "Lengkap" },
 ];
 
-type Props = { st: IkhtiarState; limits: IkhtiarLimits; tab: HubTab; /** Buka penghitung set ini (dari notifikasi). */ buka?: string; /** Tampilkan bacaan ini (dari mimpi / tantangan). */ baca?: string; sholat?: PrayerKey; /** Isi bagian Main. Mode-nya ditentukan di sini dari agama yang sedang dipilih. */ game: Omit<ComponentProps<typeof AmalanPlay>, "mode">; gameReady: boolean; /** Kunci notifikasi HP. */ publicKey: string | null };
+type Props = { st: IkhtiarState; limits: IkhtiarLimits; tab: HubTab; /** Buka penghitung set ini (dari notifikasi). */ buka?: string; /** Tampilkan bacaan ini (dari mimpi / tantangan). */ baca?: string; sholat?: PrayerKey; /** Isi bagian Main. Mode-nya ditentukan di sini dari agama yang sedang dipilih. */ game: Omit<ComponentProps<typeof AmalanPlay>, "mode">; gameReady: boolean; /** Kosong = Al-Qur'an disembunyikan admin. */ quran: { first: QData | null; limits: QLimits; hidden: boolean } | null; /** Kunci notifikasi HP. */ publicKey: string | null };
 
-export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat, game, gameReady, publicKey }: Props) {
+export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat, game, gameReady, quran, publicKey }: Props) {
   const router = useRouter();
-  const [tab, setTabState] = useState<HubTab>(firstTab);
+  const [tabNow, setTabState] = useState<HubTab>(firstTab);
   const [faith, setFaith] = useState<Faith>(all.faith ?? "islam");
+  // Al-Qur'an hanya untuk Islam, dan bisa disembunyikan admin.
+  const withQuran = !!quran && faith === "islam";
+  const tabs = TABS.filter((t) => t.key !== "quran" || withQuran);
+  const tab = tabNow === "quran" && !withQuran ? "baca" : tabNow;
   // Bacaan sendiri hanya tampil di agama tempat ia ditulis.
   const st = useMemo(() => ({ ...all, own: ownIn(faith, all.own) }), [all, faith]);
   const w = WORDS[faith];
@@ -135,9 +142,9 @@ export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat,
       </div>
       {st.share !== undefined && <ShareAsk faith={faith} chosen={!!all.faith} share={st.share} />}
 
-      <div className="grid grid-cols-3 gap-1 rounded-2xl bg-white p-1 ring-1 ring-line" role="tablist" aria-label="Bagian Ikhtiar Langit">
-        {TABS.map((t) => (
-          <button key={t.key} type="button" role="tab" data-no-busy aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={`rounded-xl px-2 py-2.5 text-sm font-semibold ${tab === t.key ? "bg-brand text-white" : "text-heading"}`}>
+      <div className={`grid gap-1 rounded-2xl bg-white p-1 ring-1 ring-line ${withQuran ? "grid-cols-4" : "grid-cols-3"}`} role="tablist" aria-label="Bagian Ikhtiar Langit">
+        {tabs.map((t) => (
+          <button key={t.key} type="button" role="tab" data-no-busy aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={`rounded-xl px-1 py-2.5 font-semibold ${withQuran ? "text-[13px] leading-tight sm:text-sm" : "text-sm"} ${tab === t.key ? "bg-brand text-white" : "text-heading"}`}>
             {t.label}
           </button>
         ))}
@@ -160,6 +167,7 @@ export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat,
           <p className="text-xs leading-relaxed text-muted">Setiap bacaan memakai sumber yang tertulis di kartunya. {w.teacher && `Kalau ${w.teacher} mengajarkan jumlah atau bacaan yang berbeda, ikuti yang diajarkan. `}Menemukan salah tulis? Beri tahu kami lewat Kontak.</p>
         </div>
       )}
+      {tab === "quran" && quran && <QuranBeranda first={quran.first} limits={quran.limits} hidden={quran.hidden} onRemind={() => remind("quran")} reminded={st.reminders.some((r) => r.set_key === "quran" && r.enabled)} />}
       {tab === "main" && (
         <>
           {!gameReady && <p className="rounded-2xl bg-gold-soft px-4 py-2.5 text-sm text-[#8A6414]">Permainan sudah bisa dicoba. Pencatatan Amalan Baik aktif setelah admin menjalankan SQL 100.</p>}
@@ -167,7 +175,7 @@ export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat,
           <AmalanPlay {...game} mode={faith === "islam" ? "islam" : "umum"} />
         </>
       )}
-      {tab === "pengingat" && <Reminders key={`${faith}${st.prayOn}`} publicKey={publicKey} st={st} limits={limits} faith={faith} pick={remindFor} />}
+      {tab === "pengingat" && <Reminders quran={withQuran} key={`${faith}${st.prayOn}`} publicKey={publicKey} st={st} limits={limits} faith={faith} pick={remindFor} />}
 
       {active && (
         <Counter
@@ -177,6 +185,7 @@ export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat,
           from={active.from}
           faith={faith}
           own={st.own}
+          afterPrayer={withQuran && !!active.s.slot}
           onUpdate={counts.update}
           onRestart={(s) => {
             void counts.drop(s.id);

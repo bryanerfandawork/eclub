@@ -7,7 +7,7 @@ import { reloadOnce } from "@/lib/stale-app";
 
 const MINE = process.env.NEXT_PUBLIC_BUILD;
 /** Halaman yang menyimpan kerjaan di layar (gambar, permainan, keranjang, obrolan): jangan pernah dimuat ulang sendiri. */
-const KEEP = /^\/(diary|amalan|bisnis|asisten|assessment|gaya-diri|posisi|lengkapi|tantangan\/baru)/;
+const KEEP = /^\/(diary|amalan|quran|bisnis|asisten|assessment|gaya-diri|posisi|lengkapi|tantangan\/baru)/;
 
 /**
  * EClub yang dibiarkan terbuka di HP tetap menampilkan layar lama setelah ada rilis baru. Saat aplikasi dibuka kembali

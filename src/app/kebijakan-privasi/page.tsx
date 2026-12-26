@@ -17,7 +17,7 @@ export default function PrivacyPage() {
               "Data akun: nama, email, dan kata sandi (disimpan dalam bentuk terenkripsi).",
               "Data diri: nomor WhatsApp, tanggal lahir, provinsi, dan kota/kabupaten domisili.",
               "Bila Anda memakai pengingat waktu sholat: lokasi perkiraan (dibulatkan sekitar 1 km) atau kota pilihan Anda. Hanya dipakai untuk menghitung jam dan tidak terlihat pengguna lain.",
-              "Bila Anda memilih agama di Ikhtiar Langit: pilihan itu, hitungan bacaan, dan pengingatnya. Dipakai untuk menyesuaikan bacaan Anda dan tidak ditampilkan kepada pengguna lain maupun tim Anda. Pilihan agama hanya masuk data member EClub bila Anda menekan Boleh, dan izin itu bisa diubah kapan saja di halaman yang sama. Memilih agama tidak wajib.",
+              "Bila Anda memilih agama di Ikhtiar Langit: pilihan itu, hitungan bacaan, catatan membaca, dan pengingatnya. Dipakai untuk menyesuaikan bacaan Anda dan tidak ditampilkan kepada pengguna lain maupun tim Anda. Pilihan agama hanya masuk data member EClub bila Anda menekan Boleh, dan izin itu bisa diubah kapan saja di halaman yang sama. Memilih agama tidak wajib. Suara qari Al-Qur'an diputar langsung dari penyedia rekaman (Islamic Network atau EveryAyah), tanpa mengirim data akun Anda.",
               "Data yang Anda isi di aplikasi: mimpi, target, aksi harian, kebiasaan, jurnal syukur, catatan keuangan, produk dan HPP, jawaban tes, serta tulisan di komunitas.",
               "Data transaksi: pesanan, pembayaran, kupon, dan komisi affiliate.",
               "Data perangkat untuk notifikasi HP: alamat langganan notifikasi dari browser Anda.",

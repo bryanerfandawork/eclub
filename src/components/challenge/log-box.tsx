@@ -217,6 +217,11 @@ export function LogBox({ c, day: today, hour, patch, dark = false, plus = true }
           📿 Dzikir dengan tasbih, hitungan masuk sendiri <ArrowRight className="h-4 w-4 shrink-0" />
         </Link>
       )}
+      {tpl?.link === "quran" && !log.done && (
+        <Link href="/quran" className={`mt-3 flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold ${soft}`}>
+          📖 Baca di EClub, halamannya masuk sendiri <ArrowRight className="h-4 w-4 shrink-0" />
+        </Link>
+      )}
       {tpl?.link === "belajar" && !log.done && (
         <Link href="/learn" className={`mt-3 flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold ${soft}`}>
           🎓 Buka Belajar <ArrowRight className="h-4 w-4 shrink-0" />

@@ -180,3 +180,7 @@ button[data-busy]:not(:has(.animate-spin))::after {
     transform: scaleX(1);
   }
 }
+
+/* Al-Qur'an: huruf resmi Lajnah Pentashihan Mushaf Al-Qur'an, Kementerian Agama RI. */
+@font-face { font-family: "LPMQ"; src: url("/quran/v1/lpmq.woff2") format("woff2"); font-display: swap; }
+.q-arab { font-family: "LPMQ", serif; font-weight: 400; }

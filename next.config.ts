@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
   // referrer dibatasi; kamera/mikrofon/lokasi hanya untuk EClub sendiri (kasir scan QR, foto nota, check-in lokasi).
   async headers() {
     return [
+      // Teks & huruf Al-Qur'an tidak pernah berubah di alamat yang sama. Isi baru = folder baru (v2).
+      { source: "/quran/v1/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       {
         source: "/:path*",
         headers: [

@@ -5,8 +5,8 @@
  * `feature` = kunci fitur di Admin > Paket: bila Gratis 0, label otomatis jadi "Plus".
  */
 export type FTier = "Gratis" | "Plus" | "Pro AI" | "Gratis + Plus";
-export type FItem = { t: string; d: string; tier: FTier; feature?: string; ai?: boolean; /** Tampil di "Yang baru di EClub" + label Baru. Hapus bila sudah tidak baru. */ baru?: boolean };
-export type FShot = { src: string; cap: string };
+export type FItem = { t: string; d: string; tier: FTier; feature?: string; ai?: boolean; /** Hilang bila Al-Qur'an disembunyikan di Admin > Paket. */ quran?: boolean; /** Tampil di "Yang baru di EClub" + label Baru. Hapus bila sudah tidak baru. */ baru?: boolean };
+export type FShot = { src: string; cap: string; quran?: boolean };
 export type FSection = {
   id: string;
   emoji: string;
@@ -72,6 +72,7 @@ export const FITUR_SECTIONS: FSection[] = [
       { src: "taman", cap: "Taman Tumbuh: avatar, misi & level" },
       { src: "startday", cap: "Layar Mulai Hari + hadiah kejutan" },
       { src: "ikhtiar", cap: "Ikhtiar Langit: dzikir, shalawat & doa" },
+      { src: "quran", cap: "Al-Qur'an: arti, suara & tanda berhenti", quran: true },
       { src: "tasbih", cap: "Game Doa & Afirmasi: suara atau tasbih" },
       { src: "toko", cap: "Toko Avatar (pakai poin)" },
       { src: "tukar", cap: "Tukar Koleksi antar member" },
@@ -87,6 +88,7 @@ export const FITUR_SECTIONS: FSection[] = [
       { t: "Musim tiap 3 bulan", d: "Jalur hadiah per musim, jalur emas untuk Plus.", tier: "Gratis + Plus" },
       { t: "Layar Mulai Hari", d: "Sapaan pagi yang berbeda setiap hari, lengkap dengan hadiah kejutan.", tier: "Plus", feature: "start_screen" },
       { t: "Ikhtiar Langit", d: "Hitung dzikir sesudah sholat, shalawat 1.000x, Nariyah, Munjiyat, dan doa untuk mimpi Anda. Bisa dijeda, hitungan tetap tersimpan. Setiap bacaan ada arti, waktu, jumlah, dan sumbernya. Tersedia untuk Islam, Kristen, Katolik, Hindu, Buddha, Khonghucu, dan umum.", tier: "Gratis + Plus", baru: true },
+      { t: "Al-Qur'an 30 juz", d: "Mushaf Standar Indonesia dari Kementerian Agama, lengkap dengan arti, tulisan Latin, dan suara qari per ayat. Pasang tanda berhenti di ayat mana pun, besok lanjut dari situ walau pindah HP. Bisa dibaca tanpa internet, ada target harian dan riwayat baca, dan halamannya mengisi Tantangan Tilawah sendiri. Plus: rencana khatam, catatan di ayat, simpan ayat tanpa batas.", tier: "Gratis + Plus", quran: true, baru: true },
       { t: "Pengingat sholat, doa & dzikir", d: "Notifikasi HP setiap waktu sholat sesuai kota Anda, langsung ke dzikirnya. Doa, dzikir, dan afirmasi lain bisa diingatkan di jam pilihan sendiri.", tier: "Gratis + Plus", baru: true },
       { t: "Game Doa & Afirmasi", d: "Ucapkan dzikir, doa harian, atau \"Aku bisa\", avatar melompat, memotong buah, memecahkan balon, menangkap bintang, atau terbang. Ada puluhan afirmasi, dan mimpi Anda sendiri ikut jadi afirmasi. Main dengan suara, atau ketuk tasbih digital di tempat ramai. Suara tidak direkam.", tier: "Plus", feature: "amalan_game" },
       { t: "Toko Avatar & gerakan", d: "Topi, jersey, batik, jas, edisi terbatas, gerakan salto/joget/terbang, ditukar dengan poin.", tier: "Plus", feature: "avatar_game" },

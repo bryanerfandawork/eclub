@@ -1,3 +1,4 @@
+import { QuranToday } from "@/components/quran/today";
 import { productSummary } from "@/lib/variants";
 import { heldBalance } from "@/lib/pockets";
 import { getReminders } from "@/lib/reminder-server";
@@ -370,6 +371,11 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
 
       {/* Tantangan (SQL 116): yang berjalan, atau ajakan satu baris. Mode Fokus terbuka sendiri dari kerangka aplikasi. */}
       {challengeCard && <ChallengeCard items={challenge.items} day={today} />}
+
+      {/* Al-Qur'an (SQL 145): satu baris untuk yang sudah mulai membaca. */}
+      <Suspense>
+        <QuranToday />
+      </Suspense>
 
       {/* Kebiasaan tetap menempel di bawah Tantangan: satu tempat. Belum punya = ajakannya cukup dari kartu Tantangan. */}
       {!simple && (habits.length > 0 || !challengeCard) && (

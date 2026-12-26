@@ -133,6 +133,14 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
               </select>
               <p className="mt-1 text-[11px] text-muted">Pilihan kedua hanya berlaku saat mode QRIS Mutasiku. Tombol Hubungi admin selalu tampil.</p>
             </div>
+            <div id="quran">
+              <label className="label">Al-Qur&apos;an di Ikhtiar Langit</label>
+              <select name="quran_enabled" defaultValue={settings.quran_enabled === false || settings.quran_enabled === "false" ? "false" : "true"} className="input" aria-label="Tampilkan atau sembunyikan Al-Qur'an">
+                <option value="true">Tampilkan ke semua member</option>
+                <option value="false">Sembunyikan (hanya admin yang melihat)</option>
+              </select>
+              <p className="mt-1 text-[11px] text-muted">Disembunyikan = hilang juga dari halaman depan, Paket, FAQ, dan panduan. Riwayat baca member tetap tersimpan.</p>
+            </div>
             <div>
               <label className="label">Catatan versi (Apa yang baru)</label>
               <select name="release_notes_public" defaultValue={settings.release_notes_public === true || settings.release_notes_public === "true" ? "true" : "false"} className="input">

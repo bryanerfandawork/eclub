@@ -365,7 +365,7 @@ export async function repeatChallenge(id: string, i: { days: number; target?: nu
  * Isian dari fitur lain mengisi tantangan yang sama, supaya tidak menulis dua kali: dzikir di Game Doa, tabungan mimpi,
  * laporan uang, dan pelajaran yang selesai. Yang hari ini sudah terisi dibiarkan. Tidak pernah menggagalkan fitur asalnya.
  */
-async function fillToday(tpl: "dzikir" | "nabung" | "catat_uang" | "kelas", add?: number, evenDone = false): Promise<void> {
+async function fillToday(tpl: "dzikir" | "nabung" | "catat_uang" | "kelas" | "tilawah", add?: number, evenDone = false): Promise<void> {
   if (isDemoMode) return;
   try {
     const db = await createClient();
@@ -381,6 +381,11 @@ async function fillToday(tpl: "dzikir" | "nabung" | "catat_uang" | "kelas", add?
 /** Dzikir dari Game Doa & Afirmasi ikut menambah hitungan tantangan dzikir hari ini. */
 export async function addDzikirToChallenge(said: number): Promise<void> {
   if (said > 0) await fillToday("dzikir", Math.min(1000, Math.round(said)), true);
+}
+
+/** Halaman Al-Qur'an yang selesai dibaca ikut menambah tantangan Tilawah hari ini. */
+export async function addPagesToChallenge(pages: number): Promise<void> {
+  if (pages > 0) await fillToday("tilawah", Math.min(604, Math.round(pages)), true);
 }
 
 /** Menabung untuk mimpi di Keuangan = tantangan "Nabung setiap hari" ikut terisi. */

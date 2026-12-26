@@ -4,6 +4,8 @@ import { placesOf } from "./challenge-remind";
 import { todayJakarta } from "./format";
 import { WORDS, chainOf, inFaith, isFaith, type Faith, isFreeSet, readingOf, rib, sum, type Session } from "./ikhtiar";
 import { clock, localNow, prayerTimes, type PrayerKey } from "./prayer";
+import { quranOn } from "./plans";
+import { namaAyat } from "./quran";
 import { sendPushToSubs, type PushPayload } from "./push";
 
 type Sub = { id: string; user_id: string; endpoint: string; p256dh: string; auth: string };
@@ -107,12 +109,29 @@ async function prayDue(admin: SupabaseClient, now: number): Promise<Due[]> {
   return due.filter((d) => !already.has(`${d.uid}|${d.k}`));
 }
 
+type QRow = { user_id: string; stop_s: number | null; stop_a: number | null; last_s: number | null; last_a: number | null; paused_until: string | null };
+/** Tempat berhenti membaca Al-Qur'an (SQL 145). */
+async function quranOf(admin: SupabaseClient, ids: string[]) {
+  const out = new Map<string, QRow>();
+  for (const part of chunk(ids, 200)) {
+    const { data } = await admin.from("quran_state").select("user_id, stop_s, stop_a, last_s, last_a, paused_until").in("user_id", part);
+    for (const x of (data ?? []) as QRow[]) out.set(x.user_id, x);
+  }
+  return out;
+}
+async function quranOpenAll(admin: SupabaseClient) {
+  const { data } = await admin.from("app_settings").select("value").eq("key", "quran_enabled").maybeSingle();
+  return quranOn({ quran_enabled: data?.value });
+}
+
 /** Doa, dzikir, afirmasi pada jam pilihan sendiri. Diam bila hari itu sudah selesai. */
 async function timesDue(admin: SupabaseClient, now: number): Promise<Due[]> {
   const rows = await all<Rem>((a, b) => admin.from("ikhtiar_reminders").select("id, user_id, set_key, title, times, created_at").eq("enabled", true).order("id").range(a, b));
   if (!rows?.length) return [];
   const users = [...new Set(rows.map((r) => r.user_id))];
   const [places, limits, faiths, own] = await Promise.all([placesOf(admin, users), limitsOf(admin, users), faithsOf(admin, users), ownOf(admin, rows)]);
+  const pembaca = [...new Set(rows.filter((r) => r.set_key === "quran").map((r) => r.user_id))];
+  const [quran, quranAktif] = await Promise.all([quranOf(admin, pembaca), pembaca.length ? quranOpenAll(admin) : false]);
   const due: (Due & { set_key: string })[] = [];
   for (const uid of users) {
     const { day, min } = localNow(places.get(uid)?.tz ?? WIB, now);
@@ -126,6 +145,14 @@ async function timesDue(admin: SupabaseClient, now: number): Promise<Due[]> {
         return min >= at && min - at < FRESH;
       });
       if (!t) continue;
+      if (r.set_key === "quran") {
+        const st = quran.get(uid);
+        // Disembunyikan admin, atau sedang jeda (berhalangan): diam.
+        if (!quranAktif || (st?.paused_until && st.paused_until >= day)) continue;
+        const at = st?.stop_s ? namaAyat(st.stop_s, st.stop_a!) : st?.last_s ? namaAyat(st.last_s, st.last_a!) : null;
+        due.push({ uid, day, set_key: r.set_key, k: `r:${r.id}:${t}`, msg: { title: "📖 Waktunya membaca Al-Qur'an", body: at ? `Lanjut dari ${at}. Satu halaman saja, sekitar 3 menit.` : "Mulai satu halaman saja, sekitar 3 menit.", url: "/quran", tag: `ikhtiar-${r.id}`, ttl: 2 * 3600 } });
+        continue;
+      }
       const af = r.set_key === "afirmasi";
       const key = r.set_key.slice(2);
       const when = af ? null : (r.set_key.startsWith("c:") ? chainOf(key)?.sub : readingOf(key)?.when);
@@ -138,12 +165,14 @@ async function timesDue(admin: SupabaseClient, now: number): Promise<Due[]> {
   const done = new Set<string>();
   const today = todayJakarta();
   for (const part of chunk([...new Set(due.map((d) => d.uid))], 200)) {
-    const [s, a] = await Promise.all([
+    const [s, a, q] = await Promise.all([
       admin.from("ikhtiar_sessions").select("user_id, set_key").eq("status", "done").eq("day", today).in("user_id", part).limit(1000),
       admin.from("amalan_logs").select("user_id").eq("kind", "afirmasi").eq("day", today).in("user_id", part).limit(1000),
+      admin.from("quran_sessions").select("user_id").eq("day", today).in("user_id", part).limit(1000),
     ]);
     for (const x of s.data ?? []) done.add(`${x.user_id}|${x.set_key}`);
     for (const x of a.data ?? []) done.add(`${x.user_id}|afirmasi`);
+    for (const x of q.data ?? []) done.add(`${x.user_id}|quran`);
   }
   return due.filter((d) => !done.has(`${d.uid}|${d.set_key}`));
 }
