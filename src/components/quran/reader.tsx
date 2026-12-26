@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, BookOpen, Bookmark, BookmarkCheck, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Headphones, Languages, Lock, NotebookPen, Pause, Play, Square, Star, Type, WifiOff, X } from "lucide-react";
 import { toast } from "@/components/toast";
 import { DATA_URL, PAGES, SOURCES, SURAT, ayatKe, juzOf, keyOf, namaAyat, nomor, pageOf, pageRange, pagesOn, resumeAt, targetOf, validAyat, type Log, type QData } from "@/lib/quran";
@@ -16,10 +16,10 @@ import { simpanOffline, usePref, useQuran, type Pref, type Tema } from "./store"
 type Arti = { latin: string[][]; arti: string[][]; catatan: Record<string, string> };
 type Buka = null | "pilih" | "tampilan" | "suara" | "berhenti" | "akhir" | "halaman" | { ayat: number };
 
-const TEMA: Record<Tema, { label: string; bg: string; card: string; ink: string; muted: string; line: string; hot: string }> = {
-  terang: { label: "Terang", bg: "#faf7f5", card: "#ffffff", ink: "#2a1d1c", muted: "#6d6461", line: "#ece5e1", hot: "#fdf3dc" },
-  krem: { label: "Krem", bg: "#f3e9d2", card: "#faf3e1", ink: "#33261a", muted: "#6f5f4b", line: "#e2d3b3", hot: "#f0dba6" },
-  gelap: { label: "Gelap", bg: "#171413", card: "#211d1b", ink: "#f2ebe4", muted: "#b0a59d", line: "#38312e", hot: "#4a3a1c" },
+const TEMA: Record<Tema, { label: string; bg: string; card: string; ink: string; muted: string; line: string; hot: string; /** Kertas halaman mushaf. */ kertas: string }> = {
+  terang: { label: "Terang", bg: "#faf7f5", card: "#ffffff", ink: "#2a1d1c", muted: "#6d6461", line: "#ece5e1", hot: "#fbe9bd", kertas: "#fffcf2" },
+  krem: { label: "Krem", bg: "#f3e9d2", card: "#faf3e1", ink: "#33261a", muted: "#6f5f4b", line: "#e2d3b3", hot: "#f0dba6", kertas: "#fbf3dd" },
+  gelap: { label: "Gelap", bg: "#171413", card: "#211d1b", ink: "#f2ebe4", muted: "#b0a59d", line: "#38312e", hot: "#4a3a1c", kertas: "#211d1b" },
 };
 const arab = (n: number) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
 /** Tanda waqaf menempel pada kata sebelumnya, supaya tidak jatuh sendirian di baris baru. */
@@ -186,7 +186,15 @@ export function Reader() {
       goto(nomor(r.s, r.a), !!data.stop);
     }
   }, [data, teks, siap, q, goto]);
-  const geser = useCallback((n: number) => page && page + n >= 1 && page + n <= PAGES && goto(pageRange(page + n)[0], false), [page, goto]);
+  /** Mushaf dibuka dari kanan ke kiri: halaman berikutnya datang dari kiri. */
+  const geser = useCallback(
+    (n: number) => {
+      if (!page || page + n < 1 || page + n > PAGES) return;
+      goto(pageRange(page + n)[0], false);
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) isi.current?.animate([{ transform: `translateX(${n > 0 ? -48 : 48}px)`, opacity: 0.2 }, { transform: "none", opacity: 1 }], { duration: 200, easing: "ease-out" });
+    },
+    [page, goto],
+  );
 
   // ---------- Menandai selesai & berhenti ----------
   const day = todayJakarta();
@@ -384,7 +392,7 @@ export function Reader() {
   }, [page]);
   const stop = data?.stop ? nomor(data.stop.s, data.stop.a) : null;
   const marks = useMemo(() => new Set(data?.marks.map((m) => nomor(m.s, m.a))), [data?.marks]);
-  const vars = { "--q-bg": t.bg, "--q-card": t.card, "--q-ink": t.ink, "--q-muted": t.muted, "--q-line": t.line, "--q-hot": t.hot } as React.CSSProperties;
+  const vars = { "--q-bg": t.bg, "--q-card": t.card, "--q-ink": t.ink, "--q-muted": t.muted, "--q-line": t.line, "--q-hot": t.hot, "--q-kertas": t.kertas } as React.CSSProperties;
 
   if (!teks || !page || !data)
     return (
@@ -466,47 +474,22 @@ export function Reader() {
       >
         <div
           ref={lembarMushaf}
-          className={pref.mode === "halaman" ? "rounded-2xl border-2 border-gold/60 bg-[var(--q-card)] px-3 py-1.5" : ""}
+          className={pref.mode === "halaman" ? "q-bingkai bg-[var(--q-kertas)] px-2 py-1" : ""}
           style={pref.mode === "halaman" ? { fontSize: besar } : undefined}
         >
         {kelompok.map(({ s, list }) => (
           <section key={s} aria-label={`Surat ${SURAT[s - 1].n}`} className={pref.mode === "ayat" ? "mb-4" : ""}>
-            {ayatKe(list[0])[1] === 1 && pref.mode === "halaman" && (
-              <div className="text-center" lang="ar" dir="rtl">
-                <p className="q-arab mx-2 my-1 rounded-lg border border-gold bg-[var(--q-hot)] leading-[1.9]" style={{ fontSize: "0.95em" }}>
-                  {SURAT[s - 1].ar}
-                  <span lang="id" dir="ltr" className="mx-2 text-xs font-semibold text-[var(--q-muted)]" style={{ fontFamily: "system-ui, sans-serif" }}>
-                    {SURAT[s - 1].n}
-                  </span>
-                </p>
-                {s !== 1 && s !== 9 && <p className="q-arab leading-[2]">{teks[0][0]}</p>}
-              </div>
-            )}
-            {ayatKe(list[0])[1] === 1 && pref.mode === "ayat" && (
-              <div className="mb-3 rounded-2xl bg-brand px-4 py-4 text-center text-white">
-                <p lang="ar" dir="rtl" className="q-arab text-3xl leading-normal">
-                  {SURAT[s - 1].ar}
-                </p>
-                <b className="mt-1 block">{SURAT[s - 1].n}</b>
-                <span className="text-xs text-white/80">
-                  {SURAT[s - 1].arti} · {SURAT[s - 1].c} ayat · {SURAT[s - 1].k}
-                </span>
-                {s !== 1 && s !== 9 && (
-                  <p lang="ar" dir="rtl" className="q-arab mt-2 border-t border-white/20 pt-2 text-2xl leading-loose">
-                    {teks[0][0]}
-                  </p>
-                )}
-              </div>
-            )}
-            {/* Rata kanan, bukan rata dua sisi: di Chrome, text-justify merenggangkan huruf di tengah kata Arab. */}
+            {ayatKe(list[0])[1] === 1 && <KepalaSurat s={s} besar={pref.mode === "ayat"} basmalah={teks[0][0]} />}
+            {/* Tiap kata berdiri sendiri (inline-block), jadi rata dua sisi hanya merenggangkan jarak antarkata.
+                Tanpa itu, Chrome merenggangkan huruf di tengah kata Arab. */}
             {pref.mode === "halaman" ? (
-              <p lang="ar" dir="rtl" className="q-arab text-right" style={{ lineHeight: LARIK }}>
+              <p lang="ar" dir="rtl" className="q-arab" style={{ lineHeight: LARIK, textAlign: page <= 2 ? "center" : "justify", textAlignLast: "center" }}>
                 {list.map((g) => {
                   const [, a] = ayatKe(g);
                   return (
                     <span key={g}>
                       <span data-g={g} role="button" tabIndex={0} aria-label={`Ayat ${a}, buka pilihan`} onClick={() => ketuk(g)} onKeyDown={(e) => e.key === "Enter" && ketuk(g)} className={`cursor-pointer scroll-mt-28 rounded-lg box-decoration-clone ${audio.now === g || (sorot === g && !audio.now) ? "bg-[var(--q-hot)]" : ""}`}>
-                        <Berangka t={rapat(teks[s - 1][a - 1])}>
+                        <Berangka kata t={rapat(teks[s - 1][a - 1])}>
                           <Nomor a={a} stop={stop === g} mark={marks.has(g)} />
                         </Berangka>
                       </span>{" "}
@@ -597,14 +580,14 @@ export function Reader() {
           </div>
         )}
         <div className="mx-auto grid max-w-2xl grid-cols-[1fr_auto_1fr] items-center border-b border-[var(--q-line)] px-1">
-          <button type="button" data-no-busy disabled={page === 1} onClick={() => geser(-1)} className="flex min-h-11 items-center gap-1 text-sm font-semibold disabled:opacity-30">
-            <ChevronLeft className="h-5 w-5" /> Sebelumnya
+          <button type="button" data-no-busy onClick={() => (page === PAGES ? keluar() : geser(1))} className="flex min-h-11 items-center gap-1 text-sm font-semibold">
+            {page === PAGES ? <X className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />} {page === PAGES ? "Tutup" : "Berikutnya"}
           </button>
           <button type="button" data-no-busy onClick={() => setBuka("halaman")} aria-label={`Halaman ${page} dari ${PAGES}, pilih halaman lain`} className="min-h-11 px-2 text-sm font-bold whitespace-nowrap">
             {page} / {PAGES}
           </button>
-          <button type="button" data-no-busy onClick={() => (page === PAGES ? keluar() : geser(1))} className="flex min-h-11 items-center justify-end gap-1 text-sm font-semibold">
-            {page === PAGES ? "Tutup" : "Berikutnya"} {page === PAGES ? <X className="h-5 w-5" /> : <ChevronRight className="h-5 w-5" />}
+          <button type="button" data-no-busy disabled={page === 1} onClick={() => geser(-1)} className="flex min-h-11 items-center justify-end gap-1 text-sm font-semibold disabled:opacity-30">
+            Sebelumnya <ChevronRight className="h-5 w-5" />
           </button>
         </div>
         <div className="pb-safe mx-auto grid max-w-2xl grid-cols-4 gap-1 px-1 pt-1">
@@ -728,12 +711,22 @@ function artiRapi(t: string, note?: string): ReactNode {
 }
 
 /** Nomor ayat selalu sebaris dengan kata terakhirnya. */
-function Berangka({ t, children }: { t: string; children: ReactNode }) {
+function Berangka({ t, children, kata }: { t: string; children: ReactNode; /** Tiap kata satu kotak, untuk tepi rata. */ kata?: boolean }) {
   const i = t.lastIndexOf(" ") + 1;
   return (
     <>
-      {t.slice(0, i)}
-      <span className="whitespace-nowrap">
+      {kata
+        ? t
+            .slice(0, i)
+            .split(" ")
+            .filter(Boolean)
+            .map((k, n) => (
+              <Fragment key={n}>
+                <span className="inline-block">{k}</span>{" "}
+              </Fragment>
+            ))
+        : t.slice(0, i)}
+      <span className={`whitespace-nowrap ${kata ? "inline-block" : ""}`}>
         {t.slice(i)}
         {"\u00a0"}
         {children}
@@ -742,10 +735,44 @@ function Berangka({ t, children }: { t: string; children: ReactNode }) {
   );
 }
 
+/** Kepala surat seperti mushaf cetak: nama di tengah, jumlah ayat dan tempat turun di kedua sisinya. */
+function KepalaSurat({ s, besar, basmalah }: { s: number; besar: boolean; basmalah: string }) {
+  const S = SURAT[s - 1];
+  const sisi = "grid h-full min-w-[3.9rem] content-center justify-items-center rounded-lg border border-gold bg-[#fffaf0] px-1 text-center font-sans text-[#5a1514]";
+  return (
+    <div className={besar ? "mb-3 text-[1.6rem]" : "mb-0.5"}>
+      <div className="q-pita grid grid-cols-[auto_1fr_auto] items-stretch gap-1.5 p-1.5" style={{ height: besar ? "4.6rem" : "2.7em", minHeight: "3.1rem" }}>
+        <span className={sisi}>
+          <b className="text-sm leading-none">{S.c}</b>
+          <span className="mt-0.5 text-[10px] leading-none font-semibold">ayat</span>
+        </span>
+        <span className="q-pelat grid min-w-0 content-center justify-items-center bg-[#fffaf0] px-5 text-center text-[#5a1514]">
+          <span lang="ar" dir="rtl" className="q-arab leading-[1.35]">
+            سُوْرَةُ {S.ar}
+          </span>
+          <span className="max-w-full truncate font-sans text-[10px] leading-tight font-semibold">
+            {S.n} · {S.arti}
+          </span>
+        </span>
+        <span className={sisi}>
+          <span className="text-[10px] leading-none font-semibold">turun di</span>
+          <b className="mt-0.5 text-[11px] leading-none">{S.k === "Makkiyah" ? "Makkah" : "Madinah"}</b>
+        </span>
+      </div>
+      {s !== 1 && s !== 9 && (
+        <p lang="ar" dir="rtl" className="q-arab text-center leading-[2]">
+          {basmalah}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Nomor ayat di dalam bunga emas. Merah penuh = tanda berhenti, emas = tersimpan. */
 function Nomor({ a, stop, mark }: { a: number; stop: boolean; mark: boolean }) {
   return (
-    <span aria-hidden className={`inline-grid h-[1.35em] min-w-[1.35em] place-items-center rounded-full border border-gold px-1 align-middle text-[0.5em] leading-none font-bold ${stop ? "bg-gold text-heading" : mark ? "bg-[var(--q-hot)]" : ""}`} style={{ fontFamily: "system-ui, sans-serif" }}>
-      {arab(a)}
+    <span aria-hidden className={`q-bunga inline-grid h-[1.35em] w-[1.35em] place-items-center align-middle leading-none ${stop ? "q-bunga-stop" : mark ? "q-bunga-simpan" : ""}`}>
+      <b style={{ fontFamily: "system-ui, sans-serif", fontSize: a > 99 ? "0.4em" : "0.52em" }}>{arab(a)}</b>
     </span>
   );
 }

@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.59.1";
+export const APP_VERSION = "0.59.2";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,16 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.59.2",
+    date: "2026-12-26",
+    title: "Al-Qur'an secantik mushaf cetak",
+    points: [
+      "Halaman berbingkai hias, tepi barisnya rata, dan nomor ayat di dalam bunga emas.",
+      "Kepala surat baru: nama surat, jumlah ayat, dan tempat turunnya.",
+      "Halaman dibuka dari kanan ke kiri: Berikutnya di kiri, Sebelumnya di kanan.",
+    ],
+  },
   {
     version: "0.59.1",
     date: "2026-12-26",
