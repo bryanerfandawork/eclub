@@ -5,6 +5,9 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.56.1 - 2026-12-26
+- Bagian Main di Ikhtiar Langit (Ridha): daftar bacaan dilipat per kategori (dzikir, doa harian, dan kelompok afirmasi), satu yang terbuka. Tab jenis di atasnya dihapus karena sama. Setelah dipilih, daftar terlipat dan kartu "Pilihanmu" menampilkan bacaan beserta jumlahnya. Tanpa SQL.
+
 ## 0.56.0 - 2026-12-26
 - Afirmasi (Ridha): isi pindah ke `src/lib/afirmasi.ts`, 49 kalimat per akun termasuk 16 khusus laki-laki atau perempuan, dikelompokkan. Sampai 5 mimpi milik sendiri ikut menjadi afirmasi. Jumlah ucapan bisa dipilih atau ditulis sendiri (1 sampai 100) dengan saran.
 - Semua kata mengikuti agama (`WORDS` di `src/lib/ikhtiar.ts`): pengingat, bacaan sendiri, pencarian, catatan kaki, laporan, notifikasi, dan gambar penghitung. Bacaan sendiri dan pengingat dari agama lain disimpan tetapi tidak tampil, tidak dikirim, dan tidak menghabiskan jatah. Ucapan khas Islam di fitur umum diganti kalimat netral.
