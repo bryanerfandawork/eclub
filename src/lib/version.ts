@@ -32,6 +32,17 @@ export const RELEASES: Release[] = [
     ],
   },
   {
+    version: "0.62.0",
+    date: "2026-12-27",
+    title: "Belajar cara membaca tajwid",
+    points: [
+      "Panduan 9 hukum bacaan: kapan dibaca begitu, langkah membacanya, dan yang perlu diingat.",
+      "Setiap hukum punya 2 contoh dari Al-Qur'an dengan tulisan cara bacanya dan suara Mahmoud Al-Husary.",
+      "Buka dari halaman depan Al-Qur'an, tombol Tampilan, atau ketuk warna dan hukum bacaan di halaman tajwid.",
+      "Gratis untuk semua anggota.",
+    ],
+  },
+  {
     version: "0.61.0",
     date: "2026-12-27",
     title: "Perpanjang langganan jadi mudah",
@@ -41,17 +52,6 @@ export const RELEASES: Release[] = [
       "Naik ke Pro AI: sisa Plus disimpan dan dilanjutkan setelah Pro AI selesai. Pindah ke Plus: dimulai setelah Pro AI selesai.",
       "Pengingat menyebut paket yang benar (Plus atau Pro AI), punya tombol, dan datang pagi hari.",
       "Angka di lonceng sekarang sama dengan jumlah yang belum dibaca di dalamnya.",
-    ],
-  },
-  {
-    version: "0.62.0",
-    date: "2026-12-27",
-    title: "Belajar cara membaca tajwid",
-    points: [
-      "Panduan 9 hukum bacaan: kapan dibaca begitu, langkah membacanya, dan yang perlu diingat.",
-      "Setiap hukum punya 2 contoh dari Al-Qur'an dengan tulisan cara bacanya dan suara Mahmoud Al-Husary.",
-      "Buka dari halaman depan Al-Qur'an, tombol Tampilan, atau ketuk warna dan hukum bacaan di halaman tajwid.",
-      "Gratis untuk semua anggota.",
     ],
   },
   {

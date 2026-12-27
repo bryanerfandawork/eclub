@@ -11,6 +11,11 @@ Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasa
 - Poin camilan +2 diambil di Taman (`suap_*`), kecuali ibadah dan cerita yang poinnya sudah masuk dari Ikhtiar Langit, Al-Qur'an, dan Diary. Paket `tumbu_camilan`: Gratis 1 per hari, Plus dan Pro AI semua.
 - Riwayat 90 hari ke belakang ikut diisi. Pop-up terima kasih sekarang juga muncul di Taman.
 
+## 0.62.0 - 2026-12-27
+- Al-Qur'an (Ridha, tanpa SQL): "Cara membaca tajwid" (`components/quran/tajwid.tsx`), 9 hukum dengan kapan, langkah, 2 contoh, dan suara. Gratis untuk semua. Dibuka dari halaman depan Al-Qur'an, lembar Tampilan, halaman tajwid, dan daftar hukum di lembar ayat.
+- Contoh ayat dibuat `scripts/quran/contoh_tajwid.py` dari data yang sudah ada, tidak diketik. Penjelasannya belum diperiksa ustadz.
+- Nomor 0.61.0 dipakai PR lain.
+
 ## 0.61.0 - 2026-12-27
 - Langganan (Ridha). SQL `146_langganan_nyambung.sql`: `_plan_after` jadi satu-satunya hitungan masa aktif, dipakai `fulfill_order` dan pratinjau `my_plan_preview`. Sisa Plus tidak lagi terpakai selama Pro AI berjalan, dan Plus tanpa batas waktu tidak lagi berubah jadi berbatas saat membeli Plus.
 - `lib/sub.ts` = satu tempat membaca langganan dan menulis isi pengingat. Dipakai Paket, Profil, Hari ini, halaman beli, pesanan, WhatsApp, email, lonceng, dan notifikasi HP.
@@ -18,11 +23,6 @@ Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasa
 - Pengingat lonceng, HP, dan email pindah dari cron backup (01.00) ke cron pagi (07.00) dan memakai `renewal_days`. Peringatan hapus catatan hanya disebut bila penghapusannya dinyalakan.
 - Kabar lunas satu jalan (`afterPaid`), sekarang juga lewat lonceng dan HP, dengan tanggal aktif. Nominal di pesan lunas QRIS = yang benar-benar dibayar.
 - Lonceng: yang belum dibaca selalu ikut di daftar walau sudah lama, jadi angkanya cocok.
-
-## 0.62.0 - 2026-12-27
-- Al-Qur'an (Ridha, tanpa SQL): "Cara membaca tajwid" (`components/quran/tajwid.tsx`), 9 hukum dengan kapan, langkah, 2 contoh, dan suara. Gratis untuk semua. Dibuka dari halaman depan Al-Qur'an, lembar Tampilan, halaman tajwid, dan daftar hukum di lembar ayat.
-- Contoh ayat dibuat `scripts/quran/contoh_tajwid.py` dari data yang sudah ada, tidak diketik. Penjelasannya belum diperiksa ustadz.
-- Nomor 0.61.0 dipakai PR lain.
 
 ## 0.60.0 - 2026-12-26
 - Al-Qur'an (Ridha, tanpa SQL): empat versi tampilan di tombol Tampilan: Arab saja, Arab dan arti, Arti per kata, Per kata + tajwid. Semuanya di dalam bingkai mushaf, dan geser halaman berlaku di semua versi.
