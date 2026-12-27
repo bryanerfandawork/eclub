@@ -95,7 +95,7 @@ const STEPS: Step[] = [
     targets: ["menu", "menu-strip"],
     title: "Semua menu",
     body: ({ lite }) =>
-      `Tombol ini membuka daftar semua menu dari bawah layar, lengkap dengan kolom cari${lite ? ", termasuk Lihat fitur Plus" : ""}. Layanan yang sering dipakai juga ada sebagai ikon di Hari ini, lengkap dengan tombol Semua.`,
+      `Tombol ini membuka daftar semua menu dari bawah layar, lengkap dengan kolom cari${lite ? ", termasuk Lihat fitur Plus" : ""}. Di Hari ini ada 7 tombol fitur yang bisa Anda ganti sendiri.`,
   },
   {
     targets: ["/profile"],
