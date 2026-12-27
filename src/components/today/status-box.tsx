@@ -99,7 +99,7 @@ export function StatusBox({ first, habits, pockets, books }: { first: string; ha
                         return n;
                       })
                     }
-                    className="mt-0.5 h-4 w-4 accent-[#8B2220]"
+                    className="mt-0.5 h-4 w-4 accent-brand"
                   />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[11px] font-semibold text-muted">

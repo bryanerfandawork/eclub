@@ -244,7 +244,7 @@ export function TaskFields({
           )}
           <input type="hidden" name="important_field" value="1" />
           <label className="flex items-center gap-2 text-sm font-semibold text-heading">
-            <input type="checkbox" name="important" defaultChecked={d?.important} className="h-4 w-4 accent-[#8B2220]" /> Penting
+            <input type="checkbox" name="important" defaultChecked={d?.important} className="h-4 w-4 accent-brand" /> Penting
           </label>
         </div>
       )}
@@ -876,7 +876,7 @@ export function ResultForm({ ws, task, pockets, dreams, dreamId }: { ws: string;
         </label>
       </div>
       <label className="flex items-start gap-2 text-sm text-ink">
-        <input type="checkbox" name="as_income" defaultChecked className="mt-0.5 h-4 w-4 accent-[#8B2220]" />
+        <input type="checkbox" name="as_income" defaultChecked className="mt-0.5 h-4 w-4 accent-brand" />
         <span>Catat juga sebagai uang masuk di kantong ini (hapus centang kalau uangnya sudah pernah dicatat).</span>
       </label>
       <div className="flex gap-2">

@@ -241,7 +241,7 @@ export function RepeatRuleForm({
       </div>
       <div className="flex flex-wrap items-center gap-4">
         <label className="flex items-center gap-2 text-sm font-semibold text-heading">
-          <input type="checkbox" name="important" defaultChecked={rule.important} className="h-4 w-4 accent-[#8B2220]" /> Penting
+          <input type="checkbox" name="important" defaultChecked={rule.important} className="h-4 w-4 accent-brand" /> Penting
         </label>
         <label className="flex items-center gap-2 text-sm text-muted">
           Berhenti otomatis tgl

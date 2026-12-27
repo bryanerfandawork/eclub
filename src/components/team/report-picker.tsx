@@ -21,7 +21,7 @@ export function ReportPicker({ ws, query, parts, hidden }: { ws: string; query: 
           const on = !off.includes(p.key);
           return (
             <label key={p.key} className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm ${on ? "border-brand/30 bg-white" : "border-line bg-paper text-muted"}`}>
-              <input type="checkbox" checked={on} onChange={() => setOff((o) => (on ? [...o, p.key] : o.filter((k) => k !== p.key)))} className="accent-[#8b2220]" />
+              <input type="checkbox" checked={on} onChange={() => setOff((o) => (on ? [...o, p.key] : o.filter((k) => k !== p.key)))} className="accent-brand" />
               <span className="flex-1">{p.label}</span>
               {p.count !== null && <span className="text-xs text-muted">{p.count}</span>}
             </label>

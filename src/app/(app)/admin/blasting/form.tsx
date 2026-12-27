@@ -240,7 +240,7 @@ export function BlastForm({ options, boss }: { options: BlastOptions; /** Super 
         <FormMessage state={test} />
         <FormMessage state={sent} />
         <label className="flex items-start gap-2 text-sm">
-          <input type="checkbox" name="confirm" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#8b2220]" /> Saya sudah memeriksa isi pesan dan target penerima. Blasting yang sudah terkirim tidak bisa ditarik.
+          <input type="checkbox" name="confirm" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} className="mt-0.5 h-4 w-4 accent-brand" /> Saya sudah memeriksa isi pesan dan target penerima. Blasting yang sudah terkirim tidak bisa ditarik.
         </label>
         <div className="flex flex-wrap gap-3">
           <button formAction={testAction} disabled={testing} className="btn border border-line bg-white text-heading hover:bg-paper">

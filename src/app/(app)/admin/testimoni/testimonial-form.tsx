@@ -35,7 +35,7 @@ export function TestimonialForm({ t }: { t?: Testimonial }) {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <label className="flex items-center gap-2 text-sm font-medium text-heading">
-          <input type="checkbox" name="published" defaultChecked={t?.published ?? false} className="h-4 w-4 accent-[#8b2220]" />
+          <input type="checkbox" name="published" defaultChecked={t?.published ?? false} className="h-4 w-4 accent-brand" />
           Tampilkan di halaman depan
         </label>
         <SubmitButton>{t ? "Simpan" : "Tambah testimoni"}</SubmitButton>

@@ -888,7 +888,7 @@ export default async function Home() {
           </div>
 
           <div className="mt-10 grid items-stretch gap-5 lg:grid-cols-3">
-            <div className="flex flex-col rounded-3xl border border-line bg-white p-7">
+            <div data-tier="free" className="flex flex-col rounded-3xl border border-brand/30 bg-white p-7">
               <p className="text-sm font-bold text-heading">EClub Free</p>
               <p className="mt-3 text-4xl font-bold text-heading">Rp0</p>
               <p className="mt-1 text-sm text-muted">Selamanya, tanpa kartu kredit</p>
@@ -902,7 +902,7 @@ export default async function Home() {
               <Link href="/daftar" className="btn-primary mt-6 w-full py-3">Daftar gratis</Link>
             </div>
 
-            <div className="relative flex flex-col overflow-hidden rounded-3xl bg-brand p-7 text-white shadow-lift ring-4 ring-gold/60 lg:-my-3">
+            <div data-tier="plus" className="relative flex flex-col overflow-hidden rounded-3xl bg-brand p-7 text-white shadow-lift ring-4 ring-gold/60 lg:-my-3">
               <div className="pointer-events-none absolute -top-16 -right-10 h-48 w-48 rounded-full bg-gold/25 blur-3xl" />
               <span className="relative w-fit rounded-full bg-gold px-2.5 py-1 text-[11px] font-bold text-brand-deep">⭐ Paling laris{save > 0 ? ` · hemat ${save}% dari bulanan` : ""}</span>
               <p className="mt-3 flex items-center gap-1.5 text-sm font-bold text-gold">
@@ -952,7 +952,7 @@ export default async function Home() {
             </div>
 
             {ai ? (
-              <div className="relative flex flex-col overflow-hidden rounded-3xl bg-gradient-to-br from-brand-deep via-brand-deep to-brand p-7 text-white shadow-lift ring-2 ring-gold">
+              <div data-tier="pro" className="relative flex flex-col overflow-hidden rounded-3xl bg-gradient-to-br from-brand-deep via-brand-deep to-brand p-7 text-white shadow-lift ring-2 ring-gold">
                 <div className="pointer-events-none absolute -top-16 -right-10 h-48 w-48 rounded-full bg-gold/30 blur-3xl" />
                 <span className="relative w-fit rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-brand-deep">Paling lengkap · dengan AI</span>
                 <p className="mt-3 flex items-center gap-1.5 text-sm font-bold text-gold">

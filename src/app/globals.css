@@ -20,6 +20,41 @@
   --animate-rise: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
+/* Nuansa warna per paket (lib/tier-theme.ts). Tanpa atribut = warna merek, sama dengan Plus. */
+[data-tier="free"] {
+  --color-brand: #a82f2a;
+  --color-brand-deep: #8a2521;
+  --color-brand-soft: #ba3d37;
+  --color-paper: #fafafa;
+  --color-line: #eae7e6;
+  --color-gold: #cda865;
+  --color-gold-soft: #f8f1e4;
+}
+[data-tier="plus"] {
+  --color-brand: #8b2220;
+  --color-brand-deep: #6b1817;
+  --color-brand-soft: #a02a27;
+  --color-paper: #faf5ee;
+  --color-line: #ece2d6;
+  --color-gold: #c6a15b;
+  --color-gold-soft: #f4ecdc;
+}
+[data-tier="pro"] {
+  --color-brand: #5e1020;
+  --color-brand-deep: #360812;
+  --color-brand-soft: #7a1a2c;
+  --color-paper: #f8f3ee;
+  --color-line: #e6d9cd;
+  --color-gold: #dcb567;
+  --color-gold-soft: #f8edd6;
+}
+@keyframes tierin { from { clip-path: circle(0% at 50% 30%); } to { clip-path: circle(150% at 50% 30%); } }
+@keyframes tierpop { 0% { transform: scale(.3); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+.tier-in { animation: tierin .7s cubic-bezier(.3,.7,.2,1) both; }
+.tier-pop { animation: tierpop .6s ease-out .35s both; }
+.tier-confetti { opacity: 0; animation: avconfetti 3.4s linear both; }
+@media (prefers-reduced-motion: reduce) { .tier-in, .tier-pop { animation: none; } .tier-confetti { display: none; } }
+
 @keyframes rise {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }

@@ -5,6 +5,11 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.65.0 - 2026-12-27
+- Naik paket lebih terasa (Ridha, tanpa SQL): layar selamat sekali per kenaikan (Gratis ke Trial, Plus, atau Pro AI; Trial ke Plus; Plus ke Pro AI), untuk semua jalan termasuk yang diberi admin. Member yang sudah Plus atau Pro AI melihatnya sekali setelah pembaruan ini.
+- Nuansa warna per paket lewat `[data-tier]` di `globals.css`, dasarnya tetap merah EClub. Header, sidebar, dan menu bawah ikut berubah, ditambah tanda PLUS / PRO AI di logo. Kartu harga di Paket dan halaman depan memakai warna paketnya.
+- Kotak centang dan grafik 8 Wheel memakai warna tema, bukan kode warna tetap. Hari ini di mode demo tidak lagi macet.
+
 ## 0.64.0 - 2026-12-27
 - Syarat Trial Plus (Ridha). SQL `148_syarat_trial.sql`: 3 langkah awal selesai, aktif 7 hari berbeda (dulu 5), umur akun 7 hari. Hari aktif = membuka aplikasi dan mengisi sesuatu, bukan hanya membuka.
 - `trial_check()` satu-satunya hitungan syarat, dipakai `getTrial()` dan `start_plus_trial()`. Trial yang sudah berjalan tidak berubah.

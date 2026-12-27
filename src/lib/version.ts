@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.64.0";
+export const APP_VERSION = "0.65.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,16 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.65.0",
+    date: "2026-12-27",
+    title: "Naik paket sekarang benar-benar terasa",
+    points: [
+      "Layar selamat muncul saat mulai Trial Plus, jadi Plus, atau naik ke Pro AI, lengkap dengan yang baru terbuka.",
+      "Warna aplikasi ikut paket: Gratis merah cerah, Plus maroon dan emas, Pro AI merah anggur dan emas terang.",
+      "Tanda Plus atau Pro AI selalu terlihat di bawah logo.",
+    ],
+  },
   {
     version: "0.64.0",
     date: "2026-12-27",

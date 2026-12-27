@@ -194,7 +194,7 @@ export function ProposalSheet(props: SheetProps) {
           {rows.length > 0 && (
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <label className="flex items-center gap-1.5 font-semibold text-heading">
-                <input type="checkbox" checked={picked.length === rows.length} onChange={(e) => setRows((rs) => rs.map((r) => ({ ...r, on: e.target.checked })))} className="accent-[#8b2220]" />
+                <input type="checkbox" checked={picked.length === rows.length} onChange={(e) => setRows((rs) => rs.map((r) => ({ ...r, on: e.target.checked })))} className="accent-brand" />
                 Pilih semua
               </label>
               <span className="text-muted">
@@ -248,7 +248,7 @@ function Card({
   return (
     <div className={`rounded-2xl border bg-white p-3 sm:p-4 ${r.on ? "border-brand/25" : "border-line opacity-60"}`}>
       <div className="flex items-start gap-2">
-        <input type="checkbox" checked={r.on} onChange={(e) => set({ on: e.target.checked })} className="mt-2.5 h-4 w-4 accent-[#8b2220]" aria-label="Pilih" />
+        <input type="checkbox" checked={r.on} onChange={(e) => set({ on: e.target.checked })} className="mt-2.5 h-4 w-4 accent-brand" aria-label="Pilih" />
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex gap-2">
             <select value={r.kind} onChange={(e) => set({ kind: e.target.value as Proposal["kind"] })} className="input h-9 w-auto shrink-0 py-1 text-xs font-semibold" aria-label="Jenis">
@@ -375,11 +375,11 @@ function Card({
                   )}
                   <div className="flex flex-wrap gap-4 text-sm">
                     <label className="flex items-center gap-1.5">
-                      <input type="checkbox" checked={!!r.important} onChange={(e) => set({ important: e.target.checked })} className="accent-[#8b2220]" /> ⭐ Penting
+                      <input type="checkbox" checked={!!r.important} onChange={(e) => set({ important: e.target.checked })} className="accent-brand" /> ⭐ Penting
                     </label>
                     {approval && (
                       <label className="flex items-center gap-1.5">
-                        <input type="checkbox" checked={!!r.need_approval} onChange={(e) => set({ need_approval: e.target.checked })} className="accent-[#8b2220]" /> 🟡 Perlu ACC atasan
+                        <input type="checkbox" checked={!!r.need_approval} onChange={(e) => set({ need_approval: e.target.checked })} className="accent-brand" /> 🟡 Perlu ACC atasan
                       </label>
                     )}
                   </div>

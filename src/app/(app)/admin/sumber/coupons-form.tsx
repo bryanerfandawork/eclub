@@ -34,7 +34,7 @@ export function CampaignCouponsForm({ rows, generalPct }: { rows: Camp[]; genera
                   <input name={`pct_${r.code}`} inputMode="numeric" defaultValue={r.discount_pct ?? ""} placeholder={`${generalPct}`} className="input w-20 py-1.5" />
                 </td>
                 <td className="py-2">
-                  <input type="checkbox" name={`active_${r.code}`} defaultChecked={r.active} className="h-4 w-4 accent-[#8b2220]" />
+                  <input type="checkbox" name={`active_${r.code}`} defaultChecked={r.active} className="h-4 w-4 accent-brand" />
                 </td>
                 <td className="py-2 text-right font-semibold text-heading">{r.used}</td>
               </tr>

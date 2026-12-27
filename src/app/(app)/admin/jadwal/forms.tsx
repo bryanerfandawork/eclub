@@ -130,7 +130,7 @@ export function EventForm() {
         <input name="location" className="input" placeholder="Misal: Hotel X, Jl. Asia Afrika, Bandung" />
       </div>
       <label className="flex items-center gap-2 text-sm sm:col-span-2 lg:col-span-4">
-        <input type="checkbox" name="notify_city" className="h-4 w-4 accent-[#8b2220]" /> Kabari member yang tinggal di kota ini lewat WhatsApp setelah disimpan
+        <input type="checkbox" name="notify_city" className="h-4 w-4 accent-brand" /> Kabari member yang tinggal di kota ini lewat WhatsApp setelah disimpan
       </label>
       <div className="sm:col-span-2 lg:col-span-4">
         <SubmitButton className="btn-primary">Simpan event</SubmitButton>

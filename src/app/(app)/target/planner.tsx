@@ -82,7 +82,7 @@ export function TargetPlanner({
           <div className="mt-4 space-y-2">
             {dreams.map((d) => (
               <label key={d.id} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition ${dreamId === d.id ? "border-brand bg-brand/5" : "border-line hover:bg-paper"}`}>
-                <input type="radio" name="dream" checked={dreamId === d.id} onChange={() => setDreamId(d.id)} className="accent-[#8b2220]" />
+                <input type="radio" name="dream" checked={dreamId === d.id} onChange={() => setDreamId(d.id)} className="accent-brand" />
                 <span className="flex-1 text-sm">
                   <b className="block text-heading">{d.title}</b>
                   <span className="text-muted">
@@ -92,7 +92,7 @@ export function TargetPlanner({
               </label>
             ))}
             <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition ${dreamId === "manual" ? "border-brand bg-brand/5" : "border-line hover:bg-paper"}`}>
-              <input type="radio" name="dream" checked={dreamId === "manual"} onChange={() => setDreamId("manual")} className="mt-1 accent-[#8b2220]" />
+              <input type="radio" name="dream" checked={dreamId === "manual"} onChange={() => setDreamId("manual")} className="mt-1 accent-brand" />
               <span className="flex-1 text-sm">
                 <b className="block text-heading">{dreams.length ? "Coba hitung mimpi lain" : "Tulis mimpi Anda"}</b>
                 {dreamId === "manual" && (
@@ -226,7 +226,7 @@ export function TargetPlanner({
               {current ? "Perbarui" : "Jadikan"} target jualan: <b>Jual {best.units} {best.name || "produk"}/hari</b>
             </p>
             <label className={`flex items-start gap-2 rounded-xl p-3 text-sm ${autoAllowed ? "bg-paper" : "bg-paper/60 text-muted"}`}>
-              <input type="checkbox" name="auto" checked={auto} disabled={!autoAllowed} onChange={(e) => setAuto(e.target.checked)} className="mt-0.5 accent-[#8b2220]" />
+              <input type="checkbox" name="auto" checked={auto} disabled={!autoAllowed} onChange={(e) => setAuto(e.target.checked)} className="mt-0.5 accent-brand" />
               <span>
                 <b className="text-heading">Buat tugas otomatis setiap hari</b> di Aktivitas usaha
                 {!autoAllowed && (

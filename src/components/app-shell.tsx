@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { NoticeBell } from "./notice-bell";
 import { PlanBadge } from "./plan-badge";
+import { TierTag, TierTheme, TierWatcher } from "./tier-theme";
+import type { AppTier } from "@/lib/tier-theme";
 import { InstallPrompt } from "./install-prompt";
 import { NavProgress } from "./nav-progress";
 import { FormBusy } from "./form-busy";
@@ -46,6 +48,7 @@ export function AppShell({
   demo,
   plan,
   tier = plan,
+  tierMark,
   admin,
   ai = true,
   team = false,
@@ -65,6 +68,8 @@ export function AppShell({
   plan: "free" | "plus";
   /** Pro AI = Plus + asisten AI. */
   tier?: "free" | "plus" | "pro";
+  /** Berubah saat paket atau tanggal aktif berubah, pemicu pop-up selamat (lihat tier-theme.tsx). */
+  tierMark?: string;
   admin: boolean;
   ai?: boolean;
   /** Tampilkan menu Ruang Kerja Tim. */
@@ -111,8 +116,14 @@ export function AppShell({
     .join("")
     .toUpperCase();
 
+  // Nuansa warna aplikasi mengikuti paket. Admin tanpa paket memakai warna merek (Plus).
+  const look: AppTier = tier === "free" && admin ? "plus" : tier;
+  const rich = look !== "free";
+
   return (
-    <div className="min-h-dvh lg:pl-[264px] print:pl-0">
+    <div data-tier={look} className="min-h-dvh bg-paper lg:pl-[264px] print:pl-0">
+      <TierTheme tier={look} />
+      {tierMark && <TierWatcher mark={tierMark} first={name === "Sahabat EClub" ? "" : name.trim().split(/\s+/)[0]} />}
       <Suspense fallback={null}>
         <NavProgress />
         <Toaster first={name === "Sahabat EClub" ? "" : name.trim().split(/\s+/)[0]} />
@@ -124,9 +135,10 @@ export function AppShell({
       <ConfirmHost />
       {/* Sidebar desktop */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden print:!hidden w-[264px] flex-col border-r border-line bg-white lg:flex">
-        <div className="flex items-center justify-between gap-2 px-6 pt-6 pb-4">
-          <Link href="/dashboard">
-            <Logo />
+        <div className={`flex items-center justify-between gap-2 px-6 ${look === "pro" ? "border-b-2 border-gold bg-gradient-to-r from-brand-deep to-brand py-5" : rich ? "bg-brand py-5" : "pt-6 pb-4"}`}>
+          <Link href="/dashboard" className="flex items-center gap-2">
+            <Logo light={rich} />
+            <TierTag tier={tier} />
           </Link>
           {team && <NoticeBell unread={unread} />}
         </div>
@@ -268,9 +280,10 @@ export function AppShell({
       </aside>
 
       {/* Header mobile */}
-      <header className={`print:hidden sticky top-0 z-20 flex items-center justify-between px-5 py-3 lg:hidden ${play ? "bg-brand-deep" : "border-b border-line/70 bg-paper/85 backdrop-blur-xl"}`}>
-        <Link href="/dashboard">
-          <Logo light={play} />
+      <header className={`print:hidden sticky top-0 z-20 flex items-center justify-between px-5 py-3 lg:hidden ${play ? "bg-brand-deep" : look === "pro" ? "border-b-2 border-gold bg-gradient-to-r from-brand-deep to-brand" : rich ? "bg-brand" : "border-b border-line/70 bg-paper/85 backdrop-blur-xl"}`}>
+        <Link href="/dashboard" className="relative">
+          <Logo light={play || rich} />
+          <TierTag tier={tier} className="absolute -right-1.5 -bottom-2" />
         </Link>
         <div className="flex items-center gap-2">
           {team && <NoticeBell unread={unread} />}
@@ -363,11 +376,11 @@ export function AppShell({
         <div className="pointer-events-auto relative mx-auto mb-1 h-16 max-w-md drop-shadow-[0_10px_24px_rgba(42,29,28,0.28)]">
           {/* Latar bar: kiri + lekukan + kanan (satu warna, tanpa sambungan terlihat) */}
           <div className="absolute inset-0 flex" aria-hidden>
-            <div className="flex-1 rounded-l-[26px] bg-brand-deep" />
-            <svg viewBox="0 0 104 64" className="-mx-px h-16 w-[104px] shrink-0 fill-brand-deep" preserveAspectRatio="none">
+            <div className={`flex-1 rounded-l-[26px] ${rich ? "bg-brand-deep" : "bg-white"}`} />
+            <svg viewBox="0 0 104 64" className={`-mx-px h-16 w-[104px] shrink-0 ${rich ? "fill-brand-deep" : "fill-white"}`} preserveAspectRatio="none">
               <path d="M0 0H8Q18 0 20.06 6A32 32 0 1 0 83.94 6Q86 0 96 0H104V64H0Z" />
             </svg>
-            <div className="flex-1 rounded-r-[26px] bg-brand-deep" />
+            <div className={`flex-1 rounded-r-[26px] ${rich ? "bg-brand-deep" : "bg-white"}`} />
           </div>
           <ul className="relative grid h-full grid-cols-[1fr_1fr_104px_1fr_1fr]">
             {bottom.map((item) => {
@@ -382,11 +395,11 @@ export function AppShell({
                       data-tour={item.href}
                       aria-label={item.label}
                       aria-current={active ? "page" : undefined}
-                      className={`absolute -top-[18px] left-1/2 grid h-[52px] w-[52px] -translate-x-1/2 place-items-center rounded-full bg-gradient-to-b from-[#d8b673] to-gold text-brand-deep shadow-[0_6px_16px_rgba(198,161,91,0.45)] transition active:scale-95 ${active ? "ring-2 ring-white/70 ring-offset-0" : ""}`}
+                      className={`absolute -top-[18px] left-1/2 grid h-[52px] w-[52px] -translate-x-1/2 place-items-center rounded-full transition active:scale-95 ${rich ? "bg-gradient-to-b from-[#e3c583] to-gold text-brand-deep shadow-[0_6px_16px_rgba(198,161,91,0.45)]" : "bg-brand text-white shadow-lift"} ${active ? (rich ? "ring-2 ring-white/70" : "ring-4 ring-brand/20") : ""}`}
                     >
                       <Icon className="h-6 w-6" strokeWidth={2.2} />
                     </Link>
-                    <span className={`absolute inset-x-0 bottom-2 text-center text-[10px] font-semibold tracking-wide ${active ? "text-gold" : "text-white/60"}`}>{item.label}</span>
+                    <span className={`absolute inset-x-0 bottom-2 text-center text-[10px] font-semibold tracking-wide ${active ? (rich ? "text-gold" : "text-brand") : rich ? "text-white/60" : "text-muted"}`}>{item.label}</span>
                   </li>
                 );
               }
@@ -398,8 +411,8 @@ export function AppShell({
                     aria-current={active ? "page" : undefined}
                     className="flex h-full flex-col items-center justify-center gap-1 transition active:scale-95"
                   >
-                    <Icon className={`h-[21px] w-[21px] ${active ? "text-gold" : "text-white/60"}`} strokeWidth={active ? 2.2 : 1.7} />
-                    <span className={`text-[10px] font-semibold tracking-wide ${active ? "text-white" : "text-white/60"}`}>{item.label}</span>
+                    <Icon className={`h-[21px] w-[21px] ${active ? (rich ? "text-gold" : "text-brand") : rich ? "text-white/60" : "text-muted"}`} strokeWidth={active ? 2.2 : 1.7} />
+                    <span className={`text-[10px] font-semibold tracking-wide ${active ? (rich ? "text-white" : "text-brand") : rich ? "text-white/60" : "text-muted"}`}>{item.label}</span>
                   </Link>
                 </li>
               );

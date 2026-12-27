@@ -193,7 +193,7 @@ export function ImageCropper({ file, out, title, round, fit, step, okLabel = "Pa
           )}
         </div>
         <p className="mt-2 text-center text-xs text-muted">Geser foto untuk mengatur posisi. Zoom dengan slider atau dua jari.</p>
-        <input type="range" min={min} max={5} step={0.01} value={zoom} disabled={!img} onChange={(e) => setZoomAt(Number(e.target.value))} className="mt-3 w-full accent-[#8b2220]" aria-label="Zoom" />
+        <input type="range" min={min} max={5} step={0.01} value={zoom} disabled={!img} onChange={(e) => setZoomAt(Number(e.target.value))} className="mt-3 w-full accent-brand" aria-label="Zoom" />
         <div className="mt-2 flex justify-center gap-2 text-xs">
           {fit && min < 0.99 && (
             <button type="button" onClick={() => setZoomAt(zoom <= min + 0.01 ? 1 : min)} className="flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 font-semibold text-heading hover:bg-paper">

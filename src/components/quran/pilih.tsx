@@ -122,7 +122,7 @@ export function Pilih({ first = "surat", now, onPick, onClose }: { first?: Tab; 
                     +
                   </button>
                 </div>
-                <input type="range" min={1} max={PAGES} value={hal || 1} aria-label="Geser halaman" onChange={(e) => setHal(Number(e.target.value))} className="mt-6 w-full accent-[#8b2220]" />
+                <input type="range" min={1} max={PAGES} value={hal || 1} aria-label="Geser halaman" onChange={(e) => setHal(Number(e.target.value))} className="mt-6 w-full accent-brand" />
                 <p className="mt-3 text-center text-sm text-muted">
                   Dari {PAGES} halaman. {hal > 0 && `Halaman ini mulai ${SURAT[pageStart(hal)[0] - 1].n} ayat ${pageStart(hal)[1]}.`}
                 </p>
