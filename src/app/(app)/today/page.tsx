@@ -91,6 +91,8 @@ import { SmartNudge } from "@/components/ai/smart-nudge";
 import { aiConfigured } from "@/lib/ai";
 import { ProTeaser } from "@/components/ai/pro-teaser";
 import { isLite } from "@/lib/lite";
+import { getMe } from "@/lib/me";
+import { menuFor } from "@/lib/today-menu";
 import { Suspense } from "react";
 import { FoodFocus } from "@/components/avatar/food-focus";
 import { FeedCelebrate } from "@/components/avatar/feed-celebrate";
@@ -125,6 +127,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     accWait,
     withQuran,
     sub,
+    me,
   ] = await Promise.all([
     Promise.all([
       isDemoMode ? Promise.resolve(demoDaily) : getDailyRange(todayJakarta(-29), tomorrow),
@@ -151,6 +154,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     getAccWaiting(),
     quranIcon(),
     getSub(),
+    getMe(),
   ]);
   // Satu tugas cukup muncul sekali di "butuh perhatian": yang sudah ada di Perlu ACC / Tugas rutin belum lengkap tidak diulang.
   const unQueue = unfinishedAll.filter((q) => !lateQueue.some((l) => l.id === q.task));
@@ -275,14 +279,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     );
   };
 
-  // Ikon menu (Ridha, 27 Des 2026): satu baris saja, 4 yang paling sering dibuka + Semua. Yang sudah ada di menu bawah tidak diulang.
-  // Urutan di sini = tampilan awal sebelum ada kebiasaan. Tidak terpilih = tetap ada di Semua.
-  const quran: [string, string, string][] = withQuran ? [["📖", "Al-Qur'an", "/amalan?tab=quran"]] : [];
-  const services: [string, string, string][] = lite
-    ? [["🎮", "Taman", "/dashboard"], ["⭐", "Fitur Plus", "/fitur-plus"], ...quran, ["🧭", "Cek Posisi", "/posisi"], ["🌱", "Langkah Awal", "/journey"], ["📔", "Diary", "/diary"]]
-    : simple
-      ? [["🗓️", "Acara", "/tim/acara"], ...quran, ["🎓", "Belajar", "/learn"], ["🎯", "Tantangan", "/tantangan"], ["🔔", "Pengingat", "/pengingat"]]
-      : [["💰", "Keuangan", "/keuangan"], ["🏪", "Bisnis", "/bisnis"], ["✨", "Mimpi", "/goals"], ...quran, ["🗓️", "Acara", "/tim/acara"], ["📔", "Diary", "/diary"], ["📄", "CV", "/profile/cv"], ["🏆", "Evaluasi", "/evaluasi#mingguan"], ["🔔", "Pengingat", "/pengingat"]];
+  // Tombol fitur: 7 pilihan member + Menu. Daftarnya di lib/today-menu.ts.
+  const services = menuFor({ lite, simple, quran: !!withQuran, ai: aiConfigured(), member: team.workspaces + team.invites > 0 }, me.user?.today_menu);
 
   // Menu Pengingat: hanya yang sudah dekat (3 hari) atau terlewat.
   const remindSoon = reminders.list.filter((r) => r.status === "active" && !reminders.locked.has(r.id) && daysUntil(today, r.due_date) <= 3);
@@ -760,7 +758,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
 
       {game.ready && challengeOn && !simple && journey.setupDone && <RewardRow key={game.missions.map((m) => `${m.done}${m.claimed}`).join()} missions={game.missions} chestClaimed={game.chestClaimed} />}
 
-      <ServiceGrid items={services} />
+      <ServiceGrid {...services} />
 
       {!simple && (
         <section id="keuangan" className={`card scroll-mt-24 p-4 ${finToday.reported ? "" : "border-gold/50"}`}>

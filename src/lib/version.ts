@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.68.0";
+export const APP_VERSION = "0.68.1";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,15 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.68.1",
+    date: "2026-12-27",
+    title: "Tombol fitur di Hari ini bisa Anda pilih sendiri",
+    points: [
+      "Tombol fitur di Hari ini sekarang 7, ditambah tombol Menu.",
+      "Tekan Ganti untuk memilih sendiri 7 tombolnya. Pilihan Anda ikut di semua HP.",
+    ],
+  },
   {
     version: "0.68.0",
     date: "2026-12-27",

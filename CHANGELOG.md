@@ -5,6 +5,10 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.68.1 - 2026-12-27
+- Tombol fitur di Hari ini: 7 tombol + Menu, dan member memilih sendiri 7 tombolnya (Ridha, semua paket, tanpa SQL). Daftar di `src/lib/today-menu.ts`, pilihan disimpan di `user_metadata.today_menu`.
+- Urutan tidak lagi berubah sendiri mengikuti kebiasaan membuka menu.
+
 ## 0.68.0 - 2026-12-27
 - Penyederhanaan tampilan semua halaman anggota (Ridha, tanpa SQL). Sebab: Hari ini menumpuk dan terlalu banyak tulisan kecil.
 - Hari ini diurutkan ulang: kabar + 4 laporan harian, perlu perhatian, daftar kerja (5 baris, sisanya dilipat), acara, tantangan, satu kartu Rutinitas (kebiasaan, Al-Qur'an, Amalanku, Diary), layanan, Keuangan. Paling banyak satu ajakan paket.

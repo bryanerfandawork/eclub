@@ -139,7 +139,7 @@ export const FITUR_SECTIONS: FSection[] = [
       { to: "tantangan", t: "Tantangan & kebiasaan tampil di sini" },
       { to: "acara-linimasa", t: "Acara & kilas balik momen" },
     ],
-    ease: ["Tambah rencana dengan satu tombol", "Satu tugas dihitung sekali, tidak dobel", "Aplikasi langsung terbuka di Hari ini", "Bingung? Ketuk tanda tanya di samping judul"],
+    ease: ["Tambah rencana dengan satu tombol", "Satu tugas dihitung sekali, tidak dobel", "Aplikasi langsung terbuka di Hari ini", "Pilih sendiri 7 tombol fitur yang tampil", "Bingung? Ketuk tanda tanya di samping judul"],
   },
   {
     id: "pengingat",

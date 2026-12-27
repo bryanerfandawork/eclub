@@ -3,7 +3,7 @@ import { cache } from "react";
 import { createClient } from "./supabase/server";
 
 export type Me = {
-  user: { id: string; email: string; full_name: string | null; created_at: string | null } | null;
+  user: { id: string; email: string; full_name: string | null; created_at: string | null; /** Tombol fitur pilihan member di Hari ini (belum disaring, lihat lib/today-menu.ts). */ today_menu?: unknown } | null;
   row: {
     full_name: string | null;
     segment: string | null;
@@ -30,6 +30,6 @@ export const getMe = cache(async (): Promise<Me> => {
     .eq("id", c.sub)
     .maybeSingle();
   const { created_at, ...row } = (data ?? {}) as NonNullable<Me["row"]> & { created_at?: string | null };
-  const meta = (c.user_metadata ?? {}) as { full_name?: string };
-  return { user: { id: c.sub, email: (c.email as string | undefined) ?? "", full_name: meta.full_name ?? null, created_at: created_at ?? null }, row: data ? (row as Me["row"]) : null };
+  const meta = (c.user_metadata ?? {}) as { full_name?: string; today_menu?: unknown };
+  return { user: { id: c.sub, email: (c.email as string | undefined) ?? "", full_name: meta.full_name ?? null, created_at: created_at ?? null, today_menu: meta.today_menu }, row: data ? (row as Me["row"]) : null };
 });
