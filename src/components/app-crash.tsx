@@ -1,28 +1,29 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { isStaleAppError, reloadOnce } from "@/lib/stale-app";
+import { isPaintError, isStaleAppError, reloadOnce } from "@/lib/stale-app";
 
 /**
  * Pengganti layar putih "Application error". Bila penyebabnya versi aplikasi baru
- * (tab lama masih terbuka), halaman dimuat ulang otomatis. Selain itu tampil pesan ramah + tombol "Muat ulang".
+ * (tab lama masih terbuka) atau halaman gagal dirangkai saat dibuka, halaman dimuat ulang otomatis. Selain itu tampil pesan ramah + tombol "Muat ulang".
  */
 export function AppCrash({ error, reset }: { error: Error & { digest?: string }; reset?: () => void }) {
   const stale = isStaleAppError(error);
-  const [reloading, setReloading] = useState(stale);
+  const again = stale || isPaintError(error);
+  const [reloading, setReloading] = useState(again);
 
   useEffect(() => {
     console.error(error);
-    if (stale && !reloadOnce()) setReloading(false);
-  }, [error, stale]);
+    if (again && !reloadOnce()) setReloading(false);
+  }, [error, again]);
 
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-6 py-16 text-center">
       <p className="text-4xl">{reloading ? "🔄" : "😅"}</p>
-      <h1 className="mt-3 text-xl font-bold text-ink">{reloading ? "Memuat versi terbaru…" : "Ups, halaman ini tersendat"}</h1>
+      <h1 className="mt-3 text-xl font-bold text-ink">{reloading ? (stale ? "Memuat versi terbaru…" : "Sebentar ya…") : "Ups, halaman ini tersendat"}</h1>
       <p className="mt-2 text-sm text-muted">
         {reloading
-          ? "EClub baru saja diperbarui. Sebentar, halaman dimuat ulang otomatis."
+          ? stale ? "EClub baru saja diperbarui. Sebentar, halaman dimuat ulang otomatis." : "Halaman dimuat ulang otomatis."
           : "Data Anda aman. Tekan Muat ulang. Kalau masih muncul, buka Hari ini lalu coba lagi."}
       </p>
       {!reloading && (

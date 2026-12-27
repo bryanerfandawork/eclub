@@ -1,6 +1,6 @@
 import { Info } from "@/components/info";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { Go } from "@/components/go";
 import { Info as InfoIcon, Landmark, Scale } from "lucide-react";
 import { BizPitch } from "@/components/shop/biz-pitch";
 import { NeedSql } from "@/components/shop/need-sql";
@@ -18,8 +18,8 @@ export const metadata = { title: "Legal & Pajak · Bisnisku" };
 export default async function LegalPage() {
   const [{ ready, shop, access }, account] = await Promise.all([getMyShop(), getAccount()]);
   if (!ready) return <NeedSql n="056" />;
-  if (!shop) redirect("/bisnis");
-  if (!access.owner) redirect("/bisnis");
+  if (!shop) return <Go to="/bisnis" />;
+  if (!access.owner) return <Go to="/bisnis" />;
   if (!(account.plan === "plus" || isAdmin(account.role))) return <BizPitch />;
   const today = todayJakarta();
   const [links, r, ytd] = await Promise.all([getShopLinks(shop.id), bizReport(periodOf()), ytdRevenue(shop.id, today.slice(0, 4))]);

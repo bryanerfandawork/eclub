@@ -1,5 +1,5 @@
 import { Info } from "@/components/info";
-import { redirect } from "next/navigation";
+import { Go } from "@/components/go";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { ArrowRight, Check, Download, Eye, Link2, MapPin, MessageCircle, Phone, Share2 } from "lucide-react";
@@ -45,7 +45,7 @@ export default async function TokoPage({ searchParams }: { searchParams: Promise
   if (!ready) return <div className="card p-6 text-sm text-muted">Etalase Bisnis aktif setelah SQL 056 dijalankan.</div>;
   const seller = account.plan === "plus" || isAdmin(account.role);
   if (!shop && !seller) return <BizPitch />;
-  if (!shop && seller && !isNew) redirect("/bisnis");
+  if (!shop && seller && !isNew) return <Go to="/bisnis" />;
   const ai: AiState = !aiConfigured() ? "off" : aiLimit === 0 ? "locked" : "on";
   const defaults = { name: me.row?.full_name ?? "", whatsapp: me.row?.whatsapp ?? "", province: me.row?.regency?.split(".")[0] ?? "", regency: me.row?.regency ?? "" };
   if (!shop)

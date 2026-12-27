@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
+import { Go } from "@/components/go";
 import { ArrowLeft, Download } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
@@ -20,11 +21,11 @@ export default async function GajiBulanPage({ params }: { params: Promise<{ peri
   const { period } = await params;
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period)) notFound();
   const [{ shop, access }, account] = await Promise.all([getMyShop(), getAccount()]);
-  if (!shop) redirect("/bisnis");
+  if (!shop) return <Go to="/bisnis" />;
   const plus = account.plan === "plus" || isAdmin(account.role);
-  if (access.owner ? !plus : !canShop(access, "gaji")) return access.owner ? redirect("/bisnis/gaji") : <NoAccess what="Gaji" />;
+  if (access.owner ? !plus : !canShop(access, "gaji")) return access.owner ? <Go to="/bisnis/gaji" /> : <NoAccess what="Gaji" />;
   const { run, slips } = await getRun(shop.id, period);
-  if (!run) redirect("/bisnis/gaji");
+  if (!run) return <Go to="/bisnis/gaji" />;
   const draft = run.status === "draft";
   const [kasbon, hints, pockets, books] = await Promise.all([
     draft ? getKasbon(shop.id) : Promise.resolve(new Map<string, number>()),

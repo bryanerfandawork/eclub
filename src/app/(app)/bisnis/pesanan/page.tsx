@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { Go } from "@/components/go";
 import { Receipt } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { canShop, getMyOrders, getMyShop } from "@/lib/shop-server";
@@ -26,7 +26,7 @@ export default async function PesananPage({ searchParams }: { searchParams: Prom
   const { s: pick } = await searchParams;
   const { ready, shop, access } = await getMyShop();
   if (!ready) return <div className="card p-6 text-sm text-muted">Bisnisku aktif setelah SQL 056 dijalankan.</div>;
-  if (!shop) redirect("/bisnis");
+  if (!shop) return <Go to="/bisnis" />;
   if (!canShop(access, "kasir") && !canShop(access, "acc")) return <NoAccess what="Pesanan" />;
   const [all, requests, me] = await Promise.all([getMyOrders(300), getOrderRequests({ shopId: shop.id, pending: true }), getMe()]);
   // Tanpa pilihan: pesanan berjalan dulu; kalau tidak ada, langsung tampil semua transaksi.

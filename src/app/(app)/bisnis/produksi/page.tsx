@@ -1,6 +1,6 @@
 import { Info } from "@/components/info";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { Go } from "@/components/go";
 import { AlertTriangle, Factory, Link2, Network, PackageCheck, Wheat } from "lucide-react";
 import { BizPitch } from "@/components/shop/biz-pitch";
 import { NeedSql } from "@/components/shop/need-sql";
@@ -21,7 +21,7 @@ export const metadata = { title: "Produksi · Bisnisku" };
 export default async function ProduksiPage() {
   const [{ ready, shop, products, access }, account] = await Promise.all([getMyShop(), getAccount()]);
   if (!ready) return <NeedSql n="056" />;
-  if (!shop) redirect("/bisnis");
+  if (!shop) return <Go to="/bisnis" />;
   if (access.owner ? !(account.plan === "plus" || isAdmin(account.role)) : !canShop(access, "stok")) return access.owner ? <BizPitch /> : <NoAccess what="Produksi" />;
   const [links, mats, prods, pockets, books] = await Promise.all([getShopLinks(shop.id), getMaterials(shop.id), getProductions(shop.id), access.owner ? getPockets() : Promise.resolve([]), access.owner ? getBooks() : Promise.resolve([])]);
   if (links === null) return <NeedSql n="107" />;

@@ -545,8 +545,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           </details>
         )}
         {!comeback && (overdue.length > 0 || teamLate.length > 0) && (
-          <div className="mt-3 rounded-xl border border-danger/30 p-3">
-            <p className="text-sm font-bold text-danger">
+          <div className="mt-3 rounded-xl border border-danger/30 p-1.5 sm:p-3">
+            <p className="px-1.5 pt-1.5 text-sm font-bold text-danger sm:p-0">
               Terlambat ({overdue.length + teamLate.length})
               <Info title="Rencana yang terlambat">Sudah selesai? Centang. Masih perlu? Jadwalkan hari ini. Sudah tidak perlu? Batalkan. Membatalkan bukan gagal.</Info>
             </p>

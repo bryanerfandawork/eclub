@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
+import { Go } from "@/components/go";
 import { ClipboardList, UserCog } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { BizPitch } from "@/components/shop/biz-pitch";
@@ -22,7 +23,7 @@ export default async function AnggotaTimPage({ params }: { params: Promise<{ use
   const { userId } = await params;
   const [{ ready, shop, access }, account, limit] = await Promise.all([getMyShop(), getAccount(), getLimit("shop_crew_free")]);
   if (!ready) return <NeedSql n="056" />;
-  if (!shop) redirect("/bisnis");
+  if (!shop) return <Go to="/bisnis" />;
   if (!access.owner) return <NoAccess what="Tim" />;
   if (!(account.plan === "plus" || isAdmin(account.role))) return <BizPitch />;
   const team = await getTeamPeople(shop.id);

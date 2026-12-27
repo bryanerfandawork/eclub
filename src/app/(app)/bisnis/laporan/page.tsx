@@ -1,7 +1,7 @@
 import { getBookTotals } from "@/lib/book-debts-server";
 import { getShopDebtBook } from "@/lib/payroll-server";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { Go } from "@/components/go";
 import { AlertTriangle, ArrowDownRight, ArrowUpRight, BookOpen, Clock, Crown, Receipt, ShoppingBag, Store, TrendingUp, Users } from "lucide-react";
 import { BizPitch } from "@/components/shop/biz-pitch";
 import { BizAiCard } from "@/components/shop/biz-ai";
@@ -27,7 +27,7 @@ const pc = (x: number) => `${Math.round(x * 100)}%`;
 export default async function LaporanBisnisPage({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
   const [{ ready, shop, access }, account, sp] = await Promise.all([getMyShop(), getAccount(), searchParams]);
   if (!ready) return <NeedSql n="056" />;
-  if (!shop) redirect("/bisnis");
+  if (!shop) return <Go to="/bisnis" />;
   if (access.owner ? !(account.plan === "plus" || isAdmin(account.role)) : !canShop(access, "laporan")) return access.owner ? <BizPitch /> : <NoAccess what="Laporan" />;
   if (!(await bizV2Ready())) return <NeedSql n="057" />;
   const period = periodOf(sp.p);

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { Go } from "@/components/go";
 import { CalendarClock, Settings } from "lucide-react";
 import { BizPitch } from "@/components/shop/biz-pitch";
 import { NeedSql } from "@/components/shop/need-sql";
@@ -24,7 +24,7 @@ export const metadata = { title: "Kasir · Bisnisku" };
 export default async function KasirPage({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
   const [{ ready, shop, products, catalog, access }, account, sp] = await Promise.all([getMyShop(), getAccount(), searchParams]);
   if (!ready) return <NeedSql n="056" />;
-  if (!shop) redirect("/bisnis");
+  if (!shop) return <Go to="/bisnis" />;
   if (access.owner ? !(account.plan === "plus" || isAdmin(account.role)) : !canShop(access, "kasir")) return access.owner ? <BizPitch /> : <NoAccess what="Kasir" />;
   if (!(await bizV2Ready())) return <NeedSql n="057" />;
   const [customers, pockets, books, methods, my, me, unrecorded, itemNote, aiLimit] = await Promise.all([getCustomers(300), access.owner ? getPockets() : Promise.resolve([]), access.owner ? getBooks() : Promise.resolve([]), getPayMethods(shop.id), getMyShift(), getMe(), access.owner ? getUnrecorded(shop.id) : null, orderTasksReady(), aiConfigured() ? getLimit("ai_messages") : 0]);

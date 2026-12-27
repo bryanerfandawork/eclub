@@ -1,6 +1,6 @@
 import { Info } from "@/components/info";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { Go } from "@/components/go";
 import { ChevronRight, UserCog, Users } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { BizPitch } from "@/components/shop/biz-pitch";
@@ -18,7 +18,7 @@ export const metadata = { title: "Tim · Bisnisku" };
 export default async function TimBisnisPage() {
   const [{ ready, shop, access }, account] = await Promise.all([getMyShop(), getAccount()]);
   if (!ready) return <NeedSql n="056" />;
-  if (!shop) redirect("/bisnis");
+  if (!shop) return <Go to="/bisnis" />;
   if (!access.owner) return <NoAccess what="Tim" />;
   if (!(account.plan === "plus" || isAdmin(account.role))) return <BizPitch />;
   const supabase = await createClient();
