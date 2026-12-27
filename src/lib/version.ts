@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.60.0";
+export const APP_VERSION = "0.63.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,17 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.63.0",
+    date: "2026-12-27",
+    title: "Semua aktivitas memberi makan Teman Tumbuh",
+    points: [
+      "Dzikir, doa, baca Al-Qur'an, bisnis, tugas Aktivitas, belajar, langkah mimpi, dan Diary sekarang jadi camilan Teman Tumbuh. Terisi sendiri.",
+      "Avatar jadi lebih senang, tumbuh lebih cepat, dan hari itu dihitung hari terisi.",
+      "Ketuk camilan bertanda +2 di Taman Tumbuh untuk mengambil poinnya. Gratis 1 camilan per hari, Plus dan Pro AI semuanya.",
+      "Satu jenis camilan dihitung sekali sehari, jadi poin tidak dobel.",
+    ],
+  },
   {
     version: "0.60.0",
     date: "2026-12-26",

@@ -880,3 +880,11 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Sumber arti per kata: github.com/sadaqaworks/word-by-word-quran-android (lisensi MIT, hak cipta Sadman Samee, naskahnya di `public/quran/v1/lisensi.txt`), barisnya disusun ulang dan sekitar 400 arti dirapikan. Sumber tajwid: Quran Tajweed Annotations, quran.ws (CC BY 4.0), hanya yang cocok dengan tanda baca Kemenag yang dipakai. Mad thabi'i, mad aridh, dan hukum lain belum diwarnai. Keduanya belum diperiksa ustadz.
 - Safari memutus sambungan huruf Arab di batas warna, jadi di sana ditambah U+200D (`Huruf`). Belum diuji di iPhone asli.
 - Item yang menyebut Al-Qur'an di `all-in-one.ts` dan `fitur-lengkap.ts` wajib `quran: true` supaya ikut hilang saat disembunyikan. Next SQL = 146.
+
+## Camilan Teman Tumbuh dari semua aktivitas (27 Des 2026, v0.63.0, SQL 147_camilan_tumbu)
+- 4 makanan utama (`FOODS`) tetap dasar misi, bonus hari lengkap, dan poin laporan. Aktivitas lain = `SNACKS` di `src/lib/avatar.ts`, 6 jenis: ibadah, bisnis, kerja, belajar, mimpi, cerita.
+- Sumbernya tabel `tumbu_feeds` (orang, tanggal, jenis; tanpa isi), hanya ditulis pemicu `tumbu_feed()`. **Fitur baru yang termasuk aktivitas member: tambahkan satu baris di daftar pemicu lewat SQL baru, jangan menulis dari aplikasi.** Kegagalan pemicu ini tidak boleh membatalkan aktivitas utamanya (ada `exception`).
+- Yang dicatat adalah pelakunya (`auth.uid()`), misalnya kasir, bukan pemilik toko. Pekerjaan server tanpa login memakai kolom orang di argumen pemicu.
+- `fedOf(feed, snacks)` = suapan untuk suasana hati, kenyang di 4. `growth_score` menambah paling banyak 3 gizi camilan per hari.
+- Poin: `claimGame("suap_<jenis>")`, 2 poin, jatah paket `tumbu_camilan`. Ibadah dan cerita `points: false` karena poinnya sudah masuk dari `amalan_*` dan `diary`. Jangan memindahkan poin camilan ke `game_base_points`: saldo member bisa turun saat paketnya berubah.
+- Tantangan tidak punya jenis sendiri karena sudah mencentang Kebiasaan. Next SQL = 148.

@@ -5,6 +5,12 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.63.0 - 2026-12-27
+- Semua aktivitas ikut memberi makan Teman Tumbuh (Ridha, SQL 147): 6 jenis "camilan" (ibadah, bisnis, kerja, belajar, mimpi, cerita) dicatat pemicu database ke `tumbu_feeds`, satu baris per jenis per hari, untuk orang yang melakukannya.
+- Pengaruhnya: suasana hati (kenyang di 4 suapan, laporan atau camilan), gizi tumbuh (+1 per jenis, paling banyak 3 per hari), hari terisi, dan hari terisi Musim. Bonus hari lengkap, misi, dan peti tetap dari 4 laporan.
+- Poin camilan +2 diambil di Taman (`suap_*`), kecuali ibadah dan cerita yang poinnya sudah masuk dari Ikhtiar Langit, Al-Qur'an, dan Diary. Paket `tumbu_camilan`: Gratis 1 per hari, Plus dan Pro AI semua.
+- Riwayat 90 hari ke belakang ikut diisi. Pop-up terima kasih sekarang juga muncul di Taman.
+
 ## 0.60.0 - 2026-12-26
 - Al-Qur'an (Ridha, tanpa SQL): empat versi tampilan di tombol Tampilan: Arab saja, Arab dan arti, Arti per kata, Per kata + tajwid. Semuanya di dalam bingkai mushaf, dan geser halaman berlaku di semua versi.
 - Data baru `public/quran/v1/kata.json` dan `tajwid.json`, dibuat dan diperiksa `scripts/quran/kata_tajwid.py`. Sumber: Word By Word Quran (SadaqaWorks, MIT) dan Quran Tajweed Annotations (quran.ws, CC BY 4.0). Belum diperiksa ustadz.

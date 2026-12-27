@@ -5,12 +5,12 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, X } from "lucide-react";
 import { TemanTumbuh } from "./teman-tumbuh";
 import { Ornaments } from "./ornaments";
-import { FOODS, type AvatarConfig, type Feed, type FoodKey, type Mood } from "@/lib/avatar";
+import { FOODS, SNACKS, fedOf, type AvatarConfig, type Feed, type FoodKey, type Mood, type SnackKey } from "@/lib/avatar";
 import { feedPraise } from "@/lib/praise";
 
 /**
  * Pop-up terima kasih dari Teman Tumbuh setiap kali satu "makanan" (laporan harian) baru terisi
- * (Ridha, 14 Des 2026). X = tetap di halaman; "Lihat taman" = ke Taman, avatar diperlihatkan
+ * (Ridha, 14 Des 2026) atau satu camilan dari aktivitas lain (27 Des 2026). X = tetap di halaman; "Lihat taman" = ke Taman, avatar diperlihatkan
  * sebelum → sesudah makan (lihat REVEAL_KEY di avatar-play.tsx).
  * Feed terakhir yang sudah dilihat disimpan per hari di localStorage, jadi kunjungan pertama hari ini tidak memicu pop-up.
  */
@@ -20,10 +20,11 @@ export const REVEAL_KEY = "eclub_feed_reveal";
 /** Ekspresi naik bertahap sesuai jumlah makan (sama dengan moodOf untuk 1-4). */
 export const MOOD_BY_FED: Mood[] = ["lapar", "ceria", "senang", "senang", "girang"];
 
-export function FeedCelebrate({ feed, a, first, date, hat = false }: { feed: Feed; a: AvatarConfig; first: string; date: string; hat?: boolean }) {
+/** here = dipasang di Taman sendiri: tombolnya cukup menutup. */
+export function FeedCelebrate({ feed, snacks = [], a, first, date, hat = false, here = false }: { feed: Feed; snacks?: SnackKey[]; a: AvatarConfig; first: string; date: string; hat?: boolean; here?: boolean }) {
   const router = useRouter();
-  const [show, setShow] = useState<{ food: FoodKey; before: number; after: number; text: string } | null>(null);
-  const key = FOODS.map((f) => (feed[f.key] ? 1 : 0)).join("");
+  const [show, setShow] = useState<{ food: FoodKey | SnackKey; before: number; after: number; text: string } | null>(null);
+  const key = FOODS.map((f) => (feed[f.key] ? 1 : 0)).join("") + "|" + SNACKS.filter((s) => snacks.includes(s.key)).map((s) => s.key).join(",");
 
   useEffect(() => {
     let prev: { date: string; key: string } | null = null;
@@ -34,12 +35,16 @@ export function FeedCelebrate({ feed, a, first, date, hat = false }: { feed: Fee
       localStorage.setItem(SEEN, JSON.stringify({ date, key }));
     } catch {}
     if (!prev || prev.date !== date || prev.key === key) return;
-    const was = prev.key.split("").map(Number);
-    const fresh = FOODS.filter((f, i) => feed[f.key] && !was[i]);
+    const [foods0, snacks0] = prev.key.split("|");
+    // Format lama (sebelum ada camilan): camilan hari ini dianggap sudah dilihat.
+    if (snacks0 === undefined && snacks.length) return;
+    const was = foods0.split("").map(Number);
+    const ate = (snacks0 ?? "").split(",").filter(Boolean);
+    const fresh = [...FOODS.filter((f, i) => feed[f.key] && !was[i]), ...SNACKS.filter((s) => snacks.includes(s.key) && !ate.includes(s.key))];
     if (!fresh.length) return;
-    const before = was.filter(Boolean).length;
-    const after = FOODS.filter((f) => feed[f.key]).length;
-    setShow({ food: fresh[0].key, before, after, text: feedPraise(fresh[0].key, after, a.name, first) });
+    const before = Math.min(4, was.filter(Boolean).length + ate.length);
+    const after = fedOf(feed, snacks);
+    setShow({ food: fresh[0].key, before, after, text: feedPraise(fresh[0].key, FOODS.filter((f) => feed[f.key]).length, a.name, first) });
     // Pop-up ini sudah memuji: tutup toast pujian kecil supaya tidak dobel.
     window.dispatchEvent(new Event("eclub:cheer-clear"));
     // key sudah mewakili isi feed.
@@ -48,10 +53,11 @@ export function FeedCelebrate({ feed, a, first, date, hat = false }: { feed: Fee
 
   if (!show) return null;
   const go = () => {
-    try {
+    if (!here) try {
       sessionStorage.setItem(REVEAL_KEY, JSON.stringify({ before: show.before, after: show.after, at: Date.now() }));
     } catch {}
     setShow(null);
+    if (here) return;
     router.push("/dashboard#taman-avatar");
   };
   return (
@@ -65,16 +71,21 @@ export function FeedCelebrate({ feed, a, first, date, hat = false }: { feed: Fee
           <TemanTumbuh a={a} mood={MOOD_BY_FED[Math.min(4, show.after)]} size={130} hat={hat} />
         </div>
         <div className="relative z-10 mt-2 rounded-2xl bg-white px-4 py-3 text-sm font-medium text-ink shadow-soft">{show.text}</div>
-        <div className="relative z-10 mt-3 flex justify-center gap-1.5">
+        <div className="relative z-10 mt-3 flex flex-wrap justify-center gap-1.5">
           {FOODS.map((f) => (
             <span key={f.key} className={`grid h-9 w-9 place-items-center rounded-full text-lg ${feed[f.key] ? "bg-gold shadow-soft" : "bg-paper opacity-50 grayscale"} ${f.key === show.food ? "ring-2 ring-brand" : ""}`} title={f.label}>
               {f.emoji}
             </span>
           ))}
+          {SNACKS.filter((s) => snacks.includes(s.key)).map((s) => (
+            <span key={s.key} className={`grid h-9 w-9 place-items-center rounded-full bg-gold-soft text-lg shadow-soft ${s.key === show.food ? "ring-2 ring-brand" : ""}`} title={s.label}>
+              {s.emoji}
+            </span>
+          ))}
         </div>
         <p className="relative z-10 mt-1 text-xs font-semibold text-muted">Makan hari ini {show.after}/4</p>
         <button type="button" onClick={go} className="btn-primary relative z-10 mt-4 w-full py-3">
-          Lihat taman <ArrowRight className="h-4 w-4" />
+          {here ? "Sama-sama!" : <>Lihat taman <ArrowRight className="h-4 w-4" /></>}
         </button>
       </div>
     </div>

@@ -67,7 +67,7 @@ export const FITUR_SECTIONS: FSection[] = [
     eyebrow: "Teman Tumbuh · game konsistensi",
     title: "Susah konsisten?",
     accent: "Sekarang rasanya seperti main game.",
-    desc: "Avatar kartun Anda ikut senang setiap Anda lapor. Laporan harian jadi makanannya, misi kecil memberi poin, dan ia tumbuh dari bayi sampai sesepuh bijak mengikuti kemajuan Anda yang asli. Poin tidak bisa dibeli, jadi semuanya hasil usaha sendiri.",
+    desc: "Avatar kartun Anda ikut senang setiap Anda lapor. Laporan harian jadi makanannya, dan dzikir, jualan, tugas, sampai belajar jadi camilannya. Misi kecil memberi poin, dan ia tumbuh dari bayi sampai sesepuh bijak mengikuti kemajuan Anda yang asli. Poin tidak bisa dibeli, jadi semuanya hasil usaha sendiri.",
     shots: [
       { src: "taman", cap: "Taman Tumbuh: avatar, misi & level" },
       { src: "startday", cap: "Layar Mulai Hari + hadiah kejutan" },
@@ -80,6 +80,7 @@ export const FITUR_SECTIONS: FSection[] = [
     items: [
       { t: "Avatar 12 tahap tumbuh", d: "Dari bayi sampai sesepuh bijak, tumbuh pelan hanya dari aktivitas nyata. Pilih laki-laki atau perempuan, warna rambut & baju.", tier: "Gratis" },
       { t: "Laporan = makanan", d: "Rencana, kebiasaan, syukur, dan lapor uang jadi 4 makanan. Setiap diberi makan, avatar berterima kasih dengan kata-kata yang selalu berbeda.", tier: "Gratis" },
+      { t: "Semua aktivitas memberi makan avatar", d: "Dzikir, doa, baca Al-Qur'an, jualan di kasir, tugas selesai, belajar, langkah mimpi, sampai menulis Diary: semuanya jadi camilan yang membuat avatar senang dan tumbuh, tanpa mengisi apa pun lagi. Gratis: ambil poin 1 camilan per hari. Plus: poin semua camilan.", tier: "Gratis + Plus", baru: true },
       { t: "Cerita ke Tumbu", d: "Ceritakan hari Anda, avatar membalas dengan empati. Di Plus, ceritanya langsung jadi isian laporan.", tier: "Gratis + Plus" },
       { t: "Misi harian, poin, level & perisai api", d: "3 misi kecil tiap hari, peti hadiah, naik level, dan perisai supaya api semangat tidak padam saat bolong sehari.", tier: "Gratis" },
       { t: "Peta Perjalanan bergambar", d: "Mimpi Anda jadi peta, avatar berjalan ke tujuannya. Gratis membuka wilayah pertama, Plus membuka seluruh peta.", tier: "Gratis + Plus" },
@@ -101,6 +102,7 @@ export const FITUR_SECTIONS: FSection[] = [
       { to: "hari-ini", t: "Laporan di Hari ini = makanan avatar" },
       { to: "mimpi", t: "Peta dibentuk dari mimpi Anda" },
       { to: "keuangan", t: "Lapor uang ikut menghitung" },
+      { to: "bisnisku", t: "Jualan & stok jadi camilan avatar" },
     ],
     ease: ["Bolong sehari tidak apa-apa: target 5 dari 7 hari", "Tidak ada kalah, permainan menunggu Anda", "Tiap pagi alasan kecil untuk membuka EClub"],
   },

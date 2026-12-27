@@ -1,7 +1,7 @@
 /**
  * Teman Tumbuh bertumbuh (Ridha, 13 Des 2026): 12 tahap dari baru lahir sampai sesepuh bijak.
- * Naik tahap butuh GIZI (laporan harian nyata sejak avatar lahir) DAN capaian MIMPI, jadi perjalanannya bisa bertahun-tahun.
- * Gizi per hari (SQL 101 growth_score): jenis laporan 0-4, +1 lengkap, +1 main Doa & Afirmasi (maks 6).
+ * Naik tahap butuh GIZI (laporan dan aktivitas nyata sejak avatar lahir) DAN capaian MIMPI, jadi perjalanannya bisa bertahun-tahun.
+ * Gizi per hari (SQL 147 growth_score): jenis laporan 0-4, +1 lengkap, +1 per jenis camilan (maks 3), jadi paling banyak 8.
  * Perkiraan (20 Des 2026, Ridha: terasa tapi pelan): rata-rata 3 gizi/hari → Bayi 3 hari, Anak sekolah ±7 minggu,
  * Dewasa muda ±9 bulan, Sesepuh bijak 3 tahun lebih. Akun yang tidak aktif tidak tumbuh.
  */

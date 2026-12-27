@@ -10,12 +10,14 @@
  *  - Poin laporan sebelum 21 Des tetap memakai tarif lama (SQL 101), jadi saldo lama tidak berkurang.
  * Poin nanti dipakai di Toko Avatar (tahap 3).
  */
-import type { Feed } from "./avatar";
+import type { Feed, SnackKey } from "./avatar";
 
 export const POINT_REPORT = 4;
 export const POINT_FULL_DAY = 8;
 export const POINT_MISSION = 5;
 export const POINT_CHEST = 10;
+/** Poin per camilan (aktivitas lain), diambil di Taman. Gratis 1 camilan/hari, Plus semua (fitur paket tumbu_camilan). */
+export const POINT_SNACK = 2;
 /** Tarif sebelum 21 Des 2026 (cadangan bila SQL 101 belum dijalankan). */
 export const POINT_REPORT_OLD = 10;
 export const POINT_FULL_DAY_OLD = 20;
@@ -46,7 +48,7 @@ export const MISSIONS: Record<MissionKey, { emoji: string; label: string; href: 
   kebiasaan: { emoji: "🔁", label: "Centang 1 kebiasaan", href: "/today#kebiasaan" },
   syukur: { emoji: "🙏", label: "Tulis 1 syukur", href: "/kebiasaan" },
   uang: { emoji: "💸", label: "Lapor keuangan hari ini", href: "/today#keuangan" },
-  lengkap: { emoji: "🍱", label: "Beri 4 makanan lengkap", href: "/today" },
+  lengkap: { emoji: "🍱", label: "Isi 4 laporan lengkap", href: "/today" },
 };
 
 /** Pola tetap per hari (Senin = 0). Sabtu & Minggu ada misi "makan lengkap". */
@@ -89,6 +91,9 @@ export function morningGift(userId: string, day: string) {
 
 export type MissionState = { key: MissionKey; done: boolean; claimed: boolean };
 
+/** state: kosong = belum, ambil = poin siap diambil, beres = sudah (atau poinnya masuk dari tempat lain), kunci = jatah Gratis hari ini habis. */
+export type SnackState = { key: SnackKey; state: "kosong" | "ambil" | "beres" | "kunci" };
+
 export type GameState = {
   /** false = SQL 082 belum dijalankan: poin & misi disembunyikan. */
   ready: boolean;
@@ -98,6 +103,8 @@ export type GameState = {
   fullDays: number;
   level: ReturnType<typeof levelOf>;
   missions: MissionState[];
+  /** null = SQL 147 belum dijalankan. */
+  snacks: SnackState[] | null;
   chestClaimed: boolean;
   /** Layar Mulai Hari: boleh tampil (Plus + tidak dimatikan) dan hadiahnya sudah diambil? */
   startScreen: boolean;

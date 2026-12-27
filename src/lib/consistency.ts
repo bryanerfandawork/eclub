@@ -8,8 +8,10 @@
  * - Rangkaian baru putus kalau bolos lebih dari 2 hari dalam satu minggu yang sama.
  *
  * "Terisi" = ada salah satu: rencana dicentang selesai, kebiasaan dicentang, syukur ditulis,
- * transaksi dicatat, menandai "tidak ada transaksi", atau main Game Doa & Afirmasi (SQL 100).
+ * transaksi dicatat, menandai "tidak ada transaksi", atau camilan Teman Tumbuh dari aktivitas lain (SQL 147).
  */
+
+import type { SnackKey } from "./avatar";
 
 export const WEEK_TARGET = 5;
 export const WEEK_LIBUR = 2;
@@ -37,6 +39,8 @@ export type Consistency = {
   daysAway: number | null;
   /** "Makanan" Teman Tumbuh hari ini: jenis laporan harian yang sudah diisi (lihat lib/avatar.ts). */
   feed?: { rencana: boolean; kebiasaan: boolean; syukur: boolean; uang: boolean };
+  /** Camilan hari ini dari aktivitas lain (SQL 147). undefined = SQL belum dijalankan. */
+  snacks?: SnackKey[];
   /** Ringkasan 7 hari terakhir (Kartu Pekan Ini, game tahap 4). */
   week7?: Week7;
 };

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { getGame } from "@/lib/game-server";
-import { POINT_CHEST, POINT_MISSION, type MissionKey } from "@/lib/game";
+import { POINT_CHEST, POINT_MISSION, POINT_SNACK, type MissionKey } from "@/lib/game";
 import { seasonOf } from "@/lib/season";
 import { todayJakarta } from "@/lib/format";
 
@@ -16,6 +16,7 @@ const NOT_READY = "Poin & misi belum aktif. Admin perlu menjalankan SQL 082.";
  * Ambil hadiah game hari ini. Poin dihitung di server (bukan dari klien), dan hanya bila syaratnya terpenuhi:
  *  - "misi_<kunci>": misi itu ada di daftar hari ini dan sudah beres.
  *  - "peti": ketiga misi hari ini sudah beres.
+ *  - "suap_<jenis>": camilan dari aktivitas lain hari ini (SQL 147), sesuai jatah paket tumbu_camilan.
  *  - "pagi": hadiah kejutan Layar Mulai Hari (khusus Plus).
  * Satu jenis hadiah sekali per hari (kunci tabel game_claims).
  */
@@ -35,6 +36,12 @@ export async function claimGame(kind: string): Promise<ClaimResult> {
     if (!m) return { ok: false, error: "Misi ini bukan untuk hari ini." };
     if (!m.done) return { ok: false, error: "Misi ini belum beres." };
     points = POINT_MISSION;
+  } else if (kind.startsWith("suap_")) {
+    const s = g.snacks?.find((x) => x.key === kind.slice(5));
+    if (!s || s.state === "kosong") return { ok: false, error: "Aktivitas ini belum ada hari ini." };
+    if (s.state === "kunci") return { ok: false, error: "Jatah poin camilan hari ini sudah diambil. Plus bisa mengambil semuanya." };
+    if (s.state === "beres") return { ok: true, points: 0 };
+    points = POINT_SNACK;
   } else {
     return { ok: false, error: "Hadiah tidak dikenal." };
   }
