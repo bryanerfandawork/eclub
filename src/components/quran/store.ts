@@ -155,12 +155,16 @@ export function simpanOffline() {
   navigator.serviceWorker.ready.then((r) => r.active?.postMessage({ type: "quran-offline" })).catch(() => {});
 }
 
+/** Batas besar huruf Arab. Di atas 52 kata terpanjang tidak muat di layar kecil. */
+export const HURUF_MIN = 14;
+export const HURUF_MAX = 52;
+
 // ---------- Pilihan tampilan & suara, hanya di HP ini ----------
 export type Tema = "terang" | "krem" | "gelap";
 /** Empat versi tampilan (Ridha, 26 Des 2026): Arab saja, Arab dan arti, arti per kata, arti per kata dengan warna tajwid. */
 export type Versi = "arab" | "arti" | "kata" | "tajwid";
-export type Pref = { /** 3 = empat versi tampilan (0.60.0). */ v: number; mode: Versi; /** Satu halaman mushaf pas satu layar. */ pas: boolean; size: number; latin: boolean; tema: Tema; qari: string; speed: number; ulang: number; tiru: boolean };
-export const PREF: Pref = { v: 3, mode: "arab", pas: true, size: 30, latin: false, tema: "terang", qari: "alafasy", speed: 1, ulang: 1, tiru: false };
+export type Pref = { /** 3 = empat versi tampilan (0.60.0). */ v: number; mode: Versi; /** Satu halaman mushaf pas satu layar. */ pas: boolean; /** Besar huruf di tampilan Arab saja, bila `pas` mati. */ sizeArab: number; /** Besar huruf di tiga tampilan yang lain. */ size: number; latin: boolean; tema: Tema; qari: string; speed: number; ulang: number; tiru: boolean };
+export const PREF: Pref = { v: 3, mode: "arab", pas: true, sizeArab: 24, size: 30, latin: false, tema: "terang", qari: "alafasy", speed: 1, ulang: 1, tiru: false };
 const LP = "eclub_quran_tampilan";
 export function usePref(): [Pref, (p: Partial<Pref>) => void] {
   const [p, setP] = useState<Pref>(PREF);
@@ -169,7 +173,8 @@ export function usePref(): [Pref, (p: Partial<Pref>) => void] {
       const lama = JSON.parse(localStorage.getItem(LP) ?? "{}") as Omit<Partial<Pref>, "mode"> & { mode?: string };
       // Sebelum versi 3 hanya ada "halaman" dan "ayat".
       const mode = lama.v === 3 ? (lama.mode as Versi) : lama.v === 2 && lama.mode === "ayat" ? "arti" : PREF.mode;
-      setP({ ...PREF, ...lama, v: 3, mode });
+      // Sebelum 0.65.1 satu ukuran dipakai semua tampilan.
+      setP({ ...PREF, sizeArab: lama.pas === false && lama.size ? lama.size : PREF.sizeArab, ...lama, v: 3, mode });
     } catch {}
   }, []);
   const set = useCallback((x: Partial<Pref>) => {

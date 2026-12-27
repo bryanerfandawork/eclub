@@ -48,7 +48,7 @@ export function Huruf({ t, awal, akhir, hukum }: { t: string; awal: number; akhi
 /** Satu ayat: setiap kata satu kotak, tulisan Arab di atas dan artinya di bawah. `akhir` = nomor ayat. */
 export function AyatPerKata({ t, arti, kamus, hukum, nyala, size, akhir }: { t: string; arti: number[]; kamus: string[]; hukum?: number[]; nyala: boolean; size: number; akhir: ReactNode }) {
   const kata = kataArab(t);
-  const kecil = Math.min(16, Math.max(11.5, size * 0.42));
+  const kecil = Math.min(21, Math.max(10, size * 0.42));
   return kata.map(([i, j], n) => (
     <Fragment key={n}>
       <span data-w className={`mb-1.5 inline-block rounded-lg px-0.5 text-center align-top ${nyala ? "bg-[var(--q-hot)]" : ""}`}>

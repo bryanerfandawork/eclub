@@ -12,7 +12,7 @@ import { QARI, qariOf, useAudio } from "./audio";
 import { Lembar } from "./lembar";
 import { Pilih } from "./pilih";
 import { LembarTajwid } from "./tajwid";
-import { simpanOffline, usePref, useQuran, type Pref, type Tema, type Versi } from "./store";
+import { HURUF_MAX, HURUF_MIN, simpanOffline, usePref, useQuran, type Pref, type Tema, type Versi } from "./store";
 import { AyatPerKata, HukumAyat, PetunjukWarna, PilihVersi, TawaranVersi, perKata, warnaTajwid } from "./versi";
 
 type Arti = { latin: string[][]; arti: string[][]; catatan: Record<string, string> };
@@ -34,6 +34,8 @@ const ambil = async <T,>(f: string): Promise<T> => {
   if (!r.ok) throw new Error(f);
   return (await r.json()) as T;
 };
+/** Besar huruf arti dan Latin mengikuti huruf Arabnya. */
+const hurufArti = (n: number) => Math.min(24, Math.max(12, n * 0.5));
 /** Halaman depan Al-Qur'an di Ikhtiar Langit. */
 const DEPAN = "/amalan?tab=quran";
 /** Tempat satu ayat di layar. Di tampilan per kata, tingginya dihitung dari kotak-kotak katanya. */
@@ -321,9 +323,13 @@ export function Reader() {
   const lembarMushaf = useRef<HTMLDivElement>(null);
   const kaki = useRef<HTMLElement>(null);
   const [pasnya, setPasnya] = useState(20);
-  const besar = pref.pas ? pasnya : pref.size;
+  /** Besar huruf selama layar dicubit. Baru disimpan saat jari diangkat. */
+  const [cubit, setCubit] = useState<number | null>(null);
+  const besar = cubit ?? (pref.pas ? pasnya : pref.sizeArab);
+  const ukuran = cubit ?? pref.size;
+  const mencubit = cubit !== null;
   useLayoutEffect(() => {
-    if (!terbuka || versi !== "arab" || !pref.pas) return;
+    if (!terbuka || versi !== "arab" || !pref.pas || mencubit) return;
     const ukur = () => {
       const el = lembarMushaf.current;
       if (!el || !kepala.current || !kaki.current) return;
@@ -342,7 +348,71 @@ export function Reader() {
     ukur();
     window.addEventListener("resize", ukur);
     return () => window.removeEventListener("resize", ukur);
-  }, [terbuka, page, siap, versi, pref.pas]);
+  }, [terbuka, page, siap, versi, pref.pas, mencubit]);
+
+  // Cubit dua jari: huruf mengecil atau membesar, dan kata di antara kedua jari tetap di tempatnya.
+  const tahan = useRef<{ el: Element; bagian: number; y: number } | null>(null);
+  const kini0 = useRef(besar);
+  kini0.current = versi === "arab" ? besar : ukuran;
+  const simpanCubit = useRef<(n: number) => void>(() => {});
+  simpanCubit.current = (n) => setPref(versi === "arab" ? { sizeArab: n, pas: false } : { size: n });
+  useLayoutEffect(() => {
+    const h = tahan.current;
+    if (cubit === null || !h?.el.isConnected) return;
+    const r = h.el.getBoundingClientRect();
+    window.scrollBy({ top: r.top + r.height * h.bagian - h.y, behavior: "instant" });
+  }, [cubit]);
+  useEffect(() => {
+    const el = isi.current;
+    if (!terbuka || !el) return;
+    let awal: { jarak: number; n: number } | null = null;
+    let baru: number | null = null;
+    let raf = 0;
+    const jarak = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const mulai = (e: TouchEvent) => {
+      if (e.touches.length !== 2) return;
+      const [x, y] = [(e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2];
+      const di = document.elementFromPoint(x, y);
+      const kata = di?.closest("[data-w],[data-k],[data-g]") ?? (e.touches[0].target as Element).closest?.("[data-w],[data-k],[data-g]");
+      const r = kata?.getBoundingClientRect();
+      tahan.current = kata && r ? { el: kata, bagian: r.height ? (y - r.top) / r.height : 0, y } : null;
+      awal = { jarak: Math.max(20, jarak(e.touches)), n: kini0.current };
+    };
+    const gerak = (e: TouchEvent) => {
+      if (!awal || e.touches.length < 2) return;
+      // Tanpa ini browser ikut memperbesar seluruh layar.
+      if (e.cancelable) e.preventDefault();
+      const rasio = jarak(e.touches) / awal.jarak;
+      // Dua jari yang hanya bergoyang belum dianggap mencubit.
+      if (baru === null && Math.abs(rasio - 1) < 0.04) return;
+      baru = Math.round(Math.min(HURUF_MAX, Math.max(HURUF_MIN, awal.n * rasio)) * 2) / 2;
+      if (!raf)
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          if (baru !== null) setCubit(baru);
+        });
+    };
+    const selesaiCubit = (e: TouchEvent) => {
+      if (!awal || e.touches.length > 1) return;
+      cancelAnimationFrame(raf);
+      raf = 0;
+      if (baru !== null) simpanCubit.current(baru);
+      awal = null;
+      baru = null;
+      setCubit(null);
+    };
+    el.addEventListener("touchstart", mulai, { passive: true });
+    el.addEventListener("touchmove", gerak, { passive: false });
+    el.addEventListener("touchend", selesaiCubit);
+    el.addEventListener("touchcancel", selesaiCubit);
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener("touchstart", mulai);
+      el.removeEventListener("touchmove", gerak);
+      el.removeEventListener("touchend", selesaiCubit);
+      el.removeEventListener("touchcancel", selesaiCubit);
+    };
+  }, [terbuka]);
 
   // Geser jari, arahnya seperti membalik mushaf: ke kanan = halaman berikutnya.
   const jari = useRef<{ x: number; y: number } | null>(null);
@@ -502,7 +572,8 @@ export function Reader() {
       <div
         ref={isi}
         className="mx-auto max-w-2xl px-2 pt-2 pb-52"
-        onTouchStart={(e) => (jari.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
+        style={{ touchAction: "pan-x pan-y" }}
+        onTouchStart={(e) => (jari.current = e.touches.length > 1 ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY })}
         onTouchEnd={(e) => {
           const j = jari.current;
           jari.current = null;
@@ -554,7 +625,7 @@ export function Reader() {
                   const [, a] = ayatKe(g);
                   return (
                     <span key={g} data-g={g} role="button" tabIndex={0} aria-label={`Ayat ${a}, buka pilihan`} onClick={() => ketuk(g)} onKeyDown={(e) => e.key === "Enter" && ketuk(g)} className="cursor-pointer">
-                      <AyatPerKata t={teks[s - 1][a - 1]} arti={kata.k[s - 1][a - 1]} kamus={kata.d} hukum={versi === "tajwid" ? tajwid?.[s - 1][a - 1] : undefined} nyala={audio.now === g || (sorot === g && !audio.now)} size={pref.size} akhir={<Nomor a={a} stop={stop === g} mark={marks.has(g)} />} />
+                      <AyatPerKata t={teks[s - 1][a - 1]} arti={kata.k[s - 1][a - 1]} kamus={kata.d} hukum={versi === "tajwid" ? tajwid?.[s - 1][a - 1] : undefined} nyala={audio.now === g || (sorot === g && !audio.now)} size={ukuran} akhir={<Nomor a={a} stop={stop === g} mark={marks.has(g)} />} />
                     </span>
                   );
                 })}
@@ -570,14 +641,14 @@ export function Reader() {
                     <li key={g} data-g={g} className={`scroll-mt-28 rounded-xl px-1.5 pt-1 pb-3 transition-colors ${nyala ? "bg-[var(--q-hot)]" : ""}`}>
                       {n > 0 && <span aria-hidden className="q-garis mb-1 block" />}
                       <button type="button" data-no-busy onClick={() => ketuk(g)} aria-label={`Ayat ${a}, buka pilihan`} className="block w-full text-left">
-                        <span lang="ar" dir="rtl" className="q-arab block" style={{ fontSize: pref.size, lineHeight: 2.15, textAlign: "justify" }}>
+                        <span lang="ar" dir="rtl" className="q-arab block" style={{ fontSize: ukuran, lineHeight: 2.15, textAlign: "justify" }}>
                           <Berangka kata t={rapat(ar)}>
                             <Nomor a={a} stop={stop === g} mark={marks.has(g)} />
                           </Berangka>
                         </span>
-                        {pref.latin && arti && <span className="mt-1 block text-[15px] leading-relaxed text-[var(--q-muted)] italic">{arti.latin[s - 1][a - 1]}</span>}
+                        {pref.latin && arti && <span className="mt-1 block leading-relaxed text-[var(--q-muted)] italic" style={{ fontSize: hurufArti(ukuran) }}>{arti.latin[s - 1][a - 1]}</span>}
                         {arti && (
-                          <span className="mt-1.5 flex gap-2 text-[15px] leading-relaxed">
+                          <span className="mt-1.5 flex gap-2 leading-relaxed" style={{ fontSize: hurufArti(ukuran) }}>
                             <b className="text-[var(--q-arti)]">{a}.</b>
                             <span>{artiRapi(arti.arti[s - 1][a - 1], catatan)}</span>
                           </span>
@@ -626,6 +697,11 @@ export function Reader() {
       </div>
       <div ref={ekor} aria-hidden />
 
+      {mencubit && (
+        <p role="status" className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+4.6rem)] z-40 mx-auto w-fit rounded-full bg-black/75 px-5 py-2 text-base font-bold text-white">
+          Huruf {Math.round(cubit)}
+        </p>
+      )}
       <nav ref={kaki} aria-label="Tombol membaca" className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--q-line)] bg-[var(--q-card)]">
         {audio.now && (
           <div className="mx-auto flex max-w-2xl items-center gap-2 border-b border-[var(--q-line)] px-4 py-2">
@@ -677,7 +753,7 @@ export function Reader() {
       {buka && typeof buka === "object" && "hukum" in buka && <LembarTajwid awal={buka.hukum} onClose={() => setBuka(null)} onSuara={audio.stop} />}
       {buka === "tampilan" && (
         <Tampilan
-          pref={{ ...pref, size: versi === "arab" ? besar : pref.size }}
+          pref={{ ...pref, size: versi === "arab" ? besar : ukuran }}
           versi={versi}
           terbuka={limits.full || !tahu}
           set={setPref}
@@ -797,7 +873,7 @@ function Berangka({ t, children, kata }: { t: string; children: ReactNode; /** T
             .filter(Boolean)
             .map((k, n) => (
               <Fragment key={n}>
-                <span className="inline-block">{k}</span>{" "}
+                <span data-k className="inline-block">{k}</span>{" "}
               </Fragment>
             ))
         : t.slice(0, i)}
@@ -888,7 +964,10 @@ function Saklar({ label, hint, on, onClick }: { label: string; hint?: string; on
 }
 
 function Tampilan({ pref, versi, terbuka, set, onVersi, onTajwid, onClose, contoh }: { pref: Pref; versi: Versi; terbuka: boolean; set: (p: Partial<Pref>) => void; onVersi: (v: Versi) => void; onTajwid: () => void; onClose: () => void; contoh: string }) {
-  const ubah = (n: number) => set({ size: Math.min(52, Math.max(17, Math.round(pref.size) + n)), ...(versi === "arab" ? { pas: false } : {}) });
+  const ubah = (n: number) => {
+    const size = Math.min(HURUF_MAX, Math.max(HURUF_MIN, Math.round(pref.size) + n));
+    set(versi === "arab" ? { sizeArab: size, pas: false } : { size });
+  };
   return (
     <Lembar title="Pilih tampilan" onClose={onClose}>
       {(close) => (
@@ -920,14 +999,15 @@ function Tampilan({ pref, versi, terbuka, set, onVersi, onTajwid, onClose, conto
           </button>
           <p className="mt-5 text-sm font-semibold text-heading">Besar huruf Arab</p>
           <div className="mt-1.5 flex items-center gap-3">
-            <button type="button" data-no-busy aria-label="Huruf lebih kecil" disabled={pref.size <= 17} onClick={() => ubah(-2)} className="btn-ghost flex-1 !text-base">
+            <button type="button" data-no-busy aria-label="Huruf lebih kecil" disabled={pref.size <= HURUF_MIN} onClick={() => ubah(-2)} className="btn-ghost flex-1 !text-base">
               A−
             </button>
             <span className="w-10 text-center text-sm font-bold text-heading">{Math.round(pref.size)}</span>
-            <button type="button" data-no-busy aria-label="Huruf lebih besar" disabled={pref.size >= 52} onClick={() => ubah(2)} className="btn-ghost flex-1 !text-xl">
+            <button type="button" data-no-busy aria-label="Huruf lebih besar" disabled={pref.size >= HURUF_MAX} onClick={() => ubah(2)} className="btn-ghost flex-1 !text-xl">
               A+
             </button>
           </div>
+          <p className="mt-1.5 text-xs text-muted">Bisa juga langsung di halaman baca: cubit layar dengan dua jari.</p>
           {versi === "arab" && <Saklar label="Satu halaman pas satu layar" hint="Besar huruf menyesuaikan layar HP" on={pref.pas} onClick={() => set({ pas: !pref.pas })} />}
           {versi === "arti" && <Saklar label="Tulisan Latin" hint="Membantu yang belum lancar membaca Arab" on={pref.latin} onClick={() => set({ latin: !pref.latin })} />}
           <Pilihan label="Warna layar" value={pref.tema} list={(Object.keys(TEMA) as Tema[]).map((v) => ({ v, t: TEMA[v].label }))} onPick={(tema) => set({ tema })} />

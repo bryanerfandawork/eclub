@@ -5,6 +5,10 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.65.1 - 2026-12-27
+- Al-Qur'an (Ridha, tanpa SQL): cubit dua jari untuk memperbesar dan mengecilkan huruf di keempat tampilan (14 sampai 52). Kata di antara kedua jari tetap di tempatnya. Arti dan Latin ikut berubah.
+- Ukuran tampilan Arab saja (`sizeArab`) dipisah dari tiga tampilan lain (`size`). Gratis untuk semua.
+
 ## 0.65.0 - 2026-12-27
 - Naik paket lebih terasa (Ridha, tanpa SQL): layar selamat sekali per kenaikan (Gratis ke Trial, Plus, atau Pro AI; Trial ke Plus; Plus ke Pro AI), untuk semua jalan termasuk yang diberi admin. Member yang sudah Plus atau Pro AI melihatnya sekali setelah pembaruan ini.
 - Nuansa warna per paket lewat `[data-tier]` di `globals.css`, dasarnya tetap merah EClub. Header, sidebar, dan menu bawah ikut berubah, ditambah tanda PLUS / PRO AI di logo. Kartu harga di Paket dan halaman depan memakai warna paketnya.
