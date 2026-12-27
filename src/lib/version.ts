@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.65.0";
+export const APP_VERSION = "0.65.1";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,15 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.65.1",
+    date: "2026-12-27",
+    title: "Cubit layar untuk memperbesar huruf Al-Qur'an",
+    points: [
+      "Di halaman baca Al-Qur'an, renggangkan dua jari untuk memperbesar tulisan, rapatkan untuk mengecilkan.",
+      "Berlaku di keempat tampilan, termasuk artinya. Ukurannya diingat untuk bacaan berikutnya.",
+    ],
+  },
   {
     version: "0.65.0",
     date: "2026-12-27",
