@@ -5,6 +5,10 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.67.1 - 2026-12-27
+- Perkenalan Ikhtiar Langit (Ridha, tanpa SQL baru, perlu SQL 150): pop-up 2 kali seminggu untuk yang belum memilih agama dan belum pernah memakainya. Isinya netral. Jatah mingguan dihitung per HP (`eclub_ikhtiar_kenal`), akun baru mulai hari ketiga, jenis `ikhtiar_kenal` bisa dimatikan.
+- `FaithPick` dua langkah: pilih agama, lalu "Mau diingatkan?". Pengingat sholat tidak lagi menyala tanpa ditanya saat pertama memilih Islam.
+
 ## 0.67.0 - 2026-12-27
 - Personalisasi dan pilihan notifikasi (Ridha, SQL `150_pilihan_notifikasi.sql`). Sebab: pop-up pagi/sore Ikhtiar Langit tampil ke semua akun, dan "belum memilih agama" dianggap Islam.
 - Pop-up pagi/sore hanya untuk yang memakai Ikhtiar Langit 14 hari terakhir. Bisa dimatikan dari pop-up.

@@ -11,7 +11,24 @@ import { toast } from "@/components/toast";
 
 const key = (s: string) => `eclub_amalan_rem_${new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jakarta" })}_${s}`;
 
-/** Pop-up kecil Ikhtiar Langit (waktu sholat, hitungan yang belum selesai, pagi/sore). Tiap jenis sekali sehari. */
+const KENAL = "eclub_ikhtiar_kenal";
+/**
+ * Perkenalan 2 kali seminggu: sekali di Senin-Kamis, sekali di Jumat-Minggu (WIB), berjarak paling sedikit 2 hari.
+ * Mengembalikan penanda paruh minggu ini, atau null bila jatahnya sudah terpakai di HP ini.
+ */
+function kenalDue(): string | null {
+  const day = Math.floor((Date.now() + 7 * 3600_000) / 86_400_000); // hari WIB sejak 1 Jan 1970 (Kamis)
+  const dow = (day + 3) % 7; // 0 = Senin
+  const half = `${day - dow}${dow < 4 ? "a" : "b"}`;
+  try {
+    const [last, at] = (localStorage.getItem(KENAL) ?? "").split("|");
+    return last === half || (at && day - Number(at) < 2) ? null : `${half}|${day}`;
+  } catch {
+    return null;
+  }
+}
+
+/** Pop-up kecil Ikhtiar Langit (waktu sholat, hitungan yang belum selesai, pagi/sore, perkenalan). Tiap jenis paling banyak sekali sehari. */
 export function AmalanReminderPopup() {
   const path = usePathname();
   const [r, setR] = useState<AmalanReminder | null>(null);
@@ -21,8 +38,12 @@ export function AmalanReminderPopup() {
     const t = setTimeout(async () => {
       if (document.querySelector('[role="dialog"]')) return;
       try {
-        const d = await amalanReminder();
-        if (d.show && d.key && !localStorage.getItem(key(d.key))) setR(d);
+        const kenal = kenalDue();
+        const d = await amalanReminder(!!kenal);
+        if (!d.show || !d.key || localStorage.getItem(key(d.key))) return;
+        // Perkenalan dihitung begitu tampil, bukan saat ditutup, supaya tidak muncul lagi di halaman berikutnya.
+        if (d.kind === "ikhtiar_kenal" && kenal) localStorage.setItem(KENAL, kenal);
+        setR(d);
       } catch {}
     }, 3500);
     return () => clearTimeout(t);

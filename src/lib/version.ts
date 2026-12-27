@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.67.0";
+export const APP_VERSION = "0.67.1";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,15 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.67.1",
+    date: "2026-12-27",
+    title: "Kenalan dengan Ikhtiar Langit, dan Anda yang memilih pengingatnya",
+    points: [
+      "Belum pernah mencoba Ikhtiar Langit? Ada perkenalan singkat dua kali seminggu. Berhenti sendiri setelah Anda mencobanya, dan bisa dimatikan langsung.",
+      "Sesudah memilih agama, Anda langsung ditanya mau diingatkan atau tidak. Bisa diubah kapan saja di Profil, Pilih notifikasi.",
+    ],
+  },
   {
     version: "0.67.0",
     date: "2026-12-27",
