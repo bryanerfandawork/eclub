@@ -1,6 +1,8 @@
-import type { ChallengeCat, Faith as ChallengeFaith } from "./challenge";
-import { ISLAM, ISLAM_CHAINS, ISLAM_CLOSINGS } from "./ikhtiar-islam";
+import type { Faith as ChallengeFaith } from "./challenge";
+import { ISLAM as ISLAM_DASAR, ISLAM_CHAINS, ISLAM_CLOSINGS } from "./ikhtiar-islam";
+import { ISLAM_HAJAT } from "./ikhtiar-islam-hajat";
 import { LAIN, LAIN_CHAINS, LAIN_CLOSINGS } from "./ikhtiar-lain";
+import { deedOf } from "./deeds";
 import type { PrayerKey } from "./prayer";
 
 /**
@@ -9,6 +11,7 @@ import type { PrayerKey } from "./prayer";
  * - Agama adalah data pribadi: tidak pernah tampil ke anggota lain atau tim. Masuk data member (Super Admin) hanya bila
  *   membernya mengizinkan, dan "belum memilih" tidak pernah dianggap Islam (Ridha, 26 Des 2026, SQL 142).
  * - Istilah agama tidak boleh tercampur: semua kata yang berbeda per agama ada di WORDS.
+ * - Doa dan amalan sesuai hajat ada di hajat.ts, amalan perbuatan di deeds.ts, daftar hariannya di amalanku.ts (SQL 149).
  * - Ibadah tidak pernah masuk Linimasa atau Papan Juara. Tidak ada kata "gagal".
  */
 export type Faith = "islam" | "kristen" | "katolik" | "hindu" | "buddha" | "konghucu" | "umum";
@@ -59,6 +62,7 @@ export type Reading = {
 export type Chain = { key: string; title: string; sub: string; src: string; when: string; steps: [string, number][]; /** Dibaca sesudah sholat wajib, dicatat per waktu sholat. */ sholat?: boolean; free?: boolean };
 export type Closing = { ar?: string; arti: string; src: string };
 
+const ISLAM: Reading[] = [...ISLAM_DASAR, ...ISLAM_HAJAT];
 export const readingsOf = (f: Faith): Reading[] => (f === "islam" ? ISLAM : LAIN[f]);
 export const chainsOf = (f: Faith): Chain[] => (f === "islam" ? ISLAM_CHAINS : LAIN_CHAINS[f]);
 export const closingsOf = (f: Faith): Closing[] => (f === "islam" ? ISLAM_CLOSINGS : LAIN_CLOSINGS[f]);
@@ -86,6 +90,7 @@ export const rib = (n: number) => n.toLocaleString("id-ID");
 export function setTitle(key: string, own: OwnItem[] = []): string | null {
   if (key === "afirmasi") return "Afirmasi";
   if (key === "quran") return "Baca Al-Qur'an";
+  if (key.startsWith("a:")) return deedOf(key)?.name ?? null;
   const k = key.slice(2);
   if (key.startsWith("c:")) return chainOf(k)?.title ?? null;
   if (key.startsWith("r:")) return ALL.has(k) ? titleOf(ALL.get(k)!) : null;
@@ -98,6 +103,7 @@ export const ownIn = (f: Faith | null, own: OwnItem[]) => own.filter((i) => i.fa
 /** Set ini cocok dengan agama yang dipilih? Bacaan sendiri disaring terpisah lewat ownIn. Bacaan sendiri & afirmasi cocok untuk semua. Hitungan agama lain disimpan, tapi tidak ditampilkan dan tidak diingatkan. */
 export const inFaith = (f: Faith | null, key: string) => {
   if (key === "quran") return (f ?? "islam") === "islam";
+  if (key.startsWith("a:")) return !!deedOf(key)?.faith.includes(f ?? "islam");
   const k = key.slice(2);
   if (key.startsWith("c:")) return chainsOf(f ?? "islam").some((c) => c.key === k);
   return !key.startsWith("r:") || readingsOf(f ?? "islam").some((r) => r.key === k);
@@ -116,6 +122,7 @@ export const isFreeSet = (key: string) => key.startsWith("i:") || !!(key.startsW
 
 /** Langkah awal satu set. count = jumlah pilihan sendiri (hanya untuk satu bacaan). */
 export function stepsFor(key: string, own: OwnItem[] = [], count?: number): Step[] | null {
+  if (key.startsWith("a:")) return null;
   const k = key.slice(2);
   const n = (d: number) => Math.max(1, Math.min(MAX_COUNT, Math.round(count || d)));
   if (key.startsWith("c:")) return chainOf(k)?.steps.map(([s, t]) => ({ k: s, n: t, c: 0 })) ?? null;
@@ -133,25 +140,6 @@ export function cleanSteps(key: string, raw: unknown, own: OwnItem[]): Step[] | 
   const base = stepsFor(key, own, key.startsWith("c:") ? undefined : Number(list[0]?.n) || undefined);
   if (!base || list.length !== base.length || base.some((b, i) => b.k !== list[i]?.k)) return null;
   return base.map((b, i) => ({ ...b, c: Math.max(0, Math.min(b.n, Math.round(Number(list[i].c)) || 0)) }));
-}
-
-/** Rekomendasi "ikhtiar langit" untuk satu kategori mimpi / tantangan. */
-const BY_CAT: Record<ChallengeCat, string[]> = {
-  pekerjaan: ["doa_dimudahkan", "rezeki_musa", "la_sahla"],
-  keuangan: ["istighfar100", "utang_halal", "ilmu_rezeki_amal"],
-  keluarga: ["doa_keluarga", "doa_orang_tua", "doa_keturunan"],
-  belajar: ["doa_ilmu", "doa_dimudahkan", "ilmu_rezeki_amal"],
-  kesehatan: ["afini", "afwa_afiyah", "thibbil_qulub"],
-  ibadah: ["doa_sholat", "doa_teguh_hati", "shalawat"],
-  lainnya: ["doa_petunjuk", "doa_dunia_akhirat", "shalawat"],
-};
-export function recommend(f: Faith, cat: ChallengeCat): Reading[] {
-  if (f === "islam") return BY_CAT[cat].map((k) => ALL.get(k)!);
-  const l = LAIN[f];
-  // Doa untuk mimpi lebih dulu (doa keluarga hanya untuk kategori keluarga), lalu doa utama agamanya.
-  const mimpi = l.filter((r) => r.cat === "mimpi").sort((a, b) => Number(b.key.endsWith("_keluarga")) - Number(a.key.endsWith("_keluarga")));
-  const own = cat === "keluarga" ? mimpi : mimpi.filter((r) => !r.key.endsWith("_keluarga"));
-  return [...own, ...l.filter((r) => r.cat !== "mimpi")].slice(0, 3);
 }
 
 /** Kalimat penutup acak yang tidak sama dengan sebelumnya. */

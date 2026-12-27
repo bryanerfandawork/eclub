@@ -1,30 +1,25 @@
-import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 import type { ChallengeCat } from "@/lib/challenge";
-import { recommend, rib, titleOf } from "@/lib/ikhtiar";
-import { getFaith } from "@/lib/ikhtiar-server";
+import { getHajatCtx } from "@/lib/amalanku-server";
+import { hajatOfGoal, matchHajat, type HajatKey } from "@/lib/hajat";
+import { HajatCard } from "./hajat-card";
 
-/** Selain ikhtiar duniawi: tiga bacaan yang cocok untuk mimpi / tantangan ini, sesuai agama yang dipilih. */
-export async function IkhtiarCard({ cat, what }: { cat: ChallengeCat; what: "mimpi" | "tantangan" }) {
-  const faith = (await getFaith()) ?? "islam";
-  return (
-    <section className="card p-5 lg:p-6">
-      <h2 className="font-bold text-heading">Ikhtiar langit untuk {what} ini</h2>
-      <p className="mt-0.5 text-sm text-muted">Usaha jalan, doa juga jalan. Pilih satu untuk dibaca hari ini.</p>
-      <ul className="mt-3 divide-y divide-line">
-        {recommend(faith, cat).map((r) => (
-          <li key={r.key}>
-            <Link href={`/amalan?baca=${r.key}`} className="flex items-center gap-3 py-3 text-sm">
-              <span className="min-w-0 flex-1">
-                <b className="line-clamp-1 text-heading">{titleOf(r)}</b>
-                <span className="line-clamp-1 text-xs text-muted">{r.when}</span>
-              </span>
-              <span className="shrink-0 text-xs font-bold text-brand">{rib(r.n)}x</span>
-              <ChevronRight className="h-4 w-4 shrink-0 text-brand" />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
+/** Ikhtiar langit untuk satu mimpi atau tantangan: dibaca dari judulnya, lalu kategorinya. */
+export async function IkhtiarCard({ title, cat, what, id, baru }: { title: string; cat: ChallengeCat; what: "mimpi" | "tantangan"; id: string; /** Baru dibuat: langsung terbuka. */ baru?: boolean }) {
+  const ctx = await getHajatCtx();
+  return <HajatCard ctx={ctx} id={`${what}-${id}`} keys={hajatOfGoal(title, cat, ctx.faith)} title={`Ikhtiar langit untuk ${what} ini`} dream={what === "mimpi" ? { id } : undefined} tutup={!baru && what === "tantangan"} />;
+}
+
+/** Sesudah Jurnal Syukur: suasana hati berat = penguat hati, selain itu menjaga syukur. */
+export async function IkhtiarSyukur({ mood, items, day }: { mood: number | null; items: string[]; day: string }) {
+  const ctx = await getHajatCtx();
+  const berat = !!mood && mood <= 2;
+  const lain = matchHajat(items.join(". "), ctx.faith).filter((k) => k !== "syukur" && k !== "sedih");
+  const keys: HajatKey[] = [berat ? "sedih" : "syukur", ...lain.slice(0, 2)];
+  return <HajatCard key={`${day}${berat}`} ctx={ctx} id={`syukur-${day}`} keys={keys} title={berat ? "Hari ini terasa berat ya" : "Supaya syukurnya terjaga"} sub={berat ? "Peluk dari jauh. Pilih satu yang ringan untuk menguatkan hati." : "Pilih satu amalan kecil sebagai tanda syukur."} />;
+}
+
+/** Satu baris ringan di halaman lain (Tagihan, Bisnis). */
+export async function IkhtiarSatu({ hajat, title, sub }: { hajat: HajatKey; title: string; sub: string }) {
+  const ctx = await getHajatCtx();
+  return <HajatCard ctx={ctx} id={`satu-${hajat}`} keys={[hajat]} title={title} sub={sub} tutup />;
 }

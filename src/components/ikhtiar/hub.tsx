@@ -9,17 +9,25 @@ import { PageHeader } from "@/components/ui";
 import { deleteOwnItem, saveFaith, saveFaithShare, saveOwnItem, savePrayOn } from "@/app/actions/ikhtiar";
 import { askConfirm } from "@/components/confirm";
 import { toast } from "@/components/toast";
-import { FAITHS, FAITH_KEYS, MAX_COUNT, SOURCE_LABEL, WORDS, ownIn, catsOf, chainOf, chainsOf, inFaith, isFreeSet, readingOf, readingsOf, rib, setTitle, stepsFor, sum, titleOf, type Cat, type Faith, type Reading, type Session, type Step } from "@/lib/ikhtiar";
+import { FAITHS, FAITH_KEYS, MAX_COUNT, WORDS, ownIn, catsOf, chainOf, chainsOf, inFaith, isFreeSet, readingOf, readingsOf, rib, setTitle, stepsFor, sum, titleOf, type Cat, type Faith, type Reading, type Session, type Step } from "@/lib/ikhtiar";
 import type { IkhtiarLimits, IkhtiarState } from "@/lib/ikhtiar-server";
 import { clock, currentPrayer, prayerTimes, type PrayerKey } from "@/lib/prayer";
 import { QuranBeranda } from "@/components/quran/beranda";
 import type { QData, QLimits } from "@/lib/quran";
+import { addAmalan } from "@/app/actions/amalanku";
+import { isRowDone, titleFor, type AmalankuState } from "@/lib/amalanku";
+import type { HajatCtx, SaranSumber } from "@/lib/amalanku-server";
+import type { HajatKey } from "@/lib/hajat";
+import { WAKTU_EMOJI, waktuKeys, waktuOf, type Waktu } from "@/lib/deeds";
+import { Amalanku, type RacikAccess } from "./amalanku";
+import { TeksBacaan } from "./amalan-detail";
 import { Counter, textOf } from "./counter";
 import { Reminders } from "./reminders";
 import { useCounts } from "./use-counts";
 
-export type HubTab = "baca" | "quran" | "main" | "pengingat";
+export type HubTab = "amalanku" | "baca" | "quran" | "main" | "pengingat";
 const TABS: { key: HubTab; label: string }[] = [
+  { key: "amalanku", label: "Amalanku" },
   { key: "baca", label: "Dzikir & doa" },
   { key: "quran", label: "Al-Qur'an" },
   { key: "main", label: "Main" },
@@ -33,9 +41,9 @@ const VERSIONS = [
   { key: "bakda_tarjih", label: "Lengkap" },
 ];
 
-type Props = { st: IkhtiarState; limits: IkhtiarLimits; tab: HubTab; /** Buka penghitung set ini (dari notifikasi). */ buka?: string; /** Tampilkan bacaan ini (dari mimpi / tantangan). */ baca?: string; sholat?: PrayerKey; /** Isi bagian Main. Mode-nya ditentukan di sini dari agama yang sedang dipilih. */ game: Omit<ComponentProps<typeof AmalanPlay>, "mode">; gameReady: boolean; /** Kosong = Al-Qur'an disembunyikan admin. */ quran: { first: QData | null; limits: QLimits; hidden: boolean } | null; /** Kunci notifikasi HP. */ publicKey: string | null };
+type Props = { st: IkhtiarState; limits: IkhtiarLimits; tab: HubTab; /** Buka penghitung set ini (dari notifikasi). */ buka?: string; /** Tampilkan bacaan ini (dari mimpi / tantangan). */ baca?: string; sholat?: PrayerKey; /** Isi bagian Main. Mode-nya ditentukan di sini dari agama yang sedang dipilih. */ game: Omit<ComponentProps<typeof AmalanPlay>, "mode">; gameReady: boolean; /** Kosong = Al-Qur'an disembunyikan admin. */ quran: { first: QData | null; limits: QLimits; hidden: boolean } | null; /** Kunci notifikasi HP. */ publicKey: string | null; amalan: { st: AmalankuState; ctx: HajatCtx; saran: SaranSumber[]; /** Dari halaman lain: langsung buka saran ini. */ hajat?: HajatKey; dream?: string; ai: RacikAccess } };
 
-export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat, game, gameReady, quran, publicKey }: Props) {
+export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat, game, gameReady, quran, publicKey, amalan }: Props) {
   const router = useRouter();
   const [tabNow, setTabState] = useState<HubTab>(firstTab);
   const [faith, setFaith] = useState<Faith>(all.faith ?? "islam");
@@ -53,7 +61,7 @@ export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat,
 
   const setTab = (t: HubTab) => {
     setTabState(t);
-    window.history.replaceState(null, "", t === "baca" ? "/amalan" : `/amalan?tab=${t}`);
+    window.history.replaceState(null, "", `/amalan?tab=${t}`);
   };
   const changeFaith = (f: Faith) => {
     setFaith(f);
@@ -117,6 +125,9 @@ export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat,
   // Dzikir sesudah sholat yang belum selesai tampil di kartunya sendiri (waktu sholatnya berwarna emas).
   const openList = counts.list.filter((s) => s.status === "open" && inFaith(faith, s.set_key) && !(s.slot && faith === "islam") && sum(s.steps, "c") > 0 && setTitle(s.set_key, st.own)).sort((a, b) => b.updated_at.localeCompare(a.updated_at));
   const remind = (key: string) => {
+    // Sholat 5 waktu dan membaca Al-Qur'an sudah punya pengingat sendiri, jadi tidak dibuat dua.
+    if (key === "a:sholat5") return prayNow();
+    if (key === "a:tilawah" && withQuran) key = "quran";
     setRemindFor(key);
     setTab("pengingat");
   };
@@ -142,9 +153,9 @@ export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat,
       </div>
       {st.share !== undefined && <ShareAsk faith={faith} chosen={!!all.faith} share={st.share} />}
 
-      <div className={`grid gap-1 rounded-2xl bg-white p-1 ring-1 ring-line ${withQuran ? "grid-cols-4" : "grid-cols-3"}`} role="tablist" aria-label="Bagian Ikhtiar Langit">
+      <div className={`grid gap-1 rounded-2xl bg-white p-1 ring-1 ring-line ${withQuran ? "grid-cols-5" : "grid-cols-4"}`} role="tablist" aria-label="Bagian Ikhtiar Langit">
         {tabs.map((t) => (
-          <button key={t.key} type="button" role="tab" data-no-busy aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={`rounded-xl px-1 py-2.5 font-semibold ${withQuran ? "text-[13px] leading-tight sm:text-sm" : "text-sm"} ${tab === t.key ? "bg-brand text-white" : "text-heading"}`}>
+          <button key={t.key} type="button" role="tab" data-no-busy aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={`rounded-xl px-0.5 py-2.5 text-xs leading-tight font-semibold sm:text-sm ${tab === t.key ? "bg-brand text-white" : "text-heading"}`}>
             {t.label}
           </button>
         ))}
@@ -152,6 +163,7 @@ export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat,
 
       {!st.ready && <p className="rounded-2xl bg-gold-soft px-4 py-2.5 text-sm text-[#8A6414]">Penghitung sudah bisa dipakai di HP ini. Tersimpan di akun setelah admin menjalankan SQL 141.</p>}
 
+      {tab === "amalanku" && <Amalanku {...amalan} faith={faith} own={st.own} list={counts.list} reminders={st.reminders} allowed={allowed} play={play} remind={remind} />}
       {tab === "baca" && (
         <div className="space-y-6">
           {openList.length > 0 && (
@@ -161,8 +173,8 @@ export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat,
               ))}
             </section>
           )}
-          {faith === "islam" ? <AfterPrayer st={st} list={counts.list} allowed={allowed} play={play} reread={reread} onRemind={prayNow} /> : <MainChain faith={faith} list={counts.list} play={play} reread={reread} />}
-          <Library key={`${faith}${shownRead ?? ""}`} faith={faith} first={shownRead} limits={limits} allowed={allowed} list={counts.list} play={play} remind={remind} />
+          {faith === "islam" ? <AfterPrayer amalan={amalan.st} st={st} list={counts.list} allowed={allowed} play={play} reread={reread} onRemind={prayNow} /> : <MainChain faith={faith} list={counts.list} play={play} reread={reread} />}
+          <Library mine={amalan.st.rows.map((r) => r.set_key)} key={`${faith}${shownRead ?? ""}`} faith={faith} first={shownRead} limits={limits} allowed={allowed} list={counts.list} play={play} remind={remind} />
           <OwnReadings key={`own-${faith}`} st={st} faith={faith} limits={limits} play={play} remind={remind} />
           <p className="text-xs leading-relaxed text-muted">Setiap bacaan memakai sumber yang tertulis di kartunya. {w.teacher && `Kalau ${w.teacher} mengajarkan jumlah atau bacaan yang berbeda, ikuti yang diajarkan. `}Menemukan salah tulis? Beri tahu kami lewat Kontak.</p>
         </div>
@@ -294,7 +306,7 @@ function StepCard({ s, onClick }: { s: Step; onClick: () => void }) {
   );
 }
 
-function AfterPrayer({ st, list, allowed, play, reread, onRemind }: { reread: (s: Session, from: number) => void; st: IkhtiarState; list: Session[]; allowed: (k: string) => boolean; play: (key: string, slot?: PrayerKey | "", count?: number, from?: number) => void; onRemind: () => void }) {
+function AfterPrayer({ amalan, st, list, allowed, play, reread, onRemind }: { amalan: AmalankuState; reread: (s: Session, from: number) => void; st: IkhtiarState; list: Session[]; allowed: (k: string) => boolean; play: (key: string, slot?: PrayerKey | "", count?: number, from?: number) => void; onRemind: () => void }) {
   const [ver, setVer] = useState("bakda");
   const [slot, setSlot] = useState<PrayerKey>("subuh");
   const times = st.place ? prayerTimes(st.day, st.place) : null;
@@ -316,6 +328,8 @@ function AfterPrayer({ st, list, allowed, play, reread, onRemind }: { reread: (s
   const steps = ses?.steps ?? stepsFor(key)!;
   const ok = allowed(key);
   const finished = ses?.status === "done";
+  // Bacaan di Amalanku yang waktunya "Sesudah sholat".
+  const doa = amalan.rows.filter((r) => r.waktu === "sholat" && !r.set_key.startsWith("a:")).slice(0, 4);
   return (
     <section className="rounded-3xl bg-gold-soft/50 p-4 ring-1 ring-gold/30 lg:p-5">
       <div className="flex items-start justify-between gap-3">
@@ -356,6 +370,24 @@ function AfterPrayer({ st, list, allowed, play, reread, onRemind }: { reread: (s
         <button type="button" data-no-busy onClick={() => play(key, slot)} className="btn-primary mt-3 w-full">
           <Play className="h-4 w-4 fill-current" /> {ses ? "Lanjutkan" : "Mulai"}
         </button>
+      )}
+      {doa.length > 0 && (
+        <div className="mt-4 border-t border-gold/30 pt-3">
+          <p className="text-sm font-bold text-heading">Lanjut doa hajatmu</p>
+          <ul className="mt-1.5 space-y-1.5">
+            {doa.map((r) => {
+              const d = isRowDone(r) || list.some((s) => s.set_key === r.set_key && s.status === "done");
+              return (
+                <li key={r.id}>
+                  <button type="button" data-no-busy onClick={() => play(r.set_key, "", r.target ?? undefined)} className={`flex w-full items-center gap-2 rounded-2xl px-4 py-3 text-left text-sm font-semibold ${d ? "bg-success text-white" : "bg-white text-heading ring-1 ring-line"}`}>
+                    <span className="line-clamp-1 flex-1">{titleFor(r.set_key, st.own)}</span>
+                    {d ? <Check className="h-4 w-4 shrink-0" strokeWidth={3} /> : allowed(r.set_key) ? <Play className="h-4 w-4 shrink-0 fill-current text-brand" /> : <Lock className="h-4 w-4 shrink-0 text-gold" />}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       )}
       <div className="mt-4 border-t border-gold/30 pt-3">
         <p className="text-xs font-semibold text-muted">Pilih susunan</p>
@@ -411,16 +443,7 @@ function MainChain({ faith, list, play, reread }: { reread: (s: Session, from: n
   );
 }
 
-const SOURCE_TONE: Record<Reading["kind"], string> = {
-  quran: "bg-success/10 text-success",
-  hadis: "bg-brand/10 text-brand",
-  ulama: "bg-gold-soft text-[#8A6414]",
-  kitab: "bg-success/10 text-success",
-  tradisi: "bg-gold-soft text-[#8A6414]",
-  eclub: "bg-paper text-muted",
-};
-
-function Library({ faith, first, limits, allowed, list, play, remind }: { faith: Faith; first?: string; limits: IkhtiarLimits; allowed: (k: string) => boolean; list: Session[]; play: (key: string, slot?: PrayerKey | "", count?: number) => void; remind: (key: string) => void }) {
+function Library({ mine, faith, first, limits, allowed, list, play, remind }: { mine: string[]; faith: Faith; first?: string; limits: IkhtiarLimits; allowed: (k: string) => boolean; list: Session[]; play: (key: string, slot?: PrayerKey | "", count?: number) => void; remind: (key: string) => void }) {
   const cats = catsOf(faith);
   const start = first ? readingsOf(faith).find((r) => r.key === first) : undefined;
   const [cat, setCat] = useState<Cat>(start?.cat ?? cats[0].key);
@@ -478,7 +501,7 @@ function Library({ faith, first, limits, allowed, list, play, remind }: { faith:
       )}
       <ul className="mt-3 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
         {items.map((r) => (
-          <ReadingRow key={r.key} r={r} open={openKey === r.key} toggle={() => setOpenKey(openKey === r.key ? null : r.key)} ok={allowed(`r:${r.key}`)} done={doneToday(`r:${r.key}`)} play={(n) => play(`r:${r.key}`, "", n)} remind={() => remind(`r:${r.key}`)} />
+          <ReadingRow key={r.key} r={r} open={openKey === r.key} toggle={() => setOpenKey(openKey === r.key ? null : r.key)} ok={allowed(`r:${r.key}`)} done={doneToday(`r:${r.key}`)} play={(n) => play(`r:${r.key}`, "", n)} remind={() => remind(`r:${r.key}`)} faith={faith} mine={mine.includes(`r:${r.key}`)} />
         ))}
         {!items.length && <li className="p-5 text-sm text-muted">Belum ada yang cocok. Coba kata lain, atau tulis bacaanmu sendiri di bawah.</li>}
       </ul>
@@ -494,10 +517,22 @@ function Library({ faith, first, limits, allowed, list, play, remind }: { faith:
   );
 }
 
-function ReadingRow({ r, open, toggle, ok, done, play, remind }: { r: Reading; open: boolean; toggle: () => void; ok: boolean; done: boolean; play: (n: number) => void; remind: () => void }) {
+function ReadingRow({ faith, mine, r, open, toggle, ok, done, play, remind }: { faith: Faith; /** Sudah di Amalanku. */ mine: boolean; r: Reading; open: boolean; toggle: () => void; ok: boolean; done: boolean; play: (n: number) => void; remind: () => void }) {
   const [n, setN] = useState(r.n);
   const opts = r.opts ?? [r.n];
   const own = !opts.includes(n);
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [added, setAdded] = useState(false);
+  const [w, setW] = useState<Waktu>(r.cat === "pagi" ? "pagi" : faith === "islam" && r.cat !== "harian" ? "sholat" : "bebas");
+  const put = () =>
+    start(async () => {
+      const res = await addAmalan([{ key: `r:${r.key}`, w, n }]).catch(() => ({ ok: false, error: "Koneksi terputus. Coba lagi." }));
+      if (!res.ok) return toast(res.error ?? "Belum tersimpan. Coba lagi.", "error");
+      setAdded(true);
+      toast("Masuk ke Amalanku 🤲");
+      router.refresh();
+    });
   return (
     <li id={`b-${r.key}`} className={`scroll-mt-20 ${done ? "bg-success/5" : ""}`}>
       <button type="button" data-no-busy aria-expanded={open} onClick={toggle} className="flex w-full items-center gap-3 px-4 py-3.5 text-left">
@@ -514,21 +549,7 @@ function ReadingRow({ r, open, toggle, ok, done, play, remind }: { r: Reading; o
       </button>
       {open && (
         <div className="px-4 pb-5">
-          {r.ar && (
-            <p dir="rtl" lang="ar" className={`font-serif leading-loose text-ink ${r.ar.length > 260 ? "text-xl" : "text-2xl"}`}>
-              {r.ar}
-            </p>
-          )}
-          <p className={`mt-2 text-sm whitespace-pre-line ${r.ar ? "text-ink italic" : "text-base leading-relaxed text-ink"}`}>{r.latin}</p>
-          {r.arti && <p className="mt-1.5 text-sm text-muted">Artinya: {r.arti}.</p>}
-          <p className="mt-3 text-sm text-heading">
-            <b>Kapan:</b> {r.when}
-          </p>
-          <p className="mt-2 text-xs text-muted">
-            <span className={`mr-1.5 inline-block rounded-full px-2 py-0.5 font-semibold ${SOURCE_TONE[r.kind]}`}>{SOURCE_LABEL[r.kind]}</span>
-            {r.src}
-          </p>
-          {r.note && <p className="mt-2 rounded-xl bg-gold-soft/60 px-3 py-2 text-xs text-[#8A6414]">{r.note}</p>}
+          <TeksBacaan r={r} />
           <p className="mt-4 text-xs font-semibold text-muted">Berapa kali?{r.bebas && " Sumbernya tidak menentukan jumlah, jadi pilih yang ringan untukmu."}</p>
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
             {opts.map((o) => (
@@ -552,6 +573,24 @@ function ReadingRow({ r, open, toggle, ok, done, play, remind }: { r: Reading; o
               <Bell className="h-4 w-4" /> Ingatkan
             </button>
           </div>
+          {mine || added ? (
+            <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-success">
+              <Check className="h-4 w-4" strokeWidth={3} /> Sudah di Amalanku
+            </p>
+          ) : (
+            <div className="mt-3 flex items-center gap-2">
+              <select value={w} aria-label="Waktu di Amalanku" onChange={(e) => setW(e.target.value as Waktu)} className="input !w-auto min-w-0 !py-2 text-sm">
+                {waktuKeys(faith).map((x) => (
+                  <option key={x} value={x}>
+                    {WAKTU_EMOJI[x]} {waktuOf(faith, x)}
+                  </option>
+                ))}
+              </select>
+              <button type="button" data-no-busy disabled={pending || !n} onClick={put} className="btn-ghost flex-1 !px-3 text-sm">
+                <Plus className="h-4 w-4 shrink-0" /> Masuk Amalanku
+              </button>
+            </div>
+          )}
         </div>
       )}
     </li>

@@ -65,6 +65,7 @@ export const FEATURE_LABELS: Record<string, string> = {
   collab_inquiries: "Mengirim form kolaborasi",
   ikhtiar_prefs: "Membuka pilihan Ikhtiar Langit",
   ikhtiar_items: "Menulis bacaan sendiri",
+  ikhtiar_amalan: "Memakai Amalanku",
   ikhtiar_sessions: "Menghitung bacaan di Ikhtiar Langit",
   ikhtiar_reminders: "Memasang pengingat doa / afirmasi",
   ikhtiar_sent: "Pernah dikirimi pengingat Ikhtiar Langit",

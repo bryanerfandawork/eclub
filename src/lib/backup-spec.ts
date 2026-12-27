@@ -142,6 +142,8 @@ export const BACKUP_PARTS: BackupPart[] = [
       { table: "ikhtiar_items", sheet: "Bacaan Sendiri", by: [{ own: "user_id" }], order: "created_at" },
       { table: "ikhtiar_sessions", sheet: "Hitungan Bacaan", by: [{ own: "user_id" }], order: "created_at" },
       { table: "ikhtiar_reminders", sheet: "Pengingat Bacaan", by: [{ own: "user_id" }], order: "created_at" },
+      { table: "ikhtiar_amalan", sheet: "Amalanku", by: [{ own: "user_id" }], order: "created_at" },
+      { table: "ikhtiar_amalan_logs", sheet: "Centang Amalanku", by: [{ own: "user_id" }], order: "day" },
       { table: "quran_state", sheet: "Al-Qur'an", by: [{ own: "user_id" }] },
       { table: "quran_sessions", sheet: "Riwayat Baca Al-Qur'an", by: [{ own: "user_id" }], order: "created_at" },
       { table: "quran_marks", sheet: "Ayat Tersimpan", by: [{ own: "user_id" }] },

@@ -5,6 +5,13 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.66.0 - 2026-12-27
+- Doa dan amalan sesuai hajat di Ikhtiar Langit (Ridha, SQL `149_amalanku.sql`): saran dari mimpi, tantangan baru, Jurnal Syukur, Diary, tagihan, Bisnisku, dan Aktivitas. Member memilih, lalu masuk ke daftar harian Amalanku.
+- `src/lib/hajat.ts` (20 hajat, aturan kata, tanpa AI), `src/lib/deeds.ts` (60 amalan perbuatan per agama), `src/lib/ikhtiar-islam-hajat.ts` (22 doa baru, dicocokkan dengan teks kitab hadis dan Al-Qur'an). Kartu saran lama per kategori diganti.
+- Tidak tumpang tindih: Tantangan dan Kebiasaan yang sama dicentang bersama, bacaan yang selesai dihitung dan Al-Qur'an tercentang sendiri.
+- Diary dihitung di HP dan disimpan tanpa keterangan asal. Tulisan yang mengarah ke menyakiti diri menampilkan layanan 119 ekstensi 8 lebih dulu.
+- Paket: `ikhtiar_amalan` (Gratis 3, Plus tanpa batas). Pro AI: `/api/ai/ikhtiar`, 1 kredit, hanya memilih dari daftar.
+
 ## 0.65.1 - 2026-12-27
 - Al-Qur'an (Ridha, tanpa SQL): cubit dua jari untuk memperbesar dan mengecilkan huruf di keempat tampilan (14 sampai 52). Kata di antara kedua jari tetap di tempatnya. Arti dan Latin ikut berubah.
 - Ukuran tampilan Arab saja (`sizeArab`) dipisah dari tiga tampilan lain (`size`). Gratis untuk semua.

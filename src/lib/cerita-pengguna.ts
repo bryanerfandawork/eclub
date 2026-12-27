@@ -181,9 +181,9 @@ export const BAB: Bab[] = [
     when: "Hari ke-8",
     title: "Niat lama akhirnya jalan: sholat 5 waktu tepat waktu",
     story:
-      "Sudah lama {nama} ingin sholat tepat waktu, tapi selalu kalah oleh pesanan. Kali ini ia memilih Tantangan \"Sholat 5 waktu tepat waktu\" selama 7 hari dan menghubungkannya ke mimpi umroh. Jam 11.40 HP mengingatkan: sudah masuk Dzuhur di Yogyakarta. Saat EClub dibuka, yang tampil hanya satu hal: Dzuhur. Selesai sholat, satu centang. Lalu ia membuka Ikhtiar Langit dan mengetuk tasbihnya: Subhanallah, Alhamdulillah, Allahu Akbar, masing-masing 33 kali. Hari Rabu Ashar terlewat. Hitungannya tidak kembali ke nol, cukup diganti satu hari di akhir.",
+      "Sudah lama {nama} ingin sholat tepat waktu, tapi selalu kalah oleh pesanan. Kali ini ia memilih Tantangan \"Sholat 5 waktu tepat waktu\" selama 7 hari dan menghubungkannya ke mimpi umroh. Jam 11.40 HP mengingatkan: sudah masuk Dzuhur di Yogyakarta. Saat EClub dibuka, yang tampil hanya satu hal: Dzuhur. Selesai sholat, satu centang. Lalu ia membuka Ikhtiar Langit dan mengetuk tasbihnya: Subhanallah, Alhamdulillah, Allahu Akbar, masing-masing 33 kali. Di sana ia juga melihat saran untuk mimpi umrohnya: doa Nabi Ibrahim sesudah sholat, sedekah kecil di pagi hari, dan sholat 5 waktu. Ia memilih ketiganya, dan centang sholatnya cukup sekali untuk Tantangan dan Amalanku. Hari Rabu Ashar terlewat. Hitungannya tidak kembali ke nol, cukup diganti satu hari di akhir.",
     thought: "Biasanya sekali bolong aku langsung menyerah. Ini malah diajak lanjut.",
-    features: ["Tantangan dengan Mode Fokus", "Pengingat tantangan & waktu sholat", "Pengingat sholat, doa & dzikir", "Ikhtiar Langit", "Al-Qur'an 30 juz", "Terlewat sehari, tidak mengulang dari nol"],
+    features: ["Tantangan dengan Mode Fokus", "Pengingat tantangan & waktu sholat", "Pengingat sholat, doa & dzikir", "Ikhtiar Langit", "Doa & amalan sesuai hajat", "Al-Qur'an 30 juz", "Terlewat sehari, tidak mengulang dari nol"],
     flow: [
       { e: "🔔", t: "HP mengingatkan waktu Dzuhur" },
       { e: "🕌", t: "Satu centang di Mode Fokus" },
@@ -241,7 +241,7 @@ export const BAB: Bab[] = [
     when: "Hari ke-16",
     title: "Hadiah: coba Plus gratis 7 hari",
     story:
-      "Karena rajin, {nama} otomatis ditawari Trial Plus. Sekali tekan, layar selamat muncul dan aplikasinya berganti warna jadi maroon dan emas. Paginya disambut Layar Mulai Hari dengan hadiah kejutan. Di Ikhtiar Langit kini semua bacaan bisa dihitung: shalawat 1.000x ia cicil di sela melayani pesanan, dan hitungannya tidak hilang walau HP tertutup. Ia juga mencoba Game Doa & Afirmasi: setiap mengucap \"Aku makin dekat dengan umroh bersama Ibu\", Tumbu ikut melompat. Tes Gaya Diri dan 8 Wheel yang dulu terkunci kini terbuka, dan ia baru paham kenapa selalu lemah di urusan sistem. Tantangan sholatnya juga selesai: evaluasi menunjukkan Ashar paling sering terlewat, dan satu ketukan menjadikannya kebiasaan tetap. Ia langsung menulis tantangan sendiri, \"Kurangi minuman manis 30 hari\". Tumbu pun memakai peci dari Toko Avatar yang ditukar dengan poin.",
+      "Karena rajin, {nama} otomatis ditawari Trial Plus. Sekali tekan, layar selamat muncul dan aplikasinya berganti warna jadi maroon dan emas. Paginya disambut Layar Mulai Hari dengan hadiah kejutan. Di Ikhtiar Langit kini semua bacaan bisa dihitung: shalawat 1.000x ia cicil di sela melayani pesanan, dan hitungannya tidak hilang walau HP tertutup. Amalannya tidak lagi dibatasi tiga, jadi Dhuha dan puasa Senin Kamis ikut masuk, dan Minggu malam HP mengingatkannya menyiapkan sahur. Ia juga mencoba Game Doa & Afirmasi: setiap mengucap \"Aku makin dekat dengan umroh bersama Ibu\", Tumbu ikut melompat. Tes Gaya Diri dan 8 Wheel yang dulu terkunci kini terbuka, dan ia baru paham kenapa selalu lemah di urusan sistem. Tantangan sholatnya juga selesai: evaluasi menunjukkan Ashar paling sering terlewat, dan satu ketukan menjadikannya kebiasaan tetap. Ia langsung menulis tantangan sendiri, \"Kurangi minuman manis 30 hari\". Tumbu pun memakai peci dari Toko Avatar yang ditukar dengan poin.",
     thought: "Ya ampun, dzikir pagi jadi nggak kerasa. Anakku juga ikut main.",
     tests: true,
     features: ["Warna khas tiap paket", "Layar Mulai Hari", "Ikhtiar Langit", "Game Doa & Afirmasi", "Tes Gaya Diri", "8 Wheel Entrepreneur", "Evaluasi & laporan tantangan", "Tulis tantangan sendiri", "Toko Avatar & gerakan", "Musim tiap 3 bulan"],
@@ -286,9 +286,9 @@ export const BAB: Bab[] = [
     when: "Minggu 4",
     title: "Bukan cuma angka. Hatinya juga dirawat",
     story:
-      "Ada hari berat: order dibatalkan, anak sakit. Malam itu {nama} menulis di Diary yang terkunci PIN, lalu menghias satu Halaman Kreatif dengan coretan spidol warna-warni dan stiker “Tetap tumbuh”. Setelah itu ia bercerita ke Tumbu yang membalas dengan empati. Di Ruang diskusi member, ia membaca cerita syukur dan capaian member lain, lalu ikut menulis. Balasan semangat berdatangan. Esok paginya Rapor Mingguan menunjukkan ia sebenarnya sudah banyak melangkah.",
+      "Ada hari berat: order dibatalkan, anak sakit. Malam itu {nama} menulis di Diary yang terkunci PIN, lalu menghias satu Halaman Kreatif dengan coretan spidol warna-warni dan stiker “Tetap tumbuh”. Di bawah catatannya muncul doa Nabi Ya'qub saat mengadu kepada Allah, dan ia menyimpannya untuk dibaca sesudah sholat. Setelah itu ia bercerita ke Tumbu yang membalas dengan empati. Di Ruang diskusi member, ia membaca cerita syukur dan capaian member lain, lalu ikut menulis. Balasan semangat berdatangan. Esok paginya Rapor Mingguan menunjukkan ia sebenarnya sudah banyak melangkah.",
     thought: "Ternyata aku nggak sendirian. Banyak yang lagi berjuang juga.",
-    features: ["Diary rahasia", "Halaman Kreatif", "Cerita ke Tumbu", "Ruang diskusi member", "Konsisten 5 dari 7", "Kartu Karakter", "Peta Perjalanan bergambar"],
+    features: ["Diary rahasia", "Doa sesuai isi hati", "Halaman Kreatif", "Cerita ke Tumbu", "Ruang diskusi member", "Konsisten 5 dari 7", "Kartu Karakter", "Peta Perjalanan bergambar"],
     shots: [{ src: "diary", cap: "Diary rahasia berkunci PIN" }, { src: "kreatif", cap: "Halaman Kreatif: gambar, stiker & potongan kertas" }],
     ragu: [
       { q: "Isi diary saya bisa dibaca orang lain?", a: "Diary bisa dikunci PIN. Saat terkunci, isinya tidak dikirim ke layar sama sekali. Tidak ada orang lain, termasuk admin, yang membacanya." },

@@ -148,7 +148,7 @@ export default async function DashboardPage() {
                   <span className="text-2xl">🤲</span>
                   <span className="flex-1 text-sm">
                     <b className="block text-base">Ikhtiar Langit</b>
-                    {amalanMode === "umum" ? `Doa dan kalimat baik, ditemani ${a.name}.` : `Dzikir, shalawat, dan doa, ditemani ${a.name}.`}
+                    Doa dan amalan sesuai hajatmu, ditemani {a.name}.
                   </span>
                   <ArrowRight className="h-5 w-5 shrink-0" />
                 </Link>

@@ -8,11 +8,15 @@ import { askConfirm } from "@/components/confirm";
 import { toast } from "@/components/toast";
 import { MOODS, PAPERS, diaryWhen, fromLocalInput, moodOf, paperOf, toLocalInput, type DiaryEntry, type DiaryStatus } from "@/lib/diary";
 import type { JournalPage } from "@/lib/jurnal";
+import type { HajatCtx } from "@/lib/amalanku-server";
+import { DiaryIkhtiar } from "./ikhtiar";
 import { KreatifEditor } from "./kreatif-editor";
 import { KreatifReader } from "./kreatif-reader";
 import { deleteDiaryEntry, diaryToLinimasa, diaryToPlan, diaryToSyukur, lockDiary, pinDiaryEntry, removeDiaryPin, saveDiaryEntry, setDiaryPaper, setDiaryPin, unlockDiary, type DiaryResult } from "@/app/actions/diary";
 
 type Props = {
+  /** Agama dan isi Amalanku, untuk saran yang dihitung di HP. */
+  ikhtiar: HajatCtx;
   status: DiaryStatus;
   entries: DiaryEntry[];
   flashback: (DiaryEntry & { ago: string })[];
@@ -66,10 +70,10 @@ export function DiaryApp(p: Props) {
   if (view.kind === "edit") return <Editor key={view.id ?? "new"} entry={entry} defPaper={p.status.paper} full={p.full} onClose={() => setView(entry ? { kind: "read", id: entry.id } : { kind: "list" })} onSaved={(id) => setView({ kind: "read", id })} />;
   if (view.kind === "settings") return <SettingsPanel status={p.status} full={p.full} onBack={() => setView({ kind: "list" })} />;
   if (view.kind === "read" && entry?.kind === "kreatif") {
-    return <KreatifReader key={entry.id} e={entry} full={p.full} pro={p.pro} ai={p.ai} onBack={() => setView({ kind: "list" })} onEdit={(page) => setView({ kind: "kreatif", id: entry.id, page })} onDeleted={() => setView({ kind: "list" })} />;
+    return <KreatifReader key={entry.id} e={entry} ikhtiar={p.ikhtiar} full={p.full} pro={p.pro} ai={p.ai} onBack={() => setView({ kind: "list" })} onEdit={(page) => setView({ kind: "kreatif", id: entry.id, page })} onDeleted={() => setView({ kind: "list" })} />;
   }
   if (view.kind === "read" && entry) {
-    return <Reader e={entry} full={p.full} pro={p.pro} ai={p.ai} busy={busy} run={run} onBack={() => setView({ kind: "list" })} onEdit={() => setView({ kind: "edit", id: entry.id })} onDeleted={() => setView({ kind: "list" })} />;
+    return <Reader e={entry} ikhtiar={p.ikhtiar} full={p.full} pro={p.pro} ai={p.ai} busy={busy} run={run} onBack={() => setView({ kind: "list" })} onEdit={() => setView({ kind: "edit", id: entry.id })} onDeleted={() => setView({ kind: "list" })} />;
   }
 
   const atLimit = p.limit !== null && p.used >= p.limit;
@@ -228,7 +232,7 @@ function PaperView({ paper, children, className = "" }: { paper: string; childre
   );
 }
 
-function Reader({ e, full, pro, ai, busy, run, onBack, onEdit, onDeleted }: { e: DiaryEntry; full: boolean; pro: boolean; ai: boolean; busy: boolean; run: (fn: () => Promise<DiaryResult>, after?: (r: DiaryResult) => void) => void; onBack: () => void; onEdit: () => void; onDeleted: () => void }) {
+function Reader({ e, ikhtiar, full, pro, ai, busy, run, onBack, onEdit, onDeleted }: { ikhtiar: HajatCtx; e: DiaryEntry; full: boolean; pro: boolean; ai: boolean; busy: boolean; run: (fn: () => Promise<DiaryResult>, after?: (r: DiaryResult) => void) => void; onBack: () => void; onEdit: () => void; onDeleted: () => void }) {
   const mood = moodOf(e.mood);
   const [plan, setPlan] = useState<string | null>(null);
   const firstLine = (e.title || e.body.split("\n").find((l) => l.trim()) || "").trim().slice(0, 160);
@@ -265,6 +269,8 @@ function Reader({ e, full, pro, ai, busy, run, onBack, onEdit, onDeleted }: { e:
           {e.pinned ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />} {e.pinned ? "Lepas sematan" : "Sematkan"} {!full && <PlusTag />}
         </button>
       </div>
+
+      <DiaryIkhtiar e={e} ctx={ikhtiar} />
 
       <section className="card p-4">
         <h3 className="text-sm font-bold text-heading">Lanjutkan dari catatan ini</h3>

@@ -108,6 +108,7 @@ export const ISLAM_CHAINS: Chain[] = [
   { key: "bakda_tarjih", title: "Dzikir sesudah sholat, lengkap", sub: "Istighfar sampai Ayat Kursi", src: "HR. Muslim 591, 593, 597; Bukhari 844; Abu Dawud 1523; An-Nasa'i dalam Al-Kubra", when: "Setiap selesai sholat wajib", steps: [["astaghfirullah", 3], ["antassalam", 1], ["la_mania", 1], ["subhanallah", 33], ["alhamdulillah", 33], ["allahuakbar", 33], ["tahlil_tutup", 1], ["al_ikhlas", 1], ["al_falaq", 1], ["an_nas", 1], ["ayat_kursi", 1]], sholat: true },
   { key: "dzikir_pagi", title: "Dzikir pagi", sub: "Sekitar 7 menit", src: "Hadis di tiap bacaan", when: "Setelah Subuh sampai matahari terbit", steps: [["ayat_kursi", 1], ["al_ikhlas", 3], ["al_falaq", 3], ["an_nas", 3], ["pagi_ashbahna", 1], ["sayyidul_istighfar", 1], ["bismillah_aman", 3], ["radhitu", 3], ["ya_hayyu", 1], ["ilmu_rezeki_amal", 1], ["tasbih_hamdi", 100]] },
   { key: "dzikir_petang", title: "Dzikir petang", sub: "Sekitar 7 menit", src: "Hadis di tiap bacaan", when: "Setelah Ashar sampai Maghrib", steps: [["ayat_kursi", 1], ["al_ikhlas", 3], ["al_falaq", 3], ["an_nas", 3], ["petang_amsaina", 1], ["sayyidul_istighfar", 1], ["bismillah_aman", 3], ["radhitu", 3], ["ya_hayyu", 1], ["kalimatillah", 3], ["tasbih_hamdi", 100]] },
+  { key: "tasbih_tidur", title: "Tasbih sebelum tidur", sub: "33x, 33x, 34x", src: "HR. Muslim 2727, Bukhari 6318", when: "Saat sudah berbaring", steps: [["subhanallah", 33], ["alhamdulillah", 33], ["allahuakbar", 34]], free: true },
 ];
 
 /** Kalimat penutup, berganti-ganti. Semua cuplikan Al-Qur'an atau hadis. */

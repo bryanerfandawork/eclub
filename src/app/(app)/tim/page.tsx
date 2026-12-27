@@ -1,3 +1,4 @@
+import { IkhtiarSatu } from "@/components/ikhtiar/recommend-card";
 import Link from "next/link";
 import { HashOpen } from "@/components/hash-open";
 import { ArrowRight, Bell, Briefcase, CalendarDays, Crown, FolderKanban, Users } from "lucide-react";
@@ -255,6 +256,7 @@ export default async function TeamPage() {
           )}
             </div>
           </details>
+          <IkhtiarSatu hajat="kerja" title="Ikhtiar langit sebelum bekerja" sub="Doa supaya urusan dimudahkan. Hanya terlihat olehmu, bukan tim." />
         </aside>
       </div>
     </>

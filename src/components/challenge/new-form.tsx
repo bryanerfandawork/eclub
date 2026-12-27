@@ -64,7 +64,7 @@ export function NewChallengeForm({ tpl, maxDays, dreams, info, dreamId, name = "
       if (!r.ok) return toast(r.error ?? "Belum tersimpan. Coba lagi.", "error");
       toast("Tantangan dimulai. Hari pertamamu hari ini! 🎯");
       // Langsung ke Hari ini: Mode Fokus terbuka sendiri bila ada yang bisa dilakukan sekarang.
-      router.push("/today");
+      router.push(r.id ? `/today?tantangan=${r.id}` : "/today");
       router.refresh();
     });
 

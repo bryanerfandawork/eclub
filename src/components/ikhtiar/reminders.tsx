@@ -9,10 +9,13 @@ import { PrayerPlace } from "@/components/challenge/remind-box";
 import { askConfirm } from "@/components/confirm";
 import { toast } from "@/components/toast";
 import { WORDS, chainsOf, inFaith, readingsOf, setTitle, titleOf, type Faith } from "@/lib/ikhtiar";
+import { deedOf, deedsOf } from "@/lib/deeds";
 import { clock, nextPrayer } from "@/lib/prayer";
 import { PhoneCheck } from "./phone-check";
 import type { IkhtiarLimits, IkhtiarState } from "@/lib/ikhtiar-server";
 
+/** Saran jam: dari amalannya, atau pagi. */
+const jamOf = (key: string | null) => (key?.startsWith("a:") && deedOf(key)?.jam) || "05:30";
 const LOST = { ok: false, error: "Koneksi terputus. Coba lagi." };
 
 function Switch({ on, disabled, onClick, label }: { on: boolean; disabled?: boolean; onClick: () => void; label: string }) {
@@ -35,7 +38,7 @@ export function Reminders({ st, limits, faith, pick, publicKey, quran }: { /** A
   useEffect(() => setNext(nextPrayer(st.place)), [st.place]);
   const had = pick ? list.find((r) => r.set_key === pick) : undefined;
   const [key, setKey] = useState<string | null>(pick);
-  const [times, setTimes] = useState<string[]>(had?.times ?? ["05:30"]);
+  const [times, setTimes] = useState<string[]>(had?.times ?? [jamOf(pick)]);
   const active = list.filter((r) => r.enabled).length;
   const isNew = !list.some((r) => r.set_key === key);
   const full = limits.remind !== null && active >= limits.remind;
@@ -101,7 +104,7 @@ export function Reminders({ st, limits, faith, pick, publicKey, quran }: { /** A
 
       <section className="card p-5">
         <h2 className="font-bold text-heading">{WORDS[faith].remind}</h2>
-        <p className="mt-0.5 text-sm text-muted">Pilih bacaannya dan jamnya. Diam sendiri kalau hari itu sudah selesai.</p>
+        <p className="mt-0.5 text-sm text-muted">Pilih bacaan atau amalannya, lalu jamnya. Diam sendiri kalau hari itu sudah selesai.</p>
         <ul className="mt-3 divide-y divide-line">
           {list.map((r) => (
             <li key={r.id} className="flex items-center gap-2 py-3">
@@ -126,10 +129,13 @@ export function Reminders({ st, limits, faith, pick, publicKey, quran }: { /** A
         {key && !(isNew && full) ? (
           <div className="mt-3 space-y-3 rounded-2xl bg-paper p-4">
             <label className="block">
-              <span className="label">Bacaan</span>
-              <select className="input" value={key} onChange={(e) => setKey(e.target.value)}>
+              <span className="label">Bacaan atau amalan</span>
+              <select className="input" value={key} onChange={(e) => { setKey(e.target.value); if (e.target.value.startsWith("a:") && isNew) setTimes([jamOf(e.target.value)]); }}>
                 {quran && <option value="quran">Baca Al-Qur&apos;an</option>}
                 <option value="afirmasi">Afirmasi</option>
+                <optgroup label="Amalan">
+                  {deedsOf(faith).filter((d) => d.key !== "sholat5" && d.key !== "tilawah").map((d) => <option key={d.key} value={`a:${d.key}`}>{d.name}</option>)}
+                </optgroup>
                 <optgroup label="Rangkaian">
                   {chainsOf(faith).filter((c) => !c.sholat).map((c) => <option key={c.key} value={`c:${c.key}`}>{c.title}</option>)}
                 </optgroup>
@@ -143,6 +149,7 @@ export function Reminders({ st, limits, faith, pick, publicKey, quran }: { /** A
                 </optgroup>
               </select>
             </label>
+            {deedOf(key)?.puasa && <p className="text-xs text-muted">Hanya berbunyi di hari puasanya. Kalau jamnya sore atau malam, yang diingatkan puasa keesokan harinya.</p>}
             <div>
               <span className="label">Jam berapa?</span>
               <div className="flex flex-wrap items-center gap-2">
