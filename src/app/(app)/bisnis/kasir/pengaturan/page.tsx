@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { Go } from "@/components/go";
 import { ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { BizPitch } from "@/components/shop/biz-pitch";
@@ -17,7 +17,7 @@ export const metadata = { title: "Pengaturan Kasir" };
 export default async function PengaturanKasirPage() {
   const [{ ready, shop, access }, account] = await Promise.all([getMyShop(), getAccount()]);
   if (!ready) return <NeedSql n="056" />;
-  if (!shop) redirect("/bisnis");
+  if (!shop) return <Go to="/bisnis" />;
   if (!access.owner) return <NoAccess what="Pengaturan Kasir" />;
   if (!(account.plan === "plus" || isAdmin(account.role))) return <BizPitch />;
   const [methods, opts, unrecorded] = await Promise.all([getPayMethods(shop.id, true), shopOptions(), getUnrecorded(shop.id)]);

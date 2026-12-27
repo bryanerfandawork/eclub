@@ -1,5 +1,5 @@
 import { Info } from "@/components/info";
-import { redirect } from "next/navigation";
+import { Go } from "@/components/go";
 import { Crown, Repeat, Users, Wallet } from "lucide-react";
 import { BizPitch } from "@/components/shop/biz-pitch";
 import { NeedSql } from "@/components/shop/need-sql";
@@ -15,7 +15,7 @@ export const metadata = { title: "Pelanggan · Bisnisku" };
 export default async function PelangganPage() {
   const [{ ready, shop, access }, account] = await Promise.all([getMyShop(), getAccount()]);
   if (!ready) return <NeedSql n="056" />;
-  if (!shop) redirect("/bisnis");
+  if (!shop) return <Go to="/bisnis" />;
   if (access.owner ? !(account.plan === "plus" || isAdmin(account.role)) : !canShop(access, "kasir")) return access.owner ? <BizPitch /> : <NoAccess what="Pelanggan" />;
   const [customers, orders] = await Promise.all([getCustomers(1000), getMyOrders(500)]);
   if (customers === null) return <NeedSql n="057" />;

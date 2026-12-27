@@ -56,10 +56,10 @@ export function parseAmount(text: string): number {
 
 const KEYWORDS: Record<Wallet, Record<string, string[]>> = {
   personal: {
-    makan: ["makan", "minum", "kopi", "jajan", "sarapan", "nasi", "bakso", "mie", "warung", "resto", "gofood", "grabfood", "snack", "teh", "es ", "ayam", "martabak"],
-    belanja: ["belanja", "indomaret", "alfamart", "supermarket", "pasar", "sayur", "beras", "minyak", "telur", "sabun", "galon", "bawang", "cabe", "cabai", "tomat", "garam", "gula", "kecap", "bumbu", "daging", "ikan", "tahu", "tempe", "buah", "terigu", "tepung", "santan", "mentega", "susu", "gas elpiji", "elpiji", "lpg"],
+    makan: ["makan", "minum", "kopi", "jajan", "sarapan", "nasi", "bakso", "mie", "warung", "resto", "gofood", "grabfood", "snack", "teh", "es", "ayam", "martabak", "pizza", "burger", "soto", "sate", "seblak", "boba", "roti", "kue", "gorengan", "rendang", "pecel", "gado-gado", "katering", "catering"],
+    belanja: ["belanja", "indomaret", "alfamart", "supermarket", "pasar", "sayur", "beras", "minyak", "telur", "sabun", "galon", "bawang", "cabe", "cabai", "tomat", "garam", "gula", "kecap", "bumbu", "daging", "ikan", "tahu", "tempe", "buah", "terigu", "tepung", "santan", "mentega", "susu", "gas", "gas elpiji", "elpiji", "lpg", "semangka", "pisang", "jeruk", "mangga", "apel"],
     tagihan: ["listrik", "pln", "token", "pdam", "air", "kontrakan", "kos", "sewa rumah", "ipl", "wifi", "indihome", "tagihan"],
-    transport: ["bensin", "pertalite", "pertamax", "parkir", "ojek", "gojek", "grab", "tol", "kereta", "krl", "bus", "taksi", "transport", "angkot"],
+    transport: ["bensin", "pertalite", "pertamax", "parkir", "ojek", "gojek", "grab", "tol", "kereta", "krl", "bus", "taksi", "transport", "angkot", "pesawat", "travel", "e-toll", "etoll"],
     pulsa: ["pulsa", "kuota", "paket data", "internet"],
     kesehatan: ["obat", "apotek", "dokter", "klinik", "rumah sakit", "vitamin", "bpjs"],
     pendidikan: ["sekolah", "spp", "kursus", "buku", "les", "kuliah", "seminar", "kelas"],
@@ -99,7 +99,7 @@ const KEYWORDS: Record<Wallet, Record<string, string[]>> = {
 };
 const IN_KEYWORDS: Record<Wallet, Record<string, string[]>> = {
   personal: { gaji: ["gaji", "gajian"], bonus: ["bonus", "thr", "hadiah", "angpao"], sampingan: ["freelance", "sampingan", "proyek", "project", "honor", "fee"], investasi: ["dividen", "bunga", "imbal hasil"] },
-  business: { penjualan: ["jual", "penjualan", "terjual", "omzet", "omset", "laku", "order", "pesanan"], jasa: ["jasa", "fee", "honor", "proyek", "project"], modal: ["modal", "investor", "suntikan dana"], pinjaman_masuk: ["pinjaman", "pinjam", "utang", "hutang", "kur"] },
+  business: { penjualan: ["jual", "pelanggan", "pembeli", "customer", "penjualan", "terjual", "omzet", "omset", "laku", "order", "pesanan"], jasa: ["jasa", "fee", "honor", "proyek", "project"], modal: ["modal", "investor", "suntikan dana"], pinjaman_masuk: ["pinjaman", "pinjam", "utang", "hutang", "kur"] },
 };
 /** Buku kas bersama / titipan (SQL 035). */
 const FUND_KEYWORDS: Record<"in" | "out", Record<string, string[]>> = {
@@ -108,11 +108,26 @@ const FUND_KEYWORDS: Record<"in" | "out", Record<string, string[]>> = {
 };
 const FUND_WORDS = /\b(kas rt|kas kantor|uang kas|arisan|iuran|infaq|infak|sedekah jamaah|kotak amal|kas masjid|kas kelas|kas komunitas)\b/;
 
+/**
+ * Kata kunci harus berdiri sebagai kata, bukan potongan kata lain: "kertas" bukan "tas", "fotokopi" bukan "kopi".
+ * Imbuhan umum tetap dikenali ("penjualan", "makanan", "menabung"); kata 3 huruf ke bawah harus persis.
+ */
+const WORD_RE = new Map<string, RegExp>();
+function hasWord(t: string, word: string) {
+  let re = WORD_RE.get(word);
+  if (!re) {
+    const w = word.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    re = w.length <= 3 ? new RegExp(`(?<![a-z0-9])${w}(nya)?(?![a-z0-9])`) : new RegExp(`(?<![a-z0-9])(me|mem|men|meng|nge|di|ber|ter|per|pe|pem|pen|ke|se|pre)?${w}`);
+    WORD_RE.set(word, re);
+  }
+  return re.test(t);
+}
+
 export function guessCategory(t: string, w: Wallet, kind: "in" | "out", fund = false) {
   const map = fund ? FUND_KEYWORDS[kind] : kind === "out" ? KEYWORDS[w] : IN_KEYWORDS[w];
   let best = "";
   let len = 0;
-  for (const [k, words] of Object.entries(map)) for (const word of words) if (t.includes(word) && word.length > len) { best = k; len = word.length; }
+  for (const [k, words] of Object.entries(map)) for (const word of words) if (word.length > len && hasWord(t, word)) { best = k; len = word.length; }
   return best || (kind === "out" ? (w === "business" ? "operasional" : "lain") : "lain");
 }
 
@@ -161,7 +176,7 @@ const OUT_RE = new RegExp(
     ].join("|") +
     ")\\b",
 );
-const BIZ_RE = /\b(usaha|bisnis|kantor|toko|store|shop|olshop|online shop|warung saya|warung kami|kedai|cafe|kafe|resto saya|outlet|cabang|gudang|produksi|studio|butik|bengkel saya|karyawan|pegawai|staf|pelanggan|customer|konsumen|klien|kas usaha|modal usaha|kas toko|uang toko|uang usaha|jual|jualan|terjual|laku|omzet|omset|pesanan|orderan|kulakan|stok|restock|dagangan|barang dagang|supplier|reseller)\b/;
+const BIZ_RE = /\b(usaha|bisnis|kantor|toko|store|shop|olshop|online shop|warung saya|warung kami|kedai|cafe|kafe|resto saya|outlet|cabang|gudang|produksi|studio|butik|bengkel saya|karyawan|pegawai|staf|pembeli|pelanggan|customer|konsumen|klien|kas usaha|modal usaha|kas toko|uang toko|uang usaha|jual|jualan|terjual|laku|omzet|omset|pesanan|orderan|kulakan|stok|restock|dagangan|barang dagang|supplier|reseller)\b/;
 const PERSONAL_PAY = /\b(uang pribadi|duit pribadi|dana pribadi|kantong pribadi|rekening pribadi|uang sendiri|duit sendiri|uang saya|duit saya|pribadi|talangin|talangan|nalangin|ditalangi)\b/;
 /** Pemasukan usaha yang masuk ke rekening/dompet pribadi ("omzet toko 500rb masuk rekening pribadi"). */
 const RECV_PERSONAL = /\b(masuk|diterima|terima|ditransfer|transfer|dibayar|dibayarkan)\s+(ke\s+)?(rekening|rek|uang|kantong|dompet|duit|akun|saldo)?\s*(pribadi|sendiri|saya)\b/;

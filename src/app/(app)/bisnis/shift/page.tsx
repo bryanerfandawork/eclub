@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { Go } from "@/components/go";
 import { ChevronRight, UserCheck } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { BizPitch } from "@/components/shop/biz-pitch";
@@ -19,9 +19,9 @@ export const metadata = { title: "Shift · Bisnisku" };
 export default async function ShiftBisnisPage() {
   const [{ ready, shop, access }, account, me] = await Promise.all([getMyShop(), getAccount(), getMe()]);
   if (!ready) return <NeedSql n="056" />;
-  if (!shop) redirect("/bisnis");
+  if (!shop) return <Go to="/bisnis" />;
   const owner = access.owner;
-  if (!owner && !canShop(access, "laporan")) redirect("/shift");
+  if (!owner && !canShop(access, "laporan")) return <Go to="/shift" />;
   if (owner && !(account.plan === "plus" || isAdmin(account.role))) return <BizPitch />;
   const zone = shopZone(shop.province);
   const today = localNow(zone.tz).date;

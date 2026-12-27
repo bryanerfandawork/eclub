@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import { Go } from "@/components/go";
 import { PageHeader } from "@/components/ui";
 import { PlusLock } from "@/components/plus-lock";
 import { NoAccess } from "@/components/shop/no-access";
@@ -14,7 +14,7 @@ export const maxDuration = 60;
 export default async function MassalPage() {
   const [{ ready, shop, catalog, access }, account, aiLimit] = await Promise.all([getMyShop(), getAccount(), getLimit("ai_messages")]);
   if (!ready) return <div className="card p-6 text-sm text-muted">Bisnisku aktif setelah SQL 056 dijalankan.</div>;
-  if (!shop) redirect("/bisnis");
+  if (!shop) return <Go to="/bisnis" />;
   if (!access.owner) return <NoAccess what="Produk" />;
   const plus = account.plan === "plus" || isAdmin(account.role);
   return (

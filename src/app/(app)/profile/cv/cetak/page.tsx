@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { Go } from "@/components/go";
 import { ArrowLeft } from "lucide-react";
 import { PrintButton } from "@/components/print-button";
 import { CvDocument } from "@/components/cv/cv-document";
@@ -8,7 +8,7 @@ import { cvAccess, getCvState } from "@/lib/cv-server";
 export const metadata = { title: "Cetak CV" };
 
 export default async function CvPrintPage() {
-  if (!(await cvAccess())) redirect("/profile/cv");
+  if (!(await cvAccess())) return <Go to="/profile/cv" />;
   const s = await getCvState();
   return (
     <>

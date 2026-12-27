@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { Go } from "@/components/go";
 import { ArrowLeft } from "lucide-react";
 import { NewChallengeForm } from "@/components/challenge/new-form";
 import { getChallengeLimits, getChallenges } from "@/lib/challenge-server";
@@ -11,7 +11,7 @@ export const metadata = { title: "Tantangan baru" };
 export default async function TantanganBaruPage({ searchParams }: { searchParams: Promise<{ t?: string; m?: string; n?: string; e?: string }> }) {
   const [sp, st, lim, dreams] = await Promise.all([searchParams, getChallenges(), getChallengeLimits(), getDreams()]);
   const tpl = templateOf(sp.t);
-  if (!st.ready || (!tpl && !lim.custom)) redirect("/tantangan");
+  if (!st.ready || (!tpl && !lim.custom)) return <Go to="/tantangan" />;
   const full = lim.max !== null && st.items.filter((c) => c.status === "active").length >= lim.max;
   return (
     <div className="mx-auto max-w-xl">

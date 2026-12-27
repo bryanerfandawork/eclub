@@ -1,4 +1,5 @@
 import "server-only";
+import { pageAll } from "./page-all";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { isDemoMode } from "./supabase/config";
@@ -174,17 +175,22 @@ export async function getShopsSummary(ids: string[], month: string): Promise<Rec
   for (const id of ids) out[id] = { sales: 0, count: 0, fresh: 0 };
   if (isDemoMode || !ids.length) return out;
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("shop_orders")
-    .select("shop_id, status, total, done_at")
-    .in("shop_id", ids)
-    .or(`status.eq.new,done_at.gte.${month}-01T00:00:00+07:00`)
-    .limit(10000);
-  for (const o of data ?? []) {
+  const { rows } = await pageAll<{ shop_id: string; status: string; total: number; done_at: string | null }>((a, b) =>
+    supabase
+      .from("shop_orders")
+      .select("shop_id, status, total, done_at")
+      .in("shop_id", ids)
+      .or(`status.eq.new,done_at.gte.${month}-01T00:00:00+07:00`)
+      .order("id")
+      .range(a, b),
+  );
+  // Bulan dihitung menurut jam Indonesia: penjualan tanggal 1 dini hari masuk bulan yang baru.
+  const monthOf = (iso: string) => new Date(Date.parse(iso) + 7 * 3_600_000).toISOString().slice(0, 7);
+  for (const o of rows) {
     const r = out[o.shop_id];
     if (!r) continue;
     if (o.status === "new") r.fresh++;
-    if (o.status === "done" && String(o.done_at ?? "").slice(0, 7) === month) { r.sales += Number(o.total) || 0; r.count++; }
+    if (o.status === "done" && o.done_at && monthOf(o.done_at) === month) { r.sales += Number(o.total) || 0; r.count++; }
   }
   return out;
 }
@@ -218,7 +224,7 @@ export async function getDoneOrders(from: string, to: string): Promise<ShopOrder
   const sid = await activeShopId();
   if (!sid) return [];
   const supabase = await createClient();
-  const { data, error } = await supabase
+  const { rows, error } = await pageAll<Record<string, unknown>>((a, b) => supabase
     .from("shop_orders")
     .select("*")
     .eq("shop_id", sid)
@@ -226,9 +232,10 @@ export async function getDoneOrders(from: string, to: string): Promise<ShopOrder
     .gte("done_at", `${from}T00:00:00+07:00`)
     .lte("done_at", `${to}T23:59:59+07:00`)
     .order("done_at", { ascending: false })
-    .limit(5000);
+    .order("id")
+    .range(a, b));
   if (error) return [];
-  return (data ?? []).map(toOrder);
+  return rows.map(toOrder);
 }
 
 /** Sudah menjalankan SQL 057? */

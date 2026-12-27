@@ -1,6 +1,6 @@
 import { Info } from "@/components/info";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { Go } from "@/components/go";
 import { AlertTriangle, Boxes, Coins, PackageCheck } from "lucide-react";
 import { BizPitch } from "@/components/shop/biz-pitch";
 import { NeedSql } from "@/components/shop/need-sql";
@@ -22,7 +22,7 @@ export const metadata = { title: "Stok · Bisnisku" };
 export default async function StokPage() {
   const [{ ready, shop, products, catalog, access }, account] = await Promise.all([getMyShop(), getAccount()]);
   if (!ready) return <NeedSql n="056" />;
-  if (!shop) redirect("/bisnis");
+  if (!shop) return <Go to="/bisnis" />;
   if (access.owner ? !(account.plan === "plus" || isAdmin(account.role)) : !canShop(access, "stok")) return access.owner ? <BizPitch /> : <NoAccess what="Stok" />;
   if (!(await bizV2Ready())) return <NeedSql n="057" />;
   const [mats, moves, pockets, books] = await Promise.all([getMaterials(shop.id).catch(() => []), getStockMoves(60), access.owner ? getPockets() : Promise.resolve([]), access.owner ? getBooks() : Promise.resolve([])]);

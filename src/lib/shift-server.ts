@@ -1,4 +1,5 @@
 import "server-only";
+import { pageAll } from "./page-all";
 import { cache } from "react";
 import { getMe } from "./me";
 import { getMyShops } from "./shop-server";
@@ -78,14 +79,14 @@ export async function getPayReport(shopId: string, from: string, to: string): Pr
   const a = `${from}T00:00:00+07:00`;
   const b = `${to}T23:59:59+07:00`;
   const [pays, orders] = await Promise.all([
-    supabase.from("shop_payments").select("method_name, amount").eq("shop_id", shopId).gte("created_at", a).lte("created_at", b).limit(10000),
-    supabase.from("shop_orders").select("cashier_name, total").eq("shop_id", shopId).eq("status", "done").not("cashier_name", "is", null).gte("done_at", a).lte("done_at", b).limit(10000),
+    pageAll<{ method_name: string; amount: number }>((x, y) => supabase.from("shop_payments").select("method_name, amount").eq("shop_id", shopId).gte("created_at", a).lte("created_at", b).order("id").range(x, y)),
+    pageAll<{ cashier_name: string; total: number }>((x, y) => supabase.from("shop_orders").select("cashier_name, total").eq("shop_id", shopId).eq("status", "done").not("cashier_name", "is", null).gte("done_at", a).lte("done_at", b).order("id").range(x, y)),
   ]);
   if (pays.error || orders.error) return null;
   const m = new Map<string, number>();
-  for (const p of pays.data ?? []) m.set(p.method_name, (m.get(p.method_name) ?? 0) + Number(p.amount));
+  for (const p of pays.rows) m.set(p.method_name, (m.get(p.method_name) ?? 0) + Number(p.amount));
   const s = new Map<string, { name: string; count: number; total: number }>();
-  for (const o of orders.data ?? []) {
+  for (const o of orders.rows) {
     const r = s.get(o.cashier_name) ?? { name: o.cashier_name as string, count: 0, total: 0 };
     r.count++;
     r.total += Number(o.total);

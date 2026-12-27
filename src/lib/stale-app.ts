@@ -11,6 +11,13 @@ export function isStaleAppError(err: unknown): boolean {
   return STALE.test(`${e.name ?? ""} ${e.message ?? ""} ${e.digest ?? ""} ${typeof err === "string" ? err : ""}`);
 }
 
+/**
+ * Halaman gagal dirangkai saat pertama dibuka (bug React/Next saat isi halaman datang bertahap): cukup dimuat ulang.
+ * Pernah terlihat di /beli/plus ketika server sedang sibuk.
+ */
+const PAINT = /reading 'parentNode'|reading "parentNode"|null is not an object \(evaluating '[^']*parentNode'|(removeChild|insertBefore).*on 'Node'|Minified React error #310/i;
+export const isPaintError = (err: unknown) => PAINT.test(String((err as { message?: string } | null)?.message ?? err ?? ""));
+
 const KEY = "eclub_auto_reload_at";
 
 /** Muat ulang otomatis, paling banyak sekali per 30 detik (supaya tidak berputar terus). Mengembalikan true bila memuat ulang. */

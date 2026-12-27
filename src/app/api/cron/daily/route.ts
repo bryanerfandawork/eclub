@@ -19,11 +19,12 @@ import { endEvents, subMessage, wibDays } from "@/lib/sub";
 import { runSubReminders } from "@/lib/sub-server";
 import { retentionMonthsOf } from "@/lib/backup-auto";
 import { couponInfo } from "@/lib/plans";
+import { pageAll } from "@/lib/page-all";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-let MAX_PER_RUN = 40; // diatur admin lewat app_settings.wa_daily_max (maks 70 agar selesai < 60 detik)
+let MAX_PER_RUN = 40; // diatur admin lewat app_settings.wa_daily_max (maks 70)
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.eclub.co.id";
 
 /** Dipanggil Vercel Cron setiap pagi (07.00 WIB): notifikasi HP (penyemangat & pengumuman), lalu WA transaksi (pesanan, ulang tahun, perpanjangan, jadwal). */
@@ -103,12 +104,12 @@ export async function GET(request: Request) {
     // Member yang sudah menyelesaikan setup awal (ritme_ack): ajakan bulanan memperbarui kondisi & rencana.
     // Yang berpenghasilan tidak tetap sudah mendapat pengingat di atas, jadi tidak dikirimi dua kali.
     try {
-      const [{ data: done }, { data: irr }] = await Promise.all([
-        admin.from("assessment_results").select("user_id").eq("assessment_key", "ritme_ack").limit(20000),
-        admin.from("income_profiles").select("user_id").contains("sources", [{ irregular: true }]),
+      const [{ rows: done }, { rows: irr }] = await Promise.all([
+        pageAll<{ user_id: string }>((a, b) => admin.from("assessment_results").select("user_id").eq("assessment_key", "ritme_ack").order("id").range(a, b)),
+        pageAll<{ user_id: string }>((a, b) => admin.from("income_profiles").select("user_id").contains("sources", [{ irregular: true }]).order("user_id").range(a, b)),
       ]);
-      const skip = new Set((irr ?? []).map((r) => r.user_id as string));
-      const ids = [...new Set((done ?? []).map((r) => r.user_id as string))].filter((id) => !skip.has(id));
+      const skip = new Set(irr.map((r) => r.user_id));
+      const ids = [...new Set(done.map((r) => r.user_id))].filter((id) => !skip.has(id));
       for (let i = 0; i < ids.length; i += 200) {
         const { data: subs } = await admin.from("push_subscriptions").select("id, user_id, endpoint, p256dh, auth").in("user_id", ids.slice(i, i + 200));
         if (subs?.length) pushed += await sendPushToSubs(admin, subs, { title: "Bulan baru, cek arah lagi 🧭", body: "Ada yang berubah bulan lalu? Perbarui penghasilan, pengeluaran, dan rencana Anda. 2 menit saja.", url: "/dashboard#perbarui", tag: "journey-month" });
@@ -218,6 +219,9 @@ export async function GET(request: Request) {
   MAX_PER_RUN = Math.min(70, Math.max(1, Number(setting("wa_daily_max")) || 40));
 
   let sent = 0;
+  // Vercel menghentikan fungsi ini di detik ke-60. Ucapan & pengingat WA berhenti lebih dulu supaya jadwal mentoring
+  // dan event di bagian akhir selalu sempat terkirim. Yang belum terkirim dicoba lagi besok bila masih berlaku.
+  const wa = (untilSec: number) => sent < MAX_PER_RUN && Date.now() - startedAt < untilSec * 1000;
 
   // Pengingat pesanan yang belum dibayar (notifikasi transaksi: cukup nomor WA tersimpan, tanpa opt-in harian).
   const { data: pend } = await admin
@@ -230,7 +234,8 @@ export async function GET(request: Request) {
   const reminded = new Set<string>();
   const autoPay = await payAutoFor(admin);
   for (const o of pend ?? []) {
-    if (sent >= MAX_PER_RUN || reminded.has(o.user_id)) continue;
+    if (!wa(34)) break;
+    if (reminded.has(o.user_id)) continue;
     const { data: logs } = await admin.from("notification_log").select("id").eq("user_id", o.user_id).eq("kind", "order_reminder").gte("created_at", new Date(Date.now() - 20 * 3_600_000).toISOString()).limit(1);
     if (logs?.length) continue;
     const { data: pr } = await admin.from("profiles").select("full_name, whatsapp").eq("id", o.user_id).maybeSingle();
@@ -250,10 +255,12 @@ export async function GET(request: Request) {
 
   // Ucapan ulang tahun + promo spesial (sekali setahun, untuk member yang menyimpan nomor WA & tanggal lahir).
   const mmdd = today.slice(5);
-  const { data: bdays } = await admin.from("profiles").select("id, full_name, whatsapp, birth_date").not("birth_date", "is", null).not("whatsapp", "is", null).limit(5000);
+  const { rows: bdays } = await pageAll<{ id: string; full_name: string | null; whatsapp: string; birth_date: string }>((a, b) =>
+    admin.from("profiles").select("id, full_name, whatsapp, birth_date").not("birth_date", "is", null).not("whatsapp", "is", null).order("id").range(a, b),
+  );
   const promo = String(setting("birthday_promo") ?? "").trim();
-  for (const u of (bdays ?? []).filter((b) => String(b.birth_date).slice(5) === mmdd)) {
-    if (sent >= MAX_PER_RUN) break;
+  for (const u of bdays.filter((b) => String(b.birth_date).slice(5) === mmdd)) {
+    if (!wa(38)) break;
     const kind = `birthday_${today.slice(0, 4)}`;
     const { data: logs } = await admin.from("notification_log").select("id").eq("user_id", u.id).eq("kind", kind).limit(1);
     if (logs?.length) continue;
@@ -288,7 +295,7 @@ export async function GET(request: Request) {
     .order("plan_expires_at")
     .limit(1000);
   for (const u of subs ?? []) {
-    if (sent >= MAX_PER_RUN) break;
+    if (!wa(42)) break;
     // Trial: cukup 2 pesan, H-1 dan sehari setelah berakhir.
     const e = endEvents(u).find((x) => {
       const d = wibDays(x.at);
@@ -309,7 +316,7 @@ export async function GET(request: Request) {
 
   // Anggota grup WA khusus yang langganannya habis (SQL 129): diajak aktif lagi selama masa tenggang.
   try {
-    sent += await sendWaGroupReminders(admin, Math.min(10, MAX_PER_RUN - sent), coupon, sendWa);
+    if (wa(44)) sent += await sendWaGroupReminders(admin, Math.min(10, MAX_PER_RUN - sent), coupon, sendWa);
   } catch (e) {
     console.error("grup wa", e);
   }
@@ -327,7 +334,7 @@ export async function GET(request: Request) {
     .lt("mentoring_slots.starts_at", soon)
     .limit(30);
   for (const b of (books ?? []) as unknown as { id: string; user_id: string; mentoring_slots: { mentor: string; starts_at: string; meet_link: string | null } }[]) {
-    if (sent >= MAX_PER_RUN) break;
+    if (!wa(50)) break;
     const { data: pr } = await admin.from("profiles").select("full_name, whatsapp").eq("id", b.user_id).maybeSingle();
     await admin.from("mentoring_bookings").update({ reminded: true }).eq("id", b.id);
     if (!pr?.whatsapp) continue;
@@ -359,7 +366,7 @@ export async function GET(request: Request) {
     pushed += await sendPushToSubs(admin, subs ?? [], { title: `🎤 ${e.title} ${when}`, body: `${jamWib(e.starts_at)}. Jangan sampai terlewat ya.`, url: "/event", tag: kind });
     for (const uid of todo) {
       let ok = false;
-      if (sent < MAX_PER_RUN) {
+      if (wa(54)) {
         const { data: pr } = await admin.from("profiles").select("full_name, whatsapp").eq("id", uid).maybeSingle();
         if (pr?.whatsapp) {
           ok = await sendWa(pr.whatsapp, `Halo ${(pr.full_name || "Sahabat").split(" ")[0]}, *${e.title}* ${when}, ${jamWib(e.starts_at)} 🎤\n${e.meet_link && h === 0 ? `Link: ${e.meet_link}` : `Detail: ${SITE}/event`}`);

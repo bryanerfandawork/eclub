@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { Go } from "@/components/go";
 import { Crown, FileText, Lock, Wallet } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { NeedSql } from "@/components/shop/need-sql";
@@ -51,7 +51,7 @@ function Preview() {
 export default async function GajiPage() {
   const [{ ready, shop, access }, account] = await Promise.all([getMyShop(), getAccount()]);
   if (!ready) return <NeedSql n="056" />;
-  if (!shop) redirect("/bisnis");
+  if (!shop) return <Go to="/bisnis" />;
   const plus = account.plan === "plus" || isAdmin(account.role);
   if (access.owner ? !plus : !canShop(access, "gaji")) return access.owner ? <Preview /> : <NoAccess what="Gaji" />;
   const [staff, runs, limit, kasbon, debtBook, team] = await Promise.all([getStaff(shop.id), getRuns(shop.id), getLimit("payroll"), getKasbon(shop.id), getShopDebtBook(shop.id), access.owner ? getTeamPeople(shop.id) : null]);

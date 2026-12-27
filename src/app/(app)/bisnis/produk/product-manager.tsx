@@ -113,7 +113,7 @@ export function ProductManager({ products, hpp, category, ai, plus }: Props) {
                     <form action={toggleShopProduct} className="flex-1">
                       <input type="hidden" name="id" value={p.id} />
                       <input type="hidden" name="on" value={p.available ? "0" : "1"} />
-                      <button className="flex w-full items-center justify-center gap-1 py-2 text-xs font-semibold text-muted hover:text-heading">{p.available ? <><EyeOff className="h-3.5 w-3.5" />Sembunyikan</> : <><Eye className="h-3.5 w-3.5" />Tampilkan</>}</button>
+                      <button className="flex w-full items-center justify-center gap-1 py-2 text-[11px] min-[400px]:text-xs font-semibold text-muted hover:text-heading">{p.available ? <><EyeOff className="hidden h-3.5 w-3.5 min-[400px]:block" />Sembunyikan</> : <><Eye className="h-3.5 w-3.5" />Tampilkan</>}</button>
                     </form>
                     <button type="button" onClick={() => open(p)} className="flex flex-1 items-center justify-center gap-1 border-l border-line py-2 text-xs font-semibold text-muted hover:text-heading"><Pencil className="h-3.5 w-3.5" />Ubah</button>
                   </div>

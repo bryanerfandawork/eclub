@@ -3,6 +3,7 @@ import webpush from "web-push";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { kindOfTag, type NotifKind } from "./notif-kinds";
+import { pageAll } from "./page-all";
 
 const SUBJECT = "mailto:eclubsukses@gmail.com";
 let cached: { publicKey: string; privateKey: string } | null = null;
@@ -90,8 +91,8 @@ export async function sendPushToSubs(admin: SupabaseClient, all: Sub[], payload:
 
 /** Ambil langganan sesuai sasaran: semua, Plus, gratis, dan/atau kota tertentu. */
 export async function subsFor(admin: SupabaseClient, audience: "all" | "plus" | "free", regency?: string | null, province?: string | null): Promise<Sub[]> {
-  const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth, user_id").limit(20000);
-  if (!subs?.length) return [];
+  const { rows: subs } = await pageAll<Sub & { user_id: string }>((a, b) => admin.from("push_subscriptions").select("id, endpoint, p256dh, auth, user_id").order("id").range(a, b));
+  if (!subs.length) return [];
   if (audience === "all" && !regency && !province) return subs;
   const ids = [...new Set(subs.map((s) => s.user_id))];
   const keep = new Set<string>();

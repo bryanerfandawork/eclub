@@ -120,7 +120,9 @@ export function TaskRow({
           <input type="hidden" name="id" value={t.id} />
           <input type="hidden" name="to" value="start" />
           <input type="hidden" name="go" value="1" />
-          <PendingButton className="rounded-lg bg-success px-3 py-1.5 text-xs font-bold text-white shadow-sm ring-2 ring-success/25">▶ Mulai</PendingButton>
+          <PendingButton aria-label="Mulai kerjakan" className="grid h-9 w-9 place-items-center rounded-full bg-success text-xs font-bold text-white shadow-sm ring-2 ring-success/25 sm:block sm:h-auto sm:w-auto sm:rounded-lg sm:px-3 sm:py-1.5">
+            ▶<span className="hidden sm:inline"> Mulai</span>
+          </PendingButton>
         </form>
       )}
       {canAct && t.status === "open" && t.plan_date <= today && !t.repeat_id && running !== t.id && (

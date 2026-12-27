@@ -32,7 +32,12 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
-    return [{ source: "/disc", destination: "/gaya-diri", permanent: true }];
+    return [
+      { source: "/disc", destination: "/gaya-diri", permanent: true },
+      // My Progress digabung ke Evaluasi, Pasar Koleksi menjadi Tukar Koleksi (13 & 14 Des 2026).
+      { source: "/progress", destination: "/evaluasi#progres", permanent: true },
+      { source: "/avatar/pasar", destination: "/avatar/tukar", permanent: true },
+    ];
   },
 };
 

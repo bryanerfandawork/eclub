@@ -913,7 +913,7 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Ajakan harian (bukan pengingat yang dibuat sendiri) hanya untuk yang sudah memakai fiturnya: contoh `ikhtiarUse()`, 14 hari terakhir. Yang belum pernah memakai hanya mendapat perkenalan 2 kali seminggu (`ikhtiar_kenal`, v0.67.1): `ikhtiarNever()` di server, jatah mingguan `kenalDue()` di HP (localStorage, jadi dihitung per HP).
 - Pertama memilih agama: `FaithPick` bertanya "Mau diingatkan?", lalu `saveFaith(faith, notif)` menyimpan keduanya sekaligus. Ditutup sebelum menjawab = belum ada yang tersimpan.
 - `notif_prefs.off` = jenis yang dimatikan. Jenis ditentukan dari `tag` di `kindOfTag()`. **Notifikasi HP baru: beri `tag` yang cocok dengan salah satu aturan di `src/lib/notif-kinds.ts`.** Tag yang tidak dikenal selalu dikirim (untuk kabar penting). Lonceng tidak terpengaruh.
-- Next SQL = 151.
+- Next SQL = 152 (151 dipakai v0.68.2).
 
 ## Tampilan sederhana di semua halaman (27 Des 2026, v0.68.0, tanpa SQL)
 - **Penjelasan tidak ditulis di bawah judul.** Pakai `<Info>` (`components/info.tsx`) di dalam judulnya, atau `<TitleInfo title>` untuk judul yang bisa turun baris. `PageHeader desc` otomatis menjadi tanda tanya.
@@ -922,3 +922,11 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - **Fitur harian baru = satu baris di kartu Rutinitas** (`section#kebiasaan`), bukan kartu baru. Hal yang menunggu keputusan masuk ke "perlu perhatian". Ajakan paket masuk ke variabel `offer` (hanya satu yang tampil).
 - Tombol fitur Hari ini (v0.68.1): 7 tombol pilihan member + Menu. **Fitur baru yang punya halaman sendiri: tambah satu baris di `ALL` pada `src/lib/today-menu.ts`** dengan tampilan yang boleh melihatnya (full, lite, simple). Pilihan ada di `user_metadata.today_menu`, dibaca dari token lewat `getMe()`, jadi HP lain ikut paling lambat saat tokennya diperbarui. Selalu disaring `menuFor()`.
 - Daftar tautan memakai `MenuRow` di dalam `card divide-y`. Tindakan yang jarang dipakai masuk `Popover` "⋯" atau `<details>`. "Cara kerjanya" selalu dilipat.
+
+## Pemeriksaan sebelum rilis (27 Des 2026, v0.68.2, SQL 151_rapikan_izin)
+- **Jangan pakai `redirect()` di `page.tsx` dalam `(app)`.** Karena ada `loading.tsx`, halaman dialirkan bertahap dan redirect server saat dibuka langsung membuat layar putih (React #310). Pakai `return <Go to="/tujuan" />`. Untuk alamat lama yang selalu pindah, pakai `redirects` di `next.config.ts`. `redirect()` di server action dan route handler tetap aman.
+- **Query yang bisa lebih dari 1.000 baris wajib lewat `pageAll()`** (`src/lib/page-all.ts`). Supabase memotong diam-diam di 1.000 baris, jadi totalnya salah tanpa error.
+- Cron pagi: `wa(untilSec)` membatasi waktu tiap kelompok kiriman. Tambahan kiriman baru harus memakai batas ini; Vercel menghentikan fungsi di 60 detik.
+- `status-suggest.ts`: kata penyangkalan ada di `NOT`, pengecualiannya di `NOT_OK`. `guessCategory()` mencocokkan kata utuh; kata kunci 3 huruf ke bawah harus persis.
+- Pesanan etalase online memberi tahu pemilik dan operator berperan kasir lewat `notifications` + `biz_outbox` tanpa WA.
+- Next SQL = 152.

@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { todayJakarta } from "./format";
+import { pageAll } from "./page-all";
 import { sendPushToSubs } from "./push";
 import { daysBetween, dueAmount, nextDue, type Debt } from "./debts";
 
@@ -21,16 +22,17 @@ function message(d: Debt, n: number): { title: string; body: string } | null {
 /** Pengingat tagihan & piutang (SQL 037) untuk jarak hari tertentu dari hari ini: lonceng + notifikasi HP. */
 export async function sendDebtReminders(admin: SupabaseClient, offsets: number[]) {
   const today = todayJakarta();
-  const { data, error } = await admin
+  const { rows: data, error } = await pageAll<Debt & { user_id: string }>((a, b) => admin
     .from("fin_assets")
     .select("id, user_id, side, kind, name, value, installment, tenor, paid_count, due_day, maturity_date, status, party_name")
     .eq("status", "active")
     .or("side.eq.debt,kind.eq.receivable")
     .or("due_day.not.is.null,maturity_date.not.is.null")
-    .limit(20000);
-  if (error || !data?.length) return { sent: 0, pushed: 0 };
+    .order("id")
+    .range(a, b));
+  if (error || !data.length) return { sent: 0, pushed: 0 };
   const due: { id: string; user_id: string; title: string; body: string }[] = [];
-  for (const r of data as (Debt & { user_id: string })[]) {
+  for (const r of data) {
     const d = { ...r, value: Number(r.value), installment: r.installment == null ? null : Number(r.installment) };
     const next = nextDue(d, today);
     if (!next) continue;

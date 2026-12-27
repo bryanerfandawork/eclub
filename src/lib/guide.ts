@@ -592,7 +592,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "pesanan", section: "bisnis", title: "Pesanan, pelanggan & laporan usaha", plan: "plus", href: "/bisnis/pesanan",
     summary: "Pesanan online, data pelanggan, dan omzet tersusun otomatis.",
-    steps: ["Pesanan dari toko online masuk ke Bisnisku › Pesanan dan WhatsApp Anda. Buka satu pesanan untuk melihat isi, catatan per barang, dan alamatnya.", "Ubah status: Baru, Diproses, Dikirim, Selesai. Saat selesai, pilih kantong uang masuk.", "Pelanggan tercatat sendiri dari Kasir dan pesanan. Urutkan dari belanja terbanyak atau paling sering, lalu sapa lewat WhatsApp.", "Bisnisku › Laporan: omzet, laba, produk terlaris, dan perbandingan dengan periode sebelumnya."],
+    steps: ["Pesanan dari toko online masuk ke Bisnisku › Pesanan dan WhatsApp Anda, dan HP Anda mendapat notifikasi. Buka satu pesanan untuk melihat isi, catatan per barang, dan alamatnya.", "Ubah status: Baru, Diproses, Dikirim, Selesai. Saat selesai, pilih kantong uang masuk.", "Pelanggan tercatat sendiri dari Kasir dan pesanan. Urutkan dari belanja terbanyak atau paling sering, lalu sapa lewat WhatsApp.", "Bisnisku › Laporan: omzet, laba, produk terlaris, dan perbandingan dengan periode sebelumnya."],
     kw: "pesanan order pelanggan customer omzet laporan usaha status dikirim diproses alamat produk terlaris",
   },
   {

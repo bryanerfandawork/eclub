@@ -11,6 +11,7 @@ import { CATEGORIES, catList, type Book } from "./finance";
 import { parseAmount, parseMany, sanitize } from "./fin-parse";
 import type { Pocket } from "./pockets";
 import { rupiah, todayJakarta } from "./format";
+import { waCreditCost } from "./pro-ai";
 import { isPending } from "./checklist";
 import { notifyAcc } from "./team-notify";
 
@@ -34,7 +35,7 @@ export function waWebhookUrl(): string | null {
   return k ? `${SITE()}/api/wa/masuk?k=${k}` : null;
 }
 
-export const WA_HELP = `Cara mencatat lewat WhatsApp ✍️
+const help = (paid: boolean) => `Cara mencatat lewat WhatsApp ✍️
 
 💸 *Keuangan*:
 catat jualan 350rb, bensin 20rb, makan siang 25rb
@@ -56,11 +57,12 @@ syukur: anak sehat, ada pelanggan baru
 🚫 Tidak ada transaksi hari ini:
 nihil
 
+🔔 *Pengingat*:
+ingatkan internet tiap tanggal 5 350rb
+
 ☀️ Ringkasan pagi: balas *stop pagi* untuk berhenti, *mulai pagi* untuk menyalakan lagi.
 
-💳 Setiap pesan memakai Kredit AI Pro (menu & stop pagi gratis).
-
-Ketik *menu* untuk melihat panduan ini lagi.
+${paid ? "💳 Setiap pesan memakai Kredit AI Pro (menu & stop pagi gratis).\n\n" : ""}Ketik *menu* untuk melihat panduan ini lagi.
 Panduan lengkap: https://www.eclub.co.id/panduan-wa`;
 
 type Admin = SupabaseClient;
@@ -115,7 +117,10 @@ export async function handleWaMessage(admin: Admin, who: Who, raw: string): Prom
   const low = text.toLowerCase();
   const name = first(who.name);
   if (!isWaCommand(text)) return null;
-  if (/^menu\b/i.test(low)) return `Halo ${name} 👋\n\n${WA_HELP}`;
+  if (/^menu\b/i.test(low)) {
+    const { data } = await admin.from("app_settings").select("value").eq("key", "wa_credit_cost").maybeSingle();
+    return `Halo ${name} 👋\n\n${help(waCreditCost({ wa_credit_cost: data?.value }) > 0)}`;
+  }
   if (/^(stop|mulai) pagi\b/i.test(low)) {
     const on = /^mulai/i.test(low);
     await admin.from("profiles").update({ wa_daily: on }).eq("id", who.id);
@@ -234,6 +239,24 @@ export async function openItems(admin: Admin, uid: string): Promise<OpenItem[]> 
 const daysAgo = (d: string) => Math.max(1, Math.round((Date.parse(todayJakarta()) - Date.parse(d)) / 86_400_000));
 const itemLine = (x: OpenItem, i: number) => `${i + 1}. ${x.late ? "⚠️ " : ""}${short(x.title, 55)}${x.ws ? ` _(${short(x.ws, 20)})_` : ""}${x.late ? ` _terlewat ${daysAgo(x.date)} hari_` : ""}`;
 
+const FILLER = new Set(["yang", "yg", "tugas", "rencana", "sudah", "udah", "sdh", "dan", "di", "ke", "untuk", "itu", "ini", "tadi", "ya"]);
+const words = (t: string) => t.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w && !FILLER.has(w));
+
+/** Cari pekerjaan dari kata kuncinya: judul yang sama persis, lalu potongan judul, lalu semua katanya ada walau urutannya berbeda. */
+export function findItems(open: OpenItem[], q: string): OpenItem[] {
+  const low = q.toLowerCase().trim();
+  const same = open.filter((x) => x.title.toLowerCase() === low);
+  if (same.length) return same.slice(0, 1);
+  const part = open.filter((x) => x.title.toLowerCase().includes(low));
+  if (part.length) return part;
+  const need = words(q);
+  if (!need.length) return [];
+  return open.filter((x) => {
+    const have = words(x.title);
+    return need.every((w) => have.some((h) => h === w || (w.length >= 4 && h.startsWith(w))));
+  });
+}
+
 async function selesai(admin: Admin, who: Who, body: string): Promise<string> {
   const open = await openItems(admin, who.id);
   if (!open.length) return "Semua rencana sudah beres 🎉 Mau tambah? Balas *rencana: ...*";
@@ -243,7 +266,12 @@ async function selesai(admin: Admin, who: Who, body: string): Promise<string> {
   let pick: OpenItem[] = [];
   if (/^semua$/.test(q)) pick = open;
   else if (/^[\d\s,]+$/.test(q)) pick = [...new Set(q.split(/[\s,]+/).map(Number))].map((n) => open[n - 1]).filter(Boolean);
-  else pick = open.filter((p) => p.title.toLowerCase().includes(q)).slice(0, 1);
+  else {
+    const hit = findItems(open, q);
+    // Lebih dari satu yang cocok: ditanya dulu, jangan sampai yang keliru ditandai selesai.
+    if (hit.length > 1) return `Ada ${hit.length} yang mirip "${short(body, 30)}". Yang mana?\n${hit.map((x) => itemLine(x, open.indexOf(x))).join("\n")}\n\nBalas *selesai* + nomornya, contoh: *selesai ${open.indexOf(hit[0]) + 1}*.`;
+    pick = hit;
+  }
   if (!pick.length) return `Tidak ketemu "${short(body, 30)}". Yang belum selesai:\n${list()}`;
   const done: string[] = [];
   const waiting: string[] = [];
@@ -297,13 +325,17 @@ async function selesai(admin: Admin, who: Who, body: string): Promise<string> {
     if (t.notify?.length)
       await admin.from("notifications").insert([...new Set(t.notify)].map((user_id) => ({ user_id, title: `✅ Tugas selesai · ${t.ws ?? "Aktivitas"}`, body: `${first(who.name)}: ${t.title} (lewat WhatsApp)`, url: `/tim/${t.wsId}/tugas/${t.id}` })));
   }
-  const left = open.length - done.length - waiting.length;
+  // Nomor urut bergeser setiap ada yang selesai, jadi daftar terbaru selalu ikut dikirim. Tanpa ini "selesai 2"
+  // sesudah "selesai 1" menandai pekerjaan yang keliru.
+  const rest = done.length || waiting.length ? await openItems(admin, who.id) : [];
+  const left = rest.length;
   return [
     waiting.length ? `🟡 Diajukan ke atasan untuk di-ACC: ${waiting.map((t) => short(t, 40)).join(", ")}. Nanti Anda dikabari hasilnya.` : "",
     done.length ? `✅ Selesai: ${done.map((t) => short(t, 40)).join(", ")}.${left ? ` Tinggal ${left} lagi.` : " Semua beres, hebat! 🎉"}` : "",
     needList.length ? `☑ ${needList.map((t) => short(t.title, 40)).join(", ")} masih punya checklist yang belum dicentang. Centang di aplikasi, lalu tekan Pekerjaan Selesai: ${SITE()}/tim/${needList[0].wsId}/tugas/${needList[0].id}#checklist` : "",
     needProof.length ? `📷 ${needProof.map((t) => short(t.title, 40)).join(", ")} wajib bukti (foto/link/catatan). Isi buktinya di aplikasi, nanti otomatis tercentang: ${SITE()}/tim/${needProof[0].wsId}/tugas/${needProof[0].taskId}?bukti=${needProof[0].id}#poin-${needProof[0].id}` : "",
     needApp.length ? `📝 ${needApp.map((t) => short(t.title, 40)).join(", ")}: tekan *Pekerjaan Selesai* di aplikasi lalu isi catatan, bukti & uang: ${SITE()}/tim/${needApp[0].wsId}/tugas/${needApp[0].id}?selesai=1#selesai` : "",
+    rest.length ? `Daftar terbaru (nomornya sudah berubah):\n${rest.map(itemLine).join("\n")}` : "",
     full.length ? `☑ Semua poin ${full.map((t) => short(t.title.replace(/^☑ .*\((.*)\)$/, "$1"), 40)).join(", ")} sudah dicentang. Yang mengerjakan tinggal tekan *Pekerjaan Selesai* di aplikasi: ${SITE()}/tim/${full[0].wsId}/tugas/${full[0].taskId}?selesai=1#selesai` : "",
   ].filter(Boolean).join("\n\n") || "Maaf, belum berhasil ditandai. Coba lagi ya.";
 }
@@ -385,6 +417,8 @@ async function kebiasaan(admin: Admin, who: Who, body: string): Promise<string> 
 }
 
 async function nihil(admin: Admin, who: Who): Promise<string> {
+  const { count } = await admin.from("fin_transactions").select("id", { count: "exact", head: true }).eq("user_id", who.id).eq("tx_date", todayJakarta());
+  if (count) return `Hari ini sudah ada ${count} transaksi yang tercatat, jadi laporan keuangan hari ini sudah terisi 👍`;
   const { error } = await admin.from("fin_checks").upsert({ user_id: who.id, check_date: todayJakarta() }, { onConflict: "user_id,check_date", ignoreDuplicates: true });
   if (error) return "Maaf, belum tersimpan. Coba lagi ya.";
   return "👍 Dicatat: hari ini tanpa transaksi. Laporan keuangan harian Anda tetap lengkap.";

@@ -5,6 +5,17 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.68.2 - 2026-12-27
+- Pemeriksaan sebelum rilis (Ridha). SQL `151_rapikan_izin.sql`.
+- `redirect()` di halaman `(app)` diganti `<Go to>` (`src/components/go.tsx`): redirect server di halaman yang dialirkan bertahap membuat layar putih saat dibuka langsung. `/progress` dan `/avatar/pasar` dialihkan di `next.config.ts`.
+- `AppCrash` memuat ulang sekali untuk error perangkaian halaman (`isPaintError`).
+- Pesanan etalase online: lonceng + push ke pemilik dan kasir (pemicu `shop_order_online_notify`).
+- SQL 151 juga: `ws_acc_remind()` hanya untuk jadwal otomatis, izin `networth_snapshots`, member membaca pendaftaran event miliknya (CV Saya).
+- `pageAll()` untuk data lebih dari 1.000 baris: laporan toko, pelanggan push, pengingat utang, laporan gaji, cron pagi.
+- Cron pagi berhenti mengirim salam lebih awal supaya pengingat acara dan mentoring tetap terkirim sebelum batas 60 detik.
+- Asisten WhatsApp: daftar baru setelah `selesai`, pencarian kata kunci, "Yang mana?" bila mirip, `nihil` tidak menyangkal transaksi yang sudah ada, satu nomor untuk beberapa akun memilih akun yang punya asisten.
+- `status-suggest.ts` mengenali penyangkalan, rencana, dan harapan; angka seperti 1.500.000 tidak terpotong. `guessCategory` mencocokkan kata utuh.
+
 ## 0.68.1 - 2026-12-27
 - Tombol fitur di Hari ini: 7 tombol + Menu, dan member memilih sendiri 7 tombolnya (Ridha, semua paket, tanpa SQL). Daftar di `src/lib/today-menu.ts`, pilihan disimpan di `user_metadata.today_menu`.
 - Urutan tidak lagi berubah sendiri mengikuti kebiasaan membuka menu.

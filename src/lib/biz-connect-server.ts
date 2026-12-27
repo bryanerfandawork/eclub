@@ -1,4 +1,5 @@
 import "server-only";
+import { pageAll } from "./page-all";
 import { cache } from "react";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
@@ -59,9 +60,9 @@ export async function getTaskProduction(taskId: string): Promise<Production | nu
 export async function ytdRevenue(shopId: string, year: string): Promise<number> {
   if (isDemoMode) return 0;
   const supabase = await createClient();
-  const { data, error } = await supabase.from("shop_orders").select("total").eq("shop_id", shopId).eq("status", "done").gte("done_at", `${year}-01-01T00:00:00+07:00`).limit(20000);
+  const { rows, error } = await pageAll<{ total: number }>((a, b) => supabase.from("shop_orders").select("total").eq("shop_id", shopId).eq("status", "done").gte("done_at", `${year}-01-01T00:00:00+07:00`).order("id").range(a, b));
   if (error) return 0;
-  return (data ?? []).reduce((s, r) => s + (Number(r.total) || 0), 0);
+  return rows.reduce((s, r) => s + (Number(r.total) || 0), 0);
 }
 
 /** Buku usaha milik sendiri yang terhubung ke bisnis (+ buku kantong utama) ikut status "hanya dikelola" → tidak masuk kekayaan bersih. */
