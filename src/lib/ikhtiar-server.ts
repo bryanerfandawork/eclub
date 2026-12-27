@@ -63,6 +63,13 @@ export async function ikhtiarUse(uid: string, sameSession: (at: string) => boole
   return { used: rows.length > 0, done: rows.some((r) => r.day === todayJakarta() && sameSession(r.created_at)) };
 }
 
+/** Belum pernah mencatat bacaan, amalan, atau hitungan apa pun. Ragu (gagal membaca) = dianggap pernah, supaya tidak mengganggu. */
+export async function ikhtiarNever(uid: string): Promise<boolean> {
+  const db = await createClient();
+  const r = await Promise.all((["amalan_logs", "ikhtiar_amalan_logs", "ikhtiar_sessions"] as const).map((t) => db.from(t).select("*", { count: "exact", head: true }).eq("user_id", uid)));
+  return r.every((x) => !x.error && x.count === 0);
+}
+
 const SES = "id, set_key, slot, day, steps, status, updated_at";
 
 export const getIkhtiar = cache(async (): Promise<IkhtiarState> => {

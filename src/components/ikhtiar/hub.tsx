@@ -50,6 +50,8 @@ export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat,
   const [tabNow, setTabState] = useState<HubTab>(firstTab);
   const [faith, setFaith] = useState<Faith>(all.faith ?? "umum");
   const [chosen, setChosen] = useState(!!all.faith);
+  /** Baru menjawab "ya, ingatkan", tetapi notifikasi HP belum menyala di akun ini. */
+  const [askPhone, setAskPhone] = useState(false);
   // Al-Qur'an hanya untuk Islam, dan bisa disembunyikan admin.
   const withQuran = !!quran && faith === "islam";
   const tabs = TABS.filter((t) => t.key !== "quran" || withQuran);
@@ -73,7 +75,7 @@ export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat,
       const r = await saveFaith(f).catch(() => null);
       if (!r?.ok) toast(r?.error ?? "Koneksi terputus. Coba lagi.", "error");
       else {
-        if (f === "islam" && all.faith !== "islam") toast("Pengingat sholat menyala 🔔 Atur di bagian Pengingat.");
+        if (r.pray) toast("Pengingat sholat menyala 🔔 Atur di bagian Pengingat.");
         router.refresh();
       }
     });
@@ -142,7 +144,13 @@ export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat,
       <div className="space-y-5">
         <PageHeader eyebrow="Taman Tumbuh" title="Ikhtiar Langit" desc="Usaha jalan, doa juga jalan. Doa, amalan, dan kalimat baik untuk menemani usahamu." />
         <section className="card max-w-xl p-5 lg:p-6">
-          <FaithPick onPick={changeFaith} />
+          <FaithPick
+            onDone={(f, notif) => {
+              setFaith(f);
+              setAskPhone(notif && !all.push);
+              setChosen(true);
+            }}
+          />
         </section>
       </div>
     );
@@ -166,6 +174,11 @@ export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat,
         </label>
         <span className="text-xs text-muted">🔒 Tidak terlihat anggota lain.</span>
       </div>
+      {askPhone && (
+        <Link href="/aktifkan-notifikasi?next=/amalan" className="block rounded-2xl border border-gold/50 bg-gold-soft/50 px-4 py-3 text-sm font-semibold text-heading">
+          🔔 Satu langkah lagi: nyalakan notifikasi HP supaya pengingat bisa masuk ›
+        </Link>
+      )}
       {st.share !== undefined && <ShareAsk faith={faith} chosen={!!all.faith} share={st.share} />}
 
       <div className={`grid gap-1 rounded-2xl bg-white p-1 ring-1 ring-line ${withQuran ? "grid-cols-5" : "grid-cols-4"}`} role="tablist" aria-label="Bagian Ikhtiar Langit">

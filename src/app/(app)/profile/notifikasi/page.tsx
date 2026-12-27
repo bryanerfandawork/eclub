@@ -14,7 +14,7 @@ export const metadata = { title: "Pilih notifikasi" };
 /** Semua tombol notifikasi di satu tempat (Ridha, 27 Des 2026). Semua paket. */
 export default async function NotifPage() {
   const [off, ik, vapid] = await Promise.all([getNotifOff(), getIkhtiar(), isDemoMode ? null : getVapidPublicKey()]);
-  // Yang belum pernah memilih atau memakai Ikhtiar Langit tidak perlu melihat bagiannya.
+  // Yang belum pernah memilih atau memakai Ikhtiar Langit hanya melihat tombol perkenalannya.
   const pakai = !!ik.faith || ik.prayOn || ik.sessions.length > 0 || ik.reminders.length > 0;
   const sholat = ik.faith === "islam" || (!ik.faith && ik.prayOn);
   return (
@@ -27,6 +27,11 @@ export default async function NotifPage() {
       <section className="card px-5 py-2 lg:px-6">
         <NotifSwitches kinds={GENERAL_KINDS} off={off ?? []} />
       </section>
+      {!pakai && (
+        <section className="card mt-5 px-5 py-2 lg:px-6">
+          <NotifSwitches kinds={["ikhtiar_kenal"]} off={off ?? []} />
+        </section>
+      )}
       {pakai && (
         <section className="card mt-5 px-5 pt-5 pb-2 lg:px-6">
           <h2 className="font-bold text-heading">Ikhtiar Langit</h2>

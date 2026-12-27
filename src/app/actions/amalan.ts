@@ -7,7 +7,7 @@ import { getMe } from "@/lib/me";
 import { hourWib, todayJakarta } from "@/lib/format";
 import { claimAmalanPoints, getAmalanState } from "@/lib/amalan-server";
 import { addDzikirToChallenge } from "./challenge";
-import { getIkhtiar, ikhtiarUse } from "@/lib/ikhtiar-server";
+import { getIkhtiar, ikhtiarNever, ikhtiarUse } from "@/lib/ikhtiar-server";
 import { getNotifOff } from "@/lib/notif-server";
 import { inFaith, ownIn, rib, setTitle, sum } from "@/lib/ikhtiar";
 import { clock, currentPrayer } from "@/lib/prayer";
@@ -61,7 +61,7 @@ export async function saveAmalan(input: { kind: AmalanKind; item: string; label:
   return { ok: true, saved: true, points, left: st.full || st.limit === null ? null : Math.max(0, st.limit - n) };
 }
 
-export type AmalanReminder = { show: boolean; /** Jenis yang bisa dimatikan langsung dari pop-up. */ kind?: "sholat" | "ikhtiar_sapa" | "ikhtiar_lanjut"; /** Kunci "sudah ditutup" di HP. */ key?: string; title?: string; body?: string; url?: string; cta?: string };
+export type AmalanReminder = { show: boolean; /** Jenis yang bisa dimatikan langsung dari pop-up. */ kind?: "sholat" | "ikhtiar_kenal" | "ikhtiar_sapa" | "ikhtiar_lanjut"; /** Kunci "sudah ditutup" di HP. */ key?: string; title?: string; body?: string; url?: string; cta?: string };
 
 const SLOT_NAME = { subuh: "Subuh", dzuhur: "Dzuhur", ashar: "Ashar", maghrib: "Maghrib", isya: "Isya" } as const;
 
@@ -69,10 +69,11 @@ const SLOT_NAME = { subuh: "Subuh", dzuhur: "Dzuhur", ashar: "Ashar", maghrib: "
  * Pop-up kecil Ikhtiar Langit, satu saja yang paling penting:
  * 1. baru masuk waktu sholat (bila pengingat sholat dinyalakan), 2. hitungan yang belum selesai,
  * 3. sapaan pagi 04-10 / sore 15-17 (WIB) bila sesi itu belum diisi. Hanya untuk yang memakainya 14 hari terakhir,
- *    jadi member yang belum pernah membuka Ikhtiar Langit tidak pernah disapa (Ridha, 27 Des 2026).
- * Nomor 2 dan 3 bisa dimatikan member (SQL 150), nomor 1 lewat tombol pengingat sholat.
+ * 4. perkenalan untuk yang belum memilih agama dan belum pernah memakainya, 2 kali seminggu (Ridha, 27 Des 2026).
+ *    Jatah mingguannya dihitung di HP: kenal = jatahnya masih ada. Akun baru disapa mulai hari ketiga, sesudah tur awal.
+ * Nomor 2 sampai 4 bisa dimatikan member (SQL 150), nomor 1 lewat tombol pengingat sholat.
  */
-export async function amalanReminder(): Promise<AmalanReminder> {
+export async function amalanReminder(kenal = false): Promise<AmalanReminder> {
   if (isDemoMode) return { show: false };
   const { user } = await getMe();
   if (!user) return { show: false };
@@ -90,6 +91,9 @@ export async function amalanReminder(): Promise<AmalanReminder> {
     return { show: true, kind: "ikhtiar_lanjut", key: `lanjut_${half.id.slice(0, 8)}`, title: `⏳ Sisa ${rib(n - c)} lagi`, body: `${title.length > 60 ? `${title.slice(0, 59)}…` : title}: sudah ${rib(c)} dari ${rib(n)}. Hitungannya masih tersimpan.`, url: `/amalan?buka=${encodeURIComponent(half.set_key)}`, cta: "Lanjutkan" };
   }
   const h = hourWib();
+  // Hanya bila tombol matikannya sudah bisa dipakai (off terbaca). Isinya netral karena agamanya belum diketahui.
+  if (kenal && !st.faith && !st.prayOn && st.ready && off && !off.includes("ikhtiar_kenal") && h >= 7 && h < 21 && Date.parse(user.created_at ?? "") < Date.now() - 2 * 86_400_000 && (await ikhtiarNever(user.id)))
+    return { show: true, kind: "ikhtiar_kenal", key: "kenal", title: "🤲 Sudah kenal Ikhtiar Langit?", body: "Usaha jalan, doa juga jalan. Pilih bacaan yang cocok untuk Anda, cuma 2 menit.", url: "/amalan", cta: "Coba lihat" };
   const session = h >= 4 && h < 11 ? "pagi" : h >= 15 && h < 18 ? "sore" : null;
   if (!session || !st.ready || off?.includes("ikhtiar_sapa")) return { show: false };
   const supabase = await createClient();

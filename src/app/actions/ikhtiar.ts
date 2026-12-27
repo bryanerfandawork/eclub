@@ -6,12 +6,14 @@ import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/me";
 import { todayJakarta } from "@/lib/format";
 import { claimAmalanPoints } from "@/lib/amalan-server";
+import { getNotifOff } from "@/lib/notif-server";
+import { IKHTIAR_KINDS } from "@/lib/notif-kinds";
 import { getFaith, getIkhtiarLimits } from "@/lib/ikhtiar-server";
 import { MAX_COUNT, chainOf, cleanSteps, inFaith, isDzikir, ownIn, isFaith, isFreeSet, setTitle, sum, type Faith, type OwnItem, type Step } from "@/lib/ikhtiar";
 import type { PrayerKey } from "@/lib/prayer";
 import { addDzikirToChallenge } from "./challenge";
 
-export type IkhtiarResult = { ok: boolean; error?: string; points?: number; id?: string; /** Jam server saat tersimpan. */ at?: string };
+export type IkhtiarResult = { ok: boolean; error?: string; points?: number; id?: string; /** Jam server saat tersimpan. */ at?: string; /** Pengingat sholat ikut dinyalakan. */ pray?: boolean; /** Agama tersimpan, tetapi pilihan notifikasinya belum. */ notifFailed?: boolean };
 const DEMO: IkhtiarResult = { ok: true };
 const OUT: IkhtiarResult = { ok: false, error: "Sesi berakhir. Silakan masuk lagi." };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -23,18 +25,32 @@ async function ctx() {
   return user ? { uid: user.id, db: await createClient() } : null;
 }
 
-export async function saveFaith(faith: Faith): Promise<IkhtiarResult> {
+/**
+ * Simpan agama. notif = jawaban "Mau diingatkan?" saat pertama kali memilih (Ridha, 27 Des 2026):
+ * ya = pengingat sholat (Islam) dan ajakan menyala, tidak = semuanya mati.
+ */
+export async function saveFaith(faith: Faith, notif?: boolean): Promise<IkhtiarResult> {
   if (isDemoMode) return DEMO;
   if (!isFaith(faith)) return { ok: false, error: "Pilihan tidak dikenal." };
   const c = await ctx();
   if (!c) return OUT;
   // Pengingat sholat hanya dikirim untuk Islam (disaring saat mengirim), jadi pilihannya tidak perlu dimatikan saat pindah.
   // Baru memilih Islam = langsung menyala, supaya tidak diam-diam mati (Ridha, 26 Des 2026). Bisa dimatikan kapan saja.
-  const on = faith === "islam" && (await getFaith()) !== "islam";
-  const { error } = await c.db.from("ikhtiar_prefs").upsert({ user_id: c.uid, faith, ...(on ? { pray_on: true } : {}), updated_at: new Date().toISOString() });
+  // Yang sudah menjawab "tidak usah diingatkan" tidak dinyalakan lagi saat berganti agama.
+  const off = await getNotifOff();
+  const on = faith === "islam" && (notif ?? ((await getFaith()) !== "islam" && !off?.includes("ikhtiar_sapa")));
+  const { error } = await c.db.from("ikhtiar_prefs").upsert({ user_id: c.uid, faith, ...(on ? { pray_on: true } : notif === false ? { pray_on: false } : {}), updated_at: new Date().toISOString() });
   if (error) return fail(error.message);
+  let notifFailed = false;
+  if (notif !== undefined) {
+    const rest = (off ?? []).filter((k) => !IKHTIAR_KINDS.includes(k));
+    const next = notif ? rest : [...rest, ...IKHTIAR_KINDS];
+    // Belum ada yang dimatikan dan dijawab ya = sudah sesuai, tidak perlu menulis.
+    if (!off) notifFailed = !notif;
+    else if (next.length !== off.length) notifFailed = !!(await c.db.from("notif_prefs").upsert({ user_id: c.uid, off: next, updated_at: new Date().toISOString() })).error;
+  }
   revalidatePath("/", "layout");
-  return { ok: true };
+  return { ok: true, pray: on, notifFailed };
 }
 
 /**

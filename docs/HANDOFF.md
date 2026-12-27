@@ -910,6 +910,7 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 ## Personalisasi & pilihan notifikasi (27 Des 2026, v0.67.0, SQL 150_pilihan_notifikasi)
 - **Agama belum dipilih (`getFaith()` = null) tidak boleh dianggap Islam di tampilan.** Minta pilih dulu (`components/ikhtiar/faith-pick.tsx`) atau pakai isi yang netral. `getHajatCtx().chosen` = sudah memilih. Pengingat sholat yang dinyalakan sendiri sebelum memilih tetap dikirim.
 - Fitur baru yang khas satu agama atau jenis kelamin: periksa `getFaith()` dan `getAvatarState().gender` (jenis kelamin Profil; `avatar.gender` hanya tampilan avatar). Kosong = jangan ditampilkan.
-- Ajakan (bukan pengingat yang dibuat sendiri) hanya untuk yang sudah memakai fiturnya: contoh `ikhtiarUse()`, 14 hari terakhir.
+- Ajakan harian (bukan pengingat yang dibuat sendiri) hanya untuk yang sudah memakai fiturnya: contoh `ikhtiarUse()`, 14 hari terakhir. Yang belum pernah memakai hanya mendapat perkenalan 2 kali seminggu (`ikhtiar_kenal`, v0.67.1): `ikhtiarNever()` di server, jatah mingguan `kenalDue()` di HP (localStorage, jadi dihitung per HP).
+- Pertama memilih agama: `FaithPick` bertanya "Mau diingatkan?", lalu `saveFaith(faith, notif)` menyimpan keduanya sekaligus. Ditutup sebelum menjawab = belum ada yang tersimpan.
 - `notif_prefs.off` = jenis yang dimatikan. Jenis ditentukan dari `tag` di `kindOfTag()`. **Notifikasi HP baru: beri `tag` yang cocok dengan salah satu aturan di `src/lib/notif-kinds.ts`.** Tag yang tidak dikenal selalu dikirim (untuk kabar penting). Lonceng tidak terpengaruh.
 - Next SQL = 151.

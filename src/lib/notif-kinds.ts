@@ -11,14 +11,18 @@ export const NOTIF_KINDS = {
   uang: { emoji: "💰", label: "Tagihan & keuangan", desc: "Tagihan, piutang, dan deposito yang jatuh tempo." },
   bisnis: { emoji: "🏪", label: "Bisnisku", desc: "Stok menipis, pesanan, produksi, dan shift." },
   kabar: { emoji: "📣", label: "Kabar & promo EClub", desc: "Pengumuman, fitur baru, dan penawaran." },
+  ikhtiar_kenal: { emoji: "🤲", label: "Kenalan Ikhtiar Langit", desc: "Pop-up kecil, paling banyak 2 kali seminggu, sampai Anda mencobanya." },
   ikhtiar_sapa: { emoji: "🌤️", label: "Ajakan pagi & sore", desc: "Pop-up kecil di dalam aplikasi." },
   ikhtiar_lanjut: { emoji: "⏳", label: "Hitungan belum selesai", desc: "Diingatkan sekali sehari, paling lama 3 hari." },
 } as const;
 export type NotifKind = keyof typeof NOTIF_KINDS;
 export const isNotifKind = (v: unknown): v is NotifKind => typeof v === "string" && Object.hasOwn(NOTIF_KINDS, v);
 
-/** Yang tampil di Profil › Pilih notifikasi. Dua jenis ikhtiar punya bagiannya sendiri. */
+/** Yang tampil di Profil › Pilih notifikasi. Jenis ikhtiar punya bagiannya sendiri. */
 export const GENERAL_KINDS: NotifKind[] = ["pagi", "malam", "tantangan", "tim", "acara", "uang", "bisnis", "kabar"];
+
+/** Dijawab sekaligus lewat "Mau diingatkan?" sesudah memilih agama. */
+export const IKHTIAR_KINDS: NotifKind[] = ["ikhtiar_kenal", "ikhtiar_sapa", "ikhtiar_lanjut"];
 
 const RULES: [RegExp, NotifKind][] = [
   [/^(morning|journey-month|winback)$/, "pagi"],
