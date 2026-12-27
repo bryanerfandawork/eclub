@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { HelpCircle, X } from "lucide-react";
+import { Info } from "@/components/info";
 
 export type AdventureTab = { key: string; label: string; emoji: string; help: string; content: ReactNode; alias?: string[] };
 
@@ -12,7 +12,6 @@ export type AdventureTab = { key: string; label: string; emoji: string; help: st
  */
 export function AdventureTabs({ tabs }: { tabs: AdventureTab[] }) {
   const [on, setOn] = useState(tabs[0]?.key ?? "");
-  const [help, setHelp] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const open = () => {
@@ -39,28 +38,15 @@ export function AdventureTabs({ tabs }: { tabs: AdventureTab[] }) {
               type="button"
               role="tab"
               aria-selected={t.key === on}
-              onClick={() => {
-                setOn(t.key);
-                setHelp(false);
-              }}
+              onClick={() => setOn(t.key)}
               className={`shrink-0 grow rounded-full px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition ${t.key === on ? "bg-brand text-white shadow-soft" : "bg-card text-heading ring-1 ring-line hover:bg-paper"}`}
             >
               {t.emoji} {t.label}
             </button>
           ))}
         </div>
-        <button type="button" onClick={() => setHelp((h) => !h)} aria-label={`Apa itu ${cur.label}?`} className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-card text-brand ring-1 ring-line hover:bg-paper">
-          {help ? <X className="h-4 w-4" /> : <HelpCircle className="h-4 w-4" />}
-        </button>
+        <Info key={cur.key} title={`${cur.emoji} ${cur.label}`} className="!h-8 !w-8">{cur.help}</Info>
       </div>
-      {help && (
-        <p className="mt-2 rounded-2xl bg-gold-soft/60 px-4 py-3 text-sm leading-relaxed text-heading">
-          <b>
-            {cur.emoji} {cur.label}:
-          </b>{" "}
-          {cur.help}
-        </p>
-      )}
       <div className="mt-2">
         {tabs.map((t) => (
           <div key={t.key} role="tabpanel" hidden={t.key !== on}>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
@@ -157,8 +158,7 @@ export function Amalanku({ st, ctx: c0, saran, faith, own, list, reminders, allo
       )}
 
       <section>
-        <h2 className="text-lg font-bold text-heading">Punya hajat apa?</h2>
-        <p className="text-sm text-muted">Pilih satu. Doa, amalan, waktu, dan jumlahnya langsung muncul.</p>
+        <h2 className="text-lg font-bold text-heading">Punya hajat apa?<Info>Pilih satu. Doa, amalan, waktu, dan jumlahnya langsung muncul.</Info></h2>
         {saran.length > 0 && (
           <ul className="mt-3 space-y-2">
             {saran.map((s) => {
@@ -338,9 +338,7 @@ function Racik({ ai, ctx }: { ai: RacikAccess; ctx: HajatCtx }) {
   return (
     <div className="card mt-3 p-5">
       <h3 className="flex items-center gap-2 font-bold text-heading">
-        <Sparkles className="h-4 w-4 text-brand" /> Ceritakan hajatmu
-      </h3>
-      <p className="mt-0.5 text-sm text-muted">AI memilihkan dari daftar doa dan amalan bersumber di sini. 1 kredit AI. Ceritanya tidak disimpan.</p>
+        <Sparkles className="h-4 w-4 text-brand" /> Ceritakan hajatmu<Info>AI memilihkan dari daftar doa dan amalan bersumber di sini. 1 kredit AI. Ceritanya tidak disimpan.</Info></h3>
       <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={600} placeholder="Misalnya: usahaku sepi dua bulan, sewa ruko jatuh tempo, dan aku susah tidur." aria-label="Cerita hajatmu" className="input mt-3 min-h-24" />
       <button type="button" data-no-busy disabled={busy || text.trim().length < 10} onClick={ask} className="btn-ghost mt-2 w-full disabled:opacity-50">
         {busy && !res ? "Menyusun…" : "Susunkan amalanku"}
@@ -399,8 +397,7 @@ function Rutin({ faith, day, mine, add, remind }: { faith: Faith; day: string; m
   const show = all ? l : l.filter((d) => !d.hijri).slice(0, 7);
   return (
     <section>
-      <h2 className="text-lg font-bold text-heading">{faith === "islam" ? "Amalan sunnah" : faith === "umum" ? "Latihan rutin" : `Amalan rutin ${FAITHS[faith]}`}</h2>
-      <p className="text-sm text-muted">Waktu, jumlah, cara, dan sumbernya. Pilih yang sanggup kamu jaga.</p>
+      <h2 className="text-lg font-bold text-heading">{faith === "islam" ? "Amalan sunnah" : faith === "umum" ? "Latihan rutin" : `Amalan rutin ${FAITHS[faith]}`}<Info>Waktu, jumlah, cara, dan sumbernya. Pilih yang sanggup kamu jaga.</Info></h2>
       {soon && (
         <p className="mt-3 rounded-2xl bg-brand/5 px-4 py-3 text-sm text-heading">
           {soon.d.emoji} Terdekat: <b>{soon.d.name}</b>, {hariOf(soon.on!, day).toLowerCase()}

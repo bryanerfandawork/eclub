@@ -1,6 +1,6 @@
-import Link from "next/link";
-import { ArrowRight, Repeat } from "lucide-react";
-import { PageHeader } from "@/components/ui";
+import { Info } from "@/components/info";
+
+import { MenuRow, PageHeader } from "@/components/ui";
 import { todayJakarta } from "@/lib/format";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
@@ -42,8 +42,7 @@ export default async function SyukurPage() {
       <div className="grid gap-5 lg:grid-cols-5 lg:gap-6">
         <div className="space-y-5 lg:col-span-3">
         <section id="isi-syukur" className="card scroll-mt-24 p-5 lg:p-6">
-          <h2 className="font-bold text-heading">Jurnal syukur hari ini</h2>
-          <p className="mt-0.5 mb-4 text-xs text-muted">Riset psikologi positif: menulis 3 hal yang disyukuri secara rutin membantu suasana hati dan optimisme.</p>
+          <h2 className="font-bold text-heading">Jurnal syukur hari ini<Info>Riset psikologi positif: menulis 3 hal yang disyukuri secara rutin membantu suasana hati dan optimisme.</Info></h2>
           <GratitudeForm items={todayEntry?.items ?? []} mood={todayEntry?.mood ?? null} />
         </section>
         {todayEntry && (
@@ -53,22 +52,10 @@ export default async function SyukurPage() {
         )}
         </div>
         <aside className="space-y-5 lg:col-span-2">
-          <Link href="/today" className="card flex items-center gap-3 p-5 hover:shadow-lift">
-            <Repeat className="h-5 w-5 shrink-0 text-gold" />
-            <span className="min-w-0 flex-1 text-sm">
-              <span className="block font-semibold text-heading">Kebiasaan & rencana aksi</span>
-              <span className="block text-muted">Sekarang dicentang di halaman Hari ini.</span>
-            </span>
-            <ArrowRight className="h-4 w-4 text-muted" />
-          </Link>
-          <Link href="/diary" className="card flex items-center gap-3 p-5 hover:shadow-lift">
-            <span className="text-xl">📔</span>
-            <span className="min-w-0 flex-1 text-sm">
-              <span className="block font-semibold text-heading">Ingin bercerita lebih panjang?</span>
-              <span className="block text-muted">Tulis di Diary. Rahasia dan bisa dikunci PIN.</span>
-            </span>
-            <ArrowRight className="h-4 w-4 text-muted" />
-          </Link>
+          <div className="card divide-y divide-line">
+            <MenuRow href="/today" emoji="✅" title="Kebiasaan & rencana aksi" />
+            <MenuRow href="/diary" emoji="📔" title="Cerita lebih panjang di Diary" />
+          </div>
           {past.length > 0 && (
             <section className="card p-5">
               <h3 className="font-bold text-heading">Catatan sebelumnya</h3>

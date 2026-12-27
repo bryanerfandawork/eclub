@@ -33,7 +33,7 @@ export default async function BuyPlus() {
   ];
   return (
     <>
-      <PageHeader eyebrow="EClub Plus" title={renew ? "Perpanjang Plus" : sub.tier === "pro" ? "Lanjut dengan Plus" : "Pilih periode langganan"} desc={payAuto(s) ? "Bayar scan QRIS dari bank atau e-wallet apa pun. Paket aktif otomatis dalam hitungan detik, dan tidak ada tagihan otomatis." : "Bayar lewat QRIS atau transfer bank. Paket aktif setelah pembayaran dikonfirmasi."} />
+      <PageHeader show eyebrow="EClub Plus" title={renew ? "Perpanjang Plus" : sub.tier === "pro" ? "Lanjut dengan Plus" : "Pilih periode langganan"} desc={payAuto(s) ? "Bayar scan QRIS dari bank atau e-wallet apa pun. Paket aktif otomatis dalam hitungan detik, dan tidak ada tagihan otomatis." : "Bayar lewat QRIS atau transfer bank. Paket aktif setelah pembayaran dikonfirmasi."} />
       {aiConfigured() && <TierTabs active="plus" />}
       <BuyNote sub={sub} buying="plus" />
       <PromoBadge className="mb-5 max-w-3xl" />

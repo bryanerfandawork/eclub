@@ -1,13 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronRight } from "lucide-react";
 import { progressOf, scheduled, type Challenge } from "@/lib/challenge";
 import { openFocus } from "./focus-mode";
 
 /** Satu-satunya kartu Tantangan di Hari ini & Taman. Ada yang berjalan = ringkasan + buka Mode Fokus. Belum ada = ajakan satu baris. */
-export function ChallengeCard({ items, day }: { items: Challenge[]; day: string }) {
+export function ChallengeCard({ items, day, row = false }: { items: Challenge[]; day: string; /** Satu baris di kartu Rutinitas (Hari ini), hanya saat belum ada yang berjalan. */ row?: boolean }) {
   const live = items.filter((c) => c.status === "active" || c.status === "done");
+  if (!live.length && row)
+    return (
+      <Link href="/tantangan" className="flex items-center gap-3 px-4 py-3">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold-soft text-lg">🎯</span>
+        <b className="min-w-0 flex-1 truncate text-sm text-heading">{items.length ? "Lanjutkan tantanganmu" : "Mulai satu tantangan"}</b>
+        <ChevronRight className="h-5 w-5 shrink-0 text-muted" />
+      </Link>
+    );
   if (!live.length)
     return (
       <Link href="/tantangan" className="flex items-center gap-3 rounded-2xl border border-gold/50 bg-gradient-to-r from-gold-soft to-white px-4 py-3 text-sm hover:border-gold">

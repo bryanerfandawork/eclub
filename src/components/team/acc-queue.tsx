@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { AccBulkBar, AccDecideForm } from "@/components/team/acc";
 import { rupiah, waktuWib } from "@/lib/format";
@@ -14,8 +15,7 @@ export function AccQueue({ items, showWs = false }: { items: AccItem[]; showWs?:
   if (!items.length) return null;
   return (
     <section id="acc" className="card scroll-mt-20 border-gold/60 p-5 lg:p-6">
-      <h2 className="font-bold text-heading">🟡 Perlu ACC Anda ({items.length})</h2>
-      <p className="mt-0.5 text-xs text-muted">Tim sudah menekan Pekerjaan Selesai. Cek checklist, bukti, catatan & uangnya, lalu setujui atau kembalikan dengan catatan. Mau mengubah dulu? Buka tugasnya.</p>
+      <h2 className="font-bold text-heading">🟡 Perlu ACC Anda ({items.length})<Info>Tim sudah menekan Pekerjaan Selesai. Cek checklist, bukti, catatan & uangnya, lalu setujui atau kembalikan dengan catatan. Mau mengubah dulu? Buka tugasnya.</Info></h2>
       <AccBulkBar total={items.length} />
       <ul className="mt-2 divide-y divide-line">
         {items.map((q) => {

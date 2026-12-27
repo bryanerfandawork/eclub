@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AlertTriangle, Factory, Link2, Network, PackageCheck, Wheat } from "lucide-react";
@@ -54,8 +55,7 @@ export default async function ProduksiPage() {
     <>
       <div className="mb-5">
         <p className="eyebrow">Bisnisku</p>
-        <h1 className="text-2xl font-bold text-heading">Produksi & HPP</h1>
-        <p className="mt-1 max-w-2xl text-sm text-muted">Atur resep bahan supaya HPP per produk terhitung sendiri. Saat stok menipis, EClub mengusulkan produksi ke tim. Begitu jumlah jadi dikonfirmasi, stok bertambah dan bahan berkurang otomatis. <Link href="/bisnis/alur" className="inline-flex items-center gap-1 font-semibold text-brand"><Network className="h-3.5 w-3.5" /> Peta alur</Link></p>
+        <h1 className="text-2xl font-bold text-heading">Produksi & HPP<Info>Atur resep bahan supaya HPP per produk terhitung sendiri. Saat stok menipis, EClub mengusulkan produksi ke tim. Begitu jumlah jadi dikonfirmasi, stok bertambah dan bahan berkurang otomatis. <Link href="/bisnis/alur" className="inline-flex items-center gap-1 font-semibold text-brand"><Network className="h-3.5 w-3.5" /> Peta alur</Link></Info></h1>
       </div>
 
       {acts.length === 0 && access.owner && (
@@ -104,8 +104,7 @@ export default async function ProduksiPage() {
       <div className="mt-5 grid gap-5 lg:grid-cols-5">
         <section className="card overflow-hidden lg:col-span-3">
           <div className="p-5 pb-2">
-            <h2 className="flex items-center gap-2 font-bold text-heading"><PackageCheck className="h-4 w-4 text-gold" /> Resep & HPP per produk</h2>
-            <p className="mt-1 text-xs text-muted">HPP = (bahan + biaya lain sekali produksi) ÷ jumlah jadi + biaya per pcs. Harga bahan berubah? HPP ikut berubah.</p>
+            <h2 className="flex items-center gap-2 font-bold text-heading"><PackageCheck className="h-4 w-4 text-gold" /> Resep & HPP per produk<Info>HPP = (bahan + biaya lain sekali produksi) ÷ jumlah jadi + biaya per pcs. Harga bahan berubah? HPP ikut berubah.</Info></h2>
           </div>
           {products.length === 0 ? (
             <p className="p-5 text-sm text-muted">Tambahkan produk dulu di <Link href="/bisnis/produk" className="font-semibold text-brand">Produk</Link>.</p>

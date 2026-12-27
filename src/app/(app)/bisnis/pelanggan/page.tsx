@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import { redirect } from "next/navigation";
 import { Crown, Repeat, Users, Wallet } from "lucide-react";
 import { BizPitch } from "@/components/shop/biz-pitch";
@@ -28,8 +29,7 @@ export default async function PelangganPage() {
     <>
       <div className="mb-4">
         <p className="eyebrow">Bisnisku</p>
-        <h1 className="text-2xl font-bold text-heading">Pelanggan</h1>
-        <p className="mt-1 max-w-xl text-sm text-muted">Tercatat otomatis dari Kasir dan pesanan etalase yang selesai. Sapa pelanggan lama lewat WhatsApp supaya mereka kembali.</p>
+        <h1 className="text-2xl font-bold text-heading">Pelanggan<Info>Tercatat otomatis dari Kasir dan pesanan etalase yang selesai. Sapa pelanggan lama lewat WhatsApp supaya mereka kembali.</Info></h1>
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[

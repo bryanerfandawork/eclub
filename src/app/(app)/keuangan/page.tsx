@@ -210,7 +210,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <PageHeader eyebrow="Keuangan" title="Uang Anda, rapi & terpisah" desc="Pilih dompetnya, lalu tekan Catat." />
+      <PageHeader eyebrow="Uang Anda" title="Keuangan" desc="Pilih dompetnya, lalu tekan Catat." />
       <HashOpen />
 
       <MoneyApprovals items={pending.filter((p) => p.mine)} recent={recentMoney} />

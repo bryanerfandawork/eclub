@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Archive, ChevronLeft, Info } from "lucide-react";
+import { Archive, ChevronLeft } from "lucide-react";
 import { archivePocket } from "@/app/actions/finance";
 import { PocketBadge } from "@/components/finance/pocket-badge";
 import { PageHeader } from "@/components/ui";
@@ -24,7 +24,7 @@ export default async function KantongPage() {
       <Link href="/keuangan" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-heading">
         <ChevronLeft className="h-4 w-4" /> Keuangan
       </Link>
-      <PageHeader eyebrow="Keuangan · Kantong" title="Di mana uang Anda berada?" desc="Kantong adalah tempat uang disimpan: dompet tunai, rekening bank, atau e-wallet. Pisahkan kantong pribadi, setiap usaha, dan keluarga." />
+      <PageHeader eyebrow="Keuangan · Kantong" title="Kantong uang" desc={<>Kantong adalah tempat uang disimpan: dompet tunai, rekening bank, atau e-wallet. Pisahkan kantong pribadi, setiap usaha, dan keluarga.<br /><br />Saldo awal tiap kantong dicatat sebagai pemasukan &quot;Saldo awal&quot;. Kantong hanya bisa diarsipkan bila saldonya nol. Lencana warna bank hanya penanda, bukan logo resmi.</>} />
       {pockets.length === 0 ? (
         <div className="card p-6 text-sm text-muted">Fitur kantong aktif setelah pembaruan database (SQL 022) dijalankan.</div>
       ) : (
@@ -80,9 +80,6 @@ export default async function KantongPage() {
           })}
         </div>
       )}
-      <p className="mt-5 flex items-start gap-2 text-xs text-muted">
-        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" /> Saldo awal tiap kantong dicatat sebagai pemasukan &quot;Saldo awal&quot;. Kantong hanya bisa diarsipkan bila saldonya nol. Lencana warna bank hanya penanda, bukan logo resmi.
-      </p>
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import { IkhtiarSatu } from "@/components/ikhtiar/recommend-card";
 import { productSummary } from "@/lib/variants";
 import { ROLE_LABEL } from "@/lib/biz-team";
@@ -145,7 +146,7 @@ export default async function BisnisPage() {
           </div>
           <div className="flex flex-wrap gap-2">
             <a href={`/toko/${shop.slug}`} target="_blank" className="btn bg-white text-heading hover:bg-white/90"><Eye className="h-4 w-4" /> Lihat</a>
-            <CopyButton text={link} label="Salin link" />
+            <CopyButton text={link} label="Salin" />
             <a href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener noreferrer" className="btn text-white" style={{ background: "#25D366" }}><Share2 className="h-4 w-4" /> Bagikan</a>
           </div>
         </div>
@@ -156,15 +157,6 @@ export default async function BisnisPage() {
           </form>
         )}
       </section>
-
-      <Link href="/pengingat?usaha=1" className="card mt-4 flex items-center gap-3 p-4 text-sm hover:border-gold">
-        <span className="text-2xl">🔔</span>
-        <span className="min-w-0 flex-1">
-          <b className="block text-heading">Pengingat usaha</b>
-          <span className="text-muted">Sewa tempat, domain, izin, pajak, dan tanggal gajian.</span>
-        </span>
-        <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
-      </Link>
 
       {summary && (
         <section className="card mt-5 p-5">
@@ -252,7 +244,7 @@ export default async function BisnisPage() {
                 ))}
               </ul>
             ) : (
-              <p className="mt-3 rounded-xl bg-paper p-4 text-sm text-muted">Belum ada pesanan berjalan. Bagikan link etalase ke status WhatsApp dan Instagram Anda supaya pembeli mulai datang.</p>
+              <p className="mt-3 rounded-xl bg-paper p-4 text-sm text-muted">Belum ada pesanan. Bagikan link etalase ke WhatsApp dan Instagram Anda.</p>
             )}
           </section>
           {products.length === 0 && (
@@ -266,10 +258,10 @@ export default async function BisnisPage() {
         <div className="space-y-5">
           {progress < steps.length && (
             <section className="card p-5">
-              <h2 className="font-bold text-heading">Bisnisku siap jualan</h2>
+              <h2 className="font-bold text-heading">Siap jualan <span className="font-normal text-muted">{progress}/{steps.length}</span></h2>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-paper"><div className="h-full rounded-full bg-gold" style={{ width: `${(progress / steps.length) * 100}%` }} /></div>
               <ul className="mt-3 space-y-2">
-                {steps.map((s) => (
+                {steps.filter((s) => !s.done).map((s) => (
                   <li key={s.label}>
                     <Link href={s.href} className={`flex items-center gap-2 text-sm ${s.done ? "text-muted line-through" : "font-semibold text-heading hover:text-brand"}`}>
                       <span className={`grid h-5 w-5 place-items-center rounded-full ${s.done ? "bg-success text-white" : "border border-line"}`}>{s.done && <Check className="h-3 w-3" />}</span>
@@ -281,8 +273,7 @@ export default async function BisnisPage() {
             </section>
           )}
           <section className="card border-gold/50 p-5">
-            <h2 className="flex items-center gap-2 font-bold text-heading"><Network className="h-4 w-4 text-gold" /> Bisnis terhubung</h2>
-            <p className="mt-1 text-sm text-muted">Bahan → produksi → stok → jual → laba → pajak → berbagi & mimpi, semuanya nyambung otomatis.{shop.managed_only ? " Bisnis ini ditandai \"hanya dikelola\": tidak masuk kekayaan Anda." : ""}</p>
+            <h2 className="flex items-center gap-2 font-bold text-heading"><Network className="h-4 w-4 text-gold" /> Bisnis terhubung<Info>Bahan → produksi → stok → jual → laba → pajak → berbagi & mimpi, semuanya nyambung otomatis.{shop.managed_only ? " Bisnis ini ditandai \"hanya dikelola\": tidak masuk kekayaan Anda." : ""}</Info></h2>
             <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
               <Link href="/bisnis/produksi" className="btn-ghost"><Factory className="h-4 w-4" /> Produksi & HPP</Link>
               <Link href="/bisnis/legal" className="btn-ghost"><Landmark className="h-4 w-4" /> Legal & pajak</Link>
@@ -291,11 +282,11 @@ export default async function BisnisPage() {
             </div>
           </section>
           <section className="card p-5">
-            <h2 className="flex items-center gap-2 font-bold text-heading"><Users className="h-4 w-4 text-gold" /> Tim, gaji & bisnis lain</h2>
-            <p className="mt-1 text-sm text-muted">Tunjuk karyawan jadi operator kasir, stok, atau laporan tanpa memberi akun Anda, lalu bayar gaji + kirim slip sekali tekan. Punya usaha lain? Kelola semuanya dari sini.</p>
+            <h2 className="flex items-center gap-2 font-bold text-heading"><Users className="h-4 w-4 text-gold" /> Tim & lainnya<Info>Tunjuk karyawan jadi operator kasir, stok, atau laporan tanpa memberi akun Anda, lalu bayar gaji + kirim slip sekali tekan. Punya usaha lain? Kelola semuanya dari sini.</Info></h2>
             <div className="mt-3 flex flex-wrap gap-2">
               <Link href="/bisnis/tim" className="btn-ghost text-sm">Atur operator</Link>
               <Link href="/bisnis/gaji" className="btn-ghost text-sm">Gaji karyawan</Link>
+              <Link href="/pengingat?usaha=1" className="btn-ghost text-sm">🔔 Pengingat usaha</Link>
               {mine.length < 2 && <Link href="/bisnis/toko?baru=1" className="btn-ghost text-sm"><Plus className="h-4 w-4" /> Tambah bisnis</Link>}
             </div>
           </section>

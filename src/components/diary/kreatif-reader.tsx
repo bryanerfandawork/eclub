@@ -1,5 +1,6 @@
 "use client";
 
+import { Info } from "@/components/info";
 import type { HajatCtx } from "@/lib/amalanku-server";
 import { DiaryIkhtiar } from "./ikhtiar";
 import { useEffect, useState, useTransition } from "react";
@@ -188,8 +189,7 @@ export function KreatifReader({ e, ikhtiar, full, pro, ai, onBack, onEdit, onDel
       {ikhtiar && <DiaryIkhtiar e={e} ctx={ikhtiar} />}
 
       <section className="card p-4">
-        <h3 className="text-sm font-bold text-heading">Pamerkan atau lanjutkan</h3>
-        <p className="mt-0.5 text-xs text-muted">Halaman ini tetap rahasia di Diary. Yang dibagikan hanya salinan gambarnya, dan hanya bila Anda menekan Bagikan.</p>
+        <h3 className="text-sm font-bold text-heading">Pamerkan atau lanjutkan<Info>Halaman ini tetap rahasia di Diary. Yang dibagikan hanya salinan gambarnya, dan hanya bila Anda menekan Bagikan.</Info></h3>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           <button type="button" onClick={() => askShare("linimasa")} className={`btn-ghost justify-start ${share === "linimasa" ? "border-brand text-brand" : ""}`}>
             <Share2 className="h-4 w-4 text-gold" /> Bagikan ke Linimasa (teman dekat) {!full && <PlusTag />}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Info } from "@/components/info";
 import { useState } from "react";
 import { Plus, Trash2, X } from "lucide-react";
 import { useActionState } from "@/lib/action-state";
@@ -28,8 +29,7 @@ export function InfoForm({ profile, category, province }: { profile: ShopProfile
   return (
     <form action={action} className="space-y-5">
       <section className="card p-5 lg:p-6">
-        <h2 className="font-bold text-heading">Fasilitas & pembayaran</h2>
-        <p className="mt-0.5 text-sm text-muted">Pilih yang benar-benar ada. Pembeli tidak perlu bertanya lagi.</p>
+        <h2 className="font-bold text-heading">Fasilitas & pembayaran<Info>Pilih yang benar-benar ada. Pembeli tidak perlu bertanya lagi.</Info></h2>
         <div className="mt-4 space-y-4">
           {ATTR_GROUPS.map((g) => (
             <div key={g.title}>
@@ -46,8 +46,7 @@ export function InfoForm({ profile, category, province }: { profile: ShopProfile
 
       <section className="card space-y-3 p-5 lg:p-6">
         <div>
-          <h2 className="font-bold text-heading">Area layanan</h2>
-          <p className="mt-0.5 text-sm text-muted">Kota yang bisa Anda antar atau datangi. Cocok untuk usaha rumahan dan jasa panggilan.</p>
+          <h2 className="font-bold text-heading">Area layanan<Info>Kota yang bisa Anda antar atau datangi. Cocok untuk usaha rumahan dan jasa panggilan.</Info></h2>
         </div>
         <input type="hidden" name="area" value={JSON.stringify(area)} />
         <label className="flex items-center gap-2 text-sm font-semibold text-heading"><input type="checkbox" checked={all} onChange={(e) => setArea(e.target.checked ? [AREA_ALL] : [])} className="h-4 w-4 accent-brand" /> Seluruh Indonesia (kirim paket / online)</label>
@@ -108,8 +107,7 @@ export function InfoForm({ profile, category, province }: { profile: ShopProfile
 
       <section className="card space-y-3 p-5 lg:p-6">
         <div>
-          <h2 className="font-bold text-heading">Tanya jawab</h2>
-          <p className="mt-0.5 text-sm text-muted">Tulis pertanyaan yang paling sering masuk ke WhatsApp Anda. Cukup dijawab sekali di sini.</p>
+          <h2 className="font-bold text-heading">Tanya jawab<Info>Tulis pertanyaan yang paling sering masuk ke WhatsApp Anda. Cukup dijawab sekali di sini.</Info></h2>
         </div>
         <input type="hidden" name="faqs" value={JSON.stringify(faqs)} />
         {faqs.map((x, i) => (

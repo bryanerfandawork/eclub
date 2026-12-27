@@ -310,14 +310,6 @@ export function AppShell({
               <Store className="h-4 w-4" />
             </Link>
           )}
-          <Link
-            href="/profile"
-            data-tour="/profile"
-            className="grid h-9 w-9 place-items-center rounded-full bg-gold-soft text-xs font-bold text-heading"
-            aria-label="Profil"
-          >
-            {initials || "E"}
-          </Link>
         </div>
       </header>
 
@@ -360,7 +352,7 @@ export function AppShell({
         <Link
           href="/asisten"
           data-tour="/asisten"
-          className="print:hidden fixed right-5 bottom-[112px] z-30 grid h-14 w-14 place-items-center rounded-full bg-gold text-heading shadow-lift transition hover:scale-105 active:scale-95 lg:right-8 lg:bottom-8"
+          className="print:hidden fixed right-5 bottom-[112px] z-30 grid h-12 w-12 place-items-center rounded-full bg-gold text-heading shadow-lift transition hover:scale-105 active:scale-95 lg:right-8 lg:bottom-8"
           aria-label="Asisten Pro AI"
           title="Asisten Pro AI"
         >

@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { Send, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { Check, Send, Sparkles } from "lucide-react";
+import { Info } from "@/components/info";
 import { saveStatus } from "@/app/actions/status";
 import { openQuickAdd, openQuickAddDrafts } from "@/components/finance/quick-add";
 import { cheerToast, toast } from "@/components/toast";
@@ -13,17 +15,42 @@ import type { Pocket } from "@/lib/pockets";
 const ICON: Record<Suggestion["kind"], string> = { syukur: "🙏", habit: "🔁", plan: "✅", uang: "💸" };
 const TITLE: Record<Suggestion["kind"], string> = { syukur: "Simpan sebagai syukur", habit: "Centang kebiasaan", plan: "Tambah rencana", uang: "Catat keuangan" };
 
+const TILE = "flex flex-col items-center gap-1.5 rounded-xl py-1 text-center transition active:scale-95";
+
 /**
  * "Ada kabar apa hari ini?" (Hari ini, 13 Des 2026, Ridha). Seperti menulis status: cukup cerita,
  * EClub menyarankan isian syukur, kebiasaan, rencana, dan keuangan. Member memilih, lalu Simpan.
- * Di bawahnya pintasan kecil: Catat uang · Tugas · Kebiasaan · Syukur.
+ * Di bawahnya 4 tombol yang dipakai setiap hari: Uang · Tugas · Kebiasaan · Syukur, sekaligus tanda sudah diisi atau belum
+ * (27 Des 2026, menggantikan kartu Syukur yang terpisah).
  */
-export function StatusBox({ first, habits, pockets, books }: { first: string; habits: HabitLite[]; pockets: Pocket[]; books: Book[] }) {
+export type DayState = Record<"uang" | "tugas" | "kebiasaan" | "syukur", { done: boolean; note?: string }>;
+
+function Tile({ emoji, label, s }: { emoji: string; label: string; s: { done: boolean; note?: string } }) {
+  return (
+    <>
+      <span className={`relative grid h-12 w-12 place-items-center rounded-2xl text-2xl ${s.done ? "bg-success/10" : "bg-paper"}`}>
+        {emoji}
+        {!s.done && s.note && <span className="absolute -top-1.5 -right-2 rounded-full bg-brand px-1.5 py-0.5 text-[10px] leading-none font-bold text-white ring-2 ring-card">{s.note}</span>}
+        {s.done && (
+          <span className="absolute -top-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-success text-white ring-2 ring-card">
+            <Check className="h-3 w-3" strokeWidth={3.5} />
+          </span>
+        )}
+      </span>
+      <span className="text-xs font-semibold text-heading">
+        {label}
+        {s.done && <span className="sr-only"> (sudah)</span>}
+      </span>
+    </>
+  );
+}
+
+export function StatusBox({ first, habits, pockets, books, day }: { first: string; habits: HabitLite[]; pockets: Pocket[]; books: Book[]; day: DayState }) {
   const [text, setText] = useState("");
   const [list, setList] = useState<Suggestion[] | null>(null);
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const [pending, start] = useTransition();
-  const placeholder = useMemo(() => `Ada kabar apa hari ini, ${first}?`, [first]);
+  const placeholder = useMemo(() => `Ada kabar apa, ${first}?`, [first]);
 
   const look = () => {
     const s = suggest(text, habits);
@@ -76,8 +103,12 @@ export function StatusBox({ first, habits, pockets, books }: { first: string; ha
         <button type="button" onClick={look} disabled={text.trim().length < 3 || pending} className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand text-white disabled:opacity-40" aria-label="Lihat saran" data-no-busy>
           <Send className="h-4 w-4" />
         </button>
+        {!text && (
+          <Info title="Cukup cerita" className="mb-3 !ml-0">
+            Tulis apa saja soal harimu, misalnya: <b>&quot;Syukur jualan laris, sudah olahraga pagi, bensin 30rb, besok mau ke supplier&quot;</b>. EClub menyarankan mana yang jadi syukur, kebiasaan, rencana, dan catatan uang. Kamu tinggal pilih lalu simpan.
+          </Info>
+        )}
       </div>
-      {!list && !text && <p className="mt-1.5 text-[11px] text-muted">Contoh: &quot;Syukur jualan laris, sudah olahraga pagi, bensin 30rb, besok mau ke supplier&quot;</p>}
 
       {list && list.length > 0 && (
         <div className="mt-3 rounded-xl bg-paper p-3">
@@ -117,13 +148,19 @@ export function StatusBox({ first, habits, pockets, books }: { first: string; ha
         </div>
       )}
 
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-brand">
-        <button type="button" onClick={() => openQuickAdd()} data-no-busy>
-          💸 Catat uang
+      <div className="mt-4 grid grid-cols-4 gap-1">
+        <button type="button" onClick={() => openQuickAdd()} data-no-busy className={TILE}>
+          <Tile emoji="💸" label="Uang" s={day.uang} />
         </button>
-        <a href="#rencana">✅ Tugas</a>
-        <a href="#kebiasaan">🔁 Kebiasaan</a>
-        <a href="#syukur">🙏 Syukur</a>
+        <a href="#rencana" className={TILE}>
+          <Tile emoji="✅" label="Tugas" s={day.tugas} />
+        </a>
+        <a href={habits.length ? "#kebiasaan" : "/tantangan#kebiasaan"} className={TILE}>
+          <Tile emoji="🔁" label="Kebiasaan" s={day.kebiasaan} />
+        </a>
+        <Link href="/kebiasaan" className={TILE}>
+          <Tile emoji="🙏" label="Syukur" s={day.syukur} />
+        </Link>
       </div>
     </section>
   );

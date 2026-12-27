@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -25,8 +26,7 @@ export default async function MoneyReportPage({ params }: { params: Promise<{ id
       <Link href={`/tim/${id}`} className="inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-brand">
         <ArrowLeft className="h-4 w-4" /> {ws.name}
       </Link>
-      <h1 className="mt-2 text-2xl font-bold text-heading">💰 Laporan uang</h1>
-      <p className="mt-1 text-sm text-muted">Tulis semua uang masuk dan keluar hari ini dalam satu laporan. Setelah dicek dan di-ACC, baru tercatat di keuangan.</p>
+      <h1 className="mt-2 text-2xl font-bold text-heading">💰 Laporan uang<Info>Tulis semua uang masuk dan keluar hari ini dalam satu laporan. Setelah dicek dan di-ACC, baru tercatat di keuangan.</Info></h1>
 
       {reports === null ? (
         <p className="mt-5 rounded-2xl border border-line bg-white p-4 text-sm text-ink">Laporan uang terpisah aktif setelah SQL 122 dijalankan.</p>
@@ -47,8 +47,7 @@ export default async function MoneyReportPage({ params }: { params: Promise<{ id
 
       {reports && reports.length > 0 && (
         <section className="mt-5">
-          <h2 className="font-bold text-heading">Riwayat laporan</h2>
-          <p className="mb-2 text-xs text-muted">{canManage(role) || boss ? "Semua laporan uang di aktivitas ini." : "Hanya laporan yang Anda kirim."}</p>
+          <h2 className="font-bold text-heading">Riwayat laporan<Info>{canManage(role) || boss ? "Semua laporan uang di aktivitas ini." : "Hanya laporan yang Anda kirim."}</Info></h2>
           <MoneyRecords
             ws={id}
             records={reports}

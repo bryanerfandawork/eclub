@@ -21,7 +21,7 @@ export default async function BuyPro() {
   const promo = !!c.code && c.pct > 0;
   return (
     <>
-      <PageHeader eyebrow="EClub Pro AI" title={renew ? "Perpanjang Pro AI" : sub.tier === "plus" && !sub.trial ? "Naik ke Pro AI" : "Pilih periode langganan"} desc={`Keanggotaan tersendiri: semua fitur Plus sudah termasuk, ditambah asisten AI pribadi. Tidak perlu beli Plus terpisah. ${payAuto(s) ? "Bayar scan QRIS, aktif otomatis dalam hitungan detik, dan tidak ada tagihan otomatis." : "Bayar lewat QRIS atau transfer bank, aktif setelah pembayaran terkonfirmasi."}`} />
+      <PageHeader show eyebrow="EClub Pro AI" title={renew ? "Perpanjang Pro AI" : sub.tier === "plus" && !sub.trial ? "Naik ke Pro AI" : "Pilih periode langganan"} desc={`Keanggotaan tersendiri: semua fitur Plus sudah termasuk, ditambah asisten AI pribadi. Tidak perlu beli Plus terpisah. ${payAuto(s) ? "Bayar scan QRIS, aktif otomatis dalam hitungan detik, dan tidak ada tagihan otomatis." : "Bayar lewat QRIS atau transfer bank, aktif setelah pembayaran terkonfirmasi."}`} />
       <TierTabs active="pro" />
       <BuyNote sub={sub} buying="pro" />
       {promo && (

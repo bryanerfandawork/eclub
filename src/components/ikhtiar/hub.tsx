@@ -1,5 +1,6 @@
 "use client";
 
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition, type ComponentProps } from "react";
@@ -492,8 +493,7 @@ function Library({ mine, faith, first, limits, allowed, list, play, remind }: { 
   const doneToday = (k: string) => list.some((s) => s.set_key === k && s.status === "done");
   return (
     <section>
-      <h2 className="text-lg font-bold text-heading">Semua bacaan</h2>
-      <p className="text-sm text-muted">Lengkap dengan arti, waktu membaca, jumlah, dan sumbernya.</p>
+      <h2 className="text-lg font-bold text-heading">Semua bacaan<Info>Lengkap dengan arti, waktu membaca, jumlah, dan sumbernya.</Info></h2>
       {chains.length > 0 && (
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {chains.map((c) => {
@@ -642,8 +642,7 @@ function OwnReadings({ st, faith, limits, play, remind }: { st: IkhtiarState; fa
     });
   return (
     <section>
-      <h2 className="text-lg font-bold text-heading">Bacaanku sendiri</h2>
-      <p className="text-sm text-muted">{WORDS[faith].own}, tentukan jumlahnya, lalu hitung di sini.</p>
+      <h2 className="text-lg font-bold text-heading">Bacaanku sendiri<Info>{WORDS[faith].own}, tentukan jumlahnya, lalu hitung di sini.</Info></h2>
       <ul className="mt-3 space-y-2">
         {st.own.map((i) => (
           <li key={i.id} className="flex items-center gap-1 rounded-2xl bg-white p-3 pl-4 ring-1 ring-line">

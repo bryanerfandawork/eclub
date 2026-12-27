@@ -69,13 +69,13 @@ export function SubReminder({ sub }: { sub: Sub }) {
   const tier = ended ? ended.tier : (sub.tier as "plus" | "pro");
   const n = SUB_NAME[tier];
   return (
-    <Link href={SUB_HREF[tier]} className="flex items-center gap-3 rounded-2xl border border-gold bg-gold-soft p-4 text-sm hover:brightness-95">
-      <AlarmClock className="h-6 w-6 shrink-0 text-brand" />
+    <Link href={SUB_HREF[tier]} className="flex items-center gap-3 rounded-2xl bg-gold-soft px-4 py-2.5 text-sm hover:brightness-95">
+      <AlarmClock className="h-5 w-5 shrink-0 text-brand" />
       <span className="min-w-0 flex-1">
         <b className="block text-heading">{ended ? `${n} Anda sudah berakhir` : sub.daysLeft === 0 ? `${n} berakhir hari ini` : sub.daysLeft === 1 ? `${n} berakhir besok` : `${n} tinggal ${sub.daysLeft} hari`}</b>
-        <span className="block text-xs text-muted">{ended ? "Data Anda aman. Aktifkan lagi kapan saja." : sub.then ? "Setelah itu otomatis lanjut Plus." : "Sisa hari tetap dihitung saat diperpanjang."}</span>
+        {(ended || sub.then) && <span className="block text-xs text-muted">{ended ? "Data Anda aman." : "Setelah itu otomatis lanjut Plus."}</span>}
       </span>
-      <span className="shrink-0 rounded-xl bg-brand px-3.5 py-2.5 text-xs font-bold text-white">{ended ? "Aktifkan" : "Perpanjang"}</span>
+      <span className="shrink-0 rounded-xl bg-brand px-3 py-2 text-xs font-bold text-white">{ended ? "Aktifkan" : "Perpanjang"}</span>
     </Link>
   );
 }

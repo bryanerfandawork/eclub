@@ -51,7 +51,7 @@ export default async function PlansPage() {
 
   return (
     <>
-      <PageHeader
+      <PageHeader show
         eyebrow="Paket"
         title="Pilih cara Anda bertumbuh"
         desc={ai ? "Tiga keanggotaan, pilih satu: Free untuk memulai, Plus membuka semua fitur, Pro AI berisi semua fitur Plus ditambah asisten AI pribadi." : "Versi gratis untuk memulai. EClub Plus membuka semua fitur dan batas, supaya mimpi Anda benar-benar dikawal."}

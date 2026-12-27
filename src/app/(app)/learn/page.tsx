@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import { HashOpen } from "@/components/hash-open";
 import Link from "next/link";
 import { Award, BookOpen, CalendarDays, Clock, GraduationCap, Lock, MapPin, Newspaper, Sparkles, Users } from "lucide-react";
@@ -131,7 +132,7 @@ export default async function LearnPage() {
                 {a.access === "plus" ? <span className="rounded-full bg-gold-soft px-2 py-0.5 text-brand">{plus ? "Plus" : "Khusus Plus"}</span> : <span className="rounded-full bg-success/10 px-2 py-0.5 text-success">Gratis</span>}
               </div>
               <h3 className="mt-3 line-clamp-2 font-bold text-heading">{a.title}</h3>
-              {a.excerpt && <p className="mt-1 line-clamp-3 flex-1 text-sm text-muted">{a.excerpt}</p>}
+              {a.excerpt && <p className="mt-1 line-clamp-2 flex-1 text-sm text-muted">{a.excerpt}</p>}
               <p className="mt-3 flex items-center gap-1 text-xs text-muted">
                 <Clock className="h-3.5 w-3.5" /> {a.read_min} menit baca
               </p>
@@ -192,7 +193,6 @@ export default async function LearnPage() {
           <Award className="h-6 w-6 shrink-0 text-gold" />
           <div>
             <p className="font-semibold text-heading">Sertifikat SEF</p>
-            <p className="text-sm text-muted">Selesaikan semua kelas di satu langkah, dapatkan sertifikat resmi EClub.</p>
           </div>
         </Link>
 
@@ -202,9 +202,8 @@ export default async function LearnPage() {
             <summary className="flex cursor-pointer list-none items-center gap-3">
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2 text-lg font-bold text-heading">
-                  <BookOpen className="h-5 w-5 text-gold" /> Peta kelas per langkah SEF
+                  <BookOpen className="h-5 w-5 text-gold" /> Peta kelas<Info title="Peta kelas per langkah SEF">Survive, Sustain, Scale Up, Spread Up. Ikuti urutannya supaya tidak bingung.</Info>
                 </span>
-                <span className="block text-sm text-muted">Survive, Sustain, Scale Up, Spread Up. Ikuti urutannya supaya tidak bingung.</span>
               </span>
               <span className="shrink-0 text-sm font-semibold text-brand group-open:hidden">Buka ›</span>
             </summary>

@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, CalendarRange, CheckCircle2, Flame, Gem, RefreshCw, Sun, Trophy } from "lucide-react";
 import { WeekBars } from "@/components/week-bars";
@@ -110,11 +111,11 @@ export default async function EvaluasiPage() {
                 <p className="text-[11px] font-semibold tracking-wide text-gold uppercase">{r.when}</p>
                 <h2 className="font-bold text-heading">
                   {i + 1}. {r.title}
+                  <Info>{r.body}</Info>
                 </h2>
               </div>
             </div>
-            <p className="mt-3 flex-1 text-sm leading-relaxed text-ink">{r.body}</p>
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-wrap gap-2">
               {r.links.map(([l, h]) => (
                 <Link key={h} href={h} className="rounded-full bg-paper px-3 py-1.5 text-xs font-semibold text-brand hover:bg-gold-soft">
                   {l} ›
@@ -128,7 +129,7 @@ export default async function EvaluasiPage() {
         {ready ? (
           <>
             <p className="text-lg font-bold text-success">✓ Anda siap menjalankan ritme ini</p>
-            <p className="mx-auto mt-1 max-w-md text-sm text-muted">Mulai hari ini, cukup buka halaman Hari ini setiap hari: centang rencana & tugas, kebiasaan, syukur, lalu lapor keuangan. Setiap laporan = makanan untuk Teman Tumbuh Anda di Taman Tumbuh.</p>
+            <p className="mx-auto mt-1 max-w-md text-sm text-muted">Cukup buka Hari ini setiap hari. Setiap laporan jadi makanan untuk Teman Tumbuh Anda.</p>
             <Link href="/today" className="btn-primary mt-4 py-3">
               Buka Hari ini <ArrowRight className="h-4 w-4" />
             </Link>
@@ -136,7 +137,7 @@ export default async function EvaluasiPage() {
         ) : (
           <>
             <p className="text-lg font-bold">Siap menjalankan ritme ini?</p>
-            <p className="mx-auto mt-1 max-w-md text-sm text-white/75">Dengan menekan tombol di bawah, setup awal Anda selesai dan Teman Tumbuh (avatar) Anda bangun. Selanjutnya EClub langsung membuka halaman Hari ini: rencana, tugas, kebiasaan, dan lapor keuangan, yang sekaligus jadi makanan untuk avatar Anda.</p>
+            <p className="mx-auto mt-1 max-w-md text-sm text-white/75">Dengan menekan tombol di bawah, setup awal Anda selesai dan Teman Tumbuh (avatar) Anda bangun. Setelah itu EClub selalu dibuka di Hari ini.</p>
             <form action={ackStep} className="mt-4">
               <input type="hidden" name="step" value="ritme" />
               <input type="hidden" name="next" value="/dashboard" />
@@ -220,10 +221,10 @@ export default async function EvaluasiPage() {
           <LastReview />
           <DreamProgress title="Mimpi Anda minggu ini" />
           <div className="card p-5">
-            <p className="flex items-center gap-2 font-bold text-heading">
+            <h3 className="flex items-center gap-2 font-bold text-heading">
               <RefreshCw className="h-4 w-4 text-brand" /> Perbarui rencana bila perlu
-            </p>
-            <p className="mt-1 text-sm text-muted">Penghasilan berubah? Ada ide baru? Sesuaikan supaya hitungan mimpi tetap tepat.</p>
+              <Info>Penghasilan berubah? Ada ide baru? Sesuaikan supaya hitungan mimpi tetap tepat.</Info>
+            </h3>
             <div className="mt-3 space-y-2">
               {[
                 ["Perbarui penghasilan & pengeluaran", "/income"],

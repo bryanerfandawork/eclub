@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import { pocketName } from "@/lib/pockets";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -102,8 +103,7 @@ export default async function KekayaanPage() {
 
       {adv.size > 0 && (
         <section className="card mt-4 p-5">
-          <h2 className="font-bold text-heading">🤝 Talangan & pinjaman untuk usaha, keluarga & kas</h2>
-          <p className="mt-0.5 text-xs text-muted">Belanja yang Anda bayar dan uang yang Anda pinjamkan. Buku tersebut berutang ke Anda sebesar ini.</p>
+          <h2 className="font-bold text-heading">🤝 Talangan & pinjaman untuk usaha, keluarga & kas<Info>Belanja yang Anda bayar dan uang yang Anda pinjamkan. Buku tersebut berutang ke Anda sebesar ini.</Info></h2>
           <ul className="mt-3 space-y-4">
             {[...adv.entries()].map(([bookId, p]) => {
               const left = p.left;
@@ -127,8 +127,7 @@ export default async function KekayaanPage() {
 
       {capital.size > 0 && (
         <section className="card mt-4 p-5">
-          <h2 className="font-bold text-heading">🌱 Modal saya di usaha</h2>
-          <p className="mt-0.5 text-xs text-muted">Uang yang Anda setor sebagai modal. Bisa dikembalikan sebagian atau semua.</p>
+          <h2 className="font-bold text-heading">🌱 Modal saya di usaha<Info>Uang yang Anda setor sebagai modal. Bisa dikembalikan sebagian atau semua.</Info></h2>
           <ul className="mt-3 space-y-2">
             {[...capital.entries()].map(([bookId, amount]) => (
               <li key={bookId}>
@@ -144,8 +143,7 @@ export default async function KekayaanPage() {
 
       {held.size > 0 && (
         <section className="card mt-4 p-5">
-          <h2 className="font-bold text-heading">📲 Uang usaha di kantong pribadi</h2>
-          <p className="mt-0.5 text-xs text-muted">Pemasukan buku usaha/keluarga yang diterima di rekening atau dompet pribadi Anda. Uangnya milik buku tersebut sampai disetor.</p>
+          <h2 className="font-bold text-heading">📲 Uang usaha di kantong pribadi<Info>Pemasukan buku usaha/keluarga yang diterima di rekening atau dompet pribadi Anda. Uangnya milik buku tersebut sampai disetor.</Info></h2>
           <ul className="mt-3 space-y-4">
             {[...held.entries()].map(([bookId, left]) => {
               const b = books.find((x) => x.id === bookId);
@@ -210,8 +208,8 @@ export default async function KekayaanPage() {
         </>
       )}
 
-      <section className="card mt-4 p-5 text-sm">
-        <h2 className="font-bold text-heading">Cara kerjanya</h2>
+      <details className="card mt-4 p-5 text-sm">
+        <summary className="cursor-pointer font-bold text-heading">Cara kerjanya</summary>
         <ul className="mt-2 space-y-2 text-muted">
           <li>📥 <b className="text-heading">Beli investasi bukan pengeluaran.</b> Uang tunai berkurang, investasi bertambah, jadi kekayaan Anda tetap sama.</li>
           <li>📊 <b className="text-heading">Nilai naik-turun</b> hanya untung/rugi di atas kertas sampai benar-benar dijual.</li>
@@ -219,7 +217,7 @@ export default async function KekayaanPage() {
           <li>🤝 <b className="text-heading">Biaya usaha yang dibayar pakai uang pribadi</b> (talangan) dan uang yang Anda pinjamkan ke kas usaha menjadi piutang Anda sampai dikembalikan atau dijadikan modal.</li>
           <li>🌱 <b className="text-heading">Modal ke usaha bukan pengeluaran.</b> Uang di kantong berkurang, modal Anda bertambah, jadi kekayaan tetap sama. Di usaha sendiri, modal dihitung sebesar uang yang masih ada.</li>
         </ul>
-      </section>
+      </details>
 
       {(learnArticles.length > 0 || learnCourses.length > 0) && (
         <section className="card mt-4 p-5">
@@ -248,7 +246,6 @@ export default async function KekayaanPage() {
         <FileSpreadsheet className="h-6 w-6 text-brand" />
         <span className="flex-1 text-sm">
           <b className="block text-heading">Unduh laporan keuangan</b>
-          <span className="text-xs text-muted">Arus kas, laba rugi, dan neraca kekayaan dalam Excel atau PDF</span>
         </span>
       </Link>
       <div className="h-16 lg:hidden" />

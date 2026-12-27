@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { ChevronRight, Lock, PencilLine } from "lucide-react";
 import { ActiveList } from "@/components/challenge/active-list";
@@ -38,14 +39,13 @@ export default async function TantanganPage({ searchParams }: { searchParams: Pr
   const steady = (
     <section id="kebiasaan" className="scroll-mt-24">
       <div className="flex items-end justify-between gap-2">
-        <h2 className="text-lg font-bold text-heading">Kebiasaan tetap</h2>
+        <h2 className="text-lg font-bold text-heading">Kebiasaan tetap<Info>Tidak ada batas hari, cukup dicentang. Tantangan yang selesai bisa dilanjutkan di sini.</Info></h2>
         {habitLimit !== null && (
           <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-muted">
             {counted} dari {habitLimit}
           </span>
         )}
       </div>
-      <p className="mt-1 text-sm text-muted">Tidak ada batas hari, cukup dicentang. Tantangan yang selesai bisa dilanjutkan di sini.</p>
       {habits.length > 0 && (
         <ul className="mt-3 space-y-2">
           {habits.map((h) => (
@@ -109,11 +109,11 @@ export default async function TantanganPage({ searchParams }: { searchParams: Pr
                 .
               </p>
             )}
-            <Link href={lim.custom ? `/tantangan/baru${dream ? `?m=${dream.id}` : ""}` : "/fitur-plus"} className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-brand-deep to-brand p-4 text-white shadow-soft">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/10 text-gold">{lim.custom ? <PencilLine className="h-5 w-5" /> : <Lock className="h-5 w-5" />}</span>
+            <Link href={lim.custom ? `/tantangan/baru${dream ? `?m=${dream.id}` : ""}` : "/fitur-plus"} className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-brand-deep to-brand px-4 py-3 text-white shadow-soft">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white/10 text-gold">{lim.custom ? <PencilLine className="h-5 w-5" /> : <Lock className="h-5 w-5" />}</span>
               <span className="min-w-0 flex-1 text-sm">
                 <b className="block text-base">Tulis tantangan sendiri</b>
-                <span className="text-white/80">{lim.custom ? "Apa saja, dengan target dan lama pilihanmu." : "Terbuka di Plus: apa saja, dengan target dan lama pilihanmu."}</span>
+                <span className="text-white/80">{lim.custom ? "Target dan lamanya terserah kamu" : "Terbuka di Plus"}</span>
               </span>
               <ChevronRight className="h-5 w-5 shrink-0 text-gold" />
             </Link>

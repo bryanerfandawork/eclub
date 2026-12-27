@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChevronRight, UserCog, Users } from "lucide-react";
@@ -89,14 +90,13 @@ export default async function TimBisnisPage() {
                 ))}
               </ul>
             ) : (
-              <p className="mt-3 rounded-xl bg-paper p-4 text-sm text-muted">Belum ada operator. Tambahkan karyawan supaya mereka bisa menjalankan kasir atau stok dari HP sendiri.</p>
+              <p className="mt-3 rounded-xl bg-paper p-4 text-sm text-muted">Belum ada operator. Tambahkan karyawan.</p>
             )}
             <p className="mt-3 text-xs text-muted">Ubah peran: simpan lagi username yang sama dengan peran baru.</p>
           </section>
         )}
         <section className="card p-5">
-          <h2 className="font-bold text-heading">Tambah operator</h2>
-          <p className="mt-1 text-xs text-muted">Operator bisa membuka kasir, stok, laporan, atau gaji bisnis ini dari HP sendiri. Untuk tugas biasa (produksi, posting, antar barang), cukup ketuk orangnya di daftar tim.</p>
+          <h2 className="font-bold text-heading">Tambah operator<Info>Operator bisa membuka kasir, stok, laporan, atau gaji bisnis ini dari HP sendiri. Untuk tugas biasa (produksi, posting, antar barang), cukup ketuk orangnya di daftar tim.</Info></h2>
           <div className="mt-3"><OperatorForm people={pick} /></div>
           {!shop.workspace_id && !team?.length && <p className="mt-3 text-xs text-muted">Tip: hubungkan Aktivitas tim di <Link href="/bisnis/terhubung" className="font-semibold text-brand">Bisnis terhubung</Link> supaya anggota tim bisa dipilih sekali ketuk.</p>}
           <p className="mt-2 text-xs text-muted">Uang dari kasir operator masuk ke kantong yang Anda pilih di Pengaturan toko. Pilih kantong di <b>buku usaha</b> (bukan pribadi) supaya tercatat; operator tidak bisa melihat saldo.</p>

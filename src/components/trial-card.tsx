@@ -21,8 +21,9 @@ export function TrialCard({ trial, welcome = false, coupon, showLocked = false }
       <section className="overflow-hidden rounded-3xl bg-brand-deep p-5 text-white shadow-soft">
         <p className="text-xs font-semibold uppercase tracking-wider text-gold">🎁 Hadiah untuk member aktif</p>
         <h2 className="mt-1 text-lg font-bold">Coba semua fitur EClub Plus gratis {trial.days} hari</h2>
-        <p className="mt-1 text-sm text-white/80">Anda sudah konsisten memakai EClub. Rasakan bedanya saat semua fitur terbuka:</p>
-        <ul className="mt-3 grid gap-1.5 text-sm sm:grid-cols-2">
+        <details className="mt-2">
+        <summary className="cursor-pointer text-sm font-semibold text-gold">Apa saja yang terbuka?</summary>
+        <ul className="mt-2 grid gap-1.5 text-sm sm:grid-cols-2">
           {PLUS_TOUR.slice(0, 6).map(([e, l]) => (
             <li key={l} className="flex gap-2">
               <span>{e}</span>
@@ -30,6 +31,7 @@ export function TrialCard({ trial, welcome = false, coupon, showLocked = false }
             </li>
           ))}
         </ul>
+        </details>
         <div className="mt-4">
           <TrialButton days={trial.days} className="btn-gold w-full font-bold" />
         </div>
@@ -46,10 +48,12 @@ export function TrialCard({ trial, welcome = false, coupon, showLocked = false }
           </span>
           <div className="min-w-0 flex-1">
             <h2 className="font-bold text-heading">{welcome ? "Selamat, EClub Plus sudah terbuka! 🎉" : `Trial Plus: sisa ${trial.daysLeft} hari`}</h2>
-            <p className="text-xs text-muted">Berlaku sampai {fmt(trial.endsAt)}. Coba fitur-fitur ini selagi terbuka:</p>
+            <p className="text-xs text-muted">Berlaku sampai {fmt(trial.endsAt)}.</p>
           </div>
         </div>
-        <div className="mt-3 grid gap-1.5">
+        <details open={welcome} className="mt-3">
+        <summary className="cursor-pointer text-sm font-semibold text-brand">Coba fitur-fitur ini</summary>
+        <div className="mt-2 grid gap-1.5">
           {PLUS_TOUR.map(([e, l, href]) => (
             <Link key={href + l} href={href} className="flex items-center gap-3 rounded-xl bg-card px-3 py-2.5 text-sm text-heading hover:ring-1 hover:ring-gold">
               <span>{e}</span>
@@ -58,6 +62,7 @@ export function TrialCard({ trial, welcome = false, coupon, showLocked = false }
             </Link>
           ))}
         </div>
+        </details>
         <Link href="/beli/plus" className="btn-primary mt-3 w-full">
           Lanjutkan Plus{coupon?.code ? ` · hemat ${coupon.pct}% pakai ${coupon.code}` : ""}
         </Link>

@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Lock } from "lucide-react";
@@ -88,8 +89,7 @@ export default async function NewMeetingPage({ params, searchParams }: { params:
       {back}
       <section className="card p-5 lg:p-6">
         <p className="eyebrow">📝 Catatan rapat · {ws.name}</p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-heading">{defaults.prev ? "Rapat lanjutan" : defaults.agenda_id ? "Catat rapat dari acara" : "Rapat baru"}</h1>
-        <p className="mt-1 mb-4 text-sm text-muted">Isi seperlunya. Catatan, kehadiran, dan durasi bisa dilengkapi saat rapat berjalan.</p>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-heading">{defaults.prev ? "Rapat lanjutan" : defaults.agenda_id ? "Catat rapat dari acara" : "Rapat baru"}<Info>Isi seperlunya. Catatan, kehadiran, dan durasi bisa dilengkapi saat rapat berjalan.</Info></h1>
         <NewMeetingForm
           ws={id}
           me={me}

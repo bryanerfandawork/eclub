@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { ArrowLeft, ChevronRight } from "lucide-react";
 import { PageHeader } from "@/components/ui";
@@ -75,8 +76,7 @@ export default async function ProjectMoneyPage() {
 
         <aside className="lg:col-span-2">
           <section className="card p-5">
-            <h2 className="mb-1 font-bold text-heading">Project baru</h2>
-            <p className="mb-3 text-xs text-muted">Form ini sama dengan form Buat aktivitas di menu Aktivitas. Project otomatis muncul di Aktivitas: Anda bisa memecah tugas, mengajak tim, dan mencatat pembayaran di tempat yang sama.</p>
+            <h2 className="mb-1 font-bold text-heading">Project baru<Info>Form ini sama dengan form Buat aktivitas di menu Aktivitas. Project otomatis muncul di Aktivitas: Anda bisa memecah tugas, mengajak tim, dan mencatat pembayaran di tempat yang sama.</Info></h2>
             {allow.plus || allow.freeLeft > 0 ? (
               <>
                 {!allow.plus && <p className="mb-3 rounded-xl bg-paper p-3 text-xs text-muted">Akun gratis bisa punya {allow.freeLimit} project berjalan.</p>}

@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import QRCode from "qrcode";
@@ -157,8 +158,7 @@ async function Performance({ stats, from, today, url, name, published }: { stats
   return (
     <div className="space-y-5">
       <section>
-        <h2 className="font-bold text-heading">30 hari terakhir</h2>
-        <p className="text-sm text-muted">Dibanding 30 hari sebelumnya. Kunjungan Anda sendiri tidak dihitung.</p>
+        <h2 className="font-bold text-heading">30 hari terakhir<Info>Dibanding 30 hari sebelumnya. Kunjungan Anda sendiri tidak dihitung.</Info></h2>
         <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-3">
           {cards.map((c) => {
             const a = sum(now, c.k);
@@ -185,8 +185,7 @@ async function Performance({ stats, from, today, url, name, published }: { stats
       <section className="card flex flex-col items-center gap-5 p-5 sm:flex-row">
         <img src={qr} alt={`QR etalase ${name}`} className="h-44 w-44 rounded-2xl border border-line" />
         <div className="text-center sm:text-left">
-          <h2 className="font-bold text-heading">QR toko Anda</h2>
-          <p className="mt-1 max-w-sm text-sm text-muted">Cetak dan tempel di meja, kemasan, atau kaca toko. Dipindai langsung membuka etalase: produk, jam buka, dan pesan lewat WhatsApp.</p>
+          <h2 className="font-bold text-heading">QR toko Anda<Info>Cetak dan tempel di meja, kemasan, atau kaca toko. Dipindai langsung membuka etalase: produk, jam buka, dan pesan lewat WhatsApp.</Info></h2>
           {!published && <p className="mt-1 text-sm font-semibold text-danger">Etalase belum tayang. Tayangkan dulu di tab Utama.</p>}
           <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
             <a href={qr} download={`QR ${name}.png`} className="btn-primary"><Download className="h-4 w-4" /> Unduh QR</a>

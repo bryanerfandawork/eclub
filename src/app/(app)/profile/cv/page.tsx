@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { CheckCircle2, Circle, Eye, FileText, Printer } from "lucide-react";
 import { PageHeader, ProgressBar } from "@/components/ui";
@@ -52,10 +53,7 @@ export default async function CvPage() {
         <div className="space-y-5 lg:col-span-2">
           <section className="card p-5 lg:p-6">
             <p className="eyebrow">Langkah 1</p>
-            <h2 className="mt-0.5 font-bold text-heading">Dari perjalanan Anda di EClub</h2>
-            <p className="mt-1 mb-4 text-sm text-muted">
-              Kami menemukan ini dari Aktivitas, Acara, Keuangan usaha, kelas, dan sertifikat Anda. Tidak ada yang masuk ke CV tanpa persetujuan Anda: pilih <b>Masukkan</b> atau <b>Lewati</b>.
-            </p>
+            <h2 className="mt-0.5 font-bold text-heading">Dari perjalanan Anda di EClub<Info>Kami menemukan ini dari Aktivitas, Acara, Keuangan usaha, kelas, dan sertifikat Anda. Tidak ada yang masuk ke CV tanpa persetujuan Anda: pilih <b>Masukkan</b> atau <b>Lewati</b>.</Info></h2>
             <SuggestionList items={s.suggestions} />
           </section>
           <section className="card p-5 lg:p-6">
@@ -65,8 +63,7 @@ export default async function CvPage() {
           </section>
           <section className="card p-5 lg:p-6">
             <p className="eyebrow">Langkah 3</p>
-            <h2 className="mt-0.5 font-bold text-heading">Isi CV</h2>
-            <p className="mt-1 mb-4 text-sm text-muted">Lengkapi pendidikan dan pengalaman di luar EClub. Yang berasal dari EClub tanggalnya ikut diperbarui otomatis.</p>
+            <h2 className="mt-0.5 font-bold text-heading">Isi CV<Info>Lengkapi pendidikan dan pengalaman di luar EClub. Yang berasal dari EClub tanggalnya ikut diperbarui otomatis.</Info></h2>
             <EntrySections entries={s.entries} ai={ai} />
           </section>
           <SkippedList items={s.skipped} />
@@ -94,8 +91,7 @@ export default async function CvPage() {
             </ul>
           </section>
           <section className="card p-5">
-            <h2 className="font-bold text-heading">Kelebihan & kekurangan</h2>
-            <p className="mt-0.5 text-xs text-muted">Dari Gaya Diri, 8 Wheel, dan kebiasaan Anda di EClub.</p>
+            <h2 className="font-bold text-heading">Kelebihan & kekurangan<Info>Dari Gaya Diri, 8 Wheel, dan kebiasaan Anda di EClub.</Info></h2>
             {s.analysis.strengths.length > 0 && (
               <>
                 <p className="mt-3 text-xs font-bold text-success">Kelebihan</p>
@@ -130,9 +126,8 @@ export default async function CvPage() {
           <section className="card p-5">
             <div className="flex items-center gap-2">
               <FileText className="h-5 w-5 text-brand" />
-              <h2 className="font-bold text-heading">Siap melamar?</h2>
+              <h2 className="font-bold text-heading">Siap melamar?<Info>Format satu kolom tanpa tabel, paling mudah dibaca perekrut & sistem ATS.</Info></h2>
             </div>
-            <p className="mt-1 text-sm text-muted">Format satu kolom tanpa tabel, paling mudah dibaca perekrut & sistem ATS.</p>
             <Link href="/profile/cv/cetak" className="btn-gold mt-3 w-full">
               <Printer className="h-4 w-4" /> Lihat & simpan PDF
             </Link>

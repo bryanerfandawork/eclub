@@ -1,5 +1,6 @@
 "use client";
 
+import { Info } from "@/components/info";
 import { safe } from "@/lib/safe-action";
 import { useEffect, useRef, useState } from "react";
 import { useActionState } from "@/lib/action-state";
@@ -185,10 +186,7 @@ export function ActivityTemplates({
   const [applyState, applyAction] = useActionState<FormState, FormData>(safe(applyActivityTemplate), undefined);
   return (
     <section className="card p-5" id="template">
-      <h2 className="font-bold text-heading">📦 Template</h2>
-      <p className="mt-0.5 text-xs text-muted">
-        Pekerjaan yang sering berulang (mis. event bulanan, alur pesanan)? Simpan isi aktivitas ini sebagai template: {level.toLowerCase()}, tugas, dan checklist-nya. Lain kali tinggal tambahkan lagi dengan satu ketukan.
-      </p>
+      <h2 className="font-bold text-heading">📦 Template<Info>Pekerjaan yang sering berulang (mis. event bulanan, alur pesanan)? Simpan isi aktivitas ini sebagai template: {level.toLowerCase()}, tugas, dan checklist-nya. Lain kali tinggal tambahkan lagi dengan satu ketukan.</Info></h2>
       {templates.length > 0 && (
         <form action={applyAction} className="mt-3 space-y-2 rounded-2xl bg-paper p-3">
           <input type="hidden" name="ws" value={ws} />

@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { Crown, Gift, Hourglass, Lock, Sprout, Users, Wallet } from "lucide-react";
@@ -128,20 +129,19 @@ export default async function AffiliatePage() {
               <ShareLink link={`${origin}/?ref=${aff.code}`} code={aff.code} discount={disc} />
             </section>
             <section className="card border-gold/50 p-5">
-              <p className="text-xs font-semibold text-gold">🎟️ Kode kupon pribadi Anda</p>
+              <h3 className="text-xs font-semibold text-gold">🎟️ Kode kupon pribadi Anda<Info>Kupon aktif otomatis selama Anda member Plus atau Pro AI, dan Anda tetap mendapat komisi {rate}%. Berlaku untuk paket Plus maupun Pro AI. Cocok dibagikan lewat status WA atau live jualan.</Info></h3>
               <p className="mt-1 text-2xl font-bold tracking-wider text-heading">{aff.code}</p>
               <p className="mt-1 text-sm text-muted">
-                Teman hemat <b className="text-heading">{disc}%</b> untuk paket Plus maupun Pro AI saat memasukkan kode ini di halaman pembayaran, dan Anda tetap mendapat komisi {rate}%. Kupon aktif otomatis selama Anda member Plus atau Pro AI. Cocok dibagikan lewat status WA atau live jualan.
+                Teman hemat <b className="text-heading">{disc}%</b> saat memasukkan kode ini di halaman pembayaran.
               </p>
               {canChange && <ChangeCodeForm current={aff.code} />}
             </section>
             <section className="card p-5">
-              <h3 className="font-bold text-heading">🔗 Link siap bagikan</h3>
-              <p className="mt-0.5 mb-3 text-sm text-muted">Mau promosikan kelas, event, atau artikel tertentu? Pilih di sini. Semua link sudah berisi kode Anda, dan teman bisa melihat isinya dulu tanpa harus login.</p>
+              <h3 className="font-bold text-heading">🔗 Link siap bagikan<Info>Mau promosikan kelas, event, atau artikel tertentu? Pilih di sini. Semua link sudah berisi kode Anda, dan teman bisa melihat isinya dulu tanpa harus login.</Info></h3>
               <LinkPicker options={shareOptions} />
             </section>
-            <section className="card p-5">
-              <h3 className="font-bold text-heading">Cara kerjanya</h3>
+            <details className="card p-5" open={!aff.referrals}>
+              <summary className="cursor-pointer font-bold text-heading">Cara kerjanya</summary>
               <ol className="mt-3 space-y-3">
                 {how.map((x, i) => (
                   <li key={x.t} className="flex gap-3">
@@ -157,7 +157,7 @@ export default async function AffiliatePage() {
                 Komisi dihitung dari harga yang dibayar teman (tanpa kode unik), selama keanggotaan Plus atau Pro AI Anda aktif. Saat Anda tidak aktif Plus/Pro AI, komisi dari transaksi bulan itu hangus. Lewat {lock} hari tanpa membeli, kunci lepas: kupon atau link yang dipakai saat bayar yang menang. Mengajak diri sendiri tidak dihitung.{" "}
                 <Link href="/syarat-affiliate" className="font-semibold text-brand">Baca syarat lengkap ›</Link>
               </p>
-            </section>
+            </details>
           </div>
 
           <div className="min-w-0 space-y-5 lg:col-span-3">
@@ -186,7 +186,7 @@ export default async function AffiliatePage() {
                   <div className="min-w-0 flex-1">
                     <p className="font-bold text-heading">{aff.in_window} teman masih terkunci ke Anda</p>
                     <p className="text-sm text-muted">
-                      Selama masa kunci {aff.lock_days ?? lock} hari, kapan pun mereka beli, komisinya milik Anda. Sapa mereka sebelum waktunya habis, ceritakan manfaat Plus yang Anda rasakan.
+                      Selama masa kunci {aff.lock_days ?? lock} hari, kapan pun mereka beli, komisinya milik Anda.
                     </p>
                   </div>
                 </div>
@@ -223,9 +223,8 @@ export default async function AffiliatePage() {
               <section className="card p-5">
                 <div className="flex items-center gap-2">
                   <Sprout className="h-5 w-5 text-brand" />
-                  <h3 className="font-bold text-heading">Teman yang ikut bertumbuh</h3>
+                  <h3 className="font-bold text-heading">Teman yang ikut bertumbuh<Info>Semakin banyak teman yang ikut berbagi manfaat EClub, semakin besar bonus Anda. Semua dari pembelian nyata.</Info></h3>
                 </div>
-                <p className="mt-0.5 text-sm text-muted">Semakin banyak teman yang ikut berbagi manfaat EClub, semakin besar bonus Anda. Semua dari pembelian nyata.</p>
                 <div className="mt-3 grid grid-cols-3 gap-2">
                   {[
                     { t: "Tingkat 1", r: aff.rates?.[0] ?? rate, n: aff.net?.l1 ?? aff.referrals, e: aff.earned?.l1 ?? 0 },

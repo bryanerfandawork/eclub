@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, Crown, Sparkles } from "lucide-react";
 import { PageHeader } from "@/components/ui";
@@ -85,8 +86,7 @@ export default async function KenalanPage() {
       </section>
 
       <section className="mt-6">
-        <h2 className="text-lg font-bold text-heading">Fitur lain yang ikut tersambung</h2>
-        <p className="text-sm text-muted">Pakai saat butuh. Semua hasilnya mengalir ke Hari ini, Keuangan, dan Teman Tumbuh.</p>
+        <h2 className="text-lg font-bold text-heading">Fitur lain yang ikut tersambung<Info>Pakai saat butuh. Semua hasilnya mengalir ke Hari ini, Keuangan, dan Teman Tumbuh.</Info></h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {MORE.map((x) => (
             <div key={x.name} className="card flex gap-3 p-4">
@@ -113,8 +113,7 @@ export default async function KenalanPage() {
       </section>
 
       <section className="mt-6 card p-5">
-        <h2 className="font-bold text-heading">Yang boleh diisi nanti</h2>
-        <p className="mt-1 text-sm text-muted">Kondisi keuangan, potensi diri (SWOT, minat, Tes Gaya Diri), rencana income, dan kebiasaan. Tidak wajib sekarang. EClub akan menyarankan satu per satu, pelan-pelan.</p>
+        <h2 className="font-bold text-heading">Yang boleh diisi nanti<Info>Kondisi keuangan, potensi diri (SWOT, minat, Tes Gaya Diri), rencana income, dan kebiasaan. Tidak wajib sekarang. EClub akan menyarankan satu per satu, pelan-pelan.</Info></h2>
         <Link href="/journey#nanti" className="mt-2 inline-block text-sm font-semibold text-brand">
           Lihat daftarnya ›
         </Link>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Info } from "@/components/info";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -273,8 +274,7 @@ function Reader({ e, ikhtiar, full, pro, ai, busy, run, onBack, onEdit, onDelete
       <DiaryIkhtiar e={e} ctx={ikhtiar} />
 
       <section className="card p-4">
-        <h3 className="text-sm font-bold text-heading">Lanjutkan dari catatan ini</h3>
-        <p className="mt-0.5 text-xs text-muted">Catatan tetap rahasia. Hanya yang Anda pilih yang dipakai.</p>
+        <h3 className="text-sm font-bold text-heading">Lanjutkan dari catatan ini<Info>Catatan tetap rahasia. Hanya yang Anda pilih yang dipakai.</Info></h3>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           <button type="button" onClick={() => setPlan(plan === null ? firstLine : null)} className="btn-ghost justify-start">
             <CalendarPlus className="h-4 w-4 text-gold" /> Jadikan rencana besok
@@ -473,8 +473,7 @@ function SettingsPanel({ status, full, onBack }: { status: DiaryStatus; full: bo
         <ArrowLeft className="h-4 w-4" /> Kembali
       </button>
       <section className="card space-y-3 p-5">
-        <h2 className="font-bold text-heading">{status.hasPin ? "Ganti PIN Diary" : "Kunci Diary dengan PIN"}</h2>
-        <p className="text-sm text-muted">PIN 4-8 angka. Diary terbuka 15 menit setelah PIN dimasukkan, lalu terkunci lagi otomatis. PIN disimpan teracak, tim EClub pun tidak tahu angkanya.</p>
+        <h2 className="font-bold text-heading">{status.hasPin ? "Ganti PIN Diary" : "Kunci Diary dengan PIN"}<Info>PIN 4-8 angka. Diary terbuka 15 menit setelah PIN dimasukkan, lalu terkunci lagi otomatis. PIN disimpan teracak, tim EClub pun tidak tahu angkanya.</Info></h2>
         {status.hasPin && <PinInput value={oldPin} onChange={setOldPin} placeholder="PIN lama" />}
         <PinInput value={pin} onChange={setPin} placeholder="PIN baru" />
         <PinInput value={pin2} onChange={setPin2} placeholder="Ulangi PIN baru" />
@@ -502,8 +501,7 @@ function SettingsPanel({ status, full, onBack }: { status: DiaryStatus; full: bo
       </section>
 
       <section className="card p-5">
-        <h2 className="font-bold text-heading">Kertas bawaan</h2>
-        <p className="mb-3 text-sm text-muted">Dipakai setiap menulis catatan baru. Tiap catatan tetap bisa memilih kertasnya sendiri.</p>
+        <h2 className="font-bold text-heading">Kertas bawaan<Info>Dipakai setiap menulis catatan baru. Tiap catatan tetap bisa memilih kertasnya sendiri.</Info></h2>
         <div className="grid grid-cols-4 gap-3 sm:grid-cols-7">
           {PAPERS.map((x) => {
             const lock = !x.free && !full;

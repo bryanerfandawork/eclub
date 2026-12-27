@@ -27,7 +27,7 @@ export function openMenu() {
   window.dispatchEvent(new Event(MENU_EVENT));
 }
 
-function readUse(): Record<string, number> {
+export function readUse(): Record<string, number> {
   try {
     return JSON.parse(localStorage.getItem(USE_KEY) || "{}") ?? {};
   } catch {

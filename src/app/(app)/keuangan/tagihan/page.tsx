@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import { IkhtiarSatu } from "@/components/ikhtiar/recommend-card";
 import Link from "next/link";
 import { AskAi } from "@/components/ai/ask-ai";
@@ -63,13 +64,10 @@ export default async function TagihanPage({ searchParams }: { searchParams: Prom
       <Link href="/keuangan" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-heading">
         <ArrowLeft className="h-4 w-4" /> Keuangan
       </Link>
-      <PageHeader eyebrow="Keuangan" title="Tagihan & Piutang" desc="Cicilan, pinjaman, kartu kredit/paylater, dan uang yang Anda pinjamkan. EClub mengingatkan sebelum jatuh tempo." action={<AskAi mode="coach" q="Buatkan rencana pelunasan tagihan saya: mana yang dilunasi dulu, berapa per bulan, dan kapan perkiraan lunas.">Rencana pelunasan AI</AskAi>} />
+      <PageHeader eyebrow="Keuangan" title="Tagihan & Piutang" desc="Cicilan, pinjaman, kartu kredit/paylater, dan uang yang Anda pinjamkan. EClub mengingatkan sebelum jatuh tempo. Untuk langganan, pajak, atau dokumen, pakai Pengingat." action={<AskAi mode="coach" q="Buatkan rencana pelunasan tagihan saya: mana yang dilunasi dulu, berapa per bulan, dan kapan perkiraan lunas.">Rencana pelunasan AI</AskAi>} />
 
       <DebtPills books={manage} active="" />
 
-      <p className="mb-3 text-sm text-muted">
-        Langganan, pajak, atau dokumen (bukan utang)? Pakai <Link href="/pengingat" className="font-semibold text-brand">Pengingat</Link>.
-      </p>
       {!ready && <section className="card mb-4 p-5 text-sm text-muted">Fitur ini aktif setelah pembaruan database (SQL 032 dan 037) dijalankan.</section>}
 
       <section className="grid grid-cols-2 gap-3">
@@ -81,7 +79,6 @@ export default async function TagihanPage({ searchParams }: { searchParams: Prom
         <div className="card p-4">
           <p className="text-xs font-semibold text-muted">🤲 Piutang</p>
           <p className="mt-1 text-xl font-bold text-success">{rupiah(lentTotal + advTotal + project.left)}</p>
-          <p className="text-[11px] text-muted">Uang Anda yang belum kembali</p>
         </div>
       </section>
 
@@ -171,8 +168,7 @@ export default async function TagihanPage({ searchParams }: { searchParams: Prom
 
       {bizDebts.some((b) => b.members + b.loans > 0) && (
         <section className="card mt-4 p-5">
-          <h2 className="font-bold text-heading">🏪 Utang usaha saya</h2>
-          <p className="mt-0.5 text-xs text-muted">Dibayar dari kas usaha, jadi tidak dihitung sebagai tagihan pribadi.</p>
+          <h2 className="font-bold text-heading">🏪 Utang usaha saya<Info>Dibayar dari kas usaha, jadi tidak dihitung sebagai tagihan pribadi.</Info></h2>
           {bizDebts.filter((b) => b.members + b.loans > 0).map((b) => (
             <Link key={b.book_id} href={`/keuangan/tagihan?b=${b.book_id}`} className="mt-2 flex items-center gap-3 rounded-2xl bg-paper p-3 text-sm hover:bg-gold-soft/40">
               <span className="flex-1">
@@ -189,8 +185,8 @@ export default async function TagihanPage({ searchParams }: { searchParams: Prom
         <AddDebt pockets={personal} locked={locked} start={sp.baru === "lend" ? "lend" : sp.baru === "owe" ? "owe" : undefined} />
       </div>
 
-      <section className="card mt-4 p-5 text-sm">
-        <h2 className="font-bold text-heading">Cara kerjanya</h2>
+      <details className="card mt-4 p-5 text-sm">
+        <summary className="cursor-pointer font-bold text-heading">Cara kerjanya</summary>
         <ul className="mt-2 space-y-2 text-muted">
           <li>🔔 <b className="text-heading">Diingatkan otomatis</b> lewat notifikasi HP: 3 hari dan 1 hari sebelum jatuh tempo, lalu pagi di hari H.</li>
           <li>💸 <b className="text-heading">Bayar pokok bukan pengeluaran.</b> Uang di kantong berkurang, utang juga berkurang, jadi kekayaan bersih tetap. Bunga dan denda baru dihitung pengeluaran.</li>
@@ -199,7 +195,7 @@ export default async function TagihanPage({ searchParams }: { searchParams: Prom
           <li>🎯 <b className="text-heading">Lunasi yang bunganya paling tinggi dulu</b> (pinjol, paylater, kartu kredit). Kalau butuh semangat, lunasi yang paling kecil dulu supaya cepat terasa ringan.</li>
           <li>🚫 <b className="text-heading">Hindari gali lubang tutup lubang.</b> Di tahap Survive, rapikan utang konsumtif sebelum menabung mimpi besar atau berinvestasi.</li>
         </ul>
-      </section>
+      </details>
       <div className="h-16 lg:hidden" />
     </>
   );

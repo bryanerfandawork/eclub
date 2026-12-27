@@ -1,6 +1,7 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Info, Landmark, Scale } from "lucide-react";
+import { Info as InfoIcon, Landmark, Scale } from "lucide-react";
 import { BizPitch } from "@/components/shop/biz-pitch";
 import { NeedSql } from "@/components/shop/need-sql";
 import { getAccount, isAdmin } from "@/lib/plans";
@@ -31,8 +32,7 @@ export default async function LegalPage() {
     <>
       <div className="mb-5">
         <p className="eyebrow">Bisnisku</p>
-        <h1 className="text-2xl font-bold text-heading">Legal & pajak</h1>
-        <p className="mt-1 max-w-2xl text-sm text-muted">Usaha yang legal lebih dipercaya pembeli, mitra, dan bank. Di sini Anda melihat perkiraan pajak dari angka usaha, dan checklist izin sesuai kategori {categoryInfo(shop.category).label.toLowerCase()}.</p>
+        <h1 className="text-2xl font-bold text-heading">Legal & pajak<Info>Usaha yang legal lebih dipercaya pembeli, mitra, dan bank. Di sini Anda melihat perkiraan pajak dari angka usaha, dan checklist izin sesuai kategori {categoryInfo(shop.category).label.toLowerCase()}.</Info></h1>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
@@ -47,16 +47,15 @@ export default async function LegalPage() {
             <div className="rounded-xl bg-paper p-2"><p className="font-bold text-heading">{rupiah(profit)}</p><p className="text-muted">laba (perkiraan)</p></div>
             <div className="rounded-xl bg-paper p-2"><p className="font-bold text-heading">{rupiah(ytd)}</p><p className="text-muted">omzet tahun ini</p></div>
           </div>
-          <p className="mt-3 flex items-start gap-1.5 text-[11px] text-muted"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {TAX_NOTE}</p>
+          <p className="mt-3 flex items-start gap-1.5 text-[11px] text-muted"><InfoIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {TAX_NOTE}</p>
           <div className="mt-4 border-t border-line pt-4"><LegalForm form={form} year={shop.legal_year ?? null} rate={shop.tax_rate ?? null} /></div>
           <Link href="/bisnis/laporan#bagi-laba" className="btn-ghost mt-3 w-full text-sm">Lihat usulan pembagian laba</Link>
         </section>
 
         <section className="card p-5">
-          <h2 className="flex items-center gap-2 font-bold text-heading"><Scale className="h-4 w-4 text-gold" /> Checklist perizinan</h2>
-          <p className="mt-1 text-xs text-muted">Centang yang sudah Anda punya. Ketuk &quot;Urus&quot; untuk membuka situs resminya.</p>
+          <h2 className="flex items-center gap-2 font-bold text-heading"><Scale className="h-4 w-4 text-gold" /> Checklist perizinan<Info>Centang yang sudah Anda punya. Ketuk &quot;Urus&quot; untuk membuka situs resminya.</Info></h2>
           <PermitList permits={permits} state={shop.permits ?? {}} />
-          <p className="mt-2 flex items-start gap-1.5 text-[11px] text-muted"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {PERMIT_NOTE}</p>
+          <p className="mt-2 flex items-start gap-1.5 text-[11px] text-muted"><InfoIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {PERMIT_NOTE}</p>
         </section>
       </div>
 

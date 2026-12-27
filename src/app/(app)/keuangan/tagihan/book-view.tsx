@@ -164,8 +164,8 @@ export async function BookDebtsPage({ book, books, start }: { book: Book; books:
         </details>
       )}
 
-      <section className="card mt-4 p-5 text-sm">
-        <h2 className="font-bold text-heading">Cara kerjanya</h2>
+      <details className="card mt-4 p-5 text-sm">
+        <summary className="cursor-pointer font-bold text-heading">Cara kerjanya</summary>
         <ul className="mt-2 space-y-2 text-muted">
           <li>💸 <b className="text-heading">Biaya dihitung sekali</b>, yaitu saat Anda menekan Bayar. Jadi jangan catat lagi di Catat.</li>
           <li>🧺 <b className="text-heading">Belanja stok atau bahan</b> dengan pilihan Bayar nanti langsung masuk ke sini, dan stoknya sudah bertambah.</li>
@@ -173,7 +173,7 @@ export async function BookDebtsPage({ book, books, start }: { book: Book; books:
           <li>👷 <b className="text-heading">Kasbon karyawan</b> bisa dipotong saat gajian, sisanya berkurang sendiri.</li>
           <li>🔔 <b className="text-heading">Diingatkan bertahap</b> (Plus): 3 hari dan 1 hari sebelumnya, di hari H, dan setelah lewat.</li>
         </ul>
-      </section>
+      </details>
       <div className="h-16 lg:hidden" />
     </>
   );

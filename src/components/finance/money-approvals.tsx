@@ -1,5 +1,6 @@
 "use client";
 
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { useState } from "react";
 import { decideMoney } from "@/app/actions/ws-money";
@@ -54,8 +55,7 @@ export function MoneyApprovals({ items, recent = [] }: { items: PendingMoney[]; 
     <section id="lapor-uang" className={`mb-3 scroll-mt-24 rounded-2xl border p-4 ${items.length ? "border-gold bg-gold-soft/50" : "border-line bg-white"}`}>
       {items.length > 0 && (
         <>
-          <h2 className="font-bold text-heading">💰 Laporan uang perlu ACC Anda ({items.length})</h2>
-          <p className="mt-0.5 text-xs text-muted">Cek satu per satu. Benar: ACC. Tidak sesuai: minta revisi. Sebelum di-ACC, uangnya belum dihitung di mana pun.</p>
+          <h2 className="font-bold text-heading">💰 Laporan uang perlu ACC Anda ({items.length})<Info>Cek satu per satu. Benar: ACC. Tidak sesuai: minta revisi. Sebelum di-ACC, uangnya belum dihitung di mana pun.</Info></h2>
           {[...groups].map(([k, l]) => (
             <div key={k} className="mt-3">
               <p className="text-sm font-semibold text-heading">

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { Check, Lock } from "lucide-react";
+import { Info } from "@/components/info";
 import { claimGame } from "@/app/actions/game";
 import { toast } from "@/components/toast";
 import { SNACKS, type SnackKey } from "@/lib/avatar";
@@ -23,11 +24,14 @@ export function SnackRow({ items, name, night }: { items: SnackState[]; name: st
       if (r.points) toast(`Nyam! +${r.points} poin 🎉`);
     });
   const done = items.filter((i) => i.state !== "kosong").length;
+  // Terbuka sendiri hanya bila ada poin yang bisa diambil.
+  const ready = items.some((i) => i.state === "ambil");
   return (
-    <div className="mt-3">
-      <p className={`mb-1.5 text-[11px] font-semibold ${night ? "text-white/80" : "text-heading/80"}`}>
-        {done ? `Camilan dari aktivitasmu: ${done}` : `Camilan ${name}: terisi sendiri dari aktivitasmu`}
-      </p>
+    <details className="mt-3" open={ready}>
+      <summary className={`mb-1.5 cursor-pointer py-1 text-xs font-semibold ${night ? "text-white/80" : "text-heading/80"}`}>
+        🍪 Camilan {name}{done ? `: ${done} terisi` : ""}
+        <Info title={`Camilan ${name}`} light={night}>Terisi sendiri dari aktivitas lain di EClub. Kalau ada tanda poin, ketuk untuk mengambilnya. Kalau belum terisi, ketuk untuk membuka fiturnya.</Info>
+      </summary>
       <div className="grid grid-cols-3 gap-1.5">
         {SNACKS.map((s) => {
           const raw = items.find((i) => i.key === s.key)?.state ?? "kosong";
@@ -55,6 +59,6 @@ export function SnackRow({ items, name, night }: { items: SnackState[]; name: st
           );
         })}
       </div>
-    </div>
+    </details>
   );
 }

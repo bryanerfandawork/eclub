@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { pocketName } from "@/lib/pockets";
 import { ArrowLeft, ChevronLeft, ChevronRight, FileText } from "lucide-react";
@@ -120,8 +121,7 @@ export default async function KlaimPage({ searchParams }: { searchParams: Promis
 
       {modal.moves.length > 0 && (
         <section className="card mt-4 p-5">
-          <h2 className="font-bold text-heading">🔁 Pindah dana dari uang pribadi</h2>
-          <p className="mt-0.5 text-xs text-muted">Tidak ditagih dan bukan modal. Kalau memang hanya pindah dana, biarkan saja.</p>
+          <h2 className="font-bold text-heading">🔁 Pindah dana dari uang pribadi<Info>Tidak ditagih dan bukan modal. Kalau memang hanya pindah dana, biarkan saja.</Info></h2>
           <OwnList {...own} rows={modal.moves.map((t): OwnRow => ({ id: t.id, tx: t.id, now: "move", title: t.note || "Pindah dana", sub: `${tgl(t.date)} · ${t.route}`, amount: t.amount }))} />
         </section>
       )}

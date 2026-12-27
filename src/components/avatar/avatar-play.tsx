@@ -125,7 +125,7 @@ export function AvatarPlay({ a, mood, size, hat, sky, plus, moves = [], fed = 0 
         </p>
       )}
       </div>
-      <div className="mt-2 flex w-full max-w-sm flex-wrap justify-center gap-1.5">
+      <div className="no-scrollbar mt-2 flex w-0 min-w-full gap-1.5 overflow-x-auto pb-1 [&>button]:shrink-0">
         {TRICKS.map((t) => {
           const locked = t.plus && !plus;
           return (

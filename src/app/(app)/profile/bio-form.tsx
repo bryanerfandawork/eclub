@@ -1,5 +1,6 @@
 "use client";
 
+import { Info } from "@/components/info";
 import { useState } from "react";
 import { useActionState } from "@/lib/action-state";
 import { updateBio } from "@/app/actions/profile";
@@ -17,8 +18,7 @@ export function BioForm({ bio }: { bio: Bio }) {
   return (
     <form action={action} id="data-diri" className="card mt-5 scroll-mt-24 space-y-4 p-5 lg:p-7">
       <div>
-        <h2 className="font-bold text-heading">Data diri</h2>
-        <p className="mt-0.5 text-xs text-muted">Untuk ucapan & hadiah ulang tahun, serta kabar event EClub di kota Anda.</p>
+        <h2 className="font-bold text-heading">Data diri<Info>Untuk ucapan & hadiah ulang tahun, serta kabar event EClub di kota Anda.</Info></h2>
       </div>
       {bio.gender !== undefined && (
         <div>

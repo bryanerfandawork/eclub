@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { CheckCircle2, Circle, MessageCircle } from "lucide-react";
+import { CheckCircle2, Circle, MessageCircle, MoreHorizontal } from "lucide-react";
 import { setTaskStatus } from "@/app/actions/team";
+import { Popover } from "@/components/popover";
 import { PendingButton } from "@/components/pending-button";
 import { daysBetween } from "@/lib/assistant";
 import { tanggalPendek as tanggal } from "@/lib/format";
@@ -123,11 +124,13 @@ export function TaskRow({
         </form>
       )}
       {canAct && t.status === "open" && t.plan_date <= today && !t.repeat_id && running !== t.id && (
-        <form action={setTaskStatus}>
-          <input type="hidden" name="id" value={t.id} />
-          <input type="hidden" name="to" value="tomorrow" />
-          <PendingButton className="rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-heading hover:border-gold">Lanjut besok</PendingButton>
-        </form>
+        <Popover label={<MoreHorizontal className="h-5 w-5 text-muted" aria-label="Pilihan lain" />} title="Belum dikerjakan?" hint="Pilihan lain">
+          <form action={setTaskStatus}>
+            <input type="hidden" name="id" value={t.id} />
+            <input type="hidden" name="to" value="tomorrow" />
+            <PendingButton className="w-full rounded-lg border border-line px-3 py-2 text-xs font-semibold text-heading hover:border-gold">Lanjut besok</PendingButton>
+          </form>
+        </Popover>
       )}
     </li>
   );

@@ -22,7 +22,7 @@ export default async function AsistenPage({ searchParams }: { searchParams: Prom
   if (!aiConfigured()) {
     return (
       <>
-        <PageHeader eyebrow="Segera hadir" title="Asisten Pro AI" desc="Asisten pribadi berbasis AI sedang disiapkan. Semua fitur Anda tetap bisa dipakai seperti biasa." />
+        <PageHeader show eyebrow="Segera hadir" title="Asisten Pro AI" desc="Asisten pribadi berbasis AI sedang disiapkan. Semua fitur Anda tetap bisa dipakai seperti biasa." />
         <ProPitch settings={settings} current={acc.plan} compact />
       </>
     );
@@ -30,7 +30,7 @@ export default async function AsistenPage({ searchParams }: { searchParams: Prom
   if (!pro) {
     return (
       <>
-        <PageHeader eyebrow="Asisten Pro AI" title="Cerita saja, biar AI yang merapikan" desc="Teman cerita, pencatat, dan coach dalam satu chat. Khusus member EClub Pro AI." />
+        <PageHeader show eyebrow="Asisten Pro AI" title="Cerita saja, biar AI yang merapikan" desc="Teman cerita, pencatat, dan coach dalam satu chat. Khusus member EClub Pro AI." />
         <ProPitch settings={settings} current={acc.plan} q={sp.q?.slice(0, 300)} />
       </>
     );

@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { Check, RefreshCw } from "lucide-react";
 import { getAssessmentResults, getDreams } from "@/lib/data";
@@ -81,11 +82,9 @@ export async function JourneyUpdate({ compact = false }: { compact?: boolean }) 
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2 font-bold text-heading">
-            <RefreshCw className="h-4 w-4 text-brand" /> Perbarui perjalanan Anda
-          </h2>
-          <p className="mt-0.5 text-xs text-muted">Setup awal sudah selesai. Hidup berubah, jadi perbarui langkah yang sudah tidak sesuai kapan saja.</p>
+            <RefreshCw className="h-4 w-4 shrink-0 text-brand" /> Perbarui perjalanan<Info>Setup awal sudah selesai. Hidup berubah, jadi perbarui langkah yang sudah tidak sesuai kapan saja.</Info></h2>
         </div>
-        <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${due ? "bg-gold-soft text-brand" : "bg-success/10 text-success"}`}>{due ? `${due} perlu diperbarui` : "✓ Semua terkini"}</span>
+        <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${due ? "bg-gold-soft text-brand" : "bg-success/10 text-success"}`}>{due ? `${due} belum` : "✓ Semua terkini"}</span>
       </div>
       <ul className="mt-3 divide-y divide-line">
         {rows.filter((r) => !compact || r.due).map((r) => (

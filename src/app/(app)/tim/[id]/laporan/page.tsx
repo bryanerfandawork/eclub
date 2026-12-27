@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarClock, FileText, Lock, Sparkles } from "lucide-react";
@@ -59,8 +60,7 @@ export default async function ReportPage({ params, searchParams }: { params: Pro
       </Link>
       <header>
         <p className="eyebrow">Laporan siap unduh</p>
-        <h1 className="mt-1 text-2xl font-bold text-heading">Laporan {r.ws.name}</h1>
-        <p className="mt-1 text-sm text-muted">Pilih periode, cek ringkasannya, lalu unduh PDF atau PowerPoint. Tinggal kirim ke atasan.</p>
+        <h1 className="mt-1 text-2xl font-bold text-heading">Laporan {r.ws.name}<Info>Pilih periode, cek ringkasannya, lalu unduh PDF atau PowerPoint. Tinggal kirim ke atasan.</Info></h1>
       </header>
 
       <section className="card p-5">
@@ -136,9 +136,7 @@ export default async function ReportPage({ params, searchParams }: { params: Pro
       {r.manage && every !== undefined && (
         <section className="card p-5">
           <h2 className="flex items-center gap-2 font-bold text-heading">
-            <CalendarClock className="h-5 w-5 text-brand" /> Kirim laporan otomatis
-          </h2>
-          <p className="mt-1 text-sm text-muted">Laporan disiapkan otomatis dan link unduhnya masuk ke lonceng + notifikasi HP pemilik & Pengelola.</p>
+            <CalendarClock className="h-5 w-5 text-brand" /> Kirim laporan otomatis<Info>Laporan disiapkan otomatis dan link unduhnya masuk ke lonceng + notifikasi HP pemilik & Pengelola.</Info></h2>
           {sp.jadwal && <p className="mt-2 rounded-xl bg-success/10 px-3 py-2 text-sm font-semibold text-success">Tersimpan ✓</p>}
           {owner ? (
             <form action={setReportEvery} className="mt-3 grid gap-2 sm:grid-cols-3">

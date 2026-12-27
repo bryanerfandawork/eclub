@@ -1,5 +1,6 @@
 "use client";
 
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { useState } from "react";
 import { removeRoute, saveRoute } from "@/app/actions/ws-money";
@@ -17,8 +18,7 @@ export function RoutesCard({ book, bookName, owner, routes, pockets, personal, a
   const [add, setAdd] = useState(false);
   return (
     <div id={`qris-${book}`} className="mt-4 scroll-mt-24 border-t border-line pt-4">
-      <h3 className="text-sm font-bold text-heading">📲 QRIS yang masuk ke rekening pribadi</h3>
-      <p className="mt-0.5 text-xs text-muted">Tim melaporkan uang masuk, Anda tinggal ACC atau tolak. Setelah di-ACC, uangnya tercatat di kantong pribadi Anda dan di {bookName}.</p>
+      <h3 className="text-sm font-bold text-heading">📲 QRIS yang masuk ke rekening pribadi<Info>Tim melaporkan uang masuk, Anda tinggal ACC atau tolak. Setelah di-ACC, uangnya tercatat di kantong pribadi Anda dan di {bookName}.<br /><br />QRIS-nya masuk ke rekening orang lain? Kalau dia pengelola buku ini, minta dia menghubungkan dari akunnya. Kalau tidak, buat kantong biasa di atas dan pilih &quot;Tidak, hanya dicatat&quot;.</Info></h3>
       {routes === null ? (
         <p className="mt-2 rounded-xl bg-paper px-3 py-2 text-xs text-muted">Bagian ini aktif setelah SQL 121 dijalankan.</p>
       ) : (
@@ -41,7 +41,6 @@ export function RoutesCard({ book, bookName, owner, routes, pockets, personal, a
               + Hubungkan QRIS ke kantong pribadi saya
             </button>
           )}
-          <p className="mt-2 text-[11px] text-muted">QRIS-nya masuk ke rekening orang lain? Kalau dia pengelola buku ini, minta dia menghubungkan dari akunnya. Kalau tidak, buat kantong biasa di atas dan pilih &quot;Tidak, hanya dicatat&quot;.</p>
         </>
       )}
     </div>

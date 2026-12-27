@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { ArrowLeft, CalendarPlus, Crown, Link2 } from "lucide-react";
 import { PageHeader } from "@/components/ui";
@@ -170,6 +171,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
           <section id="kalender" className="card scroll-mt-24 p-5">
             <h2 className="flex items-center gap-2 font-bold text-heading">
               <Link2 className="h-5 w-5 text-gold" /> Sambung Google Calendar
+              <Info>Acara dari Google bisa diubah di EClub (pengingat, undangan, kaitkan ke aktivitas). Perubahan di EClub tidak mengubah Google Calendar.</Info>
             </h2>
             {!allow.sync ? (
               <div className="mt-2 text-sm text-muted">
@@ -254,13 +256,9 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
                       <ImportForm />
                     </div>
                   )}
-                  <p className="mt-1.5 text-[11px] text-muted">Acara dari Google bisa diubah di EClub (pengingat, undangan, kaitkan ke aktivitas). Perubahan di EClub tidak mengubah Google Calendar.</p>
                 </div>
               </div>
             )}
-          </section>
-          <section className="rounded-2xl border border-line bg-white p-5 text-sm text-muted">
-            <b className="text-heading">Tips.</b> Dari tugas di aktivitas, ketuk <b>📅 Jadikan acara</b> supaya rapat atau kunjungan otomatis berisi orang-orang yang mengerjakannya.
           </section>
         </aside>
       </div>

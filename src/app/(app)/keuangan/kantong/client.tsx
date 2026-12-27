@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil } from "lucide-react";
 import { useState } from "react";
 import { useActionState } from "@/lib/action-state";
 import { addPocket, updatePocket } from "@/app/actions/finance";
@@ -106,8 +107,8 @@ export function EditPocket({ p }: { p: Pocket }) {
   const [open, setOpen] = useState(false);
   if (!open)
     return (
-      <button type="button" onClick={() => setOpen(true)} className="rounded-lg px-2 py-1 text-xs font-semibold text-brand hover:bg-paper">
-        Ubah
+      <button type="button" onClick={() => setOpen(true)} aria-label={`Ubah ${p.name}`} title="Ubah" className="-mr-1 grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted hover:bg-paper hover:text-brand">
+        <Pencil className="h-4 w-4" />
       </button>
     );
   return (

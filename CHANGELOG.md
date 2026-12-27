@@ -5,6 +5,13 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.68.0 - 2026-12-27
+- Penyederhanaan tampilan semua halaman anggota (Ridha, tanpa SQL). Sebab: Hari ini menumpuk dan terlalu banyak tulisan kecil.
+- Hari ini diurutkan ulang: kabar + 4 laporan harian, perlu perhatian, daftar kerja (5 baris, sisanya dilipat), acara, tantangan, satu kartu Rutinitas (kebiasaan, Al-Qur'an, Amalanku, Diary), layanan, Keuangan. Paling banyak satu ajakan paket.
+- Komponen `Info` (tanda tanya di samping judul, pop-up). `PageHeader` memakainya secara bawaan; `show` untuk halaman pembayaran dan peringatan.
+- Profil memakai `MenuRow` per kelompok. Peta wilayah di Taman hanya menampilkan wilayah sekarang dan berikutnya, sisanya dilipat. Gerakan avatar satu baris geser, camilan bisa dilipat.
+- "Cara kerjanya" di Tagihan, Kekayaan, Affiliate, dan Aktivitas dilipat. Tidak ada fitur yang dihapus.
+
 ## 0.67.1 - 2026-12-27
 - Perkenalan Ikhtiar Langit (Ridha, tanpa SQL baru, perlu SQL 150): pop-up 2 kali seminggu untuk yang belum memilih agama dan belum pernah memakainya. Isinya netral. Jatah mingguan dihitung per HP (`eclub_ikhtiar_kenal`), akun baru mulai hari ketiga, jenis `ikhtiar_kenal` bisa dimatikan.
 - `FaithPick` dua langkah: pilih agama, lalu "Mau diingatkan?". Pengingat sholat tidak lagi menyala tanpa ditanya saat pertama memilih Islam.

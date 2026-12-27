@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import { IkhtiarSatu } from "@/components/ikhtiar/recommend-card";
 import Link from "next/link";
 import { HashOpen } from "@/components/hash-open";
@@ -90,13 +91,13 @@ export default async function TeamPage() {
                 <FolderKanban className="h-8 w-8 text-gold" />
                 <p className="font-semibold text-heading">Belum ada aktivitas</p>
                 <p className="max-w-sm text-sm text-muted">
-                  Tulis aktivitas sendiri di bawah (gratis), misalnya usaha atau kuliah Anda. Kalau ada yang mengundang Anda ke tim, aktivitasnya juga muncul di sini.
+                  Mulai dari yang Anda jalani sekarang, misalnya usaha atau kuliah.
                 </p>
               </div>
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">
                 {active.map((w) => (
-                  <Link key={w.id} href={`/tim/${w.id}`} className="card group flex flex-col p-5 transition hover:border-gold">
+                  <Link key={w.id} href={`/tim/${w.id}`} className="card group flex flex-col p-4 transition hover:border-gold">
                     <span className="flex items-center justify-between text-[11px] font-semibold tracking-wide text-gold uppercase">
                       <span>
                         {wsIcon(w)} {wsKindLabel(w)}
@@ -105,7 +106,7 @@ export default async function TeamPage() {
                     </span>
                     <b className="mt-1.5 block text-heading">{w.name}</b>
                     {w.solo ? (
-                      <span className="mt-1 text-sm text-muted">Rencana harian pribadi · bisa ajak tim kapan saja</span>
+                      <span className="mt-1 text-sm text-muted">Rencana harian pribadi</span>
                     ) : (
                     <span className="mt-1 text-sm text-muted">
                       {w.open} tugas berjalan{w.mine ? ` · ${w.mine} untuk saya` : ""}
@@ -121,9 +122,6 @@ export default async function TeamPage() {
                         💰 {deals[w.id].closed ? "Selesai & lunas" : deals[w.id].status === "paid" ? "Lunas" : `${PAY_LABEL[deals[w.id].status]} · sisa ${rupiah(deals[w.id].left)}`}
                       </span>
                     )}
-                    <span className="mt-auto inline-flex items-center gap-1 pt-3 text-sm font-semibold text-brand">
-                      Buka <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
-                    </span>
                   </Link>
                 ))}
               </div>
@@ -146,15 +144,13 @@ export default async function TeamPage() {
           {/* Buat aktivitas baru: dilipat bila sudah punya aktivitas, supaya daftar yang dipakai tiap hari ada di atas (13 Des 2026, Ridha). */}
           <details className="group space-y-5" open={active.length === 0 || undefined}>
             <summary className="flex cursor-pointer list-none items-center justify-center gap-2 rounded-2xl border border-dashed border-gold bg-gold-soft/40 px-4 py-3 text-sm font-semibold text-brand hover:bg-gold-soft">
-              <span className="group-open:hidden">＋ Buat aktivitas baru (sendiri atau bersama tim)</span>
-              <span className="hidden group-open:inline">Tutup bagian buat aktivitas</span>
+              <span className="group-open:hidden">＋ Buat aktivitas baru</span>
+              <span className="hidden group-open:inline">Tutup</span>
             </summary>
             <div className="mt-5 space-y-5">
           <section className="card p-5 lg:p-6">
             <h2 className="flex items-center gap-2 font-bold text-heading">
-              <span className="text-lg">💼</span> Aktivitas sendiri <span className="rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success">Gratis</span>
-            </h2>
-            <p className="mt-1 text-sm text-muted">Untuk yang Anda jalani sendiri. Cukup nama dan mimpi, lalu pilih saat menulis rencana di Hari ini.</p>
+              <span className="text-lg">💼</span> Aktivitas sendiri <span className="rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success">Gratis</span><Info>Untuk yang Anda jalani sendiri. Cukup nama dan mimpi, lalu pilih saat menulis rencana di Hari ini.</Info></h2>
             <AddWork existing={active.map((w) => w.name)} dreams={dreams.filter((d) => d.status === "active").map((d) => ({ id: d.id, title: d.title }))} ideas={workIdeas} />
           </section>
 
@@ -200,7 +196,7 @@ export default async function TeamPage() {
             {!agReady ? (
               <p className="mt-2 text-sm text-muted">Segera hadir: catat rapat, kelas, dan janji temu lengkap dengan pengingat HP.</p>
             ) : agNext.length === 0 ? (
-              <p className="mt-2 text-sm text-muted">{agAllow.left === 0 ? "Tidak ada acara 2 minggu ke depan. Kalau Anda diundang ke rapat atau kelas, acaranya muncul di sini dan Anda diingatkan lewat notifikasi HP." : "Tidak ada acara 2 minggu ke depan. Catat rapat, kajian, atau janji temu, lalu EClub mengingatkan lewat notifikasi HP."}</p>
+              <p className="mt-2 text-sm text-muted">{agAllow.left === 0 ? "Tidak ada acara 2 minggu ke depan." : "Tidak ada acara 2 minggu ke depan. Tambah satu, nanti diingatkan."}</p>
             ) : (
               <ul className="mt-1 divide-y divide-line">
                 {agNext.slice(0, 4).map((a) => (
@@ -210,7 +206,7 @@ export default async function TeamPage() {
             )}
             {agInvites > 0 && <p className="mt-2 rounded-lg bg-gold-soft px-3 py-1.5 text-xs font-semibold text-heading">📨 {agInvites} undangan acara menunggu jawaban Anda</p>}
             <Link href="/tim/acara" className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-brand">
-              Semua acara & sambung Google Calendar <ArrowRight className="h-4 w-4" />
+              Semua acara <ArrowRight className="h-4 w-4" />
             </Link>
           </section>
 

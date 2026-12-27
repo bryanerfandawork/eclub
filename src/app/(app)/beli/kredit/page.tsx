@@ -22,7 +22,7 @@ export default async function BuyCredits() {
 
   return (
     <>
-      <PageHeader
+      <PageHeader show
         eyebrow="EClub Pro AI"
         title="Tambah Kredit AI"
         desc={`Pro AI sudah termasuk ${pool == null ? "kredit AI tanpa batas" : `${pool} kredit AI setiap bulan`} dan batas wajar harian. Kalau sedang butuh lebih, tambah kredit di sini: langsung bisa dipakai setelah pembayaran terkonfirmasi.`}

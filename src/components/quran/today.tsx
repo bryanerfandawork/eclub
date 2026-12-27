@@ -15,12 +15,12 @@ export async function QuranToday() {
   const r = resumeAt(d);
   const ok = n >= target;
   return (
-    <Link href="/quran" className="card flex items-center gap-3 p-4">
-      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${ok ? "bg-success text-white" : "bg-gold-soft text-brand"}`}>{ok ? <Check className="h-5 w-5" strokeWidth={3} /> : <BookOpen className="h-5 w-5" />}</span>
+    <Link href="/quran" className="flex items-center gap-3 px-4 py-3">
+      <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${ok ? "bg-success text-white" : "bg-gold-soft text-brand"}`}>{ok ? <Check className="h-5 w-5" strokeWidth={3} /> : <BookOpen className="h-5 w-5" />}</span>
       <span className="min-w-0 flex-1">
-        <b className="block truncate text-heading">Lanjut baca {namaAyat(r.s, r.a)}</b>
-        <span className="block text-sm text-muted">
-          {n > target ? n : `${n} dari ${target}`} halaman hari ini{ok ? ". Semoga berkah 🤲" : ""}
+        <b className="block truncate text-sm text-heading">Lanjut baca {namaAyat(r.s, r.a)}</b>
+        <span className="block text-xs text-muted">
+          {n > target ? n : `${n} dari ${target}`} halaman
         </span>
       </span>
       <ChevronRight className="h-5 w-5 shrink-0 text-muted" />

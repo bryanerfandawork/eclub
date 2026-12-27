@@ -13,7 +13,7 @@ export default async function BuktiPage({ searchParams }: { searchParams: Promis
   const uuid = (v?: string) => (v && /^[0-9a-f-]{36}$/i.test(v) ? v : null);
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader
+      <PageHeader show
         eyebrow="Bukti & Backup"
         title="Simpan bukti ke Drive Anda"
         desc="Bukti tugas dihapus otomatis 7 hari setelah tugasnya diarsip, dan bukti keuangan 6 bulan setelah dicatat. Mau disimpan selamanya? Backup ke Google Drive Anda."

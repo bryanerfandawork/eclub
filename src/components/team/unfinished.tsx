@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { tanggalPendek, waktuWib } from "@/lib/format";
 import { DecisionTag } from "@/components/team/decision-tag";
@@ -29,8 +30,7 @@ export function UnfinishedQueue({ items, showWs = false }: { items: UnfinishedQu
   if (!items.length) return null;
   return (
     <section id="laporan-belum" className="card scroll-mt-20 border-gold p-5 lg:p-6">
-      <h2 className="font-bold text-heading">📝 Laporan pekerjaan belum selesai ({items.length})</h2>
-      <p className="mt-0.5 text-xs text-muted">Tim sudah memberi tahu alasannya. Pilih kelanjutannya.</p>
+      <h2 className="font-bold text-heading">📝 Laporan pekerjaan belum selesai ({items.length})<Info>Tim sudah memberi tahu alasannya. Pilih kelanjutannya.</Info></h2>
       <ul className="mt-2 divide-y divide-line">
         {items.map((q) => (
           <li key={q.id} className="space-y-2 py-3">

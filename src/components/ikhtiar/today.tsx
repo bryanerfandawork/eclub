@@ -24,11 +24,11 @@ export async function AmalankuToday() {
   const besok = st.rows.find((r) => r.next === todayJakarta(1) && r.set_key.startsWith("a:") && deedOf(r.set_key)?.puasa);
   const f = ik.faith ?? "islam";
   return (
-    <Link href="/amalan?tab=amalanku" className="card flex items-center gap-3 p-4">
-      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-lg ${ok ? "bg-success text-white" : "bg-gold-soft"}`}>{ok ? <Check className="h-5 w-5" strokeWidth={3} /> : next ? emojiOf(next.set_key) : "🤲"}</span>
+    <Link href="/amalan?tab=amalanku" className="flex items-center gap-3 px-4 py-3">
+      <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-lg ${ok ? "bg-success text-white" : "bg-gold-soft"}`}>{ok ? <Check className="h-5 w-5" strokeWidth={3} /> : next ? emojiOf(next.set_key) : "🤲"}</span>
       <span className="min-w-0 flex-1">
-        <b className="block text-heading">Amalanku{total > 0 ? `: ${done} dari ${total}` : ""}</b>
-        <span className="line-clamp-1 text-sm text-muted">{besok ? `${titleFor(besok.set_key)} ${hariOf(besok.next!, st.day).toLowerCase()}. Niat dan siapkan sahur.` : next ? `${waktuOf(f, next.waktu)}: ${titleFor(next.set_key, ik.own)}` : ok ? "Lengkap hari ini. Semoga dimudahkan ✨" : "Tidak ada jadwal hari ini"}</span>
+        <b className="block text-sm text-heading">Amalanku{total > 0 ? `: ${done} dari ${total}` : ""}</b>
+        <span className="line-clamp-1 text-xs text-muted">{besok ? `${titleFor(besok.set_key)} ${hariOf(besok.next!, st.day).toLowerCase()}. Niat dan siapkan sahur.` : next ? `${waktuOf(f, next.waktu)}: ${titleFor(next.set_key, ik.own)}` : ok ? "Lengkap hari ini. Semoga dimudahkan ✨" : "Tidak ada jadwal hari ini"}</span>
       </span>
       <ChevronRight className="h-5 w-5 shrink-0 text-muted" />
     </Link>
