@@ -207,7 +207,7 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
 
         <section className="card p-5 lg:p-6">
           <h2 className="font-bold text-heading">Trial Plus</h2>
-          <p className="mt-1 text-sm text-muted">Member gratis yang sudah cukup lama dan cukup aktif mendapat tawaran mencoba Plus gratis, sekali per akun. Tawaran muncul di Hari ini dan halaman Paket. Yang pernah membeli Plus tidak mendapat trial. Setelah habis, akun otomatis kembali ke gratis dan datanya tetap aman.</p>
+          <p className="mt-1 text-sm text-muted">Member gratis yang sudah menyelesaikan 3 langkah awal, cukup lama, dan cukup aktif mendapat tawaran mencoba Plus gratis, sekali per akun. Tawaran muncul di Hari ini dan halaman Paket. Yang pernah membeli Plus tidak mendapat trial. Setelah habis, akun otomatis kembali ke gratis dan datanya tetap aman.</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-4">
             <div>
               <label className="label">Status</label>
@@ -226,8 +226,8 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
             </div>
             <div>
               <label className="label">Hari aktif minimal</label>
-              <input name="trial_min_active" inputMode="numeric" defaultValue={String(settings.trial_min_active ?? "5")} className="input" />
-              <p className="mt-1 text-[11px] text-muted">Jumlah hari berbeda member membuka EClub.</p>
+              <input name="trial_min_active" inputMode="numeric" defaultValue={String(settings.trial_min_active ?? "7")} className="input" />
+              <p className="mt-1 text-[11px] text-muted">Hari berbeda member membuka EClub dan mengisi sesuatu.</p>
             </div>
           </div>
         </section>

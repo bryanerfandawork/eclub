@@ -697,8 +697,8 @@ export const GUIDE: GuideArticle[] = [
   },
   {
     id: "trial", section: "akun", title: "Coba Plus gratis", plan: "free", href: "/paket",
-    summary: "Akun Gratis yang rutin dipakai mendapat tawaran Trial Plus sekali per akun.",
-    steps: ["Pakai EClub rutin beberapa hari.", "Kartu Coba Plus gratis muncul di Hari ini.", "Tekan Mulai Trial Plus. Setelah habis kembali ke Gratis, data aman."],
+    summary: "Akun Gratis yang sudah menyelesaikan langkah awal dan aktif mengisi mendapat tawaran Trial Plus, sekali per akun.",
+    steps: ["Selesaikan 3 langkah awal.", "Isi EClub di beberapa hari berbeda, misalnya rencana, kebiasaan, syukur, atau catatan uang. Membuka saja belum dihitung.", "Lihat sudah berapa hari di menu Paket.", "Kalau syaratnya lengkap, kartu Coba Plus gratis muncul di Hari ini.", "Tekan Mulai Trial Plus. Setelah habis kembali ke Gratis, data aman."],
     kw: "trial coba gratis plus percobaan",
   },
   {

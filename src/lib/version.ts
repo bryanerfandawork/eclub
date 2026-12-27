@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.63.0";
+export const APP_VERSION = "0.64.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,16 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.64.0",
+    date: "2026-12-27",
+    title: "Syarat Trial Plus lebih jelas",
+    points: [
+      "Trial Plus terbuka setelah 3 langkah awal selesai dan Anda mengisi EClub di 7 hari berbeda. Membuka aplikasi saja belum dihitung.",
+      "Kemajuan syaratnya terlihat di halaman Paket dan Lihat fitur Plus.",
+      "Trial yang sudah berjalan tidak berubah.",
+    ],
+  },
   {
     version: "0.63.0",
     date: "2026-12-27",

@@ -105,7 +105,7 @@ export default async function KenalanPage() {
           <Link href="/fitur-plus" className="mt-3 flex items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft/60 p-4 text-sm hover:brightness-95">
             <Crown className="h-5 w-5 shrink-0 text-gold" />
             <span className="flex-1">
-              <b className="text-heading">Lihat fitur Plus</b> · coba dulu, ada Trial Plus 7 hari untuk member aktif.
+              <b className="text-heading">Lihat fitur Plus</b> · bisa dicoba gratis setelah langkah awal selesai dan Anda aktif mengisi.
             </span>
             <ArrowRight className="h-4 w-4 text-brand" />
           </Link>

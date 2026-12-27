@@ -159,7 +159,7 @@ export default async function FiturPlusPage() {
       )}
 
       <div className="mb-5">
-        <TrialCard trial={trial} coupon={coupon} />
+        <TrialCard trial={trial} coupon={coupon} showLocked />
       </div>
 
       <div className="space-y-6">
