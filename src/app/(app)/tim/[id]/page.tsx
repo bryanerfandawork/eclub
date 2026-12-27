@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { moneyOn } from "@/lib/ws-money";
 import { countMyMoneyTodo, getWsMoney } from "@/lib/ws-money-server";
@@ -308,7 +309,7 @@ export default async function WorkspacePage({
           <span className="text-2xl">💰</span>
           <span className="min-w-0 flex-1">
             <b className="block text-sm text-heading">Laporan uang</b>
-            <span className="block text-xs text-muted">{moneyTodo > 0 ? `${moneyTodo} item perlu Anda cek: ada revisi atau permintaan pembatalan` : "Lapor uang masuk dan keluar hari ini, banyak item sekaligus"}</span>
+            <span className="block text-xs text-muted">{moneyTodo > 0 ? `${moneyTodo} item perlu Anda cek: ada revisi atau permintaan pembatalan` : "Lapor uang masuk dan keluar hari ini"}</span>
           </span>
           <span className="text-sm font-semibold text-brand">Buka ›</span>
         </Link>
@@ -409,9 +410,12 @@ export default async function WorkspacePage({
                 );
               })}
             </ul>
-            <p className="mt-3 text-xs text-muted">
+            <details className="mt-3 text-xs text-muted">
+              <summary className="cursor-pointer text-sm font-semibold text-brand">Apa beda Pemilik, Pengelola, dan Anggota?</summary>
+              <p className="mt-2">
               <b>Pemilik</b> mengatur semuanya. <b>Pengelola</b> (diangkat pemilik, boleh akun gratis, misal asisten Anda) boleh menambah & mengubah tugas, tahapan, target, dan mengundang. Menghapus tugas, tahapan, atau target perlu persetujuan pemilik. <b>Anggota</b> mengerjakan tugas, berkomentar, dan membaca catatan rapat. Anggota Plus bisa diberi izin <b>menulis catatan rapat</b>.
-            </p>
+              </p>
+            </details>
             {manage && others.length > 0 && (
               <Link href={`/tim/${id}?tab=tugas`} className="btn-primary mt-4">
                 Lanjut bagi tugas ›
@@ -430,8 +434,7 @@ export default async function WorkspacePage({
           {manage && !ws.archived && (
             <aside className="space-y-5 lg:col-span-2">
               <section className="card p-5">
-                <h2 className="font-bold text-heading">Undang lewat username</h2>
-                <p className="mt-0.5 mb-3 text-xs text-muted">Untuk yang sudah punya akun EClub (username ada di menu Profile). Namanya langsung muncul di daftar dan sudah bisa diberi tugas sambil menunggu ia menerima.</p>
+                <h2 className="font-bold text-heading">Undang lewat username<Info>Untuk yang sudah punya akun EClub (username ada di menu Profile). Namanya langsung muncul di daftar dan sudah bisa diberi tugas sambil menunggu ia menerima.</Info></h2>
                 <InviteForm ws={id} />
                 <p className="mt-3 text-xs text-muted">
                   Terpakai {people.filter((p) => p.role !== "owner").length} dari {cap} anggota.{" "}
@@ -444,9 +447,7 @@ export default async function WorkspacePage({
               </section>
               <section className="card p-5">
                 <h2 className="flex items-center gap-2 font-bold text-heading">
-                  <Link2 className="h-5 w-5 text-brand" /> Link undangan
-                </h2>
-                <p className="mt-0.5 text-xs text-muted">Kirim lewat WhatsApp. Yang belum punya akun bisa daftar gratis lalu langsung bergabung.</p>
+                  <Link2 className="h-5 w-5 text-brand" /> Link undangan<Info>Kirim lewat WhatsApp. Yang belum punya akun bisa daftar gratis lalu langsung bergabung.</Info></h2>
                 <p className="mt-2 truncate rounded-xl bg-paper px-3 py-2 font-mono text-xs text-heading">{inviteUrl}</p>
                 <ShareRef url={inviteUrl} text={`Halo! Yuk gabung ke *${ws.name}* di EClub. Tugas kita nanti muncul langsung di HP masing-masing. Klik link ini:`} />
                 {owner && (
@@ -532,9 +533,7 @@ export default async function WorkspacePage({
 
             {view === "arsip" ? (
               <section className="card p-5 lg:p-6">
-                <h2 className="font-bold text-heading">Arsip ({archived.length}{archived.length >= 600 ? "+" : ""})</h2>
-                <p className="mt-0.5 text-xs text-muted">
-                  {ws.auto_archive === "off"
+                <h2 className="font-bold text-heading">Arsip ({archived.length}{archived.length >= 600 ? "+" : ""})<Info>{ws.auto_archive === "off"
                     ? "Arsip otomatis dimatikan. Arsipkan manual tugas yang sudah selesai."
                     : ws.auto_archive === "now"
                       ? "Tugas yang selesai (dan sudah di-ACC bila perlu ACC) langsung pindah ke sini."
@@ -547,8 +546,7 @@ export default async function WorkspacePage({
                       {" "}
                       <Link href={`/tim/${id}?tab=pengaturan#arsip`} className="font-semibold text-brand">Atur arsip otomatis ›</Link>
                     </>
-                  )}
-                </p>
+                  )}</Info></h2>
                 {archived.length === 0 && <p className="mt-3 text-sm text-muted">Belum ada tugas di arsip.</p>}
                 <div className="mt-1 divide-y divide-line">
                   {archived.slice(0, archShow).map((t) => (
@@ -674,15 +672,11 @@ export default async function WorkspacePage({
                 {manage && !ws.archived && sections !== null && view !== "saya" && (
                   <section id="tahapan" className="card scroll-mt-24 border-dashed p-5">
                     <h2 className="font-bold text-heading">
-                      + {L} {sections.length ? "baru" : "pertama"}
-                    </h2>
-                    <p className="mt-0.5 mb-3 text-xs text-muted">
-                      {ws.kind === "project"
+                      + {L} {sections.length ? "baru" : "pertama"}<Info>{ws.kind === "project"
                         ? "Tahapan = langkah besar (milestone) project ini. Di dalam setiap tahapan, isi tugas: siapa yang mengerjakan dan deadline-nya."
                         : ws.kind === "company"
                           ? "Area kerja = jenis pekerjaan yang terus berjalan di perusahaan, mis. pengerjaan orderan atau promosi. Di dalamnya isi tugas, termasuk tugas rutin yang berulang."
-                          : `${L} = kelompok kegiatan di ${ws.name}, mis. ${levelEx(ws)}. Di dalamnya isi tugas: siapa yang mengerjakan dan tenggatnya. Kegiatan rutin bisa dibuat berulang.`}
-                    </p>
+                          : `${L} = kelompok kegiatan di ${ws.name}, mis. ${levelEx(ws)}. Di dalamnya isi tugas: siapa yang mengerjakan dan tenggatnya. Kegiatan rutin bisa dibuat berulang.`}</Info></h2>
                     <SectionForm ws={id} existing={sections.map((x) => x.name)} w={ws} />
                   </section>
                 )}
@@ -728,9 +722,12 @@ export default async function WorkspacePage({
                 <b className="text-heading">💡 Saran untuk {wsKindLabel(ws).toLowerCase()}:</b> {presetOf(ws).tip}
               </section>
             )}
-            <section className="rounded-2xl border border-line bg-white p-5 text-sm text-muted">
-              <b className="text-heading">Cara kerjanya:</b> {wsKindLabel(ws)} → {L.toLowerCase()} → tugas → checklist. Tugas muncul di halaman Hari ini orang yang mengerjakan mulai tanggal yang dipilih. Ia menandai selesai atau &quot;lanjut besok&quot;, dan pemberi tugas langsung dapat notifikasi. Yang terlambat ditandai merah. Klik tugas untuk berdiskusi.
-            </section>
+            <details className="rounded-2xl border border-line bg-white p-5 text-sm text-muted">
+              <summary className="cursor-pointer font-bold text-heading">Cara kerjanya</summary>
+              <p className="mt-2">
+                {wsKindLabel(ws)} → {L.toLowerCase()} → tugas → checklist. Tugas muncul di halaman Hari ini orang yang mengerjakan mulai tanggal yang dipilih. Ia menandai selesai atau &quot;lanjut besok&quot;, dan pemberi tugas langsung dapat notifikasi. Yang terlambat ditandai merah. Klik tugas untuk berdiskusi.
+              </p>
+            </details>
           </aside>
         </div>
       )}
@@ -750,8 +747,7 @@ export default async function WorkspacePage({
           <div className="space-y-5 lg:col-span-2">
           {accOn && (
             <section className="card h-fit p-5" id="acc">
-              <h2 className="font-bold text-heading">🟡 ACC atasan</h2>
-              <p className="mt-1 text-sm text-muted">Tugas yang selesai dicek atasan dulu. Atasan bisa menyetujui, atau mengembalikan dengan catatan perbaikan.</p>
+              <h2 className="font-bold text-heading">🟡 ACC atasan<Info>Tugas yang selesai dicek atasan dulu. Atasan bisa menyetujui, atau mengembalikan dengan catatan perbaikan.</Info></h2>
               <AccSettingsForm
                 ws={id}
                 mode={ws.approval ?? "off"}
@@ -769,8 +765,7 @@ export default async function WorkspacePage({
           {!ws.archived && <WsManagedCard ws={id} />}
           {"auto_archive" in ws && (
             <section className="card h-fit scroll-mt-24 p-5" id="arsip">
-              <h2 className="font-bold text-heading">🗄️ Arsip otomatis</h2>
-              <p className="mt-1 text-sm text-muted">Tugas yang sudah selesai (dan sudah di-ACC bila perlu ACC), dibatalkan, atau terlewat pindah sendiri ke tab Arsip supaya daftar tidak menumpuk. Bisa dikembalikan ke aktif kapan saja.</p>
+              <h2 className="font-bold text-heading">🗄️ Arsip otomatis<Info>Tugas yang sudah selesai (dan sudah di-ACC bila perlu ACC), dibatalkan, atau terlewat pindah sendiri ke tab Arsip supaya daftar tidak menumpuk. Bisa dikembalikan ke aktif kapan saja.</Info></h2>
               <form action={setAutoArchive} className="mt-3 space-y-2">
                 <input type="hidden" name="ws" value={id} />
                 {(
@@ -794,8 +789,7 @@ export default async function WorkspacePage({
           )}
           {"work_mode" in ws && owner && !ws.archived && !ws.solo && (
             <section className="card h-fit scroll-mt-24 p-5" id="mode-jam">
-              <h2 className="font-bold text-heading">🕘 Jam kerja tim</h2>
-              <p className="mt-1 text-sm text-muted">Pilih satu cara supaya tim tidak menekan dua tombol. Jam kerja tidak terhitung dobel.</p>
+              <h2 className="font-bold text-heading">🕘 Jam kerja tim<Info>Pilih satu cara supaya tim tidak menekan dua tombol. Jam kerja tidak terhitung dobel.</Info></h2>
               <form action={setWorkMode} className="mt-3 space-y-2">
                 <input type="hidden" name="ws" value={id} />
                 {[
@@ -814,8 +808,7 @@ export default async function WorkspacePage({
           )}
           {"timer_alert_hours" in ws && owner && !ws.archived && timerOn && (
             <section className="card h-fit scroll-mt-24 p-5" id="pengingat-timer">
-              <h2 className="font-bold text-heading">⏱️ Pengingat timer lupa dimatikan</h2>
-              <p className="mt-1 text-sm text-muted">Kalau timer kerja seseorang berjalan terus tanpa dijeda, EClub mengirim notifikasi HP ke orang itu: &quot;Timer masih berjalan, sudah selesai kerja?&quot;. Diulang tiap kelipatan jamnya. Timer tetap berhenti sendiri di 12 jam.</p>
+              <h2 className="font-bold text-heading">⏱️ Pengingat timer lupa dimatikan<Info>Kalau timer kerja seseorang berjalan terus tanpa dijeda, EClub mengirim notifikasi HP ke orang itu: &quot;Timer masih berjalan, sudah selesai kerja?&quot;. Diulang tiap kelipatan jamnya. Timer tetap berhenti sendiri di 12 jam.</Info></h2>
               <form action={setTimerAlert} className="mt-3 flex flex-wrap items-center gap-2">
                 <input type="hidden" name="ws" value={id} />
                 <select name="hours" defaultValue={String(ws.timer_alert_hours ?? 4)} className="input h-10 w-auto text-sm" aria-label="Batas jam">
@@ -940,8 +933,7 @@ export default async function WorkspacePage({
     const waktu = waktuWib;
     return (
       <section className="card mx-auto max-w-3xl p-5 lg:p-6">
-        <h2 className="font-bold text-heading">Diskusi</h2>
-        <p className="mt-0.5 text-xs text-muted">Untuk kabar dan koordinasi umum. Bahas tugas tertentu di kolom komentar tugasnya, supaya mudah dicari.</p>
+        <h2 className="font-bold text-heading">Diskusi<Info>Untuk kabar dan koordinasi umum. Bahas tugas tertentu di kolom komentar tugasnya, supaya mudah dicari.</Info></h2>
         <ul className="mt-4 space-y-3">
           {msgs.map((m) => {
             const own = m.user_id === me;
@@ -1073,10 +1065,7 @@ export default async function WorkspacePage({
 
           {logs && (
             <section className="card p-5 lg:p-6" id="jam-kerja">
-              <h2 className="font-bold text-heading">⏱️ Jam kerja & presensi</h2>
-              <p className="mt-0.5 text-xs text-muted">
-                Dari timer &quot;Mulai kerjakan&quot; sampai &quot;Pekerjaan Selesai&quot; (jeda tidak dihitung).{manage ? "" : " Anda hanya melihat jam kerja Anda sendiri."}
-              </p>
+              <h2 className="font-bold text-heading">⏱️ Jam kerja & presensi<Info>Dari timer &quot;Mulai kerjakan&quot; sampai &quot;Pekerjaan Selesai&quot; (jeda tidak dihitung).{manage ? "" : " Anda hanya melihat jam kerja Anda sendiri."}</Info></h2>
               {workMode === "shift" && <p className="mt-2 rounded-xl bg-paper px-3 py-2 text-sm text-muted">Aktivitas ini memakai <b>shift</b>: jam kerja dihitung dari Mulai/Selesai shift. Lihat <Link href="/bisnis/shift" className="font-semibold text-brand">Bisnisku › Shift</Link>. Angka di bawah hanya dari timer sebelum pindah ke shift.</p>}
               {workMode === "none" && <p className="mt-2 rounded-xl bg-paper px-3 py-2 text-sm text-muted">Aktivitas ini memakai <b>tanpa jam kerja</b>. Angka di bawah hanya dari timer sebelumnya.</p>}
               {workBy.length === 0 ? (
@@ -1171,9 +1160,7 @@ export default async function WorkspacePage({
         <aside className="space-y-5 lg:col-span-2">
           <section className="card p-5">
             <h2 className="flex items-center gap-2 font-bold text-heading">
-              <Target className="h-5 w-5 text-brand" /> Target bersama
-            </h2>
-            <p className="mt-0.5 text-xs text-muted">Target besar yang dikejar. Kaitkan tugas ke target saat membuat tugas.</p>
+              <Target className="h-5 w-5 text-brand" /> Target bersama<Info>Target besar yang dikejar. Kaitkan tugas ke target saat membuat tugas.</Info></h2>
             <ul className="mt-3 space-y-4">
               {goals.map((g) => {
                 const linked = tasks.filter((t) => t.goal_id === g.id && t.status !== "closed");

@@ -32,15 +32,15 @@ export default async function KartuPage() {
           )}
         </div>
         <div className="space-y-4">
-          <section className="card p-5">
-            <h2 className="font-bold text-heading">Cara membaca nomor member</h2>
+          <details className="card p-5">
+            <summary className="cursor-pointer font-bold text-heading">Cara membaca nomor member</summary>
             <p className="mt-1 text-sm text-muted">Contoh <span className="font-mono font-semibold text-heading">26 AB 000001</span>:</p>
             <ul className="mt-3 space-y-2 text-sm">
               <li className="flex gap-3"><span className="w-14 shrink-0 rounded-lg bg-paper py-1 text-center font-mono font-bold text-heading">26</span> Tahun bergabung (2026)</li>
               <li className="flex gap-3"><span className="w-14 shrink-0 rounded-lg bg-paper py-1 text-center font-mono font-bold text-heading">AB</span> Kode plat daerah Anda (AB = Yogyakarta)</li>
               <li className="flex gap-3"><span className="w-14 shrink-0 rounded-lg bg-paper py-1 text-center font-mono font-bold text-heading">000001</span> Urutan Anda bergabung di EClub se-Indonesia</li>
             </ul>
-          </section>
+          </details>
           <section className="card p-5">
             <h2 className="flex items-center gap-2 font-bold text-heading"><Tag className="h-4 w-4 text-gold" /> Promo untuk Anda</h2>
             {promos.length ? (

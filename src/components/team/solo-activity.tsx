@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { Archive, ArrowLeft, CalendarCheck2, CheckCircle2, Circle, Crown, Users, XCircle } from "lucide-react";
 import { archiveWork, makeTeam } from "@/app/actions/works";
@@ -79,9 +80,7 @@ export async function SoloActivity({ ws, owner }: { ws: Workspace; owner: boolea
           {owner && !ws.archived && (
             <section className="card border-gold/50 p-5">
               <h2 className="flex items-center gap-2 font-bold text-heading">
-                <Users className="h-5 w-5 text-gold" /> Butuh bantuan orang lain?
-              </h2>
-              <p className="mt-1 text-sm text-muted">Ajak tim untuk membagi tugas, tenggat, laporan, ACC, dan catatan rapat. Rencana harian di atas tetap tersimpan.</p>
+                <Users className="h-5 w-5 text-gold" /> Butuh bantuan orang lain?<Info>Ajak tim untuk membagi tugas, tenggat, laporan, ACC, dan catatan rapat. Rencana harian di atas tetap tersimpan.</Info></h2>
               {allow.plus ? (
                 <form action={makeTeam} className="mt-3">
                   <input type="hidden" name="id" value={ws.id} />

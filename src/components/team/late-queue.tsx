@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { LateDecideForm } from "@/components/team/acc";
 import { tanggalPendek } from "@/lib/format";
@@ -13,8 +14,7 @@ export function LateQueue({ items, showWs = false, today }: { items: LateItem[];
   if (!items.length) return null;
   return (
     <section id="rutin-kurang" className="card scroll-mt-20 border-danger/40 p-5 lg:p-6">
-      <h2 className="font-bold text-heading">⚠️ Tugas rutin belum lengkap ({items.length})</h2>
-      <p className="mt-0.5 text-xs text-muted">Jadwalnya sudah lewat tapi checklist belum beres. Terima saja kalau memang tidak apa-apa, atau minta dilengkapi.</p>
+      <h2 className="font-bold text-heading">⚠️ Tugas rutin belum lengkap ({items.length})<Info>Jadwalnya sudah lewat tapi checklist belum beres. Terima saja kalau memang tidak apa-apa, atau minta dilengkapi.</Info></h2>
       <ul className="mt-2 divide-y divide-line">
         {items.map((q) => {
           const left = q.items_total - q.items_done;

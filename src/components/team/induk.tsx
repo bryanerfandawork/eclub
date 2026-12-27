@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import type { ChildMeetStats } from "@/lib/meeting-shared";
 import { Network } from "lucide-react";
@@ -204,8 +205,7 @@ export function ChildrenPanel({ ws, data, owner, goals, inviteUrl, pro, meet }: 
         {data.allowed && active.length > 0 && <TeamAiCard ws={ws} pro={pro} />}
         {data.allowed && active.length > 0 && meet && (
           <section className="card p-5">
-            <h2 className="font-bold text-heading">📝 Rapat tim (30 hari)</h2>
-            <p className="mt-0.5 text-xs text-muted">Seberapa rutin tiap tim rapat, berapa keputusan, dan apakah tindak lanjutnya dikerjakan. Rapat rahasia hanya dihitung jumlahnya.</p>
+            <h2 className="font-bold text-heading">📝 Rapat tim (30 hari)<Info>Seberapa rutin tiap tim rapat, berapa keputusan, dan apakah tindak lanjutnya dikerjakan. Rapat rahasia hanya dihitung jumlahnya.</Info></h2>
             <ul className="mt-3 divide-y divide-line text-sm">
               {active.map((c) => {
                 const mt = meetOf(c.id);
@@ -234,8 +234,7 @@ export function ChildrenPanel({ ws, data, owner, goals, inviteUrl, pro, meet }: 
         )}
         {data.allowed && active.length > 0 && (
           <section className="card p-5">
-            <h2 className="font-bold text-heading">🎯 Target turun ke tim</h2>
-            <p className="mt-0.5 text-xs text-muted">Pecah target besar ke tiap tim. Capaian tim otomatis dijumlah ke target di sini.</p>
+            <h2 className="font-bold text-heading">🎯 Target turun ke tim<Info>Pecah target besar ke tiap tim. Capaian tim otomatis dijumlah ke target di sini.</Info></h2>
             <ul className="mt-3 space-y-4">
               {activeGoals.map((g) => {
                 const parts = data.goals.filter((x) => x.parent_goal_id === g.id);

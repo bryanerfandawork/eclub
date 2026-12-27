@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { Archive, BellRing, ChevronRight, FolderKanban, Repeat, Sparkles } from "lucide-react";
 import { archiveWork } from "@/app/actions/works";
@@ -33,9 +34,7 @@ export default async function RutinitasPage() {
       <div className="grid gap-5 lg:grid-cols-2 lg:gap-6">
         <section className="card p-5 lg:p-6">
           <h2 className="flex items-center gap-2 font-bold text-heading">
-            <FolderKanban className="h-5 w-5 text-brand" /> Aktivitas Anda
-          </h2>
-          <p className="mt-1 text-xs text-muted">Wadah rencana harian. Misal: usaha katering, kuliah, latihan sepak bola. Semuanya juga ada di menu Aktivitas.</p>
+            <FolderKanban className="h-5 w-5 text-brand" /> Aktivitas Anda<Info>Wadah rencana harian. Misal: usaha katering, kuliah, latihan sepak bola. Semuanya juga ada di menu Aktivitas.</Info></h2>
           <ul className="mt-3 space-y-2">
             {works.map((w) => (
               <li key={w.id} className="flex items-center gap-3 rounded-2xl border border-line p-3">
@@ -79,7 +78,7 @@ export default async function RutinitasPage() {
       <section className="mt-5 flex gap-3 rounded-2xl border border-gold/40 bg-gold-soft/40 p-4 text-sm text-ink lg:mt-6">
         <BellRing className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
         <p>
-          <b>Setelah ini, EClub jadi asisten harian Anda.</b> Setiap hari Anda cukup membuka <Link href="/today" className="font-semibold text-brand underline">halaman Hari ini</Link>: centang kebiasaan, tulis rencana aksi per aktivitas, lalu tandai selesai, lanjut besok, atau tutup. Malam hari kami ingatkan yang belum selesai.
+          <b>Setelah ini, EClub jadi asisten harian Anda.</b> Setiap hari Anda cukup membuka <Link href="/today" className="font-semibold text-brand underline">halaman Hari ini</Link>. Malam hari kami ingatkan yang belum selesai.
         </p>
       </section>
       {dreams.length === 0 && (

@@ -1,5 +1,6 @@
 "use client";
 
+import { Info } from "@/components/info";
 import { useState } from "react";
 import Link from "next/link";
 import { ManagedChoice } from "@/components/biz/managed-choice";
@@ -76,8 +77,7 @@ export function ShopForm({ shop, isNew, pockets, dreams, defaults, ai = "off" }:
 
       <section id="jam" className="card scroll-mt-24 space-y-4 p-5 lg:p-6">
         <div>
-          <h2 className="font-bold text-heading">2. Jam buka</h2>
-          <p className="mt-0.5 text-sm text-muted">Pilih hari dan jamnya. Di etalase muncul &ldquo;Buka sekarang&rdquo; atau &ldquo;Tutup, buka besok 08.00&rdquo; secara otomatis.</p>
+          <h2 className="font-bold text-heading">2. Jam buka<Info>Pilih hari dan jamnya. Di etalase muncul &ldquo;Buka sekarang&rdquo; atau &ldquo;Tutup, buka besok 08.00&rdquo; secara otomatis.</Info></h2>
         </div>
         <HoursEditor value={profile.hours} old={shop?.hours ?? null} province={prov} />
       </section>
@@ -148,8 +148,7 @@ export function ShopForm({ shop, isNew, pockets, dreams, defaults, ai = "off" }:
 
       <section className="card space-y-4 p-5 lg:p-6">
         <div>
-          <h2 className="flex items-center gap-2 font-bold text-heading"><Percent className="h-4 w-4 text-gold" />5. Harga khusus member EClub</h2>
-          <p className="mt-0.5 text-sm text-muted">Pembeli yang masuk ke akun EClub otomatis mendapat potongan ini. Isi 0 bila tidak ada. Usaha Anda tampil dengan label promo di Etalase EClub.</p>
+          <h2 className="flex items-center gap-2 font-bold text-heading"><Percent className="h-4 w-4 text-gold" />5. Harga khusus member EClub<Info>Pembeli yang masuk ke akun EClub otomatis mendapat potongan ini. Isi 0 bila tidak ada. Usaha Anda tampil dengan label promo di Etalase EClub.</Info></h2>
         </div>
         <div className="grid grid-cols-3 gap-3">
           {[
@@ -170,8 +169,7 @@ export function ShopForm({ shop, isNew, pockets, dreams, defaults, ai = "off" }:
 
       <section className="card space-y-4 p-5 lg:p-6">
         <div>
-          <h2 className="flex items-center gap-2 font-bold text-heading"><Sparkles className="h-4 w-4 text-gold" />6. Sambungkan ke EClub Anda</h2>
-          <p className="mt-0.5 text-sm text-muted">Kantong uang, mimpi, Aktivitas tim, dan buku keuangan semuanya diatur di satu tempat: <b>Bisnis terhubung</b>.</p>
+          <h2 className="flex items-center gap-2 font-bold text-heading"><Sparkles className="h-4 w-4 text-gold" />6. Sambungkan ke EClub Anda<Info>Kantong uang, mimpi, Aktivitas tim, dan buku keuangan semuanya diatur di satu tempat: <b>Bisnis terhubung</b>.</Info></h2>
         </div>
         {isNew || !shop ? (
           <div>

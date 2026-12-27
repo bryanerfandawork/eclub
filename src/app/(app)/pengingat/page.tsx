@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { ChevronRight, Lock, Plus } from "lucide-react";
 import { PageHeader } from "@/components/ui";
@@ -73,8 +74,10 @@ export default async function PengingatPage({ searchParams }: { searchParams: Pr
 
       {cost > 0 && (
         <div className="card p-4 text-sm">
-          <b className="text-heading">Biaya rutin sekitar {rupiah(cost)} per bulan</b>
-          <p className="mt-1 text-muted">Termasuk yang tahunan, dibagi 12. Sisihkan sebesar ini tiap bulan supaya tidak kaget saat jatuh tempo.</p>
+          <h2 className="font-bold text-heading">
+            Biaya rutin sekitar {rupiah(cost)} per bulan
+            <Info title="Biaya rutin">Termasuk yang tahunan, dibagi 12. Sisihkan sebesar ini tiap bulan supaya tidak kaget saat jatuh tempo.</Info>
+          </h2>
         </div>
       )}
 
@@ -110,8 +113,7 @@ export default async function PengingatPage({ searchParams }: { searchParams: Pr
       )}
 
       <p className="text-xs text-muted">
-        Utang & cicilan dicatat di <Link href="/keuangan/tagihan" className="underline">Tagihan & Piutang</Link>, janji berjam di <Link href="/tim/acara" className="underline">Acara</Link>, membiasakan diri di{" "}
-        <Link href="/tantangan" className="underline">Tantangan</Link>. Notifikasi belum menyala? <Link href="/profile#notifikasi" className="underline">Nyalakan di sini</Link>.
+        Notifikasi belum menyala? <Link href="/profile#notifikasi" className="underline">Nyalakan di sini</Link>.
       </p>
     </div>
   );

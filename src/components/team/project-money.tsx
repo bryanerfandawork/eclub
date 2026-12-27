@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import { CheckCircle2, Trash2 } from "lucide-react";
 import { deleteCost, deletePayment, setDealState } from "@/app/actions/project-money";
 import { PendingButton } from "@/components/pending-button";
@@ -101,8 +102,7 @@ export async function ProjectMoney({ ws, name, ownerName, allDone, openTasks }: 
 
         {/* Biaya */}
         <section className="card p-5 lg:p-6">
-          <h2 className="font-bold text-heading">Rincian biaya</h2>
-          <p className="mt-0.5 text-xs text-muted">Transport, tim support, konsumsi, bahan, sewa alat, dll. Biaya yang sudah dibayar dari kantong ikut tercatat di laporan keuangan.</p>
+          <h2 className="font-bold text-heading">Rincian biaya<Info>Transport, tim support, konsumsi, bahan, sewa alat, dll. Biaya yang sudah dibayar dari kantong ikut tercatat di laporan keuangan.</Info></h2>
           {costs.length > 0 && (
             <ul className="mt-3 divide-y divide-line">
               {costs.map((c) => (
@@ -132,8 +132,7 @@ export async function ProjectMoney({ ws, name, ownerName, allDone, openTasks }: 
 
         {/* Pembayaran */}
         <section className="card p-5 lg:p-6">
-          <h2 className="font-bold text-heading">Pembayaran masuk</h2>
-          <p className="mt-0.5 text-xs text-muted">Catat DP atau pelunasan. Uangnya otomatis masuk ke kantong yang dipilih sebagai uang masuk.</p>
+          <h2 className="font-bold text-heading">Pembayaran masuk<Info>Catat DP atau pelunasan. Uangnya otomatis masuk ke kantong yang dipilih sebagai uang masuk.</Info></h2>
           {payments.length > 0 && (
             <ul className="mt-3 divide-y divide-line">
               {payments.map((p) => (

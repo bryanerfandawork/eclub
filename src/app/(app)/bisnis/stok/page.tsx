@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AlertTriangle, Boxes, Coins, PackageCheck } from "lucide-react";
@@ -45,8 +46,7 @@ export default async function StokPage() {
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="eyebrow">Bisnisku</p>
-          <h1 className="text-2xl font-bold text-heading">Stok & modal</h1>
-          <p className="mt-1 max-w-xl text-sm text-muted">Terjual, stok berkurang sendiri. Belanja stok, uangnya tercatat sendiri.</p>
+          <h1 className="text-2xl font-bold text-heading">Stok & modal<Info>Terjual, stok berkurang sendiri. Belanja stok, uangnya tercatat sendiri.</Info></h1>
           <details className="mt-1 max-w-xl text-sm text-muted">
             <summary className="cursor-pointer font-semibold text-brand">Cara kerjanya</summary>
             <p className="mt-1">Belanja stok otomatis tercatat sebagai uang keluar &quot;Bahan baku & stok&quot; di Keuangan. Belum dibayar? Pilih Bayar nanti, utangnya tercatat sendiri. Setiap penjualan mengurangi stok sendiri, setiap produksi selesai menambah stok. Isi &quot;Ingatkan bila sisa&quot; di Produk supaya tim produksi diberi tahu saat stok menipis. <Link href="/bisnis/produksi" className="font-semibold text-brand">Produksi & HPP</Link></p>

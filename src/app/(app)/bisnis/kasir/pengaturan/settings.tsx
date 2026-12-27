@@ -1,5 +1,6 @@
 "use client";
 
+import { Info } from "@/components/info";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -37,8 +38,7 @@ export function MethodList({ methods, pockets, main }: { methods: PayMethod[]; p
   );
   return (
     <section className="card p-5">
-      <h2 className="font-bold text-heading">Cara bayar</h2>
-      <p className="text-xs text-muted">Boleh apa saja. Uangnya otomatis tercatat di kantong yang Anda pilih, termasuk QRIS di rekening pribadi.</p>
+      <h2 className="font-bold text-heading">Cara bayar<Info>Boleh apa saja. Uangnya otomatis tercatat di kantong yang Anda pilih, termasuk QRIS di rekening pribadi.</Info></h2>
       <ul className="mt-3 divide-y divide-line">
         {methods.map((m) => (
           <li key={m.id} className={`py-3 ${m.active ? "" : "opacity-60"}`}>

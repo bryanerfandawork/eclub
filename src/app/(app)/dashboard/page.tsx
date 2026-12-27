@@ -148,7 +148,6 @@ export default async function DashboardPage() {
                   <span className="text-2xl">🤲</span>
                   <span className="flex-1 text-sm">
                     <b className="block text-base">Ikhtiar Langit</b>
-                    Doa dan amalan sesuai hajatmu, ditemani {a.name}.
                   </span>
                   <ArrowRight className="h-5 w-5 shrink-0" />
                 </Link>
@@ -156,7 +155,7 @@ export default async function DashboardPage() {
                   <Link href="/fitur-plus" className="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 text-sm ring-1 ring-gold/40 hover:bg-white/15">
                     <span className="text-xl">🗺️</span>
                     <span className="flex-1">
-                      <b className="text-gold">Buka seluruh peta</b> untuk {a.name}. Khusus Plus. Gaya & warna bisa dibuka dengan poin.
+                      <b className="text-gold">Buka seluruh peta dengan Plus</b>
                     </span>
                     <ArrowRight className="h-4 w-4 shrink-0 text-gold" />
                   </Link>
@@ -182,12 +181,9 @@ export default async function DashboardPage() {
             <Link href={journey.laterNext.href} className="mx-auto flex max-w-3xl items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft/60 px-4 py-3 text-sm hover:brightness-95">
               <span className="text-xl">🌿</span>
               <span className="min-w-0 flex-1">
-                <b className="block text-heading">
-                  Saran pelan-pelan: {journey.laterNext.label}
-                  {journey.laterNext.min ? ` · ±${journey.laterNext.min} menit` : ""}
-                </b>
+                <b className="block text-heading">{journey.laterNext.label}</b>
                 <span className="block text-xs text-muted">
-                  {journey.laterNext.why} Tidak wajib ({journey.laterDone}/{journey.laterTotal} terisi).
+                  {journey.laterNext.min ? `±${journey.laterNext.min} menit, ` : ""}tidak wajib · {journey.laterDone}/{journey.laterTotal}
                 </span>
               </span>
               <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
@@ -243,7 +239,7 @@ export default async function DashboardPage() {
                     <Gift className="h-5 w-5 text-brand" /> Ajak teman, dapat komisi {share.rate}%
                   </p>
                   <p className="mt-1 text-sm text-ink">
-                    Kode Anda <b className="tracking-wider">{share.code}</b>. Teman hemat {share.discount}%, Anda dapat {share.rate}% dari setiap pembelian mereka.
+                    Kode Anda <b className="tracking-wider">{share.code}</b>, teman hemat {share.discount}%.
                   </p>
                   {aff && (
                     <Link href="/affiliate" className="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
@@ -266,11 +262,11 @@ export default async function DashboardPage() {
                   </div>
                 </section>
               ) : (
-                <Link href={lite ? "/fitur-plus" : "/affiliate"} className="flex items-center gap-4 rounded-2xl border border-dashed border-gold/60 p-5 transition hover:bg-gold-soft/40">
+                <Link href={lite ? "/fitur-plus" : "/affiliate"} className="flex items-center gap-4 rounded-2xl border border-dashed border-gold/60 px-4 py-3 transition hover:bg-gold-soft/40">
                   <Gift className="h-6 w-6 shrink-0 text-brand" />
                   <span className="flex-1 text-sm">
                     <b className="block text-heading">Dapat penghasilan dari EClub</b>
-                    <span className="text-muted">Member Plus & Pro AI mendapat komisi {share.rate}% setiap teman yang bergabung lewat link mereka.</span>
+                    <span className="text-muted">Komisi {share.rate}% untuk member Plus & Pro AI.</span>
                   </span>
                   <ArrowRight className="h-5 w-5 shrink-0 text-brand" />
                 </Link>

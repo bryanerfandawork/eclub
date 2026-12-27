@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, Clock, Lock, MapPin, Pencil, Trash2, Users } from "lucide-react";
@@ -363,10 +364,7 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
 
       {revisions.length > 0 && (
         <section id="riwayat" className="card scroll-mt-24 p-5 lg:p-6">
-          <h2 className="font-bold text-heading">✏️ Riwayat perubahan</h2>
-          <p className="mt-0.5 text-xs text-muted">
-            Perubahan setelah rapat ditutup. <span className="rounded bg-success/15 px-1 text-success">hijau</span> = ditambahkan, <span className="rounded bg-danger/10 px-1 text-danger line-through">merah</span> = dihapus.
-          </p>
+          <h2 className="font-bold text-heading">✏️ Riwayat perubahan<Info>Perubahan setelah rapat ditutup. <span className="rounded bg-success/15 px-1 text-success">hijau</span> = ditambahkan, <span className="rounded bg-danger/10 px-1 text-danger line-through">merah</span> = dihapus.</Info></h2>
           <ol className="mt-3 space-y-4">
             {revisions.map((r) => (
               <li key={r.id} className="border-l-2 border-gold pl-3">

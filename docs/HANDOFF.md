@@ -914,3 +914,10 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Pertama memilih agama: `FaithPick` bertanya "Mau diingatkan?", lalu `saveFaith(faith, notif)` menyimpan keduanya sekaligus. Ditutup sebelum menjawab = belum ada yang tersimpan.
 - `notif_prefs.off` = jenis yang dimatikan. Jenis ditentukan dari `tag` di `kindOfTag()`. **Notifikasi HP baru: beri `tag` yang cocok dengan salah satu aturan di `src/lib/notif-kinds.ts`.** Tag yang tidak dikenal selalu dikirim (untuk kabar penting). Lonceng tidak terpengaruh.
 - Next SQL = 151.
+
+## Tampilan sederhana di semua halaman (27 Des 2026, v0.68.0, tanpa SQL)
+- **Penjelasan tidak ditulis di bawah judul.** Pakai `<Info>` (`components/info.tsx`) di dalam judulnya, atau `<TitleInfo title>` untuk judul yang bisa turun baris. `PageHeader desc` otomatis menjadi tanda tanya.
+- Yang TIDAK boleh disembunyikan di `Info`: peringatan data dihapus, uang keluar, langkah wajib, dan status. Untuk halaman seperti itu pakai `<PageHeader show>`.
+- Urutan Hari ini: sedang berjalan (timer, shift, ACC), salam, kabar + 4 laporan (`status-box.tsx`), perlu perhatian, daftar kerja, acara, tantangan aktif, Rutinitas, layanan, Keuangan, satu ajakan paket.
+- **Fitur harian baru = satu baris di kartu Rutinitas** (`section#kebiasaan`), bukan kartu baru. Hal yang menunggu keputusan masuk ke "perlu perhatian". Ajakan paket masuk ke variabel `offer` (hanya satu yang tampil).
+- Daftar tautan memakai `MenuRow` di dalam `card divide-y`. Tindakan yang jarang dipakai masuk `Popover` "⋯" atau `<details>`. "Cara kerjanya" selalu dilipat.

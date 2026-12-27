@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Circle, Crown, Gem, Lock, Newspaper, Sparkles, Target, TrendingUp, Users } from "lucide-react";
 import { PageHeader } from "@/components/ui";
@@ -148,8 +149,7 @@ export default async function RekapPage() {
         </section>
       </div>
 
-      <h2 className="mt-10 text-xl font-bold text-heading">Rekomendasi untuk Anda</h2>
-      <p className="mt-1 text-sm text-muted">Disusun dari posisi SEF, Gaya Diri, minat-bakat, dan mimpi Anda.</p>
+      <h2 className="mt-10 text-xl font-bold text-heading">Rekomendasi untuk Anda<Info>Disusun dari posisi SEF, Gaya Diri, minat-bakat, dan mimpi Anda.</Info></h2>
 
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         <section className="card p-5">

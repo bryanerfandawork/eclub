@@ -1,14 +1,17 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { Info } from "./info";
 
 /** Baris kartu yang bisa digeser ke kanan-kiri, dengan judul dan tautan "Lihat semua". */
 export function Rail({ id, title, desc, href, hrefLabel = "Lihat semua", children }: { id?: string; title: string; desc?: string; href?: string; hrefLabel?: string; children: React.ReactNode }) {
   return (
     <section id={id} className="scroll-mt-24">
-      <div className="mb-3 flex items-end justify-between gap-3">
+      <div className="mb-3 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-lg font-bold text-heading">{title}</h2>
-          {desc && <p className="text-sm text-muted">{desc}</p>}
+          <h2 className="text-lg font-bold text-heading">
+            {title}
+            {desc && <Info>{desc}</Info>}
+          </h2>
         </div>
         {href && (
           <Link href={href} className="flex shrink-0 items-center gap-0.5 text-sm font-semibold text-brand">

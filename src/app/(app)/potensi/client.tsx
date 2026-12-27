@@ -1,5 +1,6 @@
 "use client";
 
+import { Info, TitleInfo } from "@/components/info";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { SaveStatus, useAutoSave } from "@/components/autosave";
@@ -51,8 +52,7 @@ function Picker({ options, value, onChange, tone = "brand" }: { options: string[
 function Card({ id, title, desc, help, children }: { id: string; title: string; desc: string; help?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section id={id} className="card scroll-mt-20 p-5 lg:p-6">
-      <h2 className="font-bold text-heading">{title}</h2>
-      <p className="mt-0.5 text-sm text-muted">{desc}</p>
+      <h2 className="font-bold text-heading"><TitleInfo title={title}>{desc}</TitleInfo></h2>
       {help && <div className="mt-1.5">{help}</div>}
       <div className="mt-4">{children}</div>
     </section>
@@ -95,10 +95,10 @@ export function PotensiForm({ initial }: { initial: IncomeProfile; isNew?: boole
         <div className="grid gap-3 md:grid-cols-2">
           {(Object.keys(SWOT) as (keyof Swot)[]).map((k) => (
             <div key={k} className="rounded-2xl border border-line bg-paper/50 p-4">
-              <p className="text-sm font-bold text-heading">
+              <p data-info-title className="mb-2.5 text-sm font-bold text-heading">
                 {k.toUpperCase()} · {SWOT[k].title}
+                <Info>{SWOT[k].q}</Info>
               </p>
-              <p className="mb-2.5 text-xs text-muted">{SWOT[k].q}</p>
               <Picker options={SWOT[k].items} value={swot[k]} onChange={(v) => setSwot((x) => ({ ...x, [k]: v }))} tone={SWOT[k].tone} />
             </div>
           ))}
@@ -121,10 +121,10 @@ export function PotensiForm({ initial }: { initial: IncomeProfile; isNew?: boole
         <div className="grid gap-3 md:grid-cols-2">
           {(Object.keys(ASSETS) as (keyof Assets)[]).map((k) => (
             <div key={k} className="rounded-2xl border border-line p-4">
-              <p className="text-sm font-bold text-heading">
+              <p data-info-title className="mb-2.5 text-sm font-bold text-heading">
                 {ASSETS[k].emoji} {ASSETS[k].title}
+                <Info>{ASSETS[k].q}</Info>
               </p>
-              <p className="mb-2.5 text-xs text-muted">{ASSETS[k].q}</p>
               <Picker options={ASSETS[k].items} value={assets[k]} onChange={(v) => setAssets((x) => ({ ...x, [k]: v }))} />
             </div>
           ))}

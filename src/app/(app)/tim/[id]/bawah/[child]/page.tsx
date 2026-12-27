@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Eye } from "lucide-react";
@@ -144,8 +145,7 @@ export default async function ChildTasksPage({ params, searchParams }: { params:
           </section>
           {load.length > 0 && (
             <section className="card p-5">
-              <h2 className="font-bold text-heading">Beban kerja</h2>
-              <p className="text-xs text-muted">Tugas yang sedang berjalan per orang.</p>
+              <h2 className="font-bold text-heading">Beban kerja<Info>Tugas yang sedang berjalan per orang.</Info></h2>
               <ul className="mt-2 space-y-1.5 text-sm">
                 {load.map(([who, n], i) => (
                   <li key={who} className="flex justify-between gap-2">

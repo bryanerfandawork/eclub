@@ -1,5 +1,6 @@
 "use client";
 
+import { Info } from "@/components/info";
 import { useState, useTransition } from "react";
 import { setAffiliateBoard } from "@/app/actions/affiliate";
 import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
@@ -24,8 +25,7 @@ export function AffiliateBoard({ month, all, shown, canJoin }: { month: AffBoard
     });
   return (
     <section id="papan" className="card scroll-mt-24 p-5">
-      <h3 className="font-bold text-heading">🏆 Papan {SEBUTAN_AFFILIATE}</h3>
-      <p className="mt-0.5 text-sm text-muted">Siapa yang paling banyak mengajak bertumbuh. Dihitung dari teman yang diajak langsung dan sudah membeli.</p>
+      <h3 className="font-bold text-heading">🏆 Papan {SEBUTAN_AFFILIATE}<Info>Siapa yang paling banyak mengajak bertumbuh. Dihitung dari teman yang diajak langsung dan sudah membeli.</Info></h3>
       <div className="mt-4 grid grid-cols-2 gap-1 rounded-xl bg-paper p-1 text-sm font-semibold">
         {(["month", "all"] as const).map((k) => (
           <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)} className={`rounded-lg py-2 transition ${tab === k ? "bg-white text-brand shadow-soft" : "text-muted"}`}>

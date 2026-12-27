@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { ArrowRight, Check, Crown, Lock, Sparkles } from "lucide-react";
 import { getAccount, isAdmin } from "@/lib/plans";
@@ -42,8 +43,7 @@ export default async function AlurPage() {
     <>
       <div className="mb-5">
         <p className="eyebrow">Bisnisku</p>
-        <h1 className="text-2xl font-bold text-heading">Peta alur bisnis terhubung</h1>
-        <p className="mt-1 max-w-2xl text-sm text-muted">Semua bagian bisnis Anda berputar dalam satu lingkaran, dan pusatnya adalah mimpi Anda. Catat sekali di satu tempat, bagian lain terisi sendiri.</p>
+        <h1 className="text-2xl font-bold text-heading">Peta alur bisnis terhubung<Info>Semua bagian bisnis Anda berputar dalam satu lingkaran, dan pusatnya adalah mimpi Anda. Catat sekali di satu tempat, bagian lain terisi sendiri.</Info></h1>
       </div>
 
       <section className="card overflow-hidden p-4 sm:p-6">

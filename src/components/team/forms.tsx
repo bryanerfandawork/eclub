@@ -1,5 +1,6 @@
 "use client";
 
+import { Info } from "@/components/info";
 import { safe } from "@/lib/safe-action";
 import { useEffect, useRef, useState } from "react";
 import { useActionState } from "@/lib/action-state";
@@ -747,8 +748,7 @@ export function UsernameForm({ current }: { current: string | null }) {
   return (
     <form action={action} id="username" className="card mt-5 scroll-mt-24 space-y-3 p-5 lg:p-7">
       <div>
-        <h2 className="font-bold text-heading">Username EClub</h2>
-        <p className="mt-0.5 text-xs text-muted">Dipakai teman untuk mengundang Anda ke aktivitas mereka. Huruf kecil, angka, titik, atau garis bawah.</p>
+        <h2 className="font-bold text-heading">Username EClub<Info>Dipakai teman untuk mengundang Anda ke aktivitas mereka. Huruf kecil, angka, titik, atau garis bawah.</Info></h2>
       </div>
       <div className="flex gap-2">
         <div className="relative flex-1">

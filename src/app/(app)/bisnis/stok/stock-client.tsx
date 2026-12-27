@@ -28,7 +28,7 @@ export function StockTable({ products }: { products: P[] }) {
         <div className="min-w-0 flex-1">
           <p className="line-clamp-2 text-sm font-semibold text-heading">{p.label || p.name}</p>
           <p className="text-xs text-muted">HPP {rp(p.cost)}{p.unit ? `/${p.unit}` : ""}{p.price ? ` · jual ${rp(p.price)} · untung ` : ""}{p.price ? <b className={p.price - p.cost >= 0 ? "text-success" : "text-danger"}>{rp(p.price - p.cost)}</b> : null}</p>
-          {p.track && <p className="text-xs text-muted">Nilai stok {rp(Math.max(0, p.stock) * p.cost)}{p.price ? ` · potensi untung ${rp(Math.max(0, p.stock) * (p.price - p.cost))}` : ""}</p>}
+          {p.track && <p className="hidden text-xs text-muted sm:block">Nilai stok {rp(Math.max(0, p.stock) * p.cost)}{p.price ? ` · potensi untung ${rp(Math.max(0, p.stock) * (p.price - p.cost))}` : ""}</p>}
         </div>
         {p.track ? (
           <span className={`rounded-full px-2.5 py-1 text-sm font-extrabold ${p.stock <= 0 ? "bg-danger text-white" : isLow(p) ? "bg-gold text-heading" : "bg-paper text-heading"}`}>{qtyLabel(p.stock)}</span>

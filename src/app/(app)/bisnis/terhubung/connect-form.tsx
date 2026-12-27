@@ -1,5 +1,6 @@
 "use client";
 
+import { Info } from "@/components/info";
 import { useState } from "react";
 import { useActionState } from "@/lib/action-state";
 import { saveConnect } from "@/app/actions/bisnis-terhubung";
@@ -49,8 +50,7 @@ export function ConnectForm({ managed, auto, channels, acts, books, links, main,
       </section>
 
       <section className="card p-5">
-        <h2 className="font-bold text-heading">Aktivitas yang mengerjakan bisnis ini</h2>
-        <p className="mt-1 text-sm text-muted">Centang Aktivitasnya, lalu pilih perannya. Satu Aktivitas boleh punya beberapa peran sekaligus (mis. Marketing + Gudang), dan boleh ketik peran sendiri. Peran <b>Produksi</b> otomatis dapat notifikasi stok menipis dan usulan tugas produksi.</p>
+        <h2 className="font-bold text-heading">Aktivitas yang mengerjakan bisnis ini<Info>Centang Aktivitasnya, lalu pilih perannya. Satu Aktivitas boleh punya beberapa peran sekaligus (mis. Marketing + Gudang), dan boleh ketik peran sendiri. Peran <b>Produksi</b> otomatis dapat notifikasi stok menipis dan usulan tugas produksi.</Info></h2>
         {acts.length === 0 ? (
           <p className="mt-3 rounded-xl bg-paper p-3 text-sm text-muted">Belum ada Aktivitas milik Anda. Buat dulu di menu Aktivitas (misal &quot;Tim Toko Kue&quot;), lalu kembali ke sini.</p>
         ) : (
@@ -87,8 +87,7 @@ export function ConnectForm({ managed, auto, channels, acts, books, links, main,
       </section>
 
       <section className="card p-5">
-        <h2 className="font-bold text-heading">Buku keuangan bisnis ini</h2>
-        <p className="mt-1 text-sm text-muted">Biaya dari semua buku yang dicentang (sewa, listrik, gaji, iklan) ikut dihitung di laporan laba bisnis. Buku dari kantong utama toko otomatis ikut.</p>
+        <h2 className="font-bold text-heading">Buku keuangan bisnis ini<Info>Biaya dari semua buku yang dicentang (sewa, listrik, gaji, iklan) ikut dihitung di laporan laba bisnis. Buku dari kantong utama toko otomatis ikut.</Info></h2>
         {books.length === 0 ? (
           <p className="mt-3 rounded-xl bg-paper p-3 text-sm text-muted">Belum ada buku usaha. Buat di Keuangan › Buku.</p>
         ) : (

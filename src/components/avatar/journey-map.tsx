@@ -1,5 +1,6 @@
 import { compactRupiah } from "@/lib/format";
 import Link from "next/link";
+import { Info } from "@/components/info";
 import { Check, Lock, Plus } from "lucide-react";
 import { TemanTumbuh } from "./teman-tumbuh";
 import { SEF_STEPS, SPARK, phaseName, type SefStepKey } from "@/lib/sef";
@@ -69,14 +70,16 @@ function DreamTrail({ p, a }: { p: DreamPath; a: AvatarConfig }) {
         <Line done={allDone} />
         <Node label={p.emergency ? "Dana aman" : "Tujuan"} kind="goal" icon={DREAM_ICON[p.category] ?? "⭐"} avatar={allDone ? a : undefined} href={`/goals/${p.id}`} />
       </div>
-      <p className="mt-1 text-xs text-muted">
-        {p.steps.length === 0 ? "Pecah mimpi ini jadi langkah kecil, lalu jalan selangkah demi selangkah." : allDone ? "Semua langkah selesai. Tambah langkah baru atau tandai mimpi tercapai 🎉" : `Berikutnya: ${p.steps[cur]?.title}`}
-      </p>
+      {p.steps.length > 0 && (
+        <p className="mt-1 text-xs text-muted">{allDone ? "Semua langkah selesai. Tambah langkah atau tandai tercapai 🎉" : `Berikutnya: ${p.steps[cur]?.title}`}</p>
+      )}
       {/* Grafik capaian (pindahan slider mimpi dari Hari ini, 13 Des 2026): dana terkumpul + langkah selesai. */}
-      <div className="mt-3 space-y-2 border-t border-line pt-3">
-        <Bar label="Dana" value={p.fundPct} note={p.target ? `${compactRupiah(p.saved)} dari ${compactRupiah(p.target)}` : "Belum ada angka kebutuhan dana"} />
-        <Bar label="Langkah" value={p.stepPct} note={p.steps.length ? `${doneCount} dari ${p.steps.length} selesai` : "Belum ada langkah"} />
-      </div>
+      {(p.target || p.steps.length > 0) && (
+        <div className="mt-3 space-y-2 border-t border-line pt-3">
+          {p.target ? <Bar label="Dana" value={p.fundPct} note={`${compactRupiah(p.saved)} dari ${compactRupiah(p.target)}`} /> : null}
+          {p.steps.length > 0 && <Bar label="Langkah" value={p.stepPct} note={`${doneCount} dari ${p.steps.length}`} />}
+        </div>
+      )}
     </div>
   );
 }
@@ -108,16 +111,17 @@ function Node({ label, kind, avatar, icon, href }: { label: string; kind: "start
   return href ? <Link href={href}>{body}</Link> : body;
 }
 
+const REGIONS = [{ key: "spark" as const, name: SPARK.name, sub: SPARK.sub, phase: "" }, ...SEF_STEPS.map((s) => ({ key: s.key, name: s.name, sub: s.desc, phase: phaseName(s.phase) }))];
+
 /** Peta wilayah SEF: Spark → 5 langkah. Avatar berdiri di posisi hasil Cek Posisi. */
 function Regions({ placement, a, stepPct, full }: { placement: Placement | null; a: AvatarConfig; stepPct: Partial<Record<SefStepKey, number | null>>; full: boolean }) {
-  const list = [{ key: "spark" as const, name: SPARK.name, sub: SPARK.sub, phase: "" }, ...SEF_STEPS.map((s) => ({ key: s.key, name: s.name, sub: s.desc, phase: phaseName(s.phase) }))];
+  const list = REGIONS;
   const here = placement ? list.findIndex((r) => r.key === placement) : 0;
   // Gratis: terbuka sampai wilayah tempat avatar berada (minimal Spark + Personal Mapping). Plus: semua terbuka.
   const openUpTo = full ? list.length - 1 : Math.max(1, here);
-  return (
-    <ol className="relative space-y-3">
-      <span aria-hidden className="absolute top-6 bottom-6 left-[27px] w-1 rounded-full bg-gradient-to-b from-gold via-gold/60 to-line" />
-      {list.map((r, i) => {
+  // Cukup posisi sekarang + tujuan berikutnya. Wilayah lain dilipat supaya halaman tidak panjang.
+  const near = Math.min(Math.max(here, 0), list.length - 2);
+  const rows = list.map((r, i) => {
         const fog = i > openUpTo;
         const isHere = i === here;
         const pct = r.key === "spark" ? null : stepPct[r.key as SefStepKey];
@@ -138,7 +142,7 @@ function Regions({ placement, a, stepPct, full }: { placement: Placement | null;
                 <span className="min-w-0 flex-1">
                   <span className="block text-[10px] font-bold tracking-wider text-gold uppercase">{r.phase || "Titik awal"}</span>
                   <span className="block font-bold text-heading">{r.name}</span>
-                  <span className="line-clamp-1 text-xs text-muted">{isHere ? "Anda di sini" : r.sub}</span>
+                  {isHere && <span className="block text-xs font-semibold text-brand">Anda di sini</span>}
                   {pct != null && (
                     <span className="mt-1.5 flex items-center gap-2">
                       <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-paper">
@@ -153,8 +157,25 @@ function Regions({ placement, a, stepPct, full }: { placement: Placement | null;
             )}
           </li>
         );
-      })}
-    </ol>
+      });
+  const line = <span aria-hidden className="absolute top-6 bottom-6 left-[27px] w-1 rounded-full bg-gradient-to-b from-gold via-gold/60 to-line" />;
+  return (
+    <>
+      <ol className="relative space-y-3">
+        {line}
+        {rows.slice(near, near + 2)}
+      </ol>
+      <details className="group mt-3">
+        <summary className="cursor-pointer list-none rounded-xl py-2 text-center text-sm font-semibold text-brand [&::-webkit-details-marker]:hidden">
+          <span className="group-open:hidden">Lihat semua wilayah ({list.length})</span>
+          <span className="hidden group-open:inline">Tutup</span>
+        </summary>
+        <ol className="relative mt-2 space-y-3">
+          {line}
+          {rows}
+        </ol>
+      </details>
+    </>
   );
 }
 
@@ -162,10 +183,9 @@ export function JourneyMap({ paths, a, placement, stepPct, full, lite }: { paths
   return (
     <div className="space-y-6">
       <section id="peta" className="scroll-mt-24">
-        <div className="mb-3 flex items-end justify-between gap-2">
+        <div className="mb-3 flex items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-bold text-heading">Peta Mimpi</h2>
-            <p className="text-xs text-muted">Setiap langkah mimpi = satu titik. Selesaikan langkahnya, {a.name} ikut maju.</p>
+            <h2 className="text-lg font-bold text-heading">Peta Mimpi<Info>Setiap langkah mimpi adalah satu titik. Selesaikan langkahnya, {a.name} ikut maju sampai ke tujuan.{paths.length > 1 ? " Geser kartunya ke samping untuk melihat mimpi lain." : ""}</Info></h2>
           </div>
           <Link href="/goals" className="shrink-0 text-sm font-semibold text-brand">Semua ›</Link>
         </div>
@@ -178,14 +198,13 @@ export function JourneyMap({ paths, a, placement, stepPct, full, lite }: { paths
         ) : (
           <div className="space-y-3">
             {/* Slider: geser ke samping bila mimpi lebih dari satu. */}
-            <div className={paths.length > 1 ? "-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:scroll-px-0 sm:px-0" : ""}>
+            <div className={paths.length > 1 ? "-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 no-scrollbar overflow-x-auto px-5 pb-1 sm:mx-0 sm:scroll-px-0 sm:px-0" : ""}>
               {paths.map((p) => (
                 <div key={p.id} className={paths.length > 1 ? "w-[86%] shrink-0 snap-start sm:w-[70%]" : ""}>
                   <DreamTrail p={p} a={a} />
                 </div>
               ))}
             </div>
-            {paths.length > 1 && <p className="text-center text-[11px] text-muted">Geser untuk melihat mimpi lain ›</p>}
             {lite && (
               <Link href="/fitur-plus" className="block rounded-2xl border border-dashed border-gold/60 px-4 py-3 text-center text-xs font-semibold text-brand hover:bg-gold-soft/40">
                 🔒 Punya lebih dari 1 mimpi? Plus membuka tujuan tanpa batas di peta ›
@@ -197,12 +216,24 @@ export function JourneyMap({ paths, a, placement, stepPct, full, lite }: { paths
 
       <section>
         <div className="mb-3">
-          <h2 className="text-lg font-bold text-heading">Wilayah perjalanan</h2>
-          <p className="text-xs text-muted">Dari Spark sampai Spread Up. Posisi {a.name} mengikuti hasil Cek Posisi Anda.</p>
+          <h2 className="text-lg font-bold text-heading">
+            Wilayah perjalanan
+            <Info>
+              Dari Spark sampai Spread Up. Posisi {a.name} mengikuti hasil Cek Posisi Anda.
+              <span className="mt-3 block space-y-2">
+                {REGIONS.map((r) => (
+                  <span key={r.key} className="flex gap-2 text-sm">
+                    <span>{LANDMARK[r.key]}</span>
+                    <span><b className="text-heading">{r.name}</b>: {r.sub}</span>
+                  </span>
+                ))}
+              </span>
+            </Info>
+          </h2>
         </div>
         <Regions placement={placement} a={a} stepPct={stepPct} full={full} />
-        <Link href="/posisi" className="mt-3 block text-center text-xs font-semibold text-brand">
-          {placement ? "Merasa sudah naik level? Cek posisi lagi ›" : "Belum Cek Posisi? Cari tahu wilayah Anda (3 menit) ›"}
+        <Link href="/posisi" className="mt-1 block py-2 text-center text-sm font-semibold text-brand">
+          {placement ? "Cek posisi lagi ›" : "Cek Posisi, 3 menit ›"}
         </Link>
       </section>
     </div>

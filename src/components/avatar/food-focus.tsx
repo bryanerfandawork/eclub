@@ -24,13 +24,13 @@ export function FoodFocus({ pockets = [], books = [] }: { pockets?: Pocket[]; bo
       const el = document.getElementById(isi === "uang" ? "keuangan" : isi === "syukur" ? "isi-syukur" : isi);
       if (el) {
         if (isi === "rencana" && el.dataset.open === "1") {
-          const d = el.querySelector("details");
+          const d = el.querySelector<HTMLDetailsElement>("details[data-add]");
           if (d) d.open = true;
         }
         el.scrollIntoView({ block: "center", behavior: "smooth" });
         el.classList.add("food-focus");
         window.setTimeout(() => el.classList.remove("food-focus"), 3600);
-        const input = el.querySelector<HTMLInputElement>(isi === "rencana" && el.dataset.open === "1" ? "details input[name=title]" : isi === "syukur" ? "input[name=item1]" : "__none__");
+        const input = el.querySelector<HTMLInputElement>(isi === "rencana" && el.dataset.open === "1" ? "details[data-add] input[name=title]" : isi === "syukur" ? "input[name=item1]" : "__none__");
         input?.focus({ preventScroll: true });
       }
       if (isi === "uang") {

@@ -1,5 +1,6 @@
 "use client";
 
+import { Info } from "@/components/info";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -100,8 +101,7 @@ export function Schedule({ plans, people, roster, week, today }: { plans: ShiftP
 
       {plans.length > 0 && !d && (
         <section className="card p-5">
-          <h2 className="font-bold text-heading">7 hari ke depan</h2>
-          <p className="text-xs text-muted">Ketuk satu kotak untuk meliburkan atau menukar orang di tanggal itu saja.</p>
+          <h2 className="font-bold text-heading">7 hari ke depan<Info>Ketuk satu kotak untuk meliburkan atau menukar orang di tanggal itu saja.</Info></h2>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[640px] border-separate border-spacing-1 text-xs">
               <thead><tr><th className="w-20" />{week.map((x) => <th key={x} className={`pb-1 font-semibold ${x === today ? "text-brand" : "text-muted"}`}>{DAY_LABEL[(new Date(`${x}T00:00:00Z`).getUTCDay() || 7) - 1]} {Number(x.slice(8))}</th>)}</tr></thead>

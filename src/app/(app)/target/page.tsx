@@ -36,7 +36,7 @@ export default async function TargetPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Langkah 4 · Target Jualan" title="Dari mimpi ke jualan hari ini" desc="Ubah mimpi besar menjadi angka kecil setiap hari. Simpan sebagai target: progresnya tampil di Hari ini dan terisi sendiri dari Kasir & catatan uang masuk usaha." />
+      <PageHeader eyebrow="Dari mimpi ke jualan" title="Target jualan" desc="Ubah mimpi besar menjadi angka kecil setiap hari. Simpan sebagai target: progresnya tampil di Hari ini dan terisi sendiri dari Kasir & catatan uang masuk usaha." />
       <TargetPlanner dreams={dreamList} products={products} profitPerDay={profitPerDay} current={current} places={places} autoAllowed={autoLimit !== 0} />
     </>
   );

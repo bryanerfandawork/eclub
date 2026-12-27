@@ -1,7 +1,7 @@
 import { heldBalance } from "@/lib/pockets";
 import { BookLinksForm } from "@/components/team/task-money";
 import Link from "next/link";
-import { ChevronLeft, ShieldCheck } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { archiveBook, removeBookMember, respondBook, restoreBook } from "@/app/actions/finance-books";
 import { PageHeader } from "@/components/ui";
 import { BOOK_EMOJI, bookKindLabel, ROLE_LABEL, type Book } from "@/lib/finance";
@@ -196,22 +196,15 @@ export default async function BukuPage({ searchParams }: { searchParams: Promise
         </div>
       )}
 
-      <div className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
-        {[
-          ["🔒", "Pribadi tetap rahasia", "Dompet Pribadi tidak pernah bisa dilihat siapa pun, termasuk pasangan dan tim."],
-          ["👫", "Pengelola", "Cocok untuk pasangan atau partner usaha: melihat & mencatat semua kantong, bisa menambah kantong."],
-          ["🧾", "Pencatat", "Cocok untuk staf keuangan/kasir: mencatat di kantong yang Anda izinkan. Setiap catatannya masuk ke lonceng Anda."],
-        ].map(([e, t, d]) => (
-          <div key={t} className="rounded-2xl border border-line bg-white p-4">
-            <p className="text-xl">{e}</p>
-            <p className="mt-1 font-semibold text-heading">{t}</p>
-            <p className="text-xs text-muted">{d}</p>
-          </div>
-        ))}
-      </div>
-      <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-xs text-muted">
-        <ShieldCheck className="h-3.5 w-3.5" /> Hanya pemilik buku yang bisa mengundang, mengubah akses, dan mengarsipkan.
-      </p>
+      <details className="card mt-6 p-5 text-sm">
+        <summary className="cursor-pointer font-bold text-heading">🔒 Siapa bisa melihat apa?</summary>
+        <ul className="mt-3 space-y-2 text-muted">
+          <li><b className="text-heading">Pribadi</b> tetap rahasia. Dompet Pribadi tidak pernah bisa dilihat siapa pun, termasuk pasangan dan tim.</li>
+          <li><b className="text-heading">Pengelola</b> melihat dan mencatat semua kantong, dan bisa menambah kantong. Cocok untuk pasangan atau partner usaha.</li>
+          <li><b className="text-heading">Pencatat</b> hanya mencatat di kantong yang Anda izinkan, dan setiap catatannya masuk ke lonceng Anda. Cocok untuk staf keuangan atau kasir.</li>
+          <li>Hanya <b className="text-heading">pemilik buku</b> yang bisa mengundang, mengubah akses, dan mengarsipkan.</li>
+        </ul>
+      </details>
     </>
   );
 }

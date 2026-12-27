@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { DecisionTag } from "@/components/team/decision-tag";
 import { AlertTriangle, CheckCircle2, CalendarClock, X } from "lucide-react";
@@ -15,9 +16,7 @@ export function NeedsAction({ items, today, tomorrow, showWs = false, title = "P
   return (
     <section className="card border-danger/40 p-5 lg:p-6">
       <h2 className="flex items-center gap-2 font-bold text-danger">
-        <AlertTriangle className="h-5 w-5" /> {title} ({items.length})
-      </h2>
-      <p className="mt-0.5 text-xs text-muted">Jadwal atau tenggatnya sudah lewat tapi belum selesai. Putuskan: sudah selesai, dijadwal ulang, atau dibatalkan.</p>
+        <AlertTriangle className="h-5 w-5" /> {title} ({items.length})<Info>Jadwal atau tenggatnya sudah lewat tapi belum selesai. Putuskan: sudah selesai, dijadwal ulang, atau dibatalkan.</Info></h2>
       <ul className="mt-2 divide-y divide-line">
         {items.map((t) => {
           const late = daysBetween(t.due_date && t.due_date < t.plan_date ? t.due_date : t.plan_date, today);

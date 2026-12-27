@@ -1,6 +1,7 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Circle, Clock, Map } from "lucide-react";
-import { PageHeader } from "@/components/ui";
+import { ArrowRight, CheckCircle2, Circle, Clock } from "lucide-react";
+import { MenuRow, PageHeader } from "@/components/ui";
 import { JourneyCard } from "@/components/journey-card";
 import { JourneyUpdate } from "@/components/journey-update";
 import { getJourney } from "@/lib/steps-server";
@@ -53,17 +54,15 @@ export default async function JourneyPage() {
 
       <section id="nanti" className="mt-8 scroll-mt-20">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-xl font-bold text-heading">Lengkapi kapan saja</h2>
+          <h2 className="text-xl font-bold text-heading">Lengkapi kapan saja<Info>Tidak wajib dan tidak menahan apa pun. Pilih yang paling Anda butuhkan. Cukup satu isian setiap kali buka.</Info></h2>
           <span className="text-xs font-semibold text-muted">
             {j.laterDone}/{j.laterTotal} terisi
           </span>
         </div>
-        <p className="mt-1 text-sm text-muted">Tidak wajib dan tidak menahan apa pun. Pilih yang paling Anda butuhkan. Cukup satu isian setiap kali buka.</p>
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           {j.later.map((g) => (
             <div key={g.key} className="card p-5">
-              <h3 className="font-bold text-heading">{g.title}</h3>
-              <p className="text-xs text-muted">{g.why}</p>
+              <h3 className="font-bold text-heading">{g.title}<Info>{g.why}</Info></h3>
               <ul className="mt-2 divide-y divide-line">
                 {g.items.map((i) => (
                   <li key={i.key}>
@@ -94,22 +93,10 @@ export default async function JourneyPage() {
           Ganti pilihan &quot;mau mulai dari mana&quot; ›
         </Link>
       )}
-      <Link href="/kenalan" className="card mt-6 flex items-center gap-3 p-5 hover:border-gold">
-        <span className="text-2xl">🧭</span>
-        <span className="flex-1 text-sm">
-          <b className="block text-heading">Cara EClub bekerja</b>
-          <span className="text-muted">Bagaimana Mimpi, Hari ini, Keuangan, Teman Tumbuh, dan fitur lain saling terhubung.</span>
-        </span>
-        <ArrowRight className="h-5 w-5 text-brand" />
-      </Link>
-      <Link href="/learn#peta" className="card mt-3 flex items-center gap-3 p-5 hover:border-gold">
-        <Map className="h-6 w-6 shrink-0 text-brand" />
-        <span className="flex-1 text-sm">
-          <b className="block text-heading">Peta SEF & kelas berjenjang</b>
-          <span className="text-muted">Survive, Sustain, Scale Up, Spread Up, beserta kelas untuk tiap tahapnya.</span>
-        </span>
-        <ArrowRight className="h-5 w-5 text-brand" />
-      </Link>
+      <div className="card mt-6 divide-y divide-line">
+        <MenuRow href="/kenalan" emoji="🧭" title="Cara EClub bekerja" />
+        <MenuRow href="/learn#peta" emoji="🗺️" title="Peta SEF & kelas berjenjang" />
+      </div>
     </>
   );
 }

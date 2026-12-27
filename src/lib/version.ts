@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.67.1";
+export const APP_VERSION = "0.68.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,17 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.68.0",
+    date: "2026-12-27",
+    title: "Tampilan lebih sederhana di semua halaman",
+    points: [
+      "Hari ini lebih pendek dan berurutan: kabar dan laporan di atas, lalu yang perlu perhatian, daftar kerja, dan satu kartu Rutinitas.",
+      "Penjelasan panjang pindah ke tombol tanda tanya di samping judul. Ketuk kalau perlu, hilang kalau tidak.",
+      "Tombol yang jarang dipakai dikecilkan atau dilipat. Tidak ada fitur yang dihapus.",
+      "Profil dikelompokkan: Milik saya, Pengaturan, serta Bantuan dan komunitas.",
+    ],
+  },
   {
     version: "0.67.1",
     date: "2026-12-27",

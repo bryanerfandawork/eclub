@@ -142,7 +142,7 @@ export default async function FiturPlusPage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader
+      <PageHeader show
         eyebrow="Fitur Plus"
         title={plus ? "Semua fitur ini sudah terbuka untuk Anda" : "Siap melangkah lebih jauh?"}
         desc={plus ? "Tampilan Anda sudah lengkap. Ketuk kartu mana saja untuk langsung mencoba." : "Paket gratis Anda sengaja dibuat simpel. Saat upgrade, menu lengkap langsung muncul dan semua fitur di bawah ini terbuka."}

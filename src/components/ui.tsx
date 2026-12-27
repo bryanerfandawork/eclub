@@ -1,10 +1,38 @@
-export function PageHeader({ eyebrow, title, desc, action }: { eyebrow?: string; title: string; desc?: string; action?: React.ReactNode }) {
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
+import { TitleInfo } from "./info";
+
+/** Satu baris menu di dalam kartu (`card divide-y divide-line`). Cukup ikon + nama; `note` hanya untuk status, bukan penjelasan. */
+export function MenuRow({ href, emoji, title, note, badge, external = false }: { href: string; emoji: string; title: string; note?: string; badge?: string; external?: boolean }) {
+  const cls = "flex min-h-[56px] items-center gap-3 px-4 py-3 transition hover:bg-paper";
+  const inner = (
+    <>
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gold-soft text-lg" aria-hidden>{emoji}</span>
+      <span className="min-w-0 flex-1">
+        <b className="text-[15px] font-semibold text-heading">{title}</b>
+        {badge && <span className="ml-2 rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-bold text-brand">{badge}</span>}
+        {note && <span className="block text-xs text-muted">{note}</span>}
+      </span>
+      <ChevronRight className="h-5 w-5 shrink-0 text-muted" />
+    </>
+  );
+  return external ? (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>{inner}</a>
+  ) : (
+    <Link href={href} className={cls}>{inner}</Link>
+  );
+}
+
+/** Judul halaman. `desc` tampil lewat tanda tanya; pakai `show` hanya bila teksnya harus terbaca (peringatan, halaman beli). */
+export function PageHeader({ eyebrow, title, desc, show = false, action }: { eyebrow?: string; title: string; desc?: React.ReactNode; show?: boolean; action?: React.ReactNode }) {
   return (
-    <div className="mb-6 flex animate-rise flex-col gap-4 sm:flex-row sm:items-end sm:justify-between lg:mb-8">
+    <div className="mb-5 flex animate-rise flex-col gap-3 sm:flex-row sm:items-end sm:justify-between lg:mb-8">
       <div>
         {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-        <h1 className="mt-1 text-[26px] font-bold tracking-tight text-heading lg:text-[32px]">{title}</h1>
-        {desc && <p className="mt-1.5 max-w-xl text-[15px] leading-relaxed text-muted">{desc}</p>}
+        <h1 className="mt-1 text-[26px] font-bold tracking-tight text-heading lg:text-[32px]">
+          {desc && !show ? <TitleInfo title={title}>{desc}</TitleInfo> : title}
+        </h1>
+        {desc && show && <p className="mt-1.5 max-w-xl text-[15px] leading-relaxed text-muted">{desc}</p>}
       </div>
       {action}
     </div>

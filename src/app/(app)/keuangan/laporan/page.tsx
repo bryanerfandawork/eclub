@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { getBookTotals } from "@/lib/book-debts-server";
 import { ArrowLeft, ChevronLeft, ChevronRight, Crown, Download } from "lucide-react";
@@ -92,12 +93,12 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
       {routine > 0 && (
         <Link href="/pengingat" className="card mb-4 block p-4 text-sm print:hidden">
           <b className="text-heading">🔔 Biaya rutin sekitar {rupiah(routine)} per bulan</b>
-          <span className="block text-muted">Dari menu Pengingat (yang tahunan dibagi 12). Sisihkan dulu sebelum belanja lain.</span>
+          <span className="block text-muted">Sisihkan dulu sebelum belanja lain.</span>
         </Link>
       )}
 
       <section className="card mb-4 p-4 print:hidden">
-        <h2 className="flex items-center gap-2 font-bold text-heading"><FileText className="h-5 w-5 text-brand" /> Unduh laporan (PDF)</h2>
+        <h2 className="flex items-center gap-2 font-bold text-heading"><FileText className="h-5 w-5 text-brand" /> Unduh laporan (PDF){plus && <Info>Kosongkan tanggal untuk memakai periode di bawah ({r.label}). Isi keduanya untuk rentang bebas.</Info>}</h2>
         {plus ? (
           <form action={pdfBase} method="get" target="_blank" className="mt-3 grid gap-3 sm:grid-cols-2">
             {r.scope.key && <input type="hidden" name="b" value={r.scope.key} />}
@@ -121,7 +122,6 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
             <label className="text-sm font-semibold text-heading">Sampai tanggal
               <input type="date" name="sampai" max={todayJakarta()} className="input mt-1 w-full" />
             </label>
-            <p className="text-xs text-muted sm:col-span-2">Kosongkan tanggal untuk memakai periode di bawah ({r.label}). Isi keduanya untuk rentang bebas.</p>
             <input type="hidden" name="m" value={period} />
             <button className="btn-primary sm:col-span-2" data-no-busy>Unduh PDF</button>
           </form>
@@ -214,8 +214,7 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
           )}
 
           <section className="card p-5">
-            <h2 className="text-lg font-bold text-heading">Neraca {personal ? "(kekayaan bersih)" : ""}</h2>
-            <p className="mb-2 text-xs text-muted">Posisi per hari ini.{r.scope.fund ? " Uang titipan: bukan milik pribadi pengelola." : ""}</p>
+            <h2 className="text-lg font-bold text-heading">Neraca {personal ? "(kekayaan bersih)" : ""}<Info>Posisi per hari ini.{r.scope.fund ? " Uang titipan: bukan milik pribadi pengelola." : ""}</Info></h2>
             {personal && nw ? (
               <>
                 <Row label="Uang di kantong" value={nw.cash} sub />

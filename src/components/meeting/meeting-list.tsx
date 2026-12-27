@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { Lock, Search } from "lucide-react";
 import { actionProgress, durationLabel, durationMin, meetTime, STATUS_LABEL, type MeetingCard } from "@/lib/meeting";
@@ -87,8 +88,7 @@ export function MeetingList({ ws, list, canWrite, hint, q, today }: { ws: string
       <section className="card p-5 lg:p-6">
         <div className="flex flex-wrap items-center gap-3">
           <div className="min-w-0 flex-1">
-            <h2 className="font-bold text-heading">📝 Catatan rapat</h2>
-            <p className="text-xs text-muted">Siapa hadir, apa yang diputuskan, dan tindak lanjutnya langsung jadi tugas.</p>
+            <h2 className="font-bold text-heading">📝 Catatan rapat<Info>Siapa hadir, apa yang diputuskan, dan tindak lanjutnya langsung jadi tugas.</Info></h2>
           </div>
           {canWrite && (
             <Link href={`/tim/${ws}/rapat/baru`} className="btn-primary">

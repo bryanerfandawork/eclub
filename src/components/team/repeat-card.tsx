@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { LateDaysForm } from "@/components/team/acc";
 import { isLateDone, isMissed, nextDue, repeatStats, ruleLabel, type RepeatRule, type RepeatRun } from "@/lib/repeat";
@@ -37,8 +38,7 @@ export const runsOf = (tasks: TeamTask[], rule: string): RepeatRun[] =>
 export function RepeatCard({ ws, rules, tasks, today, nameOf, manage, lateDays }: { ws: string; rules: RepeatRule[]; tasks: TeamTask[]; today: string; nameOf: (uid: string | null) => string; manage: boolean; /** SQL 077: tenggat aktivitas (hanya untuk pemilik/Pengelola). */ lateDays?: number }) {
   return (
     <section id="rutin" className="card scroll-mt-24 p-5">
-      <h2 className="font-bold text-heading">🔁 Tugas rutin</h2>
-      <p className="mt-0.5 text-xs text-muted">Pekerjaan yang terus berulang, mis. posting konten tiap hari. Tugasnya muncul sendiri tiap jadwal, lengkap dengan checklist.</p>
+      <h2 className="font-bold text-heading">🔁 Tugas rutin<Info>Pekerjaan yang terus berulang, mis. posting konten tiap hari. Tugasnya muncul sendiri tiap jadwal, lengkap dengan checklist.</Info></h2>
       {rules.length === 0 ? (
         <p className="mt-3 rounded-xl bg-paper p-3 text-sm text-ink">
           Cara membuat: tambah tugas seperti biasa, lalu ubah <b>&quot;Sekali saja&quot;</b> menjadi <b>🔁 Setiap hari / hari tertentu / setiap bulan</b>.

@@ -1,3 +1,4 @@
+import { Info } from "@/components/info";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Network } from "lucide-react";
@@ -27,8 +28,7 @@ export default async function TerhubungPage() {
     <>
       <div className="mb-5">
         <p className="eyebrow">Bisnisku</p>
-        <h1 className="text-2xl font-bold text-heading">Hubungkan semua bagian bisnis</h1>
-        <p className="mt-1 max-w-2xl text-sm text-muted">Satu bisnis bisa dikerjakan banyak tim dan dicatat di banyak buku. Setelah terhubung, stok, produksi, keuangan, gaji, dan laporan saling mengisi sendiri. <Link href="/bisnis/alur" className="inline-flex items-center gap-1 font-semibold text-brand"><Network className="h-3.5 w-3.5" /> Lihat peta alurnya</Link></p>
+        <h1 className="text-2xl font-bold text-heading">Hubungkan semua bagian bisnis<Info>Satu bisnis bisa dikerjakan banyak tim dan dicatat di banyak buku. Setelah terhubung, stok, produksi, keuangan, gaji, dan laporan saling mengisi sendiri. <Link href="/bisnis/alur" className="inline-flex items-center gap-1 font-semibold text-brand"><Network className="h-3.5 w-3.5" /> Lihat peta alurnya</Link></Info></h1>
       </div>
       <ConnectForm managed={!!shop.managed_only} auto={shop.auto_produce !== false} channels={shop.alert_channels ?? ["push", "wa"]} acts={acts} books={bk} links={links} main={shop.workspace_id ?? null} pockets={opts.pockets} dreams={opts.dreams} pocket={shop.pocket_id ?? null} dream={shop.dream_id ?? null} />
     </>

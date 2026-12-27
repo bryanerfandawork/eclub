@@ -1,5 +1,6 @@
 "use client";
 
+import { Info, TitleInfo } from "@/components/info";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CheckCircle2, Circle, HelpCircle, Lightbulb, Plus, Sparkles, Target, Trash2, X } from "lucide-react";
@@ -59,8 +60,7 @@ function Section({ id, n, title, desc, help, children }: { id: string; n: number
       <div className="flex items-start gap-3">
         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand text-sm font-bold text-white">{n}</span>
         <div className="min-w-0">
-          <h2 className="font-bold text-heading">{title}</h2>
-          <p className="mt-0.5 text-sm text-muted">{desc}</p>
+          <h2 className="font-bold text-heading"><TitleInfo title={title}>{desc}</TitleInfo></h2>
           {help && (
             <div className="mt-1.5">
               <Help k={help} />
@@ -90,16 +90,15 @@ function EmergencyCard({ range, irregular, fund }: { range: readonly [number, nu
   const pct = cur && cur.target > 0 ? Math.min(100, Math.round((cur.saved / cur.target) * 100)) : 0;
   return (
     <div className="card p-5">
-      <p className="font-bold text-heading">🛟 Dana darurat</p>
+      <h3 className="font-bold text-heading">🛟 Dana darurat<Info>Bantalan saat sakit, kehilangan pekerjaan, atau bulan sepi, supaya tabungan mimpi tidak ikut terpakai. Cara menabung: Catat, lalu &quot;Tabung untuk mimpi&quot;, lalu pilih Dana darurat. Tidak wajib dan tidak mengurangi jatah mimpi Anda.</Info></h3>
       <p className="mt-1 text-sm leading-relaxed text-ink">
-        Disarankan <b>{rp(range[0])}</b> sampai <b>{rp(range[1])}</b> ({irregular ? "6 sampai 12 bulan pengeluaran, lebih besar karena ada penghasilan tidak tetap" : "3 sampai 6 bulan pengeluaran"}). Ini bantalan saat sakit, kehilangan pekerjaan, atau bulan sepi, supaya tabungan mimpi tidak ikut terpakai.
+        Disarankan <b>{rp(range[0])}</b> sampai <b>{rp(range[1])}</b> ({irregular ? "6 sampai 12 bulan pengeluaran, lebih besar karena ada penghasilan tidak tetap" : "3 sampai 6 bulan pengeluaran"}).
       </p>
       {!cur ? (
         <>
           <button type="button" disabled={busy} onClick={() => go(range[0])} className="btn-primary mt-3 w-full">
             {busy ? "Menyimpan…" : `Jadikan target tabungan (${rp(range[0])})`}
           </button>
-          <p className="mt-1.5 text-[11px] text-muted">Tidak wajib. Tidak mengurangi jatah mimpi Anda.</p>
         </>
       ) : (
         <>
@@ -112,7 +111,6 @@ function EmergencyCard({ range, irregular, fund }: { range: readonly [number, nu
           <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-paper">
             <div className="h-full rounded-full bg-success" style={{ width: `${pct}%` }} />
           </div>
-          <p className="mt-2 text-[11px] leading-relaxed text-muted">Menabung lewat Catat → &quot;Tabung untuk mimpi&quot; → pilih Dana darurat, seperti tabungan mimpi lainnya.</p>
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
             <Link href={`/goals/${cur.id}`} className="text-xs font-semibold text-brand hover:underline">
               Lihat detail →

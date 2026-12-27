@@ -1,5 +1,6 @@
 "use client";
 
+import { Info } from "@/components/info";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Check, CloudUpload, Crown, ExternalLink, FolderOpen, History, Loader2, Lock, RotateCcw, ShieldCheck, TriangleAlert } from "lucide-react";
@@ -164,9 +165,7 @@ export function BackupPanel(p: {
       {/* Backup manual */}
       <section className="card p-4">
         <h2 className="flex items-center gap-2 font-bold text-heading">
-          <CloudUpload className="h-5 w-5 text-brand" /> Backup sekarang <span className="rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success">Gratis</span>
-        </h2>
-        <p className="mt-1 text-sm text-muted">Pilih yang mau di-backup. Hasilnya masuk ke folder <b>EClub Backup › tanggal jam</b> di Google Drive Anda.</p>
+          <CloudUpload className="h-5 w-5 text-brand" /> Backup sekarang <span className="rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success">Gratis</span><Info>Pilih yang mau di-backup. Hasilnya masuk ke folder <b>EClub Backup › tanggal jam</b> di Google Drive Anda.</Info></h2>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {BACKUP_PARTS.map((x) => (
             <label key={x.key} className={`flex cursor-pointer gap-3 rounded-xl border p-3 text-sm transition ${parts.includes(x.key) ? "border-brand/40 bg-gold-soft/30" : "border-line bg-white"}`}>
@@ -297,9 +296,7 @@ function AutoBackup(p: { canAuto: boolean; tier: string; trialDays: number | nul
           <span className="inline-flex items-center gap-1 rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-semibold text-brand">
             <Lock className="h-3 w-3" /> Plus
           </span>
-        )}
-      </h2>
-      <p className="mt-1 text-sm text-muted">EClub mem-backup sendiri saat Anda tidur (01.00-05.00 WIB). Tidak perlu ingat, tidak perlu membuka aplikasi.</p>
+        )}<Info>EClub mem-backup sendiri saat Anda tidur (01.00-05.00 WIB). Tidak perlu ingat, tidak perlu membuka aplikasi.</Info></h2>
       {!p.canAuto ? (
         <div className="mt-3 rounded-xl border border-gold/40 bg-gold-soft/30 p-3 text-sm">
           <p className="text-ink">Pilih harian, mingguan, bulanan, atau setiap berapa hari. Semua data dan file bukti selalu aman tanpa harus ingat backup. Khusus EClub Plus & Pro AI.</p>
