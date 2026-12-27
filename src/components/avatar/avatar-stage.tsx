@@ -3,7 +3,9 @@ import { ArrowRight, Flame, Palette, Shield, ShoppingBag } from "lucide-react";
 import { AvatarPlay } from "./avatar-play";
 import { CharacterTag } from "./flip-stage";
 import { StoryChat } from "./story-chat";
-import { FOODS, type AvatarConfig, type Feed, type FoodKey, type Mood } from "@/lib/avatar";
+import { SnackRow } from "./snack-row";
+import { FOODS, fedOf, type AvatarConfig, type Feed, type FoodKey, type Mood } from "@/lib/avatar";
+import type { SnackState } from "@/lib/game";
 import type { Growth } from "@/lib/growth";
 
 const SKY = {
@@ -17,10 +19,12 @@ const SKY = {
 const FOOD_HREF: Record<FoodKey, string> = { rencana: "/today?isi=rencana", kebiasaan: "/today?isi=kebiasaan", syukur: "/kebiasaan?isi=syukur", uang: "/today?isi=uang" };
 
 /** Panggung Teman Tumbuh di Home: avatar + suasana hati + 4 "makanan" laporan harian hari ini. */
-export type StageGame = { level: number; title: string; pct: number; points: number; missionsDone: number; shields: number; /** Ada Tantangan berjalan: baris Misi harian disembunyikan. */ quiet?: boolean };
+export type StageGame = { level: number; title: string; pct: number; points: number; missionsDone: number; shields: number; snacks?: SnackState[] | null; /** Ada Tantangan berjalan: baris Misi harian disembunyikan. */ quiet?: boolean };
 
 export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game, hat = false, growth, plus = false, charLabel = null, moves = [], first = "" }: { a: AvatarConfig; mood: Mood; line: string; feed: Feed; streak: number; weekFilled: number; sky: keyof typeof SKY; game?: StageGame; hat?: boolean; growth?: Growth; plus?: boolean; charLabel?: string | null; moves?: string[]; first?: string }) {
-  const fed = FOODS.filter((f) => feed[f.key]).length;
+  // Suapan = laporan + camilan dari aktivitas lain (SQL 147), kenyang di 4.
+  const fed = fedOf(feed, game?.snacks?.filter((s) => s.state !== "kosong").map((s) => s.key));
+  const nextFood = FOODS.find((f) => !feed[f.key]);
   const night = sky === "malam";
   return (
     <section id="taman-avatar" className={`relative scroll-mt-24 overflow-hidden rounded-3xl bg-gradient-to-b p-5 shadow-soft lg:p-6 ${SKY[sky]}`} data-tour="avatar">
@@ -97,7 +101,7 @@ export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game
 
       <div className="relative mt-3">
         <p className={`mb-2 flex items-center justify-between text-xs font-semibold ${night ? "text-white/80" : "text-heading/80"}`}>
-          <span>Makan hari ini: {fed}/4</span>
+          <span>Makan hari ini: {fed}/4{fed >= 4 ? " · kenyang!" : ""}</span>
           <span>{weekFilled}/7 hari minggu ini</span>
         </p>
         <div className="grid grid-cols-4 gap-2">
@@ -112,15 +116,16 @@ export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game
             </Link>
           ))}
         </div>
+        {game?.snacks && <SnackRow items={game.snacks} name={a.name} night={night} />}
         {game && !game.quiet && (
           <Link href="/today#misi" className={`mt-2 flex items-center justify-between rounded-2xl px-3 py-2 text-xs font-semibold ${night ? "bg-white/10 hover:bg-white/20" : "bg-white/70 hover:bg-white"}`}>
             <span>🎯 Misi hari ini {game.missionsDone}/3 {game.missionsDone === 3 ? "· peti hadiah siap!" : ""}</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         )}
-        {fed < 4 && (
-          <Link href={FOOD_HREF[FOODS.find((f) => !feed[f.key])?.key ?? "rencana"]} className="btn-primary mt-3 w-full py-3">
-            {fed === 0 ? `Beri makan ${a.name}` : "Lanjut isi"}: {FOODS.find((f) => !feed[f.key])?.label} <ArrowRight className="h-4 w-4" />
+        {nextFood && (
+          <Link href={FOOD_HREF[nextFood.key]} className="btn-primary mt-3 w-full py-3">
+            {fed === 0 ? `Beri makan ${a.name}` : "Lanjut isi"}: {nextFood.label} <ArrowRight className="h-4 w-4" />
           </Link>
         )}
       </div>

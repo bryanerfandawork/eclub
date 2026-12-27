@@ -7,9 +7,9 @@ import { getLimit, getSettings } from "./plans";
 import { getConsistency, getDream, getDreams } from "./data";
 import { growthOf, type Growth } from "./growth";
 import { todayJakarta } from "./format";
-import { SHOP_ITEMS, itemOf, parseAvatar, type AvatarConfig } from "./avatar";
+import { SHOP_ITEMS, SNACKS, itemOf, parseAvatar, type AvatarConfig } from "./avatar";
 import { seasonOf, type SeasonInfo, type SeasonProgress } from "./season";
-import { POINT_FULL_DAY, POINT_FULL_DAY_OLD, POINT_REPORT, POINT_REPORT_OLD, levelOf, missionDone, missionsOf, morningGift, type GameState } from "./game";
+import { POINT_FULL_DAY, POINT_FULL_DAY_OLD, POINT_REPORT, POINT_REPORT_OLD, levelOf, missionDone, missionsOf, morningGift, type GameState, type SnackState } from "./game";
 
 /**
  * Poin, level, misi harian (SQL 082). Hanya MEMBACA: poin dasar dihitung dari laporan harian lewat RPC
@@ -18,14 +18,22 @@ import { POINT_FULL_DAY, POINT_FULL_DAY_OLD, POINT_REPORT, POINT_REPORT_OLD, lev
  */
 export const getGame = cache(async (): Promise<GameState> => {
   const day = todayJakarta();
-  const [cons, startLimit, me] = await Promise.all([getConsistency(), getLimit("start_screen"), isDemoMode ? Promise.resolve(null) : getMe()]);
+  const [cons, startLimit, snackLimit, me] = await Promise.all([getConsistency(), getLimit("start_screen"), getLimit("tumbu_camilan"), isDemoMode ? Promise.resolve(null) : getMe()]);
   const feed = cons.feed ?? { rencana: false, kebiasaan: false, syukur: false, uang: false };
   const uid = me?.user?.id ?? "demo";
   const startAllowed = startLimit !== 0;
   const base = (claimed: Set<string>, points: number, ready: boolean, startOn: boolean, reports = 0, fullDays = 0): GameState => {
     const missions = missionsOf(day).map((key) => ({ key, done: missionDone(key, feed), claimed: claimed.has(`misi_${key}`) }));
+    const taken = [...claimed].filter((k) => k.startsWith("suap_")).length;
+    const snacks = cons.snacks
+      ? SNACKS.map((s) => {
+          const state = !cons.snacks!.includes(s.key) ? "kosong" : !s.points || claimed.has(`suap_${s.key}`) ? "beres" : snackLimit !== null && taken >= snackLimit ? "kunci" : "ambil";
+          return { key: s.key, state } as SnackState;
+        })
+      : null;
     return {
       ready,
+      snacks,
       points,
       reports,
       fullDays,
@@ -244,7 +252,7 @@ export async function getLeaderboard(): Promise<{ ready: boolean; joined: boolea
 }
 
 /**
- * Tahap tumbuh Teman Tumbuh: GIZI sejak avatar lahir (laporan harian nyata, SQL 101 growth_score) + capaian mimpi.
+ * Tahap tumbuh Teman Tumbuh: GIZI sejak avatar lahir (laporan + camilan aktivitas lain, growth_score SQL 147) + capaian mimpi.
  * Akun yang lama tidak dibuka tidak tiba-tiba membesar (Ridha, 20 Des 2026). Hanya membaca.
  */
 export const getGrowth = cache(async (): Promise<Growth> => {

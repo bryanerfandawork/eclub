@@ -3,7 +3,7 @@
  * Dipilih acak; kalimat yang baru dipakai (disimpan di localStorage) dihindari dulu.
  * {nama} = nama avatar, {kamu} = nama depan pengguna.
  */
-import type { FoodKey } from "./avatar";
+import { SNACKS, type FoodKey, type SnackKey } from "./avatar";
 
 const FOOD: Record<FoodKey, string[]> = {
   rencana: [
@@ -58,6 +58,46 @@ const FOOD: Record<FoodKey, string[]> = {
   ],
 };
 
+/** Camilan dari aktivitas lain (SQL 147). Kalimat ibadah netral untuk semua agama. */
+const SNACK: Record<SnackKey, string[]> = {
+  ibadah: [
+    "{nama} ikut tenang. Terima kasih sudah meluangkan waktu untuk hatimu, {kamu}.",
+    "Hatimu diisi, {nama} ikut hangat. Semoga urusanmu dimudahkan hari ini.",
+    "Sebentar menenangkan hati, lega seharian. {nama} senang menemanimu.",
+    "Manis sekali, seperti madu. Ikhtiar langitmu hari ini tercatat.",
+  ],
+  bisnis: [
+    "Usahamu bergerak hari ini! {nama} bangga punya teman pengusaha sepertimu.",
+    "Satu langkah untuk bisnismu, satu suapan untuk {nama}. Semangat, {kamu}!",
+    "Kerja nyata untuk usaha itu selalu berharga, ramai atau sepi. Hebat!",
+    "{nama} ikut mendoakan usahamu makin lancar.",
+  ],
+  kerja: [
+    "Pekerjaanmu maju hari ini. {nama} ikut lega!",
+    "Ada yang beres di Aktivitas! Kamu memang bisa diandalkan, {kamu}.",
+    "Kerja kerasmu terasa sampai ke Taman. {nama} jadi bertenaga.",
+    "Satu urusan selesai, satu senyum untuk {nama}.",
+  ],
+  belajar: [
+    "Ilmu baru hari ini! {nama} ikut tambah pintar.",
+    "Belajar sedikit setiap hari itu investasi. Keren, {kamu}!",
+    "{nama} suka sekali kalau kamu belajar hal baru.",
+    "Kamu makin kenal diri dan makin berilmu. {nama} bangga!",
+  ],
+  mimpi: [
+    "Mimpimu maju satu langkah! {nama} sudah membayangkan sampai di sana.",
+    "Mimpi yang dikerjakan pasti mendekat. Terus ya, {kamu}!",
+    "{nama} melompat senang, peta mimpimu bergerak hari ini.",
+    "Pelan tidak apa-apa, yang penting mimpinya dirawat. Hebat!",
+  ],
+  cerita: [
+    "Terima kasih sudah bercerita, {kamu}. {nama} senang kamu tidak memendamnya.",
+    "Ceritamu tersimpan. Rasanya lebih ringan, kan?",
+    "{nama} menemani ceritamu dengan teh hangat.",
+    "Hari ini punya jejak karena kamu menuliskannya.",
+  ],
+};
+
 /** Kalimat saat jumlah makan hari ini mencapai 2, 3, atau 4 (menggantikan kalimat makanan). */
 const PROGRESS: Record<number, string[]> = {
   2: [
@@ -107,9 +147,11 @@ export function pickFresh(list: string[]): string {
   return pick;
 }
 
-/** Kalimat untuk makanan baru (fed = jumlah makan setelahnya). */
-export function feedPraise(food: FoodKey, fed: number, name: string, first: string): string {
-  const list = fed >= 4 ? PROGRESS[4] : fed >= 2 && Math.random() < 0.5 ? PROGRESS[fed] : FOOD[food];
+/** Kalimat untuk makanan atau camilan baru (fed = jumlah LAPORAN terisi setelahnya; kalimat PROGRESS bicara soal laporan). */
+export function feedPraise(food: FoodKey | SnackKey, fed: number, name: string, first: string): string {
+  const s = SNACKS.find((x) => x.key === food);
+  if (s) return fill(pickFresh(SNACK[s.key]), name, first);
+  const list = fed >= 4 ? PROGRESS[4] : fed >= 2 && Math.random() < 0.5 ? PROGRESS[fed] : FOOD[food as FoodKey];
   return fill(pickFresh(list), name, first);
 }
 

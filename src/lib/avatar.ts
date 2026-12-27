@@ -197,10 +197,27 @@ export const FOODS = [
 export type FoodKey = (typeof FOODS)[number]["key"];
 export type Feed = Record<FoodKey, boolean>;
 
-/** Suasana hati dari jumlah "makan" hari ini, jam (WIB), dan lama tidak mengisi. */
+/**
+ * "Camilan" = aktivitas lain di EClub (Ridha, 27 Des 2026, SQL 147 tumbu_feeds). Satu jenis dihitung sekali sehari.
+ * points = poinnya diambil di Taman. Yang false poinnya sudah masuk dari tempat lain (Ikhtiar Langit, Al-Qur'an, Diary), jadi tidak dobel.
+ */
+export const SNACKS = [
+  { key: "ibadah", emoji: "🍯", label: "Ikhtiar Langit", href: "/amalan", points: false },
+  { key: "bisnis", emoji: "🍢", label: "Bisnis", href: "/bisnis", points: true },
+  { key: "kerja", emoji: "🍪", label: "Aktivitas", href: "/tim", points: true },
+  { key: "belajar", emoji: "🍇", label: "Belajar", href: "/learn", points: true },
+  { key: "mimpi", emoji: "🍰", label: "Langkah mimpi", href: "/goals", points: true },
+  { key: "cerita", emoji: "🍵", label: "Diary & cerita", href: "/diary", points: false },
+] as const;
+export type SnackKey = (typeof SNACKS)[number]["key"];
+export const isSnack = (k: string): k is SnackKey => SNACKS.some((s) => s.key === k);
+/** Jumlah suapan hari ini: laporan + camilan, kenyang di 4. */
+export const fedOf = (feed: Feed, snacks: SnackKey[] = []) => Math.min(4, FOODS.filter((f) => feed[f.key]).length + snacks.length);
+
+/** Suasana hati dari jumlah suapan hari ini (fedOf), jam (WIB), dan lama tidak mengisi. */
 export function moodOf(fed: number, hour: number, daysAway: number | null): Mood {
   if (fed === 0 && daysAway !== null && daysAway >= 3) return "kangen";
-  // Ekspresi naik bertahap (Ridha, 14 Des 2026): paling girang hanya saat 4/4 lengkap.
+  // Ekspresi naik bertahap (Ridha, 14 Des 2026): paling girang saat 4 suapan (laporan atau camilan).
   if (fed >= 4) return "girang";
   if (fed >= 2) return "senang";
   if (fed === 1) return "ceria";
@@ -220,13 +237,13 @@ export function moodLine(m: Mood, name: string, first: string, hour: number, fed
     case "girang":
       return `Kenyang dan bahagia! Terima kasih${first ? `, ${first}` : ""}. Kita makin dekat ke mimpimu ✨`;
     case "senang":
-      return `Enak! Satu lagi laporannya ya, biar ${name} makin semangat.`;
+      return `Enak! Sedikit lagi ya, biar ${name} makin semangat.`;
     case "ceria":
-      if (fed >= 1) return `${hi} Terima kasih suapannya, ${name} jadi ceria. Tinggal ${4 - fed} laporan lagi biar kenyang 😊`;
+      if (fed >= 1) return `${hi} Terima kasih suapannya, ${name} jadi ceria. Tinggal ${4 - fed} suapan lagi biar kenyang 😊`;
       if (hour < 4) return `${hi} Sudah lewat tengah malam. Istirahat dulu ya, pagi nanti kita isi laporan bersama 😴`;
       return `${hi} Hari baru, semangat baru. Sarapanku laporan harianmu ya 😊`;
     case "lapar":
-      return `${name} mulai lapar nih. Centang satu rencana atau tulis syukur, yuk.`;
+      return `${name} mulai lapar nih. Centang satu rencana, tulis syukur, atau kerjakan satu hal kecil, yuk.`;
     case "sedih":
       return `Hari ini ${name} belum makan... Isi laporan sebentar saja, ${name} langsung ceria lagi.`;
     case "lesu":

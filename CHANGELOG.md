@@ -5,6 +5,17 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.63.0 - 2026-12-27
+- Semua aktivitas ikut memberi makan Teman Tumbuh (Ridha, SQL 147): 6 jenis "camilan" (ibadah, bisnis, kerja, belajar, mimpi, cerita) dicatat pemicu database ke `tumbu_feeds`, satu baris per jenis per hari, untuk orang yang melakukannya.
+- Pengaruhnya: suasana hati (kenyang di 4 suapan, laporan atau camilan), gizi tumbuh (+1 per jenis, paling banyak 3 per hari), hari terisi, dan hari terisi Musim. Bonus hari lengkap, misi, dan peti tetap dari 4 laporan.
+- Poin camilan +2 diambil di Taman (`suap_*`), kecuali ibadah dan cerita yang poinnya sudah masuk dari Ikhtiar Langit, Al-Qur'an, dan Diary. Paket `tumbu_camilan`: Gratis 1 per hari, Plus dan Pro AI semua.
+- Riwayat 90 hari ke belakang ikut diisi. Pop-up terima kasih sekarang juga muncul di Taman.
+
+## 0.62.0 - 2026-12-27
+- Al-Qur'an (Ridha, tanpa SQL): "Cara membaca tajwid" (`components/quran/tajwid.tsx`), 9 hukum dengan kapan, langkah, 2 contoh, dan suara. Gratis untuk semua. Dibuka dari halaman depan Al-Qur'an, lembar Tampilan, halaman tajwid, dan daftar hukum di lembar ayat.
+- Contoh ayat dibuat `scripts/quran/contoh_tajwid.py` dari data yang sudah ada, tidak diketik. Penjelasannya belum diperiksa ustadz.
+- Nomor 0.61.0 dipakai PR lain.
+
 ## 0.61.0 - 2026-12-27
 - Langganan (Ridha). SQL `146_langganan_nyambung.sql`: `_plan_after` jadi satu-satunya hitungan masa aktif, dipakai `fulfill_order` dan pratinjau `my_plan_preview`. Sisa Plus tidak lagi terpakai selama Pro AI berjalan, dan Plus tanpa batas waktu tidak lagi berubah jadi berbatas saat membeli Plus.
 - `lib/sub.ts` = satu tempat membaca langganan dan menulis isi pengingat. Dipakai Paket, Profil, Hari ini, halaman beli, pesanan, WhatsApp, email, lonceng, dan notifikasi HP.

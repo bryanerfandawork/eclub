@@ -5,6 +5,7 @@ import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 import { demoActions, demoDaily, demoDreams, demoLifePlan, demoProfile, demoWheel } from "./demo";
 import type { DailyAction, Dream, DreamAction, LifePlan, Profile, WheelAssessment } from "./types";
+import { isSnack } from "./avatar";
 import { todayJakarta } from "./format";
 import { getMe } from "./me";
 import { computeConsistency, type Consistency } from "./consistency";
@@ -169,13 +170,14 @@ async function getConsistencyRaw(): Promise<Consistency> {
     return {
       ...computeConsistency(done, today),
       feed: { rencana: done.includes(today), kebiasaan: false, syukur: false, uang: false },
+      snacks: ["ibadah", "bisnis"],
       week7: { from: from7, to: today, done: d7.length, habits: 9, syukur: 12, moneyDays: 4, activeDays: Math.max(act, 5), fullDays: 2, points: 230 },
     };
   }
   const supabase = await createClient();
   const { user } = await getMe();
   const uid = user?.id ?? "";
-  const [d, h, g, t, c, am, qs, di] = await Promise.all([
+  const [d, h, g, t, c, am, qs, di, sn] = await Promise.all([
     supabase.from("daily_actions").select("action_date").eq("done", true).gte("action_date", from).lte("action_date", today),
     supabase.from("habit_logs").select("log_date").eq("user_id", uid).gte("log_date", from).lte("log_date", today),
     supabase.from("gratitude_entries").select("entry_date").eq("user_id", uid).gte("entry_date", from).lte("entry_date", today),
@@ -187,6 +189,8 @@ async function getConsistencyRaw(): Promise<Consistency> {
     supabase.from("quran_sessions").select("day").eq("user_id", uid).gte("day", from).lte("day", today),
     // Diary (SQL 104): hanya tanggal, tetap terbaca walau Diary terkunci. Sebelum SQL: data kosong.
     supabase.rpc("diary_active_days", { p_from: from }),
+    // Camilan Teman Tumbuh dari semua aktivitas lain (SQL 147), sudah satu baris per jenis per hari.
+    supabase.from("tumbu_feeds").select("day, kind").eq("user_id", uid).gte("day", from).lte("day", today),
   ]);
   const dates: string[] = [
     ...((d.data ?? []) as { action_date: string }[]).map((r) => r.action_date),
@@ -196,6 +200,7 @@ async function getConsistencyRaw(): Promise<Consistency> {
     ...((c.data ?? []) as { check_date: string }[]).map((r) => r.check_date),
     ...((am.data ?? []) as { day: string }[]).map((r) => r.day),
     ...((qs.data ?? []) as { day: string }[]).map((r) => r.day),
+    ...((sn.data ?? []) as { day: string }[]).map((r) => r.day),
     ...((di.error ? [] : (di.data ?? [])) as (string | { diary_active_days: string })[]).map((r) => (typeof r === "string" ? r : r.diary_active_days)).filter((x) => x <= today),
   ];
   const has = (rows: unknown[] | null, k: string) => ((rows ?? []) as Record<string, string>[]).some((r) => r[k] === today);
@@ -223,7 +228,8 @@ async function getConsistencyRaw(): Promise<Consistency> {
     fullDays,
     points: [...days7.values()].reduce((s2, n) => s2 + n * 4, 0) + fullDays * 8,
   };
-  return { ...computeConsistency(dates, today), feed, week7 };
+  const snacks = sn.error ? undefined : ((sn.data ?? []) as { day: string; kind: string }[]).filter((r) => r.day === today).map((r) => r.kind).filter(isSnack);
+  return { ...computeConsistency(dates, today), feed, snacks, week7 };
 }
 export const getConsistency = cache(getConsistencyRaw);
 export const getDailyRange = cache(getDailyRangeRaw);

@@ -896,7 +896,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       <Suspense fallback={null}>
         <FoodFocus pockets={fin.pockets} books={fin.books} />
       </Suspense>
-      {(av.avatar.born_at || isDemoMode) && cons.feed && <FeedCelebrate feed={cons.feed} a={av.avatar} first={firstName || "Sahabat"} date={today} hat={!!bday} />}
+      {(av.avatar.born_at || isDemoMode) && cons.feed && <FeedCelebrate feed={cons.feed} snacks={cons.snacks} a={av.avatar} first={firstName || "Sahabat"} date={today} hat={!!bday} />}
       <QuickAdd defaultWallet="personal" custom={await getCustomCats()} pockets={fin.pockets} books={fin.books} plus={plus} teaser={assistantConfig(settings).teaser} fab={false} dreams={dreams.map((d) => ({ id: d.id, title: d.title }))} />
     </div>
   );

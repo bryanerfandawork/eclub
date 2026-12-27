@@ -878,6 +878,7 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - 0.60.0: empat versi `Pref.mode` = `arab | arti | kata | tajwid` (`components/quran/versi.tsx`). `versi` di pembaca = yang benar-benar tampil: kembali ke `arab` saat datanya belum ada atau halamannya terkunci. Gratis bisa mencoba versi `kata` dan `tajwid` di halaman 1 dan 582 sampai 604 (`cobaVersi`), sisanya `limits.full`.
 - `kata.json` dan `tajwid.json` dibuat `scripts/quran/kata_tajwid.py`, posisinya mengacu ke `arab.json`. Kalau `arab.json` berubah, keduanya wajib dibuat ulang. `kataArab()` di `src/lib/quran.ts` harus sama dengan `kata()` di skrip, dan urutan `TAJWID` jangan diubah.
 - Sumber arti per kata: github.com/sadaqaworks/word-by-word-quran-android (lisensi MIT, hak cipta Sadman Samee, naskahnya di `public/quran/v1/lisensi.txt`), barisnya disusun ulang dan sekitar 400 arti dirapikan. Sumber tajwid: Quran Tajweed Annotations, quran.ws (CC BY 4.0), hanya yang cocok dengan tanda baca Kemenag yang dipakai. Mad thabi'i, mad aridh, dan hukum lain belum diwarnai. Keduanya belum diperiksa ustadz.
+- Cara membaca tajwid (0.62.0): `components/quran/tajwid.tsx`, urutannya sama dengan `TAJWID`. Contoh ayat = `src/lib/quran-tajwid-contoh.json` dari `scripts/quran/contoh_tajwid.py`, jangan diketik tangan.
 - Safari memutus sambungan huruf Arab di batas warna, jadi di sana ditambah U+200D (`Huruf`). Belum diuji di iPhone asli.
 - Item yang menyebut Al-Qur'an di `all-in-one.ts` dan `fitur-lengkap.ts` wajib `quran: true` supaya ikut hilang saat disembunyikan. Next SQL = 146.
 
@@ -886,3 +887,11 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Hitungan hanya di `_plan_after` (SQL 146). `fulfill_order` di 146 menggantikan versi 047: salin dari 146 bila diubah lagi. Jangan menghitung tanggal di kode aplikasi, pakai `getSubPreview()`.
 - Keadaan dan teks pengingat hanya di `lib/sub.ts` (`subState`, `endEvents`, `subMessage`). Pengingat dikirim `/api/cron/daily` 07.00 WIB sesuai `renewal_days`.
 - Kabar lunas selalu lewat `afterPaid()`. Next SQL = 147.
+
+## Camilan Teman Tumbuh dari semua aktivitas (27 Des 2026, v0.63.0, SQL 147_camilan_tumbu)
+- 4 makanan utama (`FOODS`) tetap dasar misi, bonus hari lengkap, dan poin laporan. Aktivitas lain = `SNACKS` di `src/lib/avatar.ts`, 6 jenis: ibadah, bisnis, kerja, belajar, mimpi, cerita.
+- Sumbernya tabel `tumbu_feeds` (orang, tanggal, jenis; tanpa isi), hanya ditulis pemicu `tumbu_feed()`. **Fitur baru yang termasuk aktivitas member: tambahkan satu baris di daftar pemicu lewat SQL baru, jangan menulis dari aplikasi.** Kegagalan pemicu ini tidak boleh membatalkan aktivitas utamanya (ada `exception`).
+- Yang dicatat adalah pelakunya (`auth.uid()`), misalnya kasir, bukan pemilik toko. Pekerjaan server tanpa login memakai kolom orang di argumen pemicu.
+- `fedOf(feed, snacks)` = suapan untuk suasana hati, kenyang di 4. `growth_score` menambah paling banyak 3 gizi camilan per hari.
+- Poin: `claimGame("suap_<jenis>")`, 2 poin, jatah paket `tumbu_camilan`. Ibadah dan cerita `points: false` karena poinnya sudah masuk dari `amalan_*` dan `diary`. Jangan memindahkan poin camilan ke `game_base_points`: saldo member bisa turun saat paketnya berubah.
+- Tantangan tidak punya jenis sendiri karena sudah mencentang Kebiasaan. Next SQL = 148.

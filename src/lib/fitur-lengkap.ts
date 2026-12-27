@@ -67,7 +67,7 @@ export const FITUR_SECTIONS: FSection[] = [
     eyebrow: "Teman Tumbuh · game konsistensi",
     title: "Susah konsisten?",
     accent: "Sekarang rasanya seperti main game.",
-    desc: "Avatar kartun Anda ikut senang setiap Anda lapor. Laporan harian jadi makanannya, misi kecil memberi poin, dan ia tumbuh dari bayi sampai sesepuh bijak mengikuti kemajuan Anda yang asli. Poin tidak bisa dibeli, jadi semuanya hasil usaha sendiri.",
+    desc: "Avatar kartun Anda ikut senang setiap Anda lapor. Laporan harian jadi makanannya, dan dzikir, jualan, tugas, sampai belajar jadi camilannya. Misi kecil memberi poin, dan ia tumbuh dari bayi sampai sesepuh bijak mengikuti kemajuan Anda yang asli. Poin tidak bisa dibeli, jadi semuanya hasil usaha sendiri.",
     shots: [
       { src: "taman", cap: "Taman Tumbuh: avatar, misi & level" },
       { src: "startday", cap: "Layar Mulai Hari + hadiah kejutan" },
@@ -80,6 +80,7 @@ export const FITUR_SECTIONS: FSection[] = [
     items: [
       { t: "Avatar 12 tahap tumbuh", d: "Dari bayi sampai sesepuh bijak, tumbuh pelan hanya dari aktivitas nyata. Pilih laki-laki atau perempuan, warna rambut & baju.", tier: "Gratis" },
       { t: "Laporan = makanan", d: "Rencana, kebiasaan, syukur, dan lapor uang jadi 4 makanan. Setiap diberi makan, avatar berterima kasih dengan kata-kata yang selalu berbeda.", tier: "Gratis" },
+      { t: "Semua aktivitas memberi makan avatar", d: "Dzikir, doa, baca Al-Qur'an, jualan di kasir, tugas selesai, belajar, langkah mimpi, sampai menulis Diary: semuanya jadi camilan yang membuat avatar senang dan tumbuh, tanpa mengisi apa pun lagi. Gratis: ambil poin 1 camilan per hari. Plus: poin semua camilan.", tier: "Gratis + Plus", baru: true },
       { t: "Cerita ke Tumbu", d: "Ceritakan hari Anda, avatar membalas dengan empati. Di Plus, ceritanya langsung jadi isian laporan.", tier: "Gratis + Plus" },
       { t: "Misi harian, poin, level & perisai api", d: "3 misi kecil tiap hari, peti hadiah, naik level, dan perisai supaya api semangat tidak padam saat bolong sehari.", tier: "Gratis" },
       { t: "Peta Perjalanan bergambar", d: "Mimpi Anda jadi peta, avatar berjalan ke tujuannya. Gratis membuka wilayah pertama, Plus membuka seluruh peta.", tier: "Gratis + Plus" },
@@ -88,7 +89,7 @@ export const FITUR_SECTIONS: FSection[] = [
       { t: "Musim tiap 3 bulan", d: "Jalur hadiah per musim, jalur emas untuk Plus.", tier: "Gratis + Plus" },
       { t: "Layar Mulai Hari", d: "Sapaan pagi yang berbeda setiap hari, lengkap dengan hadiah kejutan.", tier: "Plus", feature: "start_screen" },
       { t: "Ikhtiar Langit", d: "Hitung dzikir sesudah sholat, shalawat 1.000x, Nariyah, Munjiyat, dan doa untuk mimpi Anda. Bisa dijeda, hitungan tetap tersimpan. Setiap bacaan ada arti, waktu, jumlah, dan sumbernya. Tersedia untuk Islam, Kristen, Katolik, Hindu, Buddha, Khonghucu, dan umum.", tier: "Gratis + Plus", baru: true },
-      { t: "Al-Qur'an 30 juz", d: "Mushaf Standar Indonesia dari Kementerian Agama, halamannya sama dengan mushaf cetak 604 halaman, lengkap dengan arti, tulisan Latin, dan suara qari per ayat. Ada empat tampilan: Arab saja, Arab dan arti, arti di bawah setiap kata, dan tajwid berwarna. Pasang tanda berhenti di ayat mana pun, besok lanjut dari situ walau pindah HP. Bisa dibaca tanpa internet, ada target harian dan riwayat baca, dan halamannya mengisi Tantangan Tilawah sendiri. Plus: arti per kata dan tajwid berwarna untuk 30 juz (Gratis: Al-Fatihah dan juz 30), rencana khatam, catatan di ayat, simpan ayat tanpa batas.", tier: "Gratis + Plus", quran: true, baru: true },
+      { t: "Al-Qur'an 30 juz", d: "Mushaf Standar Indonesia dari Kementerian Agama, halamannya sama dengan mushaf cetak 604 halaman, lengkap dengan arti, tulisan Latin, dan suara qari per ayat. Ada empat tampilan: Arab saja, Arab dan arti, arti di bawah setiap kata, dan tajwid berwarna. Ada panduan cara membaca 9 hukum tajwid, lengkap dengan contoh ayat dan suara qari. Pasang tanda berhenti di ayat mana pun, besok lanjut dari situ walau pindah HP. Bisa dibaca tanpa internet, ada target harian dan riwayat baca, dan halamannya mengisi Tantangan Tilawah sendiri. Plus: arti per kata dan tajwid berwarna untuk 30 juz (Gratis: Al-Fatihah dan juz 30), rencana khatam, catatan di ayat, simpan ayat tanpa batas.", tier: "Gratis + Plus", quran: true, baru: true },
       { t: "Pengingat sholat, doa & dzikir", d: "Notifikasi HP setiap waktu sholat sesuai kota Anda, langsung ke dzikirnya. Doa, dzikir, dan afirmasi lain bisa diingatkan di jam pilihan sendiri.", tier: "Gratis + Plus", baru: true },
       { t: "Game Doa & Afirmasi", d: "Ucapkan dzikir, doa harian, atau \"Aku bisa\", avatar melompat, memotong buah, memecahkan balon, menangkap bintang, atau terbang. Ada puluhan afirmasi, dan mimpi Anda sendiri ikut jadi afirmasi. Main dengan suara, atau ketuk tasbih digital di tempat ramai. Suara tidak direkam.", tier: "Plus", feature: "amalan_game" },
       { t: "Toko Avatar & gerakan", d: "Topi, jersey, batik, jas, edisi terbatas, gerakan salto/joget/terbang, ditukar dengan poin.", tier: "Plus", feature: "avatar_game" },
@@ -101,6 +102,7 @@ export const FITUR_SECTIONS: FSection[] = [
       { to: "hari-ini", t: "Laporan di Hari ini = makanan avatar" },
       { to: "mimpi", t: "Peta dibentuk dari mimpi Anda" },
       { to: "keuangan", t: "Lapor uang ikut menghitung" },
+      { to: "bisnisku", t: "Jualan & stok jadi camilan avatar" },
     ],
     ease: ["Bolong sehari tidak apa-apa: target 5 dari 7 hari", "Tidak ada kalah, permainan menunggu Anda", "Tiap pagi alasan kecil untuk membuka EClub"],
   },

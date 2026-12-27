@@ -11,7 +11,7 @@ export const QARI = [
 ] as const;
 export const qariOf = (k: string) => QARI.find((q) => q.key === k) ?? QARI[0];
 const p3 = (n: number) => String(n).padStart(3, "0");
-const alamat = (k: string, g: number, alt: boolean) => {
+export const alamat = (k: string, g: number, alt: boolean) => {
   const q = qariOf(k);
   const [s, a] = ayatKe(g);
   return alt ? `https://everyayah.com/data/${q.alt}/${p3(s)}${p3(a)}.mp3` : `https://cdn.islamic.network/quran/audio/${q.kbps}/${q.id}/${g}.mp3`;

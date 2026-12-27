@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
-import { Lock, Sparkles } from "lucide-react";
+import { ChevronRight, Lock, Sparkles } from "lucide-react";
 import { TAJWID, kataArab, type Kata, type Tajwid } from "@/lib/quran";
-import { Lembar } from "./lembar";
 import type { Versi } from "./store";
 
 export const VERSI: { v: Versi; n: string; d: string }[] = [
@@ -25,7 +24,7 @@ const HARAKAT = /[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u08f0-\u08f3]/g;
 const sambung = (kiri: string, kanan: string) => /[\u0626\u0628\u062a-\u062e\u0633-\u063a\u0640-\u0647\u064a]$/.test(kiri.replace(HARAKAT, "")) && /^[\u0622-\u064a]/.test(kanan.replace(HARAKAT, ""));
 
 /** Potongan teks [awal, akhir] dengan huruf berhukum diwarnai. Tanpa `hukum` = teks biasa. */
-function Huruf({ t, awal, akhir, hukum }: { t: string; awal: number; akhir: number; hukum?: number[] }) {
+export function Huruf({ t, awal, akhir, hukum }: { t: string; awal: number; akhir: number; hukum?: number[] }) {
   const zwj = (i: number) => (apel && hukum && i > awal && i < akhir && sambung(t.slice(awal, i), t.slice(i, akhir)) ? "\u200d" : "");
   const rapi = (i: number, j: number) => zwj(i) + t.slice(i, j).replace(/ /g, "\u00a0") + zwj(j);
   if (!hukum) return rapi(awal, akhir);
@@ -84,16 +83,17 @@ function daftarHukum(t: string, hukum: number[]) {
     return { h, awal: k[0][0], akhir: k[k.length - 1][1], a, b };
   });
 }
-export function HukumAyat({ t, hukum, gelap }: { t: string; hukum: number[]; gelap?: boolean }) {
+export function HukumAyat({ t, hukum, onPick }: { t: string; hukum: number[]; /** Buka cara membaca hukum ini. */ onPick: (h: number) => void }) {
   const l = daftarHukum(t, hukum);
   if (!l.length) return null;
   return (
-    <details className="rounded-2xl bg-paper px-4 ring-1 ring-line" style={warnaTajwid(!!gelap)}>
+    <details className="rounded-2xl bg-paper px-4 ring-1 ring-line" style={warnaTajwid(false)}>
       <summary className="flex min-h-13 cursor-pointer items-center text-[15px] font-semibold text-heading">Hukum bacaan di ayat ini ({l.length})</summary>
       <ul className="divide-y divide-line pb-2">
         {l.map((x, n) => (
-          <li key={n} className="flex items-center justify-between gap-3 py-1.5">
-            <span className="min-w-0">
+          <li key={n}>
+            <button type="button" data-no-busy onClick={() => onPick(x.h)} aria-label={`${TAJWID[x.h].n}, lihat cara membacanya`} className="flex w-full items-center gap-3 py-1.5 text-left">
+            <span className="min-w-0 flex-1">
               <b className="block text-sm" style={{ color: `var(--tj${x.h})` }}>
                 {TAJWID[x.h].n}
               </b>
@@ -102,6 +102,8 @@ export function HukumAyat({ t, hukum, gelap }: { t: string; hukum: number[]; gel
             <span lang="ar" dir="rtl" className="q-arab shrink-0 text-xl" style={{ lineHeight: 2 }}>
               <Huruf t={t} awal={x.awal} akhir={x.akhir} hukum={[x.a, x.b, x.h]} />
             </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-muted" />
+            </button>
           </li>
         ))}
       </ul>
@@ -109,41 +111,20 @@ export function HukumAyat({ t, hukum, gelap }: { t: string; hukum: number[]; gel
   );
 }
 
-/** Petunjuk warna di bawah halaman, hanya hukum yang ada di halaman itu. */
-export function PetunjukWarna({ ada, onClick }: { ada: number[]; onClick: () => void }) {
+/** Petunjuk warna di bawah halaman, hanya hukum yang ada di halaman itu. Ketuk satu = cara membacanya. */
+export function PetunjukWarna({ ada, onPick }: { ada: number[]; onPick: (h: number) => void }) {
   return (
-    <button type="button" data-no-busy onClick={onClick} className="mt-3 block w-full rounded-2xl border border-[var(--q-line)] bg-[var(--q-card)] px-4 py-3 text-left">
-      <b className="block text-sm">Arti warnanya</b>
-      <span className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] font-semibold">
+    <section aria-label="Arti warna" className="mt-3 rounded-2xl border border-[var(--q-line)] bg-[var(--q-card)] px-4 py-3">
+      <b className="block text-sm">Ketuk warnanya untuk belajar cara membaca</b>
+      <div className="mt-2 flex flex-wrap gap-2 text-[13px] font-semibold">
         {ada.map((i) => (
-          <span key={i} className="inline-flex items-center gap-1.5" style={{ color: `var(--tj${i})` }}>
+          <button key={i} type="button" data-no-busy onClick={() => onPick(i)} className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-current px-3" style={{ color: `var(--tj${i})` }}>
             <span aria-hidden className="h-3 w-3 rounded-full bg-current" />
             {TAJWID[i].n}
-          </span>
+          </button>
         ))}
-      </span>
-      <span className="mt-2 block text-xs text-[var(--q-muted)]">Ketuk untuk melihat cara membacanya</span>
-    </button>
-  );
-}
-export function LembarTajwid({ onClose }: { onClose: () => void }) {
-  return (
-    <Lembar title="Arti warna tajwid" onClose={onClose}>
-      <ul className="space-y-3" style={warnaTajwid(false)}>
-        {TAJWID.map((x, i) => (
-          <li key={i} className="flex gap-3">
-            <span aria-hidden className="mt-1 h-4 w-4 shrink-0 rounded-full" style={{ background: `var(--tj${i})` }} />
-            <span>
-              <b className="block text-[15px]" style={{ color: `var(--tj${i})` }}>
-                {x.n}
-              </b>
-              <span className="block text-sm leading-relaxed text-ink">{x.d}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-4 rounded-2xl bg-paper p-4 text-xs leading-relaxed text-muted">1 ketukan kira-kira selama membuka satu jari. Hukum lain, seperti mad biasa 2 ketukan, belum diwarnai. Warna ini penuntun untuk berlatih. Cara membaca yang tepat tetap dipelajari bersama guru mengaji.</p>
-    </Lembar>
+      </div>
+    </section>
   );
 }
 
