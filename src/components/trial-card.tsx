@@ -85,9 +85,12 @@ export function TrialCard({ trial, welcome = false, coupon, showLocked = false }
       <section className="card p-5">
         <p className="eyebrow">🎁 Trial Plus {trial.days} hari</p>
         <p className="mt-1 text-sm text-heading">
-          Member yang aktif bisa mencoba semua fitur Plus gratis {trial.days} hari. Terbuka saat akun Anda berumur {trial.ageNeed} hari dan Anda sudah aktif di {trial.activeNeed} hari berbeda.
+          Member yang aktif bisa mencoba semua fitur Plus gratis {trial.days} hari. Syaratnya: 3 langkah awal selesai dan Anda mengisi EClub di {trial.activeNeed} hari berbeda (rencana, kebiasaan, syukur, uang, atau aktivitas lain).
         </p>
-        <div className="mt-3 grid grid-cols-2 gap-2 text-center text-xs">
+        <div className="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
+          <div className="rounded-xl bg-paper p-3">
+            <b className="block text-lg text-heading">{trial.setup ? "✓" : "Belum"}</b>3 langkah awal
+          </div>
           <div className="rounded-xl bg-paper p-3">
             <b className="block text-lg text-heading">{Math.min(trial.activeNow, trial.activeNeed)}/{trial.activeNeed}</b>hari aktif{actLeft ? ` · kurang ${actLeft}` : " ✓"}
           </div>
@@ -95,6 +98,9 @@ export function TrialCard({ trial, welcome = false, coupon, showLocked = false }
             <b className="block text-lg text-heading">{Math.min(trial.ageNow, trial.ageNeed)}/{trial.ageNeed}</b>umur akun (hari){ageLeft ? ` · kurang ${ageLeft}` : " ✓"}
           </div>
         </div>
+        <Link href={trial.setup ? "/today" : "/journey"} className="btn-ghost mt-3 w-full">
+          {trial.setup ? "Isi hari ini" : "Selesaikan langkah awal"} <ArrowRight className="h-4 w-4" />
+        </Link>
       </section>
     );
   }

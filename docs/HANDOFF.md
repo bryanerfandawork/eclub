@@ -895,3 +895,7 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - `fedOf(feed, snacks)` = suapan untuk suasana hati, kenyang di 4. `growth_score` menambah paling banyak 3 gizi camilan per hari.
 - Poin: `claimGame("suap_<jenis>")`, 2 poin, jatah paket `tumbu_camilan`. Ibadah dan cerita `points: false` karena poinnya sudah masuk dari `amalan_*` dan `diary`. Jangan memindahkan poin camilan ke `game_base_points`: saldo member bisa turun saat paketnya berubah.
 - Tantangan tidak punya jenis sendiri karena sudah mencentang Kebiasaan. Next SQL = 148.
+
+## Syarat Trial Plus (27 Des 2026, v0.64.0, SQL 148_syarat_trial)
+- Tiga syarat: `setup_done` ada, hari aktif >= `trial_min_active` (bawaan 7), umur akun >= `trial_min_age` (bawaan 7). Hari aktif = yang lebih kecil antara hari terisi dan `profiles.active_days` (hari membuka), supaya catatan bertanggal mundur tidak menambah.
+- Hitungan hanya di `trial_check()`. Jangan menghitung ulang di aplikasi. Sebelum SQL 148 dijalankan, tawaran trial tidak muncul. Next SQL = 149.

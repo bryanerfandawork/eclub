@@ -5,6 +5,11 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.64.0 - 2026-12-27
+- Syarat Trial Plus (Ridha). SQL `148_syarat_trial.sql`: 3 langkah awal selesai, aktif 7 hari berbeda (dulu 5), umur akun 7 hari. Hari aktif = membuka aplikasi dan mengisi sesuatu, bukan hanya membuka.
+- `trial_check()` satu-satunya hitungan syarat, dipakai `getTrial()` dan `start_plus_trial()`. Trial yang sudah berjalan tidak berubah.
+- Kemajuan syarat tampil di Paket dan Lihat fitur Plus. Halaman depan, panduan, dan Admin > Paket ikut disesuaikan.
+
 ## 0.63.0 - 2026-12-27
 - Semua aktivitas ikut memberi makan Teman Tumbuh (Ridha, SQL 147): 6 jenis "camilan" (ibadah, bisnis, kerja, belajar, mimpi, cerita) dicatat pemicu database ke `tumbu_feeds`, satu baris per jenis per hari, untuk orang yang melakukannya.
 - Pengaruhnya: suasana hati (kenyang di 4 suapan, laporan atau camilan), gizi tumbuh (+1 per jenis, paling banyak 3 per hari), hari terisi, dan hari terisi Musim. Bonus hari lengkap, misi, dan peti tetap dari 4 laporan.

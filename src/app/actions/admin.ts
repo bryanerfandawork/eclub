@@ -126,7 +126,7 @@ export async function saveFeatures(_: FormState, formData: FormData): Promise<Fo
     ["trial_enabled", formData.get("trial_enabled") !== "false"],
     ["trial_days", Math.min(60, Math.max(1, Number(String(formData.get("trial_days") ?? "").replace(/[^\d]/g, "")) || 7))],
     ["trial_min_age", Math.min(365, Math.max(0, Number(String(formData.get("trial_min_age") ?? "").replace(/[^\d]/g, "") || 7)))],
-    ["trial_min_active", Math.min(365, Math.max(0, Number(String(formData.get("trial_min_active") ?? "").replace(/[^\d]/g, "") || 5)))],
+    ["trial_min_active", Math.min(365, Math.max(0, Number(String(formData.get("trial_min_active") ?? "").replace(/[^\d]/g, "") || 7)))],
     ["retention_enabled", formData.get("retention_enabled") === "true"],
     ["retention_months", Math.min(36, Math.max(3, Number(String(formData.get("retention_months") ?? "").replace(/[^\d]/g, "")) || 6))],
     ["retention_grace_days", Math.min(90, Math.max(30, Number(String(formData.get("retention_grace_days") ?? "").replace(/[^\d]/g, "")) || 30))],
