@@ -32,6 +32,18 @@ export const RELEASES: Release[] = [
     ],
   },
   {
+    version: "0.61.0",
+    date: "2026-12-27",
+    title: "Perpanjang langganan jadi mudah",
+    points: [
+      "Langganan saya: kartu di Paket dan Profil yang menunjukkan paket Anda, aktif sampai kapan, dan tombol Perpanjang yang selalu ada.",
+      "Beli lagi saat paket masih berjalan? Masa aktif bertambah. Tanggal barunya terlihat sebelum Anda bayar.",
+      "Naik ke Pro AI: sisa Plus disimpan dan dilanjutkan setelah Pro AI selesai. Pindah ke Plus: dimulai setelah Pro AI selesai.",
+      "Pengingat menyebut paket yang benar (Plus atau Pro AI), punya tombol, dan datang pagi hari.",
+      "Angka di lonceng sekarang sama dengan jumlah yang belum dibaca di dalamnya.",
+    ],
+  },
+  {
     version: "0.60.0",
     date: "2026-12-26",
     title: "Al-Qur'an dengan 4 tampilan",

@@ -10,6 +10,9 @@ import { aiConfigured } from "@/lib/ai";
 import { rupiah } from "@/lib/format";
 import { getTrial } from "@/lib/trial";
 import { TrialCard } from "@/components/trial-card";
+import { SubCard } from "@/components/sub-card";
+import { getSub } from "@/lib/sub-server";
+import { subDate } from "@/lib/sub";
 import { PARKIR_MOTOR, perDayPrice } from "@/lib/all-in-one";
 
 export const metadata = { title: "Paket" };
@@ -25,7 +28,7 @@ function Cell({ f, limit }: { f: PlanFeature; limit: number | null }) {
 }
 
 export default async function PlansPage() {
-  const [features, settings, account, trial] = await Promise.all([getFeatures(), getSettings(), getAccount(), getTrial()]);
+  const [features, settings, account, trial, sub] = await Promise.all([getFeatures(), getSettings(), getAccount(), getTrial(), getSub()]);
   const monthly = Number(settings.plus_price_monthly) || 0;
   const yearly = Number(settings.plus_price_yearly) || 0;
   const c = couponInfo(settings);
@@ -42,7 +45,7 @@ export default async function PlansPage() {
 
   const proM = Number(settings.pro_price_monthly) || 0;
   const proY = Number(settings.pro_price_yearly) || 0;
-  const tgl = (iso: string) => new Date(iso).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const until = sub.endsAt ? ` · aktif sampai ${subDate(sub.endsAt)}` : "";
   const isPro = account.tier === "pro";
   const isPlus = account.tier === "plus";
 
@@ -53,7 +56,8 @@ export default async function PlansPage() {
         title="Pilih cara Anda bertumbuh"
         desc={ai ? "Tiga keanggotaan, pilih satu: Free untuk memulai, Plus membuka semua fitur, Pro AI berisi semua fitur Plus ditambah asisten AI pribadi." : "Versi gratis untuk memulai. EClub Plus membuka semua fitur dan batas, supaya mimpi Anda benar-benar dikawal."}
       />
-      <div className="mb-4">
+      <div className="mb-4 space-y-4">
+        <SubCard sub={sub} ai={ai} />
         <TrialCard trial={trial} coupon={c} showLocked />
       </div>
       <div className={`grid gap-4 ${ai ? "lg:grid-cols-3" : "md:grid-cols-2"}`}>
@@ -86,18 +90,23 @@ export default async function PlansPage() {
           <div className="mt-auto pt-5">
             {isPlus ? (
               <>
-                <p className="text-sm font-semibold text-gold">Paket Anda saat ini{account.expiresAt ? ` · aktif sampai ${tgl(account.expiresAt)}` : ""}</p>
-                <div className="mt-3 flex flex-wrap items-center gap-3">
-                  {supportHref && (
-                    <a href={supportHref} target="_blank" rel="noopener noreferrer" className="btn-gold">
-                      Bantuan prioritas via WhatsApp
-                    </a>
-                  )}
-                  <Link href="/beli/plus" className="text-sm font-medium text-white/80 underline-offset-2 hover:underline">Perpanjang</Link>
-                </div>
+                <p className="text-sm font-semibold text-gold">Paket Anda saat ini{until}</p>
+                {sub.endsAt && <Link href="/beli/plus" className="btn-gold mt-3 w-full py-3">{sub.trial ? "Lanjutkan Plus" : "Perpanjang Plus"}</Link>}
+                {supportHref && (
+                  <a href={supportHref} target="_blank" rel="noopener noreferrer" className="mt-3 block text-center text-sm font-medium text-white/80 underline-offset-2 hover:underline">
+                    Bantuan prioritas via WhatsApp
+                  </a>
+                )}
               </>
             ) : isPro ? (
-              <p className="text-sm text-white/75">✓ Sudah termasuk di keanggotaan Pro AI Anda.</p>
+              <>
+                <p className="text-sm text-white/75">✓ Sudah termasuk di keanggotaan Pro AI Anda.</p>
+                {sub.endsAt && (
+                  <Link href="/beli/plus" className="btn mt-3 w-full border border-white/40 py-3 text-white hover:bg-white/10">
+                    Lanjut dengan Plus setelah Pro AI
+                  </Link>
+                )}
+              </>
             ) : (
               <div className="flex flex-wrap items-center gap-3">
                 <Link href="/beli/plus" className="btn-gold">
@@ -140,15 +149,15 @@ export default async function PlansPage() {
             <div className="mt-auto pt-5">
               {isPro ? (
                 <>
-                  <p className="text-sm font-semibold text-gold">Paket Anda saat ini{account.proUntil ? ` · aktif sampai ${tgl(account.proUntil)}` : ""}</p>
-                  <div className="mt-3 flex flex-wrap items-center gap-3">
-                    <Link href="/asisten" className="btn-gold">Buka Asisten</Link>
+                  <p className="text-sm font-semibold text-gold">Paket Anda saat ini{until}</p>
+                  {sub.endsAt && <Link href="/beli/pro" className="btn-gold mt-3 w-full py-3">Perpanjang Pro AI</Link>}
+                  <Link href="/asisten" className="btn mt-2 w-full border border-white/40 py-3 text-white hover:bg-white/10">Buka Asisten</Link>
+                  <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
                     {supportHref && (
                       <a href={supportHref} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-white/80 underline-offset-2 hover:underline">
                         Bantuan prioritas
                       </a>
                     )}
-                    <Link href="/beli/pro" className="text-sm font-medium text-white/80 underline-offset-2 hover:underline">Perpanjang</Link>
                     <Link href="/beli/kredit" className="text-sm font-medium text-white/80 underline-offset-2 hover:underline">Tambah Kredit AI</Link>
                   </div>
                 </>

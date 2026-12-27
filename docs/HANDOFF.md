@@ -881,6 +881,12 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Safari memutus sambungan huruf Arab di batas warna, jadi di sana ditambah U+200D (`Huruf`). Belum diuji di iPhone asli.
 - Item yang menyebut Al-Qur'an di `all-in-one.ts` dan `fitur-lengkap.ts` wajib `quran: true` supaya ikut hilang saat disembunyikan. Next SQL = 146.
 
+## Langganan: perpanjang & pindah paket (27 Des 2026, v0.61.0, SQL 146_langganan_nyambung)
+- Aturan: paket sama = ditambahkan di belakang; Plus ke Pro AI = Pro AI langsung jalan, sisa Plus digeser ke belakang; Pro AI ke Plus = Plus mulai setelah Pro AI habis. Sisa trial tidak digeser saat membeli Pro AI.
+- Hitungan hanya di `_plan_after` (SQL 146). `fulfill_order` di 146 menggantikan versi 047: salin dari 146 bila diubah lagi. Jangan menghitung tanggal di kode aplikasi, pakai `getSubPreview()`.
+- Keadaan dan teks pengingat hanya di `lib/sub.ts` (`subState`, `endEvents`, `subMessage`). Pengingat dikirim `/api/cron/daily` 07.00 WIB sesuai `renewal_days`.
+- Kabar lunas selalu lewat `afterPaid()`. Next SQL = 147.
+
 ## Camilan Teman Tumbuh dari semua aktivitas (27 Des 2026, v0.63.0, SQL 147_camilan_tumbu)
 - 4 makanan utama (`FOODS`) tetap dasar misi, bonus hari lengkap, dan poin laporan. Aktivitas lain = `SNACKS` di `src/lib/avatar.ts`, 6 jenis: ibadah, bisnis, kerja, belajar, mimpi, cerita.
 - Sumbernya tabel `tumbu_feeds` (orang, tanggal, jenis; tanpa isi), hanya ditulis pemicu `tumbu_feed()`. **Fitur baru yang termasuk aktivitas member: tambahkan satu baris di daftar pemicu lewat SQL baru, jangan menulis dari aplikasi.** Kegagalan pemicu ini tidak boleh membatalkan aktivitas utamanya (ada `exception`).

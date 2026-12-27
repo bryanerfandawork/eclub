@@ -690,6 +690,12 @@ export const GUIDE: GuideArticle[] = [
     kw: "harga bayar pembayaran upgrade langganan qris transfer kupon diskon plus pro premium",
   },
   {
+    id: "perpanjang", section: "akun", title: "Perpanjang & pindah paket", plan: "mix", href: "/paket",
+    summary: "Perpanjang kapan saja. Sisa hari tidak hilang, masa baru ditambahkan di belakangnya.",
+    steps: ["Buka Profil atau Menu › Langganan saya. Di sana terlihat paket Anda dan aktif sampai kapan.", "Tekan Perpanjang, pilih 1 bulan atau 1 tahun. Tanggal aktif yang baru terlihat sebelum Anda bayar.", "Pro AI mau pindah ke Plus: tekan Lanjut dengan Plus. Pro AI tetap jalan sampai habis, lalu Plus dimulai.", "Plus mau naik ke Pro AI: Pro AI langsung aktif. Sisa Plus disimpan dan dilanjutkan setelah Pro AI selesai.", "Pengingat datang 7, 3, dan 1 hari sebelum berakhir. Tidak ada tagihan otomatis."],
+    kw: "perpanjang perpanjangan langganan habis berakhir sisa masa aktif pindah paket turun naik downgrade upgrade plus pro ai tanggal",
+  },
+  {
     id: "trial", section: "akun", title: "Coba Plus gratis", plan: "free", href: "/paket",
     summary: "Akun Gratis yang rutin dipakai mendapat tawaran Trial Plus sekali per akun.",
     steps: ["Pakai EClub rutin beberapa hari.", "Kartu Coba Plus gratis muncul di Hari ini.", "Tekan Mulai Trial Plus. Setelah habis kembali ke Gratis, data aman."],
@@ -742,7 +748,7 @@ const STOP = new Set(
 /** Kata sinonim → kata yang dipakai di panduan. */
 const SYN: Record<string, string> = {
   duit: "uang", hutang: "utang", notif: "notifikasi", reminder: "pengingat", password: "sandi", pw: "sandi", login: "masuk", signup: "daftar",
-  harga: "paket", upgrade: "paket", premium: "paket", langganan: "paket",  tf: "transfer", team: "tim", grup: "tim",
+  harga: "paket", upgrade: "paket", premium: "paket", langganan: "perpanjang",  tf: "transfer", team: "tim", grup: "tim",
   todo: "rencana", plan: "rencana", habit: "kebiasaan", goal: "mimpi", dream: "mimpi", impian: "mimpi", cita: "mimpi", jualan: "kasir",
   hp: "layar", android: "layar", iphone: "layar", apk: "aplikasi", dompet: "kantong", rekening: "kantong", wa: "whatsapp", chatbot: "asisten",
   kursus: "kelas", course: "kelas", video: "kelas", meeting: "acara", rapat: "acara", jadwal: "acara",

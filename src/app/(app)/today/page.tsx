@@ -39,6 +39,8 @@ import { BOOK_EMOJI } from "@/lib/finance";
 import { canUseWaAssistant, waInboxNumber, communityWaUrl, couponInfo, getAccount, getLimit, getSettings, isAdmin } from "@/lib/plans";
 import { getTrial } from "@/lib/trial";
 import { TrialCard } from "@/components/trial-card";
+import { SubReminder } from "@/components/sub-card";
+import { getSub } from "@/lib/sub-server";
 import { assistantConfig } from "@/lib/assistant-config";
 import { rupiah } from "@/lib/format";
 import { PendingButton } from "@/components/pending-button";
@@ -118,6 +120,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     myShift,
     accWait,
     withQuran,
+    sub,
   ] = await Promise.all([
     Promise.all([
       isDemoMode ? Promise.resolve(demoDaily) : getDailyRange(todayJakarta(-29), tomorrow),
@@ -143,6 +146,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     getMyShift(),
     getAccWaiting(),
     quranIcon(),
+    getSub(),
   ]);
   // Satu tugas cukup muncul sekali di "butuh perhatian": yang sudah ada di Perlu ACC / Tugas rutin belum lengkap tidak diulang.
   const unQueue = unfinishedAll.filter((q) => !lateQueue.some((l) => l.id === q.task));
@@ -351,6 +355,9 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           {cons.streak > 0 && <span className="rounded-full bg-gold-soft px-2 py-0.5">🔥 {cons.streak} hari</span>}
         </div>
       </header>
+
+      {/* Langganan tinggal 7 hari atau baru berakhir: satu baris dengan tombolnya. */}
+      <SubReminder sub={sub} />
 
       {comeback && !simple && (
         <section className="rounded-2xl bg-brand p-5 text-white shadow-soft" aria-label="Selamat datang kembali">

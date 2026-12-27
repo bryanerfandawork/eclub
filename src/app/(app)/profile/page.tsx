@@ -7,6 +7,8 @@ import { MemberCard } from "@/components/member-card";
 import { getMemberCard } from "@/lib/member";
 import { aiConfigured } from "@/lib/ai";
 import { PlanBadge } from "@/components/plan-badge";
+import { SubCard } from "@/components/sub-card";
+import { getSub } from "@/lib/sub-server";
 import { WaGroupSlot } from "@/components/wa-group-slot";
 import { SEBUTAN_MEMBER } from "@/lib/sebutan";
 import { getAccount, getSettings, isAdmin, communityWaUrl, waInboxNumber, canUseWaAssistant } from "@/lib/plans";
@@ -32,7 +34,7 @@ import { APP_VERSION, releaseNotesVisible } from "@/lib/version";
 export const metadata = { title: "Profil" };
 
 export default async function ProfilePage() {
-  const [profile, account, vapid, team, settings, card, av, startScr] = await Promise.all([getProfile(), getAccount(), isDemoMode ? null : getVapidPublicKey(), getTeamState(), getSettings(), getMemberCard(), getAvatarState(), getStartScreen()]);
+  const [profile, account, vapid, team, settings, card, av, startScr, sub] = await Promise.all([getProfile(), getAccount(), isDemoMode ? null : getVapidPublicKey(), getTeamState(), getSettings(), getMemberCard(), getAvatarState(), getStartScreen(), getSub()]);
   // Bantuan prioritas: member Plus bisa langsung chat admin lewat WhatsApp.
   const adminWa = String(settings.admin_whatsapp ?? "").replace(/[^\d]/g, "").replace(/^0/, "62");
   const supportHref = account.plan === "plus" && adminWa ? `https://wa.me/${adminWa}?text=${encodeURIComponent(`Halo Tim EClub, saya member ${account.tier === "pro" ? "Pro AI" : "Plus"} (${profile.email}). Saya butuh bantuan:`)}` : null;
@@ -78,10 +80,11 @@ export default async function ProfilePage() {
           </div>
           {account.plan === "plus" && <p className="mt-1.5 text-xs font-semibold text-muted">🌱 Member {SEBUTAN_MEMBER}</p>}
           <div className="mt-5 space-y-2 border-t border-line pt-4">
+            <SubCard sub={sub} ai={ai} compact />
             <Link href="/paket" className="btn-ghost w-full">
-              <Crown className="h-4 w-4 text-gold" /> {account.plan === "plus" ? "Paket saya" : ai ? "Upgrade paket" : "Upgrade ke Plus"}
+              <Crown className="h-4 w-4 text-gold" /> {account.plan === "plus" ? "Lihat semua paket" : ai ? "Upgrade paket" : "Upgrade ke Plus"}
             </Link>
-            {ai && account.tier !== "pro" && !isAdmin(account.role) && (
+            {ai && account.tier !== "pro" && !isAdmin(account.role) && (account.plan === "free" ? !sub.ended : sub.trial) && (
               <Link href={account.tier === "plus" ? "/beli/pro" : "/paket#pro-ai"} className="btn w-full bg-gradient-to-r from-brand-deep to-brand text-white hover:brightness-110">
                 <Sparkles className="h-4 w-4 text-gold" /> {account.tier === "plus" ? "Naik ke Pro AI" : "Kenalan dengan Pro AI"}
               </Link>

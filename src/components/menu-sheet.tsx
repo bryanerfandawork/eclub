@@ -117,6 +117,7 @@ export function MenuSheet({
   groups,
   exclude,
   lite,
+  showSub = false,
   showUpgrade,
   showPro,
   admin,
@@ -125,6 +126,7 @@ export function MenuSheet({
   groups: MenuGroup[];
   exclude: string[];
   lite: boolean;
+  showSub?: boolean;
   showUpgrade: boolean;
   showPro: boolean;
   admin: boolean;
@@ -252,6 +254,11 @@ export function MenuSheet({
             <Link href="/pusat-informasi" onClick={() => setOpen(false)} className="btn-ghost">
               <HelpCircle className="h-4 w-4" /> Pusat Informasi
             </Link>
+            {showSub && (
+              <Link href="/paket" onClick={() => setOpen(false)} className="btn-ghost">
+                <Crown className="h-4 w-4 text-gold" /> Langganan saya
+              </Link>
+            )}
             {showUpgrade && (
               <Link href="/paket" onClick={() => setOpen(false)} className="btn-gold">
                 <Crown className="h-4 w-4" /> {ai ? "Upgrade paket" : "Upgrade ke Plus"}

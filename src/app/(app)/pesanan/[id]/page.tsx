@@ -13,6 +13,9 @@ import { createClient } from "@/lib/supabase/server";
 import { mutasikuReady } from "@/lib/payments/mutasiku";
 import { createMutasikuQr, qrValid, syncMutasikuOrder, type PayOrder } from "@/lib/payments/mutasiku-order";
 import { newMutasikuQr } from "@/app/actions/orders";
+import { AfterPay } from "@/components/buy-tier";
+import { getSub, getSubPreview, type SubProduct } from "@/lib/sub-server";
+import { subUntilText } from "@/lib/sub";
 import { AutoRefresh, CopyButton, CouponForm, NewQrButton, OpenDetailsButton, SaveWaForm } from "./client";
 
 export const metadata = { title: "Pesanan" };
@@ -112,6 +115,11 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
   const fmt = (iso: string) => new Date(iso).toLocaleString("id-ID", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
 
+  // Langganan: tanggal aktif yang pasti, sebelum maupun sesudah bayar.
+  const isSub = o.product.startsWith("plus");
+  const after = isSub && status === "pending" ? (await getSubPreview())[o.product as SubProduct] : undefined;
+  const now = isSub && status === "paid" ? subUntilText(await getSub()) : "";
+
   const manualBlock = (
     <>
             {manual && (
@@ -198,6 +206,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           <CheckCircle2 className="mx-auto h-14 w-14 text-success" />
           <h1 className="mt-4 text-2xl font-bold text-heading">Pembayaran diterima</h1>
           <p className="mt-2 text-muted">{o.title} sudah aktif. {o.product.startsWith("plus") ? `Selamat, Anda sekarang ${SEBUTAN_MEMBER}!` : "Terima kasih!"}</p>
+          {now && <p className="mt-4 rounded-xl bg-success/10 px-4 py-3 text-sm font-semibold text-heading">{now}.</p>}
           {o.product.startsWith("plus") && <WaGroupSlot kind="member" className="mt-5" />}
           <Link href={o.product === "course" ? "/learn" : o.product === "mentoring" ? "/mentoring" : o.product === "event" ? "/event" : o.product.startsWith("plus_pro") || o.product.startsWith("ai_credit") ? "/asisten" : "/dashboard"} className="btn-primary mt-6">
             {o.product === "course" ? "Mulai belajar" : o.product === "mentoring" ? "Lihat jadwal mentoring" : o.product === "event" ? "Lihat event" : o.product.startsWith("plus_pro") || o.product.startsWith("ai_credit") ? "Buka Asisten Pro AI" : "Ke dashboard"}
@@ -253,6 +262,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             </p>
               </>
             )}
+            <AfterPay after={after} dark />
             {o.product.startsWith("plus") && <PromoBadge tone="dark" className="mt-4" />}
           </div>
           <div className="space-y-5 p-6">
