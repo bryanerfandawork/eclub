@@ -1,0 +1,248 @@
+[
+ [
+  {
+   "s": 114,
+   "a": 1,
+   "t": "بِرَبِّ النَّاسِۙ",
+   "w": [
+    10,
+    13,
+    0
+   ],
+   "arti": "Tuhannya manusia",
+   "baca": "birabbin-nnnaas"
+  },
+  {
+   "s": 98,
+   "a": 7,
+   "t": "اِنَّ",
+   "w": [
+    2,
+    5,
+    0
+   ],
+   "arti": "sesungguhnya",
+   "baca": "innn-na"
+  }
+ ],
+ [
+  {
+   "s": 112,
+   "a": 1,
+   "t": "اَحَدٌۚ",
+   "w": [
+    4,
+    6,
+    1
+   ],
+   "arti": "Esa",
+   "baca": "ahad, huruf d memantul"
+  },
+  {
+   "s": 113,
+   "a": 1,
+   "t": "الْفَلَقِۙ",
+   "w": [
+    7,
+    9,
+    1
+   ],
+   "arti": "subuh",
+   "baca": "al-falaq, huruf q memantul"
+  }
+ ],
+ [
+  {
+   "s": 113,
+   "a": 2,
+   "t": "مِنْ شَرِّ",
+   "w": [
+    2,
+    4,
+    2
+   ],
+   "arti": "dari kejahatan",
+   "baca": "minng syarri"
+  },
+  {
+   "s": 105,
+   "a": 4,
+   "t": "تَرْمِيْهِمْ بِحِجَارَةٍ",
+   "w": [
+    10,
+    12,
+    2
+   ],
+   "arti": "yang melempari mereka dengan batu-batu",
+   "baca": "tarmiihimmm bihijaaratim"
+  }
+ ],
+ [
+  {
+   "s": 104,
+   "a": 4,
+   "t": "لَيُنْۢبَذَنَّ",
+   "w": [
+    4,
+    7,
+    3
+   ],
+   "arti": "sungguh dia akan dilemparkan",
+   "baca": "layummm-badzanna"
+  },
+  {
+   "s": 98,
+   "a": 4,
+   "t": "مِنْۢ بَعْدِ",
+   "w": [
+    2,
+    5,
+    3
+   ],
+   "arti": "dari sebelum",
+   "baca": "mimmm ba'di"
+  }
+ ],
+ [
+  {
+   "s": 99,
+   "a": 7,
+   "t": "خَيْرًا يَّرَهٗۚ",
+   "w": [
+    4,
+    7,
+    4,
+    8,
+    11,
+    4
+   ],
+   "arti": "kebaikan dia melihatnya",
+   "baca": "khairayyy-yarah"
+  },
+  {
+   "s": 106,
+   "a": 4,
+   "t": "اَطْعَمَهُمْ مِّنْ",
+   "w": [
+    10,
+    12,
+    4,
+    13,
+    16,
+    4
+   ],
+   "arti": "Dia memberi makan mereka dari",
+   "baca": "ath'amahummm-min"
+  }
+ ],
+ [
+  {
+   "s": 112,
+   "a": 4,
+   "t": "يَكُنْ لَّهٗ",
+   "w": [
+    4,
+    6,
+    5,
+    7,
+    10,
+    5
+   ],
+   "arti": "ada baginya",
+   "baca": "yakul-lahuu"
+  },
+  {
+   "s": 101,
+   "a": 7,
+   "t": "عِيْشَةٍ رَّاضِيَةٍۗ",
+   "w": [
+    6,
+    8,
+    5,
+    9,
+    12,
+    5
+   ],
+   "arti": "kehidupan memuaskan",
+   "baca": "'iisyatir-raadhiyah"
+  }
+ ],
+ [
+  {
+   "s": 109,
+   "a": 2,
+   "t": "لَآ اَعْبُدُ",
+   "w": [
+    0,
+    3,
+    6
+   ],
+   "arti": "tidak aku menyembah",
+   "baca": "laaaa a'budu"
+  },
+  {
+   "s": 108,
+   "a": 1,
+   "t": "اِنَّآ اَعْطَيْنٰكَ",
+   "w": [
+    5,
+    6,
+    6
+   ],
+   "arti": "sesungguhnya Aku telah memberikan",
+   "baca": "innaaaa a'thainaaka"
+  }
+ ],
+ [
+  {
+   "s": 110,
+   "a": 1,
+   "t": "جَاۤءَ",
+   "w": [
+    2,
+    4,
+    7
+   ],
+   "arti": "datang",
+   "baca": "jaaaa-a"
+  },
+  {
+   "s": 98,
+   "a": 7,
+   "t": "اُولٰۤىِٕكَ",
+   "w": [
+    3,
+    6,
+    7
+   ],
+   "arti": "mereka itu",
+   "baca": "ulaaaa-ika"
+  }
+ ],
+ [
+  {
+   "s": 1,
+   "a": 7,
+   "t": "الضَّاۤلِّيْنَ",
+   "w": [
+    5,
+    7,
+    8
+   ],
+   "arti": "orang-orang yang sesat",
+   "baca": "adh-dhaaaaaal-liin"
+  },
+  {
+   "s": 80,
+   "a": 33,
+   "t": "الصَّاۤخَّةُ",
+   "w": [
+    5,
+    7,
+    8
+   ],
+   "arti": "suara memekakkan",
+   "baca": "ash-shaaaaaakh-khah"
+  }
+ ]
+]

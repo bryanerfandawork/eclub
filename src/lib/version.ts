@@ -44,6 +44,17 @@ export const RELEASES: Release[] = [
     ],
   },
   {
+    version: "0.62.0",
+    date: "2026-12-27",
+    title: "Belajar cara membaca tajwid",
+    points: [
+      "Panduan 9 hukum bacaan: kapan dibaca begitu, langkah membacanya, dan yang perlu diingat.",
+      "Setiap hukum punya 2 contoh dari Al-Qur'an dengan tulisan cara bacanya dan suara Mahmoud Al-Husary.",
+      "Buka dari halaman depan Al-Qur'an, tombol Tampilan, atau ketuk warna dan hukum bacaan di halaman tajwid.",
+      "Gratis untuk semua anggota.",
+    ],
+  },
+  {
     version: "0.60.0",
     date: "2026-12-26",
     title: "Al-Qur'an dengan 4 tampilan",

@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
-import { Bell, Bookmark, BookOpen, Check, ChevronRight, Hand, Lock, Star } from "lucide-react";
+import { Bell, Bookmark, BookOpen, Check, ChevronRight, GraduationCap, Hand, Lock, Star } from "lucide-react";
 import { askConfirm } from "@/components/confirm";
 import { toast } from "@/components/toast";
 import { hariSingkat, todayJakarta } from "@/lib/format";
 import { PAGES, SURAT, juzOf, namaAyat, pageOf, pagesOn, resumeAt, started, targetOf, url, type Log, type QData, type QLimits } from "@/lib/quran";
 import { Lembar } from "./lembar";
 import { Pilih, type Tab } from "./pilih";
+import { LembarTajwid } from "./tajwid";
 import { useQuran } from "./store";
 
 const TARGET = [1, 2, 4, 5, 10, 20];
@@ -37,6 +38,7 @@ export function QuranBeranda({ first, limits: lim, hidden, onRemind, reminded }:
   const [pilih, setPilih] = useState<Tab | null>(null);
   const tuju = useRef<string | null>(null);
   const [atur, setAtur] = useState<null | "target" | "jeda">(null);
+  const [tajwid, setTajwid] = useState(false);
   const [semua, setSemua] = useState(false);
   const today = todayJakarta();
   const week = useMemo(() => Array.from({ length: 7 }, (_, i) => todayJakarta(i - 6)), []);
@@ -92,6 +94,15 @@ export function QuranBeranda({ first, limits: lim, hidden, onRemind, reminded }:
           </button>
         ))}
       </div>
+      <button type="button" data-no-busy onClick={() => setTajwid(true)} className="flex min-h-14 w-full items-center gap-3 rounded-2xl bg-white px-4 py-3 text-left ring-1 ring-line">
+        <GraduationCap className="h-6 w-6 shrink-0 text-brand" />
+        <span className="flex-1">
+          <b className="block text-sm text-heading">Belajar cara membaca tajwid</b>
+          <span className="block text-xs text-muted">9 hukum bacaan, langkah demi langkah, dengan suara qari</span>
+        </span>
+        <ChevronRight className="h-4 w-4 text-muted" />
+      </button>
+      {tajwid && <LembarTajwid onClose={() => setTajwid(false)} />}
 
       <section className="card p-4" aria-label="Target harian">
         <div className="flex items-center justify-between gap-3">

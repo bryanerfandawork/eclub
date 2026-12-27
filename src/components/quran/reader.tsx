@@ -4,18 +4,19 @@ import Link from "next/link";
 import { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, Bookmark, BookmarkCheck, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Headphones, LayoutTemplate, Lock, NotebookPen, Pause, Play, Square, Star, Type, WifiOff, X } from "lucide-react";
+import { ArrowLeft, Bookmark, BookmarkCheck, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, GraduationCap, Headphones, LayoutTemplate, Lock, NotebookPen, Pause, Play, Square, Star, Type, WifiOff, X } from "lucide-react";
 import { toast } from "@/components/toast";
 import { DATA_URL, JUZ_30, PAGES, SOURCES, SURAT, ayatKe, cobaVersi, juzOf, keyOf, namaAyat, nomor, pageOf, pageRange, pagesOn, resumeAt, targetOf, validAyat, type Kata, type Log, type QData, type Tajwid } from "@/lib/quran";
 import { todayJakarta } from "@/lib/format";
 import { QARI, qariOf, useAudio } from "./audio";
 import { Lembar } from "./lembar";
 import { Pilih } from "./pilih";
+import { LembarTajwid } from "./tajwid";
 import { simpanOffline, usePref, useQuran, type Pref, type Tema, type Versi } from "./store";
-import { AyatPerKata, HukumAyat, LembarTajwid, PetunjukWarna, PilihVersi, TawaranVersi, perKata, warnaTajwid } from "./versi";
+import { AyatPerKata, HukumAyat, PetunjukWarna, PilihVersi, TawaranVersi, perKata, warnaTajwid } from "./versi";
 
 type Arti = { latin: string[][]; arti: string[][]; catatan: Record<string, string> };
-type Buka = null | "pilih" | "tampilan" | "suara" | "berhenti" | "akhir" | "halaman" | "warna" | { ayat: number };
+type Buka = null | "pilih" | "tampilan" | "suara" | "berhenti" | "akhir" | "halaman" | { ayat: number } | { /** Cara membaca tajwid, dibuka di hukum ini. */ hukum: number | null };
 
 const TEMA: Record<Tema, { label: string; bg: string; card: string; ink: string; muted: string; line: string; hot: string; /** Kertas halaman mushaf. */ kertas: string; /** Arti per kata. */ arti: string }> = {
   terang: { label: "Terang", bg: "#faf7f5", card: "#ffffff", ink: "#2a1d1c", muted: "#6d6461", line: "#ece5e1", hot: "#fbe9bd", kertas: "#fffcf2", arti: "#7a1d1c" },
@@ -511,6 +512,11 @@ export function Reader() {
         }}
       >
         {terkunci && <TawaranVersi v={pref.mode} onCoba={() => goto(pageRange(JUZ_30)[0], false)} />}
+        {versi === "tajwid" && (
+          <button type="button" data-no-busy onClick={() => setBuka({ hukum: null })} className="mb-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-gold bg-[var(--q-card)] text-sm font-semibold">
+            <GraduationCap className="h-5 w-5 text-gold" /> Cara membaca warnanya
+          </button>
+        )}
         {perKata(pref.mode) && !terkunci && versi === "arab" && (
           <p role="status" className="mb-2 text-center text-sm text-[var(--q-muted)]">
             {macet ? "Arti per kata belum termuat. Periksa internet sebentar. " : "Menyiapkan arti per kata…"}
@@ -598,7 +604,7 @@ export function Reader() {
         ))}
 
         </div>
-        {versi === "tajwid" && tajwid && <PetunjukWarna ada={warnaAda(tajwid, page)} onClick={() => setBuka("warna")} />}
+        {versi === "tajwid" && tajwid && <PetunjukWarna ada={warnaAda(tajwid, page)} onPick={(hukum) => setBuka({ hukum })} />}
         {versi !== "arab" && <p className="mt-3 text-center text-sm text-[var(--q-muted)]">Ketuk ayat untuk mendengarkan, menandai berhenti, atau menyimpannya.</p>}
         {versi !== "arab" && <button type="button" data-no-busy onClick={() => selesai(page)} className="btn-gold mt-3 w-full !rounded-2xl !py-4 !text-base">
           <Check className="h-5 w-5" strokeWidth={3} /> {page === PAGES ? "Selesai, tutup Al-Qur'an" : sudah ? "Sudah selesai, lanjut halaman berikutnya" : "Selesai halaman ini, lanjut"}
@@ -668,7 +674,7 @@ export function Reader() {
           }}
         />
       )}
-      {buka === "warna" && <LembarTajwid onClose={() => setBuka(null)} />}
+      {buka && typeof buka === "object" && "hukum" in buka && <LembarTajwid awal={buka.hukum} onClose={() => setBuka(null)} onSuara={audio.stop} />}
       {buka === "tampilan" && (
         <Tampilan
           pref={{ ...pref, size: versi === "arab" ? besar : pref.size }}
@@ -676,6 +682,7 @@ export function Reader() {
           terbuka={limits.full || !tahu}
           set={setPref}
           onVersi={(v) => (sesudah.current = () => gantiVersi(v))}
+          onTajwid={() => (sesudah.current = () => setBuka({ hukum: null }))}
           onClose={tutup}
           contoh={teks[111][0]}
         />
@@ -742,7 +749,7 @@ export function Reader() {
           )}
         </Lembar>
       )}
-      {buka && typeof buka === "object" && (
+      {buka && typeof buka === "object" && "ayat" in buka && (
         <Ayat
           g={buka.ayat}
           ar={teks[ayatKe(buka.ayat)[0] - 1][ayatKe(buka.ayat)[1] - 1]}
@@ -753,7 +760,8 @@ export function Reader() {
           change={change}
           onStop={berhenti}
           onPlay={putar}
-          onClose={() => setBuka((b) => (b && typeof b === "object" ? null : b))}
+          onHukum={(hukum) => (sesudah.current = () => setBuka({ hukum }))}
+          onClose={() => bukaRef.current && typeof bukaRef.current === "object" && tutup()}
         />
       )}
     </main>
@@ -879,7 +887,7 @@ function Saklar({ label, hint, on, onClick }: { label: string; hint?: string; on
   );
 }
 
-function Tampilan({ pref, versi, terbuka, set, onVersi, onClose, contoh }: { pref: Pref; versi: Versi; terbuka: boolean; set: (p: Partial<Pref>) => void; onVersi: (v: Versi) => void; onClose: () => void; contoh: string }) {
+function Tampilan({ pref, versi, terbuka, set, onVersi, onTajwid, onClose, contoh }: { pref: Pref; versi: Versi; terbuka: boolean; set: (p: Partial<Pref>) => void; onVersi: (v: Versi) => void; onTajwid: () => void; onClose: () => void; contoh: string }) {
   const ubah = (n: number) => set({ size: Math.min(52, Math.max(17, Math.round(pref.size) + n)), ...(versi === "arab" ? { pas: false } : {}) });
   return (
     <Lembar title="Pilih tampilan" onClose={onClose}>
@@ -894,6 +902,22 @@ function Tampilan({ pref, versi, terbuka, set, onVersi, onClose, contoh }: { pre
               close();
             }}
           />
+          <button
+            type="button"
+            data-no-busy
+            onClick={() => {
+              onTajwid();
+              close();
+            }}
+            className="mt-3 flex min-h-13 w-full items-center gap-3 rounded-2xl bg-paper px-4 py-2.5 text-left ring-1 ring-line"
+          >
+            <GraduationCap className="h-5 w-5 shrink-0 text-brand" />
+            <span className="flex-1">
+              <b className="block text-sm text-heading">Cara membaca tajwid</b>
+              <span className="block text-xs text-muted">9 hukum bacaan, dengan contoh dan suara</span>
+            </span>
+            <ChevronRight className="h-4 w-4 text-muted" />
+          </button>
           <p className="mt-5 text-sm font-semibold text-heading">Besar huruf Arab</p>
           <div className="mt-1.5 flex items-center gap-3">
             <button type="button" data-no-busy aria-label="Huruf lebih kecil" disabled={pref.size <= 17} onClick={() => ubah(-2)} className="btn-ghost flex-1 !text-base">
@@ -949,7 +973,7 @@ function Suara({ pref, set, onClose }: { pref: Pref; set: (p: Partial<Pref>) => 
   );
 }
 
-function Ayat({ g, ar, arti, hukum, data, limits, change, onStop, onPlay, onClose }: { g: number; ar: string; arti?: string; hukum?: number[]; data: QData; limits: { full: boolean; marks: number | null }; change: (f: (d: QData) => QData) => void; onStop: (g: number) => void; onPlay: (g: number) => void; onClose: () => void }) {
+function Ayat({ g, ar, arti, hukum, data, limits, change, onStop, onPlay, onHukum, onClose }: { g: number; ar: string; arti?: string; hukum?: number[]; data: QData; limits: { full: boolean; marks: number | null }; change: (f: (d: QData) => QData) => void; onStop: (g: number) => void; onPlay: (g: number) => void; onHukum: (h: number) => void; onClose: () => void }) {
   const [s, a] = ayatKe(g);
   const k = `${s}:${a}`;
   const m = data.marks.find((x) => keyOf(x) === k);
@@ -965,7 +989,16 @@ function Ayat({ g, ar, arti, hukum, data, limits, change, onStop, onPlay, onClos
             {rapat(ar)}
           </p>
           {arti && <p className="line-clamp-4 text-sm leading-relaxed text-ink">{arti.replace(/\d{1,4}\)/g, "").trim()}</p>}
-          {hukum && <HukumAyat t={ar} hukum={hukum} />}
+          {hukum && (
+            <HukumAyat
+              t={ar}
+              hukum={hukum}
+              onPick={(h) => {
+                onHukum(h);
+                close();
+              }}
+            />
+          )}
           <button type="button" data-no-busy onClick={() => { close(); setTimeout(() => onStop(g), 120); }} className={`${baris} !bg-gold !ring-gold`}>
             <Bookmark className="h-5 w-5" /> Berhenti di ayat ini
           </button>

@@ -19,6 +19,11 @@ Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasa
 - Kabar lunas satu jalan (`afterPaid`), sekarang juga lewat lonceng dan HP, dengan tanggal aktif. Nominal di pesan lunas QRIS = yang benar-benar dibayar.
 - Lonceng: yang belum dibaca selalu ikut di daftar walau sudah lama, jadi angkanya cocok.
 
+## 0.62.0 - 2026-12-27
+- Al-Qur'an (Ridha, tanpa SQL): "Cara membaca tajwid" (`components/quran/tajwid.tsx`), 9 hukum dengan kapan, langkah, 2 contoh, dan suara. Gratis untuk semua. Dibuka dari halaman depan Al-Qur'an, lembar Tampilan, halaman tajwid, dan daftar hukum di lembar ayat.
+- Contoh ayat dibuat `scripts/quran/contoh_tajwid.py` dari data yang sudah ada, tidak diketik. Penjelasannya belum diperiksa ustadz.
+- Nomor 0.61.0 dipakai PR lain.
+
 ## 0.60.0 - 2026-12-26
 - Al-Qur'an (Ridha, tanpa SQL): empat versi tampilan di tombol Tampilan: Arab saja, Arab dan arti, Arti per kata, Per kata + tajwid. Semuanya di dalam bingkai mushaf, dan geser halaman berlaku di semua versi.
 - Data baru `public/quran/v1/kata.json` dan `tajwid.json`, dibuat dan diperiksa `scripts/quran/kata_tajwid.py`. Sumber: Word By Word Quran (SadaqaWorks, MIT) dan Quran Tajweed Annotations (quran.ws, CC BY 4.0). Belum diperiksa ustadz.
