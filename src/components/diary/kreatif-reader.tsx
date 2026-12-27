@@ -1,5 +1,7 @@
 "use client";
 
+import type { HajatCtx } from "@/lib/amalanku-server";
+import { DiaryIkhtiar } from "./ikhtiar";
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -26,7 +28,7 @@ const CIRCLES = [
 ];
 
 /** Halaman Kreatif yang sudah disimpan: lihat, unduh, bagikan, baca tulisan (Pro AI). */
-export function KreatifReader({ e, full, pro, ai, onBack, onEdit, onDeleted, onPage }: { e: DiaryEntry; full: boolean; pro: boolean; ai: boolean; onBack: () => void; onEdit: (page: JournalPage) => void; onDeleted: () => void; onPage?: (p: JournalPage) => void }) {
+export function KreatifReader({ e, ikhtiar, full, pro, ai, onBack, onEdit, onDeleted, onPage }: { ikhtiar?: HajatCtx; e: DiaryEntry; full: boolean; pro: boolean; ai: boolean; onBack: () => void; onEdit: (page: JournalPage) => void; onDeleted: () => void; onPage?: (p: JournalPage) => void }) {
   const router = useRouter();
   const [page, setPage] = useState<JournalPage | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -182,6 +184,8 @@ export function KreatifReader({ e, full, pro, ai, onBack, onEdit, onDeleted, onP
         </button>
       </div>
       {!full && <p className="-mt-2 text-center text-[11px] text-muted">Akun Gratis: gambar unduhan memakai tanda kecil “dibuat di EClub”. Plus tanpa tanda.</p>}
+
+      {ikhtiar && <DiaryIkhtiar e={e} ctx={ikhtiar} />}
 
       <section className="card p-4">
         <h3 className="text-sm font-bold text-heading">Pamerkan atau lanjutkan</h3>

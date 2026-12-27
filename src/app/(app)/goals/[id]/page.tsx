@@ -25,9 +25,11 @@ import { getAccount, isAdmin } from "@/lib/plans";
 import { IkhtiarCard } from "@/components/ikhtiar/recommend-card";
 import { catOfDream } from "@/lib/challenge";
 
-export default async function DreamDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ pertama?: string }> }) {
+export default async function DreamDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ pertama?: string; baru?: string }> }) {
   const { id } = await params;
-  const first = (await searchParams).pertama === "1";
+  const sp = await searchParams;
+  const first = sp.pertama === "1";
+  const fresh = first || sp.baru === "1";
   const limit = first ? await getLimit("dreams") : null;
   const [result, shared, me, account, pockets, shareLimit, advice] = await Promise.all([getDream(id), getSharedView(id), myId(), getAccount(), getPockets(), getLimit("dream_share"), getDreamAdvice(id)]);
   const isPro = account.tier === "pro" || isAdmin(account.role);
@@ -113,6 +115,13 @@ export default async function DreamDetailPage({ params, searchParams }: { params
         </div>
       )}
 
+      {/* Mimpi yang baru ditulis: saran ikhtiar langit langsung terlihat. */}
+      {fresh && d.status === "active" && (
+        <div className="mt-6">
+          <IkhtiarCard title={d.title} cat={catOfDream(d)} what="mimpi" id={d.id} baru />
+        </div>
+      )}
+
       <div className="mt-6 grid gap-5 lg:grid-cols-5 lg:gap-6">
         <section className="card p-5 lg:col-span-3 lg:p-6">
           <div className="flex items-center justify-between">
@@ -165,7 +174,7 @@ export default async function DreamDetailPage({ params, searchParams }: { params
           {d.status !== "achieved" && !isEmergencyDream(d.category) && (
             <SharedPanel v={shared} dreamId={d.id} me={me} canInvite={canInvite} limit={isAdmin(account.role) ? null : shareLimit} pockets={myPockets} isPro={isPro} />
           )}
-          {d.status !== "achieved" && <IkhtiarCard cat={catOfDream(d)} what="mimpi" />}
+          {d.status !== "achieved" && !(fresh && d.status === "active") && <IkhtiarCard title={d.title} cat={catOfDream(d)} what="mimpi" id={d.id} />}
           {d.target_amount && !isShared ? (
             <section className="card p-5 lg:p-6">
               <h2 className="font-bold text-heading">Catat tabungan</h2>

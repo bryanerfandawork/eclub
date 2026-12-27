@@ -3,6 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { placesOf } from "./challenge-remind";
 import { todayJakarta } from "./format";
 import { WORDS, chainOf, inFaith, isFaith, type Faith, isFreeSet, readingOf, rib, sum, type Session } from "./ikhtiar";
+import { deedOf, onDay } from "./deeds";
+import { sameTpl } from "./amalanku";
 import { clock, localNow, prayerTimes, type PrayerKey } from "./prayer";
 import { quranOn } from "./plans";
 import { namaAyat } from "./quran";
@@ -132,7 +134,7 @@ async function timesDue(admin: SupabaseClient, now: number): Promise<Due[]> {
   const [places, limits, faiths, own] = await Promise.all([placesOf(admin, users), limitsOf(admin, users), faithsOf(admin, users), ownOf(admin, rows)]);
   const pembaca = [...new Set(rows.filter((r) => r.set_key === "quran").map((r) => r.user_id))];
   const [quran, quranAktif] = await Promise.all([quranOf(admin, pembaca), pembaca.length ? quranOpenAll(admin) : false]);
-  const due: (Due & { set_key: string })[] = [];
+  const due: (Due & { set_key: string; besok?: boolean })[] = [];
   for (const uid of users) {
     const { day, min } = localNow(places.get(uid)?.tz ?? WIB, now);
     const max = limits.has(uid) ? limits.get(uid)! : 1;
@@ -151,6 +153,15 @@ async function timesDue(admin: SupabaseClient, now: number): Promise<Due[]> {
         if (!quranAktif || (st?.paused_until && st.paused_until >= day)) continue;
         const at = st?.stop_s ? namaAyat(st.stop_s, st.stop_a!) : st?.last_s ? namaAyat(st.last_s, st.last_a!) : null;
         due.push({ uid, day, set_key: r.set_key, k: `r:${r.id}:${t}`, msg: { title: "📖 Waktunya membaca Al-Qur'an", body: at ? `Lanjut dari ${at}. Satu halaman saja, sekitar 3 menit.` : "Mulai satu halaman saja, sekitar 3 menit.", url: "/quran", tag: `ikhtiar-${r.id}`, ttl: 2 * 3600 } });
+        continue;
+      }
+      if (r.set_key.startsWith("a:")) {
+        const d = deedOf(r.set_key);
+        if (!d) continue;
+        // Puasa yang diingatkan siang sampai malam = persiapan untuk keesokan harinya.
+        const besok = !!d.puasa && Number(t.slice(0, 2)) >= 12;
+        if (!onDay(d, besok ? new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10) : day)) continue;
+        due.push({ uid, day, set_key: r.set_key, besok, k: `r:${r.id}:${t}`, msg: { title: `${d.emoji} ${besok ? `Besok: ${d.name}` : d.name}`, body: besok ? "Niat malam ini dan siapkan sahurnya." : `${d.short}. ${d.when}`, url: "/amalan?tab=amalanku", tag: `ikhtiar-${r.id}`, ttl: 2 * 3600 } });
         continue;
       }
       const af = r.set_key === "afirmasi";
@@ -174,7 +185,25 @@ async function timesDue(admin: SupabaseClient, now: number): Promise<Due[]> {
     for (const x of a.data ?? []) done.add(`${x.user_id}|afirmasi`);
     for (const x of q.data ?? []) done.add(`${x.user_id}|quran`);
   }
-  return due.filter((d) => !done.has(`${d.uid}|${d.set_key}`));
+  // Amalan perbuatan: diam bila hari ini sudah dicentang, atau Tantangan yang sama sudah punya pengingat sendiri.
+  const amal = [...new Set(due.filter((d) => d.set_key.startsWith("a:")).map((d) => d.uid))];
+  for (const part of chunk(amal, 100)) {
+    const [l, c] = await Promise.all([
+      admin.from("ikhtiar_amalan_logs").select("user_id, slots, ikhtiar_amalan(set_key)").eq("day", today).in("user_id", part).limit(1000),
+      admin.from("challenges").select("id, user_id, tpl, remind").eq("status", "active").not("tpl", "is", null).in("user_id", part).limit(1000),
+    ]);
+    for (const x of (l.data ?? []) as unknown as { user_id: string; slots: string[]; ikhtiar_amalan: { set_key: string } | null }[]) {
+      const key = x.ikhtiar_amalan?.set_key;
+      const p = key ? deedOf(key)?.parts : undefined;
+      if (key && (!p || p.every((y) => x.slots.includes(y.k)))) done.add(`${x.user_id}|${key}`);
+    }
+    for (const d of due) {
+      const tpl = d.set_key.startsWith("a:") ? deedOf(d.set_key)?.tpl : undefined;
+      if (tpl && (c.data ?? []).some((x) => x.user_id === d.uid && sameTpl(tpl, x.tpl as string) && (x.remind as { on?: boolean } | null)?.on)) d.k = "";
+      if (d.set_key === "a:tilawah" && done.has(`${d.uid}|quran`)) d.k = "";
+    }
+  }
+  return due.filter((d) => d.k && (d.besok || !done.has(`${d.uid}|${d.set_key}`)));
 }
 
 /** Hitungan yang dijeda. Sekali sehari per orang, paling lama 3 hari, hanya jam 08.00 sampai 21.00. */

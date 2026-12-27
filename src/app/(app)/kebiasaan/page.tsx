@@ -5,6 +5,7 @@ import { todayJakarta } from "@/lib/format";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { GratitudeForm } from "./client";
+import { IkhtiarSyukur } from "@/components/ikhtiar/recommend-card";
 import { Suspense } from "react";
 import { FoodFocus } from "@/components/avatar/food-focus";
 import { FeedCelebrate } from "@/components/avatar/feed-celebrate";
@@ -39,11 +40,18 @@ export default async function SyukurPage() {
     <>
       <PageHeader eyebrow="Evaluasi harian · Syukur" title="Tutup hari dengan syukur" desc="Rasa syukur adalah bahan bakar spark Anda. Cukup 1 menit sebelum tidur." />
       <div className="grid gap-5 lg:grid-cols-5 lg:gap-6">
-        <section id="isi-syukur" className="card scroll-mt-24 p-5 lg:col-span-3 lg:p-6">
+        <div className="space-y-5 lg:col-span-3">
+        <section id="isi-syukur" className="card scroll-mt-24 p-5 lg:p-6">
           <h2 className="font-bold text-heading">Jurnal syukur hari ini</h2>
           <p className="mt-0.5 mb-4 text-xs text-muted">Riset psikologi positif: menulis 3 hal yang disyukuri secara rutin membantu suasana hati dan optimisme.</p>
           <GratitudeForm items={todayEntry?.items ?? []} mood={todayEntry?.mood ?? null} />
         </section>
+        {todayEntry && (
+          <Suspense fallback={null}>
+            <IkhtiarSyukur mood={todayEntry.mood} items={todayEntry.items} day={today} />
+          </Suspense>
+        )}
+        </div>
         <aside className="space-y-5 lg:col-span-2">
           <Link href="/today" className="card flex items-center gap-3 p-5 hover:shadow-lift">
             <Repeat className="h-5 w-5 shrink-0 text-gold" />

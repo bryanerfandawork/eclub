@@ -1,3 +1,4 @@
+import { IkhtiarSatu } from "@/components/ikhtiar/recommend-card";
 import Link from "next/link";
 import { AskAi } from "@/components/ai/ask-ai";
 import { ArrowLeft, ChevronRight } from "lucide-react";
@@ -94,6 +95,12 @@ export default async function TagihanPage({ searchParams }: { searchParams: Prom
             </Link>
           )}
         </section>
+      )}
+
+      {debts.length > 0 && (
+        <div className="mt-3">
+          <IkhtiarSatu hajat="utang" title="Ikhtiar langit supaya lunas" sub="Doa dan amalan yang menemani rencana bayarmu." />
+        </div>
       )}
 
       {soon.length > 0 && (

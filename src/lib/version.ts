@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.65.1";
+export const APP_VERSION = "0.66.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,18 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.66.0",
+    date: "2026-12-27",
+    title: "Doa dan amalan untuk setiap hajat",
+    points: [
+      "Tulis mimpi, curhat di Diary, isi syukur, atau buat tantangan: EClub menyarankan doa dan amalan yang cocok. Kamu pilih mau dilakukan atau tidak.",
+      "Setiap amalan jelas: apa, kapan, berapa kali, caranya, dan sumbernya. Ada 20 hajat, dari kendaraan sampai penguat hati.",
+      "Bagian baru Amalanku: satu daftar harian. Tantangan atau Kebiasaan yang sama cukup dicentang sekali.",
+      "Amalan sunnah: Dhuha, Tahajud, rawatib, puasa Senin Kamis, puasa tengah bulan, dan lainnya, bisa diingatkan. Agama lain punya daftarnya sendiri.",
+      "Gratis: semua saran, 3 amalan dipantau. Plus: tanpa batas. Pro AI: ceritakan hajatmu, AI memilihkan dari daftar yang bersumber.",
+    ],
+  },
   {
     version: "0.65.1",
     date: "2026-12-27",

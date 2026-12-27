@@ -1,3 +1,4 @@
+import { IkhtiarSatu } from "@/components/ikhtiar/recommend-card";
 import { productSummary } from "@/lib/variants";
 import { ROLE_LABEL } from "@/lib/biz-team";
 import Link from "next/link";
@@ -309,6 +310,7 @@ export default async function BisnisPage() {
               <p className="mt-2 text-sm text-muted">Pilih mimpi yang ingin dicapai dari usaha ini di <Link href="/bisnis/toko" className="font-semibold text-brand">Pengaturan toko</Link>, supaya setiap pesanan terasa bermakna.</p>
             )}
           </section>
+          <IkhtiarSatu hajat="usaha" title="Ikhtiar langit untuk usahamu" sub="Doa dan amalan supaya usaha lancar dan berkah. Hanya terlihat olehmu." />
         </div>
       </div>
     </>

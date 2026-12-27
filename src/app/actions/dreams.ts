@@ -89,7 +89,7 @@ export async function createDream(_: FormState, formData: FormData): Promise<For
   if (steps.length) await supabase.from("dream_actions").insert(steps.map((title) => ({ dream_id: data.id, title })));
 
   revalidateDreams();
-  redirect(`/goals/${data.id}${isFirst ? "?pertama=1" : ""}`);
+  redirect(`/goals/${data.id}${isFirst ? "?pertama=1" : "?baru=1"}`);
 }
 
 /** Isi / ubah target dana & tanggal untuk mimpi yang sudah ada. */

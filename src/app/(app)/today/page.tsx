@@ -1,4 +1,6 @@
 import { QuranToday } from "@/components/quran/today";
+import { AmalankuToday } from "@/components/ikhtiar/today";
+import { IkhtiarCard } from "@/components/ikhtiar/recommend-card";
 import { quranIcon } from "@/lib/quran-server";
 import { productSummary } from "@/lib/variants";
 import { heldBalance } from "@/lib/pockets";
@@ -95,7 +97,7 @@ export const metadata = { title: "Hari ini" };
 
 const jktDate = (iso: string) => (iso ? new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }) : "");
 
-export default async function TodayPage({ searchParams }: { searchParams: Promise<{ selesai?: string; trial?: string }> }) {
+export default async function TodayPage({ searchParams }: { searchParams: Promise<{ selesai?: string; trial?: string; /** Tantangan yang baru dibuat. */ tantangan?: string }> }) {
   const sp = await searchParams;
   const justDone = sp.selesai === "1";
   const today = todayJakarta();
@@ -319,6 +321,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     !journey.setupDone && !simple && journey.next ? 1 : 0,
   ].reduce<number>((n, x) => n + x, 0);
   const urgent = pendingMoney.length + accQueue.length + lateQueue.length + unQueue.length + alerts.length > 0 || toCollect.length > 0 || dueSoon.list.some((d) => d.due <= today) || remindSoon.some((r) => r.due_date <= today);
+  const newChallenge = sp.tantangan ? challenge.items.find((c) => c.id === sp.tantangan && c.status === "active") : undefined;
   const challengeCard = challenge.ready && (challengeOn || !comeback);
   const habitDone = habits.filter((h) => doneHabit.has(h.id)).length;
 
@@ -393,6 +396,20 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       <Suspense>
         <QuranToday />
       </Suspense>
+
+      {/* Tantangan yang baru dibuat: ditawari ikhtiar langitnya, boleh dilakukan atau tidak. */}
+      {newChallenge && (
+        <Suspense>
+          <IkhtiarCard title={newChallenge.title} cat={newChallenge.category} what="tantangan" id={newChallenge.id} baru />
+        </Suspense>
+      )}
+
+      {/* Amalanku (SQL 149): satu baris, atau satu ajakan dari mimpi. */}
+      {!simple && (
+        <Suspense>
+          <AmalankuToday />
+        </Suspense>
+      )}
 
       {/* Kebiasaan tetap menempel di bawah Tantangan: satu tempat. Belum punya = ajakannya cukup dari kartu Tantangan. */}
       {!simple && (habits.length > 0 || !challengeCard) && (

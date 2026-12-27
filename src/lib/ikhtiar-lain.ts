@@ -28,6 +28,10 @@ const doaNasrani = (p: string): Reading[] => [
   { key: `${p}_malam`, cat: "harian", name: "Doa malam", latin: "Tuhan, terima kasih untuk hari ini. Ampunilah kekuranganku, jagalah keluargaku, dan berilah aku istirahat yang tenang. Besok kuserahkan kepada-Mu. Amin.", n: 1, when: "Sebelum tidur.", src: E, kind: "eclub" },
   { key: `${p}_mimpi`, cat: "mimpi", name: "Doa untuk mimpiku", latin: "Tuhan, Engkau tahu mimpi yang kusimpan. Bila ini baik menurut-Mu, tuntunlah langkahku dan cukupkanlah yang kuperlukan. Ajari aku setia pada langkah kecil hari ini. Amin.", n: 1, when: "Setelah menulis langkah untuk mimpimu.", src: E, kind: "eclub" },
   { key: `${p}_keluarga`, cat: "mimpi", name: "Doa untuk keluarga", latin: "Tuhan, jagalah orang tua, pasangan, dan anak-anakku. Penuhilah rumah kami dengan kasih, damai, dan kesehatan. Amin.", n: 1, when: "Pagi atau malam bersama keluarga.", src: E, kind: "eclub" },
+  { key: `${p}_hajat`, cat: "mimpi", name: "Menyatakan keinginan kepada Allah", latin: "Janganlah hendaknya kamu kuatir tentang apa pun juga, tetapi nyatakanlah dalam segala hal keinginanmu kepada Allah dalam doa dan permohonan dengan ucapan syukur.", n: 1, opts: [1, 3, 7], bebas: true, when: "Sebelum menyebutkan hajatmu dalam doa.", src: "Filipi 4:6", kind: "kitab", free: true },
+  { key: `${p}_hati`, cat: "harian", name: "Saat hati letih", latin: "Marilah kepada-Ku, semua yang letih lesu dan berbeban berat, Aku akan memberi kelegaan kepadamu.", n: 3, opts: [1, 3, 7], bebas: true, when: "Saat sedih, cemas, atau sangat lelah.", src: "Matius 11:28", kind: "kitab", free: true },
+  { key: `${p}_syukur`, cat: "harian", name: "Doa syukur", latin: "Tuhan, terima kasih untuk kebaikan-Mu hari ini, yang besar dan yang kecil. Ajari aku memakai berkat ini untuk menolong orang lain. Amin.", n: 1, when: "Saat mendapat kabar baik, atau malam hari.", src: E, kind: "eclub", free: true },
+  { key: `${p}_ampun`, cat: "harian", name: "Mohon pengampunan", latin: "Tuhan, aku menyesali kesalahanku. Ampunilah aku, pulihkan yang kurusak, dan beri aku keberanian untuk memperbaikinya. Amin.", n: 1, when: "Saat menyesal dan ingin memulai lagi.", src: E, kind: "eclub", free: true },
 ];
 
 const HINDU: Reading[] = [
@@ -39,6 +43,8 @@ const HINDU: Reading[] = [
   { key: "hd_asato", cat: "harian", name: "Menuju terang", latin: "Om asato ma sad gamaya, tamaso ma jyotir gamaya, mrtyor ma'mrtam gamaya", arti: "Tuntunlah aku dari yang tidak benar menuju kebenaran, dari gelap menuju terang, dari kematian menuju keabadian", n: 1, opts: [1, 3], when: "Malam sebelum tidur, atau saat hati gelap.", src: "Brhadaranyaka Upanisad 1.3.28", kind: "kitab" },
   { key: "hd_santih", cat: "harian", name: "Mohon kedamaian", latin: "Om Santih, Santih, Santih, Om", arti: "Semoga damai di hati, damai di dunia, damai selalu", n: 1, opts: [1, 3, 21], when: "Penutup doa.", src: "Penutup Puja Tri Sandhya", kind: "kitab", free: true },
   { key: "hd_mimpi", cat: "mimpi", name: "Doa untuk mimpiku", latin: "Om Hyang Widhi, tuntunlah pikiran, perkataan, dan perbuatanku supaya selaras dengan dharma. Bila mimpi ini baik, mudahkanlah jalanku dan kuatkan kerjaku hari ini.", n: 1, when: "Setelah menulis langkah untuk mimpimu.", src: E, kind: "eclub" },
+  { key: "hd_hati", cat: "harian", name: "Doa saat hati berat", latin: "Om Hyang Widhi, terangilah pikiranku yang sedang gelap. Beri aku ketenangan untuk menerima, dan kekuatan untuk melangkah lagi. Om Santih, Santih, Santih, Om", n: 1, opts: [1, 3], when: "Saat sedih, cemas, marah, atau lelah.", src: E, kind: "eclub", free: true },
+  { key: "hd_syukur", cat: "harian", name: "Doa syukur", latin: "Om Hyang Widhi, terima kasih atas anugerah hari ini. Semoga yang kuterima menjadi jalan kebaikan bagi banyak orang. Om Santih, Santih, Santih, Om", n: 1, opts: [1, 3], when: "Saat mendapat kabar baik, atau malam hari.", src: E, kind: "eclub", free: true },
 ];
 
 const BUDDHA: Reading[] = [
@@ -50,6 +56,8 @@ const BUDDHA: Reading[] = [
   { key: "bd_amitabha", cat: "doa", name: "Namo Amitabha", latin: "Namo Amitabha Buddha", arti: "Terpujilah Buddha Amitabha", n: 108, opts: [21, 108], when: "Kapan saja, tradisi Tanah Suci.", src: "Tradisi Tanah Suci (Mahayana)", kind: "tradisi" },
   { key: "bd_metta_diri", cat: "harian", name: "Metta untuk diri dan keluarga", latin: "Semoga aku berbahagia, sehat, dan bebas dari kebencian. Semoga orang tuaku berbahagia. Semoga keluargaku berbahagia. Semoga semua makhluk berbahagia.", n: 1, opts: [1, 3], when: "Sebelum tidur.", src: E, kind: "eclub" },
   { key: "bd_mimpi", cat: "mimpi", name: "Tekad untuk mimpiku", latin: "Semoga aku berusaha dengan sadar, tekun, dan jujur. Semoga hasil usahaku membawa manfaat bagi diriku dan banyak makhluk.", n: 1, when: "Setelah menulis langkah untuk mimpimu.", src: E, kind: "eclub" },
+  { key: "bd_hati", cat: "harian", name: "Saat hati berat", latin: "Perasaan ini datang, tinggal sebentar, lalu berlalu. Semoga aku menerimanya dengan sadar. Semoga aku tenang, sabar, dan penuh welas asih.", n: 3, opts: [1, 3, 9], bebas: true, when: "Saat sedih, cemas, marah, atau lelah.", src: E, kind: "eclub", free: true },
+  { key: "bd_syukur", cat: "harian", name: "Bersyukur dan berbagi jasa", latin: "Terima kasih atas kebaikan yang kuterima hari ini. Semoga jasa kebajikan ini mengalir kepada orang tua, keluarga, dan semua makhluk.", n: 1, opts: [1, 3], when: "Saat mendapat kabar baik, atau malam hari.", src: E, kind: "eclub", free: true },
 ];
 
 const KHONGHUCU: Reading[] = [
@@ -58,12 +66,14 @@ const KHONGHUCU: Reading[] = [
   { key: "kh_huangyi", cat: "doa", name: "Penutup sembahyang", latin: "Huang Yi Shangdi, Wei Tian You De. Shanzai", arti: "Mahabesar Tian, senantiasa melindungi kebajikan. Semoga demikianlah yang sebaik-baiknya", n: 1, opts: [1, 3], when: "Penutup sembahyang pagi dan malam.", src: "Buku siswa Pendidikan Agama Khonghucu, Kemendikbud", kind: "kitab", free: true },
   { key: "kh_periksa", cat: "harian", name: "Memeriksa diri", latin: "Hari ini, sudahkah aku setia saat bekerja untuk orang lain? Sudahkah aku dapat dipercaya oleh teman? Sudahkah aku melatih yang kupelajari?", n: 1, when: "Malam sebelum tidur.", src: "Disarikan dari Lunyu I:4 (Zengzi memeriksa diri dalam tiga hal)", kind: "eclub" },
   { key: "kh_mimpi", cat: "mimpi", name: "Doa untuk mimpiku", latin: "Ya Tian, bimbinglah aku menggenapi tugasku dengan cinta kasih dan kebenaran. Kuatkan aku bekerja sungguh-sungguh, agar mimpi ini membawa kebajikan bagi keluarga dan sesama. Shanzai.", n: 1, when: "Setelah menulis langkah untuk mimpimu.", src: E, kind: "eclub" },
+  { key: "kh_hati", cat: "harian", name: "Doa saat hati berat", latin: "Ya Tian, tenangkanlah hatiku. Tolong aku melihat apa yang bisa kuperbaiki, dan menerima yang di luar kuasaku. Shanzai.", n: 1, opts: [1, 3], when: "Saat sedih, cemas, marah, atau lelah.", src: E, kind: "eclub", free: true },
 ];
 
 const UMUM: Reading[] = [
   { key: "um_napas", cat: "harian", name: "Napas tenang", latin: "Tarik napas, aku tenang. Embuskan napas, aku lepaskan.", n: 10, opts: [5, 10, 21], bebas: true, when: "Saat cemas atau sebelum rapat.", src: E, kind: "eclub", free: true },
   { key: "um_syukur", cat: "harian", name: "Tiga syukur", latin: "Hari ini aku bersyukur untuk… (sebutkan satu hal setiap ketukan)", n: 3, opts: [3, 5, 10], bebas: true, when: "Malam sebelum tidur.", src: E, kind: "eclub", free: true },
   { key: "um_mimpi", cat: "mimpi", name: "Niat untuk mimpiku", latin: "Aku memilih satu langkah kecil hari ini, mengerjakannya dengan jujur, dan percaya hasilnya akan datang pada waktunya.", n: 1, opts: [1, 3], when: "Pagi hari.", src: E, kind: "eclub", free: true },
+  { key: "um_hati", cat: "harian", name: "Saat hati berat", latin: "Perasaan ini boleh ada. Aku menerimanya, aku beristirahat, dan aku melangkah lagi pelan-pelan.", n: 3, opts: [1, 3, 9], bebas: true, when: "Saat sedih, cemas, marah, atau lelah.", src: E, kind: "eclub", free: true },
 ];
 
 export const LAIN: Record<Exclude<Faith, "islam">, Reading[]> = {

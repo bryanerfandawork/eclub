@@ -99,7 +99,7 @@ export default async function TantanganDetailPage({ params }: { params: Promise<
         <RemindCard id={c.id} c={{ tpl: c.tpl, kind: c.kind, at_hour: c.at_hour, slots: c.slots }} remind={c.remind ?? {}} info={{ place: st.place, ready: true, push: st.push, max: lim.remind }} />
       )}
 
-      {live && <IkhtiarCard cat={c.category} what="tantangan" />}
+      {live && <IkhtiarCard title={c.title} cat={c.category} what="tantangan" id={c.id} />}
 
       {live && (
         <section className="card p-5">
