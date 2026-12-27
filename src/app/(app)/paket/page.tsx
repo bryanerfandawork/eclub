@@ -27,6 +27,29 @@ function Cell({ f, limit }: { f: PlanFeature; limit: number | null }) {
   );
 }
 
+const PLUS_SHORT = [
+  "Semua batas terbuka: mimpi, rencana, kebiasaan, kantong, dan tagihan",
+  "Kerja tim: tugas rutin, bukti, ACC, catatan rapat, dan laporan PDF",
+  "Bisnisku: kasir, stok, pesanan, laba, dan toko online",
+  "Keuangan lengkap, kekayaan bersih, dan kas bersama",
+  "Acara + Google Calendar, CV Saya, Tes Gaya Diri, dan affiliate",
+];
+
+/** Bagian panjang dilipat, supaya pilihan paket langsung terlihat di HP (28 Des 2026). */
+function Fold({ emoji, title, children }: { emoji: string; title: string; children: React.ReactNode }) {
+  return (
+    <details className="group mt-4">
+      <summary className="card flex min-h-14 cursor-pointer list-none items-center gap-3 px-5 py-4 font-bold text-heading [&::-webkit-details-marker]:hidden">
+        <span aria-hidden>{emoji}</span>
+        <span className="min-w-0 flex-1">{title}</span>
+        <span className="text-sm font-semibold text-brand group-open:hidden">Lihat</span>
+        <span className="hidden text-sm font-semibold text-muted group-open:inline">Tutup</span>
+      </summary>
+      <div className="mt-3">{children}</div>
+    </details>
+  );
+}
+
 export default async function PlansPage() {
   const [features, settings, account, trial, sub] = await Promise.all([getFeatures(), getSettings(), getAccount(), getTrial(), getSub()]);
   const monthly = Number(settings.plus_price_monthly) || 0;
@@ -58,13 +81,13 @@ export default async function PlansPage() {
       />
       <div className="mb-4 space-y-4">
         <SubCard sub={sub} ai={ai} />
-        <TrialCard trial={trial} coupon={c} showLocked />
+        {trial.state === "eligible" && <TrialCard trial={trial} coupon={c} showLocked />}
       </div>
       <div className={`grid gap-4 ${ai ? "lg:grid-cols-3" : "md:grid-cols-2"}`}>
         <section data-tier="free" className={`card flex flex-col border-brand/30 p-6 ${account.plan === "free" ? "ring-2 ring-line" : ""}`}>
           <p className="eyebrow">EClub Free</p>
           <p className="mt-2 text-3xl font-bold text-heading">Gratis</p>
-          <p className="mt-1 text-sm text-muted">Selamanya, untuk memulai perjalanan: mimpi, Hari ini, Teman Tumbuh dengan misi & poin, catat keuangan, dan Cek Posisi. Tampilannya simpel, menu dasar saja, dengan warna merah cerah.</p>
+          <p className="mt-1 text-sm text-muted">Selamanya. Mimpi, Hari ini, Teman Tumbuh, catat keuangan, dan Cek Posisi, dengan tampilan yang simpel.</p>
           {account.plan === "free" && <p className="mt-4 text-sm font-semibold text-brand">Paket Anda saat ini</p>}
         </section>
 
@@ -79,7 +102,11 @@ export default async function PlansPage() {
             <span className="text-base font-medium text-white/60"> /bulan</span>
           </p>
           <p className="mt-1 text-sm text-white/70">atau {rupiah(promo ? c.after(yearly) : yearly)} per tahun{promo ? ` dengan kupon (kode ${c.code} atau kode teman, hemat ${c.pct}%)` : ""}</p>
-          <p className="mt-3 text-sm text-white/85">Tampilan lengkap terbuka otomatis, dengan warna maroon dan emas. Semua dalam satu aplikasi, semua batas terbuka: Aktivitas (papan pengumuman yang ketahuan siapa belum baca, catatan rapat yang langsung jadi tugas, checklist + bukti per poin, ACC atasan, poin yang belum selesai otomatis masuk ke pekerjaan berikutnya lengkap dengan alasannya, tindak lanjut di laporan, laporan uang tim yang tinggal di-ACC ke buku keuangan, termasuk QRIS yang masuk rekening pribadi, laporan PDF & PowerPoint) & Acara + Google Calendar, keuangan lengkap & kekayaan bersih, Bisnisku terhubung penuh (kasir dengan nota WA & printer Bluetooth, pesanan yang langsung jadi tugas tim, shift tim, produk dengan ukuran & varian, paket hemat (bundling), stok, produksi & HPP, laba, pajak, zakat, izin, etalase), Teman Tumbuh penuh (seluruh peta, Layar Mulai Hari, Toko Avatar & Tukar Koleksi), CV Saya, Tes Gaya Diri, affiliate.</p>
+          <ul className="mt-4 space-y-2 text-sm text-white/90">
+            {PLUS_SHORT.map((t) => (
+              <li key={t} className="flex gap-2"><span aria-hidden className="font-bold text-gold">✓</span> {t}</li>
+            ))}
+          </ul>
           {perDayPrice(promo ? c.after(yearly) : yearly) > 0 && (
             <p className="mt-2 text-sm font-semibold text-gold">
               Tahunan hanya {rupiah(perDayPrice(promo ? c.after(yearly) : yearly))} per hari{promo ? " dengan kupon" : ""}
@@ -136,7 +163,7 @@ export default async function PlansPage() {
             </p>
             <p className="mt-1 text-sm text-white/70">atau {rupiah(promo ? c.after(proY) : proY)} per tahun{promo ? " dengan kupon" : ""}</p>
             <p className="mt-3 text-sm text-white/85">
-              Keanggotaan tersendiri: <b className="text-white">semua fitur Plus sudah termasuk</b>, ditambah asisten AI yang kenal hidup Anda. Tampilannya merah anggur dan emas terang.
+              <b className="text-white">Semua fitur Plus sudah termasuk</b>, ditambah asisten AI yang kenal hidup Anda.
             </p>
             <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs text-white/85">
               {PRO_PERKS.slice(0, 8).map((p) => (
@@ -171,13 +198,16 @@ export default async function PlansPage() {
         )}
       </div>
 
+      {trial.state !== "eligible" && <div className="mt-4"><TrialCard trial={trial} coupon={c} showLocked /></div>}
+
       {ai && !isPro && (
-        <div className="mt-4">
+        <Fold emoji="✨" title="Apa saja isi Pro AI?">
           <ProPitch settings={settings} current={account.plan} hidePrice />
-        </div>
+        </Fold>
       )}
 
-      <section className="card mt-6 overflow-x-auto">
+      <Fold emoji="📋" title="Bandingkan semua fitur">
+      <section className="card overflow-x-auto">
         <table className="w-full text-left">
           <thead className="bg-paper text-xs font-semibold tracking-wide text-muted uppercase">
             <tr>
@@ -224,6 +254,7 @@ export default async function PlansPage() {
           </tbody>
         </table>
       </section>
+      </Fold>
     </>
   );
 }

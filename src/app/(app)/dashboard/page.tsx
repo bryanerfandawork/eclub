@@ -1,3 +1,4 @@
+import { panggil } from "@/lib/greet";
 import { GrowUp } from "@/components/avatar/grow-up";
 import { BadgeShelf } from "@/components/game/badge-shelf";
 import { WeekCard } from "@/components/game/week-card";
@@ -83,7 +84,7 @@ export default async function DashboardPage() {
   ]);
   const [paths, prog, aff, amalanMode] = await Promise.all([getDreamPaths(dreams), getSefProgress(courses), share.eligible && share.code ? getAffiliate() : null, getAmalanMode()]);
 
-  const firstName = (profile.full_name || "Sahabat").split(" ")[0];
+  const firstName = panggil(profile.full_name);
   const a = av.avatar;
   const feed = cons.feed ?? { rencana: false, kebiasaan: false, syukur: false, uang: false };
   const fed = fedOf(feed, cons.snacks);
@@ -125,7 +126,7 @@ export default async function DashboardPage() {
         <div className="relative mx-auto max-w-md">
           <p className="text-[11px] font-bold tracking-[0.2em] text-gold uppercase">Taman Tumbuh</p>
           <p className="mt-1 text-sm text-white/75">{greeting()},</p>
-          <h1 className="text-[28px] font-bold tracking-tight lg:text-[34px]">{firstName} 👋</h1>
+          <h1 className="text-[28px] font-bold tracking-tight lg:text-[34px]">{firstName || "Apa kabar?"} 👋</h1>
           <div className="mt-4 space-y-3">
             {!journey.setupDone ? (
               // Sebelum setup selesai: avatar masih "tidur" dan peta berkabut.

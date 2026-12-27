@@ -2,6 +2,7 @@ import "server-only";
 import { getMe } from "./me";
 import { cache } from "react";
 import { isDemoMode } from "./supabase/config";
+import { createPublicClient } from "./supabase/public";
 import { createClient } from "./supabase/server";
 
 export type PlanFeature = {
@@ -102,8 +103,7 @@ export const DEFAULT_FEATURES: PlanFeature[] = [
 
 export const getFeatures = cache(async (): Promise<PlanFeature[]> => {
   if (isDemoMode) return DEFAULT_FEATURES;
-  const supabase = await createClient();
-  const { data, error } = await supabase.from("plan_features").select("*").order("sort");
+  const { data, error } = await createPublicClient().from("plan_features").select("*").order("sort");
   if (error || !data?.length) return DEFAULT_FEATURES;
   // Nama fitur berganti 22 Des 2026 (Ridha). Teks yang sudah tersimpan di tabel ikut disesuaikan saat dibaca.
   // Al-Qur'an: isinya bertambah di 0.60.0, teks bawaan SQL 145 diganti kecuali admin sudah menulis sendiri.
@@ -141,8 +141,9 @@ export const waInboxNumber = (settings: Record<string, unknown>) => {
 export const getSettings = cache(async (): Promise<Record<string, unknown>> => {
   const defaults = { plus_price_monthly: 158000, plus_price_yearly: 1380000, pro_price_monthly: 298000, pro_price_yearly: 2780000, upgrade_contact: "", bank_accounts: "", disc_report_price: 49000, payment_mode: "manual", admin_whatsapp: "", qris_image_url: "", coupon_discount: 50, coupon_discount_other: 10, general_coupon_code: "NEWECLUB", business_address: "Yogyakarta", affiliate_rate: 20, affiliate_hold_days: 7, affiliate_lock_days: 60, affiliate_rate_l2: 5, affiliate_rate_l3: 2, renewal_days: "7,3,1", wa_daily_max: 40, wa_motivation: true, trial_enabled: true, trial_days: 7, trial_min_age: 7, trial_min_active: 7, community_wa_url: COMMUNITY_WA_DEFAULT, google_drive_client_id: "", wa_inbox: false, wa_morning: true, wa_morning_hour: 6, quran_enabled: true };
   if (isDemoMode) return defaults;
-  const supabase = await createClient();
-  const { data } = await supabase.from("app_settings").select("key, value");
+  const { data, error } = await createPublicClient().from("app_settings").select("key, value");
+  // Halaman depan disimpan beberapa menit: jangan sampai menyimpan harga bawaan saat database sedang gagal dibaca.
+  if (error) return { ...defaults, settings_failed: true };
   return { ...defaults, ...Object.fromEntries((data ?? []).map((r) => [r.key, r.value])) };
 });
 

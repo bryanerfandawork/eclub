@@ -45,9 +45,9 @@ export async function updateWhatsApp(_: FormState, formData: FormData): Promise<
     .update({ whatsapp: wa, wa_opt_in: optIn, wa_daily: formData.get("wa_daily") === "on" })
     .eq("id", user.id);
   if (error) return { error: "Gagal menyimpan. Pastikan SQL tahap 9 sudah dijalankan." };
-  if (wa) {
-    const { notifyWelcome } = await import("@/lib/whatsapp");
-    await notifyWelcome(user.id, wa);
+  if (wa && (await askWaCode(supabase, user.id, wa))) {
+    revalidatePath("/profile");
+    return { message: "Nomor tersimpan. Isi 4 angka yang kami kirim ke WhatsApp Anda." };
   }
   revalidatePath("/profile");
   return { message: optIn ? "Notifikasi WhatsApp aktif." : "Pengaturan WhatsApp tersimpan." };
@@ -112,10 +112,24 @@ export async function completeOnboarding(_: FormState, formData: FormData): Prom
   // Asal pendaftar: jawaban "Tahu EClub dari mana?" + cookie UTM (cadangan bila belum tercatat saat daftar).
   const { recordAcquisition } = await import("@/lib/acquisition-server");
   await recordAcquisition(user.id, String(formData.get("heard_from") ?? "") || null);
-  const { notifyWelcome } = await import("@/lib/whatsapp");
-  await notifyWelcome(user.id, wa);
+  const ask = await askWaCode(supabase, user.id, wa);
   revalidatePath("/", "layout");
-  redirect(safeNext(formData.get("next")));
+  // Kode dikirim: isi dulu 4 angkanya (boleh dilewati), baru lanjut.
+  redirect(ask ? "/lengkapi?kode=1" : safeNext(formData.get("next")));
+}
+
+/** Nomor baru atau diganti: kirim kode cek nomor (SQL 152). false = tidak perlu / tidak bisa minta kode, sambutan langsung dikirim. */
+async function askWaCode(supabase: Awaited<ReturnType<typeof createClient>>, uid: string, wa: string): Promise<boolean> {
+  const { sendWaCode, unverifiedWa } = await import("@/lib/wa-verify");
+  if (await unverifiedWa(supabase, uid)) {
+    const r = await sendWaCode(uid, wa);
+    // Baru saja meminta kode (belum 1 menit): kode sebelumnya masih bisa diisi, atau minta lagi sebentar lagi.
+    if (r === "sent" || r === "wait") return true;
+    if (r !== "off") return false;
+  }
+  const { notifyWelcome } = await import("@/lib/whatsapp");
+  await notifyWelcome(uid, wa);
+  return false;
 }
 
 function safeNext(v: FormDataEntryValue | null) {

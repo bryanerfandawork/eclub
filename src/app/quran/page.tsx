@@ -6,6 +6,7 @@ import { Reader } from "@/components/quran/reader";
 import { Toaster } from "@/components/toast";
 import { quranOpen } from "@/lib/quran-server";
 
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Al-Qur'an", robots: { index: false } };
 export const viewport: Viewport = { themeColor: "#8b2220", width: "device-width", initialScale: 1, viewportFit: "cover" };
 

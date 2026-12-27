@@ -1,3 +1,4 @@
+import { panggil, sapa } from "@/lib/greet";
 import { sendFollowupReminders } from "@/lib/followup-server";
 import { sendUnfinishedReminders } from "@/lib/unfinished-server";
 import { sendNoticeReminders } from "@/lib/notice-server";
@@ -9,7 +10,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { sendWa, waConfigured } from "@/lib/whatsapp";
 import { todayJakarta } from "@/lib/format";
 import { motivationOfDay } from "@/lib/motivation";
-import { sendPushToSubs, subsFor } from "@/lib/push";
+import { sendPushToSubs, splitAway, subsFor } from "@/lib/push";
 import { sendDebtReminders } from "@/lib/debt-reminders";
 import { sendLeaderWeekly } from "@/lib/team-weekly";
 import { sendScheduledReports } from "@/lib/team-report-cron";
@@ -75,7 +76,11 @@ export async function GET(request: Request) {
     const morningOn = setting("push_morning") !== false && setting("push_morning") !== "false";
     if (morningOn && !replaced) {
       const title = String(setting("push_morning_title") ?? "") || "Selamat pagi dari EClub ☀️";
-      pushed += await sendPushToSubs(admin, await subsFor(admin, "all"), { title, body: motivationOfDay(today), url: "/today", tag: "morning" });
+      const { active, away } = await splitAway(admin, await subsFor(admin, "all"));
+      pushed += await sendPushToSubs(admin, active, { title, body: motivationOfDay(today), url: "/today", tag: "morning" });
+      // Lebih dari 14 hari tidak membuka EClub: cukup seminggu sekali (Senin), berisi ajakan kembali (28 Des 2026).
+      if (new Date(`${today}T00:00:00Z`).getUTCDay() === 1)
+        pushed += await sendPushToSubs(admin, away, { title: "Mulai lagi pelan-pelan, yuk 🌱", body: "Catatan dan mimpimu masih tersimpan. Buka EClub 1 menit saja hari ini.", url: "/today", tag: "morning" });
     }
   } catch (e) {
     console.error("push cron", e);
@@ -240,12 +245,12 @@ export async function GET(request: Request) {
     if (logs?.length) continue;
     const { data: pr } = await admin.from("profiles").select("full_name, whatsapp").eq("id", o.user_id).maybeSingle();
     if (!pr?.whatsapp) continue;
-    const name = (pr.full_name || "Sahabat").split(" ")[0];
+    const name = panggil(pr.full_name);
     const ok = await sendWa(
       pr.whatsapp,
       autoPay
-        ? `Halo ${name}, pesanan *${o.title}* (Rp${(o.base_amount ?? o.amount).toLocaleString("id-ID")}) masih menunggu pembayaran. Tinggal scan QRIS di sini, aktif otomatis:\n${SITE}/pesanan/${o.id}`
-        : `Halo ${name}, pesanan *${o.title}* (Rp${o.amount.toLocaleString("id-ID")}) masih menunggu pembayaran. Lanjutkan di sini:\n${SITE}/pesanan/${o.id}\n\nSudah bayar? Kirim bukti lewat tombol "Konfirmasi via WhatsApp" di halaman itu.`,
+        ? `${sapa("Halo", name)}, pesanan *${o.title}* (Rp${(o.base_amount ?? o.amount).toLocaleString("id-ID")}) masih menunggu pembayaran. Tinggal scan QRIS di sini, aktif otomatis:\n${SITE}/pesanan/${o.id}`
+        : `${sapa("Halo", name)}, pesanan *${o.title}* (Rp${o.amount.toLocaleString("id-ID")}) masih menunggu pembayaran. Lanjutkan di sini:\n${SITE}/pesanan/${o.id}\n\nSudah bayar? Kirim bukti lewat tombol "Konfirmasi via WhatsApp" di halaman itu.`,
     );
     await admin.from("notification_log").insert({ user_id: o.user_id, kind: "order_reminder", status: ok ? "sent" : "failed" });
     reminded.add(o.user_id);
@@ -264,7 +269,7 @@ export async function GET(request: Request) {
     const kind = `birthday_${today.slice(0, 4)}`;
     const { data: logs } = await admin.from("notification_log").select("id").eq("user_id", u.id).eq("kind", kind).limit(1);
     if (logs?.length) continue;
-    const name = (u.full_name || "Sahabat").split(" ")[0];
+    const name = panggil(u.full_name);
     // Kode pribadi ulang tahun (SQL 083): diskon tambahan di atas kupon, khusus paket tahunan. Error = SQL belum dijalankan.
     const extra = Math.min(90, Math.max(0, Number(setting("birthday_discount") ?? 40)));
     const gift = extra > 0 ? await admin.rpc("birthday_code_for", { p_user: u.id }).then((r) => (r.error ? null : (r.data as { code?: string; valid_until?: string } | null)), () => null) : null;
@@ -276,7 +281,7 @@ export async function GET(request: Request) {
       const until = gift.valid_until ? new Date(gift.valid_until).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Jakarta" }) : "";
       giftText = `\n\n🎁 Hadiah ulang tahun: diskon tambahan ${extra}% untuk EClub Plus / Pro AI tahunan. Plus tahunan dari ~Rp${list.toLocaleString("id-ID")}~ jadi *Rp${after.toLocaleString("id-ID")}*.\nKode: *${gift.code}*${until ? ` (berlaku sampai ${until})` : ""}`;
     }
-    const ok = await sendWa(u.whatsapp as string, `Selamat ulang tahun, ${name}! 🎂🎉\n\nSemoga tahun ini penuh kebaikan, sehat, dan satu per satu mimpi Anda terwujud. Tim EClub bangga berjalan bersama Anda.${giftText}${promo ? `\n\n🎁 ${promo}` : ""}\n\n${SITE}/today`);
+    const ok = await sendWa(u.whatsapp as string, `${sapa("Selamat ulang tahun", name, ", ")}! 🎂🎉\n\nSemoga tahun ini penuh kebaikan, sehat, dan satu per satu mimpi Anda terwujud. Tim EClub bangga berjalan bersama Anda.${giftText}${promo ? `\n\n🎁 ${promo}` : ""}\n\n${SITE}/today`);
     await admin.from("notification_log").insert({ user_id: u.id, kind, status: ok ? "sent" : "failed" });
     if (ok) sent++;
     await new Promise((r) => setTimeout(r, 700));
@@ -306,9 +311,9 @@ export async function GET(request: Request) {
     const kind = (e.trial ? "trial_" : e.tier === "pro" ? "pro_" : "") + (days < 0 ? "renew_ended" : `renew_${days}`);
     const { data: logs } = await admin.from("notification_log").select("id").eq("user_id", u.id).eq("kind", kind).gte("created_at", new Date(Date.now() - 5 * 86_400_000).toISOString()).limit(1);
     if (logs?.length) continue;
-    const name = (u.full_name || "Sahabat").split(" ")[0];
+    const name = panggil(u.full_name);
     const m = subMessage(e, days, { coupon, retentionMonths });
-    const ok = await sendWa(u.whatsapp as string, `Halo ${name} 👋\n\n*${m.title}*\n${m.body}\n\n${m.cta}:\n${SITE}${m.url}`);
+    const ok = await sendWa(u.whatsapp as string, `${sapa("Halo", name)} 👋\n\n*${m.title}*\n${m.body}\n\n${m.cta}:\n${SITE}${m.url}`);
     await admin.from("notification_log").insert({ user_id: u.id, kind, status: ok ? "sent" : "failed" });
     if (ok) sent++;
     await new Promise((r) => setTimeout(r, 700));
@@ -339,7 +344,7 @@ export async function GET(request: Request) {
     await admin.from("mentoring_bookings").update({ reminded: true }).eq("id", b.id);
     if (!pr?.whatsapp) continue;
     const s = b.mentoring_slots;
-    const ok = await sendWa(pr.whatsapp, `Halo ${(pr.full_name || "Sahabat").split(" ")[0]}, pengingat sesi mentoring dengan *${s.mentor}* ${jamWib(s.starts_at)} 🗓️\n${s.meet_link ? `Link: ${s.meet_link}` : `Detail: ${SITE}/mentoring`}\n\nSiapkan 1 masalah utama yang ingin dibahas ya.`);
+    const ok = await sendWa(pr.whatsapp, `${sapa("Halo", pr.full_name)}, pengingat sesi mentoring dengan *${s.mentor}* ${jamWib(s.starts_at)} 🗓️\n${s.meet_link ? `Link: ${s.meet_link}` : `Detail: ${SITE}/mentoring`}\n\nSiapkan 1 masalah utama yang ingin dibahas ya.`);
     await admin.from("notification_log").insert({ user_id: b.user_id, kind: "mentoring_reminder", status: ok ? "sent" : "failed" });
     if (ok) sent++;
     await new Promise((r) => setTimeout(r, 700));
@@ -369,7 +374,7 @@ export async function GET(request: Request) {
       if (wa(54)) {
         const { data: pr } = await admin.from("profiles").select("full_name, whatsapp").eq("id", uid).maybeSingle();
         if (pr?.whatsapp) {
-          ok = await sendWa(pr.whatsapp, `Halo ${(pr.full_name || "Sahabat").split(" ")[0]}, *${e.title}* ${when}, ${jamWib(e.starts_at)} 🎤\n${e.meet_link && h === 0 ? `Link: ${e.meet_link}` : `Detail: ${SITE}/event`}`);
+          ok = await sendWa(pr.whatsapp, `${sapa("Halo", pr.full_name)}, *${e.title}* ${when}, ${jamWib(e.starts_at)} 🎤\n${e.meet_link && h === 0 ? `Link: ${e.meet_link}` : `Detail: ${SITE}/event`}`);
           if (ok) sent++;
           await new Promise((res) => setTimeout(res, 700));
         }

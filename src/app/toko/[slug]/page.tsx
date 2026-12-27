@@ -8,7 +8,7 @@ import { getMe } from "@/lib/me";
 import { regencyName } from "@/lib/regions";
 import { createClient } from "@/lib/supabase/server";
 import { isDemoMode } from "@/lib/supabase/config";
-import { categoryInfo, discFor, maxDisc, pctLabel, themeOf } from "@/lib/shop";
+import { categoryInfo, discFor, maxDisc, pctLabel, themeOf, withOrderMax } from "@/lib/shop";
 import { SITE } from "@/lib/share";
 import { orderTasksReady } from "@/lib/order-task-server";
 import { ShopFront } from "./shop-front";
@@ -158,7 +158,7 @@ export default async function TokoPublic({ params, searchParams }: { params: Pro
 
         <ShopFront
           shop={{ id: shop.id, slug: shop.slug, name: shop.name, whatsapp: shop.whatsapp, accent: t.a, published: shop.published }}
-          products={products.filter((p) => p.available)}
+          products={products.filter((p) => p.available).map((p) => withOrderMax(p, shop.sell_empty))}
           disc={myDisc}
           tier={tier}
           buyer={{ name: me.row?.full_name ?? "", wa: me.row?.whatsapp ?? "" }}

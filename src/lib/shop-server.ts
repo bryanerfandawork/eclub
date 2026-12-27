@@ -4,6 +4,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { getMe } from "./me";
 import { isOnline, type Shop, type ShopCustomer, type ShopOrder, type ShopProduct, type StockMove } from "./shop";
 import { groupProducts } from "./variants";
@@ -95,7 +96,7 @@ export async function getShopBySlug(slug: string): Promise<{ shop: Shop; product
 /** Etalase yang tampil untuk umum (terbit + pemilik masih Plus). */
 export async function listShops(opts: { q?: string; category?: string; limit?: number } = {}): Promise<Shop[]> {
   if (isDemoMode) return [];
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   let q = supabase.from("shops").select("*").eq("published", true).order("updated_at", { ascending: false }).limit(opts.limit ?? 60);
   if (opts.category) q = q.eq("category", opts.category);
   if (opts.q) q = q.or(`name.ilike.%${opts.q.replace(/[%,()]/g, " ")}%,tagline.ilike.%${opts.q.replace(/[%,()]/g, " ")}%`);
@@ -107,7 +108,7 @@ export async function listShops(opts: { q?: string; category?: string; limit?: n
 /** Produk dari etalase-etalase yang tampil. */
 export async function listProducts(shopIds: string[], opts: { q?: string; limit?: number } = {}): Promise<ShopProduct[]> {
   if (isDemoMode || !shopIds.length) return [];
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const run = (table: string, roots: boolean) => {
     let q = supabase.from(table).select("*").in("shop_id", shopIds).eq("available", true).order("featured", { ascending: false }).order("created_at", { ascending: false }).limit(opts.limit ?? 48);
     if (roots) q = q.is("parent_id", null);

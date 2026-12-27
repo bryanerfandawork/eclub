@@ -1,3 +1,4 @@
+import { panggil, sapa } from "./greet";
 import { payAutoFor } from "@/lib/payments/mutasiku";
 import "server-only";
 import { subState, subUntilText, type SubRow } from "./sub";
@@ -63,7 +64,7 @@ export async function emailOrder(orderId: string, kind: "created" | "paid" | "ca
     const [{ data: u }, { data: prof }] = await Promise.all([admin.auth.admin.getUserById(o.user_id), admin.from("profiles").select("full_name, plan, plan_expires_at, pro_until, trial_ends_at").eq("id", o.user_id).maybeSingle()]);
     const to = u?.user?.email;
     if (!to) return;
-    const name = esc(((prof?.full_name as string) || "Sahabat").split(" ")[0]);
+    const name = esc(panggil(prof?.full_name as string | null));
     const code = String(o.id).slice(0, 8).toUpperCase();
     const link = `${SITE()}/pesanan/${o.id}`;
     const auto = await payAutoFor(admin);
@@ -78,7 +79,7 @@ export async function emailOrder(orderId: string, kind: "created" | "paid" | "ca
         layout(
           "Pesanan Anda sudah dibuat",
           `Total bayar ${idr(total)}. Selesaikan sebelum ${until} WIB.`,
-          p(`Halo ${name}, terima kasih! Pesanan Anda sudah kami catat.`) +
+          p(`${sapa("Halo", name)}, terima kasih! Pesanan Anda sudah kami catat.`) +
             table +
             (auto
               ? p(`Buka halaman pembayaran, lalu scan QRIS-nya dengan aplikasi bank atau e-wallet apa pun. Paket aktif <b>otomatis dalam hitungan detik</b>, tanpa perlu kirim bukti.`)
@@ -91,13 +92,13 @@ export async function emailOrder(orderId: string, kind: "created" | "paid" | "ca
       ok = await sendEmail(
         to,
         `Pembayaran diterima: ${o.title}`,
-        layout("Pembayaran diterima ✅", `${o.title} sudah aktif.`, p(`Halo ${name}, pembayaran Anda sudah kami terima dan aksesnya sudah aktif. Terima kasih sudah bertumbuh bersama EClub!`) + (until ? p(`<b>${until}.</b>`) : "") + table, { href: `${SITE()}/dashboard`, label: "Buka EClub" }),
+        layout("Pembayaran diterima ✅", `${o.title} sudah aktif.`, p(`${sapa("Halo", name)}, pembayaran Anda sudah kami terima dan aksesnya sudah aktif. Terima kasih sudah bertumbuh bersama EClub!`) + (until ? p(`<b>${until}.</b>`) : "") + table, { href: `${SITE()}/dashboard`, label: "Buka EClub" }),
       );
     } else {
       ok = await sendEmail(
         to,
         `Pesanan dibatalkan: ${o.title}`,
-        layout("Pesanan dibatalkan", `Pesanan ${code} dibatalkan.`, p(`Halo ${name}, pesanan berikut dibatalkan. Jika Anda sudah terlanjur membayar atau merasa ini keliru, hubungi admin EClub lewat WhatsApp.`) + table),
+        layout("Pesanan dibatalkan", `Pesanan ${code} dibatalkan.`, p(`${sapa("Halo", name)}, pesanan berikut dibatalkan. Jika Anda sudah terlanjur membayar atau merasa ini keliru, hubungi admin EClub lewat WhatsApp.`) + table),
       );
     }
     await admin.from("notification_log").insert({ user_id: o.user_id, kind: `email_order_${kind}`, status: ok ? "sent" : "failed" });

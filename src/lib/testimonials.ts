@@ -1,4 +1,5 @@
 import { isDemoMode } from "@/lib/supabase/config";
+import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 
 export type Testimonial = {
@@ -14,7 +15,7 @@ export type Testimonial = {
 /** Testimoni yang ditampilkan (RLS: publik hanya melihat yang published). */
 export async function listTestimonials(onlyPublished = true): Promise<Testimonial[]> {
   if (isDemoMode) return [];
-  const supabase = await createClient();
+  const supabase = onlyPublished ? createPublicClient() : await createClient();
   let q = supabase.from("testimonials").select("id,name,role,quote,photo_url,published,sort").order("sort").order("created_at");
   if (onlyPublished) q = q.eq("published", true);
   const { data } = await q;

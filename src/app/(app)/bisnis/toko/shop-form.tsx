@@ -188,6 +188,20 @@ export function ShopForm({ shop, isNew, pockets, dreams, defaults, ai = "off" }:
         )}
       </section>
 
+      {/* SQL 152: sebelum dijalankan, pilihannya belum tampil. */}
+      {shop?.sell_empty !== undefined && (
+        <section className="card p-5 lg:p-6">
+          <input type="hidden" name="sell_empty_field" value="1" />
+          <label className="flex cursor-pointer items-start gap-3">
+            <input type="checkbox" name="sell_empty" defaultChecked={shop.sell_empty} className="mt-1 h-5 w-5 accent-brand" />
+            <span>
+              <span className="block font-bold text-heading">Tetap terima pesanan saat stok habis</span>
+              <span className="text-sm text-muted">Untuk barang yang bisa dibuat dulu. Kalau tidak dicentang, barang habis tampil &quot;Habis&quot; dan tidak bisa dipesan.</span>
+            </span>
+          </label>
+        </section>
+      )}
+
       <section className="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center lg:p-6">
         <label className="flex flex-1 cursor-pointer items-start gap-3">
           <input type="checkbox" name="published" defaultChecked={shop ? shop.published : true} className="mt-1 h-5 w-5 accent-brand" />

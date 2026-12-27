@@ -13,8 +13,8 @@ import { ItemNote } from "@/components/shop/item-note";
 import { TIER_LABEL, orderWaText, partsText, pctLabel, priceAfter, qtyLabel, type ShopProduct } from "@/lib/shop";
 
 type ShopInfo = { id: string; slug: string; name: string; whatsapp: string | null; accent: string; published: boolean };
-/** Sisa paket yang masih bisa dipesan. Produk biasa tidak dibatasi (penjual bisa menerima pesanan lebih dulu). */
-const maxOf = (p: ShopProduct) => (isBundle(p) && p.track_stock ? Number(p.stock ?? 0) : 999);
+/** Jumlah terbanyak yang bisa dipesan, dihitung di halaman (withOrderMax, lib/shop.ts). */
+const maxOf = (p: ShopProduct) => p.order_max ?? 999;
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
 
 export function ShopFront({ shop, products, disc, tier, buyer, isOwner, closed, itemNote }: { shop: ShopInfo; products: ShopProduct[]; disc: number; tier: string | null; buyer: { name: string; wa: string }; isOwner: boolean; /** Pesan bila toko sedang tutup (SQL 133). */ closed?: string | null; /** SQL 144: catatan per barang. */ itemNote?: boolean }) {
@@ -99,10 +99,10 @@ export function ShopFront({ shop, products, disc, tier, buyer, isOwner, closed, 
                 badge={disc > 0 ? <span className="absolute left-2 top-2 rounded-full bg-success px-2 py-0.5 text-[10px] font-bold text-white">Member -{pctLabel(disc)}</span> : p.featured ? <span className="absolute left-2 top-2 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold text-heading">Unggulan</span> : null}
                 info={saving > 0 ? <b className="text-success">Paket hemat {rp(saving)}</b> : p.parts?.length ? `Isi: ${partsText(p.parts)}` : p.has_variants ? `${kids.length} pilihan` : null}
                 footer={
-                  p.has_variants ? (
-                    <button type="button" onClick={() => setView(p)} className={`${btn} text-white`} style={{ background: shop.accent }}><span className="truncate">{picked ? `${picked} dipilih` : `Pilih ${varian.toLowerCase()}`}</span></button>
-                  ) : sold ? (
+                  sold ? (
                     <button type="button" disabled className={`${btn} bg-paper text-muted`}>Habis</button>
+                  ) : p.has_variants ? (
+                    <button type="button" onClick={() => setView(p)} className={`${btn} text-white`} style={{ background: shop.accent }}><span className="truncate">{picked ? `${picked} dipilih` : `Pilih ${varian.toLowerCase()}`}</span></button>
                   ) : cart[p.id] ? (
                     <div className="flex h-10 items-center justify-between rounded-xl border border-line">
                       <button type="button" onClick={() => add(p.id, -1)} className="grid h-9 w-9 place-items-center" aria-label="Kurangi"><Minus className="h-4 w-4" /></button>
@@ -172,8 +172,9 @@ function ProductSheet({ p, disc, accent, qtyOf, onAdd, onClose, onCheckout }: { 
               {p.track_stock && <p className={`mt-2 text-xs ${qtyMax > 0 ? "text-muted" : "font-bold text-danger"}`}>{qtyMax > 0 ? `Sisa ${qtyLabel(qtyMax)} paket` : "Paket sedang habis"}</p>}
             </div>
           )}
+          {!p.parts?.length && p.order_max !== undefined && !p.has_variants && qtyMax <= 5 && <p className={`mt-3 text-sm ${qtyMax > 0 ? "text-muted" : "font-bold text-danger"}`}>{qtyMax > 0 ? `Sisa ${qtyLabel(qtyMax)}` : "Sedang habis"}</p>}
           {p.description && <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-ink">{p.description}</p>}
-          {p.has_variants && <div className="mt-5"><VariantPicker product={p} strict accent={accent} qtyOf={qtyOf} priceOf={(v) => priceAfter(v.price, disc)} onAdd={(v, n) => onAdd(v.id, n)} /></div>}
+          {p.has_variants && <div className="mt-5"><VariantPicker product={p} strict={(p.variants ?? []).some((v) => v.order_max !== undefined)} accent={accent} qtyOf={qtyOf} priceOf={(v) => priceAfter(v.price, disc)} onAdd={(v, n) => onAdd(v.id, n)} /></div>}
           <div className="mt-5 flex items-center gap-3">
             {!p.has_variants && <div className="flex items-center rounded-full border border-line">
               <button type="button" onClick={() => onAdd(p.id, -1)} disabled={!qty} className="grid h-11 w-11 place-items-center disabled:opacity-30"><Minus className="h-4 w-4" /></button>

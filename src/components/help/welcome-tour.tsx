@@ -34,7 +34,7 @@ const STEPS: Step[] = [
   {
     title: "Selamat datang di EClub! 🎉",
     body: ({ name }) =>
-      `Halo ${name}! Aku Salsa, asisten bantuan EClub. EClub adalah tempatmu bertumbuh: mimpi ditulis, dihitung, lalu dipecah jadi langkah kecil setiap hari. Yuk aku antar keliling sebentar, cuma 1 menit.`,
+      `${name ? `Halo ${name}` : "Halo"}! Aku Salsa, asisten bantuan EClub. EClub adalah tempatmu bertumbuh: mimpi ditulis, dihitung, lalu dipecah jadi langkah kecil setiap hari. Yuk aku antar keliling sebentar, cuma 1 menit.`,
   },
   {
     targets: ["/today"],
@@ -146,7 +146,7 @@ export function WelcomeTour({ auto, lite, name }: { auto: boolean; lite: boolean
   const [rect, setRect] = useState<DOMRect | null>(null);
   const [via, setVia] = useState("");
   const [dir, setDir] = useState(1);
-  const first = name.split(" ")[0] || "Sahabat";
+  const first = name === "Sahabat EClub" ? "" : name.trim().split(/\s+/)[0];
 
   const close = useCallback(() => {
     setStep(null);

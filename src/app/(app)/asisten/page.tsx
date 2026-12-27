@@ -1,3 +1,4 @@
+import { panggil } from "@/lib/greet";
 import { Sparkles } from "lucide-react";
 import { AsistenChat } from "@/components/ai/asisten-chat";
 import { ProPitch } from "@/components/ai/pro-pitch";
@@ -50,7 +51,7 @@ export default async function AsistenPage({ searchParams }: { searchParams: Prom
           <p className="text-xs text-muted">Teman cerita · pencatat · coach</p>
         </div>
       </div>
-      <AsistenChat firstName={(profile.full_name || "Sahabat").split(" ")[0]} dreams={active} initialQ={sp.q?.slice(0, 500)} initialMode={mode} />
+      <AsistenChat firstName={panggil(profile.full_name)} dreams={active} initialQ={sp.q?.slice(0, 500)} initialMode={mode} />
       <QuickAdd defaultWallet="personal" custom={await getCustomCats()} pockets={fin.pockets} books={fin.books} plus teaser={assistantConfig(settings).teaser} fab={false} dreams={active} />
     </>
   );

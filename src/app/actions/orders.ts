@@ -56,6 +56,11 @@ export async function saveOrderWa(_: FormState, formData: FormData): Promise<For
   const { error } = await supabase.from("profiles").update({ whatsapp: wa }).eq("id", user.id);
   if (error) return { error: "Gagal menyimpan. Pastikan SQL tahap 9 sudah dijalankan." };
   const orderId = String(formData.get("order_id") ?? "");
+  const { sendWaCode, unverifiedWa } = await import("@/lib/wa-verify");
+  if ((await unverifiedWa(supabase, user.id)) && (await sendWaCode(user.id, wa)) !== "off") {
+    revalidatePath(`/pesanan/${orderId}`);
+    return { message: "Nomor tersimpan. Isi 4 angka yang kami kirim ke WhatsApp Anda." };
+  }
   if (orderId) await notifyOrderCreated(orderId, false);
   revalidatePath(`/pesanan/${orderId}`);
   return { message: "Nomor tersimpan. Info pembayaran sudah dikirim ke WhatsApp Anda." };

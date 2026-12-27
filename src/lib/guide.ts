@@ -47,7 +47,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "daftar-akun", section: "mulai", title: "Daftar & lengkapi akun", plan: "free", href: "/profile",
     summary: "Daftar gratis pakai email atau akun Google, lalu lengkapi data diri sekali saja.",
-    steps: ["Buka eclub.co.id/daftar, isi nama, email, kata sandi. Atau tekan tombol Google.", "Buka email dari EClub, tekan tautan konfirmasi.", "Pilih username (sudah terisi otomatis, boleh diganti). Dipakai teman untuk mengajak Anda ke Aktivitas, Linimasa, dan Mimpi Bersama.", "Isi nomor WhatsApp, tanggal lahir, provinsi & kota.", "Ubah data kapan saja di Profil."],
+    steps: ["Buka eclub.co.id/daftar, isi nama, email, kata sandi. Atau tekan tombol Google.", "Buka email dari EClub, tekan tautan konfirmasi.", "Pilih username (sudah terisi otomatis, boleh diganti). Dipakai teman untuk mengajak Anda ke Aktivitas, Linimasa, dan Mimpi Bersama.", "Isi nomor WhatsApp, tanggal lahir, provinsi & kota.", "Buka WhatsApp, lalu tulis 4 angka yang kami kirim. Belum masuk? Tekan Kirim ulang kode, atau Nanti saja.", "Ubah data kapan saja di Profil."],
     tip: "Di halaman Daftar, Masuk, Lupa kata sandi, formulir kolaborasi, dan pesanan toko ada pengecekan anti robot otomatis. Biasanya tidak perlu diklik. Kalau muncul kotak centang, centang saja lalu lanjutkan.",
     kw: "register daftar akun baru username nama pengguna email konfirmasi verifikasi google login masuk robot captcha centang keamanan",
   },
@@ -68,7 +68,7 @@ export const GUIDE: GuideArticle[] = [
     id: "notifikasi", section: "mulai", title: "Nyalakan notifikasi HP", plan: "free", href: "/profile#notifikasi",
     summary: "Notifikasi = teman pengingat: semangat pagi, pengingat rencana jam 19.00, tugas tim, acara, tagihan.",
     steps: ["Saat diminta, tekan Izinkan.", "Android terlanjur diblokir: ikon di kiri alamat situs › Notifikasi › Izinkan, lalu tekan Sudah saya izinkan.", "iPhone: pasang dulu ke layar utama, buka dari ikonnya, lalu izinkan.", "Mau menyalakan nanti? Profil › Notifikasi HP.", "Ada yang mengganggu? Profil › Pilih notifikasi, lalu matikan jenisnya: semangat pagi, pengingat malam, tantangan, Aktivitas & tim, acara, tagihan, Bisnisku, promo, atau Ikhtiar Langit. Berlaku di semua HP Anda dan gratis."],
-    tip: "Yang dimatikan hanya notifikasi HP dan pop-up. Kabar tugas tetap ada di lonceng. Pembayaran, langganan, dan data yang akan dihapus selalu dikabari.",
+    tip: "Yang dimatikan hanya notifikasi HP dan pop-up. Kabar tugas tetap ada di lonceng. Pembayaran, langganan, dan data yang akan dihapus selalu dikabari. Lama tidak membuka EClub? Semangat pagi cukup datang seminggu sekali.",
     kw: "matikan nonaktifkan mengganggu berisik pilih atur jenis notif pemberitahuan pengingat reminder blokir izin push tidak muncul bunyi",
   },
   {
@@ -634,8 +634,8 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "etalase-kartu", section: "bisnis", title: "Etalase & Kartu Member", plan: "mix", href: "/kartu",
     summary: "Jualan ke sesama member EClub, dan belanja dengan harga member.",
-    steps: ["Penjual (Plus): Pengaturan toko › Tayangkan etalase. Bagikan link toko dari Bisnisku › Ringkasan. Tandai produk Unggulan supaya tampil menonjol.", "Memesan: buka toko, pilih ukuran bila ada, tekan Pesan. Permintaan khusus ditulis di catatan per barang.", "Pembeli: Profil › Kartu Member, tunjukkan QR ke kasir.", "Belanja online: ketik nomor member di kolom kode diskon.", "Etalase EClub › Buka sekarang untuk melihat usaha yang sedang buka."],
-    kw: "etalase marketplace kartu member diskon qr",
+    steps: ["Penjual (Plus): Pengaturan toko › Tayangkan etalase. Bagikan link toko dari Bisnisku › Ringkasan. Tandai produk Unggulan supaya tampil menonjol.", "Memesan: buka toko, pilih ukuran bila ada, tekan Pesan. Permintaan khusus ditulis di catatan per barang.", "Barang yang stoknya 0 tampil Habis dan tidak bisa dipesan. Barang Anda dibuat sesuai pesanan? Pengaturan toko › centang Tetap terima pesanan saat stok habis.", "Pembeli: Profil › Kartu Member, tunjukkan QR ke kasir.", "Belanja online: ketik nomor member di kolom kode diskon.", "Etalase EClub › Buka sekarang untuk melihat usaha yang sedang buka."],
+    kw: "etalase marketplace kartu member diskon qr stok habis kosong preorder po",
   },
   // ---------- Diri ----------
   {
@@ -674,7 +674,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "asisten-wa", section: "pro", title: "Asisten WhatsApp", plan: "pro", href: "/panduan-wa",
     summary: "Catat dan cek rencana lewat chat WhatsApp, plus ringkasan pagi.",
-    steps: ["Pastikan nomor WA tersimpan di Profil.", "Simpan nomor EClub di kontak.", "Awali pesan dengan: catat, rencana, selesai, centang, syukur, ingatkan, nihil, atau menu.", "Contoh: catat jualan 350rb, bensin 20rb. Selesai 1 3. Ingatkan internet tiap tanggal 5 350rb.", "Tidak ada transaksi hari ini? Kirim nihil.", "Ringkasan pagi berisi acara, rencana, tugas, tantangan, dan pengingat. Tidak mau menerimanya? Balas stop pagi. Mau lagi? Balas mulai pagi."],
+    steps: ["Pastikan nomor WA tersimpan di Profil.", "Simpan nomor EClub di kontak.", "Uang cukup ditulis apa adanya: jualan 350rb, bensin 20rb.", "Yang lain diawali kata: rencana, selesai, centang, syukur, ingatkan, nihil, atau menu.", "Contoh: Selesai 1 3. Ingatkan internet tiap tanggal 5 350rb.", "Tidak ada transaksi hari ini? Kirim nihil.", "Ringkasan pagi berisi acara, rencana, tugas, tantangan, dan pengingat. Tidak mau menerimanya? Balas stop pagi. Mau lagi? Balas mulai pagi."],
     kw: "whatsapp wa chat bot catat lewat wa ringkasan pagi stop pagi mulai pagi nihil ingatkan",
   },
   {
@@ -712,8 +712,8 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "profil-sandi", section: "akun", title: "Ubah profil, nomor WhatsApp & kata sandi", plan: "free", href: "/profile",
     summary: "Data diri, nomor WhatsApp, notifikasi, dan kata sandi diatur di Profil.",
-    steps: ["Tekan Profil.", "Ubah nama, WhatsApp, kota, lalu Simpan.", "Lupa kata sandi? Buka eclub.co.id/lupa-sandi, isi email, lalu buka tautan di email."],
-    kw: "password sandi lupa ganti ubah email nama nomor whatsapp hp profil akun keluar logout",
+    steps: ["Tekan Profil.", "Ubah nama, WhatsApp, kota, lalu Simpan.", "Nomor WhatsApp baru? Tulis 4 angka yang dikirim ke nomor itu. Sebelum dicek, EClub belum mengirim pesan ke sana.", "Lupa kata sandi? Buka eclub.co.id/lupa-sandi, isi email, lalu buka tautan di email."],
+    kw: "kode otp 4 angka verifikasi nomor password sandi lupa ganti ubah email nama nomor whatsapp hp profil akun keluar logout",
   },
   {
     id: "backup", section: "akun", title: "Backup & Restore ke Google Drive", plan: "mix", href: "/backup",

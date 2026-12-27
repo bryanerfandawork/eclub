@@ -74,7 +74,7 @@ export function StartDay({
         <p className="text-[11px] font-bold tracking-widest text-gold uppercase">
           {theme.emoji} {theme.title}
         </p>
-        <h2 className="mt-1 text-2xl font-extrabold">{greet}, {first}!</h2>
+        <h2 className="mt-1 text-2xl font-extrabold">{first ? `${greet}, ${first}` : greet}!</h2>
         <p className="mt-1 text-sm text-white/80">{theme.line}</p>
 
         <div className="mt-3 flex items-end justify-center gap-4">

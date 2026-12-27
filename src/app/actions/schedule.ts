@@ -78,6 +78,7 @@ export async function adminDeleteSlot(formData: FormData) {
   const supabase = await createClient();
   await supabase.from("mentoring_slots").delete().eq("id", String(formData.get("id")));
   revalidatePath("/admin/jadwal");
+  revalidatePath("/");
 }
 
 export async function adminSaveEvent(_: FormState, formData: FormData): Promise<FormState> {
