@@ -23,7 +23,7 @@ export async function TeamCard({ variant = "home" }: { variant?: "home" | "compa
         </span>
         <span className="min-w-0 flex-1 text-sm">
           <b className="block text-heading">Punya kegiatan bersama?</b>
-          <span className="text-muted">Buat aktivitas untuk usaha, project, kuliah, komunitas, atau pengajian. Susun bagian dan tugas, pantau progresnya.</span>
+          <span className="text-muted">Buat aktivitas untuk usaha, project, kuliah, komunitas, atau keluarga. Susun bagian dan tugas, pantau progresnya.</span>
         </span>
         <ArrowRight className="h-5 w-5 shrink-0 text-brand" />
       </Link>

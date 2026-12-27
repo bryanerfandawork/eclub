@@ -126,6 +126,6 @@ export const getSaran = cache(async (): Promise<SaranSumber[]> => {
 /** Yang dibutuhkan kartu saran di halaman lain. */
 export const getHajatCtx = cache(async () => {
   const [faith, items, limit, ik] = await Promise.all([getFaith(), getAmalanItems(), getAmalanLimit(), getIkhtiar()]);
-  return { faith: faith ?? ("islam" as const), ready: !!items, mine: (items ?? []).map((i) => i.set_key), left: limit === null ? null : Math.max(0, limit - (items?.length ?? 0)), own: ownIn(faith, ik.own) };
+  return { faith: faith ?? ("islam" as const), /** false = belum memilih agama: kartu saran meminta memilih dulu. */ chosen: !!faith, ready: !!items, mine: (items ?? []).map((i) => i.set_key), left: limit === null ? null : Math.max(0, limit - (items?.length ?? 0)), own: ownIn(faith, ik.own) };
 });
 export type HajatCtx = Awaited<ReturnType<typeof getHajatCtx>>;

@@ -54,6 +54,10 @@ export const STICKER_PACKS: StickerPack[] = [
   { key: "hati", label: "Hati & ibadah", free: false, items: ["🕌", "🤲", "📿", "💖", "🕊️", "💌", "🫶", "🌟", "💝", "🙏", "📖", "🌙"] },
 ];
 
+/** Stiker yang khas satu agama hanya ditawarkan kepada yang memilihnya. Yang sudah ditempel tetap tampil. */
+const ISLAMI = new Set(["Bismillah", "Alhamdulillah", "🕌"]);
+export const stickerPacks = (islam: boolean): StickerPack[] => (islam ? STICKER_PACKS : STICKER_PACKS.map((p) => ({ ...p, items: p.items.filter((x) => !ISLAMI.has(x)) })));
+
 /** Stiker kata dari AI (Pro AI) disimpan dengan awalan ini. */
 export const AI_WORD = "kata:";
 

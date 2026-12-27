@@ -3,13 +3,14 @@ import { ChevronLeft } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { DreamForm } from "./dream-form";
 import { getDreams } from "@/lib/data";
+import { getFaith } from "@/lib/ikhtiar-server";
 import { getLimit } from "@/lib/plans";
 import { isEmergency } from "@/lib/types";
 
 export const metadata = { title: "Mimpi baru" };
 
 export default async function NewDreamPage() {
-  const [dreams, limit] = await Promise.all([getDreams(), getLimit("dreams")]);
+  const [dreams, limit, faith] = await Promise.all([getDreams(), getLimit("dreams"), getFaith()]);
   const full = limit != null && dreams.filter((d) => !isEmergency(d)).length >= limit;
   return (
     <>
@@ -25,7 +26,7 @@ export default async function NewDreamPage() {
           <Link href="/paket" className="btn-gold mt-5">Lihat EClub Plus</Link>
         </div>
       ) : (
-        <DreamForm />
+        <DreamForm faith={faith} />
       )}
     </>
   );

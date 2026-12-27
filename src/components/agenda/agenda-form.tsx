@@ -55,7 +55,7 @@ export function AgendaForm({ init = {}, workspaces, dreams, me, today, left }: {
       {init.task_id && <input type="hidden" name="task_id" value={init.task_id} />}
       <label className="block">
         <span className="text-xs font-semibold text-heading">Nama acara *</span>
-        <input name="title" className="input" defaultValue={init.title} placeholder="mis. Rapat bulanan, Kajian Ahad pagi, Ketemu klien" maxLength={120} required />
+        <input name="title" className="input" defaultValue={init.title} placeholder="mis. Rapat bulanan, Kelas Minggu pagi, Ketemu klien" maxLength={120} required />
       </label>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         <label className="col-span-2 block sm:col-span-1">

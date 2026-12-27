@@ -229,7 +229,7 @@ export default async function WorkspacePage({
         <section className="mb-5 flex items-center gap-3 overflow-x-auto rounded-2xl border border-line bg-card px-4 py-3 text-sm">
           <span className="shrink-0 font-bold text-heading">🗓️ Acara</span>
           {agNext.length === 0 ? (
-            <span className="min-w-0 flex-1 truncate text-muted">Belum ada acara (rapat, kunjungan, kajian)</span>
+            <span className="min-w-0 flex-1 truncate text-muted">Belum ada acara (rapat, kunjungan, pelatihan)</span>
           ) : (
             <span className="flex min-w-0 flex-1 gap-2">
               {agNext.slice(0, 3).map((a) => (

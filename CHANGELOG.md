@@ -5,6 +5,14 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.67.0 - 2026-12-27
+- Personalisasi dan pilihan notifikasi (Ridha, SQL `150_pilihan_notifikasi.sql`). Sebab: pop-up pagi/sore Ikhtiar Langit tampil ke semua akun, dan "belum memilih agama" dianggap Islam.
+- Pop-up pagi/sore hanya untuk yang memakai Ikhtiar Langit 14 hari terakhir. Bisa dimatikan dari pop-up.
+- `/profile/notifikasi`: nyala/mati per jenis, semua paket. Disaring di satu tempat, `sendPushToSubs` (`src/lib/notif-kinds.ts`).
+- Belum memilih agama = ditanya dulu (`FaithPick`) di Ikhtiar Langit dan kartu saran, bukan langsung Islam. Contoh mimpi, tantangan ibadah, stiker, jenis aktivitas, pembagian laba, dan halaman Plus ikut menyesuaikan.
+- Afirmasi memakai jenis kelamin Profil, bukan avatar. Toko Avatar menyaring peci, koko, dan bros; semua barang tetap bisa dibuka.
+- iPhone: kolom isian 16px supaya Safari tidak memperbesar layar.
+
 ## 0.66.0 - 2026-12-27
 - Doa dan amalan sesuai hajat di Ikhtiar Langit (Ridha, SQL `149_amalanku.sql`): saran dari mimpi, tantangan baru, Jurnal Syukur, Diary, tagihan, Bisnisku, dan Aktivitas. Member memilih, lalu masuk ke daftar harian Amalanku.
 - `src/lib/hajat.ts` (20 hajat, aturan kata, tanpa AI), `src/lib/deeds.ts` (60 amalan perbuatan per agama), `src/lib/ikhtiar-islam-hajat.ts` (22 doa baru, dicocokkan dengan teks kitab hadis dan Al-Qur'an). Kartu saran lama per kategori diganti.

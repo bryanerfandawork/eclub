@@ -85,7 +85,7 @@ export async function saveAgenda(_: FormState, f: FormData): Promise<FormState> 
   const allDay = f.get("all_day") === "1";
   const start = str(f, "start");
   const end = str(f, "end");
-  if (!title) return { error: "Tulis nama acaranya, mis. Rapat bulanan / Kajian Ahad pagi." };
+  if (!title) return { error: "Tulis nama acaranya, mis. Rapat bulanan / Kelas Minggu pagi." };
   if (!isDate(date)) return { error: "Pilih tanggal acara." };
   if (!allDay && !isTime(start)) return { error: "Isi jam mulai, atau centang \"Sepanjang hari\"." };
   if (!allDay && end && !isTime(end)) return { error: "Jam selesai tidak valid." };

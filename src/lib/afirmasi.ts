@@ -104,10 +104,11 @@ const PEREMPUAN: Row[] = [
 ];
 
 export type AfirmasiRow = { key: string; text: string; group: string; free: boolean };
-export function afirmasiRows(g: Gender): AfirmasiRow[] {
-  const me: Group = {
+/** g kosong = jenis kelamin belum diisi: kelompok khususnya tidak ditampilkan. */
+export function afirmasiRows(g: Gender | null): AfirmasiRow[] {
+  const me: Group | null = g && {
     group: g === "P" ? "🌸 Untukmu, perempuan hebat" : "💪 Untukmu, laki-laki tangguh",
     rows: [["af_rupa", g === "P" ? "Aku cantik" : "Aku ganteng", true], ...(g === "P" ? PEREMPUAN : LAKI)],
   };
-  return [UMUM[0], me, ...UMUM.slice(1)].flatMap((x) => x.rows.map(([key, text, free]) => ({ key, text, group: x.group, free: !!free })));
+  return [UMUM[0], ...(me ? [me] : []), ...UMUM.slice(1)].flatMap((x) => x.rows.map(([key, text, free]) => ({ key, text, group: x.group, free: !!free })));
 }

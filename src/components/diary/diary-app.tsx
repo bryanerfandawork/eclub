@@ -65,7 +65,7 @@ export function DiaryApp(p: Props) {
 
   if (view.kind === "kreatif") {
     const ke = view.id ? p.entries.find((e) => e.id === view.id) : undefined;
-    return <KreatifEditor key={view.id ?? "new"} entry={ke} initial={view.page} defPaper={p.status.paper} full={p.full} pro={p.pro} ai={p.ai} onClose={() => setView(ke ? { kind: "read", id: ke.id } : { kind: "list" })} onSaved={(id) => setView({ kind: "read", id })} />;
+    return <KreatifEditor islam={p.ikhtiar.chosen && p.ikhtiar.faith === "islam"} key={view.id ?? "new"} entry={ke} initial={view.page} defPaper={p.status.paper} full={p.full} pro={p.pro} ai={p.ai} onClose={() => setView(ke ? { kind: "read", id: ke.id } : { kind: "list" })} onSaved={(id) => setView({ kind: "read", id })} />;
   }
   if (view.kind === "edit") return <Editor key={view.id ?? "new"} entry={entry} defPaper={p.status.paper} full={p.full} onClose={() => setView(entry ? { kind: "read", id: entry.id } : { kind: "list" })} onSaved={(id) => setView({ kind: "read", id })} />;
   if (view.kind === "settings") return <SettingsPanel status={p.status} full={p.full} onBack={() => setView({ kind: "list" })} />;

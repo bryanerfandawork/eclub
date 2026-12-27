@@ -118,6 +118,20 @@ export const DREAM_TEMPLATES: DreamTemplate[] = [
   },
 ];
 
+/**
+ * Contoh mimpi sesuai member (Ridha, 27 Des 2026): umroh hanya untuk yang memilih Islam.
+ * Belum memilih atau agama lain = perjalanan ibadah. Umum (tanpa agama) = contoh itu tidak ditampilkan.
+ */
+export function dreamTemplates(faith: string | null): DreamTemplate[] {
+  if (faith === "islam") return DREAM_TEMPLATES;
+  if (faith === "umum") return DREAM_TEMPLATES.filter((t) => t.key !== "umroh");
+  return DREAM_TEMPLATES.map((t) =>
+    t.key === "umroh"
+      ? { ...t, key: "ibadah", emoji: "🕊️", title: "Perjalanan ibadah bersama orang tua", steps: ["Pilih tujuan dan cek biayanya di 3 travel terpercaya", "Buka kantong tabungan khusus perjalanan ini", "Sisihkan uangnya setiap gajian"] }
+      : t,
+  );
+}
+
 /** Contoh langkah kecil per kategori (untuk yang menulis mimpi sendiri). */
 export const STEP_IDEAS: Record<string, string[]> = {
   Karier: ["Tulis keahlian yang perlu dipelajari", "Ikut 1 kelas", "Perbarui CV"],
@@ -127,7 +141,7 @@ export const STEP_IDEAS: Record<string, string[]> = {
   Pendidikan: ["Cari tahu biaya & syaratnya", "Buka kantong tabungan pendidikan", "Daftar atau tanya info pendaftaran"],
   Kesehatan: ["Jalan kaki 20 menit 3x seminggu", "Kurangi gorengan & manis", "Tidur lebih awal"],
   Perjalanan: ["Pilih tujuan & tanggal", "Cek perkiraan biaya", "Sisihkan uang setiap minggu"],
-  Spiritual: ["Tentukan ibadah yang ingin ditingkatkan", "Ikut 1 kajian setiap minggu", "Sisihkan biaya ibadah rutin"],
+  Spiritual: ["Tentukan ibadah yang ingin ditingkatkan", "Ikut 1 kegiatan ibadah setiap minggu", "Sisihkan biaya ibadah rutin"],
   Sosial: ["Tentukan siapa yang ingin dibantu", "Ajak 2 teman ikut serta", "Sisihkan sedekah rutin"],
   Lainnya: ["Tulis apa langkah paling kecil yang bisa dimulai", "Cari 1 orang yang sudah berhasil", "Tentukan kapan mulai"],
 };

@@ -282,7 +282,7 @@ export default async function BisnisPage() {
           )}
           <section className="card border-gold/50 p-5">
             <h2 className="flex items-center gap-2 font-bold text-heading"><Network className="h-4 w-4 text-gold" /> Bisnis terhubung</h2>
-            <p className="mt-1 text-sm text-muted">Bahan → produksi → stok → jual → laba → pajak → zakat & mimpi, semuanya nyambung otomatis.{shop.managed_only ? " Bisnis ini ditandai \"hanya dikelola\": tidak masuk kekayaan Anda." : ""}</p>
+            <p className="mt-1 text-sm text-muted">Bahan → produksi → stok → jual → laba → pajak → berbagi & mimpi, semuanya nyambung otomatis.{shop.managed_only ? " Bisnis ini ditandai \"hanya dikelola\": tidak masuk kekayaan Anda." : ""}</p>
             <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
               <Link href="/bisnis/produksi" className="btn-ghost"><Factory className="h-4 w-4" /> Produksi & HPP</Link>
               <Link href="/bisnis/legal" className="btn-ghost"><Landmark className="h-4 w-4" /> Legal & pajak</Link>

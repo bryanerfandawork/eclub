@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.66.0";
+export const APP_VERSION = "0.67.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,18 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.67.0",
+    date: "2026-12-27",
+    title: "Fitur dan notifikasi yang sesuai Anda",
+    points: [
+      "Ajakan pagi dan sore Ikhtiar Langit hanya muncul untuk yang memang memakainya. Yang belum pernah membuka tidak akan disapa.",
+      "Baru: Pilih notifikasi di Profil. Nyalakan atau matikan per jenis, gratis untuk semua. Pop-up ikhtiar langit juga bisa dimatikan langsung.",
+      "Ikhtiar Langit bertanya agama dulu sebelum menampilkan bacaan apa pun. Contoh mimpi, tantangan, stiker, dan jenis aktivitas ikut menyesuaikan.",
+      "Afirmasi mengikuti jenis kelamin di Profil. Toko Avatar menampilkan barang yang cocok lebih dulu.",
+      "Di iPhone, layar tidak lagi membesar sendiri saat mengetik.",
+    ],
+  },
   {
     version: "0.66.0",
     date: "2026-12-27",

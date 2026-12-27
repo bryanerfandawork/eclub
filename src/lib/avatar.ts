@@ -42,7 +42,7 @@ export const RARITY: Record<Rarity, { label: string; cls: string }> = {
 export type ShopItem = { key: string; slot: ShopSlot; label: string; price: number; note: string; rarity: Rarity; limited?: { max: number; from?: string; until?: string; label: string } };
 export const SLOT_LABEL: Record<ShopSlot, string> = { head: "Kepala", face: "Wajah", body: "Baju", item: "Barang bawaan", move: "Gerakan" };
 export const SHOP_ITEMS: ShopItem[] = [
-  { key: "peci", slot: "head", label: "Peci", price: 60, note: "Rapi untuk Jumat & kajian.", rarity: "biasa" },
+  { key: "peci", slot: "head", label: "Peci", price: 60, note: "Rapi dan khas Nusantara.", rarity: "biasa" },
   { key: "bros_bunga", slot: "head", label: "Bros bunga", price: 60, note: "Manis di rambut atau hijab.", rarity: "biasa" },
   { key: "topi_pet", slot: "head", label: "Topi pet", price: 90, note: "Gaya santai pengusaha muda.", rarity: "biasa" },
   { key: "topi_koki", slot: "head", label: "Topi koki", price: 120, note: "Untuk pejuang usaha kuliner.", rarity: "langka" },
@@ -59,7 +59,7 @@ export const SHOP_ITEMS: ShopItem[] = [
   { key: "ketupat", slot: "item", label: "Ketupat Lebaran", price: 200, note: "Edisi Lebaran 2027.", rarity: "epik", limited: { max: 500, from: "2027-03-01", until: "2027-04-15", label: "Edisi Lebaran" } },
   { key: "bendera", slot: "item", label: "Bendera Merah Putih", price: 200, note: "Edisi 17 Agustus 2027.", rarity: "epik", limited: { max: 500, from: "2027-08-01", until: "2027-08-31", label: "Edisi Kemerdekaan" } },
   // Baju (Ridha, 14 Des 2026): gaya yang lagi tren, tanpa logo/merek klub atau brand mana pun.
-  { key: "koko", slot: "body", label: "Baju koko", price: 100, note: "Bersih & rapi untuk Jumat dan Lebaran.", rarity: "biasa" },
+  { key: "koko", slot: "body", label: "Baju koko", price: 100, note: "Bersih & rapi untuk hari istimewa.", rarity: "biasa" },
   { key: "hoodie", slot: "body", label: "Hoodie santai", price: 120, note: "Nyaman untuk kerja dari kafe.", rarity: "biasa" },
   { key: "batik", slot: "body", label: "Kemeja batik", price: 160, note: "Bangga pakai batik Nusantara.", rarity: "langka" },
   { key: "jersey_merah", slot: "body", label: "Jersey Merah No. 7", price: 180, note: "Gaya pemain bola kesayangan.", rarity: "langka" },
@@ -71,6 +71,11 @@ export const SHOP_ITEMS: ShopItem[] = [
   { key: "gerak_gasing", slot: "move", label: "Putar gasing", price: 150, note: "Berputar cepat seperti gasing.", rarity: "langka" },
   { key: "gerak_juara", slot: "move", label: "Pose juara", price: 220, note: "Lompat tinggi lalu berpose menang.", rarity: "epik" },
 ];
+/**
+ * Barang yang cocok untuk member: peci & koko untuk avatar laki-laki, bros untuk perempuan, baju koko tidak untuk
+ * yang memilih agama lain. Sisanya tetap bisa dibuka lewat "Tampilkan semua" (misalnya untuk hadiah).
+ */
+export const itemFits = (key: string, gender: Gender, islam: boolean) => !(gender === "P" ? ["peci", "koko"] : ["bros_bunga"]).includes(key) && (islam || key !== "koko");
 export const isMove = (key: string) => key.startsWith("gerak_");
 
 /** Album koleksi: lengkapi satu set → bonus poin sekali (game_claims kind set_<key>). */

@@ -11,6 +11,7 @@ import { WAKTU_EMOJI, waktuKeys, waktuOf, type Waktu } from "@/lib/deeds";
 import { hajatOf, saranFor, type HajatKey } from "@/lib/hajat";
 import type { HajatCtx } from "@/lib/amalanku-server";
 import { AmalanDetail, Catatan } from "./amalan-detail";
+import { FaithPick } from "./faith-pick";
 
 type Props = {
   ctx: HajatCtx;
@@ -38,8 +39,45 @@ const skipped = (): string[] => {
   }
 };
 
-/** Saran doa dan amalan untuk satu hajat atau isi hati. Member yang memilih: lakukan atau tidak. */
-export function HajatCard({ ctx, keys, title, sub, dream, rahasia, id, tutup, tetap }: Props) {
+const skip = (id: string) => {
+  try {
+    localStorage.setItem(SKIP, JSON.stringify([...skipped().filter((x) => x !== id), id].slice(-60)));
+  } catch {}
+};
+
+/** Saran doa dan amalan untuk satu hajat atau isi hati. Belum memilih agama = pilih dulu, supaya sarannya tidak salah. */
+export function HajatCard(p: Props) {
+  return p.ctx.chosen ? <Saran key={p.ctx.faith} {...p} /> : <PilihDulu {...p} />;
+}
+
+function PilihDulu({ keys, title, sub, id }: Props) {
+  const [gone, setGone] = useState(false);
+  const [open, setOpen] = useState(false);
+  useEffect(() => setGone(skipped().includes(id)), [id]);
+  if (gone) return null;
+  const h = hajatOf(keys[0])!;
+  return (
+    <section className="card scroll-mt-20 p-5 lg:p-6" aria-label="Saran ikhtiar langit">
+      <div className="flex items-start gap-3">
+        <button type="button" data-no-busy onClick={() => setOpen(!open)} aria-expanded={open} className="flex min-w-0 flex-1 items-start gap-3 text-left">
+          <span className="text-2xl leading-none">{h.emoji}</span>
+          <span className="min-w-0 flex-1">
+            <b className="block text-heading">{title ?? h.label}</b>
+            <span className="block text-sm text-muted">{sub ?? "Usaha jalan, doa juga jalan."}</span>
+          </span>
+          <ChevronDown className={`mt-1 h-4 w-4 shrink-0 text-muted transition ${open ? "rotate-180" : ""}`} />
+        </button>
+        <button type="button" data-no-busy onClick={() => (skip(id), setGone(true))} aria-label="Tutup saran ini" className="-mt-2 -mr-2 grid h-10 w-10 shrink-0 place-items-center text-muted">
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+      {open && <FaithPick className="mt-4" />}
+    </section>
+  );
+}
+
+/** Member yang memilih: lakukan atau tidak. */
+function Saran({ ctx, keys, title, sub, dream, rahasia, id, tutup, tetap }: Props) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [k, setK] = useState<HajatKey>(keys[0]);
@@ -79,9 +117,7 @@ export function HajatCard({ ctx, keys, title, sub, dream, rahasia, id, tutup, te
     setSaved(0);
   };
   const later = () => {
-    try {
-      localStorage.setItem(SKIP, JSON.stringify([...skipped().filter((x) => x !== id), id].slice(-60)));
-    } catch {}
+    skip(id);
     setGone(true);
     toast("Baik. Semua saran tetap ada di Ikhtiar Langit.");
   };

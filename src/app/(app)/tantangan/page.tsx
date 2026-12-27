@@ -83,7 +83,7 @@ export default async function TantanganPage({ searchParams }: { searchParams: Pr
             <Link href={`/tantangan/${st.items.find((c) => c.status === "active" && !c.remind?.on)!.id}#pengingat`} className="flex items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft/50 px-4 py-3 text-sm">
               <span className="text-xl">🔔</span>
               <span className="min-w-0 flex-1 text-heading">
-                <b>Mau diingatkan di HP?</b> {!faith || faith === "islam" ? "Pilih jamnya, atau ikuti waktu sholat di kotamu." : "Pilih jam yang cocok untukmu."}
+                <b>Mau diingatkan di HP?</b> {faith === "islam" ? "Pilih jamnya, atau ikuti waktu sholat di kotamu." : "Pilih jam yang cocok untukmu."}
               </span>
               <ChevronRight className="h-4 w-4 shrink-0 text-brand" />
             </Link>
@@ -117,7 +117,7 @@ export default async function TantanganPage({ searchParams }: { searchParams: Pr
               </span>
               <ChevronRight className="h-5 w-5 shrink-0 text-gold" />
             </Link>
-            <Suggestions active={st.items.map((c) => c.tpl).filter((x) => x !== null)} dream={dream?.id} first={dream ? catOfDream(dream) : undefined} faith={faith ? challengeFaith(faith) : null} />
+            <Suggestions active={st.items.map((c) => c.tpl).filter((x) => x !== null)} dream={dream?.id} first={dream ? catOfDream(dream) : undefined} faith={faith ? (challengeFaith(faith) ?? "umum") : null} />
           </section>
 
           {dream && steady}

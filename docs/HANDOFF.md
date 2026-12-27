@@ -906,3 +906,10 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - `[data-tier="free|plus|pro"]` di `globals.css` mengganti variabel warna. Dipasang di pembungkus `AppShell` (langsung benar dari server) dan di `<html>` lewat `TierTheme` (untuk jendela portal). Halaman publik tanpa atribut = warna merek, sama dengan Plus. Admin tanpa paket memakai warna Plus.
 - **Komponen baru di dalam aplikasi: pakai `bg-brand`, `text-brand`, `accent-brand`, atau `var(--color-brand)`, jangan `#8b2220`.** Bagian yang harus memakai warna paket tertentu cukup diberi `data-tier`.
 - `TierWatcher` (`components/tier-theme.tsx`) bertanya ke `nextTierMoment()` hanya saat paket atau tanggal aktif berubah (ditandai `localStorage eclub_tier_seen`). Yang sudah dirayakan disimpan di `user_metadata.tier_seen`, jadi sekali untuk semua HP. Turun paket dicatat diam-diam supaya naik lagi tetap dirayakan. Data ini hanya untuk tampilan, jangan dipakai untuk hak akses.
+
+## Personalisasi & pilihan notifikasi (27 Des 2026, v0.67.0, SQL 150_pilihan_notifikasi)
+- **Agama belum dipilih (`getFaith()` = null) tidak boleh dianggap Islam di tampilan.** Minta pilih dulu (`components/ikhtiar/faith-pick.tsx`) atau pakai isi yang netral. `getHajatCtx().chosen` = sudah memilih. Pengingat sholat yang dinyalakan sendiri sebelum memilih tetap dikirim.
+- Fitur baru yang khas satu agama atau jenis kelamin: periksa `getFaith()` dan `getAvatarState().gender` (jenis kelamin Profil; `avatar.gender` hanya tampilan avatar). Kosong = jangan ditampilkan.
+- Ajakan (bukan pengingat yang dibuat sendiri) hanya untuk yang sudah memakai fiturnya: contoh `ikhtiarUse()`, 14 hari terakhir.
+- `notif_prefs.off` = jenis yang dimatikan. Jenis ditentukan dari `tag` di `kindOfTag()`. **Notifikasi HP baru: beri `tag` yang cocok dengan salah satu aturan di `src/lib/notif-kinds.ts`.** Tag yang tidak dikenal selalu dikirim (untuk kabar penting). Lonceng tidak terpengaruh.
+- Next SQL = 151.

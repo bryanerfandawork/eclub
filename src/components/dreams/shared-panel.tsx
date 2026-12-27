@@ -38,7 +38,7 @@ export function SharedPanel({ v, dreamId, me, canInvite, limit, pockets, isPro }
         </h2>
         {shared && <span className="text-xs text-muted">{joined.length} orang</span>}
       </div>
-      {!shared && <p className="mt-1 text-sm text-muted">Liburan bareng sahabat, umrah sekeluarga, atau beli hadiah patungan? Ajak teman lewat username. Masing-masing catat setoran & di mana uangnya disimpan.</p>}
+      {!shared && <p className="mt-1 text-sm text-muted">Liburan bareng sahabat, jalan-jalan sekeluarga, atau beli hadiah patungan? Ajak teman lewat username. Masing-masing catat setoran & di mana uangnya disimpan.</p>}
 
       {shared && (
         <ul className="mt-3 divide-y divide-line">

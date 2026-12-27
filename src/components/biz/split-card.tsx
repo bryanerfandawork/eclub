@@ -51,7 +51,7 @@ export function SplitCard({ base, rows: initial, period, from, personal, dreams,
                   <span className="flex items-center gap-1 text-sm"><input value={String(r.pct)} onChange={(e) => setPct(i, e.target.value)} inputMode="decimal" className="input w-16 bg-white py-1 text-right" aria-label={`Persen ${r.label}`} />%</span>
                   <input value={amounts[i] ? amounts[i].toLocaleString("id-ID") : ""} onChange={(e) => setAmt((a) => ({ ...a, [i]: Number(e.target.value.replace(/\D/g, "")) || 0 }))} inputMode="numeric" className="input w-32 bg-white py-1 text-right font-bold" aria-label={`Nominal ${r.label}`} />
                 </div>
-                <p className="mt-1 text-[11px] text-muted">{SPLIT_HINT[r.key]}</p>
+                <p className="mt-1 text-[11px] text-muted">{r.key === "zakat" && !/zakat/i.test(r.label) ? "Sisihkan sebagian laba untuk berbagi, sesuai kemampuan." : SPLIT_HINT[r.key]}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <select value={target[i] ?? "keep"} onChange={(e) => setTarget((t) => ({ ...t, [i]: e.target.value }))} className="input w-auto bg-white py-1 text-xs">
                     <option value="keep">Biarkan di kas usaha</option>

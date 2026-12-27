@@ -2,6 +2,7 @@ import "server-only";
 import webpush from "web-push";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { kindOfTag, type NotifKind } from "./notif-kinds";
 
 const SUBJECT = "mailto:eclubsukses@gmail.com";
 let cached: { publicKey: string; privateKey: string } | null = null;
@@ -29,11 +30,44 @@ export async function getVapid(admin?: SupabaseClient | null): Promise<{ publicK
 }
 
 export type PushPayload = { title: string; body: string; url?: string; tag?: string; /** Detik pesan masih boleh diantar bila HP mati. Default 6 jam. */ ttl?: number; /** Antar segera walau HP sedang hemat daya (waktu sholat). */ urgent?: boolean };
-type Sub = { id: string; endpoint: string; p256dh: string; auth: string };
+type Sub = { id: string; endpoint: string; p256dh: string; auth: string; user_id?: string };
 
-/** Kirim ke banyak langganan sekaligus. Langganan yang sudah tidak berlaku dihapus. */
-export async function sendPushToSubs(admin: SupabaseClient, subs: Sub[], payload: PushPayload): Promise<number> {
-  const vapid = await getVapid(admin);
+// Dibaca ulang paling sering tiap 30 detik, karena jadwal pagi dan malam mengirim satu per satu ke banyak orang.
+const offCache = new Map<NotifKind, { at: number; users: Set<string> }>();
+async function offUsers(admin: SupabaseClient, kind: NotifKind): Promise<Set<string>> {
+  const hit = offCache.get(kind);
+  if (hit && Date.now() - hit.at < 30_000) return hit.users;
+  const users = new Set<string>();
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await admin.from("notif_prefs").select("user_id").contains("off", [kind]).order("user_id").range(from, from + 999);
+    if (error) break; // SQL 150 belum dijalankan: semua tetap dikirim.
+    for (const r of data ?? []) users.add(r.user_id as string);
+    if ((data ?? []).length < 1000) break;
+  }
+  offCache.set(kind, { at: Date.now(), users });
+  return users;
+}
+
+/** Buang HP milik member yang mematikan jenis notifikasi ini (SQL 150). */
+async function wanted(admin: SupabaseClient, subs: Sub[], tag: string | undefined): Promise<Sub[]> {
+  const kind = kindOfTag(tag);
+  if (!kind) return subs;
+  const off = await offUsers(admin, kind);
+  if (!off.size) return subs;
+  // Sebagian pemanggil tidak membawa user_id.
+  const owner = new Map<string, string>();
+  const bare = subs.filter((s) => !s.user_id).map((s) => s.id);
+  for (let i = 0; i < bare.length; i += 200) {
+    const { data } = await admin.from("push_subscriptions").select("id, user_id").in("id", bare.slice(i, i + 200));
+    for (const r of data ?? []) owner.set(r.id as string, r.user_id as string);
+  }
+  return subs.filter((s) => !off.has(s.user_id ?? owner.get(s.id) ?? ""));
+}
+
+/** Kirim ke banyak langganan sekaligus, kecuali yang mematikan jenis ini. Langganan yang sudah tidak berlaku dihapus. */
+export async function sendPushToSubs(admin: SupabaseClient, all: Sub[], payload: PushPayload): Promise<number> {
+  if (!all.length) return 0;
+  const [vapid, subs] = await Promise.all([getVapid(admin), wanted(admin, all, payload.tag)]);
   if (!vapid || !subs.length) return 0;
   webpush.setVapidDetails(SUBJECT, vapid.publicKey, vapid.privateKey);
   const body = JSON.stringify({ title: payload.title, body: payload.body, url: payload.url ?? "/mulai", tag: payload.tag, alert: !!payload.urgent });

@@ -41,6 +41,7 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "Rencana harian + tugas tim jadi satu daftar" },
       { name: "Kebiasaan baik & jurnal syukur" },
       { name: "Tantangan dengan Mode Fokus: ibadah, diet, nabung, atau pilihanmu, lalu jadi kebiasaan tetap", feature: "challenge" },
+      { name: "Pilih sendiri notifikasi yang masuk" },
       { name: "Pengingat waktu sholat sesuai kotamu", feature: "challenge_remind" },
       { name: "Evaluasi tantangan: tahu apa yang perlu diperbaiki", feature: "challenge" },
       { name: "Pengingat berulang: pajak, langganan, BPJS, SIM, sewa", feature: "reminder" },

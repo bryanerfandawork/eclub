@@ -11,7 +11,7 @@ import { FormMessage } from "@/components/ui";
 import { DREAM_CATEGORIES } from "@/lib/types";
 import { monthsUntil, rupiah } from "@/lib/format";
 import { HELP } from "@/lib/income";
-import { DREAM_TEMPLATES, STEP_IDEAS, type DreamTemplate } from "@/lib/dream-templates";
+import { dreamTemplates, STEP_IDEAS, type DreamTemplate } from "@/lib/dream-templates";
 
 const plusYears = (y: number) => {
   const d = new Date();
@@ -24,7 +24,7 @@ const plusYears = (y: number) => {
  * 1. Pilih contoh mimpi (atau tulis sendiri).
  * 2. Formulir pendek yang sudah terisi: judul, alasan, 3 langkah kecil siap pakai. Dana & tanggal boleh nanti.
  */
-export function DreamForm() {
+export function DreamForm({ faith }: { faith: string | null }) {
   const [state, action] = useActionState(createDream, undefined);
   const [tpl, setTpl] = useState<DreamTemplate | "own" | null>(null);
 
@@ -35,7 +35,7 @@ export function DreamForm() {
           <b className="text-heading">Bingung mulai dari mana?</b> Pilih contoh yang paling dekat dengan keinginan Anda. Semua isinya bisa diubah. Langkah kecilnya juga sudah kami siapkan.
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {DREAM_TEMPLATES.map((t) => (
+          {dreamTemplates(faith).map((t) => (
             <button key={t.key} type="button" onClick={() => setTpl(t)} className="card flex flex-col items-start gap-1.5 p-4 text-left transition hover:border-gold hover:shadow-soft">
               <span className="text-2xl">{t.emoji}</span>
               <span className="text-sm leading-snug font-semibold text-heading">{t.title}</span>

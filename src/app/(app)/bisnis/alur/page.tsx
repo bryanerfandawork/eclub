@@ -13,7 +13,7 @@ const NODES = [
   { e: "💰", t: "Keuangan", d: "banyak buku", href: "/keuangan" },
   { e: "👥", t: "Gaji & biaya", d: "slip otomatis", href: "/bisnis/gaji" },
   { e: "📊", t: "Laba & pajak", d: "omzet, HPP, laba", href: "/bisnis/laporan" },
-  { e: "🤲", t: "Bagi laba", d: "zakat, darurat, harian", href: "/bisnis/laporan#bagi-laba" },
+  { e: "🤲", t: "Bagi laba", d: "berbagi, darurat, harian", href: "/bisnis/laporan#bagi-laba" },
 ];
 
 const STEPS = [
@@ -24,7 +24,7 @@ const STEPS = [
   { t: "Produksi → konfirmasi", d: "Usulan jadi tugas di Aktivitas produksi. Setelah selesai, tim mengisi jumlah yang jadi: stok bertambah, bahan berkurang.", href: "/bisnis/produksi" },
   { t: "Atur shift tim", d: "Buat shift pagi atau sore dan pilih orangnya: kasir, stok, dapur, siapa saja. Mereka menekan Mulai dan Selesai dari HP masing-masing.", href: "/bisnis/shift" },
   { t: "Jualan", d: "Pakai Kasir di HP atau Etalase online. Pilih cara bayar, kirim nota ke WhatsApp atau cetak. Stok berkurang dan uang masuk Keuangan tanpa ketik ulang. Kasir salah input? Ia minta ubah, Anda yang ACC. Pesanan perlu dikerjakan tim? Tekan Tambahkan ke Aktivitas.", href: "/bisnis/kasir" },
-  { t: "Baca laporan & bagi laba", d: "Lihat omzet, HPP, laba, perkiraan pajak. Satu klik membagi laba ke zakat, dana darurat, kebutuhan harian, dan tabungan mimpi.", href: "/bisnis/laporan" },
+  { t: "Baca laporan & bagi laba", d: "Lihat omzet, HPP, laba, perkiraan pajak. Satu klik membagi laba ke pos berbagi, dana darurat, kebutuhan harian, dan tabungan mimpi.", href: "/bisnis/laporan" },
   { t: "Lengkapi izin", d: "Checklist NIB, halal, PIRT, BPOM, merek sesuai kategori usaha. Pro AI menilai kesiapan dan izin yang perlu diurus.", href: "/bisnis/legal" },
 ];
 

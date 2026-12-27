@@ -62,7 +62,7 @@ export const DOA: AmalanItem[] = [
 ];
 
 /** Afirmasi tetap, dikelompokkan. Isinya di lib/afirmasi.ts, mengikuti gender avatar. */
-export const afirmasiList = (g: Gender): AmalanItem[] => afirmasiRows(g).map((r) => ({ key: r.key, kind: "afirmasi", latin: r.text, target: 10, group: r.group, ...(r.free ? { free: true } : {}) }));
+export const afirmasiList = (g: Gender | null): AmalanItem[] => afirmasiRows(g).map((r) => ({ key: r.key, kind: "afirmasi", latin: r.text, target: 10, group: r.group, ...(r.free ? { free: true } : {}) }));
 
 /** Afirmasi dari mimpi & rencana milik anggota itu sendiri (Plus). Tidak pernah tampil di akun lain. */
 export function personalAfirmasi(tasks: string[], dreams: string[]): AmalanItem[] {
