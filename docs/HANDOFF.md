@@ -880,3 +880,9 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Sumber arti per kata: github.com/sadaqaworks/word-by-word-quran-android (lisensi MIT, hak cipta Sadman Samee, naskahnya di `public/quran/v1/lisensi.txt`), barisnya disusun ulang dan sekitar 400 arti dirapikan. Sumber tajwid: Quran Tajweed Annotations, quran.ws (CC BY 4.0), hanya yang cocok dengan tanda baca Kemenag yang dipakai. Mad thabi'i, mad aridh, dan hukum lain belum diwarnai. Keduanya belum diperiksa ustadz.
 - Safari memutus sambungan huruf Arab di batas warna, jadi di sana ditambah U+200D (`Huruf`). Belum diuji di iPhone asli.
 - Item yang menyebut Al-Qur'an di `all-in-one.ts` dan `fitur-lengkap.ts` wajib `quran: true` supaya ikut hilang saat disembunyikan. Next SQL = 146.
+
+## Langganan: perpanjang & pindah paket (27 Des 2026, v0.61.0, SQL 146_langganan_nyambung)
+- Aturan: paket sama = ditambahkan di belakang; Plus ke Pro AI = Pro AI langsung jalan, sisa Plus digeser ke belakang; Pro AI ke Plus = Plus mulai setelah Pro AI habis. Sisa trial tidak digeser saat membeli Pro AI.
+- Hitungan hanya di `_plan_after` (SQL 146). `fulfill_order` di 146 menggantikan versi 047: salin dari 146 bila diubah lagi. Jangan menghitung tanggal di kode aplikasi, pakai `getSubPreview()`.
+- Keadaan dan teks pengingat hanya di `lib/sub.ts` (`subState`, `endEvents`, `subMessage`). Pengingat dikirim `/api/cron/daily` 07.00 WIB sesuai `renewal_days`.
+- Kabar lunas selalu lewat `afterPaid()`. Next SQL = 147.

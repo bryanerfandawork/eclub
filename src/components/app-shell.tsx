@@ -203,6 +203,14 @@ export function AppShell({
               </Link>
             )
           )}
+          {plan === "plus" && (
+            <Link
+              href="/paket"
+              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium transition ${pathname.startsWith("/paket") || pathname.startsWith("/beli") ? "bg-brand text-white" : "text-ink/80 hover:bg-paper hover:text-heading"}`}
+            >
+              <Crown className="h-[18px] w-[18px] text-gold" strokeWidth={1.8} /> Langganan saya
+            </Link>
+          )}
           {ai && tier === "plus" && !admin && (
             <Link
               href="/beli/pro"
@@ -304,6 +312,7 @@ export function AppShell({
         groups={groups}
         exclude={bottomHrefs}
         lite={lite}
+        showSub={plan === "plus"}
         showUpgrade={plan === "free" && !admin && !lite}
         showPro={ai && tier === "plus" && !admin}
         admin={admin}

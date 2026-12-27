@@ -456,13 +456,19 @@ export const whoLabel = (t: Pick<TeamTask, "assignee_id" | "helpers">, nameOf: (
 export async function getNotices(limit = 20): Promise<Notice[]> {
   if (isDemoMode) return [];
   const supabase = await createClient();
-  const { data, error } = await supabase.from("notifications").select("*").order("created_at", { ascending: false }).limit(limit * 5);
+  // Yang belum dibaca selalu ikut walau sudah lama, supaya angka di lonceng sama dengan isi daftarnya.
+  const [{ data, error }, { data: old }] = await Promise.all([
+    supabase.from("notifications").select("*").order("created_at", { ascending: false }).limit(limit * 5),
+    supabase.from("notifications").select("*").is("read_at", null).order("created_at", { ascending: false }).limit(1000),
+  ]);
   if (error) return [];
+  const seen = new Set((data ?? []).map((n) => n.id as string));
+  const rows = [...(data ?? []), ...(old ?? []).filter((n) => !seen.has(n.id as string))] as Notice[];
   const groups = new Map<string, Notice>();
-  for (const n of (data ?? []) as Notice[]) {
+  for (const n of rows) {
     const g = groups.get(noticeKey(n));
     if (!g) {
-      if (groups.size >= limit) continue;
+      if (groups.size >= limit && n.read_at) continue;
       groups.set(noticeKey(n), { ...n, ids: [n.id], count: 1 });
       continue;
     }
@@ -470,7 +476,7 @@ export async function getNotices(limit = 20): Promise<Notice[]> {
     g.count = (g.count ?? 1) + 1;
     if (!n.read_at) g.read_at = null;
   }
-  return [...groups.values()];
+  return [...groups.values()].sort((a, b) => b.created_at.localeCompare(a.created_at));
 }
 
 /** Nama tampil: nama lengkap (bila berisi huruf/angka), lalu @username, lalu "Anggota". */

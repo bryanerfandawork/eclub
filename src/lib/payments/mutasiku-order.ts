@@ -2,6 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { emailOrder } from "@/lib/email";
 import { notifyCommission, notifyItemPaid, notifyOrderPaid } from "@/lib/whatsapp";
+import { notifyPaidBell } from "@/lib/sub-server";
 import { createPayment, eclubOrderId, paymentStatus } from "./mutasiku";
 
 const SITE = () => process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.eclub.co.id";
@@ -19,9 +20,10 @@ export type PayOrder = {
   pay_expires_at?: string | null;
 };
 
-/** Kirim kabar lunas (WA, email, komisi) — sama seperti saat admin menandai lunas. */
+/** Satu-satunya jalan kabar lunas (WA, email, lonceng, HP, komisi): QRIS otomatis, mutasi bank, dan tandai lunas oleh admin. */
 export async function afterPaid(orderId: string) {
-  await Promise.all([notifyOrderPaid(orderId), notifyCommission(orderId), notifyItemPaid(orderId), emailOrder(orderId, "paid")]);
+  const db = createAdminClient();
+  await Promise.all([notifyOrderPaid(orderId), notifyCommission(orderId), notifyItemPaid(orderId), emailOrder(orderId, "paid"), db && notifyPaidBell(db, orderId)]);
 }
 
 /** Tandai lunas lewat fungsi SQL 058. Mengembalikan true bila baru saja lunas. */

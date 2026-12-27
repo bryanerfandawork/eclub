@@ -267,7 +267,7 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
             <div>
               <label className="label">Pengingat (hari sebelum)</label>
               <input name="notify_days" defaultValue={String(settings.notify_days ?? "30,7,1").replace(/"/g, "")} className="input" />
-              <p className="mt-1 text-[11px] text-muted">Dipakai untuk langganan habis & catatan dihapus. Contoh: 30,7,1</p>
+              <p className="mt-1 text-[11px] text-muted">Dipakai sebelum catatan lama atau akun dihapus. Contoh: 30,7,1</p>
             </div>
             {(["notify_email", "notify_wa", "notify_push"] as const).map((k) => (
               <div key={k}>
@@ -351,7 +351,7 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
             <div>
               <label className="label">Pengingat perpanjangan (H-berapa)</label>
               <input name="renewal_days" defaultValue={String(settings.renewal_days ?? "7,3,1")} className="input" placeholder="7,3,1" />
-              <p className="mt-1 text-xs text-muted">Pisahkan dengan koma. Ditambah 1 pesan sehari setelah berakhir.</p>
+              <p className="mt-1 text-xs text-muted">Untuk WhatsApp, email, lonceng, dan notifikasi HP. Pisahkan dengan koma. Ditambah 1 pesan sehari setelah berakhir.</p>
             </div>
             <div>
               <label className="label">Maks. pesan per pagi</label>

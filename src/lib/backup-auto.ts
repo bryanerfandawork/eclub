@@ -71,8 +71,8 @@ export async function runDueBackups(db: Db, settings: Settings, until: number): 
     const days = freqDays(freq, s.custom_days as number) ?? 7;
     const { data: prof } = await db.from("profiles").select("plan, plan_expires_at, role").eq("id", uid).maybeSingle();
     if (!prof || !isPaid(prof)) {
-      await db.from("backup_settings").update({ freq: "off", next_at: null, last_error: "Backup otomatis berhenti karena langganan Plus berakhir. Backup manual tetap gratis." }).eq("user_id", uid);
-      await notifyMember(db, uid, { key: "backup_auto_off", ref: new Date().toISOString().slice(0, 7), title: "Backup otomatis berhenti", body: "Langganan Plus Anda berakhir, jadi backup otomatis ke Google Drive berhenti. Backup manual tetap bisa kapan saja, gratis.", url: "/backup", channels: ["bell", "push"] });
+      await db.from("backup_settings").update({ freq: "off", next_at: null, last_error: "Backup otomatis berhenti karena langganan berakhir. Backup manual tetap gratis." }).eq("user_id", uid);
+      await notifyMember(db, uid, { key: "backup_auto_off", ref: new Date().toISOString().slice(0, 7), title: "Backup otomatis berhenti", body: "Langganan Anda berakhir, jadi backup otomatis ke Google Drive berhenti. Backup manual tetap bisa kapan saja, gratis.", url: "/backup", channels: ["bell", "push"] });
       continue;
     }
     const t = await memberToken(db, uid, clientId);
@@ -136,6 +136,9 @@ export function nextCleanup(settings: Settings, today = ymd(new Date())) {
   return { purgeOn, cutoff: addMonths(purgeOn, -(months + graceMonths)), months, daysLeft: daysBetween(today, purgeOn) };
 }
 
+/** Batas umur catatan tanpa langganan (bulan), atau null selama penghapusan masih dimatikan Admin. */
+export const retentionMonthsOf = (s: Settings) => (flag(s, "retention_enabled") ? numSetting(s, "retention_months", 6) : null);
+
 export const notifyDays = (s: Settings) =>
   String(s.notify_days ?? "30,7,1")
     .replace(/"/g, "")
@@ -145,35 +148,13 @@ export const notifyDays = (s: Settings) =>
 
 /** Pengingat + pembersihan data lama untuk akun tanpa langganan. Dibatasi per panggilan. */
 export async function runRetention(db: Db, settings: Settings, until: number) {
-  const out = { warned: 0, purged: 0, subWarned: 0, accWarned: 0, accDeleted: 0 };
+  const out = { warned: 0, purged: 0, accWarned: 0, accDeleted: 0 };
   const today = ymd(new Date());
   const days = notifyDays(settings);
 
-  // A. Langganan akan berakhir (email + lonceng + HP; WA sudah dikirim cron pagi).
-  for (const d of days) {
-    if (Date.now() > until - 15_000) return out;
-    const day = addMonths(today, 0);
-    const target = new Date(Date.parse(`${day}T00:00:00+07:00`) + d * 86400_000);
-    const from = target.toISOString();
-    const to = new Date(target.getTime() + 86400_000).toISOString();
-    const { data: subs } = await db.from("profiles").select("id, full_name, plan_expires_at, trial_ends_at").eq("plan", "plus").gte("plan_expires_at", from).lt("plan_expires_at", to).limit(300);
-    for (const p of subs ?? []) {
-      if (Date.now() > until - 15_000) return out;
-      const trial = !!p.trial_ends_at && p.trial_ends_at === p.plan_expires_at;
-      const sent = await notifyMember(db, p.id as string, {
-        key: "sub_end",
-        ref: `${(p.plan_expires_at as string).slice(0, 10)}-${d}`,
-        title: trial ? `Trial Plus berakhir ${d === 1 ? "besok" : `${d} hari lagi`}` : `Langganan Plus berakhir ${d === 1 ? "besok" : `${d} hari lagi`}`,
-        body: `${trial ? "Trial Plus" : "EClub Plus"} Anda berakhir ${dayText(ymd(new Date(p.plan_expires_at as string)))}. Perpanjang supaya backup otomatis, Aktivitas tim, laporan & semua fitur Plus tetap jalan. Tanpa langganan, catatan lebih dari 6 bulan akan dihapus (backup manual tetap gratis).`,
-        url: "/paket",
-        cta: "Perpanjang sekarang",
-        channels: ["bell", "push", "email"],
-      });
-      if (sent) out.subWarned++;
-    }
-  }
+  // Pengingat langganan berakhir dikirim cron pagi (runSubReminders, lib/sub-server.ts).
 
-  // B. Data lama akun tanpa langganan.
+  // A. Data lama akun tanpa langganan.
   if (flag(settings, "retention_enabled")) {
     const { purgeOn, cutoff, months, daysLeft } = nextCleanup(settings, today);
     const purgeToday = daysLeft === 0;
@@ -221,7 +202,7 @@ export async function runRetention(db: Db, settings: Settings, until: number) {
     }
   }
 
-  // C. Akun tidak aktif 12 bulan.
+  // B. Akun tidak aktif 12 bulan.
   if (flag(settings, "account_delete_enabled")) {
     const months = numSetting(settings, "account_inactive_months", 12);
     const limitDate = addMonths(today, -months);
