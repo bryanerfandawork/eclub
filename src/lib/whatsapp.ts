@@ -1,5 +1,6 @@
 import { payAutoFor } from "@/lib/payments/mutasiku";
 import "server-only";
+import { subState, subUntilText, type SubRow } from "./sub";
 import { createAdminClient } from "./supabase/admin";
 import { rupiah } from "./format";
 import { waGroupInviteText } from "./wa-group-server";
@@ -35,16 +36,17 @@ export async function notifyOrderPaid(orderId: string) {
   try {
     const admin = createAdminClient();
     if (!admin || !waConfigured()) return;
-    const { data: order } = await admin.from("orders").select("user_id, title, amount, status, product").eq("id", orderId).maybeSingle();
+    const { data: order } = await admin.from("orders").select("*").eq("id", orderId).maybeSingle();
     if (!order || order.status !== "paid") return;
-    const { data: p } = await admin.from("profiles").select("full_name, whatsapp").eq("id", order.user_id).maybeSingle();
+    const { data: p } = await admin.from("profiles").select("full_name, whatsapp, plan, plan_expires_at, pro_until, trial_ends_at").eq("id", order.user_id).maybeSingle();
     if (!p?.whatsapp) return; // notifikasi transaksi: cukup nomor tersimpan
     const name = (p.full_name || "Sahabat").split(" ")[0];
     // Paket Plus / Pro AI: sertakan link grup khusus (SQL 129), kecuali sudah bergabung.
     const group = String(order.product).startsWith("plus") ? await waGroupInviteText(admin, order.user_id, "member").catch(() => "") : "";
+    const until = String(order.product).startsWith("plus") ? subUntilText(subState(p as unknown as SubRow)) : "";
     const ok = await sendWa(
       p.whatsapp,
-      `Halo ${name}, pembayaran ${rupiah(order.amount)} untuk *${order.title}* sudah kami terima. Terima kasih! ✅\n\nAkses Anda sudah aktif: ${SITE()}/dashboard${group}`,
+      `Halo ${name}, pembayaran ${rupiah(order.provider === "mutasiku" ? (order.pay_total ?? order.base_amount) : order.amount)} untuk *${order.title}* sudah kami terima. Terima kasih! ✅\n\n${until ? `${until}.\n\nBuka EClub` : "Akses Anda sudah aktif"}: ${SITE()}/dashboard${group}`,
     );
     await admin.from("notification_log").insert({ user_id: order.user_id, kind: "payment", status: ok ? "sent" : "failed" });
   } catch (e) {

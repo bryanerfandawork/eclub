@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
-import { Bell, CheckCheck, Loader2, X } from "lucide-react";
+import { ArrowRight, Bell, CheckCheck, Loader2, X } from "lucide-react";
 import { myNotices, readAllNoticesNow, readNotice } from "@/app/actions/team";
 import type { Notice } from "@/lib/team";
 import { safePath } from "@/lib/safe-path";
@@ -17,6 +17,9 @@ export const ago = (iso: string) => {
   if (m < 1440) return `${Math.round(m / 60)} jam lalu`;
   return tanggalWib(iso);
 };
+
+/** Pemberitahuan langganan menampilkan tombolnya, supaya jelas bisa langsung ditekan. */
+const payCta = (href: string) => (href.startsWith("/beli/pro") ? "Perpanjang Pro AI" : href.startsWith("/beli/plus") ? "Lanjutkan Plus" : href === "/paket" ? "Lihat langganan" : null);
 
 /**
  * Satu-satunya tampilan daftar pemberitahuan: dipakai di pop-up lonceng dan di halaman Aktivitas.
@@ -73,7 +76,8 @@ export function NoticeList({ notices, onOpen, limit }: { notices: Notice[]; onOp
                   {(n.count ?? 1) > 1 && <span className="ml-1.5 rounded-full bg-paper px-1.5 py-0.5 text-[10px] font-bold text-muted">{n.count}×</span>}
                 </b>
                 {n.body && <span className="line-clamp-2 block text-muted">{n.body}</span>}
-                <span className="text-[11px] text-muted">{ago(n.created_at)}</span>
+                {payCta(href) && <span className="mt-2 mb-1 flex w-fit items-center gap-1 rounded-xl bg-brand px-4 py-2 text-xs font-bold text-white">{payCta(href)} <ArrowRight className="h-3.5 w-3.5" /></span>}
+                <span className="block text-[11px] text-muted">{ago(n.created_at)}</span>
               </span>
             </Link>
           </li>

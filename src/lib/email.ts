@@ -1,5 +1,6 @@
 import { payAutoFor } from "@/lib/payments/mutasiku";
 import "server-only";
+import { subState, subUntilText, type SubRow } from "./sub";
 import { createAdminClient } from "./supabase/admin";
 
 /** Email transaksi lewat Resend API. Butuh env RESEND_API_KEY (Vercel). Tanpa kunci: dilewati diam-diam. */
@@ -57,16 +58,16 @@ export async function emailOrder(orderId: string, kind: "created" | "paid" | "ca
   try {
     const admin = createAdminClient();
     if (!admin || !emailConfigured()) return;
-    const { data: o } = await admin.from("orders").select("id, user_id, title, amount, base_amount, expires_at").eq("id", orderId).maybeSingle();
+    const { data: o } = await admin.from("orders").select("*").eq("id", orderId).maybeSingle();
     if (!o) return;
-    const [{ data: u }, { data: prof }] = await Promise.all([admin.auth.admin.getUserById(o.user_id), admin.from("profiles").select("full_name").eq("id", o.user_id).maybeSingle()]);
+    const [{ data: u }, { data: prof }] = await Promise.all([admin.auth.admin.getUserById(o.user_id), admin.from("profiles").select("full_name, plan, plan_expires_at, pro_until, trial_ends_at").eq("id", o.user_id).maybeSingle()]);
     const to = u?.user?.email;
     if (!to) return;
     const name = esc(((prof?.full_name as string) || "Sahabat").split(" ")[0]);
     const code = String(o.id).slice(0, 8).toUpperCase();
     const link = `${SITE()}/pesanan/${o.id}`;
     const auto = await payAutoFor(admin);
-    const total = auto && kind === "created" ? Number(o.base_amount) || o.amount : o.amount;
+    const total = auto && kind === "created" ? Number(o.base_amount) || o.amount : o.provider === "mutasiku" ? Number(o.pay_total ?? o.base_amount) : o.amount;
     const table = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 4px;padding:6px 16px;background:#faf6f1;border-radius:12px;">${row("Produk", esc(o.title))}${row("Kode pesanan", code)}${row("Total", idr(total))}</table>`;
     let ok = false;
     if (kind === "created") {
@@ -86,10 +87,11 @@ export async function emailOrder(orderId: string, kind: "created" | "paid" | "ca
         ),
       );
     } else if (kind === "paid") {
+      const until = String(o.product).startsWith("plus") ? subUntilText(subState(prof as unknown as SubRow | null)) : "";
       ok = await sendEmail(
         to,
         `Pembayaran diterima: ${o.title}`,
-        layout("Pembayaran diterima ✅", `${o.title} sudah aktif.`, p(`Halo ${name}, pembayaran Anda sudah kami terima dan aksesnya sudah aktif. Terima kasih sudah bertumbuh bersama EClub!`) + table, { href: `${SITE()}/dashboard`, label: "Buka EClub" }),
+        layout("Pembayaran diterima ✅", `${o.title} sudah aktif.`, p(`Halo ${name}, pembayaran Anda sudah kami terima dan aksesnya sudah aktif. Terima kasih sudah bertumbuh bersama EClub!`) + (until ? p(`<b>${until}.</b>`) : "") + table, { href: `${SITE()}/dashboard`, label: "Buka EClub" }),
       );
     } else {
       ok = await sendEmail(

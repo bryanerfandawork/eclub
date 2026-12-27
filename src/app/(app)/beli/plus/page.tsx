@@ -4,14 +4,18 @@ import { Check, Crown } from "lucide-react";
 import { OrderButton } from "@/components/order-button";
 import { PageHeader } from "@/components/ui";
 import { rupiah } from "@/lib/format";
-import { couponInfo, getAccount, getSettings } from "@/lib/plans";
+import { AfterPay, BuyNote, TierTabs, nothingToBuy } from "@/components/buy-tier";
+import { getSub, getSubPreview } from "@/lib/sub-server";
+import { couponInfo, getSettings } from "@/lib/plans";
 import { aiConfigured } from "@/lib/ai";
 import Link from "next/link";
 
 export const metadata = { title: "Beli EClub Plus" };
 
 export default async function BuyPlus() {
-  const [s, acc] = await Promise.all([getSettings(), getAccount()]);
+  const [s, sub, after] = await Promise.all([getSettings(), getSub(), getSubPreview()]);
+  const renew = sub.tier === "plus" && !sub.trial;
+  const none = nothingToBuy(sub, "plus");
   const monthly = Number(s.plus_price_monthly) || 0;
   const yearly = Number(s.plus_price_yearly) || 0;
   const save = monthly && yearly ? Math.round((1 - yearly / (monthly * 12)) * 100) : 0;
@@ -29,20 +33,16 @@ export default async function BuyPlus() {
   ];
   return (
     <>
-      <PageHeader eyebrow="EClub Plus" title="Pilih periode langganan" desc={payAuto(s) ? "Bayar scan QRIS dari bank atau e-wallet apa pun. Paket aktif otomatis dalam hitungan detik." : "Bayar lewat QRIS atau transfer bank. Paket aktif setelah pembayaran dikonfirmasi."} />
-      {acc.tier === "pro" && (
-        <p className="mb-5 max-w-3xl rounded-2xl bg-success/10 px-4 py-3 text-sm text-heading">
-          ✨ Anda member <b>EClub Pro AI</b>, jadi semua fitur Plus sudah terbuka. Tidak perlu membeli Plus.{" "}
-          <Link href="/beli/pro" className="font-semibold text-brand underline-offset-2 hover:underline">Perpanjang Pro AI ›</Link>
-        </p>
-      )}
+      <PageHeader eyebrow="EClub Plus" title={renew ? "Perpanjang Plus" : sub.tier === "pro" ? "Lanjut dengan Plus" : "Pilih periode langganan"} desc={payAuto(s) ? "Bayar scan QRIS dari bank atau e-wallet apa pun. Paket aktif otomatis dalam hitungan detik, dan tidak ada tagihan otomatis." : "Bayar lewat QRIS atau transfer bank. Paket aktif setelah pembayaran dikonfirmasi."} />
+      {aiConfigured() && <TierTabs active="plus" />}
+      <BuyNote sub={sub} buying="plus" />
       <PromoBadge className="mb-5 max-w-3xl" />
       {c.code && c.pct > 0 && (
         <p className="mb-5 max-w-3xl rounded-2xl border-2 border-dashed border-gold bg-gold-soft/60 px-4 py-3 text-sm text-heading">
           🎟️ Pakai kode kupon teman Anda, atau kode <b>{c.code}</b>, di halaman pembayaran untuk hemat <b>{c.pct}%</b>.
         </p>
       )}
-      <div className="grid max-w-3xl gap-5 md:grid-cols-2">
+      {!none && <div className="grid max-w-3xl gap-5 md:grid-cols-2">
         <section className="card flex flex-col p-6">
           <p className="font-bold text-heading">Bulanan</p>
           {c.code && c.pct > 0 ? (
@@ -57,8 +57,9 @@ export default async function BuyPlus() {
               <p className="text-sm text-muted">per bulan</p>
             </>
           )}
-          <div className="mt-auto pt-6">
-            <OrderButton product="plus_monthly" label="Pilih bulanan" className="btn-ghost w-full py-3" />
+          <AfterPay after={after.plus_monthly} />
+          <div className="mt-auto pt-5">
+            <OrderButton product="plus_monthly" label={renew ? "Tambah 1 bulan" : "Pilih bulanan"} className="btn-ghost w-full py-3" />
           </div>
         </section>
         <section className="relative flex flex-col overflow-hidden rounded-2xl bg-brand p-6 text-white shadow-lift">
@@ -78,11 +79,12 @@ export default async function BuyPlus() {
               <p className="text-sm text-white/70">per tahun</p>
             </>
           )}
-          <div className="mt-auto pt-6">
-            <OrderButton product="plus_yearly" label="Pilih tahunan" className="btn-gold w-full py-3" />
+          <AfterPay after={after.plus_yearly} dark />
+          <div className="mt-auto pt-5">
+            <OrderButton product="plus_yearly" label={renew ? "Tambah 1 tahun" : "Pilih tahunan"} className="btn-gold w-full py-3" />
           </div>
         </section>
-      </div>
+      </div>}
       <ul className="mt-6 grid max-w-3xl gap-2 sm:grid-cols-2">
         {perks.map((p) => (
           <li key={p} className="flex items-center gap-2 text-sm text-ink">
@@ -90,7 +92,7 @@ export default async function BuyPlus() {
           </li>
         ))}
       </ul>
-      {aiConfigured() && (
+      {aiConfigured() && sub.tier !== "pro" && (
         <Link href="/beli/pro" className="mt-6 flex max-w-3xl items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft/50 p-4 text-sm text-heading hover:brightness-95">
           <span className="text-2xl">✨</span>
           <span className="flex-1">

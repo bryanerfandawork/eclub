@@ -35,6 +35,7 @@ export default function TermsPage() {
               "Harga dapat berubah sewaktu-waktu. Perubahan tidak memengaruhi periode yang sudah dibayar.",
               "Pengembalian dana mengikuti Kebijakan Pengembalian Dana di eclub.co.id/kebijakan-pengembalian.",
               "Langganan tidak diperpanjang otomatis. Anda memilih sendiri kapan memperpanjang.",
+              "Membeli lagi saat paket masih berjalan menambah masa aktif. Naik dari Plus ke Pro AI: Pro AI langsung aktif dan sisa Plus dilanjutkan setelah Pro AI selesai. Pindah dari Pro AI ke Plus: Plus dimulai setelah Pro AI selesai.",
               "Kelas, laporan, mentoring, dan event yang dibeli satuan berlaku sesuai keterangan pada halaman pembeliannya.",
             ],
           ],

@@ -5,8 +5,9 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
-import { normalizeWa, notifyOrderCancelled, notifyOrderCreated, notifyOrderPaid, notifyCommission, notifyItemPaid } from "@/lib/whatsapp";
+import { normalizeWa, notifyOrderCancelled, notifyOrderCreated } from "@/lib/whatsapp";
 import { emailOrder } from "@/lib/email";
+import { afterPaid } from "@/lib/payments/mutasiku-order";
 import type { FormState } from "./auth";
 
 export async function startOrder(_: FormState, formData: FormData): Promise<FormState> {
@@ -29,7 +30,7 @@ export async function adminMarkPaid(formData: FormData) {
   const supabase = await createClient();
   const id = String(formData.get("id"));
   const { error } = await supabase.rpc("admin_mark_paid", { p_order: id });
-  if (!error) await Promise.all([notifyOrderPaid(id), notifyCommission(id), notifyItemPaid(id), emailOrder(id, "paid")]);
+  if (!error) await afterPaid(id);
   revalidatePath("/admin/pesanan");
 }
 
