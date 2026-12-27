@@ -4,7 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { Check, Coins, Gift, Lock, Sparkles, X, ZoomIn } from "lucide-react";
 import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
-import { RARITY, SETS, SHOP_ITEMS, SLOT_LABEL, itemOf, type AvatarConfig, type ShopSlot, type Wear } from "@/lib/avatar";
+import { itemFits, RARITY, SETS, SHOP_ITEMS, SLOT_LABEL, itemOf, type AvatarConfig, type ShopSlot, type Wear } from "@/lib/avatar";
 import type { AvatarShop } from "@/lib/game-server";
 import { answerGift, buyAvatarItem, claimSet, sendGift, wearAvatarItem } from "@/app/actions/avatar";
 import { toast } from "@/components/toast";
@@ -51,7 +51,7 @@ function Zoom({ a, title, sub, move, onClose, children }: { a: AvatarConfig; tit
 }
 
 /** Toko Avatar: coba (pratinjau) gratis untuk semua, tukar poin khusus Plus. Tidak ada rupiah. */
-export function ShopView({ a, shop }: { a: AvatarConfig; shop: AvatarShop }) {
+export function ShopView({ islam, a, shop }: { /** Barang khas Islam ditampilkan. */ islam: boolean; a: AvatarConfig; shop: AvatarShop }) {
   const [wear, setWear] = useState(a.wear);
   const [saved, setSaved] = useState(a.wear);
   const [owned, setOwned] = useState(shop.owned);
@@ -92,6 +92,9 @@ export function ShopView({ a, shop }: { a: AvatarConfig; shop: AvatarShop }) {
       if (accept && g) setOwned((o) => [...o, g.item]);
       toast(accept ? "Hadiah diterima 🎉 Sekarang milikmu." : "Hadiah ditolak.");
     });
+  const [semua, setSemua] = useState(false);
+  const cocok = (key: string) => semua || owned.includes(key) || itemFits(key, a.gender, islam);
+  const sets = SETS.filter((x) => x.key !== "lebaran" || islam || x.items.some((k) => owned.includes(k)));
   const takeSet = (key: string) =>
     start(async () => {
       const r = await claimSet(key);
@@ -209,10 +212,10 @@ export function ShopView({ a, shop }: { a: AvatarConfig; shop: AvatarShop }) {
 
         <details className="group rounded-2xl border border-line bg-card p-3">
           <summary className="cursor-pointer text-sm font-bold text-heading">
-            📒 Album koleksi <span className="font-normal text-muted">· {SETS.filter((x) => x.items.every((k) => owned.includes(k))).length}/{SETS.length} set lengkap, bonus poin tiap set</span>
+            📒 Album koleksi <span className="font-normal text-muted">· {sets.filter((x) => x.items.every((k) => owned.includes(k))).length}/{sets.length} set lengkap, bonus poin tiap set</span>
           </summary>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            {SETS.map((set) => {
+            {sets.map((set) => {
               const got = set.items.filter((k) => owned.includes(k)).length;
               const full = got === set.items.length;
               const done = claimed.includes(set.key);
@@ -268,7 +271,7 @@ export function ShopView({ a, shop }: { a: AvatarConfig; shop: AvatarShop }) {
               {slot === "move" && <span className="ml-1 text-xs font-normal text-muted">· tukar sekali, tombolnya muncul di Taman Tumbuh</span>}
             </h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {SHOP_ITEMS.filter((i) => i.slot === slot).map((it) => {
+              {SHOP_ITEMS.filter((i) => i.slot === slot && cocok(i.key)).map((it) => {
                 const has = owned.includes(it.key);
                 const ws = slot === "move" ? null : slot;
                 const worn = !!ws && saved[ws] === it.key;
@@ -357,6 +360,11 @@ export function ShopView({ a, shop }: { a: AvatarConfig; shop: AvatarShop }) {
             </div>
           </section>
         ))}
+        {!semua && SHOP_ITEMS.some((i) => !cocok(i.key)) && (
+          <button type="button" data-no-busy onClick={() => setSemua(true)} className="btn-ghost w-full text-sm">
+            Tampilkan semua barang, misalnya untuk hadiah
+          </button>
+        )}
         <p className="flex items-center gap-1.5 text-xs text-muted">
           <Sparkles className="h-3.5 w-3.5 text-gold" /> Barang baru & edisi terbatas terus ditambah. Barang milikmu bisa dihadiahkan ke teman atau ditawarkan di Tukar Koleksi (Plus).
         </p>

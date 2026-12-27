@@ -7,7 +7,7 @@ import { ArrowDown, ArrowLeft, ArrowUp, Camera, Check, Copy, Eraser, Hand, Highl
 import { askConfirm } from "@/components/confirm";
 import { toast } from "@/components/toast";
 import { MOODS, PAPERS, fromLocalInput, paperOf, toLocalInput, type DiaryEntry } from "@/lib/diary";
-import { AI_WORD, CUTS, FREE_COLORS, MAX_PHOTOS, PAGE_H, PAGE_W, PLUS_COLORS, STICKER_PACKS, TAPES, TOOLS, plusOnlyIn, uid, type El, type Item, type JournalPage, type Stroke, type ToolKey } from "@/lib/jurnal";
+import { AI_WORD, CUTS, FREE_COLORS, MAX_PHOTOS, PAGE_H, PAGE_W, PLUS_COLORS, stickerPacks, TAPES, TOOLS, plusOnlyIn, uid, type El, type Item, type JournalPage, type Stroke, type ToolKey } from "@/lib/jurnal";
 import { saveKreatif } from "@/app/actions/diary";
 import { drawItem, drawStroke, hitsStroke, measureText, pageThumb, photoToData, renderPage } from "./jurnal-render";
 import { useJurnalFonts } from "./jurnal-font";
@@ -44,7 +44,8 @@ function wordSize(text: string, h = 84) {
   return { w: Math.min(900, m.w + h * 0.9), h };
 }
 
-export function KreatifEditor({ entry, initial, defPaper, full, pro, ai, onClose, onSaved }: { entry?: DiaryEntry; initial?: JournalPage | null; defPaper: string; full: boolean; pro: boolean; ai: boolean; onClose: () => void; onSaved: (id: string) => void }) {
+export function KreatifEditor({ islam, entry, initial, defPaper, full, pro, ai, onClose, onSaved }: { islam: boolean; entry?: DiaryEntry; initial?: JournalPage | null; defPaper: string; full: boolean; pro: boolean; ai: boolean; onClose: () => void; onSaved: (id: string) => void }) {
+  const packs = stickerPacks(islam);
   const router = useRouter();
   const fontTick = useJurnalFonts();
   const startPaper = entry?.paper ?? defPaper;
@@ -727,7 +728,7 @@ export function KreatifEditor({ entry, initial, defPaper, full, pro, ai, onClose
                     )}
                   </div>
                 )}
-                {STICKER_PACKS.map((pk) => {
+                {packs.map((pk) => {
                   const lock = !pk.free && !full;
                   return (
                     <div key={pk.key}>
@@ -1039,7 +1040,7 @@ export function KreatifEditor({ entry, initial, defPaper, full, pro, ai, onClose
                     )}
                   </div>
                 )}
-                {STICKER_PACKS.map((pk) => {
+                {packs.map((pk) => {
                   const lock = !pk.free && !full;
                   return (
                     <div key={pk.key}>

@@ -59,6 +59,17 @@ export const ACT_PRESETS: Record<string, Preset> = {
     ideas: ["Kajian rutin", "Konsumsi & tempat", "Kas & infaq", "Santunan", "Hari besar"],
     tip: "Kajian mingguan cukup dibuat sekali sebagai tugas rutin 🔁 (pilih harinya), nanti muncul sendiri tiap pekan. Infaq & kas dicatat di Keuangan › Uang titipan supaya tidak tercampur uang pribadi.",
   },
+  ibadah: {
+    label: "Kegiatan ibadah",
+    icon: "🙏",
+    desc: "Jadwal rutin, tempat, donasi",
+    level: "Agenda",
+    levelEx: "Ibadah mingguan",
+    taskEx: "Hubungi pengisi acara",
+    sections: ["Jadwal rutin", "Konsumsi & tempat", "Kas & donasi"],
+    ideas: ["Jadwal rutin", "Konsumsi & tempat", "Kas & donasi", "Bakti sosial", "Hari besar"],
+    tip: "Jadwal mingguan cukup dibuat sekali sebagai tugas rutin 🔁 (pilih harinya), nanti muncul sendiri tiap pekan. Kas & donasi dicatat di Keuangan › Uang titipan supaya tidak tercampur uang pribadi.",
+  },
   organisasi: {
     label: "Organisasi",
     icon: "🏛️",

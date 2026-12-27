@@ -22,7 +22,7 @@ const MOODS: { key: Mood; label: string }[] = [
 type Tab = "jenis" | "gaya" | "kulit" | "rambut" | "baju";
 
 /** Layar "Customize" bergaya game: avatar di panggung, tab kategori, kotak pilihan. */
-export function AvatarForm({ init, owned: owned0, points, scale = 1 }: { init: AvatarConfig; owned: string[]; points: number; scale?: number }) {
+export function AvatarForm({ hijabOk, init, owned: owned0, points, scale = 1 }: { /** Gaya berhijab ditawarkan. */ hijabOk: boolean; init: AvatarConfig; owned: string[]; points: number; scale?: number }) {
   const [state, action] = useActionState(saveAvatar, undefined);
   const [a, setA] = useState<AvatarConfig>(init);
   const [mood, setMood] = useState<Mood>("girang");
@@ -61,7 +61,7 @@ export function AvatarForm({ init, owned: owned0, points, scale = 1 }: { init: A
           return { key: g, label: g === "L" ? "Laki-laki" : "Perempuan", preview: p, on: a.gender === g, pick: () => setA(p) };
         })
       : tab === "gaya"
-        ? STYLES[a.gender].map((s) => {
+        ? STYLES[a.gender].filter((s) => s.key !== "hijab" || hijabOk || init.style === "hijab").map((s) => {
             const p = parseAvatar({ ...a, style: s.key, hair: (s.key === "hijab" ? HIJABS : HAIRS)[0] }, a.gender);
             const k = keyOf("style", s.key, s.key);
             return { key: s.key, label: s.label, preview: p, on: a.style === s.key, pick: () => setA(p), lock: free(k) ? undefined : k };

@@ -7,7 +7,9 @@ import { Bell, Lock, Plus, Trash2, X } from "lucide-react";
 import { deleteIkhtiarReminder, saveIkhtiarReminder, savePrayOn } from "@/app/actions/ikhtiar";
 import { PrayerPlace } from "@/components/challenge/remind-box";
 import { askConfirm } from "@/components/confirm";
+import { NotifSwitches } from "@/components/notif-switches";
 import { toast } from "@/components/toast";
+import type { NotifKind } from "@/lib/notif-kinds";
 import { WORDS, chainsOf, inFaith, readingsOf, setTitle, titleOf, type Faith } from "@/lib/ikhtiar";
 import { deedOf, deedsOf } from "@/lib/deeds";
 import { clock, nextPrayer } from "@/lib/prayer";
@@ -27,7 +29,7 @@ function Switch({ on, disabled, onClick, label }: { on: boolean; disabled?: bool
 }
 
 /** Pengingat waktu sholat (semua paket) + pengingat doa, dzikir, afirmasi pada jam pilihan sendiri. */
-export function Reminders({ st, limits, faith, pick, publicKey, quran }: { /** Al-Qur'an tampil. */ quran: boolean; publicKey: string | null; st: IkhtiarState; limits: IkhtiarLimits; faith: Faith; pick: string | null }) {
+export function Reminders({ st, limits, faith, pick, publicKey, quran, off }: { /** Jenis yang dimatikan member (SQL 150). */ off: NotifKind[]; /** Al-Qur'an tampil. */ quran: boolean; publicKey: string | null; st: IkhtiarState; limits: IkhtiarLimits; faith: Faith; pick: string | null }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [pray, setPray] = useState(st.prayOn);
@@ -188,8 +190,15 @@ export function Reminders({ st, limits, faith, pick, publicKey, quran }: { /** A
             <Plus className="h-4 w-4" /> Tambah pengingat
           </button>
         )}
-        <p className="mt-3 text-xs text-muted">Hitungan yang belum selesai juga diingatkan sekali sehari, paling lama 3 hari, supaya bisa kamu tuntaskan.</p>
       </section>
+
+      <section className="card px-5 pt-5 pb-2">
+        <h2 className="font-bold text-heading">Lainnya</h2>
+        <NotifSwitches kinds={["ikhtiar_sapa", "ikhtiar_lanjut"]} off={off} />
+      </section>
+      <Link href="/profile/notifikasi" className="block text-center text-sm font-semibold text-brand">
+        Atur semua notifikasi EClub ›
+      </Link>
     </div>
   );
 }

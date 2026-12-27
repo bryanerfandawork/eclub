@@ -38,7 +38,7 @@ export function Amalanku({ st, ctx: c0, saran, faith, own, list, reminders, allo
   const [, start] = useTransition();
   const [rows, setRows] = useState(st.rows);
   useEffect(() => setRows(st.rows), [st.rows]);
-  const ctx = useMemo(() => ({ ...c0, faith }), [c0, faith]);
+  const ctx = useMemo(() => ({ ...c0, faith, chosen: true }), [c0, faith]);
   const [pick, setPick] = useState<{ k: HajatKey; dream?: string } | null>(hajat ? { k: hajat, dream } : null);
   const [openRow, setOpenRow] = useState<string | null>(null);
   const card = useRef<HTMLDivElement>(null);

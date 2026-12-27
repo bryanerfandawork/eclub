@@ -7,10 +7,14 @@ import { CATS, CAT_KEYS, FAITHS, TEMPLATES, describe, durLabel, type ChallengeCa
 
 const LS = "eclub_fokus_iman";
 
-/** Pilihan siap pakai per kategori. Ibadah dipilah per keyakinan (pilihan terakhir diingat di HP). */
-export function Suggestions({ active, dream, first, faith: chosen }: { /** Agama yang dipilih di Ikhtiar Langit. */ faith?: Faith | null; active: string[]; /** Kategori yang dibuka lebih dulu. */ first?: ChallengeCat; /** Dibuka dari halaman mimpi: langsung tersambung. */ dream?: string }) {
-  const [cat, setCat] = useState<ChallengeCat>(first ?? "ibadah");
-  const [faith, setFaith] = useState<Faith>(chosen ?? "islam");
+/**
+ * Pilihan siap pakai per kategori. Ibadah hanya untuk keyakinan yang dipilih di Ikhtiar Langit.
+ * Belum memilih = ditanya dulu di sini (diingat di HP). Umum = kategori ibadah tidak ditampilkan (Ridha, 27 Des 2026).
+ */
+export function Suggestions({ active, dream, first, faith: chosen }: { /** Agama yang dipilih di Ikhtiar Langit. null = belum memilih. */ faith?: Faith | "umum" | null; active: string[]; /** Kategori yang dibuka lebih dulu. */ first?: ChallengeCat; /** Dibuka dari halaman mimpi: langsung tersambung. */ dream?: string }) {
+  const cats = CAT_KEYS.filter((k) => k !== "ibadah" || chosen !== "umum");
+  const [cat, setCat] = useState<ChallengeCat>(first && cats.includes(first) ? first : chosen ? cats[0] : cats.find((k) => k !== "ibadah")!);
+  const [faith, setFaith] = useState<Faith | null>(chosen && chosen !== "umum" ? chosen : null);
   useEffect(() => {
     if (chosen) return;
     try {
@@ -23,13 +27,13 @@ export function Suggestions({ active, dream, first, faith: chosen }: { /** Agama
   return (
     <div>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Kategori">
-        {CAT_KEYS.map((k) => (
+        {cats.map((k) => (
           <button key={k} type="button" data-no-busy aria-pressed={cat === k} onClick={() => setCat(k)} className={chip(cat === k)}>
             {CATS[k].emoji} {CATS[k].label}
           </button>
         ))}
       </div>
-      {cat === "ibadah" && (
+      {cat === "ibadah" && !chosen && (
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 px-1" role="group" aria-label="Keyakinan">
           {(Object.keys(FAITHS) as Faith[]).map((k) => (
             <button
@@ -50,7 +54,8 @@ export function Suggestions({ active, dream, first, faith: chosen }: { /** Agama
           ))}
         </div>
       )}
-      <ul className="mt-3 divide-y divide-line rounded-2xl border border-line bg-card px-4">
+      {cat === "ibadah" && !faith && <p className="mt-3 rounded-2xl border border-line bg-card px-4 py-4 text-sm text-muted">Pilih keyakinanmu di atas, supaya pilihannya cocok.</p>}
+      <ul hidden={!list.length} className="mt-3 divide-y divide-line rounded-2xl border border-line bg-card px-4">
         {list.map((t) => {
           const on = active.includes(t.key);
           const body = (

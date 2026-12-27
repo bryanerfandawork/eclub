@@ -61,7 +61,7 @@ const PM = [
   { k: "malam", t: "Malam" },
 ];
 const CATAT = { t: "Catat di Keuangan", href: "/keuangan" };
-const PUASA_NOTE = "Sedang hamil, menyusui, sakit, haid, atau minum obat rutin? Jangan dipaksakan. Tanya dokter dulu, dan pilih amalan lain.";
+const PUASA_NOTE = "Sedang sakit, berhalangan, hamil, menyusui, atau minum obat rutin? Jangan dipaksakan. Tanya dokter dulu, dan pilih amalan lain.";
 const HIJRI_NOTE = "Tanggal Hijriah dihitung otomatis dan bisa berbeda satu hari dari penetapan resmi.";
 
 const I: Faith[] = ["islam"];
@@ -69,7 +69,7 @@ const NAS: Faith[] = ["kristen", "katolik"];
 
 export const DEEDS: Deed[] = [
   // ---- Islam: sholat
-  { key: "sholat5", faith: I, emoji: "🕌", name: "Sholat 5 waktu tepat waktu", waktu: "sholat", parts: LIMA, short: "5 waktu", when: "Begitu masuk waktunya.", how: ["Berhenti sebentar saat adzan.", "Ambil wudhu, lalu sholat di awal waktu.", "Laki-laki lebih utama berjamaah di masjid."], doa: "doa_bantu_ibadah", src: "HR. Bukhari 527. Amal yang paling dicintai Allah adalah sholat pada waktunya", kind: "hadis", note: "Sedang haid atau nifas? Lewati saja. Hari itu tidak dihitung kurang.", tpl: "sholat5", rutin: true },
+  { key: "sholat5", faith: I, emoji: "🕌", name: "Sholat 5 waktu tepat waktu", waktu: "sholat", parts: LIMA, short: "5 waktu", when: "Begitu masuk waktunya.", how: ["Berhenti sebentar saat adzan.", "Ambil wudhu, lalu sholat di awal waktu.", "Kalau bisa, berjamaah."], doa: "doa_bantu_ibadah", src: "HR. Bukhari 527. Amal yang paling dicintai Allah adalah sholat pada waktunya", kind: "hadis", note: "Sedang haid atau nifas? Lewati saja. Hari itu tidak dihitung kurang.", tpl: "sholat5", rutin: true },
   { key: "rawatib", faith: I, emoji: "🧎", name: "Sholat rawatib", waktu: "sholat", short: "12 rakaat sehari", when: "Mengiringi sholat wajib.", how: ["2 rakaat sebelum Subuh.", "4 rakaat sebelum Dzuhur dan 2 rakaat sesudahnya.", "2 rakaat sesudah Maghrib.", "2 rakaat sesudah Isya."], src: "HR. Muslim 728, Tirmidzi 415", kind: "hadis", rutin: true },
   { key: "dhuha", faith: I, emoji: "🌤️", name: "Sholat Dhuha", waktu: "pagi", short: "2 rakaat", when: "Sekitar 15 menit setelah matahari terbit sampai menjelang Dzuhur.", how: ["Niat sholat Dhuha 2 rakaat. Boleh 4 atau lebih.", "Sholat seperti biasa, salam setiap 2 rakaat.", "Tutup dengan doa untuk hajatmu."], doa: "ilmu_rezeki_amal", src: "HR. Muslim 720, Tirmidzi 475", kind: "hadis", tpl: "dhuha", jam: "07:30", rutin: true },
   { key: "tahajud", faith: I, emoji: "🌌", name: "Sholat Tahajud", waktu: "sepertiga", short: "2 rakaat", when: "Setelah tidur, paling utama di sepertiga malam terakhir (sekitar pukul 02.30 sampai sebelum Subuh).", how: ["Niat sholat Tahajud 2 rakaat. Boleh ditambah.", "Perlama sujud, dan sampaikan hajatmu di sana.", "Tutup dengan istighfar, lalu witir bila belum."], doa: "doa_terbangun", src: "QS Al-Isra: 79; HR. Bukhari 1145, Muslim 1163", kind: "hadis", tpl: "tahajud", jam: "03:00", rutin: true },

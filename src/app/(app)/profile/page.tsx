@@ -163,6 +163,15 @@ export default async function ProfilePage() {
             </Link>
           )}
           <PushToggle publicKey={vapid} />
+          {/* Nyala atau mati per jenis (27 Des 2026, SQL 150). */}
+          <Link href="/profile/notifikasi" className="card mt-3 flex items-center gap-4 p-4 transition hover:border-gold">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-gold-soft text-xl">🔔</span>
+            <span className="min-w-0 flex-1">
+              <b className="block text-heading">Pilih notifikasi</b>
+              <span className="block text-sm text-muted">Nyalakan yang perlu, matikan yang mengganggu.</span>
+            </span>
+            <ChevronRight className="h-5 w-5 shrink-0 text-muted" />
+          </Link>
           {startScr.ready && startScr.allowed && <StartToggle on={startScr.on} />}
           {/* Pengaturan jarang diubah: dilipat, ditekan baru terbuka (13 Des 2026, Ridha). Link #id tetap membuka lipatannya (HashOpen). */}
           <HashOpen />

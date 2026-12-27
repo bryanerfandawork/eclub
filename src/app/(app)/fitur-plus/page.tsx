@@ -4,6 +4,7 @@ import { WA_GROUP, waGroupsOn } from "@/lib/wa-group";
 import { PageHeader } from "@/components/ui";
 import { TrialCard } from "@/components/trial-card";
 import { getTrial } from "@/lib/trial";
+import { getFaith } from "@/lib/ikhtiar-server";
 import { couponInfo, getAccount, getSettings, isAdmin, quranOn } from "@/lib/plans";
 import { aiConfigured } from "@/lib/ai";
 import { myShare } from "@/lib/share";
@@ -18,7 +19,9 @@ type Item = [emoji: string, title: string, desc: string, href: string];
  * Jaga tetap sinkron dengan menu lengkap (nav-config sidebarNav), landing, dan halaman Paket.
  */
 export default async function FiturPlusPage() {
-  const [trial, acc, settings, share] = await Promise.all([getTrial(), getAccount(), getSettings(), myShare()]);
+  const [trial, acc, settings, share, faith] = await Promise.all([getTrial(), getAccount(), getSettings(), myShare(), getFaith()]);
+  // Isi yang khas Islam tidak ditawarkan kepada yang memilih agama lain.
+  const islami = !faith || faith === "islam";
   const plus = acc.plan === "plus" || isAdmin(acc.role);
   const ai = aiConfigured();
   const coupon = couponInfo(settings);
@@ -88,17 +91,17 @@ export default async function FiturPlusPage() {
         ["🤝", "Utang & piutang usaha tanpa batas", "Utang supplier, sewa, kasbon, dan pelanggan yang belum bayar. Diingatkan H-3, H-1, hari H, dan saat lewat tempo, tagih lewat WhatsApp. Gratis: 2 catatan aktif.", "/keuangan/tagihan"],
         ["📋", "Ringkasan buku per orang", "Uang masuk, keluar, saldo, modal, utang, dan piutang per orang, untuk periode apa saja. Gratis: ringkasan bulan ini.", "/keuangan/ringkasan"],
         ["🧾", "Rekap klaim uang pribadi", "Uang pribadi yang dipakai usaha (bayar listrik, meminjamkan ke kas) terinci per bulan, siap dikirim ke pemilik usaha lewat PDF atau WhatsApp. Gratis: catat talangan, pinjaman, dan modal, lalu lihat totalnya.", "/keuangan/klaim"],
-        ["🤝", "Mimpi Bersama", "Ajak teman atau keluarga lewat username (sampai 10 orang per mimpi) untuk liburan, umrah, atau kado patungan. Tiap orang catat setoran & lokasi uangnya, lihat siapa sudah nabung berapa, patungan adil per bulan, dan langkah bersama. Akun Gratis tetap bisa diajak dan ikut menabung.", "/goals"],
+        ["🤝", "Mimpi Bersama", "Ajak teman atau keluarga lewat username (sampai 10 orang per mimpi) untuk liburan, perjalanan ibadah, atau kado patungan. Tiap orang catat setoran & lokasi uangnya, lihat siapa sudah nabung berapa, patungan adil per bulan, dan langkah bersama. Akun Gratis tetap bisa diajak dan ikut menabung.", "/goals"],
         ["🎯", "Target Jualan otomatis", "Target jualan dari mimpi jadi tugas setiap hari di Aktivitas usaha, progres terisi dari Kasir.", "/target"],
-        ["🔥", "Tantangan tanpa batas waktu", "Jalankan 3 tantangan sekaligus (misalnya diet 6 bulan sambil dzikir 40 hari), atur lamanya dalam hari, bulan, atau tahun, dan tulis tantangan sendiri. Gratis: 1 tantangan, 7 hari, dari daftar.", "/tantangan"],
+        ["🔥", "Tantangan tanpa batas waktu", "Jalankan 3 tantangan sekaligus (misalnya diet 6 bulan sambil menabung 40 hari), atur lamanya dalam hari, bulan, atau tahun, dan tulis tantangan sendiri. Gratis: 1 tantangan, 7 hari, dari daftar.", "/tantangan"],
         ["🔔", "Pengingat tantangan lebih lengkap", "Sampai 3 jam pengingat per tantangan, dan diingatkan 5 sampai 15 menit sebelum waktu sholat supaya sempat ke masjid. Gratis: 1 jam pengingat, dan waktu sholat tepat saat masuk waktu.", "/tantangan"],
         ["💛", "Bagikan hasil tantangan", "Ceritakan tantangan yang selesai ke teman dekat di Linimasa. Ibadah tetap pribadi. Gratis: simpan ceritanya ke Diary.", "/tantangan"],
         ["📑", "Laporan PDF tantangan", "Perjalananmu dalam satu berkas rapi: keteraturan per bulan, temuan, perasaan, catatan, dan rencana berikutnya. Gratis: evaluasi tampil di aplikasi.", "/tantangan"],
         ["🌅", "Layar Mulai Hari", "Setiap pagi Teman Tumbuh menyapa: tema hari itu, misi hari ini, api semangat, dan hadiah kejutan poin.", "/today"],
         ["🍯", "Poin dari semua aktivitas", "Bisnis, tugas selesai, belajar, dan langkah mimpi memberi camilan untuk Teman Tumbuh. Plus mengambil poin semuanya, Gratis 1 camilan per hari.", "/dashboard#taman-avatar"],
         ["🛍️", "Belanja di Toko Avatar", "Tukar poin dengan peci, mahkota, kacamata, baju (jersey, batik, jas), gerakan baru, dan barang koleksi untuk Teman Tumbuh.", "/avatar/toko"],
-        ["📿", "Ikhtiar Langit lengkap", "Amalanku tanpa batas: semua doa dan amalan untuk hajatmu dipantau setiap hari, dengan riwayat 30 hari. Penghitung untuk semua bacaan: shalawat 1.000x, Nariyah, Munjiyat, dzikir pagi dan petang, dzikir sesudah sholat susunan lengkap, serta doa untuk mimpi. Jumlah bebas, bisa dijeda dan dilanjutkan. Bacaan sendiri dan pengingat tanpa batas, sampai 3 jam per bacaan. Gratis: semua teks dan saran, 3 amalan di Amalanku, dzikir 33x, pengingat sholat, 1 bacaan sendiri, dan 1 pengingat.", "/amalan"],
-        ...(quranOn(settings) ? [["📖", "Al-Qur'an: arti per kata, tajwid berwarna, rencana khatam", "Pahami setiap kata yang dibaca, dan lihat hukum bacaannya lewat warna, untuk 30 juz. Tentukan mau khatam kapan, misalnya 30 hari. Halaman per harinya dihitung sendiri dan menyesuaikan kalau ada hari yang terlewat. Tulis catatan di setiap ayat, simpan ayat tanpa batas, dan lihat semua riwayat baca. Gratis: membaca 30 juz, arti, suara, tanda berhenti, target harian, 5 ayat tersimpan, riwayat 7 hari, panduan cara membaca tajwid, serta arti per kata dan tajwid di Al-Fatihah dan juz 30.", "/amalan?tab=quran"] as [string, string, string, string]] : []),
+        ["📿", "Ikhtiar Langit lengkap", `Amalanku tanpa batas: semua doa dan amalan untuk hajatmu dipantau setiap hari, dengan riwayat 30 hari. ${islami ? "Penghitung untuk semua bacaan: shalawat 1.000x, Nariyah, Munjiyat, dzikir pagi dan petang, dzikir sesudah sholat susunan lengkap, serta doa untuk mimpi." : "Penghitung untuk semua bacaan sesuai agama yang Anda pilih, serta doa untuk mimpi."} Jumlah bebas, bisa dijeda dan dilanjutkan. Bacaan sendiri dan pengingat tanpa batas, sampai 3 jam per bacaan. Gratis: semua teks dan saran, 3 amalan di Amalanku, ${islami ? "dzikir 33x, pengingat sholat, " : "bacaan dasar, "}1 bacaan sendiri, dan 1 pengingat.`, "/amalan"],
+        ...(quranOn(settings) && islami ? [["📖", "Al-Qur'an: arti per kata, tajwid berwarna, rencana khatam", "Pahami setiap kata yang dibaca, dan lihat hukum bacaannya lewat warna, untuk 30 juz. Tentukan mau khatam kapan, misalnya 30 hari. Halaman per harinya dihitung sendiri dan menyesuaikan kalau ada hari yang terlewat. Tulis catatan di setiap ayat, simpan ayat tanpa batas, dan lihat semua riwayat baca. Gratis: membaca 30 juz, arti, suara, tanda berhenti, target harian, 5 ayat tersimpan, riwayat 7 hari, panduan cara membaca tajwid, serta arti per kata dan tajwid di Al-Fatihah dan juz 30.", "/amalan?tab=quran"] as [string, string, string, string]] : []),
         ["🤲", "Game Doa & Afirmasi", "Ucapkan atau ketuk, avatarmu ikut bermain: 5 permainan (lompat, potong buah, panah balon, tangkap bintang, balon terbang), semua level, plus Laporan Amalan 7 hari. Gratis: melihat pilihannya.", "/amalan?tab=main"],
         ["📔", "Diary tanpa batas", "Tulis sepuasnya dengan 7 desain kertas (bergaris, polos, titik-titik, kotak, kertas lawas, pastel, malam), cari catatan, sematkan, Kilas Balik seminggu/sebulan/setahun lalu, simpan ke Jurnal Syukur, dan bagikan ke Linimasa bila mau. Gratis: 20 catatan/bulan, kertas bergaris & polos.", "/diary"],
         ["🎨", "Halaman Kreatif tanpa batas", "Jurnal gambar di Diary: stabilo, crayon & kuas, 36 warna + warna bebas, tebal bebas, semua stiker (kata semangat, alam, hewan, makanan, usaha, ibadah), selotip hias, potongan kertas, tempel foto. Bagikan ke Linimasa atau Komunitas, unduh tanpa tanda.", "/diary"],

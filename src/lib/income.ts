@@ -170,7 +170,7 @@ export const CHIPS: Record<"interests" | "hobbies" | "talents" | "passions", { t
   },
 };
 
-export const DEFAULT_EXPENSES = ["Makan & minum", "Transportasi", "Listrik & air", "Pulsa & internet", "Tempat tinggal (sewa/cicilan)", "Pendidikan", "Kesehatan", "Sedekah / zakat", "Hiburan"];
+export const DEFAULT_EXPENSES = ["Makan & minum", "Transportasi", "Listrik & air", "Pulsa & internet", "Tempat tinggal (sewa/cicilan)", "Pendidikan", "Kesehatan", "Sedekah / donasi", "Hiburan"];
 
 /** Artikel gratis untuk yang bingung, per bagian isian. */
 export const HELP: Record<"self" | "sources" | "expenses" | "plans" | "dreams" | "dana", { slug: string; label: string }> = {

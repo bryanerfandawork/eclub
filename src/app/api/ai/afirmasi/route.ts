@@ -33,7 +33,7 @@ export async function POST(req: Request) {
   if (!(await chargeAi(supabase, q, "ai_messages"))) return NextResponse.json({ error: outOfCredit({ ...q, left: null }), topup: true }, { status: 429 });
   const usageId = await recordUsage(supabase, "ai_messages", AI_MODEL, null, 1, q);
   const st = await getAmalanState();
-  const g = body.gender === "P" ? "perempuan" : "laki-laki";
+  const g = body.gender === "P" ? "Pengguna perempuan." : body.gender === "L" ? "Pengguna laki-laki." : "Jenis kelamin pengguna tidak diketahui, jadi jangan menyebutnya.";
   try {
     const client = new Anthropic();
     const res = await client.messages.create({
@@ -42,7 +42,7 @@ export async function POST(req: Request) {
       output_config: { format: { type: "json_schema", schema: SCHEMA } },
       system: `${await systemPrompt()}
 
-Susun 5 afirmasi pribadi untuk diucapkan keras-keras berulang kali di mini game. Pengguna ${g}.
+Susun 5 afirmasi pribadi untuk diucapkan keras-keras berulang kali di mini game. ${g}
 - Bahasa Indonesia sehari-hari, diawali "Aku" atau "Saya", 3-8 kata, kalimat positif masa kini (bukan "akan"), mudah diucapkan.
 - Netral untuk semua agama: jangan memakai istilah atau doa agama tertentu.
 - Pakai hal spesifik dari mimpi & tugas di bawah bila ada. Tanpa emoji, tanpa tanda kutip.

@@ -172,10 +172,10 @@ export const SPLIT_HINT: Record<SplitKey, string> = {
 };
 export const SPLIT_NOTE = "Usulan pembagian, bukan aturan baku dan bukan fatwa. Ubah persentasenya sesuai kondisi Anda.";
 
-/** Baris pembagian yang tersimpan, atau usulan bawaan. Label zakat ikut mode umum (non-muslim). */
+/** Baris pembagian yang tersimpan, atau usulan bawaan. Label zakat hanya untuk yang memilih Islam. */
 export function splitOf(saved: unknown, mode: "islam" | "umum" | null): SplitRow[] {
   const rows = Array.isArray(saved) && saved.length ? (saved as SplitRow[]).filter((r) => r && typeof r.pct === "number").slice(0, 8) : DEFAULT_SPLIT;
-  return rows.map((r) => (r.key === "zakat" && mode === "umum" && r.label === "Zakat & berbagi" ? { ...r, label: "Berbagi & sedekah" } : r));
+  return rows.map((r) => (r.key === "zakat" && mode !== "islam" && r.label === "Zakat & berbagi" ? { ...r, label: "Berbagi & sedekah" } : r));
 }
 
 // =====================================================================

@@ -7,7 +7,8 @@ import { getMe } from "@/lib/me";
 import { hourWib, todayJakarta } from "@/lib/format";
 import { claimAmalanPoints, getAmalanState } from "@/lib/amalan-server";
 import { addDzikirToChallenge } from "./challenge";
-import { getIkhtiar } from "@/lib/ikhtiar-server";
+import { getIkhtiar, ikhtiarUse } from "@/lib/ikhtiar-server";
+import { getNotifOff } from "@/lib/notif-server";
 import { inFaith, ownIn, rib, setTitle, sum } from "@/lib/ikhtiar";
 import { clock, currentPrayer } from "@/lib/prayer";
 import { DOA, DZIKIR, GAMES, afirmasiList, type AmalanKind, type GameKey } from "@/lib/amalan";
@@ -60,50 +61,52 @@ export async function saveAmalan(input: { kind: AmalanKind; item: string; label:
   return { ok: true, saved: true, points, left: st.full || st.limit === null ? null : Math.max(0, st.limit - n) };
 }
 
-export type AmalanReminder = { show: boolean; /** Kunci "sudah ditutup" di HP. */ key?: string; title?: string; body?: string; url?: string; cta?: string };
+export type AmalanReminder = { show: boolean; /** Jenis yang bisa dimatikan langsung dari pop-up. */ kind?: "sholat" | "ikhtiar_sapa" | "ikhtiar_lanjut"; /** Kunci "sudah ditutup" di HP. */ key?: string; title?: string; body?: string; url?: string; cta?: string };
 
 const SLOT_NAME = { subuh: "Subuh", dzuhur: "Dzuhur", ashar: "Ashar", maghrib: "Maghrib", isya: "Isya" } as const;
 
 /**
  * Pop-up kecil Ikhtiar Langit, satu saja yang paling penting:
  * 1. baru masuk waktu sholat (bila pengingat sholat dinyalakan), 2. hitungan yang belum selesai,
- * 3. sapaan pagi 04-10 / sore 15-17 (WIB) bila sesi itu belum diisi.
+ * 3. sapaan pagi 04-10 / sore 15-17 (WIB) bila sesi itu belum diisi. Hanya untuk yang memakainya 14 hari terakhir,
+ *    jadi member yang belum pernah membuka Ikhtiar Langit tidak pernah disapa (Ridha, 27 Des 2026).
+ * Nomor 2 dan 3 bisa dimatikan member (SQL 150), nomor 1 lewat tombol pengingat sholat.
  */
 export async function amalanReminder(): Promise<AmalanReminder> {
   if (isDemoMode) return { show: false };
   const { user } = await getMe();
   if (!user) return { show: false };
-  const ik = await getIkhtiar();
+  const [ik, off] = await Promise.all([getIkhtiar(), getNotifOff()]);
   const st = { ...ik, own: ownIn(ik.faith, ik.own) };
   const islam = !st.faith || st.faith === "islam";
   const now = st.prayOn && islam ? currentPrayer(st.place) : null;
   // Sampai 90 menit setelah masuk waktu, selama dzikir waktu itu belum selesai.
   if (now && now.ago <= 90 && !st.sessions.some((s) => s.slot === now.k && s.day === st.day && s.status === "done"))
-    return { show: true, key: `sholat_${now.k}`, title: `🕌 Waktu ${SLOT_NAME[now.k]}, ${clock(now.at)}`, body: "Sudah sholat? Lanjut dzikir 33x, cuma 2 menit.", url: `/amalan?sholat=${now.k}`, cta: "Buka dzikir" };
-  const half = st.sessions.find((s) => s.status === "open" && !s.slot && inFaith(st.faith, s.set_key) && Date.parse(s.updated_at) < Date.now() - 30 * 60_000 && sum(s.steps, "c") > 0);
+    return { show: true, kind: "sholat", key: `sholat_${now.k}`, title: `🕌 Waktu ${SLOT_NAME[now.k]}, ${clock(now.at)}`, body: "Sudah sholat? Lanjut dzikir 33x, cuma 2 menit.", url: `/amalan?sholat=${now.k}`, cta: "Buka dzikir" };
+  const half = off?.includes("ikhtiar_lanjut") ? undefined : st.sessions.find((s) => s.status === "open" && !s.slot && inFaith(st.faith, s.set_key) && Date.parse(s.updated_at) < Date.now() - 30 * 60_000 && sum(s.steps, "c") > 0);
   const title = half && setTitle(half.set_key, st.own);
   if (half && title) {
     const [c, n] = [sum(half.steps, "c"), sum(half.steps, "n")];
-    return { show: true, key: `lanjut_${half.id.slice(0, 8)}`, title: `⏳ Sisa ${rib(n - c)} lagi`, body: `${title.length > 60 ? `${title.slice(0, 59)}…` : title}: sudah ${rib(c)} dari ${rib(n)}. Hitungannya masih tersimpan.`, url: `/amalan?buka=${encodeURIComponent(half.set_key)}`, cta: "Lanjutkan" };
+    return { show: true, kind: "ikhtiar_lanjut", key: `lanjut_${half.id.slice(0, 8)}`, title: `⏳ Sisa ${rib(n - c)} lagi`, body: `${title.length > 60 ? `${title.slice(0, 59)}…` : title}: sudah ${rib(c)} dari ${rib(n)}. Hitungannya masih tersimpan.`, url: `/amalan?buka=${encodeURIComponent(half.set_key)}`, cta: "Lanjutkan" };
   }
   const h = hourWib();
   const session = h >= 4 && h < 11 ? "pagi" : h >= 15 && h < 18 ? "sore" : null;
-  if (!session || !st.ready) return { show: false };
+  if (!session || !st.ready || off?.includes("ikhtiar_sapa")) return { show: false };
   const supabase = await createClient();
   // Sedang menjalani tantangan ibadah: Mode Fokus sudah mengingatkan, jadi pop-up ini diam.
   const { count } = await supabase.from("challenges").select("id", { count: "exact", head: true }).eq("status", "active").eq("category", "ibadah");
   if (count) return { show: false };
-  const { data } = await supabase.from("amalan_logs").select("created_at").eq("user_id", user.id).eq("day", todayJakarta()).limit(50);
-  const done = ((data ?? []) as { created_at: string }[]).some((r) => {
-    const x = hourWib(new Date(r.created_at));
+  const use = await ikhtiarUse(user.id, (at) => {
+    const x = hourWib(new Date(at));
     return session === "pagi" ? x >= 4 && x < 11 : x >= 11 && x < 18;
   });
-  if (done) return { show: false };
+  if (!use.used || use.done) return { show: false };
   return {
     show: true,
+    kind: "ikhtiar_sapa",
     key: session,
     title: `${session === "pagi" ? "☀️ Pagi" : "🌇 Sore"}: waktunya ikhtiar langit`,
-    body: st.faith === "umum" ? "Tenangkan diri dan ucapkan kalimat baik. Cuma 2 menit." : islam ? "Dzikir, doa, atau afirmasi. Cuma 2 menit." : "Doa singkat untuk hari ini. Cuma 2 menit.",
+    body: st.faith === "umum" ? "Tenangkan diri dan ucapkan kalimat baik. Cuma 2 menit." : !st.faith ? "Doa atau afirmasi. Cuma 2 menit." : islam ? "Dzikir, doa, atau afirmasi. Cuma 2 menit." : "Doa singkat untuk hari ini. Cuma 2 menit.",
     url: "/amalan",
     cta: "Buka sekarang",
   };

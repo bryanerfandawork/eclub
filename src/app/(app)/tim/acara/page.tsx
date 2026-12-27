@@ -66,7 +66,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
       <Link href="/tim" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-heading">
         <ArrowLeft className="h-4 w-4" /> Aktivitas
       </Link>
-      <PageHeader eyebrow="Aktivitas" title="Acara" desc="Rapat, kajian, janji temu, acara keluarga. Catat tanggal & jamnya, ajak orang lain, dan EClub mengingatkan lewat notifikasi HP. Acara hari ini juga muncul di halaman Hari ini." />
+      <PageHeader eyebrow="Aktivitas" title="Acara" desc="Rapat, kelas, janji temu, acara keluarga. Catat tanggal & jamnya, ajak orang lain, dan EClub mengingatkan lewat notifikasi HP. Acara hari ini juga muncul di halaman Hari ini." />
       {!ready && <p className="mb-5 rounded-2xl border border-gold/50 bg-gold-soft p-4 text-sm text-heading">Fitur Acara sedang disiapkan. Admin perlu menjalankan SQL 042 terlebih dahulu.</p>}
 
       <div className="grid gap-5 lg:grid-cols-5 lg:gap-6">

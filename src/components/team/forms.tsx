@@ -304,7 +304,7 @@ const BASE_CHOICES = [
  * Dipakai di menu Aktivitas dan di Keuangan › Project, hasilnya sama persis.
  * `kind` diisi = jenisnya dikunci (mis. "project" dari Keuangan). `acts` = SQL 038 sudah jalan.
  */
-export function CreateWorkspaceForm({ dreams, kind: fixed, acts = true, plus = true, freeLimit = 1 }: { dreams: Opt[]; kind?: "company" | "project"; acts?: boolean; /** false = akun gratis: hanya Project. */ plus?: boolean; freeLimit?: number }) {
+export function CreateWorkspaceForm({ dreams, kind: fixed, acts = true, plus = true, freeLimit = 1, islam = false }: { /** Sudah memilih Islam: Pengajian. Selain itu: Kegiatan ibadah. */ islam?: boolean; dreams: Opt[]; kind?: "company" | "project"; acts?: boolean; /** false = akun gratis: hanya Project. */ plus?: boolean; freeLimit?: number }) {
   const [state, action] = useActionState<FormState, FormData>(safe(createWorkspace), undefined);
   const [type, setType] = useState<string>(fixed ?? (plus ? "company" : "project"));
   const [locked, setLocked] = useState<string | null>(null);
@@ -320,7 +320,7 @@ export function CreateWorkspaceForm({ dreams, kind: fixed, acts = true, plus = t
   };
   const choices: [string, string, string, string][] = [
     ...BASE_CHOICES.map((c) => [...c] as [string, string, string, string]),
-    ...(acts ? Object.entries(ACT_PRESETS).map(([k, p]) => [k, p.icon, p.label, p.desc] as [string, string, string, string]) : []),
+    ...(acts ? Object.entries(ACT_PRESETS).filter(([k]) => k !== (islam ? "ibadah" : "pengajian")).map(([k, p]) => [k, p.icon, p.label, p.desc] as [string, string, string, string]) : []),
     ...(acts ? [[CUSTOM, "✏️", "Buat sendiri", "Nama & ikon pilihan Anda"] as [string, string, string, string]] : []),
   ];
   const label = kind === "company" ? "perusahaan" : kind === "project" ? "project" : preset ? preset.label.toLowerCase() : "aktivitas";
@@ -345,7 +345,7 @@ export function CreateWorkspaceForm({ dreams, kind: fixed, acts = true, plus = t
       {!plus && !fixed && (
         <p className={`rounded-xl p-3 text-xs ${locked ? "bg-gold-soft text-heading" : "bg-paper text-muted"}`}>
           {locked ? <b>🔒 {choices.find((c) => c[0] === locked)?.[2]} khusus member Plus. </b> : null}
-          Akun gratis bisa membuat {freeLimit} project berjalan. Perusahaan, Kuliah, Komunitas, Pengajian, dan jenis lain tersedia di Plus.{" "}
+          Akun gratis bisa membuat {freeLimit} project berjalan. Perusahaan, Kuliah, Komunitas, Keluarga, dan jenis lain tersedia di Plus.{" "}
           <a href="/paket" className="font-semibold text-brand">
             Lihat paket Plus ›
           </a>

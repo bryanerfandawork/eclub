@@ -49,7 +49,7 @@ export default async function LegalPage() {
           </div>
           <p className="mt-3 flex items-start gap-1.5 text-[11px] text-muted"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {TAX_NOTE}</p>
           <div className="mt-4 border-t border-line pt-4"><LegalForm form={form} year={shop.legal_year ?? null} rate={shop.tax_rate ?? null} /></div>
-          <Link href="/bisnis/laporan#bagi-laba" className="btn-ghost mt-3 w-full text-sm">Lihat usulan zakat & pembagian laba</Link>
+          <Link href="/bisnis/laporan#bagi-laba" className="btn-ghost mt-3 w-full text-sm">Lihat usulan pembagian laba</Link>
         </section>
 
         <section className="card p-5">

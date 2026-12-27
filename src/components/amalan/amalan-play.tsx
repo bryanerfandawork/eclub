@@ -6,7 +6,7 @@ import { ChevronDown, Hand, Lock, Mic, MicOff, Play, Sparkles } from "lucide-rea
 import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
 import { toast } from "@/components/toast";
 import { saveAmalan } from "@/app/actions/amalan";
-import type { AvatarConfig } from "@/lib/avatar";
+import type { AvatarConfig, Gender } from "@/lib/avatar";
 import { hourJakarta, skyOf } from "@/lib/avatar";
 import {
   CHEER_ISLAM,
@@ -40,6 +40,8 @@ import { Tasbih } from "./tasbih";
 import { useSpeech } from "./use-speech";
 
 type Props = {
+  /** Jenis kelamin di Profil, bukan milik avatar. null = belum diisi. */
+  gender: Gender | null;
   a: AvatarConfig;
   /** Mengikuti pilihan agama di Ikhtiar Langit. */
   mode: AmalanMode;
@@ -147,8 +149,8 @@ export function AmalanPlay(p: Props) {
 
   const items = useMemo((): AmalanItem[] => {
     const ai = aiList.map((t, i) => ({ key: `af_ai_${i}`, kind: "afirmasi" as const, latin: t, target: 5, group: "🤖 Disusun AI untukmu" }));
-    return [...(p.mode === "umum" ? [] : [...DZIKIR, ...DOA]), ...ai, ...personalAfirmasi(p.tasks, p.dreams), ...afirmasiList(p.a.gender)];
-  }, [p.mode, aiList, p.tasks, p.dreams, p.a.gender]);
+    return [...(p.mode === "umum" ? [] : [...DZIKIR, ...DOA]), ...ai, ...personalAfirmasi(p.tasks, p.dreams), ...afirmasiList(p.gender)];
+  }, [p.mode, aiList, p.tasks, p.dreams, p.gender]);
 
   /** Bacaan per kategori: hanya satu yang terbuka, supaya halaman tidak kepanjangan (Ridha, 26 Des 2026). */
   const groups = useMemo(() => {
@@ -184,7 +186,7 @@ export function AmalanPlay(p: Props) {
   async function askAi() {
     setAiBusy(true);
     try {
-      const res = await fetch("/api/ai/afirmasi", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ gender: p.a.gender }) });
+      const res = await fetch("/api/ai/afirmasi", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ gender: p.gender }) });
       const j = (await res.json()) as { list?: string[]; error?: string };
       if (!res.ok || !j.list?.length) toast(j.error ?? "Afirmasi AI belum berhasil.", "error");
       else {

@@ -12,10 +12,10 @@ import type { AmalanKind, AmalanMode, AmalanReport } from "./amalan";
 export const AMALAN_POINTS = 2;
 export const AMALAN_POINT_TIMES = 3;
 
-/** Isi permainan mengikuti pilihan agama di Ikhtiar Langit. Belum memilih = Islam (Ridha, 26 Des 2026). */
+/** Isi permainan mengikuti pilihan agama di Ikhtiar Langit. Belum memilih = umum, tidak dianggap Islam (Ridha, 27 Des 2026). */
 export const getAmalanMode = cache(async (): Promise<AmalanMode> => {
   const f = await getFaith();
-  return !f || f === "islam" ? "islam" : "umum";
+  return f === "islam" ? "islam" : "umum";
 });
 
 /** Poin Amalan Baik: hanya 3 yang pertama setiap hari, dipakai bersama oleh permainan dan penghitung. */

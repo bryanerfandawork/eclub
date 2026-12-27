@@ -42,7 +42,7 @@ export const CATEGORIES: Record<Wallet, { out: Cat[]; in: Cat[] }> = {
       { key: "kendaraan", label: "Servis & pajak kendaraan", emoji: "🛵" },
       { key: "asuransi", label: "Asuransi", emoji: "🛡️" },
       { key: "hadiah", label: "Hadiah & kondangan", emoji: "🎁" },
-      { key: "sedekah", label: "Sedekah & zakat", emoji: "🤲" },
+      { key: "sedekah", label: "Sedekah & donasi", emoji: "🤲" },
       { key: "cicilan", label: "Cicilan & utang", emoji: "💳" },
       { key: "tabungan", label: "Tabungan & mimpi", emoji: "🐷" },
       { key: "lain", label: "Lainnya", emoji: "📦" },

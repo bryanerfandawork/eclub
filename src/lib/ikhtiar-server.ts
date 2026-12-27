@@ -9,7 +9,7 @@ import type { Place } from "./prayer";
 import { todayJakarta } from "./format";
 import { isFaith, stepsFor, type Faith, type IkhtiarReminder, type OwnItem, type Session } from "./ikhtiar";
 
-/** Pilihan agama (SQL 141). null = belum memilih, dianggap Islam di tampilan. */
+/** Pilihan agama (SQL 141). null = belum memilih: jangan tampilkan bacaan agama mana pun, minta pilih dulu (Ridha, 27 Des 2026). */
 export const getFaith = cache(async (): Promise<Faith | null> => {
   if (isDemoMode) return null;
   const { user } = await getMe();
@@ -48,6 +48,20 @@ export type IkhtiarState = {
   /** Jam server saat data ini dibaca, supaya hitungan yang disimpan sesudahnya tidak tertimpa data lama. */
   at: string;
 };
+
+/**
+ * Benar-benar memakai Ikhtiar Langit dalam 14 hari terakhir. Ajakan pagi dan sore hanya untuk mereka (Ridha, 27 Des 2026).
+ * done = sesi ini sudah diisi.
+ */
+export async function ikhtiarUse(uid: string, sameSession: (at: string) => boolean): Promise<{ used: boolean; done: boolean }> {
+  const db = await createClient();
+  const [a, b] = await Promise.all([
+    db.from("amalan_logs").select("day, created_at").eq("user_id", uid).gte("day", todayJakarta(-13)).order("created_at", { ascending: false }).limit(50),
+    db.from("ikhtiar_amalan_logs").select("day, created_at").eq("user_id", uid).gte("day", todayJakarta(-13)).order("created_at", { ascending: false }).limit(50),
+  ]);
+  const rows = [...(a.data ?? []), ...(b.data ?? [])] as { day: string; created_at: string }[];
+  return { used: rows.length > 0, done: rows.some((r) => r.day === todayJakarta() && sameSession(r.created_at)) };
+}
 
 const SES = "id, set_key, slot, day, steps, status, updated_at";
 

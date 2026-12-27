@@ -8,6 +8,7 @@ import { AktivitasTabs } from "@/components/linimasa/tabs";
 import { NoticeList } from "@/components/notice-bell";
 import { PendingButton } from "@/components/pending-button";
 import { CreateWorkspaceForm } from "@/components/team/forms";
+import { getFaith } from "@/lib/ikhtiar-server";
 import { getDealSummaries } from "@/lib/project-money-server";
 import { PAY_LABEL } from "@/lib/project-money";
 import { rupiah } from "@/lib/format";
@@ -25,7 +26,7 @@ import { assistantConfig } from "@/lib/assistant-config";
 export const metadata = { title: "Aktivitas" };
 
 export default async function TeamPage() {
-  const [state, list, invites, notices, allow, dreams, acts, settings, papan] = await Promise.all([getTeamState(), getMyWorkspaces(), getMyInvites(), getNotices(50), getCreateAllowance(), getDreams(), activitiesReady(), getSettings(), getMyNotices()]);
+  const [state, list, invites, notices, allow, dreams, acts, settings, papan, faith] = await Promise.all([getTeamState(), getMyWorkspaces(), getMyInvites(), getNotices(50), getCreateAllowance(), getDreams(), activitiesReady(), getSettings(), getMyNotices(), getFaith()]);
   const workIdeas = assistantConfig(settings).workIdeas;
   const plus = allow.plus;
   const canCreate = plus || allow.freeLeft > 0;
@@ -163,7 +164,7 @@ export default async function TeamPage() {
             </h2>
             {canCreate ? (
               <div className="mt-3">
-                <CreateWorkspaceForm dreams={dreams.filter((d) => d.status === "active").map((d) => ({ id: d.id, name: d.title }))} acts={acts} plus={plus} freeLimit={allow.freeLimit} />
+                <CreateWorkspaceForm dreams={dreams.filter((d) => d.status === "active").map((d) => ({ id: d.id, name: d.title }))} islam={faith === "islam"} acts={acts} plus={plus} freeLimit={allow.freeLimit} />
               </div>
             ) : (
               <div className="mt-2 text-sm text-muted">
@@ -197,9 +198,9 @@ export default async function TeamPage() {
               )}
             </div>
             {!agReady ? (
-              <p className="mt-2 text-sm text-muted">Segera hadir: catat rapat, kajian, dan janji temu lengkap dengan pengingat HP.</p>
+              <p className="mt-2 text-sm text-muted">Segera hadir: catat rapat, kelas, dan janji temu lengkap dengan pengingat HP.</p>
             ) : agNext.length === 0 ? (
-              <p className="mt-2 text-sm text-muted">{agAllow.left === 0 ? "Tidak ada acara 2 minggu ke depan. Kalau Anda diundang ke rapat atau kajian, acaranya muncul di sini dan Anda diingatkan lewat notifikasi HP." : "Tidak ada acara 2 minggu ke depan. Catat rapat, kajian, atau janji temu, lalu EClub mengingatkan lewat notifikasi HP."}</p>
+              <p className="mt-2 text-sm text-muted">{agAllow.left === 0 ? "Tidak ada acara 2 minggu ke depan. Kalau Anda diundang ke rapat atau kelas, acaranya muncul di sini dan Anda diingatkan lewat notifikasi HP." : "Tidak ada acara 2 minggu ke depan. Catat rapat, kajian, atau janji temu, lalu EClub mengingatkan lewat notifikasi HP."}</p>
             ) : (
               <ul className="mt-1 divide-y divide-line">
                 {agNext.slice(0, 4).map((a) => (

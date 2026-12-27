@@ -18,10 +18,12 @@ import { addAmalan } from "@/app/actions/amalanku";
 import { isRowDone, titleFor, type AmalankuState } from "@/lib/amalanku";
 import type { HajatCtx, SaranSumber } from "@/lib/amalanku-server";
 import type { HajatKey } from "@/lib/hajat";
+import type { NotifKind } from "@/lib/notif-kinds";
 import { WAKTU_EMOJI, waktuKeys, waktuOf, type Waktu } from "@/lib/deeds";
 import { Amalanku, type RacikAccess } from "./amalanku";
 import { TeksBacaan } from "./amalan-detail";
 import { Counter, textOf } from "./counter";
+import { FaithPick } from "./faith-pick";
 import { Reminders } from "./reminders";
 import { useCounts } from "./use-counts";
 
@@ -41,12 +43,13 @@ const VERSIONS = [
   { key: "bakda_tarjih", label: "Lengkap" },
 ];
 
-type Props = { st: IkhtiarState; limits: IkhtiarLimits; tab: HubTab; /** Buka penghitung set ini (dari notifikasi). */ buka?: string; /** Tampilkan bacaan ini (dari mimpi / tantangan). */ baca?: string; sholat?: PrayerKey; /** Isi bagian Main. Mode-nya ditentukan di sini dari agama yang sedang dipilih. */ game: Omit<ComponentProps<typeof AmalanPlay>, "mode">; gameReady: boolean; /** Kosong = Al-Qur'an disembunyikan admin. */ quran: { first: QData | null; limits: QLimits; hidden: boolean } | null; /** Kunci notifikasi HP. */ publicKey: string | null; amalan: { st: AmalankuState; ctx: HajatCtx; saran: SaranSumber[]; /** Dari halaman lain: langsung buka saran ini. */ hajat?: HajatKey; dream?: string; ai: RacikAccess } };
+type Props = { /** Jenis notifikasi yang dimatikan. */ off: NotifKind[]; st: IkhtiarState; limits: IkhtiarLimits; tab: HubTab; /** Buka penghitung set ini (dari notifikasi). */ buka?: string; /** Tampilkan bacaan ini (dari mimpi / tantangan). */ baca?: string; sholat?: PrayerKey; /** Isi bagian Main. Mode-nya ditentukan di sini dari agama yang sedang dipilih. */ game: Omit<ComponentProps<typeof AmalanPlay>, "mode">; gameReady: boolean; /** Kosong = Al-Qur'an disembunyikan admin. */ quran: { first: QData | null; limits: QLimits; hidden: boolean } | null; /** Kunci notifikasi HP. */ publicKey: string | null; amalan: { st: AmalankuState; ctx: HajatCtx; saran: SaranSumber[]; /** Dari halaman lain: langsung buka saran ini. */ hajat?: HajatKey; dream?: string; ai: RacikAccess } };
 
-export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat, game, gameReady, quran, publicKey, amalan }: Props) {
+export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat, game, gameReady, quran, publicKey, amalan, off }: Props) {
   const router = useRouter();
   const [tabNow, setTabState] = useState<HubTab>(firstTab);
-  const [faith, setFaith] = useState<Faith>(all.faith ?? "islam");
+  const [faith, setFaith] = useState<Faith>(all.faith ?? "umum");
+  const [chosen, setChosen] = useState(!!all.faith);
   // Al-Qur'an hanya untuk Islam, dan bisa disembunyikan admin.
   const withQuran = !!quran && faith === "islam";
   const tabs = TABS.filter((t) => t.key !== "quran" || withQuran);
@@ -65,6 +68,7 @@ export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat,
   };
   const changeFaith = (f: Faith) => {
     setFaith(f);
+    setChosen(true);
     start(async () => {
       const r = await saveFaith(f).catch(() => null);
       if (!r?.ok) toast(r?.error ?? "Koneksi terputus. Coba lagi.", "error");
@@ -132,6 +136,17 @@ export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat,
     setTab("pengingat");
   };
 
+  // Belum memilih agama: ditanya dulu, tidak ada bacaan yang tampil sebelum dipilih.
+  if (!chosen)
+    return (
+      <div className="space-y-5">
+        <PageHeader eyebrow="Taman Tumbuh" title="Ikhtiar Langit" desc="Usaha jalan, doa juga jalan. Doa, amalan, dan kalimat baik untuk menemani usahamu." />
+        <section className="card max-w-xl p-5 lg:p-6">
+          <FaithPick onPick={changeFaith} />
+        </section>
+      </div>
+    );
+
   return (
     <div className="space-y-5">
       <PageHeader eyebrow="Taman Tumbuh" title="Ikhtiar Langit" desc={`${w.desc} untuk menemani usahamu. Hitungan bisa dijeda dan dilanjutkan kapan saja.`} />
@@ -187,7 +202,7 @@ export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat,
           <AmalanPlay {...game} mode={faith === "islam" ? "islam" : "umum"} />
         </>
       )}
-      {tab === "pengingat" && <Reminders quran={withQuran} key={`${faith}${st.prayOn}`} publicKey={publicKey} st={st} limits={limits} faith={faith} pick={remindFor} />}
+      {tab === "pengingat" && <Reminders off={off} quran={withQuran} key={`${faith}${st.prayOn}`} publicKey={publicKey} st={st} limits={limits} faith={faith} pick={remindFor} />}
 
       {active && (
         <Counter
