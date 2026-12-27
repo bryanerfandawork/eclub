@@ -26,7 +26,7 @@ export function WhatsAppForm({ s }: { s: WaSettings }) {
         <input id="whatsapp" name="whatsapp" inputMode="tel" className="input" defaultValue={s.whatsapp ? "0" + s.whatsapp.slice(2) : ""} placeholder="081234567890" />
       </div>
       <label className="flex items-center gap-2 text-sm font-medium text-heading">
-        <input type="checkbox" name="wa_opt_in" defaultChecked={s.wa_opt_in} className="h-4 w-4 accent-[#8b2220]" />
+        <input type="checkbox" name="wa_opt_in" defaultChecked={s.wa_opt_in} className="h-4 w-4 accent-brand" />
         Ya, kirimi saya notifikasi lewat WhatsApp
       </label>
       {s.wa_daily && <input type="hidden" name="wa_daily" value="on" />}

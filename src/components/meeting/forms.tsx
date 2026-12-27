@@ -115,7 +115,7 @@ export function NewMeetingForm({
             </label>
           )}
           <label className="flex items-start gap-2">
-            <input type="checkbox" name="secret" className="mt-1 accent-[#8b2220]" />
+            <input type="checkbox" name="secret" className="mt-1 accent-brand" />
             <span>
               <b className="text-heading">🔒 Rahasia</b>
               <span className="block text-xs text-muted">Hanya Anda dan peserta yang bisa membaca catatan ini.</span>
@@ -123,7 +123,7 @@ export function NewMeetingForm({
           </label>
           {agendaOk && !defaults.agenda_id && (
             <label className="flex items-start gap-2">
-              <input type="checkbox" name="make_agenda" defaultChecked className="mt-1 accent-[#8b2220]" />
+              <input type="checkbox" name="make_agenda" defaultChecked className="mt-1 accent-brand" />
               <span>
                 <b className="text-heading">🗓️ Jadikan Acara juga</b>
                 <span className="block text-xs text-muted">Untuk rapat nanti (isi jam mulai): peserta dapat undangan & pengingat HP.</span>
@@ -209,7 +209,7 @@ export function MeetingInfoForm({ ws, id, v, prevs }: { ws: string; id: string; 
         </select>
       )}
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="secret" defaultChecked={v.secret} className="accent-[#8b2220]" /> 🔒 Rahasia (hanya pembuat & peserta)
+        <input type="checkbox" name="secret" defaultChecked={v.secret} className="accent-brand" /> 🔒 Rahasia (hanya pembuat & peserta)
       </label>
       <SubmitButton>Simpan</SubmitButton>
       <FormMessage state={state} />

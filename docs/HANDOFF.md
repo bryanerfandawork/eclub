@@ -899,3 +899,8 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 ## Syarat Trial Plus (27 Des 2026, v0.64.0, SQL 148_syarat_trial)
 - Tiga syarat: `setup_done` ada, hari aktif >= `trial_min_active` (bawaan 7), umur akun >= `trial_min_age` (bawaan 7). Hari aktif = yang lebih kecil antara hari terisi dan `profiles.active_days` (hari membuka), supaya catatan bertanggal mundur tidak menambah.
 - Hitungan hanya di `trial_check()`. Jangan menghitung ulang di aplikasi. Sebelum SQL 148 dijalankan, tawaran trial tidak muncul. Next SQL = 149.
+
+## Warna per paket + layar selamat naik paket (27 Des 2026, v0.65.0, tanpa SQL)
+- `[data-tier="free|plus|pro"]` di `globals.css` mengganti variabel warna. Dipasang di pembungkus `AppShell` (langsung benar dari server) dan di `<html>` lewat `TierTheme` (untuk jendela portal). Halaman publik tanpa atribut = warna merek, sama dengan Plus. Admin tanpa paket memakai warna Plus.
+- **Komponen baru di dalam aplikasi: pakai `bg-brand`, `text-brand`, `accent-brand`, atau `var(--color-brand)`, jangan `#8b2220`.** Bagian yang harus memakai warna paket tertentu cukup diberi `data-tier`.
+- `TierWatcher` (`components/tier-theme.tsx`) bertanya ke `nextTierMoment()` hanya saat paket atau tanggal aktif berubah (ditandai `localStorage eclub_tier_seen`). Yang sudah dirayakan disimpan di `user_metadata.tier_seen`, jadi sekali untuk semua HP. Turun paket dicatat diam-diam supaya naik lagi tetap dirayakan. Data ini hanya untuk tampilan, jangan dipakai untuk hak akses.

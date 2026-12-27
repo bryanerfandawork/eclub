@@ -54,7 +54,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const tour = !isDemoMode && !isAdmin(account.role) && !!created && Date.now() - Date.parse(created) < 14 * 86_400_000;
   const biz = account.plan === "plus" || isAdmin(account.role) || shop || owner;
   return (
-    <AppShell biz={biz} bizOp={shopOp} name={profile.full_name || "Sahabat EClub"} email={profile.email} demo={isDemoMode} plan={account.plan} tier={account.tier} admin={isAdmin(account.role)} ai={isDemoMode || aiConfigured()} team={team.ready} simple={team.simple} lite={lite} member={team.workspaces + team.invites > 0} unread={team.unread} teamNav={team.workspaces + team.invites > 0} tour={tour} focus={challenge.items.length ? { items: challenge.items, avatar: challenge.avatar, plus: account.plan === "plus" || isAdmin(account.role), maxDays: challengeLimits.days } : null}>
+    <AppShell biz={biz} bizOp={shopOp} name={profile.full_name || "Sahabat EClub"} email={profile.email} demo={isDemoMode} plan={account.plan} tier={account.tier} tierMark={isDemoMode ? undefined : `${profile.id}|${account.tier}|${account.expiresAt ?? ""}|${account.proUntil ?? ""}`} admin={isAdmin(account.role)} ai={isDemoMode || aiConfigured()} team={team.ready} simple={team.simple} lite={lite} member={team.workspaces + team.invites > 0} unread={team.unread} teamNav={team.workspaces + team.invites > 0} tour={tour} focus={challenge.items.length ? { items: challenge.items, avatar: challenge.avatar, plus: account.plan === "plus" || isAdmin(account.role), maxDays: challengeLimits.days } : null}>
       {children}
     </AppShell>
   );

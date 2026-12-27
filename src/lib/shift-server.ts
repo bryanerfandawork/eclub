@@ -121,6 +121,7 @@ export async function getOrderRequests(o: { shopId?: string; orderId?: string; p
 
 /** Transaksi yang menunggu ACC saya, dari semua bisnis (untuk Hari ini). */
 export async function getAccWaiting(): Promise<{ n: number; shop: string } | null> {
+  if (isDemoMode) return null;
   const [{ user }, { list }] = await Promise.all([getMe(), getMyShops()]);
   const boss = list.filter((s) => s.mine || s.roles.includes("acc"));
   if (!user || !boss.length) return null;

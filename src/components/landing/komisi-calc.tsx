@@ -31,7 +31,7 @@ export function KomisiCalc({ plans, rate }: { plans: CalcPlan[]; rate: number })
       <label className="mt-5 block text-sm">
         <span className="text-muted">Teman yang membeli lewat Anda</span>
         <b className="float-right text-heading">{n} orang</b>
-        <input type="range" min={1} max={20} value={n} onChange={(e) => setN(Number(e.target.value))} className="mt-3 w-full accent-[#8B2220]" />
+        <input type="range" min={1} max={20} value={n} onChange={(e) => setN(Number(e.target.value))} className="mt-3 w-full accent-brand" />
       </label>
       <p className="mt-4 text-sm text-muted">
         Setiap teman membayar {idr(p.paid)}, Anda mendapat {idr(per)}.

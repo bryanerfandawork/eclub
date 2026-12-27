@@ -626,7 +626,7 @@ export function KreatifEditor({ entry, initial, defPaper, full, pro, ai, onClose
             ))}
           </div>
           {full ? (
-            <input type="range" min={1} max={80} value={width} onChange={(e) => setCustomW(Number(e.target.value))} className="min-w-0 flex-1 accent-[#8b2220]" aria-label="Ketebalan bebas" />
+            <input type="range" min={1} max={80} value={width} onChange={(e) => setCustomW(Number(e.target.value))} className="min-w-0 flex-1 accent-brand" aria-label="Ketebalan bebas" />
           ) : (
             <button type="button" onClick={() => lockMsg("Ketebalan bebas")} className="flex-1 text-left text-[11px] text-muted">
               🔒 Tebal bebas <PlusTag />
@@ -938,7 +938,7 @@ export function KreatifEditor({ entry, initial, defPaper, full, pro, ai, onClose
             ))}
           </div>
           {full ? (
-            <input type="range" min={1} max={80} value={width} onChange={(e) => setCustomW(Number(e.target.value))} className="min-w-0 flex-1 accent-[#8b2220]" aria-label="Ketebalan bebas" />
+            <input type="range" min={1} max={80} value={width} onChange={(e) => setCustomW(Number(e.target.value))} className="min-w-0 flex-1 accent-brand" aria-label="Ketebalan bebas" />
           ) : (
             <button type="button" onClick={() => lockMsg("Ketebalan bebas")} className="flex-1 text-left text-[11px] text-muted">
               🔒 Tebal bebas <PlusTag />

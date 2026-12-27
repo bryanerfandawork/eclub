@@ -92,8 +92,8 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "tampilan-sederhana", section: "mulai", title: "Tampilan Sederhana & fitur Plus", plan: "free", href: "/fitur-plus",
     summary: "Akun Gratis sengaja dibuat simpel: hanya menu yang dipakai sehari-hari.",
-    steps: ["Menu Gratis: Hari ini, Taman Tumbuh, Mimpi, Keuangan, Cek Posisi, Langkah Awal, Belajar, Komunitas, Profil.", "Aktivitas muncul kalau Anda diundang ke salah satunya.", "Ingin tahu fitur lain? Menu › Lihat fitur Plus.", "Setelah Plus, Pro AI, atau Trial Plus, menu lengkap langsung muncul. Data tetap aman."],
-    kw: "menu sedikit fitur hilang kurang gratis free lengkap",
+    steps: ["Menu Gratis: Hari ini, Taman Tumbuh, Mimpi, Keuangan, Cek Posisi, Langkah Awal, Belajar, Komunitas, Profil.", "Aktivitas muncul kalau Anda diundang ke salah satunya.", "Ingin tahu fitur lain? Menu › Lihat fitur Plus.", "Setelah Plus, Pro AI, atau Trial Plus, menu lengkap langsung muncul. Data tetap aman.", "Warna aplikasi ikut paket: Gratis merah cerah, Plus dan Trial Plus maroon dan emas, Pro AI merah anggur dan emas terang."],
+    kw: "warna berubah tema tanda plus menu sedikit fitur hilang kurang gratis free lengkap",
   },
   {
     id: "cek-posisi", section: "mulai", title: "Cek Posisi: titik awal Anda", plan: "free", href: "/posisi",
@@ -686,7 +686,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "paket", section: "akun", title: "Pilih paket & cara bayar", plan: "mix", href: "/paket",
     summary: "Gratis untuk memulai, Plus membuka semua fitur, Pro AI berisi semua Plus ditambah asisten AI.",
-    steps: ["Buka Paket, pilih Plus atau Pro AI, bulanan atau tahunan.", "Punya kupon? Masukkan di halaman pesanan.", "Scan QRIS dengan aplikasi bank atau e-wallet. Terkonfirmasi otomatis.", "Ada kendala bayar? Tekan Hubungi admin."],
+    steps: ["Buka Paket, pilih Plus atau Pro AI, bulanan atau tahunan.", "Punya kupon? Masukkan di halaman pesanan.", "Scan QRIS dengan aplikasi bank atau e-wallet. Terkonfirmasi otomatis.", "Begitu aktif, muncul layar selamat dan warna aplikasi berganti.", "Ada kendala bayar? Tekan Hubungi admin."],
     kw: "harga bayar pembayaran upgrade langganan qris transfer kupon diskon plus pro premium",
   },
   {
@@ -698,7 +698,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "trial", section: "akun", title: "Coba Plus gratis", plan: "free", href: "/paket",
     summary: "Akun Gratis yang sudah menyelesaikan langkah awal dan aktif mengisi mendapat tawaran Trial Plus, sekali per akun.",
-    steps: ["Selesaikan 3 langkah awal.", "Isi EClub di beberapa hari berbeda, misalnya rencana, kebiasaan, syukur, atau catatan uang. Membuka saja belum dihitung.", "Lihat sudah berapa hari di menu Paket.", "Kalau syaratnya lengkap, kartu Coba Plus gratis muncul di Hari ini.", "Tekan Mulai Trial Plus. Setelah habis kembali ke Gratis, data aman."],
+    steps: ["Selesaikan 3 langkah awal.", "Isi EClub di beberapa hari berbeda, misalnya rencana, kebiasaan, syukur, atau catatan uang. Membuka saja belum dihitung.", "Lihat sudah berapa hari di menu Paket.", "Kalau syaratnya lengkap, kartu Coba Plus gratis muncul di Hari ini.", "Tekan Mulai Trial Plus. Layar selamat muncul dan warna aplikasi jadi maroon dan emas. Setelah habis kembali ke Gratis, data aman."],
     kw: "trial coba gratis plus percobaan",
   },
   {

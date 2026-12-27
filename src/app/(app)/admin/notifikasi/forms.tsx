@@ -13,7 +13,7 @@ export function MorningForm({ on, title }: { on: boolean; title: string }) {
   return (
     <form action={action} className="mt-4 space-y-3">
       <label className="flex items-center gap-2 text-sm font-medium text-heading">
-        <input type="checkbox" name="push_morning" defaultChecked={on} className="h-4 w-4 accent-[#8b2220]" /> Kirim penyemangat pagi setiap hari
+        <input type="checkbox" name="push_morning" defaultChecked={on} className="h-4 w-4 accent-brand" /> Kirim penyemangat pagi setiap hari
       </label>
       <div className="max-w-md">
         <label className="label" htmlFor="push_morning_title">Judul notifikasi</label>
@@ -77,16 +77,16 @@ export function BroadcastForm() {
       </div>
       <div className="flex flex-wrap items-center gap-4 text-sm">
         <label className="flex items-center gap-2">
-          <input type="radio" name="when" value="now" checked={when === "now"} onChange={() => setWhen("now")} className="accent-[#8b2220]" /> Kirim sekarang
+          <input type="radio" name="when" value="now" checked={when === "now"} onChange={() => setWhen("now")} className="accent-brand" /> Kirim sekarang
         </label>
         <label className="flex items-center gap-2">
-          <input type="radio" name="when" value="schedule" checked={when === "schedule"} onChange={() => setWhen("schedule")} className="accent-[#8b2220]" /> Jadwalkan pagi tanggal
+          <input type="radio" name="when" value="schedule" checked={when === "schedule"} onChange={() => setWhen("schedule")} className="accent-brand" /> Jadwalkan pagi tanggal
         </label>
         {when === "schedule" && <input type="date" name="send_on" min={minDate} required className="input w-auto py-2" />}
       </div>
       {when === "schedule" && (
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="replace_morning" className="h-4 w-4 accent-[#8b2220]" /> Ganti penyemangat pagi hari itu dengan pesan ini (hanya bila penerimanya semua member)
+          <input type="checkbox" name="replace_morning" className="h-4 w-4 accent-brand" /> Ganti penyemangat pagi hari itu dengan pesan ini (hanya bila penerimanya semua member)
         </label>
       )}
       <FormMessage state={state} />
@@ -100,14 +100,14 @@ export function NudgeForm({ evening, winback }: { evening: boolean; winback: boo
   return (
     <form action={action} className="mt-4 space-y-3">
       <label className="flex items-start gap-2.5 text-sm">
-        <input type="checkbox" name="push_evening" defaultChecked={evening} className="mt-0.5 h-4 w-4 accent-[#8b2220]" />
+        <input type="checkbox" name="push_evening" defaultChecked={evening} className="mt-0.5 h-4 w-4 accent-brand" />
         <span>
           <b className="text-heading">Pengingat progres harian</b>
           <span className="block text-xs text-muted">Untuk member yang aktif 0-2 hari terakhir dan belum mencentang aksi hari ini.</span>
         </span>
       </label>
       <label className="flex items-start gap-2.5 text-sm">
-        <input type="checkbox" name="push_winback" defaultChecked={winback} className="mt-0.5 h-4 w-4 accent-[#8b2220]" />
+        <input type="checkbox" name="push_winback" defaultChecked={winback} className="mt-0.5 h-4 w-4 accent-brand" />
         <span>
           <b className="text-heading">Ajak kembali member yang lama tidak membuka EClub</b>
           <span className="block text-xs text-muted">Dikirim di hari ke-3, 5, 7, 14, 21, 30, lalu tiap 30 hari sampai 6 bulan.</span>

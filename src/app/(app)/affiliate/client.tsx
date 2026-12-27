@@ -149,12 +149,12 @@ export function NetworkCalc({ price, rates, plusMember = true }: { price: number
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-sm">
           <span className="text-muted">Teman yang Anda ajak dan ambil Plus tahunan</span>
-          <input type="range" min={1} max={30} value={a} onChange={(e) => setA(Number(e.target.value))} className="mt-1 w-full accent-[#8B2220]" />
+          <input type="range" min={1} max={30} value={a} onChange={(e) => setA(Number(e.target.value))} className="mt-1 w-full accent-brand" />
           <b className="text-heading">{a} orang</b>
         </label>
         <label className="text-sm">
           <span className="text-muted">Rata-rata, masing-masing mengajak</span>
-          <input type="range" min={0} max={10} value={b} onChange={(e) => setB(Number(e.target.value))} className="mt-1 w-full accent-[#8B2220]" />
+          <input type="range" min={0} max={10} value={b} onChange={(e) => setB(Number(e.target.value))} className="mt-1 w-full accent-brand" />
           <b className="text-heading">{b} orang</b>
         </label>
       </div>

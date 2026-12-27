@@ -170,7 +170,7 @@ export function BackupPanel(p: {
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {BACKUP_PARTS.map((x) => (
             <label key={x.key} className={`flex cursor-pointer gap-3 rounded-xl border p-3 text-sm transition ${parts.includes(x.key) ? "border-brand/40 bg-gold-soft/30" : "border-line bg-white"}`}>
-              <input type="checkbox" className="mt-1 h-4 w-4 accent-[#8B2220]" checked={parts.includes(x.key)} onChange={() => toggle(x.key)} disabled={!!busy} />
+              <input type="checkbox" className="mt-1 h-4 w-4 accent-brand" checked={parts.includes(x.key)} onChange={() => toggle(x.key)} disabled={!!busy} />
               <span>
                 <b className="text-heading">
                   {x.emoji} {x.title}
@@ -501,7 +501,7 @@ function Restore({ cfg, userId, busy, setBusy }: { cfg: DriveConfig | null; user
           </p>
           {plan.counts.map((c) => (
             <label key={c.key} className="flex items-center gap-2 text-sm">
-              <input type="checkbox" className="h-4 w-4 accent-[#8B2220]" checked={pick.includes(c.key)} onChange={() => setPick((cur) => (cur.includes(c.key) ? cur.filter((x) => x !== c.key) : [...cur, c.key]))} disabled={!!busy || !c.rows} />
+              <input type="checkbox" className="h-4 w-4 accent-brand" checked={pick.includes(c.key)} onChange={() => setPick((cur) => (cur.includes(c.key) ? cur.filter((x) => x !== c.key) : [...cur, c.key]))} disabled={!!busy || !c.rows} />
               {c.title} <span className="text-xs text-muted">({n(c.rows)} baris)</span>
             </label>
           ))}

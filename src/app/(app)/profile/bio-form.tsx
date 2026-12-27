@@ -29,7 +29,7 @@ export function BioForm({ bio }: { bio: Bio }) {
               ["P", "Perempuan"],
             ].map(([v, l]) => (
               <label key={v} className="flex items-center gap-2">
-                <input type="radio" name="gender" value={v} defaultChecked={bio.gender === v} className="h-4 w-4 accent-[#8b2220]" /> {l}
+                <input type="radio" name="gender" value={v} defaultChecked={bio.gender === v} className="h-4 w-4 accent-brand" /> {l}
               </label>
             ))}
           </div>

@@ -151,7 +151,7 @@ export default async function ReportPage({ params, searchParams }: { params: Pro
                 ] as const
               ).map(([k, l, d]) => (
                 <label key={k} className={`flex cursor-pointer gap-2 rounded-xl border p-3 text-sm ${every === k ? "border-brand bg-brand/5" : "border-line"}`}>
-                  <input type="radio" name="every" value={k} defaultChecked={every === k} className="mt-0.5 accent-[#8b2220]" />
+                  <input type="radio" name="every" value={k} defaultChecked={every === k} className="mt-0.5 accent-brand" />
                   <span>
                     <b className="block text-heading">{l}</b>
                     <span className="text-xs text-muted">{d}</span>

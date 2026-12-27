@@ -52,10 +52,10 @@ export function RadarChart({
         return <line key={i} x1={c} y1={c} x2={x} y2={y} stroke="#ece5e1" strokeWidth="1" />;
       })}
       {previous && <polygon points={poly(previous)} fill="none" stroke="#c6a15b" strokeWidth="1.5" strokeDasharray="4 4" />}
-      <polygon points={poly(scores)} fill="#8b2220" fillOpacity="0.14" stroke="#8b2220" strokeWidth="2" strokeLinejoin="round" />
+      <polygon points={poly(scores)} fill="var(--color-brand)" fillOpacity="0.14" stroke="var(--color-brand)" strokeWidth="2" strokeLinejoin="round" />
       {axes.map((ar, i) => {
         const [x, y] = pt(i, scores[ar.key] ?? 0);
-        return <circle key={ar.key} cx={x} cy={y} r="3.5" fill="#8b2220" stroke="#fff" strokeWidth="1.5" />;
+        return <circle key={ar.key} cx={x} cy={y} r="3.5" fill="var(--color-brand)" stroke="#fff" strokeWidth="1.5" />;
       })}
       {labels &&
         axes.map((ar, i) => {
@@ -66,7 +66,7 @@ export function RadarChart({
               <text x={x} y={y - 2} textAnchor={anchor} fontSize="11" fontWeight="600" fill="#2a1d1c">
                 {ar.short ?? ar.label}
               </text>
-              <text x={x} y={y + 11} textAnchor={anchor} fontSize="11" fontWeight="700" fill="#8b2220">
+              <text x={x} y={y + 11} textAnchor={anchor} fontSize="11" fontWeight="700" fill="var(--color-brand)">
                 {scores[ar.key] != null ? Math.round(scores[ar.key] * 10) / 10 : "–"}
               </text>
             </g>
