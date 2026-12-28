@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Panduan Asisten WhatsApp", description: "Cara mencatat keuangan, rencana, kebiasaan, dan syukur EClub cukup lewat WhatsApp." };
 
 const STEPS: { icon: string; title: string; say: string[]; note: string }[] = [
-  { icon: "💸", title: "Catat uang masuk & keluar", say: ["catat jualan 350rb, bensin 20rb", "catat gaji 5jt masuk BCA", "catat kemarin beli sayur 25rb"], note: "Boleh banyak sekaligus, pisahkan dengan koma. Sebut nama kantong (BCA, OVO, tunai) kalau perlu. Tanpa transaksi hari ini? Kirim nihil." },
+  { icon: "💸", title: "Catat uang masuk & keluar", say: ["bensin 20rb, makan siang 25rb", "jualan 350rb", "catat gaji 5jt masuk BCA", "catat kemarin beli sayur 25rb"], note: "Boleh banyak sekaligus, pisahkan dengan koma. Sebut nama kantong (BCA, OVO, tunai) kalau perlu. Tanpa transaksi hari ini? Kirim nihil." },
   { icon: "📝", title: "Tambah rencana hari ini", say: ["rencana: telepon supplier, kirim 5 paket"], note: "Rencana langsung muncul di halaman Hari ini." },
   { icon: "✅", title: "Tandai selesai", say: ["selesai 1", "selesai 1 3", "selesai supplier", "selesai"], note: "Nomornya mengikuti daftar terakhir yang Anda terima. Setelah ada yang selesai, EClub mengirim daftar barunya karena nomornya berubah. Berlaku untuk rencana pribadi, Aktivitas sendiri, dan poin checklist. Tugas Aktivitas bersama tim diselesaikan lewat tombol Pekerjaan Selesai di aplikasi (isi catatan, bukti & uang): balasan WA memberi link langsung. Kirim selesai saja untuk melihat daftar yang belum selesai. Poin checklist yang wajib bukti (foto, link, lokasi, dll.) diisi lewat aplikasi: balasan WA memberi link langsung ke isiannya." },
   { icon: "🔁", title: "Centang kebiasaan", say: ["centang olahraga", "centang semua"], note: "Kirim centang saja untuk melihat daftar kebiasaan Anda." },
@@ -35,7 +35,7 @@ export default async function PanduanWaPage() {
             <li>Pastikan nomor WhatsApp tersimpan dan notifikasi WA diizinkan di <Link href="/profile" className="font-semibold text-brand">Profil</Link>.</li>
             <li>Simpan nomor EClub{wa ? ` (+${wa})` : ""} di kontak HP Anda.</li>
             {waCost > 0 && <li>Setiap pesan yang diproses memakai <b>{waCost} Kredit AI</b> dari kuota bulanan Pro AI Anda. Pesan <b>menu</b>, <b>stop pagi</b>, dan <b>mulai pagi</b> gratis. Sisa kredit terlihat di <Link href="/beli/kredit" className="font-semibold text-brand">Kredit AI</Link>.</li>}
-            <li>Setiap pesan harus <b>diawali kata perintah</b> (catat, rencana, selesai, centang, syukur, ingatkan, nihil, menu). Pesan lain dibalas oleh tim EClub, bukan bot.</li>
+            <li>Uang masuk dan keluar cukup ditulis apa adanya, misalnya <b>bensin 20rb</b>. Untuk yang lain, <b>awali dengan kata perintah</b>: rencana, selesai, centang, syukur, ingatkan, nihil, atau menu. Pertanyaan dan pesan lain dibalas oleh tim EClub, bukan bot.</li>
           </ol>
         </section>
 

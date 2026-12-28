@@ -47,7 +47,7 @@ export function WeekCard({ w, name }: { w: Week7; name: string }) {
         <div>
           <p className="text-[11px] font-bold tracking-widest text-gold uppercase">Kartu Pekan Ini</p>
           <p className="mt-0.5 text-lg font-extrabold">
-            {name}, {w.activeDays}/7 hari terisi
+            {name ? `${name}, ` : ""}{w.activeDays}/7 hari terisi
           </p>
           <p className="text-xs text-white/60">
             {fmt(w.from)} – {fmt(w.to)} · {w.fullDays} hari lengkap · +{w.points} poin

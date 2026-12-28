@@ -3,6 +3,7 @@
  * Dipilih acak; kalimat yang baru dipakai (disimpan di localStorage) dihindari dulu.
  * {nama} = nama avatar, {kamu} = nama depan pengguna.
  */
+import { isiNama } from "./greet";
 import { SNACKS, type FoodKey, type SnackKey } from "./avatar";
 
 const FOOD: Record<FoodKey, string[]> = {
@@ -123,7 +124,7 @@ const SEEN_KEY = "eclub_praise_seen";
 const WEEK = 7 * 86_400_000;
 
 function fill(s: string, name: string, first: string) {
-  return s.replaceAll("{nama}", name).replaceAll("{kamu}", first);
+  return isiNama(s.replaceAll("{nama}", name).replaceAll("{kamu}", "{name}"), first);
 }
 
 /**

@@ -18,6 +18,8 @@ import { MenuRow, PageHeader } from "@/components/ui";
 import { getProfile } from "@/lib/data";
 import { ProfileForm } from "./profile-form";
 import { BioForm, type Bio } from "./bio-form";
+import { WaVerify } from "@/components/wa-verify";
+import { unverifiedWa } from "@/lib/wa-verify";
 import { WhatsAppForm, type WaSettings } from "./whatsapp-form";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
@@ -40,11 +42,13 @@ export default async function ProfilePage() {
   const supportHref = account.plan === "plus" && adminWa ? `https://wa.me/${adminWa}?text=${encodeURIComponent(`Halo Tim EClub, saya member ${account.tier === "pro" ? "Pro AI" : "Plus"} (${profile.email}). Saya butuh bantuan:`)}` : null;
   const ai = aiConfigured();
   let wa: WaSettings = { whatsapp: null, wa_opt_in: false, wa_daily: true };
+  let checkWa: string | null = null;
   let bio: Bio = { birth_date: null, province: null, regency: null };
   if (!isDemoMode) {
     const supabase = await createClient();
     const { data } = await supabase.from("profiles").select("whatsapp, wa_opt_in, wa_daily").eq("id", profile.id).maybeSingle();
     if (data) wa = data as WaSettings;
+    checkWa = await unverifiedWa(supabase, profile.id);
     const { data: b } = await supabase.from("profiles").select("birth_date, province, regency").eq("id", profile.id).maybeSingle();
     if (b) bio = b as Bio;
     // Jenis kelamin (SQL 081). Sebelum SQL dijalankan kolomnya belum ada: pilihan disembunyikan.
@@ -69,7 +73,7 @@ export default async function ProfilePage() {
             </span>
             <span className="mt-1 block text-xs font-semibold text-brand group-hover:underline">Ubah avatar ({av.avatar.name})</span>
           </Link>
-          <p className="mt-4 text-lg font-bold text-heading">{profile.full_name || "Sahabat EClub"}</p>
+          <p className="mt-4 text-lg font-bold text-heading">{profile.full_name || "Profil saya"}</p>
           <p className="mt-0.5 flex items-center justify-center gap-1.5 text-sm text-muted">
             <Mail className="h-3.5 w-3.5" /> {profile.email}
           </p>
@@ -126,13 +130,14 @@ export default async function ProfilePage() {
           </details>
           {/* Nyala atau mati per jenis (27 Des 2026, SQL 150). */}
           <MenuRow href="/profile/notifikasi" emoji="🔔" title="Pilih notifikasi" />
-          <details className="group">
+          <details className="group" open={!!checkWa || undefined}>
             <summary className="flex min-h-[56px] cursor-pointer list-none items-center gap-3 px-4 py-3 text-[15px] font-semibold text-heading [&::-webkit-details-marker]:hidden">
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gold-soft text-lg" aria-hidden>💬</span>
               <span className="min-w-0 flex-1">WhatsApp & Google Drive</span>
               <ChevronRight className="h-5 w-5 shrink-0 text-muted transition group-open:rotate-90" />
             </summary>
             <div className="space-y-5 px-3 pb-3 lg:px-4">
+              {checkWa && <WaVerify wa={checkWa} className="card mt-5 p-5 lg:p-7" />}
               <WhatsAppForm s={wa} />
               <WaInboxCard number={waInboxNumber(settings)} allowed={await canUseWaAssistant()} />
               <DriveShareAll />

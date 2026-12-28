@@ -56,7 +56,7 @@ export function BirthOverlay({ a, first, askStart = false }: { a: AvatarConfig; 
       </div>
       <div className="av-later mt-4 max-w-sm">
         <p className="text-xs font-bold tracking-widest text-gold uppercase">🎉 Setup selesai</p>
-        <h2 className="mt-1 text-2xl font-extrabold text-heading">Halo {first}! Aku {shown.name}.</h2>
+        <h2 className="mt-1 text-2xl font-extrabold text-heading">{first ? `Halo ${first}` : "Halo"}! Aku {shown.name}.</h2>
         <p className="mt-2 text-sm leading-relaxed text-ink">
           Aku Teman Tumbuh-mu. Setiap kamu mengisi laporan harian, aku ikut kenyang dan bahagia. Ayo kita jalan bersama menuju mimpimu!
         </p>

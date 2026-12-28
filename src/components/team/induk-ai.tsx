@@ -76,7 +76,7 @@ export function TeamAiCard({ ws, pro: proHint }: { ws: string; pro: boolean }) {
           </button>
           {err && (
             <p className="mt-2 text-xs text-gold">
-              {err} {topup && <Link href="/paket#kredit" className="font-semibold underline">Tambah Kredit AI</Link>}
+              {err} {topup && <Link href="/beli/kredit" className="font-semibold underline">Tambah Kredit AI</Link>}
             </p>
           )}
         </>

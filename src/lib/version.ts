@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.68.2";
+export const APP_VERSION = "0.69.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,19 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.69.0",
+    date: "2026-12-28",
+    title: "Lebih mudah, lebih cepat, lebih rapi",
+    points: [
+      "Asisten WhatsApp (Pro AI): cukup ketik \"bensin 20rb\", langsung tercatat tanpa kata \"catat\".",
+      "Toko online: barang yang stoknya habis tampil Habis. Penjual boleh memilih tetap menerima pesanan.",
+      "Nomor WhatsApp baru dicek dengan 4 angka, supaya pesan penting tidak salah kirim.",
+      "Halaman Paket lebih pendek: pilihan paket di atas, perbandingan lengkap tinggal dibuka.",
+      "Halaman depan terbuka lebih cepat.",
+      "Lama tidak membuka EClub? Notifikasi pagi cukup seminggu sekali.",
+    ],
+  },
   {
     version: "0.68.2",
     date: "2026-12-27",

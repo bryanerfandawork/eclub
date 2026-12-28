@@ -109,6 +109,19 @@ export async function subsFor(admin: SupabaseClient, audience: "all" | "plus" | 
   return subs.filter((s) => keep.has(s.user_id));
 }
 
+/** Pisahkan yang sudah lebih dari 14 hari tidak membuka EClub. Gagal membaca data = dianggap aktif. */
+export async function splitAway(admin: SupabaseClient, subs: Sub[]): Promise<{ active: Sub[]; away: Sub[] }> {
+  const ids = [...new Set(subs.map((s) => (s as Sub & { user_id?: string }).user_id ?? ""))].filter(Boolean);
+  const limit = Date.now() - 14 * 86_400_000;
+  const gone = new Set<string>();
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data } = await admin.from("profiles").select("id, last_seen_at, created_at").in("id", ids.slice(i, i + 200));
+    for (const p of (data ?? []) as { id: string; last_seen_at: string | null; created_at: string }[]) if (Date.parse(p.last_seen_at ?? p.created_at) < limit) gone.add(p.id);
+  }
+  const isAway = (s: Sub) => gone.has((s as Sub & { user_id?: string }).user_id ?? "");
+  return { active: subs.filter((s) => !isAway(s)), away: subs.filter(isAway) };
+}
+
 /** Kunci publik untuk browser (aman dibagikan). null bila server belum siap. */
 export async function getVapidPublicKey(): Promise<string | null> {
   try {

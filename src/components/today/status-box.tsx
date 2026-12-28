@@ -50,7 +50,7 @@ export function StatusBox({ first, habits, pockets, books, day }: { first: strin
   const [list, setList] = useState<Suggestion[] | null>(null);
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const [pending, start] = useTransition();
-  const placeholder = useMemo(() => `Ada kabar apa, ${first}?`, [first]);
+  const placeholder = useMemo(() => (first ? `Ada kabar apa, ${first}?` : "Ada kabar apa hari ini?"), [first]);
 
   const look = () => {
     const s = suggest(text, habits);

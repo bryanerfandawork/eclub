@@ -1,3 +1,4 @@
+import { panggil } from "@/lib/greet";
 import { Info } from "@/components/info";
 
 import { MenuRow, PageHeader } from "@/components/ui";
@@ -80,7 +81,7 @@ export default async function SyukurPage() {
       <Suspense fallback={null}>
         <FoodFocus />
       </Suspense>
-      {me && (me[1].avatar.born_at || isDemoMode) && me[0].feed && <FeedCelebrate feed={me[0].feed} snacks={me[0].snacks} a={me[1].avatar} first={(me[2].full_name ?? "").trim().split(/\s+/)[0] || "Sahabat"} date={today} />}
+      {me && (me[1].avatar.born_at || isDemoMode) && me[0].feed && <FeedCelebrate feed={me[0].feed} snacks={me[0].snacks} a={me[1].avatar} first={panggil(me[2].full_name)} date={today} />}
     </>
   );
 }

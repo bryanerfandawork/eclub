@@ -35,7 +35,7 @@ export function BirthdayCard({ g, first, showPrices }: { g: BirthdayGift; first:
     <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-deep via-brand to-[#B8452F] p-5 text-white shadow-soft" aria-label="Hadiah ulang tahun">
       <span aria-hidden className="absolute -top-2 -right-2 text-6xl opacity-30">🎂</span>
       <p className="text-[11px] font-bold tracking-widest text-gold uppercase">🎉 Selamat ulang tahun</p>
-      <h2 className="mt-1 text-xl font-extrabold">Barakallah, {first}! Semoga satu per satu mimpimu terwujud.</h2>
+      <h2 className="mt-1 text-xl font-extrabold">{first ? `Barakallah, ${first}` : "Barakallah"}! Semoga satu per satu mimpimu terwujud.</h2>
       {showPrices && g.extra > 0 && (
         <>
           <p className="mt-2 text-sm text-white/85">

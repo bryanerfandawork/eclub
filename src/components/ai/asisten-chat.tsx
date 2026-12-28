@@ -195,7 +195,7 @@ export function AsistenChat({ firstName, dreams, initialQ, initialMode }: { firs
               <p className="flex items-center gap-2 text-sm font-semibold text-gold">
                 <Sparkles className="h-4 w-4" /> Asisten Pro AI
               </p>
-              <p className="mt-2 text-xl font-bold">Halo {firstName}, mau cerita apa hari ini?</p>
+              <p className="mt-2 text-xl font-bold">{firstName ? `Halo ${firstName}` : "Halo"}, mau cerita apa hari ini?</p>
               <p className="mt-1 text-sm text-white/75">Saya sudah kenal mimpi, rencana, dan keuangan Anda. Cerita saja seperti ke teman. Yang bisa dicatat akan saya siapkan, Anda tinggal setuju.</p>
             </div>
             <p className="mt-5 mb-2 text-xs font-bold tracking-wide text-muted uppercase">{MODES.find((m) => m.key === mode)!.hint}</p>

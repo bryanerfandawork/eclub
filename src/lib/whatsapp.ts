@@ -1,3 +1,4 @@
+import { panggil, sapa } from "./greet";
 import { payAutoFor } from "@/lib/payments/mutasiku";
 import "server-only";
 import { subState, subUntilText, type SubRow } from "./sub";
@@ -13,10 +14,29 @@ export function normalizeWa(input: string): string | null {
 
 export const waConfigured = () => !!process.env.FONNTE_TOKEN;
 
-/** Kirim satu pesan lewat Fonnte. */
-export async function sendWa(target: string, message: string): Promise<boolean> {
+/**
+ * Nomor yang tersimpan di akun tetapi belum dicek dengan kode (SQL 152): jangan dikirimi pesan, bisa jadi milik orang lain.
+ * Nomor yang tidak ada di akun mana pun (mis. admin) tidak ditahan. Sebelum SQL 152: tidak ada yang ditahan.
+ */
+async function unverifiedNumbers(numbers: string[]): Promise<Set<string>> {
+  const admin = createAdminClient();
+  if (!admin || !numbers.length) return new Set();
+  const { data, error } = await admin.from("profiles").select("whatsapp, wa_verified_at").in("whatsapp", numbers.slice(0, 200)).limit(1000);
+  if (error) return new Set();
+  const known = new Set<string>();
+  const good = new Set<string>();
+  for (const p of (data ?? []) as { whatsapp: string; wa_verified_at: string | null }[]) {
+    known.add(p.whatsapp);
+    if (p.wa_verified_at) good.add(p.whatsapp);
+  }
+  return new Set([...known].filter((x) => !good.has(x)));
+}
+
+/** Kirim satu pesan lewat Fonnte. unverified: true hanya untuk kode cek nomor dan membalas orang yang menulis lebih dulu. */
+export async function sendWa(target: string, message: string, opts: { unverified?: boolean } = {}): Promise<boolean> {
   const token = process.env.FONNTE_TOKEN;
   if (!token) return false;
+  if (!opts.unverified && (await unverifiedNumbers([target])).size) return false;
   try {
     const body = new URLSearchParams({ target, message, countryCode: "62" });
     const res = await fetch("https://api.fonnte.com/send", { method: "POST", headers: { Authorization: token }, body });
@@ -40,13 +60,13 @@ export async function notifyOrderPaid(orderId: string) {
     if (!order || order.status !== "paid") return;
     const { data: p } = await admin.from("profiles").select("full_name, whatsapp, plan, plan_expires_at, pro_until, trial_ends_at").eq("id", order.user_id).maybeSingle();
     if (!p?.whatsapp) return; // notifikasi transaksi: cukup nomor tersimpan
-    const name = (p.full_name || "Sahabat").split(" ")[0];
+    const name = panggil(p.full_name);
     // Paket Plus / Pro AI: sertakan link grup khusus (SQL 129), kecuali sudah bergabung.
     const group = String(order.product).startsWith("plus") ? await waGroupInviteText(admin, order.user_id, "member").catch(() => "") : "";
     const until = String(order.product).startsWith("plus") ? subUntilText(subState(p as unknown as SubRow)) : "";
     const ok = await sendWa(
       p.whatsapp,
-      `Halo ${name}, pembayaran ${rupiah(order.provider === "mutasiku" ? (order.pay_total ?? order.base_amount) : order.amount)} untuk *${order.title}* sudah kami terima. Terima kasih! ✅\n\n${until ? `${until}.\n\nBuka EClub` : "Akses Anda sudah aktif"}: ${SITE()}/dashboard${group}`,
+      `${sapa("Halo", name)}, pembayaran ${rupiah(order.provider === "mutasiku" ? (order.pay_total ?? order.base_amount) : order.amount)} untuk *${order.title}* sudah kami terima. Terima kasih! ✅\n\n${until ? `${until}.\n\nBuka EClub` : "Akses Anda sudah aktif"}: ${SITE()}/dashboard${group}`,
     );
     await admin.from("notification_log").insert({ user_id: order.user_id, kind: "payment", status: ok ? "sent" : "failed" });
   } catch (e) {
@@ -64,7 +84,7 @@ async function orderContext(orderId: string) {
   const { data: p } = await admin.from("profiles").select("full_name, whatsapp").eq("id", order.user_id).maybeSingle();
   const { data: s } = await admin.from("app_settings").select("value").eq("key", "admin_whatsapp").maybeSingle();
   const adminWa = normalizeWa(String((s?.value as string) ?? ""));
-  return { admin, order, name: (p?.full_name || "Sahabat").split(" ")[0], userWa: (p?.whatsapp as string | null) ?? null, adminWa };
+  return { admin, order, name: panggil(p?.full_name), userWa: (p?.whatsapp as string | null) ?? null, adminWa };
 }
 
 /** Pesanan baru: instruksi bayar ke pembeli + kabar ke admin. Notifikasi transaksi dikirim bila nomor tersimpan. */
@@ -110,11 +130,11 @@ export async function notifyCommission(orderId: string) {
     for (const c of rows ?? []) {
       const { data: p } = await admin.from("profiles").select("full_name, whatsapp").eq("id", c.referrer_id).maybeSingle();
       if (!p?.whatsapp) continue;
-      const name = (p.full_name || "Sahabat").split(" ")[0];
+      const name = panggil(p.full_name);
       const lvl = Number(c.level ?? 1);
       const what = lvl > 1 ? `Bonus Bertumbuh tingkat ${lvl} *${idr(Number(c.amount))}* (teman dari teman Anda membeli)` : `komisi affiliate baru *${idr(Number(c.amount))}* dari orang yang Anda ajak`;
       const group = lvl === 1 ? await waGroupInviteText(admin, c.referrer_id, "affiliate", true).catch(() => "") : "";
-      await sendWa(p.whatsapp, `Selamat ${name}! 🎉 Ada ${what}. Bisa dicairkan mulai ${new Date(c.available_at).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}.\n\nLihat: ${SITE()}/affiliate${group}`);
+      await sendWa(p.whatsapp, `${sapa("Selamat", name)}! 🎉 Ada ${what}. Bisa dicairkan mulai ${new Date(c.available_at).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}.\n\nLihat: ${SITE()}/affiliate${group}`);
     }
   } catch (e) {
     console.error("notifyCommission", e);
@@ -129,7 +149,7 @@ export async function notifyPayout(payoutId: string, event: "requested" | "proce
     const { data: o } = await admin.from("affiliate_payouts").select("user_id, amount, status, note").eq("id", payoutId).maybeSingle();
     if (!o) return;
     const { data: p } = await admin.from("profiles").select("full_name, whatsapp").eq("id", o.user_id).maybeSingle();
-    const name = (p?.full_name || "Sahabat").split(" ")[0];
+    const name = panggil(p?.full_name);
     if (event === "requested") {
       const { data: s } = await admin.from("app_settings").select("value").eq("key", "admin_whatsapp").maybeSingle();
       const adminWa = normalizeWa(String((s?.value as string) ?? ""));
@@ -138,8 +158,8 @@ export async function notifyPayout(payoutId: string, event: "requested" | "proce
       await sendWa(
         p.whatsapp,
         o.status === "paid"
-          ? `Halo ${name}, pencairan komisi *${idr(Number(o.amount))}* sudah kami transfer ke rekening Anda. Terima kasih sudah mengajak teman bertumbuh bersama EClub! 🙏`
-          : `Halo ${name}, permintaan pencairan ${idr(Number(o.amount))} belum bisa kami proses.${o.note ? ` Catatan: ${o.note}` : ""} Saldo kembali ke akun affiliate Anda: ${SITE()}/affiliate`,
+          ? `${sapa("Halo", name)}, pencairan komisi *${idr(Number(o.amount))}* sudah kami transfer ke rekening Anda. Terima kasih sudah mengajak teman bertumbuh bersama EClub! 🙏`
+          : `${sapa("Halo", name)}, permintaan pencairan ${idr(Number(o.amount))} belum bisa kami proses.${o.note ? ` Catatan: ${o.note}` : ""} Saldo kembali ke akun affiliate Anda: ${SITE()}/affiliate`,
       );
     }
   } catch (e) {
@@ -161,18 +181,18 @@ export async function notifyScheduleConfirmed(kind: "mentoring" | "event", refId
     }
     if (!uid) return;
     const { data: p } = await admin.from("profiles").select("full_name, whatsapp").eq("id", uid).maybeSingle();
-    const name = (p?.full_name || "Sahabat").split(" ")[0];
+    const name = panggil(p?.full_name);
     const { data: s } = await admin.from("app_settings").select("value").eq("key", "admin_whatsapp").maybeSingle();
     const adminWa = normalizeWa(String((s?.value as string) ?? ""));
     if (kind === "mentoring") {
       const { data: slot } = await admin.from("mentoring_slots").select("mentor, starts_at, meet_link").eq("id", refId).maybeSingle();
       if (!slot) return;
-      if (p?.whatsapp) await sendWa(p.whatsapp, `Halo ${name}, sesi mentoring Anda dengan *${slot.mentor}* terkonfirmasi ✅\n\n🗓️ ${wib(slot.starts_at)}\n${slot.meet_link ? `🔗 ${slot.meet_link}` : "Link meeting akan dikirim sebelum sesi."}\n\nDetail: ${SITE()}/mentoring`);
+      if (p?.whatsapp) await sendWa(p.whatsapp, `${sapa("Halo", name)}, sesi mentoring Anda dengan *${slot.mentor}* terkonfirmasi ✅\n\n🗓️ ${wib(slot.starts_at)}\n${slot.meet_link ? `🔗 ${slot.meet_link}` : "Link meeting akan dikirim sebelum sesi."}\n\nDetail: ${SITE()}/mentoring`);
       if (adminWa) await sendWa(adminWa, `📅 Booking mentoring: ${p?.full_name ?? "member"} · ${wib(slot.starts_at)}. Lihat ${SITE()}/admin/jadwal`);
     } else {
       const { data: e } = await admin.from("events").select("title, starts_at, meet_link").eq("id", refId).maybeSingle();
       if (!e) return;
-      if (p?.whatsapp) await sendWa(p.whatsapp, `Halo ${name}, Anda terdaftar di *${e.title}* ✅\n\n🗓️ ${wib(e.starts_at)}\n${e.meet_link ? `🔗 ${e.meet_link}` : "Link akan dikirim sebelum acara."}\n\nDetail: ${SITE()}/event`);
+      if (p?.whatsapp) await sendWa(p.whatsapp, `${sapa("Halo", name)}, Anda terdaftar di *${e.title}* ✅\n\n🗓️ ${wib(e.starts_at)}\n${e.meet_link ? `🔗 ${e.meet_link}` : "Link akan dikirim sebelum acara."}\n\nDetail: ${SITE()}/event`);
     }
   } catch (e) {
     console.error("notifyScheduleConfirmed", e);
@@ -217,10 +237,10 @@ export async function notifyEventCity(eventId: string): Promise<{ sent: number; 
   const todo = (users ?? []).filter((u) => !done.has(u.id));
   let sent = 0;
   for (const u of todo.slice(0, 60)) {
-    const name = (u.full_name || "Sahabat").split(" ")[0];
+    const name = panggil(u.full_name);
     const ok = await sendWa(
       u.whatsapp as string,
-      `Halo ${name} 👋 Ada event EClub di kota Anda!\n\n*${e.title}*\n🗓️ ${wib(e.starts_at)}${e.location ? `\n📍 ${e.location}` : ""}\n${e.price > 0 ? `💳 ${idr(e.price)} (member Plus ${e.plus_price > 0 ? idr(e.plus_price) : "gratis"})` : "🎟️ Gratis"}\n\nDaftar: ${SITE()}/event`,
+      `${sapa("Halo", name)} 👋 Ada event EClub di kota Anda!\n\n*${e.title}*\n🗓️ ${wib(e.starts_at)}${e.location ? `\n📍 ${e.location}` : ""}\n${e.price > 0 ? `💳 ${idr(e.price)} (member Plus ${e.plus_price > 0 ? idr(e.plus_price) : "gratis"})` : "🎟️ Gratis"}\n\nDaftar: ${SITE()}/event`,
     );
     await admin.from("notification_log").insert({ user_id: u.id, kind: `event_city_${e.id.slice(0, 8)}`, status: ok ? "sent" : "failed" });
     if (ok) sent++;
@@ -240,8 +260,11 @@ export async function sendWaBlast(targets: { wa: string; name: string }[], messa
   let failed = 0;
   let reason: string | undefined;
   for (let i = 0; i < targets.length; i += 100) {
-    const chunk = targets.slice(i, i + 100);
-    const target = chunk.map((t) => `${t.wa}|${t.name.replace(/[|,]/g, " ")}`).join(",");
+    const all = targets.slice(i, i + 100);
+    const hold = await unverifiedNumbers(all.map((t) => t.wa));
+    const chunk = all.filter((t) => !hold.has(t.wa));
+    if (!chunk.length) continue;
+    const target = chunk.map((t) => (t.name ? `${t.wa}|${t.name.replace(/[|,]/g, " ")}` : t.wa)).join(",");
     try {
       const body = new URLSearchParams({ target, message, countryCode: "62", delay: "8-20" });
       const res = await fetch("https://api.fonnte.com/send", { method: "POST", headers: { Authorization: token }, body });
@@ -271,10 +294,10 @@ export async function notifyWelcome(userId: string, wa: string) {
     const { count } = await admin.from("notification_log").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("kind", "wa_welcome");
     if (count) return;
     const { data: p } = await admin.from("profiles").select("full_name").eq("id", userId).maybeSingle();
-    const name = ((p?.full_name as string) || "Sahabat").split(" ")[0];
+    const name = panggil(p?.full_name as string);
     const ok = await sendWa(
       wa,
-      `Halo ${name}, selamat datang di *EClub*! 👋\n\nNomor ini sudah tersimpan, jadi info pesanan, jadwal mentoring, dan event akan kami kirim ke sini.\n\nMulainya cukup 3 langkah ringan (±7 menit):\n1. Tulis 1 mimpi (ada contohnya)\n2. Cek Posisi\n3. Kenali cara EClub bekerja\nSetelah itu pilih mau mulai dari mana: keuangan, tim, usaha, mimpi, atau kebiasaan.\n\nLanjutkan di sini: ${SITE()}/journey\n\nSalam bertumbuh,\nTim EClub Indonesia`,
+      `${sapa("Halo", name)}, selamat datang di *EClub*! 👋\n\nNomor ini sudah tersimpan, jadi info pesanan, jadwal mentoring, dan event akan kami kirim ke sini.\n\nMulainya cukup 3 langkah ringan (±7 menit):\n1. Tulis 1 mimpi (ada contohnya)\n2. Cek Posisi\n3. Kenali cara EClub bekerja\nSetelah itu pilih mau mulai dari mana: keuangan, tim, usaha, mimpi, atau kebiasaan.\n\nLanjutkan di sini: ${SITE()}/journey\n\nSalam bertumbuh,\nTim EClub Indonesia`,
     );
     await admin.from("notification_log").insert({ user_id: userId, kind: "wa_welcome", status: ok ? "sent" : "failed" });
   } catch (e) {

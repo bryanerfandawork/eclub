@@ -5,6 +5,16 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.69.0 - 2026-12-28
+- Tujuh usulan dari pemeriksaan sebelum rilis, disetujui Ridha 28 Des. SQL `152_cek_nomor_wa_stok_habis.sql`.
+- Asisten WhatsApp (Pro AI): catatan uang yang jelas diterima tanpa kata "catat" (`src/lib/money-note.ts`). Pertanyaan, bukti bayar, dan rencana tetap untuk tim EClub.
+- Toko online (Plus): barang yang stoknya habis tidak bisa dipesan, dijaga juga di database. Pilihan penjual `shops.sell_empty`.
+- Nomor WhatsApp dicek dengan kode 4 angka saat diisi atau diganti (Semua). Nomor lama dianggap sudah dicek. Nomor yang belum dicek tidak dikirimi pesan dan tidak bisa mencatat lewat WhatsApp.
+- Notifikasi pagi: yang lebih dari 14 hari tidak membuka EClub hanya mendapat ajakan kembali tiap Senin (Semua).
+- Halaman Paket: tiga pilihan di atas, isi Pro AI dan perbandingan lengkap dilipat (Semua).
+- Halaman depan disimpan di CDN dan diperbarui tiap 5 menit; ikon centang diganti teks.
+- Sapaan tanpa nama tidak lagi memakai "Sahabat" (`src/lib/greet.ts`).
+
 ## 0.68.2 - 2026-12-27
 - Pemeriksaan sebelum rilis (Ridha). SQL `151_rapikan_izin.sql`.
 - `redirect()` di halaman `(app)` diganti `<Go to>` (`src/components/go.tsx`): redirect server di halaman yang dialirkan bertahap membuat layar putih saat dibuka langsung. `/progress` dan `/avatar/pasar` dialihkan di `next.config.ts`.

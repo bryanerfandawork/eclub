@@ -126,6 +126,8 @@ export async function saveShop(_: FormState, f: FormData): Promise<FormState> {
     if (/Batas jumlah bisnis/i.test(error.message)) return { error: error.message.replace(/^.*?: /, "") };
     return { error: "Gagal menyimpan: " + error.message };
   }
+  // Barang habis tetap bisa dipesan (SQL 152).
+  if (f.get("sell_empty_field") === "1" && res.data?.id) await supabase.from("shops").update({ sell_empty: f.get("sell_empty") === "on" }).eq("id", res.data.id);
   // "Saya hanya mengelola" dipilih di awal (SQL 107), bisa diubah lagi kapan saja.
   if (f.get("managed_field") === "1" && res.data?.id) {
     const managed = f.get("managed_only") === "1";

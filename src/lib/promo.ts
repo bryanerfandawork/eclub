@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { isDemoMode } from "./supabase/config";
-import { createClient } from "./supabase/server";
+import { createPublicClient } from "./supabase/public";
 import { getSettings } from "./plans";
 
 export const DEFAULT_PROMO_NOTE = "Harga spesial saat ini. Harga dapat menyesuaikan sewaktu-waktu seiring bertambahnya fitur dan materi, jadi amankan selagi masih berlaku.";
@@ -33,8 +33,7 @@ export const getPromo = cache(async (): Promise<Promo> => {
     if (total > 0 && start) {
       let used = 0;
       if (!isDemoMode) {
-        const supabase = await createClient();
-        const { data, error } = await supabase.rpc("promo_paid_count", { since: start });
+        const { data, error } = await createPublicClient().rpc("promo_paid_count", { since: start });
         if (error) return { kind: "special", note }; // SQL 020 belum dijalankan: jangan tampilkan angka palsu.
         used = Number(data) || 0;
       } else used = Math.round(total * 0.6);

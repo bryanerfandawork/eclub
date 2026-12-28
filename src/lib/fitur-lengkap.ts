@@ -353,7 +353,7 @@ export const FITUR_SECTIONS: FSection[] = [
       { t: "Tim bisnis", d: "Semua orang di usaha Anda dalam satu daftar. Ketuk namanya untuk memberi tugas, atau jadikan kasir, stok, laporan, dan atasan. Mereka bekerja dari HP sendiri, akun gratis pun bisa ikut.", tier: "Plus", feature: "shop", baru: true },
       { t: "Penggajian + slip PDF", d: "Usulan gaji dari jam shift dan tugas, bisa diubah, bayar tercatat di Keuangan, slip langsung ke HP karyawan.", tier: "Plus" },
       { t: "Bisnis terhubung", d: "Satu bisnis ke banyak Aktivitas & buku. Pilihan \"Saya hanya mengelola\" untuk bisnis milik orang lain.", tier: "Plus" },
-      { t: "Etalase / toko online", d: "Katalog produk dengan pesan lewat WhatsApp, tampil di Etalase EClub.", tier: "Plus" },
+      { t: "Etalase / toko online", d: "Katalog produk dengan pesan lewat WhatsApp, tampil di Etalase EClub. Stok habis otomatis tertulis Habis, atau tetap terima pesanan kalau barangnya dibuat dulu.", tier: "Plus" },
       { t: "Profil toko lengkap", d: "Jam buka per hari (istirahat, 24 jam, tanggal merah), fasilitas, area layanan, galeri, kabar & promo. Pembeli melihat \"Buka sekarang\" otomatis.", tier: "Plus", feature: "shop", baru: true },
       { t: "Ulasan pembeli asli", d: "Bintang dan ulasan hanya bisa ditulis dengan kode pesanan yang sudah selesai, jadi tidak bisa dipalsukan. Anda bisa membalasnya, dan memasang tombol ke ulasan Google.", tier: "Plus", feature: "shop", baru: true },
       { t: "Performa etalase & QR toko", d: "Berapa orang melihat, klik WhatsApp, dan mencari rute, dibanding 30 hari sebelumnya. QR toko siap cetak.", tier: "Plus", feature: "shop", baru: true },

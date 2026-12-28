@@ -8,6 +8,7 @@ import { plainTitle, proofKindOf } from "./proof";
 import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CATEGORIES, catList, type Book } from "./finance";
+import { isMoneyNote } from "./money-note";
 import { parseAmount, parseMany, sanitize } from "./fin-parse";
 import type { Pocket } from "./pockets";
 import { rupiah, todayJakarta } from "./format";
@@ -37,8 +38,8 @@ export function waWebhookUrl(): string | null {
 
 const help = (paid: boolean) => `Cara mencatat lewat WhatsApp ✍️
 
-💸 *Keuangan*:
-catat jualan 350rb, bensin 20rb, makan siang 25rb
+💸 *Keuangan* (boleh tanpa kata "catat"):
+jualan 350rb, bensin 20rb, makan siang 25rb
 
 📝 *Rencana hari ini*:
 rencana: telepon supplier, kirim 5 paket
@@ -106,7 +107,8 @@ const splitList = (t: string) =>
 
 /**
  * Nomor EClub juga dipakai admin untuk melayani member (konfirmasi bayar, pertanyaan). Jadi bot HANYA menjawab pesan
- * yang diawali kata perintah. Pesan lain dibiarkan untuk dibalas manusia.
+ * yang diawali kata perintah, ditambah catatan uang yang jelas ("bensin 20rb", lihat money-note.ts) untuk paket yang mendapat
+ * Asisten WhatsApp. Pesan lain dibiarkan untuk dibalas manusia.
  */
 const COMMAND = /^(ingatkan|ingat|menu|stop pagi|mulai pagi|catat|rencana|plan|todo|tugas|selesai|done|beres|centang|kebiasaan|syukur|bersyukur|nihil|tidak ada transaksi)\b/i;
 export const isWaCommand = (text: string) => COMMAND.test(text.trim());
@@ -116,7 +118,12 @@ export async function handleWaMessage(admin: Admin, who: Who, raw: string): Prom
   const text = raw.trim().slice(0, 1000);
   const low = text.toLowerCase();
   const name = first(who.name);
-  if (!isWaCommand(text)) return null;
+  if (!isWaCommand(text)) {
+    if (!isMoneyNote(text)) return null;
+    // Tanpa kata "catat": periksa sekali lagi dengan kantong dan buku miliknya. Masih ragu = biarkan untuk tim EClub.
+    const { pockets, books } = await finContext(admin, who.id);
+    return isMoneyNote(text, pockets, books) ? keuangan(admin, who, text) : null;
+  }
   if (/^menu\b/i.test(low)) {
     const { data } = await admin.from("app_settings").select("value").eq("key", "wa_credit_cost").maybeSingle();
     return `Halo ${name} 👋\n\n${help(waCreditCost({ wa_credit_cost: data?.value }) > 0)}`;

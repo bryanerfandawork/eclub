@@ -1,3 +1,4 @@
+import { myUnverifiedWa } from "@/lib/wa-verify";
 import { Info } from "@/components/info";
 import { Popover } from "@/components/popover";
 import { QuranToday } from "@/components/quran/today";
@@ -128,6 +129,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     withQuran,
     sub,
     me,
+    checkWa,
   ] = await Promise.all([
     Promise.all([
       isDemoMode ? Promise.resolve(demoDaily) : getDailyRange(todayJakarta(-29), tomorrow),
@@ -155,6 +157,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     quranIcon(),
     getSub(),
     getMe(),
+    myUnverifiedWa(),
   ]);
   // Satu tugas cukup muncul sekali di "butuh perhatian": yang sudah ada di Perlu ACC / Tugas rutin belum lengkap tidak diulang.
   const unQueue = unfinishedAll.filter((q) => !lateQueue.some((l) => l.id === q.task));
@@ -301,6 +304,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     remindSoon.length > 0 ? 1 : 0,
     toCollect.length > 0 ? 1 : 0,
     !journey.setupDone && !simple && journey.next ? 1 : 0,
+    checkWa ? 1 : 0,
   ].reduce<number>((n, x) => n + x, 0);
   const urgent = pendingMoney.length + accQueue.length + lateQueue.length + unQueue.length + alerts.length > 0 || toCollect.length > 0 || dueSoon.list.some((d) => d.due <= today) || remindSoon.some((r) => r.due_date <= today);
   const newChallenge = sp.tantangan ? challenge.items.find((c) => c.id === sp.tantangan && c.status === "active") : undefined;
@@ -376,7 +380,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
 
       {!simple && (
         <StatusBox
-          first={firstName || "Sahabat"}
+          first={firstName}
           habits={habits.map((h) => ({ id: h.id, name: h.name, emoji: h.emoji, done: doneHabit.has(h.id) }))}
           pockets={fin.pockets}
           books={fin.books}
@@ -390,7 +394,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       )}
 
       {/* Hadiah ulang tahun (SQL 083): ucapan + kode diskon tambahan paket tahunan, beberapa hari sejak hari ulang tahun. */}
-      {bday && <BirthdayCard g={bday} first={firstName || "Sahabat"} showPrices={acc.tier !== "pro" && !isAdmin(acc.role)} />}
+      {bday && <BirthdayCard g={bday} first={firstName} showPrices={acc.tier !== "pro" && !isAdmin(acc.role)} />}
 
       {/* Papan pengumuman aktivitas (SQL 123): hanya yang belum dibaca. */}
       <NoticeToday items={notices} />
@@ -417,6 +421,17 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         </Link>
       )}
       <MoneyApprovals items={pendingMoney} />
+      {checkWa && (
+        <Link href="/profile#whatsapp" className="flex items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3 text-sm hover:shadow-soft">
+          <span className="text-xl">💬</span>
+          <span className="min-w-0 flex-1">
+            <b className="block text-heading">Nomor WhatsApp belum dicek</b>
+            <span className="block text-xs text-muted">Isi 4 angka supaya info pesanan dan jadwal bisa masuk.</span>
+            <span className="mt-1 block"><DecisionTag>Cek sekarang</DecisionTag></span>
+          </span>
+          <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
+        </Link>
+      )}
       <AccQueue items={accQueue} showWs />
       <LateQueue items={lateQueue} showWs today={today} />
       <UnfinishedQueue items={unQueue} showWs />
@@ -812,7 +827,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         <MissionCard missions={game.missions} chestClaimed={game.chestClaimed} points={game.points} level={game.level.level} title={game.level.title} pct={game.level.pct} shields={cons.shields} />
       )}
       {game.ready && game.startScreen && !simple && journey.setupDone && !comeback && !challengeOn && (
-        <StartDay a={av.avatar} first={firstName || "Sahabat"} day={today} streak={cons.streak} shields={cons.shields} missions={game.missions} gift={game.gift} giftClaimed={game.giftClaimed} hat={!!bday} invite={invite} />
+        <StartDay a={av.avatar} first={firstName} day={today} streak={cons.streak} shields={cons.shields} missions={game.missions} gift={game.gift} giftClaimed={game.giftClaimed} hat={!!bday} invite={invite} />
       )}
 
       {/* Jumat: kartu emas ajak teman (semua akun). */}
@@ -885,7 +900,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       <Suspense fallback={null}>
         <FoodFocus pockets={fin.pockets} books={fin.books} />
       </Suspense>
-      {(av.avatar.born_at || isDemoMode) && cons.feed && <FeedCelebrate feed={cons.feed} snacks={cons.snacks} a={av.avatar} first={firstName || "Sahabat"} date={today} hat={!!bday} />}
+      {(av.avatar.born_at || isDemoMode) && cons.feed && <FeedCelebrate feed={cons.feed} snacks={cons.snacks} a={av.avatar} first={firstName} date={today} hat={!!bday} />}
       <QuickAdd defaultWallet="personal" custom={await getCustomCats()} pockets={fin.pockets} books={fin.books} plus={plus} teaser={assistantConfig(settings).teaser} fab={false} dreams={dreams.map((d) => ({ id: d.id, title: d.title }))} />
     </div>
   );

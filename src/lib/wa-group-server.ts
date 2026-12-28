@@ -1,4 +1,5 @@
 import "server-only";
+import { panggil, sapa } from "./greet";
 import { cache } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isDemoMode } from "./supabase/config";
@@ -72,15 +73,15 @@ export async function sendWaGroupReminders(db: SupabaseClient, max: number, coup
     if (logs?.length) continue;
     const { data: p } = await db.from("profiles").select("full_name, whatsapp").eq("id", uid).maybeSingle();
     if (!p?.whatsapp) continue;
-    const name = ((p.full_name as string | null) || "Sahabat").split(" ")[0];
+    const name = panggil(p.full_name as string | null);
     const groups = rows.map((r) => WA_GROUP[r.kind].name).join(" dan ");
     const left = Math.max(1, grace - days);
     const msg =
       stage === "ajak"
-        ? `Halo ${name}, apa kabar? 🌱\n\nLangganan EClub Anda sedang berhenti, tapi semua data Anda masih aman dan Anda masih bersama kami di grup *${groups}*.\n\nMau lanjut lagi? Tinggal aktifkan di sini: ${SITE}/paket${coupon}`
+        ? `${sapa("Halo", name)}, apa kabar? 🌱\n\nLangganan EClub Anda sedang berhenti, tapi semua data Anda masih aman dan Anda masih bersama kami di grup *${groups}*.\n\nMau lanjut lagi? Tinggal aktifkan di sini: ${SITE}/paket${coupon}`
         : stage === "akhir"
-          ? `Halo ${name} 👋\n\nGrup *${groups}* khusus untuk yang langganannya aktif. Tempat Anda masih kami simpan ${left} hari lagi.\n\nAktifkan lagi supaya tetap di grup: ${SITE}/paket${coupon}`
-          : `Halo ${name}, terima kasih sudah bertumbuh bersama di grup *${groups}* 🙏\n\nKarena langganannya belum aktif lagi, sebentar lagi admin akan mengeluarkan Anda dari grup itu.${community ? ` Kita tetap bisa bersama di Komunitas EClub, gratis untuk semua:\n${community}` : ""}\n\nKapan pun Anda aktif lagi, grupnya terbuka kembali untuk Anda: ${SITE}/paket`;
+          ? `${sapa("Halo", name)} 👋\n\nGrup *${groups}* khusus untuk yang langganannya aktif. Tempat Anda masih kami simpan ${left} hari lagi.\n\nAktifkan lagi supaya tetap di grup: ${SITE}/paket${coupon}`
+          : `${sapa("Halo", name)}, terima kasih sudah bertumbuh bersama di grup *${groups}* 🙏\n\nKarena langganannya belum aktif lagi, sebentar lagi admin akan mengeluarkan Anda dari grup itu.${community ? ` Kita tetap bisa bersama di Komunitas EClub, gratis untuk semua:\n${community}` : ""}\n\nKapan pun Anda aktif lagi, grupnya terbuka kembali untuk Anda: ${SITE}/paket`;
     const ok = await send(p.whatsapp as string, msg);
     await db.from("notification_log").insert({ user_id: uid, kind, status: ok ? "sent" : "failed" });
     if (ok) sent++;

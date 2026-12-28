@@ -76,7 +76,7 @@ export default async function MyLifePage({ searchParams }: { searchParams: Promi
         <header className="flex items-center justify-between gap-4">
           <div>
             <p className="eyebrow">Personal Success Definition</p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-heading sm:text-3xl">{profile.full_name || "Sahabat EClub"}</h1>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight text-heading sm:text-3xl">{profile.full_name || "Cerita hidup saya"}</h1>
             {plan.updated_at && <p className="mt-1 text-xs text-muted">Diperbarui {tanggal(plan.updated_at.slice(0, 10))}</p>}
           </div>
           <LogoMark className="h-12 w-12 shrink-0" />

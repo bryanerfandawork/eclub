@@ -1,5 +1,6 @@
 "use server";
 
+import { isiNama } from "@/lib/greet";
 import { revalidatePath } from "next/cache";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
@@ -41,7 +42,7 @@ function readForm(fd: FormData, boss: boolean) {
 
 const FAITH_BLOCKED = "Filter agama hanya untuk Super Admin.";
 
-const personalize = (text: string, name: string) => text.replace(/\{nama\}/gi, name);
+const personalize = (text: string, name: string) => isiNama(text, name);
 
 function emailFor(r: Recipient, subject: string, message: string) {
   const unsub = `${SITE()}/berhenti-email?u=${r.id}&t=${unsubToken(r.id)}`;
@@ -66,7 +67,7 @@ export async function previewBlast(_: BlastState, fd: FormData): Promise<BlastSt
     const capped = channel === "whatsapp" && list.length > WA_MAX;
     return {
       count: list.length,
-      sample: list.slice(0, 8).map((r) => r.name),
+      sample: list.slice(0, 8).map((r) => r.name || "(tanpa nama)"),
       message: capped ? `Untuk keamanan nomor, satu kali blasting WA dikirim ke ${WA_MAX} orang pertama. Sisanya bisa dikirim besok.` : undefined,
     };
   } catch (e) {
@@ -145,7 +146,12 @@ export async function sendBlast(_: BlastState, fd: FormData): Promise<BlastState
     failed = list.length - sent;
   } else {
     const msg = message.replace(/\{nama\}/gi, "{name}") + WA_FOOTER;
-    ({ sent, failed, reason } = await sendWaBlast(list.map((r) => ({ wa: r.wa!, name: r.name })), msg));
+    // Tanpa nama dikirim terpisah, supaya tidak menjadi "Halo ,".
+    const named = await sendWaBlast(list.filter((r) => r.name).map((r) => ({ wa: r.wa!, name: r.name })), msg);
+    const plain = await sendWaBlast(list.filter((r) => !r.name).map((r) => ({ wa: r.wa!, name: "" })), isiNama(msg, ""));
+    sent = named.sent + plain.sent;
+    failed = named.failed + plain.failed;
+    reason = named.reason ?? plain.reason;
   }
   if (row) await s.admin.from("blasts").update({ sent, failed, status: failed && !sent ? "failed" : "sent" }).eq("id", row.id);
   revalidatePath("/admin/blasting");

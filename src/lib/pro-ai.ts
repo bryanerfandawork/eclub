@@ -6,7 +6,7 @@ export const PRO_PERKS: { emoji: string; title: string; desc: string }[] = [
   { emoji: "📓", title: "Jurnal jadi sistem", desc: "Tulis seperti diary. Rencana, catatan uang, kebiasaan, dan syukur tersusun sendiri, Anda tinggal setuju." },
   { emoji: "🎙️", title: "Pesan suara", desc: "Malas mengetik? Cukup bicara, AI yang mencatat." },
   { emoji: "🧾", title: "Foto nota", desc: "Foto struk belanja, tiap barang terinci & tersimpan sekali tekan." },
-  { emoji: "📲", title: "Asisten WhatsApp", desc: "Cukup balas WA untuk catat uang, rencana, kebiasaan & syukur. Tiap pagi dapat daftar kerja hari ini + yang terlewat." },
+  { emoji: "📲", title: "Asisten WhatsApp", desc: "Ketik \"bensin 20rb\" di WhatsApp, langsung tercatat. Bisa juga rencana, kebiasaan & syukur. Tiap pagi dapat daftar kerja hari ini + yang terlewat." },
   { emoji: "⏰", title: "Pengingat cerdas", desc: "Tiap pagi AI menagih kerjaan yang tertunda, tagihan dekat, dan memberi saran perbaikan." },
   { emoji: "📊", title: "Rapor Mingguan AI", desc: "AI membaca seminggu Anda lalu memberi 3 saran yang langsung jadi rencana." },
   { emoji: "🔍", title: "Analisis keuangan", desc: "\"Bulan ini boros di mana?\" Dijawab dari catatan Anda sendiri." },

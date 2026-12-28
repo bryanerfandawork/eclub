@@ -929,4 +929,14 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Cron pagi: `wa(untilSec)` membatasi waktu tiap kelompok kiriman. Tambahan kiriman baru harus memakai batas ini; Vercel menghentikan fungsi di 60 detik.
 - `status-suggest.ts`: kata penyangkalan ada di `NOT`, pengecualiannya di `NOT_OK`. `guessCategory()` mencocokkan kata utuh; kata kunci 3 huruf ke bawah harus persis.
 - Pesanan etalase online memberi tahu pemilik dan operator berperan kasir lewat `notifications` + `biz_outbox` tanpa WA.
-- Next SQL = 152.
+- Next SQL = 153 (152 dipakai v0.69.0).
+
+## Tujuh perbaikan rilis (28 Des 2026, v0.69.0, SQL 152_cek_nomor_wa_stok_habis)
+- **Nomor WhatsApp dicek dengan kode** (`src/lib/wa-verify.ts`, `components/wa-verify.tsx`). `profiles.wa_verified_at` hanya diisi server lewat `wa_code_check()`; pemicu mengosongkannya saat nomor berganti. Kode tidak pernah menghalangi pendaftaran: bila WhatsApp mati, SQL belum jalan, atau kode gagal terkirim, anggota tetap lanjut.
+- `sendWa()` dan `sendWaBlast()` menahan nomor yang belum dicek. Pakai `{ unverified: true }` HANYA untuk kode dan untuk membalas orang yang menulis lebih dulu.
+- **Catatan uang tanpa "catat"**: aturannya di `src/lib/money-note.ts`, sengaja ketat karena nomor EClub juga dipakai melayani pembeli. Ragu = jangan dibalas. Menambah kata: uji kalimat seperti "sudah transfer 79rb" dan "harga plus 79rb?" tetap diabaikan.
+- **Batas pesan toko online**: `withOrderMax()` di `src/lib/shop.ts` untuk tampilan, pemicu `shop_order_stock_guard` untuk database (hanya channel `online`; Kasir tidak dibatasi).
+- **Halaman depan disimpan di CDN** (`revalidate = 300`). Di `src/app/page.tsx`, `src/app/layout.tsx`, dan komponennya jangan membaca `cookies()`, `searchParams`, atau `createClient()` dari `supabase/server.ts`; pakai `createPublicClient()` (`supabase/public.ts`) untuk data umum. `getSettings()` dan `getFeatures()` sudah memakainya. Halaman lain di luar `(app)` yang harus selalu segar wajib menulis `export const dynamic = "force-dynamic"`.
+- Menyapa anggota: `sapa("Halo", nama)` dan `panggil(nama)` dari `src/lib/greet.ts`. Jangan memakai pengganti "Sahabat".
+- Push pagi memakai `splitAway()` (`src/lib/push.ts`), batas 14 hari.
+- Halaman Paket: bagian panjang masuk `<Fold>`. Tawaran baru masuk ke daftar pendek `PLUS_SHORT`, bukan paragraf.

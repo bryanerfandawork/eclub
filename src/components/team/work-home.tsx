@@ -1,3 +1,4 @@
+import { panggil } from "@/lib/greet";
 import Link from "next/link";
 import { wsIcon } from "@/lib/activity";
 import { ArrowRight, CalendarCheck2, FolderKanban, Sprout } from "lucide-react";
@@ -21,12 +22,12 @@ export async function WorkHome() {
   const done = now.filter((t) => t.status === "done").length;
   const mine = plans.filter((a) => statusOf(a) !== "closed");
   const mineDone = mine.filter((a) => statusOf(a) === "done").length;
-  const firstName = (profile.full_name || "Sahabat").split(" ")[0];
+  const firstName = panggil(profile.full_name);
   return (
     <div className="space-y-6 lg:space-y-8">
       <section className="animate-rise">
         <p className="text-sm font-medium text-muted">{greeting()},</p>
-        <h1 className="text-[28px] font-bold tracking-tight text-heading lg:text-[34px]">{firstName} 👋</h1>
+        <h1 className="text-[28px] font-bold tracking-tight text-heading lg:text-[34px]">{firstName || "Apa kabar?"} 👋</h1>
         <p className="mt-2 text-[15px] text-muted">Ini target kerja Anda hari ini.</p>
       </section>
 

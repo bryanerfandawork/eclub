@@ -38,6 +38,8 @@ export type Shop = {
   split?: unknown;
   permits?: Record<string, { done?: boolean; no?: string }>;
   auto_produce?: boolean;
+  /** SQL 152: tetap menerima pesanan online walau stok habis. */
+  sell_empty?: boolean;
   alert_channels?: string[];
   /** SQL 133: profil lengkap (baca lewat normProfile di shop-profile.ts). */
   profile?: unknown;
@@ -79,6 +81,8 @@ export type ShopProduct = {
   price_max?: number | null;
   variant_values?: string[];
   variant_on?: boolean;
+  /** Jumlah terbanyak yang bisa dipesan di toko online (orderMax), bukan kolom database. Kosong = tanpa batas. */
+  order_max?: number;
   /** Diisi oleh groupProducts (lib/variants.ts), bukan kolom database. */
   variants?: ShopProduct[];
   /** SQL 143: paket. Isinya id produk atau varian. Stok, modal, dan harga normal paket dihitung dari isi (lib/bundles.ts), tidak pernah disimpan. */
@@ -333,3 +337,17 @@ export type ShopCustomer = {
 
 export type StockMove = { id: string; product_id: string | null; kind: "buy" | "sale" | "adjust" | "cancel" | "produce"; qty: number; unit_cost: number; total: number; order_id: string | null; note: string | null; created_at: string };
 export const MOVE_LABEL: Record<StockMove["kind"], string> = { buy: "Belanja stok", sale: "Terjual", adjust: "Penyesuaian", cancel: "Batal", produce: "Hasil produksi" };
+
+/**
+ * Jumlah terbanyak yang bisa dipesan di toko online. Barang yang stoknya dipantau dibatasi sisa stok, kecuali penjual memilih
+ * tetap menerima pesanan (shops.sell_empty). Isi paket selalu dibatasi. Sebelum SQL 152 (sell_empty kosong): hanya paket.
+ */
+export function withOrderMax(p: ShopProduct, sellEmpty: boolean | undefined): ShopProduct {
+  if (p.has_variants) {
+    const variants = p.variants?.map((v) => withOrderMax(v, sellEmpty));
+    const on = (variants ?? []).filter((v) => v.available);
+    return { ...p, variants, order_max: on.length && on.every((v) => v.order_max === 0) ? 0 : undefined };
+  }
+  const limited = !!p.track_stock && (sellEmpty === false || !!p.bundle?.length || !!p.parts?.length);
+  return limited ? { ...p, order_max: Math.max(0, Math.floor(Number(p.stock ?? 0))) } : p;
+}

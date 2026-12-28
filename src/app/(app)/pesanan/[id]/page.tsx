@@ -16,6 +16,8 @@ import { newMutasikuQr } from "@/app/actions/orders";
 import { AfterPay } from "@/components/buy-tier";
 import { getSub, getSubPreview, type SubProduct } from "@/lib/sub-server";
 import { subUntilText } from "@/lib/sub";
+import { WaVerify } from "@/components/wa-verify";
+import { myUnverifiedWa } from "@/lib/wa-verify";
 import { AutoRefresh, CopyButton, CouponForm, NewQrButton, OpenDetailsButton, SaveWaForm } from "./client";
 
 export const metadata = { title: "Pesanan" };
@@ -90,10 +92,12 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const showManual = settings.pay_manual_fallback === true || settings.pay_manual_fallback === "true";
   const waText = encodeURIComponent(`Halo Admin EClub, saya sudah membayar.\n\nKode pesanan: ${code}\nProduk: ${o.title}\nNominal: Rp${o.amount.toLocaleString("id-ID")}\n\nBerikut bukti pembayarannya:`);
   let userWa: string | null = null;
+  let checkWa: string | null = null;
   if (!isDemoMode) {
     const supabase = await createClient();
     const { data: prof } = await supabase.from("profiles").select("whatsapp").maybeSingle();
     userWa = (prof?.whatsapp as string | null) ?? null;
+    if (userWa) checkWa = await myUnverifiedWa();
   }
   const refCookie = (await cookies()).get("eclub_ref")?.value;
   const coupon = couponInfo(settings);
@@ -357,6 +361,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
               manualBlock
             )}
             {!userWa && !isDemoMode && <SaveWaForm orderId={o.id} action={saveOrderWa} />}
+            {checkWa && <WaVerify wa={checkWa} orderId={o.id} className="rounded-xl bg-paper p-4" />}
             <p className="flex items-center gap-2 text-sm text-muted">
               <Clock className="h-4 w-4" /> Bayar sebelum {fmt(o.expires_at)} WIB · Kode pesanan <b className="text-heading">{code}</b>
             </p>

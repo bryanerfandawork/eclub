@@ -1,3 +1,4 @@
+import { isMoneyNote } from "@/lib/money-note";
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -64,10 +65,12 @@ export async function POST(req: Request) {
   // Satu nomor bisa dipakai di beberapa akun (mis. suami istri, akun lama). Yang dipakai: akun yang paketnya mendapat
   // Asisten WhatsApp, lalu yang terakhir membuka EClub. Tanpa urutan ini catatan bisa masuk ke akun yang salah.
   const [{ data: profs }, tiers] = await Promise.all([
-    admin.from("profiles").select("id, full_name, plan, plan_expires_at, pro_until, role").eq("whatsapp", sender).order("last_seen_at", { ascending: false, nullsFirst: false }).order("id").limit(10),
+    admin.from("profiles").select("*").eq("whatsapp", sender).order("last_seen_at", { ascending: false, nullsFirst: false }).order("id").limit(10),
     waAllowedTiers(admin),
   ]);
-  const prof = profs?.find((p) => waCan({ ...p, role: null }, tiers)) ?? profs?.find((p) => waCan(p, tiers)) ?? profs?.[0] ?? null;
+  // Nomor yang belum dicek dengan kode (SQL 152) bisa saja milik orang lain: jangan mencatat ke akun itu.
+  const usable = profs?.filter((p) => p.wa_verified_at !== null) ?? [];
+  const prof = usable.find((p) => waCan({ ...p, role: null }, tiers)) ?? usable.find((p) => waCan(p, tiers)) ?? usable[0] ?? null;
   let reply: string | null;
   if (!prof && !isWaCommand(message)) {
     // Bukan perintah EClub (mis. calon member bertanya ke admin): dibiarkan untuk dibalas manusia.
@@ -78,12 +81,15 @@ export async function POST(req: Request) {
     const { count } = await admin.from("wa_inbox").select("id", { count: "exact", head: true }).eq("sender", sender).is("user_id", null).not("reply", "is", null).gte("created_at", since);
     reply = count
       ? null
-      : `Halo! 👋 Nomor ini belum terhubung ke akun EClub.\n\nSupaya bisa mencatat lewat WhatsApp, simpan nomor ini di Profil EClub Anda:\n${SITE()}/profile\n\nBelum punya akun? Daftar gratis: ${SITE()}/daftar`;
+      : profs?.length
+        ? `Halo! 👋 Nomor ini sudah tersimpan di EClub, tapi belum dicek.\n\nBuka Profil, tekan *Kirim kode*, lalu isi 4 angkanya:\n${SITE()}/profile#whatsapp`
+        : `Halo! 👋 Nomor ini belum terhubung ke akun EClub.\n\nSupaya bisa mencatat lewat WhatsApp, simpan nomor ini di Profil EClub Anda:\n${SITE()}/profile\n\nBelum punya akun? Daftar gratis: ${SITE()}/daftar`;
   } else {
     const since = new Date(Date.now() - 24 * 3_600_000).toISOString();
     const { count } = await admin.from("wa_inbox").select("id", { count: "exact", head: true }).eq("user_id", prof.id).gte("created_at", since);
     if ((count ?? 0) >= WA_DAILY_MAX) reply = null;
-    else if (!isWaCommand(message)) reply = null;
+    // Catatan uang tanpa kata "catat" hanya untuk paket yang mendapat Asisten WhatsApp; selain itu dibiarkan untuk tim EClub.
+    else if (!isWaCommand(message) && !(waCan(prof, tiers) && isMoneyNote(message))) reply = null;
     else if (!waCan(prof, tiers)) {
       // Belum termasuk paket yang mendapat Asisten WhatsApp: beri tahu sekali per hari.
       const { count: told } = await admin.from("wa_inbox").select("id", { count: "exact", head: true }).eq("user_id", prof.id).not("reply", "is", null).gte("created_at", since);
@@ -106,7 +112,8 @@ export async function POST(req: Request) {
       }
     }
   }
-  if (reply) await sendWa(sender, reply);
+  // Membalas orang yang menulis lebih dulu, jadi aman walau nomornya belum dicek.
+  if (reply) await sendWa(sender, reply, { unverified: true });
   if (logId) await admin.from("wa_inbox").update({ user_id: prof?.id ?? null, reply: reply?.slice(0, 2000) ?? null }).eq("id", logId);
   return ok();
 }

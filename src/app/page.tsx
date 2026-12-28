@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, CalendarDays, Check, CheckCircle2, ChevronDown, Circle, Crown, Flame, Gift, MessageCircle, Quote, Sparkles, Ticket, Users, Building2, Smartphone, Monitor, Repeat, Bell, CalendarCheck2, HardDrive, FileSpreadsheet, LogIn, QrCode, FileText } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarDays, CheckCircle2, ChevronDown, Circle, Crown, Flame, Gift, MessageCircle, Quote, Sparkles, Ticket, Users, Building2, Smartphone, Monitor, Repeat, Bell, CalendarCheck2, HardDrive, FileSpreadsheet, LogIn, QrCode, FileText } from "lucide-react";
 import { PromoBadge } from "@/components/promo-badge";
 import { EtalaseSection } from "@/components/landing/etalase-section";
 import { aiConfigured } from "@/lib/ai";
@@ -8,7 +8,7 @@ import { DreamCalc } from "@/components/landing/dream-calc";
 import { DevicesMockup } from "@/components/landing/devices";
 import { InquiryForm } from "@/components/landing/inquiry-form";
 import { isDemoMode } from "@/lib/supabase/config";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { regencyName } from "@/lib/regions";
 import { Logo } from "@/components/logo";
 import { SEF_PHASES, SEF_STEPS, SPARK } from "@/lib/sef";
@@ -26,7 +26,12 @@ import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
 import { defaultAvatar, type AvatarConfig } from "@/lib/avatar";
 import { parsePartners } from "@/lib/partners";
 
-export const dynamic = "force-dynamic";
+/**
+ * Halaman depan sama untuk semua tamu, jadi disimpan di CDN dan diperbarui tiap 5 menit (anggota yang sudah masuk dialihkan middleware).
+ * Jangan membaca cookies(), searchParams, atau createClient() dari server.ts di sini, nanti halaman ini lambat lagi.
+ * Simpan di Admin langsung memperbaruinya lewat revalidatePath("/").
+ */
+export const revalidate = 300;
 
 /**
  * Halaman depan (versi ringkas, 13 Des 2026, Ridha): tamu → daftar gratis → berbayar.
@@ -164,6 +169,8 @@ function PhoneMockup({ ai = false }: { ai?: boolean }) {
 
 export default async function Home() {
   const [features, settings, testimonials] = await Promise.all([getFeatures(), getSettings(), listTestimonials()]);
+  // Database gagal dibaca saat memperbarui: pertahankan halaman yang tersimpan, jangan ganti dengan harga bawaan.
+  if (settings.settings_failed && process.env.NEXT_PHASE !== "phase-production-build") throw new Error("Pengaturan belum bisa dibaca");
   // Harga normal, lalu harga setelah kupon (kode teman atau kode umum NEWECLUB).
   const coupon = couponInfo(settings);
   const promo = !!coupon.code && coupon.pct > 0;
@@ -206,15 +213,14 @@ export default async function Home() {
   type PubEvent = { id: string; title: string; speaker: string | null; starts_at: string; price: number; plus_price: number; regency: string | null; location: string | null };
   let events: PubEvent[] = [];
   if (!isDemoMode) {
-    const supabase = await createClient();
-    const { data } = await supabase.rpc("public_events");
+    const { data } = await createPublicClient().rpc("public_events");
     events = (data as PubEvent[] | null) ?? [];
   }
   const nextEvent = events[0];
   const partners = parsePartners(settings.landing_partners);
   const tgl = (iso: string) => new Date(iso).toLocaleString("id-ID", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
   const cell = (limit: number | null, unit: string | null) =>
-    limit === 0 ? <span className="text-line">—</span> : limit == null ? (unit ? "Tanpa batas" : <Check className="mx-auto h-4 w-4 text-success" />) : `${limit} ${unit ?? ""}`;
+    limit === 0 ? <span className="text-line">—</span> : limit == null ? (unit ? "Tanpa batas" : <span className="font-bold text-success">✓</span>) : `${limit} ${unit ?? ""}`;
 
   // Isi Plus: 8 teratas tampil, sisanya di "Lihat semua isi Plus". Sinkron dengan /fitur-plus & /paket.
   const PLUS_PERKS = [
@@ -898,7 +904,7 @@ export default async function Home() {
               <ul className="mt-5 flex-1 space-y-2 text-sm text-ink">
                 {FREE_LIST.map((p) => (
                   <li key={p} className="flex gap-2">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" /> {p}
+                    <span aria-hidden className="shrink-0 font-bold text-success">✓</span> {p}
                   </li>
                 ))}
               </ul>
@@ -930,7 +936,7 @@ export default async function Home() {
               <ul className="mt-2 space-y-2 text-sm text-white/90">
                 {PLUS_PERKS.slice(0, 8).map((p) => (
                   <li key={p} className="flex gap-2">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-gold" /> {p}
+                    <span aria-hidden className="shrink-0 font-bold text-gold">✓</span> {p}
                   </li>
                 ))}
               </ul>
@@ -941,7 +947,7 @@ export default async function Home() {
                 <ul className="mt-2 space-y-2">
                   {PLUS_PERKS.slice(8).map((p) => (
                     <li key={p} className="flex gap-2">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-gold" /> {p}
+                      <span aria-hidden className="shrink-0 font-bold text-gold">✓</span> {p}
                     </li>
                   ))}
                 </ul>
@@ -996,7 +1002,7 @@ export default async function Home() {
                 <ul className="mt-5 flex-1 space-y-2 text-sm text-ink">
                   {["Semua fitur Plus", `Aktivitas hingga ${teamM} anggota`, `12 bulan = ${rupiah(monthly * 12)}, tahunan cukup ${rupiah(yearly)}`].map((p) => (
                     <li key={p} className="flex gap-2">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" /> {p}
+                      <span aria-hidden className="shrink-0 font-bold text-success">✓</span> {p}
                     </li>
                   ))}
                 </ul>

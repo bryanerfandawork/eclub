@@ -1,3 +1,4 @@
+import { panggil } from "@/lib/greet";
 import { Fragment, isValidElement, type ReactElement, type ReactNode } from "react";
 import { ImageResponse } from "next/og";
 import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
@@ -33,7 +34,7 @@ export async function GET() {
   const [cons, av, game, profile] = await Promise.all([getConsistency(), getAvatarState(), getGame(), getProfile()]);
   const w = cons.week7;
   if (!w) return new Response("Belum ada data", { status: 404 });
-  const first = (profile.full_name || "Sahabat").split(" ")[0];
+  const first = panggil(profile.full_name);
   const stats = [
     ["#D4A53A", w.done, "rencana selesai"],
     ["#7BC47F", w.habits, "kebiasaan"],
@@ -54,7 +55,7 @@ export async function GET() {
           {flat(<TemanTumbuh a={av.avatar} mood="girang" size={360} still />)}
         </div>
         <div style={{ display: "flex", fontSize: 64, fontWeight: 800, marginTop: 6 }}>
-          {first}: {w.activeDays}/7 hari
+          {first ? `${first}: ` : ""}{w.activeDays}/7 hari
         </div>
         <div style={{ display: "flex", fontSize: 30, color: "rgba(255,255,255,0.8)", marginTop: 6 }}>
           {w.fullDays} hari lengkap · +{w.points} poin · Level {game.level.level} {game.level.title} · api {cons.streak} hari

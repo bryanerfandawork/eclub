@@ -1,4 +1,5 @@
 import "server-only";
+import { sapa } from "./greet";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { sendPushToSubs } from "./push";
 import { sendWa, waConfigured } from "./whatsapp";
@@ -46,7 +47,7 @@ export async function flushBizOutbox(admin: SupabaseClient): Promise<number> {
         emails.set(r.user_id, to);
       }
       if (to) {
-        const html = layout(r.title, r.body ?? r.title, `<p style="margin:0 0 12px;font-size:15px;line-height:1.6;">Halo ${esc((p.full_name ?? "").split(" ")[0] || "Sahabat EClub")},</p><p style="margin:0;font-size:15px;line-height:1.6;">${esc(r.body ?? "")}</p>`, { href: `${SITE()}${url}`, label: "Buka di EClub" }, "Pemberitahuan Bisnisku. Atur kanal pemberitahuan di Bisnisku › Terhubung.");
+        const html = layout(r.title, r.body ?? r.title, `<p style="margin:0 0 12px;font-size:15px;line-height:1.6;">${esc(sapa("Halo", p.full_name))},</p><p style="margin:0;font-size:15px;line-height:1.6;">${esc(r.body ?? "")}</p>`, { href: `${SITE()}${url}`, label: "Buka di EClub" }, "Pemberitahuan Bisnisku. Atur kanal pemberitahuan di Bisnisku › Terhubung.");
         if (await sendEmail(to, r.title, html)) sent++;
       }
     }

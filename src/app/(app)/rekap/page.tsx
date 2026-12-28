@@ -1,3 +1,4 @@
+import { panggil } from "@/lib/greet";
 import { Info } from "@/components/info";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Circle, Crown, Gem, Lock, Newspaper, Sparkles, Target, TrendingUp, Users } from "lucide-react";
@@ -48,11 +49,11 @@ export default async function RekapPage() {
   const chips = income ? [...income.interests, ...income.talents, ...income.passions].slice(0, 6) : [];
   const assetsHave = income ? (Object.keys(ASSETS) as (keyof Assets)[]).filter((k) => income.assets[k].length) : [];
   const faster = s?.monthsNow && s.monthsWithPlan ? s.monthsNow - s.monthsWithPlan : 0;
-  const firstName = (profile.full_name || "Sahabat").split(" ")[0];
+  const firstName = panggil(profile.full_name);
 
   return (
     <>
-      <PageHeader eyebrow="Rekap & rekomendasi" title={`${firstName}, ini peta Anda dalam satu halaman`} desc="Semua yang sudah Anda isi, beserta rekomendasi kelas, ide income, bacaan, dan mentoring. Makin lengkap isiannya, makin tajam sarannya." />
+      <PageHeader eyebrow="Rekap & rekomendasi" title={firstName ? `${firstName}, ini peta Anda dalam satu halaman` : "Peta Anda dalam satu halaman"} desc="Semua yang sudah Anda isi, beserta rekomendasi kelas, ide income, bacaan, dan mentoring. Makin lengkap isiannya, makin tajam sarannya." />
 
       {missing.length > 0 && (
         <div className="mb-6 rounded-2xl border border-gold/40 bg-gold-soft/60 p-5">

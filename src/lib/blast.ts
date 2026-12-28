@@ -1,4 +1,5 @@
 import "server-only";
+import { panggil } from "./greet";
 import crypto from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { FAITHS, isFaith, type Faith } from "./ikhtiar";
@@ -213,7 +214,7 @@ export async function resolveAudience(supabase: SupabaseClient, admin: SupabaseC
       if (now.getTime() - last < f.inactiveDays * 86_400_000) continue;
     }
     if (sets.some((s) => s.ids.has(p.id) !== s.want)) continue;
-    const name = (p.full_name || "Sahabat").trim().split(/\s+/)[0];
+    const name = panggil(p.full_name);
     const wa = p.whatsapp ? normalizeWa(p.whatsapp) : null;
     const email = u?.email ?? null;
     if (channel === "whatsapp" && (!wa || !p.wa_opt_in)) continue;
