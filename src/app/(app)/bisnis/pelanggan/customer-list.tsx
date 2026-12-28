@@ -7,6 +7,7 @@ import { deleteCustomer, saveCustomer } from "@/app/actions/bisnis";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
 import { TIER_LABEL, type ShopCustomer } from "@/lib/shop";
+import { BackLayer } from "@/lib/back-layer";
 
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
 type H = { customer_id: string; code: string; total: number; at: string; channel: string; items: string };
@@ -102,6 +103,7 @@ function CustomerSheet({ c, onClose }: { c: ShopCustomer | null; onClose: () => 
   }, [state, onClose]);
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center" onClick={onClose}>
+      <BackLayer onBack={onClose} />
       <form action={action} onClick={(e) => e.stopPropagation()} className="w-full max-w-md animate-rise space-y-3 rounded-t-3xl bg-white p-5 sm:rounded-3xl">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold text-heading">{c ? "Ubah pelanggan" : "Pelanggan baru"}</h2>

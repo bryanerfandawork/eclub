@@ -46,10 +46,12 @@ export async function GET() {
       model: AI_MODEL,
       max_tokens: 1500,
       output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
-      system: `Anda asisten pribadi di aplikasi EClub. Tulis pengingat pagi yang personal dalam bahasa Indonesia yang hangat dan singkat, sapa dengan "Anda".
-- sapaan: 1-2 kalimat, sebut nama depan bila ada, kaitkan dengan mimpinya agar bersemangat.
+      system: `Anda asisten pribadi di aplikasi EClub. Tulis pengingat harian yang personal dalam bahasa Indonesia yang hangat dan singkat, sapa dengan "Anda".
+- sapaan: 1-2 kalimat, buka dengan "Selamat pagi" lalu nama depan bila ada (aplikasi menggantinya sesuai jam dibaca), kaitkan dengan mimpinya agar bersemangat.
 - poin: 1-3 poin paling penting hari ini, urut dari yang paling mendesak: rencana yang tertunda lama (beri saran memecahnya jadi langkah kecil), tugas tim yang terlambat, tagihan yang dekat jatuh tempo, atau satu saran perbaikan dari pola keuangan/kebiasaan. teks maks 140 karakter.
 - rencana: bila poin itu bisa dijadikan rencana baru hari ini, tulis rencananya (maks 70 karakter), misal langkah kecil pertama. Selain itu kosong.
+Pengingat ini dibaca dari pagi sampai malam: selain sapaan pembuka, jangan menyebut waktu seperti "pagi ini" atau "malam ini".
+Jangan mengulang kata yang sudah ada di nama data (nama "Tagihan Listrik" ditulis "Tagihan Listrik", bukan "Tagihan Tagihan Listrik"). Uang yang kurang ditulis "kurang Rp50.000", jangan memakai angka minus.
 Jangan mengarang data. Bila belum ada data, beri satu ajakan kecil untuk memulai.
 
 Data pengguna:
@@ -57,7 +59,7 @@ ${profile}
 
 Keadaan hari ini:
 ${ctx}`,
-      messages: [{ role: "user", content: "Buatkan pengingat pagi saya untuk hari ini." }],
+      messages: [{ role: "user", content: "Buatkan pengingat saya untuk hari ini." }],
     });
     await recordUsage(supabase, "ai_reminder", AI_MODEL, res.usage, 1, { cost: 0, source: "plan" });
     const txt = res.content.find((b): b is Anthropic.TextBlock => b.type === "text")?.text ?? "{}";

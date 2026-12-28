@@ -7,6 +7,7 @@ import { deleteTx } from "@/app/actions/finance";
 import { safeHref } from "@/lib/safe-path";
 import { DeleteTx, EditTx, openQuickAdd, type QuickPreset } from "./quick-add";
 import { TxProof, TxProofDialog } from "./tx-proof";
+import { BackLayer } from "@/lib/back-layer";
 
 /**
  * Satu baris Riwayat keuangan (Ridha, 21 Des 2026).
@@ -70,6 +71,7 @@ export function TxRow(p: TxRowProps) {
       {menu &&
         createPortal(
           <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-[2px] sm:items-center" onClick={() => setMenu(false)}>
+            <BackLayer onBack={() => setMenu(false)} />
             <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md animate-rise rounded-t-3xl bg-white p-5 pb-8 shadow-lift sm:rounded-3xl">
               <div className="flex items-start gap-3">
                 <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-paper text-2xl">{p.emoji}</span>

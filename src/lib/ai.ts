@@ -225,7 +225,7 @@ export async function buildUserContext(): Promise<string> {
   if (inc) {
     const s = summarize(inc, dreams);
     const self = [...inc.interests, ...inc.hobbies, ...inc.talents, ...inc.passions].slice(0, 12).join(", ");
-    lines.push(`Peta Income (per bulan): active Rp${s.active}, massive Rp${s.massive}, passive Rp${s.passive}, pengeluaran Rp${s.expense}, sisa Rp${s.surplus}. Posisi: ${s.stage.label}.${s.need ? ` Kebutuhan tabungan mimpi Rp${s.need}/bln, selisih Rp${s.gap}.` : ""}`);
+    lines.push(`Peta Income (per bulan): active Rp${s.active}, massive Rp${s.massive}, passive Rp${s.passive}, pengeluaran Rp${s.expense}, ${leftOver(s.surplus)}. Posisi: ${s.stage.label}.${s.need ? ` Kebutuhan tabungan mimpi Rp${s.need}/bln, selisih Rp${s.gap}.` : ""}`);
     if (self) lines.push(`Minat/hobi/bakat/passion: ${self}`);
     if (inc.plans.length) lines.push(`Rencana massive income: ${inc.plans.map((x) => `${x.name} (target Rp${x.target}/bln)`).join("; ")}`);
   }
@@ -234,6 +234,11 @@ export async function buildUserContext(): Promise<string> {
 
 /** Diambil saat dipakai: challenge-server juga memakai berkas ini. */
 const challengeItems = async () => (await (await import("./challenge-server")).getChallenges()).items;
+
+/** "tagihan" + "Tagihan Gaji" menjadi "Tagihan Gaji", bukan "tagihan Tagihan Gaji". */
+const billName = (kind: string, name: string) => (name.trim().toLowerCase().startsWith(kind) ? name.trim() : `${kind} ${name}`);
+/** Selisih uang untuk AI: "sisa Rp50.000" atau "kurang Rp50.000", tidak pernah angka minus. */
+const leftOver = (n: number) => `${n < 0 ? "kurang" : "sisa"} ${rupiah(Math.abs(n))}`;
 
 /**
  * Keadaan hari ini: rencana (termasuk yang tertunda), kebiasaan, keuangan bulan ini, tagihan, tugas Aktivitas.
@@ -271,7 +276,7 @@ export async function buildTodayContext(): Promise<string> {
     const bal = fin.pockets.filter((x) => !x.book_id && x.own !== false).slice(0, 8);
     if (bal.length) lines.push("Saldo kantong pribadi: " + bal.map((x) => `${x.name} ${rupiah(x.balance ?? 0)}`).join(", "));
   }
-  if (due?.list.length) lines.push("Tagihan/piutang 7 hari ke depan: " + due.list.slice(0, 6).map((d) => `${d.kind === "receivable" ? "piutang" : "tagihan"} ${d.name} ${rupiah(d.installment || d.value)} tgl ${d.due}`).join("; "));
+  if (due?.list.length) lines.push("Tagihan/piutang 7 hari ke depan: " + due.list.slice(0, 6).map((d) => `${billName(d.kind === "receivable" ? "piutang" : "tagihan", d.name)} ${rupiah(d.installment || d.value)} tgl ${d.due}`).join("; "));
   const tasks = team.filter((t) => t.status === "open");
   if (tasks.length) lines.push("Tugas Aktivitas: " + tasks.slice(0, 8).map((t) => `"${t.title}" (${t.ws_name}${isLate(t, today) ? ", TERLAMBAT" : ""})`).join("; "));
   return lines.join("\n");

@@ -8,6 +8,7 @@ import { amalanReminder, type AmalanReminder } from "@/app/actions/amalan";
 import { savePrayOn } from "@/app/actions/ikhtiar";
 import { saveNotif } from "@/app/actions/notif";
 import { toast } from "@/components/toast";
+import { BackLayer } from "@/lib/back-layer";
 
 const key = (s: string) => `eclub_amalan_rem_${new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jakarta" })}_${s}`;
 
@@ -64,6 +65,7 @@ export function AmalanReminderPopup() {
   };
   return (
     <div className="fixed inset-x-3 bottom-24 z-[55] mx-auto max-w-sm rounded-3xl border border-line bg-white p-4 shadow-2xl print:hidden lg:bottom-6 lg:left-auto lg:right-6 lg:mx-0" role="status" data-popup>
+      <BackLayer onBack={close} />
       <button type="button" onClick={close} aria-label="Tutup" className="absolute top-2.5 right-2.5 grid h-8 w-8 place-items-center rounded-full bg-paper text-heading">
         <X className="h-4 w-4" />
       </button>

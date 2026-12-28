@@ -8,6 +8,7 @@ import { saveTodayMenu } from "@/app/actions/today-menu";
 import { openMenu } from "@/components/menu-sheet";
 import { toast } from "@/components/toast";
 import { TODAY_MENU_SIZE, type TodayMenuItem } from "@/lib/today-menu";
+import { BackLayer } from "@/lib/back-layer";
 
 /**
  * Tombol fitur di Hari ini: 7 tombol pilihan member + Menu (Ridha, 27 Des 2026).
@@ -77,6 +78,7 @@ function Picker({ all, start, now, close, saved }: { all: TodayMenuItem[]; start
     });
   return createPortal(
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/40 sm:items-center sm:p-4 print:hidden" onClick={(e) => e.target === e.currentTarget && close()}>
+      <BackLayer onBack={close} />
       <div role="dialog" aria-modal="true" aria-label="Pilih tombol fitur" className="flex max-h-[85dvh] w-full max-w-lg animate-rise flex-col rounded-t-[28px] bg-paper shadow-lift sm:rounded-[28px]">
         <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3">
           <div>

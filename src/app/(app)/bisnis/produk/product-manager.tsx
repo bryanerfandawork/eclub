@@ -19,6 +19,7 @@ import { BundleSheet } from "@/components/shop/bundle-sheet";
 import { bundleBroken, bundleSaving } from "@/lib/bundles";
 import { lowStock, partsText, qtyLabel, type ShopProduct } from "@/lib/shop";
 import { MAX_VARIANTS, combos, fromPrice, guessType, productType, sameSection, sectionNames, variantLabel, type VariantOption } from "@/lib/variants";
+import { BackLayer } from "@/lib/back-layer";
 
 type Hpp = { id: string; name: string; hpp: number; price: number };
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
@@ -156,6 +157,7 @@ function RenameSection({ name, ids, names, onClose }: { name: string; ids: strin
   const merge = sameSection(v, names.filter((x) => x !== name));
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center" onClick={() => onClose()}>
+      <BackLayer onBack={() => onClose()} />
       <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md animate-rise rounded-t-3xl bg-white p-5 sm:rounded-3xl">
         <h2 className="text-lg font-bold text-heading">Ganti nama kategori</h2>
         <input value={v} maxLength={40} onChange={(e) => setV(e.target.value)} aria-label="Nama kategori" className="input mt-3" />
@@ -211,6 +213,7 @@ function ProductSheet({ product, packs, sections, hpp, category, ai, plus, start
   }, [state, onClose]);
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center" onClick={onClose}>
+      <BackLayer onBack={() => onClose()} />
       <form action={action} onClick={(e) => e.stopPropagation()} className="max-h-[92dvh] w-full max-w-lg animate-rise overflow-y-auto rounded-t-3xl bg-white p-5 sm:rounded-3xl lg:p-6">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-bold text-heading">{product ? "Ubah produk" : "Produk baru"}</h2>

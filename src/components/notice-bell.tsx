@@ -9,6 +9,7 @@ import { myNotices, readAllNoticesNow, readNotice } from "@/app/actions/team";
 import type { Notice } from "@/lib/team";
 import { safePath } from "@/lib/safe-path";
 import { tanggalWib } from "@/lib/format";
+import { BackLayer } from "@/lib/back-layer";
 
 export const ago = (iso: string) => {
   const m = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
@@ -134,6 +135,7 @@ export function NoticeBell({ unread, className = "" }: { unread: number; classNa
 
       {open && createPortal(
         <div className="fixed inset-0 z-[60] print:hidden" role="dialog" aria-modal="true" aria-label="Pemberitahuan">
+          <BackLayer onBack={() => setOpen(false)} />
           <button type="button" aria-label="Tutup" onClick={() => setOpen(false)} className="absolute inset-0 bg-heading/40 backdrop-blur-[2px]" />
           <div className="absolute inset-x-0 bottom-0 flex max-h-[80dvh] flex-col rounded-t-3xl bg-white pb-[env(safe-area-inset-bottom)] shadow-2xl lg:inset-x-auto lg:bottom-auto lg:top-4 lg:left-[272px] lg:max-h-[80vh] lg:w-[400px] lg:rounded-3xl">
             <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-line lg:hidden" />

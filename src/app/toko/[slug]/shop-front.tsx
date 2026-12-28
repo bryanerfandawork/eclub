@@ -11,6 +11,7 @@ import { fromPrice } from "@/lib/variants";
 import { bundleSaving, isBundle } from "@/lib/bundles";
 import { ItemNote } from "@/components/shop/item-note";
 import { TIER_LABEL, orderWaText, partsText, pctLabel, priceAfter, qtyLabel, type ShopProduct } from "@/lib/shop";
+import { BackLayer } from "@/lib/back-layer";
 
 type ShopInfo = { id: string; slug: string; name: string; whatsapp: string | null; accent: string; published: boolean };
 /** Jumlah terbanyak yang bisa dipesan, dihitung di halaman (withOrderMax, lib/shop.ts). */
@@ -145,6 +146,7 @@ function ProductSheet({ p, disc, accent, qtyOf, onAdd, onClose, onCheckout }: { 
   const qty = p.has_variants ? (p.variants ?? []).reduce((n, v) => n + qtyOf(v.id), 0) : qtyOf(p.id);
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center" onClick={onClose}>
+      <BackLayer onBack={onClose} />
       <div onClick={(e) => e.stopPropagation()} className="max-h-[94dvh] w-full max-w-lg animate-rise overflow-y-auto rounded-t-3xl bg-white sm:rounded-3xl">
         <div className="relative aspect-square bg-paper">
           {photos[i] ? <img src={photos[i]} alt={p.name} className="absolute inset-0 h-full w-full object-cover" /> : <Package className="absolute inset-0 m-auto h-14 w-14 text-line" />}
@@ -244,6 +246,7 @@ function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, closed, itemNo
   }
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center" onClick={done ? undefined : onClose}>
+      <BackLayer onBack={onClose} />
       <div onClick={(e) => e.stopPropagation()} className="max-h-[94dvh] w-full max-w-lg animate-rise overflow-y-auto rounded-t-3xl bg-white p-5 sm:rounded-3xl lg:p-6">
         {done ? (
           <div className="py-6 text-center">

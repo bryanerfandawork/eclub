@@ -51,6 +51,17 @@ export function greetOf(h: number): "Selamat pagi" | "Selamat siang" | "Selamat 
   return "Selamat malam";
 }
 
+/**
+ * Kalimat yang disimpan sekali sehari (mis. Pengingat cerdas) dibaca pagi sampai malam: sapaan waktunya disesuaikan saat tampil.
+ * "Selamat pagi, Rina!" pada pukul 14.27 menjadi "Selamat siang, Rina!".
+ */
+export function greetNow(text: string, h = hourWib()): string {
+  const g = greetOf(h);
+  return text
+    .replace(/^(\s*)(?:selamat\s+)?(?:pagi|siang|sore|malam)(?=\s*[,!.])/i, (_, s: string) => s + g)
+    .replace(/\bselamat (?:pagi|siang|sore|malam)\b/gi, (m) => (m[0] === "S" ? g : g.toLowerCase()));
+}
+
 export function greeting() {
   return greetOf(hourWib());
 }

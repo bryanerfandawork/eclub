@@ -7,6 +7,7 @@ import { TemanTumbuh } from "./teman-tumbuh";
 import { Ornaments } from "./ornaments";
 import { FOODS, SNACKS, fedOf, type AvatarConfig, type Feed, type FoodKey, type Mood, type SnackKey } from "@/lib/avatar";
 import { feedPraise } from "@/lib/praise";
+import { BackLayer } from "@/lib/back-layer";
 
 /**
  * Pop-up terima kasih dari Teman Tumbuh setiap kali satu "makanan" (laporan harian) baru terisi
@@ -62,6 +63,7 @@ export function FeedCelebrate({ feed, snacks = [], a, first, date, hat = false, 
   };
   return (
     <div role="dialog" aria-modal="true" aria-label={`Pesan dari ${a.name}`} className="fixed inset-0 z-[85] flex items-end justify-center bg-black/50 p-3 sm:items-center" onClick={() => setShow(null)}>
+      <BackLayer onBack={() => setShow(null)} />
       <div className="reveal-in relative w-full max-w-sm overflow-hidden rounded-3xl bg-gradient-to-b from-[#FFF4DD] to-white p-5 text-center shadow-lift" onClick={(e) => e.stopPropagation()}>
         <Ornaments level={show.after} burst seed={show.after} behind />
         <button type="button" onClick={() => setShow(null)} aria-label="Tutup, tetap di halaman ini" className="absolute top-3 right-3 z-30 grid h-8 w-8 place-items-center rounded-full bg-white/80 text-muted hover:text-heading">

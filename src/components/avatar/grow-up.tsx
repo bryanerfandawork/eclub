@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { TemanTumbuh } from "./teman-tumbuh";
 import type { AvatarConfig } from "@/lib/avatar";
+import { BackLayer } from "@/lib/back-layer";
 
 const LS = "eclub_stage";
 
@@ -19,6 +20,7 @@ export function GrowUp({ a, stage, name, emoji }: { a: AvatarConfig; stage: numb
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[76] flex items-center justify-center bg-black/60 p-6 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Teman Tumbuh tumbuh">
+      <BackLayer onBack={() => setOpen(false)} />
       <div className="w-full max-w-sm rounded-[32px] bg-gradient-to-b from-brand-deep via-brand to-brand-deep p-6 text-center text-white shadow-lift">
         <p className="text-xs font-bold tracking-widest text-gold uppercase">Selamat!</p>
         <div className="av-hop mt-2 flex justify-center">

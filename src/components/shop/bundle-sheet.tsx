@@ -14,12 +14,14 @@ import { SectionPicker } from "@/components/shop/section-picker";
 import { useActionState } from "@/lib/action-state";
 import { MAX_BUNDLE, bundleMath, type BundleIdea, type BundleItem } from "@/lib/bundles";
 import { qtyLabel, type ShopProduct } from "@/lib/shop";
+import { BackLayer } from "@/lib/back-layer";
 
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
 
 function Box({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center" onClick={onClose}>
+      <BackLayer onBack={onClose} />
       <div role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()} className="max-h-[92dvh] w-full max-w-lg animate-rise overflow-y-auto rounded-t-3xl bg-white p-5 sm:rounded-3xl lg:p-6">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-lg font-bold text-heading"><Gift className="h-5 w-5 text-gold" /> {title}</h2>
