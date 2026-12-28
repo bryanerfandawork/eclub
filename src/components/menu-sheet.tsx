@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Crown, HelpCircle, LayoutGrid, Search, ShieldCheck, Sparkles, X } from "lucide-react";
 import type { NavItem } from "./nav-config";
+import { BackLayer } from "@/lib/back-layer";
 
 /**
  * Akses menu ramah jempol (Ridha, 11 Des 2026):
@@ -193,6 +194,7 @@ export function MenuSheet({
 
   return (
     <div className="fixed inset-0 z-50 lg:hidden print:hidden" role="dialog" aria-modal="true" aria-label="Semua menu">
+      <BackLayer onBack={() => setOpen(false)} />
       <button type="button" className="absolute inset-0 bg-heading/40 backdrop-blur-[2px]" onClick={() => setOpen(false)} aria-label="Tutup menu" />
       <div
         className="pb-safe absolute inset-x-0 bottom-0 flex h-[85dvh] flex-col rounded-t-[28px] bg-paper shadow-lift"

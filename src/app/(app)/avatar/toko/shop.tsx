@@ -8,6 +8,7 @@ import { itemFits, RARITY, SETS, SHOP_ITEMS, SLOT_LABEL, itemOf, type AvatarConf
 import type { AvatarShop } from "@/lib/game-server";
 import { answerGift, buyAvatarItem, claimSet, sendGift, wearAvatarItem } from "@/app/actions/avatar";
 import { toast } from "@/components/toast";
+import { BackLayer } from "@/lib/back-layer";
 
 const SLOTS: ShopSlot[] = ["head", "face", "body", "item", "move"];
 
@@ -31,6 +32,7 @@ function Zoom({ a, title, sub, move, onClose, children }: { a: AvatarConfig; tit
   }, [onClose]);
   return (
     <div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-[80] flex items-end justify-center bg-black/60 p-3 sm:items-center" onClick={onClose}>
+      <BackLayer onBack={onClose} />
       <div className="w-full max-w-sm rounded-3xl bg-card p-5 text-center shadow-lift" onClick={(e) => e.stopPropagation()}>
         <div className="flex justify-end">
           <button type="button" onClick={onClose} aria-label="Tutup" className="grid h-8 w-8 place-items-center rounded-full bg-paper">

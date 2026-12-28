@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Trash2 } from "lucide-react";
+import { BackLayer } from "@/lib/back-layer";
 
 /**
  * Satu jendela konfirmasi untuk SEMUA tombol hapus di aplikasi.
@@ -90,6 +91,7 @@ export function ConfirmHost() {
   const info = ask.tone === "info";
   return (
     <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/40 p-3 sm:items-center" onClick={() => close(false)} role="presentation">
+      <BackLayer onBack={() => close(false)} />
       <div
         role="alertdialog"
         aria-modal="true"

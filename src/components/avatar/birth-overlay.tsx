@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { markBorn } from "@/app/actions/avatar";
 import { TemanTumbuh } from "./teman-tumbuh";
 import type { AvatarConfig } from "@/lib/avatar";
+import { BackLayer } from "@/lib/back-layer";
 
 const LS = "eclub_avatar_born";
 const COLORS = ["#D4A53A", "#8B2220", "#F3EDE4", "#E07A3F", "#2F4A3A"];
@@ -40,6 +41,7 @@ export function BirthOverlay({ a, first, askStart = false }: { a: AvatarConfig; 
   const shown = { ...a, name: name.trim() || a.name };
   return (
     <div className="av-dawn fixed inset-0 z-[80] flex flex-col items-center justify-center overflow-hidden px-6 text-center" role="dialog" aria-modal="true" aria-label="Teman Tumbuh lahir">
+      <BackLayer onBack={() => !pending && setOpen(false)} />
       {Array.from({ length: 18 }, (_, i) => (
         <span
           key={i}

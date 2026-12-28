@@ -12,6 +12,7 @@ import type { JournalPage } from "@/lib/jurnal";
 import type { HajatCtx } from "@/lib/amalanku-server";
 import { DiaryIkhtiar } from "./ikhtiar";
 import { KreatifEditor } from "./kreatif-editor";
+import { useBackLayer } from "@/lib/back-layer";
 import { KreatifReader } from "./kreatif-reader";
 import { deleteDiaryEntry, diaryToLinimasa, diaryToPlan, diaryToSyukur, lockDiary, pinDiaryEntry, removeDiaryPin, saveDiaryEntry, setDiaryPaper, setDiaryPin, unlockDiary, type DiaryResult } from "@/app/actions/diary";
 
@@ -40,6 +41,9 @@ export function DiaryApp(p: Props) {
   const [view, setView] = useState<View>({ kind: "list" });
   const [q, setQ] = useState("");
   const [busy, start] = useTransition();
+
+  // Kembali dari halaman baca atau pengaturan = ke daftar. Editor punya penjaganya sendiri.
+  useBackLayer(view.kind === "read" || view.kind === "settings", () => setView({ kind: "list" }));
 
   // Kunci otomatis saat waktu terbuka (15 menit) habis.
   useEffect(() => {
@@ -346,6 +350,7 @@ function Editor({ entry, defPaper, full, onClose, onSaved }: { entry?: DiaryEntr
     const dirty = body !== (entry?.body ?? "") || title !== (entry?.title ?? "");
     if (!dirty || (await askConfirm("Tutup tanpa menyimpan? Tulisan yang belum disimpan akan hilang.", "Tutup"))) onClose();
   };
+  useBackLayer(true, cancel);
 
   return (
     <div className="mx-auto max-w-3xl space-y-3">

@@ -12,6 +12,7 @@ import { momentToAcara, momentToCv, addComment, checkIn, deleteComment, deleteMo
 import { suggestFromMoment, SUGGEST_LABEL, type Suggestions } from "@/lib/linimasa-suggest";
 import type { LinimasaState } from "@/lib/linimasa-server";
 import { AUTO_KINDS, FEELINGS, FRIEND_MAX, KIND_STYLE, MEDIA, REACTIONS, ago, feelingOf, osmTile, partOfDay, reactionEmoji, type MediaType, type Moment, type Person, type Place, type ReactionKey } from "@/lib/linimasa";
+import { BackLayer } from "@/lib/back-layer";
 
 type Tab = "linimasa" | "teman" | "saya";
 type Sheet = null | "thought" | "photo" | "with" | "checkin" | "media" | "sleep" | "plus";
@@ -169,6 +170,7 @@ function Fab({ open, setOpen, pick, diary }: { open: boolean; setOpen: (v: boole
   const R = 112;
   return (
     <div className="fixed bottom-[112px] right-5 z-40 lg:bottom-8 lg:right-10">
+      {open && <BackLayer onBack={() => setOpen(false)} />}
       {open && <button type="button" aria-label="Tutup" className="fixed inset-0 -z-10 bg-black/25" onClick={() => setOpen(false)} />}
       {FAN.map((f, i) => {
         const a = (Math.PI / 2) * (i / (FAN.length - 1));
@@ -599,6 +601,7 @@ function Composer({ kind, st, people, me, moments, onClose, onDone }: { kind: Ex
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" onClick={onClose}>
+      <BackLayer onBack={onClose} />
       <div className="max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
         <div className="mb-3 flex items-center justify-between">
           <h3 className="text-lg font-bold text-heading">{title}</h3>
@@ -750,6 +753,7 @@ function SuggestSheet({ s, onClose }: { s: Suggestions & { place: string | null 
   }
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" onClick={onClose}>
+      <BackLayer onBack={onClose} />
       <div className="w-full max-w-lg rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
         <div className="mb-1 flex items-center justify-between">
           <h3 className="text-lg font-bold text-heading">Catat juga kegiatan ini?</h3>

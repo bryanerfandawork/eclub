@@ -8,6 +8,7 @@ import { toast } from "@/components/toast";
 import { askConfirm } from "@/components/confirm";
 import { KIND_META, type Proposal } from "@/lib/meeting-shared";
 import { newKey, parseFollowups } from "@/lib/meeting-parse";
+import { BackLayer } from "@/lib/back-layer";
 
 type Opt = { id: string; name: string };
 type PersonOpt = { id: string; name: string; u: string | null };
@@ -128,6 +129,7 @@ export function ProposalSheet(props: SheetProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" onClick={() => !busy && setOpen(false)}>
+      <BackLayer onBack={() => !busy && setOpen(false)} />
       <div className="flex max-h-[94vh] w-full max-w-3xl flex-col rounded-t-3xl bg-paper shadow-xl sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-2 border-b border-line px-5 py-4">
           <div className="min-w-0 flex-1">

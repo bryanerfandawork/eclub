@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
+import { useBackLayer } from "@/lib/back-layer";
 
 /**
  * Pop-up kecil (mis. "Atur" di poin checklist) yang mudah ditutup:
@@ -9,6 +10,10 @@ import { X } from "lucide-react";
  */
 export function Popover({ label, title, hint, children }: { label: React.ReactNode; title: string; hint?: string; children: React.ReactNode }) {
   const ref = useRef<HTMLDetailsElement>(null);
+  const [open, setOpen] = useState(false);
+  useBackLayer(open, () => {
+    if (ref.current) ref.current.open = false;
+  });
 
   useEffect(() => {
     const el = ref.current;
@@ -35,7 +40,7 @@ export function Popover({ label, title, hint, children }: { label: React.ReactNo
   }, []);
 
   return (
-    <details ref={ref} className="relative">
+    <details ref={ref} className="relative" onToggle={(e) => e.target === e.currentTarget && setOpen(e.currentTarget.open)}>
       <summary className="cursor-pointer list-none rounded-md px-1.5 py-0.5 text-xs font-semibold text-brand hover:bg-paper" title={hint}>
         {label}
       </summary>

@@ -5,6 +5,11 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.69.1 - 2026-12-28
+- Tombol kembali HP menutup pop-up, notifikasi, lembar, atau konfirmasi yang sedang terbuka, bukan memindahkan halaman di belakangnya (Ridha). `src/lib/back-layer.ts`, tanpa SQL. Berlaku untuk Semua.
+- Diary: kembali dari catatan menuju daftar; menulis yang belum disimpan ditanya dulu.
+- Pengingat cerdas (Pro AI): sapaan mengikuti jam dibaca, nama tagihan tidak dobel, uang yang kurang ditulis "kurang", bukan angka minus.
+
 ## 0.69.0 - 2026-12-28
 - Tujuh usulan dari pemeriksaan sebelum rilis, disetujui Ridha 28 Des. SQL `152_cek_nomor_wa_stok_habis.sql`.
 - Asisten WhatsApp (Pro AI): catatan uang yang jelas diterima tanpa kata "catat" (`src/lib/money-note.ts`). Pertanyaan, bukti bayar, dan rencana tetap untuk tim EClub.

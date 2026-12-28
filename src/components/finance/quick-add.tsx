@@ -19,6 +19,7 @@ import { SubmitButton } from "@/components/submit-button";
 import type { FormState } from "@/app/actions/auth";
 import { DriveField } from "@/components/drive-field";
 import { DRIVE_FOLDER, getLastReceipt } from "@/lib/drive";
+import { BackLayer } from "@/lib/back-layer";
 
 /** book: "" = Pribadi, id buku, atau (sebelum SQL 029) "personal"/"business". */
 export type QuickPreset = { kind?: TxKind; wallet?: Wallet; category?: string; book?: string; amount?: number; pocket_id?: string | null; date?: string; note?: string; detail?: string | null; source?: "scan" | "chat"; step?: string; said?: string; pay_personal?: string | null; edit?: string; proof_url?: string | null; to_pocket_id?: string | null; /** Hasil bacaan kalimat: pindah dana ini pinjaman ke usaha. */ loan?: boolean; /** Kantong pribadi boleh dipasang/dilepas (catatan milik saya). */ mine?: boolean; /** Terhubung ke investasi/tagihan: nominal & kategori dikunci. */ locked?: boolean };
@@ -198,6 +199,7 @@ export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [],
       {open &&
         createPortal(
           <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-[2px] sm:items-center" onClick={() => setOpen(false)}>
+            <BackLayer onBack={() => setOpen(false)} />
             <div onClick={(e) => e.stopPropagation()} className="max-h-[92dvh] w-full max-w-lg animate-rise overflow-y-auto rounded-t-3xl bg-white p-5 pb-8 shadow-lift sm:rounded-3xl sm:p-6">
               {extra && showExtra ? (
                 <SplitList said={extra.said} special={extra.special} rest={extra.rest.length} onPick={(d) => openPart([d])} onRest={() => openPart(extra.rest)} onGo={() => setOpen(false)} onClose={() => { setExtra(null); setBatch(null); setOpen(false); }} />
@@ -319,6 +321,7 @@ function WalletPockets({ list, value, onChange, plus, onLocked, teaserKeys }: { 
 function Upsell({ onClose, teaser, chat = false }: { onClose: () => void; teaser: string[]; chat?: boolean }) {
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/40 p-3 sm:items-center" onClick={onClose}>
+      <BackLayer onBack={onClose} />
       <div onClick={(e) => e.stopPropagation()} className="w-full max-w-sm animate-rise rounded-3xl bg-white p-5 text-center shadow-lift">
         {chat ? (
           <>

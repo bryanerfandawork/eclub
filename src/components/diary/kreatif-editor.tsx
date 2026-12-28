@@ -11,6 +11,7 @@ import { AI_WORD, CUTS, FREE_COLORS, MAX_PHOTOS, PAGE_H, PAGE_W, PLUS_COLORS, st
 import { saveKreatif } from "@/app/actions/diary";
 import { drawItem, drawStroke, hitsStroke, measureText, pageThumb, photoToData, renderPage } from "./jurnal-render";
 import { useJurnalFonts } from "./jurnal-font";
+import { useBackLayer } from "@/lib/back-layer";
 
 const PlusTag = () => <span className="rounded-full bg-gold/20 px-1.5 py-0.5 text-[10px] font-bold text-heading">PLUS</span>;
 const ProTag = () => <span className="rounded-full bg-brand/10 px-1.5 py-0.5 text-[10px] font-bold text-brand">PRO AI</span>;
@@ -508,6 +509,9 @@ export function KreatifEditor({ islam, entry, initial, defPaper, full, pro, ai, 
   const cancel = async () => {
     if (!dirty.current || (await askConfirm("Tutup tanpa menyimpan? Coretan yang belum disimpan akan hilang.", "Tutup"))) onClose();
   };
+  // Kembali: keluar dari layar penuh dulu, baru menutup editor (ditanya bila ada coretan yang belum disimpan).
+  useBackLayer(true, cancel);
+  useBackLayer(fs, finish);
 
   // Tombol keyboard laptop: Ctrl+Z / Ctrl+Y, Delete.
   useEffect(() => {

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { ArrowRight, Crown, Sparkles } from "lucide-react";
 import { markTierSeen, nextTierMoment } from "@/app/actions/tier";
 import { TIER_LOOK, type AppTier, type TierMoment } from "@/lib/tier-theme";
+import { BackLayer } from "@/lib/back-layer";
 
 /** Pasang nuansa warna di <html> juga, untuk jendela yang digambar di luar AppShell. Dilepas saat keluar dari aplikasi. */
 export function TierTheme({ tier }: { tier: AppTier }) {
@@ -68,6 +69,7 @@ export function TierWelcome({ m, first, onClose }: { m: TierMoment; first: strin
   }, [onClose]);
   return (
     <div data-tier={tier} data-popup role="dialog" aria-modal="true" aria-label={`Selamat datang di ${look.name}`} className="tier-in fixed inset-0 z-[95] overflow-y-auto overscroll-contain bg-gradient-to-b from-brand-deep via-brand to-brand-deep text-white print:hidden">
+      <BackLayer onBack={onClose} />
       <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden>
         <div className="absolute -top-24 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-gold/25 blur-3xl" />
         {Array.from({ length: 26 }, (_, i) => (

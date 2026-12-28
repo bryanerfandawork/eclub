@@ -5,6 +5,7 @@ import { CheckCircle2, ChevronLeft, ChevronRight, Loader2, Share2, Star, X } fro
 import { sendReview } from "@/app/actions/shop-profile";
 import { Turnstile } from "@/components/turnstile";
 import { CopyButton } from "@/components/agenda/copy-button";
+import { BackLayer } from "@/lib/back-layer";
 
 /** Hitung klik tanpa menahan pembeli (tetap terkirim walau halaman berpindah ke WhatsApp). */
 export function track(shop: string, kind: "wa" | "maps" | "phone" | "link" | "share") {
@@ -30,6 +31,7 @@ export function ShareButton({ shop, name, url, className }: { shop: string; name
       <button type="button" onClick={share} className={className}><Share2 className="h-5 w-5" /> Bagikan</button>
       {open && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-5" onClick={() => setOpen(false)}>
+          <BackLayer onBack={() => setOpen(false)} />
           <div className="w-full max-w-sm rounded-3xl bg-white p-5 text-center" onClick={(e) => e.stopPropagation()}>
             <p className="font-bold text-heading">Bagikan {name}</p>
             <p className="mb-3 mt-1 break-all text-sm text-muted">{url}</p>
@@ -60,6 +62,7 @@ export function PhotoStrip({ photos }: { photos: { u: string; label: string }[] 
       </div>
       {at !== null && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/90 p-4" role="dialog" aria-label="Foto toko" onClick={() => setAt(null)}>
+          <BackLayer onBack={() => setAt(null)} />
           <img src={photos[at].u} alt={photos[at].label} className="max-h-[85dvh] max-w-full rounded-2xl" onClick={(e) => e.stopPropagation()} />
           <button type="button" onClick={() => setAt(null)} aria-label="Tutup" className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white/90"><X className="h-5 w-5" /></button>
           {photos.length > 1 && (

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Loader2, Maximize2, Minimize2, RotateCw, X } from "lucide-react";
+import { BackLayer } from "@/lib/back-layer";
 
 /** Simpan kanvas sebagai WEBP; HP yang tidak bisa membuat WEBP (iPhone lama) memakai JPG supaya tetap ringan. */
 export async function canvasFile(c: HTMLCanvasElement, name: string, q = 0.85): Promise<File | null> {
@@ -146,6 +147,7 @@ export function ImageCropper({ file, out, title, round, fit, step, okLabel = "Pa
   // Portal ke body: dibuka dari dalam form dan lembar lain tanpa ikut terpotong atau ikut mengirim form.
   return createPortal(
     <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/70 sm:items-center" onClick={(e) => e.stopPropagation()}>
+      <BackLayer onBack={() => !busy && onCancel()} />
       <div role="dialog" aria-label={title} className="max-h-[96dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 sm:rounded-3xl">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h3 className="text-lg font-bold text-heading">{title}{step && <span className="ml-2 text-sm font-semibold text-muted">{step}</span>}</h3>
