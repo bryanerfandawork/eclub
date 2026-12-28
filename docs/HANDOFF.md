@@ -969,3 +969,5 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Cadangan untuk atasan Aktivitas Induk kini `/today?tugas=<id>#acc`, supaya bisa dibereskan per tugas.
 - Notifikasi yang sudah tampil di layar HP tidak bisa ditarik kembali; yang hilang adalah yang di lonceng.
 - Next SQL = 154.
+- SQL 152 dan 153 sudah dijalankan Ridha (29 Des 2026).
+- 29 Des 2026: Vercel sempat menahan akun ("Account is blocked"), jadi merge PR 264 tidak ikut dibangun. Kalau fitur yang sudah di-merge tidak muncul, cek dulu status Vercel di commit merge-nya sebelum mencari bug.
