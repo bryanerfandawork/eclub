@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { PlayCircle, X } from "lucide-react";
 import { SalsaAvatar } from "./salsa-avatar";
+import { BackLayer } from "@/lib/back-layer";
 
 /**
  * Tur sambutan (Ridha, 11 Des 2026): bubble chat dari Salsa yang menyorot menu asli satu per satu.
@@ -230,6 +231,7 @@ export function WelcomeTour({ auto, lite, name }: { auto: boolean; lite: boolean
 
   return (
     <div className="fixed inset-0 z-[80] print:hidden" role="dialog" aria-modal="true" aria-label="Tur sambutan EClub">
+      <BackLayer onBack={close} />
       {/* Penahan klik + redup */}
       <div className={`absolute inset-0 ${centered ? "bg-[#1b0d0c]/60 backdrop-blur-[2px]" : ""}`} />
       {!centered && rect && (

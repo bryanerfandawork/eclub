@@ -10,6 +10,7 @@ import { DRIVE_FOLDER } from "@/lib/drive";
 import { SubmitButton } from "@/components/submit-button";
 import type { FormState } from "@/app/actions/auth";
 import { safeHref } from "@/lib/safe-path";
+import { BackLayer } from "@/lib/back-layer";
 
 /** Riwayat: 📎 = buka bukti. Yang boleh mengubah bisa melampirkan / mengganti bukti (upload atau link). */
 export function TxProof({ id, url, label, canEdit }: { id: string; url?: string | null; label: string; canEdit: boolean }) {
@@ -41,6 +42,7 @@ export function TxProof({ id, url, label, canEdit }: { id: string; url?: string 
 export function TxProofDialog({ id, url, label, onClose }: { id: string; url?: string | null; label: string; onClose: () => void }) {
   return createPortal(
     <div className="fixed inset-0 z-[55] flex items-end justify-center bg-black/40 backdrop-blur-[2px] sm:items-center" onClick={onClose}>
+      <BackLayer onBack={onClose} />
       <div onClick={(e) => e.stopPropagation()} className="max-h-[92dvh] w-full max-w-lg animate-rise overflow-y-auto rounded-t-3xl bg-white p-5 pb-8 shadow-lift sm:rounded-3xl sm:p-6">
         <ProofForm id={id} url={url} label={label} onClose={onClose} />
       </div>

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { HelpCircle } from "lucide-react";
+import { BackLayer } from "@/lib/back-layer";
 
 /** Judul + tanda tanya yang menempel pada kata terakhir, supaya tanda tanyanya tidak turun sendirian ke baris baru. */
 export function TitleInfo({ title, children }: { title: string; children: React.ReactNode }) {
@@ -73,6 +74,7 @@ export function Info({ title, children, light = false, className = "" }: { title
             }}
           >
             <div data-info-box role="dialog" aria-modal="true" aria-label={heading || "Penjelasan"} className="max-h-[80vh] w-full max-w-sm animate-rise overflow-y-auto rounded-3xl bg-card p-5 text-left text-base font-normal tracking-normal normal-case shadow-xl">
+              <BackLayer onBack={() => setHeading(null)} />
               {heading && <p className="text-lg leading-snug font-bold text-heading">{heading}</p>}
               <div className={`text-[15px] leading-relaxed text-ink ${heading ? "mt-2" : ""}`}>{children}</div>
               <button ref={ok} type="button" data-no-busy onClick={() => setHeading(null)} className="btn-primary mt-5 w-full py-3">

@@ -6,6 +6,7 @@ import { Check, MessageCircle, X } from "lucide-react";
 import { markWaGroup, nextWaGroup } from "@/app/actions/wa-group";
 import { WA_GROUP, type WaGroup } from "@/lib/wa-group";
 import { toast } from "./toast";
+import { BackLayer } from "@/lib/back-layer";
 
 /** Tombol Gabung + Sudah bergabung, dipakai pop-up dan kartu. */
 function Actions({ group, onDone, onLater }: { group: WaGroup; onDone: () => void; onLater?: () => void }) {
@@ -81,6 +82,7 @@ export function WaGroupPopup({ enabled }: { enabled: boolean }) {
   };
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/50 p-3 print:hidden sm:items-center" role="dialog" aria-modal="true" aria-label={text.title}>
+      <BackLayer onBack={later} />
       <div className="animate-rise relative w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl">
         <button type="button" onClick={later} aria-label="Tutup" className="absolute top-3 right-3 grid h-9 w-9 place-items-center rounded-full bg-paper text-heading">
           <X className="h-4 w-4" />

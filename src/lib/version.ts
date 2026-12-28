@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.69.0";
+export const APP_VERSION = "0.69.1";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,16 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.69.1",
+    date: "2026-12-28",
+    title: "Tombol kembali lebih pas",
+    points: [
+      "Tombol kembali di HP menutup pop-up atau notifikasi yang sedang terbuka. Halaman di belakangnya tetap di tempat.",
+      "Menulis Diary lalu tertekan kembali? Ditanya dulu, jadi tulisan tidak hilang.",
+      "Pengingat cerdas (Pro AI) menyapa sesuai jam: pagi, siang, sore, atau malam.",
+    ],
+  },
   {
     version: "0.69.0",
     date: "2026-12-28",

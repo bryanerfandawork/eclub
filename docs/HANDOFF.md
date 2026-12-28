@@ -940,3 +940,11 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Menyapa anggota: `sapa("Halo", nama)` dan `panggil(nama)` dari `src/lib/greet.ts`. Jangan memakai pengganti "Sahabat".
 - Push pagi memakai `splitAway()` (`src/lib/push.ts`), batas 14 hari.
 - Halaman Paket: bagian panjang masuk `<Fold>`. Tawaran baru masuk ke daftar pendek `PLUS_SHORT`, bukan paragraf.
+
+## Tombol kembali menutup pop-up (28 Des 2026, v0.69.1, tanpa SQL)
+- **Setiap pop-up, lembar, atau layar penuh baru wajib memasang `<BackLayer onBack={tutup} />`** (`src/lib/back-layer.ts`) di dalam isinya, atau `useBackLayer(open, tutup)` di komponennya. Tanpa itu, tombol kembali HP memindahkan halaman di belakangnya.
+- Satu tumpukan untuk seluruh aplikasi: yang paling atas ditutup dulu. Tiap lapisan = satu penanda riwayat `eclubLapis`; perpindahan antar penanda ditahan dari router Next. Jangan memasang pendengar `popstate` sendiri untuk pop-up.
+- Layar yang perlu bertanya dulu atau membuka halaman lain saat ditutup: `useBackGuard` (`src/lib/use-back-guard.ts`), sekarang memakai tumpukan yang sama.
+- Pop-up yang muncul sendiri di Chrome Android sebelum layar disentuh memakai `CloseWatcher`, karena Chrome melewati penanda riwayat yang dibuat tanpa sentuhan.
+- Lembar Kasir (`pos.tsx`) tetap memakai langkah riwayatnya sendiri.
+- Kalimat AI yang disimpan sekali sehari ditampilkan lewat `greetNow()` (`src/lib/format.ts`), supaya sapaannya mengikuti jam dibaca.

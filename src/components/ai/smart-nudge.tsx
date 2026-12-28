@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Check, ChevronDown, Loader2, Plus, Sparkles } from "lucide-react";
 import { applyAiAction } from "@/app/actions/ai";
 import type { Nudge } from "@/lib/ai-actions";
+import { greetNow } from "@/lib/format";
 
 const OPEN_KEY = "eclub_nudge_open";
 
@@ -32,6 +33,13 @@ export function SmartNudge() {
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => setN(j?.nudge ?? null))
       .catch(() => setN(null));
+  }, []);
+  // Aplikasi dibuka lagi setelah ditinggal: sapaan mengikuti jam sekarang.
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const on = () => document.visibilityState === "visible" && setTick((t) => t + 1);
+    document.addEventListener("visibilitychange", on);
+    return () => document.removeEventListener("visibilitychange", on);
   }, []);
   if (n === null) return null;
   if (n === undefined)
@@ -69,7 +77,7 @@ export function SmartNudge() {
           <span
             className={`block text-sm font-semibold text-heading ${open ? "" : "truncate"}`}
           >
-            {n.sapaan}
+            {greetNow(n.sapaan)}
           </span>
         </span>
         {n.poin.length > 0 && !open && (

@@ -14,6 +14,7 @@ import { greetOf, hourWib, todayJakarta } from "@/lib/format";
 import { CareActions } from "./care";
 import { Celebrate } from "./celebrate";
 import { LogBox, type Patch } from "./log-box";
+import { BackLayer } from "@/lib/back-layer";
 
 const LS = "eclub_fokus";
 const GIFT = "eclub_fokus_hadiah";
@@ -179,6 +180,7 @@ export function FocusMode({ items: fresh, avatar, first, plus, gift, tour, maxDa
   }
   return (
     <div className="fixed inset-0 z-[65] overflow-y-auto overscroll-contain bg-gradient-to-b from-brand-deep via-brand to-brand-deep text-white print:hidden" role="dialog" aria-modal="true" aria-label="Mode Fokus Tantangan">
+      <BackLayer onBack={close} />
       <div className="mx-auto flex min-h-full max-w-md flex-col px-5 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1.25rem)]">
         <div className="flex items-center justify-between gap-3">
           <p className="text-[11px] font-bold tracking-[0.2em] text-gold uppercase">Mode Fokus</p>

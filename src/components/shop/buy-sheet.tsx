@@ -6,6 +6,7 @@ import { Check, Loader2, Plus, ShoppingBasket, Trash2, X } from "lucide-react";
 import { buyStock } from "@/app/actions/bisnis";
 import { MoneyInput } from "@/components/money-input";
 import { qtyLabel } from "@/lib/shop";
+import { BackLayer } from "@/lib/back-layer";
 
 export type BuyItem = { id: string; name: string; /** Harga beli per satuan sekarang. */ cost: number; stock: number; track: boolean; min: number; unit: string | null };
 /** pick = "p:<id produk>" atau "m:<id bahan>". price = per item untuk produk, total untuk bahan. */
@@ -62,6 +63,7 @@ export function BuyButton({ products, materials, pockets, defaultPocket, label =
       <button type="button" onClick={show} disabled={!all.length} className={`${className} disabled:opacity-50`}><ShoppingBasket className="h-4 w-4" /> {label}</button>
       {open && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center" onClick={() => setOpen(false)}>
+          <BackLayer onBack={() => setOpen(false)} />
           <div onClick={(e) => e.stopPropagation()} className="max-h-[92dvh] w-full max-w-lg animate-rise overflow-y-auto rounded-t-3xl bg-white p-5 text-left sm:rounded-3xl">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-lg font-bold text-heading">{label}</h2>

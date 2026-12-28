@@ -8,6 +8,7 @@ import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
 import { DAY_THEMES, MISSIONS, weekdayMon, type MissionState } from "@/lib/game";
 import type { AvatarConfig } from "@/lib/avatar";
 import { GoldInvite, type Invite } from "./gold-invite";
+import { BackLayer } from "@/lib/back-layer";
 
 const LS = "eclub_start_day";
 
@@ -67,6 +68,7 @@ export function StartDay({
     });
   return (
     <div className="fixed inset-0 z-[75] flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label="Mulai hari">
+      <BackLayer onBack={close} />
       <div className="relative w-full max-w-md overflow-hidden rounded-t-[32px] bg-gradient-to-b from-brand-deep via-brand to-brand-deep px-6 pt-6 pb-8 text-white shadow-lift sm:rounded-[32px]">
         <button onClick={close} className="absolute top-4 right-4 inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold hover:bg-white/20" data-no-busy>
           Lewati <X className="h-3.5 w-3.5" />
