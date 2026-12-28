@@ -475,10 +475,14 @@ export async function getNotices(limit = 20): Promise<Notice[]> {
   if (isDemoMode) return [];
   const supabase = await createClient();
   // Yang belum dibaca selalu ikut walau sudah lama, supaya angka di lonceng sama dengan isi daftarnya.
-  const [{ data, error }, { data: old }] = await Promise.all([
-    supabase.from("notifications").select("*").order("created_at", { ascending: false }).limit(limit * 5),
-    supabase.from("notifications").select("*").is("read_at", null).order("created_at", { ascending: false }).limit(1000),
+  // Yang sudah beres atau digeser (resolved_at, SQL 153) tidak ditampilkan. Kolomnya belum ada = tampilkan semua seperti dulu.
+  const recent = () => supabase.from("notifications").select("*");
+  const newest = { ascending: false } as const;
+  const [first, { data: old }] = await Promise.all([
+    recent().is("resolved_at", null).order("created_at", newest).limit(limit * 5),
+    supabase.from("notifications").select("*").is("read_at", null).order("created_at", newest).limit(1000),
   ]);
+  const { data, error } = first.error ? await recent().order("created_at", newest).limit(limit * 5) : first;
   if (error) return [];
   const seen = new Set((data ?? []).map((n) => n.id as string));
   const rows = [...(data ?? []), ...(old ?? []).filter((n) => !seen.has(n.id as string))] as Notice[];

@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
-import { ArrowRight, Bell, CheckCheck, Loader2, X } from "lucide-react";
-import { myNotices, readAllNoticesNow, readNotice } from "@/app/actions/team";
+import { ArrowRight, Bell, CheckCheck, Loader2, Undo2, X } from "lucide-react";
+import { deleteNotices, myNotices, readAllNoticesNow, readNotice } from "@/app/actions/team";
 import type { Notice } from "@/lib/team";
 import { safePath } from "@/lib/safe-path";
 import { tanggalWib } from "@/lib/format";
 import { BackLayer } from "@/lib/back-layer";
+import { SwipeRow } from "@/components/swipe-row";
+import { toast } from "@/components/toast";
 
 export const ago = (iso: string) => {
   const m = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
@@ -23,17 +25,112 @@ export const ago = (iso: string) => {
 const payCta = (href: string) => (href.startsWith("/beli/pro") ? "Perpanjang Pro AI" : href.startsWith("/beli/plus") ? "Lanjutkan Plus" : href === "/paket" ? "Lihat langganan" : null);
 
 /**
+ * Pemberitahuan yang baru digeser (Ridha, 28 Des 2026). Disimpan di luar komponen supaya tidak muncul lagi saat lonceng
+ * dibuka ulang sebelum server selesai menghapus. created_at ikut jadi kunci: kabar serupa yang datang belakangan tetap tampil.
+ */
+const hidden = new Set<string>();
+const hideKey = (n: Notice) => `${n.id}|${n.created_at}`;
+const isHidden = (n: Notice) => hidden.has(hideKey(n));
+const UNDO_MS = 5000;
+const HINT_KEY = "eclub_geser_kabar";
+
+/**
+ * Geser = hapus, tanpa kotak konfirmasi. Penghapusan di server ditunda selama tombol Urungkan tampil;
+ * daftar ditutup atau aplikasi ditinggalkan = langsung dikirim.
+ */
+function useSwipeDelete(onUnread?: (delta: number) => void) {
+  const pending = useRef<Notice[]>([]);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const alive = useRef(true);
+  const cb = useRef(onUnread);
+  useEffect(() => { cb.current = onUnread; });
+  const [count, setCount] = useState(0);
+  const [, redraw] = useState(0);
+
+  const flush = useCallback(() => {
+    clearTimeout(timer.current);
+    const items = pending.current;
+    pending.current = [];
+    if (alive.current) setCount(0);
+    if (!items.length) return;
+    const fail = () => {
+      items.forEach((n) => hidden.delete(hideKey(n)));
+      cb.current?.(items.filter((n) => !n.read_at).length);
+      if (alive.current) redraw((x) => x + 1);
+      toast("Pemberitahuan belum terhapus. Coba lagi.", "error");
+    };
+    deleteNotices(items.map((n) => ({ title: n.title, url: n.url, until: n.created_at, unread: !n.read_at }))).then((r) => r.error && fail(), fail);
+  }, []);
+
+  useEffect(() => {
+    alive.current = true;
+    const away = () => document.visibilityState === "hidden" && flush();
+    document.addEventListener("visibilitychange", away);
+    return () => {
+      alive.current = false;
+      document.removeEventListener("visibilitychange", away);
+      flush();
+    };
+  }, [flush]);
+
+  const remove = (n: Notice) => {
+    if (isHidden(n)) return;
+    hidden.add(hideKey(n));
+    pending.current.push(n);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(flush, UNDO_MS);
+    // Baris melipat dulu, baru daftarnya digambar ulang.
+    setTimeout(() => {
+      if (!alive.current || !pending.current.includes(n)) return;
+      setCount(pending.current.length);
+      if (!n.read_at) cb.current?.(-1);
+    }, 220);
+  };
+
+  const undo = () => {
+    clearTimeout(timer.current);
+    const items = pending.current;
+    pending.current = [];
+    items.forEach((n) => hidden.delete(hideKey(n)));
+    setCount(0);
+    cb.current?.(items.filter((n) => !n.read_at).length);
+  };
+
+  return { count, remove, undo };
+}
+
+/**
  * Satu-satunya tampilan daftar pemberitahuan: dipakai di pop-up lonceng dan di halaman Aktivitas.
- * Klik = tandai dibaca + buka halaman tujuan.
+ * Klik = tandai dibaca + buka halaman tujuan. Geser ke samping (HP) atau tombol tempat sampah (laptop) = hapus.
  */
 /** limit = tampilkan sebagian dulu (belum dibaca + terbaru), sisanya lewat tombol Lihat semua. */
-export function NoticeList({ notices, onOpen, limit }: { notices: Notice[]; onOpen?: (wasUnread: boolean) => void; limit?: number }) {
+export function NoticeList({ notices: rows, onOpen, onUnread, limit }: { notices: Notice[]; onOpen?: (wasUnread: boolean) => void; onUnread?: (delta: number) => void; limit?: number }) {
   const router = useRouter();
   const [read, setRead] = useState<Set<string>>(new Set());
   const [all, setAll] = useState(false);
   const [onlyUnread, setOnlyUnread] = useState(false);
   const [, start] = useTransition();
-  if (notices.length === 0) return <p className="py-6 text-center text-sm text-muted">Belum ada pemberitahuan. Nanti kabar tugas, undangan, dan acara muncul di sini.</p>;
+  const { count: removed, remove, undo } = useSwipeDelete(onUnread);
+  // Petunjuk geser hanya sampai pertama kali dipakai.
+  const [hint, setHint] = useState(false);
+  useEffect(() => { try { setHint(!localStorage.getItem(HINT_KEY)); } catch {} }, []);
+  const swipe = (n: Notice) => {
+    remove(n);
+    try { localStorage.setItem(HINT_KEY, "1"); } catch {}
+  };
+  const undoBar = removed > 0 && createPortal(
+    <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[70] flex justify-center px-4 lg:bottom-6 print:hidden" role="status">
+      <div className="pointer-events-auto flex items-center gap-3 rounded-2xl bg-ink py-2 pr-2 pl-4 text-sm font-semibold text-white shadow-lg animate-[toastin_.2s_ease-out]">
+        <span>{removed > 1 ? `${removed} pemberitahuan dihapus` : "Pemberitahuan dihapus"}</span>
+        <button type="button" onClick={undo} className="flex items-center gap-1.5 rounded-xl bg-white/15 px-3 py-2 font-bold text-gold active:scale-95">
+          <Undo2 className="h-4 w-4" /> Urungkan
+        </button>
+      </div>
+    </div>,
+    document.body,
+  );
+  const notices = rows.filter((n) => !isHidden(n));
+  if (notices.length === 0) return <><p className="py-6 text-center text-sm text-muted">Belum ada pemberitahuan. Nanti kabar tugas, undangan, dan acara muncul di sini.</p>{undoBar}</>;
   const isUnread = (n: Notice) => !n.read_at && !read.has(n.id);
   const unreadN = notices.filter((n) => !n.read_at).length;
   const pool = onlyUnread ? notices.filter((n) => !n.read_at) : notices;
@@ -50,14 +147,17 @@ export function NoticeList({ notices, onOpen, limit }: { notices: Notice[]; onOp
       ))}
     </div>
     {onlyUnread && shown.length === 0 && <p className="py-6 text-center text-sm text-muted">Semua sudah dibaca. 🎉</p>}
+    {hint && shown.length > 0 && <p className="hidden pb-2 text-center text-[11px] text-muted [@media(hover:none)]:block">👈 Geser ke samping untuk menghapus</p>}
     <ul className="divide-y divide-line">
       {shown.map((n) => {
         const unread = isUnread(n);
         const href = safePath(n.url, "/tim");
         return (
-          <li key={n.id}>
+          <li key={hideKey(n)}>
+            <SwipeRow onRemove={() => swipe(n)} label={`Hapus pemberitahuan: ${n.title}`}>
             <Link
               href={href}
+              draggable={false}
               onClick={(e) => {
                 e.preventDefault();
                 setRead((s) => new Set(s).add(n.id));
@@ -81,6 +181,7 @@ export function NoticeList({ notices, onOpen, limit }: { notices: Notice[]; onOp
                 <span className="block text-[11px] text-muted">{ago(n.created_at)}</span>
               </span>
             </Link>
+            </SwipeRow>
           </li>
         );
       })}
@@ -90,6 +191,7 @@ export function NoticeList({ notices, onOpen, limit }: { notices: Notice[]; onOp
         Lihat semua ({pool.length})
       </button>
     )}
+    {undoBar}
     </>
   );
 }
@@ -119,7 +221,7 @@ export function NoticeBell({ unread, className = "" }: { unread: number; classNa
     };
   }, [open]);
 
-  const hasUnread = (list ?? []).some((n) => !n.read_at) || count > 0;
+  const hasUnread = (list ?? []).some((n) => !n.read_at && !isHidden(n)) || count > 0;
 
   return (
     <>
@@ -175,6 +277,7 @@ export function NoticeBell({ unread, className = "" }: { unread: number; classNa
               ) : (
                 <NoticeList
                   notices={list}
+                  onUnread={(d) => setCount((c) => Math.max(0, c + d))}
                   onOpen={(wasUnread) => {
                     setOpen(false);
                     if (wasUnread) setCount((c) => Math.max(0, c - 1));

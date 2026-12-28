@@ -5,6 +5,10 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.69.4 - 2026-12-28
+- Pemberitahuan di lonceng dan di Aktivitas bisa digeser ke samping untuk dihapus, dengan Urungkan 5 detik (Ridha, Semua). Laptop: ikon tempat sampah.
+- Pemberitahuan yang meminta tindakan hilang sendiri begitu dibereskan orang lain, misalnya sudah di-ACC atasan lain (SQL 153_kabar_hilang_sendiri).
+
 ## 0.69.3 - 2026-12-28
 - Cetak nota ke printer Bluetooth klasik yang sudah dipasangkan (RPP02N) lewat Web Serial, Chrome Android 138+ dan laptop (Ridha, tanpa SQL). Jalur BLE memilih saluran cetak yang benar dan mencoba sambung dua kali.
 - Pilihan cara cetak saat pertama kali atau saat gagal; cara yang berhasil diingat. RawBT membuka Play Store bila belum terpasang.

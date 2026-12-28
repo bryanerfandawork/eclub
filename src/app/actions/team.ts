@@ -756,6 +756,31 @@ export async function readNotice(id: string | string[]) {
   revalidatePath("/", "layout");
 }
 
+/**
+ * Hapus pemberitahuan yang digeser. Yang serupa (judul + tujuan sama) ikut terhapus sampai waktu `until`, jadi kabar yang
+ * datang sesudah daftar dibuka tidak ikut hilang. Barisnya disembunyikan (resolved_at, SQL 153), bukan dibuang, karena
+ * pengingat stok menipis masih menengoknya. Tugas, uang, dan bukti tidak disentuh.
+ */
+export async function deleteNotices(items: { title: string; url: string | null; until: string; unread: boolean }[]): Promise<{ error?: string }> {
+  if (isDemoMode) return { error: DEMO };
+  const list = (Array.isArray(items) ? items : []).filter((n) => typeof n?.title === "string" && typeof n.until === "string" && !Number.isNaN(Date.parse(n.until))).slice(0, 100);
+  if (!list.length) return {};
+  const { supabase, uid } = await me();
+  const now = new Date().toISOString();
+  const res = await Promise.all(list.map(async (n) => {
+    const same = <Q extends { eq(c: string, v: string): Q; lte(c: string, v: string): Q; is(c: string, v: null): Q }>(q: Q) => {
+      const s = q.eq("user_id", uid).eq("title", n.title).lte("created_at", n.until);
+      return n.url ? s.eq("url", String(n.url)) : s.is("url", null);
+    };
+    const r = await same(supabase.from("notifications").update({ read_at: now, resolved_at: now }));
+    // SQL 153 belum dijalankan: hapus barisnya.
+    return r.error && ["PGRST204", "42703"].includes(r.error.code) ? same(supabase.from("notifications").delete()) : r;
+  }));
+  // Angka lonceng hanya berubah bila ada yang belum dibaca.
+  if (list.some((n) => n.unread)) revalidatePath("/", "layout");
+  return res.some((r) => r.error) ? { error: "Gagal menghapus." } : {};
+}
+
 /** Versi tanpa form untuk tombol "Tandai semua dibaca" di pop-up. */
 export async function readAllNoticesNow() {
   await readAllNotices();

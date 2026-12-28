@@ -958,3 +958,14 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - `status-box.tsx` menerima promise dan membacanya dengan `use()`. `hash-open.tsx` dan `food-focus.tsx` menunggu tujuan yang datang belakangan.
 - `runRepeats()` mengembalikan true hanya bila ada yang berubah; daftar tugas dibaca bersamaan dan dibaca ulang hanya bila true.
 - Next SQL = 153.
+
+## Pemberitahuan: geser untuk hapus + hilang sendiri (28 Des 2026, v0.69.4, SQL 153_kabar_hilang_sendiri)
+- `NoticeList` (lonceng + Aktivitas) membungkus tiap baris dengan `SwipeRow` (`components/swipe-row.tsx`). Geser = hapus tanpa konfirmasi, diganti tombol Urungkan 5 detik. Semua paket.
+- Server baru menghapus setelah 5 detik, atau saat daftar ditutup / aplikasi ditinggalkan (`deleteNotices`). Yang serupa ikut terhapus sampai `created_at` baris itu.
+- `AktivitasTabs` mengabaikan geseran yang mulai di `[data-swipe-row]`. Geseran baru di seluruh halaman wajib melakukan hal yang sama.
+- `notifications.resolved_at` terisi = tidak ditampilkan lagi (beres atau digeser). Barisnya tidak dibuang; `biz_daily_reminders` masih menengok "⚠️ Stok menipis" yang lama.
+- **Kabar yang meminta tindakan hilang untuk semua penerima begitu satu orang membereskannya.** Diatur pemicu `zz_notif_*` di database, jadi berlaku dari aplikasi, WhatsApp, dan cron: ACC tugas, rutin terlewat, laporan belum selesai, izin hapus, poin/titipan, tindak lanjut, laporan uang, ubah/batal transaksi kasir, pesanan online, stok, produksi, shift, bukti yang akan dihapus, usulan rapat, Pengingat.
+- **Kabar baru yang meminta tindakan wajib ditambahkan ke fungsi `notif_check_*` / `notif_*_trg` yang sesuai** (dicocokkan lewat alamat tanpa `#...` + awal judul). Mengganti judul kabar di atas = ganti juga polanya.
+- Cadangan untuk atasan Aktivitas Induk kini `/today?tugas=<id>#acc`, supaya bisa dibereskan per tugas.
+- Notifikasi yang sudah tampil di layar HP tidak bisa ditarik kembali; yang hilang adalah yang di lonceng.
+- Next SQL = 154.

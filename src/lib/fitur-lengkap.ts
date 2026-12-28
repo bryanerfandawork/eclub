@@ -436,7 +436,7 @@ export const FITUR_SECTIONS: FSection[] = [
       { t: "Cadangan server tiap malam", d: "Data EClub dicadangkan terenkripsi setiap malam.", tier: "Gratis" },
       { t: "Kunci per akun", d: "Setiap akun hanya bisa membuka datanya sendiri. Admin tidak membaca mimpi atau catatan pribadi Anda. Modal dan resep produk juga tidak terlihat pembeli.", tier: "Gratis" },
       { t: "HP, tablet & laptop", d: "Pasang ke layar utama Android atau iPhone tanpa Play Store/App Store.", tier: "Gratis" },
-      { t: "Notifikasi HP, WA & email", d: "Pengingat berjenjang yang tidak dobel.", tier: "Gratis" },
+      { t: "Notifikasi HP, WA & email", d: "Pengingat berjenjang yang tidak dobel. Kabar di lonceng hilang sendiri setelah dibereskan, atau cukup digeser.", tier: "Gratis" },
       { t: "Tampilan Sederhana", d: "Akun Gratis melihat menu yang simpel. Upgrade, menu lengkap muncul sendiri.", tier: "Gratis" },
       { t: "Warna khas tiap paket", d: "Gratis merah cerah, Plus maroon dan emas, Pro AI merah anggur dan emas terang. Saat naik paket, layar selamat menunjukkan apa saja yang baru terbuka.", tier: "Gratis", baru: true },
       { t: "Tur Salsa & Pusat Informasi", d: "Tur 1 menit saat pertama masuk, semua panduan di Profil, admin siap membantu lewat WhatsApp.", tier: "Gratis" },
