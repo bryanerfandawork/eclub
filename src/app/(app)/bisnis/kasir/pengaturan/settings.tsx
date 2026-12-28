@@ -82,7 +82,7 @@ export function PosSettingsForm({ pos, shop }: { pos: PosSettings; shop: { name:
         <h3 className="text-sm font-bold text-heading">Coba cetak</h3>
         <ReceiptPreview data={sample} />
         <ReceiptActions data={sample} paper={v.paper} />
-        <p className="text-xs text-muted">Cetak Bluetooth langsung bisa di Chrome atau Edge di HP Android dan laptop, untuk printer dengan Bluetooth jenis BLE. Printer Bluetooth lama di Android: pasang aplikasi RawBT. Di iPhone belum bisa langsung, jadi kirim nota lewat WhatsApp.</p>
+        <p className="text-xs text-muted">Sambungkan dulu printernya di Bluetooth HP atau tablet, lalu tekan Cetak nota dan pilih Printer yang sudah tersambung. Pakai Chrome versi terbaru di Android atau laptop. Di iPhone belum bisa langsung, jadi kirim nota lewat WhatsApp.</p>
       </div>
     </section>
   );
