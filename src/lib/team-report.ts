@@ -255,7 +255,7 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
 
   const agenda = skip.has("acara")
     ? []
-    : (await getMyAgenda(new Date(`${from}T00:00:00+07:00`).toISOString(), new Date(`${addDays(to, 1)}T00:00:00+07:00`).toISOString(), { ws: wsId })).map((a) => ({
+    : (await getMyAgenda(new Date(`${from}T00:00:00+07:00`).toISOString(), new Date(`${addDays(to, 1)}T00:00:00+07:00`).toISOString(), wsId)).map((a) => ({
         title: a.title,
         when: a.starts_at,
         allDay: a.all_day,

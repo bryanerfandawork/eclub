@@ -15,7 +15,6 @@ import { communityWaUrl, getLimit, getSettings } from "@/lib/plans";
 import { latestPosts } from "@/lib/community";
 import { CommunityCard } from "@/components/game/community-card";
 import { getWheelHistory } from "@/lib/data";
-import { getAmalanMode } from "@/lib/amalan-server";
 import { getAvatarShop, getBirthday, getGame, getGrowth, getSeason } from "@/lib/game-server";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Gift } from "lucide-react";
@@ -54,20 +53,19 @@ export default async function DashboardPage() {
   // Member dari undangan tim yang belum menulis mimpi: Home sederhana (rencana harian & pekerjaan saja).
   const team = await getTeamState();
   if (team.simple) return <WorkHome />;
-  // "Mau mulai dari mana?" ditanya SETELAH setup selesai, tepat setelah Teman Tumbuh lahir (Ridha, 22 Des 2026).
-  const startChoice = await getStartChoice();
+  const courseList = listCourses();
+  const shareInfo = myShare();
   // Semua data diambil bersamaan (bukan satu per satu) supaya Home cepat terbuka.
-  const [profile, dreams, cons, placed, events, share, journey, av, lite, courses, game, bday, disc, ewRes, wheelHist, discLimit, ewLimit, shop, growth, season, settings, posts, challenge] = await Promise.all([
+  const [profile, dreams, cons, placed, events, share, journey, av, lite, game, bday, disc, ewRes, wheelHist, discLimit, ewLimit, shop, growth, season, settings, posts, challenge, startChoice, paths, prog, aff] = await Promise.all([
     getProfile(),
     getDreams(),
     getConsistency(),
     getAssessmentResults(PLACEMENT_KEY, 1),
     getEvents(),
-    myShare(),
+    shareInfo,
     getJourney(),
     getAvatarState(),
     isLite(),
-    listCourses(),
     getGame(),
     getBirthday(),
     getDiscResult(),
@@ -81,8 +79,13 @@ export default async function DashboardPage() {
     getSettings().catch(() => ({}) as Record<string, unknown>),
     latestPosts(3).catch(() => []),
     getChallenges(),
+    // "Mau mulai dari mana?" ditanya SETELAH setup selesai, tepat setelah Teman Tumbuh lahir (Ridha, 22 Des 2026).
+    getStartChoice(),
+    // Yang bergantung pada data lain langsung menyusul begitu datanya ada, tidak menunggu semuanya.
+    getDreams().then((d) => getDreamPaths(d)),
+    courseList.then((c) => getSefProgress(c)),
+    shareInfo.then((s) => (s.eligible && s.code ? getAffiliate() : null)),
   ]);
-  const [paths, prog, aff, amalanMode] = await Promise.all([getDreamPaths(dreams), getSefProgress(courses), share.eligible && share.code ? getAffiliate() : null, getAmalanMode()]);
 
   const firstName = panggil(profile.full_name);
   const a = av.avatar;

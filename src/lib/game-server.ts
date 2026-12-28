@@ -59,7 +59,7 @@ export const getGame = cache(async (): Promise<GameState> => {
   const [rpc, claims, prof] = await Promise.all([
     supabase.rpc("game_base_points"),
     supabase.from("game_claims").select("kind").eq("user_id", me.user.id).eq("day", day),
-    supabase.from("profiles").select("start_screen").eq("id", me.user.id).maybeSingle(),
+    me.ext ? Promise.resolve({ data: { start_screen: me.ext.start_screen }, error: null }) : supabase.from("profiles").select("start_screen").eq("id", me.user.id).maybeSingle(),
   ]);
   if (rpc.error || claims.error) return base(new Set(), 0, false, false);
   const r = (rpc.data ?? {}) as { reports?: number; full_days?: number; claimed?: number; base?: number };
@@ -78,6 +78,7 @@ export const getStartScreen = cache(async (): Promise<{ allowed: boolean; on: bo
   if (isDemoMode) return { allowed, on: true, ready: false };
   const me = await getMe();
   if (!me.user) return { allowed, on: true, ready: false };
+  if (me.ext) return { allowed, on: me.ext.start_screen !== false, ready: true };
   const supabase = await createClient();
   const { data, error } = await supabase.from("profiles").select("start_screen").eq("id", me.user.id).maybeSingle();
   return { allowed, on: error ? true : data?.start_screen !== false, ready: !error };
@@ -265,7 +266,7 @@ export const getGrowth = cache(async (): Promise<Growth> => {
     const me = await getMe();
     const [{ count }, prof] = await Promise.all([
       supabase.from("dream_actions").select("id", { count: "exact", head: true }).eq("done", true),
-      me?.user ? supabase.from("profiles").select("avatar").eq("id", me.user.id).maybeSingle() : Promise.resolve({ data: null }),
+      me.ext ? { data: { avatar: me.ext.avatar } } : me.user ? supabase.from("profiles").select("avatar").eq("id", me.user.id).maybeSingle() : { data: null },
     ]);
     steps = count ?? 0;
     const born = parseAvatar(prof.data?.avatar, null).born_at;

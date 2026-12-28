@@ -27,12 +27,13 @@ export async function getTaskFollowups(task: string): Promise<Followup[]> {
 }
 
 /** Semua yang belum beres di satu aktivitas (halaman Aktivitas). */
-export async function getWsFollowups(ws: string): Promise<Followup[]> {
+async function getWsFollowupsRaw(ws: string): Promise<Followup[]> {
   if (isDemoMode) return [];
   const supabase = await createClient();
   const { data, error } = await supabase.from("ws_followups").select("*").eq("workspace_id", ws).eq("done", false).order("created_at").limit(300);
   return error ? [] : ((data ?? []) as Followup[]).sort(byFollowup);
 }
+export const getWsFollowups = cache(getWsFollowupsRaw);
 
 /** Pesan "Anda disebut" untuk orang yang dituju (lonceng + HP). Diri sendiri tidak dikabari. */
 export async function tellFollowup(supabase: SupabaseClient, uid: string, ws: string, task: string | null, user: string, rows: { title: string; due_date: string | null }[]) {

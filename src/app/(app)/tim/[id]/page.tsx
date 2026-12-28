@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { Archive, ArrowLeft, FileDown, CheckCircle2, Circle, Link2, LogOut, Settings2, Sparkles, Target, Trash2, UserMinus } from "lucide-react";
 import { archiveFinished, archiveTask, archiveWorkspace, decideDelete, deleteSection, moveSection, removeMember, renameSection, resetInviteLink, setAutoArchive, setTimerAlert, setWorkMode, setMemberRole, updateGoal } from "@/app/actions/team";
 import { getMyRunning, getWsLogs } from "@/lib/worktime-server";
+import { warm } from "@/lib/warm";
 import { RunningBar } from "@/components/team/work-timer";
 import { WsShiftStrip } from "@/components/shift/shift-card";
 import { getWsShifts } from "@/lib/shift-server";
@@ -96,10 +97,32 @@ export default async function WorkspacePage({
   const { ws, people, role, me, tasks, comments, sections, goals, items, collab, repeats } = data;
   // Aktivitas sendiri (SQL 074): halaman ringan, tanpa tab tim.
   if (ws.solo) return <SoloActivity ws={ws} owner={role === "owner"} />;
+  const today = todayJakarta();
+  const agendaTo = new Date(Date.parse(`${today}T00:00:00+07:00`) + 61 * 86_400_000).toISOString();
+  // Kecepatan (28 Des): semua data di bawah mulai diambil bersamaan di sini, dulu 15 kali bergantian.
+  // Data baru yang selalu dipakai halaman ini: tambahkan juga di daftar ini (fungsinya harus dibungkus cache()).
+  warm(
+    () => getParentInfo(id),
+    () => meetingsReady(),
+    () => canWriteMeeting(id),
+    () => getMyRunning(),
+    () => getAccQueue(),
+    () => getLateQueue(),
+    () => getUnfinishedQueue(),
+    () => agendaReady(),
+    () => getAgendaAllowance(),
+    () => getMyAgenda(new Date(`${today}T00:00:00+07:00`).toISOString(), agendaTo, id),
+    () => getWsProductions(id),
+  );
+  if (role === "owner") warm(() => getDreams(), () => getCreateAllowance());
+  if (!ws.archived) warm(() => getWsMoney(id), () => countMyMoneyTodo(id, me));
+  if (!sp.tab || sp.tab === "tugas") {
+    warm(() => getWsShifts(id), () => getWsFollowups(id));
+    if (canManage(role) && !ws.archived) warm(() => getTemplates(id, "activity"), () => getTemplates(id, "checklist"));
+  }
   const L = levelName(ws);
   const board = sp.v === "papan";
   const calendar = sp.v === "kalender";
-  const today = todayJakarta();
   const tomorrow = todayJakarta(1);
   const manage = canManage(role);
   const owner = role === "owner";
@@ -152,7 +175,7 @@ export default async function WorkspacePage({
   const accOn = tab === "pengaturan" && owner ? await accReady() : false;
   const accTask = await accPerTask(ws, role);
   const accAllowed = ownerPlus || ((await getFeatures()).find((x) => x.key === "ws_approval")?.free_limit ?? 0) !== 0;
-  const [agReady, agAllow, wsAgenda, wsProd] = await Promise.all([agendaReady(), getAgendaAllowance(), getMyAgenda(new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(Date.now() + 60 * 86_400_000).toISOString(), { ws: id }), getWsProductions(id)]);
+  const [agReady, agAllow, wsAgenda, wsProd] = await Promise.all([agendaReady(), getAgendaAllowance(), getMyAgenda(new Date(`${today}T00:00:00+07:00`).toISOString(), agendaTo, id), getWsProductions(id)]);
   const agNext = wsAgenda.filter((a) => !isPast(a));
   const dreamTitle = ws.dream_id ? ownerDreams.find((d) => d.id === ws.dream_id)?.title : undefined;
 

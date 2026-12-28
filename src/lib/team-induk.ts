@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 
@@ -51,7 +52,7 @@ const isId = (v: string) => /^[0-9a-f-]{36}$/.test(v);
 export const childPct = (s: ChildStats | null) => (s && s.total ? Math.round((s.done / s.total) * 100) : 0);
 
 /** Induk aktivitas ini (bila ada). null = tidak punya induk, atau SQL 059 belum dijalankan. */
-export async function getParentInfo(ws: string): Promise<ParentInfo | null | undefined> {
+async function getParentInfoRaw(ws: string): Promise<ParentInfo | null | undefined> {
   if (isDemoMode || !isId(ws)) return null;
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("ws_parent_info", { p_ws: ws });
@@ -61,9 +62,10 @@ export async function getParentInfo(ws: string): Promise<ParentInfo | null | und
   const d = data as ParentInfo;
   return { ...d, goals: (d.goals ?? []).map((g) => ({ ...g, target_value: g.target_value === null ? null : Number(g.target_value) })) };
 }
+export const getParentInfo = cache(getParentInfoRaw);
 
 /** Tim di bawah aktivitas ini, untuk pemilik & Pengelola. null = bukan pengelola / SQL belum jalan. */
-export async function getChildren(ws: string): Promise<Children | null> {
+async function getChildrenRaw(ws: string): Promise<Children | null> {
   if (isDemoMode || !isId(ws)) return null;
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("ws_children", { p_parent: ws });
@@ -75,6 +77,7 @@ export async function getChildren(ws: string): Promise<Children | null> {
     goals: (d.goals ?? []).map((g) => ({ ...g, target_value: g.target_value === null ? null : Number(g.target_value), current_value: Number(g.current_value) })),
   };
 }
+export const getChildren = cache(getChildrenRaw);
 
 export async function getChildTasks(parent: string, child: string): Promise<ChildTask[] | null> {
   if (isDemoMode || !isId(parent) || !isId(child)) return null;

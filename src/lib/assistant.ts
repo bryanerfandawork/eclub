@@ -18,8 +18,8 @@ export const daysBetween = (from: string, to: string) => Math.max(0, Math.round(
  */
 async function getWorksRaw(): Promise<Work[]> {
   if (isDemoMode) return demoWorks;
-  const { getMyWorkspaces } = await import("./team");
-  const list = (await getMyWorkspaces()).filter((w) => !w.archived);
+  const { getMyWsList } = await import("./team");
+  const list = (await getMyWsList()).filter((w) => !w.archived);
   return list
     .map((w) => ({ id: w.id, name: w.name, dream_id: w.dream_id ?? null, solo: !!w.solo, icon: w.icon ?? null }))
     .sort((a, b) => Number(b.solo) - Number(a.solo) || a.name.localeCompare(b.name));

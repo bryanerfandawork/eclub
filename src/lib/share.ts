@@ -1,4 +1,5 @@
 import "server-only";
+import { getMe } from "./me";
 import { getAccount, getSettings, isAdmin } from "./plans";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
@@ -15,9 +16,7 @@ export async function myShare(): Promise<{ eligible: boolean; loggedIn: boolean;
   const discount = Number(s.coupon_discount) || 10;
   if (isDemoMode) return { eligible: true, loggedIn: true, code: "SAHABAT123", rate, discount };
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { user } = await getMe();
   if (!user) return { eligible: false, loggedIn: false, code: null, rate, discount };
   const acc = await getAccount();
   const eligible = acc.plan === "plus" || isAdmin(acc.role);

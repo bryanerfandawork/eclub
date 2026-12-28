@@ -5,6 +5,11 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.69.2 - 2026-12-28
+- Hari ini terbuka lebih cepat: salam, kotak kabar, dan daftar kerja muncul dulu, kartu di bawahnya menyusul sendiri. (Semua, tanpa SQL)
+- Aktivitas, Keuangan, Laporan Keuangan, Home, dan Profil juga lebih cepat dibuka.
+- Kalau satu kartu gagal dimuat, kartu lain tetap bisa dipakai. Tekan Coba lagi di kartu itu.
+
 ## 0.69.1 - 2026-12-28
 - Tombol kembali HP menutup pop-up, notifikasi, lembar, atau konfirmasi yang sedang terbuka, bukan memindahkan halaman di belakangnya (Ridha). `src/lib/back-layer.ts`, tanpa SQL. Berlaku untuk Semua.
 - Diary: kembali dari catatan menuju daftar; menulis yang belum disimpan ditanya dulu.

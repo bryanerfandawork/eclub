@@ -20,8 +20,16 @@ export function FoodFocus({ pockets = [], books = [] }: { pockets?: Pocket[]; bo
   const router = useRouter();
   useEffect(() => {
     if (!isi) return;
-    const t = window.setTimeout(() => {
-      const el = document.getElementById(isi === "uang" ? "keuangan" : isi === "syukur" ? "isi-syukur" : isi);
+    const target = isi === "uang" ? "keuangan" : isi === "syukur" ? "isi-syukur" : isi;
+    let t = 0;
+    let tries = 0;
+    const go = () => {
+      const el = document.getElementById(target);
+      // Halaman tampil bertahap: tunggu bagiannya muncul (paling lama 6 detik). Lembar Catat tidak perlu menunggu.
+      if (!el && isi !== "uang" && tries++ < 60) {
+        t = window.setTimeout(go, 100);
+        return;
+      }
       if (el) {
         if (isi === "rencana" && el.dataset.open === "1") {
           const d = el.querySelector<HTMLDetailsElement>("details[data-add]");
@@ -43,7 +51,8 @@ export function FoodFocus({ pockets = [], books = [] }: { pockets?: Pocket[]; bo
       url.searchParams.delete("isi");
       url.searchParams.delete("catat");
       router.replace(url.pathname + url.search + url.hash, { scroll: false });
-    }, 350);
+    };
+    t = window.setTimeout(go, 350);
     return () => window.clearTimeout(t);
     // pockets/books hanya dibaca sekali saat datang dari tombol.
     // eslint-disable-next-line react-hooks/exhaustive-deps

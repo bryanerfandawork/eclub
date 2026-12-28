@@ -7,6 +7,7 @@ import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
+import { after } from "next/server";
 import { aiConfigured } from "@/lib/ai";
 import { getMe } from "@/lib/me";
 import { getTeamState } from "@/lib/team";
@@ -17,37 +18,33 @@ import { getVapidPublicKey } from "@/lib/push";
 import { PushHeal } from "@/components/push-heal";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  // Kecepatan (13 Des): semua yang dibutuhkan menu diambil bersamaan dalam satu gelombang.
-  const [profile, account, team, me, lite, shop, owner, shopOp, pushSkip, challenge, challengeLimits] = await Promise.all([
+  // Kecepatan (28 Des): kerangka ini menahan SEMUA halaman, jadi hanya boleh menunggu profil lalu satu gelombang data.
+  const me = isDemoMode ? null : await getMe();
+  const b = me?.row;
+  const member = !isDemoMode && !!b && b.role !== "admin" && b.role !== "super_admin";
+  // Data diri wajib (WA, tanggal lahir, domisili) sebelum memakai fitur apa pun. Admin dikecualikan.
+  if (member && (!b.whatsapp || !b.birth_date || !b.regency)) redirect("/lengkapi");
+  const supabase = isDemoMode ? null : await createClient();
+  const uid = me?.user?.id;
+  const checkPush = member && !!uid && !(await cookies()).get("eclub_push_skip");
+  const [profile, account, team, lite, shop, owner, shopOp, challenge, challengeLimits, push] = await Promise.all([
     getProfile(),
     getAccount(),
     getTeamState(),
-    isDemoMode ? Promise.resolve(null) : getMe(),
     isLite(),
     hasShop(),
     isBusinessOwner(),
     isShopOperator(),
-    cookies().then((c) => !!c.get("eclub_push_skip")),
     getChallenges(),
     getChallengeLimits(),
+    checkPush && supabase ? supabase.from("push_subscriptions").select("id", { count: "exact", head: true }).eq("user_id", uid) : null,
   ]);
-  if (!isDemoMode) {
-    const supabase = await createClient();
-    const b = me?.row;
-    const checkPush = !isAdmin(account.role) && !!b && !pushSkip;
-    // Semua dijalankan bersamaan supaya halaman cepat terbuka.
-    const [, push] = await Promise.all([
-      // Catat "terakhir aktif" (dibatasi tiap 10 menit di database). Abaikan bila SQL 018 belum dijalankan.
-      supabase.rpc("touch_last_seen").then(() => null, () => null),
-      checkPush ? supabase.from("push_subscriptions").select("id", { count: "exact", head: true }).eq("user_id", profile.id) : Promise.resolve(null),
-    ]);
-    // Data diri wajib (WA, tanggal lahir, domisili) sebelum memakai fitur apa pun. Admin dikecualikan.
-    if (!isAdmin(account.role) && b && (!b.whatsapp || !b.birth_date || !b.regency)) redirect("/lengkapi");
-    // Notifikasi HP wajib diaktifkan, kecuali perangkat tidak mendukung / izin diblokir (cookie dari halaman aktivasi).
-    // Bukan redirect langsung: kalau HP sudah memberi izin, PushHeal menyambungkan ulang diam-diam dan tetap di halaman ini
-    // (mis. setelah menyimpan perubahan catatan keuangan). Belum ada izin → halaman aktivasi, lalu kembali ke sini.
-    if (push && !push.error && !push.count) return <PushHeal publicKey={await getVapidPublicKey()} />;
-  }
+  // Notifikasi HP wajib diaktifkan, kecuali perangkat tidak mendukung / izin diblokir (cookie dari halaman aktivasi).
+  // Bukan redirect langsung: kalau HP sudah memberi izin, PushHeal menyambungkan ulang diam-diam dan tetap di halaman ini
+  // (mis. setelah menyimpan perubahan catatan keuangan). Belum ada izin → halaman aktivasi, lalu kembali ke sini.
+  if (push && !push.error && !push.count) return <PushHeal publicKey={await getVapidPublicKey()} />;
+  // Catat "terakhir aktif" (dibatasi tiap 10 menit di database) sesudah halaman terkirim, supaya tidak menahan apa pun.
+  if (supabase && uid) after(async () => void (await supabase.rpc("touch_last_seen")));
   // Tampilan Sederhana untuk akun Gratis (lite). Trial Plus = plan "plus", jadi otomatis melihat tampilan lengkap.
   // Tur sambutan Salsa: otomatis sekali untuk akun baru (≤ 14 hari), bukan admin. Selalu bisa diputar ulang dari Pusat Informasi.
   const created = me?.user?.created_at;

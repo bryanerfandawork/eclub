@@ -97,12 +97,13 @@ export async function getPayReport(shopId: string, from: string, to: string): Pr
 
 export type WsShift = { shop_name: string; user_id: string; name: string; plan_name: string; duty: string | null; starts: string | null; ends: string | null; started_at: string | null; ended_at: string | null; late_min: number };
 /** Yang bertugas hari ini di bisnis yang terhubung ke Aktivitas ini. */
-export async function getWsShifts(ws: string): Promise<WsShift[]> {
+async function getWsShiftsRaw(ws: string): Promise<WsShift[]> {
   if (isDemoMode) return [];
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("ws_shift_today", { p_ws: ws });
   return error ? [] : ((data ?? []) as WsShift[]);
 }
+export const getWsShifts = cache(getWsShiftsRaw);
 
 export type OrderSnap = { status?: string; items: { id?: string | null; name: string; price: number; qty: number }[]; extra?: number; total: number; pays: { name: string; amount: number }[]; name?: string; cashier?: string | null };
 /** Permintaan ubah / batal transaksi, sekaligus jejak perubahan (SQL 136). */

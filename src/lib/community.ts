@@ -1,4 +1,5 @@
 import "server-only";
+import { getMe } from "./me";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 
@@ -29,8 +30,7 @@ type Row = Omit<Post, "comments" | "likes" | "liked"> & { community_comments: { 
 
 export async function me(): Promise<string | null> {
   if (isDemoMode) return "demo";
-  const supabase = await createClient();
-  return (await supabase.auth.getUser()).data.user?.id ?? null;
+  return (await getMe()).user?.id ?? null;
 }
 
 async function withLikes(rows: Row[]): Promise<Post[]> {

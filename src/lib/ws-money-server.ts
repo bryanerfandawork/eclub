@@ -7,13 +7,14 @@ import { getBooks } from "@/lib/finance-server";
 import type { BookRoute, MoneyRow, PendingMoney, TaskMoney, WsMoney } from "@/lib/ws-money";
 
 /** Tautan aktivitas ke buku (null kalau belum ada atau SQL 070 belum dijalankan). */
-export async function getWsMoney(ws: string): Promise<WsMoney | null> {
+async function getWsMoneyRaw(ws: string): Promise<WsMoney | null> {
   if (isDemoMode) return null;
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("ws_fin_info", { p_ws: ws });
   if (error || !data) return null;
   return data as WsMoney;
 }
+export const getWsMoney = cache(getWsMoneyRaw);
 
 const REPORT_COLS = "id, kind, amount, note, pocket_name, created_by, created_at, status, holder_id, reason, tx_id, task_id, route_id, pocket_id, category, decided_by, tx_date, cancel_ask, cancel_reply";
 
@@ -26,7 +27,7 @@ export async function getWsReports(ws: string, limit = 60): Promise<TaskMoney[] 
 }
 
 /** Laporan saya di aktivitas ini yang menunggu tindakan saya: perlu revisi, atau diminta dibatalkan. */
-export async function countMyMoneyTodo(ws: string, uid: string): Promise<number> {
+async function countMyMoneyTodoRaw(ws: string, uid: string): Promise<number> {
   if (isDemoMode) return 0;
   const supabase = await createClient();
   const { count, error } = await supabase
@@ -38,6 +39,7 @@ export async function countMyMoneyTodo(ws: string, uid: string): Promise<number>
     .or("status.eq.rejected,cancel_ask.not.is.null");
   return error ? 0 : (count ?? 0);
 }
+export const countMyMoneyTodo = cache(countMyMoneyTodoRaw);
 
 /** "Uang dari tugas perlu di-ACC dulu" untuk aktivitas ini. null = SQL 122 belum dijalankan / belum terhubung. */
 export async function getNeedAcc(ws: string): Promise<boolean | null> {

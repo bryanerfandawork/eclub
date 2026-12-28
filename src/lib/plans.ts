@@ -150,11 +150,11 @@ export const getSettings = cache(async (): Promise<Record<string, unknown>> => {
 /** Paket & peran pengguna yang sedang login. tier "pro" = Plus + Pro AI (SQL 046). */
 export const getAccount = cache(async (): Promise<{ role: Role; plan: PlanKey; tier: Tier; expiresAt: string | null; proUntil: string | null }> => {
   if (isDemoMode) return { role: "super_admin", plan: "free", tier: "free", expiresAt: null, proUntil: null };
-  const { user, row: data } = await getMe();
+  const { user, row: data, ext } = await getMe();
   if (!user) return { role: "member", plan: "free", tier: "free", expiresAt: null, proUntil: null };
   const expired = data?.plan_expires_at ? new Date(data.plan_expires_at) < new Date() : false;
   const plan: PlanKey = data?.plan === "plus" && !expired ? "plus" : "free";
-  const proUntil = plan === "plus" ? await getProUntil(user.id) : null;
+  const proUntil = plan === "plus" ? (ext ? ext.pro_until : await getProUntil(user.id)) : null;
   return {
     role: (data?.role as Role) ?? "member",
     plan,

@@ -1,4 +1,5 @@
 import "server-only";
+import { getMe } from "./me";
 import { cache } from "react";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
@@ -49,9 +50,7 @@ export type MyProject = { id: string; name: string; end_date: string | null; arc
 async function getMyProjectsRaw(): Promise<MyProject[] | null> {
   if (isDemoMode) return [];
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { user } = await getMe();
   if (!user) return [];
   const [{ data: ws }, d, c, p] = await Promise.all([
     supabase.from("workspaces").select("id, name, end_date, archived").eq("owner_id", user.id).eq("kind", "project").order("created_at", { ascending: false }),

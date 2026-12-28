@@ -18,13 +18,13 @@ export const agendaReady = cache(async () => {
 type Row = Agenda & { agenda_guests?: { user_id: string; status: GuestStatus }[] | null };
 
 /** Acara yang saya lihat (milik saya + undangan) yang mulai di antara from..to (ISO). */
-export const getMyAgenda = cache(async (from: string, to: string, opts?: { ws?: string }): Promise<MyAgenda[]> => {
+export const getMyAgenda = cache(async (from: string, to: string, inWs?: string): Promise<MyAgenda[]> => {
   if (isDemoMode) return demoAgenda().filter((a) => a.starts_at >= from && a.starts_at < to);
   const { user } = await getMe();
   if (!user) return [];
   const supabase = await createClient();
   let q = supabase.from("agenda").select("*, agenda_guests(user_id, status)").gte("starts_at", from).lt("starts_at", to).order("starts_at").limit(400);
-  if (opts?.ws) q = q.eq("workspace_id", opts.ws);
+  if (inWs) q = q.eq("workspace_id", inWs);
   const { data, error } = await q;
   if (error || !data) return [];
   const rows = data as Row[];

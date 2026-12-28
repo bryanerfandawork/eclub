@@ -143,6 +143,9 @@ export const getStartChoice = cache(async (): Promise<string | null> => {
   return ((rows[0]?.scores as unknown as { choice?: string } | undefined)?.choice as string | undefined) ?? null;
 });
 
+/** Setup awal sudah pernah selesai? Satu permintaan saja, tanpa menghitung semua langkah (getJourney = 20-an permintaan). */
+export const isSetupDone = cache(async (): Promise<boolean> => (isDemoMode ? false : (await getAssessmentResults(SETUP_KEY, 1)).length > 0));
+
 async function getJourneyRaw(): Promise<Journey> {
   const done = await getDoneMap();
   const steps: JourneyStep[] = STEPS.map((s) => {
@@ -166,8 +169,7 @@ async function getJourneyRaw(): Promise<Journey> {
   // "kedaluwarsa", tapi panduan setup awal tidak boleh muncul lagi. Disimpan sebagai baris assessment_results.
   let setupDone = !firstOpen;
   if (!isDemoMode) {
-    const mark = await getAssessmentResults(SETUP_KEY, 1);
-    if (mark.length) setupDone = true;
+    if (await isSetupDone()) setupDone = true;
     else if (setupDone) {
       const supabase = await createClient();
       await supabase.from("assessment_results").insert({ assessment_key: SETUP_KEY, answers: {}, scores: {} });

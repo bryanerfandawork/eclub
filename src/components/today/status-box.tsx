@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { Suspense, use, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { Check, Send, Sparkles } from "lucide-react";
 import { Info } from "@/components/info";
@@ -45,24 +45,48 @@ function Tile({ emoji, label, s }: { emoji: string; label: string; s: { done: bo
   );
 }
 
-export function StatusBox({ first, habits, pockets, books, day }: { first: string; habits: HabitLite[]; pockets: Pocket[]; books: Book[]; day: DayState }) {
+const EMPTY = { done: false };
+
+/** 4 tombol harian. Selama angkanya dimuat, tombolnya sudah tampil dan bisa ditekan. */
+function Tiles({ day }: { day: (DayState & { hasHabits: boolean }) | null }) {
+  return (
+    <div className="mt-4 grid grid-cols-4 gap-1">
+      <button type="button" onClick={() => openQuickAdd()} data-no-busy className={TILE}>
+        <Tile emoji="💸" label="Uang" s={day?.uang ?? EMPTY} />
+      </button>
+      <a href="#rencana" className={TILE}>
+        <Tile emoji="✅" label="Tugas" s={day?.tugas ?? EMPTY} />
+      </a>
+      <a href={!day || day.hasHabits ? "#kebiasaan" : "/tantangan#kebiasaan"} className={TILE}>
+        <Tile emoji="🔁" label="Kebiasaan" s={day?.kebiasaan ?? EMPTY} />
+      </a>
+      <Link href="/kebiasaan" className={TILE}>
+        <Tile emoji="🙏" label="Syukur" s={day?.syukur ?? EMPTY} />
+      </Link>
+    </div>
+  );
+}
+const LiveTiles = ({ day }: { day: Promise<(DayState & { hasHabits: boolean }) | null> }) => <Tiles day={use(day)} />;
+
+/** habits, money, dan day dikirim sebagai janji (promise): kartu ini langsung bisa ditulisi, isinya menyusul. */
+export function StatusBox({ first, habits, money, day }: { first: string; habits: Promise<HabitLite[]>; money: Promise<{ pockets: Pocket[]; books: Book[] }>; day: Promise<(DayState & { hasHabits: boolean }) | null> }) {
   const [text, setText] = useState("");
   const [list, setList] = useState<Suggestion[] | null>(null);
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const [pending, start] = useTransition();
   const placeholder = useMemo(() => (first ? `Ada kabar apa, ${first}?` : "Ada kabar apa hari ini?"), [first]);
 
-  const look = () => {
-    const s = suggest(text, habits);
+  const look = () => start(async () => {
+    const s = suggest(text, await habits);
     setList(s);
     setPicked(new Set(s.map((_, i) => i)));
     if (!s.length) toast("Belum ada yang bisa disarankan. Coba ceritakan perasaan, kebiasaan, rencana, atau uang hari ini.", "error");
-  };
+  });
 
   const save = () => {
     if (!list) return;
     const chosen = list.filter((_, i) => picked.has(i));
-    const money = chosen.find((s) => s.kind === "uang");
+    const cash = chosen.find((s) => s.kind === "uang");
     start(async () => {
       const rest = chosen.filter((s) => s.kind !== "uang");
       if (rest.length) {
@@ -75,10 +99,11 @@ export function StatusBox({ first, habits, pockets, books, day }: { first: strin
         toast(`${r.saved} isian tersimpan${r.error ? ` (${r.error})` : ""} 🎉`);
         cheerToast("laporan");
       }
-      if (money) {
-        const drafts = parseMany(money.text, pockets, books);
-        if (drafts.length) openQuickAddDrafts(drafts, money.text);
-        else openQuickAdd({ note: money.text });
+      if (cash) {
+        const { pockets, books } = await money;
+        const drafts = parseMany(cash.text, pockets, books);
+        if (drafts.length) openQuickAddDrafts(drafts, cash.text);
+        else openQuickAdd({ note: cash.text });
       }
       setText("");
       setList(null);
@@ -148,20 +173,9 @@ export function StatusBox({ first, habits, pockets, books, day }: { first: strin
         </div>
       )}
 
-      <div className="mt-4 grid grid-cols-4 gap-1">
-        <button type="button" onClick={() => openQuickAdd()} data-no-busy className={TILE}>
-          <Tile emoji="💸" label="Uang" s={day.uang} />
-        </button>
-        <a href="#rencana" className={TILE}>
-          <Tile emoji="✅" label="Tugas" s={day.tugas} />
-        </a>
-        <a href={habits.length ? "#kebiasaan" : "/tantangan#kebiasaan"} className={TILE}>
-          <Tile emoji="🔁" label="Kebiasaan" s={day.kebiasaan} />
-        </a>
-        <Link href="/kebiasaan" className={TILE}>
-          <Tile emoji="🙏" label="Syukur" s={day.syukur} />
-        </Link>
-      </div>
+      <Suspense fallback={<Tiles day={null} />}>
+        <LiveTiles day={day} />
+      </Suspense>
     </section>
   );
 }

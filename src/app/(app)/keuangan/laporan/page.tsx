@@ -16,6 +16,8 @@ import { getAccount, isAdmin } from "@/lib/plans";
 import { getCustomCats, getPockets } from "@/lib/finance-server";
 import { FileText } from "lucide-react";
 
+import { warm } from "@/lib/warm";
+
 export const metadata = { title: "Laporan Keuangan" };
 
 function shift(p: string, d: number) {
@@ -41,6 +43,8 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
   const thisYear = thisMonth.slice(0, 4);
   const period = /^\d{4}-\d{2}$/.test(sp.m ?? "") && sp.m! <= thisMonth ? sp.m! : /^\d{4}$/.test(sp.m ?? "") && sp.m! <= thisYear ? sp.m! : thisMonth;
   const yearly = period.length === 4;
+  warm(() => getCustomCats(), () => getPockets(), () => getReminders());
+  if (!sp.b) warm(() => getNetWorth(), () => getAssets());
   const acc = await getAccount();
   const plus = acc.plan === "plus" || isAdmin(acc.role);
   const { report: r, scopes } = await buildReport(sp.b ?? "", period);
