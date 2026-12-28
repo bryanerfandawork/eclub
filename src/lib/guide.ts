@@ -81,8 +81,8 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "lonceng", section: "mulai", title: "Lonceng pemberitahuan", plan: "free",
     summary: "Semua kabar penting dari tim, undangan, @sebutan, dan pesanan berkumpul di lonceng.",
-    steps: ["Tekan ikon lonceng di kanan atas (HP) atau di samping logo (laptop).", "Angka emas = belum dibaca. Tekan Belum dibaca di atas daftar untuk melihat yang belum dibaca saja.", "Kabar yang sama untuk hal yang sama digabung jadi satu baris (ada tanda 2×, 3×), jadi tidak dobel.", "Tekan satu pemberitahuan untuk langsung membuka halamannya."],
-    kw: "lonceng bel pemberitahuan notifikasi inbox kabar sebutan mention",
+    steps: ["Tekan ikon lonceng di kanan atas (HP) atau di samping logo (laptop).", "Angka emas = belum dibaca. Tekan Belum dibaca di atas daftar untuk melihat yang belum dibaca saja.", "Kabar yang sama untuk hal yang sama digabung jadi satu baris (ada tanda 2×, 3×), jadi tidak dobel.", "Tekan satu pemberitahuan untuk langsung membuka halamannya.", "Kabar yang meminta tindakan hilang sendiri begitu dibereskan, juga oleh orang lain. Contoh: tugas yang sudah di-ACC atasan lain.", "Sudah tidak perlu? Geser ke kiri atau kanan untuk menghapusnya. Di laptop, arahkan mouse lalu tekan ikon tempat sampah.", "Tidak sengaja terhapus? Tekan Urungkan yang muncul 5 detik di bawah layar. Yang dihapus hanya kabarnya, tugas dan catatan uangnya tetap ada."],
+    kw: "hapus geser swipe bersihkan urungkan lonceng bel pemberitahuan notifikasi inbox kabar sebutan mention",
   },
   {
     id: "laptop", section: "mulai", title: "Pakai di HP, tablet & laptop", plan: "free",

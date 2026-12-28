@@ -13,7 +13,9 @@ export function AktivitasTabs({ active, badge = 0 }: { active: "linimasa" | "kel
       const t = e.touches[0];
       x0 = t.clientX; y0 = t.clientY;
       let el = e.target as HTMLElement | null;
-      skip = false;
+      // Baris yang bisa digeser untuk dihapus (SwipeRow) memakai geserannya sendiri.
+      skip = !!el?.closest?.("[data-swipe-row]");
+      if (skip) return;
       while (el && el !== document.body) {
         if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable || (el.scrollWidth > el.clientWidth + 4 && /(auto|scroll)/.test(getComputedStyle(el).overflowX))) { skip = true; break; }
         el = el.parentElement;

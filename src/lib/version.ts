@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.69.3";
+export const APP_VERSION = "0.69.4";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,17 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.69.4",
+    date: "2026-12-28",
+    title: "Pemberitahuan lebih rapi",
+    points: [
+      "Pemberitahuan hilang sendiri begitu pekerjaannya sudah dibereskan, juga oleh orang lain. Contoh: tugas sudah di-ACC atasan lain.",
+      "Geser satu pemberitahuan ke kiri atau kanan untuk menghapusnya, seperti notifikasi HP.",
+      "Tidak sengaja tergeser? Tekan Urungkan dalam 5 detik.",
+      "Di laptop, arahkan mouse ke pemberitahuan lalu tekan ikon tempat sampah.",
+    ],
+  },
   {
     version: "0.69.3",
     date: "2026-12-28",
