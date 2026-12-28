@@ -948,3 +948,13 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Pop-up yang muncul sendiri di Chrome Android sebelum layar disentuh memakai `CloseWatcher`, karena Chrome melewati penanda riwayat yang dibuat tanpa sentuhan.
 - Lembar Kasir (`pos.tsx`) tetap memakai langkah riwayatnya sendiri.
 - Kalimat AI yang disimpan sekali sehari ditampilkan lewat `greetNow()` (`src/lib/format.ts`), supaya sapaannya mengikuti jam dibaca.
+
+## Halaman terbuka bertahap (28 Des 2026, v0.69.2, tanpa SQL)
+- **Hari ini dibagi dua.** `today/page.tsx` hanya kerangka: salam, kotak kabar, 4 laporan. Semua kartu lain ada di `today/sections.tsx`, masing-masing komponen async di dalam `<Part>` (`components/part.tsx`: Suspense + tombol "Coba lagi" bila gagal). **Jangan menambah `await` data baru di `page.tsx`**; buat bagian baru di `sections.tsx`.
+- Bagian di bawah daftar kerja memanggil `await topReady()` dulu, supaya query-nya tidak berebut dengan daftar kerja.
+- Data yang dipakai lebih dari satu bagian harus lewat fungsi `cache()` tanpa argumen objek/array (argumen dibandingkan per rujukan). Karena itu argumen ketiga `getMyAgenda` sekarang teks.
+- `warm(...)` (`lib/warm.ts`) memulai loader `cache()` lebih awal di halaman yang datanya berurutan. Isinya hanya loader yang memang dipakai halaman itu.
+- `createClient()` server memakai `cache()`: satu klien per permintaan halaman. Kolom tambahan profil dibaca sekali lewat `getMe()` (`ext`); jangan query `profiles` sendiri untuk kolom yang sudah ada di sana.
+- `status-box.tsx` menerima promise dan membacanya dengan `use()`. `hash-open.tsx` dan `food-focus.tsx` menunggu tujuan yang datang belakangan.
+- `runRepeats()` mengembalikan true hanya bila ada yang berubah; daftar tugas dibaca bersamaan dan dibaca ulang hanya bila true.
+- Next SQL = 153.

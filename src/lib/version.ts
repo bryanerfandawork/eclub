@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.69.1";
+export const APP_VERSION = "0.69.2";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,16 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.69.2",
+    date: "2026-12-28",
+    title: "Halaman lebih cepat dibuka",
+    points: [
+      "Hari ini terbuka lebih cepat: salam, kotak kabar, dan daftar kerja muncul dulu, kartu di bawahnya menyusul sendiri.",
+      "Aktivitas, Keuangan, Laporan Keuangan, Home, dan Profil juga lebih cepat dibuka.",
+      "Kalau satu kartu gagal dimuat, kartu lain tetap bisa dipakai. Tekan Coba lagi di kartu itu.",
+    ],
+  },
   {
     version: "0.69.1",
     date: "2026-12-28",
