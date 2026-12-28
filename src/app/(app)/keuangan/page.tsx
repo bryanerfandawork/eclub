@@ -18,6 +18,8 @@ import { MixedMoney, MoneyFold, PeopleList } from "@/components/finance/own-mone
 import { HashOpen } from "@/components/hash-open";
 import { TxRow } from "@/components/finance/tx-row";
 import { PageHeader } from "@/components/ui";
+import { Part } from "@/components/part";
+import { warm } from "@/lib/warm";
 import { BOOK_EMOJI, ROLE_LABEL, isAdvance, isEntrusted, isHold, LINKED_CATS, catInfo, scopeCats, setEffect, setSummary, WALLET_LABEL, bookWallet, type Book, type Tx, type Wallet } from "@/lib/finance";
 import { getCustomCats, getFinToday, getFinance, getMonthly, getTxMonths, getViewTxs } from "@/lib/finance-server";
 import { getDreams } from "@/lib/data";
@@ -48,12 +50,38 @@ function dayLabel(iso: string) {
 
 type View = { key: string; label: string; emoji: string; wallet: Wallet; ids: string[]; balance: number; book: Book | null };
 
+/** Grafik 6 bulan ada di dalam lipatan dan membaca banyak catatan, jadi dimuat menyusul supaya saldo cepat tampil. */
+async function SixMonths({ ids }: { ids: string[] }) {
+  const monthly = await getMonthly(ids);
+  const maxM = Math.max(1, ...monthly.flatMap((x) => [x.income, x.expense]));
+  return (
+    <>
+      <div className="mt-4 flex h-32 items-end gap-2">
+        {monthly.map((x) => (
+          <div key={x.month} className="flex flex-1 flex-col items-center gap-1">
+            <div className="flex h-24 w-full items-end justify-center gap-0.5">
+              <span className="w-1/3 rounded-t bg-success/70" style={{ height: `${Math.max(2, (x.income / maxM) * 100)}%` }} title={`Masuk ${rupiah(x.income)}`} />
+              <span className="w-1/3 rounded-t bg-brand/70" style={{ height: `${Math.max(2, (x.expense / maxM) * 100)}%` }} title={`Keluar ${rupiah(x.expense)}`} />
+            </div>
+            <span className="text-[10px] text-muted">{new Date(x.month + "-01T00:00:00").toLocaleDateString("id-ID", { month: "short" })}</span>
+          </div>
+        ))}
+      </div>
+      <p className="mt-2 flex gap-3 text-[11px] text-muted">
+        <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-success/70" /> Masuk</span>
+        <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-brand/70" /> Keluar</span>
+        <span className="ml-auto">Rata-rata sisa {compactRupiah(Math.round(monthly.reduce((n, x) => n + x.income - x.expense, 0) / Math.max(1, monthly.length)))}/bln</span>
+      </p>
+    </>
+  );
+}
+
 export default async function KeuanganPage({ searchParams }: { searchParams: Promise<{ w?: string; m?: string; b?: string; k?: string; catat?: string }> }) {
   const sp = await searchParams;
   const thisMonth = todayJakarta().slice(0, 7);
+  warm(() => getHolds(), () => getCustomCats(), () => getSettings());
   const month = /^\d{4}-\d{2}$/.test(sp.m ?? "") && sp.m! <= thisMonth ? sp.m! : thisMonth;
-  const [{ hasAny, pockets, books: allBooks }, acc, dreams, me, adv, projectDue, dueSoon, pending, recentMoney] = await Promise.all([getFinance(month), getAccount(), getDreams(), isDemoMode ? Promise.resolve({ user: null, row: null }) : getMe(), getAdvances(), getProjectDue(), getDueSoon(7), getPendingMoney(), getRecentMoney()]);
-  const finToday = await getFinToday();
+  const [{ hasAny, pockets, books: allBooks }, acc, dreams, me, adv, projectDue, dueSoon, pending, recentMoney, finToday] = await Promise.all([getFinance(month), getAccount(), getDreams(), isDemoMode ? Promise.resolve({ user: null, row: null }) : getMe(), getAdvances(), getProjectDue(), getDueSoon(7), getPendingMoney(), getRecentMoney(), getFinToday()]);
   const plus = acc.plan === "plus" || isAdmin(acc.role);
   const books = allBooks.filter((b) => b.status === "active");
   const invites = allBooks.filter((b) => b.status === "invited");
@@ -77,8 +105,6 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
   // Kategori sendiri untuk dompet yang sedang dibuka (SQL 112).
   const customCats = scopeCats(customAll, book ? book.id : null);
   const shortMonth = (m: string) => new Date(m + "-01T00:00:00").toLocaleDateString("id-ID", { month: "short", year: "2-digit" });
-  const monthly = plus ? await getMonthly(view.ids) : [];
-  const maxM = Math.max(1, ...monthly.flatMap((x) => [x.income, x.expense]));
   const myPockets = pockets.filter((p) => set.has(p.id));
   const pname = (id?: string | null) => pockets.find((p) => p.id === id)?.name;
   // Saring Riwayat ke satu kantong (Ridha, 22 Des 2026). Ringkasan bulan & grafik tetap seluruh dompet.
@@ -495,22 +521,9 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
                         <Download className="h-3.5 w-3.5" /> Ekspor Excel
                       </a>
                     </div>
-                    <div className="mt-4 flex h-32 items-end gap-2">
-                      {monthly.map((x) => (
-                        <div key={x.month} className="flex flex-1 flex-col items-center gap-1">
-                          <div className="flex h-24 w-full items-end justify-center gap-0.5">
-                            <span className="w-1/3 rounded-t bg-success/70" style={{ height: `${Math.max(2, (x.income / maxM) * 100)}%` }} title={`Masuk ${rupiah(x.income)}`} />
-                            <span className="w-1/3 rounded-t bg-brand/70" style={{ height: `${Math.max(2, (x.expense / maxM) * 100)}%` }} title={`Keluar ${rupiah(x.expense)}`} />
-                          </div>
-                          <span className="text-[10px] text-muted">{new Date(x.month + "-01T00:00:00").toLocaleDateString("id-ID", { month: "short" })}</span>
-                        </div>
-                      ))}
-                    </div>
-                    <p className="mt-2 flex gap-3 text-[11px] text-muted">
-                      <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-success/70" /> Masuk</span>
-                      <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-brand/70" /> Keluar</span>
-                      <span className="ml-auto">Rata-rata sisa {compactRupiah(Math.round(monthly.reduce((n, x) => n + x.income - x.expense, 0) / Math.max(1, monthly.length)))}/bln</span>
-                    </p>
+                    <Part wait={<div className="mt-4 h-38 animate-pulse rounded-xl bg-line/40" />}>
+                      <SixMonths ids={view.ids} />
+                    </Part>
                   </section>
                 ) : (
                   <Link href="/paket" className="card flex items-center gap-3 p-4 hover:border-gold">

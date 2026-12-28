@@ -204,11 +204,11 @@ const EMPTY: TeamState = { ready: false, username: null, simple: false, workspac
  */
 export const getTeamState = cache(async (): Promise<TeamState> => {
   if (isDemoMode) return EMPTY;
-  const { user } = await getMe();
+  const { user, ext } = await getMe();
   if (!user) return EMPTY;
   const supabase = await createClient();
   const [prof, mem, unread, dreams] = await Promise.all([
-    supabase.from("profiles").select("username, signup_source").eq("id", user.id).maybeSingle(),
+    ext ? { data: ext, error: null } : supabase.from("profiles").select("username, signup_source").eq("id", user.id).maybeSingle(),
     supabase.from("workspace_members").select("status").eq("user_id", user.id),
     supabase.from("notifications").select("title, url").eq("user_id", user.id).is("read_at", null).limit(1000),
     supabase.from("dreams").select("id", { count: "exact", head: true }).neq("category", "Dana darurat"),
@@ -233,28 +233,30 @@ export const getTeamState = cache(async (): Promise<TeamState> => {
  * Tugas Rutin (SQL 054): buat tugas hari ini dari aturan rutin di semua aktivitas saya.
  * Jadwal otomatis (pg_cron) sudah melakukannya tiap 00.01 WIB; ini cadangan saat halaman dibuka. Sekali per request.
  */
-export const runRepeats = cache(async () => {
-  if (isDemoMode) return;
+export const runRepeats = cache(async (): Promise<boolean> => {
+  if (isDemoMode) return false;
   const { user } = await getMe();
-  if (!user) return;
+  if (!user) return false;
   const supabase = await createClient();
   // SQL 078 (kecepatan): satu panggilan ringan. Di database dibatasi maks sekali per 3 jam per orang
   // (dan selalu jalan lagi saat ganti hari), karena jadwal otomatis 00.01 WIB sudah mengerjakan semuanya.
   const tick = await supabase.rpc("ws_auto_tick");
-  if (!tick.error) return;
+  // false = baru saja dirapikan, tidak ada yang berubah.
+  if (!tick.error) return tick.data !== false;
   // Cadangan bila SQL 078 belum dijalankan: cara lama, tapi keduanya bersamaan.
   await Promise.all([
     supabase.rpc("ws_repeat_run", { p_ws: null }),
     // SQL 076: tugas selesai kemarin pindah ke Arsip + timer yang lupa dihentikan ditutup (maks 12 jam).
     supabase.rpc("ws_tidy", { p_ws: null }),
   ]);
+  return true;
 });
 
-export const getMyWorkspaces = cache(async (): Promise<MyWorkspace[]> => {
+/** Daftar aktivitas saya TANPA hitungan tugas (satu permintaan ringan). Cukup untuk pilihan nama aktivitas. */
+export const getMyWsList = cache(async (): Promise<(Workspace & { role: WsRole })[]> => {
   if (isDemoMode) return [];
   const { user } = await getMe();
   if (!user) return [];
-  await runRepeats();
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("workspace_members")
@@ -262,9 +264,18 @@ export const getMyWorkspaces = cache(async (): Promise<MyWorkspace[]> => {
     .eq("user_id", user.id)
     .eq("status", "active");
   if (error || !data) return [];
-  const list = (data as unknown as { role: WsRole; workspaces: Workspace | null }[]).filter((r) => r.workspaces).map((r) => ({ ...(r.workspaces as Workspace), role: r.role, open: 0, mine: 0, late: 0 }));
+  return (data as unknown as { role: WsRole; workspaces: Workspace | null }[]).filter((r) => r.workspaces).map((r) => ({ ...(r.workspaces as Workspace), role: r.role }));
+});
+
+export const getMyWorkspaces = cache(async (): Promise<MyWorkspace[]> => {
+  const { user } = await getMe();
+  if (!user) return [];
+  const [rows] = await Promise.all([getMyWsList(), runRepeats()]);
+  const list = rows.map((w) => ({ ...w, open: 0, mine: 0, late: 0 }));
   if (!list.length) return [];
-  const { data: tasks } = await supabase.from("ws_tasks").select("*").eq("status", "open").in("workspace_id", list.map((w) => w.id)).limit(2000);
+  const supabase = await createClient();
+  // Hanya kolom untuk menghitung, bukan seluruh isi tugas.
+  const { data: tasks } = await supabase.from("ws_tasks").select("workspace_id, assignee_id, helpers, status, plan_date, due_date, archived").eq("status", "open").in("workspace_id", list.map((w) => w.id)).limit(2000);
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
   for (const t of (tasks ?? []) as TeamTask[]) {
     const w = list.find((x) => x.id === t.workspace_id);
@@ -283,13 +294,13 @@ export async function getMyInvites(): Promise<Invite[]> {
   return error ? [] : ((data ?? []) as Invite[]);
 }
 
-export async function getWorkspace(id: string) {
+async function getWorkspaceRaw(id: string) {
   if (isDemoMode || !/^[0-9a-f-]{36}$/.test(id)) return null;
   const { user } = await getMe();
   if (!user) return null;
-  await runRepeats();
+  const tick = runRepeats();
   const supabase = await createClient();
-  const [{ data: ws }, { data: people }, { data: tasks }, sec, gl, rp] = await Promise.all([
+  const read = () => Promise.all([
     supabase.from("workspaces").select("*").eq("id", id).maybeSingle(),
     supabase.rpc("ws_people", { p_ws: id }),
     // Tugas aktif semuanya; arsip cukup yang terbaru (tugas rutin bisa menumpuk ratusan).
@@ -300,15 +311,16 @@ export async function getWorkspace(id: string) {
     supabase.from("ws_sections").select("*").eq("workspace_id", id).eq("archived", false).order("sort").order("created_at"),
     supabase.from("ws_goals").select("*").eq("workspace_id", id).neq("status", "dropped").order("created_at"),
     supabase.from("ws_repeats").select("*").eq("workspace_id", id).order("active", { ascending: false }).order("created_at"),
+    supabase.from("ws_comments").select("task_id").eq("workspace_id", id).limit(3000),
+    supabase.from("ws_task_items").select("*").eq("workspace_id", id).limit(5000),
   ]);
+  // Dibaca bersamaan dengan merapikan tugas rutin. Dibaca ulang hanya bila memang ada yang dirapikan (jarang).
+  const first = await read();
+  const [{ data: ws }, { data: people }, { data: tasks }, sec, gl, rp, { data: cc }, it] = (await tick) ? await read() : first;
   if (!ws) return null;
   const ppl = (people ?? []) as Person[];
   const me = ppl.find((p) => p.user_id === user.id && p.status === "active");
   if (!me) return null;
-  const [{ data: cc }, it] = await Promise.all([
-    supabase.from("ws_comments").select("task_id").eq("workspace_id", id).limit(3000),
-    supabase.from("ws_task_items").select("*").eq("workspace_id", id).limit(5000),
-  ]);
   const comments: Record<string, number> = {};
   for (const c of (cc ?? []) as { task_id: string }[]) comments[c.task_id] = (comments[c.task_id] ?? 0) + 1;
   const items: Record<string, { done: number; total: number }> = {};
@@ -336,6 +348,7 @@ export async function getWorkspace(id: string) {
     goals: gl.error ? [] : ((gl.data ?? []) as Goal[]).map((g) => ({ ...g, target_value: g.target_value === null ? null : Number(g.target_value), current_value: Number(g.current_value) })),
   };
 }
+export const getWorkspace = cache(getWorkspaceRaw);
 
 /**
  * Satu tugas + data aktivitas yang dibutuhkan halaman tugas.
@@ -390,30 +403,35 @@ export const getMyTeamTasks = cache(async (today: string, tomorrow: string): Pro
   if (isDemoMode) return [];
   const { user } = await getMe();
   if (!user) return [];
-  await runRepeats();
+  const tick = runRepeats();
   const supabase = await createClient();
   const startJkt = new Date(`${today}T00:00:00+07:00`).toISOString();
   const when = `and(status.eq.open,plan_date.lte.${tomorrow}),and(status.eq.done,done_at.gte."${startJkt}"),status.eq.review`;
-  const [{ data, error }, helping] = await Promise.all([
+  const read = () => Promise.all([
     supabase.from("ws_tasks").select("*, workspaces(*)").eq("assignee_id", user.id).or(when).order("plan_date").limit(100),
     // Tugas di mana saya ikut mengerjakan (SQL 028). Error = kolom belum ada, abaikan.
     supabase.from("ws_tasks").select("*, workspaces(*)").contains("helpers", [user.id]).or(when).order("plan_date").limit(100),
   ]);
+  // Dibaca bersamaan dengan merapikan tugas rutin. Dibaca ulang hanya bila memang ada yang dirapikan (jarang).
+  const first = await read();
+  const [{ data, error }, helping] = (await tick) ? await read() : first;
   if (error || !data) return [];
   type Row = TeamTask & { workspaces: { name: string; archived: boolean; work_mode?: string } | null };
   const all = [...(data as unknown as Row[]), ...((helping.error ? [] : (helping.data ?? [])) as unknown as Row[])].filter((t, i, a) => a.findIndex((x) => x.id === t.id) === i);
   const rows = all.filter((t) => t.workspaces && !t.workspaces.archived && !t.archived).sort((a, b) => a.plan_date.localeCompare(b.plan_date));
   const ids = rows.map((r) => r.id);
   const counts: Record<string, number> = {};
+  const lateIds = rows.filter((r) => r.repeat_id && r.status === "open" && (r.repeat_date ?? r.plan_date) < today).map((r) => r.id);
+  const [{ data: cc }, { data: it }] = await Promise.all([
+    ids.length ? supabase.from("ws_comments").select("task_id").in("task_id", ids) : { data: [] },
+    lateIds.length ? supabase.from("ws_task_items").select("*").in("task_id", lateIds) : { data: [] },
+  ]);
   if (ids.length) {
-    const { data: cc } = await supabase.from("ws_comments").select("task_id").in("task_id", ids);
     for (const c of (cc ?? []) as { task_id: string }[]) counts[c.task_id] = (counts[c.task_id] ?? 0) + 1;
   }
   // Tugas rutin yang lewat harinya (SQL 077): berapa poin yang masih kurang.
   const left: Record<string, number> = {};
-  const lateIds = rows.filter((r) => r.repeat_id && r.status === "open" && (r.repeat_date ?? r.plan_date) < today).map((r) => r.id);
   if (lateIds.length) {
-    const { data: it } = await supabase.from("ws_task_items").select("*").in("task_id", lateIds);
     for (const i of (it ?? []) as TaskItem[]) if (isPending(i)) left[i.task_id] = (left[i.task_id] ?? 0) + 1;
   }
   return rows.map(({ workspaces, ...t }) => ({ ...t, ws_name: workspaces?.name ?? "Tim", ws_mode: workspaces?.work_mode ?? "task", comments: counts[t.id] ?? 0, ...(lateIds.includes(t.id) ? { items_left: left[t.id] ?? 0 } : {}) }));
@@ -552,7 +570,7 @@ export const getCreateAllowance = cache(async (): Promise<{ plus: boolean; freeL
 export type WsTemplate = { id: string; owner_id: string; workspace_id: string | null; kind: "checklist" | "activity"; name: string; data: { items?: string[]; sections?: { name: string; tasks: { t: string; items?: string[] }[] }[] }; uses: number; created_at: string };
 
 /** Template (SQL 053) yang bisa dipakai di aktivitas ini: milik saya + yang disimpan di aktivitas ini. null = SQL belum jalan. */
-export async function getTemplates(wsId: string, kind: WsTemplate["kind"]): Promise<WsTemplate[] | null> {
+async function getTemplatesRaw(wsId: string, kind: WsTemplate["kind"]): Promise<WsTemplate[] | null> {
   if (isDemoMode) return null;
   const { user } = await getMe();
   if (!user) return [];
@@ -561,6 +579,7 @@ export async function getTemplates(wsId: string, kind: WsTemplate["kind"]): Prom
   if (error) return null;
   return (data ?? []) as WsTemplate[];
 }
+export const getTemplates = cache(getTemplatesRaw);
 
 /* ---------------- ACC atasan (SQL 066) ---------------- */
 

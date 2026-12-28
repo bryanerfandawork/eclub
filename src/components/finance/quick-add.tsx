@@ -26,14 +26,23 @@ const EVENT = "eclub:catat";
 
 /** Buka lembar "Catat" dari mana saja (tombol petunjuk, kartu kosong, dll). */
 export function openQuickAdd(preset: QuickPreset = {}) {
-  window.dispatchEvent(new CustomEvent(EVENT, { detail: preset }));
+  send(new CustomEvent(EVENT, { detail: preset }));
+}
+
+// Halaman tampil bertahap: tombol Catat bisa ditekan sebelum lembarnya selesai dimuat. Ketukan itu disimpan,
+// lalu dibuka begitu lembarnya siap (paling lama 15 detik, supaya tidak terbuka tiba-tiba di halaman lain).
+let sheets = 0;
+let waiting: { e: CustomEvent; at: number; path: string } | null = null;
+function send(e: CustomEvent) {
+  if (sheets) window.dispatchEvent(e);
+  else waiting = { e, at: Date.now(), path: location.pathname };
 }
 
 const DRAFTS_EVENT = "eclub:catat-drafts";
 
 /** Buka lembar "Catat" berisi hasil bacaan (mis. dari Asisten Pro AI): tinggal dicek lalu disimpan. */
 export function openQuickAddDrafts(drafts: Draft[], said?: string, src: "scan" | "chat" = "chat") {
-  window.dispatchEvent(new CustomEvent(DRAFTS_EVENT, { detail: { drafts, said, src } }));
+  send(new CustomEvent(DRAFTS_EVENT, { detail: { drafts, said, src } }));
 }
 
 export function CatatButton({ preset, className, children }: { preset?: QuickPreset; className?: string; children: React.ReactNode }) {
@@ -159,7 +168,12 @@ export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [],
     };
     window.addEventListener(EVENT, h);
     window.addEventListener(DRAFTS_EVENT, hd);
+    sheets++;
+    const w = waiting;
+    waiting = null;
+    if (w && Date.now() - w.at < 15_000 && w.path === location.pathname) window.dispatchEvent(w.e);
     return () => {
+      sheets--;
       window.removeEventListener(EVENT, h);
       window.removeEventListener(DRAFTS_EVENT, hd);
     };

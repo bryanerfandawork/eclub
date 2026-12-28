@@ -12,8 +12,9 @@ const COLS = "plan, plan_expires_at, pro_until, trial_ends_at";
 /** Langganan member yang sedang login. */
 export const getSub = cache(async (): Promise<Sub> => {
   if (isDemoMode) return FREE_SUB;
-  const { user } = await getMe();
+  const { user, row, ext } = await getMe();
   if (!user) return FREE_SUB;
+  if (row && ext) return subState({ plan: row.plan, plan_expires_at: row.plan_expires_at, pro_until: ext.pro_until, trial_ends_at: ext.trial_ends_at } as SubRow);
   const supabase = await createClient();
   const { data, error } = await supabase.from("profiles").select(COLS).eq("id", user.id).maybeSingle();
   return error ? FREE_SUB : subState(data as SubRow | null);

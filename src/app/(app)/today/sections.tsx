@@ -1,0 +1,999 @@
+/**
+ * Bagian-bagian Hari ini (28 Des 2026, Ridha: yang atas aktif dulu, fitur di bawahnya muncul setelahnya).
+ * Tiap bagian mengambil datanya sendiri dan tampil begitu siap (dipasang lewat <Part> di page.tsx).
+ * - Data yang dipakai beberapa bagian ada di helper cache() di bawah: tetap satu kali baca per permintaan.
+ * - Bagian di bawah layar menunggu topReady() dulu, supaya database mengerjakan bagian atas lebih dulu.
+ * - Bagian baru: tulis fungsi async di sini, pasang dengan <Part> di page.tsx. JANGAN menambah await di page.tsx.
+ */
+import { myUnverifiedWa } from "@/lib/wa-verify";
+import { Info } from "@/components/info";
+import { Popover } from "@/components/popover";
+import { QuranToday } from "@/components/quran/today";
+import { AmalankuToday } from "@/components/ikhtiar/today";
+import { IkhtiarCard } from "@/components/ikhtiar/recommend-card";
+import { quranIcon } from "@/lib/quran-server";
+import { productSummary } from "@/lib/variants";
+import { heldBalance } from "@/lib/pockets";
+import { getReminders } from "@/lib/reminder-server";
+import { ReminderRow } from "@/components/reminder/row";
+import { daysUntil } from "@/lib/reminder";
+import { getFlashback, getTlInvites } from "@/lib/linimasa-server";
+import { diaryFlashbackHint } from "@/lib/diary-server";
+import { FlashbackCard } from "@/components/linimasa/flashback";
+import { InviteCard } from "@/components/linimasa/invite-card";
+import { getBirthday, getGame } from "@/lib/game-server";
+import { BirthdayCard } from "@/components/game/birthday-card";
+import { getAvatarLook } from "@/lib/avatar-server";
+import { MissionCard } from "@/components/game/mission-card";
+import { GoldInvite, type Invite } from "@/components/game/gold-invite";
+import { myShare, refUrl, SITE } from "@/lib/share";
+import { weekdayMon } from "@/lib/game";
+import { TargetBar } from "@/components/today/target-bar";
+import { getTargetToday } from "@/lib/target-server";
+import { ChallengeCard } from "@/components/challenge/today-card";
+import { RewardRow } from "@/components/game/reward-row";
+import { steadyHabits } from "@/lib/challenge";
+import { getChallenges } from "@/lib/challenge-server";
+import { StartDay } from "@/components/game/start-day";
+import Link from "next/link";
+import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
+import type { DayState } from "@/components/today/status-box";
+import { ServiceGrid } from "@/components/today/service-grid";
+import { ArrowRight, CalendarCheck2, Wallet as WalletIcon, CheckCircle2, ChevronRight, Circle, Clock, MoreHorizontal, Plus, Sparkles, X } from "lucide-react";
+import { closeDaily, followupDaily, toggleDaily } from "@/app/actions/growth";
+import { toggleHabit } from "@/app/actions/habits";
+import { markNoTx } from "@/app/actions/finance";
+import { CatatButton, QuickAdd } from "@/components/finance/quick-add";
+import { getFinNow, getFinToday, getCustomCats } from "@/lib/finance-server";
+import { countNewOrders, getMyShop, hasShop, isBusinessOwner } from "@/lib/shop-server";
+import { lowStock } from "@/lib/shop";
+import { BOOK_EMOJI } from "@/lib/finance";
+import { canUseWaAssistant, waInboxNumber, communityWaUrl, couponInfo, getAccount, getLimit, getSettings, isAdmin } from "@/lib/plans";
+import { getTrial } from "@/lib/trial";
+import { TrialCard } from "@/components/trial-card";
+import { assistantConfig } from "@/lib/assistant-config";
+import { rupiah } from "@/lib/format";
+import { PendingButton } from "@/components/pending-button";
+import { AddPlanForm } from "@/components/plan-form";
+import { ProgressBar } from "@/components/ui";
+import { daysBetween, getHabitsToday, getSyukurToday, getWorks, originOf, statusOf } from "@/lib/assistant";
+import { getConsistency, getDailyRange, getDreams, getProfile } from "@/lib/data";
+import { COMEBACK_DAYS } from "@/lib/consistency";
+import { WaInboxCard } from "@/components/wa-inbox-card";
+import { demoDaily } from "@/lib/demo";
+import { tanggalPendek, todayJakarta } from "@/lib/format";
+import { isDemoMode } from "@/lib/supabase/config";
+import type { DailyAction } from "@/lib/types";
+import { getAccQueue, getLateQueue, getManagedAlerts, getMyTeamItems, getMyTeamTasks, getTeamState, isLate, runRepeats } from "@/lib/team";
+import { AccQueue } from "@/components/team/acc-queue";
+import { FollowupList } from "@/components/team/followup";
+import { NoticeToday } from "@/components/team/notice-board";
+import { getMyNotices } from "@/lib/notice-server";
+import { getMyFollowups } from "@/lib/followup-server";
+import { UnfinishedQueue, UnfinishedTodoCard } from "@/components/team/unfinished";
+import { getMyUnfinished, getUnfinishedQueue, tasksWithPoints } from "@/lib/unfinished-server";
+import { UNFINISHED_HOUR, covered, kindText, wibHour } from "@/lib/unfinished";
+import { LateQueue } from "@/components/team/late-queue";
+import { DecisionTag } from "@/components/team/decision-tag";
+import { toggleItem } from "@/app/actions/team";
+import { PROOF_KINDS, plainTitle, proofKindOf } from "@/lib/proof";
+import { getProjectDue } from "@/lib/project-money-server";
+import { getPendingMoney } from "@/lib/ws-money-server";
+import { MoneyApprovals } from "@/components/finance/money-approvals";
+import { getDueSoon } from "@/lib/networth-server";
+import { debtHref } from "@/lib/debts";
+import { NeedsAction } from "@/components/team/needs-action";
+import { TaskRow } from "@/components/team/task-row";
+import { getMyRunning } from "@/lib/worktime-server";
+import { getJourney, isSetupDone } from "@/lib/steps-server";
+import { getLastReview, getNextLesson } from "@/lib/overview-server";
+import { getEvents } from "@/lib/schedule";
+import { dayOf, getMyAgenda } from "@/lib/agenda";
+import { AgendaRow } from "@/components/agenda/agenda-row";
+import { aiConfigured } from "@/lib/ai";
+import { ProTeaser } from "@/components/ai/pro-teaser";
+import { isLite } from "@/lib/lite";
+import { getMe } from "@/lib/me";
+import { menuFor } from "@/lib/today-menu";
+import { cache, Suspense } from "react";
+import { Part } from "@/components/part";
+import type { HabitLite } from "@/lib/status-suggest";
+import { FoodFocus } from "@/components/avatar/food-focus";
+import { FeedCelebrate } from "@/components/avatar/feed-celebrate";
+
+
+const jktDate = (iso: string) => (iso ? new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }) : "");
+
+/** Tugas rutin dirapikan dulu (maks sekali per beberapa jam), baru data tim dibaca. */
+const afterTick = <T,>(f: () => Promise<T>) => runRepeats().then(f);
+
+/** Akun, paket, dan jenis tampilan. Sama dengan yang dibaca kerangka aplikasi, jadi tanpa permintaan tambahan. */
+export const getBase = cache(async () => {
+  const [acc, team, lite, profile] = await Promise.all([getAccount(), getTeamState(), isLite(), getProfile()]);
+  return { acc, team, lite, simple: team.simple, admin: isAdmin(acc.role), plus: acc.plan === "plus" || isAdmin(acc.role), firstName: (profile.full_name ?? "").trim().split(/\s+/)[0] || "" };
+});
+
+/** Sambutan kembali: lama tidak mengisi (3+ hari) dan hari ini belum mengisi apa pun. */
+const isComeback = cache(async () => {
+  const cons = await getConsistency();
+  return cons.daysAway !== null && cons.daysAway >= COMEBACK_DAYS && !cons.filledToday;
+});
+
+/** Rencana pribadi + tugas aktivitas hari ini. */
+const getWork = cache(async () => {
+  const today = todayJakarta();
+  const tomorrow = todayJakarta(1);
+  const [items, teamTasks] = await Promise.all([isDemoMode ? demoDaily : getDailyRange(todayJakarta(-29), tomorrow), getMyTeamTasks(today, tomorrow)]);
+  const todays = items.filter((a) => a.action_date === today && statusOf(a) !== "closed");
+  const teamNow = teamTasks.filter((t) => t.plan_date <= today);
+  // Rencana pribadi + tugas aktivitas jadi SATU daftar. Labelnya menunjukkan asalnya. Yang belum selesai di atas.
+  const total = todays.length + teamNow.length;
+  const doneAll = todays.filter((a) => statusOf(a) === "done").length + teamNow.filter((t) => t.status === "done" || t.status === "review").length;
+  return { items, teamTasks, todays, teamNow, total, doneAll };
+});
+
+/** Kebiasaan milik Tantangan diisi dari Mode Fokus, tidak diulang di daftar Kebiasaan. */
+const getHabitDay = cache(async () => {
+  const today = todayJakarta();
+  const [{ habits: all, logs }, challenge] = await Promise.all([getHabitsToday(), getChallenges()]);
+  const habits = steadyHabits(all, challenge.items);
+  const doneHabit = new Set(logs.filter((l) => l.log_date === today).map((l) => l.habit_id));
+  return { habits, doneHabit, habitDone: habits.filter((h) => doneHabit.has(h.id)).length, challenge, challengeOn: challenge.items.some((c) => c.status === "active" || c.status === "done") };
+});
+
+/** Selesai saat data bagian atas sudah terbaca. Bagian di bawah layar menunggu ini sebelum bertanya ke database. */
+export const topReady = cache(async () => {
+  await Promise.allSettled([getWork(), getHabitDay(), getFinToday(), getSyukurToday(), getConsistency()]);
+});
+
+export async function Later({ children }: { children: React.ReactNode }) {
+  await topReady();
+  return children;
+}
+
+/* ---------- Bagian atas ---------- */
+
+export async function Streak() {
+  const { streak } = await getConsistency();
+  return streak > 0 ? <span className="rounded-full bg-gold-soft px-2 py-0.5">🔥 {streak} hari</span> : null;
+}
+
+export async function Face() {
+  const [look, bday] = await Promise.all([getAvatarLook(), getBirthday()]);
+  return <TemanTumbuh a={look} mood="ceria" size={52} still className="mt-3" hat={!!bday} />;
+}
+
+export async function Comeback() {
+  const [{ simple, firstName }, comeback, settings] = await Promise.all([getBase(), isComeback(), getSettings()]);
+  if (!comeback || simple) return null;
+  const waUrl = communityWaUrl(settings);
+  return (
+        <section className="rounded-2xl bg-brand p-5 text-white shadow-soft" aria-label="Selamat datang kembali">
+          <p className="text-lg font-bold">Selamat datang lagi{firstName ? `, ${firstName}` : ""} 👋</p>
+          <p className="mt-1 text-sm text-white/85">
+            Senang Anda kembali. Tidak perlu mengejar yang tertinggal. Semua catatan Anda masih tersimpan rapi. Hari ini cukup mulai dari <b className="text-gold">1 hal kecil</b>:
+          </p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-3">
+            <a href="#kebiasaan" className="rounded-xl bg-white/10 px-3 py-2.5 text-sm font-semibold hover:bg-white/20">✅ Centang 1 kebiasaan</a>
+            <Link href="/kebiasaan" className="rounded-xl bg-white/10 px-3 py-2.5 text-sm font-semibold hover:bg-white/20">🙏 Tulis 1 syukur</Link>
+            <CatatButton className="rounded-xl bg-white/10 px-3 py-2.5 text-left text-sm font-semibold hover:bg-white/20">💸 Catat 1 transaksi</CatatButton>
+          </div>
+          {waUrl && (
+            <p className="mt-3 text-xs text-white/75">
+              Butuh teman supaya lebih semangat?{" "}
+              <a href={waUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-gold underline">
+                Gabung grup WhatsApp EClub
+              </a>
+            </p>
+          )}
+        </section>
+  );
+}
+
+/** Isi 4 tombol harian di kartu "Ada kabar apa". Kartunya sendiri sudah bisa dipakai sebelum ini selesai. */
+export async function getDayState(): Promise<DayState & { hasHabits: boolean }> {
+  const [w, h, fin, syukur] = await Promise.all([getWork(), getHabitDay(), getFinToday(), getSyukurToday()]);
+  return {
+    uang: { done: fin.reported },
+    tugas: { done: w.total > 0 && w.doneAll >= w.total, note: w.total > 0 ? `${w.doneAll}/${w.total}` : undefined },
+    kebiasaan: { done: h.habits.length > 0 && h.habitDone >= h.habits.length, note: h.habits.length > 0 ? `${h.habitDone}/${h.habits.length}` : undefined },
+    syukur: { done: !!syukur },
+    hasHabits: h.habits.length > 0,
+  };
+}
+
+export async function getStatusHabits(): Promise<HabitLite[]> {
+  const { habits, doneHabit } = await getHabitDay();
+  return habits.map((h) => ({ id: h.id, name: h.name, emoji: h.emoji, done: doneHabit.has(h.id) }));
+}
+
+export async function Birthday() {
+  const [bday, { acc, admin, firstName }] = await Promise.all([getBirthday(), getBase()]);
+  // Hadiah ulang tahun (SQL 083): ucapan + kode diskon tambahan paket tahunan, beberapa hari sejak hari ulang tahun.
+  return bday && <BirthdayCard g={bday} first={firstName} showPrices={acc.tier !== "pro" && !admin} />;
+}
+
+/** Papan pengumuman aktivitas (SQL 123): hanya yang belum dibaca. */
+export async function Notices() {
+  return <NoticeToday items={await getMyNotices()} />;
+}
+
+/** Semua yang butuh tindakan (ACC, tugas tim, tagihan, pesanan, pengumuman) jadi satu lipatan. */
+export async function Attention() {
+  const today = todayJakarta();
+  const tomorrow = todayJakarta(1);
+  // Daftar kerja dibaca lebih dulu, tempat lipatan ini sudah disiapkan (Wait).
+  await getWork();
+  const [{ simple, lite }, setupDone, accQueue, lateQueue, unfinishedAll, alertsAll, pendingMoney, review, newOrders, myShop, dueSoon, reminders, projectDue, checkWa] = await Promise.all([
+    getBase(),
+    isSetupDone(),
+    afterTick(() => getAccQueue()),
+    afterTick(() => getLateQueue()),
+    afterTick(() => getUnfinishedQueue()),
+    afterTick(() => getManagedAlerts(today)),
+    getPendingMoney().then((l) => l.filter((p) => p.mine)),
+    getLastReview(),
+    countNewOrders(),
+    getMyShop(),
+    getDueSoon(3),
+    getReminders(),
+    getProjectDue(),
+    myUnverifiedWa(),
+  ]);
+  // Langkah setup hanya dihitung (20-an permintaan) bila setupnya memang belum selesai.
+  const journey = setupDone || simple ? null : await getJourney();
+  // Satu tugas cukup muncul sekali: yang sudah ada di Perlu ACC / Tugas rutin belum lengkap tidak diulang.
+  const unQueue = unfinishedAll.filter((q) => !lateQueue.some((l) => l.id === q.task));
+  const queued = new Set([...[...accQueue, ...lateQueue].map((q) => q.id), ...unQueue.map((q) => q.task)]);
+  const alerts = alertsAll.filter((t) => !queued.has(t.id));
+  const lowItems = myShop.products.filter(lowStock);
+  // Minggu (WIB): saatnya Rapor Mingguan bila belum diisi 6 hari terakhir.
+  const sunday = new Date(`${today}T00:00:00Z`).getUTCDay() === 0;
+  const reviewDue = sunday && (!review || Date.now() - new Date(review.created_at).getTime() > 6 * 86_400_000);
+  // Project yang sudah waktunya dibayar (perkiraan tanggal bayar / tanggal selesai lewat) tapi belum lunas.
+  const toCollect = projectDue.list.filter((p) => (p.pay_due ?? p.end_date ?? "9999") <= today);
+  // Menu Pengingat: hanya yang sudah dekat (3 hari) atau terlewat.
+  const remindSoon = reminders.list.filter((r) => r.status === "active" && !reminders.locked.has(r.id) && daysUntil(today, r.due_date) <= 3);
+  const attention = [
+    ...accQueue.map(() => 1),
+    ...lateQueue.map(() => 1),
+    ...unQueue.map(() => 1),
+    ...alerts.map(() => 1),
+    ...pendingMoney.map(() => 1),
+    reviewDue && !simple && !lite ? 1 : 0,
+    newOrders > 0 ? 1 : 0,
+    lowItems.length > 0 ? 1 : 0,
+    dueSoon.list.length > 0 ? 1 : 0,
+    remindSoon.length > 0 ? 1 : 0,
+    toCollect.length > 0 ? 1 : 0,
+    !setupDone && !simple && journey?.next ? 1 : 0,
+    checkWa ? 1 : 0,
+  ].reduce<number>((n, x) => n + x, 0);
+  const urgent = pendingMoney.length + accQueue.length + lateQueue.length + unQueue.length + alerts.length > 0 || toCollect.length > 0 || dueSoon.list.some((d) => d.due <= today) || remindSoon.some((r) => r.due_date <= today);
+  if (!attention) return null;
+  return (
+        <details className={`group rounded-2xl border px-4 py-3 ${urgent ? "border-danger/30 bg-danger/5" : "border-gold/50 bg-gold-soft/40"}`}>
+          <summary className="flex cursor-pointer list-none items-center gap-3 text-sm font-bold text-heading">
+            <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-white ${urgent ? "bg-danger" : "bg-brand"}`}>{attention}</span>
+            <span className="min-w-0 flex-1">{attention} hal butuh perhatianmu</span>
+            <span className="text-xs font-semibold text-brand group-open:hidden">Lihat ›</span>
+            <span className="hidden text-xs font-semibold text-muted group-open:inline">Tutup</span>
+          </summary>
+          <div className="mt-3 space-y-3">
+      {!setupDone && !simple && journey?.next && (
+        <Link href={journey.next.href} className="flex items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft px-4 py-3 text-sm hover:brightness-95">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-white">{journey.current}/{journey.steps.length}</span>
+          <span className="min-w-0 flex-1">
+            <b className="block text-heading">Setup Anda belum selesai ({journey.pct}%)</b>
+            <span className="block truncate text-xs text-muted">Berikutnya: {journey.next.label}</span>
+            <span className="mt-1 block"><DecisionTag>Lanjutkan setup</DecisionTag></span>
+          </span>
+          <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
+        </Link>
+      )}
+      <MoneyApprovals items={pendingMoney} />
+      {checkWa && (
+        <Link href="/profile#whatsapp" className="flex items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3 text-sm hover:shadow-soft">
+          <span className="text-xl">💬</span>
+          <span className="min-w-0 flex-1">
+            <b className="block text-heading">Nomor WhatsApp belum dicek</b>
+            <span className="block text-xs text-muted">Isi 4 angka supaya info pesanan dan jadwal bisa masuk.</span>
+            <span className="mt-1 block"><DecisionTag>Cek sekarang</DecisionTag></span>
+          </span>
+          <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
+        </Link>
+      )}
+      <AccQueue items={accQueue} showWs />
+      <LateQueue items={lateQueue} showWs today={today} />
+      <UnfinishedQueue items={unQueue} showWs />
+      {alerts.length > 0 && (
+        <div id="tim-tindakan" className="scroll-mt-24">
+          <NeedsAction items={alerts} today={today} tomorrow={tomorrow} showWs title="Tugas aktivitas yang perlu tindakan" />
+        </div>
+      )}
+      {reviewDue && !simple && !lite && (
+        <Link href="/evaluasi#mingguan" className="flex items-center gap-3 rounded-2xl bg-brand p-4 text-white shadow-soft hover:brightness-110">
+          <span className="text-2xl">🏆</span>
+          <span className="min-w-0 flex-1 text-sm">
+            <b className="block">Hari Minggu: waktunya Rapor Mingguan</b>
+            <span className="text-white/75">2 menit: apa yang berhasil, apa yang diperbaiki, fokus minggu depan.</span>
+            <span className="mt-1 block"><DecisionTag tone="light">Isi Rapor Mingguan</DecisionTag></span>
+          </span>
+          <ArrowRight className="h-5 w-5 shrink-0 text-gold" />
+        </Link>
+      )}
+      {weekdayMon(today) === 6 && setupDone && !simple && (
+        <Link href="/dashboard#pekan" className="flex items-center gap-3 rounded-2xl border border-gold/50 bg-card px-4 py-3 text-sm hover:shadow-soft">
+          <span className="text-xl">📸</span>
+          <span className="min-w-0 flex-1">
+            <b className="block text-heading">Kartu Pekan Ini sudah jadi</b>
+            <span className="text-muted">Lihat ringkasan 7 hari Anda dan bagikan ke WhatsApp.</span>
+          </span>
+          <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
+        </Link>
+      )}
+      {newOrders > 0 && (
+        <Link href="/bisnis/pesanan?s=new" className="flex items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft p-4 shadow-soft hover:border-gold">
+          <span className="text-2xl">🛍️</span>
+          <span className="min-w-0 flex-1 text-sm">
+            <b className="block text-heading">{newOrders} pesanan baru di etalase Anda</b>
+            <span className="text-muted">Proses sekarang, lalu tandai selesai supaya uangnya langsung tercatat.</span>
+            <span className="mt-1 block"><DecisionTag>Proses pesanan</DecisionTag></span>
+          </span>
+          <ArrowRight className="h-5 w-5 shrink-0 text-brand" />
+        </Link>
+      )}
+      {lowItems.length > 0 && (
+        <Link href="/bisnis/stok" className="flex items-center gap-3 rounded-2xl border border-danger/30 bg-danger/5 p-4 shadow-soft hover:border-danger/50">
+          <span className="text-2xl">📦</span>
+          <span className="min-w-0 flex-1 text-sm">
+            <b className="block text-heading">{lowItems.length} barang stoknya menipis</b>
+            <span className="text-muted">{productSummary(lowItems, myShop.catalog)}. Belanja stok supaya tidak kehabisan saat ramai.</span>
+            <span className="mt-1 block"><DecisionTag>Belanja stok</DecisionTag></span>
+          </span>
+          <ArrowRight className="h-5 w-5 shrink-0 text-brand" />
+        </Link>
+      )}
+          {dueSoon.list.length > 0 && (
+            <div className="mt-3 rounded-xl border border-gold bg-gold-soft/40 p-3 text-sm">
+              <DecisionTag>Bayar atau catat pembayaran</DecisionTag>
+              <b className="mt-1 block text-heading">⏰ Tagihan & piutang 3 hari ke depan</b>
+              <ul className="mt-1 space-y-0.5 text-xs text-ink">
+                {dueSoon.list.slice(0, 4).map((d) => (
+                  <li key={d.id}>
+                  {/* Tiap baris membuka tempatnya: pribadi, buku usaha, atau gaji. */}
+                  <a href={debtHref(d)} className="flex justify-between gap-2 py-1 hover:text-brand">
+                    <span className="truncate">{d.kind === "receivable" ? "🤲 " : "🧾 "}{d.name}{d.due < today ? " (terlewat)" : d.due === today ? " (hari ini)" : ""}</span>
+                    <span className="shrink-0 font-semibold">{rupiah(Math.min(d.value, d.installment || d.value))}</span>
+                  </a>
+                  </li>
+                ))}
+              </ul>
+              <a href={debtHref(dueSoon.list[0])} className="mt-1 block text-xs font-semibold text-brand">Bayar / catat pembayaran ›</a>
+            </div>
+          )}
+          {remindSoon.length > 0 && (
+            <div className="mt-3 rounded-xl border border-gold bg-gold-soft/40 px-3 pt-3">
+              <DecisionTag>Urus lalu tekan Selesai</DecisionTag>
+              <b className="mt-1 block text-sm text-heading">🔔 Pengingat</b>
+              <div className="divide-y divide-line">
+                {remindSoon.slice(0, 4).map((r) => (
+                  <ReminderRow key={r.id} r={r} today={today} />
+                ))}
+              </div>
+              <Link href="/pengingat" className="block py-2 text-xs font-semibold text-brand">Semua pengingat ›</Link>
+            </div>
+          )}
+          {toCollect.length > 0 && (
+            <Link href="/keuangan/project" className="mt-3 block rounded-xl border border-danger/30 bg-danger/5 p-3 text-sm">
+              <DecisionTag tone="danger">Tagih klien</DecisionTag>
+              <b className="mt-1 block text-danger">💰 {toCollect.length} project sudah waktunya dibayar</b>
+              <span className="block text-xs text-ink">
+                {toCollect.slice(0, 2).map((p) => `${p.name} (sisa ${rupiah(p.left)})`).join(", ")}
+                {toCollect.length > 2 ? ", …" : ""} · Ingatkan klien lewat WA ›
+              </span>
+            </Link>
+          )}
+
+          </div>
+        </details>
+  );
+}
+
+/** Lapor belum selesai: perlu tahu dulu tugas mana yang masih punya poin. */
+async function Report({ items, ...rest }: { items: Omit<Parameters<typeof UnfinishedTodoCard>[0]["items"][number], "points">[]; tomorrow: string; evening: boolean }) {
+  const withPoints = await tasksWithPoints(items.map((t) => t.id));
+  return <UnfinishedTodoCard items={items.map((t) => ({ ...t, points: withPoints.has(t.id) }))} {...rest} />;
+}
+
+/** Rencana aksi + tugas aktivitas, satu daftar. */
+export async function Tasks() {
+  const today = todayJakarta();
+  const tomorrow = todayJakarta(1);
+  const [{ simple }, { items, teamTasks, todays, teamNow, total, doneAll }, works, allDreams, limit, unfinished, followups, teamItemsAll, running, comeback] = await Promise.all([
+    getBase(),
+    getWork(),
+    getWorks(),
+    getDreams(),
+    getLimit("daily_action"),
+    getMyUnfinished(),
+    getMyFollowups(today),
+    afterTick(() => getMyTeamItems(today, todayJakarta(3))),
+    getMyRunning(),
+    isComeback(),
+  ]);
+  // Poin checklist untuk saya: deadline ≤ 3 hari lagi (atau tanpa deadline), yang terlambat di atas.
+  const teamItems = [...teamItemsAll].sort((a, b) => Number(a.done) - Number(b.done) || (a.plan_date ?? today).localeCompare(b.plan_date ?? today));
+  const teamLate = teamNow.filter((t) => isLate(t, today));
+  const teamOnTime = teamNow.filter((t) => !isLate(t, today));
+  // Lapor belum selesai (SQL 124): sore hari semua yang belum beres, pagi hari hanya sisa hari sebelumnya.
+  const evening = wibHour() >= UNFINISHED_HOUR;
+  const toReport = teamNow
+    .filter((t) => t.status === "open" && unfinished.ws.has(t.workspace_id) && (evening || t.plan_date < today) && t.id !== running?.task_id && !covered(unfinished.last.get(t.id), t.plan_date, today))
+    .map((t) => ({ id: t.id, workspace_id: t.workspace_id, title: t.title, ws_name: t.ws_name, routine: !!t.repeat_id, canTomorrow: !t.repeat_id || !t.late_until || t.late_until > today, late: t.plan_date < today }));
+  const reportOf = (t: { id: string; plan_date: string; status: string }) => {
+    const r = t.status === "open" ? unfinished.last.get(t.id) : undefined;
+    return r && covered(r, t.plan_date, today) ? kindText(r) : undefined;
+  };
+  const teamTomorrow = teamTasks.filter((t) => t.plan_date > today && t.status === "open");
+  const dreams = allDreams.filter((d) => d.status === "active");
+  const dreamTitle = (id?: string | null) => allDreams.find((d) => d.id === id)?.title;
+  const workOf = (id?: string | null) => works.find((w) => w.id === id);
+  const dreamOf = (a: DailyAction) => dreamTitle(a.dream_id) ?? dreamTitle(workOf(a.workspace_id)?.dream_id);
+
+  const overdue = items.filter((a) => a.action_date < today && statusOf(a) === "open");
+  const later = items.filter((a) => a.action_date === tomorrow && statusOf(a) === "open");
+  const createdToday = items.filter((a) => jktDate(a.created_at) === today).length;
+  const left = limit === null ? null : Math.max(0, limit - createdToday);
+  const pct = total ? Math.round((doneAll / total) * 100) : 0;
+
+  const Row = ({ a, mode }: { a: DailyAction; mode: "today" | "overdue" | "later" }) => {
+    const st = statusOf(a);
+    const age = daysBetween(originOf(a), today);
+    const work = workOf(a.workspace_id)?.name;
+    const meta = [!work && dreamOf(a) && `✨ ${dreamOf(a)}`, age > 0 && st === "open" && `${age} hari berjalan`].filter(Boolean);
+    return (
+      <li className={`flex flex-wrap items-center gap-x-3 gap-y-2 py-3 ${mode === "overdue" ? "-mx-2 rounded-xl bg-danger/5 px-2" : ""}`}>
+        {mode !== "later" ? (
+          <form action={toggleDaily} className="shrink-0" data-cheer={st === "done" ? undefined : "rencana"}>
+            <input type="hidden" name="id" value={a.id} />
+            <input type="hidden" name="done" value={String(st === "done")} />
+            <PendingButton className="grid h-9 w-9 place-items-center rounded-full" aria-label={st === "done" ? "Tandai belum" : "Tandai selesai"}>
+              {st === "done" ? <CheckCircle2 className="h-6 w-6 text-success" /> : <Circle className="h-6 w-6 text-line" strokeWidth={2.2} />}
+            </PendingButton>
+          </form>
+        ) : (
+          <Clock className="ml-2 h-5 w-5 shrink-0 text-muted" />
+        )}
+        <span className="min-w-0 flex-1">
+          <span className={`block text-[15px] ${st === "done" ? "text-muted line-through" : "text-ink"}`}>{a.title}</span>
+          <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted">
+            <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-semibold text-heading">{work ?? "Rencana pribadi"}</span>
+            {meta.length > 0 && <span className={mode === "overdue" ? "font-medium text-danger" : ""}>{meta.join(" · ")}</span>}
+          </span>
+        </span>
+        {st === "open" && mode !== "later" && (() => {
+          const btn = "flex items-center justify-center gap-1 rounded-lg border border-line px-3 py-2 text-xs font-semibold";
+          const acts = (
+            <>
+              <form action={followupDaily}>
+                <input type="hidden" name="id" value={a.id} />
+                <input type="hidden" name="to" value={mode === "overdue" ? "today" : "tomorrow"} />
+                <PendingButton className={`${btn} w-full text-heading hover:border-gold`}>{mode === "overdue" ? "Jadwalkan hari ini" : "Lanjut besok"}</PendingButton>
+              </form>
+              <form action={closeDaily}>
+                <input type="hidden" name="id" value={a.id} />
+                <PendingButton className={`${btn} w-full text-muted hover:border-danger hover:text-danger`}>
+                  <X className="h-3.5 w-3.5" /> {mode === "overdue" ? "Batal" : "Tidak jadi"}
+                </PendingButton>
+              </form>
+            </>
+          );
+          // Terlambat = harus diputuskan, jadi tombolnya langsung terlihat. Yang biasa cukup ⋯.
+          return mode === "overdue" ? (
+            <span className="flex w-full justify-end gap-1.5 sm:w-auto">{acts}</span>
+          ) : (
+            <Popover label={<MoreHorizontal className="h-5 w-5 text-muted" aria-label="Pilihan lain" />} title="Belum dikerjakan?" hint="Pilihan lain">
+              <div className="grid gap-2">{acts}</div>
+            </Popover>
+          );
+        })()}
+      </li>
+    );
+  };
+
+  // Daftar pendek: 5 yang belum selesai dulu, sisanya dan yang sudah selesai dilipat.
+  const SHOWN = 5;
+  const taskRow = (t: (typeof teamNow)[number]) => <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start running={running?.task_id} report={reportOf(t)} />;
+  const openRows = [...todays.filter((a) => statusOf(a) !== "done").map((a) => <Row key={a.id} a={a} mode="today" />), ...teamOnTime.filter((t) => t.status !== "done").map(taskRow)];
+  const doneRows = [...todays.filter((a) => statusOf(a) === "done").map((a) => <Row key={a.id} a={a} mode="today" />), ...teamNow.filter((t) => t.status === "done").map(taskRow)];
+
+  return (
+      <section id="rencana" data-open={todays.some((a) => statusOf(a) !== "done") ? "0" : "1"} className="card scroll-mt-24 p-5 lg:p-6">
+        <div className="flex items-center justify-between">
+          <h2 className="flex items-center gap-2 font-bold text-heading">
+            <CalendarCheck2 className="h-5 w-5 text-brand" /> Dikerjakan hari ini
+          </h2>
+          <span className="text-xs font-medium text-muted">
+            {doneAll}/{total} selesai
+          </span>
+        </div>
+        {total > 0 && (
+          <div className="mt-3">
+            <ProgressBar value={pct} tone="brand" />
+          </div>
+        )}
+        {comeback && (overdue.length > 0 || teamLate.length > 0) && (
+          <details className="mt-3 rounded-xl bg-paper px-3 py-2">
+            <summary className="cursor-pointer text-xs font-semibold text-muted">📦 {overdue.length + teamLate.length} rencana lama disimpan dulu. Buka kapan saja kalau sudah siap.</summary>
+            <ul className="mt-1 divide-y divide-line">
+              {overdue.map((a) => (
+                <Row key={a.id} a={a} mode="overdue" />
+              ))}
+              {teamLate.map((t) => (
+                <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start running={running?.task_id} report={reportOf(t)} />
+              ))}
+            </ul>
+          </details>
+        )}
+        {!comeback && (overdue.length > 0 || teamLate.length > 0) && (
+          <div className="mt-3 rounded-xl border border-danger/30 p-1.5 sm:p-3">
+            <p className="px-1.5 pt-1.5 text-sm font-bold text-danger sm:p-0">
+              Terlambat ({overdue.length + teamLate.length})
+              <Info title="Rencana yang terlambat">Sudah selesai? Centang. Masih perlu? Jadwalkan hari ini. Sudah tidak perlu? Batalkan. Membatalkan bukan gagal.</Info>
+            </p>
+            <ul className="mt-1 divide-y divide-line">
+              {overdue.map((a) => (
+                <Row key={a.id} a={a} mode="overdue" />
+              ))}
+              {teamLate.map((t) => (
+                <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start running={running?.task_id} report={reportOf(t)} />
+              ))}
+            </ul>
+          </div>
+        )}
+        {total === 0 && <p className="mt-3 text-sm text-muted">{simple ? "Belum ada tugas untuk hari ini." : "Belum ada rencana. Tulis 1 sampai 3 hal terpenting."}</p>}
+        {openRows.length > 0 && <ul className="mt-1 divide-y divide-line">{openRows.slice(0, SHOWN)}</ul>}
+        {openRows.length > SHOWN && (
+          <details className="border-t border-line">
+            <summary className="cursor-pointer py-3 text-center text-sm font-semibold text-brand">Lihat {openRows.length - SHOWN} lagi</summary>
+            <ul className="divide-y divide-line border-t border-line">{openRows.slice(SHOWN)}</ul>
+          </details>
+        )}
+        {doneRows.length > 0 && (
+          <details className="mt-1 rounded-xl bg-paper px-3 py-2">
+            <summary className="cursor-pointer text-xs font-semibold text-success">✓ {doneRows.length} selesai</summary>
+            <ul className="divide-y divide-line">{doneRows}</ul>
+          </details>
+        )}
+
+        {!comeback && toReport.length > 0 && (
+          <Part>
+            <Report items={toReport} tomorrow={tomorrow} evening={evening} />
+          </Part>
+        )}
+
+        {/* Tindak lanjut dari laporan tugas (SQL 120): tetap di sini sampai dicentang. */}
+        {followups.length > 0 && (
+          <div id="tindak-lanjut" className="mt-3 scroll-mt-24 rounded-xl border border-gold/50 bg-gold-soft/50 p-3">
+            <p className="mb-2 text-xs font-bold text-heading">📌 Tindak lanjut untuk Anda{followups.some((x) => !x.done) ? ` (${followups.filter((x) => !x.done).length})` : ""}</p>
+            <FollowupList items={followups.slice(0, 5)} today={today} me={followups[0].assignee_id ?? ""} label="mine" />
+            {followups.length > 5 && (
+              <details className="mt-2">
+                <summary className="cursor-pointer text-xs font-semibold text-brand">Lihat {followups.length - 5} lagi</summary>
+                <div className="mt-2">
+                  <FollowupList items={followups.slice(5)} today={today} me={followups[0].assignee_id ?? ""} label="mine" />
+                </div>
+              </details>
+            )}
+          </div>
+        )}
+
+        {teamItems.length > 0 && (
+          <div className="mt-3 rounded-xl bg-paper p-3">
+            <p className="text-xs font-bold text-heading">📋 Poin checklist untuk Anda</p>
+            <ul className="mt-1.5 space-y-1.5">
+              {teamItems.map((i) => (
+                <li key={i.id} className="flex items-center gap-2">
+                  {/* Wajib bukti (SQL 068): isi bukti di halaman tugas, lalu otomatis tercentang. */}
+                  {!i.done && proofKindOf(i) ? (
+                    <Link href={`/tim/${i.workspace_id}/tugas/${i.task_id}?bukti=${i.id}#poin-${i.id}`} className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 border-dashed border-gold bg-gold-soft text-[11px]" aria-label="Isi bukti">
+                      {PROOF_KINDS[proofKindOf(i)!].icon}
+                    </Link>
+                  ) : (
+                  <form action={toggleItem}>
+                    <input type="hidden" name="ws" value={i.workspace_id} />
+                    <input type="hidden" name="task" value={i.task_id} />
+                    <input type="hidden" name="id" value={i.id} />
+                    {i.done && <input type="hidden" name="done" value="1" />}
+                    <PendingButton className={`flex h-6 w-6 items-center justify-center rounded-md border-2 text-xs ${i.done ? "border-success bg-success text-white" : "border-line bg-white"}`} aria-label={i.done ? "Batal centang" : "Centang"}>
+                      {i.done ? "✓" : ""}
+                    </PendingButton>
+                  </form>
+                  )}
+                  <Link href={`/tim/${i.workspace_id}/tugas/${i.task_id}`} className="min-w-0 flex-1 text-sm">
+                    <span className={`block truncate ${i.done ? "text-muted line-through" : "text-ink"}`}>{plainTitle(i.title)}</span>
+                    <span className={`block truncate text-[11px] ${i.plan_date && i.plan_date < today && !i.done ? "font-semibold text-danger" : "text-muted"}`}>
+                      {i.plan_date && !i.done ? (i.plan_date < today ? "⚠️ terlambat · " : i.plan_date === today ? "⏰ deadline hari ini · " : `⏰ deadline ${tanggalPendek(i.plan_date)} · `) : ""}
+                      🏢 {i.ws_name} · {i.task_title}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+
+        {(later.length > 0 || teamTomorrow.length > 0) && (
+          <details className="mt-3 rounded-xl bg-paper px-3 py-2">
+            <summary className="cursor-pointer text-xs font-semibold text-muted">
+              Besok: {[later.length > 0 && `${later.length} rencana`, teamTomorrow.length > 0 && `${teamTomorrow.length} tugas aktivitas`].filter(Boolean).join(" · ")}
+            </summary>
+            <ul className="divide-y divide-line">
+              {later.map((a) => (
+                <Row key={a.id} a={a} mode="later" />
+              ))}
+              {teamTomorrow.map((t) => (
+                <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start running={running?.task_id} report={reportOf(t)} />
+              ))}
+            </ul>
+          </details>
+        )}
+
+        {!simple && (
+          <details data-add className="group mt-4">
+            <summary className="flex cursor-pointer list-none items-center justify-center gap-1.5 rounded-xl border border-dashed border-line py-2.5 text-sm font-semibold text-brand hover:border-gold [&::-webkit-details-marker]:hidden">
+              <Plus className="h-4 w-4" /> <span className="group-open:hidden">Tambah rencana</span>
+              <span className="hidden group-open:inline">Tutup form</span>
+            </summary>
+            <AddPlanForm date={today} works={works.map((w) => ({ id: w.id, title: w.name }))} dreams={dreams.map((d) => ({ id: d.id, title: d.title }))} left={left} />
+          </details>
+        )}
+      </section>
+  );
+}
+
+/* ---------- Bagian bawah: menunggu topReady() ---------- */
+
+/** Event EClub dan acara dekat. */
+export async function Dates() {
+  await topReady();
+  const today = todayJakarta();
+  const tomorrow = todayJakarta(1);
+  const [events, agenda] = await Promise.all([getEvents(), getMyAgenda(new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(`${todayJakarta(2)}T00:00:00+07:00`).toISOString())]);
+  // Acara (Aktivitas → Acara): hari ini + jumlah besok. Undangan yang ditolak tidak ditampilkan.
+  const agToday = agenda.filter((a) => dayOf(a.starts_at) === today && a.my !== "declined");
+  const agTomorrow = agenda.filter((a) => dayOf(a.starts_at) === tomorrow && a.my !== "declined").length;
+  // Event yang tinggal kurang dari 3 hari.
+  const soonEvents = (events ?? []).filter((e) => {
+    const d = new Date(e.starts_at).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+    return d >= today && daysBetween(today, d) < 3 && new Date(e.starts_at).getTime() + e.duration_min * 60_000 > Date.now();
+  });
+  return (
+    <>
+      {/* Event EClub 3 hari ke depan selalu tampil (tidak dilipat) supaya tidak lupa (13 Des 2026, Ridha). */}
+      {soonEvents.map((e) => {
+        const d = daysBetween(today, new Date(e.starts_at).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }));
+        return (
+          <Link key={e.id} href="/event" className="flex items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3 text-sm hover:border-gold">
+            <span className="text-xl">📅</span>
+            <span className="min-w-0 flex-1">
+              <b className="block truncate text-heading">{e.title}</b>
+              <span className="text-xs text-muted">
+                {d === 0 ? "Hari ini" : d === 1 ? "Besok" : "Lusa"}, {new Date(e.starts_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" })} WIB · {e.registered ? "Anda terdaftar ✓" : "belum daftar"}
+              </span>
+            </span>
+            <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
+          </Link>
+        );
+      })}
+
+      {(agToday.length > 0 || agTomorrow > 0) && (
+        <section className="card p-4" aria-label="Acara hari ini">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-bold text-heading">🗓️ Acara hari ini {agToday.length > 0 && <span className="font-normal text-muted">({agToday.length})</span>}</h2>
+            <Link href="/tim/acara" className="text-xs font-semibold text-brand">
+              {agTomorrow > 0 ? `Besok ${agTomorrow} acara ›` : "Semua acara ›"}
+            </Link>
+          </div>
+          {agToday.length === 0 ? (
+            <p className="mt-1 text-xs text-muted">Tidak ada acara hari ini.</p>
+          ) : (
+            <ul className="mt-1 divide-y divide-line">
+              {agToday.map((a) => (
+                <AgendaRow key={a.id} a={a} />
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+    </>
+  );
+}
+
+/** Tantangan yang berjalan (SQL 116). Belum ada = cukup satu baris di kartu Rutinitas. */
+export async function Challenges({ fresh }: { /** Tantangan yang baru dibuat. */ fresh?: string }) {
+  const { challenge, challengeOn } = await getHabitDay();
+  const newChallenge = fresh ? challenge.items.find((c) => c.id === fresh && c.status === "active") : undefined;
+  return (
+    <>
+      {challenge.ready && challengeOn && <ChallengeCard items={challenge.items} day={todayJakarta()} />}
+      {/* Tantangan yang baru dibuat: ditawari ikhtiar langitnya, boleh dilakukan atau tidak. */}
+      {newChallenge && (
+        <Part quiet>
+          <IkhtiarCard title={newChallenge.title} cat={newChallenge.category} what="tantangan" id={newChallenge.id} baru />
+        </Part>
+      )}
+    </>
+  );
+}
+
+const DiaryRow = ({ ago }: { ago: string | null }) => (
+  <Link href="/diary" className="flex items-center gap-3 px-4 py-3">
+    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold-soft text-lg">📔</span>
+    <b className="min-w-0 flex-1 truncate text-sm text-heading">{ago ? `Diary ${ago}: baca lagi` : "Tulis Diary"}</b>
+    <ChevronRight className="h-5 w-5 shrink-0 text-muted" />
+  </Link>
+);
+
+async function DiaryAgo() {
+  await topReady();
+  return <DiaryRow ago={await diaryFlashbackHint()} />;
+}
+
+/** Rutinitas: kebiasaan, tantangan, Al-Qur'an, Amalanku, dan Diary dalam SATU kartu, satu baris masing-masing. */
+export async function Routine() {
+  const today = todayJakarta();
+  const [{ simple }, { habits, doneHabit, habitDone, challenge, challengeOn }, comeback] = await Promise.all([getBase(), getHabitDay(), isComeback()]);
+  if (simple) return null;
+  const challengeCard = challenge.ready && (challengeOn || !comeback);
+  return (
+        <section id="kebiasaan" className="card scroll-mt-24 divide-y divide-line overflow-hidden">
+          <div className="p-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-bold text-heading">Rutinitas</h2>
+            {habits.length > 0 ? (
+              <span className="flex items-center gap-2">
+                <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${habitDone >= habits.length ? "bg-success/10 text-success" : "bg-paper text-muted"}`}>
+                  {habitDone}/{habits.length}
+                </span>
+                <Link href="/tantangan#kebiasaan" className="rounded-full border border-line px-3 py-1 text-xs font-semibold text-brand hover:border-gold">
+                  Atur
+                </Link>
+              </span>
+            ) : (
+              <Link href="/tantangan#kebiasaan" className="text-xs font-semibold text-brand">+ Kebiasaan</Link>
+            )}
+          </div>
+          {habits.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {habits.map((h) => {
+                const on = doneHabit.has(h.id);
+                return (
+                  <form key={h.id} action={toggleHabit} data-cheer={on ? undefined : "kebiasaan"}>
+                    <input type="hidden" name="id" value={h.id} />
+                    <input type="hidden" name="date" value={today} />
+                    <input type="hidden" name="done" value={on ? "1" : "0"} />
+                    <PendingButton className={`inline-flex max-w-[14rem] items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-semibold transition active:scale-95 ${on ? "border-success/30 bg-success/10 text-success" : "border-line bg-card text-heading hover:border-gold"}`}>
+                      <span>{on ? "✓" : h.emoji}</span>
+                      <span className="truncate">{h.name}</span>
+                    </PendingButton>
+                  </form>
+                );
+              })}
+            </div>
+          )}
+          </div>
+          {challengeCard && !challengeOn && <ChallengeCard items={challenge.items} day={today} row />}
+          <Part quiet>
+            <Later><QuranToday /></Later>
+          </Part>
+          <Part quiet>
+            <Later><AmalankuToday /></Later>
+          </Part>
+          <Part wait={<DiaryRow ago={null} />}>
+            <DiaryAgo />
+          </Part>
+        </section>
+  );
+}
+
+/** Hadiah harian selama ada Tantangan. */
+export async function Rewards() {
+  await topReady();
+  const [{ simple }, { challengeOn }, game, setupDone] = await Promise.all([getBase(), getHabitDay(), getGame(), isSetupDone()]);
+  if (!game.ready || !challengeOn || simple || !setupDone) return null;
+  return <RewardRow key={game.missions.map((m) => `${m.done}${m.claimed}`).join()} missions={game.missions} chestClaimed={game.chestClaimed} />;
+}
+
+/** Tombol fitur: 7 pilihan member + Menu. Daftarnya di lib/today-menu.ts. */
+export async function Services() {
+  const [{ lite, simple, team }, withQuran, me] = await Promise.all([getBase(), quranIcon(), getMe()]);
+  return <ServiceGrid {...menuFor({ lite, simple, quran: !!withQuran, ai: aiConfigured(), member: team.workspaces + team.invites > 0 }, me.user?.today_menu)} />;
+}
+
+export async function Money() {
+  const [{ simple }, finToday, fin] = await Promise.all([getBase(), getFinToday(), topReady().then(() => getFinNow())]);
+  if (simple) return null;
+  return (
+        <section id="keuangan" className={`card scroll-mt-24 p-4 ${finToday.reported ? "" : "border-gold/50"}`}>
+          <div className="flex items-center justify-between">
+            <h2 className="flex items-center gap-1.5 text-sm font-bold text-heading">
+              <WalletIcon className="h-4 w-4 text-success" /> Keuangan
+            </h2>
+            <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${finToday.reported ? "bg-success/10 text-success" : "bg-gold-soft text-brand"}`}>{finToday.reported ? "✓ Sudah lapor" : "Belum lapor"}</span>
+          </div>
+          <div className="mt-2 flex gap-2 text-xs">
+            {(["personal", "business"] as const).map((w) => (
+              <Link key={w} href={w === "business" ? "/keuangan?w=business" : "/keuangan"} className="min-w-0 flex-1 rounded-xl bg-paper px-3 py-2 hover:bg-gold-soft/50">
+                <span className="block text-muted">{w === "personal" ? "🙂 Pribadi" : "🏪 Usaha"}</span>
+                <b className={`block truncate text-sm ${fin.balances[w] < 0 ? "text-danger" : "text-heading"}`}>{rupiah(fin.balances[w])}</b>
+              </Link>
+            ))}
+          </div>
+          {(() => {
+            // Buku bersama (keluarga, kas bersama, atau usaha orang lain tempat saya ikut mencatat).
+            const shared = fin.books.filter((b) => b.status === "active" && (b.kind !== "business" || !b.mine || b.managed));
+            if (!shared.length) return null;
+            return (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {shared.map((b) => (
+                  <Link key={b.id} href={`/keuangan?b=${b.id}`} className="rounded-full bg-paper px-3 py-1.5 text-xs font-semibold text-heading hover:bg-gold-soft/50">
+                    {BOOK_EMOJI[b.kind]} {b.name}: {rupiah(heldBalance(fin.pockets.filter((p) => p.book_id === b.id)))}
+                  </Link>
+                ))}
+              </div>
+            );
+          })()}
+          {finToday.count > 0 && (
+            <p className="mt-2 text-xs text-muted">
+              Hari ini masuk <b className="text-success">{rupiah(finToday.in)}</b> · keluar <b className="text-heading">{rupiah(finToday.out)}</b>
+            </p>
+          )}
+          <div className="mt-3 flex gap-2">
+            <CatatButton className="btn-primary flex-1 py-2 text-sm">+ Catat</CatatButton>
+            {finToday.count === 0 && (
+              <form action={markNoTx} className="flex-1">
+                {finToday.noTx && <input type="hidden" name="undo" value="1" />}
+                <PendingButton className="btn-ghost w-full py-2 text-sm">{finToday.noTx ? "Batalkan tanda" : "Tidak ada transaksi"}</PendingButton>
+              </form>
+            )}
+          </div>
+        </section>
+  );
+}
+
+/** Misi, Layar Mulai Hari, dan kartu emas Jumat. */
+export async function Game() {
+  await topReady();
+  const today = todayJakarta();
+  const [{ simple, firstName }, { challengeOn }, comeback, cons, game, look, bday, setupDone, share] = await Promise.all([
+    getBase(),
+    getHabitDay(),
+    isComeback(),
+    getConsistency(),
+    getGame(),
+    getAvatarLook(),
+    getBirthday(),
+    isSetupDone(),
+    weekdayMon(today) === 4 ? myShare() : null,
+  ]);
+  // Jumat berkah (game tahap 3): kartu emas ajak teman. Plus = link afiliasi, Gratis = link biasa.
+  const invite: Invite | null = share
+    ? share.eligible && share.code
+      ? { url: refUrl("/", share.code), text: `Aku pakai EClub buat menata mimpi, keuangan, dan usaha. Coba gratis ya. Pakai kode *${share.code}* biar hemat ${share.discount}% kalau upgrade:`, plus: true, rate: share.rate }
+      : { url: SITE, text: "Aku pakai EClub buat menata mimpi, keuangan, dan usaha setiap hari. Gratis, yuk coba bareng:", plus: false, rate: share.rate }
+    : null;
+  return (
+    <>
+      {/* Misi harian + poin + level (game tahap 2, SQL 082). Tampil setelah setup selesai, dan diam selama ada Tantangan (hadiahnya lewat RewardRow). */}
+      {game.ready && !simple && setupDone && !challengeOn && (
+        <MissionCard missions={game.missions} chestClaimed={game.chestClaimed} points={game.points} level={game.level.level} title={game.level.title} pct={game.level.pct} shields={cons.shields} />
+      )}
+      {game.ready && game.startScreen && !simple && setupDone && !comeback && !challengeOn && (
+        <StartDay a={look} first={firstName} day={today} streak={cons.streak} shields={cons.shields} missions={game.missions} gift={game.gift} giftClaimed={game.giftClaimed} hat={!!bday} invite={invite} />
+      )}
+
+      {/* Jumat: kartu emas ajak teman (semua akun). */}
+      {invite && setupDone && !simple && <GoldInvite inv={invite} />}
+    </>
+  );
+}
+
+export async function Social() {
+  await topReady();
+  const [tlInvites, flash, target] = await Promise.all([getTlInvites(), getFlashback(), getTargetToday()]);
+  return (
+    <>
+      {/* Ajakan berteman Linimasa: langsung Terima / Tolak (semua paket). */}
+      <InviteCard invites={tlInvites} />
+
+      {/* Kilas balik Linimasa (SQL 102): momen setahun/sebulan lalu. */}
+      <FlashbackCard items={flash} />
+
+      {/* Target Jualan dari mimpi (SQL 084): progres dari uang masuk usaha hari ini. */}
+      {target && <TargetBar t={target} />}
+    </>
+  );
+}
+
+/** Tawaran, kelas, komunitas. Paling bawah supaya tidak mengganggu yang dikerjakan. */
+export async function Offers({ welcome }: { welcome: boolean }) {
+  await topReady();
+  const [{ acc, lite, simple, admin }, trial, settings, lesson, bizOwner, shopExists, waAllowed] = await Promise.all([getBase(), getTrial(), getSettings(), getNextLesson(), isBusinessOwner(), hasShop(), canUseWaAssistant()]);
+  const coupon = couponInfo(settings);
+  // Paling banyak satu ajakan di bagian bawah, supaya tidak seperti papan iklan.
+  const offer = trial.state === "eligible" || trial.state === "active" || trial.state === "used" ? "trial" : lite ? "plus" : simple ? null : bizOwner && !shopExists ? "bisnis" : aiConfigured() && acc.tier !== "pro" && !admin ? "pro" : "wa";
+  return (
+    <>
+      {/* Lainnya: tawaran, kelas, komunitas. Paling bawah supaya tidak mengganggu yang dikerjakan. */}
+      {offer === "trial" && <TrialCard trial={trial} welcome={welcome} coupon={coupon} />}
+      {offer === "bisnis" && (
+        <Link href="/bisnis" className="flex items-center gap-3 rounded-2xl border border-line bg-card p-4 shadow-soft hover:border-gold">
+          <span className="text-2xl">🏪</span>
+          <span className="min-w-0 flex-1 text-sm">
+            <b className="block text-heading">Buka Bisnisku untuk usaha Anda</b>
+            <span className="text-muted">Kasir, stok, dan laporan laba di HP.</span>
+          </span>
+          <ArrowRight className="h-5 w-5 shrink-0 text-brand" />
+        </Link>
+      )}
+      {lesson && !simple && (
+        <Link href={`/learn/${lesson.slug}/${lesson.lessonId}`} className="flex items-center gap-2 rounded-xl px-1 text-sm hover:underline">
+          <span>🎓</span>
+          <span className="min-w-0 flex-1 truncate text-muted">
+            Lanjut belajar: <b className="text-heading">{lesson.title}</b>
+          </span>
+          <span className="shrink-0 text-xs text-muted">
+            {lesson.done}/{lesson.total}
+          </span>
+        </Link>
+      )}
+      {offer === "plus" && (
+        <Link href="/fitur-plus" className="flex items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft/50 px-4 py-3 text-sm hover:bg-gold-soft">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-gold">
+            <Sparkles className="h-4 w-4" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <b className="block text-heading">Mau lebih lengkap?</b>
+            <span className="block text-xs text-muted">Lihat apa saja yang terbuka di EClub Plus.</span>
+          </span>
+          <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
+        </Link>
+      )}
+      {offer === "pro" && (
+        <ProTeaser
+          title="Malas mengisi satu per satu? Cukup cerita."
+          desc="Asisten Pro AI menyusun rencana, catatan uang, kebiasaan & syukur dari cerita Anda."
+          cta="Coba Pro AI"
+        />
+      )}
+      {offer === "wa" && <WaInboxCard number={waInboxNumber(settings)} allowed={waAllowed} compact />}
+    </>
+  );
+}
+
+/** Lembar Catat, tujuan tombol makanan di Taman, dan ucapan terima kasih Teman Tumbuh. Tidak terlihat sampai dipakai. */
+export async function Tools() {
+  const [{ plus, firstName }, fin, custom, settings, allDreams] = await Promise.all([getBase(), getFinNow(), getCustomCats(), getSettings(), getDreams()]);
+  const dreams = allDreams.filter((d) => d.status === "active").map((d) => ({ id: d.id, title: d.title }));
+  return (
+    <>
+      {/* Tombol makanan di Taman → isian yang tepat; pop-up terima kasih Teman Tumbuh setiap makanan baru (Ridha, 14 Des). */}
+      <Suspense fallback={null}>
+        <FoodFocus pockets={fin.pockets} books={fin.books} />
+      </Suspense>
+      <QuickAdd defaultWallet="personal" custom={custom} pockets={fin.pockets} books={fin.books} plus={plus} teaser={assistantConfig(settings).teaser} fab={false} dreams={dreams} />
+      <Part quiet>
+        <Thanks first={firstName} />
+      </Part>
+    </>
+  );
+}
+
+async function Thanks({ first }: { first: string }) {
+  const [cons, look, bday] = await Promise.all([getConsistency(), getAvatarLook(), getBirthday()]);
+  if (!(look.born_at || isDemoMode) || !cons.feed) return null;
+  return <FeedCelebrate feed={cons.feed} snacks={cons.snacks} a={look} first={first} date={todayJakarta()} hat={!!bday} />;
+}

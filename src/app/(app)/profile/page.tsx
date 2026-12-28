@@ -46,10 +46,13 @@ export default async function ProfilePage() {
   let bio: Bio = { birth_date: null, province: null, regency: null };
   if (!isDemoMode) {
     const supabase = await createClient();
-    const { data } = await supabase.from("profiles").select("whatsapp, wa_opt_in, wa_daily").eq("id", profile.id).maybeSingle();
+    const [{ data }, unverified, { data: b }] = await Promise.all([
+      supabase.from("profiles").select("whatsapp, wa_opt_in, wa_daily").eq("id", profile.id).maybeSingle(),
+      unverifiedWa(supabase, profile.id),
+      supabase.from("profiles").select("birth_date, province, regency").eq("id", profile.id).maybeSingle(),
+    ]);
     if (data) wa = data as WaSettings;
-    checkWa = await unverifiedWa(supabase, profile.id);
-    const { data: b } = await supabase.from("profiles").select("birth_date, province, regency").eq("id", profile.id).maybeSingle();
+    checkWa = unverified;
     if (b) bio = b as Bio;
     // Jenis kelamin (SQL 081). Sebelum SQL dijalankan kolomnya belum ada: pilihan disembunyikan.
     if (av.ready) bio.gender = av.gender;

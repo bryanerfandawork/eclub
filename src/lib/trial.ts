@@ -1,4 +1,5 @@
 import "server-only";
+import { getMe } from "./me";
 import { cache } from "react";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
@@ -28,11 +29,9 @@ export const getTrial = cache(async (): Promise<Trial> => {
   const [account, settings] = await Promise.all([getAccount(), getSettings()]);
   if (isAdmin(account.role) || account.role === "mentor") return { state: "off" };
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { user, row, ext } = await getMe();
   if (!user) return { state: "off" };
-  const { data, error } = await supabase.from("profiles").select("plan, plan_expires_at, trial_started_at, trial_ends_at").eq("id", user.id).maybeSingle();
+  const { data, error } = row && ext ? { data: { plan: row.plan, plan_expires_at: row.plan_expires_at, trial_ends_at: ext.trial_ends_at }, error: null } : await supabase.from("profiles").select("plan, plan_expires_at, trial_ends_at").eq("id", user.id).maybeSingle();
   if (error || !data) return { state: "off" }; // SQL 041 belum dijalankan
   const now = Date.now();
   if (data.trial_ends_at) {

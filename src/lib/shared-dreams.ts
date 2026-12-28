@@ -1,4 +1,5 @@
 import "server-only";
+import { getMe } from "./me";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
@@ -39,12 +40,11 @@ export async function getSharedWithMe(): Promise<SharedListItem[]> {
 export async function getMySharedIds(): Promise<Set<string>> {
   if (isDemoMode) return new Set();
   const supabase = await createClient();
-  const { data, error } = await supabase.from("dream_members").select("dream_id").neq("user_id", (await supabase.auth.getUser()).data.user?.id ?? "");
+  const { data, error } = await supabase.from("dream_members").select("dream_id").neq("user_id", (await getMe()).user?.id ?? "");
   return new Set(error ? [] : (data ?? []).map((r) => r.dream_id as string));
 }
 
 export async function myId(): Promise<string> {
   if (isDemoMode) return "";
-  const supabase = await createClient();
-  return (await supabase.auth.getUser()).data.user?.id ?? "";
+  return (await getMe()).user?.id ?? "";
 }

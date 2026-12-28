@@ -36,7 +36,7 @@ export async function getProductions(shopId: string, limit = 60): Promise<Produc
 }
 
 /** Produksi yang terbuka untuk satu Aktivitas (kartu di halaman Aktivitas). Diam bila SQL belum ada. */
-export async function getWsProductions(wsId: string): Promise<{ list: Production[]; shops: { shop_id: string; shop_name: string; role: string }[] }> {
+async function getWsProductionsRaw(wsId: string): Promise<{ list: Production[]; shops: { shop_id: string; shop_name: string; role: string }[] }> {
   if (isDemoMode) return { list: [], shops: [] };
   const supabase = await createClient();
   const [{ data: shops, error }, { data }] = await Promise.all([
@@ -46,6 +46,7 @@ export async function getWsProductions(wsId: string): Promise<{ list: Production
   if (error) return { list: [], shops: [] };
   return { list: (data ?? []).map(toProd), shops: (shops ?? []) as { shop_id: string; shop_name: string; role: string }[] };
 }
+export const getWsProductions = cache(getWsProductionsRaw);
 
 /** Produksi yang terhubung ke satu tugas (kartu konfirmasi di halaman tugas). */
 export async function getTaskProduction(taskId: string): Promise<Production | null> {

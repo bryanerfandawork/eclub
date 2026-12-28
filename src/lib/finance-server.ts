@@ -106,6 +106,27 @@ function demoTxs(): Tx[] {
   return rows.map((r, i) => ({ ...r, id: `demo-${i}`, pocket_id: pk(r), to_pocket_id: r.to_wallet ? (r.to_wallet === "business" ? "pk4" : "pk2") : null }));
 }
 
+/** Saldo pribadi & usaha dari kantong milik sendiri. */
+async function balancesOf(own: Pocket[]): Promise<Record<Wallet, number>> {
+  const balances = { personal: 0, business: 0 } as Record<Wallet, number>;
+  if (own.length) {
+    balances.personal = own.filter((p) => !p.book_id && p.wallet === "personal").reduce((n, p) => n + p.balance, 0);
+    balances.business = heldBalance(own.filter((p) => p.wallet === "business"));
+  } else {
+    const b = await (await createClient()).rpc("fin_balances");
+    for (const r of (b.data ?? []) as { wallet: Wallet; balance: number }[]) balances[r.wallet] = Number(r.balance) || 0;
+  }
+  return balances;
+}
+
+/** Saldo, kantong, dan buku TANPA daftar catatan sebulan. Untuk halaman yang hanya menampilkan saldo atau tombol Catat. */
+export const getFinNow = cache(async (): Promise<Pick<FinanceData, "balances" | "pockets" | "books">> => {
+  if (isDemoMode) return getFinance(todayJakarta().slice(0, 7));
+  const [pockets, books] = await Promise.all([getPockets(), getBooks()]);
+  const mine = new Set(ownIds(pockets, books));
+  return { balances: await balancesOf(pockets.filter((p) => mine.has(p.id))), pockets, books };
+});
+
 async function getFinanceRaw(month: string): Promise<FinanceData> {
   const { from, to } = monthRange(month);
   if (isDemoMode) {
@@ -132,14 +153,7 @@ async function getFinanceRaw(month: string): Promise<FinanceData> {
     const t = await supabase.from("fin_transactions").select("*").gte("tx_date", from).lt("tx_date", to).order("tx_date", { ascending: false }).order("created_at", { ascending: false }).limit(500);
     txs = ((t.data ?? []) as Tx[]).map((x) => ({ ...x, amount: Number(x.amount) }));
   }
-  const balances = { personal: 0, business: 0 } as Record<Wallet, number>;
-  if (own.length) {
-    balances.personal = own.filter((p) => !p.book_id && p.wallet === "personal").reduce((n, p) => n + p.balance, 0);
-    balances.business = heldBalance(own.filter((p) => p.wallet === "business"));
-  } else {
-    const b = await supabase.rpc("fin_balances");
-    for (const r of (b.data ?? []) as { wallet: Wallet; balance: number }[]) balances[r.wallet] = Number(r.balance) || 0;
-  }
+  const balances = await balancesOf(own);
   let hasAny = txs.length > 0 || pockets.some((p) => p.balance !== 0);
   if (!hasAny) {
     const { count } = await supabase.from("fin_transactions").select("id", { count: "exact", head: true });

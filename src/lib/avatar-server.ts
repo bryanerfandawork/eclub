@@ -26,12 +26,21 @@ export const getAvatarState = cache(async (): Promise<AvatarState> => {
   const full = limit !== 0;
   const empty = (a: AvatarConfig, ready = false, gender: Gender | null = null): AvatarState => ({ ready, gender, avatar: a, full, owned: [], savedKeys: [...keysOf(a)] });
   if (isDemoMode) return { ...empty({ ...parseAvatar({}, null), stage: (await getGrowth()).stage }), owned: ["style_hijab", "skin_2"] };
-  const { user } = await getMe();
+  const { user, ext } = await getMe();
   if (!user) return empty(parseAvatar({}, null));
   const supabase = await createClient();
-  const [p, items, g] = await Promise.all([supabase.from("profiles").select("gender, avatar").eq("id", user.id).maybeSingle(), getAvatarShop(), getGrowth()]);
+  const [p, items, g] = await Promise.all([ext ? { data: { gender: ext.gender, avatar: ext.avatar }, error: null } : supabase.from("profiles").select("gender, avatar").eq("id", user.id).maybeSingle(), getAvatarShop(), getGrowth()]);
   if (p.error) return empty(parseAvatar({}, null));
   const gender = p.data?.gender === "L" || p.data?.gender === "P" ? (p.data.gender as Gender) : null;
   const a = { ...parseAvatar(p.data?.avatar, gender), stage: g.stage };
   return { ...empty(a, true, gender), owned: items.owned };
+});
+
+/** Hanya rupa avatar (tanpa toko dan koleksi, hemat 8 permintaan). Untuk halaman yang sekadar menampilkan avatar. */
+export const getAvatarLook = cache(async (): Promise<AvatarConfig> => {
+  if (isDemoMode) return (await getAvatarState()).avatar;
+  const { ext } = await getMe();
+  if (!ext) return (await getAvatarState()).avatar;
+  const a = parseAvatar(ext.avatar, ext.gender === "L" || ext.gender === "P" ? ext.gender : null);
+  return { ...a, stage: (await getGrowth()).stage };
 });

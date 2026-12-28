@@ -102,7 +102,8 @@ async function getDailyRangeRaw(from: string, to: string): Promise<DailyAction[]
 
 async function getProgressStatsRaw() {
   const today = todayJakarta();
-  const [daily, dreams] = await Promise.all([getDailyRange(todayJakarta(-29), today), getDreams()]);
+  const [range, dreams] = await Promise.all([getDailyRange(todayJakarta(-29), todayJakarta(1)), getDreams()]);
+  const daily = range.filter((a) => a.action_date <= today);
   let dreamActionsDone = 0;
   if (isDemoMode) dreamActionsDone = demoActions.filter((a) => a.done).length;
   else {
