@@ -825,7 +825,7 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Penjualan: selalu lewat `pos_sale` / `shop_order_finish` / `shop_order_settle` (`actions/pos.ts`). Uangnya masuk lewat `shop_money_in`: kantong buku usaha = `fin_book_tx`; kantong pribadi pemilik = `fin_hold_receive` atas nama pemilik. Jangan mencatat uang kasir dari kode aplikasi.
 - Uang laci seharusnya = awal + tunai + masuk - keluar - setor. "Dipakai belanja" jadi pengeluaran buku; "Disetor" dan "Tambah" hanya hitungan laci. Selisih dicatat ke Keuangan hanya bila pemilik menekannya (`shift_settle`).
 - Cap kasir (`shop_order_stamp`) dilewati saat pemilik memulihkan backup (baris lama).
-- Printer: Web Bluetooth (Chrome/Edge Android, Windows, Mac; printer BLE), RawBT untuk Bluetooth lama di Android, iPhone lewat WhatsApp/AirPrint. Belum diuji dengan printer asli. Next SQL = 136.
+- Printer (`lib/bt-printer.ts`, v0.69.3): Web Serial untuk printer Bluetooth klasik yang sudah dipasangkan (Chrome Android 138+, laptop; mis. RPP02N Moka), Web Bluetooth untuk printer BLE, RawBT sebagai cadangan di Android, iPhone lewat WhatsApp/AirPrint. Cara yang berhasil diingat di localStorage `eclub_print_via`. Next SQL = 136.
 
 ## Kasir cepat dan jujur (25 Des 2026, v0.51.0, SQL 136_kasir_jujur)
 - Keputusan Ridha: nama dan nomor HP pelanggan WAJIB; semua transaksi wajib terekam (tidak ada pilihan "jangan catat"); perubahan apa pun harus ACC atasan; "Masuk ke" hanya tampil bila cara bayar sudah punya kantong.

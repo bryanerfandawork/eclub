@@ -5,6 +5,10 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.69.3 - 2026-12-28
+- Cetak nota ke printer Bluetooth klasik yang sudah dipasangkan (RPP02N) lewat Web Serial, Chrome Android 138+ dan laptop (Ridha, tanpa SQL). Jalur BLE memilih saluran cetak yang benar dan mencoba sambung dua kali.
+- Pilihan cara cetak saat pertama kali atau saat gagal; cara yang berhasil diingat. RawBT membuka Play Store bila belum terpasang.
+
 ## 0.69.2 - 2026-12-28
 - Hari ini terbuka lebih cepat: salam, kotak kabar, dan daftar kerja muncul dulu, kartu di bawahnya menyusul sendiri. (Semua, tanpa SQL)
 - Aktivitas, Keuangan, Laporan Keuangan, Home, dan Profil juga lebih cepat dibuka.

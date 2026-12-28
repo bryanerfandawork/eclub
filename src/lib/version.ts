@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.69.2";
+export const APP_VERSION = "0.69.3";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,16 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.69.3",
+    date: "2026-12-28",
+    title: "Printer Bluetooth lebih mudah tersambung",
+    points: [
+      "Printer yang sudah tersambung di Bluetooth HP atau tablet, seperti RPP02N, kini bisa dipilih langsung dari Cetak nota.",
+      "Cara cetak yang berhasil diingat, jadi berikutnya cukup satu ketukan.",
+      "Kalau gagal, langsung muncul pilihan cara lain.",
+    ],
+  },
   {
     version: "0.69.2",
     date: "2026-12-28",
