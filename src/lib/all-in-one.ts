@@ -111,7 +111,7 @@ export const ALL_IN_ONE: AioGroup[] = [
     replaces: "Aplikasi kasir, stok, produksi, toko online, gaji & konsultan usaha",
     items: [
       { name: "Produk lengkap ukuran, warna & rasa, unggah banyak sekaligus", tier: "Plus" },
-      { name: "Paket hemat (bundling), stok ikut isinya", tier: "Plus" },
+      { name: "Paket hemat (bundling), pembeli pilih ukurannya", tier: "Plus" },
       { name: "Saran paket hemat AI dari penjualan", tier: "Pro AI", ai: true },
       { name: "Nama & deskripsi produk ditulis AI dari foto", tier: "Pro AI", ai: true },
       { name: "Kasir di HP: semua cara bayar, nota WA & printer Bluetooth", tier: "Plus" },

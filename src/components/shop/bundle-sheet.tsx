@@ -14,9 +14,17 @@ import { SectionPicker } from "@/components/shop/section-picker";
 import { useActionState } from "@/lib/action-state";
 import { MAX_BUNDLE, bundleMath, type BundleIdea, type BundleItem } from "@/lib/bundles";
 import { qtyLabel, type ShopProduct } from "@/lib/shop";
+import { fromPrice } from "@/lib/variants";
 import { BackLayer } from "@/lib/back-layer";
 
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
+
+/** "Rp50.000 · 5 ukuran · stok 12" */
+const about = (p: ShopProduct) => {
+  const kids = p.has_variants ? (p.variants ?? []).filter((v) => v.variant_on !== false) : [p];
+  const tracked = kids.length > 0 && kids.every((v) => v.track_stock);
+  return `${fromPrice(p)}${rp(p.price)}${p.has_variants ? ` · ${kids.length} ${(p.options?.length === 1 ? p.options[0].name : "varian").toLowerCase()}` : ""}${tracked ? ` · stok ${qtyLabel(kids.reduce((n, v) => n + Math.max(0, Number(v.stock ?? 0)), 0))}` : ""}`;
+};
 
 function Box({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
@@ -41,22 +49,23 @@ export function BundleSample() {
       <div className="mt-2 flex gap-3">
         <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-3xl" aria-hidden>🎁</span>
         <div className="min-w-0 flex-1 text-sm">
-          <b className="text-heading">Paket Ngopi Berdua</b>
-          <p><b className="text-brand">Rp50.000</b> <s className="text-xs text-muted">Rp58.000</s> <span className="rounded-full bg-success/10 px-1.5 py-0.5 text-[11px] font-bold text-success">Hemat Rp8.000</span></p>
-          <p className="mt-1 text-xs text-muted">Isi: 2x Kopi susu (stok 10), 1x Roti bakar (stok 4)</p>
-          <p className="mt-2 rounded-xl bg-paper p-2 text-xs text-heading">Bisa dijual <b>4 paket</b>. Terjual 1 paket, kopi berkurang 2 dan roti berkurang 1. Sisa paket ikut berubah sendiri.</p>
+          <b className="text-heading">Paket Santai</b>
+          <p><b className="text-brand">Rp92.000</b> <s className="text-xs text-muted">Rp100.000</s> <span className="rounded-full bg-success/10 px-1.5 py-0.5 text-[11px] font-bold text-success">Hemat Rp8.000</span></p>
+          <p className="mt-1 text-xs text-muted">Isi: 1x Kaos polos (S, M, L), 1x Topi (stok 4)</p>
+          <p className="mt-2 rounded-xl bg-paper p-2 text-xs text-heading">Pembeli memilih ukuran kaosnya sendiri. Terjual 1 paket ukuran M, stok kaos M berkurang 1 dan topi berkurang 1.</p>
         </div>
       </div>
     </div>
   );
 }
 
-/** Buat atau ubah paket. goods = semua barang yang bisa dijual (tiap varian satu barang), termasuk yang disembunyikan. */
+/** Buat atau ubah paket. goods = semua produk selain paket, termasuk yang disembunyikan. Produk bervarian membawa variants-nya; ukurannya dipilih saat paket dijual (SQL 155). */
 export function BundleSheet({ bundle, goods, sections, ai, plus, onClose }: { bundle: ShopProduct | null; goods: ShopProduct[]; sections: { name: string; count: number }[]; ai: AiState; plus: boolean; onClose: () => void }) {
   const [state, action] = useActionState(saveBundle, undefined);
-  const find = (id: string) => goods.find((p) => p.id === id);
-  const [items, setItems] = useState<BundleItem[]>(() => (bundle?.bundle ?? []).filter((b) => goods.some((p) => p.id === b.id)).map((b) => ({ id: b.id, qty: Number(b.qty) })));
-  const gone = (bundle?.bundle?.length ?? 0) - (bundle?.bundle ?? []).filter((b) => goods.some((p) => p.id === b.id)).length;
+  const find = (id: string) => goods.find((p) => p.id === id) ?? goods.flatMap((p) => p.variants ?? []).find((v) => v.id === id);
+  const parentOf = (id: string) => goods.find((p) => p.has_variants && (p.id === id || p.variants?.some((v) => v.id === id)));
+  const [items, setItems] = useState<BundleItem[]>(() => (bundle?.bundle ?? []).filter((b) => find(b.id)).map((b) => ({ id: b.id, qty: Number(b.qty) })));
+  const gone = (bundle?.bundle?.length ?? 0) - (bundle?.bundle ?? []).filter((b) => find(b.id)).length;
   const [q, setQ] = useState("");
   const [name, setName] = useState(bundle?.name ?? "");
   const [price, setPrice] = useState(bundle?.price ?? 0);
@@ -65,7 +74,7 @@ export function BundleSheet({ bundle, goods, sections, ai, plus, onClose }: { bu
   const m = bundleMath(items, find);
   const count = items.reduce((n, x) => n + x.qty, 0);
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const found = goods.filter((p) => !items.some((x) => x.id === p.id) && words.every((w) => p.name.toLowerCase().includes(w) || (p.sku ?? "").toLowerCase().includes(w)));
+  const found = goods.filter((p) => !items.some((x) => x.id === p.id || p.variants?.some((v) => v.id === x.id)) && words.every((w) => [p, ...(p.variants ?? [])].some((y) => y.name.toLowerCase().includes(w) || (y.sku ?? "").toLowerCase().includes(w))));
   const setQty = (id: string, qty: number) => setItems((l) => (qty <= 0 ? l.filter((x) => x.id !== id) : l.map((x) => (x.id === id ? { ...x, qty: Math.min(999, qty) } : x))));
   const profit = price - m.cost;
   useEffect(() => {
@@ -100,12 +109,20 @@ export function BundleSheet({ bundle, goods, sections, ai, plus, onClose }: { bu
             <ul className="mb-2 divide-y divide-line overflow-hidden rounded-2xl border border-gold/50 bg-gold-soft/30">
               {items.map((x) => {
                 const p = find(x.id)!;
+                const par = parentOf(x.id);
+                const sizes = (par?.variants ?? []).filter((v) => v.variant_on !== false || v.id === x.id);
                 return (
-                  <li key={x.id} className="flex items-center gap-2 px-3 py-2">
-                    <span className="min-w-0 flex-1"><span className="line-clamp-2 text-sm font-semibold text-heading">{p.name}</span><span className="text-xs text-muted">{rp(p.price)}{p.track_stock ? ` · stok ${qtyLabel(Number(p.stock ?? 0))}` : ""}</span></span>
+                  <li key={x.id} className="flex flex-wrap items-center gap-2 px-3 py-2">
+                    <span className="min-w-0 flex-1"><span className="line-clamp-2 text-sm font-semibold text-heading">{p.name}</span><span className="text-xs text-muted">{about(p)}</span></span>
                     <button type="button" aria-label={`Kurangi ${p.name}`} onClick={() => setQty(x.id, x.qty - 1)} className="grid h-10 w-10 place-items-center rounded-full bg-white">{x.qty <= 1 ? <Trash2 className="h-4 w-4 text-danger" /> : <Minus className="h-4 w-4" />}</button>
                     <b className="w-7 text-center text-sm">{qtyLabel(x.qty)}</b>
                     <button type="button" aria-label={`Tambah ${p.name}`} onClick={() => setQty(x.id, x.qty + 1)} className="grid h-10 w-10 place-items-center rounded-full bg-brand text-white"><Plus className="h-4 w-4" /></button>
+                    {par && (
+                      <select value={x.id} aria-label={`Ukuran ${par.name}`} onChange={(e) => setItems((l) => l.map((y) => (y.id === x.id ? { ...y, id: e.target.value } : y)))} className="input min-h-10 basis-full bg-white py-1.5 text-sm">
+                        <option value={par.id}>Pembeli memilih {(par.options?.[0]?.name ?? "varian").toLowerCase()}</option>
+                        {sizes.map((v) => <option key={v.id} value={v.id} disabled={v.id !== x.id && items.some((y) => y.id === v.id)}>Selalu {(v.variant_values ?? []).join(" / ") || v.name}</option>)}
+                      </select>
+                    )}
                   </li>
                 );
               })}
@@ -115,14 +132,14 @@ export function BundleSheet({ bundle, goods, sections, ai, plus, onClose }: { bu
             <div className="overflow-hidden rounded-2xl border border-line">
               <div className="relative border-b border-line">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-                <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} placeholder="Cari produk atau ukurannya" aria-label="Cari isi paket" className="min-h-11 w-full bg-transparent pl-9 pr-3 text-sm outline-none" />
+                <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} placeholder="Cari produk" aria-label="Cari isi paket" className="min-h-11 w-full bg-transparent pl-9 pr-3 text-sm outline-none" />
               </div>
               <ul className="max-h-52 divide-y divide-line overflow-y-auto">
                 {found.slice(0, 40).map((p) => (
                   <li key={p.id}>
                     <button type="button" onClick={() => { setItems((l) => [...l, { id: p.id, qty: 1 }]); setQ(""); }} className="flex min-h-11 w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-paper">
                       <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-paper text-sm font-bold text-muted">{p.photos[0] ? <img src={p.photos[0]} alt="" className="h-full w-full object-cover" /> : p.name.slice(0, 1).toUpperCase()}</span>
-                      <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-heading">{p.name}</span><span className="text-xs text-muted">{rp(p.price)}{p.track_stock ? ` · stok ${qtyLabel(Number(p.stock ?? 0))}` : ""}</span></span>
+                      <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-heading">{p.name}</span><span className="text-xs text-muted">{about(p)}</span></span>
                       <Plus className="h-4 w-4 text-brand" />
                     </button>
                   </li>
@@ -137,7 +154,7 @@ export function BundleSheet({ bundle, goods, sections, ai, plus, onClose }: { bu
         {count > 1 && (
           <p className="rounded-xl bg-paper p-3 text-sm text-heading">
             {m.stock === null ? "Stok isinya belum dipantau, jadi paket bisa dijual tanpa batas." : <>Bisa dijual <b>{qtyLabel(m.stock)} paket</b>{m.limit ? `, mengikuti stok ${m.limit}` : ""}.</>}
-            <span className="block text-xs text-muted">Stok paket dihitung dari isinya. Setiap paket terjual, stok tiap isinya berkurang sendiri.</span>
+            <span className="block text-xs text-muted">Stok paket dihitung dari isinya. {items.some((x) => find(x.id)?.has_variants) ? "Pembeli atau kasir memilih ukurannya saat paket dijual, dan stok ukuran itu yang berkurang." : "Setiap paket terjual, stok tiap isinya berkurang sendiri."}</span>
           </p>
         )}
 

@@ -13,6 +13,7 @@ import { getOrderTasks } from "@/lib/order-task-server";
 import { aiConfigured } from "@/lib/ai";
 import { getLimit } from "@/lib/plans";
 import { deleteOrder, setOrderStatus } from "@/app/actions/shop";
+import { needsPick } from "@/lib/bundles";
 import { OrderEditor } from "./order-editor";
 import { ChangeOrder, RequestCard } from "@/components/shop/order-change";
 import { getMe } from "@/lib/me";
@@ -95,7 +96,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
               </ul>
             )}
           </section>
-          <OrderEditor order={order} products={products.map((p) => ({ id: p.id, name: p.name, price: p.price }))} locked={done} notes={!!tasks} />
+          <OrderEditor order={order} products={products.map((p) => ({ id: p.id, name: p.name, price: p.price, ...(needsPick(p) ? { parts: p.parts } : {}) }))} locked={done} notes={!!tasks} />
         </div>
         <div className="space-y-5">
           {!done && order.status !== "cancel" && (

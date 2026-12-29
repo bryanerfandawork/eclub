@@ -5,6 +5,11 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.72.0 - 2026-12-29
+- Isi paket boleh produk bervarian. Ukuran atau variannya dipilih saat paket dijual, di etalase, Kasir, dan Pesanan (Ridha). Stok ukuran yang dipilih yang berkurang. SQL 155_paket_pilih_ukuran.
+- Paket lama yang berisi ukuran tertentu tetap berjalan, dan ukuran tetap masih bisa dipilih lewat "Selalu M".
+- Pembagian tetap: Gratis melihat contoh, Plus membuat paket, Pro AI mendapat saran paket (sekarang per produk).
+
 ## 0.71.0 - 2026-12-29
 - Karyawan yang memegang Kasir dan tugas Aktivitas cukup menekan Mulai shift satu kali. Pemilik menyalakannya di Bisnisku › Shift.
 - Laporan shift memuat penjualan dan tugas dalam satu halaman, termasuk tugas yang masih menunggu ACC.

@@ -8,7 +8,7 @@ import { askChange, decideChange } from "@/app/actions/pos";
 import { MoneyInput } from "@/components/money-input";
 import { PayFields, type PayDraft, type PayValue } from "@/components/shop/pay-fields";
 import { toast } from "@/components/toast";
-import { ITEM_NOTE_MAX, qtyLabel, type OrderItem } from "@/lib/shop";
+import { ITEM_NOTE_MAX, partsText, qtyLabel, type OrderItem } from "@/lib/shop";
 import type { PayMethod } from "@/lib/shift";
 import type { OrderRequest, OrderSnap } from "@/lib/shift-server";
 
@@ -34,7 +34,7 @@ export function ChangeOrder({ id, items: start0, extra: extra0, pct, pays, metho
   const send = () =>
     start(async () => {
       setErr("");
-      const r = await askChange(id, { kind: kind!, reason, items: items.map((i) => ({ id: i.id || null, name: i.name, price: i.price, qty: i.qty, note: i.note })), extra, pays: total > 0 ? pay?.pays ?? [] : [] });
+      const r = await askChange(id, { kind: kind!, reason, items: items.map((i) => ({ id: i.id || null, name: i.name, price: i.price, qty: i.qty, note: i.note, pick: i.parts })), extra, pays: total > 0 ? pay?.pays ?? [] : [] });
       if (r.error) return setErr(r.error);
       toast(r.status === "approved" ? "Sudah dibetulkan. Stok dan uangnya ikut berubah ✓" : "Terkirim. Menunggu ACC atasan ✓");
       setKind(null);
@@ -59,7 +59,7 @@ export function ChangeOrder({ id, items: start0, extra: extra0, pct, pays, metho
             {items.map((i, k) => (
               <li key={k} className="space-y-1.5 p-2.5">
                 <div className="flex items-center gap-2">
-                  <span className="min-w-0 flex-1 truncate text-sm font-semibold text-heading">{i.name}</span>
+                  <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-heading">{i.name}</span>{!!i.parts?.length && <span className="block text-[11px] text-muted">Isi: {partsText(i.parts)}</span>}</span>
                   <button type="button" aria-label={`Kurangi ${i.name}`} onClick={() => (i.qty <= 1 ? items.length > 1 && setItems((l) => l.filter((_, n) => n !== k)) : set(k, { qty: i.qty - 1 }))} className="grid h-8 w-8 place-items-center rounded-lg bg-paper">{i.qty <= 1 ? <Trash2 className="h-3.5 w-3.5 text-danger" /> : <Minus className="h-3.5 w-3.5" />}</button>
                   <b className="w-7 text-center text-sm">{qtyLabel(i.qty)}</b>
                   <button type="button" aria-label={`Tambah ${i.name}`} onClick={() => set(k, { qty: i.qty + 1 })} className="grid h-8 w-8 place-items-center rounded-lg bg-paper"><Plus className="h-3.5 w-3.5" /></button>

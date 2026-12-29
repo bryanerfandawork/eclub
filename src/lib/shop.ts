@@ -86,14 +86,15 @@ export type ShopProduct = {
   order_max?: number;
   /** Diisi oleh groupProducts (lib/variants.ts), bukan kolom database. */
   variants?: ShopProduct[];
-  /** SQL 143: paket. Isinya id produk atau varian. Stok, modal, dan harga normal paket dihitung dari isi (lib/bundles.ts), tidak pernah disimpan. */
+  /** SQL 143: paket. Isinya id produk, varian, atau produk induk bervarian (ukurannya dipilih saat dijual, SQL 155). Stok, modal, dan harga normal paket dihitung dari isi (lib/bundles.ts), tidak pernah disimpan. */
   bundle?: { id: string; qty: number }[];
   /** Isi paket beserta namanya. Halaman umum menerimanya dari view shop_products_public. */
   parts?: BundlePart[];
 };
-export type BundlePart = { id: string; name: string; qty: number };
+export type BundlePart = { id: string; name: string; qty: number; /** Di pesanan: produk induk dari ukuran yang dipilih (SQL 155). */ of?: string; /** Di daftar produk: isi ini bervarian, ukurannya dipilih saat paket dijual. */ options?: { name: string; values: string[] }[]; choices?: BundleChoice[] };
+export type BundleChoice = { id: string; name: string; variant_values: string[]; track_stock: boolean; stock: number };
 
-export type OrderItem = { id: string; name: string; price: number; qty: number; cost?: number; /** Catatan pembeli untuk barang ini, mis. nama & nomor jersey. Satu baris = satu barang (SQL 144). */ note?: string; /** Isi paket saat dipesan (SQL 143), diisi database. */ parts?: BundlePart[] };
+export type OrderItem = { id: string; name: string; price: number; qty: number; cost?: number; /** Catatan pembeli untuk barang ini, mis. nama & nomor jersey. Satu baris = satu barang (SQL 144). */ note?: string; /** Isi paket saat dipesan (SQL 143), diisi database. */ parts?: BundlePart[]; /** Ukuran yang dipilih untuk isi paket (SQL 155). Hanya dikirim, tidak disimpan. */ pick?: { id: string; qty: number }[] };
 export type OrderStatus = "new" | "process" | "sent" | "done" | "cancel";
 
 export type ShopOrder = {
