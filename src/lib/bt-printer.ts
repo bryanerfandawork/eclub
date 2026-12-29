@@ -119,7 +119,8 @@ export async function serialPrint(data: Uint8Array): Promise<void> {
   try {
     const w = port.writable!.getWriter();
     try {
-      for (let i = 0; i < data.length; i += 256) await limit(w.write(data.slice(i, i + 256)), 10000);
+      // Potongan besar: kalau kiriman tersendat, gambar logo jadi bergaris.
+      for (let i = 0; i < data.length; i += 1024) await limit(w.write(data.slice(i, i + 1024)), 10000);
     } finally {
       w.releaseLock();
     }

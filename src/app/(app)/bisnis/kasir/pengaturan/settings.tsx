@@ -5,11 +5,9 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2, Plus } from "lucide-react";
-import { ReceiptActions, ReceiptPreview } from "@/components/shop/receipt-actions";
 import { toast } from "@/components/toast";
 import { saveMethod, savePosSettings } from "@/app/actions/pos";
-import { PAY_KINDS, payEmoji, type PayMethod, type PosSettings } from "@/lib/shift";
-import type { ReceiptData } from "@/lib/receipt";
+import { PAY_KINDS, payEmoji, type PayMethod } from "@/lib/shift";
 
 type Pocket = { id: string; label: string };
 type Draft = { id: string | null; name: string; kind: string; pocket: string; info: string };
@@ -60,30 +58,12 @@ export function MethodList({ methods, pockets, main }: { methods: PayMethod[]; p
   );
 }
 
-export function PosSettingsForm({ pos, shop }: { pos: PosSettings; shop: { name: string; logo: string | null; address: string | null; wa: string | null } }) {
-  const [v, setV] = useState<Required<PosSettings>>({ require_shift: pos.require_shift !== false, paper: pos.paper === 80 ? 80 : 58, footer: pos.footer ?? "", info: pos.info ?? "", logo: pos.logo !== false });
-  const [err, setErr] = useState("");
+export function ShiftRule({ on }: { on: boolean }) {
+  const [v, setV] = useState(on);
   const [busy, start] = useTransition();
-  const sample: ReceiptData = { shop: shop.name, logo: v.logo ? shop.logo : null, address: shop.address, shopWa: shop.wa, info: v.info, code: "CONTOH", at: "25 Des 2026 10.30 WIB", cashier: "Sari", buyer: "Ibu Ani", items: [{ name: "Kopi susu", price: 15000, qty: 2 }], subtotal: 30000, memberDisc: 0, extra: 0, total: 30000, pays: [{ name: "Tunai", kind: "cash", amount: 30000 }], given: 50000, footer: v.footer };
   return (
-    <section className="card space-y-4 p-5">
-      <h2 className="font-bold text-heading">Nota & shift</h2>
-      <label className="flex items-start gap-3 text-sm"><input type="checkbox" checked={v.require_shift} onChange={(e) => setV({ ...v, require_shift: e.target.checked })} className="mt-0.5 h-5 w-5" /><span><b className="text-heading">Tim harus mulai shift sebelum berjualan</b><span className="block text-xs text-muted">Supaya jelas siapa kasirnya dan uang lacinya bisa dicocokkan. Anda sebagai pemilik boleh langsung berjualan.</span></span></label>
-      <div>
-        <p className="label">Lebar kertas printer</p>
-        <div className="grid grid-cols-2 gap-1 rounded-2xl bg-paper p-1">{([58, 80] as const).map((p) => <button key={p} type="button" onClick={() => setV({ ...v, paper: p })} className={`rounded-xl py-2 text-sm font-semibold ${v.paper === p ? "bg-white text-heading shadow-soft" : "text-muted"}`}>{p} mm</button>)}</div>
-      </div>
-      <label className="flex items-start gap-3 text-sm"><input type="checkbox" checked={v.logo && !!shop.logo} disabled={!shop.logo} onChange={(e) => setV({ ...v, logo: e.target.checked })} className="mt-0.5 h-5 w-5" /><span><b className="text-heading">Tampilkan logo di nota</b><span className="block text-xs text-muted">{shop.logo ? "Ikut di gambar nota dan cetakan." : <>Belum ada logo. <Link href="/bisnis/toko" className="font-semibold text-brand">Pasang di Pengaturan toko</Link></>}</span></span></label>
-      <label className="block text-xs text-muted">Ucapan terima kasih<input value={v.footer} onChange={(e) => setV({ ...v, footer: e.target.value })} maxLength={160} className="input" placeholder={`Terima kasih sudah belanja di ${shop.name}!`} /></label>
-      <label className="block text-xs text-muted">Info tambahan di nota (opsional)<input value={v.info} onChange={(e) => setV({ ...v, info: e.target.value })} maxLength={160} className="input" placeholder="mis. IG @tokosaya. Tukar barang maksimal 3 hari." /></label>
-      {err && <p className="text-sm font-semibold text-danger">{err}</p>}
-      <button type="button" disabled={busy} onClick={() => start(async () => { setErr(""); const r = await savePosSettings(v); if (r.error) return setErr(r.error); toast("Tersimpan ✓"); })} className="btn-primary w-full">{busy && <Loader2 className="h-4 w-4 animate-spin" />} Simpan</button>
-      <div className="space-y-3 border-t border-line pt-4">
-        <h3 className="text-sm font-bold text-heading">Coba cetak</h3>
-        <ReceiptPreview data={sample} />
-        <ReceiptActions data={sample} paper={v.paper} />
-        <p className="text-xs text-muted">Sambungkan dulu printernya di Bluetooth HP atau tablet, lalu tekan Cetak nota dan pilih Printer yang sudah tersambung. Pakai Chrome versi terbaru di Android atau laptop. Di iPhone belum bisa langsung, jadi kirim nota lewat WhatsApp.</p>
-      </div>
+    <section className="card p-5">
+      <label className="flex items-start gap-3 text-sm"><input type="checkbox" checked={v} disabled={busy} onChange={(e) => { const x = e.target.checked; setV(x); start(async () => { const r = await savePosSettings({ require_shift: x }); if (r.error) { setV(!x); toast(r.error); } else toast("Tersimpan ✓"); }); }} className="mt-0.5 h-5 w-5" /><span><b className="text-heading">Tim harus mulai shift sebelum berjualan</b><span className="block text-xs text-muted">Supaya jelas siapa kasirnya dan uang lacinya bisa dicocokkan. Anda sebagai pemilik boleh langsung berjualan.</span></span></label>
     </section>
   );
 }

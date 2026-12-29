@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.69.4";
+export const APP_VERSION = "0.70.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,16 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.70.0",
+    date: "2026-12-29",
+    title: "Nota lebih rapi dan bisa diatur",
+    points: [
+      "Desain nota bisa diatur di Kasir › Cara bayar & nota: gaya, ukuran logo, nama, slogan, alamat, ucapan, dan apa saja yang ditampilkan.",
+      "Contoh hasil cetak dan gambar WhatsApp langsung berubah saat diatur.",
+      "Nota cetak lebih rapi: logo tanpa latar hitam, nama toko tidak terpotong, tulisan sejajar.",
+    ],
+  },
   {
     version: "0.69.4",
     date: "2026-12-28",

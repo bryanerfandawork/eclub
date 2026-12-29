@@ -971,3 +971,8 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Next SQL = 154.
 - SQL 152 dan 153 sudah dijalankan Ridha (29 Des 2026).
 - 29 Des 2026: Vercel sempat menahan akun ("Account is blocked"), jadi merge PR 264 tidak ikut dibangun. Kalau fitur yang sudah di-merge tidak muncul, cek dulu status Vercel di commit merge-nya sebelum mencari bug.
+
+## Desain nota (29 Des 2026, v0.70.0, tanpa SQL)
+- Semua pilihan di `shops.pos` (tipe `NotaStyle`, `lib/shift.ts`), diubah lewat `savePosSettings` yang hanya mengganti isian yang dikirim. Form: `kasir/pengaturan/nota.tsx`.
+- `receiptLines` = isi cetak thermal, `drawThermal` = tiruannya di layar, `drawReceipt` = gambar WhatsApp. Kalau menambah pilihan, ubah ketiganya.
+- `logoBits` membuang warna latar yang rata, karena bidang hitam besar di RPP02N keluar bergaris. "powered by eclub.co.id" selalu tampil dan tidak bisa dimatikan (permintaan Ridha).

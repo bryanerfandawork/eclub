@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { Bluetooth, ImageIcon, Loader2, Printer, Send } from "lucide-react";
 import { toast } from "@/components/toast";
 import { btConnect, btError, btName, btPrint, btSupported, isAndroid, isIos, rawbtPrint, serialPick, serialPrint, serialReady, serialSupported } from "@/lib/bt-printer";
-import { drawReceipt, loadLogo, logoRaster } from "@/lib/receipt-image";
+import { drawReceipt, drawThermal, loadLogo, logoBits, logoRaster } from "@/lib/receipt-image";
 import { escpos, receiptLines, receiptPlain, receiptWa, type Paper, type ReceiptData } from "@/lib/receipt";
 
 const AUTO = "eclub_print_auto";
@@ -33,7 +33,7 @@ const saveFlag = (k: string, on: boolean) => {
   } catch {}
 };
 
-type Shot = { url: string; blob: Blob | null; raster: number[] };
+type Shot = { url: string; blob: Blob | null; raster: number[]; /** Tiruan hasil cetak thermal. */ paper: string };
 /** Gambar nota berlogo + logo versi printer. null = masih disiapkan. */
 function useShot(data: ReceiptData, paper: Paper) {
   const [shot, setShot] = useState<Shot | null>(null);
@@ -47,7 +47,8 @@ function useShot(data: ReceiptData, paper: Paper) {
       try {
         const c = drawReceipt(data, logo);
         const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, "image/png"));
-        const s = { url: c.toDataURL("image/png"), blob, raster: logo ? logoRaster(logo, paper) : [] };
+        const bits = logo ? logoBits(logo, paper, data.look) : null;
+        const s = { url: c.toDataURL("image/png"), blob, raster: bits ? logoRaster(bits) : [], paper: drawThermal(receiptLines(data, paper), bits, paper).toDataURL("image/png") };
         if (live) setShot(s);
         return s;
       } catch {
@@ -198,9 +199,9 @@ function PrintSheet({ text, image, paper }: { text: string; image?: string; pape
   );
 }
 
-/** Pratinjau nota, sama persis dengan gambar yang dikirim dan dicetak. */
-export function ReceiptPreview({ data }: { data: ReceiptData }) {
-  const { shot } = useShot(data, 58);
+/** Pratinjau nota: gambar untuk WhatsApp, atau (thermal) tiruan hasil printer Bluetooth. */
+export function ReceiptPreview({ data, paper = 58, thermal = false }: { data: ReceiptData; paper?: Paper; thermal?: boolean }) {
+  const { shot } = useShot(data, paper);
   if (!shot) return <p className="py-6 text-center text-xs text-muted"><Loader2 className="mx-auto h-4 w-4 animate-spin" /></p>;
-  return <img src={shot.url} alt={receiptPlain(data, 58)} className="mx-auto w-full max-w-xs rounded-xl border border-line shadow-soft" />;
+  return <img src={thermal ? shot.paper : shot.url} alt={receiptPlain(data, paper)} className="mx-auto w-full max-w-xs rounded-xl border border-line shadow-soft" />;
 }

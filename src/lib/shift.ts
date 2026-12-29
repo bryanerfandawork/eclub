@@ -2,7 +2,26 @@ export type ShiftPlan = { id: string; name: string; start_time: string; end_time
 export type RosterRow = { plan_id: string; day: string; user_id: string; duty: string | null; name: string };
 export type PayMethod = { id: string; name: string; kind: PayKind; pocket_id: string | null; info: string | null; active: boolean; sort: number };
 export type PayKind = "cash" | "qris" | "transfer" | "ewallet" | "card" | "other";
-export type PosSettings = { require_shift?: boolean; paper?: 58 | 80; footer?: string; info?: string; logo?: boolean };
+/** Desain dan tulisan nota, diatur pemilik. Kosong = bawaan. */
+export type NotaStyle = {
+  footer?: string;
+  info?: string;
+  logo?: boolean;
+  logo_size?: "s" | "m" | "l";
+  /** clean = latar logo dihapus saat dicetak; full = dicetak apa adanya. */
+  logo_look?: "clean" | "full";
+  style?: "rapi" | "tegas" | "polos";
+  name_size?: "l" | "m";
+  /** Nama, slogan, dan alamat khusus nota. */
+  name?: string;
+  tagline?: string;
+  address?: string;
+  show_address?: boolean;
+  show_wa?: boolean;
+  show_cashier?: boolean;
+  show_buyer?: boolean;
+};
+export type PosSettings = NotaStyle & { require_shift?: boolean; paper?: 58 | 80 };
 export type ShiftStats = {
   orders: number;
   sales: number;

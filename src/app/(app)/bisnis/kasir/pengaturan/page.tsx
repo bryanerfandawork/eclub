@@ -10,7 +10,8 @@ import { Unrecorded } from "@/components/shop/unrecorded";
 import { getPayMethods, getUnrecorded } from "@/lib/shift-server";
 import { shopOptions } from "@/lib/shop-options";
 import { getMyShop } from "@/lib/shop-server";
-import { MethodList, PosSettingsForm } from "./settings";
+import { NotaForm } from "./nota";
+import { MethodList, ShiftRule } from "./settings";
 
 export const metadata = { title: "Pengaturan Kasir" };
 
@@ -25,12 +26,13 @@ export default async function PengaturanKasirPage() {
   return (
     <>
       <Link href="/bisnis/kasir" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-heading"><ArrowLeft className="h-4 w-4" /> Kasir</Link>
-      <PageHeader eyebrow={shop.name} title="Pengaturan Kasir" desc="Atur cara bayar dan ke kantong mana uangnya masuk. Setelah itu kasir tinggal memilih." />
+      <PageHeader eyebrow={shop.name} title="Pengaturan Kasir" desc="Atur cara bayar, kantong uangnya, dan desain nota Anda." />
       <Unrecorded data={unrecorded} setup />
       <div className="grid gap-5 lg:grid-cols-2">
         <MethodList methods={methods} pockets={opts.pockets} main={opts.pockets.find((p) => p.id === shop.pocket_id)?.label ?? null} />
-        <PosSettingsForm pos={shop.pos ?? {}} shop={{ name: shop.name, logo: shop.logo_url, address: shop.address, wa: shop.whatsapp }} />
+        <ShiftRule on={shop.pos?.require_shift !== false} />
       </div>
+      <NotaForm pos={shop.pos ?? {}} shop={{ name: shop.name, logo: shop.logo_url, address: shop.address, wa: shop.whatsapp }} />
     </>
   );
 }

@@ -1,3 +1,4 @@
+import type { PosSettings } from "./shift";
 /** Etalase Bisnis (SQL 056): tipe & fungsi bantu yang dipakai di server maupun browser. */
 
 export type ShopLinks = { instagram?: string; tiktok?: string; shopee?: string; tokopedia?: string; website?: string; facebook?: string; youtube?: string; x?: string };
@@ -44,7 +45,7 @@ export type Shop = {
   /** SQL 133: profil lengkap (baca lewat normProfile di shop-profile.ts). */
   profile?: unknown;
   /** SQL 135: pengaturan Kasir. */
-  pos?: { require_shift?: boolean; paper?: 58 | 80; footer?: string; info?: string; logo?: boolean };
+  pos?: PosSettings;
 };
 
 export type ShopProduct = {
