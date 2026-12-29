@@ -6,13 +6,14 @@ import { useRouter } from "next/navigation";
 import { CheckCircle2, Clock, Loader2, LogOut, Play, Wallet, X } from "lucide-react";
 import { MoneyInput } from "@/components/money-input";
 import { toast } from "@/components/toast";
+import { sambungShift } from "@/lib/shift-bridge";
 import { endShift, moveCash, startShift } from "@/app/actions/shift";
 import { CASH_LABEL, clockAt, diffText, diffTone, durText, payEmoji, type MyShiftShop, type Shift, type ShiftStats } from "@/lib/shift";
 
 const rp = (n: number) => (n < 0 ? "-" : "") + "Rp" + Math.abs(Math.round(n)).toLocaleString("id-ID");
 
 /** Tombol Mulai shift. Kasir mengisi uang di laci, yang lain cukup satu ketukan. */
-export function StartShift({ shop, planId, label, compact }: { shop: Pick<MyShiftShop, "id" | "name" | "kasir" | "last_cash">; planId: string | null; label: string; compact?: boolean }) {
+export function StartShift({ shop, planId, label, compact, onDone }: { shop: Pick<MyShiftShop, "id" | "name" | "kasir" | "last_cash">; planId: string | null; label: string; compact?: boolean; onDone?: () => void }) {
   const [open, setOpen] = useState(false);
   const [cash, setCash] = useState(shop.last_cash ?? 0);
   const [err, setErr] = useState("");
@@ -23,18 +24,20 @@ export function StartShift({ shop, planId, label, compact }: { shop: Pick<MyShif
       const r = await startShift(shop.id, planId, opening);
       if (r.error) return setErr(r.error);
       toast("Shift dimulai. Semangat! 💪");
+      onDone?.();
+      sambungShift("shift-mulai", shop.id);
       router.refresh();
     });
   if (open)
     return (
       <div className="w-full space-y-2 rounded-2xl bg-paper p-3 text-left">
         <p className="text-sm font-bold text-heading">Berapa uang di laci sekarang?</p>
-        <MoneyInput name="opening" defaultValue={cash} onValue={setCash} placeholder="Uang kembalian awal" />
-        <p className="text-xs text-muted">Hitung uang fisiknya. {shop.last_cash != null ? `Shift sebelumnya menutup dengan ${rp(shop.last_cash)}.` : "Nanti dicocokkan saat shift selesai."}</p>
+        <MoneyInput zero name="opening" defaultValue={cash} onValue={setCash} placeholder="Uang kembalian awal" />
+        <p className="text-xs text-muted">{cash === 0 ? "Rp0 berarti Anda mulai tanpa uang laci. " : "Hitung uang fisiknya. "}{shop.last_cash != null ? `Shift sebelumnya menutup dengan ${rp(shop.last_cash)}.` : "Nanti dicocokkan saat shift selesai."}</p>
         {err && <p className="text-sm font-semibold text-danger">{err}</p>}
         <div className="flex flex-wrap gap-2">
-          <button type="button" disabled={busy} onClick={() => go(cash)} className="btn-start flex-1">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />} Mulai</button>
-          <button type="button" disabled={busy} onClick={() => go(null)} className="btn-ghost">Saya tidak pegang laci</button>
+          <button type="button" disabled={busy} onClick={() => go(cash || null)} className="btn-start flex-1">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />} {cash === 0 ? "Mulai tanpa uang laci" : "Mulai"}</button>
+          {cash > 0 && <button type="button" disabled={busy} onClick={() => go(null)} className="btn-ghost">Saya tidak pegang laci</button>}
         </div>
       </div>
     );
@@ -49,8 +52,8 @@ export function StartShift({ shop, planId, label, compact }: { shop: Pick<MyShif
 }
 
 /** Shift yang sedang berjalan: rincian langsung, uang laci, dan tombol Selesai. */
-export function RunningShift({ shift, shopName, stats, tz, cash }: { shift: Shift; shopName: string; stats: ShiftStats; tz: string; cash: { id: string; kind: "in" | "out" | "drop"; amount: number; note: string }[] }) {
-  const [view, setView] = useState<"cash" | "end" | null>(null);
+export function RunningShift({ shift, shopName, stats, tz, cash, kasir, ending }: { kasir?: boolean; /** Langsung buka isian Selesai shift. */ ending?: boolean; shift: Shift; shopName: string; stats: ShiftStats; tz: string; cash: { id: string; kind: "in" | "out" | "drop"; amount: number; note: string }[] }) {
+  const [view, setView] = useState<"cash" | "end" | null>(ending ? "end" : null);
   const [kind, setKind] = useState<"in" | "out" | "drop">("out");
   const [amount, setAmount] = useState(0);
   const [note, setNote] = useState("");
@@ -59,6 +62,9 @@ export function RunningShift({ shift, shopName, stats, tz, cash }: { shift: Shif
   const [busy, start] = useTransition();
   const router = useRouter();
   const drawer = shift.opening_cash != null;
+  // Mulai tanpa uang laci tapi menerima uang tunai: uangnya tetap dihitung saat pulang.
+  const count = drawer || stats.cash > 0;
+  const [notMine, setNotMine] = useState(false);
 
   return (
     <section className="card overflow-hidden">
@@ -90,21 +96,22 @@ export function RunningShift({ shift, shopName, stats, tz, cash }: { shift: Shif
         {view === "end" && (
           <div className="space-y-2 rounded-2xl bg-paper p-3">
             <div className="flex items-center justify-between"><p className="text-sm font-bold text-heading">Selesai shift</p><button type="button" onClick={() => setView(null)} aria-label="Tutup"><X className="h-4 w-4 text-muted" /></button></div>
-            {drawer && (
+            {count && !notMine && (
               <>
-                <p className="label">Hitung uang tunai di laci, lalu isi jumlahnya</p>
-                <MoneyInput name="counted" onValue={setCounted} placeholder="Uang tunai di laci" />
-                <button type="button" onClick={() => setCounted(0)} className={`text-xs font-semibold ${counted === 0 ? "text-success" : "text-brand"}`}>{counted === 0 ? "✓ Laci kosong" : "Laci kosong"}</button>
+                <p className="label">{drawer ? "Hitung uang tunai di laci, lalu isi jumlahnya" : "Anda menerima uang tunai. Hitung, lalu isi jumlahnya"}</p>
+                <MoneyInput zero name="counted" onValue={setCounted} placeholder="Uang tunai yang ada" />
+                <p className="text-xs text-muted">Tidak ada uangnya? Isi 0.</p>
               </>
             )}
+            {!drawer && count && <label className="flex items-center gap-2 text-sm text-ink"><input type="checkbox" checked={notMine} onChange={(e) => { setNotMine(e.target.checked); setCounted(null); }} className="h-4 w-4 accent-brand" /> Uangnya dipegang kasir lain</label>}
             <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} className="input" placeholder="Pesan untuk shift berikutnya / pemilik (opsional)" />
             {err && <p className="text-sm font-semibold text-danger">{err}</p>}
-            <button type="button" disabled={busy || (drawer && counted === null)} onClick={() => start(async () => { setErr(""); const r = await endShift(shift.id, drawer ? counted : null, note); if (r.error) return setErr(r.error); toast("Shift selesai. Terima kasih! 🙏"); router.refresh(); })} className="btn-primary w-full disabled:opacity-50">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />} Selesai shift</button>
+            <button type="button" disabled={busy || (count && !notMine && counted === null)} onClick={() => start(async () => { setErr(""); const r = await endShift(shift.id, count && !notMine ? counted : null, note); if (r.error) return setErr(r.error); toast("Shift selesai. Terima kasih! 🙏"); sambungShift("shift-selesai", shift.shop_id); router.refresh(); })} className="btn-primary w-full disabled:opacity-50">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />} Selesai shift</button>
           </div>
         )}
         {!view && (
           <div className="flex flex-wrap gap-2">
-            {drawer && <Link href={`/api/bisnis/pilih?id=${shift.shop_id}&ke=kasir`} prefetch={false} className="btn-primary flex-1">Buka Kasir</Link>}
+            {(drawer || kasir) && <Link href={`/api/bisnis/pilih?id=${shift.shop_id}&ke=kasir`} prefetch={false} className="btn-primary flex-1">Buka Kasir</Link>}
             {drawer && <button type="button" onClick={() => { setErr(""); setView("cash"); }} className="btn-ghost"><Wallet className="h-4 w-4" /> Uang laci</button>}
             <button type="button" onClick={() => { setErr(""); setView("end"); }} className="btn-ghost flex-1"><LogOut className="h-4 w-4" /> Selesai shift</button>
           </div>

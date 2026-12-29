@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useActionState } from "@/lib/action-state";
 import { safe } from "@/lib/safe-action";
+import { laporTerkirim } from "@/lib/shift-bridge";
 import { decideUnfinished, reportUnfinished } from "@/app/actions/unfinished";
 import type { FormState } from "@/app/actions/auth";
 import { SubmitButton } from "@/components/submit-button";
@@ -16,7 +17,12 @@ const told = (run: (s: FormState, f: FormData) => Promise<FormState>) => async (
   if (r?.message) toast(r.message);
   return r;
 };
-const sendReport = told(safe(reportUnfinished));
+const report = told(safe(reportUnfinished));
+const sendReport: typeof report = async (s, f) => {
+  const r = await report(s, f);
+  if (r?.message) laporTerkirim();
+  return r;
+};
 const sendDecision = told(safe(decideUnfinished));
 
 /**

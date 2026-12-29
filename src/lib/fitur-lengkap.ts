@@ -331,7 +331,7 @@ export const FITUR_SECTIONS: FSection[] = [
     ],
     items: [
       { t: "Kasir di HP", d: "Tunai, QRIS, transfer, atau cara bayar buatan sendiri, bisa dibagi dua. Uang masuk ke kantong yang tepat dan stok berkurang sendiri. Jualan online? Tagihannya dikirim ke WhatsApp pembeli.", tier: "Plus" },
-      { t: "Shift tim", d: "Jadwal pagi, siang, malam untuk kasir, stok, dapur, siapa saja. Sekali tekan mulai untuk Kasir dan tugas. Jam kerja, tugas, penjualan, dan uang laci masuk satu laporan per orang. Tim cukup akun gratis.", tier: "Plus", feature: "shop_shift", baru: true },
+      { t: "Shift tim", d: "Jadwal pagi, siang, malam untuk kasir, stok, dapur, siapa saja. Sekali tekan mulai untuk Kasir dan tugas, dan tim diingatkan kalau lupa mulai atau selesai. Jam kerja, tugas, penjualan, dan uang laci masuk satu laporan per orang. Tim cukup akun gratis.", tier: "Plus", feature: "shop_shift", baru: true },
       { t: "Transaksi aman, ubah harus ACC", d: "Semua penjualan otomatis terekam. Kasir yang mau mengubah atau membatalkan harus menulis alasan dan menunggu ACC Anda. Riwayatnya tersimpan.", tier: "Plus", feature: "shop", baru: true },
       { t: "Nota berlogo ke WhatsApp & printer Bluetooth", d: "Atur sendiri desain dan tulisannya: logo, nama, slogan, alamat, sampai ucapan terima kasih. Kirim ke WhatsApp atau cetak ke printer thermal. Cetak Bluetooth langsung untuk Android dan laptop.", tier: "Plus", feature: "shop", baru: true },
       { t: "Pesanan jadi tugas tim", d: "Nama dan nomor jersey, ucapan, atau permintaan khusus dicatat per barang. Selesai dibayar, tekan Tambahkan ke Aktivitas: isinya jadi poin tugas, tinggal pilih petugas dan deadline. Pekerjaannya selesai, kasir langsung dikabari.", tier: "Plus", feature: "shop", baru: true },

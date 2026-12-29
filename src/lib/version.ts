@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.72.0";
+export const APP_VERSION = "0.73.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,17 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.73.0",
+    date: "2026-12-29",
+    title: "Shift dan tugas saling mengingatkan",
+    points: [
+      "Mulai kerjakan tugas saat jadwal shift? Muncul pertanyaan \"Mulai shift juga?\", lengkap dengan isian uang laci.",
+      "Mulai shift padahal ada tugas hari ini? Tugasnya langsung ditawarkan untuk dimulai.",
+      "Stop kerja atau semua tugas beres: ditanya apakah shift juga selesai. Shift selesai: tugas yang tersisa bisa langsung dilaporkan.",
+      "Uang laci boleh diisi 0, artinya mulai tanpa uang laci. Uang tunai yang diterima tetap dihitung saat pulang.",
+    ],
+  },
   {
     version: "0.72.0",
     date: "2026-12-29",

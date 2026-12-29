@@ -456,7 +456,7 @@ export const BAB: Bab[] = [
     ragu: [
       { q: "Kalau nanti punya cabang, pantaunya repot.", a: "Aktivitas Induk menampilkan semua tim dan cabang di satu layar, target dibagi dan dijumlah otomatis, dengan ringkasan tiap Senin. Karyawan bisa jadi operator kasir atau stok di tiap usaha." },
       { q: "Tim saya bukan kasir. Shift tetap terpakai?", a: "Tetap. Shift bisa untuk stok, dapur, kurir, atau siapa saja. Kalau tim Anda tidak memakai jam kerja, pilih Tanpa jam kerja, jadi tugas cukup diselesaikan." },
-      { q: "Karyawan saya pegang kasir sekaligus tugas lain. Harus menekan mulai dua kali?", a: "Tidak. Cukup Mulai shift satu kali. Penjualan dan tugas yang ia selesaikan masuk ke satu laporan shift." },
+      { q: "Karyawan saya pegang kasir sekaligus tugas lain. Harus menekan mulai dua kali?", a: "Tidak. Cukup Mulai shift satu kali. Kalau ia lupa, EClub bertanya saat ia membuka tugas atau selesai kerja. Penjualan dan tugasnya masuk ke satu laporan shift." },
     ],
     stage: 8,
     mood: "ceria",

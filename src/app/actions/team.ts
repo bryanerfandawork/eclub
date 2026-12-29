@@ -509,7 +509,8 @@ export async function setTaskStatus(f: FormData) {
     const { error: te } = await supabase.rpc("ws_time_start", { p_task: id });
     refresh(t.workspace_id);
     revalidatePath(`/tim/${t.workspace_id}/tugas/${id}`);
-    if (!te && str(f, "go") === "1") redirect(`/tim/${t.workspace_id}/tugas/${id}?pesan=${encodeURIComponent("Timer mulai berjalan ⏱️")}`);
+    // ?sambung=… : pop-up "Mulai shift juga?" bila orangnya terjadwal shift (components/shift/bridge.tsx).
+    if (!te && (str(f, "go") === "1" || !wsRow?.solo)) redirect(`/tim/${t.workspace_id}/tugas/${id}?pesan=${encodeURIComponent("Timer mulai berjalan ⏱️")}${wsRow?.solo ? "" : `&sambung=mulai-${t.workspace_id}`}`);
     return;
   }
   // ACC atasan (SQL 066): kalau masuk "Menunggu ACC", yang dikabari atasannya saja.
@@ -596,7 +597,7 @@ export async function finishTask(_: FormState, f: FormData): Promise<FormState> 
   const msg = after?.status === "review" ? "Terkirim ke atasan untuk di-ACC ✓" : later ? `Pekerjaan selesai ✓ ${later} poin masuk ke pekerjaan berikutnya` : next.length ? `Pekerjaan selesai ✓ ${next.length} tindak lanjut tersimpan` : "Pekerjaan selesai ✓";
   // Timer kerja (SQL 076): halaman tugas menampilkan rangkuman "Anda mengerjakan … selama …".
   // Kata-kata semangat acak (lib/praise.ts) dipilih di HP lewat ?pujian=.
-  redirect(`/tim/${t.workspace_id}/tugas/${id}?pesan=${encodeURIComponent(msg)}&pujian=${after?.status === "review" ? "tugas_acc" : "tugas"}&rangkuman=1#waktu`);
+  redirect(`/tim/${t.workspace_id}/tugas/${id}?pesan=${encodeURIComponent(msg)}&pujian=${after?.status === "review" ? "tugas_acc" : "tugas"}&rangkuman=1&sambung=beres-${t.workspace_id}#waktu`);
 }
 
 /** Pertanyaan uang aktif untuk aktivitas ini? (null bila tidak / SQL 070 belum dijalankan) */
@@ -931,11 +932,13 @@ export async function taskTimer(f: FormData) {
         : "Timer berjalan lagi ⏱️";
   // Stop kerja padahal belum beres: tawarkan lapor belum selesai (SQL 124), sekali sehari per tugas.
   if (!error && op === "stop" && t.status === "open" && t.plan_date <= todayJakarta() && (await askUnfinished(supabase, t.workspace_id, id, uid))) {
-    redirect(`/tim/${t.workspace_id}/tugas/${id}?lapor=1&pesan=${encodeURIComponent("Kerja dihentikan ⏹ Belum selesai? Beri tahu tim di sini.")}#lapor`);
+    redirect(`/tim/${t.workspace_id}/tugas/${id}?lapor=1&sambung=selesai-${t.workspace_id}&pesan=${encodeURIComponent("Kerja dihentikan ⏹ Belum selesai? Beri tahu tim di sini.")}#lapor`);
   }
+  // Jeda tidak menanyakan shift: orangnya hanya istirahat.
+  const link = error || op === "pause" ? "" : `&sambung=${op === "stop" ? "selesai" : "mulai"}-${t.workspace_id}`;
   const back = str(f, "back", 300);
-  if (back && safePath(back, "") === back) redirect(`${back}${back.includes("?") ? "&" : "?"}pesan=${encodeURIComponent(msg)}`);
-  redirect(`/tim/${t.workspace_id}/tugas/${id}?pesan=${encodeURIComponent(msg)}#waktu`);
+  if (back && safePath(back, "") === back) redirect(`${back}${back.includes("?") ? "&" : "?"}pesan=${encodeURIComponent(msg)}${link}`);
+  redirect(`/tim/${t.workspace_id}/tugas/${id}?pesan=${encodeURIComponent(msg)}${link}#waktu`);
 }
 
 /** Hapus poin: pekerjaannya tetap ada, pindah ke "Tanpa tahapan". */

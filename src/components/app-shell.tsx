@@ -20,6 +20,7 @@ import { InstallPrompt } from "./install-prompt";
 import { NavProgress } from "./nav-progress";
 import { FormBusy } from "./form-busy";
 import { ConfirmHost } from "./confirm";
+import { ShiftBridge } from "./shift/bridge";
 import { Toaster } from "./toast";
 import { Suspense } from "react";
 import { Logo } from "./logo";
@@ -129,6 +130,7 @@ export function AppShell({
         <Toaster first={name === "Sahabat EClub" ? "" : name.trim().split(/\s+/)[0]} />
         <WelcomeTour auto={tour} lite={lite} name={name} />
         <AmalanReminderPopup />
+        {!demo && <ShiftBridge />}
         <WaGroupPopup enabled={!demo && (plan === "plus" || admin)} />
       </Suspense>
       <FormBusy />

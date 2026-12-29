@@ -31,6 +31,7 @@ export function SlipEditor({ slip, hint, kasbon = 0 }: { slip: PaySlip; hint?: P
         <div className="mt-2 rounded-xl bg-gold-soft px-3 py-2 text-xs text-heading">
           <b>Saran dari data bulan ini:</b> {hours > 0 && `${hours} jam kerja tercatat`}{hours > 0 && hint.tasks_done > 0 && " · "}{hint.tasks_done > 0 && `${hint.tasks_done} tugas selesai`}
           {!!hint.shift_count && <span className="block">🕒 {hint.shift_count} shift, {shiftHours} jam{hint.shift_late ? `, ${hint.shift_late}x terlambat` : ""}</span>}
+          {!!hint.shift_count && hours > 0 && <span className="block text-muted">Jam kerja dari tugas bisa terjadi di dalam jam shift. Pakai salah satu supaya tidak dibayar dobel.</span>}
           {hint.talangan > 0 && <> · talangan belum diganti {rp(hint.talangan)}</>}
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {!!hint.shift_count && <button type="button" onClick={() => add("earn", `Upah ${hint.shift_count} shift (${shiftHours} jam)`)} className="rounded-full bg-white px-2 py-0.5 font-semibold text-brand">+ Upah shift</button>}

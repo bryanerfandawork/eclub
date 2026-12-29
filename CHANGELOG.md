@@ -5,6 +5,13 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.73.0 - 2026-12-29
+- Mulai kerjakan tugas saat jadwal shift? Muncul pertanyaan "Mulai shift juga?", lengkap dengan isian uang laci.
+- Mulai shift padahal ada tugas hari ini? Tugasnya langsung ditawarkan untuk dimulai.
+- Stop kerja atau semua tugas beres: ditanya apakah shift juga selesai. Shift selesai: tugas yang tersisa bisa langsung dilaporkan.
+- Uang laci boleh diisi 0, artinya mulai tanpa uang laci. Uang tunai yang diterima tetap dihitung saat pulang.
+- SQL 156_sambung_shift_tugas (Ridha). Semua anggota tim termasuk akun Gratis; pemilik bisnis Plus atau Pro AI.
+
 ## 0.72.0 - 2026-12-29
 - Isi paket boleh produk bervarian. Ukuran atau variannya dipilih saat paket dijual, di etalase, Kasir, dan Pesanan (Ridha). Stok ukuran yang dipilih yang berkurang. SQL 155_paket_pilih_ukuran.
 - Paket lama yang berisi ukuran tertentu tetap berjalan, dan ukuran tetap masih bisa dipilih lewat "Selalu M".
