@@ -5,12 +5,13 @@ import { PageHeader } from "@/components/ui";
 import { BizPitch } from "@/components/shop/biz-pitch";
 import { NeedSql } from "@/components/shop/need-sql";
 import { Schedule, type Person } from "@/components/shift/schedule";
+import { OneStart } from "@/components/shift/one-start";
 import { ROLE_LABEL, TIER_LABEL, getTeamPeople } from "@/lib/biz-team";
 import { hariSingkat, rupiah } from "@/lib/format";
 import { getMe } from "@/lib/me";
 import { getAccount, isAdmin } from "@/lib/plans";
 import { clockAt, diffText, diffTone, durText, lateText } from "@/lib/shift";
-import { getRoster, getShiftPlans, getShifts } from "@/lib/shift-server";
+import { getRoster, getShiftPlans, getShifts, getShopActivities } from "@/lib/shift-server";
 import { addDays, localNow, shopZone } from "@/lib/shop-profile";
 import { canShop, getMyShop } from "@/lib/shop-server";
 
@@ -26,7 +27,7 @@ export default async function ShiftBisnisPage() {
   const zone = shopZone(shop.province);
   const today = localNow(zone.tz).date;
   const week = Array.from({ length: 7 }, (_, i) => addDays(today, i));
-  const [plans, roster, shifts, team] = await Promise.all([getShiftPlans(shop.id), getRoster(shop.id, today, week[6]), getShifts({ shopId: shop.id, limit: 40 }), owner ? getTeamPeople(shop.id) : Promise.resolve([])]);
+  const [plans, roster, shifts, team, acts] = await Promise.all([getShiftPlans(shop.id), getRoster(shop.id, today, week[6]), getShifts({ shopId: shop.id, limit: 40 }), owner ? getTeamPeople(shop.id) : Promise.resolve([]), owner ? getShopActivities(shop.id, shop.workspace_id) : Promise.resolve([])]);
   if (!plans) return <NeedSql n="135" />;
   const live = shifts.filter((s) => !s.ended_at);
   const past = shifts.filter((s) => s.ended_at);
@@ -58,6 +59,7 @@ export default async function ShiftBisnisPage() {
           </ul>
         )}
       </section>
+      {owner && plans.length + shifts.length > 0 && <OneStart list={acts} />}
       {owner && <Schedule plans={plans} people={people} roster={roster} week={week} today={today} />}
       <section className="card mt-5 p-5">
         <h2 className="font-bold text-heading">Riwayat shift</h2>

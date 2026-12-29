@@ -138,3 +138,17 @@ export async function getUnrecorded(shopId: string): Promise<{ n: number; amount
   const { data } = await supabase.from("shop_payments").select("amount, shop_orders!inner(status)").eq("shop_id", shopId).is("tx_id", null).eq("stage", "sale").eq("shop_orders.status", "done").limit(500);
   return data?.length ? { n: data.length, amount: data.reduce((t, p) => t + Number(p.amount), 0) } : null;
 }
+
+export type ShopActivity = { id: string; name: string; work_mode: "task" | "shift" | "none" };
+/** Aktivitas milik saya yang terhubung ke bisnis ini, beserta cara jam kerjanya (SQL 137). */
+export async function getShopActivities(shopId: string, main: string | null): Promise<ShopActivity[]> {
+  if (isDemoMode) return [];
+  const { user } = await getMe();
+  if (!user) return [];
+  const supabase = await createClient();
+  const { data: links } = await supabase.from("shop_links").select("ref_id").eq("shop_id", shopId).eq("kind", "activity");
+  const ids = [...new Set([main, ...(links ?? []).map((l) => l.ref_id as string)].filter((x): x is string => !!x))];
+  if (!ids.length) return [];
+  const { data } = await supabase.from("workspaces").select("id, name, work_mode").in("id", ids).eq("owner_id", user.id).eq("archived", false).eq("solo", false).order("name");
+  return (data ?? []) as ShopActivity[];
+}

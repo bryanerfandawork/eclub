@@ -5,6 +5,11 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.71.0 - 2026-12-29
+- Karyawan yang memegang Kasir dan tugas Aktivitas cukup menekan Mulai shift satu kali. Pemilik menyalakannya di Bisnisku › Shift.
+- Laporan shift memuat penjualan dan tugas dalam satu halaman, termasuk tugas yang masih menunggu ACC.
+- SQL 154_sekali_mulai. Pemilik Plus dan Pro AI yang menyalakan, karyawan cukup akun Gratis (Ridha).
+
 ## 0.70.0 - 2026-12-29
 - Desain nota (Ridha, tanpa SQL): `/bisnis/kasir/pengaturan#nota`, disimpan di `shops.pos`. Gaya, ukuran nama dan logo, nama, slogan, alamat khusus nota, ucapan, info, dan pilihan yang ditampilkan. Pemilik Plus dan Pro AI.
 - Nota cetak dirapikan: warna latar logo yang rata dibuang, nama panjang tetap satu baris, data nota sejajar, nomor WA mudah dibaca. Kiriman ke printer memakai potongan lebih besar supaya logo tidak bergaris.

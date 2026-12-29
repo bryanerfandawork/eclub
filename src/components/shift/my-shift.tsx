@@ -156,7 +156,7 @@ export function ShiftNumbers({ s, opening, hideExpected }: { s: ShiftStats; open
       {s.tasks.length > 0 && (
         <div>
           <p className="font-semibold text-heading">✅ {s.tasks.length} tugas selesai</p>
-          <ul className="mt-1 space-y-0.5 text-muted">{s.tasks.slice(0, 12).map((t) => <li key={t.id} className="truncate">• {t.title}</li>)}</ul>
+          <ul className="mt-1 space-y-0.5 text-muted">{s.tasks.slice(0, 12).map((t) => <li key={t.id} className="truncate">• {t.title}{t.wait && <span className="font-semibold text-gold"> · menunggu ACC</span>}</li>)}</ul>
         </div>
       )}
     </div>

@@ -35,7 +35,7 @@ export type ShiftStats = {
   diff?: number | null;
   stock_buy: number;
   stock_fix: number;
-  tasks: { id: string; ws: string; title: string }[];
+  tasks: { id: string; ws: string; title: string; /** Menunggu ACC (SQL 154). */ wait?: boolean }[];
 };
 export type Shift = {
   id: string;

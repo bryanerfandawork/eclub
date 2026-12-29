@@ -58,7 +58,7 @@ export function BizPitch() {
           "Pesanan jadi tugas tim: nama & nomor jersey dicatat per barang, lalu masuk ke Aktivitas lengkap dengan petugas dan deadline",
           "Etalase online + Kasir di HP, uang langsung masuk Keuangan",
           "Semua transaksi terekam. Kasir mau ubah atau batal harus Anda ACC dulu",
-          "Shift tim: siapa bertugas, jam berapa, jualan berapa, dan uang lacinya pas atau tidak. Tim cukup akun gratis",
+          "Shift tim: siapa bertugas, jam berapa, jualan berapa, dan uang lacinya pas atau tidak. Sekali tekan mulai untuk Kasir dan tugas. Tim cukup akun gratis",
           "Nota berlogo ke WhatsApp atau printer Bluetooth, desain dan tulisannya bisa diatur",
           "Profil toko lengkap: jam buka per hari, galeri, promo, ulasan pembeli, dan berapa orang yang melihat",
           "Resep bahan → HPP per produk otomatis, harga jual & untung per pcs",
