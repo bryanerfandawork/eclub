@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.70.0";
+export const APP_VERSION = "0.71.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,15 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.71.0",
+    date: "2026-12-29",
+    title: "Sekali mulai untuk Kasir dan Aktivitas",
+    points: [
+      "Karyawan yang memegang Kasir dan tugas Aktivitas cukup menekan Mulai shift satu kali. Pemilik menyalakannya di Bisnisku › Shift.",
+      "Laporan shift memuat penjualan dan tugas dalam satu halaman, termasuk tugas yang masih menunggu ACC.",
+    ],
+  },
   {
     version: "0.70.0",
     date: "2026-12-29",

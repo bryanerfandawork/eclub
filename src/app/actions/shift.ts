@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { getMyShop } from "@/lib/shop-server";
+import { getShopActivities } from "@/lib/shift-server";
 import type { ShiftStats } from "@/lib/shift";
 
 type Res = { ok?: boolean; error?: string };
@@ -30,6 +31,21 @@ export async function startShift(shop: string, plan: string | null, opening: num
   if (!UUID.test(shop)) return { error: "Bisnis tidak ditemukan." };
   const r = await call("shift_start", { p_shop: shop, p_plan: plan && UUID.test(plan) ? plan : null, p_opening: opening === null ? null : money(opening) });
   return r.error ? { error: r.error } : { ok: true };
+}
+
+/** Pemilik: satu tombol mulai. Aktivitas bisnis ini memakai jam kerja dari shift, tanpa Mulai kerjakan per tugas (SQL 137). */
+export async function oneStart(): Promise<Res> {
+  if (isDemoMode) return { error: "Mode demo: belum bisa disimpan." };
+  const { shop, access } = await getMyShop();
+  if (!shop || !access.owner) return { error: "Khusus pemilik bisnis." };
+  const ids = (await getShopActivities(shop.id, shop.workspace_id)).filter((w) => w.work_mode === "task").map((w) => w.id);
+  if (!ids.length) return { ok: true };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("workspaces").update({ work_mode: "shift" }).in("id", ids).select("id");
+  if (error || !data?.length) return { error: "Belum tersimpan. Coba lagi." };
+  refresh();
+  for (const id of ids) revalidatePath(`/tim/${id}`);
+  return { ok: true };
 }
 
 export async function endShift(id: string, counted: number | null, note: string): Promise<Res & { stats?: ShiftStats }> {

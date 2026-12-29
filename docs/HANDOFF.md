@@ -976,3 +976,8 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Semua pilihan di `shops.pos` (tipe `NotaStyle`, `lib/shift.ts`), diubah lewat `savePosSettings` yang hanya mengganti isian yang dikirim. Form: `kasir/pengaturan/nota.tsx`.
 - `receiptLines` = isi cetak thermal, `drawThermal` = tiruannya di layar, `drawReceipt` = gambar WhatsApp. Kalau menambah pilihan, ubah ketiganya.
 - `logoBits` membuang warna latar yang rata, karena bidang hitam besar di RPP02N keluar bergaris. "powered by eclub.co.id" selalu tampil dan tidak bisa dimatikan (permintaan Ridha).
+
+## Sekali mulai untuk Kasir dan Aktivitas (29 Des 2026, v0.71.0, SQL 154_sekali_mulai)
+- Memakai `workspaces.work_mode = 'shift'` (SQL 137), bukan sistem baru. Kartu `components/shift/one-start.tsx` di `/bisnis/shift` mengubah semua Aktivitas milik pemilik yang terhubung ke bisnis itu dan masih mode task. Mode `none` tidak disentuh.
+- Berlaku untuk semua anggota Aktivitas itu. Timer per tugas mati, jadi jam kerja hanya dari `shop_shifts` dan tidak dobel.
+- `shift_stats_raw`: tugas masuk ke shift menurut `coalesce(review_at, done_at)`, termasuk yang menunggu ACC (`wait`). Next SQL = 155.
