@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useActionState } from "@/lib/action-state";
 import { safe } from "@/lib/safe-action";
+import { laporTerkirim } from "@/lib/shift-bridge";
 import { reportPoints } from "@/app/actions/unfinished";
 import type { FormState } from "@/app/actions/auth";
 import { SubmitButton } from "@/components/submit-button";
@@ -137,7 +138,10 @@ export function PointsFields({ href, items, people, today, tomorrow, next, solo 
 
 const send = async (s: FormState, f: FormData) => {
   const r = await safe(reportPoints)(s, f);
-  if (r?.message) toast(r.message);
+  if (r?.message) {
+    toast(r.message);
+    laporTerkirim();
+  }
   return r;
 };
 

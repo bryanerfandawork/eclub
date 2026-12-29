@@ -12,8 +12,8 @@ import { shopZone } from "@/lib/shop-profile";
 
 export const metadata = { title: "Shift saya" };
 
-export default async function ShiftPage() {
-  const [my, { user }] = await Promise.all([getMyShift(), getMe()]);
+export default async function ShiftPage({ searchParams }: { searchParams: Promise<{ selesai?: string }> }) {
+  const [my, { user }, sp] = await Promise.all([getMyShift(), getMe(), searchParams]);
   if (!my) return <NeedSql n="135" />;
   const supabase = await createClient();
   const [run, history, prov] = await Promise.all([
@@ -32,7 +32,7 @@ export default async function ShiftPage() {
       <PageHeader eyebrow="Tim bisnis" title="Shift saya" desc="Mulai saat tiba, selesai saat pulang. Jam kerja, tugas, stok, dan penjualan Anda tercatat sendiri." />
       {run && my.running && (
         <div className="mb-5">
-          <RunningShift shift={run.shift} shopName={my.running.shop_name} stats={run.stats} cash={run.cash} tz={tzOf(run.shift.shop_id)} />
+          <RunningShift shift={run.shift} shopName={my.running.shop_name} stats={run.stats} cash={run.cash} kasir={my.shops.find((s) => s.id === run.shift.shop_id)?.kasir} ending={sp.selesai === "1"} key={run.shift.id} tz={tzOf(run.shift.shop_id)} />
         </div>
       )}
       {fresh && <ShiftDone shift={fresh} />}

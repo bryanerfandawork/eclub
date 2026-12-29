@@ -984,3 +984,9 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Memakai `workspaces.work_mode = 'shift'` (SQL 137), bukan sistem baru. Kartu `components/shift/one-start.tsx` di `/bisnis/shift` mengubah semua Aktivitas milik pemilik yang terhubung ke bisnis itu dan masih mode task. Mode `none` tidak disentuh.
 - Berlaku untuk semua anggota Aktivitas itu. Timer per tugas mati, jadi jam kerja hanya dari `shop_shifts` dan tidak dobel.
 - `shift_stats_raw`: tugas masuk ke shift menurut `coalesce(review_at, done_at)`, termasuk yang menunggu ACC (`wait`). Next SQL = 155.
+
+## Shift dan Aktivitas saling mengingatkan (29 Des 2026, v0.73.0, SQL 156_sambung_shift_tugas)
+- Satu pop-up `components/shift/bridge.tsx` di AppShell. Server action mengirimnya lewat `?sambung=mulai|selesai|beres-<aktivitas>`, komponen klien lewat `sambungShift()` di `lib/shift-bridge.ts`. Isinya diputuskan `actions/shift-bridge.ts` + RPC `shift_bridge`. Jangan membuat pop-up kedua.
+- Selalu bertanya, tidak pernah otomatis (Ridha). Shift hanya ditawarkan bila orangnya terjadwal: paling cepat 3 jam sebelum mulai dan jamnya belum lewat. Hanya Aktivitas yang terhubung ke bisnis itu. Jeda tidak bertanya.
+- Jawaban "nanti" diingat per shift di HP; setelah jam shift habis ditanya lagi. Saat Stop kerja membuka isian lapor, pertanyaan shift menunggu laporannya terkirim.
+- Uang laci 0 = `opening_cash` kosong (tanpa laci). Bila ternyata menerima uang tunai, `shift_end` tetap mencocokkan dengan modal awal 0. `MoneyInput` punya `zero` supaya angka 0 terlihat. Next SQL = 157.
