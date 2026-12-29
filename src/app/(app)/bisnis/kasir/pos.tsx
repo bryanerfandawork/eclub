@@ -14,7 +14,8 @@ import { ItemNote } from "@/components/shop/item-note";
 import type { AiState } from "@/components/shop/ai-write";
 import { VariantPicker } from "@/components/shop/variant-picker";
 import { fromPrice } from "@/lib/variants";
-import { bundleSaving, shortStock } from "@/lib/bundles";
+import { autoPick, bundleSaving, needsPick, pickKey, pickOk, pickWord, pickedParts, shortStock, type BundleItem } from "@/lib/bundles";
+import { BundlePicker } from "@/components/shop/bundle-picker";
 import { Checkout, SaleDone, newForm, type PayForm, type PosSetup } from "./checkout";
 
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
@@ -102,7 +103,8 @@ export function Pos({ draftKey, shop, products, catalog, customers, pockets, ini
         setCart(d.cart.flatMap((l) => {
           if (!l.id) return [l];
           const p = products.find((x) => x.id === l.id && x.available);
-          return p ? [{ ...l, name: p.name, price: l.price === l.base ? p.price : l.price, base: p.price, stock: p.track_stock ? Number(p.stock ?? 0) : null }] : [];
+          // Paket yang isi atau ukurannya sudah berubah dipilih ulang.
+          return p && pickOk(p, l.pick) ? [{ ...l, name: p.name, price: l.price === l.base ? p.price : l.price, base: p.price, stock: p.track_stock ? Number(p.stock ?? 0) : null }] : [];
         }));
         setMember(d.member);
         setCust({ ...NOBODY, ...d.cust });
@@ -178,11 +180,12 @@ export function Pos({ draftKey, shop, products, catalog, customers, pockets, ini
     if (window.innerWidth < 1024) top.current?.scrollIntoView({ block: "start" });
   }, [step, sale]);
 
-  const add = (p: ShopProduct) =>
+  const add = (p: ShopProduct, pick?: BundleItem[]) =>
     setCart((c) => {
-      const i = c.findIndex((l) => l.id === p.id);
+      const key = pickKey(p.id, pick);
+      const i = c.findIndex((l) => l.key === key);
       if (i >= 0) return c.map((l, j) => (j === i ? { ...l, qty: l.qty + 1 } : l));
-      return [...c, { key: p.id, id: p.id, name: p.name, price: p.price, base: p.price, qty: 1, stock: p.track_stock ? Number(p.stock ?? 0) : null }];
+      return [...c, { key, id: p.id, ...(pick?.length ? { pick } : {}), name: p.name, price: p.price, base: p.price, qty: 1, stock: p.track_stock ? Number(p.stock ?? 0) : null }];
     });
   const setQty = (key: string, qty: number) => setCart((c) => (qty <= 0 ? c.filter((l) => l.key !== key) : c.map((l) => (l.key === key ? { ...l, qty } : l))));
   const setPrice = (key: string, price: number) => setCart((c) => c.map((l) => (l.key === key ? { ...l, price } : l)));
@@ -231,13 +234,13 @@ export function Pos({ draftKey, shop, products, catalog, customers, pockets, ini
   const customerPanel = (
     <div className="space-y-4">
       <CustomerForm customers={customers} cust={cust} setCust={setCust} member={member} pct={pct} clearMember={() => { setMember(null); }} onChosen={(c) => chosen(c, cart.length > 0)} onScan={() => go(step, "scan")} onCode={(t) => lookup(t, cart.length > 0)} looking={looking} err={memberErr} onEnter={() => custOk && cart.length > 0 && go("pay")} />
-      <CartList cart={cart} short={short} partsOf={(id) => products.find((p) => p.id === id)?.parts ?? []} setQty={setQty} setPrice={setPrice} setNote={itemNote ? setNote : undefined} subtotal={subtotal} memberDisc={memberDisc} pct={pct} extra={extra} setExtra={setExtra} total={total} />
+      <CartList cart={cart} short={short} partsOf={(l) => { const p = products.find((x) => x.id === l.id); return p ? pickedParts(p, l.pick) : []; }} setQty={setQty} setPrice={setPrice} setNote={itemNote ? setNote : undefined} subtotal={subtotal} memberDisc={memberDisc} pct={pct} extra={extra} setExtra={setExtra} total={total} />
       <button type="button" disabled={!cart.length || !custOk} onClick={() => go("pay")} className="btn-primary hidden w-full py-3 text-base disabled:opacity-50 lg:flex">Lanjut bayar {rp(total)} <ArrowRight className="h-5 w-5" /></button>
       {cart.length > 0 && !custOk && <p className="text-center text-xs font-semibold text-muted">{!cust.name.trim() ? "Isi nama pelanggan dulu." : !cust.wa ? "Isi nomor HP pelanggan dulu." : "Nomor HP belum lengkap. Contoh: 081234567890"}</p>}
     </div>
   );
   const payPanel = (
-    <Checkout total={total} items={cart.map(({ id, name, price, qty, note }) => ({ id, name, price, qty, note }))} extra={extraOk} buyer={{ customerId: cust.id ?? member?.customer_id ?? null, memberId: member?.member_id ?? null, name: cust.name.trim(), wa: cust.wa }} form={form} setForm={setForm} setup={setup} owner={owner} pockets={pockets} onEditBuyer={back} onDone={finish} />
+    <Checkout total={total} items={cart.map(({ id, name, price, qty, note, pick }) => ({ id, name, price, qty, note, pick }))} extra={extraOk} buyer={{ customerId: cust.id ?? member?.customer_id ?? null, memberId: member?.member_id ?? null, name: cust.name.trim(), wa: cust.wa }} form={form} setForm={setForm} setup={setup} owner={owner} pockets={pockets} onEditBuyer={back} onDone={finish} />
   );
   const at = STEPS.findIndex((x) => x.key === step);
 
@@ -275,7 +278,7 @@ export function Pos({ draftKey, shop, products, catalog, customers, pockets, ini
               const left = units.reduce((n, u) => n + Math.max(0, Number(u.stock ?? 0)), 0);
               const empty = tracked && left <= 0;
               return (
-                <button key={p.id} type="button" onClick={() => { if (kids) { setVariantOf(p.id); go(step, "variant"); } else add(p); }} className={`card relative flex flex-col justify-start overflow-hidden text-left transition active:scale-95 ${inCart ? "ring-2 ring-brand" : ""}`}>
+                <button key={p.id} type="button" onClick={() => { if (kids || needsPick(p)) { setVariantOf(p.id); go(step, "variant"); } else add(p); }} className={`card relative flex flex-col justify-start overflow-hidden text-left transition active:scale-95 ${inCart ? "ring-2 ring-brand" : ""}`}>
                   <div className="relative aspect-square w-full overflow-hidden bg-paper">
                     {p.photos[0] ? <img src={p.photos[0]} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <span className="absolute inset-0 grid place-items-center text-2xl font-extrabold text-line">{p.name.slice(0, 1).toUpperCase()}</span>}
                     {inCart > 0 && <span className="absolute right-1.5 top-1.5 grid h-6 min-w-6 place-items-center rounded-full bg-brand px-1.5 text-xs font-bold text-white">{qtyLabel(inCart)}</span>}
@@ -317,7 +320,8 @@ export function Pos({ draftKey, shop, products, catalog, customers, pockets, ini
       {step === "items" && cart.length > 0 && <button type="button" onClick={() => { void askConfirm("Yakin kosongkan transaksi ini?").then((y) => y && reset()); }} className="mt-4 block w-full text-center text-xs font-semibold text-muted lg:hidden">Kosongkan transaksi</button>}
 
       {sheet === "manual" && <ManualItem onClose={back} onAdd={(name, price) => { setCart((c) => [...c, { key: `m${Date.now()}`, id: null, name, price, qty: 1 }]); back(); }} />}
-      {sheet === "variant" && variantProduct && (
+      {sheet === "variant" && variantProduct && needsPick(variantProduct) && <BundleItemSheet p={variantProduct} onClose={back} onAdd={(pick) => { add(variantProduct, pick); back(); }} />}
+      {sheet === "variant" && variantProduct?.has_variants && (
         <SheetBox title={variantProduct.name} onClose={back}>
           <VariantPicker product={variantProduct} qtyOf={(id) => cart.find((l) => l.id === id)?.qty ?? 0} onAdd={(v, n) => (n > 0 ? add(v) : setQty(v.id, (cart.find((l) => l.id === v.id)?.qty ?? 0) - 1))} />
           <button type="button" onClick={back} className="btn-primary mt-4 min-h-12 w-full">Selesai</button>
@@ -383,7 +387,7 @@ function CustomerForm({ customers, cust, setCust, member, pct, clearMember, onCh
   );
 }
 
-function CartList(p: { cart: Line[]; short: Map<string, { name: string; stock: number }>; partsOf: (id: string) => BundlePart[]; setQty: (k: string, q: number) => void; setPrice: (k: string, n: number) => void; /** SQL 144: catatan per barang. */ setNote?: (k: string, note: string) => void; subtotal: number; memberDisc: number; pct: number; extra: number; setExtra: (n: number) => void; total: number }) {
+function CartList(p: { cart: Line[]; short: Map<string, { name: string; stock: number }>; partsOf: (l: Line) => BundlePart[]; setQty: (k: string, q: number) => void; setPrice: (k: string, n: number) => void; /** SQL 144: catatan per barang. */ setNote?: (k: string, note: string) => void; subtotal: number; memberDisc: number; pct: number; extra: number; setExtra: (n: number) => void; total: number }) {
   const [editing, setEditing] = useState<string | null>(null);
   const [showExtra, setShowExtra] = useState(p.extra > 0);
   if (!p.cart.length) return <p className="card p-6 text-center text-sm text-muted">Belum ada barang. Ketuk barang yang dibeli dulu.</p>;
@@ -395,8 +399,8 @@ function CartList(p: { cart: Line[]; short: Map<string, { name: string; stock: n
             <div className="min-w-0 flex-1">
               <p className="line-clamp-2 text-sm font-semibold text-heading">{l.name}</p>
               {editing === l.key ? <div className="mt-1 w-32"><MoneyInput name="p" defaultValue={l.price} onValue={(n) => p.setPrice(l.key, n)} /></div> : <button type="button" onClick={() => setEditing(l.key)} className="text-xs text-muted hover:text-brand">{rp(l.price)} · ubah harga</button>}
-              {l.id && p.partsOf(l.id).length > 0 && <p className="text-[11px] text-muted">Isi: {partsText(p.partsOf(l.id))}</p>}
-              {l.id && p.short.has(l.id) && <p className="text-[11px] font-semibold text-danger">Stok {p.partsOf(l.id).length ? p.short.get(l.id)!.name : "tercatat"} tinggal {qtyLabel(p.short.get(l.id)!.stock)}</p>}
+              {p.partsOf(l).length > 0 && <p className="text-[11px] text-muted">Isi: {partsText(p.partsOf(l))}</p>}
+              {p.short.has(l.key) && <p className="text-[11px] font-semibold text-danger">Stok {p.partsOf(l).length ? p.short.get(l.key)!.name : "tercatat"} tinggal {qtyLabel(p.short.get(l.key)!.stock)}</p>}
             </div>
             <div className="flex items-center gap-1">
               <button type="button" aria-label={`Kurangi ${l.name}`} onClick={() => p.setQty(l.key, l.qty - 1)} className="grid h-9 w-9 place-items-center rounded-lg bg-paper">{l.qty <= 1 ? <Trash2 className="h-3.5 w-3.5 text-danger" /> : <Minus className="h-3.5 w-3.5" />}</button>
@@ -437,6 +441,18 @@ function SheetBox({ title, onClose, children }: { title: string; onClose: () => 
         {children}
       </div>
     </div>
+  );
+}
+
+/** Paket yang isinya bervarian: pilih ukurannya, lalu masuk keranjang. Ukuran berbeda jadi baris sendiri. */
+function BundleItemSheet({ p, onClose, onAdd }: { p: ShopProduct; onClose: () => void; onAdd: (pick: BundleItem[]) => void }) {
+  const [pick, setPick] = useState<BundleItem[]>(() => autoPick(p));
+  const ok = pickOk(p, pick);
+  return (
+    <SheetBox title={p.name} onClose={onClose}>
+      <BundlePicker product={p} pick={pick} onChange={setPick} />
+      <button type="button" disabled={!ok} onClick={() => onAdd(pick)} className="btn-primary mt-4 min-h-12 w-full disabled:opacity-50">{ok ? `Tambahkan · ${rp(p.price)}` : `Pilih ${pickWord(p, pick)} dulu`}</button>
+    </SheetBox>
   );
 }
 

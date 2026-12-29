@@ -10,7 +10,7 @@ import { getMe } from "@/lib/me";
 import { getPockets } from "@/lib/finance-server";
 import { SHOP_COOKIE, getMyShop } from "@/lib/shop-server";
 import { syncManagedBooks } from "@/lib/biz-connect-server";
-import { MAX_BUNDLE, bundleMath, type BundleItem } from "@/lib/bundles";
+import { MAX_BUNDLE, bundleMath, cleanPick, type BundleItem } from "@/lib/bundles";
 import { MAX_VARIANTS, cleanSection, combos, productType, sameSection, sectionNames, type VariantOption } from "@/lib/variants";
 import { ITEM_NOTE_MAX, RESERVED_SLUGS, SHOP_CATEGORIES, SLUG_RE, normWa, slugify, type OrderItem, type OrderStatus } from "@/lib/shop";
 import { hoursText, normHours, normProfile } from "@/lib/shop-profile";
@@ -261,7 +261,7 @@ export async function saveShopProduct(_: FormState, f: FormData): Promise<FormSt
   return { message: id ? "Produk diperbarui ✓" : "Produk ditambahkan ✓" };
 }
 
-/** Buat atau ubah paket (SQL 143). Isinya produk atau varian yang sudah ada; stok dan modalnya dihitung dari isi, jadi tidak disimpan. */
+/** Buat atau ubah paket (SQL 143). Isinya produk yang sudah ada; produk bervarian ukurannya dipilih saat dijual (SQL 155). Stok dan modalnya dihitung dari isi, jadi tidak disimpan. */
 export async function saveBundle(_: FormState, f: FormData): Promise<FormState> {
   if (isDemoMode) return { error: DEMO };
   const { shop, products, catalog, access } = await getMyShop();
@@ -282,7 +282,7 @@ export async function saveBundle(_: FormState, f: FormData): Promise<FormState> 
   }
   if (items.reduce((n, x) => n + x.qty, 0) <= 1) return { error: "Pilih minimal 2 barang untuk isi paket." };
   if (items.length > MAX_BUNDLE) return { error: `Paling banyak ${MAX_BUNDLE} jenis barang dalam satu paket.` };
-  const find = (pid: string) => products.find((p) => p.id === pid);
+  const find = (pid: string) => catalog.find((p) => p.id === pid) ?? products.find((p) => p.id === pid);
   if (!bundleMath(items, find).ok) return { error: "Ada isi paket yang sudah tidak ada. Hapus dari daftar, lalu pilih gantinya." };
   const price = money(f.get("price"));
   if (!price) return { error: "Isi harga paket." };
@@ -292,7 +292,7 @@ export async function saveBundle(_: FormState, f: FormData): Promise<FormState> 
   const row = { shop_id: shop.id, name, description: txt(f, "description", 2000), price, compare_price: null, unit: txt(f, "unit", 20) ?? "paket", photos, bundle: items, section: typed ? (sameSection(typed, sectionNames(catalog)) ?? typed) : null, available: f.get("available") === "on", featured: f.get("featured") === "on", online: f.get("online") === "on" };
   const supabase = await createClient();
   const { error } = id ? await supabase.from("shop_products").update(row).eq("id", id).eq("shop_id", shop.id) : await supabase.from("shop_products").insert(row);
-  if (error) return { error: /column|schema cache/i.test(error.message) ? "Paket produk aktif setelah SQL 143 dijalankan." : error.message };
+  if (error) return { error: /column|schema cache/i.test(error.message) ? "Paket produk aktif setelah SQL 143 dijalankan." : /^Pilih dulu ukuran atau varian/.test(error.message) ? "Paket per produk aktif setelah SQL 155 dijalankan." : error.message };
   await supabase.from("shops").update({ updated_at: new Date().toISOString() }).eq("id", shop.id);
   refreshBiz(shop.slug);
   return { message: id ? "Paket diperbarui ✓" : "Paket ditambahkan ✓" };
@@ -401,14 +401,14 @@ export async function checkMemberCode(shopId: string, code: string): Promise<{ o
 }
 
 /** Dipanggil dari etalase umum (boleh tanpa login). Harga & diskon dihitung di database. */
-export async function placeOrder(input: { shopId: string; items: { id: string; qty: number; note?: string }[]; name: string; wa: string; address: string; note: string; code?: string; captcha?: string }): Promise<PlaceResult> {
+export async function placeOrder(input: { shopId: string; items: { id: string; qty: number; note?: string; pick?: BundleItem[] }[]; name: string; wa: string; address: string; note: string; code?: string; captcha?: string }): Promise<PlaceResult> {
   if (isDemoMode) return { error: DEMO };
   if (!(await allowRequest("order", 10, 15 * 60_000))) return { error: RATE_MSG };
   if (!(await verifyCaptcha(String(input.captcha ?? "").slice(0, 4096)))) return { error: CAPTCHA_FAIL };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("shop_place_order", {
     p_shop: input.shopId,
-    p_items: input.items.slice(0, 50).map((i) => ({ id: i.id, qty: Math.max(1, Math.min(999, Math.round(i.qty))), note: String(i.note ?? "").trim().slice(0, ITEM_NOTE_MAX) })),
+    p_items: input.items.slice(0, 50).map((i) => ({ id: i.id, qty: Math.max(1, Math.min(999, Math.round(i.qty))), note: String(i.note ?? "").trim().slice(0, ITEM_NOTE_MAX), ...cleanPick(i.pick) })),
     p_name: input.name.slice(0, 80),
     p_wa: input.wa.slice(0, 20),
     p_address: input.address.slice(0, 400),
@@ -441,7 +441,7 @@ export async function saveOrderItems(_: FormState, f: FormData): Promise<FormSta
   let items: OrderItem[] = [];
   try {
     items = (JSON.parse(String(f.get("items") ?? "[]")) as OrderItem[])
-      .map((i) => ({ id: String(i.id || "manual"), name: String(i.name || "").trim().slice(0, 80), price: Math.max(0, Math.round(Number(i.price) || 0)), qty: Math.max(1, Math.min(999, Math.round(Number(i.qty) || 1))), ...(String(i.note ?? "").trim() ? { note: String(i.note).trim().slice(0, ITEM_NOTE_MAX) } : {}) }))
+      .map((i) => ({ id: String(i.id || "manual"), name: String(i.name || "").trim().slice(0, 80), price: Math.max(0, Math.round(Number(i.price) || 0)), qty: Math.max(1, Math.min(999, Math.round(Number(i.qty) || 1))), ...(String(i.note ?? "").trim() ? { note: String(i.note).trim().slice(0, ITEM_NOTE_MAX) } : {}), ...cleanPick(i.pick ?? i.parts) }))
       .filter((i) => i.name)
       .slice(0, 50);
   } catch {

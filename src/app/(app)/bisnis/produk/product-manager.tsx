@@ -33,7 +33,7 @@ export function ProductManager({ products, hpp, category, ai, plus }: Props) {
   const [picked, setPicked] = useState<string[] | null>(null);
   const [rename, setRename] = useState<string | null>(null);
   const [pack, setPack] = useState<ShopProduct | "new" | null>(null);
-  const goods = products.flatMap((p) => (p.has_variants ? p.variants ?? [] : p.bundle?.length ? [] : [p]));
+  const goods = products.filter((p) => !p.bundle?.length);
   const open = (p: ShopProduct) => (p.bundle?.length ? setPack(p) : setEdit(p));
   const packsWith = (p: ShopProduct) => { const ids = [p.id, ...(p.variants ?? []).map((v) => v.id)]; return products.filter((x) => x.bundle?.some((b) => ids.includes(b.id))).map((x) => x.name); };
   const names = sectionNames(products);

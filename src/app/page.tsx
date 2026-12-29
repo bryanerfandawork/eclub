@@ -253,7 +253,7 @@ export default async function Home() {
     "Target jualan otomatis dari mimpi, progres terisi dari Kasir",
     "Produk dengan ukuran, warna, rasa & varian lain: stok dan harga per varian, unggah banyak produk sekaligus, diskon cukup isi persennya",
     "Pesanan jadi tugas tim: catatan per barang (nama, nomor, ucapan) langsung masuk ke Aktivitas, lengkap dengan petugas dan deadline",
-    "Paket hemat (bundling): gabungkan beberapa produk, stok dan untungnya dihitung dari isinya",
+    "Paket hemat (bundling): gabungkan beberapa produk, pembeli pilih ukurannya, stok dan untung terhitung sendiri",
     "Etalase dengan profil toko lengkap: jam buka per hari, galeri, kabar & promo, ulasan pembeli asli, dan angka kunjungan",
     "Utang supplier, piutang pelanggan & kasbon usaha tanpa batas, diingatkan H-3 sampai lewat tempo, tagih lewat WA",
     "Tagihan, piutang, kantong & kategori sendiri tanpa batas + grafik 6 bulan",

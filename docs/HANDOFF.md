@@ -854,11 +854,14 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - SQL 140 (v0.54.1): halaman publik membaca `shop_products_public` (tanpa `cost`, `recipe`, `min_stock`, `reorder_qty`, `sku`), bukan `shop_products`. Kolom baru yang perlu tampil di etalase harus ditambahkan ke view itu. View baru di Supabase otomatis bisa ditulis: selalu `revoke all` lalu `grant select`. Next SQL = 141.
 
 ## Paket hemat / bundling (26 Des 2026, v0.57.0, SQL 143_paket_produk)
-- Paket = baris `shop_products` dengan `bundle` `[{id, qty}]` (id produk biasa atau varian, bukan induk, bukan paket lain). Baris paket selalu `track_stock=false, stock=0, cost=0` (dijaga trigger `shop_bundle_guard`). Jangan pernah menyimpan stok atau modal paket.
+- Paket = baris `shop_products` dengan `bundle` `[{id, qty}]` (id produk biasa, varian, atau sejak SQL 155 induk bervarian; bukan paket lain). Baris paket selalu `track_stock=false, stock=0, cost=0` (dijaga trigger `shop_bundle_guard`). Jangan pernah menyimpan stok atau modal paket.
 - Angka paket dihitung saat dibaca, di dua tempat yang rumusnya harus sama: `bundleMath` / `fillBundles` (`src/lib/bundles.ts`, dipanggil `groupProducts`) untuk pemilik, dan view `shop_products_public` untuk pembeli. View tidak boleh memuat modal.
 - Karena itu `getMyShop().products` memuat paket yang sudah berisi `stock`, `cost`, `parts`. Halaman yang menjumlah stok atau membeli barang harus menyaring `!p.bundle?.length` (Stok, Produksi, laporan nilai stok; `lowStock` sudah mengabaikan paket).
 - `shop_orders.items[].parts` hanya diisi trigger `shop_order_bundle`; kiriman dari HP diabaikan. Pesanan lama tetap memakai isi saat dipesan. `shop_stock_out` di SQL 143 menggantikan versi 098: salin dari 143 bila diubah lagi.
-- Isi yang dihapus atau dijadikan bervarian membuat paket berhenti dijual sampai diperbarui (`bundleBroken`).
+- Isi yang dihapus membuat paket berhenti dijual sampai diperbarui (`bundleBroken`). Isi yang dijadikan bervarian berubah jadi "pembeli memilih".
+- Ukuran dipilih saat dijual (29 Des, v0.72.0, SQL 155): isi = id induk. `parts[]` di daftar produk membawa `options` + `choices`; pilihannya dikirim sebagai `items[].pick` `[{id varian, qty}]`, diperiksa `shop_bundle_parts`, lalu disimpan sebagai `items[].parts` dengan `of` = id induk. `pick` tidak pernah tersimpan.
+- Dua baris pesanan bisa punya id paket yang sama dengan ukuran berbeda. Jangan mencocokkan baris hanya dengan id: pakai `pickKey` (TS) atau `shop_item_same` (SQL). Yang menyimpan ulang pesanan harus mengirim `pick` dari `parts` lama (`cleanPick`).
+- UI: `components/shop/bundle-picker.tsx`. Satu paket tidak boleh berisi induk dan variannya sendiri sekaligus. Next SQL = 156.
 - Next SQL = 144.
 
 ## Pesanan jadi tugas Aktivitas (26 Des 2026, v0.58.0, SQL 144_pesanan_jadi_tugas)

@@ -8,7 +8,8 @@ import { track } from "./shop-extras";
 import { ProductCard } from "@/components/shop/product-card";
 import { VariantPicker } from "@/components/shop/variant-picker";
 import { fromPrice } from "@/lib/variants";
-import { bundleSaving, isBundle } from "@/lib/bundles";
+import { autoPick, bundleSaving, needsPick, pickKey, pickMax, pickOk, pickWord, pickedParts, readKey, type BundleItem } from "@/lib/bundles";
+import { BundlePicker } from "@/components/shop/bundle-picker";
 import { ItemNote } from "@/components/shop/item-note";
 import { TIER_LABEL, orderWaText, partsText, pctLabel, priceAfter, qtyLabel, type ShopProduct } from "@/lib/shop";
 import { BackLayer } from "@/lib/back-layer";
@@ -16,6 +17,8 @@ import { BackLayer } from "@/lib/back-layer";
 type ShopInfo = { id: string; slug: string; name: string; whatsapp: string | null; accent: string; published: boolean };
 /** Jumlah terbanyak yang bisa dipesan, dihitung di halaman (withOrderMax, lib/shop.ts). */
 const maxOf = (p: ShopProduct) => p.order_max ?? 999;
+/** Satu baris keranjang. key = id barang, atau id paket + ukuran yang dipilih. */
+type FrontLine = { key: string; p: ShopProduct; qty: number; max: number; pick?: BundleItem[] };
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
 
 export function ShopFront({ shop, products, disc, tier, buyer, isOwner, closed, itemNote }: { shop: ShopInfo; products: ShopProduct[]; disc: number; tier: string | null; buyer: { name: string; wa: string }; isOwner: boolean; /** Pesan bila toko sedang tutup (SQL 133). */ closed?: string | null; /** SQL 144: catatan per barang. */ itemNote?: boolean }) {
@@ -36,8 +39,9 @@ export function ShopFront({ shop, products, disc, tier, buyer, isOwner, closed, 
     } catch {}
   }, [cart, key]);
   const add = (id: string, n = 1) => setCart((c) => {
-    const p = items.find((x) => x.id === id);
-    const top = p ? maxOf(p) : 999;
+    const { id: pid, pick } = readKey(id);
+    const p = items.find((x) => x.id === pid);
+    const top = p ? pickMax(p, pick ?? [], maxOf(p)) : 999;
     const v = Math.max(0, Math.min(top, Math.min(top, c[id] ?? 0) + n));
     const next = { ...c, [id]: v };
     if (!v) delete next[id];
@@ -45,7 +49,14 @@ export function ShopFront({ shop, products, disc, tier, buyer, isOwner, closed, 
   });
   // Yang bisa dipesan: produk biasa dan tiap varian. Produk bervarian harus dipilih ukurannya dulu.
   const items = useMemo(() => products.flatMap((p) => (p.has_variants ? (p.variants ?? []).filter((v) => v.available) : maxOf(p) > 0 ? [p] : [])), [products]);
-  const lines = items.filter((p) => cart[p.id]).map((p) => ({ p, qty: Math.min(cart[p.id], maxOf(p)) }));
+  const lines = items.flatMap((p): FrontLine[] =>
+    Object.keys(cart).flatMap((key) => {
+      const { id, pick } = readKey(key);
+      if (id !== p.id || !cart[key] || !pickOk(p, pick)) return [];
+      const max = pickMax(p, pick ?? [], maxOf(p));
+      return max > 0 ? [{ key, p, max, pick, qty: Math.min(cart[key], max) }] : [];
+    }),
+  );
   const count = lines.reduce((n, l) => n + l.qty, 0);
   const sub = lines.reduce((n, l) => n + l.p.price * l.qty, 0);
   const total = sub - Math.floor((sub * disc) / 100);
@@ -80,9 +91,10 @@ export function ShopFront({ shop, products, disc, tier, buyer, isOwner, closed, 
           {list.map((p) => {
             const sold = maxOf(p) <= 0;
             const saving = bundleSaving(p);
-            const varian = p.options?.[0]?.name ?? "varian";
+            const varian = needsPick(p) ? pickWord(p) : (p.options?.[0]?.name ?? "varian");
             const kids = p.has_variants ? (p.variants ?? []).filter((v) => v.available) : [];
-            const picked = kids.reduce((s, v) => s + (cart[v.id] ?? 0), 0);
+            const choose = needsPick(p);
+            const picked = choose ? lines.reduce((s, l) => (l.p.id === p.id ? s + l.qty : s), 0) : kids.reduce((s, v) => s + (cart[v.id] ?? 0), 0);
             const btn = "btn h-10 w-full px-2 py-0 text-[13px]";
             return (
               <ProductCard
@@ -102,7 +114,7 @@ export function ShopFront({ shop, products, disc, tier, buyer, isOwner, closed, 
                 footer={
                   sold ? (
                     <button type="button" disabled className={`${btn} bg-paper text-muted`}>Habis</button>
-                  ) : p.has_variants ? (
+                  ) : p.has_variants || choose ? (
                     <button type="button" onClick={() => setView(p)} className={`${btn} text-white`} style={{ background: shop.accent }}><span className="truncate">{picked ? `${picked} dipilih` : `Pilih ${varian.toLowerCase()}`}</span></button>
                   ) : cart[p.id] ? (
                     <div className="flex h-10 items-center justify-between rounded-xl border border-line">
@@ -133,14 +145,16 @@ export function ShopFront({ shop, products, disc, tier, buyer, isOwner, closed, 
         </div>
       )}
 
-      {view && <ProductSheet p={view} disc={disc} accent={shop.accent} qtyOf={(id) => cart[id] ?? 0} onAdd={(id, n) => add(id, n)} onClose={() => setView(null)} onCheckout={() => { setView(null); setCheckout(true); }} />}
+      {view && <ProductSheet p={view} disc={disc} accent={shop.accent} qtyOf={(id) => cart[id] ?? 0} onAdd={(id, n) => add(id, n)} onPack={(pick) => { add(pickKey(view.id, pick)); setView(null); }} onClose={() => setView(null)} onCheckout={() => { setView(null); setCheckout(true); }} />}
       {checkout && <Checkout shop={shop} lines={lines} sub={sub} disc={disc} tier={tier} buyer={buyer} isOwner={isOwner} closed={closed} itemNote={itemNote} onAdd={add} onClose={() => setCheckout(false)} onDone={() => setCart({})} />}
     </>
   );
 }
 
-function ProductSheet({ p, disc, accent, qtyOf, onAdd, onClose, onCheckout }: { p: ShopProduct; disc: number; accent: string; qtyOf: (id: string) => number; onAdd: (id: string, n: number) => void; onClose: () => void; onCheckout: () => void }) {
+function ProductSheet({ p, disc, accent, qtyOf, onAdd, onPack, onClose, onCheckout }: { /** Paket yang ukurannya sudah dipilih. */ onPack: (pick: BundleItem[]) => void; p: ShopProduct; disc: number; accent: string; qtyOf: (id: string) => number; onAdd: (id: string, n: number) => void; onClose: () => void; onCheckout: () => void }) {
   const [i, setI] = useState(0);
+  const choose = needsPick(p);
+  const [pick, setPick] = useState<BundleItem[]>(() => autoPick(p));
   const photos = p.photos.length ? p.photos : [];
   const qtyMax = maxOf(p);
   const qty = p.has_variants ? (p.variants ?? []).reduce((n, v) => n + qtyOf(v.id), 0) : qtyOf(p.id);
@@ -177,21 +191,24 @@ function ProductSheet({ p, disc, accent, qtyOf, onAdd, onClose, onCheckout }: { 
           {!p.parts?.length && p.order_max !== undefined && !p.has_variants && qtyMax <= 5 && <p className={`mt-3 text-sm ${qtyMax > 0 ? "text-muted" : "font-bold text-danger"}`}>{qtyMax > 0 ? `Sisa ${qtyLabel(qtyMax)}` : "Sedang habis"}</p>}
           {p.description && <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-ink">{p.description}</p>}
           {p.has_variants && <div className="mt-5"><VariantPicker product={p} strict={(p.variants ?? []).some((v) => v.order_max !== undefined)} accent={accent} qtyOf={qtyOf} priceOf={(v) => priceAfter(v.price, disc)} onAdd={(v, n) => onAdd(v.id, n)} /></div>}
-          <div className="mt-5 flex items-center gap-3">
+          {choose && qtyMax > 0 && <div className="mt-5"><BundlePicker product={p} pick={pick} onChange={setPick} strict accent={accent} /></div>}
+          {choose ? (
+            <button type="button" disabled={qtyMax <= 0 || !pickOk(p, pick)} onClick={() => onPack(pick)} className="btn mt-5 w-full py-3 text-white disabled:opacity-50" style={{ background: accent }}>{qtyMax <= 0 ? "Sedang habis" : pickOk(p, pick) ? "Tambah ke pesanan" : `Pilih ${pickWord(p, pick)} dulu`}</button>
+          ) : <div className="mt-5 flex items-center gap-3">
             {!p.has_variants && <div className="flex items-center rounded-full border border-line">
               <button type="button" onClick={() => onAdd(p.id, -1)} disabled={!qty} className="grid h-11 w-11 place-items-center disabled:opacity-30"><Minus className="h-4 w-4" /></button>
               <span className="w-8 text-center font-bold">{qty}</span>
               <button type="button" disabled={qty >= qtyMax} onClick={() => onAdd(p.id, 1)} className="grid h-11 w-11 place-items-center disabled:opacity-30"><Plus className="h-4 w-4" /></button>
             </div>}
             <button type="button" disabled={qtyMax <= 0 || (!!p.has_variants && !qty)} onClick={() => (qty ? onCheckout() : onAdd(p.id, 1))} className="btn flex-1 py-3 text-white disabled:opacity-50" style={{ background: accent }}>{qty ? `Lanjut pesan${p.has_variants ? ` (${qty})` : ""}` : p.has_variants ? `Pilih ${(p.options?.[0]?.name ?? "varian").toLowerCase()} dulu` : qtyMax <= 0 ? "Sedang habis" : "Tambah ke pesanan"}</button>
-          </div>
+          </div>}
         </div>
       </div>
     </div>
   );
 }
 
-function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, closed, itemNote, onAdd, onClose, onDone }: { shop: ShopInfo; lines: { p: ShopProduct; qty: number }[]; sub: number; disc: number; tier: string | null; buyer: { name: string; wa: string }; isOwner: boolean; closed?: string | null; itemNote?: boolean; onAdd: (id: string, n: number) => void; onClose: () => void; onDone: () => void }) {
+function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, closed, itemNote, onAdd, onClose, onDone }: { shop: ShopInfo; lines: FrontLine[]; sub: number; disc: number; tier: string | null; buyer: { name: string; wa: string }; isOwner: boolean; closed?: string | null; itemNote?: boolean; onAdd: (id: string, n: number) => void; onClose: () => void; onDone: () => void }) {
   const [name, setName] = useState(buyer.name);
   const [wa, setWa] = useState(buyer.wa);
   const [address, setAddress] = useState("");
@@ -233,11 +250,11 @@ function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, closed, itemNo
     try {
       localStorage.setItem("eclub_buyer", JSON.stringify({ name, wa, address }));
     } catch {}
-    const r = await placeOrder({ shopId: shop.id, items: lines.map((l) => ({ id: l.p.id, qty: l.qty, note: itemNotes[l.p.id] })), name, wa, address, note, code: applied?.code, captcha });
+    const r = await placeOrder({ shopId: shop.id, items: lines.map((l) => ({ id: l.p.id, qty: l.qty, note: itemNotes[l.key], pick: l.pick })), name, wa, address, note, code: applied?.code, captcha });
     setBusy(false);
     setTries((n) => n + 1);
     if (r.error || !r.code) return setErr(r.error ?? "Gagal membuat pesanan.");
-    const text = orderWaText({ code: r.code, shop: shop.name, name, items: lines.map((l) => ({ id: l.p.id, name: l.p.name, price: l.p.price, qty: l.qty, parts: l.p.parts, note: itemNotes[l.p.id] })), subtotal: r.subtotal ?? sub, discount: r.discount ?? 0, pct: r.pct ?? 0, total: r.total ?? sub, address, note, memberNo: r.memberNo, tier: r.tier, promo: applied?.code ?? null, promoName: r.codeName ?? null });
+    const text = orderWaText({ code: r.code, shop: shop.name, name, items: lines.map((l) => ({ id: l.p.id, name: l.p.name, price: l.p.price, qty: l.qty, parts: pickedParts(l.p, l.pick), note: itemNotes[l.key] })), subtotal: r.subtotal ?? sub, discount: r.discount ?? 0, pct: r.pct ?? 0, total: r.total ?? sub, address, note, memberNo: r.memberNo, tier: r.tier, promo: applied?.code ?? null, promoName: r.codeName ?? null });
     const url = `https://wa.me/${shop.whatsapp}?text=${encodeURIComponent(text)}`;
     setDone({ code: r.code, url });
     onDone();
@@ -263,20 +280,20 @@ function Checkout({ shop, lines, sub, disc, tier, buyer, isOwner, closed, itemNo
               <button type="button" onClick={onClose} className="grid h-8 w-8 place-items-center rounded-full bg-paper" aria-label="Tutup"><X className="h-4 w-4" /></button>
             </div>
             <ul className="divide-y divide-line rounded-2xl border border-line">
-              {lines.map(({ p, qty }) => (
-                <li key={p.id} className="flex flex-wrap items-center gap-3 p-3">
+              {lines.map(({ key, p, qty, max, pick }) => (
+                <li key={key} className="flex flex-wrap items-center gap-3 p-3">
                   <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-paper">{p.photos[0] && <img src={p.photos[0]} alt="" className="h-full w-full object-cover" />}</div>
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 text-sm font-semibold text-heading">{p.name}</p>
                     <p className="text-xs text-muted">{rp(p.price)}</p>
-                    {!!p.parts?.length && <p className="text-[11px] text-muted">Isi: {partsText(p.parts)}</p>}
+                    {!!p.parts?.length && <p className="text-[11px] text-muted">Isi: {partsText(pickedParts(p, pick))}</p>}
                   </div>
                   <div className="flex items-center rounded-full border border-line">
-                    <button type="button" onClick={() => onAdd(p.id, -1)} className="grid h-8 w-8 place-items-center"><Minus className="h-3.5 w-3.5" /></button>
+                    <button type="button" onClick={() => onAdd(key, -1)} className="grid h-8 w-8 place-items-center"><Minus className="h-3.5 w-3.5" /></button>
                     <span className="w-6 text-center text-sm font-bold">{qty}</span>
-                    <button type="button" disabled={qty >= maxOf(p)} onClick={() => onAdd(p.id, 1)} className="grid h-8 w-8 place-items-center disabled:opacity-30"><Plus className="h-3.5 w-3.5" /></button>
+                    <button type="button" disabled={qty >= max} onClick={() => onAdd(key, 1)} className="grid h-8 w-8 place-items-center disabled:opacity-30"><Plus className="h-3.5 w-3.5" /></button>
                   </div>
-                  {itemNote && <div className="-mt-1 basis-full"><ItemNote name={p.name} qty={qty} value={itemNotes[p.id] ?? ""} onChange={(v) => setItemNotes((o) => ({ ...o, [p.id]: v }))} /></div>}
+                  {itemNote && <div className="-mt-1 basis-full"><ItemNote name={p.name} qty={qty} value={itemNotes[key] ?? ""} onChange={(v) => setItemNotes((o) => ({ ...o, [key]: v }))} /></div>}
                 </li>
               ))}
             </ul>
