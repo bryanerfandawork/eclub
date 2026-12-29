@@ -130,7 +130,17 @@ export async function savePosSettings(input: PosSettings): Promise<{ ok?: boolea
   const { shop, access } = await getMyShop();
   if (!shop || !access.owner) return { error: "Hanya pemilik bisnis yang bisa mengatur Kasir." };
   const supabase = await createClient();
-  const { error } = await supabase.from("shops").update({ pos: { require_shift: input.require_shift !== false, paper: input.paper === 80 ? 80 : 58, footer: String(input.footer ?? "").trim().slice(0, 160), info: String(input.info ?? "").trim().slice(0, 160), logo: input.logo !== false } }).eq("id", shop.id);
+  // Hanya isian yang dikirim yang berubah; lainnya tetap.
+  const pos: PosSettings = { ...(shop.pos ?? {}) };
+  const line = (x: unknown, n: number) => String(x ?? "").replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, n);
+  if (input.paper !== undefined) pos.paper = input.paper === 80 ? 80 : 58;
+  for (const k of ["require_shift", "logo", "show_address", "show_wa", "show_cashier", "show_buyer"] as const) if (input[k] !== undefined) pos[k] = input[k] !== false;
+  for (const [k, n] of [["footer", 200], ["info", 300], ["name", 60], ["tagline", 80], ["address", 200]] as const) if (input[k] !== undefined) pos[k] = line(input[k], n);
+  if (input.logo_size !== undefined) pos.logo_size = input.logo_size === "s" || input.logo_size === "l" ? input.logo_size : "m";
+  if (input.logo_look !== undefined) pos.logo_look = input.logo_look === "full" ? "full" : "clean";
+  if (input.style !== undefined) pos.style = input.style === "tegas" || input.style === "polos" ? input.style : "rapi";
+  if (input.name_size !== undefined) pos.name_size = input.name_size === "m" ? "m" : "l";
+  const { error } = await supabase.from("shops").update({ pos }).eq("id", shop.id);
   if (error) return { error: say(error.message) };
   revalidatePath("/bisnis/kasir");
   revalidatePath("/bisnis/kasir/pengaturan");

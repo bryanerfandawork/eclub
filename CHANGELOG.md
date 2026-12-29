@@ -5,6 +5,10 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.70.0 - 2026-12-29
+- Desain nota (Ridha, tanpa SQL): `/bisnis/kasir/pengaturan#nota`, disimpan di `shops.pos`. Gaya, ukuran nama dan logo, nama, slogan, alamat khusus nota, ucapan, info, dan pilihan yang ditampilkan. Pemilik Plus dan Pro AI.
+- Nota cetak dirapikan: warna latar logo yang rata dibuang, nama panjang tetap satu baris, data nota sejajar, nomor WA mudah dibaca. Kiriman ke printer memakai potongan lebih besar supaya logo tidak bergaris.
+
 ## 0.69.4 - 2026-12-28
 - Pemberitahuan di lonceng dan di Aktivitas bisa digeser ke samping untuk dihapus, dengan Urungkan 5 detik (Ridha, Semua). Laptop: ikon tempat sampah.
 - Pemberitahuan yang meminta tindakan hilang sendiri begitu dibereskan orang lain, misalnya sudah di-ACC atasan lain (SQL 153_kabar_hilang_sendiri).

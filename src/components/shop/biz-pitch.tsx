@@ -59,7 +59,7 @@ export function BizPitch() {
           "Etalase online + Kasir di HP, uang langsung masuk Keuangan",
           "Semua transaksi terekam. Kasir mau ubah atau batal harus Anda ACC dulu",
           "Shift tim: siapa bertugas, jam berapa, jualan berapa, dan uang lacinya pas atau tidak. Tim cukup akun gratis",
-          "Nota ke WhatsApp atau printer Bluetooth, lengkap dengan nama kasir",
+          "Nota berlogo ke WhatsApp atau printer Bluetooth, desain dan tulisannya bisa diatur",
           "Profil toko lengkap: jam buka per hari, galeri, promo, ulasan pembeli, dan berapa orang yang melihat",
           "Resep bahan → HPP per produk otomatis, harga jual & untung per pcs",
           "Stok menipis → tim produksi dapat notifikasi + tugas di Aktivitas, selesai → stok bertambah sendiri",
