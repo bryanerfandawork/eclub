@@ -60,7 +60,7 @@ export function StoryCard({ story: s, month, current, kind, pass, noted = 0 }: {
       <h2 className="font-bold text-heading">Perjalanan uang {month}</h2>
       <div className="mt-2 flex items-center gap-3 py-3 pr-6">
         <span className="min-w-0 flex-1">
-          <span className="block text-[15px] text-heading">Uang di awal bulan</span>
+          <span className="block text-[15px] text-heading">{month.startsWith("Tahun") ? "Uang di awal tahun" : "Uang di awal bulan"}</span>
           {s.initial !== 0 && <span className="block text-xs text-muted">Termasuk saldo awal {rupiah(s.initial)}</span>}
         </span>
         <b className={`text-[15px] whitespace-nowrap ${s.opening < 0 ? "text-danger" : "text-heading"}`}>{rupiah(s.opening)}</b>

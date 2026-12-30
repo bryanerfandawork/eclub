@@ -1,11 +1,9 @@
-import { getBookTotals } from "@/lib/book-debts-server";
 import { NextResponse } from "next/server";
 import ExcelJS from "exceljs";
 import { catInfo, setEffect } from "@/lib/finance";
 import { buildReport, type Line } from "@/lib/finance-report";
-import { getBizLoans, getBookAdvances, getBookHolds, getAssets, getNetWorth } from "@/lib/networth-server";
-import { getCapitalLog } from "@/lib/claim-server";
-import { KINDS, groupOf, nowValue } from "@/lib/networth";
+import { getBalance } from "@/lib/finance-balance";
+import { onePage, storyWords } from "@/lib/finance-onepage";
 import { getAccount, isAdmin } from "@/lib/plans";
 import { getCustomCats, getPockets } from "@/lib/finance-server";
 import { periodRange } from "@/lib/finance-report";
@@ -22,7 +20,6 @@ export async function GET(request: Request) {
   const m = url.searchParams.get("m") ?? "";
   if (!/^\d{4}(-\d{2})?$/.test(m)) return NextResponse.json({ error: "periode" }, { status: 400 });
   const { report: r } = await buildReport(url.searchParams.get("b") ?? "", m);
-  const personal = r.scope.key === "";
 
   const wb = new ExcelJS.Workbook();
   wb.creator = "EClub";
@@ -42,6 +39,23 @@ export async function GET(request: Request) {
   };
   const lines = (ws: ExcelJS.Worksheet, list: Line[]) => list.forEach((l) => row(ws, l.label.replace(/^\S+\s/, ""), l.amount, false, true));
 
+  // Ringkasan 1 halaman: angkanya sama dengan layar Keuangan.
+  const one = await onePage(r.scope, r.cf, periodRange(m).to);
+  const w = storyWords(r.scope);
+  const rk = sheet("Ringkasan");
+  rk.addRow([one.summary]).getCell(1).alignment = { wrapText: true };
+  rk.addRow([]);
+  row(rk, "Uang di awal", one.story.opening, true);
+  row(rk, w.in, one.story.income.total, true);
+  lines(rk, one.story.income.lines);
+  row(rk, w.out, -one.story.expense.total, true);
+  lines(rk, one.story.expense.lines.map((l) => ({ ...l, amount: -l.amount })));
+  row(rk, w.other, one.story.other.total, true);
+  lines(rk, one.story.other.lines);
+  row(rk, "Uang di akhir", one.story.closing, true);
+  rk.addRow([]);
+  for (const x of [...one.attention, one.checked]) rk.addRow([x]).getCell(1).alignment = { wrapText: true };
+
   // Arus kas
   const cf = sheet("Arus Kas");
   row(cf, "Saldo awal", r.cf.opening, true);
@@ -51,7 +65,7 @@ export async function GET(request: Request) {
   row(cf, "Investasi & aset", null, true);
   lines(cf, r.cf.investing);
   row(cf, "Bersih investasi", r.cf.invNet, true);
-  row(cf, "Pindah dana, modal, talangan & pinjaman", null, true);
+  row(cf, "Pindah dana, uang lewat, modal, talangan & pinjaman", null, true);
   lines(cf, r.cf.financing);
   row(cf, "Bersih pendanaan", r.cf.finNet, true);
   row(cf, "Saldo akhir", r.cf.closing, true);
@@ -85,45 +99,31 @@ export async function GET(request: Request) {
     row(ws, "Talangan & pinjaman dikembalikan", r.pl.advanceOut, false, true);
     row(ws, "Pemasukan diterima di uang pribadi", r.pl.holdOut, false, true);
     row(ws, "Uang usaha disetor", r.pl.holdIn, false, true);
+    row(ws, "Uang lewat diterima", r.pl.passIn, false, true);
+    row(ws, "Uang lewat diteruskan", r.pl.passOut, false, true);
   }
 
   // Neraca (posisi hari ini)
   const nr = sheet("Neraca");
   nr.getRow(2).getCell(1).value = "Posisi per hari ini";
-  if (personal) {
-    const [nw, { assets }] = await Promise.all([getNetWorth(), getAssets()]);
-    row(nr, "Aset", null, true);
-    row(nr, "Uang di kantong", nw.cash, false, true);
-    row(nr, "Talangan yang belum dikembalikan usaha", nw.talangan, false, true);
-    row(nr, "Pinjaman ke usaha", nw.pinjaman, false, true);
-    row(nr, "Modal saya di usaha", nw.capital, false, true);
-    if (nw.projectDue > 0) row(nr, "Piutang project (belum dibayar klien)", nw.projectDue, false, true);
-    for (const a of assets.filter((x) => groupOf(x) !== "debt")) row(nr, `${KINDS[a.kind].label}: ${a.name}`, nowValue(a), false, true);
-    row(nr, "Total aset", nw.cash + nw.receivable + nw.capital + nw.lent + nw.projectDue + nw.invest + nw.other, true);
-    row(nr, "Utang", null, true);
-    for (const a of assets.filter((x) => groupOf(x) === "debt")) row(nr, `${KINDS[a.kind].label}: ${a.name}`, nowValue(a), false, true);
-    if (nw.held > 0) row(nr, "Uang usaha di kantong pribadi (belum disetor)", nw.held, false, true);
-    row(nr, "Total utang & tagihan", nw.debt + nw.held, true);
-    row(nr, "Kekayaan bersih", nw.net, true);
-  } else {
-    // Utang buku ke semua anggota yang menalangi, bukan hanya ke yang membuka laporan.
-    const [totals, advs, holds, loans, capital] = await Promise.all([getBookTotals(r.scope.key), getBookAdvances(r.scope.key), getBookHolds(r.scope.key), getBizLoans([r.scope.key]), r.scope.business ? getCapitalLog(r.scope.key) : null]);
-    const held = holds.reduce((n, a) => n + a.left, 0);
-    const loan = loans.get(r.scope.key) ?? 0;
-    row(nr, "Kas & rekening", r.scope.balance, false, true);
-    for (const h of holds) row(nr, `Uang buku di kantong pribadi ${h.name} (belum disetor)`, h.left, false, true);
-    for (const d of totals.list.filter((x) => x.side === "asset")) row(nr, `Piutang: ${d.name}`, d.value, false, true);
-    for (const d of totals.list.filter((x) => x.side === "debt")) row(nr, `Utang: ${d.name}`, d.value, false, true);
-    if (totals.payroll) row(nr, "Gaji belum dibayar", totals.payroll, false, true);
-    for (const a of advs) {
-      if (a.talangan) row(nr, `Utang ke ${a.name} (talangan)`, a.talangan, false, true);
-      if (a.pinjaman) row(nr, `Utang ke ${a.name} (pinjaman)`, a.pinjaman, false, true);
-    }
-    if (loan) row(nr, "Pinjaman usaha (bank / orang lain)", loan, false, true);
-    row(nr, r.scope.fund ? "Dana titipan yang dikelola" : "Kekayaan bersih usaha", r.scope.balance + held + totals.lend - totals.owe - totals.payroll - advs.reduce((n, a) => n + a.left, 0) - loan, true);
-    for (const p of capital?.byPerson ?? []) row(nr, `Modal disetor ${p.name} (keterangan)`, p.amount, false, true);
-    if (r.scope.trackedIds.length) row(nr, "Di luar neraca: hanya dicatat (dipegang orang lain)", r.scope.tracked, false, true);
+  const bal = await getBalance(r.scope);
+  const plain = (list: Line[]) => list.forEach((l) => row(nr, l.label.replace(/^\p{Extended_Pictographic}\S*\s/u, ""), l.amount, false, true));
+  row(nr, "Aset", null, true);
+  plain(bal.assets);
+  row(nr, "Total aset", bal.totalAssets, true);
+  row(nr, "Kewajiban", null, true);
+  plain(bal.debts);
+  row(nr, "Total kewajiban", bal.totalDebts, true);
+  row(nr, bal.netLabel, bal.net, true);
+  row(nr, "Total kewajiban dan milik sendiri", bal.totalDebts + bal.net, true);
+  if (bal.aging.total > 0) {
+    nr.addRow([]);
+    row(nr, "Umur piutang", null, true);
+    plain(bal.aging.buckets);
+    row(nr, "Total piutang", bal.aging.total, true);
   }
+  nr.addRow([]);
+  for (const x of [...bal.notes, "Uang lewat adalah milik orang lain, jadi dicatat sebagai kewajiban.", "Disusun dari catatan di EClub. Belum diaudit."]) nr.addRow([x]).getCell(1).alignment = { wrapText: true };
 
   // Transaksi
   const pname = new Map((await getPockets()).map((p) => [p.id, p.name]));

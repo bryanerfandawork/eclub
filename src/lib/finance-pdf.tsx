@@ -4,8 +4,11 @@ import { LOGO_JPG } from "./report-logo";
 import { catInfo, type CustomCat } from "./finance";
 import type { CashFlow, Line, PL } from "./finance-report";
 import type { Statement } from "./finance-statement";
+import type { Balance } from "./finance-balance";
+import type { CompareRow } from "./finance-compare";
+import type { OnePage } from "./finance-onepage";
 
-/** Laporan keuangan PDF (A4): ringkasan, arus kas, laba rugi, rekening koran per kantong. */
+/** Laporan keuangan PDF (A4): 1 halaman untuk siapa saja, lalu laba rugi, arus kas, neraca, dan rekening koran untuk yang perlu lengkap. */
 export const C = { brand: "#8B2220", gold: "#C6A15B", paper: "#FAF7F5", line: "#ECE5E1", ink: "#2F2A29", muted: "#766D6A", success: "#2F7D5B", danger: "#C2410C" };
 export const rp = (n: number) => `${n < 0 ? "-" : ""}Rp${Math.abs(Math.round(n)).toLocaleString("id-ID")}`;
 export const clean = (s: string | null | undefined) => (s ?? "").replace(/[^\u0000-ɏ–—‘-”•…]/g, "").replace(/\s+/g, " ").trim();
@@ -21,6 +24,7 @@ export const s = StyleSheet.create({
   sec: { fontSize: 9.5, fontFamily: "Helvetica-Bold", marginTop: 10, marginBottom: 2 },
   row: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 3.5, borderBottomWidth: 0.6, borderBottomColor: C.line },
   sub: { paddingLeft: 12, color: C.muted },
+  num: { fontSize: 12, fontFamily: "Helvetica-Bold", marginTop: 4 },
   big: { flexDirection: "row", marginTop: 14 },
   card: { flex: 1, backgroundColor: C.paper, borderRadius: 8, padding: 12, marginHorizontal: 3 },
   cardL: { fontSize: 8, color: C.muted },
@@ -42,7 +46,11 @@ const Lines = ({ list }: { list: Line[] }) => (list.length ? <>{list.map((l) => 
 export type FinPdfInput = {
   scopeLabel: string;
   periodLabel: string;
-  kinds: string[]; // ringkas | arus | labarugi | rekening
+  kinds: string[]; // satu | labarugi | arus | neraca | rekening
+  one: OnePage | null;
+  words: { in: string; out: string; other: string };
+  balance: Balance | null;
+  compare: { rows: CompareRow[]; now: string; before: string } | null;
   cf: CashFlow;
   pl: PL | null;
   statements: Statement[];
@@ -73,37 +81,130 @@ export const Foot = ({ input }: { input: HeadInput }) => (
   </View>
 );
 
+const T = ({ l, v }: { l: string; v: number }) => (
+  <View style={s.total} wrap={false}><Text style={{ fontFamily: "Helvetica-Bold" }}>{l}</Text><Text style={{ fontFamily: "Helvetica-Bold", fontSize: 12 }}>{rp(v)}</Text></View>
+);
+const plus = (n: number) => `${n > 0 ? "+" : ""}${rp(n)}`;
+
+/** Halaman 1: selesai dibaca siapa saja dalam satu halaman. */
+function One({ input, one }: { input: FinPdfInput; one: OnePage }) {
+  const { story: st } = one, w = input.words;
+  const top = st.expense.lines.slice(0, 5);
+  const rest = st.expense.total - top.reduce((n, l) => n + l.amount, 0);
+  const bars = rest > 0 ? [...top, { key: "sisa", label: "Kategori lain", amount: rest, count: 0 }] : top;
+  const line = { flexDirection: "row" as const, justifyContent: "space-between" as const, paddingVertical: 7, borderBottomWidth: 0.6, borderBottomColor: C.line, fontSize: 11 };
+  return (
+    <Page size="A4" style={s.page}>
+      <Head title="Laporan keuangan" input={input} />
+      <View style={{ backgroundColor: "#F4ECDC", borderRadius: 8, padding: 14, marginTop: 18 }}><Text style={{ fontSize: 12.5, lineHeight: 1.5 }}>{clean(one.summary)}</Text></View>
+      <Text style={[s.h2, { marginTop: 18 }]}>Perjalanan uang</Text>
+      <View style={line}><Text>Uang di awal</Text><Text>{rp(st.opening)}</Text></View>
+      <View style={line}><Text>{w.in}</Text><Text style={{ color: C.success }}>{plus(st.income.total)}</Text></View>
+      <View style={line}><Text>{w.out}</Text><Text style={{ color: C.brand }}>{plus(-st.expense.total)}</Text></View>
+      <View style={line}><Text>{w.other}</Text><Text>{plus(st.other.total)}</Text></View>
+      <View style={[line, { backgroundColor: C.paper, fontFamily: "Helvetica-Bold" }]}><Text>{one.current ? "Uang sekarang" : "Uang di akhir"}</Text><Text>{rp(st.closing)}</Text></View>
+      {input.cf.closingTracked !== null && <Text style={{ marginTop: 5, fontSize: 9, color: C.muted }}>Dari angka itu, {rp(input.cf.closingTracked)} hanya dicatat karena uangnya dipegang orang lain.</Text>}
+      <Text style={[s.h2, { marginTop: 18 }]}>{input.pl ? "Biaya paling banyak" : "Belanja paling banyak"}</Text>
+      {!bars.length && <Text style={{ color: C.muted }}>Belum ada pengeluaran di periode ini.</Text>}
+      {bars.map((l) => {
+        const pct = st.expense.total ? Math.round((l.amount / st.expense.total) * 100) : 0;
+        return (
+          <View key={l.key} style={{ marginBottom: 8 }} wrap={false}>
+            <View style={{ flexDirection: "row", justifyContent: "space-between", fontSize: 10.5, marginBottom: 3 }}><Text>{clean(l.label)}</Text><Text style={{ fontFamily: "Helvetica-Bold" }}>{rp(l.amount)} ({pct}%)</Text></View>
+            <View style={{ height: 5, borderRadius: 2.5, backgroundColor: "#F4ECDC" }}><View style={{ height: 5, borderRadius: 2.5, backgroundColor: C.gold, width: `${Math.max(1, Math.min(100, pct))}%` }} /></View>
+          </View>
+        );
+      })}
+      {one.attention.length > 0 && (
+        <>
+          <Text style={[s.h2, { marginTop: 12 }]}>Yang perlu diperhatikan</Text>
+          {one.attention.map((x) => <Text key={x} style={{ fontSize: 10.5, marginBottom: 4 }}>• {clean(x)}</Text>)}
+        </>
+      )}
+      <Text style={{ marginTop: 14, paddingTop: 8, borderTopWidth: 0.6, borderTopColor: C.line, color: C.muted, fontSize: 9 }}>{one.checked}</Text>
+      <Foot input={input} />
+    </Page>
+  );
+}
+
+function Compare({ c }: { c: NonNullable<FinPdfInput["compare"]> }) {
+  const num = { width: 92, textAlign: "right" as const };
+  return (
+    <View wrap={false}>
+      <Text style={[s.h2, { marginTop: 14 }]}>Dibanding periode sebelumnya</Text>
+      <View style={s.th}><Text style={{ flex: 1 }}> </Text><Text style={num}>{clean(c.now)}</Text><Text style={num}>{clean(c.before)}</Text><Text style={num}>Selisih</Text></View>
+      {c.rows.map((r) => {
+        const d = r.now - r.before;
+        return (
+          <View key={r.label} style={[s.tr, r.bold ? { backgroundColor: C.paper, fontFamily: "Helvetica-Bold" } : {}]}>
+            <Text style={{ flex: 1 }}>{r.label}</Text><Text style={num}>{rp(r.now)}</Text><Text style={num}>{rp(r.before)}</Text>
+            <Text style={[num, d ? { color: d > 0 === r.good ? C.success : C.danger } : {}]}>{plus(d)}</Text>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+function Neraca({ b, fresh }: { b: Balance; fresh: boolean }) {
+  const col = (title: string, list: Line[]) => (
+    <View style={{ flex: 1 }}>
+      <Text style={[s.sec, { marginTop: 4 }]}>{title}</Text>
+      {list.length ? list.map((l, i) => <View key={i} style={s.row}><Text style={{ flex: 1, paddingRight: 6 }}>{clean(l.label)}</Text><Text>{rp(l.amount)}</Text></View>) : <Text style={{ paddingVertical: 3, color: C.muted }}>Tidak ada</Text>}
+    </View>
+  );
+  const foot = (l: string, v: number) => <View style={[s.row, { flex: 1, backgroundColor: C.paper, paddingHorizontal: 4 }]}><Text style={{ fontFamily: "Helvetica-Bold" }}>{l}</Text><Text style={{ fontFamily: "Helvetica-Bold" }}>{rp(v)}</Text></View>;
+  return (
+    <>
+      <Text style={[s.h2, { marginTop: 18 }]} break={fresh}>Posisi keuangan (neraca), per hari ini</Text>
+      <View style={{ flexDirection: "row", gap: 18 }}>
+        {col("Yang dimiliki (aset)", b.assets)}
+        {col("Kewajiban dan milik sendiri", [...b.debts, { label: b.netLabel, amount: b.net }])}
+      </View>
+      <View style={{ flexDirection: "row", gap: 18, marginTop: 4 }} wrap={false}>
+        {foot("Total aset", b.totalAssets)}
+        {foot("Total", b.totalDebts + b.net)}
+      </View>
+      {b.aging.total > 0 && (
+        <View wrap={false}>
+          <Text style={[s.h2, { marginTop: 16 }]}>Umur piutang</Text>
+          <View style={s.th}>{[...b.aging.buckets.map((x) => x.label), "Total"].map((x) => <Text key={x} style={{ flex: 1, textAlign: "right" }}>{x}</Text>)}</View>
+          <View style={s.tr}>{[...b.aging.buckets.map((x) => x.amount), b.aging.total].map((x, i) => <Text key={i} style={{ flex: 1, textAlign: "right" }}>{rp(x)}</Text>)}</View>
+        </View>
+      )}
+    </>
+  );
+}
+
 function FinDoc({ input }: { input: FinPdfInput }) {
-  const { cf, pl, kinds, statements, cats: userCats } = input;
+  const { cf, pl, kinds, statements, cats: userCats, one, balance, compare } = input;
   const has = (k: string) => kinds.includes(k);
-  const income = cf.operating.filter((l) => l.amount > 0).reduce((n, l) => n + l.amount, 0);
-  const expense = -cf.operating.filter((l) => l.amount < 0).reduce((n, l) => n + l.amount, 0);
+  const outside = pl
+    ? ([["gaji diri sendiri", pl.owner], ["modal masuk", pl.capitalIn], ["modal dikembalikan", pl.capitalOut], ["pinjaman usaha diterima", pl.bankIn], ["pinjaman usaha dibayar", pl.bankOut], ["pinjaman dari uang pribadi", pl.loanIn], ["talangan", pl.advanceIn], ["talangan dan pinjaman dikembalikan", pl.advanceOut], ["pindah dana masuk", pl.moveIn], ["pindah dana keluar", pl.moveOut], ["uang lewat diterima", pl.passIn], ["uang lewat diteruskan", pl.passOut], ["cicilan usaha", pl.debt]] as [string, number][]).filter(([, v]) => v)
+    : [];
   return (
     <Document title={`Laporan keuangan ${clean(input.scopeLabel)} ${clean(input.periodLabel)}`} author="EClub">
-      {(has("ringkas") || has("arus") || has("labarugi")) && (
+      {has("satu") && one && <One input={input} one={one} />}
+      {(has("arus") || has("neraca") || (has("labarugi") && pl)) && (
         <Page size="A4" style={s.page}>
-          <Head title="Laporan keuangan" input={input} />
-          {has("ringkas") && (
+          <Head title="Laporan lengkap" input={input} />
+          {has("labarugi") && pl && (
             <>
-              <View style={s.big}>
-                <View style={s.card}><Text style={s.cardL}>Uang masuk</Text><Text style={[s.cardV, { color: C.success }]}>{rp(income)}</Text></View>
-                <View style={s.card}><Text style={s.cardL}>Uang keluar</Text><Text style={[s.cardV, { color: C.danger }]}>{rp(expense)}</Text></View>
-                <View style={s.card}><Text style={s.cardL}>{pl ? "Laba bersih" : "Selisih"}</Text><Text style={[s.cardV, { color: (pl ? pl.net : income - expense) < 0 ? C.danger : C.success }]}>{rp(pl ? pl.net : income - expense)}</Text></View>
-                <View style={s.card}><Text style={s.cardL}>Saldo akhir</Text><Text style={s.cardV}>{rp(cf.closing)}</Text></View>
-              </View>
-              {cf.operating.length > 0 && (
-                <>
-                  <Text style={[s.h2, { marginTop: 16 }]}>Ke mana uang paling banyak mengalir</Text>
-                  {[...cf.operating].sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount)).slice(0, 5).map((l) => (
-                    <Row key={l.label} l={l.label} v={l.amount} tone={l.amount < 0 ? C.danger : C.success} />
-                  ))}
-                </>
-              )}
+              <Text style={[s.h2, { marginTop: 16 }]}>Laba rugi</Text>
+              <Row l="Pendapatan" v={pl.rev} bold />
+              {pl.revenue.map(([k, v]) => <Row key={k} l={catInfo({ wallet: "business", kind: "in", category: k }, userCats).label} v={v} sub />)}
+              <Row l="Biaya bahan (HPP)" v={-pl.cogs} bold />
+              <Row l="Laba kotor" v={pl.gross} bold />
+              <Row l="Biaya operasional" v={-pl.op} bold />
+              {pl.opex.map(([k, v]) => <Row key={k} l={catInfo({ wallet: "business", kind: "out", category: k }, userCats).label} v={-v} sub />)}
+              <T l="Laba bersih" v={pl.net} />
+              {outside.length > 0 && <Text style={{ marginTop: 8, fontSize: 8, color: C.muted }}>Di luar laba rugi: {outside.map(([l, v]) => `${l} ${rp(v)}`).join(", ")}.</Text>}
             </>
           )}
+          {compare && (has("labarugi") || has("arus")) && <Compare c={compare} />}
           {has("arus") && (
             <>
-              <Text style={[s.h2, { marginTop: 16 }]}>Laporan arus kas</Text>
+              <Text style={[s.h2, { marginTop: 18 }]} minPresenceAhead={80}>Arus kas</Text>
               <Row l="Saldo awal" v={cf.opening} bold />
               <Text style={s.sec}>Kegiatan sehari-hari</Text>
               <Lines list={cf.operating} />
@@ -115,10 +216,10 @@ function FinDoc({ input }: { input: FinPdfInput }) {
                   <Row l="Bersih dari investasi" v={cf.invNet} bold />
                 </>
               )}
-              <Text style={s.sec}>Pindah dana, modal, talangan & pinjaman</Text>
+              <Text style={s.sec}>Pindah dana, uang lewat, modal, talangan & pinjaman</Text>
               <Lines list={cf.financing} />
               <Row l="Bersih dari pendanaan" v={cf.finNet} bold />
-              <View style={s.total}><Text style={{ fontFamily: "Helvetica-Bold" }}>Saldo akhir</Text><Text style={{ fontFamily: "Helvetica-Bold", fontSize: 12 }}>{rp(cf.closing)}</Text></View>
+              <T l="Saldo akhir" v={cf.closing} />
               {cf.closingTracked !== null && (
                 <>
                   <Row l="Dipegang pengelola" v={cf.closing - cf.closingTracked} sub />
@@ -127,24 +228,16 @@ function FinDoc({ input }: { input: FinPdfInput }) {
               )}
             </>
           )}
-          {has("labarugi") && pl && (
-            <>
-              <Text style={[s.h2, { marginTop: 18 }]} break={has("arus")}>Laporan laba rugi</Text>
-              <Row l="Pendapatan" v={pl.rev} bold />
-              {pl.revenue.map(([k, v]) => <Row key={k} l={catInfo({ wallet: "business", kind: "in", category: k }, userCats).label} v={v} sub />)}
-              <Row l="Biaya bahan (HPP)" v={-pl.cogs} bold />
-              <Row l="Laba kotor" v={pl.gross} bold />
-              <Row l="Biaya operasional" v={-pl.op} bold />
-              {pl.opex.map(([k, v]) => <Row key={k} l={catInfo({ wallet: "business", kind: "out", category: k }, userCats).label} v={-v} sub />)}
-              <View style={s.total}><Text style={{ fontFamily: "Helvetica-Bold" }}>Laba bersih</Text><Text style={{ fontFamily: "Helvetica-Bold", fontSize: 12 }}>{rp(pl.net)}</Text></View>
-              <Text style={{ marginTop: 8, fontSize: 8, color: C.muted }}>
-                Di luar laba rugi: gaji diri sendiri {rp(pl.owner)}, modal masuk {rp(pl.capitalIn)}{pl.bankIn ? `, pinjaman usaha diterima ${rp(pl.bankIn)}` : ""}{pl.bankOut ? `, pinjaman usaha dibayar ${rp(pl.bankOut)}` : ""}{pl.loanIn ? `, pinjaman dari uang pribadi ${rp(pl.loanIn)}` : ""}{pl.advanceIn ? `, talangan ${rp(pl.advanceIn)}` : ""}{pl.moveIn ? `, pindah dana masuk ${rp(pl.moveIn)}` : ""}{pl.moveOut ? `, pindah dana keluar ${rp(pl.moveOut)}` : ""}, cicilan usaha {rp(pl.debt)}.
-              </Text>
-            </>
-          )}
-          {has("labarugi") && !pl && <Text style={{ marginTop: 14, color: C.muted }}>Laba rugi hanya untuk buku usaha.</Text>}
+          {has("neraca") && balance && <Neraca b={balance} fresh={has("arus")} />}
+          <View wrap={false}>
+            <Text style={[s.h2, { marginTop: 18 }]}>Catatan atas laporan</Text>
+            {["Disusun dari catatan yang dimasukkan ke EClub, dihitung saat uangnya benar-benar masuk atau keluar. Laporan ini belum diaudit.", "Uang lewat adalah uang milik orang lain yang hanya singgah: dicatat sebagai kewajiban, bukan pendapatan dan bukan biaya.", ...(has("neraca") && balance ? balance.notes : []), ...(one ? [one.checked] : [])].map((x) => <Text key={x} style={{ fontSize: 8.5, color: C.muted, marginBottom: 3, lineHeight: 1.4 }}>{clean(x)}</Text>)}
+          </View>
           <Foot input={input} />
         </Page>
+      )}
+      {has("labarugi") && !pl && kinds.length === 1 && (
+        <Page size="A4" style={s.page}><Head title="Laba rugi" input={input} /><Text style={{ marginTop: 14, color: C.muted }}>Laba rugi hanya untuk buku usaha.</Text><Foot input={input} /></Page>
       )}
       {has("rekening") &&
         statements.map((st, i) => (
@@ -152,10 +245,10 @@ function FinDoc({ input }: { input: FinPdfInput }) {
             <Head title="Rekening koran" input={input} />
             <Text style={[s.h2, { marginTop: 12 }]}>{clean(st.pocket)}</Text>
             <View style={s.big}>
-              <View style={s.card}><Text style={s.cardL}>Saldo awal</Text><Text style={[s.cardV, { fontSize: 13 }]}>{rp(st.opening)}</Text></View>
-              <View style={s.card}><Text style={s.cardL}>Total masuk</Text><Text style={[s.cardV, { fontSize: 13, color: C.success }]}>{rp(st.totalIn)}</Text></View>
-              <View style={s.card}><Text style={s.cardL}>Total keluar</Text><Text style={[s.cardV, { fontSize: 13, color: C.danger }]}>{rp(st.totalOut)}</Text></View>
-              <View style={s.card}><Text style={s.cardL}>Saldo akhir</Text><Text style={[s.cardV, { fontSize: 13 }]}>{rp(st.closing)}</Text></View>
+              <View style={s.card}><Text style={s.cardL}>Saldo awal</Text><Text style={s.num}>{rp(st.opening)}</Text></View>
+              <View style={s.card}><Text style={s.cardL}>Total masuk</Text><Text style={[s.num, { color: C.success }]}>{rp(st.totalIn)}</Text></View>
+              <View style={s.card}><Text style={s.cardL}>Total keluar</Text><Text style={[s.num, { color: C.danger }]}>{rp(st.totalOut)}</Text></View>
+              <View style={s.card}><Text style={s.cardL}>Saldo akhir</Text><Text style={s.num}>{rp(st.closing)}</Text></View>
             </View>
             <View style={[s.th, { marginTop: 12 }]} fixed>
               <Text style={{ width: 58 }}>Tanggal</Text>
