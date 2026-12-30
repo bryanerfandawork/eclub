@@ -2,7 +2,8 @@ import "server-only";
 import { isDemoMode } from "./supabase/config";
 import { todayJakarta } from "./format";
 import { heldBalance, trackedBalance } from "./pockets";
-import { BOOK_EMOJI, catInfo, isAdvance, isFlow, isHold, MOVE, setEffect, type Tx } from "./finance";
+import { BOOK_EMOJI, isAdvance, isFlow, isHold, isPass, isPay, MOVE, setEffect, type Tx } from "./finance";
+import { lineLabel } from "./finance-story";
 import { getBooks, getCustomCats, getPockets, getViewTxs, pocketTxs } from "./finance-server";
 
 const REVENUE = ["penjualan", "jasa", "lain"];
@@ -16,7 +17,7 @@ export function pl(txs: Tx[], set: Set<string> | null) {
   const sum = (f: (t: Tx) => boolean) => biz.filter(f).reduce((s, t) => s + t.amount, 0);
   const eff = (t: Tx) => (set ? setEffect(t, set) : t.wallet === "business" && t.to_wallet !== "business" ? -1 : t.to_wallet === "business" && t.wallet !== "business" ? 1 : 0);
   // Pindah antar kantong dihitung sendiri (moveIn/moveOut): bukan modal, bukan gaji diri.
-  const own = (t: Tx) => t.kind === "transfer" && !isAdvance(t.category) && !isHold(t.category) && t.category !== MOVE.key && t.category !== "modal_kembali";
+  const own = (t: Tx) => t.kind === "transfer" && !isAdvance(t.category) && !isHold(t.category) && !isPass(t.category) && t.category !== MOVE.key && t.category !== "modal_kembali";
   const tOut = (t: Tx) => own(t) && eff(t) < 0;
   const tIn = (t: Tx) => own(t) && eff(t) > 0;
   const revenue = new Map<string, number>();
@@ -53,6 +54,9 @@ export function pl(txs: Tx[], set: Set<string> | null) {
     /** Pemasukan yang uangnya diterima di kantong pribadi pemilik/pengelola (SQL 071) & setorannya. */
     holdOut: sum((t) => t.kind === "transfer" && t.category === "titipan" && eff(t) < 0),
     holdIn: sum((t) => t.kind === "transfer" && t.category === "titipan_setor" && eff(t) > 0),
+    /** Uang lewat (SQL 157): bukan pendapatan, bukan biaya. */
+    passIn: sum((t) => isPass(t.category) && (t.kind === "transfer" ? eff(t) > 0 : t.kind === "in" && inSet(t))),
+    passOut: sum((t) => isPass(t.category) && (t.kind === "transfer" ? eff(t) < 0 : t.kind === "out" && inSet(t))),
   };
 }
 export type PL = ReturnType<typeof pl>;
@@ -121,9 +125,10 @@ export async function cashFlowRange(scope: Scope, from: string, to: string): Pro
   for (const t of txs) {
     const v = setEffect(t, set);
     if (!v) continue;
-    const c = catInfo(t, userCats);
-    const label = `${c.emoji} ${c.label}`;
-    if (t.kind !== "transfer" && isFlow(t.category)) add(op, label, v);
+    // Saldo awal yang dicatat di periode ini = uang yang memang sudah ada, jadi ikut angka "Saldo awal" laporan.
+    if (t.category === "saldo_awal") continue;
+    const label = lineLabel(t, v, userCats);
+    if ((t.kind !== "transfer" && isFlow(t.category)) || isPay(t, v)) add(op, label, v);
     else if (t.category === "aset_beli" || t.category === "aset_jual") add(inv, label, v);
     else add(fin, label, v);
   }

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { AskAi } from "@/components/ai/ask-ai";
-import { BarChart3, ChevronDown, ChevronLeft, ChevronRight, Download, Lock, Plus, Settings2, ShieldCheck, Users } from "lucide-react";
+import { BarChart3, ChevronDown, ChevronRight, Download, Lock, Plus, Settings2, ShieldCheck, Users } from "lucide-react";
 import { PocketBadge } from "@/components/finance/pocket-badge";
 import { getAccount, getLimit, getSettings, isAdmin } from "@/lib/plans";
 import { assistantConfig } from "@/lib/assistant-config";
@@ -15,15 +15,19 @@ import { CatatButton, QuickAdd, type QuickPreset } from "@/components/finance/qu
 import { NetCard } from "@/components/finance/net-card";
 import { MoneyMenu, type MenuItem } from "@/components/finance/money-menu";
 import { MixedMoney, MoneyFold, PeopleList } from "@/components/finance/own-money";
+import { PassCard } from "@/components/finance/pass-card";
+import { StoryCard } from "@/components/finance/story-card";
+import { buildStory } from "@/lib/finance-story";
+import { txsSince } from "@/lib/finance-report";
 import { HashOpen } from "@/components/hash-open";
 import { TxRow } from "@/components/finance/tx-row";
 import { PageHeader } from "@/components/ui";
 import { Part } from "@/components/part";
 import { warm } from "@/lib/warm";
-import { BOOK_EMOJI, ROLE_LABEL, isAdvance, isEntrusted, isHold, LINKED_CATS, catInfo, scopeCats, setEffect, setSummary, WALLET_LABEL, bookWallet, type Book, type Tx, type Wallet } from "@/lib/finance";
+import { BOOK_EMOJI, ROLE_LABEL, isAdvance, isEntrusted, isHold, LINKED_CATS, catInfo, catList, scopeCats, setEffect, WALLET_LABEL, bookWallet, type Book, type Tx, type Wallet } from "@/lib/finance";
 import { getCustomCats, getFinToday, getFinance, getMonthly, getTxMonths, getViewTxs } from "@/lib/finance-server";
 import { getDreams } from "@/lib/data";
-import { getAdvances, getBookAdvances, getBookHolds, getDueSoon, getHolds, getNetView } from "@/lib/networth-server";
+import { getAdvances, getBookAdvances, getBookHolds, getDueSoon, getHolds, getNetView, getPass } from "@/lib/networth-server";
 import { partsText } from "@/lib/advance-split";
 import { getProjectDue } from "@/lib/project-money-server";
 import { getPendingMoney, getRecentMoney } from "@/lib/ws-money-server";
@@ -86,7 +90,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
   const books = allBooks.filter((b) => b.status === "active");
   const invites = allBooks.filter((b) => b.status === "invited");
   const sum = (ids: string[]) => heldBalance(pockets.filter((p) => ids.includes(p.id)));
-  // Dompet yang bisa dibuka: Pribadi + buku usaha/keluarga (SQL 029). Sebelum itu: Pribadi & Usaha.
+  // Buku yang bisa dibuka: Pribadi + buku usaha/keluarga (SQL 029). Sebelum itu: Pribadi & Usaha.
   const views: View[] = books.length
     ? [
         { key: "", label: "Pribadi", emoji: "🙂", wallet: "personal" as Wallet, ids: pockets.filter((p) => !p.book_id && p.own !== false).map((p) => p.id), book: null },
@@ -101,25 +105,27 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
   const w = view.wallet;
   const book = view.book;
   const set = new Set(view.ids);
-  const [txs, txMonths, customAll] = await Promise.all([getViewTxs(month, view.ids.join(",")), getTxMonths(sp.k && view.ids.includes(sp.k) ? [sp.k] : view.ids), getCustomCats()]);
-  // Kategori sendiri untuk dompet yang sedang dibuka (SQL 112).
+  const [txs, txMonths, customAll, later, passes] = await Promise.all([getViewTxs(month, view.ids.join(",")), getTxMonths(sp.k && view.ids.includes(sp.k) ? [sp.k] : view.ids), getCustomCats(), txsSince(view.ids, `${shift(month, 1)}-01`), getPass()]);
+  // Kategori sendiri untuk buku yang sedang dibuka (SQL 112).
   const customCats = scopeCats(customAll, book ? book.id : null);
   const shortMonth = (m: string) => new Date(m + "-01T00:00:00").toLocaleDateString("id-ID", { month: "short", year: "2-digit" });
   const myPockets = pockets.filter((p) => set.has(p.id));
   const pname = (id?: string | null) => pockets.find((p) => p.id === id)?.name;
-  // Saring Riwayat ke satu kantong (Ridha, 22 Des 2026). Ringkasan bulan & grafik tetap seluruh dompet.
+  // Satu pilihan kantong berlaku untuk seluruh layar: angka besar, perjalanan uang, dan riwayat (Ridha, 30 Des 2026).
   const only = myPockets.find((p) => p.id === sp.k) ?? null;
   const rowSet = only ? new Set([only.id]) : set;
   const mine = only ? txs.filter((t) => t.pocket_id === only.id || t.to_pocket_id === only.id) : txs;
-  const flow = mine.reduce((a, t) => { const v = setEffect(t, rowSet); return v > 0 ? { ...a, in: a.in + v } : { ...a, out: a.out - v }; }, { in: 0, out: 0 });
-  const s = setSummary(txs, set);
-  const net = s.income - s.expense;
+  // Uang di akhir bulan yang dibuka = saldo sekarang dikurangi semua catatan sesudah bulan itu.
+  const nowTotal = (only ? [only] : myPockets).reduce((n, p) => n + p.balance, 0);
+  const st = buildStory(mine, rowSet, nowTotal - later.reduce((n, t) => n + setEffect(t, rowSet), 0), customCats);
+  const passLeft = passes.get(view.key) ?? 0;
+  const notedTotal = trackedBalance(only ? [] : myPockets);
   const paidSelf = txs.some((t) => t.kind === "transfer" && t.category === "gaji_diri");
   const canManage = !book || book.role !== "recorder";
   const href = (q: { b?: string; m?: string; k?: string }) => {
     const k = q.b ?? view.key;
     const m = q.m ?? month;
-    // Pilihan kantong ikut saat ganti bulan, hilang saat ganti dompet.
+    // Pilihan kantong ikut saat ganti bulan, hilang saat ganti buku.
     const only1 = q.k ?? (q.b === undefined ? (only?.id ?? "") : "");
     const qs = [k ? (books.length ? `b=${k}` : `w=${k}`) : "", m !== thisMonth ? `m=${m}` : "", only1 ? `k=${only1}` : ""].filter(Boolean).join("&");
     return `/keuangan${qs ? `?${qs}` : ""}`;
@@ -165,8 +171,6 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
   const bookAdv = book && canManage ? await getBookAdvances(book.id) : [];
   const [bookHeld, held] = book && canManage ? await Promise.all([getBookHolds(book.id), getHolds()]) : [[], await getHolds()];
   const [netView, claimLimit] = book && canManage ? await Promise.all([getNetView(book.id), getLimit("fin_claim")]) : [null, 0];
-  const groups = new Map<string, Tx[]>();
-  for (const t of mine) groups.set(t.tx_date, [...(groups.get(t.tx_date) ?? []), t]);
 
   // Uang pribadi di buku ini & uang buku ini di kantong pribadi.
   const myAdv = book ? (adv.get(book.id) ?? 0) : 0;
@@ -217,48 +221,77 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
     ...(canManage ? [{ href: `/keuangan/kategori${book ? bookQ : w === "business" && !books.length ? "?w=business" : ""}`, emoji: "🏷️", label: "Kategori" }] : []),
     { href: "/bukti?kind=keuangan", emoji: "📎", label: "Backup nota" },
   ];
-  const pocketTile = (p: (typeof myPockets)[number]) => (
-    <Link key={p.id} href={`${href({ k: p.id })}#riwayat`} title={`Lihat riwayat ${p.name}`} className={`block min-w-0 rounded-xl p-3 ring-1 hover:ring-gold ${only?.id === p.id ? "bg-gold-soft/50 ring-gold" : "bg-paper ring-transparent"}`}>
-      <span className="flex items-center gap-2">
-        <PocketBadge type={p.type} provider={p.provider} size={28} />
-        <span className="min-w-0 truncate text-[13px] text-ink">{p.name}</span>
-      </span>
-      <span className="mt-1.5 block">
-        <span className={`block font-bold tracking-tight whitespace-nowrap ${rupiah(p.balance).length > 13 ? "text-sm" : "text-base"} ${p.balance < 0 ? "text-danger" : "text-heading"}`}>{rupiah(p.balance)}</span>
-        {p.tracked_only && <span className="block text-xs text-muted">Hanya dicatat</span>}
-        {earmarked(p) > 0 && <span className="block text-xs font-semibold text-gold">🐷 {compactRupiah(earmarked(p))} mimpi</span>}
-      </span>
+  const menu = <MoneyMenu groups={menuGroups} more={menuMore} />;
+  const chip = (key: string, label: React.ReactNode, balance: number, on: boolean, to: string, note?: string) => (
+    <Link key={key} href={to} scroll={false} aria-current={on} className={`min-w-0 rounded-2xl border px-3 py-2 ${on ? "border-brand bg-brand text-white" : "border-line bg-white hover:border-gold"}`}>
+      <span className={`flex items-center gap-1.5 text-xs ${on ? "text-white" : "text-muted"}`}>{label}</span>
+      <span className={`mt-0.5 block font-bold tracking-tight whitespace-nowrap ${rupiah(balance).length > 13 ? "text-xs" : "text-sm"} ${on ? "text-white" : balance < 0 ? "text-danger" : "text-heading"}`}>{rupiah(balance)}</span>
+      {note && <span className={`block text-[11px] ${on ? "text-white/80" : "text-gold"}`}>{note}</span>}
     </Link>
   );
-  const menu = <MoneyMenu groups={menuGroups} more={menuMore} />;
-  const topCat = s.top[0] ? catInfo({ wallet: w, kind: "out", category: s.top[0][0], book_id: book ? book.id : null }, customCats).label : null;
-  const hasNotes = s.advanceIn + s.advanceOut + s.holdIn + s.holdOut + s.moveIn + s.moveOut + s.extIn + s.loanPaid + s.capitalOut + s.transferIn + s.transferOut > 0;
+  const pocketChip = (p: (typeof myPockets)[number]) =>
+    chip(p.id, <><PocketBadge type={p.type} provider={p.provider} size={18} /> <span className="truncate">{p.name}</span></>, p.balance, only?.id === p.id, href({ k: p.id }), p.tracked_only ? "Hanya dicatat" : earmarked(p) > 0 ? `🐷 ${compactRupiah(earmarked(p))} mimpi` : undefined);
+  // Semua kantong + 3 pertama terlihat, sisanya dilipat.
+  const chipMax = myPockets.length > 4 ? 3 : 4;
+  const minus = canManage ? (only ? (only.balance < 0 ? only : undefined) : myPockets.find((p) => p.balance < 0 && !p.tracked_only)) : undefined;
+  const checkOf = only ?? (myPockets.length === 1 ? myPockets[0] : null);
+  const heldAll = !book ? [...held.values()].reduce((n, v) => n + v, 0) : 0;
+  const passHere = only ? 0 : passLeft;
+  const ownMoney = view.balance - passHere - heldAll;
+  // Beberapa catatan terbaru terlihat, sisanya dibuka lewat "Semua".
+  const RECENT = 5;
+  const recentIds = new Set(only ? mine.map((t) => t.id) : mine.slice(0, RECENT).map((t) => t.id));
+  const byDay = (list: Tx[]) => {
+    const g = new Map<string, Tx[]>();
+    for (const t of list) g.set(t.tx_date, [...(g.get(t.tx_date) ?? []), t]);
+    return [...g.entries()];
+  };
+  const txList = (list: Tx[]) => (
+    <div className="mt-2 space-y-4">
+      {byDay(list).map(([d, rows]) => (
+        <div key={d}>
+          <p className="sticky top-0 bg-white py-1.5 text-xs font-semibold text-muted capitalize">{dayLabel(d)}</p>
+          <ul className="divide-y divide-line/70">
+            {rows.map((t) => {
+              const c = catInfo(t, customCats);
+              const v = setEffect(t, rowSet);
+              const mineOrManage = canManage || t.user_id === me.user?.id;
+              const where = t.payer_label && t.kind === "out" ? `Diambil dari ${t.payer_label}` : t.payer_label && t.kind === "in" ? `Diterima di ${t.payer_label}` : t.kind === "transfer" && t.to_pocket_id ? `${pname(t.pocket_id) ?? t.payer_label ?? "Pribadi"} → ${pname(t.to_pocket_id) ?? (t.category === "titipan" ? t.payer_label : null) ?? "Pribadi"}` : pname(t.pocket_id);
+              const move = t.kind === "transfer" && v === 0;
+              return (
+                <TxRow
+                  key={t.id}
+                  id={t.id}
+                  emoji={c.emoji}
+                  title={t.note || c.label}
+                  catLabel={c.label}
+                  sub={[where, t.note ? c.label : null, who(t) ? `oleh ${who(t)}` : null, t.source === "scan" ? "📸" : t.source === "chat" ? "💬" : null].filter(Boolean).join(" · ")}
+                  detail={t.detail}
+                  amount={move ? `⇄ ${rupiah(t.amount)}` : `${v >= 0 ? "+" : "−"}${rupiah(Math.abs(v))}`}
+                  tone={move ? "move" : v >= 0 ? "in" : "out"}
+                  dateLabel={dayLabel(t.tx_date)}
+                  proofUrl={t.proof_url}
+                  proofLabel={`${c.label} · ${rupiah(t.amount)}${t.note ? ` · ${t.note}` : ""}`}
+                  canProof={mineOrManage}
+                  canDelete={mineOrManage}
+                  edit={editOf(t)}
+                  editNote={mineOrManage && !editOf(t) ? "Catatan ini memakai kantong pribadi. Hanya yang mencatat, selama masih menjadi pemilik atau pengelola buku, yang bisa mengubahnya." : null}
+                />
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
 
   return (
     <>
-      <PageHeader eyebrow="Uang Anda" title="Keuangan" desc="Pilih dompetnya, lalu tekan Catat." />
+      <PageHeader eyebrow="Uang Anda" title="Keuangan" desc={<>Buku = uang siapa (Pribadi, usaha, keluarga). Kantong = uangnya disimpan di mana (tunai, bank, e-wallet).<br /><br />Pilih bukunya, lalu tekan Catat. Ketuk angka mana pun untuk melihat rinciannya.</>} />
       <HashOpen />
 
       <MoneyApprovals items={pending.filter((p) => p.mine)} recent={recentMoney} />
 
-      {/* Laporan keuangan harian (dari Home): catat, atau tandai hari ini tanpa transaksi. */}
-      {hasAny && !finToday.reported && (
-        <section className="mb-3 flex flex-wrap items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft/40 p-3.5">
-          <span className="text-2xl">💰</span>
-          <p className="min-w-[60%] flex-1 text-sm text-heading">
-            <b>Sudah catat uang hari ini?</b>
-          </p>
-          <span className="flex gap-2">
-            <CatatButton preset={{ wallet: w, book: view.key }} className="btn-primary py-2 text-sm">Catat</CatatButton>
-            <form action={markNoTx}>
-              <button className="btn-ghost py-2 text-sm">Tidak ada transaksi</button>
-            </form>
-          </span>
-        </section>
-      )}
-      {finToday.reported && month === thisMonth && (
-        <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold text-success">✓ Keuangan hari ini sudah dilaporkan{finToday.noTx ? " (tanpa transaksi)" : ` · ${finToday.count} catatan`}</p>
-      )}
       {invites.map((b) => (
         <section key={b.id} className="mb-3 flex flex-wrap items-center gap-3 rounded-2xl border border-gold bg-gold-soft/50 p-4">
           <span className="text-2xl">{BOOK_EMOJI[b.kind]}</span>
@@ -273,107 +306,92 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
         </section>
       ))}
 
-      {/* 1. Pilih dompet: Pribadi, usaha-usaha, keluarga. Semua terlihat tanpa digeser. */}
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
-        {views.map((x) => {
-          const on = x.key === view.key;
-          const noted = pockets.some((p) => p.tracked_only && x.ids.includes(p.id));
-          return (
-            <Link
-              key={x.key}
-              href={href({ b: x.key })}
-              scroll={false}
-              aria-current={on}
-              className={`min-w-0 rounded-2xl p-3.5 transition lg:p-4 ${on ? "bg-brand text-white shadow-lift" : "card hover:border-gold"}`}
-            >
-              <p className={`truncate text-sm font-semibold ${on ? "text-gold" : "text-muted"}`}>
-                {x.emoji} {x.label}
-              </p>
-              <p className={`mt-1 font-bold tracking-tight whitespace-nowrap lg:text-xl ${rupiah(x.balance).length > 13 ? "text-sm" : "text-[15px] min-[360px]:text-[17px]"} ${x.balance < 0 ? (on ? "text-gold" : "text-danger") : on ? "" : "text-heading"}`}>{rupiah(x.balance)}</p>
-              {x.book && x.book.members > 1 && (
-                <p className={`mt-0.5 flex items-center gap-1 text-xs ${on ? "text-white/80" : "text-muted"}`}>
-                  <Users className="h-3 w-3 shrink-0" /> <span className="truncate">{x.book.members} orang{!x.book.mine ? ` · milik ${(x.book.owner_name ?? "").split(" ")[0]}` : ""}</span>
-                </p>
-              )}
-              {noted && <p className={`mt-0.5 text-xs ${on ? "text-white/80" : "text-muted"}`}>Hanya dicatat: {rupiah(trackedBalance(pockets.filter((p) => x.ids.includes(p.id))))}</p>}
-            </Link>
-          );
-        })}
-        {books.length > 0 && (
-          <Link href="/keuangan/buku" className={`flex min-h-[52px] items-center justify-center gap-1.5 rounded-2xl border border-dashed border-line p-3 text-center text-sm font-semibold text-muted hover:border-gold hover:text-heading ${views.length % 2 ? "" : "col-span-2 sm:col-span-1"}`}>
-            <Plus className="h-5 w-5 shrink-0 text-brand" /> Tambah dompet
-          </Link>
-        )}
+      {/* 1. Buku, bulan, dan kantong dipilih sekali di sini. Seluruh layar mengikuti. */}
+      <div className="flex flex-wrap items-start gap-2">
+        <details key={`buku-${view.key}`} className="group min-w-0 flex-1 open:basis-full">
+          <summary className="flex min-h-[48px] cursor-pointer list-none items-center gap-2 rounded-2xl border border-line bg-white px-4 [&::-webkit-details-marker]:hidden">
+            <span className="min-w-0 truncate text-lg font-bold text-heading">{view.emoji} {view.label}</span>
+            <ChevronDown className="h-5 w-5 shrink-0 text-brand transition group-open:rotate-180" />
+            <span className="ml-auto shrink-0 text-xs text-muted">{views.length > 1 ? `${views.length} buku` : ""}</span>
+          </summary>
+          <div className="mt-2">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+            {views.map((x) => {
+              const on = x.key === view.key;
+              const noted = pockets.some((p) => p.tracked_only && x.ids.includes(p.id));
+              return (
+                <Link
+                  key={x.key}
+                  href={href({ b: x.key })}
+                  aria-current={on}
+                  className={`min-w-0 rounded-2xl p-3.5 transition lg:p-4 ${on ? "bg-brand text-white shadow-lift" : "card hover:border-gold"}`}
+                >
+                  <p className={`truncate text-sm font-semibold ${on ? "text-gold" : "text-muted"}`}>
+                    {x.emoji} {x.label}
+                  </p>
+                  <p className={`mt-1 font-bold tracking-tight whitespace-nowrap lg:text-xl ${rupiah(x.balance).length > 13 ? "text-sm" : "text-[15px] min-[360px]:text-[17px]"} ${x.balance < 0 ? (on ? "text-gold" : "text-danger") : on ? "" : "text-heading"}`}>{rupiah(x.balance)}</p>
+                  {x.book && x.book.members > 1 && (
+                    <p className={`mt-0.5 flex items-center gap-1 text-xs ${on ? "text-white/80" : "text-muted"}`}>
+                      <Users className="h-3 w-3 shrink-0" /> <span className="truncate">{x.book.members} orang{!x.book.mine ? ` · milik ${(x.book.owner_name ?? "").split(" ")[0]}` : ""}</span>
+                    </p>
+                  )}
+                  {noted && <p className={`mt-0.5 text-xs ${on ? "text-white/80" : "text-muted"}`}>Hanya dicatat: {rupiah(trackedBalance(pockets.filter((p) => x.ids.includes(p.id))))}</p>}
+                </Link>
+              );
+            })}
+            {books.length > 0 && (
+              <Link href="/keuangan/buku" className={`flex min-h-[52px] items-center justify-center gap-1.5 rounded-2xl border border-dashed border-line p-3 text-center text-sm font-semibold text-muted hover:border-gold hover:text-heading ${views.length % 2 ? "" : "col-span-2 sm:col-span-1"}`}>
+                <Plus className="h-5 w-5 shrink-0 text-brand" /> Tambah buku
+              </Link>
+            )}
+          </div>
+          </div>
+        </details>
+        <details key={`bulan-${month}`} className="group open:basis-full">
+          <summary className="flex min-h-[48px] cursor-pointer list-none items-center gap-1.5 rounded-2xl border border-line bg-white px-4 text-sm font-semibold text-heading capitalize [&::-webkit-details-marker]:hidden">
+            {shortMonth(month)} <ChevronDown className="h-4 w-4 text-brand transition group-open:rotate-180" />
+          </summary>
+          <div className="mt-2 flex flex-wrap gap-2 rounded-2xl border border-line bg-white p-3">
+            {[...new Set([thisMonth, shift(thisMonth, -1), month, ...txMonths.map((x) => x.month)])].filter((m) => m <= thisMonth).sort().reverse().slice(0, 24).map((m) => {
+              const n = txMonths.find((x) => x.month === m)?.count ?? 0;
+              return (
+                <Link key={m} href={href({ m })} className={`rounded-full border px-3.5 py-2 text-sm font-semibold capitalize ${m === month ? "border-brand bg-brand text-white" : "border-line text-heading hover:bg-paper"}`}>
+                  {monthName(m)}{n > 0 && <span className={`ml-1 text-xs font-normal ${m === month ? "text-white/80" : "text-muted"}`}>· {n}</span>}
+                </Link>
+              );
+            })}
+          </div>
+        </details>
       </div>
       {book && isEntrusted(book) && (
         <p className="mt-2 px-1 text-xs text-muted">
           {book.kind === "fund" ? "📒 Uang titipan (kas, arisan, iuran, infaq)." : "🤝 Usaha yang Anda kelola."} Tidak dihitung sebagai uang atau kekayaan Anda.
         </p>
       )}
-
-      {/* 2. Isi dompet yang dipilih */}
       {myPockets.length > 0 && (
-        <section className="card mt-4 p-4">
-          <div className="mb-2 flex items-center justify-between gap-3">
-            <h2 className="min-w-0 truncate text-sm font-bold text-heading">Kantong {view.label}</h2>
+        <div className="mt-3">
+          <div className="grid grid-cols-2 gap-2 min-[400px]:grid-cols-3 lg:grid-cols-5">
+            {myPockets.length > 1 && chip("semua", "Semua kantong", myPockets.reduce((n, p) => n + p.balance, 0) - notedTotal, !only, href({ k: "" }))}
+            {myPockets.slice(0, chipMax).map(pocketChip)}
+          </div>
+          <div className="flex items-start justify-between gap-3">
+            {myPockets.length > chipMax ? (
+              <details className="group min-w-0 flex-1" open={!!only && myPockets.indexOf(only) >= chipMax}>
+                <summary className="inline-flex cursor-pointer list-none items-center gap-1 px-1 py-2.5 text-sm font-semibold text-brand [&::-webkit-details-marker]:hidden">
+                  {myPockets.length - chipMax} kantong lagi <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
+                </summary>
+                <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">{myPockets.slice(chipMax).map(pocketChip)}</div>
+              </details>
+            ) : <span />}
             {canManage && (
-              <Link href={`/keuangan/kantong${book ? `#${book.id}` : ""}`} className="flex shrink-0 items-center gap-1 py-1 text-sm font-semibold text-brand">
-                <Settings2 className="h-4 w-4" /> Atur
+              <Link href={`/keuangan/kantong${book ? `#${book.id}` : ""}`} className="flex shrink-0 items-center gap-1 px-1 py-2.5 text-sm font-semibold text-brand">
+                <Settings2 className="h-4 w-4" /> Atur kantong
               </Link>
             )}
           </div>
-          <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">{myPockets.slice(0, 4).map(pocketTile)}</div>
-          {myPockets.length > 4 && (
-            <details className="group mt-1" open={!!only && myPockets.indexOf(only) > 3}>
-              <summary className="flex cursor-pointer list-none items-center justify-between px-1 py-2.5 text-sm font-semibold text-brand [&::-webkit-details-marker]:hidden">
-                {myPockets.length - 4} kantong lagi <ChevronDown className="h-5 w-5 transition group-open:rotate-180" />
-              </summary>
-              <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">{myPockets.slice(4).map(pocketTile)}</div>
-            </details>
-          )}
-          {book?.role === "recorder" && book.pocket_ids && <p className="mt-2 text-xs text-muted">Yang tampil hanya kantong yang diizinkan pemilik.</p>}
-        </section>
+          {book?.role === "recorder" && book.pocket_ids && <p className="text-xs text-muted">Yang tampil hanya kantong yang diizinkan pemilik.</p>}
+        </div>
       )}
-
-      {/* 3. Uang pribadi di usaha & uang usaha di pribadi: selalu berdampingan (Ridha, 24 Des 2026) */}
-      {!book && <MixedMoney rows={mixed} />}
-      {book && canManage && (myAdv > 0 || myHeld > 0 || othersAdv.length > 0 || othersHeld.length > 0 || netView?.on || !!netView?.offsets.length) && (
-        <section id="uang-saya" className="card mt-4 scroll-mt-24 p-4">
-          <h2 className="text-sm font-bold text-heading">🤝 Uang Anda dan {book.name}</h2>
-          {myAdv > 0 && (
-            <MoneyFold emoji="📤" title={`Uang Anda di ${book.name}`} amount={myAdv} hint="Belum diganti. Ketuk untuk pilihan.">
-              <p className="text-xs text-muted">{partsText(bookAdv.find((a) => a.me), rupiah)}</p>
-              <Link href={`/keuangan/klaim?b=${book.id}`} className="mt-2 flex items-center justify-between rounded-xl bg-paper px-3.5 py-3 text-sm font-semibold text-brand">
-                Lihat rincian & rekap klaim <ChevronRight className="h-4 w-4" />
-              </Link>
-              <AdvanceActions bookId={book.id} left={myAdv} bizPockets={bizOpts} personal={personalOpts} />
-            </MoneyFold>
-          )}
-          {myHeld > 0 && (
-            <MoneyFold emoji="📥" title={`Uang ${book.name} di kantong Anda`} amount={myHeld} hint="Belum disetor. Ketuk untuk pilihan.">
-              <p className="text-xs text-muted">Pemasukan {book.name} yang masuk ke rekening atau dompet pribadi Anda.</p>
-              <HoldActions bookId={book.id} left={myHeld} bizPockets={bizOpts} personal={personalOpts} owner={book.role === "owner"} />
-            </MoneyFold>
-          )}
-          {netView && <NetCard bookId={book.id} name={book.name} adv={myAdv} held={myHeld} on={netView.on} canSettle={claimLimit !== 0 || isAdmin(acc.role)} offsets={netView.offsets} />}
-          {othersAdv.length > 0 && (
-            <MoneyFold emoji="👥" title={`Uang anggota lain di ${book.name}`} amount={othersAdv.reduce((n, a) => n + a.left, 0)} hint={`${othersAdv.length} orang. Ketuk untuk rincian.`}>
-              <PeopleList items={othersAdv.map((a) => ({ ...a, note: partsText(a, rupiah) }))} />
-              <p className="mt-2 text-xs text-muted">Dikembalikan oleh anggota itu sendiri dari akunnya.</p>
-            </MoneyFold>
-          )}
-          {othersHeld.length > 0 && (
-            <MoneyFold emoji="👥" title={`Uang ${book.name} di kantong anggota lain`} amount={othersHeld.reduce((n, a) => n + a.left, 0)} hint={`${othersHeld.length} orang. Ketuk untuk rincian.`}>
-              <PeopleList items={othersHeld} />
-              <p className="mt-2 text-xs text-muted">Disetor oleh anggota itu sendiri dari akunnya.</p>
-            </MoneyFold>
-          )}
-        </section>
-      )}
-      {book && canManage && <WaitingMoney items={pending.filter((p) => p.book_id === book.id)} />}
-
-      {/* 4. Semua menu di satu tempat. Akun yang masih kosong: isi saldo dulu, menu di bawahnya. */}
-      {hasAny && menu}
 
       {!hasAny ? (
         <section className="card mt-5 p-6 text-center lg:p-8">
@@ -405,88 +423,88 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
           </div>
         </section>
       ) : (
-        <div className="mt-5 grid gap-5 lg:grid-cols-5 lg:gap-6">
-          <div className="space-y-5 lg:col-span-2">
-            {/* Ringkasan bulan */}
+        <div className="mt-2 grid gap-4 lg:grid-cols-5 lg:gap-6">
+          <div className="min-w-0 space-y-4 lg:col-span-2">
+            {/* 2. Satu angka besar */}
             <section className="card p-5">
-              <div className="flex items-center justify-between">
-                <Link href={href({ m: shift(month, -1) })} scroll={false} className="grid h-9 w-9 place-items-center rounded-full hover:bg-paper" aria-label="Bulan sebelumnya">
-                  <ChevronLeft className="h-5 w-5 text-muted" />
-                </Link>
-                <p className="font-bold text-heading capitalize">{monthName(month)}</p>
-                {month < thisMonth ? (
-                  <Link href={href({ m: shift(month, 1) })} scroll={false} className="grid h-9 w-9 place-items-center rounded-full hover:bg-paper" aria-label="Bulan berikutnya">
-                    <ChevronRight className="h-5 w-5 text-muted" />
-                  </Link>
-                ) : (
-                  <span className="h-9 w-9" />
-                )}
-              </div>
-              {txMonths.length > 0 && (txMonths.length > 1 || txMonths[0].month !== month) && (
-                <details className="group mt-1 text-center">
-                  <summary className="inline-flex cursor-pointer list-none items-center gap-1 px-2 py-1.5 text-xs font-semibold text-brand [&::-webkit-details-marker]:hidden">
-                    Pilih bulan lain <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
-                  </summary>
-                  <div className="mt-1 flex flex-wrap justify-center gap-1.5">
-                    {txMonths.slice(0, 24).map((x) => (
-                      <Link key={x.month} href={href({ m: x.month })} scroll={false} className={`shrink-0 rounded-full border px-2.5 py-1 text-xs capitalize ${x.month === month ? "border-brand bg-brand text-white" : "border-line text-heading hover:bg-paper"}`}>
-                        {shortMonth(x.month)} · {x.count}
-                      </Link>
-                    ))}
-                  </div>
-                </details>
+              <p className="text-sm text-muted">{month === thisMonth ? (only ? `Uang di ${only.name}` : book ? `Uang di ${book.name}` : "Uang di tangan Anda") : `Uang di akhir ${monthName(month)}`}</p>
+              <p className={`mt-0.5 text-[32px] leading-tight font-bold tracking-tight whitespace-nowrap ${st.closing - notedTotal < 0 ? "text-danger" : "text-heading"}`}>{rupiah(month === thisMonth ? st.closing - notedTotal : st.closing)}</p>
+              {month === thisMonth && (passHere > 0 || (!only && heldAll > 0)) && (
+                <dl className="mt-2 space-y-1 text-sm">
+                  <div className="flex justify-between gap-3"><dt className="text-muted">Milik {book ? book.name : "Anda"}</dt><dd className="font-semibold whitespace-nowrap text-heading">{rupiah(ownMoney)}</dd></div>
+                  {passHere > 0 && <div className="flex justify-between gap-3"><dt className="text-muted">Uang lewat, milik orang lain</dt><dd className="font-semibold whitespace-nowrap text-heading">{rupiah(passHere)}</dd></div>}
+                  {!only && heldAll > 0 && <div className="flex justify-between gap-3"><dt className="text-muted">Uang usaha, belum disetor</dt><dd className="font-semibold whitespace-nowrap text-heading">{rupiah(heldAll)}</dd></div>}
+                </dl>
               )}
-              <div className="mt-3 grid grid-cols-2 gap-3">
-                <div className="rounded-xl bg-success/8 p-3">
-                  <p className="text-xs text-muted">{w === "business" ? "Uang masuk" : "Pemasukan"}</p>
-                  <p className="mt-0.5 text-sm font-bold tracking-tight text-success min-[360px]:text-base">{rupiah(s.income)}</p>
-                </div>
-                <div className="rounded-xl bg-brand/5 p-3">
-                  <p className="text-xs text-muted">{w === "business" ? "Uang keluar" : "Pengeluaran"}</p>
-                  <p className="mt-0.5 text-sm font-bold tracking-tight text-brand min-[360px]:text-base">{rupiah(s.expense)}</p>
-                </div>
-              </div>
-              <div className="mt-3 flex items-center justify-between rounded-xl border border-line px-3.5 py-3">
-                <span className="text-sm text-muted">{myPockets.some((p) => p.tracked_only) ? "Selisih bulan ini (semua kantong)" : w === "business" ? "Sisa kas usaha bulan ini" : "Sisa bulan ini"}</span>
-                <span className={`font-bold ${net >= 0 ? "text-heading" : "text-danger"}`}>
-                  {net > 0 ? "+" : ""}
-                  {rupiah(net)}
-                </span>
-              </div>
-              {hasNotes && (
-                <details className="group mt-2">
-                  <summary className="flex cursor-pointer list-none items-center justify-between px-1 py-2 text-sm font-semibold text-brand [&::-webkit-details-marker]:hidden">
-                    Rincian lain <ChevronDown className="h-5 w-5 transition group-open:rotate-180" />
-                  </summary>
-                  {(s.advanceIn > 0 || s.advanceOut > 0) && (
-                    <p className="mt-3 text-xs text-muted">
-                      🤝 {w === "business" || book ? `Uang pribadi yang dipakai (talangan & pinjaman): ${rupiah(s.advanceIn)}${s.advanceOut ? ` · sudah dikembalikan: ${rupiah(s.advanceOut)}` : ""}` : `Talangan & pinjaman untuk usaha: ${rupiah(s.advanceOut)}${s.advanceIn ? ` · dikembalikan: ${rupiah(s.advanceIn)}` : ""}`}
-                    </p>
-                  )}
-                  {(s.holdIn > 0 || s.holdOut > 0) && (
-                    <p className="mt-3 text-xs text-muted">
-                      📲 {book ? `Pemasukan yang diterima di uang pribadi: ${rupiah(s.holdOut)}${s.holdIn ? ` · sudah disetor: ${rupiah(s.holdIn)}` : ""}` : `Uang usaha yang Anda terima di kantong pribadi: ${rupiah(s.holdIn)}${s.holdOut ? ` · disetor ke usaha: ${rupiah(s.holdOut)}` : ""}`}
-                    </p>
-                  )}
-                  {(s.moveIn > 0 || s.moveOut > 0) && (
-                    <p className="mt-3 text-xs text-muted">🔁 Pindah antar kantong: {[s.moveIn ? `masuk ${rupiah(s.moveIn)}` : "", s.moveOut ? `keluar ${rupiah(s.moveOut)}` : ""].filter(Boolean).join(" · ")}</p>
-                  )}
-                  {(s.extIn > 0 || s.loanPaid > 0 || s.capitalOut > 0) && (
-                    <p className="mt-3 text-xs text-muted">🌱 Tidak dihitung pemasukan/pengeluaran: {[s.extIn ? `modal, pinjaman & piutang masuk ${rupiah(s.extIn)}` : "", s.loanPaid + s.capitalOut ? `modal & utang dikembalikan atau uang dipinjamkan ${rupiah(s.loanPaid + s.capitalOut)}` : ""].filter(Boolean).join(" · ")}</p>
-                  )}
-                  {(s.transferIn > 0 || s.transferOut > 0) && (
-                    <p className="mt-3 text-xs text-muted">
-                      {book && book.kind !== "business"
-                        ? `Pindah dana keluar: ${rupiah(s.transferOut)}${s.transferIn ? ` · masuk: ${rupiah(s.transferIn)}` : ""}`
-                        : w === "business"
-                        ? `Gaji diri sendiri: ${rupiah(s.transferOut)}${s.transferIn ? ` · modal dari uang pribadi: ${rupiah(s.transferIn)}` : ""}`
-                        : `Dari usaha (gaji diri sendiri): ${rupiah(s.transferIn)}${s.transferOut ? ` · modal ke usaha: ${rupiah(s.transferOut)}` : ""}`}
-                    </p>
-                  )}
-                </details>
+              {month === thisMonth && notedTotal !== 0 && <p className="mt-1 text-xs text-muted">Di luar itu, {rupiah(notedTotal)} hanya dicatat karena dipegang orang lain.</p>}
+              {minus ? (
+                <Link href={`/keuangan/cocokkan?k=${minus.id}`} className="mt-3 flex items-center gap-3 rounded-xl bg-danger/8 px-3.5 py-3 text-sm">
+                  <span className="min-w-0 flex-1"><b className="block text-heading">Saldo {minus.name} minus</b><span className="block text-xs text-muted">Biasanya saldo awalnya belum diisi. Cocokkan sekarang.</span></span>
+                  <ChevronRight className="h-5 w-5 shrink-0 text-danger" />
+                </Link>
+              ) : canManage && myPockets.length > 0 && (
+                <Link href={`/keuangan/cocokkan${checkOf ? `?k=${checkOf.id}` : ""}`} className="mt-2 inline-flex items-center gap-1 py-1.5 text-sm font-semibold text-brand">
+                  {checkOf?.checked_at ? <span className="text-success">✓ Dicocokkan {new Date(checkOf.checked_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: "Asia/Jakarta" })}</span> : "Cocokkan dengan saldo asli"} <ChevronRight className="h-4 w-4" />
+                </Link>
               )}
             </section>
+            {/* Laporan keuangan harian (dari Home): catat, atau tandai hari ini tanpa transaksi. */}
+            {hasAny && !finToday.reported && (
+              <section className="flex flex-wrap items-center gap-3 rounded-2xl border border-gold/50 bg-gold-soft/40 p-3.5">
+                <span className="text-2xl">💰</span>
+                <p className="min-w-[60%] flex-1 text-sm text-heading">
+                  <b>Sudah catat uang hari ini?</b>
+                </p>
+                <span className="flex gap-2">
+                  <CatatButton preset={{ wallet: w, book: view.key }} className="btn-primary py-2 text-sm">Catat</CatatButton>
+                  <form action={markNoTx}>
+                    <button className="btn-ghost py-2 text-sm">Tidak ada transaksi</button>
+                  </form>
+                </span>
+              </section>
+            )}
+            {finToday.reported && month === thisMonth && (
+              <p className="flex items-center gap-1.5 text-xs font-semibold text-success">✓ Keuangan hari ini sudah dilaporkan{finToday.noTx ? " (tanpa transaksi)" : ` · ${finToday.count} catatan`}</p>
+            )}
+            {/* 3. Ceritanya */}
+            <StoryCard noted={month === thisMonth ? notedTotal : 0} story={st} month={monthName(month)} current={month === thisMonth} kind={!book && w === "personal" ? "personal" : w === "business" ? "business" : "shared"} pass={passHere > 0 && canManage ? <PassCard left={passHere} book={book?.id ?? ""} wallet={w} canTransfer={!book && books.some((b) => b.kind === "business" && b.role !== "recorder")} cats={catList(w, "in", book?.kind, customCats).filter((c) => !["lewat", "saldo_awal", "modal", "pinjaman_masuk"].includes(c.key)).map((c) => ({ key: c.key, label: `${c.emoji} ${c.label}` }))} /> : undefined} />
 
+            {/* 4. Uang pribadi di usaha & uang usaha di pribadi: selalu berdampingan (Ridha, 24 Des 2026) */}
+            {!book && <MixedMoney rows={mixed} />}
+            {book && canManage && (myAdv > 0 || myHeld > 0 || othersAdv.length > 0 || othersHeld.length > 0 || netView?.on || !!netView?.offsets.length) && (
+              <section id="uang-saya" className="card scroll-mt-24 p-4">
+                <h2 className="text-sm font-bold text-heading">🤝 Uang Anda dan {book.name}</h2>
+                {myAdv > 0 && (
+                  <MoneyFold emoji="📤" title={`Uang Anda di ${book.name}`} amount={myAdv} hint="Belum diganti. Ketuk untuk pilihan.">
+                    <p className="text-xs text-muted">{partsText(bookAdv.find((a) => a.me), rupiah)}</p>
+                    <Link href={`/keuangan/klaim?b=${book.id}`} className="mt-2 flex items-center justify-between rounded-xl bg-paper px-3.5 py-3 text-sm font-semibold text-brand">
+                      Lihat rincian & rekap klaim <ChevronRight className="h-4 w-4" />
+                    </Link>
+                    <AdvanceActions bookId={book.id} left={myAdv} bizPockets={bizOpts} personal={personalOpts} />
+                  </MoneyFold>
+                )}
+                {myHeld > 0 && (
+                  <MoneyFold emoji="📥" title={`Uang ${book.name} di kantong Anda`} amount={myHeld} hint="Belum disetor. Ketuk untuk pilihan.">
+                    <p className="text-xs text-muted">Pemasukan {book.name} yang masuk ke rekening atau uang tunai pribadi Anda.</p>
+                    <HoldActions bookId={book.id} left={myHeld} bizPockets={bizOpts} personal={personalOpts} owner={book.role === "owner"} />
+                  </MoneyFold>
+                )}
+                {netView && <NetCard bookId={book.id} name={book.name} adv={myAdv} held={myHeld} on={netView.on} canSettle={claimLimit !== 0 || isAdmin(acc.role)} offsets={netView.offsets} />}
+                {othersAdv.length > 0 && (
+                  <MoneyFold emoji="👥" title={`Uang anggota lain di ${book.name}`} amount={othersAdv.reduce((n, a) => n + a.left, 0)} hint={`${othersAdv.length} orang. Ketuk untuk rincian.`}>
+                    <PeopleList items={othersAdv.map((a) => ({ ...a, note: partsText(a, rupiah) }))} />
+                    <p className="mt-2 text-xs text-muted">Dikembalikan oleh anggota itu sendiri dari akunnya.</p>
+                  </MoneyFold>
+                )}
+                {othersHeld.length > 0 && (
+                  <MoneyFold emoji="👥" title={`Uang ${book.name} di kantong anggota lain`} amount={othersHeld.reduce((n, a) => n + a.left, 0)} hint={`${othersHeld.length} orang. Ketuk untuk rincian.`}>
+                    <PeopleList items={othersHeld} />
+                    <p className="mt-2 text-xs text-muted">Disetor oleh anggota itu sendiri dari akunnya.</p>
+                  </MoneyFold>
+                )}
+              </section>
+            )}
+            {book && canManage && <WaitingMoney items={pending.filter((p) => p.book_id === book.id)} />}
             {/* Petunjuk gaji diri sendiri */}
             {month === thisMonth && !paidSelf && w === "business" && canManage && (!book || (book.mine && !book.managed)) && view.balance > 0 && (
               <section className="flex items-start gap-3 rounded-2xl border border-gold/40 bg-gold-soft p-4">
@@ -500,13 +518,50 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
               </section>
             )}
 
-            {/* Grafik 6 bulan (Plus) + kategori terbesar: dilipat supaya Riwayat cepat terlihat */}
+          </div>
+
+          <div className="min-w-0 space-y-4 lg:col-span-3">
+            {/* 5. Catatan terakhir. Memilih kantong = semua catatannya langsung terlihat. */}
+            <section id="riwayat" className="card scroll-mt-20 p-5">
+              <h2 className="font-bold text-heading">{only ? `Riwayat ${only.name}` : "Catatan terakhir"}</h2>
+              {mine.length === 0 ? (
+                <div className="py-10 text-center text-sm text-muted">
+                  {only ? `Belum ada catatan ${only.name} di bulan ini.` : "Belum ada catatan di bulan ini."}
+                  {txMonths[0] && txMonths[0].month !== month && (
+                    <div className="mt-2">
+                      <Link href={href({ m: txMonths[0].month })} scroll={false} className="font-semibold text-brand capitalize">
+                        Lihat catatan terakhir ({monthName(txMonths[0].month)}) →
+                      </Link>
+                    </div>
+                  )}
+                  <div className="mt-3">
+                    <CatatButton preset={{ wallet: w, book: view.key }} className="btn-ghost">
+                      Catat sekarang
+                    </CatatButton>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  {txList(mine.filter((t) => recentIds.has(t.id)))}
+                  {mine.length > recentIds.size && (
+                    <details className="group mt-2">
+                      <summary className="flex cursor-pointer list-none items-center justify-center gap-1 rounded-xl bg-paper py-3 text-sm font-semibold text-brand [&::-webkit-details-marker]:hidden">
+                        <span className="group-open:hidden">Lihat semua ({mine.length} catatan)</span><span className="hidden group-open:inline">Tutup</span> <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
+                      </summary>
+                      <div id="riwayat-semua">{txList(mine.filter((t) => !recentIds.has(t.id)))}</div>
+                    </details>
+                  )}
+                </>
+              )}
+            </section>
+            {menu}
+            {/* Grafik 6 bulan (Plus) + analisis AI, dilipat. Kategori terbesar ada di Perjalanan uang. */}
             <details className="group">
               <summary className="card flex cursor-pointer list-none items-center gap-3 p-4 text-sm hover:border-gold [&::-webkit-details-marker]:hidden">
                 <span className="text-2xl" aria-hidden>📈</span>
                 <span className="min-w-0 flex-1">
-                  <b className="block text-heading">Ke mana uang pergi?</b>
-                  <span className="block text-xs text-muted">{topCat ? `Terbanyak: ${topCat} ${Math.round((s.top[0][1] / s.expense) * 100)}%` : "Grafik 6 bulan terakhir"}</span>
+                  <b className="block text-heading">Grafik 6 bulan</b>
+                  <span className="block text-xs text-muted">Uang masuk dan keluar tiap bulan, serta analisis AI</span>
                 </span>
                 <ChevronDown className="h-5 w-5 shrink-0 text-muted transition group-open:rotate-180" />
               </summary>
@@ -535,140 +590,14 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
                   </Link>
                 )}
 
-                {/* Kategori terbesar */}
-                {s.top.length > 0 && (
-                  <section className="card p-5">
-                    <h3 className="font-bold text-heading">Pengeluaran terbesar</h3>
-                    <ul className="mt-3 space-y-3">
-                      {s.top.map(([cat, amt]) => {
-                        const c = catInfo({ wallet: w, kind: "out", category: cat, book_id: book ? book.id : null }, customCats);
-                        const pct = Math.round((amt / s.expense) * 100);
-                        return (
-                          <li key={cat}>
-                            <div className="mb-1 flex items-center justify-between text-sm">
-                              <span className="flex items-center gap-2 text-ink">
-                                <span className="text-lg">{c.emoji}</span> {c.label}
-                              </span>
-                              <span className="font-semibold text-heading">
-                                {rupiah(amt)} <span className="text-xs font-normal text-muted">· {pct}%</span>
-                              </span>
-                            </div>
-                            <div className="h-1.5 overflow-hidden rounded-full bg-paper">
-                              <div className="h-full rounded-full bg-gold" style={{ width: `${pct}%` }} />
-                            </div>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </section>
-                )}
                 <AskAi q="Bulan ini saya boros di mana? Beri 3 saran hemat yang realistis dari catatan saya.">Analisis dengan AI</AskAi>
               </div>
             </details>
           </div>
-
-          {/* Riwayat */}
-          <section id="riwayat" className="card scroll-mt-20 p-5 lg:col-span-3">
-            <h3 className="font-bold text-heading">Riwayat {only ? only.name : view.label}</h3>
-            {/* Saring: dompet lalu kantong. Pilihan tersimpan di alamat halaman. */}
-            <div className="mt-1 space-y-2">
-              {(views.length > 1 || myPockets.length > 1) && (
-                <details className="group">
-                  <summary className="inline-flex cursor-pointer list-none items-center gap-1 py-1.5 text-sm font-semibold text-brand [&::-webkit-details-marker]:hidden">
-                    Saring: {only ? only.name : "semua kantong"} <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
-                  </summary>
-                  <div className="mt-1 space-y-2">
-                    {views.length > 1 && (
-                      <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                        <span className="w-14 shrink-0 text-muted">Dompet</span>
-                        {views.map((x) => (
-                          <Link key={x.key} href={`${href({ b: x.key })}#riwayat`} scroll={false} aria-current={x.key === view.key} className={`shrink-0 rounded-full border px-3 py-1.5 font-semibold whitespace-nowrap ${x.key === view.key ? "border-brand bg-brand text-white" : "border-line text-ink hover:bg-paper"}`}>
-                            {x.emoji} {x.label}
-                          </Link>
-                        ))}
-                      </div>
-                    )}
-                    {myPockets.length > 1 && (
-                      <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                        <span className="w-14 shrink-0 text-muted">Kantong</span>
-                        <Link href={href({ k: "" })} scroll={false} aria-current={!only} className={`shrink-0 rounded-full border px-3 py-1.5 font-semibold ${!only ? "border-brand bg-brand/5 text-heading" : "border-line text-ink hover:bg-paper"}`}>Semua</Link>
-                        {myPockets.map((p) => (
-                          <Link key={p.id} href={href({ k: p.id })} scroll={false} aria-current={only?.id === p.id} className={`flex shrink-0 items-center gap-1.5 rounded-full border py-1 pr-3 pl-1 font-semibold whitespace-nowrap ${only?.id === p.id ? "border-brand bg-brand/5 text-heading" : "border-line text-ink hover:bg-paper"}`}>
-                            <PocketBadge type={p.type} provider={p.provider} size={22} /> {p.name}
-                          </Link>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </details>
-              )}
-              {only && (
-                <div className="grid grid-cols-3 gap-2 rounded-xl bg-paper p-3 text-xs">
-                  <span className="min-w-0"><span className="block text-muted">Masuk</span><b className="block truncate text-success">{rupiah(flow.in)}</b></span>
-                  <span className="min-w-0"><span className="block text-muted">Keluar</span><b className="block truncate text-brand">{rupiah(flow.out)}</b></span>
-                  <span className="min-w-0"><span className="block text-muted">Saldo kini</span><b className={`block truncate ${only.balance < 0 ? "text-danger" : "text-heading"}`}>{rupiah(only.balance)}</b></span>
-                </div>
-              )}
-            </div>
-            {mine.length === 0 ? (
-              <div className="py-10 text-center text-sm text-muted">
-                {only ? `Belum ada catatan ${only.name} di bulan ini.` : "Belum ada catatan di bulan ini."}
-                {txMonths[0] && txMonths[0].month !== month && (
-                  <div className="mt-2">
-                    <Link href={href({ m: txMonths[0].month })} scroll={false} className="font-semibold text-brand capitalize">
-                      Lihat catatan terakhir ({monthName(txMonths[0].month)}) →
-                    </Link>
-                  </div>
-                )}
-                <div className="mt-3">
-                  <CatatButton preset={{ wallet: w, book: view.key }} className="btn-ghost">
-                    Catat sekarang
-                  </CatatButton>
-                </div>
-              </div>
-            ) : (
-              <div className="mt-2 space-y-4">
-                {[...groups.entries()].map(([d, list]) => (
-                  <div key={d}>
-                    <p className="sticky top-0 bg-white py-1.5 text-xs font-semibold text-muted capitalize">{dayLabel(d)}</p>
-                    <ul className="divide-y divide-line/70">
-                      {list.map((t) => {
-                        const c = catInfo(t, customCats);
-                        const v = setEffect(t, rowSet);
-                        const mineOrManage = canManage || t.user_id === me.user?.id;
-                        const where = t.payer_label && t.kind === "out" ? `Diambil dari ${t.payer_label}` : t.payer_label && t.kind === "in" ? `Diterima di ${t.payer_label}` : t.kind === "transfer" && t.to_pocket_id ? `${pname(t.pocket_id) ?? t.payer_label ?? "Pribadi"} → ${pname(t.to_pocket_id) ?? (t.category === "titipan" ? t.payer_label : null) ?? "Pribadi"}` : pname(t.pocket_id);
-                        const move = t.kind === "transfer" && v === 0;
-                        return (
-                          <TxRow
-                            key={t.id}
-                            id={t.id}
-                            emoji={c.emoji}
-                            title={t.note || c.label}
-                            catLabel={c.label}
-                            sub={[where, t.note ? c.label : null, who(t) ? `oleh ${who(t)}` : null, t.source === "scan" ? "📸" : t.source === "chat" ? "💬" : null].filter(Boolean).join(" · ")}
-                            detail={t.detail}
-                            amount={move ? `⇄ ${rupiah(t.amount)}` : `${v >= 0 ? "+" : "−"}${rupiah(Math.abs(v))}`}
-                            tone={move ? "move" : v >= 0 ? "in" : "out"}
-                            dateLabel={dayLabel(t.tx_date)}
-                            proofUrl={t.proof_url}
-                            proofLabel={`${c.label} · ${rupiah(t.amount)}${t.note ? ` · ${t.note}` : ""}`}
-                            canProof={mineOrManage}
-                            canDelete={mineOrManage}
-                            edit={editOf(t)}
-                            editNote={mineOrManage && !editOf(t) ? "Catatan ini memakai kantong pribadi. Hanya yang mencatat, selama masih menjadi pemilik atau pengelola buku, yang bisa mengubahnya." : null}
-                          />
-                        );
-                      })}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
         </div>
       )}
 
-      {!hasAny && menu}
+      {!hasAny && <div className="mt-4">{menu}</div>}
       <p className="mt-6 flex items-center justify-center gap-1.5 text-center text-xs text-muted">
         <ShieldCheck className="h-3.5 w-3.5" /> {book && book.members > 1 ? `Buku ini dikelola ${book.members} orang. Keuangan Pribadi Anda tetap hanya bisa dilihat oleh Anda.` : "Catatan keuangan hanya bisa dilihat oleh Anda."}
       </p>

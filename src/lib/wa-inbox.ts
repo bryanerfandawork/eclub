@@ -446,7 +446,7 @@ async function finContext(admin: Admin, uid: string): Promise<{ pockets: Pocket[
   ]);
   let own = (personal ?? []) as Omit<Pocket, "balance">[];
   if (!own.some((p) => p.wallet === "personal")) {
-    const { data: made } = await admin.from("fin_pockets").insert({ user_id: uid, wallet: "personal", name: "Dompet pribadi", type: "cash" }).select("id, wallet, name, type, provider, book_id").single();
+    const { data: made } = await admin.from("fin_pockets").insert({ user_id: uid, wallet: "personal", name: "Uang tunai", type: "cash" }).select("id, wallet, name, type, provider, book_id").single();
     if (made) own = [...own, made as Omit<Pocket, "balance">];
   }
   return { pockets: [...own, ...bookPockets].map((p) => ({ ...p, balance: 0, own: true })), books };

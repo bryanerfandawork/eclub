@@ -292,6 +292,8 @@ function special(t: string, active: Book[], pockets: Pocket[]): Partial<Draft> |
   // Pinjam-meminjam dengan orang lain.
   const lend = /\b(pinjami|pinjamin|pinjamkan|meminjamkan|meminjami|kasih pinjam|kasih utang|ngutangin|dipinjam|piutang baru)\b/.test(t);
   if (lend) return go("/keuangan/tagihan?baru=lend", "Uang yang Anda pinjamkan bukan pengeluaran. Catat sebagai piutang, supaya mudah ditagih.");
+  // Uang orang lain yang hanya numpang di rekening (SQL 157). Kas bersama memang seluruhnya titipan, jadi tidak ikut.
+  if (book?.kind !== "fund" && /\b(uang lewat|numpang lewat|cuma lewat|hanya lewat|sekadar lewat)\b/.test(t)) return { kind: /\b(teruskan|diteruskan|terusin|kirim|dikirim|bayar|dibayar|bayarkan|keluar)\b/.test(t) ? "out" : "in", category: "lewat", kind_sure: true };
   const paysDebt = new RegExp(`\\b(bayar|dibayar|membayar|lunasi|melunasi|dilunasi|lunasin|cicil|nyicil|kembalikan|balikin)\\b.*\\b${DEBT}\\b`).test(t);
   if (paysDebt && !book) return go("/keuangan/tagihan", "Pembayaran utang atau piutang dicatat di Tagihan & Piutang, supaya sisanya ikut berkurang.");
   const borrow = !paysDebt && (/\b(pinjam|minjam|meminjam|ngutang|berutang|berhutang|dipinjami|dipinjamin)\b/.test(t) || new RegExp(`\\b(dapat|dapet|terima|nerima|cair|pencairan|masuk|ambil)\\b.*\\b${DEBT}\\b|\\b${DEBT}\\b.*\\b(cair|masuk)\\b`).test(t));

@@ -197,7 +197,7 @@ export function BatchSheet({
             <div className="mt-2 grid grid-cols-2 gap-2">
               <p className="col-span-2 text-[11px] font-medium text-muted">Ubah sekaligus untuk {picked.length} yang dicentang:</p>
               <select value={sameGroup ?? ""} onChange={(e) => setPicked({ group: e.target.value, pocket: gOf(e.target.value).pockets[0]?.id ?? "", pay: "" })} className="input py-2 text-sm">
-                {sameGroup === null && <option value="">Dompet…</option>}
+                {sameGroup === null && <option value="">Buku…</option>}
                 {groups.map((x) => (
                   <option key={x.key} value={x.key}>{x.emoji} {x.label}</option>
                 ))}
@@ -210,7 +210,7 @@ export function BatchSheet({
                   ))}
                 </select>
               ) : (
-                <p className="self-center text-[11px] text-muted">Samakan dompet dulu untuk ubah kategori.</p>
+                <p className="self-center text-[11px] text-muted">Samakan bukunya dulu untuk ubah kategori.</p>
               )}
               {sameGroup !== null && gOf(sameGroup).pockets.length > 1 && (
                 <select value={same("pocket")} onChange={(e) => setPicked({ pocket: e.target.value, pay: "" })} className="input col-span-2 py-2 text-sm">
@@ -264,7 +264,7 @@ export function BatchSheet({
               </div>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <label className="block">
-                  <span className="text-[11px] font-medium text-muted">Dompet</span>
+                  <span className="text-[11px] font-medium text-muted">Buku</span>
                   <select value={r.group} onChange={(e) => set(r.id, { group: e.target.value, pocket: gOf(e.target.value).pockets[0]?.id ?? "", pay: "" })} className="input mt-0.5 py-2 text-sm">
                     {groups.map((x) => (
                       <option key={x.key} value={x.key}>{x.emoji} {x.label}</option>

@@ -117,7 +117,7 @@ export async function BookDebtsPage({ book, books, start }: { book: Book; books:
           book={{ id: book.id, name: book.name, kind: book.kind }}
           pockets={opts}
           staff={staff.list}
-          cats={catList(bookWallet(book.kind), "out", book.kind, scopeCats(custom, book.id)).filter((c) => !["bayar_pinjaman", "modal_kembali", "gaji_karyawan"].includes(c.key) || (c.key === "gaji_karyawan" && !staff.shop))}
+          cats={catList(bookWallet(book.kind), "out", book.kind, scopeCats(custom, book.id)).filter((c) => !["lewat", "bayar_pinjaman", "modal_kembali", "gaji_karyawan"].includes(c.key) || (c.key === "gaji_karyawan" && !staff.shop))}
           locked={locked}
           start={start}
           ai={ai}

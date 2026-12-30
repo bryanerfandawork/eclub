@@ -11,10 +11,11 @@ import type { FormState } from "@/app/actions/auth";
 type PocketOpt = { id: string; name: string };
 
 /** cost = talangan (belanja), loan = pinjaman, capital = modal, move = pindah dana saja. fixed = tidak bisa diganti. */
-export type OwnRow = { id: string; tx: string | null; now: "cost" | "loan" | "capital" | "move" | "fixed"; title: string; sub: string; proof?: string | null; amount: number; minus?: boolean };
-type Target = "loan" | "capital" | "move";
+export type OwnRow = { id: string; tx: string | null; now: "cost" | "loan" | "capital" | "move" | "pass" | "fixed"; title: string; sub: string; proof?: string | null; amount: number; minus?: boolean };
+type Target = "loan" | "capital" | "move" | "pass";
 const TARGETS: { k: Target; label: string; desc: string }[] = [
   { k: "move", label: "🔁 Pindah dana saja", desc: "Tidak ditagih, bukan modal" },
+  { k: "pass", label: "📨 Uang lewat", desc: "Uang orang lain, hanya lewat di rekening Anda" },
   { k: "loan", label: "🤝 Pinjaman", desc: "Usaha harus mengembalikan" },
   { k: "capital", label: "🌱 Modal", desc: "Tidak ditagih, tercatat sebagai modal saya" },
 ];

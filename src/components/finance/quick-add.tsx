@@ -6,7 +6,7 @@ import { cheerToast } from "@/components/toast";
 import { createPortal } from "react-dom";
 import { Plus, X, ArrowRight } from "lucide-react";
 import { saveTx } from "@/app/actions/finance";
-import { MOVE, catInfo, catList, isEntrusted, linkedHref, scopeCats, TRANSFERS, WALLET_LABEL, type Book, type CustomCat, type TxKind, type Wallet } from "@/lib/finance";
+import { MOVE, PASS, catInfo, catList, isEntrusted, linkedHref, scopeCats, TRANSFERS, WALLET_LABEL, type Book, type CustomCat, type TxKind, type Wallet } from "@/lib/finance";
 import { CategoryQuickNew } from "./category-new";
 import type { Draft } from "@/lib/fin-parse";
 import { AssistantBubble, SmartBar, UserBubble } from "./smart-bar";
@@ -287,7 +287,7 @@ function WalletPockets({ list, value, onChange, plus, onLocked, teaserKeys }: { 
     <div className="mt-3 -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
       {list.length === 0 && (
         <span className="flex shrink-0 items-center gap-2 rounded-full border border-brand bg-brand/5 py-1 pr-3 pl-1 text-sm font-semibold text-heading">
-          <PocketBadge type="cash" provider={null} size={26} /> Cash / Dompet
+          <PocketBadge type="cash" provider={null} size={26} /> Uang tunai
         </span>
       )}
       {list.map((p) => (
@@ -379,7 +379,7 @@ const clearDraft = () => {
 function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dreams, teaser, custom: userCats, onCat, onDone, onClose, onDrafts, left }: { preset: QuickPreset; defaultWallet: Wallet; defaultBook?: string; pockets: Pocket[]; books: Book[]; plus: boolean; dreams: DreamOpt[]; teaser: string[]; custom: CustomCat[]; onCat: (c: CustomCat) => void; onDone: () => void; onClose: () => void; onDrafts: (d: Draft[], src: "scan" | "chat", said?: string) => void; left: number }) {
   const groups: Group[] = buildGroups(books, pockets);
   // Catatan baru biasa (bukan ubah / hasil foto nota / cerita) boleh dipulihkan dari isian yang tertinggal.
-  const draftable = !preset.edit && !preset.source && !preset.step;
+  const draftable = !preset.edit && !preset.source && !preset.step && !preset.amount;
   const [restored] = useState<SheetDraft | null>(() => {
     if (!draftable || typeof window === "undefined") return null;
     const d = readDraft();
@@ -421,10 +421,11 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
   const first = (w: Wallet) => (w === "personal" ? groups.find((x) => x.wallet === "personal")?.pockets[0]?.id : movable.find((p) => p.wallet === w)?.id) ?? "";
   const [pocket, setPocket] = useState(preset.pocket_id && (preset.edit || g.pockets.some((p) => p.id === preset.pocket_id)) ? preset.pocket_id : (g.pockets[0]?.id ?? ""));
   // Ubah catatan: kantong lama tetap dipakai walau sudah diarsipkan, supaya tidak berpindah diam-diam.
-  const [fromP, setFromP] = useState((preset.edit || preset.source) && preset.kind === "transfer" ? (preset.pocket_id ?? "") : "");
+  const passPreset = !preset.edit && !preset.source && preset.kind === "transfer" && preset.category === PASS;
+  const [fromP, setFromP] = useState((preset.edit || preset.source) && preset.kind === "transfer" ? (preset.pocket_id ?? "") : passPreset ? (preset.pocket_id ?? first("personal")) : "");
   // Biaya usaha dibayar pakai uang pribadi (talangan).
   const [payPersonal, setPayPersonal] = useState(preset.pay_personal && (preset.edit || pockets.some((p) => p.id === preset.pay_personal && !p.book_id && p.own !== false)) ? preset.pay_personal : "");
-  const [toP, setToP] = useState(preset.edit || preset.source ? (preset.to_pocket_id ?? "") : "");
+  const [toP, setToP] = useState(preset.edit || preset.source ? (preset.to_pocket_id ?? "") : passPreset ? first("business") : "");
   // Uang pribadi ke kantong buku: modal (tidak ditagih) atau pinjaman (usaha berutang ke saya, SQL 114). Kosong = belum dipilih.
   const [loanPick, setLoanPick] = useState<"" | "loan" | "capital">(preset.edit && preset.kind === "transfer" ? (preset.category === "pinjam_usaha" ? "loan" : "capital") : preset.loan === undefined ? "" : preset.loan ? "loan" : "capital");
   const amountRef = useRef<HTMLInputElement>(null);
@@ -469,7 +470,7 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
   const date = day === "custom" ? custom : jakarta(Number(day));
   const personalPockets = pockets.filter((p) => !p.book_id && p.own !== false && p.wallet === "personal");
   // Keluar: dibayar pakai uang pribadi (talangan). Masuk: diterima di kantong pribadi (uang usaha di tangan pribadi, SQL 071).
-  const canAdvance = (!preset.edit || !!preset.mine) && !preset.locked && (kind === "out" || kind === "in") && !!g.key && managed.has(g.key) && personalPockets.length > 0;
+  const canAdvance = (!preset.edit || !!preset.mine) && !preset.locked && category !== PASS && (kind === "out" || kind === "in") && !!g.key && managed.has(g.key) && personalPockets.length > 0;
   const editMove = !!preset.edit && kind === "transfer";
   // Hanya untuk "Tambah modal / pinjaman usaha"; "Pindah antar kantong" murni pindah dana, tidak ditanya (23 Des 2026).
   const bookTo = kind === "transfer" && !!fromP && !!toP && personalPockets.some((p) => p.id === fromP) ? books.find((b) => managed.has(b.id) && b.id === pockets.find((p) => p.id === toP)?.book_id) : undefined;
@@ -579,7 +580,7 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
 
       {kind !== "transfer" && !preset.locked && (
         <div className="mt-4 -mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 text-sm">
-          <span className="shrink-0 text-muted">Dompet:</span>
+          <span className="shrink-0 text-muted">Buku:</span>
           {groups.map((x) => (
             <button
               key={x.key}
@@ -824,6 +825,11 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
             </p>
           )}
           {!preset.edit && kind === "out" && wallet === "personal" && !g.key && <InvestPick active={category === "aset_beli"} onPick={() => setCategory(category === "aset_beli" ? "" : "aset_beli")} />}
+          {category === PASS && (
+            <p className="mt-2.5 rounded-xl bg-gold-soft/60 px-3 py-2 text-xs text-heading">
+              📨 Uang orang lain yang hanya lewat di kantong Anda, misal uang bos untuk gaji tim. {kind === "in" ? "Tidak dihitung sebagai penghasilan Anda." : <>Tidak dihitung sebagai belanja Anda. Diteruskan ke kas usaha di EClub? Pakai <b>Pindah dana › Teruskan uang lewat</b>.</>}
+            </p>
+          )}
           {category === "tabungan" && dreams.length > 0 && (
             <p className="mt-2 rounded-xl bg-gold-soft/50 px-3 py-2 text-xs text-heading">
               Tip: pakai <b>Pindah dana › Tabung untuk mimpi</b> supaya uangnya tetap di kantong Anda dan tercatat sebagai tabungan mimpi.

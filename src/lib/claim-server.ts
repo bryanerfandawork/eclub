@@ -102,7 +102,7 @@ export function buildClaim(advs: Adv[], outs: Tx[], cats: CustomCat[], from: str
 }
 
 export type CapitalRow = { id: string; tx: boolean; date: string; kind: "in" | "out" | "ext" | "from_debt"; key: string; who: string; mine: boolean; amount: number; note: string | null; route: string };
-export type Capital = { rows: CapitalRow[]; mine: number; total: number; byPerson: { key: string; name: string; mine: boolean; amount: number }[]; /** Pindah dana biasa dari uang pribadi saya: bisa dijadikan modal atau pinjaman. */ moves: { id: string; date: string; amount: number; note: string | null; route: string }[] };
+export type Capital = { rows: CapitalRow[]; mine: number; total: number; byPerson: { key: string; name: string; mine: boolean; amount: number }[]; /** Pindah dana biasa dari uang pribadi saya: bisa dijadikan modal atau pinjaman. */ moves: { id: string; date: string; amount: number; note: string | null; route: string; pass?: boolean }[] };
 
 /** Catatan modal satu buku: siapa menyetor, siapa mengambil kembali. to = batas akhir (tidak termasuk). */
 export async function getCapitalLog(bookId: string, to?: string): Promise<Capital> {
@@ -129,7 +129,7 @@ export async function getCapitalLog(bookId: string, to?: string): Promise<Capita
     names = new Map(((people ?? []) as { user_id: string; full_name: string | null }[]).map((p) => [p.user_id, (p.full_name ?? "Anggota").split(" ")[0]]));
     debts = (caps ?? []) as typeof debts;
     for (let i = 0; ; i += PAGE) {
-      const { data, error } = await supabase.from("fin_transactions").select("id, user_id, tx_date, kind, category, amount, note, pocket_id, to_pocket_id").eq("book_id", bookId).in("category", ["tambah_modal", "modal_kembali", "modal", "pindah"]).order("tx_date").order("id").range(i, i + PAGE - 1);
+      const { data, error } = await supabase.from("fin_transactions").select("id, user_id, tx_date, kind, category, amount, note, pocket_id, to_pocket_id").eq("book_id", bookId).in("category", ["tambah_modal", "modal_kembali", "modal", "pindah", "lewat"]).order("tx_date").order("id").range(i, i + PAGE - 1);
       if (error) throw new Error(error.message);
       txs.push(...((data ?? []) as Row[]));
       if ((data ?? []).length < PAGE) break;
@@ -143,9 +143,9 @@ export async function getCapitalLog(bookId: string, to?: string): Promise<Capita
   for (const t of txs) {
     if (to && t.tx_date >= to) continue;
     const base = { id: t.id, date: t.tx_date, amount: Number(t.amount), note: t.note, route: route(t) };
-    if (t.category === "pindah") {
+    if (t.category === "pindah" || t.category === "lewat") {
       const a = pk.get(t.pocket_id ?? ""), b = pk.get(t.to_pocket_id ?? "");
-      if (t.user_id === uid && a && b && !a.book_id && b.book_id === bookId) moves.push(base);
+      if (t.user_id === uid && a && b && !a.book_id && b.book_id === bookId) moves.push({ ...base, pass: t.category === "lewat" });
     } else if (t.category === "modal") {
       if (t.kind === "in") rows.push({ ...base, tx: true, kind: "ext", key: "ext", who: "Pihak luar", mine: false });
     } else if (t.kind === "out") rows.push({ ...base, tx: true, kind: "out", key: "ext", who: "Pihak luar", mine: false });

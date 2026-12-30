@@ -45,6 +45,7 @@ export const CATEGORIES: Record<Wallet, { out: Cat[]; in: Cat[] }> = {
       { key: "sedekah", label: "Sedekah & donasi", emoji: "🤲" },
       { key: "cicilan", label: "Cicilan & utang", emoji: "💳" },
       { key: "tabungan", label: "Tabungan & mimpi", emoji: "🐷" },
+      { key: "lewat", label: "Uang lewat", emoji: "📨" },
       { key: "lain", label: "Lainnya", emoji: "📦" },
     ],
     in: [
@@ -52,6 +53,7 @@ export const CATEGORIES: Record<Wallet, { out: Cat[]; in: Cat[] }> = {
       { key: "bonus", label: "Bonus & hadiah", emoji: "🎁" },
       { key: "sampingan", label: "Penghasilan sampingan", emoji: "🧑‍💻" },
       { key: "investasi", label: "Hasil investasi", emoji: "📈" },
+      { key: "lewat", label: "Uang lewat", emoji: "📨" },
       { key: "saldo_awal", label: "Saldo awal", emoji: "💰" },
       { key: "lain", label: "Lainnya", emoji: "➕" },
     ],
@@ -77,6 +79,7 @@ export const CATEGORIES: Record<Wallet, { out: Cat[]; in: Cat[] }> = {
       { key: "bayar_pinjaman", label: "Bayar pinjaman usaha (pokok)", emoji: "🏦" },
       { key: "modal_kembali", label: "Kembalikan modal (pihak luar)", emoji: "🌱" },
       { key: "cicilan", label: "Cicilan barang & kendaraan usaha", emoji: "💳" },
+      { key: "lewat", label: "Uang lewat", emoji: "📨" },
       { key: "lain", label: "Lainnya", emoji: "📦" },
     ],
     in: [
@@ -84,6 +87,7 @@ export const CATEGORIES: Record<Wallet, { out: Cat[]; in: Cat[] }> = {
       { key: "jasa", label: "Pendapatan jasa", emoji: "🤝" },
       { key: "modal", label: "Modal masuk (tidak dikembalikan)", emoji: "🌱" },
       { key: "pinjaman_masuk", label: "Pinjaman usaha (bank / orang lain)", emoji: "🏦" },
+      { key: "lewat", label: "Uang lewat", emoji: "📨" },
       { key: "saldo_awal", label: "Saldo awal", emoji: "💰" },
       { key: "lain", label: "Lainnya", emoji: "➕" },
     ],
@@ -119,7 +123,7 @@ export const FUND_CATS: { out: Cat[]; in: Cat[] } = {
 export type CustomCat = { id: string; user_id: string; book_id: string | null; wallet: Wallet; kind: "in" | "out"; key: string; label: string | null; emoji: string | null; hidden: boolean; sort: number };
 export const isCustomKey = (key: string) => key.startsWith("x_");
 /** Kategori bawaan yang tidak bisa disembunyikan / diubah. */
-export const LOCKED_CATS = new Set(["lain", "saldo_awal"]);
+export const LOCKED_CATS = new Set(["lain", "saldo_awal", "lewat"]);
 /** Baris kategori sendiri untuk satu dompet: Pribadi (null) atau satu buku. */
 export const scopeCats = (all: CustomCat[] | undefined, bookId: string | null): CustomCat[] => (all ?? []).filter((r) => (r.book_id ?? null) === bookId);
 
@@ -152,12 +156,16 @@ export function catList(w: Wallet, k: "in" | "out", book?: BookKind | null, extr
 export const TRANSFERS = [
   { key: "gaji_diri", label: "Gaji diri sendiri", emoji: "🧑‍💼", from: "business" as Wallet, to: "personal" as Wallet, hint: "Ambil uang dari usaha untuk kebutuhan pribadi, tercatat rapi." },
   { key: "tambah_modal", label: "Tambah modal / pinjaman usaha", emoji: "🌱", from: "personal" as Wallet, to: "business" as Wallet, hint: "Pindahkan uang pribadi ke kas usaha. Pilih modal, atau pinjaman yang harus dikembalikan usaha." },
+  { key: "lewat", label: "Teruskan uang lewat", emoji: "📨", from: "personal" as Wallet, to: "business" as Wallet, hint: "Uang orang lain yang mampir di rekening Anda, lalu diteruskan ke kas usaha. Bukan modal, bukan pinjaman." },
 ];
 /** Pindah antar kantong (misal tarik tunai dari ATM, isi saldo e-wallet). Khusus Plus. */
 export const MOVE = { key: "pindah", label: "Pindah antar kantong", emoji: "🔁", hint: "Tarik tunai, setor ke bank, isi saldo e-wallet." };
 
 /** Catatan khusus (talangan, aset & investasi): bukan pemasukan/pengeluaran biasa. */
 export const SPECIAL: Record<string, Cat> = {
+  saldo_awal: { key: "saldo_awal", label: "Saldo awal", emoji: "💰" },
+  penyesuaian: { key: "penyesuaian", label: "Penyesuaian saldo", emoji: "🧮" },
+  lewat: { key: "lewat", label: "Uang lewat", emoji: "📨" },
   talangan: { key: "talangan", label: "Talangan", emoji: "🤝" },
   pinjam_usaha: { key: "pinjam_usaha", label: "Pinjaman ke usaha", emoji: "🤝" },
   talangan_kembali: { key: "talangan_kembali", label: "Talangan / pinjaman dikembalikan", emoji: "↩️" },
@@ -173,8 +181,13 @@ export const SPECIAL: Record<string, Cat> = {
   piutang_terima: { key: "piutang_terima", label: "Piutang dibayar", emoji: "💵" },
 };
 /** Bukan pemasukan/pengeluaran (hanya pindah bentuk uang): tidak dihitung di ringkasan. */
-const NON_FLOW = new Set(["saldo_awal", "aset_beli", "aset_jual", "utang_masuk", "utang_bayar", "piutang_beri", "piutang_terima", "modal", "pinjaman_masuk", "bayar_pinjaman", "talangan_ganti", "modal_kembali"]);
+const NON_FLOW = new Set(["saldo_awal", "penyesuaian", "lewat", "aset_beli", "aset_jual", "utang_masuk", "utang_bayar", "piutang_beri", "piutang_terima", "modal", "pinjaman_masuk", "bayar_pinjaman", "talangan_ganti", "modal_kembali"]);
 export const isFlow = (category: string) => !NON_FLOW.has(category);
+/** Uang lewat (SQL 157): uang orang lain yang hanya numpang di kantong. Diterima = in, diteruskan = out, atau transfer ke kas usaha. */
+export const PASS = "lewat";
+export const isPass = (category: string) => category === PASS;
+/** Gaji diri yang diterima kumpulan kantong ini adalah penghasilan, walau bentuknya pindah dana. */
+export const isPay = (t: Pick<Tx, "kind" | "category">, v: number) => t.kind === "transfer" && t.category === "gaji_diri" && v > 0;
 export const isAdvance = (category: string) => category === "talangan" || category === "pinjam_usaha" || category === "talangan_kembali";
 /** Pemasukan buku yang uangnya diterima di kantong pribadi (SQL 071) dan setorannya. */
 export const isHold = (category: string) => category === "titipan" || category === "titipan_setor";
@@ -220,6 +233,11 @@ export function setSummary(txs: Tx[], ids: Set<string>) {
   let income = 0, expense = 0, transferIn = 0, transferOut = 0, moveIn = 0, moveOut = 0, capitalOut = 0, extIn = 0, loanPaid = 0, advanceIn = 0, advanceOut = 0, holdIn = 0, holdOut = 0;
   const byCat = new Map<string, number>();
   for (const t of txs) {
+    if (isPass(t.category)) continue; // uang orang lain: lihat finance-story.ts
+    if (isPay(t, setEffect(t, ids))) {
+      income += t.amount;
+      continue;
+    }
     if (t.kind === "transfer" && isHold(t.category)) {
       // Uang buku di kantong pribadi: - = keluar dari kumpulan ini (diterima di pribadi), + = masuk (disetor / diterima).
       const v = setEffect(t, ids);

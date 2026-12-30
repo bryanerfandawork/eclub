@@ -26,7 +26,7 @@ export default async function KategoriPage({ searchParams }: { searchParams: Pro
   const items = (k: "in" | "out"): CatItem[] => {
     const shown = new Set(catList(tab.wallet, k, tab.kind, scoped).map((c) => c.key));
     return catList(tab.wallet, k, tab.kind, scoped, true)
-      .filter((c) => !["saldo_awal"].includes(c.key))
+      .filter((c) => !["saldo_awal", "lewat"].includes(c.key))
       .map((c) => ({ key: c.key, label: c.label, emoji: c.emoji, hidden: !shown.has(c.key), custom: isCustomKey(c.key), locked: LOCKED_CATS.has(c.key) }));
   };
   const used = custom.filter((r) => isCustomKey(r.key) && !r.hidden && r.user_id === me.user?.id).length;

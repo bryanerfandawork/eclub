@@ -53,6 +53,7 @@ export default async function KekayaanPage() {
     { label: "Aset lain", value: nw.other, emoji: "🏠" },
     { label: "Utang & tagihan", value: -nw.debt, emoji: "💳", tone: "text-danger" },
     ...(nw.held > 0 ? [{ label: "Uang usaha di kantong pribadi", value: -nw.held, emoji: "📲", tone: "text-danger", hint: "Pemasukan usaha yang diterima di rekening pribadi dan belum disetor. Sudah ikut di saldo kantong, jadi dikurangkan di sini." }] : []),
+    ...(nw.pass > 0 ? [{ label: "Uang lewat (milik orang lain)", value: -nw.pass, emoji: "📨", tone: "text-danger", hint: "Uang orang lain yang masih di rekening Anda dan belum diteruskan. Sudah ikut di saldo kantong, jadi dikurangkan di sini." }] : []),
   ];
   const maxPart = Math.max(1, ...parts.map((p) => Math.abs(p.value)));
 
@@ -61,7 +62,7 @@ export default async function KekayaanPage() {
       <Link href="/keuangan" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-heading">
         <ArrowLeft className="h-4 w-4" /> Keuangan
       </Link>
-      <PageHeader eyebrow="Keuangan" title="Kekayaan bersih" desc="Semua yang Anda miliki dikurangi semua utang. Ini angka yang sebenarnya, bukan hanya saldo dompet." />
+      <PageHeader eyebrow="Keuangan" title="Kekayaan bersih" desc="Semua yang Anda miliki dikurangi semua utang. Ini angka yang sebenarnya, bukan hanya saldo kantong." />
 
       <section className="relative overflow-hidden rounded-3xl bg-brand p-6 text-white shadow-lift">
         <div className="pointer-events-none absolute -top-12 -right-12 h-40 w-40 rounded-full bg-gold/25 blur-2xl" />
@@ -143,7 +144,7 @@ export default async function KekayaanPage() {
 
       {held.size > 0 && (
         <section className="card mt-4 p-5">
-          <h2 className="font-bold text-heading">📲 Uang usaha di kantong pribadi<Info>Pemasukan buku usaha/keluarga yang diterima di rekening atau dompet pribadi Anda. Uangnya milik buku tersebut sampai disetor.</Info></h2>
+          <h2 className="font-bold text-heading">📲 Uang usaha di kantong pribadi<Info>Pemasukan buku usaha/keluarga yang diterima di rekening atau uang tunai pribadi Anda. Uangnya milik buku tersebut sampai disetor.</Info></h2>
           <ul className="mt-3 space-y-4">
             {[...held.entries()].map(([bookId, left]) => {
               const b = books.find((x) => x.id === bookId);

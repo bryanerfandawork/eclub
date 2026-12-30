@@ -122,7 +122,7 @@ export default async function KlaimPage({ searchParams }: { searchParams: Promis
       {modal.moves.length > 0 && (
         <section className="card mt-4 p-5">
           <h2 className="font-bold text-heading">🔁 Pindah dana dari uang pribadi<Info>Tidak ditagih dan bukan modal. Kalau memang hanya pindah dana, biarkan saja.</Info></h2>
-          <OwnList {...own} rows={modal.moves.map((t): OwnRow => ({ id: t.id, tx: t.id, now: "move", title: t.note || "Pindah dana", sub: `${tgl(t.date)} · ${t.route}`, amount: t.amount }))} />
+          <OwnList {...own} rows={modal.moves.map((t): OwnRow => ({ id: t.id, tx: t.id, now: t.pass ? "pass" : "move", title: t.note || (t.pass ? "Uang lewat" : "Pindah dana"), sub: `${t.pass ? "Uang lewat · " : ""}${tgl(t.date)} · ${t.route}`, amount: t.amount }))} />
         </section>
       )}
 
