@@ -45,7 +45,7 @@ function Fields({ init, book }: { init?: Pick<Pocket, "name" | "type" | "provide
           ))}
         </div>
       )}
-      <input name="name" value={name} onChange={(e) => setName(e.target.value)} className="input" maxLength={40} placeholder={type === "cash" ? "Misal: Dompet, Kas toko" : type === "bank" ? "Misal: BCA tabungan" : "Nama kantong"} />
+      <input name="name" value={name} onChange={(e) => setName(e.target.value)} className="input" maxLength={40} placeholder={type === "cash" ? "Misal: Uang tunai, Kas toko" : type === "bank" ? "Misal: BCA tabungan" : "Nama kantong"} />
       {book && (
         <div>
           <input type="hidden" name="tracked_only" value={tracked ? "1" : "0"} />

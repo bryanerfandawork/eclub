@@ -24,7 +24,7 @@ export default async function KantongPage() {
       <Link href="/keuangan" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-heading">
         <ChevronLeft className="h-4 w-4" /> Keuangan
       </Link>
-      <PageHeader eyebrow="Keuangan · Kantong" title="Kantong uang" desc={<>Kantong adalah tempat uang disimpan: dompet tunai, rekening bank, atau e-wallet. Pisahkan kantong pribadi, setiap usaha, dan keluarga.<br /><br />Saldo awal tiap kantong dicatat sebagai pemasukan &quot;Saldo awal&quot;. Kantong hanya bisa diarsipkan bila saldonya nol. Lencana warna bank hanya penanda, bukan logo resmi.</>} />
+      <PageHeader eyebrow="Keuangan · Kantong" title="Kantong uang" desc={<>Kantong adalah tempat uang disimpan: uang tunai, rekening bank, atau e-wallet. Kantong ada di dalam buku: Pribadi, usaha, atau keluarga.<br /><br />Saldo awal tiap kantong diisi lewat Cocokkan saldo. Kantong hanya bisa diarsipkan bila saldonya nol. Lencana warna bank hanya penanda, bukan logo resmi.</>} />
       {pockets.length === 0 ? (
         <div className="card p-6 text-sm text-muted">Fitur kantong aktif setelah pembaruan database (SQL 022) dijalankan.</div>
       ) : (

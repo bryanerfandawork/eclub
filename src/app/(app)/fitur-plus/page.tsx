@@ -49,7 +49,7 @@ export default async function FiturPlusPage() {
       title: "Keuangan lengkap",
       note: "Bukan cuma catat, tapi tahu kondisi uang yang sebenarnya.",
       items: [
-        ["📊", "Laporan keuangan", "Rekening koran, arus kas, laba rugi, dan neraca. Unduh PDF/Excel, periode bebas.", "/keuangan/laporan"],
+        ["📊", "Laporan keuangan", "Lengkap untuk bank, partner, atau akuntan: laba rugi, arus kas, neraca, umur piutang, perbandingan, dan rekening koran. Semua buku, periode bebas, PDF/Excel. Gratis: laporan 1 halaman Pribadi bulan ini.", "/keuangan/laporan"],
         ["💎", "Kekayaan bersih", "Aset, emas, saham, dan utang dalam satu angka.", "/keuangan/kekayaan"],
         ["🏷️", "Kategori sendiri tanpa batas", "Buat kategori pemasukan & pengeluaran sesuai hidup Anda, lengkap dengan ikon. Gratis: beberapa kategori.", "/keuangan/kategori"],
         ["🤝", "Kas bersama & buku keluarga", "Catat uang bersama pasangan, keluarga, atau komunitas.", "/keuangan"],
@@ -66,7 +66,7 @@ export default async function FiturPlusPage() {
         ["📦", "Stok barang", "Tahu barang dan ukuran yang hampir habis.", "/bisnis/stok"],
         ["🏭", "Produksi & HPP otomatis", "Resep bahan menghitung HPP. Stok menipis → tim produksi diberi tahu, selesai → stok bertambah sendiri.", "/bisnis/produksi"],
         ["🔗", "Bisnis terhubung penuh", "Banyak Aktivitas (produksi, marketing) & buku keuangan dalam satu bisnis. Bisa \"hanya mengelola\".", "/bisnis/alur"],
-        ["⚖️", "Pajak, zakat & izin", "Perkiraan pajak, bagi laba sekali klik ke dompet & mimpi, checklist NIB, halal, PIRT, BPOM.", "/bisnis/legal"],
+        ["⚖️", "Pajak, zakat & izin", "Perkiraan pajak, bagi laba sekali klik ke buku & mimpi, checklist NIB, halal, PIRT, BPOM.", "/bisnis/legal"],
         ["🏪", "Etalase online", "Toko online sendiri lengkap dengan jam buka, galeri, promo, dan ulasan. Pesanan masuk lewat WhatsApp.", "/bisnis"],
         ["📈", "Laporan usaha", "Laba, produk terlaris, dan pelanggan setia.", "/bisnis/laporan"],
         ["👥", "Banyak usaha & tim", "Pantau semua usaha dari satu tempat. Ketuk anggota tim untuk bagi tugas, atau jadikan kasir dari HP sendiri.", "/bisnis/tim"],
@@ -126,6 +126,7 @@ export default async function FiturPlusPage() {
       items: [
         ["💬", "Cukup cerita", "Rencana, catatan uang, kebiasaan, dan syukur tersusun sendiri.", "/asisten"],
         ["📸", "Foto nota", "Foto struk belanja, langsung jadi catatan per barang.", "/asisten"],
+        ["📊", "Laporan keuangan dijelaskan AI", "Isi laporan dijelaskan dengan bahasa sehari-hari, lengkap dengan dua saran (1 kredit).", "/keuangan/laporan"],
         ["📱", "Asisten WhatsApp", "Catat dan dapat ringkasan pagi lewat WhatsApp, termasuk tantangan dan jam sholat hari ini.", "/panduan-wa"],
         ["🧾", "Foto nota jadi utang usaha", "Foto nota supplier, nama toko, sisa bayar, dan jatuh temponya terisi sendiri.", "/keuangan/tagihan"],
         ["🔔", "Pengingat terisi sendiri", "Tulis satu kalimat atau foto tagihan/STNK. Pengingat juga ikut di ringkasan pagi WhatsApp.", "/pengingat"],

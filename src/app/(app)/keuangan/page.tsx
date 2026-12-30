@@ -219,6 +219,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
     { href: "/keuangan/project", emoji: "📁", label: "Keuangan project", note: projectDue.left > 0 ? `${projectDue.count} belum dibayar` : undefined, alert: projectDue.left > 0 },
     { href: "/keuangan/buku", emoji: "📒", label: "Buku bersama", note: plus ? "Keluarga & kas" : "🔒 Plus" },
     ...(canManage ? [{ href: `/keuangan/kategori${book ? bookQ : w === "business" && !books.length ? "?w=business" : ""}`, emoji: "🏷️", label: "Kategori" }] : []),
+    ...(canManage ? [{ href: `/keuangan/cocokkan${book ? bookQ : ""}`, emoji: "✅", label: "Cocokkan saldo", note: "Dengan bank" }] : []),
     { href: "/bukti?kind=keuangan", emoji: "📎", label: "Backup nota" },
   ];
   const menu = <MoneyMenu groups={menuGroups} more={menuMore} />;

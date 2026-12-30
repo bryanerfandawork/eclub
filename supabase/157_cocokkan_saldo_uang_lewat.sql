@@ -297,4 +297,9 @@ update public.fin_pockets p set name = 'Uang tunai'
   where p.name = 'Dompet pribadi' and p.type = 'cash' and p.book_id is null and p.wallet = 'personal'
     and not exists (select 1 from public.fin_pockets x where x.user_id = p.user_id and x.id <> p.id and x.book_id is null and lower(x.name) = 'uang tunai');
 
+-- 5. Penjelasan paket (label dan batas tidak berubah, kecuali nama laporan)
+update public.plan_features set description = 'Buku pribadi & usaha, perjalanan uang bulan ini, cocokkan saldo, uang lewat, laporan 1 halaman, kalkulator HPP' where key = 'finance';
+update public.plan_features set description = 'Uang tunai, rekening bank, dan e-wallet (pribadi & usaha). Plus: pindah antar kantong, grafik & ekspor' where key = 'fin_pockets';
+update public.plan_features set label = 'Laporan keuangan lengkap & simpan produk', description = 'Laba rugi, arus kas, neraca, umur piutang, dan perbandingan untuk semua buku dan periode (PDF & Excel), daftar produk & HPP' where key = 'finance_reports';
+
 notify pgrst, 'reload schema';

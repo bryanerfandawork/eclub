@@ -21,7 +21,7 @@ export function DebtPills({ books, active }: { books: Book[]; active: string }) 
   if (!books.length) return null;
   const pill = (on: boolean) => `rounded-full border px-3.5 py-2 text-sm font-semibold ${on ? "border-brand bg-brand text-white" : "border-line bg-white text-ink hover:border-brand/40"}`;
   return (
-    <nav className="mb-4 flex flex-wrap gap-2" aria-label="Pilih dompet">
+    <nav className="mb-4 flex flex-wrap gap-2" aria-label="Pilih buku">
       <Link href="/keuangan/tagihan" className={pill(!active)}>🙂 Pribadi</Link>
       {books.map((b) => <Link key={b.id} href={`/keuangan/tagihan?b=${b.id}`} className={pill(active === b.id)}>{BOOK_EMOJI[b.kind]} {b.name}</Link>)}
     </nav>

@@ -5,6 +5,14 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.74.0 - 2026-12-30
+- Layar Keuangan lebih mudah dibaca: pilih buku, lihat uang di tangan Anda, lalu perjalanan uang dari awal bulan sampai sekarang.
+- Cocokkan saldo: isi saldo di aplikasi bank, catatan langsung sama dengan saldo asli.
+- Uang lewat: uang orang lain yang singgah di rekening Anda tidak lagi dihitung penghasilan, belanja, atau kekayaan.
+- Laporan 1 halaman yang mudah dibaca. Plus: laporan lengkap dengan neraca, umur piutang, dan perbandingan. Pro AI: laporannya dijelaskan.
+- Istilah dirapikan: Buku untuk Pribadi dan usaha, Kantong untuk tempat uangnya.
+- SQL 157_cocokkan_saldo_uang_lewat (Ridha). Gaji diri dari kas usaha sekarang dihitung pemasukan di buku Pribadi.
+
 ## 0.73.0 - 2026-12-29
 - Mulai kerjakan tugas saat jadwal shift? Muncul pertanyaan "Mulai shift juga?", lengkap dengan isian uang laci.
 - Mulai shift padahal ada tugas hari ini? Tugasnya langsung ditawarkan untuk dimulai.

@@ -298,15 +298,15 @@ export const GUIDE: GuideArticle[] = [
   // ---------- Keuangan ----------
   {
     id: "catat-keuangan", section: "keuangan", title: "Catat pemasukan & pengeluaran", plan: "free", href: "/keuangan",
-    summary: "Pribadi dan usaha punya dompet sendiri, jadi uang tidak tercampur.",
-    steps: ["Buka Keuangan, lalu ketuk dompetnya di paling atas (Pribadi, usaha, atau keluarga). Di bawahnya: kantong, uang Anda dan usaha, menu, lalu riwayat. Yang jarang dipakai ada di Menu lainnya.", "Tekan + Catat.", "Pilih Pengeluaran, Pemasukan, atau Pindah dana.", "Pilih dompet (Pribadi / usaha), kantong, lalu isi nominal.", "Isi kolom Uangnya untuk apa? (pemasukan: Uang dari mana / untuk apa?) dengan singkat, misal beli tepung 5 kg. Lalu pilih kategori dan Simpan.", "Perlu penjelasan panjang? Tekan + Tambah catatan (deskripsi).", "Ambil uang usaha? Pakai Pindah dana › Gaji diri sendiri."],
+    summary: "Pribadi dan usaha punya buku sendiri, jadi uang tidak tercampur. Di dalam buku ada kantong: uang tunai, bank, e-wallet.",
+    steps: ["Buka Keuangan. Di paling atas, pilih buku (Pribadi, usaha, atau keluarga) dan bulannya. Di bawahnya: kantong, uang di tangan Anda, dan perjalanan uang bulan itu. Yang jarang dipakai ada di Menu lainnya.", "Tekan + Catat.", "Pilih Pengeluaran, Pemasukan, atau Pindah dana.", "Pilih buku (Pribadi / usaha), kantong, lalu isi nominal.", "Isi kolom Uangnya untuk apa? (pemasukan: Uang dari mana / untuk apa?) dengan singkat, misal beli tepung 5 kg. Lalu pilih kategori dan Simpan.", "Perlu penjelasan panjang? Tekan + Tambah catatan (deskripsi).", "Ambil uang usaha? Pakai Pindah dana › Gaji diri sendiri."],
     tip: "Salah catat? Di Riwayat, ketuk catatannya lalu pilih Ubah, Bukti, atau Hapus. Semua jenis catatan bisa diubah, termasuk pindah dana, modal, pinjaman, dan talangan. Isian Catat yang belum disimpan tidak hilang walau lembarnya tertutup; isian baru dihapus saat menekan tanda silang (X).",
     kw: "uang duit transaksi catat belanja pemasukan pengeluaran hapus ubah edit salah keterangan untuk apa uangnya untuk apa dari mana deskripsi catatan riwayat hilang isian tertutup",
   },
   {
     id: "riwayat-kantong", section: "keuangan", title: "Riwayat per kantong & mengubah catatan", plan: "free", href: "/keuangan#riwayat",
     summary: "Lihat transaksi satu kantong saja, lalu perbaiki catatan yang salah tanpa menghapusnya.",
-    steps: ["Buka Keuangan, turun ke Riwayat, lalu tekan Saring.", "Pilih Dompet (Pribadi atau usaha), lalu pilih Kantong. Muncul uang masuk, keluar, dan saldo kantong itu.", "Jalan pintas: ketuk kartu kantong di bagian atas halaman Keuangan.", "Mengubah: ketuk catatannya, tekan Ubah catatan, perbaiki, lalu Simpan perubahan.", "Uang pribadi yang masuk ke kas usaha bisa diganti antara Modal dan Pinjaman. Biaya usaha bisa diganti \"Dibayar pakai\" kantong pribadi, jadi tercatat sebagai talangan."],
+    steps: ["Buka Keuangan, pilih bukunya, lalu ketuk kantongnya. Perjalanan uang dan catatannya langsung mengikuti kantong itu.", "Turun ke Catatan terakhir, lalu tekan Lihat semua untuk melihat semuanya.", "Mengubah: ketuk catatannya, tekan Ubah catatan, perbaiki, lalu Simpan perubahan.", "Uang pribadi yang masuk ke kas usaha bisa diganti antara Modal dan Pinjaman. Biaya usaha bisa diganti \"Dibayar pakai\" kantong pribadi, jadi tercatat sebagai talangan."],
     tip: "Gratis untuk semua. Catatan yang memakai kantong pribadi anggota lain hanya bisa diubah oleh yang mencatat. Nominal investasi dan tagihan diatur di halamannya sendiri.",
     kw: "riwayat saring filter sort urut dompet kantong mutasi ubah edit perbaiki salah nominal pindah dana modal pinjaman talangan",
   },
@@ -325,10 +325,31 @@ export const GUIDE: GuideArticle[] = [
   },
   {
     id: "kantong", section: "keuangan", title: "Kantong & tabungan mimpi", plan: "mix", href: "/keuangan/kantong",
-    summary: "Daftarkan dompet, rekening, dan e-wallet sebagai kantong agar saldo cocok dengan kenyataan.",
-    steps: ["Keuangan › Atur (di kartu Kantong) › + Tambah kantong, isi saldo awal.", "Menabung: Catat › Pindah dana › Tabung untuk mimpi.", "Uangnya tetap di kantong yang sama, tapi ditandai untuk mimpi."],
+    summary: "Daftarkan uang tunai, rekening, dan e-wallet sebagai kantong agar saldo cocok dengan kenyataan.",
+    steps: ["Keuangan › Atur kantong › + Tambah kantong.", "Isi saldonya lewat Cocokkan saldo.", "Menabung: Catat › Pindah dana › Tabung untuk mimpi.", "Uangnya tetap di kantong yang sama, tapi ditandai untuk mimpi."],
     tip: "Gratis: 2 kantong. Plus: tanpa batas.",
     kw: "dompet rekening bank ewallet ovo gopay dana saldo nabung tabungan",
+  },
+  {
+    id: "cocokkan-saldo", section: "keuangan", title: "Cocokkan saldo dengan bank", plan: "free", href: "/keuangan/cocokkan",
+    summary: "Saldo di EClub berbeda atau minus? Isi saldo yang terlihat di aplikasi bank, selisihnya dibereskan.",
+    steps: ["Buka Keuangan, tekan Cocokkan dengan saldo asli.", "Pilih kantongnya, lalu isi saldo yang terlihat di aplikasi bank sekarang.", "Pilih asal selisihnya: uang yang sudah ada sebelum mencatat, ada yang lupa dicatat, atau samakan saja.", "Selisihnya jadi satu catatan khusus, bukan penghasilan dan bukan belanja. Salah pilih? Hapus catatannya."],
+    tip: "Cukup sekali di awal, lalu ulangi sebulan sekali. Tanggal terakhir dicocokkan ikut tampil di laporan.",
+    kw: "saldo minus beda tidak sama salah saldo awal cocok bank rekonsiliasi penyesuaian selisih",
+  },
+  {
+    id: "uang-lewat", section: "keuangan", title: "Uang lewat: uang orang lain di rekening Anda", plan: "free", href: "/keuangan",
+    summary: "Uang dari bos, teman, atau panitia yang hanya singgah. Saldo tetap cocok, tetapi bukan penghasilan dan bukan belanja Anda.",
+    steps: ["Uang datang: Catat › Pemasukan, pilih Uang lewat.", "Diteruskan ke orang lain: Catat › Pengeluaran, pilih Uang lewat.", "Diteruskan ke kas usaha: di kartu Uang lewat yang masih di Anda, tekan Teruskan ke kas usaha.", "Ada bagian Anda, misalnya gaji? Tekan Ini bagian saya, isi jumlahnya. Bagian itu jadi pemasukan Anda.", "Catatan lama bisa diganti: ketuk catatannya, tekan Ubah, lalu pilih Uang lewat."],
+    tip: "Bisa diketik: \"uang lewat dari bos 5jt masuk Mandiri\".",
+    kw: "uang lewat numpang singgah titip titipan bos teman panitia gaji tim bukan penghasilan bukan pinjaman",
+  },
+  {
+    id: "laporan-keuangan", section: "keuangan", title: "Laporan keuangan: 1 halaman & lengkap", plan: "mix", href: "/keuangan/laporan",
+    summary: "Halaman pertama untuk siapa saja. Halaman berikutnya untuk bank, partner, atau akuntan.",
+    steps: ["Buka Keuangan › Laporan, pilih buku dan bulannya.", "Bagian atas: satu kalimat, perjalanan uang, dan yang perlu diperhatikan. Tekan Unduh 1 halaman.", "Plus: tekan Unduh lengkap untuk laba rugi, arus kas, neraca, umur piutang, dan perbandingan.", "Plus: Atur isi dan tanggal PDF untuk rentang bebas atau satu kantong. Excel juga ada.", "Pro AI: tekan Jelaskan laporan ini (1 kredit)."],
+    tip: "Gratis: laporan 1 halaman dan rekening koran Pribadi bulan ini. Laporan disusun dari catatan Anda dan belum diaudit.",
+    kw: "laporan pdf excel rekening koran mutasi laba rugi neraca arus kas piutang bank pinjaman akuntan unduh cetak",
   },
   {
     id: "tagihan", section: "keuangan", title: "Tagihan & piutang", plan: "mix", href: "/keuangan/tagihan",
@@ -347,7 +368,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "buku-bersama", section: "keuangan", title: "Buku usaha, keluarga & kas bersama", plan: "plus", href: "/keuangan/buku",
     summary: "Kelola beberapa usaha, keuangan keluarga bersama pasangan, dan kas RT, arisan, iuran, infaq.",
-    steps: ["Keuangan › Tambah dompet › + Tambah buku.", "Pilih Usaha, Keluarga, atau Kas bersama.", "Ajak partner lewat username: Pengelola atau Pencatat."],
+    steps: ["Keuangan, ketuk nama buku di paling atas › + Tambah buku.", "Pilih Usaha, Keluarga, atau Kas bersama.", "Ajak partner lewat username: Pengelola atau Pencatat."],
     tip: "Keuangan Pribadi selalu rahasia.",
     kw: "kas arisan rt iuran infaq bendahara pasangan keluarga partner",
   },
@@ -368,7 +389,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "kantong-catatan", section: "keuangan", title: "Kantong yang hanya dicatat", plan: "free", href: "/keuangan/kantong",
     summary: "Uang usaha masuk ke rekening yang tidak Anda pegang (misal rekening pemilik)? Tetap catat transaksinya tanpa menambah total uang.",
-    steps: ["Keuangan › buku usaha › Atur (di kartu Kantong).", "Tekan Ubah di kantong itu (atau Tambah kantong).", "\"Uangnya Anda pegang?\" pilih Tidak, hanya dicatat, lalu Simpan.", "Pemilik mengirim uang ke kas usaha? Catat Pindah antar kantong, bukan pemasukan baru.", "Pemilik mengganti uang Anda? Tekan Kembalikan uang saya, lalu pilih kantong pemilik."],
+    steps: ["Keuangan › buku usaha › Atur kantong.", "Tekan Ubah di kantong itu (atau Tambah kantong).", "\"Uangnya Anda pegang?\" pilih Tidak, hanya dicatat, lalu Simpan.", "Pemilik mengirim uang ke kas usaha? Catat Pindah antar kantong, bukan pemasukan baru.", "Pemilik mengganti uang Anda? Tekan Kembalikan uang saya, lalu pilih kantong pemilik."],
     tip: "Omzet dan laba rugi tetap menghitung transaksinya. Angka kantong ini dari catatan, bukan saldo bank asli.",
     kw: "kantong rekening pemilik bos orang lain tidak dipegang hanya dicatat total saldo salah pisah",
   },
@@ -382,7 +403,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "kekayaan", section: "keuangan", title: "Kekayaan bersih & laporan", plan: "plus", href: "/keuangan/kekayaan",
     summary: "Semua yang dimiliki dikurangi utang, plus laporan arus kas, laba rugi, dan neraca.",
-    steps: ["Buka Kekayaan Bersih.", "+ Catat aset: emas, deposito, saham, kendaraan.", "Keuangan › Laporan, pilih Unduh laporan (PDF): isi, kantong, dan tanggal bebas. Excel juga ada. Gratis: rekening koran bulan ini."],
+    steps: ["Buka Kekayaan Bersih.", "+ Catat aset: emas, deposito, saham, kendaraan.", "Laporannya ada di Keuangan › Laporan."],
     kw: "aset kekayaan net worth laporan laba rugi neraca excel emas saham rekening koran mutasi pdf unduh",
   },
   {

@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.73.0";
+export const APP_VERSION = "0.74.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,18 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.74.0",
+    date: "2026-12-30",
+    title: "Keuangan yang langsung dipahami",
+    points: [
+      "Layar Keuangan lebih mudah dibaca: pilih buku, lihat uang di tangan Anda, lalu perjalanan uang dari awal bulan sampai sekarang.",
+      "Cocokkan saldo: isi saldo di aplikasi bank, catatan langsung sama dengan saldo asli.",
+      "Uang lewat: uang orang lain yang singgah di rekening Anda tidak lagi dihitung penghasilan, belanja, atau kekayaan.",
+      "Laporan 1 halaman yang mudah dibaca. Plus: laporan lengkap dengan neraca, umur piutang, dan perbandingan. Pro AI: laporannya dijelaskan.",
+      "Istilah dirapikan: Buku untuk Pribadi dan usaha, Kantong untuk tempat uangnya.",
+    ],
+  },
   {
     version: "0.73.0",
     date: "2026-12-29",

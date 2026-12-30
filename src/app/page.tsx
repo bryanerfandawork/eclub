@@ -230,7 +230,7 @@ export default async function Home() {
     "Shift tim: tahu siapa bertugas, jualannya berapa, dan uang lacinya pas atau tidak. Nota ke WhatsApp atau printer Bluetooth",
     "Banyak usaha dalam satu tempat + karyawan jadi operator kasir/stok",
     "Gaji karyawan + slip PDF otomatis ke HP karyawan",
-    "Keuangan lengkap: usaha & keluarga tanpa batas, kas bersama, kekayaan bersih, laporan PDF/Excel (rekening koran, arus kas, laba rugi)",
+    "Keuangan lengkap: usaha & keluarga tanpa batas, kas bersama, kekayaan bersih, laporan PDF/Excel (laba rugi, arus kas, neraca, umur piutang, rekening koran)",
     "Backup otomatis semua data ke Google Drive Anda (harian/mingguan/bulanan) + pulihkan kapan saja",
     "Acara + undangan & pengingat HP, tersambung Google Calendar",
     "Linimasa ala Path: bagikan momen & check-in, lalu satu ketukan masuk ke CV, Acara, dan Keuangan",
@@ -291,6 +291,8 @@ export default async function Home() {
     ...(dayPrice ? [{ q: "Kenapa bisa semurah itu?", a: `Karena satu aplikasi menggantikan banyak langganan. Plus tahunan ${rupiah(yearly)} per tahun${dayNote}, kalau dibagi 365 hari hanya ${rupiah(dayPrice)} per hari${dayPrice < PARKIR_MOTOR ? ", lebih murah dari sekali bayar parkir motor" : ""}. Anggota tim, pasangan, dan staf yang Anda ajak cukup memakai akun gratis.` }] : []),
     { q: "Apakah EClub hanya untuk pengusaha?", a: "Tidak. EClub untuk siapa saja yang ingin bertumbuh: mahasiswa, karyawan, ibu rumah tangga, pengurus pengajian, freelancer, maupun pemilik usaha. Yang kami latih adalah pola pikir entrepreneur, dan kendaraannya bisa karier, usaha, investasi, atau gabungannya." },
     { q: "Bagaimana EClub mengingatkan pajak dan langganan?", a: `Di menu Pengingat, catat sekali: internet, listrik, BPJS, pajak kendaraan, SIM, sewa, domain, atau apa saja, lalu pilih ulangannya. Setelah beres, tekan Selesai: uangnya tercatat di Keuangan dari rekening yang Anda pilih dan jadwal berikutnya dibuat. Utang dan cicilan tetap di Tagihan & Piutang, dan otomatis terlihat di Pengingat. Gratis: 1 pengingat, diingatkan pada hari H. Plus: tanpa batas, sejak H-30, diulang sampai selesai.${ai ? " Pro AI: isi lewat kalimat atau foto, dan ikut ringkasan pagi WhatsApp." : ""}` },
+    { q: "Saya tidak paham akuntansi. Laporan keuangannya bisa saya mengerti?", a: `Bisa. Halaman pertama hanya berisi satu kalimat, perjalanan uang dari awal sampai akhir bulan, belanja terbanyak, dan yang perlu diperhatikan. Untuk buku Pribadi bulan ini gratis. Plus menambah laporan lengkap untuk semua buku dan periode: laba rugi, arus kas, neraca, umur piutang, dan perbandingan dengan periode sebelumnya, siap PDF dan Excel.${ai ? " Dengan Pro AI, laporannya dijelaskan dengan bahasa sehari-hari." : ""}` },
+    { q: "Uang bos atau teman sering numpang lewat di rekening saya. Bagaimana mencatatnya?", a: "Pilih Uang lewat saat mencatat. Saldo rekening tetap cocok, tetapi uang itu tidak dihitung sebagai penghasilan, belanja, atau kekayaan Anda. EClub juga menunjukkan berapa yang belum diteruskan. Gratis untuk semua." },
     { q: "Bisa catat utang supplier dan pelanggan yang belum bayar?", a: `Bisa, untuk usaha, kas bersama, maupun arisan. Belanja stok belum dibayar? Pilih Bayar nanti: stok langsung bertambah dan utangnya tercatat sendiri. Pelanggan baru DP? Pilih Bayar nanti / DP di Kasir, sisanya masuk daftar yang harus ditagih. Gaji yang belum dibayar dan kasbon karyawan juga ikut terlihat. Sewa, cicilan, dan lainnya bisa diisi manual. Gratis ${lim("fin_book_debts")} catatan aktif, Plus tanpa batas dengan pengingat bertahap dan tagih lewat WhatsApp.` },
     { q: "Bagaimana kalau kasir diam-diam mengubah atau menghapus transaksi?", a: "Tidak bisa. Semua penjualan otomatis terekam, lengkap dengan nama kasir dan jamnya. Kalau ada yang salah, kasir menulis alasannya dan mengirim permintaan ke Anda. Stok dan uang baru berubah setelah Anda menekan ACC, dan riwayat sebelum dan sesudahnya tetap tersimpan." },
     { q: "Usaha saya menerima pesanan khusus, misalnya jersey dengan nama. Cocok?", a: "Cocok. Nama, nomor, atau permintaan khusus ditulis per barang, oleh kasir maupun pembeli di toko online. Setelah dibayar, tekan Tambahkan ke Aktivitas: isi pesanan jadi poin tugas, Anda tinggal pilih petugas dan deadline (Plus). Saat pekerjaannya selesai, kasir dikabari supaya bisa menghubungi pelanggan. Anggota tim cukup akun gratis." },
@@ -503,14 +505,17 @@ export default async function Home() {
         desc="Satu kalimat berisi banyak belanjaan langsung dipecah per transaksi, lengkap dengan kategori dan kantongnya. Uang pribadi, usaha, dan keluarga tidak tercampur lagi."
         points={[
           { t: "Banyak transaksi dalam satu kalimat, langsung rapi", tier: "Gratis" },
-          { t: "Baru: tampilan simpel untuk semua usia. Pilih dompet, lihat saldo, tekan Catat", tier: "Gratis" },
+          { t: "Baru: perjalanan uang bulan ini. Dari awal bulan sampai sekarang, langsung paham tanpa belajar akuntansi", tier: "Gratis" },
           { t: "Kategori sesuai hidup Anda. Buat sendiri lengkap dengan ikon, misal Jajan anak atau Jualan online", tier: "Gratis + Plus" },
+          { t: "Baru: Cocokkan saldo. Isi saldo di aplikasi bank, catatan langsung sama persis", tier: "Gratis" },
+          { t: "Baru: uang titipan yang cuma numpang lewat di rekening tidak dihitung penghasilan", tier: "Gratis" },
           { t: "Tagihan, cicilan & piutang diingatkan sebelum jatuh tempo", tier: "Gratis + Plus" },
           { t: "Baru: utang supplier & pelanggan yang belum bayar tercatat sendiri dari stok dan kasir", tier: "Gratis + Plus" },
           { t: "Tabungan mimpi: tahu persis uang untuk apa", tier: "Gratis" },
           { t: "Baru: Mimpi Bersama. Liburan bareng sahabat? Lihat siapa sudah nabung berapa & di rekening mana", tier: "Gratis + Plus" },
           { t: "Baru: ringkasan usaha. Siapa menyetor modal, siapa berutang, dan sisa uangnya, terlihat di satu halaman", tier: "Gratis + Plus" },
-          { t: "Kekayaan bersih, kas bersama, laba rugi & rekening koran PDF/Excel", tier: "Plus" },
+          { t: "Baru: laporan 1 halaman untuk siapa saja, ditambah laporan lengkap siap untuk bank, partner, atau akuntan", tier: "Gratis + Plus" },
+          { t: "Kekayaan bersih dan kas bersama", tier: "Plus" },
           ...(ai ? [{ t: "Foto nota, semua barang terinci sendiri", tier: "Pro AI" as Tier }] : []),
         ]}
         cta={{ href: "/daftar", label: "Coba catat sekarang" }}

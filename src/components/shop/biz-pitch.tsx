@@ -64,7 +64,7 @@ export function BizPitch() {
           "Resep bahan → HPP per produk otomatis, harga jual & untung per pcs",
           "Stok menipis → tim produksi dapat notifikasi + tugas di Aktivitas, selesai → stok bertambah sendiri",
           "Hubungkan banyak Aktivitas (produksi, marketing) & buku keuangan, gaji karyawan + slip",
-          "Laporan omzet, laba, perkiraan pajak, usulan zakat & pembagian laba sekali klik ke dompet & mimpi",
+          "Laporan omzet, laba, perkiraan pajak, usulan zakat & pembagian laba sekali klik ke buku & mimpi",
           "Checklist izin usaha (NIB, halal, PIRT, BPOM, merek) + Pro AI menganalisa kelayakan & izin",
         ]}
       />
