@@ -36,11 +36,11 @@ export function PeopleList({ items }: { items: { user_id: string; name: string; 
   );
 }
 
-/** Di dompet Pribadi: semua buku yang uangnya bercampur dengan uang saya, dua arah dalam satu kartu. */
+/** Di buku Pribadi: semua buku yang uangnya bercampur dengan uang saya, dua arah dalam satu kartu. */
 export function MixedMoney({ rows }: { rows: { id: string; emoji: string; name: string; adv: number; held: number; href: string }[] }) {
   if (!rows.length) return null;
   return (
-    <section className="card mt-4 p-4">
+    <section className="card p-4">
       <h2 className="text-sm font-bold text-heading">🤝 Uang Anda dan usaha</h2>
       <ul className="mt-1 divide-y divide-line">
         {rows.map((r) => (

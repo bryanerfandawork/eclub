@@ -44,12 +44,12 @@ export async function setOwnKind(_: FormState, fd: FormData): Promise<FormState>
   if (isDemoMode) return DEMO;
   const ids = fd.getAll("tx").map(String).filter((x) => /^[0-9a-f-]{36}$/i.test(x)).slice(0, 300);
   const to = String(fd.get("to") ?? "");
-  const label = ({ loan: "pinjaman", capital: "modal", move: "pindah dana saja" } as Record<string, string>)[to];
+  const label = ({ loan: "pinjaman", capital: "modal", move: "pindah dana saja", pass: "uang lewat" } as Record<string, string>)[to];
   if (!ids.length) return { error: "Centang dulu catatannya." };
   if (!label) return { error: "Pilih dulu mau dijadikan apa." };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("fin_set_own_kind", { p_txs: ids, p_to: to });
-  if (error) return { error: /could not find the function|schema cache/i.test(error.message) ? "Fitur ini aktif setelah SQL 127 dijalankan." : error.message };
+  if (error) return { error: to === "pass" && /Jenis tidak dikenal/.test(error.message) ? "Uang lewat aktif setelah SQL 157 dijalankan." : /could not find the function|schema cache/i.test(error.message) ? "Fitur ini aktif setelah SQL 127 dijalankan." : error.message };
   refresh();
   return { message: `${Number(data) || 0} catatan sekarang menjadi ${label} ✓` };
 }

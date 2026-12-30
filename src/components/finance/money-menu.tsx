@@ -20,7 +20,7 @@ function Tile({ item }: { item: MenuItem }) {
 export function MoneyMenu({ groups, more }: { groups: { title: string; items: MenuItem[] }[]; more: MenuItem[] }) {
   const alerts = more.filter((m) => m.alert && m.note);
   return (
-    <section className="card mt-4 p-4">
+    <section className="card p-4">
       {groups.map((g, i) => (
         <div key={g.title} className={i ? "mt-4" : ""}>
           <h2 className="mb-2 truncate text-sm font-bold text-heading">{g.title}</h2>

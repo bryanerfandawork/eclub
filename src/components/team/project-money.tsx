@@ -127,7 +127,7 @@ export async function ProjectMoney({ ws, name, ownerName, allDone, openTasks }: 
               </li>
             </ul>
           )}
-          <CostForm ws={ws} pockets={myPockets} categories={CATEGORIES.business.out.map((c) => ({ key: c.key, label: `${c.emoji} ${c.label}` }))} />
+          <CostForm ws={ws} pockets={myPockets} categories={CATEGORIES.business.out.filter((c) => c.key !== "lewat").map((c) => ({ key: c.key, label: `${c.emoji} ${c.label}` }))} />
         </section>
 
         {/* Pembayaran */}

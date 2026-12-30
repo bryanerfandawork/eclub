@@ -1,7 +1,7 @@
 import "server-only";
 import { splitAdvances } from "./advance-split";
 import { getCapitalLog, type Capital } from "./claim-server";
-import { catInfo, isFlow, setEffect, type Tx } from "./finance";
+import { catInfo, isFlow, PASS, setEffect, type Tx } from "./finance";
 import { cashFlowRange, pl, type CashFlow, type PL, type Scope } from "./finance-report";
 import { getCustomCats } from "./finance-server";
 import { getPayrollUnpaid } from "./book-debts-server";
@@ -51,6 +51,18 @@ async function outsideLoans(bookId: string, to: string): Promise<Rec[]> {
     const { data, error } = await supabase.from("fin_transactions").select("id, tx_date, category, note, amount").eq("book_id", bookId).in("category", ["pinjaman_masuk", "bayar_pinjaman"]).lt("tx_date", to).order("tx_date").order("id").range(i, i + PAGE - 1);
     if (error) return out;
     for (const t of data ?? []) out.push({ id: String(t.id), date: String(t.tx_date), title: (t.note as string | null) || (t.category === "pinjaman_masuk" ? "Pinjaman diterima" : "Pokok dibayar"), amount: (t.category === "pinjaman_masuk" ? 1 : -1) * Number(t.amount) });
+    if ((data ?? []).length < PAGE) return out;
+  }
+}
+
+/** Uang lewat di buku ini: diterima (+) dan diteruskan (-). */
+async function passRows(bookId: string, to: string): Promise<Rec[]> {
+  const supabase = await createClient();
+  const out: Rec[] = [];
+  for (let i = 0; ; i += PAGE) {
+    const { data, error } = await supabase.from("fin_transactions").select("id, tx_date, kind, note, amount").eq("book_id", bookId).eq("category", PASS).neq("kind", "transfer").lt("tx_date", to).order("tx_date").order("id").range(i, i + PAGE - 1);
+    if (error) return out;
+    for (const t of data ?? []) out.push({ id: String(t.id), date: String(t.tx_date), title: (t.note as string | null) || (t.kind === "out" ? "Diteruskan" : "Diterima"), amount: (t.kind === "out" ? -1 : 1) * Number(t.amount) });
     if ((data ?? []).length < PAGE) return out;
   }
 }
@@ -134,6 +146,10 @@ export async function getBookSummary(scope: Scope, from: string, to: string): Pr
         claims.push({ key: g.id, name: g.name, me: g.me, left, sub: "Uang buku ini di kantong pribadi, belum disetor", rows: g.rows.map((r) => ({ id: r.id, date: r.date, title: r.kind === "hold" ? r.tx?.note || "Diterima di kantong pribadi" : MINUS[r.kind] ?? r.kind, amount: (r.kind === "hold" ? 1 : -1) * Number(r.amount) })).sort(newest) });
     }
   }
+  // Uang lewat yang belum diteruskan (SQL 157): milik orang lain, jadi kewajiban buku pada posisi sebelum tanggal `to`.
+  const pass = isDemoMode ? [] : await passRows(scope.key, to);
+  const passLeft = pass.reduce((n, r) => n + r.amount, 0);
+  if (passLeft > 0) debts.push({ key: "lewat", name: "Uang lewat", me: false, sub: "Milik orang lain, belum diteruskan", left: passLeft, rows: pass.sort(newest) });
   const order = (a: Party, b: Party) => Number(b.me) - Number(a.me) || b.left - a.left;
   return {
     cf, capital,

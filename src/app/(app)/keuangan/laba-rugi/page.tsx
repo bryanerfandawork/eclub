@@ -56,7 +56,7 @@ export default async function LabaRugiPage({ searchParams }: { searchParams: Pro
       <Link href={book ? `/keuangan?b=${book.id}` : "/keuangan?w=business"} className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-heading print:hidden">
         <ArrowLeft className="h-4 w-4" /> Keuangan
       </Link>
-      <PageHeader eyebrow="Keuangan usaha" title="Laba rugi" desc={`Dihitung otomatis dari catatan ${book ? `"${book.name}"` : "dompet Usaha"}. Tidak perlu paham akuntansi.`} action={plus ? <span className="flex gap-2"><Link href={`/keuangan/laporan?m=${month}${book ? `&b=${book.id}` : ""}`} className="btn-ghost py-2 text-sm">Excel & laporan lain</Link><PrintButton /></span> : undefined} />
+      <PageHeader eyebrow="Keuangan usaha" title="Laba rugi" desc={`Dihitung otomatis dari catatan ${book ? `"${book.name}"` : "buku Usaha"}. Tidak perlu paham akuntansi.`} action={plus ? <span className="flex gap-2"><Link href={`/keuangan/laporan?m=${month}${book ? `&b=${book.id}` : ""}`} className="btn-ghost py-2 text-sm">Excel & laporan lain</Link><PrintButton /></span> : undefined} />
 
       <div className="mb-4 flex items-center justify-between rounded-2xl border border-line bg-white px-2 py-1.5 print:hidden">
         <Link href={`/keuangan/laba-rugi?m=${shift(month, -1)}${q}`} className="grid h-9 w-9 place-items-center rounded-full hover:bg-paper" aria-label="Bulan sebelumnya">

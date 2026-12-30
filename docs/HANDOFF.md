@@ -990,3 +990,13 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Selalu bertanya, tidak pernah otomatis (Ridha). Shift hanya ditawarkan bila orangnya terjadwal: paling cepat 3 jam sebelum mulai dan jamnya belum lewat. Hanya Aktivitas yang terhubung ke bisnis itu. Jeda tidak bertanya.
 - Jawaban "nanti" diingat per shift di HP; setelah jam shift habis ditanya lagi. Saat Stop kerja membuka isian lapor, pertanyaan shift menunggu laporannya terkirim.
 - Uang laci 0 = `opening_cash` kosong (tanpa laci). Bila ternyata menerima uang tunai, `shift_end` tetap mencocokkan dengan modal awal 0. `MoneyInput` punya `zero` supaya angka 0 terlihat. Next SQL = 157.
+
+## Keuangan yang langsung dipahami (30 Des 2026, v0.74.0, SQL 157_cocokkan_saldo_uang_lewat)
+- Istilah (Ridha): **Buku** = Pribadi/usaha/keluarga/kas, **Kantong** = Mandiri/tunai/GoPay. Jangan memakai "dompet" untuk buku.
+- `buildStory` (`lib/finance-story.ts`) = satu-satunya hitungan perjalanan uang. Dipakai layar Keuangan dan laporan. Setiap catatan masuk ke tepat satu baris, jadi awal + masuk - keluar + lainnya = akhir.
+- **Uang lewat** = kategori `lewat` (masuk, keluar, dan pindah dari Pribadi ke kas usaha). Termasuk `NON_FLOW`: bukan pemasukan, belanja, atau laba. Sisanya (`getPass`) dikurangkan dari kekayaan dan menjadi kewajiban di neraca. Beda dengan `titipan` (uang usaha di kantong pribadi, SQL 071). "Ini bagian saya" = `fin_pass_keep`.
+- **Cocokkan saldo** = `fin_pocket_match`: `opening` membuat/menambah `saldo_awal` sehari sebelum catatan pertama, `adjust` membuat `penyesuaian` hari ini. Keduanya bukan pemasukan. Tanggalnya di `fin_pockets.checked_at`.
+- `isPay` (gaji diri dari kas usaha) dihitung pemasukan di buku Pribadi.
+- Laporan: `onePage` (`lib/finance-onepage.ts`), `getBalance` (`lib/finance-balance.ts`, neraca + umur piutang, dipakai halaman, PDF, Excel, AI), `lib/finance-compare.ts`. Neraca selalu posisi hari ini. Nilai stok tidak masuk neraca karena belanja stok sudah jadi biaya.
+- Paket: layar, uang lewat, cocokkan saldo = semua. Laporan 1 halaman + rekening koran Pribadi bulan berjalan = Gratis. Buku lain, periode lain, laporan lengkap, Excel = Plus. `/api/ai/laporan` = Pro AI, 1 kredit, hanya mengirim jumlah per kategori.
+- Kategori khusus baru wajib ditambahkan ke `NON_FLOW`, `retention_old_tx`, `backup_restore_rows`, dan `fin_tx_edit_move`. Next SQL = 158.

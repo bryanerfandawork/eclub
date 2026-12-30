@@ -2,7 +2,7 @@
 
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
-import { CATEGORIES, LINKED_CATS, MOVE, catList, scopeCats, TRANSFERS, type Tx, type TxKind, type Wallet } from "@/lib/finance";
+import { CATEGORIES, LINKED_CATS, MOVE, PASS, catList, isPass, scopeCats, TRANSFERS, type Tx, type TxKind, type Wallet } from "@/lib/finance";
 import { hourWib, todayJakarta } from "@/lib/format";
 import { getAccount, getLimit, isAdmin } from "@/lib/plans";
 import { PROVIDERS, type PocketType } from "@/lib/pockets";
@@ -79,14 +79,14 @@ async function saveTxRow(_: FormState, formData: FormData): Promise<FormState> {
     let wallet = String(formData.get("wallet")) as Wallet;
     const chosen = pockets.find((p) => p.id === String(formData.get("pocket_id") ?? ""));
     if (chosen) wallet = chosen.wallet;
-    if (!(wallet in CATEGORIES)) return { error: "Pilih dompet." };
+    if (!(wallet in CATEGORIES)) return { error: "Pilih buku." };
     const bookKind = chosen?.book_id ? books.find((b) => b.id === chosen.book_id)?.kind : null;
     if (!catList(wallet, kind, bookKind, scopeCats(await getCustomCats(), chosen?.book_id ?? null), true).some((c) => c.key === category)) return { error: "Pilih kategori." };
     row = { kind, wallet, category, amount, note };
     const p = chosen ?? pick("", wallet, isOwn);
     if (p) row.pocket_id = p.id;
     // Pemasukan buku yang diterima di kantong pribadi = uang usaha di tangan pribadi (SQL 071).
-    const payId = String(formData.get("pay_personal") ?? "");
+    const payId = isPass(category) ? "" : String(formData.get("pay_personal") ?? "");
     if (kind === "in" && payId && p?.book_id) {
       const personal = pockets.find((x) => x.id === payId && !x.book_id && isOwn(x));
       if (!personal) return { error: "Pilih kantong pribadi tempat uang diterima." };
@@ -244,13 +244,16 @@ async function updateTx(supabase: Sb, id: string, formData: FormData, kind: TxKi
   if (kind !== "in" && kind !== "out") return { error: "Jenis catatan ini tidak bisa diganti menjadi pindah dana." };
   let wallet = String(formData.get("wallet")) as Wallet;
   if (chosen) wallet = chosen.wallet;
-  if (!(wallet in CATEGORIES)) return { error: "Pilih dompet." };
+  if (!(wallet in CATEGORIES)) return { error: "Pilih buku." };
   const books = await getBooks();
   const bookKind = chosen?.book_id ? books.find((b) => b.id === chosen.book_id)?.kind : null;
-  if (!catList(wallet, kind, bookKind, scopeCats(await getCustomCats(), chosen?.book_id ?? null), true).some((c) => c.key === category)) return { error: "Pilih kategori." };
+  // Kategori khusus (penyesuaian saldo, saldo awal hasil ringkasan) tidak ada di daftar pilihan, tetapi tetap boleh dipertahankan.
+  const same = category === cur.category && kind === cur.kind;
+  if (!same && !catList(wallet, kind, bookKind, scopeCats(await getCustomCats(), chosen?.book_id ?? null), true).some((c) => c.key === category)) return { error: "Pilih kategori." };
 
   // Berpasangan dengan kantong pribadi (talangan / uang usaha di pribadi), atau baru akan dipasangkan.
   const personal = String(formData.get("pay_personal") ?? "") || null;
+  if (isPass(category) && personal) return { error: "Uang lewat dicatat langsung di kantong tempat uangnya berada. Pilih kantongnya dulu." };
   if (cur.link_id || personal) {
     const mainId = cur.kind === "transfer" ? cur.link_id : id;
     const { error } = await supabase.rpc("fin_tx_edit_pair", {
@@ -378,13 +381,49 @@ async function saveDreamFund(supabase: Sb, formData: FormData, amount: number): 
   return { message: "Tersimpan ✓" };
 }
 
+const need157 = (m: string) => (/could not find the function|schema cache/i.test(m) ? "Fitur ini aktif setelah SQL 157 dijalankan." : m);
+
+/** Cocokkan saldo kantong dengan saldo asli (SQL 157). Selisihnya jadi satu catatan yang bisa dihapus lagi dari Riwayat. */
+export async function matchPocket(_: FormState, formData: FormData): Promise<FormState> {
+  if (isDemoMode) return { error: "Mode demo: belum bisa disimpan." };
+  const raw = String(formData.get("real") ?? "").replace(/[^\d]/g, "");
+  if (!raw) return { error: "Isi saldo asli Anda dulu. Kalau kosong, tulis 0." };
+  const how = String(formData.get("how") ?? "") === "opening" ? "opening" : "adjust";
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("fin_pocket_match", { p_pocket: String(formData.get("pocket_id") ?? ""), p_real: Number(raw), p_how: how });
+  if (error) return { error: need157(error.message) };
+  revalidateFin();
+  revalidatePath("/keuangan/cocokkan");
+  return { message: Number(data) ? "Saldo sudah sama dengan aslinya ✓" : "Saldo sudah cocok ✓", refresh: true };
+}
+
+/** Sisa uang lewat ternyata bagian saya: menjadi pemasukan biasa, saldo tetap (SQL 157). */
+export async function keepPass(_: FormState, formData: FormData): Promise<FormState> {
+  if (isDemoMode) return { error: "Mode demo: belum bisa disimpan." };
+  const amount = Number(String(formData.get("amount") ?? "").replace(/[^\d]/g, ""));
+  if (!amount) return { error: "Isi nominalnya dulu." };
+  const bookId = String(formData.get("book_id") ?? "") || null;
+  const book = bookId ? (await getBooks()).find((b) => b.id === bookId) : null;
+  if (bookId && !book) return { error: "Buku tidak ditemukan." };
+  const category = String(formData.get("category") ?? "");
+  if (category === PASS || category === "saldo_awal" || !catList(book?.kind === "business" ? "business" : "personal", "in", book?.kind, scopeCats(await getCustomCats(), bookId), true).some((c) => c.key === category)) return { error: "Pilih jenis pemasukannya." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("fin_pass_keep", { p_book: bookId, p_amount: amount, p_category: category });
+  if (error) return { error: need157(error.message) };
+  revalidateFin();
+  return { message: "Sudah dicatat sebagai pemasukan Anda ✓", refresh: true };
+}
+
 export async function deleteTx(formData: FormData) {
   if (isDemoMode) return;
   const supabase = await createClient();
   const id = String(formData.get("id"));
   // Catatan berpasangan (talangan): hapus keduanya supaya saldo & sisa talangan tetap benar.
-  const { data } = await supabase.from("fin_transactions").select("link_id").eq("id", id).maybeSingle();
-  const link = (data as { link_id?: string | null } | null)?.link_id;
+  const { data } = await supabase.from("fin_transactions").select("link_id, category, pocket_id").eq("id", id).maybeSingle();
+  const tx = data as { link_id?: string | null; category: string; pocket_id: string | null } | null;
+  const link = tx?.link_id;
+  // Catatan hasil Cocokkan saldo dihapus = kantongnya tidak lagi dianggap cocok (SQL 157).
+  if (tx?.pocket_id && ["saldo_awal", "penyesuaian"].includes(tx.category)) await supabase.from("fin_pockets").update({ checked_at: null }).eq("id", tx.pocket_id);
   await supabase.from("fin_transactions").delete().eq("id", id);
   if (link) await supabase.from("fin_transactions").delete().eq("id", link);
   revalidateFin();
@@ -409,7 +448,7 @@ export async function addPocket(_: FormState, formData: FormData): Promise<FormS
   if (isDemoMode) return { error: "Mode demo: kantong belum bisa disimpan." };
   const f = pocketFields(formData);
   const bookId = String(formData.get("book_id") ?? "");
-  if (!f.name) return { error: "Beri nama kantong, misal: Dompet, BCA, GoPay." };
+  if (!f.name) return { error: "Beri nama kantong, misal: Uang tunai, BCA, GoPay." };
   const supabase = await createClient();
   if (bookId) {
     const book = (await getBooks()).find((b) => b.id === bookId && b.status === "active");

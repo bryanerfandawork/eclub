@@ -97,6 +97,8 @@ function demoTxs(): Tx[] {
     { wallet: "business", kind: "out", to_wallet: null, amount: 850_000, category: "bahan", note: "Belanja bahan", tx_date: d(1) },
     { wallet: "business", kind: "transfer", to_wallet: "personal", amount: 1_500_000, category: "gaji_diri", note: null, tx_date: d(2) },
     { wallet: "personal", kind: "out", to_wallet: null, amount: 45_000, category: "makan", note: "Makan siang", tx_date: d(0) },
+    { wallet: "personal", kind: "in", to_wallet: null, amount: 1_000_000, category: "lewat", note: "Dari bos untuk gaji tim", tx_date: d(4) },
+    { wallet: "personal", kind: "out", to_wallet: null, amount: 600_000, category: "lewat", note: "Gaji tim", tx_date: d(4) },
     { wallet: "personal", kind: "out", to_wallet: null, amount: 320_000, category: "tagihan", note: "Listrik", tx_date: d(3) },
     { wallet: "business", kind: "out", to_wallet: null, amount: 250_000, category: "marketing", note: "Iklan IG", tx_date: d(4) },
     { wallet: "business", kind: "in", to_wallet: null, amount: 5_000_000, category: "saldo_awal", note: null, tx_date: d(6) },
@@ -163,7 +165,7 @@ async function getFinanceRaw(month: string): Promise<FinanceData> {
 }
 
 const DEMO_POCKETS = (bal: Record<Wallet, number>): Pocket[] => [
-  { id: "pk1", wallet: "personal", name: "Dompet", type: "cash", provider: null, balance: Math.round(bal.personal * 0.3) },
+  { id: "pk1", wallet: "personal", name: "Uang tunai", type: "cash", provider: null, balance: Math.round(bal.personal * 0.3) },
   { id: "pk2", wallet: "personal", name: "BCA", type: "bank", provider: "bca", balance: bal.personal - Math.round(bal.personal * 0.3), earmarks: [{ dream_id: "demo-2", title: "Umrah bersama orang tua", amount: 1_200_000 }] },
   { id: "pk3", wallet: "business", name: "Kas toko", type: "cash", provider: null, balance: Math.round(bal.business * 0.2), book_id: "bk1" },
   { id: "pk4", wallet: "business", name: "BRI usaha", type: "bank", provider: "bri", balance: bal.business - Math.round(bal.business * 0.2) - 250_000, book_id: "bk1" },
@@ -182,7 +184,9 @@ async function getPocketsRaw(): Promise<Pocket[]> {
   const supabase = await createClient();
   const cols = "id, wallet, name, type, provider, book_id";
   const load = async () => {
-    // tracked_only ada setelah SQL 114.
+    // checked_at ada setelah SQL 157, tracked_only setelah SQL 114.
+    const c = await supabase.from("fin_pockets").select(`${cols}, tracked_only, checked_at`).eq("archived", false).order("created_at");
+    if (!c.error) return { data: c.data as Omit<Pocket, "balance">[], books: true };
     const t = await supabase.from("fin_pockets").select(`${cols}, tracked_only`).eq("archived", false).order("created_at");
     if (!t.error) return { data: t.data as Omit<Pocket, "balance">[], books: true };
     const r = await supabase.from("fin_pockets").select(cols).eq("archived", false).order("created_at");
@@ -196,7 +200,7 @@ async function getPocketsRaw(): Promise<Pocket[]> {
   const personal = res.data.some((p) => !p.book_id && p.wallet === "personal");
   const anyBiz = res.books ? books.some((b) => b.mine) : res.data.some((p) => p.wallet === "business");
   if (!personal || !anyBiz) {
-    if (!personal) await supabase.from("fin_pockets").insert({ wallet: "personal", name: "Dompet pribadi", type: "cash" });
+    if (!personal) await supabase.from("fin_pockets").insert({ wallet: "personal", name: "Uang tunai", type: "cash" });
     if (!anyBiz) {
       if (res.books) await supabase.rpc("fin_book_create", { p_kind: "business", p_name: "Usaha saya" });
       else await supabase.from("fin_pockets").insert({ wallet: "business", name: "Kas usaha", type: "cash" });

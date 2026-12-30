@@ -5,6 +5,7 @@ import { createClient } from "./supabase/server";
 import { getAccount, isAdmin } from "./plans";
 import { getBooks, getPockets } from "./finance-server";
 import { getMe } from "./me";
+import { PASS } from "./finance";
 import { heldBalance } from "./pockets";
 import { KINDS, groupOf, nowValue, type Asset } from "./networth";
 import { SOURCE_LABEL, cryptoPrice, goldPrice, stockPrice } from "./prices";
@@ -144,6 +145,28 @@ async function getHoldsRaw(): Promise<Map<string, number>> {
 }
 export const getHolds = cache(getHoldsRaw);
 
+/** Sisa uang lewat yang masih dipegang: "" = Pribadi, selain itu id buku (SQL 157). Diterima dikurangi yang diteruskan. */
+async function getPassRaw(): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  if (isDemoMode) return new Map([["", 400_000]]);
+  const [supabase, me] = await Promise.all([createClient(), getMe()]);
+  const uid = me.user?.id ?? "";
+  for (let i = 0; ; i += PAGE) {
+    const { data, error } = await supabase.from("fin_transactions").select("user_id, kind, amount, book_id").eq("category", PASS).order("created_at").order("id").range(i, i + PAGE - 1);
+    if (error) break;
+    for (const t of (data ?? []) as { user_id: string; kind: string; amount: number; book_id: string | null }[]) {
+      // Pindah dana selalu dari kantong pribadi pencatatnya ke kas usaha: hanya mengurangi uang lewat di Pribadi-nya.
+      const key = t.kind === "transfer" ? "" : (t.book_id ?? "");
+      if (key === "" && t.user_id !== uid) continue;
+      out.set(key, (out.get(key) ?? 0) + (t.kind === "in" ? 1 : -1) * Number(t.amount));
+    }
+    if ((data ?? []).length < PAGE) break;
+  }
+  for (const [k, v] of out) if (v <= 0) out.delete(k);
+  return out;
+}
+export const getPass = cache(getPassRaw);
+
 /** Hitung gabungan (SQL 119): apakah saya menyalakannya di buku ini + 3 pelunasan terakhir. Mati bila SQL belum dijalankan. */
 export async function getNetView(bookId: string): Promise<{ on: boolean; offsets: { id: string; date: string; amount: number }[] }> {
   if (isDemoMode) return { on: false, offsets: [] };
@@ -237,6 +260,8 @@ export type NetWorth = {
   debt: number;
   /** Uang usaha/buku yang masih saya pegang di kantong pribadi (SQL 071): bukan milik pribadi. */
   held: number;
+  /** Uang lewat yang masih di kantong pribadi (SQL 157): milik orang lain. */
+  pass: number;
   net: number;
   bizCash: number;
   /**
@@ -248,7 +273,7 @@ export type NetWorth = {
 };
 
 async function getNetWorthRaw(): Promise<NetWorth> {
-  const [pockets, books, parts, capitals, held, { assets }, due, bizDebts] = await Promise.all([getPockets(), getBooks(), getAdvanceParts(), getCapital(), getHolds(), getAssets(), getProjectDue(), getBizDebts()]);
+  const [pockets, books, parts, capitals, held, { assets }, due, bizDebts, passes] = await Promise.all([getPockets(), getBooks(), getAdvanceParts(), getCapital(), getHolds(), getAssets(), getProjectDue(), getBizDebts(), getPass()]);
   const total = (list: Iterable<number>) => [...list].reduce((n, v) => n + v, 0);
   const mine = new Set(books.filter((b) => b.mine && b.kind === "business" && !b.managed).map((b) => b.id));
   const cash = pockets.filter((p) => !p.book_id && p.own !== false).reduce((n, p) => n + p.balance, 0);
@@ -260,7 +285,7 @@ async function getNetWorthRaw(): Promise<NetWorth> {
   const debtsOf = new Map(bizDebts.map((b) => [b.book_id, b]));
   const own = [...mine].map((id) => {
     const d = debtsOf.get(id);
-    return { id, ...ownBookWorth({ cash: heldBalance(pockets.filter((p) => p.book_id === id)), held: held.get(id) ?? 0, heldOthers: (d?.held ?? 0) + (d?.claims ?? 0), debt: (d?.members ?? 0) + (d?.loans ?? 0), advance: parts.get(id)?.left ?? 0, capital: capitals.get(id) ?? 0, othersCapital: d?.capital ?? 0 }) };
+    return { id, ...ownBookWorth({ cash: heldBalance(pockets.filter((p) => p.book_id === id)), held: held.get(id) ?? 0, heldOthers: (d?.held ?? 0) + (d?.claims ?? 0), debt: (d?.members ?? 0) + (d?.loans ?? 0) + (passes.get(id) ?? 0), advance: parts.get(id)?.left ?? 0, capital: capitals.get(id) ?? 0, othersCapital: d?.capital ?? 0 }) };
   });
   const capitalPaid = total(capitals.values());
   const capital = total([...capitals.entries()].filter(([k]) => !mine.has(k)).map(([, v]) => v)) + total(own.map((b) => b.capital));
@@ -272,9 +297,10 @@ async function getNetWorthRaw(): Promise<NetWorth> {
   const projectDue = isDemoMode ? 0 : due.left;
   // Uang buku yang saya pegang ada di saldo pribadi, tapi bukan milik saya: dikurangkan (tidak dihitung dua kali).
   const heldSum = [...held.values()].reduce((n, v) => n + v, 0);
-  const net = cash + receivable + capital + lent + projectDue + invest + other - debt - heldSum;
+  const pass = passes.get("") ?? 0;
+  const net = cash + receivable + capital + lent + projectDue + invest + other - debt - heldSum - pass;
   const investCost = assets.filter((a) => groupOf(a) === "invest").reduce((n, a) => n + a.cost, 0);
-  return { cash, receivable, talangan, pinjaman, capital, capitalPaid, lent, projectDue, invest, other, debt, held: heldSum, net, bizCash, total: net + total(own.map((b) => b.rest)), investCost };
+  return { cash, receivable, talangan, pinjaman, capital, capitalPaid, lent, projectDue, invest, other, debt, held: heldSum, pass, net, bizCash, total: net + total(own.map((b) => b.rest)), investCost };
 }
 export const getNetWorth = cache(getNetWorthRaw);
 

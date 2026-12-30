@@ -199,7 +199,7 @@ export default async function BukuPage({ searchParams }: { searchParams: Promise
       <details className="card mt-6 p-5 text-sm">
         <summary className="cursor-pointer font-bold text-heading">🔒 Siapa bisa melihat apa?</summary>
         <ul className="mt-3 space-y-2 text-muted">
-          <li><b className="text-heading">Pribadi</b> tetap rahasia. Dompet Pribadi tidak pernah bisa dilihat siapa pun, termasuk pasangan dan tim.</li>
+          <li><b className="text-heading">Pribadi</b> tetap rahasia. Buku Pribadi tidak pernah bisa dilihat siapa pun, termasuk pasangan dan tim.</li>
           <li><b className="text-heading">Pengelola</b> melihat dan mencatat semua kantong, dan bisa menambah kantong. Cocok untuk pasangan atau partner usaha.</li>
           <li><b className="text-heading">Pencatat</b> hanya mencatat di kantong yang Anda izinkan, dan setiap catatannya masuk ke lonceng Anda. Cocok untuk staf keuangan atau kasir.</li>
           <li>Hanya <b className="text-heading">pemilik buku</b> yang bisa mengundang, mengubah akses, dan mengarsipkan.</li>
