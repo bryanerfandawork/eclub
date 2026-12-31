@@ -636,8 +636,8 @@ export const GUIDE: GuideArticle[] = [
   },
   {
     id: "produksi", section: "bisnis", title: "Produksi, resep & HPP otomatis", plan: "plus", href: "/bisnis/produksi",
-    summary: "Resep bahan menghitung HPP per pcs. Stok menipis → tim produksi diberi tahu + usulan tugas. Selesai → isi jumlah jadi, stok bertambah sendiri.",
-    steps: ["Bisnisku › Produksi › Bahan baku: isi nama, satuan, harga.", "Buka produk › isi resep (bahan + jumlah, jadi berapa pcs). HPP, untung per pcs, dan margin muncul.", "Produk › isi \"Ingatkan bila sisa\". Saat stok menyentuh batas, usulan produksi muncul di Aktivitas produksi.", "Jadikan tugas, pilih penanggung jawab & tenggat (pengingat H-3, H-1, hari H).", "Selesai: buka tugas › isi jumlah yang jadi. Stok bertambah, bahan berkurang, tugas selesai."],
+    summary: "Tiga tab: Produksi, Bahan baku, Produk. Ketuk produk untuk mulai membuat. Tim produksi punya Ruang produksi di Aktivitasnya. Selesai → isi jumlah jadi, stok bertambah sendiri.",
+    steps: ["Bisnisku › Produksi › tab Bahan baku: tekan Bahan baru, isi nama, satuan, harga, dan pantau stoknya.", "Tab Produk: ketuk produk › isi resep (bahan + jumlah, jadi berapa pcs). HPP dan untung per pcs muncul.", "Tab Produksi: ketuk produk, atur jumlah dengan tombol − +, cek bahannya, tekan Mulai produksi.", "Tim produksi: beri Aktivitasnya peran Produksi di Bisnisku › Terhubung. Anggotanya membuka Aktivitas › Mulai produksi · Bahan · Produk. Mereka tidak melihat harga bahan atau HPP di ruang itu.", "Selesai: buka tugas › isi jumlah yang jadi. Stok bertambah, bahan berkurang, tugas selesai."],
     kw: "produksi resep bahan baku hpp harga pokok stok menipis pabrik dapur batch untung margin",
   },
   {

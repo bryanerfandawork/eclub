@@ -48,6 +48,22 @@ async function getWsProductionsRaw(wsId: string): Promise<{ list: Production[]; 
 }
 export const getWsProductions = cache(getWsProductionsRaw);
 
+export type ProductionKit = {
+  shop_id: string;
+  shop_name: string;
+  products: { id: string; name: string; unit: string | null; photo: string | null; stock: number; track: boolean; min: number; reorder: number; yield: number; lines: { m: string | null; name: string; qty: number; unit: string }[] }[];
+  materials: { id: string; name: string; unit: string; stock: number; track: boolean; min: number }[];
+};
+
+/** Produk & bahan untuk tim produksi di Aktivitas, tanpa harga (SQL 161). null = SQL belum dijalankan. */
+export async function getProductionKit(wsId: string): Promise<ProductionKit[] | null> {
+  if (isDemoMode) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("ws_production_kit", { p_ws: wsId });
+  if (error) return null;
+  return (data ?? []) as ProductionKit[];
+}
+
 /** Produksi yang terhubung ke satu tugas (kartu konfirmasi di halaman tugas). */
 export async function getTaskProduction(taskId: string): Promise<Production | null> {
   if (isDemoMode) return null;
