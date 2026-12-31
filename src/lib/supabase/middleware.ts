@@ -2,7 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_ANON_KEY, SUPABASE_URL, isDemoMode } from "./config";
 
-const PROTECTED = ["/dashboard", "/pengingat", "/journey", "/goals", "/learn", "/profile", "/today", "/wheel-of-life", "/progress", "/my-life", "/assessment", "/admin", "/paket", "/beli", "/pesanan", "/shift", "/posisi", "/disc", "/gaya-diri", "/potensi", "/keuangan", "/affiliate", "/mentoring", "/event", "/kebiasaan", "/sertifikat", "/komunitas", "/target", "/income", "/rencana", "/rutinitas", "/rekap", "/evaluasi", "/lengkapi", "/aktifkan-notifikasi", "/tim", "/mulai", "/bisnis", "/kartu", "/avatar", "/juara", "/quran"];
+/** Semua halaman di src/app/(app). Halaman baru wajib ditambahkan, supaya setelah masuk member kembali ke halaman yang tadi dibuka. */
+const PROTECTED = ["/dashboard", "/pengingat", "/journey", "/goals", "/learn", "/profile", "/today", "/wheel-of-life", "/progress", "/my-life", "/assessment", "/admin", "/paket", "/beli", "/pesanan", "/shift", "/posisi", "/disc", "/gaya-diri", "/potensi", "/keuangan", "/affiliate", "/mentoring", "/event", "/kebiasaan", "/sertifikat", "/komunitas", "/target", "/income", "/rencana", "/rutinitas", "/rekap", "/evaluasi", "/lengkapi", "/aktifkan-notifikasi", "/tim", "/mulai", "/bisnis", "/kartu", "/avatar", "/juara", "/quran", "/amalan", "/tantangan", "/diary", "/asisten", "/backup", "/bukti", "/pusat-informasi", "/pembaruan", "/kenalan", "/pilih-awal", "/fitur-plus"];
 const AUTH_PAGES = ["/masuk", "/daftar"];
 /** [halaman aplikasi, halaman pratinjau publik] */
 const PUBLIC_PREVIEW: [string, string][] = [
@@ -21,7 +22,7 @@ export async function updateSession(request: NextRequest) {
     if (ref && /^[A-Za-z0-9]{3,16}$/.test(ref) && !request.cookies.get("eclub_ref")?.value)
       r.cookies.set("eclub_ref", ref.toUpperCase(), { maxAge: 60 * 60 * 24 * 60, path: "/", sameSite: "lax" });
     // Halaman tujuan setelah daftar/masuk (mis. kelas yang dibagikan affiliate). Bertahan sampai konfirmasi email.
-    if (next && AUTH_PAGES.includes(request.nextUrl.pathname) && /^\/[A-Za-z0-9/_-]{0,120}$/.test(next) && !next.startsWith("//"))
+    if (next && AUTH_PAGES.includes(request.nextUrl.pathname) && /^\/[A-Za-z0-9/_-]{0,120}(\?[A-Za-z0-9_=&%.+-]{0,160})?$/.test(next) && !next.startsWith("//"))
       r.cookies.set("eclub_next", next, { maxAge: 60 * 60 * 24, path: "/", sameSite: "lax" });
     return r;
   };
@@ -69,7 +70,7 @@ export async function updateSession(request: NextRequest) {
       url.hash = "paket";
       return keepRef(NextResponse.redirect(url));
     }
-    if (PROTECTED.some((p) => path === p || path.startsWith(p + "/"))) return redirectTo("/masuk", "?next=" + encodeURIComponent(path));
+    if (PROTECTED.some((p) => path === p || path.startsWith(p + "/"))) return redirectTo("/masuk", "?next=" + encodeURIComponent(path + request.nextUrl.search));
   }
   if (user) {
     // Setup 5 langkah sudah selesai (cookie dari /mulai): langsung ke Hari ini, tanpa mampir ke /mulai.

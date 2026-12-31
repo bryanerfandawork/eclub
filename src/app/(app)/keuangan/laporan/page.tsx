@@ -131,7 +131,7 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
       {open ? (
         <div>
           <p className="mb-4 rounded-2xl bg-gold-soft p-4 text-[15px] leading-relaxed text-heading">{one.summary}</p>
-          <StoryCard story={one.story} month={r.label} current={one.current} kind={personal ? "personal" : r.scope.business ? "business" : "shared"} noted={r.cf.closingTracked ?? 0} />
+          <StoryCard book={r.scope.key || undefined} story={one.story} month={r.label} current={one.current} kind={personal ? "personal" : r.scope.business ? "business" : "shared"} noted={r.cf.closingTracked ?? 0} />
           {one.attention.length > 0 && (
             <section className="card mt-4 p-5">
               <h2 className="font-bold text-heading">Yang perlu diperhatikan</h2>

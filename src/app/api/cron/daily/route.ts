@@ -117,7 +117,7 @@ export async function GET(request: Request) {
       const ids = [...new Set(done.map((r) => r.user_id))].filter((id) => !skip.has(id));
       for (let i = 0; i < ids.length; i += 200) {
         const { data: subs } = await admin.from("push_subscriptions").select("id, user_id, endpoint, p256dh, auth").in("user_id", ids.slice(i, i + 200));
-        if (subs?.length) pushed += await sendPushToSubs(admin, subs, { title: "Bulan baru, cek arah lagi 🧭", body: "Ada yang berubah bulan lalu? Perbarui penghasilan, pengeluaran, dan rencana Anda. 2 menit saja.", url: "/dashboard#perbarui", tag: "journey-month" });
+        if (subs?.length) pushed += await sendPushToSubs(admin, subs, { title: "Bulan baru, cek arah lagi 🧭", body: "Ada yang berubah bulan lalu? Perbarui penghasilan, pengeluaran, dan rencana Anda. 2 menit saja.", url: "/journey#perbarui", tag: "journey-month" });
       }
     } catch (e) {
       console.error("journey month push", e);

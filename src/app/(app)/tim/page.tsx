@@ -1,7 +1,6 @@
 import { Info } from "@/components/info";
 import { IkhtiarSatu } from "@/components/ikhtiar/recommend-card";
 import Link from "next/link";
-import { HashOpen } from "@/components/hash-open";
 import { ArrowRight, Bell, Briefcase, CalendarDays, Crown, FolderKanban, Users } from "lucide-react";
 import { readAllNotices, respondInvite } from "@/app/actions/team";
 import { PageHeader } from "@/components/ui";
@@ -183,7 +182,6 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
         </div>
 
         <aside className="space-y-5 lg:col-span-2">
-          <HashOpen />
           <section className="card p-5">
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-2 font-bold text-heading">

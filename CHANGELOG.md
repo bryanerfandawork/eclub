@@ -5,6 +5,13 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.85.1 - 2026-12-31
+- Tombol yang menuju satu bagian halaman sekarang berhenti tepat di bagian itu, di semua halaman. Dulu sering berhenti di paling atas.
+- Belum masuk akun saat membuka pemberitahuan? Setelah masuk, Anda langsung sampai di halaman yang tadi dituju.
+- Punya lebih dari satu bisnis? Pemberitahuan pesanan, stok, produksi, dan ulasan membuka bisnis yang benar.
+- Lihat di Keuangan, Cocokkan saldo, Tagihan & Piutang, dan angka usaha di Rapor Mingguan membuka buku usahanya, bukan Pribadi.
+- SQL 167_kabar_bisnis_tepat (pemilik aplikasi).
+
 ## 0.85.0 - 2026-12-31
 - Tantangan & Kebiasaan, Aktivitas, Acara, dan Ikhtiar Langit sekarang ada di Menu bagian Action Plan, bersama Target. Tombol di Hari ini dan menu bawah tetap.
 - Di halaman Target ada bagian baru: Cara menjalaninya. Terlihat apa yang sudah berjalan untuk mimpi Anda, dan yang belum bisa langsung dimulai.

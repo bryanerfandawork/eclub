@@ -1,3 +1,4 @@
+import { Go } from "@/components/go";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -15,7 +16,9 @@ export const metadata = { title: "Rincian shift" };
 export default async function ShiftDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
-  const [res, { shop, access }] = await Promise.all([getShift(id), getMyShop()]);
+  const [res, { shop, access, shops }] = await Promise.all([getShift(id), getMyShop()]);
+  // Shift dari bisnis lain milik member: pindah ke bisnis itu dulu.
+  if (res && shop && res.shift.shop_id !== shop.id && shops.some((x) => x.id === res.shift.shop_id)) return <Go to={`/api/bisnis/pilih?id=${res.shift.shop_id}&ke=shift-${id}`} />;
   if (!res || !shop || res.shift.shop_id !== shop.id || !(access.owner || canShop(access, "laporan"))) notFound();
   const { shift: s, stats, cash } = res;
   const supabase = await createClient();

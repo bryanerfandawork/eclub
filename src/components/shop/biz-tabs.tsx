@@ -34,6 +34,20 @@ export function BizTabs({ newOrders, lowStock = 0, owner = true, perms = [], sho
     const n = nav.current, a = n?.querySelector<HTMLElement>("[aria-current]");
     if (n && a) n.scrollLeft = a.offsetLeft - n.offsetLeft - (n.clientWidth - a.offsetWidth) / 2;
   }, [path]);
+  // Pemberitahuan stok, produksi, dan ulasan membawa bisnisnya di #bisnis-<id> (SQL 167). Bila yang terbuka bisnis lain, pindah dulu.
+  const ids = shops.map((x) => x.id).join();
+  useEffect(() => {
+    const go = () => {
+      const id = /^#bisnis-([0-9a-f-]{36})$/.exec(window.location.hash)?.[1];
+      if (!id || id === activeId || !ids.split(",").includes(id)) return;
+      const ke = path === "/bisnis/stok" ? "stok" : path === "/bisnis/produksi" ? "produksi" : path === "/bisnis/toko" ? "ulasan" : path === "/bisnis/laporan" ? "laporan" : "";
+      if (!ke) return;
+      window.location.replace(`/api/bisnis/pilih?id=${id}&ke=${ke}`);
+    };
+    go();
+    window.addEventListener("hashchange", go);
+    return () => window.removeEventListener("hashchange", go);
+  }, [path, activeId, ids]);
   const tabs = TABS.map((t) => (t.perm === "debt" ? { ...t, href: `${t.href}?b=${debtBook}` } : t)).filter((t) => (t.perm === "debt" ? owner && !!debtBook : owner || (t.perm !== "owner" && (t.perm === null || perms.includes(t.perm) || (t.href === "/bisnis/pesanan" && perms.includes("acc"))))));
   return (
     <>

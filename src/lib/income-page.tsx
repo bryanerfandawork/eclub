@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { AskAi } from "@/components/ai/ask-ai";
-import { HashOpen } from "@/components/hash-open";
 import { BasisSwitch, IncomeNotes } from "@/components/finance/income-notes";
 import { IncomeMap } from "@/app/(app)/income/client";
 import { getDreams } from "@/lib/data";
@@ -95,7 +94,6 @@ export async function IncomePage({ mode, targets = [] }: { mode: "kondisi" | "re
   if (mode === "rencana") return map;
   return (
     <>
-      <HashOpen />
       <Link href="/keuangan" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-heading">
         <ArrowLeft className="h-4 w-4" /> Keuangan
       </Link>

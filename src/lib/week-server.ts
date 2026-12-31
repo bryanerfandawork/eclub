@@ -79,7 +79,7 @@ export async function getReviewData(): Promise<ReviewData> {
   const numbers: WeekNumber[] = [
     { emoji: "💰", label: "Uang masuk", value: rupiah(income), href: "/keuangan" },
     { emoji: "💸", label: "Uang keluar", value: rupiah(expense), href: "/keuangan" },
-    ...(omzet > 0 ? [{ emoji: "🛒", label: "Masuk ke usaha", value: rupiah(omzet), href: "/keuangan" }] : []),
+    ...(omzet > 0 ? [{ emoji: "🛒", label: "Masuk ke usaha", value: rupiah(omzet), href: "/keuangan?w=business" }] : []),
     { emoji: "✅", label: "Tugas selesai", value: `${done}`, href: "/today" },
     { emoji: "✨", label: "Ditabung untuk mimpi", value: rupiah(saved), href: "/goals" },
   ];
