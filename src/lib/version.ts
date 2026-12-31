@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.79.0";
+export const APP_VERSION = "0.81.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,15 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.81.0",
+    date: "2026-12-31",
+    title: "Bukti tugas disimpan lebih lama",
+    points: [
+      "Bukti tugas yang diarsip sekarang disimpan 30 hari (dulu 7 hari). Nota keuangan tetap 6 bulan.",
+      "Pengingat sebelum dihapus dikirim 7 hari dan 1 hari sebelumnya.",
+    ],
+  },
   {
     version: "0.79.0",
     date: "2026-12-31",

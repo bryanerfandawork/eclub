@@ -19,7 +19,7 @@ export async function DriveEclubStatus({ clientId, apiKey }: { clientId: boolean
     <section id="drive-eclub" className="card mb-5 scroll-mt-24 p-5 lg:p-6">
       <h2 className="font-bold text-heading">Drive EClub (penyimpanan bukti member)</h2>
       <p className="mt-1 text-xs text-muted">
-        Semua bukti yang diupload member masuk ke Google Drive akun ini dan langsung bisa dibuka siapa saja yang punya link. File dikirim langsung dari HP member ke Google, tidak lewat server EClub. Bukti tugas dihapus 7 hari setelah diarsip, bukti keuangan 6 bulan setelah dicatat, kecuali member mem-backup ke Drive pribadinya. Selama belum terhubung, upload memakai Drive masing-masing member.
+        Semua bukti yang diupload member masuk ke Google Drive akun ini dan langsung bisa dibuka siapa saja yang punya link. File dikirim langsung dari HP member ke Google, tidak lewat server EClub. Bukti tugas dihapus 30 hari setelah diarsip, bukti keuangan 6 bulan setelah dicatat, kecuali member mem-backup ke Drive pribadinya. Selama belum terhubung, upload memakai Drive masing-masing member.
       </p>
       <ul className="mt-3 flex flex-wrap gap-2">
         {checks.map((c) => (

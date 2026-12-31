@@ -41,7 +41,7 @@ export function DriveShareAll() {
       <h2 className="flex items-center gap-2 font-bold text-heading">
         <FolderOpen className="h-5 w-5 text-brand" /> Bukti & backup
       </h2>
-      <p className="text-sm text-muted">Bukti yang Anda upload tersimpan di Drive EClub dan bisa dibuka atasan tanpa minta akses. Bukti tugas dihapus 7 hari setelah diarsip, nota keuangan 6 bulan setelah dicatat. Simpan salinannya ke Google Drive Anda kapan saja.</p>
+      <p className="text-sm text-muted">Bukti yang Anda upload tersimpan di Drive EClub dan bisa dibuka atasan tanpa minta akses. Bukti tugas dihapus 30 hari setelah diarsip, nota keuangan 6 bulan setelah dicatat. Simpan salinannya ke Google Drive Anda kapan saja.</p>
       <Link href="/bukti" className="btn-primary w-full py-2.5 text-sm">
         Buka Bukti & Backup
       </Link>
