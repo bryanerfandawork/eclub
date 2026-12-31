@@ -29,7 +29,7 @@ export function AdventureTabs({ tabs }: { tabs: AdventureTab[] }) {
   const cur = tabs.find((t) => t.key === on) ?? tabs[0];
   if (!cur) return null;
   return (
-    <section ref={box} className="scroll-mt-24">
+    <section ref={box} data-hash-self className="scroll-mt-24">
       <div className="flex items-center gap-2">
         <div className="-mx-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-1 pb-1" role="tablist">
           {tabs.map((t) => (

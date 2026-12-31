@@ -1,4 +1,3 @@
-import { HashOpen } from "@/components/hash-open";
 import { Part } from "@/components/part";
 import Link from "next/link";
 import { getStartScreen } from "@/lib/game-server";
@@ -98,7 +97,6 @@ export default async function ProfilePage() {
           </div>
         </aside>
         <div className="lg:col-span-2">
-          <HashOpen />
           {card.ready && (
             <Link href="/kartu" className="mb-5 block transition hover:opacity-95">
               <MemberCard no={card.no} name={card.name} tier={card.tier} since={card.since} avatar={card.avatar} compact />

@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { stopTarget } from "@/app/actions/target";
-import { HashOpen } from "@/components/hash-open";
 import { ActionPlan } from "@/components/links/action-plan";
 import { Info } from "@/components/info";
 import { PageHeader } from "@/components/ui";
@@ -75,7 +74,6 @@ export default async function TargetPage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <HashOpen />
       <PageHeader eyebrow="Action Plan · dari mimpi ke angka harian" title="Target" desc="Ubah mimpi jadi angka kecil: jual berapa per hari, atau uang masuk berapa per bulan. Progresnya terisi sendiri dari Kasir dan catatan Keuangan, dan tampil di Hari ini." />
 
       {!ready && !isDemoMode && <p className="mb-4 rounded-xl border border-gold/50 bg-gold-soft/60 p-3 text-xs text-heading">Target baru bisa disimpan setelah admin menjalankan SQL 162.</p>}

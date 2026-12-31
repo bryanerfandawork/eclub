@@ -1,3 +1,4 @@
+import { getShopDebtBook } from "@/lib/payroll-server";
 import { Info } from "@/components/info";
 import Link from "next/link";
 import { Go } from "@/components/go";
@@ -25,7 +26,7 @@ export default async function ProduksiPage() {
   if (!ready) return <NeedSql n="056" />;
   if (!shop) return <Go to="/bisnis" />;
   if (access.owner ? !(account.plan === "plus" || isAdmin(account.role)) : !canShop(access, "stok")) return access.owner ? <BizPitch /> : <NoAccess what="Produksi" />;
-  const [links, mats, prods, pockets, books] = await Promise.all([getShopLinks(shop.id), getMaterials(shop.id), getProductions(shop.id), access.owner ? getPockets() : Promise.resolve([]), access.owner ? getBooks() : Promise.resolve([])]);
+  const [links, mats, prods, pockets, books, debtBook] = await Promise.all([getShopLinks(shop.id), getMaterials(shop.id), getProductions(shop.id), access.owner ? getPockets() : Promise.resolve([]), access.owner ? getBooks() : Promise.resolve([]), access.owner ? getShopDebtBook(shop.id) : null]);
   if (links === null) return <NeedSql n="107" />;
   // Pilihan kantong untuk belanja bahan, sama seperti di Stok.
   const buyFrom = access.owner
@@ -78,7 +79,7 @@ export default async function ProduksiPage() {
         products={board}
         materials={mats.map((m) => ({ id: m.id, name: m.name, unit: m.unit, stock: m.stock, track: m.track_stock, min: m.min_stock, price: m.price }))}
         editMaterials
-        buy={<BuyButton products={[]} materials={mats.map((m) => ({ id: m.id, name: m.name, cost: m.price, stock: m.stock, track: m.track_stock, min: m.min_stock, unit: m.unit }))} pockets={buyFrom} defaultPocket={shop.pocket_id} label="Belanja bahan" className="btn-primary w-full justify-center" />}
+        buy={<BuyButton products={[]} materials={mats.map((m) => ({ id: m.id, name: m.name, cost: m.price, stock: m.stock, track: m.track_stock, min: m.min_stock, unit: m.unit }))} pockets={buyFrom} defaultPocket={shop.pocket_id} debtBook={debtBook} label="Belanja bahan" className="btn-primary w-full justify-center" />}
         openCount={productionCards(open).length}
         running={
         <section className="card p-4">

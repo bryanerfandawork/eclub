@@ -14,7 +14,7 @@ type Line = { key: number; pick: string; qty: number; price: number };
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
 
 /** Belanja stok produk dan bahan baku (dipakai di Stok & Produksi): bayar sekarang, bayar nanti, atau DP. */
-export function BuyButton({ products, materials, pockets, defaultPocket, label = "Belanja stok", className = "btn-primary" }: { products: BuyItem[]; materials: BuyItem[]; pockets: { id: string; label: string; book?: boolean }[]; defaultPocket: string | null; label?: string; className?: string }) {
+export function BuyButton({ products, materials, pockets, defaultPocket, debtBook, label = "Belanja stok", className = "btn-primary" }: { products: BuyItem[]; materials: BuyItem[]; pockets: { id: string; label: string; book?: boolean }[]; defaultPocket: string | null; /** Buku usaha tempat utangnya dicatat. Kosong (operator) = tanpa link. */ debtBook?: string | null; label?: string; className?: string }) {
   const [open, setOpen] = useState(false);
   const [lines, setLines] = useState<Line[]>([]);
   const [pocket, setPocket] = useState<string>(defaultPocket && pockets.some((p) => p.id === defaultPocket) ? defaultPocket : pockets[0]?.id ?? "");
@@ -116,7 +116,7 @@ export function BuyButton({ products, materials, pockets, defaultPocket, label =
                       <p className="text-xs text-muted">Sudah bayar uang muka? (opsional)</p>
                       <MoneyInput name="down" defaultValue={down} onValue={setDown} />
                     </div>
-                    <p className="text-xs text-muted">Stok langsung bertambah. Sisa {rp(Math.max(0, total - down))} masuk ke <Link href="/keuangan/tagihan" className="font-semibold text-brand">Tagihan & Piutang</Link>, dan biayanya baru dihitung saat dibayar.</p>
+                    <p className="text-xs text-muted">Stok langsung bertambah. Sisa {rp(Math.max(0, total - down))} masuk ke {debtBook ? <Link href={`/keuangan/tagihan?b=${debtBook}`} className="font-semibold text-brand">Tagihan & Piutang</Link> : "Tagihan & Piutang"}, dan biayanya baru dihitung saat dibayar.</p>
                   </div>
                 )}
                 {(!later || down > 0) && (

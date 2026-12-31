@@ -1043,6 +1043,12 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Usaha milik sendiri atau hanya dikelola: tanya `getOwnBiz()` (`lib/own-biz.ts`), jangan memakai bisnis yang sedang dibuka (`getMyShop`) untuk saran pribadi. Usaha kelolaan tidak dipakai untuk saran target, fokus minggu, atau saran AI.
 - Action Plan (v0.85.0, dipilih Ridha): Target = tujuan; Tantangan & Kebiasaan, Aktivitas, Acara, Ikhtiar Langit = cara menjalaninya. Di Menu hanya tampil sekali, di grup Action Plan. `components/links/action-plan.tsx` di `/target` hanya membaca, penghubungnya `dream_id` tiap fitur. Link `?mimpi=<id>` di `/tim`, `/tim/acara`, `/tantangan`, `/amalan` membuka isian dengan mimpi terpilih.
 
+## Tautan sampai di tempat yang benar (31 Des 2026, v0.85.1, SQL 167_kabar_bisnis_tepat)
+- `#bagian` di alamat diurus satu kali oleh `components/hash-open.tsx` di AppShell. Jangan memasangnya lagi per halaman. Bagian yang mengurus `#` sendiri memakai `data-hash-self` dan mendengarkan `hashchange`.
+- Halaman baru di `src/app/(app)` wajib ditambahkan ke `PROTECTED` (`lib/supabase/middleware.ts`). Tanpa itu, member yang belum masuk tidak kembali ke halaman tujuannya. `next` membawa `?...` juga.
+- Halaman Bisnisku memakai bisnis yang sedang dibuka (cookie). Tautan dari luar Bisnisku ke satu bisnis memakai `/api/bisnis/pilih?id=<bisnis>&ke=...`. Rincian pesanan dan shift pindah bisnis sendiri. `biz_alert` menambah `#bisnis-<id>`, dibaca `components/shop/biz-tabs.tsx`.
+- Tautan ke Keuangan dari usaha wajib membawa bukunya (`?b=` atau `?w=business`). `/keuangan` saja berarti Pribadi. Next SQL = 168.
+
 ## Halaman langsung merespons (31 Des 2026, v0.85.2, tanpa SQL)
 - **Judul muncul seketika.** `app/(app)/loading.tsx` menampilkan judul dari `lib/page-titles.ts`. Halaman baru: tambah satu baris di sana.
 - **Folder yang punya halaman di dalamnya wajib punya `loading.tsx`** (`export { default } from "@/app/(app)/loading";`). Tanpa itu, pindah halaman di folder yang sama (Keuangan ke Tagihan) tidak menampilkan apa pun sampai datanya selesai.
@@ -1051,4 +1057,4 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - `start(query)` (`lib/warm.ts`) memberangkatkan query sekarang dan hasilnya di-await belakangan. Pakai ini, bukan `warm`, untuk fungsi yang juga dipanggil dari action.
 - `target/page.tsx`: data baru untuk formulir masuk ke `MakerForm`, bukan ke `TargetPage`.
 - `nav-progress.tsx` membuat pembaruan kecil 8 detik sesudah ketukan. Itu menutup masalah React yang menahan halaman yang sudah selesai diunduh. Boleh dicoba dihapus setelah React/Next naik versi, ukur dulu dengan pindah tab di `/tim/[id]`.
-- Next SQL = 167.
+- Next SQL = 168.

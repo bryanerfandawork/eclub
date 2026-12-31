@@ -4,7 +4,7 @@ type Client = Awaited<ReturnType<typeof createClient>>;
 
 /** Kode undangan dari cookie tujuan "/gabung/<kode>" (diset saat membuka link undangan). */
 export function inviteCodeFrom(next?: string | null): string | null {
-  const m = next?.match(/^\/gabung\/([a-z0-9]{6,20})$/);
+  const m = next?.match(/^\/gabung\/([a-z0-9]{6,20})(?:\?|$)/);
   return m ? m[1] : null;
 }
 

@@ -1,3 +1,4 @@
+import { getShopDebtBook } from "@/lib/payroll-server";
 import { Info } from "@/components/info";
 import Link from "next/link";
 import { Go } from "@/components/go";
@@ -24,7 +25,7 @@ export default async function StokPage() {
   if (!shop) return <Go to="/bisnis" />;
   if (access.owner ? !(account.plan === "plus" || isAdmin(account.role)) : !canShop(access, "stok")) return access.owner ? <BizPitch /> : <NoAccess what="Stok" />;
   if (!(await bizV2Ready())) return <NeedSql n="057" />;
-  const [mats, moves, pockets, books] = await Promise.all([getMaterials(shop.id).catch(() => []), getStockMoves(60), access.owner ? getPockets() : Promise.resolve([]), access.owner ? getBooks() : Promise.resolve([])]);
+  const [mats, moves, pockets, books, debtBook] = await Promise.all([getMaterials(shop.id).catch(() => []), getStockMoves(60), access.owner ? getPockets() : Promise.resolve([]), access.owner ? getBooks() : Promise.resolve([]), access.owner ? getShopDebtBook(shop.id) : null]);
   const bookName = (id?: string | null) => (id ? books.find((b) => b.id === id)?.name ?? "Buku" : "Pribadi");
   const opts = pockets
     .filter((p) => p.own !== false || p.book_id)
@@ -50,7 +51,7 @@ export default async function StokPage() {
           <h1 className="text-2xl font-bold text-heading">Stok & modal<Info>Terjual, stok berkurang sendiri. Belanja stok, uangnya tercatat sendiri. Stok paket mengikuti isinya. Isi &quot;Ingatkan bila sisa&quot; di Produk supaya diberi tahu saat menipis.</Info></h1>
           <p className="mt-1 text-sm text-muted">Nilai stok {rupiah(value)}{low.length > 0 && <b className="text-danger"> · {low.length} perlu diisi</b>}</p>
         </div>
-        <BuyButton products={lite} materials={mats.map((m) => ({ id: m.id, name: m.name, cost: m.price, stock: m.stock, track: m.track_stock, min: m.min_stock, unit: m.unit }))} pockets={opts} defaultPocket={shop.pocket_id} />
+        <BuyButton products={lite} materials={mats.map((m) => ({ id: m.id, name: m.name, cost: m.price, stock: m.stock, track: m.track_stock, min: m.min_stock, unit: m.unit }))} pockets={opts} defaultPocket={shop.pocket_id} debtBook={debtBook} />
       </div>
 
       {products.length === 0 ? (

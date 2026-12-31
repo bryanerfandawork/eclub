@@ -32,6 +32,17 @@ export const RELEASES: Release[] = [
     ],
   },
   {
+    version: "0.85.1",
+    date: "2026-12-31",
+    title: "Tombol sampai di tempat yang benar",
+    points: [
+      "Tombol yang menuju satu bagian halaman sekarang berhenti tepat di bagian itu, di semua halaman. Dulu sering berhenti di paling atas.",
+      "Belum masuk akun saat membuka pemberitahuan? Setelah masuk, Anda langsung sampai di halaman yang tadi dituju.",
+      "Punya lebih dari satu bisnis? Pemberitahuan pesanan, stok, produksi, dan ulasan membuka bisnis yang benar.",
+      "Lihat di Keuangan, Cocokkan saldo, Tagihan & Piutang, dan angka usaha di Rapor Mingguan membuka buku usahanya, bukan Pribadi.",
+    ],
+  },
+  {
     version: "0.85.0",
     date: "2026-12-31",
     title: "Action Plan: target dan cara menjalaninya",

@@ -117,7 +117,7 @@ function NoticeItem({ n, ws, focus, onEdit }: { n: Notice; ws: string; focus: bo
     n.ends_on && (n.ended ? `berakhir ${tanggalPendek(n.ends_on)}` : `sampai ${tanggalPendek(n.ends_on)}`),
   ].filter(Boolean);
   return (
-    <li id={`pengumuman-${n.id}`} className={`scroll-mt-24 rounded-xl border bg-white p-3 ${n.important && !n.ended ? "border-danger/50" : "border-line"} ${focus ? "ring-2 ring-gold" : ""}`}>
+    <li id={`pengumuman-${n.id}`} data-hash-self className={`scroll-mt-24 rounded-xl border bg-white p-3 ${n.important && !n.ended ? "border-danger/50" : "border-line"} ${focus ? "ring-2 ring-gold" : ""}`}>
       <button type="button" onClick={() => setOpened(!open)} aria-expanded={open} className="flex w-full items-start gap-2 text-left">
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-bold break-words text-heading">

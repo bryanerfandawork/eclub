@@ -316,3 +316,12 @@ export const getPockets = cache(getPocketsRaw);
 export const getFinToday = cache(getFinTodayRaw);
 export const getDreamFunds = cache(getDreamFundsRaw);
 export const getBooks = cache(getBooksRaw);
+
+/** Alamat satu transaksi di Keuangan: buku dan bulannya, supaya "Lihat di Keuangan" tidak berhenti di buku Pribadi. */
+export async function getTxPlace(id: string): Promise<string | null> {
+  if (isDemoMode) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.from("fin_transactions").select("book_id, wallet, tx_date").eq("id", id).maybeSingle();
+  if (!data) return "/keuangan";
+  return `/keuangan?${data.book_id ? `b=${data.book_id}&` : data.wallet === "business" ? "w=business&" : ""}m=${String(data.tx_date).slice(0, 7)}`;
+}

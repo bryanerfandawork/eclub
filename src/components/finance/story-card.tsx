@@ -48,7 +48,7 @@ function Bars({ part, color }: { part: StoryPart; color: string }) {
 }
 
 /** Perjalanan uang sebulan: awal, masuk, keluar, hanya lewat, akhir (Ridha, 30 Des 2026). Tanpa pengetahuan akuntansi. */
-export function StoryCard({ story: s, month, current, kind, pass, noted = 0 }: { story: Story; month: string; current: boolean; kind: "personal" | "business" | "shared"; /** Kartu sisa uang lewat. */ pass?: React.ReactNode; /** Bagian uang akhir di kantong yang hanya dicatat (dipegang orang lain). */ noted?: number }) {
+export function StoryCard({ story: s, month, current, kind, pass, noted = 0, book }: { story: Story; month: string; current: boolean; kind: "personal" | "business" | "shared"; /** Kartu sisa uang lewat. */ pass?: React.ReactNode; /** Bagian uang akhir di kantong yang hanya dicatat (dipegang orang lain). */ noted?: number; /** id buku yang sedang dibuka, kosong = Pribadi. */ book?: string }) {
   const words = {
     personal: { in: "Masuk untuk saya", out: "Belanja saya", other: "Hanya lewat", none: "Uang orang lain, pindah dana, talangan" },
     business: { in: "Pemasukan usaha", out: "Biaya usaha", other: "Bukan untung atau biaya", none: "Modal, talangan, gaji pemilik, pindah dana" },
@@ -94,7 +94,7 @@ export function StoryCard({ story: s, month, current, kind, pass, noted = 0 }: {
           <div className="flex justify-between gap-3"><dt className="text-muted">Hanya dicatat, dipegang orang lain</dt><dd className="font-semibold whitespace-nowrap text-heading">{rupiah(noted)}</dd></div>
         </dl>
       )}
-      {s.closing < 0 && <p className="mt-2 text-xs text-muted">Kenapa minus? Biasanya karena uang yang sudah ada sebelum mencatat belum diisi. <Link href="/keuangan/cocokkan" className="font-semibold text-brand">Cocokkan saldo</Link></p>}
+      {s.closing < 0 && <p className="mt-2 text-xs text-muted">Kenapa minus? Biasanya karena uang yang sudah ada sebelum mencatat belum diisi. <Link href={`/keuangan/cocokkan${book ? `?b=${book}` : ""}`} className="font-semibold text-brand">Cocokkan saldo</Link></p>}
     </section>
   );
 }

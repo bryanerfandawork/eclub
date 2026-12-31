@@ -23,19 +23,26 @@ import { ReceiptActions } from "@/components/shop/receipt-actions";
 import { getOrderPays, getOrderRequests, getPayMethods } from "@/lib/shift-server";
 import { receiptOf, receiptShop } from "@/lib/receipt";
 import { shopZone } from "@/lib/shop-profile";
+import { Go } from "@/components/go";
+import { getTxPlace } from "@/lib/finance-server";
 import { getOrderDebt } from "@/lib/book-debts-server";
 
 export const metadata = { title: "Detail Pesanan" };
 
 export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [order, { shop, products, access }] = await Promise.all([getOrder(id), getMyShop()]);
-  if (!order || !shop || order.shop_id !== shop.id) notFound();
+  const [order, { shop, products, access, shops }] = await Promise.all([getOrder(id), getMyShop()]);
+  if (!order || !shop) notFound();
+  // Pesanan dari bisnis lain milik member (mis. dari lonceng atau Tagihan): pindah ke bisnis itu dulu, lalu pesanannya terbuka.
+  if (order.shop_id !== shop.id) {
+    if (shops.some((x) => x.id === order.shop_id)) return <Go to={`/api/bisnis/pilih?id=${order.shop_id}&ke=pesanan-${id}`} />;
+    notFound();
+  }
   if (!canShop(access, "kasir") && !canShop(access, "acc")) return <NoAccess what="Pesanan" />;
   // Operator (SQL 098): kantong pemilik tidak ditampilkan; uang masuk ke buku usaha pilihan pemilik.
   const opts = access.owner ? await shopOptions() : { pockets: [{ id: "bisnis", label: "Buku usaha pemilik" }] };
   const done = order.status === "done";
-  const [debt, pm, pays, requests, me, tasks, aiLimit] = await Promise.all([done ? getOrderDebt(order.id) : null, getPayMethods(shop.id), getOrderPays(order.id), getOrderRequests({ orderId: order.id }), getMe(), getOrderTasks(order.id), aiConfigured() ? getLimit("ai_messages") : 0]);
+  const [debt, pm, pays, requests, me, tasks, aiLimit, txUrl] = await Promise.all([done ? getOrderDebt(order.id) : null, getPayMethods(shop.id), getOrderPays(order.id), getOrderRequests({ orderId: order.id }), getMe(), getOrderTasks(order.id), aiConfigured() ? getLimit("ai_messages") : 0, order.tx_id && access.owner ? getTxPlace(order.tx_id) : null]);
   const methods = pm ?? [];
   // Atasan: pemilik, atau peran Atasan yang bukan kasir transaksi ini (SQL 136).
   const boss = access.owner || (canShop(access, "acc") && order.cashier_id !== me.user?.id);
@@ -153,7 +160,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                   </div>
                 </div>
               )}
-              {order.tx_id && access.owner && <Link href="/keuangan" className="mt-3 inline-block font-semibold text-brand">Lihat di Keuangan →</Link>}
+              {txUrl && <Link href={txUrl} className="mt-3 inline-block font-semibold text-brand">Lihat di Keuangan →</Link>}
               {(boss || cashier) && !waiting && <ChangeOrder key={order.updated_at ?? order.total} id={order.id} items={order.items} extra={Number(order.extra_discount ?? 0)} pct={Number(order.discount_pct ?? 0)} pays={pays.map((p) => ({ method: p.method, amount: p.amount }))} methods={methods} boss={boss} done credit={!!debt} />}
             </section>
           )}

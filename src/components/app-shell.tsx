@@ -18,6 +18,7 @@ import { TierTag, TierTheme, TierWatcher } from "./tier-theme";
 import type { AppTier } from "@/lib/tier-theme";
 import { InstallPrompt } from "./install-prompt";
 import { NavProgress } from "./nav-progress";
+import { HashOpen } from "./hash-open";
 import { FormBusy } from "./form-busy";
 import { ConfirmHost } from "./confirm";
 import { ShiftBridge } from "./shift/bridge";
@@ -130,6 +131,7 @@ export function AppShell({
       {tierMark && <TierWatcher mark={tierMark} first={name === "Sahabat EClub" ? "" : name.trim().split(/\s+/)[0]} />}
       <Suspense fallback={null}>
         <NavProgress />
+        <HashOpen />
         <Toaster first={name === "Sahabat EClub" ? "" : name.trim().split(/\s+/)[0]} />
         <WelcomeTour auto={tour} lite={lite} name={name} />
         <AmalanReminderPopup />

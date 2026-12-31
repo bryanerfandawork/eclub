@@ -1,5 +1,4 @@
 import { Info } from "@/components/info";
-import { HashOpen } from "@/components/hash-open";
 import Link from "next/link";
 import { Award, BookOpen, CalendarDays, Clock, GraduationCap, Lock, MapPin, Newspaper, Sparkles, Users } from "lucide-react";
 import { Rail, railCard } from "@/components/rail";
@@ -198,7 +197,6 @@ export default async function LearnPage() {
 
         {courses.length > 0 && (
           <details id="peta" className="group scroll-mt-24 border-t border-line pt-8">
-            <HashOpen />
             <summary className="flex cursor-pointer list-none items-center gap-3">
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2 text-lg font-bold text-heading">

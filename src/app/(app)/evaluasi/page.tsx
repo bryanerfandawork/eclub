@@ -4,7 +4,6 @@ import { CheckCircle2, ChevronDown, Flame, Gem, Trophy } from "lucide-react";
 import { AskAi } from "@/components/ai/ask-ai";
 import { ProTeaser } from "@/components/ai/pro-teaser";
 import { RaporAiCard } from "@/components/ai/rapor-ai";
-import { HashOpen } from "@/components/hash-open";
 import { Info } from "@/components/info";
 import { DreamProgress } from "@/components/links/dream-progress";
 import { PageHeader } from "@/components/ui";
@@ -45,7 +44,6 @@ export default async function EvaluasiPage() {
 
   return (
     <>
-      <HashOpen />
       <PageHeader
         eyebrow="Rapor Mingguan · 1 menit"
         title="Evaluasi"
