@@ -5,6 +5,9 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.77.0 - 2026-12-31
+- Bisnisku > Stok dirombak (Ridha): kartu bergambar seperti Produk, dipisah "Ada yang habis" dan "Masih ada", ubah stok lewat lembar dengan − / + untuk semua ukuran sekaligus (`adjustStock` kini menerima banyak barang). Tanpa SQL.
+
 ## 0.74.0 - 2026-12-30
 - Layar Keuangan lebih mudah dibaca: pilih buku, lihat uang di tangan Anda, lalu perjalanan uang dari awal bulan sampai sekarang.
 - Cocokkan saldo: isi saldo di aplikasi bank, catatan langsung sama dengan saldo asli.

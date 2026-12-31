@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.74.0";
+export const APP_VERSION = "0.77.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,15 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.77.0",
+    date: "2026-12-31",
+    title: "Stok bergambar dan gampang diubah",
+    points: [
+      "Stok tampil bergambar seperti halaman Produk. Yang ada habisnya dipisah dari yang masih ada.",
+      "Ketuk barangnya, atur semua ukuran dengan tombol − dan +, lalu simpan sekali.",
+    ],
+  },
   {
     version: "0.74.0",
     date: "2026-12-30",
