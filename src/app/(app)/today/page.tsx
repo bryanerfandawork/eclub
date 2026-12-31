@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { HashOpen } from "@/components/hash-open";
 import { Part, Wait } from "@/components/part";
 import { SmartNudge } from "@/components/ai/smart-nudge";
 import { ShiftCard } from "@/components/shift/shift-card";
@@ -36,7 +35,6 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
-      <HashOpen />
       {/* Timer kerja yang sedang berjalan (SQL 076), supaya tidak lupa dijeda / diselesaikan. */}
       {running && <RunningBar r={running} back="/today" />}
       {/* Shift di bisnis (SQL 135): mulai / selesai kerja. */}

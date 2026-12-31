@@ -19,7 +19,6 @@ import { PassCard } from "@/components/finance/pass-card";
 import { StoryCard } from "@/components/finance/story-card";
 import { buildStory } from "@/lib/finance-story";
 import { txsSince } from "@/lib/finance-report";
-import { HashOpen } from "@/components/hash-open";
 import { TxRow } from "@/components/finance/tx-row";
 import { PageHeader } from "@/components/ui";
 import { Part } from "@/components/part";
@@ -291,7 +290,6 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <PageHeader eyebrow="Uang Anda" title="Keuangan" desc={<>Buku = uang siapa (Pribadi, usaha, keluarga). Kantong = uangnya disimpan di mana (tunai, bank, e-wallet).<br /><br />Pilih bukunya, lalu tekan Catat. Ketuk angka mana pun untuk melihat rinciannya.</>} />
-      <HashOpen />
 
       <MoneyApprovals items={pending.filter((p) => p.mine)} recent={recentMoney} />
 
@@ -470,7 +468,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
               <p className="flex items-center gap-1.5 text-xs font-semibold text-success">✓ Keuangan hari ini sudah dilaporkan{finToday.noTx ? " (tidak ada uang masuk atau keluar)" : finToday.count ? ` · ${finToday.count} catatan` : ""}</p>
             )}
             {/* 3. Ceritanya */}
-            <StoryCard noted={month === thisMonth ? notedTotal : 0} story={st} month={monthName(month)} current={month === thisMonth} kind={!book && w === "personal" ? "personal" : w === "business" ? "business" : "shared"} pass={passHere > 0 && canManage ? <PassCard left={passHere} book={book?.id ?? ""} wallet={w} canTransfer={!book && books.some((b) => b.kind === "business" && b.role !== "recorder")} cats={catList(w, "in", book?.kind, customCats).filter((c) => !["lewat", "saldo_awal", "modal", "pinjaman_masuk"].includes(c.key)).map((c) => ({ key: c.key, label: `${c.emoji} ${c.label}` }))} /> : undefined} />
+            <StoryCard book={book?.id} noted={month === thisMonth ? notedTotal : 0} story={st} month={monthName(month)} current={month === thisMonth} kind={!book && w === "personal" ? "personal" : w === "business" ? "business" : "shared"} pass={passHere > 0 && canManage ? <PassCard left={passHere} book={book?.id ?? ""} wallet={w} canTransfer={!book && books.some((b) => b.kind === "business" && b.role !== "recorder")} cats={catList(w, "in", book?.kind, customCats).filter((c) => !["lewat", "saldo_awal", "modal", "pinjaman_masuk"].includes(c.key)).map((c) => ({ key: c.key, label: `${c.emoji} ${c.label}` }))} /> : undefined} />
 
             {/* 4. Uang pribadi di usaha & uang usaha di pribadi: selalu berdampingan (Ridha, 24 Des 2026) */}
             {!book && <MixedMoney rows={mixed} />}
@@ -545,7 +543,8 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
                 </div>
               ) : (
                 <>
-                  {txList(mine.filter((t) => recentIds.has(t.id)))}
+                  {/* #riwayat-semua (dari Cocokkan saldo) tetap ada walau catatannya sedikit. */}
+                  <div id={mine.length > recentIds.size ? undefined : "riwayat-semua"} className="scroll-mt-24">{txList(mine.filter((t) => recentIds.has(t.id)))}</div>
                   {mine.length > recentIds.size && (
                     <details className="group mt-2">
                       <summary className="flex cursor-pointer list-none items-center justify-center gap-1 rounded-xl bg-paper py-3 text-sm font-semibold text-brand [&::-webkit-details-marker]:hidden">

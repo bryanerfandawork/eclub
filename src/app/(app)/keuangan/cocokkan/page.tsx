@@ -26,14 +26,18 @@ function twins(txs: Tx[]) {
 }
 
 /** Cocokkan saldo kantong dengan saldo asli (Ridha, 30 Des 2026). Semua paket. */
-export default async function CocokkanPage({ searchParams }: { searchParams: Promise<{ k?: string }> }) {
+export default async function CocokkanPage({ searchParams }: { searchParams: Promise<{ k?: string; b?: string }> }) {
   const sp = await searchParams;
   const [pockets, books, cats, acc] = await Promise.all([getPockets(), getBooks(), getCustomCats(), getAccount()]);
   const role = new Map(books.filter((b) => b.status === "active").map((b) => [b.id, b]));
   // Hanya kantong sendiri dan kantong buku yang saya kelola.
   const list = pockets.filter((p) => (p.book_id ? ["owner", "manager"].includes(role.get(p.book_id)?.role ?? "") : p.own !== false));
   const p = list.find((x) => x.id === sp.k);
-  const back = p ? `/keuangan${p.book_id ? `?b=${p.book_id}` : ""}` : "/keuangan";
+  // Dibuka dari satu buku (?b=): hanya kantong buku itu yang tampil, dan tombol kembali ke buku itu.
+  const inBook = list.filter((x) => sp.b && x.book_id === sp.b);
+  const shown = inBook.length ? inBook : list;
+  const from = p ? p.book_id : inBook.length ? sp.b : null;
+  const back = `/keuangan${from ? `?b=${from}` : ""}`;
   const head = (
     <>
       <Link href={back} className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-heading">
@@ -47,7 +51,7 @@ export default async function CocokkanPage({ searchParams }: { searchParams: Pro
       <>
         {head}
         <section className="card divide-y divide-line">
-          {list.map((x) => (
+          {shown.map((x) => (
             <Link key={x.id} href={`/keuangan/cocokkan?k=${x.id}`} className="flex items-center gap-3 p-4 hover:bg-paper">
               <PocketBadge type={x.type} provider={x.provider} size={32} />
               <span className="min-w-0 flex-1">

@@ -11,7 +11,7 @@ const NODES = [
   { e: "🏭", t: "Produksi", d: "tugas di Aktivitas", href: "/bisnis/produksi" },
   { e: "📦", t: "Stok", d: "bertambah otomatis", href: "/bisnis/stok" },
   { e: "🛒", t: "Jual", d: "Kasir & Etalase", href: "/bisnis/kasir" },
-  { e: "💰", t: "Keuangan", d: "banyak buku", href: "/keuangan" },
+  { e: "💰", t: "Keuangan", d: "banyak buku", href: "/keuangan?w=business" },
   { e: "👥", t: "Gaji & biaya", d: "slip otomatis", href: "/bisnis/gaji" },
   { e: "📊", t: "Laba & pajak", d: "omzet, HPP, laba", href: "/bisnis/laporan" },
   { e: "🤲", t: "Bagi laba", d: "berbagi, darurat, harian", href: "/bisnis/laporan#bagi-laba" },

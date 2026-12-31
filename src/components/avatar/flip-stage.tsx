@@ -62,7 +62,7 @@ export function FlipStage({ front, back }: { front: ReactNode; back: ReactNode }
   };
   return (
     <FlipCtx.Provider value={{ flip, flipped }}>
-      <div ref={box} id="karakter" className="flip-wrap scroll-mt-24">
+      <div ref={box} id="karakter" data-hash-self className="flip-wrap scroll-mt-24">
         <div
           className={`flip-inner touch-pan-y ${flipped ? "flipped" : ""} ${hint && !flipped ? "flip-hint" : ""}`}
           style={{ height: h }}

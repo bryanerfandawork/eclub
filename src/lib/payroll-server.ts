@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 import type { PayRun, PaySlip, PayStaff, PaySuggest } from "./payroll";
@@ -58,12 +59,12 @@ export async function getKasbon(shopId: string): Promise<Map<string, number>> {
 }
 
 /** Buku tempat uang bisnis ini dicatat, bila saya pemilik/pengelolanya. null = tidak ada atau SQL 132 belum dijalankan. */
-export async function getShopDebtBook(shopId: string): Promise<string | null> {
+export const getShopDebtBook = cache(async (shopId: string): Promise<string | null> => {
   if (isDemoMode) return "bk1";
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("shop_debt_book", { p_shop: shopId });
   return error ? null : ((data as string | null) ?? null);
-}
+});
 
 /** Slip gaji milik saya (sebagai karyawan), hanya yang sudah dibayar (aturan database). */
 export async function getMySlips(userId: string): Promise<(PaySlip & { shop_name: string; period: string })[]> {
