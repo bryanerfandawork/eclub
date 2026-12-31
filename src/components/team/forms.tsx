@@ -305,7 +305,7 @@ const BASE_CHOICES = [
  * Dipakai di menu Aktivitas dan di Keuangan › Project, hasilnya sama persis.
  * `kind` diisi = jenisnya dikunci (mis. "project" dari Keuangan). `acts` = SQL 038 sudah jalan.
  */
-export function CreateWorkspaceForm({ dreams, kind: fixed, acts = true, plus = true, freeLimit = 1, islam = false }: { /** Sudah memilih Islam: Pengajian. Selain itu: Kegiatan ibadah. */ islam?: boolean; dreams: Opt[]; kind?: "company" | "project"; acts?: boolean; /** false = akun gratis: hanya Project. */ plus?: boolean; freeLimit?: number }) {
+export function CreateWorkspaceForm({ dreams, kind: fixed, acts = true, plus = true, freeLimit = 1, islam = false, dreamId }: { /** Mimpi yang sudah terpilih. */ dreamId?: string; /** Sudah memilih Islam: Pengajian. Selain itu: Kegiatan ibadah. */ islam?: boolean; dreams: Opt[]; kind?: "company" | "project"; acts?: boolean; /** false = akun gratis: hanya Project. */ plus?: boolean; freeLimit?: number }) {
   const [state, action] = useActionState<FormState, FormData>(safe(createWorkspace), undefined);
   const [type, setType] = useState<string>(fixed ?? (plus ? "company" : "project"));
   const [locked, setLocked] = useState<string | null>(null);
@@ -418,7 +418,7 @@ export function CreateWorkspaceForm({ dreams, kind: fixed, acts = true, plus = t
           </div>
         </fieldset>
       ) : (
-        <DreamSelect dreams={dreams} question={kind === "company" ? undefined : "Aktivitas ini mendukung mimpi apa?"} />
+        <DreamSelect dreams={dreams} value={dreamId} question={kind === "company" ? undefined : "Aktivitas ini mendukung mimpi apa?"} />
       )}
       <SubmitButton className="btn-primary w-full">Buat {label}</SubmitButton>
       <FormMessage state={state} />

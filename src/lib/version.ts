@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.84.1";
+export const APP_VERSION = "0.85.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,16 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.85.0",
+    date: "2026-12-31",
+    title: "Action Plan: target dan cara menjalaninya",
+    points: [
+      "Tantangan & Kebiasaan, Aktivitas, Acara, dan Ikhtiar Langit sekarang ada di Menu bagian Action Plan, bersama Target. Tombol di Hari ini dan menu bawah tetap.",
+      "Di halaman Target ada bagian baru: Cara menjalaninya. Terlihat apa yang sudah berjalan untuk mimpi Anda, dan yang belum bisa langsung dimulai.",
+      "Halaman mimpi juga menampilkan acara yang tersambung ke mimpi itu.",
+    ],
+  },
   {
     version: "0.84.1",
     date: "2026-12-31",

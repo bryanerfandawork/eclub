@@ -23,7 +23,7 @@ const wibTime = (iso: string) => new Date(iso).toLocaleString("id-ID", { weekday
 
 const isId = (v?: string) => !!v && /^[0-9a-f-]{36}$/.test(v);
 
-export default async function AgendaPage({ searchParams }: { searchParams: Promise<{ baru?: string; ws?: string; task?: string; lalu?: string }> }) {
+export default async function AgendaPage({ searchParams }: { searchParams: Promise<{ baru?: string; ws?: string; task?: string; lalu?: string; mimpi?: string }> }) {
   const sp = await searchParams;
   const today = todayJakarta();
   const now = Date.now();
@@ -38,6 +38,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
   // Isian awal: dari tugas aktivitas ("Jadikan acara") atau dari halaman aktivitas.
   const init: AgendaInit = {};
   if (isId(sp.ws)) init.workspace_id = sp.ws;
+  if (dreams.some((d) => d.id === sp.mimpi && d.status === "active")) init.dream_id = sp.mimpi;
   if (isId(sp.ws) && isId(sp.task)) {
     const t = await getTask(sp.ws!, sp.task!);
     if (t) {

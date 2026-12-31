@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { stopTarget } from "@/app/actions/target";
 import { HashOpen } from "@/components/hash-open";
+import { ActionPlan } from "@/components/links/action-plan";
 import { Info } from "@/components/info";
 import { PageHeader } from "@/components/ui";
 import { TargetRow } from "@/components/today/target-bar";
@@ -54,7 +55,7 @@ async function getProfitPerDay(): Promise<number | null> {
   return Math.round(rows.reduce((s, r) => s + (!isFlow(r.category) ? 0 : r.kind === "in" ? Number(r.amount) : r.category === "cicilan" ? 0 : -Number(r.amount)), 0) / 30);
 }
 
-export default async function TargetPage({ searchParams }: { searchParams: Promise<{ ubah?: string; jenis?: string; nama?: string; nominal?: string; mimpi?: string }> }) {
+export default async function TargetPage({ searchParams }: { searchParams: Promise<{ ubah?: string; jenis?: string; nama?: string; nominal?: string; mimpi?: string; cara?: string }> }) {
   const [sp, dreams, { list, ready }, now, places, autoLimit, limit, acc, products, profitPerDay, books, custom, biz] = await Promise.all([
     searchParams,
     getDreams(),
@@ -93,7 +94,7 @@ export default async function TargetPage({ searchParams }: { searchParams: Promi
   return (
     <>
       <HashOpen />
-      <PageHeader eyebrow="Dari mimpi ke angka harian" title="Target" desc="Ubah mimpi jadi angka kecil: jual berapa per hari, atau uang masuk berapa per bulan. Progresnya terisi sendiri dari Kasir dan catatan Keuangan, dan tampil di Hari ini." />
+      <PageHeader eyebrow="Action Plan · dari mimpi ke angka harian" title="Target" desc="Ubah mimpi jadi angka kecil: jual berapa per hari, atau uang masuk berapa per bulan. Progresnya terisi sendiri dari Kasir dan catatan Keuangan, dan tampil di Hari ini." />
 
       {!ready && !isDemoMode && <p className="mb-4 rounded-xl border border-gold/50 bg-gold-soft/60 p-3 text-xs text-heading">Target baru bisa disimpan setelah admin menjalankan SQL 162.</p>}
 
@@ -126,6 +127,12 @@ export default async function TargetPage({ searchParams }: { searchParams: Promi
             );
           })}
         </section>
+      )}
+
+      {list.length > 0 && (
+        <Suspense fallback={<div className="card mb-5 h-72 animate-pulse" />}>
+          <ActionPlan dreams={active.filter((d) => list.some((t) => t.dream_id === d.id)).map((d) => ({ id: d.id, title: d.title }))} pick={sp.cara} />
+        </Suspense>
       )}
 
       <details open={openForm} className="group mb-5">

@@ -26,8 +26,10 @@ import { assistantConfig } from "@/lib/assistant-config";
 
 export const metadata = { title: "Aktivitas" };
 
-export default async function TeamPage() {
-  const [state, list, invites, notices, allow, dreams, acts, settings, papan, faith] = await Promise.all([getTeamState(), getMyWorkspaces(), getMyInvites(), getNotices(50), getCreateAllowance(), getDreams(), activitiesReady(), getSettings(), getMyNotices(), getFaith()]);
+export default async function TeamPage({ searchParams }: { searchParams: Promise<{ mimpi?: string }> }) {
+  const [state, list, invites, notices, allow, dreams, acts, settings, papan, faith, sp] = await Promise.all([getTeamState(), getMyWorkspaces(), getMyInvites(), getNotices(50), getCreateAllowance(), getDreams(), activitiesReady(), getSettings(), getMyNotices(), getFaith(), searchParams]);
+  // Datang dari Target: formulir terbuka dan mimpinya sudah terpilih.
+  const fromDream = dreams.find((d) => d.id === sp.mimpi && d.status === "active")?.id;
   const workIdeas = assistantConfig(settings).workIdeas;
   const plus = allow.plus;
   const canCreate = plus || allow.freeLeft > 0;
@@ -142,8 +144,8 @@ export default async function TeamPage() {
           </section>
 
           {/* Buat aktivitas baru: dilipat bila sudah punya aktivitas, supaya daftar yang dipakai tiap hari ada di atas (13 Des 2026, Ridha). */}
-          <details className="group space-y-5" open={active.length === 0 || undefined}>
-            <summary className="flex cursor-pointer list-none items-center justify-center gap-2 rounded-2xl border border-dashed border-gold bg-gold-soft/40 px-4 py-3 text-sm font-semibold text-brand hover:bg-gold-soft">
+          <details className="group space-y-5" open={active.length === 0 || !!fromDream || undefined}>
+            <summary id="baru" className="scroll-mt-24 flex cursor-pointer list-none items-center justify-center gap-2 rounded-2xl border border-dashed border-gold bg-gold-soft/40 px-4 py-3 text-sm font-semibold text-brand hover:bg-gold-soft">
               <span className="group-open:hidden">＋ Buat aktivitas baru</span>
               <span className="hidden group-open:inline">Tutup</span>
             </summary>
@@ -151,7 +153,7 @@ export default async function TeamPage() {
           <section className="card p-5 lg:p-6">
             <h2 className="flex items-center gap-2 font-bold text-heading">
               <span className="text-lg">💼</span> Aktivitas sendiri <span className="rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success">Gratis</span><Info>Untuk yang Anda jalani sendiri. Cukup nama dan mimpi, lalu pilih saat menulis rencana di Hari ini.</Info></h2>
-            <AddWork existing={active.map((w) => w.name)} dreams={dreams.filter((d) => d.status === "active").map((d) => ({ id: d.id, title: d.title }))} ideas={workIdeas} />
+            <AddWork existing={active.map((w) => w.name)} dreams={dreams.filter((d) => d.status === "active").map((d) => ({ id: d.id, title: d.title }))} ideas={workIdeas} dreamId={fromDream} />
           </section>
 
           <section className="card p-5 lg:p-6">
@@ -160,7 +162,7 @@ export default async function TeamPage() {
             </h2>
             {canCreate ? (
               <div className="mt-3">
-                <CreateWorkspaceForm dreams={dreams.filter((d) => d.status === "active").map((d) => ({ id: d.id, name: d.title }))} islam={faith === "islam"} acts={acts} plus={plus} freeLimit={allow.freeLimit} />
+                <CreateWorkspaceForm dreams={dreams.filter((d) => d.status === "active").map((d) => ({ id: d.id, name: d.title }))} islam={faith === "islam"} acts={acts} plus={plus} freeLimit={allow.freeLimit} dreamId={fromDream} />
               </div>
             ) : (
               <div className="mt-2 text-sm text-muted">
