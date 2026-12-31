@@ -1004,4 +1004,4 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 ## Data pelanggan cukup dibetulkan sekali (31 Des 2026, v0.76.0, SQL 159_betulkan_pembeli)
 - `shop_orders` menyimpan salinan `buyer_name` / `buyer_wa`. Mengubah `shop_customers` menjalankan trigger `shop_customer_sync` (pesanan yang masih memakai isi lama), lalu `shop_order_buyer_sync` (piutang `fin_book_debts`).
 - Betulkan dari pesanan = `shop_order_buyer_fix` (`BuyerFix`), dari Pelanggan = `shop_customer_fix`. `{dup}` = nomor milik pelanggan lain, layar bertanya dulu sebelum digabung. Isi lama disimpan di `shop_orders.buyer_log`, hanya ditulis trigger. Tidak perlu ACC karena uang, stok, dan isi pesanan tidak berubah.
-- Tugas dari pesanan: `shop_order_task_edit` (judul, poin), `shop_order_task_counts` (daftar Pesanan; null = SQL belum jalan). Next SQL = 160 (158 dipakai pekerjaan lain).
+- Tugas dari pesanan: `shop_order_task_edit` (judul, poin), `shop_order_task_counts` (daftar Pesanan; null = SQL belum jalan). Next SQL = 162 (158, 160, 161 dipakai pekerjaan lain).

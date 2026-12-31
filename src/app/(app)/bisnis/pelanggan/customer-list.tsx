@@ -118,7 +118,7 @@ function CustomerSheet({ c, onClose }: { c: ShopCustomer | null; onClose: () => 
     const send = (merge: boolean) => fixCustomer(c.id, { ...x, merge }).catch(() => ({ error: "Koneksi terputus. Coba lagi." }) as Awaited<ReturnType<typeof fixCustomer>>);
     let r = await send(false);
     if (r.dup) {
-      const yes = await askConfirm(`Nomor ini sudah tersimpan atas nama ${r.dup.name}. Gabungkan? Riwayat belanja keduanya jadi satu, dengan nama ${x.name}, dan tidak bisa dipisah lagi.`, "Gabungkan");
+      const yes = await askConfirm(`Nomor ini sudah tersimpan atas nama ${r.dup.name}. Gabungkan? Riwayat belanja keduanya jadi satu, dengan nama ${x.name}, dan tidak bisa dipisah lagi.`, "Gabungkan", "info");
       if (!yes) return setBusy(false);
       r = await send(true);
     }

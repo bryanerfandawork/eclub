@@ -41,7 +41,7 @@ function Sheet({ order, onClose, onSaved }: { order: P; onClose: () => void; onS
     const send = (merge: boolean) => fixBuyer(order.id, { name, wa, all, merge }).catch(() => ({ error: "Koneksi terputus. Coba lagi." }) as Awaited<ReturnType<typeof fixBuyer>>);
     let r = await send(false);
     if (r.dup) {
-      const yes = await askConfirm(`Nomor ini sudah tersimpan atas nama ${r.dup.name}. Gabungkan? Riwayat belanja keduanya jadi satu, dengan nama ${name.trim()}, dan tidak bisa dipisah lagi.`, "Gabungkan");
+      const yes = await askConfirm(`Nomor ini sudah tersimpan atas nama ${r.dup.name}. Gabungkan? Riwayat belanja keduanya jadi satu, dengan nama ${name.trim()}, dan tidak bisa dipisah lagi.`, "Gabungkan", "info");
       if (!yes) return setBusy(false);
       r = await send(true);
     }
