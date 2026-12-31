@@ -594,7 +594,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "stok", section: "bisnis", title: "Stok, belanja stok & hitung ulang", plan: "plus", href: "/bisnis/stok",
     summary: "Sisa barang dan nilai modalnya selalu terlihat. Berkurang sendiri saat terjual.",
-    steps: ["Buka Bisnisku › Stok. Di atas ada nilai stok dan jumlah barang yang menipis.", "Beli barang atau bahan: tekan Belanja stok. Stok bertambah, modal rata-rata diperbarui, dan pengeluarannya tercatat di Keuangan. Belum dibayar? Pilih Bayar nanti.", "Isi Ingatkan bila sisa di produknya. Yang menipis muncul di Segera belanja stok.", "Hasil hitung di rak berbeda? Tekan Sesuaikan, lalu isi jumlah yang benar.", "Lihat Riwayat stok untuk tahu kapan barang dibeli, terjual, atau disesuaikan."],
+    steps: ["Buka Bisnisku › Stok. Barang tampil bergambar, dan yang ada habisnya dipisah di atas. Ketuk Habis atau Masih ada untuk menyaring.", "Beli barang atau bahan: tekan Belanja stok. Stok bertambah, modal rata-rata diperbarui, dan pengeluarannya tercatat di Keuangan. Belum dibayar? Pilih Bayar nanti.", "Isi Ingatkan bila sisa di produknya supaya ditandai Menipis.", "Hasil hitung di rak berbeda? Ketuk barangnya, atur dengan tombol − dan + atau ketik angkanya, lalu Simpan. Semua ukuran sekaligus.", "Buka Riwayat stok untuk tahu kapan barang dibeli, terjual, atau disesuaikan."],
     tip: "Produk yang punya ukuran dihitung per ukuran. Paket hemat tidak punya stok sendiri, jumlahnya mengikuti isinya.",
     kw: "stok barang gudang opname hitung ulang sesuaikan menipis habis belanja kulakan modal rata-rata riwayat inventori",
   },

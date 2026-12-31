@@ -146,28 +146,32 @@ export async function buyStock(input: BuyInput): Promise<{ error?: string; messa
   return { message: r.tx ? "Stok bertambah ✓ Uang keluarnya sudah tercatat di Keuangan." : "Stok bertambah ✓" };
 }
 
-/** Sesuaikan stok (hitung ulang / rusak / hilang). Tidak mengubah uang. */
+/** Sesuaikan stok (hitung ulang / rusak / hilang), bisa banyak ukuran sekaligus. Tidak mengubah uang. */
 export async function adjustStock(_: FormState, f: FormData): Promise<FormState> {
   if (isDemoMode) return { error: DEMO };
-  const id = String(f.get("id") ?? "");
-  const real = Number(String(f.get("real") ?? "").replace(",", "."));
-  if (!id || !Number.isFinite(real) || real < 0) return { error: "Isi jumlah stok yang benar." };
+  const rows = [...f.entries()].filter(([k]) => k.startsWith("real:")).map(([k, v]) => ({ id: k.slice(5), real: Number(String(v).replace(",", ".")) }));
+  if (!rows.length || rows.some((r) => !Number.isFinite(r.real) || r.real < 0)) return { error: "Isi jumlah stok yang benar." };
   const ctx = await work("stok");
   if (!ctx?.shop) return { error: "Stok khusus pemilik Plus atau operator stok." };
-  const p = ctx.products.find((x) => x.id === id);
-  if (!p) return { error: "Produk tidak ditemukan." };
-  const diff = Math.round((real - Number(p.stock ?? 0)) * 100) / 100;
-  if (diff === 0 && p.track_stock) return { message: "Stok sudah sesuai ✓" };
+  const items: { id: string; qty: number }[] = [];
+  const watch: string[] = [];
+  for (const r of rows) {
+    const p = ctx.products.find((x) => x.id === r.id);
+    if (!p) return { error: "Produk tidak ditemukan." };
+    const diff = Math.round((r.real - Number(p.stock ?? 0)) * 100) / 100;
+    if (diff !== 0) items.push({ id: r.id, qty: diff });
+    else if (!p.track_stock) watch.push(r.id);
+  }
+  if (!items.length && !watch.length) return { message: "Stok sudah sesuai ✓" };
   const supabase = await createClient();
   const note = String(f.get("note") ?? "").trim().slice(0, 200) || "Hitung ulang stok";
-  if (diff === 0) {
-    await supabase.from("shop_products").update({ track_stock: true }).eq("id", id);
-  } else {
-    const { error } = await supabase.rpc("shop_stock_in", { p_shop: ctx.shop.id, p_items: [{ id, qty: diff }], p_kind: "adjust", p_note: note });
+  if (watch.length) await supabase.from("shop_products").update({ track_stock: true }).in("id", watch);
+  if (items.length) {
+    const { error } = await supabase.rpc("shop_stock_in", { p_shop: ctx.shop.id, p_items: items, p_kind: "adjust", p_note: note });
     if (error) return { error: missing(error.message) ? NOT_READY : error.message.replace(/^.*?: /, "") };
   }
   refresh();
-  return { message: "Stok disesuaikan ✓" };
+  return { message: "Stok disimpan ✓" };
 }
 
 /** Pelanggan baru. Mengubah yang sudah ada lewat fixCustomer. */
