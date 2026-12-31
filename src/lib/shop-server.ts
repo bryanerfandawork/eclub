@@ -67,6 +67,15 @@ export const getMyShop = cache(async (): Promise<{ ready: boolean; shop: Shop | 
   return { ready: true, shop: toShop(data), products: items, catalog, access: { owner: ref.mine, perms: ref.roles }, shops: list };
 });
 
+/** Kartu produk dari beberapa bisnis sekaligus, urut seperti ids. */
+export async function getCatalogs(ids: string[]): Promise<ShopProduct[]> {
+  if (isDemoMode || !ids.length) return [];
+  const supabase = await createClient();
+  const { data } = await supabase.from("shop_products").select("*").in("shop_id", ids).order("sort").order("created_at").limit(1000);
+  const rows = (data ?? []) as (Record<string, unknown> & { shop_id: string })[];
+  return ids.flatMap((id) => groupProducts(rows.filter((r) => r.shop_id === id).map(toProduct)).catalog);
+}
+
 /** Boleh melakukan perm di bisnis yang sedang dibuka? Pemilik selalu (cek Plus terpisah). */
 export const canShop = (a: ShopAccess, perm: ShopPerm) => a.owner || a.perms.includes(perm);
 

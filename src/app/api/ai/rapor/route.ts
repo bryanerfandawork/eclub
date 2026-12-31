@@ -67,7 +67,7 @@ async function weekData(supabase: Awaited<ReturnType<typeof createClient>>) {
     `Rencana belum selesai (${open.length}): ${open.slice(0, 15).join("; ") || "-"}`,
     `Centang kebiasaan: ${(habits.data ?? []).length}x dalam 7 hari.`,
     `Tantangan (usaha harian): ${week.map((w) => `${w.title} ${w.done}/${w.days} hari terjadwal minggu ini, total ${w.total}/${w.goal}`).join("; ") || "-"}`,
-    `Target: ${targets.map((n) => `${n.t.product} ${n.pct}% (${n.t.kind === "sell" ? "hari ini" : "bulan ini"}, ${n.got} dari ${n.goal})`).join("; ") || "-"}`,
+    `Target: ${targets.map((n) => `${n.t.product} ${n.pct}% (${n.t.kind === "sell" ? "hari ini" : "bulan ini"}, ${n.got} dari ${n.goal}${n.managed ? "; usaha ini hanya dikelola, hasilnya BUKAN uang pengguna" : ""})`).join("; ") || "-"}`,
     `Fokus mingguan yang dipilih: ${reviews.slice(0, 2).map((r) => `${r.focus} (mulai ${r.week})`).join("; ") || "-"}`,
     `Jurnal syukur: ${(gr.data ?? []).length} hari. ${((gr.data ?? []) as { items: string[] }[]).flatMap((g) => g.items).slice(0, 8).join("; ")}`,
     `Uang pribadi minggu ini: masuk Rp${t.filter((x) => x.kind === "in").reduce((n, x) => n + Number(x.amount), 0)}, keluar Rp${out.reduce((n, x) => n + Number(x.amount), 0)}. Per kategori: ${[...byCat.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${k} Rp${v}`).join(", ") || "-"}`,

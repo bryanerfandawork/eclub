@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.84.0";
+export const APP_VERSION = "0.84.1";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,16 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.84.1",
+    date: "2026-12-31",
+    title: "Saran target hanya dari usaha milik sendiri",
+    points: [
+      "Saran di Target hanya memakai usaha milik Anda. Produk dari usaha yang hanya Anda kelola tidak disarankan lagi, karena hasilnya bukan uang Anda.",
+      "Punya lebih dari satu usaha? Produk dari semua usaha milik Anda sekarang bisa dipilih.",
+      "Saran fokus mingguan dan saran AI juga tidak lagi memakai hasil usaha yang hanya dikelola.",
+    ],
+  },
   {
     version: "0.84.0",
     date: "2026-12-31",

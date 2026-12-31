@@ -236,7 +236,7 @@ function TargetPlanner({
 
         <section className="card p-5 lg:p-6">
           <p className="eyebrow">Langkah 2</p>
-          <h2 className="mt-1 font-bold text-heading">Produk apa yang Anda jual?<Info>Isi modal (HPP) agar hasilnya akurat. Belum tahu HPP? Hitung di Kalkulator HPP.</Info></h2>
+          <h2 className="mt-1 font-bold text-heading">Produk apa yang Anda jual?<Info>Isi modal (HPP) agar hasilnya akurat. Belum tahu HPP? Hitung di Kalkulator HPP. Yang muncul hanya produk dari usaha milik Anda. Ada usaha yang hanya Anda kelola tetapi masih muncul? Buka Bisnisku, Bisnis terhubung, lalu nyalakan &quot;Saya hanya mengelola&quot;.</Info></h2>
           <div className="mt-4 space-y-2">
             <div className="hidden grid-cols-[1fr_120px_120px_36px] gap-2 px-1 text-[11px] font-semibold text-muted sm:grid">
               <span>Produk</span>
