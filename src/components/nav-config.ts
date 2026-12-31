@@ -12,7 +12,7 @@ import {
   Crosshair,
   Target,
   FolderKanban,
-  Coins,
+  ClipboardCheck,
   PieChart,
   Gem,
   Gift,
@@ -100,8 +100,8 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
     section: "2 · Kondisi Saat Ini",
     items: [
       { label: "Cek Posisi", href: "/posisi", icon: Compass },
-      { label: "Peta Income", href: "/income", icon: TrendingUp },
       { label: "Keuangan", href: "/keuangan", icon: Wallet },
+      { label: "Peta Income", href: "/income", icon: TrendingUp },
       { label: "Kekayaan Bersih", href: "/keuangan/kekayaan", icon: Landmark },
       { label: "Tagihan & Piutang", href: "/keuangan/tagihan", icon: Receipt },
     ],
@@ -121,8 +121,7 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
   {
     section: "4 · Action Plan",
     items: [
-      { label: "Rencana Income", href: "/rencana", icon: Coins },
-      { label: "Target Jualan", href: "/target", icon: Crosshair },
+      { label: "Target", href: "/target", icon: Crosshair },
     ],
   },
   {
@@ -130,7 +129,7 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
     items: [
       { label: "Jurnal Syukur", href: "/kebiasaan", icon: HandHeart },
       { label: "Diary", href: "/diary", icon: BookHeart },
-      { label: "Evaluasi Berkala", href: "/evaluasi", icon: Route },
+      { label: "Evaluasi", href: "/evaluasi", icon: ClipboardCheck },
     ],
   },
   {
@@ -231,6 +230,8 @@ export const liteSidebarNav: { section: string; items: LiteItem[] }[] = [
       { label: "Ikhtiar Langit", href: "/amalan", icon: MoonStar },
       { label: "Mimpi Saya", href: "/goals", icon: Gem },
       { label: "Keuangan", href: "/keuangan", icon: Wallet },
+      { label: "Target", href: "/target", icon: Crosshair },
+      { label: "Evaluasi", href: "/evaluasi", icon: ClipboardCheck },
       { label: "Diary", href: "/diary", icon: BookHeart },
       { label: "Aktivitas", href: "/tim/linimasa", icon: FolderKanban },
       { label: "Cek Posisi", href: "/posisi", icon: Compass },

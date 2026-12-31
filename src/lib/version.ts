@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.81.0";
+export const APP_VERSION = "0.83.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -21,12 +21,58 @@ export type Release = { version: string; date: string; title: string; points: st
 
 export const RELEASES: Release[] = [
   {
+    version: "0.83.0",
+    date: "2026-12-31",
+    title: "Suapi Tumbu, dan laporan terisi dari kegiatanmu",
+    points: [
+      "Makanan Tumbu sekarang kamu yang menyuapkan. Laporan yang terisi menyiapkan makanannya, lalu ketuk Suapi di Taman. Makanan menunggu sampai 2 hari.",
+      "Tumbu tumbuh pelan: 1 suapan = 1 gizi, paling banyak 4 sehari. Ukuran semua Tumbu dihitung ulang dengan aturan ini. Poin, koleksi, dan lencana tetap.",
+      "Tugas ikut terisi dari ACC, tugas tim, jualan, stok, dan produksi. Kebiasaan ikut terisi dari tantangan dan ibadah di Ikhtiar Langit.",
+      "Hari tanpa uang masuk atau keluar bisa dilaporkan dengan satu ketukan dari tombol Uang.",
+      "Poin di Papan Juara sekarang memakai hitungan yang sama dengan poin di Taman.",
+      "SQL 166_suapi_tumbu (pemilik aplikasi).",
+    ],
+  },
+  {
+    version: "0.82.0",
+    date: "2026-12-31",
+    title: "Catat uang selalu terbaca di Taman",
+    points: [
+      "Mencatat uang hari ini langsung terbaca di Taman dan Hari ini, walau tanggal belanjanya kemarin.",
+      "Menyisihkan tabungan mimpi dan mencocokkan saldo juga dihitung sudah mengurus uang hari ini.",
+      "SQL 165_catat_uang_terbaca (pemilik aplikasi).",
+    ],
+  },
+  {
     version: "0.81.0",
     date: "2026-12-31",
     title: "Bukti tugas disimpan lebih lama",
     points: [
       "Bukti tugas yang diarsip sekarang disimpan 30 hari (dulu 7 hari). Nota keuangan tetap 6 bulan.",
       "Pengingat sebelum dihapus dikirim 7 hari dan 1 hari sebelumnya.",
+    ],
+  },
+  {
+    version: "0.80.0",
+    date: "2026-12-31",
+    title: "Satu kartu untuk satu kali produksi",
+    points: [
+      "Sekali mulai produksi bisa berisi beberapa barang. Jadinya satu kartu: judul, lalu nama barang dan jumlahnya.",
+      "Kartu yang sedang dibuat ada paling atas. Isi jumlah yang jadi, tekan satu tombol, stok semuanya bertambah.",
+      "Bahan yang dibutuhkan dijumlahkan untuk semua barang, jadi yang kurang langsung terlihat.",
+      "SQL 163_produksi_satu_kartu (pemilik aplikasi).",
+    ],
+  },
+  {
+    version: "0.79.0",
+    date: "2026-12-31",
+    title: "Peta Income, Target, dan Evaluasi jadi satu alur",
+    points: [
+      "Peta Income pindah ke Keuangan dan terisi sendiri dari catatan uang Anda. Tidak perlu mengetik penghasilan dua kali.",
+      "Rencana Income dan Target Jualan jadi satu menu: Target. Pilih jual berapa per hari, atau uang masuk berapa per bulan. Progresnya terisi dari Kasir dan catatan Keuangan.",
+      "Kekurangan untuk mimpi di Peta Income bisa langsung dijadikan target dengan satu ketukan.",
+      "Setiap Minggu, Rapor Mingguan muncul di Hari ini dengan angka yang sudah terisi. Pilih satu fokus, lalu fokus itu menemani Anda setiap hari.",
+      "Semua ini juga ada di paket Gratis: 1 target, peta bulan ini, dan 1 fokus. Plus: beberapa target, perbandingan bulan lalu, dan perkembangan 6 bulan. Pro AI: saran AI langsung jadi fokus.",
     ],
   },
   {

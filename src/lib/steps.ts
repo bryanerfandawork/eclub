@@ -70,7 +70,7 @@ export const LATER: LaterGroup[] = [
     why: "Titik awal yang jujur membuat jarak ke mimpi bisa dihitung.",
     items: [
       { key: "finance", label: "Catat uang masuk & keluar", href: "/keuangan", min: 1, why: "Cukup ketik, misal: beli bensin 30rb." },
-      { key: "income", label: "Kesibukan, penghasilan & pengeluaran", href: "/income#kondisi", min: 4, why: "Dasar rekomendasi ide income untuk Anda." },
+      { key: "income", label: "Peta Income: uang datang dari mana", href: "/income", min: 2, why: "Terisi sendiri dari catatan Keuangan." },
     ],
   },
   {
@@ -87,11 +87,10 @@ export const LATER: LaterGroup[] = [
   },
   {
     key: "income",
-    title: "Rencana income",
-    why: "Mimpi diterjemahkan jadi rencana penghasilan.",
+    title: "Target",
+    why: "Mimpi diterjemahkan jadi angka kecil yang bisa dikejar.",
     items: [
-      { key: "plan", label: "Tentukan rencana income", href: "/rencana", min: 4, why: "Dari mana uang untuk mimpi akan datang." },
-      { key: "target", label: "Pecah mimpi jadi target jualan", href: "/target", min: 3, why: "Berapa yang perlu dijual setiap hari." },
+      { key: "target", label: "Buat satu target dari mimpi", href: "/target", min: 2, why: "Jualan per hari atau uang masuk per bulan. Progresnya terisi sendiri." },
       { key: "rekap", label: "Rekap & rekomendasi untuk Anda", href: "/rekap", min: 2, why: "Semua isian dalam satu halaman + saran kelas." },
     ],
   },

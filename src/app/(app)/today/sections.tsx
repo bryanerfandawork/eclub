@@ -28,8 +28,6 @@ import { MissionCard } from "@/components/game/mission-card";
 import { GoldInvite, type Invite } from "@/components/game/gold-invite";
 import { myShare, refUrl, SITE } from "@/lib/share";
 import { weekdayMon } from "@/lib/game";
-import { TargetBar } from "@/components/today/target-bar";
-import { getTargetToday } from "@/lib/target-server";
 import { ChallengeCard } from "@/components/challenge/today-card";
 import { RewardRow } from "@/components/game/reward-row";
 import { steadyHabits } from "@/lib/challenge";
@@ -86,7 +84,7 @@ import { NeedsAction } from "@/components/team/needs-action";
 import { TaskRow } from "@/components/team/task-row";
 import { getMyRunning } from "@/lib/worktime-server";
 import { getJourney, isSetupDone } from "@/lib/steps-server";
-import { getLastReview, getNextLesson } from "@/lib/overview-server";
+import { getNextLesson } from "@/lib/overview-server";
 import { getEvents } from "@/lib/schedule";
 import { dayOf, getMyAgenda } from "@/lib/agenda";
 import { AgendaRow } from "@/components/agenda/agenda-row";
@@ -192,11 +190,12 @@ export async function Comeback() {
 
 /** Isi 4 tombol harian di kartu "Ada kabar apa". Kartunya sendiri sudah bisa dipakai sebelum ini selesai. */
 export async function getDayState(): Promise<DayState & { hasHabits: boolean }> {
-  const [w, h, fin, syukur] = await Promise.all([getWork(), getHabitDay(), getFinToday(), getSyukurToday()]);
+  // Tidak ada rencana atau kebiasaan yang terdaftar, tetapi ada aktivitasnya (ACC, jualan, dzikir): tetap dihitung sudah (Ridha, 31 Des 2026).
+  const [w, h, fin, syukur, { feed }] = await Promise.all([getWork(), getHabitDay(), getFinToday(), getSyukurToday(), getConsistency()]);
   return {
     uang: { done: fin.reported },
-    tugas: { done: w.total > 0 && w.doneAll >= w.total, note: w.total > 0 ? `${w.doneAll}/${w.total}` : undefined },
-    kebiasaan: { done: h.habits.length > 0 && h.habitDone >= h.habits.length, note: h.habits.length > 0 ? `${h.habitDone}/${h.habits.length}` : undefined },
+    tugas: { done: w.total > 0 ? w.doneAll >= w.total : !!feed?.rencana, note: w.total > 0 ? `${w.doneAll}/${w.total}` : undefined },
+    kebiasaan: { done: h.habits.length > 0 ? h.habitDone >= h.habits.length : !!feed?.kebiasaan, note: h.habits.length > 0 ? `${h.habitDone}/${h.habits.length}` : undefined },
     syukur: { done: !!syukur },
     hasHabits: h.habits.length > 0,
   };
@@ -224,7 +223,7 @@ export async function Attention() {
   const tomorrow = todayJakarta(1);
   // Daftar kerja dibaca lebih dulu, tempat lipatan ini sudah disiapkan (Wait).
   await getWork();
-  const [{ simple, lite }, setupDone, accQueue, lateQueue, unfinishedAll, alertsAll, pendingMoney, review, newOrders, myShop, dueSoon, reminders, projectDue, checkWa] = await Promise.all([
+  const [{ simple }, setupDone, accQueue, lateQueue, unfinishedAll, alertsAll, pendingMoney, newOrders, myShop, dueSoon, reminders, projectDue, checkWa] = await Promise.all([
     getBase(),
     isSetupDone(),
     afterTick(() => getAccQueue()),
@@ -232,7 +231,6 @@ export async function Attention() {
     afterTick(() => getUnfinishedQueue()),
     afterTick(() => getManagedAlerts(today)),
     getPendingMoney().then((l) => l.filter((p) => p.mine)),
-    getLastReview(),
     countNewOrders(),
     getMyShop(),
     getDueSoon(3),
@@ -247,9 +245,6 @@ export async function Attention() {
   const queued = new Set([...[...accQueue, ...lateQueue].map((q) => q.id), ...unQueue.map((q) => q.task)]);
   const alerts = alertsAll.filter((t) => !queued.has(t.id));
   const lowItems = myShop.products.filter(lowStock);
-  // Minggu (WIB): saatnya Rapor Mingguan bila belum diisi 6 hari terakhir.
-  const sunday = new Date(`${today}T00:00:00Z`).getUTCDay() === 0;
-  const reviewDue = sunday && (!review || Date.now() - new Date(review.created_at).getTime() > 6 * 86_400_000);
   // Project yang sudah waktunya dibayar (perkiraan tanggal bayar / tanggal selesai lewat) tapi belum lunas.
   const toCollect = projectDue.list.filter((p) => (p.pay_due ?? p.end_date ?? "9999") <= today);
   // Menu Pengingat: hanya yang sudah dekat (3 hari) atau terlewat.
@@ -260,7 +255,6 @@ export async function Attention() {
     ...unQueue.map(() => 1),
     ...alerts.map(() => 1),
     ...pendingMoney.map(() => 1),
-    reviewDue && !simple && !lite ? 1 : 0,
     newOrders > 0 ? 1 : 0,
     lowItems.length > 0 ? 1 : 0,
     dueSoon.list.length > 0 ? 1 : 0,
@@ -310,17 +304,6 @@ export async function Attention() {
         <div id="tim-tindakan" className="scroll-mt-24">
           <NeedsAction items={alerts} today={today} tomorrow={tomorrow} showWs title="Tugas aktivitas yang perlu tindakan" />
         </div>
-      )}
-      {reviewDue && !simple && !lite && (
-        <Link href="/evaluasi#mingguan" className="flex items-center gap-3 rounded-2xl bg-brand p-4 text-white shadow-soft hover:brightness-110">
-          <span className="text-2xl">🏆</span>
-          <span className="min-w-0 flex-1 text-sm">
-            <b className="block">Hari Minggu: waktunya Rapor Mingguan</b>
-            <span className="text-white/75">2 menit: apa yang berhasil, apa yang diperbaiki, fokus minggu depan.</span>
-            <span className="mt-1 block"><DecisionTag tone="light">Isi Rapor Mingguan</DecisionTag></span>
-          </span>
-          <ArrowRight className="h-5 w-5 shrink-0 text-gold" />
-        </Link>
       )}
       {weekdayMon(today) === 6 && setupDone && !simple && (
         <Link href="/dashboard#pekan" className="flex items-center gap-3 rounded-2xl border border-gold/50 bg-card px-4 py-3 text-sm hover:shadow-soft">
@@ -853,10 +836,10 @@ export async function Money() {
           )}
           <div className="mt-3 flex gap-2">
             <CatatButton className="btn-primary flex-1 py-2 text-sm">+ Catat</CatatButton>
-            {finToday.count === 0 && (
+            {finToday.count === 0 && (finToday.noTx || !finToday.reported) && (
               <form action={markNoTx} className="flex-1">
                 {finToday.noTx && <input type="hidden" name="undo" value="1" />}
-                <PendingButton className="btn-ghost w-full py-2 text-sm">{finToday.noTx ? "Batalkan tanda" : "Tidak ada transaksi"}</PendingButton>
+                <PendingButton className="btn-ghost w-full py-2 text-sm">{finToday.noTx ? "Batalkan tanda" : "Tidak ada uang hari ini"}</PendingButton>
               </form>
             )}
           </div>
@@ -903,7 +886,7 @@ export async function Game() {
 
 export async function Social() {
   await topReady();
-  const [tlInvites, flash, target] = await Promise.all([getTlInvites(), getFlashback(), getTargetToday()]);
+  const [tlInvites, flash] = await Promise.all([getTlInvites(), getFlashback()]);
   return (
     <>
       {/* Ajakan berteman Linimasa: langsung Terima / Tolak (semua paket). */}
@@ -911,9 +894,6 @@ export async function Social() {
 
       {/* Kilas balik Linimasa (SQL 102): momen setahun/sebulan lalu. */}
       <FlashbackCard items={flash} />
-
-      {/* Target Jualan dari mimpi (SQL 084): progres dari uang masuk usaha hari ini. */}
-      {target && <TargetBar t={target} />}
     </>
   );
 }
@@ -976,7 +956,7 @@ export async function Offers({ welcome }: { welcome: boolean }) {
 
 /** Lembar Catat, tujuan tombol makanan di Taman, dan ucapan terima kasih Teman Tumbuh. Tidak terlihat sampai dipakai. */
 export async function Tools() {
-  const [{ plus, firstName }, fin, custom, settings, allDreams] = await Promise.all([getBase(), getFinNow(), getCustomCats(), getSettings(), getDreams()]);
+  const [{ plus, firstName }, fin, custom, settings, allDreams, finToday] = await Promise.all([getBase(), getFinNow(), getCustomCats(), getSettings(), getDreams(), getFinToday()]);
   const dreams = allDreams.filter((d) => d.status === "active").map((d) => ({ id: d.id, title: d.title }));
   return (
     <>
@@ -984,7 +964,7 @@ export async function Tools() {
       <Suspense fallback={null}>
         <FoodFocus pockets={fin.pockets} books={fin.books} />
       </Suspense>
-      <QuickAdd defaultWallet="personal" custom={custom} pockets={fin.pockets} books={fin.books} plus={plus} teaser={assistantConfig(settings).teaser} fab={false} dreams={dreams} />
+      <QuickAdd defaultWallet="personal" custom={custom} pockets={fin.pockets} books={fin.books} plus={plus} teaser={assistantConfig(settings).teaser} fab={false} dreams={dreams} askNone={!finToday.reported} />
       <Part quiet>
         <Thanks first={firstName} />
       </Part>
@@ -995,5 +975,5 @@ export async function Tools() {
 async function Thanks({ first }: { first: string }) {
   const [cons, look, bday] = await Promise.all([getConsistency(), getAvatarLook(), getBirthday()]);
   if (!(look.born_at || isDemoMode) || !cons.feed) return null;
-  return <FeedCelebrate feed={cons.feed} snacks={cons.snacks} a={look} first={first} date={todayJakarta()} hat={!!bday} />;
+  return <FeedCelebrate feed={cons.feed} snacks={cons.snacks} meals={cons.meals} a={look} first={first} date={todayJakarta()} hat={!!bday} />;
 }

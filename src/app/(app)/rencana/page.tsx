@@ -1,7 +1,6 @@
-import { IncomePage } from "@/lib/income-page";
+import { Go } from "@/components/go";
 
-export const metadata = { title: "Rencana Income" };
-
+/** Rencana Income jadi bagian dari Target (31 Des 2026). Link lama tetap sampai ke ide penghasilannya. */
 export default function Page() {
-  return <IncomePage mode="rencana" />;
+  return <Go to="/target#ide" />;
 }

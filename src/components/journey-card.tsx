@@ -41,7 +41,7 @@ export function JourneyCard({ j }: { j: Journey }) {
             Langkah {cur.no}: {cur.title}
           </p>
           <p className="mt-0.5 text-sm text-white/75">{cur.why}</p>
-          <p className="mt-2 text-xs text-gold">Tidak ada isian panjang. Keuangan, potensi diri, dan rencana income boleh diisi nanti, pelan-pelan.</p>
+          <p className="mt-2 text-xs text-gold">Tidak ada isian panjang. Keuangan, potensi diri, dan target boleh diisi nanti, pelan-pelan.</p>
         </div>
         {j.next ? (
           <Link href={j.next.href} className="btn-gold shrink-0 py-3">

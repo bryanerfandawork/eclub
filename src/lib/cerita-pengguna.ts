@@ -154,7 +154,7 @@ export const BAB: Bab[] = [
     when: "Minggu 1",
     title: "Hari ini jadi satu layar, rajin terasa seperti main",
     story:
-      "Setiap pagi {nama} membuka Hari ini: 3 rencana, kebiasaan \"posting promo {usaha}\", lalu malamnya satu kalimat syukur. Persiapan pengajian dan pekerjaan {usaha} ia kelola di Aktivitas sendiri, dan tugasnya ikut tampil di layar yang sama. Setiap laporan jadi makanan untuk Tumbu, dan pekerjaan yang selesai jadi camilannya. Poin bertambah, dan Tumbu berterima kasih dengan kata-kata yang selalu berbeda.",
+      "Setiap pagi {nama} membuka Hari ini: 3 rencana, kebiasaan \"posting promo {usaha}\", lalu malamnya satu kalimat syukur. Persiapan pengajian dan pekerjaan {usaha} ia kelola di Aktivitas sendiri, dan tugasnya ikut tampil di layar yang sama. Setiap laporan dan pekerjaan yang selesai menyiapkan makanan untuk Tumbu, lalu {nama} menyuapinya. Poin bertambah, dan Tumbu berterima kasih dengan kata-kata yang selalu berbeda.",
     thought: "Lucu juga. Kok aku jadi nggak tega lihat Tumbu kelaparan.",
     features: ["Rencana harian + tugas tim", "Kebiasaan baik", "Jurnal syukur", "Laporan = makanan", "Semua aktivitas memberi makan avatar", "Misi harian, poin, level & perisai api", "Ada kabar apa hari ini?", "Pengingat pagi & malam", "Laporan harian & Rapor Mingguan", "Aktivitas sendiri"],
     flow: [

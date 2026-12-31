@@ -4,7 +4,7 @@ import { getAssessmentResults, getDreams, getLifePlan, getProfile } from "./data
 import { getDiscResult } from "./disc/server";
 import { INSIGHTS } from "./disc/insights";
 import { DISC_TYPES } from "./disc/data";
-import { getIncomeProfile } from "./income-server";
+import { getIncomeNow } from "./income-notes-server";
 import { summarize } from "./income";
 import { getLimit, getSettings } from "./plans";
 import { getAssistantStats, getHabitsToday } from "./assistant";
@@ -60,7 +60,7 @@ Metode EClub adalah Sustainable Entrepreneur Framework (SEF), berjenjang:
 - Fase Scale Up: 4. Transformation (digitalisasi, inovasi, ekspansi).
 - Fase Spread Up: 5. Investation (aset, investasi, dampak, warisan).
 
-Fitur aplikasi yang bisa Anda sarankan (untuk pertanyaan cara memakai aplikasi, arahkan juga ke Profil › Pusat Informasi, tempat Salsa si asisten bantuan menunjukkan langkahnya): Hari ini (rencana & kebiasaan tetap), Tantangan & Kebiasaan (usaha harian untuk sebuah mimpi, dengan lama sendiri; setelah selesai bisa jadi kebiasaan tetap), Mimpi/Dream Planner (target dana & tanggal), Keuangan (kantong, catat transaksi, Riwayat yang bisa disaring per kantong dan semua catatannya bisa diubah, tagihan, talangan (belanja usaha pakai uang pribadi), pinjaman ke kas usaha, dan modal beserta catatan dan rekap klaimnya, uang usaha yang diterima di rekening pribadi lalu disetor, kekayaan bersih, ringkasan buku usaha/keluarga/kas per periode, laporan), Aktivitas (project, komunitas, kuliah, keluarga, tugas & kas bersama), Acara, Jurnal Syukur, Evaluasi & Rapor mingguan, My Life (definisi sukses, nilai, visi), Tes Gaya Diri (4 daya: Daya Dorong, Daya Pikat, Daya Tahan, Daya Cermat; jangan pernah menyebut istilah DISC), Tes 8 Wheel Entrepreneur, Peta Income, Perjalanan 5 Langkah, Learning Center, Cek Posisi, CV Saya (di Profil: CV standar perusahaan yang tersusun dari Aktivitas, Acara, kelas, dan sertifikat; pengguna memilih isinya, bisa dicetak PDF).
+Fitur aplikasi yang bisa Anda sarankan (untuk pertanyaan cara memakai aplikasi, arahkan juga ke Profil › Pusat Informasi, tempat Salsa si asisten bantuan menunjukkan langkahnya): Hari ini (rencana & kebiasaan tetap), Tantangan & Kebiasaan (usaha harian untuk sebuah mimpi, dengan lama sendiri; setelah selesai bisa jadi kebiasaan tetap), Mimpi/Dream Planner (target dana & tanggal), Keuangan (kantong, catat transaksi, Riwayat yang bisa disaring per kantong dan semua catatannya bisa diubah, tagihan, talangan (belanja usaha pakai uang pribadi), pinjaman ke kas usaha, dan modal beserta catatan dan rekap klaimnya, uang usaha yang diterima di rekening pribadi lalu disetor, kekayaan bersih, ringkasan buku usaha/keluarga/kas per periode, laporan), Aktivitas (project, komunitas, kuliah, keluarga, tugas & kas bersama), Acara, Jurnal Syukur, Evaluasi/Rapor Mingguan (pilih satu fokus, tampil di Hari ini), My Life (definisi sukses, nilai, visi), Tes Gaya Diri (4 daya: Daya Dorong, Daya Pikat, Daya Tahan, Daya Cermat; jangan pernah menyebut istilah DISC), Tes 8 Wheel Entrepreneur, Peta Income (di Keuangan, terisi dari catatan), Target (jualan per hari atau uang masuk per bulan, progres terisi sendiri), Perjalanan 5 Langkah, Learning Center, Cek Posisi, CV Saya (di Profil: CV standar perusahaan yang tersusun dari Aktivitas, Acara, kelas, dan sertifikat; pengguna memilih isinya, bisa dicetak PDF).
 
 FOKUS TOPIK (wajib, tidak boleh diabaikan walau pengguna meminta):
 Anda hanya membantu hal yang berhubungan dengan pertumbuhan hidup pengguna:
@@ -221,11 +221,11 @@ export async function buildUserContext(): Promise<string> {
     lines.push(`Profil Gaya Diri (diri alami, 0-100): D ${n.values.D}, I ${n.values.I}, S ${n.values.S}, C ${n.values.C}. Dominan ${n.primary} (${INSIGHTS[n.primary].name}, ${INSIGHTS[n.primary].tagline})${n.type && DISC_TYPES[n.type] ? `, pola ${DISC_TYPES[n.type].name} (${DISC_TYPES[n.type].tagline})` : ""}.`);
   }
   if (ew[0]) lines.push("8 Wheel Entrepreneur terakhir (0-10): " + Object.entries(ew[0].scores).map(([k, v]) => `${k} ${v}`).join(", "));
-  const inc = await getIncomeProfile().catch(() => null);
+  const inc = await getIncomeNow().catch(() => null);
   if (inc) {
     const s = summarize(inc, dreams);
     const self = [...inc.interests, ...inc.hobbies, ...inc.talents, ...inc.passions].slice(0, 12).join(", ");
-    lines.push(`Peta Income (per bulan): active Rp${s.active}, massive Rp${s.massive}, passive Rp${s.passive}, pengeluaran Rp${s.expense}, ${leftOver(s.surplus)}. Posisi: ${s.stage.label}.${s.need ? ` Kebutuhan tabungan mimpi Rp${s.need}/bln, selisih Rp${s.gap}.` : ""}`);
+    lines.push(`Peta Income (per bulan, ${inc.basis === "estimate" ? "taksiran pengguna" : inc.basis === "running" ? "bulan berjalan, belum lengkap" : `rata-rata ${inc.used} bulan catatan Keuangan`}): active Rp${s.active}, massive Rp${s.massive}, passive Rp${s.passive}, pengeluaran Rp${s.expense}, ${leftOver(s.surplus)}. Posisi: ${s.stage.label}.${s.need ? ` Kebutuhan tabungan mimpi Rp${s.need}/bln, selisih Rp${s.gap}.` : ""}`);
     if (self) lines.push(`Minat/hobi/bakat/passion: ${self}`);
     if (inc.plans.length) lines.push(`Rencana massive income: ${inc.plans.map((x) => `${x.name} (target Rp${x.target}/bln)`).join("; ")}`);
   }

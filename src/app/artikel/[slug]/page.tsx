@@ -11,7 +11,7 @@ import { ArticleGuestCta } from "@/components/article/guest-cta";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.eclub.co.id";
 
-const FILL: Record<string, string> = { self: "/potensi#minat", sources: "/income#penghasilan", expenses: "/income#pengeluaran", plans: "/rencana", dreams: "/rencana#mimpi", dana: "/goals/baru" };
+const FILL: Record<string, string> = { self: "/potensi#minat", sources: "/income#penghasilan", expenses: "/income#pengeluaran", plans: "/target#ide", dreams: "/target#mimpi", dana: "/goals/baru" };
 
 export const dynamic = "force-dynamic";
 

@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { getGame } from "@/lib/game-server";
+import { getLimit } from "@/lib/plans";
+import { SNACKS, isSnack, type MealKey } from "@/lib/avatar";
 import { POINT_CHEST, POINT_MISSION, POINT_SNACK, type MissionKey } from "@/lib/game";
 import { seasonOf } from "@/lib/season";
 import { todayJakarta } from "@/lib/format";
@@ -55,6 +57,41 @@ export async function claimGame(kind: string): Promise<ClaimResult> {
   revalidatePath("/today");
   revalidatePath("/dashboard");
   return { ok: true, points };
+}
+
+export type FeedResult = { ok: boolean; eaten: number; points: number; error?: string };
+
+/**
+ * Menyuapi Teman Tumbuh (SQL 166). Tanpa argumen = semua makanan yang menunggu (hari ini dan 2 hari sebelumnya).
+ * Database yang memeriksa laporannya benar ada. Poin camilan hari ini ikut diambil sesuai jatah paket tumbu_camilan.
+ */
+export async function feedTumbu(day?: string, kind?: MealKey): Promise<FeedResult> {
+  // Mode demo: tampilannya boleh dicoba, tidak ada yang disimpan.
+  if (isDemoMode) return { ok: true, eaten: 1, points: 0 };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("tumbu_eat", { p_day: day ?? null, p_kind: kind ?? null });
+  if (error) return { ok: false, eaten: 0, points: 0, error: "Belum bisa menyuapi. Coba lagi sebentar lagi." };
+  const today = todayJakarta();
+  let points = 0;
+  if (!kind || (isSnack(kind) && day === today)) {
+    const paid = SNACKS.filter((s) => s.points && (!kind || s.key === kind)).map((s) => s.key as string);
+    const [ate, claimed, limit] = await Promise.all([
+      supabase.from("tumbu_meals").select("kind").eq("day", today).in("kind", paid),
+      supabase.from("game_claims").select("kind").eq("day", today).like("kind", "suap%"),
+      getLimit("tumbu_camilan"),
+    ]);
+    const had = new Set(((claimed.data ?? []) as { kind: string }[]).map((r) => r.kind));
+    const next = ((ate.data ?? []) as { kind: string }[]).map((r) => `suap_${r.kind}`).filter((k) => !had.has(k));
+    const take = limit === null ? next : next.slice(0, Math.max(0, limit - had.size));
+    if (take.length && !claimed.error) {
+      const ins = await supabase.from("game_claims").insert(take.map((k) => ({ kind: k, points: POINT_SNACK, day: today })));
+      if (!ins.error) points = take.length * POINT_SNACK;
+    }
+  }
+  revalidatePath("/dashboard");
+  revalidatePath("/today");
+  revalidatePath("/kebiasaan");
+  return { ok: true, eaten: Number(data ?? 0), points };
 }
 
 /** Nyala/matikan Layar Mulai Hari (Profil). */

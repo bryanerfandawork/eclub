@@ -146,11 +146,11 @@ export async function GET(request: Request) {
       msg = week.length
         ? {
             title: `Rapor Mingguan: ${pct}% rencana selesai 📊`,
-            body: `${done.length} dari ${week.length} rencana aksi tuntas minggu ini.${top && dreamTitle.get(top[0]) ? ` Paling maju: ${short(dreamTitle.get(top[0])!)}.` : ""} Yuk evaluasi 2 menit.`,
+            body: `${done.length} dari ${week.length} rencana aksi tuntas minggu ini.${top && dreamTitle.get(top[0]) ? ` Paling maju: ${short(dreamTitle.get(top[0])!)}.` : ""} Yuk pilih satu fokus, 1 menit.`,
             url: "/evaluasi#mingguan",
             tag: "weekly",
           }
-        : { title: "Rapor Mingguan 📊", body: "Minggu ini belum ada rencana aksi yang dilaporkan. Luangkan 2 menit untuk evaluasi dan susun rencana minggu depan.", url: "/evaluasi#mingguan", tag: "weekly" };
+        : { title: "Rapor Mingguan 📊", body: "Minggu ini belum ada rencana aksi yang dilaporkan. Luangkan 1 menit untuk memilih satu fokus.", url: "/evaluasi#mingguan", tag: "weekly" };
     } else if (teamOpen.has(id)) {
       const all = [...teamOpen.get(id)!, ...open.map((r) => r.title)];
       msg = {

@@ -109,7 +109,7 @@ export default async function PlacementPage({ searchParams }: { searchParams: Pr
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link href="/target" className="btn w-full justify-between bg-heading text-white hover:brightness-110">
-                <span className="flex items-center gap-2">🎯 Hitung target jualan harian</span>
+                <span className="flex items-center gap-2">🎯 Buat target dari mimpi</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link href="/mentoring" className="btn-gold w-full justify-between">

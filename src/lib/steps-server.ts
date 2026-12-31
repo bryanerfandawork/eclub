@@ -53,6 +53,9 @@ async function countRows() {
       supabase.from("shops").select("id", { count: "exact", head: true }),
       supabase.from("fin_books").select("id", { count: "exact", head: true }).eq("kind", "business"),
       supabase.from("challenges").select("id", { count: "exact", head: true }),
+      supabase.from("daily_targets").select("user_id", { count: "exact", head: true }),
+      // Peta Income terisi dari uang masuk pribadi yang dicatat.
+      supabase.from("fin_transactions").select("id", { count: "exact", head: true }).eq("wallet", "personal").eq("kind", "in").neq("category", "saldo_awal").gte("tx_date", todayJakarta(-60)),
   ]);
 }
 
@@ -79,16 +82,18 @@ async function getDoneMapRaw(): Promise<Record<string, boolean>> {
   let target = false;
   let biz = false;
   let challenge = false;
+  let noteIncome = false;
   if (isDemoMode) {
     finance = true;
     habit = true;
     work = true;
     target = true;
   } else {
-    const [f, h, g, w, tp, td, sh, bb, ch] = await counts!;
+    const [f, h, g, w, tp, td, sh, bb, ch, dt, ni] = await counts!;
+    noteIncome = (ni.count ?? 0) > 0;
     biz = (sh.count ?? 0) > 0 || (bb.count ?? 0) > 0;
     challenge = (ch.count ?? 0) > 0;
-    target = (tp.count ?? 0) > 0 || (td.count ?? 0) > 0;
+    target = (dt.count ?? 0) > 0 || (tp.count ?? 0) > 0 || (td.count ?? 0) > 0;
     finance = (f.count ?? 0) > 0;
     habit = (h.count ?? 0) > 0;
     // Sebelum SQL 021 dijalankan tabel works belum ada: cukup kebiasaan saja.
@@ -103,7 +108,7 @@ async function getDoneMapRaw(): Promise<Record<string, boolean>> {
     dream_num: dreams.some((d) => !isEmergency(d) && d.target_amount && d.target_date),
     life: !!profile.success_definition,
     placement: !!(placed[0]?.scores as unknown as { placement?: string } | undefined)?.placement,
-    income: !!income && !!(income.situation.role || income.sources.some((x) => x.role)) && sourcesFilled(income.sources) && income.expenses.some((e) => e.amount > 0),
+    income: noteIncome || (!!income && !!(income.situation.role || income.sources.some((x) => x.role)) && sourcesFilled(income.sources) && income.expenses.some((e) => e.amount > 0)),
     finance,
     gaya: !!disc,
     // Tes Gaya Diri khusus Plus: bagi akun gratis jadi opsional, tidak menahan perjalanan.
@@ -112,8 +117,7 @@ async function getDoneMapRaw(): Promise<Record<string, boolean>> {
     swot: !!sw && sw.s.length > 0 && sw.w.length > 0 && sw.o.length + sw.t.length > 0,
     aset: !!as && [as.capital, as.social, as.human, as.physical].filter((x) => x.length).length >= 3,
     wheel: ew.length > 0,
-    plan: !!income && income.plans.length > 0,
-    target,
+    target: target || (!!income && income.plans.length > 0),
     rekap: isDemoMode || rekapAck.length > 0,
     review: !!review[0] && Date.now() - new Date(review[0].created_at).getTime() < 7 * 86_400_000,
     rutinitas: work && habit,

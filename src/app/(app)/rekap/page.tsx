@@ -10,7 +10,7 @@ import { getDiscResult } from "@/lib/disc/server";
 import { INSIGHTS } from "@/lib/disc/insights";
 import type { Factor } from "@/lib/disc/score";
 import { ASSETS, KIND_LABEL, KIND_SEF, recommend, summarize, type Assets, type IncomeKind } from "@/lib/income";
-import { getIncomeProfile } from "@/lib/income-server";
+import { getIncomeNow } from "@/lib/income-notes-server";
 import { listCourses } from "@/lib/lms";
 import { listArticles } from "@/lib/articles";
 import { getLimit } from "@/lib/plans";
@@ -29,7 +29,7 @@ export default async function RekapPage() {
     getDreams(),
     getDiscResult(),
     getAssessmentResults(PLACEMENT_KEY, 1),
-    getIncomeProfile().catch(() => null),
+    getIncomeNow().catch(() => null),
     listCourses(),
     listArticles(),
     getLimit("income_reco"),
@@ -143,7 +143,7 @@ export default async function RekapPage() {
               ))}
             </ul>
           ) : (
-            <p className="mt-2 text-sm text-muted">Belum ada rencana income.</p>
+            <p className="mt-2 text-sm text-muted">Belum ada ide penghasilan.</p>
           )}
           {s && s.gap > 0 && <p className="mt-2 text-xs text-danger">Kebutuhan mimpi masih kurang {rupiah(s.gap)}/bulan.</p>}
           {faster > 0 && <p className="mt-2 text-xs font-semibold text-success">Jika rencana berjalan, mimpi tercapai {faster} bulan lebih cepat 🚀</p>}

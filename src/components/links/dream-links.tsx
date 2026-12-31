@@ -99,11 +99,11 @@ export async function DreamLinks({ dreamId, hasTarget, hasSavings }: { dreamId: 
       <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
         {hasTarget && (
           <Link href="/target" className="inline-flex items-center gap-1.5 rounded-full bg-gold-soft px-3 py-1.5 text-xs font-semibold text-brand hover:brightness-95">
-            <Crosshair className="h-3.5 w-3.5" /> Hitung target jualan harian
+            <Crosshair className="h-3.5 w-3.5" /> Jadikan target
           </Link>
         )}
-        <Link href="/rencana" className="inline-flex items-center gap-1.5 rounded-full bg-paper px-3 py-1.5 text-xs font-semibold text-brand hover:bg-gold-soft">
-          <ArrowRight className="h-3.5 w-3.5" /> Rencana income untuk mendanai
+        <Link href="/target#ide" className="inline-flex items-center gap-1.5 rounded-full bg-paper px-3 py-1.5 text-xs font-semibold text-brand hover:bg-gold-soft">
+          <ArrowRight className="h-3.5 w-3.5" /> Ide penghasilan untuk mendanai
         </Link>
         <Link href="/learn" className="inline-flex items-center gap-1.5 rounded-full bg-paper px-3 py-1.5 text-xs font-semibold text-brand hover:bg-gold-soft">
           <BookOpen className="h-3.5 w-3.5" /> Kelas sesuai tahap saya

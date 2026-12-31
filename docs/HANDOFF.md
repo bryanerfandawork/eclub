@@ -654,6 +654,12 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Sekarang layout `(app)` merender `components/push-heal.tsx`: izin HP sudah "granted" → buat langganan baru (`freshSubscription` di `lib/push-client.ts`, unsubscribe yang lama dulu) + simpan + `router.refresh()`, tetap di halaman yang sama. Belum ada izin / gagal → `/aktifkan-notifikasi?next=<halaman tadi>`.
 - Halaman aktivasi: `?next=` diutamakan dari cookie `eclub_next`; bila izin sudah granted, tersambung otomatis tanpa tekan tombol.
 
+## Suapi Tumbu + satu aturan 4 laporan (Ridha 31 Des, v0.83.0, SQL 166)
+- **One rule for the 4 daily reports**: SQL `daily_reports(users, from, to)` (used by `game_base_points`, `season_progress`, `leaderboard_week`, `tumbu_eat`) and its twin in `getConsistencyRaw` (`src/lib/data.ts`, `SMART_FROM`). Change both together. From 31 Dec 2026: Tugas = daily_actions done or tumbu_feeds kerja/bisnis; Kebiasaan = habit_logs, challenge_logs done, or tumbu_feeds ibadah; Syukur = gratitude only; Uang = fin_transactions or fin_checks. Older days keep the old rule.
+- **Feeding**: a filled report only prepares food. `tumbu_meals` = eaten, written only by `tumbu_eat(day, kind)` (server action `feedTumbu`), valid for today and the 2 days before. `cons.meals` undefined = SQL 166 not run, old automatic behaviour stays. UI: `components/avatar/meal-row.tsx` in Taman, pop-up `feed-celebrate.tsx` on /today and /kebiasaan.
+- **Growth** = `tumbu_growth.base` + eaten meals since `since`, 1 per meal, max 4 per day. Ridha chose to shrink every Tumbu: base = history recomputed with the slow rule, never above the old value. Old value is in `old_base`; restore with `update public.tumbu_growth set base = old_base;`.
+- SNACKS are now only belajar, mimpi, cerita (points: plan feature tumbu_camilan). Day without money: `askNone` on `QuickAdd` shows one button (`markNoTx`).
+
 ## Beri makan langsung + pop-up terima kasih (Ridha 14 Des)
 - Tombol 4 makanan di Taman: `/today?isi=rencana|kebiasaan|uang`, `/kebiasaan?isi=syukur`. `FoodFocus` (components/avatar/food-focus.tsx) menggulir + menyorot (`.food-focus`), membuka form rencana bila tidak ada rencana terbuka (`#rencana[data-open]`), fokus isian syukur, membuka lembar Catat. `?isi` dihapus setelahnya.
 - `FeedCelebrate` (feed-celebrate.tsx) di /today & /kebiasaan: bandingkan feed dengan localStorage `eclub_feed_seen` (per hari); makanan baru = pop-up avatar + kalimat dari `lib/praise.ts` (acak, hindari 30 terakhir). X = tetap; "Lihat taman" = sessionStorage `eclub_feed_reveal` lalu /dashboard#taman-avatar: AvatarPlay tampilkan ekspresi lama 2,6 dtk, lalu ekspresi baru + lompat + `Ornaments` burst (set acak per capaian 1-4). Hiasan tenang sesuai jumlah makan.
@@ -1016,3 +1022,20 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Satu komponen `components/biz/production-board.tsx` (tab Produksi, Bahan baku, Produk) dipakai `/bisnis/produksi` dan `/tim/[id]/produksi`. Jangan membuat tampilan produksi kedua.
 - Ruang tim hanya untuk Aktivitas berperan `produksi` di `shop_links`, dan pemilik usahanya masih Plus. Anggotanya (juga yang Gratis) melihat produk, bahan, dan stok lewat `ws_production_kit`, tanpa harga, modal, atau HPP. Jangan menambah kolom harga ke RPC itu.
 - `ws_production_start`: anggota aktif mana pun boleh memulai. Tugasnya atas nama dia (supaya bisa mengisi jumlah jadi), usulan yang belum jadi tugas dipakai lagi, pemilik diberi tahu. Next SQL = 162 (160 tidak dipakai).
+
+## Catat uang terbaca di Taman (31 Des 2026, v0.82.0, SQL 165_catat_uang_terbaca)
+
+"Uang" di Taman dan Hari ini = ada `fin_transactions.tx_date` hari ini ATAU baris `fin_checks` hari ini. Pemicu `fin_mark_today` mengisi `fin_checks` dengan `auto = true` saat catatan bertanggal lain dibuat, tabungan mimpi disisihkan, atau saldo dicocokkan. `auto = false` tetap berarti tombol "Tidak ada transaksi"; jangan menganggap semua baris `fin_checks` sebagai tanpa transaksi. `getConsistency` mengurutkan terbaru dulu karena Supabase membatasi 1.000 baris per permintaan.
+
+## Satu kartu produksi (31 Des 2026, v0.80.0, SQL 163_produksi_satu_kartu)
+- Sekali mulai = satu `batch_id` = satu kartu = satu tugas. Tiap barang tetap satu baris `shop_productions`. Pengelompokan hanya lewat `productionCards()` (`lib/biz-connect.ts`), tampilan hanya lewat `components/biz/production-card.tsx`.
+- Semua mulai produksi lewat `startProduction` → RPC `shop_production_batch`. Tanpa SQL 163, satu barang jatuh ke jalur lama (`createProduction` / `ws_production_start`).
+- `shop_production_finish` sekarang menutup tugas hanya setelah tidak ada barang `plan`/`suggest` di tugas itu. SQL 107 tidak boleh dijalankan ulang sesudah 163 tanpa menjalankan 163 lagi.
+
+## Peta Income, Target, dan Evaluasi satu alur (31 Des 2026, v0.79.0, SQL 162_arah_uang)
+- Alur: Peta Income (`/income`, menu Keuangan) menunjukkan kekurangan, dijadikan Target (`/target`), lalu dilihat lagi di Rapor Mingguan. Jangan membuat isian penghasilan kedua.
+- `getIncomeNow()` (`lib/income-notes-server.ts`) = satu-satunya angka penghasilan dan pengeluaran untuk fitur lain. Urutan: rata-rata bulan yang lengkap, taksiran yang diketik, bulan berjalan. Hanya buku Pribadi; uang usaha dihitung saat jadi gaji diri.
+- `daily_targets` sekarang boleh beberapa baris (`id`, `kind` sell/money, `product_id`, `amount`, `source` personal | cat:x | book:id). Batas paket: fitur `targets` (Gratis 1), dijaga trigger. Progres hanya dari `getTargetsNow()`; tampil lewat `TargetRow` / `TargetCard`.
+- `/rencana` pindah ke lipatan `/target#ide`. Link lama tetap jalan.
+- Evaluasi = `assessment_results` kunci `weekly_review`, answers `{week, focus, win, fix, prev_ok}`. `week` = Senin minggu fokusnya (`focusWeek` di `lib/week.ts`): Jumat sampai Minggu untuk minggu depan, Senin sampai Kamis untuk minggu ini. Satu baris per minggu.
+- Hari ini: satu kartu `today/week.tsx` (fokus, evaluasi, target). Pop-up `ReviewSheet` terbuka sendiri hanya hari Minggu, sekali, dan hanya bila tidak ada pop-up lain. Tidak untuk tampilan undangan (`simple`). Next SQL = 166.

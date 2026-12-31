@@ -31,7 +31,7 @@ import { getTeamState } from "@/lib/team";
 import { WorkHome } from "@/components/team/work-home";
 import { isLite } from "@/lib/lite";
 import { getAvatarState } from "@/lib/avatar-server";
-import { hourJakarta, moodLine, moodOf, skyOf, fedOf } from "@/lib/avatar";
+import { hourJakarta, moodLine, moodOf, skyOf, fedOf, waitLine } from "@/lib/avatar";
 import { getDreamPaths } from "@/lib/journey-map";
 import { getSefProgress, listCourses } from "@/lib/lms";
 import { AvatarStage } from "@/components/avatar/avatar-stage";
@@ -90,7 +90,7 @@ export default async function DashboardPage() {
   const firstName = panggil(profile.full_name);
   const a = av.avatar;
   const feed = cons.feed ?? { rencana: false, kebiasaan: false, syukur: false, uang: false };
-  const fed = fedOf(feed, cons.snacks);
+  const fed = cons.meals ? Math.min(4, cons.meals.today.length) : fedOf(feed, cons.snacks);
   const hour = hourJakarta();
   const mood = moodOf(fed, hour, cons.daysAway);
   const placement = ((placed[0]?.scores as unknown as { placement?: Placement } | undefined)?.placement ?? null) as Placement | null;
@@ -144,9 +144,9 @@ export default async function DashboardPage() {
               <>
                 <FlipStage
                   back={character}
-                  front={<AvatarStage first={profile.full_name ? firstName : ""} plus={av.full} charLabel={charLabel} moves={shop.owned} a={a} mood={mood} line={moodLine(mood, a.name, profile.full_name ? firstName : "", hour, fed)} feed={feed} streak={cons.streak} weekFilled={cons.weekFilled} sky={skyOf(hour)} game={game.ready ? { level: game.level.level, title: game.level.title, pct: game.level.pct, points: game.points, missionsDone: game.missions.filter((m) => m.done).length, shields: cons.shields, snacks: game.snacks, quiet: challenge.items.some((c) => c.status === "active" || c.status === "done") } : undefined} hat={!!bday} growth={growth} />}
+                  front={<AvatarStage first={profile.full_name ? firstName : ""} plus={av.full} charLabel={charLabel} moves={shop.owned} a={a} mood={mood} line={cons.meals?.waiting.length ? waitLine(profile.full_name ? firstName : "", cons.meals.waiting.length, fed) : moodLine(mood, a.name, profile.full_name ? firstName : "", hour, fed)} meals={cons.meals} feed={feed} streak={cons.streak} weekFilled={cons.weekFilled} sky={skyOf(hour)} game={game.ready ? { level: game.level.level, title: game.level.title, pct: game.level.pct, points: game.points, missionsDone: game.missions.filter((m) => m.done).length, shields: cons.shields, snacks: game.snacks, quiet: challenge.items.some((c) => c.status === "active" || c.status === "done") } : undefined} hat={!!bday} growth={growth} />}
                 />
-                {(a.born_at || isDemoMode) && <FeedCelebrate here feed={feed} snacks={cons.snacks} a={a} first={firstName} date={today} hat={!!bday} />}
+                {!cons.meals && (a.born_at || isDemoMode) && <FeedCelebrate here feed={feed} snacks={cons.snacks} a={a} first={firstName} date={today} hat={!!bday} />}
                 <GrowUp a={a} stage={growth.stage} name={growth.name} emoji={growth.emoji} />
                 <Link href="/amalan" className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-gold to-[#E8B954] px-4 py-3 text-brand-deep shadow-lift">
                   <span className="text-2xl">🤲</span>

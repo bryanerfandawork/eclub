@@ -24,6 +24,8 @@ import { SharedDreamPage, SharedPanel } from "@/components/dreams/shared-panel";
 import { getAccount, isAdmin } from "@/lib/plans";
 import { IkhtiarCard } from "@/components/ikhtiar/recommend-card";
 import { catOfDream } from "@/lib/challenge";
+import { Suspense } from "react";
+import { DreamTargets } from "@/components/links/targets";
 
 export default async function DreamDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ pertama?: string; baru?: string }> }) {
   const { id } = await params;
@@ -93,12 +95,14 @@ export default async function DreamDetailPage({ params, searchParams }: { params
             </span>
           )}
           {d.target_amount && d.target_date ? (
-            <Link href="/target" className="rounded-full bg-gold px-3 py-1 text-xs font-bold text-brand-deep hover:brightness-105">
-              🎯 Ubah jadi target jualan harian
+            <Link href={`/target?mimpi=${d.id}#buat`} className="rounded-full bg-gold px-3 py-1 text-xs font-bold text-brand-deep hover:brightness-105">
+              🎯 Jadikan target
             </Link>
           ) : null}
         </div>
       </section>
+
+      <Suspense fallback={null}><DreamTargets id={d.id} /></Suspense>
 
       {pace?.behind && (
         <section className="mt-6 rounded-2xl border border-gold/50 bg-gold-soft/50 px-4 py-3 text-sm" aria-label="Tempo tabungan">

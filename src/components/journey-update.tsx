@@ -4,6 +4,8 @@ import { Check, RefreshCw } from "lucide-react";
 import { getAssessmentResults, getDreams } from "@/lib/data";
 import { getDiscResult } from "@/lib/disc/server";
 import { getIncomeProfile } from "@/lib/income-server";
+import { getNoteMonths } from "@/lib/income-notes-server";
+import { getTargets } from "@/lib/target-server";
 import { PLACEMENT_KEY } from "@/lib/placement";
 import { getLastReview } from "@/lib/overview-server";
 import { isEmergency } from "@/lib/types";
@@ -20,10 +22,12 @@ type Row = { no: number; title: string; sub: string; href: string; cta: string; 
  * dan tanda "Saatnya diperbarui" bila angkanya mulai usang (kondisi & rencana tiap bulan, Rapor tiap minggu).
  */
 export async function JourneyUpdate({ compact = false }: { compact?: boolean }) {
-  const [dreams, income, placed, disc, review] = await Promise.all([getDreams(), getIncomeProfile().catch(() => null), getAssessmentResults(PLACEMENT_KEY, 1), getDiscResult(), getLastReview()]);
+  const [dreams, income, placed, disc, review, notes, targets] = await Promise.all([getDreams(), getIncomeProfile().catch(() => null), getAssessmentResults(PLACEMENT_KEY, 1), getDiscResult(), getLastReview(), getNoteMonths().catch(() => null), getTargets()]);
   const active = dreams.filter((d) => d.status === "active" && !isEmergency(d));
   const noNum = active.filter((d) => !d.target_amount || !d.target_date).length;
-  const incAge = age(income?.updated_at);
+  // Uang masuk bulan ini sudah dicatat: Peta Income terisi sendiri, tidak perlu diperbarui dengan tangan.
+  const noted = (notes?.months.at(-1)?.income ?? 0) > 0;
+  const incAge = noted ? 0 : age(income?.updated_at);
   const posAge = age(placed[0]?.created_at);
   const discAge = age(disc?.created_at);
   const revAge = age(review?.created_at);
@@ -40,7 +44,7 @@ export async function JourneyUpdate({ compact = false }: { compact?: boolean }) 
     {
       no: 2,
       title: "Kondisi saat ini",
-      sub: `Penghasilan & pengeluaran ${when(income?.updated_at)}`,
+      sub: noted ? "Peta Income terisi dari catatan Keuangan" : `Penghasilan & pengeluaran ${when(income?.updated_at)}`,
       href: posAge !== null && posAge > 90 && !(incAge === null || incAge > 30) ? "/posisi" : "/income#kondisi",
       cta: "Perbarui",
       due:
@@ -60,11 +64,11 @@ export async function JourneyUpdate({ compact = false }: { compact?: boolean }) 
     },
     {
       no: 4,
-      title: "Rencana & rutinitas",
-      sub: `${income?.plans.length ?? 0} rencana income · aktivitas & kebiasaan`,
-      href: "/rencana",
+      title: "Target & rutinitas",
+      sub: `${targets.list.length} target · ${income?.plans.length ?? 0} ide penghasilan`,
+      href: "/target",
       cta: "Perbarui",
-      due: incAge === null || incAge > 30 ? "Tinjau rencana income dengan angka terbaru." : null,
+      due: targets.list.length ? null : "Belum ada target. Buat satu dari mimpi Anda.",
     },
     {
       no: 5,
@@ -72,7 +76,7 @@ export async function JourneyUpdate({ compact = false }: { compact?: boolean }) 
       sub: review ? `Rapor Mingguan terakhir ${tanggalPendek(review.created_at.slice(0, 10))}` : "Rapor Mingguan belum pernah diisi",
       href: "/evaluasi#mingguan",
       cta: "Isi rapor",
-      due: revAge === null || revAge >= 7 ? "Sudah seminggu. Isi Rapor Mingguan (2 menit)." : null,
+      due: revAge === null || revAge >= 7 ? "Sudah seminggu. Pilih satu fokus (1 menit)." : null,
     },
   ];
   const due = rows.filter((r) => r.due).length;

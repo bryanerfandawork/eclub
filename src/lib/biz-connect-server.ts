@@ -41,7 +41,7 @@ async function getWsProductionsRaw(wsId: string): Promise<{ list: Production[]; 
   const supabase = await createClient();
   const [{ data: shops, error }, { data }] = await Promise.all([
     supabase.rpc("ws_shop_links", { p_ws: wsId }),
-    supabase.from("shop_productions").select("*").eq("workspace_id", wsId).in("status", ["suggest", "plan"]).order("created_at").limit(20),
+    supabase.from("shop_productions").select("*").eq("workspace_id", wsId).in("status", ["suggest", "plan"]).order("created_at").limit(60),
   ]);
   if (error) return { list: [], shops: [] };
   return { list: (data ?? []).map(toProd), shops: (shops ?? []) as { shop_id: string; shop_name: string; role: string }[] };
@@ -64,13 +64,13 @@ export async function getProductionKit(wsId: string): Promise<ProductionKit[] | 
   return (data ?? []) as ProductionKit[];
 }
 
-/** Produksi yang terhubung ke satu tugas (kartu konfirmasi di halaman tugas). */
-export async function getTaskProduction(taskId: string): Promise<Production | null> {
-  if (isDemoMode) return null;
+/** Barang produksi yang terhubung ke satu tugas (kartu konfirmasi di halaman tugas). */
+export async function getTaskProductions(taskId: string): Promise<Production[]> {
+  if (isDemoMode) return [];
   const supabase = await createClient();
-  const { data, error } = await supabase.from("shop_productions").select("*").eq("task_id", taskId).limit(1).maybeSingle();
-  if (error || !data) return null;
-  return toProd(data);
+  const { data, error } = await supabase.from("shop_productions").select("*").eq("task_id", taskId).neq("status", "cancel").order("created_at").limit(30);
+  if (error) return [];
+  return (data ?? []).map(toProd);
 }
 
 /** Omzet bisnis sejak 1 Januari (untuk batas pajak setahun). */

@@ -250,7 +250,7 @@ export default async function Home() {
     "Tim melaporkan semua uang masuk & keluar toko dalam satu laporan. Anda tinggal ACC atau minta revisi, termasuk QRIS yang masuk rekening pribadi",
     "Tugas rutin yang muncul sendiri & template tugas",
     "Aktivitas Induk: pantau semua tim & cabang dari satu layar",
-    "Target jualan otomatis dari mimpi, progres terisi dari Kasir",
+    "Beberapa target sekaligus dari mimpi: jualan per hari atau uang masuk per bulan, progres terisi dari Kasir & Keuangan, dibandingkan dengan bulan lalu",
     "Produk dengan ukuran, warna, rasa & varian lain: stok dan harga per varian, unggah banyak produk sekaligus, diskon cukup isi persennya",
     "Pesanan jadi tugas tim: catatan per barang (nama, nomor, ucapan) langsung masuk ke Aktivitas, lengkap dengan petugas dan deadline",
     "Paket hemat (bundling): gabungkan beberapa produk, pembeli pilih ukurannya, stok dan untung terhitung sendiri",
@@ -258,7 +258,7 @@ export default async function Home() {
     "Utang supplier, piutang pelanggan & kasbon usaha tanpa batas, diingatkan H-3 sampai lewat tempo, tagih lewat WA",
     "Tagihan, piutang, kantong & kategori sendiri tanpa batas + grafik 6 bulan",
     "Keuangan project: pembayaran klien & bagi laba ke mimpi",
-    "9 ide income personal & kelas khusus Plus + sertifikat",
+    "Peta Income 6 bulan, 9 ide penghasilan yang cocok, kelas khusus Plus + sertifikat",
     "Harga khusus mentoring & event",
     `Kupon pribadi: teman hemat ${couponOff}%, Anda dapat bagi hasil ${rate}%`,
     ...(waGroupsOn(settings).includes("member") ? [`Grup WhatsApp khusus ${WA_GROUP.member.name}: bertanya & saling menyemangati bersama member lain`] : []),
@@ -281,7 +281,8 @@ export default async function Home() {
     `Diary rahasia berkunci PIN (${lim("diary")} catatan/bulan) + ${lim("diary_kreatif")} Halaman Kreatif/bulan untuk menggambar & tempel stiker`,
     "Backup manual ke Google Drive Anda (Excel rapi) & pulihkan kapan saja",
     "Kartu Member + harga khusus member",
-    "Rapor Mingguan, kelas gratis & komunitas",
+    `${lim("targets") ? `${lim("targets")} target` : "Target"} dari mimpi & Peta Income bulan ini, terisi dari catatan`,
+    "Rapor Mingguan dengan satu fokus, kelas gratis & komunitas",
   ];
 
   const FAQ = [
@@ -292,12 +293,13 @@ export default async function Home() {
     { q: "Apakah EClub hanya untuk pengusaha?", a: "Tidak. EClub untuk siapa saja yang ingin bertumbuh: mahasiswa, karyawan, ibu rumah tangga, pengurus pengajian, freelancer, maupun pemilik usaha. Yang kami latih adalah pola pikir entrepreneur, dan kendaraannya bisa karier, usaha, investasi, atau gabungannya." },
     { q: "Bagaimana EClub mengingatkan pajak dan langganan?", a: `Di menu Pengingat, catat sekali: internet, listrik, BPJS, pajak kendaraan, SIM, sewa, domain, atau apa saja, lalu pilih ulangannya. Setelah beres, tekan Selesai: uangnya tercatat di Keuangan dari rekening yang Anda pilih dan jadwal berikutnya dibuat. Utang dan cicilan tetap di Tagihan & Piutang, dan otomatis terlihat di Pengingat. Gratis: 1 pengingat, diingatkan pada hari H. Plus: tanpa batas, sejak H-30, diulang sampai selesai.${ai ? " Pro AI: isi lewat kalimat atau foto, dan ikut ringkasan pagi WhatsApp." : ""}` },
     { q: "Saya tidak paham akuntansi. Laporan keuangannya bisa saya mengerti?", a: `Bisa. Halaman pertama hanya berisi satu kalimat, perjalanan uang dari awal sampai akhir bulan, belanja terbanyak, dan yang perlu diperhatikan. Untuk buku Pribadi bulan ini gratis. Plus menambah laporan lengkap untuk semua buku dan periode: laba rugi, arus kas, neraca, umur piutang, dan perbandingan dengan periode sebelumnya, siap PDF dan Excel.${ai ? " Dengan Pro AI, laporannya dijelaskan dengan bahasa sehari-hari." : ""}` },
+    { q: "Saya bukan pedagang. Apa gunanya target?", a: `Pilih target uang masuk per bulan, misalnya sampingan Rp1 juta untuk mimpi Anda. Setiap kali Anda mencatat uang masuk, progresnya naik sendiri dan terlihat di Hari ini. Yang berjualan bisa memakai target jual per hari, terisi dari Kasir. Setiap Minggu, EClub menunjukkan hasilnya dan Anda memilih satu fokus saja. Gratis ${lim("targets") ?? "beberapa"} target, Plus bisa beberapa sekaligus.${ai ? " Pro AI menyarankan fokusnya." : ""}` },
     { q: "Uang bos atau teman sering numpang lewat di rekening saya. Bagaimana mencatatnya?", a: "Pilih Uang lewat saat mencatat. Saldo rekening tetap cocok, tetapi uang itu tidak dihitung sebagai penghasilan, belanja, atau kekayaan Anda. EClub juga menunjukkan berapa yang belum diteruskan. Gratis untuk semua." },
     { q: "Bisa catat utang supplier dan pelanggan yang belum bayar?", a: `Bisa, untuk usaha, kas bersama, maupun arisan. Belanja stok belum dibayar? Pilih Bayar nanti: stok langsung bertambah dan utangnya tercatat sendiri. Pelanggan baru DP? Pilih Bayar nanti / DP di Kasir, sisanya masuk daftar yang harus ditagih. Gaji yang belum dibayar dan kasbon karyawan juga ikut terlihat. Sewa, cicilan, dan lainnya bisa diisi manual. Gratis ${lim("fin_book_debts")} catatan aktif, Plus tanpa batas dengan pengingat bertahap dan tagih lewat WhatsApp.` },
     { q: "Bagaimana kalau kasir diam-diam mengubah atau menghapus transaksi?", a: "Tidak bisa. Semua penjualan otomatis terekam, lengkap dengan nama kasir dan jamnya. Kalau ada yang salah, kasir menulis alasannya dan mengirim permintaan ke Anda. Stok dan uang baru berubah setelah Anda menekan ACC, dan riwayat sebelum dan sesudahnya tetap tersimpan." },
     { q: "Usaha saya menerima pesanan khusus, misalnya jersey dengan nama. Cocok?", a: "Cocok. Nama, nomor, atau permintaan khusus ditulis per barang, oleh kasir maupun pembeli di toko online. Setelah dibayar, tekan Tambahkan ke Aktivitas: isi pesanan jadi poin tugas, Anda tinggal pilih petugas dan deadline (Plus). Saat pekerjaannya selesai, kasir dikabari supaya bisa menghubungi pelanggan. Anggota tim cukup akun gratis." },
     { q: "Kasir saya dua orang, bergantian. Bisa?", a: `Bisa. Buat shift pagi dan sore di Bisnisku, lalu pilih orangnya. Tiap orang memakai akun gratisnya sendiri dan menekan Mulai shift, jadi jelas siapa yang melayani, jam berapa, dan dibayar lewat apa. Saat pulang ia menghitung uang laci, dan Anda langsung tahu pas atau tidak. Kasirnya juga punya tugas lain? Cukup menekan mulai sekali, EClub mengingatkan di HP-nya sebelum shift mulai dan kalau ada yang lupa diselesaikan. Tenggang waktu terlambat bisa Anda atur. Penjualan dan tugasnya masuk satu laporan. Shift juga berlaku untuk bagian stok, dapur, atau kurir. Nota bisa dikirim ke WhatsApp atau dicetak ke printer Bluetooth (langsung dari Android dan laptop, di iPhone lewat WhatsApp). Pemilik usahanya yang perlu Plus.` },
-    { q: "Apa itu Teman Tumbuh?", a: `Avatar kartun Anda di EClub. Setiap laporan harian (rencana, kebiasaan, syukur, lapor uang) jadi makanannya, dan aktivitas lain (ibadah, jualan, tugas selesai, belajar, langkah mimpi, Diary) jadi camilannya, terisi sendiri. Setiap kali diberi makan, avatar berterima kasih dengan kata-kata yang selalu berbeda, dan ekspresinya makin ceria sampai paling bahagia setelah 4 suapan. Anda juga bisa bercerita ke avatar: ia membalas dengan empati, dan (Plus) ceritanya langsung jadi isian laporan. Ada 3 misi kecil setiap hari (diam dulu selama Anda menjalani tantangan, hadiahnya tetap bisa diambil), poin, peti hadiah, level, lencana, dan Musim tiap 3 bulan. Avatar tumbuh dalam 12 tahap, dari bayi sampai sesepuh bijak, mengikuti konsistensi dan kemajuan mimpi Anda. Bolong sehari? Tidak apa-apa: targetnya ${WEEK_TARGET} dari 7 hari dengan ${WEEK_LIBUR} jatah libur. Avatar bergerak sendiri dan bisa Anda gerakkan; geser kartunya untuk melihat Kartu Karakter. Ada juga Game Doa & Afirmasi: ucapkan dzikir, doa, atau afirmasi, dan avatar ikut bermain. Plus membuka seluruh peta, gerakan salto/joget/terbang, Layar Mulai Hari, poin dari semua camilan, tukar poin di Toko Avatar, dan Tukar Koleksi antar member. Poin tidak bisa dibeli dengan uang dan tidak bisa diuangkan, jadi semuanya hasil konsisten.` },
+    { q: "Apa itu Teman Tumbuh?", a: `Avatar kartun Anda di EClub. Ada 4 makanan setiap hari: tugas, kebiasaan, syukur, dan uang. Makanannya siap dari kegiatan Anda di EClub, misalnya tugas selesai, jualan, dzikir, atau catatan uang, jadi tidak perlu lapor dua kali. Lalu Anda yang menyuapinya, dan avatar berterima kasih dengan kata-kata yang selalu berbeda. Ia tumbuh pelan-pelan, hanya kalau disuapi. Hari itu tidak ada uang masuk atau keluar? Cukup satu ketukan, tetap dihitung. Anda juga bisa bercerita ke avatar: ia membalas dengan empati, dan (Plus) ceritanya langsung jadi isian laporan. Ada 3 misi kecil setiap hari (diam dulu selama Anda menjalani tantangan, hadiahnya tetap bisa diambil), poin, peti hadiah, level, lencana, dan Musim tiap 3 bulan. Avatar tumbuh dalam 12 tahap, dari bayi sampai sesepuh bijak, mengikuti konsistensi dan kemajuan mimpi Anda. Bolong sehari? Tidak apa-apa: targetnya ${WEEK_TARGET} dari 7 hari dengan ${WEEK_LIBUR} jatah libur. Avatar bergerak sendiri dan bisa Anda gerakkan; geser kartunya untuk melihat Kartu Karakter. Ada juga Game Doa & Afirmasi: ucapkan dzikir, doa, atau afirmasi, dan avatar ikut bermain. Plus membuka seluruh peta, gerakan salto/joget/terbang, Layar Mulai Hari, poin dari semua camilan, tukar poin di Toko Avatar, dan Tukar Koleksi antar member. Poin tidak bisa dibeli dengan uang dan tidak bisa diuangkan, jadi semuanya hasil konsisten.` },
     { q: "Apa itu Mimpi Bersama?", a: `Mimpi yang diwujudkan bareng teman atau keluarga, misalnya liburan bersama sahabat, umrah sekeluarga, atau kado patungan. Pemilik mimpi mengajak lewat username (bisa lebih dari satu orang). Setelah menerima ajakan, tiap orang mencatat setorannya sendiri: berapa, disimpan di rekening atau kantong mana, dan catatannya. Semua bisa melihat siapa sudah menabung berapa, total terkumpul, saran patungan adil per orang per bulan, dan mencentang langkah bersama. Bila memilih kantong sendiri, uangnya ikut ditandai di Keuangan, dan semua orang dikabari lewat notifikasi setiap ada setoran. Gratis: bisa diajak dan ikut menabung. Plus: mengajak sampai 10 teman per mimpi.${ai ? " Pro AI: tanpa batas + saran patungan dari AI." : ""}` },
     { q: "Siapa yang perlu Plus di Aktivitas?", a: `Aktivitas sendiri gratis untuk semua. Begitu butuh bantuan orang lain, tekan Ajak tim (Plus). Hanya pembuatnya yang perlu Plus: anggota, asisten, dan tamu undangan cukup akun gratis, tetap bisa mengerjakan tugas, menyalakan timer kerja, kirim bukti, dan ikut rapat. Unduh laporan PDF/PowerPoint khusus akun Plus (biasanya pemimpin timnya). Plus tahunan hingga ${teamY} anggota per aktivitas, bulanan hingga ${teamM}. Mimpi, keuangan, dan kebiasaan pribadi anggota tetap tidak terlihat.` },
     { q: "Apa itu Linimasa?", a: `Ruang kecil untuk teman dekat di menu Aktivitas, terinspirasi Path: maks 150 teman. Bagikan pikiran, foto, check-in, sedang bersama siapa, lagu/buku/film, dan tidur/bangun lewat tombol +. Check-in hanya bisa memilih tempat asli di sekitar GPS Anda (dicek ulang oleh server), lokasi disimpan kasar. Capaian seperti syukur harian, kebiasaan lengkap, mimpi tercapai, atau lulus langkah bisa muncul otomatis, hanya yang Anda pilih, dan angka uang tidak pernah tampil. Teman memberi 5 reaksi dan komentar, dan Hari ini menampilkan kilas balik momen setahun lalu. Gratis: melihat, memberi reaksi, dan menerima ajakan berteman. Plus: membagikan momen, komentar, dan mengajak teman.${ai ? " Pro AI: rangkuman bulanan dari AI." : ""}` },
@@ -442,8 +444,9 @@ export default async function Home() {
         id="teman-tumbuh"
         eyebrow="Baru · Teman Tumbuh"
         title={<>Susah konsisten? <span className="text-brand">Sekarang rasanya seperti main game.</span></>}
-        desc="Setiap laporan harian Anda jadi makanan untuk avatar Anda. Makin rajin, makin bahagia, dan dia tumbuh dari bayi sampai sesepuh bijak bersama mimpi Anda."
+        desc="Kerja, ibadah, dan catatan uang Anda menyiapkan makanan untuk avatar Anda. Suapi dia setiap hari, lihat dia tersenyum, dan temani dia tumbuh dari bayi sampai sesepuh bijak bersama mimpi Anda."
         points={[
+          { t: "Baru: cukup jalani harimu. Tugas selesai, jualan, dan dzikir langsung jadi makanan, kamu tinggal menyuapinya", tier: "Gratis" },
           { t: "3 misi kecil tiap hari, poin, peti hadiah & naik level", tier: "Gratis" },
           { t: "Baru: Ikhtiar Langit. Usaha jalan, doa juga jalan. Tulis mimpimu, langsung muncul doa dan amalannya: apa, kapan, berapa kali. Sedih? Ada doa penguat hati. Dzikir 33x tinggal ketuk, puasa Senin Kamis dan Tahajud diingatkan. Tersedia untuk enam agama", tier: "Gratis + Plus" },
           ...(quran ? [{ t: "Baru: Al-Qur'an 30 juz seindah mushaf cetak, dengan arti di bawah setiap kata dan tajwid berwarna. Baca satu halaman sehari, dengarkan qarinya, pasang tanda berhenti, besok lanjut dari ayat yang sama. Teks dan arti dari Kementerian Agama", tier: "Gratis + Plus" as const }] : []),
@@ -468,7 +471,7 @@ export default async function Home() {
             <div className="flex items-end justify-around">
               {(
                 [
-                  [{ ...defaultAvatar("L"), name: "Tumbu" }, "lesu", 74, 1, "Bayi · belum lapor"],
+                  [{ ...defaultAvatar("L"), name: "Tumbu" }, "lesu", 74, 1, "Bayi · belum disuapi"],
                   [AV_L, "ceria", 104, 6, "Remaja · rajin"],
                   [{ ...AV_P, wear: { head: "mahkota", item: "piala" } }, "girang", 128, 9, "Dewasa · juara"],
                 ] as const
@@ -480,7 +483,7 @@ export default async function Home() {
               ))}
             </div>
             <div className="mt-6 grid grid-cols-4 gap-2 text-center">
-              {[["🍚", "Rencana"], ["🥗", "Kebiasaan"], ["🍎", "Syukur"], ["🥛", "Lapor uang"]].map(([e, t], i) => (
+              {[["🍚", "Tugas"], ["🥗", "Kebiasaan"], ["🍎", "Syukur"], ["🥛", "Uang"]].map(([e, t], i) => (
                 <span key={t} className={`rounded-2xl py-2 text-[11px] font-semibold ${i < 3 ? "bg-gold text-white" : "bg-white/70 text-muted"}`}>
                   <span className="block text-xl">{e}</span>
                   {t}

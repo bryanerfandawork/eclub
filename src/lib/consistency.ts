@@ -11,7 +11,7 @@
  * transaksi dicatat, menandai "tidak ada transaksi", atau camilan Teman Tumbuh dari aktivitas lain (SQL 147).
  */
 
-import type { SnackKey } from "./avatar";
+import type { Meals, SnackKey } from "./avatar";
 
 export const WEEK_TARGET = 5;
 export const WEEK_LIBUR = 2;
@@ -41,6 +41,8 @@ export type Consistency = {
   feed?: { rencana: boolean; kebiasaan: boolean; syukur: boolean; uang: boolean };
   /** Camilan hari ini dari aktivitas lain (SQL 147). undefined = SQL belum dijalankan. */
   snacks?: SnackKey[];
+  /** Makanan yang sudah disuapkan dan yang menunggu (SQL 166). undefined = SQL belum dijalankan. */
+  meals?: Meals;
   /** Ringkasan 7 hari terakhir (Kartu Pekan Ini, game tahap 4). */
   week7?: Week7;
 };
