@@ -1020,3 +1020,8 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 ## Catat uang terbaca di Taman (31 Des 2026, v0.82.0, SQL 165_catat_uang_terbaca)
 
 "Uang" di Taman dan Hari ini = ada `fin_transactions.tx_date` hari ini ATAU baris `fin_checks` hari ini. Pemicu `fin_mark_today` mengisi `fin_checks` dengan `auto = true` saat catatan bertanggal lain dibuat, tabungan mimpi disisihkan, atau saldo dicocokkan. `auto = false` tetap berarti tombol "Tidak ada transaksi"; jangan menganggap semua baris `fin_checks` sebagai tanpa transaksi. `getConsistency` mengurutkan terbaru dulu karena Supabase membatasi 1.000 baris per permintaan.
+
+## Satu kartu produksi (31 Des 2026, v0.80.0, SQL 163_produksi_satu_kartu)
+- Sekali mulai = satu `batch_id` = satu kartu = satu tugas. Tiap barang tetap satu baris `shop_productions`. Pengelompokan hanya lewat `productionCards()` (`lib/biz-connect.ts`), tampilan hanya lewat `components/biz/production-card.tsx`.
+- Semua mulai produksi lewat `startProduction` → RPC `shop_production_batch`. Tanpa SQL 163, satu barang jatuh ke jalur lama (`createProduction` / `ws_production_start`).
+- `shop_production_finish` sekarang menutup tugas hanya setelah tidak ada barang `plan`/`suggest` di tugas itu. SQL 107 tidak boleh dijalankan ulang sesudah 163 tanpa menjalankan 163 lagi.

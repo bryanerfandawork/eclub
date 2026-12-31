@@ -6,6 +6,7 @@ import { NeedSql } from "@/components/shop/need-sql";
 import { ProductionBoard } from "@/components/biz/production-board";
 import { ProductionList } from "@/components/biz/ws-production-card";
 import { getProductionKit, getWsProductions } from "@/lib/biz-connect-server";
+import { productionCards } from "@/lib/biz-connect";
 import { canManage, getWorkspace, personName } from "@/lib/team";
 
 export const metadata = { title: "Ruang produksi" };
@@ -45,7 +46,7 @@ export default async function WsProduksiPage({ params }: { params: Promise<{ id:
           mode={{ kind: "team", wsId: id }}
           products={products}
           materials={materials}
-          openCount={prod.list.length}
+          openCount={productionCards(prod.list).length}
           running={<ProductionList wsId={id} list={prod.list} manage={canManage(role)} people={active} />}
         />
       )}
