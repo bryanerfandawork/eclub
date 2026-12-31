@@ -4,6 +4,8 @@ import { AI_SMART, aiConfigured, aiQuota, buildTodayContext, buildUserContext, c
 import { todayJakarta } from "@/lib/format";
 import { isFlow } from "@/lib/finance";
 import { getChallengeWeek } from "@/lib/challenge-server";
+import { getTargetsNow } from "@/lib/target-server";
+import { getReviews } from "@/lib/week-server";
 import type { RaporAi } from "@/lib/ai-actions";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
@@ -42,12 +44,14 @@ const SCHEMA = {
 
 async function weekData(supabase: Awaited<ReturnType<typeof createClient>>) {
   const from = todayJakarta(-6);
-  const [daily, habits, gr, tx, week] = await Promise.all([
+  const [daily, habits, gr, tx, week, targets, reviews] = await Promise.all([
     supabase.from("daily_actions").select("title, action_date, done, status, followups").gte("action_date", from).lte("action_date", todayJakarta()).limit(200),
     supabase.from("habit_logs").select("log_date").gte("log_date", from),
     supabase.from("gratitude_entries").select("entry_date, items, mood").gte("entry_date", from),
     supabase.from("fin_transactions").select("kind, amount, category, wallet").gte("tx_date", from).is("book_id", null).limit(500),
     getChallengeWeek(),
+    getTargetsNow().catch(() => []),
+    getReviews(),
   ]);
   const d = (daily.data ?? []) as { title: string; done: boolean; status?: string; followups?: number }[];
   const done = d.filter((x) => x.done).map((x) => x.title);
@@ -63,6 +67,8 @@ async function weekData(supabase: Awaited<ReturnType<typeof createClient>>) {
     `Rencana belum selesai (${open.length}): ${open.slice(0, 15).join("; ") || "-"}`,
     `Centang kebiasaan: ${(habits.data ?? []).length}x dalam 7 hari.`,
     `Tantangan (usaha harian): ${week.map((w) => `${w.title} ${w.done}/${w.days} hari terjadwal minggu ini, total ${w.total}/${w.goal}`).join("; ") || "-"}`,
+    `Target: ${targets.map((n) => `${n.t.product} ${n.pct}% (${n.t.kind === "sell" ? "hari ini" : "bulan ini"}, ${n.got} dari ${n.goal})`).join("; ") || "-"}`,
+    `Fokus mingguan yang dipilih: ${reviews.slice(0, 2).map((r) => `${r.focus} (mulai ${r.week})`).join("; ") || "-"}`,
     `Jurnal syukur: ${(gr.data ?? []).length} hari. ${((gr.data ?? []) as { items: string[] }[]).flatMap((g) => g.items).slice(0, 8).join("; ")}`,
     `Uang pribadi minggu ini: masuk Rp${t.filter((x) => x.kind === "in").reduce((n, x) => n + Number(x.amount), 0)}, keluar Rp${out.reduce((n, x) => n + Number(x.amount), 0)}. Per kategori: ${[...byCat.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${k} Rp${v}`).join(", ") || "-"}`,
   ].join("\n");
@@ -106,7 +112,7 @@ Anda menulis Rapor Mingguan AI: membaca seminggu hidup pengguna lalu memberi ump
 - ringkasan: 2-3 kalimat.
 - menang: 2-4 hal yang patut dirayakan (spesifik, pakai data).
 - perhatian: 1-3 hal yang perlu diperbaiki (tanpa menghakimi).
-- saran: TEPAT 3 saran untuk minggu depan. rencana = satu kalimat rencana aksi yang bisa langsung dicatat (maks 80 karakter).
+- saran: TEPAT 3 saran untuk minggu depan. judul = kalimat ajakan singkat yang bisa jadi satu fokus minggu (maks 80 karakter). rencana = satu kalimat rencana aksi yang bisa langsung dicatat (maks 80 karakter).
 Jangan mengarang data. Bila data sedikit, sarankan kebiasaan mencatat yang sederhana.
 
 Data pengguna:

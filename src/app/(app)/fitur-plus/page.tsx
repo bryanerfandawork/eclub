@@ -80,7 +80,7 @@ export default async function FiturPlusPage() {
         ["🧭", "Tes Gaya Diri", "Kenali cara kerja dan berkomunikasi Anda.", "/gaya-diri"],
         ["🎡", "8 Wheel Entrepreneur", "Cek 8 sisi kesiapan Anda sebagai pengusaha.", "/assessment/8-wheel-entrepreneur"],
         ["🃏", "Kartu Karakter lengkap", "Jenis karakter & kekuatan usaha ikut mengisi Kartu Karakter di Taman Tumbuh.", "/dashboard#karakter"],
-        ["💡", "Ide Peta Income lengkap", "Ide penghasilan yang cocok untuk Anda.", "/income"],
+        ["💡", "Peta Income 6 bulan & ide penghasilan", "Lihat perkembangan tiap sumber uang dan 9 ide yang cocok untuk Anda. Gratis: peta bulan ini.", "/income"],
       ],
     },
     {
@@ -92,7 +92,7 @@ export default async function FiturPlusPage() {
         ["📋", "Ringkasan buku per orang", "Uang masuk, keluar, saldo, modal, utang, dan piutang per orang, untuk periode apa saja. Gratis: ringkasan bulan ini.", "/keuangan/ringkasan"],
         ["🧾", "Rekap klaim uang pribadi", "Uang pribadi yang dipakai usaha (bayar listrik, meminjamkan ke kas) terinci per bulan, siap dikirim ke pemilik usaha lewat PDF atau WhatsApp. Gratis: catat talangan, pinjaman, dan modal, lalu lihat totalnya.", "/keuangan/klaim"],
         ["🤝", "Mimpi Bersama", "Ajak teman atau keluarga lewat username (sampai 10 orang per mimpi) untuk liburan, perjalanan ibadah, atau kado patungan. Tiap orang catat setoran & lokasi uangnya, lihat siapa sudah nabung berapa, patungan adil per bulan, dan langkah bersama. Akun Gratis tetap bisa diajak dan ikut menabung.", "/goals"],
-        ["🎯", "Target Jualan otomatis", "Target jualan dari mimpi jadi tugas setiap hari di Aktivitas usaha, progres terisi dari Kasir.", "/target"],
+        ["🎯", "Beberapa target sekaligus", "Target jualan dan target uang untuk tiap mimpi, dibandingkan dengan bulan lalu. Target jualan bisa otomatis jadi tugas setiap hari. Gratis: 1 target.", "/target"],
         ["🔥", "Tantangan tanpa batas waktu", "Jalankan 3 tantangan sekaligus (misalnya diet 6 bulan sambil menabung 40 hari), atur lamanya dalam hari, bulan, atau tahun, dan tulis tantangan sendiri. Gratis: 1 tantangan, 7 hari, dari daftar.", "/tantangan"],
         ["🔔", "Pengingat tantangan lebih lengkap", "Sampai 3 jam pengingat per tantangan, dan diingatkan 5 sampai 15 menit sebelum waktu sholat supaya sempat ke masjid. Gratis: 1 jam pengingat, dan waktu sholat tepat saat masuk waktu.", "/tantangan"],
         ["💛", "Bagikan hasil tantangan", "Ceritakan tantangan yang selesai ke teman dekat di Linimasa. Ibadah tetap pribadi. Gratis: simpan ceritanya ke Diary.", "/tantangan"],

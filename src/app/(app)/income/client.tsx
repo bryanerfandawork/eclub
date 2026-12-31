@@ -3,11 +3,11 @@
 import { Info, TitleInfo } from "@/components/info";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { CheckCircle2, Circle, HelpCircle, Lightbulb, Plus, Sparkles, Target, Trash2, X } from "lucide-react";
+import { CheckCircle2, ChevronDown, Circle, HelpCircle, Lightbulb, Plus, Sparkles, Target, Trash2, X } from "lucide-react";
 import { SaveStatus, useAutoSave } from "@/components/autosave";
 import { saveIncome } from "@/app/actions/income";
 import { saveEmergencyFund } from "@/app/actions/dreams";
-import { HELP, KIND_DESC, KIND_LABEL, KIND_SEF, NO_INCOME_ROLES, SOURCE_ROLES, STEADY_TIPS, avgMonths, safeAmount, ymDiff, ymName, ymNow, ymShift, situationOf, sourcesFilled, summarize, toRows, type DreamLite, type IncomeKind, type IncomeProfile } from "@/lib/income";
+import { HELP, KIND_DESC, KIND_LABEL, KIND_SEF, NO_INCOME_ROLES, SOURCE_ROLES, STEADY_TIPS, avgMonths, safeAmount, ymDiff, ymName, ymNow, ymShift, situationOf, sourcesFilled, summarize, toRows, type DreamLite, type Expense, type IncomeKind, type IncomeProfile, type Source } from "@/lib/income";
 
 type Props = {
   initial: IncomeProfile;
@@ -20,6 +20,12 @@ type Props = {
   /** Ruang kerja saya (perusahaan/project) untuk dihubungkan ke kesibukan. */
   workspaces?: { id: string; name: string; kind: string; icon: string; info: string | null; href: string }[];
   canCreateWs?: boolean;
+  /** Angka dari catatan Keuangan (income-notes). Bila ada, semua hitungan memakainya, bukan taksiran yang diketik. */
+  now?: { sources: Source[]; expenses: Expense[] } | null;
+  /** Kartu Peta dari catatan, tampil paling atas. */
+  top?: React.ReactNode;
+  /** Di halaman Target: tombol jadikan target di tiap ide. */
+  onHasTarget?: string[];
 };
 
 /** Kesibukan yang wajar punya perusahaan/project sendiri atau ikut tim. */
@@ -70,6 +76,24 @@ function Section({ id, n, title, desc, help, children }: { id: string; n: number
       </div>
       <div className="mt-4">{children}</div>
     </section>
+  );
+}
+
+/** Taksiran tidak lagi diminta di depan: dilipat bila peta dari catatan sudah tampil. */
+function Fold({ on, children }: { on: boolean; children: React.ReactNode }) {
+  if (!on) return <>{children}</>;
+  return (
+    <details id="taksiran" className="group card scroll-mt-20 p-4">
+      <summary className="flex cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
+        <span className="text-2xl" aria-hidden>📝</span>
+        <span className="min-w-0 flex-1">
+          <b className="block text-heading">Kesibukan & taksiran saya</b>
+          <span className="block text-xs text-muted">Boleh dilewati. Dipakai selama catatan Keuangan belum lengkap.</span>
+        </span>
+        <ChevronDown className="h-5 w-5 shrink-0 text-brand transition group-open:rotate-180" />
+      </summary>
+      <div className="mt-4 space-y-5">{children}</div>
+    </details>
   );
 }
 
@@ -152,7 +176,7 @@ function CatchUp({ at, behind, onSave }: { at: string; behind: number; onSave: (
   );
 }
 
-export function IncomeMap({ initial, isNew, dreams, hint, mode, ideas, emergency, workspaces = [], canCreateWs = false }: Props) {
+export function IncomeMap({ initial, isNew, dreams, hint, mode, ideas, emergency, workspaces = [], canCreateWs = false, now = null, top, onHasTarget = [] }: Props) {
   const [sources, setSources] = useState(() => {
     const rows = toRows(initial.situation, initial.sources);
     return withIds(rows.length ? rows : [{ kind: "active" as IncomeKind, name: "", amount: 0, role: "" }]);
@@ -166,15 +190,16 @@ export function IncomeMap({ initial, isNew, dreams, hint, mode, ideas, emergency
   );
   const json = JSON.stringify(profile);
   const saveState = useAutoSave(json, () => saveIncome(JSON.parse(json), "income"));
-  const s = useMemo(() => summarize(profile, dreams), [profile, dreams]);
+  const real = useMemo(() => (now ? { ...profile, ...now } : profile), [profile, now]);
+  const s = useMemo(() => summarize(real, dreams), [real, dreams]);
   const need = [
     { ok: profile.sources.some((x) => x.role), label: "Pilih minimal 1 kesibukan", href: "#kondisi" },
     { ok: sourcesFilled(profile.sources), label: "Isi penghasilan dari kesibukan itu", href: "#kondisi" },
     { ok: profile.expenses.some((x) => x.amount > 0), label: "Isi pengeluaran bulanan", href: "#pengeluaran" },
   ];
-  const complete = need.every((n) => n.ok);
+  const complete = !!now || need.every((n) => n.ok);
 
-  const topExpense = [...profile.expenses].sort((a, b) => b.amount - a.amount)[0];
+  const topExpense = [...real.expenses].sort((a, b) => b.amount - a.amount)[0];
   const faster = s.monthsNow && s.monthsWithPlan ? s.monthsNow - s.monthsWithPlan : 0;
   const focusIdx = KINDS.indexOf(s.focus);
 
@@ -182,7 +207,8 @@ export function IncomeMap({ initial, isNew, dreams, hint, mode, ideas, emergency
     <div>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
         <div className="min-w-0 space-y-5">
-          {isNew && mode === "kondisi" && (
+          {top}
+          {isNew && !top && mode === "kondisi" && (
             <div className="flex items-start gap-3 rounded-2xl bg-gold-soft/70 p-4 text-sm text-ink">
               <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
               <p>
@@ -192,7 +218,7 @@ export function IncomeMap({ initial, isNew, dreams, hint, mode, ideas, emergency
           )}
 
           {mode === "kondisi" && (
-            <>
+            <Fold on={!!top}>
           <Section id="kondisi" n={1} title="Kesibukan & penghasilan Anda" desc="Setiap kesibukan, berapa hasilnya per bulan, dan jenisnya. Punya lebih dari satu? Tambahkan saja.">
             <span id="penghasilan" />
             <div className="space-y-3">
@@ -391,11 +417,11 @@ export function IncomeMap({ initial, isNew, dreams, hint, mode, ideas, emergency
             </button>
           </Section>
 
-            </>
+            </Fold>
           )}
 
           {mode === "rencana" && (
-          <Section id="rencana" n={1} title="Rencana income berikutnya" desc="Sumber penghasilan tambahan (massive income) yang ingin Anda bangun, dan targetnya per bulan." help="plans">
+          <Section id="rencana" n={1} title="Ide penghasilan" desc="Sumber penghasilan tambahan (massive income) yang ingin Anda bangun, dan perkiraan hasilnya per bulan. Sudah siap dimulai? Jadikan target." help="plans">
             <div className="space-y-2">
               {plans.map((x, i) => (
                 <div key={x._k} className="grid grid-cols-[minmax(0,1fr)_140px_auto] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_180px_auto]">
@@ -410,6 +436,17 @@ export function IncomeMap({ initial, isNew, dreams, hint, mode, ideas, emergency
                   <button type="button" onClick={() => setPlans((xs) => xs.filter((_, j) => j !== i))} aria-label="Hapus" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-paper hover:text-danger">
                     <X className="h-4 w-4" />
                   </button>
+                  {x.name.trim() && x.target > 0 && (
+                    <span className="col-span-3 -mt-1 mb-1 text-xs">
+                      {onHasTarget.includes(x.name.trim().toLowerCase()) ? (
+                        <span className="font-semibold text-success">✓ Sudah jadi target</span>
+                      ) : (
+                        <Link href={`/target?jenis=uang&nama=${encodeURIComponent(x.name.trim())}&nominal=${x.target}#buat`} className="font-semibold text-brand">
+                          Jadikan target ›
+                        </Link>
+                      )}
+                    </span>
+                  )}
                 </div>
               ))}
             </div>
@@ -534,7 +571,7 @@ export function IncomeMap({ initial, isNew, dreams, hint, mode, ideas, emergency
             </div>
           )}
 
-          {complete && mode === "rencana" && (
+          {complete && (mode === "rencana" || !!top) && (
           <div id="mimpi" className="card scroll-mt-20 p-5">
             <p className="flex items-center gap-2 font-bold text-heading">
               <Target className="h-4 w-4 text-brand" /> Sinkron dengan mimpi
@@ -577,15 +614,17 @@ export function IncomeMap({ initial, isNew, dreams, hint, mode, ideas, emergency
                       Jika rencana massive income berjalan: ±{s.monthsWithPlan} bulan, {faster} bulan lebih cepat! 🚀
                     </p>
                   )}
-                  {s.gap > 0 && s.planned === 0 && <p className="text-muted">Tutup selisihnya dengan satu rencana massive income di langkah 4.</p>}
+                  {mode === "rencana" && s.gap > 0 && s.planned === 0 && <p className="text-muted">Tutup selisihnya dengan satu ide penghasilan di daftar ini.</p>}
                 </div>
               </>
             )}
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
               <Help k="dreams" />
-              <Link href="/target" className="text-xs font-semibold text-brand hover:underline">
-                Pecah jadi target jualan harian →
-              </Link>
+              {mode === "kondisi" && (
+                <Link href={s.gap > 0 ? `/target?jenis=uang&nama=${encodeURIComponent("Tambahan untuk mimpi")}&nominal=${s.gap}#buat` : "/target"} className="btn-primary w-full">
+                  {s.gap > 0 ? `Jadikan target: tambah ${rp(s.gap)}/bulan` : "Buat target"}
+                </Link>
+              )}
             </div>
           </div>
           )}

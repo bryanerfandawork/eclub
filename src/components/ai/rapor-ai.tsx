@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, Loader2, Plus, Sparkles } from "lucide-react";
 import { applyAiAction } from "@/app/actions/ai";
+import { setFocus } from "@/app/actions/review";
 import type { RaporAi } from "@/lib/ai-actions";
 
 /** Rapor Mingguan AI (Pro AI): sekali per minggu, 3 saran yang bisa langsung jadi rencana besok. */
@@ -13,6 +14,7 @@ export function RaporAiCard() {
   const [left, setLeft] = useState<number | null>(1);
   const [err, setErr] = useState("");
   const [topup, setTopup] = useState(false);
+  const [focused, setFocused] = useState<number | "busy" | string | null>(null);
   const [added, setAdded] = useState<Record<number, "busy" | "ok" | string>>({});
   useEffect(() => {
     fetch("/api/ai/rapor")
@@ -38,6 +40,12 @@ export function RaporAiCard() {
     setAdded((a) => ({ ...a, [i]: "busy" }));
     const res = await applyAiAction({ type: "rencana", judul, tanggal: tomorrow, dream_id: "", emoji: "", teks: "" }).catch(() => ({ error: "Gagal." }));
     setAdded((a) => ({ ...a, [i]: res.error ?? "ok" }));
+  };
+
+  const focus = async (i: number, judul: string) => {
+    setFocused("busy");
+    const res = await setFocus(judul).catch(() => ({ error: "Gagal. Coba lagi." }));
+    setFocused(res && "error" in res && res.error ? res.error : i);
   };
 
   return (
@@ -122,10 +130,20 @@ export function RaporAiCard() {
                         {added[i] === "busy" ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3 w-3" />} {s.rencana}
                       </button>
                     ))}
+                  {focused === i ? (
+                    <p className="mt-2 flex items-center gap-1 text-xs font-bold text-success">
+                      <Check className="h-3.5 w-3.5" /> Jadi fokus di Hari ini
+                    </p>
+                  ) : (
+                    <button type="button" data-no-busy disabled={focused === "busy"} onClick={() => focus(i, s.judul)} className="mt-2 block text-xs font-semibold text-brand">
+                      Jadikan fokus ›
+                    </button>
+                  )}
                   {added[i] && added[i] !== "ok" && added[i] !== "busy" && <p className="mt-1 text-xs text-danger">{added[i]}</p>}
                 </div>
               ))}
             </div>
+            {typeof focused === "string" && focused !== "busy" && <p className="mt-2 text-xs text-danger">{focused}</p>}
           </div>
         </div>
       )}

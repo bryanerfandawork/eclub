@@ -105,7 +105,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "lima-langkah", section: "mulai", title: "Langkah Awal (3 langkah) & Lengkapi kapan saja", plan: "free", href: "/journey",
     summary: "Setup cukup 3 langkah ringan, sekitar 7 menit: Mimpi, Cek Posisi, Kenali EClub. Setelah Teman Tumbuh lahir, Anda memilih mau mulai dari mana. Isian lain boleh dilengkapi pelan-pelan.",
-    steps: ["Langkah 1 · Mimpi pertama: pilih contoh (umroh, usaha, rumah, bebas utang, dll) atau tulis sendiri. 3 langkah kecilnya sudah disiapkan. Dana & tanggal boleh nanti.", "Langkah 2 · Cek Posisi: 10 pertanyaan pilihan ganda, sekitar 3 menit.", "Langkah 3 · Kenali EClub: lihat cara Mimpi, Hari ini, Keuangan, Teman Tumbuh, dan Rapor Mingguan saling terhubung, lalu tekan Saya paham.", "Teman Tumbuh lahir di Taman Tumbuh. Setelah itu EClub bertanya sekali: mau mulai dari mana? Pilih Atur keuangan, Kerja bareng tim, Kelola usaha, Wujudkan mimpi, atau Bangun kebiasaan baik, dan EClub langsung membuka bagian itu. Bisa dilewati, dan bisa diganti lewat menu Langkah Awal.", "Yang daftar dari undangan tim langsung masuk ke timnya. Mulai besok, aplikasi langsung membuka Hari ini.", "Menu Langkah Awal › Lengkapi kapan saja: kondisi keuangan, potensi diri, rencana income, kebiasaan. Taman Tumbuh menyarankan satu per satu."],
+    steps: ["Langkah 1 · Mimpi pertama: pilih contoh (umroh, usaha, rumah, bebas utang, dll) atau tulis sendiri. 3 langkah kecilnya sudah disiapkan. Dana & tanggal boleh nanti.", "Langkah 2 · Cek Posisi: 10 pertanyaan pilihan ganda, sekitar 3 menit.", "Langkah 3 · Kenali EClub: lihat cara Mimpi, Hari ini, Keuangan, Teman Tumbuh, dan Rapor Mingguan saling terhubung, lalu tekan Saya paham.", "Teman Tumbuh lahir di Taman Tumbuh. Setelah itu EClub bertanya sekali: mau mulai dari mana? Pilih Atur keuangan, Kerja bareng tim, Kelola usaha, Wujudkan mimpi, atau Bangun kebiasaan baik, dan EClub langsung membuka bagian itu. Bisa dilewati, dan bisa diganti lewat menu Langkah Awal.", "Yang daftar dari undangan tim langsung masuk ke timnya. Mulai besok, aplikasi langsung membuka Hari ini.", "Menu Langkah Awal › Lengkapi kapan saja: kondisi keuangan, potensi diri, target, kebiasaan. Taman Tumbuh menyarankan satu per satu."],
     tip: "Selama setup, bar Langkah X dari 3 ada di atas halaman dan tombol Lanjut di bawahnya. Setelah selesai keduanya hilang. Member lama yang sudah selesai tidak perlu mengulang.",
     kw: "journey setup langkah perjalanan tahap urutan lanjut hilang sudah beres 5 langkah tiga langkah lengkapi nanti kenalan mulai dari mana pilihan awal ganti pilihan",
   },
@@ -222,11 +222,11 @@ export const GUIDE: GuideArticle[] = [
     kw: "visi misi nilai hidup definisi sukses prioritas",
   },
   {
-    id: "peta-income", section: "mimpi", title: "Peta Income", plan: "mix", href: "/income",
-    summary: "Lihat dari mana uang datang, ke mana perginya, dan seberapa jauh dari mimpi.",
-    steps: ["Buka Menu › Peta Income.", "Isi kesibukan dan penghasilannya (tidak tetap? isi rata-rata).", "Isi pengeluaran bulanan.", "Lihat posisi income Anda: Active, Massive, Passive."],
-    tip: "Plus: 9 ide income yang cocok dengan Gaya Diri dan mimpi Anda.",
-    kw: "penghasilan pendapatan gaji income pengeluaran passive",
+    id: "peta-income", section: "keuangan", title: "Peta Income", plan: "mix", href: "/income",
+    summary: "Uang Anda datang dari mana, berapa sisanya, dan kurang berapa untuk mimpi. Terisi sendiri dari catatan Keuangan.",
+    steps: ["Buka Keuangan › Peta Income.", "Angkanya sudah terisi dari uang masuk dan keluar Pribadi yang Anda catat. Uang usaha baru dihitung saat diambil sebagai gaji diri.", "Pilih jenis tiap sumber uang sekali saja: Active (dari tenaga sendiri), Massive (usaha atau sampingan), Passive (uang yang bekerja).", "Kurang untuk mimpi? Tekan Buat target, angkanya langsung terisi di Target.", "Belum rajin mencatat? Buka Taksiran dan isi perkiraannya."],
+    tip: "Gratis: peta bulan ini. Plus: perkembangan 6 bulan dan 9 ide penghasilan yang cocok. Pro AI: tekan Jelaskan peta saya.",
+    kw: "penghasilan pendapatan gaji income pengeluaran passive active massive sumber uang",
   },
   {
     id: "potensi-diri", section: "mimpi", title: "Potensi Diri", plan: "mix", href: "/potensi",
@@ -235,11 +235,11 @@ export const GUIDE: GuideArticle[] = [
     kw: "swot bakat minat hobi passion aset kekuatan",
   },
   {
-    id: "target-harian", section: "mimpi", title: "Target Jualan & Rencana Income", plan: "free", href: "/target",
-    summary: "Mimpi besar dipecah jadi berapa yang perlu dijual atau dikumpulkan hari ini.",
-    steps: ["Rencana Income: tulis sumber penghasilan tambahan.", "Target Jualan: pilih mimpi, isi produk, harga, modal.", "EClub menghitung unit per hari.", "Tekan Simpan target jualan. Kartu Target hari ini muncul di Hari ini dan terisi sendiri dari Kasir & catatan uang masuk usaha.", "Plus: centang Buat tugas otomatis setiap hari, pilih Aktivitas usaha. Tugas Jual N produk muncul setiap pagi."],
-    tip: "Cukup sekali saja? Tekan Cukup tambahkan sekali ke rencana hari ini.",
-    kw: "target jualan penjualan per hari omzet tugas otomatis kasir",
+    id: "target-harian", section: "mimpi", title: "Target: jualan & uang masuk", plan: "mix", href: "/target",
+    summary: "Mimpi besar dipecah jadi angka kecil: jual berapa per hari, atau uang masuk berapa per bulan.",
+    steps: ["Buka Menu › Target, lalu tekan Buat target.", "Berjualan? Pilih Jualan, pilih mimpi dan produknya. EClub menghitung berapa yang perlu dijual per hari.", "Tidak berjualan? Pilih Uang masuk, tulis angkanya per bulan, lalu pilih uang mana yang dihitung.", "Tekan Simpan target. Progresnya tampil di Hari ini, di Bisnisku, dan di halaman mimpinya, terisi sendiri dari Kasir dan catatan Keuangan.", "Mau mengganti atau berhenti? Tekan Ubah atau Hentikan di halaman Target.", "Butuh ide? Buka Ide penghasilan di halaman yang sama. Isian Rencana Income yang lama ada di sini.", "Plus: centang Buat tugas otomatis setiap hari, lalu pilih Aktivitas usaha."],
+    tip: "Gratis: 1 target. Plus: beberapa target, dan perbandingan dengan bulan lalu.",
+    kw: "target jualan penjualan per hari omzet tugas otomatis kasir rencana income sampingan uang masuk bulanan ide penghasilan",
   },
   {
     id: "rutinitas", section: "mimpi", title: "Aktivitas & kebiasaan tetap", plan: "mix", href: "/tantangan",
@@ -284,10 +284,11 @@ export const GUIDE: GuideArticle[] = [
     kw: "streak konsisten rajin lupa malas libur",
   },
   {
-    id: "syukur-evaluasi", section: "harian", title: "Jurnal Syukur & Evaluasi", plan: "free", href: "/evaluasi",
-    summary: "Ritme sederhana: harian 1 menit, mingguan 3 menit, bulanan 10 menit.",
-    steps: ["Malam: Menu › Jurnal Syukur, tulis 3 hal baik.", "Minggu: Evaluasi Berkala, isi yang berhasil dan satu fokus minggu depan.", "Setiap Minggu Anda mendapat Rapor Mingguan.", "Ingin bercerita lebih panjang atau melepas keluh kesah? Tulis di Diary (rahasia, bisa dikunci PIN)."],
-    kw: "syukur gratitude evaluasi refleksi rapor mingguan jurnal diary",
+    id: "syukur-evaluasi", section: "harian", title: "Rapor Mingguan, fokus & jurnal syukur", plan: "mix", href: "/evaluasi",
+    summary: "Seminggu sekali, 1 menit: lihat hasil minggu ini lalu pilih satu fokus.",
+    steps: ["Hari Minggu, Rapor Mingguan muncul sendiri di Hari ini. Uang, jualan, tugas, dan tabungan mimpi sudah terisi.", "Pilih satu fokus dari saran, atau tulis sendiri, lalu tekan Simpan fokus.", "Fokus itu tampil di Hari ini setiap hari. Tekan Jadikan rencana hari ini bila mau dikerjakan.", "Minggu berikutnya EClub bertanya: fokus kemarin berhasil?", "Terlewat hari Minggu? Tombolnya masih ada sampai Selasa, dan bisa diisi kapan saja di menu Evaluasi.", "Malam hari: Menu › Jurnal Syukur, tulis 3 hal baik.", "Ingin bercerita lebih panjang? Tulis di Diary (rahasia, bisa dikunci PIN)."],
+    tip: "Semua paket bisa mengisi. Pro AI: AI membaca seminggu Anda, dan sarannya bisa langsung dijadikan fokus.",
+    kw: "syukur gratitude evaluasi refleksi rapor mingguan jurnal diary fokus minggu",
   },
   {
     id: "home", section: "harian", title: "Taman Tumbuh: lihat kemajuan", plan: "mix", href: "/dashboard",
@@ -409,7 +410,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "hpp", section: "keuangan", title: "Kalkulator HPP (harga pokok)", plan: "mix", href: "/keuangan/hpp",
     summary: "Hitung modal per produk dan harga jual yang sehat sebelum berjualan.",
-    steps: ["Buka Menu › Kalkulator HPP.", "Isi bahan, kemasan, dan biaya lain per produk.", "Lihat modal per item dan saran harga jual.", "Pakai angka modalnya di Target Jualan. Punya Bisnisku? Resep di Bisnisku › Produksi menghitung HPP otomatis dari harga bahan."],
+    steps: ["Buka Menu › Kalkulator HPP.", "Isi bahan, kemasan, dan biaya lain per produk.", "Lihat modal per item dan saran harga jual.", "Pakai angka modalnya di Target. Punya Bisnisku? Resep di Bisnisku › Produksi menghitung HPP otomatis dari harga bahan."],
     kw: "hpp modal harga pokok harga jual margin untung laba resep",
   },
   // ---------- Belajar ----------

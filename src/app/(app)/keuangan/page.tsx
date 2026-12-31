@@ -209,6 +209,8 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
         { href: "/keuangan/tagihan", emoji: "🧾", label: bookDebtItem ? "Tagihan pribadi" : "Tagihan & Piutang", note: dueHere(null) ? `${dueHere(null)} jatuh tempo` : undefined, alert: dueHere(null) > 0 },
         { href: "/keuangan/laporan", emoji: "📑", label: "Laporan", note: "PDF & Excel" },
         { href: "/keuangan/kekayaan", emoji: "💎", label: "Kekayaan bersih", note: "Aset & tren" },
+        { href: "/income", emoji: "🗺️", label: "Peta Income", note: "Uang dari mana" },
+        { href: "/target", emoji: "🎯", label: "Target", note: "Jualan & uang" },
       ],
     },
   ];

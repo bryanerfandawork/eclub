@@ -17,7 +17,7 @@ const LOOP = [
   { emoji: "☀️", name: "Hari ini", href: "/today", tier: "Gratis", what: "Buka setiap pagi: rencana, kebiasaan, dan syukur. Tinggal centang.", link: "Tugas dari Aktivitas tim juga muncul di sini, jadi cukup satu daftar." },
   { emoji: "💰", name: "Keuangan", href: "/keuangan", tier: "Gratis", what: "Cukup ketik seperti chat: “beli bensin 30rb”. Saldo langsung rapi.", link: "Tabungan mimpi ikut naik dan kemajuan mimpi terhitung otomatis." },
   { emoji: "🌱", name: "Teman Tumbuh", href: "/dashboard", tier: "Gratis", what: "Avatar Anda. Setiap laporan harian = makanan, ia tumbuh pelan-pelan.", link: "Dapat poin, misi harian, dan lencana. Mimpi jadi peta perjalanannya." },
-  { emoji: "📊", name: "Rapor Mingguan", href: "/evaluasi#mingguan", tier: "Gratis", what: "Setiap Minggu, 2 menit: apa yang berhasil, apa yang diperbaiki.", link: "Hasilnya kembali ke mimpi: langkah berikutnya jadi lebih jelas." },
+  { emoji: "📊", name: "Rapor Mingguan", href: "/evaluasi#mingguan", tier: "Gratis", what: "Setiap Minggu, 1 menit: angkanya sudah terisi, Anda memilih satu fokus.", link: "Fokusnya tampil di Hari ini, lalu ditanya lagi minggu depan." },
 ];
 
 /** Fitur pendukung yang tersambung ke putaran di atas. */
@@ -81,7 +81,7 @@ export default async function KenalanPage() {
           <li>2. Langkah “Cek biaya di 3 travel” → tekan <b>Kerjakan hari ini</b> → muncul di Hari ini.</li>
           <li>3. Ketik “tabung umroh 100rb” di Keuangan → tabungan mimpi naik, progres terlihat.</li>
           <li>4. Laporan hari itu = makanan Teman Tumbuh → poin & misi bertambah.</li>
-          <li>5. Hari Minggu, Rapor Mingguan: sudah sejauh mana, apa langkah berikutnya.</li>
+          <li>5. Hari Minggu, Rapor Mingguan: sudah sejauh mana, lalu pilih satu fokus.</li>
         </ol>
       </section>
 
@@ -113,7 +113,7 @@ export default async function KenalanPage() {
       </section>
 
       <section className="mt-6 card p-5">
-        <h2 className="font-bold text-heading">Yang boleh diisi nanti<Info>Kondisi keuangan, potensi diri (SWOT, minat, Tes Gaya Diri), rencana income, dan kebiasaan. Tidak wajib sekarang. EClub akan menyarankan satu per satu, pelan-pelan.</Info></h2>
+        <h2 className="font-bold text-heading">Yang boleh diisi nanti<Info>Kondisi keuangan, potensi diri (SWOT, minat, Tes Gaya Diri), target, dan kebiasaan. Tidak wajib sekarang. EClub akan menyarankan satu per satu, pelan-pelan.</Info></h2>
         <Link href="/journey#nanti" className="mt-2 inline-block text-sm font-semibold text-brand">
           Lihat daftarnya ›
         </Link>

@@ -5,6 +5,14 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.79.0 - 2026-12-31
+- Peta Income pindah ke Keuangan dan terisi sendiri dari catatan uang Anda. Tidak perlu mengetik penghasilan dua kali.
+- Rencana Income dan Target Jualan jadi satu menu: Target. Pilih jual berapa per hari, atau uang masuk berapa per bulan. Progresnya terisi dari Kasir dan catatan Keuangan.
+- Kekurangan untuk mimpi di Peta Income bisa langsung dijadikan target dengan satu ketukan.
+- Setiap Minggu, Rapor Mingguan muncul di Hari ini dengan angka yang sudah terisi. Pilih satu fokus, lalu fokus itu menemani Anda setiap hari.
+- Semua ini juga ada di paket Gratis: 1 target, peta bulan ini, dan 1 fokus. Plus: beberapa target, perbandingan bulan lalu, dan perkembangan 6 bulan. Pro AI: saran AI langsung jadi fokus.
+- SQL 162_arah_uang (Ridha).
+
 ## 0.78.0 - 2026-12-31
 - Halaman Produksi sekarang tiga tab: Produksi, Bahan baku, dan Produk, lengkap dengan tanda habis atau menipis.
 - Mulai produksi cukup ketuk produknya, atur jumlah, lalu tekan satu tombol. Bahan yang kurang langsung terlihat.

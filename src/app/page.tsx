@@ -250,7 +250,7 @@ export default async function Home() {
     "Tim melaporkan semua uang masuk & keluar toko dalam satu laporan. Anda tinggal ACC atau minta revisi, termasuk QRIS yang masuk rekening pribadi",
     "Tugas rutin yang muncul sendiri & template tugas",
     "Aktivitas Induk: pantau semua tim & cabang dari satu layar",
-    "Target jualan otomatis dari mimpi, progres terisi dari Kasir",
+    "Beberapa target sekaligus dari mimpi: jualan per hari atau uang masuk per bulan, progres terisi dari Kasir & Keuangan, dibandingkan dengan bulan lalu",
     "Produk dengan ukuran, warna, rasa & varian lain: stok dan harga per varian, unggah banyak produk sekaligus, diskon cukup isi persennya",
     "Pesanan jadi tugas tim: catatan per barang (nama, nomor, ucapan) langsung masuk ke Aktivitas, lengkap dengan petugas dan deadline",
     "Paket hemat (bundling): gabungkan beberapa produk, pembeli pilih ukurannya, stok dan untung terhitung sendiri",
@@ -258,7 +258,7 @@ export default async function Home() {
     "Utang supplier, piutang pelanggan & kasbon usaha tanpa batas, diingatkan H-3 sampai lewat tempo, tagih lewat WA",
     "Tagihan, piutang, kantong & kategori sendiri tanpa batas + grafik 6 bulan",
     "Keuangan project: pembayaran klien & bagi laba ke mimpi",
-    "9 ide income personal & kelas khusus Plus + sertifikat",
+    "Peta Income 6 bulan, 9 ide penghasilan yang cocok, kelas khusus Plus + sertifikat",
     "Harga khusus mentoring & event",
     `Kupon pribadi: teman hemat ${couponOff}%, Anda dapat bagi hasil ${rate}%`,
     ...(waGroupsOn(settings).includes("member") ? [`Grup WhatsApp khusus ${WA_GROUP.member.name}: bertanya & saling menyemangati bersama member lain`] : []),
@@ -281,7 +281,8 @@ export default async function Home() {
     `Diary rahasia berkunci PIN (${lim("diary")} catatan/bulan) + ${lim("diary_kreatif")} Halaman Kreatif/bulan untuk menggambar & tempel stiker`,
     "Backup manual ke Google Drive Anda (Excel rapi) & pulihkan kapan saja",
     "Kartu Member + harga khusus member",
-    "Rapor Mingguan, kelas gratis & komunitas",
+    `${lim("targets") ? `${lim("targets")} target` : "Target"} dari mimpi & Peta Income bulan ini, terisi dari catatan`,
+    "Rapor Mingguan dengan satu fokus, kelas gratis & komunitas",
   ];
 
   const FAQ = [
@@ -292,6 +293,7 @@ export default async function Home() {
     { q: "Apakah EClub hanya untuk pengusaha?", a: "Tidak. EClub untuk siapa saja yang ingin bertumbuh: mahasiswa, karyawan, ibu rumah tangga, pengurus pengajian, freelancer, maupun pemilik usaha. Yang kami latih adalah pola pikir entrepreneur, dan kendaraannya bisa karier, usaha, investasi, atau gabungannya." },
     { q: "Bagaimana EClub mengingatkan pajak dan langganan?", a: `Di menu Pengingat, catat sekali: internet, listrik, BPJS, pajak kendaraan, SIM, sewa, domain, atau apa saja, lalu pilih ulangannya. Setelah beres, tekan Selesai: uangnya tercatat di Keuangan dari rekening yang Anda pilih dan jadwal berikutnya dibuat. Utang dan cicilan tetap di Tagihan & Piutang, dan otomatis terlihat di Pengingat. Gratis: 1 pengingat, diingatkan pada hari H. Plus: tanpa batas, sejak H-30, diulang sampai selesai.${ai ? " Pro AI: isi lewat kalimat atau foto, dan ikut ringkasan pagi WhatsApp." : ""}` },
     { q: "Saya tidak paham akuntansi. Laporan keuangannya bisa saya mengerti?", a: `Bisa. Halaman pertama hanya berisi satu kalimat, perjalanan uang dari awal sampai akhir bulan, belanja terbanyak, dan yang perlu diperhatikan. Untuk buku Pribadi bulan ini gratis. Plus menambah laporan lengkap untuk semua buku dan periode: laba rugi, arus kas, neraca, umur piutang, dan perbandingan dengan periode sebelumnya, siap PDF dan Excel.${ai ? " Dengan Pro AI, laporannya dijelaskan dengan bahasa sehari-hari." : ""}` },
+    { q: "Saya bukan pedagang. Apa gunanya target?", a: `Pilih target uang masuk per bulan, misalnya sampingan Rp1 juta untuk mimpi Anda. Setiap kali Anda mencatat uang masuk, progresnya naik sendiri dan terlihat di Hari ini. Yang berjualan bisa memakai target jual per hari, terisi dari Kasir. Setiap Minggu, EClub menunjukkan hasilnya dan Anda memilih satu fokus saja. Gratis ${lim("targets") ?? "beberapa"} target, Plus bisa beberapa sekaligus.${ai ? " Pro AI menyarankan fokusnya." : ""}` },
     { q: "Uang bos atau teman sering numpang lewat di rekening saya. Bagaimana mencatatnya?", a: "Pilih Uang lewat saat mencatat. Saldo rekening tetap cocok, tetapi uang itu tidak dihitung sebagai penghasilan, belanja, atau kekayaan Anda. EClub juga menunjukkan berapa yang belum diteruskan. Gratis untuk semua." },
     { q: "Bisa catat utang supplier dan pelanggan yang belum bayar?", a: `Bisa, untuk usaha, kas bersama, maupun arisan. Belanja stok belum dibayar? Pilih Bayar nanti: stok langsung bertambah dan utangnya tercatat sendiri. Pelanggan baru DP? Pilih Bayar nanti / DP di Kasir, sisanya masuk daftar yang harus ditagih. Gaji yang belum dibayar dan kasbon karyawan juga ikut terlihat. Sewa, cicilan, dan lainnya bisa diisi manual. Gratis ${lim("fin_book_debts")} catatan aktif, Plus tanpa batas dengan pengingat bertahap dan tagih lewat WhatsApp.` },
     { q: "Bagaimana kalau kasir diam-diam mengubah atau menghapus transaksi?", a: "Tidak bisa. Semua penjualan otomatis terekam, lengkap dengan nama kasir dan jamnya. Kalau ada yang salah, kasir menulis alasannya dan mengirim permintaan ke Anda. Stok dan uang baru berubah setelah Anda menekan ACC, dan riwayat sebelum dan sesudahnya tetap tersimpan." },

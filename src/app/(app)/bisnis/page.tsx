@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Info } from "@/components/info";
 import { IkhtiarSatu } from "@/components/ikhtiar/recommend-card";
 import { productSummary } from "@/lib/variants";
@@ -10,6 +11,7 @@ import { BizPitch } from "@/components/shop/biz-pitch";
 import { getAccount, isAdmin } from "@/lib/plans";
 import { getMe } from "@/lib/me";
 import { getDreams } from "@/lib/data";
+import { BizTargets } from "@/components/links/targets";
 import { canShop, getMyOrders, getMyShop, getShopsSummary, monthSales } from "@/lib/shop-server";
 import { shopOptions } from "@/lib/shop-options";
 import { SITE } from "@/lib/share";
@@ -157,6 +159,8 @@ export default async function BisnisPage() {
           </form>
         )}
       </section>
+
+      <Suspense fallback={null}><BizTargets /></Suspense>
 
       {summary && (
         <section className="card mt-5 p-5">

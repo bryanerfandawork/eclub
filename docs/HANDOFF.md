@@ -1016,3 +1016,11 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Satu komponen `components/biz/production-board.tsx` (tab Produksi, Bahan baku, Produk) dipakai `/bisnis/produksi` dan `/tim/[id]/produksi`. Jangan membuat tampilan produksi kedua.
 - Ruang tim hanya untuk Aktivitas berperan `produksi` di `shop_links`, dan pemilik usahanya masih Plus. Anggotanya (juga yang Gratis) melihat produk, bahan, dan stok lewat `ws_production_kit`, tanpa harga, modal, atau HPP. Jangan menambah kolom harga ke RPC itu.
 - `ws_production_start`: anggota aktif mana pun boleh memulai. Tugasnya atas nama dia (supaya bisa mengisi jumlah jadi), usulan yang belum jadi tugas dipakai lagi, pemilik diberi tahu. Next SQL = 162 (160 tidak dipakai).
+
+## Peta Income, Target, dan Evaluasi satu alur (31 Des 2026, v0.79.0, SQL 162_arah_uang)
+- Alur: Peta Income (`/income`, menu Keuangan) menunjukkan kekurangan, dijadikan Target (`/target`), lalu dilihat lagi di Rapor Mingguan. Jangan membuat isian penghasilan kedua.
+- `getIncomeNow()` (`lib/income-notes-server.ts`) = satu-satunya angka penghasilan dan pengeluaran untuk fitur lain. Urutan: rata-rata bulan yang lengkap, taksiran yang diketik, bulan berjalan. Hanya buku Pribadi; uang usaha dihitung saat jadi gaji diri.
+- `daily_targets` sekarang boleh beberapa baris (`id`, `kind` sell/money, `product_id`, `amount`, `source` personal | cat:x | book:id). Batas paket: fitur `targets` (Gratis 1), dijaga trigger. Progres hanya dari `getTargetsNow()`; tampil lewat `TargetRow` / `TargetCard`.
+- `/rencana` pindah ke lipatan `/target#ide`. Link lama tetap jalan.
+- Evaluasi = `assessment_results` kunci `weekly_review`, answers `{week, focus, win, fix, prev_ok}`. `week` = Senin minggu fokusnya (`focusWeek` di `lib/week.ts`): Jumat sampai Minggu untuk minggu depan, Senin sampai Kamis untuk minggu ini. Satu baris per minggu.
+- Hari ini: satu kartu `today/week.tsx` (fokus, evaluasi, target). Pop-up `ReviewSheet` terbuka sendiri hanya hari Minggu, sekali, dan hanya bila tidak ada pop-up lain. Tidak untuk tampilan undangan (`simple`). Next SQL = 163 (163 sampai 165 sudah dipesan thread lain).

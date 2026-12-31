@@ -1,43 +1,150 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { ChevronDown } from "lucide-react";
+import { stopTarget } from "@/app/actions/target";
+import { HashOpen } from "@/components/hash-open";
+import { Info } from "@/components/info";
 import { PageHeader } from "@/components/ui";
+import { TargetRow } from "@/components/today/target-bar";
 import { getDreams } from "@/lib/data";
-import { todayJakarta } from "@/lib/format";
-import { isFlow } from "@/lib/finance";
+import { rupiah, todayJakarta } from "@/lib/format";
+import { catList, isEntrusted, scopeCats, isFlow } from "@/lib/finance";
+import { getBooks, getCustomCats } from "@/lib/finance-server";
+import { IncomePage } from "@/lib/income-page";
+import { getAccount, getLimit, isAdmin } from "@/lib/plans";
+import { getMyShop } from "@/lib/shop-server";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
-import { TargetPlanner, type DreamLite, type ProductLite } from "./planner";
-import { getDailyTarget, getTargetPlaces } from "@/lib/target-server";
-import { getLimit } from "@/lib/plans";
+import { getLastMonthMoney, getTargetPlaces, getTargets, getTargetsNow } from "@/lib/target-server";
+import { TargetMaker, type DreamLite, type ProductLite, type SourceLite, type Start } from "./planner";
 
-export const metadata = { title: "Target Jualan" };
+export const metadata = { title: "Target" };
 
-export default async function TargetPage() {
-  const [dreams, current, places, autoLimit] = await Promise.all([getDreams(), getDailyTarget(), getTargetPlaces(), getLimit("target_auto")]);
-  let products: ProductLite[] = [];
-  let profitPerDay: number | null = null;
-  if (isDemoMode) {
-    products = [{ id: "d1", name: "Keripik pedas", hpp: 2000, price: 5000 }];
-  } else {
-    const supabase = await createClient();
-    const [p, t] = await Promise.all([
-      supabase.from("fin_products").select("id, name, hpp, price").order("created_at", { ascending: false }).limit(20),
-      supabase.from("fin_transactions").select("kind, category, amount").eq("wallet", "business").gte("tx_date", todayJakarta(-30)).in("kind", ["in", "out"]),
-    ]);
-    products = (p.data ?? []) as ProductLite[];
-    const rows = (t.data ?? []) as { kind: string; category: string; amount: number }[];
-    if (rows.length >= 3) {
-      const net = rows.reduce((s, r) => s + (r.kind === "in" ? (!isFlow(r.category) ? 0 : Number(r.amount)) : r.category === "cicilan" || !isFlow(r.category) ? 0 : -Number(r.amount)), 0);
-      profitPerDay = Math.round(net / 30);
-    }
-  }
-  const dreamList: DreamLite[] = dreams
-    .filter((d) => d.status === "active" && d.target_amount && d.target_date)
-    .map((d) => ({ id: d.id, title: d.title, target: d.target_amount!, saved: d.saved_amount, date: d.target_date! }));
+/** Produk yang bisa jadi target: Bisnisku dulu (terisi dari Kasir), lalu produk dari Kalkulator HPP. */
+async function getProducts(): Promise<ProductLite[]> {
+  if (isDemoMode) return [{ id: "d1", pid: null, name: "Keripik pedas", hpp: 2000, price: 5000 }];
+  const supabase = await createClient();
+  const [shop, p] = await Promise.all([getMyShop(), supabase.from("fin_products").select("id, name, hpp, price").order("created_at", { ascending: false }).limit(20)]);
+  const mine: ProductLite[] = shop.access.owner ? shop.catalog.filter((c) => c.price > 0).slice(0, 20).map((c) => ({ id: c.id, pid: c.id, name: c.name, hpp: Number(c.cost) || 0, price: c.price })) : [];
+  const names = new Set(mine.map((m) => m.name.toLowerCase()));
+  return [...mine, ...((p.data ?? []) as Omit<ProductLite, "pid">[]).filter((x) => !names.has(x.name.toLowerCase())).map((x) => ({ ...x, pid: null }))];
+}
 
+/** Laba kas usaha rata-rata per hari dari catatan 30 hari terakhir. */
+async function getProfitPerDay(): Promise<number | null> {
+  if (isDemoMode) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.from("fin_transactions").select("kind, category, amount").eq("wallet", "business").gte("tx_date", todayJakarta(-30)).in("kind", ["in", "out"]);
+  const rows = (data ?? []) as { kind: string; category: string; amount: number }[];
+  if (rows.length < 3) return null;
+  return Math.round(rows.reduce((s, r) => s + (!isFlow(r.category) ? 0 : r.kind === "in" ? Number(r.amount) : r.category === "cicilan" ? 0 : -Number(r.amount)), 0) / 30);
+}
+
+export default async function TargetPage({ searchParams }: { searchParams: Promise<{ ubah?: string; jenis?: string; nama?: string; nominal?: string; mimpi?: string }> }) {
+  const [sp, dreams, { list, ready }, now, places, autoLimit, limit, acc, products, profitPerDay, books, custom] = await Promise.all([
+    searchParams,
+    getDreams(),
+    getTargets(),
+    getTargetsNow(),
+    getTargetPlaces(),
+    getLimit("target_auto"),
+    getLimit("targets"),
+    getAccount(),
+    getProducts(),
+    getProfitPerDay(),
+    getBooks(),
+    getCustomCats(),
+  ]);
+  const plus = acc.plan === "plus" || isAdmin(acc.role);
+  const last = plus ? await getLastMonthMoney(list) : new Map<string, number>();
+
+  const active = dreams.filter((d) => d.status === "active");
+  const dreamList: DreamLite[] = active.filter((d) => d.target_amount && d.target_date).map((d) => ({ id: d.id, title: d.title, target: d.target_amount!, saved: d.saved_amount, date: d.target_date! }));
+  const sources: SourceLite[] = [
+    { key: "personal", label: "Semua uang masuk pribadi" },
+    ...catList("personal", "in", null, scopeCats(custom, null)).filter((c) => isFlow(c.key)).map((c) => ({ key: `cat:${c.key}`, label: `Hanya ${c.label}` })),
+    ...books.filter((b) => b.mine && b.status === "active" && b.kind === "business" && !isEntrusted(b)).map((b) => ({ key: `book:${b.id}`, label: `Uang masuk usaha ${b.name}` })),
+  ];
+
+  const edit = ready ? (list.find((t) => t.id === sp.ubah) ?? null) : null;
+  const full = !edit && ready && limit !== null && !isAdmin(acc.role) && list.length >= limit;
+  const dreamId = edit ? edit.dream_id : (active.find((d) => d.id === sp.mimpi)?.id ?? null);
+  // Belum punya produk: mulai dari target uang, karena lebih mudah diisi.
+  const start: Start = edit
+    ? { kind: edit.kind, name: edit.kind === "money" ? edit.product : "", amount: edit.amount, dreamId }
+    : { kind: sp.jenis === "uang" || (sp.jenis !== "jualan" && !products.length) ? "money" : "sell", name: (sp.nama ?? "").slice(0, 80), amount: Math.min(99_999_999_999, Math.max(0, Math.round(Number(sp.nominal) || 0))), dreamId };
+  const openForm = !!edit || !list.length || !!sp.jenis || !!sp.mimpi;
 
   return (
     <>
-      <PageHeader eyebrow="Dari mimpi ke jualan" title="Target jualan" desc="Ubah mimpi besar menjadi angka kecil setiap hari. Simpan sebagai target: progresnya tampil di Hari ini dan terisi sendiri dari Kasir & catatan uang masuk usaha." />
-      <TargetPlanner dreams={dreamList} products={products} profitPerDay={profitPerDay} current={current} places={places} autoAllowed={autoLimit !== 0} />
+      <HashOpen />
+      <PageHeader eyebrow="Dari mimpi ke angka harian" title="Target" desc="Ubah mimpi jadi angka kecil: jual berapa per hari, atau uang masuk berapa per bulan. Progresnya terisi sendiri dari Kasir dan catatan Keuangan, dan tampil di Hari ini." />
+
+      {!ready && !isDemoMode && <p className="mb-4 rounded-xl border border-gold/50 bg-gold-soft/60 p-3 text-xs text-heading">Target baru bisa disimpan setelah admin menjalankan SQL 162.</p>}
+
+      {now.length > 0 && (
+        <section className="card mb-5 divide-y divide-line px-4 py-1">
+          {now.map((n) => {
+            const before = n.t.source ? last.get(n.t.source) : undefined;
+            return (
+              <div key={n.t.id} className="py-1.5">
+                <TargetRow n={n} link={false} />
+                <div className="-mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 pb-2 text-xs">
+                  {n.t.dream_title && <span className="min-w-0 truncate text-muted">✨ {n.t.dream_title}</span>}
+                  {before !== undefined && <span className="text-muted">Bulan lalu {rupiah(before)}</span>}
+                  {ready && (
+                    <span className="ml-auto flex gap-4">
+                      <Link href={`/target?ubah=${n.t.id}#buat`} className="font-semibold text-brand">Ubah</Link>
+                      <form action={stopTarget}>
+                        <input type="hidden" name="id" value={n.t.id} />
+                        <button data-confirm={`Yakin hentikan target ${n.t.product}?`} data-confirm-ok="Hentikan" className="font-semibold text-muted hover:text-danger">Hentikan</button>
+                      </form>
+                    </span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </section>
+      )}
+
+      <details open={openForm} className="group mb-5">
+        <summary id="buat" className="flex scroll-mt-24 cursor-pointer list-none items-center justify-between rounded-2xl border border-line bg-card px-4 py-3.5 font-bold text-heading">
+          {edit ? `Ubah target ${edit.product}` : list.length ? "Buat target baru" : "Buat target pertama"}
+          <ChevronDown className="h-5 w-5 text-muted transition group-open:rotate-180" />
+        </summary>
+        <div className="mt-4">
+          <TargetMaker
+            // Pindah dari "Ubah" ke target lain atau datang dari Peta Income: isian mulai dari awal.
+            key={`${edit?.id ?? "baru"}:${sp.jenis ?? ""}:${sp.nama ?? ""}:${sp.nominal ?? ""}:${list.length}`}
+            start={start}
+            edit={edit}
+            replace={full ? (list[list.length - 1] ?? null) : null}
+            allDreams={active.map((d) => ({ id: d.id, title: d.title }))}
+            sources={sources}
+            dreams={dreamList}
+            products={products}
+            profitPerDay={profitPerDay}
+            places={places}
+            autoAllowed={autoLimit !== 0}
+          />
+        </div>
+      </details>
+
+      <details className="group">
+        <summary id="ide" className="flex scroll-mt-24 cursor-pointer list-none items-center justify-between rounded-2xl border border-line bg-card px-4 py-3.5 font-bold text-heading">
+          <span>
+            💡 Ide penghasilan
+            <Info>Ide sampingan dan rencana dari mana tambahan uangnya. Isinya sama dengan Rencana Income yang dulu, jadi data lama tetap ada. Ide yang cocok bisa langsung dijadikan target.</Info>
+          </span>
+          <ChevronDown className="h-5 w-5 text-muted transition group-open:rotate-180" />
+        </summary>
+        <div className="mt-4">
+          <Suspense fallback={<p className="py-6 text-center text-sm text-muted">Memuat ide…</p>}>
+            <IncomePage mode="rencana" targets={list.filter((t) => t.kind === "money").map((t) => t.product)} />
+          </Suspense>
+        </div>
+      </details>
     </>
   );
 }

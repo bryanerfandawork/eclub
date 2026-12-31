@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/ui";
 import { getBooks, getPockets } from "@/lib/finance-server";
 import { getAdvanceParts, getAssets, getBizDebts } from "@/lib/networth-server";
 import { getProjectDue } from "@/lib/project-money-server";
-import { getIncomeProfile } from "@/lib/income-server";
+import { getIncomeNow } from "@/lib/income-notes-server";
 import { summarize } from "@/lib/income";
 import { getLimit } from "@/lib/plans";
 import { partsText } from "@/lib/advance-split";
@@ -35,7 +35,7 @@ export default async function TagihanPage({ searchParams }: { searchParams: Prom
     getBooks(),
     getPockets(),
     getProjectDue(),
-    getIncomeProfile().catch(() => null),
+    getIncomeNow().catch(() => null),
     getLimit("fin_debts"),
     isDemoMode ? Promise.resolve({ user: null, row: null }) : getMe(),
   ]);

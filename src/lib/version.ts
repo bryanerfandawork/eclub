@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.78.0";
+export const APP_VERSION = "0.79.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,18 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.79.0",
+    date: "2026-12-31",
+    title: "Peta Income, Target, dan Evaluasi jadi satu alur",
+    points: [
+      "Peta Income pindah ke Keuangan dan terisi sendiri dari catatan uang Anda. Tidak perlu mengetik penghasilan dua kali.",
+      "Rencana Income dan Target Jualan jadi satu menu: Target. Pilih jual berapa per hari, atau uang masuk berapa per bulan. Progresnya terisi dari Kasir dan catatan Keuangan.",
+      "Kekurangan untuk mimpi di Peta Income bisa langsung dijadikan target dengan satu ketukan.",
+      "Setiap Minggu, Rapor Mingguan muncul di Hari ini dengan angka yang sudah terisi. Pilih satu fokus, lalu fokus itu menemani Anda setiap hari.",
+      "Semua ini juga ada di paket Gratis: 1 target, peta bulan ini, dan 1 fokus. Plus: beberapa target, perbandingan bulan lalu, dan perkembangan 6 bulan. Pro AI: saran AI langsung jadi fokus.",
+    ],
+  },
   {
     version: "0.78.0",
     date: "2026-12-31",
