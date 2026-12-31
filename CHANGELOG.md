@@ -5,6 +5,11 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.81.0 - 2026-12-31
+- Bukti tugas yang diarsip sekarang disimpan 30 hari (dulu 7 hari). Nota keuangan tetap 6 bulan.
+- Pengingat sebelum dihapus dikirim 7 hari dan 1 hari sebelumnya.
+- SQL 164_bukti_30_hari (pemilik aplikasi).
+
 ## 0.78.0 - 2026-12-31
 - Halaman Produksi sekarang tiga tab: Produksi, Bahan baku, dan Produk, lengkap dengan tanda habis atau menipis.
 - Mulai produksi cukup ketuk produknya, atur jumlah, lalu tekan satu tombol. Bahan yang kurang langsung terlihat.
