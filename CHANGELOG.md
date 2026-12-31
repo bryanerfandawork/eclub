@@ -5,6 +5,11 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.82.0 - 2026-12-31
+- Mencatat uang hari ini langsung terbaca di Taman dan Hari ini, walau tanggal belanjanya kemarin.
+- Menyisihkan tabungan mimpi dan mencocokkan saldo juga dihitung sudah mengurus uang hari ini.
+- SQL 165_catat_uang_terbaca (pemilik aplikasi).
+
 ## 0.78.0 - 2026-12-31
 - Halaman Produksi sekarang tiga tab: Produksi, Bahan baku, dan Produk, lengkap dengan tanda habis atau menipis.
 - Mulai produksi cukup ketuk produknya, atur jumlah, lalu tekan satu tombol. Bahan yang kurang langsung terlihat.

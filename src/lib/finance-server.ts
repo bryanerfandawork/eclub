@@ -246,11 +246,12 @@ async function getFinTodayRaw(): Promise<{ reported: boolean; noTx: boolean; in:
   const [t, c] = await Promise.all([
     // Yang saya catat sendiri hari ini (termasuk di buku bersama).
     supabase.from("fin_transactions").select("kind, amount, category").eq("tx_date", today).eq("user_id", me.user?.id ?? ""),
-    supabase.from("fin_checks").select("check_date").eq("check_date", today).maybeSingle(),
+    // auto (SQL 165) = mencatat atau merapikan uang hari ini untuk tanggal lain, bukan "tidak ada transaksi".
+    supabase.from("fin_checks").select("*").eq("check_date", today).maybeSingle(),
   ]);
   const rows = (t.data ?? []) as { kind: string; amount: number; category: string }[];
   const sum = (k: string) => rows.filter((r) => r.kind === k && isFlow(r.category)).reduce((n, r) => n + Number(r.amount), 0);
-  return { reported: rows.length > 0 || !!c.data, noTx: !!c.data, in: sum("in"), out: sum("out"), count: rows.length };
+  return { reported: rows.length > 0 || !!c.data, noTx: !!c.data && !(c.data as { auto?: boolean }).auto, in: sum("in"), out: sum("out"), count: rows.length };
 }
 
 /** Ringkasan bulan untuk satu dompet: pemasukan, pengeluaran (transfer dihitung terpisah). */

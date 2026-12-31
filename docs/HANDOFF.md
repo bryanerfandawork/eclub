@@ -1016,3 +1016,7 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Satu komponen `components/biz/production-board.tsx` (tab Produksi, Bahan baku, Produk) dipakai `/bisnis/produksi` dan `/tim/[id]/produksi`. Jangan membuat tampilan produksi kedua.
 - Ruang tim hanya untuk Aktivitas berperan `produksi` di `shop_links`, dan pemilik usahanya masih Plus. Anggotanya (juga yang Gratis) melihat produk, bahan, dan stok lewat `ws_production_kit`, tanpa harga, modal, atau HPP. Jangan menambah kolom harga ke RPC itu.
 - `ws_production_start`: anggota aktif mana pun boleh memulai. Tugasnya atas nama dia (supaya bisa mengisi jumlah jadi), usulan yang belum jadi tugas dipakai lagi, pemilik diberi tahu. Next SQL = 162 (160 tidak dipakai).
+
+## Catat uang terbaca di Taman (31 Des 2026, v0.82.0, SQL 165_catat_uang_terbaca)
+
+"Uang" di Taman dan Hari ini = ada `fin_transactions.tx_date` hari ini ATAU baris `fin_checks` hari ini. Pemicu `fin_mark_today` mengisi `fin_checks` dengan `auto = true` saat catatan bertanggal lain dibuat, tabungan mimpi disisihkan, atau saldo dicocokkan. `auto = false` tetap berarti tombol "Tidak ada transaksi"; jangan menganggap semua baris `fin_checks` sebagai tanpa transaksi. `getConsistency` mengurutkan terbaru dulu karena Supabase membatasi 1.000 baris per permintaan.

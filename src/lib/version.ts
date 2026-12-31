@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.78.0";
+export const APP_VERSION = "0.82.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,16 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.82.0",
+    date: "2026-12-31",
+    title: "Catat uang selalu terbaca di Taman",
+    points: [
+      "Mencatat uang hari ini langsung terbaca di Taman dan Hari ini, walau tanggal belanjanya kemarin.",
+      "Menyisihkan tabungan mimpi dan mencocokkan saldo juga dihitung sudah mengurus uang hari ini.",
+      "SQL 165_catat_uang_terbaca (pemilik aplikasi).",
+    ],
+  },
   {
     version: "0.78.0",
     date: "2026-12-31",

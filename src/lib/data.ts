@@ -178,11 +178,12 @@ async function getConsistencyRaw(): Promise<Consistency> {
   const supabase = await createClient();
   const { user } = await getMe();
   const uid = user?.id ?? "";
+  // Terbaru dulu: server memberi paling banyak 1.000 baris, jadi catatan hari ini tidak boleh ikut terpotong.
   const [d, h, g, t, c, am, qs, di, sn] = await Promise.all([
-    supabase.from("daily_actions").select("action_date").eq("done", true).gte("action_date", from).lte("action_date", today),
-    supabase.from("habit_logs").select("log_date").eq("user_id", uid).gte("log_date", from).lte("log_date", today),
+    supabase.from("daily_actions").select("action_date").eq("done", true).gte("action_date", from).lte("action_date", today).order("action_date", { ascending: false }),
+    supabase.from("habit_logs").select("log_date").eq("user_id", uid).gte("log_date", from).lte("log_date", today).order("log_date", { ascending: false }),
     supabase.from("gratitude_entries").select("entry_date").eq("user_id", uid).gte("entry_date", from).lte("entry_date", today),
-    supabase.from("fin_transactions").select("tx_date").eq("user_id", uid).gte("tx_date", from).lte("tx_date", today),
+    supabase.from("fin_transactions").select("tx_date").eq("user_id", uid).gte("tx_date", from).lte("tx_date", today).order("tx_date", { ascending: false }),
     supabase.from("fin_checks").select("check_date").gte("check_date", from).lte("check_date", today),
     // Amalan Baik (Game Doa & Afirmasi, SQL 100) ikut menghitung hari terisi. Sebelum SQL: data kosong.
     supabase.from("amalan_logs").select("day").eq("user_id", uid).gte("day", from).lte("day", today),
