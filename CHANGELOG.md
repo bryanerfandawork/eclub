@@ -5,6 +5,13 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.75.0 - 2026-12-31
+- Petugas diingatkan di HP sekitar 5 menit sebelum shift mulai, selain pengingat 30 menit yang sudah ada.
+- Saat waktunya shift, aplikasi langsung menawarkan Mulai shift, walau tugas di Aktivitas sudah berjalan lebih dulu.
+- Pemilik bisa mengatur tenggang waktu di Bisnisku › Shift. Bawaannya 10 menit. Mulai di dalam tenggang dihitung tepat waktu.
+- Jadwal shift yang baru dibuat atau diubah hari itu juga tetap diingatkan.
+- SQL 158_pengingat_tenggang_shift (Ridha). Pengingat untuk semua petugas termasuk akun Gratis; tenggang waktu diatur pemilik Plus atau Pro AI.
+
 ## 0.74.0 - 2026-12-30
 - Layar Keuangan lebih mudah dibaca: pilih buku, lihat uang di tangan Anda, lalu perjalanan uang dari awal bulan sampai sekarang.
 - Cocokkan saldo: isi saldo di aplikasi bank, catatan langsung sama dengan saldo asli.

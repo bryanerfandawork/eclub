@@ -130,7 +130,7 @@ export async function bizReport(period: Period) {
     x.count++;
     x.sales += s.summary?.sales ?? 0;
     x.orders += s.summary?.orders ?? 0;
-    if (s.late_min >= 10) x.late++;
+    if (s.late_min > 0) x.late++;
     byShift.set(s.plan_name, x);
   }
   const diffs = ended.filter((s) => s.counted_cash != null).map((s) => ({ name: s.user_name, diff: (s.counted_cash ?? 0) - (s.expected_cash ?? 0) }));

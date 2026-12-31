@@ -1000,3 +1000,9 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Laporan: `onePage` (`lib/finance-onepage.ts`), `getBalance` (`lib/finance-balance.ts`, neraca + umur piutang, dipakai halaman, PDF, Excel, AI), `lib/finance-compare.ts`. Neraca selalu posisi hari ini. Nilai stok tidak masuk neraca karena belanja stok sudah jadi biaya.
 - Paket: layar, uang lewat, cocokkan saldo = semua. Laporan 1 halaman + rekening koran Pribadi bulan berjalan = Gratis. Buku lain, periode lain, laporan lengkap, Excel = Plus. `/api/ai/laporan` = Pro AI, 1 kredit, hanya mengirim jumlah per kategori.
 - Kategori khusus baru wajib ditambahkan ke `NON_FLOW`, `retention_old_tx`, `backup_restore_rows`, dan `fin_tx_edit_move`. Next SQL = 158.
+
+## Pengingat dan tenggang waktu shift (31 Des 2026, v0.75.0, SQL 158_pengingat_tenggang_shift)
+- Tenggang: `shops.pos.shift_grace` (menit, 0-60, bawaan 10 = `GRACE_DEFAULT` dan `shop_shift_grace`). `late_min` disimpan 0 bila masih dalam tenggang, jadi tampilan cukup memeriksa `late_min > 0`. Lewat tenggang, terlambat dihitung penuh dari jam mulai.
+- `shop_shift_tick`: soon (30 menit sebelum), near (sekitar 5 menit, jendela 7 menit karena cron tiap 5 menit), late (setelah jam mulai, ke orangnya), absent (30 menit atau selama tenggangnya, ke pemilik). Judul harus tetap cocok dengan pola di SQL 153.
+- `shop_shift_plans.time_set_at` = kapan jam mulai terakhir disimpan. Jadwal yang disimpan setelah jam mulainya: petugas tetap diingatkan, pemilik tidak dikabari, terlambat dihitung dari saat disimpan.
+- Pop-up "Waktunya mulai shift" (`getDueShift`, di `components/shift/bridge.tsx`) dicek saat aplikasi dibuka, jadi tidak bergantung pada tombol Mulai kerjakan. Cuma memakai `my_shift`. Next SQL = 159.

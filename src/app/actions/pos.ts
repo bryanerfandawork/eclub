@@ -122,6 +122,7 @@ export async function saveMethod(input: { id?: string | null; name: string; kind
   const { error } = await supabase.rpc("shop_pay_method_save", { p_shop: shop.id, p_id: input.id && UUID.test(input.id) ? input.id : null, p: { name: input.name, kind: input.kind, pocket: UUID.test(input.pocket) ? input.pocket : "", info: input.info, active: input.active !== false } });
   if (error) return { error: say(error.message) };
   revalidatePath("/bisnis/kasir");
+  revalidatePath("/bisnis/shift");
   revalidatePath("/bisnis/kasir/pengaturan");
   return { ok: true };
 }
@@ -135,6 +136,7 @@ export async function savePosSettings(input: PosSettings): Promise<{ ok?: boolea
   const pos: PosSettings = { ...(shop.pos ?? {}) };
   const line = (x: unknown, n: number) => String(x ?? "").replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, n);
   if (input.paper !== undefined) pos.paper = input.paper === 80 ? 80 : 58;
+  if (input.shift_grace !== undefined) pos.shift_grace = Math.max(0, Math.min(60, Math.round(Number(input.shift_grace) || 0)));
   for (const k of ["require_shift", "logo", "show_address", "show_wa", "show_cashier", "show_buyer"] as const) if (input[k] !== undefined) pos[k] = input[k] !== false;
   for (const [k, n] of [["footer", 200], ["info", 300], ["name", 60], ["tagline", 80], ["address", 200]] as const) if (input[k] !== undefined) pos[k] = line(input[k], n);
   if (input.logo_size !== undefined) pos.logo_size = input.logo_size === "s" || input.logo_size === "l" ? input.logo_size : "m";
