@@ -1,0 +1,86 @@
+/**
+ * Judul halaman yang tampil SEKETIKA begitu tautannya ditekan, sebelum datanya datang (lihat app/(app)/loading.tsx).
+ * Halaman baru: tambah satu baris. Tidak terdaftar = kerangka tanpa judul. Yang lebih khusus ditulis lebih dulu; `*` = satu bagian alamat apa pun.
+ * Hari ini, Taman, dan rincian yang judulnya milik member (mis. nama mimpi) sengaja tidak didaftarkan.
+ */
+const TITLES: [string, string][] = [
+  ["/goals/baru", "Apa yang ingin Anda capai?"],
+  ["/goals", "Mimpi saya"],
+  ["/target", "Target"],
+  ["/income", "Peta Income"],
+  ["/journey", "Langkah awal"],
+  ["/keuangan", "Keuangan"],
+  ["/keuangan/kantong", "Kantong uang"],
+  ["/keuangan/tagihan", "Tagihan & Piutang"],
+  ["/keuangan/buku", "Usaha, keluarga & kas bersama"],
+  ["/keuangan/klaim", "Uang pribadi untuk usaha"],
+  ["/keuangan/hpp", "Kalkulator HPP"],
+  ["/keuangan/ringkasan", "Ringkasan buku"],
+  ["/keuangan/cocokkan", "Cocokkan saldo"],
+  ["/keuangan/project", "Keuangan project"],
+  ["/keuangan/laba-rugi", "Laba rugi"],
+  ["/keuangan/kategori", "Kategori sesuai hidup Anda"],
+  ["/keuangan/kekayaan", "Kekayaan bersih"],
+  ["/keuangan/laporan", "Laporan keuangan"],
+  ["/tim", "Aktivitas"],
+  ["/tim/linimasa", "Linimasa"],
+  ["/tim/acara", "Acara"],
+  ["/tim/*/uang", "💰 Laporan uang"],
+  ["/tim/*/laporan", "Laporan aktivitas"],
+  ["/tim/*/produksi", "Ruang produksi"],
+  ["/tim/*/rapat/baru", "Rapat baru"],
+  ["/tim/*/rapat/*", "Catatan rapat"],
+  ["/tim/*/rutin/*", "Tugas rutin"],
+  ["/tim/*/tugas/*", "Tugas"],
+  ["/bisnis", "Usaha Anda, rapi dalam satu tempat"],
+  ["/bisnis/kasir/pengaturan", "Pengaturan Kasir"],
+  ["/bisnis/kasir", "Kasir"],
+  ["/bisnis/produk/massal", "Unggah banyak produk"],
+  ["/bisnis/produk", "Produk"],
+  ["/bisnis/stok", "Stok & modal"],
+  ["/bisnis/pesanan", "Pesanan"],
+  ["/bisnis/pesanan/*", "Pesanan"],
+  ["/bisnis/pelanggan", "Pelanggan"],
+  ["/bisnis/produksi", "Produksi & HPP"],
+  ["/bisnis/laporan", "Laporan usaha"],
+  ["/bisnis/shift", "Shift tim"],
+  ["/bisnis/gaji", "Penggajian"],
+  ["/bisnis/tim", "Tim bisnis"],
+  ["/bisnis/toko", "Pengaturan toko"],
+  ["/bisnis/legal", "Legal & pajak"],
+  ["/bisnis/terhubung", "Hubungkan semua bagian bisnis"],
+  ["/profile", "Profil saya"],
+  ["/profile/cv", "CV yang selalu terbarui"],
+  ["/profile/notifikasi", "Pilih notifikasi"],
+  ["/profile/slip-gaji", "Slip gaji saya"],
+  ["/learn", "Belajar dan bertumbuh"],
+  ["/event", "Belajar bareng, live"],
+  ["/mentoring", "Ngobrol langsung dengan mentor"],
+  ["/affiliate", "Ajak teman, bertumbuh bersama"],
+  ["/evaluasi", "Evaluasi"],
+  ["/tantangan", "Pilih satu, jalani setiap hari"],
+  ["/kebiasaan", "Tutup hari dengan syukur"],
+  ["/rutinitas", "Apa yang Anda jalani setiap hari?"],
+  ["/pengingat", "Pengingat"],
+  ["/diary", "Diary saya"],
+  ["/amalan", "Ikhtiar Langit"],
+  ["/komunitas", "Tumbuh bareng, bukan sendirian"],
+  ["/potensi", "Kenali bekal Anda"],
+  ["/avatar/toko", "Toko Avatar"],
+  ["/avatar/tukar", "Tukar Koleksi"],
+  ["/juara", "Papan Juara pekan ini"],
+  ["/kartu", "Kartu Member"],
+  ["/shift", "Shift saya"],
+  ["/paket", "Pilih cara Anda bertumbuh"],
+  ["/pusat-informasi", "Pusat Informasi"],
+  ["/pembaruan", "Apa yang baru"],
+];
+
+export function pageTitle(path: string): string | null {
+  const at = path.split("/");
+  const hit = TITLES.find(([p]) => {
+    const want = p.split("/");
+    return want.length === at.length && want.every((w, i) => w === "*" || w === at[i]);
+  });
+  return hit?.[1] ?? null;
+}

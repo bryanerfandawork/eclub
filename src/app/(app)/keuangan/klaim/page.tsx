@@ -16,6 +16,8 @@ import { safeHref } from "@/lib/safe-path";
 import { AdvanceActions } from "../kekayaan/client";
 import { OwnList, ReturnCapital, type OwnRow } from "./client";
 
+import { warm } from "@/lib/warm";
+
 export const metadata = { title: "Rekap klaim" };
 
 const tgl = (d: string) => new Date(d + "T00:00:00Z").toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -28,6 +30,7 @@ export default async function KlaimPage({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const thisMonth = todayJakarta().slice(0, 7);
   const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.m ?? "") && sp.m! <= thisMonth ? sp.m! : thisMonth;
+  warm(getHolds, getAdvanceParts);
   const [allBooks, pockets, adv, acc, limit] = await Promise.all([getBooks(), getPockets(), getAdvances(), getAccount(), getLimit("fin_claim")]);
   const books = allBooks.filter((b) => b.status === "active" && b.role !== "recorder");
   const book = books.find((b) => b.id === sp.b) ?? books.find((b) => adv.has(b.id)) ?? books.find((b) => b.kind === "business") ?? books[0];

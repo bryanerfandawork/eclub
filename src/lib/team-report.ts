@@ -1,5 +1,6 @@
 import "server-only";
 import { PROOF_KINDS, plainTitle, proofHref, proofKindOf, proofText } from "./proof";
+import { start } from "./warm";
 import { createClient } from "./supabase/server";
 import { getAccount, getLimit, isAdmin } from "./plans";
 import { canManage, getWorkspace, isLate, jktDay, levelName, onTask, personName, wsIcon, wsKindLabel, type TeamTask } from "./team";
@@ -61,11 +62,32 @@ export async function reportAllowed() {
 }
 
 export async function buildActivityReport(wsId: string, period: ReturnType<typeof reportPeriod>, skip: Set<string> = new Set()) {
+  const supabase = await createClient();
+  const { from, to } = period;
+  const agendaArgs = [new Date(`${from}T00:00:00+07:00`).toISOString(), new Date(`${addDays(to, 1)}T00:00:00+07:00`).toISOString(), wsId] as const;
+  // Semua bahan berangkat bersamaan (31 Des 2026), dibaca di bagiannya masing-masing. Haknya tetap dijaga aturan database.
+  const itemsQ = start(supabase.from("ws_task_items").select("*").eq("workspace_id", wsId).order("sort").limit(8000));
+  const followupsQ = start(supabase.from("ws_followups").select("*").eq("workspace_id", wsId).order("created_at").limit(2000));
+  const reportsQ = start(supabase.from("ws_task_reports").select("*").eq("workspace_id", wsId).gte("report_date", from).lte("report_date", to).order("created_at", { ascending: false }).limit(500));
+  const logsQ = start(getWsLogs(wsId, from, to));
+  const finLinkQ = skip.has("keuangan") ? null : start(supabase.from("ws_fin_links").select("book_id").eq("workspace_id", wsId).maybeSingle());
+  const agendaQ = skip.has("acara") ? null : start(getMyAgenda(...agendaArgs));
+  const meetingsQ = skip.has("rapat")
+    ? null
+    : start(
+        supabase
+          .from("ws_meetings")
+          .select("id, title, meet_date, started_at, ended_at, decided, secret, ws_meeting_people(status), ws_meeting_actions(status, ref_task)")
+          .eq("workspace_id", wsId)
+          .eq("status", "closed")
+          .gte("meet_date", from)
+          .lte("meet_date", to)
+          .order("meet_date")
+          .limit(100),
+      );
   const data = await getWorkspace(wsId);
   if (!data) return null;
   const { ws, people, role, me, tasks, sections, goals, repeats } = data;
-  const supabase = await createClient();
-  const { from, to } = period;
   const today = todayJakarta();
   const asOf = to < today ? addDays(to, 1) : today; // "terlambat" dinilai per akhir periode
   const manage = canManage(role);
@@ -83,7 +105,7 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
   const st = (t: TeamTask) => t.status as string;
 
   // Poin checklist (judul grup tidak dihitung).
-  const { data: itemRows } = await supabase.from("ws_task_items").select("*").eq("workspace_id", wsId).order("sort").limit(8000);
+  const { data: itemRows } = await itemsQ;
   type It = { task_id: string; title: string; done: boolean; done_at: string | null; is_heading?: boolean | null; assignee_id?: string | null; proof_kind?: string | null; proof_value?: string | null; proof_at?: string | null; proof_by?: string | null };
   const allItems = (itemRows ?? []) as It[];
   const items = allItems.filter((i) => !isHead(i));
@@ -205,7 +227,7 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
     .sort((a, b) => b.ontime - a.ontime || a.missed - b.missed);
 
   // Tindak lanjut (SQL 120): yang ditulis atau beres dalam periode, plus yang masih terbuka sampai akhir periode.
-  const { data: fuRows } = await supabase.from("ws_followups").select("*").eq("workspace_id", wsId).order("created_at").limit(2000);
+  const { data: fuRows } = await followupsQ;
   const followups = ((fuRows ?? []) as Followup[])
     .filter((x) => jktDay(x.created_at) <= to && (!x.done || jktDay(x.done_at) >= from))
     .sort(byFollowup)
@@ -216,7 +238,7 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
     });
 
   // Lapor belum selesai (SQL 124): yang dilaporkan dalam periode ini, tanpa yang sudah diganti laporan baru.
-  const { data: unRows } = await supabase.from("ws_task_reports").select("*").eq("workspace_id", wsId).gte("report_date", from).lte("report_date", to).order("created_at", { ascending: false }).limit(500);
+  const { data: unRows } = await reportsQ;
   const unfinished = ((unRows ?? []) as UnfinishedReport[])
     .filter((x) => x.decision !== "replaced")
     .slice(0, 200)
@@ -253,9 +275,9 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
     });
   const proofs = [...taskProofs, ...itemProofs].sort((a, b) => (a.date ?? "").localeCompare(b.date ?? ""));
 
-  const agenda = skip.has("acara")
+  const agenda = !agendaQ
     ? []
-    : (await getMyAgenda(new Date(`${from}T00:00:00+07:00`).toISOString(), new Date(`${addDays(to, 1)}T00:00:00+07:00`).toISOString(), wsId)).map((a) => ({
+    : (await agendaQ).map((a) => ({
         title: a.title,
         when: a.starts_at,
         allDay: a.all_day,
@@ -264,16 +286,8 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
 
   // Catatan rapat (SQL 072): rapat yang selesai di periode ini + progres tindak lanjutnya.
   let meetings: { title: string; date: string; minutes: number | null; present: number; decisions: string[]; actions: number; actionsDone: number; secret: boolean }[] = [];
-  if (!skip.has("rapat")) {
-    const { data: mt } = await supabase
-      .from("ws_meetings")
-      .select("id, title, meet_date, started_at, ended_at, decided, secret, ws_meeting_people(status), ws_meeting_actions(status, ref_task)")
-      .eq("workspace_id", wsId)
-      .eq("status", "closed")
-      .gte("meet_date", from)
-      .lte("meet_date", to)
-      .order("meet_date")
-      .limit(100);
+  if (meetingsQ) {
+    const { data: mt } = await meetingsQ;
     type M = { title: string; meet_date: string; started_at: string | null; ended_at: string | null; decided: string | null; secret: boolean; ws_meeting_people: { status: string }[]; ws_meeting_actions: { status: string; ref_task: string | null }[] };
     meetings = ((mt ?? []) as M[]).map((m) => {
       const acts = (m.ws_meeting_actions ?? []).filter((a) => a.status === "done" && a.ref_task);
@@ -304,15 +318,16 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
     count: number;
   } = null;
   let project: null | { value: number; paid: number; costs: number; due: number; profit: number } = null;
-  if (manage && !skip.has("keuangan")) {
+  if (manage && finLinkQ) {
+    const scopesQ = start(getScopes());
     try {
       // Buku yang terhubung (SQL 070: satu buku bisa dipakai beberapa aktivitas), atau tautan lama.
-      const { data: lk } = await supabase.from("ws_fin_links").select("book_id").eq("workspace_id", wsId).maybeSingle();
+      const { data: lk } = await finLinkQ;
       const { data: bk } = lk?.book_id
         ? await supabase.from("fin_books").select("id, kind").eq("id", lk.book_id).eq("archived", false).maybeSingle()
         : await supabase.from("fin_books").select("id, kind").eq("workspace_id", wsId).eq("archived", false).limit(1).maybeSingle();
       const book = bk as { id: string; kind: string } | null;
-      const scope = book ? (await getScopes()).find((s) => s.key === book.id) : undefined;
+      const scope = book ? (await scopesQ).find((s) => s.key === book.id) : undefined;
       if (scope) {
         const cf = await cashFlowRange(scope, from, addDays(to, 1));
         const set = new Set(scope.ids);
@@ -370,7 +385,7 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
   }
 
   // Jam kerja & presensi dari timer "Mulai kerjakan" (SQL 076). Data dibaca sesuai hak pengguna.
-  const logs = (await getWsLogs(wsId, from, to)) ?? [];
+  const logs = (await logsQ) ?? [];
   const att = attendance(logs);
   const work = {
     total: logs.length ? fmtDur([...secondsByUser(logs).values()].reduce((a, b) => a + b, 0), false) : null,

@@ -1,4 +1,5 @@
 import { HashOpen } from "@/components/hash-open";
+import { Part } from "@/components/part";
 import Link from "next/link";
 import { getStartScreen } from "@/lib/game-server";
 import { StartToggle } from "@/components/game/start-toggle";
@@ -160,7 +161,7 @@ export default async function ProfilePage() {
             <b className="min-w-0 flex-1">Pusat Informasi</b>
             <HelpCircle className="h-6 w-6 shrink-0 text-gold" />
           </Link>
-          <WaGroupSlot kind="member" className="mb-3" />
+          <Part quiet><WaGroupSlot kind="member" className="mb-3" /></Part>
           <section className="card divide-y divide-line overflow-hidden" aria-label="Bantuan">
             {communityWaUrl(settings) && <MenuRow href={communityWaUrl(settings)!} external emoji="🟢" title="Grup WhatsApp EClub" />}
             {supportHref && <MenuRow href={supportHref} external emoji="💚" title="Bantuan prioritas" />}

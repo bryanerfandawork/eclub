@@ -1042,3 +1042,13 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Nama yang dilihat member: menu dan halaman = Evaluasi, isian mingguannya = Rapor Mingguan. Jangan menulis "Evaluasi minggu ini". Penjelasan tiap bagian ada di `<Info>`, dan alur lengkapnya di artikel `mimpi-ke-hari-ini` (`lib/guide.ts`).
 - Usaha milik sendiri atau hanya dikelola: tanya `getOwnBiz()` (`lib/own-biz.ts`), jangan memakai bisnis yang sedang dibuka (`getMyShop`) untuk saran pribadi. Usaha kelolaan tidak dipakai untuk saran target, fokus minggu, atau saran AI.
 - Action Plan (v0.85.0, dipilih Ridha): Target = tujuan; Tantangan & Kebiasaan, Aktivitas, Acara, Ikhtiar Langit = cara menjalaninya. Di Menu hanya tampil sekali, di grup Action Plan. `components/links/action-plan.tsx` di `/target` hanya membaca, penghubungnya `dream_id` tiap fitur. Link `?mimpi=<id>` di `/tim`, `/tim/acara`, `/tantangan`, `/amalan` membuka isian dengan mimpi terpilih.
+
+## Halaman langsung merespons (31 Des 2026, v0.85.2, tanpa SQL)
+- **Judul muncul seketika.** `app/(app)/loading.tsx` menampilkan judul dari `lib/page-titles.ts`. Halaman baru: tambah satu baris di sana.
+- **Folder yang punya halaman di dalamnya wajib punya `loading.tsx`** (`export { default } from "@/app/(app)/loading";`). Tanpa itu, pindah halaman di folder yang sama (Keuangan ke Tagihan) tidak menampilkan apa pun sampai datanya selesai.
+- **Jangan memanggil API berat dari kerangka aplikasi di setiap pindah halaman.** Dulu `StepBar` dan `StepNext` masing-masing memanggil `/api/journey`: sekitar 160 query per ketukan, walau setup sudah lama selesai. Sekarang `SetupProvider` (`components/step-bar.tsx`) membaca sekali, dan tidak sama sekali bila `isSetupDone()`.
+- `cache()` dari React tidak berlaku di route handler dan server action. Di sana jangan memanggil dua loader yang berbagi data; simpan hasilnya di variabel.
+- `start(query)` (`lib/warm.ts`) memberangkatkan query sekarang dan hasilnya di-await belakangan. Pakai ini, bukan `warm`, untuk fungsi yang juga dipanggil dari action.
+- `target/page.tsx`: data baru untuk formulir masuk ke `MakerForm`, bukan ke `TargetPage`.
+- `nav-progress.tsx` membuat pembaruan kecil 8 detik sesudah ketukan. Itu menutup masalah React yang menahan halaman yang sudah selesai diunduh. Boleh dicoba dihapus setelah React/Next naik versi, ukur dulu dengan pindah tab di `/tim/[id]`.
+- Next SQL = 167.

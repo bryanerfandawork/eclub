@@ -18,12 +18,17 @@ import { daysBetween, debtHealth, dueAmount, isDebt, isLent, monthlyInstallments
 import { BookDebtsPage, DebtPills } from "./book-view";
 import { AddDebt, DebtRow } from "./client";
 
+import { Part } from "@/components/part";
+import { warm } from "@/lib/warm";
+
 export const metadata = { title: "Tagihan & Piutang" };
 
 const HEALTH = { success: "border-success/30 bg-success/5", warn: "border-gold bg-gold-soft/50", danger: "border-danger/30 bg-danger/5", muted: "border-line bg-white" } as const;
 
 export default async function TagihanPage({ searchParams }: { searchParams: Promise<{ baru?: string; b?: string; jenis?: string; staf?: string }> }) {
   const sp = await searchParams;
+  // Tanpa buku tertentu = daftar pribadi: datanya dimulai sekarang, tidak menunggu daftar buku.
+  if (!sp.b) warm(getAssets, getAdvanceParts, getBizDebts, getPockets, getProjectDue, getIncomeNow);
   const manage = (await getBooks()).filter((b) => b.status === "active" && b.role !== "recorder");
   const book = manage.find((b) => b.id === sp.b);
   if (book) return <BookDebtsPage book={book} books={manage} start={sp.baru === "owe" || sp.baru === "lend" ? { side: sp.baru, type: sp.jenis, staff: sp.staf } : undefined} />;
@@ -96,7 +101,7 @@ export default async function TagihanPage({ searchParams }: { searchParams: Prom
 
       {debts.length > 0 && (
         <div className="mt-3">
-          <IkhtiarSatu hajat="utang" title="Ikhtiar langit supaya lunas" sub="Doa dan amalan yang menemani rencana bayarmu." />
+          <Part quiet><IkhtiarSatu hajat="utang" title="Ikhtiar langit supaya lunas" sub="Doa dan amalan yang menemani rencana bayarmu." /></Part>
         </div>
       )}
 

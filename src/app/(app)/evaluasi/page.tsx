@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Part } from "@/components/part";
 import { CheckCircle2, ChevronDown, Flame, Gem, Trophy } from "lucide-react";
 import { AskAi } from "@/components/ai/ask-ai";
 import { ProTeaser } from "@/components/ai/pro-teaser";
@@ -128,7 +129,7 @@ export default async function EvaluasiPage() {
         </div>
 
         <aside className="space-y-4">
-          <DreamProgress title="Mimpi Anda minggu ini" />
+          <Part quiet><DreamProgress title="Mimpi Anda minggu ini" /></Part>
           {past.length > 0 && (
             <div className="card p-5">
               <p className="font-bold text-heading">Fokus sebelumnya<Info title="Fokus sebelumnya">Tandanya berasal dari jawaban Anda di minggu sesudahnya: berhasil, sebagian, atau belum. Belum berhasil tidak apa-apa, fokusnya boleh dipilih lagi.</Info></p>

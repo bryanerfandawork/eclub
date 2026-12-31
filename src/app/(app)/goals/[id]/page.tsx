@@ -25,6 +25,7 @@ import { getAccount, isAdmin } from "@/lib/plans";
 import { IkhtiarCard } from "@/components/ikhtiar/recommend-card";
 import { catOfDream } from "@/lib/challenge";
 import { Suspense } from "react";
+import { Part, Wait } from "@/components/part";
 import { DreamTargets } from "@/components/links/targets";
 
 export default async function DreamDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ pertama?: string; baru?: string }> }) {
@@ -122,7 +123,7 @@ export default async function DreamDetailPage({ params, searchParams }: { params
       {/* Mimpi yang baru ditulis: saran ikhtiar langit langsung terlihat. */}
       {fresh && d.status === "active" && (
         <div className="mt-6">
-          <IkhtiarCard title={d.title} cat={catOfDream(d)} what="mimpi" id={d.id} baru />
+          <Part quiet><IkhtiarCard title={d.title} cat={catOfDream(d)} what="mimpi" id={d.id} baru /></Part>
         </div>
       )}
 
@@ -178,7 +179,7 @@ export default async function DreamDetailPage({ params, searchParams }: { params
           {d.status !== "achieved" && !isEmergencyDream(d.category) && (
             <SharedPanel v={shared} dreamId={d.id} me={me} canInvite={canInvite} limit={isAdmin(account.role) ? null : shareLimit} pockets={myPockets} isPro={isPro} />
           )}
-          {d.status !== "achieved" && !(fresh && d.status === "active") && <IkhtiarCard title={d.title} cat={catOfDream(d)} what="mimpi" id={d.id} />}
+          {d.status !== "achieved" && !(fresh && d.status === "active") && <Part quiet><IkhtiarCard title={d.title} cat={catOfDream(d)} what="mimpi" id={d.id} /></Part>}
           {d.target_amount && !isShared ? (
             <section className="card p-5 lg:p-6">
               <h2 className="font-bold text-heading">Catat tabungan</h2>
@@ -219,7 +220,7 @@ export default async function DreamDetailPage({ params, searchParams }: { params
         </aside>
       </div>
 
-      {d.status !== "achieved" && <DreamLinks dreamId={d.id} hasTarget={!!(d.target_amount && d.target_date)} hasSavings={kept.length > 0} />}
+      {d.status !== "achieved" && <Part wait={<Wait h="mt-6 h-48" />}><DreamLinks dreamId={d.id} hasTarget={!!(d.target_amount && d.target_date)} hasSavings={kept.length > 0} /></Part>}
     </>
   );
 }

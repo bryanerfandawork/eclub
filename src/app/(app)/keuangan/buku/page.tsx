@@ -10,6 +10,7 @@ import { rupiah } from "@/lib/format";
 import { getMe } from "@/lib/me";
 import { getAccount, getLimit, isAdmin } from "@/lib/plans";
 import { isDemoMode } from "@/lib/supabase/config";
+import { start } from "@/lib/warm";
 import { createClient } from "@/lib/supabase/server";
 import { BookSettings, InviteForm, MemberAccess, NewBookForm } from "./client";
 
@@ -29,10 +30,14 @@ export default async function BukuPage({ searchParams }: { searchParams: Promise
   const links = new Map<string, string[]>();
   let archived: { id: string; kind: Book["kind"]; name: string }[] = [];
   if (supabase) {
+    // Empat bahan yang tidak saling menunggu berangkat bersamaan.
+    const memQ = start(supabase.from("workspace_members").select("role, workspaces(id, name, kind, archived)").eq("user_id", me.user?.id ?? "").eq("status", "active").in("role", ["owner", "admin"]));
+    const linkQ = start(supabase.from("ws_fin_links").select("workspace_id, book_id"));
+    const archQ = start(supabase.from("fin_books").select("id, kind, name").eq("owner_id", me.user?.id ?? "").eq("archived", true).order("created_at"));
     const res = await Promise.all(active.map((b) => supabase.rpc("fin_book_people", { p_book: b.id })));
     active.forEach((b, i) => people.set(b.id, (res[i].data ?? []) as Person[]));
     // Aktivitas yang boleh saya hubungkan (SQL 070): milik saya / saya Pengelola, plus tim di bawahnya (Aktivitas Induk).
-    const { data: mem } = await supabase.from("workspace_members").select("role, workspaces(id, name, kind, archived)").eq("user_id", me.user?.id ?? "").eq("status", "active").in("role", ["owner", "admin"]);
+    const { data: mem } = await memQ;
     const lead = ((mem ?? []) as unknown as { workspaces: { id: string; name: string; kind: string; archived: boolean } | null }[])
       .map((m) => m.workspaces)
       .filter((w): w is { id: string; name: string; kind: string; archived: boolean } => !!w && w.kind !== "project" && !w.archived);
@@ -42,9 +47,9 @@ export default async function BukuPage({ searchParams }: { searchParams: Promise
       const kids = ((r.data as { children?: { id: string; name: string; status: string; archived?: boolean; kind?: string }[] } | null)?.children ?? []).filter((c) => c.status === "active" && !c.archived && c.kind !== "project");
       for (const c of kids) if (!workspaces.some((w) => w.id === c.id)) workspaces.push({ id: c.id, name: c.name, note: `Tim di bawah ${lead[i].name}` });
     });
-    const { data: lk } = await supabase.from("ws_fin_links").select("workspace_id, book_id");
+    const { data: lk } = await linkQ;
     for (const l of (lk ?? []) as { workspace_id: string; book_id: string }[]) links.set(l.book_id, [...(links.get(l.book_id) ?? []), l.workspace_id]);
-    const { data: arch } = await supabase.from("fin_books").select("id, kind, name").eq("owner_id", me.user?.id ?? "").eq("archived", true).order("created_at");
+    const { data: arch } = await archQ;
     archived = (arch ?? []) as typeof archived;
   }
   const ownBiz = active.filter((b) => b.mine && b.kind === "business").length;
