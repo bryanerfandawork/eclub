@@ -31,6 +31,15 @@ export const RELEASES: Release[] = [
     ],
   },
   {
+    version: "0.81.0",
+    date: "2026-12-31",
+    title: "Bukti tugas disimpan lebih lama",
+    points: [
+      "Bukti tugas yang diarsip sekarang disimpan 30 hari (dulu 7 hari). Nota keuangan tetap 6 bulan.",
+      "Pengingat sebelum dihapus dikirim 7 hari dan 1 hari sebelumnya.",
+    ],
+  },
+  {
     version: "0.78.0",
     date: "2026-12-31",
     title: "Produksi lebih mudah dipakai",
