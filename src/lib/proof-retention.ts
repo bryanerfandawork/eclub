@@ -10,7 +10,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("id-ID", { weekday
 /**
  * Harian (cron pagi): hubungkan bukti ke tugas/transaksi, kirim pengingat sebelum dihapus,
  * lalu hapus dari Drive EClub yang sudah lewat waktunya (SQL 080).
- *  - Bukti tugas: 7 hari setelah tugas diarsip. Pengingat saat diarsip + H-1 ke pemilik aktivitas.
+ *  - Bukti tugas: 30 hari setelah tugas diarsip. Pengingat H-7 + H-1 ke pemilik aktivitas (SQL 164).
  *  - Bukti keuangan: 6 bulan setelah dicatat. Pengingat H-7 + H-1 ke pemilik catatan.
  *  - Sudah di-backup: tetap dihapus dari Drive EClub, link di aplikasi diganti link backup.
  */
@@ -43,7 +43,7 @@ export async function runProofRetention(admin: SupabaseClient): Promise<{ remind
   for (const r of rows) {
     if (r.backed_up_at) continue;
     const left = new Date(r.delete_after).getTime() - now;
-    const first = !r.reminded_at && (r.kind === "tugas" || left <= 7 * 864e5);
+    const first = !r.reminded_at && left <= 7 * 864e5;
     const second = !!r.reminded_at && !r.reminded2_at && left <= 1.5 * 864e5;
     if (!first && !second) continue;
     const w = r.workspace_id ? wsMap.get(r.workspace_id) : undefined;
