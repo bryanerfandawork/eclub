@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.83.0";
+export const APP_VERSION = "0.84.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,16 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.84.0",
+    date: "2026-12-31",
+    title: "Penjelasan Peta Income, Target, dan Rapor Mingguan",
+    points: [
+      "Ada tanda tanya baru di Arah minggu ini, Target, Peta Income, dan Rapor Mingguan. Ketuk untuk melihat penjelasannya.",
+      "Pusat Informasi punya panduan baru: dari mimpi sampai Hari ini, semuanya tersambung.",
+      "Nama pop-up hari Minggu sekarang sama di semua tempat: Rapor Mingguan.",
+    ],
+  },
   {
     version: "0.83.0",
     date: "2026-12-31",

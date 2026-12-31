@@ -22,6 +22,8 @@ const LOOP = [
 
 /** Fitur pendukung yang tersambung ke putaran di atas. */
 const MORE = [
+  { emoji: "🗺️", name: "Peta Income", tier: "Gratis + Plus", what: "Membaca catatan Keuangan: uang dari mana, sisanya berapa, dan kurang berapa untuk mimpi." },
+  { emoji: "🎯", name: "Target", tier: "Gratis + Plus", what: "Kekurangannya jadi angka kecil: jual per hari atau uang masuk per bulan. Progresnya terisi sendiri dan tampil di Hari ini." },
   { emoji: "📍", name: "Cek Posisi & Belajar", tier: "Gratis + Plus", what: "Kelas sesuai posisi Anda di peta SEF, berjenjang dan bersertifikat." },
   { emoji: "👥", name: "Aktivitas & tim", tier: "Plus", what: "Kelola kerja tim, kuliah, pengajian, keluarga. Diundang orang lain = gratis ikut." },
   { emoji: "📅", name: "Acara & kalender", tier: "Plus", what: "Undangan, pengingat otomatis, sinkron Google Calendar." },

@@ -112,7 +112,11 @@ export function IncomeNotes({ months, kinds: saved, canTag, trend }: { months: N
         </>
       )}
 
-      <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
+      <p className="mt-4 text-xs font-semibold text-heading">
+        Dipakai untuk apa?
+        <Info title="Belanja, ditabung, dan sisa">Belanja = uang keluar pribadi. Ditabung = uang yang disisihkan bulan itu. Sisa = uang masuk dikurangi keduanya. Bila sisanya belum cukup untuk mimpi, kekurangannya bisa dijadikan Target.</Info>
+      </p>
+      <dl className="mt-2 grid grid-cols-3 gap-2 text-center">
         {([["Belanja", m.expense, ""], ["Ditabung", m.saved, "text-success"], ["Sisa", m.income - m.expense - m.saved, m.income - m.expense - m.saved < 0 ? "text-danger" : ""]] as const).map(([l, v, c]) => (
           <div key={l} className="rounded-xl bg-paper px-1 py-2.5">
             <dt className="text-xs text-muted">{l}</dt>

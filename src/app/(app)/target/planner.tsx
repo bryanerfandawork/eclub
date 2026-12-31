@@ -97,7 +97,7 @@ function MoneyForm({ start, current, fresh, dreams, sources }: { start: Start; c
         {amount > 0 && <span className="mt-1 block text-xs text-muted">Kira-kira {rp(Math.ceil(amount / 30))} per hari.</span>}
       </label>
       <label className="block">
-        <span className="label">Uang mana yang dihitung?</span>
+        <span className="label">Uang mana yang dihitung?<Info title="Uang mana yang dihitung?">Pilih Semua uang masuk pribadi bila targetnya untuk seluruh penghasilan. Pilih satu jenis saja, misalnya sampingan, supaya gaji tidak ikut terhitung. Pilih usaha bila targetnya uang masuk usaha.</Info></span>
         <select name="source" className="input" defaultValue={old?.source ?? "personal"}>
           {sources.map((s) => (
             <option key={s.key} value={s.key}>{s.label}</option>

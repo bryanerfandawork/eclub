@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Info } from "@/components/info";
 import type { TargetNow } from "@/lib/target-server";
 
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
@@ -35,7 +36,7 @@ export function TargetCard({ list, title = "Target" }: { list: TargetNow[]; titl
   return (
     <section className="card px-4 pt-3 pb-1">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-bold text-heading">🎯 {title}</h2>
+        <h2 className="text-sm font-bold text-heading">🎯 {title}<Info title={title}>Terisi sendiri dari Kasir dan catatan Keuangan. Target yang sama juga tampil di Hari ini. Tekan Atur untuk mengubah atau menghentikannya.</Info></h2>
         <Link href="/target" className="text-xs font-semibold text-brand">Atur ›</Link>
       </div>
       <div className="divide-y divide-line">{list.map((n) => <TargetRow key={n.t.id} n={n} />)}</div>

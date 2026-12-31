@@ -84,6 +84,10 @@ export default async function TargetPage({ searchParams }: { searchParams: Promi
 
       {now.length > 0 && (
         <section className="card mb-5 divide-y divide-line px-4 py-1">
+          <h2 className="py-3 text-sm font-bold text-heading">
+            Target berjalan
+            <Info title="Target berjalan">Target jualan dihitung per hari dan mulai lagi besok pagi. Target uang dihitung dari tanggal 1 sampai akhir bulan. Tulisan &quot;perlu Rp.../hari&quot; adalah sisa target dibagi sisa hari bulan ini.</Info>
+          </h2>
           {now.map((n) => {
             const before = n.t.source ? last.get(n.t.source) : undefined;
             return (

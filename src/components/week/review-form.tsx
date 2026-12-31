@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { saveReview } from "@/app/actions/review";
+import { Info } from "@/components/info";
 import { SubmitButton } from "@/components/submit-button";
 import { notifySaved } from "@/components/step-bar";
 import { useActionState } from "@/lib/action-state";
@@ -40,6 +41,11 @@ export function ReviewForm({ d, onSaved }: { d: ReviewData; onSaved?: () => void
         </div>
       )}
       {d.numbers.length > 0 && (
+        <div>
+        <p className="label" data-info-title>
+          Hasil minggu ini
+          <Info title="Hasil minggu ini">Terisi sendiri: uang dari catatan Keuangan pribadi, uang usaha dari buku usaha Anda, tugas dari Hari ini dan Aktivitas, tabungan dari Mimpi. Ada yang kurang? Catat di tempatnya, lalu angka di sini ikut berubah.</Info>
+        </p>
         <dl className="divide-y divide-line rounded-2xl border border-line px-3">
           {d.numbers.map((n) => (
             <div key={n.label} className="flex items-center justify-between gap-3 py-2 text-sm">
@@ -48,9 +54,13 @@ export function ReviewForm({ d, onSaved }: { d: ReviewData; onSaved?: () => void
             </div>
           ))}
         </dl>
+        </div>
       )}
       <div>
-        <label className="label" htmlFor="focus">Satu fokus untuk minggu {d.week > d.today ? "depan" : "ini"}</label>
+        <div className="label">
+          <label htmlFor="focus">Satu fokus untuk minggu {d.week > d.today ? "depan" : "ini"}</label>
+          <Info title="Kenapa hanya satu fokus?">Satu hal lebih mudah selesai daripada lima sekaligus. Sarannya diambil dari target, catatan uang, dan rencana Anda. Fokus yang dipilih tampil di Hari ini, lalu minggu berikutnya EClub bertanya apakah berhasil.</Info>
+        </div>
         {d.ideas.length > 0 && (
           <div className="mb-2 space-y-2">
             {d.ideas.map((i) => (

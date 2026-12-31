@@ -224,7 +224,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "peta-income", section: "keuangan", title: "Peta Income", plan: "mix", href: "/income",
     summary: "Uang Anda datang dari mana, berapa sisanya, dan kurang berapa untuk mimpi. Terisi sendiri dari catatan Keuangan.",
-    steps: ["Buka Keuangan › Peta Income.", "Angkanya sudah terisi dari uang masuk dan keluar Pribadi yang Anda catat. Uang usaha baru dihitung saat diambil sebagai gaji diri.", "Pilih jenis tiap sumber uang sekali saja: Active (dari tenaga sendiri), Massive (usaha atau sampingan), Passive (uang yang bekerja).", "Kurang untuk mimpi? Tekan Buat target, angkanya langsung terisi di Target.", "Belum rajin mencatat? Buka Taksiran dan isi perkiraannya."],
+    steps: ["Buka Keuangan › Peta Income.", "Angkanya sudah terisi dari uang masuk dan keluar Pribadi yang Anda catat. Uang usaha baru dihitung saat diambil sebagai gaji diri.", "Pilih jenis tiap sumber uang sekali saja: Active (dari tenaga sendiri), Massive (usaha atau sampingan), Passive (uang yang bekerja).", "Kurang untuk mimpi? Tekan Buat target, angkanya langsung terisi di Target.", "Belanja, Ditabung, dan Sisa menunjukkan uangnya dipakai untuk apa. Sisa = uang masuk dikurangi belanja dan tabungan.", "Belum rajin mencatat? Buka Taksiran dan isi perkiraannya."],
     tip: "Gratis: peta bulan ini. Plus: perkembangan 6 bulan dan 9 ide penghasilan yang cocok. Pro AI: tekan Jelaskan peta saya.",
     kw: "penghasilan pendapatan gaji income pengeluaran passive active massive sumber uang",
   },
@@ -237,9 +237,16 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "target-harian", section: "mimpi", title: "Target: jualan & uang masuk", plan: "mix", href: "/target",
     summary: "Mimpi besar dipecah jadi angka kecil: jual berapa per hari, atau uang masuk berapa per bulan.",
-    steps: ["Buka Menu › Target, lalu tekan Buat target.", "Berjualan? Pilih Jualan, pilih mimpi dan produknya. EClub menghitung berapa yang perlu dijual per hari.", "Tidak berjualan? Pilih Uang masuk, tulis angkanya per bulan, lalu pilih uang mana yang dihitung.", "Tekan Simpan target. Progresnya tampil di Hari ini, di Bisnisku, dan di halaman mimpinya, terisi sendiri dari Kasir dan catatan Keuangan.", "Mau mengganti atau berhenti? Tekan Ubah atau Hentikan di halaman Target.", "Butuh ide? Buka Ide penghasilan di halaman yang sama. Isian Rencana Income yang lama ada di sini.", "Plus: centang Buat tugas otomatis setiap hari, lalu pilih Aktivitas usaha."],
+    steps: ["Buka Menu › Target, lalu tekan Buat target.", "Berjualan? Pilih Jualan, pilih mimpi dan produknya. EClub menghitung berapa yang perlu dijual per hari.", "Tidak berjualan? Pilih Uang masuk, tulis angkanya per bulan, lalu pilih uang mana yang dihitung.", "Tekan Simpan target. Progresnya tampil di Hari ini, di Bisnisku, dan di halaman mimpinya, terisi sendiri dari Kasir dan catatan Keuangan.", "Target jualan mulai lagi setiap hari. Target uang dihitung dari tanggal 1 sampai akhir bulan.", "Mau mengganti atau berhenti? Tekan Ubah atau Hentikan di halaman Target.", "Butuh ide? Buka Ide penghasilan di halaman yang sama. Isian Rencana Income yang lama ada di sini.", "Plus: centang Buat tugas otomatis setiap hari, lalu pilih Aktivitas usaha."],
     tip: "Gratis: 1 target. Plus: beberapa target, dan perbandingan dengan bulan lalu.",
     kw: "target jualan penjualan per hari omzet tugas otomatis kasir rencana income sampingan uang masuk bulanan ide penghasilan",
+  },
+  {
+    id: "mimpi-ke-hari-ini", section: "mimpi", title: "Dari mimpi sampai Hari ini: semuanya tersambung", plan: "mix", href: "/kenalan",
+    summary: "Mimpi, Peta Income, Target, Rapor Mingguan, dan Hari ini adalah satu alur. Isi di satu tempat, yang lain ikut terisi.",
+    steps: ["Mimpi: tulis apa yang diinginkan, dananya, dan tanggalnya.", "Keuangan: catat uang masuk dan keluar seperti biasa. Ini satu-satunya yang perlu rutin diisi.", "Peta Income: membaca catatan itu, lalu menunjukkan sisa uang dan kurang berapa untuk mimpi.", "Target: ubah kekurangannya jadi angka kecil. Progresnya naik sendiri dari Keuangan dan Kasir.", "Rapor Mingguan: setiap Minggu lihat hasilnya, lalu pilih satu fokus.", "Hari ini: fokus dan target tampil di kartu Arah minggu ini. Tekan Jadikan rencana hari ini untuk mulai."],
+    tip: "Belum sempat menulis mimpi? Tidak apa-apa. Mulai dari mencatat uang atau tugas dulu, bagian lain bisa menyusul. Bingung dengan satu bagian? Ketuk tanda tanya di samping judulnya.",
+    kw: "alur hubungan tersambung terhubung benang merah bedanya peta income target rapor evaluasi arah minggu ini mulai dari mana",
   },
   {
     id: "rutinitas", section: "mimpi", title: "Aktivitas & kebiasaan tetap", plan: "mix", href: "/tantangan",
@@ -273,7 +280,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "evaluasi-tantangan", section: "harian", title: "Evaluasi & laporan tantangan", plan: "mix", href: "/tantangan",
     summary: "Lihat seberapa teratur Anda, apa yang sering terlewat, dan langkah berikutnya.",
-    steps: ["Buka menu Tantangan & Kebiasaan, lalu ketuk satu tantangan. Evaluasi muncul setelah 7 hari terisi, atau saat tantangan sudah ditutup.", "Baca angka keteraturan, hari terisi, dan hari terlewat. Masa jeda tidak dihitung terlewat.", "Lihat temuan: hari paling teratur, hari atau waktu yang sering terlewat, dan perubahan perasaan. Temuan hanya muncul bila datanya cukup.", "Sudah ditutup? Isi perasaan, apa yang berubah, dan rencana selanjutnya, lalu tekan Simpan evaluasi.", "Simpan ceritanya: tekan Simpan ke Diary. Plus: tekan Bagikan untuk teman dekat di Linimasa (tidak tersedia untuk ibadah).", "Tantangan yang berjalan juga tampil di Evaluasi minggu ini.", "Ingin mengulang? Di bagian Jalani lagi, pilih lamanya, lalu tekan Mulai lagi. Riwayat lama tetap ada.", "Plus: tekan Unduh laporan PDF.", "Pro AI: tekan Buat ulasan AI. AI membaca laporan dan catatan tantangan itu saja saat tombol ditekan (memakai kuota Coach). Hasilnya ikut di PDF."],
+    steps: ["Buka menu Tantangan & Kebiasaan, lalu ketuk satu tantangan. Evaluasi muncul setelah 7 hari terisi, atau saat tantangan sudah ditutup.", "Baca angka keteraturan, hari terisi, dan hari terlewat. Masa jeda tidak dihitung terlewat.", "Lihat temuan: hari paling teratur, hari atau waktu yang sering terlewat, dan perubahan perasaan. Temuan hanya muncul bila datanya cukup.", "Sudah ditutup? Isi perasaan, apa yang berubah, dan rencana selanjutnya, lalu tekan Simpan evaluasi.", "Simpan ceritanya: tekan Simpan ke Diary. Plus: tekan Bagikan untuk teman dekat di Linimasa (tidak tersedia untuk ibadah).", "Tantangan yang berjalan juga tampil di menu Evaluasi.", "Ingin mengulang? Di bagian Jalani lagi, pilih lamanya, lalu tekan Mulai lagi. Riwayat lama tetap ada.", "Plus: tekan Unduh laporan PDF.", "Pro AI: tekan Buat ulasan AI. AI membaca laporan dan catatan tantangan itu saja saat tombol ditekan (memakai kuota Coach). Hasilnya ikut di PDF."],
     tip: "Gratis: evaluasi dan saran langkah. Plus: laporan PDF. Pro AI: ulasan AI. Tantangan lama ada di bagian Riwayat & evaluasi.",
     kw: "evaluasi tantangan laporan pdf unduh ulasan ai hasil riwayat rencana selanjutnya mulai lagi tantangan tahunan wujudkan mimpi 1 3 5 tahun",
   },
@@ -286,7 +293,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "syukur-evaluasi", section: "harian", title: "Rapor Mingguan, fokus & jurnal syukur", plan: "mix", href: "/evaluasi",
     summary: "Seminggu sekali, 1 menit: lihat hasil minggu ini lalu pilih satu fokus.",
-    steps: ["Hari Minggu, Rapor Mingguan muncul sendiri di Hari ini. Uang, jualan, tugas, dan tabungan mimpi sudah terisi.", "Pilih satu fokus dari saran, atau tulis sendiri, lalu tekan Simpan fokus.", "Fokus itu tampil di Hari ini setiap hari. Tekan Jadikan rencana hari ini bila mau dikerjakan.", "Minggu berikutnya EClub bertanya: fokus kemarin berhasil?", "Terlewat hari Minggu? Tombolnya masih ada sampai Selasa, dan bisa diisi kapan saja di menu Evaluasi.", "Malam hari: Menu › Jurnal Syukur, tulis 3 hal baik.", "Ingin bercerita lebih panjang? Tulis di Diary (rahasia, bisa dikunci PIN)."],
+    steps: ["Hari Minggu, Rapor Mingguan muncul sendiri di Hari ini. Uang, jualan, tugas, dan tabungan mimpi sudah terisi.", "Pilih satu fokus dari saran, atau tulis sendiri, lalu tekan Simpan fokus.", "Fokus itu tampil di Hari ini setiap hari. Tekan Jadikan rencana hari ini bila mau dikerjakan.", "Minggu berikutnya EClub bertanya: fokus kemarin berhasil?", "Terlewat hari Minggu? Tombolnya masih ada sampai Selasa, dan bisa diisi kapan saja di menu Evaluasi. Evaluasi dan Rapor Mingguan adalah hal yang sama.", "Malam hari: Menu › Jurnal Syukur, tulis 3 hal baik.", "Ingin bercerita lebih panjang? Tulis di Diary (rahasia, bisa dikunci PIN)."],
     tip: "Semua paket bisa mengisi. Pro AI: AI membaca seminggu Anda, dan sarannya bisa langsung dijadikan fokus.",
     kw: "syukur gratitude evaluasi refleksi rapor mingguan jurnal diary fokus minggu",
   },

@@ -5,6 +5,11 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.84.0 - 2026-12-31
+- Ada tanda tanya baru di Arah minggu ini, Target, Peta Income, dan Rapor Mingguan. Ketuk untuk melihat penjelasannya.
+- Pusat Informasi punya panduan baru: dari mimpi sampai Hari ini, semuanya tersambung.
+- Nama pop-up hari Minggu sekarang sama di semua tempat: Rapor Mingguan.
+
 ## 0.83.0 - 2026-12-31
 - Makanan Tumbu sekarang kamu yang menyuapkan. Laporan yang terisi menyiapkan makanannya, lalu ketuk Suapi di Taman. Makanan menunggu sampai 2 hari.
 - Tumbu tumbuh pelan: 1 suapan = 1 gizi, paling banyak 4 sehari. Ukuran semua Tumbu dihitung ulang dengan aturan ini. Poin, koleksi, dan lencana tetap.
