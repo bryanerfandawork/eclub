@@ -17,6 +17,7 @@ import { orderTasksReady } from "@/lib/order-task-server";
 import { aiConfigured } from "@/lib/ai";
 import { getMe } from "@/lib/me";
 import { receiptShop } from "@/lib/receipt";
+import { CopyButton } from "@/components/agenda/copy-button";
 import { Pos } from "./pos";
 
 export const metadata = { title: "Kasir · Bisnisku" };
@@ -48,7 +49,8 @@ export default async function KasirPage({ searchParams }: { searchParams: Promis
           <p className="eyebrow">Bisnisku</p>
           <h1 className="text-2xl font-bold text-heading">Kasir</h1>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-end gap-3">
+        {shop.published && <CopyButton text={`${SITE}/toko/${shop.slug}`} label="Salin link toko" />}
         {access.owner && <Link href="/bisnis/kasir/pengaturan" className="flex items-center gap-1 text-xs font-semibold text-muted hover:text-brand"><Settings className="h-4 w-4" /> Cara bayar &amp; nota</Link>}
         </div>
       </div>

@@ -5,12 +5,13 @@ import { PageHeader } from "@/components/ui";
 import { BizPitch } from "@/components/shop/biz-pitch";
 import { NeedSql } from "@/components/shop/need-sql";
 import { Schedule, type Person } from "@/components/shift/schedule";
+import { GraceSetting } from "@/components/shift/grace";
 import { OneStart } from "@/components/shift/one-start";
 import { ROLE_LABEL, TIER_LABEL, getTeamPeople } from "@/lib/biz-team";
 import { hariSingkat, rupiah } from "@/lib/format";
 import { getMe } from "@/lib/me";
 import { getAccount, isAdmin } from "@/lib/plans";
-import { clockAt, diffText, diffTone, durText, lateText } from "@/lib/shift";
+import { GRACE_DEFAULT, clockAt, diffText, diffTone, durText, lateText } from "@/lib/shift";
 import { getRoster, getShiftPlans, getShifts, getShopActivities } from "@/lib/shift-server";
 import { addDays, localNow, shopZone } from "@/lib/shop-profile";
 import { canShop, getMyShop } from "@/lib/shop-server";
@@ -48,7 +49,7 @@ export default async function ShiftBisnisPage() {
             {live.map((s) => (
               <li key={s.id}><Link href={`/bisnis/shift/${s.id}`} className="flex items-center gap-3 py-2.5">
                 <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-success" />
-                <span className="min-w-0 flex-1"><b className="text-heading">{s.user_name}</b> <span className="text-muted">{s.plan_name}{s.duty ? ` · ${s.duty}` : ""}</span><span className="block text-xs text-muted">Mulai {clockAt(s.started_at, zone.tz)} · {durText(s.started_at)}{s.late_min >= 10 ? <span className="font-semibold text-danger"> · {lateText(s.late_min)}</span> : null}</span></span>
+                <span className="min-w-0 flex-1"><b className="text-heading">{s.user_name}</b> <span className="text-muted">{s.plan_name}{s.duty ? ` · ${s.duty}` : ""}</span><span className="block text-xs text-muted">Mulai {clockAt(s.started_at, zone.tz)} · {durText(s.started_at)}{s.late_min > 0 ? <span className="font-semibold text-danger"> · {lateText(s.late_min)}</span> : null}</span></span>
                 <ChevronRight className="h-4 w-4 text-muted" />
               </Link></li>
             ))}
@@ -61,13 +62,14 @@ export default async function ShiftBisnisPage() {
       </section>
       {owner && plans.length + shifts.length > 0 && <OneStart list={acts} />}
       {owner && <Schedule plans={plans} people={people} roster={roster} week={week} today={today} />}
+      {owner && <GraceSetting value={shop.pos?.shift_grace ?? GRACE_DEFAULT} />}
       <section className="card mt-5 p-5">
         <h2 className="font-bold text-heading">Riwayat shift</h2>
         {past.length === 0 ? <p className="mt-2 text-sm text-muted">Shift yang selesai muncul di sini, lengkap dengan rinciannya.</p> : (
           <ul className="mt-2 divide-y divide-line text-sm">
             {past.map((s) => (
               <li key={s.id}><Link href={`/bisnis/shift/${s.id}`} className="flex items-center gap-3 py-2.5">
-                <span className="min-w-0 flex-1"><b className="text-heading">{s.user_name}</b> <span className="text-muted">{s.plan_name}</span><span className="block text-xs text-muted">{hariSingkat(s.work_date)}, {clockAt(s.started_at, zone.tz)}–{clockAt(s.ended_at!, zone.tz)} · {durText(s.started_at, s.ended_at)}{s.late_min >= 10 ? ` · ${lateText(s.late_min)}` : ""}</span></span>
+                <span className="min-w-0 flex-1"><b className="text-heading">{s.user_name}</b> <span className="text-muted">{s.plan_name}</span><span className="block text-xs text-muted">{hariSingkat(s.work_date)}, {clockAt(s.started_at, zone.tz)}–{clockAt(s.ended_at!, zone.tz)} · {durText(s.started_at, s.ended_at)}{s.late_min > 0 ? ` · ${lateText(s.late_min)}` : ""}</span></span>
                 <span className="shrink-0 text-right">{!!s.summary?.orders && <b className="block text-heading">{rupiah(s.summary.sales)}</b>}{s.opening_cash != null && <span className={`block text-xs font-semibold ${diffTone(s.counted_cash == null ? null : s.counted_cash - (s.expected_cash ?? 0))}`}>{diffText(s.counted_cash == null ? null : s.counted_cash - (s.expected_cash ?? 0))}</span>}</span>
                 <ChevronRight className="h-4 w-4 text-muted" />
               </Link></li>

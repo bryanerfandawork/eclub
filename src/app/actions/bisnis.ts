@@ -146,31 +146,35 @@ export async function buyStock(input: BuyInput): Promise<{ error?: string; messa
   return { message: r.tx ? "Stok bertambah ✓ Uang keluarnya sudah tercatat di Keuangan." : "Stok bertambah ✓" };
 }
 
-/** Sesuaikan stok (hitung ulang / rusak / hilang). Tidak mengubah uang. */
+/** Sesuaikan stok (hitung ulang / rusak / hilang), bisa banyak ukuran sekaligus. Tidak mengubah uang. */
 export async function adjustStock(_: FormState, f: FormData): Promise<FormState> {
   if (isDemoMode) return { error: DEMO };
-  const id = String(f.get("id") ?? "");
-  const real = Number(String(f.get("real") ?? "").replace(",", "."));
-  if (!id || !Number.isFinite(real) || real < 0) return { error: "Isi jumlah stok yang benar." };
+  const rows = [...f.entries()].filter(([k]) => k.startsWith("real:")).map(([k, v]) => ({ id: k.slice(5), real: Number(String(v).replace(",", ".")) }));
+  if (!rows.length || rows.some((r) => !Number.isFinite(r.real) || r.real < 0)) return { error: "Isi jumlah stok yang benar." };
   const ctx = await work("stok");
   if (!ctx?.shop) return { error: "Stok khusus pemilik Plus atau operator stok." };
-  const p = ctx.products.find((x) => x.id === id);
-  if (!p) return { error: "Produk tidak ditemukan." };
-  const diff = Math.round((real - Number(p.stock ?? 0)) * 100) / 100;
-  if (diff === 0 && p.track_stock) return { message: "Stok sudah sesuai ✓" };
+  const items: { id: string; qty: number }[] = [];
+  const watch: string[] = [];
+  for (const r of rows) {
+    const p = ctx.products.find((x) => x.id === r.id);
+    if (!p) return { error: "Produk tidak ditemukan." };
+    const diff = Math.round((r.real - Number(p.stock ?? 0)) * 100) / 100;
+    if (diff !== 0) items.push({ id: r.id, qty: diff });
+    else if (!p.track_stock) watch.push(r.id);
+  }
+  if (!items.length && !watch.length) return { message: "Stok sudah sesuai ✓" };
   const supabase = await createClient();
   const note = String(f.get("note") ?? "").trim().slice(0, 200) || "Hitung ulang stok";
-  if (diff === 0) {
-    await supabase.from("shop_products").update({ track_stock: true }).eq("id", id);
-  } else {
-    const { error } = await supabase.rpc("shop_stock_in", { p_shop: ctx.shop.id, p_items: [{ id, qty: diff }], p_kind: "adjust", p_note: note });
+  if (watch.length) await supabase.from("shop_products").update({ track_stock: true }).in("id", watch);
+  if (items.length) {
+    const { error } = await supabase.rpc("shop_stock_in", { p_shop: ctx.shop.id, p_items: items, p_kind: "adjust", p_note: note });
     if (error) return { error: missing(error.message) ? NOT_READY : error.message.replace(/^.*?: /, "") };
   }
   refresh();
-  return { message: "Stok disesuaikan ✓" };
+  return { message: "Stok disimpan ✓" };
 }
 
-/** Simpan / ubah pelanggan. */
+/** Pelanggan baru. Mengubah yang sudah ada lewat fixCustomer. */
 export async function saveCustomer(_: FormState, f: FormData): Promise<FormState> {
   if (isDemoMode) return { error: DEMO };
   const ctx = await work("kasir");
@@ -179,12 +183,24 @@ export async function saveCustomer(_: FormState, f: FormData): Promise<FormState
   const name = String(f.get("name") ?? "").trim().slice(0, 80);
   if (!name) return { error: "Isi nama pelanggan." };
   const row = { shop_id: shop.id, owner_id: shop.owner_id, name, wa: normWa(String(f.get("wa") ?? "")) || null, note: String(f.get("note") ?? "").trim().slice(0, 400) || null };
-  const id = String(f.get("id") ?? "");
   const supabase = await createClient();
-  const { error } = id ? await supabase.from("shop_customers").update(row).eq("id", id) : await supabase.from("shop_customers").insert(row);
+  const { error } = await supabase.from("shop_customers").insert(row);
   if (error) return { error: missing(error.message) ? NOT_READY : /duplicate|unique/i.test(error.message) ? "Nomor WhatsApp ini sudah ada di daftar pelanggan." : error.message };
   refresh();
-  return { message: id ? "Pelanggan diperbarui ✓" : "Pelanggan ditambahkan ✓" };
+  return { message: "Pelanggan ditambahkan ✓" };
+}
+
+/** Ubah pelanggan. Pesanan, nota, dan piutangnya ikut (SQL 159). dup = nomornya milik pelanggan lain. */
+export async function fixCustomer(id: string, x: { name: string; wa: string; note: string; merge: boolean }): Promise<{ ok?: boolean; dup?: { name: string; visits: number }; error?: string }> {
+  if (isDemoMode) return { error: DEMO };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("shop_customer_fix", { p_customer: id, p_name: String(x.name ?? "").slice(0, 80), p_wa: String(x.wa ?? "").slice(0, 30), p_note: String(x.note ?? "").slice(0, 400), p_merge: x.merge === true });
+  if (error) return { error: missing(error.message) || /Could not find/i.test(error.message) ? "Bagian ini aktif setelah SQL 159 dijalankan." : error.message };
+  const r = data as { id?: string; dup?: { name: string; visits: number } };
+  if (r.dup) return { dup: r.dup };
+  refresh();
+  revalidatePath("/bisnis/pesanan", "layout");
+  return { ok: true };
 }
 
 export async function deleteCustomer(f: FormData) {

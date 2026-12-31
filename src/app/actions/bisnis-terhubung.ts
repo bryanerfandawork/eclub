@@ -195,7 +195,7 @@ export async function productionToTask(f: FormData): Promise<{ error?: string; t
   const assignee = String(f.get("assignee") ?? "");
   const { data, error } = await supabase.rpc("shop_production_to_task", { p_id: id, p_ws: ws, p_assignee: UUID.test(assignee) ? assignee : null, p_due: /^\d{4}-\d{2}-\d{2}$/.test(String(f.get("due") ?? "")) ? String(f.get("due")) : null });
   if (error) return { error: clean(error.message) };
-  refresh([`/tim/${ws}`, "/today"]);
+  refresh([`/tim/${ws}`, `/tim/${ws}/produksi`, "/today"]);
   return { taskId: String(data) };
 }
 
@@ -216,8 +216,24 @@ export async function finishProduction(_: FormState, f: FormData): Promise<FormS
   if (error) return { error: clean(error.message) };
   const ws = String(f.get("workspace_id") ?? "");
   const task = String(f.get("task_id") ?? "");
-  refresh(UUID.test(ws) ? [`/tim/${ws}`, ...(UUID.test(task) ? [`/tim/${ws}/tugas/${task}`] : []), "/today"] : ["/today"]);
+  refresh(UUID.test(ws) ? [`/tim/${ws}`, `/tim/${ws}/produksi`, ...(UUID.test(task) ? [`/tim/${ws}/tugas/${task}`] : []), "/today"] : ["/today"]);
   return { message: `Tercatat ✓ Stok bertambah ${qty.toLocaleString("id-ID")}.`, refresh: true };
+}
+
+/** Tim produksi (anggota Aktivitas berperan "Produksi") memulai produksi sendiri (RPC SQL 161 mengecek haknya). */
+export async function startTeamProduction(_: FormState, f: FormData): Promise<FormState> {
+  if (isDemoMode) return { error: DEMO };
+  const ws = String(f.get("workspace_id") ?? "");
+  const product = String(f.get("product_id") ?? "");
+  const qty = Number(String(f.get("qty") ?? "").replace(",", "."));
+  if (!UUID.test(ws) || !UUID.test(product)) return { error: "Pilih produk yang akan dibuat." };
+  if (!(qty > 0)) return { error: "Isi jumlah yang akan dibuat." };
+  const due = String(f.get("due") ?? "");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("ws_production_start", { p_ws: ws, p_product: product, p_qty: qty, p_due: /^\d{4}-\d{2}-\d{2}$/.test(due) ? due : null, p_note: String(f.get("note") ?? "").slice(0, 400) || null });
+  if (error) return { error: clean(error.message) };
+  refresh([`/tim/${ws}`, `/tim/${ws}/produksi`, "/today"]);
+  return { message: "Produksi dimulai ✓ Tugasnya sudah atas nama Anda.", refresh: true };
 }
 
 export async function cancelProduction(f: FormData) {

@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, ClipboardList, Loader2, Lock, Plus, Sparkles, Trash2, X } from "lucide-react";
-import { addOrderTask, orderTaskOptions } from "@/app/actions/order-task";
+import { CheckCircle2, ClipboardList, Loader2, Lock, Pencil, Plus, Sparkles, Trash2, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { addOrderTask, editOrderTask, orderTaskOptions } from "@/app/actions/order-task";
 import { TaskFields } from "@/components/team/forms";
 import type { AiState } from "@/components/shop/ai-write";
 import { levelName, type WsKind } from "@/lib/activity";
@@ -11,6 +12,7 @@ import { headText, HEAD_RE } from "@/lib/checklist";
 import { todayJakarta } from "@/lib/format";
 import { orderDetail, orderPoints, orderTitle, type OrderForTask, type TaskTarget } from "@/lib/order-task";
 import { parseLine, PROOF_KINDS } from "@/lib/proof";
+import { toast } from "@/components/toast";
 import { useBackGuard } from "@/lib/use-back-guard";
 
 const newRef = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
@@ -137,7 +139,7 @@ function TaskForm({ order, ai, list, onDone }: { order: OrderForTask; ai: AiStat
       ) : (
         <>
           <label className="block">
-            <span className="text-xs text-muted">Judul tugas *</span>
+            <span className="text-xs text-muted">Judul tugas * (bisa diubah)</span>
             <input name="title" required maxLength={160} defaultValue={orderTitle(order)} className="input text-sm" />
           </label>
           <TaskFields
@@ -163,12 +165,7 @@ function TaskForm({ order, ai, list, onDone }: { order: OrderForTask; ai: AiStat
       )}
       <Points points={points} setPoints={setPoints} />
       <div className="flex flex-wrap items-center gap-2">
-        {w.templates.length > 0 && (
-          <select value="" onChange={(e) => pickTemplate(e.target.value)} className="input w-auto max-w-full flex-1 py-2 text-sm" aria-label="Ambil poin dari template">
-            <option value="">📋 Ambil poin dari template…</option>
-            {w.templates.map((t) => <option key={t.id} value={t.id}>{t.name} ({t.items?.length ?? 0} poin)</option>)}
-          </select>
-        )}
+        <TemplatePick w={w} onPick={pickTemplate} />
         <AiPoints ai={ai} order={order.id} onPoints={(x) => setPoints((p) => [...p.filter((y) => y.trim()), ...x])} />
       </div>
       {into === "new" && (
@@ -180,11 +177,71 @@ function TaskForm({ order, ai, list, onDone }: { order: OrderForTask; ai: AiStat
   );
 }
 
+/** Template checklist milik Aktivitas itu. Belum ada: ditunjukkan tempat membuatnya. */
+function TemplatePick({ w, onPick }: { w: TaskTarget; onPick: (id: string) => void }) {
+  if (!w.templates.length) return <p className="w-full text-xs text-muted">📋 Belum ada template. Buka satu tugas di {w.name}, isi poinnya, lalu simpan sebagai template. Setelah itu bisa dipilih di sini.</p>;
+  return (
+    <select value="" onChange={(e) => onPick(e.target.value)} className="input w-auto max-w-full flex-1 py-2 text-sm" aria-label="Ambil poin dari template">
+      <option value="">📋 Ambil poin dari template…</option>
+      {w.templates.map((t) => <option key={t.id} value={t.id}>{t.name} ({t.items?.length ?? 0} poin)</option>)}
+    </select>
+  );
+}
+
+/** Tugas yang sudah dibuat dari pesanan: ubah judul atau tambah poin, juga dari template (SQL 159). */
+export function TaskEdit({ order, task, ws, title }: { order: string; task: string; ws: string; title: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted hover:bg-paper hover:text-brand" aria-label={`Ubah tugas ${title}`}><Pencil className="h-4 w-4" /></button>
+      {open && <EditSheet order={order} task={task} ws={ws} title={title} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+function EditSheet({ order, task, ws, title, onClose }: { order: string; task: string; ws: string; title: string; onClose: () => void }) {
+  const leave = useBackGuard(onClose);
+  const router = useRouter();
+  const [name, setName] = useState(title);
+  const [points, setPoints] = useState<string[]>([]);
+  const [tpl, setTpl] = useState("");
+  const [w, setW] = useState<TaskTarget | null>(null);
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { orderTaskOptions(order).then((r) => setW(r.list?.find((x) => x.id === ws) ?? null)).catch(() => {}); }, [order, ws]);
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setErr("");
+    const r = await editOrderTask(order, task, { title: name, items: points, template: tpl }).catch(() => ({ error: "Koneksi terputus. Coba lagi." }) as Awaited<ReturnType<typeof editOrderTask>>);
+    setBusy(false);
+    if (!r.ok) return setErr(r.error ?? "Belum tersimpan. Coba lagi.");
+    toast("Tugas diperbarui ✓");
+    leave();
+    router.refresh();
+  }
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 text-left backdrop-blur-sm sm:items-center" role="dialog" aria-modal="true" aria-label="Ubah tugas">
+      <form onSubmit={save} data-no-busy className="max-h-[92dvh] w-full max-w-lg animate-rise space-y-3 overflow-y-auto rounded-t-3xl bg-white p-4 sm:rounded-3xl sm:p-5">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-lg font-bold text-heading">Ubah tugas</h2>
+          <button type="button" onClick={leave} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-paper" aria-label="Tutup"><X className="h-4 w-4" /></button>
+        </div>
+        <label className="block"><span className="text-xs text-muted">Judul tugas *</span><input value={name} onChange={(e) => setName(e.target.value)} required maxLength={160} className="input text-sm" /></label>
+        <Points points={points} setPoints={setPoints} label="Poin tambahan" />
+        {w && <TemplatePick w={w} onPick={(id) => { const t = w.templates.find((x) => x.id === id); if (t) { setPoints((p) => [...p.filter((x) => x.trim()), ...(t.items ?? []).map(String)]); setTpl(id); } }} />}
+        {err && <p className="rounded-xl bg-danger/10 px-3 py-2 text-sm font-semibold text-danger">{err}</p>}
+        <button disabled={busy} className="btn-primary w-full py-3 disabled:opacity-60">{busy && <Loader2 className="h-4 w-4 animate-spin" />} Simpan</button>
+      </form>
+    </div>
+  );
+}
+
 /** Daftar poin yang bisa diubah. Pengaturan dari template (bukti, CC, deadline) tetap ikut dan ditampilkan sebagai keterangan. */
-function Points({ points, setPoints }: { points: string[]; setPoints: React.Dispatch<React.SetStateAction<string[]>> }) {
+function Points({ points, setPoints, label = "Poin yang dikerjakan" }: { label?: string; points: string[]; setPoints: React.Dispatch<React.SetStateAction<string[]>> }) {
   return (
     <div>
-      <p className="text-xs text-muted">Poin yang dikerjakan ({points.filter((x) => x.trim() && !HEAD_RE.test(x)).length})</p>
+      <p className="text-xs text-muted">{label} ({points.filter((x) => x.trim() && !HEAD_RE.test(x)).length})</p>
       <ul className="mt-1 space-y-1.5">
         {points.map((x, i) => {
           const head = HEAD_RE.test(x);

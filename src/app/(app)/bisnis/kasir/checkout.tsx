@@ -11,6 +11,8 @@ import { OrderTask } from "@/components/shop/order-task";
 import type { AiState } from "@/components/shop/ai-write";
 import { receiptOf, type ReceiptShop } from "@/lib/receipt";
 import type { PayMethod } from "@/lib/shift";
+import { BuyerFix } from "@/components/shop/buyer-fix";
+import { localWa } from "@/lib/shop";
 import type { CartLine } from "@/app/actions/bisnis";
 
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
@@ -80,7 +82,7 @@ export function Checkout({ total, items, extra, buyer, form: f, setForm, setup, 
 }
 
 /** Layar setelah checkout: nota WhatsApp, cetak, lalu transaksi berikutnya. */
-export function SaleDone({ sale, note, address, setup, owner, task, onNew }: { sale: SaleBrief; note: string; address: string; setup: PosSetup; owner: boolean; /** null = SQL 144 belum dijalankan. */ task: { ai: AiState; onOpen: (open: boolean) => void } | null; onNew: () => void }) {
+export function SaleDone({ sale, note, address, setup, owner, task, onFix, onNew }: { sale: SaleBrief; note: string; address: string; setup: PosSetup; owner: boolean; /** null = SQL 144 belum dijalankan. */ task: { ai: AiState; onOpen: (open: boolean) => void } | null; /** Nama / nomor dibetulkan dari layar ini. */ onFix: { open: (v: boolean) => void; saved: (name: string, wa: string) => void }; onNew: () => void }) {
   const online = sale.status !== "done";
   const data = receiptOf(sale, setup.receipt, setup.methods.filter((m) => m.kind !== "cash"));
   const cash = sale.pays.filter((p) => p.kind === "cash").reduce((n, p) => n + p.amount, 0);
@@ -106,6 +108,10 @@ export function SaleDone({ sale, note, address, setup, owner, task, onNew }: { s
           )}
         </div>
         <div className="space-y-3 border-t border-line p-4">
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-paper px-3 py-2 text-left text-sm">
+            <span className="min-w-0"><b className="block truncate text-heading">{sale.name}</b><span className="text-xs text-muted">{localWa(sale.wa) || "Belum ada nomor"}</span></span>
+            <BuyerFix order={{ id: sale.order_id, name: sale.name, wa: sale.wa ?? null }} label="Betulkan" onOpen={onFix.open} onSaved={onFix.saved} className="inline-flex min-h-10 shrink-0 items-center gap-1 text-xs font-semibold text-brand" />
+          </div>
           <ReceiptActions data={data} wa={sale.wa} paper={setup.paper} autoPrint={!online} />
           <details className="text-left text-xs"><summary className="cursor-pointer font-semibold text-brand">Lihat nota</summary><div className="mt-2"><ReceiptPreview data={data} /></div></details>
           <button type="button" onClick={onNew} className="btn-primary w-full py-3 text-base"><Check className="h-5 w-5" /> Selesai</button>

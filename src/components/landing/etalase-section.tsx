@@ -30,7 +30,7 @@ export async function EtalaseSection() {
             </div>
             <ul className="mt-6 space-y-2.5">
               {[
-                [Factory, "Resep bahan → HPP otomatis. Stok menipis → tugas produksi ke tim via HP, WhatsApp & email", "Plus"],
+                [Factory, "Resep bahan → HPP otomatis. Tim cukup ketuk produk untuk mulai produksi, bahan yang kurang langsung terlihat", "Plus"],
                 [ScanLine, "Kasir di HP, 3 langkah selesai. Nota berlogo, desain dan tulisannya bisa diatur, ke WhatsApp atau printer Bluetooth", "Plus"],
                 [ShieldCheck, "Semua penjualan terekam. Kasir mau ubah atau batal? Harus Anda ACC dulu", "Plus"],
                 [Clock, "Baru: shift tim. Siapa bertugas, jualannya berapa, uang lacinya pas atau tidak", "Plus"],

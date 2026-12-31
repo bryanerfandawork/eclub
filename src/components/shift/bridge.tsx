@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ChevronRight, Play } from "lucide-react";
 import { taskTimer, setTaskStatus } from "@/app/actions/team";
-import { getBridge, type BridgeKind, type BridgeView } from "@/app/actions/shift-bridge";
+import { getBridge, getDueShift, type BridgeKind, type BridgeView } from "@/app/actions/shift-bridge";
 import { PendingButton } from "@/components/pending-button";
 import { BackLayer } from "@/lib/back-layer";
 import { BRIDGE_EVT, BRIDGE_REPORTED } from "@/lib/shift-bridge";
@@ -20,6 +20,16 @@ const skipped = (key: string) => {
 };
 const skip = (key: string) => {
   try { localStorage.setItem(SKIP, key); } catch {}
+};
+
+const DUE = "eclub_shift_cek";
+const SNOOZE = 15 * 60_000;
+/** Boleh dicek lagi sejak kapan: bukan anggota tim bisnis = besok, menekan "Nanti" = 15 menit lagi. */
+const dueFrom = () => {
+  try { return Number(localStorage.getItem(DUE)) || 0; } catch { return 0; }
+};
+const dueAfter = (ms: number) => {
+  try { localStorage.setItem(DUE, String(Date.now() + ms)); } catch {}
 };
 
 /**
@@ -77,10 +87,42 @@ export function ShiftBridge() {
     else ask(kind as BridgeKind, id);
   }, [search, ask]);
 
+  // Sudah waktunya shift: ditanya saat aplikasi dibuka, dibuka lagi, atau saat jamnya tiba.
+  // Halaman Shift dan Kasir sudah punya tombol Mulai shift sendiri.
+  const quiet = pathname === "/shift" || pathname.startsWith("/bisnis/kasir");
+  const busy = useRef(false);
+  busy.current = quiet || !!view;
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let last = 0;
+    const check = async () => {
+      clearTimeout(timer);
+      if (document.visibilityState !== "visible" || Date.now() < dueFrom() || Date.now() - last < 60_000) return;
+      last = Date.now();
+      const r = await getDueShift().catch(() => null);
+      if (!r) return;
+      if (!r.member) return dueAfter(6 * 3600_000);
+      if (r.view?.type === "shift" && !busy.current && !skipped(`m-${r.view.key}`)) setView((v) => v ?? r.view);
+      const wait = r.next ? Date.parse(r.next) - Date.now() : 0;
+      if (wait > 0 && wait < 12 * 3600_000) timer = setTimeout(check, wait + 1000);
+    };
+    // Beri jeda supaya halaman tampil dulu.
+    const first = setTimeout(check, 1500);
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener(DUE, check);
+    return () => {
+      clearTimeout(first);
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", check);
+      window.removeEventListener(DUE, check);
+    };
+  }, []);
+
   if (!view) return null;
   const close = () => setView(null);
   const later = () => {
-    if (view.type === "shift") skip(`m-${view.key}`);
+    if (view.type === "shift" && view.due) { dueAfter(SNOOZE); setTimeout(() => window.dispatchEvent(new Event(DUE)), SNOOZE + 1000); }
+    else if (view.type === "shift") skip(`m-${view.key}`);
     if (view.type === "end") skip(`s-${view.key}`);
     close();
   };
@@ -90,10 +132,10 @@ export function ShiftBridge() {
       <div role="dialog" aria-modal="true" aria-labelledby="sambung-judul" onClick={(e) => e.stopPropagation()} className="max-h-[85dvh] w-full max-w-sm overflow-y-auto rounded-3xl bg-white p-5 shadow-xl">
         {view.type === "shift" && (
           <>
-            <h2 id="sambung-judul" className="text-lg font-bold text-heading">Mulai shift juga?</h2>
-            <p className="mb-4 mt-1 text-sm text-muted">Anda terjadwal shift <b className="text-heading">{view.planName}</b> di <b className="text-heading">{view.shop.name}</b>, jam {clockAt(view.starts)}–{clockAt(view.ends)} WIB.</p>
+            <h2 id="sambung-judul" className="text-lg font-bold text-heading">{view.due ? "Waktunya mulai shift" : "Mulai shift juga?"}</h2>
+            <p className="mb-4 mt-1 text-sm text-muted">Anda terjadwal shift <b className="text-heading">{view.planName}</b> di <b className="text-heading">{view.shop.name}</b>, jam {clockAt(view.starts)}–{clockAt(view.ends)} WIB.{view.due ? " Sudah di tempat?" : ""}</p>
             <StartShift shop={view.shop} planId={view.plan} label="Ya, mulai shift" onDone={close} />
-            <button type="button" onClick={later} className="btn-ghost mt-2 w-full">Tidak, kerjakan tugas saja</button>
+            <button type="button" onClick={later} className="btn-ghost mt-2 w-full">{view.due ? "Belum, ingatkan 15 menit lagi" : "Tidak, kerjakan tugas saja"}</button>
           </>
         )}
         {view.type === "end" && (
