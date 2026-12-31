@@ -36,6 +36,23 @@ export function NavProgress() {
     };
   }, []);
 
+  // Halaman tujuan kadang sudah selesai diunduh tapi React tidak menampilkannya sampai ada pembaruan lain, bisa 1 sampai 3 detik
+  // (terukur 31 Des 2026 saat pindah tab di /tim/[id]). Pembaruan kecil sesudah tiap ketukan membuatnya langsung tampil.
+  const [, beat] = useState(0);
+  useEffect(() => {
+    let t: ReturnType<typeof setInterval> | undefined;
+    const onTap = () => {
+      clearInterval(t);
+      let n = 0;
+      t = setInterval(() => (++n > 40 ? clearInterval(t) : beat((x) => x + 1)), 200);
+    };
+    document.addEventListener("click", onTap, true);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("click", onTap, true);
+    };
+  }, []);
+
   useEffect(() => {
     if (!active) return;
     const t = setTimeout(() => setActive(false), 20000); // pengaman bila navigasi dibatalkan

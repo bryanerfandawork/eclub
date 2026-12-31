@@ -151,7 +151,11 @@ export const getStartChoice = cache(async (): Promise<string | null> => {
 export const isSetupDone = cache(async (): Promise<boolean> => (isDemoMode ? false : (await getAssessmentResults(SETUP_KEY, 1)).length > 0));
 
 async function getJourneyRaw(): Promise<Journey> {
-  const done = await getDoneMap();
+  return journeyFrom(await getDoneMap());
+}
+
+/** Perjalanan dari status yang sudah dibaca. Untuk route handler: cache() tidak berlaku di sana, jadi statusnya jangan dibaca dua kali. */
+export async function journeyFrom(done: Record<string, boolean>): Promise<Journey> {
   const steps: JourneyStep[] = STEPS.map((s) => {
     const items = s.items.filter((i) => !done[`${i.key}_off`]).map((i) => ({ ...i, done: !!done[i.key], optional: i.optional || !!done[`${i.key}_locked`], locked: !!done[`${i.key}_locked`] }));
     const req = items.filter((i) => !i.optional);

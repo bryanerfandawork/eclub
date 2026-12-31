@@ -1,4 +1,5 @@
 import { Info } from "@/components/info";
+import { Part } from "@/components/part";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { Crown, Gift, Hourglass, Lock, Sprout, Users, Wallet } from "lucide-react";
@@ -72,7 +73,7 @@ export default async function AffiliatePage() {
   return (
     <>
       <PageHeader eyebrow="Program affiliate" title="Ajak teman, bertumbuh bersama" desc={`Bagi hasil ${rate}% dari setiap pembelian teman yang bergabung lewat link Anda${r2 > 0 ? `, plus Bonus Bertumbuh ${r2}%${r3 > 0 ? ` dan ${r3}%` : ""} saat teman Anda ikut berbagi` : ""}.`} />
-      <WaGroupSlot kind="affiliate" className="mb-4" />
+      <Part quiet><WaGroupSlot kind="affiliate" className="mb-4" /></Part>
 
       {!eligible ? (
         <div className="space-y-5">

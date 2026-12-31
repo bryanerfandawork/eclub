@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Part } from "@/components/part";
 import { Info } from "@/components/info";
 import { IkhtiarSatu } from "@/components/ikhtiar/recommend-card";
 import { productSummary } from "@/lib/variants";
@@ -305,7 +306,7 @@ export default async function BisnisPage() {
               <p className="mt-2 text-sm text-muted">Pilih mimpi yang ingin dicapai dari usaha ini di <Link href="/bisnis/toko" className="font-semibold text-brand">Pengaturan toko</Link>, supaya setiap pesanan terasa bermakna.</p>
             )}
           </section>
-          <IkhtiarSatu hajat="usaha" title="Ikhtiar langit untuk usahamu" sub="Doa dan amalan supaya usaha lancar dan berkah. Hanya terlihat olehmu." />
+          <Part quiet><IkhtiarSatu hajat="usaha" title="Ikhtiar langit untuk usahamu" sub="Doa dan amalan supaya usaha lancar dan berkah. Hanya terlihat olehmu." /></Part>
         </div>
       </div>
     </>

@@ -5,6 +5,12 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.85.2 - 2026-12-31
+- Saat menekan tombol atau menu, judul halaman tujuan langsung muncul. Tidak lagi layar kosong.
+- Pindah halaman lebih ringan: aplikasi tidak lagi menghitung ulang langkah awal di setiap ketukan.
+- Jadikan target terbuka lebih cepat. Isian formulirnya menyusul sendiri.
+- Pindah tab di dalam aktivitas tidak lagi kadang tertahan beberapa detik.
+
 ## 0.85.1 - 2026-12-31
 - Tombol yang menuju satu bagian halaman sekarang berhenti tepat di bagian itu, di semua halaman. Dulu sering berhenti di paling atas.
 - Belum masuk akun saat membuka pemberitahuan? Setelah masuk, Anda langsung sampai di halaman yang tadi dituju.

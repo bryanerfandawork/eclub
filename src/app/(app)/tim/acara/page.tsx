@@ -15,6 +15,8 @@ import { isDemoMode } from "@/lib/supabase/config";
 import { SITE } from "@/lib/share";
 import { tanggalPanjang, todayJakarta } from "@/lib/format";
 
+import { start } from "@/lib/warm";
+
 export const metadata = { title: "Acara" };
 // Menyambungkan kalender mengambil acara dari Google, beri waktu cukup.
 export const maxDuration = 60;
@@ -27,11 +29,14 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const today = todayJakarta();
   const now = Date.now();
+  const lists = start(
+    Promise.all([
+      getMyAgenda(new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(now + 120 * 86_400_000).toISOString()),
+      sp.lalu === "1" ? getMyAgenda(new Date(now - 60 * 86_400_000).toISOString(), new Date(`${today}T00:00:00+07:00`).toISOString()) : Promise.resolve([] as MyAgenda[]),
+    ]),
+  );
   const [ready, { user }, allow, wsOpts, dreams, link] = await Promise.all([agendaReady(), isDemoMode ? Promise.resolve({ user: null }) : getMe(), getAgendaAllowance(), getAgendaWorkspaces(), getDreams(), getCalendarLink()]);
-  const [upcoming, past] = await Promise.all([
-    getMyAgenda(new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(now + 120 * 86_400_000).toISOString()),
-    sp.lalu === "1" ? getMyAgenda(new Date(now - 60 * 86_400_000).toISOString(), new Date(`${today}T00:00:00+07:00`).toISOString()) : Promise.resolve([] as MyAgenda[]),
-  ]);
+  const [upcoming, past] = await lists;
   const invites = upcoming.filter((a) => !a.mine && a.my === "invited" && !isPast(a));
   const list = upcoming.filter((a) => a.my !== "declined" || a.mine);
 

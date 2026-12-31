@@ -25,7 +25,7 @@ import { ShiftBridge } from "./shift/bridge";
 import { Toaster } from "./toast";
 import { Suspense } from "react";
 import { Logo } from "./logo";
-import { StepBar, StepNext } from "./step-bar";
+import { SetupProvider, StepBar, StepNext } from "./step-bar";
 import { liteMobileNav, liteSidebarNav, mobileNav, sidebarNav, simpleMobileNav, simpleSidebarNav } from "./nav-config";
 import { signOut } from "@/app/actions/auth";
 import { AmalanReminderPopup } from "./amalan/reminder";
@@ -62,6 +62,7 @@ export function AppShell({
   bizOp = false,
   tour = false,
   focus = null,
+  setupDone = false,
 }: {
   children: React.ReactNode;
   name: string;
@@ -92,6 +93,8 @@ export function AppShell({
   tour?: boolean;
   /** Tantangan yang berjalan (SQL 116): layar Mode Fokus di Hari ini, pita tipis di halaman lain. */
   focus?: { items: Challenge[]; avatar: AvatarConfig; plus: boolean; maxDays: number | null } | null;
+  /** Setup awal sudah selesai: penunjuk langkah tidak tampil dan datanya tidak dibaca. */
+  setupDone?: boolean;
   /** (Tidak dipakai lagi: Tim kini selalu ada di menu bawah HP.) */
   teamNav?: boolean;
 }) {
@@ -340,6 +343,7 @@ export function AppShell({
 
       {/* pb-44 di HP: isi paling bawah tidak tertutup tombol AI melayang (bottom 112px + 56px) dan menu bawah. */}
       <main className={`mx-auto w-full max-w-6xl px-5 pb-44 lg:px-10 lg:pb-16 print:p-0 ${play ? "pt-0" : "pt-6 lg:pt-10"}`}>
+        <SetupProvider finished={setupDone}>
         {!hideSteps && <StepBar />}
         {children}
         {/* Bar menu mini di bawah isi halaman (13 Des 2026, Ridha): bagian atas untuk yang dikerjakan / dilihat dulu. */}
@@ -349,6 +353,7 @@ export function AppShell({
           </div>
         )}
         {!hideSteps && <StepNext />}
+        </SetupProvider>
       </main>
 
       {/* Asisten Pro AI (disembunyikan sampai fitur AI dinyalakan, lihat aiConfigured). Member non-Pro melihat penjelasannya. */}

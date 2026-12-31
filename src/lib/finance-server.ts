@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { start } from "./warm";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 import { todayJakarta } from "./format";
@@ -23,12 +24,11 @@ export function ownIds(pockets: Pocket[], books: Book[]) {
 async function getBooksRaw(): Promise<Book[]> {
   if (isDemoMode) return DEMO_BOOKS;
   const [supabase, me] = await Promise.all([createClient(), getMe()]);
-  const { data, error } = await supabase.rpc("fin_my_books");
+  // Usaha yang hanya dikelola (SQL 036) dibaca bersamaan. Kosong bila kolomnya belum ada.
+  const [{ data, error }, flags] = await Promise.all([supabase.rpc("fin_my_books"), supabase.from("fin_books").select("id").eq("managed_only", true)]);
   if (error) return [];
   const list = (data ?? []) as Omit<Book, "mine">[];
-  // Usaha yang hanya dikelola (SQL 036). Kosong bila kolomnya belum ada.
-  const flags = list.length ? await supabase.from("fin_books").select("id, managed_only").in("id", list.map((b) => b.id)) : null;
-  const managed = new Set(((flags?.error ? [] : flags?.data) ?? []).filter((r: { managed_only: boolean }) => r.managed_only).map((r: { id: string }) => r.id));
+  const managed = new Set(((flags.error ? [] : flags.data) ?? []).map((r: { id: string }) => r.id));
   return list.map((b) => ({ ...b, members: Number(b.members) || 1, mine: b.owner_id === me.user?.id, managed: managed.has(b.id) }));
 }
 
@@ -194,9 +194,12 @@ async function getPocketsRaw(): Promise<Pocket[]> {
     const old = await supabase.from("fin_pockets").select("id, wallet, name, type, provider").eq("archived", false).order("created_at");
     return old.error ? null : { data: old.data as Omit<Pocket, "balance">[], books: false };
   };
+  // Saldo dan tabungan mimpi tidak bergantung pada daftar kantong: diambil bersamaan. Kantong yang baru dibuat di bawah saldonya 0.
+  const balances = start(supabase.rpc("fin_pocket_balances"));
+  const [booksQ, fundsQ] = [start(getBooks()), start(getDreamFunds())];
   let res = await load();
   if (!res) return [];
-  const books = res.books ? await getBooks() : [];
+  const books = res.books ? await booksQ : [];
   const personal = res.data.some((p) => !p.book_id && p.wallet === "personal");
   const anyBiz = res.books ? books.some((b) => b.mine) : res.data.some((p) => p.wallet === "business");
   if (!personal || !anyBiz) {
@@ -209,7 +212,7 @@ async function getPocketsRaw(): Promise<Pocket[]> {
   }
   // Buku titipan (kas bersama, arisan, usaha yang hanya dikelola) bukan milik saya walau saya pemiliknya: tidak masuk keuangan & tabungan mimpi.
   const mineBooks = new Set(books.filter((b) => b.mine && !isEntrusted(b)).map((b) => b.id));
-  const [{ data: bal }, funds] = await Promise.all([supabase.rpc("fin_pocket_balances"), getDreamFunds()]);
+  const [{ data: bal }, funds] = await Promise.all([balances, fundsQ]);
   const m = new Map(((bal ?? []) as { pocket_id: string; balance: number }[]).map((r) => [r.pocket_id, Number(r.balance) || 0]));
   return res.data.map((p) => ({ ...p, balance: m.get(p.id) ?? 0, earmarks: funds.get(p.id) ?? [], own: !p.book_id || mineBooks.has(p.book_id) }));
 }

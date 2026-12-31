@@ -77,8 +77,8 @@ async function getMyProjectsRaw(): Promise<MyProject[] | null> {
 export const getMyProjects = cache(getMyProjectsRaw);
 
 /** Uang project yang belum dibayar klien (piutang project). */
-export async function getProjectDue() {
+export const getProjectDue = cache(async () => {
   const list = (await getMyProjects()) ?? [];
   const open = list.filter((x) => !x.closed && (x.status === "unpaid" || x.status === "partial"));
   return { count: open.length, left: open.reduce((n, x) => n + x.left, 0), list: open };
-}
+});

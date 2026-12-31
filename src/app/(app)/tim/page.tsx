@@ -21,11 +21,16 @@ import { AgendaRow } from "@/components/agenda/agenda-row";
 import { todayJakarta } from "@/lib/format";
 import { AddWork } from "@/app/(app)/rutinitas/client";
 import { getSettings } from "@/lib/plans";
+import { start } from "@/lib/warm";
+import { Part } from "@/components/part";
 import { assistantConfig } from "@/lib/assistant-config";
 
 export const metadata = { title: "Aktivitas" };
 
 export default async function TeamPage({ searchParams }: { searchParams: Promise<{ mimpi?: string }> }) {
+  // Acara dan ringkasan project tidak menunggu data lain di halaman ini.
+  const agendaQ = start(Promise.all([agendaReady(), getAgendaAllowance(), getMyAgenda(new Date(`${todayJakarta()}T00:00:00+07:00`).toISOString(), new Date(Date.now() + 14 * 86_400_000).toISOString())]));
+  const dealsQ = start(getMyWorkspaces().then((l) => getDealSummaries(l.filter((w) => w.role === "owner" && w.kind === "project").map((w) => w.id))));
   const [state, list, invites, notices, allow, dreams, acts, settings, papan, faith, sp] = await Promise.all([getTeamState(), getMyWorkspaces(), getMyInvites(), getNotices(50), getCreateAllowance(), getDreams(), activitiesReady(), getSettings(), getMyNotices(), getFaith(), searchParams]);
   // Datang dari Target: formulir terbuka dan mimpinya sudah terpilih.
   const fromDream = dreams.find((d) => d.id === sp.mimpi && d.status === "active")?.id;
@@ -36,10 +41,10 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
   const active = list.filter((w) => !w.archived).sort((a, b) => Number(!!b.solo) - Number(!!a.solo));
   const archived = list.filter((w) => w.archived);
   const unread = notices.filter((n) => !n.read_at).length;
-  const [agReady, agAllow, agenda] = await Promise.all([agendaReady(), getAgendaAllowance(), getMyAgenda(new Date(`${todayJakarta()}T00:00:00+07:00`).toISOString(), new Date(Date.now() + 14 * 86_400_000).toISOString())]);
+  const [agReady, agAllow, agenda] = await agendaQ;
   const agNext = agenda.filter((a) => !isPast(a) && a.my !== "declined");
   const agInvites = agNext.filter((a) => !a.mine && a.my === "invited").length;
-  const deals = await getDealSummaries(list.filter((w) => w.role === "owner" && w.kind === "project").map((w) => w.id));
+  const deals = await dealsQ;
 
   return (
     <>
@@ -253,7 +258,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
           )}
             </div>
           </details>
-          <IkhtiarSatu hajat="kerja" title="Ikhtiar langit sebelum bekerja" sub="Doa supaya urusan dimudahkan. Hanya terlihat olehmu, bukan tim." />
+          <Part quiet><IkhtiarSatu hajat="kerja" title="Ikhtiar langit sebelum bekerja" sub="Doa supaya urusan dimudahkan. Hanya terlihat olehmu, bukan tim." /></Part>
         </aside>
       </div>
     </>

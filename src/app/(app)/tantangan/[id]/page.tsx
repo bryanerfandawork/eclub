@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Part } from "@/components/part";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { CareActions } from "@/components/challenge/care";
@@ -99,7 +100,7 @@ export default async function TantanganDetailPage({ params }: { params: Promise<
         <RemindCard id={c.id} c={{ tpl: c.tpl, kind: c.kind, at_hour: c.at_hour, slots: c.slots }} remind={c.remind ?? {}} info={{ place: st.place, ready: true, push: st.push, max: lim.remind }} />
       )}
 
-      {live && <IkhtiarCard title={c.title} cat={c.category} what="tantangan" id={c.id} />}
+      {live && <Part quiet><IkhtiarCard title={c.title} cat={c.category} what="tantangan" id={c.id} /></Part>}
 
       {live && (
         <section className="card p-5">

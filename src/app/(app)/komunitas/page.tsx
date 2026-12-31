@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Part } from "@/components/part";
 import { PageHeader } from "@/components/ui";
 import { CIRCLES, listPosts, me } from "@/lib/community";
 import { WaGroupSlot } from "@/components/wa-group-slot";
@@ -27,7 +28,7 @@ export default async function KomunitasPage({ searchParams }: { searchParams: Pr
       </div>
       <div className="grid gap-5 lg:grid-cols-3 lg:gap-6">
         <div className="space-y-4 lg:col-span-2">
-          <WaGroupSlot kind="member" teaser />
+          <Part quiet><WaGroupSlot kind="member" teaser /></Part>
           <CommunityWa url={communityWaUrl(await getSettings())} variant="row" />
           {posts === null ? (
             <div className="card p-6 text-sm text-muted">Komunitas sedang disiapkan.</div>

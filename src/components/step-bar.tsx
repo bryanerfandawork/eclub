@@ -2,54 +2,47 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { ArrowRight, CheckCircle2, Lock } from "lucide-react";
 import { STEPS, base, isOff, nextFrom, stepOfPath } from "@/lib/steps";
 
-const SETUP_KEY = "eclub_setup_done";
+type SetupState = { done: Record<string, boolean> | null; setupDone: boolean };
+const Setup = createContext<SetupState>({ done: null, setupDone: true });
+const useDone = () => useContext(Setup);
 
 /**
- * Status isian dari server; dimuat ulang saat pindah halaman, saat kembali ke tab, dan setelah isian disimpan.
- * setupDone: 3 langkah setup awal sudah selesai (sama dengan syarat aplikasi dibuka di Hari ini). Diingat di perangkat
- * supaya penunjuk langkah tidak sempat berkedip muncul sebelum data datang.
+ * Status isian setup awal, dibaca SEKALI untuk StepBar dan StepNext; dimuat ulang saat pindah halaman, kembali ke tab, dan
+ * setelah isian disimpan. Setup sudah selesai (dari server, permanen) = tidak membaca apa pun: /api/journey menghitung semua
+ * langkah (puluhan query), dulu dipanggil dua kali di setiap pindah halaman dan membuat halamannya sendiri lambat (31 Des 2026).
  */
-function useDone() {
+export function SetupProvider({ finished, children }: { finished: boolean; children: React.ReactNode }) {
   const path = usePathname();
   const [done, setDone] = useState<Record<string, boolean> | null>(null);
-  const [setupDone, setSetupDone] = useState<boolean | null>(null);
+  const [setupDone, setSetupDone] = useState(finished);
+  const off = finished || setupDone;
   const load = useCallback(() => {
     fetch("/api/journey", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : { done: null }))
       .then((d) => {
         setDone(d.done ?? {});
-        if (typeof d.setupDone === "boolean") {
-          setSetupDone(d.setupDone);
-          try {
-            localStorage.setItem(SETUP_KEY, d.setupDone ? "1" : "0");
-          } catch {}
-        }
+        if (typeof d.setupDone === "boolean") setSetupDone(d.setupDone);
       })
       .catch(() => setDone({}));
   }, []);
   useEffect(() => {
-    try {
-      const v = localStorage.getItem(SETUP_KEY);
-      if (v) setSetupDone((cur) => cur ?? v === "1");
-    } catch {}
-  }, []);
+    if (!off) load();
+  }, [path, off, load]);
   useEffect(() => {
-    load();
-  }, [path, load]);
-  useEffect(() => {
-    const on = () => load();
-    window.addEventListener("focus", on);
-    window.addEventListener("eclub:saved", on);
+    if (off) return;
+    window.addEventListener("focus", load);
+    window.addEventListener("eclub:saved", load);
     return () => {
-      window.removeEventListener("focus", on);
-      window.removeEventListener("eclub:saved", on);
+      window.removeEventListener("focus", load);
+      window.removeEventListener("eclub:saved", load);
     };
-  }, [load]);
-  return { done, setupDone };
+  }, [off, load]);
+  const value = useMemo(() => ({ done, setupDone: off }), [done, off]);
+  return <Setup.Provider value={value}>{children}</Setup.Provider>;
 }
 
 /** Beri tahu tombol Lanjut bahwa ada isian yang baru tersimpan. */
