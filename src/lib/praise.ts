@@ -8,16 +8,16 @@ import { SNACKS, type FoodKey, type SnackKey } from "./avatar";
 
 const FOOD: Record<FoodKey, string[]> = {
   rencana: [
-    "Satu rencana beres! {kamu}, langkah kecil begini yang bikin mimpi jadi nyata.",
-    "Wah, rencananya dicentang! {nama} bangga sekali sama kamu.",
-    "Rencana selesai = mimpi makin dekat. Keren, {kamu}!",
+    "Satu tugas beres! {kamu}, langkah kecil begini yang bikin mimpi jadi nyata.",
+    "Wah, ada pekerjaan yang beres! {nama} bangga sekali sama kamu.",
+    "Tugas selesai = mimpi makin dekat. Keren, {kamu}!",
     "Lihat itu, satu janji ke diri sendiri sudah ditepati. Hebat!",
-    "{nama} lompat kegirangan! Rencana hari ini ada yang tuntas.",
-    "Kamu bukan cuma merencanakan, tapi juga mengerjakan. Itu langka lho, {kamu}.",
+    "{nama} lompat kegirangan! Tugas hari ini ada yang tuntas.",
+    "Kamu bukan cuma berniat, tapi juga mengerjakan. Itu langka lho, {kamu}.",
     "Centang yang memuaskan! Terima kasih sudah menyuapi {nama} dengan kerja nyata.",
-    "Pelan tapi pasti. Satu rencana selesai hari ini sudah luar biasa.",
+    "Pelan tapi pasti. Satu tugas selesai hari ini sudah luar biasa.",
     "Orang sukses itu yang menyelesaikan, dan barusan kamu melakukannya.",
-    "Nyam! Rencana selesai adalah makanan favorit {nama}.",
+    "Nyam! Tugas selesai adalah makanan favorit {nama}.",
     "Mimpimu baru saja maju satu langkah. {nama} ikut senang!",
     "Tidak perlu sempurna, yang penting selesai. Dan kamu menyelesaikannya!",
   ],
@@ -59,26 +59,8 @@ const FOOD: Record<FoodKey, string[]> = {
   ],
 };
 
-/** Camilan dari aktivitas lain (SQL 147). Kalimat ibadah netral untuk semua agama. */
+/** Camilan dari aktivitas lain (SQL 147). */
 const SNACK: Record<SnackKey, string[]> = {
-  ibadah: [
-    "{nama} ikut tenang. Terima kasih sudah meluangkan waktu untuk hatimu, {kamu}.",
-    "Hatimu diisi, {nama} ikut hangat. Semoga urusanmu dimudahkan hari ini.",
-    "Sebentar menenangkan hati, lega seharian. {nama} senang menemanimu.",
-    "Manis sekali, seperti madu. Ikhtiar langitmu hari ini tercatat.",
-  ],
-  bisnis: [
-    "Usahamu bergerak hari ini! {nama} bangga punya teman pengusaha sepertimu.",
-    "Satu langkah untuk bisnismu, satu suapan untuk {nama}. Semangat, {kamu}!",
-    "Kerja nyata untuk usaha itu selalu berharga, ramai atau sepi. Hebat!",
-    "{nama} ikut mendoakan usahamu makin lancar.",
-  ],
-  kerja: [
-    "Pekerjaanmu maju hari ini. {nama} ikut lega!",
-    "Ada yang beres di Aktivitas! Kamu memang bisa diandalkan, {kamu}.",
-    "Kerja kerasmu terasa sampai ke Taman. {nama} jadi bertenaga.",
-    "Satu urusan selesai, satu senyum untuk {nama}.",
-  ],
   belajar: [
     "Ilmu baru hari ini! {nama} ikut tambah pintar.",
     "Belajar sedikit setiap hari itu investasi. Keren, {kamu}!",
@@ -114,7 +96,7 @@ const PROGRESS: Record<number, string[]> = {
   4: [
     "LENGKAP 4/4! {nama} kenyang dan paling bahagia hari ini. Kamu juara, {kamu}! 🎉",
     "Semua laporan selesai! Hari ini kamu benar-benar hadir untuk dirimu sendiri.",
-    "Sempurna! Rencana, kebiasaan, syukur, dan uang, semuanya beres. {nama} menari kegirangan!",
+    "Sempurna! Tugas, kebiasaan, syukur, dan uang, semuanya beres. {nama} menari kegirangan!",
     "4 dari 4! Orang yang menuntaskan hari seperti ini pasti sampai ke mimpinya.",
     "Hari yang lengkap! Terima kasih sudah merawat {nama}, dan dirimu sendiri.",
   ],

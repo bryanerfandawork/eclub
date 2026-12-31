@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.82.0";
+export const APP_VERSION = "0.83.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,19 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.83.0",
+    date: "2026-12-31",
+    title: "Suapi Tumbu, dan laporan terisi dari kegiatanmu",
+    points: [
+      "Makanan Tumbu sekarang kamu yang menyuapkan. Laporan yang terisi menyiapkan makanannya, lalu ketuk Suapi di Taman. Makanan menunggu sampai 2 hari.",
+      "Tumbu tumbuh pelan: 1 suapan = 1 gizi, paling banyak 4 sehari. Ukuran semua Tumbu dihitung ulang dengan aturan ini. Poin, koleksi, dan lencana tetap.",
+      "Tugas ikut terisi dari ACC, tugas tim, jualan, stok, dan produksi. Kebiasaan ikut terisi dari tantangan dan ibadah di Ikhtiar Langit.",
+      "Hari tanpa uang masuk atau keluar bisa dilaporkan dengan satu ketukan dari tombol Uang.",
+      "Poin di Papan Juara sekarang memakai hitungan yang sama dengan poin di Taman.",
+      "SQL 166_suapi_tumbu (pemilik aplikasi).",
+    ],
+  },
   {
     version: "0.82.0",
     date: "2026-12-31",

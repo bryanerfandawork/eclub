@@ -21,7 +21,7 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "Target dari mimpi: jualan per hari atau uang masuk per bulan" },
       { name: "My Life: nilai, visi & prioritas" },
       { name: "Cek Posisi & perjalanan SEF" },
-      { name: "Teman Tumbuh: avatar yang ikut senang dari semua aktivitas Anda" },
+      { name: "Teman Tumbuh: avatar yang Anda suapi dari kegiatan harian" },
       { name: "Peta Perjalanan bergambar dari mimpi Anda" },
       { name: "Misi harian, poin, level & perisai api" },
       { name: "Ikhtiar Langit: doa & amalan sesuai hajat Anda, enam agama" },

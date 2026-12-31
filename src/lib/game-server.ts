@@ -253,7 +253,7 @@ export async function getLeaderboard(): Promise<{ ready: boolean; joined: boolea
 }
 
 /**
- * Tahap tumbuh Teman Tumbuh: GIZI sejak avatar lahir (laporan + camilan aktivitas lain, growth_score SQL 147) + capaian mimpi.
+ * Tahap tumbuh Teman Tumbuh: GIZI sejak avatar lahir (suapan member, growth_score SQL 166) + capaian mimpi.
  * Akun yang lama tidak dibuka tidak tiba-tiba membesar (Ridha, 20 Des 2026). Hanya membaca.
  */
 export const getGrowth = cache(async (): Promise<Growth> => {

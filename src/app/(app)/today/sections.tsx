@@ -190,11 +190,12 @@ export async function Comeback() {
 
 /** Isi 4 tombol harian di kartu "Ada kabar apa". Kartunya sendiri sudah bisa dipakai sebelum ini selesai. */
 export async function getDayState(): Promise<DayState & { hasHabits: boolean }> {
-  const [w, h, fin, syukur] = await Promise.all([getWork(), getHabitDay(), getFinToday(), getSyukurToday()]);
+  // Tidak ada rencana atau kebiasaan yang terdaftar, tetapi ada aktivitasnya (ACC, jualan, dzikir): tetap dihitung sudah (Ridha, 31 Des 2026).
+  const [w, h, fin, syukur, { feed }] = await Promise.all([getWork(), getHabitDay(), getFinToday(), getSyukurToday(), getConsistency()]);
   return {
     uang: { done: fin.reported },
-    tugas: { done: w.total > 0 && w.doneAll >= w.total, note: w.total > 0 ? `${w.doneAll}/${w.total}` : undefined },
-    kebiasaan: { done: h.habits.length > 0 && h.habitDone >= h.habits.length, note: h.habits.length > 0 ? `${h.habitDone}/${h.habits.length}` : undefined },
+    tugas: { done: w.total > 0 ? w.doneAll >= w.total : !!feed?.rencana, note: w.total > 0 ? `${w.doneAll}/${w.total}` : undefined },
+    kebiasaan: { done: h.habits.length > 0 ? h.habitDone >= h.habits.length : !!feed?.kebiasaan, note: h.habits.length > 0 ? `${h.habitDone}/${h.habits.length}` : undefined },
     syukur: { done: !!syukur },
     hasHabits: h.habits.length > 0,
   };
@@ -838,7 +839,7 @@ export async function Money() {
             {finToday.count === 0 && (finToday.noTx || !finToday.reported) && (
               <form action={markNoTx} className="flex-1">
                 {finToday.noTx && <input type="hidden" name="undo" value="1" />}
-                <PendingButton className="btn-ghost w-full py-2 text-sm">{finToday.noTx ? "Batalkan tanda" : "Tidak ada transaksi"}</PendingButton>
+                <PendingButton className="btn-ghost w-full py-2 text-sm">{finToday.noTx ? "Batalkan tanda" : "Tidak ada uang hari ini"}</PendingButton>
               </form>
             )}
           </div>
@@ -955,7 +956,7 @@ export async function Offers({ welcome }: { welcome: boolean }) {
 
 /** Lembar Catat, tujuan tombol makanan di Taman, dan ucapan terima kasih Teman Tumbuh. Tidak terlihat sampai dipakai. */
 export async function Tools() {
-  const [{ plus, firstName }, fin, custom, settings, allDreams] = await Promise.all([getBase(), getFinNow(), getCustomCats(), getSettings(), getDreams()]);
+  const [{ plus, firstName }, fin, custom, settings, allDreams, finToday] = await Promise.all([getBase(), getFinNow(), getCustomCats(), getSettings(), getDreams(), getFinToday()]);
   const dreams = allDreams.filter((d) => d.status === "active").map((d) => ({ id: d.id, title: d.title }));
   return (
     <>
@@ -963,7 +964,7 @@ export async function Tools() {
       <Suspense fallback={null}>
         <FoodFocus pockets={fin.pockets} books={fin.books} />
       </Suspense>
-      <QuickAdd defaultWallet="personal" custom={custom} pockets={fin.pockets} books={fin.books} plus={plus} teaser={assistantConfig(settings).teaser} fab={false} dreams={dreams} />
+      <QuickAdd defaultWallet="personal" custom={custom} pockets={fin.pockets} books={fin.books} plus={plus} teaser={assistantConfig(settings).teaser} fab={false} dreams={dreams} askNone={!finToday.reported} />
       <Part quiet>
         <Thanks first={firstName} />
       </Part>
@@ -974,5 +975,5 @@ export async function Tools() {
 async function Thanks({ first }: { first: string }) {
   const [cons, look, bday] = await Promise.all([getConsistency(), getAvatarLook(), getBirthday()]);
   if (!(look.born_at || isDemoMode) || !cons.feed) return null;
-  return <FeedCelebrate feed={cons.feed} snacks={cons.snacks} a={look} first={first} date={todayJakarta()} hat={!!bday} />;
+  return <FeedCelebrate feed={cons.feed} snacks={cons.snacks} meals={cons.meals} a={look} first={first} date={todayJakarta()} hat={!!bday} />;
 }

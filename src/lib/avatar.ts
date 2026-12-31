@@ -194,29 +194,38 @@ export function keysOf(a: AvatarConfig): Set<string> {
 
 /** 4 "makanan" harian = 4 jenis laporan harian di Hari ini. */
 export const FOODS = [
-  { key: "rencana", emoji: "🍚", label: "Rencana selesai" },
+  { key: "rencana", emoji: "🍚", label: "Tugas" },
   { key: "kebiasaan", emoji: "🥗", label: "Kebiasaan" },
   { key: "syukur", emoji: "🍎", label: "Syukur" },
-  { key: "uang", emoji: "🥛", label: "Lapor uang" },
+  { key: "uang", emoji: "🥛", label: "Uang" },
 ] as const;
 export type FoodKey = (typeof FOODS)[number]["key"];
 export type Feed = Record<FoodKey, boolean>;
 
 /**
  * "Camilan" = aktivitas lain di EClub (Ridha, 27 Des 2026, SQL 147 tumbu_feeds). Satu jenis dihitung sekali sehari.
+ * Sejak 31 Des 2026 (SQL 166) kerja & bisnis menjadi Tugas, ibadah menjadi Kebiasaan, jadi tidak ada lagi di sini (tidak dobel).
  * points = poinnya diambil di Taman. Yang false poinnya sudah masuk dari tempat lain (Ikhtiar Langit, Al-Qur'an, Diary), jadi tidak dobel.
  */
 export const SNACKS = [
-  { key: "ibadah", emoji: "🍯", label: "Ikhtiar Langit", href: "/amalan", points: false },
-  { key: "bisnis", emoji: "🍢", label: "Bisnis", href: "/bisnis", points: true },
-  { key: "kerja", emoji: "🍪", label: "Aktivitas", href: "/tim", points: true },
   { key: "belajar", emoji: "🍇", label: "Belajar", href: "/learn", points: true },
   { key: "mimpi", emoji: "🍰", label: "Langkah mimpi", href: "/goals", points: true },
   { key: "cerita", emoji: "🍵", label: "Diary & cerita", href: "/diary", points: false },
 ] as const;
 export type SnackKey = (typeof SNACKS)[number]["key"];
 export const isSnack = (k: string): k is SnackKey => SNACKS.some((s) => s.key === k);
-/** Jumlah suapan hari ini: laporan + camilan, kenyang di 4. */
+/**
+ * Makanan yang sudah disuapkan dan yang masih menunggu (SQL 166, Ridha 31 Des 2026: "aku tidak merasa kasih makan").
+ * Laporan yang terisi hanya menyiapkan makanan. today = sudah disuapkan untuk hari ini. waiting = siap disuapkan (hari ini dan 2 hari sebelumnya).
+ */
+export type MealKey = FoodKey | SnackKey;
+export type Meals = { today: MealKey[]; waiting: { day: string; kind: MealKey }[] };
+export const MEAL_DAYS = 2;
+
+/** Tombol makanan langsung ke isiannya (Ridha, 14 Des 2026); lihat FoodFocus. */
+export const FOOD_HREF: Record<FoodKey, string> = { rencana: "/today?isi=rencana", kebiasaan: "/today?isi=kebiasaan", syukur: "/kebiasaan?isi=syukur", uang: "/today?isi=uang" };
+
+/** Jumlah suapan hari ini sebelum SQL 166: laporan + camilan, kenyang di 4. */
 export const fedOf = (feed: Feed, snacks: SnackKey[] = []) => Math.min(4, FOODS.filter((f) => feed[f.key]).length + snacks.length);
 
 /** Suasana hati dari jumlah suapan hari ini (fedOf), jam (WIB), dan lama tidak mengisi. */
@@ -248,7 +257,7 @@ export function moodLine(m: Mood, name: string, first: string, hour: number, fed
       if (hour < 4) return `${hi} Sudah lewat tengah malam. Istirahat dulu ya, pagi nanti kita isi laporan bersama 😴`;
       return `${hi} Hari baru, semangat baru. Sarapanku laporan harianmu ya 😊`;
     case "lapar":
-      return `${name} mulai lapar nih. Centang satu rencana, tulis syukur, atau kerjakan satu hal kecil, yuk.`;
+      return `${name} mulai lapar nih. Selesaikan satu tugas, tulis syukur, atau kerjakan satu hal kecil, yuk.`;
     case "sedih":
       return `Hari ini ${name} belum makan... Isi laporan sebentar saja, ${name} langsung ceria lagi.`;
     case "lesu":
@@ -256,6 +265,12 @@ export function moodLine(m: Mood, name: string, first: string, hour: number, fed
     case "kangen":
       return `${first ? `${first}, ` : ""}${name} kangen! Tidak apa-apa sempat berhenti. Yuk mulai lagi dari yang kecil.`;
   }
+}
+
+/** Ada makanan yang belum disuapkan: avatar yang meminta (menggantikan moodLine). */
+export function waitLine(first: string, n: number, fed: number): string {
+  if (fed >= 4) return "Masih ada makanan yang menunggu. Suapi aku lagi, ya 😋";
+  return `${first ? `${first}, ` : ""}${n > 1 ? `${n} makananku` : "makananku"} sudah siap. Suapi aku dong 😋`.replace(/^m/, "M");
 }
 
 /** Jam sekarang di WIB (0-23). */

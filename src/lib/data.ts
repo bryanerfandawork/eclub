@@ -5,7 +5,7 @@ import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 import { demoActions, demoDaily, demoDreams, demoLifePlan, demoProfile, demoWheel } from "./demo";
 import type { DailyAction, Dream, DreamAction, LifePlan, Profile, WheelAssessment } from "./types";
-import { isSnack } from "./avatar";
+import { FOODS, MEAL_DAYS, SNACKS, isSnack, type MealKey, type Meals } from "./avatar";
 import { todayJakarta } from "./format";
 import { getMe } from "./me";
 import { computeConsistency, type Consistency } from "./consistency";
@@ -156,6 +156,9 @@ async function getAssessmentResultsRaw(key: string, limit = 5): Promise<Assessme
 export const getDreams = cache(getDreamsRaw);
 export const getProgressStats = cache(getProgressStatsRaw);
 
+/** Mulai tanggal ini laporan ikut terisi dari aktivitas lain. Hari sebelumnya dihitung seperti dulu (SQL 166). */
+const SMART_FROM = "2026-12-31";
+
 /**
  * Tanggal-tanggal "terisi" 13 minggu terakhir: rencana selesai, kebiasaan, syukur, transaksi, atau tanda tanpa transaksi.
  * Dipakai untuk hitungan konsisten ramah dan sambutan kembali di Hari ini.
@@ -171,7 +174,8 @@ async function getConsistencyRaw(): Promise<Consistency> {
     return {
       ...computeConsistency(done, today),
       feed: { rencana: done.includes(today), kebiasaan: false, syukur: false, uang: false },
-      snacks: ["ibadah", "bisnis"],
+      snacks: ["belajar"],
+      meals: { today: [], waiting: [...(done.includes(today) ? [{ day: today, kind: "rencana" as const }] : []), { day: today, kind: "belajar" as const }] },
       week7: { from: from7, to: today, done: d7.length, habits: 9, syukur: 12, moneyDays: 4, activeDays: Math.max(act, 5), fullDays: 2, points: 230 },
     };
   }
@@ -179,7 +183,7 @@ async function getConsistencyRaw(): Promise<Consistency> {
   const { user } = await getMe();
   const uid = user?.id ?? "";
   // Terbaru dulu: server memberi paling banyak 1.000 baris, jadi catatan hari ini tidak boleh ikut terpotong.
-  const [d, h, g, t, c, am, qs, di, sn] = await Promise.all([
+  const [d, h, g, t, c, am, qs, di, sn, ch, ml] = await Promise.all([
     supabase.from("daily_actions").select("action_date").eq("done", true).gte("action_date", from).lte("action_date", today).order("action_date", { ascending: false }),
     supabase.from("habit_logs").select("log_date").eq("user_id", uid).gte("log_date", from).lte("log_date", today).order("log_date", { ascending: false }),
     supabase.from("gratitude_entries").select("entry_date").eq("user_id", uid).gte("entry_date", from).lte("entry_date", today),
@@ -193,6 +197,10 @@ async function getConsistencyRaw(): Promise<Consistency> {
     supabase.rpc("diary_active_days", { p_from: from }),
     // Camilan Teman Tumbuh dari semua aktivitas lain (SQL 147), sudah satu baris per jenis per hari.
     supabase.from("tumbu_feeds").select("day, kind").eq("user_id", uid).gte("day", from).lte("day", today),
+    // Tantangan yang diisi (SQL 116) = Kebiasaan, walau tidak tersambung ke daftar kebiasaan.
+    supabase.from("challenge_logs").select("log_date").eq("user_id", uid).eq("done", true).gte("log_date", todayJakarta(-6)).lte("log_date", today),
+    // Yang sudah disuapkan ke Teman Tumbuh (SQL 166).
+    supabase.from("tumbu_meals").select("day, kind").eq("user_id", uid).gte("day", todayJakarta(-MEAL_DAYS)).lte("day", today),
   ]);
   const dates: string[] = [
     ...((d.data ?? []) as { action_date: string }[]).map((r) => r.action_date),
@@ -205,17 +213,19 @@ async function getConsistencyRaw(): Promise<Consistency> {
     ...((sn.data ?? []) as { day: string }[]).map((r) => r.day),
     ...((di.error ? [] : (di.data ?? [])) as (string | { diary_active_days: string })[]).map((r) => (typeof r === "string" ? r : r.diary_active_days)).filter((x) => x <= today),
   ];
-  const has = (rows: unknown[] | null, k: string) => ((rows ?? []) as Record<string, string>[]).some((r) => r[k] === today);
-  const feed = {
-    rencana: has(d.data, "action_date"),
-    kebiasaan: has(h.data, "log_date"),
-    syukur: has(g.data, "entry_date"),
-    uang: has(t.data, "tx_date") || has(c.data, "check_date"),
-  };
   // Kartu Pekan Ini: 7 hari terakhir dari data yang sama (tanpa query tambahan).
   const from7 = todayJakarta(-6);
   const in7 = (rows: unknown[] | null, k: string) => ((rows ?? []) as Record<string, string>[]).map((r) => r[k]).filter((x) => x >= from7);
-  const perType = [in7(d.data, "action_date"), in7(h.data, "log_date"), in7(g.data, "entry_date"), [...in7(t.data, "tx_date"), ...in7(c.data, "check_date")]].map((x) => new Set(x));
+  // 4 laporan terisi dari semua aktivitas (Ridha, 31 Des 2026). Aturannya WAJIB sama dengan daily_reports di SQL 166.
+  const feeds = ((sn.data ?? []) as { day: string; kind: string }[]).filter((r) => r.day >= from7);
+  const act7 = (...kinds: string[]) => feeds.filter((r) => r.day >= SMART_FROM && kinds.includes(r.kind)).map((r) => r.day);
+  const perType = [
+    [...in7(d.data, "action_date"), ...act7("kerja", "bisnis")],
+    [...in7(h.data, "log_date"), ...act7("ibadah"), ...in7(ch.data, "log_date").filter((x) => x >= SMART_FROM)],
+    in7(g.data, "entry_date"),
+    [...in7(t.data, "tx_date"), ...in7(c.data, "check_date")],
+  ].map((x) => new Set(x));
+  const feed = { rencana: perType[0].has(today), kebiasaan: perType[1].has(today), syukur: perType[2].has(today), uang: perType[3].has(today) };
   const days7 = new Map<string, number>();
   for (const set of perType) for (const day of set) days7.set(day, (days7.get(day) ?? 0) + 1);
   const fullDays = [...days7.values()].filter((n) => n === 4).length;
@@ -230,8 +240,20 @@ async function getConsistencyRaw(): Promise<Consistency> {
     fullDays,
     points: [...days7.values()].reduce((s2, n) => s2 + n * 4, 0) + fullDays * 8,
   };
-  const snacks = sn.error ? undefined : ((sn.data ?? []) as { day: string; kind: string }[]).filter((r) => r.day === today).map((r) => r.kind).filter(isSnack);
-  return { ...computeConsistency(dates, today), feed, snacks, week7 };
+  const snacks = sn.error ? undefined : feeds.filter((r) => r.day === today).map((r) => r.kind).filter(isSnack);
+  let meals: Meals | undefined;
+  if (!ml.error) {
+    const ate = new Set(((ml.data ?? []) as { day: string; kind: string }[]).map((r) => `${r.day}|${r.kind}`));
+    const keys = FOODS.map((f) => f.key);
+    const waiting: Meals["waiting"] = [];
+    for (let i = 0; i <= MEAL_DAYS; i++) {
+      const day = todayJakarta(-i);
+      const ready: MealKey[] = [...keys.filter((_, k) => perType[k].has(day)), ...feeds.filter((r) => r.day === day).map((r) => r.kind).filter(isSnack)];
+      waiting.push(...ready.filter((k) => !ate.has(`${day}|${k}`)).map((kind) => ({ day, kind })));
+    }
+    meals = { today: [...keys, ...SNACKS.map((s) => s.key)].filter((k) => ate.has(`${today}|${k}`)), waiting };
+  }
+  return { ...computeConsistency(dates, today), feed, snacks, meals, week7 };
 }
 export const getConsistency = cache(getConsistencyRaw);
 export const getDailyRange = cache(getDailyRangeRaw);

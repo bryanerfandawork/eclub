@@ -81,7 +81,7 @@ export default async function SyukurPage() {
       <Suspense fallback={null}>
         <FoodFocus />
       </Suspense>
-      {me && (me[1].avatar.born_at || isDemoMode) && me[0].feed && <FeedCelebrate feed={me[0].feed} snacks={me[0].snacks} a={me[1].avatar} first={panggil(me[2].full_name)} date={today} />}
+      {me && (me[1].avatar.born_at || isDemoMode) && me[0].feed && <FeedCelebrate feed={me[0].feed} snacks={me[0].snacks} meals={me[0].meals} a={me[1].avatar} first={panggil(me[2].full_name)} date={today} />}
     </>
   );
 }

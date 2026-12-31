@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useActionState } from "@/lib/action-state";
-import { cheerToast } from "@/components/toast";
+import { cheerToast, toast } from "@/components/toast";
 import { createPortal } from "react-dom";
 import { Plus, X, ArrowRight } from "lucide-react";
-import { saveTx } from "@/app/actions/finance";
+import { markNoTx, saveTx } from "@/app/actions/finance";
 import { MOVE, PASS, catInfo, catList, isEntrusted, linkedHref, scopeCats, TRANSFERS, WALLET_LABEL, type Book, type CustomCat, type TxKind, type Wallet } from "@/lib/finance";
 import { CategoryQuickNew } from "./category-new";
 import type { Draft } from "@/lib/fin-parse";
@@ -61,7 +61,7 @@ function jakarta(offset: number) {
 export type DreamOpt = { id: string; title: string };
 const NO_CATS: CustomCat[] = [];
 
-export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [], plus = false, fab = true, dreams = [], teaser = DEFAULT_TEASER, custom = NO_CATS }: { defaultWallet: Wallet; defaultBook?: string; pockets?: Pocket[]; books?: Book[]; plus?: boolean; fab?: boolean; dreams?: DreamOpt[]; teaser?: string[]; custom?: CustomCat[] }) {
+export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [], plus = false, fab = true, dreams = [], teaser = DEFAULT_TEASER, custom = NO_CATS, askNone = false }: { defaultWallet: Wallet; defaultBook?: string; pockets?: Pocket[]; books?: Book[]; plus?: boolean; fab?: boolean; dreams?: DreamOpt[]; teaser?: string[]; custom?: CustomCat[]; /** Uang hari ini belum dilaporkan: tawarkan "tidak ada uang masuk atau keluar". */ askNone?: boolean }) {
   const [open, setOpen] = useState(false);
   // Kategori sendiri (SQL 112). Kategori yang baru dibuat dari lembar Catat langsung masuk ke sini.
   const [cats, setCats] = useState<CustomCat[]>(custom);
@@ -206,13 +206,39 @@ export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [],
               ) : batch ? (
                 <BatchSheet key={n} drafts={batch.drafts} said={batch.said} source={batch.src} books={active} pockets={pockets} custom={cats} groupOf={groupOf} onClose={() => { setBatch(null); setExtra(null); setOpen(false); }} onDone={done} onForm={(d) => oneByOne(d, batch.src, batch.said)} />
               ) : (
-              <Sheet key={n} preset={preset} defaultWallet={defaultWallet} defaultBook={defaultBook} pockets={pockets} books={active} plus={plus} dreams={dreams} teaser={teaser} custom={cats} onCat={addCat} onDone={done} onClose={() => { setQueue([]); setExtra(null); setOpen(false); }} onDrafts={onDrafts} left={queue.length} />
+              <Sheet key={n} preset={preset} defaultWallet={defaultWallet} defaultBook={defaultBook} pockets={pockets} books={active} plus={plus} dreams={dreams} teaser={teaser} custom={cats} onCat={addCat} onDone={done} onClose={() => { setQueue([]); setExtra(null); setOpen(false); }} onDrafts={onDrafts} left={queue.length} top={askNone && !Object.keys(preset).length && <NoMoney onDone={() => setOpen(false)} />} />
               )}
             </div>
           </div>,
           document.body,
         )}
     </>
+  );
+}
+
+/** Hari tanpa uang masuk atau keluar: satu ketukan, laporan uang hari ini terisi. */
+function NoMoney({ onDone }: { onDone: () => void }) {
+  const [busy, start] = useTransition();
+  return (
+    <button
+      type="button"
+      data-no-busy
+      disabled={busy}
+      onClick={() =>
+        start(async () => {
+          try {
+            await markNoTx(new FormData());
+          } catch {
+            return toast("Koneksi terputus. Coba lagi.", "error");
+          }
+          onDone();
+          toast("Tercatat: hari ini tidak ada uang masuk atau keluar 🥛");
+        })
+      }
+      className="mb-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-line px-4 py-2.5 text-sm font-semibold text-heading hover:bg-paper disabled:opacity-60"
+    >
+      🥛 {busy ? "Menyimpan..." : "Tidak ada uang masuk atau keluar hari ini"}
+    </button>
   );
 }
 
@@ -376,7 +402,7 @@ const clearDraft = () => {
   } catch {}
 };
 
-function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dreams, teaser, custom: userCats, onCat, onDone, onClose, onDrafts, left }: { preset: QuickPreset; defaultWallet: Wallet; defaultBook?: string; pockets: Pocket[]; books: Book[]; plus: boolean; dreams: DreamOpt[]; teaser: string[]; custom: CustomCat[]; onCat: (c: CustomCat) => void; onDone: () => void; onClose: () => void; onDrafts: (d: Draft[], src: "scan" | "chat", said?: string) => void; left: number }) {
+function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dreams, teaser, custom: userCats, onCat, onDone, onClose, onDrafts, left, top }: { preset: QuickPreset; defaultWallet: Wallet; defaultBook?: string; pockets: Pocket[]; books: Book[]; plus: boolean; dreams: DreamOpt[]; teaser: string[]; custom: CustomCat[]; onCat: (c: CustomCat) => void; onDone: () => void; onClose: () => void; onDrafts: (d: Draft[], src: "scan" | "chat", said?: string) => void; left: number; /** Pilihan "tidak ada uang hari ini", hanya pada lembar yang dibuka kosong (Ridha, 31 Des 2026). */ top?: React.ReactNode }) {
   const groups: Group[] = buildGroups(books, pockets);
   // Catatan baru biasa (bukan ubah / hasil foto nota / cerita) boleh dipulihkan dari isian yang tertinggal.
   const draftable = !preset.edit && !preset.source && !preset.step && !preset.amount;
@@ -497,6 +523,7 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
           <X className="h-5 w-5" />
         </button>
       </div>
+      {top}
       {restoredNote && (
         <div className="mb-3 flex items-center gap-2 rounded-2xl bg-gold-soft/50 px-3 py-2 text-xs text-heading">
           <span className="flex-1">📝 Isian Anda tadi masih tersimpan. Tinggal lanjutkan.</span>

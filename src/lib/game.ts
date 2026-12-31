@@ -44,10 +44,10 @@ export function levelTitle(level: number) {
 export type MissionKey = "rencana" | "kebiasaan" | "syukur" | "uang" | "lengkap";
 
 export const MISSIONS: Record<MissionKey, { emoji: string; label: string; href: string }> = {
-  rencana: { emoji: "✅", label: "Selesaikan 1 rencana", href: "/today#rencana" },
-  kebiasaan: { emoji: "🔁", label: "Centang 1 kebiasaan", href: "/today#kebiasaan" },
+  rencana: { emoji: "✅", label: "Selesaikan 1 tugas", href: "/today#rencana" },
+  kebiasaan: { emoji: "🔁", label: "Jalankan 1 kebiasaan", href: "/today#kebiasaan" },
   syukur: { emoji: "🙏", label: "Tulis 1 syukur", href: "/kebiasaan" },
-  uang: { emoji: "💸", label: "Lapor keuangan hari ini", href: "/today#keuangan" },
+  uang: { emoji: "💸", label: "Lapor uang hari ini", href: "/today#keuangan" },
   lengkap: { emoji: "🍱", label: "Isi 4 laporan lengkap", href: "/today" },
 };
 

@@ -461,13 +461,13 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
                 <span className="flex gap-2">
                   <CatatButton preset={{ wallet: w, book: view.key }} className="btn-primary py-2 text-sm">Catat</CatatButton>
                   <form action={markNoTx}>
-                    <button className="btn-ghost py-2 text-sm">Tidak ada transaksi</button>
+                    <button className="btn-ghost py-2 text-sm">Tidak ada uang hari ini</button>
                   </form>
                 </span>
               </section>
             )}
             {finToday.reported && month === thisMonth && (
-              <p className="flex items-center gap-1.5 text-xs font-semibold text-success">✓ Keuangan hari ini sudah dilaporkan{finToday.noTx ? " (tanpa transaksi)" : finToday.count ? ` · ${finToday.count} catatan` : ""}</p>
+              <p className="flex items-center gap-1.5 text-xs font-semibold text-success">✓ Keuangan hari ini sudah dilaporkan{finToday.noTx ? " (tidak ada uang masuk atau keluar)" : finToday.count ? ` · ${finToday.count} catatan` : ""}</p>
             )}
             {/* 3. Ceritanya */}
             <StoryCard noted={month === thisMonth ? notedTotal : 0} story={st} month={monthName(month)} current={month === thisMonth} kind={!book && w === "personal" ? "personal" : w === "business" ? "business" : "shared"} pass={passHere > 0 && canManage ? <PassCard left={passHere} book={book?.id ?? ""} wallet={w} canTransfer={!book && books.some((b) => b.kind === "business" && b.role !== "recorder")} cats={catList(w, "in", book?.kind, customCats).filter((c) => !["lewat", "saldo_awal", "modal", "pinjaman_masuk"].includes(c.key)).map((c) => ({ key: c.key, label: `${c.emoji} ${c.label}` }))} /> : undefined} />

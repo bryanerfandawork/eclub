@@ -13,7 +13,7 @@ export default async function AvatarPage() {
     <>
       <PageHeader eyebrow="Teman Tumbuh" title={`Ubah tampilan ${st.avatar.name}`} />
       <p className="-mt-2 mb-5 max-w-xl text-sm text-muted">
-        Teman Tumbuh ikut senang setiap Anda mengisi laporan harian di Hari ini, dan lesu kalau seharian belum diisi. Atur tampilannya supaya terasa milik Anda.
+        Teman Tumbuh senang setiap Anda suapi, dan lesu kalau seharian belum makan. Atur tampilannya supaya terasa milik Anda.
       </p>
       {!st.ready && <p className="mb-4 rounded-2xl bg-gold-soft px-4 py-3 text-sm text-heading">Pengaturan avatar belum bisa disimpan: admin perlu menjalankan SQL 081.</p>}
       <Link href="/avatar/toko" className="mb-5 flex items-center justify-between rounded-2xl border border-gold/50 bg-gold-soft/40 px-4 py-3 text-sm font-semibold text-heading hover:bg-gold-soft">
