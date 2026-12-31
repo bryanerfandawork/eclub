@@ -229,7 +229,7 @@ export function Pos({ draftKey, shop, products, catalog, customers, pockets, ini
     try { localStorage.removeItem(draftKey); } catch {}
   };
 
-  if (sale) return <div ref={top} className="scroll-mt-20"><SaleDone sale={sale} note={form.note} address={form.mode === "wa" ? form.address : ""} setup={setup} owner={owner} task={itemNote ? { ai, onOpen: (v) => { taskRef.current = v; } } : null} onNew={() => { reset(); toBase(); }} /></div>;
+  if (sale) return <div ref={top} className="scroll-mt-20"><SaleDone sale={sale} note={form.note} address={form.mode === "wa" ? form.address : ""} setup={setup} owner={owner} task={itemNote ? { ai, onOpen: (v) => { taskRef.current = v; } } : null} onFix={{ open: (v) => { taskRef.current = v; }, saved: (name, wa) => setSale({ ...sale, name, wa }) }} onNew={() => { reset(); toBase(); }} /></div>;
 
   const customerPanel = (
     <div className="space-y-4">

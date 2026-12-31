@@ -453,7 +453,7 @@ export async function saveOrderItems(_: FormState, f: FormData): Promise<FormSta
   const supabase = await createClient();
   const { error } = await supabase
     .from("shop_orders")
-    .update({ items, subtotal, discount, total: subtotal - discount, buyer_name: txt(f, "buyer_name", 80) ?? "Pembeli", buyer_address: txt(f, "buyer_address", 400), note: txt(f, "note", 400), updated_at: new Date().toISOString() })
+    .update({ items, subtotal, discount, total: subtotal - discount, buyer_address: txt(f, "buyer_address", 400), note: txt(f, "note", 400), updated_at: new Date().toISOString() })
     .eq("id", id)
     .neq("status", "done");
   if (error) return { error: "Gagal menyimpan: " + error.message };

@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.74.0";
+export const APP_VERSION = "0.76.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,17 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.76.0",
+    date: "2026-12-31",
+    title: "Data pelanggan cukup dibetulkan sekali",
+    points: [
+      "Nomor atau nama pelanggan salah ketik? Betulkan sekali di Pelanggan, di Pesanan, atau langsung setelah transaksi. Semua pesanan, nota, dan piutangnya ikut berubah, termasuk yang sudah selesai.",
+      "Nomornya ternyata sudah tersimpan atas nama lain? Keduanya bisa digabung jadi satu riwayat.",
+      "Tambahkan ke Aktivitas sekarang ada di daftar Pesanan. Tugas yang sudah dibuat bisa diubah judulnya dan ditambah poin dari template.",
+      "Salin link toko langsung dari halaman Kasir.",
+    ],
+  },
   {
     version: "0.74.0",
     date: "2026-12-30",

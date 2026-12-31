@@ -117,6 +117,8 @@ export type ShopOrder = {
   /** SQL 057 */
   channel?: "online" | "pos";
   customer_id?: string | null;
+  /** SQL 159: nama / nomor sebelum dibetulkan. */
+  buyer_log?: { at: string; by: string | null; name: string; wa: string | null }[];
   cost_total?: number;
   extra_discount?: number;
   paid?: number | null;
@@ -257,6 +259,9 @@ export function normWa(v: string | null | undefined): string | null {
   const n = String(v ?? "").replace(/[^\d]/g, "").replace(/^0/, "62").replace(/^8/, "628");
   return /^62\d{8,13}$/.test(n) ? n : null;
 }
+
+/** 62812xxx ditulis 0812xxx, seperti yang biasa diketik. */
+export const localWa = (v: string | null | undefined) => String(v ?? "").replace(/^62/, "0");
 
 export function slugify(v: string): string {
   return v

@@ -30,3 +30,11 @@ export async function getTaskOrders(taskId: string): Promise<TaskOrder[]> {
   const { data, error } = await supabase.rpc("ws_task_orders", { p_task: taskId });
   return error ? [] : ((data ?? []) as TaskOrder[]);
 }
+
+/** Jumlah tugas per pesanan untuk daftar Pesanan. null = SQL 159 belum dijalankan. */
+export async function getOrderTaskCounts(shopId: string): Promise<Map<string, { n: number; done: number }> | null> {
+  if (isDemoMode) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("shop_order_task_counts", { p_shop: shopId });
+  return error ? null : new Map(((data ?? []) as { order_id: string; n: number; done: number }[]).map((r) => [r.order_id, { n: r.n, done: r.done }]));
+}

@@ -92,6 +92,26 @@ export async function sell(input: {
   return { sale: data as SaleBrief };
 }
 
+/** Jumlah transaksi lain milik pelanggan yang sama (SQL 159). */
+export async function sameBuyer(id: string): Promise<number> {
+  if (isDemoMode || !UUID.test(id)) return 0;
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("shop_order_same_buyer", { p_order: id });
+  return Number(data ?? 0);
+}
+
+/** Betulkan nama / nomor pelanggan dari satu pesanan, juga yang sudah selesai. dup = nomornya milik pelanggan lain, perlu ditanya dulu. */
+export async function fixBuyer(id: string, x: { name: string; wa: string; all: boolean; merge: boolean }): Promise<{ ok?: boolean; name?: string; wa?: string; dup?: { name: string; visits: number }; error?: string }> {
+  if (isDemoMode) return { error: DEMO };
+  if (!UUID.test(id)) return { error: "Pesanan tidak ditemukan." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("shop_order_buyer_fix", { p_order: id, p_name: String(x.name ?? "").slice(0, 80), p_wa: normWa(String(x.wa ?? "")) ?? "", p_all: x.all !== false, p_merge: x.merge === true });
+  if (error) return { error: /does not exist|schema cache|Could not find/i.test(error.message) ? "Bagian ini aktif setelah SQL 159 dijalankan." : say(error.message) };
+  const r = data as { ok?: boolean; name?: string; wa?: string; dup?: { name: string; visits: number } };
+  if (r.ok) refresh(id);
+  return r;
+}
+
 /** Pesanan online selesai: terima uangnya lewat cara bayar yang dipilih. */
 export async function finishOrder(id: string, input: { pays: Pay[]; credit?: { due?: string | null } | null; date?: string | null }): Promise<SaleResult> {
   if (isDemoMode) return { error: DEMO };

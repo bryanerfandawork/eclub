@@ -9,6 +9,10 @@ import { rupiah } from "@/lib/format";
 import { RequestCard } from "@/components/shop/order-change";
 import { getOrderRequests } from "@/lib/shift-server";
 import { getMe } from "@/lib/me";
+import { OrderTask } from "@/components/shop/order-task";
+import { getOrderTaskCounts } from "@/lib/order-task-server";
+import { aiConfigured } from "@/lib/ai";
+import { getLimit } from "@/lib/plans";
 
 export const metadata = { title: "Pesanan" };
 
@@ -28,7 +32,7 @@ export default async function PesananPage({ searchParams }: { searchParams: Prom
   if (!ready) return <div className="card p-6 text-sm text-muted">Bisnisku aktif setelah SQL 056 dijalankan.</div>;
   if (!shop) return <Go to="/bisnis" />;
   if (!canShop(access, "kasir") && !canShop(access, "acc")) return <NoAccess what="Pesanan" />;
-  const [all, requests, me] = await Promise.all([getMyOrders(300), getOrderRequests({ shopId: shop.id, pending: true }), getMe()]);
+  const [all, requests, me, counts, aiLimit] = await Promise.all([getMyOrders(300), getOrderRequests({ shopId: shop.id, pending: true }), getMe(), getOrderTaskCounts(shop.id), aiConfigured() ? getLimit("ai_messages") : 0]);
   // Tanpa pilihan: pesanan berjalan dulu; kalau tidak ada, langsung tampil semua transaksi.
   const s = pick ?? (all.some((o) => ["new", "process", "sent"].includes(o.status)) ? "aktif" : "semua");
   const cashierOf = (id: string | null) => all.find((o) => o.id === id)?.cashier_id;
@@ -53,7 +57,8 @@ export default async function PesananPage({ searchParams }: { searchParams: Prom
       {list.length ? (
         <div className="card divide-y divide-line">
           {list.map((o) => (
-            <Link key={o.id} href={`/bisnis/pesanan/${o.id}`} className="flex items-center gap-3 p-4 transition hover:bg-paper">
+            <div key={o.id}>
+            <Link href={`/bisnis/pesanan/${o.id}`} className="flex items-center gap-3 p-4 transition hover:bg-paper">
               <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${STATUS[o.status].dot}`} />
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2 text-sm font-semibold text-heading">
@@ -68,6 +73,16 @@ export default async function PesananPage({ searchParams }: { searchParams: Prom
                 <span className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${STATUS[o.status].tone}`}>{STATUS[o.status].label}</span>
               </span>
             </Link>
+            {counts && canShop(access, "kasir") && o.status !== "cancel" && (
+              <div className="-mt-2 pb-2 pl-9 pr-4">
+                {counts.has(o.id) ? (
+                  <Link href={`/bisnis/pesanan/${o.id}`} className="inline-flex min-h-10 items-center text-xs font-semibold text-success">✓ Di Aktivitas · {counts.get(o.id)!.done}/{counts.get(o.id)!.n} tugas selesai</Link>
+                ) : (
+                  <OrderTask order={{ id: o.id, code: o.code, name: o.buyer_name, items: o.items, note: o.note, address: o.buyer_address }} ai={!aiConfigured() ? "off" : aiLimit === 0 ? "locked" : "on"} className="inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold text-brand" />
+                )}
+              </div>
+            )}
+            </div>
           ))}
         </div>
       ) : (

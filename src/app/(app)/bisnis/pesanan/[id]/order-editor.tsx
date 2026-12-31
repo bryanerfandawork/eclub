@@ -115,9 +115,8 @@ export function OrderEditor({ order, products, locked, notes }: { order: ShopOrd
       </div>
       {!locked && (
         <details className="mt-3 text-sm">
-          <summary className="cursor-pointer font-semibold text-muted">Ubah data pembeli</summary>
+          <summary className="cursor-pointer font-semibold text-muted">Ubah alamat &amp; catatan</summary>
           <div className="mt-2 space-y-2">
-            <input name="buyer_name" defaultValue={order.buyer_name} className="input" placeholder="Nama pembeli" />
             <input name="buyer_address" defaultValue={order.buyer_address ?? ""} className="input" placeholder="Alamat" />
             <input name="note" defaultValue={order.note ?? ""} className="input" placeholder="Catatan" />
           </div>
@@ -125,7 +124,7 @@ export function OrderEditor({ order, products, locked, notes }: { order: ShopOrd
       )}
       {!locked && (
         <>
-          {/* data pembeli tetap terkirim walau bagian "Ubah data pembeli" tertutup */}
+          {/* alamat dan catatan tetap terkirim walau bagiannya tertutup */}
           <div className="mt-3"><FormMessage state={state} /></div>
           <SubmitButton className={`btn-primary mt-3 w-full ${dirty ? "" : "opacity-60"}`}>Simpan perubahan pesanan</SubmitButton>
         </>

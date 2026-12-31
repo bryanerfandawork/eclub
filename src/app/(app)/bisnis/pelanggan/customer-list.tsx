@@ -2,11 +2,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useActionState } from "@/lib/action-state";
-import { Crown, MessageCircle, Pencil, Plus, Search, Trash2, X } from "lucide-react";
-import { deleteCustomer, saveCustomer } from "@/app/actions/bisnis";
+import { useRouter } from "next/navigation";
+import { Crown, Loader2, MessageCircle, Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { deleteCustomer, fixCustomer, saveCustomer } from "@/app/actions/bisnis";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
-import { TIER_LABEL, type ShopCustomer } from "@/lib/shop";
+import { TIER_LABEL, localWa, type ShopCustomer } from "@/lib/shop";
+import { askConfirm } from "@/components/confirm";
+import { toast } from "@/components/toast";
 import { BackLayer } from "@/lib/back-layer";
 
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
@@ -67,7 +70,7 @@ export function CustomerList({ customers, history, shopName, shopSlug }: { custo
                 {open === c.id && (
                   <div className="space-y-2 bg-paper/60 px-4 pb-4 pt-1 text-sm">
                     {c.member_no && <p className="text-xs text-muted">{TIER_LABEL[c.member_tier ?? "free"] ?? "Member"} · {c.member_no}</p>}
-                    {c.wa && <p className="text-xs text-muted">WA {c.wa}</p>}
+                    {c.wa && <p className="text-xs text-muted">WA {localWa(c.wa)}</p>}
                     {c.note && <p className="text-xs italic text-muted">{c.note}</p>}
                     <ul className="space-y-1">
                       {history.filter((h) => h.customer_id === c.id).slice(0, 6).map((h) => (
@@ -98,23 +101,47 @@ export function CustomerList({ customers, history, shopName, shopSlug }: { custo
 
 function CustomerSheet({ c, onClose }: { c: ShopCustomer | null; onClose: () => void }) {
   const [state, action] = useActionState(saveCustomer, undefined);
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const router = useRouter();
   useEffect(() => {
     if (state?.message) onClose();
   }, [state, onClose]);
+  /** Mengubah: pesanan dan nota pelanggan ini ikut memakai nama dan nomor yang baru. */
+  async function change(e: React.FormEvent<HTMLFormElement>) {
+    if (!c) return;
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const x = { name: String(f.get("name") ?? "").trim(), wa: String(f.get("wa") ?? ""), note: String(f.get("note") ?? "") };
+    setErr("");
+    setBusy(true);
+    const send = (merge: boolean) => fixCustomer(c.id, { ...x, merge }).catch(() => ({ error: "Koneksi terputus. Coba lagi." }) as Awaited<ReturnType<typeof fixCustomer>>);
+    let r = await send(false);
+    if (r.dup) {
+      const yes = await askConfirm(`Nomor ini sudah tersimpan atas nama ${r.dup.name}. Gabungkan? Riwayat belanja keduanya jadi satu, dengan nama ${x.name}, dan tidak bisa dipisah lagi.`, "Gabungkan");
+      if (!yes) return setBusy(false);
+      r = await send(true);
+    }
+    setBusy(false);
+    if (!r.ok) return setErr(r.error ?? "Belum tersimpan. Coba lagi.");
+    toast("Pelanggan diperbarui, pesanan dan notanya ikut ✓");
+    router.refresh();
+    onClose();
+  }
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center" onClick={onClose}>
       <BackLayer onBack={onClose} />
-      <form action={action} onClick={(e) => e.stopPropagation()} className="w-full max-w-md animate-rise space-y-3 rounded-t-3xl bg-white p-5 sm:rounded-3xl">
+      <form action={c ? undefined : action} onSubmit={c ? change : undefined} data-no-busy={c ? "" : undefined} onClick={(e) => e.stopPropagation()} className="w-full max-w-md animate-rise space-y-3 rounded-t-3xl bg-white p-5 sm:rounded-3xl">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold text-heading">{c ? "Ubah pelanggan" : "Pelanggan baru"}</h2>
           <button type="button" onClick={onClose} className="grid h-8 w-8 place-items-center rounded-full bg-paper" aria-label="Tutup"><X className="h-4 w-4" /></button>
         </div>
-        {c && <input type="hidden" name="id" value={c.id} />}
-        <input name="name" required maxLength={80} defaultValue={c?.name ?? ""} placeholder="Nama" className="input" />
-        <input name="wa" inputMode="tel" defaultValue={c?.wa ?? ""} placeholder="No. WhatsApp (opsional)" className="input" />
-        <textarea name="note" rows={2} maxLength={400} defaultValue={c?.note ?? ""} placeholder="Catatan, mis. suka pedas, langganan tiap Jumat" className="input" />
-        <FormMessage state={state} />
-        <SubmitButton className="btn-primary w-full">Simpan</SubmitButton>
+        <input name="name" required maxLength={80} defaultValue={c?.name ?? ""} placeholder="Nama" className="input" aria-label="Nama" />
+        <input name="wa" inputMode="tel" defaultValue={localWa(c?.wa)} placeholder="No. WhatsApp (opsional)" className="input" aria-label="Nomor WhatsApp" />
+        <textarea name="note" rows={2} maxLength={400} defaultValue={c?.note ?? ""} placeholder="Catatan, mis. suka pedas, langganan tiap Jumat" className="input" aria-label="Catatan" />
+        {c && <p className="text-xs text-muted">Pesanan dan nota pelanggan ini ikut berubah.</p>}
+        <FormMessage state={err ? { error: err } : state} />
+        {c ? <button disabled={busy} className="btn-primary w-full disabled:opacity-60">{busy && <Loader2 className="h-4 w-4 animate-spin" />} Simpan</button> : <SubmitButton className="btn-primary w-full">Simpan</SubmitButton>}
       </form>
     </div>
   );

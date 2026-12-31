@@ -170,7 +170,7 @@ export async function adjustStock(_: FormState, f: FormData): Promise<FormState>
   return { message: "Stok disesuaikan ✓" };
 }
 
-/** Simpan / ubah pelanggan. */
+/** Pelanggan baru. Mengubah yang sudah ada lewat fixCustomer. */
 export async function saveCustomer(_: FormState, f: FormData): Promise<FormState> {
   if (isDemoMode) return { error: DEMO };
   const ctx = await work("kasir");
@@ -179,12 +179,24 @@ export async function saveCustomer(_: FormState, f: FormData): Promise<FormState
   const name = String(f.get("name") ?? "").trim().slice(0, 80);
   if (!name) return { error: "Isi nama pelanggan." };
   const row = { shop_id: shop.id, owner_id: shop.owner_id, name, wa: normWa(String(f.get("wa") ?? "")) || null, note: String(f.get("note") ?? "").trim().slice(0, 400) || null };
-  const id = String(f.get("id") ?? "");
   const supabase = await createClient();
-  const { error } = id ? await supabase.from("shop_customers").update(row).eq("id", id) : await supabase.from("shop_customers").insert(row);
+  const { error } = await supabase.from("shop_customers").insert(row);
   if (error) return { error: missing(error.message) ? NOT_READY : /duplicate|unique/i.test(error.message) ? "Nomor WhatsApp ini sudah ada di daftar pelanggan." : error.message };
   refresh();
-  return { message: id ? "Pelanggan diperbarui ✓" : "Pelanggan ditambahkan ✓" };
+  return { message: "Pelanggan ditambahkan ✓" };
+}
+
+/** Ubah pelanggan. Pesanan, nota, dan piutangnya ikut (SQL 159). dup = nomornya milik pelanggan lain. */
+export async function fixCustomer(id: string, x: { name: string; wa: string; note: string; merge: boolean }): Promise<{ ok?: boolean; dup?: { name: string; visits: number }; error?: string }> {
+  if (isDemoMode) return { error: DEMO };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("shop_customer_fix", { p_customer: id, p_name: String(x.name ?? "").slice(0, 80), p_wa: String(x.wa ?? "").slice(0, 30), p_note: String(x.note ?? "").slice(0, 400), p_merge: x.merge === true });
+  if (error) return { error: missing(error.message) || /Could not find/i.test(error.message) ? "Bagian ini aktif setelah SQL 159 dijalankan." : error.message };
+  const r = data as { id?: string; dup?: { name: string; visits: number } };
+  if (r.dup) return { dup: r.dup };
+  refresh();
+  revalidatePath("/bisnis/pesanan", "layout");
+  return { ok: true };
 }
 
 export async function deleteCustomer(f: FormData) {

@@ -45,7 +45,25 @@ export async function addOrderTask(order: string, x: OrderTaskInput): Promise<{ 
   if (error) return { error: say(error.message) };
   const r = data as { task: string; ws: string };
   revalidatePath(`/bisnis/pesanan/${order}`);
+  revalidatePath("/bisnis/pesanan");
   revalidatePath(`/tim/${r.ws}`, "layout");
   revalidatePath("/today");
   return { task: r.task, ws: r.ws };
+}
+
+/** Ubah judul tugas dari pesanan, atau tambah poin ke dalamnya (SQL 159). */
+export async function editOrderTask(order: string, task: string, x: { title: string; items: string[]; template?: string }): Promise<{ ok?: boolean; error?: string }> {
+  if (isDemoMode || !UUID.test(order) || !UUID.test(task)) return { error: "Tugas tidak ditemukan." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("shop_order_task_edit", {
+    p_order: order,
+    p_task: task,
+    p: { title: String(x.title ?? "").slice(0, 160), items: (x.items ?? []).map((i) => String(i).trim().slice(0, 160)).filter(Boolean).slice(0, 200), template: id(x.template) },
+  });
+  if (error) return { error: say(error.message).replace("144", "159") };
+  revalidatePath(`/bisnis/pesanan/${order}`);
+  revalidatePath("/bisnis/pesanan");
+  revalidatePath(`/tim/${(data as { ws: string }).ws}`, "layout");
+  revalidatePath("/today");
+  return { ok: true };
 }

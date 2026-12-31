@@ -1000,3 +1000,8 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Laporan: `onePage` (`lib/finance-onepage.ts`), `getBalance` (`lib/finance-balance.ts`, neraca + umur piutang, dipakai halaman, PDF, Excel, AI), `lib/finance-compare.ts`. Neraca selalu posisi hari ini. Nilai stok tidak masuk neraca karena belanja stok sudah jadi biaya.
 - Paket: layar, uang lewat, cocokkan saldo = semua. Laporan 1 halaman + rekening koran Pribadi bulan berjalan = Gratis. Buku lain, periode lain, laporan lengkap, Excel = Plus. `/api/ai/laporan` = Pro AI, 1 kredit, hanya mengirim jumlah per kategori.
 - Kategori khusus baru wajib ditambahkan ke `NON_FLOW`, `retention_old_tx`, `backup_restore_rows`, dan `fin_tx_edit_move`. Next SQL = 158.
+
+## Data pelanggan cukup dibetulkan sekali (31 Des 2026, v0.76.0, SQL 159_betulkan_pembeli)
+- `shop_orders` menyimpan salinan `buyer_name` / `buyer_wa`. Mengubah `shop_customers` menjalankan trigger `shop_customer_sync` (pesanan yang masih memakai isi lama), lalu `shop_order_buyer_sync` (piutang `fin_book_debts`).
+- Betulkan dari pesanan = `shop_order_buyer_fix` (`BuyerFix`), dari Pelanggan = `shop_customer_fix`. `{dup}` = nomor milik pelanggan lain, layar bertanya dulu sebelum digabung. Isi lama disimpan di `shop_orders.buyer_log`, hanya ditulis trigger. Tidak perlu ACC karena uang, stok, dan isi pesanan tidak berubah.
+- Tugas dari pesanan: `shop_order_task_edit` (judul, poin), `shop_order_task_counts` (daftar Pesanan; null = SQL belum jalan). Next SQL = 160 (158 dipakai pekerjaan lain).

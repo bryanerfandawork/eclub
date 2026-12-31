@@ -349,7 +349,7 @@ export const FITUR_SECTIONS: FSection[] = [
       { t: "Foto nota jadi utang", d: "Foto nota supplier: nama toko, sisa yang belum dibayar, dan jatuh temponya terisi sendiri.", tier: "Pro AI", ai: true, baru: true },
       { t: "Produksi & resep", d: "Isi resep bahan, HPP terhitung sendiri. Selesai produksi, stok bertambah dan bahan berkurang otomatis.", tier: "Plus" },
       { t: "Stok menipis → tugas produksi", d: "Tim produksi diberi tahu lewat HP, WhatsApp, atau email, plus usulan tugas di Aktivitas.", tier: "Plus" },
-      { t: "Data pelanggan & pesanan", d: "Riwayat belanja tiap pelanggan dan pesanan dari toko online.", tier: "Plus" },
+      { t: "Data pelanggan & pesanan", d: "Riwayat belanja tiap pelanggan dan pesanan dari toko online. Nomor salah ketik cukup dibetulkan sekali, semua pesanan dan notanya ikut.", tier: "Plus" },
       { t: "Laba, pajak, zakat & bagi laba", d: "Perkiraan pajak sesuai bentuk usaha, usulan zakat, dan pembagian laba sekali klik ke buku & mimpi.", tier: "Plus" },
       { t: "Checklist izin usaha", d: "NIB, halal, PIRT, BPOM, merek, sesuai kategori usaha Anda.", tier: "Plus" },
       { t: "Banyak usaha + operator", d: "Kelola beberapa usaha, karyawan jadi operator kasir, stok, atau laporan.", tier: "Plus" },

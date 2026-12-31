@@ -6,9 +6,10 @@ import { SITE } from "@/lib/share";
 import { CopyButton } from "@/components/agenda/copy-button";
 import { NoAccess } from "@/components/shop/no-access";
 import { shopOptions } from "@/lib/shop-options";
-import { STATUS, STATUS_FLOW, TIER_LABEL, normWa, reviewPath } from "@/lib/shop";
+import { STATUS, STATUS_FLOW, TIER_LABEL, localWa, normWa, reviewPath } from "@/lib/shop";
 import { rupiah, tanggalPendek, todayJakarta } from "@/lib/format";
-import { OrderTask } from "@/components/shop/order-task";
+import { BuyerFix } from "@/components/shop/buyer-fix";
+import { OrderTask, TaskEdit } from "@/components/shop/order-task";
 import { getOrderTasks } from "@/lib/order-task-server";
 import { aiConfigured } from "@/lib/ai";
 import { getLimit } from "@/lib/plans";
@@ -66,6 +67,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
               <div>
                 <p className="text-xs text-muted">Pesanan #{order.code} · {new Date(order.created_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "medium", timeStyle: "short" })}</p>
                 <h1 className="mt-1 text-xl font-bold text-heading">{order.buyer_name}</h1>
+                <p className="text-sm text-muted">{localWa(order.buyer_wa) || "Belum ada nomor HP"}</p>
                 {order.buyer_member_no && (
                   <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-gold-soft px-2 py-0.5 text-xs font-bold text-brand"><BadgeCheck className="h-3.5 w-3.5" /> {TIER_LABEL[order.buyer_tier ?? "free"]} · {order.buyer_member_no}</p>
                 )}
@@ -77,8 +79,15 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             {order.note && <p className="mt-2 rounded-xl bg-paper p-3 text-sm text-ink">“{order.note}”</p>}
             <div className="mt-4 flex flex-wrap gap-2">
               {wa && <a href={`https://wa.me/${wa}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener noreferrer" className="btn text-white" style={{ background: "#25D366" }}><MessageCircle className="h-4 w-4" /> Chat pembeli</a>}
+              {(cashier || boss) && <BuyerFix order={{ id: order.id, name: order.buyer_name, wa: order.buyer_wa }} />}
               {tasks && cashier && order.status !== "cancel" && <OrderTask order={{ id: order.id, code: order.code, name: order.buyer_name, items: order.items, note: order.note, address: order.buyer_address }} ai={!aiConfigured() ? "off" : aiLimit === 0 ? "locked" : "on"} className="btn-ghost" />}
             </div>
+            {!!order.buyer_log?.length && (
+              <details className="mt-3 text-xs text-muted">
+                <summary className="cursor-pointer font-semibold">Nama / nomor pernah dibetulkan</summary>
+                <ul className="mt-1 space-y-0.5">{order.buyer_log.map((x, i) => <li key={i}>{new Date(x.at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "medium", timeStyle: "short" })} · {x.by ?? "Tim"} · sebelumnya {x.name}{x.wa ? `, ${localWa(x.wa)}` : ""}</li>)}</ul>
+              </details>
+            )}
             {!!tasks?.length && (
               <ul className="mt-3 divide-y divide-line rounded-xl border border-line text-sm">
                 {tasks.map((x) => {
@@ -90,6 +99,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                         <span className="block text-xs text-muted">{[x.ws_name, x.who, x.due_date ? `deadline ${tanggalPendek(x.due_date)}` : "", x.total ? `${x.done}/${x.total} poin` : ""].filter(Boolean).join(" · ")}</span>
                       </span>
                       <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${x.status === "done" ? "bg-success/10 text-success" : late ? "bg-danger/10 text-danger" : "bg-gold-soft text-heading"}`}>{x.status === "done" ? "Selesai" : x.status === "closed" ? "Dibatalkan" : x.status === "review" ? "Menunggu ACC" : late ? "Terlambat" : "Dikerjakan"}</span>
+                      {cashier && x.status === "open" && order.status !== "cancel" && <TaskEdit order={order.id} task={x.task_id} ws={x.workspace_id} title={x.title} />}
                     </li>
                   );
                 })}
