@@ -1000,3 +1000,8 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Laporan: `onePage` (`lib/finance-onepage.ts`), `getBalance` (`lib/finance-balance.ts`, neraca + umur piutang, dipakai halaman, PDF, Excel, AI), `lib/finance-compare.ts`. Neraca selalu posisi hari ini. Nilai stok tidak masuk neraca karena belanja stok sudah jadi biaya.
 - Paket: layar, uang lewat, cocokkan saldo = semua. Laporan 1 halaman + rekening koran Pribadi bulan berjalan = Gratis. Buku lain, periode lain, laporan lengkap, Excel = Plus. `/api/ai/laporan` = Pro AI, 1 kredit, hanya mengirim jumlah per kategori.
 - Kategori khusus baru wajib ditambahkan ke `NON_FLOW`, `retention_old_tx`, `backup_restore_rows`, dan `fin_tx_edit_move`. Next SQL = 158.
+
+## Ruang produksi (31 Des 2026, v0.78.0, SQL 161_produksi_tim)
+- Satu komponen `components/biz/production-board.tsx` (tab Produksi, Bahan baku, Produk) dipakai `/bisnis/produksi` dan `/tim/[id]/produksi`. Jangan membuat tampilan produksi kedua.
+- Ruang tim hanya untuk Aktivitas berperan `produksi` di `shop_links`, dan pemilik usahanya masih Plus. Anggotanya (juga yang Gratis) melihat produk, bahan, dan stok lewat `ws_production_kit`, tanpa harga, modal, atau HPP. Jangan menambah kolom harga ke RPC itu.
+- `ws_production_start`: anggota aktif mana pun boleh memulai. Tugasnya atas nama dia (supaya bisa mengisi jumlah jadi), usulan yang belum jadi tugas dipakai lagi, pemilik diberi tahu.

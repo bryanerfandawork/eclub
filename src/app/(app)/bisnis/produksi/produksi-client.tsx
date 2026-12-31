@@ -2,8 +2,8 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useActionState } from "@/lib/action-state";
-import { Check, ChevronDown, Loader2, Plus, Trash2 } from "lucide-react";
-import { createProduction, saveMaterial, saveRecipe } from "@/app/actions/bisnis-terhubung";
+import { Check, ChevronDown, Loader2, Package, Plus, Trash2 } from "lucide-react";
+import { saveMaterial, saveRecipe } from "@/app/actions/bisnis-terhubung";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
 import { lineCost, recipeHpp, type Material, type Recipe, type RecipeLine } from "@/lib/biz-connect";
@@ -11,7 +11,7 @@ import { lineCost, recipeHpp, type Material, type Recipe, type RecipeLine } from
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
 const num = (s: string) => Number(String(s).replace(",", ".").replace(/[^\d.]/g, "")) || 0;
 
-type Prod = { id: string; name: string; unit: string | null; price: number; cost: number; recipe: Recipe | null; reorder: number; stock: number; track: boolean };
+type Prod = { id: string; name: string; unit: string | null; price: number; cost: number; recipe: Recipe | null; reorder: number; stock: number; track: boolean; photo?: string | null };
 
 export function RecipeEditor({ p, mats }: { p: Prod; mats: Material[] }) {
   const [open, setOpen] = useState(false);
@@ -28,6 +28,8 @@ export function RecipeEditor({ p, mats }: { p: Prod; mats: Material[] }) {
   return (
     <li className="p-4">
       <button type="button" onClick={() => setOpen(!open)} className="flex w-full items-center gap-3 text-left">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {p.photo ? <img src={p.photo} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-xl object-cover" /> : <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-gold-soft text-brand"><Package className="h-6 w-6" /></span>}
         <span className="min-w-0 flex-1">
           <span className="block truncate font-semibold text-heading">{p.name}</span>
           <span className="block text-xs text-muted">
@@ -113,27 +115,6 @@ export function MaterialForm({ m }: { m?: Material }) {
       )}
       <div className="sm:col-span-3 flex flex-wrap items-center gap-2">
         <SubmitButton className="btn-primary">{m ? "Simpan" : "Tambah bahan"}</SubmitButton>
-        <FormMessage state={state} />
-      </div>
-    </form>
-  );
-}
-
-export function NewProductionForm({ products, acts }: { products: { id: string; name: string; unit: string | null; suggest: number }[]; acts: { id: string; name: string }[] }) {
-  const [state, action] = useActionState(createProduction, undefined);
-  const [pid, setPid] = useState(products[0]?.id ?? "");
-  const p = products.find((x) => x.id === pid);
-  return (
-    <form action={action} className="grid gap-2 sm:grid-cols-4 sm:items-end">
-      <label className="text-xs sm:col-span-2">Produk<select name="product_id" value={pid} onChange={(e) => setPid(e.target.value)} className="input mt-1">{products.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-      <label className="text-xs">Jumlah ({p?.unit ?? "pcs"})<input key={pid} name="qty" inputMode="decimal" required defaultValue={p?.suggest ? String(p.suggest) : ""} className="input mt-1" /></label>
-      <label className="text-xs">Tenggat<input name="due" type="date" className="input mt-1" /></label>
-      {acts.length > 0 && (
-        <label className="text-xs sm:col-span-2">Jadikan tugas di<select name="workspace_id" defaultValue={acts[0].id} className="input mt-1"><option value="">Tidak usah (catat di sini saja)</option>{acts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
-      )}
-      <label className="text-xs sm:col-span-2">Catatan<input name="note" maxLength={200} placeholder="mis. pesanan arisan Sabtu" className="input mt-1" /></label>
-      <div className="flex flex-wrap items-center gap-2 sm:col-span-4">
-        <SubmitButton className="btn-primary"><Plus className="h-4 w-4" /> Buat produksi</SubmitButton>
         <FormMessage state={state} />
       </div>
     </form>

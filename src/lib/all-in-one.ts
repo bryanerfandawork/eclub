@@ -131,6 +131,7 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "Laporan laba per produk", tier: "Plus" },
       { name: "Resep bahan → HPP otomatis + produksi terhubung Aktivitas", tier: "Plus" },
       { name: "Stok menipis → notifikasi HP/WA/email + tugas produksi", tier: "Plus" },
+      { name: "Ruang produksi tim: pilih produk, cek bahan, mulai dari HP", tier: "Plus" },
       { name: "Perkiraan pajak, zakat & bagi laba 1 klik ke buku & mimpi", tier: "Plus" },
       { name: "Checklist izin usaha per kategori", tier: "Plus" },
       { name: "Analisa kelayakan & izin dengan AI", tier: "Pro AI", ai: true },

@@ -5,6 +5,12 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.78.0 - 2026-12-31
+- Halaman Produksi sekarang tiga tab: Produksi, Bahan baku, dan Produk, lengkap dengan tanda habis atau menipis.
+- Mulai produksi cukup ketuk produknya, atur jumlah, lalu tekan satu tombol. Bahan yang kurang langsung terlihat.
+- Tim produksi punya Ruang produksi di Aktivitasnya: lihat bahan dan produk tanpa harga, dan bisa memulai produksi sendiri.
+- SQL 161_produksi_tim (pemilik aplikasi) untuk Ruang produksi tim.
+
 ## 0.74.0 - 2026-12-30
 - Layar Keuangan lebih mudah dibaca: pilih buku, lihat uang di tangan Anda, lalu perjalanan uang dari awal bulan sampai sekarang.
 - Cocokkan saldo: isi saldo di aplikasi bank, catatan langsung sama dengan saldo asli.

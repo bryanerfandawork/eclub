@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.74.0";
+export const APP_VERSION = "0.78.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,17 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.78.0",
+    date: "2026-12-31",
+    title: "Produksi lebih mudah dipakai",
+    points: [
+      "Halaman Produksi sekarang tiga tab: Produksi, Bahan baku, dan Produk, lengkap dengan tanda habis atau menipis.",
+      "Mulai produksi cukup ketuk produknya, atur jumlah, lalu tekan satu tombol. Bahan yang kurang langsung terlihat.",
+      "Tim produksi punya Ruang produksi di Aktivitasnya: lihat bahan dan produk tanpa harga, dan bisa memulai produksi sendiri.",
+      "SQL 161_produksi_tim (pemilik aplikasi) untuk Ruang produksi tim.",
+    ],
+  },
   {
     version: "0.74.0",
     date: "2026-12-30",
