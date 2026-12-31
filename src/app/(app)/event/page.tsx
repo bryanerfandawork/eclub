@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CalendarDays, PlayCircle, Users, Video } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { ShareEarn } from "@/components/share-earn";
+import { eventPage } from "@/lib/event-offer";
 import { rupiah } from "@/lib/format";
 import { getAccount } from "@/lib/plans";
 import { getEvents, jam } from "@/lib/schedule";
@@ -80,6 +81,8 @@ export default async function EventPage() {
                       )
                     ) : full ? (
                       <p className="rounded-xl bg-paper p-3 text-center text-sm text-muted">Kursi penuh</p>
+                    ) : eventPage(e.slug) ? (
+                      <Link href={eventPage(e.slug)!} className="btn-primary w-full">Lihat isi acara dan daftar</Link>
                     ) : (
                       <RegisterButton id={e.id} label={price > 0 ? `Daftar · ${rupiah(price)}` : "Daftar gratis"} />
                     )}
@@ -100,6 +103,9 @@ export default async function EventPage() {
                   <b className="block text-heading">{e.title}</b>
                   <span className="text-xs text-muted">{jam(e.starts_at)}</span>
                 </span>
+                {e.registered && (
+                  <Link href={`/event/sertifikat/${e.id}`} className="text-xs font-semibold text-brand">Sertifikat</Link>
+                )}
                 {e.recording_url ? (
                   <a href={e.recording_url} target="_blank" rel="noopener" className="btn-ghost py-1.5">
                     <PlayCircle className="h-4 w-4" /> Tonton

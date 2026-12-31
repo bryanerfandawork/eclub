@@ -7,6 +7,7 @@ export type MyBooking = Slot & { status: string; goal: string | null; order_id: 
 export type EventItem = {
   id: string; title: string; description: string | null; speaker: string | null; starts_at: string; duration_min: number;
   price: number; plus_price: number; capacity: number | null; seats: number; registered: boolean; meet_link: string | null; recording_url: string | null; regency?: string | null; location?: string | null;
+  slug?: string | null; tier?: string | null;
 };
 
 const at = (days: number, hour: number) => {

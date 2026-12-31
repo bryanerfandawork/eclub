@@ -4,16 +4,18 @@ import { rupiah } from "@/lib/format";
 import { jam } from "@/lib/schedule";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
-import { EventForm, SlotForm } from "./forms";
+import { TIER_NAME, eventTier } from "@/lib/event-offer";
+import { EventForm, SlotForm, type EventInit } from "./forms";
 
 export const metadata = { title: "Admin · Jadwal" };
 
 type AdminSlot = { id: string; mentor: string; topic: string; starts_at: string; duration_min: number; price: number; plus_price: number; meet_link: string | null; booking: { name: string | null; whatsapp: string | null; goal: string | null; status: string } | null };
-type Ev = { id: string; title: string; starts_at: string; price: number; plus_price: number; capacity: number | null; regency: string | null };
+type Attendee = { name: string | null; whatsapp: string | null; tier?: string | null };
+type Ev = EventInit & { id: string };
 
 export default async function AdminJadwal() {
   let slots: AdminSlot[] = [];
-  let events: (Ev & { attendees: { name: string | null; whatsapp: string | null }[] })[] = [];
+  let events: (Ev & { attendees: Attendee[] })[] = [];
   let ready = true;
   if (!isDemoMode) {
     const supabase = await createClient();
@@ -21,9 +23,9 @@ export default async function AdminJadwal() {
     if (res.error) ready = false;
     else {
       slots = res.data as AdminSlot[];
-      const { data } = await supabase.from("events").select("id, title, starts_at, price, plus_price, capacity, regency").order("starts_at", { ascending: false }).limit(20);
+      const { data } = await supabase.from("events").select("*").order("starts_at", { ascending: false }).limit(20);
       events = await Promise.all(
-        ((data ?? []) as Ev[]).map(async (e) => ({ ...e, attendees: ((await supabase.rpc("admin_event_attendees", { p_event: e.id })).data ?? []) as { name: string | null; whatsapp: string | null }[] })),
+        ((data ?? []) as Ev[]).map(async (e) => ({ ...e, attendees: ((await supabase.rpc("admin_event_attendees", { p_event: e.id })).data ?? []) as Attendee[] })),
       );
     }
   }
@@ -104,9 +106,15 @@ export default async function AdminJadwal() {
                 {e.attendees.length > 0 && (
                   <details className="mt-1 text-xs text-muted">
                     <summary className="cursor-pointer">Lihat peserta</summary>
-                    <p className="mt-1">{e.attendees.map((a) => `${a.name ?? "Member"}${a.whatsapp ? ` (${a.whatsapp})` : ""}`).join(", ")}</p>
+                    <p className="mt-1">{e.attendees.map((a) => `${a.name ?? "Member"}${a.whatsapp ? ` (${a.whatsapp})` : ""}${e.guided_price ? ` · ${TIER_NAME[eventTier(a.tier)]}` : ""}`).join(", ")}</p>
                   </details>
                 )}
+                <details className="mt-1 text-xs text-muted">
+                  <summary className="cursor-pointer">Ubah acara (link Zoom, harga, kursi, rekaman)</summary>
+                  <div className="mt-3 text-sm text-ink">
+                    <EventForm init={e} />
+                  </div>
+                </details>
               </li>
             ))}
           </ul>

@@ -5,6 +5,12 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.86.0 - 2026-12-31
+- Halaman baru untuk workshop online Nyala Lagi: eclub.co.id/nyala-lagi. Pilih paket Mandiri atau Didampingi, lalu bayar.
+- Paket Didampingi langsung mengaktifkan EClub Plus 1 bulan setelah pembayaran diterima. Masa aktif yang masih berjalan disambung.
+- Peserta event bisa mengambil sertifikat di halaman Event setelah acara selesai.
+- SQL 168_event_paket (pemilik aplikasi).
+
 ## 0.85.2 - 2026-12-31
 - Saat menekan tombol atau menu, judul halaman tujuan langsung muncul. Tidak lagi layar kosong.
 - Pindah halaman lebih ringan: aplikasi tidak lagi menghitung ulang langkah awal di setiap ketukan.

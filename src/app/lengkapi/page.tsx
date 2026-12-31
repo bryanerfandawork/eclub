@@ -14,11 +14,11 @@ import { safePath } from "@/lib/safe-path";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Lengkapi data diri" };
 
-export default async function OnboardingPage({ searchParams }: { searchParams: Promise<{ verified?: string; app?: string; kode?: string }> }) {
+export default async function OnboardingPage({ searchParams }: { searchParams: Promise<{ verified?: string; app?: string; kode?: string; next?: string }> }) {
   const sp = await searchParams;
   const profile = await getProfile();
   const saved = (await cookies()).get("eclub_next")?.value;
-  const next = safePath(saved);
+  const next = safePath(sp.next ?? saved);
   let init = { username: "", whatsapp: "", birth_date: "", province: "", regency: "" };
   if (!isDemoMode) {
     const supabase = await createClient();

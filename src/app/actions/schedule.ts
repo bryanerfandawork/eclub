@@ -1,11 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { emailOrder } from "@/lib/email";
 import { notifyEventCity, notifyOrderCreated, notifyScheduleConfirmed } from "@/lib/whatsapp";
+import { eventTier } from "@/lib/event-offer";
 import type { FormState } from "./auth";
 
 const DEMO = { error: "Mode demo: pemesanan belum aktif." };
@@ -31,10 +33,15 @@ export async function registerEvent(_: FormState, formData: FormData): Promise<F
   if (isDemoMode) return DEMO;
   const id = String(formData.get("event"));
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("register_event", { p_event: id });
+  const tier = eventTier(formData.get("tier"));
+  // p_tier hanya dikirim bila perlu, supaya event biasa tetap jalan sebelum SQL 168.
+  const { data, error } = await supabase.rpc("register_event", tier === "guided" ? { p_event: id, p_tier: tier } : { p_event: id });
   if (error) return { error: error.message.includes("function") ? "Fitur event belum aktif (SQL tahap 13)." : error.message };
   if (data) {
     await Promise.all([notifyOrderCreated(String(data)), emailOrder(String(data), "created")]);
+    // Pembeli baru membayar dulu, izin notifikasi ditanyakan sesudahnya (30 menit).
+    const jar = await cookies();
+    if (!jar.get("eclub_push_skip")) jar.set("eclub_push_skip", "1", { maxAge: 60 * 30, path: "/", sameSite: "lax" });
     redirect(`/pesanan/${data}`);
   }
   await notifyScheduleConfirmed("event", id);
@@ -102,11 +109,25 @@ export async function adminSaveEvent(_: FormState, formData: FormData): Promise<
     location: String(formData.get("location") ?? "").trim().slice(0, 200) || null,
   };
   const id = String(formData.get("id") ?? "");
+  // Harga awal & paket Didampingi (SQL 168). Hanya dikirim bila bagiannya diisi/dibuka, supaya event biasa tidak bergantung pada SQL itu.
+  if (formData.get("offer") === "1") {
+    const until = String(formData.get("early_until") ?? "");
+    const early = money(formData.get("early_price"));
+    if (early && !/^\d{4}-\d{2}-\d{2}$/.test(until)) return { error: "Isi tanggal terakhir harga awal." };
+    Object.assign(row, {
+      early_price: early || null,
+      // Berlaku sampai akhir hari itu.
+      early_until: early ? new Date(Date.parse(wibToIso(until, "00:00")) + 86_400_000).toISOString() : null,
+      guided_price: money(formData.get("guided_price")) || null,
+      guided_capacity: Number(formData.get("guided_capacity")) || null,
+    });
+  }
   const supabase = await createClient();
   const res = id ? await supabase.from("events").update(row).eq("id", id).select("id").single() : await supabase.from("events").insert(row).select("id").single();
   if (res.error) return { error: "Gagal menyimpan: " + res.error.message };
   revalidatePath("/admin/jadwal");
   revalidatePath("/event");
+  revalidatePath("/nyala-lagi");
   revalidatePath("/");
   if (row.regency && formData.get("notify_city") === "on") {
     const r = await notifyEventCity(res.data.id);

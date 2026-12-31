@@ -1,15 +1,17 @@
+import Link from "next/link";
 import { CalendarDays, Clock, MapPin, Users } from "lucide-react";
 import { JoinCta } from "@/components/join-cta";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isDemoMode } from "@/lib/supabase/config";
 import { getEvents } from "@/lib/schedule";
 import { regencyName } from "@/lib/regions";
+import { eventPage } from "@/lib/event-offer";
 import { rupiah } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Event EClub", description: "Gathering, workshop, dan webinar untuk pelaku usaha yang ingin bertumbuh." };
 
-type Ev = { id: string; title: string; description: string | null; speaker: string | null; starts_at: string; duration_min: number; price: number; plus_price: number; capacity: number | null; regency?: string | null; location?: string | null };
+type Ev = { id: string; title: string; description: string | null; speaker: string | null; starts_at: string; duration_min: number; price: number; plus_price: number; capacity: number | null; regency?: string | null; location?: string | null; slug?: string | null; early_price?: number | null; early_until?: string | null };
 
 const tgl = (iso: string) => new Date(iso).toLocaleString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
 
@@ -18,9 +20,10 @@ export default async function PublicEvents() {
   if (isDemoMode) events = ((await getEvents()) ?? []) as Ev[];
   else {
     const admin = createAdminClient();
-    // Hanya kolom aman untuk publik (tanpa link meeting / rekaman).
-    const { data } = admin ? await admin.from("events").select("id, title, description, speaker, starts_at, duration_min, price, plus_price, capacity, regency, location").eq("published", true).gt("starts_at", new Date(Date.now() - 3 * 3600_000).toISOString()).order("starts_at") : { data: [] };
-    events = (data ?? []) as Ev[];
+    // Halaman ini hanya menampilkan kolom aman untuk publik, dirender di server.
+    const { data } = admin ? await admin.from("events").select("*").eq("published", true).gt("starts_at", new Date(Date.now() - 3 * 3600_000).toISOString()).order("starts_at") : { data: [] };
+    // Harga awal yang masih berlaku (SQL 168). Link acara dan rekaman sengaja tidak ikut dibawa ke halaman.
+    events = ((data ?? []) as Ev[]).map((e) => ({ ...e, price: e.early_price != null && e.early_until && Date.parse(e.early_until) > Date.now() ? e.early_price : e.price }));
   }
   return (
     <div className="pb-20 lg:pb-0">
@@ -55,6 +58,7 @@ export default async function PublicEvents() {
                 )}
               </div>
               {e.description && <p className="mt-3 leading-relaxed whitespace-pre-line text-ink">{e.description}</p>}
+              {eventPage(e.slug) && <Link href={eventPage(e.slug)!} className="btn-primary mt-4">Lihat isi acara dan daftar</Link>}
             </div>
           </article>
         ))}

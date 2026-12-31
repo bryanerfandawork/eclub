@@ -1058,3 +1058,10 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - `target/page.tsx`: data baru untuk formulir masuk ke `MakerForm`, bukan ke `TargetPage`.
 - `nav-progress.tsx` membuat pembaruan kecil 8 detik sesudah ketukan. Itu menutup masalah React yang menahan halaman yang sudah selesai diunduh. Boleh dicoba dihapus setelah React/Next naik versi, ukur dulu dengan pindah tab di `/tim/[id]`.
 - Next SQL = 168.
+
+## Event berpaket dan halaman Nyala Lagi (31 Des 2026, v0.86.0, SQL 168_event_paket)
+- `/nyala-lagi` = halaman penjualan (statis, diperbarui tiap 60 detik), `/nyala-lagi/daftar?paket=solo|guided` = pilih paket dan bayar. Halaman penjualan event lain: isi `events.slug` dan tambahkan di `EVENT_PAGES` (`lib/event-offer.ts`).
+- Harga yang ditagih hanya dari `register_event(p_event, p_tier)`: harga awal (`early_price` sampai `early_until`), harga normal, harga Plus, atau `guided_price`. `offerNow()` hanya untuk tampilan.
+- Paket Didampingi: `orders_fulfill_items` mengaktifkan Plus 1 bulan lewat `_plan_after`. Jangan menjalankan ulang SQL 013 sesudah 168.
+- `/lengkapi?next=` sekarang diterima. Pembeli event tidak ditanya izin notifikasi selama 30 menit (`eclub_push_skip`).
+- Link Zoom, harga, kursi, dan rekaman diubah di Admin > Jadwal > Ubah acara. Next SQL = 169.

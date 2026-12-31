@@ -22,7 +22,7 @@ export async function updateSession(request: NextRequest) {
     if (ref && /^[A-Za-z0-9]{3,16}$/.test(ref) && !request.cookies.get("eclub_ref")?.value)
       r.cookies.set("eclub_ref", ref.toUpperCase(), { maxAge: 60 * 60 * 24 * 60, path: "/", sameSite: "lax" });
     // Halaman tujuan setelah daftar/masuk (mis. kelas yang dibagikan affiliate). Bertahan sampai konfirmasi email.
-    if (next && AUTH_PAGES.includes(request.nextUrl.pathname) && /^\/[A-Za-z0-9/_-]{0,120}(\?[A-Za-z0-9_=&%.+-]{0,160})?$/.test(next) && !next.startsWith("//"))
+    if (next && [...AUTH_PAGES, "/lengkapi"].includes(request.nextUrl.pathname) && /^\/[A-Za-z0-9/_-]{0,120}(\?[A-Za-z0-9_=&%.+-]{0,160})?$/.test(next) && !next.startsWith("//"))
       r.cookies.set("eclub_next", next, { maxAge: 60 * 60 * 24, path: "/", sameSite: "lax" });
     return r;
   };

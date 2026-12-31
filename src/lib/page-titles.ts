@@ -55,6 +55,7 @@ const TITLES: [string, string][] = [
   ["/profile/slip-gaji", "Slip gaji saya"],
   ["/learn", "Belajar dan bertumbuh"],
   ["/event", "Belajar bareng, live"],
+  ["/event/sertifikat", "Sertifikat peserta"],
   ["/mentoring", "Ngobrol langsung dengan mentor"],
   ["/affiliate", "Ajak teman, bertumbuh bersama"],
   ["/evaluasi", "Evaluasi"],

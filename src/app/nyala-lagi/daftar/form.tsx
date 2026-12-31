@@ -1,0 +1,43 @@
+"use client";
+
+import { useState } from "react";
+import { registerEvent } from "@/app/actions/schedule";
+import type { FormState } from "@/app/actions/auth";
+import { SubmitButton } from "@/components/submit-button";
+import { FormMessage } from "@/components/ui";
+import { useActionState } from "@/lib/action-state";
+import { TIER_NAME, type EventTier } from "@/lib/event-offer";
+
+const rp = (n: number) => "Rp" + n.toLocaleString("id-ID");
+
+export function TierForm({ id, initial, solo, guided, plus }: { id: string; initial: EventTier; solo: number; guided: number | null; plus: boolean }) {
+  const [tier, setTier] = useState<EventTier>(initial);
+  const [state, action] = useActionState<FormState, FormData>(registerEvent, {});
+  const options = [
+    { key: "solo" as const, price: solo, d: `Workshop, lembar kerja, rekaman, dan e-sertifikat.${plus ? " Harga khusus member Plus." : ""}` },
+    ...(guided ? [{ key: "guided" as const, price: guided, d: `Isi paket Mandiri, sesi kelompok di hari ke-30, dan EClub Plus 1 bulan${plus ? " yang menyambung masa aktif Anda" : ""}.` }] : []),
+  ];
+  const price = tier === "guided" && guided ? guided : solo;
+  return (
+    <form action={action} className="mt-6 space-y-3">
+      <input type="hidden" name="event" value={id} />
+      {options.map((x) => (
+        <label key={x.key} className={`flex cursor-pointer gap-3 rounded-2xl border bg-white p-5 transition ${tier === x.key ? "border-brand ring-2 ring-brand/20" : "border-line"}`}>
+          <input type="radio" name="tier" value={x.key} checked={tier === x.key} onChange={() => setTier(x.key)} className="mt-1 h-4 w-4 shrink-0 accent-brand" />
+          <span className="flex-1">
+            <span className="flex items-baseline justify-between gap-3">
+              <b className="text-heading">{TIER_NAME[x.key]}</b>
+              <b className="text-lg text-heading">{x.price > 0 ? rp(x.price) : "Gratis"}</b>
+            </span>
+            <span className="mt-1 block text-sm leading-relaxed text-muted">{x.d}</span>
+          </span>
+        </label>
+      ))}
+      <SubmitButton className="btn-primary mt-2 w-full py-3.5 text-[15px]" pendingText="Menyiapkan pembayaran…">
+        {price > 0 ? `Lanjut bayar ${rp(price)}` : "Daftar gratis"}
+      </SubmitButton>
+      <FormMessage state={state} />
+      <p className="text-center text-xs leading-relaxed text-muted">Punya kode teman atau kupon? Masukkan di halaman pembayaran.</p>
+    </form>
+  );
+}

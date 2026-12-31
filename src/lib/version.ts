@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.85.2";
+export const APP_VERSION = "0.86.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,17 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.86.0",
+    date: "2026-12-31",
+    title: "Workshop Nyala Lagi",
+    points: [
+      "Halaman baru untuk workshop online Nyala Lagi: eclub.co.id/nyala-lagi. Pilih paket Mandiri atau Didampingi, lalu bayar.",
+      "Paket Didampingi langsung mengaktifkan EClub Plus 1 bulan setelah pembayaran diterima. Masa aktif yang masih berjalan disambung.",
+      "Peserta event bisa mengambil sertifikat di halaman Event setelah acara selesai.",
+      "SQL 168_event_paket (pemilik aplikasi).",
+    ],
+  },
   {
     version: "0.85.2",
     date: "2026-12-31",
