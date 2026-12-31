@@ -1016,3 +1016,8 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Satu komponen `components/biz/production-board.tsx` (tab Produksi, Bahan baku, Produk) dipakai `/bisnis/produksi` dan `/tim/[id]/produksi`. Jangan membuat tampilan produksi kedua.
 - Ruang tim hanya untuk Aktivitas berperan `produksi` di `shop_links`, dan pemilik usahanya masih Plus. Anggotanya (juga yang Gratis) melihat produk, bahan, dan stok lewat `ws_production_kit`, tanpa harga, modal, atau HPP. Jangan menambah kolom harga ke RPC itu.
 - `ws_production_start`: anggota aktif mana pun boleh memulai. Tugasnya atas nama dia (supaya bisa mengisi jumlah jadi), usulan yang belum jadi tugas dipakai lagi, pemilik diberi tahu. Next SQL = 162 (160 tidak dipakai).
+
+## Satu kartu produksi (31 Des 2026, v0.80.0, SQL 163_produksi_satu_kartu)
+- Sekali mulai = satu `batch_id` = satu kartu = satu tugas. Tiap barang tetap satu baris `shop_productions`. Pengelompokan hanya lewat `productionCards()` (`lib/biz-connect.ts`), tampilan hanya lewat `components/biz/production-card.tsx`.
+- Semua mulai produksi lewat `startProduction` → RPC `shop_production_batch`. Tanpa SQL 163, satu barang jatuh ke jalur lama (`createProduction` / `ws_production_start`).
+- `shop_production_finish` sekarang menutup tugas hanya setelah tidak ada barang `plan`/`suggest` di tugas itu. SQL 107 tidak boleh dijalankan ulang sesudah 163 tanpa menjalankan 163 lagi.

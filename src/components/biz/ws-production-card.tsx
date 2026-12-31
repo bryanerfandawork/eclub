@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Factory } from "lucide-react";
-import { FinishProductionForm, ToTaskForm } from "./production-forms";
-import { PROD_STATUS, qtyText, type Production } from "@/lib/biz-connect";
+import { ToTaskForm } from "./production-forms";
+import { ProductionCard } from "./production-card";
+import { productionCards, qtyText, type Production } from "@/lib/biz-connect";
 
 /**
  * Kartu "Produksi bisnis" di halaman Aktivitas yang terhubung ke Bisnisku (SQL 107):
@@ -29,24 +30,20 @@ type Person = { user_id: string; name: string };
 export function ProductionList({ wsId, list, manage, people }: { wsId: string; list: Production[]; manage: boolean; people: Person[] }) {
   if (!list.length) return null;
   return (
-      <ul className="space-y-3">
-        {list.map((p) => (
-          <li key={p.id} className="rounded-xl bg-white p-3">
-            <div className="flex flex-wrap items-center gap-2 text-sm">
-              <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${PROD_STATUS[p.status].tone}`}>{PROD_STATUS[p.status].label}</span>
-              <b className="text-heading">Buat {p.product_name} {qtyText(p.qty_plan)} {p.unit ?? "pcs"}</b>
-              {p.auto && <span className="text-xs text-muted">· dari stok menipis</span>}
-              {p.task_id && <Link href={`/tim/${wsId}/tugas/${p.task_id}`} className="ml-auto text-xs font-semibold text-brand">Buka tugas →</Link>}
+    <ul className="space-y-3">
+      {productionCards(list).map((c) => (
+        <li key={c.key}>
+          {c.items.length === 1 && c.items[0].status === "suggest" && !c.items[0].task_id ? (
+            <div className="rounded-2xl border border-gold/50 bg-white p-3.5">
+              <p className="font-bold text-heading">Usulan: buat {c.items[0].product_name} {qtyText(c.items[0].qty_plan)} {c.items[0].unit ?? "pcs"}</p>
+              <p className="mb-2 text-xs text-muted">Stok menipis.</p>
+              {manage ? <ToTaskForm id={c.items[0].id} plan={c.items[0].qty_plan} acts={[{ id: wsId, name: "" }]} people={people} /> : <p className="text-xs text-muted">Menunggu pengelola menjadikannya tugas.</p>}
             </div>
-            <div className="mt-2">
-              {p.status === "suggest" && !p.task_id ? (
-                manage ? <ToTaskForm id={p.id} plan={p.qty_plan} acts={[{ id: wsId, name: "" }]} people={people} /> : <p className="text-xs text-muted">Menunggu pengelola menjadikannya tugas.</p>
-              ) : (
-                <FinishProductionForm id={p.id} plan={p.qty_plan} unit={p.unit} wsId={wsId} taskId={p.task_id} />
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
+          ) : (
+            <ProductionCard title={c.title} items={c.items} wsId={wsId} />
+          )}
+        </li>
+      ))}
+    </ul>
   );
 }

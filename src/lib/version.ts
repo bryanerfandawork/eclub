@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.78.0";
+export const APP_VERSION = "0.80.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,17 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.80.0",
+    date: "2026-12-31",
+    title: "Satu kartu untuk satu kali produksi",
+    points: [
+      "Sekali mulai produksi bisa berisi beberapa barang. Jadinya satu kartu: judul, lalu nama barang dan jumlahnya.",
+      "Kartu yang sedang dibuat ada paling atas. Isi jumlah yang jadi, tekan satu tombol, stok semuanya bertambah.",
+      "Bahan yang dibutuhkan dijumlahkan untuk semua barang, jadi yang kurang langsung terlihat.",
+      "SQL 163_produksi_satu_kartu (pemilik aplikasi).",
+    ],
+  },
   {
     version: "0.78.0",
     date: "2026-12-31",

@@ -5,11 +5,12 @@ import { Link2, Network } from "lucide-react";
 import { BizPitch } from "@/components/shop/biz-pitch";
 import { NeedSql } from "@/components/shop/need-sql";
 import { NoAccess } from "@/components/shop/no-access";
-import { FinishProductionForm, ToTaskForm } from "@/components/biz/production-forms";
+import { ToTaskForm } from "@/components/biz/production-forms";
+import { ProductionCard } from "@/components/biz/production-card";
 import { getAccount, isAdmin } from "@/lib/plans";
 import { canShop, getMyShop } from "@/lib/shop-server";
 import { getMaterials, getProductions, getShopLinks } from "@/lib/biz-connect-server";
-import { PROD_STATUS, linkRoleName, qtyText, recipeHpp, type Recipe } from "@/lib/biz-connect";
+import { linkRoleName, productionCards, qtyText, recipeHpp, type Recipe } from "@/lib/biz-connect";
 import { rupiah } from "@/lib/format";
 import { cancelProduction } from "@/app/actions/bisnis-terhubung";
 import { BuyButton } from "@/components/shop/buy-sheet";
@@ -78,7 +79,7 @@ export default async function ProduksiPage() {
         materials={mats.map((m) => ({ id: m.id, name: m.name, unit: m.unit, stock: m.stock, track: m.track_stock, min: m.min_stock, price: m.price }))}
         editMaterials
         buy={<BuyButton products={[]} materials={mats.map((m) => ({ id: m.id, name: m.name, cost: m.price, stock: m.stock, track: m.track_stock, min: m.min_stock, unit: m.unit }))} pockets={buyFrom} defaultPocket={shop.pocket_id} label="Belanja bahan" className="btn-primary w-full justify-center" />}
-        openCount={open.length}
+        openCount={productionCards(open).length}
         running={
         <section className="card p-4">
           <h2 className="font-bold text-heading">Usulan & sedang dibuat</h2>
@@ -86,25 +87,30 @@ export default async function ProduksiPage() {
             <p className="mt-2 rounded-xl bg-paper p-3 text-sm text-muted">Belum ada. Usulan muncul otomatis saat stok produk yang punya resep turun sampai batas minimum (atur batasnya di Stok).</p>
           ) : (
             <ul className="mt-3 space-y-3">
-              {open.map((p) => (
-                <li key={p.id} className="rounded-2xl border border-line p-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${PROD_STATUS[p.status].tone}`}>{PROD_STATUS[p.status].label}</span>
-                    <span className="font-semibold text-heading">{p.product_name} · {qtyText(p.qty_plan)} {p.unit ?? "pcs"}</span>
-                    <span className="text-xs text-muted">HPP ±{rupiah(p.unit_cost)}/{p.unit ?? "pcs"} · biaya ±{rupiah(p.unit_cost * p.qty_plan)}</span>
-                    {p.task_id && p.workspace_id && <Link href={`/tim/${p.workspace_id}/tugas/${p.task_id}`} className="ml-auto text-xs font-semibold text-brand">Buka tugas →</Link>}
-                  </div>
-                  {p.note && <p className="mt-1 text-xs text-muted">{p.note}</p>}
-                  <div className="mt-2">
-                    {p.status === "suggest" && !p.task_id ? <ToTaskForm id={p.id} plan={p.qty_plan} acts={acts} /> : <FinishProductionForm id={p.id} plan={p.qty_plan} unit={p.unit} wsId={p.workspace_id} taskId={p.task_id} />}
-                    {p.status === "suggest" && acts.length === 0 && <FinishProductionForm id={p.id} plan={p.qty_plan} unit={p.unit} />}
-                  </div>
+              {productionCards(open).map((c) => {
+                const p = c.items[0];
+                const cancel = (
                   <form action={cancelProduction} className="mt-2 text-right">
-                    <input type="hidden" name="id" value={p.id} />
+                    {c.items.map((x) => <input key={x.id} type="hidden" name="id" value={x.id} />)}
                     <button className="text-xs font-semibold text-muted hover:text-danger" data-confirm="Batalkan produksi ini?">Batalkan</button>
                   </form>
-                </li>
-              ))}
+                );
+                const cost = <p className="mt-1 text-xs text-muted">Perkiraan biaya {rupiah(c.items.reduce((n, x) => n + x.unit_cost * x.qty_plan, 0))}{p.note ? ` · ${p.note}` : ""}</p>;
+                return (
+                  <li key={c.key}>
+                    {c.items.length === 1 && p.status === "suggest" && !p.task_id && acts.length > 0 ? (
+                      <div className="rounded-2xl border border-gold/50 p-3.5">
+                        <p className="mb-2 font-bold text-heading">Usulan: buat {p.product_name} {qtyText(p.qty_plan)} {p.unit ?? "pcs"}</p>
+                        <ToTaskForm id={p.id} plan={p.qty_plan} acts={acts} />
+                        {cost}
+                        {cancel}
+                      </div>
+                    ) : (
+                      <ProductionCard title={c.title} items={c.items}>{cost}{cancel}</ProductionCard>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           )}
         </section>
