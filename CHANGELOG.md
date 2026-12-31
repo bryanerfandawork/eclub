@@ -5,12 +5,28 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.78.0 - 2026-12-31
+- Halaman Produksi sekarang tiga tab: Produksi, Bahan baku, dan Produk, lengkap dengan tanda habis atau menipis.
+- Mulai produksi cukup ketuk produknya, atur jumlah, lalu tekan satu tombol. Bahan yang kurang langsung terlihat.
+- Tim produksi punya Ruang produksi di Aktivitasnya: lihat bahan dan produk tanpa harga, dan bisa memulai produksi sendiri.
+- SQL 161_produksi_tim (pemilik aplikasi) untuk Ruang produksi tim.
+
+## 0.77.0 - 2026-12-31
+- Bisnisku > Stok dirombak (Ridha): kartu bergambar seperti Produk, dipisah "Ada yang habis" dan "Masih ada", ubah stok lewat lembar dengan − / + untuk semua ukuran sekaligus (`adjustStock` kini menerima banyak barang). Tanpa SQL.
+
 ## 0.76.0 - 2026-12-31
 - Nomor atau nama pelanggan salah ketik? Betulkan sekali di Pelanggan, di Pesanan, atau langsung setelah transaksi. Semua pesanan, nota, dan piutangnya ikut berubah, termasuk yang sudah selesai.
 - Nomornya ternyata sudah tersimpan atas nama lain? Keduanya bisa digabung jadi satu riwayat.
 - Tambahkan ke Aktivitas sekarang ada di daftar Pesanan. Tugas yang sudah dibuat bisa diubah judulnya dan ditambah poin dari template.
 - Salin link toko langsung dari halaman Kasir.
 - SQL 159_betulkan_pembeli (Ridha). Pesanan lama yang nomornya belum ikut dibetulkan otomatis.
+
+## 0.75.0 - 2026-12-31
+- Petugas diingatkan di HP sekitar 5 menit sebelum shift mulai, selain pengingat 30 menit yang sudah ada.
+- Saat waktunya shift, aplikasi langsung menawarkan Mulai shift, walau tugas di Aktivitas sudah berjalan lebih dulu.
+- Pemilik bisa mengatur tenggang waktu di Bisnisku › Shift. Bawaannya 10 menit. Mulai di dalam tenggang dihitung tepat waktu.
+- Jadwal shift yang baru dibuat atau diubah hari itu juga tetap diingatkan.
+- SQL 158_pengingat_tenggang_shift (Ridha). Pengingat untuk semua petugas termasuk akun Gratis; tenggang waktu diatur pemilik Plus atau Pro AI.
 
 ## 0.74.0 - 2026-12-30
 - Layar Keuangan lebih mudah dibaca: pilih buku, lihat uang di tangan Anda, lalu perjalanan uang dari awal bulan sampai sekarang.

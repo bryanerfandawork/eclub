@@ -10,7 +10,7 @@ import { receiptOf, receiptShop } from "@/lib/receipt";
 import type { PosSettings } from "@/lib/shift";
 
 type Shop = { name: string; logo: string | null; address: string | null; wa: string | null };
-type Nota = Required<Omit<PosSettings, "require_shift">>;
+type Nota = Required<Omit<PosSettings, "require_shift" | "shift_grace">>;
 
 const fill = (p: PosSettings): Nota => ({
   paper: p.paper === 80 ? 80 : 58,

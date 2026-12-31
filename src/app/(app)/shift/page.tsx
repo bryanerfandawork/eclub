@@ -91,7 +91,7 @@ export default async function ShiftPage({ searchParams }: { searchParams: Promis
           <ul className="mt-2 divide-y divide-line text-sm">
             {past.map((s) => (
               <li key={s.id} className="flex justify-between gap-3 py-2">
-                <span className="min-w-0"><b className="text-heading">{hariSingkat(s.work_date)} · {s.plan_name}</b><span className="block text-xs text-muted">{clockAt(s.started_at, tzOf(s.shop_id))}–{clockAt(s.ended_at!, tzOf(s.shop_id))}{s.late_min >= 10 ? ` · ${lateText(s.late_min)}` : ""}{s.end_reason === "auto" ? " · ditutup otomatis" : ""}</span></span>
+                <span className="min-w-0"><b className="text-heading">{hariSingkat(s.work_date)} · {s.plan_name}</b><span className="block text-xs text-muted">{clockAt(s.started_at, tzOf(s.shop_id))}–{clockAt(s.ended_at!, tzOf(s.shop_id))}{s.late_min > 0 ? ` · ${lateText(s.late_min)}` : ""}{s.end_reason === "auto" ? " · ditutup otomatis" : ""}</span></span>
                 <span className="shrink-0 text-right"><b className="text-heading">{durText(s.started_at, s.ended_at)}</b>{!!s.summary?.orders && <span className="block text-xs text-muted">{rupiah(s.summary.sales)}</span>}</span>
               </li>
             ))}

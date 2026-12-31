@@ -1001,7 +1001,18 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Paket: layar, uang lewat, cocokkan saldo = semua. Laporan 1 halaman + rekening koran Pribadi bulan berjalan = Gratis. Buku lain, periode lain, laporan lengkap, Excel = Plus. `/api/ai/laporan` = Pro AI, 1 kredit, hanya mengirim jumlah per kategori.
 - Kategori khusus baru wajib ditambahkan ke `NON_FLOW`, `retention_old_tx`, `backup_restore_rows`, dan `fin_tx_edit_move`. Next SQL = 158.
 
+## Pengingat dan tenggang waktu shift (31 Des 2026, v0.75.0, SQL 158_pengingat_tenggang_shift)
+- Tenggang: `shops.pos.shift_grace` (menit, 0-60, bawaan 10 = `GRACE_DEFAULT` dan `shop_shift_grace`). `late_min` disimpan 0 bila masih dalam tenggang, jadi tampilan cukup memeriksa `late_min > 0`. Lewat tenggang, terlambat dihitung penuh dari jam mulai.
+- `shop_shift_tick`: soon (30 menit sebelum), near (sekitar 5 menit, jendela 7 menit karena cron tiap 5 menit), late (setelah jam mulai, ke orangnya), absent (30 menit atau selama tenggangnya, ke pemilik). Judul harus tetap cocok dengan pola di SQL 153.
+- `shop_shift_plans.time_set_at` = kapan jam mulai terakhir disimpan. Jadwal yang disimpan setelah jam mulainya: petugas tetap diingatkan, pemilik tidak dikabari, terlambat dihitung dari saat disimpan.
+- Pop-up "Waktunya mulai shift" (`getDueShift`, di `components/shift/bridge.tsx`) dicek saat aplikasi dibuka, jadi tidak bergantung pada tombol Mulai kerjakan. Cuma memakai `my_shift`.
+
 ## Data pelanggan cukup dibetulkan sekali (31 Des 2026, v0.76.0, SQL 159_betulkan_pembeli)
 - `shop_orders` menyimpan salinan `buyer_name` / `buyer_wa`. Mengubah `shop_customers` menjalankan trigger `shop_customer_sync` (pesanan yang masih memakai isi lama), lalu `shop_order_buyer_sync` (piutang `fin_book_debts`).
 - Betulkan dari pesanan = `shop_order_buyer_fix` (`BuyerFix`), dari Pelanggan = `shop_customer_fix`. `{dup}` = nomor milik pelanggan lain, layar bertanya dulu sebelum digabung. Isi lama disimpan di `shop_orders.buyer_log`, hanya ditulis trigger. Tidak perlu ACC karena uang, stok, dan isi pesanan tidak berubah.
-- Tugas dari pesanan: `shop_order_task_edit` (judul, poin), `shop_order_task_counts` (daftar Pesanan; null = SQL belum jalan). Next SQL = 162 (158, 160, 161 dipakai pekerjaan lain).
+- Tugas dari pesanan: `shop_order_task_edit` (judul, poin), `shop_order_task_counts` (daftar Pesanan; null = SQL belum jalan).
+
+## Ruang produksi (31 Des 2026, v0.78.0, SQL 161_produksi_tim)
+- Satu komponen `components/biz/production-board.tsx` (tab Produksi, Bahan baku, Produk) dipakai `/bisnis/produksi` dan `/tim/[id]/produksi`. Jangan membuat tampilan produksi kedua.
+- Ruang tim hanya untuk Aktivitas berperan `produksi` di `shop_links`, dan pemilik usahanya masih Plus. Anggotanya (juga yang Gratis) melihat produk, bahan, dan stok lewat `ws_production_kit`, tanpa harga, modal, atau HPP. Jangan menambah kolom harga ke RPC itu.
+- `ws_production_start`: anggota aktif mana pun boleh memulai. Tugasnya atas nama dia (supaya bisa mengisi jumlah jadi), usulan yang belum jadi tugas dipakai lagi, pemilik diberi tahu. Next SQL = 162 (160 tidak dipakai).

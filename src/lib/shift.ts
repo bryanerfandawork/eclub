@@ -21,7 +21,7 @@ export type NotaStyle = {
   show_cashier?: boolean;
   show_buyer?: boolean;
 };
-export type PosSettings = NotaStyle & { require_shift?: boolean; paper?: 58 | 80 };
+export type PosSettings = NotaStyle & { require_shift?: boolean; /** Tenggang waktu mulai shift, menit (SQL 158). */ shift_grace?: number; paper?: 58 | 80 };
 export type ShiftStats = {
   orders: number;
   sales: number;
@@ -64,6 +64,8 @@ export type MyShiftDay = { plan: string; day: string; duty: string | null; start
 export type MyShiftShop = { id: string; name: string; mine: boolean; kasir: boolean; today: string; last_cash: number | null; plans: { id: string; name: string; start: string; end: string; note: string | null }[]; mine_days: MyShiftDay[] };
 export type MyShift = { running: (Shift & { shop_name: string }) | null; shops: MyShiftShop[] };
 
+/** Tenggang waktu bawaan (menit), sama dengan shop_shift_grace di SQL 158. */
+export const GRACE_DEFAULT = 10;
 export const PAY_KINDS: { key: PayKind; label: string; emoji: string }[] = [
   { key: "cash", label: "Tunai", emoji: "💵" },
   { key: "qris", label: "QRIS", emoji: "🔳" },
@@ -92,5 +94,5 @@ export const daysText = (d: number[]) => {
 /** Selisih uang laci dalam kata. */
 export const diffText = (d: number | null | undefined) => (d == null ? "Belum dihitung" : d === 0 ? "Pas" : `${d < 0 ? "Kurang" : "Lebih"} Rp${Math.abs(d).toLocaleString("id-ID")}`);
 export const diffTone = (d: number | null | undefined) => (d == null ? "text-muted" : d === 0 ? "text-success" : d < 0 ? "text-danger" : "text-brand");
-/** "terlambat 12 menit" / "terlambat 1 jam 5 menit". Di bawah 10 menit dianggap tepat waktu. */
-export const lateText = (min: number) => (min < 10 ? "" : `terlambat ${min < 60 ? `${min} menit` : `${Math.floor(min / 60)} jam${min % 60 ? ` ${min % 60} menit` : ""}`}`);
+/** "terlambat 12 menit" / "terlambat 1 jam 5 menit". 0 = tepat waktu atau masih dalam tenggang (SQL 158). */
+export const lateText = (min: number) => (min < 1 ? "" : `terlambat ${min < 60 ? `${min} menit` : `${Math.floor(min / 60)} jam${min % 60 ? ` ${min % 60} menit` : ""}`}`);

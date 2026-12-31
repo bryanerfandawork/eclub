@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.76.0";
+export const APP_VERSION = "0.78.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -21,6 +21,26 @@ export type Release = { version: string; date: string; title: string; points: st
 
 export const RELEASES: Release[] = [
   {
+    version: "0.78.0",
+    date: "2026-12-31",
+    title: "Produksi lebih mudah dipakai",
+    points: [
+      "Halaman Produksi sekarang tiga tab: Produksi, Bahan baku, dan Produk, lengkap dengan tanda habis atau menipis.",
+      "Mulai produksi cukup ketuk produknya, atur jumlah, lalu tekan satu tombol. Bahan yang kurang langsung terlihat.",
+      "Tim produksi punya Ruang produksi di Aktivitasnya: lihat bahan dan produk tanpa harga, dan bisa memulai produksi sendiri.",
+      "SQL 161_produksi_tim (pemilik aplikasi) untuk Ruang produksi tim.",
+    ],
+  },
+  {
+    version: "0.77.0",
+    date: "2026-12-31",
+    title: "Stok bergambar dan gampang diubah",
+    points: [
+      "Stok tampil bergambar seperti halaman Produk. Yang ada habisnya dipisah dari yang masih ada.",
+      "Ketuk barangnya, atur semua ukuran dengan tombol − dan +, lalu simpan sekali.",
+    ],
+  },
+  {
     version: "0.76.0",
     date: "2026-12-31",
     title: "Data pelanggan cukup dibetulkan sekali",
@@ -29,6 +49,17 @@ export const RELEASES: Release[] = [
       "Nomornya ternyata sudah tersimpan atas nama lain? Keduanya bisa digabung jadi satu riwayat.",
       "Tambahkan ke Aktivitas sekarang ada di daftar Pesanan. Tugas yang sudah dibuat bisa diubah judulnya dan ditambah poin dari template.",
       "Salin link toko langsung dari halaman Kasir.",
+    ],
+  },
+  {
+    version: "0.75.0",
+    date: "2026-12-31",
+    title: "Pengingat dan tenggang waktu shift",
+    points: [
+      "Petugas diingatkan di HP sekitar 5 menit sebelum shift mulai, selain pengingat 30 menit yang sudah ada.",
+      "Saat waktunya shift, aplikasi langsung menawarkan Mulai shift, walau tugas di Aktivitas sudah berjalan lebih dulu.",
+      "Pemilik bisa mengatur tenggang waktu di Bisnisku › Shift. Bawaannya 10 menit. Mulai di dalam tenggang dihitung tepat waktu.",
+      "Jadwal shift yang baru dibuat atau diubah hari itu juga tetap diingatkan.",
     ],
   },
   {
