@@ -45,7 +45,7 @@ export const FITUR_SECTIONS: FSection[] = [
       { t: "Dream Planner", d: "Mimpi diubah jadi target uang, tanggal, dan langkah-langkah kecil yang jelas.", tier: "Gratis" },
       { t: "Tabungan mimpi di kantong", d: "Tandai uang di kantong untuk mimpi tertentu. Progres mimpi naik sendiri setiap kali menabung.", tier: "Gratis" },
       { t: "Mimpi Bersama", d: "Liburan bareng sahabat atau umrah sekeluarga: tiap orang catat setorannya, semua lihat siapa sudah menabung berapa, plus saran patungan adil per bulan.", tier: "Gratis + Plus" },
-      { t: "Target dari mimpi", d: "Mimpi Rp60 juta dalam 2 tahun? Jadikan target jualan per hari, atau target uang masuk per bulan bila Anda tidak berjualan. Progresnya terisi sendiri dari Kasir dan catatan Keuangan.", tier: "Gratis + Plus" },
+      { t: "Target dari mimpi", d: "Mimpi Rp60 juta dalam 2 tahun? Jadikan target jualan per hari, atau target uang masuk per bulan bila Anda tidak berjualan. Progresnya terisi sendiri dari Kasir dan catatan Keuangan. Di bawahnya ada cara menjalaninya: tantangan, aktivitas, acara, dan doa.", tier: "Gratis + Plus" },
       { t: "My Life", d: "Definisi sukses, 5 nilai hidup, visi 10 tahun, dan 3 prioritas. Bisa dicetak sebagai dokumen hidup Anda.", tier: "Gratis" },
       { t: "Cek Posisi", d: "10 pertanyaan singkat menempatkan Anda di peta Sustainable Entrepreneur Framework (SEF), lalu langsung diarahkan ke langkah yang tepat.", tier: "Gratis" },
       { t: "Perjalanan 5 Langkah SEF", d: "Spark → Personal Mapping → Acquisition → Systemation → Transformation → Investation, lengkap dengan kelas dan level.", tier: "Gratis" },

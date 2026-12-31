@@ -41,10 +41,10 @@ function Chips({ items, onPick }: { items: string[]; onPick: (v: string) => void
   );
 }
 
-export function AddWork({ existing, dreams, ideas }: { existing: string[]; dreams: Dream[]; ideas: string[] }) {
+export function AddWork({ existing, dreams, ideas, dreamId }: { existing: string[]; dreams: Dream[]; ideas: string[]; /** Mimpi yang sudah terpilih. */ dreamId?: string }) {
   const [state, action] = useActionState<FormState, FormData>(addWork, {});
   const [name, setName] = useState("");
-  const [open, setOpen] = useState(existing.length === 0);
+  const [open, setOpen] = useState(existing.length === 0 || !!dreamId);
   if (!open)
     return (
       <button type="button" onClick={() => setOpen(true)} className="mt-3 w-full rounded-xl border border-dashed border-line py-3 text-sm font-semibold text-muted hover:border-gold hover:text-heading">
@@ -63,7 +63,7 @@ export function AddWork({ existing, dreams, ideas }: { existing: string[]; dream
       <p className="text-xs font-medium text-muted">Contoh (ketuk untuk memakai):</p>
       <Chips items={ideas.filter((n) => !existing.includes(n))} onPick={setName} />
       <input name="name" value={name} onChange={(e) => setName(e.target.value)} className="input" placeholder="Misal: Usaha katering, Latihan sepak bola" maxLength={60} />
-      <DreamSelect dreams={dreams} />
+      <DreamSelect dreams={dreams} value={dreamId} />
       <SubmitButton className="btn-primary w-full" pendingText="Menyimpan…">
         Simpan aktivitas
       </SubmitButton>

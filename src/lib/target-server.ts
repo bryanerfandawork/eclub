@@ -6,6 +6,7 @@ import { getMe } from "@/lib/me";
 import { todayJakarta } from "@/lib/format";
 import { isEntrusted, isFlow, isPay, setEffect } from "@/lib/finance";
 import { getBooks, getPockets, pocketTxs } from "@/lib/finance-server";
+import { getOwnBiz } from "@/lib/own-biz";
 import { personalIds } from "@/lib/income-notes-server";
 import { pageAll } from "@/lib/page-all";
 
@@ -30,7 +31,7 @@ export type DailyTarget = {
 };
 
 /** got = sudah tercapai (hari ini untuk sell, bulan ini untuk money) dalam satuan `unit`. */
-export type TargetNow = { t: DailyTarget; got: number; goal: number; pct: number; done: boolean; unit: "pcs" | "rp"; /** money: per hari yang masih perlu sampai akhir bulan. */ perDayLeft: number; daysLeft: number };
+export type TargetNow = { t: DailyTarget; got: number; goal: number; pct: number; done: boolean; unit: "pcs" | "rp"; /** money: per hari yang masih perlu sampai akhir bulan. */ perDayLeft: number; daysLeft: number; /** Usaha yang hanya dikelola: hasilnya bukan uang saya, jangan disarankan. */ managed: boolean };
 
 const OLD = "dream_id, dream_title, product, units, price, per_day, workspace_id, repeat_id";
 const COLS = `id, kind, product_id, amount, source, ${OLD}`;
@@ -116,16 +117,27 @@ async function omzetToday(): Promise<number> {
   return tx.rows.filter((r) => isFlow(r.category) && (!r.book_id || mine.has(r.book_id))).reduce((n, r) => n + Number(r.amount), 0);
 }
 
+/** Target yang memakai usaha kelolaan: produknya milik usaha itu, atau buku usahanya. */
+async function managedTargets(list: DailyTarget[], pids: string[]): Promise<Set<string>> {
+  if (!pids.length && !list.some((t) => t.source?.startsWith("book:"))) return new Set();
+  const { managed, managedBooks } = await getOwnBiz();
+  const ids = managed.map((m) => m.id);
+  const { data } = pids.length && ids.length ? await (await createClient()).from("shop_products").select("id").in("id", pids).in("shop_id", ids) : { data: [] };
+  const held = new Set(((data ?? []) as { id: string }[]).map((r) => r.id));
+  return new Set(list.filter((t) => (t.kind === "sell" ? !!t.product_id && held.has(t.product_id) : !!t.source?.startsWith("book:") && managedBooks.has(t.source.slice(5)))).map((t) => t.id));
+}
+
 /** Progres semua target: terisi dari Kasir dan catatan Keuangan. */
 export const getTargetsNow = cache(async (): Promise<TargetNow[]> => {
   const { list } = await getTargets();
   if (!list.length) return [];
   const pids = list.flatMap((t) => (t.kind === "sell" && t.product_id ? [t.product_id] : []));
   const sources = [...new Set(list.flatMap((t) => (t.kind === "money" && t.source ? [t.source] : [])))];
-  const [sold, money, omzet] = await Promise.all([
+  const [sold, money, omzet, held] = await Promise.all([
     pids.length ? soldToday(pids) : null,
     sources.length ? moneyIn(sources, monthStart()) : null,
     list.some((t) => t.kind === "sell" && !t.product_id) ? omzetToday() : 0,
+    managedTargets(list, pids),
   ]);
   const today = todayJakarta();
   const last = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)), 0)).getUTCDate();
@@ -134,7 +146,7 @@ export const getTargetsNow = cache(async (): Promise<TargetNow[]> => {
     const unit = t.kind === "sell" && (t.product_id || !t.price) ? "pcs" : "rp";
     const goal = t.kind === "money" ? t.amount : unit === "pcs" ? t.units : t.units * t.price;
     const got = t.kind === "money" ? (money?.get(t.source ?? "") ?? 0) : t.product_id ? (sold?.get(t.product_id) ?? 0) : t.price ? omzet : 0;
-    return { t, got, goal, unit, daysLeft, pct: goal > 0 ? Math.min(100, Math.floor((got / goal) * 100)) : 0, done: goal > 0 && got >= goal, perDayLeft: t.kind === "money" ? Math.ceil(Math.max(0, goal - got) / daysLeft) : 0 };
+    return { t, got, goal, unit, daysLeft, managed: held.has(t.id), pct: goal > 0 ? Math.min(100, Math.floor((got / goal) * 100)) : 0, done: goal > 0 && got >= goal, perDayLeft: t.kind === "money" ? Math.ceil(Math.max(0, goal - got) / daysLeft) : 0 };
   });
 });
 

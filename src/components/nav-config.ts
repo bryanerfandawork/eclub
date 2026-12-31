@@ -69,14 +69,10 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
     section: "Utama",
     items: [
       { label: "Hari ini", href: "/today", icon: CalendarCheck2 },
-      { label: "Tantangan & Kebiasaan", href: "/tantangan", icon: Target },
       { label: "Pengingat", href: "/pengingat", icon: BellRing },
       { label: "Asisten Pro AI", href: "/asisten", icon: Sparkles, ai: true },
       { label: "Taman", href: "/dashboard", icon: Gamepad2 },
-      { label: "Ikhtiar Langit", href: "/amalan", icon: MoonStar },
       { label: "Langkah Awal", href: "/journey", icon: Route },
-      { label: "Aktivitas", href: "/tim/linimasa", icon: FolderKanban, team: true },
-      { label: "Acara", href: "/tim/acara", icon: CalendarClock },
     ],
   },
   {
@@ -122,6 +118,10 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
     section: "4 · Action Plan",
     items: [
       { label: "Target", href: "/target", icon: Crosshair },
+      { label: "Tantangan & Kebiasaan", href: "/tantangan", icon: Target },
+      { label: "Aktivitas", href: "/tim/linimasa", icon: FolderKanban, team: true },
+      { label: "Acara", href: "/tim/acara", icon: CalendarClock },
+      { label: "Ikhtiar Langit", href: "/amalan", icon: MoonStar },
     ],
   },
   {
@@ -224,16 +224,26 @@ export const liteSidebarNav: { section: string; items: LiteItem[] }[] = [
     section: "Menu",
     items: [
       { label: "Hari ini", href: "/today", icon: CalendarCheck2 },
-      { label: "Tantangan & Kebiasaan", href: "/tantangan", icon: Target },
       { label: "Pengingat", href: "/pengingat", icon: BellRing },
       { label: "Taman", href: "/dashboard", icon: Gamepad2 },
-      { label: "Ikhtiar Langit", href: "/amalan", icon: MoonStar },
       { label: "Mimpi Saya", href: "/goals", icon: Gem },
       { label: "Keuangan", href: "/keuangan", icon: Wallet },
+    ],
+  },
+  {
+    section: "Action Plan",
+    items: [
       { label: "Target", href: "/target", icon: Crosshair },
+      { label: "Tantangan & Kebiasaan", href: "/tantangan", icon: Target },
+      { label: "Aktivitas", href: "/tim/linimasa", icon: FolderKanban },
+      { label: "Ikhtiar Langit", href: "/amalan", icon: MoonStar },
+    ],
+  },
+  {
+    section: "Lainnya",
+    items: [
       { label: "Evaluasi", href: "/evaluasi", icon: ClipboardCheck },
       { label: "Diary", href: "/diary", icon: BookHeart },
-      { label: "Aktivitas", href: "/tim/linimasa", icon: FolderKanban },
       { label: "Cek Posisi", href: "/posisi", icon: Compass },
       { label: "Langkah Awal", href: "/journey", icon: Route },
       { label: "Belajar", href: "/learn", icon: GraduationCap },

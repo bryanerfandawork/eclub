@@ -97,7 +97,7 @@ function MoneyForm({ start, current, fresh, dreams, sources }: { start: Start; c
         {amount > 0 && <span className="mt-1 block text-xs text-muted">Kira-kira {rp(Math.ceil(amount / 30))} per hari.</span>}
       </label>
       <label className="block">
-        <span className="label">Uang mana yang dihitung?</span>
+        <span className="label">Uang mana yang dihitung?<Info title="Uang mana yang dihitung?">Pilih Semua uang masuk pribadi bila targetnya untuk seluruh penghasilan. Pilih satu jenis saja, misalnya sampingan, supaya gaji tidak ikut terhitung. Pilih usaha bila targetnya uang masuk usaha.</Info></span>
         <select name="source" className="input" defaultValue={old?.source ?? "personal"}>
           {sources.map((s) => (
             <option key={s.key} value={s.key}>{s.label}</option>
@@ -236,7 +236,7 @@ function TargetPlanner({
 
         <section className="card p-5 lg:p-6">
           <p className="eyebrow">Langkah 2</p>
-          <h2 className="mt-1 font-bold text-heading">Produk apa yang Anda jual?<Info>Isi modal (HPP) agar hasilnya akurat. Belum tahu HPP? Hitung di Kalkulator HPP.</Info></h2>
+          <h2 className="mt-1 font-bold text-heading">Produk apa yang Anda jual?<Info>Isi modal (HPP) agar hasilnya akurat. Belum tahu HPP? Hitung di Kalkulator HPP. Yang muncul hanya produk dari usaha milik Anda. Ada usaha yang hanya Anda kelola tetapi masih muncul? Buka Bisnisku, Bisnis terhubung, lalu nyalakan &quot;Saya hanya mengelola&quot;.</Info></h2>
           <div className="mt-4 space-y-2">
             <div className="hidden grid-cols-[1fr_120px_120px_36px] gap-2 px-1 text-[11px] font-semibold text-muted sm:grid">
               <span>Produk</span>

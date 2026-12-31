@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.83.0";
+export const APP_VERSION = "0.85.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,36 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.85.0",
+    date: "2026-12-31",
+    title: "Action Plan: target dan cara menjalaninya",
+    points: [
+      "Tantangan & Kebiasaan, Aktivitas, Acara, dan Ikhtiar Langit sekarang ada di Menu bagian Action Plan, bersama Target. Tombol di Hari ini dan menu bawah tetap.",
+      "Di halaman Target ada bagian baru: Cara menjalaninya. Terlihat apa yang sudah berjalan untuk mimpi Anda, dan yang belum bisa langsung dimulai.",
+      "Halaman mimpi juga menampilkan acara yang tersambung ke mimpi itu.",
+    ],
+  },
+  {
+    version: "0.84.1",
+    date: "2026-12-31",
+    title: "Saran target hanya dari usaha milik sendiri",
+    points: [
+      "Saran di Target hanya memakai usaha milik Anda. Produk dari usaha yang hanya Anda kelola tidak disarankan lagi, karena hasilnya bukan uang Anda.",
+      "Punya lebih dari satu usaha? Produk dari semua usaha milik Anda sekarang bisa dipilih.",
+      "Saran fokus mingguan dan saran AI juga tidak lagi memakai hasil usaha yang hanya dikelola.",
+    ],
+  },
+  {
+    version: "0.84.0",
+    date: "2026-12-31",
+    title: "Penjelasan Peta Income, Target, dan Rapor Mingguan",
+    points: [
+      "Ada tanda tanya baru di Arah minggu ini, Target, Peta Income, dan Rapor Mingguan. Ketuk untuk melihat penjelasannya.",
+      "Pusat Informasi punya panduan baru: dari mimpi sampai Hari ini, semuanya tersambung.",
+      "Nama pop-up hari Minggu sekarang sama di semua tempat: Rapor Mingguan.",
+    ],
+  },
   {
     version: "0.83.0",
     date: "2026-12-31",

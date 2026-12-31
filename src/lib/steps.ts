@@ -87,8 +87,8 @@ export const LATER: LaterGroup[] = [
   },
   {
     key: "income",
-    title: "Target",
-    why: "Mimpi diterjemahkan jadi angka kecil yang bisa dikejar.",
+    title: "Action Plan",
+    why: "Target adalah tujuannya. Tantangan, Aktivitas, Acara, dan Ikhtiar Langit cara menjalaninya.",
     items: [
       { key: "target", label: "Buat satu target dari mimpi", href: "/target", min: 2, why: "Jualan per hari atau uang masuk per bulan. Progresnya terisi sendiri." },
       { key: "rekap", label: "Rekap & rekomendasi untuk Anda", href: "/rekap", min: 2, why: "Semua isian dalam satu halaman + saran kelas." },

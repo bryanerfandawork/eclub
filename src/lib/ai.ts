@@ -8,6 +8,7 @@ import { getIncomeNow } from "./income-notes-server";
 import { summarize } from "./income";
 import { getLimit, getSettings } from "./plans";
 import { getAssistantStats, getHabitsToday } from "./assistant";
+import { getOwnBiz } from "./own-biz";
 import { getFinance, monthSummary } from "./finance-server";
 import { getDueSoon } from "./networth-server";
 import { getMyTeamTasks, isLate } from "./team";
@@ -246,7 +247,7 @@ const leftOver = (n: number) => `${n < 0 ? "kurang" : "sisa"} ${rupiah(Math.abs(
  */
 export async function buildTodayContext(): Promise<string> {
   const today = todayJakarta();
-  const [stats, hb, fin, due, team, dreams, ch] = await Promise.all([
+  const [stats, hb, fin, due, team, dreams, ch, biz] = await Promise.all([
     getAssistantStats().catch(() => null),
     getHabitsToday().catch(() => null),
     getFinance(today.slice(0, 7)).catch(() => null),
@@ -254,6 +255,7 @@ export async function buildTodayContext(): Promise<string> {
     getMyTeamTasks(today, todayJakarta(1)).catch(() => []),
     getDreams(),
     challengeItems().catch(() => []),
+    getOwnBiz().catch(() => null),
   ]);
   const lines: string[] = [`Hari ini ${today} (WIB).`];
   lines.push("ID mimpi (untuk dream_id): " + (dreams.filter((d) => d.status === "active").map((d) => `"${d.id}" = ${d.title}`).join("; ") || "belum ada"));
@@ -272,10 +274,11 @@ export async function buildTodayContext(): Promise<string> {
     const p = monthSummary(own, "personal");
     const b = monthSummary(fin.txs, "business");
     lines.push(`Keuangan pribadi bulan ini: masuk ${rupiah(p.income)}, keluar ${rupiah(p.expense)}${p.top.length ? `, terbesar: ${p.top.map(([k, v]) => `${k} ${rupiah(v)}`).join(", ")}` : ""}.`);
-    if (b.income || b.expense) lines.push(`Usaha bulan ini: masuk ${rupiah(b.income)}, keluar ${rupiah(b.expense)}${b.top.length ? `, biaya terbesar: ${b.top.map(([k, v]) => `${k} ${rupiah(v)}`).join(", ")}` : ""}.`);
+    if (b.income || b.expense) lines.push(`Usaha milik sendiri bulan ini: masuk ${rupiah(b.income)}, keluar ${rupiah(b.expense)}${b.top.length ? `, biaya terbesar: ${b.top.map(([k, v]) => `${k} ${rupiah(v)}`).join(", ")}` : ""}.`);
     const bal = fin.pockets.filter((x) => !x.book_id && x.own !== false).slice(0, 8);
     if (bal.length) lines.push("Saldo kantong pribadi: " + bal.map((x) => `${x.name} ${rupiah(x.balance ?? 0)}`).join(", "));
   }
+  if (biz?.managed.length) lines.push(`Usaha yang hanya dikelola pengguna untuk orang lain: ${biz.managed.map((m) => m.name).join(", ")}. Hasil jualannya BUKAN uang pengguna, jadi jangan disarankan sebagai cara mencapai mimpi atau menambah penghasilan. Yang dihitung hanya gaji atau bagian yang diterima.`);
   if (due?.list.length) lines.push("Tagihan/piutang 7 hari ke depan: " + due.list.slice(0, 6).map((d) => `${billName(d.kind === "receivable" ? "piutang" : "tagihan", d.name)} ${rupiah(d.installment || d.value)} tgl ${d.due}`).join("; "));
   const tasks = team.filter((t) => t.status === "open");
   if (tasks.length) lines.push("Tugas Aktivitas: " + tasks.slice(0, 8).map((t) => `"${t.title}" (${t.ws_name}${isLate(t, today) ? ", TERLAMBAT" : ""})`).join("; "));

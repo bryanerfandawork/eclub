@@ -46,7 +46,7 @@ export default async function EvaluasiPage() {
     <>
       <HashOpen />
       <PageHeader
-        eyebrow="Seminggu sekali, 1 menit"
+        eyebrow="Rapor Mingguan · 1 menit"
         title="Evaluasi"
         desc="Angkanya terisi sendiri dari catatan Anda. Pilih satu fokus, lalu fokus itu tampil di Hari ini setiap hari. Minggu depan EClub bertanya apakah berhasil."
         action={!proAi && aiConfigured() ? <AskAi q="Bantu saya mengevaluasi minggu ini: apa yang berjalan baik dan apa yang perlu diperbaiki?">Evaluasi dengan AI</AskAi> : undefined}
@@ -131,7 +131,7 @@ export default async function EvaluasiPage() {
           <DreamProgress title="Mimpi Anda minggu ini" />
           {past.length > 0 && (
             <div className="card p-5">
-              <p className="font-bold text-heading">Fokus sebelumnya</p>
+              <p className="font-bold text-heading">Fokus sebelumnya<Info title="Fokus sebelumnya">Tandanya berasal dari jawaban Anda di minggu sesudahnya: berhasil, sebagian, atau belum. Belum berhasil tidak apa-apa, fokusnya boleh dipilih lagi.</Info></p>
               <ul className="mt-2 divide-y divide-line">
                 {past.map((r) => {
                   const ok = resultOf(r.week);

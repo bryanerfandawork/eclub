@@ -5,6 +5,21 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.85.0 - 2026-12-31
+- Tantangan & Kebiasaan, Aktivitas, Acara, dan Ikhtiar Langit sekarang ada di Menu bagian Action Plan, bersama Target. Tombol di Hari ini dan menu bawah tetap.
+- Di halaman Target ada bagian baru: Cara menjalaninya. Terlihat apa yang sudah berjalan untuk mimpi Anda, dan yang belum bisa langsung dimulai.
+- Halaman mimpi juga menampilkan acara yang tersambung ke mimpi itu.
+
+## 0.84.1 - 2026-12-31
+- Saran di Target hanya memakai usaha milik Anda. Produk dari usaha yang hanya Anda kelola tidak disarankan lagi, karena hasilnya bukan uang Anda.
+- Punya lebih dari satu usaha? Produk dari semua usaha milik Anda sekarang bisa dipilih.
+- Saran fokus mingguan dan saran AI juga tidak lagi memakai hasil usaha yang hanya dikelola.
+
+## 0.84.0 - 2026-12-31
+- Ada tanda tanya baru di Arah minggu ini, Target, Peta Income, dan Rapor Mingguan. Ketuk untuk melihat penjelasannya.
+- Pusat Informasi punya panduan baru: dari mimpi sampai Hari ini, semuanya tersambung.
+- Nama pop-up hari Minggu sekarang sama di semua tempat: Rapor Mingguan.
+
 ## 0.83.0 - 2026-12-31
 - Makanan Tumbu sekarang kamu yang menyuapkan. Laporan yang terisi menyiapkan makanannya, lalu ketuk Suapi di Taman. Makanan menunggu sampai 2 hari.
 - Tumbu tumbuh pelan: 1 suapan = 1 gizi, paling banyak 4 sehari. Ukuran semua Tumbu dihitung ulang dengan aturan ini. Poin, koleksi, dan lencana tetap.

@@ -86,7 +86,7 @@ export async function getReviewData(): Promise<ReviewData> {
 
   // Saran fokus dari catatan sendiri (tanpa AI), paling banyak 3.
   const ideas: WeekIdea[] = [];
-  const behind = targets.filter((n) => !n.done).sort((a, b) => a.pct - b.pct)[0];
+  const behind = targets.filter((n) => !n.done && !n.managed).sort((a, b) => a.pct - b.pct)[0];
   if (behind) ideas.push(behind.t.kind === "sell" ? { text: `Jual ${behind.t.units} ${behind.t.product} setiap hari`, why: "Dari target jualan Anda" } : { text: `Kejar target ${behind.t.product}`, why: `Baru ${behind.pct}%, perlu ${rupiah(behind.perDayLeft)} per hari` });
   if (own.length < 5) ideas.push({ text: "Catat uang masuk dan keluar setiap hari", why: own.length ? `Baru ${own.length} catatan dalam seminggu` : "Belum ada catatan dalam seminggu" });
   else if (top && expense > income) ideas.push({ text: `Hemat ${top.label.toLowerCase()}`, why: `Paling banyak keluar: ${rupiah(top.amount)}` });

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { stopTarget } from "@/app/actions/target";
 import { HashOpen } from "@/components/hash-open";
+import { ActionPlan } from "@/components/links/action-plan";
 import { Info } from "@/components/info";
 import { PageHeader } from "@/components/ui";
 import { TargetRow } from "@/components/today/target-bar";
@@ -12,7 +13,9 @@ import { catList, isEntrusted, scopeCats, isFlow } from "@/lib/finance";
 import { getBooks, getCustomCats } from "@/lib/finance-server";
 import { IncomePage } from "@/lib/income-page";
 import { getAccount, getLimit, isAdmin } from "@/lib/plans";
-import { getMyShop } from "@/lib/shop-server";
+import { getOwnBiz } from "@/lib/own-biz";
+import { pageAll } from "@/lib/page-all";
+import { getCatalogs } from "@/lib/shop-server";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { getLastMonthMoney, getTargetPlaces, getTargets, getTargetsNow } from "@/lib/target-server";
@@ -20,28 +23,40 @@ import { TargetMaker, type DreamLite, type ProductLite, type SourceLite, type St
 
 export const metadata = { title: "Target" };
 
-/** Produk yang bisa jadi target: Bisnisku dulu (terisi dari Kasir), lalu produk dari Kalkulator HPP. */
+const nameKey = (v: string) => v.trim().toLowerCase();
+
+/** Produk yang bisa jadi target: Bisnisku milik sendiri dulu (terisi dari Kasir), lalu produk dari Kalkulator HPP. Usaha yang hanya dikelola tidak ikut. */
 async function getProducts(): Promise<ProductLite[]> {
   if (isDemoMode) return [{ id: "d1", pid: null, name: "Keripik pedas", hpp: 2000, price: 5000 }];
   const supabase = await createClient();
-  const [shop, p] = await Promise.all([getMyShop(), supabase.from("fin_products").select("id, name, hpp, price").order("created_at", { ascending: false }).limit(20)]);
-  const mine: ProductLite[] = shop.access.owner ? shop.catalog.filter((c) => c.price > 0).slice(0, 20).map((c) => ({ id: c.id, pid: c.id, name: c.name, hpp: Number(c.cost) || 0, price: c.price })) : [];
-  const names = new Set(mine.map((m) => m.name.toLowerCase()));
-  return [...mine, ...((p.data ?? []) as Omit<ProductLite, "pid">[]).filter((x) => !names.has(x.name.toLowerCase())).map((x) => ({ ...x, pid: null }))];
+  const { own, managed } = await getOwnBiz();
+  const [mineAll, others, p] = await Promise.all([
+    getCatalogs(own),
+    managed.length ? supabase.from("shop_products").select("name").in("shop_id", managed.map((m) => m.id)).limit(1000) : null,
+    supabase.from("fin_products").select("id, name, hpp, price").order("created_at", { ascending: false }).limit(20),
+  ]);
+  const mine: ProductLite[] = mineAll.filter((c) => c.price > 0).slice(0, 20).map((c) => ({ id: c.id, pid: c.id, name: c.name, hpp: Number(c.cost) || 0, price: c.price }));
+  // Kalkulator HPP tidak mencatat usahanya: yang namanya sama dengan produk usaha kelolaan juga dilewati.
+  const skip = new Set([...mine.map((m) => nameKey(m.name)), ...((others?.data ?? []) as { name: string }[]).map((x) => nameKey(x.name))]);
+  return [...mine, ...((p.data ?? []) as Omit<ProductLite, "pid">[]).filter((x) => !skip.has(nameKey(x.name))).map((x) => ({ ...x, pid: null }))];
 }
 
-/** Laba kas usaha rata-rata per hari dari catatan 30 hari terakhir. */
+/** Laba kas usaha milik sendiri, rata-rata per hari dari catatan 30 hari terakhir. */
 async function getProfitPerDay(): Promise<number | null> {
   if (isDemoMode) return null;
   const supabase = await createClient();
-  const { data } = await supabase.from("fin_transactions").select("kind, category, amount").eq("wallet", "business").gte("tx_date", todayJakarta(-30)).in("kind", ["in", "out"]);
-  const rows = (data ?? []) as { kind: string; category: string; amount: number }[];
+  const [books, tx] = await Promise.all([
+    getBooks(),
+    pageAll<{ kind: string; category: string; amount: number; book_id: string | null }>((a, b) => supabase.from("fin_transactions").select("id, kind, category, amount, book_id").eq("wallet", "business").gte("tx_date", todayJakarta(-30)).in("kind", ["in", "out"]).order("id").range(a, b)),
+  ]);
+  const mine = new Set(books.filter((b) => b.mine && !isEntrusted(b)).map((b) => b.id));
+  const rows = tx.rows.filter((r) => !r.book_id || mine.has(r.book_id));
   if (rows.length < 3) return null;
   return Math.round(rows.reduce((s, r) => s + (!isFlow(r.category) ? 0 : r.kind === "in" ? Number(r.amount) : r.category === "cicilan" ? 0 : -Number(r.amount)), 0) / 30);
 }
 
-export default async function TargetPage({ searchParams }: { searchParams: Promise<{ ubah?: string; jenis?: string; nama?: string; nominal?: string; mimpi?: string }> }) {
-  const [sp, dreams, { list, ready }, now, places, autoLimit, limit, acc, products, profitPerDay, books, custom] = await Promise.all([
+export default async function TargetPage({ searchParams }: { searchParams: Promise<{ ubah?: string; jenis?: string; nama?: string; nominal?: string; mimpi?: string; cara?: string }> }) {
+  const [sp, dreams, { list, ready }, now, places, autoLimit, limit, acc, products, profitPerDay, books, custom, biz] = await Promise.all([
     searchParams,
     getDreams(),
     getTargets(),
@@ -54,6 +69,7 @@ export default async function TargetPage({ searchParams }: { searchParams: Promi
     getProfitPerDay(),
     getBooks(),
     getCustomCats(),
+    getOwnBiz(),
   ]);
   const plus = acc.plan === "plus" || isAdmin(acc.role);
   const last = plus ? await getLastMonthMoney(list) : new Map<string, number>();
@@ -78,12 +94,16 @@ export default async function TargetPage({ searchParams }: { searchParams: Promi
   return (
     <>
       <HashOpen />
-      <PageHeader eyebrow="Dari mimpi ke angka harian" title="Target" desc="Ubah mimpi jadi angka kecil: jual berapa per hari, atau uang masuk berapa per bulan. Progresnya terisi sendiri dari Kasir dan catatan Keuangan, dan tampil di Hari ini." />
+      <PageHeader eyebrow="Action Plan · dari mimpi ke angka harian" title="Target" desc="Ubah mimpi jadi angka kecil: jual berapa per hari, atau uang masuk berapa per bulan. Progresnya terisi sendiri dari Kasir dan catatan Keuangan, dan tampil di Hari ini." />
 
       {!ready && !isDemoMode && <p className="mb-4 rounded-xl border border-gold/50 bg-gold-soft/60 p-3 text-xs text-heading">Target baru bisa disimpan setelah admin menjalankan SQL 162.</p>}
 
       {now.length > 0 && (
         <section className="card mb-5 divide-y divide-line px-4 py-1">
+          <h2 className="py-3 text-sm font-bold text-heading">
+            Target berjalan
+            <Info title="Target berjalan">Target jualan dihitung per hari dan mulai lagi besok pagi. Target uang dihitung dari tanggal 1 sampai akhir bulan. Tulisan &quot;perlu Rp.../hari&quot; adalah sisa target dibagi sisa hari bulan ini.</Info>
+          </h2>
           {now.map((n) => {
             const before = n.t.source ? last.get(n.t.source) : undefined;
             return (
@@ -91,6 +111,7 @@ export default async function TargetPage({ searchParams }: { searchParams: Promi
                 <TargetRow n={n} link={false} />
                 <div className="-mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 pb-2 text-xs">
                   {n.t.dream_title && <span className="min-w-0 truncate text-muted">✨ {n.t.dream_title}</span>}
+                  {n.managed && <span className="basis-full text-heading">🤝 Usaha ini hanya Anda kelola, jadi hasilnya tidak menambah uang Anda. Lebih pas memakai target Uang masuk dari gaji atau bagian Anda.</span>}
                   {before !== undefined && <span className="text-muted">Bulan lalu {rupiah(before)}</span>}
                   {ready && (
                     <span className="ml-auto flex gap-4">
@@ -108,12 +129,23 @@ export default async function TargetPage({ searchParams }: { searchParams: Promi
         </section>
       )}
 
+      {list.length > 0 && (
+        <Suspense fallback={<div className="card mb-5 h-72 animate-pulse" />}>
+          <ActionPlan dreams={active.filter((d) => list.some((t) => t.dream_id === d.id)).map((d) => ({ id: d.id, title: d.title }))} pick={sp.cara} />
+        </Suspense>
+      )}
+
       <details open={openForm} className="group mb-5">
         <summary id="buat" className="flex scroll-mt-24 cursor-pointer list-none items-center justify-between rounded-2xl border border-line bg-card px-4 py-3.5 font-bold text-heading">
           {edit ? `Ubah target ${edit.product}` : list.length ? "Buat target baru" : "Buat target pertama"}
           <ChevronDown className="h-5 w-5 text-muted transition group-open:rotate-180" />
         </summary>
         <div className="mt-4">
+          {biz.managed.length > 0 && (
+            <p className="mb-4 rounded-xl bg-paper p-3 text-xs text-muted">
+              🤝 Produk dari usaha yang hanya Anda kelola tidak disarankan di sini ({biz.managed.slice(0, 3).map((m) => m.name).join(", ")}{biz.managed.length > 3 ? ", dan lainnya" : ""}), karena hasilnya bukan uang Anda. Dapat gaji atau bagian dari sana? Pilih <b className="text-heading">Uang masuk</b>.
+            </p>
+          )}
           <TargetMaker
             // Pindah dari "Ubah" ke target lain atau datang dari Peta Income: isian mulai dari awal.
             key={`${edit?.id ?? "baru"}:${sp.jenis ?? ""}:${sp.nama ?? ""}:${sp.nominal ?? ""}:${list.length}`}
