@@ -1017,10 +1017,19 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Ruang tim hanya untuk Aktivitas berperan `produksi` di `shop_links`, dan pemilik usahanya masih Plus. Anggotanya (juga yang Gratis) melihat produk, bahan, dan stok lewat `ws_production_kit`, tanpa harga, modal, atau HPP. Jangan menambah kolom harga ke RPC itu.
 - `ws_production_start`: anggota aktif mana pun boleh memulai. Tugasnya atas nama dia (supaya bisa mengisi jumlah jadi), usulan yang belum jadi tugas dipakai lagi, pemilik diberi tahu. Next SQL = 162 (160 tidak dipakai).
 
+## Catat uang terbaca di Taman (31 Des 2026, v0.82.0, SQL 165_catat_uang_terbaca)
+
+"Uang" di Taman dan Hari ini = ada `fin_transactions.tx_date` hari ini ATAU baris `fin_checks` hari ini. Pemicu `fin_mark_today` mengisi `fin_checks` dengan `auto = true` saat catatan bertanggal lain dibuat, tabungan mimpi disisihkan, atau saldo dicocokkan. `auto = false` tetap berarti tombol "Tidak ada transaksi"; jangan menganggap semua baris `fin_checks` sebagai tanpa transaksi. `getConsistency` mengurutkan terbaru dulu karena Supabase membatasi 1.000 baris per permintaan.
+
+## Satu kartu produksi (31 Des 2026, v0.80.0, SQL 163_produksi_satu_kartu)
+- Sekali mulai = satu `batch_id` = satu kartu = satu tugas. Tiap barang tetap satu baris `shop_productions`. Pengelompokan hanya lewat `productionCards()` (`lib/biz-connect.ts`), tampilan hanya lewat `components/biz/production-card.tsx`.
+- Semua mulai produksi lewat `startProduction` → RPC `shop_production_batch`. Tanpa SQL 163, satu barang jatuh ke jalur lama (`createProduction` / `ws_production_start`).
+- `shop_production_finish` sekarang menutup tugas hanya setelah tidak ada barang `plan`/`suggest` di tugas itu. SQL 107 tidak boleh dijalankan ulang sesudah 163 tanpa menjalankan 163 lagi.
+
 ## Peta Income, Target, dan Evaluasi satu alur (31 Des 2026, v0.79.0, SQL 162_arah_uang)
 - Alur: Peta Income (`/income`, menu Keuangan) menunjukkan kekurangan, dijadikan Target (`/target`), lalu dilihat lagi di Rapor Mingguan. Jangan membuat isian penghasilan kedua.
 - `getIncomeNow()` (`lib/income-notes-server.ts`) = satu-satunya angka penghasilan dan pengeluaran untuk fitur lain. Urutan: rata-rata bulan yang lengkap, taksiran yang diketik, bulan berjalan. Hanya buku Pribadi; uang usaha dihitung saat jadi gaji diri.
 - `daily_targets` sekarang boleh beberapa baris (`id`, `kind` sell/money, `product_id`, `amount`, `source` personal | cat:x | book:id). Batas paket: fitur `targets` (Gratis 1), dijaga trigger. Progres hanya dari `getTargetsNow()`; tampil lewat `TargetRow` / `TargetCard`.
 - `/rencana` pindah ke lipatan `/target#ide`. Link lama tetap jalan.
 - Evaluasi = `assessment_results` kunci `weekly_review`, answers `{week, focus, win, fix, prev_ok}`. `week` = Senin minggu fokusnya (`focusWeek` di `lib/week.ts`): Jumat sampai Minggu untuk minggu depan, Senin sampai Kamis untuk minggu ini. Satu baris per minggu.
-- Hari ini: satu kartu `today/week.tsx` (fokus, evaluasi, target). Pop-up `ReviewSheet` terbuka sendiri hanya hari Minggu, sekali, dan hanya bila tidak ada pop-up lain. Tidak untuk tampilan undangan (`simple`). Next SQL = 163 (163 sampai 165 sudah dipesan thread lain).
+- Hari ini: satu kartu `today/week.tsx` (fokus, evaluasi, target). Pop-up `ReviewSheet` terbuka sendiri hanya hari Minggu, sekali, dan hanya bila tidak ada pop-up lain. Tidak untuk tampilan undangan (`simple`). Next SQL = 166.

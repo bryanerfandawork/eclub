@@ -45,6 +45,9 @@ export type ProductionStatus = "suggest" | "plan" | "done" | "cancel";
 export type Production = {
   id: string;
   shop_id: string;
+  /** SQL 163: barang yang dimulai bersamaan = satu kartu. */
+  batch_id?: string | null;
+  batch_title?: string | null;
   product_id: string | null;
   product_name: string;
   unit: string | null;
@@ -224,3 +227,13 @@ export function permitsFor(category: string, form: string): Permit[] {
   return keys.filter((k) => !(k === "legal" && form !== "perorangan")).map((k) => P[k]);
 }
 export type PermitState = Record<string, { done?: boolean; no?: string }>;
+
+/** Kelompokkan produksi jadi kartu: satu kali mulai = satu kartu (SQL 163); data lama = satu barang per kartu. */
+export function productionCards(list: Production[]) {
+  const map = new Map<string, Production[]>();
+  for (const p of list) {
+    const k = p.batch_id ?? p.task_id ?? p.id;
+    map.set(k, [...(map.get(k) ?? []), p]);
+  }
+  return [...map].map(([key, items]) => ({ key, items, title: items[0].batch_title || `Produksi ${items.map((p) => `${p.product_name} ${qtyText(p.qty_plan)}`).join(", ")}` }));
+}

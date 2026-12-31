@@ -204,36 +204,63 @@ export async function productionToTaskForm(_: FormState, f: FormData): Promise<F
   return r.error ? { error: r.error } : { message: "Tugas produksi dibuat ✓", refresh: true };
 }
 
-/** Konfirmasi jumlah jadi → stok bertambah (RPC mengecek siapa yang boleh). */
-export async function finishProduction(_: FormState, f: FormData): Promise<FormState> {
+/**
+ * Mulai produksi dari ruang produksi: satu atau beberapa barang jadi satu kartu (RPC SQL 163 mengecek haknya).
+ * Sebelum SQL 163 dijalankan, satu barang tetap bisa lewat jalur lama.
+ */
+export async function startProduction(prev: FormState, f: FormData): Promise<FormState> {
   if (isDemoMode) return { error: DEMO };
-  const id = String(f.get("id") ?? "");
-  const qty = Number(String(f.get("qty") ?? "").replace(",", "."));
-  if (!UUID.test(id)) return { error: "Produksi tidak ditemukan." };
-  if (!(qty >= 0)) return { error: "Isi jumlah yang jadi (boleh 0 bila gagal)." };
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("shop_production_finish", { p_id: id, p_qty: qty, p_note: String(f.get("note") ?? "").slice(0, 400) || null });
-  if (error) return { error: clean(error.message) };
+  let items: { id: string; qty: number }[] = [];
+  try {
+    items = (JSON.parse(String(f.get("items") ?? "[]")) as { id: unknown; qty: unknown }[]).map((x) => ({ id: String(x.id), qty: Number(x.qty) }));
+  } catch {}
+  if (!items.length || items.some((x) => !UUID.test(x.id))) return { error: "Pilih produk yang akan dibuat." };
+  if (items.some((x) => !(x.qty > 0))) return { error: "Isi jumlah yang akan dibuat." };
+  const team = f.get("team") === "1";
   const ws = String(f.get("workspace_id") ?? "");
-  const task = String(f.get("task_id") ?? "");
-  refresh(UUID.test(ws) ? [`/tim/${ws}`, `/tim/${ws}/produksi`, ...(UUID.test(task) ? [`/tim/${ws}/tugas/${task}`] : []), "/today"] : ["/today"]);
-  return { message: `Tercatat ✓ Stok bertambah ${qty.toLocaleString("id-ID")}.`, refresh: true };
+  if (team && !UUID.test(ws)) return { error: "Pilih Aktivitas produksi." };
+  const due = /^\d{4}-\d{2}-\d{2}$/.test(String(f.get("due") ?? "")) ? String(f.get("due")) : null;
+  const note = String(f.get("note") ?? "").slice(0, 400) || null;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("shop_production_batch", { p_items: items, p_ws: UUID.test(ws) ? ws : null, p_self: team, p_title: String(f.get("title") ?? "").slice(0, 120) || null, p_due: due, p_note: note });
+  if (error) {
+    if (!/shop_production_batch|schema cache|batch_/i.test(error.message)) return { error: clean(error.message) };
+    if (items.length > 1) return { error: "Beberapa barang dalam satu kartu aktif setelah SQL 163 dijalankan. Untuk sekarang, mulai satu per satu." };
+    const one = new FormData();
+    for (const [k, v] of f) one.set(k, v);
+    one.set("product_id", items[0].id);
+    one.set("qty", String(items[0].qty));
+    if (!team) return createProduction(prev, one);
+    const old = await supabase.rpc("ws_production_start", { p_ws: ws, p_product: items[0].id, p_qty: items[0].qty, p_due: due, p_note: note });
+    if (old.error) return { error: clean(old.error.message) };
+  }
+  refresh([...(UUID.test(ws) ? [`/tim/${ws}`, `/tim/${ws}/produksi`] : []), "/today"]);
+  return { message: "Produksi dimulai ✓ Kartunya sudah ada di atas.", refresh: true };
 }
 
-/** Tim produksi (anggota Aktivitas berperan "Produksi") memulai produksi sendiri (RPC SQL 161 mengecek haknya). */
-export async function startTeamProduction(_: FormState, f: FormData): Promise<FormState> {
+/** Satu tombol untuk satu kartu: catat jumlah jadi tiap barang. qty_<id> per barang. */
+export async function finishProductionCard(_: FormState, f: FormData): Promise<FormState> {
   if (isDemoMode) return { error: DEMO };
-  const ws = String(f.get("workspace_id") ?? "");
-  const product = String(f.get("product_id") ?? "");
-  const qty = Number(String(f.get("qty") ?? "").replace(",", "."));
-  if (!UUID.test(ws) || !UUID.test(product)) return { error: "Pilih produk yang akan dibuat." };
-  if (!(qty > 0)) return { error: "Isi jumlah yang akan dibuat." };
-  const due = String(f.get("due") ?? "");
+  const rows = f.getAll("id").map(String).filter((id) => UUID.test(id)).slice(0, 30).map((id) => {
+    const raw = String(f.get(`qty_${id}`) ?? "").trim().replace(",", ".");
+    return { id, qty: raw === "" ? NaN : Number(raw) };
+  });
+  if (!rows.length) return { error: "Produksi tidak ditemukan." };
+  if (rows.some((r) => !(r.qty >= 0))) return { error: "Isi jumlah jadi tiap barang (boleh 0 bila gagal)." };
   const supabase = await createClient();
-  const { error } = await supabase.rpc("ws_production_start", { p_ws: ws, p_product: product, p_qty: qty, p_due: /^\d{4}-\d{2}-\d{2}$/.test(due) ? due : null, p_note: String(f.get("note") ?? "").slice(0, 400) || null });
-  if (error) return { error: clean(error.message) };
-  refresh([`/tim/${ws}`, `/tim/${ws}/produksi`, "/today"]);
-  return { message: "Produksi dimulai ✓ Tugasnya sudah atas nama Anda.", refresh: true };
+  const note = String(f.get("note") ?? "").slice(0, 400) || null;
+  const ws = String(f.get("workspace_id") ?? "");
+  const task = String(f.get("task_id") ?? "");
+  const paths = UUID.test(ws) ? [`/tim/${ws}`, `/tim/${ws}/produksi`, ...(UUID.test(task) ? [`/tim/${ws}/tugas/${task}`] : []), "/today"] : ["/today"];
+  for (const [i, r] of rows.entries()) {
+    const { error } = await supabase.rpc("shop_production_finish", { p_id: r.id, p_qty: r.qty, p_note: note });
+    if (error) {
+      refresh(paths);
+      return { error: `${i ? `${i} barang sudah tercatat. Sisanya gagal: ` : ""}${clean(error.message)}`, refresh: i > 0 };
+    }
+  }
+  refresh(paths);
+  return { message: "Tercatat ✓ Stok sudah bertambah.", refresh: true };
 }
 
 export async function cancelProduction(f: FormData) {
@@ -241,7 +268,8 @@ export async function cancelProduction(f: FormData) {
   const ctx = await stockCtx();
   if (!ctx?.shop) return;
   const supabase = await createClient();
-  await supabase.from("shop_productions").update({ status: "cancel" }).eq("id", String(f.get("id"))).eq("shop_id", ctx.shop.id).neq("status", "done");
+  const ids = f.getAll("id").map(String).filter((id) => UUID.test(id)).slice(0, 30);
+  await supabase.from("shop_productions").update({ status: "cancel" }).in("id", ids).eq("shop_id", ctx.shop.id).neq("status", "done");
   refresh();
 }
 

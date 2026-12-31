@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.81.0";
+export const APP_VERSION = "0.82.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -21,12 +21,33 @@ export type Release = { version: string; date: string; title: string; points: st
 
 export const RELEASES: Release[] = [
   {
+    version: "0.82.0",
+    date: "2026-12-31",
+    title: "Catat uang selalu terbaca di Taman",
+    points: [
+      "Mencatat uang hari ini langsung terbaca di Taman dan Hari ini, walau tanggal belanjanya kemarin.",
+      "Menyisihkan tabungan mimpi dan mencocokkan saldo juga dihitung sudah mengurus uang hari ini.",
+      "SQL 165_catat_uang_terbaca (pemilik aplikasi).",
+    ],
+  },
+  {
     version: "0.81.0",
     date: "2026-12-31",
     title: "Bukti tugas disimpan lebih lama",
     points: [
       "Bukti tugas yang diarsip sekarang disimpan 30 hari (dulu 7 hari). Nota keuangan tetap 6 bulan.",
       "Pengingat sebelum dihapus dikirim 7 hari dan 1 hari sebelumnya.",
+    ],
+  },
+  {
+    version: "0.80.0",
+    date: "2026-12-31",
+    title: "Satu kartu untuk satu kali produksi",
+    points: [
+      "Sekali mulai produksi bisa berisi beberapa barang. Jadinya satu kartu: judul, lalu nama barang dan jumlahnya.",
+      "Kartu yang sedang dibuat ada paling atas. Isi jumlah yang jadi, tekan satu tombol, stok semuanya bertambah.",
+      "Bahan yang dibutuhkan dijumlahkan untuk semua barang, jadi yang kurang langsung terlihat.",
+      "SQL 163_produksi_satu_kartu (pemilik aplikasi).",
     ],
   },
   {

@@ -5,10 +5,21 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.82.0 - 2026-12-31
+- Mencatat uang hari ini langsung terbaca di Taman dan Hari ini, walau tanggal belanjanya kemarin.
+- Menyisihkan tabungan mimpi dan mencocokkan saldo juga dihitung sudah mengurus uang hari ini.
+- SQL 165_catat_uang_terbaca (pemilik aplikasi).
+
 ## 0.81.0 - 2026-12-31
 - Bukti tugas yang diarsip sekarang disimpan 30 hari (dulu 7 hari). Nota keuangan tetap 6 bulan.
 - Pengingat sebelum dihapus dikirim 7 hari dan 1 hari sebelumnya.
 - SQL 164_bukti_30_hari (pemilik aplikasi).
+
+## 0.80.0 - 2026-12-31
+- Sekali mulai produksi bisa berisi beberapa barang. Jadinya satu kartu: judul, lalu nama barang dan jumlahnya.
+- Kartu yang sedang dibuat ada paling atas. Isi jumlah yang jadi, tekan satu tombol, stok semuanya bertambah.
+- Bahan yang dibutuhkan dijumlahkan untuk semua barang, jadi yang kurang langsung terlihat.
+- SQL 163_produksi_satu_kartu (pemilik aplikasi).
 
 ## 0.79.0 - 2026-12-31
 - Peta Income pindah ke Keuangan dan terisi sendiri dari catatan uang Anda. Tidak perlu mengetik penghasilan dua kali.

@@ -835,7 +835,7 @@ export async function Money() {
           )}
           <div className="mt-3 flex gap-2">
             <CatatButton className="btn-primary flex-1 py-2 text-sm">+ Catat</CatatButton>
-            {finToday.count === 0 && (
+            {finToday.count === 0 && (finToday.noTx || !finToday.reported) && (
               <form action={markNoTx} className="flex-1">
                 {finToday.noTx && <input type="hidden" name="undo" value="1" />}
                 <PendingButton className="btn-ghost w-full py-2 text-sm">{finToday.noTx ? "Batalkan tanda" : "Tidak ada transaksi"}</PendingButton>
