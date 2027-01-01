@@ -7,13 +7,16 @@ import { PageHeader } from "@/components/ui";
 import { WaGroupSlot } from "@/components/wa-group-slot";
 import { getAffiliate, getAffiliateBoard, PRODUCT_LABEL } from "@/lib/affiliate";
 import { rupiah, tanggal } from "@/lib/format";
-import { getAccount, getSettings, isAdmin } from "@/lib/plans";
+import { couponInfo, getAccount, getSettings, isAdmin } from "@/lib/plans";
 import { ChangeCodeForm, LinkPicker, NetworkCalc, PayoutForm, ShareLink, type ShareOption } from "./client";
 import { AffiliateBoard } from "./board";
 import { SEBUTAN_AFFILIATE } from "@/lib/sebutan";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
+import { ShareRef } from "@/components/share-ref";
+import { eventPage, lamaJam } from "@/lib/event-offer";
 import { listCourses } from "@/lib/lms";
+import { getEvents, jam } from "@/lib/schedule";
 import { listArticles } from "@/lib/articles";
 
 export const metadata = { title: "Affiliate" };
@@ -45,6 +48,9 @@ export default async function AffiliatePage() {
     canChange = !error && data?.ref_code_changed === false;
   }
   const [courses, articles] = eligible ? await Promise.all([listCourses(), listArticles().catch(() => [])]) : [[], []];
+  // Acara dengan halaman sendiri (Nyala Lagi) yang paling dekat: paling mudah ditawarkan, jadi ditampilkan sendiri.
+  const offer = eligible ? ((await getEvents()) ?? []).filter((e) => eventPage(e.slug) && Date.parse(e.starts_at) > Date.now() && (e.capacity === null || e.seats < e.capacity)).sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0] : undefined;
+  const other = couponInfo(s).other;
   const h = await headers();
   const origin = process.env.NEXT_PUBLIC_SITE_URL ?? `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
 
@@ -137,6 +143,19 @@ export default async function AffiliatePage() {
               </p>
               {canChange && <ChangeCodeForm current={aff.code} />}
             </section>
+            {offer && (
+              <section className="rounded-2xl bg-gold-soft p-5">
+                <h3 className="font-bold text-heading">Sedang bisa ditawarkan: {offer.title.split(":")[0]}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-ink">Pelatihan online {lamaJam(offer.duration_min)}, {jam(offer.starts_at)}. Teman yang belum punya akun bisa mendaftar dari link ini dan tetap tercatat sebagai ajakan Anda.</p>
+                <ul className="mt-3 space-y-1 text-sm">
+                  {([["Mandiri", offer.price], ["Didampingi", offer.guided_price ?? 0]] as const).filter(([, p]) => p > 0).map(([n, p]) => (
+                    <li key={n} className="flex justify-between gap-3"><span>Paket {n}, {rupiah(p)}</span><b className="text-heading">komisi {rupiah(Math.floor((p * rate) / 100))}</b></li>
+                  ))}
+                </ul>
+                <p className="mt-2 text-xs leading-relaxed text-muted">Kalau teman memakai kode Anda, ia hemat {other}% dan komisi dihitung dari harga sesudah potongan.</p>
+                <ShareRef url={`${origin}${eventPage(offer.slug)}?ref=${aff.code}`} text={`Lagi stuck dan pusing harus mulai dari mana? Ada pelatihan *${offer.title}*. Pakai kode *${aff.code}* biar hemat ${other}%:`} />
+              </section>
+            )}
             <section className="card p-5">
               <h3 className="font-bold text-heading">🔗 Link siap bagikan<Info>Mau promosikan kelas, event, atau artikel tertentu? Pilih di sini. Semua link sudah berisi kode Anda, dan teman bisa melihat isinya dulu tanpa harus login.</Info></h3>
               <LinkPicker options={shareOptions} />

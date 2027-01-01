@@ -5,7 +5,7 @@ import { jam } from "@/lib/schedule";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { TIER_NAME, eventTier } from "@/lib/event-offer";
-import { EventForm, SlotForm, type EventInit } from "./forms";
+import { NextBatchForm, EventForm, SlotForm, type EventInit } from "./forms";
 
 export const metadata = { title: "Admin · Jadwal" };
 
@@ -89,7 +89,7 @@ export default async function AdminJadwal() {
                     <b className="text-heading">{e.title}</b>
                     <span className="block text-xs text-muted">
                       {jam(e.starts_at)} · {e.price ? rupiah(e.price) : "gratis"} · {e.attendees.length}
-                      {e.capacity ? `/${e.capacity}` : ""} peserta{e.regency ? ` · 📍 ${regencyName(e.regency)}` : ""}
+                      {e.capacity ? `/${e.capacity}` : ""} peserta{e.regency || e.meet_link || Date.parse(e.starts_at) < Date.now() ? "" : " · belum ada link Zoom"}{e.regency ? ` · 📍 ${regencyName(e.regency)}` : ""}
                     </span>
                   </span>
                   {e.regency && new Date(e.starts_at) > new Date() && (
@@ -98,7 +98,7 @@ export default async function AdminJadwal() {
                       <button className="btn-ghost py-1.5 text-xs">Kabari kota via WA</button>
                     </form>
                   )}
-                  <form action={adminDeleteEvent} data-confirm="Yakin hapus acara ini?">
+                  <form action={adminDeleteEvent} data-confirm={e.attendees.length ? `Yakin hapus acara ini? ${e.attendees.length} peserta kehilangan tempatnya dan link acaranya.` : "Yakin hapus acara ini?"}>
                     <input type="hidden" name="id" value={e.id} />
                     <button className="btn-ghost py-1.5 text-xs">Hapus</button>
                   </form>
@@ -110,9 +110,17 @@ export default async function AdminJadwal() {
                   </details>
                 )}
                 <details className="mt-1 text-xs text-muted">
-                  <summary className="cursor-pointer">Ubah acara (link Zoom, harga, kursi, rekaman)</summary>
+                  <summary className="cursor-pointer">Ubah acara (tanggal, harga, kursi, link Zoom, rekaman)</summary>
                   <div className="mt-3 text-sm text-ink">
+                    {e.attendees.length > 0 && <p className="mb-3">Peserta ikut pindah kalau tanggalnya diubah. Untuk angkatan baru, pakai Buat jadwal berikutnya.</p>}
                     <EventForm init={e} />
+                  </div>
+                </details>
+                <details className="mt-1 text-xs text-muted">
+                  <summary className="cursor-pointer font-semibold text-brand">Buat jadwal berikutnya dari acara ini</summary>
+                  <div className="mt-3 text-sm text-ink">
+                    <p className="mb-3">Isinya sudah disalin. Cek tanggal dan harganya, isi link Zoom yang baru, lalu simpan. Acara lama dan pesertanya tidak berubah.</p>
+                    <NextBatchForm e={e} />
                   </div>
                 </details>
               </li>

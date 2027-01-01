@@ -12,6 +12,17 @@ Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasa
 - Amalan dan tantangan yang dikerjakan beberapa kali sehari bisa dicentang satu per satu dari Taman.
 - Di Hari ini, tulisan rencana pribadi juga bisa diketuk untuk mencentang.
 
+## 0.90.0 - 2027-01-01
+- Nyala Lagi sekarang kegiatan rutin. Jadwal terdekat tampil di bagian atas halaman Belajar untuk semua member.
+- Harga baru Nyala Lagi: Rp149.000 sampai 20 Januari, lalu Rp199.000. Member Plus dan Pro AI Rp119.000. Didampingi Rp349.000.
+- Bonus peserta: paket Mandiri mendapat EClub Plus 1 bulan sesudah mengisi EClub di 7 hari berbeda setelah pelatihan. Paket Didampingi mendapat EClub Pro AI 1 bulan. Diaktifkan sendiri di halaman Event.
+- Halaman penjualan berisi 10 ilmu yang didapat, bonus tiap paket, dan alasan daftar sekarang.
+- Halaman Affiliate menampilkan Nyala Lagi lengkap dengan link Anda dan besar komisinya. Tombol Bagikan di Event dan Belajar langsung menuju halaman Nyala Lagi.
+- Kartu event menulis harga umum dan harga member berdampingan, supaya tidak tertukar.
+- Admin > Jadwal: tombol Buat jadwal berikutnya menyalin acara lama. Tanggal, harga, kursi, paket, bonus, link Zoom, dan link bahan peserta bisa diatur.
+- Halaman eclub.co.id/nyala-lagi otomatis memakai jadwal terdekat yang masih ada kursinya. Kalau ada beberapa tanggal, pendaftar bisa memilih.
+- SQL 170_jadwal_rutin (pemilik aplikasi).
+
 ## 0.89.0 - 2027-01-01
 - Halaman baru untuk pelatihan pengembangan diri Nyala Lagi: eclub.co.id/nyala-lagi. Pilih paket Mandiri atau Didampingi, lalu bayar.
 - Paket Didampingi langsung mengaktifkan EClub Plus 1 bulan setelah pembayaran diterima. Masa aktif yang masih berjalan disambung.
