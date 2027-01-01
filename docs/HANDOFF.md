@@ -1170,3 +1170,5 @@ Masalahnya: fitur Mimpi jarang dibuka karena terpisah dari kegiatan harian. Jadi
 - **Privasi:** koordinat anggota tidak pernah disimpan, hanya `place` ("Toko Pusat · 20 m") di `ws_time_logs` dan `shop_shifts`.
 - Next SQL = 183.
 - Link Google Maps (v0.105.1): link Bagikan dari HP hanya membawa kode tempat (`0x…:0x…`), tanpa titik. `findPoint` membaca titiknya dari `google.com/maps/embed?pb=!1m3!3m2!1m1!1s<kode>` (tanpa API key, bukan API resmi, jadi bisa berubah). Jangan memakai tengah peta (`APP_INITIALIZATION_STATE`, `staticmap?center`) dari halaman Google Maps: isinya bisa kota lain.
+
+- v0.109.0: pemutar punya layar penuh/semi (`SEMI_PAGES` di lib/pomodoro.ts); daftar lagu di `TRACKS` (disintesis, indeks menentukan bunyi); YouTube lewat pemutar resmi yang harus tetap terlihat (min 200x200).

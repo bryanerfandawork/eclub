@@ -1,11 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { ChevronDown, Square, Volume2 } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { Square, Volume2 } from "lucide-react";
 import { saveCycle, stillWorking, type CycleInput } from "@/app/actions/pomodoro";
+import { askConfirm } from "@/components/confirm";
 import { toast } from "@/components/toast";
-import { MUSICS, registerPlayer, restOf, type Music, type PomodoroStart } from "@/lib/pomodoro";
+import { MusicPicker } from "./picker";
+import { allowedMusic, kindOf, registerPlayer, restOf, SEMI_PAGES, semiAllowed, youtubeEmbed, type Music, type PomodoroStart } from "@/lib/pomodoro";
 import { audioReady, cancelChimes, chime, playMusic, setVolume, silence, unlockAudio } from "@/lib/pomodoro-audio";
 
 type Session = PomodoroStart & {
@@ -47,10 +50,12 @@ async function flush(owner: string) {
 export function PomodoroPlayer({ owner, plus }: { owner: string; plus: boolean }) {
   const [s, setS] = useState<Session | null>(null);
   const [now, setNow] = useState(0);
-  const [open, setOpen] = useState(false);
   const [sound, setSound] = useState(true);
   const cur = useRef<Session | null>(null);
   const router = useRouter();
+  const path = usePathname();
+  const [pickOpen, setPickOpen] = useState(false);
+  const frame = useRef<HTMLIFrameElement>(null);
 
   const put = useCallback((next: Session | null) => {
     cur.current = next;
@@ -76,7 +81,8 @@ export function PomodoroPlayer({ owner, plus }: { owner: string; plus: boolean }
     const x = cur.current;
     if (!x) return;
     put(null);
-    setOpen(false);
+    setPickOpen(false);
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
     silence();
     cancelChimes();
     if (x.phase === "focus") await record(x, Math.min(Date.now(), x.until));
@@ -110,7 +116,7 @@ export function PomodoroPlayer({ owner, plus }: { owner: string; plus: boolean }
   useEffect(() => {
     const saved = read<Session>(KEY);
     if (saved && saved.owner === owner && Date.now() - saved.until < 12 * 3600_000) {
-      put(saved);
+      put({ ...saved, mode: saved.mode ?? "penuh", music: allowedMusic(saved.music, saved.plus) });
       setSound(false);
     } else if (saved) localStorage.removeItem(KEY);
     void flush(owner);
@@ -184,6 +190,22 @@ export function PomodoroPlayer({ owner, plus }: { owner: string; plus: boolean }
     };
   }, [awake]);
 
+  // Lagu YouTube dijeda saat istirahat, dan diputar lagi saat fokus.
+  const phase = s?.phase;
+  useEffect(() => {
+    if (phase) frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func: phase === "focus" ? "playVideo" : "pauseVideo", args: [] }), "*");
+  }, [phase]);
+
+  // Layar penuh menutupi halaman: halaman di belakangnya tidak ikut tergulir.
+  const covered = !!s && (s.mode !== "semi" || !semiAllowed(path));
+  useEffect(() => {
+    if (!covered) return;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [covered]);
+
   if (!s) return null;
   const rest = s.phase !== "focus";
   const resume = () => {
@@ -196,62 +218,94 @@ export function PomodoroPlayer({ owner, plus }: { owner: string; plus: boolean }
     setSound(true);
   };
   const again = () => focus({ ...s, cycle: s.cycle + 1 });
-  const pick = (music: Music) => {
+  const pick = (m: Music) => {
+    const music = allowedMusic(m, s.plus);
+    localStorage.setItem("eclub_pomodoro_music", music);
     put({ ...s, music });
     unlockAudio(s.volume);
     if (s.phase === "focus") playMusic(music);
   };
+  const finish = async () => {
+    // Saat istirahat siklusnya sudah tersimpan, jadi tidak perlu ditanya.
+    if (s.phase === "focus" && !(await askConfirm("Selesai sekarang? Siklus ini belum habis waktunya.", "Ya, selesai", "fokus"))) return;
+    void stop();
+  };
+  const embed = kindOf(s.music) === "youtube" ? youtubeEmbed(s.youtube ?? "") : "";
+  const time = s.phase === "ready" ? "00:00" : mmss(s.until - now);
+  const note = s.phase === "focus" ? "Fokus. Satu hal saja." : s.phase === "break" ? "Istirahat. Berdiri, minum, regangkan badan." : "Istirahat selesai. Siap lanjut?";
 
+  // Satu wadah untuk kedua tampilan, supaya pemutar YouTube tidak dimuat ulang saat berpindah.
   return (
-    <div className="fixed bottom-[172px] left-4 z-50 print:hidden lg:bottom-6 lg:left-[284px]">
-      {open && (
-        <div className="mb-2 w-[min(20rem,calc(100vw-2rem))] animate-rise space-y-3 rounded-3xl border border-line bg-white p-4 shadow-2xl">
-          <div className="flex items-center justify-between gap-2">
-            <p className="font-bold text-heading">🍅 Siklus {s.cycle} · {s.preset}/{restOf(s.preset)}</p>
-            <button type="button" data-no-busy onClick={() => setOpen(false)} aria-label="Tutup"><ChevronDown className="h-5 w-5 text-muted" /></button>
-          </div>
-          <p className={`text-center text-5xl font-extrabold tabular-nums ${rest ? "text-success" : "text-heading"}`}>{s.phase === "ready" ? "00:00" : mmss(s.until - now)}</p>
-          <p className="text-center text-sm text-muted">{s.phase === "focus" ? "Fokus. Satu hal saja." : s.phase === "break" ? "Istirahat. Berdiri, minum, regangkan badan." : "Istirahat selesai. Siap lanjut?"}</p>
-          <label className="block text-xs font-semibold text-muted">
-            Mengerjakan apa
-            <input className="input mt-1" maxLength={120} value={s.label} disabled={!!s.taskId || !!s.planId} onChange={(e) => put({ ...s, label: e.target.value })} />
-          </label>
-          <div className="flex flex-wrap gap-1.5">
-            {MUSICS.filter((m) => !m.plus || s.plus).map((m) => (
-              <button key={m.key} type="button" data-no-busy onClick={() => pick(m.key)} className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${s.music === m.key ? "border-brand bg-brand text-white" : "border-line text-heading"}`}>
-                {m.emoji} {m.label}
-              </button>
-            ))}
-          </div>
-          <label className="flex items-center gap-2">
-            <Volume2 className="h-4 w-4 text-muted" />
-            <span className="sr-only">Volume</span>
-            <input
-              type="range" min={0} max={1} step={0.05} value={s.volume} className="flex-1 accent-brand"
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                localStorage.setItem("eclub_pomodoro_volume", String(v));
-                setVolume(v);
-                put({ ...s, volume: v });
-              }}
-            />
-          </label>
-          <div className="flex gap-2">
-            {rest && <button type="button" data-no-busy onClick={again} className="btn-start flex-1">Mulai siklus {s.cycle + 1}</button>}
-            <button type="button" data-no-busy onClick={() => void stop()} className="btn-ghost flex-1"><Square className="h-4 w-4" /> Akhiri pomodoro</button>
-          </div>
+    <div
+      role={covered ? "dialog" : undefined}
+      aria-label="Pomodoro"
+      className={
+        covered
+          ? `pt-safe pb-safe fixed inset-0 z-[54] flex flex-col items-center overflow-y-auto px-5 text-white print:hidden ${rest ? "bg-gradient-to-b from-emerald-700 to-emerald-950" : "bg-gradient-to-b from-brand to-[#1c0709]"}`
+          : "fixed bottom-[172px] left-4 z-50 flex max-w-[calc(100vw-2rem)] flex-col items-start gap-2 print:hidden lg:bottom-6 lg:left-[284px]"
+      }
+    >
+      {covered && (
+        <div className="mt-auto w-full max-w-md pt-8 text-center">
+          <p className="text-base font-semibold text-white/75">🍅 Siklus {s.cycle} · {s.preset}/{restOf(s.preset)}</p>
+          <p role="timer" className="mt-1 text-[clamp(5rem,30vw,11rem)] leading-none font-extrabold tracking-tight tabular-nums">{time}</p>
+          <p className="mt-2 text-lg text-white/85">{note}</p>
+          <p className="mx-auto mt-3 line-clamp-2 text-2xl font-bold break-words">{s.label}</p>
         </div>
       )}
-      <div className="flex items-center gap-2">
-        <button type="button" data-no-busy onClick={() => setOpen(!open)} aria-expanded={open} className={`flex items-center gap-2 rounded-full px-4 py-2.5 font-bold text-white shadow-lift ${rest ? "bg-success" : "bg-brand"}`}>
-          🍅 <span className="tabular-nums">{s.phase === "ready" ? "Lanjut?" : mmss(s.until - now)}</span>
-          <span className="text-xs font-semibold text-white/80">{s.phase === "break" ? "istirahat" : `ke-${s.cycle}`}</span>
-        </button>
-        {!sound && s.phase === "focus" && s.music !== "none" && (
-          <button type="button" data-no-busy onClick={resume} className="rounded-full border border-line bg-white px-3 py-2 text-xs font-semibold text-heading shadow-lift">🔈 Nyalakan suara</button>
-        )}
-      </div>
+      {embed && <iframe ref={frame} src={embed} title="Pemutar YouTube" allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" className={`shrink-0 rounded-2xl border-0 bg-black ${covered ? "mt-4 h-[200px] w-full max-w-md" : "h-[200px] w-[200px] shadow-lift"}`} />}
+      {!sound && s.phase === "focus" && !["none", "youtube"].includes(kindOf(s.music)) && (
+        <button type="button" data-no-busy onClick={resume} className={`rounded-full bg-white px-4 py-2 text-sm font-semibold text-heading shadow-lift ${covered ? "mt-4" : ""}`}>🔈 Nyalakan suara</button>
+      )}
+      {covered ? (
+        <div className="mb-auto w-full max-w-md space-y-4 pt-6 pb-6">
+          {rest && <button type="button" data-no-busy onClick={again} className="w-full rounded-2xl bg-white py-4 text-lg font-bold text-success">Mulai siklus {s.cycle + 1}</button>}
+          <button type="button" data-no-busy onClick={() => void finish()} className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-white/60 py-3.5 text-lg font-bold"><Square className="h-5 w-5" /> Selesai</button>
+          {s.mode === "semi" && (
+            <div>
+              <p className="mb-2 text-center text-sm text-white/70">Semi fokus: yang ini tetap bisa dibuka</p>
+              <div className="flex flex-wrap justify-center gap-2">
+                {SEMI_PAGES.map((p) => <Link key={p.href} href={p.href} className="rounded-full bg-white/15 px-4 py-2 text-sm font-semibold">{p.emoji} {p.label}</Link>)}
+              </div>
+            </div>
+          )}
+          <div className="flex flex-wrap justify-center gap-2 text-sm font-semibold">
+            <button type="button" data-no-busy aria-expanded={pickOpen} onClick={() => setPickOpen(!pickOpen)} className="rounded-full bg-white/15 px-4 py-2">🎵 Musik</button>
+            {s.plus && <button type="button" data-no-busy onClick={() => put({ ...s, mode: s.mode === "semi" ? "penuh" : "semi" })} className="rounded-full bg-white/15 px-4 py-2">{s.mode === "semi" ? "Jadikan fokus penuh" : "Ubah ke semi fokus"}</button>}
+          </div>
+          {pickOpen && (
+            <div className="space-y-3 rounded-3xl bg-white p-4 text-heading">
+              <MusicPicker music={s.music} plus={s.plus} youtube={s.youtube ?? ""} onMusic={pick} onYoutube={(youtube) => { localStorage.setItem("eclub_pomodoro_youtube", youtube); put({ ...s, youtube }); }} />
+              <label className="flex items-center gap-2">
+                <Volume2 className="h-4 w-4 text-muted" />
+                <span className="sr-only">Volume</span>
+                <input
+                  type="range" min={0} max={1} step={0.05} value={s.volume} className="flex-1 accent-brand"
+                  onChange={(e) => {
+                    const v = Number(e.target.value);
+                    localStorage.setItem("eclub_pomodoro_volume", String(v));
+                    setVolume(v);
+                    put({ ...s, volume: v });
+                  }}
+                />
+              </label>
+              {!s.taskId && !s.planId && (
+                <label className="block text-xs font-semibold text-muted">
+                  Mengerjakan apa? (boleh dikosongkan)
+                  <input className="input mt-1" maxLength={120} value={s.label} onChange={(e) => put({ ...s, label: e.target.value })} />
+                </label>
+              )}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className={`flex items-center gap-3 rounded-3xl py-2 pr-2 pl-5 text-white shadow-lift ${rest ? "bg-success" : "bg-brand"}`}>
+          <span role="timer" className="text-3xl font-extrabold tabular-nums">{time}</span>
+          <span className="text-xs leading-tight font-semibold text-white/80">{s.phase === "break" ? "istirahat" : `siklus ${s.cycle}`}</span>
+          {rest && <button type="button" data-no-busy onClick={again} className="rounded-2xl bg-white px-3 py-2 text-sm font-bold text-success">Lanjut</button>}
+          <button type="button" data-no-busy onClick={() => void finish()} className="rounded-2xl bg-white/20 px-3 py-2 text-sm font-bold">Selesai</button>
+        </div>
+      )}
     </div>
   );
 }
-

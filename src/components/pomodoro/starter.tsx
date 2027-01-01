@@ -9,7 +9,8 @@ import { askConfirm } from "@/components/confirm";
 import { Info } from "@/components/info";
 import { toast } from "@/components/toast";
 import { passGeo } from "@/lib/geo-client";
-import { MUSICS, PRESETS, startPomodoro, type Music, type Preset } from "@/lib/pomodoro";
+import { allowedMusic, kindOf, PRESETS, startPomodoro, youtubeEmbed, type Mode, type Music, type Preset } from "@/lib/pomodoro";
+import { MusicPicker } from "./picker";
 import { unlockAudio } from "@/lib/pomodoro-audio";
 
 /** Pilih irama dan musik, lalu mulai. Untuk tugas: timer kerjanya ikut dinyalakan. */
@@ -31,24 +32,30 @@ export function PomodoroStarter({ taskId = null, workspaceId = "", planId = null
 }) {
   const [preset, setPreset] = useState<Preset>(25);
   const [music, setMusic] = useState<Music>("rain");
+  const [mode, setMode] = useState<Mode>("penuh");
+  const [youtube, setYoutube] = useState("");
   const [what, setWhat] = useState(label);
   const [busy, start] = useTransition();
 
   useEffect(() => {
     const p = Number(localStorage.getItem("eclub_pomodoro_preset"));
-    const m = localStorage.getItem("eclub_pomodoro_music") as Music | null;
     if (p === 50 && plus) setPreset(50);
-    const found = MUSICS.find((x) => x.key === m);
-    if (found && (plus || !found.plus)) setMusic(found.key);
-    else if (plus) setMusic("lofi");
+    setMusic(allowedMusic(localStorage.getItem("eclub_pomodoro_music") ?? (plus ? "lofi:all" : "rain"), plus));
+    setMode(plus && localStorage.getItem("eclub_pomodoro_mode") === "semi" ? "semi" : "penuh");
+    setYoutube(localStorage.getItem("eclub_pomodoro_youtube") ?? "");
   }, [plus]);
 
   const go = async () => {
+    if (kindOf(music) === "youtube" && !youtubeEmbed(youtube)) return toast("Tempel link YouTube dulu, atau pilih musik lain.", "error");
+    // Layar penuh sungguhan (bilah HP ikut hilang) juga harus dari ketukan ini. iPhone tidak mendukung.
+    if (mode === "penuh") void document.documentElement.requestFullscreen?.().catch(() => {});
     // Suara harus dinyalakan langsung dari ketukan ini, sebelum menunggu server.
     unlockAudio(Number(localStorage.getItem("eclub_pomodoro_volume") ?? 0.6));
     if (later && !(await askConfirm(`Ini pekerjaan untuk ${later}. Kerjakan hari ini?`, "Ya, kerjakan hari ini", "info"))) return;
     localStorage.setItem("eclub_pomodoro_preset", String(preset));
     localStorage.setItem("eclub_pomodoro_music", music);
+    localStorage.setItem("eclub_pomodoro_mode", mode);
+    localStorage.setItem("eclub_pomodoro_youtube", youtube);
     start(async () => {
       if (taskId && !(await stillWorking(taskId, false))) {
         if (workspaceId && !(await passGeo("ws", workspaceId))) return;
@@ -58,7 +65,7 @@ export function PomodoroStarter({ taskId = null, workspaceId = "", planId = null
         await taskTimer(f);
         if (!(await stillWorking(taskId, false))) return toast("Timer tugas ini belum bisa dinyalakan.", "error");
       }
-      startPomodoro({ taskId, planId, shift, label: what.trim() || "Fokus", preset, music });
+      startPomodoro({ taskId, planId, shift, label: what.trim() || "Fokus", preset, music, mode, youtube });
       onStart?.();
     });
   };
@@ -68,7 +75,7 @@ export function PomodoroStarter({ taskId = null, workspaceId = "", planId = null
     <div className="space-y-3">
       {!taskId && !planId && (
         <label className="block text-xs font-semibold text-muted">
-          Mengerjakan apa?
+          Mengerjakan apa? <span className="font-normal">(boleh dikosongkan)</span>
           <input className="input mt-1" maxLength={120} value={what} onChange={(e) => setWhat(e.target.value)} placeholder="mis. packing pesanan" />
         </label>
       )}
@@ -81,13 +88,13 @@ export function PomodoroStarter({ taskId = null, workspaceId = "", planId = null
           ),
         )}
       </div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Musik">
-        {MUSICS.map((m) =>
-          m.plus && !plus ? (
-            <Link key={m.key} href="/fitur-plus" className={`${chip(false)} opacity-70`}>🔒 {m.label}</Link>
-          ) : (
-            <button key={m.key} type="button" data-no-busy aria-pressed={music === m.key} onClick={() => setMusic(m.key)} className={chip(music === m.key)}>{m.emoji} {m.label}</button>
-          ),
+      <MusicPicker music={music} plus={plus} youtube={youtube} onMusic={setMusic} onYoutube={setYoutube} />
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Mode fokus">
+        <button type="button" data-no-busy aria-pressed={mode === "penuh"} onClick={() => setMode("penuh")} className={chip(mode === "penuh")}>Fokus penuh: hanya timer</button>
+        {plus ? (
+          <button type="button" data-no-busy aria-pressed={mode === "semi"} onClick={() => setMode("semi")} className={chip(mode === "semi")}>Semi: menu kerja bisa dibuka</button>
+        ) : (
+          <Link href="/fitur-plus" className={`${chip(false)} opacity-70`}>🔒 Semi fokus Plus</Link>
         )}
       </div>
       <button type="button" data-no-busy disabled={busy} onClick={() => void go()} className="btn-start w-full py-3">
@@ -100,6 +107,7 @@ export function PomodoroStarter({ taskId = null, workspaceId = "", planId = null
       <p>Fokus penuh pada satu hal, lalu istirahat sebentar: 25 menit kerja 5 menit istirahat, atau 50 kerja 10 istirahat.</p>
       <p className="mt-2">Bunyi naik artinya mulai kerja. Bunyi turun artinya istirahat, dan musik berhenti. Siklus berikutnya baru jalan setelah Anda menekan Mulai.</p>
       <p className="mt-2">Setiap siklus tercatat: ke berapa, mengerjakan apa, jam berapa. Saat shift, ikut masuk rincian shift. Pada tugas, timer kerja ikut menyala, dan istirahat pendek tetap dihitung jam kerja.</p>
+      <p className="mt-2">Saat berjalan, layar berubah jadi timer besar. Selesai ditanya dulu. HP tidak benar-benar terkunci: telepon dan aplikasi lain tetap bisa dibuka.</p>
       <p className="mt-2">Biarkan aplikasi terbuka supaya bunyinya terdengar, dan pastikan HP tidak dalam mode senyap.</p>
     </Info>
   );
