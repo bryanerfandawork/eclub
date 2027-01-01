@@ -161,7 +161,7 @@ All accounts below belong to Ridha (GitHub account `bryanerfandawork`). The old 
 
 After changing env variables, **Redeploy** in Vercel.
 
-**Prices and business rules (21 Nov 2026, editable in Admin > Pengaturan):** Plus Rp79.000/month or Rp690.000/year; Laporan Lengkap DISC Rp49.000 (included in Plus); mentoring 1-on-1 Rp399.000 (Plus Rp299.000); affiliate commission 20% of product price, coupon discount 10%, commission hold 7 days, referral window 12 months, payout in multiples of Rp100.000. Free plan limits live in `plan_features` (Admin > Pengaturan).
+**Prices and business rules (21 Nov 2026, editable in Admin > Pengaturan):** Plus Rp79.000/month or Rp690.000/year; Laporan Lengkap DISC Rp49.000 (included in Plus); mentoring 1-on-1 Rp750.000, intro Rp499.000 through 31 Jan 2027, Plus and Pro AI Rp399.000 (since v0.94.0, editable in Admin > Mentoring & Event); affiliate commission 20% of product price, coupon discount 10%, commission hold 7 days, referral window 12 months, payout in multiples of Rp100.000. Free plan limits live in `plan_features` (Admin > Pengaturan).
 
 **People and contacts:** super admin is Ridha's own account (role set in `profiles`). Business email and admin WhatsApp are stored in `app_settings` / known to Ridha; they are intentionally not written in this public repo.
 
@@ -989,7 +989,9 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Kabar yang meminta tindakan = `resolved_at` (hilang). Kabar biasa = `read_at` setelah 1 hari (tetap di daftar).
 - **Kabar baru yang meminta tindakan: tambahkan syarat beresnya di `notif_check_task` (tugas) atau `notif_sync` (lainnya). Kabar biasa: tambahkan awal judulnya ke daftar "Kabar biasa" di `notif_sync`.**
 - `notifications_no_double` menggabungkan kabar belum dibaca yang judul dan alamatnya sama. Jadi nama barangnya wajib ada di judul bila bisa ada dua sekaligus (contoh: "Hari ini jatuh tempo: <nama>").
-- Next SQL = 172.
+- SQL 171 sudah dijalankan Ridha (1 Jan 2027). Hasilnya dipakai untuk SQL 172_kabar_satu_per_hal (v0.92.1): `notif_sync` versi lengkap terbaru ada di 172, ubah dari sana.
+- **Pengingat bertahap untuk satu hal wajib punya kunci di bagian "Pengingat bertahap" `notif_sync`**, supaya hanya yang terbaru menyala. Kabar terbaru yang belum dibereskan tidak boleh padam karena umur (Ridha, 1 Jan 2027); batas waktu hanya untuk kabar biasa dan shift yang sudah lewat. Next SQL = 173.
+- Dibuka = padam hari itu, lalu menyala lagi besoknya kalau urusannya belum selesai (Ridha, 1 Jan 2027). Daftar judulnya ada di awal `notif_sync`; kabar baru yang meminta tindakan wajib masuk ke daftar itu DAN punya syarat beres, kalau tidak ia menyala terus setiap hari. Hanya menyala di lonceng, tanpa push.
 
 ## Desain nota (29 Des 2026, v0.70.0, tanpa SQL)
 - Semua pilihan di `shops.pos` (tipe `NotaStyle`, `lib/shift.ts`), diubah lewat `savePosSettings` yang hanya mengganti isian yang dikirim. Form: `kasir/pengaturan/nota.tsx`.
@@ -1074,9 +1076,15 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Isi pelatihan (arahan Bryan, 1 Jan 2027): sekitar 80% fakta, data, dan cara orang nyala lagi; EClub hanya alat kecil (5 menit). Angka di halaman berasal dari sumber yang ditautkan, buka lagi sumbernya sebelum mengubah.
 - Harga yang ditagih hanya dari `register_event(p_event, p_tier)`: harga awal (`early_price` sampai `early_until`), harga normal, harga Plus, atau `guided_price`. `offerNow()` hanya untuk tampilan.
 - Bonus (SQL 170, menggantikan Plus otomatis dari SQL 168): `events.bonus_solo` / `bonus_guided` / `bonus_days`, diatur di Admin > Jadwal. Saat lunas, `orders_fulfill_items` mencatat baris `event_bonuses`. Member mengaktifkan sendiri lewat `claim_event_bonus` (kartu `EventBonusCard` di `/event` dan `/today`), masa aktif dihitung `_plan_after`. Hari aktif = `_filled_days` sejak hari acara, sama dengan hitungan Trial. Nilai bonus di halaman = harga sesudah kupon umum, jangan memakai harga coret.
-- `ILMU` di `/nyala-lagi` = yang benar-benar ada di slide, lembar kerja, dan Kartu Saku. Tiga bahan bonus (`BAHAN`) dan lembar kerja dibagikan lewat `events.materials_url`, hanya terlihat peserta.
+- `ILMU` di `/nyala-lagi` = yang benar-benar ada di slide, lembar kerja, dan Kartu Saku. Tujuh bahan bonus (`BAHAN`) berasal dari `digital_items`.
+- Bahan siap pakai (v0.93.0, SQL 173): `digital_items` dijual satuan di `/bahan` (`buy_digital`, produk pesanan `bahan`, pemicu `orders_fulfill_digital`). Peserta acara dengan `event_slug` yang sama mendapatnya sejak hari acara. File di bucket tertutup `bahan`, diunduh lewat `/api/bahan/[id]`, diunggah di Admin > Mentoring & Event. Repo ini publik, jangan menaruh filenya di sini. Nilai bonus dan kelipatan (`kelipatan()`) hanya tampil bila semua bahannya sedang dijual.
+- Mentoring harian (v0.94.0, SQL 174): satu baris `mentoring_schedule` (jam, harga, harga perkenalan, link meeting). Slot dibuat oleh `_mentoring_fill()` setiap kali daftarnya dibuka, jadi tidak ada tugas terjadwal. `_slot_taken` memeriksa waktu yang bertumpuk di semua slot. Hari libur di `mentoring_off_days`.
+- Sesi yang sudah dimiliki ada di `mentoring_credits`: bonus Didampingi (`events.guided_mentoring`, berlaku dari hari acara sampai 30 hari sesudahnya), sesi yang dibatalkan admin, atau pembayaran yang terlambat (tanpa batas waktu). `book_mentoring` memakainya otomatis. Kartunya di Hari ini, Event, dan Mentoring. Pengingat lewat cron harian memakai `mentoring_credits_due()`.
+- Badge Hemat di Didampingi = harga Mandiri + semua bonus + mentoring, dikurangi harga Didampingi. Semuanya dari harga yang sedang berlaku, jangan menulis angkanya langsung.
+- Profil Bryan di halaman ini (keputusan 1 Jan 2027): Life and Entrepreneur Coach, tanpa Mien R. Uno Foundation, dan tanpa tahun. Sertifikasi dari berkas yang ia kirim. Sertifikat BNSP tidak ditampilkan (permintaannya).
+- Sesudah SQL 174 jangan menjalankan ulang SQL 013, 168, atau 170. Next SQL = 175.
 - Affiliate: komisi event lewat `affiliate_on_paid` (semua produk selain kredit AI). `/affiliate` menampilkan acara ber-halaman yang terdekat, `ShareEarn` mengarah ke `eventPage(slug)`.
 - Jangan menjalankan ulang SQL 013 atau 168 sesudah 170.
 - `/lengkapi?next=` sekarang diterima. Pembeli event tidak ditanya izin notifikasi selama 30 menit (`eclub_push_skip`).
 - Link Zoom, harga, kursi, dan rekaman diubah di Admin > Jadwal > Ubah acara.
-- Kegiatan rutin (v0.90.0, SQL 170): satu `slug` boleh punya banyak jadwal. Angkatan baru dibuat lewat Admin > Jadwal > Buat jadwal berikutnya. `getEventOffers()` + `pickOffer()` memilih jadwal terdekat yang masih ada kursi, `/nyala-lagi/daftar?jadwal=<id>` memilih tanggal. Kartu besar di `/learn` memakai aturan yang sama. Jangan menjalankan ulang SQL 168 sesudah 170. Next SQL = 171.
+- Kegiatan rutin (v0.90.0, SQL 170): satu `slug` boleh punya banyak jadwal. Angkatan baru dibuat lewat Admin > Jadwal > Buat jadwal berikutnya. `getEventOffers()` + `pickOffer()` memilih jadwal terdekat yang masih ada kursi, `/nyala-lagi/daftar?jadwal=<id>` memilih tanggal. Kartu besar di `/learn` memakai aturan yang sama. Jangan menjalankan ulang SQL 168 sesudah 170.

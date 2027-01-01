@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { CalendarClock, Crown, Video } from "lucide-react";
+import { MentoringCreditCard } from "@/components/mentoring-credit";
 import { PageHeader } from "@/components/ui";
-import { rupiah } from "@/lib/format";
+import { rupiah, tanggal } from "@/lib/format";
 import { getAccount } from "@/lib/plans";
 import { getMentoring, hari, jam, type Slot } from "@/lib/schedule";
 import { SlotPicker } from "./client";
@@ -17,17 +18,23 @@ export default async function MentoringPage() {
   for (const s of data.slots) byDay.set(hari(s.starts_at), [...(byDay.get(hari(s.starts_at)) ?? []), s]);
   const days = [...byDay.entries()].map(([day, slots]) => ({
     day,
-    label: new Date(day + "T00:00:00").toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short" }),
+    label: new Date(day + "T00:00:00+07:00").toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Jakarta" }),
     slots: slots.map((s) => ({
       id: s.id,
       topic: s.topic,
       duration: s.duration_min,
-      price: plus ? s.plus_price : s.price,
+      price: s.owned ? 0 : plus ? s.plus_price : s.price,
+      list: s.owned ? 0 : (s.list_price ?? s.price),
+      owned: !!s.owned,
       time: new Date(s.starts_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }),
     })),
   }));
   const minNormal = Math.min(...data.slots.map((s) => s.price));
   const minPlus = Math.min(...data.slots.map((s) => s.plus_price));
+  const now = plus ? minPlus : minNormal;
+  const list = data.slots.find((s) => (plus ? s.plus_price : s.price) === now)?.list_price ?? now;
+  const credits = data.credits ?? [];
+  const today = hari(new Date().toISOString());
 
   return (
     <>
@@ -67,6 +74,7 @@ export default async function MentoringPage() {
               </ul>
             </section>
           )}
+          {credits.map((c, i) => <MentoringCreditCard key={i} c={c} today={today} link={false} />)}
           <section className="card p-5">
             <h2 className="flex items-center gap-2 font-bold text-heading">
               <CalendarClock className="h-5 w-5 text-brand" /> Pilih jadwal
@@ -84,7 +92,7 @@ export default async function MentoringPage() {
           <section className="rounded-2xl bg-brand p-6 text-white shadow-lift">
             <p className="text-xs font-semibold text-gold">Yang Anda dapat</p>
             <ul className="mt-3 space-y-2 text-sm text-white/85">
-              <li>✓ Sesi video call privat 45–60 menit</li>
+              <li>✓ Sesi video call privat</li>
               <li>✓ Dibahas sesuai posisi Anda di peta SEF</li>
               <li>✓ 3 langkah aksi tertulis setelah sesi</li>
               <li>✓ Pengingat jadwal lewat WhatsApp</li>
@@ -92,9 +100,10 @@ export default async function MentoringPage() {
             {data.slots.length > 0 && (
               <div className="mt-5 border-t border-white/15 pt-4 text-sm">
                 <p>
-                  Mulai <b className="text-lg">{rupiah(plus ? minPlus : minNormal)}</b> per sesi
+                  {list > now && <span className="mr-2 text-white/65 line-through">{rupiah(list)}</span>}<b className="text-lg">{now > 0 ? rupiah(now) : "Gratis"}</b> per sesi
                 </p>
-                {!plus && minPlus < minNormal && <p className="mt-1 text-white/70">Member Plus mulai {minPlus > 0 ? rupiah(minPlus) : "gratis"}.</p>}
+                {data.intro_until && <p className="mt-1 text-white/85">Harga perkenalan{plus ? " untuk umum" : ""} sampai {tanggal(hari(new Date(Date.parse(data.intro_until) - 1000).toISOString()))}. Sesudah itu {rupiah(Math.max(...data.slots.map((s) => s.list_price ?? s.price)))}.</p>}
+                {!plus && minPlus < minNormal && <p className="mt-1 text-white/70">Member Plus dan Pro AI {minPlus > 0 ? rupiah(minPlus) : "gratis"}.</p>}
               </div>
             )}
           </section>

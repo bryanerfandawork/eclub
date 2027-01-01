@@ -2,7 +2,10 @@ import "server-only";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 
-export type Slot = { id: string; mentor: string; topic: string; starts_at: string; duration_min: number; price: number; plus_price: number };
+export type Slot = { id: string; mentor: string; topic: string; starts_at: string; duration_min: number; price: number; plus_price: number; list_price?: number; /** Member punya sesi yang bisa dipakai di jadwal ini (SQL 174). */ owned?: boolean };
+/** Sesi yang belum dipakai. until kosong = tanpa batas. */
+export type MentoringCredit = { title: string | null; from: string | null; until?: string | null };
+export type Mentoring = { slots: Slot[]; mine: MyBooking[]; intro_until?: string | null; credits?: MentoringCredit[] };
 export type MyBooking = Slot & { status: string; goal: string | null; order_id: string | null; order_status: string | null; meet_link: string | null };
 export type EventItem = {
   id: string; title: string; description: string | null; speaker: string | null; starts_at: string; duration_min: number;
@@ -16,19 +19,24 @@ const at = (days: number, hour: number) => {
   return d.toISOString();
 };
 
-export async function getMentoring(): Promise<{ slots: Slot[]; mine: MyBooking[] } | null> {
+export async function getMentoring(): Promise<Mentoring | null> {
   if (isDemoMode)
     return {
-      slots: [
-        { id: "s1", mentor: "Bryan", topic: "Mentoring bisnis 1-on-1", starts_at: at(2, 10), duration_min: 60, price: 299000, plus_price: 199000 },
-        { id: "s2", mentor: "Bryan", topic: "Mentoring bisnis 1-on-1", starts_at: at(2, 14), duration_min: 60, price: 299000, plus_price: 199000 },
-        { id: "s3", mentor: "Bryan", topic: "Review keuangan usaha", starts_at: at(4, 19), duration_min: 45, price: 249000, plus_price: 149000 },
-      ],
+      slots: [1, 2, 3, 4, 5, 6, 7].flatMap((d) => [13, 14, 20, 21].map((h) => ({ id: `s${d}-${h}`, mentor: "Bryan Erfanda Putra", topic: "Mentoring 1-on-1", starts_at: at(d, h), duration_min: 60, price: 499000, plus_price: 399000, list_price: 750000, owned: d > 5 }))),
+      credits: [{ title: "Nyala Lagi: Dari Stuck dan Pusing, Jadi Tahu Mulai dari Mana", from: at(6, 9).slice(0, 10), until: at(36, 9).slice(0, 10) }],
+      intro_until: "2027-01-31T17:00:00Z",
       mine: [],
     };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("mentoring_overview");
-  return error ? null : (data as { slots: Slot[]; mine: MyBooking[] });
+  return error ? null : (data as Mentoring);
+}
+
+/** Kartu pengingat di Hari ini dan Event. */
+export async function getMyMentoringCredits(): Promise<MentoringCredit[]> {
+  if (isDemoMode) return [{ title: "Nyala Lagi: Dari Stuck dan Pusing, Jadi Tahu Mulai dari Mana", from: at(-3, 9).slice(0, 10), until: at(27, 9).slice(0, 10) }];
+  const { data, error } = await (await createClient()).rpc("my_mentoring_credits");
+  return error ? [] : ((data as MentoringCredit[]) ?? []);
 }
 
 export async function getEvents(): Promise<EventItem[] | null> {

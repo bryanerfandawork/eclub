@@ -154,6 +154,7 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "8 Wheel Entrepreneur", tier: "Plus" },
       { name: "Personal SWOT & Tes potensi" },
       { name: "Kelas berjenjang & sertifikat" },
+      { name: "Perintah AI, balasan WA & ide konten siap pakai" },
     ],
   },
   {

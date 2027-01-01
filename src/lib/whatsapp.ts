@@ -199,6 +199,21 @@ export async function notifyScheduleConfirmed(kind: "mentoring" | "event", refId
   }
 }
 
+/** Sesi mentoring dibatalkan admin: member memilih jam baru tanpa membayar lagi. */
+export async function notifyMentoringMoved(slotId: string, userId: string) {
+  try {
+    const admin = createAdminClient();
+    if (!admin) return;
+    const [{ data: slot }, { data: p }] = await Promise.all([
+      admin.from("mentoring_slots").select("starts_at").eq("id", slotId).maybeSingle(),
+      admin.from("profiles").select("full_name, whatsapp").eq("id", userId).maybeSingle(),
+    ]);
+    if (slot && p?.whatsapp) await sendWa(p.whatsapp, `${sapa("Halo", p.full_name)}, mohon maaf, sesi mentoring ${wib(slot.starts_at)} perlu dipindah.\n\nSesi Anda tidak hangus. Pilih jam baru tanpa membayar lagi: ${SITE()}/mentoring`);
+  } catch (e) {
+    console.error("notifyMentoringMoved", e);
+  }
+}
+
 /** Setelah pesanan mentoring/event lunas. */
 export async function notifyItemPaid(orderId: string) {
   try {

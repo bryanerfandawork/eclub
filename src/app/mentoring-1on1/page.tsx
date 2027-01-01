@@ -8,7 +8,7 @@ import { rupiah } from "@/lib/format";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Mentoring 1-on-1 EClub", description: "Bawa satu masalah usaha, pulang dengan langkah konkret bersama mentor EClub." };
 
-type S = { id: string; mentor: string; topic: string; starts_at: string; duration_min: number; price: number; plus_price: number };
+type S = { id: string; mentor: string; topic: string; starts_at: string; duration_min: number; price: number; plus_price: number; list_price?: number };
 const tgl = (iso: string) => new Date(iso).toLocaleString("id-ID", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
 
 export default async function PublicMentoring() {
@@ -16,7 +16,9 @@ export default async function PublicMentoring() {
   if (isDemoMode) slots = (await getMentoring())?.slots ?? [];
   else {
     const admin = createAdminClient();
-    const { data } = admin ? await admin.from("mentoring_slots").select("id, mentor, topic, starts_at, duration_min, price, plus_price").gt("starts_at", new Date().toISOString()).order("starts_at").limit(6) : { data: [] };
+    // SQL 174: jadwal harian, tanpa jam yang sudah dipesan atau ditutup. Sebelum SQL itu jalan, baca tabelnya langsung.
+    const res = admin ? await admin.rpc("public_mentoring", { p_limit: 8 }) : null;
+    const { data } = res && !res.error ? res : admin ? await admin.from("mentoring_slots").select("id, mentor, topic, starts_at, duration_min, price, plus_price").gt("starts_at", new Date().toISOString()).order("starts_at").limit(6) : { data: [] };
     slots = (data ?? []) as S[];
   }
   return (
@@ -51,6 +53,7 @@ export default async function PublicMentoring() {
                     </span>
                   </span>
                   <span className="text-right text-xs">
+                    {(s.list_price ?? 0) > s.price && s.price > 0 && <span className="block text-muted line-through">{rupiah(s.list_price!)}</span>}
                     <b className="block text-heading">{s.price ? rupiah(s.price) : "Gratis"}</b>
                     {s.price > 0 && <span className="text-muted">Plus {s.plus_price ? rupiah(s.plus_price) : "gratis"}</span>}
                   </span>

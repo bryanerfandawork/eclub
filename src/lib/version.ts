@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.92.0";
+export const APP_VERSION = "0.94.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,40 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.94.0",
+    date: "2027-01-01",
+    title: "Mentoring terbuka setiap hari",
+    points: [
+      "Mentoring 1-on-1 terbuka setiap hari pukul 13.00, 14.00, 20.00, dan 21.00 WIB, selalu untuk 14 hari ke depan. Satu jam hanya untuk satu orang.",
+      "Harga mentoring Rp750.000, harga perkenalan Rp499.000 sampai 31 Januari 2027. Member Plus dan Pro AI Rp399.000.",
+      "Paket Didampingi Nyala Lagi sekarang berisi 1 sesi mentoring dengan Bryan, khusus 10 orang. Jadwalnya dipilih dari akun, paling lambat 30 hari sesudah pelatihan, dan ada pengingatnya.",
+      "Halaman Nyala Lagi menampilkan berapa yang dihemat di paket Didampingi, dihitung otomatis dari harga yang sedang berlaku.",
+      "Admin > Mentoring & Event: atur jam, harga, dan link meeting sekali saja. Tutup satu hari atau satu jam, atau minta peserta memilih jam lain. Butuh SQL 174.",
+    ],
+  },
+  {
+    version: "0.93.0",
+    date: "2027-01-01",
+    title: "Bahan siap pakai dan bonus Nyala Lagi",
+    points: [
+      "Nyala Lagi sekarang punya tujuh bahan bonus: 100 perintah AI, 50 balasan WhatsApp, 90 ide konten, kalkulator harga jual, lembar corong pemasaran, lembar kerja, dan kartu saku 10 ilmu.",
+      "Halaman baru Bahan siap pakai (menu Belajar): semua bahan itu bisa dibeli satuan dan diunduh kapan saja. Harganya sama untuk Gratis, Plus, dan Pro AI.",
+      "Nilai bonus dan kelipatannya di halaman Nyala Lagi dihitung otomatis dari harga yang sedang berlaku.",
+      "Admin > Mentoring & Event: unggah semua file bahan sekaligus dan ubah harganya. Butuh SQL 173.",
+    ],
+  },
+  {
+    version: "0.92.1",
+    date: "2027-01-01",
+    title: "Satu hal, satu pengingat menyala",
+    points: [
+      "Pengingat bertahap untuk satu hal (3 hari lagi, besok, hari ini, lewat) hanya menyala satu, yaitu yang terbaru.",
+      "Pengingat tagihan usaha, gaji, dan langganan padam setelah dibayar atau diperpanjang.",
+      "Kabar terbaru yang belum dibereskan tetap menyala sampai dikerjakan, dibalas, atau dibuka. Tugas baru padam setelah mulai dikerjakan.",
+      "Kabar yang sudah dibuka tapi pekerjaannya belum selesai menyala lagi besoknya, sekali sehari, tanpa bunyi di HP. Yang digeser tidak muncul lagi.",
+    ],
+  },
   {
     version: "0.92.0",
     date: "2027-01-01",

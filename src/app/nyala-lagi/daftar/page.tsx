@@ -69,7 +69,8 @@ export default async function DaftarPage({ searchParams }: { searchParams: Promi
           </p>
           <TierForm key={e.id} id={e.id} initial={tier === "guided" && (o.guidedFull || !e.guided_price) ? "solo" : tier} solo={plus ? e.plus_price : o.price} guided={o.guidedFull ? null : e.guided_price} plus={plus} full={o.price} bonus={{
             solo: e.bonus_solo ? `Bonus ${BONUS_NAME[e.bonus_solo]}${e.bonus_days ? `, terbuka sesudah Anda mengisi EClub di ${e.bonus_days} hari berbeda setelah pelatihan` : ""}.${plus ? " Masa aktif Anda ditambah." : ""}` : "",
-            guided: e.bonus_guided ? `Bonus ${BONUS_NAME[e.bonus_guided]}, bisa langsung diaktifkan.${plus ? " Sisa masa aktif Anda tidak hangus." : ""}` : "",
+            guided: e.bonus_guided ? `Bonus ${BONUS_NAME[e.bonus_guided]}, ${e.bonus_guided === "plus" && e.bonus_days ? `terbuka sesudah Anda mengisi EClub di ${e.bonus_days} hari berbeda setelah pelatihan` : "bisa langsung diaktifkan"}.${plus ? " Sisa masa aktif Anda tidak hangus." : ""}` : "",
+            mentoring: !!e.guided_mentoring,
           }} />
         </>
       )}
