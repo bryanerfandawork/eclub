@@ -35,6 +35,7 @@ export async function getEvents(): Promise<EventItem[] | null> {
   if (isDemoMode)
     return [
       { id: "e1", title: "Menemukan Spark: kenapa usaha terasa jalan di tempat", description: "Webinar 90 menit tentang menemukan kembali cita-cita sebagai bahan bakar usaha, plus sesi tanya jawab.", speaker: "Bryan", starts_at: at(6, 19), duration_min: 90, price: 49000, plus_price: 0, capacity: 100, seats: 37, registered: false, meet_link: null, recording_url: null },
+      { id: "demo", slug: "nyala-lagi", title: "Nyala Lagi: Dari Stuck dan Pusing, Jadi Tahu Mulai dari Mana", description: "Pelatihan pengembangan diri untuk Anda yang merasa stuck.", speaker: "Bryan Erfanda Putra", starts_at: at(29, 9), duration_min: 150, price: 99000, plus_price: 49000, capacity: 100, seats: 0, registered: false, meet_link: null, recording_url: null },
     ];
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("events_overview");

@@ -8,22 +8,31 @@ const DEMO: EventOffer = {
   price: 149000, plus_price: 49000, early_price: 99000, early_until: "2027-01-20T17:00:00Z", guided_price: 249000, guided_capacity: 30, capacity: 100, seats: 0, guided_seats: 0,
 };
 
-/** Data event untuk halaman publik: hanya kolom yang aman (tanpa link Zoom / rekaman). null = belum ada atau SQL 168 belum dijalankan. */
-export async function getEventOffer(slug: string): Promise<EventOffer | null> {
-  if (isDemoMode) return DEMO;
+/**
+ * Jadwal yang akan datang untuk satu halaman acara, yang terdekat lebih dulu. Hanya kolom yang aman (tanpa link Zoom / rekaman).
+ * Kosong = belum ada jadwal baru. Angkatan baru cukup dibuat di Admin > Jadwal dengan slug yang sama.
+ */
+export async function getEventOffers(slug: string): Promise<EventOffer[]> {
+  if (isDemoMode) return [DEMO, { ...DEMO, id: "demo2", starts_at: "2027-02-27T02:00:00Z", early_until: "2027-02-17T17:00:00Z" }];
   const admin = createAdminClient();
-  if (!admin) return null;
+  if (!admin) return [];
   const { data } = await admin
     .from("events")
     .select("id, title, starts_at, duration_min, price, plus_price, early_price, early_until, guided_price, guided_capacity, capacity")
     .eq("slug", slug)
     .eq("published", true)
-    .maybeSingle();
-  if (!data) return null;
-  const count = (tier?: string) => {
-    const q = admin.from("event_registrations").select("user_id", { count: "exact", head: true }).eq("event_id", data.id).eq("status", "confirmed");
-    return tier ? q.eq("tier", tier) : q;
-  };
-  const [all, guided] = await Promise.all([count(), count("guided")]);
-  return { ...(data as Omit<EventOffer, "seats" | "guided_seats">), seats: all.count ?? 0, guided_seats: guided.count ?? 0 };
+    .gt("starts_at", new Date(Date.now() - 86_400_000).toISOString())
+    .order("starts_at")
+    .limit(6);
+  const rows = ((data ?? []) as Omit<EventOffer, "seats" | "guided_seats">[]).filter((e) => Date.parse(e.starts_at) + e.duration_min * 60_000 > Date.now());
+  return Promise.all(
+    rows.map(async (e) => {
+      const count = (tier?: string) => {
+        const q = admin.from("event_registrations").select("user_id", { count: "exact", head: true }).eq("event_id", e.id).eq("status", "confirmed");
+        return tier ? q.eq("tier", tier) : q;
+      };
+      const [all, guided] = await Promise.all([count(), count("guided")]);
+      return { ...e, seats: all.count ?? 0, guided_seats: guided.count ?? 0 };
+    }),
+  );
 }

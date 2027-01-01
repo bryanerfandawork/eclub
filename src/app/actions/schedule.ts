@@ -7,7 +7,7 @@ import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { emailOrder } from "@/lib/email";
 import { notifyEventCity, notifyOrderCreated, notifyScheduleConfirmed } from "@/lib/whatsapp";
-import { eventTier } from "@/lib/event-offer";
+import { EVENT_PAGES, eventTier } from "@/lib/event-offer";
 import type { FormState } from "./auth";
 
 const DEMO = { error: "Mode demo: pemesanan belum aktif." };
@@ -109,12 +109,16 @@ export async function adminSaveEvent(_: FormState, formData: FormData): Promise<
     location: String(formData.get("location") ?? "").trim().slice(0, 200) || null,
   };
   const id = String(formData.get("id") ?? "");
+  const slug = String(formData.get("slug") ?? "");
   // Harga awal & paket Didampingi (SQL 168). Hanya dikirim bila bagiannya diisi/dibuka, supaya event biasa tidak bergantung pada SQL itu.
   if (formData.get("offer") === "1") {
+    if (slug && !EVENT_PAGES[slug]) return { error: "Halaman acara tidak dikenal." };
     const until = String(formData.get("early_until") ?? "");
     const early = money(formData.get("early_price"));
     if (early && !/^\d{4}-\d{2}-\d{2}$/.test(until)) return { error: "Isi tanggal terakhir harga awal." };
+    if (early && until > date) return { error: "Harga awal harus berakhir paling lambat di tanggal acara." };
     Object.assign(row, {
+      slug: slug || null,
       early_price: early || null,
       // Berlaku sampai akhir hari itu.
       early_until: early ? new Date(Date.parse(wibToIso(until, "00:00")) + 86_400_000).toISOString() : null,
@@ -124,6 +128,7 @@ export async function adminSaveEvent(_: FormState, formData: FormData): Promise<
   }
   const supabase = await createClient();
   const res = id ? await supabase.from("events").update(row).eq("id", id).select("id").single() : await supabase.from("events").insert(row).select("id").single();
+  if (res.error?.code === "23505") return { error: "Jadwal kedua untuk halaman ini butuh SQL 170. Jalankan dulu di Supabase, lalu simpan lagi." };
   if (res.error) return { error: "Gagal menyimpan: " + res.error.message };
   revalidatePath("/admin/jadwal");
   revalidatePath("/event");
@@ -141,6 +146,9 @@ export async function adminDeleteEvent(formData: FormData) {
   const supabase = await createClient();
   await supabase.from("events").delete().eq("id", String(formData.get("id")));
   revalidatePath("/admin/jadwal");
+  revalidatePath("/event");
+  revalidatePath("/nyala-lagi");
+  revalidatePath("/");
 }
 
 export async function adminNotifyCity(formData: FormData) {

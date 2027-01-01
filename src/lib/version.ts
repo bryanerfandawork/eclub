@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.89.0";
+export const APP_VERSION = "0.90.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,17 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.90.0",
+    date: "2027-01-01",
+    title: "Nyala Lagi jadi kegiatan rutin",
+    points: [
+      "Nyala Lagi sekarang kegiatan rutin. Jadwal terdekat tampil di bagian atas halaman Belajar untuk semua member.",
+      "Admin > Jadwal: tombol Buat jadwal berikutnya menyalin acara lama. Tanggal, harga, kursi, paket, dan link Zoom bisa diatur.",
+      "Halaman eclub.co.id/nyala-lagi otomatis memakai jadwal terdekat yang masih ada kursinya. Kalau ada beberapa tanggal, pendaftar bisa memilih.",
+      "SQL 170_jadwal_rutin (pemilik aplikasi).",
+    ],
+  },
   {
     version: "0.89.0",
     date: "2027-01-01",

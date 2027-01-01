@@ -14,7 +14,7 @@ export function TierForm({ id, initial, solo, guided, plus }: { id: string; init
   const [tier, setTier] = useState<EventTier>(initial);
   const [state, action] = useActionState<FormState, FormData>(registerEvent, {});
   const options = [
-    { key: "solo" as const, price: solo, d: `Workshop, lembar kerja, rekaman, dan e-sertifikat.${plus ? " Harga khusus member Plus." : ""}` },
+    { key: "solo" as const, price: solo, d: `Pelatihan, lembar kerja, rekaman, dan e-sertifikat.${plus ? " Harga khusus member Plus." : ""}` },
     ...(guided ? [{ key: "guided" as const, price: guided, d: `Isi paket Mandiri, sesi kelompok di hari ke-30, dan EClub Plus 1 bulan${plus ? " yang menyambung masa aktif Anda" : ""}.` }] : []),
   ];
   const price = tier === "guided" && guided ? guided : solo;

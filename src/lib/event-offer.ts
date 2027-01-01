@@ -2,6 +2,9 @@
 export const EVENT_PAGES: Record<string, string> = { "nyala-lagi": "/nyala-lagi" };
 export const eventPage = (slug?: string | null) => (slug ? EVENT_PAGES[slug] : undefined);
 
+/** Pilihan di Admin > Jadwal. */
+export const EVENT_PAGE_NAMES: [slug: string, name: string][] = [["nyala-lagi", "Nyala Lagi (eclub.co.id/nyala-lagi)"]];
+
 export type EventTier = "solo" | "guided";
 export const TIER_NAME: Record<EventTier, string> = { solo: "Mandiri", guided: "Didampingi" };
 export const eventTier = (v: unknown): EventTier => (v === "guided" ? "guided" : "solo");
@@ -13,6 +16,13 @@ export type EventOffer = {
   /** Kursi yang sudah lunas. */
   seats: number; guided_seats: number;
 };
+
+/** Jadwal yang ditawarkan: yang dipilih, lalu yang terdekat dan masih ada kursi, lalu yang terdekat. */
+export const pickOffer = (list: EventOffer[], id?: string): EventOffer | null =>
+  list.find((e) => e.id === id) ?? list.find((e) => !offerNow(e).full) ?? list[0] ?? null;
+
+/** 150 menit = "2,5 jam". */
+export const lamaJam = (min: number) => (min % 30 === 0 ? `${String(min / 60).replace(".", ",")} jam` : `${min} menit`);
 
 /** Untuk tampilan saja. Harga yang ditagih dihitung lagi di database (register_event). */
 export function offerNow(e: EventOffer, now = Date.now()) {

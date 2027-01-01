@@ -4,8 +4,8 @@ import Link from "next/link";
 import { ArrowRight, Check, ChevronDown, Flame, MessageCircle, Moon, X } from "lucide-react";
 import { Countdown } from "@/components/countdown";
 import { Logo } from "@/components/logo";
-import { offerNow } from "@/lib/event-offer";
-import { getEventOffer } from "@/lib/event-offer-server";
+import { lamaJam, offerNow, pickOffer } from "@/lib/event-offer";
+import { getEventOffers } from "@/lib/event-offer-server";
 import { rupiah } from "@/lib/format";
 import { couponInfo, getSettings } from "@/lib/plans";
 import { Dawn, Lanterns, NightRoom } from "./art";
@@ -13,7 +13,7 @@ import { Dawn, Lanterns, NightRoom } from "./art";
 /** Isinya sama untuk semua orang, jadi cukup digambar ulang tiap menit (harga dan sisa kursi). */
 export const revalidate = 60;
 
-const DESC = "Pelatihan pengembangan diri online 2,5 jam bersama Bryan Erfanda Putra, untuk Anda yang merasa stuck dan pusing harus mulai dari mana. Berisi fakta, data, dan cara nyala lagi.";
+const DESC = "Pelatihan pengembangan diri online bersama Bryan Erfanda Putra, untuk Anda yang merasa stuck dan pusing harus mulai dari mana. Berisi fakta, data, dan cara nyala lagi.";
 export const metadata: Metadata = {
   title: "Nyala Lagi · Dari stuck dan pusing, jadi tahu mulai dari mana",
   description: DESC,
@@ -79,7 +79,8 @@ const BUKAN = [
 const H2 = "text-[2rem] leading-[1.12] font-bold tracking-tight text-balance sm:text-5xl sm:leading-[1.08]";
 
 export default async function NyalaLagiPage() {
-  const [e, s] = await Promise.all([getEventOffer("nyala-lagi"), getSettings()]);
+  const [list, s] = await Promise.all([getEventOffers("nyala-lagi"), getSettings()]);
+  const e = pickOffer(list);
   const o = e ? offerNow(e) : null;
   const open = !!e && !!o && !o.ended && !o.full;
   const wa = String(s.admin_whatsapp ?? "").replace(/[^\d]/g, "").replace(/^0/, "62");
@@ -96,7 +97,9 @@ export default async function NyalaLagiPage() {
   const left = e?.capacity ? e.capacity - e.seats : null;
   const seatText = !e?.capacity || left === null ? "" : left <= e.capacity / 2 ? `Sisa ${left} dari ${e.capacity} kursi` : `Hanya ${e.capacity} kursi`;
   const perDay = o ? Math.ceil(o.price / 90 / 100) * 100 : 0;
-  const closed = o?.ended ? "Acara ini sudah selesai" : o?.full ? "Kursi sudah penuh" : "Pendaftaran segera dibuka";
+  const closed = o?.full ? "Kursi sudah penuh" : "Jadwal berikutnya segera dibuka";
+  const lama = lamaJam(e?.duration_min ?? 150);
+  const lain = list.filter((x) => x.id !== e?.id && !offerNow(x).full).map((x) => new Date(x.starts_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", ...tz }));
 
   const Cta = ({ tier = "solo", label = "Saya mau nyala lagi", className = "btn-gold" }: { tier?: string; label?: string; className?: string }) =>
     open ? (
@@ -104,7 +107,10 @@ export default async function NyalaLagiPage() {
         {label} <ArrowRight className="h-4 w-4" />
       </Link>
     ) : (
-      <span className="inline-block rounded-xl bg-gold-soft px-5 py-3 text-sm font-semibold text-heading">{closed}</span>
+      <span className="inline-block rounded-xl bg-gold-soft px-5 py-3 text-sm font-semibold text-heading">
+        {closed}
+        {wa && <a href={`https://wa.me/${wa}?text=${encodeURIComponent("Halo Admin EClub, tolong kabari saya kalau jadwal Nyala Lagi berikutnya sudah dibuka.")}`} target="_blank" rel="noopener" className="mt-1 block text-brand underline underline-offset-4">Kabari saya lewat WhatsApp</a>}
+      </span>
     );
 
   const faq = [
@@ -135,7 +141,7 @@ export default async function NyalaLagiPage() {
                 <span className="mt-3 block text-[1.9rem] leading-[1.12] font-bold text-gold sm:text-5xl lg:text-[3rem]">Kok rasanya <span className="whitespace-nowrap">begini-begini</span> saja?</span>
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/90 lg:text-xl">
-                Makin ke sini malah makin pusing. Harus AI, harus iklan, harus digital marketing. <b className="text-white">Mulai dari mana?</b> Dalam 2,5 jam, kita bongkar kenapa semangat bisa padam, dan cara menyalakannya lagi berdasarkan fakta dan data.
+                Makin ke sini malah makin pusing. Harus AI, harus iklan, harus digital marketing. <b className="text-white">Mulai dari mana?</b> Dalam {lama}, kita bongkar kenapa semangat bisa padam, dan cara menyalakannya lagi berdasarkan fakta dan data.
               </p>
               {day && <p className="mt-6 text-lg leading-snug font-bold">{day}<span className="block text-base font-normal text-white/80">{hours}, lewat Zoom</span></p>}
               <div className="mt-7 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
@@ -233,7 +239,7 @@ export default async function NyalaLagiPage() {
 
         {/* 5. Materi */}
         <section className="mx-auto max-w-4xl px-5 py-16 lg:py-28">
-          <h2 className={`${H2} text-heading`}>Yang kita bahas dalam 2,5 jam</h2>
+          <h2 className={`${H2} text-heading`}>Yang kita bahas dalam {lama}</h2>
           <p className="mt-5 text-lg leading-relaxed text-muted">Sekitar 80% waktunya untuk fakta, data, dan cara nyala lagi yang langsung Anda coba.</p>
           <ol className="mt-10 divide-y divide-line border-y border-line">
             {ACARA.map((x) => (
@@ -388,7 +394,7 @@ export default async function NyalaLagiPage() {
                   <p className="mt-5 text-5xl font-extrabold tracking-tight text-heading">{rupiah(o.price)}{o.early && <span className="mt-1 block text-lg font-semibold text-muted line-through sm:mt-0 sm:ml-3 sm:inline sm:text-xl">{rupiah(e.price)}</span>}</p>
                   {o.early ? <p className="mt-1 text-sm text-muted">Mulai {new Date(e.early_until!).toLocaleDateString("id-ID", { day: "numeric", month: "long", ...tz })} menjadi {rupiah(e.price)}</p> : null}
                   <ul className="mt-6 flex-1 space-y-3 text-[15px] leading-relaxed">
-                    {["Pelatihan langsung 2,5 jam lewat Zoom", "Lembar kerja 8 halaman, termasuk rencana 90 hari", "Rekaman, bisa ditonton ulang sampai 120 hari", "E-sertifikat peserta"].map((x) => (
+                    {[`Pelatihan langsung ${lama} lewat Zoom`, "Lembar kerja 8 halaman, termasuk rencana 90 hari", "Rekaman, bisa ditonton ulang sampai 120 hari", "E-sertifikat peserta"].map((x) => (
                       <li key={x} className="flex gap-3"><Check className="mt-0.5 h-5 w-5 shrink-0 text-success" /> {x}</li>
                     ))}
                   </ul>
@@ -415,7 +421,7 @@ export default async function NyalaLagiPage() {
             {open && (
               <p className="mx-auto mt-7 max-w-2xl text-center leading-relaxed text-ink">
                 {e.plus_price > 0 && e.plus_price < o.price && <>Sudah member Plus? Paket Mandiri {rupiah(e.plus_price)}, potongannya otomatis. </>}
-                {seatText && <>{seatText}, supaya pertanyaan peserta sempat dijawab. </>}Jadwal berikutnya belum ada.
+                {seatText && <>{seatText}, supaya pertanyaan peserta sempat dijawab. </>}{lain.length ? `Ada juga jadwal ${lain.join(", ")}. Tanggalnya dipilih saat mendaftar.` : "Jadwal berikutnya belum ditentukan."}
               </p>
             )}
           </div>

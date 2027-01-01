@@ -1067,4 +1067,5 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Harga yang ditagih hanya dari `register_event(p_event, p_tier)`: harga awal (`early_price` sampai `early_until`), harga normal, harga Plus, atau `guided_price`. `offerNow()` hanya untuk tampilan.
 - Paket Didampingi: `orders_fulfill_items` mengaktifkan Plus 1 bulan lewat `_plan_after`. Jangan menjalankan ulang SQL 013 sesudah 168.
 - `/lengkapi?next=` sekarang diterima. Pembeli event tidak ditanya izin notifikasi selama 30 menit (`eclub_push_skip`).
-- Link Zoom, harga, kursi, dan rekaman diubah di Admin > Jadwal > Ubah acara. Next SQL = 170.
+- Link Zoom, harga, kursi, dan rekaman diubah di Admin > Jadwal > Ubah acara.
+- Kegiatan rutin (v0.90.0, SQL 170): satu `slug` boleh punya banyak jadwal. Angkatan baru dibuat lewat Admin > Jadwal > Buat jadwal berikutnya. `getEventOffers()` + `pickOffer()` memilih jadwal terdekat yang masih ada kursi, `/nyala-lagi/daftar?jadwal=<id>` memilih tanggal. Kartu besar di `/learn` memakai aturan yang sama. Jangan menjalankan ulang SQL 168 sesudah 170. Next SQL = 171.
