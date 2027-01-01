@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { openPanelOf } from "@/components/today/day-tiles";
 import { openQuickAdd, openQuickAddDrafts } from "@/components/finance/quick-add";
 import { parseMany } from "@/lib/fin-parse";
 import type { Book } from "@/lib/finance";
@@ -28,6 +29,12 @@ export function FoodFocus({ pockets = [], books = [] }: { pockets?: Pocket[]; bo
       // Halaman tampil bertahap: tunggu bagiannya muncul (paling lama 6 detik). Lembar Catat tidak perlu menunggu.
       if (!el && isi !== "uang" && tries++ < 60) {
         t = window.setTimeout(go, 100);
+        return;
+      }
+      // Di Hari ini bagiannya ada di balik 4 tombol: buka tombolnya, lalu tunggu isinya tampil.
+      if (el && !el.getClientRects().length && tries++ < 60) {
+        openPanelOf(el);
+        t = window.setTimeout(go, 60);
         return;
       }
       if (el) {

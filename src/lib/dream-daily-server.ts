@@ -47,6 +47,10 @@ const isOpen = (a: DailyAction) => (a.status ? a.status === "open" : !a.done);
 
 export type DreamDay = {
   dream: { id: string; title: string; category: string; scene: string | null; why: string | null; emergency: boolean; target: number | null; saved: number };
+  /** Mimpi utama: selalu paling depan. */
+  main: boolean;
+  /** Semua langkahnya, urut dari yang ditulis lebih dulu. */
+  steps: { id: string; title: string; done: boolean }[];
   /** Versi foto sendiri. null = animasi. */
   photo: number | null;
   /** Seberapa jelas gambarnya, 0 sampai 100 (lib/dream-scene.ts). */
@@ -70,57 +74,70 @@ export type DreamDay = {
   closer: string;
 };
 
-/** Keadaan mimpi utama hari ini. null = belum punya mimpi yang aktif. */
-export const getDreamDay = cache(async (): Promise<DreamDay | null> => {
-  const d = await getMainDream();
-  if (!d) return null;
+/** Semua mimpi aktif hari ini, mimpi utama paling depan. Dipakai kartu kecil di Hari ini dan kartu besar di Taman, jadi isinya selalu sama. */
+export const getDreamDayList = cache(async (): Promise<DreamDay[]> => {
+  const [all, main] = await Promise.all([getDreams(), getMainDream()]);
+  if (!main) return [];
+  const list = [main, ...all.filter((d) => d.status === "active" && d.id !== main.id).sort((a, b) => Number(isEmergency(a)) - Number(isEmergency(b)) || (a.target_date ?? "9999").localeCompare(b.target_date ?? "9999") || a.created_at.localeCompare(b.created_at))];
   const today = todayJakarta();
   const tomorrow = todayJakarta(1);
-  const [{ focus, ready }, daily, pockets, rest, photos, days] = await Promise.all([getDreamFocus(), getDailyRange(todayJakarta(-29), tomorrow), getPockets(), readDream(d.id, today), getDreamPhotos(), getDreamDays(d.id)]);
-  const mine = daily.filter((a) => a.dream_id === d.id && a.status !== "closed");
-  const fromStep = mine.filter((a) => a.dream_action_id);
-  const now = fromStep.find((a) => a.action_date === today && isOpen(a)) ?? fromStep.find((a) => a.action_date === today);
-  const late = fromStep.find((a) => a.action_date < today && isOpen(a));
-  const moved = fromStep.find((a) => a.action_date === tomorrow && isOpen(a));
-  const picked = now ?? late ?? moved;
-  const step = picked ? { id: picked.id, title: picked.title, done: !isOpen(picked), when: picked === now ? ("today" as const) : picked === late ? ("late" as const) : ("tomorrow" as const) } : null;
-  const stepsToday = mine.filter((a) => a.action_date === today && !isOpen(a)).length;
-  const left = d.target_amount ? Math.max(0, d.target_amount - d.saved_amount) : 0;
-  const need = perDay(d, today);
+  const ids = list.map((d) => d.id);
+  const [{ focus, ready }, daily, pockets, rows, photos, days] = await Promise.all([getDreamFocus(), getDailyRange(todayJakarta(-29), tomorrow), getPockets(), readDreams(ids, today), getDreamPhotos(), Promise.all(ids.map((id) => getDreamDays(id).catch(() => 0)))]);
   const pocket = pockets
     .filter((p) => p.own !== false && !p.tracked_only && p.wallet === "personal" && !p.book_id && freeBalance(p) >= 1000)
     .sort((a, b) => Number(earmarked(b) > 0) - Number(earmarked(a) > 0) || freeBalance(b) - freeBalance(a))[0];
-  const titles = new Set(rest.steps.map((s) => s.title));
-  return {
-    dream: { id: d.id, title: d.title, category: d.category, scene: d.scene ?? null, why: d.why, emergency: isEmergency(d), target: d.target_amount, saved: d.saved_amount },
-    photo: photos.get(d.id) ?? null,
-    glow: glowOf(d.target_amount ? (d.saved_amount / d.target_amount) * 100 : null, rest.steps.length ? (rest.steps.filter((s) => s.done).length / rest.steps.length) * 100 : null, days),
-    days,
-    step,
-    next: rest.steps.filter((s) => !s.done).slice(0, 6).map((s) => ({ id: s.id, title: s.title })),
-    ideas: (STEP_IDEAS[d.category] ?? STEP_IDEAS.Lainnya).filter((x) => !titles.has(x)),
-    focus,
-    ready,
-    savedToday: rest.saved,
-    stepsToday,
-    need,
-    amounts: left > 0 ? smallAmounts(need, focus?.dream_id === d.id ? focus.amount : null, left) : [],
-    pocket: pocket ? { id: pocket.id, name: pocketName(pocket), free: freeBalance(pocket) } : null,
-    closer: closerText(stepsToday, rest.saved),
-  };
+  return list.map((d, n) => {
+    const steps = rows.steps.filter((s) => s.dream_id === d.id).map((s) => ({ id: s.id, title: s.title, done: s.done }));
+    const saved = rows.saved.get(d.id) ?? 0;
+    const mine = daily.filter((a) => a.dream_id === d.id && a.status !== "closed");
+    const fromStep = mine.filter((a) => a.dream_action_id);
+    const now = fromStep.find((a) => a.action_date === today && isOpen(a)) ?? fromStep.find((a) => a.action_date === today);
+    const late = fromStep.find((a) => a.action_date < today && isOpen(a));
+    const moved = fromStep.find((a) => a.action_date === tomorrow && isOpen(a));
+    const picked = now ?? late ?? moved;
+    const step = picked ? { id: picked.id, title: picked.title, done: !isOpen(picked), when: picked === now ? ("today" as const) : picked === late ? ("late" as const) : ("tomorrow" as const) } : null;
+    const stepsToday = mine.filter((a) => a.action_date === today && !isOpen(a)).length;
+    const left = d.target_amount ? Math.max(0, d.target_amount - d.saved_amount) : 0;
+    const need = perDay(d, today);
+    const titles = new Set(steps.map((s) => s.title));
+    return {
+      dream: { id: d.id, title: d.title, category: d.category, scene: d.scene ?? null, why: d.why, emergency: isEmergency(d), target: d.target_amount, saved: d.saved_amount },
+      main: n === 0,
+      photo: photos.get(d.id) ?? null,
+      glow: glowOf(d.target_amount ? (d.saved_amount / d.target_amount) * 100 : null, steps.length ? (steps.filter((s) => s.done).length / steps.length) * 100 : null, days[n]),
+      days: days[n],
+      step,
+      steps,
+      next: steps.filter((s) => !s.done).slice(0, 6).map((s) => ({ id: s.id, title: s.title })),
+      ideas: (STEP_IDEAS[d.category] ?? STEP_IDEAS.Lainnya).filter((x) => !titles.has(x)),
+      focus: n === 0 ? focus : null,
+      ready,
+      savedToday: saved,
+      stepsToday,
+      need,
+      amounts: left > 0 ? smallAmounts(need, focus?.dream_id === d.id ? focus.amount : null, left) : [],
+      pocket: pocket ? { id: pocket.id, name: pocketName(pocket), free: freeBalance(pocket) } : null,
+      closer: closerText(stepsToday, saved),
+    };
+  });
 });
 
-async function readDream(id: string, today: string): Promise<{ steps: { id: string; title: string; done: boolean }[]; saved: number }> {
+/** Keadaan mimpi utama hari ini. null = belum punya mimpi yang aktif. */
+export const getDreamDay = cache(async (): Promise<DreamDay | null> => (await getDreamDayList())[0] ?? null);
+
+async function readDreams(ids: string[], today: string): Promise<{ steps: { id: string; dream_id: string; title: string; done: boolean }[]; saved: Map<string, number> }> {
   if (isDemoMode) {
     const { demoActions } = await import("./demo");
-    return { steps: demoActions.filter((a) => a.dream_id === id), saved: 0 };
+    return { steps: demoActions.filter((a) => ids.includes(a.dream_id)), saved: new Map() };
   }
   const [db, me] = await Promise.all([createClient(), getMe()]);
   const [a, f] = await Promise.all([
-    db.from("dream_actions").select("id, title, done").eq("dream_id", id).order("created_at").limit(200),
-    db.from("fin_dream_funds").select("amount").eq("user_id", me.user?.id ?? "").eq("dream_id", id).eq("kind", "save").gte("created_at", `${today}T00:00:00+07:00`),
+    db.from("dream_actions").select("id, dream_id, title, done").in("dream_id", ids).order("created_at").limit(1000),
+    db.from("fin_dream_funds").select("dream_id, amount").eq("user_id", me.user?.id ?? "").in("dream_id", ids).eq("kind", "save").gte("created_at", `${today}T00:00:00+07:00`),
   ]);
-  return { steps: (a.data ?? []) as { id: string; title: string; done: boolean }[], saved: (f.data ?? []).reduce((n, r) => n + Number(r.amount), 0) };
+  const saved = new Map<string, number>();
+  for (const r of (f.data ?? []) as { dream_id: string; amount: number }[]) saved.set(r.dream_id, (saved.get(r.dream_id) ?? 0) + Number(r.amount));
+  return { steps: (a.data ?? []) as { id: string; dream_id: string; title: string; done: boolean }[], saved };
 }
 
 export type TrailDay = { day: string; step: boolean; saved: boolean };

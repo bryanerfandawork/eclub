@@ -155,9 +155,9 @@ export const BAB: Bab[] = [
     when: "Minggu 1",
     title: "Hari ini jadi satu layar, rajin terasa seperti main",
     story:
-      "Setiap pagi {nama} membuka Hari ini. Gambar Tanah Suci menyapanya lebih dulu, dan tiap satu langkah kecil selesai, gambarnya sedikit lebih terang. Di bawahnya ada kartu Sekarang ngapain?, jadi ia tidak lagi bingung mulai dari mana. Saat membalas pesanan, ia menyalakan Pomodoro 25 menit dengan suara hujan. Ada 3 rencana, kebiasaan \"posting promo {usaha}\", lalu malamnya tiga hal yang disyukuri. Persiapan pengajian dan pekerjaan {usaha} ia kelola di Aktivitas sendiri, dan tugasnya ikut tampil di layar yang sama. Ia ketuk satu makanan Tumbu, terlihat tinggal dua tugas lagi. Setelah semuanya selesai, makanannya siap dan {nama} menyuapinya. Poin bertambah, dan Tumbu berterima kasih dengan kata-kata yang selalu berbeda.",
+      "Setiap pagi {nama} membuka Hari ini. Empat tombol menunggu: uang, kebiasaan, syukur, dan tugas. Satu ketukan, isinya langsung terbuka. Di bawahnya foto Tanah Suci, yang sedikit lebih terang tiap satu langkah kecil selesai, lalu Sekarang ngapain?, jadi ia tidak lagi bingung mulai dari mana. Saat membalas pesanan, ia menyalakan Pomodoro 25 menit dengan suara hujan. Ada 3 rencana, kebiasaan \"posting promo {usaha}\", lalu malamnya tiga hal yang disyukuri. Persiapan pengajian dan pekerjaan {usaha} ia kelola di Aktivitas sendiri, dan tugasnya ikut tampil di layar yang sama. Ia ketuk satu makanan Tumbu, terlihat tinggal dua tugas lagi. Setelah semuanya selesai, makanannya siap dan {nama} menyuapinya. Poin bertambah, dan Tumbu berterima kasih dengan kata-kata yang selalu berbeda.",
     thought: "Lucu juga. Kok aku jadi nggak tega lihat Tumbu kelaparan.",
-    features: ["Sekarang ngapain?", "Panduan hari", "Pomodoro dengan musik fokus", "Rencana harian + tugas tim", "Kebiasaan baik", "Jurnal syukur", "Selesai = makanan", "Semua aktivitas memberi makan avatar", "Misi harian, poin, level & perisai api", "Ada kabar apa hari ini?", "Pengingat pagi & malam", "Laporan harian & Rapor Mingguan", "Aktivitas sendiri"],
+    features: ["4 tombol harian", "Sekarang ngapain?", "Panduan hari", "Pomodoro dengan musik fokus", "Rencana harian + tugas tim", "Kebiasaan baik", "Jurnal syukur", "Selesai = makanan", "Semua aktivitas memberi makan avatar", "Misi harian, poin, level & perisai api", "Ada kabar apa hari ini?", "Pengingat pagi & malam", "Laporan harian & Rapor Mingguan", "Aktivitas sendiri"],
     flow: [
       { e: "✅", t: "Rencana dicentang" },
       { e: "🍚", t: "Jadi makanan Tumbu" },
@@ -166,7 +166,7 @@ export const BAB: Bab[] = [
       { e: "📊", t: "Masuk Rapor Mingguan" },
     ],
     shots: [
-      { src: "today", cap: "Mimpi menyapa di Hari ini" },
+      { src: "today", cap: "4 tombol dan mimpi di Hari ini" },
       { src: "panduanhari", cap: "Panduan hari: satu hal dulu" },
       { src: "taman", cap: "Tumbu ikut senang setiap laporan" },
     ],

@@ -1,8 +1,7 @@
 "use client";
 
-import { Suspense, use, useMemo, useState, useTransition } from "react";
-import Link from "next/link";
-import { Check, Send, Sparkles } from "lucide-react";
+import { useMemo, useState, useTransition } from "react";
+import { Send, Sparkles } from "lucide-react";
 import { Info } from "@/components/info";
 import { saveStatus } from "@/app/actions/status";
 import { openQuickAdd, openQuickAddDrafts } from "@/components/finance/quick-add";
@@ -15,61 +14,13 @@ import type { Pocket } from "@/lib/pockets";
 const ICON: Record<Suggestion["kind"], string> = { syukur: "🙏", habit: "🔁", plan: "✅", uang: "💸" };
 const TITLE: Record<Suggestion["kind"], string> = { syukur: "Simpan sebagai syukur", habit: "Centang kebiasaan", plan: "Tambah rencana", uang: "Catat keuangan" };
 
-const TILE = "flex flex-col items-center gap-1.5 rounded-xl py-1 text-center transition active:scale-95";
-
 /**
  * "Ada kabar apa hari ini?" (Hari ini, 13 Des 2026, Ridha). Seperti menulis status: cukup cerita,
  * EClub menyarankan isian syukur, kebiasaan, rencana, dan keuangan. Member memilih, lalu Simpan.
- * Di bawahnya 4 tombol yang dipakai setiap hari: Uang · Tugas · Kebiasaan · Syukur, sekaligus tanda sudah diisi atau belum
- * (27 Des 2026, menggantikan kartu Syukur yang terpisah).
+ * Duduk di atas 4 tombol harian, satu kartu dengannya (day-tiles.tsx).
  */
-export type DayState = Record<"uang" | "tugas" | "kebiasaan" | "syukur", { done: boolean; note?: string }>;
-
-function Tile({ emoji, label, s }: { emoji: string; label: string; s: { done: boolean; note?: string } }) {
-  return (
-    <>
-      <span className={`relative grid h-12 w-12 place-items-center rounded-2xl text-2xl ${s.done ? "bg-success/10" : "bg-paper"}`}>
-        {emoji}
-        {!s.done && s.note && <span className="absolute -top-1.5 -right-2 rounded-full bg-brand px-1.5 py-0.5 text-[10px] leading-none font-bold text-white ring-2 ring-card">{s.note}</span>}
-        {s.done && (
-          <span className="absolute -top-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-success text-white ring-2 ring-card">
-            <Check className="h-3 w-3" strokeWidth={3.5} />
-          </span>
-        )}
-      </span>
-      <span className="text-xs font-semibold text-heading">
-        {label}
-        {s.done && <span className="sr-only"> (sudah)</span>}
-      </span>
-    </>
-  );
-}
-
-const EMPTY = { done: false };
-
-/** 4 tombol harian. Selama angkanya dimuat, tombolnya sudah tampil dan bisa ditekan. */
-function Tiles({ day }: { day: (DayState & { hasHabits: boolean }) | null }) {
-  return (
-    <div className="mt-4 grid grid-cols-4 gap-1">
-      <button type="button" onClick={() => openQuickAdd()} data-no-busy className={TILE}>
-        <Tile emoji="💸" label="Uang" s={day?.uang ?? EMPTY} />
-      </button>
-      <a href="#rencana" className={TILE}>
-        <Tile emoji="✅" label="Tugas" s={day?.tugas ?? EMPTY} />
-      </a>
-      <a href={!day || day.hasHabits ? "#kebiasaan" : "/tantangan#kebiasaan"} className={TILE}>
-        <Tile emoji="🔁" label="Kebiasaan" s={day?.kebiasaan ?? EMPTY} />
-      </a>
-      <Link href="/kebiasaan" className={TILE}>
-        <Tile emoji="🙏" label="Syukur" s={day?.syukur ?? EMPTY} />
-      </Link>
-    </div>
-  );
-}
-const LiveTiles = ({ day }: { day: Promise<(DayState & { hasHabits: boolean }) | null> }) => <Tiles day={use(day)} />;
-
-/** habits, money, dan day dikirim sebagai janji (promise): kartu ini langsung bisa ditulisi, isinya menyusul. */
-export function StatusBox({ first, habits, money, day }: { first: string; habits: Promise<HabitLite[]>; money: Promise<{ pockets: Pocket[]; books: Book[] }>; day: Promise<(DayState & { hasHabits: boolean }) | null> }) {
+/** habits dan money dikirim sebagai janji (promise): tempat tulisnya langsung bisa dipakai, isinya menyusul. */
+export function StatusBox({ first, habits, money }: { first: string; habits: Promise<HabitLite[]>; money: Promise<{ pockets: Pocket[]; books: Book[] }> }) {
   const [text, setText] = useState("");
   const [list, setList] = useState<Suggestion[] | null>(null);
   const [picked, setPicked] = useState<Set<number>>(new Set());
@@ -111,7 +62,7 @@ export function StatusBox({ first, habits, money, day }: { first: string; habits
   };
 
   return (
-    <section className="card p-4" aria-label="Ada kabar apa hari ini">
+    <div className="mb-4" role="group" aria-label="Ada kabar apa hari ini">
       <div className="flex items-end gap-2">
         <textarea
           value={text}
@@ -172,10 +123,6 @@ export function StatusBox({ first, habits, money, day }: { first: string; habits
           </button>
         </div>
       )}
-
-      <Suspense fallback={<Tiles day={null} />}>
-        <LiveTiles day={day} />
-      </Suspense>
-    </section>
+    </div>
   );
 }

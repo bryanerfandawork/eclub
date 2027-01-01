@@ -21,25 +21,21 @@ import { heldBalance } from "@/lib/pockets";
 import { getReminders } from "@/lib/reminder-server";
 import { ReminderRow } from "@/components/reminder/row";
 import { daysUntil } from "@/lib/reminder";
-import { getFlashback, getTlInvites } from "@/lib/linimasa-server";
 import { diaryFlashbackHint } from "@/lib/diary-server";
-import { FlashbackCard } from "@/components/linimasa/flashback";
-import { InviteCard } from "@/components/linimasa/invite-card";
 import { getBirthday, getGame } from "@/lib/game-server";
 import { BirthdayCard } from "@/components/game/birthday-card";
 import { getAvatarLook } from "@/lib/avatar-server";
-import { MissionCard } from "@/components/game/mission-card";
 import { GoldInvite, type Invite } from "@/components/game/gold-invite";
 import { myShare, refUrl, SITE } from "@/lib/share";
 import { weekdayMon } from "@/lib/game";
+import { GratitudeForm } from "../kebiasaan/client";
 import { ChallengeCard } from "@/components/challenge/today-card";
-import { RewardRow } from "@/components/game/reward-row";
 import { steadyHabits } from "@/lib/challenge";
 import { getChallenges } from "@/lib/challenge-server";
 import { StartDay } from "@/components/game/start-day";
 import Link from "next/link";
 import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
-import type { DayState } from "@/components/today/status-box";
+import type { DayState } from "@/components/today/day-tiles";
 import { ServiceGrid } from "@/components/today/service-grid";
 import { ArrowRight, CalendarCheck2, Wallet as WalletIcon, CheckCircle2, ChevronRight, Circle, Clock, MoreHorizontal, Plus, Sparkles, X } from "lucide-react";
 import { closeDaily, followupDaily, toggleDaily } from "@/app/actions/growth";
@@ -103,7 +99,7 @@ import type { HabitLite } from "@/lib/status-suggest";
 import { FoodFocus } from "@/components/avatar/food-focus";
 import { FOODS } from "@/lib/avatar";
 import { dreamOptions, getDreamDay } from "@/lib/dream-daily-server";
-import { getMeals, readyFeed } from "@/lib/feed-plan-server";
+import { getFeedPlan, getMeals, readyFeed } from "@/lib/feed-plan-server";
 import { FeedCelebrate } from "@/components/avatar/feed-celebrate";
 
 
@@ -180,7 +176,7 @@ export async function Comeback() {
           </p>
           <div className="mt-3 grid gap-2 sm:grid-cols-3">
             <a href="#kebiasaan" className="rounded-xl bg-white/10 px-3 py-2.5 text-sm font-semibold hover:bg-white/20">✅ Centang 1 kebiasaan</a>
-            <Link href="/kebiasaan" className="rounded-xl bg-white/10 px-3 py-2.5 text-sm font-semibold hover:bg-white/20">🙏 Tulis 1 syukur</Link>
+            <a href="#isi-syukur" className="rounded-xl bg-white/10 px-3 py-2.5 text-sm font-semibold hover:bg-white/20">🙏 Tulis 1 syukur</a>
             <CatatButton className="rounded-xl bg-white/10 px-3 py-2.5 text-left text-sm font-semibold hover:bg-white/20">💸 Catat 1 transaksi</CatatButton>
           </div>
           {waUrl && (
@@ -195,17 +191,12 @@ export async function Comeback() {
   );
 }
 
-/** Isi 4 tombol harian di kartu "Ada kabar apa". Kartunya sendiri sudah bisa dipakai sebelum ini selesai. */
-export async function getDayState(): Promise<DayState & { hasHabits: boolean }> {
-  // Tidak ada rencana atau kebiasaan yang terdaftar, tetapi ada aktivitasnya (ACC, jualan, dzikir): tetap dihitung sudah (Ridha, 31 Des 2026).
-  const [w, h, fin, syukur, { feed }] = await Promise.all([getWork(), getHabitDay(), getFinToday(), getSyukurToday(), getConsistency()]);
-  return {
-    uang: { done: fin.reported },
-    tugas: { done: w.total > 0 ? w.doneAll >= w.total : !!feed?.rencana, note: w.total > 0 ? `${w.doneAll}/${w.total}` : undefined },
-    kebiasaan: { done: h.habits.length > 0 ? h.habitDone >= h.habits.length : !!feed?.kebiasaan, note: h.habits.length > 0 ? `${h.habitDone}/${h.habits.length}` : undefined },
-    syukur: { done: !!syukur },
-    hasHabits: h.habits.length > 0,
-  };
+/** Angka 4 tombol harian. Hitungannya sama dengan makanan di Taman, jadi kedua tempat tidak pernah berbeda. */
+export async function getDayState(): Promise<DayState> {
+  const [plan, comeback] = await Promise.all([getFeedPlan(), isComeback()]);
+  const of = (k: keyof typeof plan) => ({ ready: plan[k].ready, done: plan[k].done, total: plan[k].total });
+  return { uang: of("uang"), kebiasaan: of("kebiasaan"), syukur: of("syukur"), tugas: { ...of("rencana"), // Yang baru kembali tidak langsung disambut dengan angka terlambat.
+    late: comeback ? 0 : plan.rencana.late.length } };
 }
 
 export async function getStatusHabits(): Promise<HabitLite[]> {
@@ -408,7 +399,7 @@ async function Report({ items, ...rest }: { items: Omit<Parameters<typeof Unfini
 export async function Tasks() {
   const today = todayJakarta();
   const tomorrow = todayJakarta(1);
-  const [{ simple }, { items, teamTasks, todays, teamNow, total, doneAll }, works, allDreams, limit, unfinished, followups, teamItemsAll, running, comeback] = await Promise.all([
+  const [{ simple }, { items, teamTasks, todays, teamNow, total, doneAll }, works, allDreams, limit, unfinished, followups, teamItemsAll, running, comeback, plan] = await Promise.all([
     getBase(),
     getWork(),
     getWorks(),
@@ -419,6 +410,7 @@ export async function Tasks() {
     afterTick(() => getMyTeamItems(today, todayJakarta(3))),
     getMyRunning(),
     isComeback(),
+    getFeedPlan().catch(() => null),
   ]);
   // Poin checklist untuk saya: deadline ≤ 3 hari lagi (atau tanpa deadline), yang terlambat di atas.
   const teamItems = [...teamItemsAll].sort((a, b) => Number(a.done) - Number(b.done) || (a.plan_date ?? today).localeCompare(b.plan_date ?? today));
@@ -445,7 +437,11 @@ export async function Tasks() {
   const newToday = items.filter((a) => jktDate(a.created_at) === today);
   const createdToday = newToday.length - (newToday.some((a) => a.dream_action_id) ? 1 : 0);
   const left = limit === null ? null : Math.max(0, limit - createdToday);
-  const pct = total ? Math.round((doneAll / total) * 100) : 0;
+  // Angkanya sama dengan tombol Tugas dan makanan di Taman. Kerja nyata di luar daftar (ACC, jualan, stok) ikut terhitung selesai.
+  const extra = plan?.rencana.items.filter((i) => i.id.startsWith("src-")) ?? [];
+  const nDone = plan?.rencana.done ?? doneAll;
+  const nAll = plan?.rencana.total ?? total;
+  const pct = nAll ? Math.round((nDone / nAll) * 100) : 0;
 
   const Row = ({ a, mode }: { a: DailyAction; mode: "today" | "overdue" | "later" }) => {
     const st = statusOf(a);
@@ -507,7 +503,13 @@ export async function Tasks() {
   const SHOWN = 5;
   const taskRow = (t: (typeof teamNow)[number]) => <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start running={running?.task_id} report={reportOf(t)} />;
   const openRows = [...todays.filter((a) => statusOf(a) !== "done").map((a) => <Row key={a.id} a={a} mode="today" />), ...teamOnTime.filter((t) => t.status !== "done").map(taskRow)];
-  const doneRows = [...todays.filter((a) => statusOf(a) === "done").map((a) => <Row key={a.id} a={a} mode="today" />), ...teamNow.filter((t) => t.status === "done").map(taskRow)];
+  const doneRows = [...todays.filter((a) => statusOf(a) === "done").map((a) => <Row key={a.id} a={a} mode="today" />), ...teamNow.filter((t) => t.status === "done").map(taskRow),
+    ...extra.map((i) => (
+      <li key={i.id}>
+        <Link href={i.href} className="flex min-h-12 items-center gap-3 py-2 text-[15px] text-muted"><CheckCircle2 className="h-6 w-6 shrink-0 text-success" /> <span className="min-w-0 flex-1 break-words">{i.title}</span><ChevronRight className="h-4 w-4 shrink-0" /></Link>
+      </li>
+    )),
+  ];
 
   return (
       <section id="rencana" data-open={todays.some((a) => statusOf(a) !== "done") ? "0" : "1"} className="card scroll-mt-24 p-5 lg:p-6">
@@ -516,10 +518,10 @@ export async function Tasks() {
             <CalendarCheck2 className="h-5 w-5 text-brand" /> Dikerjakan hari ini
           </h2>
           <span className="text-xs font-medium text-muted">
-            {doneAll}/{total} selesai
+            {nDone}/{nAll} selesai
           </span>
         </div>
-        {total > 0 && (
+        {nAll > 0 && (
           <div className="mt-3">
             <ProgressBar value={pct} tone="brand" />
           </div>
@@ -657,7 +659,6 @@ export async function Tasks() {
 
 /* ---------- Bagian bawah: menunggu topReady() ---------- */
 
-/** Event EClub dan acara dekat. */
 /** Malam hari: ke tombol "Tutup hari ini" di Taman. Satu tombol saja, di sini hanya penunjuknya (Ridha, 1 Jan 2027). */
 export async function DayEnd() {
   const [{ meals, plan, close }, dream] = await Promise.all([getMeals(), getDreamDay().catch(() => null)]);
@@ -730,21 +731,17 @@ export async function Dates() {
   );
 }
 
-/** Tantangan yang berjalan (SQL 116). Belum ada = cukup satu baris di kartu Rutinitas. */
-export async function Challenges({ fresh }: { /** Tantangan yang baru dibuat. */ fresh?: string }) {
+/** Tantangan yang berjalan (SQL 116), di dalam tombol Kebiasaan. Belum ada = cukup satu baris ajakan di kartu Kebiasaan. */
+export async function Challenges() {
   const { challenge, challengeOn } = await getHabitDay();
-  const newChallenge = fresh ? challenge.items.find((c) => c.id === fresh && c.status === "active") : undefined;
-  return (
-    <>
-      {challenge.ready && challengeOn && <ChallengeCard items={challenge.items} day={todayJakarta()} />}
-      {/* Tantangan yang baru dibuat: ditawari ikhtiar langitnya, boleh dilakukan atau tidak. */}
-      {newChallenge && (
-        <Part quiet>
-          <IkhtiarCard title={newChallenge.title} cat={newChallenge.category} what="tantangan" id={newChallenge.id} baru />
-        </Part>
-      )}
-    </>
-  );
+  return challenge.ready && challengeOn ? <ChallengeCard items={challenge.items} day={todayJakarta()} /> : null;
+}
+
+/** Tantangan yang baru dibuat: ditawari ikhtiar langitnya, boleh dilakukan atau tidak. */
+export async function FreshChallenge({ id }: { id: string }) {
+  const { challenge } = await getHabitDay();
+  const c = challenge.items.find((x) => x.id === id && x.status === "active");
+  return c ? <IkhtiarCard title={c.title} cat={c.category} what="tantangan" id={c.id} baru /> : null;
 }
 
 const DiaryRow = ({ ago }: { ago: string | null }) => (
@@ -760,17 +757,17 @@ async function DiaryAgo() {
   return <DiaryRow ago={await diaryFlashbackHint()} />;
 }
 
-/** Rutinitas: kebiasaan, tantangan, Al-Qur'an, Amalanku, dan Diary dalam SATU kartu, satu baris masing-masing. */
+/** Isi tombol Kebiasaan: kebiasaan tetap, ajakan Tantangan, dan penunjuk ke Amalanku yang juga dihitung di tombolnya. */
 export async function Routine() {
   const today = todayJakarta();
-  const [{ simple }, { habits, doneHabit, habitDone, challenge, challengeOn }, comeback] = await Promise.all([getBase(), getHabitDay(), isComeback()]);
-  if (simple) return null;
+  const [{ habits, doneHabit, habitDone, challenge, challengeOn }, comeback, plan] = await Promise.all([getHabitDay(), isComeback(), getFeedPlan().catch(() => null)]);
+  const amal = plan?.kebiasaan.items.filter((i) => i.note?.startsWith("Amalanku")) ?? [];
   const challengeCard = challenge.ready && (challengeOn || !comeback);
   return (
         <section id="kebiasaan" className="card scroll-mt-24 divide-y divide-line overflow-hidden">
           <div className="p-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-bold text-heading">Rutinitas</h2>
+            <h2 className="font-bold text-heading">🔁 Kebiasaan</h2>
             {habits.length > 0 ? (
               <span className="flex items-center gap-2">
                 <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${habitDone >= habits.length ? "bg-success/10 text-success" : "bg-paper text-muted"}`}>
@@ -784,6 +781,7 @@ export async function Routine() {
               <Link href="/tantangan#kebiasaan" className="text-xs font-semibold text-brand">+ Kebiasaan</Link>
             )}
           </div>
+          {habits.length === 0 && <p className="mt-2 text-sm text-muted">Belum ada kebiasaan tetap. Mulai dari satu yang ringan, misalnya minum air putih saat bangun.</p>}
           {habits.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-2">
               {habits.map((h) => {
@@ -804,36 +802,65 @@ export async function Routine() {
           )}
           </div>
           {challengeCard && !challengeOn && <ChallengeCard items={challenge.items} day={today} row />}
-          <Part quiet>
-            <Later><QuranToday /></Later>
-          </Part>
-          <Part quiet>
-            <Later><AmalankuToday /></Later>
-          </Part>
-          <Part wait={<DiaryRow ago={null} />}>
-            <DiaryAgo />
-          </Part>
+          {amal.length > 0 && (
+            <a href="#ikhtiar" className="flex min-h-12 items-center gap-3 px-4 py-2.5 text-sm">
+              <span className="text-lg" aria-hidden>🤲</span>
+              <span className="min-w-0 flex-1 text-heading">Amalanku <b>{amal.filter((i) => i.done).length} dari {amal.length}</b></span>
+              <span className="shrink-0 text-xs font-bold text-brand">Lihat ›</span>
+            </a>
+          )}
         </section>
   );
 }
 
-/** Hadiah harian selama ada Tantangan. */
-export async function Rewards() {
-  await topReady();
-  const [{ simple }, { challengeOn }, game, setupDone] = await Promise.all([getBase(), getHabitDay(), getGame(), isSetupDone()]);
-  if (!game.ready || !challengeOn || simple || !setupDone) return null;
-  return <RewardRow key={game.missions.map((m) => `${m.done}${m.claimed}`).join()} missions={game.missions} chestClaimed={game.chestClaimed} />;
+/** Isi tombol Syukur: 3 hal yang disyukuri, lalu Diary untuk cerita yang lebih panjang. */
+export async function Gratitude() {
+  const entry = await getSyukurToday();
+  return (
+    <section id="isi-syukur" className="card scroll-mt-24 divide-y divide-line overflow-hidden">
+      <div className="p-4">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="font-bold text-heading">🙏 Syukur<Info title="Syukur">Riset psikologi positif: menulis 3 hal yang disyukuri secara rutin membantu suasana hati dan optimisme.</Info></h2>
+          <Link href="/kebiasaan" className="text-xs font-semibold text-brand">Catatan sebelumnya ›</Link>
+        </div>
+        <GratitudeForm items={entry?.items ?? []} mood={entry?.mood ?? null} />
+      </div>
+      <Part wait={<DiaryRow ago={null} />}>
+        <DiaryAgo />
+      </Part>
+    </section>
+  );
+}
+
+/** Ikhtiar Langit, Amalanku, dan Al-Qur'an dalam satu kartu. Pindah penuh dari Taman (Ridha, 1 Jan 2027). */
+export async function Ikhtiar() {
+  return (
+    <section id="ikhtiar" className="card scroll-mt-24 divide-y divide-line overflow-hidden" aria-label="Ikhtiar Langit">
+      <Link href="/amalan" className="flex min-h-14 items-center gap-3 bg-gradient-to-r from-gold to-[#E8B954] px-4 py-2.5 text-brand-deep">
+        <span className="text-2xl" aria-hidden>🤲</span>
+        <b className="min-w-0 flex-1">Ikhtiar Langit</b>
+        <ArrowRight className="h-5 w-5 shrink-0" />
+      </Link>
+      <Part quiet>
+        <Later><AmalankuToday /></Later>
+      </Part>
+      <Part quiet>
+        <Later><QuranToday /></Later>
+      </Part>
+    </section>
+  );
 }
 
 /** Tombol fitur: 7 pilihan member + Menu. Daftarnya di lib/today-menu.ts. */
 export async function Services() {
-  const [{ lite, simple, team }, withQuran, me] = await Promise.all([getBase(), quranIcon(), getMe()]);
-  return <ServiceGrid {...menuFor({ lite, simple, quran: !!withQuran, ai: aiConfigured(), member: team.workspaces + team.invites > 0 }, me.user?.today_menu)} />;
+  const [{ lite, simple, team }, withQuran, me] = await Promise.all([getBase(), quranIcon(), isDemoMode ? null : getMe()]);
+  return <ServiceGrid {...menuFor({ lite, simple, quran: !!withQuran, ai: aiConfigured(), member: team.workspaces + team.invites > 0 }, me?.user?.today_menu)} />;
 }
 
 export async function Money() {
-  const [{ simple }, finToday, fin] = await Promise.all([getBase(), getFinToday(), topReady().then(() => getFinNow())]);
-  if (simple) return null;
+  const [finToday, fin, plan] = await Promise.all([getFinToday(), topReady().then(() => getFinNow()), getFeedPlan().catch(() => null)]);
+  // Tagihan yang jatuh tempo hari ini ikut dihitung di tombolnya, jadi harus terlihat di sini juga.
+  const bills = plan?.uang.items.filter((i) => i.id !== "catat") ?? [];
   return (
         <section id="keuangan" className={`card scroll-mt-24 p-4 ${finToday.reported ? "" : "border-gold/50"}`}>
           <div className="flex items-center justify-between">
@@ -869,6 +896,13 @@ export async function Money() {
               Hari ini masuk <b className="text-success">{rupiah(finToday.in)}</b> · keluar <b className="text-heading">{rupiah(finToday.out)}</b>
             </p>
           )}
+          {bills.map((i) => (
+            <Link key={i.id} href={i.href} className="mt-2 flex min-h-11 items-center gap-2 rounded-xl border border-gold/50 px-3 py-2 text-sm">
+              <span aria-hidden>🧾</span>
+              <span className="min-w-0 flex-1 text-heading"><b className="block break-words">{i.title}</b><span className="text-xs text-muted">{i.note}</span></span>
+              <span className="shrink-0 text-xs font-bold text-brand">Bayar ›</span>
+            </Link>
+          ))}
           <div className="mt-3 flex gap-2">
             <CatatButton className="btn-primary flex-1 py-2 text-sm">+ Catat</CatatButton>
             {(finToday.noTx || !finToday.reported) && (
@@ -882,7 +916,7 @@ export async function Money() {
   );
 }
 
-/** Misi, Layar Mulai Hari, dan kartu emas Jumat. */
+/** Layar Mulai Hari dan kartu emas Jumat. Misi dan poin ada di Taman. */
 export async function Game() {
   await topReady();
   const today = todayJakarta();
@@ -905,30 +939,12 @@ export async function Game() {
     : null;
   return (
     <>
-      {/* Misi harian + poin + level (game tahap 2, SQL 082). Tampil setelah setup selesai, dan diam selama ada Tantangan (hadiahnya lewat RewardRow). */}
-      {game.ready && !simple && setupDone && !challengeOn && (
-        <MissionCard missions={game.missions} chestClaimed={game.chestClaimed} points={game.points} level={game.level.level} title={game.level.title} pct={game.level.pct} shields={cons.shields} />
-      )}
       {game.ready && game.startScreen && !simple && setupDone && !comeback && !challengeOn && (
         <StartDay a={look} first={firstName} day={today} streak={cons.streak} shields={cons.shields} missions={game.missions} gift={game.gift} giftClaimed={game.giftClaimed} hat={!!bday} invite={invite} />
       )}
 
       {/* Jumat: kartu emas ajak teman (semua akun). */}
       {invite && setupDone && !simple && <GoldInvite inv={invite} />}
-    </>
-  );
-}
-
-export async function Social() {
-  await topReady();
-  const [tlInvites, flash] = await Promise.all([getTlInvites(), getFlashback()]);
-  return (
-    <>
-      {/* Ajakan berteman Linimasa: langsung Terima / Tolak (semua paket). */}
-      <InviteCard invites={tlInvites} />
-
-      {/* Kilas balik Linimasa (SQL 102): momen setahun/sebulan lalu. */}
-      <FlashbackCard items={flash} />
     </>
   );
 }

@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { Part, Wait } from "@/components/part";
 import { SmartNudge } from "@/components/ai/smart-nudge";
 import { ShiftCard } from "@/components/shift/shift-card";
+import { DayTiles } from "@/components/today/day-tiles";
 import { StatusBox } from "@/components/today/status-box";
 import { SubReminder } from "@/components/sub-card";
 import { RunningBar } from "@/components/team/work-timer";
@@ -12,8 +13,8 @@ import { getFinNow } from "@/lib/finance-server";
 import { getAccWaiting, getMyShift } from "@/lib/shift-server";
 import { getSub } from "@/lib/sub-server";
 import { getMyRunning } from "@/lib/worktime-server";
-import { Attention, Birthday, Challenges, Comeback, Dates, DayEnd, Face, Game, Money, Notices, Offers, Rewards, Routine, Services, Social, Streak, Tasks, Tools, getBase, getDayState, getStatusHabits, topReady } from "./sections";
-import { NowSection } from "@/components/day/now-section";
+import { Attention, Birthday, Challenges, Comeback, Dates, DayEnd, Face, FreshChallenge, Game, Gratitude, Ikhtiar, Money, Notices, Offers, Routine, Services, Streak, Tasks, Tools, getBase, getDayState, getStatusHabits, topReady } from "./sections";
+import { NowLine } from "@/components/day/now-section";
 import { DreamTop, Week } from "./week";
 
 export const metadata = { title: "Hari ini" };
@@ -23,12 +24,13 @@ export const metadata = { title: "Hari ini" };
  * Yang ditunggu di sini hanya data yang memang sudah dibaca kerangka aplikasi, plus 3 hal yang sedang berjalan
  * (timer, shift, ACC kasir). Bagian baru: tulis di sections.tsx lalu pasang dengan <Part>. JANGAN menambah await di sini.
  *
- * Urutan (tata ulang 27 Des 2026, Ridha: jangan menumpuk), dari yang paling sering dipakai:
- * salam → mimpi utama → sekarang ngapain → 4 laporan harian → butuh perhatian (lipatan) → arah (tahap SEF, fokus, target) → yang dikerjakan → rutinitas (satu kartu) → ikon menu → keuangan → satu ajakan.
- * Fitur harian baru: tambah satu baris di kartu Rutinitas, JANGAN kartu baru.
+ * Hari ini = serius dan cepat (pembagian tombol bawah, Ridha 1 Jan 2027). Urutannya:
+ * salam → 4 tombol (uang, kebiasaan, syukur, tugas; ditekan isinya muncul) → 8 ikon → mimpi kecil → Sekarang ngapain (satu baris) → butuh perhatian → Ikhtiar Langit → acara dekat → arah → satu ajakan.
+ * JANGAN menaruh di sini: mimpi lengkap, tahap, misi, lencana (Taman); teman, kilas balik, ruang diskusi (Aktivitas); ajak teman dan komisi (Profil).
+ * Fitur harian baru: masuk ke isi salah satu dari 4 tombol, JANGAN kartu baru.
  */
 export default async function TodayPage({ searchParams }: { searchParams: Promise<{ selesai?: string; trial?: string; /** Tantangan yang baru dibuat. */ tantangan?: string }> }) {
-  // Dimulai lebih dulu, dibaca StatusBox belakangan.
+  // Dimulai lebih dulu, dibaca 4 tombol dan kotak kabar belakangan.
   const day = getDayState().catch(() => null);
   const habits = getStatusHabits().catch(() => []);
   const money = topReady().then(() => getFinNow()).then(({ pockets, books }) => ({ pockets, books }), () => ({ pockets: [], books: [] }));
@@ -50,7 +52,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
 
       {sp.selesai === "1" && (
         <section className="rounded-2xl border border-gold/50 bg-gold-soft p-4 text-sm text-heading">
-          <b>🎉 Selamat, setup awal Anda selesai!</b> Mulai sekarang EClub langsung membuka halaman ini setiap kali dibuka. Teman Tumbuh dan Peta Perjalanan Anda ada di Taman Tumbuh. Isian lain boleh dilengkapi pelan-pelan lewat menu Langkah Awal.
+          <b>🎉 Selamat, setup awal Anda selesai!</b> Mulai sekarang EClub langsung membuka halaman ini setiap kali dibuka. Teman Tumbuh, mimpi bergambar, dan tahap Anda ada di Taman. Isian lain boleh dilengkapi pelan-pelan lewat menu Langkah Awal.
         </section>
       )}
 
@@ -72,27 +74,39 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       <SubReminder sub={sub} />
 
       <Part quiet><Comeback /></Part>
-      <Part quiet wait={!simple && <Wait h="h-80" />}><DreamTop /></Part>
-      <Part quiet wait={<Wait h="h-40" />}><NowSection /></Part>
-      {!simple && <StatusBox first={firstName} habits={habits} money={money} day={day} />}
-      <Part quiet><Birthday /></Part>
-      <Part><Notices /></Part>
+      {simple ? (
+        <Part wait={<Wait h="h-64" />}><Tasks /></Part>
+      ) : (
+        <DayTiles
+          day={day}
+          start={sp.tantangan ? "kebiasaan" : null}
+          panels={{
+            uang: <Part wait={<Wait h="h-40" />}><Money /></Part>,
+            kebiasaan: <><Part><Challenges /></Part><Part wait={<Wait h="h-40" />}><Routine /></Part></>,
+            syukur: <Part wait={<Wait h="h-64" />}><Gratitude /></Part>,
+            tugas: <Part wait={<Wait h="h-64" />}><Tasks /></Part>,
+          }}
+        >
+          <StatusBox first={firstName} habits={habits} money={money} />
+        </DayTiles>
+      )}
+      {sp.tantangan && <Part quiet><FreshChallenge id={sp.tantangan} /></Part>}
+      <Part wait={<Wait h="h-44" />}><Services /></Part>
+      <Part quiet wait={!simple && <Wait h="h-40" />}><DreamTop /></Part>
+      <Part quiet wait={<Wait h="h-14" />}><NowLine /></Part>
       <Part wait={<Wait h="h-14" />}><Attention /></Part>
+      <Part wait={<Wait h="h-14" />}><Ikhtiar /></Part>
+      {simple && <Part><Challenges /></Part>}
+      <Part><Dates /></Part>
+      <Part><Notices /></Part>
+      <Part quiet><Birthday /></Part>
 
       {/* Pengingat cerdas Pro AI: dibuat sekali sehari, dimuat belakangan supaya halaman tetap cepat. */}
       {aiConfigured() && (acc.tier === "pro" || admin) && !simple && <SmartNudge />}
 
       <Part wait={!simple && <Wait h="h-28" />}><Week /></Part>
-      <Part wait={<Wait h="h-64" />}><Tasks /></Part>
       {!simple && <Part quiet><DayEnd /></Part>}
-      <Part><Dates /></Part>
-      <Part><Challenges fresh={sp.tantangan} /></Part>
-      <Part wait={!simple && <Wait h="h-56" />}><Routine /></Part>
-      <Part quiet><Rewards /></Part>
-      <Part wait={<Wait h="h-44" />}><Services /></Part>
-      <Part wait={!simple && <Wait h="h-40" />}><Money /></Part>
       <Part quiet><Game /></Part>
-      <Part quiet><Social /></Part>
 
       {simple && (
         <Link href="/journey" className="block rounded-2xl border border-gold/50 bg-gold-soft p-5 text-sm hover:brightness-95">

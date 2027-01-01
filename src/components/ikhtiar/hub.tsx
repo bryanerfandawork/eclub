@@ -143,7 +143,7 @@ export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat,
   if (!chosen)
     return (
       <div className="space-y-5">
-        <PageHeader eyebrow="Taman Tumbuh" title="Ikhtiar Langit" desc="Usaha jalan, doa juga jalan. Doa, amalan, dan kalimat baik untuk menemani usahamu." />
+        <PageHeader eyebrow="Hari ini" title="Ikhtiar Langit" desc="Usaha jalan, doa juga jalan. Doa, amalan, dan kalimat baik untuk menemani usahamu." />
         <section className="card max-w-xl p-5 lg:p-6">
           <FaithPick
             onDone={(f, notif) => {
@@ -158,7 +158,7 @@ export function IkhtiarHub({ st: all, limits, tab: firstTab, buka, baca, sholat,
 
   return (
     <div className="space-y-5">
-      <PageHeader eyebrow="Taman Tumbuh" title="Ikhtiar Langit" desc={`${w.desc} untuk menemani usahamu. Hitungan bisa dijeda dan dilanjutkan kapan saja.`} />
+      <PageHeader eyebrow="Hari ini" title="Ikhtiar Langit" desc={`${w.desc} untuk menemani usahamu. Hitungan bisa dijeda dan dilanjutkan kapan saja.`} />
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <label className="flex items-center gap-2 text-sm text-muted">
           Bacaan untuk

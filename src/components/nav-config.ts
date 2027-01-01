@@ -210,24 +210,6 @@ export const simpleSidebarNav: { section: string; items: NavItem[] }[] = [
  */
 export type LiteItem = NavItem & { member?: boolean };
 
-export function liteMobileNav(member: boolean): NavItem[] {
-  return member
-    ? [
-        { label: "Mimpi", href: "/goals", icon: Gem },
-        { label: "Aktivitas", href: "/tim/linimasa", icon: FolderKanban },
-        { label: "Hari ini", href: "/today", icon: CalendarCheck2, primary: true },
-        { label: "Keuangan", href: "/keuangan", icon: Wallet },
-        { label: "Profil", href: "/profile", icon: User },
-      ]
-    : [
-        { label: "Mimpi", href: "/goals", icon: Gem },
-        { label: "Keuangan", href: "/keuangan", icon: Wallet },
-        { label: "Hari ini", href: "/today", icon: CalendarCheck2, primary: true },
-        { label: "Belajar", href: "/learn", icon: GraduationCap },
-        { label: "Profil", href: "/profile", icon: User },
-      ];
-}
-
 export const liteSidebarNav: { section: string; items: LiteItem[] }[] = [
   {
     section: "Menu",

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { openPanelOf } from "@/components/today/day-tiles";
 
 const FIND_MS = 10_000;
 const SETTLE_MS = 1200;
@@ -13,6 +14,7 @@ const SETTLE_MS = 1200;
  * - Halaman tampil bertahap: bagiannya ditunggu sampai muncul (paling lama 10 detik), lalu digulir ke sana.
  *   Posisinya dijaga sebentar selama isi di atasnya masih dimuat.
  * - Bagian yang dilipat (<details>) otomatis terbuka.
+ * - Bagian di balik 4 tombol Hari ini (data-panel) otomatis dibuka tombolnya.
  * - Berhenti begitu member menyentuh, menggulir, atau mengetik.
  * - Komponen yang mengurus # sendiri (tab, kartu yang dibalik) memakai data-hash-self dan mendengarkan "hashchange".
  */
@@ -39,7 +41,10 @@ export function HashOpen() {
         return;
       }
       if (el.closest("[data-hash-self]")) return stop.current();
+      if (!found) openPanelOf(el);
       if (!found) for (let d = el.closest("details"); d; d = d.parentElement?.closest("details") ?? null) d.open = true;
+      // Tombolnya baru saja dibuka: tunggu isinya tampil dulu.
+      if (!el.getClientRects().length && Date.now() - started < FIND_MS) return;
       const at = el.getBoundingClientRect().top;
       // Sudah terlihat di layar saat diketuk: jangan membuat halaman melompat.
       if (!found && clicked && at >= 0 && at < window.innerHeight / 2) return stop.current();

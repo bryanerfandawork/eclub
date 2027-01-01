@@ -14,14 +14,14 @@ import { MOMENTS, MOMENT_KEYS, type Moment } from "@/lib/dream-daily";
 import type { DreamDay } from "@/lib/dream-daily-server";
 
 /**
- * Satu langkah kecil dan sedikit uang untuk mimpi utama, di bawah gambarnya (dream-hero.tsx).
+ * Satu langkah kecil dan sedikit uang untuk satu mimpi: di bawah gambarnya (dream-hero.tsx) dan di kartu kecil Hari ini (dream-strip.tsx, `small`).
  * Tidak pernah menuntut: yang belum dijadwalkan hanya ajakan, jadi tidak menahan makanan Teman Tumbuh.
  */
-export function DreamToday({ d }: { d: DreamDay }) {
+export function DreamToday({ d, small }: { d: DreamDay; small?: boolean }) {
   return (
     <>
       <Step key={d.step?.id ?? `n${d.next.length}`} d={d} />
-      {d.amounts.length > 0 && <Save key={d.savedToday} d={d} />}
+      {d.amounts.length > 0 && <Save key={d.savedToday} d={d} small={small} />}
     </>
   );
 }
@@ -101,12 +101,15 @@ function Step({ d }: { d: DreamDay }) {
           )}
         </>
       )}
-      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Kapan dikerjakan">
-        <span className="text-xs text-muted">Kapan?</span>
-        {MOMENT_KEYS.map((k) => (
-          <button key={k} type="button" data-no-busy aria-pressed={moment === k} title={MOMENTS[k].label} onClick={() => setMoment(k)} className={chip(moment === k)}>{MOMENTS[k].short}</button>
-        ))}
-      </div>
+      {/* Waktunya disimpan untuk mimpi utama saja, jadi hanya ditanyakan di sana. */}
+      {d.main && (
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Kapan dikerjakan">
+          <span className="text-xs text-muted">Kapan?</span>
+          {MOMENT_KEYS.map((k) => (
+            <button key={k} type="button" data-no-busy aria-pressed={moment === k} title={MOMENTS[k].label} onClick={() => setMoment(k)} className={chip(moment === k)}>{MOMENTS[k].short}</button>
+          ))}
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <SubmitButton className="btn-primary px-4 py-2 text-sm" pendingText="Menyimpan…"><Plus className="h-4 w-4" /> Kerjakan hari ini</SubmitButton>
         {mode === "step" && <button type="button" data-no-busy onClick={() => setMode("part")} className="min-h-10 text-xs font-semibold text-brand">Terlalu besar?</button>}
@@ -119,7 +122,7 @@ function Step({ d }: { d: DreamDay }) {
 }
 
 /** Sisihkan uang kecil hari ini. Uangnya tetap di kantong yang sama, hanya ditandai untuk mimpi. */
-function Save({ d }: { d: DreamDay }) {
+function Save({ d, small }: { d: DreamDay; small?: boolean }) {
   const [open, setOpen] = useState(false);
   const own = d.focus?.dream_id === d.dream.id ? d.focus.amount : null;
   const quick = own && d.amounts.includes(own) ? own : d.amounts.find((n) => n >= 10_000) ?? d.amounts[d.amounts.length - 1];
@@ -127,7 +130,7 @@ function Save({ d }: { d: DreamDay }) {
     return <button type="button" data-no-busy onClick={() => setOpen(true)} className="mt-1 min-h-9 text-xs font-semibold text-brand">🐷 Tambah lagi</button>;
   if (!open)
     return (
-      <button type="button" data-no-busy onClick={() => setOpen(true)} className="mt-2 flex min-h-11 w-full items-center gap-2 rounded-xl bg-gold-soft/60 px-3 text-left text-sm">
+      <button type="button" data-no-busy onClick={() => setOpen(true)} className={`flex w-full items-center gap-2 rounded-xl bg-gold-soft/60 px-3 text-left text-sm ${small ? "mt-1.5 min-h-10" : "mt-2 min-h-11"}`}>
         <span aria-hidden>🐷</span>
         <span className="min-w-0 flex-1 text-heading">Sisihkan <b>{rp(quick)}</b> hari ini</span>
         <span className="shrink-0 text-xs font-bold text-brand">Sisihkan ›</span>
@@ -144,7 +147,7 @@ function Save({ d }: { d: DreamDay }) {
           </div>
         </div>
       ) : (
-      <SetAsideForm dream={d.dream.id} options={d.amounts.map((n) => ({ amount: n, hint: n === d.need ? "sesuai target" : undefined }))} first={quick} pocket={d.pocket} onLater={() => setOpen(false)} remember={d.ready} />
+      <SetAsideForm dream={d.dream.id} options={d.amounts.map((n) => ({ amount: n, hint: n === d.need ? "sesuai target" : undefined }))} first={quick} pocket={d.pocket} onLater={() => setOpen(false)} remember={d.ready && d.main} />
       )}
     </div>
   );

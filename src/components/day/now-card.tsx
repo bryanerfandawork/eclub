@@ -14,7 +14,7 @@ const ICON: Record<NextUp["kind"], string> = { acara: "🗓️", pilih: "⭐", m
  * "Sekarang ngapain?" (Ridha, 1 Jan 2027): rujukan saat bingung harus mengerjakan apa. Selalu satu hal saja.
  * Datanya dari daftar yang sama dengan Hari ini dan makanan Teman Tumbuh.
  */
-export function NowCard({ next, part, left, total, team = false, page = false }: { next: NextUp[]; part: PartKey; /** Yang belum selesai hari ini. */ left: number; total: number; /** Ada urusan bersama orang lain hari ini. */ team?: boolean; /** Dipakai di halaman Panduan hari: tautan ke halamannya tidak perlu. */ page?: boolean }) {
+export function NowCard({ next, part, left, total, team = false, page = false, inner = false }: { next: NextUp[]; part: PartKey; /** Yang belum selesai hari ini. */ left: number; total: number; /** Ada urusan bersama orang lain hari ini. */ team?: boolean; /** Dipakai di halaman Panduan hari: tautan ke halamannya tidak perlu. */ page?: boolean; /** Isi lipatan di Hari ini: judulnya sudah ada di barisnya. */ inner?: boolean }) {
   const [at, setAt] = useState(0);
   const { busy, tick, isDone } = useTick();
   const open = next.filter((i) => !isDone(i));
@@ -23,9 +23,9 @@ export function NowCard({ next, part, left, total, team = false, page = false }:
   // Fokus dengan pomodoro hanya untuk pekerjaan yang memang butuh waktu.
   const focus = i && (i.kind === "tugas" || i.kind === "mimpi") && (i.tick?.t === "tugas" || i.tick?.t === "rencana") ? (i.tick.t === "tugas" ? ("task" as const) : ("plan" as const)) : null;
   return (
-    <section id="sekarang" aria-label="Sekarang ngapain?" className="scroll-mt-24 rounded-2xl bg-brand p-4 text-white shadow-soft">
+    <section id="sekarang" aria-label="Sekarang ngapain?" className={`scroll-mt-24 text-white ${inner ? "border-t border-white/15 px-4 pt-3 pb-4" : "rounded-2xl bg-brand p-4 shadow-soft"}`}>
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-bold">Sekarang ngapain?<Info light title="Sekarang ngapain?">EClub melihat jam dan daftar Anda hari ini, lalu menunjukkan satu hal yang paling pas dikerjakan. Bukan jadwal yang kaku. Kalau sedang tidak bisa, tekan Yang lain dulu.</Info></h2>
+        <h2 className="text-sm font-bold">{inner ? "Satu hal dulu" : "Sekarang ngapain?"}<Info light title="Sekarang ngapain?">EClub melihat jam dan daftar Anda hari ini, lalu menunjukkan satu hal yang paling pas dikerjakan. Bukan jadwal yang kaku. Kalau sedang tidak bisa, tekan Yang lain dulu.</Info></h2>
         <span className="shrink-0 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold">{p.emoji} {p.label}</span>
       </div>
       {i ? (
@@ -48,7 +48,7 @@ export function NowCard({ next, part, left, total, team = false, page = false }:
           </div>
         </>
       ) : (
-        <p className="mt-3 text-[15px] leading-relaxed">{total ? <><b>Semua sudah beres 🎉</b> Istirahat juga bagian dari bertumbuh.</> : <><b>Belum ada rencana hari ini.</b> Tulis satu hal kecil di daftar Dikerjakan hari ini.</>}</p>
+        <p className="mt-3 text-[15px] leading-relaxed">{total ? <><b>Semua sudah beres 🎉</b> Istirahat juga bagian dari bertumbuh.</> : <><b>Belum ada rencana hari ini.</b> Tulis satu hal kecil lewat tombol Tugas.</>}</p>
       )}
       {!page && (
         <Link href="/panduan-hari" className="mt-3 flex min-h-10 items-center justify-between border-t border-white/15 pt-2 text-[13px] font-semibold text-white/85">

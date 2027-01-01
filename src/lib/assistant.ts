@@ -113,11 +113,12 @@ async function getAssistantStatsRaw(): Promise<AssistantStats> {
   };
 }
 
-async function getSyukurTodayRaw(): Promise<boolean> {
-  if (isDemoMode) return false;
+/** Jurnal syukur hari ini. null = belum menulis. */
+async function getSyukurTodayRaw(): Promise<{ items: string[]; mood: number | null } | null> {
+  if (isDemoMode) return null;
   const supabase = await createClient();
-  const { data } = await supabase.from("gratitude_entries").select("entry_date").eq("entry_date", todayJakarta()).maybeSingle();
-  return !!data;
+  const { data } = await supabase.from("gratitude_entries").select("items, mood").eq("entry_date", todayJakarta()).maybeSingle();
+  return data ? { items: (data.items as string[] | null) ?? [], mood: (data.mood as number | null) ?? null } : null;
 }
 
 // Satu kali per permintaan (halaman memanggilnya dari beberapa komponen).

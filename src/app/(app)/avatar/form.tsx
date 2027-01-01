@@ -151,7 +151,7 @@ export function AvatarForm({ hijabOk, init, owned: owned0, points, scale = 1 }: 
           </button>
         ))}
         {lockedNow.length > 0 && (
-          <Link href="/today#misi" className="block text-center text-xs text-white/60 underline">
+          <Link href="/dashboard#misi" className="block text-center text-xs text-white/60 underline">
             Kumpulkan poin dari laporan harian & misi
           </Link>
         )}

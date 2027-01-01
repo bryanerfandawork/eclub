@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AktivitasTabs } from "@/components/linimasa/tabs";
 import { Part } from "@/components/part";
 import { PageHeader } from "@/components/ui";
 import { CIRCLES, listPosts, me } from "@/lib/community";
@@ -18,6 +19,7 @@ export default async function KomunitasPage({ searchParams }: { searchParams: Pr
   const info = CIRCLES.find((x) => x.key === circle)!;
   return (
     <>
+      <AktivitasTabs active="diskusi" />
       <PageHeader eyebrow="Komunitas EClub" title="Tumbuh bareng, bukan sendirian" desc="Berbagi kemenangan, bertanya, dan saling menyemangati sesama pelaku usaha di fase yang sama." />
       <div className="-mx-5 mb-4 flex gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:px-0">
         {CIRCLES.map((x) => (

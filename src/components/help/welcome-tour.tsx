@@ -58,14 +58,14 @@ const STEPS: Step[] = [
     title: "Taman Tumbuh",
     body: ({ viaMenu }) =>
       (viaMenu ? "Taman Tumbuh ada di daftar menu ini. " : "") +
-      "Menu Taman di bawah. Ini rumah Teman Tumbuh, avatarmu. Selesaikan jadwal hari ini, makanannya siap, lalu kamu yang menyuapinya. Ketuk satu makanan untuk melihat yang belum selesai, ketuk tulisannya untuk mencentang, dan mimpimu jadi peta perjalanan. Selama setup belum selesai, kartu 3 langkah di sini memandumu, lalu avatarmu lahir.",
+      "Menu Taman di bawah. Ini rumah Teman Tumbuh, avatarmu. Selesaikan jadwal hari ini, makanannya siap, lalu kamu yang menyuapinya. Ketuk satu makanan untuk melihat yang belum selesai, ketuk tulisannya untuk mencentang, dan mimpimu tampil bergambar di bawahnya. Selama setup belum selesai, kartu 3 langkah di sini memandumu, lalu avatarmu lahir.",
   },
   {
     targets: ["avatar"],
     center: true,
     title: "Main bareng avatarmu 🎮",
     body: () =>
-      "Tekan tombol gerakan supaya avatarmu lompat, putar, atau goyang. Tekan 💬 Cerita untuk curhat soal harimu, avatarmu akan membalas. Geser kartunya untuk membalik dan melihat Kartu Karakter. Kumpulkan poin dari misi untuk naik level, membuka gaya, dan tukar poin dengan baju, aksesoris, atau gerakan baru di Toko Avatar. Di bawahnya ada tab Tantangan, Lencana, dan Musim; tekan tanda ? kalau bingung. Ruang diskusi member ada di bawahnya lagi.",
+      "Tekan tombol gerakan supaya avatarmu lompat, putar, atau goyang. Tekan 💬 Cerita untuk curhat soal harimu, avatarmu akan membalas. Geser kartunya untuk membalik dan melihat Kartu Karakter. Kumpulkan poin dari misi untuk naik level, membuka gaya, dan tukar poin dengan baju, aksesoris, atau gerakan baru di Toko Avatar. Di bawahnya ada mimpi, Tahap saya, misi, Lencana, dan Musim; tekan tanda ? kalau bingung.",
   },
   {
     targets: ["/dashboard", "menu", "menu-strip"],
@@ -76,7 +76,7 @@ const STEPS: Step[] = [
   {
     targets: ["/tim"],
     title: "Aktivitas",
-    body: ({ lite }) => (lite ? "Aktivitas yang mengundangmu ada di sini. Tugasmu juga otomatis muncul di Hari ini." : "Kerja bareng tim, project, komunitas, kuliah, atau keluarga. Bagi tugas, minta bukti, pantau progres."),
+    body: ({ lite }) => (lite ? "Tempat teman, acara, dan ruang diskusi member. Diundang ke tim? Aktivitasnya ada di sini, dan tugasmu otomatis muncul di Hari ini." : "Kerja bareng tim, project, komunitas, kuliah, atau keluarga. Bagi tugas, minta bukti, pantau progres. Momen teman dan ruang diskusi juga di sini."),
   },
   {
     targets: ["/learn"],
@@ -107,7 +107,7 @@ const STEPS: Step[] = [
   {
     targets: ["/profile"],
     title: "Profil",
-    body: () => "Data diri, notifikasi HP, kartu member, paket, dan Pusat Informasi.",
+    body: () => "Data diri, notifikasi HP, kartu member, paket, ajak teman, dan Pusat Informasi.",
   },
   {
     targets: ["help", "/profile"],
@@ -117,7 +117,7 @@ const STEPS: Step[] = [
   },
   {
     title: "Siap bertumbuh! 🚀",
-    body: () => "Langkah pertamamu: catat satu uang masuk atau keluar, pilih satu mimpi, lalu kenali posisimu. Semuanya ada di Taman Tumbuh, sekitar 7 menit, dan avatarmu lahir. Setelah itu buka Hari ini setiap pagi untuk misi dan poin. Tur ini bisa diputar ulang kapan saja dari Pusat Informasi.",
+    body: () => "Langkah pertamamu: catat satu uang masuk atau keluar, pilih satu mimpi, lalu kenali posisimu. Semuanya ada di Taman Tumbuh, sekitar 7 menit, dan avatarmu lahir. Setelah itu buka Hari ini setiap pagi, lalu mampir ke Taman untuk menyuapi avatar dan mengambil poin. Tur ini bisa diputar ulang kapan saja dari Pusat Informasi.",
   },
 ];
 

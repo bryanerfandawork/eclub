@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getStartScreen } from "@/lib/game-server";
 import { StartToggle } from "@/components/game/start-toggle";
 import { ChevronRight, Crown, HelpCircle, LogOut, Mail } from "lucide-react";
+import { AffiliateCard } from "@/components/affiliate-card";
 import { MemberCard } from "@/components/member-card";
 import { getMemberCard } from "@/lib/member";
 import { aiConfigured } from "@/lib/ai";
@@ -115,6 +116,8 @@ export default async function ProfilePage() {
             )}
             {account.tier === "pro" && <MenuRow href="/asisten" emoji="✨" title="Asisten Pro AI" />}
           </section>
+
+          <div className="mt-5"><Part quiet><AffiliateCard /></Part></div>
 
           <h2 className="mt-6 mb-2 px-1 text-sm font-bold text-muted">Pengaturan</h2>
           <section className="card divide-y divide-line overflow-hidden" aria-label="Pengaturan">

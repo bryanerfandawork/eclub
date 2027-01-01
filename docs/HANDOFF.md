@@ -1133,3 +1133,12 @@ Masalahnya: fitur Mimpi jarang dibuka karena terpisah dari kegiatan harian. Jadi
 - **Tahap SEF:** `lib/sef-path.ts`. Syaratnya dibaca dari catatan dan semuanya bisa dipenuhi akun Gratis. `advanceStage` menulis hasil `cek-posisi` baru, jadi semua fitur yang membaca posisi ikut.
 - **Setup:** urutan di `lib/steps.ts` sekarang uang, mimpi, posisi.
 - **Paket:** `day_guide` (jam sendiri) Plus. Usulan AI `/api/ai/hari` Pro AI, 1 kredit, tersimpan satu kali per hari di `ai_notes`.
+
+## Pembagian tombol bawah (1 Jan 2027, v0.102.0, tanpa SQL, Ridha)
+- **Aturannya:** Hari ini = serius dan cepat. Taman = seru dan santai. Aktivitas = teman, acara, tugas tim, ruang diskusi. Belajar = kelas dan event. Profil = pengaturan, paket, ajak teman dan komisi. Satu hal hanya punya satu rumah; tempat lain cukup menautkan.
+- **Hari ini:** `components/today/day-tiles.tsx` = 4 tombol, isinya (`data-panel`) selalu ada di halaman tetapi `hidden`. `HashOpen` dan `FoodFocus` membuka tombolnya lewat `openPanelOf()` (kejadian `eclub:panel`), jadi `/today#rencana-<id>`, `#kebiasaan`, `#keuangan`, `#isi-syukur`, dan `?isi=` tetap jalan. Fitur harian baru masuk ke salah satu tombol, bukan kartu baru.
+- **Angka tombol** = `getFeedPlan()`, sama dengan makanan di Taman. Jangan membuat hitungan kedua.
+- **Mimpi:** `getDreamDayList()` satu-satunya sumber. Kecil di Hari ini (`dream-strip.tsx`), besar di Taman (`dream-garden.tsx`, `dream-hero.tsx`). `startStep` dan `setAside` hanya menulis `dream_focus` untuk mimpi utama, supaya tombol cepat mimpi lain tidak menggantinya.
+- **Taman:** Peta Mimpi dan Wilayah perjalanan dihapus sebagai bagian sendiri (titik di bawah gambar; lipatan "Lihat semua tahap" di `StageCard`, kunci Plus-nya tetap). `/dashboard#peta` masih dikenali.
+- **Pindahan:** misi dan hadiah ke Taman (`/dashboard#misi`), ruang diskusi ke `/tim/linimasa#komunitas` dan tab Diskusi, kilas balik, ajakan berteman, dan acara terdekat (`next-event.tsx`) ke Linimasa, `AffiliateCard` ke Profil (`/profile#ajak-teman`).
+- **Menu bawah** sama untuk semua paket. Akun undangan tim (simple) tetap memakai Langkah Awal dan melihat daftar tugasnya langsung terbuka di Hari ini.
