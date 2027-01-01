@@ -10,7 +10,7 @@ import { SubmitButton } from "../submit-button";
  * Satu tombol: jadikan sesuatu (langkah mimpi, materi kelas) rencana aksi harian.
  * Menghubungkan Mimpi / Kelas → Laporan Harian tanpa perlu mengetik ulang.
  */
-export function QuickPlan({ title, date, dreamId, label, compact }: { title: string; date: string; dreamId?: string | null; label: string; compact?: boolean }) {
+export function QuickPlan({ title, date, dreamId, stepId, label, compact }: { title: string; date: string; dreamId?: string | null; /** Langkah mimpi asalnya (SQL 177): dicentang di satu tempat, ikut tercentang di tempat lain. */ stepId?: string; label: string; compact?: boolean }) {
   const [state, action] = useActionState(addDaily, undefined);
   if (state?.message)
     return (
@@ -23,6 +23,7 @@ export function QuickPlan({ title, date, dreamId, label, compact }: { title: str
       <input type="hidden" name="title" value={title.slice(0, 160)} />
       <input type="hidden" name="date" value={date} />
       {dreamId && <input type="hidden" name="dream_id" value={dreamId} />}
+      {stepId && <input type="hidden" name="step_id" value={stepId} />}
       <SubmitButton
         className={compact ? "inline-flex items-center gap-1 rounded-full bg-paper px-2.5 py-1 text-[11px] font-semibold text-brand hover:bg-gold-soft" : "btn-ghost"}
         pendingText="…"

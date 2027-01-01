@@ -101,6 +101,8 @@ import { cache, Suspense } from "react";
 import { Part } from "@/components/part";
 import type { HabitLite } from "@/lib/status-suggest";
 import { FoodFocus } from "@/components/avatar/food-focus";
+import { FOODS } from "@/lib/avatar";
+import { dreamOptions, getDreamDay } from "@/lib/dream-daily-server";
 import { getMeals, readyFeed } from "@/lib/feed-plan-server";
 import { FeedCelebrate } from "@/components/avatar/feed-celebrate";
 
@@ -439,7 +441,9 @@ export async function Tasks() {
 
   const overdue = items.filter((a) => a.action_date < today && statusOf(a) === "open");
   const later = items.filter((a) => a.action_date === tomorrow && statusOf(a) === "open");
-  const createdToday = items.filter((a) => jktDate(a.created_at) === today).length;
+  // Satu langkah mimpi per hari tidak memakan batas rencana paket Gratis (sama dengan addDaily).
+  const newToday = items.filter((a) => jktDate(a.created_at) === today);
+  const createdToday = newToday.length - (newToday.some((a) => a.dream_action_id) ? 1 : 0);
   const left = limit === null ? null : Math.max(0, limit - createdToday);
   const pct = total ? Math.round((doneAll / total) * 100) : 0;
 
@@ -654,6 +658,23 @@ export async function Tasks() {
 /* ---------- Bagian bawah: menunggu topReady() ---------- */
 
 /** Event EClub dan acara dekat. */
+/** Malam hari: ke tombol "Tutup hari ini" di Taman. Satu tombol saja, di sini hanya penunjuknya (Ridha, 1 Jan 2027). */
+export async function DayEnd() {
+  const [{ meals, plan, close }, dream] = await Promise.all([getMeals(), getDreamDay().catch(() => null)]);
+  if (!meals || !plan || !close || !(close.closed || close.can)) return null;
+  if (!close.closed && FOODS.every((f) => plan[f.key].ready || meals.today.includes(f.key))) return null;
+  return (
+    <Link href="/dashboard#tutup-hari" className="flex items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3 text-sm hover:border-gold">
+      <span className="text-xl" aria-hidden>🌙</span>
+      <span className="min-w-0 flex-1">
+        <b className="block text-heading">{close.closed ? "Hari ini sudah ditutup" : "Tutup hari ini"}</b>
+        <span className="block text-xs text-muted">{close.closed ? (dream?.closer ? `Hari ini lebih dekat ke ${dream.dream.title}: ${dream.closer}. Selamat istirahat.` : "Selamat istirahat. Besok mulai lagi.") : "Ada yang tidak sempat? Pindahkan ke besok, lalu istirahat."}</span>
+      </span>
+      <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
+    </Link>
+  );
+}
+
 export async function Dates() {
   await topReady();
   const today = todayJakarta();
@@ -970,8 +991,7 @@ export async function Offers({ welcome }: { welcome: boolean }) {
 
 /** Lembar Catat, tujuan tombol makanan di Taman, dan ucapan terima kasih Teman Tumbuh. Tidak terlihat sampai dipakai. */
 export async function Tools() {
-  const [{ plus, firstName }, fin, custom, settings, allDreams, finToday] = await Promise.all([getBase(), getFinNow(), getCustomCats(), getSettings(), getDreams(), getFinToday()]);
-  const dreams = allDreams.filter((d) => d.status === "active").map((d) => ({ id: d.id, title: d.title }));
+  const [{ plus, firstName }, fin, custom, settings, dreams, finToday] = await Promise.all([getBase(), getFinNow(), getCustomCats(), getSettings(), dreamOptions(), getFinToday()]);
   return (
     <>
       {/* Tombol makanan di Taman → isian yang tepat; pop-up terima kasih Teman Tumbuh setiap makanan baru (Ridha, 14 Des). */}

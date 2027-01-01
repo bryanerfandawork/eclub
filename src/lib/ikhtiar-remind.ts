@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { placesOf } from "./challenge-remind";
+import { closedToday } from "./day-close-server";
 import { todayJakarta } from "./format";
 import { WORDS, chainOf, inFaith, isFaith, type Faith, isFreeSet, readingOf, rib, sum, type Session } from "./ikhtiar";
 import { deedOf, onDay } from "./deeds";
@@ -215,10 +216,12 @@ async function pausedDue(admin: SupabaseClient, now: number): Promise<Due[]> {
   const users = [...new Set(rows.map((r) => r.user_id))];
   const [places, faiths] = await Promise.all([placesOf(admin, users), faithsOf(admin, users)]);
   const own = await ownOf(admin, rows);
+  // Harinya sudah ditutup (SQL 176): sisa hitungan diingatkan lagi besok. Jam yang dipilih sendiri dan waktu sholat tetap jalan.
+  const shut = await closedToday(admin, users);
   const seen = new Set<string>();
   const due: Due[] = [];
   for (const s of rows) {
-    if (seen.has(s.user_id) || !inFaith(faiths.get(s.user_id) ?? null, s.set_key) || !ownFits(faiths.get(s.user_id) ?? null, s.set_key, own)) continue;
+    if (seen.has(s.user_id) || shut.has(s.user_id) || !inFaith(faiths.get(s.user_id) ?? null, s.set_key) || !ownFits(faiths.get(s.user_id) ?? null, s.set_key, own)) continue;
     const { day, min } = localNow(places.get(s.user_id)?.tz ?? WIB, now);
     if (min < 8 * 60 || min >= 21 * 60) continue;
     // Dzikir sesudah sholat hanya diingatkan di hari yang sama. Bacaan lain setelah 2 jam.

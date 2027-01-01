@@ -13,8 +13,8 @@ export const metadata = { title: "Cara EClub bekerja" };
 
 /** Satu putaran harian: inti EClub. Urutan = urutan pemakaian. */
 const LOOP = [
-  { emoji: "💭", name: "Mimpi", href: "/goals", tier: "Gratis", what: "Arah Anda. Ditulis sekali, dipecah jadi langkah kecil.", link: "Langkah kecilnya bisa dijadikan rencana di Hari ini." },
-  { emoji: "☀️", name: "Hari ini", href: "/today", tier: "Gratis", what: "Buka setiap pagi: rencana, kebiasaan, dan syukur. Tinggal centang.", link: "Tugas dari Aktivitas tim juga muncul di sini, jadi cukup satu daftar." },
+  { emoji: "💭", name: "Mimpi", href: "/goals", tier: "Gratis", what: "Arah Anda, tampil sebagai gambar yang makin terang setiap Anda melangkah.", link: "Satu langkah kecilnya ditawarkan setiap hari di Hari ini." },
+  { emoji: "☀️", name: "Hari ini", href: "/today", tier: "Gratis", what: "Buka setiap pagi. Kartu Sekarang ngapain? menunjukkan satu hal yang paling penting.", link: "Tugas dari Aktivitas tim juga muncul di sini, jadi cukup satu daftar." },
   { emoji: "💰", name: "Keuangan", href: "/keuangan", tier: "Gratis", what: "Cukup ketik seperti chat: “beli bensin 30rb”. Saldo langsung rapi.", link: "Tabungan mimpi ikut naik dan kemajuan mimpi terhitung otomatis." },
   { emoji: "🌱", name: "Teman Tumbuh", href: "/dashboard", tier: "Gratis", what: "Avatar Anda. Selesaikan jadwal hari ini, lalu suapi dia, ia tumbuh pelan-pelan.", link: "Dapat poin, misi harian, dan lencana. Mimpi jadi peta perjalanannya." },
   { emoji: "📊", name: "Rapor Mingguan", href: "/evaluasi#mingguan", tier: "Gratis", what: "Setiap Minggu, 1 menit: angkanya sudah terisi, Anda memilih satu fokus.", link: "Fokusnya tampil di Hari ini, lalu ditanya lagi minggu depan." },
@@ -24,12 +24,13 @@ const LOOP = [
 const MORE = [
   { emoji: "🗺️", name: "Peta Income", tier: "Gratis + Plus", what: "Membaca catatan Keuangan: uang dari mana, sisanya berapa, dan kurang berapa untuk mimpi." },
   { emoji: "🎯", name: "Target", tier: "Gratis + Plus", what: "Kekurangannya jadi angka kecil: jual per hari atau uang masuk per bulan. Progresnya terisi sendiri. Di bawahnya ada cara menjalaninya: Tantangan, Aktivitas, Acara, dan Ikhtiar Langit." },
-  { emoji: "📍", name: "Cek Posisi & Belajar", tier: "Gratis + Plus", what: "Kelas sesuai posisi Anda di peta SEF, berjenjang dan bersertifikat." },
+  { emoji: "📍", name: "Tahap SEF & Belajar", tier: "Gratis + Plus", what: "Spark, Survive, Sustain, Scale Up, lalu Spread Up. Anda tahu sedang di tahap mana, apa syarat untuk naik, dan kelas mana yang cocok." },
+  { emoji: "🍅", name: "Panduan hari & Pomodoro", tier: "Gratis + Plus", what: "Pilih 1 sampai 3 hal penting, lalu kerjakan dengan fokus 25 atau 50 menit ditemani musik." },
   { emoji: "👥", name: "Aktivitas & tim", tier: "Plus", what: "Kelola kerja tim, kuliah, pengajian, keluarga. Diundang orang lain = gratis ikut." },
   { emoji: "📅", name: "Acara & kalender", tier: "Plus", what: "Undangan, pengingat otomatis, sinkron Google Calendar." },
   { emoji: "🏪", name: "Bisnisku", tier: "Plus", what: "Kasir, stok, gaji, laporan laba. Uangnya langsung masuk Keuangan." },
   { emoji: "✨", name: "Ikhtiar Langit", tier: "Gratis + Plus", what: "Doa dan amalan sesuai mimpi dan isi hatimu, mengikuti agamamu, dengan penghitung, pengingat, dan afirmasi dari mimpimu sendiri." },
-  { emoji: "🧭", name: "Kenali diri", tier: "Gratis + Plus", what: "SWOT, minat & bakat gratis. Tes Gaya Diri & 8 Wheel di Plus." },
+  { emoji: "🧭", name: "Kenali diri", tier: "Gratis + Plus", what: "Tes Jalur Rezeki, SWOT, minat & bakat gratis. Analisa lengkap, Tes Gaya Diri & 8 Wheel di Plus." },
   { emoji: "✨", name: "Asisten AI & WhatsApp", tier: "Pro AI", what: "Tanya apa saja, foto nota, susun langkah mimpi, catat lewat WA." },
 ];
 
@@ -47,7 +48,7 @@ export default async function KenalanPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Langkah 3 · Kenali EClub" title="Begini EClub bekerja" desc="Banyak fitur, tapi intinya satu putaran sederhana setiap hari. Semua saling terhubung, jadi Anda tidak perlu mengisi dua kali." />
+      <PageHeader eyebrow="Langkah 3 · Kenali posisi" title="Begini EClub bekerja" desc="Banyak fitur, tapi intinya satu putaran sederhana setiap hari. Semua saling terhubung, jadi Anda tidak perlu mengisi dua kali." />
 
       <section className="card p-5 lg:p-7">
         <h2 className="font-bold text-heading">Satu putaran, setiap hari</h2>

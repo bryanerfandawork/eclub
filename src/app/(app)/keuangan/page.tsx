@@ -34,6 +34,7 @@ import { MoneyApprovals, WaitingMoney } from "@/components/finance/money-approva
 import { AdvanceActions, HoldActions } from "./kekayaan/client";
 import { earmarked, heldBalance, pocketName, trackedBalance } from "@/lib/pockets";
 import { rupiah, todayJakarta } from "@/lib/format";
+import { dreamOptions } from "@/lib/dream-daily-server";
 
 export const metadata = { title: "Keuangan" };
 
@@ -84,7 +85,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
   const thisMonth = todayJakarta().slice(0, 7);
   warm(() => getHolds(), () => getCustomCats(), () => getSettings());
   const month = /^\d{4}-\d{2}$/.test(sp.m ?? "") && sp.m! <= thisMonth ? sp.m! : thisMonth;
-  const [{ hasAny, pockets, books: allBooks }, acc, dreams, me, adv, projectDue, dueSoon, pending, recentMoney, finToday] = await Promise.all([getFinance(month), getAccount(), getDreams(), isDemoMode ? Promise.resolve({ user: null, row: null }) : getMe(), getAdvances(), getProjectDue(), getDueSoon(7), getPendingMoney(), getRecentMoney(), getFinToday()]);
+  const [{ hasAny, pockets, books: allBooks }, acc, dreams, me, adv, projectDue, dueSoon, pending, recentMoney, finToday] = await Promise.all([getFinance(month), getAccount(), dreamOptions(), isDemoMode ? Promise.resolve({ user: null, row: null }) : getMe(), getAdvances(), getProjectDue(), getDueSoon(7), getPendingMoney(), getRecentMoney(), getFinToday()]);
   const plus = acc.plan === "plus" || isAdmin(acc.role);
   const books = allBooks.filter((b) => b.status === "active");
   const invites = allBooks.filter((b) => b.status === "invited");
@@ -605,7 +606,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
       </p>
       <div className="h-16 lg:hidden" />
       {sp.catat && <AutoCatat note={sp.catat.slice(0, 120)} />}
-      <QuickAdd custom={customAll} defaultWallet={w} defaultBook={books.length ? view.key : undefined} pockets={pockets} books={allBooks} plus={plus} teaser={assistantConfig(await getSettings()).teaser} dreams={dreams.filter((d) => d.status === "active").map((d) => ({ id: d.id, title: d.title }))} />
+      <QuickAdd custom={customAll} defaultWallet={w} defaultBook={books.length ? view.key : undefined} pockets={pockets} books={allBooks} plus={plus} teaser={assistantConfig(await getSettings()).teaser} dreams={dreams} />
     </>
   );
 }

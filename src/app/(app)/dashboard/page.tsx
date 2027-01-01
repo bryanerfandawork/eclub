@@ -10,6 +10,7 @@ import { FlipStage } from "@/components/avatar/flip-stage";
 import { INSIGHTS } from "@/lib/disc/insights";
 import { badgesOf } from "@/lib/badges";
 import { CharacterCard } from "@/components/avatar/character-card";
+import { getJalur } from "@/lib/jalur/server";
 import { getDiscResult } from "@/lib/disc/server";
 import { communityWaUrl, getLimit, getSettings } from "@/lib/plans";
 import { latestPosts } from "@/lib/community";
@@ -39,6 +40,8 @@ import { getSefProgress, listCourses } from "@/lib/lms";
 import { AvatarStage } from "@/components/avatar/avatar-stage";
 import { FeedCelebrate } from "@/components/avatar/feed-celebrate";
 import { isDemoMode } from "@/lib/supabase/config";
+import { Part } from "@/components/part";
+import { StageCard } from "@/components/sef/stage-card";
 import { JourneyMap } from "@/components/avatar/journey-map";
 import { BirthOverlay } from "@/components/avatar/birth-overlay";
 import { GenderAsk } from "@/components/avatar/gender-ask";
@@ -58,7 +61,7 @@ export default async function DashboardPage() {
   const courseList = listCourses();
   const shareInfo = myShare();
   // Semua data diambil bersamaan (bukan satu per satu) supaya Home cepat terbuka.
-  const [profile, dreams, cons, placed, events, share, journey, av, lite, game, bday, disc, ewRes, wheelHist, discLimit, ewLimit, shop, growth, sources, food, season, settings, posts, challenge, startChoice, paths, prog, aff] = await Promise.all([
+  const [profile, dreams, cons, placed, events, share, journey, av, lite, game, bday, disc, ewRes, wheelHist, discLimit, ewLimit, shop, growth, sources, food, season, settings, posts, challenge, startChoice, paths, prog, aff, jalur] = await Promise.all([
     getProfile(),
     getDreams(),
     getConsistency(),
@@ -89,6 +92,7 @@ export default async function DashboardPage() {
     getDreams().then((d) => getDreamPaths(d)),
     courseList.then((c) => getSefProgress(c)),
     shareInfo.then((s) => (s.eligible && s.code ? getAffiliate() : null)),
+    getJalur(),
   ]);
 
   const firstName = panggil(profile.full_name);
@@ -123,7 +127,7 @@ export default async function DashboardPage() {
   });
   const discType = disc?.result.natural.primary;
   const charLabel = discType ? (INSIGHTS[discType]?.tagline ?? null) : null;
-  const character = <CharacterCard a={a} disc={disc} discLocked={discLimit === 0} ew={ew} ewLocked={ewLimit === 0} wheel={wheel} placement={placement} />;
+  const character = <CharacterCard a={a} disc={disc} discLocked={discLimit === 0} jalur={jalur} ew={ew} ewLocked={ewLimit === 0} wheel={wheel} placement={placement} />;
 
   return (
     <div className="space-y-6 lg:space-y-8">
@@ -148,7 +152,7 @@ export default async function DashboardPage() {
               <>
                 <FlipStage
                   back={character}
-                  front={<AvatarStage first={profile.full_name ? firstName : ""} plus={av.full} charLabel={charLabel} moves={shop.owned} a={a} mood={mood} line={food.meals?.waiting.length ? waitLine(profile.full_name ? firstName : "", food.meals.waiting.length, fed) : moodLine(mood, a.name, profile.full_name ? firstName : "", hour, fed)} meals={food.meals} plan={food.plan} sources={sources} feed={feed} streak={cons.streak} weekFilled={cons.weekFilled} sky={skyOf(hour)} game={game.ready ? { level: game.level.level, title: game.level.title, pct: game.level.pct, points: game.points, missionsDone: game.missions.filter((m) => m.done).length, shields: cons.shields, snacks: game.snacks, quiet: challenge.items.some((c) => c.status === "active" || c.status === "done") } : undefined} hat={!!bday} growth={growth} />}
+                  front={<AvatarStage first={profile.full_name ? firstName : ""} plus={av.full} charLabel={charLabel} moves={shop.owned} a={a} mood={mood} line={food.close?.closed && !food.meals?.waiting.some((w) => w.day === today) ? `Terima kasih untuk hari ini${profile.full_name ? `, ${firstName}` : ""}. Istirahat yang cukup, besok kita mulai lagi.` : food.meals?.waiting.length ? waitLine(profile.full_name ? firstName : "", food.meals.waiting.length, fed) : moodLine(mood, a.name, profile.full_name ? firstName : "", hour, fed)} meals={food.meals} plan={food.plan} close={food.close} sources={sources} feed={feed} streak={cons.streak} weekFilled={cons.weekFilled} sky={skyOf(hour)} game={game.ready ? { level: game.level.level, title: game.level.title, pct: game.level.pct, points: game.points, missionsDone: game.missions.filter((m) => m.done).length, shields: cons.shields, snacks: game.snacks, quiet: challenge.items.some((c) => c.status === "active" || c.status === "done") } : undefined} hat={!!bday} growth={growth} />}
                 />
                 {!cons.meals && (a.born_at || isDemoMode) && <FeedCelebrate here feed={feed} snacks={cons.snacks} a={a} first={firstName} date={today} hat={!!bday} />}
                 <GrowUp a={a} stage={growth.stage} name={growth.name} emoji={growth.emoji} />
@@ -199,6 +203,7 @@ export default async function DashboardPage() {
           )}
           <div className="mx-auto max-w-3xl">
             <div className="space-y-6">
+              <Part quiet><StageCard /></Part>
               {map}
 
               <AdventureTabs

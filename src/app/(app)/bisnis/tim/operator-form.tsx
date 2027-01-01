@@ -9,6 +9,7 @@ const ROLES = [
   { key: "kasir", label: "Kasir", hint: "Kasir, pesanan & pelanggan" },
   { key: "stok", label: "Stok", hint: "Belanja & hitung stok" },
   { key: "laporan", label: "Laporan", hint: "Lihat omzet & laba" },
+  { key: "produk", label: "Produk", hint: "Ajukan tambah & hapus produk (Anda yang ACC)" },
   { key: "gaji", label: "Gaji", hint: "Siapkan slip (bayar tetap Anda)" },
   { key: "acc", label: "Atasan", hint: "ACC ubah & batal transaksi kasir" },
 ];

@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SHOP_COOKIE } from "@/lib/shop-server";
 
-const PAGES: Record<string, string> = { stok: "/bisnis/stok", produksi: "/bisnis/produksi", ulasan: "/bisnis/toko?t=ulasan", laporan: "/bisnis/laporan" };
+const PAGES: Record<string, string> = { stok: "/bisnis/stok", produksi: "/bisnis/produksi", ulasan: "/bisnis/toko?t=ulasan", laporan: "/bisnis/laporan", produk: "/bisnis/produk" };
 
 /** Pindah bisnis yang sedang dibuka. Hak akses tetap dicek setiap halaman (cookie hanya pilihan). */
 export async function GET(req: NextRequest) {

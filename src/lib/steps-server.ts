@@ -3,6 +3,7 @@ import { cache } from "react";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 import { getAssessmentResults, getDreams, getProfile, getProgressStats } from "./data";
+import { getJalur } from "./jalur/server";
 import { getDiscResult } from "./disc/server";
 import { getIncomeProfile } from "./income-server";
 import { sourcesFilled } from "./income";
@@ -61,7 +62,7 @@ async function countRows() {
 
 async function getDoneMapRaw(): Promise<Record<string, boolean>> {
   const counts = isDemoMode ? null : countRows();
-  const [profile, dreams, stats, disc, ew, placed, income, review, rekapAck, ritmeAck, discLimit, choice] = await Promise.all([
+  const [profile, dreams, stats, disc, ew, placed, income, review, rekapAck, ritmeAck, discLimit, choice, jalur] = await Promise.all([
     getProfile(),
     getDreams(),
     getProgressStats(),
@@ -74,6 +75,7 @@ async function getDoneMapRaw(): Promise<Record<string, boolean>> {
     getAssessmentResults(RITME_KEY, 1),
     getLimit("disc_test"),
     getStartChoice(),
+    getJalur(),
   ]);
   let finance = false;
   let habit = false;
@@ -111,6 +113,7 @@ async function getDoneMapRaw(): Promise<Record<string, boolean>> {
     income: noteIncome || (!!income && !!(income.situation.role || income.sources.some((x) => x.role)) && sourcesFilled(income.sources) && income.expenses.some((e) => e.amount > 0)),
     finance,
     gaya: !!disc,
+    jalur: !!jalur,
     // Tes Gaya Diri khusus Plus: bagi akun gratis jadi opsional, tidak menahan perjalanan.
     gaya_locked: !disc && discLimit === 0,
     minat: chips >= 3,

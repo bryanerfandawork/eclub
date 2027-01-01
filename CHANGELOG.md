@@ -5,6 +5,54 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.101.0 - 2027-01-01
+- Mimpi tampil sebagai gambar di paling atas Hari ini. Pilih dari 12 gambar bergerak atau pakai foto sendiri. Awalnya redup, lalu makin terang setiap Anda melangkah atau menabung.
+- Kartu Sekarang ngapain? menunjukkan satu hal yang paling penting saat ini, lengkap dengan alasannya.
+- Panduan hari: empat bagian hari tanpa jadwal yang kaku, dan pilih 1 sampai 3 hal penting. Isinya dari rencana, tugas, acara, dan kebiasaan yang sudah ada.
+- Tahap saya di Taman Tumbuh mengenalkan urutan bertumbuh (Spark, Survive, Sustain, Scale Up, Spread Up) satu per satu, dengan 3 hal yang tercentang sendiri dari catatan Anda.
+- Langkah awal kini dimulai dari satu catatan uang, lalu satu mimpi, lalu kenali posisi. Yang sudah selesai tidak perlu mengulang.
+- Foto mimpi dikecilkan di HP, hanya Anda yang melihatnya, dan ikut Backup & Restore.
+- Gratis: 1 mimpi bergambar, Sekarang ngapain?, dan Panduan hari. Plus: mimpi tanpa batas dan jam bagian hari sendiri. Pro AI: AI mengusulkan hari Anda dan membaca kapan Anda paling fokus.
+- Pusat Informasi, tur, halaman depan, dan Cerita ikut diperbarui.
+- SQL 179_rasa_mimpi_panduan_hari (pemilik aplikasi).
+
+## 0.100.0 - 2027-01-01
+- Pomodoro: 25 menit fokus 5 istirahat, atau 50 fokus 10 istirahat. Bisa dari tugas Aktivitas (timer kerja ikut menyala), dari shift, atau dari halaman Pomodoro.
+- Musik fokus: hujan, ombak, hutan, lofi, up-beat, atau tanpa musik. Dibuat oleh aplikasi sendiri, jadi bebas hak cipta dan tidak memakai kuota. Bunyi mulai dan bunyi istirahat berbeda.
+- Rincian shift mencatat siklus ke berapa, mengerjakan apa, dan jam berapa. Laporan Aktivitas menghitung siklus per orang.
+- Gratis: 25/5 dan suara hujan. Plus (juga saat shift atau di Aktivitas tim): 50/10 dan semua musik.
+- SQL 180_pomodoro (pemilik aplikasi).
+
+## 0.99.0 - 2027-01-01
+- Bisnisku > Tim: ada peran baru Produk. Orang yang diberi peran ini bisa mengajukan produk baru atau minta menghapus produk.
+- Pemilik mendapat pemberitahuan, lalu tinggal Setujui atau Tolak. Daftar produk baru berubah setelah disetujui.
+- Pengaju dikabari hasilnya dan bisa membatalkan ajuan yang masih menunggu.
+
+## 0.98.0 - 2027-01-01
+- Tes baru: 28 pilihan singkat untuk menemukan pekerjaan yang paling menghidupkan Anda dari delapan jalur. Sekitar 5 menit, terbuka untuk semua paket.
+- Hasilnya grafik jaring laba-laba dengan dua garis: yang Anda sukai dan yang sehari-hari dikerjakan.
+- Satu langkah kecil dari hasil tes bisa langsung dimasukkan ke Hari ini.
+- Plus: analisa lengkap, jebakan uang, ide penghasilan, rekan pelengkap, rencana 4 minggu, simpan PDF, dan ulangi kapan saja. Pro AI: dibahas dengan Coach AI.
+- Tersambung ke Kartu Karakter, Potensi Diri, Rekap, ide penghasilan, dan Coach AI.
+- SQL 178_jalur_rezeki (pemilik aplikasi), hanya supaya batas paketnya bisa diubah di Admin.
+
+## 0.97.0 - 2027-01-01
+- Mimpi utama tampil di Hari ini dengan satu langkah kecil untuk hari itu. Cukup sekitar 10 menit, dan boleh sebagian saja.
+- Centang di Hari ini atau di halaman Mimpi, keduanya ikut tercentang.
+- Tombol Sisihkan uang untuk mimpi, dan tawaran menyisihkan sedikit setelah uang masuk pribadi dicatat.
+- Belum tahu mimpinya? Jawab 3 pertanyaan, lalu pilih dari 3 saran, termasuk mimpi kecil 30 hari.
+- Tutup hari ini dan Rapor Mingguan menunjukkan langkah untuk mimpi.
+- Plus dan Pro AI: diingatkan di HP pada waktu luang pilihan Anda, dan jejak 30 hari. Gratis: jejak 7 hari.
+- SQL 177_mimpi_harian (pemilik aplikasi).
+
+## 0.96.0 - 2027-01-01
+- Tombol Tutup hari ini di Taman, mulai jam 20.00 WIB, untuk hari yang memang tidak selesai.
+- Makanan yang separuh daftarnya sudah selesai tetap bisa disuapkan setelah hari ditutup.
+- Tugas yang belum selesai bisa dipindah ke besok, dan Anda yang memilih. Tugas rutin tetap mengikuti jadwalnya sendiri.
+- Bisa dibuka lagi sebelum jam 24.00 WIB. Tugas yang tadi dipindah kembali ke hari ini.
+- Setelah ditutup, ajakan mengisi tantangan berhenti sampai besok. Waktu sholat tetap diingatkan.
+- SQL 176_tutup_hari (pemilik aplikasi).
+
 ## 0.95.0 - 2027-01-01
 - Bacaan rutin Al-Qur'an punya tempat sendiri. Membuka surat lain, misalnya Yasin atau Al-Kahfi, tidak lagi menggeser ayat bacaan rutinmu.
 - Surat lain tercatat terpisah di Bacaan lain, lengkap dengan ayat terakhirnya. Bisa dilanjutkan atau dibaca dari awal.

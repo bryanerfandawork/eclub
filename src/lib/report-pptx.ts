@@ -190,7 +190,7 @@ export async function reportPptx(r: ActivityReport): Promise<Buffer> {
   if (show("jam") && r.work.people.length) {
     blocks.push({
       title: "Jam kerja per orang",
-      note: r.work.total ? `total ${r.work.total}` : undefined,
+      note: [r.work.total && `total ${r.work.total}`, r.work.people.some((x) => x.cycles) && `siklus pomodoro ${r.work.people.reduce((n, x) => n + x.cycles, 0)}`].filter(Boolean).join(" · ") || undefined,
       head: ["Nama", "Total jam kerja", "Hari kerja", "Rata-rata/hari", "Tugas"],
       rows: r.work.people.map((x) => [{ text: x.name, options: { bold: true } }, { text: x.hours, options: { bold: true, color: C.success } }, { text: String(x.days) }, { text: x.avg }, { text: String(x.tasks) }]),
       colW: [4.5, 2.6, 1.8, 2.0, 1.43],

@@ -31,6 +31,7 @@ import { liteMobileNav, liteSidebarNav, mobileNav, sidebarNav, simpleMobileNav, 
 import { signOut } from "@/app/actions/auth";
 import { AmalanReminderPopup } from "./amalan/reminder";
 import { WaGroupPopup } from "./wa-group";
+import { PomodoroPlayer } from "./pomodoro/player";
 import { FocusMode } from "./challenge/focus-mode";
 import type { Challenge } from "@/lib/challenge";
 import type { AvatarConfig } from "@/lib/avatar";
@@ -140,6 +141,7 @@ export function AppShell({
         {!demo && <ShiftBridge />}
         <WaGroupPopup enabled={!demo && (plan === "plus" || admin)} />
       </Suspense>
+      {!demo && <PomodoroPlayer owner={email} plus={plan === "plus" || admin} />}
       <FormBusy />
       <ConfirmHost />
       {/* Sidebar desktop */}

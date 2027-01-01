@@ -28,7 +28,7 @@ export const SEF_STEPS: { key: SefStepKey; phase: (typeof SEF_PHASES)[number]["k
     no: 1,
     name: "Personal Mapping",
     desc: "Memetakan potensi, kekuatan, dan kompetensi entrepreneur Anda.",
-    tools: [{ label: "Tes 8 Wheel Entrepreneur", href: "/assessment/8-wheel-entrepreneur" }],
+    tools: [{ label: "Tes Jalur Rezeki", href: "/jalur-rezeki" }, { label: "Tes 8 Wheel Entrepreneur", href: "/assessment/8-wheel-entrepreneur" }],
   },
   {
     key: "acquisition",

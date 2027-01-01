@@ -77,6 +77,7 @@ export const SPECIAL_FEATURES: Record<string, string> = { __pending_order: "Puny
 export const TEST_LABELS: Record<string, string> = {
   "cek-posisi": "Cek Posisi",
   disc: "Tes DISC",
+  "jalur-rezeki": "Tes Jalur Rezeki",
   "8-wheel-entrepreneur": "8 Wheel Entrepreneur",
 };
 

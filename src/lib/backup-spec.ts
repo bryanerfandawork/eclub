@@ -44,6 +44,8 @@ export const BACKUP_PARTS: BackupPart[] = [
     tables: [
       { table: "dreams", sheet: "Mimpi", by: [{ own: "user_id" }], order: "created_at" },
       { table: "dream_actions", sheet: "Langkah Mimpi", by: [{ in: "dream_id", of: "dreams" }], users: ["user_id", "done_by"], order: "created_at" },
+      { table: "dream_photos", sheet: "Foto Mimpi", by: [{ own: "user_id" }], omit: ["data"] },
+      { table: "dream_focus", sheet: "Mimpi Utama", by: [{ own: "user_id" }] },
       { table: "dream_members", sheet: "Anggota Mimpi Bersama", by: [{ in: "dream_id", of: "dreams" }], users: ["user_id", "invited_by"] },
       { table: "dream_contribs", sheet: "Setoran Mimpi Bersama", by: [{ in: "dream_id", of: "dreams" }], users: ["user_id"], order: "created_at" },
       { table: "life_plans", sheet: "Rencana Hidup", by: [{ own: "user_id" }] },
@@ -128,6 +130,8 @@ export const BACKUP_PARTS: BackupPart[] = [
     file: "04 Harian",
     tables: [
       { table: "daily_actions", sheet: "Rencana Harian", by: [{ own: "user_id" }], order: "action_date" },
+      { table: "day_picks", sheet: "Hal Penting Harian", by: [{ own: "user_id" }], order: "day" },
+      { table: "day_guide", sheet: "Jam Panduan Hari", by: [{ own: "user_id" }] },
       { table: "daily_targets", sheet: "Target", by: [{ own: "user_id" }] },
       { table: "habits", sheet: "Kebiasaan", by: [{ own: "user_id" }], order: "created_at" },
       { table: "habit_logs", sheet: "Centang Kebiasaan", by: [{ own: "user_id" }], order: "log_date" },
@@ -147,6 +151,7 @@ export const BACKUP_PARTS: BackupPart[] = [
       { table: "quran_state", sheet: "Al-Qur'an", by: [{ own: "user_id" }] },
       { table: "quran_sessions", sheet: "Riwayat Baca Al-Qur'an", by: [{ own: "user_id" }], order: "created_at" },
       { table: "quran_marks", sheet: "Ayat Tersimpan", by: [{ own: "user_id" }] },
+      { table: "pomodoros", sheet: "Pomodoro", by: [{ own: "user_id" }], order: "created_at" },
     ],
   },
   {
@@ -160,6 +165,7 @@ export const BACKUP_PARTS: BackupPart[] = [
       { table: "shop_operators", sheet: "Operator", by: [{ in: "shop_id", of: "shops" }], users: ["user_id"] },
       { table: "shop_crew", sheet: "Tim Bisnis", by: [{ in: "shop_id", of: "shops" }], users: ["user_id"], order: "created_at" },
       { table: "shop_products", sheet: "Produk & Stok", by: [{ in: "shop_id", of: "shops" }], order: "created_at" },
+      { table: "shop_product_requests", sheet: "Ajuan Produk Tim", by: [{ in: "shop_id", of: "shops" }], users: ["by_user"], order: "created_at", hide: ["data"], noRestore: true },
       { table: "shop_posts", sheet: "Kabar & Promo Toko", by: [{ in: "shop_id", of: "shops" }], order: "created_at" },
       { table: "shop_reviews", sheet: "Ulasan Pembeli", by: [{ in: "shop_id", of: "shops" }], order: "created_at", noRestore: true },
       { table: "shop_stats", sheet: "Performa Etalase", by: [{ in: "shop_id", of: "shops" }], order: "day", noRestore: true },

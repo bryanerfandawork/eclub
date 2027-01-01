@@ -18,6 +18,7 @@ import {
   Gem,
   Gift,
   Compass,
+  Signpost,
   Sparkles,
   HandHeart,
   TrendingUp,
@@ -41,6 +42,8 @@ import {
   Calculator,
   BookHeart,
   MoonStar,
+  Sun,
+  Timer,
 } from "lucide-react";
 
 export type NavItem = {
@@ -70,6 +73,8 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
     section: "Utama",
     items: [
       { label: "Hari ini", href: "/today", icon: CalendarCheck2 },
+      { label: "Panduan Hari", href: "/panduan-hari", icon: Sun },
+      { label: "Pomodoro", href: "/fokus", icon: Timer },
       { label: "Pengingat", href: "/pengingat", icon: BellRing },
       { label: "Asisten Pro AI", href: "/asisten", icon: Sparkles, ai: true },
       { label: "Taman", href: "/dashboard", icon: Gamepad2 },
@@ -107,6 +112,7 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
     section: "3 · Potensi Diri",
     items: [
       { label: "Potensi Diri", href: "/potensi", icon: Sparkles },
+      { label: "Tes Jalur Rezeki", href: "/jalur-rezeki", icon: Signpost },
       { label: "Tes Gaya Diri", href: "/gaya-diri", icon: PieChart },
       {
         label: "8 Wheel Entrepreneur",
@@ -170,6 +176,7 @@ export const simpleSidebarNav: { section: string; items: NavItem[] }[] = [
     section: "Pekerjaan",
     items: [
       { label: "Hari ini", href: "/today", icon: CalendarCheck2 },
+      { label: "Panduan Hari", href: "/panduan-hari", icon: Sun },
       { label: "Tantangan & Kebiasaan", href: "/tantangan", icon: Target },
       { label: "Pengingat", href: "/pengingat", icon: BellRing },
       { label: "Taman", href: "/dashboard", icon: Gamepad2 },
@@ -226,6 +233,8 @@ export const liteSidebarNav: { section: string; items: LiteItem[] }[] = [
     section: "Menu",
     items: [
       { label: "Hari ini", href: "/today", icon: CalendarCheck2 },
+      { label: "Panduan Hari", href: "/panduan-hari", icon: Sun },
+      { label: "Pomodoro", href: "/fokus", icon: Timer },
       { label: "Pengingat", href: "/pengingat", icon: BellRing },
       { label: "Taman", href: "/dashboard", icon: Gamepad2 },
       { label: "Mimpi Saya", href: "/goals", icon: Gem },
@@ -247,6 +256,7 @@ export const liteSidebarNav: { section: string; items: LiteItem[] }[] = [
       { label: "Evaluasi", href: "/evaluasi", icon: ClipboardCheck },
       { label: "Diary", href: "/diary", icon: BookHeart },
       { label: "Cek Posisi", href: "/posisi", icon: Compass },
+      { label: "Tes Jalur Rezeki", href: "/jalur-rezeki", icon: Signpost },
       { label: "Langkah Awal", href: "/journey", icon: Route },
       { label: "Belajar", href: "/learn", icon: GraduationCap },
       { label: "Komunitas", href: "/komunitas", icon: MessagesSquare },

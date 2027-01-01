@@ -6,9 +6,12 @@
 const TITLES: [string, string][] = [
   ["/goals/baru", "Apa yang ingin Anda capai?"],
   ["/goals", "Mimpi saya"],
+  ["/panduan-hari", "Panduan hari"],
   ["/target", "Target"],
   ["/income", "Peta Income"],
+  ["/jalur-rezeki", "Jalur Rezeki Anda"],
   ["/journey", "Langkah awal"],
+  ["/fokus", "Pomodoro"],
   ["/keuangan", "Keuangan"],
   ["/keuangan/kantong", "Kantong uang"],
   ["/keuangan/tagihan", "Tagihan & Piutang"],

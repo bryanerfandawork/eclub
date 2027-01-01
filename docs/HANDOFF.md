@@ -659,6 +659,7 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - **Feeding**: a filled report only prepares food. `tumbu_meals` = eaten, written only by `tumbu_eat(day, kind)` (server action `feedTumbu`), valid for today and the 2 days before. `cons.meals` undefined = SQL 166 not run, old automatic behaviour stays. UI: `components/avatar/meal-row.tsx` in Taman, pop-up `feed-celebrate.tsx` on /today and /kebiasaan.
 - **Growth** = `tumbu_growth.base` + eaten meals since `since`, 1 per meal, max 4 per day. Ridha chose to shrink every Tumbu: base = history recomputed with the slow rule, never above the old value. Old value is in `old_base`; restore with `update public.tumbu_growth set base = old_base;`.
 - **SQL 169 (v0.86.1)**: money rows with source kasir/task/stok never fill Uang from 1 Jan 2027 (`AUTO_MONEY`, `ownMoney` in `src/lib/avatar.ts`, twin in SQL `daily_reports`). `tumbu_feed()` ignores owner-impersonated calls (claims without `exp`), so staff sales do not feed the owner. `tumbu_sources()` lists where each food came from; labels in `SRC` (`avatar.ts`), a new `tumbu_*` trigger needs a label there.
+- **Close the day (Ridha 1 Jan 2027, v0.96.0, SQL 176)**: from 20:00 WIB Taman shows "Tutup hari ini" (`close-day.tsx`, `actions/day-close.ts`, table `day_closes`). On a closed day a food is ready when at least half its list is done (`halfDone`). `closedPlan` keeps the total from the moment of closing, so moving tasks to tomorrow is never a shortcut. Tasks move through `followupDaily` / `setTaskStatus(tomorrow)`, so permissions and team notices stay the same; routine tasks and checklist points do not move. `reopenDay` brings moved tasks back before midnight. Closing mutes non-prayer challenge reminders and unfinished-count reminders for the night; prayer times and self-chosen hours still fire. The 19:00 push runs before the button appears. Points, streak, and "5 of 7 days" do not change. Hari ini only links to it (`DayEnd`).
 - **Finish first (Ridha 1 Jan 2027, v0.88.0, no SQL)**: a main food is ready only when everything scheduled for that day is done and that day's report exists. One rule in `src/lib/feed-plan-server.ts` (`getMeals`), used by Taman, the pop-ups, and `feedTumbu`, which re-checks it before calling `tumbu_eat`. The gate lives in the app, not in SQL. Use `getMeals().meals`, never `cons.meals.waiting`. Overdue work is listed but never blocks. Syukur needs 3 items. Points, streak, and missions still use `daily_reports`. UI: `food-panel.tsx`. **Tick from Taman (Ridha 1 Jan 2027, v0.91.0, no SQL)**: tapping the row text ticks it, tapping again undoes it, details open through the separate "Lihat" link. `PlanItem.tick` describes how; `tickPlan` in `src/app/actions/feed.ts` only forwards to the original actions (toggleDaily, toggleHabit, logChallenge, tickAmalan, setTaskStatus, toggleItem), so proof, money, timer, and ACC rules stay in one place and their redirects open the form. Finished team tasks and rows from activity have no `tick`. Any action that changes one of these rows must revalidate `/dashboard`. `useFresh` in `meal-row.tsx` reloads Taman after the back button or after returning to the app. Anchors: `/today#rencana-<id>`, `/today#kebiasaan-<id>`, `/tantangan#tantangan-<id>`.
 - SNACKS are now only belajar, mimpi, cerita (points: plan feature tumbu_camilan). Day without money: `askNone` on `QuickAdd` shows one button (`markNoTx`).
 
@@ -1089,3 +1090,46 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - `/lengkapi?next=` sekarang diterima. Pembeli event tidak ditanya izin notifikasi selama 30 menit (`eclub_push_skip`).
 - Link Zoom, harga, kursi, dan rekaman diubah di Admin > Jadwal > Ubah acara.
 - Kegiatan rutin (v0.90.0, SQL 170): satu `slug` boleh punya banyak jadwal. Angkatan baru dibuat lewat Admin > Jadwal > Buat jadwal berikutnya. `getEventOffers()` + `pickOffer()` memilih jadwal terdekat yang masih ada kursi, `/nyala-lagi/daftar?jadwal=<id>` memilih tanggal. Kartu besar di `/learn` memakai aturan yang sama. Jangan menjalankan ulang SQL 168 sesudah 170.
+
+## Tes Jalur Rezeki (1 Jan 2027, v0.98.0, SQL 178 opsional)
+
+`/jalur-rezeki`. Isi tes dan teks hasil `src/lib/jalur/data.ts`, penilaian `score.ts` (28 pasang, tiap jalur bertemu tiap jalur lain sekali; nilai 0-7 kemenangan jadi 0-10), loader `server.ts`, aksi `src/app/actions/jalur.ts`. Disimpan di `assessment_results` dengan kunci `jalur-rezeki`. Garis kedua di grafik = seberapa sering dikerjakan sebulan terakhir. `consistency` = koefisien konsistensi Kendall (jawaban acak hampir selalu di bawah 0,5 dan diberi label "Masih bercampur").
+
+- **Hak cipta:** terinspirasi dari gagasan umum "kenali jalur Anda", tetapi nama jalur, soal, teks, dan susunannya karya sendiri. Jangan memakai nama Wealth Dynamics, delapan nama profilnya, unsur kayu/api/tanah/logam, atau diagramnya, di aplikasi maupun materi promosi.
+- **Kejujuran:** belum divalidasi. Selalu tampilkan `JALUR_NOTE`, jangan menulis "terbukti" atau menjanjikan penghasilan.
+- **Batas dengan tes lain:** Jalur Rezeki = pekerjaan yang disukai, Gaya Diri = cara bersikap, 8 Wheel = kemampuan usaha, Cek Posisi = tahap usaha, Wheel of Life = keseimbangan hidup.
+- **Paket:** `jalur_test` (Gratis 1 kali / 3 bulan, Plus bebas), `jalur_report` (Gratis 0, Plus penuh), Coach AI khusus Pro AI.
+- **Sambungan:** `recommend()` di `lib/income.ts` menambah nilai ide yang searah jalur, Kartu Karakter (statistik ke-5, lencana "Kenal diri" tetap 4 tes lama), Rekap, Potensi, konteks AI.
+
+## Mimpi setiap hari (v0.97.0, SQL 177, Ridha 1 Jan 2027)
+Masalahnya: fitur Mimpi jarang dibuka karena terpisah dari kegiatan harian. Jadi mimpi yang datang ke Hari ini, bukan anggota yang harus membuka Mimpi.
+- Dasar riset: menyisihkan saat uang masuk (Save More Tomorrow), pengingat yang menyebut tujuan sendiri (Karlan dkk.), angka kecil per hari (Hershfield dkk.), kemajuan yang dicatat (Harkin dkk. 2016), dan rencana kapan dikerjakan (MCII).
+- **Mimpi utama** = `dream_focus.dream_id`, kalau kosong tanggal target terdekat (`mainDream()` di `lib/dream-daily.ts`). Tampil di kartu "Mimpi & arah" (`today/week.tsx`), bukan kartu baru.
+- **Langkah harian hanya tawaran.** Tidak pernah masuk daftar sendiri, supaya makanan Tumbu tidak tertahan. `daily_actions.dream_action_id` menghubungkannya ke `dream_actions`; trigger SQL 177 menyamakan centang dua arah. `dream_part` = hanya sebagian, langkah besarnya tetap terbuka.
+- Langkah mimpi pertama setiap hari tidak memakan batas rencana paket Gratis (`addDaily`).
+- **Sisihkan uang** memakai tabungan mimpi yang sudah ada (uang tetap di kantong, hanya ditandai). Tawaran setelah uang masuk pribadi paling banyak sekali sehari.
+- **Pengingat** `lib/dream-remind.ts`, dipanggil `api/cron/acara` tiap 5 menit. Plus dan Pro AI, sekali sehari, berhenti bila langkah sudah selesai atau hari sudah ditutup.
+- **3 pertanyaan** di `/goals/baru?bantu=1`: `FINDER`, `SMALL_DREAMS`, `findDreams()` di `lib/dream-templates.ts`. Tanpa AI.
+- Paket: fitur `dream_daily`. Gratis semua alur harian dan jejak 7 hari; Plus pengingat dan jejak 30 hari; Pro AI memakai saran langkah AI yang sudah ada.
+
+## Ajuan produk dari tim (1 Jan 2027, v0.99.0, SQL 181_produk_tim_acc)
+- Peran operator `produk` (Bisnisku > Tim). Anggota tim tidak pernah menulis ke `shop_products`: hanya `shop_product_ask` (tambah / hapus), lalu pemilik `shop_product_decide`. Ajuan di `shop_product_requests`; ubah produk tetap hanya pemilik.
+- UI: `components/shop/product-requests.tsx` di `/bisnis/produk` (pemilik: kartu ACC; tim: daftar + ajukan). Kabar pemilik lewat `biz_alert`, padam lewat trigger `shop_product_request_done`.
+- Paket: ikut aturan tim bisnis (pemilik Plus/Pro AI; anggota boleh Gratis, kena kuota `shop_crew_free`). Ikut backup, tidak dipulihkan.
+
+## Pomodoro (v0.100.0, SQL 180)
+- Tabel `pomodoros` (tulis hanya lewat `pomo_save`). Pemutar global `components/pomodoro/player.tsx` di AppShell; pilihan di `starter.tsx`; tombol pasang-di-mana-saja `focus-start.tsx` (`<FocusStart kind="task"|"plan" id title />`).
+- Musik disintesis Web Audio (`lib/pomodoro-audio.ts`): tidak ada berkas audio, jadi tidak ada lisensi pihak ketiga.
+- Batas: bunyi butuh aplikasi terbuka (browser HP bisa menghentikan audio saat layar dikunci). Tidak ada notifikasi push saat siklus selesai.
+- Istirahat pendek tidak menjeda timer kerja. Rencana pribadi dicatat lewat `pomodoros.plan_id`, bukan `ws_time_logs`.
+
+## Rasa mimpi, tahap SEF, panduan hari (1 Jan 2027, v0.101.0, SQL 179_rasa_mimpi_panduan_hari)
+- **Kenapa:** mimpi adalah ciri khas EClub, tetapi sebelumnya hanya tulisan di bawah Taman. Nadanya semangat dan haru, tidak pernah menagih.
+- **Gambar mimpi:** `dreams.scene` (kosong = ditebak `sceneOf` dari judul dan kategori). 12 animasi SVG di `components/dreams/scene.tsx`, gerakannya CSS `sc-*` di globals.css. Terangnya dihitung `glowOf` dari dana, langkah, dan hari bergerak; tidak disimpan.
+- **Foto:** dikecilkan di HP sampai sekitar 60 KB, disimpan di tabel `dream_photos` (paling banyak 30 per orang), dibaca lewat `/api/mimpi/[id]` dengan RLS milik sendiri. Tidak memakai Google Drive karena berkas Drive EClub terbuka untuk siapa saja yang punya tautannya. Mimpi Bersama: foto hanya terlihat oleh pemilik mimpi.
+- **Backup & Restore:** `dream_photos`, `day_picks`, `day_guide`, `dream_focus` ada di backup-spec. Restore mengirim foto 10 baris sekali kirim supaya tidak melewati batas ukuran Vercel. Di Excel isi fotonya tidak ditulis.
+- **Hari ini:** `DreamTop` (#mimpi) paling atas, lalu `NowSection`. `Week` sekarang kartu "Arah saya" (#arah).
+- **Panduan hari** (`/panduan-hari`): `lib/day-guide.ts` hitungan murni dari `getFeedPlan()`. Jangan membuat daftar kedua; yang disimpan hanya pilihan (`day_picks`) dan jam (`day_guide`). Istilahnya "hal penting hari ini" supaya tidak tertukar dengan Mode Fokus (Tantangan) dan fokus minggu (Rapor).
+- **Tahap SEF:** `lib/sef-path.ts`. Syaratnya dibaca dari catatan dan semuanya bisa dipenuhi akun Gratis. `advanceStage` menulis hasil `cek-posisi` baru, jadi semua fitur yang membaca posisi ikut.
+- **Setup:** urutan di `lib/steps.ts` sekarang uang, mimpi, posisi.
+- **Paket:** `day_guide` (jam sendiri) Plus. Usulan AI `/api/ai/hari` Pro AI, 1 kredit, tersimpan satu kali per hari di `ai_notes`.

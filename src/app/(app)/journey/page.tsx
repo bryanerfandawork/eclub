@@ -18,7 +18,7 @@ export default async function JourneyPage() {
         desc={
           j.setupDone
             ? "Setup awal sudah selesai. Isian di bawah tidak wajib dan tidak dikejar waktu. Setiap isian membuat saran EClub makin cocok untuk Anda."
-            : "Tulis satu mimpi (ada contohnya), Cek Posisi, lalu kenali cara EClub bekerja. Sekitar 7 menit. Setelah itu Anda memilih mau mulai dari mana."
+            : "Catat satu uang masuk atau keluar, pilih satu mimpi (ada contohnya), lalu kenali posisi Anda. Sekitar 7 menit. Setelah itu Anda memilih mau mulai dari mana."
         }
       />
       {j.setupDone ? <JourneyUpdate /> : <JourneyCard j={j} />}

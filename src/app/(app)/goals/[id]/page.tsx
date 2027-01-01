@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AskAi } from "@/components/ai/ask-ai";
 import { notFound } from "next/navigation";
-import { CalendarDays, CheckCircle2, ChevronLeft, Circle, Trash2 } from "lucide-react";
+import { Camera, CalendarDays, CheckCircle2, ChevronLeft, Circle, Trash2 } from "lucide-react";
 import { deleteAction, deleteDream, setDreamStatus, toggleAction } from "@/app/actions/dreams";
 import { ProgressBar } from "@/components/ui";
 import { getDream } from "@/lib/data";
@@ -26,6 +26,11 @@ import { IkhtiarCard } from "@/components/ikhtiar/recommend-card";
 import { catOfDream } from "@/lib/challenge";
 import { Suspense } from "react";
 import { Part, Wait } from "@/components/part";
+import { DreamDailySection } from "@/components/dreams/dream-daily-section";
+import { DreamPicture } from "@/components/dreams/dream-picture";
+import { PicturePicker } from "@/components/dreams/picture-picker";
+import { glowOf } from "@/lib/dream-scene";
+import { getDreamDays, getDreamPhotos } from "@/lib/dream-visual-server";
 import { DreamTargets } from "@/components/links/targets";
 
 export default async function DreamDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ pertama?: string; baru?: string }> }) {
@@ -34,7 +39,7 @@ export default async function DreamDetailPage({ params, searchParams }: { params
   const first = sp.pertama === "1";
   const fresh = first || sp.baru === "1";
   const limit = first ? await getLimit("dreams") : null;
-  const [result, shared, me, account, pockets, shareLimit, advice] = await Promise.all([getDream(id), getSharedView(id), myId(), getAccount(), getPockets(), getLimit("dream_share"), getDreamAdvice(id)]);
+  const [result, shared, me, account, pockets, shareLimit, advice, photos, days] = await Promise.all([getDream(id), getSharedView(id), myId(), getAccount(), getPockets(), getLimit("dream_share"), getDreamAdvice(id), getDreamPhotos(), getDreamDays(id)]);
   const isPro = account.tier === "pro" || isAdmin(account.role);
   const myPockets = pockets.filter((pk) => pk.own !== false && !pk.tracked_only).map((pk) => ({ id: pk.id, name: pk.name }));
   // Mimpi milik teman (saya anggota / baru diajak): tampilan khusus Mimpi Bersama.
@@ -52,6 +57,8 @@ export default async function DreamDetailPage({ params, searchParams }: { params
   const remaining = Math.max(0, (d.target_amount ?? 0) - d.saved_amount);
   const perMonth = d.target_amount && months ? Math.ceil(remaining / months) : null;
   const doneCount = actions.filter((a) => a.done).length;
+  const photo = photos.get(d.id) ?? null;
+  const glow = d.status === "achieved" ? 100 : glowOf(d.target_amount ? p : null, actions.length ? (doneCount / actions.length) * 100 : null, days);
   const pace = d.status === "active" ? dreamPace({ target: d.target_amount, saved: d.saved_amount, targetDate: d.target_date, created: d.created_at }, advice.year, todayJakarta()) : null;
   const kept = pockets.flatMap((pk) => (pk.earmarks ?? []).filter((e) => e.dream_id === d.id).map((e) => ({ name: pk.name, amount: e.amount })));
 
@@ -63,8 +70,12 @@ export default async function DreamDetailPage({ params, searchParams }: { params
 
       {first && <MoreDreams canAdd={limit == null || limit > 1} nextHref="/journey" nextLabel="Lanjutkan setup" />}
       <section className="relative animate-rise overflow-hidden rounded-3xl bg-brand p-6 text-white shadow-lift lg:p-8">
-        <div className="pointer-events-none absolute -right-20 -bottom-24 h-72 w-72 rounded-full bg-gold/20 blur-3xl" />
-        <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-gold">{d.category}</span>
+        <div className="relative -mx-6 -mt-6 mb-5 h-56 overflow-hidden sm:h-72 lg:-mx-8 lg:-mt-8">
+          <DreamPicture d={d} photo={photo} glow={glow} className="block h-full w-full" />
+          <span aria-hidden className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-brand to-transparent" />
+          <PicturePicker d={{ id: d.id, title: d.title, category: d.category, scene: d.scene }} photo={photo} className="absolute top-3 right-3 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-black/40 px-3.5 text-xs font-semibold text-white backdrop-blur-sm"><Camera className="h-4 w-4" /> Ganti gambar</PicturePicker>
+        </div>
+        <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-gold">{d.category}{days > 0 ? ` · ${days} hari bergerak` : ""}</span>
         <h1 className="mt-3 max-w-2xl text-2xl font-bold tracking-tight lg:text-3xl">{d.title}</h1>
         {d.why && <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/70">“{d.why}”</p>}
         <AskAi onDark className="relative mt-4" q={`Simulasikan mimpi "${d.title}": dengan kondisi keuangan saya, berapa yang perlu ditabung per bulan, kapan perkiraan tercapai, dan bagaimana kalau saya menabung lebih banyak?`}>Simulasi mimpi dengan AI</AskAi>
@@ -158,7 +169,7 @@ export default async function DreamDetailPage({ params, searchParams }: { params
                   {a.title}
                   {isShared && a.done && byWho.get(a.id) && <span className="ml-1 text-xs text-muted">· {byWho.get(a.id)}</span>}
                 </span>
-                {!a.done && d.status === "active" && <QuickPlan compact title={a.title} date={todayJakarta()} dreamId={d.id} label="Kerjakan hari ini" />}
+                {!a.done && d.status === "active" && <QuickPlan compact title={a.title} date={todayJakarta()} dreamId={d.id} stepId={a.id} label="Kerjakan hari ini" />}
                 <form action={deleteAction} data-confirm="Yakin hapus langkah ini?">
                   <input type="hidden" name="id" value={a.id} />
                   <button className="rounded-lg p-1.5 text-muted opacity-60 hover:bg-paper hover:text-danger lg:opacity-0 lg:group-hover:opacity-100" aria-label="Hapus langkah">
@@ -176,6 +187,7 @@ export default async function DreamDetailPage({ params, searchParams }: { params
         </section>
 
         <aside className="space-y-5 lg:col-span-2">
+          {d.status === "active" && <Part quiet><DreamDailySection d={d} /></Part>}
           {d.status !== "achieved" && !isEmergencyDream(d.category) && (
             <SharedPanel v={shared} dreamId={d.id} me={me} canInvite={canInvite} limit={isAdmin(account.role) ? null : shareLimit} pockets={myPockets} isPro={isPro} />
           )}

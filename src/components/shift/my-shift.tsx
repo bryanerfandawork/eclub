@@ -6,6 +6,9 @@ import { useRouter } from "next/navigation";
 import { CheckCircle2, Clock, Loader2, LogOut, Play, Wallet, X } from "lucide-react";
 import { MoneyInput } from "@/components/money-input";
 import { toast } from "@/components/toast";
+import { PomodoroList } from "@/components/pomodoro/list";
+import { PomodoroStarter } from "@/components/pomodoro/starter";
+import { stopPomodoro, type Pomodoro } from "@/lib/pomodoro";
 import { sambungShift } from "@/lib/shift-bridge";
 import { endShift, moveCash, startShift } from "@/app/actions/shift";
 import { CASH_LABEL, clockAt, diffText, diffTone, durText, payEmoji, type MyShiftShop, type Shift, type ShiftStats } from "@/lib/shift";
@@ -52,7 +55,7 @@ export function StartShift({ shop, planId, label, compact, onDone }: { shop: Pic
 }
 
 /** Shift yang sedang berjalan: rincian langsung, uang laci, dan tombol Selesai. */
-export function RunningShift({ shift, shopName, stats, tz, cash, kasir, ending }: { kasir?: boolean; /** Langsung buka isian Selesai shift. */ ending?: boolean; shift: Shift; shopName: string; stats: ShiftStats; tz: string; cash: { id: string; kind: "in" | "out" | "drop"; amount: number; note: string }[] }) {
+export function RunningShift({ shift, shopName, stats, tz, cash, kasir, ending, pomos, pomoPlus = false }: { /** null = SQL 180 belum dijalankan. */ pomos?: Pomodoro[] | null; pomoPlus?: boolean; kasir?: boolean; /** Langsung buka isian Selesai shift. */ ending?: boolean; shift: Shift; shopName: string; stats: ShiftStats; tz: string; cash: { id: string; kind: "in" | "out" | "drop"; amount: number; note: string }[] }) {
   const [view, setView] = useState<"cash" | "end" | null>(ending ? "end" : null);
   const [kind, setKind] = useState<"in" | "out" | "drop">("out");
   const [amount, setAmount] = useState(0);
@@ -75,6 +78,8 @@ export function RunningShift({ shift, shopName, stats, tz, cash, kasir, ending }
       </div>
       <div className="space-y-4 p-4">
         <ShiftNumbers s={stats} opening={shift.opening_cash} hideExpected />
+        {pomos && <PomodoroStarter shift plus={pomoPlus} />}
+        {!!pomos?.length && <PomodoroList list={pomos} title="Pomodoro shift ini" />}
         {cash.length > 0 && (
           <ul className="divide-y divide-line rounded-xl border border-line text-sm">
             {cash.map((c) => <li key={c.id} className="flex justify-between gap-3 px-3 py-2"><span className="min-w-0"><b className="text-heading">{CASH_LABEL[c.kind]}</b> <span className="text-muted">{c.note}</span></span><span className={c.kind === "in" ? "text-success" : "text-danger"}>{c.kind === "in" ? "+" : "-"}{rp(c.amount)}</span></li>)}
@@ -106,7 +111,7 @@ export function RunningShift({ shift, shopName, stats, tz, cash, kasir, ending }
             {!drawer && count && <label className="flex items-center gap-2 text-sm text-ink"><input type="checkbox" checked={notMine} onChange={(e) => { setNotMine(e.target.checked); setCounted(null); }} className="h-4 w-4 accent-brand" /> Uangnya dipegang kasir lain</label>}
             <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} className="input" placeholder="Pesan untuk shift berikutnya / pemilik (opsional)" />
             {err && <p className="text-sm font-semibold text-danger">{err}</p>}
-            <button type="button" disabled={busy || (count && !notMine && counted === null)} onClick={() => start(async () => { setErr(""); const r = await endShift(shift.id, count && !notMine ? counted : null, note); if (r.error) return setErr(r.error); toast("Shift selesai. Terima kasih! 🙏"); sambungShift("shift-selesai", shift.shop_id); router.refresh(); })} className="btn-primary w-full disabled:opacity-50">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />} Selesai shift</button>
+            <button type="button" disabled={busy || (count && !notMine && counted === null)} onClick={() => start(async () => { setErr(""); await stopPomodoro(); const r = await endShift(shift.id, count && !notMine ? counted : null, note); if (r.error) return setErr(r.error); toast("Shift selesai. Terima kasih! 🙏"); sambungShift("shift-selesai", shift.shop_id); router.refresh(); })} className="btn-primary w-full disabled:opacity-50">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />} Selesai shift</button>
           </div>
         )}
         {!view && (
@@ -122,7 +127,7 @@ export function RunningShift({ shift, shopName, stats, tz, cash, kasir, ending }
 }
 
 /** Ringkasan setelah menekan Selesai shift. Dirender dari data tersimpan, jadi tetap ada saat halaman dimuat ulang. */
-export function ShiftDone({ shift }: { shift: Shift }) {
+export function ShiftDone({ shift, pomos }: { shift: Shift; pomos?: Pomodoro[] }) {
   const s = shift.summary;
   const diff = shift.counted_cash == null ? null : shift.counted_cash - (shift.expected_cash ?? 0);
   return (
@@ -136,6 +141,7 @@ export function ShiftDone({ shift }: { shift: Shift }) {
           <p className={`mt-1 text-xl font-extrabold ${diffTone(diff)}`}>{diff === 0 ? "Uang laci pas 👏" : diffText(diff)}</p>
         </div>
       )}
+      {!!pomos?.length && <div className="mt-4 rounded-2xl bg-paper p-4"><PomodoroList list={pomos} /></div>}
       <p className="mt-3 text-xs text-muted">Ringkasannya tersimpan dan bisa dilihat pemilik.</p>
     </section>
   );

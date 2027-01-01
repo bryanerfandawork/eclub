@@ -59,6 +59,7 @@ export default async function FiturPlusPage() {
       title: "Bisnisku",
       note: "Untuk Anda yang punya usaha.",
       items: [
+        ["🧩", "Tim mengusulkan produk", "Beri peran Produk ke anggota tim. Mereka mengajukan produk baru atau minta hapus, Anda tinggal Setujui atau Tolak.", "/bisnis/produk"],
         ["🧾", "Kasir di HP", "Cepat saat ramai, nota berlogo yang desainnya bisa Anda atur. Semua jualan terekam, kasir ubah transaksi harus ACC Anda.", "/bisnis/kasir"],
         ["🕒", "Shift tim", "Sekali tekan mulai untuk Kasir dan tugas, diingatkan di HP, tenggang waktu bisa diatur. Jadwal, jam kerja, dan uang laci per orang. Berlaku untuk semua peran, bukan hanya kasir.", "/bisnis/shift"],
         ["👕", "Produk & varian", "Ukuran, warna, atau rasa sesuai jenis produknya. Unggah puluhan produk sekaligus dari foto.", "/bisnis/produk"],
@@ -77,6 +78,7 @@ export default async function FiturPlusPage() {
       title: "Kenali diri lebih dalam",
       note: "Supaya langkah Anda sesuai dengan diri Anda.",
       items: [
+        ["🪧", "Analisa lengkap Jalur Rezeki", "Tesnya gratis. Plus membuka jebakan uang, ide penghasilan, rekan pelengkap, dan rencana 4 minggu.", "/jalur-rezeki"],
         ["🧭", "Tes Gaya Diri", "Kenali cara kerja dan berkomunikasi Anda.", "/gaya-diri"],
         ["🎡", "8 Wheel Entrepreneur", "Cek 8 sisi kesiapan Anda sebagai pengusaha.", "/assessment/8-wheel-entrepreneur"],
         ["🃏", "Kartu Karakter lengkap", "Jenis karakter & kekuatan usaha ikut mengisi Kartu Karakter di Taman Tumbuh.", "/dashboard#karakter"],
@@ -111,7 +113,10 @@ export default async function FiturPlusPage() {
         ["🌾", "Jalur emas Musim", "Setiap 3 bulan, capai target musim dan ambil hadiah tambahan +150 poin.", "/dashboard#musim"],
         ["🗺️", "Peta Perjalanan penuh", "Seluruh wilayah Peta Perjalanan terbuka untuk Teman Tumbuh Anda.", "/dashboard"],
         ["☁️", "Backup otomatis ke Google Drive", "Semua data tersimpan sendiri sebagai Excel rapi di Drive Anda setiap hari, minggu, atau bulan, saat Anda tidur. Catatan lama tidak pernah dihapus selama berlangganan. Gratis: backup manual kapan saja.", "/backup#otomatis"],
-        ["✨", "Mimpi & kebiasaan tetap tanpa batas", "Semua tantangan yang selesai bisa menjadi kebiasaan tetap.", "/goals/baru"],
+        ["🌤️", "Jam Panduan hari sesuai Anda", "Masuk kerja siang atau shift malam? Atur sendiri kapan pagi, kerja fokus, urusan tim, dan malam dimulai. Gratis: Sekarang ngapain?, 4 bagian hari, dan memilih hal penting.", "/panduan-hari"],
+        ["🍅", "Pomodoro 50/10 & semua musik", "Fokus 50 menit lalu istirahat 10, ditemani lofi, up-beat, ombak, atau hutan. Berlaku juga untuk tim Anda saat shift. Gratis: 25/5 dengan suara hujan.", "/fokus"],
+        ["⏰", "Mimpi diingatkan setiap hari", "Pilih waktu luang, lalu HP mengingatkan satu langkah kecil untuk mimpi Anda. Jejak 30 hari terlihat. Gratis: langkah harian dan jejak 7 hari, tanpa pengingat.", "/today#mimpi"],
+        ["✨", "Mimpi & kebiasaan tetap tanpa batas", "Setiap mimpi punya gambar atau fotonya sendiri. Semua tantangan yang selesai bisa menjadi kebiasaan tetap.", "/goals/baru"],
         ["📄", "CV Saya", "CV rapi dari perjalanan Anda, siap dibagikan.", "/profile/cv"],
         ...(waGroupsOn(settings).includes("member") ? [["🌱", `Grup WhatsApp ${WA_GROUP.member.name}`, "Grup khusus member Plus dan Pro AI: bertanya, saling menyemangati, dan tahu kabar baru lebih dulu. Gratis: komunitas umum.", "/komunitas"] as Item] : []),
         ["🎁", "Ajak teman, dapat komisi", `Dapat ${share.rate}% dari setiap pembelian teman Anda, dan lihat peringkat Anda di papan.`, "/affiliate"],
@@ -135,6 +140,7 @@ export default async function FiturPlusPage() {
         ["✍️", "AI baca tulisan tangan", "Halaman Kreatif yang ditulis tangan dibaca AI jadi teks (bisa dicari & dijadikan rencana), plus kata penyemangat untuk stiker (1 kredit).", "/diary"],
         ["🕰️", "Rangkuman Linimasa bulanan", "AI merangkai cerita 30 hari terakhir dari momen Linimasa Anda (1 sesi coach).", "/tim/linimasa?tab=saya"],
         ["🤲", "Afirmasi pribadi AI", "Afirmasi dari mimpi dan tugasmu hari ini, langsung dimainkan di Game Doa & Afirmasi (1 kredit).", "/amalan?tab=main"],
+        ["🌤️", "AI mengusulkan hari Anda", "Dari daftar yang sudah ada, AI memilih 1 sampai 3 hal terpenting beserta alasannya, dan membaca kapan Anda paling fokus (1 kredit).", "/panduan-hari"],
         ["🎯", "Ulasan AI untuk Tantangan", "AI membaca laporan dan catatanmu, lalu menulis apa yang sudah kuat, apa yang perlu dijaga, dan rencana berikutnya.", "/tantangan"],
         ["💎", "Saran AI untuk mimpi", "Langkah khusus untuk mewujudkan mimpimu, disusun dari karakter, keuangan, dan kondisimu saat ini.", "/goals"],
       ],
@@ -153,7 +159,7 @@ export default async function FiturPlusPage() {
         <section className="card mb-5 p-5">
           <p className="text-sm font-bold text-heading">Yang sudah bisa Anda pakai gratis</p>
           <ul className="mt-2 grid gap-1.5 text-sm text-ink sm:grid-cols-2">
-            {["Menulis mimpi", "Rencana & kebiasaan Hari ini", "1 Tantangan 7 hari dengan Mode Fokus, pengingat waktu sholat & evaluasi", "Laporan Harian & syukur", "1 Pengingat berulang (diingatkan pada hari H)", "Diary berkunci PIN (20 catatan/bulan) + 3 Halaman Kreatif", "Catat keuangan sederhana", "Cek Posisi", "Kelas gratis & artikel", "Backup manual ke Google Drive"].map((t) => (
+            {["1 mimpi bergambar, bisa memakai foto sendiri", "Sekarang ngapain? & Panduan hari", "Pomodoro 25/5 dengan suara hujan", "Rencana & kebiasaan Hari ini", "1 Tantangan 7 hari dengan Mode Fokus, pengingat waktu sholat & evaluasi", "Laporan Harian & syukur", "1 Pengingat berulang (diingatkan pada hari H)", "Diary berkunci PIN (20 catatan/bulan) + 3 Halaman Kreatif", "Catat keuangan sederhana", "Cek Posisi", "Kelas gratis & artikel", "Backup manual ke Google Drive"].map((t) => (
               <li key={t} className="flex items-center gap-2">
                 <Check className="h-4 w-4 shrink-0 text-success" /> {t}
               </li>

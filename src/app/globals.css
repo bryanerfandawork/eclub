@@ -236,3 +236,55 @@ button[data-busy]:not(:has(.animate-spin))::after {
     font-size: 16px !important;
   }
 }
+
+/* Animasi mimpi (components/dreams/scene.tsx). Hanya transform dan opacity supaya ringan di HP. */
+[class*="sc-"] { transform-box: fill-box; }
+@keyframes scdrift { to { transform: translateX(-400px); } }
+@keyframes scsway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+@keyframes scsways { 0%, 100% { transform: skewX(-1deg); } 50% { transform: skewX(1deg); } }
+@keyframes scglow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.12); } }
+@keyframes sctwinkle { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+@keyframes scfloat { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-9px) rotate(2deg); } }
+@keyframes scrise { 0% { transform: translateY(8px) scale(.7); } 50% { transform: translateY(-6px) scale(1.05); } 100% { transform: translateY(8px) scale(.7); } }
+@keyframes schop { 0%, 60%, 100% { transform: translateY(0); } 75% { transform: translateY(-6px); } }
+@keyframes scbump { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.6px); } }
+@keyframes scspin { to { transform: rotate(360deg); } }
+@keyframes scpass { to { transform: translateX(-400px); } }
+@keyframes scroad { to { stroke-dashoffset: 400; } }
+@keyframes scwave { 0%, 100% { transform: translateX(-6px); } 50% { transform: translateX(8px); } }
+@keyframes scplane { 0% { transform: translate(-70px, 18px); } 100% { transform: translate(470px, -18px); } }
+@keyframes scbirds { 0% { transform: translate(-60px, 10px); } 100% { transform: translate(440px, -24px); } }
+@keyframes sctoss { 0%, 100% { transform: translateY(0) rotate(0); } 45% { transform: translateY(-46px) rotate(160deg); } 90% { transform: translateY(0) rotate(360deg); } }
+@keyframes scdrop { 0% { transform: translateY(0); opacity: 1; } 80% { transform: translateY(48px); opacity: 1; } 100% { transform: translateY(52px); opacity: 0; } }
+@keyframes scsmoke { 0% { transform: translateY(8px); opacity: .1; } 50% { opacity: .5; } 100% { transform: translateY(-14px); opacity: 0; } }
+@keyframes scflag { 0%, 100% { transform: skewY(-4deg); } 50% { transform: skewY(5deg) scaleX(.94); } }
+@keyframes scwalk { 0%, 100% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
+.sc-drift { animation: scdrift 90s linear infinite; }
+.sc-sway { transform-origin: 50% 100%; animation: scsway 5s ease-in-out infinite; }
+.sc-sway-s { animation: scsways 4s ease-in-out infinite; }
+.sc-glow { animation: scglow 3.5s ease-in-out infinite; }
+.sc-twinkle { animation: sctwinkle 2.8s ease-in-out infinite; }
+.sc-float { animation: scfloat 6s ease-in-out infinite; }
+.sc-boat { animation: scfloat 5s ease-in-out infinite; }
+.sc-rise { transform-origin: center; animation: scrise 4s ease-in-out infinite; }
+.sc-hop { animation: schop 2.6s ease-in-out infinite; }
+.sc-bump { animation: scbump .5s ease-in-out infinite; }
+.sc-spin { transform-origin: center; animation: scspin 1.6s linear infinite; }
+.sc-pass { animation: scpass 14s linear infinite; }
+.sc-road { animation: scroad 7s linear infinite; }
+.sc-wave { animation: scwave 4s ease-in-out infinite; }
+.sc-plane { animation: scplane 16s linear infinite; }
+.sc-birds { animation: scbirds 26s linear infinite; }
+.sc-toss { transform-origin: center; animation: sctoss 3.4s ease-in-out infinite; }
+.sc-drop { animation: scdrop 2.4s ease-in infinite; }
+.sc-smoke { animation: scsmoke 4s ease-out infinite; }
+.sc-flag { transform-origin: 0 50%; animation: scflag 2.2s ease-in-out infinite; }
+.sc-walk { animation: scwalk 5s ease-in-out infinite; }
+.sc-sun { transition: transform 2.4s cubic-bezier(.3, .7, .2, 1); }
+.sc-live *, .sc-live stop { transition: fill 1.8s ease, opacity 1.8s ease, stop-color 1.8s ease; }
+.dream-photo { transition: filter 2s ease; }
+.dream-mist { transition: opacity 2s ease; }
+@keyframes dreamshine { from { transform: translateX(-120%) skewX(-18deg); } to { transform: translateX(320%) skewX(-18deg); } }
+.dream-shine::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 45%; pointer-events: none; background: linear-gradient(90deg, transparent, rgb(255 236 179 / .55), transparent); animation: dreamshine 1.8s ease-in-out .3s both; }
+.sc-still * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .dream-shine::after { display: none; } [class*="sc-"] { animation: none !important; transition: none; } }

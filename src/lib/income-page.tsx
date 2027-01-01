@@ -5,6 +5,7 @@ import { AskAi } from "@/components/ai/ask-ai";
 import { BasisSwitch, IncomeNotes } from "@/components/finance/income-notes";
 import { IncomeMap } from "@/app/(app)/income/client";
 import { getDreams } from "@/lib/data";
+import { getJalur } from "@/lib/jalur/server";
 import { getDiscResult } from "@/lib/disc/server";
 import type { Factor } from "@/lib/disc/score";
 import { DEFAULT_EXPENSES, EMPTY_PROFILE, recommend } from "@/lib/income";
@@ -25,7 +26,7 @@ const GENERIC = ["Reseller / dropship produk", "Makanan beku / katering online",
  * mode "kondisi" = halaman /income · "rencana" = lipatan Ide penghasilan di /target (tanpa judul halaman).
  */
 export async function IncomePage({ mode, targets = [] }: { mode: "kondisi" | "rencana"; /** Nama target yang sudah ada. */ targets?: string[] }) {
-  const [saved, dreams, disc, hint, recoLimit, wsList, books, acc, now, notes, prefs] = await Promise.all([
+  const [saved, dreams, disc, hint, recoLimit, wsList, books, acc, now, notes, prefs, jalur] = await Promise.all([
     getIncomeProfile(),
     getDreams(),
     getDiscResult(),
@@ -37,6 +38,7 @@ export async function IncomePage({ mode, targets = [] }: { mode: "kondisi" | "re
     getIncomeNow(),
     getNoteMonths().catch(() => ({ months: [], full: [] })),
     getNotePrefs(),
+    getJalur(),
   ]);
   // Kesibukan ↔ Aktivitas: ringkasan project (pemilik) atau buku usaha yang terhubung.
   const deals = mode === "kondisi" ? await getDealSummaries(wsList.filter((w) => w.role === "owner" && w.kind === "project").map((w) => w.id)) : {};
@@ -60,7 +62,7 @@ export async function IncomePage({ mode, targets = [] }: { mode: "kondisi" | "re
   const nat = disc?.result?.natural;
   const order = nat?.values ? (Object.entries(nat.values) as [Factor, number][]).sort((a, b) => b[1] - a[1]).map(([f]) => f) : [];
   const discLite = nat?.primary ? { primary: nat.primary, secondary: order.find((f) => f !== nat.primary) ?? null } : null;
-  const ideas = recoLimit !== 0 ? recommend(initial, discLite).massive.map((x) => x.name) : GENERIC;
+  const ideas = recoLimit !== 0 ? recommend(initial, discLite, jalur?.result.rank).massive.map((x) => x.name) : GENERIC;
   const real = now && now.basis !== "estimate" ? { sources: now.sources, expenses: now.expenses } : null;
   // Peta dari catatan tampil begitu ada satu catatan uang masuk; sebelum itu taksiran tetap di depan.
   const trend = recoLimit !== 0 || isAdmin(acc.role);

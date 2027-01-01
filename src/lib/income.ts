@@ -4,6 +4,7 @@
  * Rekomendasi masih berbasis aturan (Gaya Diri/DISC + minat/bakat + posisi). Draf EClub, bisa disempurnakan / diganti AI nanti.
  */
 import type { Factor } from "./disc/score";
+import { JALUR, type PathKey } from "./jalur/data";
 
 export type IncomeKind = "active" | "massive" | "passive";
 /** Satu kesibukan + penghasilannya. amount = rata-rata per bulan (untuk penghasilan tidak tetap: rata-rata dari months). */
@@ -236,7 +237,7 @@ export type Reco = Idea & { score: number; reasons: string[] };
 const DISC_NAME: Record<Factor, string> = { D: "Daya Dorong", I: "Daya Pikat", S: "Daya Tahan", C: "Daya Cermat" };
 
 /** Rekomendasi per jenis income, 3 teratas. */
-export function recommend(p: IncomeProfile, disc: { primary: Factor; secondary?: Factor | null } | null): Record<IncomeKind, Reco[]> {
+export function recommend(p: IncomeProfile, disc: { primary: Factor; secondary?: Factor | null } | null, jalur: PathKey[] = []): Record<IncomeKind, Reco[]> {
   const tags = tagsOf(p);
   const scored = IDEAS.map((idea) => {
     let score = 0;
@@ -245,6 +246,12 @@ export function recommend(p: IncomeProfile, disc: { primary: Factor; secondary?:
       score += 2;
       reasons.push(`sesuai gaya ${DISC_NAME[disc.primary]} Anda`);
     } else if (disc?.secondary && idea.disc.includes(disc.secondary)) score += 1;
+    // Tes Jalur Rezeki: jalur utama lebih berat daripada jalur pendamping.
+    const path = jalur.slice(0, 2).findIndex((k) => JALUR[k].ideas.includes(idea.id));
+    if (path >= 0) {
+      score += path === 0 ? 2 : 1;
+      reasons.push(`searah dengan jalur ${JALUR[jalur[path]].name} Anda`);
+    }
     const matched = new Set<string>();
     for (const t of idea.tags) for (const l of tags.get(t) ?? []) matched.add(l);
     score += Math.min(matched.size, 4) * 1.5;
