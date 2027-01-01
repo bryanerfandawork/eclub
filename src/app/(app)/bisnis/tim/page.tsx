@@ -96,7 +96,7 @@ export default async function TimBisnisPage() {
           </section>
         )}
         <section className="card p-5">
-          <h2 className="font-bold text-heading">Tambah operator<Info>Operator bisa membuka kasir, stok, laporan, atau gaji bisnis ini dari HP sendiri. Untuk tugas biasa (produksi, posting, antar barang), cukup ketuk orangnya di daftar tim.</Info></h2>
+          <h2 className="font-bold text-heading">Tambah operator<Info>Operator bisa membuka kasir, stok, laporan, atau gaji bisnis ini dari HP sendiri. Peran Produk: boleh mengajukan tambah atau hapus produk, dan baru berlaku setelah Anda ACC. Untuk tugas biasa (produksi, posting, antar barang), cukup ketuk orangnya di daftar tim.</Info></h2>
           <div className="mt-3"><OperatorForm people={pick} /></div>
           {!shop.workspace_id && !team?.length && <p className="mt-3 text-xs text-muted">Tip: hubungkan Aktivitas tim di <Link href="/bisnis/terhubung" className="font-semibold text-brand">Bisnis terhubung</Link> supaya anggota tim bisa dipilih sekali ketuk.</p>}
           <p className="mt-2 text-xs text-muted">Uang dari kasir operator masuk ke kantong yang Anda pilih di Pengaturan toko. Pilih kantong di <b>buku usaha</b> (bukan pribadi) supaya tercatat; operator tidak bisa melihat saldo.</p>

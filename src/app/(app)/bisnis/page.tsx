@@ -4,6 +4,7 @@ import { Info } from "@/components/info";
 import { IkhtiarSatu } from "@/components/ikhtiar/recommend-card";
 import { productSummary } from "@/lib/variants";
 import { ROLE_LABEL } from "@/lib/biz-team";
+import { countProductRequests } from "@/lib/product-requests";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, BarChart3, Boxes, CalendarClock, Check, Crown, Eye, Factory, Gem, Landmark, Link2, Network, Package, Plus, Receipt, ScanLine, Share2, Store, TrendingUp, Users } from "lucide-react";
 import { PageHeader } from "@/components/ui";
@@ -74,6 +75,7 @@ export default async function BisnisPage() {
       { href: "/bisnis/pesanan", icon: Receipt, label: "Pesanan", perm: "kasir" as const },
       { href: "/bisnis/stok", icon: Boxes, label: "Stok", perm: "stok" as const },
       { href: "/bisnis/produksi", icon: Factory, label: "Produksi", perm: "stok" as const },
+      { href: "/bisnis/produk", icon: Package, label: "Produk", perm: "produk" as const },
       { href: "/bisnis/laporan", icon: BarChart3, label: "Laporan", perm: "laporan" as const },
       { href: "/bisnis/gaji", icon: Gem, label: "Gaji", perm: "gaji" as const },
     ].filter((a) => a.perm === null || canShop(access, a.perm) || (a.href === "/bisnis/pesanan" && canShop(access, "acc")));
@@ -98,7 +100,7 @@ export default async function BisnisPage() {
   }
 
   const mine = shops.filter((x) => x.mine);
-  const [orders, dreams, summary] = await Promise.all([getMyOrders(200), getDreams(), mine.length > 1 ? getShopsSummary(mine.map((x) => x.id), todayJakarta().slice(0, 7)) : Promise.resolve(null)]);
+  const [orders, dreams, summary, asks] = await Promise.all([getMyOrders(200), getDreams(), mine.length > 1 ? getShopsSummary(mine.map((x) => x.id), todayJakarta().slice(0, 7)) : Promise.resolve(null), countProductRequests(shop.id)]);
   const month = todayJakarta().slice(0, 7);
   const sales = monthSales(orders, month);
   const fresh = orders.filter((o) => o.status === "new");
@@ -130,6 +132,14 @@ export default async function BisnisPage() {
           </div>
           <Link href="/paket" className="btn-gold shrink-0"><Crown className="h-4 w-4" /> Aktifkan</Link>
         </div>
+      )}
+
+      {asks > 0 && (
+        <Link href="/bisnis/produk#ajuan" className="mb-4 flex items-center gap-3 rounded-2xl border border-gold/60 bg-gold-soft p-4 text-sm">
+          <Package className="h-5 w-5 shrink-0 text-brand" />
+          <span className="min-w-0 flex-1 font-bold text-heading">{asks} ajuan produk dari tim menunggu ACC Anda</span>
+          <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
+        </Link>
       )}
 
       <section className="relative overflow-hidden rounded-3xl p-5 text-white shadow-lift lg:p-7" style={{ background: `radial-gradient(120% 140% at 0% 0%, ${t.a} 0%, ${t.b} 100%)` }}>

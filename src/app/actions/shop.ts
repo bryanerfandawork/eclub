@@ -156,7 +156,8 @@ export async function togglePublish(f: FormData) {
 export async function uploadShopImage(f: FormData): Promise<{ url?: string; error?: string }> {
   if (isDemoMode) return { error: DEMO };
   const avatar = f.get("kind") === "avatar";
-  if (!avatar && !(await canSell())) return { error: "Khusus member Plus & Pro AI." };
+  // Tim berperan Produk boleh mengunggah foto untuk ajuannya (SQL 181), walau akunnya Gratis.
+  if (!avatar && !(await canSell()) && !(await getMyShop()).access.perms.includes("produk")) return { error: "Khusus member Plus & Pro AI." };
   const file = f.get("file");
   if (!(file instanceof File) || file.size === 0) return { error: "Pilih foto dulu." };
   if (!/^image\/(png|jpe?g|webp)$/.test(file.type)) return { error: "Format foto harus JPG, PNG, atau WEBP." };

@@ -5,6 +5,11 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.99.0 - 2027-01-01
+- Bisnisku > Tim: ada peran baru Produk. Orang yang diberi peran ini bisa mengajukan produk baru atau minta menghapus produk.
+- Pemilik mendapat pemberitahuan, lalu tinggal Setujui atau Tolak. Daftar produk baru berubah setelah disetujui.
+- Pengaju dikabari hasilnya dan bisa membatalkan ajuan yang masih menunggu.
+
 ## 0.98.0 - 2027-01-01
 - Tes baru: 28 pilihan singkat untuk menemukan pekerjaan yang paling menghidupkan Anda dari delapan jalur. Sekitar 5 menit, terbuka untuk semua paket.
 - Hasilnya grafik jaring laba-laba dengan dua garis: yang Anda sukai dan yang sehari-hari dikerjakan.

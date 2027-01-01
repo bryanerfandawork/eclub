@@ -77,7 +77,7 @@ export default async function AnggotaTimPage({ params }: { params: Promise<{ use
         </section>
         <section className="card p-5">
           <h2 className="flex items-center gap-2 font-bold text-heading"><UserCog className="h-4 w-4 text-gold" /> Peran di bisnis</h2>
-          <p className="mt-1 text-xs text-muted">{p.roles.length ? `Sekarang: ${p.roles.map((r) => ROLE_LABEL[r] ?? r).join(", ")}.` : "Belum punya peran."} Peran membuka kasir, stok, laporan, atau gaji dari HP {name}.</p>
+          <p className="mt-1 text-xs text-muted">{p.roles.length ? `Sekarang: ${p.roles.map((r) => ROLE_LABEL[r] ?? r).join(", ")}.` : "Belum punya peran."} Peran membuka kasir, stok, laporan, produk, atau gaji dari HP {name}.</p>
           {p.username ? (
             full && !p.roles.length ? null : <div className="mt-3"><OperatorForm people={[]} initial={{ username: p.username, roles: p.roles }} /></div>
           ) : (

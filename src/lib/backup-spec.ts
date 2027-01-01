@@ -164,6 +164,7 @@ export const BACKUP_PARTS: BackupPart[] = [
       { table: "shop_operators", sheet: "Operator", by: [{ in: "shop_id", of: "shops" }], users: ["user_id"] },
       { table: "shop_crew", sheet: "Tim Bisnis", by: [{ in: "shop_id", of: "shops" }], users: ["user_id"], order: "created_at" },
       { table: "shop_products", sheet: "Produk & Stok", by: [{ in: "shop_id", of: "shops" }], order: "created_at" },
+      { table: "shop_product_requests", sheet: "Ajuan Produk Tim", by: [{ in: "shop_id", of: "shops" }], users: ["by_user"], order: "created_at", hide: ["data"], noRestore: true },
       { table: "shop_posts", sheet: "Kabar & Promo Toko", by: [{ in: "shop_id", of: "shops" }], order: "created_at" },
       { table: "shop_reviews", sheet: "Ulasan Pembeli", by: [{ in: "shop_id", of: "shops" }], order: "created_at", noRestore: true },
       { table: "shop_stats", sheet: "Performa Etalase", by: [{ in: "shop_id", of: "shops" }], order: "day", noRestore: true },

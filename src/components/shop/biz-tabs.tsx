@@ -11,7 +11,7 @@ const TABS = [
   { href: "/bisnis/kasir", label: "Kasir", icon: ScanLine, perm: "kasir" },
   { href: "/bisnis/pesanan", label: "Pesanan", icon: Receipt, perm: "kasir" },
   { href: "/bisnis/shift", label: "Shift", icon: CalendarClock, perm: null },
-  { href: "/bisnis/produk", label: "Produk", icon: Package, perm: "owner" },
+  { href: "/bisnis/produk", label: "Produk", icon: Package, perm: "produk" },
   { href: "/bisnis/stok", label: "Stok", icon: Boxes, perm: "stok" },
   { href: "/bisnis/produksi", label: "Produksi", icon: Factory, perm: "stok" },
   { href: "/bisnis/pelanggan", label: "Pelanggan", icon: Users, perm: "kasir" },

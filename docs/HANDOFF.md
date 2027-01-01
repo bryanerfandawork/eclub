@@ -1111,3 +1111,8 @@ Masalahnya: fitur Mimpi jarang dibuka karena terpisah dari kegiatan harian. Jadi
 - **Pengingat** `lib/dream-remind.ts`, dipanggil `api/cron/acara` tiap 5 menit. Plus dan Pro AI, sekali sehari, berhenti bila langkah sudah selesai atau hari sudah ditutup.
 - **3 pertanyaan** di `/goals/baru?bantu=1`: `FINDER`, `SMALL_DREAMS`, `findDreams()` di `lib/dream-templates.ts`. Tanpa AI.
 - Paket: fitur `dream_daily`. Gratis semua alur harian dan jejak 7 hari; Plus pengingat dan jejak 30 hari; Pro AI memakai saran langkah AI yang sudah ada.
+
+## Ajuan produk dari tim (1 Jan 2027, v0.99.0, SQL 181_produk_tim_acc)
+- Peran operator `produk` (Bisnisku > Tim). Anggota tim tidak pernah menulis ke `shop_products`: hanya `shop_product_ask` (tambah / hapus), lalu pemilik `shop_product_decide`. Ajuan di `shop_product_requests`; ubah produk tetap hanya pemilik.
+- UI: `components/shop/product-requests.tsx` di `/bisnis/produk` (pemilik: kartu ACC; tim: daftar + ajukan). Kabar pemilik lewat `biz_alert`, padam lewat trigger `shop_product_request_done`.
+- Paket: ikut aturan tim bisnis (pemilik Plus/Pro AI; anggota boleh Gratis, kena kuota `shop_crew_free`). Ikut backup, tidak dipulihkan.
