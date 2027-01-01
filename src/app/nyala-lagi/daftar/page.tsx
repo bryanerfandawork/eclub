@@ -1,0 +1,60 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { Logo } from "@/components/logo";
+import { eventTier, offerNow } from "@/lib/event-offer";
+import { getEventOffer } from "@/lib/event-offer-server";
+import { getMe } from "@/lib/me";
+import { getAccount, isAdmin } from "@/lib/plans";
+import { getEvents } from "@/lib/schedule";
+import { isDemoMode } from "@/lib/supabase/config";
+import { TierForm } from "./form";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Daftar Nyala Lagi", robots: { index: false } };
+
+/** Pilih paket lalu bayar. Tamu membuat akun dulu dan kembali ke sini dengan paket yang sama. */
+export default async function DaftarPage({ searchParams }: { searchParams: Promise<{ paket?: string }> }) {
+  const tier = eventTier((await searchParams).paket);
+  const here = encodeURIComponent(`/nyala-lagi/daftar?paket=${tier}`);
+  const me = isDemoMode ? null : await getMe();
+  if (me && !me.user) redirect(`/daftar?next=${here}`);
+  const acc = await getAccount();
+  // Data diri diminta sebelum membayar, supaya halaman pesanan tidak memindahkan pembeli ke tempat lain.
+  const b = me?.row;
+  if (b && !isAdmin(acc.role) && (!b.whatsapp || !b.birth_date || !b.regency)) redirect(`/lengkapi?next=${here}`);
+  const [e, mine] = await Promise.all([getEventOffer("nyala-lagi"), getEvents()]);
+  const o = e ? offerNow(e) : null;
+  const registered = !!mine?.find((x) => x.id === e?.id)?.registered;
+  const plus = acc.plan === "plus";
+
+  return (
+    <main className="mx-auto max-w-lg px-5 py-8 lg:py-14">
+      <div className="flex items-center justify-between">
+        <Link href="/nyala-lagi"><Logo /></Link>
+        <Link href="/nyala-lagi" className="inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-heading"><ArrowLeft className="h-4 w-4" /> Isi acara</Link>
+      </div>
+      {registered ? (
+        <div className="card mt-8 p-6">
+          <h1 className="text-2xl font-bold text-heading">Anda sudah terdaftar</h1>
+          <p className="mt-2 leading-relaxed text-muted">Link Zoom, rekaman, dan sertifikat ada di halaman Event.</p>
+          <Link href="/event" className="btn-primary mt-5 w-full py-3">Buka halaman Event</Link>
+        </div>
+      ) : !e || !o || o.ended || o.full ? (
+        <div className="card mt-8 p-6">
+          <h1 className="text-2xl font-bold text-heading">{o?.ended ? "Acara sudah selesai" : o?.full ? "Kursi sudah penuh" : "Pendaftaran segera dibuka"}</h1>
+          <Link href="/acara" className="btn-ghost mt-5 w-full py-3">Lihat event lain</Link>
+        </div>
+      ) : (
+        <>
+          <h1 className="mt-8 text-2xl font-bold tracking-tight text-heading">Pilih paket, lalu bayar</h1>
+          <p className="mt-2 text-muted">
+            Nyala Lagi, {new Date(e.starts_at).toLocaleString("id-ID", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" })} WIB
+          </p>
+          <TierForm id={e.id} initial={tier === "guided" && (o.guidedFull || !e.guided_price) ? "solo" : tier} solo={plus ? e.plus_price : o.price} guided={o.guidedFull ? null : e.guided_price} plus={plus} />
+        </>
+      )}
+    </main>
+  );
+}

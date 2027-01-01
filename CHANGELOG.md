@@ -5,6 +5,12 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.89.0 - 2027-01-01
+- Halaman baru untuk pelatihan pengembangan diri Nyala Lagi: eclub.co.id/nyala-lagi. Pilih paket Mandiri atau Didampingi, lalu bayar.
+- Paket Didampingi langsung mengaktifkan EClub Plus 1 bulan setelah pembayaran diterima. Masa aktif yang masih berjalan disambung.
+- Peserta event bisa mengambil sertifikat di halaman Event setelah acara selesai.
+- SQL 168_event_paket (pemilik aplikasi).
+
 ## 0.88.0 - 2027-01-01
 - Makanan Tumbu baru siap setelah semua yang dijadwalkan hari itu selesai.
 - Ketuk Tugas, Kebiasaan, Syukur, atau Uang di Taman untuk melihat daftarnya dan batang kemajuannya. Ketuk satu baris untuk langsung mengerjakannya.

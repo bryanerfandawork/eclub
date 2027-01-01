@@ -17,6 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE}/daftar`, priority: 0.7 },
     { url: `${SITE}/kelas`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE}/acara`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${SITE}/nyala-lagi`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE}/mentoring-1on1`, priority: 0.6 },
     { url: `${SITE}/ajak-tumbuh`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE}/syarat-affiliate`, priority: 0.3 },

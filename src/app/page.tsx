@@ -18,6 +18,7 @@ import { WA_GROUP, waGroupsOn } from "@/lib/wa-group";
 import { communityWaUrl, couponInfo, DEFAULT_FEATURES, getFeatures, getSettings, limitFor, quranOn, visibleFeatures } from "@/lib/plans";
 import { PRO_PERKS } from "@/lib/pro-ai";
 import { listTestimonials } from "@/lib/testimonials";
+import { eventPage } from "@/lib/event-offer";
 import { rupiah } from "@/lib/format";
 import { AIO_KEYS, allInOne, PARKIR_MOTOR, perDayPrice } from "@/lib/all-in-one";
 import { assistantConfig } from "@/lib/assistant-config";
@@ -210,7 +211,7 @@ export default async function Home() {
   const retMonths = Number(String(settings.retention_months ?? 6).replace(/"/g, "")) || 6;
   const communityUrl = communityWaUrl(settings);
   const waHour = `${String(Math.min(10, Math.max(4, Number(settings.wa_morning_hour) || 6))).padStart(2, "0")}.00`;
-  type PubEvent = { id: string; title: string; speaker: string | null; starts_at: string; price: number; plus_price: number; regency: string | null; location: string | null };
+  type PubEvent = { id: string; title: string; speaker: string | null; starts_at: string; price: number; plus_price: number; regency: string | null; location: string | null; slug?: string | null };
   let events: PubEvent[] = [];
   if (!isDemoMode) {
     const { data } = await createPublicClient().rpc("public_events");
@@ -1074,7 +1075,7 @@ export default async function Home() {
           {[
             { icon: BookOpen, t: "Kelas berjenjang", d: "Sesuai tahap SEF Anda, ada sertifikat.", href: "/kelas" },
             { icon: Users, t: "Mentoring 1-on-1", d: "Susun langkah 90 hari bersama mentor.", href: "/mentoring-1on1" },
-            { icon: CalendarDays, t: nextEvent ? nextEvent.title : "Event & workshop", d: nextEvent ? `${tgl(nextEvent.starts_at)} WIB · ${nextEvent.location || (nextEvent.regency ? regencyName(nextEvent.regency) : "Online")}` : "Bertemu sesama member di kota Anda.", href: "/acara" },
+            { icon: CalendarDays, t: nextEvent ? nextEvent.title : "Event & workshop", d: nextEvent ? `${tgl(nextEvent.starts_at)} WIB · ${nextEvent.location || (nextEvent.regency ? regencyName(nextEvent.regency) : "Online")}` : "Bertemu sesama member di kota Anda.", href: eventPage(nextEvent?.slug) ?? "/acara" },
             ...(communityUrl ? [{ icon: MessageCircle, t: "Komunitas WhatsApp", d: "Gratis: tantangan kecil & cerita progres.", href: communityUrl }] : []),
             { icon: Gift, t: `Affiliate ${rate}%`, d: `Merasa terbantu? Bagikan. Teman hemat ${couponOff}%, Anda dapat komisi dari pembeliannya.`, href: "/ajak-tumbuh" },
             { icon: Building2, t: "Kolaborasi", d: "In-house training, workshop & pembicara.", href: "#kolaborasi" },
