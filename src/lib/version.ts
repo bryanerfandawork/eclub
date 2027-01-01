@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.85.2";
+export const APP_VERSION = "0.86.1";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,18 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.86.1",
+    date: "2027-01-01",
+    title: "Asal makanan Tumbu terlihat jelas",
+    points: [
+      "Taman sekarang menampilkan asal setiap makanan Tumbu, misalnya \"Tugas: Tugas selesai atau di-ACC, 07.40\".",
+      "Makanan hanya siap dari kegiatanmu sendiri. Penjualan kasir dan acara dari Google Kalender tidak lagi dihitung sebagai kegiatanmu.",
+      "Satu pekerjaan dihitung satu kali. Uang yang tercatat otomatis dari kasir, tugas, atau belanja stok masuk ke Tugas, bukan Uang.",
+      "ACC laporan uang tim dihitung sebagai Tugas.",
+      "SQL 169_asal_makanan_tumbu (pemilik aplikasi).",
+    ],
+  },
   {
     version: "0.85.2",
     date: "2026-12-31",

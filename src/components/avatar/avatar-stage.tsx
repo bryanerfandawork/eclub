@@ -6,7 +6,7 @@ import { StoryChat } from "./story-chat";
 import { SnackRow } from "./snack-row";
 import { MealRow } from "./meal-row";
 import { Info } from "@/components/info";
-import { FOODS, FOOD_HREF, fedOf, type AvatarConfig, type Feed, type Meals, type Mood } from "@/lib/avatar";
+import { FOODS, FOOD_HREF, fedOf, type AvatarConfig, type Feed, type FoodSource, type Meals, type Mood } from "@/lib/avatar";
 import type { SnackState } from "@/lib/game";
 import type { Growth } from "@/lib/growth";
 
@@ -20,7 +20,7 @@ const SKY = {
 /** Panggung Teman Tumbuh di Home: avatar + suasana hati + 4 "makanan" laporan harian hari ini. */
 export type StageGame = { level: number; title: string; pct: number; points: number; missionsDone: number; shields: number; snacks?: SnackState[] | null; /** Ada Tantangan berjalan: baris Misi harian disembunyikan. */ quiet?: boolean };
 
-export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game, hat = false, growth, plus = false, charLabel = null, moves = [], first = "", meals }: { a: AvatarConfig; mood: Mood; line: string; feed: Feed; streak: number; weekFilled: number; sky: keyof typeof SKY; game?: StageGame; hat?: boolean; growth?: Growth; plus?: boolean; charLabel?: string | null; moves?: string[]; first?: string; /** undefined = SQL 166 belum dijalankan: makanan masih termakan sendiri. */ meals?: Meals }) {
+export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game, hat = false, growth, plus = false, charLabel = null, moves = [], first = "", meals, sources = [] }: { a: AvatarConfig; mood: Mood; line: string; feed: Feed; streak: number; weekFilled: number; sky: keyof typeof SKY; game?: StageGame; hat?: boolean; growth?: Growth; plus?: boolean; charLabel?: string | null; moves?: string[]; first?: string; /** undefined = SQL 166 belum dijalankan: makanan masih termakan sendiri. */ meals?: Meals; sources?: FoodSource[] }) {
   // Suapan = laporan + camilan dari aktivitas lain (SQL 147), kenyang di 4.
   const fed = meals ? Math.min(4, meals.today.length) : fedOf(feed, game?.snacks?.filter((s) => s.state !== "kosong").map((s) => s.key));
   const nextFood = FOODS.find((f) => !feed[f.key]);
@@ -105,7 +105,7 @@ export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game
 
       <div className="relative mt-3">
         {meals ? (
-          <MealRow feed={feed} meals={meals} snacks={game?.snacks ?? null} name={a.name} first={first} night={night} weekFilled={weekFilled} />
+          <MealRow feed={feed} meals={meals} sources={sources} snacks={game?.snacks ?? null} name={a.name} first={first} night={night} weekFilled={weekFilled} />
         ) : (
         <>
         <p className={`mb-2 flex items-center justify-between text-xs font-semibold ${night ? "text-white/80" : "text-heading/80"}`}>

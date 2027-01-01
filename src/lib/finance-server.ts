@@ -1,4 +1,5 @@
 import "server-only";
+import { ownMoney } from "./avatar";
 import { cache } from "react";
 import { start } from "./warm";
 import { isDemoMode } from "./supabase/config";
@@ -248,13 +249,14 @@ async function getFinTodayRaw(): Promise<{ reported: boolean; noTx: boolean; in:
   const [supabase, me] = await Promise.all([createClient(), getMe()]);
   const [t, c] = await Promise.all([
     // Yang saya catat sendiri hari ini (termasuk di buku bersama).
-    supabase.from("fin_transactions").select("kind, amount, category").eq("tx_date", today).eq("user_id", me.user?.id ?? ""),
+    supabase.from("fin_transactions").select("kind, amount, category, tx_date, source").eq("tx_date", today).eq("user_id", me.user?.id ?? ""),
     // auto (SQL 165) = mencatat atau merapikan uang hari ini untuk tanggal lain, bukan "tidak ada transaksi".
     supabase.from("fin_checks").select("*").eq("check_date", today).maybeSingle(),
   ]);
-  const rows = (t.data ?? []) as { kind: string; amount: number; category: string }[];
+  const rows = (t.data ?? []) as { kind: string; amount: number; category: string; tx_date: string; source: string | null }[];
   const sum = (k: string) => rows.filter((r) => r.kind === k && isFlow(r.category)).reduce((n, r) => n + Number(r.amount), 0);
-  return { reported: rows.length > 0 || !!c.data, noTx: !!c.data && !(c.data as { auto?: boolean }).auto, in: sum("in"), out: sum("out"), count: rows.length };
+  // Uang dari kasir, ACC tugas, dan belanja stok tercatat otomatis: bukan laporan uang yang diisi sendiri (SQL 169).
+  return { reported: rows.some(ownMoney) || !!c.data, noTx: !!c.data && !(c.data as { auto?: boolean }).auto, in: sum("in"), out: sum("out"), count: rows.length };
 }
 
 /** Ringkasan bulan untuk satu dompet: pemasukan, pengeluaran (transfer dihitung terpisah). */

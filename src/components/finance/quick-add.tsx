@@ -61,7 +61,7 @@ function jakarta(offset: number) {
 export type DreamOpt = { id: string; title: string };
 const NO_CATS: CustomCat[] = [];
 
-export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [], plus = false, fab = true, dreams = [], teaser = DEFAULT_TEASER, custom = NO_CATS, askNone = false }: { defaultWallet: Wallet; defaultBook?: string; pockets?: Pocket[]; books?: Book[]; plus?: boolean; fab?: boolean; dreams?: DreamOpt[]; teaser?: string[]; custom?: CustomCat[]; /** Uang hari ini belum dilaporkan: tawarkan "tidak ada uang masuk atau keluar". */ askNone?: boolean }) {
+export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [], plus = false, fab = true, dreams = [], teaser = DEFAULT_TEASER, custom = NO_CATS, askNone = null }: { defaultWallet: Wallet; defaultBook?: string; pockets?: Pocket[]; books?: Book[]; plus?: boolean; fab?: boolean; dreams?: DreamOpt[]; teaser?: string[]; custom?: CustomCat[]; /** Uang hari ini belum dilaporkan: tawarkan "tidak ada uang masuk atau keluar". */ askNone?: "kosong" | "lain" | null }) {
   const [open, setOpen] = useState(false);
   // Kategori sendiri (SQL 112). Kategori yang baru dibuat dari lembar Catat langsung masuk ke sini.
   const [cats, setCats] = useState<CustomCat[]>(custom);
@@ -206,7 +206,7 @@ export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [],
               ) : batch ? (
                 <BatchSheet key={n} drafts={batch.drafts} said={batch.said} source={batch.src} books={active} pockets={pockets} custom={cats} groupOf={groupOf} onClose={() => { setBatch(null); setExtra(null); setOpen(false); }} onDone={done} onForm={(d) => oneByOne(d, batch.src, batch.said)} />
               ) : (
-              <Sheet key={n} preset={preset} defaultWallet={defaultWallet} defaultBook={defaultBook} pockets={pockets} books={active} plus={plus} dreams={dreams} teaser={teaser} custom={cats} onCat={addCat} onDone={done} onClose={() => { setQueue([]); setExtra(null); setOpen(false); }} onDrafts={onDrafts} left={queue.length} top={askNone && !Object.keys(preset).length && <NoMoney onDone={() => setOpen(false)} />} />
+              <Sheet key={n} preset={preset} defaultWallet={defaultWallet} defaultBook={defaultBook} pockets={pockets} books={active} plus={plus} dreams={dreams} teaser={teaser} custom={cats} onCat={addCat} onDone={done} onClose={() => { setQueue([]); setExtra(null); setOpen(false); }} onDrafts={onDrafts} left={queue.length} top={askNone && !Object.keys(preset).length && <NoMoney more={askNone === "lain"} onDone={() => setOpen(false)} />} />
               )}
             </div>
           </div>,
@@ -217,7 +217,7 @@ export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [],
 }
 
 /** Hari tanpa uang masuk atau keluar: satu ketukan, laporan uang hari ini terisi. */
-function NoMoney({ onDone }: { onDone: () => void }) {
+function NoMoney({ more, onDone }: { /** Sudah ada uang yang tercatat otomatis, misalnya dari kasir. */ more: boolean; onDone: () => void }) {
   const [busy, start] = useTransition();
   return (
     <button
@@ -232,12 +232,12 @@ function NoMoney({ onDone }: { onDone: () => void }) {
             return toast("Koneksi terputus. Coba lagi.", "error");
           }
           onDone();
-          toast("Tercatat: hari ini tidak ada uang masuk atau keluar 🥛");
+          toast(more ? "Tercatat: tidak ada uang lain hari ini 🥛" : "Tercatat: hari ini tidak ada uang masuk atau keluar 🥛");
         })
       }
       className="mb-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-line px-4 py-2.5 text-sm font-semibold text-heading hover:bg-paper disabled:opacity-60"
     >
-      🥛 {busy ? "Menyimpan..." : "Tidak ada uang masuk atau keluar hari ini"}
+      🥛 {busy ? "Menyimpan..." : more ? "Uang dari kasir atau tugas sudah tercatat. Tidak ada uang lain hari ini" : "Tidak ada uang masuk atau keluar hari ini"}
     </button>
   );
 }
