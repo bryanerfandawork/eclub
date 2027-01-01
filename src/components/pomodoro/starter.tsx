@@ -8,12 +8,15 @@ import { taskTimer } from "@/app/actions/team";
 import { askConfirm } from "@/components/confirm";
 import { Info } from "@/components/info";
 import { toast } from "@/components/toast";
+import { passGeo } from "@/lib/geo-client";
 import { MUSICS, PRESETS, startPomodoro, type Music, type Preset } from "@/lib/pomodoro";
 import { unlockAudio } from "@/lib/pomodoro-audio";
 
 /** Pilih irama dan musik, lalu mulai. Untuk tugas: timer kerjanya ikut dinyalakan. */
-export function PomodoroStarter({ taskId = null, planId = null, onStart, shift = false, label = "", plus, later = "", bare = false }: {
+export function PomodoroStarter({ taskId = null, workspaceId = "", planId = null, onStart, shift = false, label = "", plus, later = "", bare = false }: {
   taskId?: string | null;
+  /** Aktivitas pemilik tugas itu, untuk cek lokasi kerja. */
+  workspaceId?: string;
   /** Rencana pribadi (daily_actions). */
   planId?: string | null;
   onStart?: () => void;
@@ -48,6 +51,7 @@ export function PomodoroStarter({ taskId = null, planId = null, onStart, shift =
     localStorage.setItem("eclub_pomodoro_music", music);
     start(async () => {
       if (taskId && !(await stillWorking(taskId, false))) {
+        if (workspaceId && !(await passGeo("ws", workspaceId))) return;
         const f = new FormData();
         f.set("id", taskId);
         f.set("op", "start");

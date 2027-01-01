@@ -10,6 +10,8 @@ export type TimeLog = {
   started_at: string;
   ended_at: string | null;
   end_reason: "pause" | "stop" | "switch" | "done" | "cancel" | "auto" | null;
+  /** Lokasi kerja saat mulai, mis. "Toko Pusat · 20 m" (SQL 182). */
+  place?: string | null;
 };
 
 /** Batas satu sesi yang lupa dihentikan (sama dengan SQL). */

@@ -5,6 +5,7 @@ import { ProductionCard } from "@/components/biz/production-card";
 import { productionCards } from "@/lib/biz-connect";
 import { getAgendaAllowance } from "@/lib/agenda";
 import { ArrowLeft, CheckCircle2, ChevronDown, Pencil, ListChecks, MessageCircle, Play, Trash2 } from "lucide-react";
+import { geoTag } from "@/lib/work-geo";
 import { archiveTask, ccItem, decideDelete, deleteComment, deleteItem, rescheduleTask, setTaskStatus, toggleItem } from "@/app/actions/team";
 import { getDreams } from "@/lib/data";
 import { getPockets } from "@/lib/finance-server";
@@ -384,12 +385,12 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                     )}
                     {canTime ? (
                       <>
-                        <TimerControls task={t.id} logs={logs ?? []} me={me} started={started} planDate={t.plan_date} today={today} />
-                        {pomos && <PomodoroStarter taskId={t.id} label={t.title} plus={pomoPlus} later={t.plan_date > today ? tanggalPendek(t.plan_date) : ""} />}
+                        <TimerControls ws={id} task={t.id} logs={logs ?? []} me={me} started={started} planDate={t.plan_date} today={today} />
+                        {pomos && <PomodoroStarter taskId={t.id} workspaceId={id} label={t.title} plus={pomoPlus} later={t.plan_date > today ? tanggalPendek(t.plan_date) : ""} />}
                       </>
                     ) : (
                       canStart && (
-                        <form action={setTaskStatus} {...earlyConfirm(t.plan_date, today)}>
+                        <form action={setTaskStatus} {...earlyConfirm(t.plan_date, today)} {...geoTag("ws", id)}>
                           <input type="hidden" name="id" value={t.id} />
                           <input type="hidden" name="to" value="start" />
                           <PendingButton className="btn-start px-4 py-2 text-sm">
@@ -603,7 +604,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                                   {PROOF_KINDS[pk].icon}
                                 </Link>
                               ) : canTick ? (
-                                <form action={toggleItem}>
+                                <form action={toggleItem} {...geoTag("ws", id, !t.started_at && !i.done)}>
                                   <input type="hidden" name="ws" value={id} />
                                   <input type="hidden" name="task" value={t.id} />
                                   <input type="hidden" name="id" value={i.id} />
@@ -696,7 +697,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                               )}
                               {askProof && pk && (
                                 <div className="w-full pl-8">
-                                  <ItemProofForm ws={id} task={t.id} id={i.id} kind={pk} value={i.proof_value} wsName={ws.name} taskTitle={t.title} label={`${t.title} - ${plainTitle(i.title)}`} />
+                                  <ItemProofForm starts={!t.started_at && !i.done} ws={id} task={t.id} id={i.id} kind={pk} value={i.proof_value} wsName={ws.name} taskTitle={t.title} label={`${t.title} - ${plainTitle(i.title)}`} />
                                 </div>
                               )}
                             </li>

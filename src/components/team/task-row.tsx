@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CheckCircle2, Circle, MessageCircle, MoreHorizontal } from "lucide-react";
 import { setTaskStatus } from "@/app/actions/team";
+import { geoTag } from "@/lib/work-geo";
 import { Popover } from "@/components/popover";
 import { PendingButton } from "@/components/pending-button";
 import { daysBetween } from "@/lib/assistant";
@@ -116,7 +117,7 @@ export function TaskRow({
         </Link>
       )}
       {showStart && (
-        <form action={setTaskStatus}>
+        <form action={setTaskStatus} {...geoTag("ws", t.workspace_id)}>
           <input type="hidden" name="id" value={t.id} />
           <input type="hidden" name="to" value="start" />
           <input type="hidden" name="go" value="1" />

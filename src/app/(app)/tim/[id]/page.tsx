@@ -61,6 +61,10 @@ import { MeetingList } from "@/components/meeting/meeting-list";
 import { setMeetWriter } from "@/app/actions/meeting";
 import { SoloActivity } from "@/components/team/solo-activity";
 
+import { GeoSettings } from "@/components/geo/settings";
+import { geoTag } from "@/lib/work-geo";
+import { getGeoRule } from "@/lib/work-geo-server";
+
 export const metadata = { title: "Aktivitas" };
 
 const TABS = [
@@ -162,6 +166,9 @@ export default async function WorkspacePage({
       ]
     : [];
   const ownerDreams = owner ? (await getDreams()).filter((d) => d.status === "active") : [];
+  // Lokasi kerja (SQL 182): hanya untuk layar pengaturan pemilik. null = SQL belum dijalankan.
+  const [geo, geoLimit, geoAcc] = owner && tab === "pengaturan" && !ws.archived ? await Promise.all([getGeoRule("ws", id), getLimit("work_geo"), getAccount()]) : [null, 0, null];
+  const geoPaid = geoLimit !== 0 || (!!geoAcc && isAdmin(geoAcc.role));
   const ownerPlus = owner ? (await getCreateAllowance()).plus : true;
   // ACC atasan (SQL 066): antrean milik saya di aktivitas ini + pengaturan untuk pemilik.
   // Laporan uang (SQL 122): tautan muncul bila buku keuangan terhubung.
@@ -812,13 +819,13 @@ export default async function WorkspacePage({
           )}
           {"work_mode" in ws && owner && !ws.archived && !ws.solo && (
             <section className="card h-fit scroll-mt-24 p-5" id="mode-jam">
-              <h2 className="font-bold text-heading">🕘 Jam kerja tim<Info>Pilih satu cara supaya tim tidak menekan dua tombol. Jam kerja tidak terhitung dobel.</Info></h2>
+              <h2 className="font-bold text-heading">🕘 Timer & jam kerja<Info>Timer tidak wajib. Pilih satu cara supaya tim tidak menekan dua tombol. Jam kerja tidak terhitung dobel.</Info></h2>
               <form action={setWorkMode} className="mt-3 space-y-2">
                 <input type="hidden" name="ws" value={id} />
                 {[
                   { v: "task", t: "Per tugas (bawaan)", d: "Tekan Mulai kerjakan di setiap tugas. Jam kerja dihitung dari timer tugas." },
                   { v: "shift", t: "Pakai shift", d: "Cukup Mulai shift sekali (Bisnisku › Shift). Jam kerja dihitung dari shift, tugas tinggal diselesaikan." },
-                  { v: "none", t: "Tanpa jam kerja", d: "Tugas langsung bisa diselesaikan. Cocok untuk komunitas, keluarga, atau relawan." },
+                  { v: "none", t: "Matikan timer", d: "Tanpa jam kerja, tugas langsung bisa diselesaikan. Cocok untuk komunitas, keluarga, atau relawan." },
                 ].map((o) => (
                   <label key={o.v} className="flex cursor-pointer items-start gap-3 rounded-xl border border-line p-3 has-[:checked]:border-brand has-[:checked]:bg-brand/5">
                     <input type="radio" name="mode" value={o.v} defaultChecked={workMode === o.v} className="mt-1 h-4 w-4 accent-brand" />
@@ -828,6 +835,17 @@ export default async function WorkspacePage({
                 <PendingButton className="btn-primary px-4 py-2 text-sm">Simpan</PendingButton>
               </form>
             </section>
+          )}
+          {geo && (
+            <GeoSettings
+              kind="ws"
+              id={id}
+              rule={geo.rule}
+              known={geo.known}
+              paid={geoPaid}
+              people={active.filter((p) => p.user_id !== me).map((p) => ({ id: p.user_id, name: personName(p) }))}
+              note={workMode === "shift" ? <>Aktivitas ini memakai jam kerja dari shift, jadi lokasinya diatur di <Link href="/bisnis/shift#lokasi-kerja" className="font-semibold text-brand">Bisnisku › Shift</Link>.</> : workMode === "none" ? "Timer di aktivitas ini sedang mati, jadi tidak ada tombol mulai dan lokasi tidak dicek." : undefined}
+            />
           )}
           {"timer_alert_hours" in ws && owner && !ws.archived && timerOn && (
             <section className="card h-fit scroll-mt-24 p-5" id="pengingat-timer">
@@ -911,7 +929,7 @@ export default async function WorkspacePage({
                           </span>
                         </Link>
                         {act && c.k !== "done" && (c.k !== "todo" || onTask(t, me) || !t.assignee_id) && (
-                          <form action={setTaskStatus} className="mt-2">
+                          <form action={setTaskStatus} {...geoTag("ws", id, c.k === "todo" && timerOn)} className="mt-2">
                             <input type="hidden" name="id" value={t.id} />
                             <input type="hidden" name="to" value={c.k === "todo" && timerOn ? "start" : "done"} />
                             {c.k === "todo" && timerOn && <input type="hidden" name="go" value="1" />}

@@ -46,6 +46,8 @@ export type GuideItem = {
   pick?: boolean;
   late?: boolean;
   tick?: Tick;
+  /** Cek lokasi kerja dulu (lihat PlanItem). */
+  geo?: string;
   /** Acara: menit mulai dan selesai (WIB). Sepanjang hari = kosong. */
   from?: number;
   to?: number;
@@ -90,6 +92,7 @@ export function buildGuide(d: GuideInput): GuideItem[] {
       title: i.title,
       note: dream ? `Untuk ${d.dream!.title}` : i.note,
       href: i.href,
+      geo: i.geo,
       done: i.done,
       pick,
       late,

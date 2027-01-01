@@ -5,6 +5,11 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.105.0 (2027-01-01)
+- Lokasi kerja (opsional, SQL 182): pemilik menentukan titik dan jarak untuk Aktivitas atau shift bisnis, tim hanya bisa mulai kerja di sekitarnya. Dijaga di database untuk semua tombol mulai. Koordinat anggota tidak disimpan.
+- Paket: fitur `work_geo` (Gratis 0, Plus dan Pro AI bebas), dihitung dari paket pemilik.
+- Pengaturan jam kerja Aktivitas menjadi "Timer & jam kerja", dengan pilihan "Matikan timer".
+
 ## 0.103.0 - 2027-01-01
 - Hari ini punya kartu yang bisa digeser: angka pekan ini, keuangan, aktivitas, ikhtiar, bisnis, dan hasil tes. Masing-masing singkat, dengan tombol cepatnya.
 - Plus dan Pro AI: pilih sendiri kartunya dari semua fitur, sampai 10, lalu urutkan. Gratis: kartu dasar dengan susunan tetap.

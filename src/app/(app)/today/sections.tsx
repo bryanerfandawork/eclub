@@ -74,6 +74,7 @@ import { UNFINISHED_HOUR, covered, kindText, wibHour } from "@/lib/unfinished";
 import { LateQueue } from "@/components/team/late-queue";
 import { DecisionTag } from "@/components/team/decision-tag";
 import { toggleItem } from "@/app/actions/team";
+import { geoTag } from "@/lib/work-geo";
 import { PROOF_KINDS, plainTitle, proofKindOf } from "@/lib/proof";
 import { getProjectDue } from "@/lib/project-money-server";
 import { getPendingMoney } from "@/lib/ws-money-server";
@@ -610,7 +611,7 @@ export async function Tasks() {
                       {PROOF_KINDS[proofKindOf(i)!].icon}
                     </Link>
                   ) : (
-                  <form action={toggleItem}>
+                  <form action={toggleItem} {...geoTag("ws", i.workspace_id, !i.task_started && !i.done)}>
                     <input type="hidden" name="ws" value={i.workspace_id} />
                     <input type="hidden" name="task" value={i.task_id} />
                     <input type="hidden" name="id" value={i.id} />
@@ -867,7 +868,7 @@ export const getCards = cache(async () => {
 /** Daftar kebiasaan, tugas, dan syukur hari ini, dengan centang yang sama dengan 4 tombol. */
 export async function TodayList() {
   const [plan, comeback, entry] = await Promise.all([getFeedPlan(), isComeback(), getSyukurToday()]);
-  const row = (kind: "kebiasaan" | "tugas", late = false) => (i: PlanItem): GuideItem => ({ id: i.id, kind, part: "pagi", title: i.title, note: i.note, href: i.href, done: i.done, tick: i.tick, late });
+  const row = (kind: "kebiasaan" | "tugas", late = false) => (i: PlanItem): GuideItem => ({ id: i.id, kind, part: "pagi", title: i.title, note: i.note, href: i.href, done: i.done, tick: i.tick, geo: i.geo, late });
   const { kebiasaan: k, rencana: r } = plan;
   return (
     <DayList

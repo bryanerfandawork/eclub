@@ -10,6 +10,7 @@ import { PendingButton } from "@/components/pending-button";
 import { BackLayer } from "@/lib/back-layer";
 import { BRIDGE_EVT, BRIDGE_REPORTED } from "@/lib/shift-bridge";
 import { clockAt } from "@/lib/shift";
+import { geoTag } from "@/lib/work-geo";
 import { StartShift } from "./my-shift";
 
 const KINDS = ["mulai", "selesai", "beres"];
@@ -157,7 +158,7 @@ export function ShiftBridge() {
                 if (view.after === "mulai" && t.timer)
                   return (
                     <li key={t.id}>
-                      <form action={t.started ? taskTimer : setTaskStatus} className={row}>
+                      <form action={t.started ? taskTimer : setTaskStatus} {...geoTag("ws", t.ws)} className={row}>
                         <input type="hidden" name="id" value={t.id} />
                         {t.started ? <input type="hidden" name="op" value="start" /> : <><input type="hidden" name="to" value="start" /><input type="hidden" name="go" value="1" /></>}
                         {text}

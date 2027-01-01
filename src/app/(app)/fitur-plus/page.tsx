@@ -34,6 +34,7 @@ export default async function FiturPlusPage() {
         ["📁", "Aktivitas bersama tim", "Aktivitas sendiri sudah gratis. Dengan Plus, tekan Ajak tim: bagi tugas, pantau progres, laporan, dan rapat (anggota gratis tetap bisa ikut).", "/tim"],
         ["📝", "Catatan rapat", "Siapa hadir, durasi, keputusan. Tindak lanjut langsung jadi tugas & ringkasan terkirim ke peserta.", "/tim"],
         ["⏱️", "Timer kerja & presensi", "Tombol Mulai kerjakan menyalakan timer. Jam kerja tiap orang & presensi harian masuk Progres dan laporan.", "/tim"],
+        ["📍", "Lokasi kerja", "Tim hanya bisa mulai kerja di sekitar tempat yang Anda tentukan. Untuk tugas dan shift, bisa dimatikan kapan saja.", "/tim"],
         ["✅", "Checklist bergrup + bukti", "Poin per grup dengan CC & deadline, wajib bukti foto/video/link/lokasi.", "/tim"],
         ["🟡", "ACC atasan", "Anggota tekan Pekerjaan Selesai: bukti, catatan & uang masuk ke atasan jadi satu paket. Setujui (bisa sekaligus) atau Kembalikan. Bisa per tugas.", "/tim"],
         ["📣", "Papan pengumuman", "Info penting tampil paling atas di aktivitas dan di Hari ini semua anggota. Lihat siapa yang belum baca, ingatkan sekali tekan.", "/tim"],

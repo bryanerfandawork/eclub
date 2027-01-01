@@ -1151,3 +1151,11 @@ Masalahnya: fitur Mimpi jarang dibuka karena terpisah dari kegiatan harian. Jadi
 - **Daftar hari ini:** `day-list.tsx`, datanya `getFeedPlan()`, centangnya `useTick`. Bagian yang sedang terbuka di 4 tombol disembunyikan dari daftar (kejadian `eclub:panel-now`).
 - **Sekarang ngapain? + butuh perhatian** satu kartu: `NowTop` lalu `Attention`. Link `#acc` dan lainnya tetap membuka lipatannya.
 - **Obrolan di Taman** (`TalkRecap`, `#obrolan`) hanya rekap 2 baris dari ruang diskusi yang sama.
+
+## Lokasi kerja (1 Jan 2027, v0.105.0, SQL 182, Ridha)
+- **Aturan:** `work_geo` (satu baris per Aktivitas atau per bisnis: `active`, `radius`, `places`, `free_users`). Bawaan mati. Pemilik dan `free_users` tidak dicek. Berlaku bila paket pemilik mencakup fitur `work_geo`; langganan habis = aturan tidak berlaku, tim tidak terkunci.
+- **Penjaga di database:** trigger pada `ws_time_logs` (insert), `ws_tasks.started_at` (pertama terisi, termasuk centang poin pertama), dan `shop_shifts` (insert). Tombol mulai baru otomatis ikut terjaga. Penulisan lewat service role (`auth.uid()` null) tidak dicek, jadi jalur server yang memulai tugas harus memanggil `work_geo_rule` sendiri (contoh: `wa-inbox.ts`).
+- **Jam kerja Aktivitas:** hanya `work_mode = 'task'` yang dicek. Mode shift memakai lokasi shift bisnisnya, mode none tidak dicek.
+- **Alur klien:** form mulai diberi `{...geoTag("ws", id)}`, kode klien memanggil `passGeo()` (`lib/geo-client.ts`). `GeoHost` (`components/geo/host.tsx`) membaca posisi, `/api/lokasi` memanggil `work_geo_check`, lolosnya berlaku 3 menit. `GeoHost` harus dipasang sebelum `ConfirmHost`.
+- **Privasi:** koordinat anggota tidak pernah disimpan, hanya `place` ("Toko Pusat · 20 m") di `ws_time_logs` dan `shop_shifts`.
+- Next SQL = 183.

@@ -251,7 +251,7 @@ export default async function Home() {
     "Papan pengumuman tim: info penting tampil di HP semua anggota, dan Anda tahu siapa yang belum baca",
     "Tugas belum beres? Tim melapor alasannya sekali isi (lanjut besok, tidak dikerjakan, ada kendala), Anda tinggal memutuskan",
     "Tindak lanjut di laporan tugas: banyak poin, untuk siapa saja di tim, dengan deadline dan pengingat sampai beres",
-    "Catatan rapat yang langsung jadi tugas, timer kerja & presensi (diingatkan kalau lupa dimatikan)",
+    "Catatan rapat yang langsung jadi tugas, timer kerja & presensi, dan lokasi kerja (tim hanya bisa mulai di tempat yang Anda tentukan)",
     "Tim melaporkan semua uang masuk & keluar toko dalam satu laporan. Anda tinggal ACC atau minta revisi, termasuk QRIS yang masuk rekening pribadi",
     "Tugas rutin yang muncul sendiri & template tugas",
     "Aktivitas Induk: pantau semua tim & cabang dari satu layar",

@@ -98,6 +98,7 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "Aktivitas: usaha, project, kuliah, komunitas", tier: "Plus" },
       { name: "Linimasa ala Path: momen & check-in, langsung bisa dicatat ke CV, Acara, Keuangan", feature: "linimasa" },
       { name: "Timer kerja: Jeda/Stop, jam kerja & presensi tercatat, diingatkan bila lupa dimatikan", tier: "Plus" },
+      { name: "Lokasi kerja: tim mulai kerja hanya di tempat yang Anda tentukan", feature: "work_geo" },
       { name: "Checklist bergrup: CC & deadline per poin", tier: "Plus" },
       { name: "Bukti wajib per poin: foto, video, link, lokasi", tier: "Plus" },
       { name: "Catatan rapat yang langsung jadi tugas", feature: "ws_meeting" },

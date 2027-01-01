@@ -37,6 +37,7 @@ export default async function ShiftDetailPage({ params }: { params: Promise<{ id
           <h1 className="text-xl font-bold text-heading">{s.user_name}</h1>
           <p className="text-sm text-muted">Shift {s.plan_name}{s.duty ? ` · ${s.duty}` : ""}</p>
           <p className="mt-2 text-sm text-heading">{clockAt(s.started_at, tz)}–{s.ended_at ? clockAt(s.ended_at, tz) : "sekarang"} {label} · <b>{durText(s.started_at, s.ended_at)}</b>{s.late_min > 0 && <span className="font-semibold text-danger"> · {lateText(s.late_min)}</span>}</p>
+          {s.place && <p className="mt-1 text-sm text-muted">📍 Mulai di {s.place}</p>}
           {s.end_reason === "auto" && <p className="mt-1 text-xs text-muted">Lupa ditutup, jadi jam selesainya memakai jadwal.</p>}
           {s.note && <p className="mt-3 rounded-xl bg-paper p-3 text-sm text-ink">“{s.note}”</p>}
           <div className="mt-4"><ShiftNumbers s={stats} opening={s.opening_cash} /></div>

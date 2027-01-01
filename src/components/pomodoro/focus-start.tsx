@@ -12,7 +12,7 @@ import { PomodoroStarter } from "./starter";
  * kind="task" = tugas Aktivitas (ws_tasks, timer kerjanya ikut menyala);
  * kind="plan" = rencana pribadi / langkah mimpi (daily_actions, hanya dicatat di pomodoro).
  */
-export function FocusStart({ kind, id, title, className = "btn-start px-4 py-2 text-sm", children }: { kind: "task" | "plan"; id: string; title: string; workspaceId?: string; className?: string; children?: React.ReactNode }) {
+export function FocusStart({ kind, id, title, workspaceId, className = "btn-start px-4 py-2 text-sm", children }: { kind: "task" | "plan"; id: string; title: string; workspaceId?: string; className?: string; children?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const [plus, setPlus] = useState(false);
   const taskId = kind === "task" ? id : null;
@@ -38,7 +38,7 @@ export function FocusStart({ kind, id, title, className = "btn-start px-4 py-2 t
                 <p className="min-w-0 break-words font-bold text-heading">{title}</p>
                 <button type="button" data-no-busy onClick={() => setOpen(false)} aria-label="Tutup"><X className="h-5 w-5 text-muted" /></button>
               </div>
-              <PomodoroStarter bare plus={plus} taskId={taskId} planId={kind === "plan" ? id : null} label={title} onStart={() => setOpen(false)} />
+              <PomodoroStarter bare plus={plus} taskId={taskId} workspaceId={workspaceId} planId={kind === "plan" ? id : null} label={title} onStart={() => setOpen(false)} />
             </div>
           </div>,
           document.body,

@@ -38,7 +38,7 @@ export function NowCard({ next, part, left, total, team = false, page = false, i
             </p>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            {focus && <FocusStart kind={focus} id={i.id} title={i.title} className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-gold px-4 text-sm font-bold text-brand-deep"><Timer className="h-4 w-4" /> Mulai fokus</FocusStart>}
+            {focus && <FocusStart kind={focus} id={i.id} workspaceId={i.href.match(/^\/tim\/([0-9a-f-]{36})\//)?.[1]} title={i.title} className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-gold px-4 text-sm font-bold text-brand-deep"><Timer className="h-4 w-4" /> Mulai fokus</FocusStart>}
             {canTick(i) ? (
               <button type="button" data-no-busy disabled={busy} onClick={() => tick(i, true)} className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-bold ${focus ? "bg-white/15 text-white" : "bg-gold text-brand-deep"}`}><Check className="h-4 w-4" /> Selesai</button>
             ) : (

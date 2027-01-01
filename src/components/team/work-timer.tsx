@@ -5,6 +5,7 @@ import { setTaskStatus, taskTimer } from "@/app/actions/team";
 import { PendingButton } from "@/components/pending-button";
 import { LiveClock } from "./live-clock";
 import { clock, fmtDur, fmtDurShort, logSeconds, secondsByUser, type TimeLog } from "@/lib/worktime";
+import { geoTag } from "@/lib/work-geo";
 import type { RunningTimer } from "@/lib/worktime-server";
 
 const REASON: Record<string, string> = { pause: "dijeda", stop: "stop kerja", switch: "pindah tugas", done: "selesai", cancel: "dibatalkan", auto: "lupa dihentikan (maks 12 jam)" };
@@ -78,6 +79,7 @@ export function TaskTimerCard({
               <li key={l.id}>
                 {tgl(l.started_at)} · {l.user_id === me ? "Saya" : nameOf(l.user_id)} · {clock(l.started_at)}–{l.ended_at ? clock(l.ended_at) : "sekarang"} · <b className="text-heading">{fmtDurShort(logSeconds(l))}</b>
                 {l.end_reason && l.end_reason !== "done" ? ` · ${REASON[l.end_reason]}` : ""}
+                {l.place ? ` · 📍 ${l.place}` : ""}
               </li>
             ))}
           </ul>
@@ -129,7 +131,7 @@ export function earlyConfirm(planDate: string, today: string) {
  * Setelah dijeda / distop baru muncul Lanjut kerjakan (dan Lanjut besok di halaman tugas).
  * Tugas yang jadwalnya besok: dikonfirmasi dulu sebelum dikerjakan hari ini.
  */
-export function TimerControls({ task, logs, me, started, planDate, today }: { task: string; logs: TimeLog[]; me: string; started: boolean; planDate: string; today: string }) {
+export function TimerControls({ ws, task, logs, me, started, planDate, today }: { ws: string; task: string; logs: TimeLog[]; me: string; started: boolean; planDate: string; today: string }) {
   const mine = logs.filter((l) => l.user_id === me);
   const running = mine.find((l) => !l.ended_at) ?? null;
   const myBase = mine.filter((l) => l.ended_at).reduce((n, l) => n + logSeconds(l), 0);
@@ -160,7 +162,7 @@ export function TimerControls({ task, logs, me, started, planDate, today }: { ta
                 </form>
               </>
             ) : started || mine.length ? (
-              <form action={taskTimer} {...ask}>
+              <form action={taskTimer} {...ask} {...geoTag("ws", ws)}>
                 <input type="hidden" name="id" value={task} />
                 <input type="hidden" name="op" value="start" />
                 <PendingButton className="btn-start px-5 py-2.5">
@@ -168,7 +170,7 @@ export function TimerControls({ task, logs, me, started, planDate, today }: { ta
                 </PendingButton>
               </form>
             ) : (
-              <form action={setTaskStatus} {...ask}>
+              <form action={setTaskStatus} {...ask} {...geoTag("ws", ws)}>
                 <input type="hidden" name="id" value={task} />
                 <input type="hidden" name="to" value="start" />
                 <PendingButton className="btn-start px-5 py-2.5">

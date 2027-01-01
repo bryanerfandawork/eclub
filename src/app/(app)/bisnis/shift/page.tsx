@@ -10,7 +10,9 @@ import { OneStart } from "@/components/shift/one-start";
 import { ROLE_LABEL, TIER_LABEL, getTeamPeople } from "@/lib/biz-team";
 import { hariSingkat, rupiah } from "@/lib/format";
 import { getMe } from "@/lib/me";
-import { getAccount, isAdmin } from "@/lib/plans";
+import { GeoSettings } from "@/components/geo/settings";
+import { getGeoRule } from "@/lib/work-geo-server";
+import { getAccount, getLimit, isAdmin } from "@/lib/plans";
 import { GRACE_DEFAULT, clockAt, diffText, diffTone, durText, lateText } from "@/lib/shift";
 import { getRoster, getShiftPlans, getShifts, getShopActivities } from "@/lib/shift-server";
 import { addDays, localNow, shopZone } from "@/lib/shop-profile";
@@ -28,7 +30,8 @@ export default async function ShiftBisnisPage() {
   const zone = shopZone(shop.province);
   const today = localNow(zone.tz).date;
   const week = Array.from({ length: 7 }, (_, i) => addDays(today, i));
-  const [plans, roster, shifts, team, acts] = await Promise.all([getShiftPlans(shop.id), getRoster(shop.id, today, week[6]), getShifts({ shopId: shop.id, limit: 40 }), owner ? getTeamPeople(shop.id) : Promise.resolve([]), owner ? getShopActivities(shop.id, shop.workspace_id) : Promise.resolve([])]);
+  const [plans, roster, shifts, team, acts, geo, geoLimit] = await Promise.all([getShiftPlans(shop.id), getRoster(shop.id, today, week[6]), getShifts({ shopId: shop.id, limit: 40 }), owner ? getTeamPeople(shop.id) : Promise.resolve([]), owner ? getShopActivities(shop.id, shop.workspace_id) : Promise.resolve([]), owner ? getGeoRule("shop", shop.id) : Promise.resolve(null), getLimit("work_geo")]);
+  const geoPaid = geoLimit !== 0 || isAdmin(account.role);
   if (!plans) return <NeedSql n="135" />;
   const live = shifts.filter((s) => !s.ended_at);
   const past = shifts.filter((s) => s.ended_at);
@@ -49,7 +52,7 @@ export default async function ShiftBisnisPage() {
             {live.map((s) => (
               <li key={s.id}><Link href={`/bisnis/shift/${s.id}`} className="flex items-center gap-3 py-2.5">
                 <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-success" />
-                <span className="min-w-0 flex-1"><b className="text-heading">{s.user_name}</b> <span className="text-muted">{s.plan_name}{s.duty ? ` · ${s.duty}` : ""}</span><span className="block text-xs text-muted">Mulai {clockAt(s.started_at, zone.tz)} · {durText(s.started_at)}{s.late_min > 0 ? <span className="font-semibold text-danger"> · {lateText(s.late_min)}</span> : null}</span></span>
+                <span className="min-w-0 flex-1"><b className="text-heading">{s.user_name}</b> <span className="text-muted">{s.plan_name}{s.duty ? ` · ${s.duty}` : ""}</span><span className="block text-xs text-muted">Mulai {clockAt(s.started_at, zone.tz)} · {durText(s.started_at)}{s.late_min > 0 ? <span className="font-semibold text-danger"> · {lateText(s.late_min)}</span> : null}{s.place ? ` · 📍 ${s.place}` : ""}</span></span>
                 <ChevronRight className="h-4 w-4 text-muted" />
               </Link></li>
             ))}
@@ -62,6 +65,7 @@ export default async function ShiftBisnisPage() {
       </section>
       {owner && plans.length + shifts.length > 0 && <OneStart list={acts} />}
       {owner && <Schedule plans={plans} people={people} roster={roster} week={week} today={today} />}
+      {owner && geo && <div className="mt-5"><GeoSettings kind="shop" id={shop.id} rule={geo.rule} known={geo.known} paid={geoPaid} people={people.filter((p) => p.id !== me.user?.id).map((p) => ({ id: p.id, name: p.name }))} /></div>}
       {owner && <GraceSetting value={shop.pos?.shift_grace ?? GRACE_DEFAULT} />}
       <section className="card mt-5 p-5">
         <h2 className="font-bold text-heading">Riwayat shift</h2>

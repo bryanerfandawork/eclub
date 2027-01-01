@@ -51,7 +51,7 @@ async function tugas(today: string, sources: FoodSource[]): Promise<{ items: Pla
   const mine = new Set(tasks.map((t) => t.id));
   for (const i of points) {
     if (mine.has(i.task_id)) continue;
-    const row: PlanItem = { id: i.id, title: plainTitle(i.title), done: i.done, href: `/tim/${i.workspace_id}/tugas/${i.task_id}#poin-${i.id}`, note: i.task_title, tick: { t: "poin", ...(!i.done && proofKindOf(i) ? { opens: true, hint: "Ketuk untuk mengisi bukti" } : {}) } };
+    const row: PlanItem = { id: i.id, title: plainTitle(i.title), done: i.done, href: `/tim/${i.workspace_id}/tugas/${i.task_id}#poin-${i.id}`, note: i.task_title, geo: i.done || i.task_started ? undefined : i.workspace_id, tick: { t: "poin", ...(!i.done && proofKindOf(i) ? { opens: true, hint: "Ketuk untuk mengisi bukti" } : {}) } };
     if (i.done || i.plan_date === today) items.push(row);
     else if (i.plan_date && i.plan_date < today) late.push(row);
   }

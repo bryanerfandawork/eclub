@@ -10,6 +10,7 @@ import { useActionState } from "@/lib/action-state";
 import { Info } from "@/components/info";
 import { SubmitButton } from "@/components/submit-button";
 import { cheerToast, toast } from "@/components/toast";
+import { passGeo } from "@/lib/geo-client";
 import { FormMessage } from "@/components/ui";
 import type { FoodKey } from "@/lib/avatar";
 import type { FoodPlan, PlanItem } from "@/lib/feed-plan";
@@ -151,6 +152,7 @@ export function FoodPanel({ id, kind, label, plan, eaten, busy, name, onEat, clo
     const back = old?.slots && old.slots.length < (t.parts?.length ?? 0) ? old.slots : [];
     const next = t.parts ? (slots ?? (on ? t.parts.map((p) => p.k) : back)) : undefined;
     start(async () => {
+      if (on && !t.opens && i.geo && !(await passGeo("ws", i.geo))) return;
       mark({ [i.id]: t.opens ? { done: i.done, opening: true } : { done: on, on: next } });
       const r = await tickPlan(t.t, i.id, on, { slots: next, value: on ? undefined : old?.value }).catch((e: unknown) => {
         // Tugas yang butuh isian: aksi aslinya membuka halaman isiannya.

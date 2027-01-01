@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.103.0";
+export const APP_VERSION = "0.105.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,20 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.105.0",
+    date: "2027-01-01",
+    title: "Lokasi kerja (opsional)",
+    points: [
+      "Pemilik bisa menentukan lokasi kerja dan jaraknya untuk Aktivitas dan untuk shift bisnis. Selama menyala, tim hanya bisa mulai kerja di sekitar lokasi itu. Bawaannya mati.",
+      "Berlaku di semua tombol mulai: Mulai kerjakan, Lanjut, centang poin pertama, pomodoro dari tugas, Mulai shift, dan pop-up yang menawarkannya.",
+      "Bisa lebih dari satu lokasi, dan orang tertentu (kurir, kerja dari rumah) boleh mulai dari mana saja.",
+      "Lokasi hanya dibaca saat menekan mulai. Yang tersimpan nama tempat dan jaraknya, tampil di rincian shift dan riwayat sesi tugas.",
+      "Mengaturnya khusus pemilik Plus dan Pro AI. Anggota tim Gratis tetap bisa ikut.",
+      "Pengaturan jam kerja Aktivitas berganti nama menjadi Timer & jam kerja, dengan pilihan Matikan timer yang lebih jelas.",
+      "SQL 182_lokasi_kerja (pemilik aplikasi).",
+    ],
+  },
   {
     version: "0.103.0",
     date: "2027-01-01",
