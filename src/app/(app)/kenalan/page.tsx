@@ -16,7 +16,7 @@ const LOOP = [
   { emoji: "💭", name: "Mimpi", href: "/goals", tier: "Gratis", what: "Arah Anda. Ditulis sekali, dipecah jadi langkah kecil.", link: "Langkah kecilnya bisa dijadikan rencana di Hari ini." },
   { emoji: "☀️", name: "Hari ini", href: "/today", tier: "Gratis", what: "Buka setiap pagi: rencana, kebiasaan, dan syukur. Tinggal centang.", link: "Tugas dari Aktivitas tim juga muncul di sini, jadi cukup satu daftar." },
   { emoji: "💰", name: "Keuangan", href: "/keuangan", tier: "Gratis", what: "Cukup ketik seperti chat: “beli bensin 30rb”. Saldo langsung rapi.", link: "Tabungan mimpi ikut naik dan kemajuan mimpi terhitung otomatis." },
-  { emoji: "🌱", name: "Teman Tumbuh", href: "/dashboard", tier: "Gratis", what: "Avatar Anda. Kegiatan harian menyiapkan makanan, Anda yang menyuapinya, ia tumbuh pelan-pelan.", link: "Dapat poin, misi harian, dan lencana. Mimpi jadi peta perjalanannya." },
+  { emoji: "🌱", name: "Teman Tumbuh", href: "/dashboard", tier: "Gratis", what: "Avatar Anda. Selesaikan jadwal hari ini, lalu suapi dia, ia tumbuh pelan-pelan.", link: "Dapat poin, misi harian, dan lencana. Mimpi jadi peta perjalanannya." },
   { emoji: "📊", name: "Rapor Mingguan", href: "/evaluasi#mingguan", tier: "Gratis", what: "Setiap Minggu, 1 menit: angkanya sudah terisi, Anda memilih satu fokus.", link: "Fokusnya tampil di Hari ini, lalu ditanya lagi minggu depan." },
 ];
 
@@ -82,7 +82,7 @@ export default async function KenalanPage() {
           <li>1. Tulis mimpi Rp70 juta → EClub menghitung: sisihkan <b className="text-gold">± Rp2,9 juta/bulan</b>.</li>
           <li>2. Langkah “Cek biaya di 3 travel” → tekan <b>Kerjakan hari ini</b> → muncul di Hari ini.</li>
           <li>3. Ketik “tabung umroh 100rb” di Keuangan → tabungan mimpi naik, progres terlihat.</li>
-          <li>4. Laporan hari itu = makanan Teman Tumbuh. Suapi di Taman, poin & misi bertambah.</li>
+          <li>4. Semua jadwal hari itu selesai = makanan Teman Tumbuh siap. Suapi di Taman. Poin & misi juga bertambah.</li>
           <li>5. Hari Minggu, Rapor Mingguan: sudah sejauh mana, lalu pilih satu fokus.</li>
         </ol>
       </section>

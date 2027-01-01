@@ -8,6 +8,7 @@ import { MealRow } from "./meal-row";
 import { Info } from "@/components/info";
 import { FOODS, FOOD_HREF, fedOf, type AvatarConfig, type Feed, type FoodSource, type Meals, type Mood } from "@/lib/avatar";
 import type { SnackState } from "@/lib/game";
+import type { FeedPlan } from "@/lib/feed-plan";
 import type { Growth } from "@/lib/growth";
 
 const SKY = {
@@ -20,7 +21,7 @@ const SKY = {
 /** Panggung Teman Tumbuh di Home: avatar + suasana hati + 4 "makanan" laporan harian hari ini. */
 export type StageGame = { level: number; title: string; pct: number; points: number; missionsDone: number; shields: number; snacks?: SnackState[] | null; /** Ada Tantangan berjalan: baris Misi harian disembunyikan. */ quiet?: boolean };
 
-export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game, hat = false, growth, plus = false, charLabel = null, moves = [], first = "", meals, sources = [] }: { a: AvatarConfig; mood: Mood; line: string; feed: Feed; streak: number; weekFilled: number; sky: keyof typeof SKY; game?: StageGame; hat?: boolean; growth?: Growth; plus?: boolean; charLabel?: string | null; moves?: string[]; first?: string; /** undefined = SQL 166 belum dijalankan: makanan masih termakan sendiri. */ meals?: Meals; sources?: FoodSource[] }) {
+export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game, hat = false, growth, plus = false, charLabel = null, moves = [], first = "", meals, plan, sources = [] }: { a: AvatarConfig; mood: Mood; line: string; feed: Feed; streak: number; weekFilled: number; sky: keyof typeof SKY; game?: StageGame; hat?: boolean; growth?: Growth; plus?: boolean; charLabel?: string | null; moves?: string[]; first?: string; /** undefined = SQL 166 belum dijalankan: makanan masih termakan sendiri. */ meals?: Meals; plan?: FeedPlan | null; sources?: FoodSource[] }) {
   // Suapan = laporan + camilan dari aktivitas lain (SQL 147), kenyang di 4.
   const fed = meals ? Math.min(4, meals.today.length) : fedOf(feed, game?.snacks?.filter((s) => s.state !== "kosong").map((s) => s.key));
   const nextFood = FOODS.find((f) => !feed[f.key]);
@@ -83,7 +84,7 @@ export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game
               {growth.emoji} {growth.name} · tinggi {growth.height} cm
               {meals && (
                 <Info title={`Kenapa ${a.name} tumbuh pelan?`} light={night}>
-                  {a.name} hanya tumbuh kalau kamu suapi. Satu suapan = 1 gizi, paling banyak 4 sehari, jadi ia besar pelan-pelan bersama kegiatanmu yang nyata. Mulai usia remaja, ia juga butuh kemajuan mimpimu.
+                  {a.name} hanya tumbuh kalau kamu suapi. Satu suapan = 1 gizi, paling banyak 4 sehari, dan makanannya baru siap setelah jadwalmu hari itu selesai. Jadi ia besar pelan-pelan bersama usahamu yang nyata. Mulai usia remaja, ia juga butuh kemajuan mimpimu.
                 </Info>
               )}
             </p>
@@ -104,8 +105,8 @@ export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game
       </div>
 
       <div className="relative mt-3">
-        {meals ? (
-          <MealRow feed={feed} meals={meals} sources={sources} snacks={game?.snacks ?? null} name={a.name} first={first} night={night} weekFilled={weekFilled} />
+        {meals && plan ? (
+          <MealRow feed={feed} meals={meals} plan={plan} sources={sources} snacks={game?.snacks ?? null} name={a.name} first={first} night={night} weekFilled={weekFilled} />
         ) : (
         <>
         <p className={`mb-2 flex items-center justify-between text-xs font-semibold ${night ? "text-white/80" : "text-heading/80"}`}>
@@ -133,7 +134,7 @@ export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         )}
-        {nextFood && !meals?.waiting.length && (
+        {nextFood && !meals && (
           <Link href={FOOD_HREF[nextFood.key]} className="btn-primary mt-3 w-full py-3">
             {fed === 0 ? `Beri makan ${a.name}` : "Lanjut isi"}: {nextFood.label} <ArrowRight className="h-4 w-4" />
           </Link>

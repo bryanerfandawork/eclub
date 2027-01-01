@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.87.0";
+export const APP_VERSION = "0.89.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -21,7 +21,7 @@ export type Release = { version: string; date: string; title: string; points: st
 
 export const RELEASES: Release[] = [
   {
-    version: "0.87.0",
+    version: "0.89.0",
     date: "2027-01-01",
     title: "Pelatihan Nyala Lagi",
     points: [
@@ -29,6 +29,18 @@ export const RELEASES: Release[] = [
       "Paket Didampingi langsung mengaktifkan EClub Plus 1 bulan setelah pembayaran diterima. Masa aktif yang masih berjalan disambung.",
       "Peserta event bisa mengambil sertifikat di halaman Event setelah acara selesai.",
       "SQL 168_event_paket (pemilik aplikasi).",
+    ],
+  },
+  {
+    version: "0.88.0",
+    date: "2027-01-01",
+    title: "Selesaikan dulu, baru suapi Tumbu",
+    points: [
+      "Makanan Tumbu baru siap setelah semua yang dijadwalkan hari itu selesai.",
+      "Ketuk Tugas, Kebiasaan, Syukur, atau Uang di Taman untuk melihat daftarnya dan batang kemajuannya. Ketuk satu baris untuk langsung mengerjakannya.",
+      "Belum ada tugas atau kebiasaan? Tulis langsung dari Taman.",
+      "Kebiasaan, tantangan, dan Amalanku terkumpul dalam satu daftar.",
+      "Yang terlambat dari hari lain terlihat, tetapi tidak menahan makanan hari ini.",
     ],
   },
   {

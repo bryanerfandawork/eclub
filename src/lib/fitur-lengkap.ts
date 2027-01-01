@@ -67,7 +67,7 @@ export const FITUR_SECTIONS: FSection[] = [
     eyebrow: "Teman Tumbuh · game konsistensi",
     title: "Susah konsisten?",
     accent: "Sekarang rasanya seperti main game.",
-    desc: "Kerja, ibadah, jualan, dan catatan uang Anda menyiapkan makanan untuk avatar kartun Anda. Anda yang menyuapinya, dan ia tumbuh pelan-pelan dari bayi sampai sesepuh bijak mengikuti kemajuan Anda yang asli. Poin tidak bisa dibeli, jadi semuanya hasil usaha sendiri.",
+    desc: "Selesaikan tugas, kebiasaan, syukur, dan catatan uang hari ini, maka makanan avatar Anda siap. Anda yang menyuapinya, dan ia tumbuh pelan-pelan dari bayi sampai sesepuh bijak mengikuti kemajuan Anda yang asli. Poin tidak bisa dibeli, jadi semuanya hasil usaha sendiri.",
     shots: [
       { src: "taman", cap: "Taman Tumbuh: avatar, misi & level" },
       { src: "startday", cap: "Layar Mulai Hari + hadiah kejutan" },
@@ -79,8 +79,8 @@ export const FITUR_SECTIONS: FSection[] = [
     ],
     items: [
       { t: "Avatar 12 tahap tumbuh", d: "Dari bayi sampai sesepuh bijak, tumbuh pelan setiap kali Anda suapi, hanya dari aktivitas nyata. Pilih laki-laki atau perempuan, warna rambut & baju.", tier: "Gratis" },
-      { t: "Laporan = makanan", d: "Tugas, kebiasaan, syukur, dan uang jadi 4 makanan. Anda menyuapinya dengan satu ketukan, dan avatar berterima kasih dengan kata-kata yang selalu berbeda.", tier: "Gratis" },
-      { t: "Semua aktivitas memberi makan avatar", d: "Tidak perlu lapor dua kali. Tugas selesai, jualan di kasir, dan produksi mengisi laporan Tugas. Dzikir, doa, dan tantangan mengisi Kebiasaan. Hari tanpa uang cukup satu ketukan. Belajar, langkah mimpi, dan Diary jadi camilan tambahan. Gratis: ambil poin 1 camilan per hari. Plus: poin semua camilan.", tier: "Gratis + Plus", baru: true },
+      { t: "Selesai = makanan", d: "Tugas, kebiasaan, syukur, dan uang jadi 4 makanan. Ketuk satu makanan untuk melihat daftarnya dan batang kemajuannya. Semua selesai, baru bisa menyuapi, dan avatar berterima kasih dengan kata-kata yang selalu berbeda.", tier: "Gratis" },
+      { t: "Semua aktivitas memberi makan avatar", d: "Tidak perlu lapor dua kali. Tugas selesai, jualan di kasir, dan produksi mengisi laporan Tugas. Kebiasaan, tantangan, dan Amalanku terkumpul dalam satu daftar Kebiasaan. Hari tanpa uang cukup satu ketukan. Belajar, langkah mimpi, dan Diary jadi camilan tambahan. Gratis: ambil poin 1 camilan per hari. Plus: poin semua camilan.", tier: "Gratis + Plus", baru: true },
       { t: "Cerita ke Tumbu", d: "Ceritakan hari Anda, avatar membalas dengan empati. Di Plus, ceritanya langsung jadi isian laporan.", tier: "Gratis + Plus" },
       { t: "Misi harian, poin, level & perisai api", d: "3 misi kecil tiap hari, peti hadiah, naik level, dan perisai supaya api semangat tidak padam saat bolong sehari.", tier: "Gratis" },
       { t: "Peta Perjalanan bergambar", d: "Mimpi Anda jadi peta, avatar berjalan ke tujuannya. Gratis membuka wilayah pertama, Plus membuka seluruh peta.", tier: "Gratis + Plus" },
@@ -101,7 +101,7 @@ export const FITUR_SECTIONS: FSection[] = [
       { t: "Afirmasi pribadi AI", d: "Afirmasi yang disusun dari mimpi dan tugas Anda sendiri.", tier: "Pro AI", ai: true },
     ],
     links: [
-      { to: "hari-ini", t: "Laporan di Hari ini = makanan avatar" },
+      { to: "hari-ini", t: "Yang selesai di Hari ini = makanan avatar" },
       { to: "mimpi", t: "Peta dibentuk dari mimpi Anda" },
       { to: "keuangan", t: "Lapor uang ikut menghitung" },
       { to: "bisnisku", t: "Jualan & stok mengisi laporan Tugas" },

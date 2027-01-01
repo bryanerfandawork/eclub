@@ -659,6 +659,7 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - **Feeding**: a filled report only prepares food. `tumbu_meals` = eaten, written only by `tumbu_eat(day, kind)` (server action `feedTumbu`), valid for today and the 2 days before. `cons.meals` undefined = SQL 166 not run, old automatic behaviour stays. UI: `components/avatar/meal-row.tsx` in Taman, pop-up `feed-celebrate.tsx` on /today and /kebiasaan.
 - **Growth** = `tumbu_growth.base` + eaten meals since `since`, 1 per meal, max 4 per day. Ridha chose to shrink every Tumbu: base = history recomputed with the slow rule, never above the old value. Old value is in `old_base`; restore with `update public.tumbu_growth set base = old_base;`.
 - **SQL 169 (v0.86.1)**: money rows with source kasir/task/stok never fill Uang from 1 Jan 2027 (`AUTO_MONEY`, `ownMoney` in `src/lib/avatar.ts`, twin in SQL `daily_reports`). `tumbu_feed()` ignores owner-impersonated calls (claims without `exp`), so staff sales do not feed the owner. `tumbu_sources()` lists where each food came from; labels in `SRC` (`avatar.ts`), a new `tumbu_*` trigger needs a label there.
+- **Finish first (Ridha 1 Jan 2027, v0.88.0, no SQL)**: a main food is ready only when everything scheduled for that day is done and that day's report exists. One rule in `src/lib/feed-plan-server.ts` (`getMeals`), used by Taman, the pop-ups, and `feedTumbu`, which re-checks it before calling `tumbu_eat`. The gate lives in the app, not in SQL. Use `getMeals().meals`, never `cons.meals.waiting`. Overdue work is listed but never blocks. Syukur needs 3 items. Points, streak, and missions still use `daily_reports`. UI: `food-panel.tsx`. Anchors: `/today#rencana-<id>`, `/today#kebiasaan-<id>`, `/tantangan#tantangan-<id>`.
 - SNACKS are now only belajar, mimpi, cerita (points: plan feature tumbu_camilan). Day without money: `askNone` on `QuickAdd` shows one button (`markNoTx`).
 
 ## Beri makan langsung + pop-up terima kasih (Ridha 14 Des)
@@ -1060,7 +1061,7 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - `nav-progress.tsx` membuat pembaruan kecil 8 detik sesudah ketukan. Itu menutup masalah React yang menahan halaman yang sudah selesai diunduh. Boleh dicoba dihapus setelah React/Next naik versi, ukur dulu dengan pindah tab di `/tim/[id]`.
 - Next SQL = 168.
 
-## Event berpaket dan halaman Nyala Lagi (31 Des 2026, v0.87.0, SQL 168_event_paket)
+## Event berpaket dan halaman Nyala Lagi (31 Des 2026, v0.89.0, SQL 168_event_paket)
 - `/nyala-lagi` = halaman penjualan (statis, diperbarui tiap 60 detik), `/nyala-lagi/daftar?paket=solo|guided` = pilih paket dan bayar. Halaman penjualan event lain: isi `events.slug` dan tambahkan di `EVENT_PAGES` (`lib/event-offer.ts`).
 - Isi pelatihan (arahan Bryan, 1 Jan 2027): sekitar 80% fakta, data, dan cara orang nyala lagi; EClub hanya alat kecil (5 menit). Angka di halaman berasal dari sumber yang ditautkan, buka lagi sumbernya sebelum mengubah.
 - Harga yang ditagih hanya dari `register_event(p_event, p_tier)`: harga awal (`early_price` sampai `early_until`), harga normal, harga Plus, atau `guided_price`. `offerNow()` hanya untuk tampilan.
