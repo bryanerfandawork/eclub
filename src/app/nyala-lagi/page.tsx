@@ -9,7 +9,7 @@ import { offerNow } from "@/lib/event-offer";
 import { getEventOffer } from "@/lib/event-offer-server";
 import { rupiah } from "@/lib/format";
 import { couponInfo, getSettings } from "@/lib/plans";
-import { Dawn, NightRoom } from "./art";
+import { Dawn, Lanterns, NightRoom } from "./art";
 
 /** Isinya sama untuk semua orang, jadi cukup digambar ulang tiap menit (harga dan sisa kursi). */
 export const revalidate = 60;
@@ -112,22 +112,21 @@ export default async function NyalaLagiPage() {
   return (
     <>
       {/* 1. Pembuka */}
-      <header className="relative overflow-hidden bg-[#4f1211] text-white">
-        <div className="pointer-events-none absolute -right-40 -bottom-40 h-[38rem] w-[38rem] rounded-full bg-[radial-gradient(circle,#e9b45e_0%,#a5382c_45%,transparent_70%)] opacity-80 lg:right-0 lg:h-[52rem] lg:w-[52rem]" />
+      <header className="relative overflow-hidden bg-[linear-gradient(160deg,#2a0d10_0%,#5a1414_70%,#7a1d1b_100%)] text-white">
         <div className="relative mx-auto max-w-6xl px-5 lg:px-10">
           <div className="flex items-center justify-between py-5">
             <Link href="/"><Logo light /></Link>
             {open && <Link href="#paket" className="text-sm font-semibold text-white/85 hover:text-white">Lihat paket</Link>}
           </div>
-          <div className="grid items-end gap-6 pt-4 lg:grid-cols-[1.35fr_0.65fr] lg:pt-8">
+          <div className="grid items-end gap-6 pt-4 lg:grid-cols-[1.15fr_0.85fr] lg:pt-8">
             <div className="lg:pb-20">
               <p className="flex items-center gap-2 text-xl font-bold text-gold"><Flame className="h-6 w-6 fill-gold" /> Nyala Lagi</p>
-              <h1 className="mt-4 text-[2.9rem] leading-[1.02] font-extrabold tracking-tight sm:text-7xl lg:text-[5.4rem]">
+              <h1 className="mt-4 text-[2.9rem] leading-[1.02] font-extrabold tracking-tight sm:text-7xl lg:text-[4.9rem]">
                 Capek tiap hari.
-                <span className="mt-3 block text-[1.9rem] leading-[1.12] font-bold text-gold sm:text-5xl lg:text-[3.4rem]">Tapi hidup kok di situ-situ saja?</span>
+                <span className="mt-3 block text-[1.9rem] leading-[1.12] font-bold text-gold sm:text-5xl lg:text-[3.1rem]">Tapi hidup kok di <span className="whitespace-nowrap">situ-situ</span> saja?</span>
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/90 lg:text-xl">
-                Luangkan satu pagi. Dalam 2,5 jam, Anda dibimbing menemukan lagi arah hidup dan pulang membawa <b className="text-white">rencana 90 hari yang sudah jadi</b>.
+                Luangkan satu pagi. Dalam 2,5 jam, Anda dibimbing menemukan lagi arah hidup dan pulang membawa <b className="text-white">rencana 90 hari yang sudah jadi</b>. Bersama Bryan Erfanda Putra, pencetus metode SEF.
               </p>
               {day && <p className="mt-6 text-lg leading-snug font-bold">{day}<span className="block text-base font-normal text-white/80">{hours}, lewat Zoom</span></p>}
               <div className="mt-7 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
@@ -141,13 +140,7 @@ export default async function NyalaLagiPage() {
                 )}
               </div>
             </div>
-            <figure className="relative mx-auto w-full max-w-[270px] lg:max-w-[370px]">
-              <Image src="/acara/bryan.webp" alt="Bryan Erfanda Putra" width={388} height={506} priority sizes="(min-width: 1024px) 370px, 270px" className="w-full" />
-              <figcaption className="absolute inset-x-0 bottom-4 mx-auto w-fit rounded-xl bg-white px-4 py-2 text-center text-ink shadow-lift">
-                <b className="block text-sm text-heading">Bryan Erfanda Putra</b>
-                <span className="text-xs text-muted">Pencetus metode SEF</span>
-              </figcaption>
-            </figure>
+            <Lanterns className="mx-auto w-full max-w-[400px] overflow-visible lg:max-w-none" />
           </div>
         </div>
       </header>

@@ -54,3 +54,42 @@ export function Dawn({ className = "" }: { className?: string }) {
     </svg>
   );
 }
+
+const ANAK = [[30, 470], [136, 396], [242, 322], [348, 248], [454, 174]];
+
+/** Pembuka: lima anak tangga SEF di malam hari. Lentera pertama sudah menyala, sisanya menunggu dinyalakan. */
+export function Lanterns({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 600 600" className={className} role="img" aria-label="Seseorang membawa lentera menyala dan mulai menaiki lima anak tangga menuju nyala api besar">
+      <defs>
+        <radialGradient id="nl-api" cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="#ffdf9a" stopOpacity=".95" /><stop offset=".4" stopColor="#e9a84e" stopOpacity=".45" /><stop offset="1" stopColor="#e9a84e" stopOpacity="0" /></radialGradient>
+        <linearGradient id="nl-tangga" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stopColor="#5f1615" /><stop offset="1" stopColor="#c04a34" /></linearGradient>
+        <linearGradient id="nl-lidah" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f0a441" /><stop offset="1" stopColor="#ffd880" /></linearGradient>
+      </defs>
+      <circle cx="506" cy="104" r="215" fill="url(#nl-api)" />
+      {[[60, 90], [140, 170], [206, 62], [290, 130], [96, 250], [330, 46], [228, 206], [40, 350]].map(([x, y], i) => <circle key={x} cx={x} cy={y} r={i % 3 ? 2 : 3.2} fill="#f4ecdc" opacity={i % 2 ? 0.45 : 0.8} />)}
+      {/* api besar di puncak */}
+      <path d="M506 30c8 34 44 48 44 92 0 30-20 50-44 50s-44-20-44-48c0-22 12-34 20-48 4 12 10 18 16 20-4-26-4-46 8-66z" fill="url(#nl-lidah)" />
+      <path d="M508 98c4 18 20 26 20 46 0 16-9 27-21 27s-22-10-22-25c0-14 9-20 13-30 3 5 5 7 8 8-1-10-1-18 2-26z" fill="#fff3cf" />
+      {ANAK.map(([x, y], i) => (
+        <g key={x}>
+          <rect x={x} y={y} width={i === 4 ? 146 : 106} height={620 - y} fill="url(#nl-tangga)" opacity={0.62 + i * 0.09} />
+          <rect x={x} y={y} width={i === 4 ? 146 : 106} height="9" fill="#e3b56a" opacity={0.45 + i * 0.13} />
+        </g>
+      ))}
+      {/* lentera yang belum menyala */}
+      {ANAK.slice(1, 4).map(([x, y]) => (
+        <g key={x} transform={`translate(${x + 72} ${y - 42})`} fill="none" stroke="#e3b56a" strokeWidth="3" opacity=".7"><path d="M5 9q9-15 18 0M2 11h24M2 38h24M5 11v27M23 11v27" strokeLinecap="round" /></g>
+      ))}
+      {/* orang dengan lentera */}
+      <circle cx="136" cy="398" r="112" fill="url(#nl-api)" />
+      <path d="M72 468l10-58M104 410l20 30-4 28" stroke="#1d1013" strokeWidth="15" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d="M66 468h18M114 468h18" stroke="#1d1013" strokeWidth="10" strokeLinecap="round" />
+      <path d="M70 352c2-20 14-28 28-26 16 2 22 14 20 32l-6 60H74z" fill="#f4ecdc" />
+      <path d="M74 346c-10 20-12 40-6 60" stroke="#d9c9ae" strokeWidth="12" strokeLinecap="round" fill="none" />
+      <path d="M106 346l24 24 14-10" stroke="#d9c9ae" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <circle cx="100" cy="300" r="21" fill="#d0926c" /><path d="M78 304c-6-30 14-38 28-34 12 2 17 10 16 16-14-2-22 2-26 8-2 10-8 14-18 10z" fill="#1d1013" />
+      <path d="M135 372q9-15 18 0M131 374h26M131 406h26" stroke="#f0c272" strokeWidth="4" strokeLinecap="round" fill="none" /><rect x="134" y="375" width="20" height="30" fill="#ffe7ae" /><path d="M144 380c2 7 6 9 6 15a6 6 0 0 1-12 0c0-6 5-8 6-15z" fill="#e8913a" />
+    </svg>
+  );
+}
