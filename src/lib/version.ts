@@ -32,6 +32,17 @@ export const RELEASES: Release[] = [
     ],
   },
   {
+    version: "0.92.1",
+    date: "2027-01-01",
+    title: "Satu hal, satu pengingat menyala",
+    points: [
+      "Pengingat bertahap untuk satu hal (3 hari lagi, besok, hari ini, lewat) hanya menyala satu, yaitu yang terbaru.",
+      "Pengingat tagihan usaha, gaji, dan langganan padam setelah dibayar atau diperpanjang.",
+      "Kabar terbaru yang belum dibereskan tetap menyala sampai dikerjakan, dibalas, atau dibuka. Tugas baru padam setelah mulai dikerjakan.",
+      "Kabar yang sudah dibuka tapi pekerjaannya belum selesai menyala lagi besoknya, sekali sehari, tanpa bunyi di HP. Yang digeser tidak muncul lagi.",
+    ],
+  },
+  {
     version: "0.92.0",
     date: "2027-01-01",
     title: "Lonceng ikut beres sendiri",
