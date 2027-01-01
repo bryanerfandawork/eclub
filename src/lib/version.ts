@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.92.0";
+export const APP_VERSION = "0.92.1";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,16 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.92.1",
+    date: "2027-01-01",
+    title: "Satu hal, satu pengingat menyala",
+    points: [
+      "Pengingat bertahap untuk satu hal (3 hari lagi, besok, hari ini, lewat) hanya menyala satu, yaitu yang terbaru.",
+      "Pengingat tagihan usaha, gaji, dan langganan padam setelah dibayar atau diperpanjang.",
+      "Tugas baru padam setelah mulai dikerjakan. Komentar padam setelah dibalas atau 3 hari, sebutan setelah dibalas atau 7 hari. Semuanya tetap ada di daftar.",
+    ],
+  },
   {
     version: "0.92.0",
     date: "2027-01-01",
