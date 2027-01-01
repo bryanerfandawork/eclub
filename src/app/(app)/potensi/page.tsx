@@ -2,6 +2,8 @@ import Link from "next/link";
 import { AskAi } from "@/components/ai/ask-ai";
 import { ArrowRight } from "lucide-react";
 import { PageHeader } from "@/components/ui";
+import { JalurSummary } from "@/components/jalur/summary";
+import { getJalur } from "@/lib/jalur/server";
 import { DiscSummary } from "@/components/disc-summary";
 import { getDiscResult } from "@/lib/disc/server";
 import { EMPTY_PROFILE } from "@/lib/income";
@@ -12,11 +14,12 @@ import { PotensiForm } from "./client";
 export const metadata = { title: "Potensi Diri" };
 
 export default async function PotensiPage() {
-  const [saved, disc, ew] = await Promise.all([getIncomeProfile(), getDiscResult(), getAssessmentResults("8-wheel-entrepreneur", 1)]);
+  const [saved, disc, ew, jalur] = await Promise.all([getIncomeProfile(), getDiscResult(), getAssessmentResults("8-wheel-entrepreneur", 1), getJalur()]);
   return (
     <>
       <PageHeader eyebrow="Langkah 3 · Potensi Diri" title="Kenali bekal Anda" desc="Gaya diri, minat dan bakat, kekuatan dan kelemahan, serta aset yang sudah Anda punya. Semua dengan pilihan cepat, tidak perlu menulis panjang." action={<AskAi mode="coach" q="Dari gaya diri, minat, kekuatan, kelemahan, dan aset saya, apa peluang terbaik yang cocok untuk saya? Buatkan analisis SWOT singkat dan 3 langkah pertama.">Coach AI</AskAi>} />
       <div id="gaya" className="grid scroll-mt-20 gap-4 md:grid-cols-2">
+        <JalurSummary result={jalur?.result ?? null} className="md:col-span-2" />
         <DiscSummary result={disc?.result ?? null} />
         <Link href="/assessment/8-wheel-entrepreneur" className="card flex items-center gap-4 p-6 transition hover:border-gold">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gold-soft text-2xl">🛞</span>

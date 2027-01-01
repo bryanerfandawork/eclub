@@ -35,7 +35,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
   { id: "belajar", title: "Belajar & komunitas", emoji: "🎓", blurb: "Kelas SEF, artikel, event, mentoring, komunitas." },
   { id: "aktivitas", title: "Aktivitas & tim", emoji: "👥", blurb: "Kerja bareng tim, project, komunitas, keluarga, acara." },
   { id: "bisnis", title: "Bisnisku", emoji: "🏪", blurb: "Kasir, stok, produksi & HPP, laba, pajak, izin, etalase." },
-  { id: "diri", title: "Kembangkan diri", emoji: "🌱", blurb: "Tes Gaya Diri, CV Saya, ajak teman." },
+  { id: "diri", title: "Kembangkan diri", emoji: "🌱", blurb: "Tes Jalur Rezeki, Gaya Diri, CV Saya, ajak teman." },
   { id: "pro", title: "Pro AI", emoji: "✨", blurb: "Asisten Pro AI, Asisten WhatsApp, kredit AI." },
   { id: "akun", title: "Akun & paket", emoji: "👤", blurb: "Paket, cara bayar, trial, profil, dan bantuan." },
 ];
@@ -181,8 +181,8 @@ export const GUIDE: GuideArticle[] = [
   },
   {
     id: "kartu-karakter", section: "mulai", title: "Kartu Karakter", plan: "mix", href: "/dashboard#karakter",
-    summary: "Semua hasil tes Anda dalam satu kartu di Taman Tumbuh: jenis karakter, kekuatan usaha, keseimbangan hidup, dan wilayah.",
-    steps: ["Buka Taman Tumbuh, geser kartu avatar ke kiri/kanan (atau ketuk avatar / tulisan Karaktermu). Kartu membalik dan menampilkan Kartu Karakter. Geser lagi atau tekan Balik untuk kembali.", "Jenis karakter dari Tes Gaya Diri (Plus).", "Kekuatan usaha dari 8 Wheel Entrepreneur (Plus).", "Keseimbangan hidup dari Wheel of Life (Gratis).", "Wilayah dari Cek Posisi (Gratis).", "Slot kosong? Tekan untuk mengisi tesnya. Setelah 3 bulan muncul tanda Waktunya tes ulang."],
+    summary: "Semua hasil tes Anda dalam satu kartu di Taman Tumbuh: jenis karakter, jalur rezeki, kekuatan usaha, keseimbangan hidup, dan wilayah.",
+    steps: ["Buka Taman Tumbuh, geser kartu avatar ke kiri/kanan (atau ketuk avatar / tulisan Karaktermu). Kartu membalik dan menampilkan Kartu Karakter. Geser lagi atau tekan Balik untuk kembali.", "Jenis karakter dari Tes Gaya Diri (Plus).", "Jalur rezeki dari Tes Jalur Rezeki (Gratis).", "Kekuatan usaha dari 8 Wheel Entrepreneur (Plus).", "Keseimbangan hidup dari Wheel of Life (Gratis).", "Wilayah dari Cek Posisi (Gratis).", "Slot kosong? Tekan untuk mengisi tesnya. Setelah 3 bulan muncul tanda Waktunya tes ulang."],
     tip: "Statistik 30 hari (rencana selesai, hari konsisten) sekarang ada di Evaluasi › Progres 30 hari.",
     kw: "kartu karakter tes gaya diri 8 wheel wheel of life cek posisi statistik my progress tes ulang",
   },
@@ -667,6 +667,13 @@ export const GUIDE: GuideArticle[] = [
     kw: "etalase marketplace kartu member diskon qr stok habis kosong preorder po",
   },
   // ---------- Diri ----------
+  {
+    id: "jalur-rezeki", section: "diri", title: "Tes Jalur Rezeki", plan: "mix", href: "/jalur-rezeki",
+    summary: "Temukan pekerjaan yang paling menghidupkan Anda dari delapan jalur: Perintis, Pencerita, Perangkul, Penghubung, Pelapak, Penjaga, Penata, Perajin.",
+    steps: ["Buka Menu › Tes Jalur Rezeki, lalu pilih satu dari dua pilihan. Ada 28 nomor, sekitar 5 menit.", "Di akhir, isi seberapa sering Anda melakukan delapan pekerjaan itu sebulan terakhir.", "Baca grafiknya: garis penuh yang Anda sukai, garis putus-putus yang sehari-hari dikerjakan.", "Tekan Masukkan ke Hari ini untuk mulai dari satu langkah kecil.", "Plus: analisa lengkap, jebakan uang, ide penghasilan, rekan pelengkap, rencana 4 minggu, dan simpan PDF. Pro AI: dibahas dengan Coach AI."],
+    tip: "Bedanya dengan tes lain: Jalur Rezeki soal pekerjaan yang Anda sukai, Gaya Diri soal cara bersikap, 8 Wheel soal kemampuan usaha, Cek Posisi soal tahap usaha.",
+    kw: "jalur rezeki kekayaan kaya bakat tes profil jaring laba-laba radar perintis pencerita perangkul penghubung pelapak penjaga penata perajin",
+  },
   {
     id: "gaya-diri", section: "diri", title: "Tes Gaya Diri", plan: "plus", href: "/gaya-diri",
     summary: "Kenali gaya alami Anda: Daya Dorong, Daya Pikat, Daya Tahan, Daya Cermat.",

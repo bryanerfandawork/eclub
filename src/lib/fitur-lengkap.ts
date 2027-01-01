@@ -388,6 +388,7 @@ export const FITUR_SECTIONS: FSection[] = [
     ],
     items: [
       { t: "CV Saya", d: "CV standar perusahaan (PDF), terisi dari Aktivitas, kelas, dan momen Linimasa Anda.", tier: "Plus" },
+      { t: "Tes Jalur Rezeki", d: "28 pilihan singkat untuk menemukan pekerjaan yang paling menghidupkan Anda dari delapan jalur, dengan grafik jaring laba-laba. Plus: jebakan uang, ide penghasilan, rekan pelengkap, dan rencana 4 minggu.", tier: "Gratis + Plus" },
       { t: "Tes Gaya Diri", d: "Kenali cara Anda bekerja, berkomunikasi, dan karier yang cocok.", tier: "Plus" },
       { t: "8 Wheel Entrepreneur", d: "Ukur 8 sisi diri entrepreneur dan lihat yang perlu diperkuat.", tier: "Plus" },
       { t: "Personal SWOT & Peta Income", d: "Kekuatan dan peluang Anda, plus peta uang masuk yang terisi dari catatan Keuangan. Plus: perkembangan 6 bulan dan 9 ide penghasilan yang cocok.", tier: "Gratis + Plus" },

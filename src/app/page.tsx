@@ -243,7 +243,7 @@ export default async function Home() {
     "Mimpi Bersama: ajak teman/keluarga menabung untuk liburan atau umrah bareng, tiap orang catat setorannya",
     "Pengingat berulang tanpa batas: langganan, pajak, SIM, sewa. Diingatkan sejak H-30 sampai ditekan Selesai, uangnya langsung tercatat",
     "Mimpi, rencana harian & kebiasaan tanpa batas",
-    "Tes Gaya Diri, 8 Wheel Entrepreneur & CV otomatis (PDF)",
+    "Analisa lengkap Jalur Rezeki, Tes Gaya Diri, 8 Wheel Entrepreneur & CV otomatis (PDF)",
     "Papan pengumuman tim: info penting tampil di HP semua anggota, dan Anda tahu siapa yang belum baca",
     "Tugas belum beres? Tim melapor alasannya sekali isi (lanjut besok, tidak dikerjakan, ada kendala), Anda tinggal memutuskan",
     "Tindak lanjut di laporan tugas: banyak poin, untuk siapa saja di tim, dengan deadline dan pengingat sampai beres",

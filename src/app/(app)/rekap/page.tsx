@@ -6,6 +6,8 @@ import { PageHeader } from "@/components/ui";
 import { ackStep } from "@/app/actions/journey";
 import { PendingButton } from "@/components/pending-button";
 import { getAssessmentResults, getDreams, getProfile } from "@/lib/data";
+import { JALUR } from "@/lib/jalur/data";
+import { getJalur } from "@/lib/jalur/server";
 import { getDiscResult } from "@/lib/disc/server";
 import { INSIGHTS } from "@/lib/disc/insights";
 import type { Factor } from "@/lib/disc/score";
@@ -24,7 +26,7 @@ const KINDS: IncomeKind[] = ["active", "massive", "passive"];
 const STEP_OF: Record<IncomeKind, string[]> = { active: ["personal_mapping", "acquisition"], massive: ["systemation", "transformation"], passive: ["investation"] };
 
 export default async function RekapPage() {
-  const [profile, dreams, disc, placed, income, courses, articles, recoLimit, journey] = await Promise.all([
+  const [profile, dreams, disc, placed, income, courses, articles, recoLimit, journey, jalur] = await Promise.all([
     getProfile(),
     getDreams(),
     getDiscResult(),
@@ -34,13 +36,14 @@ export default async function RekapPage() {
     listArticles(),
     getLimit("income_reco"),
     getJourney(),
+    getJalur(),
   ]);
   const placement = (placed[0]?.scores as unknown as { placement?: Placement } | undefined)?.placement;
   const nat = disc?.result?.natural;
   const order = nat?.values ? (Object.entries(nat.values) as [Factor, number][]).sort((a, b) => b[1] - a[1]).map(([f]) => f) : [];
   const discLite = nat?.primary ? { primary: nat.primary, secondary: order.find((f) => f !== nat.primary) ?? null } : null;
   const s = income ? summarize(income, dreams) : null;
-  const reco = income && recoLimit !== 0 ? recommend(income, discLite) : null;
+  const reco = income && recoLimit !== 0 ? recommend(income, discLite, jalur?.result.rank) : null;
   const missing = journey.later.flatMap((g) => g.items.filter((i) => !i.done && !i.locked && i.key !== "rekap" && i.key !== "wheel"));
   const focus: IncomeKind = s?.focus ?? "active";
   const stepCourses = courses.filter((c) => (placement && c.sef_step === placement) || (c.sef_step && STEP_OF[focus].includes(c.sef_step))).slice(0, 3);
@@ -123,6 +126,7 @@ export default async function RekapPage() {
           <p className="eyebrow flex items-center gap-1.5">
             <Sparkles className="h-3.5 w-3.5" /> 3 · Potensi diri
           </p>
+          {jalur && <p className="mt-2 text-sm font-semibold text-heading">Jalur Rezeki: {JALUR[jalur.result.rank[0]].name} dan {JALUR[jalur.result.rank[1]].name}</p>}
           {nat?.primary && <p className="mt-2 text-sm font-semibold text-heading">Gaya Diri: {INSIGHTS[nat.primary].tagline}</p>}
           {chips.length > 0 && <p className="mt-1 text-sm text-ink">{chips.join(" · ")}</p>}
           {income && income.swot.s.length > 0 && <p className="mt-1 text-xs text-muted">Kekuatan utama: {income.swot.s.slice(0, 3).join(", ")}</p>}
@@ -150,7 +154,7 @@ export default async function RekapPage() {
         </section>
       </div>
 
-      <h2 className="mt-10 text-xl font-bold text-heading">Rekomendasi untuk Anda<Info>Disusun dari posisi SEF, Gaya Diri, minat-bakat, dan mimpi Anda.</Info></h2>
+      <h2 className="mt-10 text-xl font-bold text-heading">Rekomendasi untuk Anda<Info>Disusun dari posisi SEF, Jalur Rezeki, Gaya Diri, minat-bakat, dan mimpi Anda.</Info></h2>
 
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         <section className="card p-5">

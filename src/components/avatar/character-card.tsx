@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Lock } from "lucide-react";
 import { TemanTumbuh } from "./teman-tumbuh";
 import { INSIGHTS } from "@/lib/disc/insights";
+import { JALUR, JALUR_HREF, JALUR_NAME } from "@/lib/jalur/data";
+import type { JalurRow } from "@/lib/jalur/server";
 import { eightWheel } from "@/lib/assessments/eight-wheel";
 import { WHEEL_AREAS } from "@/lib/types";
 import { SEF_STEPS } from "@/lib/sef";
@@ -46,13 +48,14 @@ function Slot({ title, desc, href, locked, cta }: { title: string; desc: string;
 /**
  * Kartu Karakter di Taman Tumbuh (Ridha, 13 Des 2026): hasil tes jadi "statistik karakter" seperti di game.
  *  - Jenis karakter = Tes Gaya Diri (Plus), kekuatan usaha = 8 Wheel Entrepreneur (Plus),
- *    keseimbangan hidup = Wheel of Life (Gratis), wilayah = Cek Posisi (Gratis).
+ *    jalur rezeki = Tes Jalur Rezeki (Gratis), keseimbangan hidup = Wheel of Life (Gratis), wilayah = Cek Posisi (Gratis).
  *  - Slot kosong mengajak mengisi tes; hasil lebih dari 90 hari diberi tanda "Waktunya tes ulang".
  */
 export function CharacterCard({
   a,
   disc,
   discLocked,
+  jalur,
   ew,
   ewLocked,
   wheel,
@@ -61,6 +64,7 @@ export function CharacterCard({
   a: AvatarConfig;
   disc: { result: DiscResult; created_at: string } | null;
   discLocked: boolean;
+  jalur: JalurRow | null;
   ew: { scores: Record<string, number>; created_at: string } | null;
   ewLocked: boolean;
   wheel: { scores: Record<string, number>; created_at: string } | null;
@@ -69,8 +73,8 @@ export function CharacterCard({
   const p = disc?.result.natural.primary;
   const ins = p ? INSIGHTS[p] : null;
   const region = placement === "spark" ? "Spark (titik awal)" : (SEF_STEPS.find((s) => s.key === placement)?.name ?? null);
-  const retest = stale(ew?.created_at) || stale(wheel?.created_at) || stale(disc?.created_at);
-  const filled = [disc, ew, wheel, placement].filter(Boolean).length;
+  const retest = stale(ew?.created_at) || stale(wheel?.created_at) || stale(disc?.created_at) || stale(jalur?.created_at);
+  const filled = [disc, jalur, ew, wheel, placement].filter(Boolean).length;
   return (
     <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-[#2A1416] via-brand-deep to-brand p-5 text-white shadow-soft">
       <div className="flex items-center gap-3 pr-16">
@@ -80,7 +84,7 @@ export function CharacterCard({
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-bold tracking-widest text-gold uppercase">Kartu Karakter</p>
           <p className="truncate text-lg font-extrabold">{a.name}</p>
-          <p className="text-[11px] text-white/70">{filled}/4 statistik terisi</p>
+          <p className="text-[11px] text-white/70">{filled}/5 statistik terisi</p>
         </div>
               </div>
       {retest && <p className="mt-2 inline-block rounded-full bg-gold px-2 py-1 text-[10px] font-bold text-brand-deep">Waktunya tes ulang</p>}
@@ -99,6 +103,22 @@ export function CharacterCard({
             </Link>
           ) : (
             <Slot title="Tes Gaya Diri" desc="24 nomor, sekitar 10 menit" href="/gaya-diri" locked={discLocked} cta="Isi tes ›" />
+          )}
+        </div>
+
+        <div>
+          <p className="text-[11px] font-bold tracking-wide text-white/60 uppercase">Jalur rezeki</p>
+          {jalur ? (
+            <Link href={JALUR_HREF} className="mt-1 flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 hover:bg-white/15">
+              <span className="text-xl" aria-hidden>{JALUR[jalur.result.rank[0]].emoji}</span>
+              <span className="min-w-0 flex-1">
+                <b className="block">{JALUR[jalur.result.rank[0]].name}</b>
+                <span className="block text-[11px] text-white/70">{JALUR[jalur.result.rank[0]].job}</span>
+              </span>
+              <span className="text-xs text-gold">Detail ›</span>
+            </Link>
+          ) : (
+            <Slot title={JALUR_NAME} desc="28 pilihan, 5 menit, gratis" href={JALUR_HREF} locked={false} cta="Isi tes ›" />
           )}
         </div>
 

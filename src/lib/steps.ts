@@ -79,6 +79,7 @@ export const LATER: LaterGroup[] = [
     why: "Rencana yang cocok dengan gaya dan bakat lebih mudah dijalankan.",
     items: [
       { key: "minat", label: "Minat, bakat, passion & hobi", href: "/potensi#minat", min: 2, why: "Pilih saja dari daftar." },
+      { key: "jalur", label: "Tes Jalur Rezeki", href: "/jalur-rezeki", min: 5, why: "Temukan pekerjaan yang paling menghidupkan Anda." },
       { key: "gaya", label: "Tes Gaya Diri", href: "/gaya-diri", min: 8, why: "Kenali cara Anda bekerja dan berkomunikasi." },
       { key: "swot", label: "Personal SWOT", href: "/potensi#swot", min: 4, why: "Kekuatan, kelemahan, peluang, tantangan." },
       { key: "aset", label: "Peta Aset", href: "/potensi#aset", min: 3, why: "Modal uang, relasi, keahlian, dan barang." },

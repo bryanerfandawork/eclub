@@ -77,6 +77,7 @@ export default async function FiturPlusPage() {
       title: "Kenali diri lebih dalam",
       note: "Supaya langkah Anda sesuai dengan diri Anda.",
       items: [
+        ["🪧", "Analisa lengkap Jalur Rezeki", "Tesnya gratis. Plus membuka jebakan uang, ide penghasilan, rekan pelengkap, dan rencana 4 minggu.", "/jalur-rezeki"],
         ["🧭", "Tes Gaya Diri", "Kenali cara kerja dan berkomunikasi Anda.", "/gaya-diri"],
         ["🎡", "8 Wheel Entrepreneur", "Cek 8 sisi kesiapan Anda sebagai pengusaha.", "/assessment/8-wheel-entrepreneur"],
         ["🃏", "Kartu Karakter lengkap", "Jenis karakter & kekuatan usaha ikut mengisi Kartu Karakter di Taman Tumbuh.", "/dashboard#karakter"],

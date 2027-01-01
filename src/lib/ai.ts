@@ -1,6 +1,8 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getAssessmentResults, getDreams, getLifePlan, getProfile } from "./data";
+import { JALUR } from "./jalur/data";
+import { getJalur } from "./jalur/server";
 import { getDiscResult } from "./disc/server";
 import { INSIGHTS } from "./disc/insights";
 import { DISC_TYPES } from "./disc/data";
@@ -192,13 +194,14 @@ export function outOfCredit(q: AiQuota, what = "pesan") {
 
 /** Ringkasan data pengguna untuk personalisasi (hanya jika pengguna mengizinkan). */
 export async function buildUserContext(): Promise<string> {
-  const [profile, life, dreams, disc, ew, placed] = await Promise.all([
+  const [profile, life, dreams, disc, ew, placed, jalur] = await Promise.all([
     getProfile(),
     getLifePlan(),
     getDreams(),
     getDiscResult(),
     getAssessmentResults("8-wheel-entrepreneur", 1),
     getAssessmentResults(PLACEMENT_KEY, 1),
+    getJalur().catch(() => null),
   ]);
   const lines: string[] = [];
   if (profile.full_name) lines.push(`Nama: ${profile.full_name}`);
@@ -220,6 +223,10 @@ export async function buildUserContext(): Promise<string> {
   if (disc) {
     const n = disc.result.natural;
     lines.push(`Profil Gaya Diri (diri alami, 0-100): D ${n.values.D}, I ${n.values.I}, S ${n.values.S}, C ${n.values.C}. Dominan ${n.primary} (${INSIGHTS[n.primary].name}, ${INSIGHTS[n.primary].tagline})${n.type && DISC_TYPES[n.type] ? `, pola ${DISC_TYPES[n.type].name} (${DISC_TYPES[n.type].tagline})` : ""}.`);
+  }
+  if (jalur) {
+    const { rank, natural, practice } = jalur.result;
+    lines.push(`Tes Jalur Rezeki (jenis pekerjaan yang disukai / yang dikerjakan sebulan terakhir, 0-10, alat refleksi bukan kepastian): ${rank.map((k) => `${JALUR[k].name} = ${JALUR[k].job.toLowerCase()} ${natural[k]}/${practice[k]}`).join("; ")}.`);
   }
   if (ew[0]) lines.push("8 Wheel Entrepreneur terakhir (0-10): " + Object.entries(ew[0].scores).map(([k, v]) => `${k} ${v}`).join(", "));
   const inc = await getIncomeNow().catch(() => null);

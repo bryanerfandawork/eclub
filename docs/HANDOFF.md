@@ -1089,3 +1089,13 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - `/lengkapi?next=` sekarang diterima. Pembeli event tidak ditanya izin notifikasi selama 30 menit (`eclub_push_skip`).
 - Link Zoom, harga, kursi, dan rekaman diubah di Admin > Jadwal > Ubah acara.
 - Kegiatan rutin (v0.90.0, SQL 170): satu `slug` boleh punya banyak jadwal. Angkatan baru dibuat lewat Admin > Jadwal > Buat jadwal berikutnya. `getEventOffers()` + `pickOffer()` memilih jadwal terdekat yang masih ada kursi, `/nyala-lagi/daftar?jadwal=<id>` memilih tanggal. Kartu besar di `/learn` memakai aturan yang sama. Jangan menjalankan ulang SQL 168 sesudah 170.
+
+## Tes Jalur Rezeki (1 Jan 2027, v0.98.0, SQL 178 opsional)
+
+`/jalur-rezeki`. Isi tes dan teks hasil `src/lib/jalur/data.ts`, penilaian `score.ts` (28 pasang, tiap jalur bertemu tiap jalur lain sekali; nilai 0-7 kemenangan jadi 0-10), loader `server.ts`, aksi `src/app/actions/jalur.ts`. Disimpan di `assessment_results` dengan kunci `jalur-rezeki`. Garis kedua di grafik = seberapa sering dikerjakan sebulan terakhir. `consistency` = koefisien konsistensi Kendall (jawaban acak hampir selalu di bawah 0,5 dan diberi label "Masih bercampur").
+
+- **Hak cipta:** terinspirasi dari gagasan umum "kenali jalur Anda", tetapi nama jalur, soal, teks, dan susunannya karya sendiri. Jangan memakai nama Wealth Dynamics, delapan nama profilnya, unsur kayu/api/tanah/logam, atau diagramnya, di aplikasi maupun materi promosi.
+- **Kejujuran:** belum divalidasi. Selalu tampilkan `JALUR_NOTE`, jangan menulis "terbukti" atau menjanjikan penghasilan.
+- **Batas dengan tes lain:** Jalur Rezeki = pekerjaan yang disukai, Gaya Diri = cara bersikap, 8 Wheel = kemampuan usaha, Cek Posisi = tahap usaha, Wheel of Life = keseimbangan hidup.
+- **Paket:** `jalur_test` (Gratis 1 kali / 3 bulan, Plus bebas), `jalur_report` (Gratis 0, Plus penuh), Coach AI khusus Pro AI.
+- **Sambungan:** `recommend()` di `lib/income.ts` menambah nilai ide yang searah jalur, Kartu Karakter (statistik ke-5, lencana "Kenal diri" tetap 4 tes lama), Rekap, Potensi, konteks AI.

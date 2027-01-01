@@ -218,7 +218,7 @@ export default async function DiscPage({ searchParams }: { searchParams: Promise
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
             ["Susun Personal SWOT", "Tulis kekuatan dan kelemahan Anda dengan bekal gaya ini.", "/potensi"],
-            ["Pilih kendaraan income", "Cocokkan gaya Anda dengan cara menghasilkan di Peta Income.", "/income"],
+            ["Temukan jalur rezeki", "Gaya Diri soal cara bersikap. Tes ini soal pekerjaan yang paling menghidupkan Anda.", "/jalur-rezeki"],
             ["Kelas sesuai tahap", "Belajar mengikuti tahapan SEF, mulai dari posisi Anda.", "/learn"],
             ["Bahas dengan mentor", "Bawa hasil ini ke sesi 1-on-1 untuk rencana 90 hari.", "/mentoring"],
           ].map(([t, d, h]) => (

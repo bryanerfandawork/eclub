@@ -5,6 +5,14 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.98.0 - 2027-01-01
+- Tes baru: 28 pilihan singkat untuk menemukan pekerjaan yang paling menghidupkan Anda dari delapan jalur. Sekitar 5 menit, terbuka untuk semua paket.
+- Hasilnya grafik jaring laba-laba dengan dua garis: yang Anda sukai dan yang sehari-hari dikerjakan.
+- Satu langkah kecil dari hasil tes bisa langsung dimasukkan ke Hari ini.
+- Plus: analisa lengkap, jebakan uang, ide penghasilan, rekan pelengkap, rencana 4 minggu, simpan PDF, dan ulangi kapan saja. Pro AI: dibahas dengan Coach AI.
+- Tersambung ke Kartu Karakter, Potensi Diri, Rekap, ide penghasilan, dan Coach AI.
+- SQL 178_jalur_rezeki (pemilik aplikasi), hanya supaya batas paketnya bisa diubah di Admin.
+
 ## 0.95.0 - 2027-01-01
 - Bacaan rutin Al-Qur'an punya tempat sendiri. Membuka surat lain, misalnya Yasin atau Al-Kahfi, tidak lagi menggeser ayat bacaan rutinmu.
 - Surat lain tercatat terpisah di Bacaan lain, lengkap dengan ayat terakhirnya. Bisa dilanjutkan atau dibaca dari awal.

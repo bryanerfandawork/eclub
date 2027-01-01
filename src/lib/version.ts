@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.95.0";
+export const APP_VERSION = "0.98.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,19 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.98.0",
+    date: "2027-01-01",
+    title: "Tes Jalur Rezeki",
+    points: [
+      "Tes baru: 28 pilihan singkat untuk menemukan pekerjaan yang paling menghidupkan Anda dari delapan jalur. Sekitar 5 menit, terbuka untuk semua paket.",
+      "Hasilnya grafik jaring laba-laba dengan dua garis: yang Anda sukai dan yang sehari-hari dikerjakan.",
+      "Satu langkah kecil dari hasil tes bisa langsung dimasukkan ke Hari ini.",
+      "Plus: analisa lengkap, jebakan uang, ide penghasilan, rekan pelengkap, rencana 4 minggu, simpan PDF, dan ulangi kapan saja. Pro AI: dibahas dengan Coach AI.",
+      "Tersambung ke Kartu Karakter, Potensi Diri, Rekap, ide penghasilan, dan Coach AI.",
+      "SQL 178_jalur_rezeki (pemilik aplikasi), hanya supaya batas paketnya bisa diubah di Admin.",
+    ],
+  },
   {
     version: "0.95.0",
     date: "2027-01-01",

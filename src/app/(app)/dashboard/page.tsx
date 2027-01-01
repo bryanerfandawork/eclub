@@ -10,6 +10,7 @@ import { FlipStage } from "@/components/avatar/flip-stage";
 import { INSIGHTS } from "@/lib/disc/insights";
 import { badgesOf } from "@/lib/badges";
 import { CharacterCard } from "@/components/avatar/character-card";
+import { getJalur } from "@/lib/jalur/server";
 import { getDiscResult } from "@/lib/disc/server";
 import { communityWaUrl, getLimit, getSettings } from "@/lib/plans";
 import { latestPosts } from "@/lib/community";
@@ -58,7 +59,7 @@ export default async function DashboardPage() {
   const courseList = listCourses();
   const shareInfo = myShare();
   // Semua data diambil bersamaan (bukan satu per satu) supaya Home cepat terbuka.
-  const [profile, dreams, cons, placed, events, share, journey, av, lite, game, bday, disc, ewRes, wheelHist, discLimit, ewLimit, shop, growth, sources, food, season, settings, posts, challenge, startChoice, paths, prog, aff] = await Promise.all([
+  const [profile, dreams, cons, placed, events, share, journey, av, lite, game, bday, disc, ewRes, wheelHist, discLimit, ewLimit, shop, growth, sources, food, season, settings, posts, challenge, startChoice, paths, prog, aff, jalur] = await Promise.all([
     getProfile(),
     getDreams(),
     getConsistency(),
@@ -89,6 +90,7 @@ export default async function DashboardPage() {
     getDreams().then((d) => getDreamPaths(d)),
     courseList.then((c) => getSefProgress(c)),
     shareInfo.then((s) => (s.eligible && s.code ? getAffiliate() : null)),
+    getJalur(),
   ]);
 
   const firstName = panggil(profile.full_name);
@@ -123,7 +125,7 @@ export default async function DashboardPage() {
   });
   const discType = disc?.result.natural.primary;
   const charLabel = discType ? (INSIGHTS[discType]?.tagline ?? null) : null;
-  const character = <CharacterCard a={a} disc={disc} discLocked={discLimit === 0} ew={ew} ewLocked={ewLimit === 0} wheel={wheel} placement={placement} />;
+  const character = <CharacterCard a={a} disc={disc} discLocked={discLimit === 0} jalur={jalur} ew={ew} ewLocked={ewLimit === 0} wheel={wheel} placement={placement} />;
 
   return (
     <div className="space-y-6 lg:space-y-8">
