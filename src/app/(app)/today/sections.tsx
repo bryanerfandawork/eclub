@@ -100,6 +100,7 @@ import { menuFor } from "@/lib/today-menu";
 import { cardsFor } from "@/lib/today-cards";
 import { DayList } from "@/components/today/day-list";
 import type { GuideItem } from "@/lib/day-guide";
+import { REST_HREF } from "@/lib/rest";
 import type { PlanItem } from "@/lib/feed-plan";
 import { cache, Suspense } from "react";
 import { Part } from "@/components/part";
@@ -672,17 +673,17 @@ export async function Tasks() {
 
 /* ---------- Bagian bawah: menunggu topReady() ---------- */
 
-/** Malam hari: ke tombol "Tutup hari ini" di Taman. Satu tombol saja, di sini hanya penunjuknya (Ridha, 1 Jan 2027). */
+/** Malam hari: ke layar istirahat di Taman (components/rest). Di sini hanya penunjuknya (Ridha, 1 Jan 2027). */
 export async function DayEnd() {
   const [{ meals, plan, close }, dream] = await Promise.all([getMeals(), getDreamDay().catch(() => null)]);
   if (!meals || !plan || !close || !(close.closed || close.can)) return null;
-  if (!close.closed && FOODS.every((f) => plan[f.key].ready || meals.today.includes(f.key))) return null;
+  const clear = FOODS.every((f) => plan[f.key].ready || meals.today.includes(f.key));
   return (
-    <Link href="/dashboard#tutup-hari" className="flex items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3 text-sm hover:border-gold">
+    <Link href={REST_HREF} className="flex items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3 text-sm hover:border-gold">
       <span className="text-xl" aria-hidden>🌙</span>
       <span className="min-w-0 flex-1">
-        <b className="block text-heading">{close.closed ? "Hari ini sudah ditutup" : "Tutup hari ini"}</b>
-        <span className="block text-xs text-muted">{close.closed ? (dream?.closer ? `Hari ini lebih dekat ke ${dream.dream.title}: ${dream.closer}. Selamat istirahat.` : "Selamat istirahat. Besok mulai lagi.") : "Ada yang tidak sempat? Pindahkan ke besok, lalu istirahat."}</span>
+        <b className="block text-heading">{close.closed ? "Hari ini sudah ditutup" : "Tutup hari ini, lalu istirahat"}</b>
+        <span className="block text-xs text-muted">{close.closed ? (dream?.closer ? `Hari ini lebih dekat ke ${dream.dream.title}: ${dream.closer}. Selamat istirahat.` : "Selamat istirahat. Besok mulai lagi.") : clear ? "Semua sudah beres. Lihat agenda besok, lalu tidur dengan tenang." : "Ada yang tidak sempat? Pindahkan ke besok, lalu istirahat."}</span>
       </span>
       <ArrowRight className="h-4 w-4 shrink-0 text-brand" />
     </Link>

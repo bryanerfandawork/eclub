@@ -92,7 +92,7 @@ export function MealRow({ feed, meals, plan, sources, snacks, name, first, night
             <span className="mt-1.5 block">🍎 <b>Syukur</b>: tulis 3 hal yang kamu syukuri.</span>
             <span className="mt-1.5 block">🥛 <b>Uang</b>: catat uangmu sendiri dan bayar tagihan yang jatuh tempo hari ini. Tidak ada uang? Pilih &quot;Tidak ada uang masuk atau keluar hari ini&quot;, tetap dihitung.</span>
             <span className="mt-2 block">Yang terlambat dari hari lain tidak menahan makanan hari ini.</span>
-            <span className="mt-2 block">Ada yang tidak sempat? Mulai jam 20.00 WIB ada tombol <b>Tutup hari ini</b>. Makanan yang separuhnya sudah selesai tetap bisa disuapkan, dan tugas yang belum selesai bisa pindah ke besok.</span>
+            <span className="mt-2 block">Ada yang tidak sempat? Mulai jam 20.00 WIB ada tombol <b>Tutup hari ini</b>. Makanan yang separuhnya sudah selesai tetap bisa disuapkan, dan tugas yang belum selesai bisa pindah ke besok. Lalu {name} tidur, dan kamu melihat kebiasaan pagi serta agenda besok.</span>
             <span className="mt-2 block">Sudah selesai tetapi belum sempat menyuapi? Makanannya menunggu sampai 2 hari.</span>
           </Info>
         </span>
@@ -134,7 +134,7 @@ export function MealRow({ feed, meals, plan, sources, snacks, name, first, night
           {busy ? "Nyam..." : onlySnack ? `Suapi camilan${waiting.length > 1 ? ` (${waiting.length})` : ""}` : waiting.length > 1 ? `Suapi semua (${waiting.length})` : `Suapi ${name}`}
         </button>
       )}
-      {close && (close.closed || (close.can && next)) && <CloseDay plan={plan} closed={close.closed} eaten={FOODS.filter((f) => isEaten(f.key)).map((f) => f.key)} name={name} />}
+      {close && (close.closed || close.can) && <CloseDay plan={plan} closed={close.closed} name={name} />}
       {older > 0 && <p className={`mt-1 text-center text-[11px] ${text}`}>Termasuk {older} makanan dari hari sebelumnya.</p>}
       {origins.length > 0 && (
         <div className={`mt-3 rounded-2xl px-3 py-2.5 text-xs ${night ? "bg-white/10 text-white/85" : "bg-white/70 text-heading/85"}`}>

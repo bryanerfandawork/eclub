@@ -5,6 +5,15 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.113.0 - 2027-01-02
+- Malam hari, tombol Istirahat di Sekarang ngapain? membuka Taman yang menggelap. Tumbu tidur, lalu muncul ucapan selamat istirahat, kebiasaan pagi, dan agenda besok.
+- Masih ada tugas yang belum selesai? EClub bertanya dulu mana yang dipindah ke besok. Kalau semua sudah beres, langsung istirahat.
+- Bangunkan Tumbu kapan saja: buka EClub sebentar tanpa membuka harinya lagi, atau buka lagi hari ini sebelum jam 24.00 WIB.
+- Sesudah dibangunkan, EClub mengingatkan dengan lembut untuk istirahat. Jaraknya 30 menit, paling banyak 3 kali semalam.
+- Lewat tengah malam, Sekarang ngapain? menyarankan istirahat dulu, bukan menagih daftar hari yang baru.
+- Tutup hari ini sekarang juga tampil saat semua sudah beres. Berlaku untuk semua paket.
+- Tidak ada SQL baru.
+
 ## 0.111.0 - 2027-01-01
 - Tugas sendiri sudah beres? EClub langsung bertanya apakah shift juga selesai, walaupun masih ada tugas teman yang Anda bantu. Menjelang jam pulang, pertanyaannya juga muncul kalau tugas Anda masih tersisa.
 - Jadwal shift sudah selesai tapi belum ditutup: muncul pertanyaan saat aplikasi dibuka, dan pengingat ke HP petugas saat jam selesai dan 30 menit sesudahnya. Setelah 1 jam, pemilik ikut dikabari.

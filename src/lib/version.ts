@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.111.0";
+export const APP_VERSION = "0.113.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,20 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.113.0",
+    date: "2027-01-02",
+    title: "Istirahat malam bersama Tumbu",
+    points: [
+      "Malam hari, tombol Istirahat di Sekarang ngapain? membuka Taman yang menggelap. Tumbu tidur, lalu muncul ucapan selamat istirahat, kebiasaan pagi, dan agenda besok.",
+      "Masih ada tugas yang belum selesai? EClub bertanya dulu mana yang dipindah ke besok. Kalau semua sudah beres, langsung istirahat.",
+      "Bangunkan Tumbu kapan saja: buka EClub sebentar tanpa membuka harinya lagi, atau buka lagi hari ini sebelum jam 24.00 WIB.",
+      "Sesudah dibangunkan, EClub mengingatkan dengan lembut untuk istirahat. Jaraknya 30 menit, paling banyak 3 kali semalam.",
+      "Lewat tengah malam, Sekarang ngapain? menyarankan istirahat dulu, bukan menagih daftar hari yang baru.",
+      "Tutup hari ini sekarang juga tampil saat semua sudah beres. Berlaku untuk semua paket.",
+      "Tidak ada SQL baru.",
+    ],
+  },
   {
     version: "0.111.0",
     date: "2027-01-01",

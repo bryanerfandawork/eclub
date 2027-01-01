@@ -8,6 +8,7 @@ import { getDreamDay } from "./dream-daily-server";
 import { getMeals, getFeedPlan } from "./feed-plan-server";
 import { todayJakarta } from "./format";
 import { getJadwal } from "./jadwal-server";
+import { nightNow } from "./rest";
 import { getReminders } from "./reminder-server";
 import { getAccount, getLimit, isAdmin } from "./plans";
 import { isDemoMode } from "./supabase/config";
@@ -89,6 +90,7 @@ export const getDayGuide = cache(async (): Promise<DayGuide> => {
         : null,
       acc: acc.length,
       close: meals.close,
+      late: !!nightNow()?.late,
     }),
     starts,
   );

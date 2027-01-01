@@ -17,6 +17,7 @@ import { PlanBadge } from "./plan-badge";
 import { TierTag, TierTheme, TierWatcher } from "./tier-theme";
 import type { AppTier } from "@/lib/tier-theme";
 import { InstallPrompt } from "./install-prompt";
+import { RestReminder } from "./rest/rest-reminder";
 import { NavProgress } from "./nav-progress";
 import { HashOpen } from "./hash-open";
 import { NoticeSync } from "./notice-sync";
@@ -144,6 +145,7 @@ export function AppShell({
         {!demo && <ShiftBridge />}
         <WaGroupPopup enabled={!demo && (plan === "plus" || admin)} />
       </Suspense>
+      {!demo && <RestReminder first={name === "Sahabat EClub" ? "" : name.trim().split(/\s+/)[0]} />}
       {!demo && <PomodoroPlayer owner={email} plus={plan === "plus" || admin} />}
       <FormBusy />
       <GeoHost />

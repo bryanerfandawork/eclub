@@ -44,6 +44,7 @@ import { getDreamDayList } from "@/lib/dream-daily-server";
 import { getFaith } from "@/lib/ikhtiar-server";
 import { BirthOverlay } from "@/components/avatar/birth-overlay";
 import { GenderAsk } from "@/components/avatar/gender-ask";
+import { RestPart } from "@/components/rest/rest-part";
 import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
 
 export const metadata = { title: "Taman Tumbuh" };
@@ -57,7 +58,7 @@ export default async function DashboardPage() {
   const today = todayJakarta();
   // Member dari undangan tim yang belum menulis mimpi: Home sederhana (rencana harian & pekerjaan saja).
   const team = await getTeamState();
-  if (team.simple) return <WorkHome />;
+  if (team.simple) return <><WorkHome /><Part quiet><RestPart /></Part></>;
   const courseList = listCourses();
   const shareInfo = myShare();
   // Semua data diambil bersamaan (bukan satu per satu) supaya Home cepat terbuka.
@@ -222,6 +223,7 @@ export default async function DashboardPage() {
           {!a.born_at && !askGender && <BirthOverlay a={a} first={firstName} askStart={startChoice === null} />}
         </>
       )}
+      <Part quiet><RestPart /></Part>
     </div>
   );
 }
