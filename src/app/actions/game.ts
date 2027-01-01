@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getMeals } from "@/lib/feed-plan-server";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { getGame } from "@/lib/game-server";
@@ -69,8 +70,12 @@ export async function feedTumbu(day?: string, kind?: MealKey): Promise<FeedResul
   // Mode demo: tampilannya boleh dicoba, tidak ada yang disimpan.
   if (isDemoMode) return { ok: true, eaten: 1, points: 0 };
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("tumbu_eat", { p_day: day ?? null, p_kind: kind ?? null });
-  if (error) return { ok: false, eaten: 0, points: 0, error: "Belum bisa menyuapi. Coba lagi sebentar lagi." };
+  // Hanya yang jadwalnya sudah selesai (lib/feed-plan-server.ts). Daftarnya dihitung ulang di sini, bukan dari layar.
+  const ready = (await getMeals()).meals?.waiting.filter((w) => (!day || w.day === day) && (!kind || w.kind === kind)) ?? [];
+  if (!ready.length) return { ok: false, eaten: 0, points: 0, error: "Makanannya belum siap. Selesaikan dulu daftarnya, ya." };
+  const res = await Promise.all(ready.map((w) => supabase.rpc("tumbu_eat", { p_day: w.day, p_kind: w.kind })));
+  if (res.every((r) => r.error)) return { ok: false, eaten: 0, points: 0, error: "Belum bisa menyuapi. Coba lagi sebentar lagi." };
+  const eaten = res.reduce((n, r) => n + Number(r.data ?? 0), 0);
   const today = todayJakarta();
   let points = 0;
   if (!kind || (isSnack(kind) && day === today)) {
@@ -91,7 +96,7 @@ export async function feedTumbu(day?: string, kind?: MealKey): Promise<FeedResul
   revalidatePath("/dashboard");
   revalidatePath("/today");
   revalidatePath("/kebiasaan");
-  return { ok: true, eaten: Number(data ?? 0), points };
+  return { ok: true, eaten, points };
 }
 
 /** Nyala/matikan Layar Mulai Hari (Profil). */

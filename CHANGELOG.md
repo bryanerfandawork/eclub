@@ -5,6 +5,13 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.88.0 - 2027-01-01
+- Makanan Tumbu baru siap setelah semua yang dijadwalkan hari itu selesai.
+- Ketuk Tugas, Kebiasaan, Syukur, atau Uang di Taman untuk melihat daftarnya dan batang kemajuannya. Ketuk satu baris untuk langsung mengerjakannya.
+- Belum ada tugas atau kebiasaan? Tulis langsung dari Taman.
+- Kebiasaan, tantangan, dan Amalanku terkumpul dalam satu daftar.
+- Yang terlambat dari hari lain terlihat, tetapi tidak menahan makanan hari ini.
+
 ## 0.86.1 - 2027-01-01
 - Taman sekarang menampilkan asal setiap makanan Tumbu, misalnya "Tugas: Tugas selesai atau di-ACC, 07.40".
 - Makanan hanya siap dari kegiatanmu sendiri. Penjualan kasir dan acara dari Google Kalender tidak lagi dihitung sebagai kegiatanmu.

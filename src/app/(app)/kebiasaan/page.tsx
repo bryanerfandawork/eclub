@@ -12,6 +12,7 @@ import { FoodFocus } from "@/components/avatar/food-focus";
 import { FeedCelebrate } from "@/components/avatar/feed-celebrate";
 import { getAvatarState } from "@/lib/avatar-server";
 import { getConsistency, getProfile } from "@/lib/data";
+import { getMeals, readyFeed } from "@/lib/feed-plan-server";
 
 export const metadata = { title: "Jurnal Syukur" };
 
@@ -20,8 +21,6 @@ const MOODS = ["", "😞", "😕", "😐", "🙂", "😄"];
 
 export default async function SyukurPage() {
   const today = todayJakarta();
-  // Untuk pop-up terima kasih Teman Tumbuh setelah syukur tersimpan (dimuat bersamaan, bukan berurutan).
-  const meP = Promise.all([getConsistency(), getAvatarState(), getProfile()]).catch(() => null);
   let entries: Entry[] = [];
   let ready = true;
   if (isDemoMode) {
@@ -33,7 +32,6 @@ export default async function SyukurPage() {
     entries = (g.data ?? []) as Entry[];
   }
   if (!ready) return <div className="card p-6 text-sm text-muted">Fitur ini sedang disiapkan.</div>;
-  const me = await meP;
   const todayEntry = entries.find((e) => e.entry_date === today);
   const past = entries.filter((e) => e.entry_date !== today);
 
@@ -81,7 +79,18 @@ export default async function SyukurPage() {
       <Suspense fallback={null}>
         <FoodFocus />
       </Suspense>
-      {me && (me[1].avatar.born_at || isDemoMode) && me[0].feed && <FeedCelebrate feed={me[0].feed} snacks={me[0].snacks} meals={me[0].meals} a={me[1].avatar} first={panggil(me[2].full_name)} date={today} />}
+      <Suspense fallback={null}>
+        <Thanks date={today} />
+      </Suspense>
     </>
   );
+}
+
+/** Pop-up terima kasih Teman Tumbuh setelah syukur tersimpan. Menyusul sendiri, halaman tidak menunggunya. */
+async function Thanks({ date }: { date: string }) {
+  const r = await Promise.all([getConsistency(), getMeals(), getAvatarState(), getProfile()]).catch(() => null);
+  if (!r) return null;
+  const [cons, food, { avatar }, profile] = r;
+  if (!(avatar.born_at || isDemoMode) || !cons.feed) return null;
+  return <FeedCelebrate feed={readyFeed(food, cons.feed)} snacks={cons.snacks} meals={food.meals} a={avatar} first={panggil(profile.full_name)} date={date} />;
 }
