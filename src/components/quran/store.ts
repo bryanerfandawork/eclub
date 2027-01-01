@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { syncQuran } from "@/app/actions/quran";
-import { EMPTY, gabung, type QData, type QLimits } from "@/lib/quran";
+import { EMPTY, gabung, gabungLain, type QData, type QLimits } from "@/lib/quran";
 
 const LS = "eclub_quran";
 /** Batas paket terakhir, supaya Plus tetap terbuka saat tidak ada internet. */
@@ -82,7 +82,8 @@ export function useQuran({ first, limits, onPoints }: { /** Catatan akun yang di
         const other = !!ref.current.uid && ref.current.uid !== r.uid;
         if (other || mine === rev.current) {
           dirty.current = false;
-          put(r.data);
+          // Surat lain yang belum sampai ke akun tidak ikut hilang dari HP.
+          put(other ? r.data : { ...r.data, lain: gabungLain(r.data.lain, ref.current.lain) });
         } else {
           // Ada perubahan baru selama menunggu jawaban: digabung, lalu dikirim lagi.
           put({ ...gabung({ ...r.data, gone: [] }, ref.current), uid: r.uid });
@@ -125,7 +126,7 @@ export function useQuran({ first, limits, onPoints }: { /** Catatan akun yang di
       dirty.current = s.dirty;
       // Halaman depan bisa disiapkan sebelum membaca selesai, jadi catatan di HP dipakai bila lebih baru.
       const baru = !!first && (s.d.last?.at ?? "") > (first.last?.at ?? "");
-      put(first ? (s.dirty ? gabung(first, s.d) : baru ? s.d : first) : s.d);
+      put(first ? (s.dirty ? gabung(first, s.d) : { ...(baru ? s.d : first), lain: gabungLain(first.lain, s.d.lain) }) : s.d);
     } else setData(ref.current);
     void sync();
     const back = () => void sync();

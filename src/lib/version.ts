@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.94.0";
+export const APP_VERSION = "0.95.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,18 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.95.0",
+    date: "2027-01-01",
+    title: "Bacaan rutin Al-Qur'an tidak tertimpa surat lain",
+    points: [
+      "Bacaan rutin Al-Qur'an punya tempat sendiri. Membuka surat lain, misalnya Yasin atau Al-Kahfi, tidak lagi menggeser ayat bacaan rutinmu.",
+      "Surat lain tercatat terpisah di Bacaan lain, lengkap dengan ayat terakhirnya. Bisa dilanjutkan atau dibaca dari awal.",
+      "Saat membaca surat lain ada pita emas di atas: Ke rutin untuk kembali, atau Jadikan rutin untuk pindah ke surat itu.",
+      "Tempat rutinnya keliru? Tekan Ubah ayatnya di halaman depan Al-Qur'an, lalu pilih ayatnya. Terbuka untuk semua paket.",
+      "SQL 175_quran_bacaan_lain (pemilik aplikasi).",
+    ],
+  },
   {
     version: "0.94.0",
     date: "2027-01-01",

@@ -13,7 +13,7 @@ const TABS: { key: Tab; label: string }[] = [
 ];
 
 /** Pilih surat, lalu ayatnya. Atau langsung lompat ke juz dan halaman. */
-export function Pilih({ first = "surat", now, onPick, onClose }: { first?: Tab; now: { s: number; a: number; p: number; j: number }; onPick: (s: number, a: number) => void; onClose: () => void }) {
+export function Pilih({ first = "surat", now, title = "Mau baca yang mana?", mulai = "Baca dari awal surat", onPick, onClose }: { first?: Tab; title?: string; /** Tulisan tombol ayat pertama. */ mulai?: string; now: { s: number; a: number; p: number; j: number }; onPick: (s: number, a: number) => void; onClose: () => void }) {
   const [tab, setTab] = useState<Tab>(first);
   const [q, setQ] = useState("");
   const [surat, setSurat] = useState<number | null>(null);
@@ -21,7 +21,7 @@ export function Pilih({ first = "surat", now, onPick, onClose }: { first?: Tab; 
   const list = useMemo(() => cariSurat(q), [q]);
   const S = surat ? SURAT[surat - 1] : null;
   return (
-    <Lembar title={S ? S.n : "Mau baca yang mana?"} onClose={onClose} tall>
+    <Lembar title={S ? S.n : title} onClose={onClose} tall>
       {(close) => {
         const pick = (s: number, a: number) => {
           onPick(s, a);
@@ -34,7 +34,7 @@ export function Pilih({ first = "surat", now, onPick, onClose }: { first?: Tab; 
                 <ArrowLeft className="h-4 w-4" /> Pilih surat lain
               </button>
               <button type="button" data-no-busy onClick={() => pick(surat, 1)} className="btn-primary mt-1 !py-3.5">
-                Baca dari awal surat
+                {mulai}
               </button>
               <p className="mt-4 text-sm font-semibold text-heading">Atau pilih ayatnya</p>
               <div className="mt-2 grid grid-cols-6 gap-2 sm:grid-cols-8">

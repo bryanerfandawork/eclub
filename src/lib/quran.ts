@@ -110,15 +110,19 @@ export function cariSurat(q: string): number[] {
 
 // ---------- Catatan membaca ----------
 export type Pos = { s: number; a: number; at: string };
+/** Surat yang dibaca di luar bacaan rutin. k = surat yang dipilih, s dan a = sampai mana. */
+export type Lain = Pos & { k: number };
+export const LAIN_MAKS = 12;
 export type Log = { id: string; day: string; start: string; end: string; f: [number, number]; t: [number, number]; p: number[]; m: boolean; /** Belum sampai ke akun. */ n?: boolean };
 export type Mark = { s: number; a: number; note: string | null; at: string };
 export type QData = {
   /** Pemilik catatan di HP ini. Kosong = belum pernah tersambung. */
   uid: string;
-  /** Tanda berhenti yang dipasang sendiri. */
+  /** Tempat bacaan rutin: ikut maju selama membaca rutin, atau dipasang sendiri. Surat lain tidak pernah mengubahnya. */
   stop: Pos | null;
-  /** Tempat terakhir dibuka, tercatat sendiri. */
+  /** Tempat terakhir dibuka, rutin maupun bukan. */
   last: Pos | null;
+  lain: Lain[];
   goal: number;
   finish: string | null;
   paused: string | null;
@@ -131,12 +135,18 @@ export type QData = {
   gone: { k: string; at: string }[];
   logs: Log[];
 };
-export const EMPTY: QData = { uid: "", stop: null, last: null, goal: 1, finish: null, paused: null, prefsAt: "", round: 1, read: [], khatam: 0, marks: [], gone: [], logs: [] };
+export const EMPTY: QData = { uid: "", stop: null, last: null, lain: [], goal: 1, finish: null, paused: null, prefsAt: "", round: 1, read: [], khatam: 0, marks: [], gone: [], logs: [] };
 /** Jatah paket. marks null = tanpa batas. */
 export type QLimits = { full: boolean; marks: number | null };
 
 export const keyOf = (x: { s: number; a: number }) => `${x.s}:${x.a}`;
 const newest = <T extends { at: string }>(a: T | null, b: T | null) => (!a ? b : !b ? a : b.at > a.at ? b : a);
+/** Satu catatan per surat, yang terbaru di atas. */
+export function gabungLain(a: Lain[], b: Lain[]): Lain[] {
+  const m = new Map(a.map((x) => [x.k, x]));
+  for (const x of b) if ((m.get(x.k)?.at ?? "") <= x.at) m.set(x.k, x);
+  return [...m.values()].sort((x, y) => y.at.localeCompare(x.at)).slice(0, LAIN_MAKS);
+}
 const uniq = (a: number[]) => [...new Set(a)].sort((x, y) => x - y);
 
 /** Gabungkan catatan akun dan catatan HP. Yang lebih baru dipakai, halaman yang sudah dibaca tidak pernah hilang. */
@@ -154,6 +164,7 @@ export function gabung(acc: QData, hp: QData): QData {
     uid: acc.uid || hp.uid,
     stop: newest(acc.stop, hp.stop),
     last: newest(acc.last, hp.last),
+    lain: gabungLain(acc.lain, hp.lain),
     goal: prefs.goal,
     finish: prefs.finish,
     paused: prefs.paused,
@@ -168,13 +179,17 @@ export function gabung(acc: QData, hp: QData): QData {
 }
 
 export const pagesOn = (logs: Log[], day: string) => new Set(logs.filter((l) => l.day === day).flatMap((l) => l.p)).size;
-/** Dari mana "Lanjut baca" membuka: tanda berhenti lebih dulu, lalu tempat terakhir dibuka. */
+/** Tempat bacaan rutin. Catatan lama yang belum punya tanda memakai tempat terakhir dibuka. */
 export const resumeAt = (d: Pick<QData, "stop" | "last">): Pos => d.stop ?? d.last ?? { s: 1, a: 1, at: "" };
 export const started = (d: Pick<QData, "stop" | "last" | "read">) => !!(d.stop || d.last || d.read.length);
 /** Target hari ini. Dengan rencana khatam: sisa halaman dibagi sisa hari, jadi menyesuaikan sendiri tanpa menumpuk utang. */
-export function targetOf(d: Pick<QData, "goal" | "finish" | "read">, day: string, readToday = 0): number {
+export function targetOf(d: Pick<QData, "goal" | "finish" | "read" | "logs">, day: string): number {
   if (!d.finish || d.finish < day) return d.goal;
+  // Hanya halaman bacaan rutin yang mengurangi sisa khatam, jadi surat lain hari ini tidak ikut dihitung.
+  const read = new Set(d.read);
+  const readToday = new Set(d.logs.filter((l) => l.day === day).flatMap((l) => l.p.filter((p) => read.has(p)))).size;
   const days = Math.round((Date.parse(d.finish) - Date.parse(day)) / 86_400_000) + 1;
   return Math.max(1, Math.ceil((PAGES - d.read.length + readToday) / days));
 }
-export const url = (p: { s: number; a: number }) => `/quran?s=${p.s}&a=${p.a}`;
+/** Membuka tempat tertentu tanpa mengubah bacaan rutin. Bacaan rutin dibuka lewat /quran saja. */
+export const url = (p: { s: number; a: number; k?: number }) => `/quran?s=${p.s}&a=${p.a}${p.k ? `&k=${p.k}` : ""}`;

@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, Bookmark, BookmarkCheck, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, GraduationCap, Headphones, LayoutTemplate, Lock, NotebookPen, Pause, Play, Square, Star, Type, WifiOff, X } from "lucide-react";
 import { toast } from "@/components/toast";
-import { DATA_URL, JUZ_30, PAGES, SOURCES, SURAT, ayatKe, cobaVersi, juzOf, keyOf, namaAyat, nomor, pageOf, pageRange, pagesOn, resumeAt, targetOf, validAyat, type Kata, type Log, type QData, type Tajwid } from "@/lib/quran";
+import { DATA_URL, JUZ_30, PAGES, SOURCES, SURAT, ayatKe, cobaVersi, gabungLain, juzOf, keyOf, namaAyat, nomor, pageOf, pageRange, pagesOn, resumeAt, targetOf, validAyat, type Kata, type Log, type QData, type Tajwid } from "@/lib/quran";
 import { todayJakarta } from "@/lib/format";
 import { QARI, qariOf, useAudio } from "./audio";
 import { Lembar } from "./lembar";
@@ -16,7 +16,7 @@ import { HURUF_MAX, HURUF_MIN, simpanOffline, usePref, useQuran, type Pref, type
 import { AyatPerKata, HukumAyat, PetunjukWarna, PilihVersi, TawaranVersi, perKata, warnaTajwid } from "./versi";
 
 type Arti = { latin: string[][]; arti: string[][]; catatan: Record<string, string> };
-type Buka = null | "pilih" | "tampilan" | "suara" | "berhenti" | "akhir" | "halaman" | { ayat: number } | { /** Cara membaca tajwid, dibuka di hukum ini. */ hukum: number | null };
+type Buka = null | "pilih" | "tampilan" | "suara" | "berhenti" | "rutin" | "akhir" | "halaman" | { ayat: number } | { /** Cara membaca tajwid, dibuka di hukum ini. */ hukum: number | null };
 
 const TEMA: Record<Tema, { label: string; bg: string; card: string; ink: string; muted: string; line: string; hot: string; /** Kertas halaman mushaf. */ kertas: string; /** Arti per kata. */ arti: string }> = {
   terang: { label: "Terang", bg: "#faf7f5", card: "#ffffff", ink: "#2a1d1c", muted: "#6d6461", line: "#ece5e1", hot: "#fbe9bd", kertas: "#fffcf2", arti: "#7a1d1c" },
@@ -89,6 +89,23 @@ export function Reader() {
     return () => clearTimeout(id);
   }, [teks, arti]);
 
+  // ---------- Bacaan rutin dan surat lain (Ridha, 1 Jan 2027) ----------
+  /** null = sedang membaca rutin. Angka = surat lain yang dipilih, bacaan rutin tidak ikut bergeser. */
+  const [lain, setLain] = useState<number | null>(null);
+  const suratLain = useRef<number | null>(null);
+  /** Ayat tempat bacaan ini dibuka. */
+  const dibuka = useRef<number | null>(null);
+  const bergerak = useRef(false);
+  /** Halaman yang baru ditandai selesai: tempat rutin sudah di halaman sesudahnya. */
+  const tamat = useRef<number | null>(null);
+  /** Ayat yang diberi tanda di layar: tempat berhenti terakhir. */
+  const [tanda, setTanda] = useState<number | null>(null);
+  /** Di halaman yang dibuka, catatan tidak mundur ke ayat pertama halaman hanya karena layarnya disentuh. */
+  const jaga = useCallback((g: number) => {
+    const o = dibuka.current;
+    return o && pageOf(...ayatKe(o)) === pageOf(...ayatKe(g)) ? Math.max(o, g) : g;
+  }, []);
+
   // ---------- Riwayat duduk membaca ----------
   const ses = useRef<(Log & { seen: number }) | null>(null);
   /** Dicatat bila ada halaman selesai, tanda berhenti, atau membaca paling sedikit 20 detik. */
@@ -96,7 +113,7 @@ export function Reader() {
     (g: number, x: { page?: number; mark?: boolean } = {}, more?: (d: QData, at: string) => Partial<QData>) => {
       const ms = Date.now();
       const at = new Date(ms).toISOString();
-      const [s, a] = ayatKe(g);
+      const [s, a] = ayatKe((g = jaga(g)));
       const day = todayJakarta();
       const o = ses.current;
       if (!o || ms - o.seen > DIAM || o.day !== day) ses.current = { id: uuid(), day, start: at, end: at, f: [s, a], t: [s, a], p: [], m: false, seen: ms };
@@ -108,9 +125,21 @@ export function Reader() {
       c.m = !!x.mark;
       const real = c.p.length > 0 || c.m || ms - Date.parse(c.start) >= 20_000;
       const log: Log = { id: c.id, day: c.day, start: c.start, end: c.end, f: c.f, t: c.t, p: c.p, m: c.m, n: true };
-      change((d) => ({ ...d, last: { s, a, at }, logs: real ? [log, ...d.logs.filter((l) => l.id !== c.id)] : d.logs, ...more?.(d, at) }));
+      const k = suratLain.current;
+      // Bacaan rutin ikut maju. Selama belum berpindah dari tempat dibuka, catatannya dibiarkan, supaya catatan baru dari HP lain tidak tertimpa.
+      if (k === null && g !== dibuka.current) bergerak.current = true;
+      const maju = k === null && bergerak.current && tamat.current !== pageOf(s, a);
+      change((d) => ({
+        ...d,
+        last: { s, a, at },
+        // Membuka surat lain tidak pernah menggeser bacaan rutin.
+        stop: maju ? { s, a, at }  : d.stop,
+        lain: k !== null && real ? gabungLain(d.lain, [{ k, s, a, at }]) : d.lain,
+        logs: real ? [log, ...d.logs.filter((l) => l.id !== c.id)] : d.logs,
+        ...more?.(d, at),
+      }));
     },
-    [change],
+    [change, jaga],
   );
   // ---------- Ayat yang dipilih selalu paling atas ----------
   /** Ayat yang harus berada tepat di bawah kepala halaman. Dilepas begitu layar disentuh. */
@@ -165,11 +194,11 @@ export function Reader() {
   const simpanTempat = useCallback(() => {
     if (!pageRef.current || !ses.current) return;
     const c = ses.current;
-    const g = terlihat() ?? pageRange(pageRef.current)[0];
+    const g = jaga(terlihat() ?? pageRange(pageRef.current)[0]);
     // Tanda berhenti yang baru dipasang tidak digeser oleh layar yang masih terbuka.
     if (c.m || (nomor(c.t[0], c.t[1]) === g && Date.now() - c.seen < 20_000)) return;
     catat(g);
-  }, [catat, terlihat]);
+  }, [catat, jaga, terlihat]);
   useEffect(() => {
     const hide = () => document.visibilityState === "hidden" && simpanTempat();
     document.addEventListener("visibilitychange", hide);
@@ -185,6 +214,7 @@ export function Reader() {
       const [s, a] = ayatKe(g);
       const p = pageOf(s, a);
       const awal = g === pageRange(p)[0];
+      tamat.current = null;
       setPage(p);
       setSorot(awal && !mark ? null : g);
       catat(g);
@@ -193,19 +223,67 @@ export function Reader() {
     },
     [catat, ratakan],
   );
-  // Tempat awal: alamat (?s=2&a=255 atau ?hal=10), lalu tanda berhenti, lalu tempat terakhir dibuka.
+  const masuk = useCallback((k: number | null, di: number, t: number | null) => {
+    suratLain.current = k;
+    setLain(k);
+    dibuka.current = di;
+    bergerak.current = false;
+    ses.current = null;
+    setTanda(t);
+  }, []);
+  // Catatan akun ditunggu dulu bila HP ini belum mengenal bacaan rutinnya, paling lama 5 detik. Tanpa ini, surat yang
+  // dibuka di HP baru bisa disangka bacaan rutin dan menimpa yang ada di akun.
+  const [lewat, setLewat] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setLewat(true), 5000);
+    return () => clearTimeout(id);
+  }, []);
+  const kenal = status === "synced" || status === "local";
+  /** Buka tempat yang dipilih. Di luar halaman bacaan rutin = surat lain, kecuali memang belum punya bacaan rutin. */
+  const bukaDi = useCallback(
+    (d: QData, g: number, mark: boolean, k = ayatKe(g)[0]) => {
+      const l = d.last && nomor(d.last.s, d.last.a) > 1 ? d.last : null;
+      const r = d.stop ?? l;
+      const rutin = r && nomor(r.s, r.a);
+      // Catatan lama yang belum punya tanda: tempat terakhir dibuka dijadikan bacaan rutin sebelum surat lain dibuka.
+      if (!d.stop && l) change((x) => ({ ...x, stop: x.stop ?? l }));
+      if (!rutin && kenal) {
+        masuk(null, g, null);
+        bergerak.current = true;
+      } else if (rutin && pageOf(...ayatKe(rutin)) === pageOf(...ayatKe(g))) masuk(null, rutin, rutin);
+      else {
+        const x = d.lain.find((y) => y.k === k);
+        masuk(k, g, x ? nomor(x.s, x.a) : null);
+      }
+      goto(g, mark);
+    },
+    [change, goto, kenal, masuk],
+  );
+  const bukaRutin = useCallback(
+    (d: QData) => {
+      const r = resumeAt(d);
+      const g = nomor(r.s, r.a);
+      masuk(null, g, d.stop ? g : null);
+      goto(g, !!d.stop);
+    },
+    [goto, masuk],
+  );
+  // Tempat awal: alamat (?s=2&a=255 atau ?hal=10), lalu bacaan rutin.
   const mulai = useRef(false);
   useEffect(() => {
-    if (mulai.current || !data || !teks || !siap) return;
+    if (mulai.current || !data || !teks || !siap || (!data.stop && !kenal && status !== "offline" && !lewat)) return;
     mulai.current = true;
     const [s, a, hal] = [Number(q.get("s")), Number(q.get("a") ?? 1), Number(q.get("hal"))];
-    if (validAyat(s, a)) goto(nomor(s, a), a > 1);
-    else if (hal >= 1 && hal <= PAGES) goto(pageRange(Math.round(hal))[0], false);
-    else {
-      const r = resumeAt(data);
-      goto(nomor(r.s, r.a), !!data.stop);
-    }
-  }, [data, teks, siap, q, goto]);
+    const k = Number(q.get("k"));
+    if (validAyat(s, a)) bukaDi(data, nomor(s, a), a > 1, validAyat(k, 1) ? k : s);
+    else if (hal >= 1 && hal <= PAGES) bukaDi(data, pageRange(Math.round(hal))[0], false);
+    else bukaRutin(data);
+  }, [data, teks, siap, q, bukaDi, bukaRutin, kenal, status, lewat]);
+  // Bacaan rutin yang lebih baru datang dari HP lain selagi layar belum disentuh: langsung ke sana.
+  useEffect(() => {
+    if (!mulai.current || suratLain.current !== null || bergerak.current || !jangkar.current || !data?.stop) return;
+    if (nomor(data.stop.s, data.stop.a) !== dibuka.current) bukaRutin(data);
+  }, [data, bukaRutin]);
   /** Mushaf dibuka dari kanan ke kiri: halaman berikutnya datang dari kiri. */
   const geser = useCallback(
     (n: number) => {
@@ -219,20 +297,27 @@ export function Reader() {
   // ---------- Menandai selesai & berhenti ----------
   const day = todayJakarta();
   const today = data ? pagesOn(data.logs, day) : 0;
-  const target = data ? targetOf(data, day, today) : 1;
+  const target = data ? targetOf(data, day) : 1;
   const selesai = useCallback(
     (p: number, lanjut = true) => {
       if (!data) return;
       const n = pagesOn(data.logs, day) + (data.logs.some((l) => l.day === day && l.p.includes(p)) ? 0 : 1);
       const all = new Set([...data.read, p]);
-      const khatam = all.size >= PAGES && data.read.length < PAGES;
+      const rutin = suratLain.current === null;
+      const khatam = rutin && all.size >= PAGES && data.read.length < PAGES;
       const next = p < PAGES ? pageRange(p + 1)[0] : 1;
       catat(pageRange(p)[1], { page: p }, (d, at) => {
-        // Tanda berhenti yang ada di halaman ini (atau belum ada) ikut maju ke halaman berikutnya.
-        const maju = !d.stop || pageOf(d.stop.s, d.stop.a) === p;
+        // Surat lain masuk target harian dan riwayat, tetapi tidak mengubah tempat rutin dan hitungan khatam.
+        if (!rutin) return {};
         const [s, a] = ayatKe(next);
-        return { ...(maju ? { stop: { s, a, at } } : {}), ...(khatam ? { read: [], round: d.round + 1, khatam: d.khatam + 1, finish: null, prefsAt: at } : { read: [...new Set([...d.read, p])].sort((x, y) => x - y) }) };
+        return { stop: { s, a, at }, ...(khatam ? { read: [], round: d.round + 1, khatam: d.khatam + 1, finish: null, prefsAt: at } : { read: [...new Set([...d.read, p])].sort((x, y) => x - y) }) };
       });
+      if (rutin) {
+        dibuka.current = next;
+        bergerak.current = true;
+        setTanda(next);
+      }
+      tamat.current = p;
       if (khatam) toast(`Alhamdulillah, khatam ke-${data.khatam + 1} 🤲`);
       else if (n === target) toast(`Target hari ini tercapai, ${n} halaman 🌿`);
       else toast(n > target ? `${n} halaman hari ini 🌿` : `${n} dari ${target} halaman hari ini`);
@@ -292,10 +377,11 @@ export function Reader() {
       audio.stop();
       setPilihStop(false);
       setSorot(g);
-      catat(g, { mark: true }, (_, at) => {
-        const [s, a] = ayatKe(g);
-        return { stop: { s, a, at } };
-      });
+      dibuka.current = g;
+      bergerak.current = true;
+      tamat.current = null;
+      setTanda(g);
+      catat(g, { mark: true });
       setBuka("berhenti");
       navigator.vibrate?.(30);
     },
@@ -348,7 +434,7 @@ export function Reader() {
     ukur();
     window.addEventListener("resize", ukur);
     return () => window.removeEventListener("resize", ukur);
-  }, [terbuka, page, siap, versi, pref.pas, mencubit]);
+  }, [terbuka, page, siap, versi, pref.pas, mencubit, lain]);
 
   // Cubit dua jari: huruf mengecil atau membesar, dan kata di antara kedua jari tetap di tempatnya.
   const tahan = useRef<{ el: Element; bagian: number; y: number } | null>(null);
@@ -482,7 +568,9 @@ export function Reader() {
     }
     return out;
   }, [page]);
-  const stop = data?.stop ? nomor(data.stop.s, data.stop.a) : null;
+  const rutinDi = data?.stop ?? null;
+  /** Tempat rutin ikut diberi tanda saat membaca surat lain. */
+  const stop = (g: number) => g === tanda || (lain !== null && !!rutinDi && g === nomor(rutinDi.s, rutinDi.a));
   const marks = useMemo(() => new Set(data?.marks.map((m) => nomor(m.s, m.a))), [data?.marks]);
   const vars = { "--q-bg": t.bg, "--q-card": t.card, "--q-ink": t.ink, "--q-muted": t.muted, "--q-line": t.line, "--q-hot": t.hot, "--q-kertas": t.kertas, "--q-arti": t.arti, ...warnaTajwid(pref.tema === "gelap") } as React.CSSProperties;
 
@@ -528,6 +616,13 @@ export function Reader() {
       requestAnimationFrame(() => requestAnimationFrame(() => ratakan()));
     }
   };
+  const keRutin = () => {
+    audio.stop();
+    simpanTempat();
+    bukaRutin(data);
+  };
+  /** Ayat yang sedang dibaca, untuk dijadikan bacaan rutin. */
+  const diSini = () => jaga(audio.now ?? terlihat() ?? awal);
   const sudah = data.logs.some((l) => l.day === day && l.p.includes(page));
 
   return (
@@ -555,13 +650,31 @@ export function Reader() {
             <Type className="h-5 w-5" />
           </button>
         </div>
+        {lain !== null && (
+          <div className="bg-gold text-heading">
+            <div className="mx-auto flex max-w-2xl items-center gap-2 px-3 py-1">
+              <p className="min-w-0 flex-1 text-xs leading-tight">
+                <b className="block">Bacaan lain</b>
+                <span className="block truncate">
+                  {rutinDi ? `Rutin: ${SURAT[rutinDi.s - 1].n} ${rutinDi.a}` : "Bacaan rutinmu tidak berubah"}
+                </span>
+              </p>
+              <button type="button" data-no-busy onClick={keRutin} className="min-h-10 shrink-0 rounded-full bg-brand px-3 text-xs font-bold text-white">
+                Ke rutin
+              </button>
+              <button type="button" data-no-busy onClick={() => setBuka("rutin")} className="min-h-10 shrink-0 rounded-full bg-white px-3 text-xs font-bold">
+                Jadikan rutin
+              </button>
+            </div>
+          </div>
+        )}
         <div className="h-1 bg-white/15" role="progressbar" aria-label="Target hari ini" aria-valuenow={Math.min(today, target)} aria-valuemax={target}>
           <div className="h-full bg-gold transition-[width]" style={{ width: `${Math.min(100, (today / target) * 100)}%` }} />
         </div>
       </header>
 
       {pilihStop && (
-        <div className="sticky top-[calc(env(safe-area-inset-top)+3.9rem)] z-20 mx-auto flex max-w-2xl items-center justify-between gap-3 bg-gold px-4 py-2.5 text-heading">
+        <div className={`sticky ${lain === null ? "top-[calc(env(safe-area-inset-top)+3.9rem)]" : "top-[calc(env(safe-area-inset-top)+6.9rem)]"} z-20 mx-auto flex max-w-2xl items-center justify-between gap-3 bg-gold px-4 py-2.5 text-heading`}>
           <b className="text-sm">Ketuk ayat terakhir yang kamu baca</b>
           <button type="button" data-no-busy onClick={() => setPilihStop(false)} className="min-h-9 text-sm font-semibold underline">
             Batal
@@ -582,7 +695,7 @@ export function Reader() {
           if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) geser(dx > 0 ? 1 : -1);
         }}
       >
-        {terkunci && <TawaranVersi v={pref.mode} onCoba={() => goto(pageRange(JUZ_30)[0], false)} />}
+        {terkunci && <TawaranVersi v={pref.mode} onCoba={() => (simpanTempat(), bukaDi(data, pageRange(JUZ_30)[0], false))} />}
         {versi === "tajwid" && (
           <button type="button" data-no-busy onClick={() => setBuka({ hukum: null })} className="mb-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-gold bg-[var(--q-card)] text-sm font-semibold">
             <GraduationCap className="h-5 w-5 text-gold" /> Cara membaca warnanya
@@ -612,7 +725,7 @@ export function Reader() {
                     <span key={g}>
                       <span data-g={g} role="button" tabIndex={0} aria-label={`Ayat ${a}, buka pilihan`} onClick={() => ketuk(g)} onKeyDown={(e) => e.key === "Enter" && ketuk(g)} className={`cursor-pointer scroll-mt-28 rounded-lg box-decoration-clone ${audio.now === g || (sorot === g && !audio.now) ? "bg-[var(--q-hot)]" : ""}`}>
                         <Berangka kata t={rapat(teks[s - 1][a - 1])}>
-                          <Nomor a={a} stop={stop === g} mark={marks.has(g)} />
+                          <Nomor a={a} stop={stop(g)} mark={marks.has(g)} />
                         </Berangka>
                       </span>{" "}
                     </span>
@@ -625,7 +738,7 @@ export function Reader() {
                   const [, a] = ayatKe(g);
                   return (
                     <span key={g} data-g={g} role="button" tabIndex={0} aria-label={`Ayat ${a}, buka pilihan`} onClick={() => ketuk(g)} onKeyDown={(e) => e.key === "Enter" && ketuk(g)} className="cursor-pointer">
-                      <AyatPerKata t={teks[s - 1][a - 1]} arti={kata.k[s - 1][a - 1]} kamus={kata.d} hukum={versi === "tajwid" ? tajwid?.[s - 1][a - 1] : undefined} nyala={audio.now === g || (sorot === g && !audio.now)} size={ukuran} akhir={<Nomor a={a} stop={stop === g} mark={marks.has(g)} />} />
+                      <AyatPerKata t={teks[s - 1][a - 1]} arti={kata.k[s - 1][a - 1]} kamus={kata.d} hukum={versi === "tajwid" ? tajwid?.[s - 1][a - 1] : undefined} nyala={audio.now === g || (sorot === g && !audio.now)} size={ukuran} akhir={<Nomor a={a} stop={stop(g)} mark={marks.has(g)} />} />
                     </span>
                   );
                 })}
@@ -643,7 +756,7 @@ export function Reader() {
                       <button type="button" data-no-busy onClick={() => ketuk(g)} aria-label={`Ayat ${a}, buka pilihan`} className="block w-full text-left">
                         <span lang="ar" dir="rtl" className="q-arab block" style={{ fontSize: ukuran, lineHeight: 2.15, textAlign: "justify" }}>
                           <Berangka kata t={rapat(ar)}>
-                            <Nomor a={a} stop={stop === g} mark={marks.has(g)} />
+                            <Nomor a={a} stop={stop(g)} mark={marks.has(g)} />
                           </Berangka>
                         </span>
                         {pref.latin && arti && <span className="mt-1 block leading-relaxed text-[var(--q-muted)] italic" style={{ fontSize: hurufArti(ukuran) }}>{arti.latin[s - 1][a - 1]}</span>}
@@ -654,9 +767,9 @@ export function Reader() {
                           </span>
                         )}
                       </button>
-                      {stop === g && (
+                      {stop(g) && (
                         <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-gold px-3 py-1 text-xs font-bold text-heading">
-                          <BookmarkCheck className="h-3.5 w-3.5" /> Berhenti di sini
+                          <BookmarkCheck className="h-3.5 w-3.5" /> {lain !== null && g !== tanda ? "Bacaan rutinmu di sini" : "Berhenti di sini"}
                         </p>
                       )}
                       {ar.includes("۩") && <p className="mt-2 text-xs font-semibold text-[var(--q-arti)]">Ayat sajdah</p>}
@@ -743,10 +856,9 @@ export function Reader() {
           onClose={tutup}
           onPick={(s, a) => {
             audio.stop();
-            // Pindah bacaan = catatan riwayat baru, bukan sambungan dari bacaan tadi.
+            // Pindah bacaan = catatan riwayat baru (masuk), bukan sambungan dari bacaan tadi.
             simpanTempat();
-            ses.current = null;
-            sesudah.current = () => goto(nomor(s, a), a > 1 && nomor(s, a) !== pageRange(pageOf(s, a))[0]);
+            sesudah.current = () => bukaDi(data, nomor(s, a), a > 1 && nomor(s, a) !== pageRange(pageOf(s, a))[0]);
           }}
         />
       )}
@@ -764,12 +876,28 @@ export function Reader() {
         />
       )}
       {buka === "suara" && <Suara pref={pref} set={setPref} onClose={() => setBuka(null)} />}
-      {buka === "berhenti" && data.stop && (
+      {buka === "rutin" && (
+        <JadikanRutin
+          di={diSini}
+          lama={rutinDi && namaAyat(rutinDi.s, rutinDi.a)}
+          onClose={tutup}
+          onYa={(g) => {
+            const [s, a] = ayatKe(g);
+            simpanTempat();
+            masuk(null, g, g);
+            bergerak.current = true;
+            change((d) => ({ ...d, stop: { s, a, at: new Date().toISOString() } }));
+            toast(`Bacaan rutinmu sekarang di ${namaAyat(s, a)}.`);
+          }}
+        />
+      )}
+      {buka === "berhenti" && tanda && (
         <Lembar title="Tanda berhenti terpasang" onClose={tutup}>
           {(close) => (
             <>
               <p className="text-ink">
-                Kamu berhenti di <b>{namaAyat(data.stop!.s, data.stop!.a)}</b>. Nanti tekan Lanjut baca, langsung kembali ke ayat ini.
+                Kamu berhenti di <b>{namaAyat(...ayatKe(tanda))}</b>.{" "}
+                {lain === null ? "Nanti tekan Lanjut bacaan rutin, langsung kembali ke ayat ini." : `Tersimpan di Bacaan lain. Bacaan rutinmu ${rutinDi ? `tetap di ${namaAyat(rutinDi.s, rutinDi.a)}` : "tidak berubah"}.`}
               </p>
               <p className="mt-2 rounded-2xl bg-gold-soft px-4 py-3 text-sm text-heading">
                 {today >= target ? `Hari ini ${today} halaman. Target tercapai, semoga berkah 🤲` : today ? `Hari ini ${today} dari ${target} halaman. Sedikit tetapi rutin itu baik sekali.` : "Berapa pun ayat yang dibaca hari ini, sudah tercatat."}
@@ -841,6 +969,36 @@ export function Reader() {
         />
       )}
     </main>
+  );
+}
+
+/** Surat lain dijadikan bacaan rutin. Ditanya dulu, karena tempat rutin yang lama diganti. */
+function JadikanRutin({ di, lama, onYa, onClose }: { di: () => number; lama: string | null; onYa: (g: number) => void; onClose: () => void }) {
+  const [g] = useState(di);
+  return (
+    <Lembar title="Jadikan bacaan rutin?" onClose={onClose}>
+      {(close) => (
+        <>
+          <p className="text-ink">
+            Bacaan rutinmu pindah ke <b>{namaAyat(...ayatKe(g))}</b>.{lama && ` Tempat yang lama, ${lama}, diganti.`}
+          </p>
+          <button
+            type="button"
+            data-no-busy
+            onClick={() => {
+              onYa(g);
+              close();
+            }}
+            className="btn-primary mt-4 w-full !py-3.5"
+          >
+            Ya, lanjut rutin dari sini
+          </button>
+          <button type="button" data-no-busy onClick={close} className="btn-ghost mt-2 w-full !py-3.5">
+            Tidak, tetap yang lama
+          </button>
+        </>
+      )}
+    </Lembar>
   );
 }
 
