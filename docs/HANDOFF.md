@@ -1240,3 +1240,9 @@ Masalahnya: fitur Mimpi jarang dibuka karena terpisah dari kegiatan harian. Jadi
 - Urutan: `taskWhen()` / `dateWhen()` di `lib/task-when.ts`, dipakai daftar dan `getFeedPlan`. Yang menentukan deadline, bukan tanggal mulai. Dijadwalkan atau jatuh tempo hari ini = Hari ini. `isLate()` di `lib/team.ts` tidak berubah (laporan, papan, dan Aktivitas masih memakai tanggal mulai juga).
 - Yang akan datang tidak ada di `getFeedPlan`, jadi tidak dihitung dan tidak menahan makanan. Mencentang rencana pribadi yang akan datang memindahkan tanggalnya ke hari ini.
 - Paket: Gratis = rencana pribadi dengan deadline dan urutan (batas `daily_action`); Plus = tanpa batas dan langsung ke aktivitas tim; Pro AI = `/api/ai/tugas`, satu kalimat, 1 kredit (`ai_journal`). AI hanya menjawab kode tempat (A1, K2, T3), jadi tidak bisa menunjuk milik orang lain.
+
+## Pilihan Aktivitas di pesanan (1 Jan 2027, v0.111.1, SQL 185_pilihan_aktivitas_pesanan)
+- Laporan Ridha: pemilik melihat Aktivitas yang tidak terhubung, dan kasir bisa memilih Aktivitas yang tidak ia ikuti.
+- `shop_task_ws_ok` = terhubung ke bisnis DAN anggota aktif. Dipakai untuk daftar dan simpan. Mengubah tugas lama juga boleh untuk pengelola Aktivitasnya.
+- Produksi tidak diubah: operator Stok tetap bisa mengirim produksi ke Aktivitas yang terhubung (hanya melihat namanya), karena tim produksinya memang orang lain.
+- Next SQL = 186 (cek folder `supabase`).
