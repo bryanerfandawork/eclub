@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Logo } from "@/components/logo";
-import { eventTier, offerNow, pickOffer } from "@/lib/event-offer";
+import { BONUS_NAME, eventTier, offerNow, pickOffer } from "@/lib/event-offer";
 import { getEventOffers } from "@/lib/event-offer-server";
 import { getMe } from "@/lib/me";
 import { getAccount, isAdmin } from "@/lib/plans";
@@ -67,7 +67,10 @@ export default async function DaftarPage({ searchParams }: { searchParams: Promi
           <p className="mt-2 text-muted">
             Nyala Lagi, {new Date(e.starts_at).toLocaleString("id-ID", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" })} WIB
           </p>
-          <TierForm key={e.id} id={e.id} initial={tier === "guided" && (o.guidedFull || !e.guided_price) ? "solo" : tier} solo={plus ? e.plus_price : o.price} guided={o.guidedFull ? null : e.guided_price} plus={plus} />
+          <TierForm key={e.id} id={e.id} initial={tier === "guided" && (o.guidedFull || !e.guided_price) ? "solo" : tier} solo={plus ? e.plus_price : o.price} guided={o.guidedFull ? null : e.guided_price} plus={plus} full={o.price} bonus={{
+            solo: e.bonus_solo ? `Bonus ${BONUS_NAME[e.bonus_solo]}${e.bonus_days ? `, terbuka sesudah Anda mengisi EClub di ${e.bonus_days} hari berbeda setelah pelatihan` : ""}.${plus ? " Masa aktif Anda ditambah." : ""}` : "",
+            guided: e.bonus_guided ? `Bonus ${BONUS_NAME[e.bonus_guided]}, bisa langsung diaktifkan.${plus ? " Sisa masa aktif Anda tidak hangus." : ""}` : "",
+          }} />
         </>
       )}
     </main>

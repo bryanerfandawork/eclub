@@ -23,10 +23,15 @@ export const RELEASES: Release[] = [
   {
     version: "0.90.0",
     date: "2027-01-01",
-    title: "Nyala Lagi jadi kegiatan rutin",
+    title: "Nyala Lagi: kegiatan rutin, bonus, dan affiliate",
     points: [
       "Nyala Lagi sekarang kegiatan rutin. Jadwal terdekat tampil di bagian atas halaman Belajar untuk semua member.",
-      "Admin > Jadwal: tombol Buat jadwal berikutnya menyalin acara lama. Tanggal, harga, kursi, paket, dan link Zoom bisa diatur.",
+      "Harga baru Nyala Lagi: Rp149.000 sampai 20 Januari, lalu Rp199.000. Member Plus dan Pro AI Rp119.000. Didampingi Rp349.000.",
+      "Bonus peserta: paket Mandiri mendapat EClub Plus 1 bulan sesudah mengisi EClub di 7 hari berbeda setelah pelatihan. Paket Didampingi mendapat EClub Pro AI 1 bulan. Diaktifkan sendiri di halaman Event.",
+      "Halaman penjualan berisi 10 ilmu yang didapat, bonus tiap paket, dan alasan daftar sekarang.",
+      "Halaman Affiliate menampilkan Nyala Lagi lengkap dengan link Anda dan besar komisinya. Tombol Bagikan di Event dan Belajar langsung menuju halaman Nyala Lagi.",
+      "Kartu event menulis harga umum dan harga member berdampingan, supaya tidak tertukar.",
+      "Admin > Jadwal: tombol Buat jadwal berikutnya menyalin acara lama. Tanggal, harga, kursi, paket, bonus, link Zoom, dan link bahan peserta bisa diatur.",
       "Halaman eclub.co.id/nyala-lagi otomatis memakai jadwal terdekat yang masih ada kursinya. Kalau ada beberapa tanggal, pendaftar bisa memilih.",
       "SQL 170_jadwal_rutin (pemilik aplikasi).",
     ],

@@ -10,6 +10,7 @@ import { PageHeader, ProgressBar } from "@/components/ui";
 import { getAccount } from "@/lib/plans";
 import { SEF_PHASES, SEF_STEPS } from "@/lib/sef";
 import { ACCESS_LABEL, getSefProgress, listCourses, type Course, type SefProgress } from "@/lib/lms";
+import { ShareEarn } from "@/components/share-earn";
 import { eventPage } from "@/lib/event-offer";
 import { rupiah } from "@/lib/format";
 
@@ -105,9 +106,10 @@ export default async function LearnPage() {
             {main.registered ? (
               <p className="mb-3 font-semibold text-gold">✓ Anda sudah terdaftar</p>
             ) : (
-              <p className="mb-3 text-2xl font-extrabold">{mainPrice ? rupiah(mainPrice) : "Gratis"}{plus && main.plus_price < main.price && <span className="block text-xs font-normal text-white/80">Harga khusus member Plus</span>}{!plus && main.plus_price < main.price && <span className="block text-xs font-normal text-white/80">Member Plus: {main.plus_price ? rupiah(main.plus_price) : "gratis"}</span>}</p>
+              <p className="mb-3 text-2xl font-extrabold">{plus && main.plus_price < main.price && <span className="mr-2 text-base font-semibold text-white/65 line-through">{rupiah(main.price)}</span>}{mainPrice ? rupiah(mainPrice) : "Gratis"}{plus && main.plus_price < main.price && <span className="block text-xs font-normal text-white/80">Harga member Plus dan Pro AI</span>}{!plus && main.plus_price < main.price && <span className="block text-xs font-normal text-white/80">Member Plus dan Pro AI: {main.plus_price ? rupiah(main.plus_price) : "gratis"}</span>}</p>
             )}
             <Link href={main.registered ? "/event" : eventPage(main.slug)!} className="btn-gold px-5 py-3">{main.registered ? "Buka link acara" : "Lihat isi acara dan daftar"}</Link>
+            <div className="mt-3"><ShareEarn path={eventPage(main.slug)!} text={`Ada pelatihan *${main.title}*. Yuk ikut bareng!`} /></div>
           </div>
         </section>
       )}

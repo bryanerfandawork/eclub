@@ -59,6 +59,7 @@ export type EventInit = {
   id: string; title: string; description: string | null; speaker: string | null; starts_at: string; duration_min: number; price: number; plus_price: number;
   capacity: number | null; meet_link: string | null; recording_url: string | null; regency: string | null; location: string | null;
   early_price?: number | null; early_until?: string | null; guided_price?: number | null; guided_capacity?: number | null; slug?: string | null;
+  bonus_solo?: string | null; bonus_guided?: string | null; bonus_days?: number | null; materials_url?: string | null;
 };
 const wib = (iso: string) => new Date(Date.parse(iso) + 7 * 3_600_000).toISOString();
 
@@ -106,7 +107,7 @@ export function EventForm({ init, copy }: { init?: EventInit; copy?: boolean }) 
         <input name="price" inputMode="numeric" defaultValue={init?.price ?? 0} className="input" />
       </div>
       <div>
-        <label className="label">Harga member Plus (Rp)</label>
+        <label className="label">Harga member Plus dan Pro AI (Rp)</label>
         <input name="plus_price" inputMode="numeric" defaultValue={init?.plus_price ?? 0} className="input" />
       </div>
       <div>
@@ -154,7 +155,7 @@ export function EventForm({ init, copy }: { init?: EventInit; copy?: boolean }) 
           <option value="">Tidak ada, cukup di daftar event</option>
           {EVENT_PAGE_NAMES.map(([s, n]) => <option key={s} value={s}>{n}</option>)}
         </select>
-        <p className="mt-1 text-xs text-muted">Halaman Nyala Lagi otomatis memakai jadwal terdekat yang masih ada kursinya. Susunan acara di halaman itu dibuat untuk 150 menit bersama Bryan.</p>
+        <p className="mt-1 text-xs text-muted">Halaman Nyala Lagi otomatis memakai jadwal terdekat yang masih ada kursinya. Isi materi di halaman itu dibuat untuk pelatihan 2,5 jam bersama Bryan.</p>
       </div>
       <div>
         <label className="label">Harga awal (Rp, kosong = tidak ada)</label>
@@ -171,6 +172,33 @@ export function EventForm({ init, copy }: { init?: EventInit; copy?: boolean }) 
       <div>
         <label className="label">Kuota Didampingi</label>
         <input name="guided_capacity" inputMode="numeric" defaultValue={init?.guided_capacity ?? ""} className="input" />
+      </div>
+      {init && init.bonus_days !== undefined && <input type="hidden" name="bonus_ready" value="1" />}
+      <div>
+        <label className="label">Bonus paket Mandiri</label>
+        <select name="bonus_solo" defaultValue={init?.bonus_solo ?? ""} className="input">
+          <option value="">Tidak ada</option>
+          <option value="plus">EClub Plus 1 bulan</option>
+          <option value="pro">EClub Pro AI 1 bulan</option>
+        </select>
+      </div>
+      <div>
+        <label className="label">Syarat: aktif berapa hari</label>
+        <input name="bonus_days" inputMode="numeric" defaultValue={init?.bonus_days ?? 7} className="input" />
+        <p className="mt-1 text-xs text-muted">Dihitung mulai hari acara. 0 = langsung. Hanya untuk Mandiri.</p>
+      </div>
+      <div>
+        <label className="label">Bonus paket Didampingi</label>
+        <select name="bonus_guided" defaultValue={init?.bonus_guided ?? ""} className="input">
+          <option value="">Tidak ada</option>
+          <option value="plus">EClub Plus 1 bulan</option>
+          <option value="pro">EClub Pro AI 1 bulan</option>
+        </select>
+      </div>
+      <div>
+        <label className="label">Link bahan peserta</label>
+        <input name="materials_url" defaultValue={init?.materials_url ?? ""} className="input" placeholder="Folder Google Drive" />
+        <p className="mt-1 text-xs text-muted">Lembar kerja dan bahan bonus. Hanya terlihat oleh peserta.</p>
       </div>
       <label className="flex items-center gap-2 text-sm sm:col-span-2 lg:col-span-4">
         <input type="checkbox" name="notify_city" className="h-4 w-4 accent-brand" /> Kabari member yang tinggal di kota ini lewat WhatsApp setelah disimpan

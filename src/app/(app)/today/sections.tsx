@@ -5,6 +5,8 @@
  * - Bagian di bawah layar menunggu topReady() dulu, supaya database mengerjakan bagian atas lebih dulu.
  * - Bagian baru: tulis fungsi async di sini, pasang dengan <Part> di page.tsx. JANGAN menambah await di page.tsx.
  */
+import { EventBonusCard } from "@/components/event-bonus";
+import { getMyEventBonuses } from "@/lib/event-bonus";
 import { myUnverifiedWa } from "@/lib/wa-verify";
 import { Info } from "@/components/info";
 import { Popover } from "@/components/popover";
@@ -215,7 +217,14 @@ export async function Birthday() {
 
 /** Papan pengumuman aktivitas (SQL 123): hanya yang belum dibaca. */
 export async function Notices() {
-  return <NoticeToday items={await getMyNotices()} />;
+  const today = todayJakarta();
+  const [items, bonuses] = await Promise.all([getMyNotices(), getMyEventBonuses()]);
+  return (
+    <>
+      <NoticeToday items={items} />
+      {bonuses.filter((b) => !b.claimed_at && b.from <= today).map((b) => <EventBonusCard key={b.id} b={b} today={today} />)}
+    </>
+  );
 }
 
 /** Semua yang butuh tindakan (ACC, tugas tim, tagihan, pesanan, pengumuman) jadi satu lipatan. */

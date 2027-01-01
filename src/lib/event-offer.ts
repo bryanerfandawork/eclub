@@ -9,10 +9,17 @@ export type EventTier = "solo" | "guided";
 export const TIER_NAME: Record<EventTier, string> = { solo: "Mandiri", guided: "Didampingi" };
 export const eventTier = (v: unknown): EventTier => (v === "guided" ? "guided" : "solo");
 
+export type EventBonus = "plus" | "pro";
+export const BONUS_NAME: Record<EventBonus, string> = { plus: "EClub Plus 1 bulan", pro: "EClub Pro AI 1 bulan" };
+/** Bonus milik peserta yang sudah membayar. need 0 = bisa langsung diaktifkan. */
+export type MyEventBonus = { id: string; event_id: string | null; title: string; kind: EventBonus; need: number; done: number; from: string; claimed_at: string | null };
+
 export type EventOffer = {
   id: string; title: string; starts_at: string; duration_min: number;
   price: number; plus_price: number; early_price: number | null; early_until: string | null;
   guided_price: number | null; guided_capacity: number | null; capacity: number | null;
+  /** Bonus per paket (SQL 170). bonus_days = hari aktif yang diperlukan untuk bonus paket Mandiri. */
+  bonus_solo: EventBonus | null; bonus_guided: EventBonus | null; bonus_days: number;
   /** Kursi yang sudah lunas. */
   seats: number; guided_seats: number;
 };

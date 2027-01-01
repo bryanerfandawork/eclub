@@ -5,7 +5,7 @@ import { isDemoMode } from "./supabase/config";
 
 const DEMO: EventOffer = {
   id: "demo", title: "Nyala Lagi: Dari Stuck dan Pusing, Jadi Tahu Mulai dari Mana", starts_at: "2027-01-30T02:00:00Z", duration_min: 150,
-  price: 149000, plus_price: 49000, early_price: 99000, early_until: "2027-01-20T17:00:00Z", guided_price: 249000, guided_capacity: 30, capacity: 100, seats: 0, guided_seats: 0,
+  price: 199000, plus_price: 119000, early_price: 149000, early_until: "2027-01-20T17:00:00Z", guided_price: 349000, guided_capacity: 30, capacity: 100, bonus_solo: "plus", bonus_guided: "pro", bonus_days: 7, seats: 0, guided_seats: 0,
 };
 
 /**
@@ -16,15 +16,13 @@ export async function getEventOffers(slug: string): Promise<EventOffer[]> {
   if (isDemoMode) return [DEMO, { ...DEMO, id: "demo2", starts_at: "2027-02-27T02:00:00Z", early_until: "2027-02-17T17:00:00Z" }];
   const admin = createAdminClient();
   if (!admin) return [];
-  const { data } = await admin
-    .from("events")
-    .select("id, title, starts_at, duration_min, price, plus_price, early_price, early_until, guided_price, guided_capacity, capacity")
-    .eq("slug", slug)
-    .eq("published", true)
-    .gt("starts_at", new Date(Date.now() - 86_400_000).toISOString())
-    .order("starts_at")
-    .limit(6);
-  const rows = ((data ?? []) as Omit<EventOffer, "seats" | "guided_seats">[]).filter((e) => Date.parse(e.starts_at) + e.duration_min * 60_000 > Date.now());
+  const cols = "id, title, starts_at, duration_min, price, plus_price, early_price, early_until, guided_price, guided_capacity, capacity";
+  const read = (c: string) =>
+    admin.from("events").select(c).eq("slug", slug).eq("published", true).gt("starts_at", new Date(Date.now() - 86_400_000).toISOString()).order("starts_at").limit(6);
+  const res = await read(`${cols}, bonus_solo, bonus_guided, bonus_days`);
+  // Sebelum SQL 170 jalan, kolom bonus belum ada: halaman tetap buka tanpa bonus.
+  const data = res.error ? ((await read(cols)).data as unknown as object[] | null)?.map((e) => ({ ...e, bonus_solo: null, bonus_guided: null, bonus_days: 0 })) : res.data;
+  const rows = ((data ?? []) as unknown as Omit<EventOffer, "seats" | "guided_seats">[]).filter((e) => Date.parse(e.starts_at) + e.duration_min * 60_000 > Date.now());
   return Promise.all(
     rows.map(async (e) => {
       const count = (tier?: string) => {

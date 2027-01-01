@@ -7,7 +7,7 @@ import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { emailOrder } from "@/lib/email";
 import { notifyEventCity, notifyOrderCreated, notifyScheduleConfirmed } from "@/lib/whatsapp";
-import { EVENT_PAGES, eventTier } from "@/lib/event-offer";
+import { BONUS_NAME, EVENT_PAGES, eventTier } from "@/lib/event-offer";
 import type { FormState } from "./auth";
 
 const DEMO = { error: "Mode demo: pemesanan belum aktif." };
@@ -47,6 +47,16 @@ export async function registerEvent(_: FormState, formData: FormData): Promise<F
   await notifyScheduleConfirmed("event", id);
   revalidatePath("/event");
   return { message: "Anda terdaftar ✓" };
+}
+
+/** Mengaktifkan bonus paket event (SQL 170). Syaratnya diperiksa di database. */
+export async function claimEventBonus(_: FormState, formData: FormData): Promise<FormState> {
+  if (isDemoMode) return DEMO;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("claim_event_bonus", { p_bonus: String(formData.get("bonus")) });
+  if (error) return { error: error.message };
+  revalidatePath("/", "layout");
+  return { message: `${data === "pro" ? BONUS_NAME.pro : BONUS_NAME.plus} sudah aktif ✓` };
 }
 
 // ---------- Admin ----------
@@ -125,10 +135,18 @@ export async function adminSaveEvent(_: FormState, formData: FormData): Promise<
       guided_price: money(formData.get("guided_price")) || null,
       guided_capacity: Number(formData.get("guided_capacity")) || null,
     });
+    // Bonus dan bahan (SQL 170). Hanya dikirim bila diisi, atau bila acaranya memang sudah punya kolom itu.
+    const bonus = (k: string) => (["plus", "pro"].includes(String(formData.get(k))) ? String(formData.get(k)) : null);
+    const extra = { bonus_solo: bonus("bonus_solo"), bonus_guided: bonus("bonus_guided"), materials_url: link(formData.get("materials_url")) };
+    if (formData.get("bonus_ready") === "1" || Object.values(extra).some(Boolean)) {
+      const days = Number(formData.get("bonus_days"));
+      Object.assign(row, extra, { bonus_days: Number.isInteger(days) && days >= 0 && days <= 30 ? days : 7 });
+    }
   }
   const supabase = await createClient();
   const res = id ? await supabase.from("events").update(row).eq("id", id).select("id").single() : await supabase.from("events").insert(row).select("id").single();
   if (res.error?.code === "23505") return { error: "Jadwal kedua untuk halaman ini butuh SQL 170. Jalankan dulu di Supabase, lalu simpan lagi." };
+  if (res.error?.code === "PGRST204") return { error: "Bonus dan link bahan butuh SQL 170. Jalankan dulu di Supabase, lalu simpan lagi." };
   if (res.error) return { error: "Gagal menyimpan: " + res.error.message };
   revalidatePath("/admin/jadwal");
   revalidatePath("/event");
