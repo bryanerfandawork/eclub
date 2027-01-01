@@ -6,7 +6,7 @@ import { Check, Lock } from "lucide-react";
 import { Info } from "@/components/info";
 import { feedTumbu } from "@/app/actions/game";
 import { toast } from "@/components/toast";
-import { FOODS, FOOD_HREF, SNACKS, type Feed, type MealKey, type Meals } from "@/lib/avatar";
+import { FOODS, FOOD_HREF, SNACKS, sourceText, type Feed, type FoodSource, type MealKey, type Meals } from "@/lib/avatar";
 import { POINT_SNACK, type SnackState } from "@/lib/game";
 import { feedPraise } from "@/lib/praise";
 import { todayJakarta } from "@/lib/format";
@@ -17,7 +17,7 @@ type State = "kosong" | "siap" | "makan";
  * Menyuapi Teman Tumbuh (Ridha, 31 Des 2026, SQL 166). Laporan yang terisi menyiapkan makanan, member yang menyuapkannya.
  * kosong = buka isiannya, siap = ketuk untuk menyuapi, makan = sudah. Sisa dua hari terakhir ikut tombol "Suapi semua".
  */
-export function MealRow({ feed, meals, snacks, name, first, night, weekFilled }: { feed: Feed; meals: Meals; snacks: SnackState[] | null; name: string; first: string; night: boolean; weekFilled: number }) {
+export function MealRow({ feed, meals, sources, snacks, name, first, night, weekFilled }: { feed: Feed; meals: Meals; sources: FoodSource[]; snacks: SnackState[] | null; name: string; first: string; night: boolean; weekFilled: number }) {
   // Yang baru disuapkan, sebelum halaman selesai dimuat ulang.
   const [ate, setAte] = useState<string[]>([]);
   const [busy, start] = useTransition();
@@ -27,6 +27,15 @@ export function MealRow({ feed, meals, snacks, name, first, night, weekFilled }:
   const stateOf = (k: MealKey): State => (isEaten(k) ? "makan" : waiting.some((w) => w.day === today && w.kind === k) ? "siap" : "kosong");
   const fed = Math.min(4, [...FOODS, ...SNACKS].filter((f) => isEaten(f.key)).length);
   const older = waiting.filter((w) => w.day !== today).length;
+
+  // Asal makanan: yang menunggu dan yang sudah disuapkan hari ini, supaya jelas kenapa ada (Ridha, 1 Jan 2027).
+  const shown = [...FOODS, ...SNACKS].filter((f) => isEaten(f.key)).map((f) => ({ day: today, kind: f.key as MealKey })).concat(waiting);
+  const origins = shown.flatMap((w) => {
+    const from = sources.filter((s) => s.day === w.day && s.kind === w.kind);
+    if (!from.length) return [];
+    const f = [...FOODS, ...SNACKS].find((x) => x.key === w.kind)!;
+    return [{ id: `${w.day}|${w.kind}`, emoji: f.emoji, label: f.label, when: w.day === today ? "" : w.day === todayJakarta(-1) ? "kemarin" : "2 hari lalu", text: sourceText(from[0]), more: from.length - 1 }];
+  });
 
   const eat = (kind?: MealKey) =>
     start(async () => {
@@ -50,7 +59,7 @@ export function MealRow({ feed, meals, snacks, name, first, night, weekFilled }:
             <span className="mt-2 block">🍚 <b>Tugas</b>: rencana selesai, tugas selesai atau di-ACC, jualan, stok, dan produksi.</span>
             <span className="mt-1.5 block">🥗 <b>Kebiasaan</b>: kebiasaan, tantangan, dan ibadah di Ikhtiar Langit.</span>
             <span className="mt-1.5 block">🍎 <b>Syukur</b>: tulis sendiri satu hal yang kamu syukuri.</span>
-            <span className="mt-1.5 block">🥛 <b>Uang</b>: catat uang. Tidak ada uang hari ini? Pilih &quot;Tidak ada uang masuk atau keluar hari ini&quot;, tetap dihitung.</span>
+            <span className="mt-1.5 block">🥛 <b>Uang</b>: catat uangmu sendiri. Uang dari kasir atau tugas tercatat otomatis, jadi dihitung sebagai Tugas. Tidak ada uang hari ini? Pilih &quot;Tidak ada uang masuk atau keluar hari ini&quot;, tetap dihitung.</span>
             <span className="mt-2 block">Belum sempat menyuapi? Makanannya menunggu sampai 2 hari.</span>
           </Info>
         </span>
@@ -87,6 +96,18 @@ export function MealRow({ feed, meals, snacks, name, first, night, weekFilled }:
         </button>
       )}
       {older > 0 && <p className={`mt-1 text-center text-[11px] ${text}`}>Termasuk {older} makanan dari hari sebelumnya.</p>}
+      {origins.length > 0 && (
+        <div className={`mt-3 rounded-2xl px-3 py-2.5 text-xs ${night ? "bg-white/10 text-white/85" : "bg-white/70 text-heading/85"}`}>
+          <p className="font-bold">Asal makanannya</p>
+          <ul className="mt-1 space-y-1">
+            {origins.map((o) => (
+              <li key={o.id} className="break-words">
+                {o.emoji} <b>{o.label}</b>{o.when && ` (${o.when})`}: {o.text}{o.more > 0 && ` dan ${o.more} lainnya`}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {snacks && (
         <div className="mt-3">
           <p className={`mb-1.5 text-xs font-semibold ${text}`}>

@@ -459,7 +459,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
                 <span className="flex gap-2">
                   <CatatButton preset={{ wallet: w, book: view.key }} className="btn-primary py-2 text-sm">Catat</CatatButton>
                   <form action={markNoTx}>
-                    <button className="btn-ghost py-2 text-sm">Tidak ada uang hari ini</button>
+                    <button className="btn-ghost py-2 text-sm">{finToday.count ? "Tidak ada uang lain" : "Tidak ada uang hari ini"}</button>
                   </form>
                 </span>
               </section>

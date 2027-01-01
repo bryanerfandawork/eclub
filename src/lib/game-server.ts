@@ -7,7 +7,7 @@ import { getLimit, getSettings } from "./plans";
 import { getConsistency, getDream, getDreams } from "./data";
 import { growthOf, type Growth } from "./growth";
 import { todayJakarta } from "./format";
-import { SHOP_ITEMS, SNACKS, itemOf, parseAvatar, type AvatarConfig } from "./avatar";
+import { SHOP_ITEMS, SNACKS, itemOf, parseAvatar, type AvatarConfig, type FoodSource } from "./avatar";
 import { seasonOf, type SeasonInfo, type SeasonProgress } from "./season";
 import { POINT_FULL_DAY, POINT_FULL_DAY_OLD, POINT_REPORT, POINT_REPORT_OLD, levelOf, missionDone, missionsOf, morningGift, type GameState, type SnackState } from "./game";
 
@@ -282,6 +282,14 @@ export const getGrowth = cache(async (): Promise<Growth> => {
   const achieved = dreams.filter((d) => d.status === "achieved").length;
   return growthOf({ points: score, steps, fundPct, achieved });
 });
+
+/** Asal makanan Teman Tumbuh, hari ini dan 2 hari sebelumnya (SQL 168). Sebelum SQL: kosong, Taman tetap jalan. */
+export async function getFoodSources(): Promise<FoodSource[]> {
+  if (isDemoMode) return [{ day: todayJakarta(), kind: "rencana", src: "kerja_tugas", note: null, at: new Date().toISOString() }, { day: todayJakarta(), kind: "belajar", src: "belajar_kelas", note: null, at: null }];
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("tumbu_sources");
+  return (data ?? []) as FoodSource[];
+}
 
 export type MarketRow = { id: string; item: string; price: number; seller: string; mine: boolean; created_at: string };
 

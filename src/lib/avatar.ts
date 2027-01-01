@@ -222,6 +222,34 @@ export type MealKey = FoodKey | SnackKey;
 export type Meals = { today: MealKey[]; waiting: { day: string; kind: MealKey }[] };
 export const MEAL_DAYS = 2;
 
+/**
+ * Uang yang tercatat otomatis dari pekerjaan lain. Mulai 1 Jan 2027 tidak mengisi "Uang", karena kerjanya sudah mengisi "Tugas"
+ * (satu pekerjaan = satu makanan). WAJIB sama dengan daily_reports di SQL 168.
+ */
+export const AUTO_MONEY = ["kasir", "task", "stok"];
+export const AUTO_MONEY_FROM = "2027-01-01";
+export const ownMoney = (t: { tx_date: string; source?: string | null }) => t.tx_date < AUTO_MONEY_FROM || !AUTO_MONEY.includes(t.source ?? "manual");
+
+/** Asal satu makanan (SQL 168 tumbu_sources). */
+export type FoodSource = { day: string; kind: MealKey; src: string; note: string | null; at: string | null };
+const SRC: Record<string, string> = {
+  rencana: "Rencana", kebiasaan: "Kebiasaan", tantangan: "Tantangan", syukur: "Syukur yang kamu tulis", uang: "Catatan uang",
+  uang_rapi: "Uang hari lain, tabungan, atau saldo yang dirapikan", uang_nihil: "Ditandai tidak ada uang masuk atau keluar",
+  kerja: "Pekerjaan di Aktivitas", kerja_tugas: "Tugas selesai atau di-ACC", kerja_poin: "Poin tugas selesai", kerja_waktu: "Timer kerja", kerja_rapat: "Rapat ditutup",
+  kerja_acara: "Acara dibuat", kerja_pengingat: "Pengingat dibereskan", kerja_uang: "ACC laporan uang tim",
+  bisnis: "Kegiatan bisnis", bisnis_jual: "Jualan di kasir", bisnis_pesanan: "Pesanan diproses", bisnis_produksi: "Produksi selesai", bisnis_stok: "Stok diisi",
+  bisnis_produk: "Produk baru", bisnis_kabar: "Kabar toko", bisnis_gaji: "Gaji dibayar", bisnis_shift: "Mulai shift",
+  ibadah: "Ikhtiar Langit", ibadah_amalan: "Ikhtiar Langit", ibadah_amalanku: "Amalanku", ibadah_quran: "Baca Al-Qur'an",
+  belajar: "Belajar", belajar_kelas: "Pelajaran selesai", belajar_tes: "Tes selesai", belajar_roda: "Tes 8 Wheel", belajar_cv: "Isi CV",
+  mimpi: "Langkah mimpi", mimpi_langkah: "Langkah mimpi selesai", mimpi_dana: "Tabungan mimpi bertambah", mimpi_baru: "Mimpi baru",
+  cerita: "Diary dan cerita", cerita_diary: "Diary", cerita_momen: "Linimasa", cerita_balas: "Balasan di Linimasa", cerita_diskusi: "Ruang diskusi", cerita_komentar: "Komentar di diskusi",
+};
+/** "Kebiasaan: Sholat Subuh" atau "Jualan di kasir, 07.40". */
+export function sourceText(s: FoodSource): string {
+  const jam = s.at ? new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }).format(new Date(s.at)) : "";
+  return `${SRC[s.src] ?? "Kegiatanmu"}${s.note ? `: ${s.note}` : ""}${jam ? `, ${jam}` : ""}`;
+}
+
 /** Tombol makanan langsung ke isiannya (Ridha, 14 Des 2026); lihat FoodFocus. */
 export const FOOD_HREF: Record<FoodKey, string> = { rencana: "/today?isi=rencana", kebiasaan: "/today?isi=kebiasaan", syukur: "/kebiasaan?isi=syukur", uang: "/today?isi=uang" };
 

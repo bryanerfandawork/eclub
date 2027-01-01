@@ -1,3 +1,4 @@
+import { AUTO_MONEY } from "@/lib/avatar";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { todayJakarta } from "@/lib/format";
@@ -92,7 +93,7 @@ export async function GET(request: Request) {
       admin.from("habits").select("user_id").in("user_id", ids).eq("archived", false),
       admin.from("habit_logs").select("user_id").in("user_id", ids).eq("log_date", today),
       admin.from("workspaces").select("id, dream_id").in("owner_id", ids).not("dream_id", "is", null),
-      admin.from("fin_transactions").select("user_id").in("user_id", ids).eq("tx_date", today),
+      admin.from("fin_transactions").select("user_id").in("user_id", ids).eq("tx_date", today).not("source", "in", `(${AUTO_MONEY.join(",")})`),
       admin.from("fin_checks").select("user_id").in("user_id", ids).eq("check_date", today),
       admin.from("ws_tasks").select("id, title, assignee_id, workspaces!inner(archived, solo)").in("assignee_id", ids).eq("status", "open").eq("archived", false).gte("plan_date", todayJakarta(-7)).lte("plan_date", today).order("plan_date", { ascending: false }).limit(1000),
       admin.from("ws_task_reports").select("task_id, user_id").in("user_id", ids).eq("report_date", today),
