@@ -27,7 +27,7 @@ import { Toaster } from "./toast";
 import { Suspense } from "react";
 import { Logo } from "./logo";
 import { SetupProvider, StepBar, StepNext } from "./step-bar";
-import { liteMobileNav, liteSidebarNav, mobileNav, sidebarNav, simpleMobileNav, simpleSidebarNav } from "./nav-config";
+import { liteSidebarNav, mobileNav, sidebarNav, simpleMobileNav, simpleSidebarNav } from "./nav-config";
 import { signOut } from "@/app/actions/auth";
 import { AmalanReminderPopup } from "./amalan/reminder";
 import { WaGroupPopup } from "./wa-group";
@@ -41,6 +41,8 @@ import { MenuSheet, MenuStrip, MenuUsageTracker, openMenu } from "./menu-sheet";
 function isActive(pathname: string, href: string) {
   // Menu Aktivitas membuka Linimasa, tapi tetap menyala di semua halaman /tim.
   const base = href.split("#")[0] === "/tim/linimasa" ? "/tim" : href.split("#")[0];
+  // Ruang diskusi adalah tab di menu Aktivitas.
+  if (base === "/tim" && !href.includes("#") && pathname.startsWith("/komunitas")) return true;
   if (href.includes("#")) return false;
   return pathname === base || pathname.startsWith(base + "/");
 }
@@ -105,7 +107,7 @@ export function AppShell({
     : lite
       ? liteSidebarNav.map((g) => ({ ...g, items: g.items.filter((i) => !i.member || member) }))
       : sidebarNav.map((g) => ({ ...g, items: g.items.filter((i) => (!i.team || team) && (!i.ai || ai)) }));
-  const bottom = simple ? simpleMobileNav : lite ? liteMobileNav(member) : mobileNav;
+  const bottom = simple ? simpleMobileNav : mobileNav;
   // Member dari undangan tim: Laporan Harian tampil sebagai daftar kerja biasa dulu, tanpa penunjuk 5 langkah.
   const pathname = usePathname();
   const hideSteps = simple && pathname.startsWith("/today");

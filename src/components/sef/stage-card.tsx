@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { CheckCircle2, Circle } from "lucide-react";
+import { CheckCircle2, Circle, Lock } from "lucide-react";
 import { Info } from "@/components/info";
 import { PATH, PHASE_ROW, STAGE, phaseOf } from "@/lib/sef-path";
 import { getPlacement, getSefNow } from "@/lib/sef-path-server";
+import type { Placement } from "@/lib/placement";
+import type { SefStepKey } from "@/lib/sef";
 import { AdvanceButton } from "./advance-button";
 
 /** Urutan bertumbuh versi EClub, untuk isi tanda tanya. Ditulis sekali, dipakai di Taman dan Hari ini. */
@@ -19,15 +21,74 @@ export function StageOrder({ at }: { at?: string | null }) {
   );
 }
 
-/** Tahap saya di Taman: posisi sekarang, 2 atau 3 hal yang membuat naik, dan satu tahap sesudahnya. */
-export async function StageCard() {
+type StagePct = Partial<Record<SefStepKey, number | null>>;
+
+/** Semua tahap berurutan, dengan persen kelasnya. Gratis: terbuka sampai tahap sekarang, sisanya terbuka dengan Plus. */
+function Stages({ at, stepPct, full }: { at: Placement | null; stepPct: StagePct; full: boolean }) {
+  const here = at ? PATH.indexOf(at) : 0;
+  const openUpTo = full ? PATH.length - 1 : Math.max(1, here);
+  return (
+    <ol className="divide-y divide-line">
+      {PATH.map((p, i) => {
+        const pct = p === "spark" ? null : stepPct[p];
+        if (i > openUpTo)
+          return (
+            <li key={p}>
+              <Link href="/fitur-plus" className="flex min-h-12 items-center gap-3 py-2 text-sm">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-paper"><Lock className="h-4 w-4 text-muted" /></span>
+                <span className="min-w-0 flex-1 truncate text-muted">{STAGE[p].name}</span>
+                <span className="shrink-0 text-xs font-bold text-brand">Buka dengan Plus ›</span>
+              </Link>
+            </li>
+          );
+        return (
+          <li key={p}>
+            <Link href={p === "spark" ? "/my-life" : "/learn"} className="flex min-h-12 items-center gap-3 py-2 text-sm">
+              <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl text-lg ${p === at ? "bg-brand" : "bg-gold-soft"}`} aria-hidden>{STAGE[p].icon}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-heading"><b>{STAGE[p].name}</b> <span className="text-xs text-muted">{p === at ? "· Anda di sini" : STAGE[p].phase}</span></span>
+                {pct != null && <span className="mt-1 flex items-center gap-2 text-[11px] font-semibold text-muted"><span className="h-1.5 flex-1 overflow-hidden rounded-full bg-paper"><span className="block h-full rounded-full bg-gold" style={{ width: `${Math.max(pct, 2)}%` }} /></span>kelas {pct}%</span>}
+              </span>
+            </Link>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/**
+ * Tahap saya di Taman: posisi sekarang, 2 atau 3 hal yang membuat naik, dan satu tahap sesudahnya.
+ * Wilayah perjalanan yang dulu terpisah menjadi lipatan "Lihat semua tahap" di sini (Ridha, 1 Jan 2027: isinya sama).
+ */
+export async function StageCard({ face, stepPct, full }: { /** Teman Tumbuh kecil di tahap sekarang. */ face?: React.ReactNode; stepPct: StagePct; full: boolean }) {
   const [at, now] = await Promise.all([getPlacement(), getSefNow()]);
-  if (!at) return null;
+  const all = (
+    <details className="group mt-3 border-t border-line">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center text-sm font-semibold text-brand [&::-webkit-details-marker]:hidden">
+        <span className="group-open:hidden">Lihat semua tahap ({PATH.length})</span>
+        <span className="hidden group-open:inline">Tutup</span>
+      </summary>
+      <Stages at={at} stepPct={stepPct} full={full} />
+    </details>
+  );
+  if (!at)
+    return (
+      <section id="tahap" className="card scroll-mt-24 p-4 pb-1 lg:p-5 lg:pb-1">
+        <h2 className="text-lg font-bold text-heading">Tahap saya<Info title="Urutan bertumbuh">EClub memakai urutan bernama SEF: Survive, Sustain, Scale Up, lalu Spread Up. Semuanya berawal dari Spark.<StageOrder /></Info></h2>
+        <div className="mt-3 flex items-center gap-3">
+          {face}
+          <p className="min-w-0 flex-1 text-sm"><b className="block text-base text-heading">Anda sedang di tahap mana?</b>10 pertanyaan pilihan, sekitar 3 menit. Sesudah itu Anda tahu satu hal yang perlu dikerjakan lebih dulu.</p>
+        </div>
+        <Link href="/posisi" className="btn-primary mt-3 w-full">Cek Posisi, 3 menit</Link>
+        {all}
+      </section>
+    );
   const s = STAGE[at];
   const phase = PHASE_ROW.findIndex((p) => p.key === phaseOf(at));
   const next = now?.next ? STAGE[now.next] : null;
   return (
-    <section id="tahap" className="card scroll-mt-24 p-4 lg:p-5">
+    <section id="tahap" className="card scroll-mt-24 p-4 pb-0 lg:p-5 lg:pb-0">
       <h2 className="text-lg font-bold text-heading">Tahap saya<Info title="Urutan bertumbuh">EClub memakai urutan bernama SEF: Survive, Sustain, Scale Up, lalu Spread Up. Semuanya berawal dari Spark. Tidak perlu terburu-buru, cukup selesaikan tahap yang sekarang.<StageOrder at={at} /></Info></h2>
       <ol className="mt-3 flex items-start" aria-label="Urutan fase">
         {PHASE_ROW.map((p, i) => (
@@ -41,6 +102,7 @@ export async function StageCard() {
       <div className="mt-4 flex gap-3">
         <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gold-soft text-2xl">{s.icon}</span>
         <p className="min-w-0 flex-1 text-sm"><b className="block text-base text-heading">{s.name}</b>{s.plain}</p>
+        {face}
       </div>
       {now && (
         <>
@@ -64,6 +126,8 @@ export async function StageCard() {
           ) : null}
         </>
       )}
+      {all}
+      <Link href="/posisi" className="flex min-h-11 items-center justify-center border-t border-line text-xs font-semibold text-muted">Cek posisi lagi ›</Link>
     </section>
   );
 }

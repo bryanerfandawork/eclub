@@ -5,6 +5,18 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.102.0 - 2027-01-01
+- Hari ini khusus yang serius dan cepat. Ketuk Uang, Kebiasaan, Syukur, atau Tugas, isinya langsung muncul di tempat. Di bawahnya 7 tombol fitur pilihan Anda dan Menu.
+- Angka di 4 tombol itu sekarang sama persis dengan makanan Teman Tumbuh di Taman.
+- Mimpi di Hari ini menjadi kecil dan berfoto, dengan tombol Kerjakan dan Sisihkan. Tekan Semua mimpi untuk membuka semuanya. Tombol cepat di mimpi lain tidak mengganti mimpi utama.
+- Sekarang ngapain? cukup satu baris, tekan untuk membuka tombolnya.
+- Ikhtiar Langit pindah ke Hari ini, satu kartu dengan Amalanku dan Al-Qur'an.
+- Taman khusus yang seru: Teman Tumbuh, mimpi bergambar besar, Tahap saya, misi dan poin, lencana, dan musim. Peta Mimpi menjadi deretan titik di bawah gambarnya, Wilayah perjalanan menjadi satu dengan Tahap saya.
+- Ruang diskusi, kilas balik, dan acara terdekat pindah ke Aktivitas. Ajak teman dan komisi pindah ke Profil.
+- Tombol bawah sekarang sama untuk semua paket: Taman, Aktivitas, Hari ini, Belajar, Profil.
+- Gratis: 1 mimpi dengan tampilan yang sama. Plus dan Pro AI: mimpi tanpa batas dan semua tahap terbuka.
+- Tidak ada SQL baru.
+
 ## 0.101.0 - 2027-01-01
 - Mimpi tampil sebagai gambar di paling atas Hari ini. Pilih dari 12 gambar bergerak atau pakai foto sendiri. Awalnya redup, lalu makin terang setiap Anda melangkah atau menabung.
 - Kartu Sekarang ngapain? menunjukkan satu hal yang paling penting saat ini, lengkap dengan alasannya.

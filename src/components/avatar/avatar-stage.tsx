@@ -129,7 +129,7 @@ export function AvatarStage({ a, mood, line, feed, streak, weekFilled, sky, game
         </>
         )}
         {game && !game.quiet && (
-          <Link href="/today#misi" className={`mt-2 flex items-center justify-between rounded-2xl px-3 py-2 text-xs font-semibold ${night ? "bg-white/10 hover:bg-white/20" : "bg-white/70 hover:bg-white"}`}>
+          <Link href="/dashboard#misi" className={`mt-2 flex items-center justify-between rounded-2xl px-3 py-2 text-xs font-semibold ${night ? "bg-white/10 hover:bg-white/20" : "bg-white/70 hover:bg-white"}`}>
             <span>🎯 Misi hari ini {game.missionsDone}/3 {game.missionsDone === 3 ? "· peti hadiah siap!" : ""}</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>

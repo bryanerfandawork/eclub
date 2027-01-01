@@ -6,7 +6,7 @@ import { progressOf, scheduled, type Challenge } from "@/lib/challenge";
 import { openFocus } from "./focus-mode";
 
 /** Satu-satunya kartu Tantangan di Hari ini & Taman. Ada yang berjalan = ringkasan + buka Mode Fokus. Belum ada = ajakan satu baris. */
-export function ChallengeCard({ items, day, row = false }: { items: Challenge[]; day: string; /** Satu baris di kartu Rutinitas (Hari ini), hanya saat belum ada yang berjalan. */ row?: boolean }) {
+export function ChallengeCard({ items, day, row = false }: { items: Challenge[]; day: string; /** Satu baris di kartu Kebiasaan (Hari ini), hanya saat belum ada yang berjalan. */ row?: boolean }) {
   const live = items.filter((c) => c.status === "active" || c.status === "done");
   if (!live.length && row)
     return (

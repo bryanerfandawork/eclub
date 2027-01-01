@@ -168,7 +168,7 @@ function DreamDetailsForm({ t, action, state, back }: { t: DreamTemplate | null;
         <div className="rounded-2xl border border-line bg-paper/60 p-4">
           <p className="label mb-0">Langkah kecil pertama</p>
           <p className="mb-3 text-xs leading-relaxed text-muted">
-            Inilah <b>rencana aksi</b> Anda: hal kecil yang bisa dikerjakan minggu ini. Langkah ini otomatis muncul di Peta Mimpi dan bisa dijadikan rencana di Hari ini. Hapus atau ganti sesuka Anda.
+            Inilah <b>rencana aksi</b> Anda: hal kecil yang bisa dikerjakan minggu ini. Langkah ini otomatis muncul di Taman dan bisa dijadikan rencana di Hari ini. Hapus atau ganti sesuka Anda.
           </p>
           <div className="space-y-2">
             {steps.map((v, i) => (
@@ -246,7 +246,7 @@ function DreamDetailsForm({ t, action, state, back }: { t: DreamTemplate | null;
           <div className="mt-5 flex gap-3 rounded-xl bg-white/8 p-4">
             <Lightbulb className="h-5 w-5 shrink-0 text-gold" />
             <p className="text-xs leading-relaxed text-white/80">
-              Setelah disimpan, mimpi ini jadi <b>Peta Mimpi</b> di Taman Tumbuh. Langkah kecilnya bisa dijadikan rencana di <b>Hari ini</b>, dan tabungannya bisa ditandai di <b>Keuangan</b>.
+              Setelah disimpan, mimpi ini tampil bergambar di <b>Taman</b>. Langkah kecilnya bisa dijadikan rencana di <b>Hari ini</b>, dan tabungannya bisa ditandai di <b>Keuangan</b>.
             </p>
           </div>
         </div>

@@ -3,10 +3,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
-/** Tab atas menu Aktivitas: Linimasa (momen teman, ala Path) + Kelola (aktivitas & tim). */
-export function AktivitasTabs({ active, badge = 0 }: { active: "linimasa" | "kelola"; badge?: number }) {
+type Key = "linimasa" | "kelola" | "diskusi";
+const HREF: Record<Key, string> = { linimasa: "/tim/linimasa", kelola: "/tim", diskusi: "/komunitas" };
+const ORDER: Key[] = ["linimasa", "kelola", "diskusi"];
+
+/** Tab atas menu Aktivitas: Linimasa (momen teman), Kelola (aktivitas, tim, acara), Diskusi (ruang member, pindahan dari Taman 1 Jan 2027). */
+export function AktivitasTabs({ active, badge = 0 }: { active: Key; badge?: number }) {
   const router = useRouter();
-  // Geser jari ke kiri = Kelola aktivitas; geser ke kanan = kembali ke Linimasa.
+  // Geser jari ke kiri = tab berikutnya; geser ke kanan = tab sebelumnya.
   useEffect(() => {
     let x0 = 0, y0 = 0, skip = true;
     const down = (e: TouchEvent) => {
@@ -26,18 +30,18 @@ export function AktivitasTabs({ active, badge = 0 }: { active: "linimasa" | "kel
       const t = e.changedTouches[0];
       const dx = t.clientX - x0, dy = t.clientY - y0;
       if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
-      if (dx < 0 && active === "linimasa") router.push("/tim");
-      else if (dx > 0 && active === "kelola") router.push("/tim/linimasa");
+      const to = ORDER[ORDER.indexOf(active) + (dx < 0 ? 1 : -1)];
+      if (to) router.push(HREF[to]);
     };
     document.addEventListener("touchstart", down, { passive: true });
     document.addEventListener("touchend", up, { passive: true });
     return () => { document.removeEventListener("touchstart", down); document.removeEventListener("touchend", up); };
   }, [active, router]);
-  const tab = (href: string, key: "linimasa" | "kelola", label: string, n = 0) => (
+  const tab = (key: Key, label: string, n = 0) => (
     <Link
-      href={href}
+      href={HREF[key]}
       aria-current={active === key ? "page" : undefined}
-      className={`relative flex-1 rounded-xl px-4 py-2 text-center text-sm font-bold transition ${active === key ? "bg-brand text-white shadow-sm" : "text-muted hover:text-heading"}`}
+      className={`relative flex-1 rounded-xl px-2 py-2 text-center text-sm font-bold transition ${active === key ? "bg-brand text-white shadow-sm" : "text-muted hover:text-heading"}`}
     >
       {label}
       {n > 0 && <span className="ml-1.5 rounded-full bg-gold px-1.5 text-[11px] text-heading">{n}</span>}
@@ -45,8 +49,9 @@ export function AktivitasTabs({ active, badge = 0 }: { active: "linimasa" | "kel
   );
   return (
     <div className="mb-5 flex gap-1 rounded-2xl border border-line bg-white p-1">
-      {tab("/tim/linimasa", "linimasa", "Linimasa", badge)}
-      {tab("/tim", "kelola", "Kelola aktivitas")}
+      {tab("linimasa", "Linimasa", badge)}
+      {tab("kelola", "Kelola")}
+      {tab("diskusi", "Diskusi")}
     </div>
   );
 }

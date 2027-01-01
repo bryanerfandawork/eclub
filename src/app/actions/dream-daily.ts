@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { isMoment } from "@/lib/dream-daily";
-import { canDreamDaily, getDreamFocus } from "@/lib/dream-daily-server";
+import { canDreamDaily, getDreamFocus, getMainDream } from "@/lib/dream-daily-server";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "./auth";
@@ -46,7 +46,8 @@ export async function startStep(_: FormState, f: FormData): Promise<FormState> {
   const r = await addDaily(undefined, form({ title, dream_id: dream, step_id: step, ...(part ? { part: "1" } : {}) }));
   if (r?.error) return r;
   const moment = f.get("moment");
-  if (isMoment(moment)) {
+  // Tombol cepat ada di semua mimpi. Hanya mimpi utama yang menyimpan pilihan waktu, supaya mimpi utama tidak berganti diam-diam.
+  if (isMoment(moment) && (await getMainDream())?.id === dream) {
     const { focus } = await getDreamFocus();
     if (focus?.moment !== moment) await db.from("dream_focus").upsert({ dream_id: dream, moment, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
   }
@@ -63,8 +64,8 @@ export async function setAside(_: FormState, f: FormData): Promise<FormState> {
   if (!amount) return { error: "Pilih atau tulis nominalnya dulu." };
   const r = await saveTx(undefined, form({ kind: "transfer", category: "tabung", amount: String(amount), dream_id: dream, pocket_id: pocket, to_pocket_id: pocket }));
   if (r?.error) return r;
-  // Nominal yang dipilih menjadi kebiasaan: besok langsung ditawarkan lagi.
-  if (f.get("remember") === "1") {
+  // Nominal yang dipilih menjadi kebiasaan: besok langsung ditawarkan lagi. Hanya untuk mimpi utama, supaya mimpi utama tidak berganti diam-diam.
+  if (f.get("remember") === "1" && (await getMainDream())?.id === dream) {
     const db = await createClient();
     await db.from("dream_focus").upsert({ dream_id: dream, amount, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
   }

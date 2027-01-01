@@ -111,7 +111,7 @@ export default async function FiturPlusPage() {
         ["🤸", "Gerakan spesial avatar", "Salto, joget, dan terbang untuk Teman Tumbuh, selain lompat, putar, dan goyang yang gratis.", "/dashboard"],
         ["🪙", "Tukar Koleksi & kirim hadiah", "Tawarkan dan tukar barang koleksi dengan member lain memakai poin (pemilik menerima 90%), dan hadiahkan barang ke teman lewat username. Poin hanya untuk main, tidak bisa diuangkan.", "/avatar/tukar"],
         ["🌾", "Jalur emas Musim", "Setiap 3 bulan, capai target musim dan ambil hadiah tambahan +150 poin.", "/dashboard#musim"],
-        ["🗺️", "Peta Perjalanan penuh", "Seluruh wilayah Peta Perjalanan terbuka untuk Teman Tumbuh Anda.", "/dashboard"],
+        ["🗺️", "Semua tahap terbuka", "Seluruh tahap perjalanan di kartu Tahap saya terbuka untuk Teman Tumbuh Anda.", "/dashboard#tahap"],
         ["☁️", "Backup otomatis ke Google Drive", "Semua data tersimpan sendiri sebagai Excel rapi di Drive Anda setiap hari, minggu, atau bulan, saat Anda tidur. Catatan lama tidak pernah dihapus selama berlangganan. Gratis: backup manual kapan saja.", "/backup#otomatis"],
         ["🌤️", "Jam Panduan hari sesuai Anda", "Masuk kerja siang atau shift malam? Atur sendiri kapan pagi, kerja fokus, urusan tim, dan malam dimulai. Gratis: Sekarang ngapain?, 4 bagian hari, dan memilih hal penting.", "/panduan-hari"],
         ["🍅", "Pomodoro 50/10 & semua musik", "Fokus 50 menit lalu istirahat 10, ditemani lofi, up-beat, ombak, atau hutan. Berlaku juga untuk tim Anda saat shift. Gratis: 25/5 dengan suara hujan.", "/fokus"],

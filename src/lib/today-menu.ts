@@ -57,7 +57,8 @@ const ALL: [icon: string, label: string, href: string, views: View[]][] = [
 /** Susunan awal, sama seperti sebelum v0.68.0. Al-Qur'an hanya untuk yang memakainya. */
 const START: Record<View, string[]> = {
   full: ["/bisnis", "/keuangan", "/tim", "/goals", "/profile/cv", "/tim/acara", "/evaluasi#mingguan"],
-  lite: ["/goals", "/keuangan", "/posisi", "/learn", "/journey", "/dashboard", "/fitur-plus"],
+  // Taman dan Belajar sudah ada di tombol bawah (1 Jan 2027), jadi tidak diulang di sini.
+  lite: ["/goals", "/keuangan", "/posisi", "/tantangan", "/journey", "/diary", "/fitur-plus"],
   simple: ["/tim", "/tim/acara", "/journey", "/dashboard", "/learn", "/profile", "/tantangan"],
 };
 
