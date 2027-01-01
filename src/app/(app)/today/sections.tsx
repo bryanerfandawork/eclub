@@ -93,6 +93,10 @@ import { ProTeaser } from "@/components/ai/pro-teaser";
 import { isLite } from "@/lib/lite";
 import { getMe } from "@/lib/me";
 import { menuFor } from "@/lib/today-menu";
+import { cardsFor } from "@/lib/today-cards";
+import { DayList } from "@/components/today/day-list";
+import type { GuideItem } from "@/lib/day-guide";
+import type { PlanItem } from "@/lib/feed-plan";
 import { cache, Suspense } from "react";
 import { Part } from "@/components/part";
 import type { HabitLite } from "@/lib/status-suggest";
@@ -223,7 +227,7 @@ export async function Notices() {
   );
 }
 
-/** Semua yang butuh tindakan (ACC, tugas tim, tagihan, pesanan, pengumuman) jadi satu lipatan. */
+/** Semua yang butuh tindakan (ACC, tugas tim, tagihan, pesanan, pengumuman) jadi satu lipatan, di bagian bawah kartu "Sekarang ngapain?". */
 export async function Attention() {
   const today = todayJakarta();
   const tomorrow = todayJakarta(1);
@@ -272,7 +276,8 @@ export async function Attention() {
   const urgent = pendingMoney.length + accQueue.length + lateQueue.length + unQueue.length + alerts.length > 0 || toCollect.length > 0 || dueSoon.list.some((d) => d.due <= today) || remindSoon.some((r) => r.due_date <= today);
   if (!attention) return null;
   return (
-        <details className={`group rounded-2xl border px-4 py-3 ${urgent ? "border-danger/30 bg-danger/5" : "border-gold/50 bg-gold-soft/40"}`}>
+        <div className="rounded-b-2xl bg-card text-ink">
+        <details className={`group rounded-b-2xl px-4 py-3 ${urgent ? "bg-danger/5" : "bg-gold-soft/40"}`}>
           <summary className="flex cursor-pointer list-none items-center gap-3 text-sm font-bold text-heading">
             <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-white ${urgent ? "bg-danger" : "bg-brand"}`}>{attention}</span>
             <span className="min-w-0 flex-1">{attention} hal butuh perhatianmu</span>
@@ -386,6 +391,7 @@ export async function Attention() {
 
           </div>
         </details>
+        </div>
   );
 }
 
@@ -851,24 +857,45 @@ export async function Ikhtiar() {
   );
 }
 
+/** Kartu geser: daftar, susunan, dan boleh diatur atau tidak. Daftarnya di lib/today-cards.ts. */
+export const getCards = cache(async () => {
+  const [{ lite, simple, team, plus }, me] = await Promise.all([getBase(), isDemoMode ? null : getMe()]);
+  const edit = plus && !lite;
+  return { edit, ...cardsFor({ lite, simple, quran: false, ai: aiConfigured(), member: team.workspaces + team.invites > 0, edit }, me?.user?.today_cards) };
+});
+
+/** Daftar kebiasaan, tugas, dan syukur hari ini, dengan centang yang sama dengan 4 tombol. */
+export async function TodayList() {
+  const [plan, comeback, entry] = await Promise.all([getFeedPlan(), isComeback(), getSyukurToday()]);
+  const row = (kind: "kebiasaan" | "tugas", late = false) => (i: PlanItem): GuideItem => ({ id: i.id, kind, part: "pagi", title: i.title, note: i.note, href: i.href, done: i.done, tick: i.tick, late });
+  const { kebiasaan: k, rencana: r } = plan;
+  return (
+    <DayList
+      groups={[
+        { key: "kebiasaan", items: k.items.map(row("kebiasaan")), done: k.done, total: k.total },
+        { key: "tugas", items: [...(comeback ? [] : r.late.map(row("tugas", true))), ...r.items.map(row("tugas"))], done: r.done, total: r.total },
+        { key: "syukur", items: (entry?.items ?? []).filter((x) => x?.trim()).map((title, i) => ({ id: `syukur-${i}`, kind: "syukur", part: "malam", title, href: "#isi-syukur", done: true })), done: plan.syukur.done, total: plan.syukur.total },
+      ]}
+    />
+  );
+}
+
 /** Tombol fitur: 7 pilihan member + Menu. Daftarnya di lib/today-menu.ts. */
 export async function Services() {
   const [{ lite, simple, team }, withQuran, me] = await Promise.all([getBase(), quranIcon(), isDemoMode ? null : getMe()]);
   return <ServiceGrid {...menuFor({ lite, simple, quran: !!withQuran, ai: aiConfigured(), member: team.workspaces + team.invites > 0 }, me?.user?.today_menu)} />;
 }
 
-export async function Money() {
-  const [finToday, fin, plan] = await Promise.all([getFinToday(), topReady().then(() => getFinNow()), getFeedPlan().catch(() => null)]);
-  // Tagihan yang jatuh tempo hari ini ikut dihitung di tombolnya, jadi harus terlihat di sini juga.
-  const bills = plan?.uang.items.filter((i) => i.id !== "catat") ?? [];
+/** Kartu geser Keuangan: saldo dan jalan pintas. Laporan uang hari ini ada di tombol Uang, jadi tidak diulang di sini. */
+export async function MoneyCard() {
+  const fin = await topReady().then(() => getFinNow());
   return (
-        <section id="keuangan" className={`card scroll-mt-24 p-4 ${finToday.reported ? "" : "border-gold/50"}`}>
-          <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-1.5 text-sm font-bold text-heading">
-              <WalletIcon className="h-4 w-4 text-success" /> Keuangan
-            </h2>
-            <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${finToday.reported ? "bg-success/10 text-success" : "bg-gold-soft text-brand"}`}>{finToday.reported ? "✓ Sudah lapor" : "Belum lapor"}</span>
-          </div>
+        <section className="card p-4" aria-label="Keuangan">
+          <Link href="/keuangan" className="flex min-h-9 items-center gap-2">
+            <span className="text-xl" aria-hidden>💰</span>
+            <b className="min-w-0 flex-1 text-heading">Keuangan</b>
+            <span className="text-xs font-bold text-brand">Buka ›</span>
+          </Link>
           <div className="mt-2 flex gap-2 text-xs">
             {(["personal", "business"] as const).map((w) => (
               <Link key={w} href={w === "business" ? "/keuangan?w=business" : "/keuangan"} className="min-w-0 flex-1 rounded-xl bg-paper px-3 py-2 hover:bg-gold-soft/50">
@@ -891,6 +918,27 @@ export async function Money() {
               </div>
             );
           })()}
+          <div className="mt-3 flex gap-2">
+            <CatatButton className="btn-primary flex-1 py-2 text-sm">+ Catat</CatatButton>
+            <Link href="/keuangan/tagihan" className="btn-ghost flex-1 py-2 text-sm">Tagihan</Link>
+          </div>
+        </section>
+  );
+}
+
+/** Isi tombol Uang: sudah dicatat atau belum, dan tagihan yang jatuh tempo hari ini. */
+export async function Money() {
+  const [finToday, plan] = await Promise.all([getFinToday(), getFeedPlan().catch(() => null)]);
+  // Tagihan yang jatuh tempo hari ini ikut dihitung di tombolnya, jadi harus terlihat di sini juga.
+  const bills = plan?.uang.items.filter((i) => i.id !== "catat") ?? [];
+  return (
+        <section id="keuangan" className={`card scroll-mt-24 p-4 ${finToday.reported ? "" : "border-gold/50"}`}>
+          <div className="flex items-center justify-between">
+            <h2 className="flex items-center gap-1.5 text-sm font-bold text-heading">
+              <WalletIcon className="h-4 w-4 text-success" /> Uang hari ini
+            </h2>
+            <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${finToday.reported ? "bg-success/10 text-success" : "bg-gold-soft text-brand"}`}>{finToday.reported ? "✓ Sudah lapor" : "Belum lapor"}</span>
+          </div>
           {finToday.count > 0 && (
             <p className="mt-2 text-xs text-muted">
               Hari ini masuk <b className="text-success">{rupiah(finToday.in)}</b> · keluar <b className="text-heading">{rupiah(finToday.out)}</b>
@@ -952,7 +1000,7 @@ export async function Game() {
 /** Tawaran, kelas, komunitas. Paling bawah supaya tidak mengganggu yang dikerjakan. */
 export async function Offers({ welcome }: { welcome: boolean }) {
   await topReady();
-  const [{ acc, lite, simple, admin }, trial, settings, lesson, bizOwner, shopExists, waAllowed] = await Promise.all([getBase(), getTrial(), getSettings(), getNextLesson(), isBusinessOwner(), hasShop(), canUseWaAssistant()]);
+  const [{ acc, lite, simple, admin }, trial, settings, lesson, bizOwner, shopExists, waAllowed, cards] = await Promise.all([getBase(), getTrial(), getSettings(), getNextLesson(), isBusinessOwner(), hasShop(), canUseWaAssistant(), getCards()]);
   const coupon = couponInfo(settings);
   // Paling banyak satu ajakan di bagian bawah, supaya tidak seperti papan iklan.
   const offer = trial.state === "eligible" || trial.state === "active" || trial.state === "used" ? "trial" : lite ? "plus" : simple ? null : bizOwner && !shopExists ? "bisnis" : aiConfigured() && acc.tier !== "pro" && !admin ? "pro" : "wa";
@@ -970,7 +1018,8 @@ export async function Offers({ welcome }: { welcome: boolean }) {
           <ArrowRight className="h-5 w-5 shrink-0 text-brand" />
         </Link>
       )}
-      {lesson && !simple && (
+      {/* Sudah ada di kartu geser Belajar = tidak diulang. */}
+      {lesson && !simple && !cards.picked.includes("/learn") && (
         <Link href={`/learn/${lesson.slug}/${lesson.lessonId}`} className="flex items-center gap-2 rounded-xl px-1 text-sm hover:underline">
           <span>🎓</span>
           <span className="min-w-0 flex-1 truncate text-muted">

@@ -69,7 +69,7 @@ export function menuFor(v: TodayMenuView, saved: unknown): { all: TodayMenuItem[
   const known = new Set(all.map((i) => i.href));
   const start = [...START[view]];
   if (v.quran) {
-    start.splice(start.indexOf(view === "full" ? "/evaluasi#mingguan" : view === "lite" ? "/dashboard" : "/tantangan"), 1);
+    start.splice(start.indexOf(view === "full" ? "/evaluasi#mingguan" : view === "lite" ? "/journey" : "/tantangan"), 1);
     start.splice(view === "simple" ? 1 : 3, 0, "/amalan?tab=quran");
   }
   const mine = Array.isArray(saved) ? saved.filter((x): x is string => typeof x === "string" && known.has(x)) : [];

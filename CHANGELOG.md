@@ -5,6 +5,15 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.103.0 - 2027-01-01
+- Hari ini punya kartu yang bisa digeser: angka pekan ini, keuangan, aktivitas, ikhtiar, bisnis, dan hasil tes. Masing-masing singkat, dengan tombol cepatnya.
+- Plus dan Pro AI: pilih sendiri kartunya dari semua fitur, sampai 10, lalu urutkan. Gratis: kartu dasar dengan susunan tetap.
+- Daftar kebiasaan, tugas, dan syukur hari ini langsung terlihat, tinggal ketuk untuk mencentang.
+- Sekarang ngapain? dan hal yang butuh perhatian menjadi satu kartu: satu hal terpenting di atas, sisanya di bawahnya.
+- Pengingat cerdas (Pro AI) pindah ke bagian atas Hari ini.
+- Rekap singkat obrolan member tampil di Taman. Ruang diskusi lengkap tetap di Aktivitas.
+- Tidak ada SQL baru.
+
 ## 0.102.0 - 2027-01-01
 - Hari ini khusus yang serius dan cepat. Ketuk Uang, Kebiasaan, Syukur, atau Tugas, isinya langsung muncul di tempat. Di bawahnya 7 tombol fitur pilihan Anda dan Menu.
 - Angka di 4 tombol itu sekarang sama persis dengan makanan Teman Tumbuh di Taman.

@@ -13,8 +13,8 @@ import { getFinNow } from "@/lib/finance-server";
 import { getAccWaiting, getMyShift } from "@/lib/shift-server";
 import { getSub } from "@/lib/sub-server";
 import { getMyRunning } from "@/lib/worktime-server";
-import { Attention, Birthday, Challenges, Comeback, Dates, DayEnd, Face, FreshChallenge, Game, Gratitude, Ikhtiar, Money, Notices, Offers, Routine, Services, Streak, Tasks, Tools, getBase, getDayState, getStatusHabits, topReady } from "./sections";
-import { NowLine } from "@/components/day/now-section";
+import { Attention, Birthday, Challenges, Comeback, Dates, DayEnd, Face, FreshChallenge, Game, Gratitude, Ikhtiar, Money, Notices, Offers, Routine, Services, Streak, Tasks, Tools, MoneyCard, TodayList, getBase, getCards, getDayState, getStatusHabits, topReady } from "./sections";
+import { NowTop } from "@/components/day/now-section";
 import { DreamTop, Week } from "./week";
 
 export const metadata = { title: "Hari ini" };
@@ -25,16 +25,16 @@ export const metadata = { title: "Hari ini" };
  * (timer, shift, ACC kasir). Bagian baru: tulis di sections.tsx lalu pasang dengan <Part>. JANGAN menambah await di sini.
  *
  * Hari ini = serius dan cepat (pembagian tombol bawah, Ridha 1 Jan 2027). Urutannya:
- * salam → 4 tombol (uang, kebiasaan, syukur, tugas; ditekan isinya muncul) → 8 ikon → mimpi kecil → Sekarang ngapain (satu baris) → butuh perhatian → Ikhtiar Langit → acara dekat → arah → satu ajakan.
- * JANGAN menaruh di sini: mimpi lengkap, tahap, misi, lencana (Taman); teman, kilas balik, ruang diskusi (Aktivitas); ajak teman dan komisi (Profil).
- * Fitur harian baru: masuk ke isi salah satu dari 4 tombol, JANGAN kartu baru.
+ * salam → pengingat perpanjangan → pengingat cerdas → kartu geser (kartu pertama: kabar + 4 tombol harian, ditekan isinya muncul; kartu lain: rekap singkat tiap fitur) → 8 ikon → mimpi kecil → Sekarang ngapain + butuh perhatian (satu kartu) → daftar kebiasaan, tugas, syukur → Ikhtiar Langit → acara dekat → arah → satu ajakan.
+ * JANGAN menaruh di sini: mimpi lengkap, tahap, misi, lencana (Taman); teman dan kilas balik (Aktivitas); ajak teman dan komisi (Profil).
+ * Fitur baru: beri rekap singkat di kartu geser (lib/today-cards.ts), JANGAN menambah kartu tetap di halaman ini.
  */
 export default async function TodayPage({ searchParams }: { searchParams: Promise<{ selesai?: string; trial?: string; /** Tantangan yang baru dibuat. */ tantangan?: string }> }) {
   // Dimulai lebih dulu, dibaca 4 tombol dan kotak kabar belakangan.
   const day = getDayState().catch(() => null);
   const habits = getStatusHabits().catch(() => []);
   const money = topReady().then(() => getFinNow()).then(({ pockets, books }) => ({ pockets, books }), () => ({ pockets: [], books: [] }));
-  const [sp, { acc, admin, simple, firstName }, sub, running, myShift, accWait] = await Promise.all([searchParams, getBase(), getSub(), getMyRunning(), getMyShift(), getAccWaiting()]);
+  const [sp, { acc, admin, simple, firstName }, sub, running, myShift, accWait, cards] = await Promise.all([searchParams, getBase(), getSub(), getMyRunning(), getMyShift(), getAccWaiting(), getCards()]);
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
@@ -72,6 +72,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
 
       {/* Langganan tinggal 7 hari atau baru berakhir: satu baris dengan tombolnya. */}
       <SubReminder sub={sub} />
+      {/* Pengingat cerdas Pro AI: dibuat sekali sehari, dimuat belakangan supaya halaman tetap cepat. */}
+      {aiConfigured() && (acc.tier === "pro" || admin) && !simple && <SmartNudge />}
 
       <Part quiet><Comeback /></Part>
       {simple ? (
@@ -79,6 +81,14 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       ) : (
         <DayTiles
           day={day}
+          deck={{
+            ...cards,
+            // Dihitung ulang setiap halaman dimuat: kartu yang sudah terbuka ikut mengambil isi terbaru.
+            stamp: new Date().getTime(),
+            rich: {
+              "/keuangan": cards.picked.includes("/keuangan") && <Part wait={<Wait h="h-44" />}><MoneyCard /></Part>,
+            },
+          }}
           start={sp.tantangan ? "kebiasaan" : null}
           panels={{
             uang: <Part wait={<Wait h="h-40" />}><Money /></Part>,
@@ -93,16 +103,16 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       {sp.tantangan && <Part quiet><FreshChallenge id={sp.tantangan} /></Part>}
       <Part wait={<Wait h="h-44" />}><Services /></Part>
       <Part quiet wait={!simple && <Wait h="h-40" />}><DreamTop /></Part>
-      <Part quiet wait={<Wait h="h-14" />}><NowLine /></Part>
-      <Part wait={<Wait h="h-14" />}><Attention /></Part>
+      <section className="rounded-2xl bg-brand shadow-soft" aria-label="Sekarang ngapain dan yang butuh perhatian">
+        <Part quiet wait={<div className="h-44" aria-hidden />}><NowTop /></Part>
+        <Part><Attention /></Part>
+      </section>
+      {!simple && <Part wait={<Wait h="h-72" />}><TodayList /></Part>}
       <Part wait={<Wait h="h-14" />}><Ikhtiar /></Part>
       {simple && <Part><Challenges /></Part>}
       <Part><Dates /></Part>
       <Part><Notices /></Part>
       <Part quiet><Birthday /></Part>
-
-      {/* Pengingat cerdas Pro AI: dibuat sekali sehari, dimuat belakangan supaya halaman tetap cepat. */}
-      {aiConfigured() && (acc.tier === "pro" || admin) && !simple && <SmartNudge />}
 
       <Part wait={!simple && <Wait h="h-28" />}><Week /></Part>
       {!simple && <Part quiet><DayEnd /></Part>}

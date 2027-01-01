@@ -41,6 +41,7 @@ export const ALL_IN_ONE: AioGroup[] = [
     replaces: "To-do list, habit tracker, diary & aplikasi jurnal gambar",
     items: [
       { name: "Sekarang ngapain? Cukup satu hal terpenting saat ini" },
+      { name: "Kartu geser: rekap pekan ini, keuangan & hasil tes" },
       { name: "Jam Panduan hari sesuai jadwal Anda", feature: "day_guide" },
       { name: "AI memilih 1 sampai 3 hal terpenting hari ini", tier: "Pro AI", ai: true },
       { name: "Pomodoro 25/5 dengan suara hujan" },

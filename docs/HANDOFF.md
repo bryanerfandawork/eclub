@@ -1136,9 +1136,18 @@ Masalahnya: fitur Mimpi jarang dibuka karena terpisah dari kegiatan harian. Jadi
 
 ## Pembagian tombol bawah (1 Jan 2027, v0.102.0, tanpa SQL, Ridha)
 - **Aturannya:** Hari ini = serius dan cepat. Taman = seru dan santai. Aktivitas = teman, acara, tugas tim, ruang diskusi. Belajar = kelas dan event. Profil = pengaturan, paket, ajak teman dan komisi. Satu hal hanya punya satu rumah; tempat lain cukup menautkan.
-- **Hari ini:** `components/today/day-tiles.tsx` = 4 tombol, isinya (`data-panel`) selalu ada di halaman tetapi `hidden`. `HashOpen` dan `FoodFocus` membuka tombolnya lewat `openPanelOf()` (kejadian `eclub:panel`), jadi `/today#rencana-<id>`, `#kebiasaan`, `#keuangan`, `#isi-syukur`, dan `?isi=` tetap jalan. Fitur harian baru masuk ke salah satu tombol, bukan kartu baru.
+- **Hari ini:** `components/today/day-tiles.tsx` = 4 tombol, isinya (`data-panel`) selalu ada di halaman tetapi `hidden`. `HashOpen` dan `FoodFocus` membuka tombolnya lewat `openPanelOf()` (kejadian `eclub:panel`), jadi `/today#rencana-<id>`, `#kebiasaan`, `#keuangan`, `#isi-syukur`, dan `?isi=` tetap jalan. Fitur harian baru masuk ke salah satu tombol atau kartu geser, bukan kartu tetap baru.
 - **Angka tombol** = `getFeedPlan()`, sama dengan makanan di Taman. Jangan membuat hitungan kedua.
 - **Mimpi:** `getDreamDayList()` satu-satunya sumber. Kecil di Hari ini (`dream-strip.tsx`), besar di Taman (`dream-garden.tsx`, `dream-hero.tsx`). `startStep` dan `setAside` hanya menulis `dream_focus` untuk mimpi utama, supaya tombol cepat mimpi lain tidak menggantinya.
 - **Taman:** Peta Mimpi dan Wilayah perjalanan dihapus sebagai bagian sendiri (titik di bawah gambar; lipatan "Lihat semua tahap" di `StageCard`, kunci Plus-nya tetap). `/dashboard#peta` masih dikenali.
 - **Pindahan:** misi dan hadiah ke Taman (`/dashboard#misi`), ruang diskusi ke `/tim/linimasa#komunitas` dan tab Diskusi, kilas balik, ajakan berteman, dan acara terdekat (`next-event.tsx`) ke Linimasa, `AffiliateCard` ke Profil (`/profile#ajak-teman`).
 - **Menu bawah** sama untuk semua paket. Akun undangan tim (simple) tetap memakai Langkah Awal dan melihat daftar tugasnya langsung terbuka di Hari ini.
+
+## Kartu geser dan daftar di Hari ini (1 Jan 2027, v0.103.0, tanpa SQL, Ridha)
+- **Pembagian:** kartu geser = rekap singkat + akses cepat. Daftar panjang (kebiasaan, tugas, syukur, Ikhtiar Langit) ada di bagian bawah halaman.
+- **Daftar kartu:** `lib/today-cards.ts` (`MINI`, `LIVE`, `EXTRA`, `START`), memakai daftar fitur dari `today-menu.ts`. Fitur baru: tambah di `today-menu.ts`, lalu `MINI`. Kalau punya angka sendiri, tambah ke `LIVE` dan `LOAD` di `today-cards-server.ts`.
+- **Isi kartu** diambil dari `/api/mini?k=<href>` saat kartu (atau tetangganya) dibuka, lewat pembaca fitur aslinya sehingga hak aksesnya sama. `stamp` dari halaman membuat kartu yang sudah terbuka ikut segar. Hanya Keuangan yang dikirim bersama halaman (`MoneyCard`).
+- **Pilihan member** di `user_metadata.today_cards`. Hanya Plus/Pro AI/admin yang boleh menyimpan (`saveTodayCards`) dan dibaca pilihannya (`cardsFor`, `edit`). Paket turun = kembali ke susunan awal, pilihannya tidak dihapus.
+- **Daftar hari ini:** `day-list.tsx`, datanya `getFeedPlan()`, centangnya `useTick`. Bagian yang sedang terbuka di 4 tombol disembunyikan dari daftar (kejadian `eclub:panel-now`).
+- **Sekarang ngapain? + butuh perhatian** satu kartu: `NowTop` lalu `Attention`. Link `#acc` dan lainnya tetap membuka lipatannya.
+- **Obrolan di Taman** (`TalkRecap`, `#obrolan`) hanya rekap 2 baris dari ruang diskusi yang sama.

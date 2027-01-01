@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.102.0";
+export const APP_VERSION = "0.103.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,19 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.103.0",
+    date: "2027-01-01",
+    title: "Kartu geser: rekap cepat di Hari ini",
+    points: [
+      "Hari ini punya kartu yang bisa digeser: angka pekan ini, keuangan, aktivitas, ikhtiar, bisnis, dan hasil tes. Masing-masing singkat, dengan tombol cepatnya.",
+      "Plus dan Pro AI: pilih sendiri kartunya dari semua fitur, sampai 10, lalu urutkan. Gratis: kartu dasar dengan susunan tetap.",
+      "Daftar kebiasaan, tugas, dan syukur hari ini langsung terlihat, tinggal ketuk untuk mencentang.",
+      "Sekarang ngapain? dan hal yang butuh perhatian menjadi satu kartu: satu hal terpenting di atas, sisanya di bawahnya.",
+      "Pengingat cerdas (Pro AI) pindah ke bagian atas Hari ini.",
+      "Rekap singkat obrolan member tampil di Taman. Ruang diskusi lengkap tetap di Aktivitas.",
+    ],
+  },
   {
     version: "0.102.0",
     date: "2027-01-01",

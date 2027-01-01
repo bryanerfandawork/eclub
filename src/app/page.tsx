@@ -244,6 +244,7 @@ export default async function Home() {
     "Mimpi Bersama: ajak teman/keluarga menabung untuk liburan atau umrah bareng, tiap orang catat setorannya",
     "Pengingat berulang tanpa batas: langganan, pajak, SIM, sewa. Diingatkan sejak H-30 sampai ditekan Selesai, uangnya langsung tercatat",
     "Mimpi tanpa batas, masing-masing dengan gambar atau fotonya sendiri, plus rencana harian & kebiasaan tanpa batas",
+    "Atur sendiri kartu geser di Hari ini: bisnis, tagihan, stok, target, dan lainnya",
     "Pomodoro 50/10 dengan semua musik fokus, juga untuk tim Anda saat shift, dan jam Panduan hari sesuai jadwal Anda",
     "Diingatkan di HP saat waktu luang Anda: satu langkah kecil untuk mimpi, lengkap dengan jejak 30 hari",
     "Analisa lengkap Jalur Rezeki, Tes Gaya Diri, 8 Wheel Entrepreneur & CV otomatis (PDF)",
@@ -275,6 +276,7 @@ export default async function Home() {
     `Teman Tumbuh, misi harian, poin & lencana`,
     `Mimpi bergambar (${lim("dreams")}), bisa memakai foto sendiri`,
     "Cek Posisi & Tahap saya: tahu sedang di tahap mana dan langkah berikutnya",
+    "Kartu geser di Hari ini: pekan ini, keuangan, ikhtiar, dan hasil tes",
     "Sekarang ngapain? dan Panduan hari, plus Pomodoro 25/5 dengan suara hujan",
     "1 langkah kecil untuk mimpi setiap hari & tombol sisihkan uang mulai Rp1.000",
     "3 pertanyaan untuk yang belum tahu mimpinya",
@@ -295,7 +297,7 @@ export default async function Home() {
 
   const FAQ = [
     { q: "Benarkah semua ini ada dalam satu aplikasi?", a: `Benar. Mimpi, Hari ini, Teman Tumbuh, keuangan, Aktivitas & Acara, CV, Tes Gaya Diri, kelas, sampai Bisnisku (kasir, stok, produksi & HPP, etalase, gaji karyawan, laba, pajak & izin usaha) ada di satu akun EClub. Datanya saling tersambung, jadi tidak perlu mencatat dua kali.${ai ? " Asisten WhatsApp dan AI pribadi ada di paket Pro AI." : ""}` },
-    { q: "Fiturnya banyak. Apa tidak membingungkan?", a: "Tidak. Anda cukup membuka satu halaman, Hari ini. Cukup 4 tombol: uang, kebiasaan, syukur, dan tugas. Ketuk satu, isinya langsung muncul di tempat. Di bawahnya mimpi Anda dan satu hal terpenting saat ini. Yang seru, seperti avatar, mimpi bergambar, dan poin, ada di Taman. Teman dan tim ada di Aktivitas. Anda memilih sendiri 7 tombol fitur yang tampil di sana, dan fitur lain menunggu di Menu sampai Anda butuh. Bingung dengan satu bagian? Ketuk tanda tanya di samping judulnya, penjelasannya langsung muncul." },
+    { q: "Fiturnya banyak. Apa tidak membingungkan?", a: "Tidak. Anda cukup membuka satu halaman, Hari ini. Cukup 4 tombol: uang, kebiasaan, syukur, dan tugas. Ketuk satu, isinya langsung muncul di tempat. Geser kartunya untuk rekap cepat: angka pekan ini, keuangan, aktivitas, sampai hasil tes Anda. Di bawahnya ada mimpi, satu hal terpenting saat ini, lalu daftar kebiasaan dan tugas hari itu. Yang seru, seperti avatar, mimpi bergambar, dan poin, ada di Taman. Teman dan tim ada di Aktivitas. Anda memilih sendiri 7 tombol fitur yang tampil di sana, dan fitur lain menunggu di Menu sampai Anda butuh. Bingung dengan satu bagian? Ketuk tanda tanya di samping judulnya, penjelasannya langsung muncul." },
     { q: "Apakah versi gratis benar-benar bisa dipakai?", a: `Ya, gratis selamanya dan tanpa kartu kredit: Teman Tumbuh dengan misi & poin, Mimpi, Cek Posisi, Hari ini (rencana, kebiasaan, syukur), Diary rahasia berkunci PIN, catat keuangan cukup diketik seperti chat, Aktivitas sendiri, Rapor Mingguan, Kartu Member, dan kelas gratis. Anda juga bisa ${freeProjText ? `membuat ${freeProjText} dan ` : ""}ikut aktivitas & acara yang mengundang Anda. Menunya sengaja dibuat simpel. Saat upgrade, menu lengkap muncul sendiri dan data tetap aman.` },
     ...(dayPrice ? [{ q: "Kenapa bisa semurah itu?", a: `Karena satu aplikasi menggantikan banyak langganan. Plus tahunan ${rupiah(yearly)} per tahun${dayNote}, kalau dibagi 365 hari hanya ${rupiah(dayPrice)} per hari${dayPrice < PARKIR_MOTOR ? ", lebih murah dari sekali bayar parkir motor" : ""}. Anggota tim, pasangan, dan staf yang Anda ajak cukup memakai akun gratis.` }] : []),
     { q: "Apakah EClub hanya untuk pengusaha?", a: "Tidak. EClub untuk siapa saja yang ingin bertumbuh: mahasiswa, karyawan, ibu rumah tangga, pengurus pengajian, freelancer, maupun pemilik usaha. Yang kami latih adalah pola pikir entrepreneur, dan kendaraannya bisa karier, usaha, investasi, atau gabungannya." },
@@ -464,6 +466,7 @@ export default async function Home() {
         points={[
           { t: "Baru: mimpi bergambar. Pilih gambar yang bergerak, atau pakai foto sendiri", tier: "Gratis" },
           { t: "Baru: 4 tombol harian. Ketuk uang, kebiasaan, syukur, atau tugas, isinya langsung muncul di tempat", tier: "Gratis" },
+          { t: "Baru: kartu geser. Rekap pekan ini, keuangan, aktivitas, dan hasil tes cukup digeser. Plus bisa memilih dan mengurutkan sendiri isinya", tier: "Gratis + Plus" },
           { t: "Baru: Sekarang ngapain? Saat bingung, EClub menunjukkan satu hal yang paling penting", tier: "Gratis" },
           { t: "Satu langkah kecil sehari, sekitar 10 menit. Sibuk pun mimpi tetap maju", tier: "Gratis" },
           { t: "Baru: tahu Anda sedang di tahap mana, dan apa yang perlu dilakukan untuk naik", tier: "Gratis" },

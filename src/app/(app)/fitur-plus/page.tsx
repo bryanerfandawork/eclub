@@ -113,6 +113,7 @@ export default async function FiturPlusPage() {
         ["🌾", "Jalur emas Musim", "Setiap 3 bulan, capai target musim dan ambil hadiah tambahan +150 poin.", "/dashboard#musim"],
         ["🗺️", "Semua tahap terbuka", "Seluruh tahap perjalanan di kartu Tahap saya terbuka untuk Teman Tumbuh Anda.", "/dashboard#tahap"],
         ["☁️", "Backup otomatis ke Google Drive", "Semua data tersimpan sendiri sebagai Excel rapi di Drive Anda setiap hari, minggu, atau bulan, saat Anda tidur. Catatan lama tidak pernah dihapus selama berlangganan. Gratis: backup manual kapan saja.", "/backup#otomatis"],
+        ["🃏", "Kartu geser pilihan sendiri", "Pilih sampai 10 kartu rekap di Hari ini dan urutkan sendiri: bisnis, tagihan, stok, acara, target, pengingat, dan lainnya. Gratis: Pekan ini, Keuangan, Ikhtiar, dan Hasil tes dengan susunan tetap.", "/today"],
         ["🌤️", "Jam Panduan hari sesuai Anda", "Masuk kerja siang atau shift malam? Atur sendiri kapan pagi, kerja fokus, urusan tim, dan malam dimulai. Gratis: Sekarang ngapain?, 4 bagian hari, dan memilih hal penting.", "/panduan-hari"],
         ["🍅", "Pomodoro 50/10 & semua musik", "Fokus 50 menit lalu istirahat 10, ditemani lofi, up-beat, ombak, atau hutan. Berlaku juga untuk tim Anda saat shift. Gratis: 25/5 dengan suara hujan.", "/fokus"],
         ["⏰", "Mimpi diingatkan setiap hari", "Pilih waktu luang, lalu HP mengingatkan satu langkah kecil untuk mimpi Anda. Jejak 30 hari terlihat. Gratis: langkah harian dan jejak 7 hari, tanpa pengingat.", "/today#mimpi"],
@@ -159,7 +160,7 @@ export default async function FiturPlusPage() {
         <section className="card mb-5 p-5">
           <p className="text-sm font-bold text-heading">Yang sudah bisa Anda pakai gratis</p>
           <ul className="mt-2 grid gap-1.5 text-sm text-ink sm:grid-cols-2">
-            {["1 mimpi bergambar, bisa memakai foto sendiri", "Sekarang ngapain? & Panduan hari", "Pomodoro 25/5 dengan suara hujan", "Rencana & kebiasaan Hari ini", "1 Tantangan 7 hari dengan Mode Fokus, pengingat waktu sholat & evaluasi", "Laporan Harian & syukur", "1 Pengingat berulang (diingatkan pada hari H)", "Diary berkunci PIN (20 catatan/bulan) + 3 Halaman Kreatif", "Catat keuangan sederhana", "Cek Posisi", "Kelas gratis & artikel", "Backup manual ke Google Drive"].map((t) => (
+            {["1 mimpi bergambar, bisa memakai foto sendiri", "Kartu geser: pekan ini, keuangan, ikhtiar & hasil tes", "Sekarang ngapain? & Panduan hari", "Pomodoro 25/5 dengan suara hujan", "Rencana & kebiasaan Hari ini", "1 Tantangan 7 hari dengan Mode Fokus, pengingat waktu sholat & evaluasi", "Laporan Harian & syukur", "1 Pengingat berulang (diingatkan pada hari H)", "Diary berkunci PIN (20 catatan/bulan) + 3 Halaman Kreatif", "Catat keuangan sederhana", "Cek Posisi", "Kelas gratis & artikel", "Backup manual ke Google Drive"].map((t) => (
               <li key={t} className="flex items-center gap-2">
                 <Check className="h-4 w-4 shrink-0 text-success" /> {t}
               </li>

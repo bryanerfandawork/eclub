@@ -14,7 +14,7 @@ export const metadata = { title: "Cara EClub bekerja" };
 /** Satu putaran harian: inti EClub. Urutan = urutan pemakaian. */
 const LOOP = [
   { emoji: "💭", name: "Mimpi", href: "/goals", tier: "Gratis", what: "Arah Anda, tampil sebagai gambar yang makin terang setiap Anda melangkah.", link: "Satu langkah kecilnya ditawarkan setiap hari di Hari ini." },
-  { emoji: "☀️", name: "Hari ini", href: "/today", tier: "Gratis", what: "Buka setiap pagi. Kartu Sekarang ngapain? menunjukkan satu hal yang paling penting.", link: "Tugas dari Aktivitas tim juga muncul di sini, jadi cukup satu daftar." },
+  { emoji: "☀️", name: "Hari ini", href: "/today", tier: "Gratis", what: "Buka setiap pagi. Geser kartu teratas untuk rekap cepat. Kartu Sekarang ngapain? menunjukkan satu hal yang paling penting.", link: "Tugas dari Aktivitas tim juga muncul di sini, jadi cukup satu daftar." },
   { emoji: "💰", name: "Keuangan", href: "/keuangan", tier: "Gratis", what: "Cukup ketik seperti chat: “beli bensin 30rb”. Saldo langsung rapi.", link: "Tabungan mimpi ikut naik dan kemajuan mimpi terhitung otomatis." },
   { emoji: "🌱", name: "Teman Tumbuh", href: "/dashboard", tier: "Gratis", what: "Avatar Anda. Selesaikan jadwal hari ini, lalu suapi dia, ia tumbuh pelan-pelan.", link: "Dapat poin, misi harian, dan lencana. Mimpi jadi peta perjalanannya." },
   { emoji: "📊", name: "Rapor Mingguan", href: "/evaluasi#mingguan", tier: "Gratis", what: "Setiap Minggu, 1 menit: angkanya sudah terisi, Anda memilih satu fokus.", link: "Fokusnya tampil di Hari ini, lalu ditanya lagi minggu depan." },
