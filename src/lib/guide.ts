@@ -189,7 +189,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "kartu-karakter", section: "mulai", title: "Kartu Karakter", plan: "mix", href: "/dashboard#karakter",
     summary: "Semua hasil tes Anda dalam satu kartu di Taman Tumbuh: jenis karakter, bakat bawaan, kekuatan usaha, keseimbangan hidup, dan wilayah.",
-    steps: ["Buka Taman Tumbuh, geser kartu avatar ke kiri/kanan (atau ketuk avatar / tulisan Karaktermu). Kartu membalik dan menampilkan Kartu Karakter. Geser lagi atau tekan Balik untuk kembali.", "Jenis karakter dari People Style (Plus).", "Bakat bawaan dari Talent Type (Gratis).", "Kekuatan usaha dari Business Skills (Plus).", "Keseimbangan hidup dari Life Balance (Gratis).", "Wilayah dari Growth Stage (Gratis).", "Slot kosong? Tekan untuk mengisi tesnya. Setelah 3 bulan muncul tanda Waktunya tes ulang."],
+    steps: ["Buka Taman Tumbuh, geser kartu avatar ke kiri/kanan (atau ketuk avatar / tulisan Karaktermu). Kartu membalik dan menampilkan Kartu Karakter. Geser lagi atau tekan Balik untuk kembali.", "Jenis karakter dari People Style (Plus).", "Bakat bawaan dari Talent Type (Plus).", "Kekuatan usaha dari Business Skills (Plus).", "Keseimbangan hidup dari Life Balance (Plus).", "Wilayah dari Growth Stage (Gratis).", "Slot kosong? Tekan untuk mengisi tesnya. Setelah 3 bulan muncul tanda Waktunya tes ulang."],
     tip: "Statistik 30 hari (rencana selesai, hari konsisten) sekarang ada di Evaluasi › Progres 30 hari.",
     kw: "kartu karakter tes talent type people style gaya diri 8 wheel wheel of life cek posisi statistik my progress tes ulang",
   },
@@ -719,15 +719,15 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "siapa-saya", section: "diri", title: "EClub Growth Compass: arti dan kesimpulan 5 tes", plan: "mix", href: "/siapa-saya",
     summary: "Bayangkan sebuah perjalanan. Mimpi adalah tujuannya, SEF arah dan tahapnya, bisnis atau pekerjaan kendaraannya. Kelima tes mengenali orang di dalamnya: Growth Stage (sudah sejauh mana), Talent Type (bakat bawaan), People Style (cara menghadapi orang), Business Skills (kesiapan menjalankan kendaraan), dan Life Balance (sehat dan bahagia selama perjalanan).",
-    steps: ["Buka Menu › Growth Compass.", "Ketuk satu tes untuk membaca gunanya, kapan dipakai, cara mengisi, dan contoh hasilnya.", "Kerjakan berurutan: Growth Stage, Talent Type, People Style, Business Skills, lalu Life Balance. Satu tes sehari sudah cukup.", "Baca Hasil saya. Setelah kelima tes terisi, bagian ini menjadi Kesimpulan saya. Gratis mendapat ringkasan dan satu langkah. Plus mendapat kesimpulan lengkap yang dihubungkan dengan mimpi, bisnis, keuangan, dan kegiatan, ditambah tiga langkah.", "Pro AI: tekan Buat arahan saya (25 kredit AI). AI menyusun langkah 4 minggu dari semua catatan Anda. Hasilnya tersimpan, dan setiap langkah bisa dimasukkan ke rencana Anda.", "Lihat Contoh nyata: Bu Sari si penjual kue dan Dina si karyawan.", "Buka Rekap isian dan saran untuk Anda di halaman yang sama: mimpi, keuangan, potensi, dan rencana dalam satu tempat, lalu kelas dan bacaan yang cocok. Ide income yang dicocokkan terbuka di Plus."],
+    steps: ["Buka Menu › Growth Compass.", "Ketuk satu tes untuk membaca gunanya, kapan dipakai, cara mengisi, dan contoh hasilnya.", "Kerjakan berurutan: Growth Stage, Talent Type, People Style, Business Skills, lalu Life Balance. Satu tes sehari sudah cukup.", "Baca Hasil saya. Setelah kelima tes terisi, bagian ini menjadi Kesimpulan saya. Gratis bisa mengisi Growth Stage dan mendapat satu langkah. Empat tes lain terbuka di Plus, contoh hasilnya bisa dilihat semua orang. Plus mendapat kesimpulan lengkap yang dihubungkan dengan mimpi, bisnis, keuangan, dan kegiatan, ditambah tiga langkah.", "Pro AI: tekan Buat arahan saya (25 kredit AI). AI menyusun langkah 4 minggu dari semua catatan Anda. Hasilnya tersimpan, dan setiap langkah bisa dimasukkan ke rencana Anda.", "Lihat Contoh nyata: Bu Sari si penjual kue dan Dina si karyawan.", "Buka Rekap isian dan saran untuk Anda di halaman yang sama: mimpi, keuangan, potensi, dan rencana dalam satu tempat, lalu kelas dan bacaan yang cocok. Ide income yang dicocokkan terbuka di Plus."],
     tip: "Yang paling sering tertukar: Talent Type itu bawaan Anda, People Style cara bergaul dengan orang, Business Skills yang bisa dipelajari. Contoh Sari: jago menciptakan kue baru, ramah tapi sulit menolak, dan belum bisa menghitung harga jual, jadi ia belajar.",
     kw: "rekap rekomendasi saran kelas ide income growth compass growth stage talent type people style business skills life balance arahan pro ai siapa saya semua tes perbedaan beda fungsi manfaat hubungan korelasi gabungan kesimpulan kenali diri potensi bingung tes mana",
   },
   {
-    id: "jalur-rezeki", section: "diri", title: "Talent Type: kenali bakat bawaan Anda", plan: "mix", href: "/jalur-rezeki",
+    id: "jalur-rezeki", section: "diri", title: "Talent Type: kenali bakat bawaan Anda", plan: "plus", href: "/jalur-rezeki",
     summary: "Temukan pekerjaan yang paling menghidupkan Anda dari delapan tipe: Perintis, Pencerita, Perangkul, Penghubung, Pelapak, Penjaga, Penata, Perajin.",
-    steps: ["Buka Menu › Talent Type, lalu pilih satu dari dua pilihan. Ada 28 nomor, sekitar 5 menit.", "Di akhir, isi seberapa sering Anda melakukan delapan pekerjaan itu sebulan terakhir.", "Baca grafiknya: garis penuh yang Anda sukai, garis putus-putus yang sehari-hari dikerjakan.", "Tekan Masukkan ke Hari ini untuk mulai dari satu langkah kecil.", "Plus: analisa lengkap, jebakan uang, ide penghasilan, rekan pelengkap, rencana 4 minggu, dan simpan PDF. Pro AI: dibahas dengan Coach AI."],
-    tip: "Dipakai saat memilih usaha, pekerjaan, atau peran. Hasilnya petunjuk, bukan kepastian, dan tidak menentukan rezeki.",
+    steps: ["Buka Menu › Talent Type, lalu pilih satu dari dua pilihan. Ada 28 nomor, sekitar 5 menit.", "Di akhir, isi seberapa sering Anda melakukan delapan pekerjaan itu sebulan terakhir.", "Baca grafiknya: garis penuh yang Anda sukai, garis putus-putus yang sehari-hari dikerjakan.", "Tekan Masukkan ke Hari ini untuk mulai dari satu langkah kecil.", "Baca analisa lengkapnya: jebakan uang, ide penghasilan, rekan pelengkap, rencana 4 minggu, dan simpan PDF. Pro AI: dibahas dengan Coach AI."],
+    tip: "Pernah mengisi saat masih gratis? Hasilnya tetap bisa dibuka. Dipakai saat memilih usaha, pekerjaan, atau peran. Hasilnya petunjuk, bukan kepastian, dan tidak menentukan rezeki.",
     kw: "talent type jalur rezeki kekayaan kaya bakat tes profil jaring laba-laba radar perintis pencerita perangkul penghubung pelapak penjaga penata perajin",
   },
   {
@@ -737,9 +737,9 @@ export const GUIDE: GuideArticle[] = [
     kw: "people style tes kepribadian karakter gaya diri psikologi",
   },
   {
-    id: "wheel", section: "diri", title: "Business Skills & Life Balance", plan: "mix", href: "/wheel-of-life",
+    id: "wheel", section: "diri", title: "Business Skills & Life Balance", plan: "plus", href: "/wheel-of-life",
     summary: "Business Skills mengukur keterampilan usaha yang bisa dipelajari. Life Balance mengecek bagian hidup yang terabaikan.",
-    steps: ["Life Balance (gratis): nilai tiap bidang hidup, misalnya kesehatan, keluarga, dan keuangan.", "Business Skills (Plus): buka dari Menu, lalu jawab pertanyaannya. Hasilnya menunjukkan kekuatan usaha Anda.", "Kedua hasilnya tampil di Kartu Karakter di Taman Tumbuh.", "Ulangi setiap 3 bulan untuk melihat perubahannya."],
+    steps: ["Life Balance (Plus): nilai tiap bidang hidup, misalnya kesehatan, keluarga, dan keuangan.", "Business Skills (Plus): buka dari Menu, lalu jawab pertanyaannya. Hasilnya menunjukkan kekuatan usaha Anda.", "Kedua hasilnya tampil di Kartu Karakter di Taman Tumbuh.", "Ulangi setiap 3 bulan untuk melihat perubahannya."],
     tip: "Pilih satu bidang yang paling rendah, lalu jadikan tantangan atau langkah mimpi.",
     kw: "business skills life balance wheel of life roda hidup roda kehidupan keseimbangan hidup 8 wheel entrepreneur kekuatan usaha tes ulang asesmen assessment",
   },

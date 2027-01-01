@@ -53,12 +53,12 @@ const TEST = {
   disc: async (): Promise<MiniRow> => {
     const [d, limit] = await Promise.all([getDiscResult(), getLimit("disc_test")]);
     const x = d ? INSIGHTS[d.result.natural.primary] : null;
-    return x ? { icon: "💺", title: x.tagline, note: `People Style: ${x.name}`, href: "/gaya-diri" } : { icon: "💺", title: "People Style", note: limit === 0 ? "Terbuka di Plus" : "Cara Anda menghadapi orang, 10 menit", href: limit === 0 ? "/fitur-plus" : "/gaya-diri" };
+    return x ? { icon: "💺", title: x.tagline, note: `People Style: ${x.name}`, href: "/gaya-diri" } : { icon: "💺", title: "People Style", note: limit === 0 ? "Terbuka di Plus" : "Cara Anda menghadapi orang, 10 menit", href: "/gaya-diri" };
   },
   jalur: async (): Promise<MiniRow> => {
-    const j = await getJalur();
+    const [j, limit] = await Promise.all([getJalur(), getLimit("jalur_test")]);
     const x = j ? JALUR[j.result.rank[0]] : null;
-    return x ? { icon: x.emoji, title: x.name, note: `Talent Type: ${x.job}`, href: JALUR_HREF } : { icon: "🌟", title: "Talent Type", note: "Kenali bakat bawaan Anda, 5 menit", href: JALUR_HREF };
+    return x ? { icon: x.emoji, title: x.name, note: `Talent Type: ${x.job}`, href: JALUR_HREF } : { icon: "🌟", title: "Talent Type", note: limit === 0 ? "Terbuka di Plus" : "Kenali bakat bawaan Anda, 5 menit", href: JALUR_HREF };
   },
   posisi: async (): Promise<MiniRow> => {
     const p = ((await getAssessmentResults(PLACEMENT_KEY, 1))[0]?.scores as unknown as { placement?: Placement } | undefined)?.placement;
@@ -66,15 +66,15 @@ const TEST = {
     return name ? { icon: "📍", title: name, note: "Growth Stage: tahap Anda sekarang", href: "/posisi" } : { icon: "📍", title: "Growth Stage", note: "Lihat tahap Anda, 3 menit", href: "/posisi" };
   },
   hidup: async (): Promise<MiniRow> => {
-    const w = (await getWheelHistory(1))[0];
+    const [[w], limit] = await Promise.all([getWheelHistory(1), getLimit("wheel_test")]);
     const list = w ? WHEEL_AREAS.map((a) => ({ label: a.label.split(" & ")[0], value: Number((w.scores as unknown as Record<string, number>)[a.key] ?? 0) })) : null;
-    return list ? { icon: "❤️", title: "Life Balance", note: edges(list), value: avg(list), href: "/wheel-of-life" } : { icon: "❤️", title: "Life Balance", note: "Cek keseimbangan hidup Anda, 2 menit", href: "/wheel-of-life" };
+    return list ? { icon: "❤️", title: "Life Balance", note: edges(list), value: avg(list), href: "/wheel-of-life" } : { icon: "❤️", title: "Life Balance", note: limit === 0 ? "Terbuka di Plus" : "Cek keseimbangan hidup Anda, 2 menit", href: "/wheel-of-life" };
   },
   usaha: async (): Promise<MiniRow> => {
     const [[r], limit] = await Promise.all([getAssessmentResults("8-wheel-entrepreneur", 1), getLimit("assessment_attempts")]);
     const list = r ? eightWheel.dimensions.map((d) => ({ label: d.short ?? d.label, value: Number((r.scores as unknown as Record<string, number>)[d.key] ?? 0) })) : null;
     const href = "/assessment/8-wheel-entrepreneur";
-    return list ? { icon: "🛠️", title: "Business Skills", note: edges(list), value: avg(list), href } : { icon: "🛠️", title: "Business Skills", note: limit === 0 ? "Terbuka di Plus" : "Ukur keterampilan usaha Anda, 8 menit", href: limit === 0 ? "/fitur-plus" : href };
+    return list ? { icon: "🛠️", title: "Business Skills", note: edges(list), value: avg(list), href } : { icon: "🛠️", title: "Business Skills", note: limit === 0 ? "Terbuka di Plus" : "Ukur keterampilan usaha Anda, 8 menit", href };
   },
 };
 

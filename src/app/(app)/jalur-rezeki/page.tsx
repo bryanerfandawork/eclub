@@ -4,6 +4,7 @@ import { AskAi } from "@/components/ai/ask-ai";
 import { Info } from "@/components/info";
 import { JalurStepButton } from "@/components/jalur/step-button";
 import { PrintButton } from "@/components/print-button";
+import { TestLock } from "@/components/test-lock";
 import { TestHint } from "@/components/test-hint";
 import { PageHeader } from "@/components/ui";
 import { RadarChart } from "@/components/wheel-chart";
@@ -45,7 +46,7 @@ export default async function JalurPage({ searchParams }: { searchParams: Promis
       <>
         <PageHeader eyebrow="Potensi Diri" title={JALUR_NAME} desc="Kenali bakat bawaan Anda. Delapan pekerjaan menghidupkan sebuah usaha. Tes ini menunjukkan mana yang paling menghidupkan Anda, lalu membandingkannya dengan yang Anda kerjakan sehari-hari." />
         <TestHint test="jalur" />
-        <JalurQuiz />
+        {canRetake ? <JalurQuiz /> : <TestLock test="jalur" />}
       </>
     );
 
@@ -226,7 +227,7 @@ export default async function JalurPage({ searchParams }: { searchParams: Promis
         {canRetake ? (
           <Link href="/jalur-rezeki?ulang=1" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium hover:text-brand print:hidden"><RotateCcw className="h-4 w-4" /> Ulangi tes</Link>
         ) : (
-          <span className="print:hidden">Paket Gratis bisa mengulang setelah 3 bulan.</span>
+          testLimit === 0 ? <Link href="/paket" className="font-semibold text-brand print:hidden">Ulangi tes dengan Plus ›</Link> : <span className="print:hidden">Paket Gratis bisa mengulang setelah 3 bulan.</span>
         )}
         <p>{JALUR_NOTE}</p>
       </div>

@@ -1,18 +1,23 @@
 import { CheckCircle2 } from "lucide-react";
+import Link from "next/link";
+import { TestLock } from "@/components/test-lock";
 import { TestHint } from "@/components/test-hint";
 import { PageHeader } from "@/components/ui";
 import { WheelChart, wheelAverage } from "@/components/wheel-chart";
 import { getWheelHistory } from "@/lib/data";
+import { getAccount, getLimit, isAdmin } from "@/lib/plans";
 import { WHEEL_AREAS } from "@/lib/types";
 import { WheelForm } from "./wheel-form";
 
 export const metadata = { title: "Life Balance" };
 
 export default async function WheelPage({ searchParams }: { searchParams: Promise<{ tersimpan?: string; isi?: string }> }) {
-  const [{ tersimpan, isi }, history] = await Promise.all([searchParams, getWheelHistory()]);
+  const [{ tersimpan, isi }, history, limit, acc] = await Promise.all([searchParams, getWheelHistory(), getLimit("wheel_test"), getAccount()]);
+  // Gratis: hasil yang sudah ada tetap terlihat, mengisi lagi terbuka di Plus.
+  const locked = limit === 0 && !isAdmin(acc.role);
   const latest = history[0];
   const prev = history[1];
-  const showForm = !latest || isi === "1";
+  const showForm = !latest || (isi === "1" && !locked);
 
   return (
     <>
@@ -21,7 +26,9 @@ export default async function WheelPage({ searchParams }: { searchParams: Promis
         title="Keseimbangan hidup Anda"
         desc="Potret singkat delapan area kehidupan. Ulangi setiap bulan untuk melihat perkembangannya."
         action={
-          !showForm ? (
+          !showForm && locked ? (
+            <Link href="/paket" className="btn-gold self-start">Nilai ulang dengan Plus</Link>
+          ) : !showForm ? (
             <a href="/wheel-of-life?isi=1" className="btn-primary self-start">
               Nilai ulang
             </a>
@@ -34,7 +41,9 @@ export default async function WheelPage({ searchParams }: { searchParams: Promis
           <CheckCircle2 className="h-4 w-4" /> Penilaian tersimpan. Lihat hasilnya di bawah.
         </p>
       )}
-      {showForm ? (
+      {showForm && locked ? (
+        <TestLock test="hidup" />
+      ) : showForm ? (
         <WheelForm initial={latest?.scores} />
       ) : (
         <div className="grid gap-5 lg:grid-cols-5 lg:gap-6">

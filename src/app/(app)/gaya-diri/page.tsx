@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Crown, Lock, RotateCcw, Sparkles } from "lucide-react";
 import { DiscChart } from "@/components/disc-chart";
 import { OrderButton } from "@/components/order-button";
+import { TestLock } from "@/components/test-lock";
 import { TestHint } from "@/components/test-hint";
 import { PageHeader } from "@/components/ui";
 import { rupiah } from "@/lib/format";
@@ -12,7 +13,6 @@ import { discPrice, getDiscResult, hasDiscReport } from "@/lib/disc/server";
 import { DiscQuiz } from "./quiz";
 import { aiConfigured } from "@/lib/ai";
 import { getLimit } from "@/lib/plans";
-import { PlusLock } from "@/components/plus-lock";
 
 export const metadata = { title: "People Style" };
 
@@ -43,11 +43,7 @@ export default async function DiscPage({ searchParams }: { searchParams: Promise
         />
         <TestHint test="gaya" />
         {locked ? (
-          <PlusLock
-            title="Kenali cara Anda menghadapi orang lain"
-            desc="Tes singkat yang memetakan cara Anda mengambil keputusan, bergaul, bekerja, dan menghadapi tekanan, lalu dipakai EClub untuk menyarankan rencana yang paling cocok."
-            points={["Grafik diri alami & diri di lingkungan", "Kekuatan, titik buta, dan cara Anda berkomunikasi", "Rekomendasi karier, bisnis, dan ide Peta Income yang cocok"]}
-          />
+          <TestLock test="gaya" />
         ) : (
           <DiscQuiz questions={DISC_QUESTIONS.map((q) => q.options)} />
         )}

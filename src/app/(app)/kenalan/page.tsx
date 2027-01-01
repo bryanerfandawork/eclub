@@ -30,7 +30,7 @@ const MORE = [
   { emoji: "📅", name: "Acara & kalender", tier: "Plus", what: "Undangan, pengingat otomatis, sinkron Google Calendar." },
   { emoji: "🏪", name: "Bisnisku", tier: "Plus", what: "Kasir, stok, gaji, laporan laba. Uangnya langsung masuk Keuangan." },
   { emoji: "✨", name: "Ikhtiar Langit", tier: "Gratis + Plus", what: "Doa dan amalan sesuai mimpi dan isi hatimu, mengikuti agamamu, dengan penghitung, pengingat, dan afirmasi dari mimpimu sendiri." },
-  { emoji: "🧭", name: "Kenali diri", tier: "Gratis + Plus", what: "EClub Growth Compass: Growth Stage, Talent Type, Life Balance, SWOT, minat & bakat gratis. Analisa lengkap, People Style & Business Skills di Plus." },
+  { emoji: "🧭", name: "Kenali diri", tier: "Gratis + Plus", what: "EClub Growth Compass: Growth Stage, SWOT, minat & bakat gratis. Talent Type, People Style, Business Skills & Life Balance di Plus." },
   { emoji: "✨", name: "Asisten AI & WhatsApp", tier: "Pro AI", what: "Tanya apa saja, foto nota, susun langkah mimpi, catat lewat WA." },
 ];
 

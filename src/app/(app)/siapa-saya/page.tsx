@@ -52,14 +52,18 @@ function StoryCard({ s, open }: { s: Story; open: boolean }) {
 
 /** Kelima tes dijelaskan semudah mungkin + hasil member digabung (Ridha, 1 Jan 2027). Isi dan aturannya di lib/siapa.ts. */
 export default async function SiapaPage({ searchParams }: { searchParams: Promise<{ tes?: string }> }) {
-  const [{ tes }, self, acc, discLimit, ewLimit, coachLimit] = await Promise.all([searchParams, getSelf(), getAccount(), getLimit("disc_test"), getLimit("assessment_attempts"), getLimit("ai_coach")]);
+  const [{ tes }, self, acc, discLimit, ewLimit, coachLimit, jalurLimit, wheelLimit] = await Promise.all([searchParams, getSelf(), getAccount(), getLimit("disc_test"), getLimit("assessment_attempts"), getLimit("ai_coach"), getLimit("jalur_test"), getLimit("wheel_test")]);
   const admin = isAdmin(acc.role);
   const full = admin || acc.plan === "plus";
   const pro = admin || coachLimit !== 0;
-  const locked = (k: TestKey) => !admin && ((k === "gaya" && discLimit === 0) || (k === "usaha" && ewLimit === 0));
+  const limits: Record<TestKey, number | null> = { posisi: null, jalur: jalurLimit, gaya: discLimit, usaha: ewLimit, hidup: wheelLimit };
+  const locked = (k: TestKey) => !admin && limits[k] === 0;
   const open = isTestKey(tes) ? tes : null;
-  const all = combine(self);
-  const done = all.count === TEST_KEYS.length;
+  const filled = TEST_KEYS.filter((k) => resultLine(k, self)).length;
+  // Gratis: kesimpulan hanya dari Growth Stage. Hasil tes lain yang sudah ada tetap terlihat di Arti tiap tes.
+  const all = combine(full ? self : { placement: self.placement, jalur: null, gaya: null, usaha: null, hidup: null });
+  const shut = TEST_KEYS.filter(locked);
+  const done = filled === TEST_KEYS.length;
   const end = done && full ? conclude(self, await getLife()) : null;
   const ai = isDemoMode || aiConfigured();
   const next = TEST_KEYS.find((k) => !resultLine(k, self) && !locked(k));
@@ -98,12 +102,12 @@ export default async function SiapaPage({ searchParams }: { searchParams: Promis
 
       <section id="hasil" className="card mt-5 scroll-mt-20 p-5 lg:p-6">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className={H2}>{done ? "Kesimpulan saya" : "Hasil saya"}</h2>
-          <span className="shrink-0 text-sm text-muted">{all.count} dari 5 terisi</span>
+          <h2 className={H2}>{done && full ? "Kesimpulan saya" : "Hasil saya"}</h2>
+          <span className="shrink-0 text-sm text-muted">{filled} dari 5 terisi</span>
         </div>
         {(end?.story || all.headline) && <p className="mt-2 text-lg leading-relaxed font-semibold text-heading">{end?.story ?? all.headline}</p>}
         {full && all.count > 0 && !done && <p className="mt-2 text-sm leading-relaxed text-muted">Setelah kelima tes terisi, hasilnya dihubungkan dengan mimpi, bisnis, keuangan, dan kegiatan Anda.</p>}
-        {all.count === 0 && <p className="mt-2 text-[15px] leading-relaxed text-ink">Belum ada tes yang diisi. Mulai dari Growth Stage, hanya 3 menit.</p>}
+        {all.count === 0 && <p className="mt-2 text-[15px] leading-relaxed text-ink">{filled ? "Isi Growth Stage dulu untuk melihat langkah pertama Anda." : "Belum ada tes yang diisi. Mulai dari Growth Stage, hanya 3 menit."}</p>}
 
         {all.count > 0 && full && (
           <>
@@ -164,9 +168,22 @@ export default async function SiapaPage({ searchParams }: { searchParams: Promis
         )}
         {!full && (
           <div className="mt-4 rounded-2xl bg-heading p-5 text-white">
-            <p className="flex items-center gap-2 font-bold"><Lock className="h-4 w-4 text-gold" /> Kesimpulan lengkap ada di Plus</p>
+            <p className="flex items-center gap-2 font-bold"><Lock className="h-4 w-4 text-gold" /> {shut.length ? `${shut.length} tes lagi dan kesimpulan lengkap ada di Plus` : "Kesimpulan lengkap ada di Plus"}</p>
+            {shut.length > 0 && (
+              <ul className="mt-3 space-y-2">
+                {shut.map((k) => (
+                  <li key={k}>
+                    <Link href={TESTS[k].href} className="flex items-center gap-3 rounded-2xl bg-white/10 p-3 transition hover:bg-white/15">
+                      <span className="text-2xl" aria-hidden>{TESTS[k].emoji}</span>
+                      <span className="min-w-0 flex-1"><b className="block text-[15px]">{TESTS[k].name}</b><span className="block text-sm leading-snug text-white/85">{TESTS[k].question}</span></span>
+                      <span className="shrink-0 text-xs font-semibold text-gold">{resultLine(k, self) ? "Lihat hasil" : "Lihat contoh"} ›</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
             <ul className="mt-2 space-y-1.5 text-sm text-white/90">
-              {["Kelima hasil digabung menjadi satu cerita tentang Anda", "Dihubungkan dengan mimpi, bisnis, keuangan, dan kegiatan Anda", "Mana yang perlu dilatih, mana yang sebaiknya dibantu orang lain", "3 langkah berikutnya, bukan hanya 1", "People Style dan Business Skills terbuka"].map((t) => (
+              {["Kelima hasil digabung menjadi satu cerita tentang Anda", "Dihubungkan dengan mimpi, bisnis, keuangan, dan kegiatan Anda", "Mana yang perlu dilatih, mana yang sebaiknya dibantu orang lain", "3 langkah berikutnya, bukan hanya 1"].map((t) => (
                 <li key={t} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-gold" /> {t}</li>
               ))}
             </ul>
@@ -231,7 +248,7 @@ export default async function SiapaPage({ searchParams }: { searchParams: Promis
                     </div>
                   )}
                   <p className="text-sm text-muted">Waktu mengisi {t.time}. Ulangi: {t.again.charAt(0).toLowerCase() + t.again.slice(1)}.</p>
-                  <Link href={t.href} className={mine ? "btn-ghost w-full" : "btn-primary w-full"}>{mine ? "Lihat hasil saya" : locked(k) ? "Lihat tes ini" : "Isi tes ini"} <ArrowRight className="h-4 w-4" /></Link>
+                  <Link href={t.href} className={mine ? "btn-ghost w-full" : "btn-primary w-full"}>{mine ? "Lihat hasil saya" : locked(k) ? "Lihat contoh, terbuka di Plus" : "Isi tes ini"} <ArrowRight className="h-4 w-4" /></Link>
                 </div>
               </details>
             );

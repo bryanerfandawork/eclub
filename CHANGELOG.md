@@ -5,6 +5,13 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.110.0 - 2027-01-01
+- Di paket Gratis, tes yang bisa diisi adalah Growth Stage, lengkap dengan langkah pertama Anda. Talent Type, People Style, Business Skills, dan Life Balance terbuka di Plus dan Pro AI.
+- Hasil tes yang sudah pernah Anda isi tetap bisa dilihat.
+- Setiap tes yang terkunci menampilkan contoh hasil, jadi Anda tahu apa yang akan didapat.
+- Syarat naik tahap tetap bisa dipenuhi di paket Gratis: cukup pilih 3 minat atau bakat di Potensi Diri.
+- SQL 183 (opsional): batas Talent Type dan Life Balance bisa diubah di Admin > Paket.
+
 ## 0.109.0 - 2027-01-01
 - Pomodoro layar penuh dengan timer besar, konfirmasi saat Selesai, dan semi fokus (Plus).
 - Musik: gamelan, popdut, 24 lagu lofi, playlist bergantian, dan link YouTube (Plus).

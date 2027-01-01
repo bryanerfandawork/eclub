@@ -34,7 +34,7 @@ function Bars({ items }: { items: { label: string; value: number }[] }) {
 
 function Slot({ title, desc, href, locked, cta }: { title: string; desc: string; href: string; locked: boolean; cta: string }) {
   return (
-    <Link href={locked ? "/fitur-plus" : href} className="mt-2 flex items-center gap-3 rounded-xl border border-dashed border-white/25 px-3 py-2.5 text-xs hover:bg-white/10">
+    <Link href={href} className="mt-2 flex items-center gap-3 rounded-xl border border-dashed border-white/25 px-3 py-2.5 text-xs hover:bg-white/10">
       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/10 text-base">{locked ? <Lock className="h-4 w-4 text-gold" /> : "＋"}</span>
       <span className="min-w-0 flex-1">
         <b className="block text-white">{title}</b>
@@ -48,7 +48,7 @@ function Slot({ title, desc, href, locked, cta }: { title: string; desc: string;
 /**
  * Kartu Karakter di Taman Tumbuh (Ridha, 13 Des 2026): hasil tes jadi "statistik karakter" seperti di game.
  *  - Jenis karakter = People Style (Plus), kekuatan usaha = Business Skills (Plus),
- *    bakat = Talent Type (Gratis), keseimbangan hidup = Life Balance (Gratis), wilayah = Growth Stage (Gratis).
+ *    bakat = Talent Type (Plus), keseimbangan hidup = Life Balance (Plus), wilayah = Growth Stage (Gratis).
  *  - Slot kosong mengajak mengisi tes; hasil lebih dari 90 hari diberi tanda "Waktunya tes ulang".
  */
 export function CharacterCard({
@@ -56,18 +56,22 @@ export function CharacterCard({
   disc,
   discLocked,
   jalur,
+  jalurLocked,
   ew,
   ewLocked,
   wheel,
+  wheelLocked,
   placement,
 }: {
   a: AvatarConfig;
   disc: { result: DiscResult; created_at: string } | null;
   discLocked: boolean;
   jalur: JalurRow | null;
+  jalurLocked: boolean;
   ew: { scores: Record<string, number>; created_at: string } | null;
   ewLocked: boolean;
   wheel: { scores: Record<string, number>; created_at: string } | null;
+  wheelLocked: boolean;
   placement: Placement | null;
 }) {
   const p = disc?.result.natural.primary;
@@ -118,7 +122,7 @@ export function CharacterCard({
               <span className="text-xs text-gold">Detail ›</span>
             </Link>
           ) : (
-            <Slot title={JALUR_NAME} desc="28 pilihan, 5 menit, gratis" href={JALUR_HREF} locked={false} cta="Isi tes ›" />
+            <Slot title={JALUR_NAME} desc="28 pilihan, sekitar 5 menit" href={JALUR_HREF} locked={jalurLocked} cta="Isi tes ›" />
           )}
         </div>
 
@@ -140,7 +144,7 @@ export function CharacterCard({
               <Bars items={WHEEL_AREAS.map((w) => ({ label: w.label.split(" & ")[0], value: Number(wheel.scores[w.key] ?? 0) }))} />
             </Link>
           ) : (
-            <Slot title="Life Balance" desc="8 area hidup, 2 menit, ulangi tiap bulan" href="/wheel-of-life" locked={false} cta="Isi ›" />
+            <Slot title="Life Balance" desc="8 area hidup, 2 menit, ulangi tiap bulan" href="/wheel-of-life" locked={wheelLocked} cta="Isi ›" />
           )}
         </div>
 

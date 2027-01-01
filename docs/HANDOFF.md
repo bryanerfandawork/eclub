@@ -1212,3 +1212,12 @@ Masalahnya: fitur Mimpi jarang dibuka karena terpisah dari kegiatan harian. Jadi
 
 - v0.109.0: pemutar punya layar penuh/semi (`SEMI_PAGES` di lib/pomodoro.ts); daftar lagu di `TRACKS` (disintesis, indeks menentukan bunyi); YouTube lewat pemutar resmi yang harus tetap terlihat (min 200x200).
 - **Halaman digabung (disetujui Ridha 1 Jan 2027, 21.25 WIB):** `/rekap` menjadi `RekapSection` (lipatan `#rekap` di `/siapa-saya`), `/rutinitas` diarahkan ke `/tim#baru`, formulirnya di `components/rutin/forms.tsx`. Pengalihan ada di `next.config`. Isian `rutinitas` di `LATER` dipecah menjadi `work` dan `challenge`.
+
+## Tes gratis hanya Growth Stage (1 Jan 2027, v0.110.0, SQL 183 opsional, Ridha)
+- **Keputusan Ridha:** empat tes lain berbayar supaya terasa bernilai. Aturan ini menggantikan pembagian paket di bagian Growth Compass v0.106.0.
+- **Batas paket:** `TEST_LIMIT` di `lib/compass.ts` (`jalur_test`, `disc_test`, `assessment_attempts`, `wheel_test`), semuanya Gratis 0. Baris `jalur_test` dari SQL 178 dibaca sebagai 0 sampai SQL 183 dijalankan. Dijaga juga di `submitJalur` dan `saveWheel`.
+- **Hasil lama** akun Gratis tetap terlihat. Mengisi ulang terbuka di Plus. Setelah Trial atau langganan berakhir, aturannya sama.
+- **Terkunci:** `TestLock` menampilkan contoh hasil dan ajakan Plus (atau Trial bila memenuhi syarat).
+- **Kesimpulan Gratis** hanya memakai Growth Stage, 1 langkah.
+- **Syarat naik tahap** Personal Mapping mengarah ke `/potensi#minat` (gratis). Jangan membuat syarat tahap yang hanya bisa dipenuhi dengan tes berbayar.
+- Next SQL = 186 bila 184 dan 185 terpakai (cek folder `supabase`).

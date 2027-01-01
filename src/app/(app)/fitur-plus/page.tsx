@@ -79,10 +79,11 @@ export default async function FiturPlusPage() {
       title: "Kenali diri lebih dalam",
       note: "Supaya langkah Anda sesuai dengan diri Anda.",
       items: [
-        ["🧭", "Kesimpulan lengkap Growth Compass", "Kelima tes digabung, lalu dihubungkan dengan mimpi, bisnis, keuangan, dan kegiatan Anda. Lengkap dengan 3 langkah. Gratis: ringkasan dan 1 langkah.", "/siapa-saya"],
-        ["🌟", "Analisa lengkap Talent Type", "Kenali bakat bawaan Anda. Tesnya gratis, Plus membuka jebakan uang, ide penghasilan, rekan pelengkap, dan rencana 4 minggu.", "/jalur-rezeki"],
+        ["🧭", "Kesimpulan lengkap Growth Compass", "Kelima tes digabung, lalu dihubungkan dengan mimpi, bisnis, keuangan, dan kegiatan Anda. Lengkap dengan 3 langkah. Gratis: hanya Growth Stage dan 1 langkah.", "/siapa-saya"],
+        ["🌟", "Talent Type", "Kenali bakat bawaan Anda, lengkap dengan jebakan uang, ide penghasilan, rekan pelengkap, dan rencana 4 minggu.", "/jalur-rezeki"],
         ["💺", "People Style", "Kenali cara Anda menghadapi orang lain.", "/gaya-diri"],
         ["🛠️", "Business Skills", "Ukur keterampilan usaha Anda.", "/assessment/8-wheel-entrepreneur"],
+        ["❤️", "Life Balance", "Cek keseimbangan hidup Anda setiap bulan.", "/wheel-of-life"],
         ["🃏", "Kartu Karakter lengkap", "Jenis karakter & kekuatan usaha ikut mengisi Kartu Karakter di Taman Tumbuh.", "/dashboard#karakter"],
         ["💡", "Peta Income 6 bulan & ide penghasilan", "Lihat perkembangan tiap sumber uang dan 9 ide yang cocok untuk Anda. Gratis: peta bulan ini.", "/income"],
       ],

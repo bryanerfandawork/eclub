@@ -16,6 +16,9 @@ export const TEST_NAME: Record<TestKey, { name: string; tag: string; old: string
   hidup: { name: "Life Balance", tag: "cek keseimbangan hidup Anda", old: "roda hidup wheel of life" },
 };
 
+/** Batas paket tiap tes di Admin > Paket. Gratis hanya Growth Stage (Ridha, 1 Jan 2027). */
+export const TEST_LIMIT: Record<Exclude<TestKey, "posisi">, string> = { jalur: "jalur_test", gaya: "disc_test", usaha: "assessment_attempts", hidup: "wheel_test" };
+
 const OLD: [RegExp, string][] = [
   [/Siapa Saya/g, "Growth Compass"],
   [/Cek Posisi/g, "Growth Stage"],

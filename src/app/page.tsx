@@ -26,6 +26,7 @@ import { WEEK_LIBUR, WEEK_TARGET } from "@/lib/consistency";
 import { DreamScene } from "@/components/dreams/scene";
 import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
 import { defaultAvatar, type AvatarConfig } from "@/lib/avatar";
+import { TEST_LIMIT } from "@/lib/compass";
 import { TEST_KEYS, TESTS } from "@/lib/siapa";
 import { parsePartners } from "@/lib/partners";
 
@@ -248,7 +249,7 @@ export default async function Home() {
     "Atur sendiri kartu geser di Hari ini: bisnis, tagihan, stok, target, dan lainnya",
     "Pomodoro 50/10, puluhan lagu lofi, gamelan, dan popdut, link YouTube, serta semi fokus, juga untuk tim Anda saat shift, dan jam Panduan hari sesuai jadwal Anda",
     "Diingatkan di HP saat waktu luang Anda: satu langkah kecil untuk mimpi, lengkap dengan jejak 30 hari",
-    "EClub Growth Compass lengkap: 5 tes menjadi satu kesimpulan yang terhubung dengan mimpi, bisnis, dan keuangan Anda, plus 3 langkah berikutnya. Termasuk CV otomatis (PDF)",
+    "EClub Growth Compass lengkap: Talent Type, People Style, Business Skills, dan Life Balance terbuka. Kelima tes menjadi satu kesimpulan yang terhubung dengan mimpi, bisnis, dan keuangan Anda, plus 3 langkah berikutnya. Termasuk CV otomatis (PDF)",
     "Papan pengumuman tim: info penting tampil di HP semua anggota, dan Anda tahu siapa yang belum baca",
     "Tugas belum beres? Tim melapor alasannya sekali isi (lanjut besok, tidak dikerjakan, ada kendala), Anda tinggal memutuskan",
     "Tindak lanjut di laporan tugas: banyak poin, untuk siapa saja di tim, dengan deadline dan pengingat sampai beres",
@@ -277,7 +278,7 @@ export default async function Home() {
     `Teman Tumbuh, misi harian, poin & lencana`,
     `Mimpi bergambar (${lim("dreams")}), bisa memakai foto sendiri`,
     "Tahap saya: tahu sedang di tahap mana dan langkah berikutnya",
-    "3 tes EClub Growth Compass: Growth Stage (tahap Anda), Talent Type (bakat bawaan), dan Life Balance (keseimbangan hidup)",
+    "Tes Growth Stage: 10 pertanyaan untuk tahu tahap Anda dan langkah pertamanya",
     "Kartu geser di Hari ini: pekan ini, keuangan, ikhtiar, dan hasil tes",
     "Sekarang ngapain? dan Panduan hari, plus Pomodoro 25/5 layar penuh dengan beberapa lagu",
     "1 langkah kecil untuk mimpi setiap hari & tombol sisihkan uang mulai Rp1.000",
@@ -308,7 +309,7 @@ export default async function Home() {
     { q: "Saya bukan pedagang. Apa gunanya target?", a: `Pilih target uang masuk per bulan, misalnya sampingan Rp1 juta untuk mimpi Anda. Setiap kali Anda mencatat uang masuk, progresnya naik sendiri dan terlihat di Hari ini. Yang berjualan bisa memakai target jual per hari, terisi dari Kasir. Setiap Minggu, EClub menunjukkan hasilnya dan Anda memilih satu fokus saja. Gratis ${lim("targets") ?? "beberapa"} target, Plus bisa beberapa sekaligus.${ai ? " Pro AI menyarankan fokusnya." : ""}` },
     { q: "Saya mengelola usaha orang lain. Apakah omzetnya dihitung sebagai uang saya?", a: "Tidak. Pilih Saya hanya mengelola di Bisnisku. Kasir, stok, dan laporannya tetap jalan, tetapi uang usahanya tidak masuk kekayaan, Peta Income, atau saran target Anda. Yang dihitung hanya gaji atau bagian yang benar-benar Anda terima. Bisnisku ada di paket Plus." },
     { q: "Sudah punya target, lalu bagaimana cara mencapainya?", a: "Di bawah target ada empat cara menjalaninya: Tantangan & Kebiasaan untuk yang dilakukan setiap hari, Aktivitas untuk pekerjaan dan tugasnya, Acara untuk yang ada tanggalnya, dan Ikhtiar Langit untuk doanya, sesuai keyakinan Anda. Semuanya tersambung ke mimpi yang sama, dan yang perlu dikerjakan tampil di Hari ini. Pilih yang cocok saja. Gratis bisa memakai tantangan, aktivitas sendiri, dan Ikhtiar Langit. Plus menambah tim, membuat acara, dan lebih banyak target." },
-    { q: "Apa itu EClub Growth Compass?", a: `Lima tes buatan EClub untuk mengenali diri dan arah Anda. Growth Stage: lihat tahap perjalanan Anda. Talent Type: kenali bakat bawaan Anda. People Style: kenali cara Anda menghadapi orang lain. Business Skills: ukur keterampilan usaha Anda. Life Balance: cek keseimbangan hidup Anda. Setelah kelimanya terisi, Anda mendapat satu kesimpulan dan langkah berikutnya. Gratis: 3 tes, ringkasan, dan satu langkah. Plus: kelima tes dan kesimpulan yang dihubungkan dengan mimpi, bisnis, dan keuangan Anda.${ai ? " Pro AI: arahan pribadi untuk 4 minggu dari semua catatan Anda." : ""} Hasilnya bahan mengenal diri, bukan kepastian.` },
+    { q: "Apa itu EClub Growth Compass?", a: `Lima tes buatan EClub untuk mengenali diri dan arah Anda. Growth Stage: lihat tahap perjalanan Anda. Talent Type: kenali bakat bawaan Anda. People Style: kenali cara Anda menghadapi orang lain. Business Skills: ukur keterampilan usaha Anda. Life Balance: cek keseimbangan hidup Anda. Setelah kelimanya terisi, Anda mendapat satu kesimpulan dan langkah berikutnya. Gratis: Growth Stage, lengkap dengan langkah pertama Anda. Plus: kelima tes dan kesimpulan yang dihubungkan dengan mimpi, bisnis, dan keuangan Anda.${ai ? " Pro AI: arahan pribadi untuk 4 minggu dari semua catatan Anda." : ""} Hasilnya bahan mengenal diri, bukan kepastian.` },
     { q: "Saya sibuk sekali. Kapan sempat mengurus mimpi?", a: "Cukup sekitar 10 menit sehari. Foto mimpi Anda tampil di Hari ini, lengkap dengan satu langkah kecil dan tombol menyisihkan uang. Gambar besarnya ada di Taman. Saat bingung mulai dari mana, Sekarang ngapain? menunjukkan satu hal terpenting. Terasa berat? Kerjakan sebagian saja. Saat uang masuk dicatat, EClub juga menawarkan menyisihkan sedikit, jadi mimpi ikut maju di tengah kesibukan. Terlewat sehari tidak masalah, besok lanjut lagi. Semua ini gratis. Plus menambah pengingat di HP pada waktu luang pilihan Anda dan jejak 30 hari." },
     { q: "Saya belum tahu mimpi saya apa. Bisa mulai?", a: "Bisa. Jawab 3 pertanyaan singkat, lalu EClub menyarankan 3 mimpi yang dekat dengan keadaan Anda, termasuk mimpi kecil 30 hari untuk dicoba dulu. Langkah pertamanya sudah disiapkan dan boleh diganti kapan saja." },
     { q: "Apa beda Peta Income, Target, dan Rapor Mingguan?", a: `Ketiganya satu alur. Peta Income menunjukkan uang Anda datang dari mana dan kurang berapa untuk mimpi. Target mengubah kekurangan itu jadi angka kecil. Rapor Mingguan menunjukkan hasilnya setiap Minggu, lalu Anda memilih satu fokus yang tampil di Hari ini. Anda cukup mencatat uang sekali di Keuangan, sisanya terisi sendiri. Semuanya bisa dipakai di paket Gratis. Plus menambah perkembangan 6 bulan dan beberapa target.${ai ? " Pro AI memberi saran fokus." : ""}` },
@@ -926,7 +927,7 @@ export default async function Home() {
               <span className="min-w-0">
                 <b className="block text-heading">{TESTS[k].name}</b>
                 <span className="block text-[15px] leading-snug text-ink">{TESTS[k].question}</span>
-                <span className="mt-1.5 block text-xs font-semibold text-brand">{TESTS[k].time} · {(k === "gaya" && lim("disc_test") === 0) || (k === "usaha" && lim("assessment_attempts") === 0) ? "Plus" : "Gratis"}</span>
+                <span className="mt-1.5 block text-xs font-semibold text-brand">{TESTS[k].time} · {k !== "posisi" && (features.find((f) => f.key === TEST_LIMIT[k]) ?? DEFAULT_FEATURES.find((f) => f.key === TEST_LIMIT[k]))?.free_limit === 0 ? "Plus" : "Gratis"}</span>
               </span>
             </li>
           ))}
@@ -936,7 +937,7 @@ export default async function Home() {
             <p className="text-xl font-bold">Setelah kelimanya terisi, Anda mendapat satu kesimpulan.</p>
             <p className="mt-2 text-[15px] leading-relaxed text-white/85">Mana yang dikerjakan sendiri, mana yang perlu dipelajari, mana yang sebaiknya dibantu orang lain. Plus menghubungkannya dengan mimpi, bisnis, dan keuangan Anda.{ai ? " Pro AI menyusun arahan pribadi untuk 4 minggu." : ""}</p>
           </div>
-          <Link href="/daftar?next=/siapa-saya" className="btn-gold mt-5 w-full px-7 py-3.5 lg:mt-0 lg:w-auto">Kenali diri saya, gratis <ArrowRight className="h-4 w-4" /></Link>
+          <Link href="/daftar?next=/siapa-saya" className="btn-gold mt-5 w-full px-7 py-3.5 lg:mt-0 lg:w-auto">Mulai dari Growth Stage, gratis <ArrowRight className="h-4 w-4" /></Link>
         </div>
       </section>
 
