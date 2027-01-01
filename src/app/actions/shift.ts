@@ -48,10 +48,10 @@ export async function oneStart(): Promise<Res> {
   return { ok: true };
 }
 
-export async function endShift(id: string, counted: number | null, note: string): Promise<Res & { stats?: ShiftStats }> {
+export async function endShift(id: string, counted: number | null, note: string, /** Jam selesai yang sebenarnya; kosong = sekarang. */ ended?: string | null): Promise<Res & { stats?: ShiftStats }> {
   if (!UUID.test(id)) return { error: "Shift tidak ditemukan." };
-  const r = await call("shift_end", { p_shift: id, p_counted: counted === null ? null : money(counted), p_note: String(note ?? "").slice(0, 500) });
-  if (r.error) return { error: r.error };
+  const r = await call("shift_end", { p_shift: id, p_counted: counted === null ? null : money(counted), p_note: String(note ?? "").slice(0, 500), ...(ended && Number.isFinite(Date.parse(ended)) ? { p_ended: new Date(ended).toISOString() } : {}) });
+  if (r.error) return { error: ended && /SQL 135/.test(r.error) ? "Pilihan jam lain belum aktif. Pilih Sekarang dulu." : r.error };
   revalidatePath(`/bisnis/shift/${id}`);
   return { ok: true, stats: r.data as ShiftStats };
 }

@@ -51,6 +51,8 @@ export type Shift = {
   started_at: string;
   ended_at: string | null;
   end_reason: "self" | "owner" | "auto" | null;
+  /** Kapan tombol Selesai ditekan. Bisa sesudah ended_at bila jam selesainya dipilih sendiri (SQL 184). */
+  closed_at?: string | null;
   late_min: number;
   opening_cash: number | null;
   expected_cash: number | null;
@@ -85,6 +87,18 @@ export const clockAt = (iso: string, tz = "Asia/Jakarta") => new Date(iso).toLoc
 export const durText = (from: string, to?: string | null) => {
   const m = Math.max(0, Math.round((Date.parse(to ?? new Date().toISOString()) - Date.parse(from)) / 60_000));
   return m < 60 ? `${m} menit` : `${Math.floor(m / 60)} jam${m % 60 ? ` ${m % 60} menit` : ""}`;
+};
+/** Jam selesai dipilih sendiri: shift baru ditutup lama setelah orangnya pulang. */
+export const closedLate = (s: Pick<Shift, "ended_at" | "closed_at" | "end_reason">) => !!s.ended_at && !!s.closed_at && s.end_reason !== "auto" && Date.parse(s.closed_at) - Date.parse(s.ended_at) > 5 * 60_000;
+/** Jadwalnya sudah lewat minimal `min` menit, tapi shiftnya belum ditutup. */
+export const overdue = (s: Pick<Shift, "ended_at" | "plan_end" | "started_at">, min = 0) => !s.ended_at && !!s.plan_end && Date.now() >= Math.max(Date.parse(s.plan_end), Date.parse(s.started_at) + 3600_000) + min * 60_000;
+/** "19:05" menjadi waktu terakhir yang jamnya segitu, sebelum sekarang. */
+export const lastClock = (time: string, tz = "Asia/Jakarta") => {
+  const now = new Date();
+  const [h, m] = now.toLocaleTimeString("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit" }).split(":").map(Number);
+  const [a, b] = time.split(":").map(Number);
+  const back = (h * 60 + m - a * 60 - b + 1440) % 1440;
+  return back ? new Date(Math.floor(now.getTime() / 60_000) * 60_000 - back * 60_000).toISOString() : now.toISOString();
 };
 /** Hari dalam kata: "Setiap hari", "Sen–Jum", atau daftar harinya. */
 export const daysText = (d: number[]) => {

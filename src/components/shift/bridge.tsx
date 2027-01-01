@@ -5,13 +5,19 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ChevronRight, Play } from "lucide-react";
 import { taskTimer, setTaskStatus } from "@/app/actions/team";
-import { getBridge, getDueShift, type BridgeKind, type BridgeView } from "@/app/actions/shift-bridge";
+import type { BridgeKind, BridgeView, getDueShift } from "@/lib/shift-bridge-server";
 import { PendingButton } from "@/components/pending-button";
 import { BackLayer } from "@/lib/back-layer";
 import { BRIDGE_EVT, BRIDGE_REPORTED } from "@/lib/shift-bridge";
 import { clockAt } from "@/lib/shift";
 import { geoTag } from "@/lib/work-geo";
 import { StartShift } from "./my-shift";
+
+/** Tidak memakai server action, supaya jawabannya tidak dibuang saat alamat halaman dirapikan (lihat api/shift/sambung). */
+const load = async <T,>(kind: string, id = ""): Promise<T | null> => {
+  const r = await fetch(`/api/shift/sambung?jenis=${kind}&id=${encodeURIComponent(id)}`, { cache: "no-store" });
+  return r.ok ? ((await r.json()) as T) : null;
+};
 
 const KINDS = ["mulai", "selesai", "beres"];
 const SKIP = "eclub_sambung_nanti";
@@ -25,6 +31,8 @@ const skip = (key: string) => {
 
 const DUE = "eclub_shift_cek";
 const SNOOZE = 15 * 60_000;
+/** "Masih bekerja" saat jadwal sudah selesai: ditanya lagi 30 menit kemudian. */
+const SNOOZE_END = 30 * 60_000;
 /** Boleh dicek lagi sejak kapan: bukan anggota tim bisnis = besok, menekan "Nanti" = 15 menit lagi. */
 const dueFrom = () => {
   try { return Number(localStorage.getItem(DUE)) || 0; } catch { return 0; }
@@ -45,11 +53,11 @@ export function ShiftBridge() {
   const search = useSearchParams();
 
   const ask = useCallback(async (kind: BridgeKind, id: string) => {
-    const v = await getBridge(kind, id).catch(() => null);
+    const v = await load<BridgeView>(kind, id).catch(() => null);
     if (!v) return;
     if (v.type === "shift" && skipped(`m-${v.key}`)) return;
     // Sudah menjawab "masih bertugas": tanya lagi hanya setelah jam shiftnya habis.
-    if (v.type === "end" && skipped(`s-${v.key}`) && !(v.ends && Date.parse(v.ends) < Date.now())) return;
+    if (v.type === "end" && skipped(`${v.allDone ? "s" : "t"}-${v.key}`) && !(v.ends && Date.parse(v.ends) < Date.now())) return;
     setView(v);
   }, []);
 
@@ -100,10 +108,10 @@ export function ShiftBridge() {
       clearTimeout(timer);
       if (document.visibilityState !== "visible" || Date.now() < dueFrom() || Date.now() - last < 60_000) return;
       last = Date.now();
-      const r = await getDueShift().catch(() => null);
+      const r = await load<Awaited<ReturnType<typeof getDueShift>>>("waktunya").catch(() => null);
       if (!r) return;
       if (!r.member) return dueAfter(6 * 3600_000);
-      if (r.view?.type === "shift" && !busy.current && !skipped(`m-${r.view.key}`)) setView((v) => v ?? r.view);
+      if (r.view && !busy.current && !(r.view.type === "shift" && skipped(`m-${r.view.key}`))) setView((v) => v ?? r.view);
       const wait = r.next ? Date.parse(r.next) - Date.now() : 0;
       if (wait > 0 && wait < 12 * 3600_000) timer = setTimeout(check, wait + 1000);
     };
@@ -122,9 +130,10 @@ export function ShiftBridge() {
   if (!view) return null;
   const close = () => setView(null);
   const later = () => {
-    if (view.type === "shift" && view.due) { dueAfter(SNOOZE); setTimeout(() => window.dispatchEvent(new Event(DUE)), SNOOZE + 1000); }
+    const wait = view.type === "end" ? SNOOZE_END : SNOOZE;
+    if (view.type !== "tasks" && view.due) { dueAfter(wait); setTimeout(() => window.dispatchEvent(new Event(DUE)), wait + 1000); }
     else if (view.type === "shift") skip(`m-${view.key}`);
-    if (view.type === "end") skip(`s-${view.key}`);
+    else if (view.type === "end") skip(`${view.allDone ? "s" : "t"}-${view.key}`);
     close();
   };
   return (
@@ -141,10 +150,10 @@ export function ShiftBridge() {
         )}
         {view.type === "end" && (
           <>
-            <h2 id="sambung-judul" className="text-lg font-bold text-heading">{view.allDone ? "Tugas hari ini beres 🎉" : "Selesaikan shift juga?"}</h2>
-            <p className="mb-4 mt-1 text-sm text-muted">Shift <b className="text-heading">{view.planName}</b> di <b className="text-heading">{view.shopName}</b> masih berjalan{view.ends ? `, jadwalnya sampai ${clockAt(view.ends)} WIB` : ""}. {view.allDone ? "Mau diselesaikan juga?" : "Timer tugas Anda sudah berhenti."}</p>
+            <h2 id="sambung-judul" className="text-lg font-bold text-heading">{view.due ? "Shift sudah selesai?" : view.allDone ? "Tugas Anda beres 🎉" : "Selesaikan shift juga?"}</h2>
+            <p className="mb-4 mt-1 text-sm text-muted">Shift <b className="text-heading">{view.planName}</b> di <b className="text-heading">{view.shopName}</b> masih berjalan{view.ends ? `, jadwalnya sampai ${clockAt(view.ends)} WIB` : ""}. {view.due ? "Sudah pulang? Selesaikan dulu, supaya jam kerja Anda benar." : view.allDone ? "Mau diselesaikan juga?" : view.left ? `Tugas ini beres, masih ada ${view.left} tugas lagi.` : "Timer tugas Anda sudah berhenti."}</p>
             <button type="button" onClick={() => { close(); router.push("/shift?selesai=1"); }} className="btn-primary w-full">Ya, selesaikan shift</button>
-            <button type="button" onClick={later} className="btn-ghost mt-2 w-full">Belum, saya masih bertugas</button>
+            <button type="button" onClick={later} className="btn-ghost mt-2 w-full">{view.due ? "Masih bekerja, ingatkan 30 menit lagi" : "Belum, saya masih bertugas"}</button>
           </>
         )}
         {view.type === "tasks" && (
