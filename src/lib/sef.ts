@@ -9,7 +9,7 @@ export const SPARK = {
   desc: "Banyak orang stuck bukan karena modal atau pemasaran, tetapi karena kehilangan spark. Semuanya dimulai dari menemukan kembali cita-cita dan alasan Anda bangun setiap pagi.",
   tools: [
     { label: "Definisi Sukses & Visi", href: "/my-life" },
-    { label: "Tes Gaya Diri", href: "/gaya-diri" },
+    { label: "People Style", href: "/gaya-diri" },
     { label: "Dream Planner", href: "/goals" },
   ] as Tool[],
 };
@@ -28,7 +28,7 @@ export const SEF_STEPS: { key: SefStepKey; phase: (typeof SEF_PHASES)[number]["k
     no: 1,
     name: "Personal Mapping",
     desc: "Memetakan potensi, kekuatan, dan kompetensi entrepreneur Anda.",
-    tools: [{ label: "Tes Jalur Rezeki", href: "/jalur-rezeki" }, { label: "Tes 8 Wheel Entrepreneur", href: "/assessment/8-wheel-entrepreneur" }],
+    tools: [{ label: "Talent Type", href: "/jalur-rezeki" }, { label: "Business Skills", href: "/assessment/8-wheel-entrepreneur" }],
   },
   {
     key: "acquisition",

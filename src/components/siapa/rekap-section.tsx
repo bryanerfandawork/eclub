@@ -1,8 +1,6 @@
-import { panggil } from "@/lib/greet";
 import { Info } from "@/components/info";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Circle, Crown, Gem, Lock, Newspaper, Sparkles, Target, TrendingUp, Users } from "lucide-react";
-import { PageHeader } from "@/components/ui";
+import { ArrowRight, BookOpen, ChevronDown, Circle, Crown, Gem, Lock, Newspaper, Sparkles, Target, TrendingUp, Users } from "lucide-react";
 import { ackStep } from "@/app/actions/journey";
 import { PendingButton } from "@/components/pending-button";
 import { getAssessmentResults, getDreams, getProfile } from "@/lib/data";
@@ -20,12 +18,11 @@ import { PLACEMENT_COPY, PLACEMENT_KEY, type Placement } from "@/lib/placement";
 import { compactRupiah, rupiah } from "@/lib/format";
 import { getJourney } from "@/lib/steps-server";
 
-export const metadata = { title: "Rekap & Rekomendasi" };
-
 const KINDS: IncomeKind[] = ["active", "massive", "passive"];
 const STEP_OF: Record<IncomeKind, string[]> = { active: ["personal_mapping", "acquisition"], massive: ["systemation", "transformation"], passive: ["investation"] };
 
-export default async function RekapPage() {
+/** Semua isian member dan saran kelas, bacaan, serta ide income. Dulu halaman /rekap, digabung ke Growth Compass (Ridha, 1 Jan 2027). */
+export async function RekapSection() {
   const [profile, dreams, disc, placed, income, courses, articles, recoLimit, journey, jalur] = await Promise.all([
     getProfile(),
     getDreams(),
@@ -52,11 +49,17 @@ export default async function RekapPage() {
   const chips = income ? [...income.interests, ...income.talents, ...income.passions].slice(0, 6) : [];
   const assetsHave = income ? (Object.keys(ASSETS) as (keyof Assets)[]).filter((k) => income.assets[k].length) : [];
   const faster = s?.monthsNow && s.monthsWithPlan ? s.monthsNow - s.monthsWithPlan : 0;
-  const firstName = panggil(profile.full_name);
 
   return (
-    <>
-      <PageHeader eyebrow="Rekap & rekomendasi" title={firstName ? `${firstName}, ini peta Anda dalam satu halaman` : "Peta Anda dalam satu halaman"} desc="Semua yang sudah Anda isi, beserta rekomendasi kelas, ide income, bacaan, dan mentoring. Makin lengkap isiannya, makin tajam sarannya." />
+    <details id="rekap" className="group card mt-4 scroll-mt-20">
+      <summary className="flex cursor-pointer list-none items-center gap-3 p-5 [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0 flex-1">
+          <b className="block text-lg text-heading">Rekap isian dan saran untuk Anda</b>
+          <span className="block text-sm text-muted">Mimpi, keuangan, potensi, rencana, lalu kelas dan ide income yang cocok.</span>
+        </span>
+        <ChevronDown className="h-5 w-5 shrink-0 text-muted transition group-open:rotate-180" />
+      </summary>
+      <div className="border-t border-line p-5">
 
       {missing.length > 0 && (
         <div className="mb-6 rounded-2xl border border-gold/40 bg-gold-soft/60 p-5">
@@ -74,7 +77,7 @@ export default async function RekapPage() {
         </div>
       )}
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         <section className="card p-5">
           <p className="eyebrow flex items-center gap-1.5">
             <Gem className="h-3.5 w-3.5" /> 1 · Mimpi
@@ -126,8 +129,8 @@ export default async function RekapPage() {
           <p className="eyebrow flex items-center gap-1.5">
             <Sparkles className="h-3.5 w-3.5" /> 3 · Potensi diri
           </p>
-          {jalur && <p className="mt-2 text-sm font-semibold text-heading">Jalur Rezeki: {JALUR[jalur.result.rank[0]].name} dan {JALUR[jalur.result.rank[1]].name}</p>}
-          {nat?.primary && <p className="mt-2 text-sm font-semibold text-heading">Gaya Diri: {INSIGHTS[nat.primary].tagline}</p>}
+          {jalur && <p className="mt-2 text-sm font-semibold text-heading">Talent Type: {JALUR[jalur.result.rank[0]].name} dan {JALUR[jalur.result.rank[1]].name}</p>}
+          {nat?.primary && <p className="mt-2 text-sm font-semibold text-heading">People Style: {INSIGHTS[nat.primary].tagline}</p>}
           {chips.length > 0 && <p className="mt-1 text-sm text-ink">{chips.join(" · ")}</p>}
           {income && income.swot.s.length > 0 && <p className="mt-1 text-xs text-muted">Kekuatan utama: {income.swot.s.slice(0, 3).join(", ")}</p>}
           {assetsHave.length > 0 && <p className="mt-1 text-xs text-muted">Modal yang dimiliki: {assetsHave.map((k) => ASSETS[k].title.replace("Modal ", "")).join(", ")}</p>}
@@ -154,9 +157,9 @@ export default async function RekapPage() {
         </section>
       </div>
 
-      <h2 className="mt-10 text-xl font-bold text-heading">Rekomendasi untuk Anda<Info>Disusun dari posisi SEF, Jalur Rezeki, Gaya Diri, minat-bakat, dan mimpi Anda.</Info></h2>
+      <h2 className="mt-8 text-xl font-bold text-heading">Rekomendasi untuk Anda<Info>Disusun dari posisi SEF, Talent Type, People Style, minat-bakat, dan mimpi Anda.</Info></h2>
 
-      <div className="mt-4 grid gap-4 md:grid-cols-2">
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <section className="card p-5">
           <p className="flex items-center gap-2 font-bold text-heading">
             <BookOpen className="h-4 w-4 text-brand" /> Kelas yang cocok sekarang
@@ -195,7 +198,7 @@ export default async function RekapPage() {
           </span>
         </div>
         {reco ? (
-          <div className="mt-3 grid gap-4 lg:grid-cols-3">
+          <div className="mt-3 grid gap-4">
             {KINDS.map((k) => (
               <div key={k} className="card p-5">
                 <p className="font-bold text-heading">{KIND_LABEL[k]}</p>
@@ -217,7 +220,7 @@ export default async function RekapPage() {
             <Lock className="h-7 w-7 shrink-0 text-gold" />
             <div className="flex-1">
               <p className="font-bold">9 ide income yang dicocokkan khusus untuk Anda</p>
-              <p className="mt-1 text-sm text-white/75">Member Plus mendapat ide active, massive, dan passive income berdasarkan Gaya Diri, minat-bakat, dan mimpi, lengkap dengan alasannya.</p>
+              <p className="mt-1 text-sm text-white/75">Member Plus mendapat ide active, massive, dan passive income berdasarkan People Style, minat-bakat, dan mimpi, lengkap dengan alasannya.</p>
             </div>
             <Link href="/paket" className="btn-gold shrink-0">
               <Crown className="h-4 w-4" /> Buka dengan Plus
@@ -253,13 +256,14 @@ export default async function RekapPage() {
             ) : (
               <form action={ackStep} className="mt-4">
                 <input type="hidden" name="step" value="rekap" />
-                <input type="hidden" name="next" value="/journey#nanti" />
+                <input type="hidden" name="next" value="/siapa-saya" />
                 <PendingButton className="btn-gold w-full py-3 sm:w-auto">Sudah saya baca ✓</PendingButton>
               </form>
             )}
           </section>
         );
       })()}
-    </>
+      </div>
+    </details>
   );
 }

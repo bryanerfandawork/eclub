@@ -1,5 +1,5 @@
 /**
- * Tes Jalur Rezeki: karya EClub (Ridha, 1 Jan 2027).
+ * Talent Type (nama lama: Tes Jalur Rezeki): karya EClub (Ridha, 1 Jan 2027).
  * Delapan jalur = delapan pekerjaan yang menghidupkan sebuah usaha, dari ide sampai aset. Nama, soal, teks hasil,
  * dan susunannya ditulis sendiri. JANGAN menyalin nama profil, soal, istilah, atau gambar dari Wealth Dynamics
  * (karya dan merek milik pihak lain) atau tes berlisensi lain. Dasar umum yang dipakai: minat kerja (Holland),
@@ -8,7 +8,7 @@
  * Kunci jalur tersimpan di assessment_results, jangan diubah.
  */
 export const JALUR_KEY = "jalur-rezeki";
-export const JALUR_NAME = "Tes Jalur Rezeki";
+export const JALUR_NAME = "Talent Type";
 export const JALUR_HREF = "/jalur-rezeki";
 export const JALUR_NOTE = "Alat refleksi buatan EClub, belum diuji secara ilmiah. Hasilnya tidak menentukan rezeki dan tidak menjamin penghasilan.";
 

@@ -35,6 +35,9 @@ const nextConfig: NextConfig = {
     return [
       { source: "/disc", destination: "/gaya-diri", permanent: true },
       // My Progress digabung ke Evaluasi, Pasar Koleksi menjadi Tukar Koleksi (13 & 14 Des 2026).
+      // Halaman dobel digabung (Ridha, 1 Jan 2027).
+      { source: "/rekap", destination: "/siapa-saya#rekap", permanent: true },
+      { source: "/rutinitas", destination: "/tim#baru", permanent: true },
       { source: "/progress", destination: "/evaluasi#progres", permanent: true },
       { source: "/avatar/pasar", destination: "/avatar/tukar", permanent: true },
     ];

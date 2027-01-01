@@ -79,10 +79,10 @@ export default async function FiturPlusPage() {
       title: "Kenali diri lebih dalam",
       note: "Supaya langkah Anda sesuai dengan diri Anda.",
       items: [
-        ["🧬", "Kesimpulan lengkap Siapa Saya", "Hasil kelima tes digabung: apa yang didahulukan, apa yang dilatih, apa yang dibantu orang lain, dan 3 langkah berikutnya. Gratis: ringkasan dan 1 langkah.", "/siapa-saya"],
-        ["🪧", "Analisa lengkap Jalur Rezeki", "Tesnya gratis. Plus membuka jebakan uang, ide penghasilan, rekan pelengkap, dan rencana 4 minggu.", "/jalur-rezeki"],
-        ["🧭", "Tes Gaya Diri", "Kenali cara kerja dan berkomunikasi Anda.", "/gaya-diri"],
-        ["🎡", "8 Wheel Entrepreneur", "Cek 8 sisi kesiapan Anda sebagai pengusaha.", "/assessment/8-wheel-entrepreneur"],
+        ["🧭", "Kesimpulan lengkap Growth Compass", "Kelima tes digabung, lalu dihubungkan dengan mimpi, bisnis, keuangan, dan kegiatan Anda. Lengkap dengan 3 langkah. Gratis: ringkasan dan 1 langkah.", "/siapa-saya"],
+        ["🌟", "Analisa lengkap Talent Type", "Kenali bakat bawaan Anda. Tesnya gratis, Plus membuka jebakan uang, ide penghasilan, rekan pelengkap, dan rencana 4 minggu.", "/jalur-rezeki"],
+        ["💺", "People Style", "Kenali cara Anda menghadapi orang lain.", "/gaya-diri"],
+        ["🛠️", "Business Skills", "Ukur keterampilan usaha Anda.", "/assessment/8-wheel-entrepreneur"],
         ["🃏", "Kartu Karakter lengkap", "Jenis karakter & kekuatan usaha ikut mengisi Kartu Karakter di Taman Tumbuh.", "/dashboard#karakter"],
         ["💡", "Peta Income 6 bulan & ide penghasilan", "Lihat perkembangan tiap sumber uang dan 9 ide yang cocok untuk Anda. Gratis: peta bulan ini.", "/income"],
       ],
@@ -162,7 +162,7 @@ export default async function FiturPlusPage() {
         <section className="card mb-5 p-5">
           <p className="text-sm font-bold text-heading">Yang sudah bisa Anda pakai gratis</p>
           <ul className="mt-2 grid gap-1.5 text-sm text-ink sm:grid-cols-2">
-            {["1 mimpi bergambar, bisa memakai foto sendiri", "Kartu geser: pekan ini, keuangan, ikhtiar & hasil tes", "Sekarang ngapain? & Panduan hari", "Pomodoro 25/5 dengan suara hujan", "Rencana & kebiasaan Hari ini", "1 Tantangan 7 hari dengan Mode Fokus, pengingat waktu sholat & evaluasi", "Laporan Harian & syukur", "1 Pengingat berulang (diingatkan pada hari H)", "Diary berkunci PIN (20 catatan/bulan) + 3 Halaman Kreatif", "Catat keuangan sederhana", "Cek Posisi", "Kelas gratis & artikel", "Backup manual ke Google Drive"].map((t) => (
+            {["1 mimpi bergambar, bisa memakai foto sendiri", "Kartu geser: pekan ini, keuangan, ikhtiar & hasil tes", "Sekarang ngapain? & Panduan hari", "Pomodoro 25/5 dengan suara hujan", "Rencana & kebiasaan Hari ini", "1 Tantangan 7 hari dengan Mode Fokus, pengingat waktu sholat & evaluasi", "Laporan Harian & syukur", "1 Pengingat berulang (diingatkan pada hari H)", "Diary berkunci PIN (20 catatan/bulan) + 3 Halaman Kreatif", "Catat keuangan sederhana", "Growth Stage", "Kelas gratis & artikel", "Backup manual ke Google Drive"].map((t) => (
               <li key={t} className="flex items-center gap-2">
                 <Check className="h-4 w-4 shrink-0 text-success" /> {t}
               </li>

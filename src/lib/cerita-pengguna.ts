@@ -72,12 +72,12 @@ export const PAIN = [
 
 /** Tes untuk mengenali diri (ditampilkan di bab "kenali diri"). */
 export const TES: Tes[] = [
-  { name: "Cek Posisi", untuk: "tahu posisi sekarang di peta Sustainable Entrepreneur Framework dan langkah pertama yang paling tepat", feature: "Cek Posisi" },
+  { name: "Growth Stage", untuk: "melihat tahap Anda sekarang di peta Sustainable Entrepreneur Framework dan langkah pertama yang paling tepat", feature: "Growth Stage" },
   { name: "My Life", untuk: "menemukan definisi sukses, 5 nilai hidup, visi 10 tahun, dan 3 prioritas", feature: "My Life" },
-  { name: "Tes Jalur Rezeki", untuk: "menemukan pekerjaan yang paling menghidupkan Anda, dan membandingkannya dengan yang Anda kerjakan sehari-hari", feature: "Tes Jalur Rezeki" },
-  { name: "Tes Gaya Diri", untuk: "mengenal cara bekerja, berkomunikasi, pemicu stres, serta peran dan karier yang paling cocok", feature: "Tes Gaya Diri" },
-  { name: "8 Wheel Entrepreneur", untuk: "mengukur 8 sisi diri entrepreneur: mana yang sudah kuat, mana yang perlu diperkuat", feature: "8 Wheel Entrepreneur" },
-  { name: "Roda Hidup", untuk: "mengecek 8 bagian hidup, dari kesehatan sampai keluarga, supaya tidak ada yang terabaikan", feature: "Roda Hidup" },
+  { name: "Talent Type", untuk: "mengenali bakat bawaan Anda, dan membandingkannya dengan yang Anda kerjakan sehari-hari", feature: "Talent Type" },
+  { name: "People Style", untuk: "mengenal cara Anda menghadapi orang lain, pemicu stres, serta peran dan karier yang paling cocok", feature: "People Style" },
+  { name: "Business Skills", untuk: "mengukur 8 keterampilan usaha: mana yang sudah kuat, mana yang perlu dipelajari", feature: "Business Skills" },
+  { name: "Life Balance", untuk: "mengecek 8 bagian hidup, dari kesehatan sampai keluarga, supaya tidak ada yang terabaikan", feature: "Life Balance" },
   { name: "Personal SWOT & Peta Income", untuk: "memetakan kekuatan, peluang, dan ide penghasilan yang cocok dengan minat & bakat", feature: "Personal SWOT & Peta Income" },
 ];
 
@@ -119,7 +119,7 @@ export const BAB: Bab[] = [
     when: "Hari 1",
     title: "Daftar 1 menit, lalu mimpinya terlihat di layar",
     story:
-      "{nama} daftar dengan email, mengisi nomor WhatsApp dan kota, lalu mengetik catatan pertamanya: beli bensin 30rb. Mudah. Lalu EClub bertanya: kalau uang sudah rapi, ingin dipakai untuk apa? {nama} terdiam sebentar, lalu memilih gambar Tanah Suci: Umroh bersama Ibu, Rp60 juta, 2 tahun lagi. Gambarnya bergerak pelan, masih redup seperti fajar. Tiga langkah kecilnya sudah terisi, tinggal pakai. Seketika muncul angkanya: sisihkan Rp2,5 juta per bulan, atau sekitar Rp83 ribu per hari. Ia menjawab Cek Posisi 3 menit, tahu dirinya ada di tahap Spark, lalu avatar kecil bernama Tumbu lahir di layar. EClub bertanya satu hal lagi: mau mulai dari mana? {nama} memilih membangun kebiasaan baik. Keuangan, usaha, dan tim bisa menyusul.",
+      "{nama} daftar dengan email, mengisi nomor WhatsApp dan kota, lalu mengetik catatan pertamanya: beli bensin 30rb. Mudah. Lalu EClub bertanya: kalau uang sudah rapi, ingin dipakai untuk apa? {nama} terdiam sebentar, lalu memilih gambar Tanah Suci: Umroh bersama Ibu, Rp60 juta, 2 tahun lagi. Gambarnya bergerak pelan, masih redup seperti fajar. Tiga langkah kecilnya sudah terisi, tinggal pakai. Seketika muncul angkanya: sisihkan Rp2,5 juta per bulan, atau sekitar Rp83 ribu per hari. Ia menjawab Growth Stage 3 menit, tahu dirinya ada di tahap Spark, lalu avatar kecil bernama Tumbu lahir di layar. EClub bertanya satu hal lagi: mau mulai dari mana? {nama} memilih membangun kebiasaan baik. Keuangan, usaha, dan tim bisa menyusul.",
     thought: "Ternyata kalau dipecah per hari, kok kelihatan mungkin ya.",
     features: ["Mulai 3 langkah + contoh mimpi", "Mau mulai dari mana?", "3 pertanyaan mencari mimpi", "Mimpi bergambar", "Dream Planner", "Mimpi setiap hari", "Tahap saya", "Perjalanan 5 Langkah SEF", "Avatar 12 tahap tumbuh"],
     shots: [
@@ -140,12 +140,12 @@ export const BAB: Bab[] = [
     when: "Hari 2",
     title: "Kenali diri dulu, baru melangkah",
     story:
-      "Sebelum sibuk mencatat, {nama} mengikuti beberapa tes singkat di EClub. Hasilnya bikin ia tersenyum: ternyata ia kuat mengajak orang dan menjaga hubungan, tapi lemah di pencatatan dan sistem. Pantas {usaha} ramai pelanggan setia, tapi uangnya tidak pernah jelas. Awalnya ia bingung membedakan tesnya, lalu halaman Siapa Saya menjelaskannya seperti naik mobil: ada petanya, jenis mobilnya, cara menyetirnya, mesinnya, dan penumpangnya. Lewat My Life ia menulis apa arti sukses baginya, dan di Peta Income ia memetakan dari mana saja uangnya datang. Semua hasilnya tersimpan dan dipakai fitur lain, mulai dari langkah sampai kelas yang disarankan.",
+      "Sebelum sibuk mencatat, {nama} mengikuti beberapa tes singkat di EClub. Hasilnya bikin ia tersenyum: ternyata ia kuat mengajak orang dan menjaga hubungan, tapi lemah di pencatatan dan sistem. Pantas {usaha} ramai pelanggan setia, tapi uangnya tidak pernah jelas. Awalnya ia bingung membedakan tesnya, lalu EClub Growth Compass menjelaskannya seperti sebuah perjalanan: mimpi adalah tujuannya, usahanya adalah kendaraannya, dan kelima tes mengenali orang di dalamnya. Lewat My Life ia menulis apa arti sukses baginya, dan di Peta Income ia memetakan dari mana saja uangnya datang. Semua hasilnya tersimpan dan dipakai fitur lain, mulai dari langkah sampai kelas yang disarankan.",
     thought: "Pantesan. Bukan aku malas, memang bagian ini yang perlu dibantu.",
-    features: ["Siapa Saya", "Cek Posisi", "Roda Hidup", "My Life", "Personal SWOT & Peta Income"],
+    features: ["Growth Compass", "Growth Stage", "Life Balance", "My Life", "Personal SWOT & Peta Income"],
     shots: [],
     ragu: [
-      { q: "Hasil tes cuma jadi pajangan?", a: "Tidak. Hasil tes dipakai untuk mengarahkan langkah: Siapa Saya menggabungkan semuanya menjadi langkah berikutnya, Cek Posisi menentukan langkah SEF dan kelas, Gaya Diri memberi saran peran dan karier, Peta Income memberi ide penghasilan, dan semuanya ikut tersusun di CV Saya." },
+      { q: "Hasil tes cuma jadi pajangan?", a: "Tidak. Hasil tes dipakai untuk mengarahkan langkah: Growth Compass menggabungkan kelimanya dan menghubungkannya dengan mimpi, bisnis, keuangan, dan kegiatan Anda, Growth Stage menentukan langkah SEF dan kelas, People Style memberi saran peran dan karier, Peta Income memberi ide penghasilan, dan semuanya ikut tersusun di CV Saya." },
     ],
     tests: true,
     stage: 2,
@@ -244,14 +244,14 @@ export const BAB: Bab[] = [
     when: "Hari ke-16",
     title: "Hadiah: coba Plus gratis 7 hari",
     story:
-      "Karena rajin, {nama} otomatis ditawari Trial Plus. Sekali tekan, layar selamat muncul dan aplikasinya berganti warna jadi maroon dan emas. Paginya disambut Layar Mulai Hari dengan hadiah kejutan. Di Ikhtiar Langit kini semua bacaan bisa dihitung: shalawat 1.000x ia cicil di sela melayani pesanan, dan hitungannya tidak hilang walau HP tertutup. Amalannya tidak lagi dibatasi tiga, jadi Dhuha dan puasa Senin Kamis ikut masuk, dan Minggu malam HP mengingatkannya menyiapkan sahur. Ia juga mencoba Game Doa & Afirmasi: setiap mengucap \"Aku makin dekat dengan umroh bersama Ibu\", Tumbu ikut melompat. Analisa Jalur Rezeki, Tes Gaya Diri, dan 8 Wheel yang dulu terkunci kini terbuka, dan Siapa Saya menggabungkan semuanya menjadi 3 langkah. Ia baru paham kenapa selalu lemah di urusan sistem. Tantangan sholatnya juga selesai: evaluasi menunjukkan Ashar paling sering terlewat, dan satu ketukan menjadikannya kebiasaan tetap. Ia langsung menulis tantangan sendiri, \"Kurangi minuman manis 30 hari\". Tumbu pun memakai peci dari Toko Avatar yang ditukar dengan poin.",
+      "Karena rajin, {nama} otomatis ditawari Trial Plus. Sekali tekan, layar selamat muncul dan aplikasinya berganti warna jadi maroon dan emas. Paginya disambut Layar Mulai Hari dengan hadiah kejutan. Di Ikhtiar Langit kini semua bacaan bisa dihitung: shalawat 1.000x ia cicil di sela melayani pesanan, dan hitungannya tidak hilang walau HP tertutup. Amalannya tidak lagi dibatasi tiga, jadi Dhuha dan puasa Senin Kamis ikut masuk, dan Minggu malam HP mengingatkannya menyiapkan sahur. Ia juga mencoba Game Doa & Afirmasi: setiap mengucap \"Aku makin dekat dengan umroh bersama Ibu\", Tumbu ikut melompat. Analisa Talent Type, People Style, dan Business Skills yang dulu terkunci kini terbuka, dan karena kelima tes sudah terisi, Growth Compass memberi satu kesimpulan yang terhubung ke mimpi, usaha, dan uangnya, lengkap dengan 3 langkah. Ia baru paham kenapa selalu lemah di urusan sistem. Tantangan sholatnya juga selesai: evaluasi menunjukkan Ashar paling sering terlewat, dan satu ketukan menjadikannya kebiasaan tetap. Ia langsung menulis tantangan sendiri, \"Kurangi minuman manis 30 hari\". Tumbu pun memakai peci dari Toko Avatar yang ditukar dengan poin.",
     thought: "Ya ampun, dzikir pagi jadi nggak kerasa. Anakku juga ikut main.",
     tests: true,
-    features: ["Warna khas tiap paket", "Layar Mulai Hari", "Ikhtiar Langit", "Game Doa & Afirmasi", "Tes Jalur Rezeki", "Tes Gaya Diri", "8 Wheel Entrepreneur", "Evaluasi & laporan tantangan", "Tulis tantangan sendiri", "Toko Avatar & gerakan", "Musim tiap 3 bulan"],
+    features: ["Warna khas tiap paket", "Layar Mulai Hari", "Ikhtiar Langit", "Game Doa & Afirmasi", "Talent Type", "People Style", "Business Skills", "Evaluasi & laporan tantangan", "Tulis tantangan sendiri", "Toko Avatar & gerakan", "Musim tiap 3 bulan"],
     shots: [
       { src: "startday", cap: "Layar Mulai Hari" },
       { src: "tasbih", cap: "Game Doa & Afirmasi" },
-      { src: "gayadiri", cap: "Hasil Tes Gaya Diri" },
+      { src: "gayadiri", cap: "Hasil People Style" },
       { src: "evaluasi", cap: "Evaluasi tantangan" },
       { src: "toko", cap: "Toko Avatar" },
     ],
@@ -502,7 +502,7 @@ export const BAB: Bab[] = [
     when: "Bulan 6",
     title: "Makin sibuk. Cukup balas WhatsApp",
     story:
-      "Order lebaran membludak. {nama} pindah ke Pro AI. Setiap pagi daftar kerja datang ke WhatsApp. Ia cukup membalas \"selesai 1, pemasukan 600rb\", dan semuanya tercatat. Struk belanja bahan cukup difoto, tiap barang terinci. Produk baru juga cukup difoto: nama dan deskripsinya ditulis AI, begitu juga kabar promo di tokonya. Tagihan listrik dan STNK difoto, langsung jadi pengingat. AI juga melihat barang yang sering dibeli bersama, lalu mengusulkan paket Lebaran. Ia bertanya ke asisten AI: \"Bulan ini boros di mana?\" dan \"Dengan hasil Tes Gaya Diri-ku, sebaiknya aku pegang bagian apa?\" Tantangan puasa Senin Kamis yang selesai juga diulas AI: apa yang sudah kuat dan apa langkah berikutnya. Selesai rapat pengajian, AI menyusun action plan lengkap, {nama} tinggal setuju.",
+      "Order lebaran membludak. {nama} pindah ke Pro AI. Setiap pagi daftar kerja datang ke WhatsApp. Ia cukup membalas \"selesai 1, pemasukan 600rb\", dan semuanya tercatat. Struk belanja bahan cukup difoto, tiap barang terinci. Produk baru juga cukup difoto: nama dan deskripsinya ditulis AI, begitu juga kabar promo di tokonya. Tagihan listrik dan STNK difoto, langsung jadi pengingat. AI juga melihat barang yang sering dibeli bersama, lalu mengusulkan paket Lebaran. Ia bertanya ke asisten AI: \"Bulan ini boros di mana?\" dan \"Dengan hasil People Style-ku, sebaiknya aku pegang bagian apa?\" Tantangan puasa Senin Kamis yang selesai juga diulas AI: apa yang sudah kuat dan apa langkah berikutnya. Selesai rapat pengajian, AI menyusun action plan lengkap, {nama} tinggal setuju.",
     thought: "Rasanya punya asisten pribadi, padahal cuma balas chat.",
     features: ["Usulan hari dari AI", "Foto nota", "Foto nota jadi utang", "Produk ditulis AI dari foto", "AI penulis toko", "Isi lewat kalimat atau foto", "Saran paket hemat AI", "Analisis keuangan AI", "Rapor Mingguan AI", "Ulasan tantangan AI", "Simulasi mimpi AI", "Coach & analisis bisnis AI", "Action plan rapat AI", "Saran AI untuk pimpinan", "Afirmasi pribadi AI"],
     shots: [{ src: "asisten", cap: "Asisten Pro AI" }],
@@ -533,7 +533,7 @@ export const BAB: Bab[] = [
     when: "Bulan 9",
     title: "{nama} mulai dikenal. Saatnya ikut lomba bisnis",
     story:
-      "Cerita {usaha} mulai dikenal di kecamatan, dan {nama} diundang mengikuti lomba wirausaha tingkat kota yang meminta CV lengkap. Dulu ia akan bingung harus menulis apa. Sekarang CV Saya sudah terisi sendiri dari perjalanannya di EClub: peran di Aktivitas, kelas SEF dan sertifikat yang diselesaikan, bazar dari Linimasa, sampai hasil Tes Gaya Diri. Dengan Pro AI, ringkasan profil dan narasi capaiannya dipoles AI. Ia tinggal menekan Unduh PDF, dan CV standar perusahaan siap dikirim. Teman-teman yang melihat perubahannya mulai bertanya, jadi ia membagikan kupon pribadinya: mereka lebih hemat, {nama} mendapat komisi, dan namanya mulai naik di papan peringkat affiliate.",
+      "Cerita {usaha} mulai dikenal di kecamatan, dan {nama} diundang mengikuti lomba wirausaha tingkat kota yang meminta CV lengkap. Dulu ia akan bingung harus menulis apa. Sekarang CV Saya sudah terisi sendiri dari perjalanannya di EClub: peran di Aktivitas, kelas SEF dan sertifikat yang diselesaikan, bazar dari Linimasa, sampai hasil People Style. Dengan Pro AI, ringkasan profil dan narasi capaiannya dipoles AI. Ia tinggal menekan Unduh PDF, dan CV standar perusahaan siap dikirim. Teman-teman yang melihat perubahannya mulai bertanya, jadi ia membagikan kupon pribadinya: mereka lebih hemat, {nama} mendapat komisi, dan namanya mulai naik di papan peringkat affiliate.",
     thought: "Ternyata perjalananku setahun ini kalau ditulis keren juga ya.",
     features: ["CV Saya", "CV dipoles AI", "Kelas berjenjang & sertifikat", "Artikel", "Komunitas, mentoring & event", "Affiliate"],
     flow: [

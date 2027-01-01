@@ -11,7 +11,7 @@ import type { FormState } from "./auth";
 const DEMO = { error: "Mode demo: data belum bisa disimpan." };
 
 function revalidateHabits() {
-  for (const p of ["/tantangan", "/kebiasaan", "/rutinitas", "/today", "/dashboard"]) revalidatePath(p);
+  for (const p of ["/tantangan", "/kebiasaan", "/today", "/dashboard"]) revalidatePath(p);
 }
 
 export async function addHabit(_: FormState, formData: FormData): Promise<FormState> {

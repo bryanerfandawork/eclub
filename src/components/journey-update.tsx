@@ -51,13 +51,13 @@ export async function JourneyUpdate({ compact = false }: { compact?: boolean }) 
         incAge === null || incAge > 30
           ? "Sudah lebih dari sebulan. Perbarui angka bulan ini."
           : posAge !== null && posAge > 90
-            ? "Sudah 3 bulan sejak Cek Posisi. Cek ulang posisi SEF Anda."
+            ? "Sudah 3 bulan sejak tes Growth Stage. Cek ulang posisi SEF Anda."
             : null,
     },
     {
       no: 3,
       title: "Potensi diri",
-      sub: disc ? `Tes Gaya Diri ${tanggalPendek(disc.created_at.slice(0, 10))} · SWOT & aset ${when(income?.updated_at)}` : "SWOT, aset & Gaya Diri",
+      sub: disc ? `People Style ${tanggalPendek(disc.created_at.slice(0, 10))} · SWOT & aset ${when(income?.updated_at)}` : "SWOT, aset & People Style",
       href: "/potensi",
       cta: "Perbarui",
       due: discAge !== null && discAge > 180 ? "Sudah 6 bulan. Tambahkan bakat, aset, atau peluang baru." : null,

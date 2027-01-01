@@ -12,7 +12,16 @@ Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasa
 - Pomodoro bisa dimulai dari daftar hari ini, langkah mimpi, atau rencana.
 - Rapor Mingguan menampilkan hari kebiasaan, waktu fokus, dan pelajaran yang selesai.
 - Pro AI: Asisten AI ikut membaca jadwal, pengingat, fokus minggu ini, waktu fokus, pesanan baru, dan stok yang menipis.
+- Halaman yang isinya dobel digabung. Rekap & rekomendasi kini ada di Growth Compass. Aktivitas & kebiasaan kini ada di Aktivitas dan Tantangan. Semua data tetap ada, dan link lama tetap sampai.
 - Tidak ada SQL baru.
+
+## 0.106.0 - 2027-01-01
+- Kelima tes punya nama baru: Growth Stage (lihat tahap Anda), Talent Type (kenali bakat bawaan), People Style (cara menghadapi orang lain), Business Skills (keterampilan usaha), dan Life Balance (keseimbangan hidup). Semua hasil lama tetap tersimpan.
+- Penjelasannya memakai gambaran perjalanan: mimpi adalah tujuan, SEF arah dan tahapnya, usaha atau pekerjaan kendaraannya, dan tes mengenali orang di dalamnya.
+- Setelah kelima tes terisi, Anda mendapat satu kesimpulan. Gratis: ringkasan dan satu langkah. Plus: kesimpulan lengkap yang terhubung dengan mimpi, bisnis, keuangan, dan kegiatan.
+- Pro AI: arahan pribadi untuk 4 minggu dari semua catatan Anda. Hasilnya tersimpan, dan setiap langkah bisa dimasukkan ke rencana.
+- Menu menampilkan satu kalimat penjelasan di bawah setiap nama tes. Mencari dengan nama lama tetap bisa.
+- Tidak ada SQL baru. Alamat halaman, kunci tes, dan tabel tidak berubah.
 
 ## 0.105.1 - 2027-01-01
 - Lokasi kerja: link dari tombol Bagikan di aplikasi Google Maps sekarang terbaca, nama tempatnya terisi sendiri bila dikosongkan.

@@ -1,4 +1,5 @@
 import "server-only";
+import { newTestNames } from "./compass";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 import { SEF_STEPS, type SefStepKey } from "./sef";
@@ -86,7 +87,7 @@ export async function getLessonContent(lessonId: string): Promise<string | null>
   if (isDemoMode) return null;
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("lesson_content", { lid: lessonId });
-  if (!error) return (data as string | null) ?? null;
+  if (!error) return data ? newTestNames(data as string) : null;
   const { data: row } = await supabase.from("lessons").select("content").eq("id", lessonId).maybeSingle();
   return (row?.content as string | null) ?? null;
 }

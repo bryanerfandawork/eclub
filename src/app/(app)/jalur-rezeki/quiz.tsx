@@ -25,7 +25,7 @@ export function JalurQuiz() {
         <ul className="mt-4 space-y-2 text-[15px] leading-relaxed text-ink">
           <li>• Setiap nomor berisi dua pilihan. Tekan yang <b>lebih Anda sukai</b>.</li>
           <li>• Dua-duanya cocok? Pilih yang lebih dulu terasa di hati.</li>
-          <li>• Jawab apa adanya, bukan yang terdengar paling hebat. Semua jalur sama baiknya.</li>
+          <li>• Jawab apa adanya, bukan yang terdengar paling hebat. Semua tipe sama baiknya.</li>
           <li>• Belum punya usaha? Tetap bisa. Bayangkan saja.</li>
         </ul>
         <button onClick={() => setStarted(true)} className="btn-primary mt-7 w-full py-3 sm:w-auto sm:px-10">

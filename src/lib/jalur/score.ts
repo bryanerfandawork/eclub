@@ -46,8 +46,8 @@ export function scoreJalur({ picks, often }: JalurAnswers): JalurResult {
 /** Seberapa jelas hasilnya, dalam bahasa sederhana. */
 export function clarity(r: JalurResult): { label: string; text: string } {
   if (r.consistency < 0.5) return { label: "Masih bercampur", text: "Beberapa jawaban Anda saling berlawanan. Bisa jadi minat Anda memang luas, atau tadi menjawab terburu-buru. Baca hasil ini sebagai petunjuk awal." };
-  if (r.wins[r.rank[0]] - r.wins[r.rank[1]] >= 1 && r.consistency >= 0.75) return { label: "Jelas", text: "Jawaban Anda searah dan urutan jalurnya terlihat tegas." };
-  return { label: "Cukup jelas", text: "Jawaban Anda cukup searah. Beberapa jalur nilainya berdekatan, jadi perhatikan dua atau tiga teratas, bukan hanya satu." };
+  if (r.wins[r.rank[0]] - r.wins[r.rank[1]] >= 1 && r.consistency >= 0.75) return { label: "Jelas", text: "Jawaban Anda searah dan urutan tipenya terlihat tegas." };
+  return { label: "Cukup jelas", text: "Jawaban Anda cukup searah. Beberapa tipe nilainya berdekatan, jadi perhatikan dua atau tiga teratas, bukan hanya satu." };
 }
 
 /** Selisih antara yang disukai dan yang sehari-hari dikerjakan. */

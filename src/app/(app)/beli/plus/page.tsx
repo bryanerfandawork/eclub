@@ -25,7 +25,7 @@ export default async function BuyPlus() {
     "Tambah usaha tanpa batas & keuangan keluarga bersama",
     "Aktivitas bersama (usaha, project, kuliah, komunitas): tugas, papan, kalender & diskusi",
     "Mimpi, rencana harian & kebiasaan tanpa batas",
-    "Laporan lengkap Gaya Diri & 9 ide Peta Income",
+    "Laporan lengkap People Style & 9 ide Peta Income",
     "Laba rugi otomatis, grafik 6 bulan & ekspor",
     `Kupon pribadi: teman hemat ${c.pct}%, Anda dapat ${rate}%`,
     "Harga khusus mentoring, event & course Plus",

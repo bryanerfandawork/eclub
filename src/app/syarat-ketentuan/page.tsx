@@ -13,7 +13,7 @@ export default function TermsPage() {
         {
           h: "Tentang layanan",
           p: [
-            "EClub adalah aplikasi pendamping pengembangan diri dan usaha. Isi kelas, artikel, tes, kalkulator, dan AI Companion bersifat edukasi dan alat bantu refleksi. Tes 8 Wheel Entrepreneur dan Cek Posisi adalah instrumen refleksi, bukan tes psikologi klinis. Hasil perhitungan target dan keuangan adalah perkiraan berdasarkan data yang Anda masukkan. Keputusan usaha dan investasi tetap menjadi tanggung jawab Anda.",
+            "EClub adalah aplikasi pendamping pengembangan diri dan usaha. Isi kelas, artikel, tes, kalkulator, dan AI Companion bersifat edukasi dan alat bantu refleksi. Business Skills dan Growth Stage adalah instrumen refleksi, bukan tes psikologi klinis. Hasil perhitungan target dan keuangan adalah perkiraan berdasarkan data yang Anda masukkan. Keputusan usaha dan investasi tetap menjadi tanggung jawab Anda.",
           ],
         },
         {

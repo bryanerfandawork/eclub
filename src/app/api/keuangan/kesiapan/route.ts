@@ -13,7 +13,7 @@ export async function GET() {
   const early = !p || p === "spark" || p === "personal_mapping" || p === "acquisition";
   const fund = dreams.find((d) => isEmergency(d) && d.status === "active");
   const reasons: string[] = [];
-  if (!p) reasons.push("Anda belum mengisi Cek Posisi SEF");
+  if (!p) reasons.push("Anda belum mengisi Growth Stage");
   else if (early) reasons.push("posisi SEF Anda masih di tahap awal (membangun penghasilan & arus kas)");
   if (!fund) reasons.push("dana darurat belum dibuat");
   else if (fund.target_amount && fund.saved_amount < fund.target_amount) reasons.push(`dana darurat baru terkumpul ${Math.round((fund.saved_amount / fund.target_amount) * 100)}%`);

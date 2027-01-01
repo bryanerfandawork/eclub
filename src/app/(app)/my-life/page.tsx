@@ -121,7 +121,7 @@ export default async function MyLifePage({ searchParams }: { searchParams: Promi
               <p className="text-sm text-muted">Belum dipilih.</p>
             )}
           </Block>
-          <Block title="Gaya Diri">
+          <Block title="People Style">
             <DiscSummary result={disc?.result ?? null} className="print:shadow-none" />
           </Block>
         </div>

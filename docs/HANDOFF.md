@@ -1171,6 +1171,26 @@ Masalahnya: fitur Mimpi jarang dibuka karena terpisah dari kegiatan harian. Jadi
 - Next SQL = 183.
 - Link Google Maps (v0.105.1): link Bagikan dari HP hanya membawa kode tempat (`0x…:0x…`), tanpa titik. `findPoint` membaca titiknya dari `google.com/maps/embed?pb=!1m3!3m2!1m1!1s<kode>` (tanpa API key, bukan API resmi, jadi bisa berubah). Jangan memakai tengah peta (`APP_INITIALIZATION_STATE`, `staticmap?center`) dari halaman Google Maps: isinya bisa kota lain.
 
+## EClub Growth Compass: nama baru 5 tes, kesimpulan, arahan Pro AI (1 Jan 2027, v0.106.0, tanpa SQL, Ridha)
+- **Nama** (disetujui Ridha 1 Jan 2027, 21.05 WIB), sumbernya `src/lib/compass.ts`:
+
+| Nama baru | Nama lama | Kunci dan alamat (TIDAK berubah) |
+|---|---|---|
+| Growth Stage | Cek Posisi | `cek-posisi`, `/posisi` |
+| Talent Type | Tes Jalur Rezeki | `jalur-rezeki`, `/jalur-rezeki` |
+| People Style | Tes Gaya Diri | `disc`, `/gaya-diri` |
+| Business Skills | 8 Wheel Entrepreneur | `8-wheel-entrepreneur` |
+| Life Balance | Roda Hidup, Wheel of Life | `wheel_assessments`, `/wheel-of-life` |
+
+- Halaman `/siapa-saya` kini berjudul **EClub Growth Compass**. Bagian HANDOFF sebelum ini masih memakai nama lama.
+- **Aturan tulisan:** setiap nama Inggris ditemani satu kalimat Indonesia (`TEST_NAME[k].tag`). Nama lama hanya boleh ada di kata kunci pencarian (`old` di menu, `kw` di guide) dan catatan versi lama. Lembar backup Excel `8 Wheel` tetap, supaya cadangan lama bisa dipulihkan.
+- **Gambaran** (milik Ridha, pengganti perumpamaan mobil): mimpi = tujuan, SEF = arah dan tahap, bisnis atau pekerjaan = kendaraan, tes = orang di dalamnya. Tempat duduk People Style (`STYLE.seat`) hanya kecenderungan.
+- **Beda tiga yang mirip:** Talent Type = bawaan, People Style = cara bergaul, Business Skills = bisa dipelajari.
+- **Kesimpulan:** `conclude()` di `lib/siapa.ts`, muncul setelah kelima tes terisi, memakai `getLife()` (mimpi utama, bisnis milik sendiri, sisa uang Peta Income, hari aktif). Aturan, bukan AI.
+- **Arahan Pro AI:** `/api/ai/arahan`, disimpan di `ai_notes` (`kind = "arahan"`, `period = "terakhir"`), memakai kuota dan kredit Coach (25). Membaca `buildUserContext`, `buildTodayContext`, dan laporan bisnis milik sendiri. Langkah minggu ke-N dijadwalkan 7 x (N-1) hari dari sekarang.
+- **Paket:** Gratis 3 tes, ringkasan, 1 langkah. Plus 5 tes, kesimpulan terhubung, 3 langkah. Pro AI arahan pribadi.
+- Teks lama yang tersimpan di database (nama fitur paket, artikel, materi kelas) diganti saat dibaca lewat `newTestNames()`.
+
 ## Sambungan antar fitur (1 Jan 2027, v0.107.0, tanpa SQL, Ridha)
 - **Jadwal dari fitur lain:** `getJadwal(from, to)` (`lib/jadwal-server.ts`) membaca event yang didaftari, mentoring yang sudah pasti, dan shift. Hanya dibaca, tidak disalin ke tabel `agenda`. Dipakai di Acara, kartu Acara di `/tim`, `Dates()` di Hari ini (tanpa shift, sudah ada ShiftCard), kartu geser Acara, Panduan hari, dan konteks AI. Jadwal baru: tambah di sini, jangan di tiap halaman.
 - **Kalender langganan** (`/api/kalender`) memakai service role, jadi membaca `event_registrations` dan `mentoring_bookings` langsung. Shift tidak ikut, karena dihitung oleh RPC milik pengguna.
@@ -1178,3 +1198,4 @@ Masalahnya: fitur Mimpi jarang dibuka karena terpisah dari kegiatan harian. Jadi
 - **Pomodoro:** `FocusStart` dipasang di daftar hari ini pada `/fokus`, langkah mimpi, dan menu titik tiga rencana.
 - **Rapor Mingguan:** kebiasaan dihitung per hari (gabungan `habit_logs` dan tantangan) supaya tidak dobel. Baris baru hanya tampil bila ada isinya.
 - **AI:** `buildTodayContext()` memuat jadwal 3 hari, pengingat 7 hari, fokus minggu, waktu fokus, pesanan baru, dan stok menipis.
+- **Halaman digabung (disetujui Ridha 1 Jan 2027, 21.25 WIB):** `/rekap` menjadi `RekapSection` (lipatan `#rekap` di `/siapa-saya`), `/rutinitas` diarahkan ke `/tim#baru`, formulirnya di `components/rutin/forms.tsx`. Pengalihan ada di `next.config`. Isian `rutinitas` di `LATER` dipecah menjadi `work` dan `challenge`.

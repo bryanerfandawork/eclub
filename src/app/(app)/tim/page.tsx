@@ -21,7 +21,7 @@ import { getJadwal } from "@/lib/jadwal-server";
 import { JadwalRow } from "@/components/agenda/jadwal-row";
 import { AgendaRow } from "@/components/agenda/agenda-row";
 import { todayJakarta } from "@/lib/format";
-import { AddWork } from "@/app/(app)/rutinitas/client";
+import { AddWork } from "@/components/rutin/forms";
 import { getSettings } from "@/lib/plans";
 import { start } from "@/lib/warm";
 import { Part } from "@/components/part";

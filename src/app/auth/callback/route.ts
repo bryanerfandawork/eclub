@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
 
 /**
  * Selesai masuk dengan Google. Akun baru: bawa kode affiliate (?ref) dan tanda "daftar dari undangan tim"
- * seperti pendaftaran biasa, lalu lanjut ke Langkah 1 (/lengkapi → notifikasi → Cek Posisi).
+ * seperti pendaftaran biasa, lalu lanjut ke Langkah 1 (/lengkapi → notifikasi → Growth Stage).
  * Akun lama: langsung ke halaman tujuan atau /mulai.
  */
 async function googleDone(request: NextRequest, supabase: Awaited<ReturnType<typeof createClient>>, origin: string) {

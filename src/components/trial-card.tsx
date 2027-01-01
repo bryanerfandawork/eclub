@@ -8,7 +8,7 @@ export const PLUS_TOUR: [string, string, string][] = [
   ["📊", "Laporan arus kas, laba rugi & neraca", "/keuangan/laporan"],
   ["💎", "Kekayaan bersih + harga emas & saham terkini", "/keuangan/kekayaan"],
   ["💡", "9 ide Peta Income khusus untuk Anda", "/income"],
-  ["🧭", "Laporan lengkap Tes Gaya Diri", "/gaya-diri"],
+  ["🧭", "Laporan lengkap People Style", "/gaya-diri"],
   ["🎯", "Tambah mimpi & kebiasaan tanpa batas", "/goals/baru"],
   ["📁", "Aktivitas perusahaan/komunitas + ajak tim", "/tim"],
 ];

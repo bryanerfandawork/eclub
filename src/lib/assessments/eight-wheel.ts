@@ -1,7 +1,7 @@
 import type { Assessment, Dimension, Question } from "./types";
 
 /**
- * 8 Wheel Entrepreneur — instrumen draf EClub (versi 0.1).
+ * Business Skills — instrumen draf EClub (versi 0.1).
  *
  * Disusun dengan mengacu pada kerangka kompetensi kewirausahaan yang umum dipakai
  * (EntreComp – Komisi Eropa, konsep entrepreneurial self-efficacy, growth mindset dari
@@ -182,7 +182,7 @@ const parts = [
 
 export const eightWheel: Assessment = {
   key: "8-wheel-entrepreneur",
-  title: "8 Wheel Entrepreneur",
+  title: "Business Skills",
   subtitle: "Peta kesiapan entrepreneur Anda",
   intro:
     "40 pernyataan tentang cara Anda berpikir dan bekerja. Jawab sesuai kondisi Anda saat ini, bukan yang Anda harapkan. Tidak ada jawaban benar atau salah. Disarankan diulang setiap 3 bulan untuk melihat perkembangan.",
