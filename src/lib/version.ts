@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.99.0";
+export const APP_VERSION = "0.100.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,18 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.100.0",
+    date: "2027-01-01",
+    title: "Pomodoro bermusik",
+    points: [
+      "Pomodoro: 25 menit fokus 5 istirahat, atau 50 fokus 10 istirahat. Bisa dari tugas Aktivitas (timer kerja ikut menyala), dari shift, atau dari halaman Pomodoro.",
+      "Musik fokus: hujan, ombak, hutan, lofi, up-beat, atau tanpa musik. Dibuat oleh aplikasi sendiri, jadi bebas hak cipta dan tidak memakai kuota. Bunyi mulai dan bunyi istirahat berbeda.",
+      "Rincian shift mencatat siklus ke berapa, mengerjakan apa, dan jam berapa. Laporan Aktivitas menghitung siklus per orang.",
+      "Gratis: 25/5 dan suara hujan. Plus (juga saat shift atau di Aktivitas tim): 50/10 dan semua musik.",
+      "SQL 180_pomodoro (pemilik aplikasi).",
+    ],
+  },
   {
     version: "0.99.0",
     date: "2027-01-01",

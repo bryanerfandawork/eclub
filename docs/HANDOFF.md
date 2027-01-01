@@ -1116,3 +1116,9 @@ Masalahnya: fitur Mimpi jarang dibuka karena terpisah dari kegiatan harian. Jadi
 - Peran operator `produk` (Bisnisku > Tim). Anggota tim tidak pernah menulis ke `shop_products`: hanya `shop_product_ask` (tambah / hapus), lalu pemilik `shop_product_decide`. Ajuan di `shop_product_requests`; ubah produk tetap hanya pemilik.
 - UI: `components/shop/product-requests.tsx` di `/bisnis/produk` (pemilik: kartu ACC; tim: daftar + ajukan). Kabar pemilik lewat `biz_alert`, padam lewat trigger `shop_product_request_done`.
 - Paket: ikut aturan tim bisnis (pemilik Plus/Pro AI; anggota boleh Gratis, kena kuota `shop_crew_free`). Ikut backup, tidak dipulihkan.
+
+## Pomodoro (v0.100.0, SQL 180)
+- Tabel `pomodoros` (tulis hanya lewat `pomo_save`). Pemutar global `components/pomodoro/player.tsx` di AppShell; pilihan di `starter.tsx`; tombol pasang-di-mana-saja `focus-start.tsx` (`<FocusStart kind="task"|"plan" id title />`).
+- Musik disintesis Web Audio (`lib/pomodoro-audio.ts`): tidak ada berkas audio, jadi tidak ada lisensi pihak ketiga.
+- Batas: bunyi butuh aplikasi terbuka (browser HP bisa menghentikan audio saat layar dikunci). Tidak ada notifikasi push saat siklus selesai.
+- Istirahat pendek tidak menjeda timer kerja. Rencana pribadi dicatat lewat `pomodoros.plan_id`, bukan `ws_time_logs`.

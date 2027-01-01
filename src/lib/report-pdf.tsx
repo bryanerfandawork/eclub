@@ -264,6 +264,9 @@ function ReportDoc({ r }: { r: ActivityReport }) {
                 { label: "Tugas", w: 14, align: "center", get: (p) => String(p.tasks) },
               ]}
             />
+            {r.work.people.some((p) => p.cycles > 0) && (
+              <Text style={{ ...s.muted, fontSize: 8, marginTop: 4 }}>Siklus pomodoro: {r.work.people.filter((p) => p.cycles > 0).map((p) => `${clean(p.name)} ${p.cycles}`).join(" · ")}</Text>
+            )}
             <Text style={{ ...s.muted, fontSize: 8, marginTop: 8, marginBottom: 4 }}>Presensi harian (jam mulai pertama, selesai terakhir, total kerja tanpa jeda)</Text>
             <Table
               rows={r.work.days}

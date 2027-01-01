@@ -151,6 +151,7 @@ export const BACKUP_PARTS: BackupPart[] = [
       { table: "quran_state", sheet: "Al-Qur'an", by: [{ own: "user_id" }] },
       { table: "quran_sessions", sheet: "Riwayat Baca Al-Qur'an", by: [{ own: "user_id" }], order: "created_at" },
       { table: "quran_marks", sheet: "Ayat Tersimpan", by: [{ own: "user_id" }] },
+      { table: "pomodoros", sheet: "Pomodoro", by: [{ own: "user_id" }], order: "created_at" },
     ],
   },
   {

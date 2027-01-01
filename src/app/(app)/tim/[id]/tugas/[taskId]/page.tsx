@@ -37,6 +37,9 @@ import { CARRY_ALERT, POINT, covered, pointResultText } from "@/lib/unfinished";
 import { moneyCats, moneyOn } from "@/lib/ws-money";
 import { getTaskMoney, getWsMoney, managesBook } from "@/lib/ws-money-server";
 import { getTaskLogs } from "@/lib/worktime-server";
+import { getPomodoros, pomodoroAllowed } from "@/lib/pomodoro-server";
+import { PomodoroStarter } from "@/components/pomodoro/starter";
+import { PomodoroList } from "@/components/pomodoro/list";
 import { TaskTimerCard, TimerControls, earlyConfirm } from "@/components/team/work-timer";
 import { safeHref } from "@/lib/safe-path";
 
@@ -87,6 +90,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
     nextRoutine(t.status === "open" ? t.repeat_id : null, today),
   ]);
   const moneyActive = moneyOn(money);
+  const [pomos, pomoPlus] = t.status === "open" || logs?.length ? await Promise.all([getPomodoros({ taskId: t.id }), pomodoroAllowed(t.id)]) : [[], false];
   const moneyRecords = money ? moneyAll : [];
   const moneyBoss = moneyRecords.length > 0 && (await managesBook(money?.book_id));
   // Tabungan mimpi pemilik tidak ditanyakan lagi kalau pertanyaan uang aktivitas sudah aktif (tidak dobel).
@@ -379,7 +383,10 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                       <p className="w-full text-xs text-muted">🕘 Jam kerja dihitung dari shift Anda, jadi tidak perlu Mulai kerjakan. Belum mulai shift? <Link href="/shift" className="font-semibold text-brand">Buka Shift saya</Link></p>
                     )}
                     {canTime ? (
-                      <TimerControls task={t.id} logs={logs ?? []} me={me} started={started} planDate={t.plan_date} today={today} />
+                      <>
+                        <TimerControls task={t.id} logs={logs ?? []} me={me} started={started} planDate={t.plan_date} today={today} />
+                        {pomos && <PomodoroStarter taskId={t.id} label={t.title} plus={pomoPlus} later={t.plan_date > today ? tanggalPendek(t.plan_date) : ""} />}
+                      </>
                     ) : (
                       canStart && (
                         <form action={setTaskStatus} {...earlyConfirm(t.plan_date, today)}>
@@ -513,6 +520,11 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
           )}
           {logs !== null && (!noTimer || logs.length > 0) && (
             <TaskTimerCard title={t.title} logs={logs} me={me} nameOf={(u) => personName(person(u))} open={t.status === "open"} justFinished={sp.rangkuman === "1"} />
+          )}
+          {!!pomos?.length && (
+            <section className="card p-5">
+              <PomodoroList list={pomos} />
+            </section>
           )}
           {rule && rStats && (
             <section className="rounded-2xl border border-gold/50 bg-gold-soft/50 p-4">
