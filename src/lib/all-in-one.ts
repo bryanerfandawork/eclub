@@ -116,6 +116,7 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "Arsip otomatis & area kerja bisa diurutkan", tier: "Plus" },
       { name: "Bukti kerja langsung upload + backup ke Drive Anda", feature: "drive_upload" },
       { name: "Pengelola: asisten bantu kelola tugas", tier: "Plus" },
+      { name: "Acara, event, mentoring & shift di satu daftar jadwal" },
       { name: "Acara, undangan & pengingat HP", tier: "Plus" },
       { name: "Sinkron dengan Google Calendar", tier: "Plus" },
     ],

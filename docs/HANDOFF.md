@@ -1201,3 +1201,11 @@ Masalahnya: fitur Mimpi jarang dibuka karena terpisah dari kegiatan harian. Jadi
 - **Arahan Pro AI:** `/api/ai/arahan`, disimpan di `ai_notes` (`kind = "arahan"`, `period = "terakhir"`), memakai kuota dan kredit Coach (25). Membaca `buildUserContext`, `buildTodayContext`, dan laporan bisnis milik sendiri. Langkah minggu ke-N dijadwalkan 7 x (N-1) hari dari sekarang.
 - **Paket:** Gratis 3 tes, ringkasan, 1 langkah. Plus 5 tes, kesimpulan terhubung, 3 langkah. Pro AI arahan pribadi.
 - Teks lama yang tersimpan di database (nama fitur paket, artikel, materi kelas) diganti saat dibaca lewat `newTestNames()`.
+
+## Sambungan antar fitur (1 Jan 2027, v0.107.0, tanpa SQL, Ridha)
+- **Jadwal dari fitur lain:** `getJadwal(from, to)` (`lib/jadwal-server.ts`) membaca event yang didaftari, mentoring yang sudah pasti, dan shift. Hanya dibaca, tidak disalin ke tabel `agenda`. Dipakai di Acara, kartu Acara di `/tim`, `Dates()` di Hari ini (tanpa shift, sudah ada ShiftCard), kartu geser Acara, Panduan hari, dan konteks AI. Jadwal baru: tambah di sini, jangan di tiap halaman.
+- **Kalender langganan** (`/api/kalender`) memakai service role, jadi membaca `event_registrations` dan `mentoring_bookings` langsung. Shift tidak ikut, karena dihitung oleh RPC milik pengguna.
+- **Panduan hari:** jenis baru `pengingat` (jatuh tempo hari ini atau lewat, tidak sedang ditunda). Tidak masuk `getFeedPlan()`, jadi tidak menahan makanan Teman Tumbuh.
+- **Pomodoro:** `FocusStart` dipasang di daftar hari ini pada `/fokus`, langkah mimpi, dan menu titik tiga rencana.
+- **Rapor Mingguan:** kebiasaan dihitung per hari (gabungan `habit_logs` dan tantangan) supaya tidak dobel. Baris baru hanya tampil bila ada isinya.
+- **AI:** `buildTodayContext()` memuat jadwal 3 hari, pengingat 7 hari, fokus minggu, waktu fokus, pesanan baru, dan stok menipis.

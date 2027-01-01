@@ -14,6 +14,15 @@ Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasa
 - Kalimat pujian ditambah banyak dan tidak berulang berturut-turut. Sekarang juga muncul saat mencentang poin tugas, menabung untuk mimpi, membayar tagihan, menyelesaikan pengingat, dan mengisi Rapor Mingguan.
 - Tidak ada SQL baru.
 
+## 0.107.0 - 2027-01-01
+- Jadwal jadi satu: event EClub yang Anda ikuti, mentoring, dan shift toko tampil di Acara, di Panduan hari, dan di kartu Hari ini. Tidak perlu ditulis lagi.
+- Plus: event dan mentoring ikut muncul di Google Calendar atau kalender iPhone yang sudah disambungkan.
+- Sekarang ngapain? ikut menunjukkan Pengingat yang jatuh tempo.
+- Pomodoro bisa dimulai dari daftar hari ini, langkah mimpi, atau rencana.
+- Rapor Mingguan menampilkan hari kebiasaan, waktu fokus, dan pelajaran yang selesai.
+- Pro AI: Asisten AI ikut membaca jadwal, pengingat, fokus minggu ini, waktu fokus, pesanan baru, dan stok yang menipis.
+- Tidak ada SQL baru.
+
 ## 0.106.0 - 2027-01-01
 - Kelima tes punya nama baru: Growth Stage (lihat tahap Anda), Talent Type (kenali bakat bawaan), People Style (cara menghadapi orang lain), Business Skills (keterampilan usaha), dan Life Balance (keseimbangan hidup). Semua hasil lama tetap tersimpan.
 - Penjelasannya memakai gambaran perjalanan: mimpi adalah tujuan, SEF arah dan tahapnya, usaha atau pekerjaan kendaraannya, dan tes mengenali orang di dalamnya.

@@ -7,6 +7,8 @@ import { MAX_PICKS, MOMENT_PART, START_MIN, buildGuide, choices, nextUp, partAt,
 import { getDreamDay } from "./dream-daily-server";
 import { getMeals, getFeedPlan } from "./feed-plan-server";
 import { todayJakarta } from "./format";
+import { getJadwal } from "./jadwal-server";
+import { getReminders } from "./reminder-server";
 import { getAccount, getLimit, isAdmin } from "./plans";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
@@ -48,14 +50,17 @@ export type DayGuide = { list: GuideItem[]; next: NextUp[]; part: PartKey; now: 
 /** Panduan hari ini dari daftar yang sudah ada. Semua sumbernya memakai cache yang sama dengan Hari ini dan Taman. */
 export const getDayGuide = cache(async (): Promise<DayGuide> => {
   const today = todayJakarta();
-  const [plan, meals, { picks: saved, ready }, starts, dream, agenda, acc] = await Promise.all([
+  const span = [new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(`${todayJakarta(1)}T00:00:00+07:00`).toISOString()] as const;
+  const [plan, meals, { picks: saved, ready }, starts, dream, agenda, acc, jadwal, reminders] = await Promise.all([
     getFeedPlan(),
     getMeals(),
     getDayPicks(),
     getStarts(),
     getDreamDay().catch(() => null),
-    getMyAgenda(new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(`${todayJakarta(1)}T00:00:00+07:00`).toISOString()).catch(() => []),
+    getMyAgenda(...span).catch(() => []),
     getAccQueue().catch(() => []),
+    getJadwal(...span).catch(() => []),
+    getReminders().catch(() => null),
   ]);
   // Yang dipilih lalu dihapus, dibatalkan, atau dipindah ke besok tidak dihitung lagi.
   const known = new Set([...plan.rencana.items, ...plan.rencana.late].map((i) => i.id));
@@ -65,9 +70,15 @@ export const getDayGuide = cache(async (): Promise<DayGuide> => {
     buildGuide({
       plan,
       picks,
-      events: agenda
-        .filter((a) => dayOf(a.starts_at) === today && a.my !== "declined")
-        .map((a) => ({ id: a.id, title: a.title, note: timeRange(a), href: `/tim/acara/${a.id}`, ...(a.all_day ? {} : { from: mins(a.starts_at), to: a.ends_at ? (dayOf(a.ends_at) === today ? mins(a.ends_at) : 1440) : undefined }) })),
+      events: [
+        ...agenda
+          .filter((a) => dayOf(a.starts_at) === today && a.my !== "declined")
+          .map((a) => ({ id: a.id, title: a.title, note: timeRange(a), href: `/tim/acara/${a.id}`, ...(a.all_day ? {} : { from: mins(a.starts_at), to: a.ends_at ? (dayOf(a.ends_at) === today ? mins(a.ends_at) : 1440) : undefined }) })),
+        ...jadwal.map((j) => ({ id: j.id, title: `${j.icon} ${j.title}`, note: `${timeRange({ ...j, all_day: false })} · ${j.note}`, href: j.href, done: j.done, from: mins(j.starts_at), to: dayOf(j.ends_at) === today ? mins(j.ends_at) : 1440 })),
+      ],
+      reminders: (reminders?.list ?? [])
+        .filter((r) => r.status === "active" && !reminders!.locked.has(r.id) && r.due_date <= today && !(r.snooze_until && r.snooze_until > today))
+        .map((r) => ({ id: r.id, title: `${r.emoji} ${r.title}`, late: r.due_date < today })),
       dream: dream
         ? {
             title: dream.dream.title,

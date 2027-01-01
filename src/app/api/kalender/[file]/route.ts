@@ -53,6 +53,22 @@ export async function GET(req: Request, { params }: { params: Promise<{ file: st
       list.push({ id: r.id, title: `${r.emoji} ${r.title}`, starts_at: `${r.due_date}T00:00:00+07:00`, ends_at: `${addDays(r.due_date, 1)}T00:00:00+07:00`, all_day: true, note: "Pengingat EClub", link: `/pengingat/${r.id}`, updated_at: new Date().toISOString() } as unknown as Agenda);
     }
   }
+  // Event EClub yang diikuti dan mentoring yang sudah pasti (sama dengan daftar di menu Acara).
+  if (allowed) {
+    const since = Date.now() - 60 * 86_400_000;
+    type Ev = { id: string; title: string; starts_at: string; duration_min: number; location?: string | null };
+    type Slot = { mentor: string; topic: string; starts_at: string; duration_min: number };
+    const [{ data: ev }, { data: men }] = await Promise.all([
+      admin.from("event_registrations").select("events(*)").eq("user_id", uid).eq("status", "confirmed").limit(200),
+      admin.from("mentoring_bookings").select("id, mentoring_slots(mentor, topic, starts_at, duration_min)").eq("user_id", uid).eq("status", "confirmed").limit(200),
+    ]);
+    const add = (id: string, title: string, at: string, min: number, note: string, link: string, location: string | null = null) => {
+      if (Date.parse(at) < since) return;
+      list.push({ id, title, starts_at: at, ends_at: new Date(Date.parse(at) + min * 60_000).toISOString(), all_day: false, location, note, link, updated_at: new Date().toISOString() } as unknown as Agenda);
+    };
+    for (const { events: e } of (ev ?? []) as unknown as { events: Ev | null }[]) if (e) add(`event-${e.id}`, `🎟️ ${e.title}`, e.starts_at, e.duration_min, "Event EClub yang Anda ikuti", "/event", e.location ?? null);
+    for (const { id, mentoring_slots: s } of (men ?? []) as unknown as { id: string; mentoring_slots: Slot | null }[]) if (s) add(`mentoring-${id}`, `🧑‍🏫 ${s.topic}`, s.starts_at, s.duration_min, `Mentoring dengan ${s.mentor}`, "/mentoring");
+  }
   return new Response(buildIcs(list, SITE), {
     headers: { "content-type": "text/calendar; charset=utf-8", "cache-control": "private, max-age=300", "content-disposition": 'inline; filename="eclub.ics"' },
   });

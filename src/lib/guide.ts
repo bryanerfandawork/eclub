@@ -287,7 +287,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "panduan-hari", section: "harian", title: "Panduan hari: sekarang ngapain?", plan: "mix", href: "/panduan-hari",
     summary: "Bingung harus mulai dari mana? EClub menunjukkan satu hal saja. Hari dibagi 4 bagian, tanpa jadwal jam per jam.",
-    steps: ["Buka Hari ini, lihat kartu Sekarang ngapain?. Di sana ada satu hal dan alasannya.", "Tekan Mulai fokus untuk mengerjakannya dengan pomodoro, Selesai bila sudah beres, atau Yang lain dulu untuk melihat pilihan berikutnya.", "Tekan Panduan hari untuk melihat satu hari penuh: Pagi, Kerja fokus, Urusan tim, dan Malam. Belum punya tim? Bagian ketiga bernama Siang dan sore.", "Pilih 1 sampai 3 hal penting hari ini dengan menekan bintangnya. Usahakan satu di antaranya untuk mimpi. Yang dipilih didahulukan.", "Isinya diambil dari rencana, tugas, acara, tagihan, dan kebiasaan yang sudah ada. Centang di satu tempat, yang lain ikut tercentang.", "Malam hari EClub tidak mendorong pekerjaan lagi. Yang disarankan: catat uang, bersyukur, lalu istirahat."],
+    steps: ["Buka Hari ini, lihat kartu Sekarang ngapain?. Di sana ada satu hal dan alasannya.", "Tekan Mulai fokus untuk mengerjakannya dengan pomodoro, Selesai bila sudah beres, atau Yang lain dulu untuk melihat pilihan berikutnya.", "Tekan Panduan hari untuk melihat satu hari penuh: Pagi, Kerja fokus, Urusan tim, dan Malam. Belum punya tim? Bagian ketiga bernama Siang dan sore.", "Pilih 1 sampai 3 hal penting hari ini dengan menekan bintangnya. Usahakan satu di antaranya untuk mimpi. Yang dipilih didahulukan.", "Isinya diambil dari rencana, tugas, acara, event, mentoring, shift, tagihan, pengingat, dan kebiasaan yang sudah ada. Centang di satu tempat, yang lain ikut tercentang.", "Malam hari EClub tidak mendorong pekerjaan lagi. Yang disarankan: catat uang, bersyukur, lalu istirahat."],
     tip: "Gratis: Sekarang ngapain?, 4 bagian hari, dan memilih hal penting. Plus: atur sendiri jam mulai tiap bagian. Pro AI: AI mengusulkan yang terpenting hari ini dan membaca kapan Anda paling fokus.",
     kw: "bingung harus ngapain mulai dari mana jadwal harian timeline prioritas penting urutan kerja pagi siang malam atur jam rencana hari fokus",
   },
@@ -328,7 +328,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "syukur-evaluasi", section: "harian", title: "Rapor Mingguan, fokus & jurnal syukur", plan: "mix", href: "/evaluasi",
     summary: "Seminggu sekali, 1 menit: lihat hasil minggu ini lalu pilih satu fokus.",
-    steps: ["Hari Minggu, Rapor Mingguan muncul sendiri di Hari ini. Uang, jualan, tugas, dan tabungan mimpi sudah terisi.", "Pilih satu fokus dari saran, atau tulis sendiri, lalu tekan Simpan fokus.", "Fokus itu tampil di Hari ini setiap hari. Tekan Jadikan rencana hari ini bila mau dikerjakan.", "Minggu berikutnya EClub bertanya: fokus kemarin berhasil?", "Terlewat hari Minggu? Tombolnya masih ada sampai Selasa, dan bisa diisi kapan saja di menu Evaluasi. Evaluasi dan Rapor Mingguan adalah hal yang sama.", "Malam hari: Menu › Jurnal Syukur, tulis 3 hal baik.", "Ingin bercerita lebih panjang? Tulis di Diary (rahasia, bisa dikunci PIN)."],
+    steps: ["Hari Minggu, Rapor Mingguan muncul sendiri di Hari ini. Uang, jualan, tugas, kebiasaan, waktu fokus, pelajaran, dan tabungan mimpi sudah terisi.", "Pilih satu fokus dari saran, atau tulis sendiri, lalu tekan Simpan fokus.", "Fokus itu tampil di Hari ini setiap hari. Tekan Jadikan rencana hari ini bila mau dikerjakan.", "Minggu berikutnya EClub bertanya: fokus kemarin berhasil?", "Terlewat hari Minggu? Tombolnya masih ada sampai Selasa, dan bisa diisi kapan saja di menu Evaluasi. Evaluasi dan Rapor Mingguan adalah hal yang sama.", "Malam hari: Menu › Jurnal Syukur, tulis 3 hal baik.", "Ingin bercerita lebih panjang? Tulis di Diary (rahasia, bisa dikunci PIN)."],
     tip: "Semua paket bisa mengisi. Pro AI: AI membaca seminggu Anda, dan sarannya bisa langsung dijadikan fokus.",
     kw: "syukur gratitude evaluasi refleksi rapor mingguan jurnal diary fokus minggu",
   },
@@ -600,9 +600,9 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "acara", section: "aktivitas", title: "Acara & Google Calendar", plan: "plus", href: "/tim/acara",
     summary: "Rapat, kajian, janji temu dengan undangan, jawaban hadir, dan pengingat otomatis.",
-    steps: ["Aktivitas › Acara › + Tambah.", "Isi judul, tanggal, jam, tempat atau link.", "Pilih pengingat: 10 menit sampai 1 minggu sebelum.", "Undang orang: Hadir, Mungkin, Tidak bisa.", "Sambungkan Google Calendar agar tampil di kalender HP."],
-    tip: "Yang diundang boleh akun Gratis. Acara 3 hari ke depan selalu tampil di Hari ini. Event resmi EClub diingatkan H-3, H-1, dan hari H lewat notifikasi HP & WhatsApp, lalu sekali lagi sekitar 1 jam sebelum mulai di HP dan lonceng.",
-    kw: "acara jadwal kalender google calendar undangan janji temu",
+    steps: ["Aktivitas › Acara › + Tambah.", "Isi judul, tanggal, jam, tempat atau link.", "Pilih pengingat: 10 menit sampai 1 minggu sebelum.", "Undang orang: Hadir, Mungkin, Tidak bisa.", "Event EClub yang Anda ikuti, jadwal mentoring, dan shift toko tampil sendiri di daftar yang sama. Tidak perlu ditulis lagi.", "Sambungkan Google Calendar agar tampil di kalender HP. Event dan mentoring ikut terkirim."],
+    tip: "Melihat jadwal dan ikut undangan: semua paket. Membuat acara dan menyambungkan kalender: Plus. Acara 3 hari ke depan selalu tampil di Hari ini. Event resmi EClub diingatkan H-3, H-1, dan hari H lewat notifikasi HP & WhatsApp, lalu sekali lagi sekitar 1 jam sebelum mulai di HP dan lonceng.",
+    kw: "acara jadwal event mentoring shift kalender google calendar undangan janji temu",
   },
   {
     id: "diundang", section: "aktivitas", title: "Diundang ke Aktivitas orang lain", plan: "free", href: "/tim",
