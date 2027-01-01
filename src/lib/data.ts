@@ -100,6 +100,15 @@ async function getDailyRangeRaw(from: string, to: string): Promise<DailyAction[]
   return (data ?? []) as DailyAction[];
 }
 
+/** Rencana pribadi yang belum selesai dengan tanggal sesudah `after`, untuk bagian "Akan datang" di Hari ini. */
+async function getLaterPlansRaw(after: string): Promise<DailyAction[]> {
+  if (isDemoMode) return demoDaily.filter((a) => a.action_date > after && !a.done);
+  const supabase = await createClient();
+  const { data } = await supabase.from("daily_actions").select("*").eq("done", false).gt("action_date", after).order("action_date").limit(60);
+  return ((data ?? []) as DailyAction[]).filter((a) => a.status !== "closed");
+}
+export const getLaterPlans = cache(getLaterPlansRaw);
+
 async function getProgressStatsRaw() {
   const today = todayJakarta();
   const [range, dreams] = await Promise.all([getDailyRange(todayJakarta(-29), todayJakarta(1)), getDreams()]);

@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.111.0";
+export const APP_VERSION = "0.112.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,19 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.112.0",
+    date: "2027-01-02",
+    title: "Catat tugas, langsung tersusun di Aktivitas",
+    points: [
+      "Catat tugas di Hari ini: tulis, pilih deadline, lalu pilih tempatnya. Tugas baru tidak lagi otomatis bertanggal hari ini.",
+      "Pilih aktivitas tim dan kartunya, tugas beserta poin checklist-nya langsung ada di Aktivitas (Plus). Bisa juga menjadi poin di tugas yang sudah ada.",
+      "Daftar tugas urut Terlewat, Hari ini, lalu Akan datang. Setiap tugas menampilkan deadline dan sisa harinya.",
+      "Catatan lama yang hanya berlabel aktivitas tim bisa dimasukkan ke Aktivitas sekaligus. Deadline satu catatan bisa diubah lewat titik tiga.",
+      "Tugas yang deadline-nya masih nanti tidak lagi disebut terlambat di Hari ini, tidak dihitung di angka hari ini, dan tidak menahan makanan Teman Tumbuh.",
+      "Pro AI: tulis satu kalimat, kolomnya terisi sendiri (1 kredit).",
+    ],
+  },
   {
     version: "0.111.0",
     date: "2027-01-01",

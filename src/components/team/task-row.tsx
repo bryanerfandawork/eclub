@@ -23,6 +23,7 @@ export function TaskRow({
   start = false,
   running,
   report,
+  when,
 }: {
   t: TeamTask;
   today: string;
@@ -43,6 +44,8 @@ export function TaskRow({
   running?: string | null;
   /** Sudah dilaporkan belum selesai (SQL 124), mis. "🚫 Tidak dikerjakan". */
   report?: string;
+  /** Deadline dengan jarak harinya ("Besok", "Sel, 5 Jan · 3 hari lagi"). Dipakai Hari ini, menggantikan "tenggat …". */
+  when?: string;
 }) {
   const done = t.status === "done";
   /** Menunggu ACC atasan (SQL 066). */
@@ -56,8 +59,10 @@ export function TaskRow({
   const late = t.status === "open" && t.plan_date < today && !rutinLate ? daysBetween(t.plan_date, today) : 0;
   const ago = rutinLate ? daysBetween(t.repeat_date ?? t.plan_date, today) : 0;
   const dueLate = t.status === "open" && t.due_date && t.due_date < today;
-  const red = isLate(t, today);
+  // Di Hari ini yang menentukan deadline-nya: mulai lebih dulu tidak berarti terlambat.
+  const red = when && !t.repeat_id ? !!dueLate : isLate(t, today);
   const meta = [
+    when && t.status === "open" && !rutinLate && `⏰ ${when}`,
     rutinLate &&
       `${ago === 1 ? "Kemarin" : `${ago} hari lalu`} ${t.items_left ? `kurang ${t.items_left} poin` : "belum selesai"}${t.late_until ? ` · selesaikan ${t.late_until === today ? "hari ini" : `sampai ${tanggal(t.late_until)}`}` : ""}`,
     lateDone && (t.late_state === "accepted" ? "✅ Diterima atasan" : "⏰ Selesai terlambat"),
@@ -70,9 +75,9 @@ export function TaskRow({
     items && items.total > 0 && `☑ ${items.done}/${items.total}`,
     label && `🏢 ${label}`,
     who && `👤 ${who}`,
-    t.plan_date > today && t.status === "open" && `mulai ${tanggal(t.plan_date)}`,
-    t.due_date && !rutinLate && `tenggat ${tanggal(t.due_date)}`,
-    late > 0 && `tertunda ${late} hari`,
+    t.plan_date > today && t.status === "open" && !(when && t.due_date === t.plan_date) && `mulai ${tanggal(t.plan_date)}`,
+    t.due_date && !rutinLate && !(when && t.status === "open") && `tenggat ${tanggal(t.due_date)}`,
+    late > 0 && !when && `tertunda ${late} hari`,
     t.followups > 0 && `dilanjutkan ${t.followups}x`,
     (t.work_seconds ?? 0) > 0 && `⏱ ${fmtDurShort(t.work_seconds ?? 0)}`,
   ].filter(Boolean);

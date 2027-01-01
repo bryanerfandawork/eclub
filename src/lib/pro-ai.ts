@@ -8,6 +8,7 @@ export const PRO_PERKS: { emoji: string; title: string; desc: string }[] = [
   { emoji: "🧾", title: "Foto nota", desc: "Foto struk belanja, tiap barang terinci & tersimpan sekali tekan." },
   { emoji: "📲", title: "Asisten WhatsApp", desc: "Ketik \"bensin 20rb\" di WhatsApp, langsung tercatat. Bisa juga rencana, kebiasaan & syukur. Tiap pagi dapat daftar kerja hari ini + yang terlewat." },
   { emoji: "⏰", title: "Pengingat cerdas", desc: "Tiap pagi AI menagih kerjaan yang tertunda, tagihan dekat, dan memberi saran perbaikan." },
+  { emoji: "✅", title: "Satu kalimat jadi tugas", desc: "Tulis \"Jumat depan kirim kontrak, masuk Legal\" di Hari ini. Judul, deadline, aktivitas, kartu, dan poinnya terisi sendiri, Anda tinggal simpan." },
   { emoji: "📊", title: "Rapor Mingguan AI", desc: "AI membaca seminggu Anda lalu memberi 3 saran yang langsung jadi rencana." },
   { emoji: "🔍", title: "Analisis keuangan", desc: "\"Bulan ini boros di mana?\" Dijawab dari catatan Anda sendiri." },
   { emoji: "💎", title: "Simulasi mimpi", desc: "\"Kalau nabung 500rb, kapan tercapai?\" Langsung dihitung dari target mimpi Anda." },
