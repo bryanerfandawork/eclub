@@ -6,6 +6,8 @@ import { rupiah, todayJakarta } from "./format";
 import { isEntrusted, isFlow, setEffect } from "./finance";
 import { getBooks, getPockets, pocketTxs } from "./finance-server";
 import { getDailyRange, getDreams } from "./data";
+import { mainDream } from "./dream-daily";
+import { getDreamFocus } from "./dream-daily-server";
 import { getMe } from "./me";
 import { buildNotes } from "./income-notes";
 import { personalIds } from "./income-notes-server";
@@ -47,7 +49,7 @@ export async function getReviewData(): Promise<ReviewData> {
   if (isDemoMode || !me.user) return { ...base, prev: null, numbers: [], ideas: [], saved: null };
   const supabase = await createClient();
   const stamp = (d: string) => `${d}T00:00:00+07:00`;
-  const [reviews, ids, books, pockets, daily, team, funds, dreams, targets] = await Promise.all([
+  const [reviews, ids, books, pockets, daily, team, funds, dreams, targets, chosen] = await Promise.all([
     getReviews(),
     personalIds(),
     getBooks(),
@@ -57,6 +59,7 @@ export async function getReviewData(): Promise<ReviewData> {
     supabase.from("fin_dream_funds").select("amount").eq("user_id", me.user.id).eq("kind", "save").gte("created_at", stamp(from)).lt("created_at", stamp(until)).limit(1000),
     getDreams(),
     getTargetsNow().catch(() => []),
+    getDreamFocus(),
   ]);
   const mine = new Set(books.filter((b) => b.mine && b.kind === "business" && !isEntrusted(b)).map((b) => b.id));
   const shopIds = pockets.filter((p) => p.book_id && mine.has(p.book_id)).map((p) => p.id);
@@ -76,11 +79,14 @@ export async function getReviewData(): Promise<ReviewData> {
   const open = plans.filter((d) => !d.done).length;
   const done = plans.length - open + (team.count ?? 0);
 
+  const steps = plans.filter((d) => d.dream_id && d.done).length;
+
   const numbers: WeekNumber[] = [
     { emoji: "💰", label: "Uang masuk", value: rupiah(income), href: "/keuangan" },
     { emoji: "💸", label: "Uang keluar", value: rupiah(expense), href: "/keuangan" },
     ...(omzet > 0 ? [{ emoji: "🛒", label: "Masuk ke usaha", value: rupiah(omzet), href: "/keuangan?w=business" }] : []),
     { emoji: "✅", label: "Tugas selesai", value: `${done}`, href: "/today" },
+    ...(steps > 0 ? [{ emoji: "👣", label: "Langkah untuk mimpi", value: `${steps}`, href: "/today#mimpi" }] : []),
     { emoji: "✨", label: "Ditabung untuk mimpi", value: rupiah(saved), href: "/goals" },
   ];
 
@@ -88,9 +94,12 @@ export async function getReviewData(): Promise<ReviewData> {
   const ideas: WeekIdea[] = [];
   const behind = targets.filter((n) => !n.done && !n.managed).sort((a, b) => a.pct - b.pct)[0];
   if (behind) ideas.push(behind.t.kind === "sell" ? { text: `Jual ${behind.t.units} ${behind.t.product} setiap hari`, why: "Dari target jualan Anda" } : { text: `Kejar target ${behind.t.product}`, why: `Baru ${behind.pct}%, perlu ${rupiah(behind.perDayLeft)} per hari` });
+  // Mimpi utama belum bergerak seminggu: langkah kecilnya ditawarkan jadi fokus.
+  const main = mainDream(dreams, chosen.focus?.dream_id);
+  if (main && !plans.some((d) => d.dream_id === main.id && d.done)) ideas.push({ text: `1 langkah kecil setiap hari untuk ${main.title}`, why: "Seminggu ini belum ada langkahnya" });
   if (own.length < 5) ideas.push({ text: "Catat uang masuk dan keluar setiap hari", why: own.length ? `Baru ${own.length} catatan dalam seminggu` : "Belum ada catatan dalam seminggu" });
   else if (top && expense > income) ideas.push({ text: `Hemat ${top.label.toLowerCase()}`, why: `Paling banyak keluar: ${rupiah(top.amount)}` });
-  const dream = dreams.filter((d) => d.status === "active" && d.target_amount && d.saved_amount < d.target_amount).sort((a, b) => (a.target_date ?? "9999").localeCompare(b.target_date ?? "9999"))[0];
+  const dream = mainDream(dreams.filter((d) => d.target_amount && d.saved_amount < d.target_amount), chosen.focus?.dream_id);
   if (dream && saved <= 0) ideas.push({ text: `Sisihkan uang untuk ${dream.title}`, why: "Seminggu ini belum ada yang ditabung" });
   if (open >= 2) ideas.push({ text: `Bereskan ${open} rencana yang tertunda`, why: "Belum selesai dalam seminggu" });
   if (top && expense <= income && ideas.length < 3) ideas.push({ text: `Hemat ${top.label.toLowerCase()}`, why: `Paling banyak keluar: ${rupiah(top.amount)}` });

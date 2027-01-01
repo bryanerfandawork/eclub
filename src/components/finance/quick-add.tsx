@@ -6,7 +6,7 @@ import { cheerToast, toast } from "@/components/toast";
 import { createPortal } from "react-dom";
 import { Plus, X, ArrowRight } from "lucide-react";
 import { markNoTx, saveTx } from "@/app/actions/finance";
-import { MOVE, PASS, catInfo, catList, isEntrusted, linkedHref, scopeCats, TRANSFERS, WALLET_LABEL, type Book, type CustomCat, type TxKind, type Wallet } from "@/lib/finance";
+import { MOVE, PASS, catInfo, catList, isEntrusted, isFlow, isPass, linkedHref, scopeCats, TRANSFERS, WALLET_LABEL, type Book, type CustomCat, type TxKind, type Wallet } from "@/lib/finance";
 import { CategoryQuickNew } from "./category-new";
 import type { Draft } from "@/lib/fin-parse";
 import { AssistantBubble, SmartBar, UserBubble } from "./smart-bar";
@@ -20,6 +20,8 @@ import type { FormState } from "@/app/actions/auth";
 import { DriveField } from "@/components/drive-field";
 import { DRIVE_FOLDER, getLastReceipt } from "@/lib/drive";
 import { BackLayer } from "@/lib/back-layer";
+import { SetAsideForm } from "@/components/dreams/set-aside";
+import { shares } from "@/lib/dream-daily";
 
 /** book: "" = Pribadi, id buku, atau (sebelum SQL 029) "personal"/"business". */
 export type QuickPreset = { kind?: TxKind; wallet?: Wallet; category?: string; book?: string; amount?: number; pocket_id?: string | null; date?: string; note?: string; detail?: string | null; source?: "scan" | "chat"; step?: string; said?: string; pay_personal?: string | null; edit?: string; proof_url?: string | null; to_pocket_id?: string | null; /** Hasil bacaan kalimat: pindah dana ini pinjaman ke usaha. */ loan?: boolean; /** Kantong pribadi boleh dipasang/dilepas (catatan milik saya). */ mine?: boolean; /** Terhubung ke investasi/tagihan: nominal & kategori dikunci. */ locked?: boolean };
@@ -58,7 +60,10 @@ function jakarta(offset: number) {
   return new Date(Date.now() + offset * 86_400_000).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
 }
 
-export type DreamOpt = { id: string; title: string };
+export type DreamOpt = { id: string; title: string; /** Sisa dana yang dibutuhkan. 0 atau kosong = tidak ditawari saat uang masuk. */ left?: number };
+/** Uang pribadi yang baru dicatat masuk, untuk ajakan "sisihkan untuk mimpi". */
+export type Income = { amount: number; pocket: string };
+const ASIDE_KEY = "eclub_sisih_hari";
 const NO_CATS: CustomCat[] = [];
 
 export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [], plus = false, fab = true, dreams = [], teaser = DEFAULT_TEASER, custom = NO_CATS, askNone = null }: { defaultWallet: Wallet; defaultBook?: string; pockets?: Pocket[]; books?: Book[]; plus?: boolean; fab?: boolean; dreams?: DreamOpt[]; teaser?: string[]; custom?: CustomCat[]; /** Uang hari ini belum dilaporkan: tawarkan "tidak ada uang masuk atau keluar". */ askNone?: "kosong" | "lain" | null }) {
@@ -140,7 +145,21 @@ export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [],
     setPreset(all[0]);
     setN((x) => x + 1);
   };
-  const done = () => {
+  const [aside, setAside] = useState<Income | null>(null);
+  // Uang kecil paling mudah disisihkan tepat saat uangnya datang. Ditawarkan paling banyak sekali sehari.
+  const offer = (income?: Income) => {
+    const d = dreams[0];
+    if (!income?.pocket || !d?.left || !shares(income.amount, d.left).length) return false;
+    try {
+      if (localStorage.getItem(ASIDE_KEY) === jakarta(0)) return false;
+      localStorage.setItem(ASIDE_KEY, jakarta(0));
+    } catch {
+      return false;
+    }
+    setAside(income);
+    return true;
+  };
+  const done = (income?: Income) => {
     if (queue.length) {
       setPreset(queue[0]);
       setQueue(queue.slice(1));
@@ -148,7 +167,10 @@ export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [],
     } else if (extra) {
       setBatch(null);
       setShowExtra(true);
-    } else setOpen(false);
+    } else if (!offer(income)) {
+      if (income) cheerToast("uang");
+      setOpen(false);
+    }
   };
 
   useEffect(() => {
@@ -157,6 +179,7 @@ export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [],
       setQueue([]);
       setBatch(null);
       setExtra(null);
+      setAside(null);
       setN((x) => x + 1);
       setOpen(true);
     };
@@ -164,6 +187,7 @@ export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [],
       const { drafts, said, src } = (e as CustomEvent<{ drafts: Draft[]; said?: string; src?: "scan" | "chat" }>).detail ?? { drafts: [] };
       if (!drafts?.length) return;
       setExtra(null);
+      setAside(null);
       onDraftsRef.current(drafts, src ?? "chat", said);
       setOpen(true);
     };
@@ -201,7 +225,9 @@ export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [],
           <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-[2px] sm:items-center" onClick={() => setOpen(false)}>
             <BackLayer onBack={() => setOpen(false)} />
             <div onClick={(e) => e.stopPropagation()} className="max-h-[92dvh] w-full max-w-lg animate-rise overflow-y-auto rounded-t-3xl bg-white p-5 pb-8 shadow-lift sm:rounded-3xl sm:p-6">
-              {extra && showExtra ? (
+              {aside ? (
+                <AsideSheet income={aside} dream={dreams[0]} pocket={pockets.find((p) => p.id === aside.pocket)} onClose={() => setOpen(false)} />
+              ) : extra && showExtra ? (
                 <SplitList said={extra.said} special={extra.special} rest={extra.rest.length} onPick={(d) => openPart([d])} onRest={() => openPart(extra.rest)} onGo={() => setOpen(false)} onClose={() => { setExtra(null); setBatch(null); setOpen(false); }} />
               ) : batch ? (
                 <BatchSheet key={n} drafts={batch.drafts} said={batch.said} source={batch.src} books={active} pockets={pockets} custom={cats} groupOf={groupOf} onClose={() => { setBatch(null); setExtra(null); setOpen(false); }} onDone={done} onForm={(d) => oneByOne(d, batch.src, batch.said)} />
@@ -213,6 +239,20 @@ export function QuickAdd({ defaultWallet, defaultBook, pockets = [], books = [],
           document.body,
         )}
     </>
+  );
+}
+
+/** Setelah uang masuk tersimpan: sisihkan sedikit untuk mimpi utama, atau lewati. */
+function AsideSheet({ income, dream, pocket, onClose }: { income: Income; dream?: DreamOpt; pocket?: Pocket; onClose: () => void }) {
+  const list = shares(income.amount, dream?.left ?? 0);
+  if (!dream || !pocket || !list.length) return null;
+  return (
+    <div>
+      <p className="text-3xl" aria-hidden>🐷</p>
+      <h2 className="mt-2 text-lg font-bold text-heading">Sisihkan sedikit untuk {dream.title}?</h2>
+      <p className="mt-1 mb-4 text-sm text-muted">Uang masuk {rp(income.amount)} sudah tercatat.</p>
+      <SetAsideForm dream={dream.id} options={list.map((s) => ({ amount: s.amount, hint: `${s.pct}%` }))} first={list[Math.min(1, list.length - 1)].amount} pocket={{ id: pocket.id, name: pocketName(pocket) }} onLater={onClose} onDone={() => { toast("Mimpi Anda selangkah lebih dekat ✨"); onClose(); }} />
+    </div>
   );
 }
 
@@ -402,7 +442,7 @@ const clearDraft = () => {
   } catch {}
 };
 
-function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dreams, teaser, custom: userCats, onCat, onDone, onClose, onDrafts, left, top }: { preset: QuickPreset; defaultWallet: Wallet; defaultBook?: string; pockets: Pocket[]; books: Book[]; plus: boolean; dreams: DreamOpt[]; teaser: string[]; custom: CustomCat[]; onCat: (c: CustomCat) => void; onDone: () => void; onClose: () => void; onDrafts: (d: Draft[], src: "scan" | "chat", said?: string) => void; left: number; /** Pilihan "tidak ada uang hari ini", hanya pada lembar yang dibuka kosong (Ridha, 31 Des 2026). */ top?: React.ReactNode }) {
+function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dreams, teaser, custom: userCats, onCat, onDone, onClose, onDrafts, left, top }: { preset: QuickPreset; defaultWallet: Wallet; defaultBook?: string; pockets: Pocket[]; books: Book[]; plus: boolean; dreams: DreamOpt[]; teaser: string[]; custom: CustomCat[]; onCat: (c: CustomCat) => void; onDone: (income?: Income) => void; onClose: () => void; onDrafts: (d: Draft[], src: "scan" | "chat", said?: string) => void; left: number; /** Pilihan "tidak ada uang hari ini", hanya pada lembar yang dibuka kosong (Ridha, 31 Des 2026). */ top?: React.ReactNode }) {
   const groups: Group[] = buildGroups(books, pockets);
   // Catatan baru biasa (bukan ubah / hasil foto nota / cerita) boleh dipulihkan dari isian yang tertinggal.
   const draftable = !preset.edit && !preset.source && !preset.step && !preset.amount;
@@ -475,13 +515,15 @@ function Sheet({ preset, defaultWallet, defaultBook, pockets, books, plus, dream
   useEffect(() => {
     if (state?.message) {
       if (draftable) clearDraft();
+      const income = !preset.edit && kind === "in" && wallet === "personal" && !g.book && isFlow(category) && !isPass(category) ? { amount: Number(amount.replace(/[^\d]/g, "")) || 0, pocket } : undefined;
+      // Uang masuk pribadi: kalimat semangatnya menunggu, supaya tidak menutupi tawaran menyisihkan (lihat done).
       // Kalimat semangat acak setelah transaksi terakhir tersimpan (Ridha, 14 Des 2026).
       // Sekali per simpan: onDone berganti saat halaman memuat ulang, jadi efek ini bisa jalan lagi.
       if (!preset.edit && left === 0 && cheered.current !== state) {
         cheered.current = state;
-        cheerToast("uang");
+        if (!income) cheerToast("uang");
       }
-      const t = setTimeout(onDone, 700);
+      const t = setTimeout(() => onDone(income), 700);
       return () => clearTimeout(t);
     }
     // Hanya saat hasil simpan berubah.

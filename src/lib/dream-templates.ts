@@ -12,6 +12,8 @@ export type DreamTemplate = {
   /** perkiraan kasar (Rp), 0 = tidak perlu dana */
   amount: number;
   years: number;
+  /** Mimpi kecil: lamanya dalam hari, mengalahkan `years`. */
+  days?: number;
   steps: string[];
 };
 
@@ -145,3 +147,53 @@ export const STEP_IDEAS: Record<string, string[]> = {
   Sosial: ["Tentukan siapa yang ingin dibantu", "Ajak 2 teman ikut serta", "Sisihkan sedekah rutin"],
   Lainnya: ["Tulis apa langkah paling kecil yang bisa dimulai", "Cari 1 orang yang sudah berhasil", "Tentukan kapan mulai"],
 };
+
+/** Mimpi kecil 30 hari: untuk yang belum tahu mau ke mana, mencoba dulu lebih mudah daripada memutuskan (Ridha, 1 Jan 2027). */
+export const SMALL_DREAMS: DreamTemplate[] = [
+  { key: "k_tabung", emoji: "🐷", title: "Tabungan pertama Rp300 ribu", category: "Keuangan", why: "Membuktikan ke diri sendiri bahwa saya bisa menyisihkan uang.", amount: 300_000, years: 0, days: 30, steps: ["Pilih kantong untuk tabungan ini", "Sisihkan Rp10 ribu hari ini", "Pilih 1 jajan yang dikurangi minggu ini"] },
+  { key: "k_usaha", emoji: "🛍️", title: "Menjual 1 produk ke 10 orang", category: "Bisnis", why: "Mencoba dulu sebelum membesarkan.", amount: 0, years: 0, days: 30, steps: ["Tulis 3 hal yang bisa saya jual", "Tanya 3 teman mana yang mau mereka beli", "Tawarkan ke 1 orang hari ini"] },
+  { key: "k_karier", emoji: "📚", title: "Menguasai 1 keahlian baru", category: "Karier", why: "Supaya pilihan kerja saya lebih banyak.", amount: 0, years: 0, days: 30, steps: ["Pilih 1 keahlian yang paling dibutuhkan", "Belajar 10 menit hari ini", "Praktikkan 1 kali minggu ini"] },
+  { key: "k_sehat", emoji: "🚶", title: "Badan lebih segar dalam 30 hari", category: "Kesehatan", why: "Supaya tidak cepat lelah.", amount: 0, years: 0, days: 30, steps: ["Jalan kaki 10 menit hari ini", "Siapkan botol minum di meja", "Tidur 30 menit lebih awal malam ini"] },
+  { key: "k_keluarga", emoji: "🏡", title: "Waktu khusus keluarga setiap minggu", category: "Keluarga", why: "Supaya kesibukan tidak mengambil semuanya.", amount: 0, years: 0, days: 30, steps: ["Tanya keluarga ingin melakukan apa", "Pilih hari dan jamnya", "Simpan HP 30 menit saat bersama"] },
+  { key: "k_ibadah", emoji: "🤲", title: "Ibadah lebih teratur", category: "Spiritual", why: "Supaya hati lebih tenang.", amount: 0, years: 0, days: 30, steps: ["Pilih 1 ibadah yang ingin dijaga", "Tentukan waktunya setiap hari", "Lakukan hari ini, sebentar saja"] },
+];
+
+/** 3 pertanyaan untuk yang belum tahu mimpinya. `t` = contoh mimpi yang didukung jawaban itu. */
+export const FINDER = [
+  {
+    q: "Apa yang paling sering Anda pikirkan akhir-akhir ini?",
+    a: [
+      { l: "💸 Uang terasa kurang", t: ["utang", "darurat", "usaha", "k_tabung"] },
+      { l: "👨‍👩‍👧 Keluarga saya", t: ["rumah", "pendidikan", "liburan", "k_keluarga"] },
+      { l: "💼 Pekerjaan atau usaha", t: ["usaha", "omzet", "karier", "k_usaha", "k_karier"] },
+      { l: "😮‍💨 Badan dan pikiran lelah", t: ["sehat", "liburan", "k_sehat", "k_keluarga"] },
+      { l: "🤲 Ingin lebih dekat dengan Tuhan", t: ["umroh", "ibadah", "k_ibadah"], faith: true },
+    ],
+  },
+  {
+    q: "Kalau hidup Anda membaik, siapa yang paling ingin Anda lihat tersenyum?",
+    a: [
+      { l: "🙂 Diri saya sendiri", t: ["sehat", "karier", "utang", "k_sehat", "k_karier"] },
+      { l: "👵 Orang tua", t: ["umroh", "ibadah", "rumah", "k_keluarga"] },
+      { l: "💑 Pasangan dan anak", t: ["pendidikan", "rumah", "liburan", "k_keluarga", "k_tabung"] },
+      { l: "🤝 Banyak orang", t: ["usaha", "omzet", "k_usaha", "k_ibadah"] },
+    ],
+  },
+  {
+    q: "Mau mulai seberapa besar?",
+    a: [
+      { l: "🌱 Kecil dulu, 30 hari", t: [], size: "small" },
+      { l: "🎯 Sekitar 1 tahun", t: [], size: "year" },
+      { l: "⛰️ Beberapa tahun, yang besar sekalian", t: [], size: "big" },
+    ],
+  },
+] as const satisfies { q: string; a: { l: string; t: string[]; faith?: boolean; size?: "small" | "year" | "big" }[] }[];
+
+/** 3 mimpi yang paling cocok dengan jawabannya. Jawaban pertama dihitung paling berat. */
+export function findDreams(faith: string | null, picks: number[]): DreamTemplate[] {
+  const [a, b, c] = FINDER.map((f, i) => f.a[picks[i]] as { t: readonly string[]; size?: string } | undefined);
+  const pool = c?.size === "small" ? SMALL_DREAMS.filter((t) => faith !== "umum" || t.key !== "k_ibadah") : dreamTemplates(faith);
+  const near = (t: DreamTemplate) => (c?.size === "year" && t.years <= 1) || (c?.size === "big" && t.years > 1) ? 1 : 0;
+  const score = (t: DreamTemplate) => (a?.t.includes(t.key) ? 3 : 0) + (b?.t.includes(t.key) ? 2 : 0) + near(t);
+  return pool.map((t, i) => ({ t, i, s: score(t) })).sort((x, y) => y.s - x.s || x.i - y.i).slice(0, 3).map((x) => x.t);
+}

@@ -242,6 +242,13 @@ export const GUIDE: GuideArticle[] = [
     kw: "target jualan penjualan per hari omzet tugas otomatis kasir rencana income sampingan uang masuk bulanan ide penghasilan usaha orang lain hanya mengelola pengelola bukan pemilik",
   },
   {
+    id: "mimpi-setiap-hari", section: "mimpi", title: "Mimpi setiap hari: satu langkah kecil", plan: "mix", href: "/today#mimpi",
+    summary: "Di tengah kesibukan, mimpi tetap maju lewat satu langkah kecil sehari dan uang yang disisihkan sedikit-sedikit.",
+    steps: ["Buka Hari ini, lihat kartu Mimpi & arah. Mimpi utama tampil paling atas. Punya beberapa mimpi? Pilih mimpi utamanya di halaman mimpi itu.", "Tekan langkahnya untuk memasukkannya ke daftar hari ini. Terasa berat? Pilih sebagian kecilnya saja.", "Setelah dikerjakan, centang. Langkah di halaman Mimpi ikut tercentang, tidak perlu dua kali.", "Tekan Sisihkan uang, lalu pilih jumlahnya. Uangnya tetap di kantong yang sama, hanya ditandai untuk mimpi.", "Setelah mencatat uang masuk pribadi, EClub menawarkan menyisihkan sebagian. Boleh dilewati.", "Plus: nyalakan pengingat di halaman mimpi dan pilih waktunya: pagi, siang, sore, atau malam."],
+    tip: "Belum tahu mimpinya? Buka Mimpi, lalu jawab 3 pertanyaan. Terlewat sehari tidak menghapus apa pun. Gratis: langkah harian, sisihkan uang, dan jejak 7 hari. Plus: pengingat di HP dan jejak 30 hari. Pro AI: langkahnya bisa disusun AI.",
+    kw: "mimpi utama langkah kecil harian sibuk bingung belum tahu mimpi menabung sedikit sisihkan uang pengingat waktu luang jejak rutin",
+  },
+  {
     id: "mimpi-ke-hari-ini", section: "mimpi", title: "Dari mimpi sampai Hari ini: semuanya tersambung", plan: "mix", href: "/kenalan",
     summary: "Mimpi, Peta Income, Target, Rapor Mingguan, dan Hari ini adalah satu alur. Isi di satu tempat, yang lain ikut terisi.",
     steps: ["Mimpi: tulis apa yang diinginkan, dananya, dan tanggalnya.", "Keuangan: catat uang masuk dan keluar seperti biasa. Ini satu-satunya yang perlu rutin diisi.", "Peta Income: membaca catatan itu, lalu menunjukkan sisa uang dan kurang berapa untuk mimpi.", "Target: ubah kekurangannya jadi angka kecil. Progresnya naik sendiri dari Keuangan dan Kasir.", "Cara menjalaninya: di bawah target ada Tantangan & Kebiasaan (setiap hari), Aktivitas (pekerjaan dan tugasnya), Acara (yang ada tanggalnya), dan Ikhtiar Langit (doanya, sesuai keyakinan Anda). Pilih yang cocok saja.", "Rapor Mingguan: setiap Minggu lihat hasilnya, lalu pilih satu fokus.", "Hari ini: fokus dan target tampil di kartu Arah minggu ini. Tekan Jadikan rencana hari ini untuk mulai."],

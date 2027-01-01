@@ -87,6 +87,9 @@ export type DailyAction = {
   status?: "open" | "done" | "closed";
   origin_date?: string | null;
   followups?: number;
+  /** SQL 177: langkah mimpi asalnya, dan apakah ini hanya sebagian kecil dari langkah itu. */
+  dream_action_id?: string | null;
+  dream_part?: boolean;
 };
 
 /** Aktivitas yang bisa dipilih untuk rencana harian (Aktivitas sendiri + aktivitas tim yang saya ikuti). */

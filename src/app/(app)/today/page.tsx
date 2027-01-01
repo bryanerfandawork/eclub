@@ -23,7 +23,7 @@ export const metadata = { title: "Hari ini" };
  * (timer, shift, ACC kasir). Bagian baru: tulis di sections.tsx lalu pasang dengan <Part>. JANGAN menambah await di sini.
  *
  * Urutan (tata ulang 27 Des 2026, Ridha: jangan menumpuk), dari yang paling sering dipakai:
- * salam → 4 laporan harian → butuh perhatian (lipatan) → yang dikerjakan → arah minggu ini (fokus & target) → rutinitas (satu kartu) → ikon menu → keuangan → satu ajakan.
+ * salam → 4 laporan harian → butuh perhatian (lipatan) → mimpi & arah (mimpi utama, fokus, target) → yang dikerjakan → rutinitas (satu kartu) → ikon menu → keuangan → satu ajakan.
  * Fitur harian baru: tambah satu baris di kartu Rutinitas, JANGAN kartu baru.
  */
 export default async function TodayPage({ searchParams }: { searchParams: Promise<{ selesai?: string; trial?: string; /** Tantangan yang baru dibuat. */ tantangan?: string }> }) {
@@ -79,9 +79,9 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       {/* Pengingat cerdas Pro AI: dibuat sekali sehari, dimuat belakangan supaya halaman tetap cepat. */}
       {aiConfigured() && (acc.tier === "pro" || admin) && !simple && <SmartNudge />}
 
+      <Part wait={!simple && <Wait h="h-48" />}><Week /></Part>
       <Part wait={<Wait h="h-64" />}><Tasks /></Part>
       {!simple && <Part quiet><DayEnd /></Part>}
-      <Part quiet><Week /></Part>
       <Part><Dates /></Part>
       <Part><Challenges fresh={sp.tantangan} /></Part>
       <Part wait={!simple && <Wait h="h-56" />}><Routine /></Part>

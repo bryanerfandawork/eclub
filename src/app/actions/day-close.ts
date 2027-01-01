@@ -7,11 +7,12 @@ import { hourJakarta, FOODS } from "@/lib/avatar";
 import { getDayCloses } from "@/lib/day-close-server";
 import { CLOSE_HOUR, halfDone, type Moved } from "@/lib/feed-plan";
 import { getFeedPlan } from "@/lib/feed-plan-server";
+import { getDreamDay } from "@/lib/dream-daily-server";
 import { todayJakarta } from "@/lib/format";
 import { followupDaily } from "./growth";
 import { rescheduleTask, setTaskStatus } from "./team";
 
-export type CloseResult = { ok: boolean; error?: string; /** Tugas yang berhasil dipindah. */ moved?: number; /** Yang tidak bisa dipindah. */ stuck?: number };
+export type CloseResult = { ok: boolean; error?: string; /** Tugas yang berhasil dipindah. */ moved?: number; /** Yang tidak bisa dipindah. */ stuck?: number; /** Hasil hari ini untuk mimpi utama, misalnya "1 langkah dan Rp10.000". */ closer?: string };
 const DEMO: CloseResult = { ok: false, error: "Mode demo: hari belum bisa ditutup." };
 const form = (v: Record<string, string>) => {
   const f = new FormData();
@@ -68,8 +69,9 @@ export async function closeDay(ids: string[]): Promise<CloseResult> {
   const after = go.length ? await read() : before;
   const moved: Moved[] = go.filter((i) => after.get(i.id) === tomorrow).map((i) => ({ t: i.move!, id: i.id, from: before.get(i.id) ?? today }));
   if (moved.length) await db.from("day_closes").update({ moved }).eq("day", today);
+  const dream = await getDreamDay().catch(() => null);
   refresh();
-  return { ok: true, moved: moved.length, stuck: go.length - moved.length };
+  return { ok: true, moved: moved.length, stuck: go.length - moved.length, closer: dream?.closer ? `Hari ini lebih dekat ke ${dream.dream.title}: ${dream.closer} ✨` : undefined };
 }
 
 /** Buka lagi sebelum hari berganti. Tugas yang tadi dipindah dikembalikan, kecuali yang sudah diubah lagi setelahnya. */

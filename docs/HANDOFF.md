@@ -1090,3 +1090,14 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - `/lengkapi?next=` sekarang diterima. Pembeli event tidak ditanya izin notifikasi selama 30 menit (`eclub_push_skip`).
 - Link Zoom, harga, kursi, dan rekaman diubah di Admin > Jadwal > Ubah acara.
 - Kegiatan rutin (v0.90.0, SQL 170): satu `slug` boleh punya banyak jadwal. Angkatan baru dibuat lewat Admin > Jadwal > Buat jadwal berikutnya. `getEventOffers()` + `pickOffer()` memilih jadwal terdekat yang masih ada kursi, `/nyala-lagi/daftar?jadwal=<id>` memilih tanggal. Kartu besar di `/learn` memakai aturan yang sama. Jangan menjalankan ulang SQL 168 sesudah 170.
+
+## Mimpi setiap hari (v0.97.0, SQL 177, Ridha 1 Jan 2027)
+Masalahnya: fitur Mimpi jarang dibuka karena terpisah dari kegiatan harian. Jadi mimpi yang datang ke Hari ini, bukan anggota yang harus membuka Mimpi.
+- Dasar riset: menyisihkan saat uang masuk (Save More Tomorrow), pengingat yang menyebut tujuan sendiri (Karlan dkk.), angka kecil per hari (Hershfield dkk.), kemajuan yang dicatat (Harkin dkk. 2016), dan rencana kapan dikerjakan (MCII).
+- **Mimpi utama** = `dream_focus.dream_id`, kalau kosong tanggal target terdekat (`mainDream()` di `lib/dream-daily.ts`). Tampil di kartu "Mimpi & arah" (`today/week.tsx`), bukan kartu baru.
+- **Langkah harian hanya tawaran.** Tidak pernah masuk daftar sendiri, supaya makanan Tumbu tidak tertahan. `daily_actions.dream_action_id` menghubungkannya ke `dream_actions`; trigger SQL 177 menyamakan centang dua arah. `dream_part` = hanya sebagian, langkah besarnya tetap terbuka.
+- Langkah mimpi pertama setiap hari tidak memakan batas rencana paket Gratis (`addDaily`).
+- **Sisihkan uang** memakai tabungan mimpi yang sudah ada (uang tetap di kantong, hanya ditandai). Tawaran setelah uang masuk pribadi paling banyak sekali sehari.
+- **Pengingat** `lib/dream-remind.ts`, dipanggil `api/cron/acara` tiap 5 menit. Plus dan Pro AI, sekali sehari, berhenti bila langkah sudah selesai atau hari sudah ditutup.
+- **3 pertanyaan** di `/goals/baru?bantu=1`: `FINDER`, `SMALL_DREAMS`, `findDreams()` di `lib/dream-templates.ts`. Tanpa AI.
+- Paket: fitur `dream_daily`. Gratis semua alur harian dan jejak 7 hari; Plus pengingat dan jejak 30 hari; Pro AI memakai saran langkah AI yang sudah ada.

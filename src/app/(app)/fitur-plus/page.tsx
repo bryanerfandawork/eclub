@@ -111,6 +111,7 @@ export default async function FiturPlusPage() {
         ["🌾", "Jalur emas Musim", "Setiap 3 bulan, capai target musim dan ambil hadiah tambahan +150 poin.", "/dashboard#musim"],
         ["🗺️", "Peta Perjalanan penuh", "Seluruh wilayah Peta Perjalanan terbuka untuk Teman Tumbuh Anda.", "/dashboard"],
         ["☁️", "Backup otomatis ke Google Drive", "Semua data tersimpan sendiri sebagai Excel rapi di Drive Anda setiap hari, minggu, atau bulan, saat Anda tidur. Catatan lama tidak pernah dihapus selama berlangganan. Gratis: backup manual kapan saja.", "/backup#otomatis"],
+        ["⏰", "Mimpi diingatkan setiap hari", "Pilih waktu luang, lalu HP mengingatkan satu langkah kecil untuk mimpi Anda. Jejak 30 hari terlihat. Gratis: langkah harian dan jejak 7 hari, tanpa pengingat.", "/today#mimpi"],
         ["✨", "Mimpi & kebiasaan tetap tanpa batas", "Semua tantangan yang selesai bisa menjadi kebiasaan tetap.", "/goals/baru"],
         ["📄", "CV Saya", "CV rapi dari perjalanan Anda, siap dibagikan.", "/profile/cv"],
         ...(waGroupsOn(settings).includes("member") ? [["🌱", `Grup WhatsApp ${WA_GROUP.member.name}`, "Grup khusus member Plus dan Pro AI: bertanya, saling menyemangati, dan tahu kabar baru lebih dulu. Gratis: komunitas umum.", "/komunitas"] as Item] : []),

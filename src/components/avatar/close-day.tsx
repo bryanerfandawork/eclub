@@ -29,6 +29,7 @@ export function CloseDay({ plan, closed, eaten, name }: { plan: FeedPlan; closed
       if (!r.ok) return toast(r.error ?? "Belum tersimpan. Coba lagi.", "error");
       setOpen(false);
       toast(`Hari ini ditutup.${r.moved ? ` ${r.moved} tugas pindah ke besok.` : ""} Selamat istirahat 🌙`);
+      if (r.closer) toast(r.closer);
       if (r.stuck) toast(`${r.stuck} tugas belum bisa dipindah. Buka tugasnya untuk mengatur jadwalnya.`, "error");
     });
   const reopen = () =>

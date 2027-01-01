@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.96.0";
+export const APP_VERSION = "0.97.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,20 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.97.0",
+    date: "2027-01-01",
+    title: "Mimpi setiap hari",
+    points: [
+      "Mimpi utama tampil di Hari ini dengan satu langkah kecil untuk hari itu. Cukup sekitar 10 menit, dan boleh sebagian saja.",
+      "Centang di Hari ini atau di halaman Mimpi, keduanya ikut tercentang.",
+      "Tombol Sisihkan uang untuk mimpi, dan tawaran menyisihkan sedikit setelah uang masuk pribadi dicatat.",
+      "Belum tahu mimpinya? Jawab 3 pertanyaan, lalu pilih dari 3 saran, termasuk mimpi kecil 30 hari.",
+      "Tutup hari ini dan Rapor Mingguan menunjukkan langkah untuk mimpi.",
+      "Plus dan Pro AI: diingatkan di HP pada waktu luang pilihan Anda, dan jejak 30 hari. Gratis: jejak 7 hari.",
+      "SQL 177_mimpi_harian (pemilik aplikasi).",
+    ],
+  },
   {
     version: "0.96.0",
     date: "2027-01-01",

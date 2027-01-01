@@ -46,9 +46,17 @@ export async function addDaily(_: FormState, formData: FormData): Promise<FormSt
   const supabase = await createClient();
   // Paket gratis: maksimal N rencana aksi BARU per hari (kebiasaan tidak dihitung).
   const limit = await getLimit("daily_action");
+  // Satu langkah mimpi per hari tidak memakan batas itu (SQL 177), supaya mimpi tidak kalah oleh kesibukan.
+  const stepId = /^[0-9a-f-]{36}$/.test(String(formData.get("step_id") ?? "")) ? String(formData.get("step_id")) : null;
   if (limit !== null) {
-    const { count } = await supabase.from("daily_actions").select("id", { count: "exact", head: true }).gte("created_at", `${today}T00:00:00+07:00`);
-    if ((count ?? 0) >= limit)
+    const since = `${today}T00:00:00+07:00`;
+    const [{ count }, steps] = await Promise.all([
+      supabase.from("daily_actions").select("id", { count: "exact", head: true }).gte("created_at", since),
+      supabase.from("daily_actions").select("id", { count: "exact", head: true }).gte("created_at", since).not("dream_action_id", "is", null),
+    ]);
+    const stepsToday = steps.error ? null : (steps.count ?? 0);
+    const used = (count ?? 0) - Math.min(1, stepsToday ?? 0);
+    if (used >= limit && !(stepId && stepsToday === 0))
       return { error: `Paket gratis bisa menambah ${limit} rencana aksi baru per hari. Selesaikan atau lanjutkan yang ada, atau upgrade ke Plus untuk tanpa batas.` };
   }
   // SQL 074: "Bagian dari" = aktivitas (sendiri atau tim). Form lama masih mengirim work_id.
@@ -60,7 +68,10 @@ export async function addDaily(_: FormState, formData: FormData): Promise<FormSt
     dreamId = (data?.dream_id as string | null) ?? null;
   }
   const row = { title: title.slice(0, 160), action_date: date, dream_id: dreamId };
-  let { error } = await supabase.from("daily_actions").insert({ ...row, workspace_id: wsId, origin_date: date, status: "open" });
+  const full = { ...row, workspace_id: wsId, origin_date: date, status: "open" };
+  const withStep = { ...full, dream_action_id: stepId, dream_part: formData.get("part") === "1" };
+  let { error } = stepId ? await supabase.from("daily_actions").insert(withStep) : await supabase.from("daily_actions").insert(full);
+  if (error && stepId) ({ error } = await supabase.from("daily_actions").insert(full)); // sebelum SQL 177
   if (error) ({ error } = await supabase.from("daily_actions").insert({ ...row, origin_date: date, status: "open" })); // sebelum SQL 074
   if (error) ({ error } = await supabase.from("daily_actions").insert(row)); // sebelum SQL 021
   if (error) return { error: "Gagal menambah rencana aksi. Coba lagi sebentar." };
