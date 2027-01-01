@@ -4,10 +4,11 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { todayJakarta } from "@/lib/format";
 import { sendPushToSubs } from "@/lib/push";
 import { sendDebtReminders } from "@/lib/debt-reminders";
+import { pageAll } from "@/lib/page-all";
 import { EVENING, WINBACK, pickLine, winbackTier } from "@/lib/nudges";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 type Sub = { id: string; user_id: string; endpoint: string; p256dh: string; auth: string };
 const DAY = 86_400_000;
@@ -34,7 +35,7 @@ export async function GET(request: Request) {
   };
   const eveningOn = on("push_evening");
   const winbackOn = on("push_winback");
-  if (!eveningOn && !winbackOn) return NextResponse.json({ ok: true, skipped: true });
+  // Dimatikan keduanya, atau belum ada HP terdaftar: tagihan, deposito, dan gajian di bagian bawah tetap diingatkan (lonceng).
 
   const subs: Sub[] = [];
   for (let from = 0; ; from += 1000) {
@@ -44,7 +45,6 @@ export async function GET(request: Request) {
     if (!data || data.length < 1000) break;
   }
   const userIds = [...new Set(subs.map((s) => s.user_id))];
-  if (!userIds.length) return NextResponse.json({ ok: true, pushed: 0 });
 
   // Terakhir aktif = yang paling baru antara buka aplikasi (last_seen_at), login, atau tanggal daftar.
   const last = new Map<string, number>();
@@ -55,7 +55,7 @@ export async function GET(request: Request) {
       last.set(p.id, Math.max(p.last_seen_at ? Date.parse(p.last_seen_at) : 0, Date.parse(p.created_at)));
     }
   }
-  for (let page = 1; ; page++) {
+  for (let page = 1; last.size; page++) {
     const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
     if (error) break;
     for (const u of data.users) if (u.last_sign_in_at && last.has(u.id)) last.set(u.id, Math.max(last.get(u.id)!, Date.parse(u.last_sign_in_at)));
@@ -89,11 +89,12 @@ export async function GET(request: Request) {
   for (let i = 0; i < evening.length; i += 200) {
     const ids = evening.slice(i, i + 200);
     const [d, h, l, w, ft, fc, tt, tr] = await Promise.all([
-      admin.from("daily_actions").select("*").in("user_id", ids).gte("action_date", sunday ? todayJakarta(-6) : today).lte("action_date", today),
-      admin.from("habits").select("user_id").in("user_id", ids).eq("archived", false),
-      admin.from("habit_logs").select("user_id").in("user_id", ids).eq("log_date", today),
+      // 200 orang bisa punya lebih dari 1.000 baris: dibaca per halaman, supaya tidak ada yang dikira belum beres.
+      pageAll<Row>((a, b) => admin.from("daily_actions").select("*").in("user_id", ids).gte("action_date", sunday ? todayJakarta(-6) : today).lte("action_date", today).order("id").range(a, b)),
+      pageAll<{ user_id: string }>((a, b) => admin.from("habits").select("user_id").in("user_id", ids).eq("archived", false).order("id").range(a, b)),
+      pageAll<{ user_id: string }>((a, b) => admin.from("habit_logs").select("user_id").in("user_id", ids).eq("log_date", today).order("habit_id").range(a, b)),
       admin.from("workspaces").select("id, dream_id").in("owner_id", ids).not("dream_id", "is", null),
-      admin.from("fin_transactions").select("user_id").in("user_id", ids).eq("tx_date", today).not("source", "in", `(${AUTO_MONEY.join(",")})`),
+      pageAll<{ user_id: string }>((a, b) => admin.from("fin_transactions").select("user_id").in("user_id", ids).eq("tx_date", today).not("source", "in", `(${AUTO_MONEY.join(",")})`).order("id").range(a, b)),
       admin.from("fin_checks").select("user_id").in("user_id", ids).eq("check_date", today),
       admin.from("ws_tasks").select("id, title, assignee_id, workspaces!inner(archived, solo)").in("assignee_id", ids).eq("status", "open").eq("archived", false).gte("plan_date", todayJakarta(-7)).lte("plan_date", today).order("plan_date", { ascending: false }).limit(1000),
       admin.from("ws_task_reports").select("task_id, user_id").in("user_id", ids).eq("report_date", today),
@@ -103,10 +104,10 @@ export async function GET(request: Request) {
     if (!tr.error)
       for (const t of (tt.data ?? []) as unknown as { id: string; title: string; assignee_id: string; workspaces: { archived: boolean; solo: boolean | null } }[])
         if (!t.workspaces.archived && !t.workspaces.solo && !told.has(`${t.id}|${t.assignee_id}`)) teamOpen.set(t.assignee_id, [...(teamOpen.get(t.assignee_id) ?? []), t.title]);
-    for (const r of [...(ft.data ?? []), ...(fc.data ?? [])]) finDone.add(r.user_id as string);
-    rows.push(...((d.data ?? []) as Row[]));
-    for (const r of h.data ?? []) habitsOf.set(r.user_id as string, (habitsOf.get(r.user_id as string) ?? 0) + 1);
-    for (const r of l.data ?? []) logsOf.set(r.user_id as string, (logsOf.get(r.user_id as string) ?? 0) + 1);
+    for (const r of [...ft.rows, ...(fc.data ?? [])]) finDone.add(r.user_id as string);
+    rows.push(...d.rows);
+    for (const r of h.rows) habitsOf.set(r.user_id as string, (habitsOf.get(r.user_id as string) ?? 0) + 1);
+    for (const r of l.rows) logsOf.set(r.user_id as string, (logsOf.get(r.user_id as string) ?? 0) + 1);
     for (const r of w.data ?? []) workDream.set(r.id as string, (r.dream_id as string | null) ?? null);
   }
   if (sunday) {

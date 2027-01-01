@@ -66,9 +66,9 @@ export const GUIDE: GuideArticle[] = [
   },
   {
     id: "notifikasi", section: "mulai", title: "Nyalakan notifikasi HP", plan: "free", href: "/profile#notifikasi",
-    summary: "Notifikasi = teman pengingat: semangat pagi, pengingat rencana jam 19.00, tugas tim, acara, tagihan.",
+    summary: "Notifikasi = teman pengingat: semangat pagi, pengingat rencana jam 19.00, tugas tim, acara, mentoring, tagihan.",
     steps: ["Saat diminta, tekan Izinkan.", "Android terlanjur diblokir: ikon di kiri alamat situs › Notifikasi › Izinkan, lalu tekan Sudah saya izinkan.", "iPhone: pasang dulu ke layar utama, buka dari ikonnya, lalu izinkan.", "Mau menyalakan nanti? Profil › Notifikasi HP.", "Ada yang mengganggu? Profil › Pilih notifikasi, lalu matikan jenisnya: semangat pagi, pengingat malam, tantangan, Aktivitas & tim, acara, tagihan, Bisnisku, promo, atau Ikhtiar Langit. Berlaku di semua HP Anda dan gratis."],
-    tip: "Yang dimatikan hanya notifikasi HP dan pop-up. Kabar tugas tetap ada di lonceng. Pembayaran, langganan, dan data yang akan dihapus selalu dikabari. Lama tidak membuka EClub? Semangat pagi cukup datang seminggu sekali.",
+    tip: "Yang dimatikan hanya notifikasi HP dan pop-up. Kabar tugas tetap ada di lonceng. Pembayaran, langganan, dan data yang akan dihapus selalu dikabari. Mentoring yang sudah dibayar juga selalu diingatkan. Lama tidak membuka EClub? Semangat pagi cukup datang seminggu sekali.",
     kw: "matikan nonaktifkan mengganggu berisik pilih atur jenis notif pemberitahuan pengingat reminder blokir izin push tidak muncul bunyi",
   },
   {
@@ -465,7 +465,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "event-mentoring", section: "belajar", title: "Event, mentoring & komunitas", plan: "mix", href: "/komunitas",
     summary: "Ikut event, mentoring 1-on-1, dan ngobrol di komunitas sesuai fase Anda.",
-    steps: ["Event: pilih acara lalu daftar.", "Mentoring: jadwal terbuka setiap hari, siang dan malam, untuk 14 hari ke depan. Pilih hari dan jam, tulis yang ingin dibahas, lalu bayar.", "Pelatihan Nyala Lagi diadakan rutin. Jadwal terdekat tampil di bagian atas Belajar. Buka isinya, pilih tanggal dan paket, lalu bayar. Link Zoom, tujuh bahan bonus, rekaman, dan e-sertifikat ada di halaman Event.", "Bonus paket ada di bagian atas halaman Event. Paket Mandiri: EClub Plus 1 bulan, terbuka sesudah Anda mengisi EClub di 7 hari berbeda mulai hari pelatihan. Paket Didampingi: bonus yang sama, ditambah 1 sesi mentoring 1-on-1 yang jadwalnya Anda pilih sendiri di menu Mentoring, mulai hari pelatihan sampai 30 hari sesudahnya. Sesi yang belum dipakai tampil di Hari ini, dan Anda diingatkan sebelum waktunya habis.", "Bahan siap pakai (menu Belajar): beli perintah AI, balasan WhatsApp, ide konten, dan lainnya satuan, lalu unduh kapan saja. Peserta Nyala Lagi mendapat semuanya sebagai bonus mulai hari pelatihan.", "Komunitas: buka Taman Tumbuh › Ruang diskusi member (di atas ajakan komisi) untuk melihat obrolan terbaru, lalu tekan Tulis cerita untuk berbagi cerita atau pertanyaan.", "Gabung grup WhatsApp komunitas dari halaman Komunitas."],
+    steps: ["Event: pilih acara lalu daftar.", "Mentoring: jadwal terbuka setiap hari, siang dan malam, untuk 14 hari ke depan. Pilih hari dan jam, tulis yang ingin dibahas, lalu bayar. Anda diingatkan pagi harinya, lalu sekitar 1 jam sebelum mulai.", "Pelatihan Nyala Lagi diadakan rutin. Jadwal terdekat tampil di bagian atas Belajar. Buka isinya, pilih tanggal dan paket, lalu bayar. Link Zoom, tujuh bahan bonus, rekaman, dan e-sertifikat ada di halaman Event.", "Bonus paket ada di bagian atas halaman Event. Paket Mandiri: EClub Plus 1 bulan, terbuka sesudah Anda mengisi EClub di 7 hari berbeda mulai hari pelatihan. Paket Didampingi: bonus yang sama, ditambah 1 sesi mentoring 1-on-1 yang jadwalnya Anda pilih sendiri di menu Mentoring, mulai hari pelatihan sampai 30 hari sesudahnya. Sesi yang belum dipakai tampil di Hari ini, dan Anda diingatkan sebelum waktunya habis.", "Bahan siap pakai (menu Belajar): beli perintah AI, balasan WhatsApp, ide konten, dan lainnya satuan, lalu unduh kapan saja. Peserta Nyala Lagi mendapat semuanya sebagai bonus mulai hari pelatihan.", "Komunitas: buka Taman Tumbuh › Ruang diskusi member (di atas ajakan komisi) untuk melihat obrolan terbaru, lalu tekan Tulis cerita untuk berbagi cerita atau pertanyaan.", "Gabung grup WhatsApp komunitas dari halaman Komunitas."],
     tip: "Plus & Pro AI mendapat harga khusus mentoring dan event.",
     kw: "bahan siap pakai unduh perintah ai prompt template balasan whatsapp ide konten event webinar workshop pelatihan pengembangan diri nyala lagi stuck pusing semangat life plan rekaman sertifikat zoom mentoring coaching komunitas grup gathering",
   },
@@ -601,7 +601,7 @@ export const GUIDE: GuideArticle[] = [
     id: "acara", section: "aktivitas", title: "Acara & Google Calendar", plan: "plus", href: "/tim/acara",
     summary: "Rapat, kajian, janji temu dengan undangan, jawaban hadir, dan pengingat otomatis.",
     steps: ["Aktivitas › Acara › + Tambah.", "Isi judul, tanggal, jam, tempat atau link.", "Pilih pengingat: 10 menit sampai 1 minggu sebelum.", "Undang orang: Hadir, Mungkin, Tidak bisa.", "Sambungkan Google Calendar agar tampil di kalender HP."],
-    tip: "Yang diundang boleh akun Gratis. Acara 3 hari ke depan selalu tampil di Hari ini. Event resmi EClub diingatkan H-3, H-1, dan hari H lewat notifikasi HP & WhatsApp.",
+    tip: "Yang diundang boleh akun Gratis. Acara 3 hari ke depan selalu tampil di Hari ini. Event resmi EClub diingatkan H-3, H-1, dan hari H lewat notifikasi HP & WhatsApp, lalu sekali lagi sekitar 1 jam sebelum mulai di HP dan lonceng.",
     kw: "acara jadwal kalender google calendar undangan janji temu",
   },
   {

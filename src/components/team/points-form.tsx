@@ -9,7 +9,7 @@ import { reportPoints } from "@/app/actions/unfinished";
 import type { FormState } from "@/app/actions/auth";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
-import { toast } from "@/components/toast";
+import { cheerToast, toast } from "@/components/toast";
 import { tanggalPendek } from "@/lib/format";
 import { CARRY_ALERT, POINT, type PointChoice, type PointRow } from "@/lib/unfinished";
 
@@ -140,6 +140,7 @@ const send = async (s: FormState, f: FormData) => {
   const r = await safe(reportPoints)(s, f);
   if (r?.message) {
     toast(r.message);
+    cheerToast("laporan");
     laporTerkirim();
   }
   return r;

@@ -410,7 +410,7 @@ export const FITUR_SECTIONS: FSection[] = [
       { t: "Personal SWOT & Peta Income", d: "Kekuatan dan peluang Anda, plus peta uang masuk yang terisi dari catatan Keuangan. Plus: perkembangan 6 bulan dan 9 ide penghasilan yang cocok.", tier: "Gratis + Plus" },
       { t: "Kelas berjenjang & sertifikat", d: "Kelas mengikuti 5 langkah SEF, sertifikat bisa dicek keasliannya.", tier: "Gratis + Plus" },
       { t: "Artikel", d: "Bacaan singkat yang praktis, sebagian khusus Plus.", tier: "Gratis + Plus" },
-      { t: "Komunitas, mentoring & event", d: "Grup komunitas, mentoring 1-on-1 (harga khusus Plus), dan gathering member. Member Plus juga punya grup WhatsApp khusus untuk bertanya dan saling menyemangati.", tier: "Gratis + Plus" },
+      { t: "Komunitas, mentoring & event", d: "Grup komunitas, mentoring 1-on-1 (harga khusus Plus), dan gathering member. Jadwalnya diingatkan sampai sekitar 1 jam sebelum mulai. Member Plus juga punya grup WhatsApp khusus untuk bertanya dan saling menyemangati.", tier: "Gratis + Plus" },
       { t: "Affiliate", d: "Bagikan kode kupon: teman hemat, Anda dapat bagi hasil. Ajakan terkunci 60 hari, komisi selamanya setelah teman membayar, plus Bonus Bertumbuh 3 tingkat dari pembelian nyata. Ada papan peringkat untuk yang paling banyak mengajak teman bertumbuh.", tier: "Plus" },
       { t: "CV dipoles AI", d: "Ringkasan profil dan narasi capaian ditulis AI dari perjalanan Anda.", tier: "Pro AI", ai: true },
     ],

@@ -71,8 +71,9 @@ self.addEventListener("push", (event) => {
       icon: "/icons/icon-192.png",
       badge: "/icons/icon-192.png",
       tag: data.tag || "eclub",
-      // Tanpa ini, notifikasi baru dengan tag sama menggantikan yang lama tanpa bunyi dan tanpa muncul di layar.
-      renotify: !!data.alert,
+      // Tanpa ini, kabar baru dengan tag sama (semangat pagi, pengingat malam, tantangan) menggantikan yang kemarin
+      // tanpa bunyi dan tanpa muncul di layar, selama yang lama belum dihapus dari HP.
+      renotify: true,
       data: { url: data.url || "/dashboard" },
     }),
   );

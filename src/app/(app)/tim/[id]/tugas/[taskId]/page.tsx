@@ -604,7 +604,7 @@ export default async function TaskPage({ params, searchParams }: { params: Promi
                                   {PROOF_KINDS[pk].icon}
                                 </Link>
                               ) : canTick ? (
-                                <form action={toggleItem} {...geoTag("ws", id, !t.started_at && !i.done)}>
+                                <form action={toggleItem} data-cheer={i.done ? undefined : "poin"} {...geoTag("ws", id, !t.started_at && !i.done)}>
                                   <input type="hidden" name="ws" value={id} />
                                   <input type="hidden" name="task" value={t.id} />
                                   <input type="hidden" name="id" value={i.id} />

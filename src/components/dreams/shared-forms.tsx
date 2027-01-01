@@ -6,6 +6,7 @@ import { Plus } from "lucide-react";
 import { addSharedAction, contributeDream, inviteToDream } from "@/app/actions/shared-dreams";
 import { MoneyInput } from "@/components/money-input";
 import { SubmitButton } from "@/components/submit-button";
+import { useCheer } from "@/components/toast";
 import { FormMessage } from "@/components/ui";
 
 export function InviteForm({ dreamId }: { dreamId: string }) {
@@ -26,6 +27,8 @@ type PocketOpt = { id: string; name: string };
 
 export function ContribForm({ dreamId, pockets, canTake }: { dreamId: string; pockets: PocketOpt[]; canTake: boolean }) {
   const [state, action] = useActionState(contributeDream, undefined);
+  // Pengambilan uang juga lewat form ini: itu tidak dipuji.
+  useCheer(state?.message?.startsWith("Setoran") ? state : null, "mimpi");
   const [dir, setDir] = useState<"in" | "out">("in");
   const [pocket, setPocket] = useState("");
   return (

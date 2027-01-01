@@ -6,6 +6,7 @@ import { Plus } from "lucide-react";
 import { addAction, setDreamTarget, updateSaved } from "@/app/actions/dreams";
 import { MoneyInput } from "@/components/money-input";
 import { SubmitButton } from "@/components/submit-button";
+import { useCheer } from "@/components/toast";
 import { FormMessage } from "@/components/ui";
 
 export function AddActionForm({ dreamId, ideas = [] }: { dreamId: string; ideas?: string[] }) {
@@ -45,6 +46,7 @@ export function AddActionForm({ dreamId, ideas = [] }: { dreamId: string; ideas?
 
 export function AddSavingForm({ dreamId }: { dreamId: string }) {
   const [state, action] = useActionState(updateSaved, undefined);
+  useCheer(state, "mimpi");
   return (
     <form action={action} className="mt-4 space-y-2" key={state?.message}>
       <input type="hidden" name="id" value={dreamId} />

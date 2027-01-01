@@ -611,7 +611,7 @@ export async function Tasks() {
                       {PROOF_KINDS[proofKindOf(i)!].icon}
                     </Link>
                   ) : (
-                  <form action={toggleItem} {...geoTag("ws", i.workspace_id, !i.task_started && !i.done)}>
+                  <form action={toggleItem} data-cheer={i.done ? undefined : "poin"} {...geoTag("ws", i.workspace_id, !i.task_started && !i.done)}>
                     <input type="hidden" name="ws" value={i.workspace_id} />
                     <input type="hidden" name="task" value={i.task_id} />
                     <input type="hidden" name="id" value={i.id} />

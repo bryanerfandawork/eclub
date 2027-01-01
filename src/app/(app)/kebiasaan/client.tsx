@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useActionState } from "@/lib/action-state";
 import { saveGratitude } from "@/app/actions/habits";
+import { useCheer } from "@/components/toast";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
 import type { FormState } from "@/app/actions/auth";
@@ -11,9 +12,10 @@ const MOODS = ["😞", "😕", "😐", "🙂", "😄"];
 
 export function GratitudeForm({ items, mood }: { items: string[]; mood: number | null }) {
   const [state, action] = useActionState<FormState, FormData>(saveGratitude, {});
+  useCheer(state, "syukur");
   const [m, setM] = useState(mood ?? 0);
   return (
-    <form id="syukur" action={action} className="scroll-mt-24 space-y-3" data-cheer="syukur">
+    <form id="syukur" action={action} className="scroll-mt-24 space-y-3">
       <div>
         <p className="mb-2 text-sm font-medium text-ink">Bagaimana perasaan Anda hari ini?</p>
         <input type="hidden" name="mood" value={m || ""} />

@@ -169,7 +169,7 @@ export function HabitRow({ habit, dreams, done, today, challenge }: { habit: Hab
 
   return (
     <li className="flex items-center gap-3 rounded-2xl border border-line p-3">
-      <form action={toggleHabit}>
+      <form action={toggleHabit} data-cheer={done ? undefined : "kebiasaan"}>
         <input type="hidden" name="id" value={habit.id} />
         <input type="hidden" name="date" value={today} />
         <input type="hidden" name="done" value={done ? "1" : "0"} />

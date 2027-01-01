@@ -23,7 +23,8 @@ export async function notifyTeam(ws: string, users: (string | null | undefined)[
     const to = (mem ?? []).map((m) => m.user_id as string);
     if (!to.length) return;
     const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth").in("user_id", to);
-    if (subs?.length) await sendPushToSubs(admin, subs, { title, body, url, tag: tag ?? `tim-${ws}` }).catch(() => 0);
+    // Tag per tujuan: kabar dari tugas yang berbeda tidak saling menimpa di HP.
+    if (subs?.length) await sendPushToSubs(admin, subs, { title, body, url, tag: tag ?? `tim-${url.split("#")[0]}` }).catch(() => 0);
   });
 }
 

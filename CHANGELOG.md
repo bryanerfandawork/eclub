@@ -5,6 +5,15 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.108.0 - 2027-01-01
+- Mentoring dan event EClub sekarang diingatkan sekali lagi sekitar 1 jam sebelum mulai, lewat HP dan lonceng. Yang baru memesan siang hari juga kebagian.
+- Pengingat HP yang baru selalu berbunyi, walaupun pengingat kemarin belum dihapus dari HP. Kabar dari tugas yang berbeda tidak lagi saling menimpa.
+- Pilih notifikasi: mematikan Aktivitas & tim atau Acara sekarang berlaku untuk semua kabar jenis itu, termasuk rapat, tindak lanjut, titipan, dan event.
+- Tagihan, deposito, dan gajian tetap diingatkan walaupun pengingat malam dimatikan admin.
+- Pujian setelah mengisi hanya muncul kalau benar-benar tersimpan, cukup satu kotak, dan tidak dobel dengan pop-up Teman Tumbuh.
+- Kalimat pujian ditambah banyak dan tidak berulang berturut-turut. Sekarang juga muncul saat mencentang poin tugas, menabung untuk mimpi, membayar tagihan, menyelesaikan pengingat, dan mengisi Rapor Mingguan.
+- Tidak ada SQL baru.
+
 ## 0.105.1 - 2027-01-01
 - Lokasi kerja: link dari tombol Bagikan di aplikasi Google Maps sekarang terbaca, nama tempatnya terisi sendiri bila dikosongkan.
 - Tombol nyala dan mati Lokasi kerja menjadi tombol geser Wajib di lokasi, dengan keterangan Aktif atau Tidak aktif.

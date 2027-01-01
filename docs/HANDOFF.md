@@ -1170,3 +1170,14 @@ Masalahnya: fitur Mimpi jarang dibuka karena terpisah dari kegiatan harian. Jadi
 - **Privasi:** koordinat anggota tidak pernah disimpan, hanya `place` ("Toko Pusat · 20 m") di `ws_time_logs` dan `shop_shifts`.
 - Next SQL = 183.
 - Link Google Maps (v0.105.1): link Bagikan dari HP hanya membawa kode tempat (`0x…:0x…`), tanpa titik. `findPoint` membaca titiknya dari `google.com/maps/embed?pb=!1m3!3m2!1m1!1s<kode>` (tanpa API key, bukan API resmi, jadi bisa berubah). Jangan memakai tengah peta (`APP_INITIALIZATION_STATE`, `staticmap?center`) dari halaman Google Maps: isinya bisa kota lain.
+
+## Pengingat dan pujian dirapikan (1 Jan 2027, v0.108.0, tanpa SQL)
+- **Mentoring & event, sekitar 1 jam sebelum mulai**: `src/lib/session-remind.ts`, dipanggil `/api/cron/acara` tiap 5 menit, lonceng + HP lewat `notifyMember` (sekali per sesi, `retention_log`). Dilewati bila pengingat pagi baru terkirim kurang dari 3 jam lalu, dan selama 07.00-07.10 WIB. Judul kabar biasa jangan diawali ⏰: `notif_refresh` menyalakan lagi kabar ⏰ setiap hari.
+- Cron pagi: mentoring, event, dan sesi yang belum dipakai dikirim paling dulu. Tanpa Fonnte, notifikasi HP dan loncengnya tetap jalan. `wa(keep)` = jatah WhatsApp harian yang disisakan untuk pesan di bawahnya. maxDuration pagi dan malam 300, acara 240 (harus di bawah 5 menit).
+- Cron malam tidak lagi berhenti di awal bila `push_evening` dan `push_winback` mati: deposito, tagihan, dan gajian tetap diproses.
+- `flushBizOutbox`: 25 baris per putaran, diklaim dengan `.is("sent_at", null).select()`. Jangan kirim baris yang tidak berhasil diklaim.
+- Impor kalender luar dijalankan paling akhir di `/api/cron/acara`.
+- `public/sw.js` selalu `renotify: true`. Tag bawaan `notifyTeam` = per tujuan (`tim-<url>`), bukan per aktivitas.
+- **Pujian satu pintu** di `components/toast.tsx`: `cheerToast(kind)`, `useCheer(state, kind)` untuk form useActionState, `data-cheer` untuk form server action biasa (menunggu form di-reset, jadi tidak memuji yang gagal), `?pujian=`. Pujian yang datang segera setelah toast biasa digabung menjadi satu kotak. Setelah pop-up FeedCelebrate (`eclub:cheer-clear`) pujian diam 4 detik. Jangan memanggil `toast(cheer(..), "cheer")` langsung.
+- Jenis baru: `mimpi` (menabung, langkah mimpi) dan `poin` (checklist tugas).
+- Diuji: cron pagi, malam, dan 5 menit dijalankan ke database percobaan dengan penerima push lokal (dua panggilan bersamaan tidak dobel). Belum diuji di HP asli dan WhatsApp asli.

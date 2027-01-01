@@ -77,5 +77,5 @@ export async function saveGratitude(_: FormState, formData: FormData): Promise<F
   const { error } = await supabase.from("gratitude_entries").upsert({ entry_date: todayJakarta(), items, mood }, { onConflict: "user_id,entry_date" });
   if (error) return { error: "Gagal menyimpan. Pastikan SQL tahap 13 sudah dijalankan." };
   for (const p of ["/kebiasaan", "/today", "/dashboard"]) revalidatePath(p);
-  return { message: "Tersimpan. Terima kasih sudah berhenti sejenak untuk bersyukur 🙏" };
+  return { message: "Tersimpan ✓" };
 }

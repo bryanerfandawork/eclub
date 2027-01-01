@@ -21,6 +21,20 @@ export type Release = { version: string; date: string; title: string; points: st
 
 export const RELEASES: Release[] = [
   {
+    version: "0.108.0",
+    date: "2027-01-01",
+    title: "Pengingat lebih tepat, pujian lebih beragam",
+    points: [
+      "Mentoring dan event EClub sekarang diingatkan sekali lagi sekitar 1 jam sebelum mulai, lewat HP dan lonceng. Yang baru memesan siang hari juga kebagian.",
+      "Pengingat HP yang baru selalu berbunyi, walaupun pengingat kemarin belum dihapus dari HP. Kabar dari tugas yang berbeda tidak lagi saling menimpa.",
+      "Pilih notifikasi: mematikan Aktivitas & tim atau Acara sekarang berlaku untuk semua kabar jenis itu, termasuk rapat, tindak lanjut, titipan, dan event.",
+      "Tagihan, deposito, dan gajian tetap diingatkan walaupun pengingat malam dimatikan admin.",
+      "Pujian setelah mengisi hanya muncul kalau benar-benar tersimpan, cukup satu kotak, dan tidak dobel dengan pop-up Teman Tumbuh.",
+      "Kalimat pujian ditambah banyak dan tidak berulang berturut-turut. Sekarang juga muncul saat mencentang poin tugas, menabung untuk mimpi, membayar tagihan, menyelesaikan pengingat, dan mengisi Rapor Mingguan.",
+      "Tidak ada SQL baru.",
+    ],
+  },
+  {
     version: "0.105.1",
     date: "2027-01-01",
     title: "Link Bagikan Google Maps bisa dipakai",

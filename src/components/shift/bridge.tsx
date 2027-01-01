@@ -81,7 +81,7 @@ export function ShiftBridge() {
     const report = search.get("lapor") === "1";
     const url = new URL(location.href);
     url.searchParams.delete("sambung");
-    history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+    history.replaceState(null, "", url.pathname + url.search + url.hash);
     if (!KINDS.includes(kind)) return;
     // Laporan pekerjaan diisi dulu, baru ditanya soal shift.
     if (report) waiting.current = { kind: kind as BridgeKind, id };
