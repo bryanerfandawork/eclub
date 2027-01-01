@@ -1230,3 +1230,9 @@ Masalahnya: fitur Mimpi jarang dibuka karena terpisah dari kegiatan harian. Jadi
 - `shift_end(..., p_ended)`: jam selesai pilihan. Tidak boleh sebelum mulai atau sebelum transaksi terakhir, dan tidak bisa sesudah sekarang. `closed_at` = kapan ditutup, ditampilkan ke pemilik (`closedLate()`). Hitung uang laci tetap wajib untuk petugas. Isian: `components/shift/end-time.tsx`.
 - `notif_sync` versi lengkap terbaru sekarang ada di 184, ubah dari sana. Next SQL = 185 (cek folder `supabase`).
 - Pop-up sambungan membaca lewat `/api/shift/sambung`, bukan server action. Sejak v0.108.0 `toast.tsx` merapikan alamat dengan `history.replaceState(null)`, dan Next.js membuang server action yang sedang menunggu saat itu terjadi. Jangan memanggil server action dari efek yang berjalan bersamaan dengan `?pesan=`.
+
+## Pilihan Aktivitas di pesanan (1 Jan 2027, v0.111.1, SQL 185_pilihan_aktivitas_pesanan)
+- Laporan Ridha: pemilik melihat Aktivitas yang tidak terhubung, dan kasir bisa memilih Aktivitas yang tidak ia ikuti.
+- `shop_task_ws_ok` = terhubung ke bisnis DAN anggota aktif. Dipakai untuk daftar dan simpan. Mengubah tugas lama juga boleh untuk pengelola Aktivitasnya.
+- Produksi tidak diubah: operator Stok tetap bisa mengirim produksi ke Aktivitas yang terhubung (hanya melihat namanya), karena tim produksinya memang orang lain.
+- Next SQL = 186 (cek folder `supabase`).

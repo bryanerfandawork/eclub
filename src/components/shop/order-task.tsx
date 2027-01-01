@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, ClipboardList, Loader2, Lock, Pencil, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { addOrderTask, editOrderTask, orderTaskOptions } from "@/app/actions/order-task";
+import { addOrderTask, editOrderTask, orderTaskOptions, type NoTarget } from "@/app/actions/order-task";
 import { TaskFields } from "@/components/team/forms";
 import type { AiState } from "@/components/shop/ai-write";
 import { levelName, type WsKind } from "@/lib/activity";
@@ -38,11 +38,12 @@ export function OrderTask({ order, ai, onOpen, onSaved, className = "btn-ghost w
 function TaskSheet({ order, ai, onClose, onSaved }: { order: OrderForTask; ai: AiState; onClose: () => void; onSaved: (msg: string) => void }) {
   const leave = useBackGuard(onClose);
   const [list, setList] = useState<TaskTarget[] | null>(null);
+  const [why, setWhy] = useState<NoTarget>("owner");
   const [err, setErr] = useState("");
   const load = async () => {
     setErr("");
     const r = await orderTaskOptions(order.id).catch(() => ({ error: "Koneksi terputus. Coba lagi." }) as Awaited<ReturnType<typeof orderTaskOptions>>);
-    if (r.list) setList(r.list);
+    if (r.list) { setWhy(r.why ?? "owner"); setList(r.list); }
     else setErr(r.error ?? "Belum berhasil. Coba lagi.");
   };
   useEffect(() => {
@@ -63,9 +64,9 @@ function TaskSheet({ order, ai, onClose, onSaved }: { order: OrderForTask; ai: A
           <p className="flex items-center justify-center gap-2 py-10 text-sm text-muted"><Loader2 className="h-4 w-4 animate-spin" /> Membuka Aktivitas…</p>
         ) : !list.length ? (
           <div className="py-6 text-center text-sm text-muted">
-            <p className="font-bold text-heading">Belum ada Aktivitas yang terhubung</p>
-            <p className="mt-1">Pemilik bisnis bisa menghubungkannya sekali saja di Bisnisku › Terhubung.</p>
-            <Link href="/bisnis/terhubung" className="btn-primary mt-4 inline-flex">Buka Terhubung</Link>
+            <p className="font-bold text-heading">{why === "not_member" ? "Anda belum jadi anggota Aktivitas bisnis ini" : "Belum ada Aktivitas yang terhubung"}</p>
+            <p className="mt-1">{why === "owner" ? "Centang Aktivitas yang mengerjakan bisnis ini di Bisnisku › Terhubung. Cukup sekali." : why === "not_member" ? "Minta pemilik bisnis mengajak Anda ke Aktivitasnya. Setelah itu pesanan bisa ditambahkan dari sini." : "Minta pemilik bisnis menghubungkannya di Bisnisku › Terhubung."}</p>
+            {why === "owner" && <Link href="/bisnis/terhubung" className="btn-primary mt-4 inline-flex">Buka Terhubung</Link>}
           </div>
         ) : (
           <TaskForm order={order} ai={ai} list={list} onDone={(m) => { onSaved(m); leave(); }} />

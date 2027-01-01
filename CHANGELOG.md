@@ -5,6 +5,12 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.111.1 - 2027-01-01
+- Tambahkan ke Aktivitas di pesanan hanya menampilkan Aktivitas yang terhubung ke bisnis itu. Aktivitas lain tidak ikut muncul.
+- Kasir hanya bisa memilih Aktivitas yang ia ikuti sebagai anggota.
+- Kalau belum ada yang bisa dipilih, muncul penjelasan apa yang perlu dilakukan.
+- SQL 185 wajib dijalankan.
+
 ## 0.111.0 - 2027-01-01
 - Tugas sendiri sudah beres? EClub langsung bertanya apakah shift juga selesai, walaupun masih ada tugas teman yang Anda bantu. Menjelang jam pulang, pertanyaannya juga muncul kalau tugas Anda masih tersisa.
 - Jadwal shift sudah selesai tapi belum ditutup: muncul pertanyaan saat aplikasi dibuka, dan pengingat ke HP petugas saat jam selesai dan 30 menit sesudahnya. Setelah 1 jam, pemilik ikut dikabari.

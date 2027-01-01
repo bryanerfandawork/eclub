@@ -106,7 +106,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                         <span className="block text-xs text-muted">{[x.ws_name, x.who, x.due_date ? `deadline ${tanggalPendek(x.due_date)}` : "", x.total ? `${x.done}/${x.total} poin` : ""].filter(Boolean).join(" · ")}</span>
                       </span>
                       <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${x.status === "done" ? "bg-success/10 text-success" : late ? "bg-danger/10 text-danger" : "bg-gold-soft text-heading"}`}>{x.status === "done" ? "Selesai" : x.status === "closed" ? "Dibatalkan" : x.status === "review" ? "Menunggu ACC" : late ? "Terlambat" : "Dikerjakan"}</span>
-                      {cashier && x.status === "open" && order.status !== "cancel" && <TaskEdit order={order.id} task={x.task_id} ws={x.workspace_id} title={x.title} />}
+                      {cashier && x.member && x.status === "open" && order.status !== "cancel" && <TaskEdit order={order.id} task={x.task_id} ws={x.workspace_id} title={x.title} />}
                     </li>
                   );
                 })}
