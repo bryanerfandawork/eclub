@@ -396,7 +396,7 @@ export async function getTask(wsId: string, taskId: string) {
   };
 }
 
-export type MyTeamTask = TeamTask & { ws_name: string; comments: number; /** SQL 137 */ ws_mode?: string };
+export type MyTeamTask = TeamTask & { ws_name: string; comments: number; /** SQL 137 */ ws_mode?: string; /** Aktivitas sendiri (SQL 074). */ ws_solo?: boolean };
 
 /** Tugas tim untuk Laporan Harian & Home: yang terbuka sampai besok, plus yang selesai hari ini. */
 export const getMyTeamTasks = cache(async (today: string, tomorrow: string): Promise<MyTeamTask[]> => {
@@ -416,7 +416,7 @@ export const getMyTeamTasks = cache(async (today: string, tomorrow: string): Pro
   const first = await read();
   const [{ data, error }, helping] = (await tick) ? await read() : first;
   if (error || !data) return [];
-  type Row = TeamTask & { workspaces: { name: string; archived: boolean; work_mode?: string } | null };
+  type Row = TeamTask & { workspaces: { name: string; archived: boolean; work_mode?: string; solo?: boolean } | null };
   const all = [...(data as unknown as Row[]), ...((helping.error ? [] : (helping.data ?? [])) as unknown as Row[])].filter((t, i, a) => a.findIndex((x) => x.id === t.id) === i);
   const rows = all.filter((t) => t.workspaces && !t.workspaces.archived && !t.archived).sort((a, b) => a.plan_date.localeCompare(b.plan_date));
   const ids = rows.map((r) => r.id);
@@ -434,7 +434,7 @@ export const getMyTeamTasks = cache(async (today: string, tomorrow: string): Pro
   if (lateIds.length) {
     for (const i of (it ?? []) as TaskItem[]) if (isPending(i)) left[i.task_id] = (left[i.task_id] ?? 0) + 1;
   }
-  return rows.map(({ workspaces, ...t }) => ({ ...t, ws_name: workspaces?.name ?? "Tim", ws_mode: workspaces?.work_mode ?? "task", comments: counts[t.id] ?? 0, ...(lateIds.includes(t.id) ? { items_left: left[t.id] ?? 0 } : {}) }));
+  return rows.map(({ workspaces, ...t }) => ({ ...t, ws_name: workspaces?.name ?? "Tim", ws_mode: workspaces?.work_mode ?? "task", ws_solo: !!workspaces?.solo, comments: counts[t.id] ?? 0, ...(lateIds.includes(t.id) ? { items_left: left[t.id] ?? 0 } : {}) }));
 });
 
 export type MyTeamItem = TaskItem & { task_title: string; workspace_id: string; ws_name: string };

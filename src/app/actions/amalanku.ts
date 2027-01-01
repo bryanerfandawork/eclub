@@ -18,7 +18,7 @@ const OUT: AmalanResult = { ok: false, error: "Sesi berakhir. Silakan masuk lagi
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const belum = (m: string): AmalanResult => ({ ok: false, error: /does not exist|schema cache/i.test(m) ? "Aktif setelah admin menjalankan SQL 149." : "Belum tersimpan. Coba lagi sebentar." });
 const refresh = () => {
-  for (const p of ["/amalan", "/today"]) revalidatePath(p);
+  for (const p of ["/amalan", "/today", "/dashboard"]) revalidatePath(p);
 };
 
 export async function addAmalan(list: NewAmalan[]): Promise<AmalanResult> {

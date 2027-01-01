@@ -5,6 +5,13 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.91.0 - 2027-01-01
+- Ketuk tulisan di daftar makanan Tumbu untuk langsung mencentangnya. Ketuk lagi untuk membatalkan. Rinciannya lewat tombol Lihat.
+- Yang selesai di Hari ini, Tantangan, Amalanku, atau Aktivitas otomatis ikut tercentang di Taman, dan sebaliknya.
+- Tambah kebiasaan dan Tambah tugas selalu ada di Taman, juga sesudah makanannya disuapkan. Tanda tanya menjelaskan bedanya dengan tantangan dan Ikhtiar Langit.
+- Amalan dan tantangan yang dikerjakan beberapa kali sehari bisa dicentang satu per satu dari Taman.
+- Di Hari ini, tulisan rencana pribadi juga bisa diketuk untuk mencentang.
+
 ## 0.89.0 - 2027-01-01
 - Halaman baru untuk pelatihan pengembangan diri Nyala Lagi: eclub.co.id/nyala-lagi. Pilih paket Mandiri atau Didampingi, lalu bayar.
 - Paket Didampingi langsung mengaktifkan EClub Plus 1 bulan setelah pembayaran diterima. Masa aktif yang masih berjalan disambung.

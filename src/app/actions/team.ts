@@ -1158,6 +1158,7 @@ export async function toggleItem(f: FormData) {
   revalidatePath(`/tim/${ws}/tugas/${task}`);
   revalidatePath(`/tim/${ws}`);
   revalidatePath("/today");
+  revalidatePath("/dashboard");
   if (error && /sudah dipindah/i.test(error.message ?? "")) redirect(`/tim/${ws}/tugas/${task}?pesan=${encodeURIComponent(error.message)}#checklist`);
   // Poin wajib bukti (SQL 068): buka isian buktinya.
   if (error && /wajib bukti/i.test(error.message ?? "")) redirect(`/tim/${ws}/tugas/${task}?bukti=${id}#poin-${id}`);
@@ -1186,6 +1187,7 @@ export async function proveItem(_: FormState, f: FormData): Promise<FormState> {
   revalidatePath(`/tim/${ws}/tugas/${task}`);
   revalidatePath(`/tim/${ws}`);
   revalidatePath("/today");
+  revalidatePath("/dashboard");
   if (!wasDone) {
     await markStarted(supabase, task);
     await afterTick(supabase, uid, ws, task, before as Before);

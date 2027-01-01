@@ -442,7 +442,7 @@ export async function Tasks() {
           <form action={toggleDaily} className="shrink-0" data-cheer={st === "done" ? undefined : "rencana"}>
             <input type="hidden" name="id" value={a.id} />
             <input type="hidden" name="done" value={String(st === "done")} />
-            <PendingButton className="grid h-9 w-9 place-items-center rounded-full" aria-label={st === "done" ? "Tandai belum" : "Tandai selesai"}>
+            <PendingButton id={`cek-${a.id}`} className="grid h-9 w-9 place-items-center rounded-full" aria-label={st === "done" ? "Tandai belum" : "Tandai selesai"}>
               {st === "done" ? <CheckCircle2 className="h-6 w-6 text-success" /> : <Circle className="h-6 w-6 text-line" strokeWidth={2.2} />}
             </PendingButton>
           </form>
@@ -450,7 +450,8 @@ export async function Tasks() {
           <Clock className="ml-2 h-5 w-5 shrink-0 text-muted" />
         )}
         <span className="min-w-0 flex-1">
-          <span className={`block text-[15px] ${st === "done" ? "text-muted line-through" : "text-ink"}`}>{a.title}</span>
+          {/* Ketuk tulisannya = tercentang, sama seperti di Taman (Ridha, 1 Jan 2027). */}
+          <label htmlFor={mode === "later" ? undefined : `cek-${a.id}`} className={`block text-[15px] ${mode === "later" ? "" : "cursor-pointer"} ${st === "done" ? "text-muted line-through" : "text-ink"}`}>{a.title}</label>
           <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted">
             <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-semibold text-heading">{work ?? "Rencana pribadi"}</span>
             {meta.length > 0 && <span className={mode === "overdue" ? "font-medium text-danger" : ""}>{meta.join(" · ")}</span>}

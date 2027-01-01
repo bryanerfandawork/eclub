@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.89.0";
+export const APP_VERSION = "0.91.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,18 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.91.0",
+    date: "2027-01-01",
+    title: "Centang langsung dari Taman",
+    points: [
+      "Ketuk tulisan di daftar makanan Tumbu untuk langsung mencentangnya. Ketuk lagi untuk membatalkan. Rinciannya lewat tombol Lihat.",
+      "Yang selesai di Hari ini, Tantangan, Amalanku, atau Aktivitas otomatis ikut tercentang di Taman, dan sebaliknya.",
+      "Tambah kebiasaan dan Tambah tugas selalu ada di Taman, juga sesudah makanannya disuapkan. Tanda tanya menjelaskan bedanya dengan tantangan dan Ikhtiar Langit.",
+      "Amalan dan tantangan yang dikerjakan beberapa kali sehari bisa dicentang satu per satu dari Taman.",
+      "Di Hari ini, tulisan rencana pribadi juga bisa diketuk untuk mencentang.",
+    ],
+  },
   {
     version: "0.89.0",
     date: "2027-01-01",

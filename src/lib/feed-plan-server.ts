@@ -9,7 +9,7 @@ import { emojiOf, isRowDone, isSantai, partsOf, rowsToday, titleFor } from "./am
 import { getHabitsToday, statusOf } from "./assistant";
 import { getChallenges } from "./challenge-server";
 import { fmtVal, scheduled, steadyHabits } from "./challenge";
-import { plainTitle } from "./proof";
+import { plainTitle, proofKindOf } from "./proof";
 import { getConsistency, getDailyRange } from "./data";
 import { deedOf, nextDay } from "./deeds";
 import { PLAN_FROM, SYUKUR_N, planOf, type FeedPlan, type PlanItem, type PlannedMeals } from "./feed-plan";
@@ -30,24 +30,27 @@ async function tugas(today: string, sources: FoodSource[]): Promise<{ items: Pla
   for (const a of plans) {
     const st = statusOf(a);
     if (st === "closed" || a.action_date > today) continue;
-    const row = { id: a.id, title: a.title, done: st === "done", href: `/today#rencana-${a.id}` };
+    const row: PlanItem = { id: a.id, title: a.title, done: st === "done", href: `/today#rencana-${a.id}`, tick: { t: "rencana" } };
     if (a.action_date === today) items.push(row);
     else if (st === "open") late.push(row);
   }
   for (const t of tasks) {
     const row = { id: t.id, title: t.title, href: `/tim/${t.workspace_id}/tugas/${t.id}`, note: t.ws_name };
     const due = t.plan_date === today || t.due_date === today;
-    if (t.status === "done") items.push({ ...row, done: true });
+    // Tugas tim selesai lewat isian laporan (bukti, uang, ACC), jadi ketukan membuka isian itu. Aktivitas sendiri cukup satu ketukan.
+    const tick: PlanItem["tick"] = t.ws_solo ? { t: "tugas" } : { t: "tugas", opens: true, hint: "Ketuk untuk mengisi laporan selesai" };
+    // Tugas tim yang sudah selesai tidak dibuka lagi dari sini supaya ACC-nya tidak batal karena salah ketuk.
+    if (t.status === "done") items.push({ ...row, done: true, ...(t.ws_solo ? { tick } : {}) });
     // Menunggu ACC = bagian saya sudah selesai. Yang dikirim di hari lain tidak dihitung sebagai kerja hari ini.
     else if (t.status === "review") {
       if (due || jktDay(t.review_at ?? null) === today) items.push({ ...row, done: true, note: `${t.ws_name} · menunggu ACC` });
-    } else if (due) items.push({ ...row, done: false });
-    else if (t.plan_date < today) late.push({ ...row, done: false });
+    } else if (due) items.push({ ...row, done: false, tick });
+    else if (t.plan_date < today) late.push({ ...row, done: false, tick });
   }
   const mine = new Set(tasks.map((t) => t.id));
   for (const i of points) {
     if (mine.has(i.task_id)) continue;
-    const row = { id: i.id, title: plainTitle(i.title), done: i.done, href: `/tim/${i.workspace_id}/tugas/${i.task_id}#poin-${i.id}`, note: i.task_title };
+    const row: PlanItem = { id: i.id, title: plainTitle(i.title), done: i.done, href: `/tim/${i.workspace_id}/tugas/${i.task_id}#poin-${i.id}`, note: i.task_title, tick: { t: "poin", ...(!i.done && proofKindOf(i) ? { opens: true, hint: "Ketuk untuk mengisi bukti" } : {}) } };
     if (i.done || i.plan_date === today) items.push(row);
     else if (i.plan_date && i.plan_date < today) late.push(row);
   }
@@ -68,16 +71,25 @@ async function kebiasaan(today: string, sources: FoodSource[]): Promise<PlanItem
       const log = c.logs[today];
       const done = !!log?.done;
       const note = done ? "Tantangan" : c.kind === "slots" ? `Tantangan · ${log?.slots.length ?? 0}/${c.slots.length}` : c.kind === "number" && log?.value ? `Tantangan · ${fmtVal(log.value, c.unit)}` : "Tantangan";
-      return { id: c.id, title: `${c.emoji} ${c.title}`, done, href: `/tantangan#tantangan-${c.id}`, note };
+      // Yang baru saja tuntas seluruhnya tidak dibatalkan dari sini.
+      const tick: PlanItem["tick"] =
+        c.status !== "active"
+          ? undefined
+          : c.kind === "slots"
+            ? { t: "tantangan", parts: c.slots.map((s) => ({ k: s.k, t: s.t })), on: log?.slots ?? [] }
+            : c.kind === "number"
+              ? { t: "tantangan", value: log?.value ?? 0, ...(done ? {} : { hint: `Ketuk bila sudah ${fmtVal(c.target ?? 1, c.unit)}` }) }
+              : { t: "tantangan" };
+      return { id: c.id, title: `${c.emoji} ${c.title}`, done, href: `/tantangan#tantangan-${c.id}`, note, tick };
     });
-  for (const h of steadyHabits(habits, ch.items)) items.push({ id: h.id, title: `${h.emoji} ${h.name}`, done: on.has(h.id), href: `/today#kebiasaan-${h.id}` });
+  for (const h of steadyHabits(habits, ch.items)) items.push({ id: h.id, title: `${h.emoji} ${h.name}`, done: on.has(h.id), href: `/today#kebiasaan-${h.id}`, tick: { t: "kebiasaan" } });
   for (const r of am?.ready ? rowsToday(am.rows, today) : []) {
     // Centangnya milik Tantangan atau Kebiasaan yang sama: sudah ada di atas.
     if (r.dari && r.dari.t !== "quran") continue;
     const done = isRowDone(r);
     if (isSantai(r.set_key) && !done) continue;
     const parts = partsOf(r.set_key);
-    items.push({ id: r.id, title: `${emojiOf(r.set_key)} ${titleFor(r.set_key, ik?.own ?? [])}`, done, href: "/amalan?tab=amalanku", note: parts && !done ? `Amalanku · ${r.slots.length}/${parts.length}` : "Amalanku" });
+    items.push({ id: r.id, title: `${emojiOf(r.set_key)} ${titleFor(r.set_key, ik?.own ?? [])}`, done, href: "/amalan?tab=amalanku", note: parts && !done ? `Amalanku · ${r.slots.length}/${parts.length}` : "Amalanku", tick: r.dari?.t === "quran" && done ? undefined : { t: "amalan", ...(parts ? { parts: parts.map((p) => ({ k: p.k, t: p.t })), on: r.slots } : {}) } });
   }
   // Ibadah yang dikerjakan di luar daftar.
   if (!items.some((i) => i.done && i.note?.startsWith("Amalanku")))
