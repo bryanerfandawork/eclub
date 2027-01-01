@@ -5,6 +5,17 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.101.0 - 2027-01-01
+- Mimpi tampil sebagai gambar di paling atas Hari ini. Pilih dari 12 gambar bergerak atau pakai foto sendiri. Awalnya redup, lalu makin terang setiap Anda melangkah atau menabung.
+- Kartu Sekarang ngapain? menunjukkan satu hal yang paling penting saat ini, lengkap dengan alasannya.
+- Panduan hari: empat bagian hari tanpa jadwal yang kaku, dan pilih 1 sampai 3 hal penting. Isinya dari rencana, tugas, acara, dan kebiasaan yang sudah ada.
+- Tahap saya di Taman Tumbuh mengenalkan urutan bertumbuh (Spark, Survive, Sustain, Scale Up, Spread Up) satu per satu, dengan 3 hal yang tercentang sendiri dari catatan Anda.
+- Langkah awal kini dimulai dari satu catatan uang, lalu satu mimpi, lalu kenali posisi. Yang sudah selesai tidak perlu mengulang.
+- Foto mimpi dikecilkan di HP, hanya Anda yang melihatnya, dan ikut Backup & Restore.
+- Gratis: 1 mimpi bergambar, Sekarang ngapain?, dan Panduan hari. Plus: mimpi tanpa batas dan jam bagian hari sendiri. Pro AI: AI mengusulkan hari Anda dan membaca kapan Anda paling fokus.
+- Pusat Informasi, tur, halaman depan, dan Cerita ikut diperbarui.
+- SQL 179_rasa_mimpi_panduan_hari (pemilik aplikasi).
+
 ## 0.100.0 - 2027-01-01
 - Pomodoro: 25 menit fokus 5 istirahat, atau 50 fokus 10 istirahat. Bisa dari tugas Aktivitas (timer kerja ikut menyala), dari shift, atau dari halaman Pomodoro.
 - Musik fokus: hujan, ombak, hutan, lofi, up-beat, atau tanpa musik. Dibuat oleh aplikasi sendiri, jadi bebas hak cipta dan tidak memakai kuota. Bunyi mulai dan bunyi istirahat berbeda.

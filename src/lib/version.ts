@@ -21,6 +21,22 @@ export type Release = { version: string; date: string; title: string; points: st
 
 export const RELEASES: Release[] = [
   {
+    version: "0.101.0",
+    date: "2027-01-01",
+    title: "Mimpi yang terlihat setiap hari",
+    points: [
+      "Mimpi tampil sebagai gambar di paling atas Hari ini. Pilih dari 12 gambar bergerak atau pakai foto sendiri. Awalnya redup, lalu makin terang setiap Anda melangkah atau menabung.",
+      "Kartu Sekarang ngapain? menunjukkan satu hal yang paling penting saat ini, lengkap dengan alasannya.",
+      "Panduan hari: empat bagian hari tanpa jadwal yang kaku, dan pilih 1 sampai 3 hal penting. Isinya dari rencana, tugas, acara, dan kebiasaan yang sudah ada.",
+      "Tahap saya di Taman Tumbuh mengenalkan urutan bertumbuh (Spark, Survive, Sustain, Scale Up, Spread Up) satu per satu, dengan 3 hal yang tercentang sendiri dari catatan Anda.",
+      "Langkah awal kini dimulai dari satu catatan uang, lalu satu mimpi, lalu kenali posisi. Yang sudah selesai tidak perlu mengulang.",
+      "Foto mimpi dikecilkan di HP, hanya Anda yang melihatnya, dan ikut Backup & Restore.",
+      "Gratis: 1 mimpi bergambar, Sekarang ngapain?, dan Panduan hari. Plus: mimpi tanpa batas dan jam bagian hari sendiri. Pro AI: AI mengusulkan hari Anda dan membaca kapan Anda paling fokus.",
+      "Pusat Informasi, tur, halaman depan, dan Cerita ikut diperbarui.",
+      "SQL 179_rasa_mimpi_panduan_hari (pemilik aplikasi).",
+    ],
+  },
+  {
     version: "0.100.0",
     date: "2027-01-01",
     title: "Pomodoro bermusik",

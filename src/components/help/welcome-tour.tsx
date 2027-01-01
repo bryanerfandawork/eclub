@@ -35,18 +35,18 @@ const STEPS: Step[] = [
   {
     title: "Selamat datang di EClub! 🎉",
     body: ({ name }) =>
-      `${name ? `Halo ${name}` : "Halo"}! Aku Salsa, asisten bantuan EClub. EClub adalah tempatmu bertumbuh: mimpi ditulis, dihitung, lalu dipecah jadi langkah kecil setiap hari. Yuk aku antar keliling sebentar, cuma 1 menit.`,
+      `${name ? `Halo ${name}` : "Halo"}! Aku Salsa, asisten bantuan EClub. EClub menemanimu dari urusan sehari-hari sampai ke mimpimu: uang dicatat, hari tertata, lalu sedikit demi sedikit mimpimu mendekat. Yuk aku antar keliling sebentar, cuma 1 menit.`,
   },
   {
     targets: ["/today"],
     title: "Hari ini",
     body: () =>
-      "Halaman yang kamu buka setiap pagi. Kotak \"Ada kabar apa hari ini?\" memberi saran langkah berikutnya, ikon layanan ada di bawahnya, lalu 3 misi harian berhadiah poin (atau tantanganmu, kalau sedang menjalaninya). Rencana, kebiasaan, tugas tim, dan acara ada di satu daftar. Tinggal centang.",
+      "Halaman yang kamu buka setiap pagi. Paling atas ada gambar mimpimu dan satu langkah kecilnya. Bingung mau mulai dari mana? Lihat Sekarang ngapain?, di sana cukup satu hal. Di bawahnya ada rencana, kebiasaan, tugas tim, dan acara dalam satu daftar. Tinggal centang.",
   },
   {
     targets: ["/goals", "menu", "menu-strip"],
     title: "Mimpi",
-    body: ({ viaMenu }) => `Jantung EClub. Tulis mimpimu, beri harga dan tanggal, EClub menghitung tabungan per hari dan menghubungkannya ke rencanamu.${viaMenu ? " Bukanya lewat tombol menu ini." : ""}`,
+    body: ({ viaMenu }) => `Jantung EClub. Pilih gambar yang bergerak atau pakai fotomu sendiri. Setiap langkah kecil membuat gambarnya makin terang. EClub juga menghitung tabungan per harinya.${viaMenu ? " Bukanya lewat tombol menu ini." : ""}`,
   },
   {
     targets: ["/keuangan", "menu", "menu-strip"],
@@ -66,6 +66,12 @@ const STEPS: Step[] = [
     title: "Main bareng avatarmu 🎮",
     body: () =>
       "Tekan tombol gerakan supaya avatarmu lompat, putar, atau goyang. Tekan 💬 Cerita untuk curhat soal harimu, avatarmu akan membalas. Geser kartunya untuk membalik dan melihat Kartu Karakter. Kumpulkan poin dari misi untuk naik level, membuka gaya, dan tukar poin dengan baju, aksesoris, atau gerakan baru di Toko Avatar. Di bawahnya ada tab Tantangan, Lencana, dan Musim; tekan tanda ? kalau bingung. Ruang diskusi member ada di bawahnya lagi.",
+  },
+  {
+    targets: ["/dashboard", "menu", "menu-strip"],
+    title: "Tahap saya",
+    body: () =>
+      "Di Taman Tumbuh ada kartu Tahap saya. Bertumbuh itu ada urutannya: Spark, Survive, Sustain, Scale Up, lalu Spread Up. Tidak perlu dihafal. EClub menunjukkan tahapmu sekarang dan apa langkah berikutnya, satu per satu.",
   },
   {
     targets: ["/tim"],
@@ -111,7 +117,7 @@ const STEPS: Step[] = [
   },
   {
     title: "Siap bertumbuh! 🚀",
-    body: () => "Langkah pertamamu: ikuti 3 langkah ringan di Taman Tumbuh (±7 menit) supaya avatarmu lahir, lalu buka Hari ini setiap pagi untuk misi dan poin. Tur ini bisa diputar ulang kapan saja dari Pusat Informasi.",
+    body: () => "Langkah pertamamu: catat satu uang masuk atau keluar, pilih satu mimpi, lalu kenali posisimu. Semuanya ada di Taman Tumbuh, sekitar 7 menit, dan avatarmu lahir. Setelah itu buka Hari ini setiap pagi untuk misi dan poin. Tur ini bisa diputar ulang kapan saja dari Pusat Informasi.",
   },
 ];
 

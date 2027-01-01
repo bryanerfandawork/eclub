@@ -1122,3 +1122,14 @@ Masalahnya: fitur Mimpi jarang dibuka karena terpisah dari kegiatan harian. Jadi
 - Musik disintesis Web Audio (`lib/pomodoro-audio.ts`): tidak ada berkas audio, jadi tidak ada lisensi pihak ketiga.
 - Batas: bunyi butuh aplikasi terbuka (browser HP bisa menghentikan audio saat layar dikunci). Tidak ada notifikasi push saat siklus selesai.
 - Istirahat pendek tidak menjeda timer kerja. Rencana pribadi dicatat lewat `pomodoros.plan_id`, bukan `ws_time_logs`.
+
+## Rasa mimpi, tahap SEF, panduan hari (1 Jan 2027, v0.101.0, SQL 179_rasa_mimpi_panduan_hari)
+- **Kenapa:** mimpi adalah ciri khas EClub, tetapi sebelumnya hanya tulisan di bawah Taman. Nadanya semangat dan haru, tidak pernah menagih.
+- **Gambar mimpi:** `dreams.scene` (kosong = ditebak `sceneOf` dari judul dan kategori). 12 animasi SVG di `components/dreams/scene.tsx`, gerakannya CSS `sc-*` di globals.css. Terangnya dihitung `glowOf` dari dana, langkah, dan hari bergerak; tidak disimpan.
+- **Foto:** dikecilkan di HP sampai sekitar 60 KB, disimpan di tabel `dream_photos` (paling banyak 30 per orang), dibaca lewat `/api/mimpi/[id]` dengan RLS milik sendiri. Tidak memakai Google Drive karena berkas Drive EClub terbuka untuk siapa saja yang punya tautannya. Mimpi Bersama: foto hanya terlihat oleh pemilik mimpi.
+- **Backup & Restore:** `dream_photos`, `day_picks`, `day_guide`, `dream_focus` ada di backup-spec. Restore mengirim foto 10 baris sekali kirim supaya tidak melewati batas ukuran Vercel. Di Excel isi fotonya tidak ditulis.
+- **Hari ini:** `DreamTop` (#mimpi) paling atas, lalu `NowSection`. `Week` sekarang kartu "Arah saya" (#arah).
+- **Panduan hari** (`/panduan-hari`): `lib/day-guide.ts` hitungan murni dari `getFeedPlan()`. Jangan membuat daftar kedua; yang disimpan hanya pilihan (`day_picks`) dan jam (`day_guide`). Istilahnya "hal penting hari ini" supaya tidak tertukar dengan Mode Fokus (Tantangan) dan fokus minggu (Rapor).
+- **Tahap SEF:** `lib/sef-path.ts`. Syaratnya dibaca dari catatan dan semuanya bisa dipenuhi akun Gratis. `advanceStage` menulis hasil `cek-posisi` baru, jadi semua fitur yang membaca posisi ikut.
+- **Setup:** urutan di `lib/steps.ts` sekarang uang, mimpi, posisi.
+- **Paket:** `day_guide` (jam sendiri) Plus. Usulan AI `/api/ai/hari` Pro AI, 1 kredit, tersimpan satu kali per hari di `ai_notes`.

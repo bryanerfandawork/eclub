@@ -42,12 +42,12 @@ $$;
 revoke all on function public.dream_days(uuid) from public, anon;
 grant execute on function public.dream_days(uuid) to authenticated;
 
--- Paling banyak 40 foto per orang, supaya penyimpanannya tetap ringan. Mengganti foto tidak menambah hitungan.
+-- Paling banyak 30 foto per orang, supaya penyimpanannya tetap ringan. Mengganti foto tidak menambah hitungan.
 create or replace function public.dream_photo_cap() returns trigger
 language plpgsql security invoker set search_path = '' as $$
 begin
   if not exists (select 1 from public.dream_photos p where p.dream_id = new.dream_id)
-     and (select count(*) from public.dream_photos p where p.user_id = new.user_id) >= 40 then
+     and (select count(*) from public.dream_photos p where p.user_id = new.user_id) >= 30 then
     raise exception 'FOTO_PENUH';
   end if;
   return new;

@@ -14,6 +14,8 @@ export const PARTS: Record<PartKey, { label: string; emoji: string; what: string
   tim: { label: "Urusan tim", emoji: "👥", what: "Tugas bersama, ACC, dan pesan" },
   malam: { label: "Malam", emoji: "🌙", what: "Catat uang, bersyukur, lalu istirahat" },
 };
+/** Belum ada urusan bersama orang lain: bagian ketiga cukup disebut siang sampai sore. */
+export const partInfo = (k: PartKey, team: boolean) => (k === "tim" && !team ? { label: "Siang dan sore", emoji: "☀️", what: "Menyusul yang belum sempat, dengan santai" } : PARTS[k]);
 /** Menit mulai tiap bagian (WIB). Plus boleh mengubahnya. */
 export const START_MIN = [4 * 60, 8 * 60, 13 * 60, 18 * 60];
 export const MAX_PICKS = 3;

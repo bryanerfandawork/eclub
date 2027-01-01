@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Check, Timer } from "lucide-react";
 import { Info } from "@/components/info";
 import { FocusStart } from "@/components/pomodoro/focus-start";
-import { PARTS, type NextUp, type PartKey } from "@/lib/day-guide";
+import { partInfo, type NextUp, type PartKey } from "@/lib/day-guide";
 import { canTick, useTick } from "./use-tick";
 
 const ICON: Record<NextUp["kind"], string> = { acara: "🗓️", pilih: "⭐", mimpi: "✨", tugas: "📌", tagihan: "🧾", acc: "✅", kebiasaan: "🌱", uang: "💰", syukur: "🙏", tutup: "🌙" };
@@ -14,12 +14,12 @@ const ICON: Record<NextUp["kind"], string> = { acara: "🗓️", pilih: "⭐", m
  * "Sekarang ngapain?" (Ridha, 1 Jan 2027): rujukan saat bingung harus mengerjakan apa. Selalu satu hal saja.
  * Datanya dari daftar yang sama dengan Hari ini dan makanan Teman Tumbuh.
  */
-export function NowCard({ next, part, left, total, page = false }: { next: NextUp[]; part: PartKey; /** Yang belum selesai hari ini. */ left: number; total: number; /** Dipakai di halaman Panduan hari: tautan ke halamannya tidak perlu. */ page?: boolean }) {
+export function NowCard({ next, part, left, total, team = false, page = false }: { next: NextUp[]; part: PartKey; /** Yang belum selesai hari ini. */ left: number; total: number; /** Ada urusan bersama orang lain hari ini. */ team?: boolean; /** Dipakai di halaman Panduan hari: tautan ke halamannya tidak perlu. */ page?: boolean }) {
   const [at, setAt] = useState(0);
   const { busy, tick, isDone } = useTick();
   const open = next.filter((i) => !isDone(i));
   const i = open[at % Math.max(1, open.length)];
-  const p = PARTS[part];
+  const p = partInfo(part, team);
   // Fokus dengan pomodoro hanya untuk pekerjaan yang memang butuh waktu.
   const focus = i && (i.kind === "tugas" || i.kind === "mimpi") && (i.tick?.t === "tugas" || i.tick?.t === "rencana") ? (i.tick.t === "tugas" ? ("task" as const) : ("plan" as const)) : null;
   return (
@@ -40,11 +40,11 @@ export function NowCard({ next, part, left, total, page = false }: { next: NextU
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {focus && <FocusStart kind={focus} id={i.id} title={i.title} className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-gold px-4 text-sm font-bold text-brand-deep"><Timer className="h-4 w-4" /> Mulai fokus</FocusStart>}
             {canTick(i) ? (
-              <button type="button" data-no-busy disabled={busy} onClick={() => tick(i, true)} className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-bold ${focus ? "bg-white/15 text-white" : "bg-gold text-brand-deep"}`}><Check className="h-4 w-4" /> Sudah selesai</button>
+              <button type="button" data-no-busy disabled={busy} onClick={() => tick(i, true)} className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-bold ${focus ? "bg-white/15 text-white" : "bg-gold text-brand-deep"}`}><Check className="h-4 w-4" /> Selesai</button>
             ) : (
               <Link href={i.href} className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold ${focus ? "bg-white/15 text-white" : "bg-gold text-brand-deep"}`}>{i.kind === "pilih" ? "Pilih sekarang" : i.kind === "acara" ? "Buka acara" : "Kerjakan"}</Link>
             )}
-            {open.length > 1 && <button type="button" data-no-busy onClick={() => setAt((n) => n + 1)} className="min-h-11 px-2 text-sm font-semibold text-white/80">Yang lain dulu</button>}
+            {open.length > 1 && <button type="button" data-no-busy onClick={() => setAt((n) => n + 1)} className="min-h-11 px-1 text-sm font-semibold text-white/80">Yang lain dulu</button>}
           </div>
         </>
       ) : (

@@ -11,7 +11,7 @@ const GAGAL: Result = { error: "Belum tersimpan. Coba lagi sebentar." };
 const UUID = /^[0-9a-f-]{36}$/i;
 /** Hasil perkecilan di HP sekitar 60 KB. Lebih dari ini ditolak. */
 const MAX = 80_000;
-const why = (m: string): Result => (/FOTO_PENUH/.test(m) ? { error: "Foto mimpi sudah 40. Hapus salah satu dulu." } : /schema cache|does not exist/i.test(m) ? { error: "Gambar mimpi aktif setelah admin menjalankan SQL 179." } : GAGAL);
+const why = (m: string): Result => (/FOTO_PENUH/.test(m) ? { error: "Foto mimpi sudah 30. Hapus salah satu dulu." } : /schema cache|does not exist/i.test(m) ? { error: "Gambar mimpi aktif setelah admin menjalankan SQL 179." } : GAGAL);
 const refresh = (id: string) => {
   for (const p of ["/today", "/dashboard", "/goals", `/goals/${id}`]) revalidatePath(p);
 };

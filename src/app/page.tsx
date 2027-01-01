@@ -23,6 +23,7 @@ import { rupiah } from "@/lib/format";
 import { AIO_KEYS, allInOne, PARKIR_MOTOR, perDayPrice } from "@/lib/all-in-one";
 import { assistantConfig } from "@/lib/assistant-config";
 import { WEEK_LIBUR, WEEK_TARGET } from "@/lib/consistency";
+import { DreamScene } from "@/components/dreams/scene";
 import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
 import { defaultAvatar, type AvatarConfig } from "@/lib/avatar";
 import { parsePartners } from "@/lib/partners";
@@ -36,7 +37,7 @@ export const revalidate = 300;
 
 /**
  * Halaman depan (versi ringkas, 13 Des 2026, Ridha): tamu → daftar gratis → berbayar.
- * Alur: hero → "ganti banyak aplikasi" → 4 fitur unggulan (Teman Tumbuh, Keuangan, Aktivitas, Bisnisku)
+ * Alur: hero → "ganti banyak aplikasi" → 5 fitur unggulan (Mimpi, Teman Tumbuh, Keuangan, Aktivitas, Bisnisku)
  * → Pro AI → semua fitur (chip, semuanya tetap terlihat) → perangkat → SEF (Bryan Erfanda Putra) → kalkulator
  * → harga → ekosistem → kolaborasi (formulir) → FAQ → CTA. Penjelasan detail tiap fitur ada di Pusat Informasi (lib/guide.ts),
  * bukan di sini. Saat fitur berubah: perbarui lib/all-in-one.ts, lib/fitur-lengkap.ts (/fitur), PLUS_PERKS di bawah, /fitur-plus, dan /paket.
@@ -63,7 +64,7 @@ function TierTag({ tier, dark = false }: { tier: Tier; dark?: boolean }) {
 }
 
 /** Satu blok fitur unggulan: pertanyaan yang bikin mengangguk, 3-4 poin, dan satu visual. */
-function Flagship({ id, eyebrow, title, desc, points, visual, reverse = false, cta, note }: { id: string; eyebrow: string; title: ReactNode; desc: string; points: { t: string; tier: Tier }[]; visual: ReactNode; reverse?: boolean; cta: { href: string; label: string }; note?: ReactNode }) {
+function Flagship({ id, eyebrow, title, desc, points, visual, reverse = false, lead = false, cta, note }: { id: string; eyebrow: string; title: ReactNode; desc: string; points: { t: string; tier: Tier }[]; visual: ReactNode; reverse?: boolean; /** Di HP gambarnya tampil lebih dulu. */ lead?: boolean; cta: { href: string; label: string }; note?: ReactNode }) {
   return (
     <section id={id} className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-16 lg:px-10 lg:pt-24">
       <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
@@ -85,7 +86,7 @@ function Flagship({ id, eyebrow, title, desc, points, visual, reverse = false, c
             {cta.label} <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-        <div className={reverse ? "lg:order-1" : ""}>{visual}</div>
+        <div className={`${lead ? "order-first" : ""} ${reverse ? "lg:order-1" : ""}`}>{visual}</div>
       </div>
     </section>
   );
@@ -242,7 +243,8 @@ export default async function Home() {
     "Diary + Halaman Kreatif tanpa batas: gambar dengan stabilo, crayon & kuas, ratusan warna, stiker, selotip hias, potongan kertas & foto, lalu pamerkan ke Linimasa/Komunitas",
     "Mimpi Bersama: ajak teman/keluarga menabung untuk liburan atau umrah bareng, tiap orang catat setorannya",
     "Pengingat berulang tanpa batas: langganan, pajak, SIM, sewa. Diingatkan sejak H-30 sampai ditekan Selesai, uangnya langsung tercatat",
-    "Mimpi, rencana harian & kebiasaan tanpa batas",
+    "Mimpi tanpa batas, masing-masing dengan gambar atau fotonya sendiri, plus rencana harian & kebiasaan tanpa batas",
+    "Pomodoro 50/10 dengan semua musik fokus, juga untuk tim Anda saat shift, dan jam Panduan hari sesuai jadwal Anda",
     "Diingatkan di HP saat waktu luang Anda: satu langkah kecil untuk mimpi, lengkap dengan jejak 30 hari",
     "Analisa lengkap Jalur Rezeki, Tes Gaya Diri, 8 Wheel Entrepreneur & CV otomatis (PDF)",
     "Papan pengumuman tim: info penting tampil di HP semua anggota, dan Anda tahu siapa yang belum baca",
@@ -271,7 +273,9 @@ export default async function Home() {
     ...(lim("reminder") === 0 ? [] : [`Pengingat berulang${lim("reminder") ? `: ${lim("reminder")} pengingat` : ""}, diingatkan pada hari H (pajak, langganan, dokumen)`]),
     "Tampilan simpel, mudah untuk pemula",
     `Teman Tumbuh, misi harian, poin & lencana`,
-    `Mimpi (${lim("dreams")}) & Cek Posisi`,
+    `Mimpi bergambar (${lim("dreams")}), bisa memakai foto sendiri`,
+    "Cek Posisi & Tahap saya: tahu sedang di tahap mana dan langkah berikutnya",
+    "Sekarang ngapain? dan Panduan hari, plus Pomodoro 25/5 dengan suara hujan",
     "1 langkah kecil untuk mimpi setiap hari & tombol sisihkan uang mulai Rp1.000",
     "3 pertanyaan untuk yang belum tahu mimpinya",
     `Hari ini: ${lim("daily_action")} rencana/hari & ${lim("habits")} kebiasaan tetap`,
@@ -291,7 +295,7 @@ export default async function Home() {
 
   const FAQ = [
     { q: "Benarkah semua ini ada dalam satu aplikasi?", a: `Benar. Mimpi, Hari ini, Teman Tumbuh, keuangan, Aktivitas & Acara, CV, Tes Gaya Diri, kelas, sampai Bisnisku (kasir, stok, produksi & HPP, etalase, gaji karyawan, laba, pajak & izin usaha) ada di satu akun EClub. Datanya saling tersambung, jadi tidak perlu mencatat dua kali.${ai ? " Asisten WhatsApp dan AI pribadi ada di paket Pro AI." : ""}` },
-    { q: "Fiturnya banyak. Apa tidak membingungkan?", a: "Tidak. Anda cukup membuka satu halaman, Hari ini. Isinya berurutan: kabar Anda, yang perlu diputuskan, lalu yang dikerjakan. Anda memilih sendiri 7 tombol fitur yang tampil di sana, dan fitur lain menunggu di Menu sampai Anda butuh. Bingung dengan satu bagian? Ketuk tanda tanya di samping judulnya, penjelasannya langsung muncul." },
+    { q: "Fiturnya banyak. Apa tidak membingungkan?", a: "Tidak. Anda cukup membuka satu halaman, Hari ini. Isinya berurutan: mimpi Anda, satu hal yang paling penting sekarang, kabar Anda, yang perlu diputuskan, lalu yang dikerjakan. Anda memilih sendiri 7 tombol fitur yang tampil di sana, dan fitur lain menunggu di Menu sampai Anda butuh. Bingung dengan satu bagian? Ketuk tanda tanya di samping judulnya, penjelasannya langsung muncul." },
     { q: "Apakah versi gratis benar-benar bisa dipakai?", a: `Ya, gratis selamanya dan tanpa kartu kredit: Teman Tumbuh dengan misi & poin, Mimpi, Cek Posisi, Hari ini (rencana, kebiasaan, syukur), Diary rahasia berkunci PIN, catat keuangan cukup diketik seperti chat, Aktivitas sendiri, Rapor Mingguan, Kartu Member, dan kelas gratis. Anda juga bisa ${freeProjText ? `membuat ${freeProjText} dan ` : ""}ikut aktivitas & acara yang mengundang Anda. Menunya sengaja dibuat simpel. Saat upgrade, menu lengkap muncul sendiri dan data tetap aman.` },
     ...(dayPrice ? [{ q: "Kenapa bisa semurah itu?", a: `Karena satu aplikasi menggantikan banyak langganan. Plus tahunan ${rupiah(yearly)} per tahun${dayNote}, kalau dibagi 365 hari hanya ${rupiah(dayPrice)} per hari${dayPrice < PARKIR_MOTOR ? ", lebih murah dari sekali bayar parkir motor" : ""}. Anggota tim, pasangan, dan staf yang Anda ajak cukup memakai akun gratis.` }] : []),
     { q: "Apakah EClub hanya untuk pengusaha?", a: "Tidak. EClub untuk siapa saja yang ingin bertumbuh: mahasiswa, karyawan, ibu rumah tangga, pengurus pengajian, freelancer, maupun pemilik usaha. Yang kami latih adalah pola pikir entrepreneur, dan kendaraannya bisa karier, usaha, investasi, atau gabungannya." },
@@ -300,7 +304,7 @@ export default async function Home() {
     { q: "Saya bukan pedagang. Apa gunanya target?", a: `Pilih target uang masuk per bulan, misalnya sampingan Rp1 juta untuk mimpi Anda. Setiap kali Anda mencatat uang masuk, progresnya naik sendiri dan terlihat di Hari ini. Yang berjualan bisa memakai target jual per hari, terisi dari Kasir. Setiap Minggu, EClub menunjukkan hasilnya dan Anda memilih satu fokus saja. Gratis ${lim("targets") ?? "beberapa"} target, Plus bisa beberapa sekaligus.${ai ? " Pro AI menyarankan fokusnya." : ""}` },
     { q: "Saya mengelola usaha orang lain. Apakah omzetnya dihitung sebagai uang saya?", a: "Tidak. Pilih Saya hanya mengelola di Bisnisku. Kasir, stok, dan laporannya tetap jalan, tetapi uang usahanya tidak masuk kekayaan, Peta Income, atau saran target Anda. Yang dihitung hanya gaji atau bagian yang benar-benar Anda terima. Bisnisku ada di paket Plus." },
     { q: "Sudah punya target, lalu bagaimana cara mencapainya?", a: "Di bawah target ada empat cara menjalaninya: Tantangan & Kebiasaan untuk yang dilakukan setiap hari, Aktivitas untuk pekerjaan dan tugasnya, Acara untuk yang ada tanggalnya, dan Ikhtiar Langit untuk doanya, sesuai keyakinan Anda. Semuanya tersambung ke mimpi yang sama, dan yang perlu dikerjakan tampil di Hari ini. Pilih yang cocok saja. Gratis bisa memakai tantangan, aktivitas sendiri, dan Ikhtiar Langit. Plus menambah tim, membuat acara, dan lebih banyak target." },
-    { q: "Saya sibuk sekali. Kapan sempat mengurus mimpi?", a: "Cukup sekitar 10 menit sehari. Di Hari ini, EClub menawarkan satu langkah kecil untuk mimpi Anda. Terasa berat? Kerjakan sebagian saja. Saat uang masuk dicatat, EClub juga menawarkan menyisihkan sedikit, jadi mimpi ikut maju di tengah kesibukan. Terlewat sehari tidak masalah, besok lanjut lagi. Semua ini gratis. Plus menambah pengingat di HP pada waktu luang pilihan Anda dan jejak 30 hari." },
+    { q: "Saya sibuk sekali. Kapan sempat mengurus mimpi?", a: "Cukup sekitar 10 menit sehari. Mimpi Anda tampil sebagai gambar di paling atas Hari ini, lengkap dengan satu langkah kecil. Saat bingung mulai dari mana, kartu Sekarang ngapain? menunjukkan satu hal terpenting. Terasa berat? Kerjakan sebagian saja. Saat uang masuk dicatat, EClub juga menawarkan menyisihkan sedikit, jadi mimpi ikut maju di tengah kesibukan. Terlewat sehari tidak masalah, besok lanjut lagi. Semua ini gratis. Plus menambah pengingat di HP pada waktu luang pilihan Anda dan jejak 30 hari." },
     { q: "Saya belum tahu mimpi saya apa. Bisa mulai?", a: "Bisa. Jawab 3 pertanyaan singkat, lalu EClub menyarankan 3 mimpi yang dekat dengan keadaan Anda, termasuk mimpi kecil 30 hari untuk dicoba dulu. Langkah pertamanya sudah disiapkan dan boleh diganti kapan saja." },
     { q: "Apa beda Peta Income, Target, dan Rapor Mingguan?", a: `Ketiganya satu alur. Peta Income menunjukkan uang Anda datang dari mana dan kurang berapa untuk mimpi. Target mengubah kekurangan itu jadi angka kecil. Rapor Mingguan menunjukkan hasilnya setiap Minggu, lalu Anda memilih satu fokus yang tampil di Hari ini. Anda cukup mencatat uang sekali di Keuangan, sisanya terisi sendiri. Semuanya bisa dipakai di paket Gratis. Plus menambah perkembangan 6 bulan dan beberapa target.${ai ? " Pro AI memberi saran fokus." : ""}` },
     { q: "Uang bos atau teman sering numpang lewat di rekening saya. Bagaimana mencatatnya?", a: "Pilih Uang lewat saat mencatat. Saldo rekening tetap cocok, tetapi uang itu tidak dihitung sebagai penghasilan, belanja, atau kekayaan Anda. EClub juga menunjukkan berapa yang belum diteruskan. Gratis untuk semua." },
@@ -326,7 +330,7 @@ export default async function Home() {
     { q: "Apakah data dan uang saya aman?", a: "Aman. Semua koneksi memakai https, data dicadangkan otomatis setiap malam, Anda bisa backup semua data sebagai Excel rapi ke Google Drive Anda sendiri, setiap akun hanya bisa mengakses datanya sendiri, dan tim admin tidak membaca isi mimpi atau catatan pribadi Anda. Diary bisa dikunci PIN, dan saat terkunci isinya tidak dikirim sama sekali. EClub hanya mencatat: uang Anda tetap di dompet, rekening, atau e-wallet Anda sendiri." },
     { q: "Apakah data saya bisa di-backup? Berapa lama disimpan?", a: `Bisa, gratis. Di Profil › Backup & Restore, pilih yang mau disimpan (Aktivitas, Keuangan, Mimpi, Bisnis, Diary, bukti, dan lainnya), lalu semuanya masuk sebagai Excel rapi ke folder EClub Backup di Google Drive Anda, lengkap dengan link bukti. File bukti tugas disimpan 30 hari setelah tugasnya diarsip, dan foto nota 6 bulan. Plus & Pro AI bisa menyalakan backup otomatis harian, mingguan, atau bulanan. Data bisa dipulihkan ke EClub sekali tekan, termasuk anggota tim dan mention tugas, tanpa membuat transaksi, stok, atau uang tercatat dobel. Data Bisnis (pelanggan, karyawan, penjualan) hanya bisa di-backup dan dipulihkan oleh pemilik bisnisnya. Selama berlangganan, semua catatan tersimpan. Akun Gratis atau langganan yang berhenti: catatan yang umurnya lebih dari ${retMonths} bulan dihapus supaya EClub tetap ringan, setelah pengingat 30, 7, dan 1 hari sebelumnya. Akun tetap ada dan saldo kantong tidak berubah.` },
     { q: "Bisa dipakai di HP, tablet, dan laptop?", a: "Bisa. Satu akun, data selalu sama. Di Android maupun iPhone, EClub bisa dipasang ke layar utama tanpa Play Store atau App Store, dan EClub menunjukkan caranya. Di laptop cukup buka eclub.co.id. Pengingat datang lewat notifikasi HP." },
-    { q: "Saya baru. Ribet tidak mulainya?", a: "Tidak. Setup cukup 3 langkah ringan, sekitar 7 menit: tulis 1 mimpi dari contoh (langkah kecilnya sudah disiapkan), Cek Posisi, lalu kenali cara EClub bekerja. Setelah itu Anda memilih mau mulai dari mana: atur keuangan, kerja bareng tim, kelola usaha, wujudkan mimpi, atau bangun kebiasaan baik. Isian lain boleh nanti. Salsa juga mengajak tur 1 menit, semua panduan ada di Profil › Pusat Informasi, dan admin siap membantu lewat WhatsApp." },
+    { q: "Saya baru. Ribet tidak mulainya?", a: "Tidak. Setup cukup 3 langkah ringan, sekitar 7 menit: catat satu uang masuk atau keluar, pilih satu mimpi bergambar (langkah kecilnya sudah disiapkan), lalu kenali posisi Anda. Setelah itu Anda memilih mau mulai dari mana: atur keuangan, kerja bareng tim, kelola usaha, wujudkan mimpi, atau bangun kebiasaan baik. Isian lain boleh nanti. Salsa juga mengajak tur 1 menit, semua panduan ada di Profil › Pusat Informasi, dan admin siap membantu lewat WhatsApp." },
     { q: "Bisa mengisi pelatihan di kantor atau komunitas kami?", a: "Bisa. Kami menerima in-house training, workshop, undangan pembicara, dan kemitraan. Isi formulir di bagian Kolaborasi di atas, tim kami menghubungi lewat WhatsApp." },
   ];
 
@@ -336,6 +340,7 @@ export default async function Home() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5 lg:px-10">
           <Logo />
           <nav className="hidden items-center gap-6 text-sm font-medium text-muted lg:flex">
+            <a href="#mimpi" className="hover:text-brand">Mimpi</a>
             <a href="#teman-tumbuh" className="hover:text-brand">Teman Tumbuh</a>
             <a href="#keuangan" className="hover:text-brand">Keuangan</a>
             <a href="#tim" className="hover:text-brand">Aktivitas</a>
@@ -448,6 +453,45 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* 3. Mimpi: ciri khas EClub, jadi paling dulu. Gambarnya animasi yang sama dengan di aplikasi. */}
+      <Flagship
+        id="mimpi"
+        reverse
+        lead
+        eyebrow="Baru · Mimpi & arah"
+        title={<>Sibuk setiap hari, <span className="text-brand">tapi mimpinya kapan?</span></>}
+        desc="Mulai dari yang Anda butuhkan hari ini: uang, tugas, atau usaha. Lalu lihat mimpi Anda sendiri di layar, makin terang setiap kali Anda melangkah."
+        points={[
+          { t: "Baru: mimpi bergambar. Pilih gambar yang bergerak, atau pakai foto sendiri", tier: "Gratis" },
+          { t: "Baru: Sekarang ngapain? Saat bingung, EClub menunjukkan satu hal yang paling penting", tier: "Gratis" },
+          { t: "Satu langkah kecil sehari, sekitar 10 menit. Sibuk pun mimpi tetap maju", tier: "Gratis" },
+          { t: "Baru: tahu Anda sedang di tahap mana, dan apa yang perlu dilakukan untuk naik", tier: "Gratis" },
+          { t: "Baru: fokus 25 atau 50 menit ditemani lofi, hujan, atau ombak", tier: "Gratis + Plus" },
+          { t: "Mimpi Bersama: nabung bareng sahabat atau keluarga, terlihat siapa sudah menabung berapa", tier: "Gratis + Plus" },
+          ...(ai ? [{ t: "Baru: AI memilih hal terpenting hari ini dan membaca kapan Anda paling fokus", tier: "Pro AI" as Tier }] : []),
+        ]}
+        cta={{ href: "/daftar", label: "Lihat mimpi saya, gratis" }}
+        visual={
+          <div className="overflow-hidden rounded-3xl bg-white shadow-lift ring-1 ring-line">
+            <div className="relative h-60 sm:h-72">
+              <DreamScene scene="umroh" glow={78} className="h-full w-full" />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-5 pt-16 text-white">
+                <p className="text-xl font-bold">Umroh bersama Ibu</p>
+                <p className="text-sm text-gold">Hari ini Anda lebih dekat 1 langkah 🎉</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-2 p-3">
+              {([["rumah", 10, "Hari pertama"], ["rumah", 50, "Setengah jalan"], ["rumah", 100, "Tercapai"]] as const).map(([k, g, t]) => (
+                <div key={t} className="overflow-hidden rounded-xl border border-line">
+                  <DreamScene scene={k} glow={g} still className="h-16 w-full sm:h-20" />
+                  <p className="py-1.5 text-center text-[11px] font-semibold text-heading">{t}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        }
+      />
+
       {/* 3a. Teman Tumbuh: konsisten rasanya seperti main game */}
       <Flagship
         id="teman-tumbuh"
@@ -460,7 +504,6 @@ export default async function Home() {
           { t: "Baru: Ikhtiar Langit. Usaha jalan, doa juga jalan. Tulis mimpimu, langsung muncul doa dan amalannya: apa, kapan, berapa kali. Sedih? Ada doa penguat hati. Dzikir 33x tinggal ketuk, puasa Senin Kamis dan Tahajud diingatkan. Tersedia untuk enam agama", tier: "Gratis + Plus" },
           ...(quran ? [{ t: "Baru: Al-Qur'an 30 juz seindah mushaf cetak, dengan arti di bawah setiap kata dan tajwid berwarna. Baca satu halaman sehari, dengarkan qarinya, pasang tanda berhenti, besok lanjut dari ayat yang sama walau sempat membuka surat lain. Teks dan arti dari Kementerian Agama", tier: "Gratis + Plus" as const }] : []),
           { t: "Game Doa & Afirmasi: ucapkan Alhamdulillah atau \"Aku bisa\", avatar ikut melompat dan menangkap bintang", tier: "Plus" },
-          { t: "Mimpi jadi peta bergambar, avatar berjalan ke tujuannya", tier: "Gratis" },
           { t: "Avatar hidup: lompat, putar, goyang. Geser untuk membalik ke Kartu Karakter", tier: "Gratis" },
           { t: "Baru: jurnal kreatif di Diary. Tulis & gambar dengan pulpen, spidol, stabilo, crayon, atau kuas, tempel stiker, selotip hias, potongan kertas & foto. Simpan rahasia berkunci PIN atau pamerkan ke teman", tier: "Gratis + Plus" },
           { t: "Cerita ke avatar, dibalas dengan empati dan kata-kata semangat yang selalu berbeda", tier: "Gratis" },
@@ -523,10 +566,8 @@ export default async function Home() {
           { t: "Baru: uang titipan yang cuma numpang lewat di rekening tidak dihitung penghasilan", tier: "Gratis" },
           { t: "Tagihan, cicilan & piutang diingatkan sebelum jatuh tempo", tier: "Gratis + Plus" },
           { t: "Baru: utang supplier & pelanggan yang belum bayar tercatat sendiri dari stok dan kasir", tier: "Gratis + Plus" },
-          { t: "Baru: sibuk kerja, mimpi tetap maju. Cukup satu langkah kecil sehari, dan sisihkan sedikit setiap uang masuk", tier: "Gratis + Plus" },
           { t: "Tabungan mimpi: tahu persis uang untuk apa", tier: "Gratis" },
           { t: "Baru: dari catatan uang langsung terlihat kurang berapa untuk mimpi. Jadikan target, pilih cara menjalaninya (tantangan harian, tugas, acara, doa), dan setiap Minggu cukup satu fokus", tier: "Gratis + Plus" },
-          { t: "Baru: Mimpi Bersama. Liburan bareng sahabat? Lihat siapa sudah nabung berapa & di rekening mana", tier: "Gratis + Plus" },
           { t: "Baru: ringkasan usaha. Siapa menyetor modal, siapa berutang, dan sisa uangnya, terlihat di satu halaman", tier: "Gratis + Plus" },
           { t: "Baru: laporan 1 halaman untuk siapa saja, ditambah laporan lengkap siap untuk bank, partner, atau akuntan", tier: "Gratis + Plus" },
           { t: "Kekayaan bersih dan kas bersama", tier: "Plus" },
@@ -1154,7 +1195,7 @@ export default async function Home() {
           </div>
           <h2 className="relative mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Teman Tumbuh Anda sudah menunggu.</h2>
           <p className="relative mx-auto mt-3 max-w-lg text-white/80">
-            Daftar gratis dalam 1 menit, pilih contoh mimpi yang langkah kecilnya sudah disiapkan, dan rasakan sendiri. One day, or day one. Anda yang memilih.
+            Daftar gratis dalam 1 menit, pilih gambar mimpi Anda, dan rasakan sendiri. One day, or day one. Anda yang memilih.
           </p>
           <div className="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Link href="/daftar" className="btn-gold px-8 py-3.5 text-[15px]">

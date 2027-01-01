@@ -437,8 +437,10 @@ function Restore({ cfg, userId, busy, setBusy }: { cfg: DriveConfig | null; user
         const next: typeof pending = {};
         for (const t of order) {
           const rows = pending[t] ?? [];
-          for (let i = 0; i < rows.length; i += 200) {
-            const chunk = rows.slice(i, i + 200);
+          // Baris foto jauh lebih besar, jadi dikirim sedikit-sedikit supaya tidak melewati batas ukuran kiriman.
+          const size = t === "dream_photos" ? 10 : 200;
+          for (let i = 0; i < rows.length; i += size) {
+            const chunk = rows.slice(i, i + size);
             setProg({ label: `${pass ? `Putaran ${pass + 1}: ` : ""}Memulihkan ${tableSpec(t)?.sheet ?? t}`, done: Math.min(handled, total), total });
             const r = await fetch("/api/backup/restore", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ table: t, rows: chunk, last }) });
             const j = (await r.json().catch(() => ({}))) as { inserted?: number; skipped?: number; retry?: Record<string, unknown>[]; reasons?: string[]; error?: string };

@@ -14,6 +14,7 @@ export const ALL_IN_ONE: AioGroup[] = [
     title: "Mimpi & arah hidup",
     replaces: "Planner & buku target",
     items: [
+      { name: "Mimpi bergambar: gambar bergerak atau foto sendiri, makin terang setiap Anda melangkah" },
       { name: "Contoh mimpi + langkah kecil siap pakai" },
       { name: "Dream Planner: mimpi jadi angka & tanggal" },
       { name: "Satu langkah kecil untuk mimpi setiap hari" },
@@ -22,7 +23,7 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "Mimpi Bersama: nabung bareng teman & keluarga" },
       { name: "Target dari mimpi: jualan per hari atau uang masuk per bulan" },
       { name: "My Life: nilai, visi & prioritas" },
-      { name: "Cek Posisi & perjalanan SEF" },
+      { name: "Tahap SEF: tahu posisi Anda dan apa langkah berikutnya" },
       { name: "Teman Tumbuh: avatar yang Anda suapi dari kegiatan harian" },
       { name: "Peta Perjalanan bergambar dari mimpi Anda" },
       { name: "Misi harian, poin, level & perisai api" },
@@ -39,6 +40,11 @@ export const ALL_IN_ONE: AioGroup[] = [
     title: "Hari ini",
     replaces: "To-do list, habit tracker, diary & aplikasi jurnal gambar",
     items: [
+      { name: "Sekarang ngapain? Cukup satu hal terpenting saat ini" },
+      { name: "Jam Panduan hari sesuai jadwal Anda", feature: "day_guide" },
+      { name: "AI memilih 1 sampai 3 hal terpenting hari ini", tier: "Pro AI", ai: true },
+      { name: "Pomodoro 25/5 dengan suara hujan" },
+      { name: "Pomodoro 50/10 dengan lofi, up-beat, ombak & hutan", feature: "pomodoro_plus" },
       { name: "Ada kabar apa hari ini? Cerita sekali, isian tersaran sendiri" },
       { name: "Rencana harian + tugas tim jadi satu daftar" },
       { name: "Kebiasaan baik & jurnal syukur" },
@@ -118,6 +124,7 @@ export const ALL_IN_ONE: AioGroup[] = [
     replaces: "Aplikasi kasir, stok, produksi, toko online, gaji & konsultan usaha",
     items: [
       { name: "Produk lengkap ukuran, warna & rasa, unggah banyak sekaligus", tier: "Plus" },
+      { name: "Tim mengusulkan produk, Anda tinggal ACC", tier: "Plus" },
       { name: "Paket hemat (bundling), pembeli pilih ukurannya", tier: "Plus" },
       { name: "Saran paket hemat AI dari penjualan", tier: "Pro AI", ai: true },
       { name: "Nama & deskripsi produk ditulis AI dari foto", tier: "Pro AI", ai: true },
