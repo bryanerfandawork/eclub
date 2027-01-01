@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.86.0";
+export const APP_VERSION = "0.87.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -21,14 +21,26 @@ export type Release = { version: string; date: string; title: string; points: st
 
 export const RELEASES: Release[] = [
   {
-    version: "0.86.0",
-    date: "2026-12-31",
+    version: "0.87.0",
+    date: "2027-01-01",
     title: "Workshop Nyala Lagi",
     points: [
       "Halaman baru untuk workshop online Nyala Lagi: eclub.co.id/nyala-lagi. Pilih paket Mandiri atau Didampingi, lalu bayar.",
       "Paket Didampingi langsung mengaktifkan EClub Plus 1 bulan setelah pembayaran diterima. Masa aktif yang masih berjalan disambung.",
       "Peserta event bisa mengambil sertifikat di halaman Event setelah acara selesai.",
       "SQL 168_event_paket (pemilik aplikasi).",
+    ],
+  },
+  {
+    version: "0.86.1",
+    date: "2027-01-01",
+    title: "Asal makanan Tumbu terlihat jelas",
+    points: [
+      "Taman sekarang menampilkan asal setiap makanan Tumbu, misalnya \"Tugas: Tugas selesai atau di-ACC, 07.40\".",
+      "Makanan hanya siap dari kegiatanmu sendiri. Penjualan kasir dan acara dari Google Kalender tidak lagi dihitung sebagai kegiatanmu.",
+      "Satu pekerjaan dihitung satu kali. Uang yang tercatat otomatis dari kasir, tugas, atau belanja stok masuk ke Tugas, bukan Uang.",
+      "ACC laporan uang tim dihitung sebagai Tugas.",
+      "SQL 169_asal_makanan_tumbu (pemilik aplikasi).",
     ],
   },
   {

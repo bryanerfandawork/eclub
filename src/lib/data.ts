@@ -5,7 +5,7 @@ import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 import { demoActions, demoDaily, demoDreams, demoLifePlan, demoProfile, demoWheel } from "./demo";
 import type { DailyAction, Dream, DreamAction, LifePlan, Profile, WheelAssessment } from "./types";
-import { FOODS, MEAL_DAYS, SNACKS, isSnack, type MealKey, type Meals } from "./avatar";
+import { FOODS, MEAL_DAYS, ownMoney, SNACKS, isSnack, type MealKey, type Meals } from "./avatar";
 import { todayJakarta } from "./format";
 import { getMe } from "./me";
 import { computeConsistency, type Consistency } from "./consistency";
@@ -156,7 +156,7 @@ async function getAssessmentResultsRaw(key: string, limit = 5): Promise<Assessme
 export const getDreams = cache(getDreamsRaw);
 export const getProgressStats = cache(getProgressStatsRaw);
 
-/** Mulai tanggal ini laporan ikut terisi dari aktivitas lain. Hari sebelumnya dihitung seperti dulu (SQL 166). */
+/** Mulai tanggal ini laporan ikut terisi dari aktivitas lain. Hari sebelumnya dihitung seperti dulu (SQL 166 dan 168). */
 const SMART_FROM = "2026-12-31";
 
 /**
@@ -187,7 +187,7 @@ async function getConsistencyRaw(): Promise<Consistency> {
     supabase.from("daily_actions").select("action_date").eq("done", true).gte("action_date", from).lte("action_date", today).order("action_date", { ascending: false }),
     supabase.from("habit_logs").select("log_date").eq("user_id", uid).gte("log_date", from).lte("log_date", today).order("log_date", { ascending: false }),
     supabase.from("gratitude_entries").select("entry_date").eq("user_id", uid).gte("entry_date", from).lte("entry_date", today),
-    supabase.from("fin_transactions").select("tx_date").eq("user_id", uid).gte("tx_date", from).lte("tx_date", today).order("tx_date", { ascending: false }),
+    supabase.from("fin_transactions").select("tx_date, source").eq("user_id", uid).gte("tx_date", from).lte("tx_date", today).order("tx_date", { ascending: false }),
     supabase.from("fin_checks").select("check_date").gte("check_date", from).lte("check_date", today),
     // Amalan Baik (Game Doa & Afirmasi, SQL 100) ikut menghitung hari terisi. Sebelum SQL: data kosong.
     supabase.from("amalan_logs").select("day").eq("user_id", uid).gte("day", from).lte("day", today),
@@ -216,14 +216,14 @@ async function getConsistencyRaw(): Promise<Consistency> {
   // Kartu Pekan Ini: 7 hari terakhir dari data yang sama (tanpa query tambahan).
   const from7 = todayJakarta(-6);
   const in7 = (rows: unknown[] | null, k: string) => ((rows ?? []) as Record<string, string>[]).map((r) => r[k]).filter((x) => x >= from7);
-  // 4 laporan terisi dari semua aktivitas (Ridha, 31 Des 2026). Aturannya WAJIB sama dengan daily_reports di SQL 166.
+  // 4 laporan terisi dari semua aktivitas (Ridha, 31 Des 2026). Aturannya WAJIB sama dengan daily_reports di SQL 169.
   const feeds = ((sn.data ?? []) as { day: string; kind: string }[]).filter((r) => r.day >= from7);
   const act7 = (...kinds: string[]) => feeds.filter((r) => r.day >= SMART_FROM && kinds.includes(r.kind)).map((r) => r.day);
   const perType = [
     [...in7(d.data, "action_date"), ...act7("kerja", "bisnis")],
     [...in7(h.data, "log_date"), ...act7("ibadah"), ...in7(ch.data, "log_date").filter((x) => x >= SMART_FROM)],
     in7(g.data, "entry_date"),
-    [...in7(t.data, "tx_date"), ...in7(c.data, "check_date")],
+    [...in7(((t.data ?? []) as { tx_date: string; source: string | null }[]).filter(ownMoney), "tx_date"), ...in7(c.data, "check_date")],
   ].map((x) => new Set(x));
   const feed = { rencana: perType[0].has(today), kebiasaan: perType[1].has(today), syukur: perType[2].has(today), uang: perType[3].has(today) };
   const days7 = new Map<string, number>();

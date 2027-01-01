@@ -658,6 +658,7 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - **One rule for the 4 daily reports**: SQL `daily_reports(users, from, to)` (used by `game_base_points`, `season_progress`, `leaderboard_week`, `tumbu_eat`) and its twin in `getConsistencyRaw` (`src/lib/data.ts`, `SMART_FROM`). Change both together. From 31 Dec 2026: Tugas = daily_actions done or tumbu_feeds kerja/bisnis; Kebiasaan = habit_logs, challenge_logs done, or tumbu_feeds ibadah; Syukur = gratitude only; Uang = fin_transactions or fin_checks. Older days keep the old rule.
 - **Feeding**: a filled report only prepares food. `tumbu_meals` = eaten, written only by `tumbu_eat(day, kind)` (server action `feedTumbu`), valid for today and the 2 days before. `cons.meals` undefined = SQL 166 not run, old automatic behaviour stays. UI: `components/avatar/meal-row.tsx` in Taman, pop-up `feed-celebrate.tsx` on /today and /kebiasaan.
 - **Growth** = `tumbu_growth.base` + eaten meals since `since`, 1 per meal, max 4 per day. Ridha chose to shrink every Tumbu: base = history recomputed with the slow rule, never above the old value. Old value is in `old_base`; restore with `update public.tumbu_growth set base = old_base;`.
+- **SQL 169 (v0.86.1)**: money rows with source kasir/task/stok never fill Uang from 1 Jan 2027 (`AUTO_MONEY`, `ownMoney` in `src/lib/avatar.ts`, twin in SQL `daily_reports`). `tumbu_feed()` ignores owner-impersonated calls (claims without `exp`), so staff sales do not feed the owner. `tumbu_sources()` lists where each food came from; labels in `SRC` (`avatar.ts`), a new `tumbu_*` trigger needs a label there.
 - SNACKS are now only belajar, mimpi, cerita (points: plan feature tumbu_camilan). Day without money: `askNone` on `QuickAdd` shows one button (`markNoTx`).
 
 ## Beri makan langsung + pop-up terima kasih (Ridha 14 Des)
@@ -1059,7 +1060,7 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - `nav-progress.tsx` membuat pembaruan kecil 8 detik sesudah ketukan. Itu menutup masalah React yang menahan halaman yang sudah selesai diunduh. Boleh dicoba dihapus setelah React/Next naik versi, ukur dulu dengan pindah tab di `/tim/[id]`.
 - Next SQL = 168.
 
-## Event berpaket dan halaman Nyala Lagi (31 Des 2026, v0.86.0, SQL 168_event_paket)
+## Event berpaket dan halaman Nyala Lagi (31 Des 2026, v0.87.0, SQL 168_event_paket)
 - `/nyala-lagi` = halaman penjualan (statis, diperbarui tiap 60 detik), `/nyala-lagi/daftar?paket=solo|guided` = pilih paket dan bayar. Halaman penjualan event lain: isi `events.slug` dan tambahkan di `EVENT_PAGES` (`lib/event-offer.ts`).
 - Harga yang ditagih hanya dari `register_event(p_event, p_tier)`: harga awal (`early_price` sampai `early_until`), harga normal, harga Plus, atau `guided_price`. `offerNow()` hanya untuk tampilan.
 - Paket Didampingi: `orders_fulfill_items` mengaktifkan Plus 1 bulan lewat `_plan_after`. Jangan menjalankan ulang SQL 013 sesudah 168.

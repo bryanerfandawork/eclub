@@ -5,11 +5,18 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
-## 0.86.0 - 2026-12-31
+## 0.87.0 - 2027-01-01
 - Halaman baru untuk workshop online Nyala Lagi: eclub.co.id/nyala-lagi. Pilih paket Mandiri atau Didampingi, lalu bayar.
 - Paket Didampingi langsung mengaktifkan EClub Plus 1 bulan setelah pembayaran diterima. Masa aktif yang masih berjalan disambung.
 - Peserta event bisa mengambil sertifikat di halaman Event setelah acara selesai.
 - SQL 168_event_paket (pemilik aplikasi).
+
+## 0.86.1 - 2027-01-01
+- Taman sekarang menampilkan asal setiap makanan Tumbu, misalnya "Tugas: Tugas selesai atau di-ACC, 07.40".
+- Makanan hanya siap dari kegiatanmu sendiri. Penjualan kasir dan acara dari Google Kalender tidak lagi dihitung sebagai kegiatanmu.
+- Satu pekerjaan dihitung satu kali. Uang yang tercatat otomatis dari kasir, tugas, atau belanja stok masuk ke Tugas, bukan Uang.
+- ACC laporan uang tim dihitung sebagai Tugas.
+- SQL 169_asal_makanan_tumbu (pemilik aplikasi).
 
 ## 0.85.2 - 2026-12-31
 - Saat menekan tombol atau menu, judul halaman tujuan langsung muncul. Tidak lagi layar kosong.

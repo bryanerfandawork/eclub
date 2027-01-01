@@ -15,7 +15,7 @@ import { communityWaUrl, getLimit, getSettings } from "@/lib/plans";
 import { latestPosts } from "@/lib/community";
 import { CommunityCard } from "@/components/game/community-card";
 import { getWheelHistory } from "@/lib/data";
-import { getAvatarShop, getBirthday, getGame, getGrowth, getSeason } from "@/lib/game-server";
+import { getAvatarShop, getBirthday, getFoodSources, getGame, getGrowth, getSeason } from "@/lib/game-server";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Gift } from "lucide-react";
 import { getAssessmentResults, getConsistency, getDreams, getProfile } from "@/lib/data";
@@ -56,7 +56,7 @@ export default async function DashboardPage() {
   const courseList = listCourses();
   const shareInfo = myShare();
   // Semua data diambil bersamaan (bukan satu per satu) supaya Home cepat terbuka.
-  const [profile, dreams, cons, placed, events, share, journey, av, lite, game, bday, disc, ewRes, wheelHist, discLimit, ewLimit, shop, growth, season, settings, posts, challenge, startChoice, paths, prog, aff] = await Promise.all([
+  const [profile, dreams, cons, placed, events, share, journey, av, lite, game, bday, disc, ewRes, wheelHist, discLimit, ewLimit, shop, growth, sources, season, settings, posts, challenge, startChoice, paths, prog, aff] = await Promise.all([
     getProfile(),
     getDreams(),
     getConsistency(),
@@ -75,6 +75,7 @@ export default async function DashboardPage() {
     getLimit("assessment_attempts"),
     getAvatarShop(),
     getGrowth(),
+    getFoodSources().catch(() => []),
     getSeason(),
     getSettings().catch(() => ({}) as Record<string, unknown>),
     latestPosts(3).catch(() => []),
@@ -144,7 +145,7 @@ export default async function DashboardPage() {
               <>
                 <FlipStage
                   back={character}
-                  front={<AvatarStage first={profile.full_name ? firstName : ""} plus={av.full} charLabel={charLabel} moves={shop.owned} a={a} mood={mood} line={cons.meals?.waiting.length ? waitLine(profile.full_name ? firstName : "", cons.meals.waiting.length, fed) : moodLine(mood, a.name, profile.full_name ? firstName : "", hour, fed)} meals={cons.meals} feed={feed} streak={cons.streak} weekFilled={cons.weekFilled} sky={skyOf(hour)} game={game.ready ? { level: game.level.level, title: game.level.title, pct: game.level.pct, points: game.points, missionsDone: game.missions.filter((m) => m.done).length, shields: cons.shields, snacks: game.snacks, quiet: challenge.items.some((c) => c.status === "active" || c.status === "done") } : undefined} hat={!!bday} growth={growth} />}
+                  front={<AvatarStage first={profile.full_name ? firstName : ""} plus={av.full} charLabel={charLabel} moves={shop.owned} a={a} mood={mood} line={cons.meals?.waiting.length ? waitLine(profile.full_name ? firstName : "", cons.meals.waiting.length, fed) : moodLine(mood, a.name, profile.full_name ? firstName : "", hour, fed)} meals={cons.meals} sources={sources} feed={feed} streak={cons.streak} weekFilled={cons.weekFilled} sky={skyOf(hour)} game={game.ready ? { level: game.level.level, title: game.level.title, pct: game.level.pct, points: game.points, missionsDone: game.missions.filter((m) => m.done).length, shields: cons.shields, snacks: game.snacks, quiet: challenge.items.some((c) => c.status === "active" || c.status === "done") } : undefined} hat={!!bday} growth={growth} />}
                 />
                 {!cons.meals && (a.born_at || isDemoMode) && <FeedCelebrate here feed={feed} snacks={cons.snacks} a={a} first={firstName} date={today} hat={!!bday} />}
                 <GrowUp a={a} stage={growth.stage} name={growth.name} emoji={growth.emoji} />
