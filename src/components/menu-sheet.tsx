@@ -171,7 +171,7 @@ export function MenuSheet({
     ? groups
         .map((g) => ({
           ...g,
-          items: g.items.filter((i) => !i.soon && `${i.label} ${g.section}`.toLowerCase().includes(term)),
+          items: g.items.filter((i) => !i.soon && `${i.label} ${i.sub ?? ""} ${i.old ?? ""} ${g.section}`.toLowerCase().includes(term)),
         }))
         .filter((g) => g.items.length)
     : groups;
@@ -188,6 +188,7 @@ export function MenuSheet({
       >
         <Icon className={`h-6 w-6 ${active ? "text-gold" : "text-brand"}`} strokeWidth={1.8} />
         <span className={`text-[11px] leading-tight font-semibold ${active ? "text-white" : "text-heading"}`}>{item.label}</span>
+        {item.sub && <span className={`-mt-1 text-[10px] leading-tight ${active ? "text-white/80" : "text-muted"}`}>{item.sub}</span>}
       </Link>
     );
   };

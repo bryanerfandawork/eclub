@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check } from "lucide-react";
 import { deleteReminder, doneReminder, skipReminder, snoozeReminder, toggleReminder } from "@/app/actions/reminder";
 import { useActionState } from "@/lib/action-state";
+import { useCheer } from "@/components/toast";
 import { FormMessage } from "@/components/ui";
 import { MoneyInput } from "@/components/money-input";
 import { DriveField } from "@/components/drive-field";
@@ -17,6 +18,7 @@ export type PayPocket = { id: string; name: string; wallet: Wallet; book_id: str
 /** Tombol Selesai. Bila ada uangnya: tanya nominal, rekening, kategori, tanggal, dan bukti. */
 export function DoneBox({ r, pockets, cats, today, smart }: { r: Reminder; pockets: PayPocket[]; cats: CustomCat[]; today: string; smart: boolean }) {
   const [done, doneAction] = useActionState<FormState, FormData>(doneReminder, {});
+  useCheer(done, "umum");
   const [skip, skipAction] = useActionState<FormState, FormData>(skipReminder, {});
   const [snooze, snoozeAction] = useActionState<FormState, FormData>(snoozeReminder, {});
   const mine = pockets.filter((p) => (r.is_business ? p.wallet === "business" : p.wallet === "personal"));

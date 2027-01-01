@@ -221,19 +221,19 @@ export async function collectSources(supabase: Supa, uid: string): Promise<CvSug
 
 export const keyOf = (s: { source: string; source_id: string | null }) => `${s.source}:${s.source_id}`;
 
-/** Ide keahlian dari Gaya Diri, 8 Wheel, Peta Income, dan aktivitas. */
+/** Ide keahlian dari People Style, Business Skills, Peta Income, dan aktivitas. */
 async function skillIdeas(sources: CvSuggestion[]): Promise<{ skills: string[]; from: string[] }> {
   const [disc, ew, inc] = await Promise.all([getDiscResult().catch(() => null), getAssessmentResults("8-wheel-entrepreneur", 1).catch(() => []), getIncomeProfile().catch(() => null)]);
   const ideas: string[] = [];
   const from: string[] = [];
   if (disc) {
     ideas.push(...DISC_SKILLS[disc.result.natural.primary as "D" | "I" | "S" | "C"]);
-    from.push("Gaya Diri");
+    from.push("People Style");
   }
   if (ew[0]) {
     const top = Object.entries(ew[0].scores).filter(([, v]) => Number(v) >= 7).sort((a, b) => Number(b[1]) - Number(a[1]));
     ideas.push(...top.map(([k]) => WHEEL_SKILLS[k]).filter(Boolean));
-    if (top.length) from.push("8 Wheel");
+    if (top.length) from.push("Business Skills");
   }
   if (inc?.talents.length) {
     ideas.push(...inc.talents.slice(0, 5));
@@ -247,7 +247,7 @@ async function skillIdeas(sources: CvSuggestion[]): Promise<{ skills: string[]; 
 
 export type CvAnalysis = { strengths: string[]; grow: string[]; links: { label: string; href: string }[] };
 
-/** Analisis kelebihan & kekurangan tanpa AI: dari Gaya Diri, 8 Wheel, dan konsistensi di EClub. */
+/** Analisis kelebihan & kekurangan tanpa AI: dari People Style, Business Skills, dan konsistensi di EClub. */
 async function analysis(supabase: Supa, sources: CvSuggestion[]): Promise<CvAnalysis> {
   const [disc, ew] = await Promise.all([getDiscResult().catch(() => null), getAssessmentResults("8-wheel-entrepreneur", 1).catch(() => [])]);
   const strengths: string[] = [];
@@ -257,16 +257,16 @@ async function analysis(supabase: Supa, sources: CvSuggestion[]): Promise<CvAnal
     const ins = INSIGHTS[disc.result.natural.primary];
     strengths.push(`${ins.name} (${ins.tagline}): ${ins.summary}`);
     grow.push(...ins.blindspots.slice(0, 2));
-  } else links.push({ label: "Ikuti Tes Gaya Diri untuk analisis kekuatan", href: "/gaya-diri" });
+  } else links.push({ label: "Ikuti People Style untuk analisis kekuatan", href: "/gaya-diri" });
   if (ew[0]) {
     const dims = eightWheel.dimensions;
     const sorted = Object.entries(ew[0].scores).sort((a, b) => Number(b[1]) - Number(a[1]));
     const label = (k: string) => dims.find((d) => d.key === k)?.label ?? k;
     const hi = sorted.filter(([, v]) => Number(v) >= 7).slice(0, 2);
     const lo = sorted.filter(([, v]) => Number(v) < 5.5).slice(-2);
-    if (hi.length) strengths.push(`Kompetensi menonjol (8 Wheel): ${hi.map(([k, v]) => `${label(k)} ${Number(v).toFixed(1)}`).join(", ")}.`);
-    if (lo.length) grow.push(`Kompetensi yang masih bisa diasah (8 Wheel): ${lo.map(([k, v]) => `${label(k)} ${Number(v).toFixed(1)}`).join(", ")}.`);
-  } else links.push({ label: "Ikuti 8 Wheel Entrepreneur untuk peta kompetensi", href: "/assessment/8-wheel-entrepreneur" });
+    if (hi.length) strengths.push(`Kompetensi menonjol (Business Skills): ${hi.map(([k, v]) => `${label(k)} ${Number(v).toFixed(1)}`).join(", ")}.`);
+    if (lo.length) grow.push(`Kompetensi yang masih bisa diasah (Business Skills): ${lo.map(([k, v]) => `${label(k)} ${Number(v).toFixed(1)}`).join(", ")}.`);
+  } else links.push({ label: "Ikuti Business Skills untuk peta kompetensi", href: "/assessment/8-wheel-entrepreneur" });
   const from = todayJakarta(-29);
   const { data: daily } = await supabase.from("daily_actions").select("done").gte("action_date", from).lte("action_date", todayJakarta()).limit(1000);
   const d = (daily ?? []) as { done: boolean }[];
@@ -319,8 +319,8 @@ function DEMO_STATE(name: string): CvState {
     ],
     skipped: [],
     linked: {},
-    skills: { skills: ["Orientasi hasil", "Negosiasi", "Penyelenggaraan acara"], from: ["Gaya Diri", "8 Wheel"] },
-    analysis: { strengths: ["Daya Dorong (Si Penggerak Hasil): berorientasi pada hasil dan cepat mengambil keputusan.", "Inisiatif & kepemimpinan: memimpin 2 aktivitas/project di EClub."], grow: ["Terlalu cepat memutuskan tanpa mendengar"], links: [{ label: "Ikuti 8 Wheel Entrepreneur untuk peta kompetensi", href: "/assessment/8-wheel-entrepreneur" }] },
+    skills: { skills: ["Orientasi hasil", "Negosiasi", "Penyelenggaraan acara"], from: ["People Style", "Business Skills"] },
+    analysis: { strengths: ["Daya Dorong (Si Penggerak Hasil): berorientasi pada hasil dan cepat mengambil keputusan.", "Inisiatif & kepemimpinan: memimpin 2 aktivitas/project di EClub."], grow: ["Terlalu cepat memutuskan tanpa mendengar"], links: [{ label: "Ikuti Business Skills untuk peta kompetensi", href: "/assessment/8-wheel-entrepreneur" }] },
     ready: true,
   };
 }

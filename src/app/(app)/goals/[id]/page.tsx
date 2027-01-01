@@ -154,7 +154,7 @@ export default async function DreamDetailPage({ params, searchParams }: { params
           <ul className="mt-4 divide-y divide-line">
             {actions.map((a) => (
               <li key={a.id} className="group flex items-center gap-3 py-2.5">
-                <form action={toggleAction}>
+                <form action={toggleAction} data-cheer={a.done ? undefined : "mimpi"}>
                   <input type="hidden" name="id" value={a.id} />
                   <input type="hidden" name="done" value={String(a.done)} />
                   <button className="grid place-items-center" aria-label={a.done ? "Tandai belum" : "Tandai selesai"}>

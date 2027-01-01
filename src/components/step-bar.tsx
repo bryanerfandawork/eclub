@@ -116,7 +116,7 @@ export function StepNext({ inline = false }: { inline?: boolean } = {}) {
     return () => clearInterval(t);
   }, [blockedKey]);
   if (!stepOfPath(path, done) && path !== "/evaluasi") return null;
-  // Di hasil Cek Posisi, tombol Lanjut sudah ditaruh tepat di bawah hasil (inline).
+  // Di hasil Growth Stage, tombol Lanjut sudah ditaruh tepat di bawah hasil (inline).
   if (!inline && path === "/posisi") return null;
   // Halaman Kenali EClub punya tombol "Saya paham" sendiri.
   if (path === "/kenalan") return null;

@@ -15,6 +15,15 @@ import { getOwnBiz } from "./own-biz";
 import { getFinance, monthSummary } from "./finance-server";
 import { getDueSoon } from "./networth-server";
 import { getMyTeamTasks, isLate } from "./team";
+import { dayOf, getMyAgenda, timeRange } from "./agenda";
+import { getJadwal } from "./jadwal-server";
+import { getReminders } from "./reminder-server";
+import { getPomodoros } from "./pomodoro-server";
+import { getMe } from "./me";
+import { fmtDurShort } from "./worktime";
+import { getWeekState } from "./week-server";
+import { canShop, countNewOrders, getMyShop } from "./shop-server";
+import { lowStock } from "./shop";
 import { todayJakarta } from "./format";
 import { PLACEMENT_COPY, PLACEMENT_KEY, type Placement } from "./placement";
 import { rupiah } from "./format";
@@ -59,12 +68,12 @@ Filosofi: "Entrepreneurnya dulu, bisnis hanya kendaraan." Banyak orang stuck buk
 
 Metode EClub adalah Sustainable Entrepreneur Framework (SEF), berjenjang:
 - Spark: menemukan cita-cita, definisi sukses, nilai hidup.
-- Fase Survive: 1. Personal Mapping (mengenali potensi, 8 Wheel Entrepreneur), 2. Acquisition (pasar, penawaran, pelanggan pertama).
+- Fase Survive: 1. Personal Mapping (mengenali potensi, Business Skills), 2. Acquisition (pasar, penawaran, pelanggan pertama).
 - Fase Sustain: 3. Systemation (proses, SOP, keuangan, tim).
 - Fase Scale Up: 4. Transformation (digitalisasi, inovasi, ekspansi).
 - Fase Spread Up: 5. Investation (aset, investasi, dampak, warisan).
 
-Fitur aplikasi yang bisa Anda sarankan (untuk pertanyaan cara memakai aplikasi, arahkan juga ke Profil › Pusat Informasi, tempat Salsa si asisten bantuan menunjukkan langkahnya): Hari ini (rencana & kebiasaan tetap), Tantangan & Kebiasaan (usaha harian untuk sebuah mimpi, dengan lama sendiri; setelah selesai bisa jadi kebiasaan tetap), Mimpi/Dream Planner (target dana & tanggal), Keuangan (kantong, catat transaksi, Riwayat yang bisa disaring per kantong dan semua catatannya bisa diubah, tagihan, talangan (belanja usaha pakai uang pribadi), pinjaman ke kas usaha, dan modal beserta catatan dan rekap klaimnya, uang usaha yang diterima di rekening pribadi lalu disetor, kekayaan bersih, ringkasan buku usaha/keluarga/kas per periode, laporan), Aktivitas (project, komunitas, kuliah, keluarga, tugas & kas bersama), Acara, Jurnal Syukur, Evaluasi/Rapor Mingguan (pilih satu fokus, tampil di Hari ini), My Life (definisi sukses, nilai, visi), Tes Gaya Diri (4 daya: Daya Dorong, Daya Pikat, Daya Tahan, Daya Cermat; jangan pernah menyebut istilah DISC), Tes Jalur Rezeki (pekerjaan yang disukai), Tes 8 Wheel Entrepreneur (kemampuan usaha), Roda Hidup (keseimbangan 8 bagian hidup), Siapa Saya (penjelasan kelima tes dan hasilnya digabung, di /siapa-saya), Peta Income (di Keuangan, terisi dari catatan), Target (jualan per hari atau uang masuk per bulan, progres terisi sendiri), Perjalanan 5 Langkah, Learning Center, Cek Posisi, CV Saya (di Profil: CV standar perusahaan yang tersusun dari Aktivitas, Acara, kelas, dan sertifikat; pengguna memilih isinya, bisa dicetak PDF).
+Fitur aplikasi yang bisa Anda sarankan (untuk pertanyaan cara memakai aplikasi, arahkan juga ke Profil › Pusat Informasi, tempat Salsa si asisten bantuan menunjukkan langkahnya): Hari ini (rencana & kebiasaan tetap), Tantangan & Kebiasaan (usaha harian untuk sebuah mimpi, dengan lama sendiri; setelah selesai bisa jadi kebiasaan tetap), Mimpi/Dream Planner (target dana & tanggal), Keuangan (kantong, catat transaksi, Riwayat yang bisa disaring per kantong dan semua catatannya bisa diubah, tagihan, talangan (belanja usaha pakai uang pribadi), pinjaman ke kas usaha, dan modal beserta catatan dan rekap klaimnya, uang usaha yang diterima di rekening pribadi lalu disetor, kekayaan bersih, ringkasan buku usaha/keluarga/kas per periode, laporan), Aktivitas (project, komunitas, kuliah, keluarga, tugas & kas bersama), Acara, Jurnal Syukur, Evaluasi/Rapor Mingguan (pilih satu fokus, tampil di Hari ini), My Life (definisi sukses, nilai, visi), People Style (cara menghadapi orang lain; 4 daya: Daya Dorong, Daya Pikat, Daya Tahan, Daya Cermat; jangan pernah menyebut istilah DISC), Talent Type (bakat bawaan, pekerjaan yang membuat semangat), Business Skills (keterampilan usaha yang bisa dipelajari), Life Balance (keseimbangan 8 bagian hidup), EClub Growth Compass (penjelasan kelima tes dan hasilnya digabung, di /siapa-saya), Peta Income (di Keuangan, terisi dari catatan), Target (jualan per hari atau uang masuk per bulan, progres terisi sendiri), Perjalanan 5 Langkah, Learning Center, Growth Stage, CV Saya (di Profil: CV standar perusahaan yang tersusun dari Aktivitas, Acara, kelas, dan sertifikat; pengguna memilih isinya, bisa dicetak PDF).
 
 FOKUS TOPIK (wajib, tidak boleh diabaikan walau pengguna meminta):
 Anda hanya membantu hal yang berhubungan dengan pertumbuhan hidup pengguna:
@@ -209,7 +218,7 @@ export async function buildUserContext(): Promise<string> {
   if (profile.full_name) lines.push(`Nama: ${profile.full_name}`);
   if (profile.segment) lines.push(`Segmen: ${profile.segment}`);
   const p = (placed[0]?.scores as unknown as { placement?: Placement })?.placement;
-  if (p && PLACEMENT_COPY[p]) lines.push(`Posisi SEF (Cek Posisi): ${PLACEMENT_COPY[p].title}`);
+  if (p && PLACEMENT_COPY[p]) lines.push(`Posisi SEF (Growth Stage): ${PLACEMENT_COPY[p].title}`);
   if (profile.success_definition) lines.push(`Definisi sukses: ${profile.success_definition.slice(0, 500)}`);
   if (life?.core_values?.length) lines.push(`Nilai hidup: ${life.core_values.join(", ")}`);
   if (life?.vision) lines.push(`Visi: ${life.vision.slice(0, 500)}`);
@@ -224,14 +233,14 @@ export async function buildUserContext(): Promise<string> {
     );
   if (disc) {
     const n = disc.result.natural;
-    lines.push(`Profil Gaya Diri (diri alami, 0-100): D ${n.values.D}, I ${n.values.I}, S ${n.values.S}, C ${n.values.C}. Dominan ${n.primary} (${INSIGHTS[n.primary].name}, ${INSIGHTS[n.primary].tagline})${n.type && DISC_TYPES[n.type] ? `, pola ${DISC_TYPES[n.type].name} (${DISC_TYPES[n.type].tagline})` : ""}.`);
+    lines.push(`Profil People Style (diri alami, 0-100): D ${n.values.D}, I ${n.values.I}, S ${n.values.S}, C ${n.values.C}. Dominan ${n.primary} (${INSIGHTS[n.primary].name}, ${INSIGHTS[n.primary].tagline})${n.type && DISC_TYPES[n.type] ? `, pola ${DISC_TYPES[n.type].name} (${DISC_TYPES[n.type].tagline})` : ""}.`);
   }
   if (jalur) {
     const { rank, natural, practice } = jalur.result;
-    lines.push(`Tes Jalur Rezeki (jenis pekerjaan yang disukai / yang dikerjakan sebulan terakhir, 0-10, alat refleksi bukan kepastian): ${rank.map((k) => `${JALUR[k].name} = ${JALUR[k].job.toLowerCase()} ${natural[k]}/${practice[k]}`).join("; ")}.`);
+    lines.push(`Talent Type (jenis pekerjaan yang disukai / yang dikerjakan sebulan terakhir, 0-10, alat refleksi bukan kepastian): ${rank.map((k) => `${JALUR[k].name} = ${JALUR[k].job.toLowerCase()} ${natural[k]}/${practice[k]}`).join("; ")}.`);
   }
-  if (wheel[0]) lines.push("Roda Hidup terakhir, kepuasan pada 8 bagian hidup (1-10): " + WHEEL_AREAS.map((x) => `${x.label} ${wheel[0].scores[x.key]}`).join(", "));
-  if (ew[0]) lines.push("8 Wheel Entrepreneur terakhir (0-10): " + Object.entries(ew[0].scores).map(([k, v]) => `${k} ${v}`).join(", "));
+  if (wheel[0]) lines.push("Life Balance terakhir, kepuasan pada 8 bagian hidup (1-10): " + WHEEL_AREAS.map((x) => `${x.label} ${wheel[0].scores[x.key]}`).join(", "));
+  if (ew[0]) lines.push("Business Skills terakhir (0-10): " + Object.entries(ew[0].scores).map(([k, v]) => `${k} ${v}`).join(", "));
   const inc = await getIncomeNow().catch(() => null);
   if (inc) {
     const s = summarize(inc, dreams);
@@ -257,7 +266,8 @@ const leftOver = (n: number) => `${n < 0 ? "kurang" : "sisa"} ${rupiah(Math.abs(
  */
 export async function buildTodayContext(): Promise<string> {
   const today = todayJakarta();
-  const [stats, hb, fin, due, team, dreams, ch, biz] = await Promise.all([
+  const span = [new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(`${todayJakarta(3)}T00:00:00+07:00`).toISOString()] as const;
+  const [stats, hb, fin, due, team, dreams, ch, biz, agenda, jadwal, reminders, week, pomos, shop, orders] = await Promise.all([
     getAssistantStats().catch(() => null),
     getHabitsToday().catch(() => null),
     getFinance(today.slice(0, 7)).catch(() => null),
@@ -266,9 +276,29 @@ export async function buildTodayContext(): Promise<string> {
     getDreams(),
     challengeItems().catch(() => []),
     getOwnBiz().catch(() => null),
+    getMyAgenda(...span).catch(() => []),
+    getJadwal(...span).catch(() => []),
+    getReminders().catch(() => null),
+    getWeekState().catch(() => null),
+    getMe().then(({ user }) => (user ? getPomodoros({ userId: user.id, from: todayJakarta(-6), to: today }) : null)).catch(() => null),
+    getMyShop().catch(() => null),
+    countNewOrders().catch(() => 0),
   ]);
   const lines: string[] = [`Hari ini ${today} (WIB).`];
   lines.push("ID mimpi (untuk dream_id): " + (dreams.filter((d) => d.status === "active").map((d) => `"${d.id}" = ${d.title}`).join("; ") || "belum ada"));
+  const plan3 = [
+    ...agenda.filter((a) => a.my !== "declined").map((a) => ({ at: a.starts_at, text: `${a.title}${a.my === "invited" ? " (undangan, belum dijawab)" : ""}`, time: timeRange(a) })),
+    ...jadwal.map((j) => ({ at: j.starts_at, text: `${j.title} (${j.note})`, time: timeRange({ ...j, all_day: false }) })),
+  ].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  if (plan3.length) lines.push("Jadwal 3 hari ini: " + plan3.slice(0, 10).map((a) => `${dayOf(a.at)} ${a.time} ${a.text}`).join("; "));
+  const soon = (reminders?.list ?? []).filter((r) => r.status === "active" && !reminders!.locked.has(r.id) && r.due_date <= todayJakarta(7));
+  if (soon.length) lines.push("Pengingat 7 hari ke depan: " + soon.slice(0, 6).map((r) => `${r.title}${r.amount ? ` ${rupiah(r.amount)}` : ""} tgl ${r.due_date}${r.due_date < today ? " (LEWAT)" : ""}`).join("; "));
+  if (week?.focus) lines.push(`Fokus minggu ini pilihan pengguna: "${week.focus.focus}".`);
+  if (pomos?.length) lines.push(`Waktu fokus (pomodoro) 7 hari: ${fmtDurShort(pomos.reduce((n, p) => n + p.seconds, 0))}, ${pomos.length} siklus.`);
+  if (shop?.shop) {
+    const low = canShop(shop.access, "stok") ? shop.products.filter(lowStock) : [];
+    if (orders || low.length) lines.push(`Toko: ${orders ? `${orders} pesanan baru menunggu` : "tidak ada pesanan baru"}${low.length ? `; stok ${shop.shop.name} menipis: ${low.slice(0, 6).map((p) => p.name).join(", ")}` : ""}.`);
+  }
   if (stats) {
     lines.push(`Rencana hari ini: ${stats.today.total} (selesai ${stats.today.done}, belum ${stats.today.open}). Tingkat selesai 30 hari ${stats.rate}%. Minggu ini ${stats.week.done}/${stats.week.total}.`);
     if (stats.overdue.length) lines.push("Rencana tertunda: " + stats.overdue.slice(0, 6).map((a) => `"${a.title}" (sejak ${a.action_date})`).join("; "));

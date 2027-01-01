@@ -25,7 +25,7 @@ export function MoreDreams({ canAdd, nextHref = "/kenalan", nextLabel = "Lanjut:
           {nextLabel} <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
-      {!canAdd && <p className="mt-2 text-xs text-muted">Paket gratis menyimpan 1 mimpi. Plus membuka mimpi tanpa batas, laporan Gaya Diri lengkap, dan ide income personal.</p>}
+      {!canAdd && <p className="mt-2 text-xs text-muted">Paket gratis menyimpan 1 mimpi. Plus membuka mimpi tanpa batas, laporan People Style lengkap, dan ide income personal.</p>}
     </section>
   );
 }

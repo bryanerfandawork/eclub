@@ -14,7 +14,7 @@ import { aiConfigured } from "@/lib/ai";
 import { getLimit } from "@/lib/plans";
 import { PlusLock } from "@/components/plus-lock";
 
-export const metadata = { title: "Tes Gaya Diri" };
+export const metadata = { title: "People Style" };
 
 function List({ items }: { items: string[] }) {
   return (
@@ -38,13 +38,13 @@ export default async function DiscPage({ searchParams }: { searchParams: Promise
       <>
         <PageHeader
           eyebrow="Spark · Kenali diri"
-          title="Tes Gaya Diri"
-          desc="Pahami gaya perilaku alami Anda: cara Anda mengambil keputusan, bergaul, bekerja, dan menghadapi tekanan."
+          title="People Style"
+          desc="Kenali cara Anda menghadapi orang lain: cara Anda mengambil keputusan, bergaul, bekerja, dan menghadapi tekanan."
         />
         <TestHint test="gaya" />
         {locked ? (
           <PlusLock
-            title="Kenali gaya diri Anda dengan Tes Gaya Diri"
+            title="Kenali cara Anda menghadapi orang lain"
             desc="Tes singkat yang memetakan cara Anda mengambil keputusan, bergaul, bekerja, dan menghadapi tekanan, lalu dipakai EClub untuk menyarankan rencana yang paling cocok."
             points={["Grafik diri alami & diri di lingkungan", "Kekuatan, titik buta, dan cara Anda berkomunikasi", "Rekomendasi karier, bisnis, dan ide Peta Income yang cocok"]}
           />
@@ -66,7 +66,7 @@ export default async function DiscPage({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <PageHeader eyebrow="Hasil Tes Gaya Diri" title="Profil kepribadian Anda" desc={`Diambil ${new Date(latest.created_at).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}.`} />
+      <PageHeader eyebrow="Hasil People Style" title="Profil kepribadian Anda" desc={`Diambil ${new Date(latest.created_at).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}.`} />
 
       <TestHint test="gaya" />
       <section className="relative overflow-hidden rounded-3xl p-6 text-white shadow-lift lg:p-8" style={{ background: `linear-gradient(135deg, #8b2220, ${ins.color})` }}>
@@ -193,7 +193,7 @@ export default async function DiscPage({ searchParams }: { searchParams: Promise
         <section className="relative mt-5 overflow-hidden rounded-3xl bg-heading p-6 text-white lg:p-8">
           <div className="pointer-events-none absolute -top-16 -right-10 h-56 w-56 rounded-full bg-brand/50 blur-3xl" />
           <p className="eyebrow flex items-center gap-1.5">
-            <Lock className="h-3.5 w-3.5" /> Laporan Lengkap Gaya Diri
+            <Lock className="h-3.5 w-3.5" /> Laporan Lengkap People Style
           </p>
           <h3 className="mt-2 text-2xl font-bold">Pahami diri Anda lebih dalam</h3>
           <ul className="mt-4 grid gap-2 text-sm text-white/85 sm:grid-cols-2">
@@ -221,7 +221,7 @@ export default async function DiscPage({ searchParams }: { searchParams: Promise
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
             ["Susun Personal SWOT", "Tulis kekuatan dan kelemahan Anda dengan bekal gaya ini.", "/potensi"],
-            ["Temukan jalur rezeki", "Gaya Diri soal cara bersikap. Tes ini soal pekerjaan yang paling menghidupkan Anda.", "/jalur-rezeki"],
+            ["Isi Talent Type", "People Style soal cara menghadapi orang. Talent Type soal bakat bawaan Anda.", "/jalur-rezeki"],
             ["Kelas sesuai tahap", "Belajar mengikuti tahapan SEF, mulai dari posisi Anda.", "/learn"],
             ["Bahas dengan mentor", "Bawa hasil ini ke sesi 1-on-1 untuk rencana 90 hari.", "/mentoring"],
           ].map(([t, d, h]) => (
@@ -237,7 +237,7 @@ export default async function DiscPage({ searchParams }: { searchParams: Promise
         <Link href="/gaya-diri?ulang=1" className="inline-flex items-center gap-2 text-sm font-medium text-muted hover:text-brand">
           <RotateCcw className="h-4 w-4" /> Ulangi tes
         </Link>
-        <p className="text-xs text-muted">Tes Gaya Diri adalah alat refleksi perilaku, bukan diagnosis psikologis.</p>
+        <p className="text-xs text-muted">People Style adalah alat refleksi perilaku, bukan diagnosis psikologis.</p>
       </div>
     </>
   );

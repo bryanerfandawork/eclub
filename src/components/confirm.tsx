@@ -88,7 +88,7 @@ export function ConfirmHost() {
   }
 
   if (!ask) return null;
-  const info = ask.tone === "info";
+  const info = ask.tone === "info" || ask.tone === "fokus";
   return (
     <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/40 p-3 sm:items-center" onClick={() => close(false)} role="presentation">
       <BackLayer onBack={() => close(false)} />
@@ -101,7 +101,7 @@ export function ConfirmHost() {
       >
         <div className="flex items-start gap-3">
           <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${info ? "bg-gold-soft text-lg" : "bg-danger/10 text-danger"}`}>
-            {info ? "📅" : <Trash2 className="h-5 w-5" />}
+            {ask.tone === "fokus" ? "🍅" : info ? "📅" : <Trash2 className="h-5 w-5" />}
           </span>
           <div>
             <p id="eclub-confirm-msg" className="font-semibold text-ink">{ask.message}</p>

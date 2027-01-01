@@ -90,5 +90,5 @@ export const FACTOR_SHORT: Record<Factor, string> = {
   C: "Teliti, analitis, berkualitas",
 };
 
-/** Label tampilan pengganti huruf D/I/S/C (nama tes disamarkan sebagai "Tes Gaya Diri"). */
+/** Label tampilan pengganti huruf D/I/S/C (nama tes disamarkan sebagai "People Style"). */
 export const FACTOR_LABEL: Record<Factor, string> = { D: "Dorong", I: "Pikat", S: "Tahan", C: "Cermat" };

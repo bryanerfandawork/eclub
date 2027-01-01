@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.105.1";
+export const APP_VERSION = "0.109.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,58 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.109.0",
+    date: "2027-01-01",
+    title: "Pomodoro layar penuh dan musik baru",
+    points: [
+      "Saat pomodoro berjalan, layar berubah jadi timer besar. Tombol Selesai bertanya dulu.",
+      "Semi fokus (Plus): Hari ini, Aktivitas, Keuangan, Kasir, dan Shift tetap bisa dibuka.",
+      "Musik baru: gamelan dan popdut, serta puluhan lagu lofi yang bisa dipilih atau diputar bergantian.",
+      "Plus: tempel link lagu atau playlist YouTube.",
+    ],
+  },
+  {
+    version: "0.108.0",
+    date: "2027-01-01",
+    title: "Pengingat lebih tepat, pujian lebih beragam",
+    points: [
+      "Mentoring dan event EClub sekarang diingatkan sekali lagi sekitar 1 jam sebelum mulai, lewat HP dan lonceng. Yang baru memesan siang hari juga kebagian.",
+      "Pengingat HP yang baru selalu berbunyi, walaupun pengingat kemarin belum dihapus dari HP. Kabar dari tugas yang berbeda tidak lagi saling menimpa.",
+      "Pilih notifikasi: mematikan Aktivitas & tim atau Acara sekarang berlaku untuk semua kabar jenis itu, termasuk rapat, tindak lanjut, titipan, dan event.",
+      "Tagihan, deposito, dan gajian tetap diingatkan walaupun pengingat malam dimatikan admin.",
+      "Pujian setelah mengisi hanya muncul kalau benar-benar tersimpan, cukup satu kotak, dan tidak dobel dengan pop-up Teman Tumbuh.",
+      "Kalimat pujian ditambah banyak dan tidak berulang berturut-turut. Sekarang juga muncul saat mencentang poin tugas, menabung untuk mimpi, membayar tagihan, menyelesaikan pengingat, dan mengisi Rapor Mingguan.",
+      "Tidak ada SQL baru.",
+    ],
+  },
+  {
+    version: "0.107.0",
+    date: "2027-01-01",
+    title: "Semua fitur saling terhubung",
+    points: [
+      "Jadwal jadi satu: event EClub yang Anda ikuti, mentoring, dan shift toko tampil di Acara, di Panduan hari, dan di kartu Hari ini. Tidak perlu ditulis lagi.",
+      "Plus: event dan mentoring ikut muncul di Google Calendar atau kalender iPhone yang sudah disambungkan.",
+      "Sekarang ngapain? ikut menunjukkan Pengingat yang jatuh tempo.",
+      "Pomodoro bisa dimulai dari daftar hari ini, langkah mimpi, atau rencana.",
+      "Rapor Mingguan menampilkan hari kebiasaan, waktu fokus, dan pelajaran yang selesai.",
+      "Pro AI: Asisten AI ikut membaca jadwal, pengingat, fokus minggu ini, waktu fokus, pesanan baru, dan stok yang menipis.",
+      "Halaman yang isinya dobel digabung. Rekap & rekomendasi kini ada di Growth Compass. Aktivitas & kebiasaan kini ada di Aktivitas dan Tantangan. Semua data tetap ada, dan link lama tetap sampai.",
+      "Tidak ada SQL baru.",
+    ],
+  },
+  {
+    version: "0.106.0",
+    date: "2027-01-01",
+    title: "EClub Growth Compass: nama baru dan kesimpulan semua tes",
+    points: [
+      "Kelima tes punya nama baru: Growth Stage (lihat tahap Anda), Talent Type (kenali bakat bawaan), People Style (cara menghadapi orang lain), Business Skills (keterampilan usaha), dan Life Balance (keseimbangan hidup). Semua hasil lama tetap tersimpan.",
+      "Penjelasannya memakai gambaran perjalanan: mimpi adalah tujuan, SEF arah dan tahapnya, usaha atau pekerjaan kendaraannya, dan tes mengenali orang di dalamnya.",
+      "Setelah kelima tes terisi, Anda mendapat satu kesimpulan. Gratis: ringkasan dan satu langkah. Plus: kesimpulan lengkap yang terhubung dengan mimpi, bisnis, keuangan, dan kegiatan.",
+      "Pro AI: arahan pribadi untuk 4 minggu dari semua catatan Anda. Hasilnya tersimpan, dan setiap langkah bisa dimasukkan ke rencana.",
+      "Menu menampilkan satu kalimat penjelasan di bawah setiap nama tes. Mencari dengan nama lama tetap bisa.",
+    ],
+  },
   {
     version: "0.105.1",
     date: "2027-01-01",

@@ -16,7 +16,7 @@ export default function RefundPage() {
             [
               "EClub Plus (langganan bulanan atau tahunan): akses fitur lanjutan di aplikasi EClub.",
               "EClub Pro AI (langganan bulanan atau tahunan): semua fitur Plus ditambah asisten AI pribadi.",
-              "Laporan lengkap Tes Gaya Diri dan kelas (course) berbayar: produk digital yang langsung bisa diakses setelah pembayaran dikonfirmasi.",
+              "Laporan lengkap People Style dan kelas (course) berbayar: produk digital yang langsung bisa diakses setelah pembayaran dikonfirmasi.",
               "Mentoring 1-on-1 dan event: layanan dengan jadwal tertentu.",
             ],
           ],
@@ -37,7 +37,7 @@ export default function RefundPage() {
           p: [
             [
               "Langganan Plus atau Pro AI yang sudah dipakai. Anda tetap bisa memakai paket Anda sampai periodenya berakhir, dan langganan tidak diperpanjang otomatis.",
-              "Laporan Gaya Diri atau kelas yang sudah dibuka, karena produk digital sudah diterima.",
+              "Laporan People Style atau kelas yang sudah dibuka, karena produk digital sudah diterima.",
               "Mentoring atau event yang tidak Anda hadiri tanpa pemberitahuan paling lambat 24 jam sebelumnya.",
             ],
           ],

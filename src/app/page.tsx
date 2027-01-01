@@ -26,6 +26,7 @@ import { WEEK_LIBUR, WEEK_TARGET } from "@/lib/consistency";
 import { DreamScene } from "@/components/dreams/scene";
 import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
 import { defaultAvatar, type AvatarConfig } from "@/lib/avatar";
+import { TEST_KEYS, TESTS } from "@/lib/siapa";
 import { parsePartners } from "@/lib/partners";
 
 /**
@@ -245,9 +246,9 @@ export default async function Home() {
     "Pengingat berulang tanpa batas: langganan, pajak, SIM, sewa. Diingatkan sejak H-30 sampai ditekan Selesai, uangnya langsung tercatat",
     "Mimpi tanpa batas, masing-masing dengan gambar atau fotonya sendiri, plus rencana harian & kebiasaan tanpa batas",
     "Atur sendiri kartu geser di Hari ini: bisnis, tagihan, stok, target, dan lainnya",
-    "Pomodoro 50/10 dengan semua musik fokus, juga untuk tim Anda saat shift, dan jam Panduan hari sesuai jadwal Anda",
+    "Pomodoro 50/10, puluhan lagu lofi, gamelan, dan popdut, link YouTube, serta semi fokus, juga untuk tim Anda saat shift, dan jam Panduan hari sesuai jadwal Anda",
     "Diingatkan di HP saat waktu luang Anda: satu langkah kecil untuk mimpi, lengkap dengan jejak 30 hari",
-    "Kenali diri sampai tuntas: analisa Jalur Rezeki, Tes Gaya Diri, dan 8 Wheel Entrepreneur, lalu semua hasilnya digabung menjadi 3 langkah berikutnya. Termasuk CV otomatis (PDF)",
+    "EClub Growth Compass lengkap: 5 tes menjadi satu kesimpulan yang terhubung dengan mimpi, bisnis, dan keuangan Anda, plus 3 langkah berikutnya. Termasuk CV otomatis (PDF)",
     "Papan pengumuman tim: info penting tampil di HP semua anggota, dan Anda tahu siapa yang belum baca",
     "Tugas belum beres? Tim melapor alasannya sekali isi (lanjut besok, tidak dikerjakan, ada kendala), Anda tinggal memutuskan",
     "Tindak lanjut di laporan tugas: banyak poin, untuk siapa saja di tim, dengan deadline dan pengingat sampai beres",
@@ -275,10 +276,10 @@ export default async function Home() {
     "Tampilan simpel, mudah untuk pemula",
     `Teman Tumbuh, misi harian, poin & lencana`,
     `Mimpi bergambar (${lim("dreams")}), bisa memakai foto sendiri`,
-    "Cek Posisi & Tahap saya: tahu sedang di tahap mana dan langkah berikutnya",
-    "3 tes mengenal diri: Cek Posisi, Jalur Rezeki, dan Roda Hidup, dijelaskan dengan bahasa yang mudah",
+    "Tahap saya: tahu sedang di tahap mana dan langkah berikutnya",
+    "3 tes EClub Growth Compass: Growth Stage (tahap Anda), Talent Type (bakat bawaan), dan Life Balance (keseimbangan hidup)",
     "Kartu geser di Hari ini: pekan ini, keuangan, ikhtiar, dan hasil tes",
-    "Sekarang ngapain? dan Panduan hari, plus Pomodoro 25/5 dengan suara hujan",
+    "Sekarang ngapain? dan Panduan hari, plus Pomodoro 25/5 layar penuh dengan beberapa lagu",
     "1 langkah kecil untuk mimpi setiap hari & tombol sisihkan uang mulai Rp1.000",
     "3 pertanyaan untuk yang belum tahu mimpinya",
     `Hari ini: ${lim("daily_action")} rencana/hari & ${lim("habits")} kebiasaan tetap`,
@@ -297,9 +298,9 @@ export default async function Home() {
   ];
 
   const FAQ = [
-    { q: "Benarkah semua ini ada dalam satu aplikasi?", a: `Benar. Mimpi, Hari ini, Teman Tumbuh, keuangan, Aktivitas & Acara, CV, Tes Gaya Diri, kelas, sampai Bisnisku (kasir, stok, produksi & HPP, etalase, gaji karyawan, laba, pajak & izin usaha) ada di satu akun EClub. Datanya saling tersambung, jadi tidak perlu mencatat dua kali.${ai ? " Asisten WhatsApp dan AI pribadi ada di paket Pro AI." : ""}` },
+    { q: "Benarkah semua ini ada dalam satu aplikasi?", a: `Benar. Mimpi, Hari ini, Teman Tumbuh, keuangan, Aktivitas & Acara, CV, EClub Growth Compass (5 tes mengenal diri), kelas, sampai Bisnisku (kasir, stok, produksi & HPP, etalase, gaji karyawan, laba, pajak & izin usaha) ada di satu akun EClub. Datanya saling tersambung, jadi tidak perlu mencatat dua kali. Contohnya, event yang Anda ikuti dan jadwal shift langsung masuk ke daftar jadwal, dan waktu fokus Anda langsung masuk ke Rapor Mingguan.${ai ? " Asisten WhatsApp dan AI pribadi ada di paket Pro AI." : ""}` },
     { q: "Fiturnya banyak. Apa tidak membingungkan?", a: "Tidak. Anda cukup membuka satu halaman, Hari ini. Cukup 4 tombol: uang, kebiasaan, syukur, dan tugas. Ketuk satu, isinya langsung muncul di tempat. Geser kartunya untuk rekap cepat: angka pekan ini, keuangan, aktivitas, sampai hasil tes Anda. Di bawahnya ada mimpi, satu hal terpenting saat ini, lalu daftar kebiasaan dan tugas hari itu. Yang seru, seperti avatar, mimpi bergambar, dan poin, ada di Taman. Teman dan tim ada di Aktivitas. Anda memilih sendiri 7 tombol fitur yang tampil di sana, dan fitur lain menunggu di Menu sampai Anda butuh. Bingung dengan satu bagian? Ketuk tanda tanya di samping judulnya, penjelasannya langsung muncul." },
-    { q: "Apakah versi gratis benar-benar bisa dipakai?", a: `Ya, gratis selamanya dan tanpa kartu kredit: Teman Tumbuh dengan misi & poin, Mimpi, Cek Posisi, Hari ini (rencana, kebiasaan, syukur), Diary rahasia berkunci PIN, catat keuangan cukup diketik seperti chat, Aktivitas sendiri, Rapor Mingguan, Kartu Member, dan kelas gratis. Anda juga bisa ${freeProjText ? `membuat ${freeProjText} dan ` : ""}ikut aktivitas & acara yang mengundang Anda. Menunya sengaja dibuat simpel. Saat upgrade, menu lengkap muncul sendiri dan data tetap aman.` },
+    { q: "Apakah versi gratis benar-benar bisa dipakai?", a: `Ya, gratis selamanya dan tanpa kartu kredit: Teman Tumbuh dengan misi & poin, Mimpi, Growth Stage, Hari ini (rencana, kebiasaan, syukur), Diary rahasia berkunci PIN, catat keuangan cukup diketik seperti chat, Aktivitas sendiri, Rapor Mingguan, Kartu Member, dan kelas gratis. Anda juga bisa ${freeProjText ? `membuat ${freeProjText} dan ` : ""}ikut aktivitas & acara yang mengundang Anda. Menunya sengaja dibuat simpel. Saat upgrade, menu lengkap muncul sendiri dan data tetap aman.` },
     ...(dayPrice ? [{ q: "Kenapa bisa semurah itu?", a: `Karena satu aplikasi menggantikan banyak langganan. Plus tahunan ${rupiah(yearly)} per tahun${dayNote}, kalau dibagi 365 hari hanya ${rupiah(dayPrice)} per hari${dayPrice < PARKIR_MOTOR ? ", lebih murah dari sekali bayar parkir motor" : ""}. Anggota tim, pasangan, dan staf yang Anda ajak cukup memakai akun gratis.` }] : []),
     { q: "Apakah EClub hanya untuk pengusaha?", a: "Tidak. EClub untuk siapa saja yang ingin bertumbuh: mahasiswa, karyawan, ibu rumah tangga, pengurus pengajian, freelancer, maupun pemilik usaha. Yang kami latih adalah pola pikir entrepreneur, dan kendaraannya bisa karier, usaha, investasi, atau gabungannya." },
     { q: "Bagaimana EClub mengingatkan pajak dan langganan?", a: `Di menu Pengingat, catat sekali: internet, listrik, BPJS, pajak kendaraan, SIM, sewa, domain, atau apa saja, lalu pilih ulangannya. Setelah beres, tekan Selesai: uangnya tercatat di Keuangan dari rekening yang Anda pilih dan jadwal berikutnya dibuat. Utang dan cicilan tetap di Tagihan & Piutang, dan otomatis terlihat di Pengingat. Gratis: 1 pengingat, diingatkan pada hari H. Plus: tanpa batas, sejak H-30, diulang sampai selesai.${ai ? " Pro AI: isi lewat kalimat atau foto, dan ikut ringkasan pagi WhatsApp." : ""}` },
@@ -307,6 +308,7 @@ export default async function Home() {
     { q: "Saya bukan pedagang. Apa gunanya target?", a: `Pilih target uang masuk per bulan, misalnya sampingan Rp1 juta untuk mimpi Anda. Setiap kali Anda mencatat uang masuk, progresnya naik sendiri dan terlihat di Hari ini. Yang berjualan bisa memakai target jual per hari, terisi dari Kasir. Setiap Minggu, EClub menunjukkan hasilnya dan Anda memilih satu fokus saja. Gratis ${lim("targets") ?? "beberapa"} target, Plus bisa beberapa sekaligus.${ai ? " Pro AI menyarankan fokusnya." : ""}` },
     { q: "Saya mengelola usaha orang lain. Apakah omzetnya dihitung sebagai uang saya?", a: "Tidak. Pilih Saya hanya mengelola di Bisnisku. Kasir, stok, dan laporannya tetap jalan, tetapi uang usahanya tidak masuk kekayaan, Peta Income, atau saran target Anda. Yang dihitung hanya gaji atau bagian yang benar-benar Anda terima. Bisnisku ada di paket Plus." },
     { q: "Sudah punya target, lalu bagaimana cara mencapainya?", a: "Di bawah target ada empat cara menjalaninya: Tantangan & Kebiasaan untuk yang dilakukan setiap hari, Aktivitas untuk pekerjaan dan tugasnya, Acara untuk yang ada tanggalnya, dan Ikhtiar Langit untuk doanya, sesuai keyakinan Anda. Semuanya tersambung ke mimpi yang sama, dan yang perlu dikerjakan tampil di Hari ini. Pilih yang cocok saja. Gratis bisa memakai tantangan, aktivitas sendiri, dan Ikhtiar Langit. Plus menambah tim, membuat acara, dan lebih banyak target." },
+    { q: "Apa itu EClub Growth Compass?", a: `Lima tes buatan EClub untuk mengenali diri dan arah Anda. Growth Stage: lihat tahap perjalanan Anda. Talent Type: kenali bakat bawaan Anda. People Style: kenali cara Anda menghadapi orang lain. Business Skills: ukur keterampilan usaha Anda. Life Balance: cek keseimbangan hidup Anda. Setelah kelimanya terisi, Anda mendapat satu kesimpulan dan langkah berikutnya. Gratis: 3 tes, ringkasan, dan satu langkah. Plus: kelima tes dan kesimpulan yang dihubungkan dengan mimpi, bisnis, dan keuangan Anda.${ai ? " Pro AI: arahan pribadi untuk 4 minggu dari semua catatan Anda." : ""} Hasilnya bahan mengenal diri, bukan kepastian.` },
     { q: "Saya sibuk sekali. Kapan sempat mengurus mimpi?", a: "Cukup sekitar 10 menit sehari. Foto mimpi Anda tampil di Hari ini, lengkap dengan satu langkah kecil dan tombol menyisihkan uang. Gambar besarnya ada di Taman. Saat bingung mulai dari mana, Sekarang ngapain? menunjukkan satu hal terpenting. Terasa berat? Kerjakan sebagian saja. Saat uang masuk dicatat, EClub juga menawarkan menyisihkan sedikit, jadi mimpi ikut maju di tengah kesibukan. Terlewat sehari tidak masalah, besok lanjut lagi. Semua ini gratis. Plus menambah pengingat di HP pada waktu luang pilihan Anda dan jejak 30 hari." },
     { q: "Saya belum tahu mimpi saya apa. Bisa mulai?", a: "Bisa. Jawab 3 pertanyaan singkat, lalu EClub menyarankan 3 mimpi yang dekat dengan keadaan Anda, termasuk mimpi kecil 30 hari untuk dicoba dulu. Langkah pertamanya sudah disiapkan dan boleh diganti kapan saja." },
     { q: "Apa beda Peta Income, Target, dan Rapor Mingguan?", a: `Ketiganya satu alur. Peta Income menunjukkan uang Anda datang dari mana dan kurang berapa untuk mimpi. Target mengubah kekurangan itu jadi angka kecil. Rapor Mingguan menunjukkan hasilnya setiap Minggu, lalu Anda memilih satu fokus yang tampil di Hari ini. Anda cukup mencatat uang sekali di Keuangan, sisanya terisi sendiri. Semuanya bisa dipakai di paket Gratis. Plus menambah perkembangan 6 bulan dan beberapa target.${ai ? " Pro AI memberi saran fokus." : ""}` },
@@ -323,7 +325,7 @@ export default async function Home() {
     { q: "Apa itu Ikhtiar Langit?", a: `Teman doa untuk usaha Anda, langsung di halaman Hari ini. Tulis mimpi punya kendaraan, misalnya, lalu EClub menunjukkan doa dan amalannya: apa, kapan, dan berapa kali, lengkap dengan sumbernya. Termasuk puasa Senin Kamis, Dhuha, dan Tahajud. Anda yang memilih mau menjalankan yang mana. Sesudah sholat, hitung Subhanallah, Alhamdulillah, dan Allahu Akbar 33x, lalu ditutup tahlil. Cukup ketuk tasbihnya, atau ucapkan dan biarkan HP yang menghitung. Kartunya berubah warna setiap selesai. Ada juga shalawat 1.000x, Nariyah, Munjiyat, dzikir pagi dan petang, serta doa harian, lengkap dengan arti, waktu membaca, jumlah, dan sumbernya. Hitungan bisa dijeda dan tetap tersimpan walau halaman ditutup. HP mengingatkan setiap waktu sholat di kota Anda. Gratis: semua teks dan saran, 3 amalan dipantau setiap hari, dzikir sesudah sholat, dan pengingat sholat. Plus: amalan tanpa batas, penghitung semua bacaan, bacaan sendiri dan pengingat tanpa batas, serta Game Doa & Afirmasi bersama avatar. Mimpi yang Anda tulis ikut menjadi afirmasi, ada kalimat khusus untuk laki-laki dan perempuan, dan jumlahnya bebas diatur.${ai ? " Pro AI: ceritakan hajat Anda, AI memilihkan amalan dari daftar yang bersumber, plus afirmasi pribadi dari mimpi dan tugas Anda." : ""}` },
     ...(quran ? [{ q: "Bisa baca Al-Qur'an di EClub? Teksnya dari mana?", a: `Bisa, 30 juz lengkap, ada di Ikhtiar Langit untuk pilihan Islam. Teks Arabnya Mushaf Standar Indonesia dari Lajnah Pentashihan Mushaf Al-Qur'an, Kementerian Agama RI, artinya Terjemahan Kementerian Agama edisi 2019, dan sumbernya tertulis di halaman baca. Halamannya sama dengan mushaf cetak 604 halaman, dengan empat tampilan: Arab saja, Arab dan arti, arti di bawah setiap kata, dan tajwid berwarna. Belum paham tajwid? Ada panduan cara membaca 9 hukum bacaan, dengan contoh ayat dan suara qari, gratis. Pilih surat, ayat, juz, atau halaman dengan sekali tekan. Mau berhenti? Ketuk ayat terakhir, tandanya terpasang, dan besok langsung lanjut dari situ, juga dari HP lain. Membuka surat lain, misalnya Yasin atau Al-Kahfi, tidak menggeser bacaan rutin Anda. Ada suara qari per ayat yang bisa diulang dan memberi waktu menirukan. Setelah sekali dibuka, teksnya bisa dibaca tanpa internet. Gratis: membaca, arti, Latin, suara, tanda berhenti, target harian, riwayat 7 hari, serta arti per kata dan tajwid berwarna di Al-Fatihah dan juz 30. Tulisannya bisa diperbesar dengan mencubit layar. Plus: arti per kata dan tajwid berwarna untuk 30 juz, rencana khatam dengan tanggal selesai, catatan di ayat, simpan ayat tanpa batas, dan semua riwayat. Catatan membaca Anda tidak terlihat orang lain.` }] : []),
     { q: "Kalau saya curhat di Diary, apakah dibaca untuk memberi saran doa?", a: "Tidak ada orang atau AI yang membacanya untuk itu. Sarannya dihitung di HP Anda dari suasana hati dan kata-kata di catatan. Yang tersimpan hanya amalan yang Anda pilih sendiri, tanpa keterangan dari Diary." },
-    { q: "Apakah notifikasinya mengganggu?", a: "Anda yang mengatur. Di Profil, Pilih notifikasi, setiap jenis bisa dinyalakan atau dimatikan sendiri: semangat pagi, pengingat malam, tantangan, tim, acara, tagihan, bisnis, promo, dan ikhtiar langit. Untuk Ikhtiar Langit, Anda ditanya dulu mau diingatkan atau tidak. Yang belum pernah mencoba hanya mendapat perkenalan singkat dua kali seminggu, dan itu pun bisa dimatikan. Gratis untuk semua akun." },
+    { q: "Apakah notifikasinya mengganggu?", a: "Anda yang mengatur. Di Profil, Pilih notifikasi, setiap jenis bisa dinyalakan atau dimatikan sendiri: semangat pagi, pengingat malam, tantangan, tim, acara, tagihan, bisnis, promo, dan ikhtiar langit. Kabar yang sama tidak dikirim dua kali. Untuk Ikhtiar Langit, Anda ditanya dulu mau diingatkan atau tidak. Yang belum pernah mencoba hanya mendapat perkenalan singkat dua kali seminggu, dan itu pun bisa dimatikan. Gratis untuk semua akun." },
     { q: "Saya bukan muslim. Apakah tetap cocok?", a: `Cocok. Di Ikhtiar Langit Anda bisa memilih Kristen, Katolik, Hindu, Buddha, Khonghucu, atau umum. Bacaan, penghitung, dan sarannya ikut menyesuaikan, dan pengingat sholat tidak muncul. EClub menanyakan pilihan Anda dulu sebelum menampilkan bacaan apa pun, jadi tidak ada isi agama lain yang muncul tiba-tiba. Contoh mimpi, tantangan, dan stiker juga ikut menyesuaikan. Semua kata di dalamnya, termasuk pengingat dan bacaan sendiri, mengikuti agama yang Anda pilih. Pilihan ini tidak terlihat oleh anggota lain maupun tim Anda, dan hanya masuk data member EClub bila Anda mengizinkan.` },
     ...(ai ? [{ q: "Apa itu EClub Pro AI?", a: `Keanggotaan ketiga yang berdiri sendiri: sudah berisi semua fitur Plus, ditambah asisten AI pribadi yang kenal mimpi, rencana, dan keuangan Anda. Cukup cerita, bicara, foto nota, atau balas WhatsApp, lalu AI menyiapkan catatannya dan Anda tinggal setuju. Pemakaiannya longgar untuk kebutuhan sehari-hari. Harganya ${rupiah(proM)}/bulan${promo ? " dengan kupon" : ""}. Setiap usulan AI baru tersimpan setelah Anda setujui.` }] : []),
     ...(promo ? [{ q: `Bagaimana cara dapat potongan ${coupon.pct}%?`, a: `Di halaman pembayaran, masukkan kode kupon dari teman Anda yang sudah member Plus. Belum punya? Pakai kode ${coupon.code}. Keduanya sama-sama memotong ${coupon.pct}% harga Plus${ai ? " maupun Pro AI" : ""}.` }] : []),
@@ -655,6 +657,7 @@ export default async function Home() {
           { t: "Tindak lanjut di laporan tugas. Tujukan ke siapa, kapan deadline-nya, muncul terus sampai beres", tier: tierOf("ws_followup") === "Plus" ? "Plus" : "Gratis + Plus" },
           { t: "Laporan PDF & PowerPoint sekali klik, terkirim otomatis", tier: tierOf("ws_report") === "Plus" ? "Plus" : "Gratis + Plus" },
           { t: "Catatan rapat yang langsung jadi tugas, acara + Google Calendar", tier: "Plus" },
+          { t: "Baru: acara, event, mentoring, dan shift di satu daftar jadwal. Tidak perlu ditulis dua kali", tier: "Gratis" },
           { t: "Baru: Linimasa ala Path. Check-in lokasi asli, sama siapa, musik, foto & capaian otomatis untuk 150 teman dekat", tier: "Gratis + Plus" },
           { t: "Anggota tim cukup akun gratis", tier: "Gratis" },
         ]}
@@ -719,7 +722,7 @@ export default async function Home() {
                   </div>
                 ))}
               </div>
-              <p className="mt-3 text-sm text-white/60">+ {PRO_PERKS.length - 6} kemampuan lain: coach bisnis, action plan rapat, bantu tulis, CV dipoles AI, dan lainnya.</p>
+              <p className="mt-3 text-sm text-white/60">+ {PRO_PERKS.length - 6} kemampuan lain: coach bisnis, arahan pribadi dari 5 tes, action plan rapat, bantu tulis, CV dipoles AI, dan lainnya.</p>
               <p className="mt-5 rounded-2xl bg-white/10 px-4 py-3 text-sm text-white/90 ring-1 ring-white/15">
                 <b className="text-gold">Sudah termasuk semua fitur Plus.</b> Mulai <b className="text-lg text-white">{rupiah(proM)}</b>/bulan{promo ? <> <s className="text-white/50">{rupiah(proListM)}</s> dengan kupon</> : ""}.
               </p>
@@ -901,14 +904,42 @@ export default async function Home() {
           </ol>
           <div className="relative mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
             <Link href="/daftar" className="btn-gold px-7 py-3.5">
-              Cek posisi SEF saya, gratis <ArrowRight className="h-4 w-4" />
+              Cek tahap saya, gratis <ArrowRight className="h-4 w-4" />
             </Link>
-            <p className="text-sm text-white/65">10 pertanyaan. Hasilnya langsung, beserta langkah dan kelas berikutnya.</p>
+            <p className="text-sm text-white/65">Growth Stage, 10 pertanyaan. Hasilnya langsung, beserta langkah dan kelas berikutnya.</p>
           </div>
         </div>
       </section>
 
       {/* 6c. Kalkulator mimpi: coba tanpa daftar */}
+      {/* 6b. EClub Growth Compass: lima tes, satu kesimpulan */}
+      <section id="growth-compass" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-16 lg:px-10 lg:pt-24">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="eyebrow">EClub Growth Compass</p>
+          <h2 className="mt-3 text-3xl leading-tight font-bold tracking-tight text-heading sm:text-4xl">Mimpi sudah ada. Apakah Anda sudah di kursi yang tepat?</h2>
+          <p className="mt-4 text-[17px] leading-relaxed text-ink">Mimpi adalah tujuan. Usaha atau pekerjaan adalah kendaraannya. Lima tes singkat ini mengenali orang di dalamnya: Anda.</p>
+        </div>
+        <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {TEST_KEYS.map((k) => (
+            <li key={k} className="card flex items-start gap-3 p-4 lg:flex-col">
+              <span className="text-3xl" aria-hidden>{TESTS[k].emoji}</span>
+              <span className="min-w-0">
+                <b className="block text-heading">{TESTS[k].name}</b>
+                <span className="block text-[15px] leading-snug text-ink">{TESTS[k].question}</span>
+                <span className="mt-1.5 block text-xs font-semibold text-brand">{TESTS[k].time} · {(k === "gaya" && lim("disc_test") === 0) || (k === "usaha" && lim("assessment_attempts") === 0) ? "Plus" : "Gratis"}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4 rounded-3xl bg-heading p-6 text-white lg:flex lg:items-center lg:gap-8 lg:p-8">
+          <div className="flex-1">
+            <p className="text-xl font-bold">Setelah kelimanya terisi, Anda mendapat satu kesimpulan.</p>
+            <p className="mt-2 text-[15px] leading-relaxed text-white/85">Mana yang dikerjakan sendiri, mana yang perlu dipelajari, mana yang sebaiknya dibantu orang lain. Plus menghubungkannya dengan mimpi, bisnis, dan keuangan Anda.{ai ? " Pro AI menyusun arahan pribadi untuk 4 minggu." : ""}</p>
+          </div>
+          <Link href="/daftar?next=/siapa-saya" className="btn-gold mt-5 w-full px-7 py-3.5 lg:mt-0 lg:w-auto">Kenali diri saya, gratis <ArrowRight className="h-4 w-4" /></Link>
+        </div>
+      </section>
+
       <section id="hitung" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-16 lg:px-10 lg:pt-24">
         <p className="text-center text-xl font-bold text-heading sm:text-2xl">Coba sekarang, tanpa daftar: mimpi Anda, berapa yang perlu disisihkan hari ini?</p>
         <div className="mt-6">

@@ -6,7 +6,7 @@ import { getWheelHistory } from "@/lib/data";
 import { WHEEL_AREAS } from "@/lib/types";
 import { WheelForm } from "./wheel-form";
 
-export const metadata = { title: "Roda Hidup" };
+export const metadata = { title: "Life Balance" };
 
 export default async function WheelPage({ searchParams }: { searchParams: Promise<{ tersimpan?: string; isi?: string }> }) {
   const [{ tersimpan, isi }, history] = await Promise.all([searchParams, getWheelHistory()]);
@@ -17,7 +17,7 @@ export default async function WheelPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <PageHeader
-        eyebrow="Roda Hidup"
+        eyebrow="Life Balance"
         title="Keseimbangan hidup Anda"
         desc="Potret singkat delapan area kehidupan. Ulangi setiap bulan untuk melihat perkembangannya."
         action={

@@ -17,21 +17,21 @@ export default async function PotensiPage() {
   const [saved, disc, ew, jalur] = await Promise.all([getIncomeProfile(), getDiscResult(), getAssessmentResults("8-wheel-entrepreneur", 1), getJalur()]);
   return (
     <>
-      <PageHeader eyebrow="Langkah 3 · Potensi Diri" title="Kenali bekal Anda" desc="Gaya diri, minat dan bakat, kekuatan dan kelemahan, serta aset yang sudah Anda punya. Semua dengan pilihan cepat, tidak perlu menulis panjang." action={<AskAi mode="coach" q="Dari gaya diri, minat, kekuatan, kelemahan, dan aset saya, apa peluang terbaik yang cocok untuk saya? Buatkan analisis SWOT singkat dan 3 langkah pertama.">Coach AI</AskAi>} />
+      <PageHeader eyebrow="Langkah 3 · Potensi Diri" title="Kenali bekal Anda" desc="People Style, minat dan bakat, kekuatan dan kelemahan, serta aset yang sudah Anda punya. Semua dengan pilihan cepat, tidak perlu menulis panjang." action={<AskAi mode="coach" q="Dari People Style, minat, kekuatan, kelemahan, dan aset saya, apa peluang terbaik yang cocok untuk saya? Buatkan analisis SWOT singkat dan 3 langkah pertama.">Coach AI</AskAi>} />
       <div id="gaya" className="grid scroll-mt-20 gap-4 md:grid-cols-2">
         <JalurSummary result={jalur?.result ?? null} className="md:col-span-2" />
         <DiscSummary result={disc?.result ?? null} />
         <Link href="/assessment/8-wheel-entrepreneur" className="card flex items-center gap-4 p-6 transition hover:border-gold">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gold-soft text-2xl">🛞</span>
           <span className="min-w-0 flex-1">
-            <span className="eyebrow block">8 Wheel Entrepreneur</span>
+            <span className="eyebrow block">Business Skills</span>
             <b className="mt-0.5 block text-heading">{ew[0] ? "Sudah diisi · lihat hasil" : "Ukur 8 roda kewirausahaan Anda"}</b>
             <span className="block text-sm text-muted">Opsional, sangat berguna bagi yang punya atau merintis usaha.</span>
           </span>
           <ArrowRight className="h-5 w-5 shrink-0 text-brand" />
         </Link>
       </div>
-      <Link href="/siapa-saya" className="btn-ghost mt-4 w-full">Arti dan hubungan semua tes <ArrowRight className="h-4 w-4" /></Link>
+      <Link href="/siapa-saya" className="btn-ghost mt-4 w-full">Growth Compass: arti dan kesimpulan semua tes <ArrowRight className="h-4 w-4" /></Link>
       <PotensiForm initial={saved ?? EMPTY_PROFILE} isNew={!saved} />
     </>
   );

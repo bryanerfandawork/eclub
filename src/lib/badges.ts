@@ -30,7 +30,7 @@ const LIST: { key: string; emoji: string; title: string; hint: string; ok: (c: B
   { key: "minggu4", emoji: "📅", title: "Sebulan konsisten", hint: "4 minggu berturut-turut 5 dari 7 hari.", ok: (c) => c.weeksConsistent >= 4 },
   { key: "level3", emoji: "🌿", title: "Pohon Muda", hint: "Capai level 3.", ok: (c) => c.level >= 3 },
   { key: "level5", emoji: "🌳", title: "Pohon Berbuah", hint: "Capai level 5.", ok: (c) => c.level >= 5 },
-  { key: "kenal", emoji: "🃏", title: "Kenal diri", hint: "Isi Cek Posisi, Roda Hidup, Tes Gaya Diri, dan 8 Wheel.", ok: (c) => c.traits >= 4 },
+  { key: "kenal", emoji: "🃏", title: "Kenal diri", hint: "Isi Growth Stage, Life Balance, People Style, dan Business Skills.", ok: (c) => c.traits >= 4 },
   { key: "mimpi", emoji: "🏆", title: "Mimpi tercapai", hint: "Tandai satu mimpi tercapai.", ok: (c) => c.dreamsAchieved >= 1 },
   { key: "gaya", emoji: "🛍️", title: "Tampil beda", hint: "Beli barang pertama di Toko Avatar.", ok: (c) => c.items >= 1 },
   { key: "tantangan7", emoji: "🎯", title: "7 hari menantang diri", hint: "Isi 7 hari dalam satu Tantangan.", ok: (c) => (c.challengeDays ?? 0) >= 7 },

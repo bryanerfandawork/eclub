@@ -1170,3 +1170,45 @@ Masalahnya: fitur Mimpi jarang dibuka karena terpisah dari kegiatan harian. Jadi
 - **Privasi:** koordinat anggota tidak pernah disimpan, hanya `place` ("Toko Pusat · 20 m") di `ws_time_logs` dan `shop_shifts`.
 - Next SQL = 183.
 - Link Google Maps (v0.105.1): link Bagikan dari HP hanya membawa kode tempat (`0x…:0x…`), tanpa titik. `findPoint` membaca titiknya dari `google.com/maps/embed?pb=!1m3!3m2!1m1!1s<kode>` (tanpa API key, bukan API resmi, jadi bisa berubah). Jangan memakai tengah peta (`APP_INITIALIZATION_STATE`, `staticmap?center`) dari halaman Google Maps: isinya bisa kota lain.
+
+## Pengingat dan pujian dirapikan (1 Jan 2027, v0.108.0, tanpa SQL)
+- **Mentoring & event, sekitar 1 jam sebelum mulai**: `src/lib/session-remind.ts`, dipanggil `/api/cron/acara` tiap 5 menit, lonceng + HP lewat `notifyMember` (sekali per sesi, `retention_log`). Dilewati bila pengingat pagi baru terkirim kurang dari 3 jam lalu, dan selama 07.00-07.10 WIB. Judul kabar biasa jangan diawali ⏰: `notif_refresh` menyalakan lagi kabar ⏰ setiap hari.
+- Cron pagi: mentoring, event, dan sesi yang belum dipakai dikirim paling dulu. Tanpa Fonnte, notifikasi HP dan loncengnya tetap jalan. `wa(keep)` = jatah WhatsApp harian yang disisakan untuk pesan di bawahnya. maxDuration pagi dan malam 300, acara 240 (harus di bawah 5 menit).
+- Cron malam tidak lagi berhenti di awal bila `push_evening` dan `push_winback` mati: deposito, tagihan, dan gajian tetap diproses.
+- `flushBizOutbox`: 25 baris per putaran, diklaim dengan `.is("sent_at", null).select()`. Jangan kirim baris yang tidak berhasil diklaim.
+- Impor kalender luar dijalankan paling akhir di `/api/cron/acara`.
+- `public/sw.js` selalu `renotify: true`. Tag bawaan `notifyTeam` = per tujuan (`tim-<url>`), bukan per aktivitas.
+- **Pujian satu pintu** di `components/toast.tsx`: `cheerToast(kind)`, `useCheer(state, kind)` untuk form useActionState, `data-cheer` untuk form server action biasa (menunggu form di-reset, jadi tidak memuji yang gagal), `?pujian=`. Pujian yang datang segera setelah toast biasa digabung menjadi satu kotak. Setelah pop-up FeedCelebrate (`eclub:cheer-clear`) pujian diam 4 detik. Jangan memanggil `toast(cheer(..), "cheer")` langsung.
+- Jenis baru: `mimpi` (menabung, langkah mimpi) dan `poin` (checklist tugas).
+- Diuji: cron pagi, malam, dan 5 menit dijalankan ke database percobaan dengan penerima push lokal (dua panggilan bersamaan tidak dobel). Belum diuji di HP asli dan WhatsApp asli.
+
+## EClub Growth Compass: nama baru 5 tes, kesimpulan, arahan Pro AI (1 Jan 2027, v0.106.0, tanpa SQL, Ridha)
+- **Nama** (disetujui Ridha 1 Jan 2027, 21.05 WIB), sumbernya `src/lib/compass.ts`:
+
+| Nama baru | Nama lama | Kunci dan alamat (TIDAK berubah) |
+|---|---|---|
+| Growth Stage | Cek Posisi | `cek-posisi`, `/posisi` |
+| Talent Type | Tes Jalur Rezeki | `jalur-rezeki`, `/jalur-rezeki` |
+| People Style | Tes Gaya Diri | `disc`, `/gaya-diri` |
+| Business Skills | 8 Wheel Entrepreneur | `8-wheel-entrepreneur` |
+| Life Balance | Roda Hidup, Wheel of Life | `wheel_assessments`, `/wheel-of-life` |
+
+- Halaman `/siapa-saya` kini berjudul **EClub Growth Compass**. Bagian HANDOFF sebelum ini masih memakai nama lama.
+- **Aturan tulisan:** setiap nama Inggris ditemani satu kalimat Indonesia (`TEST_NAME[k].tag`). Nama lama hanya boleh ada di kata kunci pencarian (`old` di menu, `kw` di guide) dan catatan versi lama. Lembar backup Excel `8 Wheel` tetap, supaya cadangan lama bisa dipulihkan.
+- **Gambaran** (milik Ridha, pengganti perumpamaan mobil): mimpi = tujuan, SEF = arah dan tahap, bisnis atau pekerjaan = kendaraan, tes = orang di dalamnya. Tempat duduk People Style (`STYLE.seat`) hanya kecenderungan.
+- **Beda tiga yang mirip:** Talent Type = bawaan, People Style = cara bergaul, Business Skills = bisa dipelajari.
+- **Kesimpulan:** `conclude()` di `lib/siapa.ts`, muncul setelah kelima tes terisi, memakai `getLife()` (mimpi utama, bisnis milik sendiri, sisa uang Peta Income, hari aktif). Aturan, bukan AI.
+- **Arahan Pro AI:** `/api/ai/arahan`, disimpan di `ai_notes` (`kind = "arahan"`, `period = "terakhir"`), memakai kuota dan kredit Coach (25). Membaca `buildUserContext`, `buildTodayContext`, dan laporan bisnis milik sendiri. Langkah minggu ke-N dijadwalkan 7 x (N-1) hari dari sekarang.
+- **Paket:** Gratis 3 tes, ringkasan, 1 langkah. Plus 5 tes, kesimpulan terhubung, 3 langkah. Pro AI arahan pribadi.
+- Teks lama yang tersimpan di database (nama fitur paket, artikel, materi kelas) diganti saat dibaca lewat `newTestNames()`.
+
+## Sambungan antar fitur (1 Jan 2027, v0.107.0, tanpa SQL, Ridha)
+- **Jadwal dari fitur lain:** `getJadwal(from, to)` (`lib/jadwal-server.ts`) membaca event yang didaftari, mentoring yang sudah pasti, dan shift. Hanya dibaca, tidak disalin ke tabel `agenda`. Dipakai di Acara, kartu Acara di `/tim`, `Dates()` di Hari ini (tanpa shift, sudah ada ShiftCard), kartu geser Acara, Panduan hari, dan konteks AI. Jadwal baru: tambah di sini, jangan di tiap halaman.
+- **Kalender langganan** (`/api/kalender`) memakai service role, jadi membaca `event_registrations` dan `mentoring_bookings` langsung. Shift tidak ikut, karena dihitung oleh RPC milik pengguna.
+- **Panduan hari:** jenis baru `pengingat` (jatuh tempo hari ini atau lewat, tidak sedang ditunda). Tidak masuk `getFeedPlan()`, jadi tidak menahan makanan Teman Tumbuh.
+- **Pomodoro:** `FocusStart` dipasang di daftar hari ini pada `/fokus`, langkah mimpi, dan menu titik tiga rencana.
+- **Rapor Mingguan:** kebiasaan dihitung per hari (gabungan `habit_logs` dan tantangan) supaya tidak dobel. Baris baru hanya tampil bila ada isinya.
+- **AI:** `buildTodayContext()` memuat jadwal 3 hari, pengingat 7 hari, fokus minggu, waktu fokus, pesanan baru, dan stok menipis.
+
+- v0.109.0: pemutar punya layar penuh/semi (`SEMI_PAGES` di lib/pomodoro.ts); daftar lagu di `TRACKS` (disintesis, indeks menentukan bunyi); YouTube lewat pemutar resmi yang harus tetap terlihat (min 200x200).
+- **Halaman digabung (disetujui Ridha 1 Jan 2027, 21.25 WIB):** `/rekap` menjadi `RekapSection` (lipatan `#rekap` di `/siapa-saya`), `/rutinitas` diarahkan ke `/tim#baru`, formulirnya di `components/rutin/forms.tsx`. Pengalihan ada di `next.config`. Isian `rutinitas` di `LATER` dipecah menjadi `work` dan `challenge`.

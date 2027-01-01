@@ -10,7 +10,7 @@ import { getChallengeLimits, getChallenges, getPastChallenges } from "@/lib/chal
 import { challengeFaith } from "@/lib/ikhtiar";
 import { getFaith } from "@/lib/ikhtiar-server";
 import { TEMPLATES, catOfDream, countedHabits, dateLong, steadyHabits } from "@/lib/challenge";
-import { AddHabit, HabitRow } from "@/app/(app)/rutinitas/client";
+import { AddHabit, HabitRow } from "@/components/rutin/forms";
 import { getHabitsToday } from "@/lib/assistant";
 import { assistantConfig } from "@/lib/assistant-config";
 import { todayJakarta } from "@/lib/format";

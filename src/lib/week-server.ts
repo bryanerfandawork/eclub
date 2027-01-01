@@ -8,7 +8,10 @@ import { getBooks, getPockets, pocketTxs } from "./finance-server";
 import { getDailyRange, getDreams } from "./data";
 import { mainDream } from "./dream-daily";
 import { getDreamFocus } from "./dream-daily-server";
+import { getChallenges } from "./challenge-server";
 import { getMe } from "./me";
+import { getPomodoros } from "./pomodoro-server";
+import { fmtDurShort } from "./worktime";
 import { buildNotes } from "./income-notes";
 import { personalIds } from "./income-notes-server";
 import { getTargetsNow } from "./target-server";
@@ -49,7 +52,7 @@ export async function getReviewData(): Promise<ReviewData> {
   if (isDemoMode || !me.user) return { ...base, prev: null, numbers: [], ideas: [], saved: null };
   const supabase = await createClient();
   const stamp = (d: string) => `${d}T00:00:00+07:00`;
-  const [reviews, ids, books, pockets, daily, team, funds, dreams, targets, chosen] = await Promise.all([
+  const [reviews, ids, books, pockets, daily, team, funds, dreams, targets, chosen, habitLogs, challenges, pomos, lessons] = await Promise.all([
     getReviews(),
     personalIds(),
     getBooks(),
@@ -60,6 +63,10 @@ export async function getReviewData(): Promise<ReviewData> {
     getDreams(),
     getTargetsNow().catch(() => []),
     getDreamFocus(),
+    supabase.from("habit_logs").select("log_date").eq("user_id", me.user.id).gte("log_date", from).lte("log_date", end).limit(1000),
+    getChallenges().catch(() => null),
+    getPomodoros({ userId: me.user.id, from, to: end }).catch(() => null),
+    supabase.from("lesson_progress").select("lesson_id", { count: "exact", head: true }).eq("user_id", me.user.id).gte("completed_at", stamp(from)).lt("completed_at", stamp(until)),
   ]);
   const mine = new Set(books.filter((b) => b.mine && b.kind === "business" && !isEntrusted(b)).map((b) => b.id));
   const shopIds = pockets.filter((p) => p.book_id && mine.has(p.book_id)).map((p) => p.id);
@@ -81,12 +88,21 @@ export async function getReviewData(): Promise<ReviewData> {
 
   const steps = plans.filter((d) => d.dream_id && d.done).length;
 
+  // Dihitung per hari, jadi kebiasaan yang berasal dari tantangan tidak terhitung dua kali.
+  const habitDays = new Set(((habitLogs.data ?? []) as { log_date: string }[]).map((h) => h.log_date));
+  for (const c of challenges?.items ?? []) for (const [d, l] of Object.entries(c.logs)) if (l.done && d >= from && d <= end) habitDays.add(d);
+  const focusSec = (pomos ?? []).reduce((n, p) => n + p.seconds, 0);
+  const learned = lessons.count ?? 0;
+
   const numbers: WeekNumber[] = [
     { emoji: "💰", label: "Uang masuk", value: rupiah(income), href: "/keuangan" },
     { emoji: "💸", label: "Uang keluar", value: rupiah(expense), href: "/keuangan" },
     ...(omzet > 0 ? [{ emoji: "🛒", label: "Masuk ke usaha", value: rupiah(omzet), href: "/keuangan?w=business" }] : []),
     { emoji: "✅", label: "Tugas selesai", value: `${done}`, href: "/today" },
     ...(steps > 0 ? [{ emoji: "👣", label: "Langkah untuk mimpi", value: `${steps}`, href: "/today#mimpi" }] : []),
+    ...(habitDays.size > 0 ? [{ emoji: "🌱", label: "Kebiasaan dijalankan", value: `${habitDays.size} hari`, href: "/tantangan" }] : []),
+    ...(focusSec >= 60 ? [{ emoji: "🍅", label: "Waktu fokus", value: fmtDurShort(focusSec), href: "/fokus" }] : []),
+    ...(learned > 0 ? [{ emoji: "🎓", label: "Pelajaran selesai", value: `${learned}`, href: "/learn" }] : []),
     { emoji: "✨", label: "Ditabung untuk mimpi", value: rupiah(saved), href: "/goals" },
   ];
 

@@ -5,8 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Lock, MessageCircleHeart, Sparkles, X } from "lucide-react";
 import { saveStory, storyContext, type StoryContext } from "@/app/actions/story";
-import { toast } from "@/components/toast";
-import { cheer } from "@/lib/praise";
+import { cheerToast, toast } from "@/components/toast";
 import { suggest } from "@/lib/status-suggest";
 import { FEELING_MOOD, HEAVY, feelingOf, matchPlans, storyReply, type Feeling } from "@/lib/story";
 
@@ -108,7 +107,7 @@ export function StoryChat({ name, first, night }: { name: string; first: string;
         return toast(r.error ?? "Gagal menyimpan.", "error");
       }
       toast(`${r.saved} isian laporan tersimpan dari ceritamu 🎉`);
-      toast(cheer("laporan", first, name), "cheer");
+      cheerToast("laporan");
     }
     setSaved(true);
     setBusy(false);

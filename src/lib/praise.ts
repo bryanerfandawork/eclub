@@ -20,6 +20,14 @@ const FOOD: Record<FoodKey, string[]> = {
     "Nyam! Tugas selesai adalah makanan favorit {nama}.",
     "Mimpimu baru saja maju satu langkah. {nama} ikut senang!",
     "Tidak perlu sempurna, yang penting selesai. Dan kamu menyelesaikannya!",
+    "Barusan kamu membuat dirimu yang besok lebih ringan. Terima kasih, {kamu}!",
+    "Yang tadi masih rencana, sekarang sudah jadi kenyataan.",
+    "Satu beban turun dari pundak. Rasakan leganya sebentar.",
+    "{nama} menghitung: satu tugas lagi tuntas. Hebat!",
+    "Hari ini kamu bergerak, bukan menunggu. Bagus sekali, {kamu}.",
+    "Selesai! Yang terasa berat ternyata bisa juga kamu lewati.",
+    "Kerja hari ini adalah hadiah untuk kamu minggu depan.",
+    "Bukan soal cepat atau lambat. Kamu menuntaskannya, itu yang dihitung.",
   ],
   kebiasaan: [
     "Kebiasaan baik tercentang! Konsisten itu kekuatan super, {kamu}.",
@@ -32,6 +40,14 @@ const FOOD: Record<FoodKey, string[]> = {
     "{nama} kagum: kamu tetap jalan walau mungkin sedang lelah.",
     "Mantap! Kebiasaan baik makin melekat setiap kali kamu mencentangnya.",
     "Hari ini kamu menang melawan rasa malas. Selamat ya, {kamu}!",
+    "Terima kasih sudah datang lagi untuk dirimu sendiri hari ini.",
+    "Satu centang, satu bukti bahwa kamu bisa dipegang janjinya.",
+    "Yang rutin memang jarang dipuji. Jadi {nama} mau memujimu sekarang!",
+    "Kebiasaan ini makin betah tinggal bersamamu, {kamu}.",
+    "Tidak perlu lama, yang penting jadi. Dan hari ini jadi!",
+    "Badan dan hatimu akan berterima kasih untuk yang barusan.",
+    "Selangkah lagi kebiasaan ini berjalan tanpa dipaksa.",
+    "Kamu memilih yang baik walau tidak ada yang melihat. Keren, {kamu}.",
   ],
   syukur: [
     "Terima kasih sudah bersyukur, {kamu}. Hati yang bersyukur selalu punya ruang untuk bahagia.",
@@ -44,6 +60,14 @@ const FOOD: Record<FoodKey, string[]> = {
     "Rasa syukur adalah bahan bakar spark-mu. Tangkimu terisi lagi!",
     "Apel syukur yang manis! {nama} kenyang dan bahagia.",
     "Orang yang pandai bersyukur jarang kehilangan semangat. Kamu salah satunya.",
+    "Hal baik yang ditulis jarang terlupa. Kamu baru menyimpannya.",
+    "Terima kasih sudah berhenti sejenak. Hatimu butuh itu, {kamu}.",
+    "{nama} ikut mensyukuri harimu. Ternyata banyak yang indah, ya.",
+    "Di tengah yang belum sempurna, kamu tetap melihat yang sudah ada.",
+    "Catatan kecil ini akan menguatkanmu di hari yang berat nanti.",
+    "Syukur yang tulus tidak pernah terlalu kecil.",
+    "Satu rasa syukur, satu alasan lagi untuk tersenyum malam ini.",
+    "Hatimu sedang dirawat dengan baik, {kamu}. Teruskan pelan-pelan.",
   ],
   uang: [
     "Keuangan hari ini sudah dilaporkan. Uang yang tercatat lebih mudah diatur!",
@@ -56,6 +80,14 @@ const FOOD: Record<FoodKey, string[]> = {
     "Laporan uang selesai. Rasanya lega, kan? {nama} juga!",
     "Sedikit repot hari ini, banyak lega di akhir bulan. Hebat, {kamu}!",
     "Keuangan yang tercatat adalah langkah pertama menuju keuangan yang sehat.",
+    "Tercatat! Sekarang tidak perlu lagi menebak uangnya ke mana.",
+    "Satu catatan lagi, satu kekhawatiran berkurang.",
+    "Kamu sedang mengurus uangmu, bukan diurus oleh uang. Hebat, {kamu}!",
+    "Angkanya sudah tersimpan rapi. Kepala jadi lebih ringan.",
+    "Jujur pada angka itu berani. {nama} salut!",
+    "Kecil atau besar, tercatat tetap lebih baik daripada terlupa.",
+    "Nanti saat menghitung tabungan mimpi, catatan ini sangat membantu.",
+    "Uang yang diperhatikan biasanya lebih betah. Mantap, {kamu}!",
   ],
 };
 
@@ -66,18 +98,34 @@ const SNACK: Record<SnackKey, string[]> = {
     "Belajar sedikit setiap hari itu investasi. Keren, {kamu}!",
     "{nama} suka sekali kalau kamu belajar hal baru.",
     "Kamu makin kenal diri dan makin berilmu. {nama} bangga!",
+    "Satu hal baru masuk ke kepalamu hari ini. Coba dipakai sekali, ya.",
+    "Waktu belajarmu tidak sia-sia, {kamu}. {nama} ikut mencatat!",
+    "Penasaran itu tanda bertumbuh. Terus gali, ya!",
+    "{nama} dapat camilan ilmu. Enak dan bergizi!",
   ],
   mimpi: [
     "Mimpimu maju satu langkah! {nama} sudah membayangkan sampai di sana.",
     "Mimpi yang dikerjakan pasti mendekat. Terus ya, {kamu}!",
     "{nama} melompat senang, peta mimpimu bergerak hari ini.",
     "Pelan tidak apa-apa, yang penting mimpinya dirawat. Hebat!",
+    "Jarak ke mimpimu baru saja berkurang, {kamu}.",
+    "Kecil hari ini, besar nanti. Mimpimu sedang dibangun.",
+    "Mimpi itu senang ditemani setiap hari. Terima kasih sudah datang.",
+    "Kamu tidak cuma membayangkan, kamu mendekatinya.",
+    "{nama} menandai kemajuanmu. Satu titik lagi di peta mimpi!",
+    "Suatu hari kamu akan ingat langkah kecil yang ini.",
+    "Mimpimu masih ada, dan kamu masih berjalan ke sana. Keren!",
+    "Sedikit yang rutin mengalahkan banyak yang sesekali. Lanjut, {kamu}!",
   ],
   cerita: [
     "Terima kasih sudah bercerita, {kamu}. {nama} senang kamu tidak memendamnya.",
     "Ceritamu tersimpan. Rasanya lebih ringan, kan?",
     "{nama} menemani ceritamu dengan teh hangat.",
     "Hari ini punya jejak karena kamu menuliskannya.",
+    "Semua rasa boleh singgah. Kamu sudah memberinya tempat.",
+    "{nama} mendengarkan sampai selesai. Cerita lagi kapan saja, ya.",
+    "Menulis itu cara lembut menyayangi diri, {kamu}.",
+    "Terima kasih sudah jujur dengan perasaanmu hari ini.",
   ],
 };
 
@@ -87,11 +135,17 @@ const PROGRESS: Record<number, string[]> = {
     "Sudah 2 dari 4! {nama} mulai berenergi, ayo sedikit lagi.",
     "Separuh jalan! Kamu sedang dalam ritme yang bagus, {kamu}.",
     "Dua laporan masuk. {nama} senyum lebar sekarang.",
+    "Setengah hari ini sudah kamu rawat. Lanjut pelan-pelan, ya.",
+    "Dua sudah, dua lagi. {nama} menunggu di meja makan!",
+    "Ritmenya dapat, {kamu}. Tinggal diteruskan.",
   ],
   3: [
     "3 dari 4! Tinggal satu lagi, {nama} sudah tidak sabar.",
     "Hampir lengkap! Kamu luar biasa konsisten hari ini, {kamu}.",
     "Tiga laporan beres. Satu lagi dan {nama} akan berpesta!",
+    "Satu langkah menuju hari yang penuh. Kamu pasti bisa, {kamu}!",
+    "Sudah 3! {nama} menyiapkan tempat untuk yang terakhir.",
+    "Sedikit sekali lagi. Hari ini hampir lengkap.",
   ],
   4: [
     "LENGKAP 4/4! {nama} kenyang dan paling bahagia hari ini. Kamu juara, {kamu}! 🎉",
@@ -99,6 +153,9 @@ const PROGRESS: Record<number, string[]> = {
     "Sempurna! Tugas, kebiasaan, syukur, dan uang, semuanya beres. {nama} menari kegirangan!",
     "4 dari 4! Orang yang menuntaskan hari seperti ini pasti sampai ke mimpinya.",
     "Hari yang lengkap! Terima kasih sudah merawat {nama}, dan dirimu sendiri.",
+    "Empat-empatnya! Malam ini kamu boleh istirahat dengan tenang, {kamu}.",
+    "Lengkap! Hari seperti ini yang pelan-pelan mengubah hidup.",
+    "{nama} kenyang, harimu utuh. Sampai ketemu besok, ya!",
   ],
 };
 
@@ -110,8 +167,9 @@ function fill(s: string, name: string, first: string) {
 }
 
 /**
- * Pilih acak dari daftar. Kalimat yang sudah muncul dalam 7 hari terakhir (disimpan di localStorage HP ini) dihindari dulu;
- * baru dipakai ulang kalau semua kalimat di daftar itu sudah muncul. Di server: acak biasa.
+ * Pilih acak dari daftar. Kalimat yang sudah muncul dalam 7 hari terakhir (disimpan di localStorage HP ini) dihindari dulu.
+ * Kalau semuanya sudah muncul, dipilih dari sepertiga yang paling lama tidak muncul, jadi tidak pernah dua kali berturut-turut.
+ * Di server: acak biasa.
  */
 export function pickFresh(list: string[]): string {
   let seen: { s: string; t: number }[] = [];
@@ -121,8 +179,10 @@ export function pickFresh(list: string[]): string {
     // Format lama: daftar teks saja.
     seen = raw.map((x) => (typeof x === "string" ? { s: x, t: now } : (x as { s: string; t: number }))).filter((x) => x && now - x.t < WEEK);
   } catch {}
-  const fresh = list.filter((s) => !seen.some((x) => x.s === s));
-  const pool = fresh.length ? fresh : list;
+  // seen berurut dari yang paling baru.
+  const ago = (s: string) => seen.findIndex((x) => x.s === s);
+  const fresh = list.filter((s) => ago(s) < 0);
+  const pool = fresh.length ? fresh : [...list].sort((a, b) => ago(b) - ago(a)).slice(0, Math.max(1, Math.ceil(list.length / 3)));
   const pick = pool[Math.floor(Math.random() * pool.length)];
   try {
     localStorage.setItem(SEEN_KEY, JSON.stringify([{ s: pick, t: now }, ...seen.filter((x) => x.s !== pick)].slice(0, 400)));
@@ -145,9 +205,26 @@ export function feedPraise(food: FoodKey | SnackKey, fed: number, name: string, 
  *  - redirect server dengan ?pujian=kind,
  *  - langsung di kode (pesan sukses, notifikasi).
  */
-export type CheerKind = "rencana" | "kebiasaan" | "syukur" | "uang" | "tugas" | "tugas_acc" | "acc" | "acc_ok" | "acc_balik" | "kelas" | "laporan" | "umum";
+export type CheerKind = "rencana" | "kebiasaan" | "syukur" | "uang" | "tugas" | "tugas_acc" | "acc" | "acc_ok" | "acc_balik" | "kelas" | "laporan" | "mimpi" | "poin" | "umum";
 
 const CHEER: Record<Exclude<CheerKind, FoodKey>, string[]> = {
+  /** Langkah atau tabungan mimpi: kalimatnya sama dengan camilan mimpi. */
+  mimpi: SNACK.mimpi,
+  /** Satu poin checklist tim: singkat, karena bisa beberapa kali berturut-turut. */
+  poin: [
+    "Satu poin beres!",
+    "Tercentang. Lanjut ke berikutnya, ya.",
+    "Mantap, daftarnya makin pendek.",
+    "Satu lagi selesai. Terus, kamu sudah di ritmenya.",
+    "Sip! Sedikit lagi tuntas.",
+    "Rapi. Satu per satu beres juga.",
+    "Bagus! Tim bisa melihat kemajuanmu.",
+    "Poin ini aman. Ambil napas, lalu lanjut.",
+    "Berkurang satu. Terasa lebih ringan, kan?",
+    "Oke, yang ini sudah. Kamu teliti sekali.",
+    "Satu centang, satu langkah maju.",
+    "Beres! Tinggal yang lain menyusul.",
+  ],
   tugas: [
     "Pekerjaan tuntas! Tim beruntung punya kamu.",
     "Satu tugas selesai. Rasanya lega, kan? Kamu pantas bangga.",
@@ -161,6 +238,12 @@ const CHEER: Record<Exclude<CheerKind, FoodKey>, string[]> = {
     "Rapi dan tuntas. Atasan dan tim pasti senang melihatnya.",
     "Kamu baru saja menepati janji ke tim. Itu nilai yang mahal.",
     "Kerja tuntas, hati tenang. Terima kasih sudah berjuang!",
+    "Satu nama dicoret dari daftar. Nikmati dulu rasanya.",
+    "Orang lain bisa melanjutkan karena bagianmu sudah beres.",
+    "Hasilnya ada, usahanya terlihat. Keren!",
+    "Tim bisa bernapas lega berkat kamu.",
+    "Tadi ditunggu, sekarang sudah jadi. Mantap!",
+    "Kamu menutup pekerjaan ini dengan baik. Istirahat sebentar, ya.",
   ],
   tugas_acc: [
     "Terkirim! Semoga cepat di-ACC. Kamu sudah memberi yang terbaik.",
@@ -169,6 +252,10 @@ const CHEER: Record<Exclude<CheerKind, FoodKey>, string[]> = {
     "Satu langkah lagi menuju selesai. Kamu hebat sudah sampai sini.",
     "Kiriman rapi! Tinggal tunggu ACC sambil tarik napas lega.",
     "Laporan kerja terkirim. Terima kasih sudah bertanggung jawab.",
+    "Bagianmu sudah selesai. Sekarang giliran atasan memeriksa.",
+    "Kamu sudah mengantarkannya dengan baik. Tinggal menunggu kabar.",
+    "Terkirim rapi. Sambil menunggu, minum dulu, ya.",
+    "Usahamu sudah sampai. Semoga kabar baik segera datang.",
   ],
   acc: [
     "Terima kasih sudah memberi kepastian ke tim. Pemimpin yang responsif itu langka.",
@@ -177,6 +264,12 @@ const CHEER: Record<Exclude<CheerKind, FoodKey>, string[]> = {
     "Keputusan sudah diberikan. Tim bisa melangkah lagi berkat kamu.",
     "Atasan yang memberi kabar cepat adalah hadiah buat tim. Itu kamu!",
     "Terima kasih sudah meluangkan waktu memeriksa hasil kerja tim.",
+    "Satu keputusanmu membuka jalan untuk pekerjaan berikutnya.",
+    "Tim tidak perlu menunggu lama lagi. Terima kasih!",
+    "Diperiksa dengan teliti, diputuskan dengan jelas. Mantap.",
+    "Perhatian kecil darimu besar artinya untuk tim.",
+    "Pekerjaan tim kembali lancar. Kerja bagus!",
+    "Satu antrean berkurang. Terima kasih sudah sigap.",
   ],
   acc_ok: [
     "Kerja kerasmu diakui. Selamat, kamu luar biasa!",
@@ -185,6 +278,12 @@ const CHEER: Record<Exclude<CheerKind, FoodKey>, string[]> = {
     "Tuntas resmi. Terima kasih sudah memberi yang terbaik.",
     "Disetujui! Ini buah ketelitianmu. Mantap!",
     "Kerja bagus diakui. Semoga jadi penyemangat untuk tugas berikutnya.",
+    "Lolos pemeriksaan! Usahamu terbayar.",
+    "Sudah sah selesai. Kamu boleh tersenyum lebar.",
+    "Atasanmu puas dengan hasilnya. Pertahankan, ya!",
+    "Kabar baik untuk kerja baik. Selamat!",
+    "Disetujui tanpa ragu. Hebat!",
+    "Satu lagi hasil yang bisa kamu banggakan.",
   ],
   acc_balik: [
     "Tidak apa-apa, perbaikan itu bagian dari bertumbuh. Kamu pasti bisa.",
@@ -192,6 +291,9 @@ const CHEER: Record<Exclude<CheerKind, FoodKey>, string[]> = {
     "Semangat, ya. Yang dikembalikan bukan kamu, cuma bagian kecil pekerjaanmu.",
     "Pelan-pelan diperbaiki. Atasanmu percaya kamu bisa lebih baik lagi.",
     "Catatan perbaikan = kesempatan bersinar. Ayo, sedikit lagi!",
+    "Tinggal dirapikan sedikit. Kamu sudah mengerjakan bagian terberatnya.",
+    "Tenang, ini biasa. Perbaiki satu per satu, ya.",
+    "Sebentar lagi beres. Terima kasih sudah sabar.",
   ],
   kelas: [
     "Satu pelajaran selesai! Ilmu yang dipraktikkan akan mengubah hidupmu.",
@@ -202,6 +304,10 @@ const CHEER: Record<Exclude<CheerKind, FoodKey>, string[]> = {
     "Belajar di tengah kesibukan itu tidak mudah. Kamu tetap melakukannya. Keren!",
     "Satu langkah lebih pintar dari kemarin. Bangga sama kamu!",
     "Ilmu baru tersimpan. Semoga jadi jalan menuju mimpimu.",
+    "Satu pelajaran lagi jadi milikmu. Tidak ada yang bisa mengambilnya.",
+    "Kamu meluangkan waktu untuk tumbuh. Itu keputusan yang bagus.",
+    "Selesai! Ceritakan satu hal yang kamu pelajari ke orang terdekat.",
+    "Bekalmu bertambah. Jalan ke depan jadi lebih terang.",
   ],
   laporan: [
     "Laporan hari ini masuk. Terima kasih sudah jujur pada dirimu sendiri.",
@@ -212,6 +318,12 @@ const CHEER: Record<Exclude<CheerKind, FoodKey>, string[]> = {
     "Terima kasih sudah mengisi. Konsisten seperti ini yang membawa ke mimpi.",
     "Isian tersimpan. Kamu peduli pada perjalananmu, dan itu indah.",
     "Catatan hari ini lengkap bertambah. Bangga sama ketekunanmu!",
+    "Harimu sudah punya cerita. Terima kasih sudah menuliskannya.",
+    "Sebentar saja, tapi sangat berarti untuk ke depan.",
+    "Sudah masuk semua. Kamu boleh tenang sekarang.",
+    "Yang tercatat bisa diperbaiki, yang diingat-ingat sering hilang. Bagus!",
+    "Kamu baru saja merapikan satu hari. Hebat!",
+    "Rapi! Dari sini langkah berikutnya lebih mudah dipilih.",
   ],
   umum: [
     "Tersimpan! Kamu selangkah lebih rapi hari ini.",
@@ -220,6 +332,14 @@ const CHEER: Record<Exclude<CheerKind, FoodKey>, string[]> = {
     "Sip! Hal kecil yang dikerjakan konsisten jadi hasil besar.",
     "Sudah tercatat. Terima kasih sudah teliti.",
     "Keren! Kamu benar-benar serius dengan perjalananmu.",
+    "Selesai. Satu urusan tidak perlu dipikirkan lagi.",
+    "Lega, ya? Yang ini sudah aman.",
+    "Kamu ingat dan kamu kerjakan. Mantap!",
+    "Urusan kecil yang cepat dibereskan tidak sempat jadi besar.",
+    "Satu lagi beres. Terima kasih sudah telaten.",
+    "Rapi! Tinggal lanjut ke hal yang kamu suka.",
+    "Sudah ditangani. Kepala jadi lebih lapang.",
+    "Bagus! Kamu tidak menundanya.",
   ],
 };
 

@@ -101,14 +101,14 @@ export const bullets = (d: string | null) =>
     .map((l) => l.replace(/^[-•*\s]+/, "").trim())
     .filter(Boolean);
 
-/** Soft skill dari Gaya Diri (faktor dominan). */
+/** Soft skill dari People Style (faktor dominan). */
 export const DISC_SKILLS: Record<"D" | "I" | "S" | "C", string[]> = {
   D: ["Kepemimpinan", "Pengambilan keputusan", "Orientasi hasil", "Negosiasi", "Pemecahan masalah"],
   I: ["Komunikasi", "Presentasi", "Membangun jejaring", "Persuasi & penjualan", "Kerja sama tim"],
   S: ["Kerja sama tim", "Pelayanan pelanggan", "Konsistensi & ketekunan", "Mendengarkan aktif", "Mendampingi orang lain"],
   C: ["Analisis data", "Ketelitian", "Perencanaan", "Kontrol kualitas", "Penyusunan SOP"],
 };
-/** Keahlian dari dimensi 8 Wheel Entrepreneur yang tinggi. */
+/** Keahlian dari dimensi Business Skills yang tinggi. */
 export const WHEEL_SKILLS: Record<string, string> = {
   visi: "Perencanaan strategis",
   mindset: "Belajar cepat",

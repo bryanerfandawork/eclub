@@ -18,7 +18,7 @@ const DEMO_OPTIONS: BlastOptions = {
     { key: "__pending_order", label: "Punya pesanan belum dibayar", users: 0 },
   ],
   tests: [
-    { key: "cek-posisi", label: "Cek Posisi", users: 20 },
+    { key: "cek-posisi", label: "Growth Stage", users: 20 },
     { key: "disc", label: "Tes DISC", users: 11 },
   ],
   courses: [{ id: "demo", title: "Personal Mapping: Kenali Diri" }],

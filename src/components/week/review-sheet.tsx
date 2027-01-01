@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { BackLayer } from "@/lib/back-layer";
-import { toast } from "@/components/toast";
+import { cheerToast, toast } from "@/components/toast";
 import type { ReviewData } from "@/lib/week";
 import { dowOf } from "@/lib/week";
 import { ReviewForm } from "./review-form";
@@ -49,7 +49,7 @@ export function ReviewSheet({ d }: { d: ReviewData }) {
               </div>
               <button type="button" data-no-busy onClick={close} aria-label="Tutup" className="grid h-9 w-9 place-items-center rounded-full bg-paper text-muted"><X className="h-4 w-4" /></button>
             </div>
-            <ReviewForm d={d} onSaved={() => { close(); toast("Fokus tersimpan ✓"); }} />
+            <ReviewForm d={d} onSaved={() => { close(); toast("Fokus tersimpan ✓"); cheerToast("laporan"); }} />
           </div>
         </div>
       )}

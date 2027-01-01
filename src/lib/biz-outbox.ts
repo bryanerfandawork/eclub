@@ -13,12 +13,30 @@ const SITE = () => process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.eclub.co.id"
  * WhatsApp hanya ke yang mengizinkan (wa_opt_in), email tidak ke yang berhenti berlangganan (email_opt_out).
  * Dipanggil tiap 5 menit (/api/cron/acara). Diam bila tabel belum ada.
  */
-export async function flushBizOutbox(admin: SupabaseClient): Promise<number> {
-  const { data, error } = await admin.from("biz_outbox").select("id, user_id, title, body, url, channels").is("sent_at", null).order("created_at").limit(200);
-  if (error || !data?.length) return 0;
-  const rows = data as { id: string; user_id: string; title: string; body: string | null; url: string | null; channels: string[] }[];
-  // Tandai dulu supaya tidak terkirim dua kali bila jadwal berikutnya jalan bersamaan.
-  await admin.from("biz_outbox").update({ sent_at: new Date().toISOString() }).in("id", rows.map((r) => r.id));
+export async function flushBizOutbox(admin: SupabaseClient, budgetMs = 60_000): Promise<number> {
+  const until = Date.now() + budgetMs;
+  let sent = 0;
+  // Diambil sedikit demi sedikit: kalau waktunya habis di tengah jalan, sisanya dikirim putaran berikutnya, tidak hilang.
+  while (Date.now() < until) {
+    const n = await flushPart(admin);
+    if (n === null) break;
+    sent += n;
+  }
+  return sent;
+}
+
+const PART = 25;
+type OutRow = { id: string; user_id: string; title: string; body: string | null; url: string | null; channels: string[] };
+
+/** null = antrean kosong. */
+async function flushPart(admin: SupabaseClient): Promise<number | null> {
+  const { data: next, error } = await admin.from("biz_outbox").select("id").is("sent_at", null).order("created_at").limit(PART);
+  if (error || !next?.length) return null;
+  // Ditandai dulu, dan yang dikirim hanya yang berhasil ditandai di sini: dua jadwal yang bersamaan tidak mengirim dobel.
+  const { data: mine, error: claimError } = await admin.from("biz_outbox").update({ sent_at: new Date().toISOString() }).in("id", next.map((r) => r.id)).is("sent_at", null).select("id, user_id, title, body, url, channels, created_at");
+  if (claimError) return null;
+  const rows = ((mine ?? []) as (OutRow & { created_at: string })[]).sort((x, y) => x.created_at.localeCompare(y.created_at));
+  if (!rows.length) return 0;
   const users = [...new Set(rows.map((r) => r.user_id))];
   const wantWa = waConfigured() && rows.some((r) => r.channels.includes("wa"));
   const wantMail = emailConfigured() && rows.some((r) => r.channels.includes("email"));

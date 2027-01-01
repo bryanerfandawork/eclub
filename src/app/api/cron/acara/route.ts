@@ -9,10 +9,12 @@ import { sendDreamReminders } from "@/lib/dream-remind";
 import { sendIkhtiarReminders } from "@/lib/ikhtiar-remind";
 import { flushBizOutbox } from "@/lib/biz-outbox";
 import { sendReminders } from "@/lib/reminder-send";
+import { sendSessionReminders } from "@/lib/session-remind";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+// Di bawah 5 menit, supaya dua putaran tidak bertumpuk.
+export const maxDuration = 240;
 
 const MIN = 60_000;
 
@@ -29,7 +31,8 @@ function leftText(ms: number) {
  * Dipanggil tiap 5 menit oleh jadwal di database (SQL 042, pg_cron) — boleh juga dengan CRON_SECRET.
  * 1. Kirim pengingat acara (push) ke pembuat + tamu yang tidak menolak. Tiap pengingat hanya sekali.
  *    Bila beberapa pengingat sudah lewat bersamaan (mis. acara baru dibuat), yang dikirim cukup satu.
- * 2. Ambil ulang Google Calendar (alamat iCal) member Plus, tiap orang paling sering sekali per jam.
+ * 2. Semua pengingat lain yang jamnya harus pas (tantangan, mimpi, ikhtiar, mentoring, event, shift, pengingat, Bisnisku).
+ * 3. Ambil ulang Google Calendar (alamat iCal) member Plus, tiap orang paling sering sekali per jam.
  */
 export async function GET(request: Request) {
   const admin = createAdminClient();
@@ -65,6 +68,14 @@ export async function GET(request: Request) {
     console.error("pengingat ikhtiar", e);
   }
 
+  // Mentoring dan event EClub yang mulai sekitar 1 jam lagi.
+  let sessions = 0;
+  try {
+    sessions = await sendSessionReminders(admin);
+  } catch (e) {
+    console.error("pengingat sesi", e);
+  }
+
   // Acara yang mulai antara 20 menit lalu s.d. 8 hari lagi (pengingat terjauh = 1 minggu; acara sepanjang hari +7 jam).
   const { data: rows, error } = await admin
     .from("agenda")
@@ -72,7 +83,8 @@ export async function GET(request: Request) {
     .gte("starts_at", new Date(now - 20 * MIN - 7 * 3600_000).toISOString())
     .lte("starts_at", new Date(now + 8 * 86_400_000).toISOString())
     .limit(3000);
-  if (error) return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
+  // Gagal membaca acara tidak boleh menghentikan pengingat lain di bawah.
+  if (error) console.error("pengingat acara", error.message);
 
   type R = Pick<Agenda, "id" | "owner_id" | "title" | "location" | "starts_at" | "ends_at" | "all_day" | "remind">;
   const due: { a: R; m: number }[] = [];
@@ -120,30 +132,6 @@ export async function GET(request: Request) {
     }
   }
 
-  // Impor kalender (Plus/staf), maks. 10 orang per panggilan, tiap orang paling sering 1 jam sekali.
-  let synced = 0;
-  const { data: links } = await admin
-    .from("calendar_links")
-    .select("user_id, import_url, last_import_at")
-    .not("import_url", "is", null)
-    .or(`last_import_at.is.null,last_import_at.lt.${new Date(now - 60 * MIN).toISOString()}`)
-    .order("last_import_at", { ascending: true, nullsFirst: true })
-    .limit(10);
-  if (links?.length) {
-    const { data: profs } = await admin.from("profiles").select("id, plan, plan_expires_at, role").in("id", links.map((l) => l.user_id));
-    const { data: feat } = await admin.from("plan_features").select("free_limit").eq("key", "calendar_sync").maybeSingle();
-    const freeOk = (feat?.free_limit ?? 0) !== 0;
-    for (const l of links as { user_id: string; import_url: string }[]) {
-      const p = (profs ?? []).find((x) => x.id === l.user_id);
-      const plus = (p?.plan === "plus" && (!p.plan_expires_at || Date.parse(p.plan_expires_at) > now)) || p?.role === "admin" || p?.role === "super_admin";
-      if (!plus && !freeOk) {
-        await admin.from("calendar_links").update({ last_import_at: new Date().toISOString(), last_error: "Paket Plus berakhir: impor kalender berhenti sementara." }).eq("user_id", l.user_id);
-        continue;
-      }
-      if (Date.now() - now > 40_000) break;
-      if ((await syncCalendar(admin, l.user_id, l.import_url)).ok) synced++;
-    }
-  }
   // Timer kerja lupa dimatikan (SQL 097): ingatkan yang mengerjakan lewat lonceng + HP.
   let timers = 0;
   try {
@@ -197,5 +185,31 @@ export async function GET(request: Request) {
   } catch (e) {
     console.error("biz outbox", e);
   }
-  return NextResponse.json({ ok: true, due: due.length, pushed, synced, briefs, timers, biz, shifts, challenges, mimpi, ikhtiar, reminders });
+  // Paling akhir, karena menunggu server kalender luar: pengingat di atas tidak ikut tertahan.
+  // Impor kalender (Plus/staf), maks. 10 orang per panggilan, tiap orang paling sering 1 jam sekali.
+  let synced = 0;
+  const calStart = Date.now();
+  const { data: links } = await admin
+    .from("calendar_links")
+    .select("user_id, import_url, last_import_at")
+    .not("import_url", "is", null)
+    .or(`last_import_at.is.null,last_import_at.lt.${new Date(now - 60 * MIN).toISOString()}`)
+    .order("last_import_at", { ascending: true, nullsFirst: true })
+    .limit(10);
+  if (links?.length) {
+    const { data: profs } = await admin.from("profiles").select("id, plan, plan_expires_at, role").in("id", links.map((l) => l.user_id));
+    const { data: feat } = await admin.from("plan_features").select("free_limit").eq("key", "calendar_sync").maybeSingle();
+    const freeOk = (feat?.free_limit ?? 0) !== 0;
+    for (const l of links as { user_id: string; import_url: string }[]) {
+      const p = (profs ?? []).find((x) => x.id === l.user_id);
+      const plus = (p?.plan === "plus" && (!p.plan_expires_at || Date.parse(p.plan_expires_at) > now)) || p?.role === "admin" || p?.role === "super_admin";
+      if (!plus && !freeOk) {
+        await admin.from("calendar_links").update({ last_import_at: new Date().toISOString(), last_error: "Paket Plus berakhir: impor kalender berhenti sementara." }).eq("user_id", l.user_id);
+        continue;
+      }
+      if (Date.now() - calStart > 40_000) break;
+      if ((await syncCalendar(admin, l.user_id, l.import_url)).ok) synced++;
+    }
+  }
+  return NextResponse.json({ ok: true, due: due.length, pushed, synced, briefs, timers, biz, shifts, challenges, mimpi, ikhtiar, reminders, sessions });
 }

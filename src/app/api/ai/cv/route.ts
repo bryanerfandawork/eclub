@@ -26,7 +26,7 @@ const RULES = `Anda membantu menyusun CV berbahasa Indonesia yang memenuhi stand
 - Kalimat aktif diawali kata kerja (Memimpin, Menyusun, Meningkatkan, Mengelola, Menyelesaikan).
 - Pakai angka nyata dari data bila ada. JANGAN mengarang angka, nama perusahaan, gelar, atau capaian yang tidak ada di data.
 - Tanpa kata "saya", tanpa emoji, tanpa format markdown.
-- Jangan pernah menyebut istilah DISC; gunakan nama Gaya Diri (Daya Dorong, Daya Pikat, Daya Tahan, Daya Cermat) bila perlu.`;
+- Jangan pernah menyebut istilah DISC; gunakan nama People Style (Daya Dorong, Daya Pikat, Daya Tahan, Daya Cermat) bila perlu.`;
 
 function cvText(name: string, p: CvProfile | null, entries: CvEntry[]) {
   const lines = [`Nama: ${name || "-"}`, `Judul profesi: ${p?.headline || "-"}`, `Ringkasan: ${p?.summary || "-"}`, `Keahlian: ${(p?.skills ?? []).join(", ") || "-"}`];
@@ -76,7 +76,7 @@ Tulis 2-5 poin (masing-masing maks 160 karakter), fokus pada dampak dan capaian.
   } else {
     ask = `Isi CV saat ini:\n${cvText(name, p, entries)}\n\nBuat analisis CV yang jujur dan membangun:
 - kekuatan: 3-4 kelebihan yang terbukti dari data (sebut buktinya).
-- kembangkan: 2-3 kekurangan/area yang perlu dikembangkan, dengan saran singkat cara mengembangkannya (boleh menyarankan fitur EClub seperti kelas SEF, Aktivitas, atau Tes Gaya Diri).
+- kembangkan: 2-3 kekurangan/area yang perlu dikembangkan, dengan saran singkat cara mengembangkannya (boleh menyarankan fitur EClub seperti kelas SEF, Aktivitas, atau People Style).
 - saran_cv: 3-4 perbaikan konkret untuk CV ini supaya lolos seleksi perusahaan.
 - posisi_cocok: 3-5 posisi kerja atau jalur usaha yang cocok.`;
   }

@@ -1,7 +1,7 @@
 /**
  * Peta Income: active income -> massive income -> passive income, dipetakan ke SEF.
  * Survive & Sustain = active income, Sustain & Scale Up = massive income, Spread Up = passive income.
- * Rekomendasi masih berbasis aturan (Gaya Diri/DISC + minat/bakat + posisi). Draf EClub, bisa disempurnakan / diganti AI nanti.
+ * Rekomendasi masih berbasis aturan (People Style/DISC + minat/bakat + posisi). Draf EClub, bisa disempurnakan / diganti AI nanti.
  */
 import type { Factor } from "./disc/score";
 import { JALUR, type PathKey } from "./jalur/data";
@@ -246,11 +246,11 @@ export function recommend(p: IncomeProfile, disc: { primary: Factor; secondary?:
       score += 2;
       reasons.push(`sesuai gaya ${DISC_NAME[disc.primary]} Anda`);
     } else if (disc?.secondary && idea.disc.includes(disc.secondary)) score += 1;
-    // Tes Jalur Rezeki: jalur utama lebih berat daripada jalur pendamping.
+    // Talent Type: jalur utama lebih berat daripada jalur pendamping.
     const path = jalur.slice(0, 2).findIndex((k) => JALUR[k].ideas.includes(idea.id));
     if (path >= 0) {
       score += path === 0 ? 2 : 1;
-      reasons.push(`searah dengan jalur ${JALUR[jalur[path]].name} Anda`);
+      reasons.push(`searah dengan bakat ${JALUR[jalur[path]].name} Anda`);
     }
     const matched = new Set<string>();
     for (const t of idea.tags) for (const l of tags.get(t) ?? []) matched.add(l);

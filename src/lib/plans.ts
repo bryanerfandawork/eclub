@@ -4,6 +4,7 @@ import { cache } from "react";
 import { isDemoMode } from "./supabase/config";
 import { createPublicClient } from "./supabase/public";
 import { createClient } from "./supabase/server";
+import { newTestNames } from "./compass";
 
 export type PlanFeature = {
   key: string;
@@ -54,12 +55,12 @@ export const DEFAULT_FEATURES: PlanFeature[] = [
   { key: "daily_action", label: "Rencana aksi harian", description: "Jumlah rencana aksi baru per hari (kebiasaan tidak dihitung)", free_limit: 3, plus_limit: null, unit: "rencana/hari", enforced: true, sort: 20 },
   { key: "habits", label: "Kebiasaan tetap", description: "Jumlah kebiasaan tetap yang dipantau (tantangan yang berjalan tidak dihitung)", free_limit: 2, plus_limit: null, unit: "kebiasaan", enforced: true, sort: 25 },
   { key: "my_life", label: "My Life", description: "Definisi sukses, nilai, visi, dan dokumen hidup", free_limit: null, plus_limit: null, unit: null, enforced: true, sort: 30 },
-  { key: "disc_test", label: "Tes Gaya Diri", description: "Tes gaya perilaku: grafik diri alami & di lingkungan, kekuatan, dan cara berkomunikasi", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 44 },
-  { key: "disc_report", label: "Laporan lengkap Gaya Diri", description: "Interpretasi mendalam, rekomendasi karier & bisnis", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 45 },
-  { key: "jalur_test", label: "Tes Jalur Rezeki", description: "Temukan pekerjaan yang paling menghidupkan Anda dari delapan jalur, lengkap dengan grafik jaring laba-laba. Gratis: sekali dalam 3 bulan. Plus: ulangi kapan saja.", free_limit: 1, plus_limit: null, pro_limit: null, unit: "kali / 3 bulan", enforced: true, sort: 46 },
-  { key: "jalur_report", label: "Analisa lengkap Jalur Rezeki", description: "Gabungan dua jalur teratas, pekerjaan yang belum mendapat tempat dan yang menguras tenaga, jebakan uang, ide penghasilan, rekan pelengkap, rencana 4 minggu, dan simpan PDF. Pro AI: dibahas dengan Coach AI.", free_limit: 0, plus_limit: null, pro_limit: null, unit: null, enforced: true, sort: 47 },
-  { key: "assessment_attempts", label: "8 Wheel Entrepreneur", description: "Jumlah tes dalam 3 bulan", free_limit: 0, plus_limit: null, unit: "kali / 3 bulan", enforced: true, sort: 50 },
-  { key: "ai_messages", label: "Teman Cerita AI", description: "Curhat & diskusi dengan AI yang sudah kenal mimpi, kondisi, dan gaya diri Anda. Analisis keuangan & simulasi mimpi juga lewat sini.", free_limit: 0, plus_limit: 0, pro_limit: 50, unit: "pesan/hari", enforced: true, sort: 60 },
+  { key: "disc_test", label: "People Style", description: "Tes gaya perilaku: grafik diri alami & di lingkungan, kekuatan, dan cara berkomunikasi", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 44 },
+  { key: "disc_report", label: "Laporan lengkap People Style", description: "Interpretasi mendalam, rekomendasi karier & bisnis", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 45 },
+  { key: "jalur_test", label: "Talent Type", description: "Temukan pekerjaan yang paling menghidupkan Anda dari delapan tipe, lengkap dengan grafik jaring laba-laba. Gratis: sekali dalam 3 bulan. Plus: ulangi kapan saja.", free_limit: 1, plus_limit: null, pro_limit: null, unit: "kali / 3 bulan", enforced: true, sort: 46 },
+  { key: "jalur_report", label: "Analisa lengkap Talent Type", description: "Gabungan dua tipe teratas, pekerjaan yang belum mendapat tempat dan yang menguras tenaga, jebakan uang, ide penghasilan, rekan pelengkap, rencana 4 minggu, dan simpan PDF. Pro AI: dibahas dengan Coach AI.", free_limit: 0, plus_limit: null, pro_limit: null, unit: null, enforced: true, sort: 47 },
+  { key: "assessment_attempts", label: "Business Skills", description: "Jumlah tes dalam 3 bulan", free_limit: 0, plus_limit: null, unit: "kali / 3 bulan", enforced: true, sort: 50 },
+  { key: "ai_messages", label: "Teman Cerita AI", description: "Curhat & diskusi dengan AI yang sudah kenal mimpi, kondisi, dan People Style Anda. Analisis keuangan & simulasi mimpi juga lewat sini.", free_limit: 0, plus_limit: 0, pro_limit: 50, unit: "pesan/hari", enforced: true, sort: 60 },
   { key: "ai_journal", label: "Jurnal jadi sistem & Bantu tulis", description: "Tulis seperti diary, AI menyusun rencana, kebiasaan, catatan uang, dan syukur untuk Anda setujui. Termasuk bantu tulis caption & pesan.", free_limit: 0, plus_limit: 0, pro_limit: 30, unit: "kali/hari", enforced: true, sort: 61 },
   { key: "ai_receipt", label: "Foto nota", description: "Foto nota/struk: semua barang terinci (nama, jumlah, harga), lalu simpan sekaligus.", free_limit: 0, plus_limit: 0, pro_limit: 15, unit: "foto/hari", enforced: true, sort: 62 },
   { key: "ai_voice", label: "Pesan suara", description: "Cukup bicara, AI yang mencatat.", free_limit: 0, plus_limit: 0, pro_limit: null, unit: null, enforced: true, sort: 63 },
@@ -79,7 +80,7 @@ export const DEFAULT_FEATURES: PlanFeature[] = [
   { key: "fin_debts", label: "Tagihan & piutang", description: "Catat cicilan, pinjaman, kartu kredit/paylater, dan uang yang Anda pinjamkan, lengkap dengan pengingat jatuh tempo.", free_limit: 2, plus_limit: null, unit: "catatan", enforced: true, sort: 35 },
   { key: "fin_fund", label: "Kas bersama / titipan", description: "Buku kas kantor, RT, arisan, iuran, atau infaq jamaah yang bisa dikelola bersama pengurus lain.", free_limit: 0, plus_limit: null, unit: "buku", enforced: true, sort: 33 },
   { key: "fin_smart", label: "Foto nota & AI catat pintar", description: "Foto nota/struk langsung terinci per barang, dan AI membaca kalimat yang rumit. Ketik transaksi biasa (bisa banyak sekaligus) gratis untuk semua.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 33 },
-  { key: "income_reco", label: "Rekomendasi Peta Income", description: "Peta Income dari catatan Keuangan gratis untuk bulan ini. Plus: perkembangan 6 bulan dan ide active, massive, dan passive income yang cocok dengan Gaya Diri, minat, dan mimpi Anda.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 37 },
+  { key: "income_reco", label: "Rekomendasi Peta Income", description: "Peta Income dari catatan Keuangan gratis untuk bulan ini. Plus: perkembangan 6 bulan dan ide active, massive, dan passive income yang cocok dengan People Style, minat, dan mimpi Anda.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 37 },
   { key: "team_workspace", label: "Aktivitas bersama tim", description: "Aktivitas sendiri (tanpa tim) gratis untuk semua. Plus: buat aktivitas bersama tim (perusahaan, project, kuliah, komunitas, pengajian, dll.) atau tekan Ajak tim di aktivitas sendiri, undang orang, bagi tugas, checklist bergrup (CC, deadline & bukti wajib per poin), template tugas & checklist, diskusi dengan @sebut nama. Anggota yang diundang boleh akun gratis.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 38 },
   { key: "ws_parent", label: "Aktivitas Induk (pantau banyak tim)", description: "Satu aktivitas pimpinan memantau progres, tugas terlambat, dan target semua tim di bawahnya secara langsung, tanpa laporan manual.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 40 },
   { key: "ws_money", label: "Uang dari tugas ke buku keuangan", description: "Satu buku keuangan untuk beberapa aktivitas. Saat tugas selesai, tim mengisi uang masuk/keluar tanpa bisa melihat saldo. Termasuk QRIS yang masuk ke rekening pribadi: tim lapor, pemegang rekening ACC. Laporan uang bisa banyak item sekaligus, dicek per item: ACC, minta revisi, atau batalkan.", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 42 },
@@ -115,7 +116,7 @@ export const getFeatures = cache(async (): Promise<PlanFeature[]> => {
   // Nama fitur berganti 22 Des 2026 (Ridha). Teks yang sudah tersimpan di tabel ikut disesuaikan saat dibaca.
   // Al-Qur'an: isinya bertambah di 0.60.0, teks bawaan SQL 145 diganti kecuali admin sudah menulis sendiri.
   const qf = DEFAULT_FEATURES.find((d) => d.key === "quran_full")!;
-  const rows = (data as PlanFeature[]).map((r) =>
+  const rows = (data as PlanFeature[]).map((x) => ({ ...x, label: newTestNames(x.label), description: x.description ? newTestNames(x.description).replace("dari delapan jalur", "dari delapan tipe").replace("dua jalur teratas", "dua tipe teratas") : x.description })).map((r) =>
     r.key === "target_auto"
       ? { ...r, label: r.label.replace("Target Harian", "Target Jualan") }
       : r.key === "quran_full" && r.label.startsWith("Al-Qur'an: rencana khatam")

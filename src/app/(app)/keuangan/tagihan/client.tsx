@@ -8,6 +8,7 @@ import { deleteBookDebt, payBookDebt, setBookDebtLeft } from "@/app/actions/book
 import { deleteAsset } from "@/app/actions/networth";
 import { MoneyInput } from "@/components/money-input";
 import { SubmitButton } from "@/components/submit-button";
+import { useCheer } from "@/components/toast";
 import { FormMessage } from "@/components/ui";
 import type { FormState } from "@/app/actions/auth";
 import { HIGH_COST, LEND_PARTIES, PARTIES, dueAmount, dueLabel, nextDue, partyOf, remindText, type Debt } from "@/lib/debts";
@@ -41,6 +42,7 @@ export function DebtRow({ d, today, pockets, myName, waLocked }: { d: Debt; toda
   const loan = !book || d.debt_kind === "loan";
   const [act, setAct] = useState<"" | "pay" | "left">("");
   const [s1, fPay] = useActionState<FormState, FormData>(book ? payBookDebt : lend ? collectDebt : payDebt, {});
+  useCheer(s1, "uang");
   const [s2, fLeft] = useActionState<FormState, FormData>(book ? setBookDebtLeft : setDebtLeft, {});
   const [split, setSplit] = useState(false);
   const p = partyOf(d.party_type);

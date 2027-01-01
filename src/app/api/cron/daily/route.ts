@@ -17,13 +17,14 @@ import { sendScheduledReports } from "@/lib/team-report-cron";
 import { runProofRetention } from "@/lib/proof-retention";
 import { splitMembers, taskUrl } from "@/lib/team-notify";
 import { endEvents, subMessage, wibDays } from "@/lib/sub";
+import { notifyMember } from "@/lib/member-notify";
 import { runSubReminders } from "@/lib/sub-server";
 import { retentionMonthsOf } from "@/lib/backup-auto";
 import { couponInfo } from "@/lib/plans";
 import { pageAll } from "@/lib/page-all";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 let MAX_PER_RUN = 40; // diatur admin lewat app_settings.wa_daily_max (maks 70)
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.eclub.co.id";
@@ -125,10 +126,10 @@ export async function GET(request: Request) {
   }
   // Poin checklist yang deadline-nya hari ini (SQL 028/064): kabari orang yang di-CC (lonceng + HP).
   try {
-    const { data: due } = await admin.from("ws_task_items").select("*, ws_tasks(status, archived)").eq("plan_date", today).eq("done", false).not("assignee_id", "is", null).limit(3000);
     type Due = { assignee_id: string; title: string; task_id: string; workspace_id: string; outcome?: string | null; ws_tasks: { status: string; archived?: boolean } | null };
+    const { rows: due } = await pageAll<Due>((a, b) => admin.from("ws_task_items").select("*, ws_tasks(status, archived)").eq("plan_date", today).eq("done", false).not("assignee_id", "is", null).order("id").range(a, b));
     const byUser = new Map<string, Due[]>();
-    for (const d of (due ?? []) as unknown as Due[]) if (d.ws_tasks?.status === "open" && !d.ws_tasks.archived && !d.outcome) byUser.set(d.assignee_id, [...(byUser.get(d.assignee_id) ?? []), d]);
+    for (const d of due) if (d.ws_tasks?.status === "open" && !d.ws_tasks.archived && !d.outcome) byUser.set(d.assignee_id, [...(byUser.get(d.assignee_id) ?? []), d]);
     if (byUser.size) {
       const rows = [...byUser].map(([user_id, l]) => ({
         user_id,
@@ -216,17 +217,105 @@ export async function GET(request: Request) {
   const coupon = couponCode && couponPct > 0 ? `\n\nPakai kupon *${couponCode}* supaya hemat ${couponPct}%.` : "";
   const retentionMonths = retentionMonthsOf(subSettings);
   try {
-    await runSubReminders(admin, { days: renewalDays, coupon: coupon.replace(/\s*\n+/g, " ").replace(/\*/g, ""), retentionMonths, until: startedAt + 25_000 });
+    await runSubReminders(admin, { days: renewalDays, coupon: coupon.replace(/\s*\n+/g, " ").replace(/\*/g, ""), retentionMonths, until: startedAt + 120_000 });
   } catch (e) {
     console.error("pengingat langganan", e);
   }
-  if (!waConfigured()) return NextResponse.json({ ok: true, pushed, sent: 0 });
   MAX_PER_RUN = Math.min(70, Math.max(1, Number(setting("wa_daily_max")) || 40));
 
   let sent = 0;
-  // Vercel menghentikan fungsi ini di detik ke-60. Ucapan & pengingat WA berhenti lebih dulu supaya jadwal mentoring
-  // dan event di bagian akhir selalu sempat terkirim. Yang belum terkirim dicoba lagi besok bila masih berlaku.
-  const wa = (untilSec: number) => sent < MAX_PER_RUN && Date.now() - startedAt < untilSec * 1000;
+  // Vercel menghentikan fungsi ini di detik ke-300, jadi WhatsApp berhenti lebih dulu. Tanpa Fonnte, notifikasi HP dan lonceng tetap jalan.
+  const waReady = waConfigured();
+  // keep = jatah yang disisakan untuk pesan lain di bawahnya.
+  const wa = (keep = 0) => waReady && sent < MAX_PER_RUN - keep && Date.now() - startedAt < 270_000;
+
+  // Kabar mentoring dan event yang harinya sudah lewat tidak perlu menyala lagi di lonceng.
+  await admin.from("notifications").update({ read_at: new Date().toISOString() }).is("read_at", null).in("url", ["/mentoring", "/event"]).lt("created_at", new Date(Date.now() - 86_400_000).toISOString()).or("title.like.🗓️ Mentoring *,title.like.🎤 *").then(() => null, () => null);
+
+  // Pengingat jadwal mentoring & event yang berlangsung dalam 24 jam ke depan (sekali saja).
+  const soon = new Date(Date.now() + 24 * 3_600_000).toISOString();
+  const nowIso = new Date().toISOString();
+  const jamWib = (iso: string) => new Date(iso).toLocaleString("id-ID", { weekday: "long", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }) + " WIB";
+  const { data: books } = await admin
+    .from("mentoring_bookings")
+    .select("id, user_id, mentoring_slots!inner(mentor, starts_at, meet_link)")
+    .eq("status", "confirmed")
+    .eq("reminded", false)
+    .gt("mentoring_slots.starts_at", nowIso)
+    .lt("mentoring_slots.starts_at", soon)
+    .limit(30);
+  for (const b of (books ?? []) as unknown as { id: string; user_id: string; mentoring_slots: { mentor: string; starts_at: string; meet_link: string | null } }[]) {
+    const s = b.mentoring_slots;
+    // Ditandai dulu supaya tidak dobel. Lonceng dan HP selalu, WhatsApp bila nomornya ada.
+    const { data: claimed } = await admin.from("mentoring_bookings").update({ reminded: true }).eq("id", b.id).eq("reminded", false).select("id");
+    if (!claimed?.length) continue;
+    await notifyMember(admin, b.user_id, { key: "mentoring", ref: `${b.id}_${Date.parse(s.starts_at)}`, title: `🗓️ Mentoring ${jamWib(s.starts_at)}`, body: `Bersama ${s.mentor}. Siapkan 1 masalah utama yang ingin dibahas.`, url: "/mentoring", channels: ["bell", "push"] }).catch(() => false);
+    const { data: pr } = await admin.from("profiles").select("full_name, whatsapp").eq("id", b.user_id).maybeSingle();
+    if (!pr?.whatsapp || !wa()) {
+      await admin.from("notification_log").insert({ user_id: b.user_id, kind: "mentoring_reminder", status: "push" });
+      continue;
+    }
+    const ok = await sendWa(pr.whatsapp, `${sapa("Halo", pr.full_name)}, pengingat sesi mentoring dengan *${s.mentor}* ${jamWib(s.starts_at)} 🗓️\n${s.meet_link ? `Link: ${s.meet_link}` : `Detail: ${SITE}/mentoring`}\n\nSiapkan 1 masalah utama yang ingin dibahas ya.`);
+    await admin.from("notification_log").insert({ user_id: b.user_id, kind: "mentoring_reminder", status: ok ? "sent" : "failed" });
+    if (ok) sent++;
+    await new Promise((r) => setTimeout(r, 700));
+  }
+  // Event EClub: pengingat H-3, H-1, dan hari H (13 Des 2026, Ridha) lewat notifikasi HP + WA ke peserta terdaftar.
+  // Sekali per tahap per orang (notification_log kind event_<id>_h<n>).
+  const in4 = new Date(Date.now() + 4 * 86_400_000).toISOString();
+  const { data: evs } = await admin.from("events").select("id, title, starts_at, meet_link").gt("starts_at", nowIso).lt("starts_at", in4).limit(10);
+  for (const e of evs ?? []) {
+    const evDay = new Date(e.starts_at).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+    const h = Math.round((Date.parse(`${evDay}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
+    if (h !== 0 && h !== 1 && h !== 3) continue;
+    const when = h === 0 ? "hari ini" : h === 1 ? "besok" : "3 hari lagi";
+    const kind = `event_${e.id}_h${h}`;
+    const { data: regs } = await admin.from("event_registrations").select("user_id").eq("event_id", e.id).eq("status", "confirmed").limit(500);
+    const ids = [...new Set((regs ?? []).map((r) => r.user_id as string))];
+    if (!ids.length) continue;
+    const { data: done } = await admin.from("notification_log").select("user_id").eq("kind", kind).in("user_id", ids);
+    const skip = new Set((done ?? []).map((d) => d.user_id as string));
+    const todo = ids.filter((id) => !skip.has(id));
+    if (!todo.length) continue;
+    // Notifikasi HP sekaligus untuk semua peserta.
+    const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth, user_id").in("user_id", todo);
+    pushed += await sendPushToSubs(admin, subs ?? [], { title: `🎤 ${e.title} ${when}`, body: `${jamWib(e.starts_at)}. Jangan sampai terlewat ya.`, url: "/event", tag: kind });
+    for (const uid of todo) {
+      let ok = false;
+      if (wa(10)) {
+        const { data: pr } = await admin.from("profiles").select("full_name, whatsapp").eq("id", uid).maybeSingle();
+        if (pr?.whatsapp) {
+          ok = await sendWa(pr.whatsapp, `${sapa("Halo", pr.full_name)}, *${e.title}* ${when}, ${jamWib(e.starts_at)} 🎤\n${e.meet_link && h === 0 ? `Link: ${e.meet_link}` : `Detail: ${SITE}/event`}`);
+          if (ok) sent++;
+          await new Promise((res) => setTimeout(res, 700));
+        }
+      }
+      await admin.from("notification_log").insert({ user_id: uid, kind, status: ok ? "sent" : "push" });
+      if (h === 0) await admin.from("event_registrations").update({ reminded: true }).eq("event_id", e.id).eq("user_id", uid);
+    }
+  }
+
+  // Sesi mentoring dari paket Didampingi yang belum dipakai (SQL 174): sehari sesudah acara, lalu 7 dan 2 hari sebelum masa klaimnya habis.
+  const { data: due } = await admin.rpc("mentoring_credits_due");
+  for (const c of (due ?? []) as { id: string; user_id: string; title: string | null; until_date: string; stage: "buka" | "h7" | "h2" }[]) {
+    const kind = `mcred_${c.id}_${c.stage}`;
+    const { data: done } = await admin.from("notification_log").select("user_id").eq("kind", kind).eq("user_id", c.user_id).limit(1);
+    if (done?.length) continue;
+    const last = new Date(`${c.until_date}T00:00:00+07:00`).toLocaleDateString("id-ID", { day: "numeric", month: "long", timeZone: "Asia/Jakarta" });
+    const title = c.stage === "buka" ? "Sesi mentoring Anda sudah bisa dipilih" : "Sesi mentoring Anda belum dipakai";
+    const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth, user_id").eq("user_id", c.user_id);
+    pushed += await sendPushToSubs(admin, subs ?? [], { title, body: `Pilih hari dan jamnya, paling lambat ${last}.`, url: "/mentoring", tag: kind });
+    let ok = false;
+    if (wa(10)) {
+      const { data: pr } = await admin.from("profiles").select("full_name, whatsapp").eq("id", c.user_id).maybeSingle();
+      if (pr?.whatsapp) {
+        ok = await sendWa(pr.whatsapp, `${sapa("Halo", pr.full_name)}, Anda punya *1 sesi mentoring 1-on-1* dari ${c.title?.split(":")[0] ?? "paket Anda"} yang belum dipakai.\n\nPilih hari dan jam yang cocok, paling lambat *${last}*. Tidak perlu membayar lagi: ${SITE}/mentoring`);
+        if (ok) sent++;
+        await new Promise((res) => setTimeout(res, 700));
+      }
+    }
+    await admin.from("notification_log").insert({ user_id: c.user_id, kind, status: ok ? "sent" : "push" });
+  }
 
   // Pengingat pesanan yang belum dibayar (notifikasi transaksi: cukup nomor WA tersimpan, tanpa opt-in harian).
   const { data: pend } = await admin
@@ -239,7 +328,7 @@ export async function GET(request: Request) {
   const reminded = new Set<string>();
   const autoPay = await payAutoFor(admin);
   for (const o of pend ?? []) {
-    if (!wa(34)) break;
+    if (!wa()) break;
     if (reminded.has(o.user_id)) continue;
     const { data: logs } = await admin.from("notification_log").select("id").eq("user_id", o.user_id).eq("kind", "order_reminder").gte("created_at", new Date(Date.now() - 20 * 3_600_000).toISOString()).limit(1);
     if (logs?.length) continue;
@@ -265,7 +354,7 @@ export async function GET(request: Request) {
   );
   const promo = String(setting("birthday_promo") ?? "").trim();
   for (const u of bdays.filter((b) => String(b.birth_date).slice(5) === mmdd)) {
-    if (!wa(38)) break;
+    if (!wa()) break;
     const kind = `birthday_${today.slice(0, 4)}`;
     const { data: logs } = await admin.from("notification_log").select("id").eq("user_id", u.id).eq("kind", kind).limit(1);
     if (logs?.length) continue;
@@ -300,7 +389,7 @@ export async function GET(request: Request) {
     .order("plan_expires_at")
     .limit(1000);
   for (const u of subs ?? []) {
-    if (!wa(42)) break;
+    if (!wa()) break;
     // Trial: cukup 2 pesan, H-1 dan sehari setelah berakhir.
     const e = endEvents(u).find((x) => {
       const d = wibDays(x.at);
@@ -321,89 +410,9 @@ export async function GET(request: Request) {
 
   // Anggota grup WA khusus yang langganannya habis (SQL 129): diajak aktif lagi selama masa tenggang.
   try {
-    if (wa(44)) sent += await sendWaGroupReminders(admin, Math.min(10, MAX_PER_RUN - sent), coupon, sendWa);
+    if (wa()) sent += await sendWaGroupReminders(admin, Math.min(10, MAX_PER_RUN - sent), coupon, sendWa);
   } catch (e) {
     console.error("grup wa", e);
-  }
-
-  // Pengingat jadwal mentoring & event yang berlangsung dalam 24 jam ke depan (sekali saja).
-  const soon = new Date(Date.now() + 24 * 3_600_000).toISOString();
-  const nowIso = new Date().toISOString();
-  const jamWib = (iso: string) => new Date(iso).toLocaleString("id-ID", { weekday: "long", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }) + " WIB";
-  const { data: books } = await admin
-    .from("mentoring_bookings")
-    .select("id, user_id, mentoring_slots!inner(mentor, starts_at, meet_link)")
-    .eq("status", "confirmed")
-    .eq("reminded", false)
-    .gt("mentoring_slots.starts_at", nowIso)
-    .lt("mentoring_slots.starts_at", soon)
-    .limit(30);
-  for (const b of (books ?? []) as unknown as { id: string; user_id: string; mentoring_slots: { mentor: string; starts_at: string; meet_link: string | null } }[]) {
-    if (!wa(50)) break;
-    const { data: pr } = await admin.from("profiles").select("full_name, whatsapp").eq("id", b.user_id).maybeSingle();
-    await admin.from("mentoring_bookings").update({ reminded: true }).eq("id", b.id);
-    if (!pr?.whatsapp) continue;
-    const s = b.mentoring_slots;
-    const ok = await sendWa(pr.whatsapp, `${sapa("Halo", pr.full_name)}, pengingat sesi mentoring dengan *${s.mentor}* ${jamWib(s.starts_at)} 🗓️\n${s.meet_link ? `Link: ${s.meet_link}` : `Detail: ${SITE}/mentoring`}\n\nSiapkan 1 masalah utama yang ingin dibahas ya.`);
-    await admin.from("notification_log").insert({ user_id: b.user_id, kind: "mentoring_reminder", status: ok ? "sent" : "failed" });
-    if (ok) sent++;
-    await new Promise((r) => setTimeout(r, 700));
-  }
-  // Event EClub: pengingat H-3, H-1, dan hari H (13 Des 2026, Ridha) lewat notifikasi HP + WA ke peserta terdaftar.
-  // Sekali per tahap per orang (notification_log kind event_<id>_h<n>).
-  const in4 = new Date(Date.now() + 4 * 86_400_000).toISOString();
-  const { data: evs } = await admin.from("events").select("id, title, starts_at, meet_link").gt("starts_at", nowIso).lt("starts_at", in4).limit(10);
-  for (const e of evs ?? []) {
-    const evDay = new Date(e.starts_at).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
-    const h = Math.round((Date.parse(`${evDay}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
-    if (h !== 0 && h !== 1 && h !== 3) continue;
-    const when = h === 0 ? "hari ini" : h === 1 ? "besok" : "3 hari lagi";
-    const kind = `event_${e.id}_h${h}`;
-    const { data: regs } = await admin.from("event_registrations").select("user_id").eq("event_id", e.id).eq("status", "confirmed").limit(500);
-    const ids = [...new Set((regs ?? []).map((r) => r.user_id as string))];
-    if (!ids.length) continue;
-    const { data: done } = await admin.from("notification_log").select("user_id").eq("kind", kind).in("user_id", ids);
-    const skip = new Set((done ?? []).map((d) => d.user_id as string));
-    const todo = ids.filter((id) => !skip.has(id));
-    if (!todo.length) continue;
-    // Notifikasi HP sekaligus untuk semua peserta.
-    const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth, user_id").in("user_id", todo);
-    pushed += await sendPushToSubs(admin, subs ?? [], { title: `🎤 ${e.title} ${when}`, body: `${jamWib(e.starts_at)}. Jangan sampai terlewat ya.`, url: "/event", tag: kind });
-    for (const uid of todo) {
-      let ok = false;
-      if (wa(54)) {
-        const { data: pr } = await admin.from("profiles").select("full_name, whatsapp").eq("id", uid).maybeSingle();
-        if (pr?.whatsapp) {
-          ok = await sendWa(pr.whatsapp, `${sapa("Halo", pr.full_name)}, *${e.title}* ${when}, ${jamWib(e.starts_at)} 🎤\n${e.meet_link && h === 0 ? `Link: ${e.meet_link}` : `Detail: ${SITE}/event`}`);
-          if (ok) sent++;
-          await new Promise((res) => setTimeout(res, 700));
-        }
-      }
-      await admin.from("notification_log").insert({ user_id: uid, kind, status: ok ? "sent" : "push" });
-      if (h === 0) await admin.from("event_registrations").update({ reminded: true }).eq("event_id", e.id).eq("user_id", uid);
-    }
-  }
-
-  // Sesi mentoring dari paket Didampingi yang belum dipakai (SQL 174): sehari sesudah acara, lalu 7 dan 2 hari sebelum masa klaimnya habis.
-  const { data: due } = await admin.rpc("mentoring_credits_due");
-  for (const c of (due ?? []) as { id: string; user_id: string; title: string | null; until_date: string; stage: "buka" | "h7" | "h2" }[]) {
-    const kind = `mcred_${c.id}_${c.stage}`;
-    const { data: done } = await admin.from("notification_log").select("user_id").eq("kind", kind).eq("user_id", c.user_id).limit(1);
-    if (done?.length) continue;
-    const last = new Date(`${c.until_date}T00:00:00+07:00`).toLocaleDateString("id-ID", { day: "numeric", month: "long", timeZone: "Asia/Jakarta" });
-    const title = c.stage === "buka" ? "Sesi mentoring Anda sudah bisa dipilih" : "Sesi mentoring Anda belum dipakai";
-    const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth, user_id").eq("user_id", c.user_id);
-    pushed += await sendPushToSubs(admin, subs ?? [], { title, body: `Pilih hari dan jamnya, paling lambat ${last}.`, url: "/mentoring", tag: kind });
-    let ok = false;
-    if (wa(54)) {
-      const { data: pr } = await admin.from("profiles").select("full_name, whatsapp").eq("id", c.user_id).maybeSingle();
-      if (pr?.whatsapp) {
-        ok = await sendWa(pr.whatsapp, `${sapa("Halo", pr.full_name)}, Anda punya *1 sesi mentoring 1-on-1* dari ${c.title?.split(":")[0] ?? "paket Anda"} yang belum dipakai.\n\nPilih hari dan jam yang cocok, paling lambat *${last}*. Tidak perlu membayar lagi: ${SITE}/mentoring`);
-        if (ok) sent++;
-        await new Promise((res) => setTimeout(res, 700));
-      }
-    }
-    await admin.from("notification_log").insert({ user_id: c.user_id, kind, status: ok ? "sent" : "push" });
   }
 
   return NextResponse.json({ ok: true, pushed, sent });

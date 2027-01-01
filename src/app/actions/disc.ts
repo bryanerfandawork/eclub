@@ -12,7 +12,7 @@ export async function submitDisc(raw: unknown) {
   if (!answers) return { error: "Setiap nomor harus punya satu pilihan 'paling sesuai' dan satu 'paling tidak sesuai' yang berbeda." };
   const result = scoreDisc(answers);
   if (isDemoMode) return { ok: true, demo: true };
-  if ((await getLimit("disc_test")) === 0) return { error: "Tes Gaya Diri khusus member EClub Plus." };
+  if ((await getLimit("disc_test")) === 0) return { error: "People Style khusus member EClub Plus." };
   const supabase = await createClient();
   const { error } = await supabase.from("assessment_results").insert({ assessment_key: "disc", answers, scores: result });
   if (error) return { error: "Gagal menyimpan hasil: " + error.message };

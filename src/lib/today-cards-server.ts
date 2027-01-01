@@ -5,6 +5,7 @@ import { ago, latestPosts } from "./community";
 import { debtHref } from "./debts";
 import { diaryFlashbackHint } from "./diary-server";
 import { rupiah, tanggalPendek, todayJakarta } from "./format";
+import { getJadwal } from "./jadwal-server";
 import { getDueSoon } from "./networth-server";
 import { getLastReview, getNextLesson } from "./overview-server";
 import { daysUntil } from "./reminder";
@@ -52,28 +53,28 @@ const TEST = {
   disc: async (): Promise<MiniRow> => {
     const [d, limit] = await Promise.all([getDiscResult(), getLimit("disc_test")]);
     const x = d ? INSIGHTS[d.result.natural.primary] : null;
-    return x ? { icon: "🎨", title: x.tagline, note: `Gaya Diri: ${x.name}`, href: "/gaya-diri" } : { icon: "🎨", title: "Tes Gaya Diri", note: limit === 0 ? "Terbuka di Plus" : "Belum diisi, sekitar 10 menit", href: limit === 0 ? "/fitur-plus" : "/gaya-diri" };
+    return x ? { icon: "💺", title: x.tagline, note: `People Style: ${x.name}`, href: "/gaya-diri" } : { icon: "💺", title: "People Style", note: limit === 0 ? "Terbuka di Plus" : "Cara Anda menghadapi orang, 10 menit", href: limit === 0 ? "/fitur-plus" : "/gaya-diri" };
   },
   jalur: async (): Promise<MiniRow> => {
     const j = await getJalur();
     const x = j ? JALUR[j.result.rank[0]] : null;
-    return x ? { icon: x.emoji, title: x.name, note: `Jalur Rezeki: ${x.job}`, href: JALUR_HREF } : { icon: "🪧", title: "Tes Jalur Rezeki", note: "Belum diisi, sekitar 5 menit", href: JALUR_HREF };
+    return x ? { icon: x.emoji, title: x.name, note: `Talent Type: ${x.job}`, href: JALUR_HREF } : { icon: "🌟", title: "Talent Type", note: "Kenali bakat bawaan Anda, 5 menit", href: JALUR_HREF };
   },
   posisi: async (): Promise<MiniRow> => {
     const p = ((await getAssessmentResults(PLACEMENT_KEY, 1))[0]?.scores as unknown as { placement?: Placement } | undefined)?.placement;
     const name = p === "spark" ? "Spark" : SEF_STEPS.find((s) => s.key === p)?.name;
-    return name ? { icon: "🧭", title: name, note: "Posisi Anda sekarang", href: "/posisi" } : { icon: "🧭", title: "Cek Posisi", note: "Belum diisi", href: "/posisi" };
+    return name ? { icon: "📍", title: name, note: "Growth Stage: tahap Anda sekarang", href: "/posisi" } : { icon: "📍", title: "Growth Stage", note: "Lihat tahap Anda, 3 menit", href: "/posisi" };
   },
   hidup: async (): Promise<MiniRow> => {
     const w = (await getWheelHistory(1))[0];
     const list = w ? WHEEL_AREAS.map((a) => ({ label: a.label.split(" & ")[0], value: Number((w.scores as unknown as Record<string, number>)[a.key] ?? 0) })) : null;
-    return list ? { icon: "❤️", title: "Roda Hidup", note: edges(list), value: avg(list), href: "/wheel-of-life" } : { icon: "❤️", title: "Roda Hidup", note: "Belum diisi, sekitar 2 menit", href: "/wheel-of-life" };
+    return list ? { icon: "❤️", title: "Life Balance", note: edges(list), value: avg(list), href: "/wheel-of-life" } : { icon: "❤️", title: "Life Balance", note: "Cek keseimbangan hidup Anda, 2 menit", href: "/wheel-of-life" };
   },
   usaha: async (): Promise<MiniRow> => {
     const [[r], limit] = await Promise.all([getAssessmentResults("8-wheel-entrepreneur", 1), getLimit("assessment_attempts")]);
     const list = r ? eightWheel.dimensions.map((d) => ({ label: d.short ?? d.label, value: Number((r.scores as unknown as Record<string, number>)[d.key] ?? 0) })) : null;
     const href = "/assessment/8-wheel-entrepreneur";
-    return list ? { icon: "🛞", title: "8 Wheel Entrepreneur", note: edges(list), value: avg(list), href } : { icon: "🛞", title: "8 Wheel Entrepreneur", note: limit === 0 ? "Terbuka di Plus" : "Belum diisi, sekitar 8 menit", href: limit === 0 ? "/fitur-plus" : href };
+    return list ? { icon: "🛠️", title: "Business Skills", note: edges(list), value: avg(list), href } : { icon: "🛠️", title: "Business Skills", note: limit === 0 ? "Terbuka di Plus" : "Ukur keterampilan usaha Anda, 8 menit", href: limit === 0 ? "/fitur-plus" : href };
   },
 };
 
@@ -141,10 +142,16 @@ const LOAD: Record<LiveKey, (today: string) => Promise<MiniRow[] | MiniData>> = 
     (await getMyWorkspaces())
       .sort((a, b) => b.late - a.late || b.mine - a.mine || b.open - a.open)
       .map((w) => ({ icon: w.icon || "📁", title: w.name, note: w.late ? `${w.late} terlambat` : w.mine ? `${w.mine} tugas saya` : w.open ? `${w.open} tugas berjalan` : "Semua beres", href: `/tim/${w.id}`, alert: w.late > 0 })),
-  "/tim/acara": async (today) =>
-    (await getMyAgenda(new Date().toISOString(), new Date(`${todayJakarta(7)}T00:00:00+07:00`).toISOString()))
-      .filter((a) => a.my !== "declined")
-      .map((a) => ({ icon: "🗓️", title: a.title, note: `${when(dayOf(a.starts_at), today)}${a.all_day ? "" : `, ${clockOf(a.starts_at)}`}`, href: `/tim/acara/${a.id}` })),
+  "/tim/acara": async (today) => {
+    const span = [new Date().toISOString(), new Date(`${todayJakarta(7)}T00:00:00+07:00`).toISOString()] as const;
+    const [agenda, jadwal] = await Promise.all([getMyAgenda(...span), getJadwal(...span)]);
+    return [
+      ...agenda.filter((a) => a.my !== "declined").map((a) => ({ icon: "🗓️", title: a.title, at: a.starts_at, all: a.all_day, href: `/tim/acara/${a.id}` })),
+      ...jadwal.map((j) => ({ icon: j.icon, title: j.title, at: j.starts_at, all: false, href: j.href })),
+    ]
+      .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
+      .map((a) => ({ icon: a.icon, title: a.title, note: `${when(dayOf(a.at), today)}${a.all ? "" : `, ${clockOf(a.at)}`}`, href: a.href }));
+  },
   "/tantangan": async (today) =>
     (await getChallenges()).items.filter((c) => c.status === "active").map((c) => ({ icon: c.emoji, title: c.title, note: c.logs[today]?.done ? "Selesai hari ini ✓" : "Belum hari ini", href: `/tantangan#tantangan-${c.id}` })),
   "/pengingat": async (today) => {

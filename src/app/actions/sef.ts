@@ -8,7 +8,7 @@ import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "./auth";
 
-/** Naik satu tahap. Syaratnya dihitung ulang di server, dan disimpan sebagai hasil Cek Posisi yang baru supaya semua fitur ikut. */
+/** Naik satu tahap. Syaratnya dihitung ulang di server, dan disimpan sebagai hasil Growth Stage yang baru supaya semua fitur ikut. */
 export async function advanceStage(): Promise<FormState> {
   if (isDemoMode) return { error: "Mode demo: belum bisa disimpan." };
   const now = await getSefNow();

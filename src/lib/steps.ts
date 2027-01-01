@@ -1,7 +1,7 @@
 /**
  * Setup awal EClub = 3 langkah ringan (Ridha, 21 Des 2026: 5 langkah terasa seperti dicecar pertanyaan).
  * Urutannya sejak 1 Jan 2027 dimulai dari yang sudah akrab, lalu pelan-pelan ke ciri EClub:
- * 1 Satu catatan uang -> 2 Benih mimpi ("Kalau uang sudah rapi, ingin dipakai untuk apa?") -> 3 Kenali posisi (Cek Posisi + cara EClub bekerja).
+ * 1 Satu catatan uang -> 2 Benih mimpi ("Kalau uang sudah rapi, ingin dipakai untuk apa?") -> 3 Kenali posisi (Growth Stage + cara EClub bekerja).
  * Setelah setup selesai & Teman Tumbuh lahir: "Mau mulai dari mana?" (/pilih-awal, Ridha 22 Des 2026).
  * Isian lain (nilai hidup, kondisi keuangan, potensi diri, rencana income, rutinitas) TIDAK menahan setup:
  * pindah ke LATER ("Lengkapi kapan saja"), disarankan satu per satu setelah setup selesai.
@@ -46,7 +46,7 @@ export const STEPS: Step[] = [
     q: "Anda sedang di tahap mana?",
     why: "10 pertanyaan pilihan, lalu lihat sebentar cara EClub bekerja. Setelah itu Teman Tumbuh Anda bangun.",
     items: [
-      { key: "placement", label: "Cek Posisi (3 menit)", href: "/posisi", min: 3 },
+      { key: "placement", label: "Growth Stage: lihat tahap Anda (3 menit)", href: "/posisi", min: 3 },
       { key: "ritme", label: "Kenali cara EClub bekerja", href: "/kenalan", min: 1 },
     ],
   },
@@ -64,7 +64,8 @@ export const LATER: LaterGroup[] = [
     why: "Supaya mimpi punya angka, tanggal, dan langkah harian.",
     items: [
       { key: "dream_num", label: "Beri angka & tanggal pada mimpi", href: "/goals", min: 2, why: "EClub menghitung berapa yang perlu disisihkan per bulan." },
-      { key: "rutinitas", label: "Aktivitas & kebiasaan", href: "/rutinitas", min: 3, why: "Jadi pengingat harian dan makanan Teman Tumbuh." },
+      { key: "work", label: "Aktivitas yang Anda jalani", href: "/tim#baru", min: 1, why: "Wadah rencana harian, misalnya usaha, kerja, atau kuliah." },
+      { key: "challenge", label: "Satu tantangan atau kebiasaan", href: "/tantangan", min: 2, why: "Jadi pengingat harian dan makanan Teman Tumbuh." },
       { key: "life", label: "Definisi sukses & nilai hidup", href: "/my-life", min: 3, why: "Pegangan saat harus memilih prioritas." },
     ],
   },
@@ -83,11 +84,11 @@ export const LATER: LaterGroup[] = [
     why: "Rencana yang cocok dengan gaya dan bakat lebih mudah dijalankan.",
     items: [
       { key: "minat", label: "Minat, bakat, passion & hobi", href: "/potensi#minat", min: 2, why: "Pilih saja dari daftar." },
-      { key: "jalur", label: "Tes Jalur Rezeki", href: "/jalur-rezeki", min: 5, why: "Temukan pekerjaan yang paling menghidupkan Anda." },
-      { key: "gaya", label: "Tes Gaya Diri", href: "/gaya-diri", min: 8, why: "Kenali cara Anda bekerja dan berkomunikasi." },
+      { key: "jalur", label: "Talent Type", href: "/jalur-rezeki", min: 5, why: "Kenali bakat bawaan Anda." },
+      { key: "gaya", label: "People Style", href: "/gaya-diri", min: 8, why: "Kenali cara Anda menghadapi orang lain." },
       { key: "swot", label: "Personal SWOT", href: "/potensi#swot", min: 4, why: "Kekuatan, kelemahan, peluang, tantangan." },
       { key: "aset", label: "Peta Aset", href: "/potensi#aset", min: 3, why: "Modal uang, relasi, keahlian, dan barang." },
-      { key: "wheel", label: "8 Wheel Entrepreneur", href: "/assessment/8-wheel-entrepreneur", min: 5, why: "Cek 8 sisi kehidupan wirausaha." },
+      { key: "wheel", label: "Business Skills", href: "/assessment/8-wheel-entrepreneur", min: 5, why: "Lihat keterampilan usaha yang perlu dilatih." },
     ],
   },
   {
@@ -96,7 +97,7 @@ export const LATER: LaterGroup[] = [
     why: "Target adalah tujuannya. Tantangan, Aktivitas, Acara, dan Ikhtiar Langit cara menjalaninya.",
     items: [
       { key: "target", label: "Buat satu target dari mimpi", href: "/target", min: 2, why: "Jualan per hari atau uang masuk per bulan. Progresnya terisi sendiri." },
-      { key: "rekap", label: "Rekap & rekomendasi untuk Anda", href: "/rekap", min: 2, why: "Semua isian dalam satu halaman + saran kelas." },
+      { key: "rekap", label: "Rekap & rekomendasi untuk Anda", href: "/siapa-saya#rekap", min: 2, why: "Semua isian dalam satu halaman + saran kelas." },
     ],
   },
 ];

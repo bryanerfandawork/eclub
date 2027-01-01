@@ -1,5 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
+import { getPomodoros } from "@/lib/pomodoro-server";
+import { fmtDurShort } from "@/lib/worktime";
 import { AI_SMART, aiConfigured, aiQuota, buildTodayContext, buildUserContext, chargeAi, outOfCredit, recordUsage, systemPrompt } from "@/lib/ai";
 import { todayJakarta } from "@/lib/format";
 import { isFlow } from "@/lib/finance";
@@ -44,7 +46,7 @@ const SCHEMA = {
 
 async function weekData(supabase: Awaited<ReturnType<typeof createClient>>) {
   const from = todayJakarta(-6);
-  const [daily, habits, gr, tx, week, targets, reviews] = await Promise.all([
+  const [daily, habits, gr, tx, week, targets, reviews, pomos] = await Promise.all([
     supabase.from("daily_actions").select("title, action_date, done, status, followups").gte("action_date", from).lte("action_date", todayJakarta()).limit(200),
     supabase.from("habit_logs").select("log_date").gte("log_date", from),
     supabase.from("gratitude_entries").select("entry_date, items, mood").gte("entry_date", from),
@@ -52,6 +54,7 @@ async function weekData(supabase: Awaited<ReturnType<typeof createClient>>) {
     getChallengeWeek(),
     getTargetsNow().catch(() => []),
     getReviews(),
+    supabase.auth.getClaims().then(({ data }) => (data?.claims.sub ? getPomodoros({ userId: data.claims.sub, from, to: todayJakarta() }) : null)).catch(() => null),
   ]);
   const d = (daily.data ?? []) as { title: string; done: boolean; status?: string; followups?: number }[];
   const done = d.filter((x) => x.done).map((x) => x.title);
@@ -69,6 +72,7 @@ async function weekData(supabase: Awaited<ReturnType<typeof createClient>>) {
     `Tantangan (usaha harian): ${week.map((w) => `${w.title} ${w.done}/${w.days} hari terjadwal minggu ini, total ${w.total}/${w.goal}`).join("; ") || "-"}`,
     `Target: ${targets.map((n) => `${n.t.product} ${n.pct}% (${n.t.kind === "sell" ? "hari ini" : "bulan ini"}, ${n.got} dari ${n.goal}${n.managed ? "; usaha ini hanya dikelola, hasilnya BUKAN uang pengguna" : ""})`).join("; ") || "-"}`,
     `Fokus mingguan yang dipilih: ${reviews.slice(0, 2).map((r) => `${r.focus} (mulai ${r.week})`).join("; ") || "-"}`,
+    ...(pomos?.length ? [`Waktu fokus (pomodoro): ${fmtDurShort(pomos.reduce((n, p) => n + p.seconds, 0))} dalam ${pomos.length} siklus. Yang dikerjakan: ${[...new Set(pomos.map((p) => p.label))].slice(0, 8).join("; ")}`] : []),
     `Jurnal syukur: ${(gr.data ?? []).length} hari. ${((gr.data ?? []) as { items: string[] }[]).flatMap((g) => g.items).slice(0, 8).join("; ")}`,
     `Uang pribadi minggu ini: masuk Rp${t.filter((x) => x.kind === "in").reduce((n, x) => n + Number(x.amount), 0)}, keluar Rp${out.reduce((n, x) => n + Number(x.amount), 0)}. Per kategori: ${[...byCat.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${k} Rp${v}`).join(", ") || "-"}`,
   ].join("\n");

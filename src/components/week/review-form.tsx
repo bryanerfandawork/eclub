@@ -44,7 +44,7 @@ export function ReviewForm({ d, onSaved }: { d: ReviewData; onSaved?: () => void
         <div>
         <p className="label" data-info-title>
           Hasil minggu ini
-          <Info title="Hasil minggu ini">Terisi sendiri: uang dari catatan Keuangan pribadi, uang usaha dari buku usaha Anda, tugas dari Hari ini dan Aktivitas, tabungan dari Mimpi. Ada yang kurang? Catat di tempatnya, lalu angka di sini ikut berubah.</Info>
+          <Info title="Hasil minggu ini">Terisi sendiri: uang dari catatan Keuangan pribadi, uang usaha dari buku usaha Anda, tugas dari Hari ini dan Aktivitas, tabungan dari Mimpi, kebiasaan dari Tantangan, waktu fokus dari Pomodoro, dan pelajaran dari Kelas. Ada yang kurang? Catat di tempatnya, lalu angka di sini ikut berubah.</Info>
         </p>
         <dl className="divide-y divide-line rounded-2xl border border-line px-3">
           {d.numbers.map((n) => (

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { setAside } from "@/app/actions/dream-daily";
 import type { FormState } from "@/app/actions/auth";
 import { MoneyInput } from "@/components/money-input";
+import { cheerToast } from "@/components/toast";
 import { SubmitButton } from "@/components/submit-button";
 import { useActionState } from "@/lib/action-state";
 
@@ -14,7 +15,10 @@ export const chip = (on: boolean) => `min-h-9 rounded-full border px-3 text-xs f
 export function SetAsideForm({ dream, options, first, pocket, onDone, onLater, remember = false }: { dream: string; options: { amount: number; hint?: string }[]; first: number; pocket: { id: string; name: string }; onDone?: () => void; onLater: () => void; /** Ingat nominalnya untuk besok. */ remember?: boolean }) {
   const [state, action] = useActionState<FormState, FormData>(async (p: FormState, f: FormData) => {
     const r = await setAside(p, f);
-    if (r?.message) onDone?.();
+    if (r?.message) {
+      onDone?.();
+      cheerToast("mimpi");
+    }
     return r;
   }, undefined);
   const [amount, setAmount] = useState(first);

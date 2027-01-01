@@ -2,7 +2,7 @@ import { AI_CREDIT_COST } from "./ai-actions";
 
 /** Isi paket EClub Pro AI (dipakai di Paket, Beli Pro AI, Asisten, dan halaman depan). */
 export const PRO_PERKS: { emoji: string; title: string; desc: string }[] = [
-  { emoji: "💬", title: "Teman Cerita", desc: "Curhat & diskusi dengan AI yang sudah kenal mimpi, kondisi, dan gaya diri Anda." },
+  { emoji: "💬", title: "Teman Cerita", desc: "Curhat & diskusi dengan AI yang sudah kenal mimpi, kondisi, dan People Style Anda." },
   { emoji: "📓", title: "Jurnal jadi sistem", desc: "Tulis seperti diary. Rencana, catatan uang, kebiasaan, dan syukur tersusun sendiri, Anda tinggal setuju." },
   { emoji: "🎙️", title: "Pesan suara", desc: "Malas mengetik? Cukup bicara, AI yang mencatat." },
   { emoji: "🧾", title: "Foto nota", desc: "Foto struk belanja, tiap barang terinci & tersimpan sekali tekan." },
@@ -12,6 +12,7 @@ export const PRO_PERKS: { emoji: string; title: string; desc: string }[] = [
   { emoji: "🔍", title: "Analisis keuangan", desc: "\"Bulan ini boros di mana?\" Dijawab dari catatan Anda sendiri." },
   { emoji: "💎", title: "Simulasi mimpi", desc: "\"Kalau nabung 500rb, kapan tercapai?\" Langsung dihitung dari target mimpi Anda." },
   { emoji: "🧭", title: "Coach & Analisis Bisnis", desc: "AI membaca laporan Bisnisku (omzet, laba per produk, pelanggan, stok) lalu memberi 3 strategi berikutnya, plus menilai kelayakan pasar & izin usaha yang perlu diurus. Juga SWOT, harga jual & rencana 90 hari." },
+  { emoji: "🧬", title: "Arahan pribadi Growth Compass", desc: "AI menyatukan kelima tes dengan mimpi, bisnis, keuangan, dan kegiatan Anda, lalu menyusun langkah 4 minggu yang bisa langsung masuk ke rencana." },
   { emoji: "📝", title: "Action plan rapat", desc: "Selesai rapat, AI membaca catatannya lalu menyusun tugas lengkap: siapa yang mengerjakan, tenggat, checklist, bukti, sampai acara berikutnya. Anda tinggal setujui." },
   { emoji: "🚩", title: "Saran AI untuk pimpinan", desc: "Pimpin beberapa tim? AI membaca progres semua tim lalu memberi tahu tim mana yang perlu dibantu dan langkahnya. Tiap Senin dikirim lewat WA." },
   { emoji: "✍️", title: "Bantu tulis", desc: "Cerita usaha, promo & balasan ulasan di etalase, caption jualan, pengumuman tim yang rapi, pesan tagihan yang sopan, bio usaha, penawaran kerja sama." },
