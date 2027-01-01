@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.95.0";
+export const APP_VERSION = "0.96.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,19 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.96.0",
+    date: "2027-01-01",
+    title: "Tutup hari ini",
+    points: [
+      "Tombol Tutup hari ini di Taman, mulai jam 20.00 WIB, untuk hari yang memang tidak selesai.",
+      "Makanan yang separuh daftarnya sudah selesai tetap bisa disuapkan setelah hari ditutup.",
+      "Tugas yang belum selesai bisa dipindah ke besok, dan Anda yang memilih. Tugas rutin tetap mengikuti jadwalnya sendiri.",
+      "Bisa dibuka lagi sebelum jam 24.00 WIB. Tugas yang tadi dipindah kembali ke hari ini.",
+      "Setelah ditutup, ajakan mengisi tantangan berhenti sampai besok. Waktu sholat tetap diingatkan.",
+      "SQL 176_tutup_hari (pemilik aplikasi).",
+    ],
+  },
   {
     version: "0.95.0",
     date: "2027-01-01",

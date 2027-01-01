@@ -3,16 +3,17 @@ import { cache } from "react";
 import { isDemoMode } from "./supabase/config";
 import { createClient } from "./supabase/server";
 import { getMe } from "./me";
-import { FOODS, sourceText, type Feed, type FoodKey, type FoodSource } from "./avatar";
+import { FOODS, hourJakarta, sourceText, type Feed, type FoodKey, type FoodSource } from "./avatar";
 import { getAmalanku, getAmalanItems } from "./amalanku-server";
 import { emojiOf, isRowDone, isSantai, partsOf, rowsToday, titleFor } from "./amalanku";
+import { getDayCloses } from "./day-close-server";
 import { getHabitsToday, statusOf } from "./assistant";
 import { getChallenges } from "./challenge-server";
 import { fmtVal, scheduled, steadyHabits } from "./challenge";
 import { plainTitle, proofKindOf } from "./proof";
 import { getConsistency, getDailyRange } from "./data";
 import { deedOf, nextDay } from "./deeds";
-import { PLAN_FROM, SYUKUR_N, planOf, type FeedPlan, type PlanItem, type PlannedMeals } from "./feed-plan";
+import { CLOSE_HOUR, PLAN_FROM, SYUKUR_N, closedPlan, planOf, type FeedPlan, type PlanItem, type PlannedMeals } from "./feed-plan";
 import { todayJakarta } from "./format";
 import { getFoodSources } from "./game-server";
 import { getIkhtiar } from "./ikhtiar-server";
@@ -30,7 +31,7 @@ async function tugas(today: string, sources: FoodSource[]): Promise<{ items: Pla
   for (const a of plans) {
     const st = statusOf(a);
     if (st === "closed" || a.action_date > today) continue;
-    const row: PlanItem = { id: a.id, title: a.title, done: st === "done", href: `/today#rencana-${a.id}`, tick: { t: "rencana" } };
+    const row: PlanItem = { id: a.id, title: a.title, done: st === "done", href: `/today#rencana-${a.id}`, tick: { t: "rencana" }, move: "rencana" };
     if (a.action_date === today) items.push(row);
     else if (st === "open") late.push(row);
   }
@@ -44,7 +45,7 @@ async function tugas(today: string, sources: FoodSource[]): Promise<{ items: Pla
     // Menunggu ACC = bagian saya sudah selesai. Yang dikirim di hari lain tidak dihitung sebagai kerja hari ini.
     else if (t.status === "review") {
       if (due || jktDay(t.review_at ?? null) === today) items.push({ ...row, done: true, note: `${t.ws_name} · menunggu ACC` });
-    } else if (due) items.push({ ...row, done: false, tick });
+    } else if (due) items.push({ ...row, done: false, tick, ...(t.repeat_id ? {} : { move: "tugas" as const }) });
     else if (t.plan_date < today) late.push({ ...row, done: false, tick });
   }
   const mine = new Set(tasks.map((t) => t.id));
@@ -120,14 +121,16 @@ export const getFeedPlan = cache(async (): Promise<FeedPlan> => {
   const [cons, all] = await Promise.all([getConsistency(), getFoodSources().catch(() => [] as FoodSource[])]);
   const feed = cons.feed ?? NO_FEED;
   const sources = all.filter((s) => s.day === today);
-  const [t, k, s, u] = await Promise.all([tugas(today, sources), kebiasaan(today, sources), syukurCount(today, today), uang(today, feed.uang)]);
+  const [t, k, s, u, closes] = await Promise.all([tugas(today, sources), kebiasaan(today, sources), syukurCount(today, today), uang(today, feed.uang), getDayCloses()]);
   const n = Math.min(SYUKUR_N, s.get(today) ?? 0);
-  return {
+  const plan: FeedPlan = {
     rencana: planOf(t.items, feed.rencana, t.late),
     kebiasaan: planOf(k, feed.kebiasaan),
     syukur: planOf(Array.from({ length: SYUKUR_N }, (_, i) => ({ id: `s${i}`, title: `Hal ke-${i + 1} yang kamu syukuri`, done: i < n, href: "/kebiasaan?isi=syukur" })), feed.syukur),
     uang: planOf(u, feed.uang),
   };
+  const shut = closes?.find((c) => c.day === today);
+  return shut ? (Object.fromEntries(FOODS.map((f) => [f.key, closedPlan(plan[f.key], shut.totals[f.key])])) as FeedPlan) : plan;
 });
 
 /** Hari sebelumnya yang jadwalnya belum selesai: makanannya tidak ikut siap. Kunci "tanggal|makanan". */
@@ -184,9 +187,14 @@ export const getMeals = cache(async (): Promise<PlannedMeals> => {
   const today = todayJakarta();
   const isFood = (k: string): k is FoodKey => FOODS.some((f) => f.key === k);
   const old = [...new Set(cons.meals.waiting.filter((w) => w.day !== today && w.day >= PLAN_FROM && isFood(w.kind)).map((w) => w.day))];
-  const [plan, blocked] = await Promise.all([getFeedPlan(), unfinishedBefore(old, today)]);
-  const waiting = cons.meals.waiting.filter((w) => !isFood(w.kind) || (w.day === today ? plan[w.kind].ready : !blocked.has(`${w.day}|${w.kind}`)));
-  return { meals: { ...cons.meals, waiting }, plan };
+  const [plan, blocked, closes] = await Promise.all([getFeedPlan(), unfinishedBefore(old, today), getDayCloses()]);
+  // Hari yang ditutup: yang separuhnya selesai tetap boleh. Tugas yang dipindah tidak membuat harinya dianggap beres.
+  const past = (day: string, kind: FoodKey) => {
+    const c = closes?.find((x) => x.day === day);
+    return !!c?.foods.includes(kind) || (!(kind === "rencana" && c?.moved.length) && !blocked.has(`${day}|${kind}`));
+  };
+  const waiting = cons.meals.waiting.filter((w) => !isFood(w.kind) || (w.day === today ? plan[w.kind].ready : past(w.day, w.kind)));
+  return { meals: { ...cons.meals, waiting }, plan, close: closes ? { can: hourJakarta() >= CLOSE_HOUR, closed: closes.some((c) => c.day === today) } : undefined };
 });
 
 /** Makanan hari ini yang sudah siap atau sudah disuapkan, untuk pop-up "sudah siap". */

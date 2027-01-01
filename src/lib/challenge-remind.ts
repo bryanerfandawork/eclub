@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { closedToday } from "./day-close-server";
 import { todayJakarta } from "./format";
 import { sendPushToSubs, type PushPayload } from "./push";
 import { posOfRegency } from "./regency-pos";
@@ -84,8 +85,11 @@ export async function sendChallengeReminders(admin: SupabaseClient, now = Date.n
       }
     }),
   );
+  // Harinya sudah ditutup (SQL 176): ajakan mengisi berhenti sampai besok. Waktu sholat tetap diingatkan.
+  const shut = await closedToday(admin, [...new Set(near.map((c) => c.user_id))]);
   const due: { c: Row; r: RemindAt }[] = [];
   for (const c of near) {
+    if (shut.has(c.user_id) && !isPrayer(c)) continue;
     const full = { ...blank(c), logs: logs.get(c.id) ?? {}, last_done: last.get(c.id) ?? null } as Challenge;
     const r = remindDue(full, day, places.get(c.user_id) ?? null, now);
     if (r) due.push({ c, r });

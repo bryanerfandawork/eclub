@@ -5,6 +5,14 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.96.0 - 2027-01-01
+- Tombol Tutup hari ini di Taman, mulai jam 20.00 WIB, untuk hari yang memang tidak selesai.
+- Makanan yang separuh daftarnya sudah selesai tetap bisa disuapkan setelah hari ditutup.
+- Tugas yang belum selesai bisa dipindah ke besok, dan Anda yang memilih. Tugas rutin tetap mengikuti jadwalnya sendiri.
+- Bisa dibuka lagi sebelum jam 24.00 WIB. Tugas yang tadi dipindah kembali ke hari ini.
+- Setelah ditutup, ajakan mengisi tantangan berhenti sampai besok. Waktu sholat tetap diingatkan.
+- SQL 176_tutup_hari (pemilik aplikasi).
+
 ## 0.95.0 - 2027-01-01
 - Bacaan rutin Al-Qur'an punya tempat sendiri. Membuka surat lain, misalnya Yasin atau Al-Kahfi, tidak lagi menggeser ayat bacaan rutinmu.
 - Surat lain tercatat terpisah di Bacaan lain, lengkap dengan ayat terakhirnya. Bisa dilanjutkan atau dibaca dari awal.

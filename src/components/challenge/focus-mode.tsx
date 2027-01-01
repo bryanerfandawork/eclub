@@ -300,7 +300,7 @@ function Body({ items, f, now, a, first, plus, pick, setPick, patch, close }: { 
       {/* Penutup malam: memakai fitur yang sudah ada (Syukur, Rencana, Diary), bukan isian baru. */}
       {now.hour >= 18 && !f.due.length && (
         <div className="mt-4 rounded-3xl bg-black/15 p-4">
-          <p className="text-sm font-bold">Tutup hari ini, 2 menit saja</p>
+          <p className="text-sm font-bold">Sebelum tidur, 2 menit saja</p>
           <div className="mt-2 grid grid-cols-3 gap-2 text-center text-xs font-semibold">
             {(
               [

@@ -12,7 +12,7 @@ import { getFinNow } from "@/lib/finance-server";
 import { getAccWaiting, getMyShift } from "@/lib/shift-server";
 import { getSub } from "@/lib/sub-server";
 import { getMyRunning } from "@/lib/worktime-server";
-import { Attention, Birthday, Challenges, Comeback, Dates, Face, Game, Money, Notices, Offers, Rewards, Routine, Services, Social, Streak, Tasks, Tools, getBase, getDayState, getStatusHabits, topReady } from "./sections";
+import { Attention, Birthday, Challenges, Comeback, Dates, DayEnd, Face, Game, Money, Notices, Offers, Rewards, Routine, Services, Social, Streak, Tasks, Tools, getBase, getDayState, getStatusHabits, topReady } from "./sections";
 import { Week } from "./week";
 
 export const metadata = { title: "Hari ini" };
@@ -80,6 +80,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       {aiConfigured() && (acc.tier === "pro" || admin) && !simple && <SmartNudge />}
 
       <Part wait={<Wait h="h-64" />}><Tasks /></Part>
+      {!simple && <Part quiet><DayEnd /></Part>}
       <Part quiet><Week /></Part>
       <Part><Dates /></Part>
       <Part><Challenges fresh={sp.tantangan} /></Part>
