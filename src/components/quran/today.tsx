@@ -11,7 +11,7 @@ export async function QuranToday() {
   const today = todayJakarta();
   if (!d || !started(d) || (d.paused && d.paused >= today)) return null;
   const n = pagesOn(d.logs, today);
-  const target = targetOf(d, today, n);
+  const target = targetOf(d, today);
   const r = resumeAt(d);
   const ok = n >= target;
   return (

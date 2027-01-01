@@ -39,6 +39,9 @@ export function QuranBeranda({ first, limits: lim, hidden, onRemind, reminded }:
   const tuju = useRef<string | null>(null);
   const [atur, setAtur] = useState<null | "target" | "jeda">(null);
   const [tajwid, setTajwid] = useState(false);
+  /** Sedang memilih ulang ayat bacaan rutin, bukan membuka surat. */
+  const [ubah, setUbah] = useState(false);
+  const [semuaLain, setSemuaLain] = useState(false);
   const [semua, setSemua] = useState(false);
   const today = todayJakarta();
   const week = useMemo(() => Array.from({ length: 7 }, (_, i) => todayJakarta(i - 6)), []);
@@ -46,8 +49,7 @@ export function QuranBeranda({ first, limits: lim, hidden, onRemind, reminded }:
   const mulai = started(data);
   const r = resumeAt(data);
   const n = pagesOn(data.logs, today);
-  const target = targetOf(data, today, n);
-  const lain = data.stop && data.last && data.last.at > data.stop.at && pageOf(data.last.s, data.last.a) !== pageOf(data.stop.s, data.stop.a) ? data.last : null;
+  const target = targetOf(data, today);
   const jeda = !!data.paused && data.paused >= today;
   const set = (x: Partial<QData>) => change((d) => ({ ...d, ...x, prefsAt: new Date().toISOString() }));
   const logs = semua ? data.logs : data.logs.slice(0, 4);
@@ -60,12 +62,10 @@ export function QuranBeranda({ first, limits: lim, hidden, onRemind, reminded }:
 
       <section className="rounded-3xl bg-brand p-5 text-white" aria-label="Lanjut baca">
         <p className="flex items-center gap-1.5 text-sm text-white/80">
-          {data.stop ? (
+          {mulai ? (
             <>
-              <Bookmark className="h-4 w-4 fill-gold text-gold" /> Kamu berhenti di
+              <Bookmark className="h-4 w-4 fill-gold text-gold" /> Bacaan rutinmu sampai di
             </>
-          ) : mulai ? (
-            "Terakhir dibuka"
           ) : (
             "Mulai dari awal, pelan-pelan saja"
           )}
@@ -74,17 +74,20 @@ export function QuranBeranda({ first, limits: lim, hidden, onRemind, reminded }:
         <p className="text-sm text-white/80">
           Juz {now.j} · Halaman {now.p}
         </p>
-        <Link replace href={mulai ? url(r) : "/quran?s=1&a=1"} className="btn-gold mt-4 w-full !rounded-2xl !py-3.5 !text-base">
-          <BookOpen className="h-5 w-5" /> {mulai ? "Lanjut baca" : "Mulai baca"}
+        <Link replace href="/quran" className="btn-gold mt-4 w-full !rounded-2xl !py-3.5 !text-base">
+          <BookOpen className="h-5 w-5" /> {mulai ? "Lanjut bacaan rutin" : "Mulai baca"}
         </Link>
-        {lain && (
-          <Link replace href={url(lain)} className="mt-3 flex items-center justify-between gap-2 text-sm text-white/90">
-            <span>
-              Terakhir dibuka: <b>{namaAyat(lain.s, lain.a)}</b>
-            </span>
-            <ChevronRight className="h-4 w-4 shrink-0" />
-          </Link>
-        )}
+        <button
+          type="button"
+          data-no-busy
+          onClick={() => {
+            setUbah(true);
+            setPilih("surat");
+          }}
+          className="mt-1 -mb-2 flex min-h-11 w-full items-center justify-center text-sm font-semibold text-white/90 underline underline-offset-4"
+        >
+          {mulai ? "Bukan di sini? Ubah ayatnya" : "Sudah sampai ayat lain? Pilih ayatnya"}
+        </button>
       </section>
 
       <div className="grid grid-cols-3 gap-2">
@@ -94,6 +97,34 @@ export function QuranBeranda({ first, limits: lim, hidden, onRemind, reminded }:
           </button>
         ))}
       </div>
+      <p className="-mt-2 px-1 text-xs text-muted">Membuka surat lain tidak mengubah bacaan rutinmu.</p>
+
+      {data.lain.length > 0 && (
+        <section className="card p-4" aria-label="Bacaan lain">
+          <b className="text-heading">Bacaan lain</b>
+          <p className="text-xs text-muted">Surat yang kamu baca di luar bacaan rutin.</p>
+          <ul className="mt-1 divide-y divide-line">
+            {(semuaLain ? data.lain : data.lain.slice(0, 3)).map((x) => (
+              <li key={x.k} className="flex items-center gap-2">
+                <Link replace href={url(x)} className="min-w-0 flex-1 py-3">
+                  <b className="block truncate text-sm text-heading">{SURAT[x.k - 1].n}</b>
+                  <span className="block text-xs text-muted">Sampai {x.s === x.k ? `ayat ${x.a}` : namaAyat(x.s, x.a)}. Ketuk untuk lanjut.</span>
+                </Link>
+                {!(x.s === x.k && x.a === 1) && (
+                  <Link replace href={url({ s: x.k, a: 1 })} className="flex min-h-11 shrink-0 items-center rounded-full bg-paper px-4 text-xs font-semibold text-heading ring-1 ring-line">
+                    Dari awal
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
+          {data.lain.length > 3 && (
+            <button type="button" data-no-busy onClick={() => setSemuaLain(!semuaLain)} className="min-h-10 text-sm font-semibold text-brand">
+              {semuaLain ? "Tampilkan sedikit" : `Lihat ${data.lain.length} surat`}
+            </button>
+          )}
+        </section>
+      )}
       <button type="button" data-no-busy onClick={() => setTajwid(true)} className="flex min-h-14 w-full items-center gap-3 rounded-2xl bg-white px-4 py-3 text-left ring-1 ring-line">
         <GraduationCap className="h-6 w-6 shrink-0 text-brand" />
         <span className="flex-1">
@@ -255,13 +286,19 @@ export function QuranBeranda({ first, limits: lim, hidden, onRemind, reminded }:
         <Pilih
           first={pilih}
           now={now}
+          {...(ubah ? { title: "Bacaan rutinmu sampai mana?", mulai: "Mulai dari awal surat" } : {})}
           onClose={() => {
             setPilih(null);
+            setUbah(false);
             // Lembar ditutup dulu lewat riwayat browser, baru pindah halaman.
             if (tuju.current) router.replace(tuju.current);
           }}
           onPick={(s, a) => {
-            tuju.current = url({ s, a });
+            if (!ubah) tuju.current = url({ s, a });
+            else {
+              change((d) => ({ ...d, stop: { s, a, at: new Date().toISOString() } }));
+              toast(`Bacaan rutinmu sekarang di ${namaAyat(s, a)}.`);
+            }
           }}
         />
       )}

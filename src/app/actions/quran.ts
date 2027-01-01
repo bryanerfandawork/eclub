@@ -7,7 +7,7 @@ import { getMe } from "@/lib/me";
 import { todayJakarta } from "@/lib/format";
 import { claimAmalanPoints } from "@/lib/amalan-server";
 import { getQuran, getQuranLimits, quranOpen } from "@/lib/quran-server";
-import { EMPTY, PAGES, gabung, keyOf, pagesOn, validAyat, type Log, type Mark, type Pos, type QData, type QLimits } from "@/lib/quran";
+import { EMPTY, PAGES, gabung, gabungLain, keyOf, pagesOn, validAyat, type Lain, type Log, type Mark, type Pos, type QData, type QLimits } from "@/lib/quran";
 import { addPagesToChallenge } from "./challenge";
 
 /** ready false = catatan tetap di HP (SQL 145 belum dijalankan atau mode demo). */
@@ -39,10 +39,15 @@ function bersih(raw: QData): QData {
   }
   const marks: Mark[] = [];
   for (const m of list(raw.marks).slice(0, 1000) as unknown as Mark[]) if (validAyat(m.s, m.a) && time(m.at)) marks.push({ s: m.s, a: m.a, note: String(m.note ?? "").trim().slice(0, 1000) || null, at: time(m.at) });
+  const lain = gabungLain([], (list(raw.lain).slice(0, 50) as unknown as Lain[]).flatMap((x) => {
+    const p = pos(x);
+    return p && validAyat(x.k, 1) ? [{ k: x.k, ...p }] : [];
+  }));
   return {
     uid: "",
     stop: pos(raw.stop),
     last: pos(raw.last),
+    lain,
     goal: int(raw.goal, 1, PAGES),
     finish: date(raw.finish, today, todayJakarta(1830)),
     paused: date(raw.paused, today, todayJakarta(60)),
@@ -93,8 +98,13 @@ export async function syncQuran(hp: QData | null): Promise<SyncResult> {
     goal: next.goal, ...(limits.full ? { finish_on: next.finish } : {}), paused_until: next.paused, prefs_at: next.prefsAt || null,
     round: next.round, read_pages: next.read, khatam: next.khatam, updated_at: now,
   };
+  // Sebelum SQL 175 dijalankan kolom lain belum ada. Catatan yang lain tetap harus tersimpan.
+  const simpanState = async () => {
+    const r = await db.from("quran_state").upsert({ ...state, lain: next.lain });
+    return r.error && ["PGRST204", "42703"].includes(r.error.code) ? db.from("quran_state").upsert(state) : r;
+  };
   const res = await Promise.all([
-    db.from("quran_state").upsert(state),
+    simpanState(),
     logs.length ? db.from("quran_sessions").upsert(logs.map((l) => ({ id: l.id, user_id: user.id, day: l.day, started_at: l.start, ended_at: l.end, from_s: l.f[0], from_a: l.f[1], to_s: l.t[0], to_a: l.t[1], pages: l.p, marked: l.m }))) : null,
     marks.length ? db.from("quran_marks").upsert(marks.map((m) => ({ user_id: user.id, s: m.s, a: m.a, note: m.note, updated_at: m.at }))) : null,
     ...gone.map((m) => db.from("quran_marks").delete().eq("user_id", user.id).eq("s", m.s).eq("a", m.a)),

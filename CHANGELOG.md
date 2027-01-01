@@ -5,6 +5,13 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.95.0 - 2027-01-01
+- Bacaan rutin Al-Qur'an punya tempat sendiri. Membuka surat lain, misalnya Yasin atau Al-Kahfi, tidak lagi menggeser ayat bacaan rutinmu.
+- Surat lain tercatat terpisah di Bacaan lain, lengkap dengan ayat terakhirnya. Bisa dilanjutkan atau dibaca dari awal.
+- Saat membaca surat lain ada pita emas di atas: Ke rutin untuk kembali, atau Jadikan rutin untuk pindah ke surat itu.
+- Tempat rutinnya keliru? Tekan Ubah ayatnya di halaman depan Al-Qur'an, lalu pilih ayatnya. Terbuka untuk semua paket.
+- SQL 175_quran_bacaan_lain (pemilik aplikasi).
+
 ## 0.94.0 - 2027-01-01
 - Mentoring 1-on-1 terbuka setiap hari pukul 13.00, 14.00, 20.00, dan 21.00 WIB, selalu untuk 14 hari ke depan. Satu jam hanya untuk satu orang.
 - Harga mentoring Rp750.000, harga perkenalan Rp499.000 sampai 31 Januari 2027. Member Plus dan Pro AI Rp399.000.
