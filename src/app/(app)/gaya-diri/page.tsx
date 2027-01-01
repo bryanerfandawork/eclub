@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Crown, Lock, RotateCcw, Sparkles } from "lucide-react";
 import { DiscChart } from "@/components/disc-chart";
 import { OrderButton } from "@/components/order-button";
+import { TestHint } from "@/components/test-hint";
 import { PageHeader } from "@/components/ui";
 import { rupiah } from "@/lib/format";
 import { DISC_QUESTIONS, DISC_TYPES } from "@/lib/disc/data";
@@ -40,6 +41,7 @@ export default async function DiscPage({ searchParams }: { searchParams: Promise
           title="Tes Gaya Diri"
           desc="Pahami gaya perilaku alami Anda: cara Anda mengambil keputusan, bergaul, bekerja, dan menghadapi tekanan."
         />
+        <TestHint test="gaya" />
         {locked ? (
           <PlusLock
             title="Kenali gaya diri Anda dengan Tes Gaya Diri"
@@ -66,6 +68,7 @@ export default async function DiscPage({ searchParams }: { searchParams: Promise
     <>
       <PageHeader eyebrow="Hasil Tes Gaya Diri" title="Profil kepribadian Anda" desc={`Diambil ${new Date(latest.created_at).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}.`} />
 
+      <TestHint test="gaya" />
       <section className="relative overflow-hidden rounded-3xl p-6 text-white shadow-lift lg:p-8" style={{ background: `linear-gradient(135deg, #8b2220, ${ins.color})` }}>
         <p className="eyebrow">Gaya dominan Anda</p>
         <h2 className="mt-2 text-3xl font-bold lg:text-4xl">

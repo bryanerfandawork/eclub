@@ -77,6 +77,7 @@ export const TES: Tes[] = [
   { name: "Tes Jalur Rezeki", untuk: "menemukan pekerjaan yang paling menghidupkan Anda, dan membandingkannya dengan yang Anda kerjakan sehari-hari", feature: "Tes Jalur Rezeki" },
   { name: "Tes Gaya Diri", untuk: "mengenal cara bekerja, berkomunikasi, pemicu stres, serta peran dan karier yang paling cocok", feature: "Tes Gaya Diri" },
   { name: "8 Wheel Entrepreneur", untuk: "mengukur 8 sisi diri entrepreneur: mana yang sudah kuat, mana yang perlu diperkuat", feature: "8 Wheel Entrepreneur" },
+  { name: "Roda Hidup", untuk: "mengecek 8 bagian hidup, dari kesehatan sampai keluarga, supaya tidak ada yang terabaikan", feature: "Roda Hidup" },
   { name: "Personal SWOT & Peta Income", untuk: "memetakan kekuatan, peluang, dan ide penghasilan yang cocok dengan minat & bakat", feature: "Personal SWOT & Peta Income" },
 ];
 
@@ -139,12 +140,12 @@ export const BAB: Bab[] = [
     when: "Hari 2",
     title: "Kenali diri dulu, baru melangkah",
     story:
-      "Sebelum sibuk mencatat, {nama} mengikuti beberapa tes singkat di EClub. Hasilnya bikin ia tersenyum: ternyata ia kuat mengajak orang dan menjaga hubungan, tapi lemah di pencatatan dan sistem. Pantas {usaha} ramai pelanggan setia, tapi uangnya tidak pernah jelas. Lewat My Life ia menulis apa arti sukses baginya, dan di Peta Income ia memetakan dari mana saja uangnya datang. Semua hasilnya tersimpan dan dipakai fitur lain, mulai dari langkah sampai kelas yang disarankan.",
+      "Sebelum sibuk mencatat, {nama} mengikuti beberapa tes singkat di EClub. Hasilnya bikin ia tersenyum: ternyata ia kuat mengajak orang dan menjaga hubungan, tapi lemah di pencatatan dan sistem. Pantas {usaha} ramai pelanggan setia, tapi uangnya tidak pernah jelas. Awalnya ia bingung membedakan tesnya, lalu halaman Siapa Saya menjelaskannya seperti naik mobil: ada petanya, jenis mobilnya, cara menyetirnya, mesinnya, dan penumpangnya. Lewat My Life ia menulis apa arti sukses baginya, dan di Peta Income ia memetakan dari mana saja uangnya datang. Semua hasilnya tersimpan dan dipakai fitur lain, mulai dari langkah sampai kelas yang disarankan.",
     thought: "Pantesan. Bukan aku malas, memang bagian ini yang perlu dibantu.",
-    features: ["Cek Posisi", "My Life", "Personal SWOT & Peta Income"],
+    features: ["Siapa Saya", "Cek Posisi", "Roda Hidup", "My Life", "Personal SWOT & Peta Income"],
     shots: [],
     ragu: [
-      { q: "Hasil tes cuma jadi pajangan?", a: "Tidak. Hasil tes dipakai untuk mengarahkan langkah: Cek Posisi menentukan langkah SEF dan kelas, Gaya Diri memberi saran peran dan karier, Peta Income memberi ide penghasilan, dan semuanya ikut tersusun di CV Saya." },
+      { q: "Hasil tes cuma jadi pajangan?", a: "Tidak. Hasil tes dipakai untuk mengarahkan langkah: Siapa Saya menggabungkan semuanya menjadi langkah berikutnya, Cek Posisi menentukan langkah SEF dan kelas, Gaya Diri memberi saran peran dan karier, Peta Income memberi ide penghasilan, dan semuanya ikut tersusun di CV Saya." },
     ],
     tests: true,
     stage: 2,
@@ -243,7 +244,7 @@ export const BAB: Bab[] = [
     when: "Hari ke-16",
     title: "Hadiah: coba Plus gratis 7 hari",
     story:
-      "Karena rajin, {nama} otomatis ditawari Trial Plus. Sekali tekan, layar selamat muncul dan aplikasinya berganti warna jadi maroon dan emas. Paginya disambut Layar Mulai Hari dengan hadiah kejutan. Di Ikhtiar Langit kini semua bacaan bisa dihitung: shalawat 1.000x ia cicil di sela melayani pesanan, dan hitungannya tidak hilang walau HP tertutup. Amalannya tidak lagi dibatasi tiga, jadi Dhuha dan puasa Senin Kamis ikut masuk, dan Minggu malam HP mengingatkannya menyiapkan sahur. Ia juga mencoba Game Doa & Afirmasi: setiap mengucap \"Aku makin dekat dengan umroh bersama Ibu\", Tumbu ikut melompat. Analisa Jalur Rezeki, Tes Gaya Diri, dan 8 Wheel yang dulu terkunci kini terbuka, dan ia baru paham kenapa selalu lemah di urusan sistem. Tantangan sholatnya juga selesai: evaluasi menunjukkan Ashar paling sering terlewat, dan satu ketukan menjadikannya kebiasaan tetap. Ia langsung menulis tantangan sendiri, \"Kurangi minuman manis 30 hari\". Tumbu pun memakai peci dari Toko Avatar yang ditukar dengan poin.",
+      "Karena rajin, {nama} otomatis ditawari Trial Plus. Sekali tekan, layar selamat muncul dan aplikasinya berganti warna jadi maroon dan emas. Paginya disambut Layar Mulai Hari dengan hadiah kejutan. Di Ikhtiar Langit kini semua bacaan bisa dihitung: shalawat 1.000x ia cicil di sela melayani pesanan, dan hitungannya tidak hilang walau HP tertutup. Amalannya tidak lagi dibatasi tiga, jadi Dhuha dan puasa Senin Kamis ikut masuk, dan Minggu malam HP mengingatkannya menyiapkan sahur. Ia juga mencoba Game Doa & Afirmasi: setiap mengucap \"Aku makin dekat dengan umroh bersama Ibu\", Tumbu ikut melompat. Analisa Jalur Rezeki, Tes Gaya Diri, dan 8 Wheel yang dulu terkunci kini terbuka, dan Siapa Saya menggabungkan semuanya menjadi 3 langkah. Ia baru paham kenapa selalu lemah di urusan sistem. Tantangan sholatnya juga selesai: evaluasi menunjukkan Ashar paling sering terlewat, dan satu ketukan menjadikannya kebiasaan tetap. Ia langsung menulis tantangan sendiri, \"Kurangi minuman manis 30 hari\". Tumbu pun memakai peci dari Toko Avatar yang ditukar dengan poin.",
     thought: "Ya ampun, dzikir pagi jadi nggak kerasa. Anakku juga ikut main.",
     tests: true,
     features: ["Warna khas tiap paket", "Layar Mulai Hari", "Ikhtiar Langit", "Game Doa & Afirmasi", "Tes Jalur Rezeki", "Tes Gaya Diri", "8 Wheel Entrepreneur", "Evaluasi & laporan tantangan", "Tulis tantangan sendiri", "Toko Avatar & gerakan", "Musim tiap 3 bulan"],

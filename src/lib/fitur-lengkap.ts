@@ -401,9 +401,11 @@ export const FITUR_SECTIONS: FSection[] = [
     ],
     items: [
       { t: "CV Saya", d: "CV standar perusahaan (PDF), terisi dari Aktivitas, kelas, dan momen Linimasa Anda.", tier: "Plus" },
+      { t: "Siapa Saya", d: "Lima tes dijelaskan semudah naik mobil: di mana Anda sekarang, pekerjaan apa yang Anda sukai, bagaimana Anda bersikap, apa yang perlu dilatih, dan apakah hidup ikut terurus. Hasilnya digabung menjadi satu, lengkap dengan langkah berikutnya. Gratis: ringkasan dan satu langkah. Plus: kesimpulan lengkap dan tiga langkah. Pro AI: dibahas dengan Coach AI.", tier: "Gratis + Plus", baru: true },
       { t: "Tes Jalur Rezeki", d: "28 pilihan singkat untuk menemukan pekerjaan yang paling menghidupkan Anda dari delapan jalur, dengan grafik jaring laba-laba. Plus: jebakan uang, ide penghasilan, rekan pelengkap, dan rencana 4 minggu.", tier: "Gratis + Plus" },
       { t: "Tes Gaya Diri", d: "Kenali cara Anda bekerja, berkomunikasi, dan karier yang cocok.", tier: "Plus" },
       { t: "8 Wheel Entrepreneur", d: "Ukur 8 sisi diri entrepreneur dan lihat yang perlu diperkuat.", tier: "Plus" },
+      { t: "Roda Hidup", d: "Nilai 8 bagian hidup dalam 2 menit, dari kesehatan sampai keluarga, lalu lihat yang butuh perhatian.", tier: "Gratis" },
       { t: "Personal SWOT & Peta Income", d: "Kekuatan dan peluang Anda, plus peta uang masuk yang terisi dari catatan Keuangan. Plus: perkembangan 6 bulan dan 9 ide penghasilan yang cocok.", tier: "Gratis + Plus" },
       { t: "Kelas berjenjang & sertifikat", d: "Kelas mengikuti 5 langkah SEF, sertifikat bisa dicek keasliannya.", tier: "Gratis + Plus" },
       { t: "Artikel", d: "Bacaan singkat yang praktis, sebagian khusus Plus.", tier: "Gratis + Plus" },

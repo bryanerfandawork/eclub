@@ -67,7 +67,7 @@ const TEST = {
   hidup: async (): Promise<MiniRow> => {
     const w = (await getWheelHistory(1))[0];
     const list = w ? WHEEL_AREAS.map((a) => ({ label: a.label.split(" & ")[0], value: Number((w.scores as unknown as Record<string, number>)[a.key] ?? 0) })) : null;
-    return list ? { icon: "❤️", title: "Roda kehidupan", note: edges(list), value: avg(list), href: "/wheel-of-life" } : { icon: "❤️", title: "Roda kehidupan", note: "Belum diisi, sekitar 2 menit", href: "/wheel-of-life" };
+    return list ? { icon: "❤️", title: "Roda Hidup", note: edges(list), value: avg(list), href: "/wheel-of-life" } : { icon: "❤️", title: "Roda Hidup", note: "Belum diisi, sekitar 2 menit", href: "/wheel-of-life" };
   },
   usaha: async (): Promise<MiniRow> => {
     const [[r], limit] = await Promise.all([getAssessmentResults("8-wheel-entrepreneur", 1), getLimit("assessment_attempts")]);

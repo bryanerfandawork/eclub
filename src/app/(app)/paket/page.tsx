@@ -32,7 +32,7 @@ const PLUS_SHORT = [
   "Kerja tim: tugas rutin, bukti, ACC, catatan rapat, dan laporan PDF",
   "Bisnisku: kasir, stok, pesanan, laba, dan toko online",
   "Keuangan lengkap, kekayaan bersih, dan kas bersama",
-  "Acara + Google Calendar, CV Saya, Tes Gaya Diri, dan affiliate",
+  "Acara + Google Calendar, CV Saya, Tes Gaya Diri, kesimpulan lengkap semua tes, dan affiliate",
 ];
 
 /** Bagian panjang dilipat, supaya pilihan paket langsung terlihat di HP (28 Des 2026). */
