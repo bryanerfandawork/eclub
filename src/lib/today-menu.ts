@@ -21,6 +21,7 @@ const ALL: [icon: string, label: string, href: string, views: View[]][] = [
   ["📁", "Aktivitas", "/tim", ["full", "lite", "simple"]],
   ["🗓️", "Acara", "/tim/acara", ["full", "simple"]],
   ["🔥", "Tantangan", "/tantangan", ["full", "lite", "simple"]],
+  ["🍅", "Pomodoro", "/fokus", ["full", "lite", "simple"]],
   ["🔔", "Pengingat", "/pengingat", ["full", "lite", "simple"]],
   ["✨", "Mimpi", "/goals", ["full", "lite"]],
   ["❤️", "My Life", "/my-life", ["full"]],

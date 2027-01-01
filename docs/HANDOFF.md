@@ -1111,3 +1111,9 @@ Masalahnya: fitur Mimpi jarang dibuka karena terpisah dari kegiatan harian. Jadi
 - **Pengingat** `lib/dream-remind.ts`, dipanggil `api/cron/acara` tiap 5 menit. Plus dan Pro AI, sekali sehari, berhenti bila langkah sudah selesai atau hari sudah ditutup.
 - **3 pertanyaan** di `/goals/baru?bantu=1`: `FINDER`, `SMALL_DREAMS`, `findDreams()` di `lib/dream-templates.ts`. Tanpa AI.
 - Paket: fitur `dream_daily`. Gratis semua alur harian dan jejak 7 hari; Plus pengingat dan jejak 30 hari; Pro AI memakai saran langkah AI yang sudah ada.
+
+## Pomodoro (v0.100.0, SQL 180)
+- Tabel `pomodoros` (tulis hanya lewat `pomo_save`). Pemutar global `components/pomodoro/player.tsx` di AppShell; pilihan di `starter.tsx`; tombol pasang-di-mana-saja `focus-start.tsx` (`<FocusStart kind="task"|"plan" id title />`).
+- Musik disintesis Web Audio (`lib/pomodoro-audio.ts`): tidak ada berkas audio, jadi tidak ada lisensi pihak ketiga.
+- Batas: bunyi butuh aplikasi terbuka (browser HP bisa menghentikan audio saat layar dikunci). Tidak ada notifikasi push saat siklus selesai.
+- Istirahat pendek tidak menjeda timer kerja. Rencana pribadi dicatat lewat `pomodoros.plan_id`, bukan `ws_time_logs`.

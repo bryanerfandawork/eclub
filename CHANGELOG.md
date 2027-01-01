@@ -5,6 +5,13 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.100.0 - 2027-01-01
+- Pomodoro: 25 menit fokus 5 istirahat, atau 50 fokus 10 istirahat. Bisa dari tugas Aktivitas (timer kerja ikut menyala), dari shift, atau dari halaman Pomodoro.
+- Musik fokus: hujan, ombak, hutan, lofi, up-beat, atau tanpa musik. Dibuat oleh aplikasi sendiri, jadi bebas hak cipta dan tidak memakai kuota. Bunyi mulai dan bunyi istirahat berbeda.
+- Rincian shift mencatat siklus ke berapa, mengerjakan apa, dan jam berapa. Laporan Aktivitas menghitung siklus per orang.
+- Gratis: 25/5 dan suara hujan. Plus (juga saat shift atau di Aktivitas tim): 50/10 dan semua musik.
+- SQL 180_pomodoro (pemilik aplikasi).
+
 ## 0.98.0 - 2027-01-01
 - Tes baru: 28 pilihan singkat untuk menemukan pekerjaan yang paling menghidupkan Anda dari delapan jalur. Sekitar 5 menit, terbuka untuk semua paket.
 - Hasilnya grafik jaring laba-laba dengan dua garis: yang Anda sukai dan yang sehari-hari dikerjakan.

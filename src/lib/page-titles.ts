@@ -10,6 +10,7 @@ const TITLES: [string, string][] = [
   ["/income", "Peta Income"],
   ["/jalur-rezeki", "Jalur Rezeki Anda"],
   ["/journey", "Langkah awal"],
+  ["/fokus", "Pomodoro"],
   ["/keuangan", "Keuangan"],
   ["/keuangan/kantong", "Kantong uang"],
   ["/keuangan/tagihan", "Tagihan & Piutang"],

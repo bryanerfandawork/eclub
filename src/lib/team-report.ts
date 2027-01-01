@@ -15,6 +15,7 @@ import { getDeal } from "./project-money-server";
 import { todayJakarta } from "./format";
 import { getWsLogs } from "./worktime-server";
 import { attendance, clock, fmtDur, fmtDurShort, secondsByUser } from "./worktime";
+import { getPomodoros } from "./pomodoro-server";
 
 /**
  * Laporan Aktivitas siap unduh (PDF / PowerPoint): rangkuman satu Aktivitas untuk satu periode.
@@ -387,13 +388,14 @@ export async function buildActivityReport(wsId: string, period: ReturnType<typeo
   // Jam kerja & presensi dari timer "Mulai kerjakan" (SQL 076). Data dibaca sesuai hak pengguna.
   const logs = (await logsQ) ?? [];
   const att = attendance(logs);
+  const pomos = (await getPomodoros({ wsId, from, to, limit: 5000 })) ?? [];
   const work = {
     total: logs.length ? fmtDur([...secondsByUser(logs).values()].reduce((a, b) => a + b, 0), false) : null,
     people: [...secondsByUser(logs)]
       .sort((a, b) => b[1] - a[1])
       .map(([uid, sec]) => {
         const days = new Set(att.filter((a) => a.user_id === uid).map((a) => a.day)).size;
-        return { name: nameOf(uid), hours: fmtDur(sec, false), days, avg: fmtDurShort(days ? sec / days : 0), tasks: new Set(logs.filter((l) => l.user_id === uid).map((l) => l.task_id)).size };
+        return { name: nameOf(uid), hours: fmtDur(sec, false), days, avg: fmtDurShort(days ? sec / days : 0), tasks: new Set(logs.filter((l) => l.user_id === uid).map((l) => l.task_id)).size, cycles: pomos.filter((p) => p.user_id === uid).length };
       }),
     days: att
       .slice(0, 400)

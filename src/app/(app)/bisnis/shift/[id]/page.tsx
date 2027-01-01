@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { ShiftNumbers } from "@/components/shift/my-shift";
+import { PomodoroList } from "@/components/pomodoro/list";
+import { getPomodoros } from "@/lib/pomodoro-server";
 import { OwnerShiftActions } from "@/components/shift/owner-actions";
 import { rupiah, tanggalPanjang } from "@/lib/format";
 import { CASH_LABEL, clockAt, diffText, diffTone, durText, lateText } from "@/lib/shift";
@@ -17,6 +19,7 @@ export default async function ShiftDetailPage({ params }: { params: Promise<{ id
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const [res, { shop, access, shops }] = await Promise.all([getShift(id), getMyShop()]);
+  const pomos = await getPomodoros({ shiftIds: [id] });
   // Shift dari bisnis lain milik member: pindah ke bisnis itu dulu.
   if (res && shop && res.shift.shop_id !== shop.id && shops.some((x) => x.id === res.shift.shop_id)) return <Go to={`/api/bisnis/pilih?id=${res.shift.shop_id}&ke=shift-${id}`} />;
   if (!res || !shop || res.shift.shop_id !== shop.id || !(access.owner || canShop(access, "laporan"))) notFound();
@@ -37,6 +40,7 @@ export default async function ShiftDetailPage({ params }: { params: Promise<{ id
           {s.end_reason === "auto" && <p className="mt-1 text-xs text-muted">Lupa ditutup, jadi jam selesainya memakai jadwal.</p>}
           {s.note && <p className="mt-3 rounded-xl bg-paper p-3 text-sm text-ink">“{s.note}”</p>}
           <div className="mt-4"><ShiftNumbers s={stats} opening={s.opening_cash} /></div>
+          {!!pomos?.length && <div className="mt-4 border-t border-line pt-4"><PomodoroList list={pomos} /></div>}
           {s.ended_at && s.opening_cash != null && (
             <div className="mt-3 flex items-center justify-between rounded-xl bg-paper p-3 text-sm">
               <span className="text-muted">Dihitung kasir {s.counted_cash == null ? "–" : rupiah(s.counted_cash)}</span>
