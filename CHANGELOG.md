@@ -5,6 +5,14 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.111.0 - 2027-01-01
+- Tugas sendiri sudah beres? EClub langsung bertanya apakah shift juga selesai, walaupun masih ada tugas teman yang Anda bantu. Menjelang jam pulang, pertanyaannya juga muncul kalau tugas Anda masih tersisa.
+- Jadwal shift sudah selesai tapi belum ditutup: muncul pertanyaan saat aplikasi dibuka, dan pengingat ke HP petugas saat jam selesai dan 30 menit sesudahnya. Setelah 1 jam, pemilik ikut dikabari.
+- Telat menutup shift? Pilih jam selesai yang sebenarnya: sekarang, sesuai jadwal, atau jam lain. Jam kerjanya jadi benar, dan pemilik tetap melihat kapan shift itu ditutup.
+- Pemilik juga bisa memilih jam selesai saat menutup shift petugas. Petugasnya dikabari jam kerja yang tercatat.
+- Pop-up Mulai shift juga? dan Selesaikan shift juga? muncul lagi. Sejak pembaruan 0.108.0 pertanyaannya bisa tidak muncul.
+- SQL 184 wajib dijalankan.
+
 ## 0.110.0 - 2027-01-01
 - Di paket Gratis, tes yang bisa diisi adalah Growth Stage, lengkap dengan langkah pertama Anda. Talent Type, People Style, Business Skills, dan Life Balance terbuka di Plus dan Pro AI.
 - Hasil tes yang sudah pernah Anda isi tetap bisa dilihat.

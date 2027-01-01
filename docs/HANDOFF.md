@@ -1006,7 +1006,7 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - `shift_stats_raw`: tugas masuk ke shift menurut `coalesce(review_at, done_at)`, termasuk yang menunggu ACC (`wait`). Next SQL = 155.
 
 ## Shift dan Aktivitas saling mengingatkan (29 Des 2026, v0.73.0, SQL 156_sambung_shift_tugas)
-- Satu pop-up `components/shift/bridge.tsx` di AppShell. Server action mengirimnya lewat `?sambung=mulai|selesai|beres-<aktivitas>`, komponen klien lewat `sambungShift()` di `lib/shift-bridge.ts`. Isinya diputuskan `actions/shift-bridge.ts` + RPC `shift_bridge`. Jangan membuat pop-up kedua.
+- Satu pop-up `components/shift/bridge.tsx` di AppShell. Server action mengirimnya lewat `?sambung=mulai|selesai|beres-<aktivitas>`, komponen klien lewat `sambungShift()` di `lib/shift-bridge.ts`. Isinya diputuskan `lib/shift-bridge-server.ts` + RPC `shift_bridge`. Jangan membuat pop-up kedua.
 - Selalu bertanya, tidak pernah otomatis (Ridha). Shift hanya ditawarkan bila orangnya terjadwal: paling cepat 3 jam sebelum mulai dan jamnya belum lewat. Hanya Aktivitas yang terhubung ke bisnis itu. Jeda tidak bertanya.
 - Jawaban "nanti" diingat per shift di HP; setelah jam shift habis ditanya lagi. Saat Stop kerja membuka isian lapor, pertanyaan shift menunggu laporannya terkirim.
 - Uang laci 0 = `opening_cash` kosong (tanpa laci). Bila ternyata menerima uang tunai, `shift_end` tetap mencocokkan dengan modal awal 0. `MoneyInput` punya `zero` supaya angka 0 terlihat. Next SQL = 157.
@@ -1221,3 +1221,12 @@ Masalahnya: fitur Mimpi jarang dibuka karena terpisah dari kegiatan harian. Jadi
 - **Kesimpulan Gratis** hanya memakai Growth Stage, 1 langkah.
 - **Syarat naik tahap** Personal Mapping mengarah ke `/potensi#minat` (gratis). Jangan membuat syarat tahap yang hanya bisa dipenuhi dengan tes berbayar.
 - Next SQL = 186 bila 184 dan 185 terpakai (cek folder `supabase`).
+
+## Shift lupa ditutup (1 Jan 2027, v0.111.0, SQL 184_tutup_shift)
+- Laporan Ridha: tugas dikirim untuk ACC jam 19.05, shift masih berjalan jam 22.19. Pop-up "beres" dulu hanya muncul bila tidak ada tugas tersisa sama sekali, termasuk tugas orang lain yang ia bantu. Pengingat hanya sekali, 30 menit sesudah jadwal.
+- Tetap bertanya, tidak pernah menutup hanya karena tugas selesai (keputusan Ridha 29 Des). `shift_bridge.own` = tugas milik sendiri. Masih ada tugas sendiri: ditanya bila jadwal tinggal 90 menit (`NEAR_END`).
+- `getDueShift` juga mengembalikan shift berjalan yang jadwalnya sudah selesai (`overdue()` di `lib/shift.ts`). "Masih bekerja" = ditanya lagi 30 menit kemudian.
+- `shop_shift_tick`: tahap disimpan di `shop_shifts.end_step` (1 = jam selesai, 2 = 30 menit, 3 = 1 jam ke pemilik). Tanpa jadwal dihitung dari 9 jam. Tutup otomatis tetap 4 jam sesudah jadwal, atau 12 jam bila tanpa jadwal.
+- `shift_end(..., p_ended)`: jam selesai pilihan. Tidak boleh sebelum mulai atau sebelum transaksi terakhir, dan tidak bisa sesudah sekarang. `closed_at` = kapan ditutup, ditampilkan ke pemilik (`closedLate()`). Hitung uang laci tetap wajib untuk petugas. Isian: `components/shift/end-time.tsx`.
+- `notif_sync` versi lengkap terbaru sekarang ada di 184, ubah dari sana. Next SQL = 185 (cek folder `supabase`).
+- Pop-up sambungan membaca lewat `/api/shift/sambung`, bukan server action. Sejak v0.108.0 `toast.tsx` merapikan alamat dengan `history.replaceState(null)`, dan Next.js membuang server action yang sedang menunggu saat itu terjadi. Jangan memanggil server action dari efek yang berjalan bersamaan dengan `?pesan=`.

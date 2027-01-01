@@ -62,7 +62,7 @@ export default async function FiturPlusPage() {
       items: [
         ["🧩", "Tim mengusulkan produk", "Beri peran Produk ke anggota tim. Mereka mengajukan produk baru atau minta hapus, Anda tinggal Setujui atau Tolak.", "/bisnis/produk"],
         ["🧾", "Kasir di HP", "Cepat saat ramai, nota berlogo yang desainnya bisa Anda atur. Semua jualan terekam, kasir ubah transaksi harus ACC Anda.", "/bisnis/kasir"],
-        ["🕒", "Shift tim", "Sekali tekan mulai untuk Kasir dan tugas, diingatkan di HP, tenggang waktu bisa diatur. Jadwal, jam kerja, dan uang laci per orang. Berlaku untuk semua peran, bukan hanya kasir.", "/bisnis/shift"],
+        ["🕒", "Shift tim", "Sekali tekan mulai untuk Kasir dan tugas, diingatkan di HP saat mulai dan saat pulang, tenggang waktu bisa diatur. Jadwal, jam kerja, dan uang laci per orang. Berlaku untuk semua peran, bukan hanya kasir.", "/bisnis/shift"],
         ["👕", "Produk & varian", "Ukuran, warna, atau rasa sesuai jenis produknya. Unggah puluhan produk sekaligus dari foto.", "/bisnis/produk"],
         ["🎁", "Paket hemat", "Gabungkan beberapa produk jadi satu paket. Stoknya mengikuti isinya.", "/bisnis/produk"],
         ["📦", "Stok barang", "Tahu barang dan ukuran yang hampir habis.", "/bisnis/stok"],

@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.110.0";
+export const APP_VERSION = "0.111.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,18 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.111.0",
+    date: "2027-01-01",
+    title: "Shift tidak lagi lupa ditutup",
+    points: [
+      "Tugas sendiri sudah beres? EClub langsung bertanya apakah shift juga selesai, walaupun masih ada tugas teman yang Anda bantu. Menjelang jam pulang, pertanyaannya juga muncul kalau tugas Anda masih tersisa.",
+      "Jadwal shift sudah selesai tapi belum ditutup: muncul pertanyaan saat aplikasi dibuka, dan pengingat ke HP petugas saat jam selesai dan 30 menit sesudahnya. Setelah 1 jam, pemilik ikut dikabari.",
+      "Telat menutup shift? Pilih jam selesai yang sebenarnya: sekarang, sesuai jadwal, atau jam lain. Jam kerjanya jadi benar, dan pemilik tetap melihat kapan shift itu ditutup.",
+      "Pemilik juga bisa memilih jam selesai saat menutup shift petugas. Petugasnya dikabari jam kerja yang tercatat.",
+      "Pop-up Mulai shift juga? dan Selesaikan shift juga? muncul lagi. Sejak pembaruan 0.108.0 pertanyaannya bisa tidak muncul.",
+    ],
+  },
   {
     version: "0.110.0",
     date: "2027-01-01",

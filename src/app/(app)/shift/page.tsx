@@ -39,7 +39,7 @@ export default async function ShiftPage({ searchParams }: { searchParams: Promis
       <PageHeader eyebrow="Tim bisnis" title="Shift saya" desc="Mulai saat tiba, selesai saat pulang. Jam kerja, tugas, stok, dan penjualan Anda tercatat sendiri." />
       {run && my.running && (
         <div className="mb-5">
-          <RunningShift shift={run.shift} shopName={my.running.shop_name} stats={run.stats} cash={run.cash} kasir={my.shops.find((s) => s.id === run.shift.shop_id)?.kasir} ending={sp.selesai === "1"} key={run.shift.id} tz={tzOf(run.shift.shop_id)} pomos={pomos && pomosOf(run.shift.id)} pomoPlus={pomoPlus} />
+          <RunningShift shift={run.shift} shopName={my.running.shop_name} stats={run.stats} cash={run.cash} kasir={my.shops.find((s) => s.id === run.shift.shop_id)?.kasir} ending={sp.selesai === "1"} key={run.shift.id + (sp.selesai ?? "")} tz={tzOf(run.shift.shop_id)} pomos={pomos && pomosOf(run.shift.id)} pomoPlus={pomoPlus} />
         </div>
       )}
       {fresh && <ShiftDone shift={fresh} pomos={pomosOf(fresh.id)} />}

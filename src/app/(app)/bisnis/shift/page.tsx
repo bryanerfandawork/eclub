@@ -13,7 +13,7 @@ import { getMe } from "@/lib/me";
 import { GeoSettings } from "@/components/geo/settings";
 import { getGeoRule } from "@/lib/work-geo-server";
 import { getAccount, getLimit, isAdmin } from "@/lib/plans";
-import { GRACE_DEFAULT, clockAt, diffText, diffTone, durText, lateText } from "@/lib/shift";
+import { GRACE_DEFAULT, clockAt, diffText, diffTone, durText, lateText, overdue } from "@/lib/shift";
 import { getRoster, getShiftPlans, getShifts, getShopActivities } from "@/lib/shift-server";
 import { addDays, localNow, shopZone } from "@/lib/shop-profile";
 import { canShop, getMyShop } from "@/lib/shop-server";
@@ -52,7 +52,7 @@ export default async function ShiftBisnisPage() {
             {live.map((s) => (
               <li key={s.id}><Link href={`/bisnis/shift/${s.id}`} className="flex items-center gap-3 py-2.5">
                 <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-success" />
-                <span className="min-w-0 flex-1"><b className="text-heading">{s.user_name}</b> <span className="text-muted">{s.plan_name}{s.duty ? ` · ${s.duty}` : ""}</span><span className="block text-xs text-muted">Mulai {clockAt(s.started_at, zone.tz)} · {durText(s.started_at)}{s.late_min > 0 ? <span className="font-semibold text-danger"> · {lateText(s.late_min)}</span> : null}{s.place ? ` · 📍 ${s.place}` : ""}</span></span>
+                <span className="min-w-0 flex-1"><b className="text-heading">{s.user_name}</b> <span className="text-muted">{s.plan_name}{s.duty ? ` · ${s.duty}` : ""}</span><span className="block text-xs text-muted">Mulai {clockAt(s.started_at, zone.tz)} · {durText(s.started_at)}{s.late_min > 0 ? <span className="font-semibold text-danger"> · {lateText(s.late_min)}</span> : null}{s.place ? ` · 📍 ${s.place}` : ""}{overdue(s) ? <span className="font-semibold text-danger"> · jadwal selesai {clockAt(s.plan_end!, zone.tz)}, belum ditutup</span> : null}</span></span>
                 <ChevronRight className="h-4 w-4 text-muted" />
               </Link></li>
             ))}

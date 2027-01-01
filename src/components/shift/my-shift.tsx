@@ -12,7 +12,8 @@ import { stopPomodoro, type Pomodoro } from "@/lib/pomodoro";
 import { passGeo } from "@/lib/geo-client";
 import { sambungShift } from "@/lib/shift-bridge";
 import { endShift, moveCash, startShift } from "@/app/actions/shift";
-import { CASH_LABEL, clockAt, diffText, diffTone, durText, payEmoji, type MyShiftShop, type Shift, type ShiftStats } from "@/lib/shift";
+import { EndTime, type EndAt } from "./end-time";
+import { CASH_LABEL, clockAt, diffText, diffTone, durText, overdue, payEmoji, type MyShiftShop, type Shift, type ShiftStats } from "@/lib/shift";
 
 const rp = (n: number) => (n < 0 ? "-" : "") + "Rp" + Math.abs(Math.round(n)).toLocaleString("id-ID");
 
@@ -71,6 +72,9 @@ export function RunningShift({ shift, shopName, stats, tz, cash, kasir, ending, 
   // Mulai tanpa uang laci tapi menerima uang tunai: uangnya tetap dihitung saat pulang.
   const count = drawer || stats.cash > 0;
   const [notMine, setNotMine] = useState(false);
+  // Jadwal sudah lewat: jam selesai yang sebenarnya wajib dipilih.
+  const late = overdue(shift, 10);
+  const [endAt, setEndAt] = useState<EndAt>(late ? undefined : null);
 
   return (
     <section className="card overflow-hidden">
@@ -112,9 +116,10 @@ export function RunningShift({ shift, shopName, stats, tz, cash, kasir, ending, 
               </>
             )}
             {!drawer && count && <label className="flex items-center gap-2 text-sm text-ink"><input type="checkbox" checked={notMine} onChange={(e) => { setNotMine(e.target.checked); setCounted(null); }} className="h-4 w-4 accent-brand" /> Uangnya dipegang kasir lain</label>}
+            <EndTime started={shift.started_at} planEnd={shift.plan_end} tz={tz} late={late} value={endAt} onChange={setEndAt} />
             <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} className="input" placeholder="Pesan untuk shift berikutnya / pemilik (opsional)" />
             {err && <p className="text-sm font-semibold text-danger">{err}</p>}
-            <button type="button" disabled={busy || (count && !notMine && counted === null)} onClick={() => start(async () => { setErr(""); await stopPomodoro(); const r = await endShift(shift.id, count && !notMine ? counted : null, note); if (r.error) return setErr(r.error); toast("Shift selesai. Terima kasih! 🙏"); sambungShift("shift-selesai", shift.shop_id); router.refresh(); })} className="btn-primary w-full disabled:opacity-50">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />} Selesai shift</button>
+            <button type="button" disabled={busy || endAt === undefined || (count && !notMine && counted === null)} onClick={() => start(async () => { setErr(""); await stopPomodoro(); const r = await endShift(shift.id, count && !notMine ? counted : null, note, endAt); if (r.error) return setErr(r.error); toast("Shift selesai. Terima kasih! 🙏"); sambungShift("shift-selesai", shift.shop_id); router.refresh(); })} className="btn-primary w-full disabled:opacity-50">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />} Selesai shift</button>
           </div>
         )}
         {!view && (
