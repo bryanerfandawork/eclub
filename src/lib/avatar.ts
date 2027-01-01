@@ -240,7 +240,7 @@ const SRC: Record<string, string> = {
   bisnis: "Kegiatan bisnis", bisnis_jual: "Jualan di kasir", bisnis_pesanan: "Pesanan diproses", bisnis_produksi: "Produksi selesai", bisnis_stok: "Stok diisi",
   bisnis_produk: "Produk baru", bisnis_kabar: "Kabar toko", bisnis_gaji: "Gaji dibayar", bisnis_shift: "Mulai shift",
   ibadah: "Ikhtiar Langit", ibadah_amalan: "Ikhtiar Langit", ibadah_amalanku: "Amalanku", ibadah_quran: "Baca Al-Qur'an",
-  belajar: "Belajar", belajar_kelas: "Pelajaran selesai", belajar_tes: "Tes selesai", belajar_roda: "Tes 8 Wheel", belajar_cv: "Isi CV",
+  belajar: "Belajar", belajar_kelas: "Pelajaran selesai", belajar_tes: "Tes selesai", belajar_roda: "Business Skills", belajar_cv: "Isi CV",
   mimpi: "Langkah mimpi", mimpi_langkah: "Langkah mimpi selesai", mimpi_dana: "Tabungan mimpi bertambah", mimpi_baru: "Mimpi baru",
   cerita: "Diary dan cerita", cerita_diary: "Diary", cerita_momen: "Linimasa", cerita_balas: "Balasan di Linimasa", cerita_diskusi: "Ruang diskusi", cerita_komentar: "Komentar di diskusi",
 };

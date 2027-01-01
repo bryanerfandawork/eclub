@@ -30,7 +30,7 @@ const MORE = [
   { emoji: "📅", name: "Acara & kalender", tier: "Plus", what: "Undangan, pengingat otomatis, sinkron Google Calendar." },
   { emoji: "🏪", name: "Bisnisku", tier: "Plus", what: "Kasir, stok, gaji, laporan laba. Uangnya langsung masuk Keuangan." },
   { emoji: "✨", name: "Ikhtiar Langit", tier: "Gratis + Plus", what: "Doa dan amalan sesuai mimpi dan isi hatimu, mengikuti agamamu, dengan penghitung, pengingat, dan afirmasi dari mimpimu sendiri." },
-  { emoji: "🧭", name: "Kenali diri", tier: "Gratis + Plus", what: "Tes Jalur Rezeki, SWOT, minat & bakat gratis. Analisa lengkap, Tes Gaya Diri & 8 Wheel di Plus." },
+  { emoji: "🧭", name: "Kenali diri", tier: "Gratis + Plus", what: "EClub Growth Compass: Growth Stage, Talent Type, Life Balance, SWOT, minat & bakat gratis. Analisa lengkap, People Style & Business Skills di Plus." },
   { emoji: "✨", name: "Asisten AI & WhatsApp", tier: "Pro AI", what: "Tanya apa saja, foto nota, susun langkah mimpi, catat lewat WA." },
 ];
 
@@ -116,7 +116,7 @@ export default async function KenalanPage() {
       </section>
 
       <section className="mt-6 card p-5">
-        <h2 className="font-bold text-heading">Yang boleh diisi nanti<Info>Kondisi keuangan, potensi diri (SWOT, minat, Tes Gaya Diri), target, dan kebiasaan. Tidak wajib sekarang. EClub akan menyarankan satu per satu, pelan-pelan.</Info></h2>
+        <h2 className="font-bold text-heading">Yang boleh diisi nanti<Info>Kondisi keuangan, potensi diri (SWOT, minat, People Style), target, dan kebiasaan. Tidak wajib sekarang. EClub akan menyarankan satu per satu, pelan-pelan.</Info></h2>
         <Link href="/journey#nanti" className="mt-2 inline-block text-sm font-semibold text-brand">
           Lihat daftarnya ›
         </Link>

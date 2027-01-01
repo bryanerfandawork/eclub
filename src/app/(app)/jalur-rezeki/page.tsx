@@ -43,7 +43,7 @@ export default async function JalurPage({ searchParams }: { searchParams: Promis
   if (!latest || (ulang && canRetake))
     return (
       <>
-        <PageHeader eyebrow="Potensi Diri" title={JALUR_NAME} desc="Delapan pekerjaan menghidupkan sebuah usaha. Tes ini menunjukkan mana yang paling menghidupkan Anda, lalu membandingkannya dengan yang Anda kerjakan sehari-hari." />
+        <PageHeader eyebrow="Potensi Diri" title={JALUR_NAME} desc="Kenali bakat bawaan Anda. Delapan pekerjaan menghidupkan sebuah usaha. Tes ini menunjukkan mana yang paling menghidupkan Anda, lalu membandingkannya dengan yang Anda kerjakan sehari-hari." />
         <TestHint test="jalur" />
         <JalurQuiz />
       </>
@@ -61,11 +61,11 @@ export default async function JalurPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageHeader eyebrow="Potensi Diri" title="Jalur Rezeki Anda" desc={`Diisi ${fmt(latest.created_at)}. ${JALUR_NOTE}`} action={full ? <span className="print:hidden"><PrintButton /></span> : undefined} />
+      <PageHeader eyebrow="Potensi Diri" title="Talent Type Anda" desc={`Diisi ${fmt(latest.created_at)}. ${JALUR_NOTE}`} action={full ? <span className="print:hidden"><PrintButton /></span> : undefined} />
 
       <TestHint test="jalur" />
       <section className="rounded-3xl p-6 text-white shadow-lift lg:p-8" style={{ background: `linear-gradient(135deg, #6b1817, ${p.color})` }}>
-        <p className="eyebrow">Jalur utama Anda</p>
+        <p className="eyebrow">Tipe utama Anda</p>
         <h2 className="mt-2 text-3xl font-bold lg:text-4xl">{p.emoji} {p.name}</h2>
         <p className="mt-1 text-sm font-semibold text-white/85">{p.tagline} · pendamping: {second.name}</p>
         <p className="mt-4 max-w-2xl leading-relaxed text-white/95">{p.summary}</p>
@@ -74,8 +74,8 @@ export default async function JalurPage({ searchParams }: { searchParams: Promis
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <section className="card flex flex-col items-center p-5">
           <h3 className="self-start font-bold text-heading">
-            Peta delapan jalur
-            <Info>Angka 0 sampai 10 menunjukkan seberapa sering jalur itu Anda pilih dibanding tujuh jalur lain. Nilai rendah bukan berarti tidak mampu, hanya kalah disukai. Karena dibandingkan dengan diri sendiri, angkanya tidak bisa dipakai untuk membandingkan Anda dengan orang lain.</Info>
+            Peta delapan tipe
+            <Info>Angka 0 sampai 10 menunjukkan seberapa sering tipe itu Anda pilih dibanding tujuh tipe lain. Nilai rendah bukan berarti tidak mampu, hanya kalah disukai. Karena dibandingkan dengan diri sendiri, angkanya tidak bisa dipakai untuk membandingkan Anda dengan orang lain.</Info>
           </h3>
           <RadarChart axes={AXES} scores={r.natural} previous={r.practice} size={400} />
           <div className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-xs text-muted">
@@ -111,7 +111,7 @@ export default async function JalurPage({ searchParams }: { searchParams: Promis
             <h3 className="font-bold text-heading">Yang disukai dan yang dikerjakan</h3>
             {gap.unused.length > 0 && <p className="mt-2 text-sm leading-relaxed text-ink"><b className="text-heading">Belum mendapat tempat: {names(gap.unused)}.</b> Anda menyukainya, tetapi jarang melakukannya. Coba sisihkan 30 menit, dua kali seminggu.</p>}
             {gap.draining.length > 0 && <p className="mt-2 text-sm leading-relaxed text-ink"><b className="text-heading">Mungkin menguras tenaga: {names(gap.draining)}.</b> Ini paling jarang Anda pilih, tetapi sering Anda kerjakan. Lihat cara meringankannya di bawah.</p>}
-            {!gap.unused.length && !gap.draining.length && <p className="mt-2 text-sm leading-relaxed text-ink">Keseharian Anda cukup sejalan dengan yang Anda sukai. Pertahankan, lalu perdalam jalur utama Anda.</p>}
+            {!gap.unused.length && !gap.draining.length && <p className="mt-2 text-sm leading-relaxed text-ink">Keseharian Anda cukup sejalan dengan yang Anda sukai. Pertahankan, lalu perdalam tipe utama Anda.</p>}
           </section>
 
           <div className="mt-5 grid gap-5 lg:grid-cols-2">
@@ -161,7 +161,7 @@ export default async function JalurPage({ searchParams }: { searchParams: Promis
           </section>
 
           <section className="card mt-5 p-5 lg:p-6">
-            <h3 className="font-bold text-heading">Urutan lengkap delapan jalur</h3>
+            <h3 className="font-bold text-heading">Urutan lengkap delapan tipe</h3>
             <ol className="mt-3 divide-y divide-line">
               {r.rank.map((k, n) => (
                 <li key={k} className="py-3">
@@ -188,17 +188,17 @@ export default async function JalurPage({ searchParams }: { searchParams: Promis
           )}
 
           <div className="mt-5 print:hidden">
-            <AskAi mode="coach" q={`Hasil Tes Jalur Rezeki saya: utama ${p.name}, pendamping ${second.name}, paling bawah ${JALUR[r.rank[7]].name}. Berdasarkan hasil ini, mimpi, dan kondisi keuangan saya, susun rencana 30 hari yang realistis dan pekerjaan apa yang sebaiknya saya serahkan ke orang lain.`}>Bahas dengan Coach AI</AskAi>
+            <AskAi mode="coach" q={`Hasil Talent Type saya: utama ${p.name}, pendamping ${second.name}, paling bawah ${JALUR[r.rank[7]].name}. Berdasarkan hasil ini, mimpi, dan kondisi keuangan saya, susun rencana 30 hari yang realistis dan pekerjaan apa yang sebaiknya saya serahkan ke orang lain.`}>Bahas dengan Coach AI</AskAi>
           </div>
         </>
       ) : (
         <section className="mt-5 rounded-3xl bg-heading p-6 text-white lg:p-8 print:hidden">
           <p className="eyebrow flex items-center gap-1.5"><Lock className="h-3.5 w-3.5" /> Analisa lengkap · Plus</p>
           <h3 className="mt-2 text-2xl font-bold">
-            {gap.unused.length ? `Ada ${gap.unused.length} jalur yang Anda sukai tetapi jarang dipakai` : gap.draining.length ? `Ada ${gap.draining.length} pekerjaan yang mungkin menguras tenaga Anda` : "Lihat cara memakai jalur Anda"}
+            {gap.unused.length ? `Ada ${gap.unused.length} tipe yang Anda sukai tetapi jarang dipakai` : gap.draining.length ? `Ada ${gap.draining.length} pekerjaan yang mungkin menguras tenaga Anda` : "Lihat cara memakai tipe Anda"}
           </h3>
           <ul className="mt-4 grid gap-2 text-sm text-white/85 sm:grid-cols-2">
-            {[`Arti gabungan ${p.name} dan ${second.name}`, "Pekerjaan yang belum mendapat tempat dan yang menguras", "Jebakan uang khas jalur Anda", "Ide penghasilan active, massive, dan passive", "Rekan yang melengkapi Anda", "Rencana 4 minggu", "Urutan lengkap dan cara meringankan yang terbawah", "Simpan PDF dan ulangi tes kapan saja"].map((t) => (
+            {[`Arti gabungan ${p.name} dan ${second.name}`, "Pekerjaan yang belum mendapat tempat dan yang menguras", "Jebakan uang khas tipe Anda", "Ide penghasilan active, massive, dan passive", "Rekan yang melengkapi Anda", "Rencana 4 minggu", "Urutan lengkap dan cara meringankan yang terbawah", "Simpan PDF dan ulangi tes kapan saja"].map((t) => (
               <li key={t} className="flex gap-2"><span className="text-gold">✓</span> {t}</li>
             ))}
           </ul>
@@ -210,9 +210,9 @@ export default async function JalurPage({ searchParams }: { searchParams: Promis
         <h3 className="font-bold text-heading">Lengkapi pengenalan diri Anda</h3>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           {[
-            ["Target", "Ubah jalur ini jadi target uang atau jualan.", "/target"],
-            ["Tes Gaya Diri", "Cara Anda bersikap, bergaul, dan memutuskan.", "/gaya-diri"],
-            ["8 Wheel Entrepreneur", "Seberapa siap kemampuan usaha Anda sekarang.", "/assessment/8-wheel-entrepreneur"],
+            ["Target", "Ubah bakat ini jadi target uang atau jualan.", "/target"],
+            ["People Style", "Cara Anda bersikap, bergaul, dan memutuskan.", "/gaya-diri"],
+            ["Business Skills", "Keterampilan usaha mana yang perlu dipelajari.", "/assessment/8-wheel-entrepreneur"],
           ].map(([t, d, h]) => (
             <Link key={h} href={h} className="rounded-2xl border border-line bg-paper p-4 transition hover:border-gold hover:bg-white">
               <p className="text-sm font-bold text-heading">{t} ›</p>

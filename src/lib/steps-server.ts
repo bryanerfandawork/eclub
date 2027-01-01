@@ -114,7 +114,7 @@ async function getDoneMapRaw(): Promise<Record<string, boolean>> {
     finance,
     gaya: !!disc,
     jalur: !!jalur,
-    // Tes Gaya Diri khusus Plus: bagi akun gratis jadi opsional, tidak menahan perjalanan.
+    // People Style khusus Plus: bagi akun gratis jadi opsional, tidak menahan perjalanan.
     gaya_locked: !disc && discLimit === 0,
     minat: chips >= 3,
     swot: !!sw && sw.s.length > 0 && sw.w.length > 0 && sw.o.length + sw.t.length > 0,

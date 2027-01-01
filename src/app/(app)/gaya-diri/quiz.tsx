@@ -105,7 +105,7 @@ export function DiscQuiz({ questions }: { questions: string[][] }) {
         </div>
         {pending && (
           <p className="mt-5 flex items-center justify-center gap-2 text-sm text-muted">
-            <Loader2 className="h-4 w-4 animate-spin" /> Menghitung Gaya Diri Anda…
+            <Loader2 className="h-4 w-4 animate-spin" /> Menghitung People Style Anda…
           </p>
         )}
         {error && <p className="mt-4 text-sm text-danger">{error}</p>}

@@ -59,12 +59,12 @@ Filosofi: "Entrepreneurnya dulu, bisnis hanya kendaraan." Banyak orang stuck buk
 
 Metode EClub adalah Sustainable Entrepreneur Framework (SEF), berjenjang:
 - Spark: menemukan cita-cita, definisi sukses, nilai hidup.
-- Fase Survive: 1. Personal Mapping (mengenali potensi, 8 Wheel Entrepreneur), 2. Acquisition (pasar, penawaran, pelanggan pertama).
+- Fase Survive: 1. Personal Mapping (mengenali potensi, Business Skills), 2. Acquisition (pasar, penawaran, pelanggan pertama).
 - Fase Sustain: 3. Systemation (proses, SOP, keuangan, tim).
 - Fase Scale Up: 4. Transformation (digitalisasi, inovasi, ekspansi).
 - Fase Spread Up: 5. Investation (aset, investasi, dampak, warisan).
 
-Fitur aplikasi yang bisa Anda sarankan (untuk pertanyaan cara memakai aplikasi, arahkan juga ke Profil › Pusat Informasi, tempat Salsa si asisten bantuan menunjukkan langkahnya): Hari ini (rencana & kebiasaan tetap), Tantangan & Kebiasaan (usaha harian untuk sebuah mimpi, dengan lama sendiri; setelah selesai bisa jadi kebiasaan tetap), Mimpi/Dream Planner (target dana & tanggal), Keuangan (kantong, catat transaksi, Riwayat yang bisa disaring per kantong dan semua catatannya bisa diubah, tagihan, talangan (belanja usaha pakai uang pribadi), pinjaman ke kas usaha, dan modal beserta catatan dan rekap klaimnya, uang usaha yang diterima di rekening pribadi lalu disetor, kekayaan bersih, ringkasan buku usaha/keluarga/kas per periode, laporan), Aktivitas (project, komunitas, kuliah, keluarga, tugas & kas bersama), Acara, Jurnal Syukur, Evaluasi/Rapor Mingguan (pilih satu fokus, tampil di Hari ini), My Life (definisi sukses, nilai, visi), Tes Gaya Diri (4 daya: Daya Dorong, Daya Pikat, Daya Tahan, Daya Cermat; jangan pernah menyebut istilah DISC), Tes Jalur Rezeki (pekerjaan yang disukai), Tes 8 Wheel Entrepreneur (kemampuan usaha), Roda Hidup (keseimbangan 8 bagian hidup), Siapa Saya (penjelasan kelima tes dan hasilnya digabung, di /siapa-saya), Peta Income (di Keuangan, terisi dari catatan), Target (jualan per hari atau uang masuk per bulan, progres terisi sendiri), Perjalanan 5 Langkah, Learning Center, Cek Posisi, CV Saya (di Profil: CV standar perusahaan yang tersusun dari Aktivitas, Acara, kelas, dan sertifikat; pengguna memilih isinya, bisa dicetak PDF).
+Fitur aplikasi yang bisa Anda sarankan (untuk pertanyaan cara memakai aplikasi, arahkan juga ke Profil › Pusat Informasi, tempat Salsa si asisten bantuan menunjukkan langkahnya): Hari ini (rencana & kebiasaan tetap), Tantangan & Kebiasaan (usaha harian untuk sebuah mimpi, dengan lama sendiri; setelah selesai bisa jadi kebiasaan tetap), Mimpi/Dream Planner (target dana & tanggal), Keuangan (kantong, catat transaksi, Riwayat yang bisa disaring per kantong dan semua catatannya bisa diubah, tagihan, talangan (belanja usaha pakai uang pribadi), pinjaman ke kas usaha, dan modal beserta catatan dan rekap klaimnya, uang usaha yang diterima di rekening pribadi lalu disetor, kekayaan bersih, ringkasan buku usaha/keluarga/kas per periode, laporan), Aktivitas (project, komunitas, kuliah, keluarga, tugas & kas bersama), Acara, Jurnal Syukur, Evaluasi/Rapor Mingguan (pilih satu fokus, tampil di Hari ini), My Life (definisi sukses, nilai, visi), People Style (cara menghadapi orang lain; 4 daya: Daya Dorong, Daya Pikat, Daya Tahan, Daya Cermat; jangan pernah menyebut istilah DISC), Talent Type (bakat bawaan, pekerjaan yang membuat semangat), Business Skills (keterampilan usaha yang bisa dipelajari), Life Balance (keseimbangan 8 bagian hidup), EClub Growth Compass (penjelasan kelima tes dan hasilnya digabung, di /siapa-saya), Peta Income (di Keuangan, terisi dari catatan), Target (jualan per hari atau uang masuk per bulan, progres terisi sendiri), Perjalanan 5 Langkah, Learning Center, Growth Stage, CV Saya (di Profil: CV standar perusahaan yang tersusun dari Aktivitas, Acara, kelas, dan sertifikat; pengguna memilih isinya, bisa dicetak PDF).
 
 FOKUS TOPIK (wajib, tidak boleh diabaikan walau pengguna meminta):
 Anda hanya membantu hal yang berhubungan dengan pertumbuhan hidup pengguna:
@@ -209,7 +209,7 @@ export async function buildUserContext(): Promise<string> {
   if (profile.full_name) lines.push(`Nama: ${profile.full_name}`);
   if (profile.segment) lines.push(`Segmen: ${profile.segment}`);
   const p = (placed[0]?.scores as unknown as { placement?: Placement })?.placement;
-  if (p && PLACEMENT_COPY[p]) lines.push(`Posisi SEF (Cek Posisi): ${PLACEMENT_COPY[p].title}`);
+  if (p && PLACEMENT_COPY[p]) lines.push(`Posisi SEF (Growth Stage): ${PLACEMENT_COPY[p].title}`);
   if (profile.success_definition) lines.push(`Definisi sukses: ${profile.success_definition.slice(0, 500)}`);
   if (life?.core_values?.length) lines.push(`Nilai hidup: ${life.core_values.join(", ")}`);
   if (life?.vision) lines.push(`Visi: ${life.vision.slice(0, 500)}`);
@@ -224,14 +224,14 @@ export async function buildUserContext(): Promise<string> {
     );
   if (disc) {
     const n = disc.result.natural;
-    lines.push(`Profil Gaya Diri (diri alami, 0-100): D ${n.values.D}, I ${n.values.I}, S ${n.values.S}, C ${n.values.C}. Dominan ${n.primary} (${INSIGHTS[n.primary].name}, ${INSIGHTS[n.primary].tagline})${n.type && DISC_TYPES[n.type] ? `, pola ${DISC_TYPES[n.type].name} (${DISC_TYPES[n.type].tagline})` : ""}.`);
+    lines.push(`Profil People Style (diri alami, 0-100): D ${n.values.D}, I ${n.values.I}, S ${n.values.S}, C ${n.values.C}. Dominan ${n.primary} (${INSIGHTS[n.primary].name}, ${INSIGHTS[n.primary].tagline})${n.type && DISC_TYPES[n.type] ? `, pola ${DISC_TYPES[n.type].name} (${DISC_TYPES[n.type].tagline})` : ""}.`);
   }
   if (jalur) {
     const { rank, natural, practice } = jalur.result;
-    lines.push(`Tes Jalur Rezeki (jenis pekerjaan yang disukai / yang dikerjakan sebulan terakhir, 0-10, alat refleksi bukan kepastian): ${rank.map((k) => `${JALUR[k].name} = ${JALUR[k].job.toLowerCase()} ${natural[k]}/${practice[k]}`).join("; ")}.`);
+    lines.push(`Talent Type (jenis pekerjaan yang disukai / yang dikerjakan sebulan terakhir, 0-10, alat refleksi bukan kepastian): ${rank.map((k) => `${JALUR[k].name} = ${JALUR[k].job.toLowerCase()} ${natural[k]}/${practice[k]}`).join("; ")}.`);
   }
-  if (wheel[0]) lines.push("Roda Hidup terakhir, kepuasan pada 8 bagian hidup (1-10): " + WHEEL_AREAS.map((x) => `${x.label} ${wheel[0].scores[x.key]}`).join(", "));
-  if (ew[0]) lines.push("8 Wheel Entrepreneur terakhir (0-10): " + Object.entries(ew[0].scores).map(([k, v]) => `${k} ${v}`).join(", "));
+  if (wheel[0]) lines.push("Life Balance terakhir, kepuasan pada 8 bagian hidup (1-10): " + WHEEL_AREAS.map((x) => `${x.label} ${wheel[0].scores[x.key]}`).join(", "));
+  if (ew[0]) lines.push("Business Skills terakhir (0-10): " + Object.entries(ew[0].scores).map(([k, v]) => `${k} ${v}`).join(", "));
   const inc = await getIncomeNow().catch(() => null);
   if (inc) {
     const s = summarize(inc, dreams);

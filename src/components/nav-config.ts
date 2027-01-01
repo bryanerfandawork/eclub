@@ -45,10 +45,17 @@ import {
   MoonStar,
   Sun,
   Timer,
+  LifeBuoy,
 } from "lucide-react";
+import { TEST_NAME, type TestKey } from "@/lib/compass";
+
+const sub = (k: TestKey) => ({ sub: TEST_NAME[k].tag, old: TEST_NAME[k].old });
 
 export type NavItem = {
   label: string;
+  /** Satu kalimat Indonesia di bawah nama Inggris (kelima tes), dan nama lama supaya pencarian menu tetap menemukannya. */
+  sub?: string;
+  old?: string;
   href: string;
   icon: LucideIcon;
   /** Tombol utama di tengah menu bawah HP (dibuat menonjol). */
@@ -102,7 +109,7 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
   {
     section: "2 · Kondisi Saat Ini",
     items: [
-      { label: "Cek Posisi", href: "/posisi", icon: Compass },
+      { label: "Growth Stage", ...sub("posisi"), href: "/posisi", icon: Compass },
       { label: "Keuangan", href: "/keuangan", icon: Wallet },
       { label: "Peta Income", href: "/income", icon: TrendingUp },
       { label: "Kekayaan Bersih", href: "/keuangan/kekayaan", icon: Landmark },
@@ -113,14 +120,16 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
     section: "3 · Potensi Diri",
     items: [
       { label: "Potensi Diri", href: "/potensi", icon: Sparkles },
-      { label: "Siapa Saya · 5 Tes", href: "/siapa-saya", icon: Fingerprint },
-      { label: "Tes Jalur Rezeki", href: "/jalur-rezeki", icon: Signpost },
-      { label: "Tes Gaya Diri", href: "/gaya-diri", icon: PieChart },
+      { label: "Growth Compass", sub: "arti dan kesimpulan 5 tes", old: "siapa saya semua tes", href: "/siapa-saya", icon: Fingerprint },
+      { label: "Talent Type", ...sub("jalur"), href: "/jalur-rezeki", icon: Signpost },
+      { label: "People Style", ...sub("gaya"), href: "/gaya-diri", icon: PieChart },
       {
-        label: "8 Wheel Entrepreneur",
+        label: "Business Skills",
+        ...sub("usaha"),
         href: "/assessment/8-wheel-entrepreneur",
         icon: Radar,
       },
+      { label: "Life Balance", ...sub("hidup"), href: "/wheel-of-life", icon: LifeBuoy },
     ],
   },
   {
@@ -239,9 +248,10 @@ export const liteSidebarNav: { section: string; items: LiteItem[] }[] = [
     items: [
       { label: "Evaluasi", href: "/evaluasi", icon: ClipboardCheck },
       { label: "Diary", href: "/diary", icon: BookHeart },
-      { label: "Siapa Saya · 5 Tes", href: "/siapa-saya", icon: Fingerprint },
-      { label: "Cek Posisi", href: "/posisi", icon: Compass },
-      { label: "Tes Jalur Rezeki", href: "/jalur-rezeki", icon: Signpost },
+      { label: "Growth Compass", sub: "arti dan kesimpulan 5 tes", old: "siapa saya semua tes", href: "/siapa-saya", icon: Fingerprint },
+      { label: "Growth Stage", ...sub("posisi"), href: "/posisi", icon: Compass },
+      { label: "Talent Type", ...sub("jalur"), href: "/jalur-rezeki", icon: Signpost },
+      { label: "Life Balance", ...sub("hidup"), href: "/wheel-of-life", icon: LifeBuoy },
       { label: "Langkah Awal", href: "/journey", icon: Route },
       { label: "Belajar", href: "/learn", icon: GraduationCap },
       { label: "Komunitas", href: "/komunitas", icon: MessagesSquare },

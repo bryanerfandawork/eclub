@@ -47,8 +47,8 @@ function Slot({ title, desc, href, locked, cta }: { title: string; desc: string;
 
 /**
  * Kartu Karakter di Taman Tumbuh (Ridha, 13 Des 2026): hasil tes jadi "statistik karakter" seperti di game.
- *  - Jenis karakter = Tes Gaya Diri (Plus), kekuatan usaha = 8 Wheel Entrepreneur (Plus),
- *    jalur rezeki = Tes Jalur Rezeki (Gratis), keseimbangan hidup = Roda Hidup (Gratis), wilayah = Cek Posisi (Gratis).
+ *  - Jenis karakter = People Style (Plus), kekuatan usaha = Business Skills (Plus),
+ *    bakat = Talent Type (Gratis), keseimbangan hidup = Life Balance (Gratis), wilayah = Growth Stage (Gratis).
  *  - Slot kosong mengajak mengisi tes; hasil lebih dari 90 hari diberi tanda "Waktunya tes ulang".
  */
 export function CharacterCard({
@@ -102,12 +102,12 @@ export function CharacterCard({
               <span className="text-xs text-gold">Detail ›</span>
             </Link>
           ) : (
-            <Slot title="Tes Gaya Diri" desc="24 nomor, sekitar 10 menit" href="/gaya-diri" locked={discLocked} cta="Isi tes ›" />
+            <Slot title="People Style" desc="24 nomor, sekitar 10 menit" href="/gaya-diri" locked={discLocked} cta="Isi tes ›" />
           )}
         </div>
 
         <div>
-          <p className="text-[11px] font-bold tracking-wide text-white/60 uppercase">Jalur rezeki</p>
+          <p className="text-[11px] font-bold tracking-wide text-white/60 uppercase">Talent Type</p>
           {jalur ? (
             <Link href={JALUR_HREF} className="mt-1 flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 hover:bg-white/15">
               <span className="text-xl" aria-hidden>{JALUR[jalur.result.rank[0]].emoji}</span>
@@ -123,24 +123,24 @@ export function CharacterCard({
         </div>
 
         <div>
-          <p className="text-[11px] font-bold tracking-wide text-white/60 uppercase">Kekuatan usaha · 8 Wheel</p>
+          <p className="text-[11px] font-bold tracking-wide text-white/60 uppercase">Kekuatan usaha · Business Skills</p>
           {ew ? (
             <Link href="/assessment/8-wheel-entrepreneur" className="block">
               <Bars items={eightWheel.dimensions.map((d) => ({ label: d.short ?? d.label, value: Number(ew.scores[d.key] ?? 0) }))} />
             </Link>
           ) : (
-            <Slot title="8 Wheel Entrepreneur" desc="40 pernyataan, sekitar 8 menit" href="/assessment/8-wheel-entrepreneur" locked={ewLocked} cta="Isi tes ›" />
+            <Slot title="Business Skills" desc="40 pernyataan, sekitar 8 menit" href="/assessment/8-wheel-entrepreneur" locked={ewLocked} cta="Isi tes ›" />
           )}
         </div>
 
         <div>
-          <p className="text-[11px] font-bold tracking-wide text-white/60 uppercase">Keseimbangan hidup · Roda Hidup</p>
+          <p className="text-[11px] font-bold tracking-wide text-white/60 uppercase">Keseimbangan hidup · Life Balance</p>
           {wheel ? (
             <Link href="/wheel-of-life" className="block">
               <Bars items={WHEEL_AREAS.map((w) => ({ label: w.label.split(" & ")[0], value: Number(wheel.scores[w.key] ?? 0) }))} />
             </Link>
           ) : (
-            <Slot title="Roda Hidup" desc="8 area hidup, 2 menit, ulangi tiap bulan" href="/wheel-of-life" locked={false} cta="Isi ›" />
+            <Slot title="Life Balance" desc="8 area hidup, 2 menit, ulangi tiap bulan" href="/wheel-of-life" locked={false} cta="Isi ›" />
           )}
         </div>
 
@@ -152,7 +152,7 @@ export function CharacterCard({
               <span className="text-xs text-gold">Cek lagi ›</span>
             </Link>
           ) : (
-            <Slot title="Cek Posisi" desc="3 menit, gratis" href="/posisi" locked={false} cta="Mulai ›" />
+            <Slot title="Growth Stage" desc="3 menit, gratis" href="/posisi" locked={false} cta="Mulai ›" />
           )}
         </div>
       </div>

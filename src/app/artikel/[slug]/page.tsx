@@ -85,7 +85,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             <Lock className="mx-auto h-8 w-8 text-gold" />
             <p className="mt-3 text-xl font-bold">Artikel khusus member Plus</p>
             <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-white/75">
-              Buka artikel ini dan semua artikel premium, kelas Plus, laporan lengkap Gaya Diri, serta harga khusus mentoring dan event.
+              Buka artikel ini dan semua artikel premium, kelas Plus, laporan lengkap People Style, serta harga khusus mentoring dan event.
             </p>
             <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
               <Link href="/paket" className="btn-gold">

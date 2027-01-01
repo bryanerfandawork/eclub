@@ -23,7 +23,7 @@ export default async function CvPage() {
           points={[
             "Tanggal mulai & selesai diambil otomatis dari Aktivitas, Acara, dan kelas",
             "Narasi capaian dengan angka nyata (jumlah tugas, anggota tim, target tercapai)",
-            "Analisis kelebihan & kekurangan dari Gaya Diri dan 8 Wheel",
+            "Analisis kelebihan & kekurangan dari People Style dan Business Skills",
             "Cetak atau simpan PDF kapan saja",
             ...(aiConfigured() ? ["Pro AI: AI menulis ringkasan, memoles narasi, dan menganalisis CV"] : []),
           ]}
@@ -91,7 +91,7 @@ export default async function CvPage() {
             </ul>
           </section>
           <section className="card p-5">
-            <h2 className="font-bold text-heading">Kelebihan & kekurangan<Info>Dari Gaya Diri, 8 Wheel, dan kebiasaan Anda di EClub.</Info></h2>
+            <h2 className="font-bold text-heading">Kelebihan & kekurangan<Info>Dari People Style, Business Skills, dan kebiasaan Anda di EClub.</Info></h2>
             {s.analysis.strengths.length > 0 && (
               <>
                 <p className="mt-3 text-xs font-bold text-success">Kelebihan</p>

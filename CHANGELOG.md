@@ -14,6 +14,14 @@ Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasa
 - Kalimat pujian ditambah banyak dan tidak berulang berturut-turut. Sekarang juga muncul saat mencentang poin tugas, menabung untuk mimpi, membayar tagihan, menyelesaikan pengingat, dan mengisi Rapor Mingguan.
 - Tidak ada SQL baru.
 
+## 0.106.0 - 2027-01-01
+- Kelima tes punya nama baru: Growth Stage (lihat tahap Anda), Talent Type (kenali bakat bawaan), People Style (cara menghadapi orang lain), Business Skills (keterampilan usaha), dan Life Balance (keseimbangan hidup). Semua hasil lama tetap tersimpan.
+- Penjelasannya memakai gambaran perjalanan: mimpi adalah tujuan, SEF arah dan tahapnya, usaha atau pekerjaan kendaraannya, dan tes mengenali orang di dalamnya.
+- Setelah kelima tes terisi, Anda mendapat satu kesimpulan. Gratis: ringkasan dan satu langkah. Plus: kesimpulan lengkap yang terhubung dengan mimpi, bisnis, keuangan, dan kegiatan.
+- Pro AI: arahan pribadi untuk 4 minggu dari semua catatan Anda. Hasilnya tersimpan, dan setiap langkah bisa dimasukkan ke rencana.
+- Menu menampilkan satu kalimat penjelasan di bawah setiap nama tes. Mencari dengan nama lama tetap bisa.
+- Tidak ada SQL baru. Alamat halaman, kunci tes, dan tabel tidak berubah.
+
 ## 0.105.1 - 2027-01-01
 - Lokasi kerja: link dari tombol Bagikan di aplikasi Google Maps sekarang terbaca, nama tempatnya terisi sendiri bila dikosongkan.
 - Tombol nyala dan mati Lokasi kerja menjadi tombol geser Wajib di lokasi, dengan keterangan Aktif atau Tidak aktif.

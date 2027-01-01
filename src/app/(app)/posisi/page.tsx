@@ -10,7 +10,7 @@ import { PLACEMENT_COPY, PLACEMENT_KEY, type Placement } from "@/lib/placement";
 import { SEF_PHASES, SEF_STEPS, SPARK } from "@/lib/sef";
 import { PlacementWizard } from "./wizard";
 
-export const metadata = { title: "Cek Posisi" };
+export const metadata = { title: "Growth Stage" };
 
 export default async function PlacementPage({ searchParams }: { searchParams: Promise<{ ulang?: string }> }) {
   const { ulang } = await searchParams;
@@ -20,7 +20,7 @@ export default async function PlacementPage({ searchParams }: { searchParams: Pr
   if (!latest || ulang) {
     return (
       <>
-        <PageHeader eyebrow="Cek Posisi" title="Temukan titik awal Anda" desc="Agar Anda tidak bingung harus mulai dari mana." />
+        <PageHeader eyebrow="Growth Stage" title="Temukan titik awal Anda" desc="Lihat tahap perjalanan Anda, supaya tidak bingung harus mulai dari mana." />
         <TestHint test="posisi" />
         <PlacementWizard />
       </>
@@ -35,7 +35,7 @@ export default async function PlacementPage({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <PageHeader eyebrow="Hasil Cek Posisi" title="Inilah posisi Anda sekarang" desc="Setiap orang punya titik awal yang berbeda. Yang penting, Anda tahu langkah berikutnya." action={<AskAi mode="coach" q="Susun rencana 90 hari dari posisi SEF saya sekarang: target tiap bulan dan langkah minggu ini.">Rencana 90 hari AI</AskAi>} />
+      <PageHeader eyebrow="Hasil Growth Stage" title="Inilah posisi Anda sekarang" desc="Setiap orang punya titik awal yang berbeda. Yang penting, Anda tahu langkah berikutnya." action={<AskAi mode="coach" q="Susun rencana 90 hari dari posisi SEF saya sekarang: target tiap bulan dan langkah minggu ini.">Rencana 90 hari AI</AskAi>} />
       <div className="mx-auto max-w-2xl"><TestHint test="posisi" /></div>
       <div className="mx-auto max-w-2xl space-y-5">
         <section className="relative overflow-hidden rounded-3xl bg-brand p-6 text-white shadow-lift lg:p-8">
@@ -102,7 +102,7 @@ export default async function PlacementPage({ searchParams }: { searchParams: Pr
               )}
               {p === "personal_mapping" && (
                 <Link href="/assessment/8-wheel-entrepreneur" className="btn-primary w-full justify-between">
-                  Ikuti tes 8 Wheel Entrepreneur <ArrowRight className="h-4 w-4" />
+                  Ikuti Business Skills <ArrowRight className="h-4 w-4" />
                 </Link>
               )}
               <Link href="/learn" className={`${p === "spark" || p === "personal_mapping" ? "btn-ghost" : "btn-primary"} w-full justify-between`}>
@@ -140,7 +140,7 @@ export default async function PlacementPage({ searchParams }: { searchParams: Pr
           </div>
         </details>
           <Link href="/posisi?ulang=1" className="flex items-center justify-center gap-2 text-sm font-medium text-muted hover:text-brand">
-            <RotateCcw className="h-4 w-4" /> Ulangi Cek Posisi
+            <RotateCcw className="h-4 w-4" /> Ulangi Growth Stage
           </Link>
       </div>
     </>

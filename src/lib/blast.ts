@@ -61,7 +61,7 @@ export const FEATURE_LABELS: Record<string, string> = {
   referrals: "Datang lewat ajakan teman",
   affiliate_commissions: "Pernah dapat komisi affiliate",
   affiliate_payouts: "Pernah menarik komisi",
-  wheel_assessments: "Mengisi Roda Hidup",
+  wheel_assessments: "Mengisi Life Balance",
   testimonials: "Memberi testimoni",
   collab_inquiries: "Mengirim form kolaborasi",
   ikhtiar_prefs: "Membuka pilihan Ikhtiar Langit",
@@ -75,10 +75,10 @@ export const FEATURE_LABELS: Record<string, string> = {
 export const SPECIAL_FEATURES: Record<string, string> = { __pending_order: "Punya pesanan belum dibayar" };
 
 export const TEST_LABELS: Record<string, string> = {
-  "cek-posisi": "Cek Posisi",
+  "cek-posisi": "Growth Stage",
   disc: "Tes DISC",
-  "jalur-rezeki": "Tes Jalur Rezeki",
-  "8-wheel-entrepreneur": "8 Wheel Entrepreneur",
+  "jalur-rezeki": "Talent Type",
+  "8-wheel-entrepreneur": "Business Skills",
 };
 
 export const featureLabel = (t: string) => FEATURE_LABELS[t] ?? SPECIAL_FEATURES[t] ?? t.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());

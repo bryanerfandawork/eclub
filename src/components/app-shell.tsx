@@ -177,7 +177,10 @@ export function AppShell({
                       className={`h-[18px] w-[18px] ${active ? "text-gold" : "text-muted group-hover:text-heading"}`}
                       strokeWidth={1.8}
                     />
-                    <span className="flex-1">{item.label}</span>
+                    <span className="min-w-0 flex-1">
+                      {item.label}
+                      {item.sub && <span className={`block text-[11px] leading-snug font-normal ${active ? "text-white/80" : "text-muted"}`}>{item.sub}</span>}
+                    </span>
                     {item.href === "/tim" && unread > 0 && (
                       <span className="rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold text-heading">{unread}</span>
                     )}
