@@ -9,6 +9,7 @@ Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasa
 - Pengingat bertahap untuk satu hal (3 hari lagi, besok, hari ini, lewat) hanya menyala satu, yaitu yang terbaru.
 - Pengingat tagihan usaha, gaji, dan langganan padam setelah dibayar atau diperpanjang.
 - Kabar terbaru yang belum dibereskan tetap menyala sampai dikerjakan, dibalas, atau dibuka. Tugas baru padam setelah mulai dikerjakan.
+- Kabar yang sudah dibuka tapi pekerjaannya belum selesai menyala lagi besoknya, sekali sehari, tanpa bunyi di HP. Yang digeser tidak muncul lagi.
 - SQL 172_kabar_satu_per_hal (pemilik aplikasi).
 
 ## 0.92.0 - 2027-01-01

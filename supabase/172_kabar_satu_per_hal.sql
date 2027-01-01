@@ -25,6 +25,20 @@ create or replace function public.notif_sync(p_user uuid, p_path text default nu
 language plpgsql security definer set search_path = '' as $$
 declare r record; v_before int; v_after int; v_today date := (now() at time zone 'Asia/Jakarta')::date;
 begin
+  -- Sudah dibuka tapi urusannya belum selesai: menyala lagi mulai besoknya, sekali sehari (Ridha, 1 Jan 2027). Tanpa bunyi di HP.
+  -- Yang ternyata sudah beres langsung dipadamkan lagi oleh pencocokan di bawah. Yang digeser (resolved_at) tidak kembali.
+  -- Hanya kabar yang dibuka sejak 1 Jan 2027, supaya kabar lama tidak menyala bersamaan. Tugas yang jadwalnya belum tiba menunggu harinya.
+  update public.notifications n set read_at = null
+    where n.user_id = p_user and n.resolved_at is null and n.read_at >= timestamptz '2027-01-01 00:00+07'
+      and (n.read_at at time zone 'Asia/Jakarta')::date < v_today
+      and (n.title like any (array['Tugas baru%', 'Tugas untuk Anda%', 'Tugas produksi baru%', 'Tugas dari rapat%', '📋 %', '🤝 Titipan pekerjaan%', '☑ Checklist lengkap%', '↩️ %', '⏰ %', '⏱️ Timer masih berjalan%',
+          '🟡 %', '⚠️ %', '🚫 %', '🆘 %', '📝 Belum selesai%', '🔁 Ada poin ditunda%', '🗑️ Minta izin hapus%', '💰 Laporan uang%', 'Menunggu ACC Anda: #%', '% minta batal #%', '% minta ubah #%',
+          '🛍️ Pesanan baru%', '📦 Stok masih menipis%', '🏭 Perlu produksi: %', 'Konfirmasi hasil produksi', 'Undangan bergabung%', '% mengajak Anda mengelola %', 'Ajakan berteman', '🌟 Ajakan mimpi bersama%',
+          '🎁 Ada hadiah%', 'Permintaan bergabung ke %', '📅 Undangan acara', 'Shift % sudah selesai?%', '👷 Gajian %', '3 hari lagi: tagihan %', 'Besok jatuh tempo: %', 'Hari ini jatuh tempo: %', 'Hari ini jadwal % membayar%', '% jatuh tempo %'])
+        or n.title ~ '^(🧾|🤲) Harus (dibayar|diterima) ' or (n.title like '📌 %' and n.title not like '%menyebut Anda%') or n.url ~ '^/pengingat/[0-9a-f-]{36}')
+      and not exists (select 1 from public.notifications b where b.user_id = p_user and b.title = n.title and b.url is not distinct from n.url and (b.created_at, b.id) > (n.created_at, n.id))
+      and not exists (select 1 from public.ws_tasks t where n.title like 'Tugas %' and split_part(n.url, '#', 1) = '/tim/' || t.workspace_id || '/tugas/' || t.id and t.plan_date > v_today);
+
   select count(*) into v_before from public.notifications where user_id = p_user and read_at is null;
   if v_before = 0 then return 0; end if;
 
@@ -131,9 +145,9 @@ begin
   update public.notifications n set resolved_at = now(), read_at = now() from s a
     where n.id = a.id and a.k is not null and exists (select 1 from s b where b.k = a.k and (b.created_at, b.id) > (a.created_at, a.id));
 
-  -- Tugasnya sudah mulai dikerjakan: kabar "ada tugas" tidak perlu menyala lagi.
+  -- Tugasnya sudah mulai dikerjakan dan belum lewat harinya: kabar "ada tugas" tidak perlu menyala.
   update public.notifications n set read_at = now() from public.ws_tasks t
-    where n.user_id = p_user and n.read_at is null and t.started_at is not null and split_part(n.url, '#', 1) = '/tim/' || t.workspace_id || '/tugas/' || t.id
+    where n.user_id = p_user and n.read_at is null and t.started_at is not null and (t.plan_date is null or t.plan_date >= v_today) and split_part(n.url, '#', 1) = '/tim/' || t.workspace_id || '/tugas/' || t.id
       and n.title like any (array['Tugas baru%', 'Tugas untuk Anda%', 'Tugas produksi baru%']);
 
   -- Komentar dan sebutan: padam kalau sudah dibalas (atau dibuka). Yang belum tetap menyala, berapa pun umurnya.

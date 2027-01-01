@@ -991,6 +991,7 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - `notifications_no_double` menggabungkan kabar belum dibaca yang judul dan alamatnya sama. Jadi nama barangnya wajib ada di judul bila bisa ada dua sekaligus (contoh: "Hari ini jatuh tempo: <nama>").
 - SQL 171 sudah dijalankan Ridha (1 Jan 2027). Hasilnya dipakai untuk SQL 172_kabar_satu_per_hal (v0.92.1): `notif_sync` versi lengkap terbaru ada di 172, ubah dari sana.
 - **Pengingat bertahap untuk satu hal wajib punya kunci di bagian "Pengingat bertahap" `notif_sync`**, supaya hanya yang terbaru menyala. Kabar terbaru yang belum dibereskan tidak boleh padam karena umur (Ridha, 1 Jan 2027); batas waktu hanya untuk kabar biasa dan shift yang sudah lewat. Next SQL = 173.
+- Dibuka = padam hari itu, lalu menyala lagi besoknya kalau urusannya belum selesai (Ridha, 1 Jan 2027). Daftar judulnya ada di awal `notif_sync`; kabar baru yang meminta tindakan wajib masuk ke daftar itu DAN punya syarat beres, kalau tidak ia menyala terus setiap hari. Hanya menyala di lonceng, tanpa push.
 
 ## Desain nota (29 Des 2026, v0.70.0, tanpa SQL)
 - Semua pilihan di `shops.pos` (tipe `NotaStyle`, `lib/shift.ts`), diubah lewat `savePosSettings` yang hanya mengganti isian yang dikirim. Form: `kasir/pengaturan/nota.tsx`.
