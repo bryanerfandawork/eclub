@@ -1,3 +1,4 @@
+import { newTestNames } from "@/lib/compass";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
@@ -29,5 +30,6 @@ export async function getArticle(slug: string): Promise<Article | null> {
   if (isDemoMode) return slug === DEMO.slug ? DEMO : slug === "demo-plus" ? { ...DEMO, slug, title: "Sistem Alokasi Laba untuk UMKM", access: "plus", body: null, locked: true } : null;
   const supabase = await createClient();
   const { data } = await supabase.rpc("get_article", { p_slug: slug });
-  return ((data as Article[] | null) ?? [])[0] ?? null;
+  const a = ((data as Article[] | null) ?? [])[0];
+  return a ? { ...a, body: a.body && newTestNames(a.body) } : null;
 }

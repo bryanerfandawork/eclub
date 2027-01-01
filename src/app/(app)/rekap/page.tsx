@@ -126,8 +126,8 @@ export default async function RekapPage() {
           <p className="eyebrow flex items-center gap-1.5">
             <Sparkles className="h-3.5 w-3.5" /> 3 · Potensi diri
           </p>
-          {jalur && <p className="mt-2 text-sm font-semibold text-heading">Jalur Rezeki: {JALUR[jalur.result.rank[0]].name} dan {JALUR[jalur.result.rank[1]].name}</p>}
-          {nat?.primary && <p className="mt-2 text-sm font-semibold text-heading">Gaya Diri: {INSIGHTS[nat.primary].tagline}</p>}
+          {jalur && <p className="mt-2 text-sm font-semibold text-heading">Talent Type: {JALUR[jalur.result.rank[0]].name} dan {JALUR[jalur.result.rank[1]].name}</p>}
+          {nat?.primary && <p className="mt-2 text-sm font-semibold text-heading">People Style: {INSIGHTS[nat.primary].tagline}</p>}
           {chips.length > 0 && <p className="mt-1 text-sm text-ink">{chips.join(" · ")}</p>}
           {income && income.swot.s.length > 0 && <p className="mt-1 text-xs text-muted">Kekuatan utama: {income.swot.s.slice(0, 3).join(", ")}</p>}
           {assetsHave.length > 0 && <p className="mt-1 text-xs text-muted">Modal yang dimiliki: {assetsHave.map((k) => ASSETS[k].title.replace("Modal ", "")).join(", ")}</p>}
@@ -154,7 +154,7 @@ export default async function RekapPage() {
         </section>
       </div>
 
-      <h2 className="mt-10 text-xl font-bold text-heading">Rekomendasi untuk Anda<Info>Disusun dari posisi SEF, Jalur Rezeki, Gaya Diri, minat-bakat, dan mimpi Anda.</Info></h2>
+      <h2 className="mt-10 text-xl font-bold text-heading">Rekomendasi untuk Anda<Info>Disusun dari posisi SEF, Talent Type, People Style, minat-bakat, dan mimpi Anda.</Info></h2>
 
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         <section className="card p-5">
@@ -217,7 +217,7 @@ export default async function RekapPage() {
             <Lock className="h-7 w-7 shrink-0 text-gold" />
             <div className="flex-1">
               <p className="font-bold">9 ide income yang dicocokkan khusus untuk Anda</p>
-              <p className="mt-1 text-sm text-white/75">Member Plus mendapat ide active, massive, dan passive income berdasarkan Gaya Diri, minat-bakat, dan mimpi, lengkap dengan alasannya.</p>
+              <p className="mt-1 text-sm text-white/75">Member Plus mendapat ide active, massive, dan passive income berdasarkan People Style, minat-bakat, dan mimpi, lengkap dengan alasannya.</p>
             </div>
             <Link href="/paket" className="btn-gold shrink-0">
               <Crown className="h-4 w-4" /> Buka dengan Plus

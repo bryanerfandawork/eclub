@@ -206,7 +206,7 @@ export default async function AjakTumbuhPage() {
         <section className="grid items-center gap-8 py-14 lg:grid-cols-2 lg:py-20">
           <div>
             <h2 className="text-2xl font-bold tracking-tight text-heading sm:text-3xl">Hitung komisi affiliate Anda</h2>
-            <p className="mt-3 text-[17px] leading-relaxed text-muted">Komisi {rate}% dihitung dari harga yang dibayar teman Anda. Berlaku juga untuk kelas berbayar, mentoring, event berbayar, dan Laporan Gaya Diri.</p>
+            <p className="mt-3 text-[17px] leading-relaxed text-muted">Komisi {rate}% dihitung dari harga yang dibayar teman Anda. Berlaku juga untuk kelas berbayar, mentoring, event berbayar, dan Laporan People Style.</p>
             {backAt > 0 && (
               <p className="mt-4 rounded-2xl border border-gold/50 bg-white p-4 text-[15px] leading-relaxed text-ink">
                 Dengan <b className="text-heading">{backAt} teman</b> yang mengambil Plus 1 tahun, komisinya sudah setara biaya Plus 1 tahun Anda sendiri.

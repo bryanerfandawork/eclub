@@ -307,7 +307,7 @@ export function FeaturesForm({ features, settings, canEdit }: { features: PlanFe
             <div>
               <label className="label">Potongan kupon produk lain (%)</label>
               <input name="coupon_discount_other" inputMode="numeric" defaultValue={String(settings.coupon_discount_other ?? "10")} className="input" />
-              <p className="mt-1 text-[11px] text-muted">Laporan Gaya Diri & course.</p>
+              <p className="mt-1 text-[11px] text-muted">Laporan People Style & course.</p>
             </div>
             <div>
               <label className="label">Kode kupon umum</label>

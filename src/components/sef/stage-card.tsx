@@ -80,7 +80,7 @@ export async function StageCard({ face, stepPct, full }: { /** Teman Tumbuh keci
           {face}
           <p className="min-w-0 flex-1 text-sm"><b className="block text-base text-heading">Anda sedang di tahap mana?</b>10 pertanyaan pilihan, sekitar 3 menit. Sesudah itu Anda tahu satu hal yang perlu dikerjakan lebih dulu.</p>
         </div>
-        <Link href="/posisi" className="btn-primary mt-3 w-full">Cek Posisi, 3 menit</Link>
+        <Link href="/posisi" className="btn-primary mt-3 w-full">Isi Growth Stage, 3 menit</Link>
         {all}
       </section>
     );

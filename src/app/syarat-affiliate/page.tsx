@@ -43,7 +43,7 @@ export default async function AffiliateTerms() {
           p: [
             [
               `${rate}% dari harga yang dibayar teman (setelah diskon kupon, tanpa 3 angka kode unik).`,
-              "Berlaku untuk semua produk: EClub Plus, EClub Pro AI, kelas berbayar, Laporan Gaya Diri, mentoring, dan event berbayar.",
+              "Berlaku untuk semua produk: EClub Plus, EClub Pro AI, kelas berbayar, Laporan People Style, mentoring, dan event berbayar.",
               "Komisi selamanya: sekali teman membayar lewat Anda, setiap transaksinya berikutnya (perpanjangan, upgrade, kelas, dan lainnya) tetap jadi komisi Anda, walau ia memakai kupon member lain.",
               "Jika saat teman bertransaksi Anda sedang tidak aktif Plus/Pro AI, komisi transaksi itu hangus dan tidak dialihkan ke orang lain. Begitu Anda aktif lagi, komisi berikutnya kembali tercatat.",
               `Contoh: teman membeli Plus tahunan Rp${yearly.toLocaleString("id-ID")} dengan kode Anda. Ia membayar Rp${paid.toLocaleString("id-ID")}, Anda mendapat Rp${Math.floor((paid * rate) / 100).toLocaleString("id-ID")}.`,

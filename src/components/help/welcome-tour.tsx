@@ -9,7 +9,7 @@ import { BackLayer } from "@/lib/back-layer";
 
 /**
  * Tur sambutan (Ridha, 11 Des 2026): bubble chat dari Salsa yang menyorot menu asli satu per satu.
- * - Muncul sekali untuk akun baru (auto), hanya di Hari ini / Taman Tumbuh, setelah alur daftar → lengkapi → notifikasi → Cek Posisi.
+ * - Muncul sekali untuk akun baru (auto), hanya di Hari ini / Taman Tumbuh, setelah alur daftar → lengkapi → notifikasi → Growth Stage.
  * - Bisa dilewati; bisa diputar ulang dari Profil › Pusat Informasi (event "eclub:tour" atau ?tur=1).
  * - Target = elemen ber-atribut data-tour yang sedang terlihat (sidebar laptop / menu bawah HP / tombol header).
  *   Langkah yang menunya tidak ada di tampilan ini dilewati otomatis, jadi akun Gratis (Tampilan Sederhana)

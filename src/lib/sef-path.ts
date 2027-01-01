@@ -50,7 +50,7 @@ export function checksOf(p: Placement, f: SefFacts): Check[] {
       ];
     case "personal_mapping":
       return [
-        { label: "Mengenali bekal diri (Tes Jalur Rezeki atau minat)", done: f.known, href: "/jalur-rezeki" },
+        { label: "Mengenali bekal diri (Talent Type atau minat)", done: f.known, href: "/jalur-rezeki" },
         { label: "Mencatat uang masuk", done: f.income_months >= 1, href: "/keuangan" },
         { label: "Mengisi EClub 5 dari 7 hari", done: f.steady, href: "/today" },
       ];

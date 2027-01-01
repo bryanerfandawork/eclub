@@ -17,7 +17,7 @@ export const getPlacement = cache(async (): Promise<Placement | null> => {
 
 export type SefNow = { at: Placement; next: Placement | null; checks: Check[]; done: number; ready: boolean };
 
-/** Tahap sekarang dan syarat naiknya. null = belum Cek Posisi, atau SQL 179 belum dijalankan. */
+/** Tahap sekarang dan syarat naiknya. null = belum Growth Stage, atau SQL 179 belum dijalankan. */
 export const getSefNow = cache(async (): Promise<SefNow | null> => {
   const at = await getPlacement();
   if (!at) return null;

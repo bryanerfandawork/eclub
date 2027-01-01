@@ -32,7 +32,7 @@ const PLUS_SHORT = [
   "Kerja tim: tugas rutin, bukti, ACC, catatan rapat, dan laporan PDF",
   "Bisnisku: kasir, stok, pesanan, laba, dan toko online",
   "Keuangan lengkap, kekayaan bersih, dan kas bersama",
-  "Acara + Google Calendar, CV Saya, Tes Gaya Diri, kesimpulan lengkap semua tes, dan affiliate",
+  "Acara + Google Calendar, CV Saya, EClub Growth Compass lengkap (5 tes dan kesimpulannya), dan affiliate",
 ];
 
 /** Bagian panjang dilipat, supaya pilihan paket langsung terlihat di HP (28 Des 2026). */
@@ -87,7 +87,7 @@ export default async function PlansPage() {
         <section data-tier="free" className={`card flex flex-col border-brand/30 p-6 ${account.plan === "free" ? "ring-2 ring-line" : ""}`}>
           <p className="eyebrow">EClub Free</p>
           <p className="mt-2 text-3xl font-bold text-heading">Gratis</p>
-          <p className="mt-1 text-sm text-muted">Selamanya. Mimpi, Hari ini, Teman Tumbuh, catat keuangan, dan Cek Posisi, dengan tampilan yang simpel.</p>
+          <p className="mt-1 text-sm text-muted">Selamanya. Mimpi, Hari ini, Teman Tumbuh, catat keuangan, dan Growth Stage, dengan tampilan yang simpel.</p>
           {account.plan === "free" && <p className="mt-4 text-sm font-semibold text-brand">Paket Anda saat ini</p>}
         </section>
 

@@ -37,7 +37,7 @@ export const PRODUCT_LABEL: Record<string, string> = {
   event: "Event",
   bahan: "Bahan siap pakai",
   mentoring: "Mentoring",
-  disc_report: "Laporan Gaya Diri",
+  disc_report: "Laporan People Style",
 };
 
 export async function getAffiliate(): Promise<Affiliate | null> {
