@@ -32,9 +32,11 @@ export function GeoSettings({ kind, id, rule, known, people, paid, note }: { kin
     });
   const add = (p: { lat: number; lng: number }, label?: string) => {
     setErr("");
-    setR((x) => ({ ...x, places: [...x.places, { name: (label ?? name).trim() || `Lokasi ${x.places.length + 1}`, lat: Number(p.lat.toFixed(6)), lng: Number(p.lng.toFixed(6)) }] }));
+    const next = { ...r, places: [...r.places, { name: (label || name).trim() || `Lokasi ${r.places.length + 1}`, lat: Number(p.lat.toFixed(6)), lng: Number(p.lng.toFixed(6)) }] };
+    setR(next);
     setName("");
     setLink("");
+    return next;
   };
   const here = async () => {
     setErr("");
@@ -53,8 +55,14 @@ export function GeoSettings({ kind, id, rule, known, people, paid, note }: { kin
     setWhere("link");
     const p = await findPoint(link).catch(() => null);
     setWhere("");
-    if (p) add(p);
-    else setErr("Titiknya belum terbaca dari link itu. Di Google Maps, tekan lama tempatnya sampai muncul pin merah, salin angkanya (contoh -7.8014, 110.3647), lalu tempel di sini.");
+    if (p) return add(p, name.trim() || p.name);
+    setErr("Titiknya belum terbaca dari link itu. Di Google Maps, tekan lama tempatnya sampai muncul pin merah, salin angkanya (contoh -7.8014, 110.3647), lalu tempel di sini.");
+    return null;
+  };
+  /** Link yang sudah ditempel tetapi belum ditekan + ikut tersimpan. */
+  const saveAll = async (on?: true) => {
+    const next = link.trim() && r.places.length < GEO_MAX ? await paste() : r;
+    if (next) save(on ? { ...next, active: true } : next);
   };
 
   return (
@@ -125,10 +133,10 @@ export function GeoSettings({ kind, id, rule, known, people, paid, note }: { kin
               </div>
             </details>
           )}
-          {(changed || busy) && (
+          {(changed || busy || link.trim()) && (
             <div className="flex flex-wrap gap-2">
-              <button type="button" disabled={busy} onClick={() => save(r)} className="btn-primary flex-1">{busy && <Loader2 className="h-4 w-4 animate-spin" />} Simpan</button>
-              {!r.active && r.places.length > 0 && <button type="button" disabled={busy} onClick={() => save({ ...r, active: true })} className="btn-start flex-1">Simpan dan nyalakan</button>}
+              <button type="button" data-no-busy disabled={busy || !!where} onClick={() => void saveAll()} className="btn-primary flex-1">{busy && <Loader2 className="h-4 w-4 animate-spin" />} Simpan</button>
+              {!r.active && r.places.length > 0 && <button type="button" data-no-busy disabled={busy || !!where} onClick={() => void saveAll(true)} className="btn-start flex-1">Simpan dan nyalakan</button>}
             </div>
           )}
         </div>

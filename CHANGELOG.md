@@ -5,6 +5,11 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.105.1 - 2027-01-01
+- Lokasi kerja: link dari tombol Bagikan di aplikasi Google Maps sekarang terbaca, nama tempatnya terisi sendiri bila dikosongkan.
+- Link yang sudah ditempel ikut tersimpan saat menekan Simpan, walaupun tombol + belum ditekan.
+- Tidak ada SQL baru.
+
 ## 0.105.0 - 2027-01-01
 - Lokasi kerja (opsional, SQL 182): pemilik menentukan titik dan jarak untuk Aktivitas atau shift bisnis, tim hanya bisa mulai kerja di sekitarnya. Dijaga di database untuk semua tombol mulai. Koordinat anggota tidak disimpan.
 - Paket: fitur `work_geo` (Gratis 0, Plus dan Pro AI bebas), dihitung dari paket pemilik.
