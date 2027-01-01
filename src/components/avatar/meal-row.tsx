@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Check, Lock } from "lucide-react";
 import { Info } from "@/components/info";
 import { feedTumbu } from "@/app/actions/game";
@@ -13,6 +14,27 @@ import { POINT_SNACK, type SnackState } from "@/lib/game";
 import { feedPraise } from "@/lib/praise";
 import { todayJakarta } from "@/lib/format";
 
+/** Daftar yang terakhir ditampilkan. Tampil lagi = halaman lama dari tombol kembali, jadi perlu dimuat ulang. */
+let last: FeedPlan | null = null;
+
+/** Yang selesai di halaman, HP, atau oleh orang lain langsung tercentang saat Taman dilihat lagi (Ridha, 1 Jan 2027). */
+function useFresh(plan: FeedPlan) {
+  const router = useRouter();
+  useEffect(() => {
+    if (last === plan) router.refresh();
+    last = plan;
+  }, [plan, router]);
+  useEffect(() => {
+    let away = 0;
+    const on = () => {
+      if (document.visibilityState === "hidden") away = Date.now();
+      else if (away && Date.now() - away > 5000) router.refresh();
+    };
+    document.addEventListener("visibilitychange", on);
+    return () => document.removeEventListener("visibilitychange", on);
+  }, [router]);
+}
+
 type State = "kosong" | "siap" | "makan";
 
 /**
@@ -20,6 +42,7 @@ type State = "kosong" | "siap" | "makan";
  * Ketuk satu makanan = daftar isinya terbuka, yang lain menutup. Sisa dua hari terakhir ikut tombol "Suapi semua".
  */
 export function MealRow({ feed, meals, plan, sources, snacks, name, first, night, weekFilled }: { feed: Feed; meals: Meals; plan: FeedPlan; sources: FoodSource[]; snacks: SnackState[] | null; name: string; first: string; night: boolean; weekFilled: number }) {
+  useFresh(plan);
   // Yang baru disuapkan, sebelum halaman selesai dimuat ulang.
   const [ate, setAte] = useState<string[]>([]);
   const [busy, start] = useTransition();
@@ -61,7 +84,8 @@ export function MealRow({ feed, meals, plan, sources, snacks, name, first, night
         <span>
           Makan hari ini: {fed}/4{fed >= 4 ? " · kenyang!" : ""}
           <Info title={`Cara memberi makan ${name}`} light={night}>
-            <span className="block">Selesaikan semua yang dijadwalkan hari ini, baru makanannya siap. Ketuk satu makanan untuk melihat daftarnya.</span>
+            <span className="block">Selesaikan semua yang dijadwalkan hari ini, baru makanannya siap. Ketuk satu makanan untuk melihat daftarnya, lalu ketuk tulisannya bila sudah dilakukan. Salah ketuk? Ketuk sekali lagi.</span>
+            <span className="mt-2 block">Sudah dicentang di Hari ini, Tantangan, Amalanku, atau Aktivitas? Di sini ikut tercentang. Tugas tim yang butuh laporan, bukti, atau ACC membuka isiannya dulu.</span>
             <span className="mt-2 block">🍚 <b>Tugas</b>: rencana dan tugas hari ini. Tidak ada jadwal? Jualan, stok, produksi, atau ACC tim juga dihitung.</span>
             <span className="mt-1.5 block">🥗 <b>Kebiasaan</b>: kebiasaan, tantangan, dan Amalanku hari ini.</span>
             <span className="mt-1.5 block">🍎 <b>Syukur</b>: tulis 3 hal yang kamu syukuri.</span>

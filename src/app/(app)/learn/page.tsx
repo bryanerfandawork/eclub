@@ -1,6 +1,6 @@
 import { Info } from "@/components/info";
 import Link from "next/link";
-import { Award, BookOpen, CalendarDays, Clock, GraduationCap, Lock, MapPin, Newspaper, Sparkles, Users } from "lucide-react";
+import { Award, BookOpen, CalendarDays, Clock, Flame, GraduationCap, Lock, MapPin, Newspaper, Sparkles, Users } from "lucide-react";
 import { Rail, railCard } from "@/components/rail";
 import { listArticles } from "@/lib/articles";
 import { getEvents, getMentoring } from "@/lib/schedule";
@@ -10,6 +10,8 @@ import { PageHeader, ProgressBar } from "@/components/ui";
 import { getAccount } from "@/lib/plans";
 import { SEF_PHASES, SEF_STEPS } from "@/lib/sef";
 import { ACCESS_LABEL, getSefProgress, listCourses, type Course, type SefProgress } from "@/lib/lms";
+import { ShareEarn } from "@/components/share-earn";
+import { eventPage } from "@/lib/event-offer";
 import { rupiah } from "@/lib/format";
 
 export const metadata = { title: "Learning Center" };
@@ -67,6 +69,11 @@ export default async function LearnPage() {
   const railCourses = [...courses].sort((a, b) => rank(a) - rank(b) || order(a) - order(b));
   const now = Date.now();
   const upcoming = (events ?? []).filter((e) => new Date(e.starts_at).getTime() + e.duration_min * 60_000 > now).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  // Acara dengan halaman sendiri (Nyala Lagi) tampil paling atas untuk semua member: yang sudah didaftari dulu, lalu yang terdekat dan masih ada kursi.
+  const paged = upcoming.filter((e) => eventPage(e.slug));
+  const main = paged.find((e) => e.registered) ?? paged.find((e) => e.capacity === null || e.seats < e.capacity) ?? null;
+  const mainPrice = main ? (plus ? main.plus_price : main.price) : 0;
+  const others = upcoming.filter((e) => e.id !== main?.id);
   const slots = (mentoring?.slots ?? []).slice(0, 8);
   const chips = [
     { href: "#kelas", label: "Kelas", icon: GraduationCap, n: courses.length },
@@ -87,6 +94,25 @@ export default async function LearnPage() {
           </a>
         ))}
       </nav>
+
+      {main && (
+        <section className="mb-9 overflow-hidden rounded-3xl bg-[linear-gradient(140deg,#4f1211,#8b2220)] p-6 text-white shadow-lift sm:flex sm:items-end sm:justify-between sm:gap-8 sm:p-8">
+          <div className="max-w-2xl">
+            <p className="flex items-center gap-1.5 text-sm font-semibold text-gold"><Flame className="h-4 w-4 fill-gold" /> {tgl(main.starts_at)} WIB</p>
+            <h2 className="mt-2 text-2xl leading-tight font-bold text-balance sm:text-3xl">{main.title}</h2>
+            <p className="mt-2 text-sm text-white/85">{[main.speaker && `Bersama ${main.speaker}`, main.location || regencyName(main.regency) || "Online lewat Zoom"].filter(Boolean).join(" · ")}</p>
+          </div>
+          <div className="mt-5 shrink-0 sm:mt-0 sm:text-right">
+            {main.registered ? (
+              <p className="mb-3 font-semibold text-gold">✓ Anda sudah terdaftar</p>
+            ) : (
+              <p className="mb-3 text-2xl font-extrabold">{plus && main.plus_price < main.price && <span className="mr-2 text-base font-semibold text-white/65 line-through">{rupiah(main.price)}</span>}{mainPrice ? rupiah(mainPrice) : "Gratis"}{plus && main.plus_price < main.price && <span className="block text-xs font-normal text-white/80">Harga member Plus dan Pro AI</span>}{!plus && main.plus_price < main.price && <span className="block text-xs font-normal text-white/80">Member Plus dan Pro AI: {main.plus_price ? rupiah(main.plus_price) : "gratis"}</span>}</p>
+            )}
+            <Link href={main.registered ? "/event" : eventPage(main.slug)!} className="btn-gold px-5 py-3">{main.registered ? "Buka link acara" : "Lihat isi acara dan daftar"}</Link>
+            <div className="mt-3"><ShareEarn path={eventPage(main.slug)!} text={`Ada pelatihan *${main.title}*. Yuk ikut bareng!`} /></div>
+          </div>
+        </section>
+      )}
 
       <div className="space-y-9">
         <Rail id="kelas" title="Kelas SEF" desc="Berjenjang: selesaikan satu langkah untuk membuka langkah berikutnya." href="#peta" hrefLabel="Peta kelas">
@@ -140,12 +166,12 @@ export default async function LearnPage() {
         </Rail>
 
         <Rail id="event" title="Event & webinar" desc="Belajar live bersama mentor dan sesama pelaku usaha." href="/event">
-          {upcoming.length === 0 && (
+          {others.length === 0 && (
             <Link href="/event" className={`${railCard} card p-6 text-sm text-muted`}>
-              Belum ada jadwal terdekat. Lihat rekaman event sebelumnya di halaman Event.
+              {main ? "Belum ada jadwal lain." : "Belum ada jadwal terdekat."} Lihat rekaman event sebelumnya di halaman Event.
             </Link>
           )}
-          {upcoming.map((e) => {
+          {others.map((e) => {
             const price = plus ? e.plus_price : e.price;
             return (
               <Link key={e.id} href="/event" className={`${railCard} card flex flex-col overflow-hidden transition hover:shadow-lift`}>

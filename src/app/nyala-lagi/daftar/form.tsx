@@ -10,12 +10,12 @@ import { TIER_NAME, type EventTier } from "@/lib/event-offer";
 
 const rp = (n: number) => "Rp" + n.toLocaleString("id-ID");
 
-export function TierForm({ id, initial, solo, guided, plus }: { id: string; initial: EventTier; solo: number; guided: number | null; plus: boolean }) {
+export function TierForm({ id, initial, solo, guided, plus, full, bonus }: { id: string; initial: EventTier; solo: number; guided: number | null; plus: boolean; full: number; bonus: { solo: string; guided: string } }) {
   const [tier, setTier] = useState<EventTier>(initial);
   const [state, action] = useActionState<FormState, FormData>(registerEvent, {});
   const options = [
-    { key: "solo" as const, price: solo, d: `Workshop, lembar kerja, rekaman, dan e-sertifikat.${plus ? " Harga khusus member Plus." : ""}` },
-    ...(guided ? [{ key: "guided" as const, price: guided, d: `Isi paket Mandiri, sesi kelompok di hari ke-30, dan EClub Plus 1 bulan${plus ? " yang menyambung masa aktif Anda" : ""}.` }] : []),
+    { key: "solo" as const, price: solo, d: "Pelatihan, lembar kerja, rekaman, tiga bahan bonus, dan e-sertifikat.", b: bonus.solo },
+    ...(guided ? [{ key: "guided" as const, price: guided, d: "Semua bahan paket Mandiri, ditambah sesi kelompok di hari ke-30.", b: bonus.guided }] : []),
   ];
   const price = tier === "guided" && guided ? guided : solo;
   return (
@@ -27,9 +27,11 @@ export function TierForm({ id, initial, solo, guided, plus }: { id: string; init
           <span className="flex-1">
             <span className="flex items-baseline justify-between gap-3">
               <b className="text-heading">{TIER_NAME[x.key]}</b>
-              <b className="text-lg text-heading">{x.price > 0 ? rp(x.price) : "Gratis"}</b>
+              <b className="text-right text-lg text-heading">{x.key === "solo" && plus && x.price < full && <span className="mr-2 text-sm font-normal text-muted line-through">{rp(full)}</span>}{x.price > 0 ? rp(x.price) : "Gratis"}</b>
             </span>
             <span className="mt-1 block text-sm leading-relaxed text-muted">{x.d}</span>
+            {x.key === "solo" && plus && x.price < full && <span className="mt-1 block text-sm text-muted">Ini harga member Plus dan Pro AI.</span>}
+            {x.b && <span className="mt-2 block text-sm leading-relaxed font-semibold text-brand">{x.b}</span>}
           </span>
         </label>
       ))}

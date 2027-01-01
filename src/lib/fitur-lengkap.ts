@@ -79,7 +79,7 @@ export const FITUR_SECTIONS: FSection[] = [
     ],
     items: [
       { t: "Avatar 12 tahap tumbuh", d: "Dari bayi sampai sesepuh bijak, tumbuh pelan setiap kali Anda suapi, hanya dari aktivitas nyata. Pilih laki-laki atau perempuan, warna rambut & baju.", tier: "Gratis" },
-      { t: "Selesai = makanan", d: "Tugas, kebiasaan, syukur, dan uang jadi 4 makanan. Ketuk satu makanan untuk melihat daftarnya dan batang kemajuannya. Semua selesai, baru bisa menyuapi, dan avatar berterima kasih dengan kata-kata yang selalu berbeda.", tier: "Gratis" },
+      { t: "Selesai = makanan", d: "Tugas, kebiasaan, syukur, dan uang jadi 4 makanan. Ketuk satu makanan untuk melihat daftarnya, lalu ketuk tulisannya untuk mencentang. Selesai di bagian lain? Di sini ikut tercentang. Semua selesai, baru bisa menyuapi, dan avatar berterima kasih dengan kata-kata yang selalu berbeda.", tier: "Gratis" },
       { t: "Semua aktivitas memberi makan avatar", d: "Tidak perlu lapor dua kali. Tugas selesai, jualan di kasir, dan produksi mengisi laporan Tugas. Kebiasaan, tantangan, dan Amalanku terkumpul dalam satu daftar Kebiasaan. Hari tanpa uang cukup satu ketukan. Belajar, langkah mimpi, dan Diary jadi camilan tambahan. Gratis: ambil poin 1 camilan per hari. Plus: poin semua camilan.", tier: "Gratis + Plus", baru: true },
       { t: "Cerita ke Tumbu", d: "Ceritakan hari Anda, avatar membalas dengan empati. Di Plus, ceritanya langsung jadi isian laporan.", tier: "Gratis + Plus" },
       { t: "Misi harian, poin, level & perisai api", d: "3 misi kecil tiap hari, peti hadiah, naik level, dan perisai supaya api semangat tidak padam saat bolong sehari.", tier: "Gratis" },

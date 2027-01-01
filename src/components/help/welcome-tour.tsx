@@ -58,7 +58,7 @@ const STEPS: Step[] = [
     title: "Taman Tumbuh",
     body: ({ viaMenu }) =>
       (viaMenu ? "Taman Tumbuh ada di daftar menu ini. " : "") +
-      "Menu Taman di bawah. Ini rumah Teman Tumbuh, avatarmu. Selesaikan jadwal hari ini, makanannya siap, lalu kamu yang menyuapinya. Ketuk satu makanan untuk melihat yang belum selesai, dan mimpimu jadi peta perjalanan. Selama setup belum selesai, kartu 3 langkah di sini memandumu, lalu avatarmu lahir.",
+      "Menu Taman di bawah. Ini rumah Teman Tumbuh, avatarmu. Selesaikan jadwal hari ini, makanannya siap, lalu kamu yang menyuapinya. Ketuk satu makanan untuk melihat yang belum selesai, ketuk tulisannya untuk mencentang, dan mimpimu jadi peta perjalanan. Selama setup belum selesai, kartu 3 langkah di sini memandumu, lalu avatarmu lahir.",
   },
   {
     targets: ["avatar"],

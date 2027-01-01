@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Check, ChevronDown, Flame, MessageCircle, Moon, X } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Flame, Gift, MessageCircle, Moon, X } from "lucide-react";
 import { Countdown } from "@/components/countdown";
 import { Logo } from "@/components/logo";
-import { offerNow } from "@/lib/event-offer";
-import { getEventOffer } from "@/lib/event-offer-server";
+import { BONUS_NAME, lamaJam, offerNow, pickOffer, type EventBonus } from "@/lib/event-offer";
+import { getEventOffers } from "@/lib/event-offer-server";
 import { rupiah } from "@/lib/format";
 import { couponInfo, getSettings } from "@/lib/plans";
 import { Dawn, Lanterns, NightRoom } from "./art";
@@ -13,7 +13,7 @@ import { Dawn, Lanterns, NightRoom } from "./art";
 /** Isinya sama untuk semua orang, jadi cukup digambar ulang tiap menit (harga dan sisa kursi). */
 export const revalidate = 60;
 
-const DESC = "Pelatihan pengembangan diri online 2,5 jam bersama Bryan Erfanda Putra, untuk Anda yang merasa stuck dan pusing harus mulai dari mana. Berisi fakta, data, dan cara nyala lagi.";
+const DESC = "Pelatihan pengembangan diri online bersama Bryan Erfanda Putra, untuk Anda yang merasa stuck dan pusing harus mulai dari mana. Berisi fakta, data, dan cara nyala lagi.";
 export const metadata: Metadata = {
   title: "Nyala Lagi · Dari stuck dan pusing, jadi tahu mulai dari mana",
   description: DESC,
@@ -53,15 +53,25 @@ const TANGGA = [
   { n: "Spread Up", q: "“Aku ingin lebih bermanfaat.”", d: "Uang bekerja, Anda membantu orang lain", h: "lg:min-h-[25rem]" },
 ];
 
-const ACARA = [
-  { m: 10, t: "Seberapa nyala Anda hari ini?", d: "Memberi nilai 1 sampai 10 dengan jujur. Nilai ini jadi titik mulai Anda." },
-  { m: 25, t: "Kenapa orang yang dulu semangat bisa padam", d: "Fakta dan datanya, lalu Anda mengenali jenis padam yang sedang Anda alami." },
-  { m: 25, t: "Kenapa makin banyak belajar, makin pusing", d: "AI, iklan, konten, digital marketing. Anda memilah mana yang dikerjakan, ditunda, dan dibuang." },
-  { m: 30, t: "Cara orang nyala lagi, menurut riset", d: "Empat cara yang sudah diteliti, dan cara memakainya di hari yang sibuk." },
-  { m: 20, t: "Mulai dari mana?", d: "Melihat posisi Anda di Peta SEF, lalu memilih satu fokus saja." },
-  { m: 20, t: "Susun rencana 90 hari", d: "Satu fokus, tiga langkah, dua kebiasaan. Langsung diisi bersama." },
-  { m: 5, t: "Alat bantu dan pendampingan", d: "Pilihan untuk yang ingin dibantu menjalankan rencananya." },
-  { m: 15, t: "Tanya jawab", d: "Pertanyaan Anda dijawab langsung." },
+/** Ilmu yang benar-benar diajarkan. Setiap butir punya slide dan tempatnya di lembar kerja. Jangan menambah nama ilmu tanpa menambah materinya. */
+const ILMU = [
+  { n: "Dikotomi Kendali", s: "Filsafat Stoic", d: "Berhenti menghabiskan tenaga untuk hal yang tidak bisa Anda atur." },
+  { n: "Marketing Funnel", s: "Corong pemasaran", d: "Menemukan di bagian mana calon pembeli Anda hilang, sebelum bayar iklan." },
+  { n: "Jebakan Sunk Cost", s: "Psikologi keputusan", d: "Berani melepas yang sudah tidak cocok, walaupun sudah keluar banyak uang." },
+  { n: "Efek Zeigarnik", s: "Psikologi pikiran", d: "Kenapa urusan yang belum selesai terus berputar di kepala saat mau tidur." },
+  { n: "Choice Overload", s: "Psikologi pilihan", d: "Kenapa makin banyak pilihan, makin sulit Anda mulai." },
+  { n: "Matriks Eisenhower", s: "Cara memilih prioritas", d: "Memisahkan yang mendesak dari yang benar-benar penting." },
+  { n: "Progress Principle", s: "Riset Harvard", d: "Membangun semangat dari kemajuan kecil, tanpa menunggu hasil besar." },
+  { n: "Rencana Jika dan Maka", s: "Implementation intention", d: "Cara tetap jalan pada hari Anda sedang malas." },
+  { n: "Personal Initiative", s: "Riset Bank Dunia di Togo", d: "Pola pikir pemilik usaha yang labanya naik sesudah pelatihan." },
+  { n: "Peta SEF", s: "Metode Bryan Erfanda Putra", d: "Mengetahui posisi Anda sekarang, dan apa yang perlu didahulukan." },
+];
+
+/** Bahan bonus untuk semua peserta. Filenya dikirim lewat Admin > Jadwal > Link bahan peserta. */
+const BAHAN = [
+  ["Kartu Saku 10 Ilmu", "Inti setiap ilmu dan cara memakainya, dua ilmu di setiap halaman."],
+  ["30 Perintah AI Siap Salin", "Tinggal salin ke aplikasi AI apa pun, lalu isi nama usaha Anda."],
+  ["Lembar Corong Pemasaran", "Isi lima angka, lalu terlihat bagian usaha yang paling bocor."],
 ];
 
 const UNTUK = [
@@ -79,11 +89,16 @@ const BUKAN = [
 const H2 = "text-[2rem] leading-[1.12] font-bold tracking-tight text-balance sm:text-5xl sm:leading-[1.08]";
 
 export default async function NyalaLagiPage() {
-  const [e, s] = await Promise.all([getEventOffer("nyala-lagi"), getSettings()]);
+  const [list, s] = await Promise.all([getEventOffers("nyala-lagi"), getSettings()]);
+  const e = pickOffer(list);
   const o = e ? offerNow(e) : null;
   const open = !!e && !!o && !o.ended && !o.full;
   const wa = String(s.admin_whatsapp ?? "").replace(/[^\d]/g, "").replace(/^0/, "62");
-  const plusMonth = couponInfo(s).after(Number(s.plus_price_monthly) || 0);
+  // Nilai bonus = harga yang benar-benar dibayar orang saat ini (sesudah kupon umum), bukan harga coret.
+  const nilai = (k: EventBonus) => {
+    const n = couponInfo(s).after(Number(k === "pro" ? s.pro_price_monthly : s.plus_price_monthly) || 0);
+    return n > 0 ? rupiah(n) : "";
+  };
   const start = e ? new Date(e.starts_at) : null;
   const tz = { timeZone: "Asia/Jakarta" } as const;
   const clock = (d: Date) => d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", ...tz });
@@ -95,8 +110,10 @@ export default async function NyalaLagiPage() {
   // Sisa kursi hanya ditulis bila memang sudah menipis, dan angkanya selalu dari pembayaran yang lunas.
   const left = e?.capacity ? e.capacity - e.seats : null;
   const seatText = !e?.capacity || left === null ? "" : left <= e.capacity / 2 ? `Sisa ${left} dari ${e.capacity} kursi` : `Hanya ${e.capacity} kursi`;
-  const perDay = o ? Math.ceil(o.price / 90 / 100) * 100 : 0;
-  const closed = o?.ended ? "Acara ini sudah selesai" : o?.full ? "Kursi sudah penuh" : "Pendaftaran segera dibuka";
+  const guidedLeft = e?.guided_capacity ? e.guided_capacity - e.guided_seats : 0;
+  const closed = o?.full ? "Kursi sudah penuh" : "Jadwal berikutnya segera dibuka";
+  const lama = lamaJam(e?.duration_min ?? 150);
+  const lain = list.filter((x) => x.id !== e?.id && !offerNow(x).full).map((x) => new Date(x.starts_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", ...tz }));
 
   const Cta = ({ tier = "solo", label = "Saya mau nyala lagi", className = "btn-gold" }: { tier?: string; label?: string; className?: string }) =>
     open ? (
@@ -104,16 +121,25 @@ export default async function NyalaLagiPage() {
         {label} <ArrowRight className="h-4 w-4" />
       </Link>
     ) : (
-      <span className="inline-block rounded-xl bg-gold-soft px-5 py-3 text-sm font-semibold text-heading">{closed}</span>
+      <span className="inline-block rounded-xl bg-gold-soft px-5 py-3 text-sm font-semibold text-heading">
+        {closed}
+        {wa && <a href={`https://wa.me/${wa}?text=${encodeURIComponent("Halo Admin EClub, tolong kabari saya kalau jadwal Nyala Lagi berikutnya sudah dibuka.")}`} target="_blank" rel="noopener" className="mt-1 block text-brand underline underline-offset-4">Kabari saya lewat WhatsApp</a>}
+      </span>
     );
 
   const faq = [
     { q: "Saya sudah sering ikut pelatihan, tetapi tidak berubah. Apa bedanya?", a: "Banyak pelatihan menambah daftar yang harus dikerjakan. Di sini daftarnya justru dikurangi. Anda pulang dengan satu fokus dan langkah pertama untuk besok pagi." },
     { q: "Apakah ini acara motivasi?", a: "Isinya bukan hanya kata-kata semangat. Sekitar 80% waktunya dipakai untuk fakta, data, cara yang sudah diteliti, dan latihan mengisi untuk diri Anda sendiri." },
-    { q: "Apakah diajari AI dan digital marketing?", a: "Tidak secara teknis. Anda dibantu memutuskan apakah Anda perlu itu sekarang, nanti, atau tidak sama sekali. Setelah itu belajarnya jadi lebih tenang." },
+    { q: "Apakah diajari AI dan digital marketing?", a: "Anda belajar membaca corong pemasaran usaha Anda dan mendapat 30 perintah AI siap salin. Cara teknis memasang iklan tidak dibahas. Anda juga dibantu memutuskan apakah Anda perlu itu sekarang, nanti, atau tidak sama sekali. Setelah itu belajarnya jadi lebih tenang." },
     { q: "Saya belum punya usaha. Cocok?", a: "Cocok. Yang dibahas adalah orangnya, bukan hanya bisnisnya. Contohnya memang banyak dari dunia usaha, tetapi lembar kerjanya bisa diisi karyawan, mahasiswa, dan ibu rumah tangga." },
     { q: "Kalau tidak bisa hadir langsung?", a: "Rekamannya bisa ditonton di akun EClub Anda sampai 120 hari setelah acara, dan lembar kerjanya tetap Anda terima." },
-    { q: "Apakah ini jualan aplikasi?", a: "Tidak. Aplikasi EClub hanya alat kecil untuk menyimpan rencana Anda, dan dibahas paling lama lima menit. Akun gratis sudah cukup. Paket Didampingi sudah termasuk EClub Plus 1 bulan dan tidak diperpanjang otomatis." },
+    { q: "Apakah ini jualan aplikasi?", a: "Tidak. Aplikasi EClub hanya alat kecil untuk menyimpan rencana Anda, dan dibahas paling lama lima menit. Akun gratis sudah cukup. Bonus EClub di paket Anda tidak diperpanjang otomatis dan tidak menjadi tagihan." },
+    ...(e?.bonus_solo || e?.bonus_guided ? [{ q: "Bagaimana cara mengambil bonusnya?", a: [
+      "Bahan bonus bisa diunduh di halaman Event pada hari pelatihan.",
+      e.bonus_solo && `Paket Mandiri: ${BONUS_NAME[e.bonus_solo]} ${e.bonus_days ? `terbuka sesudah Anda mengisi EClub di ${e.bonus_days} hari yang berbeda, dihitung mulai hari pelatihan. Harinya tidak harus berurutan` : "bisa langsung diaktifkan"}.`,
+      e.bonus_guided && e.guided_price && `Paket Didampingi: ${BONUS_NAME[e.bonus_guided]} bisa langsung diaktifkan.`,
+      "Kalau Anda sudah berlangganan, masa aktifnya ditambah.",
+    ].filter(Boolean).join(" ") }] : []),
     { q: "Bagaimana cara membayarnya?", a: "Buat akun EClub gratis, pilih paket, lalu bayar dari halaman pesanan. Setelah lunas, link Zoom ada di menu Event di akun Anda." },
     { q: "Bisa minta uang kembali?", a: "Bila EClub membatalkan acara, Anda bisa memilih jadwal ulang atau uang kembali penuh. Bila Anda yang berhalangan, kabari kami paling lambat 24 jam sebelumnya untuk dijadwalkan ulang." },
   ];
@@ -135,7 +161,7 @@ export default async function NyalaLagiPage() {
                 <span className="mt-3 block text-[1.9rem] leading-[1.12] font-bold text-gold sm:text-5xl lg:text-[3rem]">Kok rasanya <span className="whitespace-nowrap">begini-begini</span> saja?</span>
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/90 lg:text-xl">
-                Makin ke sini malah makin pusing. Harus AI, harus iklan, harus digital marketing. <b className="text-white">Mulai dari mana?</b> Dalam 2,5 jam, kita bongkar kenapa semangat bisa padam, dan cara menyalakannya lagi berdasarkan fakta dan data.
+                Makin ke sini malah makin pusing. Harus AI, harus iklan, harus digital marketing. <b className="text-white">Mulai dari mana?</b> Dalam {lama}, kita bongkar kenapa semangat bisa padam, dan cara menyalakannya lagi berdasarkan fakta dan data.
               </p>
               {day && <p className="mt-6 text-lg leading-snug font-bold">{day}<span className="block text-base font-normal text-white/80">{hours}, lewat Zoom</span></p>}
               <div className="mt-7 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
@@ -232,17 +258,15 @@ export default async function NyalaLagiPage() {
         </section>
 
         {/* 5. Materi */}
-        <section className="mx-auto max-w-4xl px-5 py-16 lg:py-28">
-          <h2 className={`${H2} text-heading`}>Yang kita bahas dalam 2,5 jam</h2>
-          <p className="mt-5 text-lg leading-relaxed text-muted">Sekitar 80% waktunya untuk fakta, data, dan cara nyala lagi yang langsung Anda coba.</p>
-          <ol className="mt-10 divide-y divide-line border-y border-line">
-            {ACARA.map((x) => (
-              <li key={x.t} className={`grid grid-cols-[4.2rem_1fr] gap-4 sm:grid-cols-[7rem_1fr] sm:gap-8 ${x.m >= 20 ? "py-6" : "py-4"}`}>
-                <span className={`leading-none ${x.m >= 20 ? "text-brand" : "text-muted"}`}><b className={`block font-extrabold ${x.m >= 20 ? "text-4xl sm:text-5xl" : "text-2xl sm:text-3xl"}`}>{x.m}</b><span className="text-sm font-semibold">menit</span></span>
-                <span>
-                  <b className={`block leading-snug text-heading ${x.m >= 20 ? "text-xl sm:text-2xl" : "text-lg"}`}>{x.t}</b>
-                  <span className="mt-1 block leading-relaxed text-muted">{x.d}</span>
-                </span>
+        <section className="mx-auto max-w-6xl px-5 py-16 lg:px-10 lg:py-28">
+          <h2 className={`${H2} max-w-3xl text-heading`}>Anda akan mendapatkan {ILMU.length} ilmu yang jarang dibahas di kelas bisnis</h2>
+          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">Dari filsafat Yunani kuno sampai riset Harvard. Semuanya dijelaskan dengan bahasa sehari-hari, lalu langsung dicoba untuk hidup dan usaha Anda.</p>
+          <ol className="mt-10 grid border-t border-line md:grid-cols-2 md:gap-x-14">
+            {ILMU.map((x) => (
+              <li key={x.n} className="border-b border-line py-6">
+                <h3 className="text-2xl leading-tight font-extrabold text-brand sm:text-3xl">{x.n}</h3>
+                <p className="mt-1 text-sm font-semibold text-muted">{x.s}</p>
+                <p className="mt-2 text-[17px] leading-relaxed text-heading">{x.d}</p>
               </li>
             ))}
           </ol>
@@ -368,14 +392,14 @@ export default async function NyalaLagiPage() {
           </div>
         </section>
 
-        {/* 11. Paket */}
+        {/* 11. Paket dan bonus */}
         <section id="paket" className="scroll-mt-6 bg-gold-soft py-16 lg:py-24">
           <div className="mx-auto max-w-5xl px-5 lg:px-10">
-            <h2 className={`${H2} text-center text-heading`}>{open ? `Mulai dari ${rupiah(perDay)} per hari` : "Pilih cara Anda mulai"}</h2>
-            {open && <p className="mx-auto mt-4 max-w-xl text-center text-lg leading-relaxed">{rupiah(o.price)} dibagi 90 hari rencana. Bayar satu kali, tidak ada tagihan bulanan.</p>}
+            <h2 className={`${H2} text-center text-heading`}>Pilih paket Anda. Bonusnya ikut.</h2>
+            {open && <p className="mx-auto mt-4 max-w-xl text-center text-lg leading-relaxed">Bayar satu kali. Tidak ada tagihan bulanan.</p>}
             {open && o.early && e.early_until && (
               <div className="mx-auto mt-7 w-fit rounded-2xl bg-heading px-7 py-4 text-center text-white">
-                <p className="text-sm text-white/75">Harga naik menjadi {rupiah(e.price)} dalam</p>
+                <p className="text-sm text-white/75">Harga Mandiri naik menjadi {rupiah(e.price)} dalam</p>
                 <p className="mt-1 text-3xl font-extrabold text-gold sm:text-4xl"><Countdown to={e.early_until} /></p>
               </div>
             )}
@@ -387,11 +411,23 @@ export default async function NyalaLagiPage() {
                   <p className="mt-1 text-muted">Ikut pelatihannya, lalu jalankan sendiri.</p>
                   <p className="mt-5 text-5xl font-extrabold tracking-tight text-heading">{rupiah(o.price)}{o.early && <span className="mt-1 block text-lg font-semibold text-muted line-through sm:mt-0 sm:ml-3 sm:inline sm:text-xl">{rupiah(e.price)}</span>}</p>
                   {o.early ? <p className="mt-1 text-sm text-muted">Mulai {new Date(e.early_until!).toLocaleDateString("id-ID", { day: "numeric", month: "long", ...tz })} menjadi {rupiah(e.price)}</p> : null}
-                  <ul className="mt-6 flex-1 space-y-3 text-[15px] leading-relaxed">
-                    {["Pelatihan langsung 2,5 jam lewat Zoom", "Lembar kerja 8 halaman, termasuk rencana 90 hari", "Rekaman, bisa ditonton ulang sampai 120 hari", "E-sertifikat peserta"].map((x) => (
+                  <ul className="mt-6 space-y-3 text-[15px] leading-relaxed">
+                    {[`Pelatihan langsung ${lama} lewat Zoom, termasuk tanya jawab`, "Lembar kerja 9 halaman, termasuk rencana 90 hari", "Rekaman, bisa ditonton ulang sampai 120 hari", "E-sertifikat peserta"].map((x) => (
                       <li key={x} className="flex gap-3"><Check className="mt-0.5 h-5 w-5 shrink-0 text-success" /> {x}</li>
                     ))}
                   </ul>
+                  <div className="mt-6 flex-1 rounded-2xl bg-gold-soft p-5">
+                    <p className="flex items-center gap-2 font-bold text-heading"><Gift className="h-5 w-5 text-brand" /> Bonus untuk Anda</p>
+                    <ul className="mt-3 space-y-3 text-[15px] leading-relaxed">
+                      {e.bonus_solo && (
+                        <li>
+                          <b className="block text-lg leading-snug text-brand">{BONUS_NAME[e.bonus_solo]}{nilai(e.bonus_solo) && <span className="block text-[15px] text-heading">senilai {nilai(e.bonus_solo)}</span>}</b>
+                          {e.bonus_days > 0 && <span className="mt-1 block text-sm text-ink/80">Syaratnya: sesudah pelatihan, isi EClub di {e.bonus_days} hari yang berbeda. Cukup pakai akun Gratis. Setelah itu bonusnya terbuka dan Anda tekan Aktifkan.</span>}
+                        </li>
+                      )}
+                      {BAHAN.map(([t, d]) => <li key={t}><b className="block text-heading">{t}</b><span className="text-sm text-ink/80">{d}</span></li>)}
+                    </ul>
+                  </div>
                   <div className="mt-7 grid"><Cta label="Pilih Mandiri" className="btn-primary" /></div>
                 </div>
                 {e.guided_price && (
@@ -400,11 +436,23 @@ export default async function NyalaLagiPage() {
                     <p className="mt-1 text-white/75">Untuk yang ingin ada yang menagih progresnya.</p>
                     <p className="mt-5 text-5xl font-extrabold tracking-tight text-gold">{rupiah(e.guided_price)}</p>
                     <p className="mt-1 text-sm text-white/75">{e.guided_capacity ? `Hanya ${e.guided_capacity} orang, supaya semua kebagian waktu` : "Kursi terbatas"}</p>
-                    <ul className="mt-6 flex-1 space-y-3 text-[15px] leading-relaxed">
-                      {["Semua isi paket Mandiri", "Satu sesi kelompok online di hari ke-30 untuk membahas progres dan hambatan Anda", `EClub Plus 1 bulan${plusMonth ? ` (harga saat ini ${rupiah(plusMonth)})` : ""}, aktif begitu pembayaran diterima`].map((x) => (
+                    <ul className="mt-6 space-y-3 text-[15px] leading-relaxed">
+                      {["Pelatihan, lembar kerja, rekaman, dan e-sertifikat, sama seperti Mandiri", "Satu sesi kelompok online di hari ke-30 untuk membahas progres dan hambatan Anda"].map((x) => (
                         <li key={x} className="flex gap-3"><Check className="mt-0.5 h-5 w-5 shrink-0 text-gold" /> {x}</li>
                       ))}
                     </ul>
+                    <div className="mt-6 flex-1 rounded-2xl bg-white/10 p-5">
+                      <p className="flex items-center gap-2 font-bold text-gold"><Gift className="h-5 w-5" /> Bonus untuk Anda</p>
+                      <ul className="mt-3 space-y-3 text-[15px] leading-relaxed">
+                        {e.bonus_guided && (
+                          <li>
+                            <b className="block text-lg leading-snug text-gold">{BONUS_NAME[e.bonus_guided]}{nilai(e.bonus_guided) && <span className="block text-[15px] text-white">senilai {nilai(e.bonus_guided)}</span>}</b>
+                            <span className="mt-1 block text-sm text-white/85">{e.bonus_guided === "pro" ? "Asisten AI untuk usaha Anda, dan semua fitur Plus. " : ""}Tanpa syarat. Bisa diaktifkan kapan saja sesudah membayar.</span>
+                          </li>
+                        )}
+                        {BAHAN.map(([t, d]) => <li key={t}><b className="block">{t}</b><span className="text-sm text-white/80">{d}</span></li>)}
+                      </ul>
+                    </div>
                     <div className="mt-7 grid">
                       {o.guidedFull ? <span className="rounded-xl bg-white/10 px-5 py-3 text-center text-sm font-semibold">Kursi Didampingi sudah penuh</span> : <Cta tier="guided" label="Pilih Didampingi" />}
                     </div>
@@ -413,10 +461,19 @@ export default async function NyalaLagiPage() {
               </div>
             )}
             {open && (
-              <p className="mx-auto mt-7 max-w-2xl text-center leading-relaxed text-ink">
-                {e.plus_price > 0 && e.plus_price < o.price && <>Sudah member Plus? Paket Mandiri {rupiah(e.plus_price)}, potongannya otomatis. </>}
-                {seatText && <>{seatText}, supaya pertanyaan peserta sempat dijawab. </>}Jadwal berikutnya belum ada.
-              </p>
+              <div className="mx-auto mt-10 max-w-3xl">
+                <h3 className="text-2xl font-bold text-heading sm:text-3xl">Kenapa sebaiknya daftar sekarang</h3>
+                <ul className="mt-5 divide-y divide-gold/40 border-y border-gold/40 text-lg leading-relaxed">
+                  {[
+                    o.early && <>Harga {rupiah(o.price)} berakhir {lastEarly}. Sesudah itu <b className="text-heading">{rupiah(e.price)}</b>.</>,
+                    seatText && <><b className="text-heading">{seatText}</b> untuk jadwal ini, supaya pertanyaan peserta sempat dijawab.</>,
+                    e.guided_price && !o.guidedFull && e.guided_capacity && <>Paket Didampingi hanya untuk <b className="text-heading">{guidedLeft < e.guided_capacity ? `${e.guided_capacity} orang, sisa ${guidedLeft}` : `${e.guided_capacity} orang`}</b>.</>,
+                    <>Tiga bahan bonusnya <b className="text-heading">hanya untuk peserta</b> dan tidak dijual terpisah.</>,
+                    lain.length ? <>Ada juga jadwal {lain.join(", ")}. Tanggalnya dipilih saat mendaftar.</> : <>Jadwal berikutnya <b className="text-heading">belum ditentukan</b>.</>,
+                  ].filter(Boolean).map((x, i) => <li key={i} className="py-4">{x}</li>)}
+                </ul>
+                {e.plus_price > 0 && e.plus_price < o.price && <p className="mt-6 leading-relaxed">Sudah member Plus atau Pro AI? Harga Mandiri untuk Anda {rupiah(e.plus_price)}, potongannya otomatis.</p>}
+              </div>
             )}
           </div>
         </section>
