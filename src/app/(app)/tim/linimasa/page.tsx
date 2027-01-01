@@ -1,10 +1,8 @@
 import { NextEvent } from "@/components/next-event";
 import { Part } from "@/components/part";
-import { CommunityCard } from "@/components/game/community-card";
+import { CommunityTalk } from "@/components/game/community-card";
 import { FlashbackCard } from "@/components/linimasa/flashback";
 import { InviteCard } from "@/components/linimasa/invite-card";
-import { latestPosts } from "@/lib/community";
-import { communityWaUrl, getSettings } from "@/lib/plans";
 import { AktivitasTabs } from "@/components/linimasa/tabs";
 import { Linimasa } from "@/components/linimasa/linimasa";
 import { getFlashback, getLinimasa, getTlInvites } from "@/lib/linimasa-server";
@@ -36,7 +34,7 @@ export default async function LinimasaPage({ searchParams }: { searchParams: Pro
       <Linimasa st={{ ...st, people: { ...st0.people, ...st.people }, friends: st0.friends, incoming: st0.incoming, outgoing: st0.outgoing, covers: { ...st0.covers, ...st.covers }, avatars: { ...st0.avatars, ...st.avatars } }} tab={tab} only={only ?? null} before={before ?? null} myName={me.row?.full_name || me.user?.full_name || "Saya"} ai={aiConfigured()} />
       {tab === "linimasa" && !only && (
         <div className="mx-auto max-w-2xl pb-6">
-          <Part quiet><Talk /></Part>
+          <Part quiet><CommunityTalk /></Part>
         </div>
       )}
     </>
@@ -54,8 +52,3 @@ async function Top() {
   );
 }
 
-/** Ruang diskusi member (pindahan dari Taman). */
-async function Talk() {
-  const [posts, settings] = await Promise.all([latestPosts(3).catch(() => []), getSettings().catch(() => ({}) as Record<string, unknown>)]);
-  return <CommunityCard posts={posts} waUrl={communityWaUrl(settings)} />;
-}

@@ -437,7 +437,7 @@ export const getMyTeamTasks = cache(async (today: string, tomorrow: string): Pro
   return rows.map(({ workspaces, ...t }) => ({ ...t, ws_name: workspaces?.name ?? "Tim", ws_mode: workspaces?.work_mode ?? "task", ws_solo: !!workspaces?.solo, comments: counts[t.id] ?? 0, ...(lateIds.includes(t.id) ? { items_left: left[t.id] ?? 0 } : {}) }));
 });
 
-export type MyTeamItem = TaskItem & { task_title: string; workspace_id: string; ws_name: string };
+export type MyTeamItem = TaskItem & { task_title: string; task_started: boolean; workspace_id: string; ws_name: string };
 
 /** Poin checklist yang di-CC ke saya (SQL 028/064): belum dicentang (deadline sampai `until`), plus yang dicentang hari ini. */
 export const getMyTeamItems = cache(async (today: string, until: string): Promise<MyTeamItem[]> => {
@@ -448,17 +448,17 @@ export const getMyTeamItems = cache(async (today: string, until: string): Promis
   const startJkt = new Date(`${today}T00:00:00+07:00`).toISOString();
   const { data, error } = await supabase
     .from("ws_task_items")
-    .select("*, ws_tasks(title, status, archived, workspaces(name, archived))")
+    .select("*, ws_tasks(title, status, started_at, archived, workspaces(name, archived))")
     .eq("assignee_id", user.id)
     .or(`done.eq.false,done_at.gte."${startJkt}"`)
     .order("plan_date", { nullsFirst: true })
     .limit(80);
   if (error || !data) return [];
-  type Row = TaskItem & { workspace_id: string; ws_tasks: { title: string; status: string; archived?: boolean; workspaces: { name: string; archived: boolean } | null } | null };
+  type Row = TaskItem & { workspace_id: string; ws_tasks: { title: string; status: string; started_at: string | null; archived?: boolean; workspaces: { name: string; archived: boolean } | null } | null };
   return (data as unknown as Row[])
     .filter((i) => !isHead(i) && !i.outcome && (!i.plan_date || i.plan_date <= until || i.done))
     .filter((i) => i.ws_tasks && i.ws_tasks.status !== "closed" && !i.ws_tasks.archived && i.ws_tasks.workspaces && !i.ws_tasks.workspaces.archived)
-    .map(({ ws_tasks, ...i }) => ({ ...i, task_title: ws_tasks?.title ?? "Tugas", ws_name: ws_tasks?.workspaces?.name ?? "Tim" }));
+    .map(({ ws_tasks, ...i }) => ({ ...i, task_title: ws_tasks?.title ?? "Tugas", task_started: !!ws_tasks?.started_at, ws_name: ws_tasks?.workspaces?.name ?? "Tim" }));
 });
 
 /** Nama pengerjaan: "Budi" atau "Budi +2". */

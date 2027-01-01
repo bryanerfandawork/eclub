@@ -48,7 +48,7 @@ function Slot({ title, desc, href, locked, cta }: { title: string; desc: string;
 /**
  * Kartu Karakter di Taman Tumbuh (Ridha, 13 Des 2026): hasil tes jadi "statistik karakter" seperti di game.
  *  - Jenis karakter = Tes Gaya Diri (Plus), kekuatan usaha = 8 Wheel Entrepreneur (Plus),
- *    jalur rezeki = Tes Jalur Rezeki (Gratis), keseimbangan hidup = Wheel of Life (Gratis), wilayah = Cek Posisi (Gratis).
+ *    jalur rezeki = Tes Jalur Rezeki (Gratis), keseimbangan hidup = Roda Hidup (Gratis), wilayah = Cek Posisi (Gratis).
  *  - Slot kosong mengajak mengisi tes; hasil lebih dari 90 hari diberi tanda "Waktunya tes ulang".
  */
 export function CharacterCard({
@@ -134,13 +134,13 @@ export function CharacterCard({
         </div>
 
         <div>
-          <p className="text-[11px] font-bold tracking-wide text-white/60 uppercase">Keseimbangan hidup · Wheel of Life</p>
+          <p className="text-[11px] font-bold tracking-wide text-white/60 uppercase">Keseimbangan hidup · Roda Hidup</p>
           {wheel ? (
             <Link href="/wheel-of-life" className="block">
               <Bars items={WHEEL_AREAS.map((w) => ({ label: w.label.split(" & ")[0], value: Number(wheel.scores[w.key] ?? 0) }))} />
             </Link>
           ) : (
-            <Slot title="Wheel of Life" desc="8 area hidup, 2 menit, ulangi tiap bulan" href="/wheel-of-life" locked={false} cta="Isi ›" />
+            <Slot title="Roda Hidup" desc="8 area hidup, 2 menit, ulangi tiap bulan" href="/wheel-of-life" locked={false} cta="Isi ›" />
           )}
         </div>
 
@@ -158,6 +158,7 @@ export function CharacterCard({
       </div>
 
       <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-white/15 pt-3 text-xs font-semibold text-gold">
+        <Link href="/siapa-saya">Arti gabungan hasilku ›</Link>
         <Link href="/potensi">Lihat bekal & potensiku ›</Link>
         <Link href="/my-life">Nilai hidupku ›</Link>
       </div>

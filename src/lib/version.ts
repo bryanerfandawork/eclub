@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.102.0";
+export const APP_VERSION = "0.105.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,46 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.105.0",
+    date: "2027-01-01",
+    title: "Lokasi kerja (opsional)",
+    points: [
+      "Pemilik bisa menentukan lokasi kerja dan jaraknya untuk Aktivitas dan untuk shift bisnis. Selama menyala, tim hanya bisa mulai kerja di sekitar lokasi itu. Bawaannya mati.",
+      "Berlaku di semua tombol mulai: Mulai kerjakan, Lanjut, centang poin pertama, pomodoro dari tugas, Mulai shift, dan pop-up yang menawarkannya.",
+      "Bisa lebih dari satu lokasi, dan orang tertentu (kurir, kerja dari rumah) boleh mulai dari mana saja.",
+      "Lokasi hanya dibaca saat menekan mulai. Yang tersimpan nama tempat dan jaraknya, tampil di rincian shift dan riwayat sesi tugas.",
+      "Mengaturnya khusus pemilik Plus dan Pro AI. Anggota tim Gratis tetap bisa ikut.",
+      "Pengaturan jam kerja Aktivitas berganti nama menjadi Timer & jam kerja, dengan pilihan Matikan timer yang lebih jelas.",
+      "SQL 182_lokasi_kerja (pemilik aplikasi).",
+    ],
+  },
+  {
+    version: "0.104.0",
+    date: "2027-01-01",
+    title: "Siapa Saya: semua tes jadi mudah dipahami",
+    points: [
+      "Halaman baru Siapa Saya: kelima tes dijelaskan dengan bahasa yang sangat mudah, lengkap dengan gunanya, kapan dipakai, contoh hasil, dan apa bedanya.",
+      "Dua contoh nyata dari awal sampai akhir: Bu Sari si penjual kue dan Dina si karyawan.",
+      "Hasil tes Anda digabung menjadi satu. Gratis: ringkasan dan satu langkah. Plus: kesimpulan lengkap dan tiga langkah. Pro AI: dibahas dengan Coach AI.",
+      "Wheel of Life sekarang bernama Roda Hidup, supaya tidak tertukar dengan 8 Wheel. Hasil lama tetap ada.",
+      "Setiap tes punya satu baris penjelasan di atasnya: tes ini menjawab pertanyaan apa.",
+      "Coach AI sekarang ikut membaca hasil Roda Hidup, bila Anda mengizinkan.",
+    ],
+  },
+  {
+    version: "0.103.0",
+    date: "2027-01-01",
+    title: "Kartu geser: rekap cepat di Hari ini",
+    points: [
+      "Hari ini punya kartu yang bisa digeser: angka pekan ini, keuangan, aktivitas, ikhtiar, bisnis, dan hasil tes. Masing-masing singkat, dengan tombol cepatnya.",
+      "Plus dan Pro AI: pilih sendiri kartunya dari semua fitur, sampai 10, lalu urutkan. Gratis: kartu dasar dengan susunan tetap.",
+      "Daftar kebiasaan, tugas, dan syukur hari ini langsung terlihat, tinggal ketuk untuk mencentang.",
+      "Sekarang ngapain? dan hal yang butuh perhatian menjadi satu kartu: satu hal terpenting di atas, sisanya di bawahnya.",
+      "Pengingat cerdas (Pro AI) pindah ke bagian atas Hari ini.",
+      "Rekap singkat obrolan member tampil di Taman. Ruang diskusi lengkap tetap di Aktivitas.",
+    ],
+  },
   {
     version: "0.102.0",
     date: "2027-01-01",

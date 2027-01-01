@@ -41,6 +41,7 @@ export const ALL_IN_ONE: AioGroup[] = [
     replaces: "To-do list, habit tracker, diary & aplikasi jurnal gambar",
     items: [
       { name: "Sekarang ngapain? Cukup satu hal terpenting saat ini" },
+      { name: "Kartu geser: rekap pekan ini, keuangan & hasil tes" },
       { name: "Jam Panduan hari sesuai jadwal Anda", feature: "day_guide" },
       { name: "AI memilih 1 sampai 3 hal terpenting hari ini", tier: "Pro AI", ai: true },
       { name: "Pomodoro 25/5 dengan suara hujan" },
@@ -97,6 +98,7 @@ export const ALL_IN_ONE: AioGroup[] = [
       { name: "Aktivitas: usaha, project, kuliah, komunitas", tier: "Plus" },
       { name: "Linimasa ala Path: momen & check-in, langsung bisa dicatat ke CV, Acara, Keuangan", feature: "linimasa" },
       { name: "Timer kerja: Jeda/Stop, jam kerja & presensi tercatat, diingatkan bila lupa dimatikan", tier: "Plus" },
+      { name: "Lokasi kerja: tim mulai kerja hanya di tempat yang Anda tentukan", feature: "work_geo" },
       { name: "Checklist bergrup: CC & deadline per poin", tier: "Plus" },
       { name: "Bukti wajib per poin: foto, video, link, lokasi", tier: "Plus" },
       { name: "Catatan rapat yang langsung jadi tugas", feature: "ws_meeting" },
@@ -159,9 +161,11 @@ export const ALL_IN_ONE: AioGroup[] = [
     replaces: "Pembuat CV & kelas online",
     items: [
       { name: "CV Saya: CV standar perusahaan (PDF)", tier: "Plus" },
+      { name: "Siapa Saya: hasil semua tes digabung, dijelaskan dengan mudah" },
       { name: "Tes Jalur Rezeki: temukan cara menghasilkan yang paling Anda sukai" },
       { name: "Tes Gaya Diri + rekomendasi karier", tier: "Plus" },
       { name: "8 Wheel Entrepreneur", tier: "Plus" },
+      { name: "Roda Hidup: cek 8 bagian hidup dalam 2 menit" },
       { name: "Personal SWOT & Tes potensi" },
       { name: "Kelas berjenjang & sertifikat" },
       { name: "Perintah AI, balasan WA & ide konten siap pakai" },

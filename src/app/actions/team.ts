@@ -504,6 +504,8 @@ export async function setTaskStatus(f: FormData) {
   // Lanjut besok saat timer saya masih berjalan: timernya dihentikan dulu (Stop kerja), supaya jam kerja tidak terus terhitung.
   if (to === "tomorrow") await stopMyTimer(supabase, id);
   const { error } = await supabase.from("ws_tasks").update(patch).eq("id", id);
+  // Lokasi kerja (SQL 182): belum di lokasi, tugasnya tidak jadi dimulai.
+  if (error && to === "start" && error.code === "P0001") redirect(`/tim/${t.workspace_id}/tugas/${id}?pesan=${encodeURIComponent(error.message)}`);
   // Timer kerja (SQL 076): "Mulai kerjakan" menyalakan timer saya. Dari daftar → buka tugasnya supaya timer terlihat.
   if (!error && to === "start") {
     const { error: te } = await supabase.rpc("ws_time_start", { p_task: id });
@@ -915,10 +917,10 @@ export async function taskTimer(f: FormData) {
   const { supabase, uid } = await me();
   const { data: t } = await supabase.from("ws_tasks").select("workspace_id, plan_date, status").eq("id", id).maybeSingle();
   if (!t) return;
-  // Lanjut kerjakan tugas yang sudah dipindah ke besok: jadwalnya kembali ke hari ini (sudah dikonfirmasi di layar).
-  if (op === "start" && t.status === "open" && t.plan_date > todayJakarta()) await supabase.from("ws_tasks").update({ plan_date: todayJakarta() }).eq("id", id);
   const { error } =
     op === "pause" ? await supabase.rpc("ws_time_pause", { p_task: id }) : op === "stop" ? await stopMyTimer(supabase, id) : await supabase.rpc("ws_time_start", { p_task: id });
+  // Lanjut kerjakan tugas yang sudah dipindah ke besok: jadwalnya kembali ke hari ini (sudah dikonfirmasi di layar).
+  if (!error && op === "start" && t.status === "open" && t.plan_date > todayJakarta()) await supabase.from("ws_tasks").update({ plan_date: todayJakarta() }).eq("id", id);
   refresh(t.workspace_id);
   revalidatePath(`/tim/${t.workspace_id}/tugas/${id}`);
   const msg = error
@@ -1162,6 +1164,8 @@ export async function toggleItem(f: FormData) {
   if (error && /sudah dipindah/i.test(error.message ?? "")) redirect(`/tim/${ws}/tugas/${task}?pesan=${encodeURIComponent(error.message)}#checklist`);
   // Poin wajib bukti (SQL 068): buka isian buktinya.
   if (error && /wajib bukti/i.test(error.message ?? "")) redirect(`/tim/${ws}/tugas/${task}?bukti=${id}#poin-${id}`);
+  // Lokasi kerja (SQL 182): centang pertama = mulai kerja, jadi harus di lokasi.
+  if (error && ticking && /lokasi kerja/i.test(error.message ?? "")) redirect(`/tim/${ws}/tugas/${task}?pesan=${encodeURIComponent(error.message)}#checklist`);
   if (!ticking || error) return;
   await markStarted(supabase, task);
   await afterTick(supabase, uid, ws, task, before as Before);

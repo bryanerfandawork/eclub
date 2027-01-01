@@ -9,6 +9,7 @@ import { toast } from "@/components/toast";
 import { PomodoroList } from "@/components/pomodoro/list";
 import { PomodoroStarter } from "@/components/pomodoro/starter";
 import { stopPomodoro, type Pomodoro } from "@/lib/pomodoro";
+import { passGeo } from "@/lib/geo-client";
 import { sambungShift } from "@/lib/shift-bridge";
 import { endShift, moveCash, startShift } from "@/app/actions/shift";
 import { CASH_LABEL, clockAt, diffText, diffTone, durText, payEmoji, type MyShiftShop, type Shift, type ShiftStats } from "@/lib/shift";
@@ -24,6 +25,8 @@ export function StartShift({ shop, planId, label, compact, onDone }: { shop: Pic
   const router = useRouter();
   const go = (opening: number | null) =>
     start(async () => {
+      setErr("");
+      if (!(await passGeo("shop", shop.id))) return;
       const r = await startShift(shop.id, planId, opening);
       if (r.error) return setErr(r.error);
       toast("Shift dimulai. Semangat! 💪");

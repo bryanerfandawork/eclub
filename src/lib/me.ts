@@ -3,7 +3,7 @@ import { cache } from "react";
 import { createClient } from "./supabase/server";
 
 export type Me = {
-  user: { id: string; email: string; full_name: string | null; created_at: string | null; /** Tombol fitur pilihan member di Hari ini (belum disaring, lihat lib/today-menu.ts). */ today_menu?: unknown } | null;
+  user: { id: string; email: string; full_name: string | null; created_at: string | null; /** Tombol fitur pilihan member di Hari ini (belum disaring, lihat lib/today-menu.ts). */ today_menu?: unknown; /** Kartu geser pilihan member (belum disaring, lihat lib/today-cards.ts). */ today_cards?: unknown } | null;
   row: {
     full_name: string | null;
     segment: string | null;
@@ -48,6 +48,6 @@ export const getMe = cache(async (): Promise<Me> => {
   if (!full) res = await read(BASE);
   const data = res.data as unknown as (NonNullable<Me["row"]> & ProfileExt & { created_at: string | null }) | null;
   const { created_at, pro_until, trial_started_at, trial_ends_at, username, signup_source, start_screen, gender, avatar, ...row } = data ?? ({} as NonNullable<typeof data>);
-  const meta = (c.user_metadata ?? {}) as { full_name?: string; today_menu?: unknown };
-  return { user: { id: c.sub, email: (c.email as string | undefined) ?? "", full_name: meta.full_name ?? null, created_at: created_at ?? null, today_menu: meta.today_menu }, row: data ? row : null, ext: full && data ? { pro_until, trial_started_at, trial_ends_at, username, signup_source, start_screen, gender, avatar } : null };
+  const meta = (c.user_metadata ?? {}) as { full_name?: string; today_menu?: unknown; today_cards?: unknown };
+  return { user: { id: c.sub, email: (c.email as string | undefined) ?? "", full_name: meta.full_name ?? null, created_at: created_at ?? null, today_menu: meta.today_menu, today_cards: meta.today_cards }, row: data ? row : null, ext: full && data ? { pro_until, trial_started_at, trial_ends_at, username, signup_source, start_screen, gender, avatar } : null };
 });

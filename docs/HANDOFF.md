@@ -1097,7 +1097,7 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 
 - **Hak cipta:** terinspirasi dari gagasan umum "kenali jalur Anda", tetapi nama jalur, soal, teks, dan susunannya karya sendiri. Jangan memakai nama Wealth Dynamics, delapan nama profilnya, unsur kayu/api/tanah/logam, atau diagramnya, di aplikasi maupun materi promosi.
 - **Kejujuran:** belum divalidasi. Selalu tampilkan `JALUR_NOTE`, jangan menulis "terbukti" atau menjanjikan penghasilan.
-- **Batas dengan tes lain:** Jalur Rezeki = pekerjaan yang disukai, Gaya Diri = cara bersikap, 8 Wheel = kemampuan usaha, Cek Posisi = tahap usaha, Wheel of Life = keseimbangan hidup.
+- **Batas dengan tes lain:** Jalur Rezeki = pekerjaan yang disukai, Gaya Diri = cara bersikap, 8 Wheel = kemampuan usaha, Cek Posisi = tahap usaha, Roda Hidup (dulu Wheel of Life) = keseimbangan hidup.
 - **Paket:** `jalur_test` (Gratis 1 kali / 3 bulan, Plus bebas), `jalur_report` (Gratis 0, Plus penuh), Coach AI khusus Pro AI.
 - **Sambungan:** `recommend()` di `lib/income.ts` menambah nilai ide yang searah jalur, Kartu Karakter (statistik ke-5, lencana "Kenal diri" tetap 4 tes lama), Rekap, Potensi, konteks AI.
 
@@ -1136,9 +1136,36 @@ Masalahnya: fitur Mimpi jarang dibuka karena terpisah dari kegiatan harian. Jadi
 
 ## Pembagian tombol bawah (1 Jan 2027, v0.102.0, tanpa SQL, Ridha)
 - **Aturannya:** Hari ini = serius dan cepat. Taman = seru dan santai. Aktivitas = teman, acara, tugas tim, ruang diskusi. Belajar = kelas dan event. Profil = pengaturan, paket, ajak teman dan komisi. Satu hal hanya punya satu rumah; tempat lain cukup menautkan.
-- **Hari ini:** `components/today/day-tiles.tsx` = 4 tombol, isinya (`data-panel`) selalu ada di halaman tetapi `hidden`. `HashOpen` dan `FoodFocus` membuka tombolnya lewat `openPanelOf()` (kejadian `eclub:panel`), jadi `/today#rencana-<id>`, `#kebiasaan`, `#keuangan`, `#isi-syukur`, dan `?isi=` tetap jalan. Fitur harian baru masuk ke salah satu tombol, bukan kartu baru.
+- **Hari ini:** `components/today/day-tiles.tsx` = 4 tombol, isinya (`data-panel`) selalu ada di halaman tetapi `hidden`. `HashOpen` dan `FoodFocus` membuka tombolnya lewat `openPanelOf()` (kejadian `eclub:panel`), jadi `/today#rencana-<id>`, `#kebiasaan`, `#keuangan`, `#isi-syukur`, dan `?isi=` tetap jalan. Fitur harian baru masuk ke salah satu tombol atau kartu geser, bukan kartu tetap baru.
 - **Angka tombol** = `getFeedPlan()`, sama dengan makanan di Taman. Jangan membuat hitungan kedua.
 - **Mimpi:** `getDreamDayList()` satu-satunya sumber. Kecil di Hari ini (`dream-strip.tsx`), besar di Taman (`dream-garden.tsx`, `dream-hero.tsx`). `startStep` dan `setAside` hanya menulis `dream_focus` untuk mimpi utama, supaya tombol cepat mimpi lain tidak menggantinya.
 - **Taman:** Peta Mimpi dan Wilayah perjalanan dihapus sebagai bagian sendiri (titik di bawah gambar; lipatan "Lihat semua tahap" di `StageCard`, kunci Plus-nya tetap). `/dashboard#peta` masih dikenali.
 - **Pindahan:** misi dan hadiah ke Taman (`/dashboard#misi`), ruang diskusi ke `/tim/linimasa#komunitas` dan tab Diskusi, kilas balik, ajakan berteman, dan acara terdekat (`next-event.tsx`) ke Linimasa, `AffiliateCard` ke Profil (`/profile#ajak-teman`).
 - **Menu bawah** sama untuk semua paket. Akun undangan tim (simple) tetap memakai Langkah Awal dan melihat daftar tugasnya langsung terbuka di Hari ini.
+
+## Kartu geser dan daftar di Hari ini (1 Jan 2027, v0.103.0, tanpa SQL, Ridha)
+- **Pembagian:** kartu geser = rekap singkat + akses cepat. Daftar panjang (kebiasaan, tugas, syukur, Ikhtiar Langit) ada di bagian bawah halaman.
+- **Daftar kartu:** `lib/today-cards.ts` (`MINI`, `LIVE`, `EXTRA`, `START`), memakai daftar fitur dari `today-menu.ts`. Fitur baru: tambah di `today-menu.ts`, lalu `MINI`. Kalau punya angka sendiri, tambah ke `LIVE` dan `LOAD` di `today-cards-server.ts`.
+- **Isi kartu** diambil dari `/api/mini?k=<href>` saat kartu (atau tetangganya) dibuka, lewat pembaca fitur aslinya sehingga hak aksesnya sama. `stamp` dari halaman membuat kartu yang sudah terbuka ikut segar. Hanya Keuangan yang dikirim bersama halaman (`MoneyCard`).
+- **Pilihan member** di `user_metadata.today_cards`. Hanya Plus/Pro AI/admin yang boleh menyimpan (`saveTodayCards`) dan dibaca pilihannya (`cardsFor`, `edit`). Paket turun = kembali ke susunan awal, pilihannya tidak dihapus.
+- **Daftar hari ini:** `day-list.tsx`, datanya `getFeedPlan()`, centangnya `useTick`. Bagian yang sedang terbuka di 4 tombol disembunyikan dari daftar (kejadian `eclub:panel-now`).
+- **Sekarang ngapain? + butuh perhatian** satu kartu: `NowTop` lalu `Attention`. Link `#acc` dan lainnya tetap membuka lipatannya.
+- **Obrolan di Taman** (`TalkRecap`, `#obrolan`) hanya rekap 2 baris dari ruang diskusi yang sama.
+
+## Siapa Saya: penjelasan dan gabungan 5 tes (1 Jan 2027, v0.104.0, tanpa SQL)
+
+- **Alasan:** Ridha sendiri bingung membedakan kelima tes. Halaman `/siapa-saya` menjelaskannya dengan satu perumpamaan (naik mobil), contoh nyata, dan hasil milik member digabung.
+- **Isi dan aturan:** `src/lib/siapa.ts` (TESTS, MIXUPS, FINDER, STORIES, `combine()`), pembaca data `src/lib/siapa-server.ts`. Gabungannya memakai aturan, bukan AI. Tes yang belum diisi dilewati, tidak ditebak.
+- **Inti penggabungan:** kemampuan 8 Wheel yang paling rendah dicocokkan dengan urutan Jalur Rezeki. Termasuk 3 teratas = latih. Termasuk 3 terbawah = kuasai dasarnya, lalu cari bantuan.
+- **Paket:** Gratis semua penjelasan, hasil tiap tes, ringkasan, dan 1 langkah. Plus kesimpulan lengkap dan 3 langkah. Pro AI lewat Coach AI, yang kini juga membaca Roda Hidup.
+- **Nama:** Wheel of Life menjadi **Roda Hidup** di semua tulisan. Alamat `/wheel-of-life` dan tabel `wheel_assessments` tidak berubah.
+- `TestHint` (`src/components/test-hint.tsx`) tampil di atas tiap tes. Tes baru: tambah di TESTS, `Self`, `resultLine`, dan `combine`.
+- Jangan memakai nama atau profil Wealth Dynamics, dan jangan mengklaim tes sudah teruji secara ilmiah.
+
+## Lokasi kerja (1 Jan 2027, v0.105.0, SQL 182, Ridha)
+- **Aturan:** `work_geo` (satu baris per Aktivitas atau per bisnis: `active`, `radius`, `places`, `free_users`). Bawaan mati. Pemilik dan `free_users` tidak dicek. Berlaku bila paket pemilik mencakup fitur `work_geo`; langganan habis = aturan tidak berlaku, tim tidak terkunci.
+- **Penjaga di database:** trigger pada `ws_time_logs` (insert), `ws_tasks.started_at` (pertama terisi, termasuk centang poin pertama), dan `shop_shifts` (insert). Tombol mulai baru otomatis ikut terjaga. Penulisan lewat service role (`auth.uid()` null) tidak dicek, jadi jalur server yang memulai tugas harus memanggil `work_geo_rule` sendiri (contoh: `wa-inbox.ts`).
+- **Jam kerja Aktivitas:** hanya `work_mode = 'task'` yang dicek. Mode shift memakai lokasi shift bisnisnya, mode none tidak dicek.
+- **Alur klien:** form mulai diberi `{...geoTag("ws", id)}`, kode klien memanggil `passGeo()` (`lib/geo-client.ts`). `GeoHost` (`components/geo/host.tsx`) membaca posisi, `/api/lokasi` memanggil `work_geo_check`, lolosnya berlaku 3 menit. `GeoHost` harus dipasang sebelum `ConfirmHost`.
+- **Privasi:** koordinat anggota tidak pernah disimpan, hanya `place` ("Toko Pusat · 20 m") di `ws_time_logs` dan `shop_shifts`.
+- Next SQL = 183.

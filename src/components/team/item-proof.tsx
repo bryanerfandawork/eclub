@@ -7,6 +7,7 @@ import Link from "next/link";
 import { waktuWib } from "@/lib/format";
 import { Loader2, MapPin } from "lucide-react";
 import { proveItem } from "@/app/actions/team";
+import { geoTag } from "@/lib/work-geo";
 import { DriveField, LinkCheckInput } from "@/components/drive-field";
 import { SubmitButton } from "@/components/submit-button";
 import { DRIVE_FOLDER, checkGoogleLink, driveConfig, googleLinkId } from "@/lib/drive";
@@ -63,7 +64,7 @@ function LockedHint({ url }: { url: string }) {
 }
 
 /** Isian bukti satu poin. Simpan = poin otomatis tercentang. */
-export function ItemProofForm({ ws, task, id, kind, value, wsName, label, taskTitle }: { ws: string; task: string; id: string; kind: ProofKind; value?: string | null; wsName: string; label: string; taskTitle?: string }) {
+export function ItemProofForm({ ws, task, id, kind, value, wsName, label, taskTitle, starts = false }: { /** Mengisi bukti ini = mulai mengerjakan tugasnya (cek lokasi kerja dulu). */ starts?: boolean; ws: string; task: string; id: string; kind: ProofKind; value?: string | null; wsName: string; label: string; taskTitle?: string }) {
   const [state, action] = useActionState<FormState, FormData>(safe(proveItem), undefined);
   const k = PROOF_KINDS[kind];
   const [loc, setLoc] = useState(kind === "lokasi" ? (value ?? "") : "");
@@ -90,7 +91,7 @@ export function ItemProofForm({ ws, task, id, kind, value, wsName, label, taskTi
   if (state?.message) return <p className="mt-1.5 rounded-lg bg-success/10 px-3 py-2 text-xs font-semibold text-success">{state.message}</p>;
 
   return (
-    <form action={action} className="mt-2 space-y-2 rounded-xl border border-gold/60 bg-gold-soft/40 p-3">
+    <form action={action} {...geoTag("ws", ws, starts)} className="mt-2 space-y-2 rounded-xl border border-gold/60 bg-gold-soft/40 p-3">
       <input type="hidden" name="ws" value={ws} />
       <input type="hidden" name="task" value={task} />
       <input type="hidden" name="id" value={id} />

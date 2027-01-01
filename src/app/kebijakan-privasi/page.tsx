@@ -7,7 +7,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Kebijakan Privasi"
-      updated="26 Desember 2026"
+      updated="1 Januari 2027"
       intro="EClub Indonesia (EClub) menghargai privasi Anda. Kebijakan ini menjelaskan data apa yang kami kumpulkan, untuk apa, bagaimana kami menjaganya, dan hak Anda atas data tersebut, dengan mengacu pada Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi."
       sections={[
         {
@@ -17,6 +17,7 @@ export default function PrivacyPage() {
               "Data akun: nama, email, dan kata sandi (disimpan dalam bentuk terenkripsi).",
               "Data diri: nomor WhatsApp, tanggal lahir, provinsi, dan kota/kabupaten domisili.",
               "Bila Anda memakai pengingat waktu sholat: lokasi perkiraan (dibulatkan sekitar 1 km) atau kota pilihan Anda. Hanya dipakai untuk menghitung jam dan tidak terlihat pengguna lain.",
+              "Bila pemilik Aktivitas atau bisnis menyalakan Lokasi kerja: lokasi HP Anda dibaca satu kali saat Anda menekan mulai kerja, untuk dicocokkan dengan lokasi kerja. Titik lokasi Anda tidak kami simpan. Yang tersimpan hanya nama tempat kerja dan jarak Anda saat itu, dan terlihat oleh pemilik serta pengelola tim. Lokasi tidak diikuti setelahnya.",
               "Bila Anda memilih agama di Ikhtiar Langit: pilihan itu, daftar amalan dan centangnya, hitungan bacaan, catatan membaca, dan pengingatnya. Dipakai untuk menyesuaikan bacaan Anda dan tidak ditampilkan kepada pengguna lain maupun tim Anda. Pilihan agama hanya masuk data member EClub bila Anda menekan Boleh, dan izin itu bisa diubah kapan saja di halaman yang sama. Memilih agama tidak wajib. Saran doa di Diary dihitung di perangkat Anda. Isi catatannya tidak dikirim untuk itu, dan amalan yang Anda pilih disimpan tanpa keterangan asalnya. Bila Anda memakai Ceritakan hajatmu (Pro AI), ceritanya dikirim ke penyedia AI untuk diproses dan tidak kami simpan. Suara qari Al-Qur'an diputar langsung dari penyedia rekaman (Islamic Network atau EveryAyah), tanpa mengirim data akun Anda.",
               "Data yang Anda isi di aplikasi: mimpi, target, aksi harian, kebiasaan, jurnal syukur, catatan keuangan, produk dan HPP, jawaban tes, serta tulisan di komunitas.",
               "Data transaksi: pesanan, pembayaran, kupon, dan komisi affiliate.",

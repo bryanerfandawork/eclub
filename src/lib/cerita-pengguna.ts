@@ -77,6 +77,7 @@ export const TES: Tes[] = [
   { name: "Tes Jalur Rezeki", untuk: "menemukan pekerjaan yang paling menghidupkan Anda, dan membandingkannya dengan yang Anda kerjakan sehari-hari", feature: "Tes Jalur Rezeki" },
   { name: "Tes Gaya Diri", untuk: "mengenal cara bekerja, berkomunikasi, pemicu stres, serta peran dan karier yang paling cocok", feature: "Tes Gaya Diri" },
   { name: "8 Wheel Entrepreneur", untuk: "mengukur 8 sisi diri entrepreneur: mana yang sudah kuat, mana yang perlu diperkuat", feature: "8 Wheel Entrepreneur" },
+  { name: "Roda Hidup", untuk: "mengecek 8 bagian hidup, dari kesehatan sampai keluarga, supaya tidak ada yang terabaikan", feature: "Roda Hidup" },
   { name: "Personal SWOT & Peta Income", untuk: "memetakan kekuatan, peluang, dan ide penghasilan yang cocok dengan minat & bakat", feature: "Personal SWOT & Peta Income" },
 ];
 
@@ -139,12 +140,12 @@ export const BAB: Bab[] = [
     when: "Hari 2",
     title: "Kenali diri dulu, baru melangkah",
     story:
-      "Sebelum sibuk mencatat, {nama} mengikuti beberapa tes singkat di EClub. Hasilnya bikin ia tersenyum: ternyata ia kuat mengajak orang dan menjaga hubungan, tapi lemah di pencatatan dan sistem. Pantas {usaha} ramai pelanggan setia, tapi uangnya tidak pernah jelas. Lewat My Life ia menulis apa arti sukses baginya, dan di Peta Income ia memetakan dari mana saja uangnya datang. Semua hasilnya tersimpan dan dipakai fitur lain, mulai dari langkah sampai kelas yang disarankan.",
+      "Sebelum sibuk mencatat, {nama} mengikuti beberapa tes singkat di EClub. Hasilnya bikin ia tersenyum: ternyata ia kuat mengajak orang dan menjaga hubungan, tapi lemah di pencatatan dan sistem. Pantas {usaha} ramai pelanggan setia, tapi uangnya tidak pernah jelas. Awalnya ia bingung membedakan tesnya, lalu halaman Siapa Saya menjelaskannya seperti naik mobil: ada petanya, jenis mobilnya, cara menyetirnya, mesinnya, dan penumpangnya. Lewat My Life ia menulis apa arti sukses baginya, dan di Peta Income ia memetakan dari mana saja uangnya datang. Semua hasilnya tersimpan dan dipakai fitur lain, mulai dari langkah sampai kelas yang disarankan.",
     thought: "Pantesan. Bukan aku malas, memang bagian ini yang perlu dibantu.",
-    features: ["Cek Posisi", "My Life", "Personal SWOT & Peta Income"],
+    features: ["Siapa Saya", "Cek Posisi", "Roda Hidup", "My Life", "Personal SWOT & Peta Income"],
     shots: [],
     ragu: [
-      { q: "Hasil tes cuma jadi pajangan?", a: "Tidak. Hasil tes dipakai untuk mengarahkan langkah: Cek Posisi menentukan langkah SEF dan kelas, Gaya Diri memberi saran peran dan karier, Peta Income memberi ide penghasilan, dan semuanya ikut tersusun di CV Saya." },
+      { q: "Hasil tes cuma jadi pajangan?", a: "Tidak. Hasil tes dipakai untuk mengarahkan langkah: Siapa Saya menggabungkan semuanya menjadi langkah berikutnya, Cek Posisi menentukan langkah SEF dan kelas, Gaya Diri memberi saran peran dan karier, Peta Income memberi ide penghasilan, dan semuanya ikut tersusun di CV Saya." },
     ],
     tests: true,
     stage: 2,
@@ -155,9 +156,9 @@ export const BAB: Bab[] = [
     when: "Minggu 1",
     title: "Hari ini jadi satu layar, rajin terasa seperti main",
     story:
-      "Setiap pagi {nama} membuka Hari ini. Empat tombol menunggu: uang, kebiasaan, syukur, dan tugas. Satu ketukan, isinya langsung terbuka. Di bawahnya foto Tanah Suci, yang sedikit lebih terang tiap satu langkah kecil selesai, lalu Sekarang ngapain?, jadi ia tidak lagi bingung mulai dari mana. Saat membalas pesanan, ia menyalakan Pomodoro 25 menit dengan suara hujan. Ada 3 rencana, kebiasaan \"posting promo {usaha}\", lalu malamnya tiga hal yang disyukuri. Persiapan pengajian dan pekerjaan {usaha} ia kelola di Aktivitas sendiri, dan tugasnya ikut tampil di layar yang sama. Ia ketuk satu makanan Tumbu, terlihat tinggal dua tugas lagi. Setelah semuanya selesai, makanannya siap dan {nama} menyuapinya. Poin bertambah, dan Tumbu berterima kasih dengan kata-kata yang selalu berbeda.",
+      "Setiap pagi {nama} membuka Hari ini. Empat tombol menunggu: uang, kebiasaan, syukur, dan tugas. Satu ketukan, isinya langsung terbuka. Ia menggeser kartunya dan melihat angka pekan ini: 6 dari 7 hari terisi. Di bawahnya foto Tanah Suci, yang sedikit lebih terang tiap satu langkah kecil selesai, lalu Sekarang ngapain?, jadi ia tidak lagi bingung mulai dari mana. Saat membalas pesanan, ia menyalakan Pomodoro 25 menit dengan suara hujan. Ada 3 rencana, kebiasaan \"posting promo {usaha}\", lalu malamnya tiga hal yang disyukuri. Persiapan pengajian dan pekerjaan {usaha} ia kelola di Aktivitas sendiri, dan tugasnya ikut tampil di layar yang sama. Ia ketuk satu makanan Tumbu, terlihat tinggal dua tugas lagi. Setelah semuanya selesai, makanannya siap dan {nama} menyuapinya. Poin bertambah, dan Tumbu berterima kasih dengan kata-kata yang selalu berbeda.",
     thought: "Lucu juga. Kok aku jadi nggak tega lihat Tumbu kelaparan.",
-    features: ["4 tombol harian", "Sekarang ngapain?", "Panduan hari", "Pomodoro dengan musik fokus", "Rencana harian + tugas tim", "Kebiasaan baik", "Jurnal syukur", "Selesai = makanan", "Semua aktivitas memberi makan avatar", "Misi harian, poin, level & perisai api", "Ada kabar apa hari ini?", "Pengingat pagi & malam", "Laporan harian & Rapor Mingguan", "Aktivitas sendiri"],
+    features: ["4 tombol harian", "Kartu geser rekap cepat", "Sekarang ngapain?", "Panduan hari", "Pomodoro dengan musik fokus", "Rencana harian + tugas tim", "Kebiasaan baik", "Jurnal syukur", "Selesai = makanan", "Semua aktivitas memberi makan avatar", "Misi harian, poin, level & perisai api", "Ada kabar apa hari ini?", "Pengingat pagi & malam", "Laporan harian & Rapor Mingguan", "Aktivitas sendiri"],
     flow: [
       { e: "✅", t: "Rencana dicentang" },
       { e: "🍚", t: "Jadi makanan Tumbu" },
@@ -243,7 +244,7 @@ export const BAB: Bab[] = [
     when: "Hari ke-16",
     title: "Hadiah: coba Plus gratis 7 hari",
     story:
-      "Karena rajin, {nama} otomatis ditawari Trial Plus. Sekali tekan, layar selamat muncul dan aplikasinya berganti warna jadi maroon dan emas. Paginya disambut Layar Mulai Hari dengan hadiah kejutan. Di Ikhtiar Langit kini semua bacaan bisa dihitung: shalawat 1.000x ia cicil di sela melayani pesanan, dan hitungannya tidak hilang walau HP tertutup. Amalannya tidak lagi dibatasi tiga, jadi Dhuha dan puasa Senin Kamis ikut masuk, dan Minggu malam HP mengingatkannya menyiapkan sahur. Ia juga mencoba Game Doa & Afirmasi: setiap mengucap \"Aku makin dekat dengan umroh bersama Ibu\", Tumbu ikut melompat. Analisa Jalur Rezeki, Tes Gaya Diri, dan 8 Wheel yang dulu terkunci kini terbuka, dan ia baru paham kenapa selalu lemah di urusan sistem. Tantangan sholatnya juga selesai: evaluasi menunjukkan Ashar paling sering terlewat, dan satu ketukan menjadikannya kebiasaan tetap. Ia langsung menulis tantangan sendiri, \"Kurangi minuman manis 30 hari\". Tumbu pun memakai peci dari Toko Avatar yang ditukar dengan poin.",
+      "Karena rajin, {nama} otomatis ditawari Trial Plus. Sekali tekan, layar selamat muncul dan aplikasinya berganti warna jadi maroon dan emas. Paginya disambut Layar Mulai Hari dengan hadiah kejutan. Di Ikhtiar Langit kini semua bacaan bisa dihitung: shalawat 1.000x ia cicil di sela melayani pesanan, dan hitungannya tidak hilang walau HP tertutup. Amalannya tidak lagi dibatasi tiga, jadi Dhuha dan puasa Senin Kamis ikut masuk, dan Minggu malam HP mengingatkannya menyiapkan sahur. Ia juga mencoba Game Doa & Afirmasi: setiap mengucap \"Aku makin dekat dengan umroh bersama Ibu\", Tumbu ikut melompat. Analisa Jalur Rezeki, Tes Gaya Diri, dan 8 Wheel yang dulu terkunci kini terbuka, dan Siapa Saya menggabungkan semuanya menjadi 3 langkah. Ia baru paham kenapa selalu lemah di urusan sistem. Tantangan sholatnya juga selesai: evaluasi menunjukkan Ashar paling sering terlewat, dan satu ketukan menjadikannya kebiasaan tetap. Ia langsung menulis tantangan sendiri, \"Kurangi minuman manis 30 hari\". Tumbu pun memakai peci dari Toko Avatar yang ditukar dengan poin.",
     thought: "Ya ampun, dzikir pagi jadi nggak kerasa. Anakku juga ikut main.",
     tests: true,
     features: ["Warna khas tiap paket", "Layar Mulai Hari", "Ikhtiar Langit", "Game Doa & Afirmasi", "Tes Jalur Rezeki", "Tes Gaya Diri", "8 Wheel Entrepreneur", "Evaluasi & laporan tantangan", "Tulis tantangan sendiri", "Toko Avatar & gerakan", "Musim tiap 3 bulan"],
@@ -365,7 +366,7 @@ export const BAB: Bab[] = [
       j: "{nama} mengajak 2 karyawan dan {pasangan} ke Aktivitas \"Operasional {usaha}\". Tugas \"Buka tempat usaha pagi\" muncul sendiri setiap hari dengan checklist: foto tempat bersih, foto alat siap pakai. Order dengan permintaan khusus? Permintaannya dicatat per layanan di Kasir, lalu {nama} menekan Tambahkan ke Aktivitas: isinya jadi poin tugas, lengkap dengan petugas dan deadline. Karyawan menyalakan timer kerja, menekan Pekerjaan Selesai, dan {nama} tinggal ACC dari HP. Suatu sore ada tugas yang belum beres. Di poin yang belum dicentang, karyawan memilih \"Dilanjutkan\" dan \"Ada kendala\" beserta alasannya. Besok paginya, poin itu sudah ada sendiri di checklist. Ia sekalian menulis tindak lanjut: \"Beli gas, untuk {pasangan}, besok\", dan poin itu muncul di HP {pasangan} sampai dicentang. Info \"Besok libur, kerja lagi Senin\" cukup ditulis di papan pengumuman, dan {nama} tahu siapa yang belum baca. Adiknya dijadikan Pengelola supaya ikut mengatur tugas. Di pengajian, catatan rapat langsung jadi tugas, acara kajian diingatkan ke HP semua anggota dan masuk Google Calendar. Laporan PDF terkirim sendiri setiap Senin.",
     },
     thought: "Dulu aku nagih-nagih laporan di grup WA. Sekarang tinggal pencet Setujui.",
-    features: ["Ajak tim", "Pesanan jadi tugas tim", "Checklist bergrup", "Bukti wajib per poin", "Tugas rutin", "Template tugas", "Timer kerja & presensi", "Pekerjaan Selesai & ACC atasan", "Status per poin & lapor belum selesai", "Tindak lanjut di laporan", "Papan pengumuman", "Pengelola", "Catatan rapat", "Acara & undangan", "Sinkron Google Calendar", "Laporan PDF & PowerPoint", "Arsip otomatis & urutan area kerja"],
+    features: ["Ajak tim", "Pesanan jadi tugas tim", "Checklist bergrup", "Bukti wajib per poin", "Tugas rutin", "Template tugas", "Timer kerja & presensi", "Lokasi kerja", "Pekerjaan Selesai & ACC atasan", "Status per poin & lapor belum selesai", "Tindak lanjut di laporan", "Papan pengumuman", "Pengelola", "Catatan rapat", "Acara & undangan", "Sinkron Google Calendar", "Laporan PDF & PowerPoint", "Arsip otomatis & urutan area kerja"],
     flow: [
       { e: "📝", t: "Catatan rapat" },
       { e: "✅", t: "Jadi tugas + checklist & bukti" },

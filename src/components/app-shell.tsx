@@ -22,6 +22,7 @@ import { HashOpen } from "./hash-open";
 import { NoticeSync } from "./notice-sync";
 import { FormBusy } from "./form-busy";
 import { ConfirmHost } from "./confirm";
+import { GeoHost } from "./geo/host";
 import { ShiftBridge } from "./shift/bridge";
 import { Toaster } from "./toast";
 import { Suspense } from "react";
@@ -145,6 +146,7 @@ export function AppShell({
       </Suspense>
       {!demo && <PomodoroPlayer owner={email} plus={plan === "plus" || admin} />}
       <FormBusy />
+      <GeoHost />
       <ConfirmHost />
       {/* Sidebar desktop */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden print:!hidden w-[264px] flex-col border-r border-line bg-white lg:flex">

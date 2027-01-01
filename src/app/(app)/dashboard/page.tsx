@@ -37,6 +37,7 @@ import { isDemoMode } from "@/lib/supabase/config";
 import { Part } from "@/components/part";
 import { StageCard } from "@/components/sef/stage-card";
 import { DreamGarden } from "@/components/dreams/dream-garden";
+import { TalkRecap } from "@/components/game/community-card";
 import { MissionCard } from "@/components/game/mission-card";
 import { RewardRow } from "@/components/game/reward-row";
 import { getDreamDayList } from "@/lib/dream-daily-server";
@@ -48,8 +49,9 @@ import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
 export const metadata = { title: "Taman Tumbuh" };
 
 /**
- * Taman Tumbuh = yang seru dan santai (pembagian tombol bawah, Ridha 1 Jan 2027). Urutannya: Teman Tumbuh, mimpi bergambar, Tahap saya, misi dan poin, lencana, musim.
- * JANGAN menaruh di sini: ibadah, tantangan, dan isian harian (Hari ini); teman, acara, dan ruang diskusi (Aktivitas); ajak teman dan komisi (Profil).
+ * Taman Tumbuh = yang seru dan santai (pembagian tombol bawah, Ridha 1 Jan 2027). Urutannya: Teman Tumbuh, mimpi bergambar, Tahap saya, misi dan poin, obrolan member, lencana, musim.
+ * Obrolannya ruang yang sama dengan Aktivitas › Diskusi (Ridha, 1 Jan 2027), di sini hanya rekap 2 yang terbaru.
+ * JANGAN menaruh di sini: ibadah, tantangan, dan isian harian (Hari ini); teman dan acara (Aktivitas); ajak teman dan komisi (Profil).
  */
 export default async function DashboardPage() {
   const today = todayJakarta();
@@ -192,6 +194,8 @@ export default async function DashboardPage() {
               {stage}
               {/* Misi, poin, dan hadiah (pindahan dari Hari ini, Ridha 1 Jan 2027). Selama ada Tantangan cukup satu baris hadiah. */}
               {game.ready && (challengeOn ? <div id="misi" className="scroll-mt-24 empty:hidden"><RewardRow key={game.missions.map((m) => `${m.done}${m.claimed}`).join()} missions={game.missions} chestClaimed={game.chestClaimed} /></div> : <MissionCard missions={game.missions} chestClaimed={game.chestClaimed} points={game.points} level={game.level.level} title={game.level.title} pct={game.level.pct} shields={cons.shields} />)}
+
+              <Part quiet><TalkRecap /></Part>
 
               {game.ready && <AdventureTabs
                 tabs={[

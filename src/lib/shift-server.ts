@@ -37,14 +37,13 @@ export async function getRoster(shopId: string, from: string, to: string): Promi
   return (data ?? []) as RosterRow[];
 }
 
-const COLS = "id, shop_id, user_id, user_name, plan_id, plan_name, duty, work_date, plan_start, plan_end, started_at, ended_at, end_reason, late_min, opening_cash, expected_cash, counted_cash, settled_at, note, summary";
 const toShift = (r: Record<string, unknown>) => ({ ...r, opening_cash: r.opening_cash == null ? null : Number(r.opening_cash), expected_cash: r.expected_cash == null ? null : Number(r.expected_cash), counted_cash: r.counted_cash == null ? null : Number(r.counted_cash) }) as Shift;
 
 /** Riwayat shift. RLS: pemilik & peran Laporan melihat semua orang, yang lain hanya miliknya. */
 export async function getShifts(o: { shopId?: string; userId?: string; from?: string; to?: string; limit?: number }): Promise<Shift[]> {
   if (isDemoMode) return [];
   const supabase = await createClient();
-  let q = supabase.from("shop_shifts").select(COLS).order("started_at", { ascending: false }).limit(o.limit ?? 60);
+  let q = supabase.from("shop_shifts").select("*").order("started_at", { ascending: false }).limit(o.limit ?? 60);
   if (o.shopId) q = q.eq("shop_id", o.shopId);
   if (o.userId) q = q.eq("user_id", o.userId);
   if (o.from) q = q.gte("work_date", o.from);
@@ -55,7 +54,7 @@ export async function getShifts(o: { shopId?: string; userId?: string; from?: st
 
 export async function getShift(id: string): Promise<{ shift: Shift; stats: ShiftStats; cash: ShiftCash[] } | null> {
   const supabase = await createClient();
-  const { data } = await supabase.from("shop_shifts").select(COLS).eq("id", id).maybeSingle();
+  const { data } = await supabase.from("shop_shifts").select("*").eq("id", id).maybeSingle();
   if (!data) return null;
   const [cash, stats] = await Promise.all([
     supabase.from("shop_shift_cash").select("id, kind, amount, note, tx_id, created_at").eq("shift_id", id).order("created_at"),

@@ -9,6 +9,7 @@ const TITLES: [string, string][] = [
   ["/panduan-hari", "Panduan hari"],
   ["/target", "Target"],
   ["/income", "Peta Income"],
+  ["/siapa-saya", "5 tes, dijelaskan dengan mudah"],
   ["/jalur-rezeki", "Jalur Rezeki Anda"],
   ["/journey", "Langkah awal"],
   ["/fokus", "Pomodoro"],

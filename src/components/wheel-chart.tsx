@@ -78,7 +78,7 @@ export function RadarChart({
 
 const WHEEL_AXES = WHEEL_AREAS.map((a) => ({ key: a.key, label: a.label, short: SHORT[a.key] }));
 
-/** Diagram radar Wheel of Life (skala 1–10). `previous` digambar putus-putus sebagai pembanding. */
+/** Diagram radar Roda Hidup (skala 1–10). `previous` digambar putus-putus sebagai pembanding. */
 export function WheelChart(props: { scores: WheelScores; previous?: WheelScores | null; size?: number; labels?: boolean }) {
   return <RadarChart axes={WHEEL_AXES} {...props} />;
 }

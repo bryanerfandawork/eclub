@@ -1,11 +1,12 @@
 import { CheckCircle2 } from "lucide-react";
+import { TestHint } from "@/components/test-hint";
 import { PageHeader } from "@/components/ui";
 import { WheelChart, wheelAverage } from "@/components/wheel-chart";
 import { getWheelHistory } from "@/lib/data";
 import { WHEEL_AREAS } from "@/lib/types";
 import { WheelForm } from "./wheel-form";
 
-export const metadata = { title: "Wheel of Life" };
+export const metadata = { title: "Roda Hidup" };
 
 export default async function WheelPage({ searchParams }: { searchParams: Promise<{ tersimpan?: string; isi?: string }> }) {
   const [{ tersimpan, isi }, history] = await Promise.all([searchParams, getWheelHistory()]);
@@ -16,7 +17,7 @@ export default async function WheelPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <PageHeader
-        eyebrow="Define · Wheel of Life"
+        eyebrow="Roda Hidup"
         title="Keseimbangan hidup Anda"
         desc="Potret singkat delapan area kehidupan. Ulangi setiap bulan untuk melihat perkembangannya."
         action={
@@ -27,6 +28,7 @@ export default async function WheelPage({ searchParams }: { searchParams: Promis
           ) : null
         }
       />
+      <TestHint test="hidup" />
       {tersimpan && (
         <p className="mb-5 flex animate-rise items-center gap-2 rounded-xl bg-success/10 px-4 py-3 text-sm font-medium text-success">
           <CheckCircle2 className="h-4 w-4" /> Penilaian tersimpan. Lihat hasilnya di bawah.

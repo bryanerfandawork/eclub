@@ -41,7 +41,7 @@ const STEPS: Step[] = [
     targets: ["/today"],
     title: "Hari ini",
     body: () =>
-      "Halaman yang kamu buka setiap pagi. Paling atas ada gambar mimpimu dan satu langkah kecilnya. Bingung mau mulai dari mana? Lihat Sekarang ngapain?, di sana cukup satu hal. Di bawahnya ada rencana, kebiasaan, tugas tim, dan acara dalam satu daftar. Tinggal centang.",
+      "Halaman yang kamu buka setiap pagi. Paling atas ada 4 tombol harian. Geser kartunya ke samping untuk rekap cepat: angka pekan ini, keuangan, aktivitas, dan hasil tesmu. Bingung mau mulai dari mana? Lihat Sekarang ngapain?, di sana cukup satu hal. Di bawahnya ada daftar kebiasaan dan tugas hari ini. Tinggal centang.",
   },
   {
     targets: ["/goals", "menu", "menu-strip"],

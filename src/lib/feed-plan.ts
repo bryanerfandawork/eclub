@@ -22,7 +22,7 @@ export type Tick = {
   /** Angka yang sudah tercatat (tantangan berisi angka). */
   value?: number;
 };
-export type PlanItem = { id: string; title: string; done: boolean; href: string; tick?: Tick; /** Bisa dipindah ke besok saat hari ditutup, lewat "Lanjut besok" miliknya. Tugas rutin dan poin checklist tidak. */ move?: Moved["t"]; /** Keterangan kecil, misalnya nama aktivitas atau "2/5". */ note?: string };
+export type PlanItem = { id: string; title: string; done: boolean; href: string; tick?: Tick; /** Aktivitas yang tugasnya belum dimulai: mencentangnya = mulai kerja, jadi lokasi kerja dicek dulu (SQL 182). */ geo?: string; /** Bisa dipindah ke besok saat hari ditutup, lewat "Lanjut besok" miliknya. Tugas rutin dan poin checklist tidak. */ move?: Moved["t"]; /** Keterangan kecil, misalnya nama aktivitas atau "2/5". */ note?: string };
 export type Moved = { t: "rencana" | "tugas"; id: string; from: string };
 /** Satu hari yang ditutup (SQL 176). */
 export type DayClose = { day: string; totals: Partial<Record<FoodKey, { done: number; total: number }>>; foods: FoodKey[]; moved: Moved[] };

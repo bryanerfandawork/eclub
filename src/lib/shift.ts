@@ -56,6 +56,8 @@ export type Shift = {
   expected_cash: number | null;
   counted_cash: number | null;
   settled_at: string | null;
+  /** Lokasi kerja saat mulai, mis. "Toko Pusat · 20 m" (SQL 182). */
+  place?: string | null;
   note: string | null;
   summary: ShiftStats | null;
 };

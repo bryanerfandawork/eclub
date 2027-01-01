@@ -2,6 +2,7 @@
 
 import { Suspense, use, useEffect, useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
+import { CardDeck, type DeckProps } from "./card-deck";
 
 export type DayKey = "uang" | "kebiasaan" | "syukur" | "tugas";
 /** Hitungannya sama dengan makanan di Taman (getFeedPlan). late = terlambat dari hari lain. */
@@ -60,13 +61,17 @@ const Live = ({ day, ...p }: { day: Promise<DayState | null>; open: DayKey | nul
  * 4 tombol harian (Ridha, 1 Jan 2027): bentuknya sama dengan tombol makanan di Taman. Ditekan, isinya muncul di tempat, yang lain menutup.
  * Semua isi tetap ada di halaman walau tertutup, supaya #rencana, #kebiasaan-<id>, dan link notifikasi lain menemukan tempatnya.
  */
-export function DayTiles({ day, panels, children, start = null }: { day: Promise<DayState | null>; panels: Record<DayKey, ReactNode>; /** Tulisan "Ada kabar apa" di atas tombolnya. */ children?: ReactNode; /** Terbuka sejak awal. */ start?: DayKey | null }) {
+export function DayTiles({ day, panels, deck, children, start = null }: { /** Kartu geser: kartu harian ini yang pertama. */ deck: DeckProps;  day: Promise<DayState | null>; panels: Record<DayKey, ReactNode>; /** Tulisan "Ada kabar apa" di atas tombolnya. */ children?: ReactNode; /** Terbuka sejak awal. */ start?: DayKey | null }) {
   const [open, setOpen] = useState<DayKey | null>(start);
   useEffect(() => {
     const on = (e: Event) => setOpen((e as CustomEvent<DayKey>).detail);
     window.addEventListener("eclub:panel", on);
     return () => window.removeEventListener("eclub:panel", on);
   }, []);
+  // Daftar pendek di bawah menyembunyikan bagian yang sedang terbuka lengkap di sini.
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("eclub:panel-now", { detail: open }));
+  }, [open]);
   const toggle = (k: DayKey) => {
     const next = open === k ? null : k;
     setOpen(next);
@@ -77,12 +82,14 @@ export function DayTiles({ day, panels, children, start = null }: { day: Promise
   };
   return (
     <div className="space-y-3">
+      <CardDeck {...deck}>
       <section className="card p-4" aria-label="Isi hari ini">
         {children}
         <Suspense fallback={<Grid day={null} open={open} toggle={toggle} />}>
           <Live day={day} open={open} toggle={toggle} />
         </Suspense>
       </section>
+      </CardDeck>
       {TILES.map(({ key }) => (
         <div key={key} id={`panel-${key}`} data-panel={key} hidden={open !== key} className="space-y-3">
           {panels[key]}

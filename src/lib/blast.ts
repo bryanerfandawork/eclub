@@ -61,7 +61,7 @@ export const FEATURE_LABELS: Record<string, string> = {
   referrals: "Datang lewat ajakan teman",
   affiliate_commissions: "Pernah dapat komisi affiliate",
   affiliate_payouts: "Pernah menarik komisi",
-  wheel_assessments: "Mengisi Wheel of Life (lama)",
+  wheel_assessments: "Mengisi Roda Hidup",
   testimonials: "Memberi testimoni",
   collab_inquiries: "Mengirim form kolaborasi",
   ikhtiar_prefs: "Membuka pilihan Ikhtiar Langit",

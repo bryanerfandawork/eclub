@@ -4,6 +4,7 @@ import { AskAi } from "@/components/ai/ask-ai";
 import { Info } from "@/components/info";
 import { JalurStepButton } from "@/components/jalur/step-button";
 import { PrintButton } from "@/components/print-button";
+import { TestHint } from "@/components/test-hint";
 import { PageHeader } from "@/components/ui";
 import { RadarChart } from "@/components/wheel-chart";
 import { IDEAS, KIND_LABEL, type IncomeKind } from "@/lib/income";
@@ -43,6 +44,7 @@ export default async function JalurPage({ searchParams }: { searchParams: Promis
     return (
       <>
         <PageHeader eyebrow="Potensi Diri" title={JALUR_NAME} desc="Delapan pekerjaan menghidupkan sebuah usaha. Tes ini menunjukkan mana yang paling menghidupkan Anda, lalu membandingkannya dengan yang Anda kerjakan sehari-hari." />
+        <TestHint test="jalur" />
         <JalurQuiz />
       </>
     );
@@ -61,6 +63,7 @@ export default async function JalurPage({ searchParams }: { searchParams: Promis
     <>
       <PageHeader eyebrow="Potensi Diri" title="Jalur Rezeki Anda" desc={`Diisi ${fmt(latest.created_at)}. ${JALUR_NOTE}`} action={full ? <span className="print:hidden"><PrintButton /></span> : undefined} />
 
+      <TestHint test="jalur" />
       <section className="rounded-3xl p-6 text-white shadow-lift lg:p-8" style={{ background: `linear-gradient(135deg, #6b1817, ${p.color})` }}>
         <p className="eyebrow">Jalur utama Anda</p>
         <h2 className="mt-2 text-3xl font-bold lg:text-4xl">{p.emoji} {p.name}</h2>

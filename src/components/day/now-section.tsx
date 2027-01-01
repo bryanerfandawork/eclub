@@ -13,22 +13,12 @@ export async function NowSection({ page }: { page?: boolean }) {
   return <NowCard key={`${g.next[0]?.id}-${g.picks.length}`} next={g.next} part={g.part} left={left} total={total} page={page} team={team} />;
 }
 
-/** Di Hari ini cukup satu baris, tombolnya muncul setelah ditekan (Ridha, 1 Jan 2027). Langkah mimpi tidak diulang: tombolnya sudah ada di kartu mimpi. */
-export async function NowLine() {
+/**
+ * Di Hari ini: satu hal terpenting di atas, lalu semua yang butuh perhatian terbuka di bawahnya, satu kartu (Ridha, 1 Jan 2027).
+ * Dulu dua kartu, padahal ACC dan tagihan muncul di keduanya. Langkah mimpi tidak diulang: tombolnya sudah ada di kartu mimpi.
+ */
+export async function NowTop() {
   const { g, left, total, team } = await load();
   const next = g.next.filter((i) => i.id !== "langkah");
-  return (
-    <details className="group rounded-2xl bg-brand text-white shadow-soft">
-      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-2.5 [&::-webkit-details-marker]:hidden">
-        <span className="text-xl" aria-hidden>🧭</span>
-        <span className="min-w-0 flex-1">
-          <b className="block text-sm">Sekarang ngapain?</b>
-          <span className="line-clamp-1 text-xs text-white/80 group-open:hidden">{next[0]?.title ?? (total ? "Semua sudah beres 🎉" : "Belum ada rencana hari ini")}</span>
-        </span>
-        <span className="shrink-0 text-xs font-bold text-gold group-open:hidden">Buka ›</span>
-        <span className="hidden shrink-0 text-xs font-bold text-white/80 group-open:inline">Tutup</span>
-      </summary>
-      <NowCard key={`${next[0]?.id}-${g.picks.length}`} next={next} part={g.part} left={left} total={total} team={team} inner />
-    </details>
-  );
+  return <NowCard key={`${next[0]?.id}-${g.picks.length}`} next={next} part={g.part} left={left} total={total} team={team} inner />;
 }

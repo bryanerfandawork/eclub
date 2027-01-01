@@ -35,6 +35,7 @@ const ALL: [icon: string, label: string, href: string, views: View[]][] = [
   ["📈", "Income", "/income", ["full", "lite"]],
   ["🎯", "Target", "/target", ["full", "lite"]],
   ["💡", "Potensi", "/potensi", ["full"]],
+  ["🧬", "Siapa Saya", "/siapa-saya", ["full", "lite"]],
   ["🎨", "Gaya Diri", "/gaya-diri", ["full"]],
   ["🪧", "Jalur Rezeki", "/jalur-rezeki", ["full", "lite"]],
   ["🧭", "Cek Posisi", "/posisi", ["full", "lite"]],
@@ -69,7 +70,7 @@ export function menuFor(v: TodayMenuView, saved: unknown): { all: TodayMenuItem[
   const known = new Set(all.map((i) => i.href));
   const start = [...START[view]];
   if (v.quran) {
-    start.splice(start.indexOf(view === "full" ? "/evaluasi#mingguan" : view === "lite" ? "/dashboard" : "/tantangan"), 1);
+    start.splice(start.indexOf(view === "full" ? "/evaluasi#mingguan" : view === "lite" ? "/journey" : "/tantangan"), 1);
     start.splice(view === "simple" ? 1 : 3, 0, "/amalan?tab=quran");
   }
   const mine = Array.isArray(saved) ? saved.filter((x): x is string => typeof x === "string" && known.has(x)) : [];
