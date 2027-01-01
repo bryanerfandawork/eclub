@@ -6,7 +6,23 @@ import type { FoodKey, Meals } from "./avatar";
  * Yang terlambat dari hari lain ditampilkan, tetapi tidak menahan makanan hari ini.
  * Poin, api, dan Misi tetap memakai "4 laporan" (getConsistency), tidak ikut aturan ini.
  */
-export type PlanItem = { id: string; title: string; done: boolean; href: string; /** Keterangan kecil, misalnya nama aktivitas atau "2/5". */ note?: string };
+/**
+ * Cara mencentang satu baris dari Taman (Ridha, 1 Jan 2027: ketuk tulisannya = tercentang). Kosong = baris ini dibuka, tidak dicentang
+ * (syukur dan uang harus ditulis, yang menunggu ACC tidak bisa dibatalkan). Yang mencatat tetap aksi fitur aslinya (actions/feed.ts).
+ */
+export type Tick = {
+  t: "rencana" | "kebiasaan" | "tantangan" | "amalan" | "tugas" | "poin";
+  /** Yang terjadi saat diketuk, bila bukan sekadar tercentang. */
+  hint?: string;
+  /** Ketukan membuka isian (laporan selesai atau bukti), belum langsung tercentang. */
+  opens?: boolean;
+  /** Dikerjakan beberapa kali sehari, misalnya sholat 5 waktu: bisa dicentang satu per satu. */
+  parts?: { k: string; t: string }[];
+  on?: string[];
+  /** Angka yang sudah tercatat (tantangan berisi angka). */
+  value?: number;
+};
+export type PlanItem = { id: string; title: string; done: boolean; href: string; tick?: Tick; /** Keterangan kecil, misalnya nama aktivitas atau "2/5". */ note?: string };
 export type FoodPlan = {
   items: PlanItem[];
   done: number;

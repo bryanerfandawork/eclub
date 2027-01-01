@@ -34,6 +34,8 @@ export const PRODUCT_LABEL: Record<string, string> = {
   ai_credit_m: "Kredit AI",
   ai_credit_l: "Kredit AI",
   course: "Course",
+  event: "Event",
+  mentoring: "Mentoring",
   disc_report: "Laporan Gaya Diri",
 };
 

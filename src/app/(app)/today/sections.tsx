@@ -5,6 +5,8 @@
  * - Bagian di bawah layar menunggu topReady() dulu, supaya database mengerjakan bagian atas lebih dulu.
  * - Bagian baru: tulis fungsi async di sini, pasang dengan <Part> di page.tsx. JANGAN menambah await di page.tsx.
  */
+import { EventBonusCard } from "@/components/event-bonus";
+import { getMyEventBonuses } from "@/lib/event-bonus";
 import { myUnverifiedWa } from "@/lib/wa-verify";
 import { Info } from "@/components/info";
 import { Popover } from "@/components/popover";
@@ -215,7 +217,14 @@ export async function Birthday() {
 
 /** Papan pengumuman aktivitas (SQL 123): hanya yang belum dibaca. */
 export async function Notices() {
-  return <NoticeToday items={await getMyNotices()} />;
+  const today = todayJakarta();
+  const [items, bonuses] = await Promise.all([getMyNotices(), getMyEventBonuses()]);
+  return (
+    <>
+      <NoticeToday items={items} />
+      {bonuses.filter((b) => !b.claimed_at && b.from <= today).map((b) => <EventBonusCard key={b.id} b={b} today={today} />)}
+    </>
+  );
 }
 
 /** Semua yang butuh tindakan (ACC, tugas tim, tagihan, pesanan, pengumuman) jadi satu lipatan. */
@@ -442,7 +451,7 @@ export async function Tasks() {
           <form action={toggleDaily} className="shrink-0" data-cheer={st === "done" ? undefined : "rencana"}>
             <input type="hidden" name="id" value={a.id} />
             <input type="hidden" name="done" value={String(st === "done")} />
-            <PendingButton className="grid h-9 w-9 place-items-center rounded-full" aria-label={st === "done" ? "Tandai belum" : "Tandai selesai"}>
+            <PendingButton id={`cek-${a.id}`} className="grid h-9 w-9 place-items-center rounded-full" aria-label={st === "done" ? "Tandai belum" : "Tandai selesai"}>
               {st === "done" ? <CheckCircle2 className="h-6 w-6 text-success" /> : <Circle className="h-6 w-6 text-line" strokeWidth={2.2} />}
             </PendingButton>
           </form>
@@ -450,7 +459,8 @@ export async function Tasks() {
           <Clock className="ml-2 h-5 w-5 shrink-0 text-muted" />
         )}
         <span className="min-w-0 flex-1">
-          <span className={`block text-[15px] ${st === "done" ? "text-muted line-through" : "text-ink"}`}>{a.title}</span>
+          {/* Ketuk tulisannya = tercentang, sama seperti di Taman (Ridha, 1 Jan 2027). */}
+          <label htmlFor={mode === "later" ? undefined : `cek-${a.id}`} className={`block text-[15px] ${mode === "later" ? "" : "cursor-pointer"} ${st === "done" ? "text-muted line-through" : "text-ink"}`}>{a.title}</label>
           <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted">
             <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-semibold text-heading">{work ?? "Rencana pribadi"}</span>
             {meta.length > 0 && <span className={mode === "overdue" ? "font-medium text-danger" : ""}>{meta.join(" · ")}</span>}

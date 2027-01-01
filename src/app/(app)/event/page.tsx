@@ -2,10 +2,12 @@ import Link from "next/link";
 import { CalendarDays, PlayCircle, Users, Video } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { ShareEarn } from "@/components/share-earn";
+import { EventBonusCard } from "@/components/event-bonus";
+import { getMyEventBonuses } from "@/lib/event-bonus";
 import { eventPage } from "@/lib/event-offer";
 import { rupiah } from "@/lib/format";
 import { getAccount } from "@/lib/plans";
-import { getEvents, jam } from "@/lib/schedule";
+import { getEvents, hari, jam } from "@/lib/schedule";
 import { RegisterButton } from "../mentoring/client";
 import { regencyName } from "@/lib/regions";
 import { isDemoMode } from "@/lib/supabase/config";
@@ -14,7 +16,7 @@ import { createClient } from "@/lib/supabase/server";
 export const metadata = { title: "Event EClub" };
 
 export default async function EventPage() {
-  const [acc, events] = await Promise.all([getAccount(), getEvents()]);
+  const [acc, events, bonuses] = await Promise.all([getAccount(), getEvents(), getMyEventBonuses()]);
   const plus = acc.plan === "plus";
   let myCity: string | null = null;
   if (!isDemoMode) {
@@ -31,9 +33,14 @@ export default async function EventPage() {
   return (
     <>
       <PageHeader eyebrow="Event & webinar" title="Belajar bareng, live" desc="Sesi langsung bersama mentor dan sesama pelaku usaha. Daftar sekali klik, pengingat dikirim lewat WhatsApp." />
-      {upcoming.length > 0 && (
+      {bonuses.some((b) => !b.claimed_at) && (
+        <div className="mb-5 space-y-3">
+          {bonuses.filter((b) => !b.claimed_at).map((b) => <EventBonusCard key={b.id} b={b} today={hari(new Date().toISOString())} />)}
+        </div>
+      )}
+      {upcoming.some((e) => !eventPage(e.slug)) && (
         <div className="mb-4 flex justify-end">
-          <ShareEarn path="/acara" text={`Ada event EClub: *${upcoming[0].title}*. Yuk ikut bareng!`} />
+          <ShareEarn path="/acara" text={`Ada event EClub: *${upcoming.find((e) => !eventPage(e.slug))!.title}*. Yuk ikut bareng!`} />
         </div>
       )}
       {upcoming.length === 0 ? (
@@ -65,12 +72,14 @@ export default async function EventPage() {
                     <span className="flex items-center gap-1.5 text-muted">
                       <Users className="h-4 w-4" /> {e.seats} terdaftar{e.capacity ? ` · sisa ${Math.max(0, e.capacity - e.seats)} kursi` : ""}
                     </span>
-                    <b className="text-heading">
+                    <b className="text-right text-heading">
+                      {plus && e.plus_price < e.price && <span className="mr-1.5 font-normal text-muted line-through">{rupiah(e.price)}</span>}
                       {price > 0 ? rupiah(price) : "Gratis"}
-                      {!plus && e.plus_price < e.price && <span className="ml-1 text-xs font-normal text-muted">(Plus: {e.plus_price > 0 ? rupiah(e.plus_price) : "gratis"})</span>}
+                      {e.plus_price < e.price && <span className="block text-xs font-normal text-muted">{plus ? "Harga member Plus dan Pro AI" : `Member Plus dan Pro AI: ${e.plus_price > 0 ? rupiah(e.plus_price) : "gratis"}`}</span>}
                     </b>
                   </div>
-                  <div className="mt-auto pt-4">
+                  <div className="mt-auto space-y-3 pt-4">
+                    {e.materials_url && <a href={e.materials_url} target="_blank" rel="noopener" className="btn-ghost w-full">Unduh lembar kerja dan bahan bonus</a>}
                     {e.registered ? (
                       e.meet_link ? (
                         <a href={e.meet_link} target="_blank" rel="noopener" className="btn-primary w-full">
@@ -86,6 +95,7 @@ export default async function EventPage() {
                     ) : (
                       <RegisterButton id={e.id} label={price > 0 ? `Daftar · ${rupiah(price)}` : "Daftar gratis"} />
                     )}
+                    {eventPage(e.slug) && <div className="text-center"><ShareEarn path={eventPage(e.slug)!} text={`Ada pelatihan *${e.title}*. Yuk ikut bareng!`} /></div>}
                   </div>
                 </div>
               </section>
@@ -106,6 +116,7 @@ export default async function EventPage() {
                 {e.registered && (
                   <Link href={`/event/sertifikat/${e.id}`} className="text-xs font-semibold text-brand">Sertifikat</Link>
                 )}
+                {e.materials_url && <a href={e.materials_url} target="_blank" rel="noopener" className="text-xs font-semibold text-brand">Bahan</a>}
                 {e.recording_url ? (
                   <a href={e.recording_url} target="_blank" rel="noopener" className="btn-ghost py-1.5">
                     <PlayCircle className="h-4 w-4" /> Tonton

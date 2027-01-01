@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.89.0";
+export const APP_VERSION = "0.92.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,45 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.92.0",
+    date: "2027-01-01",
+    title: "Lonceng ikut beres sendiri",
+    points: [
+      "Angka di lonceng ikut turun sendiri saat pekerjaannya sudah beres: dicentang, selesai, dibayar, dijawab, atau dikerjakan orang lain. Kabar lama juga ikut dirapikan.",
+      "Membuka halaman tugas, rapat, acara, pesanan, atau mimpi membuat kabar tentang hal itu dianggap sudah dibaca.",
+      "Kabar biasa yang tidak perlu dikerjakan, misalnya \"Tugas selesai\", berhenti menyala setelah 1 hari. Kabarnya tetap ada di daftar.",
+      "Dua tagihan yang jatuh tempo di hari yang sama sekarang muncul sendiri-sendiri, lengkap dengan namanya.",
+    ],
+  },
+  {
+    version: "0.91.0",
+    date: "2027-01-01",
+    title: "Centang langsung dari Taman",
+    points: [
+      "Ketuk tulisan di daftar makanan Tumbu untuk langsung mencentangnya. Ketuk lagi untuk membatalkan. Rinciannya lewat tombol Lihat.",
+      "Yang selesai di Hari ini, Tantangan, Amalanku, atau Aktivitas otomatis ikut tercentang di Taman, dan sebaliknya.",
+      "Tambah kebiasaan dan Tambah tugas selalu ada di Taman, juga sesudah makanannya disuapkan. Tanda tanya menjelaskan bedanya dengan tantangan dan Ikhtiar Langit.",
+      "Amalan dan tantangan yang dikerjakan beberapa kali sehari bisa dicentang satu per satu dari Taman.",
+      "Di Hari ini, tulisan rencana pribadi juga bisa diketuk untuk mencentang.",
+    ],
+  },
+  {
+    version: "0.90.0",
+    date: "2027-01-01",
+    title: "Nyala Lagi: kegiatan rutin, bonus, dan affiliate",
+    points: [
+      "Nyala Lagi sekarang kegiatan rutin. Jadwal terdekat tampil di bagian atas halaman Belajar untuk semua member.",
+      "Harga baru Nyala Lagi: Rp149.000 sampai 20 Januari, lalu Rp199.000. Member Plus dan Pro AI Rp119.000. Didampingi Rp349.000.",
+      "Bonus peserta: paket Mandiri mendapat EClub Plus 1 bulan sesudah mengisi EClub di 7 hari berbeda setelah pelatihan. Paket Didampingi mendapat EClub Pro AI 1 bulan. Diaktifkan sendiri di halaman Event.",
+      "Halaman penjualan berisi 10 ilmu yang didapat, bonus tiap paket, dan alasan daftar sekarang.",
+      "Halaman Affiliate menampilkan Nyala Lagi lengkap dengan link Anda dan besar komisinya. Tombol Bagikan di Event dan Belajar langsung menuju halaman Nyala Lagi.",
+      "Kartu event menulis harga umum dan harga member berdampingan, supaya tidak tertukar.",
+      "Admin > Jadwal: tombol Buat jadwal berikutnya menyalin acara lama. Tanggal, harga, kursi, paket, bonus, link Zoom, dan link bahan peserta bisa diatur.",
+      "Halaman eclub.co.id/nyala-lagi otomatis memakai jadwal terdekat yang masih ada kursinya. Kalau ada beberapa tanggal, pendaftar bisa memilih.",
+      "SQL 170_jadwal_rutin (pemilik aplikasi).",
+    ],
+  },
   {
     version: "0.89.0",
     date: "2027-01-01",

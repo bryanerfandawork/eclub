@@ -6,6 +6,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
 import type { FormState } from "@/app/actions/auth";
 import { useState } from "react";
+import { EVENT_PAGE_NAMES } from "@/lib/event-offer";
 import { PROVINCES, REGENCIES } from "@/lib/regions";
 
 export function SlotForm() {
@@ -57,17 +58,26 @@ export function SlotForm() {
 export type EventInit = {
   id: string; title: string; description: string | null; speaker: string | null; starts_at: string; duration_min: number; price: number; plus_price: number;
   capacity: number | null; meet_link: string | null; recording_url: string | null; regency: string | null; location: string | null;
-  early_price?: number | null; early_until?: string | null; guided_price?: number | null; guided_capacity?: number | null;
+  early_price?: number | null; early_until?: string | null; guided_price?: number | null; guided_capacity?: number | null; slug?: string | null;
+  bonus_solo?: string | null; bonus_guided?: string | null; bonus_days?: number | null; materials_url?: string | null;
 };
 const wib = (iso: string) => new Date(Date.parse(iso) + 7 * 3_600_000).toISOString();
 
-/** init = mengubah acara yang sudah ada. */
-export function EventForm({ init }: { init?: EventInit }) {
+/** Jadwal berikutnya: isi sama, tanggal digeser per 4 minggu (hari yang sama) sampai lewat hari ini. Link dan rekaman diisi baru. */
+function nextBatch(e: EventInit): EventInit {
+  const w = 28 * 86_400_000;
+  const n = Math.max(1, Math.ceil((Date.now() - Date.parse(e.starts_at)) / w)) * w;
+  const geser = (iso: string) => new Date(Date.parse(iso) + n).toISOString();
+  return { ...e, starts_at: geser(e.starts_at), early_until: e.early_until ? geser(e.early_until) : null, meet_link: null, recording_url: null };
+}
+
+/** init = isi awal. copy = disimpan sebagai acara baru, bukan mengubah yang lama. */
+export function EventForm({ init, copy }: { init?: EventInit; copy?: boolean }) {
   const [state, action] = useActionState<FormState, FormData>(adminSaveEvent, {});
   const [prov, setProv] = useState(init?.regency?.slice(0, 2) ?? "");
   return (
     <form action={action} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      {init && <input type="hidden" name="id" value={init.id} />}
+      {init && !copy && <input type="hidden" name="id" value={init.id} />}
       <div className="sm:col-span-2">
         <label className="label">Judul</label>
         <input name="title" required defaultValue={init?.title} className="input" placeholder="Webinar: Menemukan Spark" />
@@ -97,7 +107,7 @@ export function EventForm({ init }: { init?: EventInit }) {
         <input name="price" inputMode="numeric" defaultValue={init?.price ?? 0} className="input" />
       </div>
       <div>
-        <label className="label">Harga member Plus (Rp)</label>
+        <label className="label">Harga member Plus dan Pro AI (Rp)</label>
         <input name="plus_price" inputMode="numeric" defaultValue={init?.plus_price ?? 0} className="input" />
       </div>
       <div>
@@ -138,34 +148,67 @@ export function EventForm({ init }: { init?: EventInit }) {
         <label className="label">Lokasi / alamat</label>
         <input name="location" defaultValue={init?.location ?? ""} className="input" placeholder="Misal: Hotel X, Jl. Asia Afrika, Bandung" />
       </div>
-      {init?.guided_price || init?.early_price ? (
-        <>
-          <input type="hidden" name="offer" value="1" />
-          <div>
-            <label className="label">Harga awal (Rp, kosong = tidak ada)</label>
-            <input name="early_price" inputMode="numeric" defaultValue={init.early_price ?? ""} className="input" />
-          </div>
-          <div>
-            <label className="label">Harga awal berlaku sampai</label>
-            <input type="date" name="early_until" defaultValue={init.early_until ? wib(new Date(Date.parse(init.early_until) - 1000).toISOString()).slice(0, 10) : ""} className="input" />
-          </div>
-          <div>
-            <label className="label">Harga paket Didampingi (Rp)</label>
-            <input name="guided_price" inputMode="numeric" defaultValue={init.guided_price ?? ""} className="input" />
-          </div>
-          <div>
-            <label className="label">Kuota Didampingi</label>
-            <input name="guided_capacity" inputMode="numeric" defaultValue={init.guided_capacity ?? ""} className="input" />
-          </div>
-        </>
-      ) : null}
+      <input type="hidden" name="offer" value="1" />
+      <div className="sm:col-span-2 lg:col-span-4">
+        <label className="label">Halaman penjualan</label>
+        <select name="slug" defaultValue={init?.slug ?? ""} className="input">
+          <option value="">Tidak ada, cukup di daftar event</option>
+          {EVENT_PAGE_NAMES.map(([s, n]) => <option key={s} value={s}>{n}</option>)}
+        </select>
+        <p className="mt-1 text-xs text-muted">Halaman Nyala Lagi otomatis memakai jadwal terdekat yang masih ada kursinya. Isi materi di halaman itu dibuat untuk pelatihan 2,5 jam bersama Bryan.</p>
+      </div>
+      <div>
+        <label className="label">Harga awal (Rp, kosong = tidak ada)</label>
+        <input name="early_price" inputMode="numeric" defaultValue={init?.early_price ?? ""} className="input" />
+      </div>
+      <div>
+        <label className="label">Harga awal berlaku sampai</label>
+        <input type="date" name="early_until" defaultValue={init?.early_until ? wib(new Date(Date.parse(init.early_until) - 1000).toISOString()).slice(0, 10) : ""} className="input" />
+      </div>
+      <div>
+        <label className="label">Harga paket Didampingi (Rp, kosong = tidak ada)</label>
+        <input name="guided_price" inputMode="numeric" defaultValue={init?.guided_price ?? ""} className="input" />
+      </div>
+      <div>
+        <label className="label">Kuota Didampingi</label>
+        <input name="guided_capacity" inputMode="numeric" defaultValue={init?.guided_capacity ?? ""} className="input" />
+      </div>
+      {init && init.bonus_days !== undefined && <input type="hidden" name="bonus_ready" value="1" />}
+      <div>
+        <label className="label">Bonus paket Mandiri</label>
+        <select name="bonus_solo" defaultValue={init?.bonus_solo ?? ""} className="input">
+          <option value="">Tidak ada</option>
+          <option value="plus">EClub Plus 1 bulan</option>
+          <option value="pro">EClub Pro AI 1 bulan</option>
+        </select>
+      </div>
+      <div>
+        <label className="label">Syarat: aktif berapa hari</label>
+        <input name="bonus_days" inputMode="numeric" defaultValue={init?.bonus_days ?? 7} className="input" />
+        <p className="mt-1 text-xs text-muted">Dihitung mulai hari acara. 0 = langsung. Hanya untuk Mandiri.</p>
+      </div>
+      <div>
+        <label className="label">Bonus paket Didampingi</label>
+        <select name="bonus_guided" defaultValue={init?.bonus_guided ?? ""} className="input">
+          <option value="">Tidak ada</option>
+          <option value="plus">EClub Plus 1 bulan</option>
+          <option value="pro">EClub Pro AI 1 bulan</option>
+        </select>
+      </div>
+      <div>
+        <label className="label">Link bahan peserta</label>
+        <input name="materials_url" defaultValue={init?.materials_url ?? ""} className="input" placeholder="Folder Google Drive" />
+        <p className="mt-1 text-xs text-muted">Lembar kerja dan bahan bonus. Hanya terlihat oleh peserta.</p>
+      </div>
       <label className="flex items-center gap-2 text-sm sm:col-span-2 lg:col-span-4">
         <input type="checkbox" name="notify_city" className="h-4 w-4 accent-brand" /> Kabari member yang tinggal di kota ini lewat WhatsApp setelah disimpan
       </label>
       <div className="sm:col-span-2 lg:col-span-4">
-        <SubmitButton className="btn-primary">{init ? "Simpan perubahan" : "Simpan event"}</SubmitButton>
+        <SubmitButton className="btn-primary">{copy ? "Buat jadwal baru" : init ? "Simpan perubahan" : "Simpan event"}</SubmitButton>
         <FormMessage state={state} />
       </div>
     </form>
   );
 }
+
+export const NextBatchForm = ({ e }: { e: EventInit }) => <EventForm init={nextBatch(e)} copy />;
