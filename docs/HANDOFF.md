@@ -1209,3 +1209,5 @@ Masalahnya: fitur Mimpi jarang dibuka karena terpisah dari kegiatan harian. Jadi
 - **Pomodoro:** `FocusStart` dipasang di daftar hari ini pada `/fokus`, langkah mimpi, dan menu titik tiga rencana.
 - **Rapor Mingguan:** kebiasaan dihitung per hari (gabungan `habit_logs` dan tantangan) supaya tidak dobel. Baris baru hanya tampil bila ada isinya.
 - **AI:** `buildTodayContext()` memuat jadwal 3 hari, pengingat 7 hari, fokus minggu, waktu fokus, pesanan baru, dan stok menipis.
+
+- v0.109.0: pemutar punya layar penuh/semi (`SEMI_PAGES` di lib/pomodoro.ts); daftar lagu di `TRACKS` (disintesis, indeks menentukan bunyi); YouTube lewat pemutar resmi yang harus tetap terlihat (min 200x200).

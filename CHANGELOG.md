@@ -5,6 +5,11 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.109.0 - 2027-01-01
+- Pomodoro layar penuh dengan timer besar, konfirmasi saat Selesai, dan semi fokus (Plus).
+- Musik: gamelan, popdut, 24 lagu lofi, playlist bergantian, dan link YouTube (Plus).
+- Gratis: 25/5, fokus penuh, hujan, serta satu lagu lofi, gamelan, dan popdut.
+
 ## 0.108.0 - 2027-01-01
 - Mentoring dan event EClub sekarang diingatkan sekali lagi sekitar 1 jam sebelum mulai, lewat HP dan lonceng. Yang baru memesan siang hari juga kebagian.
 - Pengingat HP yang baru selalu berbunyi, walaupun pengingat kemarin belum dihapus dari HP. Kabar dari tugas yang berbeda tidak lagi saling menimpa.

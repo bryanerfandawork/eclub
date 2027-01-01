@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.108.0";
+export const APP_VERSION = "0.109.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,17 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.109.0",
+    date: "2027-01-01",
+    title: "Pomodoro layar penuh dan musik baru",
+    points: [
+      "Saat pomodoro berjalan, layar berubah jadi timer besar. Tombol Selesai bertanya dulu.",
+      "Semi fokus (Plus): Hari ini, Aktivitas, Keuangan, Kasir, dan Shift tetap bisa dibuka.",
+      "Musik baru: gamelan dan popdut, serta puluhan lagu lofi yang bisa dipilih atau diputar bergantian.",
+      "Plus: tempel link lagu atau playlist YouTube.",
+    ],
+  },
   {
     version: "0.108.0",
     date: "2027-01-01",
