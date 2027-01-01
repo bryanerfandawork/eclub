@@ -8,7 +8,7 @@ Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasa
 ## 0.92.1 - 2027-01-01
 - Pengingat bertahap untuk satu hal (3 hari lagi, besok, hari ini, lewat) hanya menyala satu, yaitu yang terbaru.
 - Pengingat tagihan usaha, gaji, dan langganan padam setelah dibayar atau diperpanjang.
-- Tugas baru padam setelah mulai dikerjakan. Komentar padam setelah dibalas atau 3 hari, sebutan setelah dibalas atau 7 hari. Semuanya tetap ada di daftar.
+- Kabar terbaru yang belum dibereskan tetap menyala sampai dikerjakan, dibalas, atau dibuka. Tugas baru padam setelah mulai dikerjakan.
 - SQL 172_kabar_satu_per_hal (pemilik aplikasi).
 
 ## 0.92.0 - 2027-01-01

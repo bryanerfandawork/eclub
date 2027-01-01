@@ -27,7 +27,7 @@ export const RELEASES: Release[] = [
     points: [
       "Pengingat bertahap untuk satu hal (3 hari lagi, besok, hari ini, lewat) hanya menyala satu, yaitu yang terbaru.",
       "Pengingat tagihan usaha, gaji, dan langganan padam setelah dibayar atau diperpanjang.",
-      "Tugas baru padam setelah mulai dikerjakan. Komentar padam setelah dibalas atau 3 hari, sebutan setelah dibalas atau 7 hari. Semuanya tetap ada di daftar.",
+      "Kabar terbaru yang belum dibereskan tetap menyala sampai dikerjakan, dibalas, atau dibuka. Tugas baru padam setelah mulai dikerjakan.",
     ],
   },
   {

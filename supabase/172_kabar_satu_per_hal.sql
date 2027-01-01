@@ -1,5 +1,6 @@
 -- 172: Lanjutan 171. Pengingat bertahap untuk satu hal cukup menyala satu kali (yang terbaru), tagihan usaha dan langganan
 --      ikut padam setelah beres, dan kabar biasa yang terlewat ikut padam.
+--      Aturan Ridha: kabar terbaru yang belum dibereskan TETAP menyala, berapa pun umurnya.
 -- Butuh SQL 171. Aman dijalankan berulang. Tidak menghapus data.
 
 -- 1. Tagihan usaha: begitu dibayar, lunas, atau tanggalnya diganti, pengingatnya hilang untuk semua pengelola bukunya.
@@ -74,7 +75,7 @@ begin
           and (d.due_date is null or d.due_date <= (n.created_at at time zone 'Asia/Jakarta')::date + 3)))
       or (n.title like '👷 Gajian %' and not exists (select 1 from public.payroll_runs p where p.status = 'draft' and n.url = '/api/bisnis/pilih?id=' || p.shop_id || '&ke=gaji-' || p.period))
       -- Langganan: sudah diperpanjang, atau tanggalnya sudah lewat (kabar "sudah berakhir" menggantikannya)
-      or (n.title ~ '^(Plus|Pro AI) Anda sudah berakhir' and exists (select 1 from public.profiles p where p.id = p_user
+      or (n.title ~ '^(Plus|Pro AI|Trial Plus) Anda sudah (berakhir|selesai)' and exists (select 1 from public.profiles p where p.id = p_user
           and coalesce(case when n.title like 'Pro AI%' then p.pro_until end, p.plan_expires_at) > now() and (n.title not like 'Pro AI%' or p.pro_until > now())))
       or (n.title ~ '^(Plus Anda|Pro AI Anda|Trial Plus|Langganan Plus) berakhir ' and exists (
           select 1 from public.profiles p cross join lateral (select case when n.title like '%hari ini%' then 0 when n.title like '%besok%' then 1 else coalesce(substring(n.title from '([0-9]+) hari lagi')::int, 30) end as d) x
@@ -92,9 +93,12 @@ begin
       or (n.title like '🟡 Usulan dari rapat%' and not exists (select 1 from public.ws_meeting_actions a where a.status = 'proposed' and split_part(n.url, '#', 1) = '/tim/' || a.workspace_id || '/rapat/' || a.meeting_id))
       or (n.url like '/pengingat/%' and not exists (select 1 from public.reminders q where n.url = '/pengingat/' || q.id and q.status <> 'done'))
       -- Waktunya sudah lewat
-      or (n.url = '/shift' and n.created_at < now() - interval '16 hours')
+      or (n.url = '/shift' and n.title not like 'Shift % sudah selesai?%' and n.created_at < now() - interval '16 hours')
+      or (n.title like 'Shift % sudah selesai?%' and not exists (select 1 from public.shop_shifts x where x.user_id = p_user and x.ended_at is null))
       or (n.title like '% belum mulai shift %' and n.created_at < now() - interval '16 hours')
-      or ((n.title like 'Besok jatuh tempo: %' or n.title like '3 hari lagi: tagihan %' or n.title like '% jatuh tempo 3 hari lagi%') and n.created_at < now() - interval '4 days')
+      -- Deposito sudah dicatat, dicairkan, atau diperpanjang
+      or (n.url = '/keuangan/kekayaan' and n.title like '% jatuh tempo %' and not exists (select 1 from public.fin_assets a where a.user_id = p_user and a.status = 'active' and a.value_at <= n.created_at
+          and starts_with(n.title, a.name || ' jatuh tempo ') and a.maturity_date <= (n.created_at at time zone 'Asia/Jakarta')::date + 3))
       -- Bisnisku
       or (n.title like '🛍️ Pesanan baru%' and not exists (select 1 from public.shop_orders o where o.status = 'new' and split_part(n.url, '#', 1) = '/bisnis/pesanan/' || o.id))
       or ((n.title like 'Menunggu ACC Anda: #%' or n.title like '% minta batal #%' or n.title like '% minta ubah #%') and not exists (select 1 from public.shop_order_requests q
@@ -114,6 +118,9 @@ begin
       when title ~ '^(🧾|🤲) Harus (dibayar|diterima) ' then left(title, 1) || coalesce(url, '') || substring(title from ': (.*)$')
       when title like '👷 Gajian %' then '👷' || coalesce(url, '')
       when title ~ '^(3 hari lagi: tagihan|Besok jatuh tempo:|Hari ini jatuh tempo:) ' then 'tagihan' || regexp_replace(title, '^(3 hari lagi: tagihan|Besok jatuh tempo:|Hari ini jatuh tempo:) ', '')
+      when title like 'Tagihan jatuh tempo hari ini%' then 'tagihan' || split_part(coalesce(body, ''), ': Rp', 1)
+      when url = '/keuangan/kekayaan' and title like '% jatuh tempo %' then 'deposito' || regexp_replace(title, ' jatuh tempo .*$', '')
+      when title like '💬%' then 'komentar' || coalesce(url, '')
       when title like '📦 Stok masih menipis%' then 'stok' || coalesce(url, '')
       when title ~ '^(Plus Anda|Pro AI Anda|Trial Plus|Langganan Plus)( Anda)? (sudah )?(berakhir|selesai)' then 'langganan'
       when title like '📌 %' and title not like '%menyebut Anda%' and url like '%#tindak-lanjut' then 'lanjut' || url
@@ -129,21 +136,16 @@ begin
     where n.user_id = p_user and n.read_at is null and t.started_at is not null and split_part(n.url, '#', 1) = '/tim/' || t.workspace_id || '/tugas/' || t.id
       and n.title like any (array['Tugas baru%', 'Tugas untuk Anda%', 'Tugas produksi baru%']);
 
-  -- Komentar dan sebutan: padam kalau sudah dibalas, atau setelah 3 hari (komentar) dan 7 hari (sebutan).
-  -- "Jatuh tempo hari ini" juga berhenti setelah 7 hari. Tagihannya tetap tampil di Tagihan & Piutang.
+  -- Komentar dan sebutan: padam kalau sudah dibalas (atau dibuka). Yang belum tetap menyala, berapa pun umurnya.
   update public.notifications n set read_at = now()
-    where n.user_id = p_user and n.read_at is null and (
-      (n.title like '💬%' and n.created_at < now() - interval '3 days')
-      or (n.title like '%menyebut Anda%' and n.created_at < now() - interval '7 days')
-      or ((n.title like '💬%' or n.title like '%menyebut Anda%') and exists (select 1 from public.ws_comments c where c.user_id = p_user and c.created_at > n.created_at
-          and case when c.task_id is null then n.url like '/tim/' || c.workspace_id || '?tab=diskusi%' else split_part(n.url, '#', 1) = '/tim/' || c.workspace_id || '/tugas/' || c.task_id end))
-      or ((n.title like 'Hari ini jadwal % membayar%' or n.title like 'Hari ini jatuh tempo: %' or n.title like '% jatuh tempo hari ini%' or n.title ~ '^(Plus|Pro AI|Trial Plus) Anda sudah (berakhir|selesai)')
-          and n.created_at < now() - interval '7 days'));
+    where n.user_id = p_user and n.read_at is null and (n.title like '💬%' or n.title like '%menyebut Anda%')
+      and exists (select 1 from public.ws_comments c where c.user_id = p_user and c.created_at > n.created_at
+        and case when c.task_id is null then n.url like '/tim/' || c.workspace_id || '?tab=diskusi%' else split_part(n.url, '#', 1) = '/tim/' || c.workspace_id || '/tugas/' || c.task_id end);
 
   -- Kabar biasa (tidak ada yang perlu dikerjakan): tetap ada di daftar, tapi berhenti menyala setelah 1 hari.
   update public.notifications n set read_at = now()
     where n.user_id = p_user and n.read_at is null and n.created_at < now() - interval '1 day'
-      and n.title like any (array['✅%', '👍%', '⏭️%', '✖️%', '❌%', '📅 Tugas dijadwal ulang%', 'Anda jadi operator %', 'Pesanan #% dibatalkan%', '📅 Lanjut %', '📝 Hasil rapat%', '🔁 Tugas rutin baru%', '% mencatat di %', 'Produksi dimulai%', 'Produksi selesai%', 'Pekerjaan pesanan selesai%',
+      and n.title like any (array['✅%', '👍%', '⏭️%', '✖️%', '❌%', '📅 Tugas dijadwal ulang%', 'Anda jadi operator %', '📅 Lanjut %', '📝 Hasil rapat%', '🔁 Tugas rutin baru%', '% mencatat di %', 'Produksi dimulai%', 'Produksi selesai%', 'Pekerjaan pesanan selesai%',
         '% selesai shift %', 'Shift % ditutup%', 'Undangan diterima%', 'Anggota baru bergabung%', 'Ajakan berteman diterima%', 'Reaksi baru%', '🎁 Hadiah Anda diterima%', '🪙%',
         'Ringkasan tim minggu lalu%', '📄%', 'Pembayaran diterima%', 'Disetujui: %', 'Anda masuk shift %', 'Anda libur shift %', 'Jadwal shift baru%']);
   -- Komentar dan sebutan di tugas yang sudah selesai
