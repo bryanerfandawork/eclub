@@ -44,6 +44,7 @@ export const BACKUP_PARTS: BackupPart[] = [
     tables: [
       { table: "dreams", sheet: "Mimpi", by: [{ own: "user_id" }], order: "created_at" },
       { table: "dream_actions", sheet: "Langkah Mimpi", by: [{ in: "dream_id", of: "dreams" }], users: ["user_id", "done_by"], order: "created_at" },
+      { table: "dream_focus", sheet: "Mimpi Utama", by: [{ own: "user_id" }] },
       { table: "dream_members", sheet: "Anggota Mimpi Bersama", by: [{ in: "dream_id", of: "dreams" }], users: ["user_id", "invited_by"] },
       { table: "dream_contribs", sheet: "Setoran Mimpi Bersama", by: [{ in: "dream_id", of: "dreams" }], users: ["user_id"], order: "created_at" },
       { table: "life_plans", sheet: "Rencana Hidup", by: [{ own: "user_id" }] },

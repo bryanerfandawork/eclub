@@ -16,6 +16,8 @@ export const ALL_IN_ONE: AioGroup[] = [
     items: [
       { name: "Contoh mimpi + langkah kecil siap pakai" },
       { name: "Dream Planner: mimpi jadi angka & tanggal" },
+      { name: "Satu langkah kecil untuk mimpi setiap hari" },
+      { name: "3 pertanyaan untuk yang belum tahu mimpinya" },
       { name: "Tabungan mimpi di kantong" },
       { name: "Mimpi Bersama: nabung bareng teman & keluarga" },
       { name: "Target dari mimpi: jualan per hari atau uang masuk per bulan" },

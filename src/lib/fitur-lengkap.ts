@@ -43,6 +43,8 @@ export const FITUR_SECTIONS: FSection[] = [
       { t: "Mulai 3 langkah + contoh mimpi", d: "Setup sekitar 7 menit: tulis mimpi dari contoh (umroh, usaha, rumah) dengan langkah kecil siap pakai, Cek Posisi, lalu Kenali EClub. Isian lain boleh nanti.", tier: "Gratis" },
       { t: "Mau mulai dari mana?", d: "Setelah setup, pilih yang paling Anda butuhkan: keuangan, tim, usaha, mimpi, atau kebiasaan baik. EClub langsung membuka bagian itu. Bisa diganti kapan saja.", tier: "Gratis" },
       { t: "Dream Planner", d: "Mimpi diubah jadi target uang, tanggal, dan langkah-langkah kecil yang jelas.", tier: "Gratis" },
+      { t: "Mimpi setiap hari", d: "Pilih satu mimpi utama. Di Hari ini Anda ditawari satu langkah kecil sekitar 10 menit dan tombol sisihkan uang. Saat uang masuk dicatat, EClub menawarkan menyisihkan sedikit. Plus: diingatkan di HP pada waktu luang pilihan Anda dan jejak 30 hari.", tier: "Gratis + Plus", baru: true },
+      { t: "3 pertanyaan mencari mimpi", d: "Belum tahu mau ke mana? Jawab 3 pertanyaan, lalu pilih dari 3 saran. Ada mimpi kecil 30 hari untuk dicoba dulu.", tier: "Gratis", baru: true },
       { t: "Tabungan mimpi di kantong", d: "Tandai uang di kantong untuk mimpi tertentu. Progres mimpi naik sendiri setiap kali menabung.", tier: "Gratis" },
       { t: "Mimpi Bersama", d: "Liburan bareng sahabat atau umrah sekeluarga: tiap orang catat setorannya, semua lihat siapa sudah menabung berapa, plus saran patungan adil per bulan.", tier: "Gratis + Plus" },
       { t: "Target dari mimpi", d: "Mimpi Rp60 juta dalam 2 tahun? Jadikan target jualan per hari, atau target uang masuk per bulan bila Anda tidak berjualan. Progresnya terisi sendiri dari Kasir dan catatan Keuangan. Di bawahnya ada cara menjalaninya: tantangan, aktivitas, acara, dan doa.", tier: "Gratis + Plus" },
@@ -79,6 +81,7 @@ export const FITUR_SECTIONS: FSection[] = [
     ],
     items: [
       { t: "Avatar 12 tahap tumbuh", d: "Dari bayi sampai sesepuh bijak, tumbuh pelan setiap kali Anda suapi, hanya dari aktivitas nyata. Pilih laki-laki atau perempuan, warna rambut & baju.", tier: "Gratis" },
+      { t: "Tutup hari ini", d: "Ada hari yang memang tidak selesai. Malamnya tekan satu tombol: yang separuhnya selesai tetap jadi makanan, sisa tugas pindah ke besok, dan Anda bisa istirahat tanpa rasa bersalah.", tier: "Gratis", baru: true },
       { t: "Selesai = makanan", d: "Tugas, kebiasaan, syukur, dan uang jadi 4 makanan. Ketuk satu makanan untuk melihat daftarnya, lalu ketuk tulisannya untuk mencentang. Selesai di bagian lain? Di sini ikut tercentang. Semua selesai, baru bisa menyuapi, dan avatar berterima kasih dengan kata-kata yang selalu berbeda.", tier: "Gratis" },
       { t: "Semua aktivitas memberi makan avatar", d: "Tidak perlu lapor dua kali. Tugas selesai, jualan di kasir, dan produksi mengisi laporan Tugas. Kebiasaan, tantangan, dan Amalanku terkumpul dalam satu daftar Kebiasaan. Hari tanpa uang cukup satu ketukan. Belajar, langkah mimpi, dan Diary jadi camilan tambahan. Gratis: ambil poin 1 camilan per hari. Plus: poin semua camilan.", tier: "Gratis + Plus", baru: true },
       { t: "Cerita ke Tumbu", d: "Ceritakan hari Anda, avatar membalas dengan empati. Di Plus, ceritanya langsung jadi isian laporan.", tier: "Gratis + Plus" },

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Combine, Loader2, Trash2, X } from "lucide-react";
 import { saveTx } from "@/app/actions/finance";
-import { BOOK_EMOJI, LINKED_CATS, WALLET_LABEL, bookWallet, catList, isEntrusted, scopeCats, type Book, type BookKind, type CustomCat, type Wallet } from "@/lib/finance";
+import { BOOK_EMOJI, LINKED_CATS, WALLET_LABEL, bookWallet, catList, isEntrusted, isFlow, scopeCats, type Book, type BookKind, type CustomCat, type Wallet } from "@/lib/finance";
 import type { Draft } from "@/lib/fin-parse";
 import type { Pocket } from "@/lib/pockets";
 import { AssistantBubble, UserBubble } from "./smart-bar";
@@ -43,7 +43,7 @@ export function BatchSheet({
   pockets: Pocket[];
   groupOf: (d: Draft) => string;
   onClose: () => void;
-  onDone: () => void;
+  onDone: (income?: { amount: number; pocket: string }) => void;
   /** Baris yang perlu langkah tambahan (mis. uang mimpi): lanjutkan satu per satu lewat formulir biasa. */
   onForm: (d: Draft[]) => void;
 }) {
@@ -110,6 +110,8 @@ export function BatchSheet({
     setBusy(true);
     const left: Row[] = [];
     let ok = 0;
+    // Uang pribadi yang masuk, untuk ajakan "sisihkan untuk mimpi" sesudahnya.
+    let income: { amount: number; pocket: string } | undefined;
     for (const r of picked) {
       const g = gOf(r.group);
       const f = new FormData();
@@ -126,7 +128,10 @@ export function BatchSheet({
       try {
         const res = await saveTx({}, f);
         if (res?.error) left.push({ ...r, err: res.error });
-        else ok++;
+        else {
+          ok++;
+          if (r.kind === "in" && g.wallet === "personal" && !g.book && r.pocket && isFlow(r.category)) income = { amount: (income?.amount ?? 0) + r.amount, pocket: income?.pocket ?? r.pocket };
+        }
       } catch {
         left.push({ ...r, err: "Koneksi terputus. Coba simpan lagi." });
       }
@@ -137,7 +142,7 @@ export function BatchSheet({
     setBusy(false);
     if (!left.length) {
       setAllDone(true);
-      setTimeout(onDone, 900);
+      setTimeout(() => onDone(income), 900);
     }
   };
 

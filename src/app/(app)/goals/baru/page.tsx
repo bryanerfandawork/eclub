@@ -9,8 +9,8 @@ import { isEmergency } from "@/lib/types";
 
 export const metadata = { title: "Mimpi baru" };
 
-export default async function NewDreamPage() {
-  const [dreams, limit, faith] = await Promise.all([getDreams(), getLimit("dreams"), getFaith()]);
+export default async function NewDreamPage({ searchParams }: { searchParams: Promise<{ bantu?: string }> }) {
+  const [{ bantu }, dreams, limit, faith] = await Promise.all([searchParams, getDreams(), getLimit("dreams"), getFaith()]);
   const full = limit != null && dreams.filter((d) => !isEmergency(d)).length >= limit;
   return (
     <>
@@ -26,7 +26,7 @@ export default async function NewDreamPage() {
           <Link href="/paket" className="btn-gold mt-5">Lihat EClub Plus</Link>
         </div>
       ) : (
-        <DreamForm faith={faith} />
+        <DreamForm faith={faith} help={bantu === "1"} />
       )}
     </>
   );

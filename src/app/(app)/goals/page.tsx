@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CalendarDays, Gem, Plus, Users } from "lucide-react";
 import { PageHeader, ProgressBar } from "@/components/ui";
 import { getDreams } from "@/lib/data";
+import { getMainDream } from "@/lib/dream-daily-server";
 import { getLimit } from "@/lib/plans";
 import { isEmergency } from "@/lib/types";
 import { MoreDreams } from "@/components/more-dreams";
@@ -14,7 +15,7 @@ export const metadata = { title: "Mimpi Saya" };
 const STATUS: Record<string, string> = { active: "Aktif", achieved: "Tercapai 🎉", paused: "Ditunda" };
 
 export default async function GoalsPage() {
-  const [dreams, limit, withMe, sharedIds] = await Promise.all([getDreams(), getLimit("dreams"), getSharedWithMe(), getMySharedIds()]);
+  const [main, dreams, limit, withMe, sharedIds] = await Promise.all([getMainDream(), getDreams(), getLimit("dreams"), getSharedWithMe(), getMySharedIds()]);
   const invites = withMe.filter((d) => d.my_status === "pending");
   const joined = withMe.filter((d) => d.my_status === "accepted");
   return (
@@ -59,6 +60,7 @@ export default async function GoalsPage() {
           <Link href="/goals/baru" className="btn-gold mt-2">
             Tulis mimpi pertama
           </Link>
+          <Link href="/goals/baru?bantu=1" className="text-sm font-semibold text-brand">Belum tahu mimpinya? Jawab 3 pertanyaan ›</Link>
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -72,7 +74,7 @@ export default async function GoalsPage() {
                 style={{ animationDelay: `${i * 50}ms` }}
               >
                 <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-gold-soft px-2.5 py-1 text-[11px] font-semibold text-heading">{d.category}</span>
+                  <span className="rounded-full bg-gold-soft px-2.5 py-1 text-[11px] font-semibold text-heading">{d.id === main?.id ? "✨ Mimpi utama" : d.category}</span>
                   <span className="text-[11px] font-medium text-muted">{sharedIds.has(d.id) ? "🤝 Bersama · " : ""}{STATUS[d.status]}</span>
                 </div>
                 <h2 className="mt-3 line-clamp-2 text-[17px] font-bold text-heading">{d.title}</h2>

@@ -34,6 +34,33 @@ export const RELEASES: Release[] = [
     ],
   },
   {
+    version: "0.97.0",
+    date: "2027-01-01",
+    title: "Mimpi setiap hari",
+    points: [
+      "Mimpi utama tampil di Hari ini dengan satu langkah kecil untuk hari itu. Cukup sekitar 10 menit, dan boleh sebagian saja.",
+      "Centang di Hari ini atau di halaman Mimpi, keduanya ikut tercentang.",
+      "Tombol Sisihkan uang untuk mimpi, dan tawaran menyisihkan sedikit setelah uang masuk pribadi dicatat.",
+      "Belum tahu mimpinya? Jawab 3 pertanyaan, lalu pilih dari 3 saran, termasuk mimpi kecil 30 hari.",
+      "Tutup hari ini dan Rapor Mingguan menunjukkan langkah untuk mimpi.",
+      "Plus dan Pro AI: diingatkan di HP pada waktu luang pilihan Anda, dan jejak 30 hari. Gratis: jejak 7 hari.",
+      "SQL 177_mimpi_harian (pemilik aplikasi).",
+    ],
+  },
+  {
+    version: "0.96.0",
+    date: "2027-01-01",
+    title: "Tutup hari ini",
+    points: [
+      "Tombol Tutup hari ini di Taman, mulai jam 20.00 WIB, untuk hari yang memang tidak selesai.",
+      "Makanan yang separuh daftarnya sudah selesai tetap bisa disuapkan setelah hari ditutup.",
+      "Tugas yang belum selesai bisa dipindah ke besok, dan Anda yang memilih. Tugas rutin tetap mengikuti jadwalnya sendiri.",
+      "Bisa dibuka lagi sebelum jam 24.00 WIB. Tugas yang tadi dipindah kembali ke hari ini.",
+      "Setelah ditutup, ajakan mengisi tantangan berhenti sampai besok. Waktu sholat tetap diingatkan.",
+      "SQL 176_tutup_hari (pemilik aplikasi).",
+    ],
+  },
+  {
     version: "0.95.0",
     date: "2027-01-01",
     title: "Bacaan rutin Al-Qur'an tidak tertimpa surat lain",

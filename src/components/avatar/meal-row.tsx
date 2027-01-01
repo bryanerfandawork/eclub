@@ -7,9 +7,10 @@ import { Check, Lock } from "lucide-react";
 import { Info } from "@/components/info";
 import { feedTumbu } from "@/app/actions/game";
 import { toast } from "@/components/toast";
+import { CloseDay } from "./close-day";
 import { FoodPanel } from "./food-panel";
 import { FOODS, SNACKS, sourceText, type Feed, type FoodKey, type FoodSource, type MealKey, type Meals } from "@/lib/avatar";
-import { pctOf, type FeedPlan } from "@/lib/feed-plan";
+import { pctOf, type FeedPlan, type PlannedMeals } from "@/lib/feed-plan";
 import { POINT_SNACK, type SnackState } from "@/lib/game";
 import { feedPraise } from "@/lib/praise";
 import { todayJakarta } from "@/lib/format";
@@ -41,7 +42,7 @@ type State = "kosong" | "siap" | "makan";
  * Menyuapi Teman Tumbuh (Ridha, 31 Des 2026, SQL 166). Sejak 1 Jan 2027 satu makanan siap setelah semua jadwal hari itu selesai (lib/feed-plan.ts).
  * Ketuk satu makanan = daftar isinya terbuka, yang lain menutup. Sisa dua hari terakhir ikut tombol "Suapi semua".
  */
-export function MealRow({ feed, meals, plan, sources, snacks, name, first, night, weekFilled }: { feed: Feed; meals: Meals; plan: FeedPlan; sources: FoodSource[]; snacks: SnackState[] | null; name: string; first: string; night: boolean; weekFilled: number }) {
+export function MealRow({ feed, meals, plan, sources, snacks, name, first, night, weekFilled, close }: { close?: PlannedMeals["close"]; feed: Feed; meals: Meals; plan: FeedPlan; sources: FoodSource[]; snacks: SnackState[] | null; name: string; first: string; night: boolean; weekFilled: number }) {
   useFresh(plan);
   // Yang baru disuapkan, sebelum halaman selesai dimuat ulang.
   const [ate, setAte] = useState<string[]>([]);
@@ -91,6 +92,7 @@ export function MealRow({ feed, meals, plan, sources, snacks, name, first, night
             <span className="mt-1.5 block">🍎 <b>Syukur</b>: tulis 3 hal yang kamu syukuri.</span>
             <span className="mt-1.5 block">🥛 <b>Uang</b>: catat uangmu sendiri dan bayar tagihan yang jatuh tempo hari ini. Tidak ada uang? Pilih &quot;Tidak ada uang masuk atau keluar hari ini&quot;, tetap dihitung.</span>
             <span className="mt-2 block">Yang terlambat dari hari lain tidak menahan makanan hari ini.</span>
+            <span className="mt-2 block">Ada yang tidak sempat? Mulai jam 20.00 WIB ada tombol <b>Tutup hari ini</b>. Makanan yang separuhnya sudah selesai tetap bisa disuapkan, dan tugas yang belum selesai bisa pindah ke besok.</span>
             <span className="mt-2 block">Sudah selesai tetapi belum sempat menyuapi? Makanannya menunggu sampai 2 hari.</span>
           </Info>
         </span>
@@ -113,7 +115,7 @@ export function MealRow({ feed, meals, plan, sources, snacks, name, first, night
                   <span className={`mt-1 h-1 w-9 overflow-hidden rounded-full ${night ? "bg-white/20" : "bg-line"}`}>
                     <span className="block h-full rounded-full bg-gold" style={{ width: `${pctOf(p)}%` }} />
                   </span>
-                  <span className="mt-0.5 text-[10px] leading-tight">{p.total ? `${p.done}/${p.total}` : "Mulai"}</span>
+                  <span className="mt-0.5 text-[10px] leading-tight">{close?.closed && !p.done ? "Lewat" : p.total ? `${p.done}/${p.total}` : "Mulai"}</span>
                 </>
               )}
               {s === "makan" && <Check className="absolute top-1 right-1 h-3.5 w-3.5" strokeWidth={3} aria-hidden />}
@@ -121,8 +123,8 @@ export function MealRow({ feed, meals, plan, sources, snacks, name, first, night
           );
         })}
       </div>
-      {open && <FoodPanel key={open} id={`makanan-${open}`} kind={open} label={FOODS.find((f) => f.key === open)!.label} plan={plan[open]} eaten={isEaten(open)} busy={busy} name={name} onEat={() => eat(open)} />}
-      {(!waiting.length || onlySnack) && !open && next && (
+      {open && <FoodPanel key={open} id={`makanan-${open}`} kind={open} label={FOODS.find((f) => f.key === open)!.label} plan={plan[open]} eaten={isEaten(open)} busy={busy} name={name} onEat={() => eat(open)} closed={close?.closed} />}
+      {(!waiting.length || onlySnack) && !open && next && !close?.closed && (
         <button type="button" data-no-busy onClick={() => setOpen(next.key)} className="btn-primary mt-3 w-full py-3">
           {plan[next.key].total ? `Selesaikan ${next.label} (${plan[next.key].done}/${plan[next.key].total})` : `Mulai dari ${next.label}`}
         </button>
@@ -132,6 +134,7 @@ export function MealRow({ feed, meals, plan, sources, snacks, name, first, night
           {busy ? "Nyam..." : onlySnack ? `Suapi camilan${waiting.length > 1 ? ` (${waiting.length})` : ""}` : waiting.length > 1 ? `Suapi semua (${waiting.length})` : `Suapi ${name}`}
         </button>
       )}
+      {close && (close.closed || (close.can && next)) && <CloseDay plan={plan} closed={close.closed} eaten={FOODS.filter((f) => isEaten(f.key)).map((f) => f.key)} name={name} />}
       {older > 0 && <p className={`mt-1 text-center text-[11px] ${text}`}>Termasuk {older} makanan dari hari sebelumnya.</p>}
       {origins.length > 0 && (
         <div className={`mt-3 rounded-2xl px-3 py-2.5 text-xs ${night ? "bg-white/10 text-white/85" : "bg-white/70 text-heading/85"}`}>

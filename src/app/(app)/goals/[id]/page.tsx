@@ -26,6 +26,7 @@ import { IkhtiarCard } from "@/components/ikhtiar/recommend-card";
 import { catOfDream } from "@/lib/challenge";
 import { Suspense } from "react";
 import { Part, Wait } from "@/components/part";
+import { DreamDailySection } from "@/components/dreams/dream-daily-section";
 import { DreamTargets } from "@/components/links/targets";
 
 export default async function DreamDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ pertama?: string; baru?: string }> }) {
@@ -158,7 +159,7 @@ export default async function DreamDetailPage({ params, searchParams }: { params
                   {a.title}
                   {isShared && a.done && byWho.get(a.id) && <span className="ml-1 text-xs text-muted">· {byWho.get(a.id)}</span>}
                 </span>
-                {!a.done && d.status === "active" && <QuickPlan compact title={a.title} date={todayJakarta()} dreamId={d.id} label="Kerjakan hari ini" />}
+                {!a.done && d.status === "active" && <QuickPlan compact title={a.title} date={todayJakarta()} dreamId={d.id} stepId={a.id} label="Kerjakan hari ini" />}
                 <form action={deleteAction} data-confirm="Yakin hapus langkah ini?">
                   <input type="hidden" name="id" value={a.id} />
                   <button className="rounded-lg p-1.5 text-muted opacity-60 hover:bg-paper hover:text-danger lg:opacity-0 lg:group-hover:opacity-100" aria-label="Hapus langkah">
@@ -176,6 +177,7 @@ export default async function DreamDetailPage({ params, searchParams }: { params
         </section>
 
         <aside className="space-y-5 lg:col-span-2">
+          {d.status === "active" && <Part quiet><DreamDailySection d={d} /></Part>}
           {d.status !== "achieved" && !isEmergencyDream(d.category) && (
             <SharedPanel v={shared} dreamId={d.id} me={me} canInvite={canInvite} limit={isAdmin(account.role) ? null : shareLimit} pockets={myPockets} isPro={isPro} />
           )}

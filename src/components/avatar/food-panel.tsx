@@ -124,7 +124,7 @@ const apply = (i: PlanItem, o: Over): PlanItem => {
 };
 
 /** Isi satu makanan: yang sudah dan yang belum, dengan batang kemajuan. Centangnya milik fitur aslinya, jadi yang selesai di tempat lain otomatis tercentang di sini. */
-export function FoodPanel({ id, kind, label, plan, eaten, busy, name, onEat }: { id: string; kind: FoodKey; label: string; plan: FoodPlan; eaten: boolean; busy: boolean; name: string; onEat: () => void }) {
+export function FoodPanel({ id, kind, label, plan, eaten, busy, name, onEat, closed = false }: { /** Hari ini sudah ditutup: minimal separuh sudah cukup. */ closed?: boolean; id: string; kind: FoodKey; label: string; plan: FoodPlan; eaten: boolean; busy: boolean; name: string; onEat: () => void }) {
   const SHOWN = 6;
   const [saving, start] = useTransition();
   // Langsung tercentang di layar; kembali sendiri bila gagal disimpan.
@@ -136,8 +136,11 @@ export function FoodPanel({ id, kind, label, plan, eaten, busy, name, onEat }: {
   const [kept, setKept] = useState<PlanItem[]>([]);
   const late = [...plan.late, ...kept.filter((k) => ![...plan.late, ...plan.items].some((i) => i.id === k.id)).map((k) => ({ ...k, done: true }))].map((i) => apply(i, over));
   const done = items.filter((i) => i.done).length;
-  const left = items.length - done;
-  const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+  // Yang dipindah ke besok saat hari ditutup tetap dihitung.
+  const total = items.length + (plan.moved ?? 0);
+  const left = total - done;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  const ready = plan.ready && (closed || !left);
 
   const tick = (i: PlanItem, on: boolean, slots?: string[]) => {
     const t = i.tick;
@@ -164,9 +167,9 @@ export function FoodPanel({ id, kind, label, plan, eaten, busy, name, onEat }: {
     <div id={id} className="reveal-in mt-2 rounded-2xl bg-white p-3.5 text-ink shadow-soft">
       <p className="flex items-center justify-between text-sm font-bold text-heading">
         <span>{label}</span>
-        {items.length > 0 && <span className="text-xs font-semibold text-muted">{done}/{items.length} selesai</span>}
+        {total > 0 && <span className="text-xs font-semibold text-muted">{done}/{total} selesai</span>}
       </p>
-      {items.length > 0 && (
+      {total > 0 && (
         <div className="mt-2 h-2 overflow-hidden rounded-full bg-paper" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`Kemajuan ${label}`}>
           <div className={`h-full rounded-full transition-all ${left ? "bg-gold" : "bg-success"}`} style={{ width: `${pct}%` }} />
         </div>
@@ -174,7 +177,11 @@ export function FoodPanel({ id, kind, label, plan, eaten, busy, name, onEat }: {
       <p className="mt-2 text-xs text-muted">
         {eaten
           ? "Sudah disuapkan hari ini."
-          : plan.ready && !left
+          : closed && left
+            ? ready
+              ? `Hari ini sudah ditutup. ${done} dari ${total} selesai, jadi makanannya tetap siap untuk ${name}.`
+              : `Hari ini sudah ditutup dan makanan ini lewat dulu. Besok mulai lagi, ya.${total > 1 ? " Masih mau mencentang? Separuh selesai sudah cukup." : ""}`
+            : ready
             ? `Semua selesai. Makanannya siap untuk ${name}.`
             : !items.length
               ? EMPTY[kind]
@@ -184,7 +191,7 @@ export function FoodPanel({ id, kind, label, plan, eaten, busy, name, onEat }: {
                   ? "Semua tercentang. Menyiapkan makanannya..."
                   : "Kerjakan satu hal lagi hari ini, baru bisa menyuapi."}
       </p>
-      {plan.ready && !left && !eaten && (
+      {ready && !eaten && (
         <button type="button" data-no-busy disabled={busy} onClick={onEat} className="btn-primary mt-2 w-full py-3 disabled:opacity-60">
           {busy ? "Nyam..." : `Suapi ${label}`}
         </button>
@@ -196,6 +203,7 @@ export function FoodPanel({ id, kind, label, plan, eaten, busy, name, onEat }: {
           <ul className="divide-y divide-line">{items.slice(SHOWN).map((i) => <Row key={i.id} i={i} tick={tick} />)}</ul>
         </details>
       )}
+      {!!plan.moved && <p className="border-t border-line py-2 text-xs text-muted">{plan.moved} tugas dipindah ke besok.</p>}
       {(kind === "rencana" || kind === "kebiasaan") && <QuickForm kind={kind} />}
       {late.length > 0 && (
         <details className="mt-2 rounded-xl bg-paper px-3 py-1" open={!items.length}>

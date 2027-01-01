@@ -120,7 +120,7 @@ export const BAB: Bab[] = [
     story:
       "{nama} daftar dengan email, mengisi nomor WhatsApp dan kota, lalu memilih contoh mimpi Umroh bersama orang tua dan mengubahnya jadi: Umroh bersama Ibu, Rp60 juta, 2 tahun lagi. Tiga langkah kecilnya sudah terisi, tinggal pakai. Seketika muncul angkanya: sisihkan Rp2,5 juta per bulan, atau sekitar Rp83 ribu per hari. Ia menjawab Cek Posisi 3 menit, mengenal cara kerja EClub, lalu avatar kecil bernama Tumbu lahir di layar. EClub bertanya satu hal lagi: mau mulai dari mana? {nama} memilih membangun kebiasaan baik. Keuangan, usaha, dan tim bisa menyusul.",
     thought: "Ternyata kalau dipecah per hari, kok kelihatan mungkin ya.",
-    features: ["Mulai 3 langkah + contoh mimpi", "Mau mulai dari mana?", "Dream Planner", "Perjalanan 5 Langkah SEF", "Avatar 12 tahap tumbuh"],
+    features: ["Mulai 3 langkah + contoh mimpi", "Mau mulai dari mana?", "3 pertanyaan mencari mimpi", "Dream Planner", "Mimpi setiap hari", "Perjalanan 5 Langkah SEF", "Avatar 12 tahap tumbuh"],
     shots: [
       { src: "dream", cap: "Mimpi jadi angka, tanggal & langkah" },
       { src: "journey", cap: "Mulai cukup 3 langkah" },
@@ -128,7 +128,7 @@ export const BAB: Bab[] = [
     ],
     ragu: [
       { q: "Data pribadi dan mimpi saya dibaca orang?", a: "Tidak. Setiap akun hanya bisa membuka datanya sendiri, koneksi memakai https, dan tim admin tidak membaca isi mimpi atau catatan pribadi Anda." },
-      { q: "Saya tidak tahu mimpi saya apa.", a: "Mulai dari My Life: definisi sukses, nilai hidup, dan visi 10 tahun dengan pertanyaan yang memandu. Tes-tes di langkah berikutnya juga membantu." },
+      { q: "Saya tidak tahu mimpi saya apa.", a: "Jawab 3 pertanyaan singkat, EClub menyarankan 3 mimpi, termasuk yang kecil untuk 30 hari. Ingin lebih dalam? Ada My Life: definisi sukses, nilai hidup, dan visi 10 tahun dengan pertanyaan yang memandu. Tes-tes di langkah berikutnya juga membantu." },
     ],
     stage: 1,
     mood: "senang",
