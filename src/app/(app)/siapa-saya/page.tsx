@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, ChevronDown, ChevronRight, Crown, Lock } from "lucide-react";
 import { ProTeaser } from "@/components/ai/pro-teaser";
 import { ArahanCard } from "@/components/siapa/arahan-card";
+import { RekapSection } from "@/components/siapa/rekap-section";
 import { PageHeader } from "@/components/ui";
 import { INSIGHTS } from "@/lib/disc/insights";
 import { getAccount, getLimit, isAdmin } from "@/lib/plans";
@@ -67,7 +69,7 @@ export default async function SiapaPage({ searchParams }: { searchParams: Promis
       <PageHeader eyebrow="Kenali diri dan arah Anda" title={COMPASS} />
 
       <nav aria-label="Isi halaman" className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-        {[["Hasil saya", "#hasil"], ["Arti tiap tes", "#tes"], ["Bedanya", "#beda"], ["Contoh nyata", "#contoh"]].map(([t, h]) => (
+        {[["Hasil saya", "#hasil"], ["Rekap & saran", "#rekap"], ["Arti tiap tes", "#tes"], ["Bedanya", "#beda"], ["Contoh nyata", "#contoh"]].map(([t, h]) => (
           <a key={h} href={h} className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-line bg-card px-4 text-sm font-semibold text-heading hover:border-gold">{t}</a>
         ))}
       </nav>
@@ -179,6 +181,10 @@ export default async function SiapaPage({ searchParams }: { searchParams: Promis
           <ProTeaser title="Arahan pribadi dari AI" desc="Kelima tes, mimpi, bisnis, dan keuangan Anda disusun menjadi langkah 4 minggu." href="/beli/pro" cta="Lihat Pro AI" />
         </div>
       )}
+
+      <Suspense fallback={<div className="card mt-4 h-24 animate-pulse" />}>
+        <RekapSection />
+      </Suspense>
 
       <section id="tes" className="mt-8 scroll-mt-20">
         <h2 className={H2}>Arti tiap tes</h2>

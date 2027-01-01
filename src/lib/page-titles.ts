@@ -66,7 +66,6 @@ const TITLES: [string, string][] = [
   ["/evaluasi", "Evaluasi"],
   ["/tantangan", "Pilih satu, jalani setiap hari"],
   ["/kebiasaan", "Tutup hari dengan syukur"],
-  ["/rutinitas", "Apa yang Anda jalani setiap hari?"],
   ["/pengingat", "Pengingat"],
   ["/diary", "Diary saya"],
   ["/amalan", "Ikhtiar Langit"],

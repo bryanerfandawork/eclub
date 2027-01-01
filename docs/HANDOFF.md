@@ -1211,3 +1211,4 @@ Masalahnya: fitur Mimpi jarang dibuka karena terpisah dari kegiatan harian. Jadi
 - **AI:** `buildTodayContext()` memuat jadwal 3 hari, pengingat 7 hari, fokus minggu, waktu fokus, pesanan baru, dan stok menipis.
 
 - v0.109.0: pemutar punya layar penuh/semi (`SEMI_PAGES` di lib/pomodoro.ts); daftar lagu di `TRACKS` (disintesis, indeks menentukan bunyi); YouTube lewat pemutar resmi yang harus tetap terlihat (min 200x200).
+- **Halaman digabung (disetujui Ridha 1 Jan 2027, 21.25 WIB):** `/rekap` menjadi `RekapSection` (lipatan `#rekap` di `/siapa-saya`), `/rutinitas` diarahkan ke `/tim#baru`, formulirnya di `components/rutin/forms.tsx`. Pengalihan ada di `next.config`. Isian `rutinitas` di `LATER` dipecah menjadi `work` dan `challenge`.

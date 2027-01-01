@@ -64,7 +64,8 @@ export const LATER: LaterGroup[] = [
     why: "Supaya mimpi punya angka, tanggal, dan langkah harian.",
     items: [
       { key: "dream_num", label: "Beri angka & tanggal pada mimpi", href: "/goals", min: 2, why: "EClub menghitung berapa yang perlu disisihkan per bulan." },
-      { key: "rutinitas", label: "Aktivitas & kebiasaan", href: "/rutinitas", min: 3, why: "Jadi pengingat harian dan makanan Teman Tumbuh." },
+      { key: "work", label: "Aktivitas yang Anda jalani", href: "/tim#baru", min: 1, why: "Wadah rencana harian, misalnya usaha, kerja, atau kuliah." },
+      { key: "challenge", label: "Satu tantangan atau kebiasaan", href: "/tantangan", min: 2, why: "Jadi pengingat harian dan makanan Teman Tumbuh." },
       { key: "life", label: "Definisi sukses & nilai hidup", href: "/my-life", min: 3, why: "Pegangan saat harus memilih prioritas." },
     ],
   },
@@ -96,7 +97,7 @@ export const LATER: LaterGroup[] = [
     why: "Target adalah tujuannya. Tantangan, Aktivitas, Acara, dan Ikhtiar Langit cara menjalaninya.",
     items: [
       { key: "target", label: "Buat satu target dari mimpi", href: "/target", min: 2, why: "Jualan per hari atau uang masuk per bulan. Progresnya terisi sendiri." },
-      { key: "rekap", label: "Rekap & rekomendasi untuk Anda", href: "/rekap", min: 2, why: "Semua isian dalam satu halaman + saran kelas." },
+      { key: "rekap", label: "Rekap & rekomendasi untuk Anda", href: "/siapa-saya#rekap", min: 2, why: "Semua isian dalam satu halaman + saran kelas." },
     ],
   },
 ];

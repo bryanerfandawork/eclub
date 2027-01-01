@@ -21,7 +21,7 @@ const notReady = (m: string): ChallengeResult => (/does not exist|schema cache|f
 type Db = Awaited<ReturnType<typeof createClient>>;
 
 function refreshPages() {
-  for (const p of ["/tantangan", "/today", "/dashboard", "/rutinitas"]) revalidatePath(p);
+  for (const p of ["/tantangan", "/today", "/dashboard"]) revalidatePath(p);
 }
 
 /** Masih boleh menambah tantangan yang berjalan? null = boleh. */

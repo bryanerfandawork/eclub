@@ -38,7 +38,7 @@ export function AddPlanForm({ date, works, dreams, left }: { date: string; works
             <option value="">Lainnya (tanpa aktivitas)</option>
           </select>
         ) : (
-          <Link href="/rutinitas" className="input flex items-center text-sm text-muted">
+          <Link href="/tim#baru" className="input flex items-center text-sm text-muted">
             + Tulis aktivitas Anda dulu
           </Link>
         )}

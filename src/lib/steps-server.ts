@@ -123,7 +123,6 @@ async function getDoneMapRaw(): Promise<Record<string, boolean>> {
     target: target || (!!income && income.plans.length > 0),
     rekap: isDemoMode || rekapAck.length > 0,
     review: !!review[0] && Date.now() - new Date(review[0].created_at).getTime() < 7 * 86_400_000,
-    rutinitas: work && habit,
     work,
     biz,
     challenge: challenge || habit,

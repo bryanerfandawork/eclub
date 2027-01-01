@@ -12,7 +12,7 @@ import type { FormState } from "./auth";
  * jadi aktivitas tim lengkap (tugas, laporan, ACC, rapat) tanpa kehilangan data.
  */
 function revalidateWorks(id?: string) {
-  for (const p of ["/rutinitas", "/today", "/dashboard", "/tim"]) revalidatePath(p);
+  for (const p of ["/today", "/dashboard", "/tim"]) revalidatePath(p);
   if (id) revalidatePath(`/tim/${id}`, "layout");
 }
 

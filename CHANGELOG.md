@@ -26,6 +26,7 @@ Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasa
 - Pomodoro bisa dimulai dari daftar hari ini, langkah mimpi, atau rencana.
 - Rapor Mingguan menampilkan hari kebiasaan, waktu fokus, dan pelajaran yang selesai.
 - Pro AI: Asisten AI ikut membaca jadwal, pengingat, fokus minggu ini, waktu fokus, pesanan baru, dan stok yang menipis.
+- Halaman yang isinya dobel digabung. Rekap & rekomendasi kini ada di Growth Compass. Aktivitas & kebiasaan kini ada di Aktivitas dan Tantangan. Semua data tetap ada, dan link lama tetap sampai.
 - Tidak ada SQL baru.
 
 ## 0.106.0 - 2027-01-01
