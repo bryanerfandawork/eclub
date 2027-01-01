@@ -7,6 +7,7 @@ Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasa
 
 ## 0.105.1 - 2027-01-01
 - Lokasi kerja: link dari tombol Bagikan di aplikasi Google Maps sekarang terbaca, nama tempatnya terisi sendiri bila dikosongkan.
+- Tombol nyala dan mati Lokasi kerja menjadi tombol geser Wajib di lokasi, dengan keterangan Aktif atau Tidak aktif.
 - Link yang sudah ditempel ikut tersimpan saat menekan Simpan, walaupun tombol + belum ditekan.
 - Tidak ada SQL baru.
 

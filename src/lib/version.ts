@@ -26,6 +26,7 @@ export const RELEASES: Release[] = [
     title: "Link Bagikan Google Maps bisa dipakai",
     points: [
       "Lokasi kerja: link dari tombol Bagikan di aplikasi Google Maps sekarang terbaca. Nama tempatnya terisi sendiri bila Anda kosongkan.",
+      "Tombol nyala dan mati Lokasi kerja menjadi tombol geser Wajib di lokasi, dengan keterangan Aktif atau Tidak aktif.",
       "Link yang sudah ditempel ikut tersimpan saat menekan Simpan, walaupun tombol + belum ditekan.",
       "Tidak ada SQL baru.",
     ],
