@@ -161,9 +161,11 @@ export const ALL_IN_ONE: AioGroup[] = [
     replaces: "Pembuat CV & kelas online",
     items: [
       { name: "CV Saya: CV standar perusahaan (PDF)", tier: "Plus" },
+      { name: "Siapa Saya: hasil semua tes digabung, dijelaskan dengan mudah" },
       { name: "Tes Jalur Rezeki: temukan cara menghasilkan yang paling Anda sukai" },
       { name: "Tes Gaya Diri + rekomendasi karier", tier: "Plus" },
       { name: "8 Wheel Entrepreneur", tier: "Plus" },
+      { name: "Roda Hidup: cek 8 bagian hidup dalam 2 menit" },
       { name: "Personal SWOT & Tes potensi" },
       { name: "Kelas berjenjang & sertifikat" },
       { name: "Perintah AI, balasan WA & ide konten siap pakai" },

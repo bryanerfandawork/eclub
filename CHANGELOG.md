@@ -5,10 +5,19 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
-## 0.105.0 (2027-01-01)
+## 0.105.0 - 2027-01-01
 - Lokasi kerja (opsional, SQL 182): pemilik menentukan titik dan jarak untuk Aktivitas atau shift bisnis, tim hanya bisa mulai kerja di sekitarnya. Dijaga di database untuk semua tombol mulai. Koordinat anggota tidak disimpan.
 - Paket: fitur `work_geo` (Gratis 0, Plus dan Pro AI bebas), dihitung dari paket pemilik.
 - Pengaturan jam kerja Aktivitas menjadi "Timer & jam kerja", dengan pilihan "Matikan timer".
+
+## 0.104.0 - 2027-01-01
+- Halaman baru Siapa Saya: kelima tes dijelaskan dengan bahasa yang sangat mudah, lengkap dengan gunanya, kapan dipakai, contoh hasil, dan apa bedanya.
+- Dua contoh nyata dari awal sampai akhir: Bu Sari si penjual kue dan Dina si karyawan.
+- Hasil tes Anda digabung menjadi satu. Gratis: ringkasan dan satu langkah. Plus: kesimpulan lengkap dan tiga langkah. Pro AI: dibahas dengan Coach AI.
+- Wheel of Life sekarang bernama Roda Hidup, supaya tidak tertukar dengan 8 Wheel. Hasil lama tetap ada.
+- Setiap tes punya satu baris penjelasan di atasnya: tes ini menjawab pertanyaan apa.
+- Coach AI sekarang ikut membaca hasil Roda Hidup, bila Anda mengizinkan.
+- Tidak ada SQL baru.
 
 ## 0.103.0 - 2027-01-01
 - Hari ini punya kartu yang bisa digeser: angka pekan ini, keuangan, aktivitas, ikhtiar, bisnis, dan hasil tes. Masing-masing singkat, dengan tombol cepatnya.

@@ -31,6 +31,7 @@ export default async function PotensiPage() {
           <ArrowRight className="h-5 w-5 shrink-0 text-brand" />
         </Link>
       </div>
+      <Link href="/siapa-saya" className="btn-ghost mt-4 w-full">Arti dan hubungan semua tes <ArrowRight className="h-4 w-4" /></Link>
       <PotensiForm initial={saved ?? EMPTY_PROFILE} isNew={!saved} />
     </>
   );

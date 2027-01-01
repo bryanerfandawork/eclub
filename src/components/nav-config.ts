@@ -19,6 +19,7 @@ import {
   Gift,
   Compass,
   Signpost,
+  Fingerprint,
   Sparkles,
   HandHeart,
   TrendingUp,
@@ -112,6 +113,7 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
     section: "3 · Potensi Diri",
     items: [
       { label: "Potensi Diri", href: "/potensi", icon: Sparkles },
+      { label: "Siapa Saya · 5 Tes", href: "/siapa-saya", icon: Fingerprint },
       { label: "Tes Jalur Rezeki", href: "/jalur-rezeki", icon: Signpost },
       { label: "Tes Gaya Diri", href: "/gaya-diri", icon: PieChart },
       {
@@ -237,6 +239,7 @@ export const liteSidebarNav: { section: string; items: LiteItem[] }[] = [
     items: [
       { label: "Evaluasi", href: "/evaluasi", icon: ClipboardCheck },
       { label: "Diary", href: "/diary", icon: BookHeart },
+      { label: "Siapa Saya · 5 Tes", href: "/siapa-saya", icon: Fingerprint },
       { label: "Cek Posisi", href: "/posisi", icon: Compass },
       { label: "Tes Jalur Rezeki", href: "/jalur-rezeki", icon: Signpost },
       { label: "Langkah Awal", href: "/journey", icon: Route },

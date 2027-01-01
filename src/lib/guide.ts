@@ -35,7 +35,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
   { id: "belajar", title: "Belajar & komunitas", emoji: "🎓", blurb: "Kelas SEF, artikel, event, mentoring, komunitas." },
   { id: "aktivitas", title: "Aktivitas & tim", emoji: "👥", blurb: "Kerja bareng tim, project, komunitas, keluarga, acara." },
   { id: "bisnis", title: "Bisnisku", emoji: "🏪", blurb: "Kasir, stok, produksi & HPP, laba, pajak, izin, etalase." },
-  { id: "diri", title: "Kembangkan diri", emoji: "🌱", blurb: "Tes Jalur Rezeki, Gaya Diri, CV Saya, ajak teman." },
+  { id: "diri", title: "Kembangkan diri", emoji: "🌱", blurb: "Arti semua tes, Jalur Rezeki, Gaya Diri, CV Saya, ajak teman." },
   { id: "pro", title: "Pro AI", emoji: "✨", blurb: "Asisten Pro AI, Asisten WhatsApp, kredit AI." },
   { id: "akun", title: "Akun & paket", emoji: "👤", blurb: "Paket, cara bayar, trial, profil, dan bantuan." },
 ];
@@ -189,7 +189,7 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "kartu-karakter", section: "mulai", title: "Kartu Karakter", plan: "mix", href: "/dashboard#karakter",
     summary: "Semua hasil tes Anda dalam satu kartu di Taman Tumbuh: jenis karakter, jalur rezeki, kekuatan usaha, keseimbangan hidup, dan wilayah.",
-    steps: ["Buka Taman Tumbuh, geser kartu avatar ke kiri/kanan (atau ketuk avatar / tulisan Karaktermu). Kartu membalik dan menampilkan Kartu Karakter. Geser lagi atau tekan Balik untuk kembali.", "Jenis karakter dari Tes Gaya Diri (Plus).", "Jalur rezeki dari Tes Jalur Rezeki (Gratis).", "Kekuatan usaha dari 8 Wheel Entrepreneur (Plus).", "Keseimbangan hidup dari Wheel of Life (Gratis).", "Wilayah dari Cek Posisi (Gratis).", "Slot kosong? Tekan untuk mengisi tesnya. Setelah 3 bulan muncul tanda Waktunya tes ulang."],
+    steps: ["Buka Taman Tumbuh, geser kartu avatar ke kiri/kanan (atau ketuk avatar / tulisan Karaktermu). Kartu membalik dan menampilkan Kartu Karakter. Geser lagi atau tekan Balik untuk kembali.", "Jenis karakter dari Tes Gaya Diri (Plus).", "Jalur rezeki dari Tes Jalur Rezeki (Gratis).", "Kekuatan usaha dari 8 Wheel Entrepreneur (Plus).", "Keseimbangan hidup dari Roda Hidup (Gratis).", "Wilayah dari Cek Posisi (Gratis).", "Slot kosong? Tekan untuk mengisi tesnya. Setelah 3 bulan muncul tanda Waktunya tes ulang."],
     tip: "Statistik 30 hari (rencana selesai, hari konsisten) sekarang ada di Evaluasi › Progres 30 hari.",
     kw: "kartu karakter tes gaya diri 8 wheel wheel of life cek posisi statistik my progress tes ulang",
   },
@@ -717,6 +717,13 @@ export const GUIDE: GuideArticle[] = [
   },
   // ---------- Diri ----------
   {
+    id: "siapa-saya", section: "diri", title: "Siapa Saya: arti dan hubungan 5 tes", plan: "mix", href: "/siapa-saya",
+    summary: "Bingung bedanya semua tes? Bayangkan naik mobil. Cek Posisi petanya, Jalur Rezeki jenis mobilnya, Gaya Diri cara menyetirnya, 8 Wheel cek mesinnya, Roda Hidup penumpangnya.",
+    steps: ["Buka Menu › Siapa Saya · 5 Tes.", "Ketuk satu tes untuk membaca gunanya, kapan dipakai, cara mengisi, dan contoh hasilnya.", "Kerjakan berurutan: Cek Posisi, Jalur Rezeki, Gaya Diri, 8 Wheel, lalu Roda Hidup. Satu tes sehari sudah cukup.", "Baca Hasil saya: hasil yang sudah diisi digabung menjadi satu. Gratis mendapat ringkasan dan satu langkah. Plus mendapat kesimpulan lengkap dan tiga langkah. Pro AI bisa membahasnya dengan Coach AI.", "Lihat Contoh nyata: Bu Sari si penjual kue dan Dina si karyawan."],
+    tip: "Jalur Rezeki soal suka, 8 Wheel soal bisa. Gaya Diri soal bersikap, Roda Hidup soal hidup yang seimbang.",
+    kw: "siapa saya semua tes perbedaan beda fungsi manfaat hubungan korelasi gabungan kesimpulan kenali diri potensi bingung tes mana",
+  },
+  {
     id: "jalur-rezeki", section: "diri", title: "Tes Jalur Rezeki", plan: "mix", href: "/jalur-rezeki",
     summary: "Temukan pekerjaan yang paling menghidupkan Anda dari delapan jalur: Perintis, Pencerita, Perangkul, Penghubung, Pelapak, Penjaga, Penata, Perajin.",
     steps: ["Buka Menu › Tes Jalur Rezeki, lalu pilih satu dari dua pilihan. Ada 28 nomor, sekitar 5 menit.", "Di akhir, isi seberapa sering Anda melakukan delapan pekerjaan itu sebulan terakhir.", "Baca grafiknya: garis penuh yang Anda sukai, garis putus-putus yang sehari-hari dikerjakan.", "Tekan Masukkan ke Hari ini untuk mulai dari satu langkah kecil.", "Plus: analisa lengkap, jebakan uang, ide penghasilan, rekan pelengkap, rencana 4 minggu, dan simpan PDF. Pro AI: dibahas dengan Coach AI."],
@@ -730,11 +737,11 @@ export const GUIDE: GuideArticle[] = [
     kw: "tes kepribadian karakter gaya diri psikologi",
   },
   {
-    id: "wheel", section: "diri", title: "8 Wheel Entrepreneur & Wheel of Life", plan: "mix", href: "/wheel-of-life",
+    id: "wheel", section: "diri", title: "8 Wheel Entrepreneur & Roda Hidup", plan: "mix", href: "/wheel-of-life",
     summary: "Dua roda untuk melihat bagian mana yang kuat dan mana yang perlu dibenahi: hidup Anda dan usaha Anda.",
-    steps: ["Wheel of Life (gratis): nilai tiap bidang hidup, misalnya kesehatan, keluarga, dan keuangan.", "8 Wheel Entrepreneur (Plus): buka dari Menu, lalu jawab pertanyaannya. Hasilnya menunjukkan kekuatan usaha Anda.", "Kedua hasilnya tampil di Kartu Karakter di Taman Tumbuh.", "Ulangi setiap 3 bulan untuk melihat perubahannya."],
+    steps: ["Roda Hidup (gratis): nilai tiap bidang hidup, misalnya kesehatan, keluarga, dan keuangan.", "8 Wheel Entrepreneur (Plus): buka dari Menu, lalu jawab pertanyaannya. Hasilnya menunjukkan kekuatan usaha Anda.", "Kedua hasilnya tampil di Kartu Karakter di Taman Tumbuh.", "Ulangi setiap 3 bulan untuk melihat perubahannya."],
     tip: "Pilih satu bidang yang paling rendah, lalu jadikan tantangan atau langkah mimpi.",
-    kw: "wheel roda kehidupan keseimbangan hidup 8 wheel entrepreneur kekuatan usaha tes ulang asesmen assessment",
+    kw: "wheel of life roda hidup roda kehidupan keseimbangan hidup 8 wheel entrepreneur kekuatan usaha tes ulang asesmen assessment",
   },
   {
     id: "cv", section: "diri", title: "CV Saya", plan: "plus", href: "/profile/cv",

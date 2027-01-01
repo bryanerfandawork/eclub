@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Hourglass } from "lucide-react";
 import { AssessmentResultView } from "@/components/assessment-result";
+import { TestHint } from "@/components/test-hint";
 import { PageHeader } from "@/components/ui";
 import { getAssessment } from "@/lib/assessments";
 import { getAssessmentResults } from "@/lib/data";
@@ -48,6 +49,7 @@ export default async function AssessmentPage({
           ) : null
         }
       />
+      {key === "8-wheel-entrepreneur" && <TestHint test="usaha" />}
       {!a.questions.length ? (
         <div className="card mx-auto flex max-w-xl flex-col items-center gap-3 px-6 py-14 text-center">
           <div className="grid h-14 w-14 place-items-center rounded-2xl bg-gold-soft text-gold">

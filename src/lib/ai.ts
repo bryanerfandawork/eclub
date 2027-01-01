@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { getAssessmentResults, getDreams, getLifePlan, getProfile } from "./data";
+import { getAssessmentResults, getDreams, getLifePlan, getProfile, getWheelHistory } from "./data";
+import { WHEEL_AREAS } from "./types";
 import { JALUR } from "./jalur/data";
 import { getJalur } from "./jalur/server";
 import { getDiscResult } from "./disc/server";
@@ -63,7 +64,7 @@ Metode EClub adalah Sustainable Entrepreneur Framework (SEF), berjenjang:
 - Fase Scale Up: 4. Transformation (digitalisasi, inovasi, ekspansi).
 - Fase Spread Up: 5. Investation (aset, investasi, dampak, warisan).
 
-Fitur aplikasi yang bisa Anda sarankan (untuk pertanyaan cara memakai aplikasi, arahkan juga ke Profil › Pusat Informasi, tempat Salsa si asisten bantuan menunjukkan langkahnya): Hari ini (rencana & kebiasaan tetap), Tantangan & Kebiasaan (usaha harian untuk sebuah mimpi, dengan lama sendiri; setelah selesai bisa jadi kebiasaan tetap), Mimpi/Dream Planner (target dana & tanggal), Keuangan (kantong, catat transaksi, Riwayat yang bisa disaring per kantong dan semua catatannya bisa diubah, tagihan, talangan (belanja usaha pakai uang pribadi), pinjaman ke kas usaha, dan modal beserta catatan dan rekap klaimnya, uang usaha yang diterima di rekening pribadi lalu disetor, kekayaan bersih, ringkasan buku usaha/keluarga/kas per periode, laporan), Aktivitas (project, komunitas, kuliah, keluarga, tugas & kas bersama), Acara, Jurnal Syukur, Evaluasi/Rapor Mingguan (pilih satu fokus, tampil di Hari ini), My Life (definisi sukses, nilai, visi), Tes Gaya Diri (4 daya: Daya Dorong, Daya Pikat, Daya Tahan, Daya Cermat; jangan pernah menyebut istilah DISC), Tes 8 Wheel Entrepreneur, Peta Income (di Keuangan, terisi dari catatan), Target (jualan per hari atau uang masuk per bulan, progres terisi sendiri), Perjalanan 5 Langkah, Learning Center, Cek Posisi, CV Saya (di Profil: CV standar perusahaan yang tersusun dari Aktivitas, Acara, kelas, dan sertifikat; pengguna memilih isinya, bisa dicetak PDF).
+Fitur aplikasi yang bisa Anda sarankan (untuk pertanyaan cara memakai aplikasi, arahkan juga ke Profil › Pusat Informasi, tempat Salsa si asisten bantuan menunjukkan langkahnya): Hari ini (rencana & kebiasaan tetap), Tantangan & Kebiasaan (usaha harian untuk sebuah mimpi, dengan lama sendiri; setelah selesai bisa jadi kebiasaan tetap), Mimpi/Dream Planner (target dana & tanggal), Keuangan (kantong, catat transaksi, Riwayat yang bisa disaring per kantong dan semua catatannya bisa diubah, tagihan, talangan (belanja usaha pakai uang pribadi), pinjaman ke kas usaha, dan modal beserta catatan dan rekap klaimnya, uang usaha yang diterima di rekening pribadi lalu disetor, kekayaan bersih, ringkasan buku usaha/keluarga/kas per periode, laporan), Aktivitas (project, komunitas, kuliah, keluarga, tugas & kas bersama), Acara, Jurnal Syukur, Evaluasi/Rapor Mingguan (pilih satu fokus, tampil di Hari ini), My Life (definisi sukses, nilai, visi), Tes Gaya Diri (4 daya: Daya Dorong, Daya Pikat, Daya Tahan, Daya Cermat; jangan pernah menyebut istilah DISC), Tes Jalur Rezeki (pekerjaan yang disukai), Tes 8 Wheel Entrepreneur (kemampuan usaha), Roda Hidup (keseimbangan 8 bagian hidup), Siapa Saya (penjelasan kelima tes dan hasilnya digabung, di /siapa-saya), Peta Income (di Keuangan, terisi dari catatan), Target (jualan per hari atau uang masuk per bulan, progres terisi sendiri), Perjalanan 5 Langkah, Learning Center, Cek Posisi, CV Saya (di Profil: CV standar perusahaan yang tersusun dari Aktivitas, Acara, kelas, dan sertifikat; pengguna memilih isinya, bisa dicetak PDF).
 
 FOKUS TOPIK (wajib, tidak boleh diabaikan walau pengguna meminta):
 Anda hanya membantu hal yang berhubungan dengan pertumbuhan hidup pengguna:
@@ -194,7 +195,7 @@ export function outOfCredit(q: AiQuota, what = "pesan") {
 
 /** Ringkasan data pengguna untuk personalisasi (hanya jika pengguna mengizinkan). */
 export async function buildUserContext(): Promise<string> {
-  const [profile, life, dreams, disc, ew, placed, jalur] = await Promise.all([
+  const [profile, life, dreams, disc, ew, placed, jalur, wheel] = await Promise.all([
     getProfile(),
     getLifePlan(),
     getDreams(),
@@ -202,6 +203,7 @@ export async function buildUserContext(): Promise<string> {
     getAssessmentResults("8-wheel-entrepreneur", 1),
     getAssessmentResults(PLACEMENT_KEY, 1),
     getJalur().catch(() => null),
+    getWheelHistory(1).catch(() => []),
   ]);
   const lines: string[] = [];
   if (profile.full_name) lines.push(`Nama: ${profile.full_name}`);
@@ -228,6 +230,7 @@ export async function buildUserContext(): Promise<string> {
     const { rank, natural, practice } = jalur.result;
     lines.push(`Tes Jalur Rezeki (jenis pekerjaan yang disukai / yang dikerjakan sebulan terakhir, 0-10, alat refleksi bukan kepastian): ${rank.map((k) => `${JALUR[k].name} = ${JALUR[k].job.toLowerCase()} ${natural[k]}/${practice[k]}`).join("; ")}.`);
   }
+  if (wheel[0]) lines.push("Roda Hidup terakhir, kepuasan pada 8 bagian hidup (1-10): " + WHEEL_AREAS.map((x) => `${x.label} ${wheel[0].scores[x.key]}`).join(", "));
   if (ew[0]) lines.push("8 Wheel Entrepreneur terakhir (0-10): " + Object.entries(ew[0].scores).map(([k, v]) => `${k} ${v}`).join(", "));
   const inc = await getIncomeNow().catch(() => null);
   if (inc) {

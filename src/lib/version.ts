@@ -35,6 +35,19 @@ export const RELEASES: Release[] = [
     ],
   },
   {
+    version: "0.104.0",
+    date: "2027-01-01",
+    title: "Siapa Saya: semua tes jadi mudah dipahami",
+    points: [
+      "Halaman baru Siapa Saya: kelima tes dijelaskan dengan bahasa yang sangat mudah, lengkap dengan gunanya, kapan dipakai, contoh hasil, dan apa bedanya.",
+      "Dua contoh nyata dari awal sampai akhir: Bu Sari si penjual kue dan Dina si karyawan.",
+      "Hasil tes Anda digabung menjadi satu. Gratis: ringkasan dan satu langkah. Plus: kesimpulan lengkap dan tiga langkah. Pro AI: dibahas dengan Coach AI.",
+      "Wheel of Life sekarang bernama Roda Hidup, supaya tidak tertukar dengan 8 Wheel. Hasil lama tetap ada.",
+      "Setiap tes punya satu baris penjelasan di atasnya: tes ini menjawab pertanyaan apa.",
+      "Coach AI sekarang ikut membaca hasil Roda Hidup, bila Anda mengizinkan.",
+    ],
+  },
+  {
     version: "0.103.0",
     date: "2027-01-01",
     title: "Kartu geser: rekap cepat di Hari ini",

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AskAi } from "@/components/ai/ask-ai";
 import { ArrowRight, BookOpen, ChevronDown, Flame, MapPin, MessageCircle, RotateCcw } from "lucide-react";
 import { StepNext } from "@/components/step-bar";
+import { TestHint } from "@/components/test-hint";
 import { PageHeader } from "@/components/ui";
 import { getAssessmentResults } from "@/lib/data";
 import { listCourses } from "@/lib/lms";
@@ -20,6 +21,7 @@ export default async function PlacementPage({ searchParams }: { searchParams: Pr
     return (
       <>
         <PageHeader eyebrow="Cek Posisi" title="Temukan titik awal Anda" desc="Agar Anda tidak bingung harus mulai dari mana." />
+        <TestHint test="posisi" />
         <PlacementWizard />
       </>
     );
@@ -34,6 +36,7 @@ export default async function PlacementPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <PageHeader eyebrow="Hasil Cek Posisi" title="Inilah posisi Anda sekarang" desc="Setiap orang punya titik awal yang berbeda. Yang penting, Anda tahu langkah berikutnya." action={<AskAi mode="coach" q="Susun rencana 90 hari dari posisi SEF saya sekarang: target tiap bulan dan langkah minggu ini.">Rencana 90 hari AI</AskAi>} />
+      <div className="mx-auto max-w-2xl"><TestHint test="posisi" /></div>
       <div className="mx-auto max-w-2xl space-y-5">
         <section className="relative overflow-hidden rounded-3xl bg-brand p-6 text-white shadow-lift lg:p-8">
           <div className="pointer-events-none absolute -top-20 -right-16 h-64 w-64 rounded-full bg-gold/20 blur-3xl" />

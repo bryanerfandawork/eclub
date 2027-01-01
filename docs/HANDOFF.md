@@ -1097,7 +1097,7 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 
 - **Hak cipta:** terinspirasi dari gagasan umum "kenali jalur Anda", tetapi nama jalur, soal, teks, dan susunannya karya sendiri. Jangan memakai nama Wealth Dynamics, delapan nama profilnya, unsur kayu/api/tanah/logam, atau diagramnya, di aplikasi maupun materi promosi.
 - **Kejujuran:** belum divalidasi. Selalu tampilkan `JALUR_NOTE`, jangan menulis "terbukti" atau menjanjikan penghasilan.
-- **Batas dengan tes lain:** Jalur Rezeki = pekerjaan yang disukai, Gaya Diri = cara bersikap, 8 Wheel = kemampuan usaha, Cek Posisi = tahap usaha, Wheel of Life = keseimbangan hidup.
+- **Batas dengan tes lain:** Jalur Rezeki = pekerjaan yang disukai, Gaya Diri = cara bersikap, 8 Wheel = kemampuan usaha, Cek Posisi = tahap usaha, Roda Hidup (dulu Wheel of Life) = keseimbangan hidup.
 - **Paket:** `jalur_test` (Gratis 1 kali / 3 bulan, Plus bebas), `jalur_report` (Gratis 0, Plus penuh), Coach AI khusus Pro AI.
 - **Sambungan:** `recommend()` di `lib/income.ts` menambah nilai ide yang searah jalur, Kartu Karakter (statistik ke-5, lencana "Kenal diri" tetap 4 tes lama), Rekap, Potensi, konteks AI.
 
@@ -1151,6 +1151,16 @@ Masalahnya: fitur Mimpi jarang dibuka karena terpisah dari kegiatan harian. Jadi
 - **Daftar hari ini:** `day-list.tsx`, datanya `getFeedPlan()`, centangnya `useTick`. Bagian yang sedang terbuka di 4 tombol disembunyikan dari daftar (kejadian `eclub:panel-now`).
 - **Sekarang ngapain? + butuh perhatian** satu kartu: `NowTop` lalu `Attention`. Link `#acc` dan lainnya tetap membuka lipatannya.
 - **Obrolan di Taman** (`TalkRecap`, `#obrolan`) hanya rekap 2 baris dari ruang diskusi yang sama.
+
+## Siapa Saya: penjelasan dan gabungan 5 tes (1 Jan 2027, v0.104.0, tanpa SQL)
+
+- **Alasan:** Ridha sendiri bingung membedakan kelima tes. Halaman `/siapa-saya` menjelaskannya dengan satu perumpamaan (naik mobil), contoh nyata, dan hasil milik member digabung.
+- **Isi dan aturan:** `src/lib/siapa.ts` (TESTS, MIXUPS, FINDER, STORIES, `combine()`), pembaca data `src/lib/siapa-server.ts`. Gabungannya memakai aturan, bukan AI. Tes yang belum diisi dilewati, tidak ditebak.
+- **Inti penggabungan:** kemampuan 8 Wheel yang paling rendah dicocokkan dengan urutan Jalur Rezeki. Termasuk 3 teratas = latih. Termasuk 3 terbawah = kuasai dasarnya, lalu cari bantuan.
+- **Paket:** Gratis semua penjelasan, hasil tiap tes, ringkasan, dan 1 langkah. Plus kesimpulan lengkap dan 3 langkah. Pro AI lewat Coach AI, yang kini juga membaca Roda Hidup.
+- **Nama:** Wheel of Life menjadi **Roda Hidup** di semua tulisan. Alamat `/wheel-of-life` dan tabel `wheel_assessments` tidak berubah.
+- `TestHint` (`src/components/test-hint.tsx`) tampil di atas tiap tes. Tes baru: tambah di TESTS, `Self`, `resultLine`, dan `combine`.
+- Jangan memakai nama atau profil Wealth Dynamics, dan jangan mengklaim tes sudah teruji secara ilmiah.
 
 ## Lokasi kerja (1 Jan 2027, v0.105.0, SQL 182, Ridha)
 - **Aturan:** `work_geo` (satu baris per Aktivitas atau per bisnis: `active`, `radius`, `places`, `free_users`). Bawaan mati. Pemilik dan `free_users` tidak dicek. Berlaku bila paket pemilik mencakup fitur `work_geo`; langganan habis = aturan tidak berlaku, tim tidak terkunci.

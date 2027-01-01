@@ -35,6 +35,7 @@ const ALL: [icon: string, label: string, href: string, views: View[]][] = [
   ["📈", "Income", "/income", ["full", "lite"]],
   ["🎯", "Target", "/target", ["full", "lite"]],
   ["💡", "Potensi", "/potensi", ["full"]],
+  ["🧬", "Siapa Saya", "/siapa-saya", ["full", "lite"]],
   ["🎨", "Gaya Diri", "/gaya-diri", ["full"]],
   ["🪧", "Jalur Rezeki", "/jalur-rezeki", ["full", "lite"]],
   ["🧭", "Cek Posisi", "/posisi", ["full", "lite"]],

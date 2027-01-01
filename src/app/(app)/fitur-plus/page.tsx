@@ -79,6 +79,7 @@ export default async function FiturPlusPage() {
       title: "Kenali diri lebih dalam",
       note: "Supaya langkah Anda sesuai dengan diri Anda.",
       items: [
+        ["🧬", "Kesimpulan lengkap Siapa Saya", "Hasil kelima tes digabung: apa yang didahulukan, apa yang dilatih, apa yang dibantu orang lain, dan 3 langkah berikutnya. Gratis: ringkasan dan 1 langkah.", "/siapa-saya"],
         ["🪧", "Analisa lengkap Jalur Rezeki", "Tesnya gratis. Plus membuka jebakan uang, ide penghasilan, rekan pelengkap, dan rencana 4 minggu.", "/jalur-rezeki"],
         ["🧭", "Tes Gaya Diri", "Kenali cara kerja dan berkomunikasi Anda.", "/gaya-diri"],
         ["🎡", "8 Wheel Entrepreneur", "Cek 8 sisi kesiapan Anda sebagai pengusaha.", "/assessment/8-wheel-entrepreneur"],
