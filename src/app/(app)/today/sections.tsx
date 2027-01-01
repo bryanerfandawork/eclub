@@ -38,7 +38,7 @@ import Link from "next/link";
 import { TemanTumbuh } from "@/components/avatar/teman-tumbuh";
 import type { DayState } from "@/components/today/day-tiles";
 import { ServiceGrid } from "@/components/today/service-grid";
-import { ArrowRight, CalendarCheck2, Wallet as WalletIcon, CheckCircle2, ChevronRight, Circle, Clock, MoreHorizontal, Plus, Sparkles, X } from "lucide-react";
+import { ArrowRight, CalendarCheck2, Wallet as WalletIcon, CheckCircle2, ChevronRight, Circle, MoreHorizontal, Plus, Sparkles, X } from "lucide-react";
 import { closeDaily, followupDaily, toggleDaily } from "@/app/actions/growth";
 import { toggleHabit } from "@/app/actions/habits";
 import { markNoTx } from "@/app/actions/finance";
@@ -53,17 +53,18 @@ import { TrialCard } from "@/components/trial-card";
 import { assistantConfig } from "@/lib/assistant-config";
 import { rupiah } from "@/lib/format";
 import { PendingButton } from "@/components/pending-button";
-import { AddPlanForm } from "@/components/plan-form";
+import { EditPlan, MovePlans, QuickTaskForm } from "@/components/today/quick-task";
+import { taskWhen, dateWhen, whenText, type When } from "@/lib/task-when";
 import { ProgressBar } from "@/components/ui";
 import { daysBetween, getHabitsToday, getSyukurToday, getWorks, originOf, statusOf } from "@/lib/assistant";
-import { getConsistency, getDailyRange, getDreams, getProfile } from "@/lib/data";
+import { getConsistency, getDailyRange, getDreams, getLaterPlans, getProfile } from "@/lib/data";
 import { COMEBACK_DAYS } from "@/lib/consistency";
 import { WaInboxCard } from "@/components/wa-inbox-card";
 import { demoDaily } from "@/lib/demo";
-import { tanggalPendek, todayJakarta } from "@/lib/format";
+import { todayJakarta } from "@/lib/format";
 import { isDemoMode } from "@/lib/supabase/config";
 import type { DailyAction } from "@/lib/types";
-import { getAccQueue, getLateQueue, getManagedAlerts, getMyTeamItems, getMyTeamTasks, getTeamState, isLate, runRepeats } from "@/lib/team";
+import { getAccQueue, getLateQueue, getManagedAlerts, getMyTeamItems, getMyTeamTasks, getMyUpcomingTasks, getMyWsList, getTeamState, canManage, runRepeats, type MyTeamItem, type MyTeamTask } from "@/lib/team";
 import { AccQueue } from "@/components/team/acc-queue";
 import { FollowupList } from "@/components/team/followup";
 import { NoticeToday } from "@/components/team/notice-board";
@@ -406,11 +407,57 @@ async function Report({ items, ...rest }: { items: Omit<Parameters<typeof Unfini
   return <UnfinishedTodoCard items={items.map((t) => ({ ...t, points: withPoints.has(t.id) }))} {...rest} />;
 }
 
-/** Rencana aksi + tugas aktivitas, satu daftar. */
+/** Beberapa baris pertama, sisanya dilipat. */
+function ShortList({ rows, n }: { rows: React.ReactNode[]; n: number }) {
+  if (!rows.length) return null;
+  return (
+    <>
+      <ul className="mt-1 divide-y divide-line">{rows.slice(0, n)}</ul>
+      {rows.length > n && (
+        <details className="border-t border-line">
+          <summary className="cursor-pointer py-3 text-center text-sm font-semibold text-brand">Lihat {rows.length - n} lagi</summary>
+          <ul className="divide-y divide-line border-t border-line">{rows.slice(n)}</ul>
+        </details>
+      )}
+    </>
+  );
+}
+
+/** Poin checklist untuk saya. `under` = tepat di bawah tugasnya. */
+function PointRow({ i, today, under = false }: { i: MyTeamItem; today: string; under?: boolean }) {
+  const late = !!i.plan_date && i.plan_date < today && !i.done;
+  const kind = proofKindOf(i);
+  return (
+    <li className={`flex items-center gap-x-3 py-3 ${under ? "pl-6" : ""} ${late ? "-mx-2 rounded-xl bg-danger/5 px-2" : ""}`}>
+      {/* Wajib bukti (SQL 068): isi bukti di halaman tugas, lalu otomatis tercentang. */}
+      {!i.done && kind ? (
+        <Link href={`/tim/${i.workspace_id}/tugas/${i.task_id}?bukti=${i.id}#poin-${i.id}`} className="grid h-9 w-9 shrink-0 place-items-center" aria-label="Isi bukti">
+          <span className="grid h-6 w-6 place-items-center rounded-md border-2 border-dashed border-gold bg-gold-soft text-[11px]">{PROOF_KINDS[kind].icon}</span>
+        </Link>
+      ) : (
+        <form action={toggleItem} className="shrink-0" data-cheer={i.done ? undefined : "poin"} {...geoTag("ws", i.workspace_id, !i.task_started && !i.done)}>
+          <input type="hidden" name="ws" value={i.workspace_id} />
+          <input type="hidden" name="task" value={i.task_id} />
+          <input type="hidden" name="id" value={i.id} />
+          {i.done && <input type="hidden" name="done" value="1" />}
+          <PendingButton className="grid h-9 w-9 place-items-center" aria-label={i.done ? "Batal centang" : "Centang"}>
+            <span className={`grid h-6 w-6 place-items-center rounded-md border-2 text-xs ${i.done ? "border-success bg-success text-white" : "border-line bg-white"}`}>{i.done ? "✓" : ""}</span>
+          </PendingButton>
+        </form>
+      )}
+      <Link href={`/tim/${i.workspace_id}/tugas/${i.task_id}#poin-${i.id}`} className="min-w-0 flex-1">
+        <span className={`block text-[15px] ${i.done ? "text-muted line-through" : "text-ink"}`}>{plainTitle(i.title)}</span>
+        <span className={`block text-xs ${late ? "font-medium text-danger" : "text-muted"}`}>{[i.plan_date && !i.done && `⏰ ${whenText(i.plan_date, today)}`, under ? "☑ poin tugas di atas" : `☑ poin "${i.task_title}"`, !under && `🏢 ${i.ws_name}`].filter(Boolean).join(" · ")}</span>
+      </Link>
+    </li>
+  );
+}
+
+/** Semua tugas saya: rencana pribadi, tugas aktivitas, dan poin checklist, urut deadline. */
 export async function Tasks() {
   const today = todayJakarta();
   const tomorrow = todayJakarta(1);
-  const [{ simple }, { items, teamTasks, todays, teamNow, total, doneAll }, works, allDreams, limit, unfinished, followups, teamItemsAll, running, comeback, plan] = await Promise.all([
+  const [{ simple, acc, admin }, { items, teamTasks, todays, teamNow, total, doneAll }, works, allDreams, limit, unfinished, followups, teamItems, running, comeback, plan, laterPlans, laterTasks, wsList] = await Promise.all([
     getBase(),
     getWork(),
     getWorks(),
@@ -418,34 +465,30 @@ export async function Tasks() {
     getLimit("daily_action"),
     getMyUnfinished(),
     getMyFollowups(today),
-    afterTick(() => getMyTeamItems(today, todayJakarta(3))),
+    afterTick(() => getMyTeamItems(today, "9999-12-31")),
     getMyRunning(),
     isComeback(),
     getFeedPlan().catch(() => null),
+    getLaterPlans(tomorrow),
+    getMyUpcomingTasks(tomorrow),
+    getMyWsList(),
   ]);
-  // Poin checklist untuk saya: deadline ≤ 3 hari lagi (atau tanpa deadline), yang terlambat di atas.
-  const teamItems = [...teamItemsAll].sort((a, b) => Number(a.done) - Number(b.done) || (a.plan_date ?? today).localeCompare(b.plan_date ?? today));
-  const teamLate = teamNow.filter((t) => isLate(t, today));
-  const teamOnTime = teamNow.filter((t) => !isLate(t, today));
   // Lapor belum selesai (SQL 124): sore hari semua yang belum beres, pagi hari hanya sisa hari sebelumnya.
   const evening = wibHour() >= UNFINISHED_HOUR;
   const toReport = teamNow
-    .filter((t) => t.status === "open" && unfinished.ws.has(t.workspace_id) && (evening || t.plan_date < today) && t.id !== running?.task_id && !covered(unfinished.last.get(t.id), t.plan_date, today))
-    .map((t) => ({ id: t.id, workspace_id: t.workspace_id, title: t.title, ws_name: t.ws_name, routine: !!t.repeat_id, canTomorrow: !t.repeat_id || !t.late_until || t.late_until > today, late: t.plan_date < today }));
+    .filter((t) => t.status === "open" && unfinished.ws.has(t.workspace_id) && (taskWhen(t, today) === "late" || (evening && taskWhen(t, today) === "today")) && t.id !== running?.task_id && !covered(unfinished.last.get(t.id), t.plan_date, today))
+    .map((t) => ({ id: t.id, workspace_id: t.workspace_id, title: t.title, ws_name: t.ws_name, routine: !!t.repeat_id, canTomorrow: !t.repeat_id || !t.late_until || t.late_until > today, late: taskWhen(t, today) === "late" }));
   const reportOf = (t: { id: string; plan_date: string; status: string }) => {
     const r = t.status === "open" ? unfinished.last.get(t.id) : undefined;
     return r && covered(r, t.plan_date, today) ? kindText(r) : undefined;
   };
-  const teamTomorrow = teamTasks.filter((t) => t.plan_date > today && t.status === "open");
   const dreams = allDreams.filter((d) => d.status === "active");
   const dreamTitle = (id?: string | null) => allDreams.find((d) => d.id === id)?.title;
   const workOf = (id?: string | null) => works.find((w) => w.id === id);
   const dreamOf = (a: DailyAction) => dreamTitle(a.dream_id) ?? dreamTitle(workOf(a.workspace_id)?.dream_id);
 
-  const overdue = items.filter((a) => a.action_date < today && statusOf(a) === "open");
-  const later = items.filter((a) => a.action_date === tomorrow && statusOf(a) === "open");
   // Satu langkah mimpi per hari tidak memakan batas rencana paket Gratis (sama dengan addDaily).
-  const newToday = items.filter((a) => jktDate(a.created_at) === today);
+  const newToday = [...items, ...laterPlans].filter((a) => jktDate(a.created_at) === today);
   const createdToday = newToday.length - (newToday.some((a) => a.dream_action_id) ? 1 : 0);
   const left = limit === null ? null : Math.max(0, limit - createdToday);
   // Angkanya sama dengan tombol Tugas dan makanan di Taman. Kerja nyata di luar daftar (ACC, jualan, stok) ikut terhitung selesai.
@@ -454,56 +497,55 @@ export async function Tasks() {
   const nAll = plan?.rencana.total ?? total;
   const pct = nAll ? Math.round((nDone / nAll) * 100) : 0;
 
-  const Row = ({ a, mode }: { a: DailyAction; mode: "today" | "overdue" | "later" }) => {
+  const opts = { works: works.map((w) => ({ id: w.id, title: w.name, team: !w.solo })), dreams: dreams.map((d) => ({ id: d.id, title: d.title })) };
+  const Row = ({ a, mode }: { a: DailyAction; mode: When }) => {
     const st = statusOf(a);
-    const age = daysBetween(originOf(a), today);
+    const age = mode === "next" ? 0 : daysBetween(originOf(a), a.action_date < today ? a.action_date : today);
     const work = workOf(a.workspace_id)?.name;
-    const meta = [!work && dreamOf(a) && `✨ ${dreamOf(a)}`, age > 0 && st === "open" && `${age} hari berjalan`].filter(Boolean);
+    const meta = [st === "open" && mode !== "today" && whenText(a.action_date, today), !work && dreamOf(a) && `✨ ${dreamOf(a)}`, age > 0 && st === "open" && `${age} hari berjalan`].filter(Boolean);
     return (
-      <li id={`rencana-${a.id}`} className={`flex scroll-mt-24 flex-wrap items-center gap-x-3 gap-y-2 py-3 ${mode === "overdue" ? "-mx-2 rounded-xl bg-danger/5 px-2" : ""}`}>
-        {mode !== "later" ? (
-          <form action={toggleDaily} className="shrink-0" data-cheer={st === "done" ? undefined : "rencana"}>
-            <input type="hidden" name="id" value={a.id} />
-            <input type="hidden" name="done" value={String(st === "done")} />
-            <PendingButton id={`cek-${a.id}`} className="grid h-9 w-9 place-items-center rounded-full" aria-label={st === "done" ? "Tandai belum" : "Tandai selesai"}>
-              {st === "done" ? <CheckCircle2 className="h-6 w-6 text-success" /> : <Circle className="h-6 w-6 text-line" strokeWidth={2.2} />}
-            </PendingButton>
-          </form>
-        ) : (
-          <Clock className="ml-2 h-5 w-5 shrink-0 text-muted" />
-        )}
+      <li id={`rencana-${a.id}`} className={`flex scroll-mt-24 flex-wrap items-center gap-x-3 gap-y-2 py-3 ${mode === "late" ? "-mx-2 rounded-xl bg-danger/5 px-2" : ""}`}>
+        <form action={toggleDaily} className="shrink-0" data-cheer={st === "done" ? undefined : "rencana"}>
+          <input type="hidden" name="id" value={a.id} />
+          <input type="hidden" name="done" value={String(st === "done")} />
+          <PendingButton id={`cek-${a.id}`} className="grid h-9 w-9 place-items-center rounded-full" aria-label={st === "done" ? "Tandai belum" : "Tandai selesai"}>
+            {st === "done" ? <CheckCircle2 className="h-6 w-6 text-success" /> : <Circle className="h-6 w-6 text-line" strokeWidth={2.2} />}
+          </PendingButton>
+        </form>
         <span className="min-w-0 flex-1">
           {/* Ketuk tulisannya = tercentang, sama seperti di Taman (Ridha, 1 Jan 2027). */}
-          <label htmlFor={mode === "later" ? undefined : `cek-${a.id}`} className={`block text-[15px] ${mode === "later" ? "" : "cursor-pointer"} ${st === "done" ? "text-muted line-through" : "text-ink"}`}>{a.title}</label>
+          <label htmlFor={`cek-${a.id}`} className={`block cursor-pointer text-[15px] ${st === "done" ? "text-muted line-through" : "text-ink"}`}>{a.title}</label>
           <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted">
             <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-semibold text-heading">{work ?? "Rencana pribadi"}</span>
-            {meta.length > 0 && <span className={mode === "overdue" ? "font-medium text-danger" : ""}>{meta.join(" · ")}</span>}
+            {meta.length > 0 && <span className={mode === "late" ? "font-medium text-danger" : ""}>{meta.join(" · ")}</span>}
           </span>
         </span>
-        {st === "open" && mode !== "later" && (() => {
+        {st === "open" && (() => {
           const btn = "flex items-center justify-center gap-1 rounded-lg border border-line px-3 py-2 text-xs font-semibold";
+          const edit = <EditPlan row={{ id: a.id, title: a.title, date: a.action_date, ws: a.workspace_id ?? "", dream: a.dream_id ?? "", step: !!a.dream_action_id }} {...opts} className={`${btn} ${mode === "late" ? "" : "w-full"} text-heading hover:border-gold`} />;
           const acts = (
             <>
               <form action={followupDaily}>
                 <input type="hidden" name="id" value={a.id} />
-                <input type="hidden" name="to" value={mode === "overdue" ? "today" : "tomorrow"} />
-                <PendingButton className={`${btn} w-full text-heading hover:border-gold`}>{mode === "overdue" ? "Jadwalkan hari ini" : "Lanjut besok"}</PendingButton>
+                <input type="hidden" name="to" value={mode === "today" ? "tomorrow" : "today"} />
+                <PendingButton className={`${btn} w-full text-heading hover:border-gold`}>{mode === "late" ? "Jadwalkan hari ini" : mode === "next" ? "Kerjakan hari ini" : "Lanjut besok"}</PendingButton>
               </form>
               <form action={closeDaily}>
                 <input type="hidden" name="id" value={a.id} />
                 <PendingButton className={`${btn} w-full text-muted hover:border-danger hover:text-danger`}>
-                  <X className="h-3.5 w-3.5" /> {mode === "overdue" ? "Batal" : "Tidak jadi"}
+                  <X className="h-3.5 w-3.5" /> {mode === "late" ? "Batal" : "Tidak jadi"}
                 </PendingButton>
               </form>
             </>
           );
           // Terlambat = harus diputuskan, jadi tombolnya langsung terlihat. Yang biasa cukup ⋯.
-          return mode === "overdue" ? (
-            <span className="flex w-full justify-end gap-1.5 sm:w-auto">{acts}</span>
+          return mode === "late" ? (
+            <span className="flex w-full flex-wrap justify-end gap-1.5 sm:w-auto">{acts}{edit}</span>
           ) : (
             <Popover label={<MoreHorizontal className="h-5 w-5 text-muted" aria-label="Pilihan lain" />} title="Belum dikerjakan?" hint="Pilihan lain">
               <div className="grid gap-2">
                 <FocusStart kind="plan" id={a.id} title={a.title} className={`${btn} w-full text-heading hover:border-gold`}>🍅 Mulai fokus</FocusStart>
+                {edit}
                 {acts}
               </div>
             </Popover>
@@ -513,11 +555,32 @@ export async function Tasks() {
     );
   };
 
-  // Daftar pendek: 5 yang belum selesai dulu, sisanya dan yang sudah selesai dilipat.
-  const SHOWN = 5;
-  const taskRow = (t: (typeof teamNow)[number]) => <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start running={running?.task_id} report={reportOf(t)} />;
-  const openRows = [...todays.filter((a) => statusOf(a) !== "done").map((a) => <Row key={a.id} a={a} mode="today" />), ...teamOnTime.filter((t) => t.status !== "done").map(taskRow)];
-  const doneRows = [...todays.filter((a) => statusOf(a) === "done").map((a) => <Row key={a.id} a={a} mode="today" />), ...teamNow.filter((t) => t.status === "done").map(taskRow),
+  const taskRow = (t: MyTeamTask) => <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start running={running?.task_id} report={reportOf(t)} when={t.due_date ? whenText(t.due_date, today) : undefined} />;
+  // Satu daftar urut waktu: Terlewat, Hari ini, Akan datang (Ridha, 2 Jan 2027). Poin checklist ikut, tepat di bawah tugasnya bila satu bagian.
+  type Entry = { key: string; when: When; date: string; order: number; node: React.ReactNode };
+  const openTasks = [...teamTasks.filter((t) => t.status === "open" || (t.status === "review" && t.plan_date <= today)), ...laterTasks.filter((t) => !teamTasks.some((x) => x.id === t.id))];
+  const plans = [...items.filter((a) => statusOf(a) === "open"), ...laterPlans];
+  const entries: Entry[] = [
+    ...plans.map((a) => { const when = dateWhen(a.action_date, today); return { key: a.id, when, date: a.action_date, order: 0, node: <Row key={a.id} a={a} mode={when} /> }; }),
+    ...openTasks.map((t) => ({ key: t.id, when: t.status === "review" ? ("today" as const) : taskWhen(t, today), date: t.due_date ?? t.repeat_date ?? t.plan_date, order: t.status === "review" ? 2 : 1, node: taskRow(t) })),
+  ].sort((a, b) => a.date.localeCompare(b.date) || a.order - b.order);
+  for (const i of teamItems.filter((x) => !x.done && x.plan_date)) {
+    const when = dateWhen(i.plan_date!, today);
+    const at = entries.findIndex((e) => e.key === i.task_id && e.when === when);
+    const row = { key: i.id, when, date: i.plan_date!, order: 3, node: <PointRow key={i.id} i={i} today={today} under={at >= 0} /> };
+    if (at >= 0) entries.splice(at + 1, 0, row);
+    else entries.splice(entries.findIndex((e) => e.date > row.date) < 0 ? entries.length : entries.findIndex((e) => e.date > row.date), 0, row);
+  }
+  const of = (when: When) => entries.filter((e) => e.when === when).map((e) => e.node);
+  const [lateRows, openRows, nextRows] = [of("late"), of("today"), of("next")];
+  const undated = teamItems.filter((i) => !i.done && !i.plan_date);
+  // Catatan lama yang hanya berlabel aktivitas tim, padahal belum ada di Aktivitas itu. Hanya untuk yang boleh menambah tugas di sana.
+  const strays = wsList
+    .filter((w) => !w.solo && !w.archived && canManage(w.role))
+    .map((w) => ({ id: w.id, name: w.name, rows: plans.filter((a) => a.workspace_id === w.id && !a.dream_action_id).map((a) => ({ id: a.id, title: a.title })) }))
+    .filter((w) => w.rows.length > 0);
+  const ai = !aiConfigured() ? "off" : acc.tier === "pro" || admin ? "on" : "locked";
+  const doneRows = [...todays.filter((a) => statusOf(a) === "done").map((a) => <Row key={a.id} a={a} mode="today" />), ...teamNow.filter((t) => t.status === "done").map(taskRow), ...teamItems.filter((i) => i.done).map((i) => <PointRow key={i.id} i={i} today={today} />),
     ...extra.map((i) => (
       <li key={i.id}>
         <Link href={i.href} className="flex min-h-12 items-center gap-3 py-2 text-[15px] text-muted"><CheckCircle2 className="h-6 w-6 shrink-0 text-success" /> <span className="min-w-0 flex-1 break-words">{i.title}</span><ChevronRight className="h-4 w-4 shrink-0" /></Link>
@@ -529,10 +592,11 @@ export async function Tasks() {
       <section id="rencana" data-open={todays.some((a) => statusOf(a) !== "done") ? "0" : "1"} className="card scroll-mt-24 p-5 lg:p-6">
         <div className="flex items-center justify-between">
           <h2 className="flex items-center gap-2 font-bold text-heading">
-            <CalendarCheck2 className="h-5 w-5 text-brand" /> Dikerjakan hari ini
+            <CalendarCheck2 className="h-5 w-5 text-brand" /> Tugas saya
+            <Info title="Tugas saya">Semua tugas Anda, dari rencana pribadi sampai tugas dan poin di Aktivitas, urut dari deadline terdekat. Catat di sini, pilih tempatnya, lalu tugasnya tersusun sendiri di Aktivitas. Angka di kanan hanya menghitung yang untuk hari ini.</Info>
           </h2>
           <span className="text-xs font-medium text-muted">
-            {nDone}/{nAll} selesai
+            Hari ini {nDone}/{nAll}
           </span>
         </div>
         {nAll > 0 && (
@@ -540,42 +604,46 @@ export async function Tasks() {
             <ProgressBar value={pct} tone="brand" />
           </div>
         )}
-        {comeback && (overdue.length > 0 || teamLate.length > 0) && (
-          <details className="mt-3 rounded-xl bg-paper px-3 py-2">
-            <summary className="cursor-pointer text-xs font-semibold text-muted">📦 {overdue.length + teamLate.length} rencana lama disimpan dulu. Buka kapan saja kalau sudah siap.</summary>
-            <ul className="mt-1 divide-y divide-line">
-              {overdue.map((a) => (
-                <Row key={a.id} a={a} mode="overdue" />
-              ))}
-              {teamLate.map((t) => (
-                <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start running={running?.task_id} report={reportOf(t)} />
-              ))}
-            </ul>
+        {!simple && (
+          <details data-add className="group mt-3">
+            <summary className="flex cursor-pointer list-none items-center justify-center gap-1.5 rounded-xl border border-dashed border-line py-2.5 text-sm font-semibold text-brand hover:border-gold [&::-webkit-details-marker]:hidden">
+              <Plus className="h-4 w-4 group-open:hidden" /> <span className="group-open:hidden">Catat tugas</span>
+              <span className="hidden group-open:inline">Tutup isian</span>
+            </summary>
+            <QuickTaskForm {...opts} left={left} ai={ai} />
           </details>
         )}
-        {!comeback && (overdue.length > 0 || teamLate.length > 0) && (
+        {!comeback && strays.map((w) => <MovePlans key={w.id} ws={w.id} name={w.name} rows={w.rows} />)}
+
+        {comeback && lateRows.length > 0 && (
+          <details className="mt-3 rounded-xl bg-paper px-3 py-2">
+            <summary className="cursor-pointer text-xs font-semibold text-muted">📦 {lateRows.length} rencana lama disimpan dulu. Buka kapan saja kalau sudah siap.</summary>
+            <ul className="mt-1 divide-y divide-line">{lateRows}</ul>
+          </details>
+        )}
+        {!comeback && lateRows.length > 0 && (
           <div className="mt-3 rounded-xl border border-danger/30 p-1.5 sm:p-3">
             <p className="px-1.5 pt-1.5 text-sm font-bold text-danger sm:p-0">
-              Terlambat ({overdue.length + teamLate.length})
-              <Info title="Rencana yang terlambat">Sudah selesai? Centang. Masih perlu? Jadwalkan hari ini. Sudah tidak perlu? Batalkan. Membatalkan bukan gagal.</Info>
+              Terlewat ({lateRows.length})
+              <Info title="Tugas yang terlewat">Sudah selesai? Centang. Masih perlu? Jadwalkan hari ini atau ubah deadline-nya. Sudah tidak perlu? Batalkan. Membatalkan bukan gagal.</Info>
             </p>
-            <ul className="mt-1 divide-y divide-line">
-              {overdue.map((a) => (
-                <Row key={a.id} a={a} mode="overdue" />
-              ))}
-              {teamLate.map((t) => (
-                <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start running={running?.task_id} report={reportOf(t)} />
-              ))}
-            </ul>
+            <ShortList rows={lateRows} n={5} />
           </div>
         )}
-        {total === 0 && <p className="mt-3 text-sm text-muted">{simple ? "Belum ada tugas untuk hari ini." : "Belum ada rencana. Tulis 1 sampai 3 hal terpenting."}</p>}
-        {openRows.length > 0 && <ul className="mt-1 divide-y divide-line">{openRows.slice(0, SHOWN)}</ul>}
-        {openRows.length > SHOWN && (
-          <details className="border-t border-line">
-            <summary className="cursor-pointer py-3 text-center text-sm font-semibold text-brand">Lihat {openRows.length - SHOWN} lagi</summary>
-            <ul className="divide-y divide-line border-t border-line">{openRows.slice(SHOWN)}</ul>
-          </details>
+        {(openRows.length > 0 || lateRows.length + nextRows.length > 0) && <h3 className="mt-4 text-sm font-bold text-heading">Hari ini{openRows.length > 0 ? ` (${openRows.length})` : ""}</h3>}
+        {openRows.length === 0 && <p className="mt-2 text-sm text-muted">{simple ? "Belum ada tugas untuk hari ini." : nDone > 0 ? "Semua tugas hari ini sudah beres." : "Belum ada tugas untuk hari ini. Catat 1 sampai 3 hal terpenting."}</p>}
+        <ShortList rows={openRows} n={5} />
+        {nextRows.length > 0 && (
+          <div id="akan-datang" className="scroll-mt-24">
+            <h3 className="mt-4 text-sm font-bold text-heading">Akan datang ({nextRows.length})</h3>
+            <ShortList rows={nextRows} n={4} />
+          </div>
+        )}
+        {undated.length > 0 && (
+          <div>
+            <h3 className="mt-4 text-sm font-bold text-heading">Belum ada deadline ({undated.length})</h3>
+            <ShortList rows={undated.map((i) => <PointRow key={i.id} i={i} today={today} />)} n={3} />
+          </div>
         )}
         {doneRows.length > 0 && (
           <details className="mt-1 rounded-xl bg-paper px-3 py-2">
@@ -604,68 +672,6 @@ export async function Tasks() {
               </details>
             )}
           </div>
-        )}
-
-        {teamItems.length > 0 && (
-          <div className="mt-3 rounded-xl bg-paper p-3">
-            <p className="text-xs font-bold text-heading">📋 Poin checklist untuk Anda</p>
-            <ul className="mt-1.5 space-y-1.5">
-              {teamItems.map((i) => (
-                <li key={i.id} className="flex items-center gap-2">
-                  {/* Wajib bukti (SQL 068): isi bukti di halaman tugas, lalu otomatis tercentang. */}
-                  {!i.done && proofKindOf(i) ? (
-                    <Link href={`/tim/${i.workspace_id}/tugas/${i.task_id}?bukti=${i.id}#poin-${i.id}`} className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 border-dashed border-gold bg-gold-soft text-[11px]" aria-label="Isi bukti">
-                      {PROOF_KINDS[proofKindOf(i)!].icon}
-                    </Link>
-                  ) : (
-                  <form action={toggleItem} data-cheer={i.done ? undefined : "poin"} {...geoTag("ws", i.workspace_id, !i.task_started && !i.done)}>
-                    <input type="hidden" name="ws" value={i.workspace_id} />
-                    <input type="hidden" name="task" value={i.task_id} />
-                    <input type="hidden" name="id" value={i.id} />
-                    {i.done && <input type="hidden" name="done" value="1" />}
-                    <PendingButton className={`flex h-6 w-6 items-center justify-center rounded-md border-2 text-xs ${i.done ? "border-success bg-success text-white" : "border-line bg-white"}`} aria-label={i.done ? "Batal centang" : "Centang"}>
-                      {i.done ? "✓" : ""}
-                    </PendingButton>
-                  </form>
-                  )}
-                  <Link href={`/tim/${i.workspace_id}/tugas/${i.task_id}`} className="min-w-0 flex-1 text-sm">
-                    <span className={`block truncate ${i.done ? "text-muted line-through" : "text-ink"}`}>{plainTitle(i.title)}</span>
-                    <span className={`block truncate text-[11px] ${i.plan_date && i.plan_date < today && !i.done ? "font-semibold text-danger" : "text-muted"}`}>
-                      {i.plan_date && !i.done ? (i.plan_date < today ? "⚠️ terlambat · " : i.plan_date === today ? "⏰ deadline hari ini · " : `⏰ deadline ${tanggalPendek(i.plan_date)} · `) : ""}
-                      🏢 {i.ws_name} · {i.task_title}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-
-        {(later.length > 0 || teamTomorrow.length > 0) && (
-          <details className="mt-3 rounded-xl bg-paper px-3 py-2">
-            <summary className="cursor-pointer text-xs font-semibold text-muted">
-              Besok: {[later.length > 0 && `${later.length} rencana`, teamTomorrow.length > 0 && `${teamTomorrow.length} tugas aktivitas`].filter(Boolean).join(" · ")}
-            </summary>
-            <ul className="divide-y divide-line">
-              {later.map((a) => (
-                <Row key={a.id} a={a} mode="later" />
-              ))}
-              {teamTomorrow.map((t) => (
-                <TaskRow key={t.id} t={t} today={today} canAct label={t.ws_name} comments={t.comments} start running={running?.task_id} report={reportOf(t)} />
-              ))}
-            </ul>
-          </details>
-        )}
-
-        {!simple && (
-          <details data-add className="group mt-4">
-            <summary className="flex cursor-pointer list-none items-center justify-center gap-1.5 rounded-xl border border-dashed border-line py-2.5 text-sm font-semibold text-brand hover:border-gold [&::-webkit-details-marker]:hidden">
-              <Plus className="h-4 w-4" /> <span className="group-open:hidden">Tambah rencana</span>
-              <span className="hidden group-open:inline">Tutup form</span>
-            </summary>
-            <AddPlanForm date={today} works={works.map((w) => ({ id: w.id, title: w.name }))} dreams={dreams.map((d) => ({ id: d.id, title: d.title }))} left={left} />
-          </details>
         )}
       </section>
   );

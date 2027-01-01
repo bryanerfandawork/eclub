@@ -437,6 +437,23 @@ export const getMyTeamTasks = cache(async (today: string, tomorrow: string): Pro
   return rows.map(({ workspaces, ...t }) => ({ ...t, ws_name: workspaces?.name ?? "Tim", ws_mode: workspaces?.work_mode ?? "task", ws_solo: !!workspaces?.solo, comments: counts[t.id] ?? 0, ...(lateIds.includes(t.id) ? { items_left: left[t.id] ?? 0 } : {}) }));
 });
 
+/** Tugas saya yang jadwalnya lusa dan seterusnya, untuk bagian "Akan datang" di Hari ini. */
+export const getMyUpcomingTasks = cache(async (after: string): Promise<MyTeamTask[]> => {
+  if (isDemoMode) return [];
+  const { user } = await getMe();
+  if (!user) return [];
+  const supabase = await createClient();
+  const read = () => supabase.from("ws_tasks").select("*, workspaces(*)").eq("status", "open").gt("plan_date", after);
+  const [mine, helping] = await Promise.all([
+    read().eq("assignee_id", user.id).order("plan_date").limit(60),
+    read().contains("helpers", [user.id]).order("plan_date").limit(60),
+  ]);
+  type Row = TeamTask & { workspaces: { name: string; archived: boolean; work_mode?: string; solo?: boolean } | null };
+  return ([...(mine.data ?? []), ...(helping.data ?? [])] as unknown as Row[])
+    .filter((t, i, a) => a.findIndex((x) => x.id === t.id) === i && t.workspaces && !t.workspaces.archived && !t.archived)
+    .map(({ workspaces, ...t }) => ({ ...t, ws_name: workspaces?.name ?? "Tim", ws_mode: workspaces?.work_mode ?? "task", ws_solo: !!workspaces?.solo, comments: 0 }));
+});
+
 export type MyTeamItem = TaskItem & { task_title: string; task_started: boolean; workspace_id: string; ws_name: string };
 
 /** Poin checklist yang di-CC ke saya (SQL 028/064): belum dicentang (deadline sampai `until`), plus yang dicentang hari ini. */

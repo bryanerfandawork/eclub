@@ -49,12 +49,14 @@ async function agendaOn(day: string): Promise<RestRow[]> {
     ...agenda.filter((a) => dayOf(a.starts_at) === day && a.my !== "declined" && (a.all_day || Date.parse(a.starts_at) > now)).map((a) => ({ at: a.all_day ? 0 : Date.parse(a.starts_at), id: a.id, title: a.title, time: timeRange(a), note: undefined as string | undefined })),
     ...jadwal.filter((j) => !j.done && Date.parse(j.starts_at) > now).map((j) => ({ at: Date.parse(j.starts_at), id: j.id, title: `${j.icon} ${j.title}`, time: timeRange({ ...j, all_day: false }), note: j.note })),
   ].sort((a, b) => a.at - b.at);
-  const mine = new Set(tasks.map((t) => t.id));
+  const mine = tasks.filter((t) => t.status === "open" && (t.plan_date === day || t.due_date === day));
+  // Poin dari tugas yang sudah ada di daftar tidak ditulis dua kali.
+  const shown = new Set(mine.map((t) => t.id));
   return [
     ...timed.map((t): RestRow => ({ id: t.id, title: t.title, time: t.time, note: t.note })),
     ...plans.filter((a) => a.action_date === day && statusOf(a) === "open").map((a) => ({ id: a.id, title: a.title })),
-    ...tasks.filter((t) => t.status === "open" && (t.plan_date === day || t.due_date === day)).map((t) => ({ id: t.id, title: t.title, note: t.ws_name })),
-    ...points.filter((i) => !i.done && i.plan_date === day && !mine.has(i.task_id)).map((i) => ({ id: i.id, title: plainTitle(i.title), note: i.task_title })),
+    ...mine.map((t) => ({ id: t.id, title: t.title, note: t.ws_name })),
+    ...points.filter((i) => !i.done && i.plan_date === day && !shown.has(i.task_id)).map((i) => ({ id: i.id, title: plainTitle(i.title), note: i.task_title })),
     ...(reminders?.list ?? []).filter((r) => r.status === "active" && !reminders!.locked.has(r.id) && r.due_date === day).map((r) => ({ id: r.id, title: `${r.emoji} ${r.title}`, note: "Pengingat" })),
   ];
 }

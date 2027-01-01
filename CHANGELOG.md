@@ -14,6 +14,15 @@ Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasa
 - Tutup hari ini sekarang juga tampil saat semua sudah beres. Berlaku untuk semua paket.
 - Tidak ada SQL baru.
 
+## 0.112.0 - 2027-01-02
+- Catat tugas di Hari ini: tulis, pilih deadline, lalu pilih tempatnya. Tugas baru tidak lagi otomatis bertanggal hari ini.
+- Pilih aktivitas tim dan kartunya, tugas beserta poin checklist-nya langsung ada di Aktivitas (Plus). Bisa juga menjadi poin di tugas yang sudah ada.
+- Daftar tugas urut Terlewat, Hari ini, lalu Akan datang. Setiap tugas menampilkan deadline dan sisa harinya.
+- Catatan lama yang hanya berlabel aktivitas tim bisa dimasukkan ke Aktivitas sekaligus. Deadline satu catatan bisa diubah lewat titik tiga.
+- Tugas yang deadline-nya masih nanti tidak lagi disebut terlambat di Hari ini, tidak dihitung di angka hari ini, dan tidak menahan makanan Teman Tumbuh.
+- Pro AI: tulis satu kalimat, kolomnya terisi sendiri (1 kredit).
+- Tanpa SQL.
+
 ## 0.111.0 - 2027-01-01
 - Tugas sendiri sudah beres? EClub langsung bertanya apakah shift juga selesai, walaupun masih ada tugas teman yang Anda bantu. Menjelang jam pulang, pertanyaannya juga muncul kalau tugas Anda masih tersisa.
 - Jadwal shift sudah selesai tapi belum ditutup: muncul pertanyaan saat aplikasi dibuka, dan pengingat ke HP petugas saat jam selesai dan 30 menit sesudahnya. Setelah 1 jam, pemilik ikut dikabari.

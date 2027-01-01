@@ -18,6 +18,7 @@ import { todayJakarta } from "./format";
 import { getFoodSources } from "./game-server";
 import { getIkhtiar } from "./ikhtiar-server";
 import { getDueSoon } from "./networth-server";
+import { taskWhen, whenText } from "./task-when";
 import { getMyTeamItems, getMyTeamTasks, jktDay } from "./team";
 
 const NO_FEED: Feed = { rencana: false, kebiasaan: false, syukur: false, uang: false };
@@ -36,7 +37,9 @@ async function tugas(today: string, sources: FoodSource[]): Promise<{ items: Pla
     else if (st === "open") late.push(row);
   }
   for (const t of tasks) {
-    const row = { id: t.id, title: t.title, href: `/tim/${t.workspace_id}/tugas/${t.id}`, note: t.ws_name };
+    const when = taskWhen(t, today);
+    // Deadline aslinya ditulis, supaya yang dijadwalkan hari ini tidak dikira harus selesai hari ini (Ridha, 2 Jan 2027).
+    const row = { id: t.id, title: t.title, href: `/tim/${t.workspace_id}/tugas/${t.id}`, note: t.status === "open" && t.due_date && t.due_date !== today ? `${t.ws_name} · ${whenText(t.due_date, today)}` : t.ws_name };
     const due = t.plan_date === today || t.due_date === today;
     // Tugas tim selesai lewat isian laporan (bukti, uang, ACC), jadi ketukan membuka isian itu. Aktivitas sendiri cukup satu ketukan.
     const tick: PlanItem["tick"] = t.ws_solo ? { t: "tugas" } : { t: "tugas", opens: true, hint: "Ketuk untuk mengisi laporan selesai" };
@@ -45,10 +48,11 @@ async function tugas(today: string, sources: FoodSource[]): Promise<{ items: Pla
     // Menunggu ACC = bagian saya sudah selesai. Yang dikirim di hari lain tidak dihitung sebagai kerja hari ini.
     else if (t.status === "review") {
       if (due || jktDay(t.review_at ?? null) === today) items.push({ ...row, done: true, note: `${t.ws_name} · menunggu ACC` });
-    } else if (due) items.push({ ...row, done: false, tick, ...(t.repeat_id ? {} : { move: "tugas" as const }) });
-    else if (t.plan_date < today) late.push({ ...row, done: false, tick });
+    } else if (when === "today") items.push({ ...row, done: false, tick, ...(t.repeat_id ? {} : { move: "tugas" as const }) });
+    else if (when === "late") late.push({ ...row, done: false, tick });
   }
-  const mine = new Set(tasks.map((t) => t.id));
+  // Poin dari tugas yang sudah ada di daftar hari ini tidak dihitung dua kali. Tugasnya masih nanti tetapi poinnya hari ini: poinnya yang dihitung.
+  const mine = new Set([...items, ...late].map((i) => i.id));
   for (const i of points) {
     if (mine.has(i.task_id)) continue;
     const row: PlanItem = { id: i.id, title: plainTitle(i.title), done: i.done, href: `/tim/${i.workspace_id}/tugas/${i.task_id}#poin-${i.id}`, note: i.task_title, geo: i.done || i.task_started ? undefined : i.workspace_id, tick: { t: "poin", ...(!i.done && proofKindOf(i) ? { opens: true, hint: "Ketuk untuk mengisi bukti" } : {}) } };
