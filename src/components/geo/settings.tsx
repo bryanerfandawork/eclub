@@ -18,6 +18,7 @@ export function GeoSettings({ kind, id, rule, known, people, paid, note }: { kin
   const [where, setWhere] = useState<"" | "gps" | "link">("");
   const [busy, start] = useTransition();
   const radii = GEO_RADIUS.includes(r.radius) ? GEO_RADIUS : [...GEO_RADIUS, r.radius].sort((a, b) => a - b);
+  const ready = r.places.length > 0 || !!link.trim();
   const changed = JSON.stringify(r) !== JSON.stringify(rule);
   const fresh = known.filter((k) => !r.places.some((p) => p.lat === k.lat && p.lng === k.lng));
 
@@ -28,13 +29,15 @@ export function GeoSettings({ kind, id, rule, known, people, paid, note }: { kin
       setR(next);
       const res = await saveGeoRule(kind, id, next);
       if (res.error) { setR({ ...old, active: rule.active }); return setErr(res.error); }
-      toast(next.active ? "Lokasi kerja menyala ✓" : "Tersimpan. Lokasi kerja mati.");
+      toast(next.active ? "Wajib di lokasi sudah aktif ✓" : "Tersimpan. Wajib di lokasi tidak aktif.");
     });
   const add = (p: { lat: number; lng: number }, label?: string) => {
     setErr("");
-    setR((x) => ({ ...x, places: [...x.places, { name: (label ?? name).trim() || `Lokasi ${x.places.length + 1}`, lat: Number(p.lat.toFixed(6)), lng: Number(p.lng.toFixed(6)) }] }));
+    const next = { ...r, places: [...r.places, { name: (label || name).trim() || `Lokasi ${r.places.length + 1}`, lat: Number(p.lat.toFixed(6)), lng: Number(p.lng.toFixed(6)) }] };
+    setR(next);
     setName("");
     setLink("");
+    return next;
   };
   const here = async () => {
     setErr("");
@@ -53,31 +56,35 @@ export function GeoSettings({ kind, id, rule, known, people, paid, note }: { kin
     setWhere("link");
     const p = await findPoint(link).catch(() => null);
     setWhere("");
-    if (p) add(p);
-    else setErr("Titiknya belum terbaca dari link itu. Di Google Maps, tekan lama tempatnya sampai muncul pin merah, salin angkanya (contoh -7.8014, 110.3647), lalu tempel di sini.");
+    if (p) return add(p, name.trim() || p.name);
+    setErr("Titiknya belum terbaca dari link itu. Di Google Maps, tekan lama tempatnya sampai muncul pin merah, salin angkanya (contoh -7.8014, 110.3647), lalu tempel di sini.");
+    return null;
+  };
+  /** Link yang sudah ditempel tetapi belum ditekan + ikut tersimpan. */
+  const saveAll = async (on?: true) => {
+    const next = link.trim() && r.places.length < GEO_MAX ? await paste() : r;
+    if (next) save(on ? { ...next, active: true } : next);
   };
 
   return (
     <section className="card h-fit scroll-mt-24 p-5" id="lokasi-kerja">
       <div className="flex items-start justify-between gap-3">
         <h2 className="font-bold text-heading">📍 Lokasi kerja<Info title="Lokasi kerja">
-          <p>Bila menyala, tim hanya bisa mulai kerja saat berada di sekitar titik yang Anda tentukan. Lokasi dibaca satu kali saat menekan mulai, tidak diikuti sepanjang hari. Yang tersimpan hanya nama tempat dan jaraknya.</p>
+          <p>Bila Wajib di lokasi aktif, tim hanya bisa mulai kerja saat berada di sekitar titik yang Anda tentukan. Lokasi dibaca satu kali saat menekan mulai, tidak diikuti sepanjang hari. Yang tersimpan hanya nama tempat dan jaraknya.</p>
           <p className="mt-2">Lokasi HP tidak selalu tepat. Di dalam gedung bisa meleset puluhan meter, dan orang yang berniat curang bisa memalsukan lokasi dengan aplikasi khusus. Anggap ini pengingat yang kuat, bukan bukti mutlak.</p>
         </Info></h2>
-        {paid ? (
-          <label className="flex shrink-0 cursor-pointer items-center gap-2 text-sm font-semibold text-heading">
-            {r.active ? "Nyala" : "Mati"}
-            <input type="checkbox" role="switch" checked={r.active} disabled={busy} className="h-5 w-5 accent-brand" onChange={(e) => {
-              const on = e.target.checked;
-              if (on && !r.places.length) { setErr("Tambahkan lokasinya dulu di bawah, lalu nyalakan."); setR({ ...r }); return; }
-              save({ ...r, active: on });
-            }} />
-          </label>
-        ) : (
-          <Link href="/fitur-plus" className="shrink-0 text-sm font-semibold text-brand">🔒 Plus</Link>
-        )}
+        {!paid && <Link href="/fitur-plus" className="shrink-0 text-sm font-semibold text-brand">🔒 Plus</Link>}
       </div>
-      <p className="mt-1 text-sm text-muted">Opsional. Tim harus berada di lokasi untuk menekan {kind === "ws" ? "Mulai kerjakan" : "Mulai shift"}.</p>
+      <p className="mt-1 text-sm text-muted">Opsional. Atur apakah tim harus berada di lokasi saat menekan {kind === "ws" ? "Mulai kerjakan" : "Mulai shift"}.</p>
+      {paid && (
+        <button type="button" role="switch" aria-checked={r.active} data-no-busy disabled={busy || !!where || !ready} onClick={() => (r.active ? save({ ...r, active: false }) : void saveAll(true))} className={`mt-3 flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition ${r.active ? "border-success bg-success/10" : "border-line bg-white"}`}>
+          <span className="min-w-0 flex-1 text-sm">
+            <b className="block text-heading">Wajib di lokasi</b>
+            <span className="text-muted">{r.active ? "Aktif. Tim hanya bisa mulai di dekat lokasi di bawah ini." : ready ? "Tidak aktif. Tim bisa mulai dari mana saja." : "Tidak aktif. Tambahkan lokasi di bawah dulu, baru bisa diaktifkan."}</span>
+          </span>
+          <span aria-hidden className={`relative h-7 w-12 shrink-0 rounded-full transition ${r.active ? "bg-success" : "bg-line"}`}><span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${r.active ? "left-[22px]" : "left-0.5"}`} /></span>
+        </button>
+      )}
       {note && <p className="mt-3 rounded-xl bg-paper p-3 text-sm text-muted">{note}</p>}
       {paid && (
         <div className="mt-4 space-y-4">
@@ -125,10 +132,10 @@ export function GeoSettings({ kind, id, rule, known, people, paid, note }: { kin
               </div>
             </details>
           )}
-          {(changed || busy) && (
+          {(changed || busy || link.trim()) && (
             <div className="flex flex-wrap gap-2">
-              <button type="button" disabled={busy} onClick={() => save(r)} className="btn-primary flex-1">{busy && <Loader2 className="h-4 w-4 animate-spin" />} Simpan</button>
-              {!r.active && r.places.length > 0 && <button type="button" disabled={busy} onClick={() => save({ ...r, active: true })} className="btn-start flex-1">Simpan dan nyalakan</button>}
+              <button type="button" data-no-busy disabled={busy || !!where} onClick={() => void saveAll()} className="btn-primary flex-1">{busy && <Loader2 className="h-4 w-4 animate-spin" />} Simpan</button>
+              {!r.active && ready && <button type="button" data-no-busy disabled={busy || !!where} onClick={() => void saveAll(true)} className="btn-start flex-1">Simpan dan aktifkan</button>}
             </div>
           )}
         </div>

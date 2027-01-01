@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.105.0";
+export const APP_VERSION = "0.105.1";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,17 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.105.1",
+    date: "2027-01-01",
+    title: "Link Bagikan Google Maps bisa dipakai",
+    points: [
+      "Lokasi kerja: link dari tombol Bagikan di aplikasi Google Maps sekarang terbaca. Nama tempatnya terisi sendiri bila Anda kosongkan.",
+      "Tombol nyala dan mati Lokasi kerja menjadi tombol geser Wajib di lokasi, dengan keterangan Aktif atau Tidak aktif.",
+      "Link yang sudah ditempel ikut tersimpan saat menekan Simpan, walaupun tombol + belum ditekan.",
+      "Tidak ada SQL baru.",
+    ],
+  },
   {
     version: "0.105.0",
     date: "2027-01-01",
