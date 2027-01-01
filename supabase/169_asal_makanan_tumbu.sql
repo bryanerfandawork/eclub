@@ -1,4 +1,4 @@
--- 168: Makanan Tumbu hanya dari yang benar-benar dikerjakan orangnya, dan asalnya terlihat (Ridha, 1 Jan 2027).
+-- 169: Makanan Tumbu hanya dari yang benar-benar dikerjakan orangnya, dan asalnya terlihat (Ridha, 1 Jan 2027).
 --   Yang dulu menyiapkan makanan tanpa diisi orangnya:
 --     1. Penjualan atau pembatalan oleh kasir berjalan atas nama pemilik (SQL 135, 136, 144, 155), jadi pemilik ikut dianggap mengerjakan.
 --     2. Uang yang tercatat otomatis dari kasir, ACC laporan uang tugas, dan belanja stok mengisi "Uang", padahal kerjanya sudah mengisi "Tugas".
@@ -94,4 +94,4 @@ grant execute on function public.tumbu_sources() to authenticated;
 
 notify pgrst, 'reload schema';
 
-select 'SQL 168 selesai: makanan Tumbu hanya dari yang benar-benar dikerjakan, dan asalnya terlihat di Taman.' as hasil;
+select 'SQL 169 selesai: makanan Tumbu hanya dari yang benar-benar dikerjakan, dan asalnya terlihat di Taman.' as hasil;

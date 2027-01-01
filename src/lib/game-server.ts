@@ -283,7 +283,7 @@ export const getGrowth = cache(async (): Promise<Growth> => {
   return growthOf({ points: score, steps, fundPct, achieved });
 });
 
-/** Asal makanan Teman Tumbuh, hari ini dan 2 hari sebelumnya (SQL 168). Sebelum SQL: kosong, Taman tetap jalan. */
+/** Asal makanan Teman Tumbuh, hari ini dan 2 hari sebelumnya (SQL 169). Sebelum SQL: kosong, Taman tetap jalan. */
 export async function getFoodSources(): Promise<FoodSource[]> {
   if (isDemoMode) return [{ day: todayJakarta(), kind: "rencana", src: "kerja_tugas", note: null, at: new Date().toISOString() }, { day: todayJakarta(), kind: "belajar", src: "belajar_kelas", note: null, at: null }];
   const supabase = await createClient();

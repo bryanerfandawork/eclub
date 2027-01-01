@@ -224,13 +224,13 @@ export const MEAL_DAYS = 2;
 
 /**
  * Uang yang tercatat otomatis dari pekerjaan lain. Mulai 1 Jan 2027 tidak mengisi "Uang", karena kerjanya sudah mengisi "Tugas"
- * (satu pekerjaan = satu makanan). WAJIB sama dengan daily_reports di SQL 168.
+ * (satu pekerjaan = satu makanan). WAJIB sama dengan daily_reports di SQL 169.
  */
 export const AUTO_MONEY = ["kasir", "task", "stok"];
 export const AUTO_MONEY_FROM = "2027-01-01";
 export const ownMoney = (t: { tx_date: string; source?: string | null }) => t.tx_date < AUTO_MONEY_FROM || !AUTO_MONEY.includes(t.source ?? "manual");
 
-/** Asal satu makanan (SQL 168 tumbu_sources). */
+/** Asal satu makanan (SQL 169 tumbu_sources). */
 export type FoodSource = { day: string; kind: MealKey; src: string; note: string | null; at: string | null };
 const SRC: Record<string, string> = {
   rencana: "Rencana", kebiasaan: "Kebiasaan", tantangan: "Tantangan", syukur: "Syukur yang kamu tulis", uang: "Catatan uang",

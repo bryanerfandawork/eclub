@@ -255,7 +255,7 @@ async function getFinTodayRaw(): Promise<{ reported: boolean; noTx: boolean; in:
   ]);
   const rows = (t.data ?? []) as { kind: string; amount: number; category: string; tx_date: string; source: string | null }[];
   const sum = (k: string) => rows.filter((r) => r.kind === k && isFlow(r.category)).reduce((n, r) => n + Number(r.amount), 0);
-  // Uang dari kasir, ACC tugas, dan belanja stok tercatat otomatis: bukan laporan uang yang diisi sendiri (SQL 168).
+  // Uang dari kasir, ACC tugas, dan belanja stok tercatat otomatis: bukan laporan uang yang diisi sendiri (SQL 169).
   return { reported: rows.some(ownMoney) || !!c.data, noTx: !!c.data && !(c.data as { auto?: boolean }).auto, in: sum("in"), out: sum("out"), count: rows.length };
 }
 

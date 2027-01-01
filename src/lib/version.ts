@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.85.3";
+export const APP_VERSION = "0.86.1";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -21,7 +21,7 @@ export type Release = { version: string; date: string; title: string; points: st
 
 export const RELEASES: Release[] = [
   {
-    version: "0.85.3",
+    version: "0.86.1",
     date: "2027-01-01",
     title: "Asal makanan Tumbu terlihat jelas",
     points: [
@@ -29,7 +29,7 @@ export const RELEASES: Release[] = [
       "Makanan hanya siap dari kegiatanmu sendiri. Penjualan kasir dan acara dari Google Kalender tidak lagi dihitung sebagai kegiatanmu.",
       "Satu pekerjaan dihitung satu kali. Uang yang tercatat otomatis dari kasir, tugas, atau belanja stok masuk ke Tugas, bukan Uang.",
       "ACC laporan uang tim dihitung sebagai Tugas.",
-      "SQL 168_asal_makanan_tumbu (pemilik aplikasi).",
+      "SQL 169_asal_makanan_tumbu (pemilik aplikasi).",
     ],
   },
   {

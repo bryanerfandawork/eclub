@@ -216,7 +216,7 @@ async function getConsistencyRaw(): Promise<Consistency> {
   // Kartu Pekan Ini: 7 hari terakhir dari data yang sama (tanpa query tambahan).
   const from7 = todayJakarta(-6);
   const in7 = (rows: unknown[] | null, k: string) => ((rows ?? []) as Record<string, string>[]).map((r) => r[k]).filter((x) => x >= from7);
-  // 4 laporan terisi dari semua aktivitas (Ridha, 31 Des 2026). Aturannya WAJIB sama dengan daily_reports di SQL 168.
+  // 4 laporan terisi dari semua aktivitas (Ridha, 31 Des 2026). Aturannya WAJIB sama dengan daily_reports di SQL 169.
   const feeds = ((sn.data ?? []) as { day: string; kind: string }[]).filter((r) => r.day >= from7);
   const act7 = (...kinds: string[]) => feeds.filter((r) => r.day >= SMART_FROM && kinds.includes(r.kind)).map((r) => r.day);
   const perType = [
