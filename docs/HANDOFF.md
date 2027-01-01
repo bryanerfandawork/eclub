@@ -1062,7 +1062,8 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 
 ## Event berpaket dan halaman Nyala Lagi (31 Des 2026, v0.87.0, SQL 168_event_paket)
 - `/nyala-lagi` = halaman penjualan (statis, diperbarui tiap 60 detik), `/nyala-lagi/daftar?paket=solo|guided` = pilih paket dan bayar. Halaman penjualan event lain: isi `events.slug` dan tambahkan di `EVENT_PAGES` (`lib/event-offer.ts`).
+- Isi pelatihan (arahan Bryan, 1 Jan 2027): sekitar 80% fakta, data, dan cara orang nyala lagi; EClub hanya alat kecil (5 menit). Angka di halaman berasal dari sumber yang ditautkan, buka lagi sumbernya sebelum mengubah.
 - Harga yang ditagih hanya dari `register_event(p_event, p_tier)`: harga awal (`early_price` sampai `early_until`), harga normal, harga Plus, atau `guided_price`. `offerNow()` hanya untuk tampilan.
 - Paket Didampingi: `orders_fulfill_items` mengaktifkan Plus 1 bulan lewat `_plan_after`. Jangan menjalankan ulang SQL 013 sesudah 168.
 - `/lengkapi?next=` sekarang diterima. Pembeli event tidak ditanya izin notifikasi selama 30 menit (`eclub_push_skip`).
-- Link Zoom, harga, kursi, dan rekaman diubah di Admin > Jadwal > Ubah acara. Next SQL = 169.
+- Link Zoom, harga, kursi, dan rekaman diubah di Admin > Jadwal > Ubah acara. Next SQL = 170.

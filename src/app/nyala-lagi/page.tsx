@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Check, ChevronDown, Flame, MessageCircle, Moon, X } from "lucide-react";
 import { Countdown } from "@/components/countdown";
-import { Phone } from "@/components/landing/fitur-ui";
 import { Logo } from "@/components/logo";
 import { offerNow } from "@/lib/event-offer";
 import { getEventOffer } from "@/lib/event-offer-server";
@@ -14,31 +13,40 @@ import { Dawn, Lanterns, NightRoom } from "./art";
 /** Isinya sama untuk semua orang, jadi cukup digambar ulang tiap menit (harga dan sisa kursi). */
 export const revalidate = 60;
 
-const DESC = "Workshop online 2,5 jam bersama Bryan Erfanda Putra. Pilih satu mimpi, ketahui posisi Anda sekarang, dan pulang membawa rencana 90 hari.";
+const DESC = "Pelatihan pengembangan diri online 2,5 jam bersama Bryan Erfanda Putra, untuk Anda yang merasa stuck dan pusing harus mulai dari mana. Berisi fakta, data, dan cara nyala lagi.";
 export const metadata: Metadata = {
-  title: "Nyala Lagi · Susun peta hidup dan rencana 90 hari",
+  title: "Nyala Lagi · Dari stuck dan pusing, jadi tahu mulai dari mana",
   description: DESC,
   alternates: { canonical: "/nyala-lagi" },
-  openGraph: { title: "Capek tiap hari. Tapi hidup kok di situ-situ saja?", description: DESC, url: "/nyala-lagi", images: [{ url: "/acara/nyala-lagi-bagikan.jpg", width: 1200, height: 630 }] },
+  openGraph: { title: "Usaha sudah bertahun-tahun. Kok rasanya begini-begini saja?", description: DESC, url: "/nyala-lagi", images: [{ url: "/acara/nyala-lagi-bagikan.jpg", width: 1200, height: 630 }] },
 };
 
 /** Isi kepala calon peserta. Ini contoh suasana hati, bukan testimoni: jangan diberi nama orang. */
 const PIKIRAN = [
-  { t: "Sebenarnya aku ini mau ke mana?", c: "text-3xl font-bold leading-tight text-white sm:text-5xl" },
-  { t: "Gaji baru masuk, kok sudah habis lagi.", c: "text-lg text-white/75 sm:text-xl" },
-  { t: "Teman seumuran sudah ke mana-mana. Aku masih di sini.", c: "text-xl font-semibold text-gold sm:text-2xl" },
-  { t: "Usahaku jalan, tapi aku sudah tidak senang menjalaninya.", c: "text-lg text-white/75 sm:text-xl" },
-  { t: "Dulu aku punya mimpi. Sekarang ditanya saja aku diam.", c: "text-2xl font-bold leading-snug text-white sm:text-3xl" },
+  { t: "Usahanya jalan. Akunya yang capek.", c: "text-3xl font-bold leading-tight text-white sm:text-5xl" },
+  { t: "Ikut kelas sudah, beli buku sudah. Kok tetap sama?", c: "text-lg text-white/75 sm:text-xl" },
+  { t: "Dulu aku semangat sekali. Sekarang buka toko saja berat.", c: "text-xl font-semibold text-gold sm:text-2xl" },
+  { t: "Yang baru mulai malah sudah menyalip aku.", c: "text-lg text-white/75 sm:text-xl" },
 ];
 
-const SEBAB = [
-  { t: "Alasannya hilang", d: "Anda tahu apa yang harus dikerjakan, tetapi lupa untuk apa. Jadi semuanya terasa seperti beban." },
-  { t: "Mimpinya tidak punya angka", d: "“Ingin punya rumah” tidak pernah berubah jadi “sisihkan sekian setiap bulan”." },
-  { t: "Langkahnya tidak cocok", d: "Nasihatnya bagus, tetapi untuk orang yang posisinya berbeda dengan Anda." },
+const HARUS = ["Harus belajar AI", "Harus bikin konten tiap hari", "Harus pasang iklan", "Harus live jualan", "Harus buka marketplace", "Harus punya tim", "Harus rapikan keuangan", "Harus ikut tren"];
+
+/** Pembagian ini kerangka kami sendiri, bukan istilah medis. Sama dengan lembar kerja halaman 2. */
+const PADAM = [
+  { t: "Padam karena capek", d: "Anda kerja terus, tetapi jarang benar-benar istirahat. Libur pun kepala tetap di usaha.", o: "Yang perlu didahulukan: pulihkan tenaga, baru tambah target." },
+  { t: "Padam karena hilang arah", d: "Anda tahu apa yang harus dikerjakan, tetapi sudah lupa untuk apa.", o: "Yang perlu didahulukan: temukan lagi alasannya." },
+  { t: "Padam karena kebanyakan", d: "Semua terasa harus dikerjakan. Akhirnya banyak yang dimulai, sedikit yang selesai.", o: "Yang perlu didahulukan: memilih satu, menunda sisanya." },
+];
+
+/** Setiap angka sudah dibuka di sumbernya (1 Jan 2027). Jangan mengubah angka tanpa membuka sumbernya lagi. */
+const DATA = [
+  { n: "45,75%", d: "pelaku UMKM yang disurvei tidak punya rencana membesarkan usahanya dalam lima tahun ke depan.", s: "Survei Apindo 2023, 1.083 UMKM Indonesia", u: "https://infobanknews.com/apindo-51-persen-umkm-sulit-akses-modal-45-persen-tak-berencana-ekspansi/" },
+  { n: "53%", d: "pemilik usaha kecil merasa terkuras atau burnout karena tekanan keuangan dalam setahun terakhir.", s: "Survei Bluevine 2026, 781 pemilik usaha di Amerika Serikat", u: "https://www.bluevine.com/blog/small-business-burnout-report" },
+  { n: "76% dan 14%", d: "Tiga dari empat usaha kecil sudah memakai AI. Yang benar-benar menyatu dengan pekerjaannya hanya 14%.", s: "Survei Goldman Sachs 2026, 1.256 usaha kecil di Amerika Serikat", u: "https://www.goldmansachs.com/community-impact/10000-small-businesses-voices/insights/ai-presents-a-major-opportunity-for-small-businesses" },
 ];
 
 const TANGGA = [
-  { n: "Spark", q: "“Aku sudah tidak semangat.”", d: "Temukan lagi alasan Anda bertumbuh", h: "lg:min-h-[13rem]" },
+  { n: "Spark", q: "“Aku sudah tidak semangat.”", d: "Nyalakan lagi alasan Anda bertumbuh", h: "lg:min-h-[13rem]" },
   { n: "Survive", q: "“Penghasilanku belum pasti.”", d: "Kenali kekuatan, punya penghasilan aktif", h: "lg:min-h-[16rem]" },
   { n: "Sustain", q: "“Uangnya ada, tapi berantakan.”", d: "Rapikan uang dan kebiasaan", h: "lg:min-h-[19rem]" },
   { n: "Scale Up", q: "“Sudah rapi, tapi mentok.”", d: "Tambah lebih dari satu sumber penghasilan", h: "lg:min-h-[22rem]" },
@@ -46,25 +54,25 @@ const TANGGA = [
 ];
 
 const ACARA = [
-  { m: "10 menit", t: "Pembuka", d: "Kenapa banyak pelatihan selesai, tetapi hidup tidak berubah." },
-  { m: "25 menit", t: "Spark: nyalakan lagi alasannya", d: "Menulis arti sukses versi Anda sendiri, lalu memilih satu mimpi terpenting." },
-  { m: "15 menit", t: "Cek posisi Anda", d: "Menjawab 10 pertanyaan dan melihat fase Anda di peta SEF." },
-  { m: "20 menit", t: "Survive: kekuatan dan penghasilan", d: "Menulis tiga kekuatan dan satu peluang penghasilan yang paling dekat." },
-  { m: "20 menit", t: "Sustain: hitung harga mimpinya", d: "Mengubah mimpi menjadi angka per bulan yang masuk akal." },
-  { m: "10 menit", t: "Scale Up dan Spread Up", d: "Menulis satu kalimat arah untuk 3 sampai 5 tahun ke depan." },
-  { m: "25 menit", t: "Susun rencana 90 hari", d: "Memilih tiga langkah dan dua kebiasaan, langsung diisi bersama." },
-  { m: "25 menit", t: "Langkah lanjutan dan tanya jawab", d: "Pilihan pendampingan setelah acara, lalu pertanyaan Anda dijawab langsung." },
+  { m: 10, t: "Seberapa nyala Anda hari ini?", d: "Memberi nilai 1 sampai 10 dengan jujur. Nilai ini jadi titik mulai Anda." },
+  { m: 25, t: "Kenapa orang yang dulu semangat bisa padam", d: "Fakta dan datanya, lalu Anda mengenali jenis padam yang sedang Anda alami." },
+  { m: 25, t: "Kenapa makin banyak belajar, makin pusing", d: "AI, iklan, konten, digital marketing. Anda memilah mana yang dikerjakan, ditunda, dan dibuang." },
+  { m: 30, t: "Cara orang nyala lagi, menurut riset", d: "Empat cara yang sudah diteliti, dan cara memakainya di hari yang sibuk." },
+  { m: 20, t: "Mulai dari mana?", d: "Melihat posisi Anda di Peta SEF, lalu memilih satu fokus saja." },
+  { m: 20, t: "Susun rencana 90 hari", d: "Satu fokus, tiga langkah, dua kebiasaan. Langsung diisi bersama." },
+  { m: 5, t: "Alat bantu dan pendampingan", d: "Pilihan untuk yang ingin dibantu menjalankan rencananya." },
+  { m: 15, t: "Tanya jawab", d: "Pertanyaan Anda dijawab langsung." },
 ];
 
 const UNTUK = [
-  "Karyawan yang bekerja keras, tetapi tidak yakin sedang menuju ke mana",
-  "Pemilik usaha yang jalan di tempat dan mulai kehilangan semangat",
-  "Ibu rumah tangga yang ingin punya mimpi dan penghasilan sendiri",
-  "Mahasiswa atau lulusan baru yang bingung memilih jalan",
+  "Pemilik usaha yang sudah bertahun-tahun jalan, tetapi merasa begini-begini saja",
+  "Anda yang pusing karena terlalu banyak hal baru yang katanya harus dikerjakan",
+  "Anda yang dulu semangat, lalu turun, dan ingin nyala lagi",
+  "Karyawan atau profesional yang merasa jalan di tempat dan ingin menata arah",
 ];
 const BUKAN = [
   "Anda mencari cara cepat kaya",
-  "Anda hanya ingin menonton tanpa ikut mengisi",
+  "Anda mencari kelas teknis iklan atau AI. Di sini kita memilih mana yang perlu dulu",
   "Anda sedang butuh bantuan psikolog. Acara ini bukan terapi",
 ];
 
@@ -100,11 +108,12 @@ export default async function NyalaLagiPage() {
     );
 
   const faq = [
-    { q: "Saya sudah sering ikut webinar, tetapi tidak berubah. Apa bedanya?", a: "Di sini Anda tidak pulang membawa catatan orang lain. Setiap bagian ada yang Anda isi sendiri, lalu rencananya disimpan di HP untuk dibuka besok pagi." },
-    { q: "Saya belum punya usaha. Cocok?", a: "Cocok. SEF memetakan orangnya, bukan hanya bisnisnya. Karyawan, mahasiswa, dan ibu rumah tangga mengisi lembar yang sama dan mendapat langkah yang berbeda." },
-    { q: "Apakah ini acara motivasi?", a: "Bukan. Sebagian besar waktunya dipakai untuk mengisi. Karena itu siapkan HP, alat tulis, dan tempat yang tenang." },
+    { q: "Saya sudah sering ikut pelatihan, tetapi tidak berubah. Apa bedanya?", a: "Banyak pelatihan menambah daftar yang harus dikerjakan. Di sini daftarnya justru dikurangi. Anda pulang dengan satu fokus dan langkah pertama untuk besok pagi." },
+    { q: "Apakah ini acara motivasi?", a: "Isinya bukan hanya kata-kata semangat. Sekitar 80% waktunya dipakai untuk fakta, data, cara yang sudah diteliti, dan latihan mengisi untuk diri Anda sendiri." },
+    { q: "Apakah diajari AI dan digital marketing?", a: "Tidak secara teknis. Anda dibantu memutuskan apakah Anda perlu itu sekarang, nanti, atau tidak sama sekali. Setelah itu belajarnya jadi lebih tenang." },
+    { q: "Saya belum punya usaha. Cocok?", a: "Cocok. Yang dibahas adalah orangnya, bukan hanya bisnisnya. Contohnya memang banyak dari dunia usaha, tetapi lembar kerjanya bisa diisi karyawan, mahasiswa, dan ibu rumah tangga." },
     { q: "Kalau tidak bisa hadir langsung?", a: "Rekamannya bisa ditonton di akun EClub Anda sampai 120 hari setelah acara, dan lembar kerjanya tetap Anda terima." },
-    { q: "Apakah harus berlangganan EClub?", a: "Tidak. Semua latihan di acara ini bisa dikerjakan dengan akun EClub gratis. Paket Didampingi sudah termasuk EClub Plus 1 bulan dan tidak diperpanjang otomatis." },
+    { q: "Apakah ini jualan aplikasi?", a: "Tidak. Aplikasi EClub hanya alat kecil untuk menyimpan rencana Anda, dan dibahas paling lama lima menit. Akun gratis sudah cukup. Paket Didampingi sudah termasuk EClub Plus 1 bulan dan tidak diperpanjang otomatis." },
     { q: "Bagaimana cara membayarnya?", a: "Buat akun EClub gratis, pilih paket, lalu bayar dari halaman pesanan. Setelah lunas, link Zoom ada di menu Event di akun Anda." },
     { q: "Bisa minta uang kembali?", a: "Bila EClub membatalkan acara, Anda bisa memilih jadwal ulang atau uang kembali penuh. Bila Anda yang berhalangan, kabari kami paling lambat 24 jam sebelumnya untuk dijadwalkan ulang." },
   ];
@@ -121,12 +130,12 @@ export default async function NyalaLagiPage() {
           <div className="grid items-end gap-6 pt-4 lg:grid-cols-[1.15fr_0.85fr] lg:pt-8">
             <div className="lg:pb-20">
               <p className="flex items-center gap-2 text-xl font-bold text-gold"><Flame className="h-6 w-6 fill-gold" /> Nyala Lagi</p>
-              <h1 className="mt-4 text-[2.9rem] leading-[1.02] font-extrabold tracking-tight sm:text-7xl lg:text-[4.9rem]">
-                Capek tiap hari.
-                <span className="mt-3 block text-[1.9rem] leading-[1.12] font-bold text-gold sm:text-5xl lg:text-[3.1rem]">Tapi hidup kok di <span className="whitespace-nowrap">situ-situ</span> saja?</span>
+              <h1 className="mt-4 text-[2.5rem] leading-[1.05] font-extrabold tracking-tight text-balance sm:text-7xl lg:text-[4.5rem]">
+                Usaha sudah <span className="whitespace-nowrap">bertahun-tahun.</span>
+                <span className="mt-3 block text-[1.9rem] leading-[1.12] font-bold text-gold sm:text-5xl lg:text-[3rem]">Kok rasanya <span className="whitespace-nowrap">begini-begini</span> saja?</span>
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/90 lg:text-xl">
-                Luangkan satu pagi. Dalam 2,5 jam, Anda dibimbing menemukan lagi arah hidup dan pulang membawa <b className="text-white">rencana 90 hari yang sudah jadi</b>. Bersama Bryan Erfanda Putra, pencetus metode SEF.
+                Makin ke sini malah makin pusing. Harus AI, harus iklan, harus digital marketing. <b className="text-white">Mulai dari mana?</b> Dalam 2,5 jam, kita bongkar kenapa semangat bisa padam, dan cara menyalakannya lagi berdasarkan fakta dan data.
               </p>
               {day && <p className="mt-6 text-lg leading-snug font-bold">{day}<span className="block text-base font-normal text-white/80">{hours}, lewat Zoom</span></p>}
               <div className="mt-7 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
@@ -157,41 +166,99 @@ export default async function NyalaLagiPage() {
             </div>
             <NightRoom className="mx-auto w-full max-w-md lg:max-w-none" />
           </div>
-          <p className="mx-auto mt-10 max-w-6xl px-5 text-lg leading-relaxed text-white/80 lg:px-10 lg:text-center lg:text-xl">Kalau satu saja pernah lewat di kepala Anda, <b className="text-white">halaman ini untuk Anda.</b></p>
+          <div className="mx-auto mt-14 max-w-5xl px-5 lg:mt-20 lg:px-10 lg:text-center">
+            <p className="text-lg text-white/75 lg:text-xl">Belum lagi daftar ini, yang makin hari makin panjang:</p>
+            <ul className="mt-5 flex flex-wrap gap-2.5 lg:justify-center lg:gap-3">
+              {HARUS.map((x) => <li key={x} className="rounded-full border border-white/25 px-4 py-2 text-[15px] text-white/85 lg:text-lg">{x}</li>)}
+            </ul>
+            <p className="mt-10 text-[2.5rem] leading-[1.08] font-extrabold tracking-tight text-balance text-gold sm:text-6xl">“Aku harus mulai dari mana?”</p>
+            <p className="mt-5 text-lg leading-relaxed text-white/80 lg:text-xl">Kalau pertanyaan ini sering lewat di kepala Anda, <b className="text-white">halaman ini untuk Anda.</b></p>
+          </div>
         </section>
 
-        {/* 3. Sebabnya */}
+        {/* 3. Jenis padam */}
         <section className="mx-auto max-w-6xl px-5 py-16 lg:px-10 lg:py-28">
           <h2 className="text-[2.6rem] leading-[1.05] font-extrabold tracking-tight text-heading sm:text-7xl">
             Anda bukan malas.
-            <span className="block text-brand">Anda kehilangan nyalanya.</span>
+            <span className="block text-brand">Anda sedang padam.</span>
           </h2>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed lg:text-xl">Orang malas tidak akan secapek ini. Anda sudah coba buku, video motivasi, dan target tahun baru. Semangat dua minggu, lalu hilang lagi. Biasanya karena tiga hal ini.</p>
-          <ol className="mt-12 grid gap-9 lg:grid-cols-3 lg:gap-12">
-            {SEBAB.map((x, i) => (
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed lg:text-xl">Orang malas tidak akan bertahan sejauh ini. Padamnya pun tidak sama pada setiap orang, jadi cara menyalakannya juga berbeda. Anda yang mana?</p>
+          <ol className="mt-12 grid gap-10 lg:grid-cols-3 lg:gap-12">
+            {PADAM.map((x, i) => (
               <li key={x.t} className="grid grid-cols-[3.2rem_1fr] lg:block">
                 <span className="text-6xl leading-none font-extrabold text-gold lg:text-8xl">{i + 1}</span>
                 <span>
                   <b className="block text-2xl leading-tight text-heading lg:mt-4">{x.t}</b>
                   <span className="mt-2 block text-[17px] leading-relaxed text-muted">{x.d}</span>
+                  <span className="mt-3 block text-[17px] leading-relaxed font-semibold text-brand">{x.o}</span>
                 </span>
               </li>
             ))}
           </ol>
-          <p className="mt-12 max-w-3xl text-2xl leading-snug font-bold text-balance text-heading sm:text-3xl">Motivasi membantu Anda memulai. Yang membuat Anda bertahan adalah arah dan langkah yang jelas.</p>
+          <p className="mt-12 max-w-3xl text-2xl leading-snug font-bold text-balance text-heading sm:text-3xl">Orang yang kebanyakan beban tidak butuh ilmu tambahan. Ia butuh tahu mana yang boleh dilepas.</p>
         </section>
 
-        {/* 4. Hasil: lembar yang benar-benar dibawa pulang */}
+        {/* 4. Fakta dan data */}
+        <section className="bg-white py-16 lg:py-28">
+          <div className="mx-auto max-w-6xl px-5 lg:px-10">
+            <h2 className={`${H2} max-w-3xl text-heading`}>Ini bukan perasaan Anda saja. Ada datanya.</h2>
+            <ul className="mt-10 divide-y divide-line border-y border-line">
+              {DATA.map((x) => (
+                <li key={x.n} className="grid gap-2 py-7 lg:grid-cols-[24rem_1fr] lg:items-center lg:gap-10 lg:py-9">
+                  <b className="text-5xl leading-none font-extrabold tracking-tight whitespace-nowrap text-brand sm:text-6xl">{x.n}</b>
+                  <span>
+                    <span className="block text-lg leading-relaxed text-heading lg:text-xl">{x.d}</span>
+                    <a href={x.u} target="_blank" rel="noopener" className="mt-1.5 inline-block text-sm text-muted underline underline-offset-4">{x.s}</a>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-16 grid items-center gap-10 lg:mt-24 lg:grid-cols-2 lg:gap-16">
+              <div>
+                <h3 className="text-[1.9rem] leading-[1.15] font-bold tracking-tight text-balance text-heading sm:text-4xl">Lalu apa yang terbukti membantu? Melatih orangnya dulu.</h3>
+                <p className="mt-5 text-lg leading-relaxed">Peneliti membandingkan dua pelatihan pada 1.500 usaha kecil di Togo, Afrika, dan memantaunya lebih dari dua tahun. Yang satu mengajarkan ilmu bisnis. Yang satu melatih cara berpikir dan inisiatif pemiliknya.</p>
+              </div>
+              <figure className="rounded-3xl bg-gold-soft p-6 sm:p-9">
+                <figcaption className="font-semibold text-heading">Kenaikan laba setelah pelatihan</figcaption>
+                <p className="mt-6 flex items-baseline justify-between gap-4 text-heading"><span>Melatih orangnya</span><b className="text-4xl font-extrabold text-brand">30%</b></p>
+                <div className="mt-2 h-7 rounded-md bg-brand" />
+                <p className="mt-6 flex items-baseline justify-between gap-4 text-heading"><span>Ilmu bisnis saja</span><b className="text-4xl font-extrabold">11%</b></p>
+                <div className="mt-2 h-7 w-[36.7%] rounded-md bg-gold" />
+                <p className="mt-5 text-sm leading-relaxed text-ink/75">Angka 11% belum cukup kuat untuk disebut pasti oleh penelitinya. <a href="https://blogs.worldbank.org/en/africacan/a-better-way-to-train-small-business-owners-using-psychology-to-teach-personal-initiative" target="_blank" rel="noopener" className="underline underline-offset-4">Sumber: Bank Dunia, 2017</a>. Hasil Anda bisa berbeda.</p>
+              </figure>
+            </div>
+            <p className="mt-14 text-3xl leading-tight font-extrabold text-balance text-brand sm:text-5xl lg:text-center">“Entrepreneurnya dulu, bisnis hanya kendaraan.”</p>
+          </div>
+        </section>
+
+        {/* 5. Materi */}
+        <section className="mx-auto max-w-4xl px-5 py-16 lg:py-28">
+          <h2 className={`${H2} text-heading`}>Yang kita bahas dalam 2,5 jam</h2>
+          <p className="mt-5 text-lg leading-relaxed text-muted">Sekitar 80% waktunya untuk fakta, data, dan cara nyala lagi yang langsung Anda coba.</p>
+          <ol className="mt-10 divide-y divide-line border-y border-line">
+            {ACARA.map((x) => (
+              <li key={x.t} className={`grid grid-cols-[4.2rem_1fr] gap-4 sm:grid-cols-[7rem_1fr] sm:gap-8 ${x.m >= 20 ? "py-6" : "py-4"}`}>
+                <span className={`leading-none ${x.m >= 20 ? "text-brand" : "text-muted"}`}><b className={`block font-extrabold ${x.m >= 20 ? "text-4xl sm:text-5xl" : "text-2xl sm:text-3xl"}`}>{x.m}</b><span className="text-sm font-semibold">menit</span></span>
+                <span>
+                  <b className={`block leading-snug text-heading ${x.m >= 20 ? "text-xl sm:text-2xl" : "text-lg"}`}>{x.t}</b>
+                  <span className="mt-1 block leading-relaxed text-muted">{x.d}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+          {open && <p className="mt-10"><Cta label="Saya mau ikut" className="btn-primary" /></p>}
+        </section>
+
+        {/* 6. Hasil: lembar yang benar-benar dibawa pulang */}
         <section className="overflow-hidden bg-gold-soft py-16 lg:py-28">
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 lg:px-10">
             <div>
-              <h2 className={`${H2} text-heading`}>Datang dengan bingung. Pulang dengan kertas ini.</h2>
-              <p className="mt-5 text-lg leading-relaxed">Bukan catatan yang dilupakan. Ini rencana hidup Anda sendiri, Anda isi saat acara.</p>
+              <h2 className={`${H2} text-heading`}>Datang dengan pusing. Pulang dengan satu fokus.</h2>
               <ul className="mt-8 space-y-6">
                 {[
-                  ["Satu mimpi yang ada harganya", "Anda tahu persis berapa yang perlu disisihkan setiap bulan."],
-                  ["Posisi Anda sekarang", "Anda tahu apa yang harus didahulukan, dan apa yang boleh ditunda."],
-                  ["Rencana 90 hari", "Tiga langkah dan dua kebiasaan. Langkah pertamanya bisa dimulai besok pagi."],
+                  ["Tahu kenapa Anda padam", "Dan apa yang perlu didahulukan untuk menyalakannya."],
+                  ["Daftar “harus” yang jauh lebih pendek", "Mana yang dikerjakan, mana yang ditunda, mana yang boleh dibuang tanpa rasa bersalah."],
+                  ["Rencana 90 hari", "Satu fokus, tiga langkah, dua kebiasaan. Langkah pertamanya bisa dimulai besok pagi."],
                 ].map(([t, d]) => (
                   <li key={t} className="flex gap-4">
                     <Check className="mt-1 h-6 w-6 shrink-0 text-success" strokeWidth={3} />
@@ -199,24 +266,24 @@ export default async function NyalaLagiPage() {
                   </li>
                 ))}
               </ul>
+              <p className="mt-8 border-t border-gold/50 pt-5 text-[15px] leading-relaxed text-ink/80">Rencananya bisa Anda simpan di aplikasi EClub supaya tidak hilang. Ini hanya alat bantu, dan akun gratis sudah cukup.</p>
             </div>
             <figure>
               <div className="relative mx-auto aspect-[1/1.08] w-full max-w-[540px]">
-                <Image src="/acara/lembar-rencana.webp" alt="Contoh lembar rencana 90 hari yang sudah diisi" width={913} height={1291} sizes="(min-width: 1024px) 380px, 65vw" className="absolute top-0 right-0 w-[68%] rotate-[4deg] rounded-lg shadow-lift" />
-                <Image src="/acara/lembar-angka.webp" alt="Contoh lembar menghitung mimpi menjadi angka per bulan" width={913} height={1291} sizes="(min-width: 1024px) 380px, 65vw" className="absolute bottom-0 left-0 w-[68%] -rotate-[4deg] rounded-lg shadow-lift" />
+                <Image src="/acara/lembar-fokus.webp" alt="Contoh lembar memilah daftar harus menjadi dikerjakan, ditunda, dan dibuang" width={913} height={1291} sizes="(min-width: 1024px) 380px, 65vw" className="absolute top-0 right-0 w-[68%] rotate-[4deg] rounded-lg shadow-lift" />
+                <Image src="/acara/lembar-rencana.webp" alt="Contoh lembar rencana 90 hari yang sudah diisi" width={913} height={1291} sizes="(min-width: 1024px) 380px, 65vw" className="absolute bottom-0 left-0 w-[68%] -rotate-[4deg] rounded-lg shadow-lift" />
               </div>
-              <figcaption className="mt-5 text-center text-sm text-ink/70">Contoh isian. Lembar Anda berisi mimpi Anda sendiri.</figcaption>
+              <figcaption className="mt-5 text-center text-sm text-ink/70">Contoh isian. Lembar Anda berisi jawaban Anda sendiri.</figcaption>
             </figure>
           </div>
-          {open && <p className="mt-12 px-5 text-center"><Cta label="Saya mau rencana seperti ini" className="btn-primary" /></p>}
         </section>
 
-        {/* 5. Peta SEF */}
+        {/* 7. Peta SEF */}
         <section className="bg-brand-deep py-16 text-white lg:py-28">
           <div className="mx-auto max-w-6xl px-5 lg:px-10">
             <div className="max-w-3xl">
-              <h2 className={H2}>Anda sedang di anak tangga yang mana?</h2>
-              <p className="mt-5 text-lg leading-relaxed text-white/85">Namanya Peta SEF, metode yang dirumuskan Bryan dari pengalamannya mendampingi wirausaha. Obat orang yang kehilangan semangat berbeda dengan obat orang yang uangnya berantakan. Karena itu posisi Anda dicek dulu, baru langkahnya dipilih.</p>
+              <h2 className={H2}>Mulai dari mana? Lihat dulu Anda di anak tangga yang mana</h2>
+              <p className="mt-5 text-lg leading-relaxed text-white/85">Namanya Peta SEF, metode yang dirumuskan Bryan dari pengalamannya mendampingi wirausaha. Nasihat untuk orang yang kehilangan semangat berbeda dengan nasihat untuk orang yang uangnya berantakan. Karena itu posisi Anda dilihat dulu, baru fokusnya dipilih.</p>
             </div>
             <ol className="mt-10 grid gap-2.5 lg:mt-4 lg:grid-cols-5 lg:items-end lg:gap-3">
               {TANGGA.map((x, i) => (
@@ -227,11 +294,10 @@ export default async function NyalaLagiPage() {
                 </li>
               ))}
             </ol>
-            <p className="mt-12 text-3xl leading-tight font-extrabold text-balance text-gold sm:text-5xl">“Entrepreneurnya dulu, bisnis hanya kendaraan.”</p>
           </div>
         </section>
 
-        {/* 6. Pembicara */}
+        {/* 8. Pembicara */}
         <section className="bg-white py-16 lg:py-28">
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 lg:grid-cols-[380px_1fr] lg:gap-20 lg:px-10">
             <div className="mx-auto w-full max-w-[300px] overflow-hidden rounded-3xl bg-gold px-4 pt-8 lg:max-w-none">
@@ -259,42 +325,6 @@ export default async function NyalaLagiPage() {
           </div>
         </section>
 
-        {/* 7. Susunan acara */}
-        <section className="mx-auto max-w-4xl px-5 py-16 lg:py-28">
-          <h2 className={`${H2} text-heading`}>2,5 jam yang Anda isi, bukan Anda tonton</h2>
-          <ol className="mt-10 divide-y divide-line border-y border-line">
-            {ACARA.map((x) => (
-              <li key={x.t} className="grid grid-cols-[4.2rem_1fr] gap-4 py-5 sm:grid-cols-[7rem_1fr] sm:gap-8">
-                <span className="leading-none text-brand"><b className="block text-4xl font-extrabold sm:text-5xl">{x.m.split(" ")[0]}</b><span className="text-sm font-semibold">menit</span></span>
-                <span>
-                  <b className="block text-xl leading-snug text-heading">{x.t}</b>
-                  <span className="mt-1 block leading-relaxed text-muted">{x.d}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        {/* 8. EClub sebagai alat lanjutan */}
-        <section className="overflow-hidden bg-white py-16 lg:py-28">
-          <div className="mx-auto max-w-6xl px-5 lg:px-10">
-            <div className="max-w-3xl">
-              <h2 className={`${H2} text-heading`}>Besok paginya, rencana Anda masih ada di HP</h2>
-              <p className="mt-5 text-lg leading-relaxed text-muted">Semua yang Anda isi disimpan di aplikasi EClub. Bangun tidur, buka HP, lihat apa yang perlu dikerjakan hari ini. Akun gratis sudah cukup.</p>
-            </div>
-            <div className="no-scrollbar -mx-5 mt-10 flex snap-x gap-5 overflow-x-auto px-5 pb-2 lg:mx-0 lg:justify-between lg:px-0">
-              {[
-                ["dream", "Mimpi Anda, dengan harga dan tanggalnya"],
-                ["journey", "Cek Posisi, untuk tahu fase Anda sekarang"],
-                ["today", "Hari ini: yang perlu dikerjakan, itu saja"],
-              ].map(([k, c]) => (
-                <div key={k} className="snap-center"><Phone src={k} cap={c} w="w-[230px] lg:w-[280px]" /></div>
-              ))}
-            </div>
-            <p className="mt-4 text-xs text-muted">Gambar layar memakai data contoh.</p>
-          </div>
-        </section>
-
         {/* 9. Kalau tidak ikut */}
         <section className="py-16 lg:py-28">
           <div className="mx-auto max-w-6xl px-5 lg:px-10">
@@ -303,7 +333,7 @@ export default async function NyalaLagiPage() {
               <div className="rounded-3xl bg-[#e4dfdc] p-6 text-[#564d4a] sm:p-9">
                 <h3 className="text-2xl font-extrabold sm:text-3xl">Halaman ini Anda tutup</h3>
                 <ol className="mt-7 space-y-6">
-                  {[["Besok", "Bangun, kerja, capek, tidur. Sama seperti hari ini."], ["Bulan depan", "Target tahun baru mulai tidak dibuka lagi."], [after(90) || "Tiga bulan lagi", "Pertanyaannya masih sama: “Sebenarnya aku mau ke mana?”"]].map(([a, b]) => (
+                  {[["Besok", "Buka usaha, capek, tutup, tidur. Sama seperti hari ini."], ["Bulan depan", "Ada tren baru lagi. Daftar “harus” Anda bertambah satu."], [after(90) || "Tiga bulan lagi", "Pertanyaannya masih sama: “Aku harus mulai dari mana?”"]].map(([a, b]) => (
                     <li key={a}><b className="block text-lg">{a}</b><span className="mt-0.5 block text-[17px] leading-relaxed">{b}</span></li>
                   ))}
                 </ol>
@@ -311,13 +341,13 @@ export default async function NyalaLagiPage() {
               <div className="rounded-3xl bg-brand p-6 text-white shadow-lift sm:p-9">
                 <h3 className="flex items-center gap-2 text-2xl font-extrabold text-gold sm:text-3xl"><Flame className="h-7 w-7 fill-gold" /> Anda ikut</h3>
                 <ol className="mt-7 space-y-6">
-                  {[[after(1) || "Besoknya", "Anda bangun dan sudah tahu satu langkah yang harus dikerjakan."], [after(30) || "Bulan pertama", "Waktunya mengecek langkah pertama dan uang yang mulai disisihkan."], [after(90) || "Tiga bulan lagi", "Anda Cek Posisi lagi dan melihat sendiri apa yang sudah berubah."]].map(([a, b]) => (
+                  {[[after(1) || "Besoknya", "Anda bangun dan sudah tahu satu langkah yang harus dikerjakan."], [after(30) || "Bulan pertama", "Waktunya mengecek langkah pertama. Yang lain memang sengaja ditunda."], [after(90) || "Tiga bulan lagi", "Anda memberi nilai nyala lagi, lalu membandingkannya dengan nilai hari ini."]].map(([a, b]) => (
                     <li key={a}><b className="block text-lg">{a}</b><span className="mt-0.5 block text-[17px] leading-relaxed text-white/85">{b}</span></li>
                   ))}
                 </ol>
               </div>
             </div>
-            <p className="mt-6 text-sm leading-relaxed text-muted">Hasil setiap orang berbeda. Kami menyiapkan arah dan alatnya, Anda yang melangkah.</p>
+            <p className="mt-6 text-sm leading-relaxed text-muted">Hasil setiap orang berbeda. Kami menyiapkan materi dan caranya, Anda yang melangkah.</p>
             {open && <p className="mt-8"><Cta label="Saya pilih ikut" className="btn-primary" /></p>}
           </div>
         </section>
@@ -354,11 +384,11 @@ export default async function NyalaLagiPage() {
               <div className="mx-auto mt-10 grid max-w-md gap-5 lg:max-w-none lg:grid-cols-2">
                 <div className="flex flex-col rounded-3xl bg-white p-6 shadow-soft sm:p-8">
                   <h3 className="text-xl font-bold text-heading">Mandiri</h3>
-                  <p className="mt-1 text-muted">Ikut acaranya, lalu jalankan sendiri.</p>
+                  <p className="mt-1 text-muted">Ikut pelatihannya, lalu jalankan sendiri.</p>
                   <p className="mt-5 text-5xl font-extrabold tracking-tight text-heading">{rupiah(o.price)}{o.early && <span className="mt-1 block text-lg font-semibold text-muted line-through sm:mt-0 sm:ml-3 sm:inline sm:text-xl">{rupiah(e.price)}</span>}</p>
                   {o.early ? <p className="mt-1 text-sm text-muted">Mulai {new Date(e.early_until!).toLocaleDateString("id-ID", { day: "numeric", month: "long", ...tz })} menjadi {rupiah(e.price)}</p> : null}
                   <ul className="mt-6 flex-1 space-y-3 text-[15px] leading-relaxed">
-                    {["Workshop langsung 2,5 jam", "Lembar kerja peta hidup dan rencana 90 hari", "Rekaman, bisa ditonton ulang sampai 120 hari", "E-sertifikat peserta"].map((x) => (
+                    {["Pelatihan langsung 2,5 jam lewat Zoom", "Lembar kerja 8 halaman, termasuk rencana 90 hari", "Rekaman, bisa ditonton ulang sampai 120 hari", "E-sertifikat peserta"].map((x) => (
                       <li key={x} className="flex gap-3"><Check className="mt-0.5 h-5 w-5 shrink-0 text-success" /> {x}</li>
                     ))}
                   </ul>
@@ -410,12 +440,12 @@ export default async function NyalaLagiPage() {
         <section className="relative overflow-hidden bg-[#8f2b24] text-white">
           <div className="relative z-10 mx-auto max-w-4xl px-5 pt-16 pb-[19rem] text-center lg:pt-24 lg:pb-[26rem]">
             <h2 className="text-[2.6rem] leading-[1.05] font-extrabold tracking-tight text-balance sm:text-7xl">Mulai lagi bukan berarti dari nol.</h2>
-            <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-white/90 lg:text-xl">Anda membawa semua pengalaman yang sudah dilewati. Kali ini, dengan arah.</p>
+            <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-white/90 lg:text-xl">Bertahun-tahun pengalaman Anda tidak hilang. Kali ini, Anda tahu harus mulai dari mana.</p>
             <div className="mt-8 flex flex-col items-center gap-5">
               <Cta />
               {open && <p className="text-sm text-white/85">{[day, rupiah(o.price) + (o.early ? ` sampai ${lastEarly}` : ""), seatText].filter(Boolean).join(" · ")}</p>}
               {wa && (
-                <a href={`https://wa.me/${wa}?text=${encodeURIComponent("Halo Admin EClub, saya mau tanya tentang workshop Nyala Lagi.")}`} target="_blank" rel="noopener" className="inline-flex items-center gap-2 font-semibold text-white">
+                <a href={`https://wa.me/${wa}?text=${encodeURIComponent("Halo Admin EClub, saya mau tanya tentang pelatihan Nyala Lagi.")}`} target="_blank" rel="noopener" className="inline-flex items-center gap-2 font-semibold text-white">
                   <MessageCircle className="h-4 w-4" /> Tanya dulu lewat WhatsApp
                 </a>
               )}

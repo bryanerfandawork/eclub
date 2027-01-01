@@ -134,8 +134,8 @@ $$;
 
 -- 6. Webinar Nyala Lagi. Harga, tanggal, kursi, dan link Zoom bisa diubah di Admin > Jadwal.
 insert into public.events (slug, title, description, speaker, starts_at, duration_min, price, plus_price, early_price, early_until, guided_price, guided_capacity, capacity)
-values ('nyala-lagi', 'Nyala Lagi: Susun Peta Hidup dan Rencana 90 Hari',
-  'Workshop online 2,5 jam dengan metode SEF. Anda memilih satu mimpi, mengetahui posisi Anda sekarang, lalu menyusun rencana 90 hari yang siap dijalankan.',
+values ('nyala-lagi', 'Nyala Lagi: Dari Stuck dan Pusing, Jadi Tahu Mulai dari Mana',
+  'Pelatihan pengembangan diri online 2,5 jam untuk Anda yang merasa stuck dan pusing harus mulai dari mana. Berisi fakta, data, dan cara nyala lagi, lalu Anda memilih satu fokus dan menyusun rencana 90 hari.',
   'Bryan Erfanda Putra', '2027-01-30 09:00+07', 150, 149000, 49000, 99000, '2027-01-21 00:00+07', 249000, 30, 100)
 on conflict (slug) do nothing;
 

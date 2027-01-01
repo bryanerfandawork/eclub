@@ -430,9 +430,9 @@ export const GUIDE: GuideArticle[] = [
   {
     id: "event-mentoring", section: "belajar", title: "Event, mentoring & komunitas", plan: "mix", href: "/komunitas",
     summary: "Ikut event, mentoring 1-on-1, dan ngobrol di komunitas sesuai fase Anda.",
-    steps: ["Event & Mentoring: pilih jadwal lalu daftar.", "Workshop Nyala Lagi: baca isinya di eclub.co.id/nyala-lagi, pilih paket, lalu bayar. Link Zoom, rekaman, dan e-sertifikat ada di halaman Event.", "Komunitas: buka Taman Tumbuh › Ruang diskusi member (di atas ajakan komisi) untuk melihat obrolan terbaru, lalu tekan Tulis cerita untuk berbagi cerita atau pertanyaan.", "Gabung grup WhatsApp komunitas dari halaman Komunitas."],
+    steps: ["Event & Mentoring: pilih jadwal lalu daftar.", "Pelatihan Nyala Lagi: baca isinya di eclub.co.id/nyala-lagi, pilih paket, lalu bayar. Link Zoom, rekaman, dan e-sertifikat ada di halaman Event.", "Komunitas: buka Taman Tumbuh › Ruang diskusi member (di atas ajakan komisi) untuk melihat obrolan terbaru, lalu tekan Tulis cerita untuk berbagi cerita atau pertanyaan.", "Gabung grup WhatsApp komunitas dari halaman Komunitas."],
     tip: "Plus & Pro AI mendapat harga khusus mentoring dan event.",
-    kw: "event webinar workshop nyala lagi life plan peta hidup rekaman sertifikat zoom mentoring coaching komunitas grup gathering",
+    kw: "event webinar workshop pelatihan pengembangan diri nyala lagi stuck pusing semangat life plan rekaman sertifikat zoom mentoring coaching komunitas grup gathering",
   },
   {
     id: "grup-wa", section: "belajar", title: `Grup WhatsApp ${SEBUTAN_MEMBER} & ${SEBUTAN_AFFILIATE}`, plan: "plus", href: "/komunitas",

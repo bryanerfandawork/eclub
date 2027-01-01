@@ -6,7 +6,7 @@ Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasa
 
 
 ## 0.87.0 - 2027-01-01
-- Halaman baru untuk workshop online Nyala Lagi: eclub.co.id/nyala-lagi. Pilih paket Mandiri atau Didampingi, lalu bayar.
+- Halaman baru untuk pelatihan pengembangan diri Nyala Lagi: eclub.co.id/nyala-lagi. Pilih paket Mandiri atau Didampingi, lalu bayar.
 - Paket Didampingi langsung mengaktifkan EClub Plus 1 bulan setelah pembayaran diterima. Masa aktif yang masih berjalan disambung.
 - Peserta event bisa mengambil sertifikat di halaman Event setelah acara selesai.
 - SQL 168_event_paket (pemilik aplikasi).

@@ -4,7 +4,7 @@ import { createAdminClient } from "./supabase/admin";
 import { isDemoMode } from "./supabase/config";
 
 const DEMO: EventOffer = {
-  id: "demo", title: "Nyala Lagi: Susun Peta Hidup dan Rencana 90 Hari", starts_at: "2027-01-30T02:00:00Z", duration_min: 150,
+  id: "demo", title: "Nyala Lagi: Dari Stuck dan Pusing, Jadi Tahu Mulai dari Mana", starts_at: "2027-01-30T02:00:00Z", duration_min: 150,
   price: 149000, plus_price: 49000, early_price: 99000, early_until: "2027-01-20T17:00:00Z", guided_price: 249000, guided_capacity: 30, capacity: 100, seats: 0, guided_seats: 0,
 };
 
