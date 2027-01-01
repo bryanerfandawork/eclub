@@ -351,19 +351,23 @@ export default async function NyalaLagiPage() {
               <p className="text-lg text-muted">Life and Entrepreneur Coach</p>
               <ul className="mt-6 space-y-3 border-t border-line pt-6 leading-relaxed">
                 {[
-                  "Melatih ribuan wirausaha se-Indonesia, dan mendampingi sejak 2017",
-                  "Mentor wirausaha di Entrepreneur Hub, KemenKopUKM (2024 sampai 2025)",
-                  "Tim pusat penyusun program Wirausaha Merdeka, Kemendikbud RI (2022 sampai 2024)",
+                  "Melatih ribuan wirausaha se-Indonesia",
+                  "Mentor wirausaha di Entrepreneur Hub, KemenKopUKM",
+                  "Tim pusat penyusun program Wirausaha Merdeka, Kemendikbud RI",
+                  "Penyusun silabus dan pelatih UMKM di lebih dari 15 kota, Kementerian Koperasi dan UKM",
+                  "Entrepreneur coach di program USAID Jadi Pengusaha Mandiri",
+                  "Fasilitator Google Gapura Digital",
                 ].map((x) => (
                   <li key={x} className="flex gap-3"><Check className="mt-0.5 h-5 w-5 shrink-0 text-success" /> {x}</li>
                 ))}
               </ul>
-              {/* Dari profil Bryan di Booklet Mitra EClub. Jangan menambah sertifikat tanpa datanya. */}
+              {/* Dari sertifikat dan CV yang dikirim Bryan, tanpa tahun (permintaannya). Mini-MBA bukan gelar MBA. Sertifikat BNSP tidak ditampilkan (permintaannya). */}
               <h3 className="mt-7 text-lg font-bold text-heading">Sertifikasi</h3>
               <dl className="mt-3 space-y-3 leading-relaxed">
                 {[
-                  ["BNSP", "Digital marketing, pemasaran produk, dan metodologi penelitian"],
-                  ["Marketing Institute Indonesia, 2026", "Manajemen bisnis, digital marketing, AI, dan Mini-MBA"],
+                  ["Marketing Institute Indonesia", "Digital Marketing Professional, Artificial Intelligence Professional, Business Management, dan program Mini-MBA General Management"],
+                  ["Coaching Indonesia", "Entrepreneur Coach"],
+                  ["Indonesian Hypnosis Centre", "Certified Hypnotherapy"],
                 ].map(([t, d]) => (
                   <div key={t} className="flex gap-3"><Award className="mt-0.5 h-5 w-5 shrink-0 text-brand" /><div><dt className="font-semibold text-heading">{t}</dt><dd>{d}</dd></div></div>
                 ))}

@@ -1081,7 +1081,7 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - Mentoring harian (v0.94.0, SQL 174): satu baris `mentoring_schedule` (jam, harga, harga perkenalan, link meeting). Slot dibuat oleh `_mentoring_fill()` setiap kali daftarnya dibuka, jadi tidak ada tugas terjadwal. `_slot_taken` memeriksa waktu yang bertumpuk di semua slot. Hari libur di `mentoring_off_days`.
 - Sesi yang sudah dimiliki ada di `mentoring_credits`: bonus Didampingi (`events.guided_mentoring`, berlaku dari hari acara sampai 30 hari sesudahnya), sesi yang dibatalkan admin, atau pembayaran yang terlambat (tanpa batas waktu). `book_mentoring` memakainya otomatis. Kartunya di Hari ini, Event, dan Mentoring. Pengingat lewat cron harian memakai `mentoring_credits_due()`.
 - Badge Hemat di Didampingi = harga Mandiri + semua bonus + mentoring, dikurangi harga Didampingi. Semuanya dari harga yang sedang berlaku, jangan menulis angkanya langsung.
-- Profil Bryan di halaman ini (keputusan 1 Jan 2027): Life and Entrepreneur Coach, tanpa Mien R. Uno Foundation. Sertifikasi dari Booklet Mitra.
+- Profil Bryan di halaman ini (keputusan 1 Jan 2027): Life and Entrepreneur Coach, tanpa Mien R. Uno Foundation, dan tanpa tahun. Sertifikasi dari berkas yang ia kirim. Sertifikat BNSP tidak ditampilkan (permintaannya).
 - Sesudah SQL 174 jangan menjalankan ulang SQL 013, 168, atau 170. Next SQL = 175.
 - Affiliate: komisi event lewat `affiliate_on_paid` (semua produk selain kredit AI). `/affiliate` menampilkan acara ber-halaman yang terdekat, `ShareEarn` mengarah ke `eventPage(slug)`.
 - Jangan menjalankan ulang SQL 013 atau 168 sesudah 170.
