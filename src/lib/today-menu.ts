@@ -24,6 +24,7 @@ const ALL: [icon: string, label: string, href: string, views: View[]][] = [
   ["🍅", "Pomodoro", "/fokus", ["full", "lite", "simple"]],
   ["🔔", "Pengingat", "/pengingat", ["full", "lite", "simple"]],
   ["✨", "Mimpi", "/goals", ["full", "lite"]],
+  ["☀️", "Panduan", "/panduan-hari", ["full", "lite", "simple"]],
   ["❤️", "My Life", "/my-life", ["full"]],
   ["🤲", "Ikhtiar", "/amalan", ["full", "lite", "simple"]],
   ["📖", "Al-Qur'an", "/amalan?tab=quran", ["full", "lite", "simple"]],

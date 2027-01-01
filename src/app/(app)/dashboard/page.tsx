@@ -40,6 +40,8 @@ import { getSefProgress, listCourses } from "@/lib/lms";
 import { AvatarStage } from "@/components/avatar/avatar-stage";
 import { FeedCelebrate } from "@/components/avatar/feed-celebrate";
 import { isDemoMode } from "@/lib/supabase/config";
+import { Part } from "@/components/part";
+import { StageCard } from "@/components/sef/stage-card";
 import { JourneyMap } from "@/components/avatar/journey-map";
 import { BirthOverlay } from "@/components/avatar/birth-overlay";
 import { GenderAsk } from "@/components/avatar/gender-ask";
@@ -201,6 +203,7 @@ export default async function DashboardPage() {
           )}
           <div className="mx-auto max-w-3xl">
             <div className="space-y-6">
+              <Part quiet><StageCard /></Part>
               {map}
 
               <AdventureTabs

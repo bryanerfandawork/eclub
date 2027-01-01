@@ -2,7 +2,9 @@ import "server-only";
 import { cache } from "react";
 import { getDailyRange, getDreams } from "./data";
 import { closerText, isMoment, mainDream, perDay, smallAmounts, type DreamFocus } from "./dream-daily";
+import { glowOf } from "./dream-scene";
 import { STEP_IDEAS } from "./dream-templates";
+import { getDreamDays, getDreamPhotos } from "./dream-visual-server";
 import { getPockets } from "./finance-server";
 import { todayJakarta } from "./format";
 import { getMe } from "./me";
@@ -44,7 +46,13 @@ export async function dreamOptions() {
 const isOpen = (a: DailyAction) => (a.status ? a.status === "open" : !a.done);
 
 export type DreamDay = {
-  dream: { id: string; title: string; emergency: boolean; target: number | null; saved: number };
+  dream: { id: string; title: string; category: string; scene: string | null; why: string | null; emergency: boolean; target: number | null; saved: number };
+  /** Versi foto sendiri. null = animasi. */
+  photo: number | null;
+  /** Seberapa jelas gambarnya, 0 sampai 100 (lib/dream-scene.ts). */
+  glow: number;
+  /** Berapa hari mimpi ini sudah digerakkan. */
+  days: number;
   /** Langkah yang sedang dijadwalkan. when: hari ini, tertinggal dari hari lalu, atau sudah dipindah ke besok. */
   step: { id: string; title: string; done: boolean; when: "today" | "late" | "tomorrow" } | null;
   /** Langkah yang bisa dipilih untuk hari ini, urut dari yang ditulis lebih dulu. */
@@ -68,7 +76,7 @@ export const getDreamDay = cache(async (): Promise<DreamDay | null> => {
   if (!d) return null;
   const today = todayJakarta();
   const tomorrow = todayJakarta(1);
-  const [{ focus, ready }, daily, pockets, rest] = await Promise.all([getDreamFocus(), getDailyRange(todayJakarta(-29), tomorrow), getPockets(), readDream(d.id, today)]);
+  const [{ focus, ready }, daily, pockets, rest, photos, days] = await Promise.all([getDreamFocus(), getDailyRange(todayJakarta(-29), tomorrow), getPockets(), readDream(d.id, today), getDreamPhotos(), getDreamDays(d.id)]);
   const mine = daily.filter((a) => a.dream_id === d.id && a.status !== "closed");
   const fromStep = mine.filter((a) => a.dream_action_id);
   const now = fromStep.find((a) => a.action_date === today && isOpen(a)) ?? fromStep.find((a) => a.action_date === today);
@@ -84,7 +92,10 @@ export const getDreamDay = cache(async (): Promise<DreamDay | null> => {
     .sort((a, b) => Number(earmarked(b) > 0) - Number(earmarked(a) > 0) || freeBalance(b) - freeBalance(a))[0];
   const titles = new Set(rest.steps.map((s) => s.title));
   return {
-    dream: { id: d.id, title: d.title, emergency: isEmergency(d), target: d.target_amount, saved: d.saved_amount },
+    dream: { id: d.id, title: d.title, category: d.category, scene: d.scene ?? null, why: d.why, emergency: isEmergency(d), target: d.target_amount, saved: d.saved_amount },
+    photo: photos.get(d.id) ?? null,
+    glow: glowOf(d.target_amount ? (d.saved_amount / d.target_amount) * 100 : null, rest.steps.length ? (rest.steps.filter((s) => s.done).length / rest.steps.length) * 100 : null, days),
+    days,
     step,
     next: rest.steps.filter((s) => !s.done).slice(0, 6).map((s) => ({ id: s.id, title: s.title })),
     ideas: (STEP_IDEAS[d.category] ?? STEP_IDEAS.Lainnya).filter((x) => !titles.has(x)),

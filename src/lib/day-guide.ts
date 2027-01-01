@@ -66,7 +66,14 @@ const real = (i: PlanItem) => !i.id.startsWith("src-");
 const isTeam = (i: PlanItem) => i.href.startsWith("/tim/") && !(i.tick?.t === "tugas" && !i.tick.opens);
 
 /** Yang bisa dipilih sebagai hal penting hari ini: rencana, tugas, dan poin yang belum selesai. */
-export const choices = (plan: FeedPlan) => [...plan.rencana.items.filter((i) => real(i) && !i.done), ...plan.rencana.late].map((i) => ({ id: i.id, title: i.title, note: i.note }));
+export type DayChoice = { id: string; title: string; note?: string; /** Langkah untuk mimpi utama. */ dream?: boolean; late?: boolean };
+export const choices = (plan: FeedPlan, step?: string | null): DayChoice[] =>
+  [...plan.rencana.items.filter((i) => real(i) && !i.done).map((i) => ({ i, late: false })), ...plan.rencana.late.map((i) => ({ i, late: true }))]
+    .map(({ i, late }) => ({ id: i.id, title: i.title, note: i.note, dream: i.id === step, late }))
+    .sort((a, b) => Number(b.dream) - Number(a.dream));
+
+/** Usulan AI hari ini (ai_notes, satu per hari). */
+export type DayAi = { pesan: string; penting: { id: string; alasan: string }[] };
 
 export function buildGuide(d: GuideInput): GuideItem[] {
   const out: GuideItem[] = [];

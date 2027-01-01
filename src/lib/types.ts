@@ -15,6 +15,8 @@ export type Dream = {
   target_date: string | null;
   status: "active" | "achieved" | "paused";
   created_at: string;
+  /** Animasi pilihan (SQL 179). Kosong = dipilihkan dari judul dan kategorinya. */
+  scene?: string | null;
 };
 
 export type DreamAction = {

@@ -1,6 +1,7 @@
 /**
- * Setup awal EClub = 3 langkah ringan (Ridha, 21 Des 2026: 5 langkah terasa seperti dicecar pertanyaan):
- * 1 Mimpi pertama (pakai contoh) -> 2 Cek Posisi (3 menit) -> 3 Kenali cara EClub bekerja.
+ * Setup awal EClub = 3 langkah ringan (Ridha, 21 Des 2026: 5 langkah terasa seperti dicecar pertanyaan).
+ * Urutannya sejak 1 Jan 2027 dimulai dari yang sudah akrab, lalu pelan-pelan ke ciri EClub:
+ * 1 Satu catatan uang -> 2 Benih mimpi ("Kalau uang sudah rapi, ingin dipakai untuk apa?") -> 3 Kenali posisi (Cek Posisi + cara EClub bekerja).
  * Setelah setup selesai & Teman Tumbuh lahir: "Mau mulai dari mana?" (/pilih-awal, Ridha 22 Des 2026).
  * Isian lain (nilai hidup, kondisi keuangan, potensi diri, rencana income, rutinitas) TIDAK menahan setup:
  * pindah ke LATER ("Lengkapi kapan saja"), disarankan satu per satu setelah setup selesai.
@@ -24,27 +25,30 @@ export type Step = { no: number; key: string; title: string; q: string; why: str
 export const STEPS: Step[] = [
   {
     no: 1,
-    key: "mimpi",
-    title: "Mimpi Pertama",
-    q: "Apa yang ingin Anda capai?",
-    why: "Pilih dari contoh atau tulis sendiri. Langkah kecilnya sudah kami siapkan, tinggal pakai. Angka dana boleh diisi nanti.",
-    items: [{ key: "dream", label: "Tulis 1 mimpi (pakai contoh)", href: "/goals/baru", min: 2 }],
+    key: "uang",
+    title: "Satu Catatan Uang",
+    q: "Uang Anda hari ini ke mana?",
+    why: "Cukup ketik seperti mengirim pesan, misalnya: beli bensin 30rb. Kurang dari satu menit.",
+    items: [{ key: "finance", label: "Catat 1 uang masuk atau keluar", href: "/keuangan", min: 1 }],
   },
   {
     no: 2,
-    key: "posisi",
-    title: "Cek Posisi",
-    q: "Di mana posisi Anda sekarang?",
-    why: "10 pertanyaan pilihan ganda, sekitar 3 menit. Hasilnya menentukan kelas dan saran yang cocok untuk Anda.",
-    items: [{ key: "placement", label: "Cek Posisi (3 menit)", href: "/posisi", min: 3 }],
+    key: "mimpi",
+    title: "Benih Mimpi",
+    q: "Kalau uang sudah rapi, ingin dipakai untuk apa?",
+    why: "Pilih dari contoh atau tulis sendiri. Langkah kecilnya sudah kami siapkan, dan gambarnya makin hidup setiap Anda melangkah.",
+    items: [{ key: "dream", label: "Pilih 1 mimpi (ada contohnya)", href: "/goals/baru", min: 2 }],
   },
   {
     no: 3,
-    key: "kenalan",
-    title: "Kenali EClub",
-    q: "Bagaimana semuanya terhubung?",
-    why: "Lihat sebentar cara fitur EClub saling terhubung dan apa manfaatnya untuk Anda. Setelah itu Teman Tumbuh Anda bangun.",
-    items: [{ key: "ritme", label: "Kenali cara EClub bekerja", href: "/kenalan", min: 2 }],
+    key: "posisi",
+    title: "Kenali Posisi",
+    q: "Anda sedang di tahap mana?",
+    why: "10 pertanyaan pilihan, lalu lihat sebentar cara EClub bekerja. Setelah itu Teman Tumbuh Anda bangun.",
+    items: [
+      { key: "placement", label: "Cek Posisi (3 menit)", href: "/posisi", min: 3 },
+      { key: "ritme", label: "Kenali cara EClub bekerja", href: "/kenalan", min: 1 },
+    ],
   },
 ];
 

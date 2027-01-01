@@ -3,7 +3,7 @@ import { cache } from "react";
 import { dayOf, getMyAgenda, timeRange } from "./agenda";
 import { timeOf } from "./agenda-shared";
 import { aiConfigured } from "./ai";
-import { MAX_PICKS, MOMENT_PART, START_MIN, buildGuide, choices, nextUp, partAt, placeEvents, validStarts, type GuideItem, type NextUp, type PartKey } from "./day-guide";
+import { MAX_PICKS, MOMENT_PART, START_MIN, buildGuide, choices, nextUp, partAt, placeEvents, validStarts, type DayAi, type DayChoice, type GuideItem, type NextUp, type PartKey } from "./day-guide";
 import { getDreamDay } from "./dream-daily-server";
 import { getMeals, getFeedPlan } from "./feed-plan-server";
 import { todayJakarta } from "./format";
@@ -43,7 +43,7 @@ export const getStarts = cache(async (): Promise<number[]> => {
   return validStarts(data?.starts) ? data.starts : START_MIN;
 });
 
-export type DayGuide = { list: GuideItem[]; next: NextUp[]; part: PartKey; now: number; starts: number[]; picks: string[]; choices: { id: string; title: string; note?: string }[]; ready: boolean; closed: boolean; dreamStep: string | null };
+export type DayGuide = { list: GuideItem[]; next: NextUp[]; part: PartKey; now: number; starts: number[]; picks: string[]; choices: DayChoice[]; ready: boolean; closed: boolean };
 
 /** Panduan hari ini dari daftar yang sudah ada. Semua sumbernya memakai cache yang sama dengan Hari ini dan Taman. */
 export const getDayGuide = cache(async (): Promise<DayGuide> => {
@@ -81,11 +81,9 @@ export const getDayGuide = cache(async (): Promise<DayGuide> => {
     }),
     starts,
   );
-  return { list, next: nextUp(list, now, starts), part: partAt(now, starts), now, starts, picks, choices: choices(plan), ready, closed: !!meals.close?.closed, dreamStep: dream?.step?.id ?? null };
+  return { list, next: nextUp(list, now, starts), part: partAt(now, starts), now, starts, picks, choices: choices(plan, dream?.step?.id), ready, closed: !!meals.close?.closed };
 });
 
-/** Usulan AI hari ini (ai_notes, satu per hari). */
-export type DayAi = { pesan: string; penting: { id: string; alasan: string }[] };
 export const DAY_AI_KIND = "panduan_hari";
 export async function getDayAi(): Promise<{ saved: DayAi | null; access: "on" | "locked" | "off" }> {
   if (isDemoMode || !aiConfigured()) return { saved: null, access: "off" };
@@ -101,8 +99,13 @@ export async function getBestHours(starts: number[]): Promise<{ part: PartKey; p
   const { data: me } = await db.auth.getClaims();
   const uid = me?.claims.sub;
   if (!uid) return null;
-  const { data } = await db.from("ws_time_logs").select("started_at, ended_at").eq("user_id", uid).not("ended_at", "is", null).gte("started_at", `${todayJakarta(-30)}T00:00:00+07:00`).limit(1000);
-  const rows = (data ?? []) as { started_at: string; ended_at: string }[];
+  const from = `${todayJakarta(-30)}T00:00:00+07:00`;
+  // Pomodoro untuk tugas sudah ikut di timer kerja, jadi yang ditambahkan hanya yang untuk rencana pribadi atau mimpi.
+  const [logs, pomo] = await Promise.all([
+    db.from("ws_time_logs").select("started_at, ended_at").eq("user_id", uid).not("ended_at", "is", null).gte("started_at", from).limit(1000),
+    db.from("pomodoros").select("started_at, ended_at").eq("user_id", uid).is("task_id", null).gte("started_at", from).limit(1000),
+  ]);
+  const rows = [...(logs.data ?? []), ...(pomo.data ?? [])] as { started_at: string; ended_at: string }[];
   if (rows.length < 5) return null;
   const sum = new Map<PartKey, number>();
   let all = 0;

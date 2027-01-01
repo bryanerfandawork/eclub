@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { CheckCircle2, Circle, Plus } from "lucide-react";
 import { startStep } from "@/app/actions/dream-daily";
@@ -15,28 +14,15 @@ import { MOMENTS, MOMENT_KEYS, type Moment } from "@/lib/dream-daily";
 import type { DreamDay } from "@/lib/dream-daily-server";
 
 /**
- * Mimpi utama di kartu Arah (Ridha, 1 Jan 2027): satu langkah kecil dan sedikit uang, langsung dari Hari ini.
+ * Satu langkah kecil dan sedikit uang untuk mimpi utama, di bawah gambarnya (dream-hero.tsx).
  * Tidak pernah menuntut: yang belum dijadwalkan hanya ajakan, jadi tidak menahan makanan Teman Tumbuh.
  */
 export function DreamToday({ d }: { d: DreamDay }) {
-  const pct = d.dream.target ? Math.min(100, Math.floor((d.dream.saved / d.dream.target) * 100)) : null;
   return (
-    <div className="pt-2 pb-3">
-      <Link href={`/goals/${d.dream.id}`} className="block">
-        <span className="flex items-baseline justify-between gap-3">
-          <b className="min-w-0 break-words text-heading">✨ {d.dream.title}</b>
-          {pct !== null && <span className="shrink-0 text-xs font-bold text-brand">{pct}%</span>}
-        </span>
-        {pct !== null && (
-          <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-paper">
-            <span className="block h-full rounded-full bg-gold" style={{ width: `${Math.max(pct, 3)}%` }} />
-          </span>
-        )}
-      </Link>
+    <>
       <Step key={d.step?.id ?? `n${d.next.length}`} d={d} />
       {d.amounts.length > 0 && <Save key={d.savedToday} d={d} />}
-      {d.closer && <p className="mt-2 text-sm font-semibold text-success">Hari ini Anda lebih dekat: {d.closer} 🎉</p>}
-    </div>
+    </>
   );
 }
 
@@ -46,6 +32,7 @@ function Step({ d }: { d: DreamDay }) {
   const [mode, setMode] = useState<"step" | "part" | "new">(d.next.length ? "step" : "new");
   const [text, setText] = useState("");
   const [moment, setMoment] = useState<Moment | "">(d.focus?.moment ?? "");
+  const [open, setOpen] = useState(false);
   const s = d.step;
   if (s?.when === "today")
     return (
@@ -76,6 +63,24 @@ function Step({ d }: { d: DreamDay }) {
   if (s) return <p className="mt-2 text-sm text-muted">Besok: {s.title}</p>;
 
   const next = d.next[at % Math.max(1, d.next.length)];
+  // Satu ketukan untuk yang sudah ada langkahnya. Mengganti, mengecilkan, atau memilih waktunya ada di balik "Ubah".
+  const quick = next?.title ?? d.ideas[0];
+  if (!open && quick)
+    return (
+      <form action={action} className="mt-2">
+        <input type="hidden" name="dream_id" value={d.dream.id} />
+        <input type="hidden" name="moment" value={moment} />
+        {next ? <input type="hidden" name="step_id" value={next.id} /> : <input type="hidden" name="title" value={quick} />}
+        <div className="flex items-center gap-3">
+          <span className="min-w-0 flex-1 text-sm">
+            <span className="block text-xs text-muted">Langkah kecil hari ini · <button type="button" data-no-busy onClick={() => setOpen(true)} className="-my-2 py-2 font-semibold text-brand">Ubah</button></span>
+            <b className="block break-words text-heading">{quick}</b>
+          </span>
+          <SubmitButton className="btn-primary shrink-0 px-4 py-2 text-sm" pendingText="…">Kerjakan</SubmitButton>
+        </div>
+        {state?.error && <p className="mt-1 text-xs text-danger" role="alert">{state.error}</p>}
+      </form>
+    );
   return (
     <form action={action} className="mt-2 space-y-2 text-sm">
       <input type="hidden" name="dream_id" value={d.dream.id} />

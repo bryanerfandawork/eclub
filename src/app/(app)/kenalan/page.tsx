@@ -47,7 +47,7 @@ export default async function KenalanPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Langkah 3 · Kenali EClub" title="Begini EClub bekerja" desc="Banyak fitur, tapi intinya satu putaran sederhana setiap hari. Semua saling terhubung, jadi Anda tidak perlu mengisi dua kali." />
+      <PageHeader eyebrow="Langkah 3 · Kenali posisi" title="Begini EClub bekerja" desc="Banyak fitur, tapi intinya satu putaran sederhana setiap hari. Semua saling terhubung, jadi Anda tidak perlu mengisi dua kali." />
 
       <section className="card p-5 lg:p-7">
         <h2 className="font-bold text-heading">Satu putaran, setiap hari</h2>

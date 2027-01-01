@@ -11,6 +11,8 @@ import { FormMessage } from "@/components/ui";
 import { DREAM_CATEGORIES } from "@/lib/types";
 import { monthsUntil, rupiah } from "@/lib/format";
 import { HELP } from "@/lib/income";
+import { DreamScene } from "@/components/dreams/scene";
+import { sceneOf } from "@/lib/dream-scene";
 import { dreamTemplates, FINDER, findDreams, STEP_IDEAS, type DreamTemplate } from "@/lib/dream-templates";
 
 const endOf = (t: DreamTemplate) => {
@@ -25,9 +27,9 @@ const endOf = (t: DreamTemplate) => {
  * 1. Pilih contoh mimpi (atau tulis sendiri).
  * 2. Formulir pendek yang sudah terisi: judul, alasan, 3 langkah kecil siap pakai. Dana & tanggal boleh nanti.
  */
-export function DreamForm({ faith, help = false }: { faith: string | null; /** Langsung buka 3 pertanyaan untuk yang belum tahu mimpinya. */ help?: boolean }) {
+export function DreamForm({ faith, help = false, pick }: { faith: string | null; /** Contoh yang sudah dipilih di Hari ini. */ pick?: string; /** Langsung buka 3 pertanyaan untuk yang belum tahu mimpinya. */ help?: boolean }) {
   const [state, action] = useActionState(createDream, undefined);
-  const [tpl, setTpl] = useState<DreamTemplate | "own" | null>(null);
+  const [tpl, setTpl] = useState<DreamTemplate | "own" | null>(() => dreamTemplates(faith).find((t) => t.key === pick) ?? null);
 
   const [finding, setFinding] = useState(help);
 
@@ -45,10 +47,10 @@ export function DreamForm({ faith, help = false }: { faith: string | null; /** L
         </button>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {dreamTemplates(faith).map((t) => (
-            <button key={t.key} type="button" onClick={() => setTpl(t)} className="card flex flex-col items-start gap-1.5 p-4 text-left transition hover:border-gold hover:shadow-soft">
-              <span className="text-2xl">{t.emoji}</span>
-              <span className="text-sm leading-snug font-semibold text-heading">{t.title}</span>
-              <span className="text-[11px] text-muted">{t.category}</span>
+            <button key={t.key} type="button" onClick={() => setTpl(t)} className="card flex flex-col overflow-hidden p-0 text-left transition hover:border-gold hover:shadow-soft">
+              <DreamScene scene={sceneOf(t)} glow={80} still className="block h-24 w-full" />
+              <span className="block px-3.5 pt-2.5 text-sm leading-snug font-semibold text-heading">{t.title}</span>
+              <span className="block px-3.5 pt-0.5 pb-3 text-[11px] text-muted">{t.category}</span>
             </button>
           ))}
           <button type="button" onClick={() => setTpl("own")} className="flex flex-col items-start gap-1.5 rounded-2xl border-2 border-dashed border-brand/30 bg-white p-4 text-left transition hover:border-brand">
@@ -112,6 +114,7 @@ function DreamFinder({ faith, onPick, onBack }: { faith: string | null; onPick: 
 
 function DreamDetailsForm({ t, action, state, back }: { t: DreamTemplate | null; action: (f: FormData) => void; state: Parameters<typeof FormMessage>[0]["state"]; back: () => void }) {
   const [category, setCategory] = useState<string>(t?.category ?? DREAM_CATEGORIES[0]);
+  const [title, setTitle] = useState(t?.title ?? "");
   const [steps, setSteps] = useState<string[]>(t?.steps ?? ["", "", ""]);
   const [target, setTarget] = useState(t?.amount ?? 0);
   const [saved, setSaved] = useState(0);
@@ -134,13 +137,18 @@ function DreamDetailsForm({ t, action, state, back }: { t: DreamTemplate | null;
         <button type="button" onClick={back} className="inline-flex items-center gap-1 text-xs font-semibold text-muted hover:text-brand">
           <ChevronLeft className="h-4 w-4" /> Pilih contoh lain
         </button>
-        <div>
-          <label className="label" htmlFor="title">Mimpi Anda</label>
-          <input id="title" name="title" className="input" defaultValue={t?.title ?? ""} placeholder="Contoh: Membuka usaha katering sehat" maxLength={120} required autoFocus={!t} />
-          {t && <p className="mt-1 text-xs text-muted">Boleh diubah supaya lebih pas, misal tambahkan nama atau tempat.</p>}
+        <div className="overflow-hidden rounded-2xl">
+          {/* Ikut berganti saat judulnya ditulis. Foto sendiri bisa dipasang setelah disimpan. */}
+          <DreamScene scene={sceneOf({ title, category })} glow={65} className="block h-40 w-full sm:h-52" />
         </div>
         <div>
-          <span className="label">Kategori</span>
+          <label className="label" htmlFor="title">Mimpi Anda</label>
+          <input id="title" name="title" className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Contoh: Membuka usaha katering sehat" maxLength={120} required autoFocus={!t} />
+          {t && <p className="mt-1 text-xs text-muted">Boleh diubah supaya lebih pas, misal tambahkan nama atau tempat.</p>}
+        </div>
+        {/* Dari contoh: kategorinya sudah pas, jadi cukup dilipat. */}
+        <details open={!t}>
+          <summary className="label cursor-pointer list-none [&::-webkit-details-marker]:hidden">Kategori{t && <span className="font-normal text-muted">: {category} · ubah</span>}</summary>
           <div className="flex flex-wrap gap-2">
             {DREAM_CATEGORIES.map((c) => (
               <label key={c} className="cursor-pointer">
@@ -149,7 +157,7 @@ function DreamDetailsForm({ t, action, state, back }: { t: DreamTemplate | null;
               </label>
             ))}
           </div>
-        </div>
+        </details>
         <div>
           <label className="label" htmlFor="why">
             Kenapa ini penting? <span className="font-normal text-muted">(boleh dilewati)</span>

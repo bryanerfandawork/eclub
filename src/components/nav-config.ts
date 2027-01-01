@@ -42,6 +42,8 @@ import {
   Calculator,
   BookHeart,
   MoonStar,
+  Sun,
+  Timer,
 } from "lucide-react";
 
 export type NavItem = {
@@ -71,6 +73,8 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
     section: "Utama",
     items: [
       { label: "Hari ini", href: "/today", icon: CalendarCheck2 },
+      { label: "Panduan Hari", href: "/panduan-hari", icon: Sun },
+      { label: "Pomodoro", href: "/fokus", icon: Timer },
       { label: "Pengingat", href: "/pengingat", icon: BellRing },
       { label: "Asisten Pro AI", href: "/asisten", icon: Sparkles, ai: true },
       { label: "Taman", href: "/dashboard", icon: Gamepad2 },
@@ -172,6 +176,7 @@ export const simpleSidebarNav: { section: string; items: NavItem[] }[] = [
     section: "Pekerjaan",
     items: [
       { label: "Hari ini", href: "/today", icon: CalendarCheck2 },
+      { label: "Panduan Hari", href: "/panduan-hari", icon: Sun },
       { label: "Tantangan & Kebiasaan", href: "/tantangan", icon: Target },
       { label: "Pengingat", href: "/pengingat", icon: BellRing },
       { label: "Taman", href: "/dashboard", icon: Gamepad2 },
@@ -228,6 +233,8 @@ export const liteSidebarNav: { section: string; items: LiteItem[] }[] = [
     section: "Menu",
     items: [
       { label: "Hari ini", href: "/today", icon: CalendarCheck2 },
+      { label: "Panduan Hari", href: "/panduan-hari", icon: Sun },
+      { label: "Pomodoro", href: "/fokus", icon: Timer },
       { label: "Pengingat", href: "/pengingat", icon: BellRing },
       { label: "Taman", href: "/dashboard", icon: Gamepad2 },
       { label: "Mimpi Saya", href: "/goals", icon: Gem },

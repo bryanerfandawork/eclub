@@ -281,5 +281,10 @@ button[data-busy]:not(:has(.animate-spin))::after {
 .sc-flag { transform-origin: 0 50%; animation: scflag 2.2s ease-in-out infinite; }
 .sc-walk { animation: scwalk 5s ease-in-out infinite; }
 .sc-sun { transition: transform 2.4s cubic-bezier(.3, .7, .2, 1); }
+.sc-live *, .sc-live stop { transition: fill 1.8s ease, opacity 1.8s ease, stop-color 1.8s ease; }
+.dream-photo { transition: filter 2s ease; }
+.dream-mist { transition: opacity 2s ease; }
+@keyframes dreamshine { from { transform: translateX(-120%) skewX(-18deg); } to { transform: translateX(320%) skewX(-18deg); } }
+.dream-shine::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 45%; pointer-events: none; background: linear-gradient(90deg, transparent, rgb(255 236 179 / .55), transparent); animation: dreamshine 1.8s ease-in-out .3s both; }
 .sc-still * { animation: none !important; }
-@media (prefers-reduced-motion: reduce) { [class*="sc-"] { animation: none !important; transition: none; } }
+@media (prefers-reduced-motion: reduce) { .dream-shine::after { display: none; } [class*="sc-"] { animation: none !important; transition: none; } }

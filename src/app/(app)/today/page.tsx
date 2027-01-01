@@ -13,7 +13,8 @@ import { getAccWaiting, getMyShift } from "@/lib/shift-server";
 import { getSub } from "@/lib/sub-server";
 import { getMyRunning } from "@/lib/worktime-server";
 import { Attention, Birthday, Challenges, Comeback, Dates, DayEnd, Face, Game, Money, Notices, Offers, Rewards, Routine, Services, Social, Streak, Tasks, Tools, getBase, getDayState, getStatusHabits, topReady } from "./sections";
-import { Week } from "./week";
+import { NowSection } from "@/components/day/now-section";
+import { DreamTop, Week } from "./week";
 
 export const metadata = { title: "Hari ini" };
 
@@ -23,7 +24,7 @@ export const metadata = { title: "Hari ini" };
  * (timer, shift, ACC kasir). Bagian baru: tulis di sections.tsx lalu pasang dengan <Part>. JANGAN menambah await di sini.
  *
  * Urutan (tata ulang 27 Des 2026, Ridha: jangan menumpuk), dari yang paling sering dipakai:
- * salam → 4 laporan harian → butuh perhatian (lipatan) → mimpi & arah (mimpi utama, fokus, target) → yang dikerjakan → rutinitas (satu kartu) → ikon menu → keuangan → satu ajakan.
+ * salam → mimpi utama → sekarang ngapain → 4 laporan harian → butuh perhatian (lipatan) → arah (tahap SEF, fokus, target) → yang dikerjakan → rutinitas (satu kartu) → ikon menu → keuangan → satu ajakan.
  * Fitur harian baru: tambah satu baris di kartu Rutinitas, JANGAN kartu baru.
  */
 export default async function TodayPage({ searchParams }: { searchParams: Promise<{ selesai?: string; trial?: string; /** Tantangan yang baru dibuat. */ tantangan?: string }> }) {
@@ -71,6 +72,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       <SubReminder sub={sub} />
 
       <Part quiet><Comeback /></Part>
+      <Part quiet wait={!simple && <Wait h="h-80" />}><DreamTop /></Part>
+      <Part quiet wait={<Wait h="h-40" />}><NowSection /></Part>
       {!simple && <StatusBox first={firstName} habits={habits} money={money} day={day} />}
       <Part quiet><Birthday /></Part>
       <Part><Notices /></Part>
@@ -79,7 +82,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       {/* Pengingat cerdas Pro AI: dibuat sekali sehari, dimuat belakangan supaya halaman tetap cepat. */}
       {aiConfigured() && (acc.tier === "pro" || admin) && !simple && <SmartNudge />}
 
-      <Part wait={!simple && <Wait h="h-48" />}><Week /></Part>
+      <Part wait={!simple && <Wait h="h-28" />}><Week /></Part>
       <Part wait={<Wait h="h-64" />}><Tasks /></Part>
       {!simple && <Part quiet><DayEnd /></Part>}
       <Part><Dates /></Part>

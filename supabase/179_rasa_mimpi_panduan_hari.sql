@@ -42,6 +42,48 @@ $$;
 revoke all on function public.dream_days(uuid) from public, anon;
 grant execute on function public.dream_days(uuid) to authenticated;
 
+-- Paling banyak 40 foto per orang, supaya penyimpanannya tetap ringan. Mengganti foto tidak menambah hitungan.
+create or replace function public.dream_photo_cap() returns trigger
+language plpgsql security invoker set search_path = '' as $$
+begin
+  if not exists (select 1 from public.dream_photos p where p.dream_id = new.dream_id)
+     and (select count(*) from public.dream_photos p where p.user_id = new.user_id) >= 40 then
+    raise exception 'FOTO_PENUH';
+  end if;
+  return new;
+end $$;
+drop trigger if exists dream_photo_cap on public.dream_photos;
+create trigger dream_photo_cap before insert on public.dream_photos for each row execute function public.dream_photo_cap();
+
+-- 2b. Bahan "Tahap saya" (SEF): dihitung dari catatan yang sudah ada, satu kali panggil. Hanya membaca milik sendiri.
+create or replace function public.sef_facts() returns jsonb
+language sql stable set search_path = '' as $$
+  with me as (select auth.uid() as id, (now() at time zone 'Asia/Jakarta')::date as today),
+  flow as (
+    -- Gaji diri dari usaha berbentuk pindah dana, tetapi bagi pemiliknya itu uang masuk. Sama dengan isFlow() dan isPay() di lib/finance.ts.
+    select case when t.kind = 'transfer' then 'in' else t.kind end as kind, t.category, t.amount, date_trunc('month', t.tx_date)::date as m
+    from public.fin_transactions t, me
+    where t.user_id = me.id and t.tx_date >= (date_trunc('month', me.today) - interval '5 months')::date
+      and ((t.kind in ('in', 'out') and t.wallet = 'personal' and t.book_id is null) or (t.kind = 'transfer' and t.category = 'gaji_diri'))
+      and t.category not in ('saldo_awal', 'penyesuaian', 'lewat', 'aset_beli', 'aset_jual', 'utang_masuk', 'utang_bayar', 'piutang_beri', 'piutang_terima', 'modal',
+        'pinjaman_masuk', 'bayar_pinjaman', 'talangan_ganti', 'modal_kembali', 'talangan', 'pinjam_usaha', 'talangan_kembali', 'titipan', 'titipan_setor')
+  ),
+  months as (select m, sum(amount) filter (where kind = 'in') as masuk, sum(amount) filter (where kind = 'out') as keluar from flow group by m)
+  select jsonb_build_object(
+    'income_months', (select count(*) from months where masuk > 0),
+    'months', (select count(*) from months),
+    'surplus', exists (select 1 from months where coalesce(masuk, 0) > coalesce(keluar, 0) and masuk > 0),
+    'surplus_months', (select count(*) from months where masuk > coalesce(keluar, 0)),
+    'giving', exists (select 1 from flow where kind = 'out' and category = 'sedekah'),
+    'dream_why', exists (select 1 from public.dreams d, me where d.user_id = me.id and length(trim(coalesce(d.why, ''))) > 0),
+    'achieved', exists (select 1 from public.dreams d, me where d.user_id = me.id and d.status = 'achieved'),
+    'emergency', exists (select 1 from public.dreams d, me where d.user_id = me.id and d.category = 'Dana darurat' and d.saved_amount > 0),
+    'dream_days', (select coalesce(max(public.dream_days(d.id)), 0) from public.dreams d, me where d.user_id = me.id)
+  );
+$$;
+revoke all on function public.sef_facts() from public, anon;
+grant execute on function public.sef_facts() to authenticated;
+
 -- 3. Hal penting hari ini.
 create table if not exists public.day_picks (
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
