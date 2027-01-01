@@ -20,6 +20,8 @@ export type EventOffer = {
   guided_price: number | null; guided_capacity: number | null; capacity: number | null;
   /** Bonus per paket (SQL 170). bonus_days = hari aktif yang diperlukan untuk bonus paket Mandiri. */
   bonus_solo: EventBonus | null; bonus_guided: EventBonus | null; bonus_days: number;
+  /** Didampingi mendapat 1 sesi mentoring 1-on-1 (SQL 174). */
+  guided_mentoring?: boolean;
   /** Kursi yang sudah lunas. */
   seats: number; guided_seats: number;
 };

@@ -5,6 +5,13 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.94.0 - 2027-01-01
+- Mentoring 1-on-1 terbuka setiap hari pukul 13.00, 14.00, 20.00, dan 21.00 WIB, selalu untuk 14 hari ke depan. Satu jam hanya untuk satu orang.
+- Harga mentoring Rp750.000, harga perkenalan Rp499.000 sampai 31 Januari 2027. Member Plus dan Pro AI Rp399.000.
+- Paket Didampingi Nyala Lagi sekarang berisi 1 sesi mentoring dengan Bryan, khusus 10 orang. Jadwalnya dipilih dari akun, paling lambat 30 hari sesudah pelatihan, dan ada pengingatnya.
+- Halaman Nyala Lagi menampilkan berapa yang dihemat di paket Didampingi, dihitung otomatis dari harga yang sedang berlaku.
+- Admin > Mentoring & Event: atur jam, harga, dan link meeting sekali saja. Tutup satu hari atau satu jam, atau minta peserta memilih jam lain. Butuh SQL 174.
+
 ## 0.93.0 - 2027-01-01
 - Nyala Lagi sekarang punya tujuh bahan bonus: 100 perintah AI, 50 balasan WhatsApp, 90 ide konten, kalkulator harga jual, lembar corong pemasaran, lembar kerja, dan kartu saku 10 ilmu.
 - Halaman baru Bahan siap pakai (menu Belajar): semua bahan itu bisa dibeli satuan dan diunduh kapan saja. Harganya sama untuk Gratis, Plus, dan Pro AI.

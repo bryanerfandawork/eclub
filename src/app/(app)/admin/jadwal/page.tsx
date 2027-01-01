@@ -1,16 +1,16 @@
-import { adminDeleteEvent, adminDeleteSlot, adminNotifyCity } from "@/app/actions/schedule";
+import { adminCancelMentoring, adminToggleMentoringDay, adminDeleteEvent, adminDeleteSlot, adminNotifyCity } from "@/app/actions/schedule";
 import { regencyName } from "@/lib/regions";
 import { rupiah } from "@/lib/format";
-import { jam } from "@/lib/schedule";
+import { hari, jam } from "@/lib/schedule";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { TIER_NAME, eventTier } from "@/lib/event-offer";
 import { DigitalAdmin, type AdminDigital } from "./bahan";
-import { NextBatchForm, EventForm, SlotForm, type EventInit } from "./forms";
+import { DailyMentoringForm, NextBatchForm, EventForm, SlotForm, type EventInit, type MentoringInit } from "./forms";
 
 export const metadata = { title: "Admin · Jadwal" };
 
-type AdminSlot = { id: string; mentor: string; topic: string; starts_at: string; duration_min: number; price: number; plus_price: number; meet_link: string | null; booking: { name: string | null; whatsapp: string | null; goal: string | null; status: string } | null };
+type AdminSlot = { id: string; mentor: string; topic: string; starts_at: string; duration_min: number; price: number; plus_price: number; meet_link: string | null; auto?: boolean; open?: boolean; booking: { name: string | null; whatsapp: string | null; goal: string | null; status: string } | null };
 type Attendee = { name: string | null; whatsapp: string | null; tier?: string | null };
 type Ev = EventInit & { id: string };
 
@@ -18,6 +18,8 @@ export default async function AdminJadwal() {
   let slots: AdminSlot[] = [];
   let events: (Ev & { attendees: Attendee[] })[] = [];
   let digital: AdminDigital[] = [];
+  let daily: MentoringInit | null = null;
+  let offDays: string[] = [];
   let ready = true;
   if (!isDemoMode) {
     const supabase = await createClient();
@@ -26,6 +28,12 @@ export default async function AdminJadwal() {
     else {
       slots = res.data as AdminSlot[];
       const { data } = await supabase.from("events").select("*").order("starts_at", { ascending: false }).limit(20);
+      const [cfg, off] = await Promise.all([
+        supabase.from("mentoring_schedule").select("active, hours, duration_min, mentor, meet_link, price, plus_price, intro_price, intro_until").maybeSingle(),
+        supabase.from("mentoring_off_days").select("day").gte("day", hari(new Date().toISOString())),
+      ]);
+      daily = (cfg.data as MentoringInit | null) ?? null;
+      offDays = (off.data ?? []).map((x) => x.day as string);
       digital = ((await supabase.from("digital_items").select("id, title, price, file_name, file_path, published").order("sort")).data ?? []) as AdminDigital[];
       events = await Promise.all(
         ((data ?? []) as Ev[]).map(async (e) => ({ ...e, attendees: ((await supabase.rpc("admin_event_attendees", { p_event: e.id })).data ?? []) as Attendee[] })),
@@ -33,7 +41,14 @@ export default async function AdminJadwal() {
     }
   }
   if (!ready) return <section className="card p-6 text-sm text-muted">Data jadwal belum bisa dimuat. Pastikan SQL tahap 9 (WhatsApp) dan tahap 13 sudah dijalankan.</section>;
-  const upcoming = slots.filter((s) => new Date(s.starts_at) > new Date()).reverse();
+  // Slot harian yang kosong cukup dihitung per hari. Daftarnya berisi yang dipesan dan yang dibuat sendiri.
+  const future = slots.filter((s) => new Date(s.starts_at) > new Date()).reverse();
+  const upcoming = future.filter((s) => s.booking || !s.auto);
+  const days = [...new Set([...future.filter((s) => s.auto).map((s) => hari(s.starts_at)), ...offDays])].sort().map((day) => {
+    const own = future.filter((s) => hari(s.starts_at) === day);
+    return { day, off: offDays.includes(day), free: own.filter((s) => s.auto && s.open && !s.booking), booked: own.filter((s) => s.booking).length };
+  });
+  const clock = (iso: string) => new Date(iso).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
   const past = slots.filter((s) => new Date(s.starts_at) <= new Date() && s.booking);
 
   return (
@@ -43,13 +58,57 @@ export default async function AdminJadwal() {
         <p className="mt-1 mb-4 text-sm text-muted">Dijual satuan di halaman Bahan siap pakai. Peserta Nyala Lagi mendapat semuanya sebagai bonus sejak hari pelatihan. Nilai bonus di halaman Nyala Lagi dihitung dari harga di sini.</p>
         {digital.length ? <DigitalAdmin items={digital} /> : <p className="text-sm text-muted">Jalankan SQL 173 dulu.</p>}
       </section>
+      <section id="mentoring" className="card scroll-mt-24 p-5 lg:p-6">
+        <h2 className="font-bold text-heading">Jadwal mentoring harian</h2>
+        {daily ? (
+          <>
+            <p className="mt-1 mb-4 text-sm text-muted">Terbuka sendiri untuk 14 hari ke depan. {daily.meet_link ? "" : "Link meeting belum diisi, jadi member belum bisa masuk ruangnya. "}Perubahan tidak menggeser sesi yang sudah dipesan.</p>
+            <DailyMentoringForm c={daily} />
+            {days.length > 0 && (
+              <>
+                <h3 className="mt-6 font-semibold text-heading">Berhalangan? Tutup harinya</h3>
+                <ul className="mt-2 divide-y divide-line text-sm">
+                  {days.map((d) => (
+                    <li key={d.day} className="flex flex-wrap items-center gap-3 py-2.5">
+                      <span className="min-w-[180px] flex-1">
+                        <b className="text-heading">{new Date(`${d.day}T00:00:00+07:00`).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Jakarta" })}</b>
+                        <span className="block text-xs text-muted">{d.off ? "Ditutup" : d.free.length ? "Kosong: " + d.free.map((s) => clock(s.starts_at)).join(", ") : "Tidak ada jam kosong"}{d.booked ? ` · ${d.booked} sudah dipesan` : ""}</span>
+                      </span>
+                      <form action={adminToggleMentoringDay}>
+                        <input type="hidden" name="day" value={d.day} />
+                        <input type="hidden" name="off" value={d.off ? "1" : "0"} />
+                        <button className="btn-ghost py-1.5 text-xs">{d.off ? "Buka lagi" : "Tutup harinya"}</button>
+                      </form>
+                      {!d.off && d.free.length > 0 && (
+                        <details className="w-full text-xs text-muted">
+                          <summary className="cursor-pointer">Tutup satu jam saja</summary>
+                          <div className="mt-2 flex flex-wrap gap-2">
+                            {d.free.map((s) => (
+                              <form key={s.id} action={adminDeleteSlot} data-confirm={`Yakin tutup jam ${clock(s.starts_at)}?`} data-confirm-ok="Tutup">
+                                <input type="hidden" name="id" value={s.id} />
+                                <button className="btn-ghost py-1.5 text-xs">{clock(s.starts_at)}</button>
+                              </form>
+                            ))}
+                          </div>
+                        </details>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </>
+        ) : (
+          <p className="mt-1 text-sm text-muted">Jalankan SQL 174 dulu.</p>
+        )}
+      </section>
       <section className="card p-5 lg:p-6">
-        <h2 className="font-bold text-heading">Buka slot mentoring</h2>
+        <h2 className="font-bold text-heading">Tambah slot di luar jadwal harian</h2>
         <p className="mt-1 mb-4 text-sm text-muted">Tambahkan beberapa jam sekaligus untuk satu tanggal. Slot yang sudah dipesan otomatis hilang dari daftar member.</p>
         <SlotForm />
       </section>
       <section className="card p-5 lg:p-6">
-        <h2 className="font-bold text-heading">Slot mendatang ({upcoming.length})</h2>
+        <h2 className="font-bold text-heading">{daily ? "Sesi dipesan dan slot tambahan" : "Slot mendatang"} ({upcoming.length})</h2>
         {upcoming.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted">Belum ada slot.</p>
         ) : (
@@ -68,6 +127,12 @@ export default async function AdminJadwal() {
                     </span>
                   )}
                 </span>
+                {s.booking && s.booking.status === "confirmed" && daily && (
+                  <form action={adminCancelMentoring} data-confirm="Yakin batalkan sesi ini? Member mendapat sesinya kembali dan dikabari lewat WhatsApp untuk memilih jam baru." data-confirm-ok="Batalkan sesi">
+                    <input type="hidden" name="id" value={s.id} />
+                    <button className="btn-ghost py-1.5 text-xs">Batalkan, minta pilih jam lain</button>
+                  </form>
+                )}
                 {!s.booking && (
                   <form action={adminDeleteSlot} data-confirm="Yakin hapus jadwal ini?">
                     <input type="hidden" name="id" value={s.id} />

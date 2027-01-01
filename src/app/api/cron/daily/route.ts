@@ -384,5 +384,27 @@ export async function GET(request: Request) {
     }
   }
 
+  // Sesi mentoring dari paket Didampingi yang belum dipakai (SQL 174): sehari sesudah acara, lalu 7 dan 2 hari sebelum masa klaimnya habis.
+  const { data: due } = await admin.rpc("mentoring_credits_due");
+  for (const c of (due ?? []) as { id: string; user_id: string; title: string | null; until_date: string; stage: "buka" | "h7" | "h2" }[]) {
+    const kind = `mcred_${c.id}_${c.stage}`;
+    const { data: done } = await admin.from("notification_log").select("user_id").eq("kind", kind).eq("user_id", c.user_id).limit(1);
+    if (done?.length) continue;
+    const last = new Date(`${c.until_date}T00:00:00+07:00`).toLocaleDateString("id-ID", { day: "numeric", month: "long", timeZone: "Asia/Jakarta" });
+    const title = c.stage === "buka" ? "Sesi mentoring Anda sudah bisa dipilih" : "Sesi mentoring Anda belum dipakai";
+    const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth, user_id").eq("user_id", c.user_id);
+    pushed += await sendPushToSubs(admin, subs ?? [], { title, body: `Pilih hari dan jamnya, paling lambat ${last}.`, url: "/mentoring", tag: kind });
+    let ok = false;
+    if (wa(54)) {
+      const { data: pr } = await admin.from("profiles").select("full_name, whatsapp").eq("id", c.user_id).maybeSingle();
+      if (pr?.whatsapp) {
+        ok = await sendWa(pr.whatsapp, `${sapa("Halo", pr.full_name)}, Anda punya *1 sesi mentoring 1-on-1* dari ${c.title?.split(":")[0] ?? "paket Anda"} yang belum dipakai.\n\nPilih hari dan jam yang cocok, paling lambat *${last}*. Tidak perlu membayar lagi: ${SITE}/mentoring`);
+        if (ok) sent++;
+        await new Promise((res) => setTimeout(res, 700));
+      }
+    }
+    await admin.from("notification_log").insert({ user_id: c.user_id, kind, status: ok ? "sent" : "push" });
+  }
+
   return NextResponse.json({ ok: true, pushed, sent });
 }

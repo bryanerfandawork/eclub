@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Check, ChevronDown, Flame, Gift, MessageCircle, Moon, X } from "lucide-react";
+import { ArrowRight, Award, Check, ChevronDown, Flame, Gift, MessageCircle, Moon, X } from "lucide-react";
 import { Countdown } from "@/components/countdown";
 import { Logo } from "@/components/logo";
 import { BONUS_NAME, lamaJam, offerNow, pickOffer, type EventBonus } from "@/lib/event-offer";
-import { getEventOffers } from "@/lib/event-offer-server";
+import { getEventOffers, getMentoringPrice } from "@/lib/event-offer-server";
 import { kelipatan } from "@/lib/digital";
 import { getDigitalPrices } from "@/lib/digital-server";
 import { rupiah } from "@/lib/format";
@@ -95,7 +95,7 @@ const BUKAN = [
 const H2 = "text-[2rem] leading-[1.12] font-bold tracking-tight text-balance sm:text-5xl sm:leading-[1.08]";
 
 export default async function NyalaLagiPage() {
-  const [list, s, harga] = await Promise.all([getEventOffers("nyala-lagi"), getSettings(), getDigitalPrices("nyala-lagi")]);
+  const [list, s, harga, mentoring] = await Promise.all([getEventOffers("nyala-lagi"), getSettings(), getDigitalPrices("nyala-lagi"), getMentoringPrice()]);
   const e = pickOffer(list);
   const o = e ? offerNow(e) : null;
   const open = !!e && !!o && !o.ended && !o.full;
@@ -107,6 +107,11 @@ export default async function NyalaLagiPage() {
   const lengkap = BAHAN.every(([g]) => harga[g]);
   const nilaiBahan = BAHAN.reduce((a, [g]) => a + (harga[g] ?? 0), 0);
   const total = (k: EventBonus | null) => (lengkap ? nilaiBahan + (k ? nilaiAngka(k) : 0) : 0);
+  const totalDidampingi = lengkap && e ? total(e.bonus_guided) + (e.guided_mentoring ? mentoring : 0) : 0;
+  // Hemat Didampingi = harga Mandiri + semua bonus + mentoring, dikurangi yang dibayar. Hanya ditulis bila semua harganya memang sedang berlaku.
+  const satuan = totalDidampingi > 0 && o && (!e?.guided_mentoring || mentoring > 0) ? o.price + totalDidampingi : 0;
+  const hemat = e?.guided_price && satuan > e.guided_price ? satuan - e.guided_price : 0;
+  const syarat = (k: EventBonus | null) => (e && e.bonus_days > 0 && k === "plus" ? `Syaratnya: sesudah pelatihan, isi EClub di ${e.bonus_days} hari yang berbeda. Cukup pakai akun Gratis.` : "");
   const start = e ? new Date(e.starts_at) : null;
   const tz = { timeZone: "Asia/Jakarta" } as const;
   const clock = (d: Date) => d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", ...tz });
@@ -145,7 +150,7 @@ export default async function NyalaLagiPage() {
     ...(e?.bonus_solo || e?.bonus_guided ? [{ q: "Bagaimana cara mengambil bonusnya?", a: [
       "Tujuh bahan bonus bisa diunduh di menu Bahan siap pakai mulai hari pelatihan.",
       e.bonus_solo && `Paket Mandiri: ${BONUS_NAME[e.bonus_solo]} ${e.bonus_days ? `terbuka sesudah Anda mengisi EClub di ${e.bonus_days} hari yang berbeda, dihitung mulai hari pelatihan. Harinya tidak harus berurutan` : "bisa langsung diaktifkan"}.`,
-      e.bonus_guided && e.guided_price && `Paket Didampingi: ${BONUS_NAME[e.bonus_guided]} bisa langsung diaktifkan.`,
+      e.bonus_guided && e.guided_price && `Paket Didampingi: ${BONUS_NAME[e.bonus_guided]} ${syarat(e.bonus_guided) ? "terbuka dengan syarat yang sama" : "bisa langsung diaktifkan"}.${e.guided_mentoring ? " Sesi mentoringnya Anda pesan sendiri di menu Mentoring, mulai hari pelatihan dan paling lambat 30 hari sesudahnya. Jadwalnya terbuka setiap hari, siang dan malam." : ""}`,
       "Kalau Anda sudah berlangganan, masa aktifnya ditambah.",
     ].filter(Boolean).join(" ") }] : []),
     { q: "Bagaimana cara membayarnya?", a: "Buat akun EClub gratis, pilih paket, lalu bayar dari halaman pesanan. Setelah lunas, link Zoom ada di menu Event di akun Anda." },
@@ -343,16 +348,26 @@ export default async function NyalaLagiPage() {
                 <p>“Saya perlu berhenti sejenak dan bertanya: apakah energi saya dipakai untuk hal yang benar-benar penting? Dari situ saya paham, bertumbuh juga berarti <b className="text-heading">berani memilih dan menata ulang arah</b>.”</p>
               </div>
               <p className="mt-6 text-xl font-bold text-heading">Bryan Erfanda Putra</p>
-              <p className="text-muted">Pendamping wirausaha sejak 2017</p>
+              <p className="text-lg text-muted">Life and Entrepreneur Coach</p>
               <ul className="mt-6 space-y-3 border-t border-line pt-6 leading-relaxed">
                 {[
+                  "Melatih ribuan wirausaha se-Indonesia, dan mendampingi sejak 2017",
                   "Mentor wirausaha di Entrepreneur Hub, KemenKopUKM (2024 sampai 2025)",
                   "Tim pusat penyusun program Wirausaha Merdeka, Kemendikbud RI (2022 sampai 2024)",
-                  "Master trainer wirausaha muda, Mien R. Uno Foundation (2019 sampai 2025)",
                 ].map((x) => (
                   <li key={x} className="flex gap-3"><Check className="mt-0.5 h-5 w-5 shrink-0 text-success" /> {x}</li>
                 ))}
               </ul>
+              {/* Dari profil Bryan di Booklet Mitra EClub. Jangan menambah sertifikat tanpa datanya. */}
+              <h3 className="mt-7 text-lg font-bold text-heading">Sertifikasi</h3>
+              <dl className="mt-3 space-y-3 leading-relaxed">
+                {[
+                  ["BNSP", "Digital marketing, pemasaran produk, dan metodologi penelitian"],
+                  ["Marketing Institute Indonesia, 2026", "Manajemen bisnis, digital marketing, AI, dan Mini-MBA"],
+                ].map(([t, d]) => (
+                  <div key={t} className="flex gap-3"><Award className="mt-0.5 h-5 w-5 shrink-0 text-brand" /><div><dt className="font-semibold text-heading">{t}</dt><dd>{d}</dd></div></div>
+                ))}
+              </dl>
             </div>
           </div>
         </section>
@@ -422,7 +437,7 @@ export default async function NyalaLagiPage() {
             )}
             {!open && <p className="mt-6 text-center"><Cta /></p>}
             {open && (
-              <div className="mx-auto mt-10 grid max-w-md gap-5 lg:max-w-none lg:grid-cols-2">
+              <div className="mx-auto mt-10 grid max-w-md gap-10 lg:max-w-none lg:gap-5 lg:grid-cols-2">
                 <div className="flex flex-col rounded-3xl bg-white p-6 shadow-soft sm:p-8">
                   <h3 className="text-xl font-bold text-heading">Mandiri</h3>
                   <p className="mt-1 text-muted">Ikut pelatihannya, lalu jalankan sendiri.</p>
@@ -449,28 +464,41 @@ export default async function NyalaLagiPage() {
                   <div className="mt-7 grid"><Cta label="Pilih Mandiri" className="btn-primary" /></div>
                 </div>
                 {e.guided_price && (
-                  <div className="flex flex-col rounded-3xl bg-brand p-6 text-white shadow-lift sm:p-8">
+                  <div className="relative flex flex-col rounded-3xl bg-brand p-6 text-white shadow-lift sm:p-8">
+                    {hemat > 0 && !o.guidedFull && <p className="absolute -top-5 right-5 rounded-full bg-gold px-5 py-2 text-lg font-extrabold text-brand-deep shadow-lift sm:right-7 sm:text-xl">Hemat {rupiah(hemat)}</p>}
                     <h3 className="text-xl font-bold">Didampingi</h3>
-                    <p className="mt-1 text-white/75">Untuk yang ingin ada yang menagih progresnya.</p>
-                    <p className="mt-5 text-5xl font-extrabold tracking-tight text-gold">{rupiah(e.guided_price)}</p>
+                    <p className="mt-1 text-white/75">{e.guided_mentoring ? "Untuk yang ingin membahas usahanya berdua dengan Bryan." : "Untuk yang ingin ada yang menagih progresnya."}</p>
+                    <p className="mt-5 text-5xl font-extrabold tracking-tight text-gold">{rupiah(e.guided_price)}{hemat > 0 && <span className="mt-1 block text-lg font-semibold text-white/75 line-through sm:mt-0 sm:ml-3 sm:inline sm:text-xl">{rupiah(satuan)}</span>}</p>
+                    {hemat > 0 && <p className="mt-1 text-sm text-white/75">Harga coret adalah jumlahnya kalau dibeli satu per satu.</p>}
                     <p className="mt-1 text-sm text-white/75">{e.guided_capacity ? `Hanya ${e.guided_capacity} orang, supaya semua kebagian waktu` : "Kursi terbatas"}</p>
                     <ul className="mt-6 space-y-3 text-[15px] leading-relaxed">
-                      {["Pelatihan, rekaman, dan e-sertifikat, sama seperti Mandiri", "Satu sesi kelompok online di hari ke-30 untuk membahas progres dan hambatan Anda"].map((x) => (
+                      {["Pelatihan, rekaman, dan e-sertifikat, sama seperti Mandiri", e.guided_mentoring ? "Waktu khusus untuk membahas masalah usaha Anda sendiri" : "Satu sesi kelompok online di hari ke-30 untuk membahas progres dan hambatan Anda"].map((x) => (
                         <li key={x} className="flex gap-3"><Check className="mt-0.5 h-5 w-5 shrink-0 text-gold" /> {x}</li>
                       ))}
                     </ul>
                     <div className="mt-6 flex-1 rounded-2xl bg-white/10 p-5">
                       <p className="flex items-center gap-2 font-bold text-gold"><Gift className="h-5 w-5" /> Bonus untuk Anda</p>
                       <ul className="mt-3 space-y-3 text-[15px] leading-relaxed">
+                        {e.guided_mentoring && (
+                          <li>
+                            <b className="block text-lg leading-snug text-gold">1 sesi mentoring 1-on-1 dengan Bryan{mentoring > 0 && <span className="block text-[15px] text-white">senilai {rupiah(mentoring)}</span>}</b>
+                            <span className="mt-1 block text-sm text-white/85">Video call berdua selama 1 jam. Sesudah pelatihan, Anda tinggal memilih hari dan jamnya dari akun Anda, paling lambat 30 hari.</span>
+                          </li>
+                        )}
                         {e.bonus_guided && (
                           <li>
                             <b className="block text-lg leading-snug text-gold">{BONUS_NAME[e.bonus_guided]}{nilai(e.bonus_guided) && <span className="block text-[15px] text-white">senilai {nilai(e.bonus_guided)}</span>}</b>
-                            <span className="mt-1 block text-sm text-white/85">{e.bonus_guided === "pro" ? "Asisten AI untuk usaha Anda, dan semua fitur Plus. " : ""}Tanpa syarat. Bisa diaktifkan kapan saja sesudah membayar.</span>
+                            <span className="mt-1 block text-sm text-white/85">{e.bonus_guided === "pro" ? "Asisten AI untuk usaha Anda, dan semua fitur Plus. " : ""}{syarat(e.bonus_guided) || "Tanpa syarat. Bisa diaktifkan kapan saja sesudah membayar."}</span>
                           </li>
                         )}
                         {BAHAN.map(([g, t]) => <li key={g} className="flex gap-3 font-semibold"><Check className="mt-0.5 h-5 w-5 shrink-0 text-gold" /><span className="flex-1">{t}</span>{harga[g] && <span className="shrink-0 font-normal">{rupiah(harga[g])}</span>}</li>)}
                       </ul>
-                      {total(e.bonus_guided) > 0 && <p className="mt-5 border-t border-white/25 pt-4"><span className="flex justify-between gap-3 text-lg font-bold"><span>Nilai bonus</span><span className="shrink-0 text-gold">{rupiah(total(e.bonus_guided))}</span></span>{kelipatan(total(e.bonus_guided), e.guided_price) && <span className="mt-1 block font-semibold">Nilainya {kelipatan(total(e.bonus_guided), e.guided_price)} harga yang Anda bayar.</span>}</p>}
+                      {totalDidampingi > 0 && (hemat > 0 ? (
+                        <dl className="mt-5 space-y-2 border-t border-white/25 pt-4 leading-snug">
+                          {[["Pelatihan", o.price], ["Semua bonus", totalDidampingi], ["Kalau dibeli satu per satu", satuan], ["Yang Anda bayar", e.guided_price]].map(([t, n]) => <div key={t} className="flex justify-between gap-3"><dt>{t}</dt><dd className="shrink-0">{rupiah(Number(n))}</dd></div>)}
+                          <div className="flex justify-between gap-3 border-t border-white/25 pt-3 text-xl font-extrabold text-gold"><dt>Anda hemat</dt><dd className="shrink-0">{rupiah(hemat)}</dd></div>
+                        </dl>
+                      ) : <p className="mt-5 flex justify-between gap-3 border-t border-white/25 pt-4 text-lg font-bold"><span>Nilai bonus</span><span className="shrink-0 text-gold">{rupiah(totalDidampingi)}</span></p>)}
                     </div>
                     <div className="mt-7 grid">
                       {o.guidedFull ? <span className="rounded-xl bg-white/10 px-5 py-3 text-center text-sm font-semibold">Kursi Didampingi sudah penuh</span> : <Cta tier="guided" label="Pilih Didampingi" />}
@@ -486,7 +514,7 @@ export default async function NyalaLagiPage() {
                   {[
                     o.early && <>Harga {rupiah(o.price)} berakhir {lastEarly}. Sesudah itu <b className="text-heading">{rupiah(e.price)}</b>.</>,
                     seatText && <><b className="text-heading">{seatText}</b> untuk jadwal ini, supaya pertanyaan peserta sempat dijawab.</>,
-                    e.guided_price && !o.guidedFull && e.guided_capacity && <>Paket Didampingi hanya untuk <b className="text-heading">{guidedLeft < e.guided_capacity ? `${e.guided_capacity} orang, sisa ${guidedLeft}` : `${e.guided_capacity} orang`}</b>.</>,
+                    e.guided_price && !o.guidedFull && e.guided_capacity && <>Paket Didampingi hanya untuk <b className="text-heading">{guidedLeft < e.guided_capacity ? `${e.guided_capacity} orang, sisa ${guidedLeft}` : `${e.guided_capacity} orang`}</b>{e.guided_mentoring ? ", karena Bryan menemani satu per satu" : ""}.</>,
                     lain.length ? <>Ada juga jadwal {lain.join(", ")}. Tanggalnya dipilih saat mendaftar.</> : <>Jadwal berikutnya <b className="text-heading">belum ditentukan</b>.</>,
                   ].filter(Boolean).map((x, i) => <li key={i} className="py-4">{x}</li>)}
                 </ul>

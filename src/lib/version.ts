@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.93.0";
+export const APP_VERSION = "0.94.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,18 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.94.0",
+    date: "2027-01-01",
+    title: "Mentoring terbuka setiap hari",
+    points: [
+      "Mentoring 1-on-1 terbuka setiap hari pukul 13.00, 14.00, 20.00, dan 21.00 WIB, selalu untuk 14 hari ke depan. Satu jam hanya untuk satu orang.",
+      "Harga mentoring Rp750.000, harga perkenalan Rp499.000 sampai 31 Januari 2027. Member Plus dan Pro AI Rp399.000.",
+      "Paket Didampingi Nyala Lagi sekarang berisi 1 sesi mentoring dengan Bryan, khusus 10 orang. Jadwalnya dipilih dari akun, paling lambat 30 hari sesudah pelatihan, dan ada pengingatnya.",
+      "Halaman Nyala Lagi menampilkan berapa yang dihemat di paket Didampingi, dihitung otomatis dari harga yang sedang berlaku.",
+      "Admin > Mentoring & Event: atur jam, harga, dan link meeting sekali saja. Tutup satu hari atau satu jam, atau minta peserta memilih jam lain. Butuh SQL 174.",
+    ],
+  },
   {
     version: "0.93.0",
     date: "2027-01-01",

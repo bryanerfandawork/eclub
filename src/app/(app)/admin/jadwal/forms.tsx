@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "@/lib/action-state";
-import { adminAddSlots, adminSaveEvent } from "@/app/actions/schedule";
+import { adminAddSlots, adminSaveEvent, adminSaveMentoring } from "@/app/actions/schedule";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
 import type { FormState } from "@/app/actions/auth";
@@ -35,11 +35,11 @@ export function SlotForm() {
       </div>
       <div>
         <label className="label">Harga umum (Rp)</label>
-        <input name="price" inputMode="numeric" defaultValue="399000" className="input" />
+        <input name="price" inputMode="numeric" defaultValue="499000" className="input" />
       </div>
       <div>
         <label className="label">Harga member Plus (Rp)</label>
-        <input name="plus_price" inputMode="numeric" defaultValue="299000" className="input" />
+        <input name="plus_price" inputMode="numeric" defaultValue="399000" className="input" />
       </div>
       <div className="sm:col-span-2 lg:col-span-3">
         <label className="label">Link meeting (Zoom/Google Meet, opsional)</label>
@@ -55,11 +55,45 @@ export function SlotForm() {
   );
 }
 
+export type MentoringInit = { active: boolean; hours: number[]; duration_min: number; mentor: string; meet_link: string | null; price: number; plus_price: number; intro_price: number | null; intro_until: string | null };
+
+/** Jadwal mentoring yang terbuka otomatis setiap hari (SQL 174). */
+export function DailyMentoringForm({ c }: { c: MentoringInit }) {
+  const [state, action] = useActionState<FormState, FormData>(adminSaveMentoring, {});
+  const until = c.intro_until ? new Date(Date.parse(c.intro_until) - 1000).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }) : "";
+  const field = (name: string, label: string, value: string | number, extra?: React.InputHTMLAttributes<HTMLInputElement>, hint?: string) => (
+    <div>
+      <label className="label" htmlFor={`m-${name}`}>{label}</label>
+      <input id={`m-${name}`} name={name} defaultValue={value} className="input" {...extra} />
+      {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
+    </div>
+  );
+  return (
+    <form action={action} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <label className="flex items-center gap-2 text-sm font-semibold text-heading sm:col-span-2 lg:col-span-4">
+        <input type="checkbox" name="active" defaultChecked={c.active} className="h-4 w-4 accent-brand" /> Buka jadwal otomatis setiap hari
+      </label>
+      {field("hours", "Jam mulai (WIB)", c.hours.join(", "), undefined, "13 berarti 13.00. Pisahkan dengan koma.")}
+      {field("duration", "Durasi (menit)", c.duration_min, { inputMode: "numeric" })}
+      {field("mentor", "Mentor", c.mentor)}
+      {field("meet_link", "Link Zoom atau Google Meet", c.meet_link ?? "", { placeholder: "https://" })}
+      {field("price", "Harga normal (Rp)", c.price, { inputMode: "numeric" })}
+      {field("plus_price", "Harga member Plus (Rp)", c.plus_price, { inputMode: "numeric" })}
+      {field("intro_price", "Harga perkenalan (Rp)", c.intro_price ?? "", { inputMode: "numeric" }, "Kosong berarti tidak ada harga coret.")}
+      {field("intro_until", "Perkenalan sampai tanggal", until, { type: "date" }, "Sesudah itu harganya kembali normal sendiri.")}
+      <div className="sm:col-span-2 lg:col-span-4">
+        <SubmitButton className="btn-primary">Simpan jadwal harian</SubmitButton>
+        <FormMessage state={state} />
+      </div>
+    </form>
+  );
+}
+
 export type EventInit = {
   id: string; title: string; description: string | null; speaker: string | null; starts_at: string; duration_min: number; price: number; plus_price: number;
   capacity: number | null; meet_link: string | null; recording_url: string | null; regency: string | null; location: string | null;
   early_price?: number | null; early_until?: string | null; guided_price?: number | null; guided_capacity?: number | null; slug?: string | null;
-  bonus_solo?: string | null; bonus_guided?: string | null; bonus_days?: number | null; materials_url?: string | null;
+  bonus_solo?: string | null; bonus_guided?: string | null; bonus_days?: number | null; guided_mentoring?: boolean; materials_url?: string | null;
 };
 const wib = (iso: string) => new Date(Date.parse(iso) + 7 * 3_600_000).toISOString();
 
@@ -185,7 +219,7 @@ export function EventForm({ init, copy }: { init?: EventInit; copy?: boolean }) 
       <div>
         <label className="label">Syarat: aktif berapa hari</label>
         <input name="bonus_days" inputMode="numeric" defaultValue={init?.bonus_days ?? 7} className="input" />
-        <p className="mt-1 text-xs text-muted">Dihitung mulai hari acara. 0 = langsung. Hanya untuk Mandiri.</p>
+        <p className="mt-1 text-xs text-muted">Dihitung mulai hari acara. 0 = langsung. Berlaku untuk bonus Plus di kedua paket.</p>
       </div>
       <div>
         <label className="label">Bonus paket Didampingi</label>
@@ -195,6 +229,12 @@ export function EventForm({ init, copy }: { init?: EventInit; copy?: boolean }) 
           <option value="pro">EClub Pro AI 1 bulan</option>
         </select>
       </div>
+      {init?.guided_mentoring !== undefined && (
+        <label className="flex items-center gap-2 text-sm">
+          <input type="hidden" name="mentoring_ready" value="1" />
+          <input type="checkbox" name="guided_mentoring" defaultChecked={init.guided_mentoring} className="h-4 w-4 accent-brand" /> Didampingi mendapat 1 sesi mentoring 1-on-1
+        </label>
+      )}
       <div>
         <label className="label">Link bahan peserta</label>
         <input name="materials_url" defaultValue={init?.materials_url ?? ""} className="input" placeholder="Folder Google Drive" />

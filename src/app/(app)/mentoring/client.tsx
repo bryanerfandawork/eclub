@@ -7,7 +7,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/ui";
 import type { FormState } from "@/app/actions/auth";
 
-type SlotLite = { id: string; time: string; price: number; topic: string; duration: number };
+type SlotLite = { id: string; time: string; price: number; list: number; owned: boolean; topic: string; duration: number };
 
 export function SlotPicker({ days, plus }: { days: { day: string; label: string; slots: SlotLite[] }[]; plus: boolean }) {
   const [day, setDay] = useState(days[0]?.day);
@@ -34,7 +34,7 @@ export function SlotPicker({ days, plus }: { days: { day: string; label: string;
           </button>
         ))}
       </div>
-      <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {current?.slots.map((s) => (
           <button
             key={s.id}
@@ -51,8 +51,8 @@ export function SlotPicker({ days, plus }: { days: { day: string; label: string;
         <form action={action} className="mt-5 space-y-3 rounded-2xl bg-paper p-4">
           <input type="hidden" name="slot" value={slot.id} />
           <p className="text-sm">
-            <b className="text-heading">{slot.topic}</b> · {slot.time} WIB · <b className="text-brand">{rp(slot.price)}</b>
-            {plus && <span className="ml-1 text-xs text-muted">(harga member Plus)</span>}
+            <b className="text-heading">{slot.topic}</b> · {slot.time} WIB · {slot.list > slot.price && slot.price > 0 && <span className="text-muted line-through">{rp(slot.list)}</span>} <b className="text-brand">{slot.owned ? "Gratis, memakai sesi Anda" : rp(slot.price)}</b>
+            {plus && !slot.owned && <span className="ml-1 text-xs text-muted">(harga member Plus)</span>}
           </p>
           <div>
             <label className="label">Apa yang ingin Anda bahas?</label>

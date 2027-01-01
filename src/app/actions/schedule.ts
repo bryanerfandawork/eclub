@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { emailOrder } from "@/lib/email";
-import { notifyEventCity, notifyOrderCreated, notifyScheduleConfirmed } from "@/lib/whatsapp";
+import { notifyEventCity, notifyMentoringMoved, notifyOrderCreated, notifyScheduleConfirmed } from "@/lib/whatsapp";
 import { BONUS_NAME, EVENT_PAGES, eventTier } from "@/lib/event-offer";
 import type { FormState } from "./auth";
 
@@ -90,11 +90,65 @@ export async function adminAddSlots(_: FormState, formData: FormData): Promise<F
   return { message: `${rows.length} slot ditambahkan.` };
 }
 
+/** Jadwal harian mentoring (SQL 174). Slot yang sudah dipesan tidak berubah, kecuali link meeting-nya. */
+export async function adminSaveMentoring(_: FormState, fd: FormData): Promise<FormState> {
+  if (isDemoMode) return DEMO;
+  const hours = [...new Set(String(fd.get("hours") ?? "").split(/[,\s]+/).filter(Boolean).map((h) => Number(h.replace(/[:.]00$/, ""))))].sort((a, b) => a - b);
+  if (!hours.length || hours.some((h) => !Number.isInteger(h) || h < 0 || h > 23)) return { error: "Isi jam bulat, misalnya: 13, 14, 20, 21" };
+  const duration = Number(fd.get("duration")) || 60;
+  if (duration < 15 || duration > 240) return { error: "Durasi antara 15 dan 240 menit." };
+  if (hours.some((h, i) => i > 0 && (h - hours[i - 1]) * 60 < duration)) return { error: "Jaraknya terlalu rapat untuk durasi itu. Ubah jam atau durasinya." };
+  const price = money(fd.get("price")), plus_price = money(fd.get("plus_price")), intro = money(fd.get("intro_price"));
+  const until = String(fd.get("intro_until") ?? "");
+  if (!price) return { error: "Isi harga normal." };
+  if (intro && intro >= price) return { error: "Harga perkenalan harus lebih rendah dari harga normal." };
+  if (intro && !/^\d{4}-\d{2}-\d{2}$/.test(until)) return { error: "Isi tanggal terakhir harga perkenalan." };
+  const shared = { mentor: String(fd.get("mentor") ?? "").trim() || "Bryan Erfanda Putra", meet_link: link(fd.get("meet_link")) };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("mentoring_schedule")
+    .update({ ...shared, active: fd.get("active") === "on", hours, duration_min: duration, price, plus_price, intro_price: intro || null, intro_until: intro ? new Date(Date.parse(wibToIso(until, "00:00")) + 86_400_000).toISOString() : null })
+    .eq("id", true).select("id").maybeSingle();
+  if (error || !data) return { error: "Gagal menyimpan. Pastikan SQL 174 sudah dijalankan." };
+  const now = new Date().toISOString();
+  await supabase.from("mentoring_slots").update(shared).eq("auto", true).gt("starts_at", now);
+  const { data: booked } = await supabase.rpc("admin_mentoring");
+  const busy = ((booked ?? []) as { id: string; booking: unknown }[]).filter((s) => s.booking).map((s) => s.id);
+  const q = supabase.from("mentoring_slots").update({ duration_min: duration }).eq("auto", true).gt("starts_at", now);
+  await (busy.length ? q.not("id", "in", `(${busy.join(",")})`) : q);
+  refreshMentoring();
+  return { message: "Jadwal tersimpan ✓" };
+}
+
+const refreshMentoring = () => ["/admin/jadwal", "/mentoring", "/learn", "/nyala-lagi"].forEach((p) => revalidatePath(p));
+
+/** Tutup atau buka lagi satu hari. Sesi yang sudah dipesan tetap berjalan sampai dibatalkan satu per satu. */
+export async function adminToggleMentoringDay(formData: FormData) {
+  if (isDemoMode) return;
+  const day = String(formData.get("day"));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
+  const supabase = await createClient();
+  if (formData.get("off") === "1") await supabase.from("mentoring_off_days").delete().eq("day", day);
+  else await supabase.from("mentoring_off_days").insert({ day });
+  refreshMentoring();
+}
+
+/** Batalkan sesi yang sudah dipesan. Member mendapat sesinya kembali dan dikabari untuk memilih jam baru. */
+export async function adminCancelMentoring(formData: FormData) {
+  if (isDemoMode) return;
+  const id = String(formData.get("id"));
+  const { data, error } = await (await createClient()).rpc("admin_cancel_mentoring", { p_slot: id });
+  if (!error && data) await notifyMentoringMoved(id, String(data));
+  refreshMentoring();
+}
+
 export async function adminDeleteSlot(formData: FormData) {
   if (isDemoMode) return;
   const supabase = await createClient();
-  await supabase.from("mentoring_slots").delete().eq("id", String(formData.get("id")));
-  revalidatePath("/admin/jadwal");
+  // Slot harian ditutup, bukan dihapus, supaya tidak terisi lagi. Slot buatan admin dihapus.
+  const { data: closed } = await supabase.from("mentoring_slots").update({ closed: true }).eq("id", String(formData.get("id"))).eq("auto", true).select("id");
+  if (!closed?.length) await supabase.from("mentoring_slots").delete().eq("id", String(formData.get("id")));
+  refreshMentoring();
   revalidatePath("/");
 }
 
@@ -137,6 +191,7 @@ export async function adminSaveEvent(_: FormState, formData: FormData): Promise<
     });
     // Bonus dan bahan (SQL 170). Hanya dikirim bila diisi, atau bila acaranya memang sudah punya kolom itu.
     const bonus = (k: string) => (["plus", "pro"].includes(String(formData.get(k))) ? String(formData.get(k)) : null);
+    if (formData.get("mentoring_ready") === "1") Object.assign(row, { guided_mentoring: formData.get("guided_mentoring") === "on" });
     const extra = { bonus_solo: bonus("bonus_solo"), bonus_guided: bonus("bonus_guided"), materials_url: link(formData.get("materials_url")) };
     if (formData.get("bonus_ready") === "1" || Object.values(extra).some(Boolean)) {
       const days = Number(formData.get("bonus_days"));

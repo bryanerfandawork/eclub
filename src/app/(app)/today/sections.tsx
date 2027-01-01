@@ -6,6 +6,8 @@
  * - Bagian baru: tulis fungsi async di sini, pasang dengan <Part> di page.tsx. JANGAN menambah await di page.tsx.
  */
 import { EventBonusCard } from "@/components/event-bonus";
+import { MentoringCreditCard } from "@/components/mentoring-credit";
+import { getMyMentoringCredits } from "@/lib/schedule";
 import { getMyEventBonuses } from "@/lib/event-bonus";
 import { myUnverifiedWa } from "@/lib/wa-verify";
 import { Info } from "@/components/info";
@@ -218,10 +220,11 @@ export async function Birthday() {
 /** Papan pengumuman aktivitas (SQL 123): hanya yang belum dibaca. */
 export async function Notices() {
   const today = todayJakarta();
-  const [items, bonuses] = await Promise.all([getMyNotices(), getMyEventBonuses()]);
+  const [items, bonuses, credits] = await Promise.all([getMyNotices(), getMyEventBonuses(), getMyMentoringCredits()]);
   return (
     <>
       <NoticeToday items={items} />
+      {credits.filter((c) => !c.from || c.from <= today).map((c, i) => <MentoringCreditCard key={i} c={c} today={today} />)}
       {bonuses.filter((b) => !b.claimed_at && b.from <= today).map((b) => <EventBonusCard key={b.id} b={b} today={today} />)}
     </>
   );

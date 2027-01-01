@@ -10,12 +10,12 @@ import { TIER_NAME, type EventTier } from "@/lib/event-offer";
 
 const rp = (n: number) => "Rp" + n.toLocaleString("id-ID");
 
-export function TierForm({ id, initial, solo, guided, plus, full, bonus }: { id: string; initial: EventTier; solo: number; guided: number | null; plus: boolean; full: number; bonus: { solo: string; guided: string } }) {
+export function TierForm({ id, initial, solo, guided, plus, full, bonus }: { id: string; initial: EventTier; solo: number; guided: number | null; plus: boolean; full: number; bonus: { solo: string; guided: string; mentoring: boolean } }) {
   const [tier, setTier] = useState<EventTier>(initial);
   const [state, action] = useActionState<FormState, FormData>(registerEvent, {});
   const options = [
     { key: "solo" as const, price: solo, d: "Pelatihan, rekaman, tujuh bahan bonus, dan e-sertifikat.", b: bonus.solo },
-    ...(guided ? [{ key: "guided" as const, price: guided, d: "Semua isi paket Mandiri, ditambah sesi kelompok di hari ke-30.", b: bonus.guided }] : []),
+    ...(guided ? [{ key: "guided" as const, price: guided, d: bonus.mentoring ? "Semua isi paket Mandiri, ditambah 1 sesi mentoring 1-on-1 dengan Bryan." : "Semua isi paket Mandiri, ditambah sesi kelompok di hari ke-30.", b: bonus.guided }] : []),
   ];
   const price = tier === "guided" && guided ? guided : solo;
   return (

@@ -3,12 +3,13 @@ import { CalendarDays, PlayCircle, Users, Video } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { ShareEarn } from "@/components/share-earn";
 import { EventBonusCard } from "@/components/event-bonus";
+import { MentoringCreditCard } from "@/components/mentoring-credit";
 import { getMyDigital } from "@/lib/digital-server";
 import { getMyEventBonuses } from "@/lib/event-bonus";
 import { eventPage } from "@/lib/event-offer";
 import { rupiah } from "@/lib/format";
 import { getAccount } from "@/lib/plans";
-import { getEvents, hari, jam } from "@/lib/schedule";
+import { getEvents, hari, jam, getMyMentoringCredits } from "@/lib/schedule";
 import { RegisterButton } from "../mentoring/client";
 import { regencyName } from "@/lib/regions";
 import { isDemoMode } from "@/lib/supabase/config";
@@ -17,7 +18,7 @@ import { createClient } from "@/lib/supabase/server";
 export const metadata = { title: "Event EClub" };
 
 export default async function EventPage() {
-  const [acc, events, bonuses, bahan] = await Promise.all([getAccount(), getEvents(), getMyEventBonuses(), getMyDigital()]);
+  const [acc, events, bonuses, bahan, credits] = await Promise.all([getAccount(), getEvents(), getMyEventBonuses(), getMyDigital(), getMyMentoringCredits()]);
   const hasBahan = (e: { registered: boolean | null; slug?: string | null }) => !!e.registered && bahan.some((x) => x.event_slug && x.event_slug === e.slug);
   const plus = acc.plan === "plus";
   let myCity: string | null = null;
@@ -35,8 +36,9 @@ export default async function EventPage() {
   return (
     <>
       <PageHeader eyebrow="Event & webinar" title="Belajar bareng, live" desc="Sesi langsung bersama mentor dan sesama pelaku usaha. Daftar sekali klik, pengingat dikirim lewat WhatsApp." />
-      {bonuses.some((b) => !b.claimed_at) && (
+      {(credits.length > 0 || bonuses.some((b) => !b.claimed_at)) && (
         <div className="mb-5 space-y-3">
+          {credits.map((c, i) => <MentoringCreditCard key={i} c={c} today={hari(new Date().toISOString())} />)}
           {bonuses.filter((b) => !b.claimed_at).map((b) => <EventBonusCard key={b.id} b={b} today={hari(new Date().toISOString())} />)}
         </div>
       )}
