@@ -1,5 +1,6 @@
 import {
   Award,
+  Download,
   CloudUpload,
   BellRing,
   BarChart3,
@@ -139,6 +140,7 @@ export const sidebarNav: { section: string; items: NavItem[] }[] = [
       { label: "Artikel", href: "/artikel", icon: Newspaper },
       { label: "Mentoring", href: "/mentoring", icon: Users },
       { label: "Event EClub", href: "/event", icon: CalendarDays },
+      { label: "Bahan siap pakai", href: "/bahan", icon: Download },
       { label: "Komunitas", href: "/komunitas", icon: MessagesSquare },
       { label: "Sertifikat", href: "/sertifikat", icon: Award },
     ],

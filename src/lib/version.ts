@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.92.0";
+export const APP_VERSION = "0.93.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,17 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.93.0",
+    date: "2027-01-01",
+    title: "Bahan siap pakai dan bonus Nyala Lagi",
+    points: [
+      "Nyala Lagi sekarang punya tujuh bahan bonus: 100 perintah AI, 50 balasan WhatsApp, 90 ide konten, kalkulator harga jual, lembar corong pemasaran, lembar kerja, dan kartu saku 10 ilmu.",
+      "Halaman baru Bahan siap pakai (menu Belajar): semua bahan itu bisa dibeli satuan dan diunduh kapan saja. Harganya sama untuk Gratis, Plus, dan Pro AI.",
+      "Nilai bonus dan kelipatannya di halaman Nyala Lagi dihitung otomatis dari harga yang sedang berlaku.",
+      "Admin > Mentoring & Event: unggah semua file bahan sekaligus dan ubah harganya. Butuh SQL 173.",
+    ],
+  },
   {
     version: "0.92.0",
     date: "2027-01-01",

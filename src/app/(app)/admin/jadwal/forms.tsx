@@ -198,7 +198,7 @@ export function EventForm({ init, copy }: { init?: EventInit; copy?: boolean }) 
       <div>
         <label className="label">Link bahan peserta</label>
         <input name="materials_url" defaultValue={init?.materials_url ?? ""} className="input" placeholder="Folder Google Drive" />
-        <p className="mt-1 text-xs text-muted">Lembar kerja dan bahan bonus. Hanya terlihat oleh peserta.</p>
+        <p className="mt-1 text-xs text-muted">Boleh kosong. Untuk bahan tambahan di luar Bahan siap pakai. Hanya terlihat oleh peserta.</p>
       </div>
       <label className="flex items-center gap-2 text-sm sm:col-span-2 lg:col-span-4">
         <input type="checkbox" name="notify_city" className="h-4 w-4 accent-brand" /> Kabari member yang tinggal di kota ini lewat WhatsApp setelah disimpan

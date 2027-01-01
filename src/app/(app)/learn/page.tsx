@@ -12,6 +12,7 @@ import { SEF_PHASES, SEF_STEPS } from "@/lib/sef";
 import { ACCESS_LABEL, getSefProgress, listCourses, type Course, type SefProgress } from "@/lib/lms";
 import { ShareEarn } from "@/components/share-earn";
 import { eventPage } from "@/lib/event-offer";
+import { getMyDigital } from "@/lib/digital-server";
 import { rupiah } from "@/lib/format";
 
 export const metadata = { title: "Learning Center" };
@@ -54,7 +55,7 @@ function CourseGrid({ items, locked, prog }: { items: Course[]; locked: boolean;
 const tgl = (iso: string) => new Date(iso).toLocaleString("id-ID", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
 
 export default async function LearnPage() {
-  const [courses, account, articles, events, mentoring] = await Promise.all([listCourses(), getAccount(), listArticles().catch(() => []), getEvents(), getMentoring()]);
+  const [courses, account, articles, events, mentoring, bahan] = await Promise.all([listCourses(), getAccount(), listArticles().catch(() => []), getEvents(), getMentoring(), getMyDigital()]);
   const prog = await getSefProgress(courses);
   const staff = account.role === "admin" || account.role === "super_admin";
   const plus = account.plan === "plus";
@@ -192,6 +193,18 @@ export default async function LearnPage() {
             );
           })}
         </Rail>
+
+        {bahan.length > 0 && (
+          <Rail id="bahan" title="Bahan siap pakai" desc="Perintah AI, balasan WhatsApp, ide konten, dan lainnya. Beli satu kali, unduh kapan saja." href="/bahan">
+            {bahan.map((x) => (
+              <Link key={x.id} href="/bahan" className={`${railCard} card flex flex-col p-5 transition hover:shadow-lift`}>
+                <h3 className="line-clamp-2 font-bold text-heading">{x.title}</h3>
+                <p className="mt-1 line-clamp-2 flex-1 text-sm text-muted">{x.description}</p>
+                <p className="mt-3 text-sm font-bold text-heading">{x.has === "yes" ? "✓ Milik Anda, siap diunduh" : x.has === "soon" ? "Terbuka pada hari pelatihan" : rupiah(x.price)}</p>
+              </Link>
+            ))}
+          </Rail>
+        )}
 
         <Rail id="mentoring" title="Mentoring 1-on-1" desc="Bawa satu masalah usaha, pulang dengan langkah konkret." href="/mentoring">
           {slots.length === 0 && (

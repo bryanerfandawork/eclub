@@ -3,6 +3,7 @@ import { CalendarDays, PlayCircle, Users, Video } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { ShareEarn } from "@/components/share-earn";
 import { EventBonusCard } from "@/components/event-bonus";
+import { getMyDigital } from "@/lib/digital-server";
 import { getMyEventBonuses } from "@/lib/event-bonus";
 import { eventPage } from "@/lib/event-offer";
 import { rupiah } from "@/lib/format";
@@ -16,7 +17,8 @@ import { createClient } from "@/lib/supabase/server";
 export const metadata = { title: "Event EClub" };
 
 export default async function EventPage() {
-  const [acc, events, bonuses] = await Promise.all([getAccount(), getEvents(), getMyEventBonuses()]);
+  const [acc, events, bonuses, bahan] = await Promise.all([getAccount(), getEvents(), getMyEventBonuses(), getMyDigital()]);
+  const hasBahan = (e: { registered: boolean | null; slug?: string | null }) => !!e.registered && bahan.some((x) => x.event_slug && x.event_slug === e.slug);
   const plus = acc.plan === "plus";
   let myCity: string | null = null;
   if (!isDemoMode) {
@@ -79,7 +81,8 @@ export default async function EventPage() {
                     </b>
                   </div>
                   <div className="mt-auto space-y-3 pt-4">
-                    {e.materials_url && <a href={e.materials_url} target="_blank" rel="noopener" className="btn-ghost w-full">Unduh lembar kerja dan bahan bonus</a>}
+                    {hasBahan(e) && <Link href="/bahan" className="btn-ghost w-full">Buka bahan bonus</Link>}
+                    {e.materials_url && <a href={e.materials_url} target="_blank" rel="noopener" className="btn-ghost w-full">Unduh bahan peserta</a>}
                     {e.registered ? (
                       e.meet_link ? (
                         <a href={e.meet_link} target="_blank" rel="noopener" className="btn-primary w-full">
@@ -116,6 +119,7 @@ export default async function EventPage() {
                 {e.registered && (
                   <Link href={`/event/sertifikat/${e.id}`} className="text-xs font-semibold text-brand">Sertifikat</Link>
                 )}
+                {hasBahan(e) && <Link href="/bahan" className="text-xs font-semibold text-brand">Bahan bonus</Link>}
                 {e.materials_url && <a href={e.materials_url} target="_blank" rel="noopener" className="text-xs font-semibold text-brand">Bahan</a>}
                 {e.recording_url ? (
                   <a href={e.recording_url} target="_blank" rel="noopener" className="btn-ghost py-1.5">

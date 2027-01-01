@@ -5,6 +5,7 @@ import { jam } from "@/lib/schedule";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { TIER_NAME, eventTier } from "@/lib/event-offer";
+import { DigitalAdmin, type AdminDigital } from "./bahan";
 import { NextBatchForm, EventForm, SlotForm, type EventInit } from "./forms";
 
 export const metadata = { title: "Admin · Jadwal" };
@@ -16,6 +17,7 @@ type Ev = EventInit & { id: string };
 export default async function AdminJadwal() {
   let slots: AdminSlot[] = [];
   let events: (Ev & { attendees: Attendee[] })[] = [];
+  let digital: AdminDigital[] = [];
   let ready = true;
   if (!isDemoMode) {
     const supabase = await createClient();
@@ -24,6 +26,7 @@ export default async function AdminJadwal() {
     else {
       slots = res.data as AdminSlot[];
       const { data } = await supabase.from("events").select("*").order("starts_at", { ascending: false }).limit(20);
+      digital = ((await supabase.from("digital_items").select("id, title, price, file_name, file_path, published").order("sort")).data ?? []) as AdminDigital[];
       events = await Promise.all(
         ((data ?? []) as Ev[]).map(async (e) => ({ ...e, attendees: ((await supabase.rpc("admin_event_attendees", { p_event: e.id })).data ?? []) as Attendee[] })),
       );
@@ -35,6 +38,11 @@ export default async function AdminJadwal() {
 
   return (
     <div className="space-y-5">
+      <section id="bahan" className="card scroll-mt-24 p-5 lg:p-6">
+        <h2 className="font-bold text-heading">Bahan siap pakai</h2>
+        <p className="mt-1 mb-4 text-sm text-muted">Dijual satuan di halaman Bahan siap pakai. Peserta Nyala Lagi mendapat semuanya sebagai bonus sejak hari pelatihan. Nilai bonus di halaman Nyala Lagi dihitung dari harga di sini.</p>
+        {digital.length ? <DigitalAdmin items={digital} /> : <p className="text-sm text-muted">Jalankan SQL 173 dulu.</p>}
+      </section>
       <section className="card p-5 lg:p-6">
         <h2 className="font-bold text-heading">Buka slot mentoring</h2>
         <p className="mt-1 mb-4 text-sm text-muted">Tambahkan beberapa jam sekaligus untuk satu tanggal. Slot yang sudah dipesan otomatis hilang dari daftar member.</p>

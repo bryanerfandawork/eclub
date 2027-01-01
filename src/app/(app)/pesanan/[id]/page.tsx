@@ -212,8 +212,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           <p className="mt-2 text-muted">{o.title} sudah aktif. {o.product.startsWith("plus") ? `Selamat, Anda sekarang ${SEBUTAN_MEMBER}!` : "Terima kasih!"}</p>
           {now && <p className="mt-4 rounded-xl bg-success/10 px-4 py-3 text-sm font-semibold text-heading">{now}.</p>}
           {o.product.startsWith("plus") && <WaGroupSlot kind="member" className="mt-5" />}
-          <Link href={o.product === "course" ? "/learn" : o.product === "mentoring" ? "/mentoring" : o.product === "event" ? "/event" : o.product.startsWith("plus_pro") || o.product.startsWith("ai_credit") ? "/asisten" : "/dashboard"} className="btn-primary mt-6">
-            {o.product === "course" ? "Mulai belajar" : o.product === "mentoring" ? "Lihat jadwal mentoring" : o.product === "event" ? "Lihat event" : o.product.startsWith("plus_pro") || o.product.startsWith("ai_credit") ? "Buka Asisten Pro AI" : "Ke dashboard"}
+          <Link href={o.product === "course" ? "/learn" : o.product === "mentoring" ? "/mentoring" : o.product === "event" ? "/event" : o.product === "bahan" ? "/bahan" : o.product.startsWith("plus_pro") || o.product.startsWith("ai_credit") ? "/asisten" : "/dashboard"} className="btn-primary mt-6">
+            {o.product === "course" ? "Mulai belajar" : o.product === "mentoring" ? "Lihat jadwal mentoring" : o.product === "event" ? "Lihat event" : o.product === "bahan" ? "Unduh bahannya" : o.product.startsWith("plus_pro") || o.product.startsWith("ai_credit") ? "Buka Asisten Pro AI" : "Ke dashboard"}
           </Link>
           {o.product.startsWith("plus") && (
             <Link href="/affiliate" className="mt-5 block rounded-xl bg-gold-soft p-4 text-left text-sm text-heading hover:brightness-95">

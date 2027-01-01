@@ -5,6 +5,12 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.93.0 - 2027-01-01
+- Nyala Lagi sekarang punya tujuh bahan bonus: 100 perintah AI, 50 balasan WhatsApp, 90 ide konten, kalkulator harga jual, lembar corong pemasaran, lembar kerja, dan kartu saku 10 ilmu.
+- Halaman baru Bahan siap pakai (menu Belajar): semua bahan itu bisa dibeli satuan dan diunduh kapan saja. Harganya sama untuk Gratis, Plus, dan Pro AI.
+- Nilai bonus dan kelipatannya di halaman Nyala Lagi dihitung otomatis dari harga yang sedang berlaku.
+- Admin > Mentoring & Event: unggah semua file bahan sekaligus dan ubah harganya. Butuh SQL 173.
+
 ## 0.92.0 - 2027-01-01
 - Angka di lonceng ikut turun sendiri saat pekerjaannya sudah beres: dicentang, selesai, dibayar, dijawab, atau dikerjakan orang lain. Kabar lama juga ikut dirapikan.
 - Membuka halaman tugas, rapat, acara, pesanan, atau mimpi membuat kabar tentang hal itu dianggap sudah dibaca.
