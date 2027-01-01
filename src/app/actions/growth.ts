@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { todayJakarta } from "@/lib/format";
-import { getLimit } from "@/lib/plans";
+import { getAccount, getLimit, isAdmin } from "@/lib/plans";
 import { WHEEL_AREAS } from "@/lib/types";
 import type { FormState } from "./auth";
 
@@ -19,6 +19,8 @@ export async function saveWheel(_: FormState, formData: FormData): Promise<FormS
     if (!(n >= 1 && n <= 10)) return { error: "Beri nilai 1–10 untuk setiap area." };
     scores[key] = n;
   }
+  const [limit, acc] = await Promise.all([getLimit("wheel_test"), getAccount()]);
+  if (limit === 0 && !isAdmin(acc.role)) return { error: "Life Balance khusus member EClub Plus." };
   const supabase = await createClient();
   const { error } = await supabase.from("wheel_assessments").insert({
     scores,

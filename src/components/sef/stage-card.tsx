@@ -127,7 +127,7 @@ export async function StageCard({ face, stepPct, full }: { /** Teman Tumbuh keci
         </>
       )}
       {all}
-      <Link href="/posisi" className="flex min-h-11 items-center justify-center border-t border-line text-xs font-semibold text-muted">Cek posisi lagi ›</Link>
+      <Link href="/posisi" className="flex min-h-11 items-center justify-center border-t border-line text-xs font-semibold text-muted">Isi Growth Stage lagi ›</Link>
     </section>
   );
 }

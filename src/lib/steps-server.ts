@@ -62,7 +62,7 @@ async function countRows() {
 
 async function getDoneMapRaw(): Promise<Record<string, boolean>> {
   const counts = isDemoMode ? null : countRows();
-  const [profile, dreams, stats, disc, ew, placed, income, review, rekapAck, ritmeAck, discLimit, choice, jalur] = await Promise.all([
+  const [profile, dreams, stats, disc, ew, placed, income, review, rekapAck, ritmeAck, discLimit, choice, jalur, jalurLimit, ewLimit] = await Promise.all([
     getProfile(),
     getDreams(),
     getProgressStats(),
@@ -76,6 +76,8 @@ async function getDoneMapRaw(): Promise<Record<string, boolean>> {
     getLimit("disc_test"),
     getStartChoice(),
     getJalur(),
+    getLimit("jalur_test"),
+    getLimit("assessment_attempts"),
   ]);
   let finance = false;
   let habit = false;
@@ -114,8 +116,10 @@ async function getDoneMapRaw(): Promise<Record<string, boolean>> {
     finance,
     gaya: !!disc,
     jalur: !!jalur,
-    // People Style khusus Plus: bagi akun gratis jadi opsional, tidak menahan perjalanan.
+    // Selain Growth Stage, semua tes khusus Plus: bagi akun gratis jadi opsional, tidak menahan perjalanan.
     gaya_locked: !disc && discLimit === 0,
+    jalur_locked: !jalur && jalurLimit === 0,
+    wheel_locked: !ew.length && ewLimit === 0,
     minat: chips >= 3,
     swot: !!sw && sw.s.length > 0 && sw.w.length > 0 && sw.o.length + sw.t.length > 0,
     aset: !!as && [as.capital, as.social, as.human, as.physical].filter((x) => x.length).length >= 3,

@@ -57,7 +57,8 @@ export const DEFAULT_FEATURES: PlanFeature[] = [
   { key: "my_life", label: "My Life", description: "Definisi sukses, nilai, visi, dan dokumen hidup", free_limit: null, plus_limit: null, unit: null, enforced: true, sort: 30 },
   { key: "disc_test", label: "People Style", description: "Tes gaya perilaku: grafik diri alami & di lingkungan, kekuatan, dan cara berkomunikasi", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 44 },
   { key: "disc_report", label: "Laporan lengkap People Style", description: "Interpretasi mendalam, rekomendasi karier & bisnis", free_limit: 0, plus_limit: null, unit: null, enforced: true, sort: 45 },
-  { key: "jalur_test", label: "Talent Type", description: "Temukan pekerjaan yang paling menghidupkan Anda dari delapan tipe, lengkap dengan grafik jaring laba-laba. Gratis: sekali dalam 3 bulan. Plus: ulangi kapan saja.", free_limit: 1, plus_limit: null, pro_limit: null, unit: "kali / 3 bulan", enforced: true, sort: 46 },
+  { key: "jalur_test", label: "Talent Type", description: "Kenali bakat bawaan Anda dari delapan tipe, lengkap dengan grafik jaring laba-laba. Khusus Plus dan Pro AI. Hasil yang sudah ada tetap bisa dilihat.", free_limit: 0, plus_limit: null, pro_limit: null, unit: "kali / 3 bulan", enforced: true, sort: 46 },
+  { key: "wheel_test", label: "Life Balance", description: "Cek 8 bagian hidup dalam 2 menit dan lihat perubahannya setiap bulan. Khusus Plus dan Pro AI. Hasil yang sudah ada tetap bisa dilihat.", free_limit: 0, plus_limit: null, pro_limit: null, unit: null, enforced: true, sort: 48 },
   { key: "jalur_report", label: "Analisa lengkap Talent Type", description: "Gabungan dua tipe teratas, pekerjaan yang belum mendapat tempat dan yang menguras tenaga, jebakan uang, ide penghasilan, rekan pelengkap, rencana 4 minggu, dan simpan PDF. Pro AI: dibahas dengan Coach AI.", free_limit: 0, plus_limit: null, pro_limit: null, unit: null, enforced: true, sort: 47 },
   { key: "assessment_attempts", label: "Business Skills", description: "Jumlah tes dalam 3 bulan", free_limit: 0, plus_limit: null, unit: "kali / 3 bulan", enforced: true, sort: 50 },
   { key: "ai_messages", label: "Teman Cerita AI", description: "Curhat & diskusi dengan AI yang sudah kenal mimpi, kondisi, dan People Style Anda. Analisis keuangan & simulasi mimpi juga lewat sini.", free_limit: 0, plus_limit: 0, pro_limit: 50, unit: "pesan/hari", enforced: true, sort: 60 },
@@ -115,13 +116,17 @@ export const getFeatures = cache(async (): Promise<PlanFeature[]> => {
   if (error || !data?.length) return DEFAULT_FEATURES;
   // Nama fitur berganti 22 Des 2026 (Ridha). Teks yang sudah tersimpan di tabel ikut disesuaikan saat dibaca.
   // Al-Qur'an: isinya bertambah di 0.60.0, teks bawaan SQL 145 diganti kecuali admin sudah menulis sendiri.
+  const jt = DEFAULT_FEATURES.find((d) => d.key === "jalur_test")!;
   const qf = DEFAULT_FEATURES.find((d) => d.key === "quran_full")!;
   const rows = (data as PlanFeature[]).map((x) => ({ ...x, label: newTestNames(x.label), description: x.description ? newTestNames(x.description).replace("dari delapan jalur", "dari delapan tipe").replace("dua jalur teratas", "dua tipe teratas") : x.description })).map((r) =>
     r.key === "target_auto"
       ? { ...r, label: r.label.replace("Target Harian", "Target Jualan") }
       : r.key === "quran_full" && r.label.startsWith("Al-Qur'an: rencana khatam")
         ? { ...r, label: qf.label, description: qf.description }
-        : r,
+        // Tes gratis hanya Growth Stage (Ridha, 1 Jan 2027). Baris bawaan SQL 178 dianggap terkunci sampai SQL 183 dijalankan.
+        : r.key === "jalur_test" && r.description?.includes("Gratis: sekali dalam 3 bulan")
+          ? { ...r, free_limit: 0, description: jt.description }
+          : r,
   );
   // Sebelum SQL 046: belum ada kolom pro_limit & baris fitur AI. Pakai nilai bawaan.
   // Fitur baru yang barisnya belum ada (mis. 'cv' sebelum SQL 048) juga memakai nilai bawaan.
@@ -180,7 +185,7 @@ async function getProUntil(id: string): Promise<string | null> {
 }
 
 /** Fitur yang ditambahkan setelah tabel paket dibuat: pakai nilai bawaan sampai SQL-nya dijalankan. */
-const NEW_KEYS = ["jalur_test", "jalur_report", "targets", "dream_daily", "day_guide", "pomodoro_plus", "cv", "wa_assistant", "shop", "drive_upload", "avatar_game", "tumbu_camilan", "start_screen", "target_auto", "shop_multi", "shop_crew_free", "shop_shift", "work_geo", "payroll", "amalan_game", "ikhtiar_full", "ikhtiar_custom", "ikhtiar_remind", "ikhtiar_amalan", "quran_marks", "quran_full", "linimasa", "diary", "dream_share", "backup_auto", "fin_categories", "diary_kreatif", "fin_claim", "challenge", "challenge_days", "challenge_custom", "challenge_remind", "reminder", "reminder_smart"];
+const NEW_KEYS = ["jalur_test", "wheel_test", "jalur_report", "targets", "dream_daily", "day_guide", "pomodoro_plus", "cv", "wa_assistant", "shop", "drive_upload", "avatar_game", "tumbu_camilan", "start_screen", "target_auto", "shop_multi", "shop_crew_free", "shop_shift", "work_geo", "payroll", "amalan_game", "ikhtiar_full", "ikhtiar_custom", "ikhtiar_remind", "ikhtiar_amalan", "quran_marks", "quran_full", "linimasa", "diary", "dream_share", "backup_auto", "fin_categories", "diary_kreatif", "fin_claim", "challenge", "challenge_days", "challenge_custom", "challenge_remind", "reminder", "reminder_smart"];
 
 /** Kunci fitur AI (hanya tampil bila AI dinyalakan, lihat aiConfigured). */
 export const AI_KEYS = ["ai_messages", "ai_journal", "ai_receipt", "ai_voice", "ai_coach", "ai_rapor", "ai_reminder", "ai_rapat"];

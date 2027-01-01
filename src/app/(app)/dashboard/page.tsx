@@ -61,7 +61,7 @@ export default async function DashboardPage() {
   const courseList = listCourses();
   const shareInfo = myShare();
   // Semua data diambil bersamaan (bukan satu per satu) supaya Home cepat terbuka.
-  const [profile, dreams, cons, placed, journey, av, lite, game, bday, disc, ewRes, wheelHist, discLimit, ewLimit, shop, growth, sources, food, season, challenge, startChoice, dreamDays, faith, prog, aff, jalur] = await Promise.all([
+  const [profile, dreams, cons, placed, journey, av, lite, game, bday, disc, ewRes, wheelHist, discLimit, ewLimit, shop, growth, sources, food, season, challenge, startChoice, dreamDays, faith, prog, aff, jalur, jalurLimit, wheelLimit] = await Promise.all([
     getProfile(),
     getDreams(),
     getConsistency(),
@@ -90,6 +90,8 @@ export default async function DashboardPage() {
     courseList.then((c) => getSefProgress(c)),
     shareInfo.then((s) => (s.eligible && s.code ? getAffiliate() : null)),
     getJalur(),
+    getLimit("jalur_test"),
+    getLimit("wheel_test"),
   ]);
 
   const firstName = panggil(profile.full_name);
@@ -121,7 +123,7 @@ export default async function DashboardPage() {
   });
   const discType = disc?.result.natural.primary;
   const charLabel = discType ? (INSIGHTS[discType]?.tagline ?? null) : null;
-  const character = <CharacterCard a={a} disc={disc} discLocked={discLimit === 0} jalur={jalur} ew={ew} ewLocked={ewLimit === 0} wheel={wheel} placement={placement} />;
+  const character = <CharacterCard a={a} disc={disc} discLocked={discLimit === 0} jalur={jalur} jalurLocked={jalurLimit === 0} ew={ew} ewLocked={ewLimit === 0} wheel={wheel} wheelLocked={wheelLimit === 0} placement={placement} />;
 
   return (
     <div className="space-y-6 lg:space-y-8">

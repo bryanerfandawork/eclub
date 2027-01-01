@@ -15,7 +15,7 @@ export async function submitJalur(raw: unknown): Promise<{ ok?: true; error?: st
   if (!answers) return { error: "Masih ada nomor yang belum terisi. Periksa lagi, ya." };
   if (isDemoMode) return { ok: true };
   const [limit, rows, acc] = await Promise.all([getLimit("jalur_test"), getJalurHistory(), getAccount()]);
-  if (!isAdmin(acc.role) && limit !== null && recentJalur(rows) >= limit) return { error: `${JALUR_NAME} di paket Gratis bisa diisi ${limit} kali dalam 3 bulan. Plus bisa mengulang kapan saja.` };
+  if (!isAdmin(acc.role) && limit !== null && recentJalur(rows) >= limit) return { error: limit === 0 ? `${JALUR_NAME} khusus member EClub Plus.` : `${JALUR_NAME} di paket Gratis bisa diisi ${limit} kali dalam 3 bulan. Plus bisa mengulang kapan saja.` };
   const supabase = await createClient();
   const { error } = await supabase.from("assessment_results").insert({ assessment_key: JALUR_KEY, answers, scores: scoreJalur(answers) });
   if (error) return { error: "Hasil belum tersimpan. Coba lagi sebentar." };

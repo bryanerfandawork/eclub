@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Hourglass } from "lucide-react";
 import { AssessmentResultView } from "@/components/assessment-result";
+import { TestLock } from "@/components/test-lock";
 import { TestHint } from "@/components/test-hint";
 import { PageHeader } from "@/components/ui";
 import { getAssessment } from "@/lib/assessments";
@@ -58,6 +59,8 @@ export default async function AssessmentPage({
           <h2 className="text-lg font-bold text-heading">Materi sedang disiapkan</h2>
           <p className="max-w-sm text-sm text-muted">Pertanyaan untuk assessment ini sedang disusun oleh tim EClub. Kami akan memberi tahu saat sudah bisa diikuti.</p>
         </div>
+      ) : !latest && !canRetake && key === "8-wheel-entrepreneur" ? (
+        <TestLock test="usaha" />
       ) : !latest && !canRetake ? (
         <PlusLock title={`${a.title} khusus member Plus`} desc={a.subtitle ?? "Refleksi kompetensi Anda, diulang tiap 3 bulan untuk melihat perkembangan."} points={["Skor tiap kompetensi dan grafik perbandingan", "Saran latihan untuk kompetensi terlemah", "Riwayat tes tiap 3 bulan"]} />
       ) : latest && (!ulang || !canRetake) ? (
