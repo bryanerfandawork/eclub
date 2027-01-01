@@ -97,6 +97,7 @@ import { cache, Suspense } from "react";
 import { Part } from "@/components/part";
 import type { HabitLite } from "@/lib/status-suggest";
 import { FoodFocus } from "@/components/avatar/food-focus";
+import { getMeals, readyFeed } from "@/lib/feed-plan-server";
 import { FeedCelebrate } from "@/components/avatar/feed-celebrate";
 
 
@@ -436,7 +437,7 @@ export async function Tasks() {
     const work = workOf(a.workspace_id)?.name;
     const meta = [!work && dreamOf(a) && `✨ ${dreamOf(a)}`, age > 0 && st === "open" && `${age} hari berjalan`].filter(Boolean);
     return (
-      <li className={`flex flex-wrap items-center gap-x-3 gap-y-2 py-3 ${mode === "overdue" ? "-mx-2 rounded-xl bg-danger/5 px-2" : ""}`}>
+      <li id={`rencana-${a.id}`} className={`flex scroll-mt-24 flex-wrap items-center gap-x-3 gap-y-2 py-3 ${mode === "overdue" ? "-mx-2 rounded-xl bg-danger/5 px-2" : ""}`}>
         {mode !== "later" ? (
           <form action={toggleDaily} className="shrink-0" data-cheer={st === "done" ? undefined : "rencana"}>
             <input type="hidden" name="id" value={a.id} />
@@ -754,7 +755,7 @@ export async function Routine() {
               {habits.map((h) => {
                 const on = doneHabit.has(h.id);
                 return (
-                  <form key={h.id} action={toggleHabit} data-cheer={on ? undefined : "kebiasaan"}>
+                  <form key={h.id} id={`kebiasaan-${h.id}`} className="scroll-mt-24" action={toggleHabit} data-cheer={on ? undefined : "kebiasaan"}>
                     <input type="hidden" name="id" value={h.id} />
                     <input type="hidden" name="date" value={today} />
                     <input type="hidden" name="done" value={on ? "1" : "0"} />
@@ -973,7 +974,7 @@ export async function Tools() {
 }
 
 async function Thanks({ first }: { first: string }) {
-  const [cons, look, bday] = await Promise.all([getConsistency(), getAvatarLook(), getBirthday()]);
+  const [cons, food, look, bday] = await Promise.all([getConsistency(), getMeals(), getAvatarLook(), getBirthday()]);
   if (!(look.born_at || isDemoMode) || !cons.feed) return null;
-  return <FeedCelebrate feed={cons.feed} snacks={cons.snacks} meals={cons.meals} a={look} first={first} date={todayJakarta()} hat={!!bday} />;
+  return <FeedCelebrate feed={readyFeed(food, cons.feed)} snacks={cons.snacks} meals={food.meals} a={look} first={first} date={todayJakarta()} hat={!!bday} />;
 }

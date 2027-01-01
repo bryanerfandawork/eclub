@@ -14,7 +14,13 @@ export function ActiveList({ items: fresh, plus, remind = false }: { items: Chal
   useEffect(() => setItems(fresh), [fresh]);
   const [fill, setFill] = useState<string | null>(null);
   const [hour, setHour] = useState(23);
-  useEffect(() => setHour(hourNow()), []);
+  useEffect(() => {
+    setHour(hourNow());
+    // Datang dari daftar makanan di Taman: isian tantangannya langsung terbuka.
+    const id = window.location.hash.replace("#tantangan-", "");
+    if (items.some((c) => c.id === id && c.status === "active" && scheduled(c, todayJakarta()))) setFill(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const day = todayJakarta();
   const patch: Patch = (id, d, log, r) => setItems((l) => l.map((c) => (c.id === id ? { ...c, logs: { ...c.logs, [d]: log }, done_count: r.count ?? c.done_count, status: r.finished ? "done" : c.status } : c)));
   return (
@@ -24,7 +30,7 @@ export function ActiveList({ items: fresh, plus, remind = false }: { items: Chal
         const p = progressOf(c, day);
         const on = c.status === "active" && scheduled(c, day);
         return (
-          <article key={c.id} className="card p-4">
+          <article key={c.id} id={`tantangan-${c.id}`} className="card scroll-mt-24 p-4">
             <Link href={`/tantangan/${c.id}`} className="flex items-center gap-3">
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gold-soft text-2xl">{c.emoji}</span>
               <span className="min-w-0 flex-1">

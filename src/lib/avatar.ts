@@ -283,13 +283,13 @@ export function moodLine(m: Mood, name: string, first: string, hour: number, fed
     case "ceria":
       if (fed >= 1) return `${hi} Terima kasih suapannya, ${name} jadi ceria. Tinggal ${4 - fed} suapan lagi biar kenyang 😊`;
       if (hour < 4) return `${hi} Sudah lewat tengah malam. Istirahat dulu ya, pagi nanti kita isi laporan bersama 😴`;
-      return `${hi} Hari baru, semangat baru. Sarapanku laporan harianmu ya 😊`;
+      return `${hi} Hari baru, semangat baru. Sarapanku dari tugas dan kebiasaanmu ya 😊`;
     case "lapar":
-      return `${name} mulai lapar nih. Selesaikan satu tugas, tulis syukur, atau kerjakan satu hal kecil, yuk.`;
+      return `${name} mulai lapar nih. Ketuk satu makanan, lihat apa yang belum selesai, lalu kerjakan satu per satu, yuk.`;
     case "sedih":
-      return `Hari ini ${name} belum makan... Isi laporan sebentar saja, ${name} langsung ceria lagi.`;
+      return `Hari ini ${name} belum makan... Selesaikan satu daftar saja, ${name} langsung ceria lagi.`;
     case "lesu":
-      return `Sudah malam, ${name} lemas. Satu laporan kecil sebelum tidur? Besok pagi kita mulai segar lagi.`;
+      return `Sudah malam, ${name} lemas. Satu daftar lagi sebelum tidur? Besok pagi kita mulai segar lagi.`;
     case "kangen":
       return `${first ? `${first}, ` : ""}${name} kangen! Tidak apa-apa sempat berhenti. Yuk mulai lagi dari yang kecil.`;
   }
