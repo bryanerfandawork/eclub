@@ -182,7 +182,7 @@ export type Notice = {
 };
 
 /** Kunci "serupa": judul + halaman tujuan sama. */
-const noticeKey = (n: Pick<Notice, "title" | "url">) => `${n.title.trim()}|${n.url ?? ""}`;
+export const noticeKey = (n: Pick<Notice, "title" | "url">) => `${n.title.trim()}|${n.url ?? ""}`;
 
 export const ROLE_LABEL: Record<WsRole, string> = { owner: "Pemilik", admin: "Pengelola", member: "Anggota" };
 export const canManage = (r?: WsRole | null) => r === "owner" || r === "admin";

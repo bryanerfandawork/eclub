@@ -5,6 +5,13 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.92.0 - 2027-01-01
+- Angka di lonceng ikut turun sendiri saat pekerjaannya sudah beres: dicentang, selesai, dibayar, dijawab, atau dikerjakan orang lain. Kabar lama juga ikut dirapikan.
+- Membuka halaman tugas, rapat, acara, pesanan, atau mimpi membuat kabar tentang hal itu dianggap sudah dibaca.
+- Kabar biasa yang tidak perlu dikerjakan, misalnya "Tugas selesai", berhenti menyala setelah 1 hari. Kabarnya tetap ada di daftar.
+- Dua tagihan yang jatuh tempo di hari yang sama sekarang muncul sendiri-sendiri, lengkap dengan namanya.
+- SQL 171_kabar_ikut_beres (pemilik aplikasi).
+
 ## 0.89.0 - 2027-01-01
 - Halaman baru untuk pelatihan pengembangan diri Nyala Lagi: eclub.co.id/nyala-lagi. Pilih paket Mandiri atau Didampingi, lalu bayar.
 - Paket Didampingi langsung mengaktifkan EClub Plus 1 bulan setelah pembayaran diterima. Masa aktif yang masih berjalan disambung.

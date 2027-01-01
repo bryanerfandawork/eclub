@@ -983,6 +983,14 @@ Kebalikan talangan. Catat pemasukan di buku usaha/keluarga → "Diterima di: <ka
 - SQL 152 dan 153 sudah dijalankan Ridha (29 Des 2026).
 - 29 Des 2026: Vercel sempat menahan akun ("Account is blocked"), jadi merge PR 264 tidak ikut dibangun. Kalau fitur yang sudah di-merge tidak muncul, cek dulu status Vercel di commit merge-nya sebelum mencari bug.
 
+### Lonceng ikut beres sendiri (1 Jan 2027, v0.92.0, SQL 171_kabar_ikut_beres)
+- Pemicu 153 hanya menangkap perubahan setelah dipasang. `notif_sync(user, path)` mencocokkan semua kabar yang masih menyala dengan keadaan sekarang, termasuk kabar lama. Dijalankan sekali untuk semua orang di SQL 171, lalu lewat `notif_refresh` (orang yang masuk saja) dari `components/notice-sync.tsx` -> `/api/pemberitahuan`: saat aplikasi dibuka, saat kembali, dan saat pindah halaman (maksimal 5 menit sekali).
+- Membuka halaman rinci (pola `DETAIL` di `notice-sync.tsx`) menandai kabar halaman itu terbaca. Jangan menambahkan halaman umum seperti `/today` atau `/tim`.
+- Kabar yang meminta tindakan = `resolved_at` (hilang). Kabar biasa = `read_at` setelah 1 hari (tetap di daftar).
+- **Kabar baru yang meminta tindakan: tambahkan syarat beresnya di `notif_check_task` (tugas) atau `notif_sync` (lainnya). Kabar biasa: tambahkan awal judulnya ke daftar "Kabar biasa" di `notif_sync`.**
+- `notifications_no_double` menggabungkan kabar belum dibaca yang judul dan alamatnya sama. Jadi nama barangnya wajib ada di judul bila bisa ada dua sekaligus (contoh: "Hari ini jatuh tempo: <nama>").
+- Next SQL = 172.
+
 ## Desain nota (29 Des 2026, v0.70.0, tanpa SQL)
 - Semua pilihan di `shops.pos` (tipe `NotaStyle`, `lib/shift.ts`), diubah lewat `savePosSettings` yang hanya mengganti isian yang dikirim. Form: `kasir/pengaturan/nota.tsx`.
 - `receiptLines` = isi cetak thermal, `drawThermal` = tiruannya di layar, `drawReceipt` = gambar WhatsApp. Kalau menambah pilihan, ubah ketiganya.

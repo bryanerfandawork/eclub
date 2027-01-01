@@ -13,7 +13,7 @@ function message(d: Debt, n: number): { title: string; body: string } | null {
     if (n !== 0) return null;
     return { title: `Hari ini jadwal ${d.party_name || "piutang"} membayar 🤲`, body: `${d.name}: ${amt}. Sudah diterima? Catat di EClub. Kalau belum, ingatkan dengan sopan lewat WA.` };
   }
-  if (n === 0) return { title: "Tagihan jatuh tempo hari ini 🧾", body: `${d.name}: ${amt}. Sudah dibayar? Catat di EClub supaya sisanya ikut berkurang.` };
+  if (n === 0) return { title: `Hari ini jatuh tempo: ${d.name}`, body: `${d.name}: ${amt}. Sudah dibayar? Catat di EClub supaya sisanya ikut berkurang.` };
   if (n === 1) return { title: `Besok jatuh tempo: ${d.name}`, body: `Siapkan ${amt}. Bayar tepat waktu menghindari denda dan menjaga nama baik.` };
   if (n === 3) return { title: `3 hari lagi: tagihan ${d.name}`, body: `${amt}. Pastikan saldonya cukup ya.` };
   return null;

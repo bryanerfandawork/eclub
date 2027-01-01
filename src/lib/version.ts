@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.89.0";
+export const APP_VERSION = "0.92.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,17 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.92.0",
+    date: "2027-01-01",
+    title: "Lonceng ikut beres sendiri",
+    points: [
+      "Angka di lonceng ikut turun sendiri saat pekerjaannya sudah beres: dicentang, selesai, dibayar, dijawab, atau dikerjakan orang lain. Kabar lama juga ikut dirapikan.",
+      "Membuka halaman tugas, rapat, acara, pesanan, atau mimpi membuat kabar tentang hal itu dianggap sudah dibaca.",
+      "Kabar biasa yang tidak perlu dikerjakan, misalnya \"Tugas selesai\", berhenti menyala setelah 1 hari. Kabarnya tetap ada di daftar.",
+      "Dua tagihan yang jatuh tempo di hari yang sama sekarang muncul sendiri-sendiri, lengkap dengan namanya.",
+    ],
+  },
   {
     version: "0.89.0",
     date: "2027-01-01",
