@@ -6,6 +6,7 @@ import { startStep } from "@/app/actions/dream-daily";
 import { followupDaily, toggleDaily } from "@/app/actions/growth";
 import type { FormState } from "@/app/actions/auth";
 import { openQuickAdd } from "@/components/finance/quick-add";
+import { FocusStart } from "@/components/pomodoro/focus-start";
 import { PendingButton } from "@/components/pending-button";
 import { SetAsideForm, chip, rp } from "./set-aside";
 import { SubmitButton } from "@/components/submit-button";
@@ -36,7 +37,8 @@ function Step({ d }: { d: DreamDay }) {
   const s = d.step;
   if (s?.when === "today")
     return (
-      <form action={toggleDaily} data-cheer={s.done ? undefined : "rencana"} className="mt-2">
+      <div className="mt-2 flex items-center gap-2">
+      <form action={toggleDaily} data-cheer={s.done ? undefined : "rencana"} className="min-w-0 flex-1">
         <input type="hidden" name="id" value={s.id} />
         <input type="hidden" name="done" value={String(s.done)} />
         <PendingButton className="flex min-h-11 w-full items-center gap-2.5 text-left text-sm" aria-label={`${s.done ? "Tandai belum" : "Tandai selesai"}: ${s.title}`}>
@@ -47,6 +49,8 @@ function Step({ d }: { d: DreamDay }) {
           </span>
         </PendingButton>
       </form>
+      {!s.done && <FocusStart kind="plan" id={s.id} title={s.title} className="min-h-10 shrink-0 rounded-full border border-line bg-card px-3 text-xs font-bold text-brand">🍅 Fokus</FocusStart>}
+      </div>
     );
   if (s?.when === "late")
     return (

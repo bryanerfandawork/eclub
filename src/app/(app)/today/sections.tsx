@@ -11,6 +11,7 @@ import { getMyMentoringCredits } from "@/lib/schedule";
 import { getMyEventBonuses } from "@/lib/event-bonus";
 import { myUnverifiedWa } from "@/lib/wa-verify";
 import { Info } from "@/components/info";
+import { FocusStart } from "@/components/pomodoro/focus-start";
 import { Popover } from "@/components/popover";
 import { QuranToday } from "@/components/quran/today";
 import { AmalankuToday } from "@/components/ikhtiar/today";
@@ -88,6 +89,8 @@ import { getJourney, isSetupDone } from "@/lib/steps-server";
 import { getNextLesson } from "@/lib/overview-server";
 import { getEvents } from "@/lib/schedule";
 import { dayOf, getMyAgenda } from "@/lib/agenda";
+import { getJadwal } from "@/lib/jadwal-server";
+import { JadwalRow } from "@/components/agenda/jadwal-row";
 import { AgendaRow } from "@/components/agenda/agenda-row";
 import { aiConfigured } from "@/lib/ai";
 import { ProTeaser } from "@/components/ai/pro-teaser";
@@ -498,7 +501,10 @@ export async function Tasks() {
             <span className="flex w-full justify-end gap-1.5 sm:w-auto">{acts}</span>
           ) : (
             <Popover label={<MoreHorizontal className="h-5 w-5 text-muted" aria-label="Pilihan lain" />} title="Belum dikerjakan?" hint="Pilihan lain">
-              <div className="grid gap-2">{acts}</div>
+              <div className="grid gap-2">
+                <FocusStart kind="plan" id={a.id} title={a.title} className={`${btn} w-full text-heading hover:border-gold`}>🍅 Mulai fokus</FocusStart>
+                {acts}
+              </div>
             </Popover>
           );
         })()}
@@ -687,14 +693,17 @@ export async function Dates() {
   await topReady();
   const today = todayJakarta();
   const tomorrow = todayJakarta(1);
-  const [events, agenda] = await Promise.all([getEvents(), getMyAgenda(new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(`${todayJakarta(2)}T00:00:00+07:00`).toISOString())]);
+  const span = [new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(`${todayJakarta(2)}T00:00:00+07:00`).toISOString()] as const;
+  const [events, agenda, jadwalAll] = await Promise.all([getEvents(), getMyAgenda(...span), getJadwal(...span)]);
+  // Event yang diikuti dan mentoring ikut di sini. Shift sudah punya kartunya sendiri di atas.
+  const jadwal = jadwalAll.filter((j) => j.kind !== "shift");
   // Acara (Aktivitas → Acara): hari ini + jumlah besok. Undangan yang ditolak tidak ditampilkan.
-  const agToday = agenda.filter((a) => dayOf(a.starts_at) === today && a.my !== "declined");
-  const agTomorrow = agenda.filter((a) => dayOf(a.starts_at) === tomorrow && a.my !== "declined").length;
-  // Event yang tinggal kurang dari 3 hari.
+  const agToday = [...agenda.filter((a) => a.my !== "declined"), ...jadwal].filter((a) => dayOf(a.starts_at) === today).sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+  const agTomorrow = [...agenda.filter((a) => a.my !== "declined"), ...jadwal].filter((a) => dayOf(a.starts_at) === tomorrow).length;
+  // Event yang tinggal kurang dari 3 hari. Yang diikuti dan mulai hari ini sudah ada di daftar acara di bawahnya.
   const soonEvents = (events ?? []).filter((e) => {
     const d = new Date(e.starts_at).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
-    return d >= today && daysBetween(today, d) < 3 && new Date(e.starts_at).getTime() + e.duration_min * 60_000 > Date.now();
+    return d >= today && !(e.registered && d === today) && daysBetween(today, d) < 3 && new Date(e.starts_at).getTime() + e.duration_min * 60_000 > Date.now();
   });
   return (
     <>
@@ -727,9 +736,7 @@ export async function Dates() {
             <p className="mt-1 text-xs text-muted">Tidak ada acara hari ini.</p>
           ) : (
             <ul className="mt-1 divide-y divide-line">
-              {agToday.map((a) => (
-                <AgendaRow key={a.id} a={a} />
-              ))}
+              {agToday.map((a) => ("kind" in a ? <JadwalRow key={a.id} j={a} /> : <AgendaRow key={a.id} a={a} />))}
             </ul>
           )}
         </section>

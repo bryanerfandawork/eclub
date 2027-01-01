@@ -33,7 +33,7 @@ export function partAt(min: number, starts: number[] = START_MIN): PartKey {
 /** Waktu luang untuk langkah mimpi jatuh di bagian hari yang mana. */
 export const MOMENT_PART: Record<Moment, PartKey> = { pagi: "pagi", siang: "fokus", sore: "tim", malam: "malam" };
 
-export type GuideKind = "acara" | "pilih" | "mimpi" | "tugas" | "tagihan" | "acc" | "kebiasaan" | "uang" | "syukur" | "tutup";
+export type GuideKind = "acara" | "pilih" | "mimpi" | "tugas" | "tagihan" | "pengingat" | "acc" | "kebiasaan" | "uang" | "syukur" | "tutup";
 export type GuideItem = {
   id: string;
   kind: GuideKind;
@@ -56,7 +56,9 @@ export type GuideItem = {
 export type GuideInput = {
   plan: FeedPlan;
   picks: string[];
-  events: { id: string; title: string; note?: string; href: string; from?: number; to?: number }[];
+  events: { id: string; title: string; note?: string; href: string; done?: boolean; from?: number; to?: number }[];
+  /** Dari menu Pengingat: jatuh tempo hari ini atau sudah lewat. */
+  reminders: { id: string; title: string; late: boolean }[];
   /** Langkah mimpi yang sudah dijadwalkan hari ini, dan tawaran bila belum ada. */
   dream: { title: string; stepId: string | null; part: PartKey | null; offer: string | null } | null;
   /** Yang menunggu ACC saya. */
@@ -81,7 +83,7 @@ export type DayAi = { pesan: string; penting: { id: string; alasan: string }[] }
 
 export function buildGuide(d: GuideInput): GuideItem[] {
   const out: GuideItem[] = [];
-  for (const e of d.events) out.push({ id: e.id, kind: "acara", part: "fokus", title: e.title, note: e.note, href: e.href, done: false, from: e.from, to: e.to });
+  for (const e of d.events) out.push({ id: e.id, kind: "acara", part: "fokus", title: e.title, note: e.note, href: e.href, done: !!e.done, from: e.from, to: e.to });
   const job = (i: PlanItem, late: boolean) => {
     const pick = d.picks.includes(i.id);
     const dream = i.id === d.dream?.stepId;
@@ -105,6 +107,7 @@ export function buildGuide(d: GuideInput): GuideItem[] {
   if (d.acc > 0) out.push({ id: "acc", kind: "acc", part: "tim", title: `Periksa ${d.acc} tugas yang menunggu ACC`, href: "/today#acc", done: false });
   for (const i of d.plan.kebiasaan.items.filter(real)) out.push({ id: i.id, kind: "kebiasaan", part: "pagi", title: i.title, note: i.note, href: i.href, done: i.done, tick: i.tick });
   for (const i of d.plan.uang.items) out.push({ id: i.id, kind: i.id === "catat" ? "uang" : "tagihan", part: i.id === "catat" ? "malam" : "fokus", title: i.title, note: i.note, href: i.href, done: i.done });
+  for (const r of d.reminders) out.push({ id: `pengingat-${r.id}`, kind: "pengingat", part: "fokus", title: r.title, href: `/pengingat/${r.id}`, done: false, late: r.late });
   const sy = d.plan.syukur;
   out.push({ id: "syukur", kind: "syukur", part: "malam", title: "Tulis 3 hal yang disyukuri", note: sy.done > 0 && sy.done < sy.total ? `${sy.done}/${sy.total}` : undefined, href: "/kebiasaan?isi=syukur", done: sy.total > 0 && sy.done >= sy.total });
   if (d.close?.can || d.close?.closed) out.push({ id: "tutup", kind: "tutup", part: "malam", title: d.close.closed ? "Hari ini sudah ditutup" : "Tutup hari ini, lalu istirahat", href: "/dashboard#tutup-hari", done: d.close.closed });
@@ -124,6 +127,7 @@ function why(i: GuideItem, now: number): string {
   if (i.pick) return i.kind === "mimpi" ? "Pilihan penting hari ini, dan mendekatkan Anda ke mimpi" : "Salah satu hal penting pilihan Anda";
   if (i.kind === "mimpi") return "Satu langkah kecil, cukup 10 menit";
   if (i.kind === "tagihan") return "Jatuh tempo hari ini";
+  if (i.kind === "pengingat") return i.late ? "Pengingat ini sudah lewat tanggalnya" : "Diingatkan untuk hari ini";
   if (i.kind === "acc") return "Ada anggota tim yang menunggu Anda";
   if (i.late) return "Tertunda dari hari sebelumnya";
   if (i.kind === "kebiasaan") return "Kebiasaan kecil yang menjaga semangat";
@@ -154,7 +158,7 @@ export function nextUp(list: GuideItem[], now: number, starts: number[] = START_
       if (p === 3) return i.kind === "tutup" ? 6 : i.kind === "mimpi" ? 2 : i.kind === "uang" ? 3 : 4;
       return i.kind === "kebiasaan" ? 5 : i.pick ? 7 : 8;
     }
-    if (p === at) return i.pick ? 2 : i.kind === "tagihan" || i.kind === "acc" ? 3 : i.late ? 4 : 5;
+    if (p === at) return i.pick ? 2 : i.kind === "tagihan" || i.kind === "pengingat" || i.kind === "acc" ? 3 : i.late ? 4 : 5;
     if (i.pick) return 6;
     if (p < at) return 7;
     return p === 3 ? 9 : 8;

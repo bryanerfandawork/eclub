@@ -5,6 +5,7 @@ import { ago, latestPosts } from "./community";
 import { debtHref } from "./debts";
 import { diaryFlashbackHint } from "./diary-server";
 import { rupiah, tanggalPendek, todayJakarta } from "./format";
+import { getJadwal } from "./jadwal-server";
 import { getDueSoon } from "./networth-server";
 import { getLastReview, getNextLesson } from "./overview-server";
 import { daysUntil } from "./reminder";
@@ -141,10 +142,16 @@ const LOAD: Record<LiveKey, (today: string) => Promise<MiniRow[] | MiniData>> = 
     (await getMyWorkspaces())
       .sort((a, b) => b.late - a.late || b.mine - a.mine || b.open - a.open)
       .map((w) => ({ icon: w.icon || "📁", title: w.name, note: w.late ? `${w.late} terlambat` : w.mine ? `${w.mine} tugas saya` : w.open ? `${w.open} tugas berjalan` : "Semua beres", href: `/tim/${w.id}`, alert: w.late > 0 })),
-  "/tim/acara": async (today) =>
-    (await getMyAgenda(new Date().toISOString(), new Date(`${todayJakarta(7)}T00:00:00+07:00`).toISOString()))
-      .filter((a) => a.my !== "declined")
-      .map((a) => ({ icon: "🗓️", title: a.title, note: `${when(dayOf(a.starts_at), today)}${a.all_day ? "" : `, ${clockOf(a.starts_at)}`}`, href: `/tim/acara/${a.id}` })),
+  "/tim/acara": async (today) => {
+    const span = [new Date().toISOString(), new Date(`${todayJakarta(7)}T00:00:00+07:00`).toISOString()] as const;
+    const [agenda, jadwal] = await Promise.all([getMyAgenda(...span), getJadwal(...span)]);
+    return [
+      ...agenda.filter((a) => a.my !== "declined").map((a) => ({ icon: "🗓️", title: a.title, at: a.starts_at, all: a.all_day, href: `/tim/acara/${a.id}` })),
+      ...jadwal.map((j) => ({ icon: j.icon, title: j.title, at: j.starts_at, all: false, href: j.href })),
+    ]
+      .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
+      .map((a) => ({ icon: a.icon, title: a.title, note: `${when(dayOf(a.at), today)}${a.all ? "" : `, ${clockOf(a.at)}`}`, href: a.href }));
+  },
   "/tantangan": async (today) =>
     (await getChallenges()).items.filter((c) => c.status === "active").map((c) => ({ icon: c.emoji, title: c.title, note: c.logs[today]?.done ? "Selesai hari ini ✓" : "Belum hari ini", href: `/tantangan#tantangan-${c.id}` })),
   "/pengingat": async (today) => {

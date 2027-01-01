@@ -17,6 +17,8 @@ import { tanggalPendek } from "@/lib/format";
 import { getDreams } from "@/lib/data";
 import { getMyNotices } from "@/lib/notice-server";
 import { agendaReady, getAgendaAllowance, getMyAgenda, isPast } from "@/lib/agenda";
+import { getJadwal } from "@/lib/jadwal-server";
+import { JadwalRow } from "@/components/agenda/jadwal-row";
 import { AgendaRow } from "@/components/agenda/agenda-row";
 import { todayJakarta } from "@/lib/format";
 import { AddWork } from "@/app/(app)/rutinitas/client";
@@ -29,7 +31,8 @@ export const metadata = { title: "Aktivitas" };
 
 export default async function TeamPage({ searchParams }: { searchParams: Promise<{ mimpi?: string }> }) {
   // Acara dan ringkasan project tidak menunggu data lain di halaman ini.
-  const agendaQ = start(Promise.all([agendaReady(), getAgendaAllowance(), getMyAgenda(new Date(`${todayJakarta()}T00:00:00+07:00`).toISOString(), new Date(Date.now() + 14 * 86_400_000).toISOString())]));
+  const span = [new Date(`${todayJakarta()}T00:00:00+07:00`).toISOString(), new Date(Date.now() + 14 * 86_400_000).toISOString()] as const;
+  const agendaQ = start(Promise.all([agendaReady(), getAgendaAllowance(), getMyAgenda(...span), getJadwal(...span)]));
   const dealsQ = start(getMyWorkspaces().then((l) => getDealSummaries(l.filter((w) => w.role === "owner" && w.kind === "project").map((w) => w.id))));
   const [state, list, invites, notices, allow, dreams, acts, settings, papan, faith, sp] = await Promise.all([getTeamState(), getMyWorkspaces(), getMyInvites(), getNotices(50), getCreateAllowance(), getDreams(), activitiesReady(), getSettings(), getMyNotices(), getFaith(), searchParams]);
   // Datang dari Target: formulir terbuka dan mimpinya sudah terpilih.
@@ -41,8 +44,9 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
   const active = list.filter((w) => !w.archived).sort((a, b) => Number(!!b.solo) - Number(!!a.solo));
   const archived = list.filter((w) => w.archived);
   const unread = notices.filter((n) => !n.read_at).length;
-  const [agReady, agAllow, agenda] = await agendaQ;
+  const [agReady, agAllow, agenda, jadwal] = await agendaQ;
   const agNext = agenda.filter((a) => !isPast(a) && a.my !== "declined");
+  const nextAll = [...agNext, ...jadwal.filter((j) => Date.parse(j.ends_at) > Date.now())].sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
   const agInvites = agNext.filter((a) => !a.mine && a.my === "invited").length;
   const deals = await dealsQ;
 
@@ -200,13 +204,11 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
             </div>
             {!agReady ? (
               <p className="mt-2 text-sm text-muted">Segera hadir: catat rapat, kelas, dan janji temu lengkap dengan pengingat HP.</p>
-            ) : agNext.length === 0 ? (
+            ) : nextAll.length === 0 ? (
               <p className="mt-2 text-sm text-muted">{agAllow.left === 0 ? "Tidak ada acara 2 minggu ke depan." : "Tidak ada acara 2 minggu ke depan. Tambah satu, nanti diingatkan."}</p>
             ) : (
               <ul className="mt-1 divide-y divide-line">
-                {agNext.slice(0, 4).map((a) => (
-                  <AgendaRow key={a.id} a={a} showDay />
-                ))}
+                {nextAll.slice(0, 4).map((a) => ("kind" in a ? <JadwalRow key={a.id} j={a} showDay /> : <AgendaRow key={a.id} a={a} showDay />))}
               </ul>
             )}
             {agInvites > 0 && <p className="mt-2 rounded-lg bg-gold-soft px-3 py-1.5 text-xs font-semibold text-heading">📨 {agInvites} undangan acara menunggu jawaban Anda</p>}

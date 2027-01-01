@@ -15,6 +15,15 @@ import { getOwnBiz } from "./own-biz";
 import { getFinance, monthSummary } from "./finance-server";
 import { getDueSoon } from "./networth-server";
 import { getMyTeamTasks, isLate } from "./team";
+import { dayOf, getMyAgenda, timeRange } from "./agenda";
+import { getJadwal } from "./jadwal-server";
+import { getReminders } from "./reminder-server";
+import { getPomodoros } from "./pomodoro-server";
+import { getMe } from "./me";
+import { fmtDurShort } from "./worktime";
+import { getWeekState } from "./week-server";
+import { canShop, countNewOrders, getMyShop } from "./shop-server";
+import { lowStock } from "./shop";
 import { todayJakarta } from "./format";
 import { PLACEMENT_COPY, PLACEMENT_KEY, type Placement } from "./placement";
 import { rupiah } from "./format";
@@ -257,7 +266,8 @@ const leftOver = (n: number) => `${n < 0 ? "kurang" : "sisa"} ${rupiah(Math.abs(
  */
 export async function buildTodayContext(): Promise<string> {
   const today = todayJakarta();
-  const [stats, hb, fin, due, team, dreams, ch, biz] = await Promise.all([
+  const span = [new Date(`${today}T00:00:00+07:00`).toISOString(), new Date(`${todayJakarta(3)}T00:00:00+07:00`).toISOString()] as const;
+  const [stats, hb, fin, due, team, dreams, ch, biz, agenda, jadwal, reminders, week, pomos, shop, orders] = await Promise.all([
     getAssistantStats().catch(() => null),
     getHabitsToday().catch(() => null),
     getFinance(today.slice(0, 7)).catch(() => null),
@@ -266,9 +276,29 @@ export async function buildTodayContext(): Promise<string> {
     getDreams(),
     challengeItems().catch(() => []),
     getOwnBiz().catch(() => null),
+    getMyAgenda(...span).catch(() => []),
+    getJadwal(...span).catch(() => []),
+    getReminders().catch(() => null),
+    getWeekState().catch(() => null),
+    getMe().then(({ user }) => (user ? getPomodoros({ userId: user.id, from: todayJakarta(-6), to: today }) : null)).catch(() => null),
+    getMyShop().catch(() => null),
+    countNewOrders().catch(() => 0),
   ]);
   const lines: string[] = [`Hari ini ${today} (WIB).`];
   lines.push("ID mimpi (untuk dream_id): " + (dreams.filter((d) => d.status === "active").map((d) => `"${d.id}" = ${d.title}`).join("; ") || "belum ada"));
+  const plan3 = [
+    ...agenda.filter((a) => a.my !== "declined").map((a) => ({ at: a.starts_at, text: `${a.title}${a.my === "invited" ? " (undangan, belum dijawab)" : ""}`, time: timeRange(a) })),
+    ...jadwal.map((j) => ({ at: j.starts_at, text: `${j.title} (${j.note})`, time: timeRange({ ...j, all_day: false }) })),
+  ].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  if (plan3.length) lines.push("Jadwal 3 hari ini: " + plan3.slice(0, 10).map((a) => `${dayOf(a.at)} ${a.time} ${a.text}`).join("; "));
+  const soon = (reminders?.list ?? []).filter((r) => r.status === "active" && !reminders!.locked.has(r.id) && r.due_date <= todayJakarta(7));
+  if (soon.length) lines.push("Pengingat 7 hari ke depan: " + soon.slice(0, 6).map((r) => `${r.title}${r.amount ? ` ${rupiah(r.amount)}` : ""} tgl ${r.due_date}${r.due_date < today ? " (LEWAT)" : ""}`).join("; "));
+  if (week?.focus) lines.push(`Fokus minggu ini pilihan pengguna: "${week.focus.focus}".`);
+  if (pomos?.length) lines.push(`Waktu fokus (pomodoro) 7 hari: ${fmtDurShort(pomos.reduce((n, p) => n + p.seconds, 0))}, ${pomos.length} siklus.`);
+  if (shop?.shop) {
+    const low = canShop(shop.access, "stok") ? shop.products.filter(lowStock) : [];
+    if (orders || low.length) lines.push(`Toko: ${orders ? `${orders} pesanan baru menunggu` : "tidak ada pesanan baru"}${low.length ? `; stok ${shop.shop.name} menipis: ${low.slice(0, 6).map((p) => p.name).join(", ")}` : ""}.`);
+  }
   if (stats) {
     lines.push(`Rencana hari ini: ${stats.today.total} (selesai ${stats.today.done}, belum ${stats.today.open}). Tingkat selesai 30 hari ${stats.rate}%. Minggu ini ${stats.week.done}/${stats.week.total}.`);
     if (stats.overdue.length) lines.push("Rencana tertunda: " + stats.overdue.slice(0, 6).map((a) => `"${a.title}" (sejak ${a.action_date})`).join("; "));

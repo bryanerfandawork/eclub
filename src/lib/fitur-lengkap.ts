@@ -128,7 +128,7 @@ export const FITUR_SECTIONS: FSection[] = [
       { src: "kreatif", cap: "Halaman Kreatif: jurnal gambar, stiker & potongan kertas" },
     ],
     items: [
-      { t: "Sekarang ngapain?", d: "Bingung mulai dari mana? Satu kartu menunjukkan satu hal yang paling perlu dikerjakan sekarang, lengkap dengan alasannya. Di bagian bawahnya terkumpul semua yang butuh perhatian: ACC, tagihan, dan pesanan. Diambil dari rencana, tugas, acara, tagihan, dan kebiasaan yang sudah ada.", tier: "Gratis", baru: true },
+      { t: "Sekarang ngapain?", d: "Bingung mulai dari mana? Satu kartu menunjukkan satu hal yang paling perlu dikerjakan sekarang, lengkap dengan alasannya. Di bagian bawahnya terkumpul semua yang butuh perhatian: ACC, tagihan, dan pesanan. Diambil dari rencana, tugas, acara, tagihan, pengingat, dan kebiasaan yang sudah ada.", tier: "Gratis", baru: true },
       { t: "Panduan hari", d: "Hari dibagi 4 bagian: pagi, kerja fokus, urusan tim, dan malam. Pilih 1 sampai 3 hal penting, satu di antaranya untuk mimpi. Tidak ada jadwal jam per jam. Plus bisa mengatur jam tiap bagian.", tier: "Gratis + Plus", baru: true },
       { t: "Pomodoro dengan musik fokus", d: "Fokus 25 menit lalu istirahat 5, atau 50 dan 10. Musiknya hujan, ombak, hutan, lofi, atau up-beat, tanpa memakai kuota. Siklus dan pekerjaannya tercatat di laporan shift tim. Gratis: 25/5 dengan suara hujan. Plus: semuanya, termasuk untuk tim Anda.", tier: "Gratis + Plus", baru: true },
       { t: "Usulan hari dari AI", d: "AI memilih 1 sampai 3 hal terpenting dari daftar Anda beserta alasannya, dan membaca kapan Anda paling fokus.", tier: "Pro AI", ai: true, baru: true },
@@ -137,7 +137,7 @@ export const FITUR_SECTIONS: FSection[] = [
       { t: "Ada kabar apa hari ini?", d: "Cerita sekali, EClub menyarankan isian rencana, kebiasaan, dan syukur.", tier: "Gratis" },
       { t: "Rencana harian + tugas tim", d: "Satu daftar, diberi label sumbernya. Tugas yang terlambat ditandai merah di atas.", tier: "Gratis" },
       { t: "Jurnal syukur", d: "Satu kalimat syukur tiap hari, terkumpul jadi pengingat yang menguatkan.", tier: "Gratis" },
-      { t: "Laporan harian & Rapor Mingguan", d: "Setiap Minggu angka uang, tugas, dan tabungan mimpi sudah terisi. Pilih satu fokus, dan fokus itu menemani Anda di Hari ini.", tier: "Gratis" },
+      { t: "Laporan harian & Rapor Mingguan", d: "Setiap Minggu angka uang, tugas, kebiasaan, waktu fokus, dan tabungan mimpi sudah terisi. Pilih satu fokus, dan fokus itu menemani Anda di Hari ini.", tier: "Gratis" },
       { t: "Konsisten 5 dari 7", d: "Target realistis dengan 2 jatah libur, sambutan hangat saat kembali setelah lama absen.", tier: "Gratis" },
       { t: "Diary rahasia", d: "Berkunci PIN, 7 desain kertas, cari catatan, sematkan, dan Kilas Balik setahun lalu. Saat terkunci, isinya tidak dikirim sama sekali.", tier: "Gratis + Plus", feature: "diary" },
       { t: "Halaman Kreatif", d: "Jurnal gambar di Diary: kertas bergaris/kotak/titik, pulpen, spidol, stabilo, crayon, kuas, banyak warna & ketebalan, stiker, selotip hias, potongan kertas, foto. Simpan rahasia atau bagikan ke Linimasa/Komunitas.", tier: "Gratis + Plus", feature: "diary_kreatif" },
@@ -316,7 +316,8 @@ export const FITUR_SECTIONS: FSection[] = [
     ],
     items: [
       { t: "Acara & undangan", d: "Tamu bisa konfirmasi hadir, pengingat otomatis ke HP sebelum acara.", tier: "Plus" },
-      { t: "Sinkron Google Calendar", d: "Acara EClub muncul di kalender HP, dan jadwal Google ikut masuk.", tier: "Plus" },
+      { t: "Semua jadwal di satu daftar", d: "Event EClub yang diikuti, jadwal mentoring, dan shift toko tampil sendiri bersama acara Anda. Tidak perlu ditulis dua kali.", tier: "Gratis", baru: true },
+      { t: "Sinkron Google Calendar", d: "Acara, event, dan mentoring EClub muncul di kalender HP, dan jadwal Google ikut masuk.", tier: "Plus" },
       { t: "Ikut acara yang mengundang Anda", d: "Diundang orang lain? Bisa ikut penuh dengan akun gratis.", tier: "Gratis" },
       { t: "Linimasa untuk 150 teman dekat", d: "Pikiran, foto, check-in lokasi asli, sedang bersama siapa, lagu/buku/film, tidur/bangun.", tier: "Gratis + Plus", feature: "linimasa" },
       { t: "5 reaksi & komentar", d: "Gratis bisa melihat dan memberi reaksi. Plus membagikan momen, komentar, dan mengajak teman.", tier: "Gratis + Plus" },

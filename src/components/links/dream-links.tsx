@@ -70,7 +70,7 @@ export async function DreamLinks({ dreamId, hasTarget, hasSavings }: { dreamId: 
       body: myWs.length
         ? myWs.map((w) => `${w.name}${w.open ? ` (${w.open} tugas terbuka)` : ""}`).join(" · ")
         : "Belum ada. Kaitkan aktivitas yang membawa Anda ke mimpi ini: usaha, kuliah, karier, atau project bersama tim.",
-      href: myWs.length === 1 ? `/tim/${myWs[0].id}` : myWs.length ? "/tim" : "/rutinitas",
+      href: myWs.length === 1 ? `/tim/${myWs[0].id}` : myWs.length ? "/tim" : `/tim?mimpi=${dreamId}#baru`,
       cta: myWs.length ? "Buka" : "Kaitkan",
     },
     {

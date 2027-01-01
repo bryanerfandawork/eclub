@@ -1170,3 +1170,11 @@ Masalahnya: fitur Mimpi jarang dibuka karena terpisah dari kegiatan harian. Jadi
 - **Privasi:** koordinat anggota tidak pernah disimpan, hanya `place` ("Toko Pusat · 20 m") di `ws_time_logs` dan `shop_shifts`.
 - Next SQL = 183.
 - Link Google Maps (v0.105.1): link Bagikan dari HP hanya membawa kode tempat (`0x…:0x…`), tanpa titik. `findPoint` membaca titiknya dari `google.com/maps/embed?pb=!1m3!3m2!1m1!1s<kode>` (tanpa API key, bukan API resmi, jadi bisa berubah). Jangan memakai tengah peta (`APP_INITIALIZATION_STATE`, `staticmap?center`) dari halaman Google Maps: isinya bisa kota lain.
+
+## Sambungan antar fitur (1 Jan 2027, v0.107.0, tanpa SQL, Ridha)
+- **Jadwal dari fitur lain:** `getJadwal(from, to)` (`lib/jadwal-server.ts`) membaca event yang didaftari, mentoring yang sudah pasti, dan shift. Hanya dibaca, tidak disalin ke tabel `agenda`. Dipakai di Acara, kartu Acara di `/tim`, `Dates()` di Hari ini (tanpa shift, sudah ada ShiftCard), kartu geser Acara, Panduan hari, dan konteks AI. Jadwal baru: tambah di sini, jangan di tiap halaman.
+- **Kalender langganan** (`/api/kalender`) memakai service role, jadi membaca `event_registrations` dan `mentoring_bookings` langsung. Shift tidak ikut, karena dihitung oleh RPC milik pengguna.
+- **Panduan hari:** jenis baru `pengingat` (jatuh tempo hari ini atau lewat, tidak sedang ditunda). Tidak masuk `getFeedPlan()`, jadi tidak menahan makanan Teman Tumbuh.
+- **Pomodoro:** `FocusStart` dipasang di daftar hari ini pada `/fokus`, langkah mimpi, dan menu titik tiga rencana.
+- **Rapor Mingguan:** kebiasaan dihitung per hari (gabungan `habit_logs` dan tantangan) supaya tidak dobel. Baris baru hanya tampil bila ada isinya.
+- **AI:** `buildTodayContext()` memuat jadwal 3 hari, pengingat 7 hari, fokus minggu, waktu fokus, pesanan baru, dan stok menipis.

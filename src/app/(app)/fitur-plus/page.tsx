@@ -42,7 +42,7 @@ export default async function FiturPlusPage() {
         ["📌", "Tindak lanjut di laporan", "Selesai melapor, tulis langkah berikutnya untuk siapa saja di tim + deadline. Muncul di Hari ini orangnya sampai beres.", "/tim"],
         ["💰", "Uang dari tugas", "1 buku keuangan untuk beberapa aktivitas. Tim isi uang masuk/keluar saat tugas selesai, tanpa lihat saldo. Laporan uang banyak item sekaligus: Anda tinggal ACC atau minta revisi, termasuk QRIS yang masuk rekening pribadi.", "/tim"],
         ["📄", "Laporan untuk atasan", "PDF & PowerPoint rapi sekali klik, bisa dikirim otomatis tiap minggu/bulan.", "/tim"],
-        ["🗓️", "Acara + Google Calendar", "Undang orang, pengingat otomatis, muncul di kalender HP.", "/tim/acara"],
+        ["🗓️", "Acara + Google Calendar", "Undang orang, pengingat otomatis, muncul di kalender HP bersama event dan mentoring Anda. Gratis: melihat semua jadwal dan ikut undangan.", "/tim/acara"],
         ["🕰️", "Linimasa ala Path", "Bagikan momen ke 150 teman dekat: foto, check-in lokasi asli, sama siapa, musik/buku/film, tidur/bangun, dan capaian otomatis, plus saran masuk ke CV, Acara & Keuangan. Komentar & tambah teman. Gratis: lihat + reaksi.", "/tim/linimasa"],
       ],
     },

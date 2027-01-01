@@ -7,7 +7,7 @@
  */
 import { SEBUTAN_AFFILIATE, SEBUTAN_MEMBER } from "./sebutan";
 
-export const APP_VERSION = "0.105.1";
+export const APP_VERSION = "0.107.0";
 
 /**
  * Catatan versi hanya untuk admin, kecuali dinyalakan di Admin > Paket (Ridha, 21 Des 2026).
@@ -20,6 +20,20 @@ export function releaseNotesVisible(settings: Record<string, unknown>, admin: bo
 export type Release = { version: string; date: string; title: string; points: string[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.107.0",
+    date: "2027-01-01",
+    title: "Semua fitur saling terhubung",
+    points: [
+      "Jadwal jadi satu: event EClub yang Anda ikuti, mentoring, dan shift toko tampil di Acara, di Panduan hari, dan di kartu Hari ini. Tidak perlu ditulis lagi.",
+      "Plus: event dan mentoring ikut muncul di Google Calendar atau kalender iPhone yang sudah disambungkan.",
+      "Sekarang ngapain? ikut menunjukkan Pengingat yang jatuh tempo.",
+      "Pomodoro bisa dimulai dari daftar hari ini, langkah mimpi, atau rencana.",
+      "Rapor Mingguan menampilkan hari kebiasaan, waktu fokus, dan pelajaran yang selesai.",
+      "Pro AI: Asisten AI ikut membaca jadwal, pengingat, fokus minggu ini, waktu fokus, pesanan baru, dan stok yang menipis.",
+      "Tidak ada SQL baru.",
+    ],
+  },
   {
     version: "0.105.1",
     date: "2027-01-01",

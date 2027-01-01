@@ -5,6 +5,15 @@ Aturan: setiap PR yang mengubah fitur menaikkan versi di `src/lib/version.ts` (s
 Catatan: versi sebelum 0.6.0 disusun ulang dari HANDOFF dan riwayat PR (ringkasan, bukan rilis resmi).
 
 
+## 0.107.0 - 2027-01-01
+- Jadwal jadi satu: event EClub yang Anda ikuti, mentoring, dan shift toko tampil di Acara, di Panduan hari, dan di kartu Hari ini. Tidak perlu ditulis lagi.
+- Plus: event dan mentoring ikut muncul di Google Calendar atau kalender iPhone yang sudah disambungkan.
+- Sekarang ngapain? ikut menunjukkan Pengingat yang jatuh tempo.
+- Pomodoro bisa dimulai dari daftar hari ini, langkah mimpi, atau rencana.
+- Rapor Mingguan menampilkan hari kebiasaan, waktu fokus, dan pelajaran yang selesai.
+- Pro AI: Asisten AI ikut membaca jadwal, pengingat, fokus minggu ini, waktu fokus, pesanan baru, dan stok yang menipis.
+- Tidak ada SQL baru.
+
 ## 0.105.1 - 2027-01-01
 - Lokasi kerja: link dari tombol Bagikan di aplikasi Google Maps sekarang terbaca, nama tempatnya terisi sendiri bila dikosongkan.
 - Tombol nyala dan mati Lokasi kerja menjadi tombol geser Wajib di lokasi, dengan keterangan Aktif atau Tidak aktif.
