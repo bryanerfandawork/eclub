@@ -86,6 +86,8 @@ export async function toggleDaily(formData: FormData) {
   const supabase = await createClient();
   const done = formData.get("done") !== "true";
   const id = String(formData.get("id"));
+  // Dikerjakan lebih awal: tercatat sebagai kerja hari ini, bukan di tanggal nanti.
+  if (done) await supabase.from("daily_actions").update({ action_date: todayJakarta() }).eq("id", id).gt("action_date", todayJakarta());
   const { error } = await supabase.from("daily_actions").update({ done, status: done ? "done" : "open", closed_at: null }).eq("id", id);
   if (error) await supabase.from("daily_actions").update({ done }).eq("id", id);
   revalidateDaily();

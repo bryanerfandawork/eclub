@@ -192,6 +192,15 @@ button[data-busy]:not(:has(.animate-spin))::after {
   .av-dawn, .av-wake, .av-glow, .av-later { animation-duration: .01s; animation-delay: 0s; }
 }
 
+/* Istirahat malam: layar menggelap pelan, selimut bernapas, huruf z melayang. */
+@keyframes restin { from { opacity: 0; } to { opacity: 1; } }
+@keyframes restbreathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.035); } }
+@keyframes restz { 0% { opacity: 0; transform: translateY(8px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px); } }
+.rest-in { animation: restin 1.2s ease-out both; }
+.rest-breathe { animation: restbreathe 4.2s ease-in-out infinite; transform-origin: 50% 100%; }
+.rest-z { animation: restz 3.2s ease-in-out infinite both; }
+@media (prefers-reduced-motion: reduce) { .rest-in, .rest-breathe, .rest-z { animation: none; } }
+
 /* Ornamen Teman Tumbuh & sorotan isian (Ridha, 14 Des 2026). */
 @keyframes ornburst { 0% { transform: translate(-50%, 0) scale(.3); opacity: 0; } 25% { opacity: 1; } 70% { opacity: 1; transform: translate(calc(-50% + var(--dx)), var(--dy)) scale(1); } 100% { transform: translate(calc(-50% + var(--dx)), calc(var(--dy) - 14px)) scale(.9); opacity: 0; } }
 @keyframes ornfloat { 0%, 100% { transform: translateY(0); opacity: .75; } 50% { transform: translateY(-6px); opacity: 1; } }

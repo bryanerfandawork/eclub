@@ -32,7 +32,7 @@ function shade(hex: string, amt: number) {
  * Kesan "mainan 3D": gradasi, kilau, bayangan lembut, mata besar berkilau.
  * Bisa dipakai di server maupun klien.
  */
-export function TemanTumbuh({ a: a0, mood = "ceria", size = 160, still = false, className = "", hat = false, stage: stageProp }: { a: AvatarConfig; mood?: Mood; size?: number; still?: boolean; className?: string; hat?: boolean; stage?: number }) {
+export function TemanTumbuh({ a: a0, mood = "ceria", size = 160, still = false, className = "", hat = false, stage: stageProp, sleep = false }: { /** Tidur: mata terpejam dan tersenyum tipis, apa pun suasana hatinya. */ sleep?: boolean; a: AvatarConfig; mood?: Mood; size?: number; still?: boolean; className?: string; hat?: boolean; stage?: number }) {
   const stage = stageProp ?? a0.stage;
   // Tahap tumbuh (lib/growth.ts): bayi = rambut jambul kecil + empeng; sesepuh = rambut perak.
   const baby = stage !== undefined && stage <= 1;
@@ -41,6 +41,7 @@ export function TemanTumbuh({ a: a0, mood = "ceria", size = 160, still = false, 
   const body = a1.wear?.body ? BODY[a1.wear.body] : undefined;
   const a: AvatarConfig = body ? { ...a1, outfit: body.cloth } : a1;
   const hijab = a.style === "hijab";
+  if (sleep) mood = "senang";
   const up = mood === "girang";
   const happy = mood === "girang" || mood === "senang" || mood === "ceria" || mood === "kangen";
   // Id gradasi dari warnanya: avatar dengan warna sama boleh berbagi definisi yang sama.
@@ -55,7 +56,7 @@ export function TemanTumbuh({ a: a0, mood = "ceria", size = 160, still = false, 
   const sleeveEdge = body?.sleeve ? shade(body.sleeve, -0.3) : clothEdge;
   const line = { strokeWidth: 1.2, strokeLinejoin: "round" as const };
   return (
-    <svg viewBox="0 0 120 140" width={size} height={(size * 140) / 120} role="img" aria-label={`${a.name}, Teman Tumbuh (${mood})`} className={`${still ? "" : MOTION[mood]} ${className}`}>
+    <svg viewBox="0 0 120 140" width={size} height={(size * 140) / 120} role="img" aria-label={`${a.name}, Teman Tumbuh (${sleep ? "tidur" : mood})`} className={`${still ? "" : MOTION[mood]} ${className}`}>
       <defs>
         <radialGradient id={`${id}s`} cx="40%" cy="35%" r="70%">
           <stop offset="0" stopColor={shade(a.skin, 0.18)} />
@@ -154,7 +155,7 @@ export function TemanTumbuh({ a: a0, mood = "ceria", size = 160, still = false, 
       )}
 
       {/* Wajah */}
-      <Face mood={mood} iris={`url(#${id}e)`} />
+      {sleep ? <Asleep /> : <Face mood={mood} iris={`url(#${id}e)`} />}
       {stage === 0 && mood !== "girang" && (
         <g>
           <ellipse cx="60" cy="77" rx="7" ry="4.2" fill="#8DC2EE" stroke="#5E9BCB" strokeWidth=".8" />
@@ -205,6 +206,17 @@ function Eye({ cx, iris, r = 5.2, cy = 62 }: { cx: number; iris: string; r?: num
       <circle cx={cx + r * 0.32} cy={cy - r * 0.42} r={r * 0.4} fill="#fff" />
       <circle cx={cx - r * 0.38} cy={cy + r * 0.45} r={r * 0.17} fill="#fff" opacity=".85" />
     </g>
+  );
+}
+
+function Asleep() {
+  const line = { stroke: INK, strokeWidth: 2.6, strokeLinecap: "round" as const, fill: "none" };
+  return (
+    <>
+      <path d="M42 62 Q47.5 67 53 62" {...line} />
+      <path d="M67 62 Q72.5 67 78 62" {...line} />
+      <path d="M56 76 Q60 79 64 76" {...line} strokeWidth={2.2} />
+    </>
   );
 }
 

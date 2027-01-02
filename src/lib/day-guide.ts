@@ -1,4 +1,5 @@
 import type { Moment } from "./dream-daily";
+import { REST_HREF } from "./rest";
 import type { FeedPlan, PlanItem, Tick } from "./feed-plan";
 
 /**
@@ -64,6 +65,8 @@ export type GuideInput = {
   /** Yang menunggu ACC saya. */
   acc: number;
   close: { can: boolean; closed: boolean } | undefined;
+  /** Lewat tengah malam: istirahat disarankan paling dulu, hari yang baru belum ditagih. */
+  late?: boolean;
 };
 
 /** Baris tambahan dari kerja nyata (jualan, ACC) bukan jadwal, jadi tidak ikut dipandu. */
@@ -110,7 +113,8 @@ export function buildGuide(d: GuideInput): GuideItem[] {
   for (const r of d.reminders) out.push({ id: `pengingat-${r.id}`, kind: "pengingat", part: "fokus", title: r.title, href: `/pengingat/${r.id}`, done: false, late: r.late });
   const sy = d.plan.syukur;
   out.push({ id: "syukur", kind: "syukur", part: "malam", title: "Tulis 3 hal yang disyukuri", note: sy.done > 0 && sy.done < sy.total ? `${sy.done}/${sy.total}` : undefined, href: "/kebiasaan?isi=syukur", done: sy.total > 0 && sy.done >= sy.total });
-  if (d.close?.can || d.close?.closed) out.push({ id: "tutup", kind: "tutup", part: "malam", title: d.close.closed ? "Hari ini sudah ditutup" : "Tutup hari ini, lalu istirahat", href: "/dashboard#tutup-hari", done: d.close.closed });
+  if (d.late) out.push({ id: "tidur", kind: "tutup", part: "malam", title: "Istirahat dulu, sisanya nanti pagi", href: REST_HREF, done: false });
+  else if (d.close?.can || d.close?.closed) out.push({ id: "tutup", kind: "tutup", part: "malam", title: d.close.closed ? "Hari ini sudah ditutup" : "Tutup hari ini, lalu istirahat", href: REST_HREF, done: d.close.closed });
   return out;
 }
 
@@ -129,11 +133,11 @@ function why(i: GuideItem, now: number): string {
   if (i.kind === "tagihan") return "Jatuh tempo hari ini";
   if (i.kind === "pengingat") return i.late ? "Pengingat ini sudah lewat tanggalnya" : "Diingatkan untuk hari ini";
   if (i.kind === "acc") return "Ada anggota tim yang menunggu Anda";
+  if (i.kind === "tutup") return i.id === "tidur" ? "Sudah lewat tengah malam" : "Sisanya boleh menunggu besok";
   if (i.late) return "Tertunda dari hari sebelumnya";
   if (i.kind === "kebiasaan") return "Kebiasaan kecil yang menjaga semangat";
   if (i.kind === "uang") return "Kurang dari satu menit";
   if (i.kind === "syukur") return "Menutup hari dengan hati ringan";
-  if (i.kind === "tutup") return "Sisanya boleh menunggu besok";
   return "Dijadwalkan hari ini";
 }
 
@@ -152,7 +156,7 @@ export function nextUp(list: GuideItem[], now: number, starts: number[] = START_
   const rank = (i: GuideItem) => {
     const p = PART_KEYS.indexOf(i.part);
     if (i.kind === "acara") return 0;
-    if (i.kind === "pilih") return 1;
+    if (i.kind === "pilih" || i.id === "tidur") return 1;
     if (part === "malam") {
       // Malam untuk menutup hari. Pekerjaan tidak didorong lagi kecuali memang dipilih untuk malam.
       if (p === 3) return i.kind === "tutup" ? 6 : i.kind === "mimpi" ? 2 : i.kind === "uang" ? 3 : 4;

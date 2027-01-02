@@ -8,15 +8,23 @@ import type { OrderTaskInput, TaskTarget } from "@/lib/order-task";
 const UUID = /^[0-9a-f-]{36}$/;
 const isDay = (d?: string) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : "");
 const id = (v?: string) => (v && UUID.test(v) ? v : "");
-const say = (m: string) => (/does not exist|schema cache|Could not find/i.test(m) ? "Bagian ini aktif setelah SQL 144 dijalankan." : m);
+const say = (m: string) => (/does not exist|schema cache|Could not find/i.test(m) ? "Bagian ini aktif setelah SQL 144 dijalankan." : /belum terhubung ke bisnis/i.test(m) ? "Aktivitas ini tidak bisa dipilih. Aktivitasnya harus terhubung ke bisnis ini dan Anda harus jadi anggotanya." : m);
 
-/** Aktivitas yang bisa dipilih untuk pesanan ini. Hak akses dicek di database (SQL 144). */
-export async function orderTaskOptions(order: string): Promise<{ list?: TaskTarget[]; error?: string }> {
+/** Kenapa pilihannya kosong: pemilik belum menghubungkan, kasir menunggu pemilik, atau kasir belum jadi anggota. */
+export type NoTarget = "owner" | "unlinked" | "not_member";
+
+/** Aktivitas yang terhubung ke bisnis ini dan diikuti orang yang masuk. Hak akses dicek di database (SQL 144, 185). */
+export async function orderTaskOptions(order: string): Promise<{ list?: TaskTarget[]; why?: NoTarget; error?: string }> {
   if (isDemoMode || !UUID.test(order)) return { error: "Pesanan tidak ditemukan." };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("shop_order_task_options", { p_order: order });
   if (error) return { error: say(error.message) };
-  return { list: (data ?? []) as TaskTarget[] };
+  const list = (data ?? []) as TaskTarget[];
+  if (list.length) return { list };
+  const [{ data: o }, { data: auth }] = await Promise.all([supabase.from("shop_orders").select("shop_id, owner_id").eq("id", order).maybeSingle(), supabase.auth.getUser()]);
+  if (!o || o.owner_id === auth.user?.id) return { list, why: "owner" };
+  const { data: links } = await supabase.rpc("shop_link_names", { p_shop: o.shop_id });
+  return { list, why: ((links ?? []) as { kind: string }[]).some((l) => l.kind === "activity") ? "not_member" : "unlinked" };
 }
 
 /** Pesanan jadi tugas baru, atau poin baru di tugas yang sudah ada. */

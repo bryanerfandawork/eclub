@@ -42,7 +42,7 @@ export function NowCard({ next, part, left, total, team = false, page = false, i
             {canTick(i) ? (
               <button type="button" data-no-busy disabled={busy} onClick={() => tick(i, true)} className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-bold ${focus ? "bg-white/15 text-white" : "bg-gold text-brand-deep"}`}><Check className="h-4 w-4" /> Selesai</button>
             ) : (
-              <Link href={i.href} className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold ${focus ? "bg-white/15 text-white" : "bg-gold text-brand-deep"}`}>{i.kind === "pilih" ? "Pilih sekarang" : i.kind === "acara" ? "Buka acara" : i.kind === "pengingat" ? "Buka pengingat" : "Kerjakan"}</Link>
+              <Link href={i.href} className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold ${focus ? "bg-white/15 text-white" : "bg-gold text-brand-deep"}`}>{i.kind === "pilih" ? "Pilih sekarang" : i.kind === "acara" ? "Buka acara" : i.kind === "pengingat" ? "Buka pengingat" : i.kind === "tutup" ? "Istirahat" : "Kerjakan"}</Link>
             )}
             {open.length > 1 && <button type="button" data-no-busy onClick={() => setAt((n) => n + 1)} className="min-h-11 px-1 text-sm font-semibold text-white/80">Yang lain dulu</button>}
           </div>
